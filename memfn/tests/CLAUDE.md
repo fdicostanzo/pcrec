@@ -25,6 +25,9 @@ Editing here: read NOTES.md first ("CLAUDE.md before the D209 reshape": independ
 - `g2n/` — G2-N, the D27-blinded NEON V test (own CLAUDE.md).
 - `span_forms/` — NOT G2: the span-form measurement cards and rules (own CLAUDE.md).
 - `check_run_comment_order.sh` — NOT G2: the necessary-run comment precedes `rx_reqrun__body` in the `-fcomments` artifact (mech S4651's detector; hosted by `tests/memfn/run_handoff_reach.sh`, `make test-memfn-reach`).
+- `run_g2_render.sh` — NOT G2: THE RENDER DIFF of two built trees (R-64 U1; `make test-memfn-render RENDER_REF=`, opt-in), `--reach` its plant's reach.
+- `g2_gen_render.sh` — the render diff's renderer: vany/vrun/mfind via G2's generators, V via build/pcrec.
+- `g2_render_plant.py` — the render diff's REACH PLANT (one byte per member's level line, a copy only).
 - `check_targets.sh` — NOT G2: the kit's CPU TARGET TABLE CHECK (K0, R-36).
 - `parpool.py` — NOT G2: ordered unit pool (`-j N`).
 - `G2M4_REPORT.md`, `G2M6_REPORT.md`, `G2M7_REPORT.md`, `G2ROWS_REPORT.md`, `G2U_REPORT.md`, `G2X_REPORT.md` — lane reports.

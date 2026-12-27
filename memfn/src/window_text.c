@@ -66,7 +66,8 @@ void wf_rc_init(wf_rc *rc, mf_art *art, uint32_t handle, const mf_hooks *h)
     rc->FN = wf_nm(art, handle, "_ofsskip");
     rc->J = wf_nm(art, handle, "_j");
     rc->VS = wf_nm(art, handle, "_vs");
-    rc->opts = art->sites[handle - 1].site.opts;
+    rc->site = &art->sites[handle - 1].site;
+    rc->handle = handle;
 }
 
 /* Writes `b`'s text to sink `o`: 0, or -1 (out of memory) recorded. */
@@ -78,10 +79,10 @@ int wf_put(mf_art *art, mf_sink *o, kb *b)
 }
 
 /* `C + k`, `C - k` or `C`. */
-void wf_at(kb *b, const char *c, int32_t k)
+void wf_at(kb *b, const char *c, long long k)
 {
-    if (k > 0)      kb_printf(b, "%s + %d", c, k);
-    else if (k < 0) kb_printf(b, "%s - %d", c, -k);
+    if (k > 0)      kb_printf(b, "%s + %lld", c, k);
+    else if (k < 0) kb_printf(b, "%s - %lld", c, -k);
     else            kb_puts(b, c);
 }
 

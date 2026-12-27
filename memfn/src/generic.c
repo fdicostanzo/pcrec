@@ -97,65 +97,46 @@ void kit_back_bound(kb *b, const char *cand, unsigned d, const char *fl)
     else    kb_printf(b, "%s >= %u", cand, d);
 }
 
-/* `<cand> + k`, `<cand> - k` or `<cand>`: a position k bytes from cand. */
-static void at(kb *b, const char *cand, long k)
-{
-    if (k > 0)      kb_printf(b, "%s + %ld", cand, k);
-    else if (k < 0) kb_printf(b, "%s - %ld", cand, -k);
-    else            kb_puts(b, cand);
-}
-
-/* The kit's own membership test of `byte` (an unsigned char expression)
- * into `b`: the set's maximal byte ranges, OR-ed. Empty set "0", full set
- * "1". With `b` NULL nothing is written (and `byte` is not read). In
- * *ncmp, where it is not NULL, the number of compares the text WRITES: 1 a
- * range at an edge or of one byte, 2 any other (a compiler may fold or
- * merge them; the count is the text's, so it cannot drift from it: R-62,
- * kit_set_cmps). Returns 1 iff the text reads `byte` (the caller declares
- * only what is read: the artifacts compile under -Wall -Wextra -Werror). */
-static int set_test(kb *b, const uint8_t set[32], const char *byte, unsigned *ncmp)
-{
-    int first = 1, any = 0;
-    unsigned n = 0;
-    if (ncmp) *ncmp = 0;
-    for (int lo = 0; lo < 256; lo++) {
-        if (!kit_pos_in(set, (unsigned)lo)) continue;
-        int hi = lo;
-        while (hi + 1 < 256 && kit_pos_in(set, (unsigned)hi + 1)) hi++;
-        if (lo == 0 && hi == 255) { if (b) kb_puts(b, "1"); return 0; }
-        n += lo == hi || lo == 0 || hi == 255 ? 1u : 2u;
-        any = 1;
-        if (b) {
-            kb_puts(b, first ? "(" : " || ");
-            if (lo == hi)
-                kb_printf(b, "%s == %d", byte, lo);
-            else if (lo == 0)
-                kb_printf(b, "%s <= %d", byte, hi);
-            else if (hi == 255)
-                kb_printf(b, "%s >= %d", byte, lo);
-            else
-                kb_printf(b, "(%s >= %d && %s <= %d)", byte, lo, byte, hi);
-        }
-        first = 0;
-        lo = hi;
-    }
-    if (b) kb_puts(b, any ? ")" : "0");
-    if (ncmp) *ncmp = n;
-    return any;
-}
-
-/* kit.h. Shared with the window family's floor and E-find. */
+/* The kit's own membership test of `byte` (an unsigned char expression):
+ * the TEXT WRITER of the set's maximal byte ranges (kit_pos_ranges, kit_pos.c;
+ * walk_vector.md §3.2 H5), OR-ed. Empty set "0", full set "1".
+ * Shared with the window family's floor (kit.h).
+ * Returns 1 iff the text reads `byte` (the caller declares only what is
+ * read: the artifacts compile under -Wall -Wextra -Werror). */
 int kit_set_test(kb *b, const uint8_t set[32], const char *byte)
 {
-    return set_test(b, set, byte, NULL);
+    uint8_t rlo[128], rhi[128];
+    const unsigned n = kit_pos_ranges(set, rlo, rhi, 128);
+    if (n == 1 && rlo[0] == 0 && rhi[0] == 255) { kb_puts(b, "1"); return 0; }
+    for (unsigned r = 0; r < n; r++) {
+        const int lo = rlo[r], hi = rhi[r];
+        kb_puts(b, r ? " || " : "(");
+        if (lo == hi)
+            kb_printf(b, "%s == %d", byte, lo);
+        else if (lo == 0)
+            kb_printf(b, "%s <= %d", byte, hi);
+        else if (hi == 255)
+            kb_printf(b, "%s >= %d", byte, lo);
+        else
+            kb_printf(b, "(%s >= %d && %s <= %d)", byte, lo, byte, hi);
+    }
+    kb_puts(b, n ? ")" : "0");
+    return n != 0;
 }
 
-/* kit.h: the compares kit_set_test writes for `set`, asked without a text. */
+/* kit.h: the compares kit_set_test writes for `set`, asked without a text:
+ * over the same maximal ranges (kit_pos_ranges) the writer writes, 1 a range
+ * of one byte or at an edge, 2 any other; 0 the empty and the full set (R-62:
+ * the count is the text's, so it cannot drift from it). */
 unsigned kit_set_cmps(const uint8_t set[32])
 {
-    unsigned n;
-    set_test(NULL, set, NULL, &n);
-    return n;
+    uint8_t rlo[128], rhi[128];
+    const unsigned n = kit_pos_ranges(set, rlo, rhi, 128);
+    if (n == 1 && rlo[0] == 0 && rhi[0] == 255) return 0;
+    unsigned c = 0;
+    for (unsigned r = 0; r < n; r++)
+        c += rlo[r] == rhi[r] || rlo[r] == 0 || rhi[r] == 255 ? 1u : 2u;
+    return c;
 }
 
 /* A SET term's test of `byte`: pcrec's member hook, else the kit's own.
@@ -192,13 +173,13 @@ static int pred_test(rctx *rc, kb *b, const mf_pred *p, unsigned pidx,
                 if (rc->has_floor) rc->used |= PARAM_FL;
             } else if (rc->has_floor) {
                 and_sep(b, &first);
-                at(b, cand, off);
+                wf_at(b, cand, off);
                 kb_printf(b, " >= %s", rc->FL);
                 rc->used |= PARAM_FL;
             }
             if (off + len > 0) {
                 and_sep(b, &first);
-                at(b, cand, off + len);
+                wf_at(b, cand, off + len);
                 kb_printf(b, " <= %s", rc->N);
                 rc->used |= PARAM_N;
             }
@@ -208,7 +189,7 @@ static int pred_test(rctx *rc, kb *b, const mf_pred *p, unsigned pidx,
             kb byte;
             kb_init(&byte, rc->art->a);
             kb_printf(&byte, "%s[", rc->S);
-            at(&byte, cand, off + j);
+            wf_at(&byte, cand, off + j);
             kb_puts(&byte, "]");
             const char *bx = byte.p ? byte.p : "0";
             and_sep(b, &first);
@@ -631,7 +612,7 @@ static int stmt_advance(rctx *rc, kb *b)
             kb cur;
             kb_init(&cur, rc->art->a);
             kb_printf(&cur, "(%s)", h->cursor);
-            at(&byte, cur.p ? cur.p : "0", (long)t);
+            wf_at(&byte, cur.p ? cur.p : "0", (int32_t)t);
             kb_puts(&byte, "]))");
         }
         if (t) kb_puts(&test, " && ");

@@ -1,0 +1,20 @@
+== default
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=521 both_ok(reach)=40 both_refuse=481 movers=0 asymmetric=0
+== x86-64-v3
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=521 both_ok(reach)=40 both_refuse=481 movers=0 asymmetric=0
+== armv8-a
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=521 both_ok(reach)=40 both_refuse=481 movers=0 asymmetric=0
+== x86-64
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=8858 both_ok(reach)=8179 both_refuse=679 movers=0 asymmetric=0
+  population=521 both_ok(reach)=40 both_refuse=481 movers=0 asymmetric=0

@@ -48,6 +48,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   D8 left `^` on ENG_ATTEMPT because the reverse machine has no position-dependent BOT variant; the slow shape is `^` on only SOME branches (`(^a|b)c`). GATE MET (correcting ph3_reassessment_2026-09-28.md #7): [BENCH-1]'s witness exists — cycle 1's wild-waf-crs-942360-concat-sqli (thr 5.41x vs re2-longest, srch 1.53x; RX_DFA_SCAN attempt, prefilter/table/edge none, start_max = subject_length, 8.83 ns/B; cycle1_analysis.md M5) and cycle1_profile.md M5.b measured the upper bound x3.51 (8.42 -> 2.40 ns/B, 48% short of the 1.62 target) at a SUMMED 537,078 B.
   THE SAME POPULATION is [OPT-ATTEMPT-SPLIT]'s (ratified, batch 2 or later, `--tune`-position candidate on size): two constructions for one slow shape — split (one attempt of the original + an ENG_UNANCH built without the anchored branches, up to 2x table bytes) vs absorb (the reverse BOT variant, an engine change) — to be compared on SIZE before either is built. MEASUREMENT NEED (parkmeas_report.md A3): the ATTEMPT-SPLIT precondition census (corpus + capability stamp data: ENG_ATTEMPT with start_max = subject_length, D81's 180/995 not split by start_max), the summed size of the split form over the whole slow-shape population, and any second bench cell with a non-top-level `^`; owner pcrec lane `attemptcensus` (compile-only, no timing, Mac OK) + a bench I-note.
   DECIDES: population ~ the one witness and size >= 1.5x = a `--tune` position for ATTEMPT-SPLIT and this row DECLINED; population > ~2% of DFA artifacts = a panel-eligible split-vs-absorb design. [2026-10-03 bench O-82 A3: still a SINGLE witness — wild-waf-crs-942360-concat-sqli remains the only non-top-level-`^` pattern corpus-wide.] CROSS-LINK (plclean 2026-10-12): shares its single witness with [OPT-ATTEMPT-SPLIT] (now the start-pinned member of [MATCH-SPLIT], step 2 START+FREE) and [OS-4] (absorbed there).
+- [RULE-HUNT] STATE:blocked — search the optimization rules for wrong answers, rule by rule, then combined
+  filed: 2026-12-27 owner ("Rule hunt: yes", D244)
+  status (2026-12-27): GO given; waits for the fixes of K265 (lane k265) and K266 (lane k266, next) to land
+  next: group 1, loops that skip backtracking (possessify); 2, counted loops; 3, the skips to a possible start; finds = go on through the other switches, none = stop and decide
+  refs: D244 D203; known_issues K93 K214 K242 K243 K245 K258 K265; src/core/axes.def; tests/fuzz/fuzz.py; tests/possessify/run_possdiff.sh
 - [WALK-TABLE] STATE:started — the kit's window byte loop reads a table where its test has six compares or more
   filed: 2026-12-26 main, from lane findwhy; owner BUILD GO the same day (D238)
   status (2026-12-27): the frozen rule says LAND AT 6 (gcc and clang, x86-64 and the Mac, no veto); the kit builds the row (D238's condition met)
@@ -281,6 +286,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     trigger: the first pcrec site that states the shape (kit unit 4 or later).
     refs: docs/dev/reviews/2026-12-20-r257-memfn-lc1b.md (SOUND-1); memfn/tests/g2/pctx_oracle/CLAUDE.md
     Charter: a tested run that is not the landmark gates from its run floor (window [max(0, lo + omin), n)), no context, PC2 by role. A G2 draw of that shape needs a run-gate oracle input: a D27 oracle change, so a blinded author or the manager's ruling; or a stated exclusion.
+  - [MEMFN-RENDERPIN] STATE:not-started — a committed per-file fingerprint of the kit's rendered text
+    filed: 2026-12-27 manager (kit's item, review r391 CHECKS-3, R-64 U1 landing)
+    status (2026-12-27): filed; nothing built. The render diff (test-memfn-render) is opt-in and run by hand against a built parent.
+    trigger: the build of R-64's unit U3, the next unit whose claim rests on the render diff (docs/design/memfn/walk_vector.md §8).
+    refs: docs/dev/reviews/2026-12-27-r391-memfn-r64u1-code.md (CHECKS-3); docs/design/memfn/walk_vector.md; [MEMFN]
+    Charter: commit a per-file fingerprint of the kit's rendered set and compare it in a standing `make test` section.
   - [MEMFN-SERVES-ALL] STATE:not-started — ONE MF_SERVES_ALL OVER fields.def FOR THE WHOLE _SERVES FAMILY
     filed: 2026-12-20 manager (r257 house-4, lc1b landing)
     status (2026-12-20): filed; nothing built. PC_SERVES is the ninth hand copy of the field enum among the _SERVES homes; a missed new field declines the rows loudly at the first stating site that reaches pc.

@@ -1,0 +1,10 @@
+[MACPORT] CC=/usr/bin/false (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+ref: build g2_any_gen failed
+g2-render: the ref rendering failed (rc 2; its unit lines above)
+g2-render: the ref rendering has 0 file(s), under the floor 96
+[MACPORT] CC=/usr/bin/false (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+tree: build g2_any_gen failed
+g2-render: the tree rendering failed (rc 2; its unit lines above)
+g2-render: the tree rendering has 0 file(s), under the floor 96
+FAIL: a side did not render in full
+g2-render: DONE rc=2

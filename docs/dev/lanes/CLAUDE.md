@@ -28,3 +28,7 @@ Full text and the complete directory list (verbatim): NOTES.md here.
 History (not auto-injected): docs/dev/history/claude_md/docs__dev__lanes.md
 - `i1build`/`i1tri*`/`s1300`/`i2design`/`i2build`/`iteropt`/`iteropt2`/`itertri`/`iterdoc`/`iterland` `_report.md` — [FINDALL-NEXT] iterator lanes (I0-I4); one-liners in NOTES.md.
 - `predlint_report.md` — scripts/pred_doc_lint.py: the predicate-document L1-L11 lint, its selftest and reader (lane predlint).
+- `r64rev3_report.md`, `r64rev3_evidence/` — rev 3 of `docs/design/memfn/walk_vector.md` after review r395 (lane r64rev3).
+- `r64rev31_report.md`, `r64rev31_evidence/` — rev 3.1 of `docs/design/memfn/walk_vector.md` after review r396 (lane r64rev31): V under `kit_walk`, prototyped at 0 bytes.
+- `r64u1_report.md`, `r64u1_evidence/` — R-64 unit U1 built: the ONE (form, level) table `formlevels.def`, V under `kit_walk`, H5/H6 writers, at 0 bytes (lane r64u1).
+- `r64u1fix_report.md`, `r64u1fix_evidence/` — R-64 U1 fixes from code review r391 (every FIX-NOW and DOC item) and U1's two cloud reds, at 0 bytes (lane r64u1fix).

@@ -7,9 +7,10 @@
  * targets_c.def and includes_c.def spell theirs; D146 add. 1;
  * docs/design/memfn/neon_v.md §4.3). Kit-private, compiled into levels.c,
  * reached only by kit_level_c(art, lv, b, op): the row layout is read in
- * levels.c alone (D204 add. 1). Served today: the V form's block writers
- * (window_vform.c). vany.c's and vrun.c's own spelling tables move here when
- * their files next change for a reason (neon_v.md §4.3, r212 N1-2).
+ * levels.c alone (D204 add. 1). Served: the V form's block writers
+ * (window_vform.c), vrun's and mfind's level writers (vrun.c) and vany's
+ * (vany.c), whose own spelling tables moved here at R-64 U1 (walk_vector.md
+ * §3.2 H2 "Spellings"; neon_v.md §4.3, r212 N1-2).
  *
  * MF_LEVEL_OP(op)
  *   op     an op's id (kit.h's LC_* enum, generated from these lines in this

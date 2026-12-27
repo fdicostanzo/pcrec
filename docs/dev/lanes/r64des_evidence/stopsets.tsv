@@ -1,0 +1,144 @@
+id	flags	enc	cmps_pop	stop_at	written	nranges	buckets	bitmap	truffle	shufti8	size	pattern_esc
+3		byte	2	rx_mf1_c	2	1	1	1	1	1	4	[ab]|[cd]
+4		byte	2	rx_mf1_c	2	1	1	1	1	1	3	b|[cd]
+5		byte	2	rx_mf1_c	2	1	1	1	1	1	5	a|b|c|d|e
+351		byte	2	rx_mf1_c	2	2	2	1	1	1	255	(?m).$
+500		byte	7	rx_mf1_c	7	4	4	1	1	1	63	\\b\\w\\b
+621		byte	2	rx_mf1_c	2	1	1	1	1	1	3	[a-c]\\B
+1078		byte	2	rx_mf1_c	2	1	1	1	1	1	3	a|b|c
+1148	i	byte	4	rx_mf1_c	4	3	2	1	1	1	254	[^a]
+1159		byte	4	rx_mf1_c	4	3	3	1	1	1	4	[a[:b]
+1160		byte	6	rx_mf1_c	6	6	4	1	1	1	6	[[:alpha]
+1172		byte	4	rx_mf1_c	4	4	3	1	1	1	4	[[.b\\]]
+1186		byte	2	rx_mf1_c	2	1	1	1	1	1	7	[\\1-\\7]
+1187		byte	1	rx_mf1_c	1	1	1	1	1	1	8	[\\0-\\7]
+1188		byte	2	rx_mf1_c	2	1	1	1	1	1	3	[\\15-\\17]
+1189		byte	2	rx_mf1_c	2	1	3	1	1	1	83	[\\1-\\123]
+1195		byte	2	rx_mf1_c	2	2	2	1	1	1	255	[^\\k]
+1201		byte	4	rx_mf1_c	4	4	2	1	1	1	4	[\\k<n>]
+1202		byte	4	rx_mf1_c	4	4	3	1	1	1	4	[\\g{1}]
+1204		byte	3	rx_mf1_c	3	3	2	1	1	1	3	[\\k'n']
+1205		byte	2	rx_mf1_c	2	1	2	1	1	1	60	[0-\\k]
+1206		byte	2	rx_mf1_c	2	1	2	1	1	1	16	[\\k-z]
+1208		byte	2	rx_mf1_c	2	1	1	1	1	1	5	[\\g-\\k]
+1209		byte	2	rx_mf1_c	2	1	2	1	1	1	56	[0-\\g]
+1213		byte	2	rx_mf1_c	2	1	2	1	1	1	26	[a-z]
+1214		byte	4	rx_mf1_c	4	2	3	1	1	1	36	[a-z0-9]
+1215		byte	2	rx_mf1_c	2	2	2	1	1	1	253	[^abc]
+1216		byte	3	rx_mf1_c	3	2	2	1	1	1	4	[]abc]
+1217		byte	4	rx_mf1_c	4	3	3	1	1	1	252	[^]abc]
+1220		byte	3	rx_mf1_c	3	3	3	1	1	1	3	[a\\-z]
+1223		byte	2	rx_mf1_c	2	1	1	1	1	1	3	[\\x41-\\x43]
+1224		byte	4	rx_mf1_c	4	3	2	1	1	1	5	[a-c-e]
+1227		byte	2	rx_mf1_c	2	2	2	1	1	1	255	[^]]
+1230		byte	4	rx_mf1_c	4	3	3	1	1	1	254	[^.a.]
+1231		byte	3	rx_mf1_c	3	2	2	1	1	1	3	[a.b.]
+1242		byte	4	rx_mf1_c + 9	4	3	1	1	1	1	5	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]
+1243		byte	4	rx_mf1_c + 9	4	3	1	1	1	1	5	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ]
+1245		byte	32	rx_mf1_c + 1	32	17	4	1	1	1	32	([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x39\\x3b\\x3d\\x3f\\x41\\x43\\x45\\x47\\x49\\x4b\\x4d\\x4f\\x51\\x53\\x55\\x57\\x59\\x5b\\x5e\\x60])[\\x21\\x23\\x26\\x27\\x2a\\x2b\\x2e\\x2f\\x32\\x33\\x36\\x37\\x3a\\x3b\\x3e\\x3f\\x42\\x43\\x46\\x47\\x4a\\x4b\\x4e\\x4f\\x52\\x53\\x56\\x57\\x5a\\x5b\\x5f\\x60][\\x21\\x25\\x27\\x28\\x2a\\x2d\\x2f\\x30\\x32\\x35\\x37\\x38\\x3a\\x3d\\x3f\\x40\\x42\\x45\\x47\\x48\\x4a\\x4d\\x4f\\x50\\x52\\x55\\x57\\x58\\x5a\\x5e\\x60\\x61][\\x21\\x23\\x24\\x27\\x28\\x29\\x2d\\x2e\\x32\\x33\\x34\\x37\\x38\\x39\\x3d\\x3e\\x42\\x43\\x44\\x47\\x48\\x49\\x4d\\x4e\\x52\\x53\\x54\\x57\\x58\\x59\\x5e\\x5f][\\x21\\x23\\x24\\x25\\x26\\x2d\\x2e\\x2f\\x30\\x31\\x37\\x38\\x39\\x3a\\x3b\\x3c\\x42\\x43\\x44\\x45\\x46\\x4d\\x4e\\x4f\\x50\\x51\\x57\\x58\\x59\\x5a\\x5b\\x5d][\\x23\\x25\\x27\\x29\\x2b\\x2e\\x30\\x32\\x34\\x36\\x37\\x39\\x3b\\x3d\\x3f\\x41\\x42\\x44\\x46\\x48\\x4a\\x4c\\x4d\\x4f\\x51\\x53\\x55\\x58\\x5a\\x5d\\x5f\\x61][\\x24\\x25\\x28\\x29\\x2c\\x2d\\x2e\\x31\\x32\\x35\\x36\\x37\\x3a\\x3b\\x3e\\x3f\\x43\\x44\\x47\\x48\\x4b\\x4c\\x4d\\x50\\x51\\x54\\x55\\x59\\x5a\\x5e\\x5f][\\x26\\x27\\x28\\x29\\x2f\\x30\\x31\\x32\\x38\\x39\\x3a\\x3b\\x40\\x41\\x42\\x43\\x44\\x49\\x4a\\x4b\\x4c\\x4d\\x52\\x53\\x54\\x55\\x5b\\x5d\\x5e\\x5f][\\x2a\\x2b\\x2c\\x2d\\x2e\\x2f\\x30\\x31\\x32\\x3c\\x3d\\x3e\\x3f\\x40\\x41\\x42\\x43\\x44\\x4e\\x4f\\x50\\x51\\x52\\x53\\x54\\x55\\x60\\x61][\\x33\\x34\\x35\\x36\\x37\\x38\\x39\\x3a\\x3b\\x3c\\x3d\\x3e\\x3f\\x40\\x41\\x42\\x43\\x44\\x56\\x57\\x58\\x59\\x5a\\x5b\\x5d\\x5e\\x5f\\x60\\x61][\\x45\\x46\\x47\\x48\\x49\\x4a\\x4b\\x4c\\x4d\\x4e\\x4f\\x50\\x51\\x52\\x53\\x54\\x55\\x56\\x57\\x58\\x59\\x5a\\x5b\\x5d\\x5e\\x5f\\x60\\x61]
+1246		byte	32	rx_mf1_c + 1	32	17	4	1	1	1	32	([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x39\\x3b\\x3d\\x3f\\x41\\x43\\x45\\x47\\x49\\x4b\\x4d\\x4f\\x51\\x53\\x55\\x57\\x59\\x5b\\x5e\\x60\\x62])[\\x21\\x23\\x26\\x27\\x2a\\x2b\\x2e\\x2f\\x32\\x33\\x36\\x37\\x3a\\x3b\\x3e\\x3f\\x42\\x43\\x46\\x47\\x4a\\x4b\\x4e\\x4f\\x52\\x53\\x56\\x57\\x5a\\x5b\\x5f\\x60][\\x21\\x25\\x27\\x28\\x2a\\x2d\\x2f\\x30\\x32\\x35\\x37\\x38\\x3a\\x3d\\x3f\\x40\\x42\\x45\\x47\\x48\\x4a\\x4d\\x4f\\x50\\x52\\x55\\x57\\x58\\x5a\\x5e\\x60\\x61][\\x21\\x23\\x24\\x27\\x28\\x29\\x2d\\x2e\\x32\\x33\\x34\\x37\\x38\\x39\\x3d\\x3e\\x42\\x43\\x44\\x47\\x48\\x49\\x4d\\x4e\\x52\\x53\\x54\\x57\\x58\\x59\\x5e\\x5f][\\x21\\x23\\x24\\x25\\x26\\x2d\\x2e\\x2f\\x30\\x31\\x37\\x38\\x39\\x3a\\x3b\\x3c\\x42\\x43\\x44\\x45\\x46\\x4d\\x4e\\x4f\\x50\\x51\\x57\\x58\\x59\\x5a\\x5b\\x5d][\\x23\\x25\\x27\\x29\\x2b\\x2e\\x30\\x32\\x34\\x36\\x37\\x39\\x3b\\x3d\\x3f\\x41\\x42\\x44\\x46\\x48\\x4a\\x4c\\x4d\\x4f\\x51\\x53\\x55\\x58\\x5a\\x5d\\x5f\\x61][\\x24\\x25\\x28\\x29\\x2c\\x2d\\x2e\\x31\\x32\\x35\\x36\\x37\\x3a\\x3b\\x3e\\x3f\\x43\\x44\\x47\\x48\\x4b\\x4c\\x4d\\x50\\x51\\x54\\x55\\x59\\x5a\\x5e\\x5f\\x62][\\x26\\x27\\x28\\x29\\x2f\\x30\\x31\\x32\\x38\\x39\\x3a\\x3b\\x40\\x41\\x42\\x43\\x44\\x49\\x4a\\x4b\\x4c\\x4d\\x52\\x53\\x54\\x55\\x5b\\x5d\\x5e\\x5f][\\x2a\\x2b\\x2c\\x2d\\x2e\\x2f\\x30\\x31\\x32\\x3c\\x3d\\x3e\\x3f\\x40\\x41\\x42\\x43\\x44\\x4e\\x4f\\x50\\x51\\x52\\x53\\x54\\x55\\x60\\x61\\x62][\\x33\\x34\\x35\\x36\\x37\\x38\\x39\\x3a\\x3b\\x3c\\x3d\\x3e\\x3f\\x40\\x41\\x42\\x43\\x44\\x56\\x57\\x58\\x59\\x5a\\x5b\\x5d\\x5e\\x5f\\x60\\x61\\x62][\\x45\\x46\\x47\\x48\\x49\\x4a\\x4b\\x4c\\x4d\\x4e\\x4f\\x50\\x51\\x52\\x53\\x54\\x55\\x56\\x57\\x58\\x59\\x5a\\x5b\\x5d\\x5e\\x5f\\x60\\x61\\x62]
+1250		byte	2	rx_mf1_c	2	1	1	1	1	1	3	[abc]{2,4}?
+1328		byte	2	rx_mf1_c	2	2	2	1	1	1	255	.
+1429		byte	2	rx_mf1_c	2	1	1	1	1	1	64	[\\x80-\\xbf]
+1430		byte	2	rx_mf1_c	2	2	1	1	1	1	192	[^\\x80-\\xbf]
+2151		byte	3	rx_mf1_c	3	2	2	1	1	1	6	(?m)\\s$
+2200		byte	2	rx_mf1_c	2	1	1	1	1	1	8	a|b|c|d|e|f|g|h
+3788		byte	2	rx_mf1_c	2	1	1	1	1	1	10	\\d{32}
+3793		byte	2	rx_mf1_c	2	1	1	1	1	1	10	[0-9]{24}
+3794		byte	2	rx_mf1_c	2	1	1	1	1	1	10	[0-9]{25}
+3801		byte	2	rx_mf1_c	2	1	1	1	1	1	10	[0-9]{17}
+3812		byte	2	rx_mf1_c	2	1	1	1	1	1	64	[\\x80-\\xbf]{17}
+3813		byte	2	rx_mf1_c	2	1	1	1	1	1	64	[\\x80-\\xbf]{25}
+3814		byte	2	rx_mf1_c	2	1	1	1	1	1	64	[\\x80-\\xbf]{32}
+3821		byte	2	rx_mf1_c	2	1	2	1	1	1	26	[A-Z]{17}
+3822		byte	2	rx_mf1_c	2	1	2	1	1	1	26	[A-Z]{25}
+3823		byte	2	rx_mf1_c	2	1	2	1	1	1	26	[A-Z]{32}
+3824		byte	4	rx_mf1_c	4	3	2	1	1	1	12	[+.0-9]{17}
+3825		byte	4	rx_mf1_c	4	3	2	1	1	1	12	[+.0-9]{25}
+3826		byte	4	rx_mf1_c	4	3	2	1	1	1	12	[+.0-9]{32}
+3880		byte	3	rx_mf1_c	3	2	2	1	1	1	3	(?xx)(?^)[a b]
+3908		byte	2	rx_mf1_c	2	1	2	1	1	1	66	(?xx)[\\ -a]
+3909		byte	3	rx_mf1_c	3	2	2	1	1	1	3	(?xx)[a\\tb]
+4038		byte	7	rx_mf1_c	7	5	5	1	1	1	193	\\W+?(?:\\b){0,2}
+4073		byte	7	rx_mf1_c	7	5	5	1	1	1	193	-*?(?:\\b|\\B)\\W
+4093		byte	7	rx_mf1_c	7	5	5	1	1	1	193	\\W+?(?:\\b)??\\B
+4247		byte	7	rx_mf1_c	7	4	4	1	1	1	63	\\w*\\b\\w
+4248		byte	2	rx_mf1_c	2	1	1	1	1	1	10	[a-z]*\\b[0-9]
+4460		byte	7	rx_mf1_c	7	4	4	1	1	1	63	(\\w+?)(?:\\b(?1))?
+4468		byte	7	rx_mf1_c	7	4	4	1	1	1	63	(?<g>\\b\\w)(?&g)*
+4586	i	byte	4	rx_mf1_c	4	2	1	1	1	1	6	[A-C]*\\b[a-c]
+4675		byte	7	rx_mf1_c	7	4	4	1	1	1	63	\\W*(?<!\\W)\\w
+4799		byte	2	rx_mf1_c	2	1	1	1	1	1	3	[a-c]+?(?:\\B|)
+4865		byte	2	rx_mf1_c	2	1	1	1	1	1	10	[0-\\E9]
+4893		byte	2	rx_mf1_c	2	2	2	1	1	1	255	[^\\Qa\\E]
+4896		byte	3	rx_mf1_c	3	3	2	1	1	1	3	[\\Qa\\Q\\E]
+5518		byte	20	rx_mf1_c	20	12	8	1	1	1	134	(*UCP)\\w
+5519		byte	17	rx_mf1_c	17	12	8	1	1	1	122	(*UCP)\\W
+5521		byte	5	rx_mf1_c	5	4	3	1	1	1	8	(*UCP)\\s
+5522		byte	12	rx_mf1_c	12	8	6	1	1	1	117	(*UCP)[[:alpha:]]
+5523		byte	19	rx_mf1_c	19	11	7	1	1	1	133	(*UCP)[[:alnum:]]
+5524		byte	15	rx_mf1_c	15	10	7	1	1	1	39	(*UCP)[[:punct:]]
+5525		byte	3	rx_mf1_c	3	2	3	1	1	1	189	(*UCP)[[:graph:]]
+5526		byte	3	rx_mf1_c	3	2	2	1	1	1	191	(*UCP)[[:print:]]
+5528		byte	3	rx_mf1_c	3	3	2	1	1	1	3	(*UCP)[[:blank:]]
+5529		byte	3	rx_mf1_c	3	2	2	1	1	1	65	(*UCP)[[:cntrl:]]
+5530		byte	6	rx_mf1_c	6	3	2	1	1	1	22	(*UCP)[[:xdigit:]]
+5531		byte	6	rx_mf1_c	6	4	6	1	1	1	59	(*UCP)[[:lower:]]
+5532		byte	6	rx_mf1_c	6	3	4	1	1	1	56	(*UCP)[[:upper:]]
+5536		byte	6	rx_mf1_c	6	4	6	1	1	1	197	(*UCP)(?i)[^[:lower:]]
+5537		byte	7	rx_mf1_c	7	5	7	1	1	1	60	(*UCP)(?i)[[:lower:]x]
+5539		byte	4	rx_mf1_c	4	2	1	1	1	1	20	(*UCP)(?i)[\\xe0-\\xe9]
+5544		byte	7	rx_mf1_c	7	4	4	1	1	1	63	(*UCP)(?i)(?aW)\\w
+5545		byte	4	rx_mf1_c	4	2	2	1	1	1	52	(*UCP)(?i)(?aP)[[:lower:]]
+5549		utf8	4	rx_mf1_c	4	2	2	1	1	1	52	(*UCP)(?i)(?aP)[[:upper:]]
+5557		utf8	7	rx_mf1_c	7	4	4	1	1	1	63	(?i)(?aW)\\w
+5565		byte	2	rx_mf1_c	2	1	1	1	1	1	10	(?<![a-c])\\d
+5568		byte	7	rx_mf1_c	7	4	5	1	1	1	62	(*nla:a)\\w
+5581		byte	7	rx_mf1_c	7	4	4	1	1	1	63	\\b\\w
+5612		utf8	2	rx_mf1_c	2	1	1	1	1	1	10	(*UCP)(?aD)\\d
+5615		utf8	3	rx_mf1_c	3	2	2	1	1	1	6	(*UCP)(?a)(?-aD)\\s
+5629		utf8	6	rx_mf1_c	6	3	2	1	1	1	22	(*UCP)(?aT)[[:xdigit:]]
+5784		utf8	3	rx_mf1_c	3	3	2	1	1	1	3	\\p{Bidi_Class:S}
+5811		utf8	1	rx_mf1_c	1	1	1	1	1	1	128	\\p{Block=Basic_Latin}
+5817		utf8	2	rx_mf1_c	2	1	1	1	1	1	4	\\p{Block=Cyrillic}
+5821		utf8	2	rx_mf1_c	2	1	1	1	1	1	4	\\p{Block=Arabic}
+5874		byte	1	rx_mf1_c	1	1	1	1	1	1	128	\\p{Block=Latin_1_Sup}
+5882		byte	6	rx_mf1_c	6	5	3	1	1	1	14	\\p{Emoji}
+5885		byte	4	rx_mf1_c	4	3	2	1	1	1	12	\\p{Emoji_Component}
+5888		byte	8	rx_mf1_c	8	6	7	1	1	1	61	\\p{Lowercase}
+5891		byte	11	rx_mf1_c	11	10	6	1	1	1	11	\\p{Case_Ignorable}
+5895		byte	7	rx_mf1_c	7	4	5	1	1	1	58	\\p{Changes_When_Casefolded}
+5896		byte	10	rx_mf1_c	10	6	5	1	1	1	115	\\p{Changes_When_Casemapped}
+5899		byte	10	rx_mf1_c	10	9	4	1	1	1	10	\\p{Bidi_Mirrored}
+5902		byte	4	rx_mf1_c	4	3	3	1	1	1	7	\\p{Pattern_White_Space}
+5904		byte	1	rx_mf1_c	1	1	1	1	1	1	128	\\p{ASCII}
+5908		byte	16	rx_mf1_c	16	11	8	1	1	1	129	\\p{ID_Continue}
+5914		byte	4	rx_mf1_c	4	4	2	1	1	1	4	\\p{Quotation_Mark}
+5915		byte	6	rx_mf1_c	6	5	2	1	1	1	6	\\p{Terminal_Punctuation}
+5916		byte	3	rx_mf1_c	3	3	2	1	1	1	3	\\p{Sentence_Terminal}
+5917		byte	22	rx_mf1_c	22	15	7	1	1	1	49	\\p{Pattern_Syntax}
+5920		byte	7	rx_mf1_c	7	6	4	1	1	1	7	\\p{Diacritic}
+5922		byte	10	rx_mf1_c	10	9	7	1	1	1	11	\\p{Math}
+5925		byte	5	rx_mf1_c	5	3	3	1	1	1	190	\\p{Grapheme_Base}
+6087		utf8	2	rx_mf1_c	2	1	3	1	1	1	33	[A-a]
+6166		byte	7	rx_mf1_c	7	4	2	1	1	1	16	\\p{N}
+6375	i	byte	2	rx_mf1_c	2	2	2	1	1	1	255	[^\\xe9]
+6404		utf8	2	rx_mf1_c	2	1	1	1	1	1	4	[\\400-\\777]
+6542		byte	2	rx_mf1_c	2	1	1	1	1	1	10	\\d{16}
+6543		byte	2	rx_mf1_c	2	1	1	1	1	1	10	\\d{2}
+6544		byte	2	rx_mf1_c	2	1	1	1	1	1	10	\\d{8}
+6558		byte	2	rx_mf1_c	2	1	1	1	1	1	10	\\d{4}
+6611		byte	2	rx_mf1_c	2	1	2	1	1	1	30	[\\xc2-\\xdf](?![\\x80-\\xbf])
+6707		byte	4	rx_mf1_c	4	3	3	1	1	1	254	[^\xc3\xa9]
+h3		byte	2	rx_mf1_c	2	1	1	1	1	1	10	\\b(\\d{4})\\b
+h7		byte	5	rx_mf1_c	5	5	2	1	1	1	5	([aeiou])\\b
+h17		byte	2	rx_mf1_c	2	1	1	1	1	1	10	(\\d)(\\d)(\\d)
+h21		byte	2	rx_mf1_c + 1	2	1	1	1	1	1	10	\\b([a-z])(?=\\d)
+h22		byte	7	rx_mf1_c	7	4	4	1	1	1	63	(?<!\\w)(\\w)(?!\\w)
+h24		byte	3	rx_mf1_c + 1	3	2	2	1	1	1	6	([^\\s])\\s
+h26		byte	3	rx_mf1_c	3	3	2	1	1	1	3	([.!?])\\s
+h30		byte	7	rx_mf1_c	7	5	5	1	1	1	193	(\\W)\\b
+h33		byte	2	rx_mf1_c + 2	2	1	1	1	1	1	10	([a-z]{2})[0-9]
+h34		byte	2	rx_mf1_c + 3	2	1	1	1	1	1	10	([a-z][a-z])\\s([0-9])
+h42		byte	2	rx_mf1_c	2	1	2	1	1	1	26	([[:upper:]]{2})\\b
+h43		byte	4	rx_mf1_c	4	3	4	1	1	1	229	([^a-z ])
