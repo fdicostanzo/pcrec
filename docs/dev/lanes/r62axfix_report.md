@@ -38,4 +38,5 @@ Axes run launched at the tip by scripts/cloudrun --owner kit --kind axes (branch
 
 ## STATE AT HANDOFF
 Rulings applied: R-1, R-2. Commits on lane/r62axfix: 831462a72, 4c14ef45c, and the shard-table commit.
-Cloud branch: pending (see the reply). Owed: none queued; the full local arm is covered by the cloud axes run.
+OWED: none
+Cloud branch: see the reply to the manager; the full local arm is covered by the cloud axes run.
