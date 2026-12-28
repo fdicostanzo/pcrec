@@ -6,7 +6,8 @@ the entries the emitted program really pushes (K276).
 emitter. Each generated pattern is compiled at its DEFAULT capacity; a counter is
 patched into the two stacks' own `depth++` lines, and need_driver.c runs it over
 buffers so large that trail compaction never starts (it hides most shortfalls).
-A deepest use above the stamp, on a subject the stamp covers, is a price below
+A deepest use above the price (the stamp less its spare entry; the stamp itself under
+a ceiling), on a subject the stamp covers, is a price below
 its emitter, whether or not a caller could see it: `SHORT`. The untouched entry is
 run too, and a give-up it alone has is `GIVES UP`. The populations are held to floors (K35).
 

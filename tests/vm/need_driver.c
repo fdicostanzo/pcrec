@@ -51,6 +51,9 @@ static void one(const Unit *u, const char *s, size_t n, Seen *m)
 {
     const long long ceiling = u->info->subject_ceiling;
     if (ceiling && (ceiling == 1 || (long long)n > ceiling)) return;   /* 1 promises nothing */
+    /* without a ceiling the stamp is the priced need and one entry more: the
+     * price is what is held, or the spare entry hides a shortfall of one */
+    const unsigned long spare = ceiling == 0;
     rx_ctx x;
     memset(&x, 0, sizeof x);
     x.subject = (const unsigned char *)s;
@@ -58,12 +61,12 @@ static void one(const Unit *u, const char *s, size_t n, Seen *m)
     need_trail = need_resume = 0;
     const ptrdiff_t big = u->deep(&x);
     if (need_resume > m->f) {
-        if (need_resume > u->nframes && m->f <= u->nframes)
+        if (need_resume + spare > u->nframes && m->f + spare <= u->nframes)
             printf("SHORT %s frames %lu %lu %.*s\n", u->name, need_resume, u->nframes, (int)n, s);
         m->f = need_resume;
     }
     if (need_trail > m->t) {
-        if (need_trail > u->ntrail && m->t <= u->ntrail)
+        if (need_trail + spare > u->ntrail && m->t + spare <= u->ntrail)
             printf("SHORT %s trail %lu %lu %.*s\n", u->name, need_trail, u->ntrail, (int)n, s);
         m->t = need_trail;
     }
