@@ -39,6 +39,7 @@ static const Prof prof[] = {
  { "icase", 1,0,0, 2, { "a","A","b","B" }, { {"a","01"},{"B","23"},{"(?-i:a)","0"},{"[^a]","23"},{"(?-i:b)","2"},{"A","01"} } },
  { "utf8i", 1,1,0, 3, { "k","K","\xe2\x84\xaa","s","\xc5\xbf","\xc3\xa9","\xc3\x89" }, { {"k","012"},{"s","34"},{"\\x{e9}","56"},{"\\x{212a}","012"},{"(?-i:k)","0"},{"[k\\x{e9}]","01256"},{"[^k]","3456"},{".","0123456"},{"\\x{17f}","34"} } },
  { "utf8", 0,1,0, 2, { "a","\xc3\xa9","\xe2\x82\xac","b" }, { {"a","0"},{"\\x{e9}","1"},{"\\x{20ac}","2"},{"[^a]","123"},{"[a\\x{20ac}]","02"},{".","0123"},{"\\w","013"} } },
+ { "mixed", 0,0,0, 1, { "a","A","b","B" }, { {"a","0"},{"A","1"},{"b","2"},{"(?i:a)","01"},{"[ab]","02"},{"(?i:b)","23"} } },
 };
 enum { NPROF = sizeof prof / sizeof *prof };
 
@@ -173,7 +174,7 @@ static Node *g_fac(Gen *g)
         Node *b = nw(N_CAT); int j = chance(20), z = chance(15);
         if (pre) { if (chance(50)) b->kid[b->nk++] = lit(g, L); b->kid[b->nk++] = rep(lit(g, L + 1), m + j, n + j, md); }
         int k = (int)rnd(3); while (k--) { Node *x = g_atom0(g); if (g->caps && chance(20)) { x = g_group(g, x, 1); g->ncap++; } b->kid[b->nk++] = x; }
-        if (suf) { b->kid[b->nk++] = rep(lit(g, R), m, z ? n + 1 : n, md); if (chance(50)) b->kid[b->nk++] = lit(g, R + 1); }
+        if (suf) { b->kid[b->nk++] = rep(lit(g, R), m, z ? n + 1 : n, chance(12) ? md ^ 1 : md); if (chance(50)) b->kid[b->nk++] = lit(g, R + 1); }
         a->kid[a->nk++] = b->nk ? b : nw(N_EMPTY);
     }
     Node *x = g_group(g, a, chance(40) ? (g->ncap++, 1) : chance(15) ? 2 : 0);
@@ -193,6 +194,47 @@ static Node *g_fol(Gen *g)
     if (chance(60)) { x = g_atom0(g); c->kid[c->nk++] = chance(50) ? rep(x, (int)rnd(2), 1 + (int)rnd(2), 0) : x; }
     return c;
 }
+static Node *cat2(Node *a, Node *b) { Node *c = nw(N_CAT); c->kid[c->nk++] = a; if (b) c->kid[c->nk++] = b; return c; }
+static Node *gate(const char *t) { Node *x = nw(N_GATE); x->t = t; return x; }
+static Node *txt(const char *t, const char *m) { Node *x = nw(N_AT); x->t = t; x->cs = m; return x; }
+static Node *capg(Gen *g, Node *x) { x = g_group(g, x, 1); g->ncap++; return x; }
+/* one small witness-like shape per rule the wide shapes seldom reach */
+static Node *g_aim(Gen *g)
+{
+    Node *c = nw(N_CAT), *x, *a, *b; int m, w = getenv("AIM") ? atoi(getenv("AIM")) : (int)rnd(9); g->reps++;
+    switch (w) {
+    case 0:  /* a body empty in some passes only, open or bounded, a group in it */
+        a = nw(N_ALT); a->nk = 2; m = (int)rnd(2); x = chance(50) ? nw(N_EMPTY) : gate(chance(50) ? "\\b" : "(?=a)"); if (chance(75)) x = capg(g, x);
+        b = g_atom0(g); if (chance(40)) b = capg(g, b); a->kid[m] = x; a->kid[!m] = chance(40) ? cat2(b, g_atom0(g)) : b;
+        m = chance(50) ? 1 + (int)rnd(3) : 7 + (int)rnd(4); c->kid[c->nk++] = rep(g_group(g, a, 0), m, chance(70) ? -1 : m + (int)rnd(10), chance(40) ? 1 : chance(20) ? 2 : 0); return tail(g, c);
+    case 1:  /* a lazy or greedy loop over a body that cannot give back, then what it could take */
+        x = g_atom0(g); if (chance(40)) x = cat2(x, g_atom0(g)); if (chance(30)) x = capg(g, x); m = chance(40) ? (int)rnd(3) : 7 + (int)rnd(4);
+        c->kid[c->nk++] = rep(g_group(g, x, 2), m, chance(60) ? -1 : m + 1 + (int)rnd(10), chance(70)); x = g_atom0(g); c->kid[c->nk++] = chance(30) ? rep(x, 1, 3, 0) : x; return c;
+    case 2:  /* every group at a fixed place, but for one thing */
+        if (chance(50)) c->kid[c->nk++] = g_atom0(g); b = nw(N_CAT); m = 1 + (int)rnd(3); while (m--) { x = g_atom0(g); if (chance(50)) x = capg(g, x); if (chance(25)) { int e = 1 + (int)rnd(4); if (x->k == N_AT || chance(50)) x = rep(x, e, e, 0); } b->kid[b->nk++] = x; if (chance(15)) b->kid[b->nk++] = capg(g, chance(50) ? nw(N_EMPTY) : gate("\\b")); }
+        x = chance(50) ? capg(g, b) : g_group(g, b, 0); m = chance(70) ? 1 + (int)rnd(10) : (int)rnd(2); c->kid[c->nk++] = rep(x, m, chance(80) ? m : m + 1, 0);
+        if (chance(30)) { x = capg(g, chance(50) ? nw(N_EMPTY) : gate(chance(50) ? "\\b" : "$")); c->kid[c->nk++] = rep(x, (int)rnd(2), 1 + (int)rnd(2), (int)rnd(2)); }
+        if (chance(50)) c->kid[c->nk++] = g_atom0(g); return c;
+    case 3:  /* a counted loop over a lookaround with a reference in it */
+        if (chance(30)) c->kid[c->nk++] = gate("^"); x = nw(N_REF); x->no = 1; m = chance(50); a = g_atom0(g); b = m ? cat2(rep(x, 0, chance(60) ? -1 : 2, (int)rnd(2)), a) : cat2(a, rep(x, 0, chance(60) ? -1 : 2, (int)rnd(2))); b = capg(g, b); g->maxref = 1;
+        x = nw(N_LOOK); x->mode = 0; x->kid[0] = b; x->nk = 1; if (chance(25)) x = g_group(g, x, 0); m = (int)rnd(4); x = rep(x, m, chance(60) ? -1 : m + (int)rnd(4), chance(40) ? 1 : chance(20) ? 2 : 0); if (chance(25)) x = rep(g_group(g, cat2(x, g_atom0(g)), 0), 1, 3, 0);
+        c->kid[c->nk++] = x; if (chance(60)) c->kid[c->nk++] = g_atom0(g); x = nw(N_REF); x->no = 1; c->kid[c->nk++] = x; return c;
+    case 4:  /* branches of one width, some with a group, that could move past each other */
+        a = nw(N_ALT); m = 3 + (int)rnd(3); for (int i = 0; i < m; i++) { b = nw(N_CAT); int k = chance(85) ? 2 : 1 + (int)rnd(3); while (k--) b->kid[b->nk++] = chance(60) ? lit(g, k ? 0 : (int)rnd(4)) : g_atom0(g); if (chance(30)) { int j = (int)rnd((unsigned)b->nk); b->kid[j] = capg(g, b->kid[j]); } a->kid[a->nk++] = b; }
+        x = chance(50) ? capg(g, a) : g_group(g, a, 0); c->kid[c->nk++] = chance(70) ? rep(x, (int)rnd(3), 3 + (int)rnd(8), chance(20)) : x; return tail(g, c);
+    case 5:  /* an anchor in a loop that may make no pass */
+        m = (int)rnd(2); b = nw(N_CAT); if (m) b->kid[b->nk++] = gate(chance(60) ? "^" : "\\G"); b->kid[b->nk++] = g_atom0(g); if (chance(40)) b->kid[b->nk++] = g_atom0(g); if (!m) b->kid[b->nk++] = gate(chance(50) ? "$" : "\\z");
+        x = rep(g_group(g, b, chance(30) ? (g->ncap++, 1) : 0), chance(75) ? 0 : 1, 1 + (int)rnd(3), chance(30)); if (!m) c->kid[c->nk++] = g_atom0(g); c->kid[c->nk++] = x; if (m) c->kid[c->nk++] = g_atom0(g); return c;
+    case 6:  /* mixed case: a loop over one case, then a reference that folds */
+        { static const char *L[] = { "a","A","b","B" }, *I[] = { "0","1","2","3" }; g->p = &prof[NPROF - 1]; m = (int)rnd(4); c->kid[0] = capg(g, txt(L[m], I[m])); int o = chance(70) ? m ^ 1 : (int)rnd(4); int lo = (int)rnd(3); c->kid[1] = rep(txt(L[o], I[o]), lo, chance(60) ? -1 : lo + 1 + (int)rnd(8), (int)rnd(2)); x = nw(N_REF); x->no = g->maxref = 1; x->mode = chance(80) ? 1 : 0; c->kid[2] = x; c->nk = 3; if (chance(40)) c->kid[c->nk++] = txt(L[m], I[m]); return c; }
+    case 7:  /* a loop, then a test of the character on its left */
+        x = g_atom0(g); m = 1 + (int)rnd(2); if (chance(30)) x = g_group(g, cat2(x, g_atom0(g)), 0); c->kid[c->nk++] = rep(x, m, chance(60) ? -1 : m + 1 + (int)rnd(8), chance(75)); a = nw(N_LOOK); a->mode = 2 + (int)rnd(2); a->kid[0] = g_atom0(g); a->nk = 1; a = chance(50) ? gate(chance(60) ? "\\b" : "\\B") : a; if (chance(50)) { b = nw(N_ALT); b->kid[0] = a; b->kid[1] = nw(N_EMPTY); b->nk = 2; a = g_group(g, b, 0); c->kid[c->nk++] = a; c = capg(g, c); c = cat2(c, NULL); } else c->kid[c->nk++] = a; if (chance(50)) c->kid[c->nk++] = g_atom0(g); return c;
+    default: /* a counted loop that calls the group it stands in, or another that counts */
+        { a = nw(N_ALT); Node *k = nw(N_CALL); k->no = 1; b = cat2(g_atom0(g), chance(60) ? rep(k, chance(80) ? 0 : 1, 1 + (int)rnd(2), (int)rnd(2)) : k); if (chance(60)) b->kid[b->nk++] = g_atom0(g); a->kid[0] = b; a->kid[1] = g_atom0(g); a->nk = 2; if (b->kid[1] == k) { Node *z = a->kid[0]; if (chance(30)) { a->kid[0] = a->kid[1]; a->kid[1] = z; } }
+          m = (int)rnd(4); x = capg(g, rep(g_group(g, a, 0), m, chance(20) ? -1 : m + 1 + (int)rnd(9), chance(30) ? 1 : chance(20) ? 2 : 0)); c->kid[c->nk++] = x; g->maxref = 1; if (chance(30)) { k = nw(N_CALL); k->no = 1; c->kid[c->nk++] = k; } return tail(g, c); }
+    }
+}
+static char now_pat[400]; static int now_cfg, now_st, now_n; static const char *now_txt, *now_who = "?";   /* what runs now, for a crash */
 typedef struct { char s[2048]; int n; } Buf;
 static void put(Buf *b, const char *f, ...) { va_list ap; va_start(ap, f); b->n += vsnprintf(b->s + b->n, sizeof b->s - (size_t)b->n, f, ap); va_end(ap); if (b->n > 1900) b->n = 1900; }
 /* group numbers are given here, in the order PCRE2 will give them */
@@ -250,7 +292,7 @@ static const char *const cfg_name[] = { "auto", "vm",
     "vm,unroll=1", "vm,unroll=2", "vm,unroll=3", "vm,unroll=1,no-possessify", "vm,unroll=1,no-revdet", "vm,unroll=1,no-revdet,no-possessify",
     "vm,unroll=2,no-revdet,no-length-prune", "vm,no-revdet,no-counter,no-possessify", "no-prefilter", "prefilter", "prefilter,collapse",
     "prefilter,collapse,unroll=1", "nocap", "nocap,dfa", "nocap,dfa,no-scan-edge", "nocap,vm,unroll=1", "tune=-2", "tune=2", "vm,no-alt-island,unroll=2",
-    "vm,no-splice", "vm,no-end-window,no-vm-anchor-bound", "no-end-window,no-start-width,no-start-landing", "nocap,vm,no-revdet", "vm,unroll=16", "vm,unroll=1,no-altnf" };
+    "vm,no-splice", "vm,no-end-window,no-vm-anchor-bound", "no-end-window,no-start-width,no-start-landing", "nocap,vm,no-revdet", "vm,unroll=16", "vm,unroll=1,no-altnf", "dfa" };
 enum { NCFG = sizeof cfg_name / sizeof *cfg_name, NEXTRA = 3, NB = 10 };
 typedef struct { char pat[400]; char *text[160]; int tlen[160], tst[160], nt; int ic, utf, ucp, co; int cfg[NCFG], slot[NCFG], nc; unsigned salt; int trunc_; } Row;
 static long c_try, c_ref[NCFG], c_run[NCFG], c_same[NCFG], c_big, c_pat, c_code[NCFG];
@@ -269,8 +311,8 @@ static uint64_t hash_c(const char *s, const char *px)
     }
     return h;
 }
-static char now_pat[400]; static int now_cfg;
-static void on_crash(int sg) { printf("COMPILER-SIGNAL%d\t%s\t%s\n", sg, cfg_name[now_cfg], now_pat); fflush(stdout); signal(sg, SIG_DFL); raise(sg); }
+static void showtext(FILE *f, const char *s, int n) { fputc('"', f); for (int i = 0; i < n; i++) if (s[i] >= 32 && s[i] < 127) fputc(s[i], f); else fprintf(f, "\\x%02x", (unsigned char)s[i]); fputc('"', f); }
+static void on_crash(int sg) { if (now_txt) { printf("IN\t%s\t%s\t@%d\t", now_who, now_pat, now_st); showtext(stdout, now_txt, now_n); puts(""); } else printf("COMPILER-SIGNAL%d\t%s\t%s\n", sg, cfg_name[now_cfg], now_pat); fflush(stdout); signal(sg, SIG_DFL); raise(sg); }
 /* 1 written, 0 refused, 2 same C as an earlier set of this row */
 static int emit(Row *r, int cfg, int slot, FILE *f, uint64_t *seen, int nseen, uint64_t *hv)
 {
@@ -325,7 +367,6 @@ static void show(FILE *f, const char *n, const Ans *a, int nc)
     fprintf(f, " %s=", n); if (a->rc <= 0) { fprintf(f, a->rc ? "giveup" : "none"); return; }
     for (int i = 0; i <= nc; i++) fprintf(f, "%s%ld..%ld", i ? "," : "", a->v[2*i], a->v[2*i+1]);
 }
-static void showtext(FILE *f, const char *s, int n) { fputc('"', f); for (int i = 0; i < n; i++) if (s[i] >= 32 && s[i] < 127) fputc(s[i], f); else fprintf(f, "\\x%02x", (unsigned char)s[i]); fputc('"', f); }
 typedef int SearchFn(const unsigned char *, size_t, size_t, ptrdiff_t (*)[2]);
 
 static void check(const Row *r, void *d, FILE *res)
@@ -341,18 +382,18 @@ static void check(const Row *r, void *d, FILE *res)
     long cells = 0, hit = 0;
     for (int t = 0; t < r->nt; t++) {
         int n = r->tlen[t], st = r->tst[t]; char *s = pg + 8192 - n; memcpy(s, r->text[t], (size_t)n);
-        Ans a, i; int have = 0; ask(A, md, s, n, st, (int)nc, 0, &a); if (a.rc < 0) continue;
+        Ans a, i; int have = 0; now_txt = s; now_n = n; now_st = st; now_who = "libpcre2"; strcpy(now_pat, r->pat); ask(A, md, s, n, st, (int)nc, 0, &a); if (a.rc < 0) continue;
         hit += a.rc > 0;
         for (int c = 0; c < r->nc; c++) {
             if (dead[c]) continue;
-            ptrdiff_t k[24][2]; memset(k, 0xff, sizeof k); alarm(10);
+            ptrdiff_t k[24][2]; memset(k, 0xff, sizeof k); alarm(10); now_who = cfg_name[r->cfg[c]];
             int rc = fn[c]((const unsigned char *)s, (size_t)n, (size_t)st, k);
             if (rc < 0) { if (rc == -2 || rc == -3) { fprintf(res, "GIVEUP%d\t%s\t%s\t", rc, cfg_name[r->cfg[c]], r->pat); showtext(res, s, n); fprintf(res, "@%d\n", st); } else { fprintf(res, "ERROR%d\t%s\t%s\t", rc, cfg_name[r->cfg[c]], r->pat); showtext(res, s, n); fprintf(res, "@%d\n", st); } dead[c] = 1; continue; }
             Ans p; p.rc = rc; int cn = strstr(cfg_name[r->cfg[c]], "nocap") ? 0 : (int)nc;
             for (int g = 0; g <= cn; g++) { p.v[2*g] = rc ? k[g][0] : -1; p.v[2*g+1] = rc ? k[g][1] : -1; }
             cells++;
             if (same(&a, &p, cn)) continue;
-            if (!have) { ask(A, md, s, n, st, (int)nc, PCRE2_NO_JIT, &i); have = 1; }
+            if (!have) { now_who = "libpcre2"; ask(A, md, s, n, st, (int)nc, PCRE2_NO_JIT, &i); have = 1; }
             if (i.rc < 0 || same(&i, &p, cn)) continue;
             dead[c] = 1;
             fprintf(res, "WRONG\t%s%s%s%s\t%s\t%s\t", r->ic ? "i" : "", r->utf ? "u" : "", r->ucp ? "U" : "", r->co ? "C" : "", cfg_name[r->cfg[c]], r->pat);
@@ -426,7 +467,7 @@ static int box_timed(void)
 {
     static time_t last; static int r; time_t now = time(NULL); glob_t g;
     if (now - last < 2) return r; last = now;
-    r = glob("/home/pcrec/projects/pcrec/worktrees/.boxqueue/running/*timing*", 0, NULL, &g) == 0; if (r) globfree(&g); return r;
+    r = glob("/home/pcrec/projects/pcrec/worktrees/.boxqueue/[rp]*ing/*timing*", 0, NULL, &g) == 0; if (r) globfree(&g); return r;
 }
 int main(int argc, char **argv)
 {
@@ -448,13 +489,13 @@ int main(int argc, char **argv)
             snprintf(r->pat, sizeof r->pat, "%s", a); r->ic = !!strchr(l, 'i'); r->utf = !!strchr(l, 'u'); r->ucp = !!strchr(l, 'U'); r->co = strstr(a, "(?C") != NULL;
             static char cs[8][8]; memset(&fp, 0, sizeof fp); fp.utf = r->utf; int k = 0; for (char *q = al; *q && k < 7; k++) { int j = 0; do cs[k][j++] = *q++; while (r->utf && ((unsigned char)*q & 0xC0) == 0x80); cs[k][j] = 0; fp.ch[k] = cs[k]; } p = &fp;
         } else {
-            clock_gettime(CLOCK_MONOTONIC, &t); if ((double)(t.tv_sec - t0.tv_sec) > secs) break; if (box_timed()) { printf("STOPPED: a timing job started\n"); break; }
+            clock_gettime(CLOCK_MONOTONIC, &t); if ((double)(t.tv_sec - t0.tv_sec) > secs) break; if (box_timed()) { printf("STOPPED: a timing job runs or waits\n"); break; }
             int tot = 0; for (int i = 0; i < NPROF; i++) tot += prof[i].w; int w = (int)rnd((unsigned)tot), pi = 0; while (w >= prof[pi].w) w -= prof[pi++].w; p = &prof[pi];
             Gen g; memset(&g, 0, sizeof g); npool = 0; g.p = p; int na = 0; while (na < 16 && p->at[na].t) na++;
             g.nat = 2 + (int)rnd(3); for (int i = 0; i < g.nat; i++) g.at[i] = p->at[rnd((unsigned)na)];
             g.caps = chance(75); g.refs = g.caps && chance(45); g.calls = g.caps && chance(25); g.looks = chance(30); g.gates = chance(30); g.atomic = chance(30); g.lazy = chance(45); g.poss = chance(35);
             g.empty = chance(35); g.kr = chance(12); g.big = chance(55); g.co = wantco && chance(70); g.budget = 3 + (int)rnd(8);
-            int sh = getenv("SHAPE") ? atoi(getenv("SHAPE")) : (int)rnd(100); root = sh < 45 ? g_shape(&g) : sh < 65 ? g_alt(&g, 0) : sh < 82 ? g_rev(&g) : sh < 93 ? g_fac(&g) : g_fol(&g); if (npool > 390) continue;
+            int sh = getenv("SHAPE") ? atoi(getenv("SHAPE")) : (int)rnd(125); root = sh < 45 ? g_shape(&g) : sh < 65 ? g_alt(&g, 0) : sh < 82 ? g_rev(&g) : sh < 93 ? g_fac(&g) : sh < 100 ? g_fol(&g) : g_aim(&g); p = g.p; if (npool > 390) continue;
             Buf b; b.n = 0; b.s[0] = 0; pr_cap = 0; pr(&b, root, 0); if (npool > 390 || b.n > 180 || pr_cap > 9 || g.maxref > pr_cap || !g.reps || copies(root) > (chance(75) ? 120 : 400)) continue;
             strcpy(r->pat, b.s); r->ic = p->ic; r->utf = p->utf; r->ucp = p->ucp; r->co = strstr(b.s, "(?C") != NULL;
             if (wantco && !r->co && chance(80)) continue;
@@ -462,7 +503,7 @@ int main(int argc, char **argv)
         if (getenv("DUMP")) printf("DUMP\t%s\n", r->pat);
         c_try++; r->nc = 0; r->salt = rnd(1000000); uint64_t seen[NCFG], hv; int ns = 0;
         for (int k = 0; k < (file ? (int)NCFG : 2 + nextra); k++) {
-            int c = k < 2 || file ? k : 2 + (int)rnd(NCFG - 2); int e = emit(r, c, slot, src, seen, ns, &hv);
+            int c = k < 2 || file ? k : k == 2 && pr_cap && chance(35) ? NCFG - 1 : 2 + (int)rnd(NCFG - 2); int e = emit(r, c, slot, src, seen, ns, &hv);
             c_run[c]++; if (!e) { c_ref[c]++; if (!k && !file) break; continue; } if (e == 2) { c_same[c]++; continue; }
             c_code[c]++; seen[ns++] = hv; r->cfg[r->nc] = c; r->slot[r->nc++] = slot++;
         }

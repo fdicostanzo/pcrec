@@ -9,7 +9,7 @@ SETS = ['', '--engine=vm', '--harness=no-counter', '--engine=vm --harness=no-cou
  '--engine=vm --unroll=1', '--engine=vm --unroll=2', '--engine=vm --unroll=3', '--engine=vm --harness=no-possessify',
  '--engine=vm --harness=no-possessify --harness=no-revdet --harness=no-counter', '--engine=vm --harness=no-possessify --unroll=1',
  '--engine=vm --harness=no-length-prune', '--engine=vm -fno-altcls-factor -fno-altcls-merge', '-fprefilter', '-fprefilter --unroll=1',
- '-fprefilter -fprefilter-collapse', '-fno-prefilter', '--no-captures', '--no-captures --engine=dfa', '--tune=-2', '--tune=2']
+ '-fprefilter -fprefilter-collapse', '-fno-prefilter', '--no-captures', '--no-captures --engine=dfa', '--engine=dfa', '--tune=-2', '--tune=2']
 p2 = C.CDLL('libpcre2-8.so.0')
 for f in ('pcre2_compile_8','pcre2_match_data_create_8','pcre2_get_ovector_pointer_8','pcre2_match_context_create_8'): getattr(p2, f).restype = C.c_void_p
 def code(pat, fl, extra):
