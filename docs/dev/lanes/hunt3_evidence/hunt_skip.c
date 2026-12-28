@@ -299,6 +299,27 @@ static void fill(Smp *m, int n, int k)      /* n characters no hit is meant to s
     default: if (chance(12)) add(m, p->ch[rnd((unsigned)k)]); else { f[0] = f1; add(m, f); }
     }
 }
+/* a pattern from a file has no tree: its texts are built of its own words, the runs of plain characters in it */
+static struct { char s[48]; int n; } word[32]; static int nword;
+static int hexd(int c) { return c >= '0' && c <= '9' ? c - '0' : (c | 32) >= 'a' && (c | 32) <= 'f' ? (c | 32) - 'a' + 10 : -1; }
+static void words(const char *p, int utf)
+{
+    nword = 0; char b[48]; int n = 0;
+    for (const char *q = p;; ) {
+        char c[5]; int k = 0;      /* one plain character, or none */
+        if (*q == '\\' && q[1] == 'x') { unsigned v = 0; q += 2; if (*q == '{') { q++; while (hexd(*q) >= 0) v = v * 16 + (unsigned)hexd(*q++); if (*q) q++; } else for (int i = 0; i < 2 && hexd(*q) >= 0; i++) v = v * 16 + (unsigned)hexd(*q++);
+            if (!utf || v < 128) c[k++] = (char)v; else if (v < 0x800) { c[k++] = (char)(0xC0 | v >> 6); c[k++] = (char)(0x80 | (v & 63)); } else if (v < 0x10000) { c[k++] = (char)(0xE0 | v >> 12); c[k++] = (char)(0x80 | (v >> 6 & 63)); c[k++] = (char)(0x80 | (v & 63)); }
+            else { c[k++] = (char)(0xF0 | v >> 18); c[k++] = (char)(0x80 | (v >> 12 & 63)); c[k++] = (char)(0x80 | (v >> 6 & 63)); c[k++] = (char)(0x80 | (v & 63)); } }
+        else if (*q == '\\' && q[1]) { if (q[1] == 'n') c[k++] = '\n'; q += 2; }
+        else if (*q == '(' && q[1] == '?') { q += 2; while (*q && strchr("<=!*>:ims-(DEFIN)&123", *q) && *q != '(') { if (*q == ':' || *q == '=' || *q == '!' || *q == '>' || *q == '*') { q++; break; } q++; } }
+        else if (*q == '{') { while (*q && *q != '}') q++; if (*q) q++; continue; }
+        else if (*q && !strchr("()[]|^$.*+?", *q)) c[k++] = *q++;
+        else if (*q) q++; else { if (n && nword < 32) { memcpy(word[nword].s, b, (size_t)n); word[nword++].n = n; } return; }
+        if (k && n + k < 48) { memcpy(b + n, c, (size_t)k); n += k; }
+        else if (n) { if (nword < 32) { memcpy(word[nword].s, b, (size_t)n); word[nword++].n = n; } n = 0; }
+    }
+}
+static void add_word(Smp *s) { int i = (int)rnd((unsigned)nword), n = word[i].n; if (chance(12) && n > 1 && !s->p->utf) n--; if (s->n + n < TMAX) { memcpy(s->s + s->n, word[i].s, (size_t)n); s->n += n; } }
 static int flen(void) { static const int lo[] = { 0,1,5,13,29,60,120,250 }, hi[] = { 1,4,10,20,37,70,135,262 }; unsigned i = rnd(8); return lo[i] + (int)rnd((unsigned)(hi[i] - lo[i] + 1)); }
 /* ---- switch sets: one skip's switch each. A word is an engine, a flag of flagtab[], an internal lever, or m:KITOPTION ---- */
 static const char *const cfg_name[] = { "auto", "vm",
@@ -382,7 +403,7 @@ static int emit(Row *r, int cfg, int slot, FILE *f, uint64_t *seen, int nseen, u
 }
 
 /* ---- the judge ---- */
-static pcre2_match_context *mc; static unsigned g_salt;
+static int broken; static pcre2_match_context *mc; static unsigned g_salt;
 __attribute__((visibility("default"))) int hunt_co(int no, size_t pos) { return ((unsigned)no * 2654435761u ^ (unsigned)pos * 40503u ^ g_salt) % 7 < 3; }
 static int co_cb(pcre2_callout_block *b, void *u) { (void)u; return b->callout_number == 255 ? 0 : hunt_co((int)b->callout_number, b->current_position); }
 static pcre2_code *comp(const char *p, uint32_t o, uint32_t x)
@@ -393,7 +414,7 @@ static pcre2_code *comp(const char *p, uint32_t o, uint32_t x)
 typedef struct { int rc; long v[40]; } Ans;
 static void ask(const pcre2_code *c, pcre2_match_data *md, const char *s, int n, int st, int nc, uint32_t mo, Ans *a)
 {
-    int rc = pcre2_match(c, (PCRE2_SPTR)s, (PCRE2_SIZE)n, (PCRE2_SIZE)st, mo | PCRE2_NO_UTF_CHECK, md, mc);
+    int rc = pcre2_match(c, (PCRE2_SPTR)s, (PCRE2_SIZE)n, (PCRE2_SIZE)st, mo | (broken ? 0 : PCRE2_NO_UTF_CHECK), md, mc);
     a->rc = rc >= 0 ? 1 : rc == PCRE2_ERROR_NOMATCH ? 0 : -1; PCRE2_SIZE *o = pcre2_get_ovector_pointer(md);
     for (int i = 0; i < 2 * (nc + 1); i++) a->v[i] = rc >= 0 && i < 2 * rc ? (long)o[i] : -1;
 }
@@ -417,6 +438,7 @@ static int loop2(const pcre2_code *A, pcre2_match_data *md, const char *s, int n
             int e = (int)a.v[1]; if (a.v[0] != a.v[1]) { pos = e; break; }
             if (e >= n) return k;
             ask(A, md, s, n, e, nc, mo | PCRE2_NOTEMPTY_ATSTART | PCRE2_ANCHORED, &a); if (a.rc < 0) return -1;
+            if (broken && a.rc > 0 && a.v[0] != e) a.rc = 0;      /* U20 */
             if (!a.rc) { pos = e + 1; if (utf) pos = cb_up(s, n, pos); break; }
         }
     }
@@ -424,7 +446,7 @@ static int loop2(const pcre2_code *A, pcre2_match_data *md, const char *s, int n
 static void check(const Row *r, void *d, FILE *res)
 {
     static char *pg; if (!pg) { pg = mmap(NULL, 16384, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0); mprotect(pg + 12288, 4096, PROT_NONE); mprotect(pg, 4096, PROT_NONE); }
-    uint32_t po = (r->ic ? PCRE2_CASELESS : 0) | (r->utf ? PCRE2_UTF | PCRE2_UCP : 0) | (r->ucp ? PCRE2_UCP : 0);
+    uint32_t po = (r->ic ? PCRE2_CASELESS : 0) | (r->utf ? PCRE2_UTF | PCRE2_UCP | (broken ? PCRE2_MATCH_INVALID_UTF : 0) : 0) | (r->ucp ? PCRE2_UCP : 0);
     pcre2_code *A = comp(r->pat, po, PCRE2_NO_AUTO_POSSESS | PCRE2_NO_START_OPTIMIZE | PCRE2_NO_DOTSTAR_ANCHOR);
     if (!A) { fprintf(res, "PCRE2REFUSES\t%s\n", r->pat); return; }
     uint32_t nc; pcre2_pattern_info(A, PCRE2_INFO_CAPTURECOUNT, &nc); if (nc > 18) return;
@@ -501,8 +523,18 @@ static void run_batch(Row *rows, int n, FILE *src, const char *cpath, const char
     }
     fclose(res); fflush(stdout);
 }
+/* the length of the well-formed UTF-8 character at s, 0 where there is none */
+static int u8len(const unsigned char *s, int n)
+{
+    int c = s[0], k = c < 0x80 ? 1 : c >= 0xc2 && c <= 0xdf ? 2 : (c & 0xf0) == 0xe0 ? 3 : c >= 0xf0 && c <= 0xf4 ? 4 : 0; if (!k || k > n) return 0;
+    for (int i = 1; i < k; i++) if ((s[i] & 0xc0) != 0x80) return 0;
+    if ((c == 0xe0 && s[1] < 0xa0) || (c == 0xed && s[1] > 0x9f) || (c == 0xf0 && s[1] < 0x90) || (c == 0xf4 && s[1] > 0x8f)) return 0;
+    return k;
+}
+/* a utf8 text is well-formed (libpcre2 is asked without its check, where anything else is undefined); BROKEN=1 keeps ill-formed ones, and asks in the MATCH_INVALID_UTF mode */
 static void addtext(Row *r, const Prof *p, const char *s, int n, int near_)
 {
+    static char ok[4096]; if (p->utf && !broken) { int o = 0; for (int i = 0; i < n; ) { int k = u8len((const unsigned char *)s + i, n - i); if (!k) { if (i < near_) near_--; i++; continue; } memcpy(ok + o, s + i, (size_t)k); o += k; i += k; } s = ok; n = o; }
     if (r->nt == NTX) return; r->text[r->nt] = realloc(r->text[r->nt], (size_t)n + 1); memcpy(r->text[r->nt], s, (size_t)n); r->tlen[r->nt] = n;
     int st = 0; if (n && chance(40)) { st = chance(65) ? near_ - 3 + (int)rnd(8) : (int)rnd((unsigned)n + 1); if (st < 0) st = 0; if (st > n) st = n; if (p->utf) st = cb_up(s, n, st); }
     r->tst[r->nt++] = st;
@@ -517,7 +549,7 @@ static void damage(Smp *m, int from, int k)      /* drop, double or change one c
 }
 static void texts(Row *r, const Prof *p, Node *root)
 {
-    r->nt = 0; int k = 0; while (k < 8 && p->ch[k]) k++;
+    r->nt = 0; if (root) nword = 0; else words(r->pat, r->utf); int k = 0; while (k < 8 && p->ch[k]) k++;
     char s[64]; int u = k > 3 ? 3 : k; const char *ch[3]; for (int i = 0; i < u; i++) ch[i] = p->ch[rnd(2) ? i : (int)rnd((unsigned)k)];
     for (int len = 0; len <= 3; len++) { int tot = 1; for (int i = 0; i < len; i++) tot *= u; for (int v = 0; v < tot; v++) { int n = 0, x = v; for (int i = 0; i < len; i++, x /= u) { int l = (int)strlen(ch[x % u]); memcpy(s + n, ch[x % u], (size_t)l); n += l; } addtext(r, p, s, n, 0); } }
     while (r->nt < NTX) {
@@ -525,7 +557,7 @@ static void texts(Row *r, const Prof *p, Node *root)
         if (root) find_grp(&m, root);
         fill(&m, flen(), k); int near_ = 0, hits = 1 + (int)rnd(3);
         for (int h = 0; h < hits; h++) {
-            int a = m.n; m.fuel = 400; if (root) smp(&m, root); else for (int i = (int)rnd(12); i >= 0; i--) add(&m, p->ch[rnd((unsigned)k)]);
+            int a = m.n; m.fuel = 400; memset(m.c0, 0, sizeof m.c0); memset(m.c1, 0, sizeof m.c1); if (root) smp(&m, root); else if (nword && chance(75)) for (int i = (int)rnd(5); i >= 0; i--) { if (chance(65)) add_word(&m); else add(&m, p->ch[rnd((unsigned)k)]); } else for (int i = (int)rnd(12); i >= 0; i--) add(&m, p->ch[rnd((unsigned)k)]);
             if (chance(h + 1 < hits ? 65 : 25)) damage(&m, a, k); if (!h || chance(50)) near_ = a;
             if (h + 1 < hits) fill(&m, chance(60) ? (int)rnd(4) : flen() / 2, k);
         }
@@ -546,7 +578,7 @@ static int box_timed(void)
 static int often(int c) { static const char *const o[] = { "no-req-byte", "no-min-width", "no-scan-edge", "no-anchored-dfa", "prefilter,no-req-byte", "vm,no-req-byte", "vm,no-length-prune", "tune=-2", "run-tie-left" };
     for (unsigned i = 0; i < sizeof o / sizeof *o; i++) if (!strcmp(cfg_name[c], o[i])) return 1; return c > 60 && strstr(cfg_name[c], "vm,no-start-set,no-req-byte") != NULL; }
 int main(int argc, char **argv)
-{
+{ broken = getenv("BROKEN") != NULL;
     static char alt[65536]; stack_t ss = { .ss_sp = alt, .ss_size = sizeof alt }; sigaltstack(&ss, NULL); struct sigaction sa = { .sa_handler = on_crash, .sa_flags = SA_ONSTACK }; sigaction(SIGSEGV, &sa, NULL); sigaction(SIGABRT, &sa, NULL); sigaction(SIGBUS, &sa, NULL); sigaction(SIGALRM, &sa, NULL);
     mc = pcre2_match_context_create(NULL); pcre2_set_match_limit(mc, 200000); pcre2_set_depth_limit(mc, 20000); pcre2_set_callout(mc, co_cb, NULL);
 #ifdef PLANTS
@@ -564,7 +596,7 @@ int main(int argc, char **argv)
             static char l[1024]; if (!fgets(l, sizeof l, in)) break; l[strcspn(l, "\n")] = 0; if (!*l) continue;
             char *a = strchr(l, '\t'); if (!a) continue; *a++ = 0; char *al = strchr(a, '\t'); if (al) *al++ = 0; else al = (char *)"abc";
             snprintf(r->pat, sizeof r->pat, "%s", a); r->ic = !!strchr(l, 'i'); r->utf = !!strchr(l, 'u'); r->ucp = !!strchr(l, 'U'); r->co = strstr(a, "(?C") != NULL;
-            static char cs[8][8]; memset(&fp, 0, sizeof fp); fp.utf = r->utf; fp.fill = "."; int k = 0; for (char *q = al; *q && k < 7; k++) { int j = 0; do cs[k][j++] = *q++; while (r->utf && ((unsigned char)*q & 0xC0) == 0x80); cs[k][j] = 0; fp.ch[k] = cs[k]; } p = &fp;
+            static char cs[8][8]; memset(&fp, 0, sizeof fp); fp.utf = r->utf; fp.fill = "."; int k = 0; for (char *q = al; *q && k < 8; k++) { int j = 0; do cs[k][j++] = *q++; while (r->utf && ((unsigned char)*q & 0xC0) == 0x80); cs[k][j] = 0; fp.ch[k] = cs[k]; } p = &fp;
         } else {
             clock_gettime(CLOCK_MONOTONIC, &t); if ((double)(t.tv_sec - t0.tv_sec) > secs) break; if (box_timed()) { printf("STOPPED: a timing job runs or waits\n"); break; }
             int tot = 0; for (int i = 0; i < NPROF; i++) tot += prof[i].w; int w = (int)rnd((unsigned)tot), pi = 0; while (w >= prof[pi].w) w -= prof[pi++].w; if (getenv("PROF")) pi = atoi(getenv("PROF")); p = &prof[pi];
