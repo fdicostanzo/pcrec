@@ -68,7 +68,16 @@ gave up on their first text. Old build 166 pass / 49 fail; new 215 / 0. Row S584
 `k276_evidence/movers.py`: all 310 committed corpus patterns with a lazy bounded count, 4 settings each (default, utf8,
 `--engine=vm`, and with `--unroll=1`), 1,240 compiles: **no capacity or ceiling moves**, which is why no test saw the bug.
 Only patterns of the shape above grow, by `(max - min) * writes` trail entries of 16 bytes.
-Pins: `regen_pins.py --note k276` (lost 0; it also picks up `lookaround_count.rxt` from the base), mech shard table.
+Pins: `regen_pins.py --note k276` (lost 0), the mech shard table, and `run_recursion_identity.sh`'s FILEPIN and ABASEPIN to
+`f96583ede`, the last src commit (K275 is below it, so its movers are in the pin too); the landing re-pins them to its merge.
 
-## Validation
-See STATE AT HANDOFF.
+## STATE AT HANDOFF
+Local, on the committed tree (logs in `/var/tmp/pcrec-pcrec/scratch/k276/`): strict, test-rungselect, test-vm, test-rxtsource,
+test-startset, test-resource, test-possessify, test-claudemd-size, test-core, test-codegen all rc 0; plan-lint, spec-history,
+doc-lint green; compound admitted population green; `--engine=dfa` axis on the new file, 0 undocumented refusals; cloud
+population and reach-arm lint green. S5847 DETECTED (corpus 49 fail / 166 pass, ceiling 1 fail / 1 pass).
+The identity pins moved after that and are checked only by the cloud `recidentity` run.
+OWED, in the cloud, owner k276, name `k276a`: kinds test, recidentity, asan, axes, and mechrows (S5847 and 29 of the 30 rows
+of the `ceiling` arm, whose script now makes two checks; S5430 is left out, the limit is 30 ids).
+known_issues.md is main's: K276's line on the two releases needs the correction above.
+No rulings file was named or present. Summary drift reported by `summary_lint.py --drift` is in files this lane did not touch.
