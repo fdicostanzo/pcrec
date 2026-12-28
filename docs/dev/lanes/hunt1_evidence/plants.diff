@@ -1,0 +1,156 @@
+--- a/src/opt/possessify.c	2026-12-27 22:27:19.970649388 -0500
++++ b/src/opt/possessify.c	2026-12-27 22:49:55.910444796 -0500
+@@ -143,6 +143,8 @@
+ #include "core/internal.h"
+ #include "core/limits.h"
+ #include "enc/enc.h"
++void (*hunt_hook)(Ctx *cx, Ast *root);
++int hunt_plant;
+ 
+ /* ---- byte sets ----------------------------------------------------------
+  *
+@@ -664,7 +666,8 @@
+          * lost possessification and never a wrong answer; under
+          * `--encoding=byte` no interval can exceed 0xFF and the cost is zero,
+          * which is why the identity gate still reads 100%. */
+-        pcrec_cls_bits_widen(q->cx, a, r.f);
++        if (hunt_plant == 7) { bs_clear(r.f); for (int i = 0; i < a->u.cls.n; i++) for (unsigned c = a->u.cls.iv[i].lo; c <= a->u.cls.iv[i].hi && c < 256; c++) cls_set(r.f, c); }
++        else pcrec_cls_bits_widen(q->cx, a, r.f);
+         r.nullable = false;
+         return r;
+     }
+@@ -722,6 +725,7 @@
+      * as it is), safe only while this arm widens: a narrower answer here
+      * must count it. */
+     case A_LOOK:
++        if (hunt_plant == 11) return fst_empty(true);
+         return fst_row(a);
+     /* [DD-14] A SUBROUTINE CALL WIDENS TO EVERY BYTE AND IS NULLABLE — the
+      * same maximally conservative answer `A_BREF` and `A_LOOK` get, and
+@@ -813,6 +817,7 @@
+          * always available, always safe, this file's standing invariant. */
+         {
+             First r;
++            if (hunt_plant == 10) return fst_empty(true);
+             bs_all(r.f);
+             r.nullable = false;
+             return r;
+@@ -1030,9 +1035,9 @@
+     }
+     /* Every member resolved, so the sum is final: kept for the next reference
+      * to the name, then closed under this one's caseless fold. */
+-    if (f->acc.nullable && f->varies) goto widen;
++    if (f->acc.nullable && f->varies && hunt_plant != 5) goto widen;
+     list_keep(q, f);
+-    if (f->a->u.bref.caseless) bref_fold(q->cx, f->a->u.bref.ucp, f->acc.f);
++    if (f->a->u.bref.caseless && hunt_plant != 8) bref_fold(q->cx, f->a->u.bref.ucp, f->acc.f);
+     q->b_used = true;
+     v = f->acc;
+     goto done;
+@@ -1550,19 +1555,19 @@
+     bs_clear(seen);
+     for (int i = 0; i < g->npos; i++) {
+         if (!cls_has(p.first, (unsigned)i)) continue;
+-        if (bs_intersects(g->set[i], seen)) { *why = "ambiguous-body"; return false; }
++        if (hunt_plant != 1 && bs_intersects(g->set[i], seen)) { *why = "ambiguous-body"; return false; }
+         bs_or(seen, g->set[i]);
+     }
+     /* (U1b) every position's follow set is pairwise byte-disjoint */
+-    if (g->conflict) { *why = "ambiguous-body"; return false; }
++    if (hunt_plant != 17 && g->conflict) { *why = "ambiguous-body"; return false; }
+ 
+     /* (U3) no group that is read depends on which empty way was taken */
+-    if (g->two_ways) { *why = "two-empty-ways"; return false; }
++    if (hunt_plant != 3 && g->two_ways) { *why = "two-empty-ways"; return false; }
+ 
+     /* (U2) prefix-free: no accepting position may continue */
+     for (int i = 0; i < g->npos; i++) {
+         if (!cls_has(p.last, (unsigned)i)) continue;
+-        if (g->hasfollow[i]) { *why = "not-prefix-free"; return false; }
++        if (hunt_plant != 2 && g->hasfollow[i]) { *why = "not-prefix-free"; return false; }
+     }
+ 
+     *why = "unique-iteration";
+@@ -2103,6 +2108,7 @@
+     unsigned pm = 0;
+     for (int i = 0; i < g->npos && pm != 3u; i++)
+         if (cls_has(g->last, (unsigned)i)) pm |= cls_polarity(g->cls[i], C, n);
++    if (hunt_plant == 14 && pm == 3u) pm = 2u;
+     return pm;
+ }
+ 
+@@ -2334,7 +2340,7 @@
+ static void cc_widen(const Pss *P, int t, uint8_t *follow, bool *may_end,
+                      uint8_t *encl)
+ {
+-    if (t < 0 || t >= P->ncc) return;
++    if (t < 0 || t >= P->ncc || hunt_plant == 9) return;
+     const CallCtx *c = &P->cc[t];
+     bs_or(follow, c->follow);
+     bs_or(encl, c->encl);
+@@ -2399,13 +2405,13 @@
+      * enclosing loop could restart with. */
+     uint8_t eff[32];
+     memcpy(eff, follow, 32);
+-    bs_or(eff, encl);
++    if (hunt_plant != 6) bs_or(eff, encl);
+ 
+     const char *uwhy = NULL;
+     bool uniq     = false;
+     if (!P->hard) {
+         uniq    = body_admits_unique_iteration(P->g, a->l, &uwhy);
+-        P->hard = !P->g->ok || P->g->conflict || P->g->two_ways;
++        P->hard = !P->g->ok || (hunt_plant != 17 && P->g->conflict) || (hunt_plant != 3 && P->g->two_ways);
+     }
+     bool disjoint = !bs_intersects(body->f, eff);
+     bool exact    = a->u.rep.rmax >= 0 && a->u.rep.rmin == a->u.rep.rmax;
+@@ -2421,7 +2427,7 @@
+      * survived every attack the panel made [R24 H8] and why it carries 52 of
+      * the 76 possessifiable verdicts on realistic patterns. */
+     if (base_ok && exact)                            return true;
+-    if (base_ok && disjoint && lazy && may_end)      return false;
++    if (base_ok && disjoint && lazy && may_end && hunt_plant != 4)      return false;
+     if (base_ok && disjoint)                         return true;
+ 
+     /* [ART-POSS-ARMS] A1: row 3 again, over Q's continuation with every gate
+@@ -2431,7 +2437,7 @@
+      * body FIRST of all bytes meets every non-empty set, so it is skipped. */
+     uint8_t all[32];
+     bs_all(all);
+-    if (P->fq.arm_a && base_ok && !lazy && a->u.rep.rmin >= 1 &&
++    if (P->fq.arm_a && base_ok && (!lazy || hunt_plant == 13) && (a->u.rep.rmin >= 1 || hunt_plant == 12) &&
+         memcmp(body->f, all, 32) != 0) {
+         if (ks->g) P->steps += ks->g->len;
+         First cf = ps_eval(P, ks, false);
+@@ -2626,7 +2632,7 @@
+         if (P->fn && !P->collect && body->u.rep.greedy) {
+             bool by_a1;
+             const First bf = first_of(&P->fq, body->l);
+-            if (pss_verdict(P, body, &bf, follow, may_end, encl, k, &by_a1))
++            if (hunt_plant == 16 ? pss_verdict(P, body, &bf, none, true, encl, P->atomic_end, &by_a1) : pss_verdict(P, body, &bf, follow, may_end, encl, k, &by_a1))
+                 P->fn(P->user, a);
+         }
+         P->hard = P->hard || hard;
+@@ -2634,7 +2640,7 @@
+         /* [ART-POSS-ARMS] the continuation stops at the body's END, as
+          * the follow does (§8.7 R-5's one disagreement before it
+          * agreed: it used to run on to the root's (?R) join). */
+-        pss_walk(P, body, none, true, encl, P->atomic_end);
++        if (hunt_plant == 15) pss_walk(P, body, follow, may_end, encl, k); else pss_walk(P, body, none, true, encl, P->atomic_end);
+     }
+     P->dep = dep;
+ }
+@@ -2966,6 +2972,7 @@
+         pss_root(P, root);
+         P->collect = false;
+         cc_solve(P);
++        if (hunt_plant == 9) memset(P->cc, 0, (size_t)P->ncc * sizeof *P->cc);
+     }
+     pss_root(P, root);
+ }
+@@ -3020,4 +3027,5 @@
+     cx->poss_marked = P.possessive;
+     pcrec_walk_trace("possess", P.nodes, P.steps + P.g->steps + P.fq.steps);
+     cx->poss_arms   = poss_arms_fired(cx, root, &P);
++    if (hunt_hook) hunt_hook(cx, root);
+ }
