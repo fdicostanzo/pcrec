@@ -1,0 +1,89 @@
+perf annotate, branch-misses, n115 R on nearbig: percent on each instruction (skidded: see the report)
+    0.00 :   1100:   xor    %eax,%eax
+    0.00 :   1102:   cmp    %rsi,%rdx
+    0.00 :   1105:   ja     1198 <rx_search+0x98>
+    0.00 :   110b:   push   %rbx
+    0.00 :   110c:   lea    0x106d(%rip),%r9        # 2180 <rx_mf1_st>
+    0.00 :   1113:   movabs $0x1e0000007f,%r10
+    0.00 :   111d:   cmp    %rsi,%rdx
+    8.46 :   1120:   jae    1197 <rx_search+0x97>
+    0.00 :   1122:   mov    %rdx,%r8
+    0.04 :   1125:   data16 cs nopw 0x0(%rax,%rax,1)
+    0.00 :   1130:   movzbl (%rdi,%r8,1),%edx
+    8.16 :   1135:   cmpb   $0x0,(%rdx,%r9,1)
+   42.10 :   113a:   jne    1150 <rx_search+0x50>
+    0.00 :   113c:   inc    %r8
+    0.00 :   113f:   cmp    %r8,%rsi
+    0.00 :   1142:   jne    1130 <rx_search+0x30>
+    0.00 :   1144:   jmp    1197 <rx_search+0x97>
+    0.00 :   1146:   cs nopw 0x0(%rax,%rax,1)
+    0.00 :   1150:   lea    0x1(%r8),%rdx
+    0.07 :   1154:   cmp    %rsi,%rdx
+    0.20 :   1157:   jae    1183 <rx_search+0x83>
+    0.00 :   1159:   movzbl 0x1(%rdi,%r8,1),%r11d
+    4.70 :   115f:   cmp    $0x30,%r11b
+    0.41 :   1163:   jb     1183 <rx_search+0x83>
+    0.00 :   1165:   movzbl %r11b,%ebx
+    0.33 :   1169:   add    $0xffffffc6,%ebx
+    0.93 :   116c:   cmp    $0x24,%ebx
+    2.94 :   116f:   ja     1177 <rx_search+0x77>
+    0.00 :   1171:   bt     %rbx,%r10
+   11.99 :   1175:   jb     1183 <rx_search+0x83>
+    0.76 :   1177:   cmp    $0x60,%r11b
+    8.83 :   117b:   je     1183 <rx_search+0x83>
+    0.00 :   117d:   cmp    $0x7b,%r11b
+   10.09 :   1181:   jb     111d <rx_search+0x1d>
+    0.00 :   1183:   mov    $0x1,%eax
+    0.00 :   1188:   test   %rcx,%rcx
+    0.00 :   118b:   je     1197 <rx_search+0x97>
+    0.00 :   118d:   mov    %r8,(%rcx)
+    0.00 :   1190:   inc    %r8
+    0.00 :   1193:   mov    %r8,0x8(%rcx)
+    0.00 :   1197:   pop    %rbx
+    0.00 :   1198:   ret
+K
+    0.00 :   1100:   xor    %eax,%eax
+    0.00 :   1102:   cmp    %rsi,%rdx
+    0.00 :   1105:   jbe    1108 <rx_search+0x8>
+    0.00 :   1107:   ret
+    0.00 :   1108:   movabs $0x1e0000007f,%r9
+    0.00 :   1112:   cmp    %rsi,%rdx
+    2.61 :   1115:   jae    1107 <rx_search+0x7>
+    0.00 :   1117:   mov    %rdx,%r8
+    0.00 :   111a:   nopw   0x0(%rax,%rax,1)
+    0.00 :   1120:   movzbl (%rdi,%r8,1),%edx
+    4.54 :   1125:   lea    -0x3a(%rdx),%r10d
+   10.09 :   1129:   cmp    $0xf5,%r10b
+    0.02 :   112d:   ja     1150 <rx_search+0x50>
+    0.00 :   112f:   and    $0xdf,%dl
+   15.68 :   1132:   add    $0xb9,%dl
+    5.68 :   1135:   cmp    $0xf9,%dl
+    4.94 :   1138:   ja     1150 <rx_search+0x50>
+    0.00 :   113a:   inc    %r8
+    0.00 :   113d:   cmp    %r8,%rsi
+    0.00 :   1140:   jne    1120 <rx_search+0x20>
+    0.00 :   1142:   jmp    1107 <rx_search+0x7>
+    0.00 :   1144:   data16 data16 cs nopw 0x0(%rax,%rax,1)
+    0.00 :   1150:   lea    0x1(%r8),%rdx
+    6.80 :   1154:   cmp    %rsi,%rdx
+    2.39 :   1157:   jae    1185 <rx_search+0x85>
+    0.00 :   1159:   movzbl 0x1(%rdi,%r8,1),%r10d
+    9.04 :   115f:   cmp    $0x30,%r10b
+    3.73 :   1163:   jb     1185 <rx_search+0x85>
+    0.00 :   1165:   movzbl %r10b,%r11d
+    0.00 :   1169:   add    $0xffffffc6,%r11d
+    8.86 :   116d:   cmp    $0x24,%r11d
+    4.26 :   1171:   ja     1179 <rx_search+0x79>
+    0.00 :   1173:   bt     %r11,%r9
+   16.01 :   1177:   jb     1185 <rx_search+0x85>
+    1.14 :   1179:   cmp    $0x60,%r10b
+    2.08 :   117d:   je     1185 <rx_search+0x85>
+    0.00 :   117f:   cmp    $0x7b,%r10b
+    2.13 :   1183:   jb     1112 <rx_search+0x12>
+    0.00 :   1185:   mov    $0x1,%eax
+    0.00 :   118a:   test   %rcx,%rcx
+    0.00 :   118d:   je     1107 <rx_search+0x7>
+    0.00 :   1193:   mov    %r8,(%rcx)
+    0.00 :   1196:   inc    %r8
+    0.00 :   1199:   mov    %r8,0x8(%rcx)
+    0.00 :   119d:   ret

@@ -68,6 +68,7 @@
   - [§2.62](#s2-62) rev-floor (internal key x21)
   - [§2.63](#s2-63) `-fno-vm-free-search` — `PCREC_NO_VM_FREE_SEARCH` (bit 59)
   - [§2.64](#s2-64) `-fno-one-pass-caret` — `PCREC_NO_ONE_PASS_CARET` (bit 60)
+  - [§2.65](#s2-65) The byte walk reads a table (the kit deny `--memfn=no-byte-table`, no bit)
 - [§3](#s3) The DFA scan's stamps
   - [§3.1](#s3-1) A VM hybrid carries the scan's stamps
   - [§3.2](#s3-2) `rx_info` carries the same facts at run time
@@ -1323,6 +1324,19 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-64-p6"></a>[2.64¶6] ANSWER-IDENTICAL, and ENGINE-MOVING without being kept in `rx_info.flags` (as §2.57). Where the denial moves a pattern to the VM, its searches can return a give-up code the default never returns. **Differential:** `make test-axes`, and `tests/codegen/one_pass_caret_check.py` against libpcre2's recorded answers.
 
 <a id="s2-64-p7"></a>[2.64¶7] **Dial:** no cell, GATE 3 (§5.4). Design: `docs/design/caret_scan_design.md`.
+
+<a id="s2-65"></a>
+### 2.65 The byte walk reads a table (the kit deny `--memfn=no-byte-table`, no bit)
+
+<a id="s2-65-p1"></a>[2.65¶1] **The rule.** A window search (`registry.md` §6¶8a, `window-search`) whose chosen position holds three bytes or more walks to it byte by byte. Where the test of that position would be written as six compares or more (a range of one byte, or one at either end of the byte values, is one compare; any other range is two: `[A-Za-z0-9]` is six, `[a-z0-9_]` five) and pcrec offers no table for it, the walk reads a 256-byte table of the position's bytes at file scope instead, on a cursor of its own: `{ size_t K = C; while (K + d < N && !T[S[K + d]]) K++; C = K; }`. Three to five compares keep the compares. The number six and the texts it was judged on are the loopmend rule's (R-62; its verdict, gcc on Zen 4 deciding, clang there and both compilers on an arm64 Mac able to veto and not vetoing).
+
+<a id="s2-65-p2"></a>[2.65¶2] **What it gains.** On those texts, at six compares, 0.37 of today's time where there is no match and 0.75 on natural text (prose, a web log, C source, records), means over 30 patterns; at seven or more 0.32 and 0.76. It costs about 300 bytes a pattern (median 316 at six, 300 at seven or more; 364 at worst): the table, and the walk's own code.
+
+<a id="s2-65-p3"></a>[2.65¶3] **It can be slower**, which is why the deny is public: on a text with a stop every few bytes the walk is entered and left at nearly every byte, and its own cursor and its table read cost more than they save. Single patterns on texts made that way: x1.14 at worst for gcc on Zen 4 (`[A-Za-z0-9]\b`, `\p{Lu}(?=\p{Ll})`), x1.25 for clang there (`[[:xdigit:]](?!\w)`), x1.19 for gcc on an arm64 Mac (`(?i)[aeiou]\b`); one call on a short subject x1.11 there (`(?m)[A-Za-z0-9]$`). The mean over a group's 30 patterns of one kind of text was at most x1.01 (clang on Zen 4, that text kind at six compares). A call that finds the table out of the cache pays a trip to memory, about 100 ns.
+
+<a id="s2-65-p4"></a>[2.65¶4] ANSWER-IDENTICAL: the table holds exactly the bytes the compares accept. Denied, the walk tests the compares and the artifact's bytes are those of the build before the row. No stamp of its own (`<PREFIX>_MEMFN_FORMS` names SIMD forms and `<PREFIX>_MEMFN_LIBC` libc calls; neither moves), no abi event (D207: matcher program only).
+
+<a id="s2-65-p5"></a>[2.65¶5] **Dial:** no cell, NOT A RUNG (§5.4).
 
 <a id="s3"></a>
 ## 3. The DFA scan's stamps

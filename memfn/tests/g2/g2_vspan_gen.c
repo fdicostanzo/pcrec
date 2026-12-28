@@ -243,6 +243,11 @@ static int hexval(int c)
 int main(int argc, char **argv)
 {
     if (argc != 4) { fprintf(stderr, "usage: g2_vspan_gen SPECFILE OUTDIR TARGET\n"); return 2; }
+    /* stdout LINE-BUFFERED: against the MF_TRACE kit, stderr's MFTRACE lines
+       (the REACH block at exit included) are otherwise spliced into a
+       half-flushed stdout line of the same log (lane r62fix; g2_win_gen.c's
+       main says how) */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     char terr[256];
     const mf_target *tg = mf_target_parse(argv[3], strlen(argv[3]), terr, sizeof terr);
     if (!tg) { fprintf(stderr, "g2_vspan_gen: %s\n", terr); return 2; }

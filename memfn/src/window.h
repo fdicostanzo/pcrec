@@ -34,9 +34,9 @@
  *        options, under E-find's renderable set) and the deciding row's
  *        PICK is rendered by THE RENDERER TABLES (plan_frame.md §2.6: the
  *        fused row B-fn, else the search row
- *        B-pair, B-memchr, B-walk or B-hors, with Table S's stream row and
- *        the check row; the text a (frame row, method row, renderer row)
- *        triple)
+ *        B-pair, B-memchr, B-walk-table, B-walk or B-hors, with Table S's
+ *        stream row and the check row; the text a (frame row, method row,
+ *        renderer row) triple)
  *   floor: a byte loop over the plan under the core rule (window_site.md §2
  *   "floor: generic"), with ONE hoisted core bound per candidate and the
  *   THREE-WAY guard outside it.
@@ -321,6 +321,8 @@ typedef struct ren_search_row {
     const char *basis;
     int       (*skip)(const struct wf_plan *w);  /* E-find: the entry its head
                                    proves, which the test drops (-1: none) */
+    int       (*define)(mf_art *art, const wf_rc *rc, mf_sink *out);    /* or NULL:
+                                   its file-scope text (B-walk-table's table) */
 } ren_search_row;
 typedef struct ren_stream_row {
     ren_key     k;
@@ -356,6 +358,8 @@ struct wf_rc {
     const char           *S, *N, *LO, *FL, *C, *F, *MISS;
     const char           *Q, *B, *SH;   /* E-find's: the memchr's result, the
                                            probed byte, the shift table      */
+    const char           *K, *ST;       /* B-walk-table's own cursor and its
+                                           stop table (R-62)                 */
     const char           *HA, *HB, *WA, *WB, *E; /* B-pair's two frontiers,
                                            their look-ahead widths and a
                                            look-ahead's end (kit.h ofs_pair) */
@@ -532,6 +536,8 @@ int wf_floor_expr(wf_rc *rc, mf_sink *o, int want_value);
 #define wf_b_memchr MF_NS(wf_b_memchr)
 #define wf_b_pair MF_NS(wf_b_pair)
 #define wf_b_walk MF_NS(wf_b_walk)
+#define wf_b_walk_table MF_NS(wf_b_walk_table)
+#define b_walk_table_define MF_NS(b_walk_table_define)
 #define wf_family_applies MF_NS(wf_family_applies)
 #define wf_find_ct MF_NS(wf_find_ct)
 #define wf_find_expr MF_NS(wf_find_expr)
@@ -548,6 +554,8 @@ int stop_skip(const struct wf_plan *w);
 int wf_b_memchr(wf_rc *rc, kb *b, const char *p, int32_t d);
 int wf_b_pair(wf_rc *rc, kb *b, const char *p, int32_t d);
 int wf_b_walk(wf_rc *rc, kb *b, const char *p, int32_t d);
+int wf_b_walk_table(wf_rc *rc, kb *b, const char *p, int32_t d);
+int b_walk_table_define(mf_art *art, const wf_rc *rc, mf_sink *out);
 int wf_family_applies(const mf_site *s, const mf_hooks *def);
 extern const gate_contract wf_find_ct;
 int wf_find_expr(wf_rc *rc, mf_sink *o, int want_value);

@@ -1,0 +1,122 @@
+== test-codegen base: rc=2
+FAIL: [SABCOMPILE] a sabotage row's plant does not compile (or does not apply), so its mech row measures nothing -- repair the row's SAB_AFTER against the live signature:
+FAIL: [K100] the restarted artifact disagrees with python re on 14 of 14 subjects
+FAIL: [literal/dfa/byte] empty .text
+FAIL: [literal/vm/byte] empty .text
+FAIL: [literal/dfa/utf8] empty .text
+FAIL: [literal/vm/utf8] empty .text
+FAIL: [literal] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [class/dfa/byte] empty .text
+FAIL: [class/vm/byte] empty .text
+FAIL: [class/dfa/utf8] empty .text
+FAIL: [class/vm/utf8] empty .text
+FAIL: [class] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [wordb/dfa/byte] empty .text
+FAIL: [wordb/vm/byte] empty .text
+FAIL: [wordb/dfa/utf8] empty .text
+FAIL: [wordb/vm/utf8] empty .text
+FAIL: [wordb] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [utf8-letter/dfa/utf8] empty .text
+FAIL: [utf8-letter/vm/utf8] empty .text
+FAIL: [utf8-letter] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [alternation/dfa/byte] empty .text
+FAIL: [alternation/vm/byte] empty .text
+FAIL: [alternation/dfa/utf8] empty .text
+FAIL: [alternation/vm/utf8] empty .text
+FAIL: [alternation] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-spelling/dfa/byte] empty .text
+FAIL: [flag-spelling/vm/byte] empty .text
+FAIL: [flag-spelling/dfa/utf8] empty .text
+FAIL: [flag-spelling/vm/utf8] empty .text
+FAIL: [flag-spelling] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-mid/dfa/byte] empty .text
+FAIL: [flag-mid/vm/byte] empty .text
+FAIL: [flag-mid/dfa/utf8] empty .text
+FAIL: [flag-mid/vm/utf8] empty .text
+FAIL: [flag-mid] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [twins-plant] the planted PLT call was not seen: the reading is blind
+FAIL: [twins-population] 0 (artifact, residual) pairs call their twin, floor 8
+== test-codegen tip: rc=2
+FAIL: [SABCOMPILE] a sabotage row's plant does not compile (or does not apply), so its mech row measures nothing -- repair the row's SAB_AFTER against the live signature:
+FAIL: [K100] the restarted artifact disagrees with python re on 14 of 14 subjects
+FAIL: [literal/dfa/byte] empty .text
+FAIL: [literal/vm/byte] empty .text
+FAIL: [literal/dfa/utf8] empty .text
+FAIL: [literal/vm/utf8] empty .text
+FAIL: [literal] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [class/dfa/byte] empty .text
+FAIL: [class/vm/byte] empty .text
+FAIL: [class/dfa/utf8] empty .text
+FAIL: [class/vm/utf8] empty .text
+FAIL: [class] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [wordb/dfa/byte] empty .text
+FAIL: [wordb/vm/byte] empty .text
+FAIL: [wordb/dfa/utf8] empty .text
+FAIL: [wordb/vm/utf8] empty .text
+FAIL: [wordb] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [utf8-letter/dfa/utf8] empty .text
+FAIL: [utf8-letter/vm/utf8] empty .text
+FAIL: [utf8-letter] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [alternation/dfa/byte] empty .text
+FAIL: [alternation/vm/byte] empty .text
+FAIL: [alternation/dfa/utf8] empty .text
+FAIL: [alternation/vm/utf8] empty .text
+FAIL: [alternation] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-spelling/dfa/byte] empty .text
+FAIL: [flag-spelling/vm/byte] empty .text
+FAIL: [flag-spelling/dfa/utf8] empty .text
+FAIL: [flag-spelling/vm/utf8] empty .text
+FAIL: [flag-spelling] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-mid/dfa/byte] empty .text
+FAIL: [flag-mid/vm/byte] empty .text
+FAIL: [flag-mid/dfa/utf8] empty .text
+FAIL: [flag-mid/vm/utf8] empty .text
+FAIL: [flag-mid] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [twins-plant] the planted PLT call was not seen: the reading is blind
+FAIL: [twins-population] 0 (artifact, residual) pairs call their twin, floor 8
+== test-registry base: rc=0
+== test-registry tip: rc=0
+== test-rxtsource base: rc=2
+FAIL: C1 leg A != leg B — pcrec's parser and run.sh's disagree about what the corpus says:
+FAIL: C1 leg B != leg C — run.sh's parser and verify_rxt.py's disagree:
+FAIL: C3: verify_rxt.py reported failures. READ THIS BEFORE EDITING ANY .rxt FILE:
+FAIL: K255 a missing file at the end of a long chain: the refusal does not name: '[value-shape] /var/tmp'
+== test-rxtsource tip: rc=2
+FAIL: C3: verify_rxt.py reported failures. READ THIS BEFORE EDITING ANY .rxt FILE:
+FAIL: K255 a missing file at the end of a long chain: the refusal does not name: '[value-shape] /var/tmp'
+== test-memfn-g2 base: rc=2
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+FAIL: population kernels 40 < floor 96
+FAIL: population sites 160 < floor 384
+FAIL: (b) rows never chosen: fn/mfind-w16 fn/mfind-w32 
+  - SIMD family, facts (run_g2_simd.py): 
+  - SIMD family, answers (run_g2_simd.py): 
+  - SIMD family, paths (run_g2_simd.py): 
+  - SIMD family, plants-a (run_g2_simd.py): 
+  - SIMD family, plants-b (run_g2_simd.py): 
+  - window family (run_g2_win.sh): checks failed: 2
+  - window family, traced (run_g2_win.sh): checks failed: 2
+  - find-any family (run_g2_any.py): checks failed: 1
+  - one-member family (run_g2_mfind.py): checks failed: 1
+  - rows: (b) rows never chosen: fn/mfind-w16 fn/mfind-w32 
+== test-memfn-g2 tip: rc=2
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+FAIL: population kernels 40 < floor 96
+FAIL: population sites 160 < floor 384
+FAIL: (b) rows never chosen: fn/mfind-w16 fn/mfind-w32 
+  - SIMD family, facts (run_g2_simd.py): 
+  - SIMD family, answers (run_g2_simd.py): 
+  - SIMD family, paths (run_g2_simd.py): 
+  - SIMD family, plants-a (run_g2_simd.py): 
+  - SIMD family, plants-b (run_g2_simd.py): 
+  - window family (run_g2_win.sh): checks failed: 2
+  - window family, traced (run_g2_win.sh): checks failed: 2
+  - find-any family (run_g2_any.py): checks failed: 1
+  - one-member family (run_g2_mfind.py): checks failed: 1
+  - rows: (b) rows never chosen: fn/mfind-w16 fn/mfind-w32 

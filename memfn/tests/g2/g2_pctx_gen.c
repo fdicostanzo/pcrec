@@ -812,6 +812,11 @@ static void draw_site(csite *g, int id)
 
 int main(int argc, char **argv)
 {
+    /* stdout LINE-BUFFERED: against the MF_TRACE kit, stderr's MFTRACE lines
+       (the REACH block at exit included) are otherwise spliced into a
+       half-flushed stdout line of the same log (lane r62fix; g2_win_gen.c's
+       main says how) */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     if (argc != 8) {
         fprintf(stderr, "usage: g2_pctx_gen SEED NSITES OUTDIR TARGET LEVER ON_MISS_LEAVES DENY\n");
         return 2;

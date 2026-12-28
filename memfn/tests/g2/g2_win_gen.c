@@ -30,7 +30,8 @@
  *                                    G2W_C1_SITES: the caseless sites, 300;
  *                                    G2W_R2_SITES: the two-byte sites, 300;
  *                                    the span forms' streams: G2W_RC_SITES,
- *                                    G2W_ST_SITES, G2W_WR_SITES; G2W_SPAN_HEAD=N
+ *                                    G2W_ST_SITES, G2W_WR_SITES; the walk-table
+ *                                    sites, G2W_WT_SITES, 400; G2W_SPAN_HEAD=N
  *                                    the lever on every art; G2W_FORMS_ONLY=1
  *                                    those streams and the long rows alone)
  */
@@ -225,7 +226,8 @@ static void view(const gfacts *f, g2w_site *x, g2w_span (*v)[G2W_MAXSPAN])
  * generated unchanged (S2's floors were measured on it). */
 static unsigned long long rng, rng3 = 0xD172535ull, rng4 = 0xC1CA5E1E55ull,
                           rng5 = 0x2B1A1250ull, rng6 = 0x40B5EB1ull, rng7 = 0x3822E3ull,
-                          rng8 = 0x5A45F0125ull, rng9 = 0x57AD1E35ull, rng10 = 0x3E9A12BEull;
+                          rng8 = 0x5A45F0125ull, rng9 = 0x57AD1E35ull, rng10 = 0x3E9A12BEull,
+                          rng11 = 0x62B7AB1Eull;
 static unsigned long long *rngp = &rng;
 static int s3_dense;                    /* generating S3's dense sites */
 /* THE CASELESS SITES (code review r1 C1/C13, after the dense ones, from a
@@ -298,6 +300,18 @@ enum { WR_MAXK = 128 };     /* r45_reply's G2W_MAXPOS: stated as spans of G2W_MA
  * whether it is mixed; reset per site. */
 static int g_st_lo, g_st_mid, g_st_end, g_mixed;
 static const uint8_t TWOB[] = { 'a', 'b', 'c', '0', '1', '\n', 'x', 0xC4 };
+/* THE WALK-TABLE SITES (R-62, walk_table.md "Tests";
+ * after the wide REPORT ones, from a stream of their own): windows whose stop
+ * set is one of several byte ranges, drawn by the number of compares its
+ * test WRITES (G2's own count, wt_cmps: 1 a range of one byte or at an edge,
+ * 2 any other), 2 to 13 and mostly around the row's floor; the stop at
+ * offset 0, above 0 behind untested positions, or below 0 (behind a
+ * lookbehind); one in four with the stop's set offered as a table, one in
+ * eight on an art whose site denies `byte-table`. The driver's short
+ * subjects put a stop on the last byte and have none at all. */
+static int wt_rep;
+static int g_wt_deny;                   /* this site states --memfn=no-byte-table */
+enum { WT_FLOOR = 6 };                  /* the row's floor: main's verdict LAND AT 6 (R-62) */
 #define NTWOB (sizeof TWOB / sizeof TWOB[0])
 static unsigned rnd(unsigned n)
 {
@@ -312,6 +326,54 @@ static const uint8_t ALPHA[] = { 'a', 'A', 'b', 'c', '0', '1', '\n', 'x' };
 #define NALPHA (sizeof ALPHA)
 
 static void set_add(uint8_t s[32], int b) { s[b >> 3] |= (uint8_t)(1u << (b & 7)); }
+
+/* The compares a set's membership test WRITES, counted by G2 from the set
+ * alone (never by the kit): over its maximal byte ranges, 1 a range of one
+ * byte or at an edge, 2 any other; 0 the empty and the full set. */
+static int wt_cmps(const uint8_t s[32])
+{
+    int n = 0;
+    for (int lo = 0; lo < 256; lo++) {
+        if (!(s[lo >> 3] >> (lo & 7) & 1)) continue;
+        int hi = lo;
+        while (hi + 1 < 256 && s[(hi + 1) >> 3] >> ((hi + 1) & 7) & 1) hi++;
+        if (lo == 0 && hi == 255) return 0;
+        n += lo == hi || lo == 0 || hi == 255 ? 1 : 2;
+        lo = hi;
+    }
+    return n;
+}
+
+/* A walk-table stop set of exactly `k` written compares, from units no two
+ * of which touch: one-byte ranges (six of the driver's subject alphabet among
+ * them), inner ranges (one holding its 0xE4) and the two edges; one in ten
+ * with k == 2 the complement of one byte (`[^x]`). Never 'z', the driver's
+ * byte no set holds. */
+static void wt_set(uint8_t s[32], int k)
+{
+    static const struct { int lo, hi; } U[] = {
+        { '\n', '\n' }, { '#', '#' }, { '0', '0' }, { 'A', 'A' }, { '_', '_' }, { 'a', 'a' },
+        { 'x', 'x' }, { 0xC4, 0xC4 }, { '2', '5' }, { 0x80, 0x8F }, { 0xE0, 0xE4 }, { 0, 5 },
+        { 0xF8, 0xFF },
+    };
+    enum { NU = sizeof U / sizeof U[0] };
+    memset(s, 0, 32);
+    if (k == 2 && rnd(10) == 0) {
+        memset(s, 0xFF, 32);
+        s['x' >> 3] &= (uint8_t)~(1u << ('x' & 7));
+        return;
+    }
+    int ord[NU], left = k;
+    for (int i = 0; i < NU; i++) ord[i] = i;
+    for (int i = NU - 1; i > 0; i--) { int j = (int)rnd((unsigned)i + 1), t = ord[i]; ord[i] = ord[j]; ord[j] = t; }
+    for (int i = 0; i < NU && left > 0; i++) {
+        int lo = U[ord[i]].lo, hi = U[ord[i]].hi;
+        int c = lo == hi || lo == 0 || hi == 255 ? 1 : 2;
+        if (c > left) continue;
+        for (int b = lo; b <= hi; b++) set_add(s, b);
+        left -= c;
+    }
+}
 
 /* A random position set: one member mostly, a cube, a few members, full,
  * rarely empty. *tabled: worth a table offer (two or more members). */
@@ -350,6 +412,43 @@ static void rand_span(gspan *sp, int start, int len, int verify, int one_only)
         rand_set(sp->set[j], one_only, &t);
         if (t && rnd(2)) sp->table[j] = 1 + (uint32_t)j + 100u * (uint32_t)rnd(3);
     }
+}
+
+/* A walk-table site's alternative (THE WALK-TABLE SITES): the stop's set
+ * (wt_set) at offset 0 (a lone position: `[A-Za-z0-9]`'s shape), above 0
+ * after 1 or 2 full positions, or below 0 (start -1 or -2, before a full
+ * position at 0: not REPORT there, as the below-window sites), one in four
+ * with a second position of another wide set after it; written compares
+ * drawn from 2..13, half of them 5, 6 or 7. */
+static void wt_alt(gfacts *x, galt *a)
+{
+    static const int K[] = { 2, 3, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 9, 10, 13 };
+    int k = K[rnd(sizeof K / sizeof K[0])], v = (int)rnd(8);
+    int d = v < 4 ? 0 : v < 6 ? 1 + (int)rnd(2) : -1 - (int)rnd(2);
+    gspan *sp = &a->span[a->nspan++];
+    memset(sp, 0, sizeof *sp);
+    sp->start = d < 0 ? d : 0;
+    sp->len = d < 0 ? 1 - d : d + 1;
+    sp->verify = G2W_YES;
+    sp->core_lo = 0;
+    sp->core_len = sp->len;
+    int js = d < 0 ? 0 : d;                 /* the stop's position in the span */
+    for (int j = 0; j < sp->len; j++)
+        if (j == js) wt_set(sp->set[j], k);
+        else memset(sp->set[j], 0xFF, 32);
+    if (rnd(4) == 0) sp->table[js] = 1;
+    if (d >= 0 && rnd(4) == 0) {            /* a second wide position after it */
+        gspan *it = &a->span[a->nspan++];
+        memset(it, 0, sizeof *it);
+        it->start = sp->len;
+        it->len = 1;
+        it->verify = G2W_YES;
+        it->core_lo = 0;
+        it->core_len = 1;
+        wt_set(it->set[0], 2 + (int)rnd(10));
+    }
+    x->assign = d >= 0;
+    x->wfloor = d < 0 && rnd(3) == 0 ? G2W_F_EXPR : G2W_F_SUBJECT;
 }
 
 /* A run span (R): exact or cube positions, verify NO, core all. */
@@ -608,6 +707,10 @@ static void gen_facts(int fam, gfacts *x)
         a->entry = G2W_E_NONE;
         if (rc_rep) {
             rc_alt(a);
+            break;
+        }
+        if (wt_rep) {
+            wt_alt(x, a);
             break;
         }
         int k = c1_caseless ? 2 + (int)rnd(7) : r2_two ? 1 + (int)rnd(8)
@@ -878,6 +981,12 @@ static const char *const se_names[6] = { "", "LIBC", "LIBC_BACK", "WALK", "PAIR"
 static long fcell[4][4];
 static long fc_fn, fc_pair, fc_hors, fc_libc, fc_walk, fc_method;
 static long tn_table, tn_own, tn_noffer, tn_meet, tn_term, tn_below, tn_stop_own, tn_stop_run, af_walk, af_other;
+/* THE WALK-TABLE CENSUS (R-62): E-find walk sites by G2's count of the
+ * stop's written compares (13: 13 or more) and whether B-walk-table's table
+ * was rendered; those kept off it by an offer or the deny; the walk-table
+ * stream's sites whose stop lies below the candidate, by the route the kit
+ * gave them (walk, any other E-find search, another frame). */
+static long wt_fire[14], wt_keep[14], wt_offered, wt_denied, wt_neg_walk, wt_neg_other, wt_neg_frame;
 static mf_finder_listing g_rows;
 
 /* The ref G2 offered at offset `off` of alternative `alt` that the text may
@@ -974,6 +1083,44 @@ static void frame_classes(int id, const g2w_site *x, const g2w_dec *d, const mf_
         fail(id, "text class", m);
     }
     if (hors != (w->stream == MF_WSTREAM_SHIFT)) fail(id, "text class", "stream SHIFT is not exactly _sh[256]");
+    /* B-walk-table (R-62): its 256-byte table and its own cursor, exactly
+       where the walk's stop (the reference's) has no offer, G2's count of its
+       written compares is WT_FLOOR or more, and the site does not deny
+       `byte-table`; the table's bytes are the stop's set */
+    {
+        long wl;
+        const char *tb = strstr(ft, "_st[256] = {");
+        int tab = tb != NULL, cur = strstr(t, "_k = ") != NULL;
+        int k = d->has_stop ? wt_cmps(d->stop_set) : 0;
+        int offered = d->has_stop && offer_of(x, d, w->alt, d->stop, &wl) != 0;
+        int want = walk && d->has_stop && !offered && k >= WT_FLOOR && !g_wt_deny;
+        if (tab != cur) fail(id, "walk table", "the table without its own cursor, or the cursor without it");
+        if (tab != want) {
+            snprintf(m, sizeof m, "walk %d, %d written compares, offer %d, deny %d: table %s", walk, k,
+                     offered, g_wt_deny, tab ? "rendered" : "not rendered");
+            fail(id, "walk table", m);
+        }
+        if (tab) {
+            tb += strlen("_st[256] = {");
+            for (int b = 0; b < 256; b++) {
+                char *e;
+                long v = strtol(tb, &e, 10);
+                if (e == tb || v != (d->stop_set[b >> 3] >> (b & 7) & 1)) {
+                    snprintf(m, sizeof m, "byte %d: the table's entry is not the stop's set", b);
+                    fail(id, "walk table", m);
+                    break;
+                }
+                tb = e + (*e == ',');
+            }
+        }
+        if (walk && d->has_stop) {
+            int kb = k > 13 ? 13 : k;
+            if (tab) wt_fire[kb]++;
+            else if (offered && k >= WT_FLOOR) wt_offered++;
+            else if (g_wt_deny && k >= WT_FLOOR) wt_denied++;
+            else wt_keep[kb]++;
+        }
+    }
     /* THE table_name POPULATION (R2): by OFFSET, through the ref G2 offered
        there; OWN never reads a marker; TABLE is read where the text member-
        tests the position (a plan position whose compare term is its own: a
@@ -1480,6 +1627,16 @@ static void long_rows(buf *defs, buf *ld, long *nl)
 int main(int argc, char **argv)
 {
     if (argc != 4) { fprintf(stderr, "usage: g2_win_gen SEED NSITES OUTDIR\n"); return 2; }
+    /* stdout LINE-BUFFERED (lane r62fix): against the MF_TRACE kit this log
+       is written by two streams, our printf (a FILE: fully buffered when it
+       is a file, 4096 bytes) and the kit's MFTRACE lines (stderr, unbuffered;
+       the REACH block at exit, from an atexit handler, before stdio's final
+       flush). A buffer boundary inside a line then splices the MFTRACE lines
+       into it, and the runner's line-anchored greps lose both halves: the
+       cloud's traced default pass lost `g2_win_gen: loops` this way (run
+       52125244713, Linux; the boundary moves with every byte printed before
+       it, so the Mac did not show it). Whole lines cannot be spliced. */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     rng = strtoull(argv[1], NULL, 10) * 2654435761ull + 0x9E3779B97F4A7C15ull;
     int nsites = atoi(argv[2]);
     mf_finder_rows(&g_rows);
@@ -1500,6 +1657,8 @@ int main(int argc, char **argv)
                                         /* the floors hold (224 left 2 at head 64) */
     const char *wrn = getenv("G2W_WR_SITES");
     int n10 = wrn ? atoi(wrn) : 60;
+    const char *wtn = getenv("G2W_WT_SITES");
+    int n11 = wtn ? atoi(wtn) : 400;
     const char *shn = getenv("G2W_SPAN_HEAD");
     if (shn && *shn) {
         snprintf(g_span_lever, sizeof g_span_lever, "span-head=%s", shn);
@@ -1508,8 +1667,8 @@ int main(int argc, char **argv)
     /* the head passes (run_g2_win.sh): the span forms' streams and the long
        rows alone, the S2..K3 populations (which state no stretch) left out */
     const char *fo = getenv("G2W_FORMS_ONLY");
-    if (fo && *fo == '1') nsites = n3 = n4 = n5 = n6 = n7 = 0;
-    const int base8 = nsites + n3 + n4 + n5 + n6 + n7, ntotal = base8 + n8 + n9 + n10;
+    if (fo && *fo == '1') nsites = n3 = n4 = n5 = n6 = n7 = n11 = 0;
+    const int base8 = nsites + n3 + n4 + n5 + n6 + n7, ntotal = base8 + n8 + n9 + n10 + n11;
     long loops[FAM_N + 1] = { 0 };      /* sites whose text loops, per family (+ the repeated-class) */
     long k3_lever = 0;
     long k3_rendered = 0, k3_agree = 0, k3_filt = 0;   /* in-run sites rendered; library stop == reference's; the in-run filter decides */
@@ -1649,9 +1808,14 @@ int main(int argc, char **argv)
             st_rep = 0;
             wr_rep = 1;
         }
+        if (id == base8 + n8 + n9 + n10) {  /* the walk-table sites: theirs */
+            rngp = &rng11;
+            wr_rep = 0;
+            wt_rep = 1;
+        }
         int sti = id - base8 - n8;      /* a straddle site's family, then head, in turn */
         int fam = st_rep ? sti % FAM_N
-                : k3_inrun ? FAM_MASS : s3_dense || c1_caseless || r2_two || h2_below || rc_rep || wr_rep ? FAM_REPORT
+                : k3_inrun ? FAM_MASS : s3_dense || c1_caseless || r2_two || h2_below || rc_rep || wr_rep || wt_rep ? FAM_REPORT
                 : id < FAM_N * 4 ? id % FAM_N : (int)rnd(FAM_N);
         gfacts gf;
         g_st_lo = g_st_mid = g_st_end = g_mixed = 0;
@@ -1725,9 +1889,13 @@ int main(int argc, char **argv)
         /* the below-window sites are never REPORT: E-find finds no set stop below the
            candidate, so one would be refused (their population is Table D's scope) */
         if (h2_below && s.site_kind == MF_SK_REPORT) s.site_kind = MF_SK_DFA_SCAN;
+        /* the walk-table sites with the stop below the candidate likewise */
+        if (wt_rep && !gf.assign && s.site_kind == MF_SK_REPORT) s.site_kind = MF_SK_DFA_SCAN;
         s.span_hi = MF_SPAN_UNBOUNDED;
         s.policy = 0;
         s.pred.fn_ref = 1;
+        g_wt_deny = wt_rep && rnd(8) == 0;
+        s.opts = g_wt_deny ? "no-byte-table" : NULL;
 
         char pfx[24];
         snprintf(pfx, sizeof pfx, "g2w%d", id);
@@ -1881,6 +2049,11 @@ int main(int argc, char **argv)
             continue;
         }
         frame_classes(id, &x, &ref, &fw, &res, body.p ? body.p : "", file.p ? file.p : "");
+        if (wt_rep && ref.has_stop && ref.stop < 0) {
+            if (strcmp(res.form_id, "window-search")) wt_neg_frame++;
+            else if (fw.search == MF_WSEARCH_WALK) wt_neg_walk++;
+            else wt_neg_other++;
+        }
         x.reply.framed = fw.framed;
         memcpy(x.reply.frame_row, fw.frame_row, sizeof x.reply.frame_row);
         memcpy(x.reply.method, fw.method, sizeof x.reply.method);
@@ -2059,7 +2232,8 @@ int main(int argc, char **argv)
             for (int b = 0; b < 256; b++) bprintf(&defs, "%s%u", b ? "," : "", rate[b]);
             bputs(&defs, "};\n");
         }
-        bprintf(&data, "    { \"%s#%d\", %d, {", k3_inrun ? "inrun" : fam_name[fam], id, x.nalt);
+        bprintf(&data, "    { \"%s#%d\", %d, {", k3_inrun ? "inrun" : wt_rep ? "wtable" : fam_name[fam], id,
+                x.nalt);
         for (int ai = 0; ai < x.nalt; ai++)
             bprintf(&data, "%s{ %d, %d, g2w_p%d_%d }", ai ? "," : "", x.alt[ai].entry,
                     x.alt[ai].nspan, id, ai);
@@ -2121,6 +2295,14 @@ int main(int argc, char **argv)
            "table %ld own %ld noffer %ld meet %ld term %ld below %ld stop_own %ld af_walk %ld af_other %ld stop_run %ld\n", fc_fn,
            fc_pair, fc_hors, fc_libc, fc_walk, fc_method, tn_table, tn_own, tn_noffer, tn_meet, tn_term, tn_below,
            tn_stop_own, af_walk, af_other, tn_stop_run);
+    printf("g2_win_gen: walk-table");
+    for (int k = 0; k < 14; k++)
+        if (wt_fire[k] || wt_keep[k]) printf(" c%d %ld/%ld", k, wt_fire[k], wt_keep[k]);
+    long wf = 0, wk = 0, wk5 = 0;
+    for (int k = 0; k < 14; k++) { wf += wt_fire[k]; wk += k >= WT_FLOOR ? wt_keep[k] : 0; }
+    for (int k = 3; k < WT_FLOOR; k++) wk5 += wt_keep[k];
+    printf("; fired %ld kept_below %ld kept_above %ld offered %ld denied %ld neg_walk %ld neg_other %ld "
+           "neg_frame %ld\n", wf, wk5, wk, wt_offered, wt_denied, wt_neg_walk, wt_neg_other, wt_neg_frame);
     printf("g2_win_gen: twins maxpos=%d long=%d,%d reach=%d (MF_WSPAN_POS %d, MF_WMAX_SPAN %d)\n",
            (int)G2W_MAXPOS, LONG_K[0], LONG_K[1], G2W_REACH, (int)MF_WSPAN_POS, (int)MF_WMAX_SPAN);
     printf("g2_win_gen: loops head=%s", g_span_lever[0] ? g_span_lever + 10 : "default");
