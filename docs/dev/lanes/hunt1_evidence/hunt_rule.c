@@ -9,7 +9,7 @@
  * C != A: a pass before the marks, or the unparser. B != C: a wrong mark.
  * JIT screens; the interpreter with NO_AUTO_POSSESS|NO_START_OPTIMIZE confirms.
  * Needs a scratch build with the hook `hunt_hook` at the end of
- * pcrec_possessify and plants on `hunt_plant` (hook.md beside this file).
+ * pcrec_possessify and plants on `hunt_plant` (plants.diff beside this file).
  *   hunt_rule SEED SECONDS PROFILE|-1 [PLANT]     random
  *   hunt_rule -p PATTERN [i][u][U] [ALPHABET]     one pattern, verbose */
 #define PCRE2_CODE_UNIT_WIDTH 8
@@ -403,7 +403,7 @@ static int test(const char *pat, int icase, int utf, int ucp, const char **ch, i
     if (!hk_ran) { n_ref++; if (verbose) printf("refused: %s\n", err.msg); return 0; }
     if (verbose) printf("C %s\nB %s\nmarks %d bad %d\n", bufC.s, bufB.s, hk_marks, hk_bad);
     if (hk_bad) { n_bad++; return 0; }
-    if (!hk_marks) { n_nomark++; if (!verbose && rnd(8)) return 0; } else n_marked++;
+    if (!hk_marks) { n_nomark++; if (!verbose && rnd(8)) return 0; } else { n_marked++; if (getenv("DUMP")) printf("DUMP\t%s\n", pat); }
     uint32_t po = (utf ? PCRE2_UTF | PCRE2_UCP : 0) | (ucp ? PCRE2_UCP : 0) | PCRE2_DUPNAMES;
     pcre2_code *A = comp(pat, po | (icase ? PCRE2_CASELESS : 0), 1), *B = comp(bufB.s, po, 1), *C = comp(bufC.s, po, 1);
     int bad = 0;
