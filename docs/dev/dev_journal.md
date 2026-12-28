@@ -30180,3 +30180,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 10:16 OWNER: "caret-on-without-check: yes" (D246): the one-pass `^` search lands ON by default when lane caretland's merge is green in the cloud.
 - 10:19 OWNER: "vm-capture-stores: yes let's measure": [VM-CAP-STORES] joins the captures timing night, measurement only.
 - 10:21 K277's cause shown by hunt3 (one condition in emit_scan_edge: a full counted run's own accept dropped when the next state accepts further on); passed to k277 as R-1, evidence and not the fix. Also wrong with a two-character lookbehind and without `$`. v0.1.1-beta right too.
+- 11:23 IN FLIGHT: k277 (fix written, report and pins committed, local checks), caretland (merged and re-pinned, local checks), hunt3 (goes on with K277's condition changed; held to 4 processes, load was 24), whole mech at shown6, main's CI on 2dc20591a, the kit's R-62 mech.
