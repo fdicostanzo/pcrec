@@ -11,4 +11,5 @@ PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 if [ ! -x "$PCREC" ]; then
     echo "FAIL: $PCREC is absent: run make first"; echo "checks passed: 0"; echo "checks failed: 1"; exit 1
 fi
-exec python3 -I "$ROOT_DIR/tests/axes/memfn_arm.py" --pcrec "$PCREC" --root "$ROOT_DIR" --population-only
+. "$ROOT_DIR/tests/lib/timeout_bin.sh"   # [K37] every compiler call bounded
+exec "$TIMEOUT_BIN" 300 python3 -I "$ROOT_DIR/tests/axes/memfn_arm.py" --pcrec "$PCREC" --root "$ROOT_DIR" --population-only
