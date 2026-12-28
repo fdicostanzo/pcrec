@@ -1,7 +1,7 @@
 /* src/opt/scan_choice.h -- WHICH SCAN searches for this pattern (contract:
  * docs/design/caret_scan_design.md, units RM-1, U-A1 and U-A3).
  *
- * "Which scan does the search take?" is `scan_rows[]` (scan_choice.c), a
+ * "Which scan does the search take?" is `pcrec_scan_rows[]` (scan_choice.c), a
  * decision whose rows read facts of the pattern ("does the NFA hold a start
  * anchor?" is `pcrec_nfa_has_start_anchor`, src/ir/nfa.c). It is asked twice
  * an attempt, of one input record:
@@ -47,10 +47,14 @@ typedef struct PcrecScanRow {
     bool        run;      /* a needed RUN keeps its test, so the pattern does
                            * not take the landmark walk, which states one byte
                            * (interim: goes when the walk tests the whole run) */
-    bool      (*denied)(const PcrecScanAsk *q);
-                          /* wanted, but not taken: a later row answers (NULL:
-                           * never) */
+    uint64_t    deny;     /* the caller's switch (0: none): wanted, but not
+                           * taken, a later row answers */
+    const char *desc;     /* where it applies, for `--list-axes` */
 } PcrecScanRow;
+
+/* The table, in order (`--list-axes` prints it). */
+extern const PcrecScanRow pcrec_scan_rows[];
+extern const int pcrec_scan_nrows;
 
 /* The table's answer for `q` (`PcrecScanPick`, core/internal.h), recorded
  * nowhere: a test program that builds its own machines asks here. */

@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""one_pass_caret_check.py HBIN -- a pattern with a start anchor on some branches, searched in one pass behind the
-test-only lever `--harness=one-pass-caret` (docs/design/caret_scan_design.md, unit U-A3; run by run_fallback_table.sh, (g)).
+"""one_pass_caret_check.py HBIN -- a pattern with a start anchor on some branches, searched in one pass; the
+control is the public switch `-fno-one-pass-caret` (docs/spec/tuning.md §2.64; docs/design/caret_scan_design.md; run by run_fallback_table.sh, (g)).
 
-HBIN is build/pcrec-harness.
-SHAPES: which patterns take the one-pass search and which keep today's, and what a first run that did not fit became (the
-  lever's FIRSTRUN lines). By hand, from the design's list. Every other pattern's artifact must be TODAY'S to the byte.
+HBIN is build/pcrec-harness: the test-only lever `--harness=one-pass-caret` prints how a first run ended and moves no byte.
+SHAPES: which patterns take the one-pass search and which keep the attempt scan, and what a first run that did not fit
+  became (the lever's FIRSTRUN lines). By hand, from the design's list. An artifact that does not move must be the
+  switch's to the byte.
 MESSAGES: what a compile that built two artifacts says of the one it ships: these lines, in order, once each, and a
   size line that states the shipped artifact's own size (r385 F2: counting the lines let the other one's through).
 ANSWERS: one_pass_caret_cells.tsv, libpcre2's answers recorded by `--record`: a search from every start and a match-here at
-  every position with captures, and the find-all list. Read under the lever; the default is asked too, so a cell only
+  every position with captures, and the find-all list. The switch's build is asked too, so a cell only
   one of them misses is told apart from a cell recorded wrong.
 PRICES: a pattern that moved, on its own tail over and over without the byte every match needs (r385 F1), costs at most
-  PRICE_CAP of today's search: basic blocks and bytes read, both counted, today's artifact beside it.
+  PRICE_CAP of the switch's search: basic blocks and bytes read, both counted.
 WORK: the texts on which a lost test for a needed byte or run costs a walk (needed_level.py's measure and caps).
 Re-record after editing CELLS:  one_pass_caret_check.py --record"""
 import concurrent.futures as cf, ctypes, ctypes.util, os, re, subprocess, sys, tempfile
@@ -22,6 +23,7 @@ import pcrec_tmproot  # noqa: F401,E402  (roots tempfile under the pcrec temp ro
 import needed_level  # noqa: E402
 TSV = os.path.join(HERE, "one_pass_caret_cells.tsv")
 CC = os.environ.get("CC", "gcc")
+OFF, SAY = ["-fno-one-pass-caret"], ["--harness=one-pass-caret"]
 
 # two hundred captures under a count: a small machine and a VM program that fits only at a smaller unroll factor
 MANY = "(?:^|x)(?:%s){3,20}z" % "|".join("(%s%s)" % (a, b) for a in "abcdefghijklm" for b in "abcdefghijklmnop"[:16])[:200 * 5 - 1]
@@ -31,7 +33,9 @@ MANY = "(?:^|x)(?:%s){3,20}z" % "|".join("(%s%s)" % (a, b) for a in "abcdefghijk
 MOSTLY_FLAT = "(?:^|x)(?:%s){3,20}%sz" % ("|".join("(%s%s)" % (a, b) for a in "ab" for b in "abcdefghijklmnop")[:30 * 5 - 1],
                                           "".join("(%s%s)?" % ("nopqrstuvw"[i % 10], chr(97 + i // 10 % 26)) for i in range(300)))
 
-# (options, pattern, DFA_SCAN or "today" for today's artifact, the compile's own FIRSTRUN lines)
+DEAR = r"(?:^|x)(?:\d{3,6}\w (?:\p{Lu}\S\w+\d{1,21})x\w{1,13})+ [ab],"      # 12,285,148 closure steps
+
+# (options, pattern, DFA_SCAN (a listing: one an encoding) or "off" for the switch's artifact, the compile's own FIRSTRUN lines)
 SHAPES = [
     ("", r"(?:^|b)[a-c]+\d", "landmark-walk", ""),
     ("", r"(?:a|^)+b", "landmark-walk", ""),
@@ -41,7 +45,7 @@ SHAPES = [
     ("", r"(?:^|,)a.*zz", "unanchored", ""),
     # no split: its part F could not host the look-behind
     ("", r"(?<=key=)[a-z]+[^#]*d(?:$|^)", "unanchored", ""),
-    ("", r"\w$|^x\s\b$|\s$", "compound", ""),                  # K261's pattern: a split, as today
+    ("", r"\w$|^x\s\b$|\s$", "compound", ""),                  # K261's pattern: a split, as without it
     ("-e utf8", r"(?:^|\s)\p{L}+\d", "unanchored", "lost-match-here drop-anchored > held ships"),
     # ends at the text's end: read back from there where nothing is lost by it, never where that drops the test for a
     # needed byte, or for a needed run that names no single byte
@@ -51,32 +55,47 @@ SHAPES = [
     # a split's part is asked for its WHOLE pattern: none needed there, read back from the end; one needed, no split
     ("", r"^x|\n(?m:^)a$", "compound", ""),
     ("", r"^#x|\n(?m:^)#\w+$", "unanchored", ""),
-    # one attempt today, one attempt still: the tree says so, or the machine does
-    ("", r"(?<n>^a){0}(?&n)b", "today", ""),
-    ("", r"^abc|(?!)x", "today", "ended one-attempt"),
-    ("", r"^abc|\b\Bx", "today", "ended one-attempt"),
-    ("", r"a{0,4}^", "today", "ended one-attempt"),
-    ("", r"^abc|(?<=ab)(?<!b)x", "today", "ended one-attempt"),   # dead only where the priming table says which starts exist
+    # one attempt without it, one attempt still: the tree says so, or the machine does
+    ("", r"(?<n>^a){0}(?&n)b", "off", ""),
+    ("", r"^abc|(?!)x", "off", "ended one-attempt"),
+    ("", r"^abc|\b\Bx", "off", "ended one-attempt"),
+    ("", r"a{0,4}^", "off", "ended one-attempt"),
+    ("", r"^abc|(?<=ab)(?<!b)x", "off", "ended one-attempt"),   # dead only where the priming table says which starts exist
     # the rows before `ordinary`
-    ("", r"(?m)^abc", "today", ""),
-    ("", r"(?:^|\Ga)b", "today", ""),
-    # a machine that does not fit: today's compile answers
-    ("", r"(?:^|x)a{0,65535}b", "today", "ended sel1-collapse"),          # before the row is known
-    ("", r"^[ab]{14}a[ab]*c\z|(?m)(?:^|x)[bc]\z", "today", "ended sel1-collapse"),
-    ("", r"(?:^|a)(?=[ab]{10}\d)\w+z", "today", "ended decline-product"),
-    ("", r"^z|(?<=[bdfhjlnp])1|(?<=[cdghklop])2|(?<=[efghmnop])3|(?<=[i-p])4", "today", "ended sel1-drop"),
-    ("-e utf8", r"(?:^|\s)(\p{L}{2,5})\d\p{L}+", "today", "ended prefilter-collapse"),
-    ("-e utf8", r"(?:^|\s)(\p{L}+)\d\p{L}+", "today", "ended drop-prefilter"),
-    ("-e utf8", r"(?:^|\s)\p{L}+\d\p{L}+", "today", "ended decline-dfa-size"),
-    ("-e utf8 --size-cap=refuse", r"(?:^|\s)\p{L}+\d", "today", "ended refuse"),
-    ("", MANY, "today", "ended prefilter-collapse"),
-    ("", MOSTLY_FLAT, "today", "ended unroll-rescue"),
-    ("", r"(?:^|x)[ab]*a[ab]{12}c", "today", "lost-match-here match-here-limit > held dropped"),
-    # a listing is written once, so its artifact is not held: the run ends where the match-here machine is lost
-    ("--emit-facts", r"(?:^|x)[ab]*a[ab]{12}c", "today", "ended match-here-limit"),
+    ("", r"(?m)^abc", "off", ""),
+    ("", r"(?:^|\Ga)b", "off", ""),
+    # a machine that does not fit: the switch's compile answers
+    ("", r"(?:^|x)a{0,65535}b", "off", "ended sel1-collapse"),          # before the row is known
+    ("", r"^[ab]{14}a[ab]*c\z|(?m)(?:^|x)[bc]\z", "off", "ended sel1-collapse"),
+    ("", r"(?:^|a)(?=[ab]{10}\d)\w+z", "off", "ended decline-product"),
+    ("", r"^z|(?<=[bdfhjlnp])1|(?<=[cdghklop])2|(?<=[efghmnop])3|(?<=[i-p])4", "off", "ended sel1-drop"),
+    ("-e utf8", r"(?:^|\s)(\p{L}+)\d\p{Lu}+", "off", "ended drop-prefilter"),
+    ("-e utf8", r"(?:^|\s)\p{L}\d\p{L}+", "off", "ended decline-dfa-size"),
+    ("-e utf8 --size-cap=refuse", r"(?:^|\s)\p{L}+\d", "off", "ended refuse"),
+    # K271: the first run cost 23 to 42 times the one that ships; its machines are bounded (PCREC_MAX_ONE_PASS_WORK, held by tests/resource 1k)
+    ("-e utf8", r"^(?:\p{L}{1,17} ){2}|(?:\p{L}{1,8} ){2}", "off", "ended sel1-collapse"),
+    ("-e utf8", r"(?:^|\s)\p{L}+.*x.{0,33}", "off", "ended sel1-collapse"),
+    ("-e utf8", r"(?:\p{L}+|^a)(?:\p{L}{1,26} ){2}", "off", "ended sel1-collapse"),
+    # over that bound, though it would fit: given up where the VM is the way out, kept where the DFA is asked for by name
+    ("-e utf8", DEAR, "off", "ended sel1-collapse"),
+    ("-e utf8 --engine=dfa", DEAR, "unanchored", ""),
+    ("-e utf8", r"(?:^|x)(\w{2,9}) \w{1,13}\p{Lu},", "off", "ended sel1-collapse"),
+    ("-e utf8 -fprefilter", r"(?:^|x)(\w{2,9}) \w{1,13}\p{Lu},", "unanchored", ""),
+    ("-e utf8 --no-captures --features all,bool-ops", r"(?:^|x)(?:\d{3,6}\w (?:\p{Lu}\S\w+\d{1,21})x\w{1,13}&~zz)+ [ab],", "unanchored", ""),
+    ("-e utf8", r"(?:\p{L}+|^a)[a-m]*", "off", "ended sel1-drop"),
+    ("-e utf8", r"(?:^|\s)(\p{L}{2,5})\d\p{L}+", "off", "ended sel1-collapse"),
+    ("-e utf8", r"(?:^|\s)(\p{L}+)\d\p{L}+", "off", "ended sel1-drop"),
+    ("-e utf8", r"(?:^|\s)\p{L}+\d\p{L}+", "off", "ended sel1-drop"),
+    ("", MANY, "off", "ended prefilter-collapse"),
+    ("", MOSTLY_FLAT, "off", "ended unroll-rescue"),
+    ("", r"(?:^|x)[ab]*a[ab]{12}c", "off", "lost-match-here match-here-limit > held dropped"),
+    # a listing goes the way of its artifact: held with it, and shipped or dropped with it
+    ("--emit-facts", r"(?:^|x)[ab]*a[ab]{12}c", "off", "lost-match-here match-here-limit > held dropped"),
+    ("--emit-facts -e utf8", r"(?:^|\s)\p{L}+\d", "unanchored", "lost-match-here drop-anchored > held ships"),
+    ("--emit-facts=byte,utf8", r"(?:^|\s)\p{L}+\d", "unanchored unanchored", "lost-match-here drop-anchored > held ships"),
+    ("-e utf8", r"(?:^|x|yy)ERR\p{L}+\.\.(?m:$)", "unanchored", "lost-match-here drop-anchored > held ships"),
 ]
-# (options, pattern, how each line the compiler says begins, a word it holds). The first ships today's artifact, whose
-# lines SHAPES compares with today's; one of them is of a part that was thrown away, today as here ([COMPOUND]).
+# (options, pattern, how each line the compiler says begins, a word it holds). It ships the held artifact; one of them is of a part that was thrown away, as without the search ([COMPOUND]).
 SIZE, NOTE = "pcrec: warning: large artifact: ", "pcrec: note: the emitted-size cap forced a smaller artifact: dropped the "
 SAYS = [("-e utf8", r"(?:^|\s)\p{L}+\d", (SIZE, NOTE + "landmark walk", NOTE + "optional anchored match-here machine"))]
 
@@ -114,10 +133,10 @@ CELLS = [
     ("utf8", r"(?:^|\s)\p{L}+\d", ["\u00e9a1 b2", "x\u00e91", "a \u00e91"]),
     ("utf8", "(?:^|[^a])(\u00e9)$", ["\u00e9", "\u20ac\u00e9", "a\u00e9\n"]),
 ]
-FLOORS = (32, 29, 102, 10)   # shapes, patterns with answers, texts, prices
+FLOORS = (46, 29, 102, 10)   # shapes, patterns with answers, texts, prices
 
-# (pattern, unit, suffix): the unit is the pattern's tail. Read back from the end these cost 37 to 187 times today's
-# instructions. The last but one holds the needed run and a match.
+# (pattern, unit, suffix): the unit is the pattern's tail. Read back from the end these cost 37 to 187 times the attempt
+# scan's instructions. The last but one holds the needed run and a match.
 PRICES = [
     (r"(?:^|\s)#(\w+)$", b"a", b""),
     (r"(\A|\s)@(\w+)\z", b"a", b""),
@@ -131,9 +150,9 @@ PRICES = [
     # a split's part, read back from the end, would lose the whole pattern's test: 136 times (r386 F1)
     (r"^#x|\n(?m:^)#\w+$", b"a", b""),
 ]
-PRICE_CAP, FIXED = 1.25, 60     # times today's count (the page's margin), and what a call costs at any length
+PRICE_CAP, FIXED = 1.25, 60     # times the switch's count (the page's margin), and what a call costs at any length
 
-# needed_level.py's cells, under the lever: (pattern, encoding, prefix, unit, suffix, blocks a byte, bytes scanned a byte)
+# needed_level.py's cells: (pattern, encoding, prefix, unit, suffix, blocks a byte, bytes scanned a byte)
 FEW = needed_level.FEW
 WORK = [
     # `front`: a search that begins later, as a find-all's second does, over a text without the needed byte
@@ -213,19 +232,20 @@ def shape(a):
     hbin, (opts, pat, want, first) = a
     name = "shape %s %s" % (pat[:70], opts)
     with tempfile.TemporaryDirectory(prefix="onepass.") as d:
-        os.mkdir(d + "/t"); on = emit([hbin, "--harness=one-pass-caret"], opts, pat, d); off = emit([hbin], opts, pat, d + "/t")
+        os.mkdir(d + "/t"); on = emit([hbin] + SAY, opts, pat, d); off = emit([hbin] + OFF, opts, pat, d + "/t")
+        if emit([hbin], opts, pat, d)[:3] != on[:3]: return False, "%s: the lever moves the compile" % name
     got = " > ".join(on[3])
     if got != first: return False, "%s: the first run reads '%s', expected '%s'" % (name, got, first)
-    if want == "today":
+    if want == "off":
         same = on[:3] == off[:3]
-        return same, name + (": today's compile" if same else ": not today's compile (exit code, artifact or messages)")
-    scan = (re.search(r'^#define RX_DFA_SCAN "(.*)"$', on[1], re.M) or [0, "<absent>"])[1]
+        return same, name + (": the switch's compile" if same else ": not the switch's compile (exit code, artifact or messages)")
+    scan = " ".join(re.findall(r'^(?:#define |\w+\t)RX_DFA_SCAN\s"(.*)"$', on[1], re.M)) or "<absent>"
     return scan == want and on[1] != off[1], "%s: %s, expected %s" % (name, scan, want)
 
 
 def says(a):
     hbin, (opts, pat, want) = a
-    with tempfile.TemporaryDirectory(prefix="onepass.") as d: _, c, m, _ = emit([hbin, "--harness=one-pass-caret"], opts, pat, d)
+    with tempfile.TemporaryDirectory(prefix="onepass.") as d: _, c, m, _ = emit([hbin], opts, pat, d)
     name = "messages %s %s: " % (pat, opts)
     if len(m) != len(want) or not all(l.startswith(w) for l, w in zip(m, want)):
         return False, name + "said %s, expected %s" % ([l[:90] for l in m], list(want))
@@ -237,10 +257,10 @@ def says(a):
 def price(a):
     hbin, (pat, unit, suffix) = a
     name = "price %s on %s repeated: " % (pat, unit.decode())
-    try: off, on = (needed_level.counts([hbin] + l, pat, "byte", b"", unit, suffix) for l in ([], ["--harness=one-pass-caret"]))
+    try: off, on = (needed_level.counts([hbin] + l, pat, "byte", b"", unit, suffix) for l in (OFF, []))
     except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as e: return False, name + str(e)
     ok = all(x[:2] == y[:2] and x[2] > 0 and y[2] > 0 and x[3] > 0 and all(q <= PRICE_CAP * p + FIXED for p, q in zip(x[2:], y[2:])) for x, y in zip(off, on))
-    return ok, name + "blocks %s, today %s; bytes scanned %s, today %s; cap %.2f times" % ([y[2] for y in on], [x[2] for x in off], [y[3] for y in on], [x[3] for x in off], PRICE_CAP)
+    return ok, name + "blocks %s, off %s; bytes scanned %s, off %s; cap %.2f times" % ([y[2] for y in on], [x[2] for x in off], [y[3] for y in on], [x[3] for x in off], PRICE_CAP)
 
 
 def answers(a):
@@ -248,14 +268,14 @@ def answers(a):
     with tempfile.TemporaryDirectory(prefix="onepass.") as d:
         got = {}
         open(d + "/drv.c", "w").write(DRV)
-        for arm, lever in (("lever", ["--harness=one-pass-caret"]), ("default", [])):
+        for arm, flag in (("default", []), ("off", OFF)):
             w = d + "/" + arm; os.mkdir(w)
-            if emit([hbin] + lever, "-e " + enc, pat, w)[0]: return False, "answers %s (%s): the %s refuses it" % (pat, enc, arm)
+            if emit([hbin] + flag, "-e " + enc, pat, w)[0]: return False, "answers %s (%s): the %s build refuses it" % (pat, enc, arm)
             subprocess.run([CC, "-O1", "-w", "-I" + w, d + "/drv.c", w + "/rx.c", "-o", w + "/x"], check=True)
             got[arm] = [subprocess.run([w + "/x", s, enc], capture_output=True, text=True, timeout=60).stdout.rstrip("\n") for s, _ in rows]
-        moved = open(d + "/lever/rx.c").read() != open(d + "/default/rx.c").read()
+        moved = open(d + "/off/rx.c").read() != open(d + "/default/rx.c").read()
     bad = ["%s on %s: [%s], libpcre2 [%s]" % (arm, s, g, w) for arm in got for (s, w), g in zip(rows, got[arm]) if g != w]
-    if not moved: bad.append("the lever does not move it")
+    if not moved: bad.append("the switch does not move it")
     return not bad, "answers %s (%s): %s" % (pat, enc, "; ".join(bad[:2]) or "%d texts" % len(rows))
 
 
@@ -270,7 +290,7 @@ def main():
         r = [ex.submit(shape, (hbin, s)) for s in SHAPES] + [ex.submit(says, (hbin, s)) for s in SAYS]
         r += [ex.submit(answers, (hbin, e, p, rows)) for (e, p), rows in cells.items()]
         r += [ex.submit(price, (hbin, c)) for c in PRICES]
-        r += [ex.submit(needed_level.level, ([hbin, "--harness=one-pass-caret"], c)) for c in WORK]
+        r += [ex.submit(needed_level.level, ([hbin], c)) for c in WORK]
         r = [x.result() for x in r]
     if any(n < f for n, f in zip((len(SHAPES), len(cells), nt, len(PRICES)), FLOORS)) or [(e, p) for e, p, _ in CELLS] != list(cells):
         r.append((False, "a list lost a member, or the recorded answers are not CELLS' (--record): %d shapes, %d patterns, %d texts, %d prices" % (len(SHAPES), len(cells), nt, len(PRICES))))

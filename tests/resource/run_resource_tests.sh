@@ -2585,11 +2585,13 @@ subset_case() {   # $1 kind, $2 n, $3 least states interned, $4 most NFA states 
             for (i = 3; i < NF; i++) { split($i, a, "="); v[a[1]] = a[2] }
             c = v["charged"]; w = v["walked"]
             l = v["links"]
-            r = sprintf("%d states, %d charged, %d walked, %d links", v["interned"], c, w, l)
+            known = w + 9 * v["interned"] * v["ncell"]   # `work` less the threads stepped (K271)
+            r = sprintf("%d states, %d charged, %d walked, %d links, %d work", v["interned"], c, w, l, v["work"])
             if (v["interned"] < least) print "BAD under the floor of " least " states: " r
             else if (w > most * c)     print "BAD the closures walk more than " most " NFA states per element: " r
             else if (w < v["interned"] || 2 * w < c) print "BAD too few states walked, the counter is not counting: " r
             else if (l > 3 * w)        print "BAD the closures read more than 3 open-loop chain cells per NFA state walked: " r
+            else if (v["work"] < known) print "BAD the work is under the " known " that the states walked and the transitions make: " r
             else if (l < chain)        print "BAD under " chain " chain cells read, the counter is not counting: " r
             else if (c != pin)         print "BAD the charge was " pin ": " r
             else print "OK " r }
@@ -2620,6 +2622,51 @@ subset_keeps chain 640
 subset_keeps bits8 3900
 subset_keeps bits7 5600
 subset_keeps bits8 5600 --engine=dfa
+
+echo
+
+# ---------------------------------------------------------------------------
+# Section 1k — K271: A ONE-PASS SEARCH THAT GIVES UP COSTS ABOUT WHAT SHIPS
+#
+# A pattern with a start anchor on some branches is searched in one pass, and
+# where its machines pass a limit the compile runs again as under
+# `-fno-one-pass-caret`. The first run could cost 23 to 42 times the second: its
+# machines ended at the caps on what is STORED after closures over 0.4 to 1.4
+# G NFA states. One such machine may now cost PCREC_MAX_ONE_PASS_WORK closure
+# steps (`work_cap`, src/ir/dfa.c).
+#
+# COUNTS, NOT A CLOCK: the `work` of every machine built or given up, memo hits
+# left out, summed over the compile with and without the search. At most three
+# times (measured 1.77, 1.76, 1.32; without the bound 23 to 42 in instructions,
+# so the room is for a change of the ordinary compile, not of the bound). FLOORS: the first run gave up on a machine that
+# had cost 4 M steps, and the switch's compile makes no `search` machine. That
+# `work` counts what it says is `subset_case`'s own test above (nest 25, where
+# the states walked are most of it). S5774 (no bound), S5776 (walk not counted).
+# ---------------------------------------------------------------------------
+echo "== [K271] A ONE-PASS SEARCH THAT GIVES UP (counts) =="
+onepass_work() {   # $1 pattern, $2.. flags: "<work of the search machine given up, 0 for none> <all work>", or "0 0"
+    local pat="$1"; shift
+    PCREC_DFA_BUILD_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "onepass $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -e utf8 "$@" -o "$WORKDIR/onepass.c" --pattern "$pat" 2>&1 | awk -F'\t' '   # [K37]
+        /^DFABUILD\tsite=/ && !/memo=hit/ {
+            w = 0; for (i = 3; i <= NF; i++) if (sub(/^work=/, "", $i)) w = $i
+            all += w
+            if ($2 == "site=search") { made++; if ($3 == "refused") gave = w }
+            if ($2 == "site=reverse" && $3 == "refused") gave = w }
+        END { printf "%d %d %d\n", gave, all, made }'
+}
+onepass_case() {   # $1 pattern
+    local gave all made ogave oall omade
+    read -r gave all made <<< "$(onepass_work "$1")"
+    read -r ogave oall omade <<< "$(onepass_work "$1" -fno-one-pass-caret)"
+    if [ "$made" -lt 1 ] || [ "$gave" -lt 4000000 ] || [ "$omade" -ne 0 ] || [ "$oall" -lt 4000000 ]; then
+        bad "[K271] '$1': the one-pass run no longer gives up on a dear machine (gave up at $gave steps, $all in all; the switch's compile $oall, $omade search machines)"
+    elif [ "$all" -gt $((3 * oall)) ]; then
+        bad "[K271] '$1': $all closure steps, over three times the $oall of the compile that ships"
+    else ok "[K271] '$1': $all closure steps, the compile that ships $oall"; fi
+}
+onepass_case '^(?:\p{L}{1,17} ){2}|(?:\p{L}{1,8} ){2}'
+onepass_case '(?:^|\s)\p{L}+.*x.{0,33}'
+onepass_case '(?:\p{L}+|^a)(?:\p{L}{1,26} ){2}'
 
 echo
 

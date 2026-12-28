@@ -1,0 +1,25 @@
+byte	DIFFERENT	0
+byte	patterns	6893
+byte switch	DIFFERENT	0
+byte switch	patterns	6893
+byte-dfa	DIFFERENT	0
+byte-dfa	patterns	6893
+byte-dfa switch	DIFFERENT	0
+byte-dfa switch	patterns	6893
+byte-nocap	DIFFERENT	0
+byte-nocap	patterns	6893
+byte-nocap switch	DIFFERENT	0
+byte-nocap switch	patterns	6893
+byte-vm	DIFFERENT	0
+byte-vm	patterns	6893
+byte-vm switch	DIFFERENT	0
+byte-vm switch	patterns	6893
+utf8	DIFFERENT	0
+utf8	patterns	6893
+utf8 switch	DIFFERENT	0
+utf8 switch	patterns	6893
+utf8-nocap	DIFFERENT	0
+utf8-nocap	patterns	6893
+utf8-nocap switch	DIFFERENT	0
+utf8-nocap switch	patterns	6893
+== movers5 COMPLETE

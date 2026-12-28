@@ -149,6 +149,11 @@ read_art() {
           # this one, verified on \\Bcat / \\B\\w+\\B.
           for (t in fld) {
               folded++
+              # The stamp counts tables per MACHINE (match_api.md 6.3.4). A
+              # landmark walk writes the anchored machine a second time, as
+              # `lmverify`: where both copies are there, one count.
+              twin = t
+              if (sub(/_lmverify_/, "_anchored_", twin) && (twin in fld)) folded--
               re = t "([^A-Za-z0-9_]|$)"
               for (i = 1; i <= NR; i++) if (line[i] ~ re) { ghost++; break }
           }
@@ -190,7 +195,8 @@ witness() { # witness <label> <pattern> <expected count> [args...]
 witness "bounded class, everything folds" '[a-z]{0,4}' 4
 witness "literal, nothing folds"          'abc'        0
 witness "digits, nothing folds"           '[0-9]+x'    0
-[ "$fail" -eq 0 ] && ok "§1 three named witnesses stamp the documented count, and it equals the folded accessors they actually carry"
+witness "one machine written twice"       '(?:y|xx)q[^;]*;(?=;)' 2
+[ "$fail" -eq 0 ] && ok "§1 four named witnesses stamp the documented count, and it equals the folded accessors they actually carry"
 
 # THE NEGATIVE CONTROL FOR THE VALUE SET (K35): without it every row above
 # would pass on a compiler that stamped one constant. Two rows expect 0 and

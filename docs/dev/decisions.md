@@ -107,6 +107,11 @@ The EOL path deliberately omitted the memchr prefilter and skip loops — both
 advance past positions without consulting accept flags, unsound when a state
 can accept at EOL. SUPERSEDED by M2.12/D11, which restored them.
 
+**The `^` half is SUPERSEDED by D237 and D243 (2026-12-27):** a pattern with `^`
+on only some branches is searched in one pass by default (docs/spec/tuning.md
+§2.64). `ENG_ATTEMPT` keeps the patterns one attempt answers, those that can
+reach a `\G`, and line starts.
+
 ## D9 — 2026-08-09 — alternation prefix trie: the two soundness rules
 
 M2.8, closing checkpoint review R2 finding A-4. `src/ir/nfa.c` now factors

@@ -72,6 +72,8 @@ tests/compound/split.rxt	5e717c5c732a3f24	-e utf8	split
 tests/compound/split.rxt	5e717c5c732a3f24	byte	split
 tests/compound/split.rxt	5e717c61247c615c6e24	-e utf8	split
 tests/compound/split.rxt	5e717c61247c615c6e24	byte	split
+tests/compound/split.rxt	5e787c5c6e283f6d3a5e296124	-e utf8	split
+tests/compound/split.rxt	5e787c5c6e283f6d3a5e296124	byte	split
 tests/compound/split.rxt	5e787c6124	-e utf8	split
 tests/compound/split.rxt	5e787c6124	byte	split
 tests/compound/split.rxt	5e787c6124283f3d5c6e29	-e utf8	split

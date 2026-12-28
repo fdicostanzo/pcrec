@@ -766,7 +766,9 @@ axesn="$(grep -c '^PASS: ' "$AXESOUT" || true)"
 # axis `rev-floor`, the same 6 checks. Measured: 323 PASS, 0 failed.
 # 323 -> 326 ([ENG-TDFA] U4d-iii, lane capu4d3, 2026-12-26): the new `vm-free-search` axis's row `dfa` carries a public deny
 # bit (PCREC_NO_VM_FREE_SEARCH 59), 3 checks (macro/bit, cli flag, tuning.md heading).
-AXES_PIN=326
+# 326 -> 329 ([ENG-ABS-CARET] U-A4, lane caretua4, 2026-12-27): the new `scan-choice` axis's row `ordinary` carries a public
+# deny bit (PCREC_NO_ONE_PASS_CARET 60), the same 3 checks.
+AXES_PIN=329
 if [ "$axesn" -ne "$AXES_PIN" ]; then
     if grep -q "^checks failed: 0" "$AXESOUT"; then
         echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected $AXES_PIN." >&2
@@ -888,18 +890,20 @@ fi
 # existing table checks. Read from a run (45).
 # 45 -> 46 (K248, lane bugset3): PCREC_MAX_CODE_PAD_COLUMN, a new anchored row
 # (limits.md §3.13, one [doc] check).
+# 46 -> 47 (K271, lane k271): PCREC_MAX_ONE_PASS_WORK, a new anchored row (limits.md §3.3.3,
+# one [doc] check). Read from a run (47).
 limitsn="$(grep -c '^PASS: ' "$LIMITSOUT" || true)"
-if [ "$limitsn" -ne 46 ]; then
+if [ "$limitsn" -ne 47 ]; then
     if grep -q "^checks failed: 0" "$LIMITSOUT"; then
-        echo "registry: limits_check COVERAGE CHANGED — $limitsn passing checks, expected 46." >&2
+        echo "registry: limits_check COVERAGE CHANGED — $limitsn passing checks, expected 47." >&2
         echo "registry:   if you added/removed a limits.def row, an anchor or a part-3 arm" >&2
         echo "registry:   on purpose, update this number in the same commit; if not," >&2
         echo "registry:   coverage was removed" >&2
     else
         limitsnf="$(sed -n 's/^checks failed: //p' "$LIMITSOUT" | tail -1)"
-        echo "registry: limits_check shows $limitsn passing checks (46 expected; ${limitsnf:-?} failed," >&2
+        echo "registry: limits_check shows $limitsn passing checks (47 expected; ${limitsnf:-?} failed," >&2
         echo "registry:   so a lower count is expected here). Fix the failures first; then this" >&2
-        echo "registry:   number must return to 46 — if it does not, coverage was removed too" >&2
+        echo "registry:   number must return to 47 — if it does not, coverage was removed too" >&2
     fi
     rc=1
 fi
