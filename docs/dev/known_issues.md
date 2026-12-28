@@ -21,6 +21,7 @@ longjmp to one setjmp, so there is no local error path).
 
 `^(?=(b\1*))+\1$` on `bbbb`: pcrec no match; libpcre2 10.46 0..4, group 1 0..4 (interpreter with and without optimizations, JIT). `{1,}` the same; `*`, `{1,2}`, `{2}`, `{2,}`, `{2,3}` agree. `--harness=no-possessify` does not cure it: no optimization rule is at fault.
 PCRE2's manual (pcre2pattern, "Assertions"): from 10.35 "an unlimited maximum repetition is changed to be one more than the minimum. For example, {3,} is treated as {3,4}". So `+` is `{1,2}`, and the second pass sees what the first captured. pcrec's loop stops after an empty pass, and every pass of a lookaround is empty.
+In NO release: v0.1.0-beta and v0.2.0-beta answer 0..4 (run by main); it came in on main since.
 Shows only where a lookaround captures and reads its own capture (or a later pass can capture otherwise). Perl answers as pcrec does; PCRE2 is the reference (D26). Our contract, pattern_language.md 7.4¶6, says "required once otherwise", which is wrong too for `{2}`.
 Fix shape (class level): the parser gives an unlimited count on a lookaround the maximum min + 1, as PCRE2 does, for every spelling (`(?=`, `(?<=`, `(*pla:`, the non-atomic ones, the negative ones); no engine rule moves. Lane k275.
 
