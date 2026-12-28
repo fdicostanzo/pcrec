@@ -746,6 +746,15 @@ m "bb" 0 2
 m "ab" 1 2
 m "abb" 0 3
 
+# libpcre2 10.46's JIT alone loses this one (UTF with UCP); its interpreter and pcrec agree
+pattern (?:(?!abaa[ab])a|)(?:ab){2}\w{2,3}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "ababaa" 0 6
+m "aababaa" 0 7
+n "ababa"
+n "abaab"
+
 # found by the sweep
 pattern (?:(?<=aa)|)a{0,2}$
 features lookaround,assertions,atomic-groups,modifiers,quoting,classes

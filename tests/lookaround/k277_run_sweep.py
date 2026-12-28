@@ -16,7 +16,8 @@ switch that gives the default's C is not run twice. TEXTS: every text over `ab`
 to --len letters (9), every text over `ab` and newline to 6, and the runs
 a^i b a^j to 16; each searched from positions 0, 1, 3 and 5. libpcre2 is asked
 without its auto-possession, which loses matches (docs/dev/upstream_issues.md
-U30: `b?(?:ab)?+(?:(?<=.)|b?)b` on `b`).
+U30: `b?(?:ab)?+(?:(?<=.)|b?)b` on `b`), and with the JIT; where
+it disagrees with pcrec the interpreter decides, and the pattern is listed (JIT).
 
 It exits 1 on a wrong answer or a give-up, and on a population that proves
 nothing: fewer than half of the patterns on the DFA, or none of them with a run
@@ -74,7 +75,7 @@ typedef int Fn(const unsigned char *, size_t, size_t, ptrdiff_t (*)[2]);
 typedef struct { int id, utf; const char *pat; Fn *f[3]; } Row;
 %s
 static Row rows[] = { %s };
-static pcre2_code *re; static pcre2_match_data *md; static long bad[3], gave[3], asked, limit; static Row *row;
+static pcre2_code *re; static pcre2_match_data *md; static long bad[3], gave[3], asked, limit, jit; static Row *row;
 static void show(const unsigned char *s, size_t n) { for (size_t i = 0; i < n; i++) if (s[i] == '\n') fputs("\\n", stdout); else putchar(s[i]); }
 static void ask(const unsigned char *s, size_t n)
 {
@@ -83,11 +84,17 @@ static void ask(const unsigned char *s, size_t n)
         int rc = pcre2_match(re, s, n, from[k], 0, md, NULL);
         if (rc < 0 && rc != PCRE2_ERROR_NOMATCH) { limit++; continue; }
         size_t *ov = pcre2_get_ovector_pointer(md);
+        size_t jo[2] = { ov[0], ov[1] };
         asked++;
         for (int f = 0; f < 3; f++) if (row->f[f]) {
             ptrdiff_t c[4][2] = {{ -1, -1 }};
             int g = row->f[f](s, n, from[k], c);
             if (g < 0) { gave[f]++; continue; }
+            if ((g == 1) == (rc > 0) && (rc < 0 || ((size_t)c[0][0] == ov[0] && (size_t)c[0][1] == ov[1]))) continue;
+            /* the JIT is fast and at times wrong: the interpreter has the last word */
+            int ir = pcre2_match(re, s, n, from[k], PCRE2_NO_JIT, md, NULL);
+            jit += (ir > 0) != (rc > 0) || (ir > 0 && (ov[0] != jo[0] || ov[1] != jo[1]));
+            rc = ir;
             if ((g == 1) == (rc > 0) && (rc < 0 || ((size_t)c[0][0] == ov[0] && (size_t)c[0][1] == ov[1]))) continue;
             if (!bad[f]++) { printf("WRONG\t%%d\t%%d\t", row->id, f); show(s, n);
                 printf("\tfrom %%zu: %%s %%td..%%td, libpcre2 %%s %%zd..%%zd\n", from[k], g ? "match" : "none", c[0][0], c[0][1],
@@ -113,7 +120,7 @@ int main(void)
 {
     for (size_t i = 0; i < sizeof rows / sizeof *rows; i++) {
         int e; size_t o; row = &rows[i];
-        memset(bad, 0, sizeof bad); memset(gave, 0, sizeof gave); asked = limit = 0;
+        memset(bad, 0, sizeof bad); memset(gave, 0, sizeof gave); asked = limit = jit = 0;
         re = pcre2_compile((PCRE2_SPTR)row->pat, PCRE2_ZERO_TERMINATED, PCRE2_NO_AUTO_POSSESS | (row->utf ? PCRE2_UTF | PCRE2_UCP : 0), &e, &o, NULL);
         if (!re) { printf("ORACLE\t%%d\tcompile %%d\n", row->id, e); continue; }
         pcre2_jit_compile(re, PCRE2_JIT_COMPLETE);
@@ -122,7 +129,7 @@ int main(void)
         unsigned char s[40];
         for (int a = 0; a <= 16; a++) for (int b = 0; a + b <= 15; b++) { memset(s, 'a', sizeof s); s[a] = 'b'; ask(s, (size_t)(a + 1 + b)); }
         for (int a = 0; a <= 16; a++) { memset(s, 'a', sizeof s); ask(s, (size_t)a); }
-        printf("ROW\t%%d\t%%ld\t%%ld\t%%ld\t%%ld\t%%ld\t%%ld\t%%ld\t%%ld\n", row->id, asked, bad[0], bad[1], bad[2], gave[0], gave[1], gave[2], limit);
+        printf("ROW\t%%d\t%%ld\t%%ld\t%%ld\t%%ld\t%%ld\t%%ld\t%%ld\t%%ld\t%%ld\n", row->id, asked, bad[0], bad[1], bad[2], gave[0], gave[1], gave[2], limit, jit);
         fflush(stdout); pcre2_match_data_free(md); pcre2_code_free(re);
     }
     return 0;
@@ -189,6 +196,9 @@ def batch(job):
                 out['ran'] += 1
                 out['asked'] += v[0]
                 out['limit'] += v[7]
+                out['jit'] += bool(v[8])
+                if v[8]:
+                    lines.append('JIT %s%s' % ('(utf8) ' if utf else '', p))
                 out['wrong'] += any(v[1:4])
                 out['gaveup'] += any(v[4:7])
                 for f, (n, _) in enumerate(FORMS):
@@ -230,8 +240,8 @@ def main():
                 print('.. %d of %d, wrong %d' % (k * BATCH, len(pats), tot['wrong']), flush=True)
     for ln in refused[:5]:
         print('refused', ln)
-    print('k277 sweep: patterns %d ran %d refused %d (internal %d) refused by libpcre2 %d asked %d (libpcre2 gave up on %d more) on-dfa %d reach %d'
-          % (len(pats), tot['ran'], len(refused), tot['internal'], tot['oracle'], tot['asked'], tot['limit'], tot['dfa'], tot['reach']))
+    print('k277 sweep: patterns %d ran %d refused %d (internal %d) refused by libpcre2 %d asked %d (libpcre2 gave up on %d more; its JIT wrong on %d patterns) on-dfa %d reach %d'
+          % (len(pats), tot['ran'], len(refused), tot['internal'], tot['oracle'], tot['asked'], tot['limit'], tot['jit'], tot['dfa'], tot['reach']))
     ok = not (tot['wrong'] or tot['gaveup'] or tot['died'] or tot['internal'] or tot['oracle'])
     if 2 * tot['dfa'] < tot['ran'] or not tot['reach'] or not tot['ran']:
         ok = False

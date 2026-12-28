@@ -42,6 +42,8 @@ BLOCKS += both('a find-all walk starts inside the lookbehind', r'(?:(?<=aa)|)a{0
 BLOCKS += [dict(c='U30: a possessive group that may be empty', p=p, f=F, po=1, s=['b', 'bb', 'ab', 'abb'],
                 orc=dict(why='U30: libpcre2 10.46 auto-possessifies the item before; asked without it', pre='(*NO_AUTO_POSSESS)'))
            for p in [r'b?(?:ab)?+(?:(?<=.)|b?)b', r'(?:(?=a\w\wa)|b?)(?:ab){0,4}+(?:(?<=.)|b?)b']]
+BLOCKS += [dict(c='libpcre2 10.46\'s JIT alone loses this one (UTF with UCP); its interpreter and pcrec agree', p=r'(?:(?!abaa[ab])a|)(?:ab){2}\w{2,3}$', f=F, e='utf8',
+                s=['ababaa', 'aababaa', 'ababa', 'abaab'])]
 FOUND=[   # (pattern, utf8, start, the shortest text it was wrong on)
     (r'(?:(?<=aa)|)a{0,2}$', False, 0, 'aaa'),
     (r'(?:|(?<=aa))a{1,5}a?$', False, 0, 'aaaaaaa'),
