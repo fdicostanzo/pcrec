@@ -6131,38 +6131,9 @@ tests/shown/anchored_starts.rxt:745	--features all --encoding=utf8	7828616229637
 tests/shown/repeats.rxt:103	--features all --encoding=utf8	283f3a5e7c7829715b5e3b5d2a3b283f3a247c5c7329
 tests/shown/repeats.rxt:114	--features all	283f3a5e7c7829715b5e3b5d2a3b283f3d3b29
 tests/shown/repeats.rxt:125	--features all --encoding=utf8	283f3a5e7c7829715b5e3b5d2a3b283f3d3b29
-tests/shown/repeats.rxt:148	--features all --encoding=utf8	283f3a5e7c5c57292e2a3d5c64283f3a247c5c7329
-tests/shown/repeats.rxt:160	--features all	5c6e5c732a283f3a5c6e7c2429
-tests/shown/repeats.rxt:170	--features all --encoding=utf8	5c6e5c732a283f3a5c6e7c2429
-tests/shown/repeats.rxt:180	--features all	5b612d7a5d2a3b
-tests/shown/repeats.rxt:190	--features all --encoding=utf8	5b612d7a5d2a3b
-tests/shown/repeats.rxt:225	--features all	2e2a3d5c64283f3a247c5c7329
-tests/shown/repeats.rxt:234	--features all --encoding=utf8	2e2a3d5c64283f3a247c5c7329
-tests/shown/repeats.rxt:243	--features all	715b5e3b5d2a3b283f3d3b29
-tests/shown/repeats.rxt:252	--features all --encoding=utf8	715b5e3b5d2a3b283f3d3b29
-tests/shown/repeats.rxt:262	--features all	5c772b5c735b302d395d283f3a247c5c7329
 tests/shown/repeats.rxt:27	--features all	283f3a5e7c5c73295c772b5c735b302d395d283f3a247c5c7329
-tests/shown/repeats.rxt:271	--features all --encoding=utf8	5c772b5c735b302d395d283f3a247c5c7329
-tests/shown/repeats.rxt:280	--features all	6574285c642b2979
-tests/shown/repeats.rxt:291	--features all --encoding=utf8	6574285c642b2979
-tests/shown/repeats.rxt:302	--features all	655b74545d285c642b2979
-tests/shown/repeats.rxt:313	--features all --encoding=utf8	655b74545d285c642b2979
-tests/shown/repeats.rxt:324	--features all	71283f693a7429285c642b2979
-tests/shown/repeats.rxt:335	--features all --encoding=utf8	71283f693a7429285c642b2979
-tests/shown/repeats.rxt:346	--features all	283f693a7429285c642b2979
-tests/shown/repeats.rxt:357	--features all --encoding=utf8	283f693a7429285c642b2979
 tests/shown/repeats.rxt:36	--features all --encoding=utf8	283f3a5e7c5c73295c772b5c735b302d395d283f3a247c5c7329
-tests/shown/repeats.rxt:368	--features all	65285c642b2979
-tests/shown/repeats.rxt:379	--features all --encoding=utf8	65285c642b2979
-tests/shown/repeats.rxt:390	--features all	65283f693a7429285c642b29
-tests/shown/repeats.rxt:401	--features all --encoding=utf8	65283f693a7429285c642b29
-tests/shown/repeats.rxt:413	--features all	285c772b2940285c772b29
-tests/shown/repeats.rxt:426	--features all --encoding=utf8	285c772b2940285c772b29
-tests/shown/repeats.rxt:439	--features all	5b412d5a612d7a302d395d7b337d78
-tests/shown/repeats.rxt:448	--features all --encoding=utf8	5b412d5a612d7a302d395d7b337d78
-tests/shown/repeats.rxt:457	--features all	5b6165696f75302d395f5d7b327d5b412d5a5d
 tests/shown/repeats.rxt:46	--features all	283f3a5e7c787c7979294552525c707b4c7d2b5c2e5c2e283f6d3a2429
-tests/shown/repeats.rxt:466	--features all --encoding=utf8	5b6165696f75302d395f5d7b327d5b412d5a5d
 tests/shown/repeats.rxt:58	--features all --encoding=utf8	283f3a5e7c787c7979294552525c707b4c7d2b5c2e5c2e283f6d3a2429
 tests/shown/repeats.rxt:72	--features all	283f3e5e7c2f29285b5e2c5d2a2b2940283f215c7729
 tests/shown/repeats.rxt:82	--features all --encoding=utf8	283f3e5e7c2f29285b5e2c5d2a2b2940283f215c7729
@@ -6201,17 +6172,6 @@ tests/shown/literals_alt.rxt:349		5b5e612d7a205d
 tests/shown/literals_alt.rxt:361	--encoding=utf8	5b5e612d7a205d
 tests/shown/non_ascii.rxt:61		c3a97b332c34307d40
 tests/shown/non_ascii.rxt:74	--encoding=utf8	c3a97b332c34307d40
-tests/shown/repeats.rxt:475	--features all	617b382c7d3f
-tests/shown/repeats.rxt:491	--features all --encoding=utf8	617b382c7d3f
-tests/shown/repeats.rxt:507	--features all	28617b382c7d3f29
-tests/shown/repeats.rxt:527	--features all --encoding=utf8	28617b382c7d3f29
-tests/shown/repeats.rxt:547	--features all	617b382c7d3f62
-tests/shown/repeats.rxt:564	--features all --encoding=utf8	617b382c7d3f62
-tests/shown/repeats.rxt:581	--features all	28617b382c7d3f2962
-tests/shown/repeats.rxt:603	--features all --encoding=utf8	28617b382c7d3f2962
-tests/shown/repeats.rxt:625	--features all	622b
-tests/shown/repeats.rxt:638	--features all --encoding=utf8	622b
-tests/shown/repeats.rxt:719	--features all --encoding=utf8	285c577c283f3a5c6e5e293f295c642a2861293f2b5c777b327d283f6d3a2429
 tests/shown/unicode_props.rxt:325	--features all	285c707b4c6f776572636173657d2b295c707b5570706572636173657d
 tests/shown/unicode_props.rxt:344	--features all --encoding=utf8	285c707b4c6f776572636173657d2b295c707b5570706572636173657d
 tests/shown/words.rxt:277	--features all	5b5b3a7864696769743a5d5d283f215c7729
@@ -6405,7 +6365,6 @@ tests/possessify/refempty.rxt:1544	--features all --encoding=utf8	622b28c3a92a2b
 tests/shown/small_shapes.rxt:138	--features all	312a283f3a61293f2b31
 tests/shown/small_shapes.rxt:155	--features all --encoding=utf8	312a283f3a61293f2b31
 tests/shown/small_shapes.rxt:285	--features all	287c5e297b307d62
-tests/shown/small_shapes.rxt:29	--features all	283f3a5e7c2c29666f6f
 tests/shown/small_shapes.rxt:303	--features all --encoding=utf8	287c5e297b307d62
 tests/shown/small_shapes.rxt:321	--features all	285e297b307d62
 tests/shown/small_shapes.rxt:338	--features all --encoding=utf8	285e297b307d62
@@ -6414,25 +6373,12 @@ tests/shown/small_shapes.rxt:368	--features all --encoding=utf8	283f3a617c5e297b
 tests/shown/small_shapes.rxt:381	--features all	287c2e2a3f6b297b307d62
 tests/shown/small_shapes.rxt:401	--features all --encoding=utf8	287c2e2a3f6b297b307d62
 tests/shown/small_shapes.rxt:421	--features all	283f3a287c2e2a3f6b297b307d2962
-tests/shown/small_shapes.rxt:43	--features all --encoding=utf8	283f3a5e7c2c29666f6f
 tests/shown/small_shapes.rxt:441	--features all --encoding=utf8	283f3a287c2e2a3f6b297b307d2962
 tests/shown/small_shapes.rxt:462	--features all	3c285c772a293e2e2a3c2f5c313e
 tests/shown/small_shapes.rxt:484	--features all --encoding=utf8	3c285c772a293e2e2a3c2f5c313e
-tests/shown/small_shapes.rxt:506	--features all	283f3c3d616229637c5e64
-tests/shown/small_shapes.rxt:523	--features all --encoding=utf8	283f3c3d616229637c5e64
-tests/shown/small_shapes.rxt:540	--features all	283f3c21616229637c5e64
-tests/shown/small_shapes.rxt:557	--features all --encoding=utf8	283f3c21616229637c5e64
-tests/shown/small_shapes.rxt:574	--features all	283f3c3d616229637c5c4164
-tests/shown/small_shapes.rxt:58	--features all	283f3a5e7c5c5729666f6f
-tests/shown/small_shapes.rxt:591	--features all --encoding=utf8	283f3c3d616229637c5c4164
-tests/shown/small_shapes.rxt:608	--features all	283f3d616229283f3c3d616229617c5e64
-tests/shown/small_shapes.rxt:625	--features all --encoding=utf8	283f3d616229283f3c3d616229617c5e64
-tests/shown/small_shapes.rxt:642	--features all	283f3c3d6b65793d295b612d7a5d2b5b5e235d2a645b5e235d2a3b283f3a247c5e29
-tests/shown/small_shapes.rxt:663	--features all --encoding=utf8	283f3c3d6b65793d295b612d7a5d2b5b5e235d2a645b5e235d2a3b283f3a247c5e29
 tests/shown/small_shapes.rxt:684	--features all	745b612d7a5d2b5c64
 tests/shown/small_shapes.rxt:699	--features all --encoding=utf8	745b612d7a5d2b5c64
 tests/shown/small_shapes.rxt:714	--features all	715b5e3b5d2a3b
-tests/shown/small_shapes.rxt:72	--features all --encoding=utf8	283f3a5e7c5c5729666f6f
 tests/shown/small_shapes.rxt:730	--features all --encoding=utf8	715b5e3b5d2a3b
 tests/shown/small_shapes.rxt:746	--features all	612b
 tests/shown/small_shapes.rxt:761	--features all --encoding=utf8	612b
@@ -6491,3 +6437,66 @@ tests/shown/recent_shapes.rxt:47	--features all	3c285c772b293e
 tests/shown/recent_shapes.rxt:6	--features all	283f3a5e7c78295c707b4c757d7b312c33347d5c707b4e7d2a2c
 tests/shown/recent_shapes.rxt:67	--features all --encoding=utf8	3c285c772b293e
 tests/shown/recent_shapes.rxt:87	--features all	225b5e225d2a22
+# pinregen caretland (2026-12-28): +62 rows (corpus, census_s1.py NO_BENCH=1), -54 gone (54 re-keyed same options and hex, 0 lost)
+tests/shown/anchored_starts.rxt:1022	--features all	283f3c3d616229637c5e64
+tests/shown/anchored_starts.rxt:1035	--features all --encoding=utf8	283f3c3d616229637c5e64
+tests/shown/anchored_starts.rxt:1048	--features all	283f3c3d616229637c5c4164
+tests/shown/anchored_starts.rxt:1062	--features all --encoding=utf8	283f3c3d616229637c5c4164
+tests/shown/anchored_starts.rxt:1076	--features all	283f3c21616229637c5e64
+tests/shown/anchored_starts.rxt:1093	--features all --encoding=utf8	283f3c21616229637c5e64
+tests/shown/anchored_starts.rxt:1111	--features all	283f3d616229283f3c3d616229617c5e64
+tests/shown/anchored_starts.rxt:1125	--features all --encoding=utf8	283f3d616229283f3c3d616229617c5e64
+tests/shown/anchored_starts.rxt:1140	--features all	5e23617c5c732362
+tests/shown/anchored_starts.rxt:1153	--features all --encoding=utf8	5e23617c5c732362
+tests/shown/anchored_starts.rxt:1191	--features all	283f3c3d6b65793d295b612d7a5d2b5b5e235d2a645b5e235d2a3b283f3a247c5e29
+tests/shown/anchored_starts.rxt:1203	--features all --encoding=utf8	283f3c3d6b65793d295b612d7a5d2b5b5e235d2a645b5e235d2a3b283f3a247c5e29
+tests/shown/anchored_starts.rxt:1216	--features all	283f3a5e7c5c477a7c283f3c3d7929295b612d7a5d2b5b5e235d2a5c64
+tests/shown/anchored_starts.rxt:1229	--features all --encoding=utf8	283f3a5e7c5c477a7c283f3c3d7929295b612d7a5d2b5b5e235d2a5c64
+tests/shown/anchored_starts.rxt:1242	--features all	283f6d295e615b5e715d2a7124
+tests/shown/anchored_starts.rxt:1255	--features all --encoding=utf8	283f6d295e615b5e715d2a7124
+tests/shown/anchored_starts.rxt:1268	--features all	283f6d295e616263
+tests/shown/anchored_starts.rxt:1280	--features all --encoding=utf8	283f6d295e616263
+tests/shown/anchored_starts.rxt:951	--features all	283f3a5e7c5c5729666f6f
+tests/shown/anchored_starts.rxt:963	--features all --encoding=utf8	283f3a5e7c5c5729666f6f
+tests/shown/anchored_starts.rxt:975	--features all	283f3a5e7c2c29666f6f
+tests/shown/anchored_starts.rxt:987	--features all --encoding=utf8	283f3a5e7c2c29666f6f
+tests/shown/repeats.rxt:149	--features all --encoding=utf8	283f3a5e7c5c57292e2a3d5c64283f3a247c5c7329
+tests/shown/repeats.rxt:162	--features all	5c6e5c732a283f3a5c6e7c2429
+tests/shown/repeats.rxt:172	--features all --encoding=utf8	5c6e5c732a283f3a5c6e7c2429
+tests/shown/repeats.rxt:182	--features all	5b612d7a5d2a3b
+tests/shown/repeats.rxt:192	--features all --encoding=utf8	5b612d7a5d2a3b
+tests/shown/repeats.rxt:227	--features all	2e2a3d5c64283f3a247c5c7329
+tests/shown/repeats.rxt:236	--features all --encoding=utf8	2e2a3d5c64283f3a247c5c7329
+tests/shown/repeats.rxt:245	--features all	715b5e3b5d2a3b283f3d3b29
+tests/shown/repeats.rxt:254	--features all --encoding=utf8	715b5e3b5d2a3b283f3d3b29
+tests/shown/repeats.rxt:264	--features all	5c772b5c735b302d395d283f3a247c5c7329
+tests/shown/repeats.rxt:273	--features all --encoding=utf8	5c772b5c735b302d395d283f3a247c5c7329
+tests/shown/repeats.rxt:282	--features all	6574285c642b2979
+tests/shown/repeats.rxt:293	--features all --encoding=utf8	6574285c642b2979
+tests/shown/repeats.rxt:304	--features all	655b74545d285c642b2979
+tests/shown/repeats.rxt:315	--features all --encoding=utf8	655b74545d285c642b2979
+tests/shown/repeats.rxt:326	--features all	71283f693a7429285c642b2979
+tests/shown/repeats.rxt:337	--features all --encoding=utf8	71283f693a7429285c642b2979
+tests/shown/repeats.rxt:348	--features all	283f693a7429285c642b2979
+tests/shown/repeats.rxt:359	--features all --encoding=utf8	283f693a7429285c642b2979
+tests/shown/repeats.rxt:370	--features all	65285c642b2979
+tests/shown/repeats.rxt:381	--features all --encoding=utf8	65285c642b2979
+tests/shown/repeats.rxt:392	--features all	65283f693a7429285c642b29
+tests/shown/repeats.rxt:403	--features all --encoding=utf8	65283f693a7429285c642b29
+tests/shown/repeats.rxt:415	--features all	285c772b2940285c772b29
+tests/shown/repeats.rxt:428	--features all --encoding=utf8	285c772b2940285c772b29
+tests/shown/repeats.rxt:441	--features all	5b412d5a612d7a302d395d7b337d78
+tests/shown/repeats.rxt:450	--features all --encoding=utf8	5b412d5a612d7a302d395d7b337d78
+tests/shown/repeats.rxt:459	--features all	5b6165696f75302d395f5d7b327d5b412d5a5d
+tests/shown/repeats.rxt:468	--features all --encoding=utf8	5b6165696f75302d395f5d7b327d5b412d5a5d
+tests/shown/repeats.rxt:477	--features all	617b382c7d3f
+tests/shown/repeats.rxt:493	--features all --encoding=utf8	617b382c7d3f
+tests/shown/repeats.rxt:509	--features all	28617b382c7d3f29
+tests/shown/repeats.rxt:529	--features all --encoding=utf8	28617b382c7d3f29
+tests/shown/repeats.rxt:549	--features all	617b382c7d3f62
+tests/shown/repeats.rxt:566	--features all --encoding=utf8	617b382c7d3f62
+tests/shown/repeats.rxt:583	--features all	28617b382c7d3f2962
+tests/shown/repeats.rxt:605	--features all --encoding=utf8	28617b382c7d3f2962
+tests/shown/repeats.rxt:627	--features all	622b
+tests/shown/repeats.rxt:640	--features all --encoding=utf8	622b
+tests/shown/repeats.rxt:721	--features all --encoding=utf8	285c577c283f3a5c6e5e293f295c642a2861293f2b5c777b327d283f6d3a2429
