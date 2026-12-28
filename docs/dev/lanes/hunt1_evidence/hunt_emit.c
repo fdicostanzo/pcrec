@@ -48,6 +48,20 @@ static int emit(Row *r, int slot, FILE *f)
 }
 
 typedef int SearchFn(const unsigned char *, size_t, size_t, ptrdiff_t (*)[2]);
+/* Confirms by the interpreter and reports; 0 when only the JIT differed. */
+static int differs(const Row *r, pcre2_code *Ac, pcre2_code *Cc, pcre2_match_data *md, const char *s, int n, int st, int nc, Ans *a, Ans *p, FILE *res)
+{
+    ask(Ac, md, s, n, st, nc, PCRE2_NO_JIT, a);
+    if (same(a, p, nc)) return 0;
+    Ans c = *a; int pre = 0;
+    if (Cc) { ask(Cc, md, s, n, st, nc, PCRE2_NO_JIT, &c); pre = same(&c, p, nc); }
+    fflush(stdout);
+    fprintf(res, "%s\t%s%s%s\t%s\t%s\t", pre ? "PRE" : "EMIT", r->ic ? "i" : "", r->utf ? "u" : "", r->ucp ? "U" : "", cfg_name[r->cfg], r->pat);
+    fflush(res); int sv = dup(1); dup2(fileno(res), 1);
+    showtext(s, n); printf(" @%d", st); show("pcre2", a, nc); show("pcrec", p, nc); show("tree", &c, nc); printf("\n");
+    fflush(stdout); dup2(sv, 1); close(sv);
+    return 1;
+}
 static void check(const Row *r, SearchFn *fn, int maxlen, FILE *res)
 {
     uint32_t po = (r->utf ? PCRE2_UTF | PCRE2_UCP : 0) | (r->ucp ? PCRE2_UCP : 0) | PCRE2_DUPNAMES;
@@ -72,20 +86,22 @@ static void check(const Row *r, SearchFn *fn, int maxlen, FILE *res)
                 p.rc = rc; for (unsigned i = 0; i <= nc; i++) { p.v[2*i] = rc ? k[i][0] : -1; p.v[2*i+1] = rc ? k[i][1] : -1; }
                 cells++; hit += a.rc > 0;
                 if (same(&a, &p, (int)nc)) continue;
-                ask(Ac, md, s, n, off[st], (int)nc, PCRE2_NO_JIT, &a);
-                if (same(&a, &p, (int)nc)) continue;
-                Ans c = a; int pre = 0;
-                if (Cc) { ask(Cc, md, s, n, off[st], (int)nc, PCRE2_NO_JIT, &c); pre = same(&c, &p, (int)nc); }
-                fflush(stdout);
-                fprintf(res, "%s\t%s%s%s\t%s\t%s\t", pre ? "PRE" : "EMIT", r->ic ? "i" : "", r->utf ? "u" : "", r->ucp ? "U" : "", cfg_name[r->cfg], r->pat);
-                fflush(res); int sv = dup(1); dup2(fileno(res), 1);
-                showtext(s, n); printf(" @%d", off[st]); show("pcre2", &a, (int)nc); show("pcrec", &p, (int)nc); show("tree", &c, (int)nc); printf("\n");
-                fflush(stdout); dup2(sv, 1); close(sv);
-                goto out;
+                if (differs(r, Ac, Cc, md, s, n, off[st], (int)nc, &a, &p, res)) goto out;
             }
             int i = len - 1; while (i >= 0 && ++idx[i] == r->n) idx[i--] = 0;
             more = i >= 0;
         }
+    }
+    for (int t = 0; t < 60; t++) {
+        char s[400]; int off[64], k, n = longtext(s, off, &k, r->ch, r->n), st = off[rnd(3) ? 0 : rnd((unsigned)k)];
+        Ans a, p; ptrdiff_t v[24][2]; memset(v, 0xff, sizeof v);
+        ask(Ac, md, s, n, st, (int)nc, PCRE2_NO_JIT, &a);
+        if (a.rc < 0) break;
+        int rc = fn((const unsigned char *)s, (size_t)n, (size_t)st, v);
+        if (rc < 0) { fprintf(res, "GIVEUP%d\t%s\t%s\n", rc, cfg_name[r->cfg], r->pat); goto out; }
+        p.rc = rc; for (unsigned i = 0; i <= nc; i++) { p.v[2*i] = rc ? v[i][0] : -1; p.v[2*i+1] = rc ? v[i][1] : -1; }
+        cells++; hit += a.rc > 0;
+        if (!same(&a, &p, (int)nc) && differs(r, Ac, Cc, md, s, n, st, (int)nc, &a, &p, res)) goto out;
     }
 out:
     fprintf(res, "CELLS\t%ld\t%ld\n", cells, hit); fflush(res);

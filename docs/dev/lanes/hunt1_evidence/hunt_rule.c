@@ -149,7 +149,7 @@ static const Prof prof[] = {
  { "icase", 1, 0, 0, { "a","A","b","[^a]","(?-i:a)","(?-i:A)","[ab]","(?-i:[^a])","B","-" }, { "a","A","b","B","-" } },
  { "utf8i", 1, 1, 0, { "k","K","\\x{212a}","(?-i:k)","\\x{e9}","\\x{c9}","(?-i:\\x{e9})","[^k]","\\w","\\W","s","\\x{17f}","-","[^\\x{e9}]","(?-i:[^k])","\\x{3c3}","\\x{3c2}" },
    { "k","K","\xe2\x84\xaa","\xc3\xa9","\xc3\x89","s","\xc5\xbf","-","\xcf\x83","\xcf\x82" } },
- { "utf8", 0, 1, 0, { "a","\\x{e9}","\\x{e8}","\\x{20ac}","[a\\x{e9}]","[^a]","[^\\x{e9}]","\\w","\\W","-",".","\\x{100}","[\\x{80}-\\x{ff}]" },
+ { "utf8", 0, 1, 0, { "a","\\x{e9}","\\x{e8}","\\x{20ac}","[a\\x{e9}]","[^a]","[^\\x{e9}]","\\w","\\W","-",".","\\x{100}","[\\x{80}-\\x{ff}]","(?aW:\\b)","(?aW:\\w)","(?aW:\\B)" },
    { "a","\xc3\xa9","\xc3\xa8","\xe2\x82\xac","-","\xc4\x80","\n" } },
  { "ucpbyte", 1, 0, 1, { "\\x{e9}","\\x{c9}","\\w","\\W","a","\\x{b5}","\\x{ff}","\\x{df}","-","[^\\x{e9}]","(?-i:\\x{e9})","\\d","\\x{d7}" },
    { "\xe9","\xc9","a","\xb5","\xff","\xdf","-","\xd7" } },
@@ -278,6 +278,50 @@ static void t_gen(Gen *g, Buf *b)
     if (chance(15)) put(b, "$");
     if (wrap) put(b, chance(50) ? ")+" : "){2}");
 }
+/* Loops one body copy can serve (the backward walk, the counter), holding
+ * groups that only some passes set, inside loops, groups and calls. */
+static void v_body(Gen *g, Buf *b)
+{
+    int k = 2 + (int)rnd(2), s = (int)rnd(3);
+    for (int i = 0; i < k; i++) {
+        if (i) put(b, "|");
+        int c = chance(60), all = chance(40);
+        if (c && all) { g->ncap++; put(b, "("); }
+        put(b, "%s", g->at[(i + s) % 3]);
+        int n = (int)rnd(3);
+        for (int j = 0; j < n; j++) {
+            if (c && !all && j == 0) { g->ncap++; put(b, "(%s)", g->at[(i + j + 1) % 3]); }
+            else put(b, "%s%s", g->at[(i + j + 1) % 3], chance(20) ? "{2}" : "");
+        }
+        if (c && all) put(b, ")");
+    }
+}
+static void v_loop(Gen *g, Buf *b, int d)
+{
+    static const char *q[] = { "+", "*", "{1,3}", "{2,}", "{2,5}", "{0,4}", "{2}", "+?", "{1,4}?", "*?", "{3,}", "{0,9}", "*+", "{1,3}+" };
+    int cap = chance(35);
+    if (cap) g->ncap++;
+    put(b, cap ? "((?:" : "(?:"); v_body(g, b);
+    if (d < 2 && chance(20)) { put(b, "|"); v_loop(g, b, d + 1); }
+    put(b, ")%s%s", q[rnd(14)], cap ? ")" : "");
+}
+static void v_gen(Gen *g, Buf *b)
+{
+    static const char *o[] = { "+", "*", "{2}", "{1,2}", "?", "", "+?", "{2,}" };
+    for (int i = g->nat; i < 3; i++) g->at[i] = g->p->atom[rnd(2) ? 0 : 2];
+    g->nat = 3;
+    int n = 1 + (int)rnd(2);
+    for (int i = 0; i < n; i++) {
+        int w = chance(45), c = w && chance(50);
+        if (w) { if (c) g->ncap++; put(b, c ? "(" : chance(30) ? "(?>" : "(?:"); if (chance(35)) put(b, "%s%s", A(g), chance(30) ? "?" : ""); }
+        v_loop(g, b, 0);
+        if (w) { if (chance(50)) put(b, "%s%s", A(g), chance(30) ? "?" : ""); if (chance(20)) t_ref(g, b); put(b, ")%s", o[rnd(8)]); }
+        if (chance(35)) put(b, "%s%s", A(g), chance(30) ? "*" : "");
+        if (chance(35)) t_ref(g, b);
+        if (g->ncap && chance(20)) { int r = 1 + (int)rnd((unsigned)g->ncap); put(b, "(?%d)%s", r, chance(30) ? "?" : ""); }
+    }
+    if (chance(20)) put(b, "$");
+}
 static int gen(Gen *g, Buf *b, int pr)
 {
     memset(g, 0, sizeof *g);
@@ -297,7 +341,8 @@ static int gen(Gen *g, Buf *b, int pr)
         else if (chance(40)) { g->caps = 1; g->calls = 1; }
         g->looks = g->looks && chance(40); g->gates = g->gates && chance(60);
     }
-    if (chance(30)) t_gen(g, b); else g_alt(g, b, 0);
+    int tm = (int)rnd(100);
+    if (tm < 25) t_gen(g, b); else if (tm < 50) v_gen(g, b); else g_alt(g, b, 0);
     return b->n < 120 && g->maxref <= g->ncap;
 }
 
@@ -329,6 +374,21 @@ static void show(const char *n, const Ans *a, int ncap)
 static void showtext(const char *s, int n) { putchar('"'); for (int i = 0; i < n; i++) if (s[i] >= 32 && s[i] < 127) putchar(s[i]); else printf("\\x%02x", (unsigned char)s[i]); putchar('"'); }
 
 static long n_pat, n_ref, n_nomark, n_bad, n_pc, n_marked, n_cells, n_hit, n_giveup, n_wrongB, n_wrongC;
+/* A longer text: a few short blocks, each repeated. Returns its length in
+ * bytes; off[] holds the character starts. */
+static int longtext(char *s, int *off, int *nc, const char **ch, int nch)
+{
+    int n = 0, k = 0, want = 8 + (int)rnd(40);
+    while (k < want) {
+        int bl = 1 + (int)rnd(4), rep = 1 + (int)rnd(12), w[4];
+        for (int i = 0; i < bl; i++) w[i] = (int)rnd((unsigned)nch);
+        for (int r = 0; r < rep && k < want; r++) for (int i = 0; i < bl && k < want; i++) {
+            off[k++] = n; size_t l = strlen(ch[w[i]]); memcpy(s + n, ch[w[i]], l); n += (int)l;
+        }
+    }
+    off[k] = n; *nc = k;
+    return n;
+}
 /* the whole test of one pattern; returns 1 on a confirmed difference */
 static int test(const char *pat, int icase, int utf, int ucp, const char **ch, int nch, int maxlen, int verbose)
 {
@@ -379,6 +439,18 @@ static int test(const char *pat, int icase, int utf, int ucp, const char **ch, i
             int i = len - 1; while (i >= 0 && ++idx[i] == nch) idx[i--] = 0;
             more = i >= 0;
         }
+    }
+    for (int t = 0; t < 30 && !bad && maxlen > 0; t++) {
+        char s[400]; int off[64], k, n = longtext(s, off, &k, ch, nch), st = off[rnd(3) ? 0 : rnd((unsigned)k)];
+        Ans a, b, c;
+        ask(A, md, s, n, st, (int)nc, PCRE2_NO_JIT, &a); ask(B, md, s, n, st, (int)nc, PCRE2_NO_JIT, &b); ask(C, md, s, n, st, (int)nc, PCRE2_NO_JIT, &c);
+        if (a.rc < 0 || b.rc < 0 || c.rc < 0) break;
+        n_cells++; n_hit += a.rc > 0;
+        int wc = !same(&a, &c, (int)nc), wb = !same(&b, &c, (int)nc);
+        if (!wc && !wb) continue;
+        bad = 1; if (wb) n_wrongB++; else n_wrongC++;
+        printf("%s\t%s%s%s\t%s\t", wb ? "MARK" : "PRE", icase ? "i" : "", utf ? "u" : "", ucp ? "U" : "", pat);
+        showtext(s, n); printf(" @%d", st); show("A", &a, (int)nc); show("C", &c, (int)nc); show("B", &b, (int)nc); printf("\n"); fflush(stdout);
     }
 done:
     pcre2_match_data_free(md);
