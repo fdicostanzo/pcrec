@@ -30157,3 +30157,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 23:40 OWNER: "i am off the box tonight", Firefox closed. hunt1 told: up to 6 processes until 00:55, nothing from then until the timing ends (R-2, R-3). KIT R-62: mech at 81b8a78e7 red from one cause (new script missing from two lists), test at dec0d9fb8 red on a CLAUDE.md size limit; told, suggested cancelling the mech run.
 - 23:51 KIT: mech cancelled; the three reds (all the new script's) fixed locally; test next at the new tip, mech only after it is green.
 - 23:57 CLOUD RED: test on stack2 47fda1e25, shard 11, test-vm: the dead-group list of run_vm_identity.sh lacks shown5's four patterns with a group under {0} (DFA is right for them). A test list, no wrong answer; added, check running here. shown5's local bar did not hold test-vm.
+- 00:22 stack2: mechrows (5) GREEN; asan shard 4 red on the same dead-group list and nothing else (fixed c5224cbc9). k275: mechrows S5846 GREEN.
