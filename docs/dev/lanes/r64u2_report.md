@@ -183,7 +183,14 @@ All AFTER texts compile (`gcc-16 -fsyntax-only -Wall -Wextra` on the edited file
 
 ## Cloud runs
 
-CLOUD_RESULT
+All four were pushed at 05f410a7e (the code is d0382ee93 + the self-pin 867f3b5ad; the commits after it are
+report-only). Proved by `git ls-remote origin 'refs/heads/cloud/kit/*'`. Not waited for; the verdicts arrive as
+CLOUD-DONE via queuewatch.
+- `cloud/kit/test/05f410a7eaff0009ad2b88e89ca2014421098e75-05f410a`
+- `cloud/kit/axes/05f410a7eaff0009ad2b88e89ca2014421098e75-05f410a`
+- `cloud/kit/recidentity/05f410a7eaff0009ad2b88e89ca2014421098e75-05f410a` (the (B) self-pin's first Linux run)
+- `cloud/kit/mechrows/05f410a7eaff0009ad2b88e89ca2014421098e75-05f410a.rows.S5665_S5666_S5667_S5845` (S5667's
+  first measurable run: the Mac cannot measure it)
 
 ## Charter vs committed
 
