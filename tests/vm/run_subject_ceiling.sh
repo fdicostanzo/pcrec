@@ -7,7 +7,11 @@
 # a failure, and so is an answer that differs from libpcre2's. Without libpcre2
 # the give-ups are still checked.
 #
-# Env: PCREC, CC, PROCS; CEIL_N, CEIL_SEED, CEIL_PAST, CEIL_OUT (ceiling_check.py).
+# [K276] The default capacity itself is the second half: need_check.py counts the
+# deepest use of both stacks against `<P>_RESUME_FRAMES`/`<P>_TRAIL_FRAMES`.
+#
+# Env: PCREC, CC, PROCS; CEIL_N, CEIL_SEED, CEIL_PAST, CEIL_OUT (ceiling_check.py);
+# NEED_N, NEED_SEED, NEED_OUT, NEED_ONLY (need_check.py).
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -22,11 +26,20 @@ if [ "$PCRE2_AVAILABLE" = "1" ]; then
 else
     echo "SKIP: no libpcre2-8: answers are not compared, give-ups are"
 fi
+pass=0 fail=0
 if "$TIMEOUT_BIN" 1200 python3 -I "$ROOT_DIR/tests/vm/ceiling_check.py" "$PCREC" "$ROOT_DIR/tests/vm/ceiling_driver.c" "$TMPDIR"; then
     echo "PASS: [K236] no artifact gives up at or below its stamped subject ceiling"
-    echo "checks passed: 1"; echo "checks failed: 0"
+    pass=$((pass + 1))
 else
     echo "FAIL: [K236] the subject ceiling check (above)" >&2
-    echo "checks passed: 0"; echo "checks failed: 1"
-    exit 1
+    fail=$((fail + 1))
 fi
+if "$TIMEOUT_BIN" 1200 python3 -I "$ROOT_DIR/tests/vm/need_check.py" "$PCREC" "$ROOT_DIR/tests/vm/need_driver.c" "$TMPDIR"; then
+    echo "PASS: [K276] no artifact pushes more than its stamped capacities"
+    pass=$((pass + 1))
+else
+    echo "FAIL: [K276] a stamped capacity is below what the program pushes (above)" >&2
+    fail=$((fail + 1))
+fi
+echo "checks passed: $pass"; echo "checks failed: $fail"
+[ "$fail" -eq 0 ]

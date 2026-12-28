@@ -1212,3 +1212,8 @@ tests/possessify/refempty.rxt:1544	--features all --encoding=utf8	622b28c3a92a2b
 # pinregen stack2 (2026-12-27): +2 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
 tests/shown/small_shapes.rxt:462	--features all	3c285c772a293e2e2a3c2f5c313e
 tests/shown/small_shapes.rxt:484	--features all --encoding=utf8	3c285c772a293e2e2a3c2f5c313e
+# pinregen k276 (2026-12-28): +4 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/rungselect/k276_lazy_trail.rxt:150	--engine=vm	283f3a283f3a637c6161297b317d297b302c347d3f61
+tests/rungselect/k276_lazy_trail.rxt:202	--engine=vm	283f3a283f3a61617c786178297b317d297b302c347d3f61
+tests/rungselect/k276_lazy_trail.rxt:254	--features atomic-groups --engine=vm	283f3a283f3a6162617c2862297b317d2b7c63297b317d297b382c31337d3f63
+tests/rungselect/k276_lazy_trail.rxt:90	--engine=vm	283f3a283f3a637c786278297b317d297b302c347d3f283f3a627c632964
