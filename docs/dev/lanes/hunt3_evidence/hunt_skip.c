@@ -427,6 +427,7 @@ static void show(FILE *f, const char *n, const Ans *a, int nc)
 typedef int SearchFn(const unsigned char *, size_t, size_t, ptrdiff_t (*)[2]);
 typedef int AllFn(const unsigned char *, size_t, size_t, ptrdiff_t *, int);
 enum { MAXM = 40 };
+static int u8len(const unsigned char *s, int n);
 /* PCRE2's global iteration as match_api.md 3.8 states it; the number of matches, or -1 where libpcre2 gave up */
 static int loop2(const pcre2_code *A, pcre2_match_data *md, const char *s, int n, int st, int nc, uint32_t mo, int utf, long *o)
 {
@@ -438,7 +439,7 @@ static int loop2(const pcre2_code *A, pcre2_match_data *md, const char *s, int n
             int e = (int)a.v[1]; if (a.v[0] != a.v[1]) { pos = e; break; }
             if (e >= n) return k;
             ask(A, md, s, n, e, nc, mo | PCRE2_NOTEMPTY_ATSTART | PCRE2_ANCHORED, &a); if (a.rc < 0) return -1;
-            if (broken && a.rc > 0 && a.v[0] != e) a.rc = 0;      /* U20 */
+            if (broken && a.rc > 0 && a.v[0] != e && !u8len((const unsigned char *)s + e, n - e)) a.rc = 0;      /* U20: the asked place is ill-formed and was stepped over; \K moves a start too */
             if (!a.rc) { pos = e + 1; if (utf) pos = cb_up(s, n, pos); break; }
         }
     }
@@ -594,7 +595,7 @@ int main(int argc, char **argv)
         Row *r = &rows[n]; const Prof *p; Node *root = NULL; static Prof fp; int sno = NSTYLE;
         if (file) {
             static char l[1024]; if (!fgets(l, sizeof l, in)) break; l[strcspn(l, "\n")] = 0; if (!*l) continue;
-            char *a = strchr(l, '\t'); if (!a) continue; *a++ = 0; char *al = strchr(a, '\t'); if (al) *al++ = 0; else al = (char *)"abc";
+            char *a = strchr(l, '\t'); if (!a) continue; *a++ = 0; char *al = strchr(a, '\t'); if (al) *al++ = 0; else al = (char *)"abc"; for (char *q; (q = strstr(al, "\\n")); ) { *q = '\n'; memmove(q + 1, q + 2, strlen(q + 2) + 1); }
             snprintf(r->pat, sizeof r->pat, "%s", a); r->ic = !!strchr(l, 'i'); r->utf = !!strchr(l, 'u'); r->ucp = !!strchr(l, 'U'); r->co = strstr(a, "(?C") != NULL;
             static char cs[8][8]; memset(&fp, 0, sizeof fp); fp.utf = r->utf; fp.fill = "."; int k = 0; for (char *q = al; *q && k < 8; k++) { int j = 0; do cs[k][j++] = *q++; while (r->utf && ((unsigned char)*q & 0xC0) == 0x80); cs[k][j] = 0; fp.ch[k] = cs[k]; } p = &fp;
         } else {
