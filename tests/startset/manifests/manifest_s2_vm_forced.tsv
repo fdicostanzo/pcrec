@@ -6453,3 +6453,19 @@ tests/lookaround/lookaround_count.rxt:946	--features lookaround,backrefs,atomic-
 tests/lookaround/lookaround_count.rxt:956	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f3c3d62292b61
 tests/lookaround/lookaround_count.rxt:968	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f3c3d62292a61
 tests/lookaround/lookaround_count.rxt:978	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f3c3d62292a61
+# pinregen stack4 (2026-12-28): +15 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/rungselect/k276_lazy_trail.rxt:126		283f3a2828616261297c2862297c286329297b317d297b312c337d3f283f3a627c632964
+tests/rungselect/k276_lazy_trail.rxt:13		283f3a283f3a2828622928622961297c286329297b317d297b312c337d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:150	--engine=vm	283f3a283f3a637c6161297b317d297b302c347d3f61
+tests/rungselect/k276_lazy_trail.rxt:159		283f3a28283f3a28626162297c286161297c2863626329297b317d29297b312c337d3f283f3a627c632964
+tests/rungselect/k276_lazy_trail.rxt:178		283f3a28282861297b317d7c626162627c28782929297b317d297b302c327d3f283f3a627c632964
+tests/rungselect/k276_lazy_trail.rxt:202	--engine=vm	283f3a283f3a61617c786178297b317d297b302c347d3f61
+tests/rungselect/k276_lazy_trail.rxt:211		283f3a282862297b317d7c63297b317d293f3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:224		283f3a2828616161297c286229297b317d297b322c377d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:243	--features atomic-groups	283f3a286261627c2863297b317d2b297b317d297b322c347d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:254	--features atomic-groups --engine=vm	283f3a283f3a6162617c2862297b317d2b7c63297b317d297b382c31337d3f63
+tests/rungselect/k276_lazy_trail.rxt:266	--features atomic-groups	283f3a28283f3a2861616261297c2863297b317d2b29297b317d297b322c7d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:38		283f3a283f3a2828622928622961297c285b61415d625b61415d6229297b317d297b312c337d3f61
+tests/rungselect/k276_lazy_trail.rxt:62		283f3a282828636263297c28626262297c287829297b317d29297b312c337d3f63
+tests/rungselect/k276_lazy_trail.rxt:90	--engine=vm	283f3a283f3a637c786278297b317d297b302c347d3f283f3a627c632964
+tests/rungselect/k276_lazy_trail.rxt:99		283f3a282828786278297c2863297c28626162622929297b317d297b312c357d3f283f3a627c632964
