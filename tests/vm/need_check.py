@@ -46,6 +46,14 @@ FIXED = [
     '(?:(?=(a|ab))a\\K){1,4}b', '(?:(?<=(a|b))c|a){1,5}c', '(a(?1)?b){1,2}c', '(?:(a)\\1|b){2,6}?c', '(?:(?*(a|ab)b?)a|b){1,4}c',
 ]
 
+# K276 witnesses that ran short only under these switches (the default matcher answered; tests/rungselect holds the
+# answers): switches, pattern, the text it gave up on.
+FIXED_SWITCHED = [
+    (['--unroll=1'], 'a((?:B|aBa){1}){0,2}?$', 'aaBaBa'),
+    (['--unroll=1'], '(?:(?:([^a])aa[^a]|(a)aa){1}a){0,2}?(?:\\1)a{1,3}', 'baacabaaca'),
+    (['--no-captures', '--unroll=1'], 'a(?:(?:(a)|(ba{1}ab)){1}b)??$', 'abaabba'),
+]
+
 
 class Node:
     """a pattern's text and a way to draw a text from it"""
@@ -238,6 +246,9 @@ def draw(r, n):
         seen.add(p)
         yield p, [], ['bbabbaccd', 'bbabbaAbAba', 'ab' * 5 + 'c', 'xabyxabyxaayz', 'xabyxabyxaay', 'a' * 20 + 'd',
                       'abc' * 6 + 'd', 'aabbabc']
+    for opts, p, t in FIXED_SWITCHED:
+        seen.add(p)
+        yield p, opts, [t]
     while len(seen) < n:
         node = Gen(r).pattern()
         if node.t in seen or len(node.t) > 110 or not re.search(r'[*+?{]', node.t):

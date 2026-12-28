@@ -29,3 +29,19 @@ ROWS = [
 ]
 # a pattern without a capture goes to the DFA unless told otherwise
 BLOCKS = [dict(c='lazy, a slot in the body', p=p, eng='' if '((' in p or ':(b' in p else 'vm', f='atomic-groups' if '}+' in p else '', s=s) for p, s in ROWS]
+# lane hunt2's own list, the ones not in ROWS (tests/vm/need_check.py holds the three that gave up only under
+# --engine=vm --unroll=1); some are the neighbours that were right
+MORE = [
+    (r'(?:(?:((b)(b)(a))|(c)){1}){1,3}?[a-c]d', ['bbabbaccd', 'bbacd', 'ccd', 'cccc']),
+    (r'(?:(?:((b)(b)a)|(ab)){1}){1,3}?ac', ['bbabbaabac', 'abac', 'bbaac', 'ac', 'bbab']),
+    (r'(?:(?:((b)(b)a)|(c)){1}){1,3}[a-c]d', ['bbabbaccd', 'bbacd', 'cccc']),
+    (r'(?:((b)(b)a)|(c)){1,3}?[a-c]d', ['bbabbaccd', 'bbacd', 'cccc']),
+    (r'(?:(?:((b)(b)a)|(c)){1}){1,}?[a-c]d', ['bbabbaccd', 'bbabbabbabbabbaccd', 'bbabbab']),
+    (r'(?:(?:(ab)|(c)){1}){1,5}?[a-c]d', ['abcabcad', 'cabcabcd', 'abab']),
+    (r'(?:(?:((b)(b)a)|(c)){1}){1,9}?[a-c]d', ['bbacbbacbbacbbaccd', 'bbacd', 'bbacbba']),
+    (r'a((?:B|aBa){1}){0,2}?$', ['aaBaBa', 'aBaBa', 'aB', 'a', 'aBaB']),
+    (r'(?:(?:([^a])aa[^a]|(a)aa){1}a){0,2}?(?:\1)a{1,3}', ['baacabaaca', 'aaaabaabab', 'baac', 'bbbb']),
+    (r'(?:(?:([^a](a)[^a])|(a[^a][^a](a))){1}){1,3}?[^a]', ['xaxaxxaaxxaxa', 'babcabbabab', 'aaaa']),
+    (r'a(?:(?:(a)|(ba{1}ab)){1}b)??$', ['abaabba', 'abaabb', 'abaab', 'a', 'ab']),
+]
+BLOCKS += [dict(c="lane hunt2's list: a counted loop, a slot in the body", p=p, f='backrefs' if '\\1' in p else '', s=s) for p, s in MORE]

@@ -276,3 +276,164 @@ g 1 8 9
 g 2 -1 -1
 g 3 8 9
 
+# lane hunt2's list: a counted loop, a slot in the body
+pattern (?:(?:((b)(b)(a))|(c)){1}){1,3}?[a-c]d
+m "bbabbaccd" 0 9
+g 1 3 6
+g 2 3 4
+g 3 4 5
+g 4 5 6
+g 5 6 7
+m "bbacd" 0 5
+g 1 0 3
+g 2 0 1
+g 3 1 2
+g 4 2 3
+g 5 -1 -1
+m "ccd" 0 3
+g 1 -1 -1
+g 2 -1 -1
+g 3 -1 -1
+g 4 -1 -1
+g 5 0 1
+n "cccc"
+
+# lane hunt2's list: a counted loop, a slot in the body
+pattern (?:(?:((b)(b)a)|(ab)){1}){1,3}?ac
+m "bbabbaabac" 0 10
+g 1 3 6
+g 2 3 4
+g 3 4 5
+g 4 6 8
+m "abac" 0 4
+g 1 -1 -1
+g 2 -1 -1
+g 3 -1 -1
+g 4 0 2
+m "bbaac" 0 5
+g 1 0 3
+g 2 0 1
+g 3 1 2
+g 4 -1 -1
+n "ac"
+n "bbab"
+
+# lane hunt2's list: a counted loop, a slot in the body
+pattern (?:(?:((b)(b)a)|(c)){1}){1,3}[a-c]d
+m "bbabbaccd" 0 9
+g 1 3 6
+g 2 3 4
+g 3 4 5
+g 4 6 7
+m "bbacd" 0 5
+g 1 0 3
+g 2 0 1
+g 3 1 2
+g 4 -1 -1
+n "cccc"
+
+# lane hunt2's list: a counted loop, a slot in the body
+pattern (?:((b)(b)a)|(c)){1,3}?[a-c]d
+m "bbabbaccd" 0 9
+g 1 3 6
+g 2 3 4
+g 3 4 5
+g 4 6 7
+m "bbacd" 0 5
+g 1 0 3
+g 2 0 1
+g 3 1 2
+g 4 -1 -1
+n "cccc"
+
+# lane hunt2's list: a counted loop, a slot in the body
+pattern (?:(?:((b)(b)a)|(c)){1}){1,}?[a-c]d
+m "bbabbaccd" 0 9
+g 1 3 6
+g 2 3 4
+g 3 4 5
+g 4 6 7
+m "bbabbabbabbabbaccd" 0 18
+g 1 12 15
+g 2 12 13
+g 3 13 14
+g 4 15 16
+n "bbabbab"
+
+# lane hunt2's list: a counted loop, a slot in the body
+pattern (?:(?:(ab)|(c)){1}){1,5}?[a-c]d
+m "abcabcad" 0 8
+g 1 3 5
+g 2 5 6
+m "cabcabcd" 0 8
+g 1 4 6
+g 2 3 4
+n "abab"
+
+# lane hunt2's list: a counted loop, a slot in the body
+pattern (?:(?:((b)(b)a)|(c)){1}){1,9}?[a-c]d
+m "bbacbbacbbacbbaccd" 0 18
+g 1 12 15
+g 2 12 13
+g 3 13 14
+g 4 15 16
+m "bbacd" 0 5
+g 1 0 3
+g 2 0 1
+g 3 1 2
+g 4 -1 -1
+n "bbacbba"
+
+# lane hunt2's list: a counted loop, a slot in the body
+pattern a((?:B|aBa){1}){0,2}?$
+m "aaBaBa" 1 6
+g 1 3 6
+m "aBaBa" 0 5
+g 1 2 5
+m "aB" 0 2
+g 1 1 2
+m "a" 0 1
+g 1 -1 -1
+m "aBaB" 2 4
+g 1 3 4
+
+# lane hunt2's list: a counted loop, a slot in the body
+pattern (?:(?:([^a])aa[^a]|(a)aa){1}a){0,2}?(?:\1)a{1,3}
+features backrefs
+m "baacabaaca" 0 8
+g 1 0 1
+g 2 -1 -1
+n "aaaabaabab"
+n "baac"
+n "bbbb"
+
+# lane hunt2's list: a counted loop, a slot in the body
+pattern (?:(?:([^a](a)[^a])|(a[^a][^a](a))){1}){1,3}?[^a]
+m "xaxaxxaaxxaxa" 0 12
+g 1 0 3
+g 2 1 2
+g 3 7 11
+g 4 10 11
+m "babcabbabab" 0 4
+g 1 0 3
+g 2 1 2
+g 3 -1 -1
+g 4 -1 -1
+n "aaaa"
+
+# lane hunt2's list: a counted loop, a slot in the body
+pattern a(?:(?:(a)|(ba{1}ab)){1}b)??$
+m "abaabba" 6 7
+g 1 -1 -1
+g 2 -1 -1
+m "abaabb" 0 6
+g 1 -1 -1
+g 2 1 5
+m "abaab" 2 5
+g 1 3 4
+g 2 -1 -1
+m "a" 0 1
+g 1 -1 -1
+g 2 -1 -1
+n "ab"
+

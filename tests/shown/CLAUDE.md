@@ -16,6 +16,7 @@ held as a whole pattern (the owner, 2026-12-25). A new one goes here (or in its 
   - anchored_starts -- `^` on some branches, `\G`, never-matching and possessive branches, the rest of the 2026-12-26 list
   - repeats -- the patterns shown on 2026-12-26/27 (line ends, required bytes, caseless letters) with their repeating texts; lazy loops with a minimum of 8
   - small_shapes -- the short patterns of 2026-12-27 (alternatives with `^`, `{0}` groups under U1, self-references, the byte-needed shapes with a near and a far text)
+  - recent_shapes -- the patterns of 2026-12-27/28 (capitals before a comma, tags, quoted strings, key=value, self-references under `{3,}+` (U33), a recursion no text matches)
 
 Expectations are libpcre2's; a block with `oracle none U29:`/`U32:` asks it another way (tests/lib/p2gen.py, `orc`).
 `scripts/mentioned_patterns.py` lists patterns mentioned and held nowhere. Engines and captures: `make test-axes` sweeps these files like the rest of the corpus.
