@@ -30178,3 +30178,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 10:05 RULE HUNT, third find: K277, a WRONG ANSWER by default, `(?:(?<=aaa)|)a{1,4}$` on `aaaaa` 2..5, right 1..5; confirmed by main; v0.1.0 and v0.2.0 right (pattern read back). Lane k277 (opus) fixes; hunt3 goes on. LANDED since the last entry: nothing; whole mech and main's CI run.
 - 10:14 OWNER, look-first-scope: "It's seems so specific and unnecessary. It only helps artificial cases on a particular pattern that seems unrelated." Read as: dropped (D246); R-66 withdrawn, the kit told. Open to him: caret-on-without-check. Lane caretland merges caretua5+k271 with today's main meanwhile.
 - 10:16 OWNER: "caret-on-without-check: yes" (D246): the one-pass `^` search lands ON by default when lane caretland's merge is green in the cloud.
+- 10:19 OWNER: "vm-capture-stores: yes let's measure": [VM-CAP-STORES] joins the captures timing night, measurement only.
