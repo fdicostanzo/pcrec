@@ -75,7 +75,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   - [VM-CAP-STORES] STATE:not-started — the VM writes a match's start and end so that the next search does not wait for them
     filed: 2026-12-28 lane r66why (the cause of a loss, D233), main
     status (2026-12-28): filed, measured on two patterns; no build
-    next: the owner's word; then the timing on the captures night's patterns and callers (copying, one behind, rx_next), 8-byte stores against today's
+    next: the timing, on the captures night (owner, 2026-12-28: "vm-capture-stores: yes let's measure"): ordinary VM patterns with captures, callers copying, one behind and rx_next, the emitted C with two 8-byte stores against today's; no build before he has seen it
     refs: D241 repair 1 and D245 (the same repair, DFA artifacts only); D212 add. 1; docs/dev/lanes/r66why_report.md findings 1 and 2; docs/dev/lanes/copyloop_evidence
     KNOWN: gcc joins the VM's two stores of a group into one 16-byte store, and a caller who starts the next search from the end waits for it. `(a)(b)?(c)?`, find-all: 64.7 cycles a match, 54.4 with 8-byte stores (noise 0.3); `(?>a+?)` 54.8 and 54.4: no gain. The trial was a gcc flag; the emitted C has to change.
   - [JUMP-TABLE] STATE:not-started — a DFA state as a place in the code or a row of a table: which, where, by a declared row
