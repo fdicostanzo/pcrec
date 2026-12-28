@@ -22,4 +22,5 @@ Witness `\w` (found by compiling corpus patterns with and without the deny in bo
 Launched as the last act: `recidentity` and `test` at the branch tip (names in the handback).
 
 ## STATE AT HANDOFF
-Rulings file empty at every checkpoint. Nothing owed locally; cloud verdicts pending.
+OWED: none locally (cloud recidentity and test verdicts pending).
+Rulings file empty at every checkpoint.
