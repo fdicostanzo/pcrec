@@ -307,8 +307,10 @@ PY
 # answer-bearing blocks, python having no answer where it runs without end;
 # re-derived from the extractor, its diff against main is exactly that file.
 NPO=$(grep -c . "$WORKDIR/po_pats" || true)
-if [ "$NPO" -ne 242 ]; then
-    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 242 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
+# K277 (lane k277, 2026-12-28) 242 -> 244: lookbehind_run_start.rxt's two U30
+# blocks (libpcre2 asked without its auto-possession).
+if [ "$NPO" -ne 244 ]; then
+    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 244 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
 fi
 po_cells=0; po_bad=0
 while IFS=$'\t' read -r f pat; do
