@@ -1198,4 +1198,14 @@ tests/possessify/refempty.rxt:1283	--features all	283f3a63622b286b3f295c31292b28
 tests/possessify/refempty.rxt:1296	--features all	28637b312c327d297b327d2b6b3f5c31
 tests/possessify/refempty.rxt:1308	--features all	286b2b297b327d2b5c313f
 tests/possessify/refempty.rxt:1320	--features all	28632b297b327d2b6b7b312c327d2b5c315c31
-tests/possessify/refempty.rxt:1332	--features all --encoding=utf8	622b28c3a92a2b295c31
+# pinregen refloop-r409 (2026-12-27): +10 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/possessify/refempty.rxt:1331	--features all	283f3a6228633f296b292b283f3a635c31292a5c31
+tests/possessify/refempty.rxt:1348	--features all	283f3a6228633f296b292b283f3a6b2b5c31292a5c31
+tests/possessify/refempty.rxt:1365	--features all	283f3a6228633f296b292b283f3a635c31293f5c31
+tests/possessify/refempty.rxt:1382	--features all	283f3a635c31292a283f3a6228633f296b292b5c31
+tests/possessify/refempty.rxt:1399	--features all	283f3a632b283f3a6228633f296b292a283f3e5c317c6329292b3f5c31
+tests/possessify/refempty.rxt:1448	--features all	622b283f3a283f3e286b3f2929283f3a5c31292b297b327d5c31
+tests/possessify/refempty.rxt:1465	--features all	283f3a63622b283f3a283f3e637c286b2a2929285c3129297b327d292b
+tests/possessify/refempty.rxt:1486	--features all	283f3a63627b312c327d283f3e286b2a2929283f3e5c317c6329297b322c7d
+tests/possessify/refempty.rxt:1499	--features all	283f3a5c28285b22275d3f295c772b5c315c295c732a292b
+tests/possessify/refempty.rxt:1544	--features all --encoding=utf8	622b28c3a92a2b295c31

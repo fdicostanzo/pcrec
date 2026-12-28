@@ -407,7 +407,12 @@ struct PossCap {
  *     L could give back, until the rest of the pattern sets it.
  *   - Where L could give back, the rest takes nothing, further passes of M
  *     included: each group it sets there is set EMPTY. The same steps can be
- *     taken at L's end, and as M is no cut, trying again finds them.
+ *     taken at L's end, and as M is no cut, trying again finds them. A step
+ *     that asks WHERE it stands is no empty step of this fold, so L is not
+ *     marked across it (`\b`, `^`, a lookaround), but for `$` and `\z`: one
+ *     that holds where L could give back holds at L's end too. And a pass of M
+ *     that is empty only where L gives back may be tried once more at L's end;
+ *     leaving M is still tried after it (r409 F2).
  * A cut around M or in the group, and any loop between M and the group with no
  * reference in it, count as before. (U3) is not touched: it asks about the
  * empty ways through L's OWN body, and M is no L. Nor is a group set through a

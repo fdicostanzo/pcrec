@@ -1327,6 +1327,218 @@ m "ccckcc" 0 6
 g 1 2 3
 n "ckcc"
 
+# r409 F1: the loop that sets the group stands beside the loop that holds the reference.
+pattern (?:b(c?)k)+(?:c\1)*\1
+features all
+m "bkbck" 0 2
+g 1 1 1
+m "bk" 0 2
+g 1 1 1
+m "bkbckc" 0 6
+g 1 3 4
+m "bckbk" 0 5
+g 1 4 4
+m "bkbckbk" 0 7
+g 1 6 6
+m "bckc" 0 4
+g 1 1 2
+n "k"
+
+# r409 F1: the loop that sets the group stands beside the loop that holds the reference.
+pattern (?:b(c?)k)+(?:k+\1)*\1
+features all
+m "bkbck" 0 2
+g 1 1 1
+m "bk" 0 2
+g 1 1 1
+m "bkbckc" 0 6
+g 1 3 4
+m "bckbk" 0 5
+g 1 4 4
+m "bkbckbk" 0 7
+g 1 6 6
+m "bckc" 0 4
+g 1 1 2
+n "k"
+
+# r409 F1: the loop that sets the group stands beside the loop that holds the reference.
+pattern (?:b(c?)k)+(?:c\1)?\1
+features all
+m "bkbck" 0 2
+g 1 1 1
+m "bk" 0 2
+g 1 1 1
+m "bkbckc" 0 6
+g 1 3 4
+m "bckbk" 0 5
+g 1 4 4
+m "bkbckbk" 0 7
+g 1 6 6
+m "bckc" 0 4
+g 1 1 2
+n "k"
+
+# r409 F1: the loop that sets the group stands beside the loop that holds the reference.
+pattern (?:c\1)*(?:b(c?)k)+\1
+features all
+m "bkbck" 0 2
+g 1 1 1
+m "bk" 0 2
+g 1 1 1
+m "bkbckc" 0 6
+g 1 3 4
+m "bckbk" 0 5
+g 1 4 4
+m "bkbckbk" 0 7
+g 1 6 6
+m "bckc" 0 4
+g 1 1 2
+n "k"
+
+# r409: a loop with a reference around the loop that sets the group.
+pattern (?:c+(?:b(c?)k)*(?>\1|c))+?\1
+features all
+n "bkbck"
+n "bk"
+n "bkbckc"
+n "bckbk"
+n "bkbckbk"
+n "bckc"
+n "k"
+m "cbkbck" 0 3
+g 1 2 2
+n "ckbkcb"
+m "cbkbckc" 0 3
+g 1 2 2
+
+# r409: a loop with a reference around the loop that sets the group.
+pattern k?(?:c+(?:b(c?)k){1,2}\1?){0,3}\1
+features all
+n "bkbck"
+n "bk"
+n "bkbckc"
+n "bckbk"
+n "bkbckbk"
+n "bckc"
+n "k"
+m "cbkbck" 0 3
+g 1 2 2
+n "ckbkcb"
+m "cbkbckc" 0 7
+g 1 4 5
+
+# r409: a loop with a reference around the loop that sets the group.
+pattern (?:c+(?:k(c?)b)*\1?)*?\1
+features all
+n "bkbck"
+n "bk"
+n "bkbckc"
+m "bckbk" 1 4
+g 1 3 3
+m "bkbckbk" 3 6
+g 1 5 5
+n "bckc"
+n "k"
+n "cbkbck"
+m "ckbkcb" 0 3
+g 1 2 2
+n "cbkbckc"
+
+# r409: a cut around the group, in or beside a loop that holds a reference.
+pattern b+(?:(?>(k?))(?:\1)+){2}\1
+features all
+m "bbk" 0 1
+g 1 1 1
+n "bk"
+m "cbbk" 1 2
+g 1 2 2
+m "cbbkk" 1 5
+g 1 5 5
+m "cbcbbk" 1 2
+g 1 2 2
+m "cbcb" 1 2
+g 1 2 2
+m "cbbkcbb" 1 2
+g 1 2 2
+
+# r409: a cut around the group, in or beside a loop that holds a reference.
+pattern (?:cb+(?:(?>c|(k*))(\1)){2})+
+features all
+n "bbk"
+n "bk"
+m "cbbk" 0 2
+g 1 2 2
+g 2 2 2
+m "cbbkk" 0 2
+g 1 2 2
+g 2 2 2
+m "cbcbbk" 2 4
+g 1 4 4
+g 2 4 4
+m "cbcb" 2 4
+g 1 4 4
+g 2 4 4
+m "cbbkcbb" 0 2
+g 1 2 2
+g 2 2 2
+
+# r409: a cut around the group, in or beside a loop that holds a reference.
+pattern (?:cb{1,2}(?>(k*))(?>\1|c)){2,}
+features all
+n "bbk"
+n "bk"
+n "cbbk"
+n "cbbkk"
+m "cbcbbk" 0 4
+g 1 4 4
+m "cbcb" 0 4
+g 1 4 4
+n "cbbkcbb"
+
+# r409 F3: an ordinary shape, quoted words in brackets.
+pattern (?:\((["']?)\w+\1\)\s*)+
+features all
+m "(a)" 0 3
+g 1 1 1
+m "(\x22a\x22) ('b')" 0 11
+g 1 7 8
+n "(\x22a)"
+m "(a\x22) (b)" 5 8
+g 1 6 6
+n "()"
+m "x(a)(b)" 1 7
+g 1 5 5
+
+# r409 F4, U21: an empty pass in a counted loop; Python and Perl leave the group elsewhere.
+# pcre2-only
+pattern (?:(k??)\1(?:|c)){0,3}b+\1
+features all
+m "cb" 0 2
+g 1 0 0
+m "ccb" 0 3
+g 1 1 1
+m "kkb" 0 3
+g 1 2 2
+m "b" 0 1
+g 1 0 0
+m "cccb" 0 4
+g 1 2 2
+
+# r409 F4, U21: an empty pass in a counted loop; Python and Perl leave the group elsewhere.
+# pcre2-only
+pattern (?:(?:(k|)\1|c)){0,3}b+\1
+features all
+m "cb" 0 2
+g 1 0 0
+m "ccb" 0 3
+g 1 0 0
+m "kkb" 0 3
+g 1 2 2
+m "b" 0 1
+g 1 0 0
+m "cccb" 1 4
+g 1 1 1
+
 # utf8, a two-byte letter in the group.
 # pcre2-only
 pattern b+(é*+)\1
