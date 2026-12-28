@@ -376,7 +376,7 @@ static void showtext(const char *s, int n) { putchar('"'); for (int i = 0; i < n
 static long n_pat, n_ref, n_nomark, n_bad, n_pc, n_marked, n_cells, n_hit, n_giveup, n_wrongB, n_wrongC;
 /* A longer text: a few short blocks, each repeated. Returns its length in
  * bytes; off[] holds the character starts. */
-static int longtext(char *s, int *off, int *nc, const char **ch, int nch)
+static int longtext(char *s, int *off, int *nc, const char *const *ch, int nch)
 {
     int n = 0, k = 0, want = 8 + (int)rnd(40);
     while (k < want) {
