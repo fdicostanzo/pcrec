@@ -30136,3 +30136,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 18:43 CLOUD GREEN: recidentity on the stack 4f46e11d3 (1 of its 6 kinds).
 - 18:48 CLOUD GREEN on the stack 4f46e11d3: ubsan, mechrows (25 rows); 3 of 6 kinds. Left: test, asan, axes.
 - 18:58 CRITIC r409 on refloop: LAND; 23,800 newly marked patterns, 0 wrong. Gain 4 to 15 cycles a match on ordinary attribute text, 60 to 150 where a long value fails; 0 bench patterns. F1 (the sweep was blind to S5843), F2 and U21's line made by main, suite running.
+- 19:12 refloop ca9a6dc6e: possessify (sweep 4,995, 0 wrong), rxtsource, compound, strict green; S5843 DETECTED, by the sweep too (61). READY: shown5 ef6e3aa4f and refloop, both after the stack (its cloud test 15 of 19 green, 4 running). k271: resource suite green; S5774, S5776 re-running for their verdict.
