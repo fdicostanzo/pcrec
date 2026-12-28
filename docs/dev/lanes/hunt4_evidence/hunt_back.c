@@ -4,7 +4,7 @@
  * more: 4), on a^i b a^j to 17 and on the short texts with a newline after them. Per text: _search from every start, _next
  * from 0 and 1 against PCRE2's own loop, _match at every place against PCRE2_ANCHORED. Texts end at an unreadable page, or begin after one.
  *   hunt_back FILE WORKDIR [O]     lines: FLAGS TAB PATTERN TAB ALPHABET (flags i u; \n in the alphabet)
- * env PLANT=n planted mistake n (only with -DPLANTS). LEN=n text length for two letters. FIVE=1 only the brief's five sets. */
+ * env PLANT=n planted mistake n (only with -DPLANTS). LEN=n text length for two letters. RUNS3=1 also a^x b a^y b a^z to 18. FIVE=1 only the brief's five sets. ONLYDIFF=1 only patterns whose C the planted mistake changes. */
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include <pcre2.h>
 #include <stdio.h>
@@ -30,7 +30,7 @@ enum { NCFG = sizeof cfg_name / sizeof *cfg_name, NB = 12, MAXM = 24 };
 static const struct { const char *n; uint64_t f; } flagtab[] = { { "no-rev-end", PCREC_NO_REV_END }, { "no-scan-edge", PCREC_NO_SCAN_EDGE }, { "no-long-look", PCREC_NO_LONG_LOOKAROUND_DFA },
     { "nocap", PCREC_NO_CAPTURES }, { "prefilter", PCREC_FORCE_PREFILTER } };
 typedef struct { char pat[400], al[32]; int ic, utf; int cfg[NCFG], slot[NCFG], nc; } Row;
-static long c_pat, c_run[NCFG], c_ref[NCFG], c_same[NCFG], c_big, c_code[NCFG], c_dist, c_edge, c_reach, c_twin;
+static long c_pat, c_run[NCFG], c_ref[NCFG], c_same[NCFG], c_big, c_code[NCFG], c_dist, c_edge, c_reach, c_twin, c_diff;
 static volatile const char *now_who = ""; static char now_pat[400]; static const char *now_txt; static int now_n, now_st;
 static uint64_t hash_c(const char *s, const char *px)
 {
@@ -140,6 +140,7 @@ static void check(Row *r, void *d)
     for (int l = 0; l <= max; l++) { int dg[16] = { 0 }; for (;;) { int n = 0; for (int i = 0; i < l; i++) { int k = (int)strlen(ch[dg[i]]); memcpy(t + n, ch[dg[i]], (size_t)k); n += k; } one(t, n); if (na == 2 && l < 6) { t[n] = '\n'; one(t, n + 1); if (l < 5) { t[n + 1] = '\n'; one(t, n + 2); } }
             int i = 0; while (i < l && ++dg[i] == na) dg[i++] = 0; if (i == l) break; } }
     for (int x = 0; x <= 17; x++) for (int y = -1; x + y < 17; y++) { if (x + y < max) continue; int n = 0; for (int i = 0; i < x; i++) { memcpy(t + n, ch[0], strlen(ch[0])); n += (int)strlen(ch[0]); } if (y >= 0) { memcpy(t + n, ch[1], strlen(ch[1])); n += (int)strlen(ch[1]); } for (int i = 0; i < y; i++) { memcpy(t + n, ch[0], strlen(ch[0])); n += (int)strlen(ch[0]); } one(t, n); if (y < 0) { t[n] = '\n'; one(t, n + 1); } }
+    if (getenv("RUNS3")) for (int x = 0; x <= 16; x++) for (int y = 0; x + y <= 16; y++) for (int z = 0; x + y + z <= 16; z += 1 + (z > 3)) { int n = 0; for (int i = 0; i < x + y + z + 2; i++) { const char *q = ch[i == x || i == x + y + 1]; memcpy(t + n, q, strlen(q)); n += (int)strlen(q); } one(t, n); }
     fprintf(res, "CELLS\t%ld\t%ld\t%ld\t%ld\n", cells, hits, iters, heres); fflush(res); pcre2_match_data_free(md); pcre2_code_free(A);
 }
 static long t_cells, t_hit, t_iter, t_here, t_wrong, t_crash, t_give; static int batch_no; static const char *olev = "0";
@@ -170,12 +171,15 @@ int main(int argc, char **argv)
     while (fgets(l, sizeof l, in)) {
         l[strcspn(l, "\n")] = 0; char *a = strchr(l, '\t'); if (!a) continue; *a++ = 0; char *b = strchr(a, '\t'); if (b) *b++ = 0; else b = "ab"; Row *r = &rows[n]; snprintf(r->pat, sizeof r->pat, "%s", a); int k = 0; for (char *q = b; *q && k < 30; q++) if (*q == '\\' && q[1] == 'n') { r->al[k++] = '\n'; q++; } else r->al[k++] = *q; r->al[k] = 0;
         r->ic = !!strchr(l, 'i'); r->utf = !!strchr(l, 'u'); r->nc = 0; c_pat++; uint64_t seen[NCFG], hv; int ns = 0;
+#ifdef PLANTS
+        if (getenv("ONLYDIFF")) { static FILE *nul; if (!nul) nul = fopen("/dev/null", "w"); int pl = hunt_plant, d = 0; for (int c = 0; c < 4 && !d; c++) { uint64_t h0 = 0, h1 = 0; hunt_plant = 0; int e0 = emit(r, c, 0, nul, seen, 0, &h0); hunt_plant = pl; int e1 = emit(r, c, 0, nul, seen, 0, &h1); d = e0 != e1 || h0 != h1; } if (!d) continue; c_diff++; }
+#endif
         for (int c = 0; c < ncfg; c++) { int e = emit(r, c, slot, src, seen, ns, &hv); c_run[c]++; if (!e) { c_ref[c]++; continue; } if (e == 2) { c_same[c]++; continue; } c_code[c]++; seen[ns++] = hv; r->cfg[r->nc] = c; r->slot[r->nc++] = slot++; }
         if (!r->nc) continue;
         if (++n == NB) { run_batch(rows, n, src, cp, dir); n = 0; slot = 0; src = fopen(cp, "w"); if (box_timed()) { printf("STOPPED: a timing job runs or waits\n"); break; } }
     }
     if (n) run_batch(rows, n, src, cp, dir);
-    printf("DONE O%s patterns=%ld answers=%ld iterations=%ld match-here=%ld matched=%ld toobig=%ld giveup=%ld signal=%ld WRONG=%ld | default: dist=%ld edge=%ld dist+edge=%ld twin=%ld\n", olev, c_pat, t_cells, t_iter, t_here, t_hit, c_big, t_give, t_crash, t_wrong, c_dist, c_edge, c_reach, c_twin);
+    printf("DONE O%s patterns=%ld answers=%ld iterations=%ld match-here=%ld matched=%ld toobig=%ld giveup=%ld signal=%ld WRONG=%ld | default: dist=%ld edge=%ld dist+edge=%ld twin=%ld planted-C=%ld\n", olev, c_pat, t_cells, t_iter, t_here, t_hit, c_big, t_give, t_crash, t_wrong, c_dist, c_edge, c_reach, c_twin, c_diff);
     for (int i = 0; i < ncfg; i++) printf("SET\t%s\ttried=%ld refused=%ld same-C=%ld own-C=%ld\n", cfg_name[i], c_run[i], c_ref[i], c_same[i], c_code[i]);
     return 0;
 }

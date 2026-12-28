@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""gen_back.py seq3 | seq4 | nl3 | same3 | two SEED N | rnd SEED N | utf SEED N | alt SEED N : pattern lists for hunt_back.
+"""gen_back.py seq3 | seq4 | nl3 | same3 | two SEED N | rnd SEED N | utf SEED N | alt SEED N | long SEED N | edge SEED N : pattern lists for hunt_back.
 seq3, seq4: EVERY sequence of three (four) items; nl3: the same over `a` and newline, round the
 final newline; same3: every order of one body as a lookbehind and a lookahead, required, refused or optional, with a run; two: two different lookarounds with a run before, between and after them;
-alt: branches that end or begin with lookarounds of different lengths; rnd: nested mixes; utf: rnd over a two-byte and a
+alt: branches that end or begin with lookarounds of different lengths; edge: a lookbehind that may be left out, a
+counted run and an end (K277, wider than group 3's); rnd: nested mixes; long: lookbehinds and
+lookaheads of 4 to 14 characters beside runs of up to 14 (ask with LEN=7 RUNS3=1); utf: rnd over a two-byte and a
 three-byte letter. Where a pattern has \\b, \\B or \\w its second letter is `-`, so that two letters still have two kinds."""
 import itertools, random, sys
 I3 = ['a', 'b', 'a*', 'a+', 'a{1,2}', 'a{2,4}', '[ab]{1,3}', 'a{0,3}?', '(?:ab)*', 'b?', '(?<=aa)', '(?:(?<=aaa)|)', '(?:(?<=ab)|)', '(?<!aa)', '(?=aa)', '(?!ab)', '(?:(?=aab)|)', '(?=a{2,3})',
@@ -59,6 +61,20 @@ def main():
             elif k == 'alt':
                 m = r.randrange(2, 4); br = [c(['', 'a', 'ab', run()]) + c([look, lambda: ''])() + c(['', 'a', 'b', run()]) + c([look, lambda: ''])() for _ in range(m)]
                 p = c(['', 'a', 'b?', run(), '^', '(?m:^)']) + '(?:' + '|'.join(br) + ')' + c(['', '', '+', '{1,3}', '?']) + c(['', 'a', run()]) + end()
+            elif k == 'long':
+                def lb():
+                    n = r.randrange(4, 15); m = r.randrange(0, n); b = c(['a{%d}' % n, 'a{%d,%d}' % (max(1, n - 3), n), 'a{%d}b' % (n - 1), 'ba{%d}' % (n - 1), 'a{%d}[ab]a{%d}' % (m, n - m), '[ab]{%d}' % n, 'a{%d}ba{%d}' % (m, n - m)])
+                    return opt('(?' + c(['<=', '<=', '<!', '=', '!']) + b + ')')
+                def lr():
+                    lo = r.randrange(0, 9); return c(['a', 'a', 'a', '[ab]', '(?:a|b(?=a))']) + c(['{%d,%d}' % (lo, lo + r.randrange(1, 9))] * 4 + ['{%d,}' % lo, '*']) + c(['', '', '', '?'])
+                p = c(['', lr(), 'b?', 'b']) + lb() + c(['', lr(), lr(), 'a']) + c(['', lb()]) + c(['', lr(), lr()]) + end()
+            elif k == 'edge':
+                def lb1():
+                    n = r.randrange(1, 8); b = ''.join(c('aaaaaab') for _ in range(n)); h = c(['(?<=%s)', '(?<=%s)', '(?<=%s)', '(?<!%s)']) % c([b, b, b, b + '|' + b[1:] + 'a', b[:-1] + '[ab]', 'a{1,%d}' % n])
+                    return c(['(?:%s|)', '(?:|%s)', '(?:%s|b)', '(?:%s|b?)', '%s', '(?:%s|(?<=b))', '(?:%sa|)', '(?:%s)?', '(?:%s|a)', '(?:%s|(?=ab))']) % h
+                def r1():
+                    lo = r.randrange(0, 4); return c(['a', 'a', 'a', '[ab]', '[^b]']) + '{%d,%d}' % (lo, lo + r.randrange(1, 8)) + c(['', '', '', '?', '+'])
+                p = c(['', '', 'b?', 'a?', 'b', r1()]) + lb1() + c(['', '', 'a', 'b?']) + r1() + c(['', '', '', lb1(), 'b?']) + c(['', '$', '$', '\\z', '\\Z', 'b', 'a?$', '(?=b|$)', '[ab]$', '(?!a)', '\\n?$'])
             else: p = nest(3) + c(['', nest(2)]) + end()
             if len(p) < 150: seen.add(p)
         ps = sorted(seen); r.shuffle(ps)
