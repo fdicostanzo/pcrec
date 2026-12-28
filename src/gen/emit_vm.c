@@ -2929,7 +2929,12 @@ static PCREC_OWN_FRAME void vm_cost_rep(Vm *v, const Ast *a, bool under_atomic, 
             const long long base = 3 + 2 * (long long)ng;
             c->pt = periter;
             if (a->u.rep.rmax >= 0) {
-                c->trail = base + (long long)a->u.rep.rmax * periter;
+                /* K276: a LAZY loop that can move commits at its minimum with
+                 * the whole scan's writes still live, and each further
+                 * iteration runs the body AGAIN (vm_revdet_rep's extension). */
+                const long long again = move && !a->u.rep.greedy
+                                      ? a->u.rep.rmax - a->u.rep.rmin : 0;
+                c->trail = base + (a->u.rep.rmax + again) * periter;
                 c->unbounded = body.unbounded;
             } else {
                 /* No static iteration bound, so no exact requirement exists
