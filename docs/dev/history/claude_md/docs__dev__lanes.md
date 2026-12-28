@@ -4949,3 +4949,5 @@ never edited afterwards.
 - `stackd27_report.md` — five branches (memfn-r64 landing, captures repair 1, K265/K266, shown4, mactools) merged into one landing stack, with review r406's fixes (2026-12-27, lane stackd27, sonnet).
 - `k266c_report.md` — review r404's fixes to the K266 repair (2026-12-27, lane k266c, opus): the read groups come from `pcrec_bref_mark`, exact mark counts for six keeping clauses, 18 blocks in twoways.rxt, S5824/S5825/S5827 re-aimed, S5835, S5836
 - `refloop_report.md` — review r403 F3 (2026-12-27, lane refloop, opus): a loop whose body holds a reference no longer makes its groups vary (`cap_index`, possessify.c); sweep and random generator extended, S5840 to S5843
+- `k275_report.md`, `k275_evidence/` — K275, an unlimited count on a lookaround is minimum + 1 (2026-12-27, lane k275, sonnet): the libpcre2 table, the K128 bisect, S5846, lookaround_count.rxt.
+- `hunt1_report.md`, `hunt1_assumptions.md`, `hunt1_evidence/` — the hunt for wrong answers in possessify and the readers of its marks (2026-12-28, lane hunt1, opus): none found; beside it K275 (working name), a lookaround under `+` gets one pass too few

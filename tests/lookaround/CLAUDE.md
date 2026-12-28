@@ -20,6 +20,7 @@ editing here: read NOTES.md first (binding rules: a block python cannot verify i
 - k262_giveup_sweep.py — K262's opt-in generated give-up sweep of two compilers against libpcre2.
 - lookahead.rxt — `(?=` and `(?!`: bodies, contexts, degenerate forms.
 - lookbehind.rxt — `(?<=` and `(?<!` with fixed bodies and same-length alternatives.
+- lookaround_count.rxt / lookaround_count.gen.py — K275: an unlimited count on a lookaround is min + 1, a group around it is not (libpcre2-generated).
 - landctx_answers.rxt / landctx_answers.gen.py — [FLIP-LOSSES] unit 4: the landmark context's answer rows (T-LC23/T-LC24, the check's subject edges; libpcre2-generated).
 - landctx_fixtures.tsv / run_landctx_fixtures.sh — [FLIP-LOSSES] unit 4: the `lookbehind_descs`/`landmark_ctx` facts' values from the design (run by tests/codegen/run_facts_checks.sh [facts-landctx]).
 - lookbehind_group_alt.rxt / lookbehind_group_alt.gen.py — K123: a lookbehind alternative that is a group of alternatives (libpcre2-generated).

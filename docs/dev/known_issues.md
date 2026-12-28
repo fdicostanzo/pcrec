@@ -24,7 +24,7 @@ Cured by `--harness=no-revdet`, `--unroll=1`, `--no-captures`; the greedy loop a
 `RX_TRAIL_FRAMES` is 15; with 16 in the emitted C of the second witness it matches. As hunt2 reads it, not tested in src/: `vm_cost_rep`'s backward arm prices the forward scan's passes, but a LAZY loop runs its body again for each further pass, and those passes' own slot writes (the cut mark of the `{1}`) are not priced. Trail compaction hides it on most texts.
 Class: a stamped capacity below what the artifact needs (every arm of the cost model against what its emitter pushes). Lane k276.
 
-## K275 — OPEN (found by lane hunt1, the rule hunt, 2026-12-27; no plan row: a bug, D203) — WRONG ANSWER: an unlimited count on a lookaround is run once too few
+## K275 — FIXED 2026-12-28 (lane k275, on main with lane/stack3; tests/lookaround/lookaround_count.rxt, S5846) (found by lane hunt1, the rule hunt, 2026-12-27; no plan row: a bug, D203) — WRONG ANSWER: an unlimited count on a lookaround is run once too few
 
 `^(?=(b\1*))+\1$` on `bbbb`: pcrec no match; libpcre2 10.46 0..4, group 1 0..4 (interpreter with and without optimizations, JIT). `{1,}` the same; `*`, `{1,2}`, `{2}`, `{2,}`, `{2,3}` agree. `--harness=no-possessify` does not cure it: no optimization rule is at fault.
 PCRE2's manual (pcre2pattern, "Assertions"): from 10.35 "an unlimited maximum repetition is changed to be one more than the minimum. For example, {3,} is treated as {3,4}". So `+` is `{1,2}`, and the second pass sees what the first captured. pcrec's loop stops after an empty pass, and every pass of a lookaround is empty.

@@ -2250,6 +2250,14 @@ struct Ast {
      * src/parse/parse.c's quantifier check. No union member could hold it. */
     bool     not_repeatable;
 
+    /* K275: this node IS a lookaround as the pattern wrote it, so a quantifier
+     * that lands on it follows PCRE2's assertion rule (an unlimited maximum
+     * becomes minimum + 1). WRITTEN by `pcrec_look_lower` on whatever node it
+     * returns (a lowered lookbehind is an A_CTX, so the KIND cannot say it),
+     * cleared by `pcrec_wrap_bare_anchor` at every group's `)` (`(?:(?=a))+`
+     * repeats a group, not an assertion), READ only by `p_rep`. */
+    bool     look_item;
+
     /* [CHECKERS] U7b the anchor resolver's summary of this node's text
      * (`EDGE_*`, src/opt/span.c), for its two passes over an `&` program and
      * nothing else. CROSS-KIND: it is stored on a node of every kind, because

@@ -337,6 +337,7 @@ bool pcrec_is_bare_anchor(const Ast *a)
  * `x(?>(?i))y`) exactly as it was. */
 Ast *pcrec_wrap_bare_anchor(Ctx *cx, Ast *body)
 {
+    body->look_item = false;   /* K275: a group is not the assertion it holds */
     if (!pcrec_is_bare_anchor(body)) {
         body->not_repeatable = false;
         return body;
@@ -2101,7 +2102,11 @@ have:
         Ast *r = node(cx, A_REP);
         r->l = a;
         r->u.rep.rmin = rmin;
-        r->u.rep.rmax = rmax;
+        /* K275: PCRE2 turns an unlimited maximum on an assertion into minimum
+         * + 1 (pcre2pattern, "Assertions": `+` is `{1,2}`), so a later pass can
+         * read what an earlier one captured. Every spelling, greed and
+         * possessiveness; a group around the assertion is not one. */
+        r->u.rep.rmax = a->look_item && rmax < 0 ? rmin + 1 : rmax;
         r->u.rep.at = cx->pos - 1;
         r->u.rep.at_known = true;
         /* `(?U)` inverts the DEFAULT greed and a trailing `?` then inverts

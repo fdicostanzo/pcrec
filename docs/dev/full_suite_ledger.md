@@ -652,3 +652,5 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-27 merge lane/mactools 890342ba7 (in lane/stackd27) minor — K267-K270 Mac tooling fixes; r406 A-1/A-3 fixes in the stack.
 - 2026-12-28 merge lane/shown5 ef6e3aa4f (in lane/stack2) minor — tests only: 23 small shapes shown to the owner, both encodings.
 - 2026-12-28 merge lane/refloop ca9a6dc6e (in lane/stack2) minor — possessify: a loop whose body holds a reference no longer makes its groups vary (r403 F3); fewer frames in 4 corpus patterns; r409.
+- 2026-12-28 merge lane/k275 e8e668573 (in lane/stack3) minor — K275: an unlimited count on a lookaround is minimum + 1 (parser; Ast.look_item); spec 7.4; 78 patterns, S5846.
+- 2026-12-28 merge lane/hunt1 25078ae0f (in lane/stack3) minor — docs and generators only: the rule hunt's first group.

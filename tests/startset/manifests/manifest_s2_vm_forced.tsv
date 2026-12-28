@@ -6440,3 +6440,16 @@ tests/shown/small_shapes.rxt:776	--features all	2e2a3d5c64
 tests/shown/small_shapes.rxt:793	--features all --encoding=utf8	2e2a3d5c64
 tests/shown/small_shapes.rxt:810	--features all	666f6f28626172292b
 tests/shown/small_shapes.rxt:830	--features all --encoding=utf8	666f6f28626172292b
+# pinregen stack3 (2026-12-28): +12 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/lookaround_count.rxt:858	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f2162292b61
+tests/lookaround/lookaround_count.rxt:868	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f2162292b61
+tests/lookaround/lookaround_count.rxt:880	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f2161286229297b322c7d6162
+tests/lookaround/lookaround_count.rxt:890	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f2161286229297b322c7d6162
+tests/lookaround/lookaround_count.rxt:902	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f3c2162292b61
+tests/lookaround/lookaround_count.rxt:912	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f3c2162292b61
+tests/lookaround/lookaround_count.rxt:924	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	282a6e6c623a62297b312c7d61
+tests/lookaround/lookaround_count.rxt:934	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	282a6e6c623a62297b312c7d61
+tests/lookaround/lookaround_count.rxt:946	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f3c3d62292b61
+tests/lookaround/lookaround_count.rxt:956	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f3c3d62292b61
+tests/lookaround/lookaround_count.rxt:968	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f3c3d62292a61
+tests/lookaround/lookaround_count.rxt:978	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f3c3d62292a61
