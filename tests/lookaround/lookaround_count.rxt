@@ -1,0 +1,1012 @@
+# tests/lookaround/lookaround_count.rxt -- K275: PCRE2 turns an unlimited
+# maximum on a lookaround into minimum + 1 (pcre2pattern, "Assertions"), so a
+# later pass can read what an earlier one captured. The rule holds for the
+# assertion itself, never for a group around it.
+#
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe). Regenerate: tests/lib/p2gen.py tests/lookaround/lookaround_count.gen.py
+
+# + is {1,2}
+pattern ^(?=(b\1*))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(?=(b\1*))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# {1,} is {1,2}
+pattern ^(?=(b\1*)){1,}\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(?=(b\1*)){1,}\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# {2,} is {2,3}
+pattern ^(?=(b\1*)){2,}\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(?=(b\1*)){2,}\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# lazy
+pattern ^(?=(b\1*))+?\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(?=(b\1*))+?\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# possessive
+pattern ^(?=(b\1*))++\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(?=(b\1*))++\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# lazy brace
+pattern ^(?=(b\1*)){1,}?\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(?=(b\1*)){1,}?\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# the alpha spelling
+pattern ^(*pla:(b\1*))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(*pla:(b\1*))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# the long alpha spelling
+pattern ^(*positive_lookahead:(b\1*))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(*positive_lookahead:(b\1*))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# non-atomic
+pattern ^(?*(b\1*))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(?*(b\1*))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# non-atomic alpha
+pattern ^(*napla:(b\1*))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(*napla:(b\1*))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# lookbehind around a lookahead
+pattern ^(?<=(?=(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(?<=(?=(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# alpha lookbehind
+pattern ^(*plb:(?=(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(*plb:(?=(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# non-atomic lookbehind
+pattern ^(?<*(?=(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(?<*(?=(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# the lookaround inside a capture
+pattern ^((?=(b\2*))+)\2$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 0
+g 2 0 1
+m "bb" 0 2
+g 1 0 0
+g 2 0 2
+m "bbb" 0 3
+g 1 0 0
+g 2 0 3
+m "bbbb" 0 4
+g 1 0 0
+g 2 0 4
+m "bbbbbbbb" 0 8
+g 1 0 0
+g 2 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^((?=(b\2*))+)\2$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 0
+g 2 0 1
+m "bb" 0 2
+g 1 0 0
+g 2 0 2
+m "bbb" 0 3
+g 1 0 0
+g 2 0 3
+m "bbbb" 0 4
+g 1 0 0
+g 2 0 4
+m "bbbbbbbb" 0 8
+g 1 0 0
+g 2 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# two in a row
+pattern ^(?=(b\1*))+(?=(c\2*))+\1
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+n "b"
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(?=(b\1*))+(?=(c\2*))+\1
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+n "b"
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# spaces under x
+pattern (?x)^(?=(b\1*)) + \1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern (?x)^(?=(b\1*)) + \1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# an empty quote between
+pattern ^(?=(b\1*))\Q\E+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(?=(b\1*))\Q\E+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# a scoped option group inside
+pattern ^(?=(?i:(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+pattern ^(?=(?i:(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+n "bbbbc"
+n "bc"
+
+# * is {0,1}
+pattern ^(?=(b\1*))*\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+
+pattern ^(?=(b\1*))*\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+
+# a plain group
+pattern ^(?:(?=(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+
+pattern ^(?:(?=(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+
+# a capture group
+pattern ^((?=(b\2*)))+\2$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 0
+g 2 0 1
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+
+pattern ^((?=(b\2*)))+\2$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 0
+g 2 0 1
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+
+# an atomic group
+pattern ^(?>(?=(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+
+pattern ^(?>(?=(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+
+# an option group
+pattern ^(?i:(?=(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+
+pattern ^(?i:(?=(b\1*)))+\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+
+# a bounded count
+pattern ^(?=(b\1*)){1,2}\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+
+pattern ^(?=(b\1*)){1,2}\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+m "bb" 0 2
+g 1 0 2
+m "bbb" 0 3
+g 1 0 3
+m "bbbb" 0 4
+g 1 0 4
+m "bbbbbbbb" 0 8
+g 1 0 8
+n "abbbb"
+
+# a fixed count
+pattern ^(?=(b\1*)){3}\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+g 1 0 1
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+
+pattern ^(?=(b\1*)){3}\1$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+g 1 0 1
+n "bb"
+n "bbb"
+n "bbbb"
+n "bbbbbbbb"
+n "abbbb"
+
+# no capture read
+pattern ^(?=b)+b+$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "b" 0 1
+m "bb" 0 2
+m "bbb" 0 3
+m "bbbb" 0 4
+m "bbbbbbbb" 0 8
+n "abbbb"
+
+pattern ^(?=b)+b+$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "b" 0 1
+m "bb" 0 2
+m "bbb" 0 3
+m "bbbb" 0 4
+m "bbbbbbbb" 0 8
+n "abbbb"
+
+# negative ahead
+pattern (?!b)+a
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "a" 0 1
+m "ab" 0 1
+m "ba" 1 2
+m "bba" 2 3
+m "aa" 0 1
+m "aab" 0 1
+
+pattern (?!b)+a
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "a" 0 1
+m "ab" 0 1
+m "ba" 1 2
+m "bba" 2 3
+m "aa" 0 1
+m "aab" 0 1
+
+# negative ahead, brace
+pattern (?!a(b)){2,}ab
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+n "a"
+n "ab"
+n "ba"
+n "bba"
+n "aa"
+n "aab"
+
+pattern (?!a(b)){2,}ab
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+n "a"
+n "ab"
+n "ba"
+n "bba"
+n "aa"
+n "aab"
+
+# negative behind
+pattern (?<!b)+a
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "a" 0 1
+m "ab" 0 1
+n "ba"
+n "bba"
+m "aa" 0 1
+m "aab" 0 1
+
+pattern (?<!b)+a
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "a" 0 1
+m "ab" 0 1
+n "ba"
+n "bba"
+m "aa" 0 1
+m "aab" 0 1
+
+# negative alpha
+pattern (*nlb:b){1,}a
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "a" 0 1
+m "ab" 0 1
+n "ba"
+n "bba"
+m "aa" 0 1
+m "aab" 0 1
+
+pattern (*nlb:b){1,}a
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "a" 0 1
+m "ab" 0 1
+n "ba"
+n "bba"
+m "aa" 0 1
+m "aab" 0 1
+
+# one-character lookbehind
+pattern (?<=b)+a
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+n "a"
+n "ab"
+m "ba" 1 2
+m "bba" 2 3
+n "aa"
+n "aab"
+
+pattern (?<=b)+a
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+n "a"
+n "ab"
+m "ba" 1 2
+m "bba" 2 3
+n "aa"
+n "aab"
+
+# one-character lookbehind, star
+pattern (?<=b)*a
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+m "a" 0 1
+m "ab" 0 1
+m "ba" 1 2
+m "bba" 2 3
+m "aa" 0 1
+m "aab" 0 1
+
+pattern (?<=b)*a
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+m "a" 0 1
+m "ab" 0 1
+m "ba" 1 2
+m "bba" 2 3
+m "aa" 0 1
+m "aab" 0 1
+
+# lookbehind backreference
+pattern ^(a)(?<=\1)+a$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+n ""
+n "a"
+n "ab"
+n "ba"
+n "bba"
+m "aa" 0 2
+g 1 0 1
+n "aab"
+
+pattern ^(a)(?<=\1)+a$
+features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting
+encoding utf8
+n ""
+n "a"
+n "ab"
+n "ba"
+n "bba"
+m "aa" 0 2
+g 1 0 1
+n "aab"
+
