@@ -363,6 +363,10 @@ struct PossCap {
     uint8_t     *state;     /* CF_* */
     First       *val;
     bool        *varies;    /* per number: set by a cut or a loop, below */
+    Arena       *ar;
+    int          nref;      /* references the count walk has met */
+    PcrecKeyMap  refloop;   /* the loops that can give back and whose body
+                               holds a reference (`cap_index`): node -> set */
     int          depth;     /* group resolutions in progress */
 };
 
@@ -382,20 +386,47 @@ struct PossCap {
  *     group `k` and `\1` nothing to match. A reference inside the same cut is
  *     no safer, since a loop around it can come back to the reference with
  *     the group fixed: `(?:cb+|(?>(?:\1|k)(k*))){4}` on "kcbbk" is (0,3);
- *   - a LOOP around the group, which may be the very loop that gives back:
- *     its last pass sets the group. `(?:b(c?)k)+\1` on "bkbck" is (0,2).
- *     A loop of one fixed count never gives back.
+ *   - a LOOP around the group, when it is the very loop that gives back: its
+ *     last pass sets the group. `(?:b(c?)k)+\1` on "bkbck" is (0,2). Two kinds
+ *     of loop never are that loop, and are not counted: one of a fixed count,
+ *     and one whose BODY HOLDS A REFERENCE (below).
  * Such a reference has no FIRST this fold can use, and widens as it does with
  * the arm denied. It is asked of a NULLABLE reference only: any other must take
  * a character, which the disjointness test sees. One member that varies is
  * enough, nullable or not, because the first SET one is read:
- * `(?J)b+(?<n>k)?+(?<n>)\k<n>`. */
+ * `(?J)b+(?<n>k)?+(?<n>)\k<n>`.
+ *
+ * A LOOP WHOSE BODY HOLDS A REFERENCE (r403 F3), `(?:(k?)b+\1)+`. Let L be a
+ * loop row 3 would mark, and M such a loop around the group. M is not L:
+ * `gk_build` declines on every reference lexically in a body, in a `{0}` part
+ * too, so M has no unique iteration, is never marked, and a cut written around
+ * it is never removed. This walk must therefore count a reference only where
+ * `gk_build` meets it. So M cuts nothing either, and it does no harm:
+ *   - L does not hold the group. Else L counts by itself, or holds a reference
+ *     and is not marked. The group's text is then the same at L's end as where
+ *     L could give back, until the rest of the pattern sets it.
+ *   - Where L could give back, the rest takes nothing, further passes of M
+ *     included: each group it sets there is set EMPTY. The same steps can be
+ *     taken at L's end, and as M is no cut, trying again finds them. A step
+ *     that asks WHERE it stands is no empty step of this fold, so L is not
+ *     marked across it (`\b`, `^`, a lookaround), but for `$` and `\z`: one
+ *     that holds where L could give back holds at L's end too. And a pass of M
+ *     that is empty only where L gives back may be tried once more at L's end;
+ *     leaving M is still tried after it (r409 F2).
+ * A cut around M or in the group, and any loop between M and the group with no
+ * reference in it, count as before. (U3) is not touched: it asks about the
+ * empty ways through L's OWN body, and M is no L. Nor is a group set through a
+ * CALL: a loop that only calls it holds no reference and counts, and the
+ * call itself widens (`fst_leaf`), M or no M. */
 
 /* Counts (`fill` false) or records (`fill` true) every A_CAP under `a` by
  * number, and whether its text VARIES (above): `a` is under a cut or a loop
  * that can give back (`under`), or a cut is inside the group. Returns whether
- * `a` holds a cut. A whole-tree walk: it does not follow a call's back edge,
- * and it is iterative on the spine (atomic.c:22-36). */
+ * `a` holds a cut. Whether a loop's body holds a reference is known only after
+ * the body, so the count walk keeps it (`refloop`: `nref` moved) and the fill
+ * walk, the one that asks loops, reads it. A whole-tree walk: it does not
+ * follow a call's back edge, and it is iterative on the spine
+ * (atomic.c:22-36). */
 static bool cap_index(PossCap *F, const Ast *a, bool fill, bool under)
 {
     bool cut = false;
@@ -415,10 +446,20 @@ static bool cap_index(PossCap *F, const Ast *a, bool fill, bool under)
             cut = cap_index(F, a->r, fill, under) || cut;
             a = a->l;
             continue;
-        case A_REP:
-            under = under || a->u.rep.rmin != a->u.rep.rmax;
+        case A_REP: {
+            const bool gives_back = a->u.rep.rmin != a->u.rep.rmax;
+            if (gives_back && !fill) {
+                const int before = F->nref;
+                const bool in = cap_index(F, a->l, fill, under);
+                if (F->nref != before)
+                    *pcrec_keymap_at(F->ar, &F->refloop, (uintptr_t)a) = F;
+                return cut || in;
+            }
+            if (gives_back && !pcrec_keymap_get(&F->refloop, (uintptr_t)a))
+                under = true;
             a = a->l;
             continue;
+        }
         case A_ATOMIC:
             cut = under = true;
             a = a->l;
@@ -431,8 +472,11 @@ static bool cap_index(PossCap *F, const Ast *a, bool fill, bool under)
         /* [CLS-TREE] S3: made by the encoding lowering, below this pass. */
         case A_WCLASS:
             return cut;
+        case A_BREF:
+            if (!fill) F->nref++;
+            return cut;
         case A_CLASS: case A_EMPTY: case A_EOL:
-        case A_CTX: case A_GSTART: case A_KRESET: case A_BREF:
+        case A_CTX: case A_GSTART: case A_KRESET:
         case A_VAR:
         case A_CALLOUT:
         /* a call's body is the AST's back edge; its A_CAP is visited at its
@@ -454,6 +498,7 @@ static bool cap_index(PossCap *F, const Ast *a, bool fill, bool under)
 static PossCap *cap_build(Ctx *cx, const Ast *root)
 {
     PossCap *F = pcrec_arena_alloc(&cx->arena, sizeof *F);
+    F->ar    = &cx->arena;
     F->ncap  = (int)cx->ncap;
     size_t n = (size_t)F->ncap + 1;
     F->cnt   = pcrec_arena_alloc(&cx->arena, n * sizeof *F->cnt);
@@ -1323,7 +1368,12 @@ again:
      * no POSITION and the (U1)/(U2) unique-iteration argument the automaton
      * exists to decide is not expressible over it. Declining is always
      * available and always safe here (the caller reads `g->ok`), and it costs
-     * only the possessification of a quantifier whose body holds a reference. */
+     * only the possessification of a quantifier whose body holds a reference.
+     * `cap_index` LEANS ON IT (r403 F3): a loop with a reference anywhere in its
+     * body, under a `{0}` too, does not make its groups vary. An arm that gave
+     * a reference positions must take that narrowing back. So must one that
+     * stepped over a `{0}` part, once `P->hard` no longer holds such a loop
+     * back too: `(?:b(c?)k(?:\1){0})+\1` is then wrong. */
     case A_BREF:
     case A_VAR:
     case A_CALLOUT:

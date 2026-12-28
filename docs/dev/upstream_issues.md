@@ -996,6 +996,11 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
   still runs iteration m+1, and a group the empty iteration set survives it.
   pcrec had python's model until K128 (match_api.md §5.1¶3a now states
   PCRE2's).
+- **Counted loops too, and Perl with python (r409 F4, 2026-12-27)**:
+  `(?:(k??)\1(?:|c)){0,3}b+\1` over `"cb"`: libpcre2 `[0,2)`, group 1 `(0,0)`;
+  python and Perl 5.40.1 group 1 `(1,1)`: they leave the loop after an empty
+  pass. With the three passes written out by hand, `(?:X(?:X(?:X)?)?)?b+`, all
+  three engines give libpcre2's `(0,0)`: PCRE2 is consistent, no report.
 - **Impact on pcrec**: the corpus cells that show it
   (`tests/captures/empty_iteration.rxt`, generated from libpcre2 by
   `gen_empty_iteration.py`) carry `# pcre2-only`: 12 of its 22 patterns, on

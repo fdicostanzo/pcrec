@@ -650,3 +650,5 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-27 merge lane/k266 47fb6c8ef (in lane/stackd27) minor — K265 and K266 fixed in possessify (two wrong answers; K266 in all three releases); default output of patterns with nothing to read the group unchanged; r403, r404 pending at the stack build.
 - 2026-12-27 merge lane/shown4 a6b0bc0fd (in lane/stackd27) minor — tests only: the patterns shown on 2026-12-27, scripts/mentioned_patterns.py; r406 B fixes in the stack.
 - 2026-12-27 merge lane/mactools 890342ba7 (in lane/stackd27) minor — K267-K270 Mac tooling fixes; r406 A-1/A-3 fixes in the stack.
+- 2026-12-28 merge lane/shown5 ef6e3aa4f (in lane/stack2) minor — tests only: 23 small shapes shown to the owner, both encodings.
+- 2026-12-28 merge lane/refloop ca9a6dc6e (in lane/stack2) minor — possessify: a loop whose body holds a reference no longer makes its groups vary (r403 F3); fewer frames in 4 corpus patterns; r409.

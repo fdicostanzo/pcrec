@@ -127,7 +127,8 @@ divergent=""; nocapbad=""; ncapsbad=""; dfafallback=0; dfafallbackpats=""; sizef
 # THE EXCEPTION IS NAMED, NOT INFERRED, AND ASSERTED IN BOTH DIRECTIONS. The
 # alternative — asking the compiler whether the pattern has a live capture —
 # would derive the control from the thing it controls, which is this project's
-# recurring check-design failure. So the four corpus instances are written out,
+# recurring check-design failure. So the eight corpus instances are written out (the last
+# four: tests/shown/small_shapes.rxt, 2026-12-27),
 # every one of them MUST take the exception (a listed pattern that went back to
 # the VM means the elision stopped firing), and any pattern not on the list that
 # promises a group off the VM is a plain failure. The same list, for the same
@@ -135,7 +136,11 @@ divergent=""; nocapbad=""; ncapsbad=""; dfafallback=0; dfafallbackpats=""; sizef
 DEADGROUP_PATTERNS='(a){0}
 (a){0,0}b
 (()|$){0}b
-(()|^){0}[b]'
+(()|^){0}[b]
+(?:(|.*?k){0})b
+(^){0}b
+(|.*?k){0}b
+(|^){0}b'
 deadgroup=0
 capdiv=0; capdivpats=""
 
