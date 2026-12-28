@@ -4179,3 +4179,13 @@ For main's timing of R-66 (lane/memfn-r66 @ 61713c02e, landing commit 2e33bb774)
   - Time rows 9 and 10 separately: caretua4's 3-4 % never covered the back row.
   - Back-row supplement: `((?m)^a+b)` and `(?:(?m:^a)|^b)` (byte 10) on many short lines. The base guards the call with `subject[start - 1] != 10`, so a pure run of empty lines skips the call at both base and tip and is NO control. The back row's true-test case is `x\n\n\n...`.
 - **Kit's notes for the method** (your r62cause lessons and the owner's rule): no short random text read repeatedly. The report's 64 KiB texts are periodic constructed shapes, so check them against that lesson. Use several code placements for a cell near a limit, and report in cycles or ns with the noise beside each figure, not in percent only.
+
+## done: R-66 (2026-12-27) — a repeated prefilter memchr tests its own byte first
+Branch lane/memfn-r66 @ c5e381605 (the landing commit is 2e33bb774; later commits are reports, the r401 doc fixes, re-pins and the integration.md Q-R7-2 note). Owner D243; program-only, (B) re-pin at abi 121.
+- Reports: docs/dev/lanes/r66build_report.md (the build) and docs/dev/lanes/r66fix_report.md (the fixes); cross-check docs/dev/lanes/r66xcheck_report.md. Code review: docs/dev/reviews/2026-12-27-r401-memfn-r66-code.md, LAND WITH FIXES; all fixed.
+- Rule: every pf_memchr_use use gets `S[lo] == B ? S + lo : memchr(...)` (the back row adds `lo < n && `). WIDENED by main's ruling r66-once-sites (a): a site may run once a search, and there the test is one byte compare (r401: 15 of 66 sampled sites).
+- Movers at BASE 6a337a2e9: byte 979 patterns (920 without ^), utf8 1099 (1035 without ^), composition 18 files, c-vm 0; identical at four levels. The deny `--memfn=no-pf-own-byte` gives 0 movers in all 20 cells. 435k two-sided guard-page searches: SUBJECT = deny = BASE = libpcre2.
+- Pins: cpset manifest 2 rows (+57, +65) and four lookbehind twin pins re-pinned. Under the deny each equals the old value; the diff is the one own-byte line.
+- Validation: cloud test 52178011987 GREEN and mechrows 52178015315 GREEN (S5800-S5802, S617), both at 391d0caac. c5e381605 adds one doc paragraph only. Full g2 BASE vs TIP on the Mac: the same 10 host reds, none tip-only.
+- For main's landing (main merges SECOND, after R-62): the memfn floor goes to 22 (MERGE-1); the shards regenerate with --shards 120 --setup 70 --waves 4; the twin pins also move with captures repair 1 (D245), so re-pin them on the merge.
+- Owed to main (yours): re-measure the five stale zen4-grid3 libc rows, and the no-caret timing on the shapes in the R-66 notice above.
