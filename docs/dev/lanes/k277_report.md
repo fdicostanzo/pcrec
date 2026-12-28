@@ -55,12 +55,29 @@ header's precondition (4) now says that the record rule decides, not the two acc
 | stay skips, both walks | emit_dfa.c `dir_fwd_skip`, `dir_rev_skip` | one state; records the last place, the least start | holds |
 | the switch to the twin at the search start | `emit_resolve_switch` | records before switching; members share a twin | holds |
 | accept tables folded; edge table folded into accept | `fold_acc`, `fold_edge` | cells compared as values, distance included | holds |
-| forward walks with a distance (lookaheads) | `acc_record`, KEEP | the later accept has priority, whatever its distance | holds; the landing covers |
+| forward walks with a distance (lookaheads) | `acc_record`, KEEP | the later accept has priority, whatever its distance | holds; the landing covers (the `(?!a)` rows of the test file) |
 | start-pinned search | `start_pinned_applies` | the start state's accept is the same everywhere, distance included | holds |
-| whole-cover reading of collapsed runs | known.c | the forward match-here machine only | not reachable: no least-start record there |
 | character-step machines | scanedge, minimization | decline on them | not reachable |
 
-"holds" is by reading the compare each one makes, and by the sweep, which runs all of them. One place is broken, so S5849 is not used.
+"holds" is by reading the compare each one makes, and by the sweep. One place is broken, so S5849 is not used.
+
+### Every read of an accept as yes or no (ruling R-1 b)
+Found by grep over src. "Probed" = `k277_evidence/yesno_reads.diff` puts a stop at the read for an accept that carries a distance, and
+`yesno_reads.py` compiles 7,303 committed and 19,997 generated patterns (seed 2, other than the sweep's) in five settings with it. **Stops: 0.**
+
+| read | what a dropped distance would do | shown by |
+|---|---|---|
+| `emit_scan_edge`, the run's record | K277 | the witnesses, S5848 |
+| `start_pinned_applies`, start state and seeds | a wrong start | probed: reached by 2,502 compiles, seeds by 33 |
+| `emit_rev_end_one_seed`, `zero_at_n` | an empty match at the end where none is | probed: 1,681. The seed has read no byte, so nothing can lie behind it |
+| `isl_tables` (character-step machines) | a wrong start or end | probed: 29 |
+| known.c, the whole-cover walk: the states it stops and ends on | a wrong end | probed: stop 27,009, end 8,702, end view 137 |
+| known.c, its liveness | a byte set too wide | the machine can hold a distance in a state no run reaches (1,316 compiles do). A state live only for that would end the walk on it, and no walk does (row above) |
+| `start_acc`, `state_acc_any`; `reseed_cell_accepts`; `dir_fwd_skip`, `dir_rev_skip` | nothing: "accepts at all" is the question, and what is recorded is the value | reading |
+| dfamemo.c (a checker's own machine); the state legend | nothing: no distance there; a comment | reading |
+| `acc_of` in scanedge.c | nothing: used only after `same_shape` compared the distances | reading, S888 |
+
+Forward walks: the later accept wins whatever its distance, so "the next one accepts" is the right question there and `acc_next_covers` keeps it.
 
 ## The sweep
 `tests/lookaround/k277_run_sweep.py` (opt-in): 60,000 generated patterns (seed 1), lookarounds of 1 to 5 characters, required or
@@ -79,21 +96,21 @@ The sweep now lets the interpreter decide. **For main: that JIT fault has no U e
 
 ## Tests
 `tests/lookaround/lookbehind_run_start.rxt` (spec beside it, libpcre2 10.46): both witnesses and 18 relatives in both encodings, the sweep's 85
-finds, two U30 patterns, the JIT one. 902 cases: 255 fail on the old build, 0 on the new. Row S5848 (the fix undone).
+finds, two U30 patterns, the JIT one, and hunt3's 21 patterns. 968 cases: 272 fail on the old build, 0 on the new. Row S5848 (the fix undone).
 
 ## What moves
-`k277_evidence/movers.py`: 7,287 distinct committed patterns, five settings each. 99 move, all in the new file; **0 of the patterns committed before**.
+`k277_evidence/movers.py`: 7,303 distinct patterns, five settings each. 111 move, all in the new file; **0 of the patterns committed before**.
 That is why no test saw it. They must move: each has a run whose landing accepts for a lookbehind two or more bytes to the right. The cost is one
 compare and at most one store each time a run reaches its bound; no shipped pattern gets slower.
 
 ## STATE AT HANDOFF
-Rulings file: empty at the last read (nothing to apply).
-Local, logs in `/var/tmp/pcrec-pcrec/scratch/k277/`: strict, test-rxtsource, test-startset, test-codegen, test-lookaround, plan-lint,
-spec-history, doc-lint, claudemd-size rc 0; the new file 902 of 902; compound admitted population green; `--engine=dfa` axis on it: 0 mismatches,
-0 undocumented refusals, 8 documented (its two floor lines are the file subset's); S5848 DETECTED (255 fail / 647 pass); anchors, cloud population, reach arms green.
-`regen_pins.py --note k277` lost 0. FILEPIN and ABASEPIN are `db51f44c2`, the lane's one src commit; the landing re-pins them to its merge.
-They are checked only by the cloud `recidentity` run.
+Rulings applied: R-1 to R-4 (last read R-4). R-1 (a): hunt3's cause and mine are one, and its trial condition is the same test as
+`acc_next_covers`; (b) the second table; (c) the helper. R-2: hunt3's patterns are in the suite. The load window: no check failed on a limit in it.
+R-4: **nothing was dispatched to the cloud.** Not run, for main's combined run: test, recidentity, asan, axes, mech (whole).
+FILEPIN and ABASEPIN are `db51f44c2`, the lane's one src commit; main re-pins them on the stack. Only `recidentity` checks them.
+Local, logs in `/var/tmp/pcrec-pcrec/scratch/k277/`: strict, codegen, lookaround, rxtsource, startset,
+plan-lint, spec-history, doc-lint, claudemd-size rc 0; the new file 968 of 968; compound admitted population green; S5848 DETECTED (272 fail / 696 pass).
+The `--engine=dfa` axis ran on the file before hunt3's patterns came in (0 mismatches, 0 undocumented refusals, 8 documented).
+`regen_pins.py --note k277` lost 0. The pcre2-only guard of test-lookaround went 242 to 244 for two of hunt3's blocks python cannot judge.
 `summary_lint.py --drift` names 5 summaries, none through this lane's files.
-OWED, in the cloud, owner k277, name `k277a`: kinds test, recidentity, asan, axes, mech (whole), all at this branch's last commit.
 No borrowed copy stands.
-

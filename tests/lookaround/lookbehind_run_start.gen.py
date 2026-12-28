@@ -44,6 +44,31 @@ BLOCKS += [dict(c='U30: a possessive group that may be empty', p=p, f=F, s=['b',
            for p in [r'b?(?:ab)?+(?:(?<=.)|b?)b', r'(?:(?=a\w\wa)|b?)(?:ab){0,4}+(?:(?<=.)|b?)b']]
 BLOCKS += [dict(c='libpcre2 10.46\'s JIT alone loses this one (UTF with UCP); its interpreter and pcrec agree', p=r'(?:(?!abaa[ab])a|)(?:ab){2}\w{2,3}$', f=F, e='utf8',
                 s=['ababaa', 'aababaa', 'ababa', 'abaab'])]
+# lane hunt3's patterns for the same fault, found on its own (k277.gen.py there)
+def h3(c, p, *s, **k): return dict(c='hunt3: ' + c, p=p, f=F, s=list(s), **k)
+BLOCKS += [
+ h3('the witness', r'(?:(?<=aaa)|)a{1,4}$', 'aaaaa', 'aaaaa\n', 'aaaa', 'aaaaaaaa', 'baaaaa', 'aaa'),
+ h3('from later starts', r'(?:(?<=aaa)|)a{1,4}$', (1, 'aaaaaaa'), (2, 'aaaaa'), (3, 'aaaaa'), (4, 'aaaaaaaa')),
+ h3('one more copy', r'(?:(?<=aaa)|)a{1,5}$', 'aaaaaaa', 'aaaaaa', 'aaaaa'),
+ h3('two behind', r'(?:(?<=aa)|)a{1,5}$', 'aaaaaaa', 'aaaaaa', 'aaaaa', 'aaaa'),
+ h3('two behind, minimum 2', r'(?:(?<=aa)|)a{2,4}$', 'aaaaaaa', 'aaaaa', 'aaaa'),
+ h3('minimum 0', r'(?:(?<=aa))?a{0,3}$', 'aaaaaaa', 'aaaa', 'aaa', 'b'),
+ h3('the empty branch first', r'(?:|(?<=aa))a{0,2}\z', 'aaaaaa', 'aaaa', 'aaa'),
+ h3('\\Z', r'(?:(?<=aa)|)a{1,4}\Z', 'aaaaaaa', 'aaaaaa\n', 'aaaaa', po=1),  # python's \Z is \z
+ h3('\\z', r'(?:(?<=aa)|)a{1,4}\z', 'aaaaaaa', 'aaaaaa\n', 'aaaaa'),
+ h3('ends at a word boundary, not at the end', r'(?:|(?<=aa))a{2,7}\b', 'aaaaaaaaaa bb', 'b aaaaaaaaa', 'aaaaaaaa'),
+ h3('a letter follows, lazy', r'(?:(?<=aa)a|)a{1,6}?b', 'aaaaaaab', 'aaaaaaaaaab', 'aaaaaaaab', 'aaab'),
+ h3('possessive', r'(?:|(?<=aaa))a{2,5}+$', 'aaaaaaaaa', 'aaaaaaa', 'aaaaaa'),
+ h3('inside a capture, on the VM: right today', r'((?:(?<=aaa)|)(a{1,4}))$', 'aaaaa', 'aaaaaaaa'),
+ h3('found by the generator', r'(?:\b|)(?:\B[^@]{2,}?@[^@]@(?:[^@]@){0,6}@@@\z|(?:(?<=@@@)|)@{1,4}(?!@@@|@@|@[^@]@)$)', 'e@@@@@\n', 'e@@@@@'),
+ h3('on the text with a newline, only with --harness=no-end-window', r'(?:(?<=@@@)|)@{1,4}(?!@@)$', 'e@@@@@\n', 'e@@@@@'),
+ h3('utf8', r'(?:(?<=ééé)|)é{1,4}$', 'ééééé'.encode(), 'éééé'.encode(), e='utf8', po=1),
+ h3('one behind: right today', r'(?:(?<=a)|)a{1,4}$', 'aaaaaaa', 'aaaaa'),
+ h3('the lookbehind must hold: right today', r'(?<=aaa)a{1,4}$', 'aaaaaaaaa', 'aaaaa', 'aaa'),
+ h3('the lookbehind must not hold: right today', r'(?:(?<!aaa)|)a{1,4}$', 'aaaaaaa', 'aaaaa'),
+ h3('no limit: right today', r'(?:(?<=aaa)|)a{1,}$', 'aaaaaaa', 'baaaaa'),
+ h3('no lookbehind: right today', r'(?:b|)a{1,4}$', 'aaaaaaa', 'baaaa'),
+]
 FOUND=[   # (pattern, utf8, start, the shortest text it was wrong on)
     (r'(?:(?<=aa)|)a{0,2}$', False, 0, 'aaa'),
     (r'(?:|(?<=aa))a{1,5}a?$', False, 0, 'aaaaaaa'),
