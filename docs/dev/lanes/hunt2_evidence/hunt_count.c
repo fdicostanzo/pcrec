@@ -540,6 +540,10 @@ int main(int argc, char **argv)
             strcpy(r->pat, b.s); r->ic = p->ic; r->utf = p->utf; r->ucp = p->ucp; r->co = strstr(b.s, "(?C") != NULL;
             if (wantco && !r->co && chance(80)) continue;
         }
+        if (getenv("NEED") && !file) {      /* NEED=vm,no-revdet: only patterns whose C that switch changes, so the rule is at work */
+            static FILE *nul; if (!nul) nul = fopen("/dev/null", "w"); int nc = 0; while (nc < NCFG && strcmp(cfg_name[nc], getenv("NEED"))) nc++; if (nc == NCFG) { puts("no such NEED"); return 2; }
+            uint64_t h1[1], h2; if (emit(r, 1, 0, nul, h1, 0, &h1[0]) != 1 || emit(r, nc, 0, nul, h1, 1, &h2) != 1) continue;
+        }
         if (getenv("DUMP")) printf("DUMP\t%s\n", r->pat);
         c_try++; r->nc = 0; r->salt = rnd(1000000); uint64_t seen[NCFG], hv; int ns = 0;
         for (int k = 0; k < (file ? (int)NCFG : 2 + nextra); k++) {

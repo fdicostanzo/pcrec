@@ -17,4 +17,6 @@ BLOCKS = [
  b('the same', r'(?:(?:((b)(b)a)|(c)){1}){1,9}?[a-c]d', 'bbacbbacbbacbbaccd'),
  b('right by default, -3 with --engine=vm --unroll=1', r'a((?:B|aBa){1}){0,2}?$', 'aaBaBa', 'aBaBa'),
  b('the same', r'(?:(?:([^a])aa[^a]|(a)aa){1}a){0,2}?(?:\1)a{1,3}', 'baacabaaca', 'aaaabaabab'),
+ b('found by the last run', r'(?:(?:([^a](a)[^a])|(a[^a][^a](a))){1}){1,3}?[^a]', 'xaxaxxaaxxaxa', 'babcabbabab'),
+ b('one optional pass: right by default, -3 with --no-captures --engine=vm --unroll=1', r'a(?:(?:(a)|(ba{1}ab)){1}b)??$', 'abaabba', 'abaabb', 'abaab'),
 ]
