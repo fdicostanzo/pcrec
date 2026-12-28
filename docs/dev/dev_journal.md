@@ -30159,3 +30159,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 23:57 CLOUD RED: test on stack2 47fda1e25, shard 11, test-vm: the dead-group list of run_vm_identity.sh lacks shown5's four patterns with a group under {0} (DFA is right for them). A test list, no wrong answer; added, check running here. shown5's local bar did not hold test-vm.
 - 00:22 stack2: mechrows (5) GREEN; asan shard 4 red on the same dead-group list and nothing else (fixed c5224cbc9). k275: mechrows S5846 GREEN.
 - 00:27 stack2 47fda1e25: cloud test done, 18 of 19 shards green, the red one is the dead-group list alone (fixed c5224cbc9, 11/11 here); asan the same. Lands when axes 52217317713 is green.
+- 00:47 CLOUD GREEN: test on k275 e8e668573 (with mechrows: complete). Lands after stack2. No build of ours until the 01:05 timing has ended.
