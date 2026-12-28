@@ -122,7 +122,7 @@ static void up(Buf *b, const Ast *a)
 }
 
 static Buf bufB, bufC;
-static int hk_ran, hk_marks, hk_bad;
+static int hk_ran, hk_marks, hk_bad, hk_go_on;
 static void hook(Ctx *cx, Ast *root)
 {
     hk_ran = 1;
@@ -131,7 +131,7 @@ static void hook(Ctx *cx, Ast *root)
     up_bad = 0; up_nmark = 0; up_marks = 1; up_ncap = 0; up_alt(&bufB, root);
     up_marks = 0; up_ncap = 0; up_alt(&bufC, root);
     hk_marks = up_nmark / 2; hk_bad = up_bad || up_ncap != (int)cx->ncap;
-    pcrec_ctx_fail(cx, 0, "hunt: seen");
+    if (!hk_go_on) pcrec_ctx_fail(cx, 0, "hunt: seen");
 }
 
 /* ---- generator ---- */
@@ -165,8 +165,8 @@ static void g_alt(Gen *g, Buf *b, int d);
 static void g_quant(Gen *g, Buf *b)
 {
     static const char *q[] = { "+", "*", "?", "+", "*", "+" };
-    static const char *c[] = { "{2}", "{1,2}", "{2,}", "{0,2}", "{3}", "{1}", "{0}", "{2,3}", "{0,1}", "{1,3}", "{0,3}", "{2,4}" };
-    put(b, "%s", g->counted && chance(45) ? c[rnd(12)] : q[rnd(6)]);
+    static const char *c[] = { "{2}", "{1,2}", "{2,}", "{0,2}", "{3}", "{1}", "{0}", "{2,3}", "{0,1}", "{1,3}", "{0,3}", "{2,4}", "{0,9}", "{1,11}", "{2,10}" };
+    put(b, "%s", g->counted && chance(45) ? c[rnd(15)] : q[rnd(6)]);
     if (g->lazy && chance(25)) put(b, "?");
     else if (g->poss && chance(20)) put(b, "+");
 }
@@ -225,13 +225,14 @@ static void g_alt(Gen *g, Buf *b, int d)
 /* Shapes the reference and empty-way clauses are about: a loop, groups that can
  * be empty under cuts and loops, references, in any order and nesting. */
 static const char *A(Gen *g) { return g->at[rnd((unsigned)g->nat)]; }
+static const char *G(Gen *g) { g->ncap++; return g->named ? "(?<n>" : "("; }
 static void t_grp(Gen *g, Buf *b)       /* a group that can be empty */
 {
-    static const char *w[] = { "(", "(?>(", "(?:(", "(?:(", "(", "(" };
+    static const char *w[] = { "", "(?>", "", "", "", "" };
     static const char *e[] = { ")", "))", ")%s)+", ")%s)*", ")?", ")?+" };
     unsigned k = rnd(6);
-    g->ncap++;
-    if (k == 2 || k == 3) { put(b, "(?:"); if (chance(40)) put(b, "%s", A(g)); put(b, "("); } else put(b, "%s", w[k]);
+    if (k == 2 || k == 3) { put(b, "(?:"); if (chance(40)) put(b, "%s", A(g)); } else put(b, "%s", w[k]);
+    put(b, "%s", G(g));
     static const char *q[] = { "*", "?", "*+", "?+", "??", "*?", "{0,2}", "{0}", "", "+" };
     switch (rnd(6)) {
     case 0: put(b, "%s|", A(g)); break;
@@ -244,6 +245,7 @@ static void t_grp(Gen *g, Buf *b)       /* a group that can be empty */
 }
 static void t_ref(Gen *g, Buf *b)
 {
+    if (g->named && g->ncap) { put(b, chance(20) ? "(?i:\\k<n>)" : "\\k<n>"); return; }
     int r = 1 + (int)rnd(g->ncap ? (unsigned)g->ncap : 1); if (r > g->maxref) g->maxref = r;
     static const char *f[] = { "\\%d", "\\%d", "(?i:\\%d)", "(?:\\%d)?", "(?:\\%d)*", "(?:\\%d)+", "(?!\\%d)", "(?=\\%d)", "(?%d)", "(?-i:\\%d)" };
     put(b, f[rnd(10)], r);
@@ -264,6 +266,7 @@ static void t_gen(Gen *g, Buf *b)
 {
     int n = 2 + (int)rnd(3), wrap = chance(20);
     g->nat = 2 + (int)rnd(2);
+    if (chance(12)) { g->named = 1; put(b, "(?J)"); }
     if (wrap) put(b, "(?:");
     for (int i = 0; i < n; i++) switch (rnd(5)) {
         case 0: case 1: t_loop(g, b); break;
@@ -384,6 +387,7 @@ end:
     return bad;
 }
 
+#ifndef HUNT_LIB
 int main(int argc, char **argv)
 {
     hunt_hook = hook;
@@ -418,3 +422,4 @@ int main(int argc, char **argv)
            argv[1], pr, hunt_plant, n_pat, n_ref, n_bad, n_pc, n_nomark, n_marked, n_cells, n_hit, n_giveup, n_wrongB, n_wrongC);
     return 0;
 }
+#endif
