@@ -1,0 +1,111 @@
+# hunt4, every list on base 515b7fa05; tot.sh per list, then all together with the per-set counts
+== seq3
+seq3: ENDED pieces 44 done 44 of 44, bad rc: 0
+wrong patterns 0
+answers=1989137934 toobig=0 signal=0 WRONG=0 matched=185431567 giveup=0 dist=3030 iterations=393529770 patterns=17576 twin=3333 match-here=1846705329 edge=4259 dist+edge=953 
+== seq4
+seq4: ENDED pieces 97 done 97 of 97, bad rc: 0
+wrong patterns 0
+answers=4465005993 toobig=0 signal=0 WRONG=0 matched=305561611 giveup=0 dist=8968 iterations=883353915 patterns=38416 twin=10492 match-here=3551957206 edge=8908 dist+edge=2904 
+== nl3
+nl3: ENDED pieces 31 done 31 of 31, bad rc: 0
+wrong patterns 0
+answers=1459917123 toobig=0 signal=0 WRONG=0 matched=144955098 giveup=0 dist=1283 iterations=288829065 patterns=12167 twin=1449 match-here=1342304908 edge=1449 dist+edge=186 
+== same3
+same3: ENDED pieces 24 done 24 of 24, bad rc: 0
+wrong patterns 0
+answers=1288770287 toobig=0 signal=0 WRONG=0 matched=133354396 giveup=0 dist=5198 iterations=254969485 patterns=9360 twin=6334 match-here=1288770287 edge=2380 dist+edge=1180 
+== two1
+two1: ENDED pieces 30 done 30 of 30, bad rc: 0
+wrong patterns 0
+answers=1696143477 toobig=4 signal=0 WRONG=0 matched=69886050 giveup=0 dist=4287 iterations=335563935 patterns=12000 twin=5621 match-here=1604444660 edge=3805 dist+edge=1385 
+== two2
+two2: ENDED pieces 30 done 30 of 30, bad rc: 0
+wrong patterns 0
+answers=1691589277 toobig=0 signal=0 WRONG=0 matched=70548148 giveup=0 dist=4289 iterations=334662935 patterns=12000 twin=5572 match-here=1591601816 edge=3819 dist+edge=1389 
+== alt1
+alt1: ENDED pieces 30 done 30 of 30, bad rc: 0
+wrong patterns 0
+answers=1422815654 toobig=333 signal=0 WRONG=0 matched=52750978 giveup=0 dist=1701 iterations=281485985 patterns=12000 twin=3218 match-here=1340179695 edge=3228 dist+edge=802 
+== alt2
+alt2: ENDED pieces 30 done 30 of 30, bad rc: 0
+wrong patterns 0
+answers=1420471927 toobig=321 signal=0 WRONG=0 matched=51513672 giveup=0 dist=1739 iterations=281022674 patterns=12000 twin=3302 match-here=1336674697 edge=3262 dist+edge=796 
+== rnd1
+rnd1: ENDED pieces 30 done 30 of 30, bad rc: 0
+wrong patterns 0
+answers=1607142506 toobig=148 signal=0 WRONG=0 matched=139805393 giveup=0 dist=1853 iterations=317945110 patterns=12000 twin=2047 match-here=1523644943 edge=2950 dist+edge=309 
+== rnd2
+rnd2: ENDED pieces 30 done 30 of 30, bad rc: 0
+wrong patterns 0
+answers=1610749488 toobig=99 signal=0 WRONG=0 matched=139418567 giveup=0 dist=1812 iterations=318654288 patterns=12000 twin=2008 match-here=1525039444 edge=3012 dist+edge=316 
+== utf1
+utf1: ENDED pieces 13 done 13 of 13, bad rc: 0
+wrong patterns 0
+answers=157304734 toobig=329 signal=0 WRONG=0 matched=15361255 giveup=0 dist=542 iterations=18527868 patterns=5000 twin=619 match-here=147855906 edge=15 dist+edge=0 
+== utf2
+utf2: ENDED pieces 13 done 13 of 13, bad rc: 0
+wrong patterns 0
+answers=166243329 toobig=234 signal=0 WRONG=0 matched=16637842 giveup=0 dist=525 iterations=20427521 patterns=5000 twin=583 match-here=156531914 edge=43 dist+edge=1 
+== long1
+long1: ENDED pieces 15 done 15 of 15, bad rc: 0
+wrong patterns 0
+answers=654906675 toobig=159 signal=0 WRONG=0 matched=31093995 giveup=0 dist=2633 iterations=105231225 patterns=6000 twin=3296 match-here=623584029 edge=3164 dist+edge=1650 
+== cap1
+cap1: ENDED pieces 18 done 18 of 18, bad rc: 0
+wrong patterns 0
+answers=999910584 toobig=160 signal=0 WRONG=0 matched=60002703 giveup=0 dist=0 iterations=197818241 patterns=7128 twin=0 match-here=939567434 edge=1855 dist+edge=0 
+== edge1
+edge1: ENDED pieces 30 done 30 of 30, bad rc: 0
+wrong patterns 0
+answers=1909872083 toobig=0 signal=0 WRONG=0 matched=101559504 giveup=0 dist=6918 iterations=377847865 patterns=12000 twin=8162 match-here=1909872083 edge=5545 dist+edge=3457 
+== all
+seq3: ENDED pieces 44 done 44 of 44, bad rc: 0
+seq4: ENDED pieces 97 done 97 of 97, bad rc: 0
+nl3: ENDED pieces 31 done 31 of 31, bad rc: 0
+same3: ENDED pieces 24 done 24 of 24, bad rc: 0
+two1: ENDED pieces 30 done 30 of 30, bad rc: 0
+two2: ENDED pieces 30 done 30 of 30, bad rc: 0
+alt1: ENDED pieces 30 done 30 of 30, bad rc: 0
+alt2: ENDED pieces 30 done 30 of 30, bad rc: 0
+rnd1: ENDED pieces 30 done 30 of 30, bad rc: 0
+rnd2: ENDED pieces 30 done 30 of 30, bad rc: 0
+utf1: ENDED pieces 13 done 13 of 13, bad rc: 0
+utf2: ENDED pieces 13 done 13 of 13, bad rc: 0
+long1: ENDED pieces 15 done 15 of 15, bad rc: 0
+cap1: ENDED pieces 18 done 18 of 18, bad rc: 0
+edge1: ENDED pieces 30 done 30 of 30, bad rc: 0
+wrong patterns 0
+libpcre2 refuses 0
+answers=22539981071 toobig=1787 signal=0 WRONG=0 matched=1517880779 giveup=0 dist=44778 iterations=4409869882 patterns=184647 twin=56036 match-here=20728734351 edge=47694 dist+edge=15328 
+auto	tried 184647	refused 3167	same-C 0	own-C 181480
+dfa	tried 184647	refused 59582	same-C 123511	own-C 1554
+m:no-pres-ctx	tried 184647	refused 3167	same-C 179953	own-C 1527
+m:no-span-loop	tried 184647	refused 3167	same-C 181480	own-C 0
+no-anchored-dfa	tried 184647	refused 3167	same-C 79046	own-C 102434
+nocap,no-rev-end,no-scan-edge	tried 184647	refused 3224	same-C 157301	own-C 24122
+nocap	tried 184647	refused 3156	same-C 170802	own-C 10689
+no-ctx-node	tried 184647	refused 3171	same-C 155092	own-C 26384
+no-long-look	tried 184647	refused 3171	same-C 59165	own-C 122311
+no-premul-table	tried 184647	refused 3132	same-C 39325	own-C 142190
+no-rev-end-onewalk	tried 184647	refused 3155	same-C 149610	own-C 31882
+no-rev-end	tried 184647	refused 3234	same-C 133481	own-C 47932
+no-rev-floor	tried 184647	refused 3167	same-C 165097	own-C 16383
+no-scan-edge	tried 184647	refused 3167	same-C 118254	own-C 63226
+no-start-pinned,no-start-width,no-start-landing	tried 184647	refused 3167	same-C 165461	own-C 16019
+no-view-edge	tried 184647	refused 3167	same-C 173605	own-C 7875
+prefilter	tried 184647	refused 23801	same-C 113233	own-C 47613
+tune=-2	tried 184647	refused 3132	same-C 156042	own-C 25473
+tune=2	tried 184647	refused 3167	same-C 180540	own-C 940
+vm	tried 184647	refused 3267	same-C 15116	own-C 166264
+== kit
+m:no-span-loop changed the C of 112
+m:no-pres-ctx changed the C of 0
+DONE seed=-f O0 tried=200 patterns=200 dropped=0 toobig=0 answers=380770 iterations=380770 matched-texts=1084 giveup=0 error=0 signal=0 WRONG=0
+DONE seed=-f O0 tried=200 patterns=200 dropped=0 toobig=0 answers=380640 iterations=380640 matched-texts=1380 giveup=0 error=0 signal=0 WRONG=0
+DONE seed=-f O0 tried=200 patterns=200 dropped=0 toobig=0 answers=380250 iterations=380250 matched-texts=1170 giveup=0 error=0 signal=0 WRONG=0
+DONE seed=-f O0 tried=200 patterns=200 dropped=0 toobig=0 answers=376610 iterations=376610 matched-texts=1317 giveup=0 error=0 signal=0 WRONG=0
+DONE seed=-f O0 tried=200 patterns=200 dropped=0 toobig=0 answers=382590 iterations=382590 matched-texts=1159 giveup=0 error=0 signal=0 WRONG=0
+DONE seed=-f O0 tried=200 patterns=200 dropped=0 toobig=0 answers=388440 iterations=388440 matched-texts=1130 giveup=0 error=0 signal=0 WRONG=0
+DONE seed=-f O0 tried=200 patterns=200 dropped=0 toobig=0 answers=379340 iterations=379340 matched-texts=1026 giveup=0 error=0 signal=0 WRONG=0
+DONE seed=-f O0 tried=200 patterns=200 dropped=0 toobig=0 answers=377910 iterations=377910 matched-texts=1153 giveup=0 error=0 signal=0 WRONG=0
