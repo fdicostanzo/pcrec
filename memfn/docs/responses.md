@@ -4192,3 +4192,27 @@ Branch lane/memfn-r66 @ c5e381605 (the landing commit is 2e33bb774; later commit
 
 ## notice: R-66 WITHDRAWN (2026-12-28; D246, owner's answer to look-first-scope)
 The owner: "It's seems so specific and unnecessary. It only helps artificial cases on a particular pattern that seems unrelated." Nothing of R-66 lands, and there is no lo_kind fact. lane/memfn-r66 @ c5e381605 is kept unmerged as a record, and PR #12 is closed. The kit's `done: R-66` above stands as the record of what was built, not as a delivery. Kept from it: the population check is not R-66's (it came with R-62's fix). The timing lesson is journaled: ordinary-text figures come before an always-on look is built.
+
+## done: R-62 (2026-12-28) — B-walk-table: the window search's byte walk reads a 256-byte stop table at six written compares or more
+Branch lane/memfn-r62 @ 794c3c778. The landing commit is b619eaff5 (program-only, a (B) re-pin at abi 121). It contains U1 ad4864a50 and main 6a337a2e9.
+- Reports:
+  - docs/dev/lanes/r62build_report.md (the build);
+  - docs/dev/lanes/r62fix_report.md (r397's fixes, after the U1 merge);
+  - docs/dev/lanes/r62axfix_report.md (the axes red);
+  - docs/dev/lanes/r62ident_report.md (the identity arm).
+- Code review r397: filed and ruled. r387's two conditions are MET (main).
+- Movers: 293 at four levels. The deny `--memfn=no-byte-table` gives 0. The self-pin b619eaff5 is unmoved. Decider census HITS 82 / MEMBER 86 (the generic.c conflict at the U1 merge resolved that way).
+- Sabotage: S5758 is COMPILE-CATCH. S5757 and S5759 are re-anchored after the U1 merge.
+- The G2 log splice: fixed by line-buffered stdout in the 7 kit-linked generators. The cause is INFERRED, not observed (stdout went from 3806 to 4819 B, past 4096; the cloud artifacts lack the log).
+- The axes red (run 52168292969, R-62's own: byte-table was missing from MEMFN_CLASS) is fixed. byte-table is DIFFER at both layers (floors byte 170, utf8 16, c-vm 0; witness (*UCP)(?aP)[[:word:]]).
+- New check (main's go): tests/memfn/run_class_population.sh in test-memfn-rows. It holds that options.def rows equal MEMFN_CLASS keys. Its planted fault is S5845 (mech arm mfclass), DETECTED. It is bounded ([K37]), reasoned in san_excluded.txt ([TT-9]), and named in tests/memfn/CLAUDE.md.
+- Main's ident-memfn-rows ruling: byte-table is in IDENT_MEMFN, with measured DIFFER_PINS (byte 170 / utf8 16 on c-default, c-vm 0; witness `\w`).
+- The mech shard table is regenerated at main's shape (--shards 120 --setup 70).
+- Cloud, all GREEN:
+  - test 52227564081 and mech 52238718488 (122/122) at 794c3c778;
+  - recidentity 52205756417 at dec0d9fb8;
+  - mechrows S5845 52204031234 at 81b8a78e7;
+  - axes 52203875666 at fd18683d2;
+  - growth 52168313184, ubsan 52168297335, asan 52168300644 and mechrows S5750-S5759 52168316726 at 049703dc0.
+  The commits after each sha move no emitted byte: tests/CI tables and docs only.
+- OWED by the kit, after R-62 lands: one class commit so that IDENT_MEMFN holds every options.def row or names it exempt with a reason (span-loop, span-vector, span-vector-q16 are missing), held by the same population check as S5845 (main's ruling).
