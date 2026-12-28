@@ -119,6 +119,9 @@ Found by grep, all in d0382ee93 unless noted:
     row ...)". §6¶8b floor 21 -> 22.
   - docs/spec/tuning.md §2.43¶3c: the `--memfn=no-walk-vector` switch sentence. §2.43¶3d: the same amendment.
 - History, not edited: window_site.md, plan_frame.md.
+- **Tuning §2.64 cites (ruling R-1):** NONE. No line this branch adds outside docs/dev/lanes cites tuning.md §2.64
+  or `s2-64` (`git diff 794c3c778 HEAD -U0 | grep -E '^\+.*(2\.64|s2-64)'` is empty). The new rows name `byte-table`
+  as "its row". The rebase renumbers nothing of this lane's.
 - renderer_rows.tsv, purity_rows.tsv, stream_support.tsv and d27_frame.c: unchanged. No row id or search-row column
   moves; FDROUTE's readers split on tokens, so ` fn=` is one more key.
 
@@ -214,7 +217,8 @@ Not this lane's:
 ## STATE AT HANDOFF
 
 - Branch lane/memfn-r64u2: d0382ee93 (U2), 867f3b5ad (self-pin), then this report's commit; pushed.
-- Rulings file docs/dev/lanes/r64u2_rulings.md: empty at every checkpoint, no entry applied.
+- Rulings file docs/dev/lanes/r64u2_rulings.md: last entry applied R-1 (tuning §2.64 is renumbered 2.65 on
+  main; nothing renumbered here).
 - The Mac suite lock /Users/claude/pcrec/worktrees/.mac-suite.lock is removed.
 - No background jobs left running.
 - OWED: none
