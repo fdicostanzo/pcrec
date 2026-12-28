@@ -727,7 +727,6 @@ m "aaaa aaaaa" 0 0
 ms 6 "aaaa aaaaa" 7 10
 
 # U30: a possessive group that may be empty
-# pcre2-only
 pattern b?(?:ab)?+(?:(?<=.)|b?)b
 features lookaround,assertions,atomic-groups,modifiers,quoting,classes
 oracle none U30: libpcre2 10.46 auto-possessifies the item before; asked without it
@@ -737,7 +736,6 @@ m "ab" 1 2
 m "abb" 0 3
 
 # U30: a possessive group that may be empty
-# pcre2-only
 pattern (?:(?=a\w\wa)|b?)(?:ab){0,4}+(?:(?<=.)|b?)b
 features lookaround,assertions,atomic-groups,modifiers,quoting,classes
 oracle none U30: libpcre2 10.46 auto-possessifies the item before; asked without it

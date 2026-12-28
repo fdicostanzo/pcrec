@@ -87,4 +87,13 @@ That is why no test saw it. They must move: each has a run whose landing accepts
 compare and at most one store each time a run reaches its bound; no shipped pattern gets slower.
 
 ## STATE AT HANDOFF
-@STATE@
+Rulings file: empty at the last read (nothing to apply).
+Local, logs in `/var/tmp/pcrec-pcrec/scratch/k277/`: strict, test-rxtsource, test-startset, test-codegen, test-lookaround, plan-lint,
+spec-history, doc-lint, claudemd-size rc 0; the new file 902 of 902; compound admitted population green; `--engine=dfa` axis on it: 0 mismatches,
+0 undocumented refusals, 8 documented (its two floor lines are the file subset's); S5848 DETECTED (255 fail / 647 pass); anchors, cloud population, reach arms green.
+`regen_pins.py --note k277` lost 0. FILEPIN and ABASEPIN are `db51f44c2`, the lane's one src commit; the landing re-pins them to its merge.
+They are checked only by the cloud `recidentity` run.
+`summary_lint.py --drift` names 5 summaries, none through this lane's files.
+OWED, in the cloud, owner k277, name `k277a`: kinds test, recidentity, asan, axes, mech (whole), all at this branch's last commit.
+No borrowed copy stands.
+

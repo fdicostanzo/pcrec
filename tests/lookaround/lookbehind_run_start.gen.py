@@ -39,7 +39,7 @@ for c, p in [
 BLOCKS += both('a negative one', r'(?:(?<!ab)|)b{2,4}a?$', ['abbbbb', 'bbbbb', 'abbbbba', 'bbbbbb', 'abb'])
 BLOCKS += both('a find-all walk starts inside the lookbehind', r'(?:(?<=aa)|)a{0,3}\b', ['baaaa', (1, 'baaaa'), 'aaaa aaaaa', (6, 'aaaa aaaaa')])
 # not K277: the sweep's libpcre2 disagreement, pcrec right (U30)
-BLOCKS += [dict(c='U30: a possessive group that may be empty', p=p, f=F, po=1, s=['b', 'bb', 'ab', 'abb'],
+BLOCKS += [dict(c='U30: a possessive group that may be empty', p=p, f=F, s=['b', 'bb', 'ab', 'abb'],
                 orc=dict(why='U30: libpcre2 10.46 auto-possessifies the item before; asked without it', pre='(*NO_AUTO_POSSESS)'))
            for p in [r'b?(?:ab)?+(?:(?<=.)|b?)b', r'(?:(?=a\w\wa)|b?)(?:ab){0,4}+(?:(?<=.)|b?)b']]
 BLOCKS += [dict(c='libpcre2 10.46\'s JIT alone loses this one (UTF with UCP); its interpreter and pcrec agree', p=r'(?:(?!abaa[ab])a|)(?:ab){2}\w{2,3}$', f=F, e='utf8',
