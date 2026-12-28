@@ -5,7 +5,7 @@
 # wf_b_walk left B-walk-table's `<H>st[256]` table with no reader (-Werror=unused-const-variable in the g2win
 # arm's artifact). Same class as S676 (class tables defined and never referenced) and S4093 (primed tables
 # unread): the plant drops the sole reader of an emitted static. The S676 idiom: the dropped reader is kept as a
-# dead reference, here `(void)<H>st;` after the walked body at a B-walk-table site, so the table is referenced and
+# dead reference, here `(void)<H>st; ` ahead of the walked body at a B-walk-table site, so the table is referenced and
 # the only fault is still the body walking the compares while the table and cursor are the chosen row's.
 SAB_ID='S5667-walk-body-from-b-walk'
 SAB_FILE='memfn/src/window_find.c'
@@ -17,4 +17,4 @@ SAB_REACH_EXPECT='WALK-TABLE-WRAPPED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    if (wf_srch_find(rc, &t)) return -1;'
-SAB_AFTER='    { kb at; int32_t d = rc->w->off[rc->w->stop_ix]; kb_init(&at, art->a); wf_at(&at, rc->C, d); if (wf_b_walk(rc, &t, at.p ? at.p : rc->C, d)) return -1; if (rc->w->srch->find == wf_b_walk_table) kb_printf(&t, " (void)%s;", rc->ST); }   /* SABOTAGE S5667 */'
+SAB_AFTER='    { kb at; int32_t d = rc->w->off[rc->w->stop_ix]; kb_init(&at, art->a); wf_at(&at, rc->C, d); if (rc->w->srch->find == wf_b_walk_table) kb_printf(&t, "(void)%s; ", rc->ST); if (wf_b_walk(rc, &t, at.p ? at.p : rc->C, d)) return -1; }   /* SABOTAGE S5667 */'
