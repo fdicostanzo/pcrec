@@ -30139,3 +30139,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 19:12 refloop ca9a6dc6e: possessify (sweep 4,995, 0 wrong), rxtsource, compound, strict green; S5843 DETECTED, by the sweep too (61). READY: shown5 ef6e3aa4f and refloop, both after the stack (its cloud test 15 of 19 green, 4 running). k271: resource suite green; S5774, S5776 re-running for their verdict.
 - 19:30 CLOUD GREEN: asan on the stack 4f46e11d3 (4 of 6). Left: test, axes.
 - 19:34 k271 d4bf76ab6: S5774 and S5776 DETECTED under the wider bound. READY: caretua5 + k271, after R-66. The box hold starts 20:00: nothing of main's runs here.
+- 19:40 CLOUD GREEN: make test on the stack 4f46e11d3 (5 of 6); axes left. PLAN: the stack lands on axes green; then ONE merge of R-62 + shown5 + refloop on top (pins and shard table once, one cloud set), so the queue carries one set, not three.
