@@ -6469,3 +6469,25 @@ tests/rungselect/k276_lazy_trail.rxt:38		283f3a283f3a2828622928622961297c285b614
 tests/rungselect/k276_lazy_trail.rxt:62		283f3a282828636263297c28626262297c287829297b317d29297b312c337d3f63
 tests/rungselect/k276_lazy_trail.rxt:90	--engine=vm	283f3a283f3a637c786278297b317d297b302c347d3f283f3a627c632964
 tests/rungselect/k276_lazy_trail.rxt:99		283f3a282828786278297c2863297c28626162622929297b317d297b312c357d3f283f3a627c632964
+# pinregen shown6 (2026-12-28): +21 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/rungselect/k276_lazy_trail.rxt:280		283f3a283f3a28286229286229286129297c286329297b317d297b312c337d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:302		283f3a283f3a2828622928622961297c28616229297b317d297b312c337d3f6163
+tests/rungselect/k276_lazy_trail.rxt:322		283f3a283f3a2828622928622961297c286329297b317d297b312c337d5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:336		283f3a2828622928622961297c286329297b312c337d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:350		283f3a283f3a2828622928622961297c286329297b317d297b312c7d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:364		283f3a283f3a286162297c286329297b317d297b312c357d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:374		283f3a283f3a2828622928622961297c286329297b317d297b312c397d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:388		6128283f3a427c614261297b317d297b302c327d3f24
+tests/rungselect/k276_lazy_trail.rxt:425		61283f3a283f3a2861297c2862617b317d616229297b317d62293f3f24
+tests/shown/recent_shapes.rxt:102	--features all --encoding=utf8	225b5e225d2a22
+tests/shown/recent_shapes.rxt:118	--features all	285c772b293d285c772b29
+tests/shown/recent_shapes.rxt:143	--features all --encoding=utf8	285c772b293d285c772b29
+tests/shown/recent_shapes.rxt:26	--features all --encoding=utf8	283f3a5e7c78295c707b4c757d7b312c33347d5c707b4e7d2a2c
+tests/shown/recent_shapes.rxt:277	--features all	5c777b322c337d28283f3a28283f3a5c3329297c285c77283f312929292b295b5e615d283f3a5c3229
+tests/shown/recent_shapes.rxt:295	--features all --encoding=utf8	5c777b322c337d28283f3a28283f3a5c3329297c285c77283f312929292b295b5e615d283f3a5c3229
+tests/shown/recent_shapes.rxt:313	--features all	286162297b332c377d
+tests/shown/recent_shapes.rxt:334	--features all --encoding=utf8	286162297b332c377d
+tests/shown/recent_shapes.rxt:47	--features all	3c285c772b293e
+tests/shown/recent_shapes.rxt:6	--features all	283f3a5e7c78295c707b4c757d7b312c33347d5c707b4e7d2a2c
+tests/shown/recent_shapes.rxt:67	--features all --encoding=utf8	3c285c772b293e
+tests/shown/recent_shapes.rxt:87	--features all	225b5e225d2a22

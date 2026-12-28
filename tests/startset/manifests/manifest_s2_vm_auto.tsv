@@ -1217,3 +1217,7 @@ tests/rungselect/k276_lazy_trail.rxt:150	--engine=vm	283f3a283f3a637c6161297b317
 tests/rungselect/k276_lazy_trail.rxt:202	--engine=vm	283f3a283f3a61617c786178297b317d297b302c347d3f61
 tests/rungselect/k276_lazy_trail.rxt:254	--features atomic-groups --engine=vm	283f3a283f3a6162617c2862297b317d2b7c63297b317d297b382c31337d3f63
 tests/rungselect/k276_lazy_trail.rxt:90	--engine=vm	283f3a283f3a637c786278297b317d297b302c347d3f283f3a627c632964
+# pinregen shown6 (2026-12-28): +3 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/shown/recent_shapes.rxt:26	--features all --encoding=utf8	283f3a5e7c78295c707b4c757d7b312c33347d5c707b4e7d2a2c
+tests/shown/recent_shapes.rxt:277	--features all	5c777b322c337d28283f3a28283f3a5c3329297c285c77283f312929292b295b5e615d283f3a5c3229
+tests/shown/recent_shapes.rxt:295	--features all --encoding=utf8	5c777b322c337d28283f3a28283f3a5c3329297c285c77283f312929292b295b5e615d283f3a5c3229
