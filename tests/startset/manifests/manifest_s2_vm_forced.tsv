@@ -6378,3 +6378,16 @@ tests/possessify/twoways.rxt:1325	--features all	283f3a62283f3a5c4b7c296b297b327
 tests/possessify/twoways.rxt:1337	--features all	283f3a626b283f3a5c4b7c29292b
 tests/possessify/twoways.rxt:1349	--features all	283f3a62283f3a7c28633f29296b297b327d283f3129
 tests/possessify/twoways.rxt:1367	--features all	283f3a283f3a285b612d7a5d2a297c285c642a29293a297b327d5c315c32
+# pinregen k275 (2026-12-27): +12 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/lookaround_count.rxt:858	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f2162292b61
+tests/lookaround/lookaround_count.rxt:868	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f2162292b61
+tests/lookaround/lookaround_count.rxt:880	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f2161286229297b322c7d6162
+tests/lookaround/lookaround_count.rxt:890	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f2161286229297b322c7d6162
+tests/lookaround/lookaround_count.rxt:902	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f3c2162292b61
+tests/lookaround/lookaround_count.rxt:912	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f3c2162292b61
+tests/lookaround/lookaround_count.rxt:924	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	282a6e6c623a62297b312c7d61
+tests/lookaround/lookaround_count.rxt:934	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	282a6e6c623a62297b312c7d61
+tests/lookaround/lookaround_count.rxt:946	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f3c3d62292b61
+tests/lookaround/lookaround_count.rxt:956	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f3c3d62292b61
+tests/lookaround/lookaround_count.rxt:968	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f3c3d62292a61
+tests/lookaround/lookaround_count.rxt:978	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f3c3d62292a61
