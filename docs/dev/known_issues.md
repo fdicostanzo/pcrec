@@ -17,6 +17,13 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K277 — OPEN (found by lane hunt3, the rule hunt, 2026-12-28; no plan row: a bug, D203) — WRONG ANSWER: a counted run at the end after an optional long lookbehind starts too late on the DFA
+
+`(?:(?<=aaa)|)a{1,4}$` on `aaaaa`: pcrec 2..5 by default; libpcre2 10.46 (hunt2's three ways, on the twin with `@`), Python and pcrec's `--engine=vm` 1..5. `(?:(?<=aaa)|)a{1,5}$` on `aaaaaaa`: 3..7, right 2..7. Run by main.
+In NO release: v0.1.0-beta and v0.2.0-beta answer both right (run by main, the pattern read back beside each answer). A regression on main.
+As hunt3 reports, on the twin over 26 switch sets: cured only by `--engine=vm`, `--harness=no-scan-edge` and `--harness=no-long-look`; `-fno-rev-end` gives another wrong start (3..5). Lookbehinds of one and two characters agreed on the forms tried.
+Lead, not shown: the counted-run edge (src/opt/scanedge.c, its preconditions 1 to 8) on a machine that carries a counting lookbehind, or its reverse twin. Class: a chain of states collapsed although a member differs in something the scan passes over. Lane k277.
+
 ## K276 — FIXED 2026-12-28 (lane k276, on main with lane/shown6; tests/rungselect/k276_lazy_trail.rxt, tests/vm/need_check.py, S5847) (found by lane hunt2, the rule hunt, 2026-12-28; no plan row: a bug, D203) — FALSE GIVE-UP: a lazy counted loop on the backward walk is stamped one trail entry short
 
 `(?:(?:((b)(b)a)|(c)){1}){1,3}?[a-c]d` on `bbabbaccd`: pcrec -3 (`PCREC_ERR_FRAMES`) by default and with `--engine=vm`; libpcre2 10.46 (three ways) and Python 0..9. `(?:(?:((b)(b)a)|([aA]b[aA]b)){1}){1,3}?a` on `bbabbaAbAba`: the same, right is 0..11.
