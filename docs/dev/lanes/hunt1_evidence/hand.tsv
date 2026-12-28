@@ -1,0 +1,190 @@
+A1		abc	[ab]+[^ab]c?
+A1	i	aAb	(?-i:a)+A
+A1	i	aAb	(?-i:[^a])+a?(?-i:a)
+A1	u	aéè	[aé]+è
+A1	u	a€é	[^€]+€
+A1	u	aéĀ	[é]+Ā?é
+A1	iu	kKs	k+(?-i:\x{212a})?K
+A1	iu	sSk	(?-i:s)+\x{17f}
+A1	iU	aéÉ	\xe9+\xc9
+A2		ab\n	[a\n]+$
+A2		ab\n	[a\n]+?$
+A2		ab\n	(?:a\n?)+$\n?
+A2		ab\n	a+$\n
+A2		ab\n	(?:a\n)*\Z\n*b?
+A2		ab\n	[ab]+$(?!\n)
+A2		ab\n	[ab]+$(?<=a)
+A2		ab\n	([a\n])+$\1?
+A2		ab\n	(a|\n)+(?:$\n|\z)
+A2		ab\n	(?:[a\n]+$)+b?
+A2		ab\n	(?:(\n?)a+$\1)+
+A2		ab\n	a+(?m:$)
+A2		ab\n	[a\n]+(?m:$)
+A3		ab\n	[ab\n]+\z
+A3		ab\n	(?:ab?)+\z\n?
+A3		ab\n	[a\n]*?\z
+A4		ab-	[ab]*^
+A4		ab-	[ab]*?\Ga
+A4		ab-	(?:a-?)*\G
+A4		ab\n	[a\n]+(?m:^)b
+A4		ab-	(?:a|b-)*\A
+A5		abc	(?:a\Kb|c)+?\Kb?
+A5		abc	(?:a\K)*+b
+A5		abc	(?:a\K)*ab
+A5		abc	(?:a(?:|\K)b)+c?
+A5		abc	(?:a(?:\K|)b){2}
+A5		abc	(a\K){1,2}(?<=\K?a)?b
+A6		abc	a+(?:b{0}a|c)
+A6		abc	a+(?:b{0})*c?
+A6		abc	(?:a(?:b){0})+a?
+A6		abc	a*(?:|b)(?:c|)a?
+A7		abc	a+(?>b*)a
+A7		abc	a+(?>b*|a)c?
+A7		abc	a+(?>(?:b|)a?)c
+A8		abc	a+(?=ab?)
+A8		abc	a+(?!a|b)
+A8		abc	a+(?!b)
+A8		abc	a+(?:(?=(a))|b)\1?
+A8		abc	a+(?<=aa)b?
+A8		abc	a+(?<!aaa)
+A8		abc	[ab]+(?<=a)c?
+A8		abc	a+(?*(b|))\1c?
+A8		abc	(?=(a+))\1b
+A8		abc	(?=(a+))a\1
+A8		abc	(?*(a+))\1b
+A9		abc	(a?b)?c+(?1)
+A9		abc	a+(?1)(b|a){0}
+A9		abc	a+(?1)?(b*a){0}
+A10		abc	a+(?:(b)|c)?\1?a
+A10		abc	(b)?a+(?:\1|c)a?
+A10		abc	(b?)a+\1a?
+A10		abc	(a?)b+\1b
+A10	i	aAb	(?-i:(a))b*(?i:\1)
+A10	i	aAb	(A)b(?-i:a)+\1
+A10	iu	kKK	(k)(?-i:K)+\1
+A10	iU	éÉa	(\xe9)a(?-i:\xc9)+\1
+A11		ab	a+(?!\z)
+A11		ab	a+(?=.)
+A12		abc	(?:a|b)+?
+A12		abc	(?:ab)*?
+A12		abc	(?:ab)*?$
+A12		abc	(?:ab)+?c?
+A12		abc	(?:(?:ab)+?|c)+
+A12		abc	(?:(a)|b)+?c
+A12		abc	(?>(?:ab)*?)c
+A12		abc	(?>(?:a|bc)*?)c?
+A12		abc	(?>a*?b?)c
+A12		abc	(a+?)(?1)
+A12		abc	(b(a+?))c|(?1)
+A13		abc	(?:a+b?)+a
+A13		abc	(?:ca+|a?b)+
+A13		abc	(?:a+){2}
+A13		abc	(?:(?:a+b?){2}c?){2}
+A13		abc	(?:b?a+){2,3}
+A13		abc	(?>(?:a+)+)a
+A13		abc	(?:(?>a+)b*)+
+A14		abc	(?:(a*)b*)*\1c
+A14		abc	(?:(a+)|b)*\1
+A15		abc	(a+)b(?1)a
+A15		abc	(a+)b(?=(?1)a)
+A15		abc	(a+)b(?<!c)(?>(?1))a
+A15		abc	(?:(a+)c|b)(?1)?a
+A15		abc	a+(?R)?a
+A15		abc	b?a+(?:c(?R)a)?
+A15		abc	(a*b?|c(?1)a)c(?1)
+A15		abc	((a+)c)?(?2)a
+A15		abc	(a+?)(?:c|(?1)a)
+A15		abc	(?:((a+)b|c)(?1)?)+a?
+A15		abc	(b(?2)?c)(a+){0}(?2)a
+A16		abc	(?>(?:a|bc)*?)c
+A16		abc	(?>a+b?)b
+A16		abc	(?>(a+)|b)a
+A16		abc	(?>b(?:a+|c))+a
+A16		abc	(?>(?>a+)b*)a
+A17		abc	(?:a|bc){2}a?
+A17		abc	(?:a|ab){2}c
+A17		abc	(?:ab?){2}b
+A17		abc	(?:a(b?)){2}\1
+A17		abc	(?:a(?:b|c)?a){2}
+A17		abc	((?:a|b){2}){2}
+A17		abc	(?:a\b|b){2}
+A17		abc	(?:a(?>b*)c){2}
+A17		abc	(?:a{0}b){2}
+A17		abc	(?:(a)|b){2}\1
+A18		a- 	[a-]+\b
+A18		a- 	[a]+\b
+A18		a- 	(?:a-)+\b
+A18		a- 	(?:-a)+\B
+A18		a- 	 \w?\b
+A18		a- 	\w+(?:-|\b)a?
+A18		a- 	(?:a|- )+(?:\b|\B)-
+A18		a- 	(\w+?(?:\b|))
+A18		a- 	\w+(?:-*\b)a
+A18		a- 	(?:\w+\b-?)+
+A18		a- 	(\w+\b)-(?1)a?
+A18		ab-	(?:b?a)+(?<=a)b?
+A18		ab-	(?:a[ab]?)+(?<=b)-?
+A18		ab-	[^a]+(?<!a)a
+A18	u	aé€	\w+\b\x{20ac}
+A18	u	aé€	[aé]+(?<=é)€
+A18	u	aé€	[aé]+(?<![^é])a
+A19		abc	[ab]+(?=c)
+A19		abc	[ab]+(?=[bc])
+A19		abc	[ab]+(?![ab])
+A19		abc	[ab]*(?=c)(?=c)c
+A19	u	aé€	a+(?=€)
+A19	u	aé€	[aé]+(?=[é€])
+A19	u	aé€	[^a]+(?!€)
+B1		abc	(?:a|a)+b
+B1		abc	(?:a|bc|b)+c
+B1		abc	(?:[ab]|bc)+c
+B2		abc	(?:abc?)+c
+B2		abc	(?:a+)+b
+B2		abc	(?:ab*)+b
+B2		abc	(?:a(?:b|))+b
+B3		abc	(?:a(?:|())b)+\1
+B3		abc	(?:a(c?)??b)+\1
+B3		abc	(?:a(c?){2}b)+\1
+B3		abc	(?:a(?:(c*)|(b?))a)+(?:\1|\2)
+B3		abc	(?:a(?:|())b)+(?=\1)
+B3		abc	(?:a(?:|(?:()|c))b){2}(?!\1)
+B3		abc	(?:a(?:|())b)+c|(?1)
+B3		abc	(?:a(?:|())b)+
+B3		abc	(?:a(?:()|())b)+
+B4		abc	(?:a(?=b)b|b)+b
+B4		abc	(?:a(?:$|b))+b
+B4		abc	(?:^a|b)+a
+B4		abc	(?:\Ga|b)+a
+B4		abc	(?:a\B|b\b)+a?
+B5		abc	(?:a(?>b?)c)+b
+B5		abc	(?:(?>a|ab)c)+b?
+B5		abc	(?:(?>ab?)c)+a?
+C1		abc	b+(a*+)\1
+C1		abc	b+(?>(a?))\1
+C1		abc	(?:b(c?)a)+\1
+C1		abc	b+(?:(a*)c?\1)*
+C1		abc	b+(a*)(?:c\1)?\1
+C1		abc	b+(?:(a?)c){0,2}\1
+C1		abc	(?J)b+(?<n>a)?+(?<n>)\k<n>
+C1		abc	(?J)b+(?<n>a*+)(?<n>c?)\k<n>
+C1		abc	b+(?:(a?+)|c)\1
+C1		abc	(?:c(a?)|b+)*\1
+C2		abc	(?>b*)(a*+)\1
+C2		abc	b*+(?>a*)(?>(c?))\1
+C2		abc	(?>(?>a*)*)b
+C2		abc	(?>(?>a+)+)b?
+C2		abc	(?>a*+)a
+C2		abc	(?>a*?)b
+C2		abc	(?>(?:ab){2}?)c?
+C2		abc	(?>(?:a|b){1,2}+)c?a
+C3		abc	(?:(a)|bc){1,3}\1
+C3		abc	(?:(a)b|(c)b)+(?:b|\1)
+C3		abc	(?:c(?:(a)b|bc)+)+\1
+C3		abc	(?:(a)|(b)c){2,3}(?:c|a)
+C3		abc	((?:(a)|bc)+)c?(?1)?
+C3		abc	(?:(?:(a)|bc)+b)+\1?
+C4		abc	(?:a+b|ca+b)c
+C4		abc	(?:ba+|ca+)a
+C4		abc	(?:ab+|ac+|a)b
+C4		abc	(?:a|b|ab)+c
+C4	u	aéè	(?:aé+|aè+)é

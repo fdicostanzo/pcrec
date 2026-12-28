@@ -1,0 +1,23 @@
+DONE seed=300 prof=-1 plant=0 patterns=54046 refused=744 unparse-skip=0 pcre2-refused=0 unmarked=28976 marked=24328 cells=40871111 matched=14585536 giveup=195 MARK-wrong=0 PRE-wrong=0
+DONE seed=300 prof=-1 plant=1 patterns=51460 refused=720 unparse-skip=0 pcre2-refused=1 unmarked=25759 marked=24983 cells=41176644 matched=14787232 giveup=202 MARK-wrong=128 PRE-wrong=0
+DONE seed=300 prof=-1 plant=2 patterns=56971 refused=737 unparse-skip=0 pcre2-refused=3 unmarked=29595 marked=26641 cells=44423777 matched=15784623 giveup=236 MARK-wrong=76 PRE-wrong=0
+DONE seed=300 prof=-1 plant=3 patterns=51934 refused=704 unparse-skip=0 pcre2-refused=2 unmarked=27631 marked=23601 cells=39539460 matched=14076076 giveup=199 MARK-wrong=3 PRE-wrong=0
+DONE seed=300 prof=-1 plant=4 patterns=58632 refused=791 unparse-skip=0 pcre2-refused=0 unmarked=29824 marked=28019 cells=45240358 matched=16118006 giveup=265 MARK-wrong=883 PRE-wrong=0
+DONE seed=300 prof=-1 plant=5 patterns=53716 refused=703 unparse-skip=0 pcre2-refused=1 unmarked=28633 marked=24382 cells=40923197 matched=14573916 giveup=223 MARK-wrong=3 PRE-wrong=0
+DONE seed=300 prof=-1 plant=6 patterns=53058 refused=713 unparse-skip=0 pcre2-refused=1 unmarked=24337 marked=28010 cells=45396789 matched=16255877 giveup=262 MARK-wrong=119 PRE-wrong=0
+DONE seed=300 prof=-1 plant=7 patterns=58314 refused=785 unparse-skip=0 pcre2-refused=2 unmarked=30055 marked=27476 cells=45674726 matched=16240957 giveup=242 MARK-wrong=192 PRE-wrong=0
+DONE seed=300 prof=-1 plant=8 patterns=55173 refused=757 unparse-skip=0 pcre2-refused=0 unmarked=29553 marked=24865 cells=41774194 matched=14904685 giveup=199 MARK-wrong=0 PRE-wrong=0
+DONE seed=300 prof=-1 plant=9 patterns=54899 refused=756 unparse-skip=0 pcre2-refused=0 unmarked=29353 marked=24792 cells=41531974 matched=14825938 giveup=236 MARK-wrong=5 PRE-wrong=0
+DONE seed=300 prof=-1 plant=10 patterns=55691 refused=765 unparse-skip=0 pcre2-refused=0 unmarked=29808 marked=25120 cells=42187533 matched=15075391 giveup=218 MARK-wrong=9 PRE-wrong=0
+DONE seed=300 prof=-1 plant=11 patterns=56213 refused=725 unparse-skip=0 pcre2-refused=0 unmarked=29808 marked=25682 cells=42886955 matched=15318436 giveup=240 MARK-wrong=65 PRE-wrong=0
+DONE seed=300 prof=-1 plant=12 patterns=55313 refused=746 unparse-skip=0 pcre2-refused=0 unmarked=29597 marked=24972 cells=41994045 matched=14960896 giveup=199 MARK-wrong=11 PRE-wrong=0
+DONE seed=300 prof=-1 plant=13 patterns=55022 refused=751 unparse-skip=0 pcre2-refused=0 unmarked=29452 marked=24821 cells=41710150 matched=14894634 giveup=199 MARK-wrong=0 PRE-wrong=0
+DONE seed=300 prof=-1 plant=14 patterns=55853 refused=763 unparse-skip=0 pcre2-refused=1 unmarked=29895 marked=25197 cells=42333807 matched=15109907 giveup=203 MARK-wrong=2 PRE-wrong=0
+DONE seed=300 prof=-1 plant=15 patterns=54811 refused=744 unparse-skip=0 pcre2-refused=0 unmarked=29448 marked=24621 cells=41376420 matched=14822956 giveup=207 MARK-wrong=2 PRE-wrong=0
+DONE seed=300 prof=-1 plant=16 patterns=53393 refused=675 unparse-skip=0 pcre2-refused=2 unmarked=29323 marked=23397 cells=39452964 matched=14389253 giveup=209 MARK-wrong=0 PRE-wrong=224
+DONE seed=300 prof=-1 plant=17 patterns=56116 refused=725 unparse-skip=0 pcre2-refused=3 unmarked=29291 marked=26102 cells=43561399 matched=15450324 giveup=226 MARK-wrong=71 PRE-wrong=0
+DONE seed=300 prof=-1 plant=18 patterns=50248 refused=684 unparse-skip=0 pcre2-refused=0 unmarked=26741 marked=22825 cells=38272916 matched=13678382 giveup=169 MARK-wrong=8 PRE-wrong=0
+DONE seed=300 prof=-1 plant=19 patterns=51633 refused=702 unparse-skip=0 pcre2-refused=0 unmarked=27551 marked=23382 cells=39253896 matched=14032748 giveup=190 MARK-wrong=20 PRE-wrong=0
+DONE seed=300 prof=-1 plant=24 patterns=51595 refused=662 unparse-skip=0 pcre2-refused=1 unmarked=27161 marked=23774 cells=39562257 matched=14211987 giveup=250 MARK-wrong=109 PRE-wrong=0
+DONE seed=300 prof=-1 plant=25 patterns=51550 refused=673 unparse-skip=0 pcre2-refused=0 unmarked=27119 marked=23760 cells=39387823 matched=13925129 giveup=205 MARK-wrong=186 PRE-wrong=0
+ENDED
