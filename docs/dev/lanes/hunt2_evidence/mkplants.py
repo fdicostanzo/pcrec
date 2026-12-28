@@ -67,3 +67,10 @@ ed(P, ('if (f->a->u.bref.caseless) bref_fold(', 'if (f->a->u.bref.caseless && hu
 # 27 a call's return does not put back the caller's loop counters
 ed(V, ('+ (a->mark - b->mark) + 3 * (a->rev - b->rev) + (a->ctr - b->ctr)', '+ (a->mark - b->mark) + 3 * (a->rev - b->rev) + (hunt_plant == 27 ? 0 : a->ctr - b->ctr)'),
       ('vm_w_range(v, &w, vm_slot_ctr(v, before[j].ctr),', 'if (hunt_plant != 27) vm_w_range(v, &w, vm_slot_ctr(v, before[j].ctr),'))
+# --- added later
+# 28 the DFA's counted run is one pass too long; 29 the run's accept is lost where its bound is reached
+D = 'src/gen/emit_dfa.c'
+ed(D, ('int span = st->scan_span, nx = st->scan_next;', 'int span = st->scan_span + (hunt_plant == 28 && st->scan_span > 1), nx = st->scan_next;'),
+      ('    if (acc && !facc)\n        acc_record_const(c, f, dfa_fragf(f->cx, "%s        ", ind), f->dir->scan_back,', '    if (acc && !facc && hunt_plant != 29)\n        acc_record_const(c, f, dfa_fragf(f->cx, "%s        ", ind), f->dir->scan_back,'))
+# 30 the backward rung's trail is priced one pass of the body short (find K276's class, for a greedy loop too)
+first(V, 'Capture writes inside the body are SUPPRESSED on this rung', '(long long)a->u.rep.rmax * periter;', '(long long)(a->u.rep.rmax - (hunt_plant == 30)) * periter;')
