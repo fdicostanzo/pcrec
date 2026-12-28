@@ -8,7 +8,7 @@ Raw numbers: `hunt2_evidence/results.txt`. The assumptions, one row each: `hunt2
 - **One fault, K276 (working name): a false give-up, not a wrong match.** With default switches, `(?:(?:((b)(b)a)|(c)){1}){1,3}?[a-c]d` on
   `bbabbaccd` (9 characters) returns `PCREC_ERR_FRAMES`; libpcre2 and Python match 0 to 9.
 - **No wrong match and no wrong capture** in 259,613 random patterns (113.7 million answers compared with libpcre2 10.46, 22.2 million of
-  them on a text that matches), nor in the hand-written patterns. Seven answers differed, on five patterns; all are libpcre2's own bug U1.
+  them on a text that matches), nor in the hand-written patterns. Seven answers differed, on four patterns; all are libpcre2's own bug U1.
 - **One crash inside libpcre2's JIT**, without pcrec: `(\1.*|\w){3,}+` on `aac`. For the upstream list.
 
 ## K276
@@ -18,20 +18,21 @@ Raw numbers: `hunt2_evidence/results.txt`. The assumptions, one row each: `hunt2
 - **Cause.** The backward rung's price, `src/gen/emit_vm.c:2907` to `:2929`, counts the forward scan's passes, at most `rmax` of them. A lazy
   loop runs the body AGAIN for each step up when what follows fails, and those writes are not counted.
 - **Cause tested, in a scratch copy.** Adding `rmax - rmin` passes for a lazy loop removed every give-up in the 11 patterns then in
-  `k276.gen.py`, with the trail compaction on and off. Without it, three texts of one pattern failed in that check with compaction on.
+  `k276.gen.py`, with the trail compaction on and off. Without it, one of the 11 patterns failed in that check with compaction on (its texts are random).
   This shows the cause; it is not a reviewed fix, and I did not measure what it costs in stack.
 - **Why it is rare.** The matcher compacts its trail when full, which usually finds room. The code says no price counts on that; here one did.
 - **Class.** A stamped capacity below the need. With compaction switched off, over all shapes (run n, 24,400 patterns), no other loop fell short;
   about 16,000 patterns in earlier such runs showed only this loop.
 - **Siblings to check in the fix.** Every arm of `vm_cost_rep` and `vm_hold_rep` that prices passes from `rmax` while a lazy loop can run the
-  body again. I read them and found only this one, but I did not count the sites by grep.
+  body again. I did not read every arm for this, nor count the sites by grep; the runs without compaction are
+  the only evidence that there is no second one.
 - **Avoided by** `--harness=no-revdet`, `--unroll=1` for the first witness, or `--no-captures`. `--unroll=1` is no general cure:
   `a(?:(?:(a)|(ba{1}ab)){1}b)??$` on `abaabba` fails only WITH `--no-captures --engine=vm --unroll=1`.
 - **Proposed tests:** `hunt2_evidence/k276.gen.py`, 13 patterns with greedy and unlimited controls, for `tests/lib/p2gen.py`; it parses there.
 
 ## How it was searched
 
-- **Random patterns** (`hunt_count.c`, 15 runs of about 8 to 10 minutes or less, 8 processes). Each pattern is compiled with default switches,
+- **Random patterns** (`hunt_count.c`, 15 runs of at most 10 minutes, 8 processes). Each pattern is compiled with default switches,
   with `--engine=vm`, and with three or four sets drawn from 32 others (a rule off, an unroll width, forced prefilter, DFA only). So "the rule
   off" is compared on a sample, not on every pattern as the brief asked. The hand-written patterns do run in every set.
 - Every answer is compared with libpcre2, all groups, from several start positions. 54,631 of the 259,613 patterns (21 %) were compiled at `-O2`.
@@ -40,7 +41,7 @@ Raw numbers: `hunt2_evidence/results.txt`. The assumptions, one row each: `hunt2
 - The mix reaches the backward rung and the counter loop in only a few percent of patterns. Three more runs therefore kept only patterns whose C
   changes when a rule is off: backward rung 7,338, counter loop 5,780, alternation normal form 5,630, all at `-O2`, no wrong answer.
 - **By hand:** 160 lines in `hand1.tsv` to `hand3.tsv` and 147 large counts in `bigcases.py` (63 to 65, 127 to 129, 255 to 257, nested), up to
-  22 switch sets each: nothing differs. Five lines are refused by libpcre2 or pcrec and compare nothing.
+  22 switch sets each: nothing differs. A few lines are refused by libpcre2 or by pcrec and compare nothing.
 - **Large bodies** (`ladder.py`): 9 loops over 12 to 300 branches, 8 of which pcrec lowered to unroll 1. Seven agree; two were refused by
   libpcre2 or ran out of my time limit, and compare nothing.
 - **Spellings of a count** (`accept.py`): 3,456; 96 differ, 66 where libpcre2 calls 65535 copies too large and 30 on `${`, pcrec's own syntax.
@@ -63,7 +64,7 @@ I planted 30 mistakes in a scratch copy, one at a time. "Mix" is one process for
 | owed from group 1 | caseless reference not folded (its plant 8) 20; left-side test on lazy loops (its plant 13) 1 / 63 |
 
 **Weak spots.** The missing cut (K29, K214) was seen once or not at all in 100 s, so "held" says little there. The start-anchor plant never gave a
-wrong answer; pcrec's own check caught it. The full run is 100 times longer than one plant's, but I did not plant during it.
+wrong answer; pcrec's own check caught it. The runs without plants were far longer, but that does not measure their sensitivity.
 
 ## Not covered
 
