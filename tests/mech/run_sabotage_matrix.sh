@@ -643,6 +643,10 @@
 #     is a direct translation of the reply, so g2pres no longer sees
 #     a_mass_choose's in-run filter (S3012); the window family's DECIDE
 #     check does. Links the sabotaged tree's build/libpcrec.a.
+#   mfclass — added 2026-12-27 (lane r62axfix); runs tests/memfn/run_class_population.sh:
+#     the kit's deny rows (options.def, as `--list-axes` lists them) equal the
+#     keys of tests/axes/memfn_arm.py's MEMFN_CLASS (no compile, seconds). Its
+#     own arm: the plant moves no answer. Row: S5845.
 #   memfnd27frame — added 2026-11-13 ([MEMFN] span_pick 3.0b, lane d27fix);
 #     runs tests/memfn/d27_frame/run.sh at D27_QUICK=1: the D27 spec-first
 #     suite of the framed phase-1 ask (mf_wdecide against mf_define's and
@@ -3828,6 +3832,14 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/dfahatstruct.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/dfahatstruct.log" | grep -oE '[0-9]+')"
                 score_arm "$work/dfahatstruct.log" "$f" "dfahatstruct:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            mfclass)
+                # tests/memfn/run_class_population.sh (see the vocabulary entry above).
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/memfn/run_class_population.sh" \
+                    > "$work/mfclass.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/mfclass.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/mfclass.log" | grep -oE '[0-9]+')"
+                score_arm "$work/mfclass.log" "$f" "mfclass:${f:-ERR}fail/${p:-?}pass"
                 ;;
             candrows)
                 # [START-SET] (D148) tests/codegen/run_cand_rows.sh — the

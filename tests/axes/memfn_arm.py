@@ -409,6 +409,9 @@ def main():
     ap.add_argument("--measure", action="store_true")
     ap.add_argument("--cell", action="append", default=[])
     ap.add_argument("--subset", action="store_true")
+    ap.add_argument("--population-only", action="store_true",
+                    help="only the population check (list-axes rows == MEMFN_CLASS keys), no compile: "
+                         "tests/memfn/run_class_population.sh, `make test-memfn-rows`")
     a = ap.parse_args()
     passed, failed = 0, 0
     lines = []
@@ -443,6 +446,15 @@ def main():
         cells[(name, layer)] = shlex.split(flags)
 
     # ---- population: the section's rows == the classification's rows -------
+    if a.population_only:
+        check(set(spelling) == {k[0] for k in MEMFN_CLASS},
+              "list-axes memfn rows %s != MEMFN_CLASS rows %s -- a kit row was added or "
+              "removed with no classification (or the reverse)" %
+              (sorted(spelling), sorted({k[0] for k in MEMFN_CLASS})))
+        for ln in lines:
+            print(ln)
+        print(f"checks passed: {passed}\nchecks failed: {failed}")
+        return 1 if failed else 0
     if not a.measure:
         check(set(spelling) == {k[0] for k in MEMFN_CLASS},
               "list-axes memfn rows %s != MEMFN_CLASS rows %s -- a kit row was added or "
