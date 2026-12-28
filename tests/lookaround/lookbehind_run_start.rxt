@@ -1,0 +1,748 @@
+# tests/lookaround/lookbehind_run_start.rxt -- K277: a counted run beside a
+# lookbehind that may be left out. The reverse walk keeps the LEAST start; where
+# it collapsed the run into one edge, the state after the run accepted for the
+# lookbehind's sake (a start further right) and the run's own start was dropped.
+#
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe). Regenerate: tests/lib/p2gen.py tests/lookaround/lookbehind_run_start.gen.py
+# The last section is what tests/lookaround/k277_run_sweep.py found on the
+# compiler before the fix, one block per pattern.
+
+# the witness
+pattern (?:(?<=aaa)|)a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aaa)|)a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+# the second witness
+pattern (?:(?<=aaa)|)a{1,5}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 0 5
+m "aaaaaa" 1 6
+m "aaaaaaa" 2 7
+m "aaaaaaaa" 3 8
+m "aaaaaaaaa" 4 9
+m "baaaaaa" 2 7
+m "aabaaaaaa" 4 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 2 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aaa)|)a{1,5}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 0 5
+m "aaaaaa" 1 6
+m "aaaaaaa" 2 7
+m "aaaaaaaa" 3 8
+m "aaaaaaaaa" 4 9
+m "baaaaaa" 2 7
+m "aabaaaaaa" 4 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 2 7
+ms 3 "aaaaaaa" 3 7
+
+# two characters
+pattern (?:(?<=aa)|)a{0,2}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 1 3
+m "aaaa" 2 4
+m "aaaaa" 3 5
+m "aaaaaa" 4 6
+m "aaaaaaa" 5 7
+m "aaaaaaaa" 6 8
+m "aaaaaaaaa" 7 9
+m "baaaaaa" 5 7
+m "aabaaaaaa" 7 9
+m "aaaaaab" 7 7
+ms 1 "aaaaaaa" 5 7
+ms 3 "aaaaaaa" 5 7
+
+pattern (?:(?<=aa)|)a{0,2}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 1 3
+m "aaaa" 2 4
+m "aaaaa" 3 5
+m "aaaaaa" 4 6
+m "aaaaaaa" 5 7
+m "aaaaaaaa" 6 8
+m "aaaaaaaaa" 7 9
+m "baaaaaa" 5 7
+m "aabaaaaaa" 7 9
+m "aaaaaab" 7 7
+ms 1 "aaaaaaa" 5 7
+ms 3 "aaaaaaa" 5 7
+
+# four
+pattern (?:(?<=aaaa)|)a{1,6}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 0 5
+m "aaaaaa" 0 6
+m "aaaaaaa" 1 7
+m "aaaaaaaa" 2 8
+m "aaaaaaaaa" 3 9
+m "baaaaaa" 1 7
+m "aabaaaaaa" 3 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 1 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aaaa)|)a{1,6}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 0 5
+m "aaaaaa" 0 6
+m "aaaaaaa" 1 7
+m "aaaaaaaa" 2 8
+m "aaaaaaaaa" 3 9
+m "baaaaaa" 1 7
+m "aabaaaaaa" 3 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 1 7
+ms 3 "aaaaaaa" 3 7
+
+# five
+pattern (?:(?<=a{5})|)a{2,7}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+n "a"
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 0 5
+m "aaaaaa" 0 6
+m "aaaaaaa" 0 7
+m "aaaaaaaa" 1 8
+m "aaaaaaaaa" 2 9
+m "baaaaaa" 1 7
+m "aabaaaaaa" 3 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 1 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=a{5})|)a{2,7}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+n "a"
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 0 5
+m "aaaaaa" 0 6
+m "aaaaaaa" 0 7
+m "aaaaaaaa" 1 8
+m "aaaaaaaaa" 2 9
+m "baaaaaa" 1 7
+m "aabaaaaaa" 3 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 1 7
+ms 3 "aaaaaaa" 3 7
+
+# the empty branch first
+pattern (?:|(?<=aaa))a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:|(?<=aaa))a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+# an optional group
+pattern (?:(?<=aaa))?a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aaa))?a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+# a lazy run
+pattern (?:(?<=aaa)|)a{1,4}?$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aaa)|)a{1,4}?$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+# the very end
+pattern (?:(?<=aaa)|)a{1,4}\z
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aaa)|)a{1,4}\z
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+# a word end
+pattern (?:(?<=aaa)|)a{1,4}\b
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aaa)|)a{1,4}\b
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+# a lookahead for the end
+pattern (?:(?<=aaa)|)a{1,4}(?!a)
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 0 2
+m "aaaaaab" 2 6
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aaa)|)a{1,4}(?!a)
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 0 2
+m "aaaaaab" 2 6
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+# no end at all
+pattern (?:(?<=aaa)|)a{1,4}
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 0 4
+m "aaaaaa" 0 4
+m "aaaaaaa" 0 4
+m "aaaaaaaa" 0 4
+m "aaaaaaaaa" 0 4
+m "baaaaaa" 1 5
+m "aabaaaaaa" 0 2
+m "aaaaaab" 0 4
+ms 1 "aaaaaaa" 1 5
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aaa)|)a{1,4}
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 0 4
+m "aaaaaa" 0 4
+m "aaaaaaa" 0 4
+m "aaaaaaaa" 0 4
+m "aaaaaaaaa" 0 4
+m "baaaaaa" 1 5
+m "aabaaaaaa" 0 2
+m "aaaaaab" 0 4
+ms 1 "aaaaaaa" 1 5
+ms 3 "aaaaaaa" 3 7
+
+# a class
+pattern (?:(?<=[ab]a)|)[ab]{2,5}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+n "a"
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 0 5
+m "aaaaaa" 1 6
+m "aaaaaaa" 2 7
+m "aaaaaaaa" 3 8
+m "aaaaaaaaa" 4 9
+m "baaaaaa" 2 7
+m "aabaaaaaa" 4 9
+m "aaaaaab" 2 7
+ms 1 "aaaaaaa" 2 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=[ab]a)|)[ab]{2,5}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+n "a"
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 0 5
+m "aaaaaa" 1 6
+m "aaaaaaa" 2 7
+m "aaaaaaaa" 3 8
+m "aaaaaaaaa" 4 9
+m "baaaaaa" 2 7
+m "aabaaaaaa" 4 9
+m "aaaaaab" 2 7
+ms 1 "aaaaaaa" 2 7
+ms 3 "aaaaaaa" 3 7
+
+# a lookbehind of several widths
+pattern (?:(?<=aa|aaaa)|)a{1,5}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 0 5
+m "aaaaaa" 1 6
+m "aaaaaaa" 2 7
+m "aaaaaaaa" 3 8
+m "aaaaaaaaa" 4 9
+m "baaaaaa" 2 7
+m "aabaaaaaa" 4 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 2 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aa|aaaa)|)a{1,5}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 0 5
+m "aaaaaa" 1 6
+m "aaaaaaa" 2 7
+m "aaaaaaaa" 3 8
+m "aaaaaaaaa" 4 9
+m "baaaaaa" 2 7
+m "aabaaaaaa" 4 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 2 7
+ms 3 "aaaaaaa" 3 7
+
+# two lookbehinds
+pattern (?:(?<=aaa)|(?<=b)|)a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aaa)|(?<=b)|)a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+# a letter on the other branch
+pattern (?:(?<=aaa)|b)a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+n "a"
+n "aa"
+n "aaa"
+m "aaaa" 3 4
+m "aaaaa" 3 5
+m "aaaaaa" 3 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 4 7
+m "aabaaaaaa" 6 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aaa)|b)a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+n "a"
+n "aa"
+n "aaa"
+m "aaaa" 3 4
+m "aaaaa" 3 5
+m "aaaaaa" 3 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 4 7
+m "aabaaaaaa" 6 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+# a run after the run
+pattern (?:(?<=aaa)|)a{1,4}b?$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+m "aaaaaab" 2 7
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=aaa)|)a{1,4}b?$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+m "aaaaaab" 2 7
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+# required: always right
+pattern (?<=aaa)a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+n "a"
+n "aa"
+n "aaa"
+m "aaaa" 3 4
+m "aaaaa" 3 5
+m "aaaaaa" 3 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 4 7
+m "aabaaaaaa" 6 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?<=aaa)a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+n "a"
+n "aa"
+n "aaa"
+m "aaaa" 3 4
+m "aaaaa" 3 5
+m "aaaaaa" 3 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 4 7
+m "aabaaaaaa" 6 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+# one character: always right
+pattern (?:(?<=a)|)a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+pattern (?:(?<=a)|)a{1,4}$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "a" 0 1
+m "aa" 0 2
+m "aaa" 0 3
+m "aaaa" 0 4
+m "aaaaa" 1 5
+m "aaaaaa" 2 6
+m "aaaaaaa" 3 7
+m "aaaaaaaa" 4 8
+m "aaaaaaaaa" 5 9
+m "baaaaaa" 3 7
+m "aabaaaaaa" 5 9
+n "aaaaaab"
+ms 1 "aaaaaaa" 3 7
+ms 3 "aaaaaaa" 3 7
+
+# a negative one
+pattern (?:(?<!ab)|)b{2,4}a?$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "abbbbb" 2 6
+m "bbbbb" 1 5
+m "abbbbba" 2 7
+m "bbbbbb" 2 6
+m "abb" 1 3
+
+pattern (?:(?<!ab)|)b{2,4}a?$
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "abbbbb" 2 6
+m "bbbbb" 1 5
+m "abbbbba" 2 7
+m "bbbbbb" 2 6
+m "abb" 1 3
+
+# a find-all walk starts inside the lookbehind
+pattern (?:(?<=aa)|)a{0,3}\b
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+m "baaaa" 0 0
+ms 1 "baaaa" 2 5
+m "aaaa aaaaa" 0 0
+ms 6 "aaaa aaaaa" 7 10
+
+pattern (?:(?<=aa)|)a{0,3}\b
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+encoding utf8
+m "baaaa" 0 0
+ms 1 "baaaa" 2 5
+m "aaaa aaaaa" 0 0
+ms 6 "aaaa aaaaa" 7 10
+
+# U30: a possessive group that may be empty
+# pcre2-only
+pattern b?(?:ab)?+(?:(?<=.)|b?)b
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+oracle none U30: libpcre2 10.46 auto-possessifies the item before; asked without it
+m "b" 0 1
+m "bb" 0 2
+m "ab" 1 2
+m "abb" 0 3
+
+# U30: a possessive group that may be empty
+# pcre2-only
+pattern (?:(?=a\w\wa)|b?)(?:ab){0,4}+(?:(?<=.)|b?)b
+features lookaround,assertions,atomic-groups,modifiers,quoting,classes
+oracle none U30: libpcre2 10.46 auto-possessifies the item before; asked without it
+m "b" 0 1
+m "bb" 0 2
+m "ab" 1 2
+m "abb" 0 3
+
