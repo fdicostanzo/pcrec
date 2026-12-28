@@ -1,0 +1,51 @@
+a\b{0,3}b	ab	a b
+a\b*b	ab
+^{2}a	a
+a${3}	a	a\n
+a\K{2}b	ab
+a\K*b	ab
+\G{2}a	aa	aa@1
+(?:a|ab){1}+c	abc	ac
+(?:a|ab){1,1}+c	abc	ac
+(?:a|ab){1}c	abc	ac
+(?:a|ab){0}+c	abc	ac
+(?:a|ab){0,1}+c	abc	ac
+(?:a|ab){2}+c	aabc	abac	ababc
+(a|ab){1}+c	abc	ac
+(?:a){,3}b	aaaab
+a{,3}b	aaaab
+a{ 1, 3 }b	aaaab
+a{3,}b	aab	aaaab
+x(?!a{3}b).{2,9}(y)	xaaby	xaaaby	xaay	xaaaay
+x(?!(?:a|bc){3}d)[a-d]{2,9}(y)	xaabcdy	xaady	xabcdy	xbcbcdy
+(?<!a{3})b{2,9}(c)	aabbc	aaabbc	aaabbbc
+(?<!(?:a|b){3})c{2,9}(d)	abccd	abaccd	abacccd
+(a(?1)?b){3}	ababab	aabbabaabb	aabbabaab
+((?:a(?1)?b){2,9})	ababab	aababbab	aababababbab	ab
+((?:a(?1)?b){9})	ababababababababab	aabababababababababbabababababababab
+((?:a(?1)?b){2,9}?)c	abababc	aababbabc	aababababbabc	abc
+((?:a(?1)?b){2,9}+)c	abababc	aababbabc	aababababbabc	abc
+(?:(a)|b){9}\1	bbbbbabbba	bbbbbbbbbb	abbbbbbbba
+(?:(a)|(b)|c){9,}\1\2	abcccccccab	ccccccabcccab	cccccccccc
+(?:(a)|b\1){2,9}	aba	abababa	ba	bab	abba
+(?:(a)|b\1){9}	ababababa	abaababaab
+(?:a\K|b){9}	aabbabbab
+(?:(?=(a+))a){9}\1	aaaaaaaaaaaaa	aaaaaaaaaa
+(?:(?=(a|b))[ab]){2,9}\1	abab	abb	aabb
+(?:a|(b)){3}+\1	aba	abb	baab
+(?:(\w)|-){9}?\1	-a-------a	a--------a
+^(?:(a)|b|(?=(c))){3,}\2	abcc	bcc	cc
+^(?:|a){9}b	aab	aaaaaaaaab	aaaaaaaaaab	b
+^(?:|a){9,}b	aab	aaaaaaaaab	aaaaaaaaaaab	b
+^(?:|(a)){9,}b	aab	aaaaaaaaab	aaaaaaaaaaab	b
+^(?:|(a)){2,}?b	aab	aaaaaaaaab	aaaaaaaaaaab	b
+^(?:(a)|()){2,}b	aab	aaaaaaaaab	b	ab
+^(?:(a)|()){2,}+b	aab	aaaaaaaaab	b	ab
+^(?:()|(a)){2,}+b	aab	aaaaaaaaab	b	ab
+^(?:()|(a)){9}b	aab	aaaaaaaaab	b	ab
+^(?:()|(a)){9}+b	aab	aaaaaaaaab	b	ab
+^(?:()|(a)){2,9}+b	aab	aaaaaaaaab	b	ab
+^(?:()|(a)){0,9}?b	aab	aaaaaaaaab	b	ab
+^(?:(?:a|b?){3}){3}c	abababc	aababababac	bbbbbbbbbbc
+^(?:(a|b?){3}\1){3}c	abababc	aababababac	bbbbbbbbbbc	aac
+^((a|b\2){3}){3}c	abababc	aababababac	abaabaabac	aaaaaaaaac

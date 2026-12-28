@@ -137,6 +137,7 @@ static Node *g_shape(Gen *g)
     else if (c->nk < 6 && chance(30)) { Node *x = nw(N_GATE); x->t = chance(60) ? "$" : "\\b"; c->kid[c->nk++] = x; }
     return c;
 }
+static Node *cat2(Node *a, Node *b);
 /* ---- shapes aimed at one rung each ---- */
 static Node *lit(Gen *g, int i) { Node *x = nw(N_AT); At a = g->at[i % g->nat]; x->t = a.t; x->cs = a.m; return x; }
 static Node *rep(Node *x, int m, int n, int mode) { Node *r = nw(N_REP); r->m = m; r->n = n; r->mode = mode; r->kid[0] = x; r->nk = 1; return r; }
@@ -162,7 +163,7 @@ static Node *g_rev(Gen *g)
         if (whole) { b = g_group(g, b, 1); g->ncap++; }
         a->kid[a->nk++] = b;
     }
-    Node *r = nw(N_REP); g->lazy = 1; g_counts(g, r, 0); r->kid[0] = g_group(g, a, chance(20) ? (g->ncap++, 1) : 0); r->nk = 1; Node *x = r; g->reps++;
+    Node *r = nw(N_REP); g->lazy = 1; g_counts(g, r, 0); if (chance(35)) { int e = 1 + (int)rnd(3); Node *w = rep(g_group(g, a, 0), e, e, 0); a = chance(40) ? cat2(w, g_atom0(g)) : w; } r->kid[0] = g_group(g, a, chance(20) ? (g->ncap++, 1) : 0); r->nk = 1; Node *x = r; g->reps++;
     if (chance(20)) { Node *r2 = nw(N_REP); g_counts(g, r2, 1); x = g_group(g, x, 0); if (chance(40)) { Node *d = nw(N_CAT); d->kid[0] = x; d->kid[1] = g_atom0(g); d->nk = 2; x = g_group(g, d, 0); } r2->kid[0] = x; r2->nk = 1; x = r2; }
     c->kid[c->nk++] = x; return tail(g, c);
 }
@@ -199,6 +200,40 @@ static Node *gate(const char *t) { Node *x = nw(N_GATE); x->t = t; return x; }
 static Node *txt(const char *t, const char *m) { Node *x = nw(N_AT); x->t = t; x->cs = m; return x; }
 static Node *capg(Gen *g, Node *x) { x = g_group(g, x, 1); g->ncap++; return x; }
 /* one small witness-like shape per rule the wide shapes seldom reach */
+static Node *own_body(Gen *g, int d)
+{
+    Node *b = nw(N_CAT); int k = 1 + (int)rnd(2);
+    while (k--) {
+        Node *x; int w = (int)rnd(100);
+        if (w < 45 && d > 0) { x = nw(N_ALT); int nb = chance(75) ? 2 + chance(25) : 1; for (int i = 0; i < nb; i++) { Node *y = own_body(g, d - 1); if (chance(55)) y = capg(g, y); x->kid[x->nk++] = y; } x = g_group(g, x, chance(15) ? 2 : 0); }
+        else { x = chance(60) ? lit(g, (int)rnd(4)) : g_atom0(g); if (chance(35)) x = capg(g, x); }
+        if (chance(d == 1 ? 70 : 35)) { int m = (int)rnd(3), a = chance(45) ? 0 : 1 + (int)rnd(3); if (m + a == 0) a = 1; x = rep(x, m, m + a, chance(35) ? 1 : chance(20) ? 2 : 0); }
+        b->kid[b->nk++] = x;
+    }
+    return b;
+}
+/* every loop bounded, so the capacities are exact and small: the price of a loop is on trial */
+static Node *g_price(Gen *g)
+{
+    Node *c = nw(N_CAT), *x = own_body(g, 2); int m = (int)rnd(3); g->reps++;
+    c->kid[c->nk++] = rep(g_group(g, x, chance(30) ? (g->ncap++, 1) : 0), m, m + 1 + (int)rnd(chance(70) ? 4 : 10), chance(50) ? 1 : chance(12) ? 2 : 0); return tail(g, c);
+}
+/* no group: lookarounds that count, before, in and after counted loops (the DFA carries them as checkers) */
+static Node *g_chk(Gen *g)
+{
+    Node *c = nw(N_CAT), *x, *l; int parts = 2 + (int)rnd(3); g->reps++;
+    if (chance(35)) c->kid[c->nk++] = gate(chance(60) ? "^" : "\\b");
+    while (parts--) {
+        if (chance(55)) {
+            int m = (int)rnd(4), n = m + (int)rnd(chance(70) ? 4 : 10); if (!n) n = 2; Node *b = nw(N_CAT);
+            if (chance(40)) b->kid[b->nk++] = g_atom0(g); x = g_atom0(g); if (chance(30)) x = g_group(g, cat2(x, g_atom0(g)), 0); b->kid[b->nk++] = rep(x, m, chance(25) ? -1 : n, chance(25)); if (chance(50)) b->kid[b->nk++] = chance(35) ? gate("$") : g_atom0(g);
+            l = nw(N_LOOK); l->mode = (int)rnd(4); if (l->mode > 1) for (int i = 0; i < b->nk; i++) if (b->kid[i]->k == N_REP && b->kid[i]->n < 0) b->kid[i]->n = b->kid[i]->m + 2; l->kid[0] = b; l->nk = 1; x = l;
+            if (chance(40)) { x = chance(50) ? cat2(l, g_atom0(g)) : cat2(g_atom0(g), l); m = (int)rnd(3); x = rep(g_group(g, x, 0), m, chance(35) ? -1 : m + 1 + (int)rnd(8), chance(25)); }
+        } else { int m = (int)rnd(4); x = rep(g_atom0(g), m, chance(35) ? -1 : m + 1 + (int)rnd(8), chance(20)); }
+        c->kid[c->nk++] = x;
+    }
+    return c;
+}
 static Node *g_aim(Gen *g)
 {
     Node *c = nw(N_CAT), *x, *a, *b; int m, w = getenv("AIM") ? atoi(getenv("AIM")) : (int)rnd(9); g->reps++;
@@ -340,6 +375,11 @@ static int emit(Row *r, int cfg, int slot, FILE *f, uint64_t *seen, int nseen, u
     *hv = hash_c(out.c_src, px); int ret = 1;
     for (int i = 0; i < nseen; i++) if (seen[i] == *hv) ret = 2;
     if (strlen(out.c_src) > 200000) { c_big++; ret = 0; }
+    /* NOGC=1: the undo trail is never compacted, so its stamped size must hold by the price alone; only artifacts that stamp no ceiling */
+    if (ret == 1 && getenv("NOGC")) {
+        char *g = strstr((char *)out.c_src, "return cap - (margin"), *cl = strstr((char *)out.c_src, "RESUME_FRAMES 2048"); if (cl) ret = 0;
+        if (g) { char *e = strchr(g, ';'); memset(g, ' ', (size_t)(e - g)); memcpy(g, "return (size_t)-1", 17); }
+    }
     if (ret == 1) fputs(out.c_src, f);
     pcrec_output_free(&out);
     return ret;
@@ -495,7 +535,7 @@ int main(int argc, char **argv)
             g.nat = 2 + (int)rnd(3); for (int i = 0; i < g.nat; i++) g.at[i] = p->at[rnd((unsigned)na)];
             g.caps = chance(75); g.refs = g.caps && chance(45); g.calls = g.caps && chance(25); g.looks = chance(30); g.gates = chance(30); g.atomic = chance(30); g.lazy = chance(45); g.poss = chance(35);
             g.empty = chance(35); g.kr = chance(12); g.big = chance(55); g.co = wantco && chance(70); g.budget = 3 + (int)rnd(8);
-            int sh = getenv("SHAPE") ? atoi(getenv("SHAPE")) : (int)rnd(125); root = sh < 45 ? g_shape(&g) : sh < 65 ? g_alt(&g, 0) : sh < 82 ? g_rev(&g) : sh < 93 ? g_fac(&g) : sh < 100 ? g_fol(&g) : g_aim(&g); p = g.p; if (npool > 390) continue;
+            int sh = getenv("SHAPE") ? atoi(getenv("SHAPE")) : (int)rnd(158); root = sh < 45 ? g_shape(&g) : sh < 65 ? g_alt(&g, 0) : sh < 82 ? g_rev(&g) : sh < 93 ? g_fac(&g) : sh < 100 ? g_fol(&g) : sh < 125 ? g_aim(&g) : sh < 140 ? g_price(&g) : g_chk(&g); p = g.p; if (npool > 390) continue;
             Buf b; b.n = 0; b.s[0] = 0; pr_cap = 0; pr(&b, root, 0); if (npool > 390 || b.n > 180 || pr_cap > 9 || g.maxref > pr_cap || !g.reps || copies(root) > (chance(75) ? 120 : 400)) continue;
             strcpy(r->pat, b.s); r->ic = p->ic; r->utf = p->utf; r->ucp = p->ucp; r->co = strstr(b.s, "(?C") != NULL;
             if (wantco && !r->co && chance(80)) continue;
