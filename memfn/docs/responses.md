@@ -4189,3 +4189,6 @@ Branch lane/memfn-r66 @ c5e381605 (the landing commit is 2e33bb774; later commit
 - Validation: cloud test 52178011987 GREEN and mechrows 52178015315 GREEN (S5800-S5802, S617), both at 391d0caac. c5e381605 adds one doc paragraph only. Full g2 BASE vs TIP on the Mac: the same 10 host reds, none tip-only.
 - For main's landing (main merges SECOND, after R-62): the memfn floor goes to 22 (MERGE-1); the shards regenerate with --shards 120 --setup 70 --waves 4; the twin pins also move with captures repair 1 (D245), so re-pin them on the merge.
 - Owed to main (yours): re-measure the five stale zen4-grid3 libc rows, and the no-caret timing on the shapes in the R-66 notice above.
+
+## notice: R-66 WITHDRAWN (2026-12-28; D246, owner's answer to look-first-scope)
+The owner: "It's seems so specific and unnecessary. It only helps artificial cases on a particular pattern that seems unrelated." Nothing of R-66 lands, and there is no lo_kind fact. lane/memfn-r66 @ c5e381605 is kept unmerged as a record, and PR #12 is closed. The kit's `done: R-66` above stands as the record of what was built, not as a delivery. Kept from it: the population check is not R-66's (it came with R-62's fix). The timing lesson is journaled: ordinary-text figures come before an always-on look is built.
