@@ -4953,3 +4953,4 @@ never edited afterwards.
 - `hunt1_report.md`, `hunt1_assumptions.md`, `hunt1_evidence/` — the hunt for wrong answers in possessify and the readers of its marks (2026-12-28, lane hunt1, opus): none found; beside it K275 (working name), a lookaround under `+` gets one pass too few
 - `k276_report.md`, `k276_evidence/` — K276, a lazy loop on the backward walk was stamped short on the trail (2026-12-28, lane k276, opus): the cost model class table by arm, `need_check.py`, S5847, k276_lazy_trail.rxt.
 - `shown6_report.md` — the hunt's give-up patterns and the patterns mentioned since shown5 become tests (2026-12-28, lane shown6, sonnet).
+- `k277_report.md`, `k277_evidence/` — K277, a counted run's own start was dropped where the landing accepts for a pending lookbehind (2026-12-28, lane k277, opus): the class table, `k277_run_sweep.py`, S5848, lookbehind_run_start.rxt.
