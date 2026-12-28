@@ -17,6 +17,13 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K275 — OPEN (found by lane hunt1, the rule hunt, 2026-12-27; no plan row: a bug, D203) — WRONG ANSWER: an unlimited count on a lookaround is run once too few
+
+`^(?=(b\1*))+\1$` on `bbbb`: pcrec no match; libpcre2 10.46 0..4, group 1 0..4 (interpreter with and without optimizations, JIT). `{1,}` the same; `*`, `{1,2}`, `{2}`, `{2,}`, `{2,3}` agree. `--harness=no-possessify` does not cure it: no optimization rule is at fault.
+PCRE2's manual (pcre2pattern, "Assertions"): from 10.35 "an unlimited maximum repetition is changed to be one more than the minimum. For example, {3,} is treated as {3,4}". So `+` is `{1,2}`, and the second pass sees what the first captured. pcrec's loop stops after an empty pass, and every pass of a lookaround is empty.
+Shows only where a lookaround captures and reads its own capture (or a later pass can capture otherwise). Perl answers as pcrec does; PCRE2 is the reference (D26). Our contract, pattern_language.md 7.4¶6, says "required once otherwise", which is wrong too for `{2}`.
+Fix shape (class level): the parser gives an unlimited count on a lookaround the maximum min + 1, as PCRE2 does, for every spelling (`(?=`, `(?<=`, `(*pla:`, the non-atomic ones, the negative ones); no engine rule moves. Lane k275.
+
 ## K274 — OPEN (found by lane k271, 2026-12-27; no plan row: a bug, D203) — COMPILE COST: a one-pass `^` search ended by the emitted-size limit costs up to 5.3 times what ships
 
 `(?:^|x)\p{Lu}{1,34}\p{N}*,` (utf8): 29.8 G instructions against 7.6 G with `-fno-one-pass-caret`, same bytes shipped. Its machines fit every cap, and are built and written before the size is known to be too large. 32 of 400 random patterns, two encodings; none in the corpus above 1.54.
