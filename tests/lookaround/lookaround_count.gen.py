@@ -59,3 +59,13 @@ for c, p in [
     ('lookbehind backreference', r'^(a)(?<=\1)+a$'),
 ]:
     BLOCKS += both(c, p, ['', 'a', 'ab', 'ba', 'bba', 'aa', 'aab'])
+# the rule hunt's own shapes (lane hunt1, and the three-pass form shown to the owner)
+for c, p in [
+    ('only the group shows the second pass', r'(?=(b\1*))+'),
+    ('{2,} unanchored: three passes', r'(?=(b\1*)){2,}'),
+    ('{3,} is {3,4}', r'^(?=(b\1*)){3,}\1$'),
+    ('two groups, each set by its own pass', r'^(?=(?:(\2a)|(a)))+\1'),
+    ('non-atomic, no group reads another', r'^(?*(a)|(aa))+\1\2$'),
+    ('the same bounded', r'^(?*(a)|(aa)){1,2}\1\2$'),
+]:
+    BLOCKS += both(c, p, S + ['a', 'aa', 'aaa', 'aaaa'])
