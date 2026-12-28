@@ -20,7 +20,7 @@ longjmp to one setjmp, so there is no local error path).
 ## K276 — OPEN (found by lane hunt2, the rule hunt, 2026-12-28; no plan row: a bug, D203) — FALSE GIVE-UP: a lazy counted loop on the backward walk is stamped one trail entry short
 
 `(?:(?:((b)(b)a)|(c)){1}){1,3}?[a-c]d` on `bbabbaccd`: pcrec -3 (`PCREC_ERR_FRAMES`) by default and with `--engine=vm`; libpcre2 10.46 (three ways) and Python 0..9. `(?:(?:((b)(b)a)|([aA]b[aA]b)){1}){1,3}?a` on `bbabbaAbAba`: the same, right is 0..11.
-Cured by `--harness=no-revdet`, `--unroll=1`, `--no-captures`; the greedy loop and the loop without `{1}` answer right. v0.1.0-beta and v0.2.0-beta answer the first one right (run by main): a regression on main, as far as this text shows.
+Cured by `--harness=no-revdet`, `--unroll=1`, `--no-captures`; the greedy loop and the loop without `{1}` answer right. In BOTH releases (v0.1.0-beta, v0.2.0-beta: stamp 15, -3; lane k276, re-run by main). Not a regression: main's first run had put a simpler pattern to the releases.
 `RX_TRAIL_FRAMES` is 15; with 16 in the emitted C of the second witness it matches. As hunt2 reads it, not tested in src/: `vm_cost_rep`'s backward arm prices the forward scan's passes, but a LAZY loop runs its body again for each further pass, and those passes' own slot writes (the cut mark of the `{1}`) are not priced. Trail compaction hides it on most texts.
 Class: a stamped capacity below what the artifact needs (every arm of the cost model against what its emitter pushes). Lane k276.
 
