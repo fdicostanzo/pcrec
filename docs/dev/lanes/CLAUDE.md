@@ -34,3 +34,4 @@ History (not auto-injected): docs/dev/history/claude_md/docs__dev__lanes.md
 - `r64u1fix_report.md`, `r64u1fix_evidence/` — R-64 U1 fixes from code review r391 (every FIX-NOW and DOC item) and U1's two cloud reds, at 0 bytes (lane r64u1fix).
 - `r62axfix_report.md` — classified R-62's `byte-table` kit row in `MEMFN_CLASS` (DIFFER), added the population check to `make test` and sabotage S5845 (lane r62axfix).
 - `r62ident_report.md` — `byte-table` added to the identity sweep memfn arms with measured DIFFER_PINS (lane r62ident).
+- `r64u2_report.md`, `r64u2_evidence/` — R-64 unit U2 built: the walk function (`ren_fn[]`, row `walk-fn`, deny `walk-vector`), 407 byte / 120 utf8 movers, deny = base (lane r64u2).

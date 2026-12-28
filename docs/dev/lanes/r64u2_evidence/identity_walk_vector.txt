@@ -1,0 +1,18 @@
+cell off_byte stream=c-default flags=-: population=6879 refused=582 deny_differs=0 default_movers=407 floor=407 mover_not_vsite=0 floor_fail=0
+cell off_byte stream=c-vm flags=-: population=6879 refused=582 deny_differs=0 default_movers=0 floor=0 mover_not_vsite=0 floor_fail=0
+cell off_utf8 stream=c-default flags=-e utf8: population=6879 refused=508 deny_differs=0 default_movers=120 floor=120 mover_not_vsite=0 floor_fail=0
+cell off_utf8 stream=c-vm flags=-e utf8: population=6879 refused=538 deny_differs=0 default_movers=0 floor=0 mover_not_vsite=0 floor_fail=0
+cell x8664_byte stream=c-default flags=-fmemfn-simd=x86-64: population=6879 refused=582 deny_differs=0 default_movers=407 floor=407 mover_not_vsite=0 floor_fail=0
+cell x8664_byte stream=c-vm flags=-fmemfn-simd=x86-64: population=6879 refused=582 deny_differs=0 default_movers=0 floor=0 mover_not_vsite=0 floor_fail=0
+cell x8664_utf8 stream=c-default flags=-e utf8 -fmemfn-simd=x86-64: population=6879 refused=508 deny_differs=0 default_movers=120 floor=120 mover_not_vsite=0 floor_fail=0
+cell x8664_utf8 stream=c-vm flags=-e utf8 -fmemfn-simd=x86-64: population=6879 refused=538 deny_differs=0 default_movers=0 floor=0 mover_not_vsite=0 floor_fail=0
+cell v3_byte stream=c-default flags=-fmemfn-simd=x86-64-v3: population=6879 refused=582 deny_differs=0 default_movers=407 floor=407 mover_not_vsite=0 floor_fail=0
+cell v3_byte stream=c-vm flags=-fmemfn-simd=x86-64-v3: population=6879 refused=582 deny_differs=0 default_movers=0 floor=0 mover_not_vsite=0 floor_fail=0
+cell v3_utf8 stream=c-default flags=-e utf8 -fmemfn-simd=x86-64-v3: population=6879 refused=508 deny_differs=0 default_movers=120 floor=120 mover_not_vsite=0 floor_fail=0
+cell v3_utf8 stream=c-vm flags=-e utf8 -fmemfn-simd=x86-64-v3: population=6879 refused=538 deny_differs=0 default_movers=0 floor=0 mover_not_vsite=0 floor_fail=0
+cell a64_byte stream=c-default flags=-fmemfn-simd=armv8-a: population=6879 refused=582 deny_differs=0 default_movers=407 floor=407 mover_not_vsite=0 floor_fail=0
+cell a64_byte stream=c-vm flags=-fmemfn-simd=armv8-a: population=6879 refused=582 deny_differs=0 default_movers=0 floor=0 mover_not_vsite=0 floor_fail=0
+cell a64_utf8 stream=c-default flags=-e utf8 -fmemfn-simd=armv8-a: population=6879 refused=508 deny_differs=0 default_movers=120 floor=120 mover_not_vsite=0 floor_fail=0
+cell a64_utf8 stream=c-vm flags=-e utf8 -fmemfn-simd=armv8-a: population=6879 refused=538 deny_differs=0 default_movers=0 floor=0 mover_not_vsite=0 floor_fail=0
+span_vector_identity: compiled=101224 failures=0
+span_vector_identity: PASS

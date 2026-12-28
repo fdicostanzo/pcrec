@@ -1,0 +1,2 @@
+S5665-walk-vector-deny-unread	memfn/src/window_ren.c	the function slot reports no deny option for its row, so --memfn=no-walk-vector compiles the default and the walk-vector DIFFER rows witnesses must red	axesmemfn	reach:ok(2/2),axesmemfn:8fail/584pass	DETECTED
+S5665-walk-vector-deny-unread  memfn/src/window_ren.c  the function slot reports no deny option for its row, so --memfn=no-walk-vector compiles the default and the walk-vector DIFFER rows witnesses must red  axesmemfn   reach:ok(2/2),axesmemfn:8fail/584pass  DETECTED

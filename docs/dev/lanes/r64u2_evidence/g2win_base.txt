@@ -1,0 +1,5 @@
+g2_win_gen: e-find 1767: libc 1126 walk 395 hors 194 run 485 below 203 report 1321 pair 372 fn 52 hwin 164; report refused 57
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+checks passed: 22757
+checks failed: 2

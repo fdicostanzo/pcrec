@@ -1,0 +1,7 @@
+S5665-walk-vector-deny-unread	memfn/src/window_ren.c	the function slot reports no deny option for its row, so --memfn=no-walk-vector compiles the default and the walk-vector DIFFER rows witnesses must red	REACH-ONLY	reach:ok(2/2)	REACHED
+S5666-walk-call-unassigned	memfn/src/window_find.c	the walk function's call is written without assigning the cursor, so the window search tests candidates at a stop it never found	REACH-ONLY	reach:ok(1/1)	REACHED
+S5667-walk-body-from-b-walk	memfn/src/window_find.c	the walk function body is B-walk's find at a B-walk-table site, not the chosen search row's text	REACH-ONLY	reach:ok(1/1)	REACHED
+S5665-walk-vector-deny-unread  memfn/src/window_ren.c   the function slot reports no deny option for its row, so --memfn=no-walk-vector compiles the default and the walk-vector DIFFER rows witnesses must red  REACH-ONLY  reach:ok(2/2)  REACHED
+S5666-walk-call-unassigned     memfn/src/window_find.c  the walk function's call is written without assigning the cursor, so the window search tests candidates at a stop it never found                         REACH-ONLY  reach:ok(1/1)  REACHED
+S5667-walk-body-from-b-walk    memfn/src/window_find.c  the walk function body is B-walk's find at a B-walk-table site, not the chosen search row's text                                                         REACH-ONLY  reach:ok(1/1)  REACHED
+mech-reach-only: DONE rc=0 rows=3 reached=3 unreached=0 declared-unreached=0 now-reached=0 no-probe=0 other-family-skipped=0 at 4d179b18951085ae93646adbaf655f20c3d2b475

@@ -1,0 +1,18 @@
+arm_utf8.log:  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+arm_utf8.log:  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+arm_utf8.log:  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+arm_utf8.log:  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+arm_utf8.log:  population=6879 full_corpus=yes sides=ONE BINARY (identity trivial; a measurement)
+arm_utf8.log:  utf8 <base>                 c-default differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+arm_utf8.log:  utf8 --memfn=no-walk-vector c-default differ=120/120 stamp=0/0 refusal=0/0 floor=-/-
+arm_utf8.log:  utf8 <base>                 c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+arm_utf8.log:  utf8 --memfn=no-walk-vector c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+arm_byte.log:  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+arm_byte.log:  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+arm_byte.log:  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+arm_byte.log:  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+arm_byte.log:  population=6879 full_corpus=yes sides=ONE BINARY (identity trivial; a measurement)
+arm_byte.log:  byte <base>                 c-default differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+arm_byte.log:  byte --memfn=no-walk-vector c-default differ=407/407 stamp=0/0 refusal=0/0 floor=-/-
+arm_byte.log:  byte <base>                 c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+arm_byte.log:  byte --memfn=no-walk-vector c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-

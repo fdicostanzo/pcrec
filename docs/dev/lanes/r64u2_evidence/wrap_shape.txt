@@ -1,0 +1,20 @@
+== default
+wrap shape walk-vector byte: compiled=6297 movers=407 floor=1 (every 1)
+wrap shape walk-vector utf8: compiled=6371 movers=120 floor=1 (every 1)
+checks passed: 18
+checks failed: 0
+== _x86-64-v3
+wrap shape walk-vector byte: compiled=6297 movers=407 floor=407 (every 1)
+wrap shape walk-vector utf8: compiled=6371 movers=120 floor=120 (every 1)
+checks passed: 18
+checks failed: 0
+== _armv8-a
+wrap shape walk-vector byte: compiled=6297 movers=407 floor=407 (every 1)
+wrap shape walk-vector utf8: compiled=6371 movers=120 floor=120 (every 1)
+checks passed: 18
+checks failed: 0
+== _x86-64
+wrap shape walk-vector byte: compiled=6297 movers=407 floor=407 (every 1)
+wrap shape walk-vector utf8: compiled=6371 movers=120 floor=120 (every 1)
+checks passed: 18
+checks failed: 0

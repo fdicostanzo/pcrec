@@ -1,0 +1,9 @@
+memfn arm: 22 kit rows, 2 cells, 6879 distinct corpus patterns (+18 witness-only), every=1
+walk-vector            default  byte  c-default differ=  407 corpus=  407 refused=   0 of 6897  first=[b'(*UCP)(?-a)\\d', b'(*UCP)(?a)(?-aD)\\d', b'(*UCP)(?a)(?-aD)\\s']
+walk-vector            default  byte  c-vm      differ=    0 corpus=    0 refused=   0 of 6897  first=[]
+walk-vector            default  utf8  c-default differ=  120 corpus=  120 refused=   0 of 6897  first=[b'(*UCP)(?a)(?-aD)\\s', b'(*UCP)(?a)\\d', b'(*UCP)(?aD)(?^)\\d']
+walk-vector            default  utf8  c-vm      differ=    0 corpus=    0 refused=   0 of 6897  first=[]
+walk-vector            simd     byte  c-default differ=  407 corpus=  407 refused=   0 of 6897  first=[b'(*UCP)(?-a)\\d', b'(*UCP)(?a)(?-aD)\\d', b'(*UCP)(?a)(?-aD)\\s']
+walk-vector            simd     byte  c-vm      differ=    0 corpus=    0 refused=   0 of 6897  first=[]
+walk-vector            simd     utf8  c-default differ=  120 corpus=  120 refused=   0 of 6897  first=[b'(*UCP)(?a)(?-aD)\\s', b'(*UCP)(?a)\\d', b'(*UCP)(?aD)(?^)\\d']
+walk-vector            simd     utf8  c-vm      differ=    0 corpus=    0 refused=   0 of 6897  first=[]

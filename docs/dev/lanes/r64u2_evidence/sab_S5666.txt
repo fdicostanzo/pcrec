@@ -1,0 +1,6 @@
+S5666-walk-call-unassigned	memfn/src/window_find.c	the walk function's call is written without assigning the cursor, so the window search tests candidates at a stop it never found	g2win harness	reach:ok(1/1),g2win:639fail/22131pass(clean-tree-red:2),corpus:589fail/8558pass	DETECTED (not by g2win(clean-tree-red:2): the clean tree does not pass there)
+S5666-walk-call-unassigned  memfn/src/window_find.c  the walk function's call is written without assigning the cursor, so the window search tests candidates at a stop it never found  g2win harness  reach:ok(1/1),g2win:639fail/22131pass(clean-tree-red:2),corpus:589fail/8558pass  DETECTED (not by g2win(clean-tree-red:2): the clean tree does not pass there)
+*** THE CLEAN TREE DOES NOT PASS THIS ARM (no plant's red on it counts; on harness, only a case the clean tree passes): ***
+    arm	g2win	2
+    FAIL: floor default loops report: 5 < 7
+    FAIL: floor head 64 loops report: 5 < 7

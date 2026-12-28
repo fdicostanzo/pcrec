@@ -1,0 +1,8 @@
+S5667-walk-body-from-b-walk	memfn/src/window_find.c	the walk function body is B-walk's find at a B-walk-table site, not the chosen search row's text	simdfloor g2win	reach:ok(1/1),simdfloor:195fail/14pass(clean-tree-red:1),g2win:44fail/14976pass(clean-tree-red:2)	ANOMALY (no assigned arm produced a measurement: simdfloor(clean-tree-red:1):simdfloor.log g2win(clean-tree-red:2):g2win.log)
+S5667-walk-body-from-b-walk  memfn/src/window_find.c  the walk function body is B-walk's find at a B-walk-table site, not the chosen search row's text  simdfloor g2win  reach:ok(1/1),simdfloor:195fail/14pass(clean-tree-red:1),g2win:44fail/14976pass(clean-tree-red:2)  ANOMALY (no assigned arm produced a measurement: simdfloor(clean-tree-red:1):simdfloor.log g2win(clean-tree-red:2):g2win.log)
+*** THE CLEAN TREE DOES NOT PASS THIS ARM (no plant's red on it counts; on harness, only a case the clean tree passes): ***
+    arm	g2win	2
+    FAIL: floor default loops report: 5 < 7
+    FAIL: floor head 64 loops report: 5 < 7
+*** THE CLEAN TREE DOES NOT PASS THIS ARM (no plant's red on it counts; on harness, only a case the clean tree passes): ***
+    arm	simdfloor	1

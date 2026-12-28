@@ -1,0 +1,17 @@
+[emit_sweep] === REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/r64u2/base/build/pcrec vs bin:/var/tmp/pcrec-claude/scratch/r64u2/tipbin/pcrec-deny ===
+===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+-- stream: c-default --
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+-- stream: c-vm --
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+-- stream: composition --
+  population=523 both_ok(reach)=40 both_refuse=483 movers=0 asymmetric=0
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+===== REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/r64u2/base/build/pcrec  vs  bin:/var/tmp/pcrec-claude/scratch/r64u2/tipbin/pcrec-deny =====
+-- stream: c-default --
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+-- stream: c-vm --
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+-- stream: composition --
+  population=523 both_ok(reach)=40 both_refuse=483 movers=0 asymmetric=0
+emit_sweep: DONE rc=0
