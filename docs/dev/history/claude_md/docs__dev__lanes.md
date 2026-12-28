@@ -4954,3 +4954,4 @@ never edited afterwards.
 - `k276_report.md`, `k276_evidence/` — K276, a lazy loop on the backward walk was stamped short on the trail (2026-12-28, lane k276, opus): the cost model class table by arm, `need_check.py`, S5847, k276_lazy_trail.rxt.
 - `shown6_report.md` — the hunt's give-up patterns and the patterns mentioned since shown5 become tests (2026-12-28, lane shown6, sonnet).
 - `k271_report.md`, `k271_evidence/` — K271, a one-pass `^` search that gives up costs about what ships (2026-12-27, lane k271, opus): one machine of it may cost `PCREC_MAX_ONE_PASS_WORK` closure steps; 42, 41 and 23 times the switch's compile before, 1.79, 1.55 and 1.20 now, 0 movers; S5774-S5777; r408 F1-F3.
+- `caretland_report.md` — lane/k271 (the one-pass `^` search, on by default) merged with main, pins regenerated, the D3 record loss and its cause (2026-12-28, lane caretland, sonnet).
