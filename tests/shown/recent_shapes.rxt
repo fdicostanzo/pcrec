@@ -352,3 +352,72 @@ ms 1 "abababab" 2 8
 g 1 6 8
 mg "ababab ; ababab ; ababab" 3
 
+pattern (?:^|x)foo
+features all
+n "-- foo --"
+n "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"
+n "afoo"
+n ""
+m "xfoo" 0 4
+n "yfoo"
+m "yxfoo" 1 5
+n "\x0afoo"
+n "fofoo"
+m "xxfoo foo" 1 5
+n "fo"
+ns 1 "foo"
+ns 1 "xfoo"
+ms 3 "fooxfoo" 3 7
+mg "foo ; foo ; foo" 1
+
+# pcre2-only
+pattern (?:^|x)foo
+features all
+encoding utf8
+n "-- foo --"
+n "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"
+n "afoo"
+n ""
+m "xfoo" 0 4
+n "yfoo"
+m "yxfoo" 1 5
+n "\x0afoo"
+n "fofoo"
+m "xxfoo foo" 1 5
+n "fo"
+ns 1 "foo"
+ns 1 "xfoo"
+ms 3 "fooxfoo" 3 7
+mg "foo ; foo ; foo" 1
+
+# pcre2-only
+pattern (?!.xx.{2,3})((?:\1)?x{1,}){2,}+x\w\wxxxx\z
+features all
+n "xxxabxxxx"
+n "xxxabxxxx"
+n "xxab"
+n ""
+n "xxxxxxxxx"
+n "xxxxabxxxx"
+n "xabxxxx"
+n "abxxxabxxxx"
+n "xx"
+ns 4 "abcdxxxabxxxx"
+mg "xxxabxxxx ; xxxabxxxx ; xxxabxxxx" 0
+
+# pcre2-only
+pattern (?!.xx.{2,3})((?:\1)?x{1,}){2,}+x\w\wxxxx\z
+features all
+encoding utf8
+n "xxxabxxxx"
+n "xxxabxxxx"
+n "xxab"
+n ""
+n "xxxxxxxxx"
+n "xxxxabxxxx"
+n "xabxxxx"
+n "abxxxabxxxx"
+n "xx"
+ns 4 "abcdxxxabxxxx"
+mg "xxxabxxxx ; xxxabxxxx ; xxxabxxxx" 0
+
