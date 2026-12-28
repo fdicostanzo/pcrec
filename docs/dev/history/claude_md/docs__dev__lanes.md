@@ -4950,3 +4950,4 @@ never edited afterwards.
 - `k266c_report.md` — review r404's fixes to the K266 repair (2026-12-27, lane k266c, opus): the read groups come from `pcrec_bref_mark`, exact mark counts for six keeping clauses, 18 blocks in twoways.rxt, S5824/S5825/S5827 re-aimed, S5835, S5836
 - `refloop_report.md` — review r403 F3 (2026-12-27, lane refloop, opus): a loop whose body holds a reference no longer makes its groups vary (`cap_index`, possessify.c); sweep and random generator extended, S5840 to S5843
 - `k275_report.md`, `k275_evidence/` — K275, an unlimited count on a lookaround is minimum + 1 (2026-12-27, lane k275, sonnet): the libpcre2 table, the K128 bisect, S5846, lookaround_count.rxt.
+- `k276_report.md`, `k276_evidence/` — K276, a lazy loop on the backward walk was stamped short on the trail (2026-12-28, lane k276, opus): the cost model class table by arm, `need_check.py`, S5847, k276_lazy_trail.rxt.
