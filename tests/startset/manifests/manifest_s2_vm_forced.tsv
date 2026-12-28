@@ -6491,3 +6491,113 @@ tests/shown/recent_shapes.rxt:47	--features all	3c285c772b293e
 tests/shown/recent_shapes.rxt:6	--features all	283f3a5e7c78295c707b4c757d7b312c33347d5c707b4e7d2a2c
 tests/shown/recent_shapes.rxt:67	--features all --encoding=utf8	3c285c772b293e
 tests/shown/recent_shapes.rxt:87	--features all	225b5e225d2a22
+# pinregen k277 (2026-12-28): +109 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/lookbehind_run_start.rxt:1001	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129617c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:1008	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b322c367d24
+tests/lookaround/lookbehind_run_start.rxt:1015	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129293f617b332c367d2b283f216129
+tests/lookaround/lookbehind_run_start.rxt:1022	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d6161297c29617b312c367d617b302c327d5c62
+tests/lookaround/lookbehind_run_start.rxt:1030	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d61616161297c29617b332c367d617b322c347d3f7c622924
+tests/lookaround/lookbehind_run_start.rxt:1037	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616129293f617b342c357d292b613f24
+tests/lookaround/lookbehind_run_start.rxt:1044	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129293f617b302c347d62
+tests/lookaround/lookbehind_run_start.rxt:1051	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616129293f617b342c377d5c62
+tests/lookaround/lookbehind_run_start.rxt:1059	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d6161297c29617b302c347d62
+tests/lookaround/lookbehind_run_start.rxt:1067	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d6161297c29617b322c357d5c62
+tests/lookaround/lookbehind_run_start.rxt:1075	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616161297c29617b322c367d7c6229283f216129
+tests/lookaround/lookbehind_run_start.rxt:1082	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b332c387d2b24
+tests/lookaround/lookbehind_run_start.rxt:1089	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616129293f617b342c387d3f24
+tests/lookaround/lookbehind_run_start.rxt:1104	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d61616161612929617b332c387d24
+tests/lookaround/lookbehind_run_start.rxt:1111	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129293f617b312c347d2b5c62
+tests/lookaround/lookbehind_run_start.rxt:1118	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b342c377d617b302c337d24
+tests/lookaround/lookbehind_run_start.rxt:1125	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616161297c29617b332c377d3f5c7a
+tests/lookaround/lookbehind_run_start.rxt:1132	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a7c283f3c3d6161612929617b332c387d283f3a283f3c216261612e5c77297c623f29613f24
+tests/lookaround/lookbehind_run_start.rxt:1140	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b332c357d5b5e625d7b337d24
+tests/lookaround/lookbehind_run_start.rxt:1147	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b342c377d2b24
+tests/lookaround/lookbehind_run_start.rxt:1154	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d6161297c29617b332c377d3f24
+tests/lookaround/lookbehind_run_start.rxt:1162	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d2e2e297c292e7b342c397d5c7a
+tests/lookaround/lookbehind_run_start.rxt:1169	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c367d3f24
+tests/lookaround/lookbehind_run_start.rxt:1176	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616161297c29617b342c387d7c622924
+tests/lookaround/lookbehind_run_start.rxt:1183	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d5c775c77297c295c777b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:1190	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b312c367d283f216129
+tests/lookaround/lookbehind_run_start.rxt:1197	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3d5c775b61625d6129283f3a7c283f3c3d616161612929617b332c387d5c7a
+tests/lookaround/lookbehind_run_start.rxt:12	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:120	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616161297c29617b312c367d24
+tests/lookaround/lookbehind_run_start.rxt:1204	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d61616129293f617b322c367d24
+tests/lookaround/lookbehind_run_start.rxt:1226	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616161297c29617b332c347d297b312c337d5c7a
+tests/lookaround/lookbehind_run_start.rxt:1247	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a7c283f3c3d61612929617b302c357d627b302c317d3f7c622962
+tests/lookaround/lookbehind_run_start.rxt:1261	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d61616129293f617b322c357d2b7c622924
+tests/lookaround/lookbehind_run_start.rxt:1268	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b342c367d3f24
+tests/lookaround/lookbehind_run_start.rxt:1282	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616129293f617b332c377d7c6229283f216129
+tests/lookaround/lookbehind_run_start.rxt:1289	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616129617c29617b322c357d617b342c357d2b24
+tests/lookaround/lookbehind_run_start.rxt:1296	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d61612929617b312c337d283f216129
+tests/lookaround/lookbehind_run_start.rxt:1303	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d61616129293f617b342c397d5c777b337d3f24
+tests/lookaround/lookbehind_run_start.rxt:1311	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b332c347d3f283f3a283f3c3d615c7729617c2962
+tests/lookaround/lookbehind_run_start.rxt:1325	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d6161297c29617b322c357d283f3a283f3c3d6161626162297c295c5a
+tests/lookaround/lookbehind_run_start.rxt:1340	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a7c283f3c3d61612929617b312c337d617b312c347d2b5c62
+tests/lookaround/lookbehind_run_start.rxt:1355	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129617c29617b322c357d24
+tests/lookaround/lookbehind_run_start.rxt:1362	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b332c377d283f3a6162297b312c367d283f3c3d61622924
+tests/lookaround/lookbehind_run_start.rxt:137	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d61616161297c29617b312c367d24
+tests/lookaround/lookbehind_run_start.rxt:156	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d617b357d297c29617b322c377d24
+tests/lookaround/lookbehind_run_start.rxt:173	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d617b357d297c29617b322c377d24
+tests/lookaround/lookbehind_run_start.rxt:192	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:209	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a7c283f3c3d6161612929617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:228	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616129293f617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:245	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d61616129293f617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:264	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d3f24
+tests/lookaround/lookbehind_run_start.rxt:281	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d3f24
+tests/lookaround/lookbehind_run_start.rxt:29	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:300	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d5c7a
+tests/lookaround/lookbehind_run_start.rxt:317	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d5c7a
+tests/lookaround/lookbehind_run_start.rxt:336	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d5c62
+tests/lookaround/lookbehind_run_start.rxt:353	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d5c62
+tests/lookaround/lookbehind_run_start.rxt:372	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d283f216129
+tests/lookaround/lookbehind_run_start.rxt:389	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d283f216129
+tests/lookaround/lookbehind_run_start.rxt:408	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d
+tests/lookaround/lookbehind_run_start.rxt:425	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d
+tests/lookaround/lookbehind_run_start.rxt:444	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d5b61625d61297c295b61625d7b322c357d24
+tests/lookaround/lookbehind_run_start.rxt:461	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d5b61625d61297c295b61625d7b322c357d24
+tests/lookaround/lookbehind_run_start.rxt:48	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:480	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61617c61616161297c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:497	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d61617c61616161297c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:516	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c283f3c3d62297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:533	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c283f3c3d62297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:552	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c6229617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:569	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c6229617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:588	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d623f24
+tests/lookaround/lookbehind_run_start.rxt:605	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d623f24
+tests/lookaround/lookbehind_run_start.rxt:624	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3c3d61616129617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:641	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3c3d61616129617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:65	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:660	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:677	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d61297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:696	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c216162297c29627b322c347d613f24
+tests/lookaround/lookbehind_run_start.rxt:704	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c216162297c29627b322c347d613f24
+tests/lookaround/lookbehind_run_start.rxt:731	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	623f283f3a6162293f2b283f3a283f3c3d2e297c623f2962
+tests/lookaround/lookbehind_run_start.rxt:741	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3d615c775c7761297c623f29283f3a6162297b302c347d2b283f3a283f3c3d2e297c623f2962
+tests/lookaround/lookbehind_run_start.rxt:750	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f21616261615b61625d29617c29283f3a6162297b327d5c777b322c337d24
+tests/lookaround/lookbehind_run_start.rxt:766	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d61612929617b312c357d613f24
+tests/lookaround/lookbehind_run_start.rxt:773	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d5b61625d5b61625d297c295b61625d7b342c397d24
+tests/lookaround/lookbehind_run_start.rxt:780	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d61612929617b342c387d5c7a
+tests/lookaround/lookbehind_run_start.rxt:794	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129293f617b332c377d3f24
+tests/lookaround/lookbehind_run_start.rxt:808	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d6161297c29617b322c357d3f7c6229283f216129
+tests/lookaround/lookbehind_run_start.rxt:822	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b312c367d5c5a
+tests/lookaround/lookbehind_run_start.rxt:844	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a7c283f3c216261612929617b332c387d7c622924
+tests/lookaround/lookbehind_run_start.rxt:851	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b312c367d2b283f216129
+tests/lookaround/lookbehind_run_start.rxt:858	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d2e2e297c292e7b322c347d24
+tests/lookaround/lookbehind_run_start.rxt:872	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616161297c29617b322c367d7c62295c62
+tests/lookaround/lookbehind_run_start.rxt:879	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b312c337d3f283f3a6162297b317d5c7a
+tests/lookaround/lookbehind_run_start.rxt:886	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3a283f3c3d6161297c29617b322c357d3f617b312c367d2b7c6229283f216129
+tests/lookaround/lookbehind_run_start.rxt:894	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c216261297c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:901	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161616129293f617b342c387d627b312c327d5c5a
+tests/lookaround/lookbehind_run_start.rxt:908	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616161297c29617b332c377d617b332c357d2b5c7a
+tests/lookaround/lookbehind_run_start.rxt:915	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b332c387d24
+tests/lookaround/lookbehind_run_start.rxt:922	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616129617c29617b302c357d617b332c347d5c7a
+tests/lookaround/lookbehind_run_start.rxt:929	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c21626129293f617b332c357d617b342c377d5c7a
+tests/lookaround/lookbehind_run_start.rxt:936	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616129293f617b322c377d3f613f24
+tests/lookaround/lookbehind_run_start.rxt:944	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d6161297c29617b342c387d24
+tests/lookaround/lookbehind_run_start.rxt:952	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c21626161297c29617b312c367d7c622924
+tests/lookaround/lookbehind_run_start.rxt:959	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616129293f617b332c357d297b312c337d5c5a
+tests/lookaround/lookbehind_run_start.rxt:966	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d616161612929617b302c347d62
+tests/lookaround/lookbehind_run_start.rxt:973	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b342c397d5c62
+tests/lookaround/lookbehind_run_start.rxt:980	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b332c357d283f3a283f3c21615b61625d61297c623f2924
+tests/lookaround/lookbehind_run_start.rxt:987	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d61612929617b342c397d613f24
+tests/lookaround/lookbehind_run_start.rxt:994	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129293f617b312c357d3f283f3a283f3d616229293f613f24

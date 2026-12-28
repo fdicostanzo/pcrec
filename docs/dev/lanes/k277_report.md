@@ -70,7 +70,7 @@ all texts over two letters to length 9.
 | | patterns wrong | default | -fno-rev-end | vm |
 |---|---|---|---|---|
 | before | 87 | 87 | 49 | 0 |
-| after | @AFTER@ | | | |
+| after | 0 | 0 | 0 | 0 |
 
 The "before" run counted 96 / 96 / 50 / 9: nine patterns were libpcre2's fault, not ours. Eight are U30 (auto-possession before a possessive
 group), so the sweep now asks with it off. The ninth is libpcre2's JIT alone, under UTF with UCP:
