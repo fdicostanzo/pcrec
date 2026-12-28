@@ -10951,3 +10951,11 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING, his.** (1) Repair 1 lands for every DFA artifact, default ones included. (2) The new entry is a candidate of [IFACE-PUSH], not built before it.
 - **His observation the same day:** "percentages don't work as well when the individual error is close to noise". Taken as how timings are shown and judged from here on: cycles or ns a match or a byte, before and after, the noise beside them.
 - **Mine:** the entry was tried on one pattern; it is timed on the night's patterns before it is designed. The night's callers include the copying loop.
+
+## D246 — `look-first-scope`: the "look at the byte first" check is dropped (Frank, 2026-12-28, session 164)
+
+- **Context.** D243 (1) had the kit repair the library call that finds the byte it stands on, before the one-pass `^` search goes on by default. Built (kit request R-66, lane/memfn-r66 c5e381605, not on main) and timed (docs/dev/lanes/r66time_evidence/verdict_20261228.txt, docs/dev/lanes/r66why_report.md): twelve ordinary patterns together +2.4 % (noise 0.9), `(a)(b)?(c)?` 65.4 to 69.4 cycles a match; `(?:^|x)q[^;]*;(?:$|\s)` on `xqa;qqqq...` 20.1 to 8.0 cycles a byte, `(?:^|\W).*=\d(?:$|\s)` on `=a=a=a...` 11.0 to 6.2.
+- **Asked:** whether the check goes only into the new `^` search. He asked where the rule is defined and how likely it is to matter only on unusual texts; the answer: very likely, both texts are made up, 59 corpus patterns; dropping it was offered as a third choice. Verbatim: "look-first-scope: It's seems so specific and unnecessary. It only helps artificial cases on a particular pattern that seems unrelated."
+- **RULING, as main reads it:** the check is not built in, neither everywhere nor for `^` alone. R-66 is withdrawn; its branch stays unmerged.
+- **Mine:** D243's order ("the repair first, then on by default") loses its first half. That the search goes on WITHOUT the repair is put to him by itself (`caret-on-without-check`), because the two texts stay at 6.7 and 11.4 times today's work; both figures were on the page he answered in D243.
+- **For later reviews:** a repair for a listed worst case owes its count on ordinary texts BEFORE it is requested; R-66's request called the price unmeasurable on the evidence of slow texts alone.
