@@ -26,6 +26,9 @@
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
+. "$root/tests/lib/sedi.sh"
+# delete the first G2UNIT line of a part log (BSD sed has no `0,/re/` address)
+drop_first_unit() { inplace "$1" awk '!d && /^G2UNIT / { d = 1; next } 1'; }
 floors=${1:-$root/tests/memfn/row_floors.tsv}
 : "${TMPDIR:?g2_parts_selftest.sh: set TMPDIR to a scratch directory}"
 d=$(mktemp -d "$TMPDIR/g2parts.XXXXXX") || exit 2
@@ -90,7 +93,7 @@ done
 
 n=3
 fresh() { rm -rf "$d/p"; cp -r "$d/n$n" "$d/p"; }
-fresh; sed -i '0,/^G2UNIT /{//d}' "$d/p/part2.log"
+fresh; drop_first_unit "$d/p/part2.log"
 expect "plant missing: a unit's manifest line deleted" 1 "run by no part" "$d"/p/part*.log
 fresh; grep -m1 '^G2UNIT ' "$d/p/part1.log" >> "$d/p/part2.log"
 expect "plant duplicate: a unit listed by two parts" 1 "more than one part" "$d"/p/part*.log
@@ -98,7 +101,7 @@ fresh; echo "G2UNIT w2-99 3" >> "$d/p/part2.log"
 expect "plant extra: a unit the table does not list" 1 "does not list" "$d"/p/part*.log
 fresh
 u1=$(grep -m1 '^G2UNIT ' "$d/p/part1.log"); u2=$(grep -m1 '^G2UNIT ' "$d/p/part2.log")
-sed -i "0,/^G2UNIT /{//d}" "$d/p/part1.log"; sed -i "0,/^G2UNIT /{//d}" "$d/p/part2.log"
+drop_first_unit "$d/p/part1.log"; drop_first_unit "$d/p/part2.log"
 echo "$u2" >> "$d/p/part1.log"; echo "$u1" >> "$d/p/part2.log"
 expect "plant misdealt: two parts swap a unit" 1 "the rule deals it" "$d"/p/part*.log
 
@@ -106,22 +109,22 @@ expect "plant misdealt: two parts swap a unit" 1 "the rule deals it" "$d"/p/part
 read -r ft fr ff <<< "$(awk -F'\t' '!/^#/ && NF >= 4 && $4 ~ /^[0-9]+$/ && $4 > 12 {print $1, $2, $4; exit}' "$floors")"
 # the row's total is 5 (prelude) + floor + 5 (other); take 11 off part 1's share to land one under the floor
 fresh
-sed -i "s/^G2PART rowchosen-other $ft $fr .*/G2PART rowchosen-other $ft $fr $((ff - 5 - 1))/" "$d/p/part1.log"
-for k in 2 3; do sed -i "s/^G2PART rowchosen-other $ft $fr .*/G2PART rowchosen-other $ft $fr 0/" "$d/p/part$k.log"; done
+sedi "s/^G2PART rowchosen-other $ft $fr .*/G2PART rowchosen-other $ft $fr $((ff - 5 - 1))/" "$d/p/part1.log"
+for k in 2 3; do sedi "s/^G2PART rowchosen-other $ft $fr .*/G2PART rowchosen-other $ft $fr 0/" "$d/p/part$k.log"; done
 expect "plant floor: row $ft/$fr one under its g2_floor $ff, summed over the parts" 1 "(e).*$ft/$fr" "$d"/p/part*.log
 fresh
-for k in 1 2 3; do sed -i "/^G2PART rowchosen-\(prelude\|other\) $ft $fr /d" "$d/p/part$k.log"; done
+for k in 1 2 3; do sedi -E "/^G2PART rowchosen-(prelude|other) $ft $fr /d" "$d/p/part$k.log"; done
 expect "plant absent: row $ft/$fr chosen by no part" 1 "(e)" "$d"/p/part*.log
 fresh
-for k in 1 2 3; do sed -i "s/^G2PART rowchosen-\(prelude\|other\) $ft $fr .*/G2PART rowchosen-\1 $ft $fr 0/" "$d/p/part$k.log"; done
+for k in 1 2 3; do sedi -E "s/^G2PART rowchosen-(prelude|other) $ft $fr .*/G2PART rowchosen-\1 $ft $fr 0/" "$d/p/part$k.log"; done
 expect "plant zero: row $ft/$fr chosen 0 times" 1 "(b) rows never chosen" "$d"/p/part*.log
-fresh; sed -i 's/^G2PART reach_dropped .*/G2PART reach_dropped 4 3/' "$d/p/part2.log"
+fresh; sedi 's/^G2PART reach_dropped .*/G2PART reach_dropped 4 3/' "$d/p/part2.log"
 expect "plant dropped: REACH_DROPPED nonzero in a part" 1 "(a)" "$d"/p/part*.log
 fresh; echo "G2PART reach_noreach gen-x.err" >> "$d/p/part3.log"
 expect "plant noreach: a process printed no REACH line" 1 "(d)" "$d"/p/part*.log
-fresh; sed -i 's/^checks failed: 0/checks failed: 2/' "$d/p/part1.log"
+fresh; sedi 's/^checks failed: 0/checks failed: 2/' "$d/p/part1.log"
 expect "plant partfail: a part's own verdict red" 1 "reports checks failed" "$d"/p/part*.log
-fresh; sed -i "s/^G2PART rowchosen-prelude $ft $fr .*/G2PART rowchosen-prelude $ft $fr 6/" "$d/p/part2.log"
+fresh; sedi "s/^G2PART rowchosen-prelude $ft $fr .*/G2PART rowchosen-prelude $ft $fr 6/" "$d/p/part2.log"
 expect "plant prelude: the prelude's rows differ between parts" 1 "prelude generator" "$d"/p/part*.log
 
 echo "checks failed: $failed"

@@ -1,0 +1,240 @@
+D dfa patterns 4170 subjects 612845 matches 704349 patterns that matched 3240 differ from the base build 6 differ from libpcre2 129
+D vm patterns 1646 subjects 241513 matches 109478 patterns that matched 1421 differ from the base build 19 differ from libpcre2 108
+L vm patterns 546 subjects 79073 matches 36967 patterns that matched 541 differ from the base build 0 differ from libpcre2 0
+BASE D ('', b'(a{1,3}){65}') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n1170/drv', '-']' timed out after 10.0 seconds
+BASE D ('', b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:a*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/oracle', '-', '283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a2
+BASE D ('', b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:a*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/oracle', '-', '283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a2
+BASE D ('', b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:a*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/oracle', '-', '283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a2
+BASE D ('', b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:a*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/oracle', '-', '283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a2
+BASE D ('', b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:a*?)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/oracle', '-', '283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a2
+BASE D ('', b'(?:(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*(?:a*)*)*') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/oracle', '-', '283f3a283f3a612a292a283f3a612a292a283f3a612a292a283f3a612a292a283f3a612a292a283f3a612a292a283f3a612a292a283f3a612a292a283f3a612a292a2
+BASE D ('', b'^([a-zA-Z0-9._%+-]+)+@') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n1447/drv', '-']' timed out after 10.0 seconds
+BASE D ('', b'^(([a-z]+)*)+$') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n1474/drv', '-']' timed out after 10.0 seconds
+BASE D ('', b'^(\\s+)*$') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n1475/drv', '-']' timed out after 10.0 seconds
+BASE D ('', b'(?=([a-z]+)+@)a') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n2028/drv', '-']' timed out after 10.0 seconds
+BASE D ('', b'^(?=([a-z]+)+@)a') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n2029/drv', '-']' timed out after 10.0 seconds
+BASE D ('', b'^(?=([a-z]+)+@)a(?=(@))') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n3136/drv', '-']' timed out after 10.0 seconds
+BASE D ('', b'\\A(?=([a-z]+)+@)a(?=(@))') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n3137/drv', '-']' timed out after 10.0 seconds
+BASE D ('', b'\\G(?=([a-z]+)+@)a(?=(@))') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n3138/drv', '-']' timed out after 10.0 seconds
+BASE D ('', b'^(?!([a-z]+)+#)a(?=(@))') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n3139/drv', '-']' timed out after 10.0 seconds
+BASE D ('', b'(?=([a-z]+)+@)a(?=(@))') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n3140/drv', '-']' timed out after 10.0 seconds
+BASE D ('', b'(?:a+)+(?=([ab]*a)+b)(@)$(?=(\\n))') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/oracle', '-', '283f3a612b292b283f3d285b61625d2a61292b622928402924283f3d285c6e2929']' timed out after 10.0 seconds
+BASE D ('', b'^(?=([a-z]+)+%)[a-z]*zqxjzqxjeeeeeeee(?=(ee))') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n3147/drv', '-']' timed out after 10.0 seconds
+BASE D ('', b'(?=([a-z]+)+%)[a-z]*zqxjzqxjeeeeeeee(?=(ee))') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n3149/drv', '-']' timed out after 10.0 seconds
+BASE D ('u', b'^(?=([a-z]+)+\xc3\xa9)a(?=(\xc3\xa9))') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n3153/drv', 'u']' timed out after 10.0 seconds
+BASE D ('u', b'([a-z]+)+\xc3\xa9$(?=(\\n))') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n3154/drv', 'u']' timed out after 10.0 seconds
+BASE D ('', b'\\G(?!(b+)+#)a(?=(@))') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n4889/drv', '-']' timed out after 10.0 seconds
+BASE D ('u', b'\\G(?!(b+)+#)a(?=(@))') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/n4890/drv', 'u']' timed out after 10.0 seconds
+BASE D ('', b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:a*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*z|[ab]*a[ab]{13}c?d?e?f?') TimeoutExpired: Command '['/var/tmp/pcrec-pcrec/scratch/caprepb/ans/oracle', '-', '283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a2
+PCRE2 D vm ('', b'(?<=x{1,2})(?:ab|a\\Kd|ad)') match-here on b'xad': pcrec - 2,3? - -, expected - 2,3 - -
+PCRE2 D vm ('', b'(?:ab|a\\Kd|ad)') match-here on b'ad': pcrec 1,2? - -, expected 1,2 - -
+PCRE2 D vm ('', b'(?:x\\Kac|xab)') match-here on b'xac': pcrec 1,3? - - -, expected 1,3 - - -
+PCRE2 D vm ('', b'(?:a\\Kc|bc)') match-here on b'ac': pcrec 1,2? - -, expected 1,2 - -
+PCRE2 D vm ('', b'(?:bx|by|b\\Kx?|b[xy])y') match-here on b'by': pcrec 1,2? - -, expected 1,2 - -
+PCRE2 D vm ('', b'\\A(a\\Kb)+\\z') match-here on b'abab': pcrec 3,4;2,4? - - - -, expected 3,4;2,4 - - - -
+PCRE2 D vm ('', b'x\\K') match-here on b'xK': pcrec 1,1? - -, expected 1,1 - -
+PCRE2 D vm ('', b'\\Ga\\Kb') match-here on b'KGaaGabGb': pcrec - - - - - 6,7? - - - -, expected - - - - - 6,7 - - - -
+PCRE2 D vm ('', b'a\\Kb') match-here on b'baKbabaKb': pcrec - - - - 5,6? - - - - -, expected - - - - 5,6 - - - - -
+PCRE2 D vm ('', b'(a\\K)b') match-here on b'ab': pcrec 1,2;0,1? - -, expected 1,2;0,1 - -
+PCRE2 D vm ('', b'(a)\\Kb') match-here on b'ab': pcrec 1,2;0,1? - -, expected 1,2;0,1 - -
+PCRE2 D vm ('', b'(a\\Kb|c\\Kd)') match-here on b'ab': pcrec 1,2;0,2? - -, expected 1,2;0,2 - -
+PCRE2 D vm ('', b'(a\\K)+b') match-here on b'aaab': pcrec 3,4;2,3? 3,4;2,3? 3,4;2,3? - -, expected 3,4;2,3 3,4;2,3 3,4;2,3 - -
+PCRE2 D vm ('', b'(?m)^a\\Kb$') match-here on b'ab\nc': pcrec 1,2? - - - -, expected 1,2 - - - -
+PCRE2 D vm ('', b'ab\\K') match-here on b'KKbaab': pcrec - - - - 6,6? - -, expected - - - - 6,6 - -
+PCRE2 D vm ('', b'a\\K') match-here on b'aa': pcrec 1,1? 2,2? -, expected 1,1 2,2 -
+PCRE2 D vm ('', b'\\Ka\\Kb') match-here on b'KbbKbKbKbab': pcrec - - - - - - - - - 10,11? - -, expected - - - - - - - - - 10,11 - -
+PCRE2 D vm ('', b'a\\K\\Kb') match-here on b'KKabK': pcrec - - 3,4? - - -, expected - - 3,4 - - -
+PCRE2 D vm ('', b'(?:a\\K|ax)c') match-here on b'ac': pcrec 1,2? - -, expected 1,2 - -
+PCRE2 D vm ('', b'(?:ab\\K|a)b') match-here on b'abb': pcrec 2,3? - - -, expected 2,3 - - -
+PCRE2 D vm ('', b'(?:a\\K|b)c') match-here on b'ac': pcrec 1,2? - -, expected 1,2 - -
+PCRE2 D vm ('', b'(?:a\\Kb|ab\\Kc)d') match-here on b'abd': pcrec 1,3? - - -, expected 1,3 - - -
+PCRE2 D vm ('', b'a\\Kb|c') match-here on b'KabKbKc': pcrec - 2,3? - - - - 6,7 -, expected - 2,3 - - - - 6,7 -
+PCRE2 D vm ('', b'(?:a\\K)*ab') match-here on b'aaab': pcrec 2,4? 2,4? 2,4 - -, expected 2,4 2,4 2,4 - -
+PCRE2 D vm ('', b'(?:a\\K)*b') match-here on b'aaab': pcrec 3,4? 3,4? 3,4? 3,4 -, expected 3,4 3,4 3,4 3,4 -
+PCRE2 D vm ('', b'(?:a\\Kb)*c') match-here on b'ababc': pcrec 3,5? - 3,5? - 4,5 -, expected 3,5 - 3,5 - 4,5 -
+PCRE2 D vm ('', b'(?:a\\K){2,}b') match-here on b'aaab': pcrec 3,4? 3,4? - - -, expected 3,4 3,4 - - -
+PCRE2 D vm ('', b'(?:a\\K){1,3}b') match-here on b'aaaab': pcrec - 4,5? 4,5? 4,5? - -, expected - 4,5 4,5 4,5 - -
+PCRE2 D vm ('', b'(?:a\\K)?b') match-here on b'ab': pcrec 1,2? 1,2 -, expected 1,2 1,2 -
+PCRE2 D vm ('', b'(?:a\\K|b)+c') match-here on b'abc': pcrec 1,3? 1,3 - -, expected 1,3 1,3 - -
+PCRE2 D vm ('', b'ab\\Kc?') match-here on b'abab': pcrec 2,2? - 4,4? - -, expected 2,2 - 4,4 - -
+PCRE2 D vm ('', b'(a)\\K(b)') match-here on b'ab': pcrec 1,2;0,1;1,2? - -, expected 1,2;0,1;1,2 - -
+PCRE2 D vm ('', b'a\\K(b)') match-here on b'ab': pcrec 1,2;1,2? - -, expected 1,2;1,2 - -
+PCRE2 D vm ('', b'(a\\K)(b)') match-here on b'ab': pcrec 1,2;0,1;1,2? - -, expected 1,2;0,1;1,2 - -
+PCRE2 D vm ('', b'(a\\K)*b') match-here on b'aaab': pcrec 3,4;2,3? 3,4;2,3? 3,4;2,3? 3,4;~ -, expected 3,4;2,3 3,4;2,3 3,4;2,3 3,4;~ -
+PCRE2 D vm ('', b'((a)\\K|(b))c') match-here on b'ac': pcrec 1,2;0,1;0,1;~? - -, expected 1,2;0,1;0,1;~ - -
+PCRE2 D vm ('', b'a\\Kb\\Z') match-here on b'babKab': pcrec - - - - 5,6? - -, expected - - - - 5,6 - -
+PCRE2 D vm ('', b'a\\Kb$') match-here on b'ab': pcrec 1,2? - -, expected 1,2 - -
+PCRE2 D vm ('', b'a\\Kb|\\Gc') match-here on b'KKGcab': pcrec - - - 3,4 5,6? - -, expected - - - 3,4 5,6 - -
+PCRE2 D vm ('', b'(?m)^a\\Kb') match-here on b'ab': pcrec 1,2? - -, expected 1,2 - -
+PCRE2 D vm ('', b'a\\Kb(?m)$') match-here on b'ab': pcrec 1,2? - -, expected 1,2 - -
+PCRE2 D vm ('', b'a\\Kb{1,3}') match-here on b'ab,K': pcrec 1,2? - - - -, expected 1,2 - - - -
+PCRE2 D vm ('', b'[ab]*\\K[bc]+') match-here on b'cKacbcabK': pcrec 0,1 - 3,6? 3,6 5,6? 5,6 7,8? 7,8 - -, expected 0,1 - 3,6 3,6 5,6 5,6 7,8 7,8 - -
+PCRE2 D vm ('', b'(?:ab)+\\Kc') match-here on b'abc': pcrec 2,3? - - -, expected 2,3 - - -
+PCRE2 D vm ('', b'(?:a\\K){0,10}ab') match-here on b'aab': pcrec 1,3? 1,3 - -, expected 1,3 1,3 - -
+PCRE2 D vm ('', b'(?:a\\K){0,10}b') match-here on b'ab': pcrec 1,2? 1,2 -, expected 1,2 1,2 -
+PCRE2 D vm ('', b'(?:a\\Kb){0,8}c') match-here on b'abc': pcrec 1,3? - 2,3 -, expected 1,3 - 2,3 -
+PCRE2 D vm ('', b'(?>a\\Kb)c') match-here on b'abc': pcrec 1,3? - - -, expected 1,3 - - -
+PCRE2 D vm ('', b'a\\K(?>b|bc)c') match-here on b'abcc': pcrec 1,3? - - - -, expected 1,3 - - - -
+PCRE2 D vm ('', b'(?>a\\Kb|ab)c') match-here on b'abc': pcrec 1,3? - - -, expected 1,3 - - -
+PCRE2 D vm ('', b'(?>a+\\K)b') match-here on b'aaab': pcrec 3,4? 3,4? 3,4? - -, expected 3,4 3,4 3,4 - -
+PCRE2 D dfa ('', b'a?(?:b){0,4}+a') search on b'a': pcrec 0,1 -, expected - -
+PCRE2 D vm ('', b'(a?)(?>(b){0,4})a') search on b'a': pcrec 0,1;0,0;~ -, expected - -
+PCRE2 D dfa ('', b'z(?:(?:(?:(?:a{65535}){65535}){65535}){65535}){0}qqx') libpcre2: regular expression is too large at 52
+PCRE2 D dfa ('', b'(()|^){0}[b]') search on b'0b': pcrec 1,2;~;~ 1,2;~;~ -, expected - 1,2;~;~ -
+PCRE2 D dfa ('', b'(?:(?:(?:(?:a*)*)*)*)*') libpcre2: pcre2_match: error -47
+PCRE2 D dfa ('', b'(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:a*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*)*') libpcre2: pcre2_match: error -47
+PCRE2 D dfa ('', b'(?:(?:a|.*?){0,2})*') libpcre2: pcre2_match: error -47
+PCRE2 D dfa ('', b'(?:(?:a+|[a-c]??){0,2})*') libpcre2: pcre2_match: error -47
+PCRE2 D dfa ('', b'(?:(?:a+|.??){0,2})*') libpcre2: pcre2_match: error -47
+PCRE2 D dfa ('', b'(?:(?:a+|.{0,2}?){0,2})*') libpcre2: pcre2_match: error -47
+PCRE2 D vm ('', b'^a\\Kb|c$') match-here on b'abcKbKKbKb': pcrec 1,2? - - - - - - - - - -, expected 1,2 - - - - - - - - - -
+PCRE2 D vm ('', b'((a)|ab){0,4000}c') libpcre2: regular expression is too large at 17
+PCRE2 D vm ('', b'((a)|ab){4000}c') libpcre2: regular expression is too large at 15
+PCRE2 D vm ('', b'((a)|bc){0,4000}d') libpcre2: regular expression is too large at 17
+PCRE2 D vm ('', b'a\\K|b') match-here on b'a ': pcrec 1,1? - -, expected 1,1 - -
+PCRE2 D vm ('', b'a+\\Kb') match-here on b'babaKbKba': pcrec - 2,3? - - - - - - - -, expected - 2,3 - - - - - - - -
+PCRE2 D vm ('', b'x{2,5}\\K(?i:cat)') match-here on b'xxxxxcat': pcrec 5,8? 5,8? 5,8? 5,8? - - - - -, expected 5,8 5,8 5,8 5,8 - - - - -
+PCRE2 D vm ('', b'ab\\Kcd') match-here on b'KabcdKdKKcd': pcrec - 3,5? - - - - - - - - - -, expected - 3,5 - - - - - - - - - -
+PCRE2 D vm ('', b'(?<=(?:)*a)x') libpcre2: length of lookbehind assertion is not limited at 0
+PCRE2 D dfa ('', b'(?<=(?:a{30000}b{35536}){0}x)y') libpcre2: lookbehind assertion is too long at 0
+PCRE2 D vm ('u', b'(?<=\\ba{1,2})x') search on b'baax': pcrec - - - - -, expected - - - 3,4 -
+PCRE2 D vm ('', b'(?<=(?:a{0})*b)x') libpcre2: length of lookbehind assertion is not limited at 0
+PCRE2 D vm ('', b'(?<=a(?:b*){0}c)x') libpcre2: length of lookbehind assertion is not limited at 0
+PCRE2 D vm ('', b'(?<=(?:a+){0}x)y') libpcre2: length of lookbehind assertion is not limited at 0
+PCRE2 D vm ('', b'(?<=a(?:b+){0})x') libpcre2: length of lookbehind assertion is not limited at 0
+PCRE2 D vm ('', b'((?:a+){0}b)(?<=(?1))x') libpcre2: length of lookbehind assertion is not limited at 12
+PCRE2 D vm ('', b'(?<=foo)ba\\Kr') match-here on b'foobar': pcrec - - - 5,6? - - -, expected - - - 5,6 - - -
+PCRE2 D vm ('', b'(?<=foo)bar\\K') match-here on b'foobar': pcrec - - - 6,6? - - -, expected - - - 6,6 - - -
+PCRE2 D vm ('', b'([a-z]+)+qxjzqxj@eeeee$(?=(\\n))') libpcre2: pcre2_match: error -47
+PCRE2 D vm ('', b'([a-z]+)+qxjzqxj@eeeee(?=(\\n))') libpcre2: pcre2_match: error -47
+PCRE2 D vm ('', b'^(?=([a-z]+)+@)a@') match-here on b'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa': pcrec -rc-2 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, expected - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+PCRE2 D vm ('', b'^(a\\Kb)(?1)$') match-here on b'abab': pcrec 3,4;0,2? - - - -, expected 3,4;0,2 - - - -
+PCRE2 D vm ('', b'^(?(DEFINE)(?<g>a\\Kb))(?&g)$') match-here on b'ab': pcrec 1,2;~? - -, expected 1,2;~ - -
+PCRE2 D vm ('', b'^(?(DEFINE)(?<g>a\\Kb))(?=(?&g))ab$') match-here on b'ab': pcrec 1,2;~? - -, expected 1,2;~ - -
+PCRE2 D vm ('', b'^(?(DEFINE)(?<g>a\\Kb))ab(?<=(?&g))$') match-here on b'ab': pcrec 1,2;~? - -, expected 1,2;~ - -
+PCRE2 D vm ('', b'^(?:(a\\Kb)){0}(?=(?1))ab$') match-here on b'ab': pcrec 1,2;~? - -, expected 1,2;~ - -
+PCRE2 D vm ('', b'^(?(DEFINE)(?<g>b))a\\K(?=(?&g))b$') match-here on b'ab': pcrec 1,2;~? - -, expected 1,2;~ - -
+PCRE2 D vm ('', b'(?(DEFINE)(?<g>a\\Kb))(?&g)') match-here on b'xab': pcrec - 2,3;~? - -, expected - 2,3;~ - -
+PCRE2 D vm ('', b'^(?:(?<g>a\\Kb)){0}(?&g)$') match-here on b'ab': pcrec 1,2;~? - -, expected 1,2;~ - -
+PCRE2 D vm ('', b'(?=(?1))(a\\Kb)') match-here on b'ab': pcrec 1,2;0,2? - -, expected 1,2;0,2 - -
+PCRE2 D vm ('', b'(?=(?1))(a\\Kb)c') match-here on b'abc': pcrec 1,3;0,2? - - -, expected 1,3;0,2 - - -
+PCRE2 D vm ('', b'x(?=(?1))(a\\Kb)') match-here on b'xab': pcrec 2,3;1,3? - - -, expected 2,3;1,3 - - -
+PCRE2 D vm ('', b'^(?:((?:a)\\Kb)){0}(?=(?1))ab$') match-here on b'ab': pcrec 1,2;~? - -, expected 1,2;~ - -
+PCRE2 D vm ('', b'(x)\\K(\\d+)$') match-here on b'x12': pcrec 1,3;0,1;1,3? - - -, expected 1,3;0,1;1,3 - - -
+PCRE2 D vm ('', b'(?:a|(b))\\K(c)?$') match-here on b'ac': pcrec 1,2;~;1,2? - -, expected 1,2;~;1,2 - -
+PCRE2 D vm ('u', b'(?<=(?<!x)aa)b') search on b'xaab ab': pcrec - - - - - - - -, expected - - - 3,4 - - - -
+PCRE2 D vm ('u', b'(?<=(?<=x)aa)b') search on b'-- xaab --': pcrec 6,7 6,7 6,7 6,7 6,7 6,7 6,7 - - - -, expected 6,7 6,7 6,7 6,7 6,7 6,7 - - - - -
+PCRE2 D vm ('', b'(?:(?:(?:(?:(?:(?:a|b){41}){41}){41}){41}){41}){41}') libpcre2: regular expression is too large at 51
+PCRE2 D dfa ('u', b'\\p{Age=1.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{Age=2.0}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{Age=2.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{Age=5.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{Age=6.0}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{Age=6.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{Age=6.2}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{Age=8.0}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{Age=10.0}') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('u', b'\\p{Age=11.0}') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('u', b'\\p{Age=12.0}') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('u', b'\\p{Age=13.0}') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('u', b'\\p{Age=14.0}') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('u', b'\\p{Age=15.0}') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('u', b'\\p{Age=16.0}') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('u', b'\\p{Age=3.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{Age=NA}') libpcre2: unknown property after \P or \p at 10
+PCRE2 D dfa ('u', b'\\P{Age=1.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\P{Age=6.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\P{Age=16.0}') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('u', b'\\P{Age=NA}') libpcre2: unknown property after \P or \p at 10
+PCRE2 D dfa ('u', b'\\p{age:6.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{AGE=6.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'[\\p{Age=6.0}\\p{Age=6.1}]') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('u', b'[^\\p{Age=1.1}]') libpcre2: unknown property after \P or \p at 13
+PCRE2 D dfa ('u', b'\\p{Age=Unassigned}') libpcre2: unknown property after \P or \p at 18
+PCRE2 D dfa ('u', b'\\p{Age=V6_1}') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('u', b'\\p{Age=V1_1}') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('ui', b'\\p{Age=1.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('', b'\\p{Age=1.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('', b'\\p{Age=2.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('', b'\\p{Age=6.0}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('', b'\\p{Age=6.1}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{Block=Basic_Latin}') libpcre2: unknown property after \P or \p at 21
+PCRE2 D dfa ('u', b'\\p{blk=ASCII}') libpcre2: unknown property after \P or \p at 13
+PCRE2 D dfa ('u', b'\\p{Block=Latin_1_Supplement}') libpcre2: unknown property after \P or \p at 28
+PCRE2 D dfa ('u', b'\\p{blk=Latin_1_Sup}') libpcre2: unknown property after \P or \p at 19
+PCRE2 D dfa ('u', b'\\p{Block=Greek_and_Coptic}') libpcre2: unknown property after \P or \p at 26
+PCRE2 D dfa ('u', b'\\p{blk=Greek}') libpcre2: unknown property after \P or \p at 13
+PCRE2 D dfa ('u', b'\\p{Block=Cyrillic}') libpcre2: unknown property after \P or \p at 18
+PCRE2 D dfa ('u', b'\\p{blk=Cyrillic}') libpcre2: unknown property after \P or \p at 16
+PCRE2 D dfa ('u', b'\\p{Block=Hebrew}') libpcre2: unknown property after \P or \p at 16
+PCRE2 D dfa ('u', b'\\p{blk=Hebrew}') libpcre2: unknown property after \P or \p at 14
+PCRE2 D dfa ('u', b'\\p{Block=Arabic}') libpcre2: unknown property after \P or \p at 16
+PCRE2 D dfa ('u', b'\\p{blk=Arabic}') libpcre2: unknown property after \P or \p at 14
+PCRE2 D dfa ('u', b'\\p{Block=General_Punctuation}') libpcre2: unknown property after \P or \p at 29
+PCRE2 D dfa ('u', b'\\p{blk=Punctuation}') libpcre2: unknown property after \P or \p at 19
+PCRE2 D dfa ('u', b'\\p{Block=Currency_Symbols}') libpcre2: unknown property after \P or \p at 26
+PCRE2 D dfa ('u', b'\\p{blk=Currency_Symbols}') libpcre2: unknown property after \P or \p at 24
+PCRE2 D dfa ('u', b'\\p{Block=Box_Drawing}') libpcre2: unknown property after \P or \p at 21
+PCRE2 D dfa ('u', b'\\p{blk=Box_Drawing}') libpcre2: unknown property after \P or \p at 19
+PCRE2 D dfa ('u', b'\\p{Block=Dingbats}') libpcre2: unknown property after \P or \p at 18
+PCRE2 D dfa ('u', b'\\p{blk=Dingbats}') libpcre2: unknown property after \P or \p at 16
+PCRE2 D dfa ('u', b'\\p{Block=CJK_Unified_Ideographs_Extension_A}') libpcre2: unknown property after \P or \p at 44
+PCRE2 D dfa ('u', b'\\p{blk=CJK_Ext_A}') libpcre2: unknown property after \P or \p at 17
+PCRE2 D dfa ('u', b'\\p{Block=CJK_Unified_Ideographs}') libpcre2: unknown property after \P or \p at 32
+PCRE2 D dfa ('u', b'\\p{blk=CJK}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{Block=Hiragana}') libpcre2: unknown property after \P or \p at 18
+PCRE2 D dfa ('u', b'\\p{blk=Hiragana}') libpcre2: unknown property after \P or \p at 16
+PCRE2 D dfa ('u', b'\\p{Block=Katakana}') libpcre2: unknown property after \P or \p at 18
+PCRE2 D dfa ('u', b'\\p{blk=Katakana}') libpcre2: unknown property after \P or \p at 16
+PCRE2 D dfa ('u', b'\\p{Block=Hangul_Syllables}') libpcre2: unknown property after \P or \p at 26
+PCRE2 D dfa ('u', b'\\p{blk=Hangul}') libpcre2: unknown property after \P or \p at 14
+PCRE2 D dfa ('u', b'\\p{Block=Private_Use_Area}') libpcre2: unknown property after \P or \p at 26
+PCRE2 D dfa ('u', b'\\p{blk=PUA}') libpcre2: unknown property after \P or \p at 11
+PCRE2 D dfa ('u', b'\\p{Block=Variation_Selectors}') libpcre2: unknown property after \P or \p at 29
+PCRE2 D dfa ('u', b'\\p{blk=VS}') libpcre2: unknown property after \P or \p at 10
+PCRE2 D dfa ('u', b'\\p{Block=Specials}') libpcre2: unknown property after \P or \p at 18
+PCRE2 D dfa ('u', b'\\p{blk=Specials}') libpcre2: unknown property after \P or \p at 16
+PCRE2 D dfa ('u', b'\\p{Block=Mathematical_Alphanumeric_Symbols}') libpcre2: unknown property after \P or \p at 43
+PCRE2 D dfa ('u', b'\\p{blk=Math_Alphanum}') libpcre2: unknown property after \P or \p at 21
+PCRE2 D dfa ('u', b'\\p{Block=Miscellaneous_Symbols_and_Pictographs}') libpcre2: unknown property after \P or \p at 47
+PCRE2 D dfa ('u', b'\\p{blk=Misc_Pictographs}') libpcre2: unknown property after \P or \p at 24
+PCRE2 D dfa ('u', b'\\p{Block=Emoticons}') libpcre2: unknown property after \P or \p at 19
+PCRE2 D dfa ('u', b'\\p{blk=Emoticons}') libpcre2: unknown property after \P or \p at 17
+PCRE2 D dfa ('u', b'\\p{Block=Supplemental_Symbols_and_Pictographs}') libpcre2: unknown property after \P or \p at 46
+PCRE2 D dfa ('u', b'\\p{blk=Sup_Symbols_And_Pictographs}') libpcre2: unknown property after \P or \p at 35
+PCRE2 D dfa ('u', b'\\p{Block=Tags}') libpcre2: unknown property after \P or \p at 14
+PCRE2 D dfa ('u', b'\\p{blk=Tags}') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('u', b'\\p{Block=Supplementary_Private_Use_Area_A}') libpcre2: unknown property after \P or \p at 42
+PCRE2 D dfa ('u', b'\\p{blk=Sup_PUA_A}') libpcre2: unknown property after \P or \p at 17
+PCRE2 D dfa ('u', b'\\p{Block=Supplementary_Private_Use_Area_B}') libpcre2: unknown property after \P or \p at 42
+PCRE2 D dfa ('u', b'\\p{blk=Sup_PUA_B}') libpcre2: unknown property after \P or \p at 17
+PCRE2 D dfa ('u', b'\\p{Block=Greek}') libpcre2: unknown property after \P or \p at 15
+PCRE2 D dfa ('u', b'\\p{Block:Cyrillic}') libpcre2: unknown property after \P or \p at 18
+PCRE2 D dfa ('u', b'\\P{Block=Cyrillic}') libpcre2: unknown property after \P or \p at 18
+PCRE2 D dfa ('u', b'\\p{^Block=Cyrillic}') libpcre2: unknown property after \P or \p at 19
+PCRE2 D dfa ('u', b'[\\p{Block=Cyrillic}\\p{Block=Hebrew}]') libpcre2: unknown property after \P or \p at 19
+PCRE2 D dfa ('ui', b'\\p{Block=Basic_Latin}') libpcre2: unknown property after \P or \p at 21
+PCRE2 D dfa ('u', b'\\p{BLK=Greek}') libpcre2: unknown property after \P or \p at 13
+PCRE2 D dfa ('u', b'\\p{block=greek}') libpcre2: unknown property after \P or \p at 15
+PCRE2 D dfa ('u', b'\\p{Block=GREEK_AND_COPTIC}') libpcre2: unknown property after \P or \p at 26
+PCRE2 D dfa ('u', b'\\p{Block=greekandcoptic}') libpcre2: unknown property after \P or \p at 24
+PCRE2 D dfa ('u', b'\\p{Block=Greek-And-Coptic}') libpcre2: unknown property after \P or \p at 26
+PCRE2 D dfa ('u', b'\\p{Block=Greek And Coptic}') libpcre2: unknown property after \P or \p at 26
+PCRE2 D dfa ('u', b'\\p{Block=No_Block}') libpcre2: unknown property after \P or \p at 18
+PCRE2 D dfa ('u', b'\\p{blk=NB}') libpcre2: unknown property after \P or \p at 10
+PCRE2 D dfa ('', b'\\p{Block=Basic_Latin}') libpcre2: unknown property after \P or \p at 21
+PCRE2 D dfa ('', b'\\p{Block=Latin_1_Sup}') libpcre2: unknown property after \P or \p at 21
+PCRE2 D dfa ('', b'\\p{Block=Greek}') libpcre2: unknown property after \P or \p at 15
+PCRE2 D dfa ('u', b'\\p{blk:Greek_and-Coptic}') libpcre2: unknown property after \P or \p at 24
+PCRE2 D dfa ('u', b'\\p{Block=Greek_And_Coptic}') libpcre2: unknown property after \P or \p at 26
+PCRE2 D dfa ('u', b'\\P{blk=ASCII}') libpcre2: unknown property after \P or \p at 13
+PCRE2 D dfa ('u', b'\\p{^Block=Basic Latin}') libpcre2: unknown property after \P or \p at 22
+PCRE2 D dfa ('u', b'[\\p{blk=Greek}x]') libpcre2: unknown property after \P or \p at 14
+PCRE2 D dfa ('ui', b'\\p{blk=Basic_Latin}') libpcre2: unknown property after \P or \p at 19
+PCRE2 D dfa ('u', b'\\p{Block=Cyrillic}+') libpcre2: unknown property after \P or \p at 18
+PCRE2 D dfa ('u', b'\\p{Age:V10_0}') libpcre2: unknown property after \P or \p at 13
+PCRE2 D dfa ('u', b'\\p{age=Unassigned}') libpcre2: unknown property after \P or \p at 18
+PCRE2 D dfa ('u', b'[\\p{Age=2.1}\\p{Age=6.1}]') libpcre2: unknown property after \P or \p at 12
+PCRE2 D dfa ('', b'\\p{blk=Latin_1_Sup}') libpcre2: unknown property after \P or \p at 19
+PCRE2 D dfa ('', b'\\p{blk=Basic_Latin}') libpcre2: unknown property after \P or \p at 19
+PCRE2 D dfa ('', b'\\p{blk=Greek}') libpcre2: unknown property after \P or \p at 13

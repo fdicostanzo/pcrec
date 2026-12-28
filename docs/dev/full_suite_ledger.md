@@ -646,3 +646,7 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-27 merge lane/libmem2 91141e0a2 minor — tests only: the K247 loop checks go through pcrec_run --hostile (main was red on [K37], my lane/libmem). Cloud test GREEN 52109559853.
 - 2026-12-27 merge lane/shardtimes bfd9754d4 none — cloud data: mech times measured again, 120 shards; no test's content changes.
 - 2026-12-27 merge lane/memfn-r64 69c92d4f6 major — kit R-64 U1: one (form, level) table that vrun, vany and V read (refactor of a shared mechanism, D177 row 3 fires; rides the suite already due after R-62); 0 bytes of output (emit_sweep), no abi step. Branch: cloud test 52136444839 and mechrows 52124525809 GREEN; r391.
+- 2026-12-27 merge lane/caprepc 5b4de1840 (in lane/stackd27) minor — captures repair 1 (D241/D245): a DFA capture span end is stored unsigned so gcc keeps the two stores apart; emitted bytes of capture artifacts move, abi 121 unchanged (D207); r400/r402.
+- 2026-12-27 merge lane/k266 47fb6c8ef (in lane/stackd27) minor — K265 and K266 fixed in possessify (two wrong answers; K266 in all three releases); default output of patterns with nothing to read the group unchanged; r403, r404 pending at the stack build.
+- 2026-12-27 merge lane/shown4 a6b0bc0fd (in lane/stackd27) minor — tests only: the patterns shown on 2026-12-27, scripts/mentioned_patterns.py; r406 B fixes in the stack.
+- 2026-12-27 merge lane/mactools 890342ba7 (in lane/stackd27) minor — K267-K270 Mac tooling fixes; r406 A-1/A-3 fixes in the stack.

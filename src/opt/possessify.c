@@ -16,7 +16,10 @@
  *       - FIRST(X) is disjoint from FOLLOW(Q)   (the DISJOINTNESS arm)
  *
  * where "admits a unique iteration" is two conditions on the body's position
- * (Glushkov) automaton — (U1) one-unambiguous, (U2) prefix-free — and the
+ * (Glushkov) automaton — (U1) one-unambiguous, (U2) prefix-free — plus (U3),
+ * that two ways to pass a place taking nothing leave no group different that
+ * something in the pattern reads (K266, above `body_admits_unique_iteration`);
+ * and the
  * disjointness arm carries a LAZY-ONLY conjunct: a lazy `Q` additionally
  * requires that the match cannot also END at the quantifier (everything after
  * `Q`, propagated out to the end of the pattern, is non-nullable).
@@ -74,8 +77,9 @@
  *     TEXT the body can begin with (`first_eval`'s `text` reading: a zero-width item is
  *     (no bytes, nullable) — a gate is in no text, N1's
  *     `(?:((?=a))a)?b+\1b`), folded when the REFERENCE is caseless, and
- *     nullable iff some member body is. Each clause is a refutation
- *     (§3.2's table); `(*ACCEPT)` and MATCH_UNSET_BACKREF have no producer
+ *     nullable iff some member body is; a nullable one whose text a cut or
+ *     a loop sets WIDENS instead (`cap_index`, K265). Each clause is a
+ *     refutation (§3.2's table); `(*ACCEPT)` and MATCH_UNSET_BACKREF have no producer
  *     and are tripwired in tests/registry.
  *
  *   An A1 continuation that disagrees with this walk's FOLLOW is an
@@ -266,7 +270,7 @@ typedef struct {
 /* What the first `n` members of one list add up to, before any reference's
  * caseless fold. Every one of them is resolved (CF_DONE), so the sum stands;
  * the member after them was unresolved, or out of range, when it was kept. */
-typedef struct { First first; int n; } ListSum;
+typedef struct { First first; int n; bool varies; } ListSum;
 
 /* The record of node `a`, made empty on the first call. */
 static NodeRec *node_rec(Fq *q, const Ast *a)
@@ -358,35 +362,75 @@ struct PossCap {
     const Ast ***caps;      /* per number: those nodes */
     uint8_t     *state;     /* CF_* */
     First       *val;
+    bool        *varies;    /* per number: set by a cut or a loop, below */
     int          depth;     /* group resolutions in progress */
 };
 
+/* [K265] A GROUP WHOSE TEXT VARIES (`PossCap.varies`): can a reference to it
+ * match empty where a loop gives back, and not where the loop ended?
+ *
+ * Row 3 lets a greedy loop keep all it took although the rest of the pattern
+ * may be empty. Where the loop could give back, the next character is one the
+ * rest cannot begin with, so the rest can only match there by taking nothing.
+ * The proof then needs: IF THE REST CAN TAKE NOTHING THERE, IT CAN TAKE
+ * NOTHING AT THE LOOP'S END TOO. That holds of an item that is empty by
+ * itself (`k*`), and retrying finds the empty way. A reference is empty only
+ * while its group's text is, and two things can fix that text at another
+ * value at the loop's end:
+ *   - a CUT around the group or inside it, which gives up the group's empty
+ *     way: `b+(k*+)\1` on "bbk" is (0,1), and `b+` keeping both b's leaves the
+ *     group `k` and `\1` nothing to match. A reference inside the same cut is
+ *     no safer, since a loop around it can come back to the reference with
+ *     the group fixed: `(?:cb+|(?>(?:\1|k)(k*))){4}` on "kcbbk" is (0,3);
+ *   - a LOOP around the group, which may be the very loop that gives back:
+ *     its last pass sets the group. `(?:b(c?)k)+\1` on "bkbck" is (0,2).
+ *     A loop of one fixed count never gives back.
+ * Such a reference has no FIRST this fold can use, and widens as it does with
+ * the arm denied. It is asked of a NULLABLE reference only: any other must take
+ * a character, which the disjointness test sees. One member that varies is
+ * enough, nullable or not, because the first SET one is read:
+ * `(?J)b+(?<n>k)?+(?<n>)\k<n>`. */
+
 /* Counts (`fill` false) or records (`fill` true) every A_CAP under `a` by
- * number. A whole-tree walk: it does not follow a call's back edge, and it
- * is iterative on the spine (atomic.c:22-36). */
-static void cap_index(PossCap *F, const Ast *a, bool fill)
+ * number, and whether its text VARIES (above): `a` is under a cut or a loop
+ * that can give back (`under`), or a cut is inside the group. Returns whether
+ * `a` holds a cut. A whole-tree walk: it does not follow a call's back edge,
+ * and it is iterative on the spine (atomic.c:22-36). */
+static bool cap_index(PossCap *F, const Ast *a, bool fill, bool under)
 {
+    bool cut = false;
     while (a) {
         switch (a->k) {
         case A_CAP: {
             int no = a->u.cap.no;
+            const bool in = cap_index(F, a->l, fill, under);
             if (no >= 1 && no <= F->ncap) {
                 if (fill) F->caps[no][F->cnt[no]] = a;
                 F->cnt[no]++;
+                if (under || in) F->varies[no] = true;
             }
-            a = a->l;
-            continue;
+            return cut || in;
         }
         case A_CAT: case A_ALT:
-            cap_index(F, a->r, fill);
+            cut = cap_index(F, a->r, fill, under) || cut;
             a = a->l;
             continue;
-        case A_REP: case A_ATOMIC: case A_LOOK:
+        case A_REP:
+            under = under || a->u.rep.rmin != a->u.rep.rmax;
+            a = a->l;
+            continue;
+        case A_ATOMIC:
+            cut = under = true;
+            a = a->l;
+            continue;
+        /* A reference past a lookaround widens by the lookaround alone, and a
+         * loop's body that holds one has no position automaton. */
+        case A_LOOK:
             a = a->l;
             continue;
         /* [CLS-TREE] S3: made by the encoding lowering, below this pass. */
         case A_WCLASS:
-            return;
+            return cut;
         case A_CLASS: case A_EMPTY: case A_EOL:
         case A_CTX: case A_GSTART: case A_KRESET: case A_BREF:
         case A_VAR:
@@ -394,14 +438,16 @@ static void cap_index(PossCap *F, const Ast *a, bool fill)
         /* a call's body is the AST's back edge; its A_CAP is visited at its
          * own lexical position */
         case A_CALL:
-            return;
+            return cut;
+        /* Never beside a reference: an `&` pattern has no VM artifact. */
         case A_BOOL:
-            PCREC_FILTER_EACH(f, a) cap_index(F, f->body, fill);
+            PCREC_FILTER_EACH(f, a) cap_index(F, f->body, fill, under);
             a = a->l;
             continue;
         }
-        return;
+        return cut;
     }
+    return cut;
 }
 
 /* Builds the capture fact for `root`: two index walks (count, then fill). */
@@ -414,14 +460,15 @@ static PossCap *cap_build(Ctx *cx, const Ast *root)
     F->caps  = pcrec_arena_alloc(&cx->arena, n * sizeof *F->caps);
     F->state = pcrec_arena_alloc(&cx->arena, n * sizeof *F->state);
     F->val   = pcrec_arena_alloc(&cx->arena, n * sizeof *F->val);
-    cap_index(F, root, false);
+    F->varies = pcrec_arena_alloc(&cx->arena, n * sizeof *F->varies);
+    cap_index(F, root, false, false);
     for (size_t g = 0; g < n; g++) {
         if (F->cnt[g])
             F->caps[g] = pcrec_arena_alloc(&cx->arena,
                                            (size_t)F->cnt[g] * sizeof **F->caps);
         F->cnt[g] = 0;
     }
-    cap_index(F, root, true);
+    cap_index(F, root, true, false);
     return F;
 }
 
@@ -474,6 +521,7 @@ struct FqFrame {
     int        i;       /* BREF: next member of refs[]; CAPG: next A_CAP */
     int        g;       /* CAPG: the group being resolved */
     uint8_t    kind;    /* FK_* */
+    bool       varies;  /* BREF: a member read so far does (`PossCap`) */
     bool       text;    /* CAT/ALT: the reading the node was entered with */
     bool       head;    /* CAT/ALT: the value due is the spine's head's */
 };
@@ -499,6 +547,7 @@ static FqFrame *fq_push(Fq *q, unsigned kind, const Ast *a, bool text,
     f->kind = (uint8_t)kind;
     f->text = text;
     f->head = false;
+    f->varies = false;
     return f;
 }
 
@@ -622,7 +671,11 @@ static First fst_leaf(Fq *q, const Ast *a)
      * allowed to be wrong in. Note the arm does not read the body: a body that
      * cannot match makes the assertion FAIL rather than making it narrower,
      * and "0xff plus nullable" already dominates whatever the body would
-     * contribute. */
+     * contribute.
+     *
+     * [K265] `cap_index` does not count a group inside a lookaround (a cut
+     * as it is), safe only while this arm widens: a narrower answer here
+     * must count it. */
     case A_LOOK:
         return fst_row(a);
     /* [DD-14] A SUBROUTINE CALL WIDENS TO EVERY BYTE AND IS NULLABLE — the
@@ -652,7 +705,11 @@ static First fst_leaf(Fq *q, const Ast *a)
      * IT DOES NOT READ `u.call.body`: 0xff-plus-nullable already dominates
      * anything the callee could contribute, and following the back edge in a
      * function that recurses on `A_CAT`/`A_ALT` with no visited set is design
-     * §4.4's hang. */
+     * §4.4's hang.
+     *
+     * [K265] Nor does `cap_index` count a group set through a call, safe only
+     * while this arm widens: a callee's exact FIRST must come with that
+     * count, or `b+((?2))\1(?(DEFINE)(k*+))` is wrong. */
     case A_CALL:
         return fst_row(a);
     case A_EMPTY:
@@ -800,7 +857,7 @@ static void list_keep(Fq *q, const FqFrame *f)
     void **c = pcrec_keymap_at(ar, &q->list, (uintptr_t)f->a->u.bref.refs);
     if (!*c) *c = pcrec_arena_alloc(ar, sizeof(ListSum));
     ListSum *s = *c;
-    if (f->i > s->n) *s = (ListSum){ f->acc, f->i };
+    if (f->i > s->n) *s = (ListSum){ f->acc, f->i, f->varies };
 }
 
 /* The fold itself: FIRST of `a` read as a POSITION (`text` false, `first_of`)
@@ -906,6 +963,7 @@ refs:
     if (f->i == 0 && f->a->u.bref.nrefs > 1) {   /* a name's references share its list */
         const ListSum *known = pcrec_keymap_get(&q->list, (uintptr_t)f->a->u.bref.refs);
         if (known) { f->acc = known->first; f->i = known->n; }
+        if (known) f->varies = known->varies;
     }
     while (f->i < f->a->u.bref.nrefs) {
         int g = f->a->u.bref.refs[f->i];
@@ -913,6 +971,7 @@ refs:
         if (g < 1 || g > F->ncap) goto widen;
         if (F->state[g] == CF_DONE) {
             fst_union(&f->acc, &F->val[g]);
+            f->varies = f->varies || F->varies[g];
             f->i++;
             continue;
         }
@@ -926,13 +985,15 @@ refs:
     }
     /* Every member resolved, so the sum is final: kept for the next reference
      * to the name, then closed under this one's caseless fold. */
+    if (f->acc.nullable && f->varies) goto widen;
     list_keep(q, f);
     if (f->a->u.bref.caseless) bref_fold(q->cx, f->a->u.bref.ucp, f->acc.f);
     q->b_used = true;
     v = f->acc;
     goto done;
 widen:
-    /* A member in progress, past the depth bound, or out of range: the
+    /* A member in progress, past the depth bound, or out of range, or an
+     * empty text that a cut or a loop may have changed ([K265]): the
      * reference widens (fst_leaf's answer), the members resolved before it
      * keep their memo and their sum. */
     list_keep(q, f);
@@ -954,6 +1015,7 @@ group:
     F->state[f->g] = CF_DONE;
     q->sp--;
     fst_union(&q->stk[q->sp - 1].acc, &f->acc);   /* `f` is still intact */
+    q->stk[q->sp - 1].varies |= F->varies[f->g];
     q->stk[q->sp - 1].i++;
     goto refs;
 
@@ -1030,6 +1092,35 @@ static First first_of(Fq *q, const Ast *a)
  * position has an outgoing edge, so no proper prefix of an iteration is
  * itself a complete iteration.
  *
+ * (U3) THE POSITIONS DO NOT SEE A WAY THAT TAKES NOTHING (K266). Under (U1) an
+ * iteration's text fixes the positions it passes, and nothing more: an item
+ * that can be passed empty in two ways reads the same letters in both, and a
+ * group inside it can come out set in one and as it was in the other.
+ * `(?:b(?:|())k){2}\1` on "bkbk" is (0,4) by the second way, where the first
+ * leaves \1 unset. Such an item is one of two shapes, and no other shape gives
+ * two ways, because a second path to the same positions links them twice,
+ * which reads as a conflict:
+ *   - an alternation with two branches that can be empty: `(?:()|)`;
+ *   - a quantifier over a body that can be empty, unless its count is {1}: it
+ *     is skipped or entered, or one more pass is made or not: `(c?)??`,
+ *     `(c?)*`. At a fixed count too: `(c?){2}` on "c" leaves the group empty
+ *     when the first pass takes the letter and "c" when the second does.
+ * `(?:|\K)` is two empty ways as well, which differ in the reported start and
+ * not in a group: nothing in a pattern reads that start (a callout is shown the
+ * attempt's), so it is not asked; a construct that read it would have to be.
+ * The ways leave a group different only if one of them SETS it while taking
+ * nothing (`GkParts.empty_sets`); a group set by taking text is set alike.
+ *
+ * WHO CAN TELL. Only what READS a group: a reference or a callout, wherever
+ * it stands, since the loop is kept or not for every way on from it. With no
+ * reader the loop keeps its first way, and that is the way the groups the
+ * caller sees come from: every way ends the loop at the same place, so what
+ * follows matches after all of them or after none, and the first is taken.
+ * Hence `Gk.read`. The order the ways are tried in is not asked: a set group
+ * can be the one that fails, `(?:b(?:()|)k){2}(?!\1)`. An atomic group inside
+ * the body has one way only, and is counted as if it had them all: declining
+ * is safe.
+ *
  * Together with non-nullability these give §2.3's chain: from any start at
  * most one iteration can run and it has exactly one end, so the loop's
  * reachable exits form a strictly increasing chain determined by the start.
@@ -1071,6 +1162,11 @@ typedef struct {
     uint8_t set[PSS_MAX_POS][32];     /* position -> its byte set */
     uint8_t funion[PSS_MAX_POS][32];  /* position -> union of its successors' */
     bool    conflict;                 /* two successors of one position overlap */
+    bool    two_ways;                 /* (U3) fails: a group that is read depends
+                                       * on which empty way was taken */
+    const bool *read;                 /* per group number: does anything read it
+                                       * (`read_build`); NULL: take every one
+                                       * as read */
     bool    hasfollow[PSS_MAX_POS];   /* (U2): does it have any successor */
     /* [ART-POSS-ARMS] A1 reads the classes at the body's LAST positions:
      * each position's A_CLASS (code points, folded at parse time) and the
@@ -1087,6 +1183,8 @@ typedef struct {
 typedef struct {
     uint8_t first[32], last[32];
     bool    nullable;
+    bool    empty_sets;     /* nullable, and a way through that takes nothing
+                             * sets a group that is read (U3) */
 } GkParts;
 
 /* An empty GkParts value: first/last = {}, nullable as given. */
@@ -1096,6 +1194,7 @@ static GkParts gk_parts_empty(bool nullable)
     bs_clear(p.first);
     bs_clear(p.last);
     p.nullable = nullable;
+    p.empty_sets = false;
     return p;
 }
 
@@ -1185,6 +1284,12 @@ static PCREC_OWN_FRAME GkParts gk_class(Gk *g, const Ast *a)
     return r;
 }
 
+/* Does anything in the pattern read group `no`? Yes when it is not known. */
+static bool gk_is_read(const Gk *g, int no)
+{
+    return !g->read || no < 1 || no > (int)g->cx->ncap || g->read[no];
+}
+
 /* Builds `a`'s fragment of the Glushkov position automaton `g` accumulates
  * into `*out`: one interned POSITION per leaf byte-set, with the fragment's
  * own FIRST and LAST position sets so the caller can wire them into the
@@ -1199,6 +1304,7 @@ static PCREC_OWN_FRAME GkParts gk_class(Gk *g, const Ast *a)
  * 368 bytes a frame, three frames a level). */
 static void gk_build(Gk *g, const Ast *a, GkParts *out)
 {
+    bool sets = false;      /* descended through a group that is read */
 again:
     g->steps++;
     if (!g->ok) { *out = gk_parts_empty(true); return; }
@@ -1276,7 +1382,7 @@ again:
          * nullability, so the sequence rules below leave the surrounding
          * fold untouched — the reference probe's "modelled as absent". */
         *out = gk_row(g, a);
-        return;
+        goto done;
 
     case A_CAP:
     /* [M6.4.2] TRANSPARENT, and here the transparency is load-bearing in the
@@ -1289,6 +1395,7 @@ again:
      * never less. Declining a possessification is always safe; wrongly
      * granting one is a miscompile. */
     case A_ATOMIC:
+        if (a->k == A_CAP) sets = sets || gk_is_read(g, a->u.cap.no);
         a = a->l;   /* the body is the node: descend in place, no frame */
         goto again;
 
@@ -1313,8 +1420,9 @@ again:
             memcpy(acc->first, x.first, 32);
             if (acc->nullable) bs_or(acc->last, x.last);
             acc->nullable = nullable;
+            acc->empty_sets = nullable && (x.empty_sets || acc->empty_sets);
         }
-        return;
+        goto done;
     }
     case A_ALT: {
         GkParts *acc = out;
@@ -1324,9 +1432,12 @@ again:
             gk_build(g, br, &x);
             bs_or(acc->first, x.first);
             bs_or(acc->last, x.last);
+            const bool sets_one = x.empty_sets || acc->empty_sets;
+            if (x.nullable && acc->nullable && sets_one) g->two_ways = true;
             acc->nullable = acc->nullable || x.nullable;
+            acc->empty_sets = sets_one;
         }
-        return;
+        goto done;
     }
     case A_REP: {
         GkParts *r = out;
@@ -1334,8 +1445,11 @@ again:
         /* The loop's own back edge exists exactly when two iterations can run
          * consecutively. `X{0,1}` and `X{0}` have no back edge. */
         if (a->u.rep.rmax < 0 || a->u.rep.rmax > 1) gk_link(g, r->last, r->first);
+        if (a->u.rep.rmax == 0) r->empty_sets = false;      /* never entered */
+        else if (r->empty_sets && (a->u.rep.rmin != 1 || a->u.rep.rmax != 1))
+            g->two_ways = true;
         r->nullable = r->nullable || a->u.rep.rmin == 0;
-        return;
+        goto done;
     }
     /* [CHECKERS] U7b DECLINES: an iteration's filters may reject the only path
      * the positions describe. */
@@ -1345,6 +1459,23 @@ again:
     }
     g->ok = false;
     *out = gk_parts_empty(true);
+    return;
+done:
+    if (sets && out->nullable) out->empty_sets = true;
+}
+
+/* `Gk.read` for the pattern `root`: per group number, whether a reference or a
+ * callout anywhere in it reads the group (U3's "who can tell"). It is the one
+ * marked set (`pcrec_bref_mark`), which reads the member list of a name once
+ * however many references share it: a walk of this pass's own read it for each
+ * (r404 F1). That set holds CALLED groups too, which costs such a loop its
+ * verdict and never an answer. */
+static const bool *read_build(Ctx *cx, const Ast *root)
+{
+    const int n = (int)cx->ncap + 1;
+    bool *read = pcrec_arena_alloc(&cx->arena, (size_t)n * sizeof *read);
+    pcrec_bref_mark(&cx->arena, root, read, n);
+    return read;
 }
 
 /* §2.2's "X admits a unique iteration", plus the non-nullability conjunct that
@@ -1355,6 +1486,7 @@ static bool body_admits_unique_iteration(Gk *g, const Ast *body,
     g->npos = 0;
     g->ok = true;
     g->conflict = false;
+    g->two_ways = false;
 
     GkParts p;
     gk_build(g, body, &p);
@@ -1373,6 +1505,9 @@ static bool body_admits_unique_iteration(Gk *g, const Ast *body,
     }
     /* (U1b) every position's follow set is pairwise byte-disjoint */
     if (g->conflict) { *why = "ambiguous-body"; return false; }
+
+    /* (U3) no group that is read depends on which empty way was taken */
+    if (g->two_ways) { *why = "two-empty-ways"; return false; }
 
     /* (U2) prefix-free: no accepting position may continue */
     for (int i = 0; i < g->npos; i++) {
@@ -1512,8 +1647,9 @@ typedef struct {
      * and from A1 alone. A SHADOW walk (`pss_shadow`) only counts them. */
     int      n_rows, n_a1;
     /* The subtree walked since `pss_rep` last cleared it holds a quantifier
-     * whose body has no position automaton, or an ambiguous one. Any body
-     * around it has the same defect: positions and edges are only added. */
+     * whose body has no position automaton, an ambiguous one, or two empty
+     * ways that a reader can tell apart. Any body around it has the same
+     * defect: positions, edges and items are only added. */
     bool     hard;
     bool     shadow;
 } Pss;
@@ -2219,7 +2355,7 @@ static bool pss_verdict(Pss *P, const Ast *a, const First *body,
     bool uniq     = false;
     if (!P->hard) {
         uniq    = body_admits_unique_iteration(P->g, a->l, &uwhy);
-        P->hard = !P->g->ok || P->g->conflict;
+        P->hard = !P->g->ok || P->g->conflict || P->g->two_ways;
     }
     bool disjoint = !bs_intersects(body->f, eff);
     bool exact    = a->u.rep.rmax >= 0 && a->u.rep.rmin == a->u.rep.rmax;
@@ -2760,6 +2896,7 @@ static void pss_run(Pss *P, Ast *root)
      * analyses an atomic body as a self-contained pattern, so its
      * continuation ends there and may end the match. */
     P->fq.cap = P->fq.arm_b && P->cx->ncap > 0 ? cap_build(P->cx, root) : NULL;
+    P->g->read = read_build(P->cx, root);
     P->atomic_end = pc_new(P, NULL, 0, NULL);
     P->atomic_end->atomic_end = true;
     P->atomic_end->sum = ps_end(P, false);

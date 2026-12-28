@@ -499,7 +499,7 @@ for (;;) {
 ```c
 if (last_accept_position == (size_t)-1) return 0;
 if (capture_spans) { capture_spans[0][0] = (ptrdiff_t)search_from;
-                     capture_spans[0][1] = (ptrdiff_t)last_accept_position; }
+                     *(unsigned __PTRDIFF_TYPE__ *)&capture_spans[0][1] = (unsigned __PTRDIFF_TYPE__)((ptrdiff_t)last_accept_position); }
 return 1;
 ```
 

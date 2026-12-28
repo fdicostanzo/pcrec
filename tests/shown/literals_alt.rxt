@@ -324,3 +324,49 @@ n "abhxy"
 n ""
 mg "abhxyz ; abhxyz ; abhxyz" 3
 
+pattern foo\d+
+m "-- foo42 --" 3 8
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foo42 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+n "foo x1"
+n ""
+m "fo0 foofoo7" 7 11
+ms 1 "foo1 foo2" 5 9
+ns 1 "foo1"
+mg "foo42 ; foo42 ; foo42" 3
+
+# pcre2-only
+pattern foo\d+
+encoding utf8
+m "-- foo42 --" 3 8
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foo42 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 15
+n "foo x1"
+n ""
+m "fo0 foofoo7" 7 11
+ms 1 "foo1 foo2" 5 9
+ns 1 "foo1"
+mg "foo42 ; foo42 ; foo42" 3
+
+pattern [^a-z ]
+m "-- \xc3\xa9 --" 0 1
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \xc3\xa9 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+n "abc def"
+n ""
+m "abc \xc3\xa9 def" 4 5
+m "abc def+" 7 8
+ms 2 "aQ bQ" 4 5
+ns 2 "aQ b"
+mg "\xc3\xa9 \xc3\xa9 \xc3\xa9" 6
+
+# pcre2-only
+pattern [^a-z ]
+encoding utf8
+m "-- \xc3\xa9 --" 0 1
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \xc3\xa9 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 2
+n "abc def"
+n ""
+m "abc \xc3\xa9 def" 4 6
+m "abc def+" 7 8
+ms 2 "aQ bQ" 4 5
+ns 2 "aQ b"
+mg "\xc3\xa9 \xc3\xa9 \xc3\xa9" 3
+

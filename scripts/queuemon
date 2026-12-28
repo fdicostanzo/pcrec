@@ -21,6 +21,12 @@
 # QUEUEMON_QWOPTS, QUEUEMON_ROOT (tree owning the ledger), QUEUEMON_BOXQUEUE (row 8), QUEUEMON_CAP (queuewatch --max-sec, 3000).
 set -u
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# drop $NAME's lines from queuemon.rd, in place, in a form GNU and BSD both run (K270)
+rd_drop() {
+    local t
+    [ -f "$D/queuemon.rd" ] || return 0
+    t=$(sed "/^$NAME\$/d" "$D/queuemon.rd") && printf '%s' "$t${t:+$'\n'}" > "$D/queuemon.rd"
+}
 if gcd=$(git -C "$here" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then main=$(dirname "$gcd"); ingit=1
 else main=$(dirname "$here"); ingit=0; fi   # outside git: the copy's own parent, never the caller's cwd
 # A long-lived monitor runs the MAIN tree's scripts, never a lane worktree's copy (that copy vanishes when wtprune
@@ -85,9 +91,9 @@ handle() { # handle LINE (queuewatch's line, `queuewatch: ` stripped): the first
                     emit INFO mon "$l (later red; recorded in red_stages.txt)"
                 fi
             fi ;;
-        CANCELLED\ *) fields "$l"; sed -i "/^$NAME\$/d" "$D/queuemon.rd" 2>/dev/null; emit INFO mon "$l" ;;               # a deliberate stop: INFO, never RED
+        CANCELLED\ *) fields "$l"; rd_drop; emit INFO mon "$l" ;;               # a deliberate stop: INFO, never RED
         JOB-DONE\ *)
-            fields "$l"; ld=$(kv logdir "$l"); sed -i "/^$NAME\$/d" "$D/queuemon.rd" 2>/dev/null
+            fields "$l"; ld=$(kv logdir "$l"); rd_drop
             sum=""; [ -n "$ld" ] && [ -f "$ld/summary.txt" ] && ! simulated "$ld" && sum=$ld/summary.txt
             if [[ $l == *"(never ran)"* ]]; then
                 case $l in *outcome=cancelled*) emit INFO mon "$l" ;; *) say RED "$OWNER_" "$l; owner triages" ;; esac

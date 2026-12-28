@@ -776,10 +776,12 @@ elif [ "$rc" -eq 0 ] && printf '%s' "$log" | grep -q 'dropped the premultiplied 
     # RE-PINNED 768067 -> 768103, 2026-12-25 (lane backfloor, r371 F5): +36, the one line
     # `    search_from = handoff_position;` (the reverse walk's floor); the artifact's diff against 49bf07b9f
     # is that line alone.
-    if [ "$sz" -eq 768103 ]; then
-        ok "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned is rescued by [K59-PREMUL]'s drop ladder at 768103 bytes (768067 before the reverse floor's line; 767195 before U3 3d-C's private body + forwarders, abi 114 -> 115; 767075 before [FIND-MINW]'s width stop; 767073 before the abi 99 -> 100 digit; 766218 before span arms R1; 766184 before the joint U2+U3 landing's RX_TARGETS line; 766980 before the iterfix2 review fixes; 766307 before [FINDALL-NEXT] iteropt2's cursor entry; 765616 before [FINDALL-NEXT] I4's next_n; 762954 before [FINDALL-NEXT] I1's iterator scaffold; 762911 before [MEASURE-SET] M0's RX_MEASURES stamp and rx_info.measures; 762884 before [COMPOUND] B4's RX_COMPOUND stamp; 762832 before [MEMFN] RQ-3's SIMD_GUARDED_BYTES stamp; 762691 before [MEMFN] R4e'.0b's routing; was 1104674 before the rung existed; 769835 before emitted comments went off by default; 762105 before the abi joined the generated-by line; 762114 before the version joined it; 762125 before [OPTLOOP.1] batch 1's two stamps and its memchr pre-check; 762312 before [OPTLOOP.2] batch 2's REQ_RUN stamp; 762338 before [OPT-PRECHECK-ADMIT]'s REQ_WHY stamp; 762367 before [VAR]'s two rx_info members; 762401 before [OPT-LITSCAN] S1's G1 conjunct elided this witness's own require-byte pre-check; 762270 before [FINDINGS] B1's stamp and rx_info mirror; 762381 before [UTF-VALID]'s subject validator; 762551 before [OPT-LITSCAN] S4 C1's RUN_WORDS stamp; 762574 before [K82] (B)'s REQ_HANDOFF stamp; 762604 before [START-SET] stage 2's VM_START_SCAN stamp; 762636 before [MEMFN] R4a′'s two kit stamps) — the cap still works, this witness no longer reaches it"
+    # RE-PINNED 768103 -> 768247, 2026-12-27 (lane caprepb): +144, the span store's two spellings (a match's end
+    # is stored as unsigned, and the find-all step reads it so); the artifact's diff is those two lines alone.
+    if [ "$sz" -eq 768247 ]; then
+        ok "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned is rescued by [K59-PREMUL]'s drop ladder at 768247 bytes (768103 before the span store; 768067 before the reverse floor's line; 767195 before U3 3d-C's private body + forwarders, abi 114 -> 115; 767075 before [FIND-MINW]'s width stop; 767073 before the abi 99 -> 100 digit; 766218 before span arms R1; 766184 before the joint U2+U3 landing's RX_TARGETS line; 766980 before the iterfix2 review fixes; 766307 before [FINDALL-NEXT] iteropt2's cursor entry; 765616 before [FINDALL-NEXT] I4's next_n; 762954 before [FINDALL-NEXT] I1's iterator scaffold; 762911 before [MEASURE-SET] M0's RX_MEASURES stamp and rx_info.measures; 762884 before [COMPOUND] B4's RX_COMPOUND stamp; 762832 before [MEMFN] RQ-3's SIMD_GUARDED_BYTES stamp; 762691 before [MEMFN] R4e'.0b's routing; was 1104674 before the rung existed; 769835 before emitted comments went off by default; 762105 before the abi joined the generated-by line; 762114 before the version joined it; 762125 before [OPTLOOP.1] batch 1's two stamps and its memchr pre-check; 762312 before [OPTLOOP.2] batch 2's REQ_RUN stamp; 762338 before [OPT-PRECHECK-ADMIT]'s REQ_WHY stamp; 762367 before [VAR]'s two rx_info members; 762401 before [OPT-LITSCAN] S1's G1 conjunct elided this witness's own require-byte pre-check; 762270 before [FINDINGS] B1's stamp and rx_info mirror; 762381 before [UTF-VALID]'s subject validator; 762551 before [OPT-LITSCAN] S4 C1's RUN_WORDS stamp; 762574 before [K82] (B)'s REQ_HANDOFF stamp; 762604 before [START-SET] stage 2's VM_START_SCAN stamp; 762636 before [MEMFN] R4a′'s two kit stamps) — the cap still works, this witness no longer reaches it"
     else
-        bad "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned rescued at $sz bytes, pinned 768103 — the rung's own byte count moved; re-measure and re-pin in the same commit if intended"
+        bad "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned rescued at $sz bytes, pinned 768247 — the rung's own byte count moved; re-measure and re-pin in the same commit if intended"
     fi
 else
     bad "'a{5,25000}' -fno-scan-edge --harness=no-start-pinned expected the [K59-PREMUL] rescue (rc 0, dropped-premultiplied-table note); got rc=$rc: $log"
@@ -1804,6 +1806,25 @@ lb_width() { python3 -I -c 'import sys; n = int(sys.argv[1]); print("(?J)" + "(?
 K223_BIG='--features all --max-emit-code-bytes=400000000 --max-emit-bytes=400000000'
 WALK_ARGS="$K223_BIG"
 walkwork_case brmark 'two names of N groups, referenced in turn' 500 "$(two_names 500)" "$(two_names 1000)" 2
+# possessify asks who reads a group (K266) of this same walk, so each `possess`
+# record has its own `brmark` before it, n = the references and as many steps.
+# A list the pass reads by itself records nothing: 4 times the time at twice the
+# length, and no count that grows (r404 F1). So the missing record is the red (S5836).
+brmark_before_possess() {   # $1 n -> "possess-records of-them-with-a-brmark steps-of-the-brmarks"
+    local log="$WORKDIR/brposs.log"
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "brposs $1" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx --engine=vm $K223_BIG -o "$WORKDIR/brposs.c" --pattern "(?J)(?:$(walkwork_rep '(?<n>a)' "$1")$(walkwork_rep '\k<n>' "$1")){0}b+c" > "$log" 2>&1 || { echo "rc$? 0 0"; return; }
+    awk -F'\t' '$1 != "WALKWORK" { next }
+        $2 == "brmark" { sub(/^steps=/, "", $4); b++; s = $4 }
+        $2 == "possess" || $2 == "survey" { p++; if (b) { w++; t += s } b = 0 }
+        END { print p + 0, w + 0, t + 0 }' "$log"
+}
+read -r bp1 bw1 bs1 <<< "$(brmark_before_possess 500)"
+read -r bp2 bw2 bs2 <<< "$(brmark_before_possess 1000)"
+if [ "$bp1" -ge 1 ] 2>/dev/null && [ "$bw1" = "$bp1" ] && [ "$bw2" = "$bp2" ] && [ "$bs1" = $((500 * bp1)) ] && [ "$bs2" = $((1000 * bp2)) ]; then
+    ok "[K266] possessify asks the one marked set who reads a group: $bp1 and $bp2 runs at 500 and 1000 references to a name of as many groups, $bs1 -> $bs2 members read"
+else
+    bad "[K266] possessify at 500 and 1000 references to a name of as many groups: $bp1 and $bp2 runs, $bw1 and $bw2 after the marked set's walk, $bs1 and $bs2 members read (expected every run, and one read a member) — the pass reads the name's list in a walk of its own, or for each reference"
+fi
 narrow_cls() { python3 -I -c 'import sys; print("(x)\\1" + "".join("[\\x%02x\\x%02x\\xb5]" % (1 + i % 80, 90 + i // 80) for i in range(int(sys.argv[1]))), end="")' "$1"; }
 wide_cls() { python3 -I -c 'import sys; sys.stdout.buffer.write(("(x)\\1" + "".join("[%s%s]" % (chr(0x4e00 + 4 * i), chr(0x4e02 + 4 * i)) for i in range(int(sys.argv[1])))).encode())' "$1"; }
 walkwork_case vmcls 'N distinct classes' 500 "$(narrow_cls 500)" "$(narrow_cls 1000)" 4

@@ -306,7 +306,7 @@ read_artifact() {
         # machine under `_DFA_MATCH "unwrapped"` (spec 6.3.4 paragraph 7);
         # missing here, every cover artifact read as stamp-without-a-scan
         # (811, job 600).
-        /capture_spans\[0\]\[0\] = \(ptrdiff_t\)scan_position; capture_spans\[0\]\[1\] = \(ptrdiff_t\)scan_position \+ [0-9]+;/ \
+        /capture_spans\[0\]\[0\] = \(ptrdiff_t\)scan_position; \*\(unsigned __PTRDIFF_TYPE__ \*\)&capture_spans\[0\]\[1\] = \(unsigned __PTRDIFF_TYPE__\)\(\(ptrdiff_t\)scan_position \+ [0-9]+\);/ \
                                                                    { scan = 1 }  # COVER
         # ---- (ii) STAMPED: the `#define` line, and nothing else ------------
         /^#define RX_DFA_TABLE "/ { s = $0; sub(/^#define RX_DFA_TABLE "/, "", s);

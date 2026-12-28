@@ -160,10 +160,11 @@ SEP = r"[`'\"\)\*\s,:|(—–-]{0,8}?"
 
 
 def cite_re(stem):
-    # "<stem>[.md]" then a few separator characters, then § or S, then a
-    # number (and optionally a paragraph); further "§N" items chained by
-    # , ; / & and or – — are checked too.
-    first = re.escape(stem) + r"(?:\.md)?" + SEP + r"(?:§|S{1,2}(?=\d))" + ONE
+    # "<stem>[.md]" then a few separator characters, then §, or "<stem>.md"
+    # then S (K269: several stems are English words, so a bare "<stem> S<n>"
+    # is prose, not a citation); then a number (and optionally a paragraph);
+    # further "§N" items chained by , ; / & and or – — are checked too.
+    first = re.escape(stem) + r"(?:(?:\.md)?" + SEP + r"§|\.md" + SEP + r"S{1,2}(?=\d))" + ONE
     chain = r"(?:[`'\")*]*\s*(?:,|;|/|&|and|or|–|—|-)\s*`?§" + ONE + r")*"
     return re.compile(first + chain)
 
@@ -269,6 +270,7 @@ def check_cites(root, name, path, files, doc_text=None, reader=None, excl=None,
               and cites_in(name, name + ".md `§6.3` and §10.4") == [(1, "6.3", None), (1, "10.4", None)]
               and cites_in(name, "(" + name + ".md S3.1)") == [(1, "3.1", None)]
               and line_cites_in(name, "see " + name + ".md:" + "123") == [1]
+              and cites_in(name, "a " + name + " " + "S3 b") == []
               and cites_in(name, other + ".md §2.5") == [])
     res.append((ok_ctl, "[cites] %s: the citation patterns read planted text correctly (control)" % name))
     probe_bad = [c for c in cites_in(name, name + ".md §99.9 and " + name + ".md §3.1.3¶999")

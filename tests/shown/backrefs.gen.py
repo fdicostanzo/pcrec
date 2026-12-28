@@ -17,5 +17,7 @@ ROWS = [
     (r'([abc])\1', 'bb', 'abcab'),
     (r'(true|false)=\1', 'false=false', 'true=false'),
     (r'(a+)x\1', 'aaxaa', 'aax', {'more': ['a' * 40 + 'x' + 'a' * 40]}),
+    # 2026-12-27; a tuple is (start offset, text); the K266 spellings that answer wrong are tests/known_fail/
+    (r'(?:b(?:()|)k){2}\1', 'bkbk', 'bkb k', {'more': ['bk', 'bkbkbk', (1, 'bkbkbk'), (2, 'bkbkbk'), (1, 'bkbk')]}),
 ]
 BLOCKS = blocks(ROWS, 'all')

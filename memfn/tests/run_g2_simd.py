@@ -762,7 +762,8 @@ def main():
         else:
             shutil.rmtree(work, ignore_errors=True)
     for lv, (why, n) in sorted(SKIPPED.items()):
-        print('SKIPPED ARM %s: %s; %d checks NOT run (built, not run)' % (lv, why, n))
+        print('SKIPPED ARM %s: %s; %d checks NOT run%s' % (
+            lv, why, n, ' (built, not run)' if platform.machine() in ('x86_64', 'AMD64') else ''))
     if SKIPPED:
         print('skipped arms: %d (%s)' % (len(SKIPPED), '; '.join(
             '%s: %s; %d checks not run' % (lv, w, n) for lv, (w, n) in sorted(SKIPPED.items()))))
@@ -1036,6 +1037,11 @@ def run(a, root, work):
             inst[tg] = pth
         except RuntimeError as e:   # a rendered shape the instrumentation does not know: red
             bad('instrumentation %s: %s' % (tg, e))
+    if platform.machine() not in ('x86_64', 'AMD64'):
+        # K267: every build of sections 3-6 is x86 (the host probe included); name them, run none
+        for name, _, _ in BUILDS + ASAN_BUILDS:
+            SKIPPED[name] = ('host is %s, not x86-64' % platform.machine(), 0)
+        return
     host_skips(work)
     # a target whose facts failed has no build below: its jobs are not made and
     # its loops do not look (the skip is counted once, at the loop, by fact_skip)

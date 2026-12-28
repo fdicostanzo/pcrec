@@ -37,9 +37,29 @@ ROWS = [
     (r'(\w+)@(\w+)', 'ab@cd', 'ab@ cd', dict(PO)),
     (r'[A-Za-z0-9]{3}x', 'a1Bx', 'a1 x', {}),
     (r'[aeiou0-9_]{2}[A-Z]', 'a_Q', 'abQ', {}),
+    # a lazy open loop with a minimum of 8 or more (K258's class): 7, 8, 9 and 40 letters; a tuple is (start offset, text)
+    (r'a{8,}?', 'a' * 8, 'a' * 7,
+     dict(more=['a' * 9, 'a' * 40, 'a' * 7 + 'b' + 'a' * 8, (1, 'a' * 9), (2, 'a' * 9), (33, 'a' * 40)], mg=['a' * 40])),
+    (r'(a{8,}?)', 'a' * 8, 'a' * 7,
+     dict(more=['a' * 9, 'a' * 40, (1, 'a' * 9), (2, 'a' * 9), (33, 'a' * 40)], mg=['a' * 40])),
+    (r'a{8,}?b', 'a' * 8 + 'b', 'a' * 7 + 'b',
+     dict(more=['a' * 9 + 'b', 'a' * 40 + 'b', 'a' * 40, 'a' * 40 + 'c', (1, 'a' * 9 + 'b'), (2, 'a' * 9 + 'b'),
+                (33, 'a' * 40 + 'b')], mg=['a' * 20 + 'b' + 'a' * 9 + 'b'])),
+    (r'(a{8,}?)b', 'a' * 8 + 'b', 'a' * 7 + 'b',
+     dict(more=['a' * 9 + 'b', 'a' * 40 + 'b', 'a' * 40, 'a' * 40 + 'c', (1, 'a' * 9 + 'b'), (2, 'a' * 9 + 'b'),
+                (33, 'a' * 40 + 'b')], mg=['a' * 20 + 'b' + 'a' * 9 + 'b'])),
+    # 2026-12-27 (second list); a tuple is (start offset, text)
+    (r'b+', 'bbb', 'aaa', {'more': ['abbab', (1, 'abbb'), (2, 'abbb'), (1, 'bab')]}),
+    (r'(k*+)', 'kk', 'ab', {'c': 'matches empty at every place without a k', 'more': ['abkk', (1, 'kkk'), (1, 'ab')]}),
+    # U32: libpcre2's default auto-possessification loses the match; the answer is (*NO_AUTO_POSSESS)'s
+    (r'(\W|(?:\n^)?)\d*(a)?+\w{2}(?m:$)', '11a', '1', {'pre': '', 'post': '', 'po': 1,
+     'orc': {'why': 'U32: libpcre2 default auto-possessification; expectations are (*NO_AUTO_POSSESS)', 'pre': '(*NO_AUTO_POSSESS)'},
+     'more': ['1a', '\n1a', 'a', '1a ', (1, '11a'), (1, '\n1a')]}),
 ]
 BLOCKS = blocks(ROWS, 'all')
 for b in BLOCKS:
+    if b['p'] == r'(k*+)' and b['e'] == 'utf8':
+        b['mg'] = []
     # x|\s*$ matches empty at every end: p2gen counts no empty match under utf8.
     if b['p'] == r'x|\s*$' and b['e'] == 'utf8':
         b['mg'] = []

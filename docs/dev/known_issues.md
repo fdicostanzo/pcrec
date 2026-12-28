@@ -39,40 +39,57 @@ With the one-pass `^` search on by default (lane caretua4, not on main yet), a p
 All three end at `sel1-collapse`. In the corpus the worst that ends on the old artifact is 1.54 times, the movers' median 1.38. A like pattern without `^` pays a third to a half of it today, so the class is K151's and K154's: work done up to a cap before giving up. Way round: `-fno-one-pass-caret`.
 Fix: `PCREC_MAX_ONE_PASS_WORK`, 8,000,000 closure steps for one machine of a one-pass search under `--engine=auto`: the caps count what is stored, and 70 to 78 % of the cost was what the closures visit. The three now cost 1.79, 1.55 and 1.20 times; 0 of 82,716 corpus compiles move. The kind the emitted-size limit ends is K274.
 
-## K269 — OPEN (found by the kit's lane r64u1 and journal, 2026-12-27; no plan row: a bug, D203) — TOOLING DEFECT: the spec cite scanner reads `measures S<n>` in prose as a section of measures.md
+## K270 — FIXED 2026-12-27 (lane mactools; met by the kit on the Mac; no plan row: a bug, D203) — TOOLING DEFECT: `sed -i` without a backup suffix fails on BSD sed, so test-doc-lint was red on the Mac
+
+REPRO: `bash scripts/tests/pred_doc_lint.py.test` with a `sed` that reads the argument after a bare `-i` as the suffix (BSD): `FAIL: planted fault gave rc 0, want 1`.
+
+CLASS: a test or tool script uses a GNU-only spelling of a host tool. Sites in scripts/ tests/ memfn/tests/: 12 files, all converted (tests/lib/sedi.sh, or inline where the script is copied or generated); with them the GNU-only dialect in the same lines (`0,/re/`, `\n` in a replacement, BRE `\|`, `{..d}` without `;`). Held by `tests/lib/run_gen_timeout_tests.sh` §9 (census and drill). NOT fixed (same kind): `date -d` and `stat -c` in scripts/tests/boxqueue.test (Linux-only: scripts/boxqueue needs flock and /proc), `sed '0,/re/'` in tests/uprops/run_uprops_tests.sh, `\s` in a sed script in tests/bench/compare/compare.sh.
+
+## K269 — FIXED 2026-12-27 (lane mactools; found by the kit's lane r64u1 and journal, 2026-12-27; no plan row: a bug, D203) — TOOLING DEFECT: the spec cite scanner reads `measures S<n>` in prose as a section of measures.md
+
+FIX: the `S<n>` form needs `<doc>.md`; the 6 sites the bare form matched in the tree were all prose.
 
 REPRO (read in the code): `cite_re` (tests/spec_history/spec_cites.py) accepts a doc's bare stem, up to 8 separator characters including a space, then `S<digits>`. So a sentence where the stem is an English word (measures) directly followed by a sabotage id reads as a section of measures.md with that number, and `make test-spec-history` goes red as a dangling cite. It bit r64u1's report and the kit's journal (both reworded).
 
 CLASS: a citation pattern whose short form cannot be told from ordinary words. One regex (`grep -n 'S{1,2}' tests/spec_history/spec_cites.py`: the two lines of `cite_re` and `cites_in`), applied to every stem under docs/spec/, several of them English words (measures, limits, findings, registry, tuning, vars). **Fix shape (class level):** the scanner's bare-`S` form needs a written mark of a cite (the `.md`, or `§`), checked first for how many real cites use the short form.
 
-## K268 — OPEN (found by the kit on the arm64 Mac, 2026-12-27; on a clean tree; no plan row: a bug, D203) — TOOLING DEFECT: compile_class_selftest.py's core-limit call fails on the Mac, so simdfloor does not run there
+## K268 — FIXED 2026-12-27 (lane mactools; found by the kit on the arm64 Mac, 2026-12-27; on a clean tree; no plan row: a bug, D203) — TOOLING DEFECT: compile_class_selftest.py's core-limit call fails on the Mac, so simdfloor does not run there
+
+FIX: the limit is set only where the host accepts it, else a NOTE line (tests/memfn/compile_class_selftest.py); Mac run OWED to the kit.
 
 REPRO (the kit's report, not re-run on Linux): `run_sweep` in tests/memfn/compile_class_selftest.py calls `resource.setrlimit(resource.RLIMIT_CORE, (1, 1))`, which fails on the arm64 Mac. The 1 is deliberate (a piped dump handler ignores 0).
 
 CLASS: a test script makes a host-specific resource call unguarded, so one host's refusal stops the whole check (cross-platform: Linux first-class, the Mac must run or say SKIP). 1 live site (`git grep -n 'setrlimit(resource.RLIMIT_CORE' -- tests memfn/tests scripts`). **Fix shape (class level):** set the limit only where the host accepts it (never above the current hard limit), and say on the check's own output when it did not.
 
-## K267 — OPEN (found by the kit on the arm64 Mac, 2026-12-27; on a clean tree; no plan row: a bug, D203) — TOOLING DEFECT: run_g2_simd.py's host probe builds with `-march=x86-64` on any host, so g2simd does not run on arm64
+## K267 — FIXED 2026-12-27 (lane mactools; found by the kit on the arm64 Mac, 2026-12-27; on a clean tree; no plan row: a bug, D203) — TOOLING DEFECT: run_g2_simd.py's host probe builds with `-march=x86-64` on any host, so g2simd does not run on arm64
+
+FIX: the host probe and every x86 build are skipped by name on a non-x86 host (memfn/tests/run_g2_simd.py); Mac run OWED to the kit.
 
 REPRO (the kit's report; the code read here): `host_skips` (memfn/tests/run_g2_simd.py) compiles its probe with `gcc -march=x86-64` and exits on a failed build, and `main` calls it with no architecture test.
 
 CLASS: an x86-only step run on every host. 3 probe sites (`grep -n 'def host_skips' memfn/tests/run_g2_*.py`): run_g2_any.py and run_g2_mfind.py call theirs only when `platform.machine()` is x86-64, run_g2_simd.py does not. **Fix shape (class level):** the same guard as the two siblings, the x86 levels then listed as SKIPPED by name.
 
-## K266 — OPEN (found by lane k265, 2026-12-27; repeated by main; IN ALL THREE RELEASES; no plan row: a bug, D203) — WRONG ANSWER: a loop whose body can pass a place empty in two ways, one of them setting a group, is made possessive though a reference after it can tell the ways apart
+## K266 — FIXED 2026-12-27 (lane k266; found by lane k265; IN ALL THREE RELEASES; no plan row: a bug, D203) — WRONG ANSWER: a loop whose body can pass a place empty in two ways, one of them setting a group, is made possessive though something after it can tell the ways apart
 
-REPRO (RUN by main, 2026-12-27, on main and on v0.1.0-beta, v0.1.1-beta and v0.2.0-beta alike): `(?:b(?:|())k){2}\1` on `bkbk` answers no match; Python and libpcre2 (the lane's run) answer 0..4. Also `(?:b()??k){2}\1` there, and `(?:b(?:|())k)+c\1` on `bkbkc` (0..5). `(?:b(?:()|)k){2}\1` is right: its first way sets the group. Without the reference the span is right. Right with `--harness=no-possessify`.
+REPRO (RUN by main, 2026-12-27, on main and on v0.1.0-beta, v0.1.1-beta and v0.2.0-beta alike): `(?:b(?:|())k){2}\1` on `bkbk` answered no match; Python and libpcre2 answer 0..4. Also `(?:b()??k){2}\1` there, and `(?:b(?:|())k)+c\1` on `bkbkc` (0..5). A match that is not one, from the removal of a harmless cut (seen with possessify off): `(?:b(?:|())k){2}+\1` on `bkbk` answered 0..4, right is no match. The way tried first can be the one that SETS the group too: `(?:(c?)?b){2}\1k` on `cbbck` (0..5), `(?:b(?:()|)k){2}(?!\1)` on `bkbk` (0..4). A callout sees the groups as a reference does: `(?:b(?:|())k){2}(?C"g1set")`. With nothing that reads the group, the span and the groups were right.
 
-CAUSE (by lever; the proof not yet read): the first way leaves group 1 unset, `\1` fails, and the loop must go back into its body for the way that sets it. Possessify's "one way through the body" speaks of the letters read, and two empty ways read the same letters. Not arm B's (K265): this is older.
+CAUSE: possessify's "one way to run an iteration" (`body_admits_unique_iteration`, src/opt/possessify.c) is decided on the letters the body reads. Two ways to pass an item taking nothing read the same letters and were counted as one.
 
-CLASS: a proof that counts ways by the text they take, where the ways differ in what they capture. Siblings not counted. **Fix shape (class level):** not worked out; lane k266, on top of lane k265.
+CLASS: a proof that counts ways by the text they take, where the ways differ in what they capture. One place makes the fact; its readers: the marking walk (all three rows), the removal of a harmless cut and the callout advice (both through `pcrec_poss_survey`), and `pcrec_uniq_iteration` (2 calls, src/opt/revdet.c), which was not wrong: its shape scan refuses every body that can pass an item empty.
 
-## K265 — OPEN (found by lane caretua4's answer sweep, 2026-12-27; on main and before; no plan row: a bug, D203) — WRONG ANSWER: a loop before a possessive or atomic capture and its reference, all of it able to be empty, never gives back
+**Fixed (lane k266).** (U3): the body declines when an alternation has two branches that can be empty, or a quantifier other than `{1}` stands over a body that can be empty, one of those ways sets a group, and a reference or a callout anywhere in the pattern reads that group. A loop with groups nothing reads keeps its possessive form. No corpus pattern lost one. Tests: tests/possessify/twoways.rxt, tests/callouts/shapes.rxt, the K266 half of the sweep run_refempty.sh, tests/shown/k266_empty_ways.rxt; sabotage S5820 to S5827, S5835, S5836. docs/dev/lanes/k266_report.md has the counts. Review r404 (lane k266c): who reads a group is asked of `pcrec_bref_mark`, the one marked set; it holds called groups too, so a loop whose groups only a call names declines without need (`(?:b(?:|(c?))k){2}(?1)`; accepted).
 
-REPRO (RUN, main a75ea4387 and this branch alike, both routes to the VM): `b+(k*+)\1` on `bbk` answers no match; libpcre2 10.46 (with and without its own auto-possessification) and Python answer 0..1: `b+` gives one `b` back, the group takes nothing there, and so does `\1`. Also `b+(?>(k*))\1`, `b+(k?+)\1`, and `b*(k*+)\1` on `bk` (answers 2..2, right is 0..0). Of the 3,906 texts over `akbc\n` up to 5 long, 83 are wrong. `b+(k*)\1` and `b+(k*+)\1c` are right. No `^` is needed; the generated witness was `(?:b+|(?m:^))((?i:k)*+)\1`.
-CAUSE (by lever, not by reading the proof through): possessify's ARM B, a reference's first character. `--harness=no-poss-bref-first` and `no-possessify` both give 0 wrong of 3,906. The loop is made possessive because no `b` can begin what follows. That is enough when what follows can be empty at the loop's top too; here it cannot: after the cut group took `k`, `\1` must match a second `k`, and fails, where one step back everything is empty.
-CLASS: a proof that reads "may be empty" of each piece on its own, for pieces whose emptiness goes together (a reference is empty exactly when its group was). Siblings not counted.
-**Fix shape (class level):** not worked out. A narrow one is that ARM B declines where the follow may end the pattern empty through a reference whose group is under a cut; to be checked against `docs/design/poss_arms.md` §3.2's table. In no corpus file yet.
+## K265 — FIXED 2026-12-27 (lane k265; found by lane caretua4's answer sweep; no plan row: a bug, D203) — WRONG ANSWER: a loop never gives back before a group and its reference that can only be empty together
 
-REACH: in no release (`PCREC_XAXIS(9, POSS_BREF_FIRST` is in none of v0.1.0-beta, v0.1.1-beta, v0.2.0-beta); on main since 2026-10-07 (8d29e510f). Fix: lane k265.
+REPRO (main a75ea4387): `b+(k*+)\1` on `bbk` answers no match; libpcre2 10.46 (with and without its own auto-possessification) and Python answer 0..1: `b+` gives one `b` back, the group takes nothing there, and so does `\1`. Also `b+(?>(k*))\1`, `b+(k?+)\1`, `b*(k*+)\1` on `bk` (answered 2..2, right is 0..0). Without a cut too, where the loop itself sets the group: `(?:b(c?)k)+\1` on `bkbck` answered no match, right is 0..2. `b+(k*)\1` and `b+(k*+)\1c` were right. It could also give a match that is not one: `(?>b+(k*+)\1|bbk)c` on `bbkc` answered 0..4, right is no match.
+
+CAUSE: possessify's ARM B, a reference's first character. A greedy loop may keep all it took when what follows cannot begin with a character of the loop's: where it could give back, the rest can only match by taking nothing. The proof needs the rest to be able to take nothing at the loop's end too. ARM B said "may be empty" of the reference by itself, but a reference is empty only while its group's text is, and a cut (around the group or inside it) or a loop around the group can have set that text to something else at the loop's end.
+
+CLASS: a proof that reads "may be empty" of each piece on its own, for pieces whose emptiness goes together. In the tree one place makes that fact for a reference (`first_eval`'s A_BREF arm) and three questions read it: the marking walk, the removal of a harmless cut (`pcrec_discharge_atomic`) and the callout refusal (`co_seal`). Every other item that depends on the captures or the place already widened: a lookaround, a call, a variable, a callout, a context gate. docs/dev/lanes/k265_report.md has the counts.
+
+**Fixed (lane k265).** A reference that can be empty, to a group under a cut, holding one, or under a loop that can give back, has no first-character set: it widens, as it does with the arm denied (`PossCap.varies`, src/opt/possessify.c). Accepted loss: such a group set before the loop starts, `(k*+)b+\1`, where the loop could keep its characters. Tests: tests/possessify/refempty.rxt and the sweep run_refempty.sh (both encodings, libpcre2 and Python); sabotage S5810 to S5814. Why run_possdiff.sh missed it: in every reference pattern it had, the group stood before the loop or could not be empty, so its text never changed where the loop gave back.
+
+REACH: in no release (`PCREC_XAXIS(9, POSS_BREF_FIRST` is in none of v0.1.0-beta, v0.1.1-beta, v0.2.0-beta); on main from 2026-10-07 (8d29e510f).
 
 ## K205 — FIXED 2026-12-22 (lane smallfix; found by review r292 cpset, F5; no plan row: a bug, D203) — the callout refusal's witness search scans a class's intervals pairwise
 

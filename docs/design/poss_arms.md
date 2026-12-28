@@ -534,9 +534,24 @@ on return, and a negative assertion keeps no capture.
     FIRST(\n)    = fold_ref( ∪_{g ∈ refs} CAP(g) )                   [r2.1 N1, R-4]
     CAP(g)       = ∪_{A_CAP c : c.no == g} TEXT_FIRST(c.body)   (once per g)
     nullable(\n) = ∃ such c with TEXT_nullable(c.body)
+    if nullable(\n) and some such c VARIES: \n widens               [K265]
 
 - `fold_ref` is applied only when `u.bref.caseless` is set.
 - An unset member contributes nothing, because it fails.
+- **A nullable reference to a group whose text VARIES widens** `[K265,
+  2026-12-27]`, as it does with the arm denied. Row 3 accepts a follow that
+  may be empty: where a greedy loop could give back, the rest can only match
+  by taking nothing, and the proof takes for granted that it can then take
+  nothing at the loop's end too. That is true of an item that is empty by
+  itself. A reference is empty only while its group's text is, and that text
+  can be fixed at another value at the loop's end by a CUT (around the group
+  or inside it) or by a LOOP around the group (its last pass, when that loop
+  is the one that gives back). A group VARIES when either is there; a loop of
+  one fixed count is not counted. A cut that holds both the group and the
+  reference is, because a loop around it can come back to the reference. The
+  accepted loss is a group set before the loop starts, `(k*+)b+\1`, whose text
+  no longer changes: the fold is asked of the reference and does not know the
+  loop. Code: `cap_index`, `PossCap.varies`.
 - **`TEXT_FIRST` is not `first_of`** `[r2.1 N1]`. It answers "which
   character can a captured TEXT begin with". It is `first_of`'s fold with
   every ZERO-WIDTH kind answering (no bytes, nullable): `A_CTX`, `A_LOOK`,
@@ -588,6 +603,9 @@ length ≤ 5 plus 300 random, 9,631 subjects each.
 | "non-nullable group" assumed | `(a?)x+\1x`, subject `xx` | (0,2) | NOMATCH | nullability is read from the member bodies |
 | a gate read as the text's first character `[r2.1 N1]` | `(?:((?=a))a)?b+\1b`, subject `abb` | (0,3) | NOMATCH | `TEXT_FIRST`: a zero-width item is (∅, nullable) |
 | unset reads as empty | `(?:(a)\|b)x+\1x` under `match_unset_backref`, subject `bxx` | (0,3) | NOMATCH | correct only while the option is out of scope |
+| "may be empty" read of the group and the reference apart, a cut on the group `[K265]` | `b+(k*+)\1`, subject `bbk` | (0,1) | NOMATCH | a nullable reference to a group that varies widens |
+| the same, the loop sets the group itself `[K265]` | `(?:b(c?)k)+\1`, subject `bkbck` | (0,2) | NOMATCH | the same |
+| the same, group and reference in one cut `[K265]` | `(?:cb+\|(?>(?:\1\|k)(k*))){4}`, subject `kcbbk` | (0,3) | (0,5) | a cut counts wherever the reference stands |
 | body non-nullable ⇒ capture non-empty | `(?=((*ACCEPT)a))x+\1x`, subject `xx` | (0,2) | NOMATCH | `(*ACCEPT)` closes a group early, even EMPTY |
 
 "Closed" is not needed, and "non-nullable" is the wrong condition

@@ -194,6 +194,7 @@
 #   gentimeout                         — added 2026-08-15 ([M4.5c fix], D45)
 #   possdiff                           — added 2026-08-16 ([ENG-BREP])
 #   possessify                         — added 2026-12-22 (r299 F5: the exact marks, stamps and self-checks; possdiff sees answers only)
+#   refempty                           — added 2026-12-27 (K265: run_refempty.sh, against libpcre2; possdiff's patterns hold no such reference)
 #   rungdiff                           — added 2026-08-16 ([ENG-BREP] rung-select)
 #   counterkdiff                       — added 2026-08-17 ([ENG-BREP] counter-K)
 #   counterk                           — added 2026-12-22 (K214: the counter rung's own checks)
@@ -425,6 +426,11 @@
 #     the corpus, asked against libpcre2, and its witnesses in a check build
 #     of the sabotaged tree. Its own arm because no suite that compiles with
 #     the shipped pcrec meets the form. Registered before S5600.
+#   spanstore — added 2026-12-27 ([ENG-TDFA], D241, lane caprepb); runs
+#     tests/captures/run_span_store.sh: the end of a span is stored as
+#     unsigned, read in the emitted text, in -Wconversion and in gcc's machine
+#     code. Its own arm because a joined store is only slow: no answer shows it.
+#     Registered before S5790.
 #   nomatchcaps — added 2026-09-30 (K78, lane k78); runs
 #     tests/codegen/run_nomatch_caps.sh: every entry that takes a caps array,
 #     on a sentinel-filled array, must leave it untouched on every
@@ -3304,6 +3310,17 @@ run_one() {
                 f="$(grep -m1 '^checks failed:' "$work/possessify.log" | grep -oE '[0-9]+')"
                 score_arm "$work/possessify.log" "$f" "possessify:${f:-ERR}fail/${p:-?}pass"
                 ;;
+            refempty)
+                # tests/possessify/run_refempty.sh (K265): a loop before a
+                # group and a reference that are empty together, every short
+                # text against libpcre2. A missing libpcre2 prints no totals.
+                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" \
+                    "${ARMT[@]}" bash "$tree/tests/possessify/run_refempty.sh" \
+                    > "$work/refempty.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/refempty.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/refempty.log" | grep -oE '[0-9]+')"
+                score_arm "$work/refempty.log" "$f" "refempty:${f:-ERR}fail/${p:-?}pass"
+                ;;
             rungdiff)
                 # [ENG-BREP] the REVERSE-DETERMINISTIC rung's differential, and
                 # the arm exists for the same reason possdiff's does, one rung
@@ -4004,6 +4021,15 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/vmfree.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/vmfree.log" | grep -oE '[0-9]+')"
                 score_arm "$work/vmfree.log" "$f" "vmfree:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            spanstore)
+                # [ENG-TDFA] tests/captures/run_span_store.sh -- see the
+                # vocabulary entry above.
+                PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" \
+                    "${ARMT[@]}" bash "$tree/tests/captures/run_span_store.sh" > "$work/spanstore.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/spanstore.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/spanstore.log" | grep -oE '[0-9]+')"
+                score_arm "$work/spanstore.log" "$f" "spanstore:${f:-ERR}fail/${p:-?}pass"
                 ;;
             nomatchcaps)
                 # K78 tests/codegen/run_nomatch_caps.sh — see the vocabulary

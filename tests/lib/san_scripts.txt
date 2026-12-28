@@ -44,6 +44,7 @@ tests/mrl/run_mrl_tests.sh
 tests/encseam/run_encseam_tests.sh
 tests/possessify/run_possdiff.sh
 tests/possessify/run_possessify_tests.sh
+tests/possessify/run_refempty.sh
 tests/rungselect/run_rungdiff.sh
 tests/rungselect/run_rungselect_tests.sh
 tests/altcls/run_altdiff.sh

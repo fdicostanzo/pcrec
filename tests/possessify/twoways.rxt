@@ -1,0 +1,1390 @@
+# tests/possessify/twoways.rxt -- K266 (lane k266): a loop whose body can pass a
+# place EMPTY in two ways that leave a group differently, and something that
+# reads the group. Both ways take the same letters, so possessify's "one way
+# through the body" missed the second one and the loop could not go back for it
+# (`(U3)`, src/opt/possessify.c). Every block but the ones marked "right before"
+# answered wrongly before the fix.
+#
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe). The sweep over every short
+# text is run_refempty.sh; a callout as the reader is in
+# tests/callouts/shapes.rxt.
+
+# The report: the first way leaves the group unset, the second sets it.
+pattern (?:b(?:|())k){2}\1
+features all
+m "bkbk" 0 4
+g 1 3 3
+m "bkbkc" 0 4
+g 1 3 3
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# The same with a lazy option.
+pattern (?:b()??k){2}\1
+features all
+m "bkbk" 0 4
+g 1 3 3
+m "bkbkc" 0 4
+g 1 3 3
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# The row for a loop that cannot begin what follows.
+pattern (?:b(?:|())k)+c\1
+features all
+n "bkbk"
+m "bkbkc" 0 5
+g 1 3 3
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Unset first, then set.
+pattern (?:(?:|())b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 1 3
+g 1 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Unset first, then set.
+pattern (?:()??b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 1 3
+g 1 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Unset first, then set.
+pattern (?:(c?)??b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 0 3
+g 1 2 2
+n "bcb"
+n "cbcb"
+m "bcbc" 0 4
+g 1 1 2
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Unset first, then set.
+pattern (?:(?:|(c?))b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 0 3
+g 1 2 2
+n "bcb"
+n "cbcb"
+m "bcbc" 0 4
+g 1 1 2
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Unset first, then set.
+pattern (?:(c?){1,2}?b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 0 3
+g 1 2 2
+m "bcb" 0 3
+g 1 2 2
+m "cbcb" 0 4
+g 1 3 3
+m "bcbc" 0 4
+g 1 1 2
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Unset first, then set.
+pattern (?:(c?)*?b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 0 3
+g 1 2 2
+m "bcb" 0 3
+g 1 2 2
+m "cbcb" 0 4
+g 1 3 3
+m "bcbc" 0 4
+g 1 1 2
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Unset first, then set.
+pattern (?:(c?)+?b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 0 3
+g 1 2 2
+m "bcb" 0 3
+g 1 2 2
+m "cbcb" 0 4
+g 1 3 3
+m "bcbc" 0 4
+g 1 1 2
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Unset first, then set.
+pattern (?:((c?))??b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+g 2 1 1
+m "bbc" 0 2
+g 1 1 1
+g 2 1 1
+m "bbk" 0 2
+g 1 1 1
+g 2 1 1
+m "cbb" 0 3
+g 1 2 2
+g 2 2 2
+n "bcb"
+n "cbcb"
+m "bcbc" 0 4
+g 1 1 2
+g 2 1 2
+m "bbb" 0 2
+g 1 1 1
+g 2 1 1
+n "b"
+
+# Unset first, then set.
+pattern (?:(?:c|())??b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 0 3
+g 1 2 2
+m "bcb" 0 3
+g 1 0 0
+m "cbcb" 1 4
+g 1 1 1
+m "bcbc" 0 3
+g 1 0 0
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Unset first, then set.
+pattern (?:(?:c?|())b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 0 3
+g 1 2 2
+m "bcb" 0 3
+g 1 0 0
+m "cbcb" 1 4
+g 1 1 1
+m "bcbc" 0 3
+g 1 0 0
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Unset first, then set.
+pattern (?:(?:|()(?:|()))b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+g 2 -1 -1
+m "bbc" 0 2
+g 1 1 1
+g 2 -1 -1
+m "bbk" 0 2
+g 1 1 1
+g 2 -1 -1
+m "cbb" 1 3
+g 1 2 2
+g 2 -1 -1
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+g 2 -1 -1
+n "b"
+
+# Unset first, then set.
+pattern (?:(?:(?:|c)|())b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 0 3
+g 1 2 2
+m "bcb" 0 3
+g 1 0 0
+m "cbcb" 1 4
+g 1 1 1
+m "bcbc" 0 3
+g 1 0 0
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Unset first, then set.
+pattern (?:(?:|()\b)b){2}\1
+features all
+m "bb" 0 2
+g 1 0 0
+m "bbc" 0 2
+g 1 0 0
+m "bbk" 0 2
+g 1 0 0
+n "cbb"
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 0 0
+n "b"
+
+# Set first: it is the unset group, or the one left from the pass before, that lets the rest match.
+pattern (?:(?:()|)b){2}(?!\1)
+features all
+m "bb" 0 2
+g 1 -1 -1
+m "bbc" 0 2
+g 1 -1 -1
+m "bbk" 0 2
+g 1 -1 -1
+m "cbb" 1 3
+g 1 -1 -1
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 -1 -1
+n "b"
+
+# Set first: it is the unset group, or the one left from the pass before, that lets the rest match.
+pattern (?:()?b){2}(?!\1)
+features all
+m "bb" 0 2
+g 1 -1 -1
+m "bbc" 0 2
+g 1 -1 -1
+m "bbk" 0 2
+g 1 -1 -1
+m "cbb" 1 3
+g 1 -1 -1
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 -1 -1
+n "b"
+
+# Set first: it is the unset group, or the one left from the pass before, that lets the rest match.
+pattern (?:(c?)?b){2}(?!\1)
+features all
+m "bb" 0 2
+g 1 -1 -1
+m "bbc" 0 2
+g 1 -1 -1
+m "bbk" 0 2
+g 1 -1 -1
+m "cbb" 0 3
+g 1 0 1
+m "bcb" 0 3
+g 1 1 2
+m "cbcb" 0 4
+g 1 2 3
+n "bcbc"
+m "bbb" 0 2
+g 1 -1 -1
+n "b"
+
+# Set first: it is the unset group, or the one left from the pass before, that lets the rest match.
+pattern (?:(c?){2}b){2}(?!\1)
+features all
+n "bb"
+n "bbc"
+n "bbk"
+n "cbb"
+m "bcb" 0 3
+g 1 1 2
+m "cbcb" 0 4
+g 1 2 3
+n "bcbc"
+n "bbb"
+n "b"
+
+# Set first: it is the unset group, or the one left from the pass before, that lets the rest match.
+pattern (?:(c?){1,2}b){2}(?!\1)
+features all
+n "bb"
+n "bbc"
+n "bbk"
+n "cbb"
+m "bcb" 0 3
+g 1 1 2
+m "cbcb" 0 4
+g 1 2 3
+n "bcbc"
+n "bbb"
+n "b"
+
+# Set first: it is the unset group, or the one left from the pass before, that lets the rest match.
+pattern (?:(c?)*b){2}(?!\1)
+features all
+m "bb" 0 2
+g 1 -1 -1
+m "bbc" 0 2
+g 1 -1 -1
+m "bbk" 0 2
+g 1 -1 -1
+m "cbb" 0 3
+g 1 0 1
+m "bcb" 0 3
+g 1 1 2
+m "cbcb" 0 4
+g 1 2 3
+n "bcbc"
+m "bbb" 0 2
+g 1 -1 -1
+n "b"
+
+# Set first: it is the unset group, or the one left from the pass before, that lets the rest match.
+pattern (?:(c?)+b){2}(?!\1)
+features all
+n "bb"
+n "bbc"
+n "bbk"
+n "cbb"
+m "bcb" 0 3
+g 1 1 2
+m "cbcb" 0 4
+g 1 2 3
+n "bcbc"
+n "bbb"
+n "b"
+
+# Set first: it is the unset group, or the one left from the pass before, that lets the rest match.
+pattern (?:(?:(c?)|)b){2}(?!\1)
+features all
+m "bb" 0 2
+g 1 -1 -1
+m "bbc" 0 2
+g 1 -1 -1
+m "bbk" 0 2
+g 1 -1 -1
+m "cbb" 0 3
+g 1 0 1
+m "bcb" 0 3
+g 1 1 2
+m "cbcb" 0 4
+g 1 2 3
+n "bcbc"
+m "bbb" 0 2
+g 1 -1 -1
+n "b"
+
+# Set first: it is the unset group, or the one left from the pass before, that lets the rest match.
+pattern (?:((c)?)?b){2}(?!\1)
+features all
+m "bb" 0 2
+g 1 -1 -1
+g 2 -1 -1
+m "bbc" 0 2
+g 1 -1 -1
+g 2 -1 -1
+m "bbk" 0 2
+g 1 -1 -1
+g 2 -1 -1
+m "cbb" 0 3
+g 1 0 1
+g 2 0 1
+m "bcb" 0 3
+g 1 1 2
+g 2 1 2
+m "cbcb" 0 4
+g 1 2 3
+g 2 2 3
+n "bcbc"
+m "bbb" 0 2
+g 1 -1 -1
+g 2 -1 -1
+n "b"
+
+# Set first: it is the unset group, or the one left from the pass before, that lets the rest match.
+pattern (?:(?:()|(c?))b){2}(?!\1)
+features all
+m "bb" 0 2
+g 1 -1 -1
+g 2 1 1
+m "bbc" 0 2
+g 1 -1 -1
+g 2 1 1
+m "bbk" 0 2
+g 1 -1 -1
+g 2 1 1
+m "cbb" 0 3
+g 1 -1 -1
+g 2 2 2
+m "bcb" 0 3
+g 1 -1 -1
+g 2 1 2
+m "cbcb" 0 4
+g 1 -1 -1
+g 2 2 3
+m "bcbc" 0 3
+g 1 -1 -1
+g 2 1 2
+m "bbb" 0 2
+g 1 -1 -1
+g 2 1 1
+n "b"
+
+# Set first, and the text of the pass before is what the reference needs.
+pattern (?:(c?)?b){2}\1k
+features all
+m "cbbck" 0 5
+g 1 0 1
+m "cbbk" 0 4
+g 1 2 2
+n "cbbcck"
+m "cbcbck" 0 6
+g 1 2 3
+m "bbk" 0 3
+g 1 1 1
+m "bcbck" 0 5
+g 1 1 2
+
+# Set first, and the text of the pass before is what the reference needs.
+pattern (?:(c?){2}b){2}\1k
+features all
+n "cbbck"
+m "cbbk" 0 4
+g 1 2 2
+n "cbbcck"
+m "cbcbck" 0 6
+g 1 2 3
+m "bbk" 0 3
+g 1 1 1
+m "bcbck" 0 5
+g 1 1 2
+
+# Set first, and the text of the pass before is what the reference needs.
+pattern (?:(c?)*b){2}\1k
+features all
+m "cbbck" 0 5
+g 1 0 1
+m "cbbk" 0 4
+g 1 2 2
+n "cbbcck"
+m "cbcbck" 0 6
+g 1 2 3
+m "bbk" 0 3
+g 1 1 1
+m "bcbck" 0 5
+g 1 1 2
+
+# Set first, and the text of the pass before is what the reference needs.
+pattern (?:((c)?)?b){2}\1k
+features all
+m "cbbck" 0 5
+g 1 0 1
+g 2 0 1
+m "cbbk" 0 4
+g 1 2 2
+g 2 0 1
+n "cbbcck"
+m "cbcbck" 0 6
+g 1 2 3
+g 2 2 3
+m "bbk" 0 3
+g 1 1 1
+g 2 -1 -1
+m "bcbck" 0 5
+g 1 1 2
+g 2 1 2
+
+# From no pass up.
+pattern (?:(?:|())b)*c\1
+features all
+n "bb"
+m "bbc" 0 3
+g 1 1 1
+n "bbk"
+n "cbb"
+m "bcb" 0 2
+g 1 0 0
+m "cbcb" 1 3
+g 1 1 1
+m "bcbc" 0 2
+g 1 0 0
+n "bbb"
+n "b"
+
+# An option.
+pattern (?:(?:|())b)?c\1
+features all
+n "bb"
+m "bbc" 1 3
+g 1 1 1
+n "bbk"
+n "cbb"
+m "bcb" 0 2
+g 1 0 0
+m "cbcb" 1 3
+g 1 1 1
+m "bcbc" 0 2
+g 1 0 0
+n "bbb"
+n "b"
+
+# Counted.
+pattern (?:(?:|())b){1,2}c\1
+features all
+n "bb"
+m "bbc" 0 3
+g 1 1 1
+n "bbk"
+n "cbb"
+m "bcb" 0 2
+g 1 0 0
+m "cbcb" 1 3
+g 1 1 1
+m "bcbc" 0 2
+g 1 0 0
+n "bbb"
+n "b"
+
+# Counted, lazy.
+pattern (?:(?:|())b){1,2}?c\1
+features all
+n "bb"
+m "bbc" 0 3
+g 1 1 1
+n "bbk"
+n "cbb"
+m "bcb" 0 2
+g 1 0 0
+m "cbcb" 1 3
+g 1 1 1
+m "bcbc" 0 2
+g 1 0 0
+n "bbb"
+n "b"
+
+# A fixed count, written lazy.
+pattern (?:(?:|())b){2}?\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 1 3
+g 1 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# No upper count, lazy.
+pattern (?:(?:|())b)+?k\1
+features all
+n "bb"
+n "bbc"
+m "bbk" 0 3
+g 1 1 1
+n "cbb"
+n "bcb"
+n "cbcb"
+n "bcbc"
+n "bbb"
+n "b"
+
+# A loop around the loop.
+pattern (?:(?:(?:|())b){2}c?)+\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 3
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 1 3
+g 1 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# A letter after the reference.
+pattern (?:(?:|())b){2}\1c
+features all
+n "bb"
+m "bbc" 0 3
+g 1 1 1
+n "bbk"
+n "cbb"
+n "bcb"
+n "cbcb"
+n "bcbc"
+n "bbb"
+n "b"
+
+# The reference in a branch.
+pattern (?:(?:|())b){2}(?:\1|c)
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 3
+g 1 -1 -1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 1 3
+g 1 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# The reference in a lookahead.
+pattern (?:(?:|())b){2}(?=\1)
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 1 3
+g 1 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# A caseless reference.
+pattern (?:(?:|())b){2}(?i:\1)k
+features all
+n "bb"
+n "bbc"
+m "bbk" 0 3
+g 1 1 1
+n "cbb"
+n "bcb"
+n "cbcb"
+n "bcbc"
+n "bbb"
+n "b"
+
+# The reference in a group.
+pattern (?:(?:|())b){2}(\1)
+features all
+m "bb" 0 2
+g 1 1 1
+g 2 2 2
+m "bbc" 0 2
+g 1 1 1
+g 2 2 2
+m "bbk" 0 2
+g 1 1 1
+g 2 2 2
+m "cbb" 1 3
+g 1 2 2
+g 2 3 3
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+g 2 2 2
+n "b"
+
+# The reference is reached by a call.
+pattern (?:(?:|())b){2}(?&r)(?(DEFINE)(?<r>\1))
+features all
+m "bb" 0 2
+g 1 1 1
+g 2 -1 -1
+m "bbc" 0 2
+g 1 1 1
+g 2 -1 -1
+m "bbk" 0 2
+g 1 1 1
+g 2 -1 -1
+m "cbb" 1 3
+g 1 2 2
+g 2 -1 -1
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+g 2 -1 -1
+n "b"
+
+# The reference is in the next loop out.
+pattern (?:(?:(?:|())b){2}\1c?){1,2}
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 3
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 1 3
+g 1 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Loop and reference in one atomic group.
+pattern (?>(?:(?:|())b){2}\1)
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 1 3
+g 1 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Loop and reference in a group that is called.
+pattern ((?:(?:|())b){2}\2)(?1)?
+features all
+m "bb" 0 2
+g 1 0 2
+g 2 1 1
+m "bbc" 0 2
+g 1 0 2
+g 2 1 1
+m "bbk" 0 2
+g 1 0 2
+g 2 1 1
+m "cbb" 1 3
+g 1 1 3
+g 2 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 0 2
+g 2 1 1
+n "b"
+
+# The second way sets two groups.
+pattern (?:(?:|()())b){2}\1\2
+features all
+m "bb" 0 2
+g 1 1 1
+g 2 1 1
+m "bbc" 0 2
+g 1 1 1
+g 2 1 1
+m "bbk" 0 2
+g 1 1 1
+g 2 1 1
+m "cbb" 1 3
+g 1 2 2
+g 2 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+g 2 1 1
+n "b"
+
+# The second way passes an option, then sets a group.
+pattern (?:(?:|c?())b){2}\1
+features all
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 0 3
+g 1 1 1
+m "bcb" 0 3
+g 1 2 2
+m "cbcb" 0 4
+g 1 3 3
+m "bcbc" 0 3
+g 1 2 2
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# Two groups of one name: right before, the first SET one is read.
+# pcre2-only
+pattern (?J)(?:b(?:(?<n>)|(?<n>c?))k){2}k\k<n>
+features all
+m "bkbkk" 0 5
+g 1 3 3
+g 2 -1 -1
+m "bckbkk" 0 6
+g 1 4 4
+g 2 1 2
+m "bkbckk" 0 6
+g 1 1 1
+g 2 3 4
+m "bckbckkc" 0 8
+g 1 -1 -1
+g 2 4 5
+
+# Two groups of one name, one of them after the loop.
+# pcre2-only
+pattern (?J)(?:(?:|(?<n>))b){2}(?<n>k)?+\k<n>
+features all
+m "bb" 0 2
+g 1 1 1
+g 2 -1 -1
+m "bbc" 0 2
+g 1 1 1
+g 2 -1 -1
+m "bbk" 0 3
+g 1 1 1
+g 2 2 3
+m "cbb" 1 3
+g 1 2 2
+g 2 -1 -1
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+g 2 -1 -1
+n "b"
+
+# Two groups of one name, the first before the loop.
+# pcre2-only
+pattern (?J)(?<n>k)?(?:(?:|(?<n>))b){2}\k<n>
+features all
+m "bb" 0 2
+g 1 -1 -1
+g 2 1 1
+m "bbc" 0 2
+g 1 -1 -1
+g 2 1 1
+m "bbk" 0 2
+g 1 -1 -1
+g 2 1 1
+m "cbb" 1 3
+g 1 -1 -1
+g 2 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 -1 -1
+g 2 1 1
+n "b"
+m "kbb" 1 3
+g 1 -1 -1
+g 2 2 2
+m "kbbk" 0 4
+g 1 0 1
+g 2 -1 -1
+
+# The report, utf8.
+# pcre2-only
+pattern (?:(?:|())b){2}\1
+features all
+encoding utf8
+m "bb" 0 2
+g 1 1 1
+m "bbc" 0 2
+g 1 1 1
+m "bbk" 0 2
+g 1 1 1
+m "cbb" 1 3
+g 1 2 2
+n "bcb"
+n "cbcb"
+n "bcbc"
+m "bbb" 0 2
+g 1 1 1
+n "b"
+
+# utf8, a two-byte letter in the group.
+# pcre2-only
+pattern (?:(é?)??b){2}\1
+features all
+encoding utf8
+m "bb" 0 2
+g 1 1 1
+n "b\xc3\xa9b"
+m "\xc3\xa9bb" 0 4
+g 1 3 3
+m "bb\xc3\xa9" 0 2
+g 1 1 1
+
+# Right before: a cut the loop does need. The removal of a harmless cut reads the same fact.
+pattern (?:b(?:|())k){2}+\1
+features all
+n "bkbk"
+n "bkbkc"
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before: the same cut as an atomic group.
+pattern (?>(?:b(?:|())k){2})\1
+features all
+n "bkbk"
+n "bkbkc"
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before: the same without an upper count.
+pattern (?:b(?:|())k)++\1
+features all
+n "bkbk"
+n "bkbkc"
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before: the first way sets the group and the reference matches.
+pattern (?:b(?:()|)k){2}\1
+features all
+m "bkbk" 0 4
+g 1 3 3
+m "bkbkc" 0 4
+g 1 3 3
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before: the two ways begin with one letter, which the letters show.
+pattern (?:b(?:(c)|c)k){2}\1
+features all
+n "bkbk"
+n "bkbkc"
+n "bck"
+n "bckbk"
+n "bkbck"
+m "bckbckc" 0 7
+g 1 4 5
+n "bk"
+
+# Right before: one way only is empty.
+pattern (?:b(?:(c)|)k){2}\1
+features all
+n "bkbk"
+n "bkbkc"
+n "bck"
+n "bckbk"
+n "bkbck"
+m "bckbckc" 0 7
+g 1 4 5
+n "bk"
+
+# Right before: the cut leaves one way.
+pattern (?:b(?>|())k){2}\1
+features all
+n "bkbk"
+n "bkbkc"
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before: nothing reads the group, so the loop keeps what it took and the first way.
+pattern (?:b(?:|())k){2}(a)?
+features all
+m "bkbk" 0 4
+g 1 -1 -1
+g 2 -1 -1
+m "bkbkc" 0 4
+g 1 -1 -1
+g 2 -1 -1
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+m "bkbka" 0 5
+g 1 -1 -1
+g 2 4 5
+
+# Right before: a reference to another group.
+pattern (?:b(?:|())k){2}(a)\2
+features all
+m "bkbkaa" 0 6
+g 1 -1 -1
+g 2 4 5
+n "bkbka"
+n "bkaa"
+
+# r404: a loop that has one way, before one that has two.
+pattern (?:ck)+b(?:b(?:|())k){2}\1
+features all
+m "ckbbkbk" 0 7
+g 1 6 6
+m "ckckbbkbk" 0 9
+g 1 8 8
+n "ckbbk"
+n "bbkbk"
+m "ckbbkbkbk" 0 7
+g 1 6 6
+
+# Right before (r404): one of the branches can be empty.
+pattern (?:b(?:c|())k){2}\1
+features all
+m "bkbk" 0 4
+g 1 3 3
+m "bkbkc" 0 4
+g 1 3 3
+n "bck"
+m "bckbk" 0 5
+g 1 4 4
+m "bkbck" 0 5
+g 1 1 1
+n "bckbckc"
+n "bk"
+
+# Right before (r404): a count of one is one way.
+pattern (?:b(){1}k){2}\1
+features all
+m "bkbk" 0 4
+g 1 3 3
+m "bkbkc" 0 4
+g 1 3 3
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before (r404): the group is never entered.
+pattern (?:b(?:(){0}|)k){2}\1
+features all
+n "bkbk"
+n "bkbkc"
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before (r404): the group is set only where a letter is taken.
+pattern (?:b(?:()d)?k){2}\1
+features all
+n "bkbk"
+n "bkbkc"
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+m "bdkbk" 0 5
+g 1 1 1
+m "bkbdk" 0 5
+g 1 3 3
+m "bdkbdk" 0 6
+g 1 4 4
+
+# Right before (r404): the group cannot be empty.
+pattern (?:b(cd)??k){2}\1
+features all
+n "bkbk"
+n "bkbkc"
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+n "bcdkbk"
+m "bcdkbkcd" 0 8
+g 1 1 3
+n "bkbcdk"
+m "bkbcdkcd" 0 8
+g 1 3 5
+
+# r404: a loop that sets a group, before one with two ways.
+pattern (?:c(d)?k)+(?:b(?:|())k){2}\2
+features all
+m "ckbkbk" 0 6
+g 1 -1 -1
+g 2 5 5
+m "cdkckbkbk" 0 9
+g 1 1 2
+g 2 8 8
+n "ckbk"
+n "bkbk"
+
+# r404.
+pattern (k)?(?:c?b(c??)??k){2}k\2
+features all
+m "bkbkk" 0 5
+g 1 -1 -1
+g 2 3 3
+m "bckbkk" 0 6
+g 1 -1 -1
+g 2 4 4
+m "kbkbkk" 0 6
+g 1 0 1
+g 2 4 4
+m "bkbckkc" 0 7
+g 1 -1 -1
+g 2 3 4
+m "cbkcbkk" 0 7
+g 1 -1 -1
+g 2 5 5
+n "bkbk"
+
+# r404. Python makes no second pass of the inner loop after an empty one, so it answers bckkc otherwise.
+# pcre2-only
+pattern (?:(b)(c??){0,2}k)+?k\2
+features all
+m "bckk" 0 4
+g 1 0 1
+g 2 2 2
+m "bkk" 0 3
+g 1 0 1
+g 2 1 1
+m "bckkc" 0 5
+g 1 0 1
+g 2 1 2
+m "bkbckk" 0 6
+g 1 2 3
+g 2 4 4
+n "bk"
+
+# r404.
+pattern c??(?:(b)()*?k)+?c\2
+features all
+m "bkc" 0 3
+g 1 0 1
+g 2 1 1
+m "cbkc" 0 4
+g 1 1 2
+g 2 2 2
+m "bkbkc" 0 5
+g 1 2 3
+g 2 3 3
+n "bk"
+
+# r404.
+pattern (?:(\B){0,2}b){2}(?!\1)
+features all
+m "bb" 0 2
+g 1 -1 -1
+m "bbb" 0 2
+g 1 -1 -1
+m "bbk" 0 2
+g 1 -1 -1
+n "b"
+
+# r404.
+# pcre2-only
+pattern (?J)(?:b(?<n>c|)+?k){1,2}?k\k<n>
+features all
+m "bckk" 0 4
+g 1 2 2
+m "bkk" 0 3
+g 1 1 1
+m "bckkc" 0 5
+g 1 1 2
+m "bkbckk" 0 6
+g 1 4 4
+n "bk"
+
+# r404.
+pattern (k)?(?:b(?:(?i:()))*?){1,2}?k\2
+features all
+m "bk" 0 2
+g 1 -1 -1
+g 2 1 1
+m "bbk" 0 3
+g 1 -1 -1
+g 2 2 2
+m "kbk" 0 3
+g 1 0 1
+g 2 2 2
+m "kbbk" 0 4
+g 1 0 1
+g 2 3 3
+n "bb"
+
+# Right before (r404): the two ways differ in the reported start, which nothing in the pattern reads.
+# pcre2-only
+pattern (?:b(?:|\K)k){2}
+features all
+m "bkbk" 0 4
+m "bkbkc" 0 4
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before (r404): the same, the other way first.
+# pcre2-only
+pattern (?:b(?:\K|)k){2}
+features all
+m "bkbk" 3 4
+m "bkbkc" 3 4
+n "bck"
+n "bckbk"
+n "bkbck"
+n "bckbckc"
+n "bk"
+
+# Right before (r404): the same at the end of the body.
+# pcre2-only
+pattern (?:bk(?:\K|))+
+features all
+m "bkbk" 4 4
+m "bkbkc" 4 4
+n "bck"
+m "bckbk" 5 5
+m "bkbck" 2 2
+n "bckbckc"
+m "bk" 2 2
+
+# Right before (r404): a call is not a reader; the loop is not possessive all the same (`read_build`).
+# pcre2-only
+pattern (?:b(?:|(c?))k){2}(?1)
+features all
+m "bkbk" 0 4
+g 1 -1 -1
+m "bkbkc" 0 5
+g 1 -1 -1
+n "bck"
+m "bckbk" 0 5
+g 1 1 2
+m "bkbck" 0 5
+g 1 3 4
+m "bckbckc" 0 7
+g 1 4 5
+n "bk"
+m "bkbkc" 0 5
+g 1 -1 -1
+
+# r404: two empty ways, both read.
+pattern (?:(?:([a-z]*)|(\d*)):){2}\1\2
+features all
+m "::" 0 2
+g 1 0 0
+g 2 1 1
+m "a::" 1 3
+g 1 1 1
+g 2 2 2
+n "a:1:"
+m "1:a:a" 1 5
+g 1 2 3
+g 2 1 1
+m "a:b:b" 1 5
+g 1 2 3
+g 2 1 1
+m "1:2:2" 1 5
+g 1 1 1
+g 2 2 3
+n "1:2:12"
+m ":1:1" 0 4
+g 1 0 0
+g 2 1 2
+n "a:"
+

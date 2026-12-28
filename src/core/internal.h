@@ -10357,8 +10357,10 @@ void pcrec_possessify(Ctx *cx, Ast *root);           /* src/opt/possessify.c */
  * `pcrec_uniq_scratch` arena-allocates the position state ONCE per pass; the
  * struct is deliberately opaque here because its only property a caller needs
  * is that it is reusable. `*why` names the failing condition
- * ("nullable-body", "ambiguous-body", "not-prefix-free", "model-error") or
- * "unique-iteration" on success. */
+ * ("nullable-body", "ambiguous-body", "two-empty-ways", "not-prefix-free",
+ * "model-error") or "unique-iteration" on success. Two ways that take the same
+ * text and leave a group different are refused whether or not anything reads
+ * the group: this entry is not told (K266; possessify's own walk is). */
 void *pcrec_uniq_scratch(Ctx *cx);                   /* src/opt/possessify.c */
 
 bool  pcrec_uniq_iteration(void *scratch, const Ast *body, const char **why);
@@ -11572,6 +11574,11 @@ typedef struct {
                                  * (OWN, OWN_TIERED or EMPTY, `<p>_search`'s) */
     const char *frames_code;    /* VM OWN_TIERED: the code that escalates */
     bool fast_no_compact;       /* VM OWN_TIERED: as `PcrecFwd`'s */
+    bool dfa_spans;             /* the DFA success writer wrote the span the
+                                 * search reports (a DFA artifact, and a VM
+                                 * artifact whose search ends at the DFA's
+                                 * answer): the step reads the end as that
+                                 * writer stores it, `pcrec_span_slot` */
 } PcrecIterText;
 
 typedef struct {
@@ -11634,6 +11641,9 @@ typedef struct {
     const char    *ind;     /* the indent of the site's first line */
 } PcrecSuccess;
 void pcrec_emit_dfa_success(Ctx *cx, StrBuf *c, const PcrecSuccess *s);
+/* src/gen/emit_dfa.c -- the text of one side of a group's span as that writer
+ * stores it, for a reader in the same artifact. */
+const char *pcrec_span_slot(Ctx *cx, const char *a, int n, bool end);
 
 /* src/gen/emit_dfa.c -- the DFA search entry's head (K24's `noclone`, the
  * signature, P's caller-position prologue), shared with the controller. */

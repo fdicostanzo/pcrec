@@ -7,6 +7,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 . "$here/../tests/lib/timeout_bin.sh" 2>/dev/null
 TO=${TIMEOUT_BIN:-timeout}
 . "$here/tmpdir.sh"
+. "$here/../tests/lib/sedi.sh"
 lint="$here/pred_doc_lint.py"
 sample="$here/tests/pred_doc/root"
 scratch=$(mktemp -d -p "$PCREC_TMPDIR" predlint_test.XXXXXX) || { echo "FAIL: no scratch"; exit 1; }
@@ -14,7 +15,7 @@ trap 'rm -rf "$scratch"' EXIT
 $TO 120 python3 -I "$lint" --selftest || { echo "FAIL: selftest"; exit 1; }
 $TO 60 python3 -I "$lint" --root "$sample" --require-all || { echo "FAIL: sample"; exit 1; }
 cp -r "$sample" "$scratch/bad"
-sed -i 's/reading 2026-11-02/blessed 2026-11-02/' "$scratch/bad/docs/design/predicates/core.md"
+sedi 's/reading 2026-11-02/blessed 2026-11-02/' "$scratch/bad/docs/design/predicates/core.md"
 out=$($TO 60 python3 -I "$lint" --root "$scratch/bad" --require-all); rc=$?
 [ "$rc" -eq 1 ] || { echo "FAIL: planted fault gave rc $rc, want 1"; exit 1; }
 echo "$out" | grep -Eq '^L4 docs/design/predicates/core\.md:[0-9]+: ' || { echo "FAIL: no 'L4 file:line:' line: $out"; exit 1; }

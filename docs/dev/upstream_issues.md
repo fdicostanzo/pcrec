@@ -1245,6 +1245,9 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
   offset 4: byte mode, the JIT and `PCRE2_NO_UTF_CHECK` say no match, the UTF
   interpreter matches (4,5); `(?<=(?<=x)aa)b` there: they match, it does not.
   `(?<=\ba)b` on ` xab` at offset 3 likewise. pcrec agrees with the first three.
+- **Seen again** (lane shown4, 2026-12-27, 10.46):
+  `(?<=(?<!x)a\w)éaca` in UTF on ` xaaéaca` from offset 4; the utf8 block of
+  tests/shown/lookaround.rxt takes byte mode's answers.
 - **Isolation**: the answer flips when an unrelated extra lookbehind that
   only raises the pattern's maximum lookbehind is added:
   `(?<=\B.)(?<=..)c` on `abc` at offset 2 matches in UTF mode (so does
@@ -1322,10 +1325,17 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 - **Repro**: `^\w+(?m:$)?+(?<=b)` on `ba` (and on `ba abaa`): NO MATCH; expected
   (0,1). ` \d+(a)?+(?!b)` on ` 12ab`: NO MATCH; expected (0,2). The same with
   `(?:$)?+` and `(?:a)?+`.
+- **A reference after the group** (lane k265, 2026-12-27) loses the match the
+  same way: `(?J)b+(?<n>k)?+(?<n>)\k<n>` on `bbk`: NO MATCH; expected (0,1),
+  which `PCRE2_NO_AUTO_POSSESS` gives.
 - **Isolation**: under `PCRE2_NO_AUTO_POSSESS` both match as expected; under
   `PCRE2_NO_START_OPTIMIZE` they still do not. Without the possessive mark,
   `^\w+(?m:$)?(?<=b)`, the default matches (0,1); with `(?:\b)?+` or `(?:x$)?+`
   in the middle it matches too.
+- **Seen again** (lane shown4, 2026-12-27, 10.46):
+  `(\W|(?:\n^)?)\d*(a)?+\w{2}(?m:$)` on `1a`, `11a`, `\n1a` (expected (0,2),
+  (0,3), (0,3), as python and pcrec say); tests/shown/repeats.rxt takes the
+  `(*NO_AUTO_POSSESS)` answers.
 - **Control**: python 3.14 `re` (possessive items) gives (0,1) and (0,2).
 - **Documented behaviour**: pcre2api, `PCRE2_NO_AUTO_POSSESS`, as quoted in U30:
   only backtracks "that can never be successful" are to be avoided.

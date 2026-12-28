@@ -263,6 +263,9 @@ static void emit_step(Ctx *cx, StrBuf *c, const char *p, const char *body,
     const char *runt = t->vm ? pcrec_sb_fragf(&cx->arena, "%s_run_state *run", p) : "";
     const char *runa = t->vm ? ", run" : "";
     const char *va = t->vars ? ", vars, nvars" : "";
+    /* the match's end, read with the type its writer stored it with */
+    const char *end = t->dfa_spans
+        ? pcrec_sb_fragf(&cx->arena, "(ptrdiff_t)%s", pcrec_span_slot(cx, "c", 0, true)) : "c[0][1]";
     pcrec_sb_printf(c,
         "static inline __attribute__((always_inline)) int %s__step(%s,\n"
         "                                                       ptrdiff_t (*c)[2]%s%s, size_t *at)\n"
@@ -288,8 +291,8 @@ static void emit_step(Ctx *cx, StrBuf *c, const char *p, const char *body,
     if (t->retry)
         pcrec_sb_printf(c,
             "%s_matched:\n"
-            "    if (c[0][1] > c[0][0]) {\n"
-            "        *lop = %s__next_pos(s, n, (size_t)c[0][1] - 1);\n"
+            "    if (%s > c[0][0]) {\n"
+            "        *lop = %s__next_pos(s, n, (size_t)%s - 1);\n"
             "        *flp = 0;\n"
             "    } else if ((size_t)c[0][0] < n) {\n"
             "        *lop = (size_t)c[0][0];\n"
@@ -299,13 +302,13 @@ static void emit_step(Ctx *cx, StrBuf *c, const char *p, const char *body,
             "        *flp = 0;\n"
             "    }\n"
             "    return 1;\n"
-            "}\n\n", p, p);
+            "}\n\n", p, end, p, end);
     else
         pcrec_sb_printf(c,
-            "    *lop = c[0][1] > c[0][0] ? %s__next_pos(s, n, (size_t)c[0][1] - 1)\n"
+            "    *lop = %s > c[0][0] ? %s__next_pos(s, n, (size_t)%s - 1)\n"
             "                             : %s__next_pos(s, n, (size_t)c[0][0]);\n"
             "    return 1;\n"
-            "}\n\n", p, p);
+            "}\n\n", end, p, end, p);
 }
 
 /* The VM's own-storage STEP, `<p>__step_own`: the binding `<p>_search` makes

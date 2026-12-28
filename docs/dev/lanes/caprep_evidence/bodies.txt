@@ -1,0 +1,6 @@
+D dfa texts 4170 bodies differ 3170 reloads 0 0 patterns joined in a search/iterator fn 88 0 fewer/equal/more lines 177 2952 41 [] []
+D vm texts 1638 bodies differ 13 reloads 44 44 patterns joined in a search/iterator fn 213 213 fewer/equal/more lines 1 11 1 [('', b'a(b|c)+d'), ('', b'\\G(cat|dog)'), ('', b'(ab)(c)$'), ('', b'(a)\\K(b)')] []
+L vm texts 542 bodies differ 512 reloads 1 1 patterns joined in a search/iterator fn 254 0 fewer/equal/more lines 246 259 7 [] []
+vm default 2621 with a join in a search or iterator function 507 after the same text in the VM writer 374 joins 4382 1362 bodies differ 2353
+[('rx_match_caps_in', 1774), ('rx__match_caps', 1316), ('rx_match_anchored', 1295), ('rx_match_caps', 513), ('rx__next', 484), ('rx_next_n', 478), ('rx_match_caps_deep', 425), ('rx__search', 251), ('rx_search_in', 205), ('rx__match_notempty.constprop.0', 156), ('rx__step_own_deep', 92), ('rx_match_anchored.constprop.0', 64)]
+[('', b'a(b|c)+d'), ('', b'(?:bx|by|(b)*|b[xy])(?:y|$)'), ('', b'(\\z)*'), ('', b'(\\A)*'), ('', b'(ab)(c)$'), ('', b'(\\G)*')]
