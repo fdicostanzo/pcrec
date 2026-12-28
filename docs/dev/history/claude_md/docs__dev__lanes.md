@@ -4954,3 +4954,4 @@ never edited afterwards.
 - `k276_report.md`, `k276_evidence/` — K276, a lazy loop on the backward walk was stamped short on the trail (2026-12-28, lane k276, opus): the cost model class table by arm, `need_check.py`, S5847, k276_lazy_trail.rxt.
 - `shown6_report.md` — the hunt's give-up patterns and the patterns mentioned since shown5 become tests (2026-12-28, lane shown6, sonnet).
 - `k277_report.md`, `k277_evidence/` — K277, a counted run's own start was dropped where the landing accepts for a pending lookbehind (2026-12-28, lane k277, opus): the class table, `k277_run_sweep.py`, S5848, lookbehind_run_start.rxt.
+- `hunt4_report.md`, `hunt4_assumptions.md`, `hunt4_evidence/` — rule hunt, group 4, the backward pass and accepts that carry a distance (2026-12-28, lanes hunt4 opus and hunt4b sonnet): no wrong answer in 184,647 pattern runs; all 18 planted mistakes seen, the counted-run ones weakly.

@@ -109,3 +109,211 @@ DONE seed=-f O0 tried=200 patterns=200 dropped=0 toobig=0 answers=382590 iterati
 DONE seed=-f O0 tried=200 patterns=200 dropped=0 toobig=0 answers=388440 iterations=388440 matched-texts=1130 giveup=0 error=0 signal=0 WRONG=0
 DONE seed=-f O0 tried=200 patterns=200 dropped=0 toobig=0 answers=379340 iterations=379340 matched-texts=1026 giveup=0 error=0 signal=0 WRONG=0
 DONE seed=-f O0 tried=200 patterns=200 dropped=0 toobig=0 answers=377910 iterations=377910 matched-texts=1153 giveup=0 error=0 signal=0 WRONG=0
+== plants, the mixed list (plants.sh, tag pl1): 200 patterns, every switch set
+plant 0 patterns-wrong 0 by-default 0 crash 0 other 0 DONE O0 patterns=200 answers=25526291 it
+plant 1 patterns-wrong 0 by-default 0 crash 0 other 0 DONE O0 patterns=200 answers=25526291 it
+plant 2 patterns-wrong 0 by-default 0 crash 0 other 0 DONE O0 patterns=200 answers=25526291 it
+plant 3 patterns-wrong 57 by-default 46 crash 0 other 0 DONE O0 patterns=200 answers=20858527 it
+plant 4 patterns-wrong 7 by-default 6 crash 0 other 0 DONE O0 patterns=200 answers=24889605 it
+plant 5 patterns-wrong 34 by-default 27 crash 0 other 0 DONE O0 patterns=200 answers=22782803 it
+plant 6 patterns-wrong 0 by-default 0 crash 0 other 0 DONE O0 patterns=200 answers=25526291 it
+plant 7 patterns-wrong 5 by-default 3 crash 0 other 0 DONE O0 patterns=200 answers=25184771 it
+plant 8 patterns-wrong 6 by-default 6 crash 0 other 0 DONE O0 patterns=200 answers=25116564 it
+plant 9 patterns-wrong 0 by-default 0 crash 0 other 0 DONE O0 patterns=200 answers=25526291 it
+plant 10 patterns-wrong 4 by-default 4 crash 0 other 0 DONE O0 patterns=200 answers=25267778 it
+plant 11 patterns-wrong 38 by-default 36 crash 0 other 0 DONE O0 patterns=200 answers=22216410 it
+plant 12 patterns-wrong 1 by-default 1 crash 0 other 0 DONE O0 patterns=200 answers=25412236 it
+plant 13 patterns-wrong 4 by-default 4 crash 0 other 0 DONE O0 patterns=200 answers=25322732 it
+plant 14 patterns-wrong 1 by-default 1 crash 0 other 0 DONE O0 patterns=200 answers=25412566 it
+plant 15 patterns-wrong 25 by-default 22 crash 0 other 0 DONE O0 patterns=200 answers=23488292 it
+plant 16 patterns-wrong 27 by-default 27 crash 0 other 2 DONE O0 patterns=200 answers=23118029 it
+plant 17 patterns-wrong 13 by-default 13 crash 0 other 0 DONE O0 patterns=200 answers=24295680 it
+plant 18 patterns-wrong 0 by-default 0 crash 0 other 0 DONE O0 patterns=200 answers=25526291 it
+== plants, the cells still open after the reboot (chain6.sh, tag pr2): plant, list, patterns asked for, how many changed C, how many of those wrong, other lines
+1 long np 12000 changed 6 wrong 3 other 0 
+1 nl3 np 12000 changed 26 wrong 7 other 0 
+1 rnd np 12000 changed 0 wrong 0 other 0 
+1 seq4 np 12000 changed 21 wrong 7 other 0 
+1 utf np 12000 changed 0 wrong 0 other 0 
+2 long np 12000 changed 1 wrong 1 other 0 
+2 nl3 np 12000 changed 26 wrong 7 other 0 
+2 rnd np 12000 changed 0 wrong 0 other 0 
+2 seq4 np 12000 changed 6 wrong 3 other 0 
+2 utf np 12000 changed 0 wrong 0 other 0 
+3 alt np 1500 changed 217 wrong 193 other 0 
+3 edge np 1500 changed 867 wrong 842 other 0 
+3 long np 1500 changed 639 wrong 574 other 0 
+3 nl3 np 1500 changed 144 wrong 144 other 0 
+3 rnd np 1500 changed 236 wrong 222 other 0 
+3 same3 np 1500 changed 824 wrong 818 other 0 
+3 seq3 np 1500 changed 154 wrong 152 other 0 
+3 seq4 np 1500 changed 277 wrong 271 other 0 
+3 two np 1500 changed 544 wrong 497 other 0 
+3 utf np 1500 changed 164 wrong 156 other 0 
+4 alt np 1500 changed 43 wrong 34 other 0 
+4 edge np 1500 changed 197 wrong 116 other 0 
+4 long np 1500 changed 250 wrong 109 other 0 
+4 nl3 np 1500 changed 49 wrong 49 other 0 
+4 rnd np 1500 changed 59 wrong 34 other 0 
+4 same3 np 1500 changed 351 wrong 267 other 0 
+4 seq3 np 1500 changed 38 wrong 38 other 0 
+4 seq4 np 1500 changed 69 wrong 66 other 0 
+4 two np 1500 changed 147 wrong 83 other 0 
+4 utf np 1500 changed 49 wrong 22 other 0 
+5 alt np 1500 changed 398 wrong 158 other 1 
+5 edge np 1500 changed 1024 wrong 472 other 3 
+5 long np 1500 changed 805 wrong 210 other 2 
+5 nl3 np 1500 changed 163 wrong 89 other 0 
+5 rnd np 1500 changed 260 wrong 113 other 0 
+5 same3 np 1500 changed 981 wrong 498 other 0 
+5 seq3 np 1500 changed 217 wrong 64 other 0 
+5 seq4 np 1500 changed 346 wrong 51 other 0 
+5 two np 1500 changed 733 wrong 250 other 1 
+5 utf np 1500 changed 181 wrong 76 other 1 
+6 alt np 12000 changed 325 wrong 5 other 0 
+6 edge np 12000 changed 569 wrong 7 other 0 
+6 long np 12000 changed 257 wrong 0 other 0 
+6 nl3 np 12000 changed 335 wrong 35 other 0 
+6 rnd np 12000 changed 417 wrong 57 other 0 
+6 same3 np 12000 changed 357 wrong 13 other 0 
+6 seq3 np 12000 changed 1169 wrong 44 other 0 
+6 seq4 np 12000 changed 207 wrong 0 other 0 
+6 two np 12000 changed 414 wrong 4 other 0 
+6 utf np 12000 changed 1 wrong 0 other 0 
+7 alt np 1500 changed 4 wrong 4 other 0 
+7 edge np 1500 changed 18 wrong 18 other 0 
+7 long np 1500 changed 24 wrong 24 other 0 
+7 nl3 np 1500 changed 16 wrong 16 other 0 
+7 rnd np 1500 changed 76 wrong 75 other 0 
+7 same3 np 1500 changed 17 wrong 17 other 0 
+7 seq3 np 1500 changed 21 wrong 21 other 0 
+7 seq4 np 1500 changed 2 wrong 2 other 0 
+7 two np 1500 changed 14 wrong 14 other 0 
+7 utf np 1500 changed 54 wrong 54 other 0 
+8 alt np 1500 changed 70 wrong 41 other 0 
+8 edge np 1500 changed 421 wrong 249 other 0 
+8 long np 1500 changed 242 wrong 124 other 0 
+8 nl3 np 1500 changed 19 wrong 10 other 0 
+8 rnd np 1500 changed 45 wrong 28 other 2 
+8 same3 np 1500 changed 189 wrong 138 other 0 
+8 seq3 np 1500 changed 53 wrong 32 other 0 
+8 seq4 np 1500 changed 169 wrong 67 other 0 
+8 two np 1500 changed 112 wrong 64 other 0 
+8 utf np 1500 changed 0 wrong 0 other 0 
+9 alt np 12000 changed 16 wrong 5 other 0 
+9 long np 12000 changed 24 wrong 15 other 0 
+9 nl3 np 12000 changed 3 wrong 3 other 0 
+9 rnd np 12000 changed 7 wrong 2 other 0 
+9 seq4 np 12000 changed 30 wrong 7 other 0 
+9 utf np 12000 changed 0 wrong 0 other 0 
+10 alt np 1500 changed 11 wrong 4 other 0 
+10 edge np 1500 changed 217 wrong 121 other 0 
+10 long np 1500 changed 200 wrong 74 other 0 
+10 nl3 np 1500 changed 5 wrong 0 other 0 
+10 rnd np 1500 changed 11 wrong 2 other 0 
+10 same3 np 1500 changed 86 wrong 61 other 0 
+10 seq3 np 1500 changed 8 wrong 1 other 0 
+10 seq4 np 1500 changed 44 wrong 0 other 0 
+10 two np 1500 changed 54 wrong 22 other 0 
+10 utf np 1500 changed 0 wrong 0 other 0 
+11 alt np 1500 changed 290 wrong 172 other 8 
+11 edge np 1500 changed 581 wrong 470 other 6 
+11 long np 1500 changed 687 wrong 450 other 0 
+11 nl3 np 1500 changed 388 wrong 305 other 0 
+11 rnd np 1500 changed 213 wrong 146 other 7 
+11 same3 np 1500 changed 909 wrong 688 other 0 
+11 seq3 np 1500 changed 146 wrong 120 other 0 
+11 seq4 np 1500 changed 316 wrong 270 other 0 
+11 two np 1500 changed 534 wrong 374 other 4 
+11 utf np 1500 changed 200 wrong 155 other 4 
+12 alt np 1500 changed 36 wrong 5 other 0 
+12 edge np 1500 changed 99 wrong 5 other 0 
+12 long np 1500 changed 142 wrong 6 other 0 
+12 nl3 np 1500 changed 9 wrong 1 other 0 
+12 rnd np 1500 changed 32 wrong 4 other 0 
+12 same3 np 1500 changed 62 wrong 13 other 0 
+12 seq3 np 1500 changed 9 wrong 0 other 0 
+12 seq4 np 1500 changed 34 wrong 0 other 0 
+12 two np 1500 changed 75 wrong 5 other 0 
+12 utf np 1500 changed 20 wrong 2 other 0 
+13 alt np 1500 changed 44 wrong 24 other 0 
+13 edge np 1500 changed 137 wrong 121 other 0 
+13 long np 1500 changed 162 wrong 82 other 0 
+13 nl3 np 1500 changed 0 wrong 0 other 0 
+13 rnd np 1500 changed 53 wrong 39 other 0 
+13 same3 np 1500 changed 10 wrong 9 other 0 
+13 seq3 np 1500 changed 2 wrong 0 other 0 
+13 seq4 np 1500 changed 0 wrong 0 other 0 
+13 two np 1500 changed 122 wrong 78 other 0 
+13 utf np 1500 changed 23 wrong 15 other 0 
+14 alt np 1500 changed 13 wrong 8 other 0 
+14 edge np 1500 changed 110 wrong 62 other 0 
+14 long np 1500 changed 127 wrong 47 other 0 
+14 nl3 np 1500 changed 13 wrong 13 other 0 
+14 rnd np 1500 changed 24 wrong 11 other 0 
+14 same3 np 1500 changed 112 wrong 94 other 0 
+14 seq3 np 1500 changed 3 wrong 1 other 0 
+14 seq4 np 1500 changed 4 wrong 4 other 0 
+14 two np 1500 changed 62 wrong 26 other 0 
+14 utf np 1500 changed 13 wrong 6 other 0 
+15 alt np 1500 changed 149 wrong 109 other 0 
+15 edge np 1500 changed 154 wrong 119 other 4 
+15 long np 1500 changed 52 wrong 37 other 0 
+15 nl3 np 1500 changed 230 wrong 152 other 0 
+15 rnd np 1500 changed 46 wrong 27 other 0 
+15 same3 np 1500 changed 448 wrong 359 other 0 
+15 seq3 np 1500 changed 155 wrong 124 other 0 
+15 seq4 np 1500 changed 324 wrong 298 other 0 
+15 two np 1500 changed 124 wrong 105 other 2 
+15 utf np 1500 changed 83 wrong 43 other 1 
+16 alt np 1500 changed 337 wrong 44 other 2 
+16 edge np 1500 changed 561 wrong 303 other 14 
+16 long np 1500 changed 506 wrong 110 other 0 
+16 nl3 np 1500 changed 348 wrong 217 other 1 
+16 rnd np 1500 changed 217 wrong 98 other 4 
+16 same3 np 1500 changed 939 wrong 386 other 0 
+16 seq3 np 1500 changed 206 wrong 74 other 0 
+16 seq4 np 1500 changed 439 wrong 116 other 0 
+16 two np 1500 changed 443 wrong 132 other 6 
+16 utf np 1500 changed 190 wrong 75 other 4 
+17 alt np 1500 changed 56 wrong 50 other 0 
+17 edge np 1500 changed 12 wrong 12 other 0 
+17 long np 1500 changed 120 wrong 109 other 0 
+17 nl3 np 1500 changed 252 wrong 224 other 0 
+17 rnd np 1500 changed 34 wrong 34 other 0 
+17 same3 np 1500 changed 402 wrong 402 other 0 
+17 seq3 np 1500 changed 21 wrong 21 other 0 
+17 seq4 np 1500 changed 162 wrong 162 other 0 
+17 two np 1500 changed 64 wrong 57 other 0 
+17 utf np 1500 changed 18 wrong 17 other 0 
+18 alt np 12000 changed 49 wrong 3 other 0 
+18 edge np 12000 changed 522 wrong 66 other 0 
+18 long np 12000 changed 48 wrong 4 other 0 
+18 nl3 np 12000 changed 13 wrong 12 other 0 
+18 rnd np 12000 changed 120 wrong 48 other 0 
+18 same3 np 12000 changed 24 wrong 11 other 0 
+18 seq3 np 12000 changed 41 wrong 14 other 0 
+18 seq4 np 12000 changed 0 wrong 0 other 0 
+18 two np 12000 changed 82 wrong 1 other 0 
+18 utf np 12000 changed 0 wrong 0 other 0 
+== plants, plant x list, wrong/changed (plant_table.py over tags pr and pr2)
+plant seq3 nl3 same3 seq4 two alt rnd utf long edge
+1 4/17 7/26 5/33 7/21 2/3 - - - 3/6 63/69
+2 - 7/26 5/33 3/6 2/2 - - - 1/1 21/23
+3 152/154 144/144 818/824 271/277 497/544 193/217 222/236 156/164 574/639 842/867
+4 38/38 49/49 267/351 66/69 83/147 34/43 34/59 22/49 109/250 116/197
+5 64/217 89/163 498/981 51/346 250/733 158/398 113/260 76/181 210/805 472/1024
+6 44/1169 35/335 13/357 0/207 4/414 5/325 57/417 0/1 0/257 7/569
+7 21/21 16/16 17/17 2/2 14/14 4/4 75/76 54/54 24/24 18/18
+8 32/53 10/19 138/189 67/169 64/112 41/70 28/45 - 124/242 249/421
+9 0/2 3/3 0/1 7/30 4/11 5/16 2/7 - 15/24 84/94
+10 1/8 0/5 61/86 0/44 22/54 4/11 2/11 - 74/200 121/217
+11 120/146 305/388 688/909 270/316 374/534 172/290 146/213 155/200 450/687 470/581
+12 0/9 1/9 13/62 0/34 5/75 5/36 4/32 2/20 6/142 5/99
+13 0/2 - 9/10 - 78/122 24/44 39/53 15/23 82/162 121/137
+14 1/3 13/13 94/112 4/4 26/62 8/13 11/24 6/13 47/127 62/110
+15 124/155 152/230 359/448 298/324 105/124 109/149 27/46 43/83 37/52 119/154
+16 74/206 217/348 386/939 116/439 132/443 44/337 98/217 75/190 110/506 303/561
+17 21/21 224/252 402/402 162/162 57/64 50/56 34/34 17/18 109/120 12/12
+18 14/41 12/13 11/24 - 1/82 3/49 48/120 - 4/48 66/522
+cells 180 other-lines 77
