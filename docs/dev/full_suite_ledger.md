@@ -654,3 +654,5 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-28 merge lane/refloop ca9a6dc6e (in lane/stack2) minor — possessify: a loop whose body holds a reference no longer makes its groups vary (r403 F3); fewer frames in 4 corpus patterns; r409.
 - 2026-12-28 merge lane/k275 e8e668573 (in lane/stack3) minor — K275: an unlimited count on a lookaround is minimum + 1 (parser; Ast.look_item); spec 7.4; 78 patterns, S5846.
 - 2026-12-28 merge lane/hunt1 25078ae0f (in lane/stack3) minor — docs and generators only: the rule hunt's first group.
+- 2026-12-28 merge lane/k276 589daceac (in lane/shown6) minor — K276: a lazy loop on the backward walk is priced for its second runs; new check need_check.py; 26 patterns, S5847.
+- 2026-12-28 merge lane/shown6 e3974ddf2 minor — tests only: patterns shown to the owner; S5405's witness repaired after K275.
