@@ -30153,3 +30153,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 22:46 K275 is in no release (v0.1.0, v0.2.0 answer right, run): a regression on main; lane k275 finds the commit first (R-1).
 - 22:53 wtprune --apply: 14 merged worktrees removed (the first stack's members). Main's CI 52205471320: 9 of 20 jobs green, 4 running; push waits.
 - 23:21 CLOUD GREEN: recidentity on stack2 47fda1e25 (1 of 5).
+- 23:22 K275 FIXED on lane/k275 e8e668573 (parser: an unlimited count on a lookaround is {m,m+1}); brought in by bf33d2dab (K128), whose own rule is right and stays. Differential 3,000, 0 wrong (62 of 1,500 without the fix); S5846 DETECTED. REVIEWED BY MAIN: diff read, 18 odd forms run (groups, atomic, nested, {65535,}, (?x), lookbehind): every answer pcrec gives equals libpcre2's, the rest are refusals. Cloud test + mechrows sent. Lands after stack2; pins and mech shard table regenerated there.
