@@ -1347,3 +1347,11 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 - **Impact on pcrec**: none on correctness; pcrec gives (0,1) and (0,2)
   (`--features all`). A differential against libpcre2's default options shows a
   spurious DIFF on this shape; confirm such a cell under `NO_AUTO_POSSESS`.
+
+## U33 — PCRE2 10.46: the JIT crashes, or loses a match, on a possessive counted group whose branch begins with a reference to the group itself (lane hunt2, 2026-12-28; checked by main)
+
+- **Status**: fixed in 10.50 (run by main, 2026-12-28, 10.50 built with `--enable-jit`: JIT and interpreter agree). Nothing to file; not searched for among upstream's reports. 10.47 to 10.49 not tried.
+- **Repro** (libpcre2 10.46-1ubuntu0.1, no options, no pcrec: docs/dev/lanes/hunt2_evidence/jitcrash.c, on lane/hunt2 until it lands): `(\1.*|\w){3,}+` on `aac`: segmentation fault in `pcre2_match` after `pcre2_jit_compile`; the interpreter matches.
+  `((\2.|\w){3,}+)` on `aac`: the JIT says no match, the interpreter matches.
+- **Control**: without the possessive mark, `(\1.*|\w){3,}`, the JIT is right.
+- **For us**: an oracle that uses the JIT must not be asked these shapes on 10.46.
