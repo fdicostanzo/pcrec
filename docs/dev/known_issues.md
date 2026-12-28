@@ -21,8 +21,9 @@ longjmp to one setjmp, so there is no local error path).
 
 `(?:(?<=aaa)|)a{1,4}$` on `aaaaa`: pcrec 2..5 by default; libpcre2 10.46 (hunt2's three ways, on the twin with `@`), Python and pcrec's `--engine=vm` 1..5. `(?:(?<=aaa)|)a{1,5}$` on `aaaaaaa`: 3..7, right 2..7. Run by main.
 In NO release: v0.1.0-beta and v0.2.0-beta answer both right (run by main, the pattern read back beside each answer). A regression on main.
-As hunt3 reports, on the twin over 26 switch sets: cured only by `--engine=vm`, `--harness=no-scan-edge` and `--harness=no-long-look`; `-fno-rev-end` gives another wrong start (3..5). Lookbehinds of one and two characters agreed on the forms tried.
-Lead, not shown: the counted-run edge (src/opt/scanedge.c, its preconditions 1 to 8) on a machine that carries a counting lookbehind, or its reverse twin. Class: a chain of states collapsed although a member differs in something the scan passes over. Lane k277.
+As hunt3 reports, on the twin over 26 switch sets: cured only by `--engine=vm`, `--harness=no-scan-edge` and `--harness=no-long-look`; `-fno-rev-end` gives another wrong start (3..5). Two characters are enough: `(?:(?<=aa)|)a{1,4}\z` on `aaaaa` 2..5, right 1..5; and `$` is not needed: `(?:|(?<=aa))a{2,7}\b` on `aaaaaaaa` 2..8, right 1..8 (hunt3).
+Cause as hunt3 shows it (one condition changed in a scratch copy: 83 of 6,460 aimed patterns wrong before, 0 after): `emit_scan_edge`, src/gen/emit_dfa.c, `if (acc && !facc)`: a full run's own accept is not recorded when the state after it accepts too; on a reverse walk an accept is a distance, and the run's own can be the smaller start. No reviewed fix.
+The first lead, now set aside: the counted-run edge (src/opt/scanedge.c, its preconditions 1 to 8) on a machine that carries a counting lookbehind, or its reverse twin. Class: a chain of states collapsed although a member differs in something the scan passes over. Lane k277.
 
 ## K276 — FIXED 2026-12-28 (lane k276, on main with lane/shown6; tests/rungselect/k276_lazy_trail.rxt, tests/vm/need_check.py, S5847) (found by lane hunt2, the rule hunt, 2026-12-28; no plan row: a bug, D203) — FALSE GIVE-UP: a lazy counted loop on the backward walk is stamped one trail entry short
 
