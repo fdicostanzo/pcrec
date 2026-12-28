@@ -4,14 +4,14 @@ Lane hunt3, 2026-12-28. Lines are of this branch's base (196287010). `emit_dfa.c
 "Mix" = the random runs of `hunt3_evidence/hunt_skip.c`; "only" = the runs that keep only patterns whose C this skip's switch changes;
 "hand" = `gen_hand.py`, "small" = `gen_small.py` (every three-item sequence, and mixed shapes), each pattern in every switch set.
 "Plant n" = the planted mistake that breaks the sentence (`mkplants.py`); the report has the counts. Result "held" = no wrong answer;
-it says nothing beyond the patterns run. "Read" = I also tried to break the written argument on paper and could not.
+it says nothing beyond the patterns run. Row 20a is the one false sentence. "Read" = I also tried to break the written argument on paper and could not.
 
 | # | the sentence | where | patterns used against it | result |
 |---|---|---|---|---|
 | **start set** | | | | |
 | 1 | a loop with minimum 0, or an empty branch, lets the first byte come from what follows | `src/facts/startset.c:144` | `(?:ab)*b`, `(?:..\|)b`, small, mix; plants 6, 7 | held |
 | 2 | a skipped byte outside the set begins no match in any context, so the landing state is the seed of the byte before it | `emit_dfa.c:9537` | `\b`, `\B`, lookbehinds first; hand, small, mix | held; read |
-| 3 | the machine may be seeded again only if the skip moved | `emit_dfa.c:9547`, and `pf_emit_ofs_land` | `(?:\b\|xy)a`, `(?<!\w)XYZ(?:bXYZ)*c` family (35 forms); plant 1 | held |
+| 3 | the machine may be seeded again only if the skip moved | `emit_dfa.c:9547`, and `pf_emit_ofs_land` | `(?:\b\|xy)a`, `(?<!\w)XYZ(?:bXYZ)*c` family (35 forms); 4,333 lookbehind-first patterns (`gen_small.py back`); plant 1 | held |
 | 4 | a move past a thread still in the start state loses nothing, because the test reads only offsets of 0 and up | `emit_dfa.c:9295` | the same family; mix | held; read |
 | 5 | with no candidate left, landing one byte before the end is safe | `emit_dfa.c:9311` | bounded rows: `$`, `\b`, `(?=..)` after the word, hit at the very end, guard page | held |
 | 6 | the VM may seek the start set before each attempt | `emit_dfa.c:9697` | only (`vm,no-start-set`), small | held |
@@ -30,8 +30,9 @@ it says nothing beyond the patterns run. "Read" = I also tried to break the writ
 | **recovering the start** | | | | |
 | 17 | pinned: every live start state accepts, so the match began where the search did | `emit_dfa.c:11675` | `(?<!ab)c*`, `a?(?<!b)`, `(?<=a)b*`; only; plant 10 | held |
 | 18 | one width: start = end minus width | `emit_dfa.c:11715` | only; branches of near-equal width; plant 11 | held |
-| 19 | one character: the last landing is the start, unless an assertion follows it | `emit_dfa.c:11733`, `kset.c:659` | `(?:a\|b\b)`, `[ab](?=c\|$)`, `a(?:\|c(?<=xac))`; only; plant 12 | held |
+| 19 | one character: the last landing is the start, unless an assertion follows it | `emit_dfa.c:11733`, `kset.c:659` | `(?:a\|b\b)`, `[ab](?=c\|$)`, `a(?:\|c(?<=xac))`; 2,765 one-character patterns (`gen_small.py one`); only; plant 12 | held |
 | 20 | the backward pass may stop at the position the handoff moved to | `emit_dfa.c:16115` | sets `no-rev-floor`, mix, lookbehind first | held |
+| 20a | **when a counted run is full and the state after it accepts too, recording that state's accept is enough** | `emit_dfa.c:15243`, the test at `:15250` | found by mix (one pattern in run s2); then `gen_small.py edge` | **FALSE: K277.** On the backward pass an accept is a distance, and the run's own accept can be the smaller start |
 | **from the end** | | | | |
 | 21 | a match starts at most width + 1 before the end under `$`, width under `\z` | `src/facts/endwin.c:47` | `$`, `\Z`, `\z`, `$\n?`, `(?:$\|\z)` after 7 bodies and 5 heads; only; plant 8 | held; read |
 | 22 | a last item that consumes nothing leaves the end where it was; a loop of minimum 0 gives no anchor | `endwin.c:105` | `\b$`, `\B$`, `$\n?`, `(?:c\|$)`, `(?=c?$)`; small has `$\b`, `$\B` | held; read |

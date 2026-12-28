@@ -101,3 +101,18 @@ plant 16: 0 / 0 / 0
 plant 17: 297 / 2101 / 0
 
 planted mistakes, aimed families: plant 1 on gen_small.py back 1 5000: 129 patterns wrong of 4333; plant 12 on gen_small.py one 1 4000: 472 of 2765
+
+after K277: today's build on the aimed family (the 413 WRONG lines are K277, 83 patterns)
+run patterns at-O2 at-O3 answers on-a-matching-text find-alls WRONG ERROR SIGNAL giveup too-big processes
+e1 6460 0 0 11071934 474207 11071612 413 0 0 0 0 10
+
+the scratch copy with k277_cause.diff; e1f is the same patterns as e1
+void and not counted: z1 (stopped by the 20-minute limit, output lost), z5 (stopped by me), z6 and z7 (overlapped in the same work folders)
+run patterns at-O2 at-O3 answers on-a-matching-text find-alls WRONG ERROR SIGNAL giveup too-big processes
+z2 5059 1737 0 5694761 311722 5692944 0 0 0 54 141 10
+z3 4197 1604 0 4493339 224769 4491656 0 0 0 167 161 10
+z4 5829 1103 0 6073891 373490 6062689 0 0 0 151 153 10
+z8 5000 0 0 8562710 365656 8562710 0 0 0 0 0 10
+z9 1000 1000 0 1734200 72492 1734200 0 0 0 0 0 10
+e1f 6460 0 0 11100570 474207 11100570 0 0 0 0 0 10
+ALL 27545 5444 0 37659471 1822336 37644769 0 0 0 372 455 60

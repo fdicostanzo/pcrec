@@ -4952,3 +4952,4 @@ never edited afterwards.
 - `k275_report.md`, `k275_evidence/` — K275, an unlimited count on a lookaround is minimum + 1 (2026-12-27, lane k275, sonnet): the libpcre2 table, the K128 bisect, S5846, lookaround_count.rxt.
 - `hunt1_report.md`, `hunt1_assumptions.md`, `hunt1_evidence/` — the hunt for wrong answers in possessify and the readers of its marks (2026-12-28, lane hunt1, opus): none found; beside it K275 (working name), a lookaround under `+` gets one pass too few
 - `k276_report.md`, `k276_evidence/` — K276, a lazy loop on the backward walk was stamped short on the trail (2026-12-28, lane k276, opus): the cost model class table by arm, `need_check.py`, S5847, k276_lazy_trail.rxt.
+- `hunt3_report.md`, `hunt3_assumptions.md`, `hunt3_evidence/` — the hunt for wrong answers in the skips to a possible start (2026-12-28, lane hunt3, opus): the skips held; found K277, a counted run on the backward pass drops the smaller start; proposed tests `k277.gen.py`
