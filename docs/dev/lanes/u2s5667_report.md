@@ -23,4 +23,5 @@ the compares while the table and cursor are the chosen row's. Header comment upd
 See STATE AT HANDOFF.
 
 ## STATE AT HANDOFF
+OWED: none
 Rulings file empty at every checkpoint. Cloud runs (mechrows S5667, test) pushed at the tip; branches recorded in the reply to the manager.
