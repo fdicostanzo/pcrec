@@ -8,5 +8,6 @@ SAB_DESC='a loop around the group, the one that gives back included, is not seen
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5813. Witness: (?:b(c?)k)+\1 on bkbck'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            under = under || a->u.rep.rmin != a->u.rep.rmax;'
+SAB_BEFORE='            if (gives_back && !pcrec_keymap_get(&F->refloop, (uintptr_t)a))
+                under = true;'
 SAB_AFTER='            /* SABOTAGE S5813 */'

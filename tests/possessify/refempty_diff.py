@@ -15,7 +15,8 @@ that leave a group differently: `(?:b(?:|())k){2}\\1`. Both ways read the same
 letters, so "one way through the body" must ask what the ways capture too.
 
   refempty_diff.py                 the suite's population
-  refempty_diff.py --random N [--seed S]   N random patterns instead
+  refempty_diff.py --random N [--seed S]   N random patterns instead, half of
+                                   them with the reference inside a loop
   refempty_diff.py --file F        one pattern a line
   -v                               every wrong row, not the first 20
 The suite runs its `++`/`*+`/atomic rows a second time under
@@ -46,7 +47,7 @@ PCRE2 = shlex.split(os.environ.get('PCRE2_CFLAGS', '') + ' ' + os.environ.get('P
 EXTRA = shlex.split(os.environ.get('PCREC_ARGS', ''))
 BATCH = 24
 KEPT_FLOOR = 150        # loops with nothing to read their groups that stay possessive (157, 2026-12-27)
-ARMED_FLOOR = 280       # rows whose stamp says arm B made a loop possessive (292, 2026-12-27)
+ARMED_FLOOR = 420       # rows whose stamp says arm B made a loop possessive (438, 2026-12-27)
 
 
 def rand_pattern(rng):
@@ -94,6 +95,28 @@ def rand_pattern(rng):
         refs = [int(x) for x in re.findall(r'\\(\d)', p)]
         # short enough that a text of five letters can reach all of it
         if n and refs and max(refs) <= n and len(p) <= 20:
+            return p
+
+
+def rand_refloop(rng):
+    """One random pattern of r403 F3's shape: a loop whose body holds a group,
+    a loop that may give back and a reference, in any order, the group in a
+    loop or a cut of its own now and then."""
+    while True:
+        g = '(' + rng.choice(['k?', 'k*', 'c?', 'k|', '|k', 'k??', 'c*', 'k?c?', 'k*+', '(?>k?)', 'k']) + ')'
+        x = rng.random()
+        if x < .25:
+            g = '(?:' + rng.choice('bkc') + g + rng.choice(['', '', 'k', 'b']) + ')' + rng.choice(['+', '*', '{1,2}', '{2}', '?'])
+        elif x < .32:
+            g = '(?>' + g + rng.choice(['', 'c?']) + ')'
+        parts = [g, rng.choice(['b+', 'b*', 'b{1,2}', '[bc]+', '(?:bc)+', '(?:bc?)+', 'b+?', 'k+', 'c*']),
+                 rng.choice(['\\1', '\\1', '\\1', '(?:\\1|k)', '\\1?', '(?i:\\1)', '(?:\\1){0}', '(\\1)', '(?=\\1)'])]
+        parts += rng.choices(['c', 'k', 'b', 'c?', 'k?', '(c?)', 'b+'], k=rng.choice([0, 1, 1, 2]))
+        rng.shuffle(parts)
+        p = rng.choice(['', '', '', 'b+', 'k?', 'c']) + '(?:' + ''.join(parts) + ')' + \
+            rng.choice(['+', '*', '+', '*', '{1,2}', '{2}', '?', '+?', '++', '{2,}']) + \
+            rng.choice(['', '', '\\1', 'c\\1', 'k', 'c', 'c?\\1', '$'])
+        if len(p) <= 34:
             return p
 
 
@@ -205,6 +228,11 @@ OTHER = [
     'b+(?=(k*))\\1', 'b+(?=(k*)\\1)', 'b+(k*+)(?=\\1)', 'b+(k*+)(?!\\1c)',
     'b*+(k*+)\\1', '(?>b+)(k*+)\\1', '(?>(?:b(c?)k)+)\\1',
     'b+((k*+)|c)\\2', 'b+(?:(k*+)|c)\\1',
+    # review r409 F1: the loop that sets the group BESIDE the loop that holds the reference
+    '(?:b(c?)k)+(?:c\\1)*\\1',
+    '(?:b(c?)k)+(?:k+\\1)*\\1',
+    '(?:b(c?)k)+(?:c\\1)?\\1',
+    '(?:c\\1)*(?:b(c?)k)+\\1',
     # review r403
     'b+(k*+)\\1|c\\1', '(?:b+(k*+)\\1|kk\\1)', 'b+(k*+)\\1(?:c\\1)?',
     '(?:b(c?)k)+\\1|k\\1', '(?J)b+(?<n>k)?+(?<n>)\\k<n>|c\\k<n>',
@@ -217,16 +245,26 @@ OTHER = [
     '(?:(?:b(c?)k){1})+\\1', '(?:b(c?)k){0}b+(k*+)\\2',
     '(?>[bc]+(k*+)\\1|bbk)c', '(b+(k*+)\\2|bbk)++c',
 ]
+# r403 F3. Loops whose BODY holds a reference, so they never give back (`%s`:
+# the count), then what follows. From the fifth on the body has a loop or a cut
+# of its own around the group, which still counts; the last three have a
+# reference no text goes through, a cut that is no reference, and a call.
+REFLOOPS = ['(?:c(k?)b+\\1)%s', '(?:(k?)cb+\\1)%s', '(?:cb+(k*)\\1)%s', '(?:c\\1b+(k?))%s',
+            '(?:c(?:b(c?)k)+\\1)%s', '(?:c(?:b(c?)k)*(?:\\1|k))%s', '(?:cb+(k*+)\\1)%s',
+            '(?:cb+(?>(k?))\\1)%s', '(?:c(k*+)b+\\1)%s',
+            '(?:b(c?)k(?:\\1){0})%s', '(?:b(c?)(?>k))%s', '(?:b(c?)k(?1){0})%s']
+REFLOOP_COUNTS = ['+', '*', '{1,2}', '{2}', '+?', '++']
+REFLOOP_TAILS = ['', '\\1', 'c?\\1', 'k', 'b+\\1']
 # Python answers these two differently from libpcre2 (r403, cause not looked
 # for), so only libpcre2 judges them.
 PY_DIFFERS = ['(ck*?|k*+b){2}+\\1+',
               '(?:b++|(?:((?>k|))){2}(?:\\1|c)){0,3}(?i:\\1)']
 OTHER += PY_DIFFERS
 # the rows that write a cut are run a second time with possessify denied;
-# DENIED_FLOOR is how many there are at least (1432, 2026-12-27)
+# DENIED_FLOOR is how many there are at least (1635, 2026-12-27)
 CUTS = re.compile(r'[+*?}]\+|\(\?>')
 DENY = '--harness=no-possessify'
-DENIED_FLOOR = 1400
+DENIED_FLOOR = 1600
 
 
 # K266. Items a loop's body can pass empty: in two ways that leave the group
@@ -267,6 +305,8 @@ def population():
         q = b + c if b[0] == '(' else '(?:' + b + ')' + c
         out += [(q + r.replace('%d', str(n)), 'bkc', '') for r in REFS]
     out += [(p, 'bkc', '') for p in OTHER]
+    out += [(m % c + t, 'bkc', '') for m, c, t in
+            itertools.product(REFLOOPS, REFLOOP_COUNTS, REFLOOP_TAILS)]
     # utf8: one in five, with a two-byte character for `c`
     out += [(p.replace('c', '\u00e9'), 'bk\u00e9', 'utf8') for p, _, _ in out[::5]]
     out += ways()
@@ -285,7 +325,8 @@ def main():
     a = ap.parse_args()
     if a.random:
         rng = random.Random(a.seed)
-        pats = [(p, 'bkc', '') for p in dict.fromkeys(rand_pattern(rng) for _ in range(a.random))]
+        pats = [(p, 'bkc', '') for p in dict.fromkeys(
+            (rand_pattern, rand_refloop)[i & 1](rng) for i in range(a.random))]
     elif a.file:
         with open(a.file) as f:
             pats = [(p.rstrip('\n'), 'bkc', '') for p in f if p.strip()]
