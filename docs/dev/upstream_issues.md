@@ -32,6 +32,8 @@ oracles) | `not-a-bug` (looked suspicious, resolved as correct behavior).
 
 - **Status**: suspected-bug, FILED 2026-12-27 as PCRE2 #1218 (ours), open. Smallest form: `(|^){0}b` on `ab`,
   no match by interpreter and JIT, `PCRE2_NO_START_OPTIMIZE` included; right is (1,2), as Perl 5.40 and Python say. Still in 10.50 (run 2026-12-27; `/I` shows "Overall options: anchored")
+- **Upstream, 2026-12-27**: a maintainer calls it "a regresion": PCRE 3.9 (2002) answers `(|^){0}b` on `ab` rightly. They suggest a
+  bisection, to learn when and why it broke, before a fix. No fix yet.
 - **Found**: 2026-08-09, M2.5 differential fuzzer (seed 2), minimized by the
   fuzzer agent; independently verified against `libpcre2-8.so.0` 10.46.
 - **Repro**: pattern `(()|^){0}[b]` vs subject `"0b"` → PCRE2: nomatch
