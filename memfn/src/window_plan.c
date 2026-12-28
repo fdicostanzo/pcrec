@@ -196,11 +196,20 @@ const char *wf_plan_brow(const struct wf_plan *w)
  * search renderer row (B-pair, B-memchr, B-walk-table, B-walk, B-hors), NULL
  * where the plan is not E-find's. The ids keep their B- names: they are FDROUTE's
  * `ren=` values, pinned in tests/memfn/renderer_rows.tsv and the trace
- * format, so the names of the retired Table B stay as ids only. */
+ * format, so the names of the retired Table B stay as ids only. Where the
+ * function slot wraps a WALK (wf_plan_fn, R-64 U2) the renderer row is still
+ * the walk's: its text is the walk function's body, the statement its call. */
 const char *wf_plan_bren(const struct wf_plan *w)
 {
     if (w->row != &wf_find_arm) return NULL;
     return w->fused ? w->fused->k.id : w->srch ? w->srch->k.id : NULL;
+}
+
+/* The function slot's row over E-find's search row (kit.h), NULL where
+ * none holds or the plan is not E-find's. */
+const char *wf_plan_fn(const struct wf_plan *w)
+{
+    return w->row == &wf_find_arm && w->fn ? w->fn->id : NULL;
 }
 
 /* The T-FRAME row whose skeleton renders the plan (kit.h). */

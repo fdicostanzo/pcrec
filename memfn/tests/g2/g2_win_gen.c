@@ -1090,7 +1090,10 @@ static void frame_classes(int id, const g2w_site *x, const g2w_dec *d, const mf_
     {
         long wl;
         const char *tb = strstr(ft, "_st[256] = {");
-        int tab = tb != NULL, cur = strstr(t, "_k = ") != NULL;
+        /* the own cursor sits in the statement, or (R-64 U2) in the walk
+           function's body at file scope, which wraps the find */
+        const char *wvb = strstr(ft, "_wv__body(");
+        int tab = tb != NULL, cur = strstr(t, "_k = ") || (wvb && strstr(wvb, "_k = "));
         int k = d->has_stop ? wt_cmps(d->stop_set) : 0;
         int offered = d->has_stop && offer_of(x, d, w->alt, d->stop, &wl) != 0;
         int want = walk && d->has_stop && !offered && k >= WT_FLOOR && !g_wt_deny;
@@ -2074,7 +2077,12 @@ int main(int argc, char **argv)
             ef_n++;
             ef_libc += strstr(t, "memchr(") != NULL;
             ef_hors += strstr(ft, "_sh[256]") != NULL;
-            ef_walk += strstr(t, "while (") != NULL;
+            /* the walk: since R-64 U2 its loop is the walk function's
+               body at file scope (`<H>wv__body`), the statement its call */
+            {
+                const char *wvb = strstr(ft, "_wv__body(");
+                ef_walk += (wvb && strstr(wvb, "while (")) || strstr(t, "while (");
+            }
             ef_run += strstr(t, "memcmp(") || strstr(t, "_w2(") || strstr(t, "_w4(") ||
                       strstr(t, "_w8(") || strstr(t, " & 0x") || strstr(t, ") & ");
             ef_below += ref.has_stop && ref.stop < 0;

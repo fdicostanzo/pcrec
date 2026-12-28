@@ -66,6 +66,7 @@ void wf_rc_init(wf_rc *rc, mf_art *art, uint32_t handle, const mf_hooks *h)
     rc->FN = wf_nm(art, handle, "_ofsskip");
     rc->J = wf_nm(art, handle, "_j");
     rc->VS = wf_nm(art, handle, "_vs");
+    rc->WV = wf_nm(art, handle, "_wv");
     rc->site = &art->sites[handle - 1].site;
     rc->handle = handle;
 }

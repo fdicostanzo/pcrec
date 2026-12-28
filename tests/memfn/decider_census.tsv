@@ -64,7 +64,8 @@ kit_pick.c	wf_tie_to	data	-	TIE	-
 window_efind.c	find_groups	fn	-	T-VERIFY	-
 window_efind.c	run_group_ok	fn	-	T-VERIFY	-
 window_legacy.c	translate:grouping	part	if (d->pterm[pj] != d->pterm[pi]) break;	EXC:translate's pterm grouping (T-VERIFY C-run)	a census shows its groups equal find_groups' on every B-fn site
-window_ren.c	wf_find_decide	fn	-	T-FRAME	- (unit 1e: asks T-FIND once; 3.0a: then the fused row, else the search renderer row)
+window_ren.c	wf_find_decide	fn	-	T-FRAME	- (unit 1e: asks T-FIND once; 3.0a: then the fused row, else the search renderer row; R-64 U2: then the function slot's walk, kit_walk over wf_fntable)
+window_ren.c	ren_fn	data	-	T-FRAME	- (R-64 U2, walk_vector.md §3.4.3: THE function slot's rows, table wfn, walked by kit_walk after the search row is chosen: walk-fn wraps a WALK's find as one call)
 window_frame.c	wf_plan_site	fn	-	T-FRAME,T-STREAM	- (plan_frame.md 3.0a: THE plan function, wf_prepare's selection moved in: Table E, then the pieces' rows and Table S)
 window_ren.c	ren_find	fn	-	T-FRAME	- (3.0a: the renderer tables' ONE accessor)
 window_ren.c	ren_search	data	-	T-FRAME	- (3.0a: THE search renderer table, its E-find rows and the composer's E-stmt rows)

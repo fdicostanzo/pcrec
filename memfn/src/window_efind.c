@@ -163,6 +163,7 @@ int wf_find_prepare(mf_arena *al, const wf_dec *d, struct wf_plan *w,
     w->brow = fx->brow;
     w->srch = fx->srch;
     w->fused = fx->fused;
+    w->fn = fx->fnslot;
     w->stop_alone = !in_plan(d, d->a[d->ch].stop);
     if (w->fused) {
         w->fsite = &fx->fn->site;

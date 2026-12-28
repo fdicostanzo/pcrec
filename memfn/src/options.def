@@ -144,6 +144,21 @@ MF_OPT("byte-table", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "the window search's byte walk reads a 256-byte table of the bytes it stops on, where "
        "their test would take six compares or more and pcrec offers no table; denied, the walk "
        "tests the compares")
+/* R-64 unit U2 (docs/design/memfn/walk_vector.md §3.4.3; build go D239,
+ * placement D240): THE WALK FUNCTION, the deny of the function slot's row
+ * walk-fn (window_ren.c ren_fn[], walked by kit_walk). A window search's
+ * byte walk (B-walk, or B-walk-table where it renders) is written as one
+ * call of an always-inline function at file scope at EVERY layer; at U2 its
+ * one body is the walk's own text. Layer `scalar` on `span-vector`'s
+ * precedent: the deny is LIVE at both settings and empties the slot, so
+ * `--memfn=no-walk-vector` restores the bytes of the build before the walk
+ * function at every layer, level and target (the wrapper's OFF arm, D144
+ * item 4; its control, the wrap identity check). CALLER-FACING (D195, D212
+ * add. 3): the wrapped walk can be slower, which its timing reads. */
+MF_OPT("walk-vector", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
+       "the window search's byte walk is written as a call of an inline function, at every "
+       "setting, its one body the walk's own loop; denied, the walk is written inline in the "
+       "search loop as before, at every setting")
 /* R-38 Part D (part_d.md rev 4 §5.1 D2 [r1pd F6]; D174 name): the run
  * reply's verified extent may hold positions of three or more members, each
  * tested against its full set. Denied, EVERY stretch mode is clipped to the
@@ -181,8 +196,9 @@ MF_OPT("span-loop", MF_OPT_PAIR, MF_B_ANY, MF_L_SCALAR,
  * selector calls that level's block helper. Layer `scalar` on purpose: the
  * deny is LIVE at both settings (`wrap-deny`), un-wrapping the stretch too,
  * so `--memfn=no-span-vector` restores the bytes of the build before the
- * vector span at every layer, level and target, the wrapper's escape hatch
- * and its control. */
+ * vector span at every layer, level and target, the walk function aside
+ * (`walk-vector`, its own row: a window search's walk stays wrapped), the
+ * wrapper's escape hatch and its control. */
 MF_OPT("span-vector", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "long window spans of one byte set are tested by a call of a function, at every setting: "
        "its one body is the inline test, or, where the SIMD layer admits a level the vector "

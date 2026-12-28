@@ -27,7 +27,11 @@
  *          and a stop below the candidate reads at or past max(F, 0).
  *
  *   B      the FIND of the stop d*: Table B's pick, by its renderer row
- *          (ren_search). B-memchr (LIBC, D1; LIBC_BACK, D1c): one `memchr`
+ *          (ren_search), written inline in the loop, or, where THE FUNCTION
+ *          SLOT's row holds over it (window_ren.c ren_fn[]: walk-fn, over a
+ *          WALK; walk_vector.md §3.4), as one call `C = <H>wv(S, N, C); ` of
+ *          a file-scope inline function whose body is the search row's own
+ *          find, byte for byte (wf_fn_define). B-memchr (LIBC, D1; LIBC_BACK, D1c): one `memchr`
  *          for the stop's byte from C + d*, a miss leaving the loop.
  *          B-walk-table (WALK, R-62; above B-walk where the stop has no
  *          offered table and its test writes WF_WALK_TABLE_CMPS compares
@@ -161,8 +165,10 @@ void b_pair_state(wf_rc *rc, kb *b)
     kb_puts(b, " ");
 }
 
-/* B: the stop's FIND by its search renderer row (B-pair, B-memchr, B-walk-table, B-walk). */
-static int wf_find_b(wf_rc *rc, kb *b)
+/* The stop's FIND by its search renderer row (B-pair, B-memchr,
+ * B-walk-table, B-walk) at P = C + d*: the text the loop's head writes
+ * inline, and the body of the walk function (wf_fn_define). */
+static int wf_srch_find(wf_rc *rc, kb *b)
 {
     const struct wf_plan *w = rc->w;
     int32_t d = w->off[w->stop_ix];
@@ -170,6 +176,69 @@ static int wf_find_b(wf_rc *rc, kb *b)
     kb_init(&at, rc->art->a);
     wf_at(&at, rc->C, d);
     return w->srch->find(rc, b, at.p ? at.p : rc->C, d);
+}
+
+/* B: the stop's FIND, the function slot's call where its row holds (the
+ * plan's `fn`), else the search row's find, inline. */
+static int wf_find_b(wf_rc *rc, kb *b)
+{
+    return rc->w->fn ? rc->w->fn->find(rc, b) : wf_srch_find(rc, b);
+}
+
+/* THE WALK FUNCTION's call (walk-fn's find, walk_vector.md §3.4.1): `C =
+ * <H>wv(S, N, C); ` in the loop's head, the same line at every layer. The
+ * function reads S, N and C and returns the loop's own exit value of C. */
+int wf_fn_call(wf_rc *rc, kb *b)
+{
+    kb_printf(b, "%s = %s(%s, %s, %s); ", rc->C, rc->WV, rc->S, rc->N, rc->C);
+    return 0;
+}
+
+/* A walk function's head and brace: `static inline __attribute__((<attrs>))
+ * size_t <name>(const unsigned char *S, size_t N, size_t C)`, the site's own
+ * names as its parameters, so its body is the loop's text unchanged. */
+static void wf_fn_head(mf_sink *o, const char *attrs, const char *name, const wf_rc *rc)
+{
+    kit_out(o, "static inline __attribute__((%s)) size_t %s(const unsigned char *%s, size_t %s, "
+            "size_t %s)\n{\n", attrs, name, rc->S, rc->N, rc->C);
+}
+
+/* The walk selector's line writers (kit_selector): its head (always_inline)
+ * and its one call line `    return <callee>(S, N, C);`. */
+static int wf_fn_sel_head(const void *ctx, const char *name, mf_sink *o)
+{
+    wf_fn_head(o, "always_inline", name, ctx);
+    return 0;
+}
+
+static int wf_fn_sel_call(const void *ctx, const char *callee, mf_sink *o)
+{
+    const wf_rc *rc = ctx;
+    kit_out(o, "    return %s(%s, %s, %s);\n", callee, rc->S, rc->N, rc->C);
+    return 0;
+}
+
+/* THE WALK FUNCTION (walk-fn's define, walk_vector.md §3.4.1-2), at file
+ * scope after the search row's own file-scope text: `<H>wv__body`, whose
+ * one statement is the chosen search row's find exactly as the loop would
+ * write it (B-walk's, or B-walk-table's over its table), then `return C;`;
+ * then the selector `<H>wv`, ONE call by the kit-wide selector writer. No
+ * level body is written (unit U2), so the selector calls `__body` at every
+ * layer and the function's text holds no bracket. `__body` is `unused` and
+ * every function always_inline: code organization in source (D201 add. 2).
+ * It reads nothing of the loop's frame (no F, no bound, no hook), so the
+ * call assigns C exactly what the inline loop left in it. */
+int wf_fn_define(mf_art *art, wf_rc *rc, mf_sink *out)
+{
+    kb t, body;
+    kb_init(&t, art->a);
+    kb_init(&body, art->a);
+    kb_printf(&body, "%s__body", rc->WV);
+    if (wf_srch_find(rc, &t)) return -1;
+    if (t.oom || !t.p || body.oom || !body.p) return kit_fail(art, WF_FIND_ID ": out of memory");
+    wf_fn_head(out, "always_inline, unused", body.p, rc);
+    kit_out(out, "    %s\n    return %s;\n}\n\n", t.p, rc->C);
+    return kit_selector(rc->WV, body.p, NULL, -1, wf_fn_sel_head, wf_fn_sel_call, rc, out);
 }
 
 /* RAISE (the header's): C to the bound's lower half, before the loop, where
@@ -333,8 +402,9 @@ int b_fn_define(mf_art *art, uint32_t handle, const mf_hooks *h, const wf_rc *rc
 
 /* E-find's define: at file scope, a fused row's text (B-fn's function),
  * else the run compares' word loads (runcmp.c), the search row's own text
- * (B-walk-table's stop table), the stream row's (S-shift: D-hors's shift
- * table) and the file-scope text of each stored
+ * (B-walk-table's stop table), the function slot's (walk-fn: the walk
+ * function, which may read that table), the stream row's (S-shift: D-hors's
+ * shift table) and the file-scope text of each stored
  * stretch whose span form row has one (its `define` column: V's). */
 static int wf_find_define(mf_art *art, uint32_t handle, const mf_hooks *h, mf_sink *out)
 {
@@ -346,6 +416,7 @@ static int wf_find_define(mf_art *art, uint32_t handle, const mf_hooks *h, mf_si
     if (w->fused) return w->fused->define(art, handle, h, &rc, out);
     if (w->runs->nterm && run_cmp_prepare(art, w->runs, out)) return -1;
     if (w->srch->define && w->srch->define(art, &rc, out)) return -1;
+    if (w->fn && w->fn->define(art, &rc, out)) return -1;
     if (w->strm->define && w->strm->define(art, &rc, out)) return -1;
     for (unsigned i = 0; i < w->nstr; i++)
         if (wf_span_define(&rc, &w->str[i], out))
@@ -380,6 +451,15 @@ static const gate_use wf_find_uses[] = {
     { MF_ANY, MF_ANY, MF_PH_USE, FM(floor), GATE_WHEN(CM(W_EXPR), wfloor) },
 };
 const gate_contract wf_find_ct = { "wfE", "E-find", NU(wf_find_uses), {
+    WF_SERVES_REST WF_SERVES_WINDOW
+    [FLD_form] = CM(STMT), [FLD_handoff] = CM(ASSIGN),
+    [FLD_entry] = MF_ANY, [FLD_core] = MF_ANY,
+    [FLD_moved] = 0,
+} };
+
+/* The function slot's row's contract (walk-fn, table wfn): E-find's own, a
+ * frame row's shape, so the slot cannot decline where E-find was chosen. */
+const gate_contract wf_fn_ct = { "wfn", "walk-fn", NU(wf_find_uses), {
     WF_SERVES_REST WF_SERVES_WINDOW
     [FLD_form] = CM(STMT), [FLD_handoff] = CM(ASSIGN),
     [FLD_entry] = MF_ANY, [FLD_core] = MF_ANY,

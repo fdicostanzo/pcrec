@@ -36,7 +36,9 @@
  *        fused row B-fn, else the search row
  *        B-pair, B-memchr, B-walk-table, B-walk or B-hors, with Table S's
  *        stream row and the check row; the text a (frame row, method row,
- *        renderer row) triple)
+ *        renderer row) triple; a WALK's find is then wrapped by the
+ *        FUNCTION SLOT's row, walk-fn, as one call of an inline function at
+ *        file scope, walk_vector.md §3.4)
  *   floor: a byte loop over the plan under the core rule (window_site.md §2
  *   "floor: generic"), with ONE hoisted core bound per candidate and the
  *   THREE-WAY guard outside it.
@@ -233,6 +235,10 @@ struct wf_plan {
     const struct ren_skel_row   *skel;
     const struct ren_search_row *srch;
     const struct ren_fused_row  *fused;
+    const struct ren_fn_row     *fn;    /* the FUNCTION SLOT's row wrapping
+                                           srch's find (walk-fn), or NULL: the
+                                           find is written inline (window_ren.c
+                                           ren_fn[], walk_vector.md §3.4.3)   */
     const struct ren_stream_row *strm;
     const struct ren_check_row  *chk;
     const mf_site *fsite;               /* B-fn: the plan as the offset-skip
@@ -292,6 +298,8 @@ typedef struct {
     const char *brow;
     const struct ren_search_row *srch;  /* its search renderer row, or       */
     const struct ren_fused_row  *fused; /* the fused row rendering it whole  */
+    const struct ren_fn_row     *fnslot; /* the function slot's row over srch,
+                                           or NULL (wf_plan.fn's source)     */
     wf_legacy  *fn;         /* B-fn: the plan as the function's predicate    */
 } wf_fx;
 typedef struct wf_rc wf_rc;      /* the renderer's context (E-FIND's TEXT, below) */
@@ -351,6 +359,21 @@ typedef struct ren_fused_row {
                         mf_sink *out);
     const char *basis;
 } ren_fused_row;
+/* THE FUNCTION SLOT's row (walk_vector.md §3.2 H3, §3.4.3; window_ren.c
+ * ren_fn[], a kit_table walked AFTER the search row is chosen): it wraps the
+ * chosen search row's find as one call of a file-scope inline function.
+ * `find` writes the call in place of the search row's find, `define` the
+ * function (after the search row's own file-scope text). Its libc, head and
+ * skip are the search row's. */
+typedef struct ren_fn_row {
+    const char *id;             /* the trace's row and FDROUTE's `fn=`       */
+    const char *opt;            /* its options.def deny (`no-<opt>`)         */
+    const gate_contract *ct;
+    int       (*holds)(const void *x);
+    int       (*find)(wf_rc *rc, kb *b);
+    int       (*define)(mf_art *art, wf_rc *rc, mf_sink *out);
+    const char *basis;
+} ren_fn_row;
 struct wf_rc {
     mf_art               *art;
     const struct wf_plan *w;
@@ -366,6 +389,7 @@ struct wf_rc {
     const char           *FN;           /* B-fn's offset-skip function       */
     const char           *J;            /* a span loop's offset (wf_loop)     */
     const char           *VS;           /* a V stretch's selector, less its j  */
+    const char           *WV;           /* the walk function's selector (walk-fn) */
     const mf_site        *site;         /* the site (its --memfn= words: the
                                            V level rows' denies, kit_walk)   */
     uint32_t              handle;       /* its handle (the V walk's trace)    */
@@ -542,6 +566,9 @@ int wf_floor_expr(wf_rc *rc, mf_sink *o, int want_value);
 #define wf_find_ct MF_NS(wf_find_ct)
 #define wf_find_expr MF_NS(wf_find_expr)
 #define wf_find_fn MF_NS(wf_find_fn)
+#define wf_fn_call MF_NS(wf_fn_call)
+#define wf_fn_define MF_NS(wf_fn_define)
+#define wf_fn_ct MF_NS(wf_fn_ct)
 int b_fn_define(mf_art *art, uint32_t handle, const mf_hooks *h, const wf_rc *rc,
                        mf_sink *out);
 void b_pair_state(wf_rc *rc, kb *b);
@@ -560,6 +587,9 @@ int wf_family_applies(const mf_site *s, const mf_hooks *def);
 extern const gate_contract wf_find_ct;
 int wf_find_expr(wf_rc *rc, mf_sink *o, int want_value);
 int wf_find_fn(wf_rc *rc, mf_sink *o);
+int wf_fn_call(wf_rc *rc, kb *b);
+int wf_fn_define(mf_art *art, wf_rc *rc, mf_sink *out);
+extern const gate_contract wf_fn_ct;
 
 /* window_vform.c */
 #define wf_span_v MF_NS(wf_span_v)

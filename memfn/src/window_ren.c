@@ -23,11 +23,14 @@
  *   CHECK   whether a candidate matches: T-VERIFY's plan (Table C).
  * Their C spellings are THE RENDERER TABLES, Table B split (§2.6): the
  * frame's SKELETON row writes the loop, its SEARCH, STREAM and CHECK rows
- * the pieces, inline, and a FUSED row renders a whole triple as one piece
+ * the pieces, inline but for the one the FUNCTION SLOT wraps (ren_fn[]: a
+ * WALK's find, written as one call of a file-scope inline function,
+ * walk_vector.md §3.4), and a FUSED row renders a whole triple as one piece
  * (B-fn, the offset-skip function). Every renderer table is a plain
  * first-match array read through ONE accessor, ren_find (no REACH record:
- * byte identity and the sabotage rows show their reach). No pair of pieces
- * is special-cased. */
+ * byte identity and the sabotage rows show their reach), but the function
+ * slot, a kit_table on the kit's one walk (its stated exception, below). No
+ * pair of pieces is special-cased. */
 
 /* A renderer row opens with its ren_key (kit.h). The three key spaces are
  * disjoint bits: a pick's (REN_PICK, bits 1..FF_MFIND: FF_UNSTATED, a
@@ -51,7 +54,10 @@ static uint32_t ren_pick(fd_form f)
  * none does (the frame has no row for the piece: its caller refuses).
  * The stated exceptions beside it (W11, r98 R26): wf_legacy_stream reads ONE
  * named row by index and wf_arm_pick matches by arm identity, not by key;
- * neither can go through it and stay byte-identical. */
+ * neither can go through it and stay byte-identical. And ren_fn[], the
+ * function slot (walk_vector.md §3.4.3, r396 AGG-4 (a)), is a kit_table
+ * walked by kit_walk, as wfS is, so its deny, gate and trace are the walk's:
+ * a slot over a chosen row, not a first-match row by key. */
 static const void *ren_find(const void *rows, size_t n, size_t size, wf_frame_row f, uint32_t key,
                             const void *x)
 {
@@ -417,9 +423,59 @@ const char *wf_ren_check(void)
     return NULL;
 }
 
+/* THE FUNCTION SLOT (walk_vector.md §3.2 H3, §3.4.3; R-64 unit U2): walked
+ * once by kit_walk AFTER the search row is chosen (FUNC's BODY-then-PREFIX
+ * order), it wraps that row's find as one call of an inline function at
+ * file scope, at every layer. ONE row today, walk-fn, its deny `walk-vector`
+ * (options.def). It holds where the setup's FIND is a WALK on E-find that a
+ * search row renders (no fused row) and the define's hooks exist: the fact
+ * the WALK search rows' own key states (E_FIND, REN_PICK(FF_WALK)), read
+ * where it is held, so there is no column on the search rows (r396 AGG-3).
+ * Its predicate never re-asks the rows below it. An empty slot (denied, or
+ * no walk) leaves the find inline, today's text. The slot is WALK-shaped:
+ * its function reads S, N and C and returns the new C (§3.7 row 61). */
+typedef struct {
+    const wf_fx    *fx;
+    const mf_hooks *def;
+} fn_x;
+
+static int fn_walk_holds(const void *x)
+{
+    const fn_x *f = x;
+    const wf_fx *fx = f->fx;
+    return f->def && !fx->fused && fx->srch && fx->srch->k.frame == E_FIND && fx->pick == FF_WALK;
+}
+enum { RN_WALK, RN_N };
+static const ren_fn_row ren_fn[] = {
+    [RN_WALK] = { "walk-fn", "walk-vector", &wf_fn_ct, fn_walk_holds, wf_fn_call, wf_fn_define,
+                  "WALK on E-find (B-walk-table or B-walk): the find as one call of `<H>wv`, an "
+                  "inline function at file scope whose body is the search row's find" },
+};
+_Static_assert(sizeof ren_fn / sizeof *ren_fn == RN_N, "every function slot row is declared");
+
+/* The function slot's accessors (kit_table): row i's contract, predicate
+ * and deny. */
+static const gate_contract *rn_ct(size_t i)
+{
+    return ren_fn[i].ct;
+}
+
+static int rn_holds(size_t i, const void *x)
+{
+    return ren_fn[i].holds(x);
+}
+
+static const char *rn_opt(size_t i)
+{
+    return ren_fn[i].opt;
+}
+
+static const kit_table wf_fntable = { "wfn", RN_N, rn_ct, NULL, NULL, rn_holds, rn_opt };
+
 /* E-FIND's SETUP: T-FIND (fd_find, the one walk, with the stop's facts and
  * D-hors's window), then the renderer row that renders its pick on E-find:
- * a fused row first (B-fn), else the search renderer table's row, into
+ * a fused row first (B-fn), else the search renderer table's row, then the
+ * function slot's row over it (wf_fntable, traced unless `quiet`), into
  * `fx`. `quiet` 0 is the define's record of the selection E-find made (the
  * walk traced and counted); the setup itself runs quietly, before Table E
  * walks. B-fn's translation comes from allocator `al`. 0, or -1 out of
@@ -456,6 +512,14 @@ int wf_find_decide(const mf_art *art, mf_arena *al, const wf_dec *d,
     fx->fused = ren_find(REN_ROWS(ren_fused), E_FIND, ren_pick(fx->pick), &x);
     if (!fx->fused) fx->srch = ren_find(REN_ROWS(ren_search), E_FIND, ren_pick(fx->pick), &x);
     fx->holds = fx->fused || fx->srch;
+    if (fx->srch) {
+        gate_in in = { .s = s, .h = def, .wf = &f };
+        gate_tctx tc = { art, "wfn", art->nsites + 1, MF_PH_DEFINE, &in, 1, quiet, 0, NULL };
+        gate_verdict why = { 0, 0 };
+        const fn_x fxx = { fx, def };
+        size_t i = kit_walk(&wf_fntable, 0, &in, MF_PH_DEFINE, 0, &fxx, &tc, &why);
+        fx->fnslot = i < RN_N ? &ren_fn[i] : NULL;
+    }
     return 0;
 }
 

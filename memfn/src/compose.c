@@ -1450,10 +1450,14 @@ static int define_sel(mf_art *art, const mf_site *s, const mf_hooks *def,
        `frame` the T-FRAME row it rendered on, each read off that row: the
        key the text is keyed by */
     const char *frow = rid ? rid : wplan ? wf_plan_brow(wplan) : NULL;
+    /* `fn`: the function slot's row wrapping E-find's find, where one does
+       (walk_vector.md §3.4.3), as ` fn=ROW` after `frame=` */
+    const char *fnrow = wplan ? wf_plan_fn(wplan) : NULL;
     if (frow)
-        fprintf(stderr, "MFTRACE FDROUTE art=%u site=%u row=%s arm=%s ren=%s frame=%s\n",
+        fprintf(stderr, "MFTRACE FDROUTE art=%u site=%u row=%s arm=%s ren=%s frame=%s%s%s\n",
                 art->trace_id, h, frow, row->ct->row, ren ? ren->id : wf_plan_bren(wplan),
-                ren ? wf_frame_name(ren->frame) : wf_plan_frame(wplan));
+                ren ? wf_frame_name(ren->frame) : wf_plan_frame(wplan), fnrow ? " fn=" : "",
+                fnrow ? fnrow : "");
     /* D172 §2.7: the family's PATH ID per site (the decision's path, the row
        rendering it, the finder row deciding its find where one does) */
     if (wpath)

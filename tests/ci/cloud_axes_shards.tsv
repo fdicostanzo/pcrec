@@ -38,6 +38,7 @@ unit	shard	weight_s	weight_source
 --harness=no-rev-end-onewalk	6	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --memfn=no-span-vector-q16	6	774	ESTIMATE-median-default (local x2 where ESTIMATE)
 -fno-altcls-factor	6	426.5	runner measured
+--memfn=no-walk-vector	6	774	ESTIMATE-median-default (local x2 where ESTIMATE)
 --analysis=onehot-e	7	377	runner measured
 --harness=no-min-width	7	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --memfn=no-vrun-w16	7	774	ESTIMATE-median-default (local x2 where ESTIMATE)

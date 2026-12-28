@@ -1599,6 +1599,10 @@ const char *wf_plan_bren(const struct wf_plan *plan);
  * MF_TRACE's FDROUTE `frame=`. */
 #define wf_plan_frame   MF_NS(wf_plan_frame)
 const char *wf_plan_frame(const struct wf_plan *plan);
+/* The function slot's row wrapping E-find's find (walk-fn), or NULL (no
+ * row, or the floor): MF_TRACE's FDROUTE `fn=` (walk_vector.md §3.4.3). */
+#define wf_plan_fn      MF_NS(wf_plan_fn)
+const char *wf_plan_fn(const struct wf_plan *plan);
 int  wf_plan_reads_table(const struct wf_plan *plan);
 
 
