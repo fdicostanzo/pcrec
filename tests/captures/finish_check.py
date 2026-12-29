@@ -31,12 +31,12 @@ REACH = {'named': 'retry loop shift copy view nl early ctx cycle', 'family': 're
 ENV = {}
 
 
-def listing(pat, flags, utf8):
+def listing(pat, flags, utf8, opts=()):
     """-> (text of the listing, None) or (None, why there is none)"""
     p = pat if not flags else b'(?' + flags.encode() + b')' + pat
     out = os.path.join(ENV['work'], 'o%d.c' % os.getpid())
     cmd = [ENV['harness'], '--features', 'all', '--harness=finish-listing', '--warn-emit-bytes=0', '-p', 'rx', '-o', out,
-           *(['-e', 'utf8'] if utf8 else []), '--pattern', p]
+           *(['-e', 'utf8'] if utf8 else []), *opts, '--pattern', p]
     try:
         r = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=ENV['wall'])
     except subprocess.TimeoutExpired:
@@ -59,8 +59,9 @@ def listing(pat, flags, utf8):
 
 
 def one(job):
-    name, flags, pat, utf8, subs = job
-    text, why = listing(pat, flags, utf8)
+    name, flags, pat, utf8, subs, *more = job
+    more = more[0] if more else {}
+    text, why = listing(pat, flags, utf8, more.get('opts', ()))
     if text is None:
         return name, flags, pat, why, None
     cnt, w, wg = (C.c_long * len(COUNTS))(), (C.c_long * 8)(), (C.c_long * 2000)()

@@ -4358,6 +4358,9 @@ typedef struct {
      * the only thing the pattern could need the VM for. Read by the finish
      * (src/opt/mark_finish.c). */
     bool        dfa_but_captures;
+    /* Not so, but no construct of the pattern excludes the DFA either: an
+     * earlier attempt of this compile passed a limit with it. */
+    bool        dfa_over_limit;
 } EngineFit;
 
 /* [ENG-TDFA] RF-2 `EngineFit.caps_verdict`'s value set. Zero is UNWRITTEN,

@@ -1914,6 +1914,10 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
     fit.search = fit.chosen;
     fit.split_open = split_open(cx, &fit, others);
     fit.dfa_but_captures = (others & ENGM_DFA) != 0;
+    /* a row that is neither `captures` nor node-derived answers for an
+     * earlier attempt (`look-declined`, `dfa_overflow`), or is `span`'s, which
+     * keeps the DFA */
+    fit.dfa_over_limit = !fit.dfa_but_captures && !node_fired;
 
     cx->job->fit = fit;
     /* [CHECKERS] U3 step 3 the product-bearing bit's DFA conjunct

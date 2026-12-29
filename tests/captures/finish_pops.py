@@ -1,5 +1,6 @@
 """tests/captures/finish_pops.py -- [ENG-TDFA] the patterns finish_check.py asks, with their subjects. Each generator yields
-(name, flags, pattern bytes, utf8, subjects). empties is
+(name, flags, pattern bytes, utf8, subjects) and, where it needs one, a dict: `opts`, more options for pcrec; `judge`, the
+pattern libpcre2 is asked instead, which has the same groups. empties is
 ruling R-1 of lane tagt1. page, anchored, utf8, family and big28 are the design lane's
 (docs/dev/lanes/tagdesign_evidence/pops.py), taken over so that one seed means one population in both places; NAMED and
 DECLINED are the patterns of the design's sections 4 and 8, of reviews r412 and r413, and of the build."""
@@ -8,7 +9,8 @@ import random
 import finish_big as big
 
 # pattern, letters of its subjects, why it is here, what declines it ('' : it has a finish)
-L_LOOK, L_VM, L_FIXED = 'a lookaround of more than one', 'needs the VM', 'no moving group'
+L_LOOK, L_VM, L_FIXED = 'not a plain test of one byte', 'needs the VM', 'no moving group'
+L_SEARCH, L_MACHINE, L_IT = 'the DFA of its search is over a limit', 'declined: its machine is over a limit', 'declined: it is over a limit'
 NAMED = [
     (r'(a+)(\s*$)?', 'ab c\n', 'two views, one list', ''), (r'(\w+)(\s*$)?', 'ab c\n', 'the same', ''),
     (r'a(?:$()|)', 'ab c\n', 'the same, an empty group', ''), (r'a(?:\b()|)', 'ab c\n', 'views by the next byte', ''),
@@ -43,7 +45,11 @@ DECLINED = [
     (r'(a+|b)\1', L_VM), (r'(a|b(?1)c)(d)?', L_VM), (r'(?>a+|ab)(b|c)*', L_VM), (r'(a+)\K(b*)', L_VM), (r'(a+)(?C1)b', L_VM),
     (r'(\d{4})-(\d\d)', L_FIXED), (r'(|a)', L_FIXED), (r'(a|)', L_FIXED), (r'([a-z]*)', L_FIXED), (r'a+', L_FIXED),
     (r'(a(?:$|b))(?!c)', L_FIXED),
-    (r'((a)|ab){0,4000}c', 'over a limit'), (r'(a*)(.*)x.{14}', L_VM),
+    (r'(?!)(a)?|(b)*', L_LOOK), (r'(a)?b(?=a?)', L_LOOK), (r'(a)?b(?=.)', L_LOOK, '-e', 'utf8'), (r'(a)?b(?!é)', L_LOOK, '-e', 'utf8'),
+    # the DFA was tried and passed a limit: no construct here needs the VM; in the fourth one does
+    (r'(a*)(.*)x.{14}', L_SEARCH), (r'(b)?(.{100})(b)*', L_SEARCH), (r'(a)?(?<=ab)c.*x.{14}', L_SEARCH), (r'(a+|b)\1.*x.{14}', L_VM),
+    (r'((a)|ab){0,4000}c', L_MACHINE), ('^' + ','.join(['(.*)'] * 256) + '$', L_IT),
+    (r'(a+)b*&\w+', "a program with '&'", '--features', 'all,bool-ops', '--no-captures'),
 ]
 
 
@@ -60,8 +66,8 @@ def named(seed=1, n=0, ns=1500):
 
 
 def declined(seed=1, n=0):
-    for p, _ in DECLINED:
-        yield p, '', p.encode(), False, [b'ab']
+    for p, _, *opts in DECLINED:
+        yield ' '.join([p, *opts]), '', p.encode(), False, [b'ab'], dict(opts=opts)
 
 
 def page(seed,n,ns=1500):                    # loops, options, nested groups over a, b and .
@@ -166,4 +172,6 @@ def expect(pop):
     """by pattern, what declines it ('' : it has a finish); None: the population does not say"""
     if pop == 'named':
         return {p: d for p, _, _, d in NAMED}
-    return dict(DECLINED) if pop == 'declined' else None
+    if pop == 'declined':
+        return {' '.join([p, *opts]): d for p, d, *opts in DECLINED}
+    return None

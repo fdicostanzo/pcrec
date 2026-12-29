@@ -45,12 +45,16 @@ typedef struct {
 static bool pd_program(Ctx *cx) { return cx->span != NULL; }
 static bool pd_no_moving(Ctx *cx) { return cx->job->fit.caps_verdict != CAPV_LIVE; }
 static bool pd_island(Ctx *cx) { return cx->island_route; }
+static bool pd_search_limit(Ctx *cx) { return cx->job->fit.dfa_over_limit; }
 static bool pd_needs_vm(Ctx *cx) { return !cx->job->fit.dfa_but_captures; }
 
+/* Each text is shown to the user from step T2 on, so it has to be true of
+ * every pattern its row takes. */
 static const PatternDecline pattern_declines[] = {
     { "a program with '&'",                       pd_program },
     { "no moving group",                          pd_no_moving },
     { "the character-stepped DFA",                pd_island },
+    { "the DFA of its search is over a limit",    pd_search_limit },
     { "the pattern needs the VM for more than its groups", pd_needs_vm },
 };
 
@@ -63,8 +67,10 @@ typedef struct {
 static bool nd_checker(const Nfa *nfa) { return nfa->nchk != 0; }
 static bool nd_erased(const Nfa *nfa) { return nfa->erased != 0; }
 
+/* A checker is any lookaround but a test of one byte against a set: `(?=bc)`,
+ * a character that can take several bytes (`(?=.)` in UTF-8), `(?!)`, `(?=a?)`. */
 static const NfaDecline nfa_declines[] = {
-    { "a lookaround of more than one character",  nd_checker },
+    { "a lookaround that is not a plain test of one byte", nd_checker },
     { "\\G",                                      pcrec_nfa_has_gstart },
     { "a construct the DFA only approximates",    nd_erased },
 };
