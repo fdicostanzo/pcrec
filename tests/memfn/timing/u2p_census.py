@@ -4,7 +4,7 @@ the unit's done-when. No timing (§0.4: the default's machine code is today's, s
 
   python3 -I u2p_census.py --pcrec NEW_PCREC --out DIR --u2-census TSV[.gz] --u2-old DIR --floor N
           [--u2-new DIR] [--pop tests/memfn/timing/u2time_pop.tsv] [--cc gcc-16 --cc clang] [--levels 2,3]
-          [--no-bench] [--jobs J]
+          [--u2-bin U2NOW_PCREC] [--sha SHA] [--no-bench] [--jobs J]
 
 THE ARMS, per row (u2time's committed population, 606 rows, plus every pcrec-bench pattern readable from this tree,
 `bench/*/patterns/*.rx`, read-only), each written by ONE pcrec binary under the same basename so the only difference is
@@ -24,22 +24,26 @@ PROOF 2, MACHINE CODE, per CELL (box, compiler, -O level), each judged alone: `C
   A row is COMPARED in a cell iff (before any object) NEW holds `_WV(` and OLD does not, the default-against-deny diff
   is the literal declared shape (tests/memfn/wrap_shape_check.py wv_shape: no problems), and OLD, NEW and FUNC all
   build. Every other row is LISTED with its reason.
-  VERDICT per cell (§0.4, r414 W2, W3; the kit manager's lane ruling R-1 of r64rev41):
+  VERDICT per cell (§0.4 with its rev-4.1 erratum; the kit manager's lane rulings R-2/R-3 of r64u2p):
    1. compared >= --floor (K35; below: VOID, an unread deny or a census building both arms from one file);
    2. NEW movers == 0 (else STOP: the row's pattern, cell and diff go back to main, D240 add. 1);
-   3. FUNC movers >= U2's mover count in that cell, after the exclusion (else VOID);
-   4. FUNC's mover SET == U2's `code_moved == y` set of that cell, joined by row id, after the exclusion (else VOID,
-      the ids on either side printed).
-  THE EXCLUSION: a row whose OLD text here differs byte for byte from the OLD text U2's census compiled (--u2-old's
-  <id>.c) is excluded from 3 and 4 by id and listed; it still counts in 1 and is judged by 2. A row with no U2 reading
-  (a bench row U2's census did not hold) is excluded from 3 and 4 the same way.
-  The FUNC control's own check (§0.4 "the control's own check", the prototype's): where --u2-new is given (U2's NEW
-  texts, the function), FUNC's gcc-family preprocessed tokens equal U2's NEW's on every non-excluded row: counted.
+   3. FUNC movers >= the REFERENCE's mover count in that cell (else VOID);
+   4. FUNC's mover SET == the reference's, joined by row id (else VOID, the ids on either side printed).
+  THE REFERENCE is U2NOW (--u2-bin): U2's own kit writer (794c3c778..2ec23723d on memfn/src) applied to this tree's
+  base and built; its default artifact per row, over the compared rows whose U2NOW deny equals OLD byte for byte. That
+  is U2's reading re-taken at today's tree. VACUITY GUARD: 3 and 4 are VOID, not PASS, when the reference moves 0 rows
+  in the cell or reads fewer rows than the floor. With no --u2-bin, the design-literal reading decides (below).
+  THE DESIGN-LITERAL READING, information only when U2NOW is given (`INFO-LITERAL`): rows whose OLD text differs from
+  the OLD text U2's census compiled (--u2-old's <id>.c), or with no U2 reading, are excluded and U2's census set is
+  compared after the exclusion; the line names the exclusion count and says why it is vacuous when it is.
+  `INFO-DRIFT`: U2NOW's mover set against U2's original census set by id, no exclusion (rows only in each).
+  The FUNC control's own check (§0.4 "the control's own check"): FUNC's gcc-family preprocessed tokens against U2's
+  NEW texts (--u2-new) and against U2NOW's NEW, counted.
 THE VERDICT LINE, per cell: `VERDICT PASS|VOID|STOP at <sha>: <box> <compiler> O<l> compared N >= FLOOR; NEW movers 0;
-  FUNC movers M >= U2's K; FUNC set == U2's (excluded E: ids)`, <sha> the pcrec binary's own (`--version`'s
-  `build` field, else the sha the caller passes as --sha). Output: DIR/rows.tsv, DIR/tokens.tsv, DIR/census.tsv,
-  DIR/verdict.txt (its last lines the verdict lines, then `CENSUS COMPLETE ...`). Exit 0 iff every cell is PASS and the
-  token proof holds; 1 otherwise; 2 on a setup failure.
+  reference U2NOW read R; FUNC movers M >= U2NOW's K; FUNC set == U2NOW's; bench B patterns`, <sha> the caller's
+  --sha (pcrec --version names no commit). Output: DIR/rows.tsv, DIR/tokens.tsv, DIR/census.tsv, DIR/verdict.txt (its
+  last lines the verdict and INFO lines, then `CENSUS COMPLETE PASS|NOT-PASS cells C at <sha>`, C the VERDICT lines).
+  Exit 0 iff every cell is PASS and the token proof holds; 1 otherwise; 2 on a setup failure.
 Reuses u2time_lib.py (lane u2time's population and readers, kept as written).
 """
 import argparse, gzip, os, platform, re, subprocess, sys
@@ -93,11 +97,19 @@ def dis(so):
     t = subprocess.run(['objdump', '-d', '--no-show-raw-insn', so], capture_output=True, text=True,
                        errors='replace', timeout=300).stdout
     return [BTGT.sub(r'<\1>', ADDR.sub('', l)) for l in t.split('\n')
-            if l.strip() and 'file format' not in l and not l.startswith(so)]
+            if l.strip() and 'file format' not in l and not l.startswith(so) and not l.startswith('/')]
+
+
+# THE OUTPUT-PATH TRAP (found by this lane, 2026-12-29): a Mach-O dylib records its -o path as its install name in
+# the load commands, so arms written as <id>.OLD.so / <id>.FUNC.so (lengths 3 and 4) moved clang's data layout by 8
+# bytes whenever the path crossed a padding boundary: FUNC "moved" in one run directory and not in another, from the
+# same source. Every arm is written as <cell>/<one letter>/<id>.so (equal length), and on Darwin with one constant
+# install name, so the objects differ only by their code.
+DARWIN_LD = ['-Wl,-install_name,@rpath/u2p.so'] if platform.system() == 'Darwin' else []
 
 
 def build(cc, lev, src, out):
-    return subprocess.run([cc, '-O' + lev, '-w', '-shared', '-fPIC', '-o', out, src], capture_output=True,
+    return subprocess.run([cc, '-O' + lev, '-w', '-shared', '-fPIC', *DARWIN_LD, '-o', out, src], capture_output=True,
                           timeout=600).returncode
 
 
@@ -229,18 +241,20 @@ def main():
     cen = []; verdicts = []; ok = not tok_bad
     for cc, lb in labels:
         for lev in LEV:
-            d = f'{O}/so/{lb}-O{lev}'; os.makedirs(d, exist_ok=True)
+            d = f'{O}/so/{lb}-O{lev}'
+            for sd in 'onfu':
+                os.makedirs(f'{d}/{sd}', exist_ok=True)
 
             def cell(x):
                 i = x['id']; objs = {}
                 for arm, sd in (('OLD', 'o'), ('NEW', 'n'), ('FUNC', 'f')):
-                    so = f'{d}/{i}.{arm}.so'
+                    so = f'{d}/{sd}/{i}.so'
                     if build(cc, lev, f'{O}/{sd}/{i}.c', so):
                         return [i, x['src'], 'listed', 'build-failed:' + arm, x['excl'], '-', '-', '-']
                     objs[arm] = dis(so)
                 um = '-'
                 if x['u2now'] == 'ok':
-                    so = f'{d}/{i}.U2NOW.so'
+                    so = f'{d}/u/{i}.so'
                     um = '-' if build(cc, lev, f'{O}/u/{i}.c', so) else ('y' if dis(so) != objs['OLD'] else 'n')
                 nm = objs['NEW'] != objs['OLD']; fm = objs['FUNC'] != objs['OLD']
                 if nm:
@@ -256,56 +270,52 @@ def main():
             if u2c is None:
                 verdicts.append(f'VERDICT VOID at {sha}: {box} {lb} O{lev}: U2\'s census has no such cell'); ok = False
                 continue
-            exc = sorted({r[0] for r in comp if r[4] != '-'})
-            fset = {r[0] for r in comp if r[6] == 'y' and r[0] not in exc}
+            bnote = f'bench {len(B)} patterns' + ('' if B else f' {broot}')
+            # THE DESIGN-LITERAL READING (exclusion against U2's old bundle): INFORMATION, never deciding (ruling R-2)
             cid = {r[0] for r in comp}
-            exc = sorted(set(exc) | {i for i in cid if i not in u2c})      # no U2 reading: excluded the same way
+            exc = sorted({r[0] for r in comp if r[4] != '-'} | {i for i in cid if i not in u2c})
             fset = {r[0] for r in comp if r[6] == 'y' and r[0] not in exc}
             uset = {i for i, v in u2c.items() if v == 'y' and i in cid and i not in exc}
-            k = len(uset); m = len(fset)
-            v = 'PASS'
-            if new_m:
-                v = 'STOP'
-            elif len(comp) < a.floor or m < k or fset != uset:
-                v = 'VOID'
-            ok = ok and v == 'PASS'
-            line = (f'VERDICT {v} at {sha}: {box} {lb} O{lev} compared {len(comp)} >= {a.floor}'
-                    f'{"" if len(comp) >= a.floor else " FAILS"}; NEW movers {len(new_m)}'
-                    f'{" " + str(new_m[:20]) if new_m else ""}; FUNC movers {m} >= U2\'s {k}'
-                    f'{"" if m >= k else " FAILS"}; FUNC set {"==" if fset == uset else "!="} U2\'s '
-                    f'(excluded {len(exc)}: {",".join(exc) if exc else "none"})')
-            if fset != uset:
-                line += f'; FUNC only {sorted(fset - uset)[:20]}; U2 only {sorted(uset - fset)[:20]}'
+            lit = (f'INFO-LITERAL {box} {lb} O{lev}: after the exclusion against U2\'s OLD texts (excluded {len(exc)} of '
+                   f'{len(comp)}): FUNC movers {len(fset)}, U2\'s {len(uset)}, sets {"equal" if fset == uset else "differ"}')
             if comp and len(exc) >= len(comp):
-                line += ' (VACUOUS for 3 and 4: every compared row is excluded; read VERDICT-U2NOW)'
-            verdicts.append(line)
-            # informative, never a verdict: FUNC's movers against U2's reading by id with NO exclusion
-            fall = {r[0] for r in comp if r[6] == 'y'}
+                lit += ('; VACUOUS: every compared row is excluded, because every OLD text here differs from U2\'s '
+                        '(main\'s capture_spans store rewrite since U2\'s tree), so a set test over empty sets says nothing')
+            # U2's original census set against U2NOW's, by id, no exclusion: the drift since U2's tree (information)
             uall = {i for i, v in u2c.items() if v == 'y' and i in cid}
-            verdicts.append(f'INFO {box} {lb} O{lev}: FUNC movers {len(fall)} vs U2\'s reading {len(uall)} by id, '
-                            f'no exclusion: {"equal" if fall == uall else "FUNC only %s; U2 only %s" % (sorted(fall - uall)[:20], sorted(uall - fall)[:20])}')
+            fall = {r[0] for r in comp if r[6] == 'y'}
             if a.u2_bin:
-                # U2's reading RE-TAKEN at this tree by U2's own kit writer (U2NOW): FUNC's movers against it,
-                # over the compared rows U2NOW read (its deny = OLD byte for byte), none excluded
                 rd = [r for r in comp if r[7] in ('y', 'n')]
                 f2 = {r[0] for r in rd if r[6] == 'y'}; u2n = {r[0] for r in rd if r[7] == 'y'}
-                v2 = 'STOP' if new_m else ('PASS' if len(comp) >= a.floor and len(rd) >= a.floor and f2 == u2n
-                                           and len(f2) >= len(u2n) else 'VOID')
-                ok = ok and v2 == 'PASS'
-                l2 = (f'VERDICT-U2NOW {v2} at {sha}: {box} {lb} O{lev} compared {len(comp)} >= {a.floor}; NEW '
-                      f'movers {len(new_m)}; U2NOW read {len(rd)}; FUNC movers {len(f2)} >= U2NOW\'s {len(u2n)}; '
-                      f'FUNC set {"==" if f2 == u2n else "!="} U2NOW\'s')
-                if f2 != u2n:
-                    l2 += f'; FUNC only {sorted(f2 - u2n)[:20]}; U2NOW only {sorted(u2n - f2)[:20]}'
-                verdicts.append(l2)
-                print(l2, flush=True)
+                ref, refname, nread = u2n, 'U2NOW', len(rd)
+                drift = (f'INFO-DRIFT {box} {lb} O{lev}: U2NOW movers {len(u2n)} vs U2\'s original census {len(uall)} '
+                         f'by id: {"equal" if u2n == uall else "U2NOW only %s; U2 only %s" % (sorted(u2n - uall)[:20], sorted(uall - u2n)[:20])}')
+            else:   # no U2NOW: the literal reading is the only one there is, and decides
+                f2, ref, refname, nread = fset, uset, 'U2', len(comp)
+                drift = (f'INFO-DRIFT {box} {lb} O{lev}: FUNC movers {len(fall)} vs U2\'s original census {len(uall)} '
+                         f'by id, no exclusion: {"equal" if fall == uall else "differ"}')
+            void = []
+            if len(comp) < a.floor: void.append(f'compared {len(comp)} < floor {a.floor}')
+            if nread < a.floor: void.append(f'{refname} read {nread} < floor {a.floor}')
+            if not ref: void.append(f'{refname} moves 0 rows (a set test over empty sets never passes)')
+            if len(f2) < len(ref): void.append(f'FUNC movers {len(f2)} < {refname}\'s {len(ref)}')
+            if f2 != ref: void.append(f'FUNC set != {refname}\'s')
+            v = 'STOP' if new_m else ('VOID' if void else 'PASS')
+            ok = ok and v == 'PASS'
+            line = (f'VERDICT {v} at {sha}: {box} {lb} O{lev} compared {len(comp)} >= {a.floor}; NEW movers {len(new_m)}'
+                    f'{" " + str(new_m[:20]) if new_m else ""}; reference {refname} read {nread}; FUNC movers {len(f2)} '
+                    f'>= {refname}\'s {len(ref)}; FUNC set {"==" if f2 == ref else "!="} {refname}\'s; {bnote}')
+            if void: line += '; VOID: ' + '; '.join(void)
+            if f2 != ref:
+                line += f'; FUNC only {sorted(f2 - ref)[:20]}; {refname} only {sorted(ref - f2)[:20]}'
+            verdicts += [line, lit, drift]
+            for l in (line, lit, drift): print(l, flush=True)
             cen += [[box, lb, 'O' + lev] + r for r in res]
-            print(line, flush=True)
     with open(f'{O}/census.tsv', 'w') as fo:
         fo.write('box\tcompiler\tlevel\tid\tsrc\tstate\twhy\texcluded\tnew_moved\tfunc_moved\tu2now_moved\n')
         for r in cen:
             fo.write('\t'.join(r) + '\n')
-    lines += verdicts + [f'CENSUS COMPLETE {"PASS" if ok else "NOT-PASS"} cells {len(verdicts)} at {sha}']
+    lines += verdicts + [f'CENSUS COMPLETE {"PASS" if ok else "NOT-PASS"} cells {sum(l.startswith("VERDICT ") for l in verdicts)} at {sha}']
     open(f'{O}/verdict.txt', 'w').write('\n'.join(lines) + '\n')
     print('\n'.join(lines))
     sys.exit(0 if ok else 1)
