@@ -51,7 +51,10 @@ def population(t, spec):
         rows = [(o, p, s) for o, p, s in F.corpus(t)][int(seed) - 1::int(n) or 1]
         return [('', o, p, F.near(s, o, p)) for o, p, s in rows]
     out = []
-    for name, flags, pat, utf8, subs, *_ in finish_pops.get(pop, int(seed), int(n)):
+    gen = finish_pops.get(pop, int(seed), int(n))
+    if pop == 'family' and int(n):      # it takes no count of its own: one in n
+        gen = list(gen)[::int(n)]
+    for name, flags, pat, utf8, subs, *_ in gen:
         p = (b'(?' + flags.encode() + b')' if flags else b'') + pat
         o = 'u' if utf8 else '-'
         if pop == 'big':
@@ -98,24 +101,24 @@ def main():
             gave_up = isinstance(want, str)
             if gave_up and not gives_up(want):
                 return 'wrong', want, 0, got[2], 0
+            # every match reported, in all five ways of asking: `S,E;..`
+            n = sum(x.count(' ') - x.count(' -') for x in got[0])
             v = None if gave_up or p in DEVIATES else F.compare(got, want, subs)
             if v and v.why:
                 return 'wrong', v.why, 0, got[2], 0
             if v and not (a.vm or pop == 'named'):
-                return 'equal', '', v.matches, got[2], 0
+                return 'equal', '', n, got[2], 0
             try:
                 vm = F.answers(t, tag + 'v', o, p, subs, engine='vm', on='vm')
             except F.subprocess.TimeoutExpired:
-                return ('unjudged', '', 0, got[2], 0) if gave_up else ('equal', '', v.matches if v else 0, got[2], 0)
+                return ('unjudged', '', 0, got[2], 0) if gave_up else ('equal', '', n, got[2], 0)
             if isinstance(vm, str):
                 return 'wrong', 'the forced VM: ' + vm, 0, got[2], 0
-            n = 0
             for s, g, w in zip(subs, got[0], vm[0]):
                 for col, x, y in zip(F.COLS, g.split('|'), w.split('|')):
                     # the VM has a budget of steps, which its answer names
                     if x != y and 'rc-' not in y:
                         return 'wrong', '%s on %r: pcrec%s, the forced VM%s' % (col, s, x, y), 0, got[2], 0
-                n += g.split('|')[2].count(' ') - 1
             return 'equal', '', n, got[2], 1 + (v is None)
         except F.subprocess.TimeoutExpired as e:
             return 'wrong', 'ran out of time: %s' % os.path.basename(e.cmd[0]), 0, b'', 0
@@ -183,7 +186,7 @@ def main():
                 print('  refused %d: %s' % (sum(r[1] == w for r in refused), w[:200]))
             print('  artifacts with: ' + ' '.join('%s=%d' % s for s in shapes.items()))
             if not wrong:
-                F.ok('%s: %d patterns, %d matches in find-all: every group in five ways of asking (%d refused; the forced VM asked for %d, for %d alone)'
+                F.ok('%s: %d patterns, %d matches in five ways of asking, every group right (%d refused; the forced VM asked for %d, for %d alone)'
                      % (spec, equal, matches, len(refused), sum(x[4] > 0 for x in res), sum(x[4] == 2 for x in res)))
             elif len(wrong) > 8:
                 F.bad('%s: %d more patterns are wrong' % (spec, len(wrong) - 8))

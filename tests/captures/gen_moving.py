@@ -1,8 +1,9 @@
-"""tests/captures/gen_moving.py -- writes moving.rxt beside it: groups that move, under `engine dfa` ([ENG-TDFA] step T2).
+"""tests/captures/gen_moving.py -- writes moving.rxt beside it: groups that move ([ENG-TDFA] step T2).
 
 The patterns are those of the design's owner's page and of its worked examples (docs/design/dfa_engine/tag_design.md), with
 subjects of every kind of answer; every expectation is libpcre2's, span and groups, by gen_empty_iteration.py's own means.
-The same blocks are written without the engine line, so the VM keeps answering them too. Re-run after editing the list:
+The format has no line that asks for the DFA: the harness answers the file with the VM, and run_finish.sh runs it again under
+`--engine=dfa`. Re-run after editing the list:
 
     PCREC_PCRE2_PATH=libpcre2-8.so.0 python3 tests/captures/gen_moving.py [--check-pcrec BUILD/pcrec]"""
 import os
@@ -40,11 +41,11 @@ def big():
 
 
 def main():
-    out = ["# tests/captures/moving.rxt -- groups that move, reported by the DFA ([ENG-TDFA] step T2).",
+    out = ["# tests/captures/moving.rxt -- groups that move ([ENG-TDFA] step T2).",
            "# Written by gen_moving.py, whose list says what each row guards; every expectation is",
-           "# libpcre2's, span and groups. Each block is written under `engine dfa` and without it.", ""]
-    n = gen.write_blocks(out, CASES, ("dfa", "auto"))
-    n += gen.write_blocks(out, big(), ("dfa", "auto"), lambda s: (0, 1, len(s) // 2, len(s)))
+           "# libpcre2's, span and groups. run_finish.sh runs this file under --engine=dfa too.", ""]
+    n = gen.write_blocks(out, CASES, ("auto",))
+    n += gen.write_blocks(out, big(), ("auto",), lambda s: (0, 1, len(s) // 2, len(s)))
     text = "\n".join(out)
     with open(os.path.join(gen.HERE, "moving.rxt"), "w") as f:
         f.write(text)

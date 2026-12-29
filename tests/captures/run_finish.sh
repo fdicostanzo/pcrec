@@ -28,7 +28,7 @@ WHOLE="named declined fields big family empties page:61:15000 anchored:61:10000 
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/pcrec-finish.XXXXXX")"
 [ "${KEEP:-0}" = 1 ] || trap 'rm -rf "$WORKDIR"' EXIT
 export CC PCRE2_CFLAGS PCRE2_LIBS
-ASLICE="named declined big corpus:3:7 family:1 empties:1:60 page:61:40 anchored:61:60 utf8:7:24"
+ASLICE="named declined big corpus:3:7 family:1:8 empties:1:60 page:61:40 anchored:61:60 utf8:7:24"
 AWHOLE="named declined big corpus family empties:1:4 page:61:1500 anchored:61:1500 utf8:7:500"
 [ "${FULL:-0}" = 1 ] && ASLICE="$AWHOLE"
 export GENCFLAGS
@@ -40,4 +40,13 @@ LISTED="${POPS-$SLICE}" COMPILED="${ARTIFACTS-$ASLICE}"
 [ -z "$LISTED" ] || "$TIMEOUT_BIN" 3600 python3 "$SCRIPT_DIR/finish_check.py" "$HARNESS" "$WORKDIR" -j "$JOBS" $LISTED || rc=1
 # shellcheck disable=SC2086
 [ -z "$COMPILED" ] || "$TIMEOUT_BIN" 7200 python3 "$SCRIPT_DIR/moving_check.py" "${PCREC:-$ROOT_DIR/build/pcrec}" "$WORKDIR" -j "$JOBS" $COMPILED || rc=1
+if [ -n "$COMPILED" ]; then
+    # the .rxt blocks of the same patterns; the format cannot ask for the DFA, so the run does
+    RXTFLAGS="--engine=dfa" SKIP_ORACLE=1 PROCS="$JOBS" bash "$ROOT_DIR/tests/harness/run.sh" "$SCRIPT_DIR/moving.rxt" > "$WORKDIR/rxt.log" 2>&1
+    if [ $? = 0 ] && grep -Eq '^cases passed: [1-9][0-9][0-9]' "$WORKDIR/rxt.log"; then
+        echo "PASS: moving.rxt under --engine=dfa"
+    else
+        echo "FAIL: moving.rxt under --engine=dfa"; tail -20 "$WORKDIR/rxt.log"; rc=1
+    fi
+fi
 exit "$rc"
