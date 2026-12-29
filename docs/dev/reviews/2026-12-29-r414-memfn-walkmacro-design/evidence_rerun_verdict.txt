@@ -1,0 +1,4 @@
+coordinator re-run 2026-12-29 10:58:24, build tree 3a139fb2d (gcc-16):
+macro_proto.py: rc 0, proto.tsv byte-identical to committed (24 lines)
+paren_control.py: identical to committed paren_control.txt; last line: TOTAL 21: tokens differ 21, machine code equal 21
+von_proto.py: identical to committed von_summary.txt; last line: TOTAL failures 0
