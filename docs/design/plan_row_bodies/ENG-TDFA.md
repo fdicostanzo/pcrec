@@ -7,3 +7,8 @@ NOTE (2026-11-12, lane capspike, studies/dfacap_spike/): a priority-ordered tagg
 ## Before step T4 of tag_design.md
 
 2026-12-29 (r413 C1 to C3, before step T4 of tag_design.md, before any data): the bar where matches are rare is "not slower" (manager); a regime with fewer than 10 ratios is printed NOT JUDGED; text and drill.py agree on the control; add `^(.+),..,(.+)$` with 8 and 12 fields on `,,,` and `a,a,a,`.
+
+## Carried from review r416 (2026-12-29)
+
+- T2: record pcrec's own instructions and memory for its largest finishes beside gcc's cost (F12: 576 MB at the cap against 222 MB for a search); pin the register copies run for the 28 and keep or drop the two orderings in `colour` on that (F14); the forced VM as second witness, and the groups of declined patterns under the default (F18); the walk's plants `before` and `loopend`.
+- Before T3: a work limit on the finish's rows, as K271 has (F10); the finish is built again in each attempt, up to 7 times (F11).
