@@ -59,6 +59,7 @@ NAMED = [
     (r'^(a{2,4})?$', 'ab\n', 'match-here is the search, and finds no group', ''),
     (r'(?:^|,)(\w*)$', 'a,b\n', 'two searches, and a retry of their own', ''),
     (r'(?:^(a)?|(b)*)$', 'ab\n', 'the same, two groups', ''), (r'a*(c^)?+$', 'ac\n', 'the same, a group no match sets', ''),
+    (r'(?:^|b)(?:|(\n))$', 'ab\n', 'the same, a group only their retry sets', ''),
     (r'(?m)(?:[^a]|(\b))((\A))+?', 'ab \n', 'a retry that cannot match', ''),
     # in UTF-8, where a character takes several bytes: a register that holds its value plus a constant
     (r'(.{0,2})😀..[^a]', 'abé😀', 'a copy with a constant', '', 'utf8'),
