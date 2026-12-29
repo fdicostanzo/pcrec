@@ -69,13 +69,13 @@ class Tools:
         return r.returncode, r.stdout, r.stderr.decode('utf8', 'replace').strip()
 
 
-def answers(t, name, opts, pat, subs, feats='all', engine='dfa'):
+def answers(t, name, opts, pat, subs, feats='all', engine='dfa', on='dfa'):
     """(pcrec's lines, has the whole-text column, the artifact) for one pattern, or a string saying what went wrong."""
     d = os.path.join(t.work, name)
     os.makedirs(d, exist_ok=True)
     rc, art, msg = t.emit('rx', opts, pat, d + '/rx.c', feats, engine)
     if rc: return 'refused: ' + msg
-    if b'\n#define RX_ENGINE "dfa"' not in art: return 'not a DFA artifact'
+    if b'\n#define RX_ENGINE "%s"' % on.encode() not in art: return 'not a %s artifact' % on.upper()
     # a leading (*VERB) must stay first
     head = re.match(rb'(?:\(\*[A-Z_0-9=]+\))*', pat).group()
     wrc, _, _ = t.emit('wh', opts, head + b'(?:' + pat[len(head):] + b')\\z', d + '/wh.c', feats, engine)
@@ -269,7 +269,8 @@ def main():
             if 'corpus' in only:
                 pop = corpus(t)
                 arts = list(pool.map(lambda r: t.emit('rx', r[0], r[1], None)[1], pop))
-                fixed = [r for r, x in zip(pop, arts) if PLACE.search(x)]
+                # one that also has moving groups is moving_check.py's
+                fixed = [r for r, x in zip(pop, arts) if PLACE.search(x) and b'__groups(const' not in x]
                 nu = sum('u' in r[0] for r in fixed)
                 if len(fixed) - nu < FLOOR['byte'] or nu < FLOOR['utf8']:
                     bad('corpus: of %d patterns with a `(` only %d byte and %d utf8 ones report a group at a fixed place' %

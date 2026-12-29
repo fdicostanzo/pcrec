@@ -11,7 +11,12 @@ import finish_big as big
 
 # pattern, letters of its subjects, why it is here, what declines it ('' : it has a finish), 'utf8' where it is asked in UTF-8
 L_LOOK, L_VM, L_FIXED = 'not a plain test of one byte', 'needs the VM', 'no moving group'
-L_SEARCH, L_MACHINE, L_IT = 'the DFA of its search is over a limit', 'declined: its machine is over a limit', 'declined: it is over a limit'
+L_SEARCH, L_MACHINE, L_IT = 'the DFA of its search is over a limit', 'declined: the machine that finds them is over a limit', 'declined: building the machine that finds them is over a limit'
+L_G = 'declined: \\G'
+# what `--engine=dfa` says of a pattern so declined (moving_check.py); a pattern without a moving group compiles
+SAID = {L_LOOK: "cannot report this pattern's groups: a lookaround that is not a plain test of one byte;", L_G: "groups: \\G needs the VM where groups move;",
+        L_VM: ' requires the VM engine, which --engine=dfa excludes', L_SEARCH: 'pattern too complex for the DFA engine (>32000 states; ',
+        L_MACHINE: 'groups: the machine that finds them is over a limit;', L_IT: 'groups: building the machine that finds them is over a limit;'}
 NAMED = [
     (r'(a+)(\s*$)?', 'ab c\n', 'two views, one list', ''), (r'(\w+)(\s*$)?', 'ab c\n', 'the same', ''),
     (r'a(?:$()|)', 'ab c\n', 'the same, an empty group', ''), (r'a(?:\b()|)', 'ab c\n', 'views by the next byte', ''),
@@ -49,6 +54,11 @@ NAMED = [
     (r'(?:\b()|(a))+b', 'ab', 'an empty required pass, greedy', ''),
     (r'(?:$\n|(a).a)', 'ab\n', 'a state met at the end first, then with a byte to come', ''),
     (r'(?:(?<=a)()|b)?', 'ab', 'the lists of the starts differ', ''),
+    # step T2, for what holds the emitted finish
+    (r'^(a{2,4})?$', 'ab\n', 'match-here is the search, and finds no group', ''),
+    (r'(?:^|,)(\w*)$', 'a,b\n', 'two searches, and a retry of their own', ''),
+    (r'(?:^(a)?|(b)*)$', 'ab\n', 'the same, two groups', ''), (r'a*(c^)?+$', 'ac\n', 'the same, a group no match sets', ''),
+    (r'(?m)(?:[^a]|(\b))((\A))+?', 'ab \n', 'a retry that cannot match', ''),
     # in UTF-8, where a character takes several bytes: a register that holds its value plus a constant
     (r'(.{0,2})😀..[^a]', 'abé😀', 'a copy with a constant', '', 'utf8'),
     (r'(.(a.|a)){0,3}b', 'abé', 'a position and a reading with a constant', '', 'utf8'),
@@ -58,7 +68,7 @@ MUST = {r'(\w+)=(\d+)': 'early', r'(.{0,2})😀..[^a]': 'copyk'}
 DECLINED = [
     (r'(?:(a+)(?=bc)|(a+))', L_LOOK), (r'(?:(a)(?=bc)|(\w))', L_LOOK), (r'(?:(a)(?=bc)|(a))', L_LOOK),
     (r'(?:(?<=fo)(a+)|(a+))', L_LOOK), (r'(?:(?<=ab{0})(b)|(b))', L_LOOK), (r'^(?!foo)(\w+) (\w+)$', L_LOOK),
-    (r'(?:\G(a)|(a))', 'declined: \\G'), (r'^(?=.*\d)(\w+) (\w+)$', L_VM), (r'(?:(?=(a))a|b)', L_VM),
+    (r'(?:\G(a)|(a))', L_G), (r'^(?=.*\d)(\w+) (\w+)$', L_VM), (r'(?:(?=(a))a|b)', L_VM),
     (r'(a+|b)\1', L_VM), (r'(a|b(?1)c)(d)?', L_VM), (r'(?>a+|ab)(b|c)*', L_VM), (r'(a+)\K(b*)', L_VM), (r'(a+)(?C1)b', L_VM),
     (r'(\d{4})-(\d\d)', L_FIXED), (r'(|a)', L_FIXED), (r'(a|)', L_FIXED), (r'([a-z]*)', L_FIXED), (r'a+', L_FIXED),
     (r'(a(?:$|b))(?!c)', L_FIXED),

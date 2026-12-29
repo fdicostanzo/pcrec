@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# tests/captures/run_finish.sh -- [ENG-TDFA] the finish of a pattern's moving groups (src/opt/mark_finish.c, mark_regs.c),
-# which no artifact holds yet: its listing is walked against libpcre2, every group of every match and of every retry after
-# an empty match. What is asked is in finish_check.py's header, the patterns in finish_pops.py.
+# tests/captures/run_finish.sh -- [ENG-TDFA] the finish of a pattern's moving groups (src/opt/mark_finish.c, mark_regs.c,
+# src/gen/emit_finish.c), read twice against libpcre2, every group of every match and of every retry after an empty match:
+# its listing is walked (finish_check.py), and the artifact that holds it is compiled and asked (moving_check.py). What is
+# asked is in their headers, the patterns in finish_pops.py.
 #
 # In `make test`: every named pattern, the shapes that have no finish, and a slice of each generated population (POPS below;
-# a few seconds). FULL=1 asks them whole, about a quarter of an hour at 8 jobs; POPS='named ...' asks those alone.
+# a few seconds). FULL=1 asks them whole, about a quarter of an hour at 8 jobs; POPS='named ...' asks those alone,
+# and ARTIFACTS='named ...' names the ones the artifacts are asked (they cost a gcc run or two a pattern).
 # Env: PCREC (its pcrec-harness beside it is asked), CC, JOBS (default PROCS, else procs_default.sh), POPS, FULL=1, KEEP=1.
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"
@@ -26,6 +28,15 @@ WHOLE="named declined fields big family empties page:61:15000 anchored:61:10000 
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/pcrec-finish.XXXXXX")"
 [ "${KEEP:-0}" = 1 ] || trap 'rm -rf "$WORKDIR"' EXIT
 export CC PCRE2_CFLAGS PCRE2_LIBS
+ASLICE="named declined big corpus:3:7 family:1 empties:1:60 page:61:40 anchored:61:60 utf8:7:24"
+AWHOLE="named declined big corpus family empties:1:4 page:61:1500 anchored:61:1500 utf8:7:500"
+[ "${FULL:-0}" = 1 ] && ASLICE="$AWHOLE"
+export GENCFLAGS
+rc=0
 # [K37] a bound for a hang; every compile has its own inside.
-# shellcheck disable=SC2086  # a list of words
-"$TIMEOUT_BIN" 3600 python3 "$SCRIPT_DIR/finish_check.py" "$HARNESS" "$WORKDIR" -j "$JOBS" ${POPS:-$SLICE}
+# shellcheck disable=SC2086  # lists of words
+{
+"$TIMEOUT_BIN" 3600 python3 "$SCRIPT_DIR/finish_check.py" "$HARNESS" "$WORKDIR" -j "$JOBS" ${POPS:-$SLICE} || rc=1
+"$TIMEOUT_BIN" 7200 python3 "$SCRIPT_DIR/moving_check.py" "${PCREC:-$ROOT_DIR/build/pcrec}" "$WORKDIR" -j "$JOBS" ${ARTIFACTS:-$ASLICE} || rc=1
+}
+exit "$rc"
