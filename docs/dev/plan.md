@@ -708,6 +708,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-23): planted, the error moves 2 of 2,500 random alternations, in bytes only; lane stackfix found no short witness
   next: shrink one of the two moving lists of the r303 generator into tests/altcls/altnf_rules.rxt with a sabotage row, when src/opt/altnf.c is next changed; drop the row if the comparison in `anf_same_at` goes away
   refs: docs/dev/reviews/2026-12-22-r303-classfold-code.md; K211
+- [ALTNF-PASS-COUNT] STATE:not-started — no count of the branches a factoring pass reads and copies
+  filed: 2026-12-29 main, from review r417 A2, B1 and lane suitefix
+  status (2026-12-29): S4815 and S4816 are seen by a CPU stop alone (3.2 and 1.4 times over it here; `drag` also sees S4816), and two smaller faults of the same kind (a level copies the class records, a level hashes every class) pass every line
+  next: with the next change to src/opt/altnf.c: a trace record that only the factoring rules write (branches and class records read, copied and hashed), its bound from the pattern; then ALTNF_CPU is a runaway stop and nothing else
+  refs: docs/dev/reviews/2026-12-29-r417-suitefix.md; K197
 - [N2-FLOOR-DRIFT] STATE:not-started — three kit row floors stand above what the full census counts on main
   filed: 2026-12-23 main, from the full N2 census of a10e87d3b (KEEP's base)
   status (2026-12-23): `arms ofsskip` chosen 46,684 against floor 50,493; `arms pf_memchr_bounded` 15,798 against 25,484; `fn vrun-w32` 0 against 70. The first two floors date from 2026-10-07 (4e081f782); the census is opt-in, so nothing went red. Four stale `reason` cells (PD, fn-every-pos, PC1, PC2) go with it

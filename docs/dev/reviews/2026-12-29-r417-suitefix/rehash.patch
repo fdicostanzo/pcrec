@@ -1,0 +1,10 @@
+--- a/src/opt/altnf.c
++++ b/src/opt/altnf.c
+@@ -538,6 +538,7 @@
+ {
+     if (n == 0) return anf_seq_of(r, pcrec_ast_node(r->cx, A_EMPTY));
+     AnfSeq v = { s->el + from, s->cl + from, n, n == 1 ? s->el[from] : NULL };
++    { static volatile AnfKey sink; for (int i = 0; i < n; i++) if (v.el[i]->k == A_CLASS) sink += anf_cls_hash(v.el[i]->u.cls.iv, v.el[i]->u.cls.n); }
+     if (v.el[0]->k != A_CAT) return v;
+     AnfSeq in = anf_seq_of(r, v.el[0]);
+     return n == 1 ? in : anf_seq_join(r, &in, in.n, &v, 1);
