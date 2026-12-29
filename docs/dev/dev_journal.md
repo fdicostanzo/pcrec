@@ -30236,3 +30236,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 14:26 tagt2 LAUNCHED (opus, worktrees/tagt2 on lane/tagt1fix 60ebef6c1; S5904-S5939): step T2, --engine=dfa only, no default row, no abi step. IN FLIGHT: tagt2; cloud runs of tagt1fix (6) and suitefix (2); the kit's r415.
 - 14:32 suitefix: both cloud runs GREEN at 0687229b9; code round r417 (one sonnet critic, crit-suitefix) before landing. Next free review number r418.
 - 14:49 r417 FILED and RULED (may land; C1 and A1 fixed by me on the branch; [ALTNF-PASS-COUNT] filed). tagt1fix: test, recidentity, mechrows (34) GREEN; asan, ubsan running.
+- 14:53 LANDED 446d338c4 suitefix (r417's fixes in; resource section 198 of 198; both shard tables whole). Waiting: tagt1fix's asan and ubsan.
