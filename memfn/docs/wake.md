@@ -6,7 +6,7 @@ Rewritten 2026-12-27 ~15:55, updated ~17:25 by the kit session on the MAC (aarch
 You are the kit manager (`/pcrec-memfn-manager`).
 - First run `scripts/session_role kit`.
 - Heartbeat cron `17,47` (OWNER=kit). On the Mac only gestalt's `context:` line is real. The wait list is worktrees/.mgr/waiting_on.kit.
-- Main is `pcrec-main` (SendMessage to `bridge:session_01EedbheTuy32Ho7KfrtJ8fs`). `git fetch`, then read the requests.md tail before asking main anything.
+- Main is `pcrec-main [346ad7]` (since 12-28 ~20:30, after a power outage; the old bridge:session_01EedbheTuy32Ho7KfrtJ8fs is offline). Find it with ListAgents. `git fetch`, then read the requests.md tail before asking main anything.
 - **The kit ledger, journal and wake live on lane/memfn-r64** (worktrees/memfn-r64).
 - Mac facts:
   - `gcc-16` is GNU gcc (plain `gcc` is clang); bare `timeout` is GNU.
