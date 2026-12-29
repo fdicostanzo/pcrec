@@ -3799,10 +3799,10 @@ typedef struct {
     /* [ENG-TDFA] RF-4 THE OPERATIONS OF A STEP: per cell of `tr`, the id of
      * the operation list the step runs, 0 = none (arena; NULL = no step of
      * this state runs one, which is every state of every machine but a
-     * finish). Read through `pcrec_dfa_step_op` alone. Every site that copies
-     * or merges states keeps it (src/opt/minimize.c, src/opt/dfamemo.c) or
-     * refuses a machine that has one (`pcrec_dfa_has_ops`: the scan-edge
-     * pass, whose edge would run a chain's steps without their lists). */
+     * finish). Read through `pcrec_dfa_step_op` alone. The one site that
+     * merges states keeps it (src/opt/minimize.c); the others refuse a machine
+     * that has one: the scan-edge pass (`pcrec_dfa_has_ops`; its edge would run
+     * a chain's steps without their lists) and the memo (`Dfa.org`). */
     int     *op;
     /* [ENG-TDFA] per cell of `tr`, the step's ORIGIN RECORD (`PcrecOrigins`);
      * NULL on every machine but a finish, whose slot analysis is its one

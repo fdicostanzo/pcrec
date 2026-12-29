@@ -4935,11 +4935,12 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
 
 /* [ENG-TDFA] RF-4 does any step of `d` run an operation list? No machine but
  * a finish has one, and a pass that moves or drops steps asks before it
- * works on a machine. */
+ * works on a machine. Every cell is asked: the step over the last newline can
+ * be the only one that writes (`(?:a$(\n)|b$\n)`, r416 F1). */
 bool pcrec_dfa_has_ops(const Dfa *d)
 {
     for (int s = 0; s < d->n; s++)
-        for (int c = 0; d->st[s].op && c < d->ncls; c++)
+        for (int c = 0; d->st[s].op && c < pcrec_dfa_ncell(d); c++)
             if (pcrec_dfa_step_op(&d->st[s], c)) return true;
     return false;
 }

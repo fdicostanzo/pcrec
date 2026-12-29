@@ -200,7 +200,9 @@ static void *arena_dup(Arena *ar, const void *src, size_t n)
 
 /* Deep-copies machine `src` into `dst`: the state array into `st` (caller-
  * allocated, `src->n` entries), every per-state array into `ar`. Views of one
- * state that shared a list still share one copy. `tab` is left empty. */
+ * state that shared a list still share one copy. `tab` is left empty. A
+ * finish's arrays (`op`, `org`, `read`) are not copied: none gets here
+ * (`pcrec_build_min_dfa` refuses to memoize one). */
 static void dfa_copy(Dfa *dst, DState *st, const Dfa *src, Arena *ar)
 {
     *dst = *src;
@@ -212,8 +214,7 @@ static void dfa_copy(Dfa *dst, DState *st, const Dfa *src, Arena *ar)
         const DState *o = &src->st[i];
         DState *s = &st[i];
         *s = *o;
-        s->tr = arena_dup(ar, o->tr, (size_t)src->ncls * sizeof(int));
-        s->op = arena_dup(ar, o->op, (size_t)src->ncls * sizeof(int));
+        s->tr = arena_dup(ar, o->tr, (size_t)pcrec_dfa_ncell(src) * sizeof(int));
         s->up = arena_dup(ar, o->up, (size_t)src->natoms * sizeof(DView));
         if (!s->up) continue;
         for (int u = 0; u < src->natoms; u++) {
@@ -616,6 +617,10 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     build_trace(cx, site, d, built_n, built_resolve, cx->subset_elems - before,
                 false);
     if (!m) return;
+    if (d->org)
+        pcrec_ctx_fail(cx, 0, "internal error: build-site row '%s' keeps a "
+                       "machine with origins, which the memo cannot copy",
+                       site->name);
 
     /* The entry is linked only once it is whole, so an allocation failure
      * part-way leaves the memo exactly as it was. */
