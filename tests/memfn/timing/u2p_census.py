@@ -279,6 +279,11 @@ def main():
             if comp and len(exc) >= len(comp):
                 line += ' (VACUOUS for 3 and 4: every compared row is excluded; read VERDICT-U2NOW)'
             verdicts.append(line)
+            # informative, never a verdict: FUNC's movers against U2's reading by id with NO exclusion
+            fall = {r[0] for r in comp if r[6] == 'y'}
+            uall = {i for i, v in u2c.items() if v == 'y' and i in cid}
+            verdicts.append(f'INFO {box} {lb} O{lev}: FUNC movers {len(fall)} vs U2\'s reading {len(uall)} by id, '
+                            f'no exclusion: {"equal" if fall == uall else "FUNC only %s; U2 only %s" % (sorted(fall - uall)[:20], sorted(uall - fall)[:20])}')
             if a.u2_bin:
                 # U2's reading RE-TAKEN at this tree by U2's own kit writer (U2NOW): FUNC's movers against it,
                 # over the compared rows U2NOW read (its deny = OLD byte for byte), none excluded
