@@ -1,0 +1,21 @@
+--- /var/tmp/pcrec-pcrec/scratch/crit-tagdesign/kit/docs/dev/lanes/tagdesign_evidence/tagmodel.py	2026-12-28 23:58:32.831921842 -0500
++++ /var/tmp/pcrec-pcrec/scratch/crit-tagdesign/.coord/v/lk/docs/dev/lanes/tagdesign_evidence/tagmodel.py	2026-12-29 00:40:59.096001129 -0500
+@@ -157,11 +157,13 @@
+ gen.head=head
+ _loop=gen.loop_of
+ def loop_of(m,i):
+-    """a self-loop runs its writes ONCE, at the exit: right only where the list read once says what it says read many times,
+-    that is where no copy reads a register the same list writes (`r1 = r2; r2 = p` is a shift). PLANT=shift drops the condition."""
+-    l=_loop(m,i)
+-    if l and PLANT!='shift' and {x[2][0] for x in l[1] if x[1]=='reg'}&{x[0] for x in l[1]}:return None
+-    return l
++    """trial: the widest group of self-loop classes whose shared list may be run once"""
++    g={}
++    for c in range(m.K):
++        t=m.tr[i][c]
++        if t and t[0]==i:g.setdefault(t[1],[]).append(c)
++    g=[(len(gen.bytes_of(m,cs)),cs,w) for w,cs in g.items() if not({x[2][0] for x in w if x[1]=='reg'}&{x[0] for x in w})]
++    return max(g)[1:] if g else None
+ gen.loop_of=loop_of
+ def back(o,k):
+     """the value `k` read after a step with writes o, said in terms of before it"""
