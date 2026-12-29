@@ -50,8 +50,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   DECIDES: population ~ the one witness and size >= 1.5x = a `--tune` position for ATTEMPT-SPLIT and this row DECLINED; population > ~2% of DFA artifacts = a panel-eligible split-vs-absorb design. [2026-10-03 bench O-82 A3: still a SINGLE witness — wild-waf-crs-942360-concat-sqli remains the only non-top-level-`^` pattern corpus-wide.] CROSS-LINK (plclean 2026-10-12): shares its single witness with [OPT-ATTEMPT-SPLIT] (now the start-pinned member of [MATCH-SPLIT], step 2 START+FREE) and [OS-4] (absorbed there).
 - [RULE-HUNT] STATE:started — search the optimization rules for wrong answers, rule by rule, then combined
   filed: 2026-12-27 owner ("Rule hunt: yes", D244)
-  status (2026-12-27): K265 and K266 landed (826a94684); lane hunt1 on group 1
-  next: group 1, loops that skip backtracking (possessify); 2, counted loops; 3, the skips to a possible start; finds = go on through the other switches, none = stop and decide
+  status (2026-12-28): groups 1 to 4 DONE; finds K275, K276 (landed), K277 (in lane/stack5); group 4 found none; the owner ends the hunt (D244, `rule-hunt-next`)
+  next: lane runrows adds the counted-run shapes beside a lookbehind as tests; the row closes when it lands with lane/hunt4
   refs: D244 D203; known_issues K93 K214 K242 K243 K245 K258 K265; src/core/axes.def; tests/fuzz/fuzz.py; tests/possessify/run_possdiff.sh
 - [WALK-TABLE] STATE:started — the kit's window byte loop reads a table where its test has six compares or more
   filed: 2026-12-26 main, from lane findwhy; owner BUILD GO the same day (D238)
