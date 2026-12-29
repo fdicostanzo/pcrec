@@ -62,11 +62,10 @@ typedef struct {
 
 typedef struct { int a, b, off, pri; } Move;   /* value(b) after = value(a) before + off */
 
-/* The pass. A local of `pcrec_mark_regs`: what it points at in the scope goes
- * with the scope, and nothing reads it after. */
+/* The pass. A local of `pcrec_mark_regs`: what it points at in the pass's scope
+ * goes with the scope, and nothing reads it after. */
 typedef struct {
     Ctx              *cx;
-    Scope             sc;
     const Nfa        *nfa;
     Dfa              *d;
     PcrecOrigins     *o;
@@ -85,12 +84,12 @@ typedef struct {
 } Regs;
 
 /* Doubles heap table `p` of the pass's scope from `*cap` entries of `sz`. */
-static void *grow(Regs *g, void *p, int *cap, size_t sz)
+static void *grow(Scope *sc, void *p, int *cap, size_t sz)
 {
     const int n = *cap ? *cap * 2 : 64;
-    void *q = pcrec_scope_malloc(&g->sc, (size_t)n * sz);
+    void *q = pcrec_scope_malloc(sc, (size_t)n * sz);
     if (*cap) memcpy(q, p, (size_t)*cap * sz);
-    if (p) pcrec_scope_free(&g->sc, p);
+    if (p) pcrec_scope_free(sc, p);
     *cap = n;
     return q;
 }
@@ -112,7 +111,7 @@ int pcrec_fin_preset(const Nfa *nfa, const Dfa *d, int s, int cell, int *out)
 
 /* Lays out the threads of each state a walk enters, view after view, each
  * view's accept after its list: the order of a record's cells. */
-static void lay_states(Regs *g)
+static void lay_states(Regs *g, Scope *sc)
 {
     const int nw = g->d->natoms + 2;
     long long total = 0;
@@ -130,20 +129,20 @@ static void lay_states(Regs *g)
     }
     charge(g, total);
     g->maxslot += S_FIRST;
-    int *num = pcrec_scope_calloc(&g->sc, (size_t)total + 1, sizeof(int));
+    int *num = pcrec_scope_calloc(sc, (size_t)total + 1, sizeof(int));
     for (int s = 0; s < g->d->n; s++) {
         g->st[s].num = num;
         num += g->st[s].nthread * g->nm;
     }
 }
 
-static int add_edge(Regs *g, int from, int to, int rec, const int *src, int nsrc)
+static int add_edge(Regs *g, Scope *sc, int from, int to, int rec, const int *src, int nsrc)
 {
-    if (g->ne == g->ecap) g->e = grow(g, g->e, &g->ecap, sizeof *g->e);
+    if (g->ne == g->ecap) g->e = grow(sc, g->e, &g->ecap, sizeof *g->e);
     Edge *e = &g->e[g->ne];
     *e = (Edge){ .from = from, .to = to, .rec = rec, .nsrc = nsrc, .next_in = g->st[to].first_in };
     if (nsrc) {
-        int *own = pcrec_scope_malloc(&g->sc, (size_t)nsrc * sizeof(int));
+        int *own = pcrec_scope_malloc(sc, (size_t)nsrc * sizeof(int));
         memcpy(own, src, (size_t)nsrc * sizeof(int));
         e->src = own;
     }
@@ -152,16 +151,16 @@ static int add_edge(Regs *g, int from, int to, int rec, const int *src, int nsrc
 }
 
 /* Every distinct step once, however many classes take it, and the starts. */
-static void find_edges(Regs *g)
+static void find_edges(Regs *g, Scope *sc)
 {
     const Dfa *d = g->d;
-    int *cellof = pcrec_scope_malloc(&g->sc, (size_t)d->n * (size_t)g->ncell * sizeof(int));
+    int *cellof = pcrec_scope_malloc(sc, (size_t)d->n * (size_t)g->ncell * sizeof(int));
     g->cellof = cellof;
-    int *src = pcrec_scope_malloc(&g->sc, (size_t)g->maxslot * sizeof(int));
+    int *src = pcrec_scope_malloc(sc, (size_t)g->maxslot * sizeof(int));
     for (int f = 0; f < 2; f++)
         for (int k = 0; k <= d->natoms; k++)
             g->start[f][k] = g->o->start[f][k] < 0 ? -1
-                : add_edge(g, -1, g->o->start[f][k], g->o->startrec[f][k], NULL, 0);
+                : add_edge(g, sc, -1, g->o->start[f][k], g->o->startrec[f][k], NULL, 0);
     for (int s = 0; s < d->n; s++) {
         const int first = g->ne;
         for (int c = 0; c < g->ncell; c++) {
@@ -177,7 +176,7 @@ static void find_edges(Regs *g)
                 if (g->e[i].rec == d->st[s].org[c] && g->e[i].nsrc == n
                     && !memcmp(g->e[i].src, src, (size_t)n * sizeof(int)))
                     *cell = i;
-            if (*cell < 0) *cell = add_edge(g, s, to, d->st[s].org[c], src, n);
+            if (*cell < 0) *cell = add_edge(g, sc, s, to, d->st[s].org[c], src, n);
         }
     }
 }
@@ -205,7 +204,7 @@ static bool reads(const Regs *g, int s, int w)
 
 /* Marks the slots a reading depends on, from the readings back over the steps,
  * and numbers them. */
-static void find_live(Regs *g)
+static void find_live(Regs *g, Scope *sc)
 {
     typedef struct { int s, slot; } Todo;
     int n = 0, cap = 0;
@@ -213,7 +212,7 @@ static void find_live(Regs *g)
 #define NEED(S, I) do {                                                     \
         if (!g->st[S].num[I]) {                                             \
             g->st[S].num[I] = 1;                                            \
-            if (n == cap) todo = grow(g, todo, &cap, sizeof *todo);         \
+            if (n == cap) todo = grow(sc, todo, &cap, sizeof *todo);         \
             todo[n++] = (Todo){ (S), (I) };                                 \
         } } while (0)
     for (int s = 0; s < g->d->n; s++)
@@ -240,7 +239,7 @@ static void find_live(Regs *g)
         const RState *t = &g->st[e->to];
         charge(g, t->n);
         g->r->slots += t->n;
-        int *feed = pcrec_scope_malloc(&g->sc, (size_t)t->n * sizeof(int));
+        int *feed = pcrec_scope_malloc(sc, (size_t)t->n * sizeof(int));
         feed[S_POS] = S_POS;
         feed[S_START] = S_START;
         feed[S_UNSET] = S_UNSET;
@@ -293,7 +292,7 @@ static void canon(Meet *m, int n)
 
 /* Lays the account of state `s` that edge `e` gives, already in `m->k` (a, v),
  * over the one so far; true if that splits a set. */
-static bool meet(Regs *g, Meet *m, int s)
+static bool meet(Regs *g, Scope *sc, Meet *m, int s)
 {
     RState *t = &g->st[s];
     const bool first = !t->rep;
@@ -305,7 +304,7 @@ static bool meet(Regs *g, Meet *m, int s)
     }
     canon(m, t->n);
     if (first) {
-        int *sets = pcrec_scope_malloc(&g->sc, 2 * (size_t)t->n * sizeof(int));
+        int *sets = pcrec_scope_malloc(sc, 2 * (size_t)t->n * sizeof(int));
         t->rep = sets;
         t->off = sets + t->n;
     } else if (!memcmp(t->rep, m->rep, (size_t)t->n * sizeof(int))
@@ -331,34 +330,34 @@ static int account(const Regs *g, const Edge *e, int i, int *a)
     return t->off[q] + (q == S_POS);
 }
 
-static void find_ties(Regs *g)
+static void find_ties(Regs *g, Scope *sc)
 {
     const int n = g->d->n;
     int cap = 64;
     while (cap < 2 * g->maxslot) cap *= 2;
-    Key *key = pcrec_scope_malloc(&g->sc, (size_t)g->maxslot * sizeof *key);
-    int *sets = pcrec_scope_malloc(&g->sc, 2 * (size_t)g->maxslot * sizeof(int));
-    int *tab = pcrec_scope_calloc(&g->sc, 2 * (size_t)cap, sizeof(int));
+    Key *key = pcrec_scope_malloc(sc, (size_t)g->maxslot * sizeof *key);
+    int *sets = pcrec_scope_malloc(sc, 2 * (size_t)g->maxslot * sizeof(int));
+    int *tab = pcrec_scope_calloc(sc, 2 * (size_t)cap, sizeof(int));
     Meet m = { .k = key, .rep = sets, .off = sets + g->maxslot, .tab = tab, .stamp = tab + cap,
                .cap = cap };
 
     /* by source state its edges, which are consecutive; the starts are first */
-    int *out = pcrec_scope_malloc(&g->sc, (size_t)(n + 1) * sizeof(int));
+    int *out = pcrec_scope_malloc(sc, (size_t)(n + 1) * sizeof(int));
     int nstart = 0;
     while (nstart < g->ne && g->e[nstart].from < 0) nstart++;
     for (int s = 0, i = nstart; s <= n; s++) {
         while (i < g->ne && g->e[i].from < s) i++;
         out[s] = i;
     }
-    int *queue = pcrec_scope_malloc(&g->sc, (size_t)(n + 1) * sizeof(int));
-    uint8_t *queued = pcrec_scope_calloc(&g->sc, (size_t)n, 1);
+    int *queue = pcrec_scope_malloc(sc, (size_t)(n + 1) * sizeof(int));
+    uint8_t *queued = pcrec_scope_calloc(sc, (size_t)n, 1);
     int head = 0, tail = 0;
     for (int i = 0, end = nstart;;) {
         for (; i < end; i++) {
             const Edge *e = &g->e[i];
             const int to = e->to;
             for (int k = 0; k < g->st[to].n; k++) m.k[k].v = account(g, e, k, &m.k[k].a);
-            if (!meet(g, &m, to) || queued[to]) continue;
+            if (!meet(g, sc, &m, to) || queued[to]) continue;
             queued[to] = 1;
             queue[tail] = to;
             tail = tail == n ? 0 : tail + 1;
@@ -410,10 +409,10 @@ static int degree_cmp(const void *x, const void *y)
 
 /* Lets a set share the register of the set it comes from where no state holds
  * both: a step that stays on its state first, then one back, then the others. */
-static void share(Regs *g, const Move *mv, int nmv)
+static void share(Regs *g, Scope *sc, const Move *mv, int nmv)
 {
     Node *nd = g->nd;
-    int *held = pcrec_scope_calloc(&g->sc, (size_t)g->d->n, sizeof(int));
+    int *held = pcrec_scope_calloc(sc, (size_t)g->d->n, sizeof(int));
     for (int i = 0; i < nmv; i++) {
         int pa, pb;
         const int a = find(nd, mv[i].a, &pa), b = find(nd, mv[i].b, &pb);
@@ -433,13 +432,13 @@ static void share(Regs *g, const Move *mv, int nmv)
 
 /* Gives every root the lowest register no other set of its states has, the most
  * crowded first, and of those free one that spares a copy. */
-static void colour(Regs *g, const Move *mv, int nmv)
+static void colour(Regs *g, Scope *sc, const Move *mv, int nmv)
 {
     Node *nd = g->nd;
     int pot, nroot = 0;
-    Degree *root = pcrec_scope_malloc(&g->sc, (size_t)(g->nn + 1) * sizeof *root);
-    int *met = pcrec_scope_malloc(&g->sc, (size_t)(g->nn + 1) * sizeof(int));
-    int *used = pcrec_scope_malloc(&g->sc, (size_t)(g->nn + 1) * sizeof(int));
+    Degree *root = pcrec_scope_malloc(sc, (size_t)(g->nn + 1) * sizeof *root);
+    int *met = pcrec_scope_malloc(sc, (size_t)(g->nn + 1) * sizeof(int));
+    int *used = pcrec_scope_malloc(sc, (size_t)(g->nn + 1) * sizeof(int));
     for (int x = 0; x < g->nn; x++) met[x] = used[x] = -1;
     for (int x = 0; x < g->nn; x++) {
         nd[x].color = -1;
@@ -458,8 +457,8 @@ static void colour(Regs *g, const Move *mv, int nmv)
     qsort(root, (size_t)nroot, sizeof *root, degree_cmp);
 
     /* by root, the roots a copy joins it to */
-    int *first = pcrec_scope_malloc(&g->sc, (size_t)(g->nn + 1) * sizeof(int));
-    int *next = pcrec_scope_malloc(&g->sc, (size_t)(2 * nmv + 1) * sizeof(int));
+    int *first = pcrec_scope_malloc(sc, (size_t)(g->nn + 1) * sizeof(int));
+    int *next = pcrec_scope_malloc(sc, (size_t)(2 * nmv + 1) * sizeof(int));
     for (int x = 0; x < g->nn; x++) first[x] = -1;
     for (int i = 2 * nmv - 1; i >= 0; i--) {
         const int x = find(nd, i & 1 ? mv[i / 2].b : mv[i / 2].a, &pot);
@@ -486,23 +485,23 @@ static void colour(Regs *g, const Move *mv, int nmv)
     }
 }
 
-static void find_registers(Regs *g)
+static void find_registers(Regs *g, Scope *sc)
 {
     int cap = 0, nmv = 0, mcap = 0;
     Move *mv = NULL;
     for (int s = 0; s < g->d->n; s++) {
         RState *t = &g->st[s];
         if (!t->rep) continue;
-        int *node = pcrec_scope_malloc(&g->sc, (size_t)t->n * sizeof(int));
+        int *node = pcrec_scope_malloc(sc, (size_t)t->n * sizeof(int));
         t->node = node;
         for (int i = S_FIRST; i < t->n; i++) {
             if (t->rep[i] != i) continue;
-            if (g->nn == cap) g->nd = grow(g, g->nd, &cap, sizeof *g->nd);
+            if (g->nn == cap) g->nd = grow(sc, g->nd, &cap, sizeof *g->nd);
             g->nd[g->nn] = (Node){ .state = s, .slot = i, .parent = g->nn, .next = -1, .last = g->nn };
             t->node[t->nnode++] = g->nn++;
         }
     }
-    int *at = pcrec_scope_malloc(&g->sc, (size_t)g->maxslot * sizeof(int));
+    int *at = pcrec_scope_malloc(sc, (size_t)g->maxslot * sizeof(int));
     for (int i = 0; i < g->ne; i++) {
         const Edge *e = &g->e[i];
         if (e->from < 0) continue;
@@ -512,14 +511,14 @@ static void find_registers(Regs *g)
             int a;
             const int off = account(g, e, g->nd[t->node[k]].slot, &a);
             if (a < S_FIRST) continue;
-            if (nmv == mcap) mv = grow(g, mv, &mcap, sizeof *mv);
+            if (nmv == mcap) mv = grow(sc, mv, &mcap, sizeof *mv);
             mv[nmv++] = (Move){ at[a], t->node[k], off,
                                 e->from == e->to ? 0 : e->to <= e->from ? 1 : 2 };
         }
     }
     if (nmv) qsort(mv, (size_t)nmv, sizeof *mv, move_cmp);
-    share(g, mv, nmv);
-    colour(g, mv, nmv);
+    share(g, sc, mv, nmv);
+    colour(g, sc, mv, nmv);
 }
 
 /* ---- lists ---- */
@@ -537,15 +536,15 @@ static int reg_of(const Regs *g, int s, int rep, int *k)
  * at once, to `out`, the other operations after them; the cells written. A copy
  * waits until nobody still has to read its target. Where all wait, they are
  * cycles, and one target's old value moves to the spare register. */
-static int order_ops(Regs *g, const int *op, int n, int *out)
+static int order_ops(Regs *g, Scope *sc, const int *op, int n, int *out)
 {
     enum { D, K, S, V, C = PCREC_MO_CELLS };
     const int spare = g->r->nreg;
     int nout = 0, left = 0;
-    int *readers = pcrec_scope_calloc(&g->sc, (size_t)spare + 1, sizeof(int));
-    int *writer = pcrec_scope_malloc(&g->sc, ((size_t)spare + 1) * sizeof(int));
-    int *src = pcrec_scope_malloc(&g->sc, (size_t)(n + 1) * sizeof(int));
-    int *ready = pcrec_scope_malloc(&g->sc, (size_t)(n + 1) * sizeof(int));
+    int *readers = pcrec_scope_calloc(sc, (size_t)spare + 1, sizeof(int));
+    int *writer = pcrec_scope_malloc(sc, ((size_t)spare + 1) * sizeof(int));
+    int *src = pcrec_scope_malloc(sc, (size_t)(n + 1) * sizeof(int));
+    int *ready = pcrec_scope_malloc(sc, (size_t)(n + 1) * sizeof(int));
     int nready = 0;
     for (int i = 0; i <= spare; i++) writer[i] = -1;
     for (int i = 0; i < n; i++) {
@@ -585,10 +584,10 @@ static int order_ops(Regs *g, const int *op, int n, int *out)
             memcpy(out + nout, op + C * i, C * sizeof(int));
             nout += C;
         }
-    pcrec_scope_free(&g->sc, ready);
-    pcrec_scope_free(&g->sc, src);
-    pcrec_scope_free(&g->sc, writer);
-    pcrec_scope_free(&g->sc, readers);
+    pcrec_scope_free(sc, ready);
+    pcrec_scope_free(sc, src);
+    pcrec_scope_free(sc, writer);
+    pcrec_scope_free(sc, readers);
     return nout;
 }
 
@@ -600,10 +599,10 @@ static int op_cmp(const void *x, const void *y)
 }
 
 /* The list each edge runs. */
-static void find_lists(Regs *g)
+static void find_lists(Regs *g, Scope *sc)
 {
-    int *op = pcrec_scope_malloc(&g->sc, (size_t)g->maxslot * PCREC_MO_CELLS * sizeof(int));
-    int *out = pcrec_scope_malloc(&g->sc, (size_t)g->maxslot * 2 * PCREC_MO_CELLS * sizeof(int));
+    int *op = pcrec_scope_malloc(sc, (size_t)g->maxslot * PCREC_MO_CELLS * sizeof(int));
+    int *out = pcrec_scope_malloc(sc, (size_t)g->maxslot * 2 * PCREC_MO_CELLS * sizeof(int));
     for (int i = 0; i < g->ne; i++) {
         Edge *e = &g->e[i];
         const RState *t = &g->st[e->to];
@@ -630,7 +629,7 @@ static void find_lists(Regs *g)
             memcpy(op + PCREC_MO_CELLS * n++, o, sizeof o);
         }
         qsort(op, (size_t)n, PCREC_MO_CELLS * sizeof(int), op_cmp);
-        e->list = pcrec_tuple_id(g->lists, out, order_ops(g, op, n, out));
+        e->list = pcrec_tuple_id(g->lists, out, order_ops(g, sc, op, n, out));
     }
 }
 
@@ -663,11 +662,11 @@ static int reading(Regs *g, int s, int w, int *val)
 
 /* Rewrites the machine to the states a walk enters, with lists and readings for
  * origins and threads: what the minimizer merges. */
-static void rebuild(Regs *g)
+static void rebuild(Regs *g, Scope *sc)
 {
     Dfa *d = g->d;
     PcrecOrigins *o = g->o;
-    int *val = pcrec_scope_malloc(&g->sc, (size_t)(PCREC_MV_CELLS * g->nm) * sizeof(int));
+    int *val = pcrec_scope_malloc(sc, (size_t)(PCREC_MV_CELLS * g->nm) * sizeof(int));
     int n = 0;
     for (int s = 0; s < d->n; s++)
         if (g->st[s].voff) g->st[s].id = n++;
@@ -778,25 +777,25 @@ void pcrec_mark_regs(Ctx *cx, const Nfa *nfa, Dfa *d, int nmark, PcrecMarkRegs *
     g.lists = pcrec_tuples_open(cx, d);
     g.reads = pcrec_tuples_open(cx, d);
     (void)pcrec_tuple_id(g.lists, NULL, 0);
-    g.sc = pcrec_scope_open(&cx->arena);
+    Scope sc = pcrec_scope_open(&cx->arena);
     charge(&g, (long long)g.o->nchain * nmark);
-    uint8_t *crossed = pcrec_scope_calloc(&g.sc, (size_t)g.o->nchain, (size_t)nmark);
+    uint8_t *crossed = pcrec_scope_calloc(&sc, (size_t)g.o->nchain, (size_t)nmark);
     for (int k = 1; k < g.o->nchain; k++) {      /* a chain comes after its parent */
         uint8_t *x = crossed + (size_t)k * (size_t)nmark;
         memcpy(x, crossed + (size_t)g.o->chain[2 * k] * (size_t)nmark, (size_t)nmark);
         x[g.o->chain[2 * k + 1]] = 1;
     }
-    RState *st = pcrec_scope_calloc(&g.sc, (size_t)d->n, sizeof *st);
+    RState *st = pcrec_scope_calloc(&sc, (size_t)d->n, sizeof *st);
     g.crossed = crossed;
     g.st = st;
-    lay_states(&g);
-    find_edges(&g);
-    find_live(&g);
-    find_ties(&g);
-    find_registers(&g);
-    find_lists(&g);
-    rebuild(&g);
-    pcrec_scope_close(&g.sc);
+    lay_states(&g, &sc);
+    find_edges(&g, &sc);
+    find_live(&g, &sc);
+    find_ties(&g, &sc);
+    find_registers(&g, &sc);
+    find_lists(&g, &sc);
+    rebuild(&g, &sc);
+    pcrec_scope_close(&sc);
 
     r->op = pcrec_tuples(g.lists, &r->opoff, &r->nlist);
     r->val = pcrec_tuples(g.reads, &r->valoff, &r->nreading);

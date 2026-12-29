@@ -9,5 +9,5 @@ SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=finish-listing --featur
 SAB_REACH_EXPECT="REACH-FINISH"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='out, order_ops(g, op, n, out));'
+SAB_BEFORE='out, order_ops(g, sc, op, n, out));'
 SAB_AFTER=$'out,\n                                 ((void)order_ops,   /* SABOTAGE S5853 */\n                                  memcpy(out, op, (size_t)n * PCREC_MO_CELLS * sizeof(int)),\n                                  n * PCREC_MO_CELLS));'
