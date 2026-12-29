@@ -20,7 +20,7 @@
 # The rule must be FROZEN at $SHA: `--dry-run` refuses a DRAFT rule (`--dry-run --draft-ok` is the lane's own test only).
 # U2T_REPO overrides the repository root for that test (default the Linux dev box's /home/pcrec/projects/pcrec).
 set -u
-SHA=SHA_PLACEHOLDER
+SHA=d2f59a3392747cfab58f197e6988537262f39fa6   # the commit timed: the U2 code (2ec23723d's src) + these tools; the FREEZE commit re-pins it
 M=${U2T_REPO:-/home/pcrec/projects/pcrec}
 : "${PCREC_TMPDIR:=/var/tmp/pcrec-$(id -un)}"; export PCREC_TMPDIR
 OUT=$PCREC_TMPDIR/scratch/u2time/run-${SHA:0:9}; export TMPDIR=$OUT/tmp
@@ -44,7 +44,7 @@ case "${1:-}" in
     d=$(mktemp -d "${PCREC_TMPDIR}/scratch/u2time-dry.XXXXXX" 2>/dev/null) || { mkdir -p "$PCREC_TMPDIR/scratch" && d=$(mktemp -d "$PCREC_TMPDIR/scratch/u2time-dry.XXXXXX"); } || exit 1
     for f in u2time_lib.py u2time_ana.py u2time_pop.tsv u2time_run.sh u2time_drv.c u2time_bundle.py u2time_census.py; do gsh $TD/$f > "$d/$f" || { echo "no $TD/$f at $SHA" >&2; exit 1; }; done
     bash -n "$d/u2time_run.sh" || exit 1
-    python3 -I "$d/u2time_ana.py" --selftest > "$d/selftest.txt" || { cat "$d/selftest.txt" >&2; exit 1; }
+    python3 -I -B "$d/u2time_ana.py" --selftest > "$d/selftest.txt" || { cat "$d/selftest.txt" >&2; exit 1; }
     n=$(($(wc -l < "$d/u2time_pop.tsv") - 1))
     bench=$(ls "$(dirname "$M")"/pcrec-bench/bench/*/patterns/*.rx 2>/dev/null | wc -l | tr -d ' ')
     echo "would make worktree $WT at $SHA (detached), build pcrec and the trace build, then in $OUT:"
@@ -63,8 +63,8 @@ if [ ! -e "$WT" ]; then git -C "$M" worktree add --detach "$WT" "$SHA" || exit 1
 [ "$(git -C "$WT" rev-parse HEAD)" = "$(git -C "$M" rev-parse "$SHA")" ] || { echo "$WT is not at $SHA"; exit 1; }
 step build;  make -s -C "$WT" -j16 all > "$OUT/build.log" 2>&1 || { tail -20 "$OUT/build.log"; exit 1; }
 step trace;  make -s -C "$WT" -j16 BUILD_DIR="$OUT/trace" CFLAGS="-O2 -g -DPCREC_CAND_TRACE" all > "$OUT/trace.log" 2>&1 || { tail -20 "$OUT/trace.log"; exit 1; }
-step bundle; PCREC="$WT/build/pcrec" TRACE="$OUT/trace/pcrec" CC=gcc J=16 python3 -I "$WT/$TD/u2time_bundle.py" "$WT/$TD/u2time_pop.tsv" "$OUT/bundle" || exit 1
-step census; J=16 OLD2=1 python3 -I "$WT/$TD/u2time_census.py" "$OUT/bundle" "$OUT/census.tsv" gcc clang || exit 1
+step bundle; PCREC="$WT/build/pcrec" TRACE="$OUT/trace/pcrec" CC=gcc J=16 python3 -I -B "$WT/$TD/u2time_bundle.py" "$WT/$TD/u2time_pop.tsv" "$OUT/bundle" || exit 1
+step census; J=16 OLD2=1 python3 -I -B "$WT/$TD/u2time_census.py" "$OUT/bundle" "$OUT/census.tsv" gcc clang || exit 1
 step timing; ROUNDS=$ROUNDS PERF=1 CPU=$CPU bash "$WT/$TD/u2time_run.sh" "$OUT/bundle" "$OUT/census.tsv" "$OUT/timing" || exit 1
-step ana;    python3 -I "$WT/$TD/u2time_ana.py" "$OUT/bundle/rows.tsv" "$OUT/census.tsv" "$OUT/timing/result.tsv" $ROUNDS "$OUT/slower.tsv" > "$OUT/verdict.txt" || exit 1
+step ana;    python3 -I -B "$WT/$TD/u2time_ana.py" "$OUT/bundle/rows.tsv" "$OUT/census.tsv" "$OUT/timing/result.tsv" $ROUNDS "$OUT/slower.tsv" > "$OUT/verdict.txt" || exit 1
 tail -n 1 "$OUT/verdict.txt"   # the outcome, the job's last line
