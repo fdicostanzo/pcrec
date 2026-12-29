@@ -270,7 +270,7 @@ def main():
             if u2c is None:
                 verdicts.append(f'VERDICT VOID at {sha}: {box} {lb} O{lev}: U2\'s census has no such cell'); ok = False
                 continue
-            bnote = f'bench {len(B)} patterns' + ('' if B else f' {broot}')
+            bnote = f'bench {len(B)} patterns' + ('' if B else (f' {broot}' if a.no_bench else f' (pcrec-bench absent: {broot} is not on this box)'))
             # THE DESIGN-LITERAL READING (exclusion against U2's old bundle): INFORMATION, never deciding (ruling R-2)
             cid = {r[0] for r in comp}
             exc = sorted({r[0] for r in comp if r[4] != '-'} | {i for i in cid if i not in u2c})
