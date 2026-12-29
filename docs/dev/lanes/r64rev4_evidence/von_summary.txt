@@ -1,0 +1,34 @@
+--- v01 '\\d{8}' form cmp d 0 macro RX_MF1_WV
+T1 onmac vs on.c (today ON), tokens gcc-16+clang: equal
+T2 von minus inserted lines == onmac: yes (35 whole lines inserted)
+T3 R-2 narrow exclusivity over the inserted lines: clean
+T3 plant (a) redefine ANOTHER name RX_MF9_WV: RED (caught)
+T3 plant (b) this name, other body (`= <H>wv__body(`): RED (caught)
+T4 preprocessed von: statement has `rx_mf1_c = rx_mf1_wv(rx_mf1_s, rx_mf1_n, rx_mf1_c);`; `rx_mf1_c++` in __body 1, elsewhere 1 (today's ON: 2, the walk one of them): yes
+gcc-16 -O2: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0
+gcc-16 -O3: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0
+clang -O2: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0
+clang -O3: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 16/8/8, in today's ON on.o 0/0/0
+--- v02 '[aeiou0-9_]{2}[A-Z]' form cmp d 2 macro RX_MF1_WV
+T1 onmac vs on.c (today ON), tokens gcc-16+clang: equal
+T2 von minus inserted lines == onmac: yes (35 whole lines inserted)
+T3 R-2 narrow exclusivity over the inserted lines: clean
+T3 plant (a) redefine ANOTHER name RX_MF9_WV: RED (caught)
+T3 plant (b) this name, other body (`= <H>wv__body(`): RED (caught)
+T4 preprocessed von: statement has `rx_mf1_c = rx_mf1_wv(rx_mf1_s, rx_mf1_n, rx_mf1_c);`; `rx_mf1_c++` in __body 1, elsewhere 1 (today's ON: 2, the walk one of them): yes
+gcc-16 -O2: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0
+gcc-16 -O3: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0
+clang -O2: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 16/8/8, in today's ON on.o 0/0/0
+clang -O3: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 16/8/8, in today's ON on.o 0/0/0
+--- v03 '\\w*\\b\\w' form tab d 0 macro RX_MF1_WV
+T1 onmac vs on.c (today ON), tokens gcc-16+clang: equal
+T2 von minus inserted lines == onmac: yes (35 whole lines inserted)
+T3 R-2 narrow exclusivity over the inserted lines: clean
+T3 plant (a) redefine ANOTHER name RX_MF9_WV: RED (caught)
+T3 plant (b) this name, other body (`= <H>wv__body(`): RED (caught)
+T4 preprocessed von: statement has `rx_mf1_c = rx_mf1_wv(rx_mf1_s, rx_mf1_n, rx_mf1_c);`; `rx_mf1_k++` in __body 1, elsewhere 0 (today's ON: 1, the walk one of them): yes
+gcc-16 -O2: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0
+gcc-16 -O3: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0
+clang -O2: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 16/8/8, in today's ON on.o 0/0/0
+clang -O3: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 16/8/8, in today's ON on.o 0/0/0
+TOTAL failures 0
