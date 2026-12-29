@@ -3,13 +3,11 @@
 Lane runrows (sonnet), 2026-12-28, branch `lane/runrows`. Test and pin files only; nothing under `src/`, `cli/`, `lib/`, `memfn/`.
 
 ## Added
-
 20 blocks at the end of `tests/lookaround/lookbehind_run_start.gen.py` / `.rxt`: 16 byte patterns and 4 utf8 twins (the run
 letter is `é`). None of the 20 pattern texts was in the suite before (`pcrec --list-source` over every `.rxt`). Expectations are
 libpcre2's, through `p2gen.py`. Unplanted pcrec gives the same answer on every one.
 
 ## Plant table
-
 Each plant alone (`runrows_evidence/plant.sh`: one scratch copy with `hunt4_evidence/mkplants.py`, the plant chosen by `PLANT`;
 `proof.sh` runs the file). Unplanted: 1067 passed, 0 failed. Every plant turns the file red.
 
@@ -34,13 +32,11 @@ The patterns for plants 10 and 18 have a lookbehind that must hold, not one that
 optional one worth preferring for them (10's wrong answers are mostly on a search that starts inside the lookbehind).
 
 ## utf8
-
 No plant is seen through a utf8 pattern. All 16 byte patterns were tried as `é` twins against all five plants: 19 cases each
 time, 0 failures. That matches hunt4 (a multi-byte letter does not reach the counted-run code). The four twins kept are
 answer checks only, marked `# pcre2-only` because `verify_rxt.py`'s python reads them as bytes.
 
 ## Run
-
 - `tests/harness/run.sh` on the file: cases passed 1067, failed 0.
 - `verify_rxt.py` on the file: PASS=981 FAIL=0. Python also on the new `\Z` blocks, with `\Z` written `(?=\n?\z)`: 35 answers,
   0 differ; `(?<=a{1,3})` python cannot read.
@@ -53,11 +49,9 @@ answer checks only, marked `# pcre2-only` because `verify_rxt.py`'s python reads
 - Full `make test`: not run (the manager's, cloud).
 
 ## Pins
-
 Done with `regen_pins.py` (lost=0, problems=0) and committed: rxtsource counts, `d3_census.tsv`, `d3_floor.tsv` (compiles +20,
 records up, census unchanged; its old `[RE-READ]` notes stay marked) and `manifest_s2_vm_forced.tsv` (+19 rows).
 
 ## STATE AT HANDOFF
-
 Complete. PINS OWED: none. Rulings file empty; no ruling applied. Nothing queued or dispatched. The kept scratch copy was
 returned.
