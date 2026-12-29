@@ -2250,7 +2250,9 @@ echo
 # `WALKWORK <what> n=.. steps=..` lines (altnf.c anf_trace). EVERY BOUND BELOW IS
 # COMPUTED FROM THE PATTERN'S PARAMETERS, never from another count of the same
 # run: two counts of the code under test rise together (review r297 F4). Each
-# line has a floor, which shows that the merge reached the witness.
+# line has a floor, which shows that the witness reached the merge call. On stair
+# and mstair it does not show that a factoring rule ran, for letters are counted as
+# they enter; the STAMP line below does, at 200 branches (review r417 A1).
 #   stair,   K197. `classeq`: the intervals hashed or compared as classes enter
 #   mstair   the call, about 2 for each letter of the text, once. A split that
 #            builds its rests or heads again as trees reads every letter at
@@ -2425,8 +2427,8 @@ altnf_left() {   # $1 kind, $2 N, $3 the CPU budget (default K7_CPU): the branch
     "$ROOT_DIR/scripts/watchdog" -l "altnf $1 $2" -s "$K7_SECS" -c "${3:-$K7_CPU}" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm --max-emit-code-bytes=4000000 --max-emit-bytes=8000000 -p rx -o "$f.c" "$f.rxt" >/dev/null 2>&1 || { echo "?"; return; }   # [K37]
     sed -n 's/^#define RX_FAST_FRAMES \([0-9]*\)$/\1/p' "$f.c" | grep . || echo "?"
 }
-altnf_folds() {   # $1 kind, $2 N, $3 the branches a finished merge leaves (1: the list is one branch), $4 what a red means
-    local left; left="$(altnf_left "$1" "$2")"
+altnf_folds() {   # $1 kind, $2 N, $3 the branches a finished merge leaves (1: the list is one branch), $4 what a red means, $5 the CPU stop (default K7_CPU)
+    local left; left="$(altnf_left "$1" "$2" "${5:-}")"
     if [ "$left" = "$3" ]; then ok "[ALTNF] $1 $2 folds to $3, inside the work limit"
     else bad "[ALTNF] $1 $2 leaves '$left' branches, expected $3 ('?' = it did not compile) — $4"; fi
 }
@@ -2450,7 +2452,7 @@ altnf_cost rounds 200 "each round's merge takes new tables by width (review r283
 altnf_folds cascade 8000 1 "the price of a read (ANF_READS_PER_UNIT) gives up a pattern that compiles in 0.5 s (review r283 F1)"
 altnf_folds front 7600 1 "the price of a read gives up a cascade with two letters in front that compiles in 0.8 s (review r287 F1)"
 altnf_folds wcascade 450 30 "the price of a read gives up a cascade spread over 30 widths (review r287 F1)"
-altnf_folds front60 4288 1 "the price of a read gives up a cascade with 60 letters in front that compiles in 3 s (review r287 F1)"
+altnf_folds front60 4288 1 "the price of a read gives up a cascade with 60 letters in front that compiles in 3 s (review r287 F1)" 30   # 22.7 G instructions, over twice stair's: 10 s is too near on a slow cloud machine (review r417 C1)
 altnf_folds dead 100000 5 "the count of the whole list per width is priced as hashed reads (review r287 F1)"
 altnf_folds samekey 256 1 "a false match is charged more than its comparison read (review r287 F2)"
 altnf_folds lowkey 4096 1 "the key, or the bucket it picks, is decided by half its bits (review r283 F3)"
