@@ -18,7 +18,7 @@
 #   3. U2's x86 census reading: git show lane/memfn-r64u2:docs/dev/lanes/u2time_evidence/x86/census.tsv.gz
 #   4a. the pool control (above)                                              -> $OUT/ctl/{j1,jN}/
 #   4. u2p_census.py gcc clang, -O2 -O3, --floor 617                          -> $OUT/census/{verdict.txt,census.tsv,..}
-# OUTPUT: $PCREC_TMPDIR/scratch/u2pcensus/run-<sha9>/ (default /var/tmp/pcrec-pcrec): census/verdict.txt (the
+# OUTPUT: ${PCREC_TMPDIR}/scratch/u2pcensus/run-<sha9>/ (default /var/tmp/pcrec-pcrec): census/verdict.txt (the
 #   VERDICT lines, U2NOW deciding (R-2), each with its INFO-LITERAL and INFO-DRIFT lines, then `CENSUS COMPLETE
 #   PASS|NOT-PASS cells 4 at <sha>`), census/census.tsv, rows.tsv, tokens.tsv, job
 #   logs. The job's log gets verdict.txt's VERDICT, INFO-DRIFT, TOKENS and CENSUS COMPLETE lines (the
@@ -36,8 +36,8 @@ BASE=1c85db268  # its base (origin/main 3a139fb2d + rev 4/4.1 docs): U2's kit is
 U2A=794c3c778; U2B=2ec23723d   # U2's code on lane/memfn-r64u2 (d0382ee93 + r411's fixes), memfn/src only
 M=${U2PC_REPO:-/home/pcrec/projects/pcrec}
 : "${PCREC_TMPDIR:=/var/tmp/pcrec-$(id -un)}"; export PCREC_TMPDIR
-OUT=$PCREC_TMPDIR/scratch/u2pcensus/run-${SHA:0:9}; export TMPDIR=$OUT/tmp
-U2OLD=${U2OLD:-$PCREC_TMPDIR/scratch/u2time/run-e280d2219/bundle/o}
+OUT=${PCREC_TMPDIR}/scratch/u2pcensus/run-${SHA:0:9}; export TMPDIR=$OUT/tmp
+U2OLD=${U2OLD:-${PCREC_TMPDIR}/scratch/u2time/run-e280d2219/bundle/o}
 WT=$M/worktrees/u2pcensus-job; WU=$M/worktrees/u2pcensus-u2now; TD=tests/memfn/timing
 EST=2400 CAP=5400
 J=$(nproc 2>/dev/null || sysctl -n hw.ncpu); [ "$J" -gt 8 ] && J=8
@@ -61,7 +61,7 @@ case "${1:-}" in
       if [ -e "$p" ] && [ "$(git -C "$p" rev-parse HEAD 2>/dev/null)" != "$(git -C "$M" rev-parse "$c")" ]; then
         echo "$p exists at another commit: scripts/wtprune it first" >&2; exit 1; fi
     done
-    d=$(mktemp -d "${PCREC_TMPDIR}/scratch/u2pcensus-dry.XXXXXX" 2>/dev/null) || { mkdir -p "$PCREC_TMPDIR/scratch" && d=$(mktemp -d "$PCREC_TMPDIR/scratch/u2pcensus-dry.XXXXXX"); } || exit 1
+    d=$(mktemp -d "${PCREC_TMPDIR}/scratch/u2pcensus-dry.XXXXXX" 2>/dev/null) || { mkdir -p "${PCREC_TMPDIR}/scratch" && d=$(mktemp -d "${PCREC_TMPDIR}/scratch/u2pcensus-dry.XXXXXX"); } || exit 1
     for f in u2time_lib.py u2time_pop.tsv u2p_census.py; do git -C "$M" show "$TOOL:$TD/$f" > "$d/$f" || { echo "no $TD/$f at $TOOL" >&2; exit 1; }; done
     python3 -I -B -m py_compile "$d/u2p_census.py" || exit 1
     git -C "$M" diff "$U2A" "$U2B" -- memfn/src > "$d/u2kit.diff" && [ -s "$d/u2kit.diff" ] || { echo "U2's kit diff is empty" >&2; exit 1; }
