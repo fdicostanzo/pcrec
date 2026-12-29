@@ -18,10 +18,9 @@
 
 /* ---- which patterns have a finish ---- */
 
-/* The name of a tracked group's reason that no finish serves, or NULL. The
- * fact states the first reason it met, so a group with a servable reason may
- * have one of these too: such a pattern is met by another row. */
-static const char *unserved_reason(const GroupOffsets *go)
+/* The fact states the first reason it met, so a group with a servable reason
+ * may have one of these too: such a pattern is met by another row. */
+const char *pcrec_mark_finish_unserved(const GroupOffsets *go)
 {
     static const char *const names[PF_GR_N] = {
         [PF_GR_DELIVERED]   = "a subroutine call delivers a group",
@@ -43,7 +42,7 @@ typedef struct {
 } PatternDecline;
 
 static bool pd_program(Ctx *cx) { return cx->span != NULL; }
-static bool pd_no_moving(Ctx *cx) { return cx->job->fit.caps_verdict != CAPV_LIVE; }
+static bool pd_no_moving(Ctx *cx) { return !pcrec_capv_tracked(cx->job->fit.caps_verdict); }
 static bool pd_island(Ctx *cx) { return cx->island_route; }
 static bool pd_search_limit(Ctx *cx) { return cx->job->fit.dfa_over_limit; }
 static bool pd_needs_vm(Ctx *cx) { return !cx->job->fit.dfa_but_captures; }
@@ -133,7 +132,7 @@ void pcrec_mark_finish_build(Ctx *cx, Ast *root, bool listed, PcrecMarkFinish *f
         return;
     }
     const GroupOffsets *go = f->groups = pcrec_fact_group_offsets(cx);
-    f->declined = unserved_reason(go);
+    f->declined = pcrec_mark_finish_unserved(go);
     if (f->declined) return;
     int *marks = pcrec_arena_alloc(&cx->arena, (size_t)(go->ngroups + 1) * sizeof(int));
     for (int g = 1; g <= go->ngroups; g++)

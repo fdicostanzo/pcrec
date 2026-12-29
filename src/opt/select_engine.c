@@ -61,6 +61,7 @@
 #include <string.h>
 
 #include "core/internal.h"
+#include "opt/mark_finish.h"
 #include "opt/scan_choice.h"
 
 /* One row's whole answer, returned by its `forces`: which engines can still
@@ -132,10 +133,11 @@ typedef struct {
  * asking the question the design's way keeps the trigger honest if a future
  * construct produces capture slots without an A_CAP node. */
 /* [ENG-TDFA] RF-2 THE ROW STATES ITS OWN VERDICT: each exit below returns
- * its `value` (NONE / DEAD / FIXED / LIVE), which the analysis loop keeps
- * (`REC_CAPTURES`); nothing beside the row re-derives one (r231 F1). FIXED
- * answers as LIVE does, mask, text and offset: which artifact may drop the VM
- * for it is `pcrec_select_engine`'s question (the full move). */
+ * its `value` (NONE / DEAD / FIXED / MOVING / LIVE), which the analysis loop
+ * keeps (`REC_CAPTURES`); nothing beside the row re-derives one (r231 F1).
+ * FIXED and MOVING answer as LIVE does, mask, text and offset: which artifact
+ * may drop the VM for them is `pcrec_select_engine`'s question (the full
+ * move). */
 static RowAnswer forces_captures(Ctx *cx, const Ast *a)
 {
     if (!cx->want_caps || cx->ncap == 0)
@@ -172,10 +174,12 @@ static RowAnswer forces_captures(Ctx *cx, const Ast *a)
     (void)a;
     if (!(pcrec_fact_kinds(cx) & PF_KIND_LIVE_CAPTURE))
         return (RowAnswer){ .mask = ENGM_DFA | ENGM_VM, .value = CAPV_DEAD };
+    const GroupOffsets *go = pcrec_fact_group_offsets(cx);
     return (RowAnswer){ .mask = ENGM_VM, .why = "capture group",
                         .pos = cx->first_cap_pos,
-                        .value = pcrec_group_offsets_resolved(pcrec_fact_group_offsets(cx))
-                               ? CAPV_FIXED : CAPV_LIVE };
+                        .value = pcrec_group_offsets_resolved(go) ? CAPV_FIXED
+                               : !pcrec_mark_finish_unserved(go)  ? CAPV_MOVING
+                                                                  : CAPV_LIVE };
 }
 
 /* ---- SR-8: THE GENERIC ENGINE-CAPABILITY CONSULTATION ([M6.4.2], D67) ----
@@ -611,7 +615,7 @@ static void island_refuse(Ctx *cx, const RowAnswer *iv, unsigned mask,
         pcrec_ctx_fail(cx, iv->pos, "%s is not supported yet; restrict the word "
                        "set with (?aW)", iv->why);
     if (!(mask & ENGM_DFA)) {
-        if (!node_why && caps_verdict == CAPV_LIVE)
+        if (!node_why && pcrec_capv_tracked(caps_verdict))
             pcrec_ctx_fail(cx, iv->pos,
                      "%s needs the character-stepped DFA, which reports a "
                      "group only at a fixed place; pass --no-captures, or "
@@ -722,7 +726,7 @@ static const char *sr_vm_only(Ctx *cx, const Ast *root, unsigned char caps, Span
 /* The first group in the text that the DFA cannot report. Both captures
  * refusals (beside an `&`, and `--engine=dfa`'s) are about it, since a group at
  * a fixed place is no reason to refuse: `(a)b&(c|a)b` points at `(c|a)`.
- * Called only where the `captures` row's verdict is CAPV_LIVE. */
+ * Called only where the `captures` row's verdict says a slot is tracked. */
 static SpanPlaceOf first_tracked_group(Ctx *cx, const Ast *root)
 {
     const SpanHit h = pcrec_first_in_text(cx, root, sets_tracked, pcrec_fact_group_offsets(cx));
@@ -732,7 +736,7 @@ static SpanPlaceOf first_tracked_group(Ctx *cx, const Ast *root)
 }
 static const char *sr_captures(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at)
 {
-    if (caps != CAPV_LIVE) return NULL;
+    if (!pcrec_capv_tracked(caps)) return NULL;
     *at = first_tracked_group(cx, root);
     return "captures";
 }
@@ -1879,7 +1883,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
              * cannot help, because `\K` still forces the VM after the captures
              * are gone, and D44.6's rule is that a request the pattern cannot
              * honour is REFUSED rather than answered with advice that fails. */
-            if (!node_why && caps_verdict == CAPV_LIVE) {
+            if (!node_why && pcrec_capv_tracked(caps_verdict)) {
                 const SpanPlaceOf at = first_tracked_group(cx, root);
                 pcrec_span_refuse(cx, at.def, at.at,
                          "this pattern requires captures (on by default); pass "

@@ -2942,9 +2942,11 @@ static int size_ladder_advice(const int *k, const bool *ok, const size_t *code,
  *   never    a pattern no subject matches, which can also promise live slots
  *   dead     the `captures` row's verdict: slots, none of which can be set
  *   fixed    the same row: every slot is unset or counted from the match span
+ *   moving   the same row: the caller asked for the DFA, whose finish walks the
+ *            match again for the slots that are at no fixed place
  *   none     the same row: no slot at all
- * Any other verdict on a DFA artifact is a compiler defect: a tracked slot
- * excludes the DFA. Each text stays inside pcrec_error.msg's 256 bytes. */
+ * Any other verdict on a DFA artifact is a compiler defect: a slot only the VM
+ * can track excludes the DFA. Each text stays inside pcrec_error.msg's 256 bytes. */
 static bool irr_island(const Ctx *cx) { return cx->island_route; }
 static bool irr_never(const Ctx *cx)
 {
@@ -2952,6 +2954,7 @@ static bool irr_never(const Ctx *cx)
 }
 static bool irr_dead(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_DEAD; }
 static bool irr_fixed(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_FIXED; }
+static bool irr_moving(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_MOVING; }
 static bool irr_none(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_NONE; }
 #define IR_REFUSAL(ENGINE, CAUSE, ACTION)                                    \
     "--emit-ir lists a VM program; this pattern compiles to the " ENGINE     \
@@ -2975,6 +2978,10 @@ static const struct {
     { irr_fixed,  IR_REFUSAL("DFA engine",
                              "every capture slot it promises is UNSET or a "
                              "fixed distance from the match's start or end",
+                             "Pass --engine=vm") },
+    { irr_moving, IR_REFUSAL("DFA engine",
+                             "--engine=dfa was passed, and a second walk over "
+                             "the match finds its capture slots",
                              "Pass --engine=vm") },
     { irr_none,   IR_REFUSAL("DFA engine",
                              "it promises no capture slots and nothing in it "

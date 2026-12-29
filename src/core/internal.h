@@ -4374,8 +4374,18 @@ enum {
     CAPV_FIXED,  /* every slot that can be set is a constant from the match's start or
                   * end: the row still answers "VM", and the DFA reports them where
                   * there is no VM or the caller asked (`pcrec_select_engine`) */
-    CAPV_LIVE    /* a slot must be tracked: the row excludes the DFA ("capture group") */
+    CAPV_MOVING, /* a slot must be tracked, and the finish of a DFA search can track
+                  * each such slot (src/opt/mark_finish.h): the row still answers
+                  * "VM", and the DFA takes it where the caller asked */
+    CAPV_LIVE    /* a slot must be tracked and only the VM can: the row excludes
+                  * the DFA ("capture group") */
 };
+
+/* Must some capture slot be tracked while matching: `v` is MOVING or LIVE. */
+static inline bool pcrec_capv_tracked(unsigned char v)
+{
+    return v == CAPV_MOVING || v == CAPV_LIVE;
+}
 
 /* [OPT-4] `EngineFit.engine_sel` — `<PREFIX>_ENGINE_SEL`'s closed value set.
  * Ordered so `>= ESEL_OVERFLOWED_DFA && <= ESEL_DECLINED_NULLABLE` reads "a

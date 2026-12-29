@@ -25,6 +25,11 @@ typedef struct {
     PcrecMarkRegs         regs;      /* what its steps write and its ends read */
 } PcrecMarkFinish;
 
+/* The first reason a tracked group of `go` has that no finish serves, as the
+ * refusal and the listing say it, or NULL: a finish may serve every group.
+ * What splits the captures verdict MOVING from LIVE. */
+const char *pcrec_mark_finish_unserved(const GroupOffsets *go);
+
 /* Builds the finish of `root`'s moving groups into `Job.fnfa` and `Job.fdfa`,
  * or says in `declined` why this pattern has none. `listed`: writes the machine
  * with its origins to standard error on the way, before they go. */
