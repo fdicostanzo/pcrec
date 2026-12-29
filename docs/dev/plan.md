@@ -1316,7 +1316,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   - [GROUP0-DFA-VARIABLE] STATE:not-started — group 0 at a VARIABLE place in the DFA (inside an alternation, or not at fixed context)
     filed: 2026-12-04 manager, with [GROUP0]
     status (2026-12-04): needs capture tracking (D193: "inside an alternation needs capture tracking"): the span's two ends become two tags, so it rides [CHECKERS] U5 (tag edges, [ENG-TDFA]); until then such patterns stay on the VM
-    trigger: [GROUP0] built AND [CHECKERS] U5 landed
+    trigger: [GROUP0] built AND step T2 of [ENG-TDFA] landed (T1 is dark and does not fire this; r416 F20)
     refs: docs/design/checkers/checkers.md (U5 row); [ENG-TDFA]
 - [GROUP-NUMBERS] STATE:not-started — `(?<N>...)`: a group that writes existing capture slot N, taking no number of its own
   filed: 2026-12-04 owner (with [GROUP0]); the idea is his of 2026-11-09 ("other numbers are OK if understood as REPEATING a number")

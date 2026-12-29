@@ -144,6 +144,8 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-36** A stamp that a selection also reads is a selection input: probe a fix to its value on patterns where the ladder has a choice, not on the corpus alone (r322 F1). A check moved ahead of several reads counts every read it now covers (r322 F4).
 - **CHECK-37** A refusal that promises several facts (path, reason) has each one compared: one plant with a wrong value of each (r324 F2).
 - **CHECK-38** A witness for a largest distance (a longest K, a widest reach) holds a text that USES all of it; a pinned stamp does not test the subtraction (r357 F2).
+- **CHECK-39** A table row that gains a cell or a field: grep every loop over the old count, and ask for one NAMED input whose only effect is in the new cell (r416 F1).
+- **CHECK-40** A checker's poison value is planted: leave out one initialisation and see red (r416 F3).
 
 ## house rules
 

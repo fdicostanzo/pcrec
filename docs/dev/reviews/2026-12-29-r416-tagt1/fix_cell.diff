@@ -1,0 +1,11 @@
+--- a/src/ir/dfa.c
++++ b/src/ir/dfa.c
+@@ -4939,7 +4939,7 @@
+ bool pcrec_dfa_has_ops(const Dfa *d)
+ {
+     for (int s = 0; s < d->n; s++)
+-        for (int c = 0; d->st[s].op && c < d->ncls; c++)
++        for (int c = 0; d->st[s].op && c < pcrec_dfa_ncell(d); c++)
+             if (pcrec_dfa_step_op(&d->st[s], c)) return true;
+     return false;
+ }

@@ -1,0 +1,83 @@
+--- a/src/ir/dfa.c
++++ b/src/ir/dfa.c
+@@ -4939,7 +4939,7 @@
+ bool pcrec_dfa_has_ops(const Dfa *d)
+ {
+     for (int s = 0; s < d->n; s++)
+-        for (int c = 0; d->st[s].op && c < d->ncls; c++)
++        for (int c = 0; d->st[s].op && c < pcrec_dfa_ncell(d); c++)
+             if (pcrec_dfa_step_op(&d->st[s], c)) return true;
+     return false;
+ }
+--- a/src/core/internal.h
++++ b/src/core/internal.h
+@@ -3380,12 +3380,14 @@
+      * zero on every other kind. */
+     uint8_t mark;       /* a `CaseMark`; readers switch on `(CaseMark)st->mark` */
+     uint8_t role;       /* an N_CHK's `ChkRole`; zero on every other kind */
++    union {
+     int     chk;
+     int     opens;      /* on an N_EPS of a finish's NFA: 1 + the loop head whose
+                          * body it enters without passing the head (`X+` over one
+                          * body); 0 on every other state */
+     int     capmark;    /* an N_MARK's mark: 2 * the group's place among the
+                          * tracked ones, + 1 for its close; zero elsewhere */
++    };
+     /* [UCP] U3 an island machine's NON-ASCII set: the code points an
+      * `N_WCHAR` consumes as whole characters, or the set an `N_CTX` reads
+      * (its ASCII part is `cls`). The interval list is the AST's own (shared,
+--- a/src/opt/mark_regs.c
++++ b/src/opt/mark_regs.c
+@@ -48,6 +48,7 @@
+     int *num, n;        /* n: slots, the fixed three among them */
+     int *rep, *off;     /* NULL: not met yet */
+     int *node, nnode;   /* by slot that leads a set above the fixed ones: its node */
++    int *live, *nodeof;
+     int  first_in;      /* its first in-edge, or -1 */
+     int  id;            /* its number once the others are dropped, or -1 */
+ } RState;
+@@ -233,6 +234,9 @@
+         t->n = S_FIRST;
+         for (int i = 0; t->voff && i < t->nthread * g->nm; i++)
+             if (t->num[i]) t->num[i] = t->n++;
++        t->live = pcrec_scope_malloc(sc, (size_t)t->n * sizeof(int));
++        for (int i = 0; t->voff && i < t->nthread * g->nm; i++)
++            if (t->num[i]) t->live[t->num[i]] = i;
+     }
+     for (int i = 0; i < g->ne; i++) {
+         Edge *e = &g->e[i];
+@@ -243,8 +247,8 @@
+         feed[S_POS] = S_POS;
+         feed[S_START] = S_START;
+         feed[S_UNSET] = S_UNSET;
+-        for (int k = 0; k < t->nthread * g->nm; k++) {
+-            if (!t->num[k]) continue;
++        for (int j = S_FIRST; j < t->n; j++) {
++            const int k = t->live[j];
+             const int o = origin_of(g, e, k);
+             feed[t->num[k]] = o == -1 ? S_POS : o == -2 ? S_UNSET : g->st[e->from].num[o];
+         }
+@@ -494,10 +498,12 @@
+         if (!t->rep) continue;
+         int *node = pcrec_scope_malloc(sc, (size_t)t->n * sizeof(int));
+         t->node = node;
++        t->nodeof = pcrec_scope_malloc(sc, (size_t)t->n * sizeof(int));
+         for (int i = S_FIRST; i < t->n; i++) {
+             if (t->rep[i] != i) continue;
+             if (g->nn == cap) g->nd = grow(sc, g->nd, &cap, sizeof *g->nd);
+             g->nd[g->nn] = (Node){ .state = s, .slot = i, .parent = g->nn, .next = -1, .last = g->nn };
++            t->nodeof[i] = g->nn;
+             t->node[t->nnode++] = g->nn++;
+         }
+     }
+@@ -527,9 +533,7 @@
+ static int reg_of(const Regs *g, int s, int rep, int *k)
+ {
+     const RState *t = &g->st[s];
+-    int i = 0;
+-    while (g->nd[t->node[i]].slot != rep) i++;
+-    return g->nd[find(g->nd, t->node[i], k)].color;
++    return g->nd[find(g->nd, t->nodeof[rep], k)].color;
+ }
+ 
+ /* Puts the copies among `op[0..n)` into an order that runs one at a time as if all
