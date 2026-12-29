@@ -12,7 +12,7 @@
 #   U2NOW objects, -j6, M-series) took 15 min; x86 adds the bench rows (~1,000 rows in all) at -j8, two pcrec builds
 #   (~3 min each) and the 40-row control (~2 min).
 # BUILD STEPS (in its own worktrees, detached; removed by nobody: scripts/wtprune takes them):
-#   1. $M/worktrees/u2pcensus-job at $SHA: make -s -j$J all                    (build/pcrec, the U2' compiler, gcc 15.2)
+#   1. $M/worktrees/u2pcensus-job at $TOOL: make -s -j$J all                    (build/pcrec, the U2' compiler, gcc 15.2)
 #   2. $M/worktrees/u2pcensus-u2now at $BASE, with U2's kit source applied (git diff $U2A $U2B -- memfn/src, --3way):
 #      make -s -j$J all                                                       (U2NOW's compiler)
 #   3. U2's x86 census reading: git show lane/memfn-r64u2:docs/dev/lanes/u2time_evidence/x86/census.tsv.gz
@@ -21,7 +21,8 @@
 # OUTPUT: $PCREC_TMPDIR/scratch/u2pcensus/run-<sha9>/ (default /var/tmp/pcrec-pcrec): census/verdict.txt (the
 #   VERDICT lines, U2NOW deciding (R-2), each with its INFO-LITERAL and INFO-DRIFT lines, then `CENSUS COMPLETE
 #   PASS|NOT-PASS cells 4 at <sha>`), census/census.tsv, rows.tsv, tokens.tsv, job
-#   logs. The job's last line is verdict.txt's last line. NOT-PASS still ends 0 (a verdict, not a failure; a STOP or VOID
+#   logs. The job's log gets verdict.txt's VERDICT, INFO-DRIFT, TOKENS and CENSUS COMPLETE lines (the
+#   expect counts the 4 VERDICT lines there), the last line the outcome. NOT-PASS still ends 0 (a verdict, not a failure; a STOP or VOID
 #   line goes back to main with its rows); a broken step ends 1.
 # U2'S x86 OLD TEXTS (§0.4's literal exclusion): read from $U2OLD (the u2time x86 job's bundle o/, at e280d2219) when it
 #   is still on the box; else an empty directory, and every row is "no-u2-text" (excluded; the literal verdict line then
@@ -29,7 +30,8 @@
 # U2PC_REPO overrides the repository root for the dry run on another box (default the Linux dev box's
 # /home/pcrec/projects/pcrec).
 set -u
-SHA=de44e34dc   # the U2' code commit (lane/memfn-r64u2p): its src and this census; a later src commit re-pins it
+SHA=de44e34dc   # the U2' code commit (lane/memfn-r64u2p): the sha the verdict lines name; a later src commit re-pins it
+TOOL=4721d6f6f  # the commit the job builds and runs: SHA's src byte for byte (the dry run checks) + the final census tool
 BASE=1c85db268  # its base (origin/main 3a139fb2d + rev 4/4.1 docs): U2's kit is applied here for U2NOW
 U2A=794c3c778; U2B=2ec23723d   # U2's code on lane/memfn-r64u2 (d0382ee93 + r411's fixes), memfn/src only
 M=${U2PC_REPO:-/home/pcrec/projects/pcrec}
@@ -41,42 +43,44 @@ EST=2400 CAP=5400
 J=$(nproc 2>/dev/null || sysctl -n hw.ncpu); [ "$J" -gt 8 ] && J=8
 case "${1:-}" in
   --dry-run)
-    for c in "$SHA" "$BASE" "$U2A" "$U2B"; do
+    for c in "$SHA" "$TOOL" "$BASE" "$U2A" "$U2B"; do
       git -C "$M" cat-file -e "$c^{commit}" 2>/dev/null || { echo "no commit $c in $M: git -C $M fetch origin lane/memfn-r64u2p lane/memfn-r64u2 first" >&2; exit 1; }
     done
     git -C "$M" cat-file -e "lane/memfn-r64u2:docs/dev/lanes/u2time_evidence/x86/census.tsv.gz" 2>/dev/null ||
       { echo "no U2 x86 census on lane/memfn-r64u2 in $M" >&2; exit 1; }
+    git -C "$M" diff --quiet "$SHA" "$TOOL" -- src cli lib memfn/src shared Makefile ||
+      { echo "$TOOL's compiler source is not $SHA's" >&2; exit 1; }
     for t in gcc clang objdump python3 make; do command -v $t >/dev/null 2>&1 || { echo "no $t on this box" >&2; exit 1; }; done
     if [ "$(uname -s)" = Linux ]; then
       gcc --version | head -1 | grep -q ' 15\.2' || { echo "gcc is not 15.2: $(gcc --version | head -1)" >&2; exit 1; }
       clang --version | head -1 | grep -q ' 21\.' || { echo "clang is not 21: $(clang --version | head -1)" >&2; exit 1; }
     fi
     [ -e "$OUT/census/verdict.txt" ] && { echo "$OUT/census/verdict.txt is there already" >&2; exit 1; }
-    for w in "$WT:$SHA" "$WU:$BASE"; do
+    for w in "$WT:$TOOL" "$WU:$BASE"; do
       p=${w%%:*}; c=${w##*:}
       if [ -e "$p" ] && [ "$(git -C "$p" rev-parse HEAD 2>/dev/null)" != "$(git -C "$M" rev-parse "$c")" ]; then
         echo "$p exists at another commit: scripts/wtprune it first" >&2; exit 1; fi
     done
     d=$(mktemp -d "${PCREC_TMPDIR}/scratch/u2pcensus-dry.XXXXXX" 2>/dev/null) || { mkdir -p "$PCREC_TMPDIR/scratch" && d=$(mktemp -d "$PCREC_TMPDIR/scratch/u2pcensus-dry.XXXXXX"); } || exit 1
-    for f in u2time_lib.py u2time_pop.tsv u2p_census.py; do git -C "$M" show "$SHA:$TD/$f" > "$d/$f" || { echo "no $TD/$f at $SHA" >&2; exit 1; }; done
+    for f in u2time_lib.py u2time_pop.tsv u2p_census.py; do git -C "$M" show "$TOOL:$TD/$f" > "$d/$f" || { echo "no $TD/$f at $TOOL" >&2; exit 1; }; done
     python3 -I -B -m py_compile "$d/u2p_census.py" || exit 1
     git -C "$M" diff "$U2A" "$U2B" -- memfn/src > "$d/u2kit.diff" && [ -s "$d/u2kit.diff" ] || { echo "U2's kit diff is empty" >&2; exit 1; }
     n=$(($(wc -l < "$d/u2time_pop.tsv") - 1))
     bench=$(ls "$(dirname "$M")"/pcrec-bench/bench/*/patterns/*.rx 2>/dev/null | wc -l | tr -d ' ')
     old=$(ls "$U2OLD" 2>/dev/null | grep -c '\.c$')
-    echo "would make worktrees $WT at $SHA and $WU at $BASE (+ U2's kit, $(grep -c '^diff --git' "$d/u2kit.diff") files), build both, then in $OUT:"
+    echo "would make worktrees $WT at $TOOL (= $SHA's src) and $WU at $BASE (+ U2's kit, $(grep -c '^diff --git' "$d/u2kit.diff") files), build both, then in $OUT:"
     echo "  pool control: 40 rows at --jobs 1 and --jobs $J, outputs byte-identical"
     echo "  census: $n population rows + $bench pcrec-bench patterns; gcc clang at -O2 -O3; floor 617; --jobs $J; U2 OLD texts: $old"
     echo "boxqueue: cap $CAP"; echo "boxqueue: patience none"; echo "boxqueue: est $EST"
-    echo "boxqueue: expect verdicts=4 log=census/verdict.txt lines=^VERDICT (PASS|VOID|STOP) at "
+    echo "boxqueue: expect verdicts=4 lines=^VERDICT (PASS|VOID|STOP) at "
     exit 0 ;;
   --ready) exit 0 ;;
 esac
 mkdir -p "$OUT/ctl" "$TMPDIR" || exit 1
 step() { echo "== u2pcensus step $1 $(date +%H:%M:%S)"; }
 step worktrees
-[ -e "$WT" ] || git -C "$M" worktree add --detach "$WT" "$SHA" || exit 1
-[ "$(git -C "$WT" rev-parse HEAD)" = "$(git -C "$M" rev-parse "$SHA")" ] || { echo "$WT is not at $SHA"; exit 1; }
+[ -e "$WT" ] || git -C "$M" worktree add --detach "$WT" "$TOOL" || exit 1
+[ "$(git -C "$WT" rev-parse HEAD)" = "$(git -C "$M" rev-parse "$TOOL")" ] || { echo "$WT is not at $TOOL"; exit 1; }
 if [ ! -e "$WU" ]; then
   git -C "$M" worktree add --detach "$WU" "$BASE" || exit 1
   git -C "$M" diff "$U2A" "$U2B" -- memfn/src > "$OUT/u2kit.diff" || exit 1
@@ -106,4 +110,4 @@ python3 -I -B "$WT/$TD/u2p_census.py" --pcrec "$WT/build/pcrec" --u2-bin "$WU/bu
 rc=$?
 [ -s "$OUT/census/verdict.txt" ] || { tail -20 "$OUT/census.log"; exit 1; }
 [ "$rc" -le 1 ] || { tail -20 "$OUT/census.log"; exit 1; }
-tail -n 1 "$OUT/census/verdict.txt"   # the outcome, the job's last line
+grep -E '^(VERDICT|INFO-DRIFT|TOKENS|CENSUS COMPLETE) ' "$OUT/census/verdict.txt"   # into job.log; the last line is the outcome
