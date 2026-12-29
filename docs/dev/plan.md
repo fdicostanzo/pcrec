@@ -57,7 +57,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   - [WALK-APART] STATE:not-started — the byte loop kept apart from the near-miss step where its test has two or three compares, no table
     filed: 2026-12-26 main, from the owner's question on `\b(\d{4})\b`
     status (2026-12-26): cause proven by lane findwhy (gcc joins the two `c++`: 3 cycles a byte against 1; clang does not); 27 slow patterns; the rule over 2 compares FAILED that night; nothing built
-    trigger: the numbers of the loop in its own function (D240, [WALK-VECTOR]) on these patterns; repaired there, this closes; else his word
+    trigger: MET 2026-12-29: the function's numbers do not repair these patterns on every text; decided with [WALK-GAIN], his word
     refs: docs/dev/lanes/findwhy_report.md section 1; `(?m).$` is the counter-case, where the joined form is 1.4 times faster
   - [TABLE-FLOOR] STATE:not-started — when may a byte test read a table: below six compares, and beyond the byte loop
     filed: 2026-12-27 owner ("we should examine when we can use the table again as a plan item", D242)
@@ -84,8 +84,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
     filed: 2026-12-26 owner (D239, design and build go)
     status (2026-12-27): design rev 2, cut to the loop in its own function (D240), needs text fixes only (r395)
-    next: rev 3, re-check r396; then the shared relation, the function (critic r391, then its timing), the vector rows; [WALK-TABLE]'s row lands before the function
-    refs: D239, D240, D210; memfn/docs/requests.md R-64; [WALK-TABLE]
+    next: design rev 4: the loop a macro by default (0 machine code moved), the function under a vector level (D240 add. 1), a critic; then the shared relation, the macro, the vector rows
+    refs: D239, D240 add. 1, D210; memfn/docs/requests.md R-64; [WALK-TABLE]
+  - [WALK-GAIN] STATE:not-started — why the byte loop in an inline function was 11 to 14 % faster on ordinary text
+    filed: 2026-12-29 owner ("save an item to figure out why there was a gain with inline fn in the first place"; D240 add. 1)
+    status (2026-12-29): the function splits one loop into two (taken jumps 1 to 3, equal instructions); findwhy's joined `c++` (3 cycles a byte against 1) may be the same cause, not checked
+    next: read the machine code of the largest gainers and losers, change one thing at a time; can the gain be had without the losses? Decided together with [WALK-APART]
+    refs: D240 add. 1; [WALK-APART]; docs/dev/lanes/findwhy_report.md; lane/u2time-x86 6ca3c31b9, lane/u2cause-x86 bad2c5878
 
 - [LOOK-LOCATE] STATE:started — a positive lookaround's fixed part as a LOCATE window span at its signed offset.
   filed: 2026-11-08 lane spanarms2 (review 2026-11-08 r1 standing question, ruled PLAN; U-locate)
