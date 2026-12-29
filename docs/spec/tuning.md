@@ -1304,7 +1304,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 
 <a id="s2-63-p5"></a>[2.63¶5] ANSWER-IDENTICAL: the span and every capture slot are the same. The search cannot give up, so it answers where the denied build's search returns a give-up code on a budget, never the reverse; the match-here entries are unchanged. The bit is masked out of `rx_info.flags`.
 
-<a id="s2-63-p6"></a>[2.63¶6] **What it does not deny.** Under `--engine=dfa`, and in a pattern with an `&` (`pattern_language.md` §7.13), the whole artifact is the DFA's and writes the same groups from its span: this axis does nothing there.
+<a id="s2-63-p6"></a>[2.63¶6] **What it does not deny.** Under `--engine=dfa`, and in a pattern with an `&` (`pattern_language.md` §7.13), the whole artifact is the DFA's: this axis does nothing there. It writes the same groups from its span, and under `--engine=dfa` it finds the groups that move, which no search of this axis has, by a second walk over the match (`match_api.md` §5¶3a).
 
 <a id="s2-63-p7"></a>[2.63¶7] **Dial:** no cell, GATE 3 (§5.4).
 
@@ -1513,7 +1513,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | `-fno-scan-edge` | — | — | **allow** | — | — | §2.18; flat: no size fraction to compare against `y` |
 | `-fno-altcls-merge` | — | — | **allow** | — | — | §2.6; wrong-signed, and GATE 2 |
 | `-fno-altcls-factor` | — | — | **allow** | — | — | §2.7; wrong-signed |
-| `--engine` | — | — | **auto** | — | — | §2.11; GATE 5 and GATE 2 (`--engine=dfa` refuses a pattern with a capture group at no fixed place) |
+| `--engine` | — | — | **auto** | — | — | §2.11; GATE 5 and GATE 2 (`--engine=dfa` refuses a pattern with a construct only the VM runs, and a few with groups that move, `cli.md` §1.13¶1a) |
 | possessify (internal key x6) | — | — | — | — | — | §2.1; GATE 3: size wrong-signed, time unmeasured |
 | revdet (internal key x2) | — | — | — | — | — | §2.2; GATE 3: size a wash, time unmeasured |
 | `-fno-prefilter` | — | — | — | — | — | §2.5; GATE 3: measured only through an engine-changing proxy |

@@ -33,10 +33,11 @@ AWHOLE="named declined big corpus family empties:1:4 page:61:1500 anchored:61:15
 [ "${FULL:-0}" = 1 ] && ASLICE="$AWHOLE"
 export GENCFLAGS
 rc=0
+# A list given empty (POPS= or ARTIFACTS=) leaves its reader out.
+LISTED="${POPS-$SLICE}" COMPILED="${ARTIFACTS-$ASLICE}"
 # [K37] a bound for a hang; every compile has its own inside.
 # shellcheck disable=SC2086  # lists of words
-{
-"$TIMEOUT_BIN" 3600 python3 "$SCRIPT_DIR/finish_check.py" "$HARNESS" "$WORKDIR" -j "$JOBS" ${POPS:-$SLICE} || rc=1
-"$TIMEOUT_BIN" 7200 python3 "$SCRIPT_DIR/moving_check.py" "${PCREC:-$ROOT_DIR/build/pcrec}" "$WORKDIR" -j "$JOBS" ${ARTIFACTS:-$ASLICE} || rc=1
-}
+[ -z "$LISTED" ] || "$TIMEOUT_BIN" 3600 python3 "$SCRIPT_DIR/finish_check.py" "$HARNESS" "$WORKDIR" -j "$JOBS" $LISTED || rc=1
+# shellcheck disable=SC2086
+[ -z "$COMPILED" ] || "$TIMEOUT_BIN" 7200 python3 "$SCRIPT_DIR/moving_check.py" "${PCREC:-$ROOT_DIR/build/pcrec}" "$WORKDIR" -j "$JOBS" $COMPILED || rc=1
 exit "$rc"

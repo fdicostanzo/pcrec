@@ -525,7 +525,7 @@ int <prefix>_search(const unsigned char *s, size_t n, size_t startpos,
 - <a id="s3-1-p4"></a>[3.1¶4] **Every return other than `1` leaves the whole `caps` array untouched**, on
   every engine and through every entry that takes one (`_search`,
   `_search_in`, `_match_caps`, `_match_caps_in`). That includes a DFA artifact
-  with `<PREFIX>_NCAPS >= 2` (§5¶3): its groups' slots are written on a
+  with `<PREFIX>_NCAPS >= 2` (§5¶3, ¶3a): its groups' slots are written on a
   success only, `PCREC_UNSET` for a group no match can set.
 - <a id="s3-1-p5"></a>[3.1¶5] **`caps` may be `NULL`** (an existence-only search).
 - <a id="s3-1-p6"></a>[3.1¶6] **`startpos > n` returns `0`.** Every position at or beyond `n` counts as a
@@ -1421,6 +1421,16 @@ const ptrdiff_t (*caps)[2];         /* rx_ctx field; half-open [start, end) pair
   group's place (`facts_listing.md` §4.1.2¶5b). When such a pattern is compiled
   to the DFA is `cli.md` §1.13¶1's; the groups reported are the same on either
   engine, on every entry.
+- <a id="s5-p3a"></a>[5¶3a] **Groups that move on a DFA artifact.** Under `--engine=dfa` a
+  DFA artifact also delivers groups that are at no fixed place, such as those of
+  `(\w+)=(\d+)` or `(a)|b` (`cli.md` §1.13¶1a has the exceptions). They are not
+  known when the search ends: the entry then walks the match once more, from its
+  start to its end, and writes them. So an entry that is given a `caps` array and
+  succeeds costs up to one more pass over the bytes of the match, whatever its
+  answer: the pass stops early where no later byte can change a group. A failed
+  call, a call with `caps` `NULL` and `<prefix>_match`, which reports no group
+  (§3.2¶3), make no such pass. The pass keeps its state in a fixed number of locals
+  and can neither give up nor fail. The groups are the ones the VM reports.
 - <a id="s5-p4"></a>[5¶4] **Every pair `0..<PREFIX>_NCAPS-1` is written on a completed match**; no
   watermark is needed at read time.
 - <a id="s5-p5"></a>[5¶5] **On a failed match the caller's array is left untouched**, and a give-up or
@@ -1563,7 +1573,7 @@ matching the same subject on the same thread.
   and `'(?<g>a)'` is refused with `requires module 'named-groups'`; with
   `--features named-groups` it compiles with `nnames = 1`.
 - <a id="s5-4-p3"></a>[5.4¶3] **`slot`** is the group's caps index when the build delivers one, and `-1`
-  otherwise, on either engine (§5¶3). Measured on `'a(?<b>b|c)+d'`
+  otherwise, on either engine (§5¶3, ¶3a). Measured on `'a(?<b>b|c)+d'`
   with `--features named-groups`: captures-on emits `{ "b", 1, 1, NULL }`;
   `--no-captures` emits `{ "b", 1, -1, NULL }` and selects the DFA
   (`.engine = 1`). The captures-on artifact's `rx_info` reads

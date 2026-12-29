@@ -32,6 +32,8 @@ SHAPES = {      # name: what the emitted text has where the emitter wrote it
 REACH = {'named': list(SHAPES), 'corpus': ['own-retry', 'part-match-alone', 'retry', 'match-alone', 'loop', 'switch']}
 # of 100 patterns of a generated population so many are answered by an artifact (each run is some points above)
 FLOOR = {'page': 90, 'anchored': 60, 'utf8': 70, 'empties': 60}
+# where libpcre2 has a defect (docs/dev/upstream_issues.md U9) and the corpus holds pcrec's answer: the forced VM judges
+DEVIATES = (rb'(a?)(?>(b){0,4})a',)
 CORPUS = 390       # patterns of the whole corpus whose artifact holds a finish: 411 at this writing
 MATCHES = {'named': 20000, 'big': 1000}
 ALL = ('named', 'big', 'family', 'corpus')      # each pattern of these has an artifact
@@ -87,19 +89,24 @@ def main():
             if pop == 'corpus' and HOLDS not in got[2]:
                 return 'none', '', 0, b'', 0
             want = pcre2(o, p, subs)
-            if isinstance(want, str) and gives_up(want):    # a pattern whose tries multiply: its short subjects
-                keep = [i for i, s in enumerate(subs) if len(s) <= 16]
+            for most in (16, 5):        # a pattern whose tries multiply: its short subjects
+                if not (isinstance(want, str) and gives_up(want)):
+                    break
+                keep = [i for i, s in enumerate(subs) if len(s) <= most]
                 subs, got = [subs[i] for i in keep], ([got[0][i] for i in keep], *got[1:])
                 want = pcre2(o, p, subs)
             gave_up = isinstance(want, str)
             if gave_up and not gives_up(want):
                 return 'wrong', want, 0, got[2], 0
-            v = None if gave_up else F.compare(got, want, subs)
+            v = None if gave_up or p in DEVIATES else F.compare(got, want, subs)
             if v and v.why:
                 return 'wrong', v.why, 0, got[2], 0
-            if not (gave_up or a.vm or pop == 'named'):
+            if v and not (a.vm or pop == 'named'):
                 return 'equal', '', v.matches, got[2], 0
-            vm = F.answers(t, tag + 'v', o, p, subs, engine='vm', on='vm')
+            try:
+                vm = F.answers(t, tag + 'v', o, p, subs, engine='vm', on='vm')
+            except F.subprocess.TimeoutExpired:
+                return ('unjudged', '', 0, got[2], 0) if gave_up else ('equal', '', v.matches if v else 0, got[2], 0)
             if isinstance(vm, str):
                 return 'wrong', 'the forced VM: ' + vm, 0, got[2], 0
             n = 0
@@ -109,7 +116,7 @@ def main():
                     if x != y and 'rc-' not in y:
                         return 'wrong', '%s on %r: pcrec%s, the forced VM%s' % (col, s, x, y), 0, got[2], 0
                 n += g.split('|')[2].count(' ') - 1
-            return 'equal', '', n, got[2], 1 + gave_up
+            return 'equal', '', n, got[2], 1 + (v is None)
         except F.subprocess.TimeoutExpired as e:
             return 'wrong', 'ran out of time: %s' % os.path.basename(e.cmd[0]), 0, b'', 0
 
@@ -165,6 +172,11 @@ def main():
                 refused = [r for r in refused if 'cannot report' in r[1]]
                 if equal * int((spec + ':1:1').split(':')[2]) < CORPUS * .75:
                     F.bad('%s: only %d patterns hold a finish' % (spec, equal))
+            unjudged = [r[2] for r, x in zip(rows, res) if x[0] == 'unjudged']
+            if unjudged:
+                print('  no judge finished: %d, such as %r' % (len(unjudged), unjudged[0]))
+            if len(unjudged) * 100 > len(rows):
+                F.bad('%s: %d of %d patterns had no judge' % (spec, len(unjudged), len(rows)))
             if matches < MATCHES.get(pop, 1):
                 F.bad('%s: only %d matches' % (spec, matches))
             for w in sorted({r[1] for r in refused}):

@@ -55,6 +55,7 @@ NAMED = [
     (r'(?:$\n|(a).a)', 'ab\n', 'a state met at the end first, then with a byte to come', ''),
     (r'(?:(?<=a)()|b)?', 'ab', 'the lists of the starts differ', ''),
     # step T2, for what holds the emitted finish
+    (r'x(a+)(b+)(c)', 'abcx', 'an edge a fixed distance before E', ''),
     (r'^(a{2,4})?$', 'ab\n', 'match-here is the search, and finds no group', ''),
     (r'(?:^|,)(\w*)$', 'a,b\n', 'two searches, and a retry of their own', ''),
     (r'(?:^(a)?|(b)*)$', 'ab\n', 'the same, two groups', ''), (r'a*(c^)?+$', 'ac\n', 'the same, a group no match sets', ''),

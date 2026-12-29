@@ -1,0 +1,13 @@
+# S5904 ([ENG-TDFA] step T2, lane tagt2, 2026-12-29) -- The final reading is taken before the writes of a step that ends the walk early (design plant `before`).
+# Meant for `(a)??` (tests/captures/finish_pops.py).
+SAB_ID="S5904-finish-c-reads-before-the-last-writes"
+SAB_FILE="src/gen/emit_finish.c"
+SAB_SUITES="moving"
+SAB_DESC=$'the final reading is taken before the writes of a step that ends the walk early (design plant `before`)'
+SAB_DOC_FIGURE="docs/dev/lanes/tagt2_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S5904"
+SAB_REACH=$'"$PCREC" --engine=dfa --features all -p rx -o - --pattern $\'(a)??\' | grep -F "__groups(const" >/dev/null && echo REACH-FINISH-C'
+SAB_REACH_EXPECT="REACH-FINISH-C"
+SAB_EXPECT=DETECTED
+SAB_COUNT=1
+SAB_BEFORE=$'    if (m->list >= 0) write_ops(w, m->list, ind);\n'
+SAB_AFTER=$'    if (m->list >= 0 && w->f->regs.settled[m->to] < 0)   /* SABOTAGE S5904 */\n        write_ops(w, m->list, ind);\n'

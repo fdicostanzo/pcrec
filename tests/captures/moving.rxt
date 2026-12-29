@@ -1,0 +1,1642 @@
+# tests/captures/moving.rxt -- groups that move, reported by the DFA ([ENG-TDFA] step T2).
+# Written by gen_moving.py, whose list says what each row guards; every expectation is
+# libpcre2's, span and groups. Each block is written under `engine dfa` and without it.
+
+# the early end: the last edge is the match's own [engine dfa]
+pattern (\w+)=(\d+)
+features all
+engine dfa
+ms 0 "ab=12" 0 5
+g 1 0 2
+g 2 3 5
+ms 1 "ab=12" 1 5
+g 1 1 2
+g 2 3 5
+ns 2 "ab=12"
+ns 3 "ab=12"
+ns 4 "ab=12"
+ns 5 "ab=12"
+ms 0 "a=x b=3" 4 7
+g 1 4 5
+g 2 6 7
+ms 1 "a=x b=3" 4 7
+g 1 4 5
+g 2 6 7
+ms 2 "a=x b=3" 4 7
+g 1 4 5
+g 2 6 7
+ms 3 "a=x b=3" 4 7
+g 1 4 5
+g 2 6 7
+ms 4 "a=x b=3" 4 7
+g 1 4 5
+g 2 6 7
+ns 5 "a=x b=3"
+ns 6 "a=x b=3"
+ns 7 "a=x b=3"
+ns 0 "=1"
+ns 1 "=1"
+ns 2 "=1"
+ms 0 "k=1 k2=22" 0 3
+g 1 0 1
+g 2 2 3
+ms 1 "k=1 k2=22" 4 9
+g 1 4 6
+g 2 7 9
+ms 2 "k=1 k2=22" 4 9
+g 1 4 6
+g 2 7 9
+ms 3 "k=1 k2=22" 4 9
+g 1 4 6
+g 2 7 9
+ms 4 "k=1 k2=22" 4 9
+g 1 4 6
+g 2 7 9
+ms 5 "k=1 k2=22" 5 9
+g 1 5 6
+g 2 7 9
+ns 6 "k=1 k2=22"
+ns 7 "k=1 k2=22"
+ns 8 "k=1 k2=22"
+ns 9 "k=1 k2=22"
+
+# the early end: the last edge is the match's own
+pattern (\w+)=(\d+)
+features all
+ms 0 "ab=12" 0 5
+g 1 0 2
+g 2 3 5
+ms 1 "ab=12" 1 5
+g 1 1 2
+g 2 3 5
+ns 2 "ab=12"
+ns 3 "ab=12"
+ns 4 "ab=12"
+ns 5 "ab=12"
+ms 0 "a=x b=3" 4 7
+g 1 4 5
+g 2 6 7
+ms 1 "a=x b=3" 4 7
+g 1 4 5
+g 2 6 7
+ms 2 "a=x b=3" 4 7
+g 1 4 5
+g 2 6 7
+ms 3 "a=x b=3" 4 7
+g 1 4 5
+g 2 6 7
+ms 4 "a=x b=3" 4 7
+g 1 4 5
+g 2 6 7
+ns 5 "a=x b=3"
+ns 6 "a=x b=3"
+ns 7 "a=x b=3"
+ns 0 "=1"
+ns 1 "=1"
+ns 2 "=1"
+ms 0 "k=1 k2=22" 0 3
+g 1 0 1
+g 2 2 3
+ms 1 "k=1 k2=22" 4 9
+g 1 4 6
+g 2 7 9
+ms 2 "k=1 k2=22" 4 9
+g 1 4 6
+g 2 7 9
+ms 3 "k=1 k2=22" 4 9
+g 1 4 6
+g 2 7 9
+ms 4 "k=1 k2=22" 4 9
+g 1 4 6
+g 2 7 9
+ms 5 "k=1 k2=22" 5 9
+g 1 5 6
+g 2 7 9
+ns 6 "k=1 k2=22"
+ns 7 "k=1 k2=22"
+ns 8 "k=1 k2=22"
+ns 9 "k=1 k2=22"
+
+# the last commas win: a shift of saved places [engine dfa]
+pattern ^(.*),(.*),(.*)$
+features all
+engine dfa
+ms 0 "a,b,c" 0 5
+g 1 0 1
+g 2 2 3
+g 3 4 5
+ns 1 "a,b,c"
+ns 2 "a,b,c"
+ns 3 "a,b,c"
+ns 4 "a,b,c"
+ns 5 "a,b,c"
+ms 0 ",," 0 2
+g 1 0 0
+g 2 1 1
+g 3 2 2
+ns 1 ",,"
+ns 2 ",,"
+ms 0 "a,b,c,d" 0 7
+g 1 0 3
+g 2 4 5
+g 3 6 7
+ns 1 "a,b,c,d"
+ns 2 "a,b,c,d"
+ns 3 "a,b,c,d"
+ns 4 "a,b,c,d"
+ns 5 "a,b,c,d"
+ns 6 "a,b,c,d"
+ns 7 "a,b,c,d"
+ns 0 "a,b"
+ns 1 "a,b"
+ns 2 "a,b"
+ns 3 "a,b"
+ms 0 "x,y,z\x0a" 0 5
+g 1 0 1
+g 2 2 3
+g 3 4 5
+ns 1 "x,y,z\x0a"
+ns 2 "x,y,z\x0a"
+ns 3 "x,y,z\x0a"
+ns 4 "x,y,z\x0a"
+ns 5 "x,y,z\x0a"
+ns 6 "x,y,z\x0a"
+
+# the last commas win: a shift of saved places
+pattern ^(.*),(.*),(.*)$
+features all
+ms 0 "a,b,c" 0 5
+g 1 0 1
+g 2 2 3
+g 3 4 5
+ns 1 "a,b,c"
+ns 2 "a,b,c"
+ns 3 "a,b,c"
+ns 4 "a,b,c"
+ns 5 "a,b,c"
+ms 0 ",," 0 2
+g 1 0 0
+g 2 1 1
+g 3 2 2
+ns 1 ",,"
+ns 2 ",,"
+ms 0 "a,b,c,d" 0 7
+g 1 0 3
+g 2 4 5
+g 3 6 7
+ns 1 "a,b,c,d"
+ns 2 "a,b,c,d"
+ns 3 "a,b,c,d"
+ns 4 "a,b,c,d"
+ns 5 "a,b,c,d"
+ns 6 "a,b,c,d"
+ns 7 "a,b,c,d"
+ns 0 "a,b"
+ns 1 "a,b"
+ns 2 "a,b"
+ns 3 "a,b"
+ms 0 "x,y,z\x0a" 0 5
+g 1 0 1
+g 2 2 3
+g 3 4 5
+ns 1 "x,y,z\x0a"
+ns 2 "x,y,z\x0a"
+ns 3 "x,y,z\x0a"
+ns 4 "x,y,z\x0a"
+ns 5 "x,y,z\x0a"
+ns 6 "x,y,z\x0a"
+
+# the same, where a field takes a comma [engine dfa]
+pattern ^(.+),(.+),(.+)$
+features all
+engine dfa
+ms 0 "a,b,c" 0 5
+g 1 0 1
+g 2 2 3
+g 3 4 5
+ns 1 "a,b,c"
+ns 2 "a,b,c"
+ns 3 "a,b,c"
+ns 4 "a,b,c"
+ns 5 "a,b,c"
+ms 0 ",,,,," 0 5
+g 1 0 1
+g 2 2 3
+g 3 4 5
+ns 1 ",,,,,"
+ns 2 ",,,,,"
+ns 3 ",,,,,"
+ns 4 ",,,,,"
+ns 5 ",,,,,"
+ms 0 "a,,b,,c" 0 7
+g 1 0 2
+g 2 3 5
+g 3 6 7
+ns 1 "a,,b,,c"
+ns 2 "a,,b,,c"
+ns 3 "a,,b,,c"
+ns 4 "a,,b,,c"
+ns 5 "a,,b,,c"
+ns 6 "a,,b,,c"
+ns 7 "a,,b,,c"
+
+# the same, where a field takes a comma
+pattern ^(.+),(.+),(.+)$
+features all
+ms 0 "a,b,c" 0 5
+g 1 0 1
+g 2 2 3
+g 3 4 5
+ns 1 "a,b,c"
+ns 2 "a,b,c"
+ns 3 "a,b,c"
+ns 4 "a,b,c"
+ns 5 "a,b,c"
+ms 0 ",,,,," 0 5
+g 1 0 1
+g 2 2 3
+g 3 4 5
+ns 1 ",,,,,"
+ns 2 ",,,,,"
+ns 3 ",,,,,"
+ns 4 ",,,,,"
+ns 5 ",,,,,"
+ms 0 "a,,b,,c" 0 7
+g 1 0 2
+g 2 3 5
+g 3 6 7
+ns 1 "a,,b,,c"
+ns 2 "a,,b,,c"
+ns 3 "a,,b,,c"
+ns 4 "a,,b,,c"
+ns 5 "a,,b,,c"
+ns 6 "a,,b,,c"
+ns 7 "a,,b,,c"
+
+# the VM tries split after split [engine dfa]
+pattern (?:(a+)+b|(a+)c)
+features all
+engine dfa
+ms 0 "aaab" 0 4
+g 1 0 3
+g 2 -1 -1
+ms 1 "aaab" 1 4
+g 1 1 3
+g 2 -1 -1
+ms 2 "aaab" 2 4
+g 1 2 3
+g 2 -1 -1
+ns 3 "aaab"
+ns 4 "aaab"
+ms 0 "aaac" 0 4
+g 1 -1 -1
+g 2 0 3
+ms 1 "aaac" 1 4
+g 1 -1 -1
+g 2 1 3
+ms 2 "aaac" 2 4
+g 1 -1 -1
+g 2 2 3
+ns 3 "aaac"
+ns 4 "aaac"
+ms 0 "aac aab" 0 3
+g 1 -1 -1
+g 2 0 2
+ms 1 "aac aab" 1 3
+g 1 -1 -1
+g 2 1 2
+ms 2 "aac aab" 4 7
+g 1 4 6
+g 2 -1 -1
+ms 3 "aac aab" 4 7
+g 1 4 6
+g 2 -1 -1
+ms 4 "aac aab" 4 7
+g 1 4 6
+g 2 -1 -1
+ms 5 "aac aab" 5 7
+g 1 5 6
+g 2 -1 -1
+ns 6 "aac aab"
+ns 7 "aac aab"
+ms 0 "aaaaaaaaaaaac" 0 13
+g 1 -1 -1
+g 2 0 12
+ms 1 "aaaaaaaaaaaac" 1 13
+g 1 -1 -1
+g 2 1 12
+ms 2 "aaaaaaaaaaaac" 2 13
+g 1 -1 -1
+g 2 2 12
+ms 3 "aaaaaaaaaaaac" 3 13
+g 1 -1 -1
+g 2 3 12
+ms 4 "aaaaaaaaaaaac" 4 13
+g 1 -1 -1
+g 2 4 12
+ms 5 "aaaaaaaaaaaac" 5 13
+g 1 -1 -1
+g 2 5 12
+ms 6 "aaaaaaaaaaaac" 6 13
+g 1 -1 -1
+g 2 6 12
+ms 7 "aaaaaaaaaaaac" 7 13
+g 1 -1 -1
+g 2 7 12
+ms 8 "aaaaaaaaaaaac" 8 13
+g 1 -1 -1
+g 2 8 12
+ms 9 "aaaaaaaaaaaac" 9 13
+g 1 -1 -1
+g 2 9 12
+ms 10 "aaaaaaaaaaaac" 10 13
+g 1 -1 -1
+g 2 10 12
+ms 11 "aaaaaaaaaaaac" 11 13
+g 1 -1 -1
+g 2 11 12
+ns 12 "aaaaaaaaaaaac"
+ns 13 "aaaaaaaaaaaac"
+
+# the VM tries split after split
+pattern (?:(a+)+b|(a+)c)
+features all
+ms 0 "aaab" 0 4
+g 1 0 3
+g 2 -1 -1
+ms 1 "aaab" 1 4
+g 1 1 3
+g 2 -1 -1
+ms 2 "aaab" 2 4
+g 1 2 3
+g 2 -1 -1
+ns 3 "aaab"
+ns 4 "aaab"
+ms 0 "aaac" 0 4
+g 1 -1 -1
+g 2 0 3
+ms 1 "aaac" 1 4
+g 1 -1 -1
+g 2 1 3
+ms 2 "aaac" 2 4
+g 1 -1 -1
+g 2 2 3
+ns 3 "aaac"
+ns 4 "aaac"
+ms 0 "aac aab" 0 3
+g 1 -1 -1
+g 2 0 2
+ms 1 "aac aab" 1 3
+g 1 -1 -1
+g 2 1 2
+ms 2 "aac aab" 4 7
+g 1 4 6
+g 2 -1 -1
+ms 3 "aac aab" 4 7
+g 1 4 6
+g 2 -1 -1
+ms 4 "aac aab" 4 7
+g 1 4 6
+g 2 -1 -1
+ms 5 "aac aab" 5 7
+g 1 5 6
+g 2 -1 -1
+ns 6 "aac aab"
+ns 7 "aac aab"
+ms 0 "aaaaaaaaaaaac" 0 13
+g 1 -1 -1
+g 2 0 12
+ms 1 "aaaaaaaaaaaac" 1 13
+g 1 -1 -1
+g 2 1 12
+ms 2 "aaaaaaaaaaaac" 2 13
+g 1 -1 -1
+g 2 2 12
+ms 3 "aaaaaaaaaaaac" 3 13
+g 1 -1 -1
+g 2 3 12
+ms 4 "aaaaaaaaaaaac" 4 13
+g 1 -1 -1
+g 2 4 12
+ms 5 "aaaaaaaaaaaac" 5 13
+g 1 -1 -1
+g 2 5 12
+ms 6 "aaaaaaaaaaaac" 6 13
+g 1 -1 -1
+g 2 6 12
+ms 7 "aaaaaaaaaaaac" 7 13
+g 1 -1 -1
+g 2 7 12
+ms 8 "aaaaaaaaaaaac" 8 13
+g 1 -1 -1
+g 2 8 12
+ms 9 "aaaaaaaaaaaac" 9 13
+g 1 -1 -1
+g 2 9 12
+ms 10 "aaaaaaaaaaaac" 10 13
+g 1 -1 -1
+g 2 10 12
+ms 11 "aaaaaaaaaaaac" 11 13
+g 1 -1 -1
+g 2 11 12
+ns 12 "aaaaaaaaaaaac"
+ns 13 "aaaaaaaaaaaac"
+
+# a group a match may leave unset [engine dfa]
+pattern (a)|b
+features all
+engine dfa
+ms 0 "a" 0 1
+g 1 0 1
+ns 1 "a"
+ms 0 "b" 0 1
+g 1 -1 -1
+ns 1 "b"
+ms 0 "ab" 0 1
+g 1 0 1
+ms 1 "ab" 1 2
+g 1 -1 -1
+ns 2 "ab"
+
+# a group a match may leave unset
+pattern (a)|b
+features all
+ms 0 "a" 0 1
+g 1 0 1
+ns 1 "a"
+ms 0 "b" 0 1
+g 1 -1 -1
+ns 1 "b"
+ms 0 "ab" 0 1
+g 1 0 1
+ms 1 "ab" 1 2
+g 1 -1 -1
+ns 2 "ab"
+
+# two searches in one matcher, each with its groups [engine dfa]
+pattern (?:^|,)(\w+)$
+features all
+engine dfa
+ms 0 "ab" 0 2
+g 1 0 2
+ns 1 "ab"
+ns 2 "ab"
+ms 0 "x,ab" 1 4
+g 1 2 4
+ms 1 "x,ab" 1 4
+g 1 2 4
+ns 2 "x,ab"
+ns 3 "x,ab"
+ns 4 "x,ab"
+ms 0 "a,b,cd" 3 6
+g 1 4 6
+ms 1 "a,b,cd" 3 6
+g 1 4 6
+ms 2 "a,b,cd" 3 6
+g 1 4 6
+ms 3 "a,b,cd" 3 6
+g 1 4 6
+ns 4 "a,b,cd"
+ns 5 "a,b,cd"
+ns 6 "a,b,cd"
+ns 0 "a b"
+ns 1 "a b"
+ns 2 "a b"
+ns 3 "a b"
+
+# two searches in one matcher, each with its groups
+pattern (?:^|,)(\w+)$
+features all
+ms 0 "ab" 0 2
+g 1 0 2
+ns 1 "ab"
+ns 2 "ab"
+ms 0 "x,ab" 1 4
+g 1 2 4
+ms 1 "x,ab" 1 4
+g 1 2 4
+ns 2 "x,ab"
+ns 3 "x,ab"
+ns 4 "x,ab"
+ms 0 "a,b,cd" 3 6
+g 1 4 6
+ms 1 "a,b,cd" 3 6
+g 1 4 6
+ms 2 "a,b,cd" 3 6
+g 1 4 6
+ms 3 "a,b,cd" 3 6
+g 1 4 6
+ns 4 "a,b,cd"
+ns 5 "a,b,cd"
+ns 6 "a,b,cd"
+ns 0 "a b"
+ns 1 "a b"
+ns 2 "a b"
+ns 3 "a b"
+
+# the same, and a match that is empty [engine dfa]
+pattern (?:^|,)(\w*)$
+features all
+engine dfa
+ms 0 "" 0 0
+g 1 0 0
+ms 0 "a," 1 2
+g 1 2 2
+ms 1 "a," 1 2
+g 1 2 2
+ns 2 "a,"
+ms 0 "a,b" 1 3
+g 1 2 3
+ms 1 "a,b" 1 3
+g 1 2 3
+ns 2 "a,b"
+ns 3 "a,b"
+ms 0 ",\x0a" 0 1
+g 1 1 1
+ns 1 ",\x0a"
+ns 2 ",\x0a"
+
+# the same, and a match that is empty
+pattern (?:^|,)(\w*)$
+features all
+ms 0 "" 0 0
+g 1 0 0
+ms 0 "a," 1 2
+g 1 2 2
+ms 1 "a," 1 2
+g 1 2 2
+ns 2 "a,"
+ms 0 "a,b" 1 3
+g 1 2 3
+ms 1 "a,b" 1 3
+g 1 2 3
+ns 2 "a,b"
+ns 3 "a,b"
+ms 0 ",\x0a" 0 1
+g 1 1 1
+ns 1 ",\x0a"
+ns 2 ",\x0a"
+
+# the retry after an empty match sets what the match did not [engine dfa]
+pattern (a)??
+features all
+engine dfa
+ms 0 "a" 0 0
+g 1 -1 -1
+ms 1 "a" 1 1
+g 1 -1 -1
+ms 0 "" 0 0
+g 1 -1 -1
+ms 0 "ba" 0 0
+g 1 -1 -1
+ms 1 "ba" 1 1
+g 1 -1 -1
+ms 2 "ba" 2 2
+g 1 -1 -1
+
+# the retry after an empty match sets what the match did not
+pattern (a)??
+features all
+ms 0 "a" 0 0
+g 1 -1 -1
+ms 1 "a" 1 1
+g 1 -1 -1
+ms 0 "" 0 0
+g 1 -1 -1
+ms 0 "ba" 0 0
+g 1 -1 -1
+ms 1 "ba" 1 1
+g 1 -1 -1
+ms 2 "ba" 2 2
+g 1 -1 -1
+
+# the same, two groups [engine dfa]
+pattern (|a)(b)?
+features all
+engine dfa
+ms 0 "ab" 0 0
+g 1 0 0
+g 2 -1 -1
+ms 1 "ab" 1 2
+g 1 1 1
+g 2 1 2
+ms 2 "ab" 2 2
+g 1 2 2
+g 2 -1 -1
+ms 0 "b" 0 1
+g 1 0 0
+g 2 0 1
+ms 1 "b" 1 1
+g 1 1 1
+g 2 -1 -1
+ms 0 "a" 0 0
+g 1 0 0
+g 2 -1 -1
+ms 1 "a" 1 1
+g 1 1 1
+g 2 -1 -1
+
+# the same, two groups
+pattern (|a)(b)?
+features all
+ms 0 "ab" 0 0
+g 1 0 0
+g 2 -1 -1
+ms 1 "ab" 1 2
+g 1 1 1
+g 2 1 2
+ms 2 "ab" 2 2
+g 1 2 2
+g 2 -1 -1
+ms 0 "b" 0 1
+g 1 0 0
+g 2 0 1
+ms 1 "b" 1 1
+g 1 1 1
+g 2 -1 -1
+ms 0 "a" 0 0
+g 1 0 0
+g 2 -1 -1
+ms 1 "a" 1 1
+g 1 1 1
+g 2 -1 -1
+
+# the place between two groups [engine dfa]
+pattern (a*)(b*)
+features all
+engine dfa
+ms 0 "aabb" 0 4
+g 1 0 2
+g 2 2 4
+ms 1 "aabb" 1 4
+g 1 1 2
+g 2 2 4
+ms 2 "aabb" 2 4
+g 1 2 2
+g 2 2 4
+ms 3 "aabb" 3 4
+g 1 3 3
+g 2 3 4
+ms 4 "aabb" 4 4
+g 1 4 4
+g 2 4 4
+ms 0 "b" 0 1
+g 1 0 0
+g 2 0 1
+ms 1 "b" 1 1
+g 1 1 1
+g 2 1 1
+ms 0 "ba" 0 1
+g 1 0 0
+g 2 0 1
+ms 1 "ba" 1 2
+g 1 1 2
+g 2 2 2
+ms 2 "ba" 2 2
+g 1 2 2
+g 2 2 2
+
+# the place between two groups
+pattern (a*)(b*)
+features all
+ms 0 "aabb" 0 4
+g 1 0 2
+g 2 2 4
+ms 1 "aabb" 1 4
+g 1 1 2
+g 2 2 4
+ms 2 "aabb" 2 4
+g 1 2 2
+g 2 2 4
+ms 3 "aabb" 3 4
+g 1 3 3
+g 2 3 4
+ms 4 "aabb" 4 4
+g 1 4 4
+g 2 4 4
+ms 0 "b" 0 1
+g 1 0 0
+g 2 0 1
+ms 1 "b" 1 1
+g 1 1 1
+g 2 1 1
+ms 0 "ba" 0 1
+g 1 0 0
+g 2 0 1
+ms 1 "ba" 1 2
+g 1 1 2
+g 2 2 2
+ms 2 "ba" 2 2
+g 1 2 2
+g 2 2 2
+
+# what stands after the match picks the groups [engine dfa]
+pattern (a+)(\s*$)?
+features all
+engine dfa
+ms 0 "aa" 0 2
+g 1 0 2
+g 2 2 2
+ms 1 "aa" 1 2
+g 1 1 2
+g 2 2 2
+ns 2 "aa"
+ms 0 "aa \x0a" 0 4
+g 1 0 2
+g 2 2 4
+ms 1 "aa \x0a" 1 4
+g 1 1 2
+g 2 2 4
+ns 2 "aa \x0a"
+ns 3 "aa \x0a"
+ns 4 "aa \x0a"
+ms 0 "aa b" 0 2
+g 1 0 2
+g 2 -1 -1
+ms 1 "aa b" 1 2
+g 1 1 2
+g 2 -1 -1
+ns 2 "aa b"
+ns 3 "aa b"
+ns 4 "aa b"
+
+# what stands after the match picks the groups
+pattern (a+)(\s*$)?
+features all
+ms 0 "aa" 0 2
+g 1 0 2
+g 2 2 2
+ms 1 "aa" 1 2
+g 1 1 2
+g 2 2 2
+ns 2 "aa"
+ms 0 "aa \x0a" 0 4
+g 1 0 2
+g 2 2 4
+ms 1 "aa \x0a" 1 4
+g 1 1 2
+g 2 2 4
+ns 2 "aa \x0a"
+ns 3 "aa \x0a"
+ns 4 "aa \x0a"
+ms 0 "aa b" 0 2
+g 1 0 2
+g 2 -1 -1
+ms 1 "aa b" 1 2
+g 1 1 2
+g 2 -1 -1
+ns 2 "aa b"
+ns 3 "aa b"
+ns 4 "aa b"
+
+# the last newline of the text is a step of its own [engine dfa]
+pattern (?:a$(\n)|b$\n)
+features all
+engine dfa
+ms 0 "a\x0a" 0 2
+g 1 1 2
+ns 1 "a\x0a"
+ns 2 "a\x0a"
+ms 0 "b\x0a" 0 2
+g 1 -1 -1
+ns 1 "b\x0a"
+ns 2 "b\x0a"
+ns 0 "a\x0a\x0a"
+ns 1 "a\x0a\x0a"
+ns 2 "a\x0a\x0a"
+ns 3 "a\x0a\x0a"
+
+# the last newline of the text is a step of its own
+pattern (?:a$(\n)|b$\n)
+features all
+ms 0 "a\x0a" 0 2
+g 1 1 2
+ns 1 "a\x0a"
+ns 2 "a\x0a"
+ms 0 "b\x0a" 0 2
+g 1 -1 -1
+ns 1 "b\x0a"
+ns 2 "b\x0a"
+ns 0 "a\x0a\x0a"
+ns 1 "a\x0a\x0a"
+ns 2 "a\x0a\x0a"
+ns 3 "a\x0a\x0a"
+
+# what stands before the match picks the groups [engine dfa]
+pattern (?:(?<=a)(b)|(b))
+features all
+engine dfa
+ms 0 "ab" 1 2
+g 1 1 2
+g 2 -1 -1
+ms 1 "ab" 1 2
+g 1 1 2
+g 2 -1 -1
+ns 2 "ab"
+ms 0 "bb" 0 1
+g 1 -1 -1
+g 2 0 1
+ms 1 "bb" 1 2
+g 1 -1 -1
+g 2 1 2
+ns 2 "bb"
+ms 0 "cb" 1 2
+g 1 -1 -1
+g 2 1 2
+ms 1 "cb" 1 2
+g 1 -1 -1
+g 2 1 2
+ns 2 "cb"
+
+# what stands before the match picks the groups
+pattern (?:(?<=a)(b)|(b))
+features all
+ms 0 "ab" 1 2
+g 1 1 2
+g 2 -1 -1
+ms 1 "ab" 1 2
+g 1 1 2
+g 2 -1 -1
+ns 2 "ab"
+ms 0 "bb" 0 1
+g 1 -1 -1
+g 2 0 1
+ms 1 "bb" 1 2
+g 1 -1 -1
+g 2 1 2
+ns 2 "bb"
+ms 0 "cb" 1 2
+g 1 -1 -1
+g 2 1 2
+ms 1 "cb" 1 2
+g 1 -1 -1
+g 2 1 2
+ns 2 "cb"
+
+# a loop that moves a saved place at each byte [engine dfa]
+pattern (a)?(.)*.
+features all
+engine dfa
+ms 0 "abb" 0 3
+g 1 0 1
+g 2 1 2
+ms 1 "abb" 1 3
+g 1 -1 -1
+g 2 1 2
+ms 2 "abb" 2 3
+g 1 -1 -1
+g 2 -1 -1
+ns 3 "abb"
+ms 0 "bab" 0 3
+g 1 -1 -1
+g 2 1 2
+ms 1 "bab" 1 3
+g 1 1 2
+g 2 -1 -1
+ms 2 "bab" 2 3
+g 1 -1 -1
+g 2 -1 -1
+ns 3 "bab"
+ms 0 "a" 0 1
+g 1 -1 -1
+g 2 -1 -1
+ns 1 "a"
+
+# a loop that moves a saved place at each byte
+pattern (a)?(.)*.
+features all
+ms 0 "abb" 0 3
+g 1 0 1
+g 2 1 2
+ms 1 "abb" 1 3
+g 1 -1 -1
+g 2 1 2
+ms 2 "abb" 2 3
+g 1 -1 -1
+g 2 -1 -1
+ns 3 "abb"
+ms 0 "bab" 0 3
+g 1 -1 -1
+g 2 1 2
+ms 1 "bab" 1 3
+g 1 1 2
+g 2 -1 -1
+ms 2 "bab" 2 3
+g 1 -1 -1
+g 2 -1 -1
+ns 3 "bab"
+ms 0 "a" 0 1
+g 1 -1 -1
+g 2 -1 -1
+ns 1 "a"
+
+# a loop keeps an older place [engine dfa]
+pattern (?:.b|(a))*(a)
+features all
+engine dfa
+ms 0 "aba" 0 3
+g 1 -1 -1
+g 2 2 3
+ms 1 "aba" 2 3
+g 1 -1 -1
+g 2 2 3
+ms 2 "aba" 2 3
+g 1 -1 -1
+g 2 2 3
+ns 3 "aba"
+ms 0 "abaa" 0 4
+g 1 2 3
+g 2 3 4
+ms 1 "abaa" 2 4
+g 1 2 3
+g 2 3 4
+ms 2 "abaa" 2 4
+g 1 2 3
+g 2 3 4
+ms 3 "abaa" 3 4
+g 1 -1 -1
+g 2 3 4
+ns 4 "abaa"
+ms 0 "bba" 0 3
+g 1 -1 -1
+g 2 2 3
+ms 1 "bba" 2 3
+g 1 -1 -1
+g 2 2 3
+ms 2 "bba" 2 3
+g 1 -1 -1
+g 2 2 3
+ns 3 "bba"
+
+# a loop keeps an older place
+pattern (?:.b|(a))*(a)
+features all
+ms 0 "aba" 0 3
+g 1 -1 -1
+g 2 2 3
+ms 1 "aba" 2 3
+g 1 -1 -1
+g 2 2 3
+ms 2 "aba" 2 3
+g 1 -1 -1
+g 2 2 3
+ns 3 "aba"
+ms 0 "abaa" 0 4
+g 1 2 3
+g 2 3 4
+ms 1 "abaa" 2 4
+g 1 2 3
+g 2 3 4
+ms 2 "abaa" 2 4
+g 1 2 3
+g 2 3 4
+ms 3 "abaa" 3 4
+g 1 -1 -1
+g 2 3 4
+ns 4 "abaa"
+ms 0 "bba" 0 3
+g 1 -1 -1
+g 2 2 3
+ms 1 "bba" 2 3
+g 1 -1 -1
+g 2 2 3
+ms 2 "bba" 2 3
+g 1 -1 -1
+g 2 2 3
+ns 3 "bba"
+
+# the same with classes [engine dfa]
+pattern (?m)^(\S+) (\S+) (\S+) \[([^\]]+)\] "(\S+) (\S+) ([^"]*)" (\d+) (\d+) "([^"]*)" "([^"]*)"$
+features all
+engine dfa
+ms 0 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22" 0 165
+g 1 0 14
+g 2 15 16
+g 3 17 20
+g 4 22 48
+g 5 51 54
+g 6 55 76
+g 7 77 85
+g 8 87 90
+g 9 91 96
+g 10 98 124
+g 11 127 164
+ns 1 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22"
+ns 82 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22"
+ns 165 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22"
+ms 0 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22" 0 165
+g 1 0 13
+g 2 14 15
+g 3 16 19
+g 4 21 47
+g 5 50 53
+g 6 54 75
+g 7 76 84
+g 8 86 89
+g 9 90 95
+g 10 97 124
+g 11 127 164
+ns 1 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22"
+ns 82 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22"
+ns 165 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22"
+ms 0 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22" 0 168
+g 1 0 12
+g 2 13 14
+g 3 15 18
+g 4 20 46
+g 5 49 52
+g 6 53 76
+g 7 77 85
+g 8 87 90
+g 9 91 96
+g 10 98 127
+g 11 130 167
+ns 1 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22"
+ns 84 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22"
+ns 168 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22"
+ns 0 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+ns 1 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+ns 41 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+ns 82 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+
+# the same with classes
+pattern (?m)^(\S+) (\S+) (\S+) \[([^\]]+)\] "(\S+) (\S+) ([^"]*)" (\d+) (\d+) "([^"]*)" "([^"]*)"$
+features all
+ms 0 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22" 0 165
+g 1 0 14
+g 2 15 16
+g 3 17 20
+g 4 22 48
+g 5 51 54
+g 6 55 76
+g 7 77 85
+g 8 87 90
+g 9 91 96
+g 10 98 124
+g 11 127 164
+ns 1 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22"
+ns 82 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22"
+ns 165 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22"
+ms 0 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22" 0 165
+g 1 0 13
+g 2 14 15
+g 3 16 19
+g 4 21 47
+g 5 50 53
+g 6 54 75
+g 7 76 84
+g 8 86 89
+g 9 90 95
+g 10 97 124
+g 11 127 164
+ns 1 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22"
+ns 82 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22"
+ns 165 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22"
+ms 0 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22" 0 168
+g 1 0 12
+g 2 13 14
+g 3 15 18
+g 4 20 46
+g 5 49 52
+g 6 53 76
+g 7 77 85
+g 8 87 90
+g 9 91 96
+g 10 98 127
+g 11 130 167
+ns 1 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22"
+ns 84 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22"
+ns 168 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22"
+ns 0 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+ns 1 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+ns 41 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+ns 82 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+
+# an access log with ten groups [engine dfa]
+pattern (?m)^(.*) - (.*) \[(.*)\] "(.*) (.*) (.*)" (\d+) (\d+) "(.*)" "(.*)"$
+features all
+engine dfa
+ms 0 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22" 0 165
+g 1 0 14
+g 2 17 20
+g 3 22 48
+g 4 51 54
+g 5 55 76
+g 6 77 85
+g 7 87 90
+g 8 91 96
+g 9 98 124
+g 10 127 164
+ns 1 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22"
+ns 82 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22"
+ns 165 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22"
+ms 0 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22" 0 165
+g 1 0 13
+g 2 16 19
+g 3 21 47
+g 4 50 53
+g 5 54 75
+g 6 76 84
+g 7 86 89
+g 8 90 95
+g 9 97 124
+g 10 127 164
+ns 1 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22"
+ns 82 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22"
+ns 165 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22"
+ms 0 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22" 0 168
+g 1 0 12
+g 2 15 18
+g 3 20 46
+g 4 49 52
+g 5 53 76
+g 6 77 85
+g 7 87 90
+g 8 91 96
+g 9 98 127
+g 10 130 167
+ns 1 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22"
+ns 84 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22"
+ns 168 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22"
+ns 0 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+ns 1 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+ns 41 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+ns 82 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+
+# an access log with ten groups
+pattern (?m)^(.*) - (.*) \[(.*)\] "(.*) (.*) (.*)" (\d+) (\d+) "(.*)" "(.*)"$
+features all
+ms 0 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22" 0 165
+g 1 0 14
+g 2 17 20
+g 3 22 48
+g 4 51 54
+g 5 55 76
+g 6 77 85
+g 7 87 90
+g 8 91 96
+g 9 98 124
+g 10 127 164
+ns 1 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22"
+ns 82 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22"
+ns 165 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/1.1\x22 404 65096 \x22http://paid.example.com/p0\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/336273\x22"
+ms 0 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22" 0 165
+g 1 0 13
+g 2 16 19
+g 3 21 47
+g 4 50 53
+g 5 54 75
+g 6 76 84
+g 7 86 89
+g 8 90 95
+g 9 97 124
+g 10 127 164
+ns 1 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22"
+ns 82 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22"
+ns 165 "10.53.235.214 - bob [28/Dec/2026:23:00:01 -0500] \x22GET /a/b1/index.html?x=32 HTTP/1.1\x22 304 10408 \x22http://gamma.example.com/p1\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/609587\x22"
+ms 0 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22" 0 168
+g 1 0 12
+g 2 15 18
+g 3 20 46
+g 4 49 52
+g 5 53 76
+g 6 77 85
+g 7 87 90
+g 8 91 96
+g 9 98 127
+g 10 130 167
+ns 1 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22"
+ns 84 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22"
+ns 168 "10.130.146.6 - bob [28/Dec/2026:23:03:19 -0500] \x22GET /a/b199/index.html?x=87 HTTP/1.1\x22 200 55976 \x22http://delta.example.com/p199\x22 \x22Mozilla/5.0 (X11; Linux) Gecko/344815\x22"
+ns 0 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+ns 1 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+ns 41 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+ns 82 "10.178.138.152 - bob [28/Dec/2026:23:00:00 -0500] \x22GET /a/b0/index.html?x=35 HTTP/"
+
+# twelve comma fields [engine dfa]
+pattern (?m)^(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*)$
+features all
+engine dfa
+ms 0 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 value 693,field6 value 971,,field8 value 784,field9 value 477,field10 value 499," 0 156
+g 1 0 16
+g 2 17 33
+g 3 34 34
+g 4 35 51
+g 5 52 68
+g 6 69 85
+g 7 86 102
+g 8 103 103
+g 9 104 120
+g 10 121 137
+g 11 138 155
+g 12 156 156
+ns 1 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 value 693,field6 value 971,,field8 value 784,field9 value 477,field10 value 499,"
+ns 78 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 value 693,field6 value 971,,field8 value 784,field9 value 477,field10 value 499,"
+ns 156 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 value 693,field6 value 971,,field8 value 784,field9 value 477,field10 value 499,"
+ms 0 "field0 value 992,field1 value 811,field2 value 715,field3 value 16,field4 value 161,field5 value 793,field6 value 379,field7 value 608,field8 value 883,,field10 value 639," 0 171
+g 1 0 16
+g 2 17 33
+g 3 34 50
+g 4 51 66
+g 5 67 83
+g 6 84 100
+g 7 101 117
+g 8 118 134
+g 9 135 151
+g 10 152 152
+g 11 153 170
+g 12 171 171
+ns 1 "field0 value 992,field1 value 811,field2 value 715,field3 value 16,field4 value 161,field5 value 793,field6 value 379,field7 value 608,field8 value 883,,field10 value 639,"
+ns 85 "field0 value 992,field1 value 811,field2 value 715,field3 value 16,field4 value 161,field5 value 793,field6 value 379,field7 value 608,field8 value 883,,field10 value 639,"
+ns 171 "field0 value 992,field1 value 811,field2 value 715,field3 value 16,field4 value 161,field5 value 793,field6 value 379,field7 value 608,field8 value 883,,field10 value 639,"
+ms 0 "field0 value 748,field1 value 168,field2 value 908,field3 value 217,field4 value 334,field5 value 982,field6 value 604,field7 value 497,field8 value 907,field9 value 499,field10 value 67,field11 value 443" 0 204
+g 1 0 16
+g 2 17 33
+g 3 34 50
+g 4 51 67
+g 5 68 84
+g 6 85 101
+g 7 102 118
+g 8 119 135
+g 9 136 152
+g 10 153 169
+g 11 170 186
+g 12 187 204
+ns 1 "field0 value 748,field1 value 168,field2 value 908,field3 value 217,field4 value 334,field5 value 982,field6 value 604,field7 value 497,field8 value 907,field9 value 499,field10 value 67,field11 value 443"
+ns 102 "field0 value 748,field1 value 168,field2 value 908,field3 value 217,field4 value 334,field5 value 982,field6 value 604,field7 value 497,field8 value 907,field9 value 499,field10 value 67,field11 value 443"
+ns 204 "field0 value 748,field1 value 168,field2 value 908,field3 value 217,field4 value 334,field5 value 982,field6 value 604,field7 value 497,field8 value 907,field9 value 499,field10 value 67,field11 value 443"
+ns 0 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 va"
+ns 1 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 va"
+ns 39 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 va"
+ns 78 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 va"
+
+# twelve comma fields
+pattern (?m)^(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*)$
+features all
+ms 0 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 value 693,field6 value 971,,field8 value 784,field9 value 477,field10 value 499," 0 156
+g 1 0 16
+g 2 17 33
+g 3 34 34
+g 4 35 51
+g 5 52 68
+g 6 69 85
+g 7 86 102
+g 8 103 103
+g 9 104 120
+g 10 121 137
+g 11 138 155
+g 12 156 156
+ns 1 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 value 693,field6 value 971,,field8 value 784,field9 value 477,field10 value 499,"
+ns 78 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 value 693,field6 value 971,,field8 value 784,field9 value 477,field10 value 499,"
+ns 156 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 value 693,field6 value 971,,field8 value 784,field9 value 477,field10 value 499,"
+ms 0 "field0 value 992,field1 value 811,field2 value 715,field3 value 16,field4 value 161,field5 value 793,field6 value 379,field7 value 608,field8 value 883,,field10 value 639," 0 171
+g 1 0 16
+g 2 17 33
+g 3 34 50
+g 4 51 66
+g 5 67 83
+g 6 84 100
+g 7 101 117
+g 8 118 134
+g 9 135 151
+g 10 152 152
+g 11 153 170
+g 12 171 171
+ns 1 "field0 value 992,field1 value 811,field2 value 715,field3 value 16,field4 value 161,field5 value 793,field6 value 379,field7 value 608,field8 value 883,,field10 value 639,"
+ns 85 "field0 value 992,field1 value 811,field2 value 715,field3 value 16,field4 value 161,field5 value 793,field6 value 379,field7 value 608,field8 value 883,,field10 value 639,"
+ns 171 "field0 value 992,field1 value 811,field2 value 715,field3 value 16,field4 value 161,field5 value 793,field6 value 379,field7 value 608,field8 value 883,,field10 value 639,"
+ms 0 "field0 value 748,field1 value 168,field2 value 908,field3 value 217,field4 value 334,field5 value 982,field6 value 604,field7 value 497,field8 value 907,field9 value 499,field10 value 67,field11 value 443" 0 204
+g 1 0 16
+g 2 17 33
+g 3 34 50
+g 4 51 67
+g 5 68 84
+g 6 85 101
+g 7 102 118
+g 8 119 135
+g 9 136 152
+g 10 153 169
+g 11 170 186
+g 12 187 204
+ns 1 "field0 value 748,field1 value 168,field2 value 908,field3 value 217,field4 value 334,field5 value 982,field6 value 604,field7 value 497,field8 value 907,field9 value 499,field10 value 67,field11 value 443"
+ns 102 "field0 value 748,field1 value 168,field2 value 908,field3 value 217,field4 value 334,field5 value 982,field6 value 604,field7 value 497,field8 value 907,field9 value 499,field10 value 67,field11 value 443"
+ns 204 "field0 value 748,field1 value 168,field2 value 908,field3 value 217,field4 value 334,field5 value 982,field6 value 604,field7 value 497,field8 value 907,field9 value 499,field10 value 67,field11 value 443"
+ns 0 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 va"
+ns 1 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 va"
+ns 39 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 va"
+ns 78 "field0 value 712,field1 value 295,,field3 value 816,field4 value 720,field5 va"
+
+# a web address, which can be empty [engine dfa]
+pattern (?m)^(([^:/?#\n]+):)?(//([^/?#\n]*))?([^?#\n]*)(\?([^#\n]*))?(#(.*))?$
+features all
+engine dfa
+ms 0 "mailto:maple.example.com/north/gamma?a=1&b=0" 0 44
+g 1 0 7
+g 2 0 6
+g 3 -1 -1
+g 4 -1 -1
+g 5 7 36
+g 6 36 44
+g 7 37 44
+g 8 -1 -1
+g 9 -1 -1
+ns 1 "mailto:maple.example.com/north/gamma?a=1&b=0"
+ns 22 "mailto:maple.example.com/north/gamma?a=1&b=0"
+ns 44 "mailto:maple.example.com/north/gamma?a=1&b=0"
+ms 0 "north.example.com/gamma/late" 0 28
+g 1 -1 -1
+g 2 -1 -1
+g 3 -1 -1
+g 4 -1 -1
+g 5 0 28
+g 6 -1 -1
+g 7 -1 -1
+g 8 -1 -1
+g 9 -1 -1
+ns 1 "north.example.com/gamma/late"
+ns 14 "north.example.com/gamma/late"
+ns 28 "north.example.com/gamma/late"
+ms 0 "http://alpha.example.com/maple/beta" 0 35
+g 1 0 5
+g 2 0 4
+g 3 5 24
+g 4 7 24
+g 5 24 35
+g 6 -1 -1
+g 7 -1 -1
+g 8 -1 -1
+g 9 -1 -1
+ns 1 "http://alpha.example.com/maple/beta"
+ns 17 "http://alpha.example.com/maple/beta"
+ns 35 "http://alpha.example.com/maple/beta"
+ms 0 "mailto:maple.example.c" 0 22
+g 1 0 7
+g 2 0 6
+g 3 -1 -1
+g 4 -1 -1
+g 5 7 22
+g 6 -1 -1
+g 7 -1 -1
+g 8 -1 -1
+g 9 -1 -1
+ns 1 "mailto:maple.example.c"
+ns 11 "mailto:maple.example.c"
+ns 22 "mailto:maple.example.c"
+
+# a web address, which can be empty
+pattern (?m)^(([^:/?#\n]+):)?(//([^/?#\n]*))?([^?#\n]*)(\?([^#\n]*))?(#(.*))?$
+features all
+ms 0 "mailto:maple.example.com/north/gamma?a=1&b=0" 0 44
+g 1 0 7
+g 2 0 6
+g 3 -1 -1
+g 4 -1 -1
+g 5 7 36
+g 6 36 44
+g 7 37 44
+g 8 -1 -1
+g 9 -1 -1
+ns 1 "mailto:maple.example.com/north/gamma?a=1&b=0"
+ns 22 "mailto:maple.example.com/north/gamma?a=1&b=0"
+ns 44 "mailto:maple.example.com/north/gamma?a=1&b=0"
+ms 0 "north.example.com/gamma/late" 0 28
+g 1 -1 -1
+g 2 -1 -1
+g 3 -1 -1
+g 4 -1 -1
+g 5 0 28
+g 6 -1 -1
+g 7 -1 -1
+g 8 -1 -1
+g 9 -1 -1
+ns 1 "north.example.com/gamma/late"
+ns 14 "north.example.com/gamma/late"
+ns 28 "north.example.com/gamma/late"
+ms 0 "http://alpha.example.com/maple/beta" 0 35
+g 1 0 5
+g 2 0 4
+g 3 5 24
+g 4 7 24
+g 5 24 35
+g 6 -1 -1
+g 7 -1 -1
+g 8 -1 -1
+g 9 -1 -1
+ns 1 "http://alpha.example.com/maple/beta"
+ns 17 "http://alpha.example.com/maple/beta"
+ns 35 "http://alpha.example.com/maple/beta"
+ms 0 "mailto:maple.example.c" 0 22
+g 1 0 7
+g 2 0 6
+g 3 -1 -1
+g 4 -1 -1
+g 5 7 22
+g 6 -1 -1
+g 7 -1 -1
+g 8 -1 -1
+g 9 -1 -1
+ns 1 "mailto:maple.example.c"
+ns 11 "mailto:maple.example.c"
+ns 22 "mailto:maple.example.c"
+
+# a version number [engine dfa]
+pattern (?m)^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$
+features all
+engine dfa
+ms 0 "9.15.23+build.0" 0 15
+g 1 0 1
+g 2 2 4
+g 3 5 7
+g 4 -1 -1
+g 5 8 15
+ns 1 "9.15.23+build.0"
+ns 7 "9.15.23+build.0"
+ns 15 "9.15.23+build.0"
+ms 0 "9.26.21-rc.1.x7+build.1" 0 23
+g 1 0 1
+g 2 2 4
+g 3 5 7
+g 4 8 15
+g 5 16 23
+ns 1 "9.26.21-rc.1.x7+build.1"
+ns 11 "9.26.21-rc.1.x7+build.1"
+ns 23 "9.26.21-rc.1.x7+build.1"
+ms 0 "8.25.28-0.3.7" 0 13
+g 1 0 1
+g 2 2 4
+g 3 5 7
+g 4 8 13
+g 5 -1 -1
+ns 1 "8.25.28-0.3.7"
+ns 6 "8.25.28-0.3.7"
+ns 13 "8.25.28-0.3.7"
+ms 0 "9.15.23" 0 7
+g 1 0 1
+g 2 2 4
+g 3 5 7
+g 4 -1 -1
+g 5 -1 -1
+ns 1 "9.15.23"
+ns 3 "9.15.23"
+ns 7 "9.15.23"
+
+# a version number
+pattern (?m)^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$
+features all
+ms 0 "9.15.23+build.0" 0 15
+g 1 0 1
+g 2 2 4
+g 3 5 7
+g 4 -1 -1
+g 5 8 15
+ns 1 "9.15.23+build.0"
+ns 7 "9.15.23+build.0"
+ns 15 "9.15.23+build.0"
+ms 0 "9.26.21-rc.1.x7+build.1" 0 23
+g 1 0 1
+g 2 2 4
+g 3 5 7
+g 4 8 15
+g 5 16 23
+ns 1 "9.26.21-rc.1.x7+build.1"
+ns 11 "9.26.21-rc.1.x7+build.1"
+ns 23 "9.26.21-rc.1.x7+build.1"
+ms 0 "8.25.28-0.3.7" 0 13
+g 1 0 1
+g 2 2 4
+g 3 5 7
+g 4 8 13
+g 5 -1 -1
+ns 1 "8.25.28-0.3.7"
+ns 6 "8.25.28-0.3.7"
+ns 13 "8.25.28-0.3.7"
+ms 0 "9.15.23" 0 7
+g 1 0 1
+g 2 2 4
+g 3 5 7
+g 4 -1 -1
+g 5 -1 -1
+ns 1 "9.15.23"
+ns 3 "9.15.23"
+ns 7 "9.15.23"
+
+# optional parts [engine dfa]
+pattern (?m)^(\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) \[(\w+)\] (\d+)#(\d+): (?:\*(\d+) )?(.*?)(?:, client: ([^,\n]+))?(?:, server: ([^,\n]*))?(?:, request: "([^"\n]*)")?(?:, host: "([^"\n]*)")?$
+features all
+engine dfa
+ms 0 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file or directory), client: 10.0.244.160, server: river.example.com, request: \x22GET /stone/order.html HTTP/1.1\x22" 0 207
+g 1 0 19
+g 2 21 26
+g 3 28 32
+g 4 33 35
+g 5 38 44
+g 6 45 115
+g 7 125 137
+g 8 147 164
+g 9 176 206
+g 10 -1 -1
+ns 1 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file or directory), client: 10.0.244.160, server: river.example.com, request: \x22GET /stone/order.html HTTP/1.1\x22"
+ns 103 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file or directory), client: 10.0.244.160, server: river.example.com, request: \x22GET /stone/order.html HTTP/1.1\x22"
+ns 207 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file or directory), client: 10.0.244.160, server: river.example.com, request: \x22GET /stone/order.html HTTP/1.1\x22"
+ms 0 "2026/12/02 11:01:07 [error] 1037#71: open() \x22/srv/www/gamma/south.html\x22 failed (2: No such file or directory), client: 10.0.156.141, server: stone.example.com" 0 158
+g 1 0 19
+g 2 21 26
+g 3 28 32
+g 4 33 35
+g 5 -1 -1
+g 6 37 109
+g 7 119 131
+g 8 141 158
+g 9 -1 -1
+g 10 -1 -1
+ns 1 "2026/12/02 11:01:07 [error] 1037#71: open() \x22/srv/www/gamma/south.html\x22 failed (2: No such file or directory), client: 10.0.156.141, server: stone.example.com"
+ns 79 "2026/12/02 11:01:07 [error] 1037#71: open() \x22/srv/www/gamma/south.html\x22 failed (2: No such file or directory), client: 10.0.156.141, server: stone.example.com"
+ns 158 "2026/12/02 11:01:07 [error] 1037#71: open() \x22/srv/www/gamma/south.html\x22 failed (2: No such file or directory), client: 10.0.156.141, server: stone.example.com"
+ms 0 "2026/12/04 11:19:13 [error] 2440#50: *754412 open() \x22/srv/www/paid/north.html\x22 failed (2: No such file or directory), client: 10.0.129.155, server: river.example.com, host: \x22www.example.com\x22" 0 190
+g 1 0 19
+g 2 21 26
+g 3 28 32
+g 4 33 35
+g 5 38 44
+g 6 45 116
+g 7 126 138
+g 8 148 165
+g 9 -1 -1
+g 10 174 189
+ns 1 "2026/12/04 11:19:13 [error] 2440#50: *754412 open() \x22/srv/www/paid/north.html\x22 failed (2: No such file or directory), client: 10.0.129.155, server: river.example.com, host: \x22www.example.com\x22"
+ns 95 "2026/12/04 11:19:13 [error] 2440#50: *754412 open() \x22/srv/www/paid/north.html\x22 failed (2: No such file or directory), client: 10.0.129.155, server: river.example.com, host: \x22www.example.com\x22"
+ns 190 "2026/12/04 11:19:13 [error] 2440#50: *754412 open() \x22/srv/www/paid/north.html\x22 failed (2: No such file or directory), client: 10.0.129.155, server: river.example.com, host: \x22www.example.com\x22"
+ms 0 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file o" 0 103
+g 1 0 19
+g 2 21 26
+g 3 28 32
+g 4 33 35
+g 5 38 44
+g 6 45 103
+g 7 -1 -1
+g 8 -1 -1
+g 9 -1 -1
+g 10 -1 -1
+ns 1 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file o"
+ns 51 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file o"
+ns 103 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file o"
+
+# optional parts
+pattern (?m)^(\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) \[(\w+)\] (\d+)#(\d+): (?:\*(\d+) )?(.*?)(?:, client: ([^,\n]+))?(?:, server: ([^,\n]*))?(?:, request: "([^"\n]*)")?(?:, host: "([^"\n]*)")?$
+features all
+ms 0 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file or directory), client: 10.0.244.160, server: river.example.com, request: \x22GET /stone/order.html HTTP/1.1\x22" 0 207
+g 1 0 19
+g 2 21 26
+g 3 28 32
+g 4 33 35
+g 5 38 44
+g 6 45 115
+g 7 125 137
+g 8 147 164
+g 9 176 206
+g 10 -1 -1
+ns 1 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file or directory), client: 10.0.244.160, server: river.example.com, request: \x22GET /stone/order.html HTTP/1.1\x22"
+ns 103 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file or directory), client: 10.0.244.160, server: river.example.com, request: \x22GET /stone/order.html HTTP/1.1\x22"
+ns 207 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file or directory), client: 10.0.244.160, server: river.example.com, request: \x22GET /stone/order.html HTTP/1.1\x22"
+ms 0 "2026/12/02 11:01:07 [error] 1037#71: open() \x22/srv/www/gamma/south.html\x22 failed (2: No such file or directory), client: 10.0.156.141, server: stone.example.com" 0 158
+g 1 0 19
+g 2 21 26
+g 3 28 32
+g 4 33 35
+g 5 -1 -1
+g 6 37 109
+g 7 119 131
+g 8 141 158
+g 9 -1 -1
+g 10 -1 -1
+ns 1 "2026/12/02 11:01:07 [error] 1037#71: open() \x22/srv/www/gamma/south.html\x22 failed (2: No such file or directory), client: 10.0.156.141, server: stone.example.com"
+ns 79 "2026/12/02 11:01:07 [error] 1037#71: open() \x22/srv/www/gamma/south.html\x22 failed (2: No such file or directory), client: 10.0.156.141, server: stone.example.com"
+ns 158 "2026/12/02 11:01:07 [error] 1037#71: open() \x22/srv/www/gamma/south.html\x22 failed (2: No such file or directory), client: 10.0.156.141, server: stone.example.com"
+ms 0 "2026/12/04 11:19:13 [error] 2440#50: *754412 open() \x22/srv/www/paid/north.html\x22 failed (2: No such file or directory), client: 10.0.129.155, server: river.example.com, host: \x22www.example.com\x22" 0 190
+g 1 0 19
+g 2 21 26
+g 3 28 32
+g 4 33 35
+g 5 38 44
+g 6 45 116
+g 7 126 138
+g 8 148 165
+g 9 -1 -1
+g 10 174 189
+ns 1 "2026/12/04 11:19:13 [error] 2440#50: *754412 open() \x22/srv/www/paid/north.html\x22 failed (2: No such file or directory), client: 10.0.129.155, server: river.example.com, host: \x22www.example.com\x22"
+ns 95 "2026/12/04 11:19:13 [error] 2440#50: *754412 open() \x22/srv/www/paid/north.html\x22 failed (2: No such file or directory), client: 10.0.129.155, server: river.example.com, host: \x22www.example.com\x22"
+ns 190 "2026/12/04 11:19:13 [error] 2440#50: *754412 open() \x22/srv/www/paid/north.html\x22 failed (2: No such file or directory), client: 10.0.129.155, server: river.example.com, host: \x22www.example.com\x22"
+ms 0 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file o" 0 103
+g 1 0 19
+g 2 21 26
+g 3 28 32
+g 4 33 35
+g 5 38 44
+g 6 45 103
+g 7 -1 -1
+g 8 -1 -1
+g 9 -1 -1
+g 10 -1 -1
+ns 1 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file o"
+ns 51 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file o"
+ns 103 "2026/12/01 11:00:00 [error] 5661#58: *947303 open() \x22/srv/www/beta/late.html\x22 failed (2: No such file o"

@@ -123,6 +123,37 @@ def py_cell(rx, s, p):
                            for g in range(1, rx.groups + 1))
 
 
+def write_blocks(out, cases, routes, starts=lambda s: range(len(s) + 1)):
+    """Appends the blocks of `cases` to `out`, one a route; the number that are `# pcre2-only` (gen_moving.py asks too)."""
+    npo = 0
+    for pat, subjects, why in cases:
+        cx = p2.compile(pat)
+        ng = ngroups(pat)
+        cells = [(s, p, pcre_cell(cx, s, p, ng)) for s in subjects for p in starts(s)]
+        agree = python_ok(pat)
+        if agree:
+            rx = re.compile(pat)
+            agree = all(py_cell(rx, s, p) == v for s, p, v in cells)
+        npo += 0 if agree else 1
+        for route in routes:
+            if not agree:
+                out.append("# pcre2-only")
+            out.append("# " + why + ("" if route == "auto" else " [engine %s]" % route))
+            out.append("pattern " + pat)
+            out.append("features all")
+            if route != "auto":
+                out.append("engine " + route)
+            for s, p, v in cells:
+                if v is None:
+                    out.append('ns %d "%s"' % (p, esc(s)))
+                    continue
+                out.append('ms %d "%s" %d %d' % (p, esc(s), v[0][0], v[0][1]))
+                for g, gs in enumerate(v[1], 1):
+                    out.append("g %d %d %d" % ((g,) + (gs if gs else (-1, -1))))
+            out.append("")
+    return npo
+
+
 def main():
     check = None
     if "--check-pcrec" in sys.argv:
@@ -135,43 +166,18 @@ def main():
         "# A block python3 `re` disagrees with anywhere is `# pcre2-only` (U21). Each",
         "# block is written on the default route and under `engine vm`.",
         ""]
-    npo = 0
-    for pat, subjects, why in CASES:
-        cx = p2.compile(pat)
-        ng = ngroups(pat)
-        cells = [(s, p, pcre_cell(cx, s, p, ng)) for s in subjects for p in range(len(s) + 1)]
-        agree = python_ok(pat)
-        if agree:
-            rx = re.compile(pat)
-            agree = all(py_cell(rx, s, p) == v for s, p, v in cells)
-        npo += 0 if agree else 1
-        for route in ("auto", "vm"):
-            if not agree:
-                out.append("# pcre2-only")
-            out.append("# " + why + ("" if route == "auto" else " [engine vm]"))
-            out.append("pattern " + pat)
-            out.append("features all")
-            if route == "vm":
-                out.append("engine vm")
-            for s, p, v in cells:
-                if v is None:
-                    out.append('ns %d "%s"' % (p, esc(s)))
-                    continue
-                out.append('ms %d "%s" %d %d' % (p, esc(s), v[0][0], v[0][1]))
-                for g, gs in enumerate(v[1], 1):
-                    out.append("g %d %d %d" % ((g,) + (gs if gs else (-1, -1))))
-            out.append("")
+    npo = write_blocks(out, CASES, ('auto', 'vm'))
     text = "\n".join(out)
     open(os.path.join(HERE, "empty_iteration.rxt"), "w").write(text)
-    mism = check_with(check, text) if check else "not run"
+    mism = check_with(check, text, "empty_iteration.rxt") if check else "not run"
     print(f"empty_iteration.rxt: {len(CASES)} cases x 2 routes, {npo} pcre2-only;"
           f" libpcre2 {p2.version()}; pcrec check failures {mism}")
 
 
-def check_with(pcrec, text):
+def check_with(pcrec, text, name):
     """Runs the written file through the harness with `pcrec` and returns the
     failure count (a pre-existing divergence is reported, not hidden)."""
-    path = os.path.join(tempfile.mkdtemp(dir=os.environ.get("TMPDIR")), "empty_iteration.rxt")
+    path = os.path.join(tempfile.mkdtemp(dir=os.environ.get("TMPDIR")), name)
     open(path, "w").write(text)
     r = subprocess.run(["bash", os.path.join(ROOT, "tests/harness/run.sh"), path],
                        env=dict(os.environ, PCREC=pcrec, SKIP_ORACLE="1"),
