@@ -10,3 +10,11 @@ Opt-in, never run by `make`: the census and timing job for `docs/dev/lanes/u2tim
 - u2time_census.py — the TIMED objects, OLD vs NEW objdump, the vectorized column, sizes.
 - u2time_run.sh / u2time_drv.c — the timing loop and loopmend's driver (one change: the capture array).
 - u2time_ana.py — the rule's marks, the VERDICT line and slower.tsv; `--selftest`.
+
+The cause job for U2's x86 losses (lane u2cause; rule `docs/dev/lanes/u2cause_rule.md`, D233):
+- u2cause_job.sh — the box-queue job `300-kit-u2cause` (header: wall, build steps, output); `--dry-run`, `--ready`.
+- u2cause_pop.py / u2cause_pop.tsv / u2cause_cells.tsv — writes / are its population and its classed cells, from the U2 run's evidence.
+- u2cause_variant.py — the NG text: the entry guard, a test-side rewrite of NEW's artifact; `--selftest`.
+- u2cause_build.py — every arm's object, its x86 objdump (dis/) and the census (nops-only check of the aligned arms).
+- u2cause_run.sh — the timing loop over the arms (u2time_run.sh's figure, u2time_drv.c).
+- u2cause_ana.py — the rule's tests, the VERDICT line; `--selftest`.

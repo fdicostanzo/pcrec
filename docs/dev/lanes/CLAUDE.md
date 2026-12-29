@@ -38,3 +38,4 @@ History (not auto-injected): docs/dev/history/claude_md/docs__dev__lanes.md
 - `u2s5667_report.md` — S5667's plant made warning-clean (keeps B-walk-table's table referenced; siblings S676, S4093) (lane u2s5667).
 - `r64u2fix_report.md`, `r64u2fix_evidence/` — R-64 U2 fixes from code review r411 (every FIX-NOW: the slot declines an offered stop table with a G2 compile witness, the cap-edge and 414-byte spec text, S5665-S5667 headers and reach, checker tightenings), at 0 bytes (lane r64u2fix).
 - `u2time_rule.md`, `u2time_report.md`, `u2time_evidence/` — R-64 U2's timing rule (DRAFT), Mac census, job (lane u2time).
+- `u2cause_rule.md`, `u2cause_report.md`, `u2cause_rulings.md`, `u2cause_evidence/` — the cause of U2's x86 losses: classes, hypotheses, the cause rule (DRAFT) and job (lane u2cause).

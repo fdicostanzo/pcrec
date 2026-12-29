@@ -1,0 +1,81 @@
+id	src	args	band	form	d	walks	moved	pattern_esc
+c0003	corpus	-	2	cmp	0	1	y	[a-c]\\B
+c0004	corpus	-	2	cmp	0	1	y	(?m).$
+c0040	corpus	-	3	cmp	0	1	y	(?m)\\s$
+c0042	corpus	-	2	cmp	0	1	y	\\d{32}
+c0043	corpus	-	2	cmp	0	1	y	[0-9]{24}
+c0044	corpus	-	2	cmp	0	1	y	[0-9]{25}
+c0045	corpus	-	2	cmp	0	1	y	[0-9]{17}
+c0046	corpus	-	2	cmp	0	1	y	[0-9]{32}
+c0047	corpus	-	2	cmp	0	1	y	[\\x80-\\xbf]{17}
+c0048	corpus	-	2	cmp	0	1	y	[\\x80-\\xbf]{25}
+c0049	corpus	-	2	cmp	0	1	y	[\\x80-\\xbf]{32}
+c0050	corpus	-	2	cmp	0	1	y	[A-Z]{17}
+c0051	corpus	-	2	cmp	0	1	y	[A-Z]{25}
+c0052	corpus	-	2	cmp	0	1	y	[A-Z]{32}
+c0068	corpus	-	5-8	tab	0	1	y	\\w*\\b\\w
+c0069	corpus	-	2	cmp	0	1	y	[a-z]*\\b[0-9]
+c0070	corpus	-	2	cmp	0	1	y	[A-C]*\\b[a-c]
+c0071	corpus	-	5-8	tab	0	1	y	\\W*(?<!\\W)\\w
+c0082	corpus	-	2	cmp	0	1	y	\\d{16}
+c0085	corpus	-	2	cmp	0	1	y	\\d{4}
+c0086	corpus	-	2	cmp	0	1	y	\\d{8}
+c0124	corpus	-	2	cmp	0	1	y	(?<![a-c])\\d
+c0126	corpus	-	5-8	tab	0	1	y	\\b\\w
+c0127	corpus	-	2	cmp	0	1	y	(*UCP)\\b\\d
+c0404	corpus	-	3	cmp	0	1	y	[\xc3\xa9\xc3\xa0][\xc3\xb1\xc3\xb6][\xc3\xa9\xc3\xa0]
+c0406	corpus	-	2	cmp	1	1	y	(*UCP)\\w\\d\\w\\D
+c80410	corpus8	-e utf8	2	cmp	0	1	y	[a-c]\\B
+c80435	corpus8	-e utf8	2	cmp	0	1	y	[abc]{2,4}?
+c80436	corpus8	-e utf8	3	cmp	0	1	y	(?m)\\s$
+c80439	corpus8	-e utf8	4	cmp	0	1	y	\\b[0-9a-f]{32}\\b
+c80440	corpus8	-e utf8	2	cmp	0	1	y	\\d{32}
+c80443	corpus8	-e utf8	2	cmp	0	1	y	[0-9]{24}
+c80444	corpus8	-e utf8	2	cmp	0	1	y	[0-9]{25}
+c80446	corpus8	-e utf8	2	cmp	0	1	y	[0-9]{17}
+c80447	corpus8	-e utf8	2	cmp	0	1	y	[0-9]{32}
+c80448	corpus8	-e utf8	5-8	cmp	0	1	y	[aeiou]{17}
+c80449	corpus8	-e utf8	5-8	cmp	0	1	y	[aeiou]{25}
+c80450	corpus8	-e utf8	5-8	cmp	0	1	y	[aeiou]{32}
+c80454	corpus8	-e utf8	2	cmp	0	1	y	[A-Z]{17}
+c80455	corpus8	-e utf8	2	cmp	0	1	y	[A-Z]{25}
+c80456	corpus8	-e utf8	2	cmp	0	1	y	[A-Z]{32}
+c80457	corpus8	-e utf8	4	cmp	0	1	y	[+.0-9]{17}
+c80466	corpus8	-e utf8	4	cmp	0	1	y	\\b[0-9a-f]{8}\\b
+c80468	corpus8	-e utf8	2	cmp	0	1	y	[a-z]*\\b[0-9]
+c80469	corpus8	-e utf8	2	cmp	0	1	y	[A-C]*\\b[a-c]
+c80479	corpus8	-e utf8	2	cmp	0	1	y	\\d{16}
+c80481	corpus8	-e utf8	2	cmp	0	1	y	\\d{4}
+c80482	corpus8	-e utf8	2	cmp	0	1	y	\\d{8}
+c80490	corpus8	-e utf8	2	cmp	0	1	y	(?<![a-c])\\d
+c80514	corpus8	-e utf8	2	cmp	0	1	y	\\p{Block=Cyrillic}
+c80515	corpus8	-e utf8	2	cmp	0	1	y	\\p{blk=Cyrillic}
+c80516	corpus8	-e utf8	2	cmp	0	1	y	\\p{Block=Arabic}
+c80517	corpus8	-e utf8	2	cmp	0	1	y	\\p{blk=Arabic}
+c80518	corpus8	-e utf8	2	cmp	0	1	y	\\p{Block:Cyrillic}
+c80525	corpus8	-e utf8	2	cmp	0	1	y	[\\400-\\777]
+n0527	named	--no-captures	2	cmp	0	1	y	\\d{8}
+n0529	named	--no-captures	3	cmp	0	1	y	([.!?])\\s
+n0530	named	--no-captures	2	cmp	0	1	y	([[:upper:]]{2})\\b
+n0531	named	--no-captures	2	cmp	0	1	y	\\b(\\d{4})\\b
+n0533	named	--no-captures	2	cmp	0	1	y	\\d{16}
+n0536	new	--no-captures	1	cmp	0	1	y	[\\x80-\\xff][A-Z][a-z]
+n0537	new	--no-captures	1	cmp	0	1	y	[{-\\xff][0-9]{2}
+n0538	new	--no-captures	1	cmp	0	1	y	[\\x00-\\x1f][0-9]{2}
+n0541	new	--no-captures	1	cmp	0	1	y	[~-\\xff](?=[0-9])
+n0548	new	--no-captures	2	cmp	1	1	y	[ab0-9][0-9]{2}
+n0549	new	--no-captures	2	cmp	1	1	y	[\\x00-/][0-9]{2}
+n0550	new	--no-captures	2	cmp	1	1	y	[A-Fa-f][A-Z][a-z]
+n0551	new	--no-captures	2	cmp	1	1	y	[A-Z_][A-Z][a-z]
+n0561	new	--no-captures	3	cmp	0	1	y	[.!?][A-Z][a-z]
+n0562	new	--no-captures	3	cmp	0	1	y	[.!?]{3}
+n0563	new	--no-captures	3	cmp	0	1	y	[.!?][0-9]{2}
+n0564	new	--no-captures	3	cmp	0	1	y	[a-cx]{3}
+n0572	new	--no-captures	4	cmp	0	1	y	[(){}]{3}
+n0573	new	--no-captures	4	cmp	0	1	y	[(){}][A-Z][a-z]
+n0574	new	--no-captures	4	cmp	0	1	y	[(){}][0-9]{2}
+n0575	new	--no-captures	4	cmp	0	1	y	[ab0-9]{3}
+n0576	new	--no-captures	4	cmp	0	1	y	[bcdfg]{3}
+n0577	new	--no-captures	4	cmp	0	1	y	[(){}](?=[0-9])
+b0121	bench	-	?	-	-	0	?	[\\xc2-\\xdf](?![\\x80-\\xbf])
+b0367	bench	-	?	-	-	0	?	(*UCP)\\d{4}
