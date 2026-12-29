@@ -31,7 +31,7 @@
 # /home/pcrec/projects/pcrec).
 set -u
 SHA=de44e34dc   # the U2' code commit (lane/memfn-r64u2p): the sha the verdict lines name; a later src commit re-pins it
-TOOL=4721d6f6f  # the commit the job builds and runs: SHA's src byte for byte (the dry run checks) + the final census tool
+TOOL=7b3dc0f6b  # the commit the job builds and runs: SHA's src byte for byte (the dry run checks) + the final census tool
 BASE=1c85db268  # its base (origin/main 3a139fb2d + rev 4/4.1 docs): U2's kit is applied here for U2NOW
 U2A=794c3c778; U2B=2ec23723d   # U2's code on lane/memfn-r64u2 (d0382ee93 + r411's fixes), memfn/src only
 M=${U2PC_REPO:-/home/pcrec/projects/pcrec}
