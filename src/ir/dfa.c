@@ -273,8 +273,9 @@ static bool ctx_same(const PcrecCtxSet *cs, const uint8_t bits[32],
  * an optional machine never meets (its charge site tests `!d->optional`);
  * `nfa_cap` records the limit crossed in `dfa_overflow_nfa_cap` (the K179
  * arrival's retry builds the collapsed NFA directly, src/core/compile.c);
- * `unframed` marks a cap crossed outside every decline frame (an NFA build):
- * an optional machine's crossing there stays a plain refusal, no record;
+ * `unframed` marks an NFA's cap: an optional NFA is built outside every decline
+ * frame, so its crossing is a plain refusal, no record, but for a finish's
+ * ([ENG-TDFA]), whose frame is armed around its NFA too and which declines;
  * `advice[route]` is the way out the refusal names on each `DfaRoute`, and a
  * cell left empty is a loud internal error, never a text without one (r296 F4).
  *

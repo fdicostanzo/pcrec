@@ -23,7 +23,7 @@ typedef struct {
     const int     *op, *opoff;  /* list l: op[opoff[l] .. opoff[l + 1]); 0 is empty */
     int            nlist;
     long long      slots, looked;   /* the live slots of all steps' targets, and how
-                                     * many `ties` looked at: about twice as many */
+                                     * many `ties` looked at (mark_regs.c, COST) */
     const uint8_t *shift;       /* by list: it reads a register it writes */
     const int     *val, *valoff; /* reading r, three cells a mark */
     int            nreading;

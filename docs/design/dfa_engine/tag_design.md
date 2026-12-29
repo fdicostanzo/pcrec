@@ -13,7 +13,7 @@ changes only at step 4.
 **Your item, "checks off another item that requires the vm engine".** Step 2 ticks it for `--engine=dfa`: a group is then no longer a
 reason for the backtracking engine. By default it is ticked in two parts: step 4 for searching; asking "does it match at this one
 place" (`rx_match`) keeps the backtracking engine until the DFA has a real entry for that. Everywhere, the backtracking engine stays for backreferences, recursion, `\K`, `\G`, callouts, atomic groups, a group inside a
-lookaround, moving groups beside a lookahead or lookbehind longer than one character, and patterns that grow too large. By default
+lookaround, moving groups beside a lookahead or lookbehind longer than one byte (so also `(?=.)` in UTF-8), and patterns that grow too large. By default
 also for patterns that can match the empty text, such as the web address below.
 
 **Your bet holds, by count, on a trial version:** pcrec's own search plus groups written by a model of the new part. 28 patterns,
@@ -139,7 +139,8 @@ start and "unset" are three slots like the others. A greatest fixed point by par
 - a set and the set it comes from share a register where no state needs both, loops first; what is left is a copy on a step.
 
 *Cost.* The worklist must be first in, first out. Then the visits are 2.0 times (steps x slots) at 8, 16, 32 and 64 comma fields (759,588 at 64,
-`visits.txt`); last in, first out grows with the square of the slots. Every VISIT is charged to the subset budget; 64 comma fields is T1's test.
+`visits.txt`); [T1] That is for groups that follow one another; for groups nested in loops, `(a(b(c)*)*)*!`, it is 4.6 at 8
+deep, 7.1 at 16 and 13.8 at 48. Last in, first out grows with the square of the slots. Every VISIT is charged to the subset budget; 64 comma fields is T1's test.
 
 **Rules a builder needs** (each was a wrong answer somewhere; the plant that shows it is in section 8):
 
@@ -279,8 +280,11 @@ The five answer-level findings of r412 all sat in this gap. `today.txt` has pcre
 | a lookaround with an unlimited repeat or an assertion in it: `^(?=.*\d)(\w+) (\w+)$` | no DFA form, groups or not | [CHECKERS] |
 
 The first three are asked of the MACHINE, not of the text: its NFA has a checker (`nfa.nchk`), or an `N_GSTART`. That declines every
-lookahead or lookbehind longer than one character beside a moving group, also one that is always decided inside the match
-(`^(?!foo)(\w+) (\w+)$`); a one-character one builds no checker and stays in.
+lookahead or lookbehind that is not a plain test of one byte beside a moving group, also one that is always decided inside the match
+(`^(?!foo)(\w+) (\w+)$`); a test of one byte builds no checker and stays in.
+[T1] So these are declined too, until [CHECKERS] U6: one character that can take several bytes (`(a)?b(?=.)`, `(a)?b(?!é)` in UTF-8), and a
+lookaround that can read nothing (`(?!)`, `(?=a?)`). The reasons a user will read are the two tables of `mark_finish.c`; a search that
+passed a limit has its own (`(a*)(.*)x.{14}`), apart from a pattern that needs the VM.
 A condition on a group and the verbs do not stay on the VM: they do not compile (`(?:(a)|b)(?(1)c|d)`, `(a+)(*SKIP)b`). A call without delivery is spliced; the copy carries no marks.
 
 ## 5. The rows it is (no special case)
@@ -311,7 +315,8 @@ with the unit that admits `\G`.
 **By default 27 of the 28 can move.** The split needs a prefilter that is exact, and a pattern that can match empty has none (the web address, `today.txt`).
 
 **Lowering.** `A_CAP` with a mark becomes two epsilon nodes instead of being skipped (`ast_bare`), only in the finish's NFA. There the prefix trie declines an alternation in which a
-branch holds a marked group: sharing a prefix would merge the marks of two branches.
+branch holds a marked group: sharing a prefix would merge the marks of two branches. [T1] As built it leaves out that branch only; the branches beside it still share
+their prefixes, which moves no mark (only neighbours are ever joined).
 
 ## 6. The timing night (rule written before any data; run as code on made-up outcomes, `drill.txt`)
 
@@ -414,14 +419,15 @@ a reading that depends on the view none (it has no assertion) / 2,219,445, a las
 | `retry`: the retry entered at the ordinary start | `(\|a)`, `(a)??` and 4 more | 0 | 7 | 6 | 180 | 279 |
 | `unset0`: unset written as 0 | `(a)??`, `(a)?(.)*.` and 7 more | 8 | 21 | 634 | 582 | 600 |
 
-**[T1] The suite.** `tests/captures/run_finish.sh`, sabotage rows S5850 to S5872. It walks the listing three ways: by origins, by registers, and as the finish will
+**[T1] The suite.** `tests/captures/run_finish.sh`, sabotage rows S5850 to S5883. It walks the listing three ways: by origins, by registers, and as the finish will
 run (loops once, the early end). Against the table above: in pcrec a list is cut at its accept, so `origin` cannot show at an accept and `(.)?.*` does not catch it; `(a)?(.)*.` does. `(|a)`
 has no moving group; `(a)??` and `(|a)(b)?` stand for `retry`. Last in, first out costs 3 looks a slot in pcrec's edge order, not the square; the test asks for at most 2.5.
 `before` and `loopend` are mistakes of the walk, not of the machine: they are T2's to plant, in the emitted code. Added: a cycle of copies (`(.)?(?:(a)|b)*(.)b`), two for the early end
 (`(a)??`; `(?:abc|(a))`), the copy form of `X+`, the call's copy (`x?(a)(?1)(b)*`), the step memo without its origins, the declines.
 
 The last columns say why the names are needed: the 28 and the 70 miss `shift`/`label`/the view mistakes or catch them by luck. The suite gets the 29 patterns of `pops.py`'s `NAMED`, r412's table, the 693-pattern
-family, both random grammars and the 28, with the forced VM as a second witness (it shares the parser, so libpcre2 is the judge). Patterns of section 4 are tested to be DECLINED, and their groups under the default.
+family, both random grammars and the 28. Patterns of section 4 are tested to be DECLINED. [T1] Two tests move to T2, which has the artifacts they need: the forced VM as a second witness
+(it shares the parser, so libpcre2 is the judge), and the groups of declined patterns under the default.
 
 ## 9. Departures from the accepted note
 
@@ -434,7 +440,7 @@ family, both random grammars and the 28, with the forced VM as a second witness 
 | sites 1, 2, 14: verdict, override, success writer | built since; section 5's readers |
 | RF-4, one accessor for a step's operations | still first, inside T1 |
 | site 5: the memo key covers the tags | the finish is outside the memo; nothing to add |
-| site 6: about 29 tests on NFA node kinds decide the new kind | only the walks that see the finish's NFA: closure, step, trie, splice, `eps_edge` (the cycle test behind the empty-pass rule, K18) and `build_dfa_body`'s entry scan; the others assert they never meet a mark |
+| site 6: about 29 tests on NFA node kinds decide the new kind | only the walks that see the finish's NFA: closure, step, trie, splice, `eps_edge` (the cycle test behind the empty-pass rule, K18) and `build_dfa_body`'s entry scan; the others assert they never meet a mark. [T1] Two pass it as an empty step without asserting, `wdrain` and `width_succ` (`src/facts/kset.c`): facts are asked of the search's NFA, never of a finish's |
 | site 12: readers of a self-loop as a stay, the scan-edge pass | not run on the finish; it has its own loop rule |
 | site 17, RF-8: a new Job machine joins four hand lists (prime pool, prime roles, frees, start-table bits) | joins frees; the other three do not apply, as primed machines are declined. RF-8 rides if it is open |
 | site 25: a compound part that writes groups | a part calls the same writer; `(?:^\|,)(\w+)$` under `--engine=dfa` is T2's witness |

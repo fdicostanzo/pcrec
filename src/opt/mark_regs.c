@@ -18,9 +18,11 @@
  *   merge     src/opt/minimize.c, on (byte class, list) and the readings
  *   ends      after the merge: a loop's list, and where a walk may stop early
  *
- * COST. The worklist of `ties` is first in, first out: a state is then looked at
- * about twice; last in, first out it grows with the square of the slots. Every
- * slot looked at is charged to the subset budget, in all passes. */
+ * COST. The worklist of `ties` is first in, first out: a state is then
+ * looked at about twice where groups follow one another (`(.*),(.*)`), 5 to 14
+ * times where they are nested in loops (`(a(b)*)*`, 8 to 48 deep); last in,
+ * first out it grows with the square of the slots. Every slot looked at is
+ * charged to the subset budget, in all passes, so each is bounded. */
 
 #include <stdlib.h>
 #include <string.h>
@@ -96,6 +98,7 @@ static void *grow(Scope *sc, void *p, int *cap, size_t sz)
     return q;
 }
 
+/* The analysis pays from the subset budget its machine was built on: `n` units. */
 static void charge(Regs *g, long long n) { pcrec_subset_charge(g->cx, g->d, n); }
 
 /* ---- edges ---- */
@@ -249,9 +252,9 @@ static void find_live(Regs *g, Scope *sc)
         feed[S_POS] = S_POS;
         feed[S_START] = S_START;
         feed[S_UNSET] = S_UNSET;
-        for (int i = S_FIRST; i < t->n; i++) {     /* the charged ones alone */
-            const int o = origin_of(g, e, t->live[i]);
-            feed[i] = o == -1 ? S_POS : o == -2 ? S_UNSET : g->st[e->from].num[o];
+        for (int k = S_FIRST; k < t->n; k++) {     /* the charged ones alone */
+            const int o = origin_of(g, e, t->live[k]);
+            feed[k] = o == -1 ? S_POS : o == -2 ? S_UNSET : g->st[e->from].num[o];
         }
         e->feed = feed;
     }
@@ -335,6 +338,8 @@ static int account(const Regs *g, const Edge *e, int i, int *a)
     return t->off[q] + (q == S_POS);
 }
 
+/* `ties` of the header: fills every state's `rep` and `off`. Starts from "all
+ * slots of a state are tied" and splits until no step disagrees. */
 static void find_ties(Regs *g, Scope *sc)
 {
     const int n = g->d->n;
@@ -490,6 +495,8 @@ static void colour(Regs *g, Scope *sc, const Move *mv, int nmv)
     }
 }
 
+/* `registers` of the header: a node for each tied set that needs one, merged
+ * where a step only passes the value on, then coloured (`nreg`). */
 static void find_registers(Regs *g, Scope *sc)
 {
     int cap = 0, nmv = 0, mcap = 0;
