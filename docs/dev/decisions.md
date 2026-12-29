@@ -10912,6 +10912,14 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Why the timing.** Main's hand test, 8 patterns, `--no-captures`, the loop moved into an always-inline function: clang -O2 and -O3 give the same machine code on 8 of 8; gcc -O2 and -O3 on 2, different on 6. Not timed. A pattern the wrapper slows goes back to him.
 - **Mine:** the wrapper is its own unit, before the vector rows and apart from the scalar table row (D238), whose timing tonight is unchanged. Places that do not follow the rule today are a noted deviation (architecture.md part 3, row 61), corrected as features touch them (his judgement point there), not in one sweep.
 
+### D240 addendum 1 — `walk-function-default`: the byte loop is a macro in the default output, the function only under a vector level (Frank, 2026-12-29, session 165)
+
+- **Context.** The timing item (1) asked for came out HOLD (gcc -O2, 110 movers: ordinary texts 0.86 to 0.88 of today, but 82 of 110 over 1.03 on some text, 45 on ordinary text, `(?m).$` 1.4). The cause job found no repair: the compiler turns one loop into two, and which patterns lose is its choice.
+- **His idea,** to main's lean "today's text by default, the function only with SIMD": "what if the \"fn\" was a macro?" Main's hand test the same hour, 19 patterns with the loop, `--no-captures`: as a macro the machine code equals today's on 19 of 19 (gcc 15.2, clang 21.1, -O2 and -O3); as an always-inline function gcc moves 15 and clang 1.
+- **Asked:** "shall I have the kit write the step as a macro by default, and as the vector function when SIMD is on?" Verbatim: "Yes. But save an item to figure out why there was a gain with inline fn in the first place"
+- **RULING, his.** (1) Replaces D240 item (1): by default the loop is a named macro, with no machine code moved; under a vector level the same name stands for the function. (2) D240's general rule stands, and a macro is a way to write the named step. (3) The gain is looked into as its own item: plan row [WALK-GAIN].
+- **Mine:** the kit shows equal machine code over its whole census, gcc and clang; a pattern that moves comes back to main. The vector rows are timed against today's loop. The SIMD side of the macro is not tried yet.
+
 ## D241 — `captures-two-repairs`: two repairs to the DFA captures are designed and built before their timing night (Frank, 2026-12-27, session 164)
 
 - **Context.** The informal speed test showed patterns slower with captures by DFA than today; lane capwhy found the causes in the generated code (D233; docs/dev/lanes/capwhy_report.md). Two are pcrec's. New optimizations are held (D212 addendum 1), so the go was his to give.

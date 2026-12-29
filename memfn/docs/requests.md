@@ -1369,3 +1369,14 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
   Its price where the call does move on: 3 to 4 % more instructions (`t[a-z]+\d` 3.30 to 3.42 cycles a byte, a hint). So the timing owed is on patterns WITHOUT `^`; if a writer loses there, changing `pf_memchr_use` alone meets the need. Times go in cycles or ns with the noise beside them (the owner, today), not in percent only.
 - WIDENED (main, 2026-12-27 15:2x, kit question r66-once-sites, option (a)): the test goes to EVERY `pf_memchr_use` use, also where the search asks once (r401: 15 of 66 sampled sites; the forward DFA of `a+`, `q[^;]*;`, `[^a]*a` never returns to its start state). Answers do not move; the price there is one byte compare a search. The comment and the spec row say so. No site fact `reenters` (D77): main's timing would have to show a loss at such a site first, and it asks `a+` and `q[^;]*;` on short texts.
 - WITHDRAWN (main, 2026-12-28): the owner on the timing, "It's seems so specific and unnecessary" (D246). Nothing of R-66 lands, no `lo_kind` fact either; keep lane/memfn-r66 as a record. Next for the kit: R-64 U2 and U3, after R-62.
+
+## R-64: `walk-function-default` ANSWERED (main, 2026-12-29; D240 addendum 1)
+
+- OWNER: his own idea, "what if the \"fn\" was a macro?", then "Yes" to "the step as a macro by default, and as the vector function when SIMD is on". This replaces D240 item (1) and your proposed addendum text.
+- NEED: by default the byte loop is a named, file-scope macro, and the search's statement only names it. No default artifact's machine code moves. Under a vector level the same name stands for the function, whose bodies are the vector rows and the scalar loop.
+- FACT: main's hand test, 19 patterns, `--no-captures`: macro equal to today's machine code 19 of 19 (gcc 15.2, clang 21.1, -O2 and -O3); always-inline function moved 15 (gcc) and 1 (clang). The SIMD side was not tried.
+- DONE WHEN: equal machine code over your whole census, both compilers, both optimization levels, with the function as the control that does move; a pattern that moves comes back to main. The default needs no timing then.
+- U3 is timed against TODAY'S loop, so the function's own cost is inside its verdict.
+- YOURS: names, home, whether the macro is undefined after use, how the level choice is written. Program text moves: a (B) re-pin, no abi step (D207).
+- ORDER: walk_vector.md rev 4 and its critic, review r414; then code. The hold on U2 and U3 is lifted for that.
+- NOT ASKED: why the function gained on ordinary text; that is main's plan row [WALK-GAIN].
