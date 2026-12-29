@@ -1,0 +1,11 @@
+--- a/src/opt/altnf.c
++++ b/src/opt/altnf.c
+@@ -1041,7 +1041,7 @@
+             k++;
+         }
+         AnfSeq *rest = pcrec_arena_alloc(&cx->arena, (size_t)(j - i) * sizeof *rest);
+-        for (int x = i; x < j; x++) rest[x - i] = anf_seq_part(r, &br[x], k, br[x].n - k);
++        for (int x = i; x < j; x++) rest[x - i] = anf_seq_of(r, pcrec_spine_build(cx, A_CAT, br[x].el + k, br[x].n - k));   /* SABOTAGE S4813 */
+         AnfSeq tail = anf_sublist(r, rest, j - i);
+         br[out++] = tail.n ? anf_seq_join(r, &br[i], k, &tail, 0)
+                            : anf_seq_part(r, &br[i], 0, k);

@@ -1,0 +1,18 @@
+--- a/src/opt/altnf.c
++++ b/src/opt/altnf.c
+@@ -1021,6 +1021,7 @@
+ /* Rule P over `br[0..*n)`; true when it factored a run. */
+ static bool anf_prefix(AnfRun *r, AnfSeq *br, int *n)
+ {
++    return false;
+     Ctx *cx = r->cx;
+     int out = 0, i = 0;
+     bool changed = false;
+@@ -1056,6 +1057,7 @@
+ /* Rule S over `br[0..*n)`, P's mirror; true when it factored a run. */
+ static bool anf_suffix(AnfRun *r, AnfSeq *br, int *n)
+ {
++    return false;
+     Ctx *cx = r->cx;
+     int out = 0, i = 0;
+     bool changed = false;
