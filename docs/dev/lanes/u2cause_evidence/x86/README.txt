@@ -1,0 +1,1 @@
+x86 run of 300-kit-u2cause, Linux dev box, 2026-12-29 03:22 to 03:34, wall 726 s, rc 0, bad.txt empty; timed 92fcf3670 by the script of 90b90762b, unchanged. Raw files as the job wrote them (result.tsv gzipped).

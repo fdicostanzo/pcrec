@@ -1,0 +1,84 @@
+clang-21.1.8	c0068	OLD,NEW,OLD2,NG	 freq near prose source
+clang-21.1.8	c0071	OLD,NEW,OLD2,NG	 dense freq log prose records source
+clang-21.1.8	c0124	OLD,NEW,OLD2,NG	 dense freq
+clang-21.1.8	c0126	OLD,NEW,OLD2,NG	 freq near prose source
+clang-21.1.8	c80468	OLD,NEW,OLD2,NG	 freq near
+clang-21.1.8	c80469	OLD,NEW,OLD2,NG	 freq near
+clang-21.1.8	c80490	OLD,NEW,OLD2,NG	 dense freq
+gcc-15.2.0	b0121	OLD,NEW,OLD2,NG	 freq
+gcc-15.2.0	b0367	OLD,NEW,OLD2,NG,OLDA,NEWA	 near log records
+gcc-15.2.0	c0003	OLD,NEW,OLD2,NG	 dense freq near
+gcc-15.2.0	c0004	OLD,NEW,OLD2,NG	 dense freq log near prose records source
+gcc-15.2.0	c0040	OLD,NEW,OLD2,NG	 dense freq
+gcc-15.2.0	c0042	OLD,NEW,OLD2,NG,OLDA,NEWA	 prose records source prose records source
+gcc-15.2.0	c0043	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq prose records source
+gcc-15.2.0	c0044	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq prose records source
+gcc-15.2.0	c0045	OLD,NEW,OLD2,NG,OLDA,NEWA	 near prose records source
+gcc-15.2.0	c0046	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq prose records source
+gcc-15.2.0	c0047	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq
+gcc-15.2.0	c0048	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq prose
+gcc-15.2.0	c0049	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq
+gcc-15.2.0	c0050	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq log near records
+gcc-15.2.0	c0051	OLD,NEW,OLD2,NG,OLDA,NEWA	 dense freq log records
+gcc-15.2.0	c0052	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq log near records
+gcc-15.2.0	c0069	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq prose source
+gcc-15.2.0	c0070	OLD,NEW,OLD2,NG	 freq
+gcc-15.2.0	c0082	OLD,NEW,OLD2,NG,OLDA,NEWA	 dense freq near prose records source dense freq near prose records source
+gcc-15.2.0	c0085	OLD,NEW,OLD2,NG,OLDA,NEWA	 near near near log prose records log prose records log records
+gcc-15.2.0	c0086	OLD,NEW,OLD2,NG,OLDA,NEWA	 near near dense dense
+gcc-15.2.0	c0124	OLD,NEW,OLD2,NG	 dense
+gcc-15.2.0	c0127	OLD,NEW,OLD2,NG	 near
+gcc-15.2.0	c0404	OLD,NEW,OLD2,NG	 freq near
+gcc-15.2.0	c0406	OLD,NEW,OLD2,NG	 dense
+gcc-15.2.0	c80410	OLD,NEW,OLD2,NG	 dense near
+gcc-15.2.0	c80435	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq near log
+gcc-15.2.0	c80436	OLD,NEW,OLD2,NG	 dense freq
+gcc-15.2.0	c80439	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq log near prose dense records source
+gcc-15.2.0	c80440	OLD,NEW,OLD2,NG,OLDA,NEWA	 prose source
+gcc-15.2.0	c80443	OLD,NEW,OLD2,NG,OLDA,NEWA	 prose records source
+gcc-15.2.0	c80444	OLD,NEW,OLD2,NG,OLDA,NEWA	 prose records source
+gcc-15.2.0	c80446	OLD,NEW,OLD2,NG,OLDA,NEWA	 prose records source
+gcc-15.2.0	c80447	OLD,NEW,OLD2,NG,OLDA,NEWA	 prose records source
+gcc-15.2.0	c80448	OLD,NEW,OLD2,NG,OLDA,NEWA	 log records late none
+gcc-15.2.0	c80449	OLD,NEW,OLD2,NG	 log records
+gcc-15.2.0	c80450	OLD,NEW,OLD2,NG	 log prose records source
+gcc-15.2.0	c80454	OLD,NEW,OLD2,NG,OLDA,NEWA	 log
+gcc-15.2.0	c80455	OLD,NEW,OLD2,NG,OLDA,NEWA	 log
+gcc-15.2.0	c80456	OLD,NEW,OLD2,NG,OLDA,NEWA	 log
+gcc-15.2.0	c80457	OLD,NEW,OLD2,NG	 near
+gcc-15.2.0	c80466	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq log near prose dense records
+gcc-15.2.0	c80468	OLD,NEW,OLD2,NG,OLDA,NEWA	 near
+gcc-15.2.0	c80469	OLD,NEW,OLD2,NG,OLDA,NEWA	 near
+gcc-15.2.0	c80479	OLD,NEW,OLD2,NG,OLDA,NEWA	 prose records source
+gcc-15.2.0	c80481	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq near dense log records
+gcc-15.2.0	c80482	OLD,NEW,OLD2,NG	 near freq
+gcc-15.2.0	c80490	OLD,NEW,OLD2,NG	 dense freq
+gcc-15.2.0	c80514	OLD,NEW,OLD2,NG	 near
+gcc-15.2.0	c80515	OLD,NEW,OLD2,NG	 near
+gcc-15.2.0	c80516	OLD,NEW,OLD2,NG	 near
+gcc-15.2.0	c80517	OLD,NEW,OLD2,NG	 near log prose records source
+gcc-15.2.0	c80518	OLD,NEW,OLD2,NG	 near log prose records source
+gcc-15.2.0	c80525	OLD,NEW,OLD2,NG	 near log prose records source
+gcc-15.2.0	n0527	OLD,NEW,OLD2,NG,OLDA,NEWA	 near dense
+gcc-15.2.0	n0529	OLD,NEW,OLD2,NG	 freq
+gcc-15.2.0	n0530	OLD,NEW,OLD2,NG,OLDA,NEWA	 dense freq near records log prose source
+gcc-15.2.0	n0531	OLD,NEW,OLD2,NG	 near
+gcc-15.2.0	n0533	OLD,NEW,OLD2,NG,OLDA,NEWA	 dense freq near prose records source
+gcc-15.2.0	n0536	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq near prose
+gcc-15.2.0	n0537	OLD,NEW,OLD2,NG,OLDA,NEWA	 freq near source
+gcc-15.2.0	n0538	OLD,NEW,OLD2,NG,OLDA,NEWA	 near source prose
+gcc-15.2.0	n0541	OLD,NEW,OLD2,NG	 freq near
+gcc-15.2.0	n0548	OLD,NEW,OLD2,NG	 dense freq log near
+gcc-15.2.0	n0549	OLD,NEW,OLD2,NG	 near
+gcc-15.2.0	n0550	OLD,NEW,OLD2,NG	 near records
+gcc-15.2.0	n0551	OLD,NEW,OLD2,NG,OLDA,NEWA	 dense freq near records log prose source
+gcc-15.2.0	n0561	OLD,NEW,OLD2,NG	 freq near
+gcc-15.2.0	n0562	OLD,NEW,OLD2,NG	 near
+gcc-15.2.0	n0563	OLD,NEW,OLD2,NG,OLDA,NEWA	 dense log records
+gcc-15.2.0	n0564	OLD,NEW,OLD2,NG,OLDA,NEWA	 near log
+gcc-15.2.0	n0572	OLD,NEW,OLD2,NG	 near
+gcc-15.2.0	n0573	OLD,NEW,OLD2,NG,OLDA,NEWA	 near dense
+gcc-15.2.0	n0574	OLD,NEW,OLD2,NG,OLDA,NEWA	 near prose
+gcc-15.2.0	n0575	OLD,NEW,OLD2,NG	 near
+gcc-15.2.0	n0576	OLD,NEW,OLD2,NG	 near
+gcc-15.2.0	n0577	OLD,NEW,OLD2,NG	 freq near
