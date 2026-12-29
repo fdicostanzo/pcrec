@@ -1,0 +1,24 @@
+id	u2id	form	d	tok_mac	tok_fn_a1	strict	mac_gccO2	mac_gccO3	mac_claO2	mac_claO3	fn_gccO2	fn_gccO3	fn_claO2	fn_claO3	u2_gccO2	u2_gccO3	u2_claO2	u2_claO3	pattern
+p01	n0527	cmp	0	eq	eq	ok	eq	eq	eq	eq	moved	moved	eq	eq	y	y	n	n	\d{8}
+p02	n0529	cmp	0	eq	eq	ok	eq	eq	eq	eq	moved	moved	eq	eq	y	y	n	n	([.!?])\s
+p03	n0530	cmp	0	eq	eq	ok	eq	eq	eq	eq	moved	moved	eq	eq	y	y	n	n	([[:upper:]]{2})\b
+p04	n0533	cmp	0	eq	eq	ok	eq	eq	eq	eq	moved	moved	eq	eq	y	y	n	n	\d{16}
+p05	n0534	cmp	0	eq	eq	ok	eq	eq	eq	eq	eq	eq	eq	eq	n	n	n	n	([^a-z ])
+p06	n0535	cmp	2	eq	eq	ok	eq	eq	eq	eq	moved	moved	eq	eq	y	y	n	n	[aeiou0-9_]{2}[A-Z]
+p07	n0532	tab	0	eq	eq	ok	eq	eq	eq	eq	eq	eq	eq	eq	n	n	n	n	[A-Za-z0-9]
+p08	c0068	tab	0	eq	eq	ok	eq	eq	eq	eq	eq	eq	moved	moved	n	n	y	y	\w*\b\w
+p09	c0069	cmp	0	eq	eq	ok	eq	eq	eq	eq	moved	moved	moved	moved	y	y	y	y	[a-z]*\b[0-9]
+p10	c0071	tab	0	eq	eq	ok	eq	eq	eq	eq	eq	eq	moved	moved	n	n	y	y	\W*(?<!\W)\w
+p11	c0124	cmp	0	eq	eq	ok	eq	eq	eq	eq	moved	moved	moved	moved	y	y	y	y	(?<![a-c])\d
+p12	c0406	cmp	1	eq	eq	ok	eq	eq	eq	eq	moved	moved	eq	eq	y	y	n	n	(*UCP)\w\d\w\D
+p13	c80468	cmp	0	eq	eq	ok	eq	eq	eq	eq	moved	moved	moved	moved	y	y	y	y	[a-z]*\b[0-9]
+p14	c80492	tab	0	eq	eq	ok	eq	eq	eq	eq	eq	eq	moved	moved	n	n	y	y	\b\w
+p15	c0087	tab	0	eq	eq	ok	eq	eq	eq	eq	eq	eq	eq	eq	n	n	n	n	[^\p{L}]
+p16	c0002	cmp	0	eq	eq	ok	eq	eq	eq	eq	eq	eq	eq	eq	n	n	n	n	a|b|c|d|e
+p17	n0548	cmp	1	eq	eq	ok	eq	eq	eq	eq	moved	moved	eq	eq	y	y	n	n	[ab0-9][0-9]{2}
+p18	n0553	cmp	1	eq	eq	ok	eq	eq	eq	eq	moved	moved	eq	eq	y	y	n	n	[A-Fa-f](?=[0-9])
+p19	n0604	tab	0	eq	eq	ok	eq	eq	eq	eq	eq	eq	eq	eq	n	n	n	n	[!#$%&*+/=?^]
+p20	c0084	cmp	2	eq	eq	ok	eq	eq	eq	eq	moved	moved	eq	eq	y	y	n	n	[aeiou0-9_]{2}[A-Z]
+p21	c0106	tab	0	eq	eq	ok	eq	eq	eq	eq	eq	eq	eq	eq	n	n	n	n	(*UCP)(?i)[[:lower:]]
+p22	-	SHAPE:0 walk pieces																		(?<=[!?])[a-z]{3}
+p23	-	SHAPE:0 walk pieces																		(?<=\d)[A-Z][a-z]{2}
