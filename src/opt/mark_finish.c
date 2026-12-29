@@ -47,13 +47,13 @@ static bool pd_island(Ctx *cx) { return cx->island_route; }
 static bool pd_search_limit(Ctx *cx) { return cx->job->fit.dfa_over_limit; }
 static bool pd_needs_vm(Ctx *cx) { return !cx->job->fit.dfa_but_captures; }
 
-/* Each text is shown to the user from step T2 on, so it has to be true of
+/* Each text is shown to the user (`pcrec_refuse_groups`), so it has to be true of
  * every pattern its row takes. */
 static const PatternDecline pattern_declines[] = {
     { "a program with '&'",                       pd_program },
     { "no moving group",                          pd_no_moving },
     { "the character-stepped DFA",                pd_island },
-    { "the DFA of its search is over a limit",    pd_search_limit },
+    { PCREC_FIN_NO_SEARCH,                        pd_search_limit },
     { "the pattern needs the VM for more than its groups", pd_needs_vm },
 };
 
@@ -70,7 +70,7 @@ static bool nd_erased(const Nfa *nfa) { return nfa->erased != 0; }
  * a character that can take several bytes (`(?=.)` in UTF-8), `(?!)`, `(?=a?)`. */
 static const NfaDecline nfa_declines[] = {
     { "a lookaround that is not a plain test of one byte", nd_checker },
-    { "\\G",                                      pcrec_nfa_has_gstart },
+    { "\\G needs the VM where groups move",       pcrec_nfa_has_gstart },
     { "a construct the DFA only approximates",    nd_erased },
 };
 
@@ -102,7 +102,7 @@ static void finish_body(Ctx *cx, void *arg)
     }
     pcrec_build_min_dfa(cx, f->site, &job->fnfa, &job->fdfa, job->fnfa.start);
     if (job->fdfa.overflowed) {
-        f->declined = "its machine is over a limit";
+        f->declined = "the machine that finds them is over a limit";
         return;
     }
     if (a->listed) list_finish(cx, &job->fnfa, &job->fdfa, f);
@@ -142,7 +142,22 @@ void pcrec_mark_finish_build(Ctx *cx, Ast *root, bool listed, PcrecMarkFinish *f
 
     FinishCall a = { root, f, listed };
     if (!pcrec_decline_framed(cx, &cx->job->fdfa, true, finish_body, &a))
-        f->declined = "it is over a limit";
+        f->declined = "building the machine that finds them is over a limit";
+}
+
+void pcrec_mark_finish_attach(Ctx *cx, Ast *root)
+{
+    if (cx->job->fit.chosen != ENGM_DFA || cx->job->fit.caps_verdict != CAPV_MOVING ||
+        pcrec_fact_never_matches(cx) == PF_NEVER_MACHINE)
+        return;
+    PcrecMarkFinish *f = pcrec_arena_alloc(&cx->arena, sizeof *f);
+    pcrec_mark_finish_build(cx, root, false, f);
+    if (!f->declined)
+        cx->job->finish = f;
+    else if (pcrec_is_part(cx))
+        pcrec_ctx_decline(cx, 0, "a part's moving groups have no finish: %s", f->declined);
+    else
+        pcrec_refuse_groups(cx, root, f->declined);
 }
 
 /* ---- the listing ---- */

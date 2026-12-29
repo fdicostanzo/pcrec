@@ -6,8 +6,9 @@
  * has a MARK node at each edge of a MOVING group (one the group fact leaves
  * `tracked`), and gives the position of each mark.
  *
- * Today it is built on request only (`--harness=finish-listing`) and written
- * as text; no artifact holds one. */
+ * The driver builds it where the DFA writes the artifact of a pattern whose
+ * groups move (`--engine=dfa`), and src/gen/emit_finish.c writes it as C;
+ * `--harness=finish-listing` writes it as text for any pattern. */
 #ifndef PCREC_OPT_MARK_FINISH_H
 #define PCREC_OPT_MARK_FINISH_H
 
@@ -15,7 +16,7 @@
 #include "facts/facts.h"
 #include "opt/mark_regs.h"
 
-typedef struct {
+typedef struct PcrecMarkFinish {
     const char           *declined;  /* why there is none; NULL: it is built */
     const GroupOffsets   *groups;    /* every group's fact, moving or not */
     const int            *marks;     /* by group number: 1 + its place among the
@@ -34,5 +35,9 @@ const char *pcrec_mark_finish_unserved(const GroupOffsets *go);
  * or says in `declined` why this pattern has none. `listed`: writes the machine
  * with its origins to standard error on the way, before they go. */
 void pcrec_mark_finish_build(Ctx *cx, Ast *root, bool listed, PcrecMarkFinish *f);
+
+/* Why a pattern whose search is past a limit has no finish. */
+#define PCREC_FIN_NO_SEARCH "the DFA of its search is over a limit"
+
 
 #endif

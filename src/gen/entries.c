@@ -108,11 +108,12 @@ static bool sh_comp(const PcrecEntryShape *s)       { return !s->vm && s->compou
 static bool sh_comp_b(const PcrecEntryShape *s)     { return sh_comp(s) && s->comp_b; }
 static bool sh_utf(const PcrecEntryShape *s)        { return s->utf_check; }
 static bool sh_tie(const PcrecEntryShape *s)        { return s->search_match; }
+static bool sh_tie_own(const PcrecEntryShape *s)    { return s->search_match && !s->moving; }
 static bool sh_hybrid(const PcrecEntryShape *s)     { return s->hybrid; }
 static bool sh_vars(const PcrecEntryShape *s)       { return s->vars; }
 static bool sh_cb(const PcrecEntryShape *s)         { return s->comp_b; }
 static bool sh_find(const PcrecEntryShape *s)       { return s->find; }
-static bool sh_tie_whole(const PcrecEntryShape *s)  { return s->search_match && !s->find; }
+static bool sh_tie_whole(const PcrecEntryShape *s)  { return sh_tie_own(s) && !s->find; }
 static bool sh_cb_whole(const PcrecEntryShape *s)   { return s->comp_b && !s->find; }
 static bool sh_whole(const PcrecEntryShape *s)      { return !s->find; }
 static bool sh_plain_find(const PcrecEntryShape *s) { return sh_plain_dfa(s) && s->find; }
@@ -121,6 +122,9 @@ static bool sh_retry(const PcrecEntryShape *s)      { return s->retry; }
 static bool sh_hybrid_whole(const PcrecEntryShape *s) { return s->hybrid && !s->find; }
 static bool sh_vars_whole(const PcrecEntryShape *s) { return s->vars && !s->find; }
 static bool sh_comp_find(const PcrecEntryShape *s)  { return sh_comp(s) && s->find; }
+static bool sh_moving(const PcrecEntryShape *s)     { return s->moving; }
+static bool sh_moving_whole(const PcrecEntryShape *s) { return s->moving && !s->find; }
+static bool sh_match_span(const PcrecEntryShape *s) { return s->match_span; }
 
 #define PARTS(a) a, (int)(sizeof a / sizeof *a)
 #define NOPARTS NULL, 0
@@ -131,9 +135,12 @@ static bool sh_comp_find(const PcrecEntryShape *s)  { return sh_comp(s) && s->fi
  * the src/enc/ residual templates, `pcrec_emit_main`). */
 /* [FINDALL-NEXT] where `<p>_next` is emitted, a DFA `<p>_search` is its
  * caller-position prologue over the body, `<p>__find`, which the iterator's
- * every step runs too; elsewhere it is one function, the body its own. */
+ * every step runs too; elsewhere it is one function, the body its own.
+ * [ENG-TDFA] Where groups move, that body (or the search's own) is the search
+ * for the match alone, `<p>__span`, and then the groups. */
 static const PartRef pr_dfa_search[] = {
     { PCREC_ENTRY_FIND,        sh_find,      rk_r2 },
+    { PCREC_ENTRY_SPAN,        sh_moving_whole, rk_r2 },
     /* a `rev-end` walk that can tie verifies the tie with `_match` */
     { PCREC_ENTRY_MATCH,       sh_tie_whole, rk_r0 },
     /* every caller-position prologue runs the subject check
@@ -141,10 +148,17 @@ static const PartRef pr_dfa_search[] = {
     { PCREC_ENTRY_VALID_UPTO,  sh_utf,       rk_r2 },
 };
 static const PartRef pr_dfa_find[] = {
+    { PCREC_ENTRY_SPAN,        sh_moving, rk_r2 },
     /* a `rev-end` walk that can tie verifies the tie with `_match` */
+    { PCREC_ENTRY_MATCH,       sh_tie_own, rk_r0 },
+};
+static const PartRef pr_dfa_span[] = {
     { PCREC_ENTRY_MATCH,       sh_tie,    rk_r0 },
 };
-static const PartRef pr_dfa_own[]   = { { PCREC_ENTRY_VALID_UPTO, sh_utf, rk_r2 } };
+static const PartRef pr_dfa_own[]   = {
+    { PCREC_ENTRY_VALID_UPTO, sh_utf,        rk_r2 },
+    { PCREC_ENTRY_SPAN,       sh_match_span, rk_r2 },
+};
 static const PartRef pr_to_search[] = { { PCREC_ENTRY_SEARCH, sh_always, rk_r2 } };
 static const PartRef pr_to_match[]  = { { PCREC_ENTRY_MATCH, sh_always, rk_r2 } };
 static const PartRef pr_to_caps[]   = { { PCREC_ENTRY_MATCH_CAPS, sh_always, rk_r2 } };
@@ -256,6 +270,7 @@ static const EntryRow entry_rows[] = {
     /* DFA (not a compound) */
     { PCREC_ENTRY_SEARCH,       sh_plain_dfa,  PCREC_COMB_LOCATE_FINISH, PARTS(pr_dfa_search),    EF_ENTRY },
     { PCREC_ENTRY_FIND,         sh_plain_find, PCREC_COMB_LOCATE_FINISH, PARTS(pr_dfa_find),      EF_BODY },
+    { PCREC_ENTRY_SPAN,         sh_moving,     PCREC_COMB_LOCATE_FINISH, PARTS(pr_dfa_span),      EF_BODY },
     { PCREC_ENTRY_MATCH,        sh_plain_own,  PCREC_COMB_FINISH_AT,     PARTS(pr_dfa_own),       EF_ENTRY },
     { PCREC_ENTRY_MATCH,        sh_plain_wrap, PCREC_COMB_FINISH_AT,     PARTS(pr_to_search),     EF_ENTRY },
     { PCREC_ENTRY_MATCH_CAPS,   sh_plain_own,  PCREC_COMB_FINISH_AT,     PARTS(pr_to_match),      EF_ENTRY },
@@ -333,7 +348,7 @@ static const char *const entry_names[PCREC_ENTRY_N] = {
     "search", "search_in", "match", "match_in", "match_caps", "match_caps_in",
     "next_pos", "valid_upto", "var_valid", "info", "main", "next", "next_n",
     "search_run", "match_run", "match_caps_run", "prefilter", "comp_a", "comp_b",
-    "find", "retry",
+    "find", "retry", "span",
 };
 
 const char *pcrec_entry_name(PcrecEntry e)

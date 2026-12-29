@@ -12,7 +12,8 @@ SAB_COUNT=1
 SAB_BEFORE='    pcrec_emit_dfa_success(cx, c, &(PcrecSuccess){
         .spans = "capture_spans_out", .guard = PCREC_SUCC_GUARD_BLOCK,
         .fill = PCREC_SUCC_FILL_ALWAYS, .start = "ctx->pos",
-        .end = "ctx->pos + rx_len", .ret = "rx_len", .ind = "    " });
+        .end = "ctx->pos + rx_len", .ret = "rx_len", .ind = "    ",
+        .subject = "ctx->subject", .length = "ctx->len" });
 '
 SAB_AFTER='    pcrec_sb_puts(c, "    if (capture_spans_out) { capture_spans_out[0][0] = (ptrdiff_t)ctx->pos; "
                      "capture_spans_out[0][1] = (ptrdiff_t)ctx->pos + rx_len; }\n"

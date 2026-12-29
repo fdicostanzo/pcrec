@@ -962,7 +962,8 @@ none~--max-emit-bytes=2000000~[ab]*a[ab]{13}c?d?e?f?
 none~--no-captures~(a)b
 K180ROWS
 [ "$k180n" -ge 15 ] || bad "K180: $k180n rows read, want 15"
-rf2_chk "override: a live group at no fixed place keeps the --no-captures advice" "pass --no-captures for a DFA-only artifact" "" -- -p rx --engine=dfa -o "$rf2/o.c" --pattern '(a)|b'
+rf2_chk "override: a group only the VM reports keeps the --no-captures advice" "pass --no-captures for an artifact without groups" "" -- -p rx --engine=dfa -o "$rf2/o.c" --pattern '(?:\G(a)|b)'
+rf2_chk "override: a group that moves compiles ([ENG-TDFA] T2)" "" "captures" -- -p rx --engine=dfa -o "$rf2/o.c" --pattern '(a)|b'
 rf2_chk "precedence (D67 note 1): a node-derived exclusion's text beats the captures advice" "requires the VM engine, which --engine=dfa excludes" "--no-captures" -- -p rx --features lookaround --engine=dfa -o "$rf2/o.c" --pattern '(a){0}(?<=a{65535})x'
 
 # K190 (review r232, lane u3fix; the bug's every witness, lane u3cmp's V7):

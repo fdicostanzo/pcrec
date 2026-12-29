@@ -528,8 +528,30 @@ static void emit_anchored_match_caps_def(Ctx *cx, StrBuf *c)
     pcrec_emit_dfa_success(cx, c, &(PcrecSuccess){
         .spans = "capture_spans_out", .guard = PCREC_SUCC_GUARD_BLOCK,
         .fill = PCREC_SUCC_FILL_ALWAYS, .start = "ctx->pos",
-        .end = "ctx->pos + rx_len", .ret = "rx_len", .ind = "    " });
+        .end = "ctx->pos + rx_len", .ret = "rx_len", .ind = "    ",
+        .subject = "ctx->subject", .length = "ctx->len" });
     pcrec_sb_puts(c, "}\n");
+}
+
+/* [ENG-TDFA] `<prefix>_match` where the pattern's groups move and it has no
+ * machine of its own: the search for the match alone, kept where the match is
+ * at the caller's position. It reports no group, so none is looked for. Its
+ * `_match_caps` is the anchored form's delegate, which finds them. */
+static void emit_span_match_def(Ctx *cx, StrBuf *c)
+{
+    pcrec_entry_def_storage(cx, c, PCREC_ENTRY_MATCH);
+    pcrec_sb_puts(c, "ptrdiff_t ");
+    pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);
+    pcrec_sb_puts(c, "(const rx_ctx *ctx)\n"
+        "{\n");
+    pcrec_emit_startpos_guard(cx, c, "    ", "ctx->pos", "ctx->subject", "ctx->len", true);
+    pcrec_sb_printf(c,
+        "    ptrdiff_t capture_spans[1][2] = {{0}};\n"
+        "    int found = %s__span(ctx->subject, ctx->len, ctx->pos, capture_spans);\n"
+        "    if (found < 0) return (ptrdiff_t)found;\n"
+        "    if (found != 1 || (size_t)capture_spans[0][0] != ctx->pos) return -1;\n"
+        "    return capture_spans[0][1] - capture_spans[0][0];\n"
+        "}\n", cx->opt->prefix);
 }
 
 /* `finish-at`'s ONE emitter, axis G's dispatch: `_match` or `_match_caps` by
@@ -548,10 +570,12 @@ static void comb_finish_at(Ctx *cx, StrBuf *c, const GenNames *g, PcrecEntry e,
     switch (f->form) {
     case PCREC_FIN_FILTER:
         if (caps) {
-            emit_match_caps_def(cx, c, g->upper);
+            if (cx->job->finish) emit_anchored_match_caps_def(cx, c);
+            else                 emit_match_caps_def(cx, c, g->upper);
             return;
         }
-        emit_match_def(cx, c, g->upper);
+        if (cx->job->finish) emit_span_match_def(cx, c);
+        else                 emit_match_def(cx, c, g->upper);
         break;
     case PCREC_FIN_VERIFY:
     case PCREC_FIN_NOMATCH:
@@ -630,6 +654,12 @@ static const char *find_name(Ctx *cx)
     return pcrec_sb_fragf(&cx->arena, "%s__find", cx->opt->prefix);
 }
 
+/* [ENG-TDFA] the name of the search for the match alone (entries.c's SPAN). */
+static const char *span_name(Ctx *cx)
+{
+    return pcrec_sb_fragf(&cx->arena, "%s__span", cx->opt->prefix);
+}
+
 /* Writes entry `e` through its row's combinator emitter, then, where the
  * twin rule makes the written body a static twin of an EXPORTED entry, the
  * entry itself as the forwarder to it. False where `e` is not emitted. */
@@ -664,12 +694,18 @@ static bool entry_write(Ctx *cx, const GenNames *g, PcrecEntry e,
          * entry's name and linkage. [FINDALL-NEXT] Where the iterator runs
          * the body too (the FIND row is live), the search entry's body is
          * `<p>__find`, and `<p>_search` is its prologue over that body. */
-        if (e == PCREC_ENTRY_SEARCH && pcrec_entry_emitted(cx, PCREC_ENTRY_FIND)) {
-            pcrec_emit_dfa_engine(cx, find_name(cx), PCREC_ENTRY_FIND);
-            pcrec_emit_search_wrapper(cx, c, g->searchfn);
-            return true;
+        /* [ENG-TDFA] Where groups move the body is `<p>__span`, and what would
+         * hold the body runs it and then finds them. */
+        const bool find = e == PCREC_ENTRY_SEARCH && pcrec_entry_emitted(cx, PCREC_ENTRY_FIND);
+        const char *const fn = find ? find_name(cx) : t->body;
+        const PcrecEntry at = find ? PCREC_ENTRY_FIND : e;
+        if (cx->job->finish) {
+            pcrec_emit_dfa_engine(cx, span_name(cx), PCREC_ENTRY_SPAN);
+            pcrec_emit_search_groups(cx, c, fn, at);
+        } else {
+            pcrec_emit_dfa_engine(cx, fn, at);
         }
-        pcrec_emit_dfa_engine(cx, t->body, e);
+        if (find) pcrec_emit_search_wrapper(cx, c, g->searchfn);
         return true;
     case PCREC_COMB_FIRST_NONZERO:
         if (!t->shell || e != PCREC_ENTRY_SEARCH) break;

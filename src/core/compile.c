@@ -4672,6 +4672,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;
             else parts_unsay(&cx);
         }
+        /* a compound's groups are its parts' to find, but for the retry's, which
+         * is a machine of its own */
+        if (!cx.job->comp_shell || pcrec_iter_retry_of(&cx)->needs)
+            pcrec_mark_finish_attach(&cx, root);
         if (cx.job->fit.chosen == ENGM_VM) pcrec_emit_vm(&cx, root);
         else                               pcrec_emit_dfa(&cx);
         /* [INLINE-C] stage 2 the segment block, LAST in the `.c` and after
@@ -5027,6 +5031,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             pf->degraded = fit_nseq != 0 || fit_fired != 0;
             pf->end_seeded = pf->dfa && pcrec_cand_locate_end_seeded(&cx);
             pf->ncaps = pf->dfa ? pcrec_dfa_ncaps(&cx) : (int)cx.ncap + 1;
+            pf->moving = cx.job->finish && !cx.job->comp_shell;
             pf->guarded = *pcrec_startpos_guard_text(&cx, probe, sizeof probe, "",
                                                      "p", "s", "n") != 0 ||
                           pcrec_opt_has(cx.opt, PCREC_FORCE_STARTPOS_ALIGN);

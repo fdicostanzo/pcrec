@@ -109,9 +109,8 @@ typedef struct {
      * `forces_registry` is NODE-derived, and there is NO flag that makes a
      * `\K` or an atomic pattern DFA-compilable, so advising one is a lie.
      *
-     * The defect this closes is live on the shipped compiler: `--engine=dfa
-     * '(a)\Kb'` answers "this pattern requires captures (on by default); pass
-     * --no-captures ..." — advice that does not help, because `\K` still
+     * The defect this closed: `--engine=dfa '(a)\Kb'` answered that the
+     * pattern requires captures and to pass --no-captures — advice that does not help, because `\K` still
      * forces the VM after the captures are gone. */
     bool        node_derived;
     /* [CHECKERS] r170 MEMSTRUCT-2: IS THIS ROW's WHY THE ONE WHY WALK's?
@@ -723,7 +722,7 @@ static const char *sr_vm_only(Ctx *cx, const Ast *root, unsigned char caps, Span
     *at = (SpanPlaceOf){ pcrec_hit_def(cx, h), pos };
     return what;
 }
-/* The first group in the text that the DFA cannot report. Both captures
+/* The first group in the text that is at no fixed place. The captures
  * refusals (beside an `&`, and `--engine=dfa`'s) are about it, since a group at
  * a fixed place is no reason to refuse: `(a)b&(c|a)b` points at `(c|a)`.
  * Called only where the `captures` row's verdict says a slot is tracked. */
@@ -733,6 +732,14 @@ static SpanPlaceOf first_tracked_group(Ctx *cx, const Ast *root)
     if (!h.a)
         pcrec_ctx_fail(cx, 0, "internal error: a tracked group with no node to name");
     return place_of(cx, h);
+}
+void pcrec_refuse_groups(Ctx *cx, const Ast *root, const char *why)
+{
+    const SpanPlaceOf at = first_tracked_group(cx, root);
+    pcrec_span_refuse(cx, at.def, at.at,
+                      pcrec_sb_fragf(&cx->arena, "--engine=dfa cannot report this "
+                                     "pattern's groups: %s; pass --no-captures for an "
+                                     "artifact without groups, or omit --engine=dfa", why), "");
 }
 static const char *sr_captures(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at)
 {
@@ -1833,10 +1840,16 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
     /* [ENG-TDFA] U4c THE FULL MOVE (fixcap_design.md section 4.6): groups at
      * fixed places are written from the match span, so they are no reason for
      * the VM where the caller asked for the DFA or no VM can run the pattern
-     * (an `&`, a UCP boundary in utf8). `others` holding the DFA means the
-     * captures row alone excluded it, so its `why` goes with it. */
-    if (caps_verdict == CAPV_FIXED && (others & ENGM_DFA) &&
-        (cx->opt->engine == PCREC_ENGINE_DFA || !(others & ENGM_VM))) {
+     * (an `&`, a UCP boundary in utf8). Groups that move are written by a
+     * second walk over the match, where the caller asked for the DFA and the
+     * pattern is one a VM could run: neither an `&` nor a character-stepped
+     * machine has that walk (tag_design.md section 5). `others` holding the DFA
+     * means the captures row alone excluded it, so its `why` goes with it. */
+    if ((others & ENGM_DFA) &&
+        ((caps_verdict == CAPV_FIXED &&
+          (cx->opt->engine == PCREC_ENGINE_DFA || !(others & ENGM_VM))) ||
+         (caps_verdict == CAPV_MOVING && cx->opt->engine == PCREC_ENGINE_DFA &&
+          !cx->span && (others & ENGM_VM)))) {
         mask = others;
         why = NULL;
         why_pos = 0;
@@ -1884,11 +1897,8 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
              * are gone, and D44.6's rule is that a request the pattern cannot
              * honour is REFUSED rather than answered with advice that fails. */
             if (!node_why && pcrec_capv_tracked(caps_verdict)) {
-                const SpanPlaceOf at = first_tracked_group(cx, root);
-                pcrec_span_refuse(cx, at.def, at.at,
-                         "this pattern requires captures (on by default); pass "
-                         "--no-captures for a DFA-only artifact, or omit "
-                         "--engine=dfa", "");
+                const char *no = pcrec_mark_finish_unserved(pcrec_fact_group_offsets(cx));
+                pcrec_refuse_groups(cx, root, no ? no : PCREC_FIN_NO_SEARCH);
             }
             pcrec_ctx_fail(cx, node_why ? node_why_pos : why_pos,
                      "%s requires the VM engine, which --engine=dfa excludes",

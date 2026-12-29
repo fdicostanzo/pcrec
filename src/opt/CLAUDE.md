@@ -15,7 +15,7 @@ editing here: read NOTES.md first (standing rules: soundness direction, no `defa
 - derive.c — [COMPOUND] B2 derivations: `pcrec_derive_split_q` and `pcrec_ast_crosses_attempts`.
 - dfamemo.c — [OPT-RETRY-REUSE] machine memo: `pcrec_build_min_dfa` per build-site row, memoized by content key.
 - lower_enc.c — [M5.0] encoding lowering: code-point classes to byte-sequence ASTs, one `LowerOps` row per encoding.
-- mark_finish.c / mark_finish.h — [ENG-TDFA] the finish of a pattern's moving groups: what has one (two decline tables), its NFA and machine, its text listing. On request only; no artifact holds one.
+- mark_finish.c / mark_finish.h — [ENG-TDFA] the finish of a pattern's moving groups: what has one (two decline tables), its NFA and machine, its text listing. Built where `--engine=dfa` writes such groups, and on request.
 - mark_regs.c / mark_regs.h — [ENG-TDFA] the finish's registers: from the origins of its threads to the operations of each step, the readings at the end, the loops and the early end.
 - minimize.c — DFA minimization on the shared partition primitive.
 - mrl.c — [M4.6d] width analyses (`pcrec_minw`, `pcrec_cwmax`, lookbehind widths, `pcrec_nullable`, saturating arithmetic).

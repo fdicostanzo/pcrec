@@ -529,7 +529,7 @@ declare -A REFUSAL_PATTERN=(
     # deliberately generic rather than a per-construct list, which would
     # silently exclude the next construct a future module adds under the
     # same refusal), and the captures-conflict branch D44.6/E-7 documents
-    # by name ("this pattern requires captures (on by default)" — the
+    # by name ("--engine=dfa cannot report this pattern's groups: ..." — the
     # SEPARATE branch taken when the pattern's own capture default, not a
     # VM_ONLY construct, is what forces the VM). A third documented DFA
     # limit exists in src/ir/dfa.c ("pattern too complex for the DFA
@@ -595,7 +595,7 @@ declare -A REFUSAL_PATTERN=(
     # tests/shown/long_text.rxt's `(?:^|x)[ab]*a[ab]{12}c` passes the 500,000-byte
     # emitted-CODE cap (1,372,140 B, "pattern too large: N bytes of emitted code"),
     # the same do-or-die refusal, worded as the code cap rather than the source cap.
-    ["--engine=dfa"]="bytes of emitted code (limit${REFUSAL_DELIM}requires the VM engine${REFUSAL_DELIM}requires captures (on by default)${REFUSAL_DELIM}pattern too large (NFA exceeds${REFUSAL_DELIM}pattern too complex for the DFA engine${REFUSAL_DELIM}bytes of emitted C source (limit"
+    ["--engine=dfa"]="bytes of emitted code (limit${REFUSAL_DELIM}requires the VM engine${REFUSAL_DELIM}cannot report this pattern's groups: ${REFUSAL_DELIM}pattern too large (NFA exceeds${REFUSAL_DELIM}pattern too complex for the DFA engine${REFUSAL_DELIM}bytes of emitted C source (limit"
     # K45 (2026-09-03): these two axes had NO entry at all before — every
     # REFUSED case under them was unconditionally promoted to a failure,
     # which is correct in general (tuning.md documents neither as
