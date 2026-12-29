@@ -1,0 +1,17 @@
+u2p_census at de44e34dc on Linux-x86_64: rows 1018 (population 606, bench 412: /home/pcrec/projects/pcrec-bench/bench); admitted 617; listed 381; refused 20
+TOKENS: 998 rows through gcc-15.2.0, clang-21.1.8: 1996 of 1996 equal
+FUNC control tokens against U2's NEW (the function): 0 equal, 0 differ (not read: no --u2-new)
+FUNC control tokens against U2NOW's NEW (U2's kit-written function at this tree): 617 equal, 0 differ
+VERDICT PASS at de44e34dc: Linux-x86_64 gcc-15.2.0 O2 compared 617 >= 617; NEW movers 0; reference U2NOW read 617; FUNC movers 110 >= U2NOW's 110; FUNC set == U2NOW's; bench 412 patterns
+INFO-LITERAL Linux-x86_64 gcc-15.2.0 O2: after the exclusion against U2's OLD texts (excluded 617 of 617): FUNC movers 0, U2's 0, sets equal; VACUOUS: every compared row is excluded, because every OLD text here differs from U2's (main's capture_spans store rewrite since U2's tree), so a set test over empty sets says nothing
+INFO-DRIFT Linux-x86_64 gcc-15.2.0 O2: U2NOW movers 110 vs U2's original census 110 by id: equal
+VERDICT PASS at de44e34dc: Linux-x86_64 gcc-15.2.0 O3 compared 617 >= 617; NEW movers 0; reference U2NOW read 617; FUNC movers 108 >= U2NOW's 108; FUNC set == U2NOW's; bench 412 patterns
+INFO-LITERAL Linux-x86_64 gcc-15.2.0 O3: after the exclusion against U2's OLD texts (excluded 617 of 617): FUNC movers 0, U2's 0, sets equal; VACUOUS: every compared row is excluded, because every OLD text here differs from U2's (main's capture_spans store rewrite since U2's tree), so a set test over empty sets says nothing
+INFO-DRIFT Linux-x86_64 gcc-15.2.0 O3: U2NOW movers 108 vs U2's original census 108 by id: equal
+VERDICT PASS at de44e34dc: Linux-x86_64 clang-21.1.8 O2 compared 617 >= 617; NEW movers 0; reference U2NOW read 617; FUNC movers 12 >= U2NOW's 12; FUNC set == U2NOW's; bench 412 patterns
+INFO-LITERAL Linux-x86_64 clang-21.1.8 O2: after the exclusion against U2's OLD texts (excluded 617 of 617): FUNC movers 0, U2's 0, sets equal; VACUOUS: every compared row is excluded, because every OLD text here differs from U2's (main's capture_spans store rewrite since U2's tree), so a set test over empty sets says nothing
+INFO-DRIFT Linux-x86_64 clang-21.1.8 O2: U2NOW movers 12 vs U2's original census 12 by id: equal
+VERDICT PASS at de44e34dc: Linux-x86_64 clang-21.1.8 O3 compared 617 >= 617; NEW movers 0; reference U2NOW read 617; FUNC movers 12 >= U2NOW's 12; FUNC set == U2NOW's; bench 412 patterns
+INFO-LITERAL Linux-x86_64 clang-21.1.8 O3: after the exclusion against U2's OLD texts (excluded 617 of 617): FUNC movers 0, U2's 0, sets equal; VACUOUS: every compared row is excluded, because every OLD text here differs from U2's (main's capture_spans store rewrite since U2's tree), so a set test over empty sets says nothing
+INFO-DRIFT Linux-x86_64 clang-21.1.8 O3: U2NOW movers 12 vs U2's original census 12 by id: equal
+CENSUS COMPLETE PASS cells 4 at de44e34dc
