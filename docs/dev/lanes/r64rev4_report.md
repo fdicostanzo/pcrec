@@ -4,9 +4,15 @@ Lane r64rev4 (opus), 2026-12-29, branch `lane/memfn-r64rev4`, cut from origin/ma
 
 ## Summary
 
-Rev 4 of `docs/design/memfn/walk_vector.md` answers the owner's D240 add. 1 and main's "R-64: `walk-function-default` ANSWERED" (`memfn/docs/requests.md`). By default the window search's byte walk is a file-scope macro, `#define <UP>_MF<h>_WV(<H>s, <H>n, <H>c) <the chosen search row's find text>`, and the statement only names it. Under a vector level, bracketed inserted lines redefine the same name to call the always-inline function. The new §0 states the form whole. Every sentence that put the function in the default output was found by grep and amended in place, each marked "rev 4": G3, G4, §3.1, the §3.3 table, §3.4.1-3.4.6, §3.5-§3.8, §4.1, §4.2, §4.4, §5, §6, §7, §8, §9.2-§9.4, §10 and §11. The header, revision line and changelog name rev 4.
+Rev 4 of `docs/design/memfn/walk_vector.md` answers the owner's D240 add. 1 and main's "R-64: `walk-function-default` ANSWERED" (`memfn/docs/requests.md`). By default the window search's byte walk is a file-scope macro, `#define <UP>_MF<h>_WV(<H>s, <H>n, <H>c) <the chosen search row's find text>`, and the statement only names it. Under a vector level, bracketed inserted lines redefine the same name to call the always-inline function. No default artifact's machine code moves (prototype 84 of 84 cells); the default needs no timing. Neither stop rule fired.
 
-## The choices (brief points 1-9)
+## What rev 4 changes
+
+The new §0 states the form whole. Every sentence that put the function in the default output was found by grep and amended in place, each marked "rev 4": G3, G4, §3.1, the §3.3 table, §3.4.1-3.4.6, §3.5-§3.8, §4.1, §4.2, §4.4, §5, §6, §7, §8, §9.2-§9.4, §10 and §11. U2's function in the default output is WITHDRAWN (its timing was HOLD); U2 becomes U2', the macro, built on U2's branch. §7.1's default timing is replaced by §0.4's two proofs, and U3's yardstick is today's loop. The header, revision line and changelog name rev 4.
+
+## The macro form
+
+The brief's points 1-4, 6 and 9.
 
 | point | choice | where |
 |---|---|---|
@@ -14,13 +20,26 @@ Rev 4 of `docs/design/memfn/walk_vector.md` answers the owner's D240 add. 1 and 
 | 2 hygiene | Every argument is a plain identifier, the three are distinct, they equal the parameters, none is a body-declared name, and the body holds no `#`. The check is `wrap_shape_check.py`'s argument rule. Sabotage: S5671 (arguments out of order) and S5672 (`(C)`, which only the rule can see). `mac.c` compiles under `-Wshadow -Werror` on 21 of 21 patterns. | §0.2 |
 | 3 parentheses | DROPPED, and there is no `;` at the use. The expansion is today's piece token for token. Control: with main's parentheses the tokens differ on 21 of 21 while gcc-16 -O2 code is equal on 21 of 21, so only the census could decide. | §0.3 |
 | 4 second proof | Tokens first (any host). Then a machine-code census over the u2time 606 rows plus the bench patterns: gcc and clang, -O2 and -O3, both boxes. The arms are OLD (the deny), NEW (the macro) and FUNC, the control: the redefinition with no level, which must move on at least U2's movers in each cell or the run is VOID. A NEW mover stops the unit and goes to main. No timing. | §0.4 |
-| 5 level choice | Through `formlevels.def` and `kit_walk`. At ON, bracketed whole lines are written in this order: `__body` (whose statement is the macro), the level blocks, the selector, then `#undef` and the redefinition. The same name stands for both forms. Deny: `walk-vector` (scalar layer, kept), plus `walk-vector-w16/-w32/-q16` at U3. No force row (a D77 trigger is in §8). | §0.5, §3.4 |
 | 6 writers | Kit text through `kit_out`/`kb_printf` with one format, `"#define %s(%s, %s, %s) %s\n"`; the use is `"%s(%s, %s, %s) "`. No pcrec stamp primitive, no hand-written `#define %s_` stamp. | §0.6 |
-| 7 U3 yardstick | TODAY'S loop (the default, equal in machine code), so the function's own cost is inside U3's verdict. FUNC is timed beside it as a reported arm that is never judged. §7.1's default timing is WITHDRAWN and kept as U2's record. | §7.1, §7.2 |
-| 8 readers | Listed in the "Readers" section below. | §0.7 |
 | 9 U2 kept | Kept: the slot, `ren_fn`, `fn_walk_holds` with SLOT-1, `WF_FIND_SERVES`, the plan fields, FDROUTE, `wf_srch_find`, the deny and its spec places, S5665 and S5667. Rewritten: `wf_fn_call` and `wf_fn_define`. S5666 moves to U3. The function-pair writers are removed at U2' (no caller; `-Wunused-function`) and restored at U3 from d0382ee93. The u2time population and census tool become the base of the proof. | §0.8 |
 
-## The proofs (prototype, this Mac)
+## The level choice
+
+The brief's points 5 and 7.
+
+| point | choice | where |
+|---|---|---|
+| 5 level choice | Through `formlevels.def` and `kit_walk`. At ON, bracketed whole lines are written in this order: `__body` (whose statement is the macro), the level blocks, the selector, then `#undef` and the redefinition. The same name stands for both forms. Deny: `walk-vector` (scalar layer, kept), plus `walk-vector-w16/-w32/-q16` at U3. No force row (a D77 trigger is in §8). | §0.5, §3.4 |
+| 7 U3 yardstick | TODAY'S loop (the default, equal in machine code), so the function's own cost is inside U3's verdict. FUNC is timed beside it as a reported arm that is never judged. §7.1's default timing is WITHDRAWN and kept as U2's record. | §7.1, §7.2 |
+
+The ON-side mechanism is (P) (ruling R-2): the ON text is the OFF text plus whole bracketed lines, and multi-line brackets stand for 0 SIMD-off bytes, so the accounting is exact with no sink change. It is a PROPOSED narrow C18 amendment that main rules, landing at U3 (see "For main").
+
+## The proofs
+
+- **First, tokens:** the default's `-E -P` token stream equals the deny's (today's), through gcc's and clang's preprocessors; any host.
+- **Second, machine code (main's done-when):** the census over u2time's 606 rows plus the bench patterns, gcc and clang, -O2 and -O3, both boxes; arms OLD, NEW and the FUNC control, which must move on at least U2's movers per cell or the run is VOID. A NEW mover stops the unit and goes to main. The census is the code step's; the prototype below is its forecast, with main's 19-pattern x86 hand test.
+
+## Prototype
 
 Which text each check compared against (ruling R-2):
 
@@ -53,7 +72,9 @@ Which text each check compared against (ruling R-2):
 
 **Stop rules:** neither fired. No macro artifact's machine code differs from today's on any pattern or cell, and every reader re-aims.
 
-## Readers (point 8; grep at lane/memfn-r64u2 2ec23723d = its tip's code, and main 3a139fb2d)
+## Readers re-aimed
+
+Point 8. Grep at lane/memfn-r64u2 2ec23723d (its tip 90b90762b has the same code) and at main 3a139fb2d.
 
 - **Sabotage rows whose `SAB_BEFORE` quotes the walk's inline text writer: 2** (S5751 and S5752, on B-walk-table's writer). Their anchors do not move. The count for `wf_b_walk`'s writer is 0.
 - **U2's three rows, whose REACH reads the walk's artifact text: 3.**
