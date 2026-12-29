@@ -1,10 +1,10 @@
 ok 	ON	the expected win: every pattern at about half	7
-ok 	STAYS	a loss: the middle at 1.10	4: dense middle 1.10 over 0.80; 4: record middle 1.10 over 0.80; 4: sparse middle 1.10 over 0.80; 4: long4K mi
-ok 	STAYS	a gain too small for a group with many moving groups (0.88)	4: dense middle 0.88 over 0.80; 4: record middle 0.88 over 0.80; 4: sparse middle 0.88 over 0.80; 4: long4K mi
+ok 	STAYS	a loss: the middle at 1.10	4: dense middle 1.100 over 0.80; 4: record middle 1.100 over 0.80; 4: sparse middle 1.100 over 1.00; 4: long4K
+ok 	STAYS	a gain too small for a group with many moving groups (0.88)	4: dense middle 0.880 over 0.80; 4: record middle 0.880 over 0.80; 4: long4K middle 0.880 over 0.80; 4: long64
 ok 	ON	the same 0.88 with fewer than four	7
 ok 	UNDECIDED	a false null: TODAY against itself reads 3 % apart in every regime	5: dense, record, sparse, none, long4K, long64K, separators
 ok 	UNDECIDED	one noisy regime (null 9 %), all else a win	5: sparse
-ok 	STAYS	the same, but another regime is a decided loss	4: dense middle 1.10 over 0.80
+ok 	STAYS	the same, but another regime is a decided loss	4: dense middle 1.100 over 0.80
 ok 	REPORTED	a group of one pattern, a win	2: 1 patterns
 ok 	REPORTED	a group of two, one of them slow	2: 2 patterns
 ok 	HIS	one pattern 1.10 on one regime, again in the re-run	6: p3, dense 1.10
@@ -15,5 +15,9 @@ ok 	ON	today gives up on one text, the DFA answers	7; today gave up, a win of it
 ok 	RED	the DFA gives up, or an answer differs	1: p3, long64K
 ok 	ON	two of twenty too large, so they stay as they are	7
 ok 	HIS	eight of twenty too large	3: 8 of 20 patterns decline on size
+ok 	ON	only the rare regime (one match in 4 KB) over 0.80, under 1.00	7
+ok 	STAYS	only the rare regime at 1.02	4: sparse middle 1.020 over 1.00
 -	HIS	the large patterns: counts as they are	6: comma-12, only commas 4K, separators 1.22; 6: comma-12, only commas 64K, separators 1.23; 6: words \W 12 64K, long64K 1.07; today gave up, a win of its own: email-loops, long 4K, long4K; today gave up, a win of its own: log-dots, long agent 64K, long64K; today gave up, a win of its own: email-loops, long 64K, long64K
+  middles	dense 0.378 (21) record 0.377 (21) sparse 0.823 (20) none 0.999 (18) long4K 0.455 (9) separators 1.220 (2) long64K 0.760 (8)
 -	HIS	the large patterns: a third of each gain given back	6: comma-12, only commas 4K, separators 1.22; 6: comma-12, only commas 64K, separators 1.23; 6: words \W 12 64K, long64K 1.07; today gave up, a win of its own: email-loops, long 4K, long4K; today gave up, a win of its own: log-dots, long agent 64K, long64K; today gave up, a win of its own: email-loops, long 64K, long64K
+  middles	dense 0.585 (21) record 0.585 (21) sparse 0.882 (20) none 0.999 (18) long4K 0.637 (9) separators 1.220 (2) long64K 0.840 (8)

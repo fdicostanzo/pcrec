@@ -6,4 +6,4 @@ emitted C, family: patterns 693 (left out 0, refused by libpcre2 0), with the ta
 emitted C, page seed 51: patterns 1500 (left out 0, refused by libpcre2 0), with the table form too 1500, with a wrong answer 0 | clean ones: subjects 2250000 matches 6057293 retries 740309 groups set 8064424
 emitted C, anchored seed 52: patterns 1500 (left out 1, refused by libpcre2 0), with the table form too 1421, with a wrong answer 0 | clean ones: subjects 2519819 matches 13336942 retries 1817645 groups set 20035034
 emitted C, utf8 seed 53: patterns 500 (left out 0, refused by libpcre2 0), with the table form too 480, with a wrong answer 0 | clean ones: subjects 840500 matches 4169328 retries 500114 groups set 6714349
-emitted C, pop: patterns 375 (left out 14, refused by libpcre2 3), with the table form too 352, with a wrong answer 0 | clean ones: subjects 2152729 matches 3715109 retries 348301 groups set 4174273
+emitted C, pop: patterns 375 (left out 17, refused by libpcre2 3), with the table form too 349, with a wrong answer 0 | clean ones: subjects 2133055 matches 3663140 retries 333307 groups set 4040347

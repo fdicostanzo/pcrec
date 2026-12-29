@@ -27,10 +27,10 @@ userpass	102	102	102	102	102	102	3	2	102	102
 log-dots-lazy	28	22	56	56	28	56	9	2	58	58
 words-16	32	32	33	33	32	33	30	1	35	35
 dots-any-8	9	9	9	9	9	9	28	7	9	9
-left out (outside the parser, too big, over 100 s) pop 18
-pop 357 | raw equal with and without 357 | merged: same 337 median 1.00 p90 1.00 worst [(5.5, 11, 2, '(?:a|()|b){8,}?c'), (9.5, 19, 2, '(?:a|()|b){16,}?c'), (10.0, 20, 2, '(?:a|()|b){17,}?c')] sum 13099 against 11161
-  retry start: patterns with more raw states 67 sum 14773 against 14692 | registers: none 134 median 1 p90 4 max 16 | widest step 16
-  pcrec's rule with the views split by marks: patterns with more states 2 of 357 sum 14804 against 14802 worst [(1.0, 4096, 4096, '((a)|ab){0,2047}c'), (1.1, 10, 11, '(?:bx|by|(b)*|b[xy])(?:y|$)'), (2.0, 1, 2, '(\\z)*')]
+left out (outside the parser, too big, over 100 s) pop 21
+pop 354 | raw equal with and without 354 | merged: same 334 median 1.00 p90 1.00 worst [(5.5, 11, 2, '(?:a|()|b){8,}?c'), (9.5, 19, 2, '(?:a|()|b){16,}?c'), (10.0, 20, 2, '(?:a|()|b){17,}?c')] sum 13096 against 11158
+  retry start: patterns with more raw states 64 sum 14758 against 14686 | registers: none 131 median 1 p90 4 max 16 | widest step 16
+  pcrec's rule with the views split by marks: patterns with more states 2 of 354 sum 14798 against 14796 worst [(1.0, 4096, 4096, '((a)|ab){0,2047}c'), (1.1, 10, 11, '(?:bx|by|(b)*|b[xy])(?:y|$)'), (2.0, 1, 2, '(\\z)*')]
 left out (outside the parser, too big, over 100 s) anchored 1
 anchored 2999 | raw equal with and without 2999 | merged: same 2781 median 1.00 p90 1.00 worst [(4.551282051282051, 355, 78, '(((?:(b){1,2}?|(\\n){1,3})){3}){0,3}? a$'), (4.75, 19, 4, '(?: |(\\n|(?:(()){1,2}?){2,}))((?:(b(?i:a)[ab]){0,2}){3})+'), (8.0, 8, 1, '(((?:$([^a])([ab])+?|(\\n)\\W [a-c])|((?:((?s:.))|(.)))))*')] sum 18282 against 16501
   retry start: patterns with more raw states 1125 sum 21787 against 19607 | registers: none 1948 median 0 p90 4 max 21 | widest step 21
