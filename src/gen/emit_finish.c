@@ -43,11 +43,25 @@ typedef struct {
     uint8_t               *queued;   /* by state */
     uint8_t               *used;     /* by register: something reads it */
     int                   *out, nout; /* the readings written, in label order */
+    uint8_t               *said;     /* by reading: it is in `out` */
+    uint8_t                bytes[256];   /* the bytes, by class: class c has */
+    int                    first[257];   /* [first[c], first[c + 1]) */
     bool                   lost;     /* a trap was jumped to */
     const char            *cls;      /* the class table, once asked for */
 } Fin;
 
 /* ---- tests of a byte ---- */
+
+/* Lists the bytes of each class (`bytes`, `first`). */
+static void list_bytes(Fin *w)
+{
+    const uint8_t *cls = w->d->clsmap;
+    int at[256];
+    for (int b = 0; b < 256; b++) w->first[cls[b] + 1]++;
+    for (int c = 0; c < 256; c++) w->first[c + 1] += w->first[c];
+    memcpy(at, w->first, sizeof at);
+    for (int b = 0; b < 256; b++) w->bytes[at[cls[b]]++] = (uint8_t)b;
+}
 
 /* The fewest intervals that hold every byte of `yes` and none of `no`. */
 static int intervals(const uint8_t *yes, const uint8_t *no, PcrecCpRange *iv)
@@ -184,14 +198,15 @@ static const char *reading_label(Fin *w, int v)
         w->lost = true;
         return "lost";
     }
-    int i = 0;
-    while (i < w->nout && w->out[i] != v) i++;
-    if (i == w->nout) w->out[w->nout++] = v;
+    if (!w->said[v]) {
+        w->said[v] = 1;
+        w->out[w->nout++] = v;
+    }
     return pcrec_sb_fragf(&w->cx->arena, "end%d", v);
 }
 
-/* Adds `bytes` to the move to `to` by `list` among `m[0..*n)`. */
-static void add_move(Move *m, int *n, int to, int list, const uint8_t *cls, int c)
+/* Adds the bytes of class `c` to the move to `to` by `list` among `m[0..*n)`. */
+static void add_move(const Fin *w, Move *m, int *n, int to, int list, int c)
 {
     int i = 0;
     while (i < *n && (m[i].to != to || m[i].list != list)) i++;
@@ -201,15 +216,18 @@ static void add_move(Move *m, int *n, int to, int list, const uint8_t *cls, int 
         m[i].list = list;
         ++*n;
     }
-    for (int b = 0; b < 256; b++)
-        if (cls[b] == c) {
-            m[i].in[b] = 1;
-            m[i].nbyte++;
-        }
+    for (int k = w->first[c]; k < w->first[c + 1]; k++) m[i].in[w->bytes[k]] = 1;
+    m[i].nbyte += w->first[c + 1] - w->first[c];
 }
 
-/* Writes how the walk goes on by `m`: its list, then the jump. A state's move
- * (`step`) or a reading's label is in `label`. */
+/* Marks the bytes of class `c` in `set`. */
+static void add_class(const Fin *w, uint8_t *set, int c)
+{
+    for (int k = w->first[c]; k < w->first[c + 1]; k++) set[w->bytes[k]] = 1;
+}
+
+/* Writes how the walk goes on by `m`: its list, then the jump to its state; or,
+ * where `ends`, the jump to the reading it names. */
 static void write_jump(Fin *w, const Move *m, bool ends, const char *ind)
 {
     if (ends) {
@@ -242,13 +260,9 @@ static void write_moves(Fin *w, Move *m, int n, const char *at, bool step, bool 
                         step ? "++" : "");
         for (int i = 0; i < n; i++) {
             if (i == most) continue;
-            uint8_t seen[256] = { 0 };
             pcrec_sb_puts(w->b, ind);
-            for (int b = 0; b < 256; b++)
-                if (m[i].in[b] && !seen[w->d->clsmap[b]]) {
-                    seen[w->d->clsmap[b]] = 1;
-                    pcrec_sb_printf(w->b, "case %d: ", w->d->clsmap[b]);
-                }
+            for (int c = 0; c < w->d->ncls; c++)
+                if (m[i].in[w->bytes[w->first[c]]]) pcrec_sb_printf(w->b, "case %d: ", c);
             pcrec_sb_puts(w->b, "\n");
             write_jump(w, &m[i], ends, in);
         }
@@ -288,7 +302,7 @@ static void write_end(Fin *w, int s, const char *ind)
     int n = 0;
     for (int c = 0; c < d->ncls; c++) {
         const int v = c == nl && read[c] < 0 ? last : read[c];
-        if (v >= 0) add_move(m, &n, v, -1, d->clsmap, c);
+        if (v >= 0) add_move(w, m, &n, v, -1, c);
     }
     if (n) write_moves(w, m, n, "at", false, true, ind);
     else   pcrec_sb_printf(w->b, "%sgoto %s;\n", ind, reading_label(w, -1));
@@ -319,14 +333,14 @@ static void write_state(Fin *w, int s)
     for (int c = 0; c < d->ncls; c++) {
         if (r->loop[s] >= 0 && in[c]) {
             loops = true;
-            for (int b = 0; b < 256; b++) stay[b] |= d->clsmap[b] == c;
+            add_class(w, stay, c);
             continue;
         }
         const int from = c == nl && t->tr[c] < 0 ? d->ncls : c;
         if (t->tr[from] < 0) continue;
         const int l = pcrec_dfa_step_op(t, from);
-        add_move(m, &n, t->tr[from], writes(w, l) ? l : 0, d->clsmap, c);
-        for (int b = 0; b < 256; b++) leave[b] |= d->clsmap[b] == c;
+        add_move(w, m, &n, t->tr[from], writes(w, l) ? l : 0, c);
+        add_class(w, leave, c);
     }
     if (loops) {
         const bool ops = writes(w, r->loop[s]);
@@ -369,11 +383,11 @@ static void write_start(Fin *w, int fam, const char *ind)
     const Dfa *d = w->d;
     const int *start = d->org->start[fam], *op = w->f->regs.startop[fam];
     Move *m = pcrec_scope_malloc(w->sc, (size_t)(d->natoms + 1) * sizeof *m);
-    uint8_t atom[256];
     int n = 0;
-    for (int b = 0; b < 256; b++) atom[b] = d->catom[d->clsmap[b]];
-    for (int k = 1; k <= d->natoms; k++)
-        if (start[k] >= 0) add_move(m, &n, start[k], op[k], atom, k - 1);
+    for (int c = 0; c < d->ncls; c++) {
+        const int k = 1 + d->catom[c];
+        if (start[k] >= 0) add_move(w, m, &n, start[k], op[k], c);
+    }
     if (start[0] >= 0) {
         const Move none = { .to = start[0], .list = op[0] };
         bool same = n == 1 && m[0].to == none.to && m[0].list == none.list;
@@ -442,13 +456,29 @@ static void find_used(Fin *w, int first, int last)
     }
 #undef READS
 #undef REACH
-    for (bool more = true; more;) {     /* a register is marked once */
-        more = false;
-        for (int l = 0; l < r->nlist; l++)
-            for (int i = r->opoff[l]; list[l] && i < r->opoff[l + 1]; i += PCREC_MO_CELLS)
-                if (r->op[i + 1] == PCREC_MO_REG && w->used[r->op[i]] && !w->used[r->op[i + 2]])
-                    w->used[r->op[i + 2]] = 1, more = true;
-    }
+    /* and what is copied into one of those: the copies by the register they
+     * write, each looked at once */
+    int *by = pcrec_scope_calloc(w->sc, (size_t)r->nreg + 3, sizeof *by), ncopy = 0;
+    for (int l = 0; l < r->nlist; l++)
+        for (int i = r->opoff[l]; list[l] && i < r->opoff[l + 1]; i += PCREC_MO_CELLS)
+            if (r->op[i + 1] == PCREC_MO_REG) by[r->op[i] + 2]++, ncopy++;
+    for (int i = 2; i < r->nreg + 3; i++) by[i] += by[i - 1];
+    int *from = pcrec_scope_malloc(w->sc, (size_t)(ncopy + 1) * sizeof *from);
+    for (int l = 0; l < r->nlist; l++)
+        for (int i = r->opoff[l]; list[l] && i < r->opoff[l + 1]; i += PCREC_MO_CELLS)
+            if (r->op[i + 1] == PCREC_MO_REG) from[by[r->op[i] + 1]++] = r->op[i + 2];
+    int *todo = pcrec_scope_malloc(w->sc, (size_t)(r->nreg + 1) * sizeof *todo), n = 0;
+    for (int i = 0; i <= r->nreg; i++)
+        if (w->used[i]) todo[n++] = i;
+    for (int i = 0; i < n; i++)
+        for (int k = by[todo[i]]; k < by[todo[i] + 1]; k++)
+            if (!w->used[from[k]]) {
+                w->used[from[k]] = 1;
+                todo[n++] = from[k];
+            }
+    pcrec_scope_free(w->sc, todo);
+    pcrec_scope_free(w->sc, from);
+    pcrec_scope_free(w->sc, by);
     pcrec_scope_free(w->sc, q);
     pcrec_scope_free(w->sc, seen);
     pcrec_scope_free(w->sc, list);
@@ -492,6 +522,8 @@ void pcrec_emit_finish(Ctx *cx, StrBuf *c)
     w.queued = pcrec_scope_calloc(&sc, (size_t)d->n, 1);
     w.used = pcrec_scope_calloc(&sc, (size_t)f->regs.nreg + 1, 1);
     w.out = pcrec_scope_malloc(&sc, (size_t)(f->regs.nreading + 1) * sizeof(int));
+    w.said = pcrec_scope_calloc(&sc, (size_t)f->regs.nreading + 1, 1);
+    list_bytes(&w);
     find_used(&w, first, last);
 
     if (retry) {
