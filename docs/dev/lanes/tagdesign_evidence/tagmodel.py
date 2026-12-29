@@ -7,8 +7,7 @@ PLANT=drop|late|nocopy|order: writes left out | one byte late | copies left out 
 usage: tagmodel.py size FLAGS PATTERN     states, registers, operations"""
 import os,sys,time
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,os.path.join(H,'..','tagcensus_evidence'))
-PLANT=os.environ.get('PLANT','');os.environ['PLANT']=''
-import gen
+PLANT=os.environ.get('PLANT','');os.environ['PLANT']='';import gen;os.environ['PLANT']=PLANT      # gen.py has a plant of its own; put back, worker processes import this again
 from gen import tdfa,EP,No
 CAP=int(os.environ.get('CAP','32000'));RAWCAP=int(os.environ.get('RAWCAP','60000'))
 IDENT=os.environ.get('IDENT','thread');NL=frozenset([10])

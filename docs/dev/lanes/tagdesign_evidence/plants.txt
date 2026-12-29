@@ -1,0 +1,17 @@
+PLANT=drop big: TOTAL patterns 28 skipped 0 refused by libpcre2 itself 0 with a wrong answer 28 | clean ones: subjects 0 matches 0 groups set 0
+PLANT=drop cases: TOTAL patterns 70 skipped 0 refused by libpcre2 itself 0 with a wrong answer 28 | clean ones: subjects 246322 matches 755855 groups set 986804
+  a plant it should feel, still right: anchor-1  states=3 regs=1 copies=0
+PLANT=late big: TOTAL patterns 28 skipped 0 refused by libpcre2 itself 0 with a wrong answer 28 | clean ones: subjects 0 matches 0 groups set 0
+PLANT=late cases: TOTAL patterns 70 skipped 0 refused by libpcre2 itself 0 with a wrong answer 28 | clean ones: subjects 246322 matches 755855 groups set 986804
+  a plant it should feel, still right: anchor-1  states=3 regs=1 copies=0
+PLANT=nocopy big: TOTAL patterns 28 skipped 0 refused by libpcre2 itself 0 with a wrong answer 12 | clean ones: subjects 50940 matches 235610 groups set 511075
+PLANT=nocopy cases: TOTAL patterns 70 skipped 0 refused by libpcre2 itself 0 with a wrong answer 0 | clean ones: subjects 411675 matches 1189535 groups set 1325759
+PLANT=order big: TOTAL patterns 28 skipped 0 refused by libpcre2 itself 0 with a wrong answer 7 | clean ones: subjects 66950 matches 263298 groups set 596248
+  a plant it should feel, still right: uri-rfc3986  states=10 regs=14 copies=9
+  a plant it should feel, still right: semver  states=19 regs=7 copies=4
+  a plant it should feel, still right: syslog  states=26 regs=8 copies=1
+  a plant it should feel, still right: kv-quoted  states=9 regs=5 copies=4
+  a plant it should feel, still right: py-trace  states=34 regs=3 copies=11
+  a plant it should feel, still right: iso8601-moment  states=40 regs=6 copies=4
+  a plant it should feel, still right: dots-any-8  states=9 regs=28 copies=98
+PLANT=order cases: TOTAL patterns 70 skipped 0 refused by libpcre2 itself 0 with a wrong answer 0 | clean ones: subjects 411675 matches 1189535 groups set 1325759

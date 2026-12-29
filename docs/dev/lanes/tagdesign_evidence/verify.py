@@ -56,13 +56,14 @@ def jobs(k):
         lit=(list(al.encode() if isinstance(al,str) else al) if al else lit);ex=[32,48,10,120]
         s+=[bytes(r.choice(lit+(ex if i%3==0 else [])) for _ in range(r.randint(0,20))) for i in range(3000)];yield n,f,p,u,s
 if __name__=='__main__':
-    k=sys.argv[1];n=bad=skip=0;tot=[0,0,0]
+    k=sys.argv[1];n=bad=skip=ref=0;tot=[0,0,0]
     with Pool(int(os.environ.get('J','2'))) as P:
         for name,pat,res,fx in P.imap(one,jobs(k)):
             n+=1;l=res.splitlines()[-1]
             if fx is None:skip+=1
+            elif l.startswith('refused'):ref+=1
             elif not l.startswith('subjects') or any(int(x)for x in[l.split()[i+1] for i,q in enumerate(l.split()) if q.endswith('-bad')]):bad+=1
             else:
                 q=l.split();tot[0]+=int(q[1]);tot[1]+=int(q[3]);tot[2]+=int(q[5])
             print(name,pat.decode('latin-1')[:120].replace('\n','\\n'),res.replace('\n',' | '),'' if fx is None else 'states=%(states)d regs=%(regs)d copies=%(copies)d'%fx,sep='\t');sys.stdout.flush()
-    print('TOTAL patterns',n,'skipped',skip,'with a wrong answer',bad,'| clean ones: subjects %d matches %d groups set %d'%tuple(tot))
+    print('TOTAL patterns',n,'skipped',skip,'refused by libpcre2 itself',ref,'with a wrong answer',bad,'| clean ones: subjects %d matches %d groups set %d'%tuple(tot))
