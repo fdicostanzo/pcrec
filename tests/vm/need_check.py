@@ -227,7 +227,8 @@ def batch(args):
                     % (n, n, ''.join(cstr(t) + ', ' for t in tx)))
         f.write('#define NEED_UNITS ' + ' '.join('NEED_UNIT(%s, %s)' % (n, n.upper()) for n, tx in units) + '\n')
     exe = os.path.join(d, 't')
-    r = subprocess.run([TIMEOUT, '900', CC, '-O0', '-w', '-std=gnu11', *GENCFLAGS, '-I', d, '-o', exe, DRIVER, *srcs],
+    # -O0 after GENCFLAGS: a sanitizer run's own -O1 won, and one 533 KB matcher took the 900 s (2026-12-29)
+    r = subprocess.run([TIMEOUT, '900', CC, '-w', '-std=gnu11', *GENCFLAGS, '-O0', '-I', d, '-o', exe, DRIVER, *srcs],
                        capture_output=True, text=True)
     if r.returncode:
         return rows, 'FAILED batch %d does not build: %s' % (no, r.stderr[:300])

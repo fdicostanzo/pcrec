@@ -431,6 +431,14 @@
 #     unsigned, read in the emitted text, in -Wconversion and in gcc's machine
 #     code. Its own arm because a joined store is only slow: no answer shows it.
 #     Registered before S5790.
+#   finish — added 2026-12-29 ([ENG-TDFA], lane tagt1); runs
+#     tests/captures/run_finish.sh on its NAMED patterns, the declined ones and the
+#     comma fields alone (POPS): the finish of moving groups, walked from its
+#     listing against libpcre2. Its own arm because no artifact holds a finish;
+#     its named patterns alone, so that no row rests on a random one. The rows'
+#     REACH lines prove that the named pattern has a finish, no more: that the
+#     changed line runs is what the red answer shows.
+#     Registered before S5850.
 #   nomatchcaps — added 2026-09-30 (K78, lane k78); runs
 #     tests/codegen/run_nomatch_caps.sh: every entry that takes a caps array,
 #     on a sentinel-filled array, must leave it untouched on every
@@ -4042,6 +4050,15 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/spanstore.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/spanstore.log" | grep -oE '[0-9]+')"
                 score_arm "$work/spanstore.log" "$f" "spanstore:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            finish)
+                # [ENG-TDFA] tests/captures/run_finish.sh -- see the
+                # vocabulary entry above.
+                PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" POPS="named declined fields" \
+                    "${ARMT[@]}" bash "$tree/tests/captures/run_finish.sh" > "$work/finish.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/finish.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/finish.log" | grep -oE '[0-9]+')"
+                score_arm "$work/finish.log" "$f" "finish:${f:-ERR}fail/${p:-?}pass"
                 ;;
             nomatchcaps)
                 # K78 tests/codegen/run_nomatch_caps.sh — see the vocabulary

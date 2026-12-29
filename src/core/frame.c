@@ -17,7 +17,7 @@
  * A SAVE/RESTORE PAIR AROUND CODE THAT A RESUMING LANDING CAN REACH IS A ROW
  * (r163 R-6), whose mark is the saved value: the pair's own restore stays
  * the normal exit, the row is the jump's. The resuming landings are two: a
- * DECLINE frame (`decline_framed`, src/ir/dfa.c, around either body an
+ * DECLINE frame (`pcrec_decline_framed`, src/ir/dfa.c, around either body an
  * optional build runs) and the FAIL
  * frame `--emit-facts` arms PER FORCED ASK (src/facts/facts.c, r163 R-7);
  * every other landing tears its attempt down. Because a frame is armed
@@ -71,12 +71,17 @@ typedef struct {
  *
  * THE PRECONDITION, AND WHY IT HOLDS (r160 F-14, r163 R-1). Releasing is
  * safe only if nothing that outlives the declined build points above the
- * mark. The one DECLINE frame is `decline_framed`'s (src/ir/dfa.c), armed
- * for an OPTIONAL machine around either of the TWO bodies its two callers
+ * mark. The one DECLINE frame is `pcrec_decline_framed`'s (src/ir/dfa.c), armed
+ * for an OPTIONAL machine around the first TWO bodies its callers
  * run (r161 IDENTITY-1, r165 R-1): `build_dfa_body` (`pcrec_build_dfa`) and
  * the NFA's priming walk `prime_walk_body` (`pcrec_prime_walk`, which runs
- * under its HOST machine's frame). The claim is about both bodies; a third
- * caller of `decline_framed` is a third body this paragraph must name:
+ * under its HOST machine's frame). The claim below is about both. [ENG-TDFA]
+ * THE THIRD BODY is a finish whole, `finish_body` (src/opt/mark_finish.c): its NFA,
+ * its machine (whose own frame nests in this one) and its slot analysis. It
+ * writes `Job.fnfa`, `Job.fdfa` and the caller's record alone, all three
+ * unread after a decline; every fact it needs is asked before the arm; its
+ * scopes are the `arena-scopes` row's. A fourth caller of
+ * `pcrec_decline_framed` is a fourth body this paragraph must name:
  *   (1) WRITERS. Between the arm and any `dfa_decline` a body stores its
  *       arena results only into its own locals and arena objects above the
  *       mark: the machine build into `*d`; the priming walk into its table
@@ -90,7 +95,7 @@ typedef struct {
  *       and builds before any machine, so it arms no frame at all). Neither body opens a scope, hold or scratch StrBuf, asks a
  *       fact or touches a memo: the memo lookup precedes the arm and the
  *       store follows the overflowed return (src/opt/dfamemo.c). No optional
- *       build nests in another.
+ *       build nests in another, but for a finish's machine in its finish.
  *   (2) CHECKERS. A host's checker machines (`nfa->chks[i].m`, arena) are
  *       built by `pcrec_build_min_dfa` BEFORE the host's arm, below the mark.
  *   (3) READERS. After the landing only the declined `d` held above-mark

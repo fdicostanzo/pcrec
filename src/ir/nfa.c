@@ -81,6 +81,13 @@ typedef struct {
     bool optional;
 } NB;
 
+/* [ENG-TDFA] Does group node `a` keep its marks in this build (`NfaLower.marks`)?
+ * Never inside a spliced call's copy, whose groups are not the caller's. */
+static bool cap_marked(const NB *b, const Ast *a)
+{
+    return b->lower->marks && b->splice_depth == 0 && b->lower->marks[a->u.cap.no];
+}
+
 /* [M4.5b] A_CAP IS INVISIBLE HERE, and that is load-bearing in two places at
  * once (engine_m4.md §6.1 and §5.4).
  *
@@ -101,14 +108,20 @@ typedef struct {
  * the A_CAT/A_ALT spine flattening (whose `->l`/`->r` children can each be an
  * A_CAP). Missing one does not miscompile — the fallback is compile_ast's own
  * entry deref — but it does perturb trie ELIGIBILITY, which would show up as a
- * §5.4 byte-identity gate failure rather than as a wrong answer. */
+ * §5.4 byte-identity gate failure rather than as a wrong answer.
+ *
+ * [ENG-TDFA] The one build it stops at an `A_CAP` in is a finish's, at a group
+ * with marks (`cap_marked`). A branch or a sequence element that is such a group
+ * is then an ordinary node of its own: the spines do not flatten through it,
+ * and `trie_key` finds a leaf that is no class and leaves the branch out of
+ * the trie, whose shared prefix would give two branches one mark. */
 static const Ast *ast_bare(const NB *b, const Ast *a)
 {
     for (;;) {
         /* [UCP] U3 an island build keeps the wide class: it IS the
          * character-level edge, and its byte child is the all-byte form. */
         if (b->island) {
-            if (a->k != A_CAP) return a;
+            if (a->k != A_CAP || cap_marked(b, a)) return a;
             a = a->l;
             continue;
         }
@@ -117,7 +130,7 @@ static const Ast *ast_bare(const NB *b, const Ast *a)
          * unrolls INTO the spine and the machine is state-for-state what it
          * was before the kind existed. */
         a = pcrec_ast_seethru(a);
-        if (a->k != A_CAP) return a;
+        if (a->k != A_CAP || cap_marked(b, a)) return a;
         a = a->l;
     }
 }
@@ -238,8 +251,15 @@ static Frag frag_single(NB *b, NKind k)
     return f;
 }
 
-/* X* : split(preferred: body | exit); body loops back to split */
-static Frag frag_star(NB *b, const Ast *sub, bool greedy)
+/* X* : split(preferred: body | exit); body loops back to split.
+ *
+ * [ENG-TDFA] `once` (a finish's NFA only): X+ over ONE body. The walk enters
+ * the body first, through an epsilon that OPENS the loop (`NState.opens`), so
+ * an empty first pass ends the loop as any empty pass does. That is PCRE2's
+ * rule for the last required pass (src/gen/emit_vm.c has the VM's). X then X*
+ * accepts the same text but goes on after such a pass, and its groups differ:
+ * in `(?:()|a)+?b` on "ab" the empty branch would keep the group. */
+static Frag frag_star(NB *b, const Ast *sub, bool greedy, bool once)
 {
     int s = nst(b, N_SPLIT);
     Frag body = compile_ast(b, sub);
@@ -254,6 +274,11 @@ static Frag frag_star(NB *b, const Ast *sub, bool greedy)
     } else {
         nfa->st[s].t2 = body.start;
         patch_push(b, &f.out, s * 2);
+    }
+    if (once) {
+        f.start = nst(b, N_EPS);
+        nfa->st[f.start].opens = s + 1;
+        nfa->st[f.start].t1 = body.start;
     }
     return f;
 }
@@ -648,7 +673,7 @@ static Frag frag_row(NB *b, const Ast *a)
             unsigned char all[32];
             memset(all, 0xff, sizeof all);
             Ast *any = pcrec_ast_class_from_bits(b->cx, all, false);
-            return frag_star(b, any, true);
+            return frag_star(b, any, true, false);
         }
     case KTEXT_OWN:
         break;
@@ -768,13 +793,15 @@ static PCREC_OWN_FRAME Frag nfa_rep(NB *b, const Ast *a)
     }
     if (rmin == 0 && rmax == 0) return frag_single(b, N_EPS);
 
+    /* a finish's unlimited repeat: the last required pass is the loop's first */
+    const bool once = b->lower->marks && rmax < 0 && rmin > 0;
     Frag f = { -1, {0} };
-    for (int i = 0; i < rmin; i++) {
+    for (int i = 0; i < rmin - once; i++) {
         Frag c = compile_ast(b, a->l);
         f = (f.start < 0) ? c : frag_cat2(b, f, c);
     }
     if (rmax < 0) {
-        Frag s = frag_star(b, a->l, a->u.rep.greedy);
+        Frag s = frag_star(b, a->l, a->u.rep.greedy, once);
         f = (f.start < 0) ? s : frag_cat2(b, f, s);
     } else {
         /* X{m,n} tail is NESTED — (X(X(X)?)?)? — NOT chained optionals.
@@ -1067,6 +1094,22 @@ static PCREC_OWN_FRAME Frag nfa_splice(NB *b, const Ast *a)   /* CALL_SPLICE wit
     return f;
 }
 
+/* [ENG-TDFA] A group with marks: its open mark, its body, its close mark. A
+ * finish reads forward, so no reverse build has one. */
+static PCREC_OWN_FRAME Frag nfa_marked(NB *b, const Ast *a)
+{
+    const int m = 2 * (b->lower->marks[a->u.cap.no] - 1);
+    if (b->rev)
+        pcrec_ctx_fail(b->cx, 0, "internal error: a reverse machine was asked "
+                       "to lower a group with marks");
+    Frag open = frag_single(b, N_MARK);
+    b->nfa->st[open.start].capmark = m;
+    Frag f = frag_cat2(b, open, compile_ast(b, a->l));
+    Frag close = frag_single(b, N_MARK);
+    b->nfa->st[close.start].capmark = m + 1;
+    return frag_cat2(b, f, close);
+}
+
 /* Lowers one AST subtree to its NFA fragment, recursively — the tree's
  * one exhaustive `AKind` switch with no `default:` arm, so a new kind is a
  * compile error here rather than a silent miscompile. Re-applies `ast_bare`
@@ -1191,7 +1234,8 @@ static Frag compile_ast(NB *b, const Ast *a)
         if (b->island) return nfa_wclass(b, a);
         break;   /* [CLS-TREE] S3: stripped by ast_bare() too */
     case A_CAP:
-        break;   /* unreachable: ast_bare() above strips every A_CAP. Listed
+        if (cap_marked(b, a)) return nfa_marked(b, a);
+        break;   /* unreachable: ast_bare() above strips every other A_CAP. Listed
                   * so -Wswitch keeps this exhaustive, and falling into the
                   * internal-error below rather than silently recursing means
                   * a future path that reaches here says so loudly. */
@@ -1342,9 +1386,9 @@ static Frag compile_ast(NB *b, const Ast *a)
  * collapsed (the island is the engine and the marked machines answer the
  * end, so both languages are exact): their callers pass `collapse` false. */
 /* The records of a build that lowers no end-mark tail (internal.h). */
-const NfaLower pcrec_nfa_lower_erase   = { NULL, 0, NULL, NFA_LOOK_ERASE, false, false };
-const NfaLower pcrec_nfa_lower_product = { NULL, 0, NULL, NFA_LOOK_PRODUCT, false, false };
-const NfaLower pcrec_nfa_lower_island  = { NULL, 0, NULL, NFA_LOOK_ERASE, true, false };
+const NfaLower pcrec_nfa_lower_erase   = { NULL, 0, NULL, NFA_LOOK_ERASE, false, false, NULL };
+const NfaLower pcrec_nfa_lower_product = { NULL, 0, NULL, NFA_LOOK_PRODUCT, false, false, NULL };
+const NfaLower pcrec_nfa_lower_island  = { NULL, 0, NULL, NFA_LOOK_ERASE, true, false, NULL };
 
 void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
                      const NfaLower *lower, bool optional)

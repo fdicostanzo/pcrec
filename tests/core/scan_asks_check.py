@@ -59,6 +59,7 @@ RAW = {
     'src/gen/emit_vm.c':  (0, 1),     # the stamp RX_VM_PREFILTER_LANG, off the machine itself
     'src/gen/lmwalk.c':   (0, 1),     # the landmark walk's own cut of the pattern
     'src/gen/known.c':    (0, 1),     # cover's C4: a DFA finisher's own NFA, where SPAN is yes by routing
+    'src/opt/mark_finish.c': (0, 1),  # a finish's own NFA, which no scan reads: an approximation declines the finish
 }
 npass = nfail = 0
 

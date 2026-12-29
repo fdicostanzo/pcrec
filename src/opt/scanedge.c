@@ -672,6 +672,11 @@ void pcrec_scanedge_dfa(Ctx *cx, Dfa *d, bool prefilter_reseeds, bool end_is_exi
      * the pre-[OPT-5] compiler emitted, byte for byte. */
     if (pcrec_opt_has(cx->opt, PCREC_NO_SCAN_EDGE)) return;
     if (d->n <= 0 || d->ncls < 2) return;
+    /* [ENG-TDFA] RF-4 the edge runs a chain's steps as a count, so a step's
+     * operations would be lost: no such machine comes here. */
+    if (pcrec_dfa_has_ops(d))
+        pcrec_ctx_fail(cx, 0, "internal error: the scan-edge pass was given a "
+                       "machine whose steps run operations");
     bool vedge = !pcrec_cx_xhas(cx, PCREC_XKEY(VIEW_EDGE));
     bool end_view_ok = vedge && end_is_exit;
 
