@@ -62,6 +62,8 @@ typedef struct {
 
 typedef struct { int a, b, off, pri; } Move;   /* value(b) after = value(a) before + off */
 
+/* The pass. A local of `pcrec_mark_regs`: what it points at in the scope goes
+ * with the scope, and nothing reads it after. */
 typedef struct {
     Ctx              *cx;
     Scope             sc;
@@ -128,10 +130,11 @@ static void lay_states(Regs *g)
     }
     charge(g, total);
     g->maxslot += S_FIRST;
-    for (int s = 0; s < g->d->n; s++)
-        if (g->st[s].voff)
-            g->st[s].num = pcrec_scope_calloc(&g->sc, (size_t)g->st[s].nthread * (size_t)g->nm,
-                                              sizeof(int));
+    int *num = pcrec_scope_calloc(&g->sc, (size_t)total + 1, sizeof(int));
+    for (int s = 0; s < g->d->n; s++) {
+        g->st[s].num = num;
+        num += g->st[s].nthread * g->nm;
+    }
 }
 
 static int add_edge(Regs *g, int from, int to, int rec, const int *src, int nsrc)
@@ -140,8 +143,9 @@ static int add_edge(Regs *g, int from, int to, int rec, const int *src, int nsrc
     Edge *e = &g->e[g->ne];
     *e = (Edge){ .from = from, .to = to, .rec = rec, .nsrc = nsrc, .next_in = g->st[to].first_in };
     if (nsrc) {
-        e->src = pcrec_scope_malloc(&g->sc, (size_t)nsrc * sizeof(int));
-        memcpy(e->src, src, (size_t)nsrc * sizeof(int));
+        int *own = pcrec_scope_malloc(&g->sc, (size_t)nsrc * sizeof(int));
+        memcpy(own, src, (size_t)nsrc * sizeof(int));
+        e->src = own;
     }
     g->st[to].first_in = g->ne;
     return g->ne++;
@@ -151,7 +155,8 @@ static int add_edge(Regs *g, int from, int to, int rec, const int *src, int nsrc
 static void find_edges(Regs *g)
 {
     const Dfa *d = g->d;
-    g->cellof = pcrec_scope_malloc(&g->sc, (size_t)d->n * (size_t)g->ncell * sizeof(int));
+    int *cellof = pcrec_scope_malloc(&g->sc, (size_t)d->n * (size_t)g->ncell * sizeof(int));
+    g->cellof = cellof;
     int *src = pcrec_scope_malloc(&g->sc, (size_t)g->maxslot * sizeof(int));
     for (int f = 0; f < 2; f++)
         for (int k = 0; k <= d->natoms; k++)
@@ -161,7 +166,7 @@ static void find_edges(Regs *g)
         const int first = g->ne;
         for (int c = 0; c < g->ncell; c++) {
             const int to = d->st[s].tr[c];
-            int *cell = &g->cellof[(size_t)s * (size_t)g->ncell + (size_t)c];
+            int *cell = &cellof[(size_t)s * (size_t)g->ncell + (size_t)c];
             *cell = -1;
             if (to < 0) continue;
             const int n = pcrec_fin_preset(g->nfa, d, s, c, src);
@@ -235,15 +240,16 @@ static void find_live(Regs *g)
         const RState *t = &g->st[e->to];
         charge(g, t->n);
         g->r->slots += t->n;
-        e->feed = pcrec_scope_malloc(&g->sc, (size_t)t->n * sizeof(int));
-        e->feed[S_POS] = S_POS;
-        e->feed[S_START] = S_START;
-        e->feed[S_UNSET] = S_UNSET;
+        int *feed = pcrec_scope_malloc(&g->sc, (size_t)t->n * sizeof(int));
+        feed[S_POS] = S_POS;
+        feed[S_START] = S_START;
+        feed[S_UNSET] = S_UNSET;
         for (int k = 0; k < t->nthread * g->nm; k++) {
             if (!t->num[k]) continue;
             const int o = origin_of(g, e, k);
-            e->feed[t->num[k]] = o == -1 ? S_POS : o == -2 ? S_UNSET : g->st[e->from].num[o];
+            feed[t->num[k]] = o == -1 ? S_POS : o == -2 ? S_UNSET : g->st[e->from].num[o];
         }
+        e->feed = feed;
     }
 }
 
@@ -299,8 +305,9 @@ static bool meet(Regs *g, Meet *m, int s)
     }
     canon(m, t->n);
     if (first) {
-        t->rep = pcrec_scope_malloc(&g->sc, (size_t)t->n * sizeof(int));
-        t->off = pcrec_scope_malloc(&g->sc, (size_t)t->n * sizeof(int));
+        int *sets = pcrec_scope_malloc(&g->sc, 2 * (size_t)t->n * sizeof(int));
+        t->rep = sets;
+        t->off = sets + t->n;
     } else if (!memcmp(t->rep, m->rep, (size_t)t->n * sizeof(int))
                && !memcmp(t->off, m->off, (size_t)t->n * sizeof(int)))
         return false;
@@ -327,13 +334,13 @@ static int account(const Regs *g, const Edge *e, int i, int *a)
 static void find_ties(Regs *g)
 {
     const int n = g->d->n;
-    Meet m = { .cap = 64 };
-    while (m.cap < 2 * g->maxslot) m.cap *= 2;
-    m.k = pcrec_scope_malloc(&g->sc, (size_t)g->maxslot * sizeof *m.k);
-    m.rep = pcrec_scope_malloc(&g->sc, (size_t)g->maxslot * sizeof(int));
-    m.off = pcrec_scope_malloc(&g->sc, (size_t)g->maxslot * sizeof(int));
-    m.tab = pcrec_scope_malloc(&g->sc, (size_t)m.cap * sizeof(int));
-    m.stamp = pcrec_scope_calloc(&g->sc, (size_t)m.cap, sizeof(int));
+    int cap = 64;
+    while (cap < 2 * g->maxslot) cap *= 2;
+    Key *key = pcrec_scope_malloc(&g->sc, (size_t)g->maxslot * sizeof *key);
+    int *sets = pcrec_scope_malloc(&g->sc, 2 * (size_t)g->maxslot * sizeof(int));
+    int *tab = pcrec_scope_calloc(&g->sc, 2 * (size_t)cap, sizeof(int));
+    Meet m = { .k = key, .rep = sets, .off = sets + g->maxslot, .tab = tab, .stamp = tab + cap,
+               .cap = cap };
 
     /* by source state its edges, which are consecutive; the starts are first */
     int *out = pcrec_scope_malloc(&g->sc, (size_t)(n + 1) * sizeof(int));
@@ -486,7 +493,8 @@ static void find_registers(Regs *g)
     for (int s = 0; s < g->d->n; s++) {
         RState *t = &g->st[s];
         if (!t->rep) continue;
-        t->node = pcrec_scope_malloc(&g->sc, (size_t)t->n * sizeof(int));
+        int *node = pcrec_scope_malloc(&g->sc, (size_t)t->n * sizeof(int));
+        t->node = node;
         for (int i = S_FIRST; i < t->n; i++) {
             if (t->rep[i] != i) continue;
             if (g->nn == cap) g->nd = grow(g, g->nd, &cap, sizeof *g->nd);
@@ -772,13 +780,15 @@ void pcrec_mark_regs(Ctx *cx, const Nfa *nfa, Dfa *d, int nmark, PcrecMarkRegs *
     (void)pcrec_tuple_id(g.lists, NULL, 0);
     g.sc = pcrec_scope_open(&cx->arena);
     charge(&g, (long long)g.o->nchain * nmark);
-    g.crossed = pcrec_scope_calloc(&g.sc, (size_t)g.o->nchain, (size_t)nmark);
+    uint8_t *crossed = pcrec_scope_calloc(&g.sc, (size_t)g.o->nchain, (size_t)nmark);
     for (int k = 1; k < g.o->nchain; k++) {      /* a chain comes after its parent */
-        uint8_t *x = g.crossed + (size_t)k * (size_t)nmark;
-        memcpy(x, g.crossed + (size_t)g.o->chain[2 * k] * (size_t)nmark, (size_t)nmark);
+        uint8_t *x = crossed + (size_t)k * (size_t)nmark;
+        memcpy(x, crossed + (size_t)g.o->chain[2 * k] * (size_t)nmark, (size_t)nmark);
         x[g.o->chain[2 * k + 1]] = 1;
     }
-    g.st = pcrec_scope_calloc(&g.sc, (size_t)d->n, sizeof *g.st);
+    RState *st = pcrec_scope_calloc(&g.sc, (size_t)d->n, sizeof *st);
+    g.crossed = crossed;
+    g.st = st;
     lay_states(&g);
     find_edges(&g);
     find_live(&g);
