@@ -862,7 +862,22 @@ done < "$r4_pop"
 #     (f) an atomic body does not see what follows its group;
 #     (g) a literal cuts off the match END too, as (b) for a lazy loop;
 #     (h) a body whose LAST class is empty ends no iteration and asks no gate;
-#     (i) arm B is needed for a mark that A1 alone made (`poss_arms_fired`).
+#     (i) arm B is needed for a mark that A1 alone made (`poss_arms_fired`);
+#     (j) K265: a loop of one fixed count never gives back, so its group does
+#         not vary: `b+` before the reference keeps its mark.
+#     (k) K266, the two empty ways, one clause a pattern (r404 F2): a loop that
+#         has them does not cost the loop judged after it (S5835); two branches
+#         of which one can be empty; a `{1}`; a group under `{0}`; an item that
+#         sets a group in a sequence that cannot be empty; the same for a group
+#         that cannot be; and once more the first, with a group in the loop
+#         beside it.
+#     (l) r403 F3: a loop whose body holds a reference does not make its groups
+#         vary, so a loop beside the reference keeps its mark (S5840). In order
+#         r403's ordinary patterns, one of them twice more: under a written cut,
+#         which counts, and with a `+`; two whose groups do vary; two that `b+`
+#         loses by its next pass; then the shape by itself, and each way in
+#         which a group in such a loop still varies: an inner loop with no
+#         reference (S5843), a cut.
 # ---------------------------------------------------------------------------
 n12=0; n12bad=0
 while IFS=' ' read -r want12 arms12 p12; do
@@ -887,6 +902,28 @@ done <<'EOF'
 1/1 0 (a+?)b((?1)c)d(?2)
 1/1 2 (z)(?:a[^\s\S])+\ba
 1/1 6 (a|)x+\1\b
+2/3 4 (?:c(k?)){2}b+\1
+1/2 0 (?:ck)+b(?:b(?:|())k){2}\1
+1/1 0 (?:b(?:c|())k){2}\1
+1/2 0 (?:b(){1}k){2}\1
+1/2 0 (?:b(?:(){0}|)k){2}\1
+2/2 0 (?:b(?:()d)?k){2}\1
+2/2 0 (?:b(cd)??k){2}\1
+2/3 0 (?:c(d)?k)+(?:b(?:|())k){2}\2
+3/5 4 (?:\s+(\w+)=(["']?)\w+\2)*
+3/4 4 (?:\((["']?)\w+\1\)\s*)+
+2/5 0 (?:\s+(\w+)=(["']?)\w+\2)*+>
+3/5 4 (?:\s+(\w+)=(["']?)\w+\2)+>
+5/7 4 <(\w+)(?:\s+(\w+)=(["']?)[^\s"'>]+\3)*\s*>
+1/3 4 (?:,(["']?)[^,"']*\1)*
+3/4 4 (\w+)(?:,(-?)\d+\2)*
+1/2 0 (?>(["']?))\w+\1
+1/3 0 (?:"(\w*)"\s*)+\1
+0/3 0 (?:(k?)b+\1)+
+0/3 0 (?:(k?)b+\1)+c\1
+1/3 4 (?:cb+(k*)\1)+
+0/3 0 (?:c(?:b(c?)k)+\1)+
+1/3 0 (?:cb+(k*+)\1)+
 EOF
 [ "$n12bad" -eq 0 ] && ok "the bounded walk loses nothing: the exact mark count and arm stamp on $n12 patterns"
 # (d) again for the SURVEY, which asks its own verdict of an atomic body: the

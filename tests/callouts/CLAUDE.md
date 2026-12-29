@@ -26,7 +26,7 @@ contract is `docs/spec/match_api.md` §11; the design is
   NO_DOTSTAR_ANCHOR`); `--default` asks at default flags.
 - `verify_callouts.py` — this directory's own oracle (its NAME makes
   verify_rxt.py skip the directory): every `m`/`n`/`g` cell against
-  co_oracle (floor 45 of 49; an unparsed line fails). Its `build_oracle`
+  co_oracle (floor 49 of 53; an unparsed line fails). Its `build_oracle`
   (shared with gen_diff.py) tells an ABSENT libpcre2 (exit 3, skip) from a
   co_oracle.c that does not build (FAIL).
 - `gen_diff.py` — the generated differential (floor 1,000 compiled and

@@ -397,10 +397,10 @@ OUTDR="$WORKDIR/decline_refusal_check.out"
 "$TIMEOUT_BIN" 900 "$BINDR" | tee "$OUTDR"
 bindr_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BINDR's
 dr_audit="$(sed -n 's/^AUDIT //p' "$OUTDR")"
-if [ "$bindr_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTDR")" -eq 19 ] && [ "$dr_audit" = "rows=10 cells=24" ]; then
-    ok "decline_refusal_check: 19 texts, every cell of the decline table ($dr_audit)"
+if [ "$bindr_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTDR")" -eq 20 ] && [ "$dr_audit" = "rows=11 cells=25" ]; then
+    ok "decline_refusal_check: 20 texts, every cell of the decline table ($dr_audit)"
 else
-    bad "decline_refusal_check: rc $bindr_rc, $(grep -c '^PASS' "$OUTDR") of 19 texts as expected; audit '$dr_audit', want 'rows=10 cells=24'"
+    bad "decline_refusal_check: rc $bindr_rc, $(grep -c '^PASS' "$OUTDR") of 20 texts as expected; audit '$dr_audit', want 'rows=11 cells=25'"
 fi
 
 # ---------------------------------------------------------------------------
@@ -585,15 +585,17 @@ LEVER_ROWS
 # byte); their artifacts are compared without the WHY lines (`RX_ENGINE_WHY`, `.engine_why`), and
 # `--engine=dfa`'s refusal must name that node. Two checker-free
 # start-anchored controls (`^abc`, `\Gab`: RX_ENGINE "dfa").
+# Both arms compile under `-fno-one-pass-caret`: by default `(?<=ab)c|^d` is
+# searched in one pass, where the product is hosted (tuning.md §2.64).
 attempt_same=0
 while read -r apat awant areason; do   # areason: a moved row's one-line why (R-1), not read
     [ -n "$apat" ] || continue
     for aeng in auto dfa; do
         ad="$WORKDIR/attlook$attempt_same"; mkdir -p "$ad/off" "$ad/on"
-        "$HARN" -fno-long-lookaround-dfa \
+        "$HARN" -fno-one-pass-caret -fno-long-lookaround-dfa \
             --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
             --engine=$aeng -p rx -o "$ad/off/g.c" --pattern "$apat" >"$ad/off.err" 2>&1; aoff=$?
-        "$HARN" --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
+        "$HARN" -fno-one-pass-caret --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
             --engine=$aeng -p rx -o "$ad/on/g.c" --pattern "$apat" >"$ad/on.err" 2>&1; aon=$?
         if [ "$awant" = - ]; then
             if [ "$aoff" = "$aon" ] && cmp -s "$ad/off.err" "$ad/on.err" &&
@@ -775,6 +777,9 @@ fi
 # Re-pinned at abi 121 ([ENG-TDFA] U4d-iii): VM artifacts gained the stamp
 # line `RX_VM_SEARCH "vm"`. With that one line cut out each still hashes to the
 # pin before it (b827f00d0e8953d9, 9222873e627f508e).
+# Re-pinned for the span store (lane caprepb, 2026-12-27): a match's end is stored
+# as unsigned, one line in each. With that spelling undone each still hashes to
+# the pin before it (aaea7b8009cfa451, 532569d0a2319e20; caprepb_evidence/twins.txt).
 # The tip's DEFAULT of the same patterns differs (the product), so the pins
 # discriminate.
 twin_hash() { # twin_hash DIR ARGS...: the normalized hash of $PUB ARGS -o DIR/a.c, or rcN
@@ -794,10 +799,10 @@ while read -r tflag tpat twant; do
     if [ "$tgot" = "$twant" ]; then twin_ok=$((twin_ok + 1))
     else bad "twin pin: $tflag $tpat hashes $tgot, pinned $twant (the pre-flip default's bytes, b95e667b9; an abi event re-pins)"; fi
 done <<'TWIN_PINS'
--fno-long-lookaround-dfa (?<=ab)c aaea7b8009cfa451
--fno-long-lookaround-dfa (?<=a|bc)c 532569d0a2319e20
--fprefilter (?<=ab)c aaea7b8009cfa451
--fprefilter (?<=a|bc)c 532569d0a2319e20
+-fno-long-lookaround-dfa (?<=ab)c 2aa0de4d12fb2852
+-fno-long-lookaround-dfa (?<=a|bc)c fd3ea377c06742f6
+-fprefilter (?<=ab)c 2aa0de4d12fb2852
+-fprefilter (?<=a|bc)c fd3ea377c06742f6
 TWIN_PINS
 [ "$twin_ok" -eq 4 ] && ok "twin pins: the deny and -fprefilter compile (?<=ab)c and (?<=a|bc)c to the pre-flip default's bytes (4 hashes from b95e667b9, abi-normalized)"
 

@@ -273,3 +273,88 @@ n "k = \xe2\x82\xac="
 n ""
 mg "k_1= ; k_1= ; k_1=" 3
 
+# pcre2-only
+pattern [[:xdigit:]](?!\w)
+features all
+m "-- f --" 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 f \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+n "fg ag"
+n ""
+m "abc" 2 3
+m "a_ 9" 3 4
+ms 2 "abc!" 2 3
+ns 2 "a! bg"
+mg "f ; f ; f" 3
+
+# pcre2-only
+pattern [[:xdigit:]](?!\w)
+features all
+encoding utf8
+m "-- f --" 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 f \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+n "fg ag"
+n ""
+m "abc" 2 3
+m "a_ 9" 3 4
+ms 2 "abc!" 2 3
+ns 2 "a! bg"
+mg "f ; f ; f" 3
+
+# pcre2-only
+pattern [A-Za-z0-9]\b
+features all
+m "-- z --" 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 z \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+n "a_ b_"
+n ""
+m "ab cd" 1 2
+m "a\xc3\xa9" 0 1
+ms 1 "ab" 1 2
+ns 2 "ab"
+ms 1 "a_b" 2 3
+ns 1 "a b_"
+mg "z ; z ; z" 3
+
+# pcre2-only
+pattern [A-Za-z0-9]\b
+features all
+encoding utf8
+m "-- z --" 3 4
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 z \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 11
+n "a_ b_"
+n ""
+m "ab cd" 1 2
+m "a\xc3\xa9" 0 1
+ms 1 "ab" 1 2
+ns 2 "ab"
+ms 1 "a_b" 2 3
+ns 1 "a b_"
+mg "z ; z ; z" 3
+
+# pcre2-only
+pattern \W
+features all
+m "-- ! --" 0 1
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ! \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+n "abc_1"
+n ""
+m "a b" 1 2
+ns 1 "!a"
+ms 1 "!a!" 2 3
+ms 2 "a_ b" 2 3
+mg "! ; ! ; !" 9
+
+# pcre2-only
+pattern \W
+features all
+encoding utf8
+m "-- ! --" 0 1
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ! \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 2
+n "abc_1"
+n ""
+m "a b" 1 2
+ns 1 "!a"
+ms 1 "!a!" 2 3
+ms 2 "a_ b" 2 3
+mg "! ; ! ; !" 9
+

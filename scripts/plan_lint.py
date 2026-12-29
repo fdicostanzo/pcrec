@@ -575,12 +575,14 @@ def selftest(text, comp, names, root):
             bad += 1
             print("selftest: PLANT NOT DETECTED %s (%s); got %s" % (rule, label, sorted({x[0] for x in e})))
     # the tree scanner itself (PL14's plant above bypasses it): plant a file and require the hit
-    d = os.path.join(root, "build", "plan_lint_selftest")
+    # (a folder per process: five pushes at once shared one, and one run removed the file another was reading)
+    sub = "build/plan_lint_selftest.%d" % os.getpid()
+    d = os.path.join(root, sub)
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "planted.txt"), "w") as fh:
         fh.write("clean line\nsee plan.md:123 for the row\nplan_completed.md:77 is stable and not a hit\n")
     n += 1
-    got = [(h[1]) for h in tree_cites(root, subdir="build/plan_lint_selftest", no_index=True)]
+    got = [(h[1]) for h in tree_cites(root, subdir=sub, no_index=True)]
     if got != [2]:
         bad += 1
         print("selftest: the tree scanner returned %r on its planted file (want [2])" % got)

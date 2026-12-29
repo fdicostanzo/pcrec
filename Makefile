@@ -842,7 +842,8 @@ test-anchored-match: all
 	    'bash tests/anchored/run_anchored_dead_entry.sh' \
 	    'bash tests/anchored/run_match_here.sh' \
 	    'bash tests/captures/run_fixed_captures.sh' \
-	    'bash tests/captures/run_split.sh'
+	    'bash tests/captures/run_split.sh' \
+	    'bash tests/captures/run_span_store.sh'
 
 # [OPT-5] STEP 2 the START-PINNED SEARCH's own checks
 # (docs/design/opt5_step2_twopass.md). Its OWN section rather than a sixth
@@ -1017,18 +1018,20 @@ test-vm: all
 	    'bash tests/vm/run_trail_compact.sh' \
 	    'bash tests/vm/run_subject_ceiling.sh'
 
-# [ENG-BREP] The possessification rung's two non-.rxt suites. Its .rxt corpus
-# rides test-corpus like every other module's; these two check what a .rxt file
+# [ENG-BREP] The possessification rung's non-.rxt suites. Its .rxt corpus
+# rides test-corpus like every other module's; these check what a .rxt file
 # structurally cannot — that the two builds AGREE over a subject sweep
 # (run_possdiff.sh, the row's PRIMARY validation instrument), and that the
 # rewrite happened where the artifact's stamp says it did and nowhere when
-# denied (run_possessify_tests.sh). Independent scripts with their own
+# denied (run_possessify_tests.sh), and that no loop keeps what a reference
+# needs back, against libpcre2 (run_refempty.sh, K265). Independent scripts with their own
 # mktemp -d workdirs, so they take run_group.sh's treatment like test-vm.
 test-possessify: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-possessify.ran"; fi
 	GROUP_PROCS=$${PROCS:-$$(bash tests/lib/procs_default.sh)} bash tests/lib/run_group.sh \
 	    'bash tests/possessify/run_possdiff.sh' \
-	    'bash tests/possessify/run_possessify_tests.sh'
+	    'bash tests/possessify/run_possessify_tests.sh' \
+	    'bash tests/possessify/run_refempty.sh'
 
 # [ENG-BREP] The REVERSE-DETERMINISTIC rung's two non-.rxt suites, the same
 # shape as test-possessify one rung up. Its .rxt corpus rides test-corpus like
@@ -1712,6 +1715,7 @@ test-memfn-rows: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-memfn-rows.ran"; fi
 	CC="$(CC)" bash tests/memfn/run_rows.sh
 	python3 tests/memfn/decider_census.py --root .
+	CC="$(CC)" bash tests/memfn/run_class_population.sh
 
 # [MEMFN] R17-b' B1 (lane fdb1; docs/design/memfn/r17b_prime.md rev 3): the
 # kit's FINDER TABLE and its B1 entries: the table's self-check and listing

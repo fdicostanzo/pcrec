@@ -14,6 +14,7 @@
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
+. "$here/../tests/lib/sedi.sh"
 . "$here/../tests/lib/timeout_bin.sh" 2>/dev/null
 TO=${TIMEOUT_BIN:-timeout}
 T=$(mktemp -d "${TMPDIR:-/tmp}/boxqueue.test.XXXXXX")
@@ -117,7 +118,7 @@ cat > "$T/j/ver" <<'EOF'
 VERSION=v1
 case "${1:-}" in
     --dry-run) echo 'boxqueue: cap 30'; echo 'boxqueue: patience none'; echo 'boxqueue: expect none reason=selftest'; exit 0 ;;
-    --ready) [ -e "$BQ_QUEUE.edited" ] || { touch "$BQ_QUEUE.edited"; sed -i 's/^VERSION=v1/VERSION=v2/' "$BQ_QUEUE/pending/$BQ_JOB"; }; exit 0 ;;
+    --ready) [ -e "$BQ_QUEUE.edited" ] || { touch "$BQ_QUEUE.edited"; j=$BQ_QUEUE/pending/$BQ_JOB; t=$(sed 's/^VERSION=v1/VERSION=v2/' "$j") && printf '%s\n' "$t" > "$j"; }; exit 0 ;;
 esac
 echo "ran $VERSION" >> "$BQ_QUEUE.ver"
 EOF
@@ -364,15 +365,15 @@ cp "$T/j/argerr" "$Q/pending/200-main-bad"; out=$(bq --dry-run); rc=$?
 # 20. [WATCH-IDLE] shape 1: a bare `expect none` is refused (the reachonly crash scored GREEN on it); a reason is required
 newq
 mkjob "$T/j/swallow" "$(D 30 none none)" 'exit 0' 'false > "$BQ_LOG.tool"; rc=$?; echo "wrapper done"'   # swallows the tool's rc
-sed -i "s/expect none reason=selftest job: its rc is the work rc/expect none/" "$T/j/swallow"
+sedi "s/expect none reason=selftest job: its rc is the work rc/expect none/" "$T/j/swallow"
 out=$(bq add --name 100-main-swallow --no-start "$T/j/swallow" 2>&1); rc=$?
 [ "$rc" = 65 ] && printf '%s' "$out" | grep -q "a bare 'expect none' is refused" && printf '%s' "$out" | grep -q 'expect NAME=N \[log=PATH\] lines=ERE' \
     && printf '%s' "$out" | grep -q 'expect none reason=WHY' && [ -z "$(ls "$Q/pending")" ] \
     && ok "SHAPE 1: a bare 'expect none' is REFUSED at enqueue (65) and the refusal prints the valid forms" || bad "shape1 refuse: rc=$rc $out"
-sed -i "s/expect none'/expect none reason=the wrapper reads the tool rc and exits with it'/" "$T/j/swallow"
+sedi "s/expect none'/expect none reason=the wrapper reads the tool rc and exits with it'/" "$T/j/swallow"
 bq add --name 100-main-swallow --no-start "$T/j/swallow" > /dev/null 2>&1 && ok "SHAPE 1: 'expect none reason=...' is accepted" || bad "shape1 reason refused"
 if P=$(plant bare-none '[ $none = 1 ] && [ -z "$nreason" ] && D_STRICT="a bare' 'false && D_STRICT="a bare'); then
-    newq; sed -i "s/expect none reason=the wrapper reads the tool rc and exits with it'/expect none'/" "$T/j/swallow"
+    newq; sedi "s/expect none reason=the wrapper reads the tool rc and exits with it'/expect none'/" "$T/j/swallow"
     BQX=$P bq add --name 100-main-swallow --no-start "$T/j/swallow" > /dev/null 2>&1; BQX=$P run1
     [ "$(st main-swallow)" = green ] && ok "PLANT bare-none (gate off): the rc-swallowing job with 'expect none' scores GREEN though its tool crashed, the case goes red" || bad "PLANT bare-none not caught: $(res main-swallow)"
 else bad "plant bare-none did not land"; fi
@@ -416,7 +417,7 @@ if P=$(plant no-witness-read 'if [ "$c" != "$n" ]; then D_STRICT=' 'if false; th
     [ "$(st main-s3wit)" = failed ] && res main-s3wit | grep -q 'POPULATION-SHORT' && ok "PLANT no-witness-read (witness not checked): the 120 shape is accepted and reads POPULATION-SHORT on a green run, the case goes red" || bad "PLANT no-witness-read not caught: $(res main-s3wit)"
 else bad "plant no-witness-read did not land"; fi
 # the stop rule: a bare-none job already PENDING (or dropped in by hand) still runs under the older lenient grammar
-newq; mkdir -p "$Q/pending"; cp "$T/j/swallow" "$Q/pending/100-main-legacy"; sed -i "s/expect none reason=[^']*'/expect none'/" "$Q/pending/100-main-legacy"; run1
+newq; mkdir -p "$Q/pending"; cp "$T/j/swallow" "$Q/pending/100-main-legacy"; sedi "s/expect none reason=[^']*'/expect none'/" "$Q/pending/100-main-legacy"; run1
 [ "$(st main-legacy)" = green ] && ok "STOP RULE: a bare-'expect none' job already in pending/ is not refused or changed: it runs (strict applies to add/retry/batch only)" || bad "legacy: $(res main-legacy)"
 
 # 23. [WATCH-IDLE] the idle-box alarm: tiny windows, box% threshold pushed past 100 so only the job's own tree and logs decide

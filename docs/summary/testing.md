@@ -1,5 +1,5 @@
 # Testing: what runs where
-verified: 01220757c4160ca0dae76c82ad7e46f4dfb6338f 2026-12-25
+verified: e639a3a170f15587db51618ee50e0198027dfd7b 2026-12-29
 
 **The full suite runs in the CLOUD. Never ask the owner for a box window for it** (his reminders: 2026-12-14 "Why not
 run in cloud?", 2026-12-25). One command: `scripts/cloudrun --suite --owner main --ref main`. When D177's triggers fire
@@ -7,7 +7,7 @@ run in cloud?", 2026-12-25). One command: `scripts/cloudrun --suite --owner main
 
 **The cloud suite's seven kinds** (tests/ci/cloud_kinds.tsv), start to verdict with the wait for machines, median (longest):
 test 48 min (6.6 h), axes 3.3 h, ubsan 49 min (3.5 h), asan 72 min (5.2 h), recidentity 26 min (3.2 h), growth 42 min to
-3.8 h (two runs), mech (every planted bug) 12 to 15 h (two runs). Several suites at once wait for the same machines.
+3.8 h (two runs), mech (every planted bug, 120 shards) 12 to 15 h (two runs). Several suites at once wait for the same machines.
 - One kind: `scripts/cloudrun --owner O --kind K`; named planted bugs only: `--kind mechrows --rows S1,S2` (30 at most).
 - State: `--status`; verdicts arrive by `scripts/monread main`; nobody polls. Send it in the background: each kind's push
   runs the pre-push checks, so seven kinds take several minutes.
@@ -27,6 +27,8 @@ progress, so read CI first, push second.
 **Reading a verdict**: make's `*** [...] Error` lines, never a count of sections. A failed upload is INFRA, not RED.
 
 **Fallback only**: the whole battery on the box, `scripts/fullsuite_job.sh`, 12 to 13 hours.
+
+**Due now (2026-12-29)**: a full suite (D177 rows 3 to 5 since the 2026-12-27 run; ledger).
 
 **Known now (2026-12-25)**: tests/codegen/run_landmark_walk.sh section 3 counts the blocks a search enters, not
 time, so a busy machine cannot turn it red.

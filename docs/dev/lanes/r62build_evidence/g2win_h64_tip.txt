@@ -1,0 +1,6 @@
+g2_win_gen: walk-table c1 0/62 c2 0/13 c3 0/79 c4 0/34 c5 0/57 c6 42/0 c7 22/0 c8 9/0 c9 10/0 c10 14/0 c11 2/0 c13 5/0; fired 104 kept_below 170 kept_above 0 offered 35 denied 11 neg_walk 0 neg_other 15 neg_frame 89
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+G2W default==head64 loops: head=default parked=8 pair=7 mass=6 mline=7 part=6 report=5 random=7 repeated=14 (of 150 repeated-class sites) mixed=9 (of 49 mixed sites)
+checks passed: 19769
+checks failed: 2

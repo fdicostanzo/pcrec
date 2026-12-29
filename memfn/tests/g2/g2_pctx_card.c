@@ -243,6 +243,11 @@ static int render(buf *file, const mf_site *s, const char *prefix, const char *n
 int main(int argc, char **argv)
 {
     if (argc < 2) { fprintf(stderr, "usage: g2_pctx_card OUTDIR [SPACING [SUBJECT_BYTES]]\n"); return 2; }
+    /* stdout LINE-BUFFERED: against the MF_TRACE kit, stderr's MFTRACE lines
+       (the REACH block at exit included) are otherwise spliced into a
+       half-flushed stdout line of the same log (lane r62fix; g2_win_gen.c's
+       main says how) */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     const char *dir = argv[1];
     unsigned spacing = argc > 2 ? (unsigned)atoi(argv[2]) : 16;
     unsigned nbytes = argc > 3 ? (unsigned)atoi(argv[3]) : 65536;

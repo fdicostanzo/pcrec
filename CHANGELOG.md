@@ -35,6 +35,18 @@ scaffolding version, which changes far more often than a release does. See
 
 ### Changed
 
+- **A pattern with `^` on only some branches is searched in one pass**
+  (`docs/spec/tuning.md` §2.64): `(?:^|,)[a-c]+\d` is read forward to where a
+  match ends, then back to its start, instead of being tried at one position
+  after another. About 0.4 of the time on ordinary text, and no longer a time
+  that grows with the square of the text on some. Texts that lie mostly inside
+  matches, and "does it match exactly here?" where the answer is usually no,
+  can be several times slower; the guide (`docs/guide/tuning-and-limits.md`)
+  says which, and the new `-fno-one-pass-caret` (`PCREC_NO_ONE_PASS_CARET`,
+  bit 60) brings the previous search back for a pattern. The generated code of
+  such a pattern is larger, 12 to 19% for a typical one. A lookbehind of more
+  than one character beside such a `^` no longer needs the VM. No answer
+  changes.
 - **What to look for is picked by its price in processor cycles**, so a
   search for either of two bytes costs more than one for a single byte
   (`docs/spec/tuning.md` §2.60). `(ab|cd)e` now looks for `e`, not for `a` or

@@ -13,6 +13,7 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - site_census.py — C17 rule 2: `find_callers` attribution of `mf_define`/`mf_emit` calls.
 - run_site_manifest.sh — entry point, `make test-memfn-manifest`.
 - arch_blind_check.py / run_arch_blind.sh / c4_allowlist.tsv — C4, the architecture-vocabulary detector (`make test-memfn-arch`).
+- run_class_population.sh — the options.def rows vs tests/axes/memfn_arm.py MEMFN_CLASS keys, no compile (`make test-memfn-rows`; sabotage S5845).
 - c4_populations/ — C4's committed compiler populations (macro dumps per flag set).
 - form_checks.py / run_form_checks.sh / c12_ceilings.tsv — C12, C13, C14 (`make test-memfn-forms`).
 - run_handoff_reach.sh — the VM routes' handoff reach floors, and the kept gates' cost (`make test-memfn-reach`).

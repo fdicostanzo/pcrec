@@ -1,0 +1,423 @@
+# Patterns shown to the owner on 2026-12-27/28 and held by no other file (tests/shown/CLAUDE.md; lane shown6).
+# Generated from the .gen.py beside this file; every expectation is libpcre2 10.46's, asked through the
+# interpreter (p2probe never JIT-compiles: U33).
+
+# pcre2-only
+pattern (?:^|x)\p{Lu}{1,34}\p{N}*,
+features all
+m "-- xAB12, --" 3 9
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xAB12, \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+n "xab12,"
+n ""
+m "AB," 0 3
+m "A1," 0 3
+n "yAB,"
+n "xA12"
+n "x,"
+m "xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA," 0 36
+n "xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,"
+m "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1," 0 36
+n "x\xc3\x89\xce\x94\xd9\xa1,"
+ns 1 "AB,"
+ns 1 "xAB,"
+mg "xAB12, ; xAB12, ; xAB12," 3
+
+# pcre2-only
+pattern (?:^|x)\p{Lu}{1,34}\p{N}*,
+features all
+encoding utf8
+m "-- xAB12, --" 3 9
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 xAB12, \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+n "xab12,"
+n ""
+m "AB," 0 3
+m "A1," 0 3
+n "yAB,"
+n "xA12"
+n "x,"
+m "xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA," 0 36
+n "xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,"
+m "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1," 0 36
+m "x\xc3\x89\xce\x94\xd9\xa1," 0 8
+ns 1 "AB,"
+ns 1 "xAB,"
+mg "xAB12, ; xAB12, ; xAB12," 3
+
+# pcre2-only
+pattern <(\w+)>
+features all
+m "-- <em> --" 3 7
+g 1 4 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 <em> \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+g 1 11 13
+n "<>"
+n ""
+n "<a"
+n "a>"
+n "<a b>"
+m "<<a>>" 1 4
+g 1 2 3
+m "<a><b>" 0 3
+g 1 1 2
+ms 1 "<a><b>" 3 6
+g 1 4 5
+mg "<em> ; <em> ; <em>" 3
+
+# pcre2-only
+pattern <(\w+)>
+features all
+encoding utf8
+m "-- <em> --" 3 7
+g 1 4 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 <em> \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+g 1 11 13
+n "<>"
+n ""
+n "<a"
+n "a>"
+n "<a b>"
+m "<<a>>" 1 4
+g 1 2 3
+m "<a><b>" 0 3
+g 1 1 2
+ms 1 "<a><b>" 3 6
+g 1 4 5
+mg "<em> ; <em> ; <em>" 3
+
+pattern "[^"]*"
+features all
+m "-- \x22ab c\x22 --" 3 9
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x22ab c\x22 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+n "\x22ab"
+n ""
+m "\x22\x22" 0 2
+n "\x22"
+m "a\x22b\x22c\x22d" 1 4
+m "\x22\x0a\x22" 0 3
+m "\x22\xc3\xa9\x22" 0 4
+ms 1 "\x22a\x22b\x22" 2 5
+mg "\x22ab c\x22 ; \x22ab c\x22 ; \x22ab c\x22" 3
+
+# pcre2-only
+pattern "[^"]*"
+features all
+encoding utf8
+m "-- \x22ab c\x22 --" 3 9
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x22ab c\x22 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+n "\x22ab"
+n ""
+m "\x22\x22" 0 2
+n "\x22"
+m "a\x22b\x22c\x22d" 1 4
+m "\x22\x0a\x22" 0 3
+m "\x22\xc3\xa9\x22" 0 4
+ms 1 "\x22a\x22b\x22" 2 5
+mg "\x22ab c\x22 ; \x22ab c\x22 ; \x22ab c\x22" 3
+
+# pcre2-only
+pattern (\w+)=(\w+)
+features all
+m "-- key=val --" 3 10
+g 1 3 6
+g 2 7 10
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 key=val \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 17
+g 1 10 13
+g 2 14 17
+n "key= val"
+n ""
+m "a=b=c" 0 3
+g 1 0 1
+g 2 2 3
+n "=b"
+n "a="
+n "a==b"
+m "x a1=_2;" 2 7
+g 1 2 4
+g 2 5 7
+ms 1 "ab=c" 1 4
+g 1 1 2
+g 2 3 4
+mg "key=val ; key=val ; key=val" 3
+
+# pcre2-only
+pattern (\w+)=(\w+)
+features all
+encoding utf8
+m "-- key=val --" 3 10
+g 1 3 6
+g 2 7 10
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 key=val \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 17
+g 1 10 13
+g 2 14 17
+n "key= val"
+n ""
+m "a=b=c" 0 3
+g 1 0 1
+g 2 2 3
+n "=b"
+n "a="
+n "a==b"
+m "x a1=_2;" 2 7
+g 1 2 4
+g 2 5 7
+ms 1 "ab=c" 1 4
+g 1 1 2
+g 2 3 4
+mg "key=val ; key=val ; key=val" 3
+
+# pcre2-only
+pattern (\1.*|\w){3,}+
+features all
+m "aac" 0 3
+g 1 2 3
+m "aac" 0 3
+g 1 2 3
+n "aa"
+n ""
+m "abc" 0 3
+g 1 2 3
+m "aaaaaa" 0 6
+g 1 5 6
+n "ab"
+n "a b c"
+m "abab" 0 4
+g 1 3 4
+m " abc" 1 4
+g 1 3 4
+ms 1 "aaac" 1 4
+g 1 3 4
+mg "aac ; aac ; aac" 1
+
+# pcre2-only
+pattern (\1.*|\w){3,}+
+features all
+encoding utf8
+m "aac" 0 3
+g 1 2 3
+m "aac" 0 3
+g 1 2 3
+n "aa"
+n ""
+m "abc" 0 3
+g 1 2 3
+m "aaaaaa" 0 6
+g 1 5 6
+n "ab"
+n "a b c"
+m "abab" 0 4
+g 1 3 4
+m " abc" 1 4
+g 1 3 4
+ms 1 "aaac" 1 4
+g 1 3 4
+mg "aac ; aac ; aac" 1
+
+# pcre2-only
+pattern ((\2.|\w){3,}+)
+features all
+m "aac" 0 3
+g 1 0 3
+g 2 2 3
+m "aac" 0 3
+g 1 0 3
+g 2 2 3
+n "aa"
+n ""
+m "abc" 0 3
+g 1 0 3
+g 2 2 3
+m "aaaaaa" 0 6
+g 1 0 6
+g 2 3 6
+n "ab"
+n "a b c"
+m "abab" 0 4
+g 1 0 4
+g 2 3 4
+m " abc" 1 4
+g 1 1 4
+g 2 3 4
+ms 1 "aaac" 1 4
+g 1 1 4
+g 2 3 4
+mg "aac ; aac ; aac" 3
+
+# pcre2-only
+pattern ((\2.|\w){3,}+)
+features all
+encoding utf8
+m "aac" 0 3
+g 1 0 3
+g 2 2 3
+m "aac" 0 3
+g 1 0 3
+g 2 2 3
+n "aa"
+n ""
+m "abc" 0 3
+g 1 0 3
+g 2 2 3
+m "aaaaaa" 0 6
+g 1 0 6
+g 2 3 6
+n "ab"
+n "a b c"
+m "abab" 0 4
+g 1 0 4
+g 2 3 4
+m " abc" 1 4
+g 1 1 4
+g 2 3 4
+ms 1 "aaac" 1 4
+g 1 1 4
+g 2 3 4
+mg "aac ; aac ; aac" 3
+
+# pcre2-only
+pattern \w{2,3}((?:((?:\3))|(\w(?1)))+)[^a](?:\2)
+features all
+n "abcd!"
+n "abcd!"
+n "abc"
+n ""
+n "abb"
+n "abbb"
+n "abcbb"
+n "aaaaaa"
+n "ab"
+n "abcc c"
+n "abcdab"
+n "xx a"
+ns 1 "abcd!"
+mg "abcd! ; abcd! ; abcd!" 0
+
+# pcre2-only
+pattern \w{2,3}((?:((?:\3))|(\w(?1)))+)[^a](?:\2)
+features all
+encoding utf8
+n "abcd!"
+n "abcd!"
+n "abc"
+n ""
+n "abb"
+n "abbb"
+n "abcbb"
+n "aaaaaa"
+n "ab"
+n "abcc c"
+n "abcdab"
+n "xx a"
+ns 1 "abcd!"
+mg "abcd! ; abcd! ; abcd!" 0
+
+pattern (ab){3,7}
+features all
+m "-- ababab --" 3 9
+g 1 7 9
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ababab \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+g 1 14 16
+n "abab"
+n ""
+m "ababababababab" 0 14
+g 1 12 14
+m "abababababababab" 0 14
+g 1 12 14
+n "ababa"
+n "ababaab"
+m "xababababx" 1 9
+g 1 7 9
+ms 1 "abababab" 2 8
+g 1 6 8
+mg "ababab ; ababab ; ababab" 3
+
+# pcre2-only
+pattern (ab){3,7}
+features all
+encoding utf8
+m "-- ababab --" 3 9
+g 1 7 9
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ababab \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 16
+g 1 14 16
+n "abab"
+n ""
+m "ababababababab" 0 14
+g 1 12 14
+m "abababababababab" 0 14
+g 1 12 14
+n "ababa"
+n "ababaab"
+m "xababababx" 1 9
+g 1 7 9
+ms 1 "abababab" 2 8
+g 1 6 8
+mg "ababab ; ababab ; ababab" 3
+
+pattern (?:^|x)foo
+features all
+n "-- foo --"
+n "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"
+n "afoo"
+n ""
+m "xfoo" 0 4
+n "yfoo"
+m "yxfoo" 1 5
+n "\x0afoo"
+n "fofoo"
+m "xxfoo foo" 1 5
+n "fo"
+ns 1 "foo"
+ns 1 "xfoo"
+ms 3 "fooxfoo" 3 7
+mg "foo ; foo ; foo" 1
+
+# pcre2-only
+pattern (?:^|x)foo
+features all
+encoding utf8
+n "-- foo --"
+n "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"
+n "afoo"
+n ""
+m "xfoo" 0 4
+n "yfoo"
+m "yxfoo" 1 5
+n "\x0afoo"
+n "fofoo"
+m "xxfoo foo" 1 5
+n "fo"
+ns 1 "foo"
+ns 1 "xfoo"
+ms 3 "fooxfoo" 3 7
+mg "foo ; foo ; foo" 1
+
+# pcre2-only
+pattern (?!.xx.{2,3})((?:\1)?x{1,}){2,}+x\w\wxxxx\z
+features all
+n "xxxabxxxx"
+n "xxxabxxxx"
+n "xxab"
+n ""
+n "xxxxxxxxx"
+n "xxxxabxxxx"
+n "xabxxxx"
+n "abxxxabxxxx"
+n "xx"
+ns 4 "abcdxxxabxxxx"
+mg "xxxabxxxx ; xxxabxxxx ; xxxabxxxx" 0
+
+# pcre2-only
+pattern (?!.xx.{2,3})((?:\1)?x{1,}){2,}+x\w\wxxxx\z
+features all
+encoding utf8
+n "xxxabxxxx"
+n "xxxabxxxx"
+n "xxab"
+n ""
+n "xxxxxxxxx"
+n "xxxxabxxxx"
+n "xabxxxx"
+n "abxxxabxxxx"
+n "xx"
+ns 4 "abcdxxxabxxxx"
+mg "xxxabxxxx ; xxxabxxxx ; xxxabxxxx" 0
+

@@ -700,6 +700,17 @@ DIFFER_PINS = {
     ("utf8", "--memfn=no-span-vector", "c-default"): (20, 0, b"[0-9]{25}"),
     ("byte", "--memfn=no-span-vector", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=no-span-vector", "c-vm"): (0, 0, None),
+    # [MEMFN] R-62 (B-walk-table; self-pin b619eaff5): `byte-table`'s deny gives
+    # back the pre-table walk text. MEASURED by this one-binary arm run
+    # (emit_sweep --extra=--memfn=no-byte-table --extra-base='' | '-e utf8',
+    # --streams c-default,c-vm, run twice, same counts) on lane/r62axfix
+    # 81b8a78e7: 170 byte / 16 utf8 distinct patterns on c-default, no start
+    # stamp moves; c-vm an exact 0 (no table walk on the VM engine). Witness
+    # `\w`, a corpus pattern that differs in both encodings.
+    ("byte", "--memfn=no-byte-table", "c-default"): (170, 0, b"\\w"),
+    ("utf8", "--memfn=no-byte-table", "c-default"): (16, 0, b"\\w"),
+    ("byte", "--memfn=no-byte-table", "c-vm"): (0, 0, None),
+    ("utf8", "--memfn=no-byte-table", "c-vm"): (0, 0, None),
 }
 
 # Cells that must read EXACTLY 0 on every population (a zero holds on any
@@ -718,7 +729,9 @@ ASSERT_ZERO = {("utf8", "--memfn=no-pair-price", "c-default"),   # no byte-rate,
     (base, "--memfn=no-" + row, "c-vm")
     for base in ("byte", "utf8") for row in ("fd-pres-g1", "fd-pres-pick")} | {
     # R-47 U2: the vector span is a window walk's; under --engine=vm there is none
-    (base, "--memfn=no-span-vector", "c-vm") for base in ("byte", "utf8")}
+    (base, "--memfn=no-span-vector", "c-vm") for base in ("byte", "utf8")} | {
+    # R-62: no table walk on the VM engine
+    (base, "--memfn=no-byte-table", "c-vm") for base in ("byte", "utf8")}
 
 # The NULL arm: the flag is empty, so BASE+FLAG is BASE's argv and the
 # DIFFER count must be exactly 0 (a deterministic compiler). It proves the
@@ -4148,7 +4161,7 @@ IDENT_MEMFN = ("vrun-w32", "vrun-w16", "vrun-kb", "vrun-trim", "vrun-pad",
                "precheck-assign-byte", "fd-d1", "fd-pres-g1",
                "fd-pres-pick", "lone-byte", "pres-set-lead", "pair-price", "text-first",
                "window-search", "window-skip",
-               "run-verify-wide", "pres-ctx")  # R-38 Part D: a gate whose REF predates it skips it
+               "run-verify-wide", "pres-ctx", "byte-table")  # R-38 Part D: a gate whose REF predates it skips it
 # EXEMPT from the DELIVER witness: the arm removes the composition artifacts
 # the witness needs (no composition stream, so no cross-group SET pair). Its
 # byte identity is checked on IDENT_NOCOMP; the composition stream rides the

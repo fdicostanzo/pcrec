@@ -1,0 +1,2 @@
+D=/var/tmp/pcrec-pcrec/scratch/mgr/regs
+for k in 1 2 3 4 5; do for n in old new reg regnew; do for w in 0 1 2 3 4; do case $n$w in old[34]|new[34]) continue;; esac; echo "$n $w $(taskset -c 14 $D/t_$n $D/text $w)"; done; done; done | awk '{k=$1" "$2; if(!(k in m)||$3<m[k])m[k]=$3; if($3>x[k])x[k]=$3; c[k]=$4" "$5} END{split("plain copy next_n byvalue_plain byvalue_copy",N," ");for(k in m){split(k,q," ");print N[q[2]+1],q[1],"min",m[k],"max",x[k],"matches,end",c[k]}}' | sort

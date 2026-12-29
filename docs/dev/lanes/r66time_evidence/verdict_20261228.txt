@@ -1,0 +1,172 @@
+cycles and ns, each: before, after, difference +- noise. looks: a unit, and how many find the byte. cyc/look, wrong guesses/look: the difference over the looks
+
+== ordinary: 72 cells, 42 SLOWER, 22 SAME, 8 FASTER; 67 HELD, 5 OVER
+  HELD SLOWER o001 A spec          cyc/byte     1.036     1.045     0.008 +-    0.000  ns    0.200     0.202     0.002 +-    0.001  looks   0.049   2 %  cyc/look   0.17  wrong/look -0.000  (a+)b((?1)|(?>x))d(?2)a
+  HELD SAME   o001 P spec          cyc/call    36.844    37.216     0.372 +-    0.911  ns    7.153     7.237     0.084 +-    0.186  looks   0.136   4 %  cyc/look   2.73  wrong/look -0.027  (a+)b((?1)|(?>x))d(?2)a
+  HELD SLOWER o001 A source        cyc/byte     0.898     0.900     0.003 +-    0.000  ns    0.173     0.174     0.001 +-    0.001  looks   0.042   2 %  cyc/look   0.07  wrong/look -0.000  (a+)b((?1)|(?>x))d(?2)a
+  HELD SAME   o001 P source        cyc/call    41.655    41.895     0.240 +-    0.963  ns    8.020     8.086     0.066 +-    0.182  looks   0.342   6 %  cyc/look   0.70  wrong/look -0.021  (a+)b((?1)|(?>x))d(?2)a
+  HELD SAME   o001 A log           cyc/byte     0.258     0.258    -0.000 +-    0.000  ns    0.050     0.050     0.000 +-    0.000  looks   0.000   0 %  cyc/look  -1.84  wrong/look  0.072  (a+)b((?1)|(?>x))d(?2)a
+  HELD SAME   o001 P log           cyc/call    36.863    37.332     0.469 +-    0.914  ns    7.090     7.173     0.083 +-    0.177  looks   0.000   0 %  cyc/look 639.69  wrong/look  3.675  (a+)b((?1)|(?>x))d(?2)a
+  OVER SLOWER o003 A spec          cyc/match   65.409    69.432     4.023 +-    0.079  ns   12.841    13.654     0.813 +-    0.065  looks   1.000   0 %  cyc/look   4.02  wrong/look -0.004  (a)(b)?(c)?
+  HELD FASTER o003 P spec          cyc/call    41.319    40.310    -1.009 +-    0.329  ns    8.240     8.028    -0.211 +-    0.081  looks   1.000   5 %  cyc/look  -1.01  wrong/look -0.013  (a)(b)?(c)?
+  OVER SLOWER o003 A source        cyc/match   65.527    69.438     3.911 +-    0.107  ns   12.910    13.671     0.762 +-    0.054  looks   1.000   1 %  cyc/look   3.91  wrong/look -0.014  (a)(b)?(c)?
+  HELD FASTER o003 P source        cyc/call    40.804    39.955    -0.849 +-    0.404  ns    7.978     7.867    -0.111 +-    0.078  looks   1.000   4 %  cyc/look  -0.85  wrong/look -0.023  (a)(b)?(c)?
+  OVER SLOWER o003 A log           cyc/match   65.422    70.184     4.762 +-    0.141  ns   12.796    13.715     0.919 +-    0.039  looks   1.001   0 %  cyc/look   4.76  wrong/look -0.019  (a)(b)?(c)?
+  HELD SAME   o003 P log           cyc/call    39.377    39.025    -0.352 +-    0.582  ns    7.687     7.635    -0.052 +-    0.125  looks   1.000   3 %  cyc/look  -0.35  wrong/look -0.019  (a)(b)?(c)?
+  HELD SLOWER o005 A spec          cyc/byte     1.593     1.596     0.003 +-    0.001  ns    0.307     0.308     0.001 +-    0.001  looks   0.076   7 %  cyc/look   0.05  wrong/look -0.001  e(\\d+)y
+  HELD SAME   o005 P spec          cyc/call    47.403    47.008    -0.396 +-    0.498  ns    9.179     9.141    -0.037 +-    0.113  looks   1.287   9 %  cyc/look  -0.31  wrong/look -0.015  e(\\d+)y
+  HELD SLOWER o005 A source        cyc/byte     1.378     1.381     0.004 +-    0.001  ns    0.266     0.267     0.001 +-    0.001  looks   0.065   6 %  cyc/look   0.06  wrong/look -0.005  e(\\d+)y
+  HELD SAME   o005 P source        cyc/call    47.634    47.233    -0.402 +-    0.472  ns    9.178     9.107    -0.070 +-    0.094  looks   1.258   9 %  cyc/look  -0.32  wrong/look -0.018  e(\\d+)y
+  HELD SLOWER o005 A log           cyc/byte     1.334     1.361     0.027 +-    0.000  ns    0.257     0.263     0.006 +-    0.001  looks   0.064   5 %  cyc/look   0.42  wrong/look -0.000  e(\\d+)y
+  HELD SAME   o005 P log           cyc/call    51.836    52.002     0.166 +-    0.474  ns    9.982    10.027     0.045 +-    0.098  looks   1.438   4 %  cyc/look   0.12  wrong/look -0.025  e(\\d+)y
+  HELD SLOWER o015 A spec          cyc/match    551.8     576.7    24.955 +-    0.437  ns    106.6     111.4     4.891 +-    0.486  looks  23.555   1 %  cyc/look   1.06  wrong/look -0.002  (?:ab|(?=(a))ad|ad)
+  HELD FASTER o015 P spec          cyc/call    76.747    73.454    -3.293 +-    0.859  ns   15.119    14.538    -0.581 +-    0.186  looks   3.081   3 %  cyc/look  -1.07  wrong/look -0.012  (?:ab|(?=(a))ad|ad)
+  HELD SLOWER o015 A source        cyc/match    267.3     275.7     8.423 +-    0.499  ns   51.673    53.325     1.651 +-    0.215  looks  10.084   2 %  cyc/look   0.84  wrong/look -0.011  (?:ab|(?=(a))ad|ad)
+  HELD FASTER o015 P source        cyc/call    71.718    68.191    -3.527 +-    0.760  ns   13.852    13.208    -0.645 +-    0.155  looks   2.601   2 %  cyc/look  -1.36  wrong/look -0.021  (?:ab|(?=(a))ad|ad)
+  HELD SLOWER o015 A log           cyc/match    275.0     276.9     1.848 +-    0.511  ns   53.382    53.858     0.475 +-    0.198  looks   9.793   6 %  cyc/look   0.19  wrong/look -0.001  (?:ab|(?=(a))ad|ad)
+  HELD FASTER o015 P log           cyc/call    62.233    58.127    -4.106 +-    0.855  ns   12.068    11.334    -0.734 +-    0.155  looks   2.050   6 %  cyc/look  -2.00  wrong/look -0.022  (?:ab|(?=(a))ad|ad)
+  OVER SLOWER o016 A spec          cyc/match   1613.4    1700.4    86.982 +-    0.547  ns    311.4     329.0    17.648 +-    1.094  looks  62.520   2 %  cyc/look   1.39  wrong/look -0.000  (?=(a+)b)a+b
+  HELD SLOWER o016 P spec          cyc/call    38.226    38.963     0.738 +-    0.564  ns    7.407     7.558     0.151 +-    0.100  looks   0.069   3 %  cyc/look  10.71  wrong/look  0.011  (?=(a+)b)a+b
+  HELD SLOWER o016 A source        cyc/match    553.4     579.4    25.962 +-    0.400  ns    107.1     112.1     5.022 +-    0.340  looks  18.393   2 %  cyc/look   1.41  wrong/look -0.000  (?=(a+)b)a+b
+  HELD SLOWER o016 P source        cyc/call    43.463    44.230     0.768 +-    0.533  ns    8.393     8.548     0.155 +-    0.100  looks   0.163   4 %  cyc/look   4.72  wrong/look -0.003  (?=(a+)b)a+b
+  HELD SAME   o016 A log           cyc/byte     0.258     0.258     0.000 +-    0.000  ns    0.050     0.050     0.000 +-    0.000  looks   0.000   0 %  cyc/look   0.57  wrong/look  0.004  (?=(a+)b)a+b
+  HELD SLOWER o016 P log           cyc/call    38.570    39.209     0.639 +-    0.571  ns    7.423     7.536     0.113 +-    0.111  looks   0.000   0 %  cyc/look 871.79  wrong/look  1.145  (?=(a+)b)a+b
+  HELD SLOWER o017 A spec          cyc/match   55.251    56.203     0.952 +-    0.190  ns   11.056    11.304     0.249 +-    0.122  looks   1.000   0 %  cyc/look   0.95  wrong/look -0.002  (?>a+?)
+  HELD SLOWER o017 P spec          cyc/call    52.656    53.870     1.214 +-    0.169  ns   10.460    10.675     0.215 +-    0.064  looks   1.000   5 %  cyc/look   1.21  wrong/look -0.015  (?>a+?)
+  HELD SLOWER o017 A source        cyc/match   55.366    56.254     0.888 +-    0.232  ns   11.035    11.214     0.179 +-    0.062  looks   1.000   0 %  cyc/look   0.89  wrong/look -0.005  (?>a+?)
+  HELD SLOWER o017 P source        cyc/call    50.127    51.502     1.376 +-    0.150  ns    9.848    10.156     0.308 +-    0.049  looks   1.000   4 %  cyc/look   1.38  wrong/look -0.008  (?>a+?)
+  HELD SLOWER o017 A log           cyc/match   55.881    56.434     0.552 +-    0.174  ns   10.995    11.093     0.098 +-    0.044  looks   1.001   0 %  cyc/look   0.55  wrong/look -0.012  (?>a+?)
+  HELD SLOWER o017 P log           cyc/call    48.375    49.275     0.900 +-    0.162  ns    9.507     9.690     0.183 +-    0.035  looks   1.000   3 %  cyc/look   0.90  wrong/look -0.017  (?>a+?)
+  HELD SLOWER o018 A spec          cyc/match    866.9     902.5    35.616 +-    0.558  ns    167.7     174.3     6.615 +-    0.600  looks  37.080   2 %  cyc/look   0.96  wrong/look -0.002  a(b|c)*d
+  HELD FASTER o018 P spec          cyc/call    72.337    70.583    -1.754 +-    0.713  ns   14.037    13.665    -0.372 +-    0.136  looks   2.325   3 %  cyc/look  -0.75  wrong/look -0.021  a(b|c)*d
+  HELD SLOWER o018 A source        cyc/match    554.5     573.3    18.791 +-    0.545  ns    107.3     110.7     3.405 +-    0.167  looks  22.056   2 %  cyc/look   0.85  wrong/look -0.003  a(b|c)*d
+  HELD FASTER o018 P source        cyc/call    65.180    63.656    -1.524 +-    0.642  ns   12.595    12.300    -0.295 +-    0.135  looks   1.869   2 %  cyc/look  -0.82  wrong/look -0.028  a(b|c)*d
+  HELD SAME   o018 A log           cyc/match    295.0     295.1     0.139 +-    0.318  ns   57.058    57.082     0.025 +-    0.171  looks   9.793   6 %  cyc/look   0.01  wrong/look -0.004  a(b|c)*d
+  HELD FASTER o018 P log           cyc/call    61.905    60.968    -0.937 +-    0.582  ns   11.949    11.776    -0.173 +-    0.112  looks   1.688   4 %  cyc/look  -0.56  wrong/look -0.026  a(b|c)*d
+  HELD SLOWER o019 A spec          cyc/match   98.891     100.0     1.151 +-    0.208  ns   19.437    19.654     0.218 +-    0.123  looks   1.001   0 %  cyc/look   1.15  wrong/look -0.002  ((a)|ab){0,15}c
+  HELD SLOWER o019 P spec          cyc/call    63.065    64.082     1.017 +-    0.228  ns   12.509    12.718     0.209 +-    0.078  looks   1.000   2 %  cyc/look   1.02  wrong/look -0.002  ((a)|ab){0,15}c
+  HELD SLOWER o019 A source        cyc/match   96.369    97.720     1.351 +-    0.254  ns   18.895    19.191     0.296 +-    0.093  looks   1.001   0 %  cyc/look   1.35  wrong/look -0.001  ((a)|ab){0,15}c
+  HELD SLOWER o019 P source        cyc/call    66.378    67.299     0.921 +-    0.257  ns   12.940    13.102     0.162 +-    0.051  looks   1.000   3 %  cyc/look   0.92  wrong/look -0.003  ((a)|ab){0,15}c
+  HELD SLOWER o019 A log           cyc/match   95.401    96.447     1.046 +-    0.202  ns   18.573    18.817     0.245 +-    0.079  looks   1.001   0 %  cyc/look   1.05  wrong/look -0.000  ((a)|ab){0,15}c
+  HELD SLOWER o019 P log           cyc/call    66.670    67.759     1.088 +-    0.297  ns   13.004    13.232     0.228 +-    0.055  looks   1.000   2 %  cyc/look   1.09  wrong/look -0.001  ((a)|ab){0,15}c
+  OVER SLOWER o021 A spec          cyc/match   1615.3    1700.7    85.381 +-    0.543  ns    312.2     328.3    16.082 +-    0.950  looks  62.520   2 %  cyc/look   1.37  wrong/look -0.001  (?:a|aa)++b
+  HELD SAME   o021 P spec          cyc/call    35.408    35.229    -0.179 +-    0.892  ns    6.894     6.864    -0.030 +-    0.175  looks   0.069   3 %  cyc/look  -2.60  wrong/look -0.283  (?:a|aa)++b
+  HELD SLOWER o021 A source        cyc/match    549.4     574.3    24.902 +-    0.267  ns    106.5     111.5     4.944 +-    0.510  looks  18.393   2 %  cyc/look   1.35  wrong/look -0.000  (?:a|aa)++b
+  HELD SAME   o021 P source        cyc/call    40.835    40.491    -0.344 +-    0.805  ns    7.889     7.833    -0.056 +-    0.162  looks   0.163   4 %  cyc/look  -2.11  wrong/look -0.227  (?:a|aa)++b
+  HELD SAME   o021 A log           cyc/byte     0.258     0.258    -0.000 +-    0.000  ns    0.050     0.050     0.000 +-    0.000  looks   0.000   0 %  cyc/look  -1.79  wrong/look -0.083  (?:a|aa)++b
+  HELD SAME   o021 P log           cyc/call    35.609    35.077    -0.531 +-    0.944  ns    6.844     6.774    -0.069 +-    0.174  looks   0.000   0 %  cyc/look -725.40  wrong/look -54.594  (?:a|aa)++b
+  HELD SLOWER o022 A spec          cyc/match    426.6     440.6    14.068 +-    1.327  ns   83.005    86.244     3.239 +-    0.552  looks  14.931   2 %  cyc/look   0.94  wrong/look -0.001  (?:(?>ab|a))+c
+  HELD SAME   o022 P spec          cyc/call    74.380    74.807     0.426 +-    0.762  ns   14.634    14.821     0.186 +-    0.150  looks   1.968   3 %  cyc/look   0.22  wrong/look -0.014  (?:(?>ab|a))+c
+  HELD SLOWER o022 A source        cyc/match    422.3     435.7    13.390 +-    0.314  ns   81.728    84.559     2.831 +-    0.346  looks  14.667   2 %  cyc/look   0.91  wrong/look -0.000  (?:(?>ab|a))+c
+  HELD SAME   o022 P source        cyc/call    73.535    74.158     0.623 +-    0.828  ns   14.239    14.370     0.131 +-    0.143  looks   1.930   3 %  cyc/look   0.32  wrong/look -0.012  (?:(?>ab|a))+c
+  HELD SLOWER o022 A log           cyc/match    372.5     374.1     1.648 +-    0.293  ns   72.170    72.545     0.375 +-    0.221  looks  12.038   6 %  cyc/look   0.14  wrong/look -0.000  (?:(?>ab|a))+c
+  HELD SLOWER o022 P log           cyc/call    65.965    66.848     0.883 +-    0.864  ns   12.786    12.949     0.164 +-    0.167  looks   1.599   3 %  cyc/look   0.55  wrong/look -0.013  (?:(?>ab|a))+c
+  HELD SLOWER o024 A spec          cyc/match   39.681    40.520     0.839 +-    0.051  ns    7.661     7.804     0.143 +-    0.033  looks   1.000   0 %  cyc/look   0.84  wrong/look -0.011  a+
+  HELD SAME   o024 P spec          cyc/call    24.731    24.803     0.072 +-    0.348  ns    4.867     4.879     0.012 +-    0.072  looks   1.000   5 %  cyc/look   0.07  wrong/look -0.007  a+
+  HELD SLOWER o024 A source        cyc/match   39.795    40.599     0.804 +-    0.051  ns    7.758     7.932     0.174 +-    0.051  looks   1.000   0 %  cyc/look   0.80  wrong/look -0.016  a+
+  HELD SAME   o024 P source        cyc/call    24.903    24.648    -0.255 +-    0.479  ns    4.855     4.797    -0.058 +-    0.098  looks   1.000   4 %  cyc/look  -0.25  wrong/look -0.010  a+
+  HELD SLOWER o024 A log           cyc/match   40.223    40.977     0.754 +-    0.032  ns    7.866     8.016     0.150 +-    0.044  looks   1.001   0 %  cyc/look   0.75  wrong/look -0.021  a+
+  HELD SAME   o024 P log           cyc/call    25.437    24.954    -0.483 +-    0.730  ns    4.952     4.844    -0.108 +-    0.137  looks   1.000   3 %  cyc/look  -0.48  wrong/look -0.010  a+
+  HELD SLOWER o025 A spec          cyc/match   44.735    45.574     0.839 +-    0.084  ns    8.641     8.820     0.180 +-    0.049  looks   1.001   0 %  cyc/look   0.84  wrong/look -0.017  a?b?c
+  HELD SAME   o025 P spec          cyc/call    31.124    31.259     0.135 +-    0.204  ns    6.175     6.222     0.046 +-    0.040  looks   1.000   2 %  cyc/look   0.13  wrong/look -0.017  a?b?c
+  HELD SLOWER o025 A source        cyc/match   44.137    44.988     0.851 +-    0.098  ns    8.569     8.718     0.149 +-    0.029  looks   1.001   0 %  cyc/look   0.85  wrong/look -0.032  a?b?c
+  HELD SAME   o025 P source        cyc/call    32.264    32.246    -0.018 +-    0.163  ns    6.253     6.249    -0.004 +-    0.033  looks   1.000   3 %  cyc/look  -0.02  wrong/look -0.027  a?b?c
+  HELD SLOWER o025 A log           cyc/match   44.105    44.978     0.873 +-    0.102  ns    8.557     8.730     0.173 +-    0.025  looks   1.001   0 %  cyc/look   0.87  wrong/look -0.032  a?b?c
+  HELD SAME   o025 P log           cyc/call    32.528    32.626     0.098 +-    0.158  ns    6.311     6.336     0.025 +-    0.031  looks   1.000   2 %  cyc/look   0.10  wrong/look -0.026  a?b?c
+== shape: 48 cells, 26 SLOWER, 10 SAME, 12 FASTER; 48 HELD
+  HELD SLOWER s1   A given         cyc/byte     5.417     5.440     0.023 +-    0.002  ns    1.045     1.056     0.011 +-    0.005  looks   0.250   0 %  cyc/look   0.09  wrong/look -0.000   \\w?+\\b
+  HELD SLOWER s1   P given         cyc/call     251.3     256.8     5.512 +-    0.134  ns   48.283    49.683     1.400 +-    0.234  looks  12.000   0 %  cyc/look   0.46  wrong/look -0.000   \\w?+\\b
+  HELD SLOWER s1   A random        cyc/byte     5.412     5.689     0.277 +-    0.012  ns    1.031     1.083     0.052 +-    0.004  looks   0.250  20 %  cyc/look   1.11  wrong/look  0.184   \\w?+\\b
+  HELD SLOWER s1   P random        cyc/call     314.9     329.3    14.369 +-    0.964  ns   59.845    62.554     2.708 +-    0.186  looks  12.255  20 %  cyc/look   1.17  wrong/look  0.183   \\w?+\\b
+  HELD SLOWER s1   A mixed         cyc/byte     7.023     7.201     0.178 +-    0.008  ns    1.332     1.367     0.036 +-    0.002  looks   0.238  20 %  cyc/look   0.75  wrong/look  0.181   \\w?+\\b
+  HELD SLOWER s1   P mixed         cyc/call     392.6     409.7    17.176 +-    0.891  ns   74.453    77.672     3.219 +-    0.225  looks  11.709  21 %  cyc/look   1.47  wrong/look  0.207   \\w?+\\b
+  HELD SAME   s2   A given         cyc/byte    45.901    46.081     0.180 +-    0.301  ns    8.887     8.937     0.050 +-    0.056  looks   0.250   0 %  cyc/look   0.72  wrong/look  0.000  "(?:[a-z]b?)+(?<=(a))
+  HELD SAME   s2   P given         cyc/call    2217.2    2221.7     4.481 +-    5.823  ns    426.9     427.8     0.922 +-    1.258  looks  13.000   0 %  cyc/look   0.34  wrong/look  0.005  "(?:[a-z]b?)+(?<=(a))
+  HELD SAME   s2   A random        cyc/byte    51.607    51.707     0.100 +-    0.162  ns    9.846     9.872     0.026 +-    0.030  looks   0.250   0 %  cyc/look   0.40  wrong/look  0.002  "(?:[a-z]b?)+(?<=(a))
+  HELD SLOWER s2   P random        cyc/call    2433.3    2444.0    10.712 +-    3.152  ns    464.5     466.6     2.117 +-    0.567  looks  12.487   2 %  cyc/look   0.86  wrong/look  0.001  "(?:[a-z]b?)+(?<=(a))
+  HELD SAME   s2   A mixed         cyc/byte    51.108    51.260     0.152 +-    0.260  ns    9.748     9.776     0.028 +-    0.046  looks   0.238   0 %  cyc/look   0.64  wrong/look  0.001  "(?:[a-z]b?)+(?<=(a))
+  HELD SLOWER s2   P mixed         cyc/call    2425.5    2438.3    12.814 +-    6.055  ns    462.4     464.7     2.215 +-    1.002  looks  11.927   2 %  cyc/look   1.07  wrong/look  0.004  "(?:[a-z]b?)+(?<=(a))
+  HELD SLOWER s3   A given         cyc/byte    41.684    41.792     0.108 +-    0.062  ns    8.026     8.060     0.034 +-    0.036  looks   0.143   0 %  cyc/look   0.75  wrong/look  0.000  "(\\w+)(?<=(a))
+  HELD SAME   s3   P given         cyc/call    1982.6    1986.2     3.674 +-    5.152  ns    380.1     380.4     0.338 +-    0.988  looks   7.571   2 %  cyc/look   0.49  wrong/look  0.001  "(\\w+)(?<=(a))
+  HELD SAME   s3   A random        cyc/byte    45.263    45.264     0.001 +-    0.089  ns    8.605     8.607     0.002 +-    0.017  looks   0.097   2 %  cyc/look   0.01  wrong/look -0.005  "(\\w+)(?<=(a))
+  HELD SAME   s3   P random        cyc/call    2138.8    2139.7     0.910 +-    3.913  ns    406.4     406.6     0.140 +-    0.855  looks   6.678   4 %  cyc/look   0.14  wrong/look -0.005  "(\\w+)(?<=(a))
+  HELD SAME   s3   A mixed         cyc/byte    45.516    45.502    -0.013 +-    0.093  ns    8.654     8.652    -0.002 +-    0.019  looks   0.098   2 %  cyc/look  -0.14  wrong/look -0.007  "(\\w+)(?<=(a))
+  HELD SAME   s3   P mixed         cyc/call    2157.3    2157.4     0.020 +-    5.104  ns    409.7     409.7    -0.038 +-    1.068  looks   6.653   4 %  cyc/look   0.00  wrong/look -0.001  "(\\w+)(?<=(a))
+  HELD SLOWER s4   A given         cyc/match   32.490    33.180     0.689 +-    0.288  ns    6.540     6.675     0.135 +-    0.069  looks   1.000   0 %  cyc/look   0.69  wrong/look -0.000  $|a
+  HELD FASTER s4   P given         cyc/call    34.044    31.752    -2.292 +-    0.185  ns    6.698     6.248    -0.450 +-    0.052  looks   1.000  29 %  cyc/look  -2.29  wrong/look -0.002  $|a
+  HELD SLOWER s4   A random        cyc/match   32.523    33.609     1.086 +-    0.458  ns    6.263     6.473     0.210 +-    0.092  looks   1.000   0 %  cyc/look   1.09  wrong/look -0.000  $|a
+  HELD FASTER s4   P random        cyc/call    38.151    34.436    -3.715 +-    0.349  ns    7.470     6.752    -0.718 +-    0.079  looks   1.000  33 %  cyc/look  -3.71  wrong/look -0.042  $|a
+  HELD FASTER s4   A mixed         cyc/match   40.239    38.706    -1.532 +-    0.505  ns    7.701     7.416    -0.285 +-    0.098  looks   1.000  25 %  cyc/look  -1.53  wrong/look  0.003  $|a
+  HELD FASTER s4   P mixed         cyc/call    39.966    35.044    -4.922 +-    0.441  ns    7.812     6.860    -0.952 +-    0.090  looks   1.000  40 %  cyc/look  -4.92  wrong/look -0.061  $|a
+  HELD SLOWER s5   A given         cyc/match   42.655    44.136     1.481 +-    0.398  ns    8.333     8.617     0.284 +-    0.111  looks   1.000   0 %  cyc/look   1.48  wrong/look -0.000  ((?!a)z)
+  HELD FASTER s5   P given         cyc/call    31.857    24.646    -7.211 +-    0.188  ns    6.271     4.845    -1.425 +-    0.044  looks   1.000 100 %  cyc/look  -7.21  wrong/look -0.005  ((?!a)z)
+  HELD SLOWER s5   A random        cyc/match   42.645    44.114     1.468 +-    0.401  ns    8.108     8.391     0.284 +-    0.076  looks   1.000   0 %  cyc/look   1.47  wrong/look -0.000  ((?!a)z)
+  HELD FASTER s5   P random        cyc/call    31.949    29.762    -2.187 +-    0.310  ns    6.251     5.833    -0.418 +-    0.063  looks   1.000  40 %  cyc/look  -2.19  wrong/look -0.001  ((?!a)z)
+  HELD SLOWER s5   A mixed         cyc/match   42.661    46.726     4.065 +-    0.322  ns    8.110     8.872     0.762 +-    0.060  looks   1.000  33 %  cyc/look   4.07  wrong/look  0.362  ((?!a)z)
+  HELD FASTER s5   P mixed         cyc/call    32.004    29.227    -2.777 +-    0.417  ns    6.264     5.723    -0.541 +-    0.083  looks   1.000  49 %  cyc/look  -2.78  wrong/look  0.005  ((?!a)z)
+  HELD SLOWER s6   A given         cyc/byte     2.770     2.844     0.073 +-    0.000  ns    0.536     0.550     0.014 +-    0.002  looks   0.125   0 %  cyc/look   0.59  wrong/look -0.000  (?:a+)+b
+  HELD SLOWER s6   P given         cyc/call     135.8     142.0     6.154 +-    0.079  ns   26.413    27.610     1.198 +-    0.093  looks   7.000   0 %  cyc/look   0.88  wrong/look -0.000  (?:a+)+b
+  HELD SLOWER s6   A random        cyc/byte     2.774     2.847     0.073 +-    0.001  ns    0.530     0.543     0.013 +-    0.001  looks   0.125   0 %  cyc/look   0.58  wrong/look -0.000  (?:a+)+b
+  HELD SLOWER s6   P random        cyc/call     170.4     174.0     3.622 +-    0.742  ns   32.465    33.181     0.716 +-    0.151  looks   6.878   2 %  cyc/look   0.53  wrong/look  0.004  (?:a+)+b
+  HELD SLOWER s6   A mixed         cyc/byte     3.370     3.701     0.331 +-    0.004  ns    0.642     0.704     0.062 +-    0.001  looks   0.152  20 %  cyc/look   2.18  wrong/look  0.190  (?:a+)+b
+  HELD SLOWER s6   P mixed         cyc/call     209.4     222.0    12.572 +-    0.792  ns   40.284    42.587     2.302 +-    0.152  looks   8.157  19 %  cyc/look   1.54  wrong/look  0.152  (?:a+)+b
+  HELD FASTER s7   A given         cyc/match    130.4     128.8    -1.661 +-    0.085  ns   24.622    24.309    -0.313 +-    0.040  looks   1.000   0 %  cyc/look  -1.66  wrong/look -0.000  (?:\\p{L}+[ ,.]*){3,8}\\?
+  HELD SLOWER s7   P given         cyc/call     117.0     117.8     0.837 +-    0.459  ns   22.416    22.537     0.121 +-    0.094  looks   2.000   0 %  cyc/look   0.42  wrong/look -0.000  (?:\\p{L}+[ ,.]*){3,8}\\?
+  HELD SLOWER s7   A random        cyc/match    140.7     141.1     0.461 +-    0.036  ns   26.227    26.312     0.086 +-    0.009  looks   1.066   0 %  cyc/look   0.43  wrong/look  0.003  (?:\\p{L}+[ ,.]*){3,8}\\?
+  HELD SAME   s7   P random        cyc/call     134.5     134.3    -0.154 +-    0.217  ns   25.549    25.550     0.002 +-    0.070  looks   1.541  11 %  cyc/look  -0.10  wrong/look  0.021  (?:\\p{L}+[ ,.]*){3,8}\\?
+  HELD FASTER s7   A mixed         cyc/match    146.7     146.1    -0.616 +-    0.074  ns   27.346    27.220    -0.126 +-    0.020  looks   1.314   4 %  cyc/look  -0.47  wrong/look  0.005  (?:\\p{L}+[ ,.]*){3,8}\\?
+  HELD FASTER s7   P mixed         cyc/call     138.8     138.2    -0.596 +-    0.211  ns   26.352    26.261    -0.091 +-    0.051  looks   1.751  13 %  cyc/look  -0.34  wrong/look  0.026  (?:\\p{L}+[ ,.]*){3,8}\\?
+  HELD SLOWER s8   A given         cyc/match    758.3     774.6    16.308 +-    0.416  ns    145.1     149.1     3.979 +-    0.954  looks  16.001   0 %  cyc/look   1.02  wrong/look -0.000  (?:ab|cd)+@x
+  HELD SLOWER s8   P given         cyc/call     717.7     734.0    16.339 +-    0.564  ns    135.9     139.1     3.165 +-    0.449  looks  16.000   0 %  cyc/look   1.02  wrong/look -0.000  (?:ab|cd)+@x
+  HELD SLOWER s8   A random        cyc/match   4251.4    4364.6     113.2 +-   16.086  ns    795.7     816.6    20.841 +-    3.229  looks  45.884   0 %  cyc/look   2.47  wrong/look  0.007  (?:ab|cd)+@x
+  HELD SLOWER s8   P random        cyc/call     915.9     936.6    20.651 +-    1.567  ns    171.7     175.7     3.959 +-    0.343  looks  10.180   0 %  cyc/look   2.03  wrong/look  0.001  (?:ab|cd)+@x
+  HELD FASTER s8   A mixed         cyc/match   5530.2    5073.7    -456.5 +-    5.679  ns   1035.7     949.2   -86.537 +-    2.032  looks  63.842  25 %  cyc/look  -7.15  wrong/look -0.005  (?:ab|cd)+@x
+  HELD FASTER s8   P mixed         cyc/call    1066.1     981.6   -84.452 +-    1.005  ns    199.5     183.6   -15.970 +-    0.243  looks  12.545  23 %  cyc/look  -6.73  wrong/look  0.000  (?:ab|cd)+@x
+== back: 24 cells, 22 SLOWER, 2 FASTER; 24 HELD
+  HELD SLOWER s9   A given         cyc/byte     4.789     4.844     0.055 +-    0.008  ns    0.922     0.933     0.011 +-    0.005  looks   0.229   0 %  cyc/look   0.24  wrong/look -0.000  (?<=a)(?:c\\G)?+b
+  HELD SLOWER s9   P given         cyc/call     223.1     231.8     8.676 +-    0.754  ns   42.939    44.571     1.632 +-    0.236  looks  12.000   0 %  cyc/look   0.72  wrong/look -0.000  (?<=a)(?:c\\G)?+b
+  HELD SLOWER s9   A random        cyc/byte     4.999     5.474     0.475 +-    0.013  ns    0.949     1.038     0.089 +-    0.003  looks   0.239  19 %  cyc/look   1.98  wrong/look  0.168  (?<=a)(?:c\\G)?+b
+  HELD SLOWER s9   P random        cyc/call     294.6     323.9    29.312 +-    1.463  ns   55.914    61.401     5.487 +-    0.268  looks  12.236  18 %  cyc/look   2.40  wrong/look  0.171  (?<=a)(?:c\\G)?+b
+  HELD SLOWER s9   A mixed         cyc/byte     6.132     6.664     0.532 +-    0.014  ns    1.164     1.264     0.100 +-    0.003  looks   0.229  19 %  cyc/look   2.32  wrong/look  0.181  (?<=a)(?:c\\G)?+b
+  HELD SLOWER s9   P mixed         cyc/call     352.6     381.9    29.284 +-    1.473  ns   66.688    72.155     5.467 +-    0.285  looks  11.717  18 %  cyc/look   2.50  wrong/look  0.178  (?<=a)(?:c\\G)?+b
+  HELD SLOWER s10  A given         cyc/byte     5.294     5.305     0.012 +-    0.001  ns    1.017     1.019     0.002 +-    0.005  looks   0.250   0 %  cyc/look   0.05  wrong/look  0.000  (?:\\A|(?<=\\n)(?!\\z))x
+  HELD SLOWER s10  P given         cyc/call     252.6     259.0     6.312 +-    0.052  ns   48.084    49.379     1.295 +-    0.152  looks  12.000   0 %  cyc/look   0.53  wrong/look  0.000  (?:\\A|(?<=\\n)(?!\\z))x
+  HELD SLOWER s10  A random        cyc/byte     4.514     4.773     0.259 +-    0.010  ns    0.859     0.907     0.047 +-    0.002  looks   0.213  16 %  cyc/look   1.21  wrong/look  0.138  (?:\\A|(?<=\\n)(?!\\z))x
+  HELD SLOWER s10  P random        cyc/call     281.8     299.7    17.849 +-    0.705  ns   53.622    56.919     3.297 +-    0.153  looks  11.006  15 %  cyc/look   1.62  wrong/look  0.132  (?:\\A|(?<=\\n)(?!\\z))x
+  HELD SLOWER s10  A mixed         cyc/byte     5.383     5.735     0.353 +-    0.007  ns    1.024     1.090     0.066 +-    0.002  looks   0.206  16 %  cyc/look   1.71  wrong/look  0.144  (?:\\A|(?<=\\n)(?!\\z))x
+  HELD SLOWER s10  P mixed         cyc/call     327.9     348.7    20.874 +-    0.619  ns   62.151    66.020     3.870 +-    0.154  looks  10.634  15 %  cyc/look   1.96  wrong/look  0.142  (?:\\A|(?<=\\n)(?!\\z))x
+  HELD FASTER s11  A given         cyc/byte     6.684     5.456    -1.228 +-    0.011  ns    1.289     1.049    -0.240 +-    0.007  looks   0.313  31 %  cyc/look  -3.93  wrong/look -0.000  ((?m)^a+b)
+  HELD FASTER s11  P given         cyc/call     314.9     262.5   -52.346 +-    0.387  ns   60.155    50.431    -9.724 +-    0.221  looks  15.333  30 %  cyc/look  -3.41  wrong/look -0.000  ((?m)^a+b)
+  HELD SLOWER s11  A random        cyc/byte     6.690     7.924     1.234 +-    0.028  ns    1.263     1.494     0.230 +-    0.006  looks   0.313  32 %  cyc/look   3.94  wrong/look  0.336  ((?m)^a+b)
+  HELD SLOWER s11  P random        cyc/call     380.4     448.1    67.678 +-    1.634  ns   71.944    84.565    12.621 +-    0.343  looks  15.693  31 %  cyc/look   4.31  wrong/look  0.326  ((?m)^a+b)
+  HELD SLOWER s11  A mixed         cyc/byte     8.798     9.936     1.138 +-    0.021  ns    1.658     1.873     0.215 +-    0.005  looks   0.283  32 %  cyc/look   4.02  wrong/look  0.338  ((?m)^a+b)
+  HELD SLOWER s11  P mixed         cyc/call     486.6     543.8    57.256 +-    1.302  ns   91.615     102.3    10.722 +-    0.260  looks  14.210  30 %  cyc/look   4.03  wrong/look  0.327  ((?m)^a+b)
+  HELD SLOWER s12  A given         cyc/byte     3.547     3.720     0.173 +-    0.003  ns    0.681     0.716     0.034 +-    0.003  looks   0.167   0 %  cyc/look   1.04  wrong/look -0.000  (?:(?m:^a)|^b)
+  HELD SLOWER s12  P given         cyc/call     146.8     160.1    13.317 +-    0.026  ns   28.251    30.860     2.609 +-    0.094  looks   8.000   0 %  cyc/look   1.66  wrong/look -0.000  (?:(?m:^a)|^b)
+  HELD SLOWER s12  A random        cyc/byte     3.871     4.064     0.193 +-    0.008  ns    0.731     0.779     0.048 +-    0.003  looks   0.182  13 %  cyc/look   1.06  wrong/look  0.089  (?:(?m:^a)|^b)
+  HELD SLOWER s12  P random        cyc/call     230.7     246.0    15.287 +-    1.097  ns   44.043    46.913     2.870 +-    0.192  looks   9.391  13 %  cyc/look   1.63  wrong/look  0.115  (?:(?m:^a)|^b)
+  HELD SLOWER s12  A mixed         cyc/byte     4.422     4.627     0.205 +-    0.010  ns    0.845     0.885     0.039 +-    0.002  looks   0.177  12 %  cyc/look   1.16  wrong/look  0.099  (?:(?m:^a)|^b)
+  HELD SLOWER s12  P mixed         cyc/call     259.7     276.5    16.778 +-    1.261  ns   49.475    52.531     3.056 +-    0.239  looks   9.125  13 %  cyc/look   1.84  wrong/look  0.121  (?:(?m:^a)|^b)
+== control: 6 cells, 6 FASTER; 6 HELD
+  HELD FASTER c1   A all-x         cyc/match1366283.2  721203.2 -645080.1 +-    774.6  ns 265500.7  140127.8 -125372.9 +-    997.8  looks 65536.000 100 %  cyc/look  -9.84  wrong/look -0.000  (?:a+|\\b)+x
+  HELD FASTER c1   P all-x         cyc/call    36.242    28.595    -7.646 +-    0.497  ns    7.111     5.613    -1.498 +-    0.098  looks   1.000 100 %  cyc/look  -7.65  wrong/look -0.005  (?:a+|\\b)+x
+  HELD FASTER c1   A x-runs        cyc/match1214954.5  671186.4 -543768.1 +-    672.1  ns 234278.4  128936.1 -105342.2 +-    534.3  looks 58255.000  88 %  cyc/look  -9.33  wrong/look -0.000  (?:a+|\\b)+x
+  HELD FASTER c1   P x-runs        cyc/call    36.250    28.589    -7.661 +-    0.498  ns    7.067     5.574    -1.493 +-    0.095  looks   1.000 100 %  cyc/look  -7.66  wrong/look -0.005  (?:a+|\\b)+x
+  HELD FASTER c2   A all-z         cyc/match   43.095    28.233   -14.862 +-    0.601  ns    8.275     5.428    -2.847 +-    0.130  looks   1.000 100 %  cyc/look -14.86  wrong/look -0.000  ((?!a)z)
+  HELD FASTER c2   P all-z         cyc/call    31.992    24.631    -7.361 +-    0.208  ns    6.264     4.830    -1.433 +-    0.046  looks   1.000 100 %  cyc/look  -7.36  wrong/look -0.005  ((?!a)z)
+== caret: 6 cells, 5 FASTER, 1 SAME; 6 HELD
+  HELD FASTER h1   A slow          cyc/byte    20.084     8.003   -12.081 +-    0.018  ns    3.922     1.564    -2.359 +-    0.014  looks   1.000 100 %  cyc/look -12.08  wrong/look -0.000  (?:^|x)q[^;]*;(?:$|\\s)
+  HELD SAME   h1   P slow          cyc/call    21.092    20.630    -0.462 +-    0.705  ns    4.086     3.991    -0.095 +-    0.135  looks   0.033  96 %  cyc/look -14.01  wrong/look -0.011  (?:^|x)q[^;]*;(?:$|\\s)
+  HELD FASTER h2   A slow          cyc/byte    10.980     6.232    -4.748 +-    0.303  ns    2.154     1.225    -0.929 +-    0.065  looks   0.500 100 %  cyc/look  -9.50  wrong/look -0.001  (?:^|\\W).*=\\d(?:$|\\s)
+  HELD FASTER h2   P slow          cyc/call     545.5     320.0    -225.5 +-   14.786  ns    104.5    61.422   -43.055 +-    2.842  looks  24.000 100 %  cyc/look  -9.40  wrong/look -0.000  (?:^|\\W).*=\\d(?:$|\\s)
+  HELD FASTER h3   A slow          cyc/byte    20.499     8.005   -12.494 +-    0.007  ns    3.992     1.562    -2.430 +-    0.014  looks   1.000 100 %  cyc/look -12.49  wrong/look -0.000  (?:^|x)q[^;]*;(?=;)
+  HELD FASTER h3   P slow          cyc/call    23.259    21.773    -1.486 +-    0.531  ns    4.478     4.202    -0.277 +-    0.104  looks   0.033  96 %  cyc/look -45.09  wrong/look -0.016  (?:^|x)q[^;]*;(?=;)
+
+ordinary, find-all, together: +0.0393 cycles a byte; +2.37 % +- 0.92 of today (limit 4 %)
+OVER o003 A spec: +4.02 cycles a look, marked unlikely +3.97; +3.0 instructions, -0.004 wrong guesses a look. Suspect: not shown: by hand. Read /var/tmp/pcrec-pcrec/scratch/r66time/b/o003/zw.c
+OVER o003 A source: +3.91 cycles a look, marked unlikely +3.86; +2.8 instructions, -0.014 wrong guesses a look. Suspect: not shown: by hand. Read /var/tmp/pcrec-pcrec/scratch/r66time/b/o003/zw.c
+OVER o003 A log: +4.76 cycles a look, marked unlikely +4.78; +3.0 instructions, -0.019 wrong guesses a look. Suspect: not shown: by hand. Read /var/tmp/pcrec-pcrec/scratch/r66time/b/o003/zw.c
+OVER o016 A spec: +1.39 cycles a look, marked unlikely +1.38; +4.5 instructions, -0.000 wrong guesses a look. Suspect: not shown: by hand. Read /var/tmp/pcrec-pcrec/scratch/r66time/b/o016/zw.c
+OVER o021 A spec: +1.37 cycles a look, marked unlikely +1.35; +4.5 instructions, -0.001 wrong guesses a look. Suspect: not shown: by hand. Read /var/tmp/pcrec-pcrec/scratch/r66time/b/o021/zw.c
+
+OUTCOME: ORDINARY TEXT SLOWER  ; OPEN: []

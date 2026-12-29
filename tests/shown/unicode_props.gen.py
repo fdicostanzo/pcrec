@@ -22,5 +22,7 @@ ROWS = [
     (r'^\p{L}+', 'Ω中é', '1abc', {'pre': ''}),
     (r'[\p{L}]', 'é', '12 , !?', {'more': ['12 € 😀'], 'sep': ' '}),
     (r'[\p{L}\p{N}]', '中', ' ,; !?', {'more': ['€ 😀 ,;'], 'sep': ' '}),
+    # 2026-12-27; a tuple is (start offset, text)
+    (r'(\p{Lowercase}+)\p{Uppercase}', 'éωΩ', 'ABc abc', {'b': 'éàÇ', 'more': ['abcDefG', (1, 'abC'), (2, 'abC'), (2, 'abcD')]}),
 ]
 BLOCKS = blocks(ROWS, 'all')

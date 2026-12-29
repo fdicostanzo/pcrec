@@ -21,6 +21,7 @@ tests/axes/run_ksweep.sh	OWN-TIER	opt-in make test-axes / K-sweep, a multi-hour 
 tests/axes/run_arm_floors.sh	OWN-TIER	opt-in make test-axes / cloud axes shard 1: an emit_sweep --arms start DIFFER-floor run over the corpus (compiler text only, runs no compiled C), outside make san's budget
 tests/bench/run_bench.sh	NOT-A-SUITE	performance benchmark; timings under a sanitizer are meaningless
 tests/bool_ops/run_span_check.sh	OWN-TIER	run by run_bool_ops_tests.sh, which is in the manifest and hands it SANFLAGS, so its slice rides the san axes there; the full run is the opt-in make test-span-check
+tests/captures/run_span_store.sh	NO-C-RUN	compiles emitted text to assembly and reads it; runs no compiled C
 tests/checkers_d27/run_checkers_d27.sh	DEFER-PLAIN	gen.py compiles every matcher with plain gcc -O1 -w, no $GENCFLAGS (compiler axis only if wired)
 tests/claudemd_size/run_claudemd_size.sh	NO-C-RUN	no compiler invocation: reads files, emitted text or CLI output
 tests/clskit/run_clskit_tests.sh	TODO-WIRE	takes $GENCFLAGS but is absent from the manifest
@@ -157,3 +158,4 @@ tests/findings/run_analyzer_tests.py	OWN-TIER	make test-findings runs it on buil
 tests/recursion/run_lookbehind_call_sweep.py	NOT-A-SUITE	an ON-DEMAND differential instrument, not part of `make test` (its own docstring); [U3-CHECKDEBT] 6
 tests/subst/d27/lib/run_diff.py	NO-C-RUN	invoked by tests/subst/d27/run_all.sh (the PARENT dir wrapper, itself reasoned above; TT-9 auto-covers a runner only through a same-directory wrapper); [r198 WITNESS-3]
 tests/lookaround/run_landctx_fixtures.sh	NO-C-RUN	no compiler invocation of generated C: compares --emit-facts listing rows against the design fixtures (run by run_facts_checks.sh [facts-landctx])
+tests/memfn/run_class_population.sh	NO-C-RUN	compares `pcrec --list-axes` memfn rows with MEMFN_CLASS keys; runs no compiled C

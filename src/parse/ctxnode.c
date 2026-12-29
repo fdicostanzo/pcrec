@@ -330,9 +330,13 @@ Ast *pcrec_look_lower(Ctx *cx, const PcrecLookIn *in)
     PcrecLookEvidence ev;
     const PcrecLookRow *r = PCREC_FIRST_ROW(pcrec_look_rows, x,
                                             look_row_admits(cx, x, in->body, &ev));
+    Ast *a = NULL;
     switch (r->act) {
-    case LOOK_BUILD_CTX:  return look_build_ctx(cx, r, in, &ev);
-    case LOOK_BUILD_LOOK: return look_build_look(cx, r, in);
+    case LOOK_BUILD_CTX:  a = look_build_ctx(cx, r, in, &ev); break;
+    case LOOK_BUILD_LOOK: a = look_build_look(cx, r, in);     break;
     }
-    pcrec_ctx_fail(cx, 0, "internal error: a lookaround lowering row has no action");
+    if (!a)
+        pcrec_ctx_fail(cx, 0, "internal error: a lookaround lowering row has no action");
+    a->look_item = true;   /* K275 */
+    return a;
 }

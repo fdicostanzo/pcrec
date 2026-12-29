@@ -1,0 +1,36 @@
+diff -ru '--exclude=build' a/src/gen/emit_dfa.c b/src/gen/emit_dfa.c
+--- a/src/gen/emit_dfa.c	2026-12-27 09:31:29.189864819 -0500
++++ b/src/gen/emit_dfa.c	2026-12-27 09:36:00.214606844 -0500
+@@ -2177,6 +2177,12 @@
+  * PCREC_UNSET for a dead group, for a fixed one each boundary as the site's
+  * own start or end expression plus or minus the fact's constant (the anchor
+  * table PF_GO_ANCHOR_ROWS; no term where the constant is 0). */
++static const char *proto_mode(void) { const char *m = getenv("PROTO_R1"); return m ? m : "all"; }
++static const char *proto_slot(Ctx *cx, const char *a, int n, int j, bool split)
++{
++    return split && j ? dfa_fragf(cx, "*(unsigned __PTRDIFF_TYPE__ *)&%s[%d][%d]", a, n, j)
++                      : dfa_fragf(cx, "%s[%d][%d]", a, n, j);
++}
+ static void emit_fixed_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
+                                   const char *ind)
+ {
+@@ -2195,7 +2201,7 @@
+                 if (b[j]->k)
+                     v = pcrec_sb_fragf(&cx->arena, "%s %c %lld", v, from_start ? '+' : '-', b[j]->k);
+             }
+-            pcrec_sb_printf(c, "%s%s%s[%d][%d] = %s;\n", ind, in, s->spans, n, j, v);
++            pcrec_sb_printf(c, "%s%s%s = %s;\n", ind, in, proto_slot(cx, s->spans, n, j, strcmp(proto_mode(), "g0") && strcmp(proto_mode(), "off")), v);
+         }
+     }
+     if (guarded)
+@@ -2288,8 +2294,8 @@
+         pcrec_sb_printf(c, "%sif (%s) { ", ind, a);
+     else
+         pcrec_sb_puts(c, ind);
+-    pcrec_sb_printf(c, "%s[0][0] = (ptrdiff_t)%s;%s%s[0][1] = (ptrdiff_t)%s;%s\n",
+-                    a, s->start, join, a, s->end, one_line ? " }" : "");
++    pcrec_sb_printf(c, "%s[0][0] = (ptrdiff_t)%s;%s%s = (ptrdiff_t)%s;%s\n",
++                    a, s->start, join, proto_slot(cx, a, 0, 1, strcmp(proto_mode(), "off") != 0), s->end, one_line ? " }" : "");
+ }
+ 
+ /* `pcrec_emit_dfa_success` (internal.h): writes one DFA success site, group

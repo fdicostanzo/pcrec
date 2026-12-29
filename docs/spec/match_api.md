@@ -898,8 +898,8 @@ no search loop.
   filter then discards (the state-0 `memchr` skip keeps it a skim), so a
   caller issuing many expected-to-fail probes against long subjects is in
   this form's worst case and can read the form off the artifact. Five
-  populations take it: `<PREFIX>_DFA_SCAN "attempt"` (a `^`- or `\G`-bearing
-  pattern), `<PREFIX>_DFA_SCAN "char-step"` (no anchored character-stepped
+  populations take it: `<PREFIX>_DFA_SCAN "attempt"` (a start-anchored
+  pattern the one-pass search does not take, `tuning.md` §2.64¶2), `<PREFIX>_DFA_SCAN "char-step"` (no anchored character-stepped
   machine is built, and no skip runs in front of its walk), an anchored machine
   that exceeded a DFA cap (a selection outcome, never a refusal), any build
   under the anchored-DFA denial (`tuning.md` §2.15), and an artifact whose anchored
@@ -1014,7 +1014,7 @@ every other `\z`-bearing pattern.
 - <a id="s3-6-p5"></a>[3.6¶5] **Its stamps** (§6.3): `(?:foo|bar)\z` stamps `RX_DFA_SCAN "unanchored"` (the
   idiom anchors only the end) and `RX_DFA_PREFILTER "byte-class-bounded"`;
   `(?:foo)\z` stamps `"memchr-bounded"`. `RX_DFA_SCAN "attempt"` comes from a
-  leading `^`/`\A`, which the idiom does not add.
+  start anchor (`tuning.md` §2.64¶2), which the idiom does not add.
 
 <a id="s3-7"></a>
 ### 3.7 Compounds
@@ -2185,7 +2185,7 @@ apart. Mirrored by `rx_info.scan`.
 | `"cover"` | every match is one fixed-width window of `k` bytes, up to the window search's width (`tuning.md` §2.56), and the compiler PROVES that testing every position of that window, plus the one context byte before and after it, decides a match exactly: the artifact's window search yields candidates in order, the first IS the leftmost match, and the artifact reports `[c, c + k)` with no machine run, forward or reverse. On by default (`tuning.md` §2.43¶3d); `--memfn=no-window-search` denies it, and the artifact is then the `"unanchored"` one |
 | `"landmark-walk"` | the pattern's one branch passes a byte class L whose bytes the part before it can never consume (`tuning.md` §2.54): the search finds each occurrence of L from `search_from` up, walks the artifact's reverse machine of that prefix and L back from it to the smallest possible start, and runs the anchored machine once from there; where that run already read past the next occurrence, it continues as the `"unanchored"` scan from that start |
 | `"char-step"` | the pattern needs a character set that is not byte-expressible under `-e utf8` (UCP `\b`/`\B`, `cli.md` §1.9¶7): the forward machine steps an ASCII byte through its table and a whole non-ASCII character (or one ill-formed byte) as one symbol, the end is found by that walk, and the start by the reverse machine stepping back the same way (`<PREFIX>_DFA_START "reverse-pass"`); no prefilter, skip or scan edge runs in front of it at this build (the necessary-byte pre-check does run in front, and where `<PREFIX>_REQ_HANDOFF` is not `"none"` it gives the walk its start, [§6.3.7¶11](#s6-3-7-p11)), and a failing `<prefix>_match` runs the whole walk (`<PREFIX>_DFA_MATCH "search-filter"`, §3.2¶6) |
-| `"attempt"` | the per-start-position computed-goto loop a `^`/`\A`-bearing pattern takes |
+| `"attempt"` | the per-start-position computed-goto loop of a pattern with a start anchor (`^`, `\A`, `\G`) that the one-pass search does not take: one attempt answers, a `\G` can be reached, one byte value stands before every start (`(?m)^`), the one-pass machines pass a limit, or `-fno-one-pass-caret` was given (`tuning.md` §2.64¶2) |
 | `"empty"` | the start analysis proves the pattern matches nothing (`\B\b`, `\b\B`, `\d\b\w`, `a\bb`, and their `^`-anchored spellings), or no state of the machine accepts (`ab\Gcd`; abi 100), or none a search can reach does (`a$b`, `^a$b`, `\Aa\zb`, `a\Zb`: the only accept follows a byte the position assertion excludes; abi 114): the search body is one `return 0` with no table, loop or skip, on either engine. A VM hybrid whose prefilter machines admit no match under `--engine=auto` is this DFA artifact (`RX_ENGINE "dfa"`), not a VM program behind an empty prefilter (`(a)\b(b)`, `(?=a)\Kb`; abi 102; the `never_matches` fact, `facts_listing.md` §4.1.2¶12). The anchored entries (`<prefix>_match`, `_match_caps`, `_in`) of such a pattern answer `-1` always and never give up (`-3` frames, or a step budget), which a VM artifact of the same pattern could |
 
 <a id="s6-3-4-p3"></a>[6.3.4¶3] **`<PREFIX>_DFA_PREFILTER`** — the candidate-start mechanism of the scan.
@@ -2832,8 +2832,8 @@ class. `0` under `-fno-cls-pack`; `-fno-cls-kit` denies the atom table too.
 
 <a id="s6-3-8-p19"></a>[6.3.8¶19] Either non-`"unanchored"` value means the emitted search loop stops after one
 attempt (`tuning.md` §2.25). The fact is `pcrec_start_anchor`'s, derived above
-either engine; on a DFA artifact the same fact is legible through
-`<PREFIX>_DFA_SCAN "attempt"`. `"unanchored"` does not mean "not anchored": a
+either engine; on a DFA artifact with the fact `<PREFIX>_DFA_SCAN` reads
+`"attempt"`, which other patterns read too (§6.3.4). `"unanchored"` does not mean "not anchored": a
 denied build and a backreference-leading pattern report it too.
 
 <a id="s6-3-8-p20"></a>[6.3.8¶20] **`<PREFIX>_STEP_BUDGET`** and **`<PREFIX>_WORK_BUDGET`** — the budgets the
@@ -3009,13 +3009,16 @@ carries the guard, plus, where a form renders a level, its header line and the
 level's text; `tuning.md` §2.43¶3a; the bounds are `limits.md`
 §8.3¶3). It is the artifact's size beyond its SIMD-off compile, the stamp
 lines aside (the `<PREFIX>_TARGETS` value's own length differs, as
-`tuning.md` §2.43¶4 sets it aside) and less a header line the target moves
+`tuning.md` §2.43¶4 sets it aside), less the call line each bracketed
+selector call replaces, and less a header line the target moves
 ahead of its region rather than adds (a compound part's, a `--trace` VM's;
 §6.3.10¶15).
 Those bytes are invisible to every pcrec size DECISION — the VM entry-shape
 knee and `<PREFIX>_VM_PROGRAM_BYTES`, the size term and its ladder, and the D84
-caps (`limits.md` §8) all read the length minus these bytes — so turning SIMD
-on moves no rung, ladder step, refusal or other stamp's value. There is no
+caps (`limits.md` §8) all read the SIMD-off length (these bytes taken out,
+and each replaced piece counted as the SIMD-off text it stands for), so turning
+SIMD on moves no rung, ladder step, refusal or other stamp's value, save for
+the one known exception `limits.md` §8.3¶1 states. There is no
 aggregate budget (D155 addendum 2): each SIMD row bounds its own guarded bytes.
 **Checked by** `make test-memfn-guarded` (`tests/memfn/run_simd_guarded.sh`):
 every artifact of a corpus sample carries the line, its value is at most the

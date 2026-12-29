@@ -275,7 +275,7 @@ if emit "$f" 'foo[0-9]+bar'; then
     [ -n "$b" ] || bad "§3 could not extract the rx_match_caps body"
     printf '%s\n' "$b" | grep -q 'capture_spans_out\[0\]\[0\] = (ptrdiff_t)ctx->pos;' \
         || bad "§3 rx_match_caps does not write caps_out[0][0] = ctx->pos — spec §3.3's own sentence"
-    printf '%s\n' "$b" | grep -q 'capture_spans_out\[0\]\[1\] = (ptrdiff_t)ctx->pos + rx_len;' \
+    printf '%s\n' "$b" | grep -qF '*(unsigned __PTRDIFF_TYPE__ *)&capture_spans_out[0][1] = (unsigned __PTRDIFF_TYPE__)((ptrdiff_t)ctx->pos + rx_len);' \
         || bad "§3 rx_match_caps does not write caps_out[0][1] = ctx->pos + length"
     printf '%s\n' "$b" | grep -q 'capture_spans_out\[rx_g\]\[0\] = PCREC_UNSET;' \
         || bad "§3 rx_match_caps does not fill the dead groups with PCREC_UNSET — under this form nothing else does, and a DFA artifact with RX_NCAPS > 1 would return the caller's own array contents (wave G)"
@@ -590,7 +590,11 @@ esac
 # `K53_CAP_LO` is UNCHANGED: still far below every dropped figure (live-
 # verified same day: `foobarbazqux` at a 15,000 cap still fully refuses,
 # quoting 19,665 bytes, under this section's own `-ge 23000` ceiling).
-K53_CAP_HI=21500
+# RE-MEASURED 2026-12-27 (lane caprepb, the span store): storing a span's end as
+# unsigned adds about 200 bytes to every artifact with captures, and `ab` crossed
+# 21,500. By the same search on the cap, `ab` flips between 21,520 and 21,560 and
+# `a[bc]d[ef]g[hi]j[kl]m` between 25,500 and 25,700, so the cap is their middle.
+K53_CAP_HI=23500
 K53_CAP_LO=15000
 # [START-LANDING] SL2 (abi 74): the fixed-width witnesses now take RECOVER's
 # `end-minus-width` row and drop the reverse machine, so their artifacts

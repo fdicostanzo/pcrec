@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# 290-r66why-timing2: round 2 of the one-change variants of R-66's look, pinned timing (lane r66why; rule: docs/dev/lanes/r66why_rule.md). Build in scratch/r66time/why2.
+# Never started from 19:00 to 01:00 (the owner's hours).
+set -u
+M=/home/pcrec/projects/pcrec W=$M/worktrees/r66time S=/var/tmp/pcrec-pcrec/scratch/r66time
+E=$W/docs/dev/lanes/r66why_evidence
+export TMPDIR=$S/tmp LC_ALL=C
+case "${1:-}" in
+  --dry-run)
+    x=$(find "$S/why2" -name 'x[1-9]*' -perm -u+x | wc -l); [ "$x" -eq $((24 * 4)) ] || { echo "the build is not whole: $x links of 96" >&2; exit 1; }
+    echo "would run python3 -B $E/time.py"
+    echo "boxqueue: cap 1500"; echo "boxqueue: patience none"; echo "boxqueue: est 300"; echo "boxqueue: idle-ok"
+    echo "boxqueue: expect runs=108 lines=^run .* rc 0 "; exit 0 ;;
+  --ready)
+    h=$(date +%-H); if [ "$h" -ge 19 ] || [ "$h" -lt 1 ]; then echo "the owner's hours"; exit 75; fi; exit 0 ;;
+esac
+# hunt2 stops when it sees a timing job run: give it time, then ask for quiet
+for i in $(seq 30); do
+  l=$(cut -d' ' -f1 /proc/loadavg); r=$(ps -eo pcpu,comm --no-headers | awk '$1>50{n++} END{print n+0}'); b=$(cut -d' ' -f4 /proc/loadavg | cut -d/ -f1)
+  if [ "${l%.*}" -lt 1 ] && [ "$b" -le 2 ]; then echo "quiet after $((i * 10 - 10)) s: load $l"; break; fi
+  [ "$i" = 30 ] && { echo "not quiet: load $l, $r busy"; exit 76; }
+  sleep 10
+done
+export OUT2=1; exec python3 -B "$E/time.py"

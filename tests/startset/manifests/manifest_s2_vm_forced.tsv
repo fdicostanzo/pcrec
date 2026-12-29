@@ -5838,7 +5838,6 @@ tests/shown/long_text.rxt:61		285b612d7a5d2b2940
 tests/shown/long_text.rxt:73	--encoding=utf8	285b612d7a5d2b2940
 tests/shown/long_text.rxt:85		5b612d7a5d2b40283f3a5b612d7a5d2b40292a5b612d7a5d2b5b205d
 tests/shown/long_text.rxt:95	--encoding=utf8	5b612d7a5d2b40283f3a5b612d7a5d2b40292a5b612d7a5d2b5b205d
-tests/shown/lookaround.rxt:116	--features all --encoding=utf8	283f3d285b612d7a5d2b292b402961
 tests/shown/lookaround.rxt:15	--features all --encoding=utf8	5c645c4b5c64
 tests/shown/lookaround.rxt:25	--features all	283f3c3d5c64295c64
 tests/shown/lookaround.rxt:35	--features all --encoding=utf8	283f3c3d5c64295c64
@@ -5847,8 +5846,6 @@ tests/shown/lookaround.rxt:5	--features all	5c645c4b5c64
 tests/shown/lookaround.rxt:54	--features all --encoding=utf8	283f3c3d5b67475d295b6a6b715d74
 tests/shown/lookaround.rxt:63	--features all	283f3a283f3c3d71297c283f3c3d7629295b51585a5d6f6e5b64445d
 tests/shown/lookaround.rxt:72	--features all --encoding=utf8	283f3a283f3c3d71297c283f3c3d7629295b51585a5d6f6e5b64445d
-tests/shown/lookaround.rxt:81	--features all	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
-tests/shown/lookaround.rxt:93	--features all --encoding=utf8	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
 tests/shown/non_ascii.rxt:14	--encoding=utf8	5bc3a02dc3b65d2b40
 tests/shown/non_ascii.rxt:23		5bc3a9c3a8c3aa5d7b337d
 tests/shown/non_ascii.rxt:32	--encoding=utf8	5bc3a9c3a8c3aa5d7b337d
@@ -6130,3 +6127,520 @@ tests/shown/anchored_starts.rxt:693	--features all	5b412d5a612d7a302d395d
 tests/shown/anchored_starts.rxt:709	--features all --encoding=utf8	5b412d5a612d7a302d395d
 tests/shown/anchored_starts.rxt:725	--features all	7828616229637b322c357d79
 tests/shown/anchored_starts.rxt:745	--features all --encoding=utf8	7828616229637b322c357d79
+# pinregen shown3: tests/shown repeats + loopmend search_loops (2026-12-27): +57 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/shown/repeats.rxt:103	--features all --encoding=utf8	283f3a5e7c7829715b5e3b5d2a3b283f3a247c5c7329
+tests/shown/repeats.rxt:114	--features all	283f3a5e7c7829715b5e3b5d2a3b283f3d3b29
+tests/shown/repeats.rxt:125	--features all --encoding=utf8	283f3a5e7c7829715b5e3b5d2a3b283f3d3b29
+tests/shown/repeats.rxt:27	--features all	283f3a5e7c5c73295c772b5c735b302d395d283f3a247c5c7329
+tests/shown/repeats.rxt:36	--features all --encoding=utf8	283f3a5e7c5c73295c772b5c735b302d395d283f3a247c5c7329
+tests/shown/repeats.rxt:46	--features all	283f3a5e7c787c7979294552525c707b4c7d2b5c2e5c2e283f6d3a2429
+tests/shown/repeats.rxt:58	--features all --encoding=utf8	283f3a5e7c787c7979294552525c707b4c7d2b5c2e5c2e283f6d3a2429
+tests/shown/repeats.rxt:72	--features all	283f3e5e7c2f29285b5e2c5d2a2b2940283f215c7729
+tests/shown/repeats.rxt:82	--features all --encoding=utf8	283f3e5e7c2f29285b5e2c5d2a2b2940283f215c7729
+tests/shown/repeats.rxt:92	--features all	283f3a5e7c7829715b5e3b5d2a3b283f3a247c5c7329
+tests/shown/search_loops.rxt:102	--features all	285b2e213f5d295c73
+tests/shown/search_loops.rxt:114	--features all --encoding=utf8	285b2e213f5d295c73
+tests/shown/search_loops.rxt:126	--features all	5c62285c775c77295c62
+tests/shown/search_loops.rxt:138	--features all --encoding=utf8	5c62285c775c77295c62
+tests/shown/search_loops.rxt:15	--features all --encoding=utf8	5c647b347d
+tests/shown/search_loops.rxt:182	--features all	283f3a287829297b307d61283f312962
+tests/shown/search_loops.rxt:194	--features all --encoding=utf8	283f3a287829297b307d61283f312962
+tests/shown/search_loops.rxt:206	--features all	283f6d292e24
+tests/shown/search_loops.rxt:217	--features all --encoding=utf8	283f6d292e24
+tests/shown/search_loops.rxt:25	--features all	5c647b387d
+tests/shown/search_loops.rxt:257	--features all	283f3c74696d657374616d703e283f3a5c62283f3a5b4a6a5d616e283f3a756172797c756172293f7c5b46665d6562283f3a72756172797c72756172293f7c5b4d6d5d283f3a617cc3a4293f72283f3a63687c7a293f7c5b41615d7072283f3a696c293f7c5b4d6d5d61283f3a797c69293f7c5b4a6a5d756e283f3a657c69293f7c5b4a6a5d756c283f3a797c69293f7c5b41615d7567283f3a757374293f7c5b53735d6570283f3a74656d626572293f7c5b4f6f5d283f3a637c6b293f74283f3a6f626572293f7c5b4e6e5d6f76283f3a656d626572293f7c5b44645d65283f3a637c7a29283f3a656d626572293f295c6229202b283f3a283f3a283f3a305b312d395d297c283f3a5b31325d5b302d395d297c283f3a335b30315d297c5b312d395d292920283f3a283f213c5b302d395d29283f3a283f3a325b303132335d7c5b30315d3f5b302d395d29293a283f3a283f3a5b302d355d5b302d395d2929283f3a3a283f3a283f3a283f3a5b302d355d3f5b302d395d7c363029283f3a5b3a2e2c5d5b302d395d2b293f292929283f215b302d395d29292920283f3a283f3a3c283f3c666163696c6974793e5c62283f3a5b302d395d2b295c62292e283f3c7072696f726974793e5c62283f3a5b302d395d2b295c62293e2920293f283f3c6c6f67736f757263653e283f3a283f3a283f3a283f3a283f3a2828285b302d39412d46612d665d7b312c347d3a297b377d285b302d39412d46612d665d7b312c347d7c3a29297c28285b302d39412d46612d665d7b312c347d3a297b367d283a5b302d39412d46612d665d7b312c347d7c282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d297c3a29297c28285b302d39412d46612d665d7b312c347d3a297b357d2828283a5b302d39412d46612d665d7b312c347d297b312c327d297c3a282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d297c3a29297c28285b302d39412d46612d665d7b312c347d3a297b347d2828283a5b302d39412d46612d665d7b312c347d297b312c337d297c28283a5b302d39412d46612d665d7b312c347d293f3a282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d29297c3a29297c28285b302d39412d46612d665d7b312c347d3a297b337d2828283a5b302d39412d46612d665d7b312c347d297b312c347d297c28283a5b302d39412d46612d665d7b312c347d297b302c327d3a282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d29297c3a29297c28285b302d39412d46612d665d7b312c347d3a297b327d2828283a5b302d39412d46612d665d7b312c347d297b312c357d297c28283a5b302d39412d46612d665d7b312c347d297b302c337d3a282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d29297c3a29297c28285b302d39412d46612d665d7b312c347d3a297b317d2828283a5b302d39412d46612d665d7b312c347d297b312c367d297c28283a5b302d39412d46612d665d7b312c347d297b302c347d3a282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d29297c3a29297c283a2828283a5b302d39412d46612d665d7b312c347d297b312c377d297c28283a5b302d39412d46612d665d7b312c347d297b302c357d3a282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d29297c3a29292928252e2b293f297c283f3a283f3c215b302d395d29283f3a283f3a5b302d315d3f5b302d395d7b312c327d7c325b302d345d5b302d395d7c32355b302d355d295b2e5d283f3a5b302d315d3f5b302d395d7b312c327d7c325b302d345d5b302d395d7c32355b302d355d295b2e5d283f3a5b302d315d3f5b302d395d7b312c327d7c325b302d345d5b302d395d7c32355b302d355d295b2e5d283f3a5b302d315d3f5b302d395d7b312c327d7c325b302d345d5b302d395d7c32355b302d355d2929283f215b302d395d292929297c283f3a5c62283f3a5b302d39412d5a612d7a5d5b302d39412d5a612d7a2d5d7b302c36327d29283f3a5c2e283f3a5b302d39412d5a612d7a5d5b302d39412d5a612d7a2d5d7b302c36327d29292a285c2e3f7c5c62292929292920283f3a283f3c70726f6772616d3e5b5c7832312d5c7835615c7835635c7835652d5c7837655d2b29283f3a5c5b283f3c7069643e5c62283f3a5b312d395d5b302d395d2a295c62295c5d293f293a
+tests/shown/search_loops.rxt:35	--features all --encoding=utf8	5c647b387d
+tests/shown/search_loops.rxt:45	--features all	285c6429285c6429285c6429
+tests/shown/search_loops.rxt:5	--features all	5c647b347d
+tests/shown/search_loops.rxt:513	--features all --encoding=utf8	283f3c74696d657374616d703e283f3a5c62283f3a5b4a6a5d616e283f3a756172797c756172293f7c5b46665d6562283f3a72756172797c72756172293f7c5b4d6d5d283f3a617cc3a4293f72283f3a63687c7a293f7c5b41615d7072283f3a696c293f7c5b4d6d5d61283f3a797c69293f7c5b4a6a5d756e283f3a657c69293f7c5b4a6a5d756c283f3a797c69293f7c5b41615d7567283f3a757374293f7c5b53735d6570283f3a74656d626572293f7c5b4f6f5d283f3a637c6b293f74283f3a6f626572293f7c5b4e6e5d6f76283f3a656d626572293f7c5b44645d65283f3a637c7a29283f3a656d626572293f295c6229202b283f3a283f3a283f3a305b312d395d297c283f3a5b31325d5b302d395d297c283f3a335b30315d297c5b312d395d292920283f3a283f213c5b302d395d29283f3a283f3a325b303132335d7c5b30315d3f5b302d395d29293a283f3a283f3a5b302d355d5b302d395d2929283f3a3a283f3a283f3a283f3a5b302d355d3f5b302d395d7c363029283f3a5b3a2e2c5d5b302d395d2b293f292929283f215b302d395d29292920283f3a283f3a3c283f3c666163696c6974793e5c62283f3a5b302d395d2b295c62292e283f3c7072696f726974793e5c62283f3a5b302d395d2b295c62293e2920293f283f3c6c6f67736f757263653e283f3a283f3a283f3a283f3a283f3a2828285b302d39412d46612d665d7b312c347d3a297b377d285b302d39412d46612d665d7b312c347d7c3a29297c28285b302d39412d46612d665d7b312c347d3a297b367d283a5b302d39412d46612d665d7b312c347d7c282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d297c3a29297c28285b302d39412d46612d665d7b312c347d3a297b357d2828283a5b302d39412d46612d665d7b312c347d297b312c327d297c3a282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d297c3a29297c28285b302d39412d46612d665d7b312c347d3a297b347d2828283a5b302d39412d46612d665d7b312c347d297b312c337d297c28283a5b302d39412d46612d665d7b312c347d293f3a282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d29297c3a29297c28285b302d39412d46612d665d7b312c347d3a297b337d2828283a5b302d39412d46612d665d7b312c347d297b312c347d297c28283a5b302d39412d46612d665d7b312c347d297b302c327d3a282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d29297c3a29297c28285b302d39412d46612d665d7b312c347d3a297b327d2828283a5b302d39412d46612d665d7b312c347d297b312c357d297c28283a5b302d39412d46612d665d7b312c347d297b302c337d3a282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d29297c3a29297c28285b302d39412d46612d665d7b312c347d3a297b317d2828283a5b302d39412d46612d665d7b312c347d297b312c367d297c28283a5b302d39412d46612d665d7b312c347d297b302c347d3a282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d29297c3a29297c283a2828283a5b302d39412d46612d665d7b312c347d297b312c377d297c28283a5b302d39412d46612d665d7b312c347d297b302c357d3a282832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429285c2e2832355b302d355d7c325b302d345d5c647c315c645c647c5b312d395d3f5c6429297b337d29297c3a29292928252e2b293f297c283f3a283f3c215b302d395d29283f3a283f3a5b302d315d3f5b302d395d7b312c327d7c325b302d345d5b302d395d7c32355b302d355d295b2e5d283f3a5b302d315d3f5b302d395d7b312c327d7c325b302d345d5b302d395d7c32355b302d355d295b2e5d283f3a5b302d315d3f5b302d395d7b312c327d7c325b302d345d5b302d395d7c32355b302d355d295b2e5d283f3a5b302d315d3f5b302d395d7b312c327d7c325b302d345d5b302d395d7c32355b302d355d2929283f215b302d395d292929297c283f3a5c62283f3a5b302d39412d5a612d7a5d5b302d39412d5a612d7a2d5d7b302c36327d29283f3a5c2e283f3a5b302d39412d5a612d7a5d5b302d39412d5a612d7a2d5d7b302c36327d29292a285c2e3f7c5c62292929292920283f3a283f3c70726f6772616d3e5b5c7832312d5c7835615c7835635c7835652d5c7837655d2b29283f3a5c5b283f3c7069643e5c62283f3a5b312d395d5b302d395d2a295c62295c5d293f293a
+tests/shown/search_loops.rxt:61	--features all --encoding=utf8	285c6429285c6429285c6429
+tests/shown/search_loops.rxt:78	--features all	285b5b3a75707065723a5d5d7b327d295c62
+tests/shown/search_loops.rxt:90	--features all --encoding=utf8	285b5b3a75707065723a5d5d7b327d295c62
+# pinregen shown4: the patterns shown to the owner on 2026-12-27, K266 rows (2026-12-27): +43 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/shown/anchored_starts.rxt:793	--features all	5e6162637c782b24
+tests/shown/anchored_starts.rxt:808	--features all --encoding=utf8	5e6162637c782b24
+tests/shown/anchored_starts.rxt:823	--features all	283f3a5e7c2c2961
+tests/shown/anchored_starts.rxt:837	--features all --encoding=utf8	283f3a5e7c2c2961
+tests/shown/anchored_starts.rxt:873	--features all	285c417c5c732940285c772b295c7a
+tests/shown/anchored_starts.rxt:896	--features all --encoding=utf8	285c417c5c732940285c772b295c7a
+tests/shown/anchored_starts.rxt:919	--features all	5e23787c5c6e283f6d3a5e29235c772b24
+tests/shown/anchored_starts.rxt:935	--features all --encoding=utf8	5e23787c5c6e283f6d3a5e29235c772b24
+tests/shown/backrefs.rxt:282	--features all --encoding=utf8	283f3a62283f3a28297c296b297b327d5c31
+tests/shown/literals_alt.rxt:327		666f6f5c642b
+tests/shown/literals_alt.rxt:338	--encoding=utf8	666f6f5c642b
+tests/shown/literals_alt.rxt:349		5b5e612d7a205d
+tests/shown/literals_alt.rxt:361	--encoding=utf8	5b5e612d7a205d
+tests/shown/non_ascii.rxt:61		c3a97b332c34307d40
+tests/shown/non_ascii.rxt:74	--encoding=utf8	c3a97b332c34307d40
+tests/shown/unicode_props.rxt:325	--features all	285c707b4c6f776572636173657d2b295c707b5570706572636173657d
+tests/shown/unicode_props.rxt:344	--features all --encoding=utf8	285c707b4c6f776572636173657d2b295c707b5570706572636173657d
+tests/shown/words.rxt:277	--features all	5b5b3a7864696769743a5d5d283f215c7729
+tests/shown/words.rxt:290	--features all --encoding=utf8	5b5b3a7864696769743a5d5d283f215c7729
+tests/shown/words.rxt:304	--features all	5b412d5a612d7a302d395d5c62
+tests/shown/words.rxt:319	--features all --encoding=utf8	5b412d5a612d7a302d395d5c62
+tests/shown/words.rxt:335	--features all	5c57
+tests/shown/words.rxt:348	--features all --encoding=utf8	5c57
+# pinregen (2026-12-27): +137 rows (corpus, census_s1.py NO_BENCH=1), -9 gone (9 re-keyed same options and hex, 0 lost)
+tests/callouts/shapes.rxt:192	--features all	283f3a62283f3a7c2829296b297b327d283f432267317365742229
+tests/callouts/shapes.rxt:198	--features all	283f3a62283f3a7c2829296b292b283f43226731736574222963
+tests/possessify/refempty.rxt:1016	--features all	283f3a63622b5c317c283f3d286b2a29296b292b
+tests/possessify/refempty.rxt:1031	--features all	283f3a63286b3f29297b327d622b5c31
+tests/possessify/refempty.rxt:1045	--features all	283f3a283f3a6228633f296b297b327d292b5c31
+tests/possessify/refempty.rxt:105	--features all	622b283f3e286b297c28632a29295c32
+tests/possessify/refempty.rxt:1065	--features all	283f3a283f3a6228633f296b297b317d292b5c31
+tests/possessify/refempty.rxt:1082	--features all	283f3a6228633f296b297b307d622b286b2a2b295c32
+tests/possessify/refempty.rxt:1099	--features all	283f3e5b62635d2b286b2a2b295c317c62626b2963
+tests/possessify/refempty.rxt:1107	--features all	28622b286b2a2b295c327c62626b292b2b63
+tests/possessify/refempty.rxt:1119	--features all	28636b2a3f7c6b2a2b62297b327d2b5c312b
+tests/possessify/refempty.rxt:129	--features all	622b286b2a2b29633f5c31
+tests/possessify/refempty.rxt:13	--features all	622b286b2a2b295c31
+tests/possessify/refempty.rxt:147	--features all	612b28622a2b29633f5c31
+tests/possessify/refempty.rxt:162	--features all	5b62635d2b286b2a2b295c31
+tests/possessify/refempty.rxt:181	--features all	5b61625d2b286b2a2b295c31
+tests/possessify/refempty.rxt:194	--features all	28622b286b2a2b295c3229
+tests/possessify/refempty.rxt:218	--features all	28622b286b2a2b2929633f283f3a5c3229
+tests/possessify/refempty.rxt:242	--features all	622b286b2a2b29285c31295c32
+tests/possessify/refempty.rxt:266	--features all	622b283f693a286b2a2b29295c31
+tests/possessify/refempty.rxt:286	--features all	622b286b2a2b29283f693a5c3129
+tests/possessify/refempty.rxt:307	--features all	283f4a29622b283f3c6e3e6b293f2b283f3c6e3e295c6b3c6e3e
+tests/possessify/refempty.rxt:332	--features all	283f3e622b286b2a2b295c317c62626b2963
+tests/possessify/refempty.rxt:353	--features all	283f3a6228633f296b292b5c31
+tests/possessify/refempty.rxt:387	--features all	283f3a6228633f296b297b312c327d5c31
+tests/possessify/refempty.rxt:404	--features all	283f3a62283f3e28633f29296b292b5c31
+tests/possessify/refempty.rxt:421	--features all	286228633f296b292b5c32
+tests/possessify/refempty.rxt:444	--features all	283f3a6228633f296b292b283f3a5c317c6b6b29
+tests/possessify/refempty.rxt:461	--features all	283f3a6228633f296b292b283f3e5c3129
+tests/possessify/refempty.rxt:478	--features all	622b286b2a295c31
+tests/possessify/refempty.rxt:497	--features all	622b286b2a2b295c3163
+tests/possessify/refempty.rxt:509	--features all	622b283f3e286b2a295c3129
+tests/possessify/refempty.rxt:51	--features all	622b286b3f2b295c31
+tests/possessify/refempty.rxt:528	--features all	286b2a2b29622b5c31
+tests/possessify/refempty.rxt:540	--features all	283f3a6228633f296b297b327d5c31
+tests/possessify/refempty.rxt:555	--features all --encoding=utf8	622b286b2a2b295c31
+tests/possessify/refempty.rxt:574	--features all	622b286b2a2b295c317c635c31
+tests/possessify/refempty.rxt:592	--features all	283f3a622b286b2a2b295c317c6b6b5c3129
+tests/possessify/refempty.rxt:610	--features all	622b286b2a2b295c31283f3a635c31293f
+tests/possessify/refempty.rxt:628	--features all	283f3a6228633f296b292b5c317c6b5c31
+tests/possessify/refempty.rxt:646	--features all	283f4a29622b283f3c6e3e6b293f2b283f3c6e3e295c6b3c6e3e7c635c6b3c6e3e
+tests/possessify/refempty.rxt:672	--features all	283f4a29622b283f3c6e3e6b2a2b29283f3c6e3e633f295c6b3c6e3e7c635c6b3c6e3e
+tests/possessify/refempty.rxt:69	--features all	622b283f3e286b2a29295c31
+tests/possessify/refempty.rxt:697	--features all	283f4a29635c6b3c6e3e6b7c622b283f3c6e3e6b293f2b283f3c6e3e295c6b3c6e3e7c6b5c6b3c6e3e
+tests/possessify/refempty.rxt:722	--features all	622b2b286b2a2b295c31
+tests/possessify/refempty.rxt:736	--features all	283f3a6228633f296b292b2b5c31
+tests/possessify/refempty.rxt:772	--features all	283f3e622b29286b2a2b295c317c62626b
+tests/possessify/refempty.rxt:790	--features all	283f3a286b3f29622b5c31292b
+tests/possessify/refempty.rxt:809	--features all	283f3a286b3f29622b5c31292b635c31
+tests/possessify/refempty.rxt:846	--features all	283f3a5c732b285c772b293d285b22275d3f295c772b5c32292a2b3e
+tests/possessify/refempty.rxt:863	--features all	3c285c772b29283f3a5c732b285c772b293d285b22275d3f295b5e5c7322273e5d2b5c33292a5c732a3e
+tests/possessify/refempty.rxt:87	--features all	622b28283f3e6b2a29633f295c31
+tests/possessify/refempty.rxt:901	--features all	285c772b29283f3a2c282d3f295c642b5c32292a
+tests/possessify/refempty.rxt:923	--features all	283f3e285b22275d3f29295c772b5c31
+tests/possessify/refempty.rxt:939	--features all	283f3a22285c772a29225c732a292b5c31
+tests/possessify/refempty.rxt:954	--features all	622b28283f3229295c31283f28444546494e4529286b2a2b2929
+tests/possessify/refempty.rxt:978	--features all	622b283f3d286b2a2b29295c31
+tests/possessify/refempty.rxt:997	--features all	622b283f3d286b2a2b2929633f5c31
+tests/possessify/twoways.rxt:1001	--features all --encoding=utf8	283f3a28c3a93f293f3f62297b327d5c31
+tests/possessify/twoways.rxt:1013	--features all	283f3a62283f3a7c2829296b297b327d2b5c31
+tests/possessify/twoways.rxt:1024	--features all	283f3e283f3a62283f3a7c2829296b297b327d295c31
+tests/possessify/twoways.rxt:1035	--features all	283f3a62283f3a7c2829296b292b2b5c31
+tests/possessify/twoways.rxt:1046	--features all	283f3a62283f3a28297c296b297b327d5c31
+tests/possessify/twoways.rxt:1059	--features all	283f3a62283f3a2863297c63296b297b327d5c31
+tests/possessify/twoways.rxt:107	--features all	283f3a283f3a7c28633f292962297b327d5c31
+tests/possessify/twoways.rxt:1071	--features all	283f3a62283f3a2863297c296b297b327d5c31
+tests/possessify/twoways.rxt:1083	--features all	283f3a62283f3e7c2829296b297b327d5c31
+tests/possessify/twoways.rxt:1094	--features all	283f3a62283f3a7c2829296b297b327d2861293f
+tests/possessify/twoways.rxt:1112	--features all	283f3a62283f3a7c2829296b297b327d2861295c32
+tests/possessify/twoways.rxt:126	--features all	283f3a28633f297b312c327d3f62297b327d5c31
+tests/possessify/twoways.rxt:14	--features all	283f3a62283f3a7c2829296b297b327d5c31
+tests/possessify/twoways.rxt:147	--features all	283f3a28633f292a3f62297b327d5c31
+tests/possessify/twoways.rxt:168	--features all	283f3a28633f292b3f62297b327d5c31
+tests/possessify/twoways.rxt:189	--features all	283f3a2828633f29293f3f62297b327d5c31
+tests/possessify/twoways.rxt:214	--features all	283f3a283f3a637c2829293f3f62297b327d5c31
+tests/possessify/twoways.rxt:235	--features all	283f3a283f3a633f7c28292962297b327d5c31
+tests/possessify/twoways.rxt:256	--features all	283f3a283f3a7c2829283f3a7c2829292962297b327d5c31
+tests/possessify/twoways.rxt:27	--features all	283f3a6228293f3f6b297b327d5c31
+tests/possessify/twoways.rxt:279	--features all	283f3a283f3a283f3a7c63297c28292962297b327d5c31
+tests/possessify/twoways.rxt:300	--features all	283f3a283f3a7c28295c622962297b327d5c31
+tests/possessify/twoways.rxt:317	--features all	283f3a283f3a28297c2962297b327d283f215c3129
+tests/possessify/twoways.rxt:335	--features all	283f3a28293f62297b327d283f215c3129
+tests/possessify/twoways.rxt:353	--features all	283f3a28633f293f62297b327d283f215c3129
+tests/possessify/twoways.rxt:373	--features all	283f3a28633f297b327d62297b327d283f215c3129
+tests/possessify/twoways.rxt:388	--features all	283f3a28633f297b312c327d62297b327d283f215c3129
+tests/possessify/twoways.rxt:40	--features all	283f3a62283f3a7c2829296b292b635c31
+tests/possessify/twoways.rxt:403	--features all	283f3a28633f292a62297b327d283f215c3129
+tests/possessify/twoways.rxt:423	--features all	283f3a28633f292b62297b327d283f215c3129
+tests/possessify/twoways.rxt:438	--features all	283f3a283f3a28633f297c2962297b327d283f215c3129
+tests/possessify/twoways.rxt:458	--features all	283f3a282863293f293f62297b327d283f215c3129
+tests/possessify/twoways.rxt:485	--features all	283f3a283f3a28297c28633f292962297b327d283f215c3129
+tests/possessify/twoways.rxt:514	--features all	283f3a28633f293f62297b327d5c316b
+tests/possessify/twoways.rxt:52	--features all	283f3a283f3a7c28292962297b327d5c31
+tests/possessify/twoways.rxt:529	--features all	283f3a28633f297b327d62297b327d5c316b
+tests/possessify/twoways.rxt:543	--features all	283f3a28633f292a62297b327d5c316b
+tests/possessify/twoways.rxt:558	--features all	283f3a282863293f293f62297b327d5c316b
+tests/possessify/twoways.rxt:578	--features all	283f3a283f3a7c28292962292a635c31
+tests/possessify/twoways.rxt:595	--features all	283f3a283f3a7c28292962293f635c31
+tests/possessify/twoways.rxt:612	--features all	283f3a283f3a7c28292962297b312c327d635c31
+tests/possessify/twoways.rxt:629	--features all	283f3a283f3a7c28292962297b312c327d3f635c31
+tests/possessify/twoways.rxt:646	--features all	283f3a283f3a7c28292962297b327d3f5c31
+tests/possessify/twoways.rxt:664	--features all	283f3a283f3a7c28292962292b3f6b5c31
+tests/possessify/twoways.rxt:678	--features all	283f3a283f3a283f3a7c28292962297b327d633f292b5c31
+tests/possessify/twoways.rxt:696	--features all	283f3a283f3a7c28292962297b327d5c3163
+tests/possessify/twoways.rxt:70	--features all	283f3a28293f3f62297b327d5c31
+tests/possessify/twoways.rxt:710	--features all	283f3a283f3a7c28292962297b327d283f3a5c317c6329
+tests/possessify/twoways.rxt:728	--features all	283f3a283f3a7c28292962297b327d283f3d5c3129
+tests/possessify/twoways.rxt:746	--features all	283f3a283f3a7c28292962297b327d283f693a5c31296b
+tests/possessify/twoways.rxt:760	--features all	283f3a283f3a7c28292962297b327d285c3129
+tests/possessify/twoways.rxt:783	--features all	283f3a283f3a7c28292962297b327d283f267229283f28444546494e4529283f3c723e5c312929
+tests/possessify/twoways.rxt:806	--features all	283f3a283f3a283f3a7c28292962297b327d5c31633f297b312c327d
+tests/possessify/twoways.rxt:824	--features all	283f3e283f3a283f3a7c28292962297b327d5c3129
+tests/possessify/twoways.rxt:842	--features all	28283f3a283f3a7c28292962297b327d5c3229283f31293f
+tests/possessify/twoways.rxt:865	--features all	283f3a283f3a7c282928292962297b327d5c315c32
+tests/possessify/twoways.rxt:88	--features all	283f3a28633f293f3f62297b327d5c31
+tests/possessify/twoways.rxt:888	--features all	283f3a283f3a7c633f28292962297b327d5c31
+tests/possessify/twoways.rxt:910	--features all	283f4a29283f3a62283f3a283f3c6e3e297c283f3c6e3e633f29296b297b327d6b5c6b3c6e3e
+tests/possessify/twoways.rxt:927	--features all	283f4a29283f3a283f3a7c283f3c6e3e292962297b327d283f3c6e3e6b293f2b5c6b3c6e3e
+tests/possessify/twoways.rxt:951	--features all	283f4a29283f3c6e3e6b293f283f3a283f3a7c283f3c6e3e292962297b327d5c6b3c6e3e
+tests/possessify/twoways.rxt:981	--features all --encoding=utf8	283f3a283f3a7c28292962297b327d5c31
+tests/shown/k266_empty_ways.rxt:23	--features all --encoding=utf8	283f3a62283f3a7c2829296b297b327d5c31
+tests/shown/k266_empty_ways.rxt:59	--features all --encoding=utf8	283f3a6228293f3f6b297b327d5c31
+tests/shown/k266_empty_ways.rxt:96	--features all --encoding=utf8	283f3a62283f3a7c2829296b292b635c31
+tests/shown/lookaround.rxt:105	--features all	283f3c3d69643d29285c642b29
+tests/shown/lookaround.rxt:117	--features all --encoding=utf8	283f3c3d69643d29285c642b29
+tests/shown/lookaround.rxt:129	--features all	283f3c3d283f3c21782961612962
+tests/shown/lookaround.rxt:139	--features all --encoding=utf8	283f3c3d283f3c21782961612962
+tests/shown/lookaround.rxt:149	--features all	283f3c3d283f3c3d782961612962
+tests/shown/lookaround.rxt:159	--features all --encoding=utf8	283f3c3d283f3c3d782961612962
+tests/shown/lookaround.rxt:169	--features all	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
+tests/shown/lookaround.rxt:181	--features all --encoding=utf8	283f3c703e5c28283f3a5b5e28295d7c283f267029292a5c2929
+tests/shown/lookaround.rxt:204	--features all --encoding=utf8	283f3d285b612d7a5d2b292b402961
+tests/shown/lookaround.rxt:265	--features all	283f3c3d283f3c217829615c7729c3a9616361
+tests/shown/lookaround.rxt:278	--features all --encoding=utf8	283f3c3d283f3c217829615c7729c3a9616361
+tests/shown/lookaround.rxt:81	--features all	283f3c3d666f6f29286261727c62617a29
+tests/shown/lookaround.rxt:93	--features all --encoding=utf8	283f3c3d666f6f29286261727c62617a29
+# pinregen (2026-12-27): +18 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/possessify/twoways.rxt:1121	--features all	283f3a636b292b62283f3a62283f3a7c2829296b297b327d5c31
+tests/possessify/twoways.rxt:1133	--features all	283f3a62283f3a637c2829296b297b327d5c31
+tests/possessify/twoways.rxt:1148	--features all	283f3a6228297b317d6b297b327d5c31
+tests/possessify/twoways.rxt:1161	--features all	283f3a62283f3a28297b307d7c296b297b327d5c31
+tests/possessify/twoways.rxt:1172	--features all	283f3a62283f3a282964293f6b297b327d5c31
+tests/possessify/twoways.rxt:1189	--features all	283f3a62286364293f3f6b297b327d5c31
+tests/possessify/twoways.rxt:1206	--features all	283f3a632864293f6b292b283f3a62283f3a7c2829296b297b327d5c32
+tests/possessify/twoways.rxt:1218	--features all	286b293f283f3a633f6228633f3f293f3f6b297b327d6b5c32
+# pinregen (2026-12-27): +10 rows (corpus, census_s1.py NO_BENCH=1), -10 gone (10 re-keyed same options and hex, 0 lost)
+tests/possessify/twoways.rxt:1239	--features all	283f3a28622928633f3f297b302c327d6b292b3f6b5c32
+tests/possessify/twoways.rxt:1256	--features all	633f3f283f3a28622928292a3f6b292b3f635c32
+tests/possessify/twoways.rxt:1270	--features all	283f3a285c42297b302c327d62297b327d283f215c3129
+tests/possessify/twoways.rxt:1282	--features all	283f4a29283f3a62283f3c6e3e637c292b3f6b297b312c327d3f6b5c6b3c6e3e
+tests/possessify/twoways.rxt:1295	--features all	286b293f283f3a62283f3a283f693a282929292a3f297b312c327d3f6b5c32
+tests/possessify/twoways.rxt:1313	--features all	283f3a62283f3a7c5c4b296b297b327d
+tests/possessify/twoways.rxt:1325	--features all	283f3a62283f3a5c4b7c296b297b327d
+tests/possessify/twoways.rxt:1337	--features all	283f3a626b283f3a5c4b7c29292b
+tests/possessify/twoways.rxt:1349	--features all	283f3a62283f3a7c28633f29296b297b327d283f3129
+tests/possessify/twoways.rxt:1367	--features all	283f3a283f3a285b612d7a5d2a297c285c642a29293a297b327d5c315c32
+# pinregen (2026-12-27): +13 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/possessify/refempty.rxt:1149	--features all	283f3a5c732b285c772b293d285b22275d3f295c772b5c32292b3e
+tests/possessify/refempty.rxt:1162	--features all	283f3a63622b286b2a295c31292b
+tests/possessify/refempty.rxt:1190	--features all	283f3a63283f3a6228633f296b292b5c31292b
+tests/possessify/refempty.rxt:1206	--features all	283f3a63622b286b2a2b295c31292b
+tests/possessify/refempty.rxt:1219	--features all	283f3a63283f3e286b3f2929622b5c31292b
+tests/possessify/refempty.rxt:1230	--features all	283f3a6228633f296b283f3a5c31297b307d292b5c31
+tests/possessify/refempty.rxt:1247	--features all	283f3a6228633f29283f3e6b29292b5c31
+tests/possessify/refempty.rxt:1265	--features all	283f3a6228633f296b283f31297b307d292b5c31
+tests/possessify/refempty.rxt:1283	--features all	283f3a63622b286b3f295c31292b283f31293f
+tests/possessify/refempty.rxt:1296	--features all	28637b312c327d297b327d2b6b3f5c31
+tests/possessify/refempty.rxt:1308	--features all	286b2b297b327d2b5c313f
+tests/possessify/refempty.rxt:1320	--features all	28632b297b327d2b6b7b312c327d2b5c315c31
+# pinregen refloop-r409 (2026-12-27): +10 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/possessify/refempty.rxt:1331	--features all	283f3a6228633f296b292b283f3a635c31292a5c31
+tests/possessify/refempty.rxt:1348	--features all	283f3a6228633f296b292b283f3a6b2b5c31292a5c31
+tests/possessify/refempty.rxt:1365	--features all	283f3a6228633f296b292b283f3a635c31293f5c31
+tests/possessify/refempty.rxt:1382	--features all	283f3a635c31292a283f3a6228633f296b292b5c31
+tests/possessify/refempty.rxt:1399	--features all	283f3a632b283f3a6228633f296b292a283f3e5c317c6329292b3f5c31
+tests/possessify/refempty.rxt:1448	--features all	622b283f3a283f3e286b3f2929283f3a5c31292b297b327d5c31
+tests/possessify/refempty.rxt:1465	--features all	283f3a63622b283f3a283f3e637c286b2a2929285c3129297b327d292b
+tests/possessify/refempty.rxt:1486	--features all	283f3a63627b312c327d283f3e286b2a2929283f3e5c317c6329297b322c7d
+tests/possessify/refempty.rxt:1499	--features all	283f3a5c28285b22275d3f295c772b5c315c295c732a292b
+tests/possessify/refempty.rxt:1544	--features all --encoding=utf8	622b28c3a92a2b295c31
+# pinregen stack2 (2026-12-27): +38 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/shown/small_shapes.rxt:138	--features all	312a283f3a61293f2b31
+tests/shown/small_shapes.rxt:155	--features all --encoding=utf8	312a283f3a61293f2b31
+tests/shown/small_shapes.rxt:285	--features all	287c5e297b307d62
+tests/shown/small_shapes.rxt:303	--features all --encoding=utf8	287c5e297b307d62
+tests/shown/small_shapes.rxt:321	--features all	285e297b307d62
+tests/shown/small_shapes.rxt:338	--features all --encoding=utf8	285e297b307d62
+tests/shown/small_shapes.rxt:355	--features all	283f3a617c5e297b307d62
+tests/shown/small_shapes.rxt:368	--features all --encoding=utf8	283f3a617c5e297b307d62
+tests/shown/small_shapes.rxt:381	--features all	287c2e2a3f6b297b307d62
+tests/shown/small_shapes.rxt:401	--features all --encoding=utf8	287c2e2a3f6b297b307d62
+tests/shown/small_shapes.rxt:421	--features all	283f3a287c2e2a3f6b297b307d2962
+tests/shown/small_shapes.rxt:441	--features all --encoding=utf8	283f3a287c2e2a3f6b297b307d2962
+tests/shown/small_shapes.rxt:462	--features all	3c285c772a293e2e2a3c2f5c313e
+tests/shown/small_shapes.rxt:484	--features all --encoding=utf8	3c285c772a293e2e2a3c2f5c313e
+tests/shown/small_shapes.rxt:684	--features all	745b612d7a5d2b5c64
+tests/shown/small_shapes.rxt:699	--features all --encoding=utf8	745b612d7a5d2b5c64
+tests/shown/small_shapes.rxt:714	--features all	715b5e3b5d2a3b
+tests/shown/small_shapes.rxt:730	--features all --encoding=utf8	715b5e3b5d2a3b
+tests/shown/small_shapes.rxt:746	--features all	612b
+tests/shown/small_shapes.rxt:761	--features all --encoding=utf8	612b
+tests/shown/small_shapes.rxt:776	--features all	2e2a3d5c64
+tests/shown/small_shapes.rxt:793	--features all --encoding=utf8	2e2a3d5c64
+tests/shown/small_shapes.rxt:810	--features all	666f6f28626172292b
+tests/shown/small_shapes.rxt:830	--features all --encoding=utf8	666f6f28626172292b
+# pinregen stack3 (2026-12-28): +12 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/lookaround_count.rxt:858	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f2162292b61
+tests/lookaround/lookaround_count.rxt:868	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f2162292b61
+tests/lookaround/lookaround_count.rxt:880	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f2161286229297b322c7d6162
+tests/lookaround/lookaround_count.rxt:890	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f2161286229297b322c7d6162
+tests/lookaround/lookaround_count.rxt:902	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f3c2162292b61
+tests/lookaround/lookaround_count.rxt:912	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f3c2162292b61
+tests/lookaround/lookaround_count.rxt:924	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	282a6e6c623a62297b312c7d61
+tests/lookaround/lookaround_count.rxt:934	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	282a6e6c623a62297b312c7d61
+tests/lookaround/lookaround_count.rxt:946	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f3c3d62292b61
+tests/lookaround/lookaround_count.rxt:956	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f3c3d62292b61
+tests/lookaround/lookaround_count.rxt:968	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting	283f3c3d62292a61
+tests/lookaround/lookaround_count.rxt:978	--features lookaround,backrefs,atomic-groups,assertions,modifiers,quoting --encoding=utf8	283f3c3d62292a61
+# pinregen stack4 (2026-12-28): +15 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/rungselect/k276_lazy_trail.rxt:126		283f3a2828616261297c2862297c286329297b317d297b312c337d3f283f3a627c632964
+tests/rungselect/k276_lazy_trail.rxt:13		283f3a283f3a2828622928622961297c286329297b317d297b312c337d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:150	--engine=vm	283f3a283f3a637c6161297b317d297b302c347d3f61
+tests/rungselect/k276_lazy_trail.rxt:159		283f3a28283f3a28626162297c286161297c2863626329297b317d29297b312c337d3f283f3a627c632964
+tests/rungselect/k276_lazy_trail.rxt:178		283f3a28282861297b317d7c626162627c28782929297b317d297b302c327d3f283f3a627c632964
+tests/rungselect/k276_lazy_trail.rxt:202	--engine=vm	283f3a283f3a61617c786178297b317d297b302c347d3f61
+tests/rungselect/k276_lazy_trail.rxt:211		283f3a282862297b317d7c63297b317d293f3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:224		283f3a2828616161297c286229297b317d297b322c377d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:243	--features atomic-groups	283f3a286261627c2863297b317d2b297b317d297b322c347d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:254	--features atomic-groups --engine=vm	283f3a283f3a6162617c2862297b317d2b7c63297b317d297b382c31337d3f63
+tests/rungselect/k276_lazy_trail.rxt:266	--features atomic-groups	283f3a28283f3a2861616261297c2863297b317d2b29297b317d297b322c7d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:38		283f3a283f3a2828622928622961297c285b61415d625b61415d6229297b317d297b312c337d3f61
+tests/rungselect/k276_lazy_trail.rxt:62		283f3a282828636263297c28626262297c287829297b317d29297b312c337d3f63
+tests/rungselect/k276_lazy_trail.rxt:90	--engine=vm	283f3a283f3a637c786278297b317d297b302c347d3f283f3a627c632964
+tests/rungselect/k276_lazy_trail.rxt:99		283f3a282828786278297c2863297c28626162622929297b317d297b312c357d3f283f3a627c632964
+# pinregen shown6 (2026-12-28): +21 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/rungselect/k276_lazy_trail.rxt:280		283f3a283f3a28286229286229286129297c286329297b317d297b312c337d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:302		283f3a283f3a2828622928622961297c28616229297b317d297b312c337d3f6163
+tests/rungselect/k276_lazy_trail.rxt:322		283f3a283f3a2828622928622961297c286329297b317d297b312c337d5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:336		283f3a2828622928622961297c286329297b312c337d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:350		283f3a283f3a2828622928622961297c286329297b317d297b312c7d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:364		283f3a283f3a286162297c286329297b317d297b312c357d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:374		283f3a283f3a2828622928622961297c286329297b317d297b312c397d3f5b612d635d64
+tests/rungselect/k276_lazy_trail.rxt:388		6128283f3a427c614261297b317d297b302c327d3f24
+tests/rungselect/k276_lazy_trail.rxt:425		61283f3a283f3a2861297c2862617b317d616229297b317d62293f3f24
+tests/shown/recent_shapes.rxt:102	--features all --encoding=utf8	225b5e225d2a22
+tests/shown/recent_shapes.rxt:118	--features all	285c772b293d285c772b29
+tests/shown/recent_shapes.rxt:143	--features all --encoding=utf8	285c772b293d285c772b29
+tests/shown/recent_shapes.rxt:26	--features all --encoding=utf8	283f3a5e7c78295c707b4c757d7b312c33347d5c707b4e7d2a2c
+tests/shown/recent_shapes.rxt:277	--features all	5c777b322c337d28283f3a28283f3a5c3329297c285c77283f312929292b295b5e615d283f3a5c3229
+tests/shown/recent_shapes.rxt:295	--features all --encoding=utf8	5c777b322c337d28283f3a28283f3a5c3329297c285c77283f312929292b295b5e615d283f3a5c3229
+tests/shown/recent_shapes.rxt:313	--features all	286162297b332c377d
+tests/shown/recent_shapes.rxt:334	--features all --encoding=utf8	286162297b332c377d
+tests/shown/recent_shapes.rxt:47	--features all	3c285c772b293e
+tests/shown/recent_shapes.rxt:6	--features all	283f3a5e7c78295c707b4c757d7b312c33347d5c707b4e7d2a2c
+tests/shown/recent_shapes.rxt:67	--features all --encoding=utf8	3c285c772b293e
+tests/shown/recent_shapes.rxt:87	--features all	225b5e225d2a22
+# pinregen caretland (2026-12-28): +62 rows (corpus, census_s1.py NO_BENCH=1), -54 gone (54 re-keyed same options and hex, 0 lost)
+tests/shown/anchored_starts.rxt:1022	--features all	283f3c3d616229637c5e64
+tests/shown/anchored_starts.rxt:1035	--features all --encoding=utf8	283f3c3d616229637c5e64
+tests/shown/anchored_starts.rxt:1048	--features all	283f3c3d616229637c5c4164
+tests/shown/anchored_starts.rxt:1062	--features all --encoding=utf8	283f3c3d616229637c5c4164
+tests/shown/anchored_starts.rxt:1076	--features all	283f3c21616229637c5e64
+tests/shown/anchored_starts.rxt:1093	--features all --encoding=utf8	283f3c21616229637c5e64
+tests/shown/anchored_starts.rxt:1111	--features all	283f3d616229283f3c3d616229617c5e64
+tests/shown/anchored_starts.rxt:1125	--features all --encoding=utf8	283f3d616229283f3c3d616229617c5e64
+tests/shown/anchored_starts.rxt:1140	--features all	5e23617c5c732362
+tests/shown/anchored_starts.rxt:1153	--features all --encoding=utf8	5e23617c5c732362
+tests/shown/anchored_starts.rxt:1191	--features all	283f3c3d6b65793d295b612d7a5d2b5b5e235d2a645b5e235d2a3b283f3a247c5e29
+tests/shown/anchored_starts.rxt:1203	--features all --encoding=utf8	283f3c3d6b65793d295b612d7a5d2b5b5e235d2a645b5e235d2a3b283f3a247c5e29
+tests/shown/anchored_starts.rxt:1216	--features all	283f3a5e7c5c477a7c283f3c3d7929295b612d7a5d2b5b5e235d2a5c64
+tests/shown/anchored_starts.rxt:1229	--features all --encoding=utf8	283f3a5e7c5c477a7c283f3c3d7929295b612d7a5d2b5b5e235d2a5c64
+tests/shown/anchored_starts.rxt:1242	--features all	283f6d295e615b5e715d2a7124
+tests/shown/anchored_starts.rxt:1255	--features all --encoding=utf8	283f6d295e615b5e715d2a7124
+tests/shown/anchored_starts.rxt:1268	--features all	283f6d295e616263
+tests/shown/anchored_starts.rxt:1280	--features all --encoding=utf8	283f6d295e616263
+tests/shown/anchored_starts.rxt:951	--features all	283f3a5e7c5c5729666f6f
+tests/shown/anchored_starts.rxt:963	--features all --encoding=utf8	283f3a5e7c5c5729666f6f
+tests/shown/anchored_starts.rxt:975	--features all	283f3a5e7c2c29666f6f
+tests/shown/anchored_starts.rxt:987	--features all --encoding=utf8	283f3a5e7c2c29666f6f
+tests/shown/repeats.rxt:149	--features all --encoding=utf8	283f3a5e7c5c57292e2a3d5c64283f3a247c5c7329
+tests/shown/repeats.rxt:162	--features all	5c6e5c732a283f3a5c6e7c2429
+tests/shown/repeats.rxt:172	--features all --encoding=utf8	5c6e5c732a283f3a5c6e7c2429
+tests/shown/repeats.rxt:182	--features all	5b612d7a5d2a3b
+tests/shown/repeats.rxt:192	--features all --encoding=utf8	5b612d7a5d2a3b
+tests/shown/repeats.rxt:227	--features all	2e2a3d5c64283f3a247c5c7329
+tests/shown/repeats.rxt:236	--features all --encoding=utf8	2e2a3d5c64283f3a247c5c7329
+tests/shown/repeats.rxt:245	--features all	715b5e3b5d2a3b283f3d3b29
+tests/shown/repeats.rxt:254	--features all --encoding=utf8	715b5e3b5d2a3b283f3d3b29
+tests/shown/repeats.rxt:264	--features all	5c772b5c735b302d395d283f3a247c5c7329
+tests/shown/repeats.rxt:273	--features all --encoding=utf8	5c772b5c735b302d395d283f3a247c5c7329
+tests/shown/repeats.rxt:282	--features all	6574285c642b2979
+tests/shown/repeats.rxt:293	--features all --encoding=utf8	6574285c642b2979
+tests/shown/repeats.rxt:304	--features all	655b74545d285c642b2979
+tests/shown/repeats.rxt:315	--features all --encoding=utf8	655b74545d285c642b2979
+tests/shown/repeats.rxt:326	--features all	71283f693a7429285c642b2979
+tests/shown/repeats.rxt:337	--features all --encoding=utf8	71283f693a7429285c642b2979
+tests/shown/repeats.rxt:348	--features all	283f693a7429285c642b2979
+tests/shown/repeats.rxt:359	--features all --encoding=utf8	283f693a7429285c642b2979
+tests/shown/repeats.rxt:370	--features all	65285c642b2979
+tests/shown/repeats.rxt:381	--features all --encoding=utf8	65285c642b2979
+tests/shown/repeats.rxt:392	--features all	65283f693a7429285c642b29
+tests/shown/repeats.rxt:403	--features all --encoding=utf8	65283f693a7429285c642b29
+tests/shown/repeats.rxt:415	--features all	285c772b2940285c772b29
+tests/shown/repeats.rxt:428	--features all --encoding=utf8	285c772b2940285c772b29
+tests/shown/repeats.rxt:441	--features all	5b412d5a612d7a302d395d7b337d78
+tests/shown/repeats.rxt:450	--features all --encoding=utf8	5b412d5a612d7a302d395d7b337d78
+tests/shown/repeats.rxt:459	--features all	5b6165696f75302d395f5d7b327d5b412d5a5d
+tests/shown/repeats.rxt:468	--features all --encoding=utf8	5b6165696f75302d395f5d7b327d5b412d5a5d
+tests/shown/repeats.rxt:477	--features all	617b382c7d3f
+tests/shown/repeats.rxt:493	--features all --encoding=utf8	617b382c7d3f
+tests/shown/repeats.rxt:509	--features all	28617b382c7d3f29
+tests/shown/repeats.rxt:529	--features all --encoding=utf8	28617b382c7d3f29
+tests/shown/repeats.rxt:549	--features all	617b382c7d3f62
+tests/shown/repeats.rxt:566	--features all --encoding=utf8	617b382c7d3f62
+tests/shown/repeats.rxt:583	--features all	28617b382c7d3f2962
+tests/shown/repeats.rxt:605	--features all --encoding=utf8	28617b382c7d3f2962
+tests/shown/repeats.rxt:627	--features all	622b
+tests/shown/repeats.rxt:640	--features all --encoding=utf8	622b
+tests/shown/repeats.rxt:721	--features all --encoding=utf8	285c577c283f3a5c6e5e293f295c642a2861293f2b5c777b327d283f6d3a2429
+# pinregen stack5 (2026-12-28): +124 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/lookbehind_run_start.rxt:1002	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b312c367d2b283f216129
+tests/lookaround/lookbehind_run_start.rxt:1009	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d2e2e297c292e7b322c347d24
+tests/lookaround/lookbehind_run_start.rxt:1023	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616161297c29617b322c367d7c62295c62
+tests/lookaround/lookbehind_run_start.rxt:1030	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b312c337d3f283f3a6162297b317d5c7a
+tests/lookaround/lookbehind_run_start.rxt:1037	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3a283f3c3d6161297c29617b322c357d3f617b312c367d2b7c6229283f216129
+tests/lookaround/lookbehind_run_start.rxt:1045	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c216261297c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:1052	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161616129293f617b342c387d627b312c327d5c5a
+tests/lookaround/lookbehind_run_start.rxt:1059	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616161297c29617b332c377d617b332c357d2b5c7a
+tests/lookaround/lookbehind_run_start.rxt:1066	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b332c387d24
+tests/lookaround/lookbehind_run_start.rxt:1073	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616129617c29617b302c357d617b332c347d5c7a
+tests/lookaround/lookbehind_run_start.rxt:1080	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c21626129293f617b332c357d617b342c377d5c7a
+tests/lookaround/lookbehind_run_start.rxt:1087	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616129293f617b322c377d3f613f24
+tests/lookaround/lookbehind_run_start.rxt:1095	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d6161297c29617b342c387d24
+tests/lookaround/lookbehind_run_start.rxt:1103	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c21626161297c29617b312c367d7c622924
+tests/lookaround/lookbehind_run_start.rxt:1110	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616129293f617b332c357d297b312c337d5c5a
+tests/lookaround/lookbehind_run_start.rxt:1117	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d616161612929617b302c347d62
+tests/lookaround/lookbehind_run_start.rxt:1124	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b342c397d5c62
+tests/lookaround/lookbehind_run_start.rxt:1131	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b332c357d283f3a283f3c21615b61625d61297c623f2924
+tests/lookaround/lookbehind_run_start.rxt:1138	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d61612929617b342c397d613f24
+tests/lookaround/lookbehind_run_start.rxt:1145	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129293f617b312c357d3f283f3a283f3d616229293f613f24
+tests/lookaround/lookbehind_run_start.rxt:1152	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129617c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:1159	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b322c367d24
+tests/lookaround/lookbehind_run_start.rxt:1166	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129293f617b332c367d2b283f216129
+tests/lookaround/lookbehind_run_start.rxt:1173	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d6161297c29617b312c367d617b302c327d5c62
+tests/lookaround/lookbehind_run_start.rxt:1181	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d61616161297c29617b332c367d617b322c347d3f7c622924
+tests/lookaround/lookbehind_run_start.rxt:1188	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616129293f617b342c357d292b613f24
+tests/lookaround/lookbehind_run_start.rxt:1195	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129293f617b302c347d62
+tests/lookaround/lookbehind_run_start.rxt:12	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:120	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616161297c29617b312c367d24
+tests/lookaround/lookbehind_run_start.rxt:1202	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616129293f617b342c377d5c62
+tests/lookaround/lookbehind_run_start.rxt:1210	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d6161297c29617b302c347d62
+tests/lookaround/lookbehind_run_start.rxt:1218	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d6161297c29617b322c357d5c62
+tests/lookaround/lookbehind_run_start.rxt:1226	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616161297c29617b322c367d7c6229283f216129
+tests/lookaround/lookbehind_run_start.rxt:1233	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b332c387d2b24
+tests/lookaround/lookbehind_run_start.rxt:1240	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616129293f617b342c387d3f24
+tests/lookaround/lookbehind_run_start.rxt:1255	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d61616161612929617b332c387d24
+tests/lookaround/lookbehind_run_start.rxt:1262	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129293f617b312c347d2b5c62
+tests/lookaround/lookbehind_run_start.rxt:1269	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b342c377d617b302c337d24
+tests/lookaround/lookbehind_run_start.rxt:1276	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616161297c29617b332c377d3f5c7a
+tests/lookaround/lookbehind_run_start.rxt:1283	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a7c283f3c3d6161612929617b332c387d283f3a283f3c216261612e5c77297c623f29613f24
+tests/lookaround/lookbehind_run_start.rxt:1291	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b332c357d5b5e625d7b337d24
+tests/lookaround/lookbehind_run_start.rxt:1298	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b342c377d2b24
+tests/lookaround/lookbehind_run_start.rxt:1305	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d6161297c29617b332c377d3f24
+tests/lookaround/lookbehind_run_start.rxt:1313	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d2e2e297c292e7b342c397d5c7a
+tests/lookaround/lookbehind_run_start.rxt:1320	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c367d3f24
+tests/lookaround/lookbehind_run_start.rxt:1327	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616161297c29617b342c387d7c622924
+tests/lookaround/lookbehind_run_start.rxt:1334	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d5c775c77297c295c777b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:1341	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b312c367d283f216129
+tests/lookaround/lookbehind_run_start.rxt:1348	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3d5c775b61625d6129283f3a7c283f3c3d616161612929617b332c387d5c7a
+tests/lookaround/lookbehind_run_start.rxt:1355	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d61616129293f617b322c367d24
+tests/lookaround/lookbehind_run_start.rxt:137	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d61616161297c29617b312c367d24
+tests/lookaround/lookbehind_run_start.rxt:1377	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616161297c29617b332c347d297b312c337d5c7a
+tests/lookaround/lookbehind_run_start.rxt:1398	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a7c283f3c3d61612929617b302c357d627b302c317d3f7c622962
+tests/lookaround/lookbehind_run_start.rxt:1412	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d61616129293f617b322c357d2b7c622924
+tests/lookaround/lookbehind_run_start.rxt:1419	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b342c367d3f24
+tests/lookaround/lookbehind_run_start.rxt:1433	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616129293f617b332c377d7c6229283f216129
+tests/lookaround/lookbehind_run_start.rxt:1440	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616129617c29617b322c357d617b342c357d2b24
+tests/lookaround/lookbehind_run_start.rxt:1447	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d61612929617b312c337d283f216129
+tests/lookaround/lookbehind_run_start.rxt:1454	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d61616129293f617b342c397d5c777b337d3f24
+tests/lookaround/lookbehind_run_start.rxt:1462	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b332c347d3f283f3a283f3c3d615c7729617c2962
+tests/lookaround/lookbehind_run_start.rxt:1476	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d6161297c29617b322c357d283f3a283f3c3d6161626162297c295c5a
+tests/lookaround/lookbehind_run_start.rxt:1491	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a7c283f3c3d61612929617b312c337d617b312c347d2b5c62
+tests/lookaround/lookbehind_run_start.rxt:1506	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129617c29617b322c357d24
+tests/lookaround/lookbehind_run_start.rxt:1513	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b332c377d283f3a6162297b312c367d283f3c3d61622924
+tests/lookaround/lookbehind_run_start.rxt:156	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d617b357d297c29617b322c377d24
+tests/lookaround/lookbehind_run_start.rxt:173	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d617b357d297c29617b322c377d24
+tests/lookaround/lookbehind_run_start.rxt:192	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:209	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a7c283f3c3d6161612929617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:228	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61616129293f617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:245	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d61616129293f617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:264	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d3f24
+tests/lookaround/lookbehind_run_start.rxt:281	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d3f24
+tests/lookaround/lookbehind_run_start.rxt:29	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:300	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d5c7a
+tests/lookaround/lookbehind_run_start.rxt:317	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d5c7a
+tests/lookaround/lookbehind_run_start.rxt:336	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d5c62
+tests/lookaround/lookbehind_run_start.rxt:353	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d5c62
+tests/lookaround/lookbehind_run_start.rxt:372	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d283f216129
+tests/lookaround/lookbehind_run_start.rxt:389	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d283f216129
+tests/lookaround/lookbehind_run_start.rxt:408	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d
+tests/lookaround/lookbehind_run_start.rxt:425	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d
+tests/lookaround/lookbehind_run_start.rxt:444	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d5b61625d61297c295b61625d7b322c357d24
+tests/lookaround/lookbehind_run_start.rxt:461	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d5b61625d61297c295b61625d7b322c357d24
+tests/lookaround/lookbehind_run_start.rxt:48	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:480	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61617c61616161297c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:497	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d61617c61616161297c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:516	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c283f3c3d62297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:533	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c283f3c3d62297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:552	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c6229617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:569	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c6229617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:588	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c347d623f24
+tests/lookaround/lookbehind_run_start.rxt:605	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c347d623f24
+tests/lookaround/lookbehind_run_start.rxt:624	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3c3d61616129617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:641	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3c3d61616129617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:65	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d616161297c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:660	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d61297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:677	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3d61297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:696	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c216162297c29627b322c347d613f24
+tests/lookaround/lookbehind_run_start.rxt:704	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c216162297c29627b322c347d613f24
+tests/lookaround/lookbehind_run_start.rxt:730	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	623f283f3a6162293f2b283f3a283f3c3d2e297c623f2962
+tests/lookaround/lookbehind_run_start.rxt:739	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3d615c775c7761297c623f29283f3a6162297b302c347d2b283f3a283f3c3d2e297c623f2962
+tests/lookaround/lookbehind_run_start.rxt:748	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f21616261615b61625d29617c29283f3a6162297b327d5c777b322c337d24
+tests/lookaround/lookbehind_run_start.rxt:782	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:790	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b322c347d24
+tests/lookaround/lookbehind_run_start.rxt:813	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b312c347d5c5a
+tests/lookaround/lookbehind_run_start.rxt:820	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b312c347d5c7a
+tests/lookaround/lookbehind_run_start.rxt:827	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d61612929617b322c377d5c62
+tests/lookaround/lookbehind_run_start.rxt:834	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129617c29617b312c367d3f62
+tests/lookaround/lookbehind_run_start.rxt:842	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d6161612929617b322c357d2b24
+tests/lookaround/lookbehind_run_start.rxt:849	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	28283f3a283f3c3d616161297c2928617b312c347d292924
+tests/lookaround/lookbehind_run_start.rxt:865	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d404040297c29407b312c347d283f2140402924
+tests/lookaround/lookbehind_run_start.rxt:872	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3dc3a9c3a9c3a9297c29c3a97b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:892	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c21616161297c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:898	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616161297c29617b312c7d24
+tests/lookaround/lookbehind_run_start.rxt:904	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a627c29617b312c347d24
+tests/lookaround/lookbehind_run_start.rxt:917	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d61612929617b312c357d613f24
+tests/lookaround/lookbehind_run_start.rxt:924	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d5b61625d5b61625d297c295b61625d7b342c397d24
+tests/lookaround/lookbehind_run_start.rxt:931	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a7c283f3c3d61612929617b342c387d5c7a
+tests/lookaround/lookbehind_run_start.rxt:945	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129293f617b332c377d3f24
+tests/lookaround/lookbehind_run_start.rxt:959	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d6161297c29617b322c357d3f7c6229283f216129
+tests/lookaround/lookbehind_run_start.rxt:973	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b312c367d5c5a
+tests/lookaround/lookbehind_run_start.rxt:995	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a7c283f3c216261612929617b332c387d7c622924
+tests/shown/recent_shapes.rxt:355	--features all	283f3a5e7c7829666f6f
+tests/shown/recent_shapes.rxt:374	--features all --encoding=utf8	283f3a5e7c7829666f6f
+# pinregen (2026-12-28): +18 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/lookbehind_run_start.rxt:1521	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	61283f3a283f3c3d616161297c29617b312c337d24
+tests/lookaround/lookbehind_run_start.rxt:1531	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129293f61617b322c357d2b24
+tests/lookaround/lookbehind_run_start.rxt:1540	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b322c387d3f5c7a
+tests/lookaround/lookbehind_run_start.rxt:1550	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b312c337d5c5a
+tests/lookaround/lookbehind_run_start.rxt:1560	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d6161297c29617b312c337d283f2161612929
+tests/lookaround/lookbehind_run_start.rxt:1570	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129617c29617b332c397d3f24
+tests/lookaround/lookbehind_run_start.rxt:1579	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129617c29617b332c387d2b24
+tests/lookaround/lookbehind_run_start.rxt:1589	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161617c6161616129617c29617b322c367d5c7a
+tests/lookaround/lookbehind_run_start.rxt:1599	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616129617c29617b312c347d5c5a29
+tests/lookaround/lookbehind_run_start.rxt:1610	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	617b302c347d283f3c3d6161616129617b312c347d3f623f5c5a
+tests/lookaround/lookbehind_run_start.rxt:1620	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	623f283f3c3d6162616129617b322c357d3f5c6e3f24
+tests/lookaround/lookbehind_run_start.rxt:1629	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	623f283f3c3d616161616129617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:1638	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	613f283f3c3d6161612961617b312c367d623f
+tests/lookaround/lookbehind_run_start.rxt:1649	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3c3d61616129617b312c367d3f5c5a
+tests/lookaround/lookbehind_run_start.rxt:1668	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3c3d617b312c337d29617b332c367d2b5c5a
+tests/lookaround/lookbehind_run_start.rxt:1678	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	c3a9283f3a283f3c3dc3a9c3a9c3a9297c29c3a97b312c337d24
+tests/lookaround/lookbehind_run_start.rxt:1687	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3dc3a9c3a9297c29c3a97b312c337d5c7a
+tests/lookaround/lookbehind_run_start.rxt:1705	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	c3a93f283f3c3dc3a9c3a9c3a929c3a9c3a97b312c337d623f

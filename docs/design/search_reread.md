@@ -201,7 +201,9 @@ from newline to newline. Of the other 33, 18 were on the VM already and 15 plain
 needed, not a rewrite of the pattern.
 
 K199's pattern: 220 M to 0.09 M instructions on ordinary text, object 6.1 to 7.9 KB. This is a speed gain that also cures K199,
-not a cure for the class: it does nothing for K195, K201 or K202. [ENG-ABS-CARET] waits for a population above about 2 % of DFA
+not a cure for the class: it does nothing for K195, K201 or K202. (CORRECTED 2026-12-27, caret_scan_arch.md: true of K202 as built,
+which keeps line starts on the attempt scan; the same search could cure K202's line-start case if that row were given up. BUILT and on
+by default, docs/spec/tuning.md §2.64.) [ENG-ABS-CARET] waited for a population above about 2 % of DFA
 artifacts: attempting every position is 83 of 3,587 corpus DFA artifacts (2.3 %) and 1 of 46 realistic ones.
 
 ### 5.3 A bound on reading past the answer, (b)

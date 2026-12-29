@@ -1,0 +1,170 @@
+n012	2	ctl	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[0-9/]	348
+n040	2	ctl	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[A-Za-z](?=[0-9])	304
+n056	2	ctl	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^\\n\\t]	348
+n143	2	ctl	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\W(?=\\d)	368
+n184	2	ctl	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense freq.set	-	\\D(?=\\d)	304
+n185	2	ctl	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^,]	396
+n189	2	ctl	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\b[A-Z]	320
+n190	2	ctl	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?<=[a-z])[A-Z]	256
+n191	2	ctl	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[A-Z](?=[a-z])	304
+n195	2	ctl	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[0-5]	348
+n197	2	ctl	choose	1	t/prose t/log t/source t/records t/short t/cold none freq.set	-	[a-z](?=[A-Z])	304
+n222	2	ctl	choose	2	t/prose t/log t/source t/records t/short t/cold none dense near freq.set	-	\\d[a-z]	327
+n223	2	ctl	choose	2	t/prose t/log t/source t/records t/short t/cold none dense near freq.set	-	\\d[A-Za-z]	327
+n225	2	ctl	judge	2	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[A-Z]\\d	327
+n227	2	ctl	choose	6	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[A-Z]{2}\\d{4}	352
+n228	2	ctl	choose	5	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\d{5}	368
+n229	2	ctl	choose	6	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\d{6}\\b	363
+n230	2	ctl	judge	3	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\d\\d\\D	352
+n303	2	ctl	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-\xce\xb1]	348
+n305	2	ctl	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^a-\xce\xb1]	348
+n002	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense freq.set	-	[A-Z_]	364
+n005	3	3	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[0-9-]	364
+n006	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-z-]	364
+n007	3	3	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-z.]	364
+n014	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-z0]	364
+n019	3	3	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[()|]	364
+n021	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense freq.set	-	[{}\\[]	444
+n022	3	3	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[#$@]	364
+n023	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[aeo]	444
+n027	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[:/?]	444
+n029	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[a-f_]\\b	314
+n030	3	3	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[0-9.](?=\\s)	272
+n032	3	3	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?<!\\w)[A-Z_](?!\\w)	288
+n035	3	3	choose	1	t/prose t/log t/source t/records t/short t/cold none dense near freq.set	-	[,;:]\\B	314
+n036	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?m)[.;,]$	272
+n050	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^0-9.]	444
+n058	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^;=]	444
+n174	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[[:space:]]	364
+n221	3	3	judge	3	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[.!?] [A-Z]	400
+n233	3	3	judge	20	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[0-9.]{20}	304
+n234	3	3	choose	18	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[0-9,]{18}	304
+n240	3	3	choose	17	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\s{17}	320
+n250	3	3	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense freq.set	-	\\p{Sc}	364
+n275	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?<=\\d)[.,;]	256
+n276	3	3	choose	1	t/prose t/log t/source t/records t/short t/cold none dense near freq.set	-	[a-z_]\\B	272
+n277	3	3	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[#$@](?=\\w)	272
+n278	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[+*/](?=\\d)	256
+n289	3	3	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense freq.set	-	[\xe2\x82\xa0-\xe2\x82\xac]	364
+n297	3	3	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense freq.set	-	[\x7f\xc2\x80]	364
+n310	3	3	judge	3	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[\xc3\xa9\xc3\xa8\xc3\xaa]{3}	416
+n037	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[A-Za-z]\\b	314
+n038	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\b[A-Za-z]\\b	240
+n042	4	4	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[0-9A-F]	428
+n046	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[ \\t,;]	396
+n053	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^"\\\\]	428
+n055	4	4	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^\\r\\n]	428
+n061	4	4	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[+\\-*/]	428
+n062	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense freq.set	-	[&<>"]	428
+n063	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	["',;]	396
+n068	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[aeiu]	396
+n069	4	4	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[A-Z0-9]	428
+n071	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	(?<!\\d)[0-9a-z]	256
+n072	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?m)[a-z0-9]$	272
+n073	4	4	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-z_.]	476
+n074	4	4	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[0-9.,]	428
+n075	4	4	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[0-9+-]	428
+n105	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\s"]	428
+n118	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^a-z0-9]	428
+n119	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^A-Z0-9]	428
+n201	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	i	[xyz]	476
+n241	4	4	judge	17	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[ \\t\\r\\n]{17}	272
+n262	4	4	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	(?<![A-Z])[A-Z0-9](?![A-Z])	256
+n263	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\b[a-z0-9]\\b	288
+n264	4	4	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\b[A-Z0-9]\\b	288
+n265	4	4	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[ \\t\\r\\n](?=\\S)	256
+n266	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	["\\',;](?=\\w)	256
+n267	4	4	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[.!?,](?=\\s)	256
+n269	4	4	choose	17	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[0-9.,]{17}	320
+n270	4	4	choose	17	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[0-9+-]{17}	320
+n308	4	4	choose	6	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	([aeiou])[bcdfg][hjklm]...	317
+n077	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\d\\s]	396
+n079	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-zA-Z_]	428
+n081	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[A-Za-z-]	428
+n083	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[A-Za-z ]	428
+n085	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none dense near freq.set	-	[a-zA-Z_](?=\\w)	256
+n086	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?<!\\w)[A-Za-z_]	272
+n087	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-z0-9_]	428
+n088	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-z0-9-]	428
+n089	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-z0-9.]	428
+n091	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[0-9A-F-]	396
+n092	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[A-Z0-9_]	396
+n094	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[aeiou]	316
+n096	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[aeiou](?=[^aeiou])	240
+n097	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[-+*/%]	364
+n098	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[!?.,;]	364
+n106	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\s"']	364
+n131	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\s.,]	364
+n132	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\s()]	396
+n133	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\s=:]	364
+n135	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[,.\\d%]	364
+n211	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	i	[a-c_]	428
+n213	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	i	[g-z.]	428
+n237	5	5	choose	17	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[A-Z0-9_]{17}	288
+n238	5	5	choose	24	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[A-Z0-9_]{24}	288
+n242	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	\\w(?<![0-9])	426
+n253	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	\\P{Lu}	300
+n280	5	5	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense freq.set	-	['";=\\x5c]	364
+n291	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense freq.set	-	[\xe2\x82\xac\xe2\x98\x83]	300
+n296	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense freq.set	-	[\xf0\x9f\x98\x80\xf0\x9f\x98\x81]	300
+n313	5	5	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	\\p{bc=EN}	364
+n048	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^\\s,]	364
+n067	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[aeiou_]	316
+n102	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[()\\[\\]{}]	316
+n109	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-zA-Z0-9]	364
+n110	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[A-Za-z0-9]\\b	314
+n111	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\b[A-Za-z0-9]\\b	288
+n112	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?m)[A-Za-z0-9]$	208
+n113	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?<![A-Za-z0-9])[A-Za-z0-9]	304
+n114	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[0-9A-Fa-f]\\b	314
+n115	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[[:xdigit:]](?!\\w)	314
+n117	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^A-Za-z0]	364
+n124	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-z0-9_-]	316
+n125	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-z0-9_.]	316
+n127	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[aeiouy]	316
+n128	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[aeiouy]\\b	282
+n129	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[bdfhkl]	316
+n130	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense freq.set	-	[*?+.^$]	316
+n136	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-zA-Z.,]	364
+n138	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-zA-Z _]	300
+n164	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^A-Za-z0-9]	364
+n203	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	i	[aei]	316
+n205	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	i	[qxz]	364
+n208	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	i	[^a-z ]	364
+n209	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	i	[a-z'-]	364
+n245	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	(?!\\d)[\\w.]	298
+n257	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\p{Lu}(?=\\p{Ll})	256
+n258	6	6	choose	18	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\p{Lu}{18}	304
+n272	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[A-Za-z0-9](?![A-Za-z0-9])	300
+n288	6	6	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^\xe2\x82\xac]	364
+n304	6	6	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^a\xce\xb1]	364
+n093	8	7	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^aeio]	364
+n126	7	7	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[a-z0-9._-]	316
+n139	7	7	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\w\\b	284
+n141	7	7	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?m)\\w$	192
+n142	7	7	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?<!\\S)\\w	256
+n144	7	7	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?<=\\w)\\W	240
+n146	8	7	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\w-]	316
+n148	10	7	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\w.+-]	364
+n149	8	7	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\w$]	316
+n150	7	7	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\w:]	300
+n152	10	7	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\w%+-]	364
+n158	7	7	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[A-Za-z0-9+/]	364
+n159	8	7	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[A-Za-z0-9+/=]	316
+n171	8	7	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[[:punct:]](?=\\s)	192
+n172	8	7	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?<=\\w)[[:punct:]]	304
+n199	10	7	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	i	[aeiou]	316
+n200	10	7	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	i	[aeiou]\\b	282
+n214	21	7	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	u	[\\w-]	236
+n215	21	7	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	u	[\\w.]	236
+n216	25	7	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	u	[^\\w\\s]	236
+n239	11	7	judge	17	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	[^\\w\\s]{17}	288
+n244	12	7	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	(?=[a-z0-9])[^aeiou]	314
+n248	18	7	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	\\p{Po}	300
+n249	19	7	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense freq.set	-	\\p{S}	300
+n255	14	7	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\p{L}'-]	252
+n256	8	7	choose	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[\\p{Lu}\\d]	364
+n259	22	7	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\p{P}(?=\\s)	128
+n260	12	7	choose	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	(?<!\\p{L})\\p{L}	240
+n273	7	7	judge	1	t/prose t/log t/source t/records t/short t/cold none late dense near freq.set	-	\\w(?!\\w)	284
+n311	13	7	judge	1	t/prose t/log t/source t/records t/short t/cold none dense freq.set	-	[^\\p{L}]	300

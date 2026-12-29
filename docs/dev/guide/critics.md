@@ -13,6 +13,9 @@ A critic reviews a diff against the guide (`coding.md`, `architecture.md`,
 (D6). Where a finding is already known, use blinded critics (D27). Label
 findings CONFIRMED (with repro) or SUSPECTED and carry a PROBED-AND-HELD list
 (`docs/dev/reviews/INDEX.md`, one line per round).
+A review ends with "Patterns for the suite": every pattern that was wrong, or
+questionable enough to need an argument, with the text, the right answer and its
+source (D203 addendum 2). Main has them added.
 
 ## Standing lenses
 1. **Design compliance.** Does the change follow `architecture.md`? Is each
@@ -426,3 +429,7 @@ Rounds r266 and r268 to r274 (2026-12-21; accepted 2026-12-21, manager). The rul
 2026-12-25, r368 caretscan2-design (manager): **a test that "stays" is compared by what it LOOKS FOR, not only by whether it is there** (one byte where today looks for a run passed every check of the revision, and cost 783 times). **A loss generator's bodies must end in what each quick test needs: a byte, a run, a set.**
 
 2026-12-27, r395 memfn-walkvector-recheck (kit manager): **a guard the design calls "one guard" is planted CLAUSE BY CLAUSE** (one line `C + d >= N || N - (C + d) < VW` carried two load-bearing clauses on two populations; the plan planted one, and folding to it read past the subject at d > 0). **A unit that "builds the general form first" over existing members is asked for the MEMBER x COLUMN table with its NULL rule and its ONE walker**: a row type is not a relation (two lenses found it independently). **When a message ruling reverses a written one, the written one is amended in the record and in every guide register row that restates it.**
+
+2026-12-29, r412 tagdesign-design (manager): **a design proved on a model says which node kinds, views and start states the real machine has and the model lacks**; reviewers aim there first (F1, F2, F3, F5, F7). **A cost claim names the longest match its texts hold**, and one long-match regime is a default (F14: 1.3 to 2.1 times today where the short texts said 0.67). **A frozen timing rule is run on its own expected outcome before anyone sees it** (F10). **When a loss is confirmed, find a second spelling of the pattern without it and compare the two emitted texts** (F14's cause took one reading).
+
+2026-12-29, r413 tagdesign2-design (manager): **a frozen rule is drilled with a cell for EVERY regime it names, and a missing cell is printed as missing** (C1: the one nobody counted turned the verdict). **A worst case found on one spelling is tried on its siblings (`*` and `+`) before it is printed as the worst** (A8: 1.22 became 2.0). **A decline names the machine's field that decides it**; the prose version had a hole the field does not have (B1).

@@ -1,0 +1,11 @@
+--- a/src/gen/emit_dfa.c
++++ b/src/gen/emit_dfa.c
+@@ -15247,7 +15247,7 @@
+      * state occupied. Emitting the run's line only when the fall-through does
+      * not already cover it keeps the common `{0,n}` shape (both bits 1) at
+      * one line. */
+-    if (acc && !facc)
++    if (acc && (!facc || (acc_rec_of(f) == ACC_REC_MIN && faccval > accval + 1)))
+         acc_record_const(c, f, dfa_fragf(f->cx, "%s        ", ind), f->dir->scan_back,
+                          accval, "");
+     /* A DEAD FALL-THROUGH LEAVES THE WALK HERE and is never stored (K224):

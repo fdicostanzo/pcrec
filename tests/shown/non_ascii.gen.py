@@ -9,5 +9,7 @@ ROWS = [
     (r'[à-ö]+@', 'éáô@', 'éáô #@ abc@'),
     (r'[éèê]{3}', 'éèê', 'é e é', {'more': ['éè e']}),
     (r'@.{2,30}[à-ö]{0,8}\z', '@ab€😀éö', '@a', {'post': '', 'f': 'all'}),
+    # 2026-12-27; a tuple is (start offset, text). In byte mode {3,40} repeats é's last byte only.
+    (r'é{3,40}@', 'ééé@', 'éé@', {'b': '\xc3\xa9\xa9\xa9@', 'more': ['é' * 41 + '@', (2, 'éééé@'), (2, 'ééé@')]}),
 ]
 BLOCKS = blocks(ROWS, None)

@@ -100,17 +100,29 @@ m "a\xf0\x9f\x98\x80" 5 5
 # under both flag settings and requires the same answer. A `.rxt` pair could
 # only have restated this cell twice.
 #
-# THE PATTERN IS TWO BRANCHES ON PURPOSE AND NEITHER IS OPTIONAL. The
-# BOT-family branch is what routes the pattern to `ENG_ATTEMPT` at all; the
-# nullable second branch is what keeps an interior start state live, so
-# `start_max` is the subject length and the loop runs past its first
-# iteration. A pure `(?m)^` pattern is SELF-GATING — `(?m)^` can only hold
+# THE PATTERN IS TWO BRANCHES ON PURPOSE AND NEITHER IS OPTIONAL. The `^`
+# branch routed the pattern to `ENG_ATTEMPT` when this cell was written; since
+# [ENG-ABS-CARET] it is searched in one pass, and the attempt loop is asked by
+# the `\G` block after it (and by run_startbnd_diff.sh's cell under
+# `-fno-one-pass-caret`). The nullable second branch is what keeps an interior
+# start state live, so `start_max` is the subject length and the loop runs past
+# its first iteration. A pure `(?m)^` pattern is SELF-GATING — `(?m)^` can only hold
 # after a newline and a newline is a character-start byte — which is why this
 # site went unwitnessed for a whole milestone.
 pattern (?m)^a|\B
 encoding utf8
 features assertions,modifiers
 ms 1 "a\xce\xb1" 3 3
+
+# pcre2-only
+# The attempt loop itself: a `\G` that can be reached keeps `ENG_ATTEMPT`
+# (tuning.md §2.64¶2). A loop that steps into the character answers (2,2).
+pattern \Ga|\B
+encoding utf8
+features assertions
+ms 0 "a\xce\xb1" 0 1
+ms 1 "a\xce\xb1" 3 3
+ms 3 "a\xce\xb1" 3 3
 
 # pcre2-only
 # The same pattern's other startpos values, so the cell above is a fact about

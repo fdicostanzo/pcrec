@@ -2173,6 +2173,31 @@ static void emit_dead_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
         "%s%s}\n", ind, in, s->spans, ind, in, s->spans, ind, in);
 }
 
+/* The emitted text of one side of group `n`'s span in array `a`, start
+ * (`end` false) or end, as the DFA success writer stores it and `<p>__step`
+ * reads it back. An end is reached through the UNSIGNED type that corresponds
+ * to the slot's own: legal C (C11 6.5p7), the same bytes, and gcc's
+ * straight-line vectorizer puts stores of two types in no one group, so a
+ * start and an end are never joined into a 16-byte store the next search's
+ * read of the end would wait for (docs/design/dfa_engine/capture_repairs.md
+ * section 1). That gcc behaves so is checked, tests/captures/run_span_store.sh.
+ * A reader uses the writer's type: a signed read after an unsigned store is
+ * not always forwarded where gcc inlines the search. */
+const char *pcrec_span_slot(Ctx *cx, const char *a, int n, bool end)
+{
+    return end ? pcrec_sb_fragf(&cx->arena, "*(unsigned __PTRDIFF_TYPE__ *)&%s[%d][1]", a, n)
+               : pcrec_sb_fragf(&cx->arena, "%s[%d][0]", a, n);
+}
+
+/* The emitted statement that stores `v`, an expression of type ptrdiff_t, in
+ * one side of group `n`'s span. The cast to the end's type goes around the
+ * whole of `v`, so that a caller's -Wconversion stays silent. */
+static const char *span_store(Ctx *cx, const char *a, int n, bool end, const char *v)
+{
+    return pcrec_sb_fragf(&cx->arena, end ? "%s = (unsigned __PTRDIFF_TYPE__)(%s);" : "%s = %s;",
+                          pcrec_span_slot(cx, a, n, end), v);
+}
+
 /* Writes one line pair per group above 0 (row `per-group`), at indent `ind`:
  * PCREC_UNSET for a dead group, for a fixed one each boundary as the site's
  * own start or end expression plus or minus the fact's constant (the anchor
@@ -2195,7 +2220,7 @@ static void emit_fixed_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
                 if (b[j]->k)
                     v = pcrec_sb_fragf(&cx->arena, "%s %c %lld", v, from_start ? '+' : '-', b[j]->k);
             }
-            pcrec_sb_printf(c, "%s%s%s[%d][%d] = %s;\n", ind, in, s->spans, n, j, v);
+            pcrec_sb_printf(c, "%s%s%s\n", ind, in, span_store(cx, s->spans, n, j == 1, v));
         }
     }
     if (guarded)
@@ -2274,8 +2299,8 @@ static void emit_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
     if (r->write) r->write(cx, c, s, ind);
 }
 
-/* THE ONE SPELLING of group 0's write, `A[0][0] = (ptrdiff_t)start;` and
- * `A[0][1] = (ptrdiff_t)end;`, at indent `ind` (r233 F3): `one_line` puts
+/* THE ONE SPELLING of group 0's write, its start and its end by `span_store`,
+ * at indent `ind` (r233 F3): `one_line` puts
  * both inside one `if (A) { ... }` line (the GUARD_EACH shape), otherwise
  * they are two unguarded lines. A write every success must carry (the
  * capture write of a tagged artifact) is added HERE, once, for every shape. */
@@ -2284,12 +2309,17 @@ static void emit_group0(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
 {
     const char *a = s->spans;
     const char *join = one_line ? " " : pcrec_sb_fragf(&cx->arena, "\n%s", ind);
+    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+    pcrec_sb_printf(c, "%s/* the end is stored as unsigned so that the compiler keeps the two stores apart */\n", ind);
+    pcrec_sb_cmt_close(c);
     if (one_line)
         pcrec_sb_printf(c, "%sif (%s) { ", ind, a);
     else
         pcrec_sb_puts(c, ind);
-    pcrec_sb_printf(c, "%s[0][0] = (ptrdiff_t)%s;%s%s[0][1] = (ptrdiff_t)%s;%s\n",
-                    a, s->start, join, a, s->end, one_line ? " }" : "");
+    pcrec_sb_printf(c, "%s%s%s%s\n",
+                    span_store(cx, a, 0, false, pcrec_sb_fragf(&cx->arena, "(ptrdiff_t)%s", s->start)), join,
+                    span_store(cx, a, 0, true, pcrec_sb_fragf(&cx->arena, "(ptrdiff_t)%s", s->end)),
+                    one_line ? " }" : "");
 }
 
 /* `pcrec_emit_dfa_success` (internal.h): writes one DFA success site, group
@@ -7858,6 +7888,19 @@ static void acc_record_const(StrBuf *c, const DfaForm *f, const char *ind,
     }
     pcrec_sb_printf(c, "%s%s = %s;%s\n", ind, f->dir->recv, pos, tail);
     if (r == ACC_REC_KEEP) pcrec_sb_printf(c, "%s%s = %du;\n", ind, f->accv, v);
+}
+
+/* Whether recording the accept cell `next` one step further on in walk order
+ * leaves nothing for the record of cell `v` to add, so a site that passes both
+ * positions may write the later one alone. Under PLAIN and KEEP the last
+ * record wins, so any accept further on covers. Under MIN the least
+ * `pos + cell - 1` wins, and a further position is one LESS: it covers only
+ * where its distance is at most one more (K277: a pending lookbehind's accept
+ * three bytes to the right hid the start the walk had just passed). */
+static bool acc_next_covers(const DfaForm *f, int v, int next)
+{
+    if (!next) return false;
+    return acc_rec_of(f) != ACC_REC_MIN || next <= v + 1;
 }
 
 /* Records an accept at the current position — `if (<M>_accepts(...)) rec =
@@ -15215,9 +15258,9 @@ static void emit_scan_edge(StrBuf *c, const DfaForm *f, int head)
      * state. Its accept bit is recorded from its own bit; the run's bit
      * applies to the position one step behind, which is the last one a chain
      * state occupied. Emitting the run's line only when the fall-through does
-     * not already cover it keeps the common `{0,n}` shape (both bits 1) at
-     * one line. */
-    if (acc && !facc)
+     * not already cover it (`acc_next_covers`: the record rule's question,
+     * never the two bits') keeps the common `{0,n}` shape at one line. */
+    if (acc && !acc_next_covers(f, accval, faccval))
         acc_record_const(c, f, dfa_fragf(f->cx, "%s        ", ind), f->dir->scan_back,
                          accval, "");
     /* A DEAD FALL-THROUGH LEAVES THE WALK HERE and is never stored (K224):
@@ -19193,7 +19236,8 @@ void pcrec_emit_prologue(Ctx *cx, const GenNames *g, int ncaps,
     /* [XARCH-DEV] U3 `<PREFIX>_TARGETS` (match_api.md §6.3): the CPU target
      * the artifact's code is for, `family:members`, once per artifact. */
     if (!pcrec_is_part(cx))
-        pcrec_sb_stamp_str(c, g->upper, "TARGETS", pcrec_memfn_targets_stamp(cx));
+        pcrec_sb_stamp_str_simd(c, g->upper, "TARGETS", pcrec_memfn_targets_stamp(cx),
+                                pcrec_memfn_targets_stamp_off(cx));
     pcrec_emit_target_guard(cx, c);
     if (cx->opt->header_name) {
         pcrec_sb_puts(c, "#include \"");
@@ -19791,6 +19835,7 @@ in_entries:
         const PcrecIterText it = {
             .vm = false,
             .retry = dfa_walks(cx, DFA_WALK_RETRY),
+            .dfa_spans = true,
         };
         const PcrecEntryText t = { .iter = &it };
         if (it.retry) pcrec_emit_dfa_retry(cx, c);

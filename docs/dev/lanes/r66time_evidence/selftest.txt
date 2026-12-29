@@ -1,0 +1,15 @@
+one cycle a look                           LAND                   
+a shape at 9 cycles a look                 MORE THAN A COMPARE    
+the same shape at 3                        LAND                   
+a back cell at 9                           THE BACK ROW           
+an ordinary cell at 12 cycles a look       ORDINARY TEXT SLOWER   
+ordinary 4.8 % slower everywhere           ORDINARY TEXT SLOWER   
+no gain in the control                     NO VERDICT             
+a noisy box                                NO VERDICT             
+the two copies 12 % apart                  TOO MANY OPEN          
+shared counters                            NO VERDICT             
+no gain for a `^` pattern                  THE GAIN IS NOT THERE  
+an answer moved                            RED                    
+a cell missing                             RED                    
+a layout missing                           RED                    
+SELFTEST PASS

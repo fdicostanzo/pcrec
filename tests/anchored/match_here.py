@@ -38,7 +38,10 @@ ARMS = (("byte", []), ("utf8", ["-e", "utf8"]))
 
 # Corpus patterns libpcre2 10.46 itself answers wrongly (docs/dev/upstream_issues.md).
 # Only a difference with libpcre2 is set aside, and it must still be there.
-KNOWN = {("utf8", rb"(?<!\bb)a"): "U29", ("utf8", rb"(?<=\ba)b"): "U29"}
+# List a pattern when it joins the corpus: `make test` samples every 10th, so an
+# unlisted one turns the check red at some later, unrelated change (EVERY=1 shows all).
+KNOWN = {("utf8", rb"(?<!\bb)a"): "U29", ("utf8", rb"(?<=\ba)b"): "U29",
+         **{(enc, pat): "U31" for enc in ("byte", "utf8") for pat in (rb"((?:a|\1*)b)", rb"(a|\1?)x")}}
 
 HEADS = ["^", r"\A", r"\G", "(?m:^)"]
 MIDS = ["b", "ab", "[bc]", "b?", "b{0,3}", "b+", "(b)", "\u00e9", r"(?<=\n)", r"\b"]

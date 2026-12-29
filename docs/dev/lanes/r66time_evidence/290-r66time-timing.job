@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# 290-r66time-timing: R-66's own-byte look, before and after, pinned timing (lane r66time; rule: docs/dev/lanes/r66time_rule.md)
+# Stage 1 time.py (the build is in scratch/r66time/b, made by build.py). Stage 2: jobs J2 and J3 of zen4-grid3's own harness, for its five stale libc rows; numbers to scratch only.
+# Owner, 2026-12-27: timings after the hold as needed. Never before 01:05 on 2026-12-28, never started from 19:00 to 01:00 (cap 1 h: never into 20:00).
+set -u
+M=/home/pcrec/projects/pcrec W=$M/worktrees/r66time S=/var/tmp/pcrec-pcrec/scratch/r66time ID=r66-20261228
+E=$W/docs/dev/lanes/r66time_evidence K=$W/docs/design/memfn/span_cards/slot
+export TMPDIR=$S/tmp LC_ALL=C
+case "${1:-}" in
+  --dry-run)
+    n=$(python3 -B "$E/ana.py" --selftest | tail -1); [ "$n" = "SELFTEST PASS" ] || { echo "ana.py: $n" >&2; exit 1; }
+    p=$(cut -f1 "$S/b/cells.tsv" | sort -u | wc -l); x=$(find "$S/b" -name 'x[1-9]*' -perm -u+x | wc -l); e=$(find "$S/b" -name 'e[1-9]*' -perm -u+x | wc -l)
+    [ "$p" -gt 0 ] && [ "$x" -eq $((48 * p)) ] && [ "$e" -eq $((24 * p)) ] || { echo "the build is not whole: $p programs, $x and $e links" >&2; exit 1; }
+    g=$(( $(python3 -I "$K/plan.py" groups J2) + $(python3 -I "$K/plan.py" groups J3) )) || exit 1
+    echo "would run python3 -B $E/time.py; then $K/run.py dry and run J2, J3 in $S/slot-$ID"
+    echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est 1500"; echo "boxqueue: not-before 2026-12-28T01:05"; echo "boxqueue: idle-ok"
+    echo "boxqueue: expect runs=$((24 * p)) lines=^run x .* rc 0 "; echo "boxqueue: expect groups=$g lines=^== s2 GROUP done "; exit 0 ;;
+  --ready)
+    h=$(date +%-H); if [ "$h" -ge 19 ] || [ "$h" -lt 1 ]; then echo "the owner's hours"; exit 75; fi
+    l=$(cut -d. -f1 /proc/loadavg); if [ "$l" -ge 2 ]; then echo "box not quiet: load $l"; exit 75; fi
+    if "$M/scripts/loadshame" --present >/dev/null 2>&1; then exit 0; fi; echo "box not quiet (loadshame --present names a loader)"; exit 75 ;;
+esac
+python3 -B "$E/time.py"; a=$?
+CODE_COMMIT=$(git -C "$W" rev-parse HEAD) || exit 1; export CODE_COMMIT
+R=$S/slot-$ID; mkdir -p "$R"; b=0
+for j in J2 J3; do python3 -I "$K/run.py" dry $j "$R" $ID && python3 -I "$K/run.py" run $j "$R" $ID || b=1; done
+echo "r66time stages: timing rc $a, stale rows rc $b"; exit $((a | b))

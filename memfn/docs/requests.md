@@ -1266,7 +1266,13 @@ Evidence: docs/dev/lanes/findwhy_report.md (143 patterns whose window search fin
 - NOT ASKED: the SIMD rows, the choice of WALK itself, K249.
 - DONE WHEN: a rule frozen before the run holds on patterns and texts the night run did not use, here and on the Mac.
 
-WAITS for tonight's timing (2026-12-27, after 01:08; design docs/design/memfn/walk_table.md and the frozen rule docs/dev/lanes/loopmend_rule.md, both on lane/loopmend). Built ONLY if that rule says yes, a Mac run included. A kit session is open since 2026-12-26 evening: if the verdict is yes, the row is the kit's to build; main sends the word. Nothing to build before it.
+VERDICT (main, 2026-12-27 03:57): **LAND AT 6**: gcc and clang, x86-64 (Zen 4) and arm64 (the Mac), no veto. BUILD GO: the owner's "Loop mend: yes" and "let kit run it" (D238, 2026-12-26), whose condition (the frozen rule passes, Mac included) is met. The kit builds it:
+- THE FLOOR IS 6 written compares, not the 4 this request and walk_table.md say; three to five stay with B-walk (their texts and answers unchanged). Everything else as walk_table.md and review r387 rule.
+- BEFORE THE WRAPPER of R-64, in the statement (`vector-loop-r62-order`).
+- r387's two conditions stand: the G2 case with a stop offset below 0 is covered by a test; and the cells over 1.10 at 6 and more compares get their cause. They are all on texts with a stop every few bytes: gcc x86-64 `[A-Za-z0-9]\b` 1.14, `\p{Lu}(?=\p{Ll})` 1.14, `[aeiou]\b` 1.10 (more taken jumps a byte: 3.8 against 1.1 on the last); clang x86-64 `[[:xdigit:]](?!\w)` 1.25, `[0-9A-Fa-f]\b` 1.24, `[A-Za-z0-9]\b` 1.16 (mispredicted jumps 0.02 to 0.03 a byte against 0), `(?<![A-Za-z0-9])[A-Za-z0-9]` 1.19; the Mac `[aeiou]\b` 1.19, `(?m)[A-Za-z0-9]$` 1.11. The words in brackets are main's reading of the counters, NOT checked by changing one thing; check one gcc and one clang cell that way during the build and say what it showed. None of them blocks the build.
+- A program-only change (D207): re-pins at abi 121, no step. New text loops land with their card in the measurement script and their sabotage rows (S5750 to S5759).
+- DELIVER a branch off main; code critic round before the landing (review r397).
+The figures: loopmend_rule.md and loopmend_evidence/ (lane/loopmend b7e4fe119).
 
 ## R-63 (main, 2026-12-26): K229, the forced-row sample census is red on the clean tree
 
@@ -1339,3 +1345,27 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - `walk-apart-closure`: D238's "stay as they are" was about the table row; D240 is later and covers every site. [WALK-APART] stays open and is decided by the wrapper's own numbers on its patterns with two or three compares: repaired by the function alone, it closes; not repaired, it keeps its own go. The wrapper does not promise the repair.
 - Plan row [WALK-VECTOR] is up to date.
 - Re-check of rev 3: review r396.
+
+## R-65 (main, 2026-12-27): the size of the SIMD-off text where rule P4 drops the context check (K264's last piece)
+
+- FACT: every length pcrec decides on must be the SIMD-off length exactly (docs/spec/limits.md 8.3). Lane k264 repaired the four replaced pieces pcrec can see (the selector's call line, the TARGETS and MEMFN_FORMS values, the moved header line).
+- FACT: where the landmark FUNC has a SIMD rung, P4 writes the scalar body WITHOUT its context clause (` && (cand >= ...)`), and nothing tells the host that the SIMD-off text carries it. `(?<=ab)(?i:cdef)` reads 69 bytes short and `(?<=foo)(?i)bar` 99, on both amd64 targets. The clause grows with what stands before the run: 2,075 bytes is the largest seen (r398 F1), and a compound's part can carry it.
+- NEED: the host's sink learns how many SIMD-off bytes a written piece stands for wherever the kit's text differs by level setting. pcrec's side has the primitive (`pcrec_sb_count_as`, `pcrec_sb_simd_close_as`; lane/k264, on main soon).
+- NOT ASKED: any change of what is emitted, SIMD on or off.
+- DONE WHEN: tests/memfn/simd_floor_check.py's P4 allowance (the clause's exact bytes) is removed and the check is green; K264 closes.
+- PRIORITY: low; ride it with the next kit change to those files (R-64's vector rows add bodies of the same kind, so before or with them).
+
+## R-66 (main, 2026-12-27): a repeated memchr looks at its own byte first
+
+- OWNER: "caret-slow-texts: yes" (D243, 2026-12-27), to "should I make the one-line fix and then turn the new `^` search on by default". This request is that fix; the switch-on (pcrec's lane caretua4) lands after it.
+- FACT: `pf_memchr_use` (memfn/src/pffind.c) writes the hop `memchr(subject + p, b, n - p)` inside a scan loop. On texts where the byte sought is the byte at `p`, again and again, each call answers "here", and the
+  next step waits for the call: `(?:^|x)q[^;]*;(?:$|\s)` on `xqa;qqqq..` 20.1 cycles a byte, 8.0 with `subject[p] == b ? subject + p : memchr(..)`; `(?:^|\W).*=\d(?:$|\s)` on `=a=a=a` 17.5 to 11.6 (docs/dev/lanes/caretwhy_report.md, cause B).
+- NEED: where such a call can be reached again from inside a loop, the byte at the position is looked at before the call. A search's single first call may stay as it is.
+- FACT: nothing measurable was lost where the call wins (same report, "Is the repair general").
+- COMES LATER: lane caretua4's report brings the census (which sites repeat), the movers by kind and a trial patch, as evidence and not as the method.
+- NOT ASKED: any change for `memchr` calls that are reached once a search; any new flag.
+- SIZE: S. PRIORITY: after R-62, before R-64's wrapper if that costs you no re-work; say if it does. Program text only: (B) re-pinned at the same abi (D207).
+- EVIDENCE (main, 2026-12-27 14:50): lane/caretua4 @ 40911847b on origin, docs/dev/lanes/caretua4_report.md, "For the kit: R-66's evidence": four writers that repeat (`pf_memchr_use`, `memchr_body`'s verify loop, `wf_b_memchr`, `landmark()` under PC1), two that look already, three that ask once; movers of 6,879 patterns, byte arm: 2,446 without a start anchor and 49 with one if all are changed, 931 and 0 for `pf_memchr_use` alone, the one the two slow texts need.
+  Its price where the call does move on: 3 to 4 % more instructions (`t[a-z]+\d` 3.30 to 3.42 cycles a byte, a hint). So the timing owed is on patterns WITHOUT `^`; if a writer loses there, changing `pf_memchr_use` alone meets the need. Times go in cycles or ns with the noise beside them (the owner, today), not in percent only.
+- WIDENED (main, 2026-12-27 15:2x, kit question r66-once-sites, option (a)): the test goes to EVERY `pf_memchr_use` use, also where the search asks once (r401: 15 of 66 sampled sites; the forward DFA of `a+`, `q[^;]*;`, `[^a]*a` never returns to its start state). Answers do not move; the price there is one byte compare a search. The comment and the spec row say so. No site fact `reenters` (D77): main's timing would have to show a loss at such a site first, and it asks `a+` and `q[^;]*;` on short texts.
+- WITHDRAWN (main, 2026-12-28): the owner on the timing, "It's seems so specific and unnecessary" (D246). Nothing of R-66 lands, no `lo_kind` fact either; keep lane/memfn-r66 as a record. Next for the kit: R-64 U2 and U3, after R-62.

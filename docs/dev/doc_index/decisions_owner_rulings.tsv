@@ -74,3 +74,4 @@ D208	Addendum 7 (2026-12-24, owner BUILD GO, `captures-build-go`).	D208	-	-	-	-	
 D208	Addendum 8 (2026-12-25, owner RULING, `tag-edges-next`): MEASURE FIRST.	D208	-	-	-	-	inside its own entry D208, after addendum 7
 D208	Addendum 9 (2026-12-25, owner RULING, `class-loss-wider`): BUILD STEP 4 SWITCHED OFF, AND FIND WHY THE SLOWER LOOP IS PICKED.	D208	-	-	-	-	inside its own entry D208, after addendum 8
 D208	Addendum 10 (2026-12-25, owner BUILD GO, `late-match-floor`): THE BACKWARD PASS STOPS WHERE THE FORWARD SEARCH JUMPED TO.	D208	-	-	-	-	inside its own entry D208, after addendum 9
+D208	Addendum 11 (2026-12-28, owner OBSERVATION, `group-marks-design`; session 165): MOVING GROUPS ON THE DFA MATTER FOR LARGE PATTERNS.	D208	-	-	-	-	inside its own entry D208, after addendum 10

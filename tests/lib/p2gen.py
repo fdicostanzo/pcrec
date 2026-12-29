@@ -9,7 +9,8 @@ committed file byte for byte against libpcre2 10.46, the reference oracle on
 the Linux dev box (docs/testing.md "The boxes").
 
 SPEC defines HEAD (the file's leading comment) and BLOCKS, a list of
-dict(c=comment, p=pattern, f=features, fl=flags, e=encoding, eng=engine,
+dict(c=comment, p=pattern,
+orc=dict(why=TEXT, pre=VERB, byte=1) for a case where libpcre2's default answer is wrong (below), f=features, fl=flags, e=encoding, eng=engine,
 bg=steps for `budget steps=`, gu=[(code, subject)] for pcrec's own give-ups,
 po=1 for `# pcre2-only`, s=[subjects] or 'perr', mg=[subjects]). A subject is
 a str/bytes, or (startpos, subject). limit=1 raises libpcre2's match limit
@@ -19,9 +20,19 @@ end (after an empty match, first the non-empty match there, then the next
 position; refused under utf8, where that step is not one byte). A `perr` block (optional `off`: the refusal offset) asserts libpcre2 refuses it too
 (`ok=1`: libpcre2 accepts it, for pcrec's documented capability refusals).
 
+An `orc` block writes `oracle none TEXT` and takes its expectations from
+libpcre2 asked another way: with `pre` (a start verb) before the pattern,
+and/or, `byte=1`, without UTF on the same bytes (equal to UTF only while no
+quantifier or class touches a non-ASCII character), and/or `ask=PATTERN`,
+another pattern with the same answers and groups (U1, where no option helps:
+the `{0}` item's inside replaced; python `re` on the shown pattern must
+agree, `ask_check`). TEXT names the upstream
+entry (docs/dev/upstream_issues.md) that says why.
+
 The probe is built on demand into build/p2gen/ (gitignored) with plain `gcc`
 and `-lpcre2-8`; the headers it compiles against are the oracle's version."""
 import os
+import re
 import runpy
 import subprocess
 import sys
@@ -68,6 +79,27 @@ def mg_count(exe, opts, pb, sb):
     return n
 
 
+def ask_check(b, ncap, sl, lines):
+    """An `ask` stand-in answers for the SHOWN pattern, and `oracle none` keeps
+    every later check off its block: so python `re` reads the shown pattern
+    here and must give the same group count, spans and groups (r407 F2). A
+    pattern python cannot read raises: it may not use `ask`."""
+    code = 'utf-8' if b.get('e') == 'utf8' else 'latin-1'
+    fl = b.get('fl', '')
+    assert set(fl) <= {'i'}, ('ask: flags python is not asked with', b['p'], fl)
+    rx = re.compile(b['p'], re.I if fl else 0)
+    assert rx.groups == ncap, ('ask: group count', b['p'], rx.groups, ncap)
+    for (sp, sb), line in zip(sl, lines):
+        t = sb.decode(code)
+        m = rx.search(t, len(sb[:sp].decode(code)))
+
+        def off(i):
+            return i if i < 0 else len(t[:i].encode(code))
+        want = [off(i) for g in range(ncap + 1) for i in m.span(g)] if m else None
+        got = list(map(int, line.split()[1:]))[:2 * ncap + 2] if line.startswith('M') else None
+        assert want == got, ('ask: the stand-in answers otherwise', b['p'], sb, want, got)
+
+
 def main():
     spec = runpy.run_path(sys.argv[1])
     exe = probe()
@@ -76,6 +108,7 @@ def main():
         enc = b.get('e')
         fl = b.get('fl', '')
         opts = ('u' if enc == 'utf8' else '') + ('i' if 'i' in fl else '') + ('L' if b.get('limit') else '')
+        orc = b.get('orc', {})
         pb = b['p'].encode()
         if b['c']:
             out.append('\n'.join('# ' + l if l else '#' for l in b['c'].split('\n')))
@@ -92,6 +125,10 @@ def main():
             out.append('engine ' + b['eng'])
         if b.get('bg'):
             out.append('budget steps=%d' % b['bg'])
+        if orc:
+            out.append('oracle none ' + orc['why'])
+            pb = (orc.get('pre', '') + orc.get('ask', b['p'])).encode()
+            opts = opts.replace('u', '') if orc.get('byte') else opts
         subs = b['s']
         args = []
         sl = []
@@ -112,6 +149,8 @@ def main():
             continue
         assert r[0].startswith('OK'), (b['p'], r[0])
         ncap = int(r[0].split()[1])
+        if 'ask' in orc:
+            ask_check(b, ncap, sl, r[1:])
         for (sp, sb), line in zip(sl, r[1:]):
             t = line.split()
             if t[0] == 'N':

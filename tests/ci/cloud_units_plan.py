@@ -159,7 +159,7 @@ def plan_san(a):
         "tests/parse/run_parse_tests.sh": "test-parse", "tests/codegen/run_codegen_tests.sh": "test-codegen",
         "tests/vm/run_vm_tests.sh": "test-vm", "tests/mrl/run_mrl_tests.sh": "test-mrl",
         "tests/encseam/run_encseam_tests.sh": "test-encseam", "tests/possessify/run_possdiff.sh": "test-possessify",
-        "tests/possessify/run_possessify_tests.sh": "test-possessify", "tests/rungselect/run_rungdiff.sh": "test-rungselect",
+        "tests/possessify/run_possessify_tests.sh": "test-possessify", "tests/possessify/run_refempty.sh": "test-possessify", "tests/rungselect/run_rungdiff.sh": "test-rungselect",
         "tests/rungselect/run_rungselect_tests.sh": "test-rungselect", "tests/altcls/run_altdiff.sh": "test-altcls",
         "tests/altcls/run_altcls_tests.sh": "test-altcls", "tests/assertions/run_assertions_tests.sh": "test-assertions",
         "tests/assertions/run_gstart_diff.sh": "test-assertions", "tests/assertions/run_kreset_diff.sh": "test-assertions",

@@ -77,6 +77,8 @@ struct PcrecCpuTarget {
 const mf_target *pcrec_memfn_target(Ctx *cx);
 /* `<PREFIX>_TARGETS`' value for it. */
 const char *pcrec_memfn_targets_stamp(Ctx *cx);
+/* The SIMD-off compile's value for it, which length decisions count (K264). */
+const char *pcrec_memfn_targets_stamp_off(Ctx *cx);
 /* The kit's family guard (at file scope ahead of every `#include`), the
  * target's region open (before the artifact's first function) and its close
  * (after the last). Guarded bytes (no length decision reads them); nothing on a
@@ -111,6 +113,7 @@ void pcrec_emit_target_close(Ctx *cx, StrBuf *c);
 typedef struct {
     mf_sink s;
     StrBuf *sb;
+    int level;      /* the open SIMD bracket's level, `simd_open`'s argument */
 } PcrecMfSink;
 void pcrec_memfn_sink(PcrecMfSink *ps, StrBuf *sb);
 /* [MEMFN] RQ-3 pcrec's half of the kit's two DESIGNED sink ops
@@ -118,9 +121,10 @@ void pcrec_memfn_sink(PcrecMfSink *ps, StrBuf *sb);
  * `simd_open(u, level)` and `simd_close(u)` bracket every byte the kit writes
  * under a CPU-level guard, and pcrec counts the bracketed bytes into the
  * buffer's guarded record (pcrec_sb_simd_open/_close), which every length
- * decision subtracts. pcrec_memfn_sink wires them into `mf_sink`'s two
+ * decision subtracts, and the SIMD-off line a bracketed selector call stands
+ * for into its replaced-piece record (K264). pcrec_memfn_sink wires them into `mf_sink`'s two
  * members (born in SIMD batch 1's MF_SITE_ABI 10 bump, R-13). `level` is the
- * kit's levels.def index, which pcrec does not read. */
+ * kit's levels.def index: pcrec reads that level's stamp through it. */
 void pcrec_memfn_sink_simd_open(void *u, int level);
 void pcrec_memfn_sink_simd_close(void *u);
 #ifdef PCREC_SIMD_WITNESS

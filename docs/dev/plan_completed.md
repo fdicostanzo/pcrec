@@ -6968,3 +6968,12 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   status (2026-12-24): DONE: the two passes over the finished VM body read it once (K158's Fixed paragraph): spine/uni@131069 under ASan 11 s of CPU, was over 300 s
   next: none
   refs: known_issues K158; docs/dev/lanes/grow7_report.md; tests/growth/cells.tsv (spine/uni)
+
+## Completed 2026-12-29 (lane land1229; row verbatim, a `completed` line and a DONE status line added)
+
+- [RULE-HUNT] STATE:completed — search the optimization rules for wrong answers, rule by rule, then combined
+  filed: 2026-12-27 owner ("Rule hunt: yes", D244)
+  completed: 2026-12-29 lane land1229
+  status (2026-12-29): DONE: groups 1 to 4 reported; finds K275, K276, K277, all fixed and on main; group 4 found none; the owner ended the hunt (D244, `rule-hunt-next`); lane/hunt4 and lane/runrows' counted-run tests landed
+  next: none
+  refs: D244 D203; known_issues K93 K214 K242 K243 K245 K258 K265; src/core/axes.def; tests/fuzz/fuzz.py; tests/possessify/run_possdiff.sh

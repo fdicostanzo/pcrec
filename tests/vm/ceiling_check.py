@@ -156,8 +156,9 @@ FIXED = [  # (pattern, --backtrack-frames, None for the default, or a list of op
     ('(?:((?:[abc]' + z(4) + ')*)){0}(?1)cccccccccccccc', ['--backtrack-frames=30', '-fno-splice-calls']),
 ]
 AT_LEAST = {  # stamps that may not fall
-    # a loop whose body never consumes has no price per byte (r350 F3)
-    ('(?=(a)|b(?=(a)|b(?=(a)|b)*)*)*[ab]*c', 200): 13,
+    # a loop whose body never consumes has no price per byte (r350 F3). The groups matter: `*` on a lookaround itself is
+    # {0,1} (K275), and the witness without them lost its loop and its stamp
+    ('(?:(?=(a)|b(?:(?=(a)|b(?:(?=(a)|b))*))*))*[ab]*c', 200): 13,
     # a lookahead over a bounded loop is priced for the subject's length, found by halving (r358 F6)
     ('(?=(?:(a)|b){0,45}c)(?:(a)|b)*c', 100): 30,
     # what an open activation has not written yet is off its price (r363 C1): 20 without
@@ -276,7 +277,7 @@ def main():
             print(fails[-1])
     for i, want in enumerate(AT_LEAST.values(), len(FIXED)):
         v = rows['c%d' % i]
-        if len(v) != 7 or 0 < v[3] < want:
+        if len(v) != 7 or v[3] < want:    # 0 is no stamp: the witness lost its site
             fails.append('STAMP TOO LOW: %s [%s] stamps %s, at least %d expected' % (v[0], v[1], v[3:4], want))
             print(fails[-1])
     if os.environ.get('CEIL_OUT'):

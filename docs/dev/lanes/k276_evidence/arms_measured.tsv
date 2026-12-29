@@ -1,0 +1,31 @@
+arm	pattern	options	frames used/stamped	trail used/stamped before	trail used/stamped after
+cursor, greedy	((a))*b	--harness=no-possessify	1/2	5/6	5/6
+cursor, lazy	(a){2,5}?b		0/1	2/3	2/3
+cursor, cut	(a){2,5}+b		0/1	2/3	2/3
+revdet, greedy	(?:(?:(a)|b){1}){1,4}[a-c]d	 +revdet	2/5	9/10	9/10
+revdet, lazy	(?:(?:(a)|b){1}){1,4}?[a-c]d	 +revdet	2/5	12/10	12/13
+revdet, lazy, {2} in the body	(?:x((a)|b){2}y){0,3}?xz	 +revdet	3/5	13/11	13/14
+revdet, cut	(?:(?:(a)|b){1}){1,4}+[a-c]d	 +revdet	2/4	9/10	9/10
+revdet, exact	(?:(?:(a)|b){1}){3}c	 +revdet	2/4	8/9	8/9
+counter, greedy	(?:(a|ab)(b?c)?){9,17}d		27/60	104/107	104/107
+counter, lazy	(?:(a|ab)(b?c)?){9,17}?d		19/60	104/107	104/107
+counter, cut	(?:(a)|bc){9,20}+d	--harness=no-revdet	11/12	55/56	55/56
+counter, nullable body	(?:(a)?){9,20}b		31/32	64/65	64/65
+frames, greedy	(?:(a|ab)(b?c)?){1,4}d		9/16	23/25	23/25
+frames, lazy	(?:(a|ab)(b?c)?){1,4}?d		6/16	23/25	23/25
+frames, cut	(?:(a)|bc){1,4}+d	--harness=no-revdet	2/3	9/10	9/10
+frames, loop in a loop	(?:(?:(a)|ab){0,2}?(c)){1,3}?d	--harness=no-revdet	5/15	15/19	15/19
+replicated (--unroll=1)	(?:(a|ab)(b?c)?){2,4}?d	--unroll=1	6/15	35/39	35/39
+alternation	(a|ab|(abc)x|abcd)e		2/4	4/5	4/5
+literal island	(z)(?:abc|abd|ab|a)x		2/3	2/3	2/3
+atomic group	(?:(?>(a|ab)c?)){1,3}d		3/6	9/10	9/10
+lookahead	(?:(?=(a|ab))a){1,4}b		4/12	16/17	16/17
+negative lookahead	(?:(?!(b)|c)a){1,4}d		5/12	6/17	6/17
+non-atomic lookahead	(?:(?*(a|ab)b?)a){1,4}c		11/16	16/21	16/21
+lookbehind, fixed	(?:(?<=(a)|^)a){1,4}c		4/20	14/17	14/17
+lookbehind, varying	(?:a(?<=(a){1,3})){1,4}c		5/16	24/25	24/25
+\K	(?:(a)\K){1,4}c		1/2	13/14	13/14
+group with a reference	(?:(a|b)\1){1,4}?c		1/4	12/13	12/13
+call, spliced	(a|ab)(?1){1,3}c		6/7	30/31	30/31
+call, linked	(a|ab)(?1){1,3}c	-fno-splice-calls	9/10	30/31	30/31
+utf8 class	(?:([éЖ一-龥])x?){1,3}?y	-e utf8	3/6	9/10	9/10

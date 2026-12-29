@@ -1,0 +1,108 @@
+VERDICT: LAND AT 6, unless another compiler vetoes | Linux-x86_64 clang-21.1.8: no veto
+== Linux-x86_64 gcc-15.2.0
+null, 95th percentile: none 0.1% late 0.0% dense 0.1% near 1.1% freq 0.3% short 0.2% prose 0.1% log 0.2% source 0.3% records 0.6% cold 0.3%
+  ctl  n 20  none 0.77 late 0.66 dense 1.04 near 1.23 freq 1.12 short 0.94 prose 0.93 log 1.01 source 0.92 records 1.04
+  3    n 30  none 0.46 late 0.44 dense 0.99 near 0.88 freq 0.97 short 0.71 prose 0.68 log 0.68 source 0.70 records 0.64
+  4    n 30  none 0.48 late 0.41 dense 0.97 near 0.93 freq 0.93 short 0.80 prose 0.79 log 0.80 source 0.76 records 0.75
+  5    n 30  none 0.59 late 0.45 dense 0.98 near 1.00 freq 0.94 short 0.81 prose 0.81 log 0.83 source 0.78 records 0.83
+  6    n 30  none 0.37 late 0.31 dense 0.93 near 0.94 freq 0.83 short 0.77 prose 0.74 log 0.79 source 0.74 records 0.73
+  7    n 30  none 0.32 late 0.30 dense 0.90 near 0.72 freq 0.76 short 0.75 prose 0.78 log 0.76 source 0.78 records 0.73
+  over 1.10: 1.421 4 written compares, ["\\',;](?=\\w) on near; instructions, jumps taken, misses K 17.25 1.00 0.0000 R 15.25 3.49 0.0000
+  over 1.10: 1.382 5 written compares, [aeiou](?=[^aeiou]) on near; instructions, jumps taken, misses K 19.82 1.70 0.0000 R 16.71 4.41 0.0200
+  over 1.10: 1.333 4 written compares, [ \\t\\r\\n](?=\\S) on near; instructions, jumps taken, misses K 19.00 1.00 0.0001 R 16.00 3.00 0.0001
+  over 1.10: 1.333 4 written compares, [.!?,](?=\\s) on near; instructions, jumps taken, misses K 18.00 1.00 0.0001 R 15.00 3.00 0.0001
+  over 1.10: 1.251 4 written compares, [A-Za-z]\\b on near; instructions, jumps taken, misses K 16.77 3.52 0.0000 R 15.77 3.76 0.0000
+  over 1.10: 1.173 3 written compares, [a-z.] on dense; instructions, jumps taken, misses K 43.03 4.00 0.0104 R 41.01 4.00 0.0001
+  over 1.10: 1.167 3 written compares, \\p{Sc} on dense; instructions, jumps taken, misses K 21.01 2.00 0.0001 R 17.67 2.00 0.0001
+  over 1.10: 1.166 3 written compares, [.!?] [A-Z] on near; instructions, jumps taken, misses K 10.67 1.00 0.0001 R 9.67 2.00 0.0001
+  over 1.10: 1.165 3 written compares, [[:space:]] on source; instructions, jumps taken, misses K 18.60 1.80 0.1562 R 15.38 1.80 0.1739
+  over 1.10: 1.155 5 written compares, [\\s()] on records; instructions, jumps taken, misses K 9.26 1.33 0.0346 R 8.93 1.25 0.0410
+  over 1.10: 1.154 3 written compares, [0-9-] on dense; instructions, jumps taken, misses K 44.40 4.00 0.0130 R 41.01 4.00 0.0001
+  over 1.10: 1.150 3 written compares, [a-z0] on dense; instructions, jumps taken, misses K 43.52 4.00 0.0072 R 41.01 4.00 0.0001
+  over 1.10: 1.143 6 written compares, [A-Za-z0-9]\\b on near; instructions, jumps taken, misses K 18.02 3.57 0.0012 R 15.80 3.79 0.0000
+  over 1.10: 1.143 6 written compares, \\p{Lu}(?=\\p{Ll}) on near; instructions, jumps taken, misses K 21.00 2.00 0.0001 R 20.00 3.00 0.0001
+  over 1.10: 1.126 3 written compares, [a-z0] on source; instructions, jumps taken, misses K 25.31 2.44 0.2279 R 22.78 2.44 0.2300
+  over 1.10: 1.124 5 written compares, [\\s.,] on records; instructions, jumps taken, misses K 9.18 1.33 0.0336 R 8.93 1.25 0.0412
+  over 1.10: 1.124 3 written compares, [a-z.] on source; instructions, jumps taken, misses K 25.36 2.44 0.2252 R 22.83 2.44 0.2263
+  over 1.10: 1.122 3 written compares, [a-z-] on source; instructions, jumps taken, misses K 25.71 2.47 0.2267 R 23.17 2.47 0.2263
+  over 1.10: 1.119 5 written compares, [\\s"'] on prose; instructions, jumps taken, misses K 13.85 1.72 0.1623 R 12.30 1.54 0.1666
+  over 1.10: 1.118 3 written compares, [A-Z_] on records; instructions, jumps taken, misses K 27.38 2.62 0.0627 R 24.92 2.62 0.0690
+  over 1.10: 1.115 5 written compares, [\\s()] on prose; instructions, jumps taken, misses K 13.07 1.72 0.1741 R 12.32 1.54 0.1721
+  over 1.10: 1.112 4 written compares, [.!?,](?=\\s) on freq; instructions, jumps taken, misses K 13.29 1.00 0.3825 R 10.49 2.00 0.3553
+  over 1.10: 1.111 3 written compares, [[:space:]] on prose; instructions, jumps taken, misses K 15.08 1.51 0.1552 R 11.94 1.51 0.1578
+  over 1.10: 1.102 10 written compares, [aeiou]\\b on near; instructions, jumps taken, misses K 20.30 1.09 0.0000 R 15.76 3.76 0.0000
+  over 1.10: 1.101 3 written compares, [a-f_]\\b on dense; instructions, jumps taken, misses K 24.76 3.33 0.0005 R 22.67 3.67 0.0001
+  group ctl: A NO none 0.765 natural 0.973 | B NO worst mean near 1.233 | C NO 29 of 80 over 1.10, worst 1.764 [A-Z](?=[a-z]) source | D NO 7 of 71 over 1.25, worst 1.997 [A-Z](?=[a-z]) near | E ok ns a call: median 100 worst 103 | F ok bytes: median 348 worst 396
+  group 3: A ok none 0.458 natural 0.674 | B ok worst mean dense 0.986 | C NO 6 of 120 over 1.10, worst 1.165 [[:space:]] source | D ok 0 of 104 over 1.25, worst 1.173 [a-z.] dense | E ok ns a call: median 98 worst 104 | F ok bytes: median 364 worst 444
+  group 4: A ok none 0.484 natural 0.777 | B ok worst mean dense 0.968 | C ok 0 of 120 over 1.10, worst 1.055 (?<!\\d)[0-9a-z] prose | D ok 4 of 102 over 1.25, worst 1.421 ["\\',;](?=\\w) near | E ok ns a call: median 98 worst 104 | F ok bytes: median 396 worst 476
+  group 5: A ok none 0.587 natural 0.810 | B ok worst mean near 1.000 | C NO 4 of 120 over 1.10, worst 1.155 [\\s()] records | D ok 1 of 95 over 1.25, worst 1.382 [aeiou](?=[^aeiou]) near | E ok ns a call: median 99 worst 104 | F ok bytes: median 364 worst 428
+  group 6: A ok none 0.372 natural 0.748 | B ok worst mean near 0.937 | C ok 0 of 120 over 1.10, worst 1.068 [A-Za-z0-9](?![A-Za-z0-9]) log | D ok 0 of 100 over 1.25, worst 1.143 [A-Za-z0-9]\\b near | E ok ns a call: median 97 worst 100 | F ok bytes: median 316 worst 364
+  group 7: A ok none 0.322 natural 0.762 | B ok worst mean dense 0.896 | C ok 0 of 120 over 1.10, worst 1.060 [A-Za-z0-9+/=] source | D ok 0 of 101 over 1.25, worst 1.102 [aeiou]\\b near | E ok ns a call: median 96 worst 100 | F ok bytes: median 300 worst 364
+  group ctl all: FAIL A none 0.765 natural 0.973; B worst mean near 1.233; C 29 of 80 over 1.10, worst 1.764 [A-Z](?=[a-z]) source; D 7 of 71 over 1.25, worst 1.997 [A-Z](?=[a-z]) near
+  group 4 all: pass
+  group 5 all: FAIL C 4 of 120 over 1.10, worst 1.155 [\\s()] records
+  group 6 all: pass
+  group 7 all: pass
+  group 5 choose: FAIL B worst mean near 1.061; C 3 of 64 over 1.10, worst 1.155 [\\s()] records
+  group 6 choose: pass
+  group 7 choose: pass
+  group 6 judge: pass
+  group 7 judge: pass
+  3 written compares: 0.46 of today on no match, 0.67 on natural text, for 364 bytes a pattern (median; worst 444)
+  4 written compares: 0.48 of today on no match, 0.78 on natural text, for 396 bytes a pattern (median; worst 476)
+  5 written compares: 0.59 of today on no match, 0.81 on natural text, for 364 bytes a pattern (median; worst 428)
+  6 written compares: 0.37 of today on no match, 0.75 on natural text, for 316 bytes a pattern (median; worst 364)
+  7 or more written compares: 0.32 of today on no match, 0.76 on natural text, for 300 bytes a pattern (median; worst 364)
+VERDICT: LAND AT 6, unless another compiler vetoes
+== Linux-x86_64 clang-21.1.8
+null, 95th percentile: none 0.3% late 0.2% dense 0.5% near 1.6% freq 0.3% short 0.4% prose 0.3% log 0.4% source 0.3% records 0.7% cold 0.4%
+  ctl  n 20  none 1.00 late 1.00 dense 1.00 near 0.99 freq 1.07 short 1.00 prose 1.03 log 1.01 source 1.03 records 1.05
+  3    n 30  none 0.67 late 0.69 dense 0.90 near 0.74 freq 0.93 short 0.75 prose 0.60 log 0.80 source 0.59 records 0.73
+  4    n 30  none 0.63 late 0.75 dense 0.92 near 0.92 freq 0.95 short 0.79 prose 0.67 log 0.87 source 0.68 records 0.80
+  5    n 30  none 0.49 late 0.52 dense 0.88 near 0.85 freq 0.86 short 0.74 prose 0.72 log 0.81 source 0.71 records 0.79
+  6    n 30  none 0.55 late 0.79 dense 0.88 near 1.01 freq 0.88 short 0.80 prose 0.78 log 0.84 source 0.78 records 0.79
+  7    n 30  none 0.36 late 0.46 dense 0.82 near 0.67 freq 0.74 short 0.68 prose 0.74 log 0.71 source 0.74 records 0.70
+  over 1.10: 1.992 3 written compares, [a-f_]\\b on none; instructions, jumps taken, misses K 7.01 1.00 0.0003 R 6.01 1.00 0.0003
+  over 1.10: 1.988 3 written compares, [a-f_]\\b on late; instructions, jumps taken, misses K 7.02 1.00 0.0003 R 6.02 1.00 0.0003
+  over 1.10: 1.985 4 written compares, [A-Za-z]\\b on none; instructions, jumps taken, misses K 8.01 1.00 0.0003 R 6.01 1.00 0.0003
+  over 1.10: 1.981 4 written compares, [A-Za-z]\\b on late; instructions, jumps taken, misses K 8.02 1.00 0.0003 R 6.02 1.00 0.0003
+  over 1.10: 1.942 4 written compares, ([aeiou])[bcdfg][hjklm]... on records; instructions, jumps taken, misses K 8.04 1.00 0.0015 R 6.03 1.00 0.0009
+  over 1.10: 1.928 3 written compares, [a-f_]\\b on records; instructions, jumps taken, misses K 7.09 1.01 0.0010 R 6.09 1.01 0.0011
+  over 1.10: 1.700 4 written compares, ([aeiou])[bcdfg][hjklm]... on none; instructions, jumps taken, misses K 8.14 1.00 0.0003 R 6.01 1.00 0.0003
+  over 1.10: 1.695 4 written compares, ([aeiou])[bcdfg][hjklm]... on late; instructions, jumps taken, misses K 8.15 1.00 0.0003 R 6.02 1.00 0.0003
+  over 1.10: 1.369 4 written compares, ([aeiou])[bcdfg][hjklm]... on log; instructions, jumps taken, misses K 9.32 0.99 0.0155 R 7.11 1.04 0.0159
+  over 1.10: 1.365 3 written compares, \\s{17} on records; instructions, jumps taken, misses K 7.00 1.17 0.0122 R 6.92 1.17 0.0373
+  over 1.10: 1.314 3 written compares, [a-f_]\\b on log; instructions, jumps taken, misses K 9.43 1.26 0.0133 R 8.26 1.26 0.0162
+  over 1.10: 1.309 3 written compares, (?<=\\d)[.,;] on late; instructions, jumps taken, misses K 8.45 2.00 0.0003 R 8.01 2.00 0.0003
+  over 1.10: 1.303 4 written compares, \\b[A-Za-z]\\b on near; instructions, jumps taken, misses K 25.51 3.00 0.0000 R 23.51 3.00 0.0003
+  over 1.10: 1.290 3 written compares, (?<=\\d)[.,;] on none; instructions, jumps taken, misses K 8.44 2.00 0.0003 R 8.00 2.00 0.0003
+  over 1.10: 1.260 4 written compares, ([aeiou])[bcdfg][hjklm]... on near; instructions, jumps taken, misses K 13.19 1.00 0.0000 R 10.48 1.20 0.0000
+  over 1.10: 1.252 4 written compares, \\b[A-Za-z]\\b on log; instructions, jumps taken, misses K 16.56 1.95 0.0139 R 14.56 1.95 0.0158
+  over 1.10: 1.250 6 written compares, [[:xdigit:]](?!\\w) on near; instructions, jumps taken, misses K 25.40 2.86 0.0000 R 21.29 2.86 0.0239
+  over 1.10: 1.242 6 written compares, [0-9A-Fa-f]\\b on near; instructions, jumps taken, misses K 25.38 2.86 0.0000 R 21.29 2.86 0.0229
+  over 1.10: 1.227 3 written compares, [a-f_]\\b on short; instructions, jumps taken, misses K 195.68 26.24 0.0002 R 177.45 25.04 0.0003
+  over 1.10: 1.218 4 written compares, ([aeiou])[bcdfg][hjklm]... on short; instructions, jumps taken, misses K 255.18 28.97 0.0003 R 204.93 29.24 0.0003
+  over 1.10: 1.212 4 written compares, ([aeiou])[bcdfg][hjklm]... on freq; instructions, jumps taken, misses K 17.45 1.00 0.4893 R 13.94 1.50 0.5755
+  over 1.10: 1.189 4 written compares, \\b[A-Za-z]\\b on late; instructions, jumps taken, misses K 8.02 1.00 0.0003 R 6.02 1.00 0.0003
+  over 1.10: 1.187 4 written compares, \\b[A-Za-z]\\b on none; instructions, jumps taken, misses K 8.01 1.00 0.0003 R 6.01 1.00 0.0003
+  over 1.10: 1.186 6 written compares, (?<![A-Za-z0-9])[A-Za-z0-9] on near; instructions, jumps taken, misses K 25.68 1.08 0.0015 R 21.00 1.00 0.0001
+  over 1.10: 1.170 4 written compares, [A-Za-z]\\b on near; instructions, jumps taken, misses K 23.49 2.76 0.0394 R 21.49 2.76 0.0345
+  over 1.10: 1.170 3 written compares, (?<=\\d)[.,;] on log; instructions, jumps taken, misses K 10.48 2.06 0.0134 R 9.47 2.06 0.0178
+  over 1.10: 1.164 4 written compares, \\b[A-Z0-9]\\b on near; instructions, jumps taken, misses K 30.45 3.00 0.0000 R 24.45 3.00 0.0001
+  over 1.10: 1.163 6 written compares, [A-Za-z0-9]\\b on near; instructions, jumps taken, misses K 26.13 2.79 0.0000 R 21.43 2.79 0.0322
+  over 1.10: 1.163 3 written compares, \\s{17} on log; instructions, jumps taken, misses K 6.98 1.16 0.0054 R 6.90 1.16 0.0124
+  over 1.10: 1.161 4 written compares, [A-Za-z]\\b on log; instructions, jumps taken, misses K 17.53 2.19 0.0149 R 15.80 2.10 0.0180
+  over 1.10: 1.153 4 written compares, [\\s"] on log; instructions, jumps taken, misses K 9.43 1.32 0.0111 R 9.22 1.32 0.0210
+  over 1.10: 1.143 3 written compares, [[:space:]] on prose; instructions, jumps taken, misses K 11.43 1.51 0.1519 R 11.09 1.51 0.1648
+  over 1.10: 1.139 4 written compares, [\\s"] on prose; instructions, jumps taken, misses K 11.68 1.53 0.1569 R 11.32 1.53 0.1694
+  over 1.10: 1.139 4 written compares, \\b[A-Za-z]\\b on prose; instructions, jumps taken, misses K 19.92 2.34 0.2458 R 17.96 2.34 0.2490
+  over 1.10: 1.136 3 written compares, [[:space:]] on records; instructions, jumps taken, misses K 8.68 1.25 0.0358 R 8.51 1.25 0.0512
+  over 1.10: 1.136 4 written compares, [\\s"] on records; instructions, jumps taken, misses K 8.68 1.25 0.0358 R 8.51 1.25 0.0513
+  over 1.10: 1.125 4 written compares, \\b[A-Za-z]\\b on short; instructions, jumps taken, misses K 365.15 41.79 0.0004 R 333.06 41.79 0.0004
+  over 1.10: 1.124 4 written compares, \\b[A-Za-z]\\b on source; instructions, jumps taken, misses K 18.33 2.15 0.2617 R 16.40 2.15 0.2616
+  over 1.10: 1.119 4 written compares, [^\\r\\n] on freq; instructions, jumps taken, misses K 25.47 2.50 0.2897 R 21.46 2.50 0.4242
+  over 1.10: 1.118 4 written compares, \\b[A-Za-z]\\b on dense; instructions, jumps taken, misses K 21.67 2.67 0.0001 R 20.67 2.67 0.0001
+  over 1.10: 1.114 4 written compares, \\b[A-Za-z]\\b on records; instructions, jumps taken, misses K 20.19 2.07 0.0626 R 18.29 2.07 0.0633
+  over 1.10: 1.109 3 written compares, \\s{17} on freq; instructions, jumps taken, misses K 15.46 2.99 0.3164 R 14.96 2.99 0.3502
+  over 1.10: 1.104 3 written compares, [a-f_]\\b on source; instructions, jumps taken, misses K 10.91 1.42 0.2241 R 9.67 1.42 0.2079
+no veto: none 0.442, worst mean dense 0.849, natural cells over 1.15: 0 of 240

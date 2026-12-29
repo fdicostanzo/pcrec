@@ -29,6 +29,11 @@ class Refused(Exception):
     pass
 
 
+def stamp(ns, digits):
+    """A name's time from ONE clock reading: two readings can stand on both sides of a second, and the names then sort in the wrong order (K273)."""
+    return '%s-%0*d' % (time.strftime('%Y%m%dT%H%M%S', time.localtime(ns // 10**9)), digits, ns % 10**9 // 10**(9 - digits))
+
+
 def descend(fd, parts):
     """A new descriptor for the directory fd/parts, no link followed at any step."""
     fd = os.dup(fd)
@@ -428,7 +433,7 @@ def for_wtprune(root, name, head=None, saved=None):
         raise Refused('not a directory')
     if there(fd, '.wtprune.lists') is None:
         os.mkdir('.wtprune.lists', 0o700, dir_fd=fd)
-    lists, lname = descend(fd, ['.wtprune.lists']), '%s-%s-%09d.gz' % ('_'.join(parts), time.strftime('%Y%m%dT%H%M%S'), time.time_ns() % 10**9)
+    lists, lname = descend(fd, ['.wtprune.lists']), '%s-%s.gz' % ('_'.join(parts), stamp(time.time_ns(), 9))
     f = ListFile.write(lists, lname, lambda emit: scan(fd, name, emit=emit))
     own = name + '/.git'    # a worktree's own .git file goes last: until then git still knows the worktree
     if worktree and own in f.pointers:

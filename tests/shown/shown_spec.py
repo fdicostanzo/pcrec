@@ -6,7 +6,8 @@ middle of a text, the same beside 2-, 3- and 4-byte characters, NEAR, the empty
 text, and a global (find-all) count over several FRAGs. libpcre2 answers all of
 it (p2gen.py). opts: pre/post (text around FRAG; '' for an anchored pattern),
 sep (between the FRAGs of the count), f (features), more (extra subjects),
-mg (extra count subjects), b (a FRAG in Latin-1 letters, added to the byte block
+mg (extra count subjects), orc (tests/lib/p2gen.py's, with `enc` naming the
+only encoding it applies to), b (a FRAG in Latin-1 letters, added to the byte block
 where the utf8 FRAG's bytes are not letters), enc (encodings), c (comment)."""
 
 
@@ -26,7 +27,8 @@ def blocks(rows, feat=None):
                 lf = o['b'].encode('latin-1')
                 s = subs + [pre.encode() + lf + post.encode()]
                 m = mg + [sep.encode().join([lf] * 3)]
-            out.append(dict(c=o.get('c', ''), p=p, e=enc, f=o.get('f', feat), s=s, mg=m,
+            orc = o.get('orc', {})
+            out.append(dict(orc=orc if orc.get('enc', enc) == enc else {}, c=o.get('c', ''), p=p, e=enc, f=o.get('f', feat), s=s, mg=m,
                             # python re (verify_rxt.py) reads a subject as Latin-1: it cannot check utf8 blocks,
                             # non-ASCII patterns, or (po) a row where its wider \w differs from PCRE2's
                             po=int(enc == 'utf8' or not p.isascii() or o.get('po', 0))))

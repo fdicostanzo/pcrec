@@ -1,0 +1,35 @@
+diff -ru a/src/gen/emit_dfa.c b/src/gen/emit_dfa.c
+--- a/src/gen/emit_dfa.c	2026-12-27 04:21:20.635674647 -0500
++++ b/src/gen/emit_dfa.c	2026-12-27 04:21:20.636560025 -0500
+@@ -14121,6 +14121,20 @@
+         }
+     }
+ #ifdef PCREC_CAND_TRACE
++    if (getenv("PCREC_LMWALK_TRACE")) {   /* measurement plant: what NEXT hunts today */
++        const uint32_t *rate = pcrec_find_byte_rate(cx);
++        unsigned long long today = 1000000u;
++        int byte = -1, have_rate = rate != NULL;
++        if (r->scans == PF_SCAN_LANDMARK) today = req_landmark_hit_ppm(cx, rate);
++        else {
++            CandScan ts = { .byte = -1 };
++            cand_row_scan(cx, CAND_SLOT_LOCATE, &us, r, &ts);
++            uint8_t one[256] = {0};
++            if (ts.byte >= 0) { one[ts.byte] = 1; byte = ts.byte; today = pcrec_find_set_mass(rate, one); }
++            else if (lw->cf_has_set) today = pcrec_find_set_mass(rate, lw->cf_set);
++        }
++        fprintf(stderr, "LRCF\t%s\t%llu\t%d\t%d\n", r->tok, today, byte, have_rate);
++    }
+     if (pushed) cand_eval_depth--;
+ #endif
+     cx->job->pf.quiet--;
+diff -ru a/src/gen/lmwalk.c b/src/gen/lmwalk.c
+--- a/src/gen/lmwalk.c	2026-12-27 04:21:20.632652708 -0500
++++ b/src/gen/lmwalk.c	2026-12-27 04:21:20.632892037 -0500
+@@ -252,6 +252,7 @@
+ {
+     PcrecLmwalk *lw = st->lw;
+     if (!lw->cf_done) pcrec_cand_lmwalk_next_cf(st->cx, lw);
++    if (getenv("LR_PASS")) return true;   /* measurement plant */
+     for (size_t i = 0; i < sizeof lm_next_declines / sizeof lm_next_declines[0]; i++)
+         if (!strcmp(lw->cf_tok, lm_next_declines[i])) {
+             st->detail = lm_next_declines[i];

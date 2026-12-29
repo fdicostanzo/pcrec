@@ -193,8 +193,8 @@ const char *wf_plan_brow(const struct wf_plan *w)
 }
 
 /* The renderer row that renders E-find's find: the fused row (B-fn) or the
- * search renderer row (B-pair, B-memchr, B-walk, B-hors), NULL where the
- * plan is not E-find's. The ids keep their B- names: they are FDROUTE's
+ * search renderer row (B-pair, B-memchr, B-walk-table, B-walk, B-hors), NULL
+ * where the plan is not E-find's. The ids keep their B- names: they are FDROUTE's
  * `ren=` values, pinned in tests/memfn/renderer_rows.tsv and the trace
  * format, so the names of the retired Table B stay as ids only. */
 const char *wf_plan_bren(const struct wf_plan *w)

@@ -16,6 +16,7 @@
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd)
+. "$root/tests/lib/sedi.sh"
 K=$here/cloud_kinds.sh
 pass=0 fail=0
 ok() { echo "PASS: $*"; pass=$((pass+1)); }; bad() { echo "FAIL: $*"; fail=$((fail+1)); }
@@ -88,7 +89,7 @@ grep -nE '^[[:space:]]*(timeout-minutes|max-parallel):.*\$\{\{[^}]*[-+*/][^}]*\}
 #    scratch copy and must go red naming the permission; the zero-call floor keeps a vanished call from passing silently.
 out=$(python3 -I "$here/workflow_perms_check.py" "$root" 2>&1) && echo "$out" | grep -q 'ok: [1-9]'     && ok "reusable workflows: every callee permission is granted by its caller ($out)" || bad "reusable-workflow permissions: $out"
 T7=$(mktemp -d "${TMPDIR:-/var/tmp}/cloud_check7.XXXXXX"); mkdir -p "$T7/.github"; cp -r "$root/.github/workflows" "$T7/.github/"
-sed -i '/^  actions: read/d' "$T7/.github/workflows/ci.yml"
+sedi '/^  actions: read/d' "$T7/.github/workflows/ci.yml"
 out=$(python3 -I "$here/workflow_perms_check.py" "$T7" 2>&1)     && bad "permissions plant 'ci.yml without actions: read' stayed green"     || { echo "$out" | grep -q 'declares actions: read but ci.yml' && ok "permissions plant: a missing caller grant is named (actions: read)" || bad "permissions plant not named: $out"; }
 rm -rf "$T7"
 echo "cloud_check: $pass passed, $fail failed"; [ "$fail" = 0 ]

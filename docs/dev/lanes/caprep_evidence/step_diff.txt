@@ -1,0 +1,8 @@
+rd9.py, every 9th default DFA artifact (464), gcc -O2, label names ignored: bodies that differ from today's
+writer only: 95    rx__next 80, rx_next_n 20, rx__search 7, rx_search 4, rx_search_in 4, rx_next 2
+writer and step: 344    rx_next_n 341, rx_next 263, rx__one_local 229, rx__next 13, rx__search 7, rx_search 4, rx_search_in 4
+b|c: rx__one_local zeroes its pair by two stores instead of one 16-byte store; the rest is a swapped comparison
+rd6.py, spellings of the step's read (n, differ, reloads, joins, longer): plain 96/6/0/4; cast 345/0/0/4; compare swapped 350/0/0/4;
+  into a local 345/0/0/49; compared as unsigned 431/0/0/133
+ans.py with patch3.py (constant and run-time read both written, trap where they differ): 120 patterns, 32400 subjects,
+  12521 matches, 0 traps, 0 wrong; with the restart's constant planted one off: 24 of 120 patterns trap

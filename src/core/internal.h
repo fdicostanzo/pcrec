@@ -42,8 +42,12 @@ typedef struct Ast *(*PcrecComposeFn)(Ctx *cx, struct Ast *root);
  * complete and the record's unasked facts have been forced — with that
  * attempt's `Ctx`, whose records it reads. The listing lives in
  * `src/dump/`, above the driver, so the driver names no dump symbol: the
- * composer hook's shape one line up. NULL on every other entry. */
-typedef void (*PcrecFactsHook)(Ctx *cx, void *ud);
+ * composer hook's shape one line up. NULL on every other entry.
+ * It appends its rows to `out`, which the driver holds with the artifact they
+ * describe: a compile that builds two artifacts calls the hook for each and
+ * hands its caller the rows of the one that ships. */
+typedef struct PcrecListing PcrecListing;
+typedef void (*PcrecFactsHook)(Ctx *cx, PcrecListing *out);
 
 /* ---- [EMIT-ENTRIES] the artifact's entry table (src/gen/entries.c) -------
  *
@@ -304,11 +308,11 @@ typedef struct {
      * wanted, read before a denied row is passed over, to stderr. Off on every
      * shipped compile. */
     unsigned scan_choice : 1;
-    /* `--harness=one-pass-caret`: the scan-choice table's row `ordinary` is
-     * taken where it applies, so a pattern with a start anchor on some branches
-     * is searched in one pass (docs/design/caret_scan_design.md, unit U-A3).
-     * Prints `ONEPASS` lines where such a compile did not fit. Off on every
-     * shipped compile, whose row is denied. */
+    /* `--harness=one-pass-caret`: a trace that changes no byte. A pattern with
+     * a start anchor on some branches is searched in one pass by default
+     * (docs/spec/tuning.md section 2.64); where such a compile did not fit, or
+     * lost its match-here machine, the lever prints `FIRSTRUN` lines to stderr
+     * that say by what and what became of it. Off on every shipped compile. */
     unsigned one_pass_caret : 1;
     /* [ENG-TDFA] U4d `--harness=vm-free-search`: a pattern whose groups are all
      * at fixed places is searched by the DFA alone (the switch of
@@ -775,9 +779,10 @@ typedef struct {
      * integration.md §R4.9.2.4) THE GUARDED-BYTES RECORD, the SIMD mirror of
      * `cmt_dropped`. The kit brackets every byte it writes under a CPU-level
      * guard (`simd_open`/`simd_close` on its sink, pcrec_sb_simd_open/
-     * _close here), and because SIMD-on text is the SIMD-off text with whole
-     * lines inserted, subtracting the bracketed bytes gives the SIMD-off
-     * length EXACTLY. So every length DECISION reads the buffer through
+     * _close here). SIMD-on text is the SIMD-off text with whole lines
+     * INSERTED, which the subtraction of the bracketed bytes accounts for,
+     * and a few pieces REPLACED, which `simd_instead` below accounts for;
+     * the two together give the SIMD-off length. So every length DECISION reads the buffer through
      * `pcrec_sb_len_decide`/`pcrec_sb_size_decide`, never `len` and never
      * `pcrec_sb_len_uncut`, and `-fmemfn-simd` can move no rung, no ladder
      * step, no cap and no stamp value. `simd_guarded` counts UNCUT bytes
@@ -785,7 +790,18 @@ typedef struct {
      * subtraction is exact under `-fno-comments` too; `simd_size` is the
      * WRITTEN bracketed text's breakdown, the caps' unit. `simd_at`/
      * `simd_at_uncut` are the open bracket's start (text offset, uncut
-     * length) while `simd_open` is true. Brackets never nest. */
+     * length) while `simd_open` is true. Brackets never nest.
+     *
+     * `simd_instead` (K264) is THE REPLACED PIECES' record: text that stands
+     * in for SIMD-off text of another length counts as THAT text. Each piece
+     * adds the SIMD-off bytes it stands for, less its own where no bracket
+     * already took them out (signed: a piece may be the longer one). Three
+     * writers, `pcrec_sb_simd_close_as` (a bracketed piece),
+     * `pcrec_sb_count_as` (any other written piece) and
+     * `pcrec_sb_count_moved` (text moved into a bracket); CODE bytes only, so
+     * it corrects the caps' total and never prose or tables. The stamped guarded count does
+     * not read it: that is what was written, not what it stands for. */
+    ptrdiff_t     simd_instead;
     bool          simd_open;
     size_t        simd_at, simd_at_uncut;
     size_t        simd_guarded;
@@ -810,6 +826,16 @@ typedef struct {
     size_t        scaf_guarded;
     PcrecEmitSize scaf_size;
 } StrBuf;
+
+/* The rows a listing hook writes (`PcrecFactsHook`), a buffer a section, on the
+ * heap. The caller of `pcrec_compile_driver` owns the one it passes and frees
+ * it; a successful compile appends the shipped artifact's rows to it, a failed
+ * one nothing. */
+enum { PCREC_LISTING_SECTIONS = 6 };
+struct PcrecListing {
+    StrBuf      sec[PCREC_LISTING_SECTIONS];
+    const void *ud;     /* the hook's own input, set by the caller */
+};
 
 /* [K155] A SCRATCH builder over arena `a` (see StrBuf.ar): the one
  * constructor for a StrBuf that is not the Job's and lives inside a compile.
@@ -918,6 +944,19 @@ size_t pcrec_sb_len_uncut(const StrBuf *sb);
  * scratch buffer holding kit text reaches the artifact. */
 void pcrec_sb_simd_open(StrBuf *sb);
 void pcrec_sb_simd_close(StrBuf *sb);
+/* K264 THE REPLACED PIECE (StrBuf.simd_instead), "this text stands in for
+ * that one; count that one": `simd_close_as` closes a bracket whose text
+ * stands for `off` SIMD-off code bytes (a plain close stands for none), and
+ * `count_as` makes the unbracketed code bytes written since `at` (a
+ * `pcrec_sb_len_uncut` taken before them) count as `off` bytes;
+ * `count_moved` counts `off` SIMD-off code bytes that left their place for a
+ * bracket elsewhere (a header line moved ahead of the region), so no written
+ * text stands for them where they were. Every piece pcrec can see whose
+ * SIMD-on text differs from its SIMD-off text goes through one of the three;
+ * one piece of the kit's does not yet (K264). */
+void pcrec_sb_simd_close_as(StrBuf *sb, size_t off);
+void pcrec_sb_count_as(StrBuf *sb, size_t at, size_t off);
+void pcrec_sb_count_moved(StrBuf *sb, size_t off);
 void pcrec_sb_splice(StrBuf *dst, const StrBuf *src);
 /* [FINDALL-NEXT] the SCAFFOLD bracket (StrBuf.scaf_guarded): the same rules
  * as the SIMD bracket (line boundaries, no nesting, never inside a SIMD
@@ -929,7 +968,8 @@ void pcrec_sb_scaffold_putc(StrBuf *sb, char ch);
 /* THE DECISION VIEW, and THE ONE READER RULE that supersedes the one above:
  * any decision or stamp that compares an emitted LENGTH against a threshold
  * reads `pcrec_sb_len_decide` (= `pcrec_sb_len_uncut` minus the guarded
- * bytes, an open bracket's included), and the size caps, which classify the
+ * bytes, an open bracket's included, each replaced piece counted as the
+ * SIMD-off text it stands for), and the size caps, which classify the
  * text, read `pcrec_sb_size_decide` (the text's measure minus the guarded
  * text's). Both read the ONE record, so neither the comment axis nor the
  * SIMD switch can move a decision. */
@@ -1010,7 +1050,8 @@ static inline uint64_t pcrec_flags_without(uint64_t flags, uint64_t key)
      PCREC_NO_REQ_RUN_FOLD | PCREC_NO_REQ_HANDOFF | \
      PCREC_NO_START_SET | PCREC_NO_MEMFN_SIMD | PCREC_FORCE_MEMFN_SIMD | \
      PCREC_NO_REV_END | PCREC_NO_LANDMARK_WALK | \
-     PCREC_NO_LONG_LOOKAROUND_DFA | PCREC_NO_VM_FREE_SEARCH)
+     PCREC_NO_LONG_LOOKAROUND_DFA | PCREC_NO_VM_FREE_SEARCH | \
+     PCREC_NO_ONE_PASS_CARET)
 /* [FLAG-DEMOTE] what an evaluator reads: the public word and the internal
  * key set, passed together (map 1.2 C). */
 typedef struct { uint64_t flags; PcrecXSet x; } PcrecDenies;
@@ -1408,6 +1449,11 @@ void pcrec_sb_stampwf(StrBuf *c, const char *upper, const char *name, int namew,
  * another, which is the point of it not being 11 separate `\"%s\"` formats. */
 void pcrec_sb_stamp_str(StrBuf *c, const char *upper, const char *name,
                   const char *value);
+/* K264 the string-valued stamp whose value moves with the CPU target: writes
+ * `value`, and every length decision counts the line as if it held `off`, the
+ * SIMD-off compile's value (StrBuf.simd_instead). */
+void pcrec_sb_stamp_str_simd(StrBuf *c, const char *upper, const char *name,
+                             const char *value, const char *off);
 /* The same line in two halves, for a value the caller streams into `c`
  * itself: `open` writes up to the value and returns where it begins, `close`
  * ends the line and records it. The stamp filter does not see such a value. */
@@ -2218,6 +2264,14 @@ struct Ast {
      * at every group's `)`; and it is READ off an atom of ANY kind by
      * src/parse/parse.c's quantifier check. No union member could hold it. */
     bool     not_repeatable;
+
+    /* K275: this node IS a lookaround as the pattern wrote it, so a quantifier
+     * that lands on it follows PCRE2's assertion rule (an unlimited maximum
+     * becomes minimum + 1). WRITTEN by `pcrec_look_lower` on whatever node it
+     * returns (a lowered lookbehind is an A_CTX, so the KIND cannot say it),
+     * cleared by `pcrec_wrap_bare_anchor` at every group's `)` (`(?:(?=a))+`
+     * repeats a group, not an assertion), READ only by `p_rep`. */
+    bool     look_item;
 
     /* [CHECKERS] U7b the anchor resolver's summary of this node's text
      * (`EDGE_*`, src/opt/span.c), for its two passes over an `&` program and
@@ -4014,8 +4068,12 @@ typedef struct {
     /* K193 the elements this machine's states hold, as `intern` charged them
      * (the step memo's size follows it), the NFA states its closures
      * visited and the open-loop chain cells they read (both printed by
-     * `PCREC_DFA_BUILD_TRACE`; 0 on a declined build). */
+     * `PCREC_DFA_BUILD_TRACE`). */
     long long stored, walked, links;
+    /* K271 what the build has cost so far, in closure steps (`build_work`,
+     * src/ir/dfa.c), a memo hit's the first build's: bounded on a one-pass
+     * search's machine, printed by the trace on every one */
+    long long work;
     int     *tab;      /* hash table (heap) */
     size_t   tabcap;
 } Dfa;
@@ -5590,6 +5648,9 @@ struct Ctx {
     /* [CHECKERS] U2 the site of the build in progress (set by
      * `pcrec_build_min_dfa`), read only by `pcrec_build_trace_refused`. */
     const char          *build_site;
+    /* K271 the `Dfa.work` and `Dfa.walked` of the machine that declined last,
+     * for that line */
+    long long            declined_work, declined_walked;
     bool                 dfa_overflowed;
     char                 dfa_overflow_why[PCREC_DFA_OVERFLOW_WHY_LEN];
     /* [LIM-2] N1: true iff THIS overflow is the auto-route work-budget
@@ -10326,8 +10387,10 @@ void pcrec_possessify(Ctx *cx, Ast *root);           /* src/opt/possessify.c */
  * `pcrec_uniq_scratch` arena-allocates the position state ONCE per pass; the
  * struct is deliberately opaque here because its only property a caller needs
  * is that it is reusable. `*why` names the failing condition
- * ("nullable-body", "ambiguous-body", "not-prefix-free", "model-error") or
- * "unique-iteration" on success. */
+ * ("nullable-body", "ambiguous-body", "two-empty-ways", "not-prefix-free",
+ * "model-error") or "unique-iteration" on success. Two ways that take the same
+ * text and leave a group different are refused whether or not anything reads
+ * the group: this entry is not told (K266; possessify's own walk is). */
 void *pcrec_uniq_scratch(Ctx *cx);                   /* src/opt/possessify.c */
 
 bool  pcrec_uniq_iteration(void *scratch, const Ast *body, const char **why);
@@ -11351,6 +11414,7 @@ struct PcrecPartFacts {
     uint32_t includes;      /* the kit's header facts for its text (MF_INC_*) */
     size_t simd_guarded;    /* the CPU-guarded bytes its text carries, and */
     PcrecEmitSize simd_size;/* their caps breakdown, carried into the shell */
+    ptrdiff_t simd_instead; /* K264 its replaced pieces' record, likewise */
     size_t scaf_guarded;    /* [FINDALL-NEXT] its scaffold bytes, and */
     PcrecEmitSize scaf_size;/* their breakdown, carried into the shell */
     void **hold;            /* in: the OUTER compile's arena hold that owns
@@ -11540,6 +11604,11 @@ typedef struct {
                                  * (OWN, OWN_TIERED or EMPTY, `<p>_search`'s) */
     const char *frames_code;    /* VM OWN_TIERED: the code that escalates */
     bool fast_no_compact;       /* VM OWN_TIERED: as `PcrecFwd`'s */
+    bool dfa_spans;             /* the DFA success writer wrote the span the
+                                 * search reports (a DFA artifact, and a VM
+                                 * artifact whose search ends at the DFA's
+                                 * answer): the step reads the end as that
+                                 * writer stores it, `pcrec_span_slot` */
 } PcrecIterText;
 
 typedef struct {
@@ -11602,6 +11671,9 @@ typedef struct {
     const char    *ind;     /* the indent of the site's first line */
 } PcrecSuccess;
 void pcrec_emit_dfa_success(Ctx *cx, StrBuf *c, const PcrecSuccess *s);
+/* src/gen/emit_dfa.c -- the text of one side of a group's span as that writer
+ * stores it, for a reader in the same artifact. */
+const char *pcrec_span_slot(Ctx *cx, const char *a, int n, bool end);
 
 /* src/gen/emit_dfa.c -- the DFA search entry's head (K24's `noclone`, the
  * signature, P's caller-position prologue), shared with the controller. */
@@ -11743,8 +11815,10 @@ int pcrec_count_groups(const char *pattern, const char *features,
 int pcrec_compile_driver(const char *pattern, const pcrec_options *opt,
                          pcrec_output *out, pcrec_error *err, char **ir_out,
                          const RxtDefs *defs, PcrecComposeFn compose,
-                         PcrecFactsHook facts_hook, void *facts_ud,
+                         PcrecFactsHook facts_hook, PcrecListing *facts_out,
                          const PcrecEmitIn *emit_in);
+/* src/core/compile.c: frees every section's rows and leaves them empty. */
+void pcrec_listing_free(PcrecListing *l);
 
 /* src/core/compile.c — [COMPOUND] the harness lever's entry (compound.md
  * §A.11): `pcrec_compile` under the harness-only options. Declared here and

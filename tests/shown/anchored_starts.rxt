@@ -762,3 +762,530 @@ n "xabccccccccccccccccccccccccccccccy"
 n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 mg "xabccy ; xabccy ; xabccy" 3
 
+pattern (?:^,)ab$
+features all
+m ",ab" 0 3
+m ",ab" 0 3
+n "xab"
+n ""
+n " ,ab"
+m ",ab\x0a" 0 3
+n ",abc"
+ns 1 ",ab"
+ns 1 "x,ab"
+mg ",ab ; ,ab ; ,ab" 0
+
+# pcre2-only
+pattern (?:^,)ab$
+features all
+encoding utf8
+m ",ab" 0 3
+m ",ab" 0 3
+n "xab"
+n ""
+n " ,ab"
+m ",ab\x0a" 0 3
+n ",abc"
+ns 1 ",ab"
+ns 1 "x,ab"
+mg ",ab ; ,ab ; ,ab" 0
+
+pattern ^abc|x+$
+features all
+m "abc --" 0 3
+m "abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 3
+n "abd"
+n ""
+m "zz xx" 3 5
+n "xx a"
+n "xabc"
+ns 1 "abc"
+ms 1 "xxx" 1 3
+ms 1 "abcx" 3 4
+mg "abc ; abc ; abc" 1
+
+# pcre2-only
+pattern ^abc|x+$
+features all
+encoding utf8
+m "abc --" 0 3
+m "abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 3
+n "abd"
+n ""
+m "zz xx" 3 5
+n "xx a"
+n "xabc"
+ns 1 "abc"
+ms 1 "xxx" 1 3
+ms 1 "abcx" 3 4
+mg "abc ; abc ; abc" 1
+
+pattern (?:^|,)a
+features all
+m "-,a --" 1 3
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ,a \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 12
+n "xa"
+n ""
+m "a" 0 1
+n " a"
+ns 1 "a"
+ms 1 "a,a" 1 3
+ns 2 "a,a"
+mg ",a ; ,a ; ,a" 3
+
+# pcre2-only
+pattern (?:^|,)a
+features all
+encoding utf8
+m "-,a --" 1 3
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ,a \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 12
+n "xa"
+n ""
+m "a" 0 1
+n " a"
+ns 1 "a"
+ms 1 "a,a" 1 3
+ns 2 "a,a"
+mg ",a ; ,a ; ,a" 3
+
+# never matches: every expectation is n
+pattern (?!)
+features all
+n "-- a --"
+n "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 a \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"
+n "b"
+n ""
+ns 1 "ab"
+mg "a ; a ; a" 0
+
+# never matches: every expectation is n
+# pcre2-only
+pattern (?!)
+features all
+encoding utf8
+n "-- a --"
+n "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 a \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"
+n "b"
+n ""
+ns 1 "ab"
+mg "a ; a ; a" 0
+
+pattern (\A|\s)@(\w+)\z
+features all
+m "-- @ab" 2 6
+g 1 2 3
+g 2 4 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 @ab" 9 13
+g 1 9 10
+g 2 11 13
+n "a@ab"
+n ""
+m "@ab" 0 3
+g 1 0 0
+g 2 1 3
+n "@ab "
+n "@ab\x0a"
+ns 1 " @ab"
+ns 1 "@ab"
+ms 2 " @a @b" 3 6
+g 1 3 4
+g 2 5 6
+mg "@ab ; @ab ; @ab" 1
+
+# pcre2-only
+pattern (\A|\s)@(\w+)\z
+features all
+encoding utf8
+m "-- @ab" 2 6
+g 1 2 3
+g 2 4 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 @ab" 9 13
+g 1 9 10
+g 2 11 13
+n "a@ab"
+n ""
+m "@ab" 0 3
+g 1 0 0
+g 2 1 3
+n "@ab "
+n "@ab\x0a"
+ns 1 " @ab"
+ns 1 "@ab"
+ms 2 " @a @b" 3 6
+g 1 3 4
+g 2 5 6
+mg "@ab ; @ab ; @ab" 1
+
+pattern ^#x|\n(?m:^)#\w+$
+features all
+m "-\x0a#ab" 1 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x0a#ab" 10 14
+n "\x0a #ab"
+n ""
+m "#x" 0 2
+n "a#x"
+n "-\x0a#a b"
+m "\x0a#ab\x0a" 0 4
+ns 1 "#x"
+ns 1 "\x0a#ab"
+ms 2 "\x0a#a\x0a#b" 3 6
+mg "\x0a#ab ; \x0a#ab ; \x0a#ab" 1
+
+# pcre2-only
+pattern ^#x|\n(?m:^)#\w+$
+features all
+encoding utf8
+m "-\x0a#ab" 1 5
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x0a#ab" 10 14
+n "\x0a #ab"
+n ""
+m "#x" 0 2
+n "a#x"
+n "-\x0a#a b"
+m "\x0a#ab\x0a" 0 4
+ns 1 "#x"
+ns 1 "\x0a#ab"
+ms 2 "\x0a#a\x0a#b" 3 6
+mg "\x0a#ab ; \x0a#ab ; \x0a#ab" 1
+
+pattern (?:^|\W)foo
+features all
+m "--  foo --" 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80  foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+n " fo"
+n ""
+m "foo foo" 0 3
+n "xfoo"
+m "foofoo ,foo" 0 3
+mg " foo ;  foo ;  foo" 3
+
+# pcre2-only
+pattern (?:^|\W)foo
+features all
+encoding utf8
+m "--  foo --" 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80  foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+n " fo"
+n ""
+m "foo foo" 0 3
+n "xfoo"
+m "foofoo ,foo" 0 3
+mg " foo ;  foo ;  foo" 3
+
+pattern (?:^|,)foo
+features all
+m "-- ,foo --" 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ,foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+n ", foo"
+n ""
+m "foo,foo" 0 3
+n "xfoo"
+m ",fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,foo" 600 604
+mg ",foo ; ,foo ; ,foo" 3
+
+# pcre2-only
+pattern (?:^|,)foo
+features all
+encoding utf8
+m "-- ,foo --" 3 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ,foo \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 14
+n ", foo"
+n ""
+m "foo,foo" 0 3
+n "xfoo"
+m ",fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,fo,foo" 600 604
+mg ",foo ; ,foo ; ,foo" 3
+
+# pcre2-only
+pattern ^\w+
+features all
+m "ab1 --" 0 3
+m "ab1 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 3
+n " ab"
+n ""
+m "ab cd" 0 2
+n "\x0aab"
+mg "ab1 ; ab1 ; ab1" 1
+
+# pcre2-only
+pattern ^\w+
+features all
+encoding utf8
+m "ab1 --" 0 3
+m "ab1 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 3
+n " ab"
+n ""
+m "ab cd" 0 2
+n "\x0aab"
+mg "ab1 ; ab1 ; ab1" 1
+
+pattern (?<=ab)c|^d
+features all
+m "-- abc --" 5 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 12 13
+n "acd"
+n ""
+m "d" 0 1
+m "dabc" 0 1
+n "abd"
+ms 1 "dabc" 3 4
+mg "abc ; abc ; abc" 3
+
+# pcre2-only
+pattern (?<=ab)c|^d
+features all
+encoding utf8
+m "-- abc --" 5 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 12 13
+n "acd"
+n ""
+m "d" 0 1
+m "dabc" 0 1
+n "abd"
+ms 1 "dabc" 3 4
+mg "abc ; abc ; abc" 3
+
+pattern (?<=ab)c|\Ad
+features all
+m "-- abc --" 5 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 12 13
+n "acd"
+n ""
+m "d" 0 1
+m "dabc" 0 1
+n "abd"
+ms 1 "dabc" 3 4
+ns 1 "dd"
+mg "abc ; abc ; abc" 3
+
+# pcre2-only
+pattern (?<=ab)c|\Ad
+features all
+encoding utf8
+m "-- abc --" 5 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 abc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 12 13
+n "acd"
+n ""
+m "d" 0 1
+m "dabc" 0 1
+n "abd"
+ms 1 "dabc" 3 4
+ns 1 "dd"
+mg "abc ; abc ; abc" 3
+
+pattern (?<!ab)c|^d
+features all
+m "-ac --" 2 3
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ac \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 12
+n "abc"
+n ""
+m "d" 0 1
+m "c" 0 1
+m "dc" 0 1
+n "abd"
+m "abcc" 3 4
+ms 1 "dc" 1 2
+ns 2 "abc"
+ns 1 "dd"
+mg "ac ; ac ; ac" 3
+
+# pcre2-only
+pattern (?<!ab)c|^d
+features all
+encoding utf8
+m "-ac --" 2 3
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ac \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 12
+n "abc"
+n ""
+m "d" 0 1
+m "c" 0 1
+m "dc" 0 1
+n "abd"
+m "abcc" 3 4
+ms 1 "dc" 1 2
+ns 2 "abc"
+ns 1 "dd"
+mg "ac ; ac ; ac" 3
+
+# pcre2-only
+pattern (?=ab)(?<=ab)a|^d
+features all
+m "d --" 0 1
+m "d \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+n "ab"
+n ""
+m "abab" 2 3
+m "dab" 0 1
+n "xd"
+ns 1 "dd"
+ms 2 "abab" 2 3
+mg "d ; d ; d" 1
+
+# pcre2-only
+pattern (?=ab)(?<=ab)a|^d
+features all
+encoding utf8
+m "d --" 0 1
+m "d \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 1
+n "ab"
+n ""
+m "abab" 2 3
+m "dab" 0 1
+n "xd"
+ns 1 "dd"
+ms 2 "abab" 2 3
+mg "d ; d ; d" 1
+
+# pcre2-only
+pattern ^#a|\s#b
+features all
+m "--  #b --" 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80  #b \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+n " #a"
+n ""
+m "#a" 0 2
+m "#a #b" 0 2
+n "x#b"
+m "\x0a#a\x0a#b" 3 6
+mg " #b ;  #b ;  #b" 3
+
+# pcre2-only
+pattern ^#a|\s#b
+features all
+encoding utf8
+m "--  #b --" 3 6
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80  #b \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 10 13
+n " #a"
+n ""
+m "#a" 0 2
+m "#a #b" 0 2
+n "x#b"
+m "\x0a#a\x0a#b" 3 6
+mg " #b ;  #b ;  #b" 3
+
+pattern (?:^|,)[^,\n]*
+features all
+m "-- ,ab --" 0 3
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ,ab \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 10
+m "ab" 0 2
+m "" 0 0
+m "ab,cd,,e" 0 2
+m "," 0 0
+m "\x0a,a" 0 0
+ms 1 "ab,cd" 2 5
+mg ",ab ; ,ab ; ,ab" 4
+
+# pcre2-only
+pattern (?:^|,)[^,\n]*
+features all
+encoding utf8
+m "-- ,ab --" 0 3
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 ,ab \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 0 10
+m "ab" 0 2
+m "" 0 0
+m "ab,cd,,e" 0 2
+m "," 0 0
+m "\x0a,a" 0 0
+ms 1 "ab,cd" 2 5
+
+pattern (?<=key=)[a-z]+[^#]*d[^#]*;(?:$|^)
+features all
+m "-- key=ad;" 7 10
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 key=ad;" 14 17
+n "key=ad;x"
+n ""
+n "key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;"
+m "key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab d;" 4 702
+n "key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab d#"
+mg "key=ad; ; key=ad; ; key=ad;" 1
+
+# pcre2-only
+pattern (?<=key=)[a-z]+[^#]*d[^#]*;(?:$|^)
+features all
+encoding utf8
+m "-- key=ad;" 7 10
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 key=ad;" 14 17
+n "key=ad;x"
+n ""
+n "key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;key=ab ;"
+m "key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab d;" 4 702
+n "key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab key=ab d#"
+mg "key=ad; ; key=ad; ; key=ad;" 1
+
+# pcre2-only
+pattern (?:^|\Gz|(?<=y))[a-z]+[^#]*\d
+features all
+m "-- yab1 --" 4 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 yab1 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 14
+n "yab#1"
+n ""
+m "ab1" 0 3
+m "zab1" 0 4
+ms 1 "xzab1" 1 5
+n "ayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayay#1"
+mg "yab1 ; yab1 ; yab1" 1
+
+# pcre2-only
+pattern (?:^|\Gz|(?<=y))[a-z]+[^#]*\d
+features all
+encoding utf8
+m "-- yab1 --" 4 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 yab1 \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 14
+n "yab#1"
+n ""
+m "ab1" 0 3
+m "zab1" 0 4
+ms 1 "xzab1" 1 5
+n "ayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayayay#1"
+mg "yab1 ; yab1 ; yab1" 1
+
+pattern (?m)^a[^q]*q$
+features all
+m "-- \x0aabq" 4 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x0aabq" 11 14
+n "\x0aabqx"
+n ""
+m "aq" 0 2
+m "ab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aq" 0 301
+n "ab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aq#"
+m "x\x0aaq\x0aaq" 2 4
+mg "\x0aabq ; \x0aabq ; \x0aabq" 1
+
+# pcre2-only
+pattern (?m)^a[^q]*q$
+features all
+encoding utf8
+m "-- \x0aabq" 4 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x0aabq" 11 14
+n "\x0aabqx"
+n ""
+m "aq" 0 2
+m "ab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aq" 0 301
+n "ab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aab\x0aq#"
+m "x\x0aaq\x0aaq" 2 4
+mg "\x0aabq ; \x0aabq ; \x0aabq" 1
+
+pattern (?m)^abc
+features all
+m "-- \x0aabc --" 4 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x0aabc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 14
+n " abc"
+n ""
+m "abc" 0 3
+m "abc\x0aabc" 0 3
+m "\x0aab\x0aabc" 4 7
+mg "\x0aabc ; \x0aabc ; \x0aabc" 3
+
+# pcre2-only
+pattern (?m)^abc
+features all
+encoding utf8
+m "-- \x0aabc --" 4 7
+m "\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80 \x0aabc \xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80" 11 14
+n " abc"
+n ""
+m "abc" 0 3
+m "abc\x0aabc" 0 3
+m "\x0aab\x0aabc" 4 7
+mg "\x0aabc ; \x0aabc ; \x0aabc" 3
+

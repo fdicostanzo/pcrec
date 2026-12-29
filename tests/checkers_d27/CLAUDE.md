@@ -27,6 +27,10 @@ alone. Expectations change ONLY via a re-cut extract (lane u2fcut) and a blinded
 match the compiler: a failing cell is a finding about the compiler (or the extract), not about the test.
 One ruled exception: D206 addendum 3 (manager, 2026-12-08) re-pinned the `dfa`-above-16,384-cells cells of P9/W3.6/W3.7/P11-ok
 to the decline (`lev="declined"`, gen.py's P9 band `declined`), each with its measured cells in a comment.
+A second (manager, 2026-12-27, D206 add. 3's form): 11 cells (P10: 9, W3.7: 2; four patterns with `^`/`\A` on some branches,
+`CARET_SOME`) take `-fno-one-pass-caret`, expectations unchanged. The promise moved in the spec in the same change
+(tuning.md 2.32 row 2, 2.64) and the switch keeps the old one, which they now test; the new default is held by
+tests/codegen/run_codegen_tests.sh (engine) and tests/shown/anchored_starts (answers).
 Re-aimed (lane u3d27, 2026-12-13, blinded) to the lookaround DEFAULT FLIP: the `lever` arm is the DEFAULT arm and the old
 default arm is the DENY arm (`-fno-long-lookaround-dfa`); case keys `dfl`/`den` (expected engine by default / under the
 deny), `why_dfl`/`why_den`, per-arm `offs_default`/`offs_deny`/`msg_has_default`/`msg_has_deny`. A `dfl="dfa"` cell also

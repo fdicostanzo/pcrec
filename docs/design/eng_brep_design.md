@@ -318,6 +318,9 @@ Let `Q = X{m,n}` be a quantifier occurrence in a pattern. Define, over bytes:
 Say `X` **admits a unique iteration** when both hold on `X`'s position
 (Glushkov) automaton:
 
+- **(U3), added 2026-12-27 (K266)** — two ways to pass one item taking nothing
+  leave no group different that a reference or a callout reads. The positions do
+  not show such a way: `(?:b(?:|())k){2}\1` on `bkbk`.
 - **(U1) one-unambiguous** — the initial position set is pairwise byte-disjoint
   and every position's follow set is pairwise byte-disjoint. Equivalently: at
   most one position is live after any prefix. This is Brüggemann-Klein &

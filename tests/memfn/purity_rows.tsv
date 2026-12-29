@@ -9,6 +9,9 @@
 # memfn plan_frame.md 3.0b added Table E (E_*: its holds never), the renderer tables' rows (RK_/RB_/RS_/RC_/RF_:
 # their key emptied, so ren_find never matches), the search support rows (support:PICK: no stream) and Table S
 # (ST_*: its holds never); the control print now also prints each site's STMT EMIT replies and the PF site's.
+# R-62 (lane r62build): RB_WALK and RB_WALK_TABLE are REACH through the renderer tables' check, not a
+# site: with either key emptied, a predicated E-find row has no unconditioned row of its keys below it,
+# wf_ren_check refuses every art and the print moves (mech row S5756 removes the check).
 # Fields: id <TAB> old <TAB> new <TAB> status (REACH | UNREACHED reason). `-` : nothing to drop.
 A-empty	return x->d->a[x->ai].any_empty;	return 0;	REACH
 A-parked	return p->present && p->yes && p->ycore;	return 0;	REACH
@@ -42,7 +45,8 @@ RK_FIND	{ E_FIND, REN_FRAME, "E-find", NULL }	{ E_FIND, 0, "E-find", NULL }	REAC
 RK_GENERIC	{ E_GENERIC, REN_FRAME, "E-generic", NULL }	{ E_GENERIC, 0, "E-generic", NULL }	REACH
 RB_PAIR	{ E_FIND, REN_PICK(FF_PAIR), "B-pair", NULL }	{ E_FIND, 0, "B-pair", NULL }	REACH
 RB_MEMCHR	{ E_FIND, REN_PICK(FF_LIBC) | REN_PICK(FF_LIBC_BACK), "B-memchr", NULL }	{ E_FIND, 0, "B-memchr", NULL }	REACH
-RB_WALK	{ E_FIND, REN_PICK(FF_WALK), "B-walk", NULL }	{ E_FIND, 0, "B-walk", NULL }	UNREACHED no purity site picks WALK on E-find (no stop byte set is offered as a table): G2's window family carries B-walk (classes walk, af_walk)
+RB_WALK_TABLE	{ E_FIND, REN_PICK(FF_WALK), "B-walk-table", walk_table_holds }	{ E_FIND, 0, "B-walk-table", walk_table_holds }	REACH
+RB_WALK	{ E_FIND, REN_PICK(FF_WALK), "B-walk", NULL }	{ E_FIND, 0, "B-walk", NULL }	REACH
 RB_HORS	{ E_FIND, REN_PICK(FF_HORS), "B-hors", NULL }	{ E_FIND, 0, "B-hors", NULL }	UNREACHED no purity site is a dense REPORT window D-hors picks: G2's window family carries B-hors (classes hors, cell E-find/shift)
 RB_ST_MEMCHR	{ E_STMT, REN_PICK(FF_LIBC), "pf_memchr", stmt_end0_holds }	{ E_STMT, 0, "pf_memchr", stmt_end0_holds }	REACH
 RB_ST_MEMCHR_B	{ E_STMT, REN_PICK(FF_LIBC), "pf_memchr_bounded", stmt_end1_holds }	{ E_STMT, 0, "pf_memchr_bounded", stmt_end1_holds }	UNREACHED no purity STMT site states end_back 1: G2's window family carries the bounded PF rows (its n - 1 miss)

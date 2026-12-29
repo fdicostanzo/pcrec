@@ -113,6 +113,12 @@
  *      (a DEAD F is not a state to store: the block leaves the walk there,
  *      K224, `emit_scan_edge`)
  *
+ *      The first line may be left out only where the second covers it, which
+ *      is the RECORD RULE's question and not the two bits': a reverse walk
+ *      over a pending lookbehind keeps the LEAST `pos + distance`, and F's
+ *      accept may lie further right than the run's (K277, the emitter's
+ *      `acc_next_covers`).
+ *
  *      and each of the four (A, acc(F)) combinations is right by that
  *      reading. `pos-1` is the last position the run occupied in a CHAIN
  *      state when the bound was reached, which is where A's bit stops

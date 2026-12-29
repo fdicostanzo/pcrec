@@ -1,0 +1,5 @@
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+G2W default==head64 loops: head=default parked=8 pair=7 mass=6 mline=7 part=6 report=5 random=7 repeated=14 (of 150 repeated-class sites) mixed=9 (of 49 mixed sites)
+checks passed: 18160
+checks failed: 2

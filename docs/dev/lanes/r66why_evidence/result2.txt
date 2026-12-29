@@ -1,0 +1,76 @@
+readings 2304, moved answers 0, shared counters 0
+
+== D in cycles A LOOK (+- noise), and ns; before = cycles a look
+o003  log     looks   1890 first   1890 hit   0.0%  before    65.09 (12.91 ns) zw +3.92+-0.29 (+0.79 ns, +3.0 ins) xn +2.20+-0.34 (+0.49 ns, +2.0 ins) wa +5.25+-0.29 (+1.08 ns, +2.0 ins) ya +1.86+-0.29 (+0.32 ns, +2.0 ins) yb +0.16+-0.29 (+0.02 ns, +1.0 ins) yc +5.19+-0.29 (+0.95 ns, +1.0 ins) yd +2.64+-0.29 (+0.47 ns, +3.0 ins) ye +2.16+-0.29 (+0.42 ns, +2.0 ins) yf +4.27+-0.30 (+0.78 ns, +1.0 ins)
+o003  source  looks   2774 first   2774 hit   0.6%  before    64.90 (12.60 ns) zw +4.64+-0.15 (+0.96 ns, +2.8 ins) xn +2.75+-0.30 (+0.57 ns, +2.0 ins) wa +5.47+-0.23 (+1.11 ns, +1.8 ins) ya +2.32+-0.18 (+0.45 ns, +2.0 ins) yb +0.27+-0.17 (+0.10 ns, +1.0 ins) yc +6.06+-0.17 (+1.22 ns, +1.0 ins) yd +3.00+-0.14 (+0.63 ns, +3.0 ins) ye +2.65+-0.15 (+0.54 ns, +2.0 ins) yf +3.96+-0.23 (+0.81 ns, +1.0 ins)
+o003  spec    looks   3228 first   3228 hit   0.0%  before    64.71 (12.60 ns) zw +4.68+-0.14 (+0.89 ns, +3.0 ins) xn +2.77+-0.28 (+0.52 ns, +2.0 ins) wa +5.60+-0.19 (+1.05 ns, +2.0 ins) ya +2.39+-0.19 (+0.46 ns, +2.0 ins) yb +0.19+-0.19 (+0.04 ns, +1.0 ins) yc +6.20+-0.18 (+1.18 ns, +1.0 ins) yd +3.01+-0.17 (+0.56 ns, +3.0 ins) ye +2.59+-0.15 (+0.50 ns, +2.0 ins) yf +3.97+-0.26 (+0.75 ns, +1.0 ins)
+o016  source  looks   2759 first    150 hit   1.6%  before    30.28 (5.91 ns) zw +1.40+-0.07 (+0.27 ns, +4.4 ins) xn +0.30+-0.06 (+0.05 ns, +3.9 ins) wa -0.03+-0.04 (-0.00 ns, +1.5 ins)
+o016  spec    looks   3126 first     50 hit   1.5%  before    25.88 (5.00 ns) zw +1.44+-0.02 (+0.29 ns, +4.5 ins) xn +0.38+-0.04 (+0.07 ns, +4.0 ins) wa +0.05+-0.01 (+0.01 ns, +1.6 ins)
+o017  log     looks   1890 first   1890 hit   0.0%  before    54.75 (11.05 ns) zw +2.31+-0.39 (+0.46 ns, +3.0 ins) xn +1.92+-0.26 (+0.33 ns, +2.0 ins) wa +1.43+-0.31 (+0.27 ns, +2.0 ins) ya +1.09+-0.31 (+0.22 ns, +2.0 ins) yb +1.04+-0.20 (+0.18 ns, +1.0 ins) yc +2.14+-0.41 (+0.34 ns, +1.0 ins) yd +1.60+-0.19 (+0.39 ns, +3.0 ins) ye +1.65+-0.22 (+0.32 ns, +2.0 ins) yf +0.65+-0.27 (+0.12 ns, +1.0 ins)
+o017  source  looks   2774 first   2774 hit   0.0%  before    54.43 (10.69 ns) zw +2.22+-0.41 (+0.42 ns, +3.0 ins) xn +1.88+-0.24 (+0.39 ns, +2.0 ins) wa +1.00+-0.25 (+0.18 ns, +2.0 ins) ya +0.84+-0.28 (+0.16 ns, +2.0 ins) yb +0.54+-0.13 (+0.14 ns, +1.0 ins) yc +2.26+-0.42 (+0.41 ns, +1.0 ins) yd +1.67+-0.18 (+0.32 ns, +3.0 ins) ye +1.70+-0.15 (+0.32 ns, +2.0 ins) yf +0.38+-0.22 (+0.12 ns, +1.0 ins)
+o017  spec    looks   3228 first   3228 hit   0.0%  before    54.42 (10.70 ns) zw +2.16+-0.35 (+0.41 ns, +3.0 ins) xn +1.86+-0.24 (+0.35 ns, +2.0 ins) wa +1.03+-0.32 (+0.19 ns, +2.0 ins) ya +0.79+-0.27 (+0.15 ns, +2.0 ins) yb +0.41+-0.16 (+0.06 ns, +1.0 ins) yc +2.20+-0.46 (+0.41 ns, +1.0 ins) yd +1.65+-0.19 (+0.32 ns, +3.0 ins) ye +1.68+-0.16 (+0.32 ns, +2.0 ins) yf +0.25+-0.23 (+0.04 ns, +1.0 ins)
+o021  source  looks   2759 first    150 hit   1.6%  before    30.04 (5.86 ns) zw +1.54+-0.40 (+0.30 ns, +4.4 ins) xn +0.28+-0.12 (+0.05 ns, +3.9 ins) wa -0.10+-0.12 (-0.02 ns, +1.5 ins)
+o021  spec    looks   3126 first     50 hit   1.5%  before    25.90 (4.99 ns) zw +1.38+-0.09 (+0.27 ns, +4.5 ins) xn +0.33+-0.10 (+0.07 ns, +4.0 ins) wa +0.00+-0.10 (+0.01 ns, +1.6 ins)
+
+== cheaper writing, against zw on the 10 ordinary cells with 1,000 looks
+
+== scope: the twelve ordinary patterns together, D / before
+zw +4.44 % +- 1.61 o003 +6.8 o016 +3.4 o017 +4.1 o021 +3.5
+
+== break-even: D in cycles a look by the share p of looks that find the byte
+
+== raw counters a look (4 layouts, explaining only)
+o003 spec  store forwards           ta 23.79 tb 23.78 zw 22.11 xn 22.80 wa 23.49 ya 23.28 yb 23.49 yc 22.64 yd 22.81 ye 23.22 yf 23.37
+o003 spec  forwards refused         ta 9.92 tb 9.90 zw 10.19 xn 10.05 wa 9.90 ya 10.05 yb 9.93 yc 10.03 yd 10.04 ye 9.90 yf 9.96
+o003 spec  slots empty, front end   ta 3.15 tb 3.18 zw 7.28 xn 5.73 wa 2.18 ya 5.77 yb 2.24 yc 5.29 yd 5.35 ye 5.42 yf 3.19
+o003 spec  slots empty, back end    ta 135.41 tb 134.98 zw 149.29 xn 145.74 wa 167.27 ya 143.97 yb 138.57 yc 167.52 yd 145.77 ye 145.26 yf 160.37
+o003 spec  L2 BTB overrides         ta 0.00 tb 0.00 zw 0.00 xn 0.00 wa 0.00 ya 0.00 yb 0.00 yc 0.00 yd 0.00 ye 0.00 yf 0.00
+o003 spec  decoder resteers         ta 0.00 tb 0.00 zw 0.00 xn 0.00 wa 0.00 ya 0.00 yb 0.00 yc 0.00 yd 0.00 ye 0.00 yf 0.00
+o003 spec  restarts                 ta 0.02 tb 0.02 zw 0.04 xn 0.03 wa 0.01 ya 0.03 yb 0.01 yc 0.03 yd 0.03 ye 0.03 yf 0.02
+o003 spec  loads dispatched         ta 54.99 tb 54.98 zw 57.42 xn 55.63 wa 55.73 ya 55.73 yb 54.74 yc 55.74 yd 55.65 ye 55.76 yf 54.94
+o003 spec  no retire: load          ta 14.74 tb 14.94 zw 15.58 xn 15.36 wa 17.12 ya 14.76 yb 14.31 yc 16.12 yd 15.03 ye 15.14 yf 16.33
+o003 spec  no retire: any wait      ta 23.13 tb 23.26 zw 25.56 xn 24.62 wa 26.74 ya 24.10 yb 23.12 yc 26.42 yd 24.41 ye 24.44 yf 25.90
+o003 spec  no retire: empty         ta 0.44 tb 0.43 zw 0.97 xn 0.69 wa 0.30 ya 0.68 yb 0.31 yc 0.78 yd 0.69 ye 0.72 yf 0.43
+o003 spec  op queue empty           ta 0.37 tb 0.39 zw 0.85 xn 0.62 wa 0.27 ya 0.61 yb 0.28 yc 0.62 yd 0.60 ye 0.61 yf 0.38
+o003 spec  cycles                   ta 63.12 tb 63.10 zw 67.82 xn 66.15 wa 68.53 ya 65.63 yb 63.25 yc 69.44 yd 66.14 ye 65.94 yf 67.20
+o003 log   store forwards           ta 23.36 tb 23.33 zw 21.85 xn 22.51 wa 22.83 ya 22.77 yb 23.11 yc 22.30 yd 22.47 ye 22.61 yf 22.54
+o003 log   forwards refused         ta 10.00 tb 9.99 zw 10.26 xn 10.11 wa 9.97 ya 10.09 yb 10.01 yc 10.07 yd 10.10 ye 10.10 yf 10.10
+o003 log   slots empty, front end   ta 3.11 tb 4.00 zw 6.65 xn 5.23 wa 2.10 ya 5.17 yb 2.35 yc 4.21 yd 5.01 ye 5.23 yf 3.73
+o003 log   slots empty, back end    ta 135.25 tb 134.87 zw 148.04 xn 144.92 wa 166.47 ya 143.24 yb 138.92 yc 167.17 yd 144.43 ye 143.91 yf 163.41
+o003 log   L2 BTB overrides         ta 0.00 tb 0.00 zw 0.00 xn 0.00 wa 0.00 ya 0.00 yb 0.00 yc 0.00 yd 0.00 ye 0.00 yf 0.00
+o003 log   decoder resteers         ta 0.00 tb 0.00 zw 0.00 xn 0.00 wa 0.00 ya 0.00 yb 0.00 yc 0.00 yd 0.00 ye 0.00 yf 0.00
+o003 log   restarts                 ta 0.02 tb 0.02 zw 0.04 xn 0.03 wa 0.01 ya 0.03 yb 0.02 yc 0.03 yd 0.03 ye 0.03 yf 0.02
+o003 log   loads dispatched         ta 55.44 tb 55.47 zw 57.48 xn 55.87 wa 56.16 ya 55.87 yb 55.19 yc 55.82 yd 55.87 ye 55.98 yf 55.61
+o003 log   no retire: load          ta 14.92 tb 14.72 zw 15.05 xn 14.79 wa 16.83 ya 14.64 yb 14.54 yc 16.10 yd 14.91 ye 14.74 yf 16.38
+o003 log   no retire: any wait      ta 23.34 tb 23.26 zw 25.12 xn 24.22 wa 26.58 ya 23.98 yb 23.42 yc 26.35 yd 24.26 ye 24.10 yf 26.32
+o003 log   no retire: empty         ta 0.44 tb 0.45 zw 0.91 xn 0.67 wa 0.31 ya 0.69 yb 0.35 yc 0.61 yd 0.67 ye 0.69 yf 0.51
+o003 log   op queue empty           ta 0.35 tb 0.37 zw 0.77 xn 0.57 wa 0.25 ya 0.59 yb 0.29 yc 0.49 yd 0.58 ye 0.57 yf 0.44
+o003 log   cycles                   ta 63.67 tb 63.77 zw 67.82 xn 66.29 wa 68.99 ya 65.83 yb 63.99 yc 69.53 yd 66.37 ye 66.13 yf 68.56
+o017 spec  store forwards           ta 12.60 tb 12.59 zw 12.58 xn 12.73 wa 11.85 ya 12.72 yb 12.33 yc 12.77 yd 12.69 ye 12.66 yf 12.72
+o017 spec  forwards refused         ta 10.03 tb 10.16 zw 9.50 xn 9.86 wa 10.34 ya 10.01 yb 9.68 yc 9.89 yd 9.87 ye 9.84 yf 10.13
+o017 spec  slots empty, front end   ta 1.62 tb 1.50 zw 2.69 xn 1.61 wa 1.13 ya 1.79 yb 1.59 yc 1.70 yd 1.77 ye 1.75 yf 1.30
+o017 spec  slots empty, back end    ta 57.20 tb 57.60 zw 64.19 xn 66.09 wa 60.40 ya 59.09 yb 60.62 yc 66.95 yd 64.40 ye 64.49 yf 59.48
+o017 spec  L2 BTB overrides         ta 0.00 tb 0.00 zw 0.00 xn 0.00 wa 0.00 ya 0.00 yb 0.00 yc 0.00 yd 0.00 ye 0.00 yf 0.00
+o017 spec  decoder resteers         ta 0.00 tb 0.00 zw 0.00 xn 0.00 wa 0.00 ya 0.00 yb 0.00 yc 0.00 yd 0.00 ye 0.00 yf 0.00
+o017 spec  restarts                 ta 0.01 tb 0.01 zw 0.02 xn 0.01 wa 0.01 ya 0.01 yb 0.01 yc 0.01 yd 0.01 ye 0.01 yf 0.01
+o017 spec  loads dispatched         ta 60.71 tb 60.67 zw 62.06 xn 60.67 wa 61.63 ya 60.72 yb 60.68 yc 60.68 yd 60.72 ye 60.69 yf 60.56
+o017 spec  no retire: load          ta 15.90 tb 16.11 zw 17.45 xn 17.49 wa 16.29 ya 16.29 yb 16.43 yc 17.59 yd 17.41 ye 17.53 yf 16.71
+o017 spec  no retire: any wait      ta 17.84 tb 18.02 zw 19.36 xn 19.27 wa 18.24 ya 18.15 yb 18.43 yc 19.34 yd 19.16 ye 19.31 yf 18.55
+o017 spec  no retire: empty         ta 0.24 tb 0.24 zw 0.44 xn 0.28 wa 0.15 ya 0.29 yb 0.29 yc 0.28 yd 0.26 ye 0.30 yf 0.22
+o017 spec  op queue empty           ta 0.22 tb 0.21 zw 0.36 xn 0.23 wa 0.15 ya 0.24 yb 0.25 yc 0.23 yd 0.22 ye 0.24 yf 0.18
+o017 spec  cycles                   ta 53.64 tb 53.61 zw 55.94 xn 55.46 wa 54.53 ya 54.20 yb 54.24 yc 55.40 yd 55.39 ye 55.24 yf 53.94
+o016 spec  store forwards           ta 0.37 tb 0.37 zw 0.37 xn 0.37 wa 0.37
+o016 spec  forwards refused         ta 1.15 tb 1.14 zw 1.12 xn 1.15 wa 1.04
+o016 spec  slots empty, front end   ta 0.63 tb 0.13 zw 0.58 xn 0.17 wa 0.24
+o016 spec  slots empty, back end    ta 81.74 tb 82.03 zw 84.96 xn 80.07 wa 80.55
+o016 spec  L2 BTB overrides         ta 0.00 tb 0.00 zw 0.00 xn 0.00 wa 0.00
+o016 spec  decoder resteers         ta 0.00 tb 0.00 zw 0.00 xn 0.00 wa 0.00
+o016 spec  restarts                 ta 0.00 tb 0.00 zw 0.00 xn 0.00 wa 0.00
+o016 spec  loads dispatched         ta 15.00 tb 15.00 zw 15.93 xn 14.99 wa 15.94
+o016 spec  no retire: load          ta 7.27 tb 7.25 zw 8.16 xn 7.31 wa 7.54
+o016 spec  no retire: any wait      ta 9.35 tb 9.33 zw 10.27 xn 9.38 wa 9.64
+o016 spec  no retire: empty         ta 0.01 tb 0.01 zw 0.01 xn 0.00 wa 0.01
+o016 spec  op queue empty           ta 0.03 tb 0.02 zw 0.02 xn 0.02 wa 0.02
+o016 spec  cycles                   ta 25.89 tb 25.84 zw 27.32 xn 26.19 wa 25.90
+
+READABLE

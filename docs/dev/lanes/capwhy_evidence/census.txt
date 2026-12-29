@@ -1,0 +1,8 @@
+corpus 7265 split 522
+group 0 written by one 16-byte store 232
+byte loop with a compare chain, by compares [(2, 2), (4, 4), (7, 2), (32, 2)]
+start state primed from a lookbehind 12 | and entered from the required-run skip 12 | whose skip compares the bytes behind 8
+landmark walk without captures, not with the split 3 | landmark walk with the split 10
+scan on / today [(('cover', 'unanchored'), 175), (('unanchored', 'unanchored'), 160), (('attempt', 'attempt'), 100), (('rev-end', 'rev-end'), 77), (('landmark-walk', 'unanchored'), 10)]
+another scan or skip than today 202
+start backed up from the needed byte 41 | two memchr streams 13

@@ -67,7 +67,7 @@ contents block).
   `--init` the first time) rewrites it; never edit between the markers.
 - **Checks** (`make test-spec-history`, `tests/spec_history/spec_cites.py`):
   the numbering is well-formed (anchors, labels, order); the contents are
-  current; every `<doc>.md §N` / `§N¶K` / `SN` cited anywhere in the tree
+  current; every `<doc>.md §N` / `§N¶K` / `SN` (the `SN` form only after `<doc>.md`) cited anywhere in the tree
   names a number that exists (a retired stub exists); no `<doc>.md:<line>`
   citation remains. What no check can see is a RENUMBERING that leaves every
   cited number resolvable (a paragraph deleted and its successors shifted
