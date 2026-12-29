@@ -1,0 +1,43 @@
+== Linux-x86_64 clang-21.1.8-O2: 12 movers timed, cycles; null 95th percentile: none 0.0% late 0.0% dense 0.0% near 0.2% freq 0.4% prose 1.4% log 1.1% source 0.1% records 0.1%; short 0.05 cy a call
+  all                      n  12  none 0.505 late 0.476 dense 0.995 near 0.988 freq 1.033 prose 0.785 log 0.890 source 0.748 records 0.767  short -6.65 cy a call (median)
+  bands 2-3 [WALK-APART]   n   7  none 0.458 late 0.453 dense 0.987 near 1.020 freq 1.039 prose 0.650 log 0.830 source 0.607 records 0.659  short -16.51 cy a call (median)
+  scalar                   n  12  none 0.505 late 0.476 dense 0.995 near 0.988 freq 1.033 prose 0.785 log 0.890 source 0.748 records 0.767  short -6.65 cy a call (median)
+  src corpus               n   7  none 0.663 late 0.701 dense 0.996 near 0.927 freq 1.035 prose 0.803 log 0.927 source 0.775 records 0.816  short -8.02 cy a call (median)
+  src corpus8              n   5  none 0.344 late 0.293 dense 0.993 near 1.080 freq 1.030 prose 0.761 log 0.840 source 0.712 records 0.703  short -5.27 cy a call (median)
+  form cmp                 n   7  none 0.458 late 0.453 dense 0.987 near 1.020 freq 1.039 prose 0.650 log 0.830 source 0.607 records 0.659  short -16.51 cy a call (median)
+  form tab                 n   5  none 0.578 late 0.505 dense 1.006 near 0.944 freq 1.025 prose 1.022 log 0.981 source 1.003 records 0.949  short +0.28 cy a call (median)
+  marks: FAIL 23: mean freq 1.0328; cell 1.223 \\w*\\b\\w near; cell 1.060 \\w*\\b\\w freq; cell 1.039 \\w*\\b\\w prose; cell 1.041 \\w*\\b\\w source; cell 1.158 \\W*(?<!\\W)\\w dense; cell 1.044 \\W*(?<!\\W)\\w freq; cell 1.045 \\W*(?<!\\W)\\w prose; cell 1.059 \\W*(?<!\\W)\\w log; cell 1.058 \\W*(?<!\\W)\\w source; cell 1.083 \\W*(?<!\\W)\\w records; cell 1.083 (?<![a-c])\\d dense ...
+== Linux-x86_64 clang-21.1.8-O3: 12 movers timed, cycles; null 95th percentile: none 0.0% late 0.0% dense 0.0% near 0.1% freq 0.2% prose 0.2% log 0.3% source 0.4% records 0.2%; short 0.04 cy a call
+  all                      n  12  none 0.627 late 0.580 dense 0.999 near 1.142 freq 1.030 prose 0.889 log 0.965 source 0.867 records 0.873  short -0.76 cy a call (median)
+  bands 2-3 [WALK-APART]   n   7  none 0.612 late 0.578 dense 0.984 near 1.081 freq 1.030 prose 0.796 log 0.898 source 0.763 records 0.771  short -10.30 cy a call (median)
+  scalar                   n  12  none 0.627 late 0.580 dense 0.999 near 1.142 freq 1.030 prose 0.889 log 0.965 source 0.867 records 0.873  short -0.76 cy a call (median)
+  src corpus               n   7  none 0.745 late 0.760 dense 0.981 near 1.029 freq 1.030 prose 0.872 log 0.935 source 0.852 records 0.858  short -0.77 cy a call (median)
+  src corpus8              n   5  none 0.492 late 0.414 dense 1.025 near 1.321 freq 1.029 prose 0.913 log 1.010 source 0.887 records 0.894  short +0.72 cy a call (median)
+  form cmp                 n   7  none 0.612 late 0.578 dense 0.984 near 1.081 freq 1.030 prose 0.796 log 0.898 source 0.763 records 0.771  short -10.30 cy a call (median)
+  form tab                 n   5  none 0.648 late 0.583 dense 1.021 near 1.233 freq 1.029 prose 1.037 log 1.069 source 1.035 records 1.040  short +0.85 cy a call (median)
+  marks: FAIL 28: mean near 1.1419; mean freq 1.0297; cell 1.251 \\w*\\b\\w near; cell 1.108 \\W*(?<!\\W)\\w dense; cell 1.116 \\W*(?<!\\W)\\w freq; cell 1.064 \\W*(?<!\\W)\\w prose; cell 1.093 \\W*(?<!\\W)\\w log; cell 1.065 \\W*(?<!\\W)\\w source; cell 1.117 \\W*(?<!\\W)\\w records; cell 1.083 (?<![a-c])\\d dense; cell 1.143 (?<![a-c])\\d freq; cell 1.275 \\b\\w near ...
+== Linux-x86_64 gcc-15.2.0-O2: 110 movers timed, cycles; null 95th percentile: none 0.0% late 0.0% dense 0.4% near 1.9% freq 0.4% prose 1.9% log 2.5% source 0.7% records 0.9%; short 0.35 cy a call
+  all                      n 110  none 0.774 late 0.800 dense 0.995 near 1.063 freq 1.007 prose 0.863 log 0.881 source 0.856 records 0.889  short -0.52 cy a call (median)
+  bands 2-3 [WALK-APART]   n  79  none 0.753 late 0.791 dense 1.000 near 1.060 freq 1.006 prose 0.836 log 0.851 source 0.827 records 0.866  short -0.60 cy a call (median)
+  scalar                   n 110  none 0.774 late 0.800 dense 0.995 near 1.063 freq 1.007 prose 0.863 log 0.881 source 0.856 records 0.889  short -0.52 cy a call (median)
+  src bench                n   8  none 0.735 late 0.776 dense 1.028 near 1.197 freq 0.990 prose 0.795 log 0.832 source 0.772 records 0.844  short +0.47 cy a call (median)
+  src corpus               n  33  none 0.777 late 0.826 dense 1.005 near 0.996 freq 1.016 prose 0.895 log 0.922 source 0.886 records 0.921  short -0.04 cy a call (median)
+  src corpus8              n  38  none 0.755 late 0.780 dense 0.999 near 1.057 freq 1.002 prose 0.835 log 0.837 source 0.823 records 0.844  short -4.96 cy a call (median)
+  src named                n   6  none 0.582 late 0.582 dense 0.961 near 1.113 freq 1.007 prose 0.731 log 0.779 source 0.742 records 0.853  short -14.10 cy a call (median)
+  src new                  n  25  none 0.871 late 0.871 dense 0.973 near 1.110 freq 1.007 prose 0.927 log 0.943 source 0.928 records 0.944  short +0.55 cy a call (median)
+  form cmp                 n 109  none 0.772 late 0.798 dense 0.995 near 1.064 freq 1.007 prose 0.862 log 0.880 source 0.855 records 0.888  short -0.60 cy a call (median)
+  form tab                 n   1  none 1.000 late 1.000 dense 1.000 near 1.000 freq 0.989 prose 1.000 log 1.001 source 1.001 records 1.000  short -0.04 cy a call (median)
+  marks: FAIL 224: mean near 1.0632; mean freq 1.0066; cell 1.099 \\d{16} dense; cell 1.086 \\d{16} near; cell 1.032 \\d{16} freq; cell 1.055 \\d{16} prose; cell 1.060 \\d{16} source; cell 1.109 \\d{16} records; cell 1.054 \\d{32} prose; cell 1.060 \\d{32} source; cell 1.110 \\d{32} records; cell 1.133 \\d{8} dense ...
+== Linux-x86_64 gcc-15.2.0-O3: 108 movers timed, cycles; null 95th percentile: none 0.0% late 0.0% dense 0.9% near 1.5% freq 0.6% prose 0.8% log 3.3% source 0.5% records 0.6%; short 0.10 cy a call
+  all                      n 108  none 0.774 late 0.796 dense 0.997 near 1.081 freq 1.018 prose 0.871 log 0.888 source 0.863 records 0.908  short -0.21 cy a call (median)
+  bands 2-3 [WALK-APART]   n  79  none 0.749 late 0.778 dense 0.996 near 1.079 freq 1.008 prose 0.842 log 0.851 source 0.831 records 0.882  short -0.22 cy a call (median)
+  scalar                   n 108  none 0.774 late 0.796 dense 0.997 near 1.081 freq 1.018 prose 0.871 log 0.888 source 0.863 records 0.908  short -0.21 cy a call (median)
+  src bench                n   8  none 0.773 late 0.822 dense 1.048 near 1.247 freq 1.028 prose 0.827 log 0.866 source 0.803 records 0.884  short +0.48 cy a call (median)
+  src corpus               n  31  none 0.764 late 0.804 dense 1.003 near 1.013 freq 1.012 prose 0.901 log 0.920 source 0.894 records 0.942  short -0.01 cy a call (median)
+  src corpus8              n  38  none 0.755 late 0.780 dense 1.000 near 1.059 freq 1.002 prose 0.837 log 0.838 source 0.822 records 0.849  short -4.48 cy a call (median)
+  src named                n   6  none 0.609 late 0.609 dense 0.981 near 1.130 freq 0.991 prose 0.756 log 0.797 source 0.748 records 0.885  short -7.52 cy a call (median)
+  src new                  n  25  none 0.867 late 0.858 dense 0.972 near 1.148 freq 1.055 prose 0.933 log 0.959 source 0.945 records 0.972  short +0.81 cy a call (median)
+  form cmp                 n 107  none 0.773 late 0.795 dense 0.997 near 1.082 freq 1.019 prose 0.870 log 0.887 source 0.862 records 0.907  short -0.22 cy a call (median)
+  form tab                 n   1  none 1.000 late 1.000 dense 1.000 near 1.000 freq 0.981 prose 0.999 log 1.001 source 1.001 records 1.000  short -0.01 cy a call (median)
+  marks: FAIL 229: mean near 1.0814; mean freq 1.0185; cell 1.099 \\d{16} dense; cell 1.079 \\d{16} near; cell 1.054 \\d{16} prose; cell 1.060 \\d{16} source; cell 1.108 \\d{16} records; cell 1.055 \\d{32} prose; cell 1.061 \\d{32} source; cell 1.111 \\d{32} records; cell 1.133 \\d{8} dense; cell 1.183 \\d{8} near ...
+VERDICT HOLD marks fail: Linux-x86_64 clang-21.1.8-O2 23; Linux-x86_64 clang-21.1.8-O3 28; Linux-x86_64 gcc-15.2.0-O2 224; Linux-x86_64 gcc-15.2.0-O3 229 | slower cells 813: /var/tmp/pcrec-pcrec/scratch/u2time/run-e280d2219/slower.tsv

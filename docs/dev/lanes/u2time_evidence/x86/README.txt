@@ -1,0 +1,1 @@
+x86 run of 300-kit-u2time, Linux dev box, 2026-12-29 01:05 to 01:54, wall 2,996 s, rc 0; timed e280d2219, script 022118bbf plus a not-before line. Raw files as the job wrote them (result.tsv and census.tsv gzipped).
