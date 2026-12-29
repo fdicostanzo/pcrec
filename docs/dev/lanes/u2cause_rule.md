@@ -1,6 +1,6 @@
 # u2cause: the rule for the CAUSE of R-64 U2's x86 losses, written before any program is timed
 
-STATUS: DRAFT 2026-12-29 lane u2cause (opus). The kit manager freezes it: the freeze commit sets `STATUS: FROZEN`, settles the open
+STATUS: FROZEN 2026-12-29 kit manager (memfn kit session), after reading lane u2cause's draft; the open choices are settled as recommended (below). Before the freeze:
 choices at the end and re-pins `SHA=` in `tests/memfn/timing/u2cause_job.sh` to the freeze commit. The job's `--dry-run` refuses
 a rule that is not FROZEN. `tests/memfn/timing/u2cause_ana.py` carries the rule out; where the two differ, this file holds.
 
@@ -127,3 +127,12 @@ confirmed form wins anywhere it was not timed (the follow-on rule's question).
 3. **-O3.** *Recommend out*: U2's -O3 movers and ratios follow -O2's (108 vs 110 gcc movers; near 1.081 vs 1.063).
 4. **The alignment flags.** *Recommend* `-falign-loops=64 -falign-jumps=64` (Zen 4's fetch window and op-cache line are 64
    bytes); the census's nops-only check is the guard against a flag that moved code.
+
+## Settled at the freeze (kit manager, 2026-12-29)
+
+All four open choices are settled AS RECOMMENDED, with no change to any test or number:
+1. 25 rounds; a null over 5 % is VOID.
+2. CONFIRMED: median recovery at least 0.75 and 2/3 of the class's cells within 1 + null. REFUTED: median at most 0.25. PARTIAL between.
+3. -O3 is out of this run (U2's -O3 movers and ratios follow -O2's).
+4. H2's flags are `-falign-loops=64 -falign-jumps=64` on OLD and NEW alike, guarded by the census's nops-only check.
+Class M (7 cells, mispredicts only) is a finding with no hypothesis, as the lane's stop rule says. A confirmed cause leads to a NEW form under a NEW frozen rule with UNSEEN patterns; no exception is picked from U2's losers (main, 12-29).
