@@ -1,0 +1,21 @@
+# SAB_REACH of each touched row, run by hand on the CLEAN tip compiler (worktree build/pcrec @ f8cf0373b src)
+# and on a git-archive copy of f8cf0373b with the row's SAB_BEFORE -> SAB_AFTER applied (exact count 1),
+# built with gcc-16 (make -j4 CC=gcc-16). Each plant file passed gcc-16 -fsyntax-only -Wall -Wextra, no warnings.
+S5665_walk_vector_deny_unread clean: DENY-HONOURED DEFAULT-WV
+S5665_walk_vector_deny_unread plant: DENY-IGNORED DEFAULT-WV
+S5666_walk_call_unassigned clean: WV-CALL-ASSIGNS
+S5666_walk_call_unassigned plant: NO-WV-CALL
+S5667_walk_body_from_b_walk clean: WALK-TABLE-BODY
+S5667_walk_body_from_b_walk plant: NO-WALK-TABLE-BODY
+# (r411 CHECKS-1: before this lane S5667 printed WALK-TABLE-WRAPPED on both.)
+# S5666's harness red line, tests/harness/run.sh tests/ucp/byte.rxt with the plant's pcrec: rc 1, first line
+# tests/ucp/byte.rxt:22: expected 'nomatch' got 'match 0 1' for pattern '(*UCP)\w' subject "\xd7" startpos 0
+# S5666 plant (git-archive f8cf0373b + the row's SAB_AFTER), LIB=plant libpcrec.a bash memfn/tests/run_g2_win.sh, CC=gcc-16, Mac
+FAIL: site parked#0 PLAN: layout U n 1 lo 0 F 0: got 0 wrote 1 missed 0, want -1
+FAIL: site pair#22 PLAN: layout U n 1 lo 0 F 0: got 0 wrote 1 missed 0, want -1
+FAIL: site parked#112 PLAN: layout U n 1 lo 0 F 0: got 0 wrote 1 missed 0, want -1
+FAIL: site lines by tag (first 40 printed by the driver per run):
+ 150 PLAN:
+checks passed: 30973
+checks failed: 850
+rc=1

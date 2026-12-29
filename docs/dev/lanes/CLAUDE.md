@@ -36,3 +36,4 @@ History (not auto-injected): docs/dev/history/claude_md/docs__dev__lanes.md
 - `r62ident_report.md` — `byte-table` added to the identity sweep memfn arms with measured DIFFER_PINS (lane r62ident).
 - `r64u2_report.md`, `r64u2_evidence/` — R-64 unit U2 built: the walk function (`ren_fn[]`, row `walk-fn`, deny `walk-vector`), 407 byte / 120 utf8 movers, deny = base (lane r64u2).
 - `u2s5667_report.md` — S5667's plant made warning-clean (keeps B-walk-table's table referenced; siblings S676, S4093) (lane u2s5667).
+- `r64u2fix_report.md`, `r64u2fix_evidence/` — R-64 U2 fixes from code review r411 (every FIX-NOW: the slot declines an offered stop table with a G2 compile witness, the cap-edge and 414-byte spec text, S5665-S5667 headers and reach, checker tightenings), at 0 bytes (lane r64u2fix).

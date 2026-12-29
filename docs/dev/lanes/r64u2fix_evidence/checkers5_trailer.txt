@@ -1,0 +1,11 @@
+# CHECKERS-5 trailer mutation (tail of tests/memfn/run_simd_floor.sh, both checkers' trailers clean, rc forced 1)
+== tip
+FAIL: [simd-floor-trailer] a checker exited non-zero after a clean trailer
+checks passed: 10
+checks failed: 1
+== prev
+checks passed: 10
+checks failed: 0
+== clean
+checks passed: 10
+checks failed: 0

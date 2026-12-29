@@ -1,0 +1,16 @@
+# CHECKERS-2: wrap_shape_check.py --every 300 --jobs 4, clean vs WITNESSES emptied (the utf8 floor line is CHECKERS-1, PLAN)
+== clean
+wrap shape walk-vector byte: compiled=22 movers=2 floor=1 (every 300)
+wrap shape walk-vector utf8: compiled=22 movers=0 floor=1 (every 300)
+wrap shape witnesses: 16 cells (4 witnesses x 4 targets)
+FAIL: [wrap-shape-utf8] movers 0 below the floor 1
+checks passed: 17
+checks failed: 1
+== mutant
+wrap shape walk-vector byte: compiled=22 movers=2 floor=1 (every 300)
+wrap shape walk-vector utf8: compiled=22 movers=0 floor=1 (every 300)
+wrap shape witnesses: 0 cells (0 witnesses x 4 targets)
+FAIL: [wrap-shape-utf8] movers 0 below the floor 1
+FAIL: [wrap-shape-witness-count] 0 witness cells ran, 0 witnesses (at least 4) x 4 targets expected
+checks passed: 1
+checks failed: 2

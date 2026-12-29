@@ -1,0 +1,2 @@
+stopped body: bounded scan counts a walk 0, the unbounded scan (before r411) 1
+walking body: bounded scan counts a walk 1

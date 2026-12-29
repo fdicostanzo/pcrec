@@ -1,0 +1,14 @@
+# CHECKERS-3: tests/memfn/span_vector_identity.py --every 40 --cells corpus --layers off (gcc-16 tip binary; abi 121 both sides)
+## span-vector, ref = tip under --ref-deny: 348333ee0's script (scaled every form) vs tip's
+### 348333ee0
+cell off_byte stream=c-default flags=-: population=212 refused=19 deny_differs=0 default_movers=28 floor=1 mover_not_vsite=0 floor_fail=0
+cell off_utf8 stream=c-default flags=-e utf8: population=212 refused=15 deny_differs=0 default_movers=20 floor=1 mover_not_vsite=0 floor_fail=0
+### tip
+cell off_byte stream=c-default flags=-: population=212 refused=19 deny_differs=0 default_movers=28 floor=28 mover_not_vsite=0 floor_fail=0
+cell off_utf8 stream=c-default flags=-e utf8: population=212 refused=15 deny_differs=0 default_movers=20 floor=20 mover_not_vsite=0 floor_fail=0
+## walk-vector, ref = BASE 794c3c778 (tip's script: half of 1/K, wrap_shape_check's rule; 348333ee0's gave ceil(407/40)=11, ceil(120/40)=3)
+cell off_byte stream=c-default flags=-: population=212 refused=19 deny_differs=0 default_movers=25 floor=6 mover_not_vsite=0 floor_fail=0
+cell off_byte stream=c-vm flags=-: population=212 refused=19 deny_differs=0 default_movers=0 floor=0 mover_not_vsite=0 floor_fail=0
+cell off_utf8 stream=c-default flags=-e utf8: population=212 refused=15 deny_differs=0 default_movers=25 floor=2 mover_not_vsite=0 floor_fail=0
+cell off_utf8 stream=c-vm flags=-e utf8: population=212 refused=16 deny_differs=0 default_movers=0 floor=0 mover_not_vsite=0 floor_fail=0
+rc=0

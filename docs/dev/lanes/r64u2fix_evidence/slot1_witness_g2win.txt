@@ -1,0 +1,33 @@
+# R-1 / SLOT-1 witness: memfn/tests/run_g2_win.sh (CC=gcc-16) on this Mac
+## clean tip (lib from the worktree, @ f8cf0373b src + G2 at 48ccbb460): the generated family compiles; FAIL lines = base's 2
+g2_win_gen: classes fn 52 pair 424 hors 194 libc 754 walk 395 method 2012; table_name table 114 own 8005 noffer 7999 meet 4 term 6 below 38 stop_own 1606 af_walk 83 af_other 17 stop_run 0
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+checks passed: 31821
+checks failed: 2
+rc=1
+
+## plant: f8cf0373b with fn_walk_holds' offered-table conjunct replaced by 1 (LIB=plant build/libpcrec.a)
+FAIL: plain: the generated family does not compile warning-free
+/var/tmp/pcrec-claude/scratch/r64u2fix/tmp/g2win.RHnCab/plain.out/g2w_sites.c:1400:43: error: 'g2w_t55_1' undeclared (first use in this function); did you mean 'g2w_t49_1'?
+/var/tmp/pcrec-claude/scratch/r64u2fix/tmp/g2win.RHnCab/plain.out/g2w_sites.c:1400:43: note: each undeclared identifier is reported only once for each function it appears in
+/var/tmp/pcrec-claude/scratch/r64u2fix/tmp/g2win.RHnCab/plain.out/g2w_sites.c:3583:45: error: 'g2w_t142_1' undeclared (first use in this function); did you mean 'g2w_p132_1'?
+FAIL: site 55: walk function: its body at file scope reads an offered table
+FAIL: site 55: walk function: B-walk's offered stop table is read only at file scope
+FAIL: site 142: walk function: its body at file scope reads an offered table
+FAIL: site 142: walk function: B-walk's offered stop table is read only at file scope
+FAIL: site 194: walk function: its body at file scope reads an offered table
+FAIL: site 194: walk function: B-walk's offered stop table is read only at file scope
+FAIL: site 227: walk function: its body at file scope reads an offered table
+FAIL: site 227: walk function: B-walk's offered stop table is read only at file scope
+FAIL: site 405: walk function: its body at file scope reads an offered table
+FAIL: site 405: walk function: B-walk's offered stop table is read only at file scope
+FAIL: site 632: walk function: its body at file scope reads an offered table
+FAIL: site 632: walk function: B-walk's offered stop table is read only at file scope
+FAIL: site 749: walk function: its body at file scope reads an offered table
+FAIL: site 749: walk function: B-walk's offered stop table is read only at file scope
+FAIL: site 840: walk function: its body at file scope reads an offered table
+FAIL: site 840: walk function: B-walk's offered stop table is read only at file scope
+
+## clean tip: the driver's answers against g2/g2_win_ref.c (the offered-table walk sites among them, af_walk 83, now inline)
+ASan+UBSan driver: passed 7740 failed 0
