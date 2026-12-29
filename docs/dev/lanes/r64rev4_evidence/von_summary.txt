@@ -1,9 +1,18 @@
+admitted headers at armv8-a (levels dumper): ['arm_neon.h']
 --- v01 '\\d{8}' form cmp d 0 macro RX_MF1_WV
 T1 onmac vs on.c (today ON), tokens gcc-16+clang: equal
 T2 von minus inserted lines == onmac: yes (35 whole lines inserted)
 T3 R-2 narrow exclusivity over the inserted lines: clean
-T3 plant (a) redefine ANOTHER name RX_MF9_WV: RED (caught)
-T3 plant (b) this name, other body (`= <H>wv__body(`): RED (caught)
+T3 plant S5892 redefine ANOTHER name RX_MF9_WV: RED (caught): inserted preprocessor line not admitted: '#undef RX_MF9_WV'
+T3 plant S5893 this name, other body (`= <H>wv__body(`): RED (caught): redefinition of RX_MF1_WV not of the admitted shape: '#define RX_MF1_WV(rx_mf1_s, rx_mf1_n
+T3 plant S5893 indented by four spaces (W5): RED (caught): inserted preprocessor line not admitted: '    #undef RX_MF1_WV'
+T3 plant an indented `#if 0` / `#endif` pair (W5): RED (caught): inserted preprocessor line not admitted: '    #if 0'
+T3 plant `#include <stdio.h>`, no admitted level's header (W4): RED (caught): inserted preprocessor line not admitted: '#include <stdio.h>'
+T3 plant S5894 an extra statement after the call (the `$` anchor, W6): RED (caught): redefinition of RX_MF1_WV not of the admitted shape: '#define RX_MF1_WV(rx_mf1_s, rx_mf1_n
+T3 plant S5895 another site's stem (W6): RED (caught): redefinition of RX_MF1_WV not of the admitted shape: '#define RX_MF1_WV(rx_mf1_s, rx_mf1_n
+D  unplanted von: leg (d) today clean, amended clean
+D  plant S5898 the pair inside ['ptrdiff_t']: lint clean; leg (d) today clean (MISSED); amended RED (caught): ptrdiff_t holds a walk-name directive: #undef RX_MF1_WV
+D  plant S5898 at gcc-16 -O2: compiles yes; answers vs default build: calls 2557206 mismatches 0 (a lint-only class when 0)
 T4 preprocessed von: statement has `rx_mf1_c = rx_mf1_wv(rx_mf1_s, rx_mf1_n, rx_mf1_c);`; `rx_mf1_c++` in __body 1, elsewhere 1 (today's ON: 2, the walk one of them): yes
 gcc-16 -O2: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0
 gcc-16 -O3: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0
@@ -13,8 +22,16 @@ clang -O3: strict clean; answers vs default build: calls 2557206 mismatches 0; N
 T1 onmac vs on.c (today ON), tokens gcc-16+clang: equal
 T2 von minus inserted lines == onmac: yes (35 whole lines inserted)
 T3 R-2 narrow exclusivity over the inserted lines: clean
-T3 plant (a) redefine ANOTHER name RX_MF9_WV: RED (caught)
-T3 plant (b) this name, other body (`= <H>wv__body(`): RED (caught)
+T3 plant S5892 redefine ANOTHER name RX_MF9_WV: RED (caught): inserted preprocessor line not admitted: '#undef RX_MF9_WV'
+T3 plant S5893 this name, other body (`= <H>wv__body(`): RED (caught): redefinition of RX_MF1_WV not of the admitted shape: '#define RX_MF1_WV(rx_mf1_s, rx_mf1_n
+T3 plant S5893 indented by four spaces (W5): RED (caught): inserted preprocessor line not admitted: '    #undef RX_MF1_WV'
+T3 plant an indented `#if 0` / `#endif` pair (W5): RED (caught): inserted preprocessor line not admitted: '    #if 0'
+T3 plant `#include <stdio.h>`, no admitted level's header (W4): RED (caught): inserted preprocessor line not admitted: '#include <stdio.h>'
+T3 plant S5894 an extra statement after the call (the `$` anchor, W6): RED (caught): redefinition of RX_MF1_WV not of the admitted shape: '#define RX_MF1_WV(rx_mf1_s, rx_mf1_n
+T3 plant S5895 another site's stem (W6): RED (caught): redefinition of RX_MF1_WV not of the admitted shape: '#define RX_MF1_WV(rx_mf1_s, rx_mf1_n
+D  unplanted von: leg (d) today clean, amended clean
+D  plant S5898 the pair inside ['ptrdiff_t']: lint clean; leg (d) today clean (MISSED); amended RED (caught): ptrdiff_t holds a walk-name directive: #undef RX_MF1_WV
+D  plant S5898 at gcc-16 -O2: compiles yes; answers vs default build: calls 2557206 mismatches 0 (a lint-only class when 0)
 T4 preprocessed von: statement has `rx_mf1_c = rx_mf1_wv(rx_mf1_s, rx_mf1_n, rx_mf1_c);`; `rx_mf1_c++` in __body 1, elsewhere 1 (today's ON: 2, the walk one of them): yes
 gcc-16 -O2: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0
 gcc-16 -O3: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0
@@ -24,8 +41,16 @@ clang -O3: strict clean; answers vs default build: calls 2557206 mismatches 0; N
 T1 onmac vs on.c (today ON), tokens gcc-16+clang: equal
 T2 von minus inserted lines == onmac: yes (35 whole lines inserted)
 T3 R-2 narrow exclusivity over the inserted lines: clean
-T3 plant (a) redefine ANOTHER name RX_MF9_WV: RED (caught)
-T3 plant (b) this name, other body (`= <H>wv__body(`): RED (caught)
+T3 plant S5892 redefine ANOTHER name RX_MF9_WV: RED (caught): inserted preprocessor line not admitted: '#undef RX_MF9_WV'
+T3 plant S5893 this name, other body (`= <H>wv__body(`): RED (caught): redefinition of RX_MF1_WV not of the admitted shape: '#define RX_MF1_WV(rx_mf1_s, rx_mf1_n
+T3 plant S5893 indented by four spaces (W5): RED (caught): inserted preprocessor line not admitted: '    #undef RX_MF1_WV'
+T3 plant an indented `#if 0` / `#endif` pair (W5): RED (caught): inserted preprocessor line not admitted: '    #if 0'
+T3 plant `#include <stdio.h>`, no admitted level's header (W4): RED (caught): inserted preprocessor line not admitted: '#include <stdio.h>'
+T3 plant S5894 an extra statement after the call (the `$` anchor, W6): RED (caught): redefinition of RX_MF1_WV not of the admitted shape: '#define RX_MF1_WV(rx_mf1_s, rx_mf1_n
+T3 plant S5895 another site's stem (W6): RED (caught): redefinition of RX_MF1_WV not of the admitted shape: '#define RX_MF1_WV(rx_mf1_s, rx_mf1_n
+D  unplanted von: leg (d) today clean, amended clean
+D  plant S5898 the pair inside ['ptrdiff_t']: lint clean; leg (d) today clean (MISSED); amended RED (caught): ptrdiff_t holds a walk-name directive: #undef RX_MF1_WV
+D  plant S5898 at gcc-16 -O2: compiles yes; answers vs default build: calls 2557206 mismatches 0 (a lint-only class when 0)
 T4 preprocessed von: statement has `rx_mf1_c = rx_mf1_wv(rx_mf1_s, rx_mf1_n, rx_mf1_c);`; `rx_mf1_k++` in __body 1, elsewhere 0 (today's ON: 1, the walk one of them): yes
 gcc-16 -O2: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0
 gcc-16 -O3: strict clean; answers vs default build: calls 2557206 mismatches 0; NEON in von.o tbl/cmtst/shrn 4/2/2, in today's ON on.o 0/0/0

@@ -22,9 +22,21 @@ CHECKS, each against a named text:
   T1 onmac against on.c: preprocessed C tokens equal (gcc-16 and clang);
   T2 von.c MINUS its inserted lines IS onmac.c (difflib: insertions only, whole
      lines), so the ON text minus brackets is the OFF-shaped text;
-  T3 R-2's NARROW exclusivity rule over von.c's inserted lines (EXCL below),
-     and its two plants, which must go RED: a redefinition of ANOTHER name,
-     and one of this name with a different body shape;
+  T3 R-2's NARROW exclusivity rule over von.c's inserted lines (EXCL below;
+     rev 4.1, review r414 W4-W6: today's DETECTOR `^\s*#` over every inserted
+     line, `#include` only of an ADMITTED level's header, read from the levels
+     dumper tests/memfn/simd_levels.c, as simd_floor_check.py does), and its
+     plants, each of which must go RED: S5892 a redefinition of ANOTHER name;
+     S5893 this name with another body; S5893 indented by four spaces (W5); an
+     indented `#if 0`/`#endif` pair (W5); `#include <stdio.h>`, no admitted
+     level's header (W4); S5894 an extra statement after the call (the `$`
+     anchor, W6); S5895 another site's stem (W6);
+  D  S5898 (main's plant): the admitted pair moved INSIDE the matcher's body.
+     The lint judges shape, not place, so it reads clean; today's leg (d)
+     (tests/memfn/routing_shape.py, conditionals only) reads clean; the
+     AMENDED leg (d) (routing_shape.check plus: no function body holds an
+     `#undef`/`#define` of a walk name `<UP>_MF<h>_WV`) must go RED. Its answers
+     against the default build at gcc-16 -O2 are printed (a lint-only class);
   T4 preprocessed von.c: the statement holds `C = <H>wv(S, N, C);` where the
      macro stood (the same name now stands for the function), and the loop
      text `C++` / `K++` survives only inside `__body`;
@@ -40,6 +52,9 @@ Usage: von_proto.py PCREC OUTDIR   (prints the report; rc 1 on any failure)
 import difflib, os, re, subprocess, sys
 
 PC, OUT = sys.argv[1:3]
+TREE = os.path.dirname(os.path.dirname(os.path.abspath(PC)))   # PCREC is <tree>/build/pcrec
+sys.path.insert(0, os.path.join(TREE, 'tests', 'memfn'))
+import routing_shape, target_text   # C18's leg (d) and its level-table reader, read-only
 ROWS = [('v01', ['--no-captures'], r'\d{8}'),
         ('v02', ['--no-captures'], r'[aeiou0-9_]{2}[A-Z]'),
         ('v03', [], r'\w*\b\w')]
@@ -60,32 +75,44 @@ TOK = re.compile(r'''\s*(?:([A-Za-z_]\w*)|(\.?\d(?:[eEpP][+-]|[\w.])*)|("(?:\\.|
 #        where NAME(P1, P2, P3) is a function-like macro the OFF text defines
 #        (this site's own `<UP>_MF<h>_WV`, the same parameter list) and <stem>
 #        is P3's own `<prefix>_mf<h>_` stem.
-EXCL_INC = re.compile(r'^#include <[A-Za-z0-9_./]+>$')
-EXCL_UNDEF = re.compile(r'^#undef ([A-Z][A-Z0-9_]*_MF[0-9]+_WV)$')
-EXCL_REDEF = r'^#define {n}\(({p}), ({p}), ({p})\) \3 = {s}wv\(\1, \2, \3\);$'
+#
+# rev 4.1 (review r414 W4-W6): the DETECTOR is today's, `^\s*#` over EVERY
+# inserted line (simd_floor_check.py's EXCLUSIVITY loop), so an indented
+# directive is judged, never skipped; (i) admits only an ADMITTED level's
+# header, as today; (ii) is written with NAMED groups, and the stem is tied to
+# the name: <stem> uppercased is NAME without its `WV` (`rx_mf1_` <-> `RX_MF1_`).
+DIRECTIVE = re.compile(r'^\s*#')
+EXCL_INC = re.compile(r'^#include <(?P<hdr>[^>]*)>$')
+EXCL_UNDEF = re.compile(r'^#undef (?P<name>[A-Z_][A-Z0-9_]*_MF[0-9]+_WV)$')
+EXCL_REDEF = (r'^#define (?P<name>{name})\((?P<p1>{ident}), (?P<p2>{ident}), (?P<p3>{ident})\) '
+              r'(?P=p3) = (?P<stem>{stem})wv\((?P=p1), (?P=p2), (?P=p3)\);$')
+IDENT = r'[A-Za-z_][A-Za-z0-9_]*'
 
 
-def excl(inserted, off_text):
-    """R-2's rule over the inserted lines (in order). Returns a list of reds."""
+def excl(inserted, off_text, headers):
+    """R-2's rule over the inserted lines (in order). `headers`: the admitted
+    levels' headers at this target. Returns a list of reds."""
     reds = []
-    offdefs = dict(re.findall(r'^#define ([A-Z][A-Z0-9_]*_MF[0-9]+_WV)\(([^)]*)\) ', off_text, re.M))
+    offdefs = dict(re.findall(r'^#define ([A-Z_][A-Z0-9_]*_MF[0-9]+_WV)\(([^)]*)\) ', off_text, re.M))
     i = 0
     while i < len(inserted):
         l = inserted[i]
-        if not l.startswith('#'):
+        if not DIRECTIVE.match(l):
             i += 1
             continue
-        if EXCL_INC.match(l):
+        m = EXCL_INC.match(l)
+        if m and m.group('hdr') in headers:
             i += 1
             continue
         m = EXCL_UNDEF.match(l)
-        if m and m.group(1) in offdefs and i + 1 < len(inserted):
-            name = m.group(1)
+        if m and m.group('name') in offdefs and i + 1 < len(inserted):
+            name = m.group('name')
             ps = [x.strip() for x in offdefs[name].split(',')]
-            stem = re.sub(r'_c$', '_', ps[2]) if len(ps) == 3 else None
-            pat = EXCL_REDEF.format(n=re.escape(name), p=r'[A-Za-z_]\w*', s=re.escape(stem or '\x00'))
-            r = re.match(pat, inserted[i + 1])
-            if r and [r.group(1), r.group(2), r.group(3)] == ps:
+            stem = ps[2][:-1] if len(ps) == 3 and ps[2].endswith('_c') else None
+            ok = stem is not None and stem.upper() == name[:-2]
+            r = re.match(EXCL_REDEF.format(name=re.escape(name), ident=IDENT, stem=re.escape(stem or '\x00')),
+                         inserted[i + 1]) if ok else None
+            if r and [r.group('p1'), r.group('p2'), r.group('p3')] == ps:
                 i += 2
                 continue
             reds.append(f'redefinition of {name} not of the admitted shape: {inserted[i + 1]!r}')
@@ -94,6 +121,24 @@ def excl(inserted, off_text):
         reds.append(f'inserted preprocessor line not admitted: {l!r}')
         i += 1
     return reds
+
+
+# S5898's net: leg (d) AMENDED. Today's leg (d) (routing_shape.check) reds a
+# CONDITIONAL directive in a function body; the amendment adds: no function
+# body holds an `#undef`/`#define` of a walk name. Bodies are routing_shape's
+# own (a column-0 `{` line to its column-0 `}` line).
+WALK_DIRECTIVE = re.compile(r'^\s*#\s*(define|undef)\s+[A-Z_][A-Z0-9_]*_MF[0-9]+_WV\b')
+
+
+def leg_d(text, amended):
+    _, why = routing_shape.check(text)
+    if amended:
+        for name, _, body in routing_shape.bodies(text.split('\n')):
+            for ln in body:
+                if WALK_DIRECTIVE.match(ln):
+                    why.append(f'{name or "(a function)"} holds a walk-name directive: {ln.strip()}')
+                    break
+    return why
 
 
 def tokens(path, cc):
@@ -215,8 +260,16 @@ def neon_counts(obj):
 
 
 def main():
+    global HEADERS
     fails = 0
     os.makedirs(OUT, exist_ok=True)
+    # the admitted levels' headers at armv8-a, from the kit's own levels dumper
+    # (run_simd_floor.sh's build line), read by target_text as C18 reads them
+    subprocess.run(['gcc-16', '-O2', '-I', f'{TREE}/memfn/include', '-o', f'{OUT}/simd_levels',
+                    f'{TREE}/tests/memfn/simd_levels.c', f'{TREE}/build/libpcrec.a'], check=True)
+    levels, targets = target_text.read_table(f'{OUT}/simd_levels')
+    HEADERS = {l['header'] for t in targets if t['name'] == 'armv8-a' for l in target_text.admitted(t, levels)}
+    print(f'admitted headers at armv8-a (levels dumper): {sorted(HEADERS)}')
     for vid, args, pat in ROWS:
         wd = f'{OUT}/{vid}'
         os.makedirs(wd, exist_ok=True)
@@ -244,17 +297,60 @@ def main():
         ins = [l for tag, i1, i2, j1, j2 in ops if tag == 'insert' for l in b[j1:j2]]
         only_ins = all(tag in ('equal', 'insert') for tag, *_ in ops)
         print(f'T2 von minus inserted lines == onmac: {"yes" if only_ins else "NO"} ({len(ins)} whole lines inserted)')
-        # T3 + plants
-        reds = excl(ins, onmac)
+        # T3 + plants (rev 4.1: ids S5892-S5895 from main; W4-W6's controls)
+        reds = excl(ins, onmac, HEADERS)
         print(f'T3 R-2 narrow exclusivity over the inserted lines: {"clean" if not reds else "RED " + "; ".join(reds)}')
-        other = [l.replace(f'#undef {info["up"]}', '#undef RX_MF9_WV') if l.startswith('#undef') else
-                 l.replace(f'#define {info["up"]}(', '#define RX_MF9_WV(') if l.startswith('#define') else l
-                 for l in ins]
-        shape = [re.sub(r' = (\w+)wv\(', r' = \1wv__body(', l) if l.startswith(f'#define {info["up"]}(') else l
-                 for l in ins]
-        r_other, r_shape = excl(other, onmac), excl(shape, onmac)
-        print(f'T3 plant (a) redefine ANOTHER name RX_MF9_WV: {"RED (caught)" if r_other else "clean (MISSED)"}')
-        print(f'T3 plant (b) this name, other body (`= <H>wv__body(`): {"RED (caught)" if r_shape else "clean (MISSED)"}')
+        up, isdef = info['up'], (lambda l: l.startswith(f'#define {info["up"]}('))
+        plants = [
+            ('S5892 redefine ANOTHER name RX_MF9_WV',
+             [l.replace(f'#undef {up}', '#undef RX_MF9_WV') if l.startswith('#undef') else
+              l.replace(f'#define {up}(', '#define RX_MF9_WV(') if isdef(l) else l for l in ins]),
+            ('S5893 this name, other body (`= <H>wv__body(`)',
+             [re.sub(r' = (\w+)wv\(', r' = \1wv__body(', l) if isdef(l) else l for l in ins]),
+            ('S5893 indented by four spaces (W5)',
+             ['    ' + re.sub(r' = (\w+)wv\(', r' = \1wv__body(', l) if isdef(l) else
+              ('    ' + l if l.startswith(f'#undef {up}') else l) for l in ins]),
+            ('an indented `#if 0` / `#endif` pair (W5)', ['    #if 0', '    #endif'] + ins),
+            ('`#include <stdio.h>`, no admitted level\'s header (W4)', ['#include <stdio.h>'] + ins),
+            ('S5894 an extra statement after the call (the `$` anchor, W6)',
+             [l + f' {info["C"]}++' if isdef(l) else l for l in ins]),
+            ('S5895 another site\'s stem (W6)',
+             [l.replace(f'= {info["h"]}_wv(', '= rx_mf2_wv(') if isdef(l) else l for l in ins]),
+        ]
+        missed = 0
+        for label, txt in plants:
+            r = excl(txt, onmac, HEADERS)
+            missed += not r
+            print(f'T3 plant {label}: {"RED (caught): " + r[0][:90] if r else "clean (MISSED)"}')
+        # D: S5898, the admitted pair moved INSIDE the matcher's body
+        pair = lv.rstrip('\n').split('\n')[-2:]
+        assert pair[0].startswith('#undef') and pair[1].startswith('#define'), pair
+        vd = von.replace('\n'.join(pair) + '\n', '', 1)
+        use = vd.rfind(f'{up}({info["params"]}) ')   # the statement's use (the last one; __body's is above)
+        sol = vd.rfind('\n', 0, use) + 1
+        vd = vd[:sol] + '\n'.join(pair) + '\n' + vd[sol:]
+        open(f'{wd}/von_inbody.c', 'w', encoding='latin-1').write(vd)
+        opsd = difflib.SequenceMatcher(None, a, vd.split('\n'), autojunk=False).get_opcodes()
+        insd = [l for tag, i1, i2, j1, j2 in opsd if tag == 'insert' for l in vd.split('\n')[j1:j2]]
+        rd_l, rd_t, rd_a = excl(insd, onmac, HEADERS), leg_d(vd, False), leg_d(vd, True)
+        base_t, base_a = leg_d(von, False), leg_d(von, True)
+        inbody = [n for n, _, body in routing_shape.bodies(vd.split('\n')) if any(x in body for x in pair)]
+        print(f'D  unplanted von: leg (d) today {"clean" if not base_t else "RED " + base_t[0]}, '
+              f'amended {"clean" if not base_a else "RED " + base_a[0]}')
+        print(f'D  plant S5898 the pair inside {inbody or "NO BODY"}: lint {"clean" if not rd_l else "RED"}; '
+              f'leg (d) today {"clean (MISSED)" if not rd_t else "RED " + rd_t[0]}; '
+              f'amended {"RED (caught): " + rd_a[0][:90] if rd_a else "clean (MISSED)"}')
+        subprocess.run(['gcc-16', '-O2', '-w', '-c', '-o', f'{wd}/rd.o', f'{wd}/rd.c'], check=True)
+        open(f'{wd}/driver.c', 'w').write(DRIVER)
+        sd = subprocess.run(['gcc-16', '-O2', '-w', '-c', '-o', f'{wd}/vd.o', f'{wd}/von_inbody.c'],
+                            capture_output=True, text=True)
+        ad = None
+        if sd.returncode == 0 and subprocess.run(['gcc-16', '-O2', '-w', '-o', f'{wd}/drv.vd', f'{wd}/driver.c',
+                                                  f'{wd}/rd.o', f'{wd}/vd.o']).returncode == 0:
+            ad = subprocess.run([f'{wd}/drv.vd'], capture_output=True, text=True, timeout=600)
+        print(f'D  plant S5898 at gcc-16 -O2: compiles {"yes" if sd.returncode == 0 else "NO"}; answers vs default '
+              f'build: {ad.stdout.strip() if ad else "not run"} (a lint-only class when 0)')
+        fails += missed + bool(rd_l) + bool(base_t) + bool(base_a) + (not rd_a) + (not inbody)
         # T4
         pp = subprocess.run(['gcc-16', '-E', '-P', '-w', f'{wd}/von.c'], capture_output=True, text=True,
                             encoding='latin-1').stdout
@@ -273,9 +369,7 @@ def main():
         print(f'T4 preprocessed von: statement has `{call}`; `{step}` in __body {inside}, elsewhere '
               f'{len(loops) - inside} (today\'s ON: {today}, the walk one of them): {"yes" if t4 else "NO"}')
         # C, A, M
-        fails += (not t1) + (not only_ins) + bool(reds) + (not r_other) + (not r_shape) + (not t4)
-        subprocess.run(['gcc-16', '-O2', '-w', '-c', '-o', f'{wd}/rd.o', f'{wd}/rd.c'], check=True)
-        open(f'{wd}/driver.c', 'w').write(DRIVER)
+        fails += (not t1) + (not only_ins) + bool(reds) + (not t4)
         for cc in CCS:
             for lvl in ('O2', 'O3'):
                 st = subprocess.run([cc, f'-{lvl}', '-std=gnu11', '-Wall', '-Wextra', '-Wshadow', '-Werror', '-c',
