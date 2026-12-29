@@ -656,3 +656,10 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-28 merge lane/hunt1 25078ae0f (in lane/stack3) minor — docs and generators only: the rule hunt's first group.
 - 2026-12-28 merge lane/k276 589daceac (in lane/shown6) minor — K276: a lazy loop on the backward walk is priced for its second runs; new check need_check.py; 26 patterns, S5847.
 - 2026-12-28 merge lane/shown6 e3974ddf2 minor — tests only: patterns shown to the owner; S5405's witness repaired after K275.
+- 2026-12-29 merge lane/caretland eb36f4a30 (in lane/stack5) major — the one-pass `^` search, on by default (a DEFAULT flip, D246; off switch `-fno-one-pass-caret`); K199, K238.
+- 2026-12-29 merge lane/memfn-r62 794c3c778 (in lane/stack5) minor — kit R-62: the window search's byte walk reads a stop table at six compares or more (deny `--memfn=no-byte-table`), no abi step.
+- 2026-12-29 merge lane/k277 515b7fa05 (in lane/stack5) minor — K277: a counted run's own start was dropped beside a pending lookbehind (a wrong answer on main only).
+- 2026-12-29 merge lane/hunt2 142aa40f4 (in lane/stack5) none — the rule hunt's group 2: report, evidence and generators under docs/.
+- 2026-12-29 merge lane/hunt3 bc93625a4 (in lane/stack5) none — the rule hunt's group 3: report and generators under docs/.
+- 2026-12-29 merge lane/hunt4 2a2fd6ba6 with lane/runrows eaddd361d minor — tests and documents: the rule hunt's group 4 and the counted-run shapes beside a lookbehind, with their pins.
+- 2026-12-29 the stack's runs: cloud test/stack5c GREEN (66e4d9d65); mech/stack5c (run 52410013500, 66e4d9d65), 120 shards, one unexpected miss, S81, its witness moved by the flip, re-aimed at 3b9166b12, mechrows/stack5d GREEN; asan/stack5b, axes/stack5, recidentity/stack5 GREEN; test/runrows2 GREEN (eaddd361d). Not a full suite (no ubsan or growth run).

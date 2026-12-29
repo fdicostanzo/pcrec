@@ -17,13 +17,14 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
-## K277 — OPEN (found by lane hunt3, the rule hunt, 2026-12-28; no plan row: a bug, D203) — WRONG ANSWER: a counted run at the end after an optional long lookbehind starts too late on the DFA
+## K277 — FIXED 2026-12-28 (lane k277, 8caddd1df, merged fa4b90774, on main 2026-12-29 with lane/stack5; tests/lookaround/lookbehind_run_start.rxt, tests/lookaround/k277_run_sweep.py, S5848) (found by lane hunt3, the rule hunt, 2026-12-28; no plan row: a bug, D203) — WRONG ANSWER: a counted run at the end after an optional long lookbehind starts too late on the DFA
 
 `(?:(?<=aaa)|)a{1,4}$` on `aaaaa`: pcrec 2..5 by default; libpcre2 10.46 (hunt2's three ways, on the twin with `@`), Python and pcrec's `--engine=vm` 1..5. `(?:(?<=aaa)|)a{1,5}$` on `aaaaaaa`: 3..7, right 2..7. Run by main.
 In NO release: v0.1.0-beta and v0.2.0-beta answer both right (run by main, the pattern read back beside each answer). A regression on main.
 Workaround: `-fno-scan-edge` (run by main) or `-fno-long-lookaround-dfa`; `--engine=vm` and `-fprefilter` are right too, 23 of 27 sets wrong (hunt3, corrected); `-fno-rev-end` gives another wrong start (3..5). Two characters are enough: `(?:(?<=aa)|)a{1,4}\z` on `aaaaa` 2..5, right 1..5; and `$` is not needed: `(?:|(?<=aa))a{2,7}\b` on `aaaaaaaa` 2..8, right 1..8 (hunt3).
-Cause as hunt3 shows it (one condition changed in a scratch copy: 83 of 6,460 aimed patterns wrong before, 0 after): `emit_scan_edge`, src/gen/emit_dfa.c, `if (acc && !facc)`: a full run's own accept is not recorded when the state after it accepts too; on a reverse walk an accept is a distance, and the run's own can be the smaller start. No reviewed fix.
+Cause as hunt3 shows it (one condition changed in a scratch copy: 83 of 6,460 aimed patterns wrong before, 0 after): `emit_scan_edge`, src/gen/emit_dfa.c, `if (acc && !facc)`: a full run's own accept is not recorded when the state after it accepts too; on a reverse walk an accept is a distance, and the run's own can be the smaller start. No reviewed fix when filed.
 The first lead, now set aside: the counted-run edge (src/opt/scanedge.c, its preconditions 1 to 8) on a machine that carries a counting lookbehind, or its reverse twin. Class: a chain of states collapsed although a member differs in something the scan passes over. Lane k277.
+Fixed (docs/dev/lanes/k277_report.md): `acc_next_covers` beside the three record rules answers whether the landing's record leaves nothing for the run's own to add, and `emit_scan_edge` asks it. 968 cases in the new corpus file (272 fail on the old build); the sweep, 87 patterns wrong before, 0 after; 111 artifacts move, none of a pattern committed before; no abi step (D207).
 
 ## K276 — FIXED 2026-12-28 (lane k276, on main with lane/shown6; tests/rungselect/k276_lazy_trail.rxt, tests/vm/need_check.py, S5847) (found by lane hunt2, the rule hunt, 2026-12-28; no plan row: a bug, D203) — FALSE GIVE-UP: a lazy counted loop on the backward walk is stamped one trail entry short
 

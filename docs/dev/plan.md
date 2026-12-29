@@ -40,23 +40,18 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [ENG-ABS-CARET] STATE:started — ENG_UNANCH ABSORBS `^` (the DD-7 absorption half, re-homed under D42.7)
   filed: 2026-09-30 lane parkmeas
-  status (2026-12-26): note (r332) and design rev 3 (r368, r378) ACCEPTED; BUILD GO (D237); LANDED: U-F (r371), RM-1, RM-3 (r380), U-A2 (r382), U-A1 (r383), U-A3 (off, `--harness=one-pass-caret`; r385, r386); only U-F moved a corpus pattern; refiled 2026-09-30 out of [ENG-ABS], D137
-  next: land U-A4 (on by default, merged with main) on the owner's `caret-on-without-check`; D246 dropped the byte-first check. Bar of 2 % met: 83 of 3,587 corpus DFA artifacts (2.3 %) attempt every position; cures K199, K238
+  status (2026-12-29): U-A4 LANDED with lane/stack5: the one-pass search of a pattern with `^` on some branches is on by default (D246, `caret-on-without-check`; `-fno-one-pass-caret`). Before it: U-F, RM-1, RM-3, U-A2, U-A1, U-A3 (r332, r368 to r386; D237)
+  next: no unit of the design is left to land; open: the LATER note below (r336 F20), on its trigger
   refs: docs/design/search_reread.md §5.2; decisions D8 D42 D81 D137 D228 D229 D237; known_issues K199 K238 K249
   LATER (r336 F20): a backward floor nearer than the entry's jump, by the fact "no earlier start is alive when the start state is entered again"; trigger: a timed cell where a false hit in front costs too much.
   WITNESS (2026-12-13, lossread, window 12-13 pin 8ebbb8813, capability@0.4, ratio = pcrec/engine): C6: wild-waf-crs-942360-concat-sqli large vs x5.7 / re2 x3.0 / rust x2.7 (short rust x1.3): one `^(?:json\.)?` arm in an unanchored alternation forces the attempt route, a 522-state DFA started at every position (39.3 instr/B). Suggestion 5, size L, lowest rank (loss mass 2.88, score 1.0). Not scheduled. docs/dev/lanes/lossread_report.md.
   D8 left `^` on ENG_ATTEMPT because the reverse machine has no position-dependent BOT variant; the slow shape is `^` on only SOME branches (`(^a|b)c`). GATE MET (correcting ph3_reassessment_2026-09-28.md #7): [BENCH-1]'s witness exists — cycle 1's wild-waf-crs-942360-concat-sqli (thr 5.41x vs re2-longest, srch 1.53x; RX_DFA_SCAN attempt, prefilter/table/edge none, start_max = subject_length, 8.83 ns/B; cycle1_analysis.md M5) and cycle1_profile.md M5.b measured the upper bound x3.51 (8.42 -> 2.40 ns/B, 48% short of the 1.62 target) at a SUMMED 537,078 B.
   THE SAME POPULATION is [OPT-ATTEMPT-SPLIT]'s (ratified, batch 2 or later, `--tune`-position candidate on size): two constructions for one slow shape — split (one attempt of the original + an ENG_UNANCH built without the anchored branches, up to 2x table bytes) vs absorb (the reverse BOT variant, an engine change) — to be compared on SIZE before either is built. MEASUREMENT NEED (parkmeas_report.md A3): the ATTEMPT-SPLIT precondition census (corpus + capability stamp data: ENG_ATTEMPT with start_max = subject_length, D81's 180/995 not split by start_max), the summed size of the split form over the whole slow-shape population, and any second bench cell with a non-top-level `^`; owner pcrec lane `attemptcensus` (compile-only, no timing, Mac OK) + a bench I-note.
   DECIDES: population ~ the one witness and size >= 1.5x = a `--tune` position for ATTEMPT-SPLIT and this row DECLINED; population > ~2% of DFA artifacts = a panel-eligible split-vs-absorb design. [2026-10-03 bench O-82 A3: still a SINGLE witness — wild-waf-crs-942360-concat-sqli remains the only non-top-level-`^` pattern corpus-wide.] CROSS-LINK (plclean 2026-10-12): shares its single witness with [OPT-ATTEMPT-SPLIT] (now the start-pinned member of [MATCH-SPLIT], step 2 START+FREE) and [OS-4] (absorbed there).
-- [RULE-HUNT] STATE:started — search the optimization rules for wrong answers, rule by rule, then combined
-  filed: 2026-12-27 owner ("Rule hunt: yes", D244)
-  status (2026-12-28): groups 1 to 4 DONE; finds K275, K276 (landed), K277 (in lane/stack5); group 4 found none; the owner ends the hunt (D244, `rule-hunt-next`)
-  next: lane runrows adds the counted-run shapes beside a lookbehind as tests; the row closes when it lands with lane/hunt4
-  refs: D244 D203; known_issues K93 K214 K242 K243 K245 K258 K265; src/core/axes.def; tests/fuzz/fuzz.py; tests/possessify/run_possdiff.sh
 - [WALK-TABLE] STATE:started — the kit's window byte loop reads a table where its test has six compares or more
   filed: 2026-12-26 main, from lane findwhy; owner BUILD GO the same day (D238)
-  status (2026-12-27): the frozen rule says LAND AT 6 (gcc and clang, x86-64 and the Mac, no veto); the kit builds the row (D238's condition met)
-  next: the kit's branch, code critic r397, landing before R-64's wrapper; then captures step 4's own timing
+  status (2026-12-29): LANDED with lane/stack5 (kit R-62, r397): the byte walk reads a stop table at six compares or more (docs/spec/tuning.md §2.65, deny `--memfn=no-byte-table`)
+  next: captures step 4's own timing (it waited for this verdict, D238); the sub-rows below, each on its own trigger
   refs: D238; docs/dev/lanes/findwhy_report.md; memfn/docs/requests.md R-62; captures step 4 ([ENG-TDFA]) switch-on waited for the verdict
   Today's search asks a chain of compares at each byte and gcc joins its step with the caller's; over three compares it costs 1.5 to 2.9 times the plain DFA walk's loop.
   - [WALK-APART] STATE:not-started — the byte loop kept apart from the near-miss step where its test has two or three compares, no table
