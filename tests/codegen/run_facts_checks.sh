@@ -341,6 +341,34 @@ fi
 # a caller macro and no decision. PASS and FAIL are the callout ABI's two
 # constants, the same on every artifact.
 MACHINERY=' TIER_NOTE CHARGE_WORK PRUNE_TOO_SHORT PRUNE_CLAMP_SPAN TRAIL TRAIL_CHECK SET PUSH CUT CALL ITER_INIT PASS FAIL '
+# The window search's WALK MACRO (R-64 U2', walk_vector.md rev 4.1 §0.7 item
+# 12) is a program step, no decision: exempted by its NAME PATTERN read off the
+# raw line before the name is stripped, FUNCTION-LIKE only (the `(` right after
+# the name), never by a hand list (handles are unbounded). A VALUE stamp named
+# like it (`#define RX_MF1_WV 3`) is compared as every stamp is: the control
+# below (S5899 drops the `[(]`).
+WALKMACRO='^#define [A-Z_][A-Z0-9_]*_MF[0-9]+_WV[(]'   # `[(]`: awk -v reads backslashes
+# stamps_of FILE: the emitted file's value stamps, `name<TAB>value`, in order
+stamps_of() {
+    grep -E '^#define (RX_|PCREC_FEATURE_)[A-Za-z0-9_]+' "$1" |
+        awk -v mach="$MACHINERY" -v walk="$WALKMACRO" '{
+            if ($0 ~ walk) next;
+            name = $2; sub(/\(.*/, "", name);
+            short = name; sub(/^RX_/, "", short);
+            if (index(mach, " " short " ")) next;
+            v = $0; sub(/^#define[ \t]+[A-Za-z0-9_]+(\([^)]*\))?[ \t]*/, "", v);
+            print name "\t" v }'
+}
+# THE CONTROL (S5899's net, run every invocation): a value stamp named like the
+# walk macro, with no decisions row, must be KEPT (and so red the compare),
+# and the function-like walk macro beside it must be exempted.
+printf '%s\n' '#define RX_MF1_WV(rx_mf1_s, rx_mf1_n, rx_mf1_c) while (rx_mf1_c < rx_mf1_n) rx_mf1_c++; ' \
+    '#define RX_MF7_WV 3' > "$WORKDIR/walkctl.c"
+if [ "$(stamps_of "$WORKDIR/walkctl.c")" != "$(printf 'RX_MF7_WV\t3')" ]; then
+    bad "[facts-decisions-control] the walk macro's exemption is not by its function-like name pattern alone: a value stamp RX_MF7_WV with no decisions row did not red (decisions != the file's stamps), or the walk macro was compared"
+else
+    ok "[facts-decisions-control] a value stamp named like the walk macro is compared (decisions != the file's stamps); the function-like walk macro is exempted"
+fi
 nstamp=0; dbad=""
 for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all --engine=vm" \
             "compound|^abc|x+\$|" "layout|/user|--part-residual=shared" "callout|a(?C1)b|--features all" \
@@ -363,13 +391,7 @@ for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all 
            grep -qx "$(printf 'FIRSTRUN\t-\theld\tships')"; then
         dbad="$dbad $what: '$pat' no longer ships a held artifact;"
     fi
-    grep -E '^#define (RX_|PCREC_FEATURE_)[A-Za-z0-9_]+' "$WORKDIR/d.c" |
-        awk -v mach="$MACHINERY" '{
-            name = $2; sub(/\(.*/, "", name);
-            short = name; sub(/^RX_/, "", short);
-            if (index(mach, " " short " ")) next;
-            v = $0; sub(/^#define[ \t]+[A-Za-z0-9_]+(\([^)]*\))?[ \t]*/, "", v);
-            print name "\t" v }' > "$WORKDIR/d.want"
+    stamps_of "$WORKDIR/d.c" > "$WORKDIR/d.want"
     sect "$WORKDIR/d.l" decisions | awk -F'\t' '{ n = ""; v = "";
         for (i = 1; i <= NF; i++) { if (substr($i, 1, 6) == "stamp=") n = substr($i, 7);
                                     if (substr($i, 1, 6) == "value=") v = substr($i, 7) }

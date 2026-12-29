@@ -12,6 +12,7 @@ unit	shard	weight_s	weight_source
 --harness=no-poss-ctx-follow	1	374	runner measured
 --harness=no-rev-floor	1	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --tune	1	1981.5	runner measured
+--memfn=no-walk-vector	1	774	ESTIMATE-median-default (local x2 where ESTIMATE)
 --engine -fno-start-set	2	1921.5	runner measured
 --harness=no-premul-table	2	381	runner measured
 --harness=restore=alt	2	387	ESTIMATE-median-default (local x2 where ESTIMATE)

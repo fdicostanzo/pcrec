@@ -14,20 +14,24 @@ mechanisms rule, never a second copy):
       per site whose only change is the stretch replaced by exactly one call
       `<p>_mf<h>_vs<j>(S, C)` (v_shape, moved here verbatim from
       span_vector_identity.py's walk_diff);
-  walk-vector (R-64 unit U2; deny `--memfn=no-walk-vector`): the walk
-      function. At a mover the diff is, per site, the inserted function pair
-      `<H>wv__body` (`static inline __attribute__((always_inline, unused))
-      size_t <H>wv__body(const unsigned char *<H>s, size_t <H>n, size_t
-      <H>c)`, its ONE statement line, `return <H>c;`) and its selector
-      `<H>wv` (always_inline, whose whole body is `return <H>wv__body(<H>s,
-      <H>n, <H>c);`, no level is rendered at U2), and ONE inline find T
-      replaced by the call `<H>c = <H>wv(<H>s, <H>n, <H>c); `, where T IS the
-      body's statement, byte for byte (walk_vector.md §3.4.2: the interior is
-      the chosen search row's find text; S5667 plants a body rendered from
-      another row). wv_shape UNDOES that shape (cuts each pair, puts each
-      body's T back in place of its call) and requires the deny's artifact
-      exactly: one call per site, one pair per call, and any other byte (a
-      stamp line, an extra character) fails.
+  walk-vector (R-64 unit U2', walk_vector.md rev 4.1 §0.2, §6; deny
+      `--memfn=no-walk-vector`): the walk MACRO. At a mover the diff is, per
+      site, exactly ONE inserted line `#define <UP>_MF<h>_WV(<H>s, <H>n,
+      <H>c) T` and ONE use `<UP>_MF<h>_WV(<H>s, <H>n, <H>c) ` in place of T,
+      where `<H>` is the site's own stem `<p>_mf<h>_` (read from the handle;
+      `<UP>` is `<p>` uppercased), T is the macro's body byte for byte,
+      holding no `#`, and T IS the chosen search row's find text
+      (§3.4.2; S5667 plants a body rendered from another row). This LITERAL
+      declared shape IS the check of main's plain-name rule (r414 W13 choice
+      (i)): its consequences A1-A4 (each argument a plain name, the use's
+      list equal to the parameter list, three distinct names, none the
+      body declares) are not separate clauses. S5890 (the arguments in
+      another order) and S5891 (an argument written `(<H>c)`, answers and
+      machine code unchanged) are its witnesses. wv_shape UNDOES the shape
+      (cuts each define line, puts each body T back in place of its use)
+      and requires the deny's artifact exactly: one use per site, one define
+      per use, and any other byte (a stamp line, an extra character, a use
+      not of the literal shape) fails.
 
 THE MAKE-TIER ARM (this file's main, run by tests/memfn/run_simd_floor.sh
 beside C18, `make test-memfn-simdfloor`): over every distinct corpus pattern
@@ -279,47 +283,53 @@ def v_shape(deny, dflt, level=None):
 
 
 
-# ---- THE WALK FUNCTION's shape (walk-vector, R-64 U2) ----------------------
-# Checked by UNDOING the declared shape, never by reading diff hunks (diff may
-# align an inserted function's braces and blank lines with the text around
-# it): every function pair is cut out of the default artifact, each call is
-# replaced by its pair's body statement T, and the result must be the deny's
-# artifact byte for byte. <H> is the site's stem `<p>_mf<h>`.
-# its call in the statement: `<H>c = <H>wv(<H>s, <H>n, <H>c); `
-WVCALL = re.compile(rb"((\w+_mf\d+)_c) = (\2_wv)\(\2_s, \2_n, \1\); ")
-# the inserted pair, whole: `<H>wv__body` (always_inline, unused; its ONE
-# statement T, then `return <H>c;`) and the selector `<H>wv` (always_inline,
-# whose whole body is the call of `__body`), each followed by a blank line
-WV_PAIR = re.compile(
-    rb"static inline __attribute__\(\(always_inline, unused\)\) size_t (\w+_mf\d+)_wv__body"
-    rb"\(const unsigned char \*\1_s, size_t \1_n, size_t \1_c\)\n\{\n    ([^\n]+)\n"
-    rb"    return \1_c;\n\}\n\n"
-    rb"static inline __attribute__\(\(always_inline\)\) size_t \1_wv"
-    rb"\(const unsigned char \*\1_s, size_t \1_n, size_t \1_c\)\n\{\n"
-    rb"    return \1_wv__body\(\1_s, \1_n, \1_c\);\n\}\n\n")
+# ---- THE WALK MACRO's shape (walk-vector, R-64 U2', walk_vector.md §0.2) ----
+# Checked by UNDOING the declared shape, never by reading diff hunks: every
+# define line is cut out of the default artifact, each use is replaced by its
+# define's body T, and the result must be the deny's artifact byte for byte.
+# The stem <H> is `<p>_mf<h>_`, the name `<P>_MF<h>_WV` with <P> = <p>
+# uppercased (checked per match, wv_stem_ok); the parameters and the
+# arguments are spelled as the site's three names, LITERALLY (choice (i)).
+# its use in the statement: `<UP>_MF<h>_WV(<H>s, <H>n, <H>c) ` (never the
+# define line's own head, which reads the same: the lookbehind)
+WVCALL = re.compile(rb"(?<!#define )((\w+)_MF(\d+)_WV)\(((\w+)_mf\3_)s, \4n, \4c\) ")
+# the inserted define line, whole: T is everything after the head, to the
+# newline, and holds no `#` and no newline
+WV_DEF = re.compile(rb"^#define ((\w+)_MF(\d+)_WV)\(((\w+)_mf\3_)s, \4n, \4c\) ([^\n#]*)\n", re.M)
+# any text naming a walk macro (what must be gone once the shape is undone)
+WV_ANY = re.compile(rb"_MF\d+_WV\b")
+
+
+def wv_stem_ok(m):
+    """The name's prefix is the stem's prefix uppercased (`RX_MF1_WV` <->
+    `rx_mf1_`): a use or define of another site's stem is no match."""
+    return m.group(2) == m.group(5).upper()
 
 
 def wv_shape(deny, dflt, level=None):
-    """The default-vs-deny relation at a walk-function mover, in the declared
-    shape (module docstring): (problems, calls, defs), the stems called and
-    the stems whose pair is defined. `level` is unused: U2 renders no level
-    (U3 adds its blocks)."""
+    """The default-vs-deny relation at a walk-macro mover, in the declared
+    shape (module docstring): (problems, calls, defs), the names used and
+    the names defined. `level` is unused: U2' renders no level (U3 adds the
+    function under a vector level)."""
     probs, bodies = [], {}
-    defs = [m.group(1).decode() for m in WV_PAIR.finditer(dflt)]
-    for m in WV_PAIR.finditer(dflt):
-        bodies[m.group(1)] = m.group(2)
-    calls = [m.group(2).decode() for m in WVCALL.finditer(dflt)]
+    dm = [m for m in WV_DEF.finditer(dflt) if wv_stem_ok(m)]
+    defs = [m.group(1).decode() for m in dm]
+    for m in dm:
+        bodies[m.group(1)] = m.group(6)
+    cm = [m for m in WVCALL.finditer(dflt) if wv_stem_ok(m)]
+    calls = [m.group(1).decode() for m in cm]
     if sorted(calls) != sorted(defs) or len(set(calls)) != len(calls):
-        probs.append(f"calls {sorted(calls)} vs definitions {sorted(defs)}: not one call per defined site")
-    undone = WV_PAIR.sub(b"", dflt)
-    undone = WVCALL.sub(lambda m: bodies.get(m.group(2), m.group(0)), undone)
-    if b"_wv" in undone:
-        probs.append("text naming a walk function lies outside the declared pair and call")
+        probs.append(f"uses {sorted(calls)} vs definitions {sorted(defs)}: not one use per defined site")
+    undone = WV_DEF.sub(lambda m: b"" if wv_stem_ok(m) else m.group(0), dflt)
+    undone = WVCALL.sub(lambda m: bodies.get(m.group(1), m.group(0)) if wv_stem_ok(m) else m.group(0),
+                        undone)
+    if WV_ANY.search(undone):
+        probs.append("text naming a walk macro lies outside the declared define line and use")
     if undone != deny:
         dl, ul = deny.split(b"\n"), undone.split(b"\n")
         i = next((k for k in range(min(len(dl), len(ul))) if dl[k] != ul[k]), min(len(dl), len(ul)))
-        probs.append(f"the default with its pairs cut and calls replaced by their bodies is not the "
-                     f"deny's text (line {i + 1}: deny {dl[i][:70] if i < len(dl) else b'END'!r}, "
+        probs.append(f"the default with its define lines cut and uses replaced by their bodies is not "
+                     f"the deny's text (line {i + 1}: deny {dl[i][:70] if i < len(dl) else b'END'!r}, "
                      f"undone {ul[i][:70] if i < len(ul) else b'END'!r})")
     return probs, calls, defs
 
@@ -345,11 +355,13 @@ def calls_in(form, text):
 # ---- THE MAKE-TIER ARM (walk-vector) ---------------------------------------
 # THE FLOORS, per encoding at the default layer over the whole corpus
 # (--every 1, AT the measure; at --every K half of 1/K of it, a sample's own
-# margin): MEASURED by lane r64u2 on its tip build (gcc-16, 6297 byte / 6371
-# utf8 compiled corpus patterns: 407 / 120 movers, every one in the declared
-# shape; the same counts as tests/axes/memfn_arm.py's walk-vector DIFFER
-# cells and emit_sweep's one-binary arm). A move is a re-pin with its reason.
-FLOORS = {("walk-vector", "byte"): 407, ("walk-vector", "utf8"): 120}
+# margin): MEASURED by lane r64u2p on its tip build (gcc-16, the walk macro;
+# base 1c85db268's corpus, 6739 byte / 6813 utf8 compiled patterns: 411 / 122
+# movers, every one in the declared shape; the same counts as
+# tests/axes/memfn_arm.py's walk-vector DIFFER cells and emit_sweep's
+# one-binary arm). Lane r64u2's 407 / 120 were the same slot over its own,
+# smaller corpus (6297 / 6371). A move is a re-pin with its reason.
+FLOORS = {("walk-vector", "byte"): 411, ("walk-vector", "utf8"): 122}
 ENCS = {"byte": [], "utf8": ["-e", "utf8"]}
 # THE WITNESSES, each compiled at every --list-cpu-targets target row: the
 # pattern, its flags, and a substring its body's statement must hold (the
@@ -405,7 +417,7 @@ def main():
     ap.add_argument("--target", default="",
                     help="run the corpus cells at this -fmemfn-simd target too (a lane's movers "
                          "census; the floors are the default layer's and stand, the walk "
-                         "function renders no level at U2)")
+                         "macro renders no level at U2')")
     args = ap.parse_args()
     sys.path.insert(0, os.path.join(args.root, "scripts"))
     import emit_sweep as es
@@ -442,10 +454,11 @@ def main():
             wcells += 1
             flags = fl + ["-fmemfn-simd=" + t]
             ok, mv, probs, wtxt = check_one(es, args.pcrec, args.form, pat.encode(), flags, args.timeout)
-            body = re.search(rb"_wv__body\([^\n]*\)\n\{\n    ([^\n]*)\n", wtxt or b"")
+            body = WV_DEF.search(wtxt or b"")
+            body = body if body and wv_stem_ok(body) else None
             if not ok or not mv:
                 probs.append("the witness does not move (compiled %s)" % ok)
-            elif not body or holds.encode() not in body.group(1):
+            elif not body or holds.encode() not in body.group(6):
                 probs.append(f"its body does not hold {holds!r} ({what})")
             if probs:
                 fails += [f"[wrap-shape-witness] {pat} at {t} ({what}): {pr}" for pr in probs]
@@ -453,7 +466,7 @@ def main():
                 passed += 1
     # the witness cells ran, all of them (r411 CHECKERS-2): an emptied or cut
     # WITNESSES list must not read as a clean pass. The literal 4 is the
-    # list's size at U2, written by hand.
+    # list's size at U2 (kept at U2'), written by hand.
     print(f"wrap shape witnesses: {wcells} cells ({len(WITNESSES)} witnesses x {len(tg)} targets)")
     if len(WITNESSES) < 4 or wcells != len(WITNESSES) * len(tg):
         fails.append(f"[wrap-shape-witness-count] {wcells} witness cells ran, "

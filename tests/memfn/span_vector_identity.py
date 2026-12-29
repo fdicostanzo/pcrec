@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """tests/memfn/span_vector_identity.py -- THE WRAP IDENTITY GATE, per form: the
 vector span's (R-47 unit U2, docs/design/memfn/block_span.md rev 4.2 §10.2
-G-4; `--form span-vector`, the default) and the walk function's (R-64 unit
-U2, docs/design/memfn/walk_vector.md §6; `--form walk-vector`, deny
-`--memfn=no-walk-vector`, no level layer and no seed cell at U2). What
-follows is said of V; for the walk form read its deny, its call `<H>c =
-<H>wv(<H>s, <H>n, <H>c); ` and its function pair. The declared shapes of
+G-4; `--form span-vector`, the default) and the walk macro's (R-64 unit
+U2', docs/design/memfn/walk_vector.md rev 4.1 §6; `--form walk-vector`, deny
+`--memfn=no-walk-vector`, no level layer and no seed cell at U2'). What
+follows is said of V; for the walk form read its deny, its use
+`<UP>_MF<h>_WV(<H>s, <H>n, <H>c) ` and its one define line. The declared shapes of
 arm (3) are tests/memfn/wrap_shape_check.py's, which also runs that arm at
 make tier (same binary, no reference). `--also-deny W,..` denies later
 wrapping forms on the SUBJECT's arms, so V's gate can run against a parent
-built before the walk function (`--also-deny walk-vector`).
+built before the walk macro (`--also-deny walk-vector`).
 
 WHAT IT CHECKS. The deny `--memfn=no-span-vector` restores the bytes of the
 build before the vector span, at every layer: each artifact the U2 binary
@@ -106,7 +106,7 @@ MASK_NAMES = [n for n, _ in MASK] + [M9[0]]
 
 # THE DECLARED SHAPES (the default-vs-deny diff at a mover, arm (3)) are
 # tests/memfn/wrap_shape_check.py's, per form: V's BLOCK family shapes, its
-# Level, and the walk function's (walk_vector.md §6 U2: one checker, a
+# Level, and the walk macro's (walk_vector.md §6 U2': one checker, a
 # declared shape per form; its make-tier arm runs from run_simd_floor.sh).
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wrap_shape_check import BLOCK, Level, FORMS, shape_diff, calls_in  # noqa: E402
@@ -121,7 +121,7 @@ STREAMS = {"c-default": None, "c-vm": "vm"}
 # THE FORM under test (--form; FORMS in wrap_shape_check.py): its deny word,
 # and the other forms' deny words the SUBJECT takes on both arms (--also-deny:
 # a reference that predates a later wrapping form, e.g. the vector span's
-# gate run against a parent built before the walk function, compares the
+# gate run against a parent built before the walk macro, compares the
 # subject with that later form denied too).
 FORM = {"name": "span-vector", "also": []}
 
@@ -142,10 +142,11 @@ def deny_flags(with_form):
 FLOORS_BY_FORM = {
     "span-vector": {("c-default", "byte"): 28, ("c-default", "utf8"): 20,
                     ("c-vm", "byte"): 0, ("c-vm", "utf8"): 0, ("seed4095", "byte"): 31},
-    # R-64 U2 (lane r64u2): the walk function's movers against the merge base
-    # 794c3c778, every corpus walk site of B-walk and B-walk-table, MEASURED
-    # at every layer (the same counts as memfn_arm.py's DIFFER cells); c-vm none
-    "walk-vector": {("c-default", "byte"): 407, ("c-default", "utf8"): 120,
+    # R-64 U2' (lane r64u2p): the walk macro's movers against the base
+    # 1c85db268, every corpus walk site of B-walk and B-walk-table, MEASURED
+    # (the same counts as memfn_arm.py's DIFFER cells and emit_sweep's arm;
+    # U2's 407 / 120 were its own tree's corpus); c-vm none
+    "walk-vector": {("c-default", "byte"): 411, ("c-default", "utf8"): 122,
                     ("c-vm", "byte"): 0, ("c-vm", "utf8"): 0},
 }
 FLOORS = FLOORS_BY_FORM["span-vector"]
@@ -285,7 +286,7 @@ def main():
     global FLOORS
     FLOORS = FLOORS_BY_FORM[args.form]
     if args.form != "span-vector":
-        # the walk function renders no level at U2 (walk_vector.md §9.2) and
+        # the walk macro renders no level at U2' (walk_vector.md §9.2) and
         # has no seed cell: the corpus at every layer is its population
         LEVEL_LAYERS.clear()
         args.cells = ",".join(c for c in args.cells.split(",") if c != "seed4095")

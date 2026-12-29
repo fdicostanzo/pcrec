@@ -433,12 +433,13 @@ gensc() { # gensc <name> <pattern> [extra pcrec args...] -> <name>.body
         || { bad "$name: pcrec produced no self-contained output for '$pat'"; return 1; }
     body "$WORKDIR/$name.sc" rx_search "$WORKDIR/$name.body" \
         || { bad "$name: could not extract the rx_search engine body"; return 1; }
-    # [MEMFN] R-64 U2: a window search's byte walk is a call of its walk
-    # function, whose body (`rx_mf<h>_wv__body`, at file scope) holds the
-    # walk's test; it is engine text, so it joins the extracted body (else
-    # `[^aA]` and `[^A]` read alike: their only difference is that test).
-    awk '/^static inline __attribute__\(\(always_inline, unused\)\) size_t rx_mf[0-9]+_wv__body\(/ { inside = 1 }
-         inside { print } inside && /^\}/ { inside = 0 }' "$WORKDIR/$name.sc" >> "$WORKDIR/$name.body"
+    # [MEMFN] R-64 U2': a window search's byte walk is the use of its walk
+    # macro, whose define line (`#define RX_MF<h>_WV(..) T`, at file scope)
+    # holds the walk's test; it is engine text, so it joins the extracted
+    # body (else `[^aA]` and `[^A]` read alike: their only difference is that
+    # test). The FIRST such line (walk_vector.md rev 4.1 §0.7 item 7, r414
+    # N1: at U3 a vector-level artifact also holds the redefinition).
+    awk '/^#define RX_MF[0-9]+_WV\(/ { print; exit }' "$WORKDIR/$name.sc" >> "$WORKDIR/$name.body"
 }
 
 if gensc foldi 'aBc' -i && gensc foldx '[aA][bB][cC]'; then

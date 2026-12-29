@@ -1014,17 +1014,28 @@ static uint32_t offer_at(const g2w_site *x, const g2w_dec *d, int alt, int off)
     return offer_of(x, d, alt, off, &tn_meet);
 }
 
-/* The walk function's body in the file-scope text (R-64 U2, `<H>wv__body`):
-   from its head to its closing brace (the first "\n}\n"), NULL where none is
-   written; its length in *len. A token search over it is bounded to the body,
-   so a later file-scope function's loop is never counted as the walk's (r411
-   CHECKS-6). */
+/* The walk macro's define line in the file-scope text (R-64 U2',
+   walk_vector.md rev 4.1 §0.7 item 6: `#define <UP>_MF<h>_WV(S, N, C) T`):
+   the FIRST such line, from `#define` to its newline (at U3 an ON artifact
+   holds a second, the redefinition, r414 N1), NULL where none is written;
+   its length in *len. A token search over it is bounded to that one line,
+   so a later file-scope function's loop is never counted as the walk's
+   (r411 CHECKS-6). */
 static const char *wv_body(const char *ft, size_t *len)
 {
-    const char *p = strstr(ft, "_wv__body(");
-    const char *e = p ? strstr(p, "\n}\n") : NULL;
-    *len = p ? (e ? (size_t)(e - p) : strlen(p)) : 0;
-    return p;
+    for (const char *p = strstr(ft, "#define "); p; p = strstr(p + 1, "\n#define ")) {
+        const char *l = *p == '\n' ? p + 1 : p;
+        const char *e = strchr(l, '\n');
+        size_t n = e ? (size_t)(e - l) : strlen(l);
+        const char *w = strstr(l, "_WV(");
+        const char *m = strstr(l, "_MF");
+        if (w && (size_t)(w - l) < n && m && m < w) {
+            *len = n;
+            return l;
+        }
+    }
+    *len = 0;
+    return NULL;
 }
 
 /* Whether `needle` occurs in the n bytes at p. */
@@ -1112,8 +1123,8 @@ static void frame_classes(int id, const g2w_site *x, const g2w_dec *d, const mf_
     {
         long wl;
         const char *tb = strstr(ft, "_st[256] = {");
-        /* the own cursor sits in the statement, or (R-64 U2) in the walk
-           function's body at file scope, which wraps the find */
+        /* the own cursor sits in the statement, or (R-64 U2') in the walk
+           macro's define line at file scope, which the statement names */
         size_t wvl;
         const char *wvb = wv_body(ft, &wvl);
         int tab = tb != NULL, cur = strstr(t, "_k = ") || span_has(wvb, wvl, "_k = ");
@@ -1147,15 +1158,16 @@ static void frame_classes(int id, const g2w_site *x, const g2w_dec *d, const mf_
             else wt_keep[kb]++;
         }
     }
-    /* no file-scope walk function reads an offered table, whatever the
-       position (r411 SLOT-1; G2's hosts declare their tables at file scope,
-       so a compile cannot see this) */
+    /* no file-scope walk macro reads an offered table, whatever the
+       position (r411 SLOT-1, kept for walk_vector.md §0.5's layer-free
+       reason: under a vector level the step is a file-scope function; at
+       U2' a macro expands in scope, so a compile cannot see this) */
     {
         size_t wvl;
         const char *wvb = wv_body(ft, &wvl);
         char nm[48];
         snprintf(nm, sizeof nm, "g2w_t%d_", id);
-        if (span_has(wvb, wvl, nm)) fail(id, "walk function", "its body at file scope reads an offered table");
+        if (span_has(wvb, wvl, nm)) fail(id, "walk macro", "its body at file scope reads an offered table");
     }
     /* THE table_name POPULATION (R2): by OFFSET, through the ref G2 offered
        there; OWN never reads a marker; TABLE is read where the text member-
@@ -1227,10 +1239,10 @@ static void frame_classes(int id, const g2w_site *x, const g2w_dec *d, const mf_
             /* the scope rule (r411 SLOT-1): a host may declare its offered
                table inside the matcher (pcrec does), so a walk over one is
                read in the statement, never hoisted into a file-scope
-               function (walk-fn declines an offered stop); counted by af_walk,
+               step (walk-fn declines an offered stop); counted by af_walk,
                whose floor run_g2_win.sh holds */
             if (!marker_read(id, sref, t, ""))
-                fail(id, "walk function", "B-walk's offered stop table is read only at file scope");
+                fail(id, "walk macro", "B-walk's offered stop table is read only at file scope");
             af_walk++;
         } else {
             int inplan = 0;
@@ -2118,8 +2130,9 @@ int main(int argc, char **argv)
             ef_n++;
             ef_libc += strstr(t, "memchr(") != NULL;
             ef_hors += strstr(ft, "_sh[256]") != NULL;
-            /* the walk: since R-64 U2 its loop is the walk function's
-               body at file scope (`<H>wv__body`), the statement its call */
+            /* the walk: since R-64 U2' its loop is the walk macro's body
+               at file scope (`#define <UP>_MF<h>_WV(..) T`), the statement
+               its use */
             {
                 size_t wvl;
                 const char *wvb = wv_body(ft, &wvl);
@@ -2210,7 +2223,9 @@ int main(int argc, char **argv)
            unsigned char rx_ofs_k0[256]`), so file-scope kit text that names
            one does not compile (r411 SLOT-1, R-1's witness: a walk function
            hoisted over an offered stop table is an undeclared identifier
-           here). A FUNC site's function is the kit's, at file scope, and
+           here; at U2' the walk is a macro, which expands in scope, so this
+           compile witness reds only under a vector level, U3's G2 legs,
+           walk_vector.md §0.5). A FUNC site's function is the kit's, at file scope, and
            reads them there, as before. */
         buf tdecl = { 0 };
         int tlocal = s.form == MF_FORM_STMT;
