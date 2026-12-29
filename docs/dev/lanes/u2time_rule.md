@@ -1,6 +1,6 @@
 # u2time: the rule for the wrapper's timing (R-64 U2), written before any program is timed
 
-STATUS: DRAFT (lane u2time, 2026-12-29). The KIT MANAGER freezes it: the freeze edits this line to `STATUS: FROZEN <date> <by>`,
+STATUS: FROZEN 2026-12-29 kit manager (memfn kit session, after reading lane u2time's draft; every open choice settled as recommended, below). Before the freeze:
 settles the open choices at the end, and re-pins `SHA=` in `tests/memfn/timing/u2time_job.sh` to the freeze commit. The job's
 `--dry-run` refuses a rule that is not FROZEN.
 
@@ -130,3 +130,9 @@ in life; -O0 (EMIT-2: not a timed regime).
 10. **`vector-loop-r62-inside`.** The census lists the `tab` movers (machine code moved inside the function). *Recommend:* this
     run times them under this rule like every mover; re-timing them by R-62's worst-cell marks (loopmend's C and D) is main's
     separate step before landing, read from the same `result.tsv` (no new run).
+
+## Settled at the freeze (kit manager, 2026-12-29)
+
+Every open choice above is settled AS RECOMMENDED, with no change to any mark:
+1. 35 rounds. 2. Mark 2's mean is the geometric mean per text over the cell's machine-code movers, at most 1.00; the null does not loosen it (a HOLD at 1.002 goes to main with its list). 3. Short calls: band + 5 cycles (x86), band + 2 ns (Mac). 4. All four x86 cells decide; a vectorized mover is judged by the same marks, and its gain is reported apart from the scalar group, never pooled (D210; main's EMIT-1 ruling). 5. The committed 606 rows plus the box's bench patterns. 6. The object-wide vectorized test (NEW's SIMD-compare count over OLD's), named in every census row as a PROXY for "the timed loop was vectorized": only the walk text differs between OLD and NEW, so the difference is the walk's. 7. One answer per (pattern, text) across every program on the box. 8. VOID: one more run; VOID again goes to main. 9. Patterns without made texts: natural texts and `short` only, their count printed. 10. The `tab` movers are timed here; R-62's worst-cell re-read is main's step, from the same result.tsv.
+The -O3 row is in by name (EMIT-1), with the vectorized column per compiler and level.
