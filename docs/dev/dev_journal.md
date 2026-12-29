@@ -30205,3 +30205,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 21:46 mech/stack5c shard 43 RED: S81 UNDETECTED. No product fault: its witness `(?m)^a|b` goes to the one-pass `^` search by default now, the plant sits in the attempt scan. Re-aimed under -fno-one-pass-caret with a reach probe (it had none, so the flip's probe sweep could not see it; 94 rows planting in emit_dfa.c have none: the rest of this run tells which others moved). Sent alone as mechrows/stack5d. The whole run goes on: 45 of 121 green, 1 red.
 - 22:00 CLOUD GREEN: mechrows/stack5d, S81 is DETECTED again (stack5 now 3b9166b12). mech/stack5c goes on; any further row the `^` flip moved is re-aimed the same way and re-run alone.
 - 22:54 OWNER: "stray-mac-file: delete file." Passed to the kit, for that one file, after a look at its content.
+- 22:54 KIT: the stray file on the Mac is deleted (still 5 bytes, "DONE", untracked, when it looked).
