@@ -75,7 +75,14 @@ test-rxtsource before it; 5dacd21d1 after them changes only how a scope is hande
 at 5dacd21d1 (and at 29d084f57, the same numbers). On the way the suites caught: four population pins, the start readers' census, the raw-record list, rule L4 on scopes, three numbered enumerators.
 
 ## Cloud runs
-The last act, by name `tagt1`; their lines are added in the commit after the one they test.
+All at ea194ac93, the last commit but this line's own; no verdict was waited for. `git ls-remote origin 'refs/heads/cloud/main/*/tagt1*'`:
+```
+ea194ac936f0488af2d452f04496cd1747d9270c refs/heads/cloud/main/test/tagt1
+ea194ac936f0488af2d452f04496cd1747d9270c refs/heads/cloud/main/recidentity/tagt1
+ea194ac936f0488af2d452f04496cd1747d9270c refs/heads/cloud/main/asan/tagt1
+ea194ac936f0488af2d452f04496cd1747d9270c refs/heads/cloud/main/ubsan/tagt1
+ea194ac936f0488af2d452f04496cd1747d9270c refs/heads/cloud/main/mechrows/tagt1.rows.S5850_S5851_ .. _S5872   (all 23 ids in the name)
+```
 
 ## STATE AT HANDOFF
 STATE: done, all seven steps. Branch lane/tagt1. Last ruling applied: R-1 (all five conditions). OWED: none.
