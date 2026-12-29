@@ -3381,6 +3381,9 @@ typedef struct {
     uint8_t mark;       /* a `CaseMark`; readers switch on `(CaseMark)st->mark` */
     uint8_t role;       /* an N_CHK's `ChkRole`; zero on every other kind */
     int     chk;
+    int     opens;      /* on an N_EPS of a finish's NFA: 1 + the loop head whose
+                         * body it enters without passing the head (`X+` over one
+                         * body); 0 on every other state */
     int     capmark;    /* an N_MARK's mark: 2 * the group's place among the
                          * tracked ones, + 1 for its close; zero elsewhere */
     /* [UCP] U3 an island machine's NON-ASCII set: the code points an
@@ -4147,6 +4150,7 @@ typedef struct PcrecOrigins {
     int        nrec;
     const int *chain;       /* chain k: chain[2k] its parent, chain[2k+1] the mark
                              * crossed last; chain 0 is the empty one */
+    int        nchain;
     uint8_t   *entered;     /* by state: PCREC_FIN_* */
     /* the state a walk starts in and that start's record, by the byte before
      * it: [0] none, [1 + atom]. Row 1 is the retry after an empty match, which

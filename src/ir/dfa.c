@@ -1311,7 +1311,8 @@ static inline int lctx_parent(IdTab *t, int ctx)
  * that body (the walk moves into the new body); kept by the redirect (the
  * head popped lies in the next body down, or is its head); kept by a
  * deferred branch, which resumes one edge with the context that edge's
- * source held. An open loop below the top is in no body above its own, so
+ * source held. ([ENG-TDFA] A finish's `X+` has one more edge into a body: it
+ * opens the loop as the head's own does, `NState.opens`.) An open loop below the top is in no body above its own, so
  * it cannot be arrived at without first arriving at the heads above it,
  * each of which pops itself.
  *
@@ -2969,6 +2970,8 @@ void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod,
                 if (cl->prune) { cl->ks->n = 0; *walked += steps; return; }
                 break;
             case N_EPS:
+                if (mk && st->opens && cl->lcyc[st->opens - 1])
+                    ctx = lctx_intern(cl->ctxs, ctx, st->opens - 1);
                 s = st->t1;
                 continue;
             case N_MARK:
@@ -4372,6 +4375,7 @@ static void origins_build(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m, const Mach *
     o->off = sc->recs.off;
     o->nrec = sc->recs.n;
     o->chain = sc->chains.pool;
+    o->nchain = sc->chains.n;
 }
 
 /* Priority subset construction over `nfa`, rooted at `root` — `nfa->start`

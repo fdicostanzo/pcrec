@@ -251,8 +251,15 @@ static Frag frag_single(NB *b, NKind k)
     return f;
 }
 
-/* X* : split(preferred: body | exit); body loops back to split */
-static Frag frag_star(NB *b, const Ast *sub, bool greedy)
+/* X* : split(preferred: body | exit); body loops back to split.
+ *
+ * [ENG-TDFA] `once` (a finish's NFA only): X+ over ONE body. The walk enters
+ * the body first, through an epsilon that OPENS the loop (`NState.opens`), so
+ * an empty first pass ends the loop as any empty pass does. That is PCRE2's
+ * rule for the last required pass (src/gen/emit_vm.c has the VM's). X then X*
+ * accepts the same text but goes on after such a pass, and its groups differ:
+ * in `(?:()|a)+?b` on "ab" the empty branch would keep the group. */
+static Frag frag_star(NB *b, const Ast *sub, bool greedy, bool once)
 {
     int s = nst(b, N_SPLIT);
     Frag body = compile_ast(b, sub);
@@ -267,6 +274,11 @@ static Frag frag_star(NB *b, const Ast *sub, bool greedy)
     } else {
         nfa->st[s].t2 = body.start;
         patch_push(b, &f.out, s * 2);
+    }
+    if (once) {
+        f.start = nst(b, N_EPS);
+        nfa->st[f.start].opens = s + 1;
+        nfa->st[f.start].t1 = body.start;
     }
     return f;
 }
@@ -661,7 +673,7 @@ static Frag frag_row(NB *b, const Ast *a)
             unsigned char all[32];
             memset(all, 0xff, sizeof all);
             Ast *any = pcrec_ast_class_from_bits(b->cx, all, false);
-            return frag_star(b, any, true);
+            return frag_star(b, any, true, false);
         }
     case KTEXT_OWN:
         break;
@@ -781,13 +793,15 @@ static PCREC_OWN_FRAME Frag nfa_rep(NB *b, const Ast *a)
     }
     if (rmin == 0 && rmax == 0) return frag_single(b, N_EPS);
 
+    /* a finish's unlimited repeat: the last required pass is the loop's first */
+    const bool once = b->lower->marks && rmax < 0 && rmin > 0;
     Frag f = { -1, {0} };
-    for (int i = 0; i < rmin; i++) {
+    for (int i = 0; i < rmin - once; i++) {
         Frag c = compile_ast(b, a->l);
         f = (f.start < 0) ? c : frag_cat2(b, f, c);
     }
     if (rmax < 0) {
-        Frag s = frag_star(b, a->l, a->u.rep.greedy);
+        Frag s = frag_star(b, a->l, a->u.rep.greedy, once);
         f = (f.start < 0) ? s : frag_cat2(b, f, s);
     } else {
         /* X{m,n} tail is NESTED — (X(X(X)?)?)? — NOT chained optionals.

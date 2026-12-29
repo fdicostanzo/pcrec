@@ -1,0 +1,155 @@
+"""tests/captures/finish_check.py -- [ENG-TDFA] the finish of a pattern's moving groups, walked against libpcre2.
+
+pcrec builds a finish on request (`build/pcrec-harness --harness=finish-listing`, src/opt/mark_finish.c) and writes it as
+text. For each pattern of a population this script takes that text and nothing else of pcrec, walks every match and every
+retry after an empty match with it (finish_replay.c, three walks), and compares every group with libpcre2's.
+
+usage: finish_check.py HARNESS WORKDIR [-j N] [--shown FILE] POPULATION[:SEED:N] ...
+  POPULATION is a generator of finish_pops.py (named, shapes, family, page, anchored, utf8), or with --evidence DIR one of
+  that directory's pops.py too (big, cases, pop, pieces).
+Each population states its REACH (REACH below): what its matches must have met, red at zero. `named` and `declined` also
+state, pattern by pattern, whether there IS a finish; elsewhere a decline is counted under its reason."""
+import argparse
+import ctypes as C
+import itertools
+import os
+import subprocess
+import sys
+from multiprocessing import Pool
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import finish_pops
+
+COUNTS = ('match', 'retry', 'bad', 'bad_reg', 'bad_fast', 'bad_retry', 'gave_up', 'set', 'loop', 'shift', 'copy', 'view',
+          'nl', 'early', 'ctx')
+WALK = ('origins', 'registers', 'as it will run')
+ALWAYS = ('match', 'set')
+REACH = {'named': 'retry loop shift copy view nl early ctx', 'family': 'retry loop shift copy early',
+         'page': 'retry loop early', 'anchored': 'retry loop copy view nl early ctx', 'utf8': 'retry loop view early'}
+ENV = {}
+
+
+def listing(pat, flags, utf8):
+    """-> (text of the listing, None) or (None, why there is none)"""
+    p = pat if not flags else b'(?' + flags.encode() + b')' + pat
+    out = os.path.join(ENV['work'], 'o%d.c' % os.getpid())
+    cmd = [ENV['harness'], '--features', 'all', '--harness=finish-listing', '--warn-emit-bytes=0', '-p', 'rx', '-o', out,
+           *(['-e', 'utf8'] if utf8 else []), '--pattern', p]
+    try:
+        r = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=ENV['wall'])
+    except subprocess.TimeoutExpired:
+        return None, 'TIMEOUT pcrec'
+    t = r.stderr.decode('latin-1')
+    i = t.rfind('finish-listing begin')
+    j = t.rfind('finish-listing declined ')
+    if i > j:
+        k = t.find('finish-listing end', i)
+        return (t[t.index('\n', i) + 1:k], None) if k > 0 else (None, 'BROKEN listing')
+    if j >= 0:
+        return None, 'declined: ' + t[j + 24:].split('\n')[0]
+    if r.returncode < 0:
+        return None, 'CRASH signal %d' % -r.returncode
+    if 'internal error' in t:
+        return None, 'INTERNAL ' + t.strip().split('\n')[-1][:120]
+    return None, 'refused: ' + (t.strip().split('\n')[-1][:70] if r.returncode else 'no listing')
+
+
+def one(job):
+    name, flags, pat, utf8, subs = job
+    text, why = listing(pat, flags, utf8)
+    if text is None:
+        return name, flags, pat, why, None
+    cnt, w, wg = (C.c_long * len(COUNTS))(), (C.c_long * 8)(), (C.c_long * 2000)()
+    opt = (0x8 if 'i' in flags else 0) | (0x20 if 's' in flags else 0) | (0x80 if 'x' in flags else 0) | \
+          (0x400 if 'm' in flags else 0) | (0x80000 if utf8 else 0) | (0x20000 if 'u' in flags else 0)
+    ln = (C.c_uint32 * max(1, len(subs)))(*map(len, subs))
+    lib = C.CDLL(ENV['so'])
+    rc = lib.check(pat, C.c_size_t(len(pat)), opt, C.create_string_buffer(text.encode()), b''.join(subs), ln, len(subs),
+                   C.c_size_t(ENV['every']), C.c_uint32(ENV['limit']), cnt, w, wg)
+    if rc:
+        return name, flags, pat, ('BROKEN listing, line %d' % (-1000 - rc) if rc <= -1000 else 'BROKEN group count' if rc == -999
+                             else 'libpcre2 refuses it (%d)' % rc), None
+    d = dict(zip(COUNTS, cnt))
+    head = text[text.index('shape'):].split('\n')[0].split()
+    d['raw'] = sum(x.startswith('state ') for x in text.split('\n'))
+    d['marks'] = int(head[6])
+    r = [x for x in text.split('\n') if x.startswith('registers ')]
+    d['states'], d['regs'] = map(int, r[0].split()[1:3]) if r else (0, 0)
+    if w[0] >= 0:
+        g = lambda o: ' '.join('%d..%d' % (wg[o + 2 * i], wg[o + 2 * i + 1]) if wg[o + 2 * i] >= 0 else '-'
+                               for i in range(pat.count(b'(') + 1) if wg[o + 2 * i] or wg[o + 2 * i + 1])
+        d['wrong'] = '%r S=%d E=%d%s, walk by %s (rc %d): libpcre2 %s, the finish %s' % (
+            subs[w[0]][:80], w[1], w[2], ' retry' if w[3] else '', WALK[w[4]], w[5], g(0), g(1000))
+    return name, flags, pat, None, d
+
+
+def settle(env):
+    ENV.update(env)      # in each worker
+
+
+def results(pool, gen):
+    """in order, a batch at a time: a population's subjects do not all have to be in memory"""
+    while batch := list(itertools.islice(gen, 256)):
+        yield from pool.imap(one, batch, 1)
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument('harness'), a.add_argument('work'), a.add_argument('pops', nargs='+')
+    a.add_argument('-j', type=int, default=4), a.add_argument('--evidence'), a.add_argument('-v', action='store_true')
+    a.add_argument('--every', type=int, default=24), a.add_argument('--limit', type=int, default=300000)
+    a.add_argument('--wall', type=float, default=60)
+    a = a.parse_args()
+    ENV.update(harness=a.harness, work=a.work, every=a.every, limit=a.limit, wall=a.wall, so=os.path.join(a.work, 'finish_replay.so'))
+    subprocess.run([os.environ.get('CC', 'gcc'), '-O2', '-shared', '-fPIC', '-Wall', '-o', ENV['so'], HERE + '/finish_replay.c']
+                   + os.environ.get('PCRE2_CFLAGS', '').split() + (os.environ.get('PCRE2_LIBS') or '-lpcre2-8').split(), check=True)
+    extra = None
+    if a.evidence:
+        sys.path.insert(0, os.path.abspath(a.evidence))
+        import pops as extra
+    red = 0
+    with Pool(a.j, settle, (dict(ENV),)) as pool:
+        for spec in a.pops:
+            pop, seed, n = (spec.split(':') + ['1', '0'])[:3]
+            gen = finish_pops.get(pop, int(seed), int(n)) or (extra and extra.get(pop, int(seed), int(n)))
+            want = finish_pops.expect(pop)
+            tot, why, np, nw = dict.fromkeys(COUNTS, 0), {}, 0, 0
+            big = (0, 0, 0)
+            for name, flags, pat, no, d in results(pool, gen):
+                np += 1
+                bad = None
+                if no:
+                    why[no] = why.get(no, 0) + 1
+                    if no.split()[0] in ('BROKEN', 'CRASH', 'INTERNAL', 'TIMEOUT'):
+                        bad = no
+                    if want is not None and want[name] not in no:
+                        bad = 'no finish, expected %r: %s' % (want[name] or 'one', no)
+                else:
+                    if want is not None and want[name]:
+                        bad = 'a finish where %r declines it' % want[name]
+                    for k in COUNTS:
+                        tot[k] += d[k]
+                    big = max(big, (d['raw'], d['states'], d['regs']))
+                    bad = bad or d.get('wrong')
+                    if a.v:
+                        print(name[:70], flags or '-', ' '.join('%s=%d' % (k, v) for k, v in d.items() if k != 'wrong'), sep='\t')
+                if bad:
+                    nw += 1
+                    if nw <= 8:
+                        print('WRONG', name[:60], pat.decode('utf8', 'backslashreplace'), flags or '-', bad, sep='\t')
+            miss = [k for k in ALWAYS + tuple(REACH.get(pop, '').split()) if not tot[k] and pop != 'declined']
+            print('%s: patterns %d, no finish %d, WRONG %d; matches %d, retries %d, groups set %d, libpcre2 gave up %d'
+                  % (spec, np, sum(why.values()), nw, tot['match'], tot['retry'], tot['set'], tot['gave_up']))
+            print('  reached: ' + ' '.join('%s=%d' % (k, tot[k]) for k in COUNTS[8:]) + '; largest: states %d, merged %d, registers %d' % big)
+            for k, v in sorted(why.items(), key=lambda x: -x[1])[:12]:
+                print('  no finish %d: %s' % (v, k))
+            if miss:
+                print('RED: %s never reached: %s' % (spec, ' '.join(miss)))
+            sys.stdout.flush()
+            red |= bool(nw or miss)
+    print('finish_check: %s' % ('FAIL' if red else 'PASS'))
+    return red
+
+
+if __name__ == '__main__':
+    sys.exit(main())

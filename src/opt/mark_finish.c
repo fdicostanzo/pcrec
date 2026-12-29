@@ -133,14 +133,100 @@ void pcrec_mark_finish_build(Ctx *cx, Ast *root, PcrecMarkFinish *f)
 
 /* ---- the listing ---- */
 
+/* THE LISTING is the finish as text, one record a line on standard error, all
+ * numbers but the keyword and complete: tests/captures/finish_replay.c walks a
+ * match with it and nothing else. `finish-listing begin` and `end` bound it, or
+ * one `finish-listing declined` line says why there is none. An attempt that
+ * the compile gives up prints its own: the last one stands.
+ *
+ *   shape    classes, atoms, 1 if the last newline has a step of its own, the
+ *            newline's class, groups, marks, states
+ *   class    the class of each byte; atom: the context atom of each class
+ *   group    g, then: 0 (never set) | 1 and its two ends, each 1 k (S + k) or
+ *            2 k (E - k) | 2 and its place among the moving groups
+ *   start    family (1: the retry after an empty match), 0 or 1 + the atom of
+ *            the byte before S, state, record
+ *   chain    its number, its parent, its last mark (2 * place, + 1 the close)
+ *   state    its number, how a walk enters it (PCREC_FIN_*), then for each view
+ *            its entries and whether it accepts
+ *   step     state, cell (the class, or the class count for the last newline),
+ *            target, record, and the entries of the source view the byte moves
+ *   record   its number and its cells (PcrecOrigins) */
+static void list_group(int g, const PfGroupOffset *o, int place)
+{
+    switch ((PfGoValue)o->value) {
+    case PF_GV_DEAD:
+        fprintf(stderr, "group %d 0\n", g);
+        return;
+    case PF_GV_FIXED:
+        fprintf(stderr, "group %d 1 %d %lld %d %lld\n", g, o->start.anchor,
+                o->start.k, o->end.anchor, o->end.k);
+        return;
+    case PF_GV_TRACKED:
+        fprintf(stderr, "group %d 2 %d\n", g, place);
+        return;
+    }
+}
+
+/* The places of a step's pre-set: which entries of the view it leaves. */
+static void list_step(const Nfa *nfa, const Dfa *d, int s, int cell)
+{
+    const PcrecOrigins *o = d->org;
+    const bool last = cell == d->ncls;
+    const int c = last ? o->nlcls : cell;
+    const DView *v = pcrec_fin_view(d, s, last ? d->natoms : d->catom[c]);
+    if (d->st[s].tr[cell] < 0) return;   /* no line: the walk dies */
+    fprintf(stderr, "step %d %d %d %d", s, cell, d->st[s].tr[cell], d->st[s].org[cell]);
+    for (int i = 0; i < v->nlist; i++)
+        if (cls_has(nfa->st[v->list[i]].cls, d->rep[c])) fprintf(stderr, " %d", i);
+    fputc('\n', stderr);
+}
+
+static void list_finish(const Nfa *nfa, const Dfa *d, const PcrecMarkFinish *f)
+{
+    const PcrecOrigins *o = d->org;
+    fprintf(stderr, "finish-listing begin %s\n", f->site->name);
+    fprintf(stderr, "shape %d %d %d %d %d %d %d\nclass", d->ncls, d->natoms,
+            o->has_nl, o->nlcls, f->groups->ngroups, 2 * f->nmoving, d->n);
+    for (int b = 0; b < 256; b++) fprintf(stderr, " %d", d->clsmap[b]);
+    fprintf(stderr, "\natom");
+    for (int c = 0; c < d->ncls; c++) fprintf(stderr, " %d", d->catom[c]);
+    fputc('\n', stderr);
+    for (int g = 1; g <= f->groups->ngroups; g++)
+        list_group(g, &f->groups->g[g], f->marks[g] - 1);
+    for (int fam = 0; fam < 2; fam++)
+        for (int k = 0; k <= d->natoms; k++)
+            if (o->start[fam][k] >= 0)
+                fprintf(stderr, "start %d %d %d %d\n", fam, k, o->start[fam][k],
+                        o->startrec[fam][k]);
+    for (int k = 1; k < o->nchain; k++)
+        fprintf(stderr, "chain %d %d %d\n", k, o->chain[2 * k], o->chain[2 * k + 1]);
+    for (int s = 0; s < d->n; s++) {
+        if (o->entered[s] == PCREC_FIN_NEVER) continue;
+        fprintf(stderr, "state %d %d", s, o->entered[s]);
+        for (int w = 0; w < d->natoms + 2; w++) {
+            const DView *v = pcrec_fin_view(d, s, w);
+            fprintf(stderr, " %d %d", w == d->natoms + 1 ? 0 : v->nlist, v->accept != 0);
+        }
+        fputc('\n', stderr);
+        for (int c = 0; o->entered[s] == PCREC_FIN_ROW && c < pcrec_dfa_ncell(d); c++)
+            list_step(nfa, d, s, c);
+    }
+    for (int r = 1; r < o->nrec; r++) {
+        fprintf(stderr, "record %d", r);
+        for (int i = o->off[r]; i < o->off[r + 1]; i++) fprintf(stderr, " %d", o->rec[i]);
+        fputc('\n', stderr);
+    }
+    fprintf(stderr, "finish-listing end\n");
+}
+
 void pcrec_mark_finish_listing(Ctx *cx, Ast *root)
 {
     if (pcrec_is_part(cx)) return;   /* the whole pattern's compile lists it */
     PcrecMarkFinish f;
     pcrec_mark_finish_build(cx, root, &f);
-    if (f.declined) {
-        fprintf(stderr, "FINISH\tdeclined\t%s\n", f.declined);
-        return;
-    }
-    fprintf(stderr, "FINISH\tbuilt\t%s\t%d\n", f.site->name, cx->job->fdfa.n);
+    if (f.declined)
+        fprintf(stderr, "finish-listing declined %s\n", f.declined);
+    else
+        list_finish(&cx->job->fnfa, &cx->job->fdfa, &f);
 }
