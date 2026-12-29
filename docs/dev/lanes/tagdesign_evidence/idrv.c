@@ -3,6 +3,7 @@
 #define _GNU_SOURCE
 #include <stdio.h>
 static int REC;
+int NE;                 /* the retry's start: kept, never taken here */
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>

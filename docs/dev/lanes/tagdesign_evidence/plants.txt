@@ -1,10 +1,18 @@
-PLANT=drop big: TOTAL patterns 28 skipped 0 refused by libpcre2 itself 0 with a wrong answer 28 | clean ones: subjects 0 matches 0 groups set 0
-PLANT=drop cases: TOTAL patterns 70 skipped 0 refused by libpcre2 itself 0 with a wrong answer 28 | clean ones: subjects 246322 matches 755855 groups set 986804
-PLANT=late big: TOTAL patterns 28 skipped 0 refused by libpcre2 itself 0 with a wrong answer 28 | clean ones: subjects 0 matches 0 groups set 0
-PLANT=late cases: TOTAL patterns 70 skipped 0 refused by libpcre2 itself 0 with a wrong answer 28 | clean ones: subjects 246322 matches 755855 groups set 986804
-PLANT=nocopy big: TOTAL patterns 28 skipped 0 refused by libpcre2 itself 0 with a wrong answer 12 | clean ones: subjects 50940 matches 235610 groups set 511075
-PLANT=nocopy cases: TOTAL patterns 70 skipped 0 refused by libpcre2 itself 0 with a wrong answer 0 | clean ones: subjects 411675 matches 1189535 groups set 1325759
-PLANT=order big: TOTAL patterns 28 skipped 0 refused by libpcre2 itself 0 with a wrong answer 7 | clean ones: subjects 66950 matches 263298 groups set 596248
-PLANT=order cases: TOTAL patterns 70 skipped 0 refused by libpcre2 itself 0 with a wrong answer 0 | clean ones: subjects 411675 matches 1189535 groups set 1325759
-PLANT=shift big: TOTAL patterns 28 skipped 0 refused by libpcre2 itself 0 with a wrong answer 0 | clean ones: subjects 89364 matches 283814 groups set 743842
-PLANT=shift cases: TOTAL patterns 70 skipped 0 refused by libpcre2 itself 0 with a wrong answer 0 | clean ones: subjects 411675 matches 1189535 groups set 1325759
+plant	what	named	big	cases	family	page	anchored	named patterns that catch it
+(none)	nothing planted	0	0	0	0	0	0	-
+drop	register writes left out	15	28	29	679	623	634	(a)??  (a*)(b*)  (a??)(b*)  (a*?)(b*)  (a)?(.)*.  (a+)(\s*$)?  (?:(a)\b|.)  (?:|(a)(b))  ^(.*),(.*)$  (\w+)(\s*$)?  (?:.b|(a))*(a)  (?:b(?:(\b)|)|a)  (?:(a)$|(a))(\n)?  (a)(?:$(\n)|(.))?  ^(.+)\W(.+)\W(.+)\W(.+)$
+late	writes one byte late	15	28	29	668	618	626	(a)??  (a*)(b*)  (a??)(b*)  (a*?)(b*)  (a)?(.)*.  (a+)(\s*$)?  (?:(a)\b|.)  (?:|(a)(b))  ^(.*),(.*)$  (\w+)(\s*$)?  (?:.b|(a))*(a)  (?:b(?:(\b)|)|a)  (?:(a)$|(a))(\n)?  (a)(?:$(\n)|(.))?  ^(.+)\W(.+)\W(.+)\W(.+)$
+nocopy	register copies left out	3	12	0	433	14	49	(a)?(.)*.  (?:.b|(a))*(a)  ^(.+)\W(.+)\W(.+)\W(.+)$
+order	a step's copies in the wrong order	2	7	0	290	6	22	(a)?(.)*.  ^(.+)\W(.+)\W(.+)\W(.+)$
+shift	a shift run once at a loop's exit	2	0	0	220	5	11	(a)?(.)*.  ^(.+)\W(.+)\W(.+)\W(.+)$
+label	copies left out of the minimizer's label	1	0	0	0	0	2	(?:.b|(a))*(a)
+origin	the LAST thread to reach a node gives the marks	5	15	7	668	427	412	(a)?(.)*.  (?:(a)\b|.)  ^(.*),(.*)$  (?:(a)$|(a))(\n)?  ^(.+)\W(.+)\W(.+)\W(.+)$
+posview	a position view with the same list is the same view, whatever its marks (r412 F3)	4	0	0	0	0	18	a(?:$()|)  (a+)(\s*$)?  (\w+)(\s*$)?  (?:(a)$|(a))(\n)?
+atomview	the same for the views by the byte at the position	4	0	0	0	0	20	(a+)(\b)?  a(?:\b()|)  (?:(a)\b|.)  (?:b(?:(\b)|)|a)
+oneread	one final reading a state, whatever stands at E	8	0	0	0	0	74	a(?:$()|)  (a+)(\b)?  a(?:\b()|)  (a+)(\s*$)?  (?:(a)\b|.)  (\w+)(\s*$)?  (?:b(?:(\b)|)|a)  (?:(a)$|(a))(\n)?
+ctx	entered as if S were 0	0	0	5	0	0	96	-
+finpart	final readings left out of the first partition	0	1	0	2	8	41	-
+loopend	a loop's writes forgotten when the loop ends at E	2	0	8	259	47	89	(?:.b|(a))*(a)  ^(.+)\W(.+)\W(.+)\W(.+)$
+before	final reading taken before the last step's writes	15	25	26	668	556	601	(a)??  (a*)(b*)  (a??)(b*)  (a*?)(b*)  (a)?(.)*.  (a+)(\s*$)?  (?:(a)\b|.)  (?:|(a)(b))  ^(.*),(.*)$  (\w+)(\s*$)?  (?:.b|(a))*(a)  (?:b(?:(\b)|)|a)  (?:(a)$|(a))(\n)?  (a)(?:$(\n)|(.))?  ^(.+)\W(.+)\W(.+)\W(.+)$
+retry	the retry entered at the ordinary start	6	0	7	6	180	279	(|a)  (a)??  (|a)(b)?  (a??)(b*)  (a*?)(b*)  (?:|(a)(b))
+unset0	unset written as 0	8	8	21	634	582	600	(a)??  (a)?(.)*.  (?:(a)\b|.)  (?:|(a)(b))  (?:.b|(a))*(a)  (?:b(?:(\b)|)|a)  (?:(a)$|(a))(\n)?  (a)(?:$(\n)|(.))?
