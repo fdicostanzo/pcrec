@@ -309,6 +309,61 @@ static void write_end(Fin *w, int s, const char *ind)
     pcrec_scope_free(w->sc, m);
 }
 
+/* A step a walk takes whatever the byte. */
+typedef struct {
+    int to, list;   /* `list` 0: it writes nothing that is read */
+    int end;        /* what a walk that ends before it reads, -1: none does */
+} OneWay;
+
+/* Is there one way on from state `s`: every byte takes one step, by one list, and
+ * all that can end there read alike? Then that way in `*x`. A state that can loop
+ * has two. */
+static bool one_way(const Fin *w, int s, OneWay *x)
+{
+    const Dfa *d = w->d;
+    const DState *t = &d->st[s];
+    if (w->f->regs.settled[s] >= 0) return false;
+    *x = (OneWay){ .to = -1, .list = 0, .end = -1 };
+    for (int c = 0; c < d->ncls + 2; c++) {
+        if (t->read[c] < 0) continue;
+        if (x->end >= 0 && t->read[c] != x->end) return false;
+        x->end = t->read[c];
+    }
+    for (int c = 0; c < pcrec_dfa_ncell(d); c++) {
+        if (t->tr[c] < 0) continue;
+        const int l = pcrec_dfa_step_op(t, c), list = writes(w, l) ? l : 0;
+        if (t->tr[c] == s || (x->to >= 0 && (t->tr[c] != x->to || list != x->list)))
+            return false;
+        x->to = t->tr[c];
+        x->list = list;
+    }
+    return x->to >= 0;
+}
+
+/* Writes the steps from state `s` on that no byte decides as ONE step over all of
+ * their bytes, where there are two or more; false: there are not. A literal is
+ * such a run, `.{9}` another. As a state each, gcc's work on the function grows
+ * with the square of their number (review r418 F1).
+ *
+ * The run stops at a state with a choice, a loop or another reading at the match's
+ * end, and behind a step that writes: a walk that enters the run half way, from
+ * another branch, then writes no list a second time. */
+static bool write_run(Fin *w, int s)
+{
+    OneWay x, last = { .to = s, .list = 0, .end = -1 };
+    int n = 0;
+    while (n < w->d->n && !last.list && one_way(w, last.to, &x) && (!n || x.end == last.end)) {
+        last = x;
+        n++;
+    }
+    if (n < 2) return false;
+    pcrec_sb_printf(w->b, "    if (match_end - at < %d) goto %s;\n    at += %d;\n", n,
+                    reading_label(w, last.end), n);
+    write_ops(w, last.list, "    ");
+    pcrec_sb_printf(w->b, "    goto %s;\n", state_label(w, last.to));
+    return true;
+}
+
 /* Writes state `s`: its loop, the match's end, its steps. */
 static void write_state(Fin *w, int s)
 {
@@ -322,6 +377,7 @@ static void write_state(Fin *w, int s)
         pcrec_sb_printf(w->b, "    goto %s;\n", reading_label(w, r->settled[s]));
         return;
     }
+    if (write_run(w, s)) return;
     Move *m = pcrec_scope_malloc(w->sc, (size_t)(d->ncls + 1) * sizeof *m);
     uint8_t stay[256] = { 0 }, leave[256] = { 0 };
     int n = 0;
