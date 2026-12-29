@@ -3773,6 +3773,14 @@ typedef struct {
     uint8_t  phase;
     int      twin;
     int     *tr;       /* [ncls] target dfa state or -1 = dead (arena) */
+    /* [ENG-TDFA] RF-4 THE OPERATIONS OF A STEP: per cell of `tr`, the id of
+     * the operation list the step runs, 0 = none (arena; NULL = no step of
+     * this state runs one, which is every state of every machine but a
+     * finish). Read through `pcrec_dfa_step_op` alone. Every site that copies
+     * or merges states keeps it (src/opt/minimize.c, src/opt/dfamemo.c) or
+     * refuses a machine that has one (`pcrec_dfa_has_ops`: the scan-edge
+     * pass, whose edge would run a chain's steps without their lists). */
+    int     *op;
     /* [OPT-5] THE SCAN EDGE (src/opt/scanedge.c, docs/spec/tuning.md S2.18).
      * A maximal run of states that differ only in HOW MANY bytes of one fixed
      * class SET have been counted is collapsed into ONE edge on the run's head,
@@ -3825,6 +3833,14 @@ typedef struct {
      * site asserts it is 1 rather than assuming it. */
     int      scan_period;
 } DState;
+
+/* [ENG-TDFA] RF-4 the operation list the step of state `st` on cell `c`
+ * runs, 0 = none: the one read of `DState.op`. A reader that takes a
+ * self-loop for a stay asks this too, on a machine that can have one. */
+static inline int pcrec_dfa_step_op(const DState *st, int c)
+{
+    return st->op ? st->op[c] : 0;
+}
 
 /* Is byte class `cls` one of the classes state `st`'s scan edge counts? */
 static inline bool pcrec_scan_has(const DState *st, int cls)
@@ -10030,6 +10046,8 @@ void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
 enum { PCREC_PHASE_ADMIT, PCREC_PHASE_RESOLVE };   /* ADMIT is the zero */
 static inline int pcrec_dfa_phase(const Dfa *d, int s) { return d->st[s].phase; }
 static inline int pcrec_dfa_twin(const Dfa *d, int s) { return d->st[s].twin - 1; }
+/* [ENG-TDFA] RF-4 true when some step of `d` runs an operation list */
+bool pcrec_dfa_has_ops(const Dfa *d);
 bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd);
 /* [CHECKERS] U2c-3 the START-INDEX COLUMN's one accessor (checkers.md
  * §3.6): the start state of `d` for priming row `row` (0 when the build has

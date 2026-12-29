@@ -215,6 +215,7 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
                 int t = o->tr[cl];
                 ns[c].tr[cl] = (t < 0) ? -1 : seq[part[t]];
             }
+            ns[c].op = o->op;   /* the lists' ids do not move */
             int v = (o->eolvar < 0) ? i : o->eolvar;
             int e = (o->endvar < 0) ? v : o->endvar;
             ns[c].eolvar = (part[v] == part[i]) ? -1 : seq[part[v]];

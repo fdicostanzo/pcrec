@@ -199,6 +199,7 @@ static void dfa_copy(Dfa *dst, DState *st, const Dfa *src, Arena *ar)
         DState *s = &st[i];
         *s = *o;
         s->tr = arena_dup(ar, o->tr, (size_t)src->ncls * sizeof(int));
+        s->op = arena_dup(ar, o->op, (size_t)src->ncls * sizeof(int));
         s->up = arena_dup(ar, o->up, (size_t)src->natoms * sizeof(DView));
         if (!s->up) continue;
         for (int u = 0; u < src->natoms; u++) {
