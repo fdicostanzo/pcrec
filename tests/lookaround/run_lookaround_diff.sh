@@ -309,8 +309,10 @@ PY
 NPO=$(grep -c . "$WORKDIR/po_pats" || true)
 # K277 (lane k277, 2026-12-28) 242 -> 244: lookbehind_run_start.rxt's `\Z` block
 # with a final newline and its `é` block; python answers neither as PCRE2 does.
-if [ "$NPO" -ne 244 ]; then
-    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 244 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
+# runrows (2026-12-28) 244 -> 253: nine more there, five `\Z` blocks or runs python
+# cannot read and the four utf8 twins
+if [ "$NPO" -ne 253 ]; then
+    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 253 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
 fi
 po_cells=0; po_bad=0
 while IFS=$'\t' read -r f pat; do
