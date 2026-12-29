@@ -64,6 +64,8 @@ def by_vm(subs, got, vm):
         if len(g) != len(w):
             return '%d columns on %r, the forced VM %d' % (len(g), s, len(w)), judged, total
         for col, x, y in zip(F.COLS, g, w):
+            if not x or not y:      # one of the two has no whole-text artifact, over a limit: WHOLE counts them
+                continue
             total += 1
             if 'rc-' in y:
                 continue
@@ -89,8 +91,9 @@ def judge_check():
     """by_vm on answers that must not pass (review r418 F6): none, too few, only budgets spent, a wrong one"""
     s, g = [b'a', b'b'], [' 0,1| 0,1| -| -|'] * 2
     spent = [' rc-2| rc-2| rc-2| rc-2| rc-2'] * 2
-    said = [by_vm(s, g, g), by_vm(s, g, []), by_vm(s, g, g[:1]), by_vm(s, g, spent), by_vm(s, g, [g[0], g[0].replace('0,1', '0,2')])]
-    if [bool(x[0]) for x in said] != [False, True, True, False, True] or said[0][1:] != (10, 10) or said[3][1:] != (0, 10):
+    said = [by_vm(s, g, g), by_vm(s, g, []), by_vm(s, g, g[:1]), by_vm(s, g, spent), by_vm(s, g, [g[0], g[0].replace('0,1', '0,2')]),
+            by_vm(s, [x + ' 0,1' for x in g], g), by_vm(s, g, [''] * 2)]
+    if [bool(x[0]) for x in said] != [False, True, True, False, True, False, True] or said[0][1:] != (8, 8) or said[3][1:] != (0, 8):
         F.bad('the judge itself: %r' % said)
     else:
         F.ok('the judge itself: a VM that says nothing is no witness')

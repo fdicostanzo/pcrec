@@ -158,7 +158,8 @@ fi
 # OWN, earlier ground ("this pattern requires captures...") before the
 # construction this control is about ever runs -- measured, first draft of
 # this fix: all three controls failed with that exact "other:" text on BOTH
-# sides. `--no-captures` is answer-neutral for what this control reads: D31's
+# sides. (Since [ENG-TDFA] T2 the override compiles such a group, with a second
+# walk of its own, which this control is not about either.) `--no-captures` is answer-neutral for what this control reads: D31's
 # erasure already makes `A_CAP` INVISIBLE to `nfa.c`'s trie/NFA construction
 # (`ast_bare`), so the automaton `--no-captures` builds is state-for-state the
 # one the captures-default artifact's PREFILTER attempt already was — this
