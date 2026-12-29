@@ -18,8 +18,7 @@ da08f85ef, after every source commit. Evidence that must stay: `docs/dev/lanes/t
 | F15 for `&` | `(a+)b*&\w+` with its options in DECLINED | the fault that drops that row is red |
 | two stale counts | 553744c9c: 113 and 180, recounted | test-memfn-manifest, test-memfn-arch green |
 
-All 34 rows (S5850 to S5883) were red here on their own populations, one built plant each (`plants.txt`); the matrix itself runs them in the cloud.
-Still without a named pattern: the constant of a copy that goes through the spare register (fault 21) is seen by the default run only, as r416 found.
+All 34 rows (S5850 to S5883) were red here on their own populations, one built plant each (`plants.txt`); the matrix itself runs them in the cloud. Still without a named pattern: the constant of a copy that goes through the spare register (fault 21) is seen by the default run only, as r416 found.
 
 ## Every loop over the cells of a row
 `ncls` counts byte classes. A row has more cells in a finish (one, the step over the last newline) and in a character-stepped machine (UCP; one a
@@ -32,12 +31,11 @@ character class). No shipped machine is wrong: no pcrec bug.
 | `dfa.c` class building, `ctx_atoms` | no: they make the classes; character atoms are handled beside them |
 | `dfa.c` the main worklist, `island_cells`, `origins_build` | the first fills the classes, the other two the extra cells |
 | `dfa.c` `dr_reads`, `dist_accept_walk` | no: in an ordinary machine the last newline is a view, not a cell; character machines go elsewhere |
-| `dfa.c` `pcrec_dfa_s0_fresh*`, priming and checker tables | no: machines without extra cells, with their own class count |
 | `minimize.c`; `mark_finish.c` | yes; they use the full count |
 | `mark_regs.c` readings, `loop_of` | yes; the readings count it, `loop_of` sets it by itself |
 | `scanedge.c`; `gen/known.c` | no: neither takes a character machine; the first refuses one with operations, the second has a value for the last newline |
 | `gen/emit_dfa.c` byte tables, skip states, seeds | no: byte machines; the character machine writes its own tables, all cells |
-| `gen/emit_vm.c` | another count, the VM's class table |
+| `dfa.c` `pcrec_dfa_s0_fresh*`, priming and checker tables; `gen/emit_vm.c` | no: machines without extra cells, their own class count; the VM's class table |
 
 Seven character-stepped patterns (`\bé\b`, `\w+\bé`, ...) were run as well; their spans were checked by eye, not against libpcre2.
 
@@ -53,8 +51,7 @@ without a finish (31 of them on purpose; nearly all the others have no moving gr
 
 ## Checks run here
 Green at 2ae4b3cd4: `make strict`, test-core, test-registry, test-codegen, test-anchored-match (`run_finish.sh` among them, 2,117 checks, 6 s),
-test-rxtsource, test-memfn-manifest, test-memfn-arch, test-cloud-population, test-claudemd-size, test-plan-lint, test-spec-history. The commits after it are documents.
-Summary drift: five files, none from this lane's meaning; `docs/summary/testing.md` cites `run_sabotage_matrix.sh`, where only a comment changed. Not edited.
+test-rxtsource, test-memfn-manifest, test-memfn-arch, test-cloud-population, test-claudemd-size, test-plan-lint, test-spec-history. The commits after it are documents. Summary drift: five files, none from this lane's meaning; `docs/summary/testing.md` cites `run_sabotage_matrix.sh`, where only a comment changed. Not edited.
 
 ## Cloud runs
 All at ee6a644e4, the last commit but this section's own; no verdict was waited for. `git ls-remote origin 'refs/heads/cloud/main/*/tagt1fix*'`:
@@ -68,5 +65,4 @@ ee6a644e43fe7296b6dc50ebbd93757caf9f3b2d refs/heads/cloud/main/ubsan/tagt1fix
 ```
 
 ## STATE AT HANDOFF
-STATE: done, all six groups. Branch lane/tagt1fix. Last ruling applied: none (the rulings file stayed empty). OWED: none.
-Next: T2, which now also owes the forced VM as second witness and the groups of declined patterns under the default (design section 8).
+STATE: done, all six groups. Branch lane/tagt1fix. Last ruling applied: none (the rulings file stayed empty). OWED: none. Next: T2, which now also owes the forced VM as second witness and the groups of declined patterns under the default (design section 8).
