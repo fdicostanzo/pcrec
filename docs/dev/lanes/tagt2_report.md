@@ -80,7 +80,14 @@ The `--engine=dfa` axis over the whole corpus, 122,548 cases: 105,257 agree, 17,
 Under ubsan here (R-1), 4 processes: `run_fixed_captures.sh` 43 s, `run_split.sh` 94 s, `run_finish.sh` 211 s, all green. The shard table still carries its 30 s estimate for each.
 
 ## Cloud runs
-(filled in after the dispatch)
+All at 9d4f9b23f, the last commit but this section's own; no verdict was waited for. `git ls-remote origin 'refs/heads/cloud/main/*/tagt2*'`:
+```
+9d4f9b23fcbcb6dcdf5f87317ce79235e057da4f refs/heads/cloud/main/asan/tagt2
+9d4f9b23fcbcb6dcdf5f87317ce79235e057da4f refs/heads/cloud/main/mechrows/tagt2.rows.S5904_S5905_S5906_S5907_S5908_S5909_S5910_S5911_S5912_S5913_S5914_S5915_S5916_S5917_S5918_S5919_S5920
+9d4f9b23fcbcb6dcdf5f87317ce79235e057da4f refs/heads/cloud/main/recidentity/tagt2
+9d4f9b23fcbcb6dcdf5f87317ce79235e057da4f refs/heads/cloud/main/test/tagt2
+9d4f9b23fcbcb6dcdf5f87317ce79235e057da4f refs/heads/cloud/main/ubsan/tagt2
+```
 
 ## STATE AT HANDOFF
 STATE: done, all seven items. Branch lane/tagt2. Last ruling applied: R-1. OWED: none. The change waits for its code review.
