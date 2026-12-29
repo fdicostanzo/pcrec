@@ -270,6 +270,16 @@ MEMFN_CLASS = {
     **{("span-vector", ly): ("DIFFER",
         {("byte", "c-default"): 28, ("byte", "c-vm"): 0, ("utf8", "c-default"): 20, ("utf8", "c-vm"): 0},
         [(e, "c-default", w) for e in ("byte", "utf8") for w in SPAN_BENCH]) for ly in ("default", "simd")},
+    # walk-vector (R-64 U2, lane r64u2; walk_vector.md §3.4, §9.2; memfn/src/options.def): the
+    # deny writes the window search's walk inline again (the walk function is live at SIMD-off,
+    # no level at U2), so DIFFER at both layers, never ASSERT_ZERO. MEASURED (`--measure`, the
+    # lane's tip build with gcc-16, 6879 distinct corpus patterns (+18 witness-only), refused=0,
+    # both layers identical): 407 byte / 120 utf8 on c-default, 0 on c-vm.
+    # Floors AT the measure; the witnesses `\d{8}` (B-walk) and `\w`
+    # (B-walk-table, R-62) byte and utf8 on c-default, the sites S5665 names.
+    **{("walk-vector", ly): ("DIFFER",
+        {("byte", "c-default"): 407, ("byte", "c-vm"): 0, ("utf8", "c-default"): 120, ("utf8", "c-vm"): 0},
+        [(e, "c-default", w) for e in ("byte", "utf8") for w in (b"\\d{8}", b"\\w")]) for ly in ("default", "simd")},
     # span-vector-q16 (R-48 unit N2; its design note §5): the vector span's second
     # family's 16-byte LEVEL deny, layer SIMD. ASSERT_ZERO at BOTH layers on EVERY host: inert at
     # SIMD-off, and the sweep's SIMD layer is memfn_top_target on every host (the second family

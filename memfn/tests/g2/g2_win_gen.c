@@ -1014,6 +1014,28 @@ static uint32_t offer_at(const g2w_site *x, const g2w_dec *d, int alt, int off)
     return offer_of(x, d, alt, off, &tn_meet);
 }
 
+/* The walk function's body in the file-scope text (R-64 U2, `<H>wv__body`):
+   from its head to its closing brace (the first "\n}\n"), NULL where none is
+   written; its length in *len. A token search over it is bounded to the body,
+   so a later file-scope function's loop is never counted as the walk's (r411
+   CHECKS-6). */
+static const char *wv_body(const char *ft, size_t *len)
+{
+    const char *p = strstr(ft, "_wv__body(");
+    const char *e = p ? strstr(p, "\n}\n") : NULL;
+    *len = p ? (e ? (size_t)(e - p) : strlen(p)) : 0;
+    return p;
+}
+
+/* Whether `needle` occurs in the n bytes at p. */
+static int span_has(const char *p, size_t n, const char *needle)
+{
+    size_t k = strlen(needle);
+    for (size_t i = 0; p && k <= n && i <= n - k; i++)
+        if (!memcmp(p + i, needle, k)) return 1;
+    return 0;
+}
+
 static int marker_read(int id, uint32_t ref, const char *t, const char *ft)
 {
     char nm[48];
@@ -1090,7 +1112,11 @@ static void frame_classes(int id, const g2w_site *x, const g2w_dec *d, const mf_
     {
         long wl;
         const char *tb = strstr(ft, "_st[256] = {");
-        int tab = tb != NULL, cur = strstr(t, "_k = ") != NULL;
+        /* the own cursor sits in the statement, or (R-64 U2) in the walk
+           function's body at file scope, which wraps the find */
+        size_t wvl;
+        const char *wvb = wv_body(ft, &wvl);
+        int tab = tb != NULL, cur = strstr(t, "_k = ") || span_has(wvb, wvl, "_k = ");
         int k = d->has_stop ? wt_cmps(d->stop_set) : 0;
         int offered = d->has_stop && offer_of(x, d, w->alt, d->stop, &wl) != 0;
         int want = walk && d->has_stop && !offered && k >= WT_FLOOR && !g_wt_deny;
@@ -1120,6 +1146,16 @@ static void frame_classes(int id, const g2w_site *x, const g2w_dec *d, const mf_
             else if (g_wt_deny && k >= WT_FLOOR) wt_denied++;
             else wt_keep[kb]++;
         }
+    }
+    /* no file-scope walk function reads an offered table, whatever the
+       position (r411 SLOT-1; G2's hosts declare their tables at file scope,
+       so a compile cannot see this) */
+    {
+        size_t wvl;
+        const char *wvb = wv_body(ft, &wvl);
+        char nm[48];
+        snprintf(nm, sizeof nm, "g2w_t%d_", id);
+        if (span_has(wvb, wvl, nm)) fail(id, "walk function", "its body at file scope reads an offered table");
     }
     /* THE table_name POPULATION (R2): by OFFSET, through the ref G2 offered
        there; OWN never reads a marker; TABLE is read where the text member-
@@ -1187,8 +1223,16 @@ static void frame_classes(int id, const g2w_site *x, const g2w_dec *d, const mf_
         fail(id, "table_name", "B-walk's stop_test TABLE, the stop's marker not read");
     }
     if (srd && w->stop_test == MF_WTEST_TABLE) {
-        if (w->search == MF_WSEARCH_WALK) af_walk++;
-        else {
+        if (w->search == MF_WSEARCH_WALK) {
+            /* the scope rule (r411 SLOT-1): a host may declare its offered
+               table inside the matcher (pcrec does), so a walk over one is
+               read in the statement, never hoisted into a file-scope
+               function (walk-fn declines an offered stop); counted by af_walk,
+               whose floor run_g2_win.sh holds */
+            if (!marker_read(id, sref, t, ""))
+                fail(id, "walk function", "B-walk's offered stop table is read only at file scope");
+            af_walk++;
+        } else {
             int inplan = 0;
             for (int i = 0; i < w->nplan; i++) inplan |= w->plan[i] == w->stop;
             af_other++;
@@ -2074,7 +2118,13 @@ int main(int argc, char **argv)
             ef_n++;
             ef_libc += strstr(t, "memchr(") != NULL;
             ef_hors += strstr(ft, "_sh[256]") != NULL;
-            ef_walk += strstr(t, "while (") != NULL;
+            /* the walk: since R-64 U2 its loop is the walk function's
+               body at file scope (`<H>wv__body`), the statement its call */
+            {
+                size_t wvl;
+                const char *wvb = wv_body(ft, &wvl);
+                ef_walk += span_has(wvb, wvl, "while (") || strstr(t, "while (");
+            }
             ef_run += strstr(t, "memcmp(") || strstr(t, "_w2(") || strstr(t, "_w4(") ||
                       strstr(t, "_w8(") || strstr(t, " & 0x") || strstr(t, ") & ");
             ef_below += ref.has_stop && ref.stop < 0;
@@ -2154,7 +2204,16 @@ int main(int argc, char **argv)
             free(b3.p);
         }
 
-        /* the tables pcrec would emit for every offer the text reads */
+        /* the tables pcrec would emit for every offer the text reads. At a
+           STMT site they are declared INSIDE the site's holding function, as
+           pcrec declares its offered tables inside the matcher (`static const
+           unsigned char rx_ofs_k0[256]`), so file-scope kit text that names
+           one does not compile (r411 SLOT-1, R-1's witness: a walk function
+           hoisted over an offered stop table is an undeclared identifier
+           here). A FUNC site's function is the kit's, at file scope, and
+           reads them there, as before. */
+        buf tdecl = { 0 };
+        int tlocal = s.form == MF_FORM_STMT;
         for (int ai = 0; ai < x.nalt; ai++)
             for (int i = 0; i < x.alt[ai].nspan; i++)
                 for (int j = 0; j < x.alt[ai].span[i].len; j++) {
@@ -2165,16 +2224,18 @@ int main(int argc, char **argv)
                     if (!strstr(body.p ? body.p : "", nm) && !strstr(file.p ? file.p : "", nm))
                         continue;
                     nm[strlen(nm) - 1] = 0;
-                    bprintf(&defs, "static const unsigned char %s[256] = {", nm);
+                    buf *tb = tlocal ? &tdecl : &defs;
+                    bprintf(tb, "%sstatic const unsigned char %s[256] = {", tlocal ? "    " : "", nm);
                     for (int b = 0; b < 256; b++)
-                        bprintf(&defs, "%s%d", b ? "," : "",
+                        bprintf(tb, "%s%d", b ? "," : "",
                                 x.alt[ai].span[i].set[j][b >> 3] >> (b & 7) & 1);
-                    bputs(&defs, "};\n");
+                    bputs(tb, "};\n");
                 }
         if (file.p) bputs(&defs, file.p);
         bprintf(&defs, "static size_t g2w_call%d(const unsigned char *s, size_t n, size_t lo, "
-                       "size_t fl, int *wrote, int *missed)\n{\n    (void)fl; (void)s; (void)n;\n"
-                       "    *missed = 0;\n", id);
+                       "size_t fl, int *wrote, int *missed)\n{\n%s    (void)fl; (void)s; (void)n;\n"
+                       "    *missed = 0;\n", id, tdecl.p ? tdecl.p : "");
+        free(tdecl.p);
         switch (fr) {
         case G2W_FR_FUNC:
             bprintf(&defs, "    *wrote = 1;\n    return %s;\n}\n", body.p ? body.p : "0");
