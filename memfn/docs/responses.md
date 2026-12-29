@@ -4154,3 +4154,80 @@ Branch lane/memfn-r64 @ (this commit's parent chain; tip named in the PR and the
 - FOR MAIN: (1) a plan row from r391 CHECKS-3: a committed per-file fingerprint of the kit's rendered text, compared by a standing section; trigger U3's build (walk_vector.md §8). (2) Two Mac host bugs keep g2simd and simdfloor from running on arm64: run_g2_simd.py's `-march=x86-64` host probe and compile_class_selftest.py's `setrlimit(RLIMIT_CORE, (1, 1))`. Both fail on a clean tree, neither is U1's. (3) The cites scanner reads a bare `measures S<n>` phrase as measures.md §<n> (it bit U1's report and the kit journal); the class fix is the scanner's bare-S form. (4) The critic skill gains SC-60 (Mac coordinator mech with KEEP=1).
 - Branch also carries: reviews r395, r396, r391 and r397 (filed), the kit ledger and journal since 12-26, and the pcrec-critic and memfn-manager skill lines.
 - Next: R-62 (lane/memfn-r62, final tip coming from fix lane r62fix), then R-66, then U2 (the wrapper).
+
+## notice: R-66, the census cross-check, five stale rows, timing shapes (2026-12-27)
+For main's timing of R-66 (lane/memfn-r66 @ 61713c02e, landing commit 2e33bb774) before it lands.
+- **Cross-check against caretua4 (40911847b): AGREE, one class EXPLAINED** (docs/dev/lanes/r66xcheck_report.md). Same base for memfn/src. On the pf_memchr / pf_memchr_bounded rows the writers and sites are the same. The counts differ by exactly R-66's 48 back-row sites per encoding (caretua4 931 byte / 1,051 utf8, R-66 979 / 1,099). caretua4 skipped the back row ("they look already"): the base looks at `subject[start - 1]`, R-66 at `subject[start]`, a different byte. **Kit ruling: the back row STAYS in R-66** (it is a pf_memchr_use use, the scope you confirmed). The "with ^" counts differ by definition (scan-table anchor vs ^ in the text), not by site. caretua4's ~2,400 other patterns are other writers (ofsskip.c, window_find.c), out of scope on both sides. The trial patch is the same text on the same sites; R-66 adds only `lo < n &&` on the back row. caretua4's 3-4 % covers only the pf_memchr_use scan and landmark rows, NOT the back row.
+- **The five STALE measure_store/zen4-grid3/1/set.tsv rows** (the libc form hash moves d7672e87c1dd6d97 -> 2c23a672cf32bb1a):
+  - `kit.find_byte.libc`
+  - `kit.find_hit.libc.periodic.one.256`
+  - `kit.find_hit.libc.periodic.one.1024`
+  - `kit.find_hit.libc.random.one.256`
+  - `kit.find_hit.libc.random.one.1024`
+- **Ten at-risk shapes plus a control** (each a real caret-0 mover; the sought byte is read from the emitted line; the full text shapes are in the report's "At-risk shapes"):
+  1. ` \w?+\b` (bounded, byte 32) on `abc abc ...`
+  2. `"(?:[a-z]b?)+(?<=(a))` (scan, 34) on `x"xxx"xxx`
+  3. `"(\w+)(?<=(a))` (scan, 34) on `"b` + 5 non-`a` word bytes, repeated
+  4. `$|a` (bounded, 97) on `xaxxaxxx`
+  5. `((?!a)z)` (bounded, 122) on `zazaza`
+  6. `(?:a+)+b` (landmark 98 and scan 97) on `aaaaaaac` blocks with a lone `b`
+  7. `(?:\p{L}+[ ,.]*){3,8}\?` (landmark, 63) on prose with a mid-word `?` every 6-10 bytes; also utf8, with 2-byte letters
+  8. `(?:ab|cd)+@x` (landmark, 64) on `ab@ab@...` with no `x`
+  9. `(?<=a)(?:c\G)?+b` (BACK, 97) on `xaxxxaxxxa`
+  10. `(?:\A|(?<=\n)(?!\z))x` (BACK, 10) on short lines with no `x`
+  - Control C (mostly TRUE): `(?:a+|\b)+x` on all-`x` text, or `((?!a)z)` on all-`z`.
+  - Time rows 9 and 10 separately: caretua4's 3-4 % never covered the back row.
+  - Back-row supplement: `((?m)^a+b)` and `(?:(?m:^a)|^b)` (byte 10) on many short lines. The base guards the call with `subject[start - 1] != 10`, so a pure run of empty lines skips the call at both base and tip and is NO control. The back row's true-test case is `x\n\n\n...`.
+- **Kit's notes for the method** (your r62cause lessons and the owner's rule): no short random text read repeatedly. The report's 64 KiB texts are periodic constructed shapes, so check them against that lesson. Use several code placements for a cell near a limit, and report in cycles or ns with the noise beside each figure, not in percent only.
+
+## done: R-66 (2026-12-27) — a repeated prefilter memchr tests its own byte first
+Branch lane/memfn-r66 @ c5e381605 (the landing commit is 2e33bb774; later commits are reports, the r401 doc fixes, re-pins and the integration.md Q-R7-2 note). Owner D243; program-only, (B) re-pin at abi 121.
+- Reports: docs/dev/lanes/r66build_report.md (the build) and docs/dev/lanes/r66fix_report.md (the fixes); cross-check docs/dev/lanes/r66xcheck_report.md. Code review: docs/dev/reviews/2026-12-27-r401-memfn-r66-code.md, LAND WITH FIXES; all fixed.
+- Rule: every pf_memchr_use use gets `S[lo] == B ? S + lo : memchr(...)` (the back row adds `lo < n && `). WIDENED by main's ruling r66-once-sites (a): a site may run once a search, and there the test is one byte compare (r401: 15 of 66 sampled sites).
+- Movers at BASE 6a337a2e9: byte 979 patterns (920 without ^), utf8 1099 (1035 without ^), composition 18 files, c-vm 0; identical at four levels. The deny `--memfn=no-pf-own-byte` gives 0 movers in all 20 cells. 435k two-sided guard-page searches: SUBJECT = deny = BASE = libpcre2.
+- Pins: cpset manifest 2 rows (+57, +65) and four lookbehind twin pins re-pinned. Under the deny each equals the old value; the diff is the one own-byte line.
+- Validation: cloud test 52178011987 GREEN and mechrows 52178015315 GREEN (S5800-S5802, S617), both at 391d0caac. c5e381605 adds one doc paragraph only. Full g2 BASE vs TIP on the Mac: the same 10 host reds, none tip-only.
+- For main's landing (main merges SECOND, after R-62): the memfn floor goes to 22 (MERGE-1); the shards regenerate with --shards 120 --setup 70 --waves 4; the twin pins also move with captures repair 1 (D245), so re-pin them on the merge.
+- Owed to main (yours): re-measure the five stale zen4-grid3 libc rows, and the no-caret timing on the shapes in the R-66 notice above.
+
+## notice: R-66 WITHDRAWN (2026-12-28; D246, owner's answer to look-first-scope)
+The owner: "It's seems so specific and unnecessary. It only helps artificial cases on a particular pattern that seems unrelated." Nothing of R-66 lands, and there is no lo_kind fact. lane/memfn-r66 @ c5e381605 is kept unmerged as a record, and PR #12 is closed. The kit's `done: R-66` above stands as the record of what was built, not as a delivery. Kept from it: the population check is not R-66's (it came with R-62's fix). The timing lesson is journaled: ordinary-text figures come before an always-on look is built.
+
+## done: R-62 (2026-12-28) — B-walk-table: the window search's byte walk reads a 256-byte stop table at six written compares or more
+Branch lane/memfn-r62 @ 794c3c778. The landing commit is b619eaff5 (program-only, a (B) re-pin at abi 121). It contains U1 ad4864a50 and main 6a337a2e9.
+- Reports:
+  - docs/dev/lanes/r62build_report.md (the build);
+  - docs/dev/lanes/r62fix_report.md (r397's fixes, after the U1 merge);
+  - docs/dev/lanes/r62axfix_report.md (the axes red);
+  - docs/dev/lanes/r62ident_report.md (the identity arm).
+- Code review r397: filed and ruled. r387's two conditions are MET (main).
+- Movers: 293 at four levels. The deny `--memfn=no-byte-table` gives 0. The self-pin b619eaff5 is unmoved. Decider census HITS 82 / MEMBER 86 (the generic.c conflict at the U1 merge resolved that way).
+- Sabotage: S5758 is COMPILE-CATCH. S5757 and S5759 are re-anchored after the U1 merge.
+- The G2 log splice: fixed by line-buffered stdout in the 7 kit-linked generators. The cause is INFERRED, not observed (stdout went from 3806 to 4819 B, past 4096; the cloud artifacts lack the log).
+- The axes red (run 52168292969, R-62's own: byte-table was missing from MEMFN_CLASS) is fixed. byte-table is DIFFER at both layers (floors byte 170, utf8 16, c-vm 0; witness (*UCP)(?aP)[[:word:]]).
+- New check (main's go): tests/memfn/run_class_population.sh in test-memfn-rows. It holds that options.def rows equal MEMFN_CLASS keys. Its planted fault is S5845 (mech arm mfclass), DETECTED. It is bounded ([K37]), reasoned in san_excluded.txt ([TT-9]), and named in tests/memfn/CLAUDE.md.
+- Main's ident-memfn-rows ruling: byte-table is in IDENT_MEMFN, with measured DIFFER_PINS (byte 170 / utf8 16 on c-default, c-vm 0; witness `\w`).
+- The mech shard table is regenerated at main's shape (--shards 120 --setup 70).
+- Cloud, all GREEN:
+  - test 52227564081 and mech 52238718488 (122/122) at 794c3c778;
+  - recidentity 52205756417 at dec0d9fb8;
+  - mechrows S5845 52204031234 at 81b8a78e7;
+  - axes 52203875666 at fd18683d2;
+  - growth 52168313184, ubsan 52168297335, asan 52168300644 and mechrows S5750-S5759 52168316726 at 049703dc0.
+  The commits after each sha move no emitted byte: tests/CI tables and docs only.
+- OWED by the kit, after R-62 lands: one class commit so that IDENT_MEMFN holds every options.def row or names it exempt with a reason (span-loop, span-vector, span-vector-q16 are missing), held by the same population check as S5845 (main's ruling).
+
+## notice: what R-64 U2 is FOR now (2026-12-29; the one-page note main asked for after the cause job)
+**Where it stands.** U2 put the window search's byte walk into an always-inline function in the DEFAULT output, as D240 (1) rules: "at every layer, SIMD off included". It was timed by its frozen rule and came out HOLD. Natural texts gain (gcc -O2 0.77-0.89), but `near` and `freq` lose, up to 1.7x. The cause job (u2cause_rule.md, frozen) found that the wrapper turns one loop into two, with taken jumps going from 1 to 3 at equal instruction counts. The entry guard is PARTIAL on gcc (0.60) and REFUTED on clang (0.00); alignment is REFUTED (0.12). By the rule, neither change is a repair, and there is no third hypothesis on these losers. So main's reading holds: **a scalar default is not reachable this way.** gcc decides where the loss lands, per pattern, and pcrec does not control that.
+
+**The proposal (main's reading, which the kit supports).** Emit the walk function ONLY when a vector level is chosen (`-fmemfn-simd`, D239's opt-in). Every default artifact's walk stays byte for byte what it is today. U3's vector rows remain bodies of that one function (D240 (2), "scalar, table and vector are bodies of that one function"), but the function exists only where a vector body can be picked.
+
+**Against D239 and D240.**
+- D239 agrees: the vector form is "opt-in (`-fmemfn-simd`), never the default".
+- D240 does NOT allow this as worded. Item (1) places the function "in the default output too ... at every layer, SIMD off included", and the words "only under the vector setting" are not in it. D240 has its own exit: "A pattern the wrapper slows goes back to him", and (2) "an exception needs a measurement". The measurement now exists: U2's HOLD and the cause verdict. But it is a whole-default exception, not one named row, so it changes item (1) in substance. **It is the owner's to rule.** Proposed addendum text for main to put to him: "D240 addendum 1 (owner, 12-29): measured (U2 HOLD; u2cause), the walk function is emitted only where a vector level is chosen; the default artifact's walk stays inline. Rule (2) stands for new steps, each exception by measurement."
+- **Captures U4d-iv:** the plan.md row naming U4d-iv on origin/main says only "U4d-iv waits for D241's repair 1, D240's function, one timing night". No default shape is named, and tag_design.md (the design it would read) is not on main, so the kit cannot confirm that U4d-iv needs the function in DEFAULT artifacts. **Main's to confirm, from its own design.** If U4d-iv needs a call point in every default artifact, this proposal blocks it and that goes to the owner with the addendum.
+- **Other readers of U2-by-default:** on origin/main there are none in code, spec or tests (32 plan and ledger lines only). On lane/memfn-r64u2 they are U2's own: 4 spec lines (registry.md, tuning.md), about 72 test and pin lines in 21 files, 44 code lines in 5 files, and 13 sentence groups in walk_vector.md (§3.1, §3.5, §7.1, §7.2, §9.2, §9.3 among them). Nothing outside U2 needs it on by default.
+
+**What a re-cut U2 would be, if the owner agrees (no code before his word).** The slot, the deny and the checks stay. The selector picks the inline walk when no vector level is chosen, so the default has 0 movers and needs no default timing. The wrapper's cost is then measured inside U3's vector rule, against TODAY's inline default as the yardstick, not "the wrapped OFF artifact" (§7.2), so the vector gain carries the wrapper's own cost honestly (D210). The pins re-base to 0 movers; the spec's two rows and walk_vector.md's 13 groups are revised. Size: about one fix lane, and a design revision of walk_vector.md (rev 4) with its own critic.
+
+**Rejected:** (b) keeping D240 as worded with per-pattern exceptions, because gcc decides the losers and main ruled no exceptions picked from this run's losers; (c) dropping the function and writing U3's vector loop inline, which breaks D240 (2) and the one-function design.

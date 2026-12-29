@@ -32,5 +32,6 @@ History (not auto-injected): docs/dev/history/claude_md/docs__dev__lanes.md
 - `r64rev31_report.md`, `r64rev31_evidence/` — rev 3.1 of `docs/design/memfn/walk_vector.md` after review r396 (lane r64rev31): V under `kit_walk`, prototyped at 0 bytes.
 - `r64u1_report.md`, `r64u1_evidence/` — R-64 unit U1 built: the ONE (form, level) table `formlevels.def`, V under `kit_walk`, H5/H6 writers, at 0 bytes (lane r64u1).
 - `r64u1fix_report.md`, `r64u1fix_evidence/` — R-64 U1 fixes from code review r391 (every FIX-NOW and DOC item) and U1's two cloud reds, at 0 bytes (lane r64u1fix).
+- `r66xcheck_report.md` — R-66's census against lane caretua4's evidence (agree, one class explained: the back row) and ten at-risk timing shapes for main's no-caret timing (lane r66xcheck).
 - `r62axfix_report.md` — classified R-62's `byte-table` kit row in `MEMFN_CLASS` (DIFFER), added the population check to `make test` and sabotage S5845 (lane r62axfix).
 - `r62ident_report.md` — `byte-table` added to the identity sweep memfn arms with measured DIFFER_PINS (lane r62ident).
