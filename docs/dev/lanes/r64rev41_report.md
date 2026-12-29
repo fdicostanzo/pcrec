@@ -149,3 +149,10 @@ The note answers them in §5, unchanged except that U2''s independent control no
 - Rulings file: the last entry applied is **R-2** (ids S5898, S5899; main confirms the W3 set test and the readiness check). Before it, R-1.
 - OWED: none in-lane. The census itself (Mac and x86 cells) belongs to the code step (§0.4).
 - No stop rule fired. The C18 amendment's scope is unchanged: the pair is still the only admitted shape beyond today's `#include`. The new leg (d) clause adds a red, not an admission. The prototypes still show the macro equal to today's machine code.
+
+## Readiness verdict (kit manager, 2026-12-29)
+
+**READY: U2' may build.** The kit manager checked the three items main named, from this section and from the code at origin/main 3a139fb2d.
+- **W1 holds.** `kit_selector` (`memfn/src/ofsskip.c`) calls `simd_open`/`simd_close` only inside `if (top)`. With `top` NULL it opens no bracket and the level goes unread, which is r414's mode 0 (176 = 176). It binds U3; U2' writes no bracket.
+- **W2 holds.** A row counts only where it is COMPARED (NEW holds `_WV(` and OLD does not), against a per-cell floor (Mac 605, x86 617) counted from U2's census files. FUNC goes through NEW's slot, and the sha is in the verdict line. Both vacuous paths r414 found (an unread deny; a NEW := OLD mix-up) now fall below the floor and read VOID. W3's equal-set test is kept.
+- **W9 holds.** The exemption is the name pattern `^#define [A-Z_][A-Z0-9_]*_MF[0-9]+_WV\(`, function-like only, so a value stamp of that name is still compared. It has an in-script control and S5899.
