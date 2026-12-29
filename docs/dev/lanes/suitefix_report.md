@@ -44,7 +44,8 @@ The brief's figure for stair 600 is 2.2 s here; I measured 1.0 s. The cloud mach
 - `make test-resource` on bd80ec2cf: 198 passed, 0 failed.
 - Plants measured by hand (scripts/borrowtree): S4813, S4814, S4815, S4816, figures above.
 - `make test-cloud-population` rc 0 after the table commits; `cloud_kinds.test` 21/0.
-- S5900 local mech run: see STATE AT HANDOFF.
+- S5900 local mech run at fe821460a: DETECTED (resource 2 fail, 196 pass), clean-tree arm green.
+- Cloud, dispatched last and not waited for: mechrows S4813,S4814,S4815,S4816,S5900 and kind test, name suitefix, at the tip.
 
 ## STATE AT HANDOFF
 - Rulings: none (suitefix_rulings.md empty).
