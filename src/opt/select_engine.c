@@ -1913,6 +1913,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
 
     fit.search = fit.chosen;
     fit.split_open = split_open(cx, &fit, others);
+    fit.dfa_but_captures = (others & ENGM_DFA) != 0;
 
     cx->job->fit = fit;
     /* [CHECKERS] U3 step 3 the product-bearing bit's DFA conjunct

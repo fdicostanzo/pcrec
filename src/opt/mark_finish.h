@@ -1,0 +1,30 @@
+/* src/opt/mark_finish.h -- [ENG-TDFA] THE FINISH: the machine that writes a
+ * match's moving groups (docs/design/dfa_engine/tag_design.md).
+ *
+ * The DFA search finds a match's span [S, E] as it does for a pattern with no
+ * groups. The finish then walks S to E over a machine of its own, whose NFA
+ * has a MARK node at each edge of a MOVING group (one the group fact leaves
+ * `tracked`), and gives the position of each mark.
+ *
+ * Today it is built on request only (`--harness=finish-listing`) and written
+ * as text; no artifact holds one. */
+#ifndef PCREC_OPT_MARK_FINISH_H
+#define PCREC_OPT_MARK_FINISH_H
+
+#include "core/internal.h"
+#include "facts/facts.h"
+
+typedef struct {
+    const char           *declined;  /* why there is none; NULL: it is built */
+    const GroupOffsets   *groups;    /* every group's fact, moving or not */
+    const int            *marks;     /* by group number: 1 + its place among the
+                                      * moving ones, 0 not moving (`NfaLower.marks`) */
+    int                   nmoving;
+    const PcrecBuildSite *site;      /* the row its machine is built under */
+} PcrecMarkFinish;
+
+/* Builds the finish of `root`'s moving groups into `Job.fnfa` and `Job.fdfa`,
+ * or says in `declined` why this pattern has none. */
+void pcrec_mark_finish_build(Ctx *cx, Ast *root, PcrecMarkFinish *f);
+
+#endif

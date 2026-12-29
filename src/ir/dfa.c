@@ -493,7 +493,9 @@ static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
         if (r->mandatory_only)
             pcrec_ctx_fail(cx, 0, "internal error: an optional machine met a "
                            "mandatory-only cap (%s)", r->name);
-        if (r->unframed)    /* no decline frame is armed here: refuse, no record */
+        /* an NFA built with no decline frame armed: refuse, no record. A
+         * finish's is built under one, and declines like its machine. */
+        if (r->unframed && !(cx->frame && cx->frame->kind == PCREC_FRAME_DECLINE))
             decline_raise(cx, r, advice, &a);
         pcrec_frame_decline(cx);
     }
@@ -2073,7 +2075,7 @@ static Prod *prod_open(Ctx *cx, const Nfa *nfa, const Dfa *d)
  * THE MACHINE THE WALK'S BUDGETS ARE FOR (r161 IDENTITY-1): the walk runs
  * for a HOST build and declines with the HOST's kind, through the one
  * decline exit: a mandatory host's priming overflow refuses the compile, an
- * optional host's declines (its decline frame, `decline_framed`), so an
+ * optional host's declines (its decline frame, `pcrec_decline_framed`), so an
  * optional build never refuses whatever order the builds over the Nfa run
  * in. Its charges and its decline name one of these two records (no states,
  * no island), indexed by the host's `optional`; read only by
@@ -2261,7 +2263,7 @@ static const PcrecPrime *prime_walk_body(Ctx *cx, const Nfa *nfa, int maxrows,
     return pt;
 }
 
-/* The priming walk's call, for `decline_framed`. */
+/* The priming walk's call, for `pcrec_decline_framed`. */
 typedef struct {
     Nfa *nfa;
     int maxrows, maxcells;
@@ -2275,14 +2277,11 @@ static void prime_call(Ctx *cx, void *arg)
                                     &prime_machine[a->optional]);
 }
 
-static bool decline_framed(Ctx *cx, Dfa *d, bool optional,
-                           void (*body)(Ctx *, void *), void *arg);
-
 bool pcrec_prime_walk(Ctx *cx, Nfa *nfa, int maxrows, int maxcells,
                       Dfa *host, bool optional)
 {
     PrimeCall a = { nfa, maxrows, maxcells, optional };
-    return decline_framed(cx, host, optional, prime_call, &a);
+    return pcrec_decline_framed(cx, host, optional, prime_call, &a);
 }
 
 /* A DEFERRED BRANCH: the split edge the walk has not taken yet, with the
@@ -2366,7 +2365,8 @@ static int eps_edge(const NState *st, int i)
     case N_CSTART:
     /* [CHECKERS] U2 a checker row consumes nothing: an epsilon here, and
      * counted passable like every assertion (the over-approximation above). */
-    case N_CHK:     return i == 0 ? st->t1 : -2;
+    case N_CHK:
+    case N_MARK:    return i == 0 ? st->t1 : -2;
     }
     return -2;
 }
@@ -2937,6 +2937,7 @@ void clo_walk(Clo *cl, int s, int pid, long long *walked, const bool prod)
                 if (cl->prune) { cl->ks->n = 0; *walked += steps; return; }
                 break;
             case N_EPS:
+            case N_MARK:
                 s = st->t1;
                 continue;
             case N_SPLIT:
@@ -4578,9 +4579,11 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
  * §3.11, "The ONE decline exit"; D109 addendum): runs `body(cx, arg)` for
  * machine `d`; returns false when it declined. A MANDATORY build arms
  * nothing (its overflow refuses the compile). For an optional one, a thin
- * wrapper, so no local of the body crosses the jump (coding.md §1.4). Two
- * bodies run under it (r161 IDENTITY-1): the machine's build and the NFA's
- * priming walk for it, so either one's overflow declines THIS machine. The
+ * wrapper, so no local of the body crosses the jump (coding.md §1.4). Three
+ * bodies run under it (r161 IDENTITY-1): the machine's build, the NFA's
+ * priming walk for it, and [ENG-TDFA] a finish whole (src/opt/mark_finish.c: its
+ * NFA, its machine, whose own frame nests in this one, and its slot
+ * analysis), so any one's overflow declines THIS machine. The
  * frame (src/core/frame.c)
  * is armed with the marks of every per-attempt registry; a decline of this
  * machine (`dfa_decline`, any cap, mid-closure or not) jumps here, the ONE
@@ -4595,8 +4598,8 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
  * frame lives HERE, not in `pcrec_build_min_dfa`, because the mark_prio probe
  * (src/core/compile.c) builds through this entry directly. Nothing below is
  * modified between the `setjmp` and the jump. */
-static bool decline_framed(Ctx *cx, Dfa *d, bool optional,
-                           void (*body)(Ctx *, void *), void *arg)
+bool pcrec_decline_framed(Ctx *cx, Dfa *d, bool optional,
+                          void (*body)(Ctx *, void *), void *arg)
 {
     if (!optional) {
         body(cx, arg);
@@ -4628,7 +4631,7 @@ static bool decline_framed(Ctx *cx, Dfa *d, bool optional,
     return true;
 }
 
-/* The machine build's call, for `decline_framed`. */
+/* The machine build's call, for `pcrec_decline_framed`. */
 typedef struct {
     Nfa *nfa;
     Dfa *d;
@@ -4647,7 +4650,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
                      int maxstates, int maxcells, int root, bool optional)
 {
     BuildCall a = { nfa, d, prune, reverse, optional, maxstates, maxcells, root };
-    (void)decline_framed(cx, d, optional, build_call, &a);
+    (void)pcrec_decline_framed(cx, d, optional, build_call, &a);
 }
 
 /* [ENG-TDFA] RF-4 does any step of `d` run an operation list? No machine but
@@ -5105,7 +5108,7 @@ bool pcrec_dfa_seedcol_has_dead(const Dfa *d)
 bool pcrec_dfa_primed(const Dfa *d)
 {
     /* a DECLINED machine has no column: its landing released the arena the
-     * column lived in (`decline_framed`), and no reader asks it anything */
+     * column lived in (`pcrec_decline_framed`), and no reader asks it anything */
     if (d->overflowed) return false;
     for (int i = d->natoms; d->seedcol && i < d->nprime * d->natoms; i++)
         if (d->seedcol[i] != d->seedcol[i % d->natoms]) return true;

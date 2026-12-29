@@ -113,6 +113,20 @@ const PcrecBuildSite pcrec_bs_priming_forward =
 const PcrecBuildSite pcrec_bs_priming_reverse =
     { "priming-reverse", LIM_TABLE, LIM_CELLS, false, true, false, NULL, false };
 
+/* [ENG-TDFA] THE FINISH's rows (docs/design/dfa_engine/tag_design.md section
+ * 2): the machine that writes the moving groups over a span the search found.
+ * It is rooted at the pattern's start like the attempt and match-here
+ * machines, and takes the state limit of the one the pattern's scan has: two
+ * rows, picked by the scan choice (`finish_site`, src/opt/mark_finish.c).
+ * Outside the memo: its NFA has marks, its steps have operations. Returned
+ * UNMINIMIZED, for the slot analysis to run first. */
+const PcrecBuildSite pcrec_bs_finish_attempt =
+    { "finish-attempt", LIM_GOTO, LIM_CELLS, true, false, true,
+      "the VM, which writes every group", false };
+const PcrecBuildSite pcrec_bs_finish_search =
+    { "finish-search", LIM_ANCH, LIM_CELLS, true, false, true,
+      "the VM, which writes every group", false };
+
 /* A limit column's value as a build's `int` bound, clamped rather than
  * truncated: a caller who raised it past INT_MAX asked for "as large as
  * this parameter can express", not for wraparound. */
@@ -307,7 +321,7 @@ static bool checker_kind_ok(NKind k)
     case N_CLASS: case N_SPLIT: case N_EPS: case N_ACCEPT:
         return true;
     case N_EOL: case N_CTX: case N_GSTART: case N_CSTART: case N_WCHAR:
-    case N_CHK:
+    case N_CHK: case N_MARK:
         return false;
     }
     return false;
@@ -577,7 +591,9 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * GEN-3, a follow-up: the primitive takes any label count, but
      * minimizing islands MOVES bytes, docs/design/dfa_engine/min_fast.md "Unlocks").
      * Unminimized is the same language, more states. */
-    if (!d->island) pcrec_minimize_dfa(cx, d);
+    /* [ENG-TDFA] nor is a finish, here: its steps' operations join the
+     * labels, and the slot analysis that makes them runs on this machine. */
+    if (!d->island && !nfa->lower.marks) pcrec_minimize_dfa(cx, d);
     /* [CHECKERS] U2e-2 r175 ANSWERS-2: the views a reverse run reads, on the
      * machine's final numbering and before any pass rewrites its `tr`
      * (`PcrecDfaFacts.edge_read`). A checker-bearing machine never enters

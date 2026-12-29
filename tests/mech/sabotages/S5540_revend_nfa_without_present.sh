@@ -11,5 +11,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='NFA_LOOK_ERASE, false,
-                    job->nfa.lower.present };'
-SAB_AFTER='/* SABOTAGE S5540 */ NFA_LOOK_ERASE, false, false };'
+                    job->nfa.lower.present, NULL };'
+SAB_AFTER='/* SABOTAGE S5540 */ NFA_LOOK_ERASE, false, false, NULL };'

@@ -20,11 +20,11 @@ SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/product_check.c|\(\?<!bc\)XYZ\(\?:bcXYZ\)\*d|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (!d->island) pcrec_minimize_dfa(cx, d);'
+SAB_BEFORE='    if (!d->island && !nfa->lower.marks) pcrec_minimize_dfa(cx, d);'
 SAB_AFTER='    if (!reverse && nfa->prime && pcrec_dfa_primed(d))
         d->facts.s0_fresh = pcrec_dfa_s0_fresh(cx, d, nfa->prime);   /* SABOTAGE S4480 */
     const bool s4480_fresh = d->facts.s0_fresh;
-    if (!d->island) pcrec_minimize_dfa(cx, d);
+    if (!d->island && !nfa->lower.marks) pcrec_minimize_dfa(cx, d);
     d->facts.s0_fresh = s4480_fresh;'
 SAB_FILE2='src/opt/dfamemo.c'
 SAB_BEFORE2='        d->facts.s0_fresh = pcrec_dfa_s0_fresh(cx, d, nfa->prime);
