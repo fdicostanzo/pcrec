@@ -461,6 +461,25 @@ static void write_start(Fin *w, int fam, const char *ind)
     pcrec_scope_free(w->sc, m);
 }
 
+/* Refuses the pattern where the walk's text alone is over a limit on the emitted
+ * text: no rung of the size ladder shortens the walk, so no other attempt could
+ * ship (review r418 F2). What is written so far is a lower bound of the artifact's
+ * code, and so of its source. */
+static void stop_if_too_long(const Fin *w)
+{
+    static const struct { int id; const char *option; } limits[] = {
+        { PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES), "--max-emit-code-bytes" },
+        { PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES),         "--max-emit-bytes" },
+    };
+    for (size_t i = 0; i < sizeof limits / sizeof *limits; i++) {
+        const unsigned long long cap = pcrec_limit_value(w->cx, limits[i].id);
+        if (w->b->len > cap)
+            pcrec_mark_finish_refuse(w->cx, w->f,
+                pcrec_sb_fragf(&w->cx->arena, "the code that finds them is over a limit "
+                               "(%llu bytes, %s)", cap, limits[i].option));
+    }
+}
+
 /* Writes reading `v`: the value of each edge, then the return. */
 static void write_reading(Fin *w, int v)
 {
@@ -589,8 +608,12 @@ void pcrec_emit_finish(Ctx *cx, StrBuf *c)
         pcrec_sb_puts(&b, "    }\n");
     }
     write_start(&w, first, "    ");
-    for (int i = 0; i < w.nqueue; i++) write_state(&w, w.queue[i]);
+    for (int i = 0; i < w.nqueue; i++) {
+        write_state(&w, w.queue[i]);
+        stop_if_too_long(&w);
+    }
     for (int i = 0; i < w.nout; i++) write_reading(&w, w.out[i]);
+    stop_if_too_long(&w);
     if (w.lost) pcrec_sb_puts(&b, "lost:\n    __builtin_trap();\n");
 
     pcrec_tbl_emit(cx, c);
@@ -613,5 +636,6 @@ void pcrec_emit_finish(Ctx *cx, StrBuf *c)
     pcrec_sb_puts(c, "    (void)subject; (void)subject_length; (void)match_end; (void)moved; (void)at;\n");
     pcrec_sb_puts(c, b.p);
     pcrec_sb_puts(c, "}\n\n");
+    cx->job->finish_len = b.len;
     pcrec_scope_close(&sc);
 }

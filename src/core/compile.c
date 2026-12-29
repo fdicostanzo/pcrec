@@ -166,9 +166,9 @@ static void size_refusal_text(char *msg, size_t len, const SizeRefusal *r, SizeA
     if (h.code || h.source)
         snprintf(opt, sizeof opt, "raise %s%s%s", h.code ? "--max-emit-code-bytes" : "",
                  h.code && h.source ? " and " : "", h.source ? "--max-emit-bytes" : "");
-    char adv[208];   /* what follows a first piece of advice that is always there */
-    snprintf(adv, sizeof adv, "%s%s%s%s", *what ? (*opt ? ", " : ", or ") : "", what,
-             *opt ? ", or " : "", opt);
+    char adv[232];   /* what follows a first piece of advice that is always there */
+    snprintf(adv, sizeof adv, "%s%s%s%s%s", *what ? (*opt ? ", " : ", or ") : "", what,
+             *opt ? ", or " : "", opt, r->groups ? ", or pass --no-captures" : "");
     const char *least = r->stopped ? "at least " : "";
     switch (r->kind) {
     case SIZE_REF_NONE: return;
@@ -223,6 +223,14 @@ static void refuse_size(Ctx *cx, SizeRefusal r, size_t pos)
     pcrec_ctx_decline(cx, pos, "%s", msg);
 }
 
+/* [ENG-TDFA] Is this artifact, `n` bytes against `cap`, over the limit only by the
+ * walk that finds its moving groups, which no rung of the ladder drops? */
+static bool over_by_groups(const Ctx *cx, unsigned long long n, unsigned long long cap)
+{
+    const size_t walk = cx->job->finish_len;
+    return walk && n >= walk && n - walk <= cap;
+}
+
 /* The emitted-code limit's one refusal. `source_over`: is the source limit
  * crossed too, or possibly crossed (an attempt that stopped cannot say). */
 __attribute__((noreturn))
@@ -230,7 +238,8 @@ static void refuse_code_size(Ctx *cx, bool stopped, unsigned long long n,
                              unsigned long long cap, bool source_over)
 {
     size_refusal(cx, stopped, n, cap);
-    refuse_size(cx, (SizeRefusal){ SIZE_REF_CODE, stopped, true, source_over, n, cap }, 0);
+    refuse_size(cx, (SizeRefusal){ SIZE_REF_CODE, stopped, true, source_over, n, cap,
+                                   over_by_groups(cx, n, cap) }, 0);
 }
 
 /* The emitted-source limit's one refusal. A complete attempt reaches it only
@@ -240,7 +249,8 @@ static void refuse_total_size(Ctx *cx, bool stopped, unsigned long long n,
                               unsigned long long cap)
 {
     size_refusal(cx, stopped, n, cap);
-    refuse_size(cx, (SizeRefusal){ SIZE_REF_SOURCE, stopped, stopped, true, n, cap }, 0);
+    refuse_size(cx, (SizeRefusal){ SIZE_REF_SOURCE, stopped, stopped, true, n, cap,
+                                   over_by_groups(cx, n, cap) }, 0);
 }
 
 bool pcrec_size_past_stop(const Ctx *cx, unsigned long long code)
@@ -274,7 +284,7 @@ void pcrec_size_stop_nodes(Ctx *cx, long long nodes)
     cx->size_stopped_nodes = true;
     size_refusal(cx, true, (unsigned long long)nodes, PCREC_MAX_VM_NODES);
     refuse_size(cx, (SizeRefusal){ SIZE_REF_NODES, true, false, false,
-                                   (unsigned long long)nodes, PCREC_MAX_VM_NODES }, 0);
+                                   (unsigned long long)nodes, PCREC_MAX_VM_NODES, false }, 0);
 }
 
 /* K207: refusals the plan can already make. The product and the slots are size
@@ -291,7 +301,7 @@ void pcrec_size_stop_count(Ctx *cx, SizeRefKind kind, long long n, size_t pos)
         cx->size_stopped_nodes = true;
         size_refusal(cx, true, (unsigned long long)n, cap);
     }
-    refuse_size(cx, (SizeRefusal){ kind, true, false, false, (unsigned long long)n, cap }, pos);
+    refuse_size(cx, (SizeRefusal){ kind, true, false, false, (unsigned long long)n, cap, false }, pos);
 }
 
 /* K154 REFUSES a pattern whose own text is past an emitted-size cap, before

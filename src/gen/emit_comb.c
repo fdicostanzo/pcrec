@@ -375,6 +375,12 @@ static void comb_forward(Ctx *cx, StrBuf *c, const GenNames *g, PcrecEntry e,
 
 /* ---- finish-at ------------------------------------------------------------ */
 
+/* [ENG-TDFA] the name of the search for the match alone (entries.c's SPAN). */
+static const char *span_name(Ctx *cx)
+{
+    return pcrec_sb_fragf(&cx->arena, "%s__span", cx->opt->prefix);
+}
+
 /* Writes the `<prefix>_match` entry: an anchored match-here test built by reusing `<prefix>_search`'s own leftmost-first priority.
  *
  * [M4.4] (match_api_m4.md §3): the match-here entry, exported UNCONDITIONALLY
@@ -408,7 +414,11 @@ static void comb_forward(Ctx *cx, StrBuf *c, const GenNames *g, PcrecEntry e,
  * `pcrec_emit_main` (src/gen/emit_dfa.c), which have the identical shape and warn for the
  * identical reason -- the `-Werror` build merely stopped at the first one.
  * Full history, the six corpus spellings it cost, and the repro:
- * docs/dev/known_issues.md K28. */
+ * docs/dev/known_issues.md K28.
+ *
+ * [ENG-TDFA] Where the pattern's groups move the search reused is `<prefix>__span`,
+ * which reports the match alone: this entry reports no group, so none is looked for.
+ * That search is a body without the caller-position prologue, which then stands here. */
 static void emit_match_def(Ctx *cx, StrBuf *c, const char *upper)
 {
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
@@ -425,14 +435,18 @@ static void emit_match_def(Ctx *cx, StrBuf *c, const char *upper)
     pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);
     pcrec_sb_puts(c, "(const rx_ctx *ctx)\n"
         "{\n");
+    if (cx->job->finish)
+        pcrec_emit_startpos_guard(cx, c, "    ", "ctx->pos", "ctx->subject", "ctx->len", true);
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c,
         "    /* Initialized: gcc -O1 false maybe-uninitialized (pcrec K28). */\n");
     pcrec_sb_cmt_close(c);
+    const char *slots = cx->job->finish ? "1" : pcrec_sb_fragf(&cx->arena, "%s_NCAPS", upper);
     pcrec_sb_printf(c,
-        "    ptrdiff_t capture_spans[%s_NCAPS][2] = {{0}};\n"
-        "    int found = ", upper);
-    pcrec_entry_call_name(cx, c, PCREC_ENTRY_SEARCH);
+        "    ptrdiff_t capture_spans[%s][2] = {{0}};\n"
+        "    int found = ", slots);
+    if (cx->job->finish) pcrec_sb_puts(c, span_name(cx));
+    else                 pcrec_entry_call_name(cx, c, PCREC_ENTRY_SEARCH);
     pcrec_sb_puts(c, "(ctx->subject, ctx->len, ctx->pos, capture_spans);\n"
         "    if (found < 0) return (ptrdiff_t)found;\n"
         "    if (found != 1 || (size_t)capture_spans[0][0] != ctx->pos) return -1;\n"
@@ -533,27 +547,6 @@ static void emit_anchored_match_caps_def(Ctx *cx, StrBuf *c)
     pcrec_sb_puts(c, "}\n");
 }
 
-/* [ENG-TDFA] `<prefix>_match` where the pattern's groups move and it has no
- * machine of its own: the search for the match alone, kept where the match is
- * at the caller's position. It reports no group, so none is looked for. Its
- * `_match_caps` is the anchored form's delegate, which finds them. */
-static void emit_span_match_def(Ctx *cx, StrBuf *c)
-{
-    pcrec_entry_def_storage(cx, c, PCREC_ENTRY_MATCH);
-    pcrec_sb_puts(c, "ptrdiff_t ");
-    pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);
-    pcrec_sb_puts(c, "(const rx_ctx *ctx)\n"
-        "{\n");
-    pcrec_emit_startpos_guard(cx, c, "    ", "ctx->pos", "ctx->subject", "ctx->len", true);
-    pcrec_sb_printf(c,
-        "    ptrdiff_t capture_spans[1][2] = {{0}};\n"
-        "    int found = %s__span(ctx->subject, ctx->len, ctx->pos, capture_spans);\n"
-        "    if (found < 0) return (ptrdiff_t)found;\n"
-        "    if (found != 1 || (size_t)capture_spans[0][0] != ctx->pos) return -1;\n"
-        "    return capture_spans[0][1] - capture_spans[0][0];\n"
-        "}\n", cx->opt->prefix);
-}
-
 /* `finish-at`'s ONE emitter, axis G's dispatch: `_match` or `_match_caps` by
  * the FINISH form. Search-and-filter wraps `<p>_search` twice; the
  * anchored-machine and nomatch forms give `_match` its own body and
@@ -574,8 +567,7 @@ static void comb_finish_at(Ctx *cx, StrBuf *c, const GenNames *g, PcrecEntry e,
             else                 emit_match_caps_def(cx, c, g->upper);
             return;
         }
-        if (cx->job->finish) emit_span_match_def(cx, c);
-        else                 emit_match_def(cx, c, g->upper);
+        emit_match_def(cx, c, g->upper);
         break;
     case PCREC_FIN_VERIFY:
     case PCREC_FIN_NOMATCH:
@@ -652,12 +644,6 @@ static const char *const comb_names[] = {
 static const char *find_name(Ctx *cx)
 {
     return pcrec_sb_fragf(&cx->arena, "%s__find", cx->opt->prefix);
-}
-
-/* [ENG-TDFA] the name of the search for the match alone (entries.c's SPAN). */
-static const char *span_name(Ctx *cx)
-{
-    return pcrec_sb_fragf(&cx->arena, "%s__span", cx->opt->prefix);
 }
 
 /* Writes entry `e` through its row's combinator emitter, then, where the

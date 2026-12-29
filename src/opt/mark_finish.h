@@ -18,6 +18,7 @@
 
 typedef struct PcrecMarkFinish {
     const char           *declined;  /* why there is none; NULL: it is built */
+    const Ast            *root;      /* the pattern, for a refusal's offset */
     const GroupOffsets   *groups;    /* every group's fact, moving or not */
     const int            *marks;     /* by group number: 1 + its place among the
                                       * moving ones, 0 not moving (`NfaLower.marks`) */
@@ -36,8 +37,12 @@ const char *pcrec_mark_finish_unserved(const GroupOffsets *go);
  * with its origins to standard error on the way, before they go. */
 void pcrec_mark_finish_build(Ctx *cx, Ast *root, bool listed, PcrecMarkFinish *f);
 
+/* Ends the attempt because the pattern's groups have no finish, `why`: a pattern of
+ * its own is refused, a compound's part declines, and the pattern is then compiled
+ * whole. */
+_Noreturn void pcrec_mark_finish_refuse(Ctx *cx, const PcrecMarkFinish *f, const char *why);
+
 /* Why a pattern whose search is past a limit has no finish. */
 #define PCREC_FIN_NO_SEARCH "the DFA of its search is over a limit"
-
 
 #endif

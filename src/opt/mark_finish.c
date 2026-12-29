@@ -85,6 +85,13 @@ typedef struct {
     bool             listed;   /* list the machine before its origins go */
 } FinishCall;
 
+/* The reason of a finish whose `what` crossed a limit: it names the limit. */
+static const char *over_limit(Ctx *cx, const char *what)
+{
+    return pcrec_sb_fragf(&cx->arena, "%s is over a limit (%s)", what,
+                          pcrec_decline_limit_text(cx));
+}
+
 /* The finish's NFA and machine, run under its decline frame
  * (src/core/frame.c names what it may write). */
 static void finish_body(Ctx *cx, void *arg)
@@ -102,7 +109,7 @@ static void finish_body(Ctx *cx, void *arg)
     }
     pcrec_build_min_dfa(cx, f->site, &job->fnfa, &job->fdfa, job->fnfa.start);
     if (job->fdfa.overflowed) {
-        f->declined = "the machine that finds them is over a limit";
+        f->declined = over_limit(cx, "the machine that finds them");
         return;
     }
     if (a->listed) list_finish(cx, &job->fnfa, &job->fdfa, f);
@@ -125,6 +132,8 @@ static const PcrecBuildSite *finish_site(Ctx *cx)
 void pcrec_mark_finish_build(Ctx *cx, Ast *root, bool listed, PcrecMarkFinish *f)
 {
     memset(f, 0, sizeof *f);
+    f->root = root;
+    cx->crossed.kind = -1;
     const PatternDecline *d =
         PCREC_FIRST_ROW_OR_NONE(pattern_declines, r, r->applies(cx));
     if (d) {
@@ -142,7 +151,14 @@ void pcrec_mark_finish_build(Ctx *cx, Ast *root, bool listed, PcrecMarkFinish *f
 
     FinishCall a = { root, f, listed };
     if (!pcrec_decline_framed(cx, &cx->job->fdfa, true, finish_body, &a))
-        f->declined = "building the machine that finds them is over a limit";
+        f->declined = over_limit(cx, "building the machine that finds them");
+}
+
+_Noreturn void pcrec_mark_finish_refuse(Ctx *cx, const PcrecMarkFinish *f, const char *why)
+{
+    if (pcrec_is_part(cx))
+        pcrec_ctx_decline(cx, 0, "a part's moving groups have no finish: %s", why);
+    pcrec_refuse_groups(cx, f->root, why);
 }
 
 void pcrec_mark_finish_attach(Ctx *cx, Ast *root)
@@ -152,12 +168,8 @@ void pcrec_mark_finish_attach(Ctx *cx, Ast *root)
         return;
     PcrecMarkFinish *f = pcrec_arena_alloc(&cx->arena, sizeof *f);
     pcrec_mark_finish_build(cx, root, false, f);
-    if (!f->declined)
-        cx->job->finish = f;
-    else if (pcrec_is_part(cx))
-        pcrec_ctx_decline(cx, 0, "a part's moving groups have no finish: %s", f->declined);
-    else
-        pcrec_refuse_groups(cx, root, f->declined);
+    if (f->declined) pcrec_mark_finish_refuse(cx, f, f->declined);
+    cx->job->finish = f;
 }
 
 /* ---- the listing ---- */

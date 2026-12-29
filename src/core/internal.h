@@ -5195,6 +5195,7 @@ typedef struct {
     /* [ENG-TDFA] the finish this artifact writes its moving groups with, over
      * `fdfa` (src/opt/mark_finish.h); NULL: it writes none. Arena. */
     const struct PcrecMarkFinish *finish;
+    size_t finish_len;   /* the bytes of its text in this artifact */
 } Job;
 
 /* [UCP] U3 THE TABLE POOL (src/gen/tblpool.c; review r4 ucpu3 EMIT-1): a
@@ -5381,6 +5382,8 @@ typedef struct {
     bool               stopped;      /* `n` is a lower bound */
     bool               code, source; /* the byte limits to raise, for the first two kinds */
     unsigned long long n, cap;
+    bool               groups;       /* it is over by the walk for its moving groups:
+                                      * without groups it would fit */
 } SizeRefusal;
 
 struct Ctx {
@@ -5663,6 +5666,14 @@ struct Ctx {
         long long   limit, limit2;
         const char *what;
     } decline;
+    /* [ENG-TDFA] the last limit an OPTIONAL build crossed, by the same exit: its
+     * row (-1: none) and its value, for `pcrec_decline_limit_text`. Cleared by
+     * the one build that says it to the user (src/opt/mark_finish.c). */
+    struct {
+        int         kind;
+        long long   limit;
+        const char *what;
+    } crossed;
     /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY on the retry
      * (seeded by `compile_driver` from the `decline-product` row's carry
      * when that row fired; "" otherwise), read by selection's
@@ -7931,12 +7942,12 @@ SpanHit pcrec_first_in_text(Ctx *cx, const Ast *root, SpanTest test, const void 
 const struct RxtDef *pcrec_hit_def(const Ctx *cx, SpanHit h);
 /* Refuses an `&` program with `msg` and `more` at offset `at`, which is into
  * the text of definition `def` where there is one: the message then names it. */
+_Noreturn void pcrec_span_refuse(Ctx *cx, const struct RxtDef *def, size_t at,
+                                 const char *msg, const char *more);
 /* Refuses `--engine=dfa` for a pattern whose groups the DFA cannot report, about
  * the first group at no fixed place: `why` completes the sentence
  * (src/opt/select_engine.c). */
 _Noreturn void pcrec_refuse_groups(Ctx *cx, const Ast *root, const char *why);
-_Noreturn void pcrec_span_refuse(Ctx *cx, const struct RxtDef *def, size_t at,
-                                 const char *msg, const char *more);
 /* The one-byte newline set of the convention in force (parse.c). */
 const unsigned char *pcrec_newline_set(const Ctx *cx);
 
@@ -10100,6 +10111,10 @@ void pcrec_decline_render(const Ctx *cx, char *buf, size_t n, const char *prefix
  * or "cells" for the lookaround budget's own arrivals, else the
  * `decline_kinds[]` row's name; NULL when none was recorded. */
 const char *pcrec_decline_site(const Ctx *cx);
+/* The limit the last optional build crossed (`Ctx.crossed`), as a clause: its
+ * value, what it counts and the option that raises it, where one does. An
+ * internal error where none was crossed. */
+const char *pcrec_decline_limit_text(Ctx *cx);
 /* The erase bit a build records for a node lowered by `row` under the
  * build's record `lower` (checkers.md §2.1, "the erase column is DERIVED"):
  * from the row's DFA-host column and the record's `look`. Every host today
