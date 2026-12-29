@@ -435,7 +435,9 @@
 #     tests/captures/run_finish.sh on its NAMED patterns, the declined ones and the
 #     comma fields alone (POPS): the finish of moving groups, walked from its
 #     listing against libpcre2. Its own arm because no artifact holds a finish;
-#     its named patterns alone, so that no row rests on a random one.
+#     its named patterns alone, so that no row rests on a random one. The rows'
+#     REACH lines prove that the named pattern has a finish, no more: that the
+#     changed line runs is what the red answer shows.
 #     Registered before S5850.
 #   nomatchcaps — added 2026-09-30 (K78, lane k78); runs
 #     tests/codegen/run_nomatch_caps.sh: every entry that takes a caps array,

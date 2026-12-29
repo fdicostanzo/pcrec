@@ -8,8 +8,11 @@ usage: finish_check.py HARNESS WORKDIR [-j N] [-v] POPULATION[:SEED:N] ...
   POPULATION is a generator of finish_pops.py (named, declined, fields, empties, big,
   family, page, anchored, utf8), or with --evidence DIR one of
   that directory's pops.py too (cases, pop, pieces).
-Each population states its REACH (REACH below): what its matches must have met, red at zero. `named` and `declined` also
-state, pattern by pattern, whether there IS a finish; elsewhere a decline is counted under its reason."""
+Each population states its REACH (REACH below): what its matches must have met, red at zero; `named` also has one for a
+single pattern (finish_pops.MUST). `named`, `declined`, `fields`, `big` and `family` say, pattern by pattern, whether there IS a finish; a
+generated one has a FLOOR of finishes, and elsewhere a decline is counted under its reason. A crash, a refusal, or a pattern of
+JUDGED without a match that libpcre2 finished is red."""
+""
 import argparse
 import ctypes as C
 import itertools
@@ -23,11 +26,16 @@ sys.path.insert(0, HERE)
 import finish_pops
 
 COUNTS = ('match', 'retry', 'bad', 'bad_reg', 'bad_fast', 'bad_retry', 'gave_up', 'set', 'loop', 'shift', 'copy', 'view',
-          'nl', 'early', 'ctx', 'cycle', 'miss')
+          'nl', 'early', 'ctx', 'cycle', 'nllist', 'copyk', 'miss')
 WALK = ('origins', 'registers', 'as it will run')
 ALWAYS = ('match', 'set')
-REACH = {'named': 'retry loop shift copy view nl early ctx cycle', 'family': 'retry loop shift copy early',
-         'page': 'retry loop early', 'anchored': 'retry loop copy view nl early ctx', 'utf8': 'retry loop view early', 'empties': 'retry loop shift copy view early', 'big': 'loop shift copy early', 'fields': 'shift copy'}
+REACH = {'named': 'retry loop shift copy view nl early ctx cycle nllist copyk', 'family': 'retry loop shift copy early',
+         'page': 'retry loop early', 'anchored': 'retry loop copy view nl early ctx nllist', 'utf8': 'retry loop view early nllist',
+         'empties': 'retry loop shift copy view early', 'big': 'loop shift copy early copyk', 'fields': 'shift copy'}
+JUDGED = ('named', 'fields', 'big')         # each of their patterns has a match that libpcre2 finishes
+# of 100 patterns of a generated population, at least so many have a finish (each run is some points above)
+FLOOR = {'page': 64, 'anchored': 77, 'utf8': 82, 'empties': 72}
+FAULT = ('BROKEN', 'CRASH', 'INTERNAL', 'TIMEOUT', 'refused:')      # red in every population
 ENV = {}
 
 
@@ -42,20 +50,23 @@ def listing(pat, flags, utf8, opts=()):
     except subprocess.TimeoutExpired:
         return None, 'TIMEOUT pcrec'
     t = r.stderr.decode('latin-1')
+    # how the compile ended comes first: it may have listed a finish or a decline before it died
+    if r.returncode < 0:
+        return None, 'CRASH signal %d' % -r.returncode
+    if 'runtime error:' in t or 'Sanitizer' in t:
+        return None, 'BROKEN compile, exit %d: %s' % (r.returncode, next(x for x in t.split('\n') if 'runtime error:' in x or 'Sanitizer' in x)[:200])
+    if 'internal error' in t:
+        return None, 'INTERNAL ' + t.strip().split('\n')[-1][:120]
+    if r.returncode:
+        return None, 'refused: ' + t.strip().split('\n')[-1][:70]
     i = t.rfind('finish-listing begin')
     j = t.rfind('finish-listing declined ')
     if i > j:
         k = t.find('finish-listing end', i)
-        if r.returncode or 'runtime error:' in t:
-            return None, 'BROKEN compile, exit %d: %s' % (r.returncode, t[k:].strip()[:200])
         return (t[t.index('\n', i) + 1:k], None) if k > 0 else (None, 'BROKEN listing')
     if j >= 0:
         return None, 'declined: ' + t[j + 24:].split('\n')[0]
-    if r.returncode < 0:
-        return None, 'CRASH signal %d' % -r.returncode
-    if 'internal error' in t:
-        return None, 'INTERNAL ' + t.strip().split('\n')[-1][:120]
-    return None, 'refused: ' + (t.strip().split('\n')[-1][:70] if r.returncode else 'no listing')
+    return None, 'BROKEN compile: neither a listing nor a decline'
 
 
 def one(job):
@@ -69,7 +80,8 @@ def one(job):
           (0x400 if 'm' in flags else 0) | (0x80000 if utf8 else 0) | (0x20000 if 'u' in flags else 0)
     ln = (C.c_uint32 * max(1, len(subs)))(*map(len, subs))
     lib = C.CDLL(ENV['so'])
-    rc = lib.check(pat, C.c_size_t(len(pat)), opt, C.create_string_buffer(text.encode()), b''.join(subs), ln, len(subs),
+    judge = more.get('judge', pat)
+    rc = lib.check(judge, C.c_size_t(len(judge)), opt, C.create_string_buffer(text.encode()), b''.join(subs), ln, len(subs),
                    C.c_size_t(ENV['every']), C.c_uint32(ENV['limit']), cnt, w, wg)
     if rc:
         return name, flags, pat, ('BROKEN listing, line %d' % (-1000 - rc) if rc <= -1000 else 'BROKEN group count' if rc == -999
@@ -129,9 +141,9 @@ def main():
                 bad = None
                 if no:
                     why[no] = why.get(no, 0) + 1
-                    if no.split()[0] in ('BROKEN', 'CRASH', 'INTERNAL', 'TIMEOUT'):
+                    if no.split()[0] in FAULT:
                         bad = no
-                    if want is not None and want[name] not in no:
+                    elif want is not None and (not want[name] or want[name] not in no):
                         bad = 'no finish, expected %r: %s' % (want[name] or 'one', no)
                 else:
                     if want is not None and want[name]:
@@ -140,6 +152,10 @@ def main():
                         tot[k] += d[k]
                     big = max(big, (d['raw'], d['states'], d['regs']))
                     bad = bad or d.get('wrong')
+                    if not bad and pop in JUDGED and not d['match']:
+                        bad = 'no match was compared, libpcre2 gave up %d times' % d['gave_up']
+                    if not bad and pop == 'named' and not d[finish_pops.MUST.get(name, 'match')]:
+                        bad = 'its matches never met: ' + finish_pops.MUST[name]
                     if a.v:
                         print(name[:70], flags or '-', ' '.join('%s=%d' % (k, v) for k, v in d.items() if k != 'wrong'), sep='\t')
                 if bad:
@@ -152,6 +168,10 @@ def main():
             print('  reached: ' + ' '.join('%s=%d' % (k, tot[k]) for k in COUNTS[8:-1]) + '; largest: states %d, merged %d, registers %d' % big)
             for k, v in sorted(why.items(), key=lambda x: -x[1])[:12]:
                 print('  no finish %d: %s' % (v, k))
+            nf = np - sum(why.values())
+            if nf * 100 < FLOOR.get(pop, 0) * np:
+                print('RED: %s: a finish for %d patterns of %d, fewer than %d in 100' % (spec, nf, np, FLOOR[pop]))
+                red += 1
             if miss:
                 print('RED: %s never reached: %s' % (spec, ' '.join(miss)))
             sys.stdout.flush()

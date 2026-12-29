@@ -4,11 +4,12 @@ pattern libpcre2 is asked instead, which has the same groups. empties is
 ruling R-1 of lane tagt1. page, anchored, utf8, family and big28 are the design lane's
 (docs/dev/lanes/tagdesign_evidence/pops.py), taken over so that one seed means one population in both places; NAMED and
 DECLINED are the patterns of the design's sections 4 and 8, of reviews r412 and r413, and of the build."""
+import collections
 import itertools
 import random
 import finish_big as big
 
-# pattern, letters of its subjects, why it is here, what declines it ('' : it has a finish)
+# pattern, letters of its subjects, why it is here, what declines it ('' : it has a finish), 'utf8' where it is asked in UTF-8
 L_LOOK, L_VM, L_FIXED = 'not a plain test of one byte', 'needs the VM', 'no moving group'
 L_SEARCH, L_MACHINE, L_IT = 'the DFA of its search is over a limit', 'declined: its machine is over a limit', 'declined: it is over a limit'
 NAMED = [
@@ -37,7 +38,23 @@ NAMED = [
     (r'x?(a)(?1)(b)*', 'abx', 'a called copy has no marks', ''),
     (r'(?:abc|(a))', 'abc', 'two ends, no writes between', ''),
     (r'(?s)(.*)\n(.*)', 'ab\n', 'the last newline is an ordinary one', ''),
+    # review r416: one-line mistakes that every pattern above and the random ones let pass
+    (r'(?:a$(\n)|b$\n)', 'ab\n', 'only the step over the last newline writes', ''),
+    (r'(?:(a)$\n|b$(\n))', 'ab\n', 'the same, two groups', ''),
+    (r'(?:a$(\n))??', 'ab\n', 'the early end before that step', ''),
+    (r'(c)*(?:a$(\n)|b$\n)', 'abc\n', 'that step in the label', ''),
+    (r'(?:(?:b$\n|(?s:.)|(a)$))??a$\n', 'ab\n', 'that step in the refinement', ''),
+    (r'(?:(?<=a)|(b))', 'ab', 'a retry only behind an a', ''),
+    (r'(?:$|(\n))', 'ab\n', 'a retry only at the last newline', ''),
+    (r'(?:\b()|(a))+b', 'ab', 'an empty required pass, greedy', ''),
+    (r'(?:$\n|(a).a)', 'ab\n', 'a state met at the end first, then with a byte to come', ''),
+    (r'(?:(?<=a)()|b)?', 'ab', 'the lists of the starts differ', ''),
+    # in UTF-8, where a character takes several bytes: a register that holds its value plus a constant
+    (r'(.{0,2})😀..[^a]', 'abé😀', 'a copy with a constant', '', 'utf8'),
+    (r'(.(a.|a)){0,3}b', 'abé', 'a position and a reading with a constant', '', 'utf8'),
 ]
+# a pattern whose own matches must meet something (finish_check.py's COUNTS)
+MUST = {r'(\w+)=(\d+)': 'early', r'(.{0,2})😀..[^a]': 'copyk'}
 DECLINED = [
     (r'(?:(a+)(?=bc)|(a+))', L_LOOK), (r'(?:(a)(?=bc)|(\w))', L_LOOK), (r'(?:(a)(?=bc)|(a))', L_LOOK),
     (r'(?:(?<=fo)(a+)|(a+))', L_LOOK), (r'(?:(?<=ab{0})(b)|(b))', L_LOOK), (r'^(?!foo)(\w+) (\w+)$', L_LOOK),
@@ -59,9 +76,9 @@ def _all(letters, longest):
 
 def named(seed=1, n=0, ns=1500):
     r = random.Random(seed)
-    for p, letters, _, _ in NAMED:
+    for p, letters, _, _, *u in NAMED:
         f = p[2:p.index(')')] if p.startswith(('(?m)', '(?s)')) else ''
-        yield p, f, (p[4:] if f else p).encode(), False, _all(letters, 5) + [
+        yield p, f, (p[4:] if f else p).encode(), bool(u), _all(letters, 5) + [
             ''.join(r.choice(letters) for _ in range(r.randrange(0, 40 if i % 9 else 90))).encode() for i in range(ns)]
 
 
@@ -115,6 +132,24 @@ def anchored(seed,n,utf=False,ns=900):
             else:x=''.join(r.choice(al) for _ in range(L))
             s.append((x+('\n' if k%7==0 else '')).encode())
         yield 'a%d.%d'%(seed,i),f,p.encode(),utf,s+ex
+    yield from newline_ends(seed,n//4,utf)
+
+
+def newline_ends(seed, n, utf=False, ns=300):
+    """branches that end by crossing a newline, most of them the text's last one: what they write there may be all that tells two
+    branches apart (r416 F1; 56 million matches of the other random patterns missed it). A quarter as many as `anchored` has"""
+    r = random.Random(seed * 104729 + utf)
+    a, b = ('a', 'b') if not utf else ('é', '€')
+    head = [a, b, a, b, '(%s)' % a, '(%s)' % b, '[%s%s]' % (a, b), '(.)', '.', a + '?', '(%s)?' % b, '(?:%s|(%s))' % (a, b), '(?s:.)', '']
+    over = ['$(\\n)', '$\\n', '$(\\n)', '$\\n', '\\Z(\\n)', '(\\n)', '\\n', '$()\\n', '(?:$(\\n))?', '(?:$\\n)?', '(?m:$)(\\n)', '$\\n(%s)?' % a]
+    texts = _all(a + b + '\n', 5) + [(''.join(r.choice(a + b + '\n') for _ in range(r.randrange(6, 30))) + '\n').encode() for _ in range(ns)]
+    for i in range(n):
+        p = ''
+        while '(' not in p.replace('(?', ''):
+            p = '|'.join(r.choice(head) + r.choice(over) for _ in range(r.choice([2, 2, 2, 3])))
+            p = '(?:%s)%s' % (p, r.choice(['', '', '', '', '?', '??', '*', '+', '{1,2}']))
+            p = r.choice(['', '', '', '(%s)?' % a, b + '*', '(?:%s|(%s))*' % (a, b)]) + p + r.choice(['', '', '', '', '\\z', '(%s)?' % b])
+        yield 'n%d.%d' % (seed, i), '', p.encode(), utf, texts
 def family(seed,n=0,ns=1500):                # r412's: an optional group, a loop with a group, a tail that takes the loop's last byte
     r=random.Random(seed);s=[bytes(r.choice(b'aabbc') for _ in range(r.randrange(0,14))) for _ in range(ns)]
     for o in['(a)?','(.)?','(b)?','(?:(a)|.)?','(?:(a)b)?','(a|)','(a){0,2}','(.){1,2}','(a)?(b)?']:
@@ -139,7 +174,9 @@ def fields(seed=1, n=0):
     """8 to 64 comma fields: what the slot analysis costs, and a chain of 63 registers"""
     for k in (8, 16, 32, 64):
         p = '^' + ','.join(['(.*)'] * k) + '$'
-        yield p, 'm', p.encode(), False, [b','.join([b'ab', b'', b'c'][(i + j) % 3] for i in range(k + j)) for j in range(3)]
+        # libpcre2 tries split after split of that; here only the first field can hold a comma, which is what greedy fields do
+        judge = '^(.*)' + ',([^,\n]*)' * (k - 1) + '$'
+        yield p, 'm', p.encode(), False, [b','.join([b'ab', b'', b'c'][(i + j) % 3] for i in range(k + j)) for j in range(3)], dict(judge=judge.encode())
 
 
 BODIES = ['()|a', 'a|()', '(a)|()', '()|(a)', '(a)?', '(a)??', '(a*)', '(a*?)', '(|a)b?', 'a|()|b', '()(a)?', '(a?)(b?)', '(a??)(b)?',
@@ -170,8 +207,10 @@ def get(pop, seed, n):
 
 def expect(pop):
     """by pattern, what declines it ('' : it has a finish); None: the population does not say"""
+    if pop in ('big', 'family', 'fields'):
+        return collections.defaultdict(str)     # all have one
     if pop == 'named':
-        return {p: d for p, _, _, d in NAMED}
+        return {p: d for p, _, _, d, *_ in NAMED}
     if pop == 'declined':
         return {' '.join([p, *opts]): d for p, d, *opts in DECLINED}
     return None

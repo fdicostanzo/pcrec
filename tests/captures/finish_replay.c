@@ -21,7 +21,7 @@
 enum { W_ORIGIN, W_REG, W_FAST, W_N };
 /* what `check` counts; the names are finish_check.py's COUNTS */
 enum { C_MATCH, C_RETRY, C_BAD, C_BAD_REG, C_BAD_FAST, C_BAD_RETRY, C_GAVE_UP, C_SET, C_LOOP, C_SHIFT, C_COPY, C_VIEW,
-       C_NL, C_EARLY, C_CTX, C_CYCLE, C_MISS, C_N };
+       C_NL, C_EARLY, C_CTX, C_CYCLE, C_NLLIST, C_COPYK, C_MISS, C_N };
 
 typedef struct { int d, k, s; long v; } Op;    /* k: 0 register s + v, 1 v, 2 position + v, 3 S + v */
 typedef struct { int kind, a; long k; int b; long l; } Group;
@@ -36,7 +36,7 @@ typedef struct {
     int have_regs, rn, nreg;
     int rstart[2][64], rsop[2][64];
     Op *op; int nop, *ooff, nlist;
-    unsigned char *shift, *copy, *cycle;
+    unsigned char *shift, *copy, *cycle, *copyk;
     Row *reading, *rstate, *rstep, *loop;
 } Fin;
 
@@ -100,14 +100,16 @@ static int parse(Fin *f, char *text)
                 f->shift = realloc(f->shift, (size_t)listcap);
                 f->copy = realloc(f->copy, (size_t)listcap);
                 f->cycle = realloc(f->cycle, (size_t)listcap);
+                f->copyk = realloc(f->copyk, (size_t)listcap);
             }
             f->ooff[v[0]] = f->nop;
-            f->shift[v[0]] = f->copy[v[0]] = f->cycle[v[0]] = 0;
+            f->shift[v[0]] = f->copy[v[0]] = f->cycle[v[0]] = f->copyk[v[0]] = 0;
             for (int i = 1; i + 3 < n; i += 4) {
                 for (int j = 1; j + 3 < n; j += 4) f->shift[v[0]] |= v[i + 1] == 0 && v[j] == v[i + 2];
                 if (f->nop == opcap) f->op = realloc(f->op, (size_t)(opcap = opcap ? 2 * opcap : 64) * sizeof(Op));
                 f->op[f->nop++] = (Op){ v[i], v[i + 1], v[i + 2], v[i + 3] };
                 f->copy[v[0]] |= v[i + 1] == 0;
+                f->copyk[v[0]] |= v[i + 1] == 0 && v[i + 3];
                 f->cycle[v[0]] |= v[i] == f->nreg;    /* the spare register */
             }
             f->ooff[v[0] + 1] = f->nop;
@@ -205,6 +207,9 @@ static int walk_origin(const Fin *f, int fam, const unsigned char *b, size_t n, 
 }
 
 #define NR 4096
+/* What a register holds before anything is written to it: no legal value of one, so not a negative number, which
+ * would read as "unset" and hide a finish that forgets to write that (r416 F3). */
+#define UNWRITTEN 1000000
 static void apply(const Fin *f, int list, long *r, size_t p, size_t S)
 {
     for (int i = f->ooff[list]; i < f->ooff[list + 1]; i++) {
@@ -218,7 +223,7 @@ static int walk_regs(const Fin *f, int fam, int fast, const unsigned char *b, si
     static __thread long r[NR];
     int k0 = S ? 1 + f->atom[f->cls[b[S - 1]]] : 0, s = f->rstart[fam][k0], rd = -1;
     if (s < 0) return 1;
-    for (int i = 0; i <= f->nreg; i++) r[i] = -77;      /* a register read before it is written shows */
+    for (int i = 0; i <= f->nreg; i++) r[i] = UNWRITTEN;
     apply(f, f->rsop[fam][k0], r, S, S);
     for (size_t p = S;;) {
         const int *st = f->rstate[s].v;                 /* the settled reading, the loop's list, the readings */
@@ -233,11 +238,13 @@ static int walk_regs(const Fin *f, int fam, int fast, const unsigned char *b, si
             if (p > q) { apply(f, st[1], r, p, S); cnt[C_LOOP] += f->ooff[st[1] + 1] > f->ooff[st[1]]; }
         }
         if (p == E) break;
-        const Row *t = &f->rstep[s * (f->K + 1) + cell(f, b, n, p)];
+        const int c = cell(f, b, n, p);
+        const Row *t = &f->rstep[s * (f->K + 1) + c];
         if (!t->v) return 2;
         p++;
         apply(f, t->v[1], r, p, S);
-        cnt[C_COPY] += f->copy[t->v[1]]; cnt[C_CYCLE] += f->cycle[t->v[1]]; cnt[C_SHIFT] += t->v[0] == s && f->shift[t->v[1]];
+        cnt[C_COPY] += f->copy[t->v[1]]; cnt[C_CYCLE] += f->cycle[t->v[1]]; cnt[C_COPYK] += f->copyk[t->v[1]];
+        cnt[C_NLLIST] += c == f->K && f->ooff[t->v[1] + 1] > f->ooff[t->v[1]]; cnt[C_SHIFT] += t->v[0] == s && f->shift[t->v[1]];
         s = t->v[0];
     }
     if (rd < 0) {
@@ -256,7 +263,8 @@ static int walk_regs(const Fin *f, int fam, int fast, const unsigned char *b, si
     return 0;
 }
 
-/* Asks the finish of `listing` for every match of `pat` in the `ns` subjects (back to back in `buf`). `w` is the first
+/* Asks the finish of `listing` for every match of `pat` in the `ns` subjects (back to back in `buf`); `pat` is the pattern
+ * the finish is of, or one with the same matches and groups that libpcre2 finds sooner. `w` is the first
  * wrong match: subject, S, E, 1 for a retry, the walk, its return; `wg` libpcre2's groups and, from 1000, the walk's.
  * 0, or: a compile error of libpcre2's; -1000 - line of a listing it cannot read; -999 a group count that differs. */
 int check(const char *pat, size_t pl, unsigned opt, char *listing, const unsigned char *buf, const uint32_t *len, int ns,
