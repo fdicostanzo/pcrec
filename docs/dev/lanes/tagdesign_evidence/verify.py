@@ -1,4 +1,4 @@
-"""every group of every match, the model against libpcre2 10.46.   verify.py big|pop|cases   (env J processes, IDENT, PLANT)
+"""every group of every match, the model against libpcre2 10.46.   verify.py big|pop|cases|random|pieces   (env J processes, IDENT, PLANT)
 big: big.py's patterns, their texts whole and line by line, and 3,000 mutated lines. pop: the 375 patterns of tagcensus with a moving
 group. cases: the spike's 70 hard ones. Subjects of pop and cases: fixcap_fact's, and 3,000 random strings over the pattern's own letters."""
 import os,sys,random,struct,subprocess,csv,hashlib
@@ -41,6 +41,21 @@ def jobs(k):
                     else:x[i:i+r.randrange(6)]=b''
                 mu.append(bytes(x))
             yield n,f,p,False,[t]+[x[:4000] for x in L]+mu
+        return
+    if k=='pieces':                              # the two large patterns whose copies the damaged lines of `big` never reach: subjects built from the pattern's own pieces
+        r=random.Random(5);R={x[0]:x for x in big.rows()}
+        for n,L in(('py-trace',['File "','a','", line ','1','23',', in ','f','"',' ','\n']),('iso8601-moment',['2024','-','01','02','W','12','T',' ',':','30','.5','+','05','Z','+002024','\n','123'])):
+            n,f,p,o,t=R[n];yield n,f,p,False,[''.join(r.choice(L) for _ in range(r.randint(3,16))).encode() for _ in range(200000)]+([''.join(r.choice(x) for x in(['','\n',' '],['2024-','+002024-'],['01-02','W12','W12-3','123','12'],['T',' ',''],['12','12:30','12:30:45','12:30:45.5',''],['+05','-0530','+05:30','Z',' Z','  Z',''],['','\n','\nZ','x'])).encode() for _ in range(20000)] if n[0]=='i' else [])
+        return
+    if k=='random':                              # patterns drawn from a small grammar: loops, options, nested groups over a, b and .
+        r=random.Random(int(os.environ.get('SEED','1')))
+        def g(d):
+            q=r.randrange(9 if d else 3)
+            return r.choice('ab') if q<2 else '.' if q==2 else '('+g(d-1)+')' if q<5 else g(d-1)+g(d-1) if q<7 else '(?:'+g(d-1)+'|'+g(d-1)+')' if q==7 else '(?:'+g(d-1)+')'+r.choice(['*','+','?','*?','+?','??','{1,3}','{2}'])
+        for i in range(int(os.environ.get('N','1500'))):
+            p=g(6)
+            while not 6<len(p)<60 or '(' not in p.replace('(?:',''):p=g(6)
+            yield 'r%d'%i,'',p.encode(),False,[bytes(r.choice(b'aabbc') for _ in range(r.randrange(0,14))) for _ in range(1500)]
         return
     import fixcap_fact as F
     if k=='cases':

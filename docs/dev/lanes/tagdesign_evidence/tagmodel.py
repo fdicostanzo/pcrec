@@ -3,7 +3,8 @@ It is tagcensus_evidence/gen.py (same construction, same emitters) with three th
   copies    - a register may be copied to another on a step (`(.*),(.*),(.*)` shifts its commas), where gen.py gave up;
   (?m)      - `^` and `$` under m;
   identity  - what makes two states one (see TD); IDENT=value gives the study's.
-PLANT=drop|late|nocopy|order: writes left out | one byte late | copies left out | parallel copies run in the wrong order.
+PLANT=drop|late|nocopy|order|shift: writes left out | one byte late | copies left out | parallel copies run in the wrong order | a shift
+collapsed at a loop's exit.
 usage: tagmodel.py size FLAGS PATTERN     states, registers, operations"""
 import os,sys,time
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,os.path.join(H,'..','tagcensus_evidence'))
@@ -154,6 +155,14 @@ _head=gen.head
 def head(m,tabs,body):
     c=_head(m,tabs,body);return c.replace('  size_t p = S;\n','  size_t p = S;\n  ptrdiff_t rt = 0; (void)rt;\n',1)
 gen.head=head
+_loop=gen.loop_of
+def loop_of(m,i):
+    """a self-loop runs its writes ONCE, at the exit: right only where the list read once says what it says read many times,
+    that is where no copy reads a register the same list writes (`r1 = r2; r2 = p` is a shift). PLANT=shift drops the condition."""
+    l=_loop(m,i)
+    if l and PLANT!='shift' and {x[2][0] for x in l[1] if x[1]=='reg'}&{x[0] for x in l[1]}:return None
+    return l
+gen.loop_of=loop_of
 def back(o,k):
     """the value `k` read after a step with writes o, said in terms of before it"""
     if k=='U' or k[0]=='s':return k
@@ -165,7 +174,9 @@ def back(o,k):
 class Mach:
     """gen.py's Mach over Alloc. nodes 0..n-1; tr[i][c]=(j,ops)|None; fin[i]={next class|'eof'|'nl': values}; init {context: (node,ops)}"""
     def __init__(m,pat,flags='',utf8=False,tagged=True):
-        ast,nc=tdfa.parse(pat,flags,utf8);nfa=tdfa.TNFA(ast,nc,anchored=True);m.nc=nc;m.nfa=nfa
+        ast,nc=tdfa.parse(pat,flags,utf8)
+        if not tagged:ast,nc=tdfa.strip_caps(ast),0        # the same pattern without its groups, through the same minimizer
+        nfa=tdfa.TNFA(ast,nc,anchored=True);m.nc=nc;m.nfa=nfa
         sigs={}
         for b in [None]+list(range(256)):sigs.setdefault(tdfa.sigof(nfa,b),[]).append(b)
         used=any(n[0]==tdfa.ASSERT and n[1] in('wb','nwb','lb','bos') for n in nfa.n)

@@ -68,4 +68,4 @@ ctx-nlb	(?<!a)(b)	subjects 5773 matches 7339 groups-set 7339 pcre2-errors 0 code
 ctx-stack	(a)\b(?=-)(-)?	subjects 5824 matches 2496 groups-set 4992 pcre2-errors 0 code-bad 0 table-bad 0	states=3 regs=0 copies=0
 ctx-loop	(?:\b(\w))+	subjects 6408 matches 12231 groups-set 12231 pcre2-errors 0 code-bad 0 table-bad 0	states=3 regs=0 copies=0
 ctx-end	(a+)(?!b)\z	subjects 5877 matches 1370 groups-set 1370 pcre2-errors 0 code-bad 0 table-bad 0	states=2 regs=0 copies=0
-TOTAL patterns 70 skipped 0 with a wrong answer 0 | clean ones: subjects 411675 matches 1189535 groups set 1325759
+TOTAL patterns 70 skipped 0 refused by libpcre2 itself 0 with a wrong answer 0 | clean ones: subjects 411675 matches 1189535 groups set 1325759

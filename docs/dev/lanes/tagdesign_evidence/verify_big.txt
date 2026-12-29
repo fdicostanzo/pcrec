@@ -26,4 +26,4 @@ userpass	(?:username|USERNAME|user|USER)[ \t]*=[ \t]*["']([a-zA-Z0-9.@_\-+]{3,30
 log-dots-lazy	^(.*?) - (.*?) \[(.*?)\] "(.*?) (.*?) (.*?)" (\d+) (\d+) "(.*?)" "(.*?)"$	subjects 3202 matches 2370 groups-set 23700 pcre2-errors 0 code-bad 0 table-bad 0	states=34 regs=11 copies=0
 words-16	^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s	subjects 3202 matches 2161 groups-set 34576 pcre2-errors 0 code-bad 0 table-bad 0	states=33 regs=30 copies=0
 dots-any-8	(.*)a(.*)b(.*)c(.*)d(.*)e(.*)f(.*)g(.*)h	subjects 3202 matches 1844 groups-set 14752 pcre2-errors 0 code-bad 0 table-bad 0	states=9 regs=28 copies=98
-TOTAL patterns 28 skipped 0 with a wrong answer 0 | clean ones: subjects 89364 matches 283814 groups set 743842
+TOTAL patterns 28 skipped 0 refused by libpcre2 itself 0 with a wrong answer 0 | clean ones: subjects 89364 matches 283814 groups set 743842
