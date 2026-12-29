@@ -1,0 +1,6 @@
+u2time_census Darwin-arm64 gcc-16.2.0 O2: rows 606 text_moved 605 code_moved 99 vec_new 0 vec_old 0
+u2time_census Darwin-arm64 gcc-16.2.0 O3: rows 606 text_moved 605 code_moved 99 vec_new 83 vec_old 40
+u2time_census Darwin-arm64 clang-21.0.0 O2: rows 606 text_moved 605 code_moved 12 vec_new 0 vec_old 0
+u2time_census Darwin-arm64 clang-21.0.0 O3: rows 606 text_moved 605 code_moved 12 vec_new 0 vec_old 0
+u2time_census COMPLETE lines 2424 build_failed 0
+J=6 timeout 3000 python3 -I $T/u2time_census.py $S/macb $S/mac_census.tsv    579.55s user 239.50s system 593% cpu 2:18.00 total

@@ -1,0 +1,6 @@
+cell	code_moved	by_src	by_form	walk_vectorized	vec_by_band	size_new_over_old_max
+clang-21.0.0-O2	12	{'corpus': 7, 'corpus8': 5}	{'tab': 5, 'cmp': 7}	0	{}	1.11
+clang-21.0.0-O3	12	{'corpus': 7, 'corpus8': 5}	{'tab': 5, 'cmp': 7}	0	{}	1.08
+gcc-16.2.0-O2	99	{'corpus': 30, 'corpus8': 38, 'named': 6, 'new': 25}	{'cmp': 99}	0	{}	1.03
+gcc-16.2.0-O3	99	{'corpus': 30, 'corpus8': 38, 'named': 6, 'new': 25}	{'cmp': 99}	77	{'2': 53, '3': 6, '4': 12, '1': 6}	3.66
+rows 606; text moved 605 (the one not: \\b(\\w\\w)\\b, no walk)

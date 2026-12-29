@@ -1,0 +1,5 @@
+round 1 of 3, result lines 414, 23:17:27, load averages: 4.49 5.59 6.47
+round 2 of 3, result lines 828, 23:17:31, load averages: 4.21 5.52 6.43
+round 3 of 3, result lines 1242, 23:17:36, load averages: 4.27 5.51 6.42
+u2time_run COMPLETE programs 126 bad 0
+ROUNDS=3 U2T_GCC=gcc-16 timeout 1500 bash $T/u2time_run.sh $S/mini/bundle    13.21s user 0.53s system 82% cpu 16.680 total

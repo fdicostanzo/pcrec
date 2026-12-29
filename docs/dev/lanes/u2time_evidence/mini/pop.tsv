@@ -1,0 +1,8 @@
+id	src	args	band	form	d	walks	moved	pattern_esc
+c0003	corpus	-	2	cmp	0	1	y	[a-c]\\B
+c0004	corpus	-	2	cmp	0	1	y	(?m).$
+c0068	corpus	-	5-8	tab	0	1	y	\\w*\\b\\w
+n0527	named	--no-captures	2	cmp	0	1	y	\\d{8}
+n0576	new	--no-captures	4	cmp	0	1	y	[bcdfg]{3}
+n0577	new	--no-captures	4	cmp	0	1	y	[(){}](?=[0-9])
+n0589	new	--no-captures	5-8	cmp	0	1	y	[+*/=-](?=[0-9])
