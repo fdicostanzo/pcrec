@@ -63,6 +63,8 @@ flight that is NOT watched by a very reliable monitor. Drop it only by the
 
 ## 2. Queue verdicts: ONE path for both managers
 
+**A job queued FOR a session on another box (the kit on the Mac) is announced to nobody here**: `monread main` prints only main's lines. When you queue one, also arm `scripts/monread kit --wait` in the background (2026-12-29: a timing job ended at 01:54, was read at 02:21, and the box and a waiting lane stood idle).
+
 Every heavy run is a box-queue job named `PRIO-OWNER-REST` (OWNER `main` or
 `kit`; a lane's jobs carry its manager's OWNER). `scripts/boxqueue add` starts
 `scripts/queuemon` (idempotent), which applies the pcrec-monitor table and
