@@ -30,6 +30,7 @@ History (not auto-injected): docs/dev/history/claude_md/docs__dev__lanes.md
 - `predlint_report.md` — scripts/pred_doc_lint.py: the predicate-document L1-L11 lint, its selftest and reader (lane predlint).
 - `r64rev3_report.md`, `r64rev3_evidence/` — rev 3 of `docs/design/memfn/walk_vector.md` after review r395 (lane r64rev3).
 - `r64rev31_report.md`, `r64rev31_evidence/` — rev 3.1 of `docs/design/memfn/walk_vector.md` after review r396 (lane r64rev31): V under `kit_walk`, prototyped at 0 bytes.
+- `r64rev4_report.md`, `r64rev4_evidence/` — rev 4 of `docs/design/memfn/walk_vector.md` (D240 add. 1): the walk a macro by default, prototyped equal in machine code (lane r64rev4).
 - `r64u1_report.md`, `r64u1_evidence/` — R-64 unit U1 built: the ONE (form, level) table `formlevels.def`, V under `kit_walk`, H5/H6 writers, at 0 bytes (lane r64u1).
 - `r64u1fix_report.md`, `r64u1fix_evidence/` — R-64 U1 fixes from code review r391 (every FIX-NOW and DOC item) and U1's two cloud reds, at 0 bytes (lane r64u1fix).
 - `r62axfix_report.md` — classified R-62's `byte-table` kit row in `MEMFN_CLASS` (DIFFER), added the population check to `make test` and sabotage S5845 (lane r62axfix).

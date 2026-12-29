@@ -446,12 +446,12 @@ Architecture.md tier 2 under rule 3, row 61, is the noted deviation "search step
 - **against rev 1's splice:** a1 and rev 1's a0 have the same gcc-16 machine code on only 4 of 143. So rev 1's "139 of 143" counted its rewritten test, not the wrapping. Main's "Machine code moving on 139 of 143 patterns is why the timing comes first" (22:55) still holds as the REASON for the timing. The number is 52 at gcc-16 -O2 on arm64; its home is the kit's correction in `memfn/docs/responses.md` (the r395-ready notice, "CORRECTION to the figure main quoted").
 - **Main's hand test agrees** where the patterns meet: gcc moves on `\d{8}`, `\d{16}`, `([.!?])\s`, `([[:upper:]]{2})\b`, `\b(\d{4})\b` and not on `([^a-z ])`; clang moves on none of these six (`grep -F` of each pattern in `a1_census.tsv`). `[A-Za-z0-9]` and `[aeiou0-9_]{2}[A-Z]` are not in the 143. Neither record names the hand test's box (D240: "Main's hand test, 8 patterns, `--no-captures`"; 19:22: "main's hand test, 8 patterns").
 - **The cause, read from `\d{8}`** (`r64cut_evidence/asm_d8/d8.off.dis` against `d8.a1.dis`, gcc-16 -O2): gcc no longer joins the walk with the candidate loop. A stepped byte costs 8 instructions (a1 0x14-0x30) in place of 11 (off 0x10-0x28 plus 0xc4-0xd0). That is R-62's "own cursor" effect (walk_table.md) wherever gcc moves, and a scalar change only a timing judges (D233; §7).
-- **The 2-3 compare patterns (r395 R30; [WALK-APART]):** the wrapper moves the patterns with two or three written compares, which D238 ruled "stay as they are" (`\b(\d{4})\b` is among the gcc movers above). Main re-scoped [WALK-APART] (`walk-apart-closure`): it stays open, and closes only if the wrapper's own numbers on those patterns show the repair. So the wrapper's census and its timing report those patterns as **their own group** (compare bands 2 and 3), and the owner report names them as [WALK-APART]'s population.
+- **The 2-3 compare patterns (r395 R30; [WALK-APART]):** (rev 4: main recorded [WALK-APART]'s trigger MET on 2026-12-29, "the function's numbers do not repair these patterns on every text"; the macro moves none of them, §10.) The wrapper moves the patterns with two or three written compares, which D238 ruled "stay as they are" (`\b(\d{4})\b` is among the gcc movers above). Main re-scoped [WALK-APART] (`walk-apart-closure`): it stays open, and closes only if the wrapper's own numbers on those patterns show the repair. So the wrapper's census and its timing report those patterns as **their own group** (compare bands 2 and 3), and the owner report names them as [WALK-APART]'s population.
 - **The wrapper's bytes count in every length decision (r395 R15; rev 4: the macro's 89 bytes a site at `rx`):** they are program text at OFF, not SIMD-guarded. So they enter the two emitted-code caps, the size term's threshold and share (VM only, tuning.md §2.16¶1), the VM entry-shape knee and `--warn-emit-bytes`' quote (limits.md §8.2¶1, §8.3¶1). A pattern near an edge can change form at U2. The wrap identity check's declared shape shows that as an undeclared diff (§6). K264's figures are re-measured after U2.
 
 Rev 1's bytes census (`r64des2_evidence/bytes_per_call.py`, Tables 1-2 of `bytes_summary.txt`, reproduced by r395) stands for the vector bodies' reach. Under (A) every trip is a function call, so (A) reaches 67.9 % of prose's stepped bytes, 69.8 % of C source's, 61.2 % of CSV's, 100 % of no-stop and gap24/gap100, and 0 % of dense, gap8 and the 0-15 band (trips shorter than one block). Those last regimes can only cost; §7 times them.
 
-The census is of rev 0's 143 findwhy patterns, on the Mac. The wrapper unit's own census (U2, §9.2) counts the corpus and the bench patterns, per compiler and -O level, on both boxes.
+The census is of rev 0's 143 findwhy patterns, on the Mac. The wrapper unit's own census (U2, §9.2) counts the corpus and the bench patterns, per compiler and -O level, on both boxes. Rev 4: that census is §0.4's machine-code proof, with the function as its control arm.
 
 ### 3.6 Not taken (D240)
 
@@ -483,7 +483,7 @@ Roadmap triggers:
 - **[SIMD-SIZE-PARITY]**: depends on K264's replaced-line accounting; not met by this design.
 - **[PILOT-SIMD]**: not met (its trigger is the pilot's verdicts).
 - **[KIT-DENY-CLASS]**: fired at U2 and U3, considered, not bundled (§3.4.3).
-- **[WALK-APART]**: re-scoped by main; it closes on the wrapper's own numbers for the 2-3 compare group (§3.5, §7.1).
+- **[WALK-APART]**: re-scoped by main; it closes on the wrapper's own numbers for the 2-3 compare group (§3.5, §7.1). Rev 4: its trigger was recorded MET on 2026-12-29 and it is decided with [WALK-GAIN] (main's rows); this design no longer carries it.
 
 PROPOSED rows (the register's owner adds them), each with its event:
 1. One description of the guarded text kinds (inserted line, replaced line, moved header) that C18, limits.md §8.3¶1 and StrBuf all read. Trigger: K264's repair, which must state the replaced line's length rule once for all three readers.
@@ -521,7 +521,7 @@ Rev 0's census stands (`r64des_evidence/stopsets.py`, `stopsets.tsv`, 143 sets r
 
 | target | rendered | `MEMFN_FORMS` token |
 |---|---|---|
-| `-fno-memfn-simd` (the default) and generic | `__body` and the selector only | none |
+| `-fno-memfn-simd` (the default) and generic | the macro only (rev 4; rev 3.1: `__body` and the selector) | none |
 | `-fmemfn-simd=x86-64` | `__w16` where WV-w16 covers, else none | `walk-vector@w16`, else none |
 | `-fmemfn-simd=x86-64-v3` | `__w32` where WV-w32 fits (the fit test, H6), with `__w16` as its rung where WV-w16 covers; where WV-w32 does not fit, `__w16` alone where WV-w16 covers (kit_walk then chooses WV-w16 as the top row), else neither | `walk-vector@w32+w16`, else `walk-vector@w32`; where w32 does not fit, `walk-vector@w16`, else none (r396 READY-U3-4) |
 | `-fmemfn-simd=armv8-a` | `__q16` | `walk-vector@q16` |
@@ -530,7 +530,7 @@ Rev 0's census stands (`r64des_evidence/stopsets.py`, `stopsets.tsv`, 143 sets r
 
 **ONE w32 text (r395 R4):** §3.4.4's, at VW = 32. Whole 32-byte blocks, then one unmasked 32-byte final block at N - 32. A span with N - (C + d) < 32 falls WHOLE to the next rendered level (`__w16` where it renders, else `__body`). There is no 16-lane tail inside the w32 body; rev 2's "w32 renders 16-lane blocks for its tail half" (§4.3) is dropped. So the w32 plants (S5650, S5651) plant the VW = 32 bounds, and sets that w16 does not cover take `__body` for short spans.
 
-No row covers the set: the form is not served, and the selector calls `__body` (§4.8's absent-row semantics).
+No row covers the set: the form is not served, and only the macro is written (rev 4, §0.5; rev 3.1: "the selector calls `__body`") (§4.8's absent-row semantics).
 
 **U3's op list for `levels_c.def` (r390 F18; r395 R9), checked against the file at 0137a36a1:**
 - q16, new cells: the first-lane reduction's `vshrn_n_u16`, `vreinterpretq_u16_u8`, `vreinterpret_u64_u8` and `vget_lane_u64` (each a whole intrinsic: the file admits no fragment op). The bitmap membership uses existing cells: LOAD, SET1, AND, SHR, TBL2, TBL1 (V's `bb`), TST. The variable shift `vshlq_u8` and its `vreinterpretq_s8_u8` are not used (H5). With them gcc-16 had refused the body without the s8 cell (r395 R9: gcc-16 rc=1, clang rc=0); with `bb`, gcc-16 -O2 builds it (`wv_cand.sh`).
@@ -714,7 +714,7 @@ A stop that fails the window's TEST resumes by today's stream row (S-restart, `C
 
 ## 9. Build units, in main's order
 
-**Order (main, 2026-12-27):** U1 first (0 bytes, no timing). Then the two landings, R-62's row and the wrapper: R-62 first if its timings say yes, then the wrapper; the wrapper first if R-62 is dropped. Building may overlap; landing may not. Then U3. Each landing follows §7's order (build, code critic, rule frozen, timing, cloud suite).
+**Order (main, 2026-12-27):** U1 first (0 bytes, no timing). Then the two landings, R-62's row and the wrapper: R-62 first if its timings say yes, then the wrapper; the wrapper first if R-62 is dropped. Building may overlap; landing may not. Then U3. Each landing follows §7's order (build, code critic, rule frozen, timing, cloud suite). **Rev 4:** the wrapper is U2', the macro, and its landing has no timing: build, code critic, §0.4's two proofs, cloud suite (§9.2).
 
 ### 9.1 U1 (kit): the ONE (form, level) table, 0 bytes move
 
@@ -863,3 +863,8 @@ Rev 3.1 (`docs/dev/lanes/r64rev31_evidence/`, new):
 - `v_walk_make_patch.py`, `v_under_kit_walk.patch` (H2: V's level choice as `kit_walk` over its rows, applied to a `git archive` copy, never to `memfn/src`);
 - `sweep_vwalk.sh` (the four-arm identity sweep, parent against the prototype, honouring the lane's PAUSE file) and `v_walk_summary.txt` (every command and summary line: the render diff, the deny probes, the anchor map, the sweep);
 - `r31_reach_plant.py` (§6's re-aimed reach plant, four members, and its per-member census in `v_walk_summary.txt` item 5).
+Rev 4 (`docs/dev/lanes/r64rev4_evidence/`, new):
+- `macro_proto.py`, `proto.tsv`, `proto_summary.txt` (§0.9: the macro form and the function control by hand over 23 patterns, 21 with a walk site; tokens, strict compile, machine code at gcc-16 and Apple clang, -O2 and -O3, against u2time's Mac census);
+- `paren_control.py`, `paren_control.txt` (§0.3: parameters parenthesised, tokens differ 21 of 21, gcc-16 -O2 code equal 21 of 21);
+- `von_proto.py`, `von_summary.txt` (§0.5, §0.9, rulings R-1 and R-2: the vector side by hand, a q16 body behind the redefinition on three sites; R-2's narrow lint `excl()` and its two plants);
+- `sample/` (`p08.{off,mac,fn,a1}.c` with `off.h`, `\w*\b\w`; `v01.on.c`, `v01.on.h`, `v01.von.c`, `\d{8}` at armv8-a).
