@@ -651,6 +651,9 @@ static void job_cleanup(Ctx *cx)
         free(cx->job->lmnfa.st);
         free(cx->job->lmdfa.st);
         free(cx->job->lmdfa.tab);
+        free(cx->job->fnfa.st);
+        free(cx->job->fdfa.st);
+        free(cx->job->fdfa.tab);
         pcrec_sb_free(&cx->job->csb);
         pcrec_sb_free(&cx->job->hsb);
         pcrec_sb_free(&cx->job->vmsb);
@@ -850,7 +853,7 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
      * conjunct in `revend_build_one` declines them: since u2e2b6 (r174
      * GENERAL-4) rev-end admits a lookbehind product, so it is the guard. */
     NfaLower lo = { em->tail, em->ntails, em->body, NFA_LOOK_ERASE, false,
-                    job->nfa.lower.present };
+                    job->nfa.lower.present, NULL };
     int ld;
 
     job->revend_built = true;
@@ -4603,6 +4606,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             pcrec_facts_seal_e4(&cx);   /* this attempt builds no machine */
         }
         pcrec_facts_seal_e5(&cx);
+        if (pcrec_harness_lever_on(pcrec_harness_of(&cx), LEVER_FINISH_LISTING))
+            pcrec_mark_finish_listing(&cx, root);
         if (cx.job->nfa.nchk && !pcrec_checker_bearing(&cx))
             pcrec_ctx_fail(&cx, 0, "internal error: the machines hold a checker "
                            "and the attempt records no lookaround product and "

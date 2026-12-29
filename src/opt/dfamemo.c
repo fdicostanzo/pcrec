@@ -113,6 +113,20 @@ const PcrecBuildSite pcrec_bs_priming_forward =
 const PcrecBuildSite pcrec_bs_priming_reverse =
     { "priming-reverse", LIM_TABLE, LIM_CELLS, false, true, false, NULL, false };
 
+/* [ENG-TDFA] THE FINISH's rows (docs/design/dfa_engine/tag_design.md section
+ * 2): the machine that writes the moving groups over a span the search found.
+ * It is rooted at the pattern's start like the attempt and match-here
+ * machines, and takes the state limit of the one the pattern's scan has: two
+ * rows, picked by the scan choice (`finish_site`, src/opt/mark_finish.c).
+ * Outside the memo: its NFA has marks, its steps have operations. Returned
+ * UNMINIMIZED, for the slot analysis to run first. */
+const PcrecBuildSite pcrec_bs_finish_attempt =
+    { "finish-attempt", LIM_GOTO, LIM_CELLS, true, false, true,
+      "the VM, which writes every group", false };
+const PcrecBuildSite pcrec_bs_finish_search =
+    { "finish-search", LIM_ANCH, LIM_CELLS, true, false, true,
+      "the VM, which writes every group", false };
+
 /* A limit column's value as a build's `int` bound, clamped rather than
  * truncated: a caller who raised it past INT_MAX asked for "as large as
  * this parameter can express", not for wraparound. */
@@ -186,7 +200,9 @@ static void *arena_dup(Arena *ar, const void *src, size_t n)
 
 /* Deep-copies machine `src` into `dst`: the state array into `st` (caller-
  * allocated, `src->n` entries), every per-state array into `ar`. Views of one
- * state that shared a list still share one copy. `tab` is left empty. */
+ * state that shared a list still share one copy. `tab` is left empty. A
+ * finish's arrays (`op`, `org`, `read`) are not copied: none gets here
+ * (`pcrec_build_min_dfa` refuses to memoize one). */
 static void dfa_copy(Dfa *dst, DState *st, const Dfa *src, Arena *ar)
 {
     *dst = *src;
@@ -198,7 +214,7 @@ static void dfa_copy(Dfa *dst, DState *st, const Dfa *src, Arena *ar)
         const DState *o = &src->st[i];
         DState *s = &st[i];
         *s = *o;
-        s->tr = arena_dup(ar, o->tr, (size_t)src->ncls * sizeof(int));
+        s->tr = arena_dup(ar, o->tr, (size_t)pcrec_dfa_ncell(src) * sizeof(int));
         s->up = arena_dup(ar, o->up, (size_t)src->natoms * sizeof(DView));
         if (!s->up) continue;
         for (int u = 0; u < src->natoms; u++) {
@@ -273,7 +289,7 @@ static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
             "minimized=%d%s\tncell=%d\topt=%d\tacells=%lld\t"
             "walked=%lld\tlinks=%lld\twork=%lld\t%s\n", site->name,
             built_n, charged, d->overflowed ? -1 : d->n, rs,
-            d->ncls + (d->island ? d->nchr : 0), (int)site->optional,
+            pcrec_dfa_ncell(d), (int)site->optional,
             cx->look_cells, d->walked, d->links, d->work,
             hit ? "memo=hit" : d->overflowed ? "overflowed" : "built");
 }
@@ -306,7 +322,7 @@ static bool checker_kind_ok(NKind k)
     case N_CLASS: case N_SPLIT: case N_EPS: case N_ACCEPT:
         return true;
     case N_EOL: case N_CTX: case N_GSTART: case N_CSTART: case N_WCHAR:
-    case N_CHK:
+    case N_CHK: case N_MARK:
         return false;
     }
     return false;
@@ -576,7 +592,9 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * GEN-3, a follow-up: the primitive takes any label count, but
      * minimizing islands MOVES bytes, docs/design/dfa_engine/min_fast.md "Unlocks").
      * Unminimized is the same language, more states. */
-    if (!d->island) pcrec_minimize_dfa(cx, d);
+    /* [ENG-TDFA] nor is a finish, here: its steps' operations join the
+     * labels, and the slot analysis that makes them runs on this machine. */
+    if (!d->island && !nfa->lower.marks) pcrec_minimize_dfa(cx, d);
     /* [CHECKERS] U2e-2 r175 ANSWERS-2: the views a reverse run reads, on the
      * machine's final numbering and before any pass rewrites its `tr`
      * (`PcrecDfaFacts.edge_read`). A checker-bearing machine never enters
@@ -599,6 +617,10 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     build_trace(cx, site, d, built_n, built_resolve, cx->subset_elems - before,
                 false);
     if (!m) return;
+    if (d->org)
+        pcrec_ctx_fail(cx, 0, "internal error: build-site row '%s' keeps a "
+                       "machine with origins, which the memo cannot copy",
+                       site->name);
 
     /* The entry is linked only once it is whole, so an allocation failure
      * part-way leaves the memo exactly as it was. */

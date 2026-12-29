@@ -45,6 +45,10 @@ expectations" section.
   build; run by `make test-anchored-match`. Its parts: `split_check.py` (the check: what is compared, floors),
   `split_cases.tsv` (hand-written patterns: form, stamps, records); `split_entries.c` (an artifact that exports the search
   alone); it asks through `fixed_drv.c` and `fixed_oracle.c`.
+- `run_finish.sh` — the finish of moving groups ([ENG-TDFA] T1, `docs/design/dfa_engine/tag_design.md`; no artifact holds one):
+  its listing (`pcrec-harness --harness=finish-listing`) walked against libpcre2; run by `make test-anchored-match`, its
+  whole populations by `FULL=1`. Its parts: `finish_check.py` (the check, reach), `finish_pops.py` (the patterns, NAMED and
+  DECLINED first), `finish_big.py` (28 large patterns with their texts), `finish_replay.c` (the three walks).
 - `run_span_store.sh` — the end of a span is stored as unsigned, so gcc does not join it with the start
   (`docs/design/dfa_engine/capture_repairs.md` §1): text, `-Wconversion`, gcc's machine code; run by
   `make test-anchored-match`. Its part: `span_store_check.py` (the witnesses and their controls).

@@ -1,0 +1,19 @@
+r416 F2, F3 (mkmut.py's switches in one build): checks failed in the suite as T1 delivered it (default run), and in the row's arm now
+(the old suite's DECLINED texts were brought up to F9's wording, nothing else; fault 0 is the clean build)
+fault | what | before | now | red on
+0 | clean | 0 | 0 | 
+36 | early end: a write over the last newline not seen | 0 | 4 | (?:a$(\n)|b$\n) (?:(a)$\n|b$(\n)) (?:a$(\n))?? (c)*(?:a$(\n)|b$\n) 
+53 | label: the list of the last newline step left out | 0 | 3 | (?:a$(\n)|b$\n) (?:(a)$\n|b$(\n)) (c)*(?:a$(\n)|b$\n) 
+54 | refinement: the last newline step left out | 0 | 4 | (?:a$(\n)|b$\n) (?:(a)$\n|b$(\n)) (c)*(?:a$(\n)|b$\n) (?:(?:b$\n|(?s:.)|(a)$))??a$\n 
+55 | retry starts: empty match asked at offset 0 only | 0 | 1 | (?:(?<=a)|(b)) 
+56 | retry starts: empty match at a newline or the end not seen | 0 | 1 | (?:$|(\n)) 
+66 | X+ greedy: the last pass is a copy | 0 | 1 | (?:\b()|(a))+b 
+75 | a state first met at the end gets no row | 0 | 1 | (?:$\n|(a).a) 
+78 | a start does not write its unset registers | 0 | 8 | (a)?? (?:|(a)(b)) (?:.b|(a))*(a) (?:(a)|b)* 
+
+F1 on the build before the fix (3a2633b1f^), anchored:61:250 and utf8:7:80 with the new patterns: 4 and 1 wrong; T1's own suite: 0
+
+F5, a harness that (1) prints a decline and dies on long patterns, (2) refuses every second pattern, (3) declines one long pattern in three: checks failed, before and now
+(1) 1 50
+(2) 13 1071
+(3) 7 229

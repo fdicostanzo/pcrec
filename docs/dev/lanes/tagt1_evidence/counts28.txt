@@ -1,0 +1,29 @@
+pattern  states a walk enters, merged, registers: pcrec | model
+kv 4 4 1 | 4 4 1 
+log-class 28 27 10 | 28 27 10 
+log-dots 56 55 48 | 56 55 48 
+comma-2 3 2 1 | 3 2 1 
+comma-4 5 4 3 | 5 4 3 
+comma-8 9 8 7 | 9 8 7 
+comma-12 13 12 11 | 13 12 11 
+nested-ab 3 3 4 | 3 3 4 
+comma-8-lazy 9 8 7 | 9 8 7 
+comma-8-class 9 8 7 | 9 8 7 
+csv-quoted 17 16 13 | 17 16 13 
+uri-rfc3986 11 10 12 | 11 10 12 
+semver 24 18 6 | 24 18 6 
+ls-long 28 27 11 | 28 27 11 
+syslog 25 24 8 | 25 24 8 
+nginx-error 186 185 21 | 186 185 21 
+kv-quoted 9 9 5 | 9 9 5 
+kv-loop 6 5 2 | 6 5 2 
+path-ext 5 4 5 | 5 4 5 
+email-loops 6 6 7 | 6 6 7 
+loops-3 5 4 3 | 5 4 3 
+py-trace 34 34 3 | 34 34 3 
+iso8601-moment 39 38 3 | 40 38 3 DIFFERS
+ipv4-owasp 29 27 3 | 29 27 3 
+userpass 102 102 3 | 102 102 3 
+log-dots-lazy 56 28 9 | 56 28 9 
+words-16 33 32 30 | 33 32 30 
+dots-any-8 9 9 28 | 9 9 28 
