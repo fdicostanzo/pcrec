@@ -1,0 +1,16 @@
+main, 2026-12-28 about 23:00, lane/stack5's build, gcc -O2, dev box in ordinary evening use (not a cleared window); best of 7.
+Driver first_look_drv.c: find-all over the text, ns a match. "groups" = default (VM for the groups, DFA search in front where there is one),
+"no groups" = --no-captures (DFA). The gap is the most a DFA that also gives the groups could save; its own bookkeeping comes off it.
+
+pattern                                                                  text         groups ns   no groups ns
+(\w+)=(\d+)                                                              300 pairs            23      15
+(?m)^(\S+) (\S+) (\S+) \[([^\]]+)\] "(\S+) (\S+) ([^"]*)" (\d+) (\d+) "([^"]*)" "([^"]*)"$
+                                                                         200 log lines       221     159
+(?m)^(.*) - (.*) \[(.*)\] "(.*) (.*) (.*)" (\d+) (\d+) "(.*)" "(.*)"$    200 log lines     5,153     140
+(?m)^(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*)$                            200 lines, 12 fields 16,563  228
+(?:(a+)+b|(a+)c)                                                         12 a's and c      23,592      36
+                                                                         18 a's         1,240,788      50
+                                                                         24 a's        80,146,160      50
+                                                                         30 a's   gives up, rc -2 (PCREC_ERR_STEPS)   60, match found
+Texts: kv `keyN=M` joined by spaces; log lines `10.0.0.0 - bob [28/Dec/2026:23:00:01 -0500] "GET /a/b0/index.html?x=0 HTTP/1.1" 200 0 "http://..." "Mozilla/5.0 (X11; Linux) Gecko/0"`;
+csv lines `field0 value 0,field1 value 7,...`, 12 fields.
