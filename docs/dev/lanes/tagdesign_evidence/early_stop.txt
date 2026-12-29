@@ -1,0 +1,30 @@
+# early_stop.py: the walk's early end, rule of rev 3 against the widened one (main, 2026-12-29): instructions a match, 28 patterns, find-all; every group equal to today's in both
+patterns 28 notes {''}
+kv                 today      617 search   348 walk before     53 after     53
+log-class          today     4095 search  1605 walk before    648 after    648
+log-dots           today   159963 search  1605 walk before   1609 after   1609
+comma-2            today     5869 search  2136 walk before    978 after    978
+comma-4            today    18643 search  2050 walk before    994 after    994
+comma-8            today   297989 search  2101 walk before   1015 after   1015
+comma-12           today  4543488 search  1752 walk before    997 after    997
+nested-ab          today   539168 search   428 walk before     84 after     84
+comma-8-lazy       today    11075 search  1315 walk before    578 after    578
+comma-8-class      today     4679 search  1494 walk before    578 after    578
+csv-quoted         today     2489 search   734 walk before    287 after    287
+uri-rfc3986        today     1454 search   568 walk before    332 after    326
+semver             today     1243 search   315 walk before    146 after    125
+ls-long            today     2378 search   680 walk before    310 after    308
+syslog             today     1867 search   716 walk before    171 after    171
+nginx-error        today    21739 search  2731 walk before   1268 after   1268
+kv-quoted          today      989 search   405 walk before     96 after     96
+kv-loop            today     1777 search   531 walk before    239 after    239
+path-ext           today     4503 search   447 walk before    328 after    328
+email-loops        today     2498 search   713 walk before    231 after    231
+loops-3            today     2631 search   585 walk before    337 after    337
+py-trace           today     2616 search  1426 walk before    279 after    279
+iso8601-moment     today      974 search   350 walk before     89 after     89
+ipv4-owasp         today      902 search   267 walk before     81 after     85
+userpass           today     3730 search  1042 walk before    231 after    231
+log-dots-lazy      today    13869 search  1605 walk before    795 after    671
+words-16           today     3525 search   925 walk before    723 after    723
+dots-any-8         today     7704 search  1191 walk before    342 after    342

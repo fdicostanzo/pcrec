@@ -69,7 +69,7 @@ groups, my leaning), and whether the comma-only loss is acceptable.
 
 ---
 
-STATUS: DESIGN rev 3, no build go (lanes tagdesign2 and tagdesign3, 2026-12-29; D208 add. 11). Reviewed r412 and r413; section 13 says where each finding is closed.
+STATUS: DESIGN rev 3, build go for T1 and T2 (D247, 2026-12-29) (lanes tagdesign2 and tagdesign3, 2026-12-29; D208 add. 11). Reviewed r412 and r413; section 13 says where each finding is closed.
 PATH: beside `tdfa_arch.md` (accepted 2026-12-12); section 9 lists every departure from it.
 MODEL: `docs/dev/lanes/tagdesign_evidence/` (`tagmodel.py`). Every number is from the model of rev 2 unless its row names `build/pcrec`.
 WORDS: a MARK is a group's open or close carried in the automaton (a tag). A SLOT is one live mark's position as one thread of one view
@@ -162,7 +162,8 @@ because nothing writes it. That is PCRE2's rule (`(?:(a)|b)*` on `ab`: group 1 =
 **Loops.** A state that steps to itself runs its writes once, when the loop ends, instead of at every byte. "Ends" is by a byte OR at E (plant `loopend`).
 Right only if no copy reads a register the same list writes (`r1 = r2; r2 = p` is a shift, plant `shift`). Word bytes and separators
 often write different lists in one state, so the rule goes by BYTES: among the self-steps with one and the same non-shift list, the widest group of bytes loops; the others
-step and write. (Rev 1 asked for one list for all bytes; that cost 1.31 to 1.36 times today on long prose, F14.) The walk also stops early once nothing can be written any more.
+step and write. (Rev 1 asked for one list for all bytes; that cost 1.31 to 1.36 times today on long prose, F14.) The walk also stops early once nothing can be written any more
+and every end it can still reach reads the same values. A value at a fixed distance from E counts as the same (D247, the owner's question; rev 3 left it out): E is known, so it is filled at the stop (`early_stop.txt`).
 
 **The minimizer.** The operation list joins the label of a step, and the final readings join the first partition. So marks can only keep states apart:
 after merging, 334 of the 354 study patterns and 2,781 of 2,999 random anchored ones have the count of the machine without groups; 13,096 states in all against 11,158, and
