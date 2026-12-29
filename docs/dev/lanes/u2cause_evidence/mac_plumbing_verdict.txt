@@ -1,0 +1,14 @@
+null 95th percentile (OLD2 vs OLD): clang dense 41.7%; clang freq 31.5%; clang log 0.2%; clang near 30.5%; clang prose 5.9%; clang records 5.4%; clang source 4.8%; gcc dense 50.8%; gcc freq 43.3%; gcc late 0.0%; gcc log 33.3%; gcc near 54.2%; gcc none 0.2%; gcc prose 41.3%; gcc records 33.2%; gcc source 34.7%
+RED null 41.7% over 5% on clang dense
+RED null 31.5% over 5% on clang freq
+RED null 30.5% over 5% on clang near
+RED null 5.9% over 5% on clang prose
+RED null 5.4% over 5% on clang records
+RED null 50.8% over 5% on gcc dense
+RED null 43.3% over 5% on gcc freq
+RED null 33.3% over 5% on gcc log
+RED null 54.2% over 5% on gcc near
+RED null 41.3% over 5% on gcc prose
+RED null 33.2% over 5% on gcc records
+RED null 34.7% over 5% on gcc source
+VERDICT VOID null 41.7% over 5% on clang dense; null 31.5% over 5% on clang freq; null 30.5% over 5% on clang near; null 5.9% over 5% on clang prose; null 5.4% over 5% on clang records (+7 more)
