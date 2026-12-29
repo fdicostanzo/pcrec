@@ -1,0 +1,29 @@
+pattern	machines of --no-captures (interned/minimized)	match-here is	model: pcrec's rule	the same, views split by marks (F3 as ruled)	today: prefilter	can back up	--engine=dfa today
+kv	search 4/4 reverse 4/4 match-here 4/4 landmark 3/3	unwrapped	4	4	hybrid	no	refused: captures
+log-class	attempt 30/30	search-filter	30	30	hybrid	no	refused: captures
+log-dots	attempt 58/25	search-filter	58	58	hybrid	yes	refused: captures
+comma-2	attempt 5/5	search-filter	5	5	hybrid	yes	refused: captures
+comma-4	attempt 7/7	search-filter	7	7	hybrid	yes	refused: captures
+comma-8	attempt 11/11	search-filter	11	11	hybrid	yes	refused: captures
+comma-12	attempt 15/15	search-filter	15	15	hybrid	yes	refused: captures
+nested-ab	search 4/3 reverse 6/3 match-here 4/3	unwrapped	3	3	hybrid	yes	refused: captures
+comma-8-lazy	attempt 11/11	search-filter	11	11	hybrid	yes	refused: captures
+comma-8-class	attempt 11/11	search-filter	11	11	hybrid	yes	refused: captures
+csv-quoted	attempt 21/21	search-filter	21	21	hybrid	yes	refused: captures
+uri-rfc3986	attempt 18/4 retry 17/5	search-filter	18	18	none	yes	refused: captures
+semver	attempt 36/25	search-filter	36	36	hybrid	yes	refused: captures
+ls-long	attempt 31/31	search-filter	31	31	hybrid	yes	refused: captures
+syslog	attempt 28/28	search-filter	28	28	hybrid	yes	refused: captures
+nginx-error	attempt 501/447	search-filter	501	501	hybrid	yes	refused: captures
+kv-quoted	search 9/9 reverse 18/15 match-here 9/9 landmark 3/3	unwrapped	9	9	hybrid	yes	refused: captures
+kv-loop	attempt 13/9	search-filter	9	9	hybrid	yes	refused: captures
+path-ext	attempt 7/7	search-filter	7	7	hybrid	yes	refused: captures
+email-loops	search 7/7 reverse 10/6 match-here 6/6 landmark 5/3	unwrapped	6	6	hybrid	yes	refused: captures
+loops-3	attempt 22/9	search-filter	9	9	hybrid	yes	refused: captures
+py-trace	search 39/21 reverse 34/21 match-here 34/21	unwrapped	34	34	hybrid	yes	refused: captures
+iso8601-moment	attempt 49/46	search-filter	50	50	hybrid	yes	refused: captures
+ipv4-owasp	attempt 36/31	search-filter	36	36	hybrid	yes	refused: captures
+userpass	search 2420/2415 reverse 220/153 match-here 102/102 landmark 23/17	unwrapped	102	102	hybrid	yes	refused: captures
+log-dots-lazy	attempt 58/25	search-filter	58	58	hybrid	yes	refused: captures
+words-16	attempt 35/35	search-filter	35	35	hybrid	yes	refused: captures
+dots-any-8	search 10/10 reverse 9/9 match-here 9/9	unwrapped	9	9	hybrid	yes	refused: captures

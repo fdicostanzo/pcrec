@@ -1,0 +1,7 @@
+(?m)^(.*),(.*)$	match-here at 0, a miss
+text bytes	today	no captures
+400	3426	3977
+4000	3426	38607
+40000	3426	384912
+match-here of the --no-captures DFA: unwrapped 7 kv nested-ab kv-quoted email-loops py-trace userpass dots-any-8
+match-here of the --no-captures DFA: search-filter 21 log-class log-dots comma-2 comma-4 comma-8 comma-12 comma-8-lazy comma-8-class csv-quoted uri-rfc3986 semver ls-long syslog nginx-error kv-loop path-ext loops-3 iso8601-moment ipv4-owasp log-dots-lazy words-16
