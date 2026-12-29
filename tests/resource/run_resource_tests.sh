@@ -52,7 +52,7 @@
 #        MINFAST_CPU  CPU budget per compile of Section 1d's minimization
 #                  witnesses (default 1)
 #        ALTNF_CPU, ALTNF_MEM  CPU budget and memory ceiling per compile of
-#                  Section 1g's alternation witnesses (default 4, 320m)
+#                  Section 1g's alternation witnesses (default 8, 320m)
 #        LOAD_GUARD_RATIO  [TT-10] 1-min-load/nproc threshold above which a
 #                  123/124 kill is reported INCONCLUSIVE instead of FAIL
 #                  (default 2.0; tests/lib/load_guard.sh has the measurement)
@@ -2183,7 +2183,8 @@ echo
 # review r274 GROWTH-2 and GROWTH-3, lane altbound 2026-12-22; review r283,
 # lane altboundfix the same day). Dev box figures.
 #
-# COST, one CPU budget and one memory ceiling each:
+# COST, one memory ceiling each and a CPU stop against a runaway; `stair` and
+# `mstair` are judged by a COUNT besides (COUNTS OF WORK, below):
 #   stair   `a`*i `xy` `b`*(600-i-2), i = 0..598 (359,998 bytes): prefix
 #           factoring goes one letter deeper per level. 2,506 MB and 27 s when
 #           every level built each branch's rest as a tree; with the rests as
@@ -2238,11 +2239,27 @@ echo
 #            classes stood in such a table the walks spent the limit before one
 #            branch was compared (review r297 F1).
 #
+# THE CPU STOP (ALTNF_CPU) IS NOT THE MEASURE OF K197. At 4 s it went red on a
+# slow cloud machine with nothing wrong (stair 600, 9.6 G instructions on the
+# dev box either way, 2026-12-29). It stays at 8 s because two faults have no
+# counter and only a runaway shows them: a branch key hashed position by
+# position in every pass (S4815: 29 s on stair against 1.0, dev box), and a
+# pass that reads branches of other widths (S4816: 11 s on widths against 0.4).
+#
 # COUNTS OF WORK, no clock. Under PCREC_WALK_TRACE each merge call prints
 # `WALKWORK <what> n=.. steps=..` lines (altnf.c anf_trace). EVERY BOUND BELOW IS
 # COMPUTED FROM THE PATTERN'S PARAMETERS, never from another count of the same
 # run: two counts of the code under test rise together (review r297 F4). Each
-# line has a floor, which shows that the merge reached the witness.
+# line has a floor, which shows that the witness reached the merge call. On stair
+# and mstair it does not show that a factoring rule ran, for letters are counted as
+# they enter; the STAMP line below does, at 200 branches (review r417 A1).
+#   stair,   K197. `classeq`: the intervals hashed or compared as classes enter
+#   mstair   the call, about 2 for each letter of the text, once. A split that
+#            builds its rests or heads again as trees reads every letter at
+#            every level: 59 times as many at the depth bound (S4813, S4814),
+#            as does a split that only looks its classes up again (S5900). Over
+#            3 a letter is red. A rebuild that asks for no class record is not
+#            counted; the memory ceiling is what sees one that copies.
 #   cube     K203. 32 branches of N classes of 38 intervals but for the last five
 #            letters, all combinations of `a` and `c`, with a blocker between
 #            every two, beside a cascade of 300 that keeps the sweeps coming (two
@@ -2284,10 +2301,10 @@ echo
 # STAMP: 200 branches of the stair, 40 KB, factored to the depth bound. A read
 # priced at a whole unit gives this one up (FACTORED 9 for 65, r283 F7).
 # ---------------------------------------------------------------------------
-ALTNF_CPU="${ALTNF_CPU:-4}"
+ALTNF_CPU="${ALTNF_CPU:-8}"
 ALTNF_MEM="${ALTNF_MEM:-320m}"
 ALTNF_LETTERS_MEM="${ALTNF_LETTERS_MEM:-128m}"
-echo "== [K197]/[K198] THE ALTERNATION OWNER'S COST (CPU budget ${ALTNF_CPU}s, memory $ALTNF_MEM per compile) =="
+echo "== [K197]/[K198] THE ALTERNATION OWNER'S COST (memory $ALTNF_MEM and a ${ALTNF_CPU}s CPU stop per compile; counts of work) =="
 altnf_pat() {   # $1 kind, $2 N: the pattern on stdout
     if [ "$1" = bucket ]; then "$TIMEOUT_BIN" 60 "$WORKDIR/altnf_bucket" "$2" 62000; return; fi
     python3 -I - "$1" "$2" <<'PY'
@@ -2384,8 +2401,9 @@ altnf_rxt() { printf 'pattern '; altnf_pat "$1" "$2"; printf '\n'; }   # the sam
 altnf_cost() {   # $1 kind, $2 N, $3 what a red means
     local f="$WORKDIR/altnf.$1.$2" log rc
     altnf_rxt "$1" "$2" > "$f.rxt"
-    log="$("$ROOT_DIR/scripts/watchdog" -l "altnf $1 $2" -s "$K7_SECS" -c "$ALTNF_CPU" -m "$ALTNF_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm --max-emit-code-bytes=4000000 -p rx -o "$f.c" "$f.rxt" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    PCREC_WALK_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "altnf $1 $2" -s "$K7_SECS" -c "$ALTNF_CPU" -m "$ALTNF_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm --max-emit-code-bytes=4000000 -p rx -o "$f.c" "$f.rxt" > "$f.log" 2>&1   # [K37]: the wrapper IS the bound, on ONE line with the binary
     rc=$?
+    log="$(grep -v '^WALKWORK' "$f.log")"
     [ "$rc" -eq 1 ] && case "$log" in *"pattern too large (VM exceeds "*" emitted nodes)"*) rc=0 ;; esac
     case $rc in
         0)   ok "[ALTNF] $1 $2 is refused by the VM's node limit within ${ALTNF_CPU}s of CPU and $ALTNF_MEM" ;;
@@ -2409,8 +2427,8 @@ altnf_left() {   # $1 kind, $2 N, $3 the CPU budget (default K7_CPU): the branch
     "$ROOT_DIR/scripts/watchdog" -l "altnf $1 $2" -s "$K7_SECS" -c "${3:-$K7_CPU}" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -e utf8 --engine=vm --max-emit-code-bytes=4000000 --max-emit-bytes=8000000 -p rx -o "$f.c" "$f.rxt" >/dev/null 2>&1 || { echo "?"; return; }   # [K37]
     sed -n 's/^#define RX_FAST_FRAMES \([0-9]*\)$/\1/p' "$f.c" | grep . || echo "?"
 }
-altnf_folds() {   # $1 kind, $2 N, $3 the branches a finished merge leaves (1: the list is one branch), $4 what a red means
-    local left; left="$(altnf_left "$1" "$2")"
+altnf_folds() {   # $1 kind, $2 N, $3 the branches a finished merge leaves (1: the list is one branch), $4 what a red means, $5 the CPU stop (default K7_CPU)
+    local left; left="$(altnf_left "$1" "$2" "${5:-}")"
     if [ "$left" = "$3" ]; then ok "[ALTNF] $1 $2 folds to $3, inside the work limit"
     else bad "[ALTNF] $1 $2 leaves '$left' branches, expected $3 ('?' = it did not compile) — $4"; fi
 }
@@ -2434,7 +2452,7 @@ altnf_cost rounds 200 "each round's merge takes new tables by width (review r283
 altnf_folds cascade 8000 1 "the price of a read (ANF_READS_PER_UNIT) gives up a pattern that compiles in 0.5 s (review r283 F1)"
 altnf_folds front 7600 1 "the price of a read gives up a cascade with two letters in front that compiles in 0.8 s (review r287 F1)"
 altnf_folds wcascade 450 30 "the price of a read gives up a cascade spread over 30 widths (review r287 F1)"
-altnf_folds front60 4288 1 "the price of a read gives up a cascade with 60 letters in front that compiles in 3 s (review r287 F1)"
+altnf_folds front60 4288 1 "the price of a read gives up a cascade with 60 letters in front that compiles in 3 s (review r287 F1)" 30   # 22.7 G instructions, over twice stair's: 10 s is too near on a slow cloud machine (review r417 C1)
 altnf_folds dead 100000 5 "the count of the whole list per width is priced as hashed reads (review r287 F1)"
 altnf_folds samekey 256 1 "a false match is charged more than its comparison read (review r287 F2)"
 altnf_folds lowkey 4096 1 "the key, or the bucket it picks, is decided by half its bits (review r283 F3)"
@@ -2455,6 +2473,13 @@ altnf_within() {   # $1 kind, $2 N, $3 walk, $4 floor, $5 ceiling (both from the
     elif [ "$s" -gt "$5" ]; then bad "[ALTNF] $1 $2: $s steps of $3, over $5 - $6"
     else ok "[ALTNF] $1 $2: $s steps of $3, inside $4 to $5"; fi
 }
+# K197, from the logs the cost lines above kept. 599 branches: of 600 letters in
+# stair, of 601 in mstair, one class of one interval for each letter.
+for k in "stair 600" "mstair 601"; do
+    set -- $k
+    letters=$((599 * $2))
+    altnf_within "$1" 600 classeq $letters $((3 * letters)) "the factoring builds or hashes every branch again at each level (K197)"
+done
 for n in 30 60; do
     altnf_walk cube $n
     ivs=$((32 * (38 * n + 5) + 32 + 2 * 300))   # the intervals the text holds
