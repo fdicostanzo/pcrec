@@ -2204,7 +2204,16 @@ int main(int argc, char **argv)
             free(b3.p);
         }
 
-        /* the tables pcrec would emit for every offer the text reads */
+        /* the tables pcrec would emit for every offer the text reads. At a
+           STMT site they are declared INSIDE the site's holding function, as
+           pcrec declares its offered tables inside the matcher (`static const
+           unsigned char rx_ofs_k0[256]`), so file-scope kit text that names
+           one does not compile (r411 SLOT-1, R-1's witness: a walk function
+           hoisted over an offered stop table is an undeclared identifier
+           here). A FUNC site's function is the kit's, at file scope, and
+           reads them there, as before. */
+        buf tdecl = { 0 };
+        int tlocal = s.form == MF_FORM_STMT;
         for (int ai = 0; ai < x.nalt; ai++)
             for (int i = 0; i < x.alt[ai].nspan; i++)
                 for (int j = 0; j < x.alt[ai].span[i].len; j++) {
@@ -2215,16 +2224,18 @@ int main(int argc, char **argv)
                     if (!strstr(body.p ? body.p : "", nm) && !strstr(file.p ? file.p : "", nm))
                         continue;
                     nm[strlen(nm) - 1] = 0;
-                    bprintf(&defs, "static const unsigned char %s[256] = {", nm);
+                    buf *tb = tlocal ? &tdecl : &defs;
+                    bprintf(tb, "%sstatic const unsigned char %s[256] = {", tlocal ? "    " : "", nm);
                     for (int b = 0; b < 256; b++)
-                        bprintf(&defs, "%s%d", b ? "," : "",
+                        bprintf(tb, "%s%d", b ? "," : "",
                                 x.alt[ai].span[i].set[j][b >> 3] >> (b & 7) & 1);
-                    bputs(&defs, "};\n");
+                    bputs(tb, "};\n");
                 }
         if (file.p) bputs(&defs, file.p);
         bprintf(&defs, "static size_t g2w_call%d(const unsigned char *s, size_t n, size_t lo, "
-                       "size_t fl, int *wrote, int *missed)\n{\n    (void)fl; (void)s; (void)n;\n"
-                       "    *missed = 0;\n", id);
+                       "size_t fl, int *wrote, int *missed)\n{\n%s    (void)fl; (void)s; (void)n;\n"
+                       "    *missed = 0;\n", id, tdecl.p ? tdecl.p : "");
+        free(tdecl.p);
         switch (fr) {
         case G2W_FR_FUNC:
             bprintf(&defs, "    *wrote = 1;\n    return %s;\n}\n", body.p ? body.p : "0");
