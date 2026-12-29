@@ -69,7 +69,7 @@ groups, my leaning), and whether the comma-only loss is acceptable.
 
 ---
 
-STATUS: DESIGN rev 3, build go for T1 and T2 (D247, 2026-12-29) (lanes tagdesign2 and tagdesign3, 2026-12-29; D208 add. 11). Reviewed r412 and r413; section 13 says where each finding is closed.
+STATUS: DESIGN rev 3, build go for T1 and T2 (D247, 2026-12-29), T1 BUILT (lane tagt1, 2026-12-29; what the build taught is marked [T1]) (lanes tagdesign2 and tagdesign3, 2026-12-29; D208 add. 11). Reviewed r412 and r413; section 13 says where each finding is closed.
 PATH: beside `tdfa_arch.md` (accepted 2026-12-12); section 9 lists every departure from it.
 MODEL: `docs/dev/lanes/tagdesign_evidence/` (`tagmodel.py`). Every number is from the model of rev 2 unless its row names `build/pcrec`.
 WORDS: a MARK is a group's open or close carried in the automaton (a tag). A SLOT is one live mark's position as one thread of one view
@@ -155,9 +155,10 @@ start and "unset" are three slots like the others. A greatest fixed point by par
 | a copy carries the constant: r1 = r2 + k | part of `nocopy` |
 | the writes of one step happen all at once: order them, one spare for the cycles | `order` |
 | if the walk remembers a step's target by its pre-set (`step_target`), it remembers the origins with it, as places in the pre-set | not in the model; T1's gate |
+| [T1] `X{n,}`: the last required pass is the loop's first pass, one body for both, so an empty one ends the loop. pcrec's other machines write n copies of X, then `X*`: the same spans, other groups | `S5867`: `(?:()\|a)+?b` on `ab` sets group 1 |
 
 **A group in a loop** keeps its last pass's value because its mark writes again; **a group not taken on the last pass** keeps the older value
-because nothing writes it. That is PCRE2's rule (`(?:(a)|b)*` on `ab`: group 1 = 0..1). The empty-pass rule is the closure's own (K18), untouched.
+because nothing writes it. That is PCRE2's rule (`(?:(a)|b)*` on `ab`: group 1 = 0..1). The empty-pass rule is the closure's own (K18), untouched but for the entry [T1] names above. The lowering's other copies of a body (`{n}`, the first n - 1 of `{n,}`, the optional ones of `{n,m}`, a called group's copy, which has no marks) agree with libpcre2 as they are: population `empties`, 7,776 patterns.
 
 **Loops.** A state that steps to itself runs its writes once, when the loop ends, instead of at every byte. "Ends" is by a byte OR at E (plant `loopend`).
 Right only if no copy reads a register the same list writes (`r1 = r2; r2 = p` is a shift, plant `shift`). Word bytes and separators
@@ -259,7 +260,7 @@ The five answer-level findings of r412 all sat in this gap. `today.txt` has pcre
 | nested loops over empty passes (`((?:(((?:$)*){0,2}){3}((b\|(?!a))){2,}){0,2}){1,2}?`) build | over 200,000 closure steps, left out: 4 of 10,000 random patterns and 3 of the 375 | T1 uses pcrec's own closure |
 | `attempt` machine (21 of 28) or match-here (7) | one rooted machine | two hosts, section 2 |
 | the scan-edge pass, stays, tables, compound parts | lacks them | the finish has none of them (section 9) |
-| counts for the 28 | equal to pcrec's on 24; differ on nested-ab 4/3, kv-loop 13/9, loops-3 22/9, ISO date 49/50 | T1 explains the four or matches them |
+| counts for the 28 | equal to pcrec's on 24; differ on nested-ab 4/3, kv-loop 13/9, loops-3 22/9, ISO date 49/50 | [T1] states a walk enters, merged states and registers are the model's on 27 of 28. The first three differed by the copies of `X+`. The ISO date enters 39 states for the model's 40 (38 merged in both): the trie shares the prefix of `\d\d-\d\d`, `\d\d\d` and `\d\d`, which hold no group |
 
 ## 4. What stays on the VM, or is declined
 
@@ -357,6 +358,7 @@ Before step 4 (PLAN, r413 C2 and C3): a regime under 10 patterns is printed NOT 
 | step | what | who sees it | gate |
 |---|---|---|---|
 | **T1** marks, dark | the finish's NFA with mark nodes, the trie's decline, the splice; its build-site rows; origins beside the steps; the retry's start; the slot analysis and registers; the minimizer's label; a listing of a finish as text. All only on request | nobody | byte identity over the corpus; the listing replayed against libpcre2 before any C exists; pcrec's counts for the 28; plants and reach of section 8 |
+| | [T1] as built: `src/opt/mark_finish.c` (what has a finish, its build, the listing), `src/opt/mark_regs.c` (slots to registers, the loops, the early end), origins in `src/ir/dfa.c`; `pcrec-harness --harness=finish-listing` | | |
 | **T2** `--engine=dfa` | `MOVING` and its readers; the finish as code; the register source; search, match-here, retry; `emit_match_def` asks for group 0 alone, no finish runs for it; the declines of section 4. Spec: cli.md 1.13 and 2.10, tuning.md 2.63, pattern_language.md 7.13, limits.md 8.4, `RX_NCAPS`, the give-up text, the cost of a missing match-here | who passes `--engine=dfa`: refused before, compiles now. **First step that serves the large patterns** | `--engine=dfa` over every captures-only pattern against libpcre2 and the forced VM; no mover without the flag; F6's two patterns still refused; gcc's cost recorded |
 | **T3** the default, switched off | the split's row for MOVING, off, with its own test lever; `groups-growth`'s row; the stamps, one for the finish's host | nobody | with the lever: all of section 8; without: identity but for a new stamp value |
 | **T4** the switch | per section 6 | everyone | the manifest equals the movers; REACH sweep |
@@ -411,6 +413,12 @@ a reading that depends on the view none (it has no assertion) / 2,219,445, a las
 | `before`: final reading taken before the last step's writes | `(a)??`, `(a*)(b*)` and 14 more | 25 | 26 | 668 | 556 | 601 |
 | `retry`: the retry entered at the ordinary start | `(\|a)`, `(a)??` and 4 more | 0 | 7 | 6 | 180 | 279 |
 | `unset0`: unset written as 0 | `(a)??`, `(a)?(.)*.` and 7 more | 8 | 21 | 634 | 582 | 600 |
+
+**[T1] The suite.** `tests/captures/run_finish.sh`, sabotage rows S5850 to S5872. It walks the listing three ways: by origins, by registers, and as the finish will
+run (loops once, the early end). Against the table above: in pcrec a list is cut at its accept, so `origin` cannot show at an accept and `(.)?.*` does not catch it; `(a)?(.)*.` does. `(|a)`
+has no moving group; `(a)??` and `(|a)(b)?` stand for `retry`. Last in, first out costs 3 looks a slot in pcrec's edge order, not the square; the test asks for at most 2.5.
+`before` and `loopend` are mistakes of the walk, not of the machine: they are T2's to plant, in the emitted code. Added: a cycle of copies (`(.)?(?:(a)|b)*(.)b`), two for the early end
+(`(a)??`; `(?:abc|(a))`), the copy form of `X+`, the call's copy (`x?(a)(?1)(b)*`), the step memo without its origins, the declines.
 
 The last columns say why the names are needed: the 28 and the 70 miss `shift`/`label`/the view mistakes or catch them by luck. The suite gets the 29 patterns of `pops.py`'s `NAMED`, r412's table, the 693-pattern
 family, both random grammars and the 28, with the forced VM as a second witness (it shares the parser, so libpcre2 is the judge). Patterns of section 4 are tested to be DECLINED, and their groups under the default.
