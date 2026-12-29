@@ -154,4 +154,4 @@ tools.
   - the kit manager's freeze, which settles the open choices and re-pins `SHA=` to the freeze commit;
   - main's queueing of `300-kit-u2time` with `not-before`;
   - the Mac leg under the frozen rule, by the same tools (`U2T_GCC=gcc-16`; the census with `OLD2=1`).
-- **Owed by this lane:** none.
+OWED: none (this lane's work is complete; the freeze, the queueing and the Mac leg above are other owners').
