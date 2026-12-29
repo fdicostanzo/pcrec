@@ -11,3 +11,8 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE=$'    if (m->list >= 0) write_ops(w, m->list, ind);\n'
 SAB_AFTER=$'    if (m->list >= 0 && w->f->regs.settled[m->to] < 0)   /* SABOTAGE S5904 */\n        write_ops(w, m->list, ind);\n'
+# The registers are declared with a value, so that what gcc sees is a program and what is red is an answer (r418 M1).
+SAB_FILE2="src/gen/emit_finish.c"
+SAB_COUNT2=1
+SAB_BEFORE2=$'        if (w.used[i]) pcrec_sb_printf(c, "    ptrdiff_t r%d;\\n", i);\n'
+SAB_AFTER2=$'        pcrec_sb_printf(c, "    ptrdiff_t r%d = -1000; (void)r%d;\\n", i, i);   /* SABOTAGE: so that it builds */\n'

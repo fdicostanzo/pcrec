@@ -248,7 +248,7 @@ def main():
             if whole: bad('cases: a `split` pattern whose artifact is not one: %r' % whole)
             quiet = [r[1] for r, x in zip(rows, v) if not x.matches]
             w = report('cases', rows, v)
-            if quiet != [b'((?=abc)z)']: bad('cases: matched on no text: %r' % quiet)
+            if quiet != [b'((?=abc)z)', b'(a)?(?!)b']: bad('cases: matched on no text: %r' % quiet)
             if len(rows) < FLOOR['cases'] or len(arms) < FLOOR['arms']: bad('cases: %d rows in %d arms' % (len(rows), len(arms)))
             elif not w:
                 ok('cases: %d patterns in %d arms, %d subjects, %d matches: every group as libpcre2 has it' %

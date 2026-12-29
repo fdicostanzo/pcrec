@@ -432,8 +432,8 @@
 #     code. Its own arm because a joined store is only slow: no answer shows it.
 #     Registered before S5790.
 #   finish — added 2026-12-29 ([ENG-TDFA], lane tagt1); runs
-#     tests/captures/run_finish.sh on its NAMED patterns, the declined ones and the
-#     comma fields alone (POPS): the finish of moving groups, walked from its
+#     tests/captures/run_finish.sh on its NAMED patterns, the declined ones, the
+#     comma fields and the 28 large ones alone (POPS): the finish of moving groups, walked from its
 #     listing against libpcre2; no artifact is asked (`moving` does that);
 #     its named patterns alone, so that no row rests on a random one. The rows'
 #     REACH lines prove that the named pattern has a finish, no more: that the
@@ -441,7 +441,8 @@
 #     Registered before S5850.
 #   moving — added 2026-12-29 ([ENG-TDFA] step T2, lane tagt2); runs
 #     tests/captures/run_finish.sh's second reader alone (ARTIFACTS), on the named
-#     and the declined patterns: the compiled artifact of a pattern whose groups
+#     and the declined patterns, and its own judge and starts inside a character
+#     (`guard`): the compiled artifact of a pattern whose groups
 #     move, asked through every entry against libpcre2 and the forced VM.
 #     Registered before S5904.
 #   nomatchcaps — added 2026-09-30 (K78, lane k78); runs
@@ -4059,7 +4060,7 @@ run_one() {
             finish)
                 # [ENG-TDFA] tests/captures/run_finish.sh -- see the
                 # vocabulary entry above.
-                PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" POPS="named declined fields" ARTIFACTS= \
+                PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" POPS="named declined fields big" ARTIFACTS= \
                     "${ARMT[@]}" bash "$tree/tests/captures/run_finish.sh" > "$work/finish.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/finish.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/finish.log" | grep -oE '[0-9]+')"
@@ -4068,7 +4069,7 @@ run_one() {
             moving)
                 # [ENG-TDFA] step T2: the artifacts that hold a finish -- see
                 # the vocabulary entry above.
-                PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" POPS= ARTIFACTS="declined named" \
+                PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" POPS= ARTIFACTS="guard declined named" \
                     "${ARMT[@]}" bash "$tree/tests/captures/run_finish.sh" > "$work/moving.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/moving.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/moving.log" | grep -oE '[0-9]+')"

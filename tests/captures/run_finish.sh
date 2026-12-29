@@ -5,7 +5,7 @@
 # asked is in their headers, the patterns in finish_pops.py.
 #
 # In `make test`: every named pattern, the shapes that have no finish, and a slice of each generated population (POPS below;
-# a few seconds). FULL=1 asks them whole, about a quarter of an hour at 8 jobs; POPS='named ...' asks those alone,
+# a few seconds). FULL=1 asks them whole, and the forced VM beside libpcre2, about half an hour at 8 jobs; POPS='named ...' asks those alone,
 # and ARTIFACTS='named ...' names the ones the artifacts are asked (they cost a gcc run or two a pattern).
 # Env: PCREC (its pcrec-harness beside it is asked), CC, JOBS (default PROCS, else procs_default.sh), POPS, FULL=1, KEEP=1.
 set -u
@@ -28,9 +28,10 @@ WHOLE="named declined fields big family empties page:61:15000 anchored:61:10000 
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/pcrec-finish.XXXXXX")"
 [ "${KEEP:-0}" = 1 ] || trap 'rm -rf "$WORKDIR"' EXIT
 export CC PCRE2_CFLAGS PCRE2_LIBS
-ASLICE="named declined big corpus:3:7 family:1:8 empties:1:60 page:61:40 anchored:61:60 utf8:7:24"
-AWHOLE="named declined big corpus family empties:1:4 page:61:1500 anchored:61:1500 utf8:7:500"
-[ "${FULL:-0}" = 1 ] && ASLICE="$AWHOLE"
+ASLICE="guard named declined big corpus:3:7 family:1:8 empties:1:60 page:61:40 anchored:61:60 utf8:7:24"
+AWHOLE="guard named declined big corpus family empties:1:4 page:61:1500 anchored:61:1500 utf8:7:500"
+VM=
+[ "${FULL:-0}" = 1 ] && ASLICE="$AWHOLE" VM=--vm   # the forced VM is asked beside libpcre2
 export GENCFLAGS
 rc=0
 # A list given empty (POPS= or ARTIFACTS=) leaves its reader out.
@@ -39,7 +40,7 @@ LISTED="${POPS-$SLICE}" COMPILED="${ARTIFACTS-$ASLICE}"
 # shellcheck disable=SC2086  # lists of words
 [ -z "$LISTED" ] || "$TIMEOUT_BIN" 3600 python3 "$SCRIPT_DIR/finish_check.py" "$HARNESS" "$WORKDIR" -j "$JOBS" $LISTED || rc=1
 # shellcheck disable=SC2086
-[ -z "$COMPILED" ] || "$TIMEOUT_BIN" 7200 python3 "$SCRIPT_DIR/moving_check.py" "${PCREC:-$ROOT_DIR/build/pcrec}" "$WORKDIR" -j "$JOBS" $COMPILED || rc=1
+[ -z "$COMPILED" ] || "$TIMEOUT_BIN" 7200 python3 "$SCRIPT_DIR/moving_check.py" "${PCREC:-$ROOT_DIR/build/pcrec}" "$WORKDIR" -j "$JOBS" $VM $COMPILED || rc=1
 if [ -n "$COMPILED" ]; then
     # the .rxt blocks of the same patterns; the format cannot ask for the DFA, so the run does
     RXTFLAGS="--engine=dfa" SKIP_ORACLE=1 PROCS="$JOBS" bash "$ROOT_DIR/tests/harness/run.sh" "$SCRIPT_DIR/moving.rxt" > "$WORKDIR/rxt.log" 2>&1

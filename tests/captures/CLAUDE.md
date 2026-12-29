@@ -49,7 +49,7 @@ expectations" section.
   libpcre2: its listing (`pcrec-harness --harness=finish-listing`) walked, and the `--engine=dfa` artifacts that hold it compiled
   and asked; run by `make test-anchored-match`, its whole populations by `FULL=1`. Its parts: `finish_check.py` (the listing,
   reach), `finish_replay.c` (its three walks), `moving_check.py` (the artifacts, through `fixed_drv.c` and `fixed_oracle.c`; the
-  forced VM; the refusals), `finish_pops.py` (the patterns, NAMED and DECLINED first), `finish_big.py` (28 large patterns).
+  forced VM; the refusals), `moving_guard.c` (every entry at a start inside a character), `finish_pops.py` (the patterns, NAMED and DECLINED first), `finish_big.py` (28 large patterns).
 - `moving.rxt` — groups that move: 21 patterns, the worked ones of that design; `run_finish.sh` runs it under `--engine=dfa`
   too. WRITTEN by `gen_moving.py` — edit the list there and re-run it.
 - `run_span_store.sh` — the end of a span is stored as unsigned, so gcc does not join it with the start
