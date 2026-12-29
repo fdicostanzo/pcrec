@@ -16,7 +16,8 @@ import itertools
 import os
 import subprocess
 import sys
-from multiprocessing import Pool
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import finish_pops
@@ -80,7 +81,7 @@ def one(job):
     if not r:
         return name, flags, pat, 'BROKEN listing: no registers', None
     d['states'], d['regs'], slots, looked = map(int, r[0].split()[1:])
-    if looked > 3 * slots and name.count('(.*)') >= 8:      # about 2; last in, first out it is 8 at 8 fields, 64 at 64
+    if 2 * looked > 5 * slots and name.count('(.*)') >= 8:      # 2.0; last in, first out 2.6 to 3.0
         d['wrong'] = 'the slot analysis looked at %d slots for %d' % (looked, slots)
     if w[0] >= 0:
         g = lambda o: ' '.join('%d..%d' % (wg[o + 2 * i], wg[o + 2 * i + 1]) if wg[o + 2 * i] >= 0 else '-'
@@ -97,7 +98,7 @@ def settle(env):
 def results(pool, gen):
     """in order, a batch at a time: a population's subjects do not all have to be in memory"""
     while batch := list(itertools.islice(gen, 256)):
-        yield from pool.imap(one, batch, 1)
+        yield from pool.map(one, batch)
 
 
 def main():
@@ -115,7 +116,7 @@ def main():
         sys.path.insert(0, os.path.abspath(a.evidence))
         import pops as extra
     red = good = 0
-    with Pool(a.j, settle, (dict(ENV),)) as pool:
+    with ProcessPoolExecutor(a.j, initializer=settle, initargs=(dict(ENV),)) as pool:
         for spec in a.pops:
             pop, seed, n = (spec.split(':') + ['1', '0'])[:3]
             gen = finish_pops.get(pop, int(seed), int(n)) or (extra and extra.get(pop, int(seed), int(n)))
@@ -160,4 +161,8 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenProcessPool:       # a listing that contradicts itself
+        print('WRONG: a walk crashed\nchecks passed: 0\nchecks failed: 1')
+        sys.exit(1)

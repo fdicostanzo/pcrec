@@ -5,7 +5,7 @@ SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="finish"
 SAB_DESC='the retry after an empty match starts from the list that was cut at the empty accept (design plant `retry`)'
 SAB_DOC_FIGURE="docs/dev/lanes/tagt1_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S5863"
-SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=finish-listing --features all -p rx -o /dev/null --pattern "(a)??" 2>&1 | grep -F "finish-listing end" >/dev/null && echo REACH-FINISH'
+SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=finish-listing --features all -p rx -o - --pattern "(a)??" 2>&1 | grep -F "finish-listing end" >/dev/null && echo REACH-FINISH'
 SAB_REACH_EXPECT="REACH-FINISH"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

@@ -32,6 +32,8 @@ NAMED = [
     (r'(?:()|a)+?b', 'ab', 'an empty required pass', ''), (r'((?:()|a)+?)b', 'ab', 'the same', ''),
     (r'(?:a|()|b){2,}?c', 'abc', 'the same', ''), (r'(?:(?:()|a)+?b)+', 'ab', 'the same', ''),
     (r'(.)?(?:(a)|b)*(.)b', 'ab', 'a cycle of copies', ''),
+    (r'x?(a)(?1)(b)*', 'abx', 'a called copy has no marks', ''),
+    (r'(?:abc|(a))', 'abc', 'two ends, no writes between', ''),
     (r'(?s)(.*)\n(.*)', 'ab\n', 'the last newline is an ordinary one', ''),
 ]
 DECLINED = [

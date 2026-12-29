@@ -5,9 +5,9 @@ SAB_FILE="src/opt/mark_finish.c"
 SAB_SUITES="finish"
 SAB_DESC=$'a pattern whose lookaround the finish\'s walk cannot decide is not declined'
 SAB_DOC_FIGURE="docs/dev/lanes/tagt1_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S5869"
-SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=finish-listing --features all -p rx -o /dev/null --pattern "(a+)(b)?" 2>&1 | grep -F "finish-listing end" >/dev/null && echo REACH-FINISH'
+SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=finish-listing --features all -p rx -o - --pattern "(a+)(b)?" 2>&1 | grep -F "finish-listing end" >/dev/null && echo REACH-FINISH'
 SAB_REACH_EXPECT="REACH-FINISH"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'    { "a lookaround of more than one character",  nd_checker },\n'
-SAB_AFTER=$'    { "a lookaround of more than one character",  nd_erased },   /* SABOTAGE S5869 */\n'
+SAB_BEFORE='return nfa->nchk != 0; }'
+SAB_AFTER='return nfa->nchk < 0; }   /* SABOTAGE S5869 */'

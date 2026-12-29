@@ -5,7 +5,7 @@ SAB_FILE="src/opt/mark_regs.c"
 SAB_SUITES="finish"
 SAB_DESC='a walk stops early where a step it can still take writes'
 SAB_DOC_FIGURE="docs/dev/lanes/tagt1_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S5865"
-SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=finish-listing --features all -p rx -o /dev/null --pattern "(a*)(b*)" 2>&1 | grep -F "finish-listing end" >/dev/null && echo REACH-FINISH'
+SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=finish-listing --features all -p rx -o - --pattern "(a*)(b*)" 2>&1 | grep -F "finish-listing end" >/dev/null && echo REACH-FINISH'
 SAB_REACH_EXPECT="REACH-FINISH"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

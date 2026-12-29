@@ -5,7 +5,7 @@ SAB_FILE="src/opt/minimize.c"
 SAB_SUITES="finish"
 SAB_DESC='the minimizer does not look at the operation lists: states that write different things merge (design plant `label`)'
 SAB_DOC_FIGURE="docs/dev/lanes/tagt1_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S5856"
-SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=finish-listing --features all -p rx -o /dev/null --pattern "(?:.b|(a))*(a)" 2>&1 | grep -F "finish-listing end" >/dev/null && echo REACH-FINISH'
+SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=finish-listing --features all -p rx -o - --pattern "(?:.b|(a))*(a)" 2>&1 | grep -F "finish-listing end" >/dev/null && echo REACH-FINISH'
 SAB_REACH_EXPECT="REACH-FINISH"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

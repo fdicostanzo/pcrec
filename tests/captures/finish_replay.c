@@ -152,18 +152,21 @@ static void groups(const Fin *f, const long *m, size_t S, size_t E, long *o)
     }
 }
 
-/* The values of a new state from its record: `old` holds the source view's threads, `pl` the entries the byte moved. */
-static void enter(const Fin *f, const Row *rec, const long *old, const int *pl, long p, long *new)
+/* The values of a new state from its record: `old` holds the source view's threads, `pl` the `npl` entries the byte
+ * moved. 0, or 4 if the record names another. */
+static int enter(const Fin *f, const Row *rec, const long *old, const int *pl, int npl, long p, long *new)
 {
     int k = 0;
     for (int i = 1; i + 1 < rec->n; i += 2, k++) {
         int from = rec->v[i], ch = rec->v[i + 1];
         long *t = new + (size_t)k * (size_t)f->nm;
         if (from < 0) { for (int j = 0; j < f->nm; j++) t[j] = -9; continue; }
+        if (old && from >= npl) return 4;       /* a place the byte did not move */
         if (old) memcpy(t, old + (size_t)pl[from] * (size_t)f->nm, (size_t)f->nm * sizeof(long));
         else for (int j = 0; j < f->nm; j++) t[j] = -1;
         for (; ch > 0; ch = f->chain[ch].v[0]) t[f->chain[ch].v[1]] = p;
     }
+    return 0;
 }
 
 /* The first thread of view `w` in state `s`'s values: each view's entries, then its accept. */
@@ -183,14 +186,15 @@ static int walk_origin(const Fin *f, int fam, const unsigned char *b, size_t n, 
     for (int i = 0; i < f->ns; i++) if (f->state[i].v) { size_t t = (size_t)view_off(f, i, f->na + 2); if (t > need) need = t; }
     need = (need + 1) * (size_t)(f->nm + 1);
     if (need > cap) { cap = need; cur = realloc(cur, cap * sizeof *cur); nxt = realloc(nxt, cap * sizeof *nxt); }
-    enter(f, &f->rec[f->srec[fam][k0]], NULL, NULL, (long)S, cur);
+    enter(f, &f->rec[f->srec[fam][k0]], NULL, NULL, 0, (long)S, cur);
     for (size_t p = S; p < E; p++) {
         int c = cell(f, b, n, p);
         const Row *t = &f->step[s * (f->K + 1) + c];
         if (!t->v) return 2;
         if (c == f->K) cnt[C_NL]++;
         int w = c == f->K ? f->na : f->atom[c];
-        enter(f, &f->rec[t->v[1]], cur + (size_t)view_off(f, s, w) * (size_t)f->nm, t->v + 2, (long)p + 1, nxt);
+        if (enter(f, &f->rec[t->v[1]], cur + (size_t)view_off(f, s, w) * (size_t)f->nm, t->v + 2, t->n - 2, (long)p + 1, nxt))
+            return 4;
         long *x = cur; cur = nxt; nxt = x;
         s = t->v[0];
     }
