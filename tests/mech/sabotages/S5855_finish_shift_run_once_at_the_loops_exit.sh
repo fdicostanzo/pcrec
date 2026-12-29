@@ -9,5 +9,5 @@ SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=finish-listing --featur
 SAB_REACH_EXPECT="REACH-FINISH"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='if (r->shift[l]) continue;'
-SAB_AFTER='(void)r->shift;   /* SABOTAGE S5855 */'
+SAB_BEFORE='if (!r->shift[l] && sum[l] > most)'
+SAB_AFTER='if (sum[l] > most)   /* SABOTAGE S5855 */'

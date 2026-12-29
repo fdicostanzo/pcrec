@@ -46,8 +46,10 @@ typedef struct {
     int *voff;          /* by view: its first thread; the accept is its last */
     int  nthread;
     int *num, n;        /* n: slots, the fixed three among them */
+    int *live;          /* by live slot from S_FIRST on: its place in `num` */
     int *rep, *off;     /* NULL: not met yet */
-    int *node, nnode;   /* by slot that leads a set above the fixed ones: its node */
+    int *node, nnode;   /* the nodes of its sets above the fixed ones */
+    int *nodeof;        /* by slot that leads such a set: its node */
     int  first_in;      /* its first in-edge, or -1 */
     int  id;            /* its number once the others are dropped, or -1 */
 } RState;
@@ -233,6 +235,10 @@ static void find_live(Regs *g, Scope *sc)
         t->n = S_FIRST;
         for (int i = 0; t->voff && i < t->nthread * g->nm; i++)
             if (t->num[i]) t->num[i] = t->n++;
+        int *live = pcrec_scope_malloc(sc, (size_t)t->n * sizeof(int));
+        t->live = live;
+        for (int i = 0; t->voff && i < t->nthread * g->nm; i++)
+            if (t->num[i]) t->live[t->num[i]] = i;
     }
     for (int i = 0; i < g->ne; i++) {
         Edge *e = &g->e[i];
@@ -243,10 +249,9 @@ static void find_live(Regs *g, Scope *sc)
         feed[S_POS] = S_POS;
         feed[S_START] = S_START;
         feed[S_UNSET] = S_UNSET;
-        for (int k = 0; k < t->nthread * g->nm; k++) {
-            if (!t->num[k]) continue;
-            const int o = origin_of(g, e, k);
-            feed[t->num[k]] = o == -1 ? S_POS : o == -2 ? S_UNSET : g->st[e->from].num[o];
+        for (int i = S_FIRST; i < t->n; i++) {     /* the charged ones alone */
+            const int o = origin_of(g, e, t->live[i]);
+            feed[i] = o == -1 ? S_POS : o == -2 ? S_UNSET : g->st[e->from].num[o];
         }
         e->feed = feed;
     }
@@ -492,12 +497,14 @@ static void find_registers(Regs *g, Scope *sc)
     for (int s = 0; s < g->d->n; s++) {
         RState *t = &g->st[s];
         if (!t->rep) continue;
-        int *node = pcrec_scope_malloc(sc, (size_t)t->n * sizeof(int));
+        int *node = pcrec_scope_malloc(sc, 2 * (size_t)t->n * sizeof(int));
         t->node = node;
+        t->nodeof = node + t->n;
         for (int i = S_FIRST; i < t->n; i++) {
             if (t->rep[i] != i) continue;
             if (g->nn == cap) g->nd = grow(sc, g->nd, &cap, sizeof *g->nd);
             g->nd[g->nn] = (Node){ .state = s, .slot = i, .parent = g->nn, .next = -1, .last = g->nn };
+            t->nodeof[i] = g->nn;
             t->node[t->nnode++] = g->nn++;
         }
     }
@@ -526,10 +533,7 @@ static void find_registers(Regs *g, Scope *sc)
 /* The register and constant that hold set `rep` of state `s`. */
 static int reg_of(const Regs *g, int s, int rep, int *k)
 {
-    const RState *t = &g->st[s];
-    int i = 0;
-    while (g->nd[t->node[i]].slot != rep) i++;
-    return g->nd[find(g->nd, t->node[i], k)].color;
+    return g->nd[find(g->nd, g->st[s].nodeof[rep], k)].color;
 }
 
 /* Puts the copies among `op[0..n)` into an order that runs one at a time as if all
@@ -712,8 +716,9 @@ static void rebuild(Regs *g, Scope *sc)
 
 /* The list state `s` may run once, when its loop ends, instead of at every byte: of
  * the lists of its steps to itself that read no register they write, the one that
- * most bytes share. The newline joins only if a last newline would too. */
-static int loop_of(const Dfa *d, const PcrecMarkRegs *r, int s, uint8_t *in)
+ * most bytes share. The newline joins only if a last newline would too. `sum`
+ * (by list, all zero between calls) counts each list's bytes. */
+static int loop_of(const Dfa *d, const PcrecMarkRegs *r, int s, int *sum, uint8_t *in)
 {
     const DState *b = &d->st[s];
     const PcrecOrigins *o = d->org;
@@ -724,11 +729,13 @@ static int loop_of(const Dfa *d, const PcrecMarkRegs *r, int s, uint8_t *in)
              && (b->tr[d->ncls] != s || pcrec_dfa_step_op(b, d->ncls) != (L))))
     for (int c = 0; c < d->ncls; c++) {
         const int l = pcrec_dfa_step_op(b, c);
-        int n = 0;
-        if (r->shift[l]) continue;
-        for (int k = 0; k < d->ncls; k++) n += STAYS(k, l) ? size[k] : 0;
-        if (n > most) most = n, best = l;
+        if (STAYS(c, l)) sum[l] += size[c];
     }
+    for (int c = 0; c < d->ncls; c++) {
+        const int l = pcrec_dfa_step_op(b, c);
+        if (!r->shift[l] && sum[l] > most) most = sum[l], best = l;
+    }
+    for (int c = 0; c < d->ncls; c++) sum[pcrec_dfa_step_op(b, c)] = 0;
     for (int c = 0; best >= 0 && c < d->ncls; c++) {
         in[c] = STAYS(c, best);
         if (o->has_nl && c == o->nlcls) in[d->ncls] = in[c];
@@ -812,7 +819,9 @@ void pcrec_mark_regs(Ctx *cx, const Nfa *nfa, Dfa *d, int nmark, PcrecMarkRegs *
     int *loop = pcrec_arena_alloc(&cx->arena, (size_t)d->n * sizeof(int));
     uint8_t *in = pcrec_arena_alloc(&cx->arena, (size_t)d->n * (size_t)g.ncell);
     find_settled(&g, settled);
-    for (int s = 0; s < d->n; s++) loop[s] = loop_of(d, r, s, in + (size_t)s * (size_t)g.ncell);
+    int *sum = pcrec_arena_alloc(&cx->arena, (size_t)r->nlist * sizeof(int));
+    for (int s = 0; s < d->n; s++)
+        loop[s] = loop_of(d, r, s, sum, in + (size_t)s * (size_t)g.ncell);
     r->settled = settled;
     r->loop = loop;
     r->incell = in;

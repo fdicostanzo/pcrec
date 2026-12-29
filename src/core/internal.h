@@ -3376,16 +3376,20 @@ typedef struct {
      * every machine today). `chk`: an N_CHK's index into the build's
      * checker list, the ONE home of its row: side and polarity are read
      * from `Nfa.chks[chk]` (r153 SIDE-POL-TWO-HOMES: the node's own copies
-     * were written by one writer and read beside the entry's, unchecked);
-     * zero on every other kind. */
+     * were written by one writer and read beside the entry's, unchecked). */
     uint8_t mark;       /* a `CaseMark`; readers switch on `(CaseMark)st->mark` */
     uint8_t role;       /* an N_CHK's `ChkRole`; zero on every other kind */
-    int     chk;
-    int     opens;      /* on an N_EPS of a finish's NFA: 1 + the loop head whose
+    /* One cell for three kinds, each read on its own kind alone; zero on the
+     * rest. Three cells made the state 80 bytes, not 72, and `a{8000}` 3.5 %
+     * dearer to compile (r416 F6). */
+    union {
+        int chk;        /* an N_CHK's, above */
+        int opens;      /* on an N_EPS of a finish's NFA: 1 + the loop head whose
                          * body it enters without passing the head (`X+` over one
-                         * body); 0 on every other state */
-    int     capmark;    /* an N_MARK's mark: 2 * the group's place among the
-                         * tracked ones, + 1 for its close; zero elsewhere */
+                         * body); 0 on every other N_EPS */
+        int capmark;    /* an N_MARK's mark: 2 * the group's place among the
+                         * tracked ones, + 1 for its close */
+    };
     /* [UCP] U3 an island machine's NON-ASCII set: the code points an
      * `N_WCHAR` consumes as whole characters, or the set an `N_CTX` reads
      * (its ASCII part is `cls`). The interval list is the AST's own (shared,
