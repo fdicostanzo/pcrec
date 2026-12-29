@@ -428,22 +428,32 @@ const char *wf_ren_check(void)
  * order), it wraps that row's find as one call of an inline function at
  * file scope, at every layer. ONE row today, walk-fn, its deny `walk-vector`
  * (options.def). It holds where the setup's FIND is a WALK on E-find that a
- * search row renders (no fused row) and the define's hooks exist: the fact
+ * search row renders (no fused row), the define's hooks exist and the stop
+ * reads no host-offered table (fn_walk_holds, r411 SLOT-1): the fact
  * the WALK search rows' own key states (E_FIND, REN_PICK(FF_WALK)), read
  * where it is held, so there is no column on the search rows (r396 AGG-3).
  * Its predicate never re-asks the rows below it. An empty slot (denied, or
  * no walk) leaves the find inline, today's text. The slot is WALK-shaped:
  * its function reads S, N and C and returns the new C (§3.7 row 61). */
 typedef struct {
-    const wf_fx    *fx;
-    const mf_hooks *def;
+    const wf_fx           *fx;
+    const struct wf_plan  *w;
+    const mf_hooks        *def;
 } fn_x;
 
+/* walk-fn's predicate: the setup's pick is WALK, the define's hooks exist,
+ * and the stop's test reads no host-OFFERED table. The last conjunct is the
+ * scope rule (r411 SLOT-1): the function is written at file scope, and the
+ * host's offered table may be declared inside the matcher (pcrec's are), so a
+ * walk over one stays inline, today's text. The other conjuncts hold by
+ * construction at the one call (it runs only on a search row, asked on E_FIND);
+ * they are kept so the row states its whole fact. */
 static int fn_walk_holds(const void *x)
 {
     const fn_x *f = x;
     const wf_fx *fx = f->fx;
-    return f->def && !fx->fused && fx->srch && fx->srch->k.frame == E_FIND && fx->pick == FF_WALK;
+    return f->def && fx->pick == FF_WALK && !f->w->table[f->w->stop_ix] &&
+           !fx->fused && fx->srch && fx->srch->k.frame == E_FIND;
 }
 enum { RN_WALK, RN_N };
 static const ren_fn_row ren_fn[] = {
@@ -516,7 +526,7 @@ int wf_find_decide(const mf_art *art, mf_arena *al, const wf_dec *d,
         gate_in in = { .s = s, .h = def, .wf = &f };
         gate_tctx tc = { art, "wfn", art->nsites + 1, MF_PH_DEFINE, &in, 1, quiet, 0, NULL };
         gate_verdict why = { 0, 0 };
-        const fn_x fxx = { fx, def };
+        const fn_x fxx = { fx, w, def };
         size_t i = kit_walk(&wf_fntable, 0, &in, MF_PH_DEFINE, 0, &fxx, &tc, &why);
         fx->fnslot = i < RN_N ? &ren_fn[i] : NULL;
     }

@@ -1014,6 +1014,28 @@ static uint32_t offer_at(const g2w_site *x, const g2w_dec *d, int alt, int off)
     return offer_of(x, d, alt, off, &tn_meet);
 }
 
+/* The walk function's body in the file-scope text (R-64 U2, `<H>wv__body`):
+   from its head to its closing brace (the first "\n}\n"), NULL where none is
+   written; its length in *len. A token search over it is bounded to the body,
+   so a later file-scope function's loop is never counted as the walk's (r411
+   CHECKS-6). */
+static const char *wv_body(const char *ft, size_t *len)
+{
+    const char *p = strstr(ft, "_wv__body(");
+    const char *e = p ? strstr(p, "\n}\n") : NULL;
+    *len = p ? (e ? (size_t)(e - p) : strlen(p)) : 0;
+    return p;
+}
+
+/* Whether `needle` occurs in the n bytes at p. */
+static int span_has(const char *p, size_t n, const char *needle)
+{
+    size_t k = strlen(needle);
+    for (size_t i = 0; p && k <= n && i <= n - k; i++)
+        if (!memcmp(p + i, needle, k)) return 1;
+    return 0;
+}
+
 static int marker_read(int id, uint32_t ref, const char *t, const char *ft)
 {
     char nm[48];
@@ -1092,8 +1114,9 @@ static void frame_classes(int id, const g2w_site *x, const g2w_dec *d, const mf_
         const char *tb = strstr(ft, "_st[256] = {");
         /* the own cursor sits in the statement, or (R-64 U2) in the walk
            function's body at file scope, which wraps the find */
-        const char *wvb = strstr(ft, "_wv__body(");
-        int tab = tb != NULL, cur = strstr(t, "_k = ") || (wvb && strstr(wvb, "_k = "));
+        size_t wvl;
+        const char *wvb = wv_body(ft, &wvl);
+        int tab = tb != NULL, cur = strstr(t, "_k = ") || span_has(wvb, wvl, "_k = ");
         int k = d->has_stop ? wt_cmps(d->stop_set) : 0;
         int offered = d->has_stop && offer_of(x, d, w->alt, d->stop, &wl) != 0;
         int want = walk && d->has_stop && !offered && k >= WT_FLOOR && !g_wt_deny;
@@ -1123,6 +1146,16 @@ static void frame_classes(int id, const g2w_site *x, const g2w_dec *d, const mf_
             else if (g_wt_deny && k >= WT_FLOOR) wt_denied++;
             else wt_keep[kb]++;
         }
+    }
+    /* no file-scope walk function reads an offered table, whatever the
+       position (r411 SLOT-1; G2's hosts declare their tables at file scope,
+       so a compile cannot see this) */
+    {
+        size_t wvl;
+        const char *wvb = wv_body(ft, &wvl);
+        char nm[48];
+        snprintf(nm, sizeof nm, "g2w_t%d_", id);
+        if (span_has(wvb, wvl, nm)) fail(id, "walk function", "its body at file scope reads an offered table");
     }
     /* THE table_name POPULATION (R2): by OFFSET, through the ref G2 offered
        there; OWN never reads a marker; TABLE is read where the text member-
@@ -1190,8 +1223,16 @@ static void frame_classes(int id, const g2w_site *x, const g2w_dec *d, const mf_
         fail(id, "table_name", "B-walk's stop_test TABLE, the stop's marker not read");
     }
     if (srd && w->stop_test == MF_WTEST_TABLE) {
-        if (w->search == MF_WSEARCH_WALK) af_walk++;
-        else {
+        if (w->search == MF_WSEARCH_WALK) {
+            /* the scope rule (r411 SLOT-1): a host may declare its offered
+               table inside the matcher (pcrec does), so a walk over one is
+               read in the statement, never hoisted into a file-scope
+               function (walk-fn declines an offered stop); counted by af_walk,
+               whose floor run_g2_win.sh holds */
+            if (!marker_read(id, sref, t, ""))
+                fail(id, "walk function", "B-walk's offered stop table is read only at file scope");
+            af_walk++;
+        } else {
             int inplan = 0;
             for (int i = 0; i < w->nplan; i++) inplan |= w->plan[i] == w->stop;
             af_other++;
@@ -2080,8 +2121,9 @@ int main(int argc, char **argv)
             /* the walk: since R-64 U2 its loop is the walk function's
                body at file scope (`<H>wv__body`), the statement its call */
             {
-                const char *wvb = strstr(ft, "_wv__body(");
-                ef_walk += (wvb && strstr(wvb, "while (")) || strstr(t, "while (");
+                size_t wvl;
+                const char *wvb = wv_body(ft, &wvl);
+                ef_walk += span_has(wvb, wvl, "while (") || strstr(t, "while (");
             }
             ef_run += strstr(t, "memcmp(") || strstr(t, "_w2(") || strstr(t, "_w4(") ||
                       strstr(t, "_w8(") || strstr(t, " & 0x") || strstr(t, ") & ");

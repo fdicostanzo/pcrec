@@ -332,8 +332,15 @@ def main():
                     fl = FLOORS[(st, en)]
                     if fl is None:
                         sys.exit(f"span_vector_identity: form {args.form} has no floor for {st}/{en}")
+                    # span-vector's floors are unscaled: span_seed.rxt is
+                    # always unioned in, so they hold at any --every. The
+                    # walk form's population is the corpus sample alone, so
+                    # its floor scales by wrap_shape_check.py's rule, half of
+                    # 1/K (r411 CHECKERS-3)
+                    if args.form == "walk-vector" and args.every > 1:
+                        fl = -(-fl // (2 * args.every))
                     ok, d, m, _ = run_cell(es, args, abis, f"{ly}_{en}", pats, st, ef + lf,
-                                           -(-fl // args.every), levels.get(ly))
+                                           fl, levels.get(ly))
                     total += ok
                     bad += d + m
     if "seed4095" in cells:

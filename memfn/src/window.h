@@ -235,7 +235,7 @@ struct wf_plan {
     const struct ren_skel_row   *skel;
     const struct ren_search_row *srch;
     const struct ren_fused_row  *fused;
-    const struct ren_fn_row     *fn;    /* the FUNCTION SLOT's row wrapping
+    const struct ren_fn_row     *fnslot; /* the FUNCTION SLOT's row wrapping
                                            srch's find (walk-fn), or NULL: the
                                            find is written inline (window_ren.c
                                            ren_fn[], walk_vector.md §3.4.3)   */
@@ -299,7 +299,7 @@ typedef struct {
     const struct ren_search_row *srch;  /* its search renderer row, or       */
     const struct ren_fused_row  *fused; /* the fused row rendering it whole  */
     const struct ren_fn_row     *fnslot; /* the function slot's row over srch,
-                                           or NULL (wf_plan.fn's source)     */
+                                           or NULL (wf_plan.fnslot's source) */
     wf_legacy  *fn;         /* B-fn: the plan as the function's predicate    */
 } wf_fx;
 typedef struct wf_rc wf_rc;      /* the renderer's context (E-FIND's TEXT, below) */

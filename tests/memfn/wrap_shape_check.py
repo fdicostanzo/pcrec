@@ -436,8 +436,10 @@ def main():
     tg = targets(args.pcrec, args.timeout)
     if len(tg) < 4:
         fails.append(f"[wrap-shape-targets] --list-cpu-targets lists {len(tg)} target rows, under 4")
+    wcells = 0
     for t in tg:
         for pat, fl, holds, what in WITNESSES:
+            wcells += 1
             flags = fl + ["-fmemfn-simd=" + t]
             ok, mv, probs, wtxt = check_one(es, args.pcrec, args.form, pat.encode(), flags, args.timeout)
             body = re.search(rb"_wv__body\([^\n]*\)\n\{\n    ([^\n]*)\n", wtxt or b"")
@@ -449,6 +451,13 @@ def main():
                 fails += [f"[wrap-shape-witness] {pat} at {t} ({what}): {pr}" for pr in probs]
             else:
                 passed += 1
+    # the witness cells ran, all of them (r411 CHECKERS-2): an emptied or cut
+    # WITNESSES list must not read as a clean pass. The literal 4 is the
+    # list's size at U2, written by hand.
+    print(f"wrap shape witnesses: {wcells} cells ({len(WITNESSES)} witnesses x {len(tg)} targets)")
+    if len(WITNESSES) < 4 or wcells != len(WITNESSES) * len(tg):
+        fails.append(f"[wrap-shape-witness-count] {wcells} witness cells ran, "
+                     f"{len(WITNESSES)} witnesses (at least 4) x {len(tg)} targets expected")
     for f in fails[:40]:
         print("FAIL: " + f)
     print(f"checks passed: {passed}")

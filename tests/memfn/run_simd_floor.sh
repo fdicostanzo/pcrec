@@ -61,6 +61,11 @@ for f in c18 wrap; do
     if [ -z "$p" ] || [ -z "$q" ]; then echo "FAIL: [simd-floor-trailer] $f wrote no trailer"; q=1; p=0; rc=1; fi
     P=$((P + p)); F=$((F + q))
 done
+# a checker that exits non-zero after a clean trailer (killed by its timeout
+# after printing, a later crash) still reds the summed trailer (r411 CHECKERS-5)
+if [ "$rc" -ne 0 ] && [ "$F" -eq 0 ]; then
+    echo "FAIL: [simd-floor-trailer] a checker exited non-zero after a clean trailer"; F=1
+fi
 echo "checks passed: $P"
 echo "checks failed: $F"
 [ "$F" -eq 0 ] || rc=1

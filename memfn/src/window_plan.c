@@ -209,7 +209,7 @@ const char *wf_plan_bren(const struct wf_plan *w)
  * none holds or the plan is not E-find's. */
 const char *wf_plan_fn(const struct wf_plan *w)
 {
-    return w->row == &wf_find_arm && w->fn ? w->fn->id : NULL;
+    return w->row == &wf_find_arm && w->fnslot ? w->fnslot->id : NULL;
 }
 
 /* The T-FRAME row whose skeleton renders the plan (kit.h). */
