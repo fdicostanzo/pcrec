@@ -3808,6 +3808,13 @@ typedef struct {
      * NULL on every machine but a finish, whose slot analysis is its one
      * reader. Arena. */
     int     *org;
+    /* [ENG-TDFA] a finish's FINAL READINGS once it has registers
+     * (src/opt/mark_regs.c), in place of accepts: the id of what the marks are
+     * where the walk ends here, by the class of the byte at the end, then where
+     * that is the text's last newline (`ncls`), then at the text's end (`ncls` +
+     * 1); -1: it does not end here so. The minimizer never merges two states
+     * whose readings differ. NULL on every other machine. Arena. */
+    int     *read;
     /* [OPT-5] THE SCAN EDGE (src/opt/scanedge.c, docs/spec/tuning.md S2.18).
      * A maximal run of states that differ only in HOW MANY bytes of one fixed
      * class SET have been counted is collapsed into ONE edge on the run's head,
@@ -10043,6 +10050,14 @@ void pcrec_look_lb_decline(Ctx *cx, long long limit, long long lb)
  * `d` and declines `d` over either element limit (src/ir/dfa.c): the cells of
  * a checker's table, which stays to the attempt's end (src/opt/dfamemo.c). */
 void pcrec_subset_charge(Ctx *cx, const Dfa *d, long long n);
+/* [ENG-TDFA] src/ir/dfa.c's interned-tuple table (`IdTab`) for a pass outside
+ * it: equal tuples of ints get one id, from 0 in order of arrival, each new one
+ * charged by its length to `d`'s budget. Arena. `pcrec_tuples` gives them all:
+ * tuple i is the cells `(*off)[i]` .. `(*off)[i + 1]`. */
+typedef struct PcrecTuples PcrecTuples;
+PcrecTuples *pcrec_tuples_open(Ctx *cx, const Dfa *d);
+int pcrec_tuple_id(PcrecTuples *t, const int *v, int len);
+const int *pcrec_tuples(const PcrecTuples *t, const int **off, int *n);
 /* Runs `body(cx, arg)`, work on machine `d`, so that a limit it crosses
  * declines `d` (false) instead of refusing the compile, where `optional`;
  * a mandatory one runs bare (src/ir/dfa.c). */

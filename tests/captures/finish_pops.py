@@ -1,5 +1,6 @@
 """tests/captures/finish_pops.py -- [ENG-TDFA] the patterns finish_check.py asks, with their subjects. Each generator yields
-(name, flags, pattern bytes, utf8, subjects). page, anchored, utf8, family and big28 are the design lane's
+(name, flags, pattern bytes, utf8, subjects). empties is
+ruling R-1 of lane tagt1. page, anchored, utf8, family and big28 are the design lane's
 (docs/dev/lanes/tagdesign_evidence/pops.py), taken over so that one seed means one population in both places; NAMED and
 DECLINED are the patterns of the design's sections 4 and 8, of reviews r412 and r413, and of the build."""
 import itertools
@@ -30,6 +31,7 @@ NAMED = [
     # an empty last required pass ends the loop (tests/captures/empty_iteration.rxt has more)
     (r'(?:()|a)+?b', 'ab', 'an empty required pass', ''), (r'((?:()|a)+?)b', 'ab', 'the same', ''),
     (r'(?:a|()|b){2,}?c', 'abc', 'the same', ''), (r'(?:(?:()|a)+?b)+', 'ab', 'the same', ''),
+    (r'(.)?(?:(a)|b)*(.)b', 'ab', 'a cycle of copies', ''),
     (r'(?s)(.*)\n(.*)', 'ab\n', 'the last newline is an ordinary one', ''),
 ]
 DECLINED = [
@@ -125,8 +127,34 @@ def big28(seed=0,n=0,mut=3000):
         yield n,f,p,False,[t]+[x[:4000] for x in L]+mu
 
 
+def fields(seed=1, n=0):
+    """8 to 64 comma fields: what the slot analysis costs, and a chain of 63 registers"""
+    for k in (8, 16, 32, 64):
+        p = '^' + ','.join(['(.*)'] * k) + '$'
+        yield p, 'm', p.encode(), False, [b','.join([b'ab', b'', b'c'][(i + j) % 3] for i in range(k + j)) for j in range(3)]
+
+
+BODIES = ['()|a', 'a|()', '(a)|()', '()|(a)', '(a)?', '(a)??', '(a*)', '(a*?)', '(|a)b?', 'a|()|b', '()(a)?', '(a?)(b?)', '(a??)(b)?',
+          '(a)|\\b()', '$()|(a)', '(a)|(b)|']
+LOOPS = ['*', '*?', '+', '+?', '{2,}', '{2,}?', '{3,}', '{1,3}', '{1,3}?', '{0,2}', '{0,2}?', '{2,3}', '{2,3}?', '{2}', '{3}', '++', '*+', '?+']
+
+
+def empties(seed=1, n=0):
+    """(one in `n`, where given) every body here can match empty and holds a group; every kind of repeat over it, alone, with a tail, and one deep in another"""
+    subs = _all('abc', 6) + [x + b'\n' for x in _all('ab', 4)]
+    k = -seed
+    for b in BODIES:
+        for q in LOOPS:
+            x = '(?:%s)%s' % (b, q)
+            for p in [x + t for t in ('', 'b', 'c', '$', '(b)?', '.')] + ['(?:%s%s)%s' % (x, t, o) for t in ('', 'b?', '|c') for o in LOOPS[::3] + ['+?']]:
+                k += 1
+                if n and k % n:
+                    continue
+                yield p, '', p.encode(), False, subs
+
+
 def get(pop, seed, n):
-    g = dict(named=named, declined=declined, page=page, anchored=anchored, family=family, big=big28).get(pop)
+    g = dict(named=named, declined=declined, page=page, anchored=anchored, family=family, big=big28, empties=empties, fields=fields).get(pop)
     if pop == 'utf8':
         return anchored(seed, n, True)
     return g and g(seed, n)

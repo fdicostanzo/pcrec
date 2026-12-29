@@ -46,7 +46,16 @@
 typedef struct {
     const DView *v;
     int          i;
+    int          reading;   /* `readkey_cmp`'s key; `v` is unread there */
 } AccKey;
+
+/* Orders keys by reading, then by state. */
+static int readkey_cmp(const void *a, const void *b)
+{
+    const AccKey *x = a, *y = b;
+    if (x->reading != y->reading) return x->reading < y->reading ? -1 : 1;
+    return (x->i > y->i) - (x->i < y->i);
+}
 
 /* Orders keys by the one accept order (pcrec_dview_accept_cmp), then by
  * state, so a group of equal outputs is one run. */
@@ -55,6 +64,26 @@ static int acckey_cmp(const void *a, const void *b)
     const AccKey *x = a, *y = b;
     int c = pcrec_dview_accept_cmp(x->v, y->v);
     return c ? c : (x->i > y->i) - (x->i < y->i);
+}
+
+/* [ENG-TDFA] refines `p` by a finish's final readings (`DState.read`), one
+ * place a walk can end at a time: a state's readings are its accept output. */
+static void refine_by_reading(PcrecPartition *p, const Dfa *d, AccKey *key, int *members)
+{
+    for (int c = 0; d->org && c < d->ncls + 2; c++) {
+        int k = 0;
+        for (int i = 0; i < d->n; i++)
+            if (d->st[i].read[c] >= 0)
+                key[k++] = (AccKey){ .i = i, .reading = d->st[i].read[c] };
+        qsort(key, (size_t)k, sizeof *key, readkey_cmp);
+        for (int lo = 0; lo < k;) {
+            int hi = lo, m = 0;
+            while (hi < k && key[hi].reading == key[lo].reading)
+                members[m++] = key[hi++].i;
+            pcrec_partition_refine_by(p, members, m);
+            lo = hi;
+        }
+    }
 }
 
 /* The initial partition: states keyed by their accept VALUE over every atom,
@@ -102,7 +131,7 @@ static int accept_partition(Scope *sc, const Dfa *d, int *init)
         for (int i = 0; i < n; i++) {
             const DView *v = &d->st[i].up[u];
             if (pcrec_dview_accepts(v))
-                key[k++] = (AccKey){ v, i };
+                key[k++] = (AccKey){ v, i, 0 };
         }
         qsort(key, (size_t)k, sizeof *key, acckey_cmp);
         for (int lo = 0; lo < k;) {
@@ -113,6 +142,7 @@ static int accept_partition(Scope *sc, const Dfa *d, int *init)
             lo = hi;
         }
     }
+    refine_by_reading(&p, d, key, members);
     /* [CHECKERS] U2d the PHASE is a partition input (checkers.md §3.2 item
      * 5, §3.9): a RESOLVE state never merges with an ADMIT one. Nothing to
      * refine on a machine without the phase (every state ADMIT). */
@@ -121,6 +151,33 @@ static int accept_partition(Scope *sc, const Dfa *d, int *init)
         if (d->st[i].phase == PCREC_PHASE_RESOLVE) members[k++] = i;
     if (k) pcrec_partition_refine_by(&p, members, k);
     return pcrec_partition_canon(&p, init);
+}
+
+/* [ENG-TDFA] THE OPERATION LIST IS PART OF A STEP'S LABEL: two states whose
+ * steps on one byte write different things are two states. Gives each pair
+ * (cell, list) of finish `d` a label of its own, by state and cell, in `lab`;
+ * returns how many. */
+static int op_labels(Scope *sc, const Dfa *d, int *lab)
+{
+    const int ncell = pcrec_dfa_ncell(d);
+    int nlist = 1, n = 0;
+    for (int i = 0; i < d->n; i++)
+        for (int c = 0; c < ncell; c++) {
+            const int l = pcrec_dfa_step_op(&d->st[i], c);
+            if (l >= nlist) nlist = l + 1;
+        }
+    int *of = pcrec_scope_malloc(sc, (size_t)nlist * sizeof(int));
+    int *at = pcrec_scope_calloc(sc, (size_t)nlist, sizeof(int));
+    for (int c = 0; c < ncell; c++)
+        for (int i = 0; i < d->n; i++) {
+            const int l = pcrec_dfa_step_op(&d->st[i], c);
+            if (at[l] != c + 1) {
+                at[l] = c + 1;
+                of[l] = n++;
+            }
+            lab[(size_t)i * (size_t)ncell + (size_t)c] = of[l];
+        }
+    return n;
 }
 
 /* Merges `d`'s equivalent states in place: identical accept values, and
@@ -147,10 +204,17 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
      * like a byte class, PARTIAL, so two ADMIT states merge only if their
      * RESOLVE twins are equivalent, and a STOP never merges with a live
      * twin), present only where some state has one. */
+    const int ncell = pcrec_dfa_ncell(d);
+    int nlab = ncell, *oplab = NULL;   /* the byte cells' labels: the cell, unless
+                                        * a step has operations (`op_labels`) */
+    if (pcrec_dfa_has_ops(d)) {
+        oplab = pcrec_scope_malloc(&sc, (size_t)n * (size_t)ncell * sizeof(int));
+        nlab = op_labels(&sc, d, oplab);
+    }
     size_t mcap = 2 * (size_t)n;
     int nsw = 0;
     for (int i = 0; i < n; i++) {
-        for (int cl = 0; cl < d->ncls; cl++) mcap += d->st[i].tr[cl] >= 0;
+        for (int cl = 0; cl < ncell; cl++) mcap += d->st[i].tr[cl] >= 0;
         nsw += d->st[i].twin > 0;
     }
     mcap += (size_t)nsw;
@@ -160,17 +224,21 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
     int nt = 0;
     for (int i = 0; i < n; i++) {
         const DState *s = &d->st[i];
-        for (int cl = 0; cl < d->ncls; cl++)
-            if (s->tr[cl] >= 0) { tail[nt] = i; label[nt] = cl; head[nt] = s->tr[cl]; nt++; }
+        for (int cl = 0; cl < ncell; cl++)
+            if (s->tr[cl] >= 0) {
+                tail[nt] = i;
+                label[nt] = oplab ? oplab[(size_t)i * (size_t)ncell + (size_t)cl] : cl;
+                head[nt] = s->tr[cl]; nt++;
+            }
         int v = (s->eolvar < 0) ? i : s->eolvar;
         int e = (s->endvar < 0) ? v : s->endvar;
-        tail[nt] = i; label[nt] = d->ncls;     head[nt] = v; nt++;
-        tail[nt] = i; label[nt] = d->ncls + 1; head[nt] = e; nt++;
-        if (s->twin > 0) { tail[nt] = i; label[nt] = d->ncls + 2; head[nt] = s->twin - 1; nt++; }
+        tail[nt] = i; label[nt] = nlab;     head[nt] = v; nt++;
+        tail[nt] = i; label[nt] = nlab + 1; head[nt] = e; nt++;
+        if (s->twin > 0) { tail[nt] = i; label[nt] = nlab + 2; head[nt] = s->twin - 1; nt++; }
     }
     PcrecRefineIn in = { .n = n, .init = init, .ninit = ninit,
                          .m = nt, .tail = tail, .label = label, .head = head,
-                         .nlabel = d->ncls + (nsw ? 3 : 2) };
+                         .nlabel = nlab + (nsw ? 3 : 2) };
     int *part = pcrec_scope_malloc(&sc, (size_t)n * sizeof(int));
     int nparts = pcrec_refine_coarsest(&sc, &in, part);
 
@@ -210,12 +278,13 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
              * switch remapped like a transition */
             ns[c].phase = o->phase;
             ns[c].twin = o->twin > 0 ? seq[part[o->twin - 1]] + 1 : 0;
-            ns[c].tr = pcrec_arena_alloc(&cx->arena, (size_t)d->ncls * sizeof(int));
-            for (int cl = 0; cl < d->ncls; cl++) {
+            ns[c].tr = pcrec_arena_alloc(&cx->arena, (size_t)ncell * sizeof(int));
+            for (int cl = 0; cl < ncell; cl++) {
                 int t = o->tr[cl];
                 ns[c].tr[cl] = (t < 0) ? -1 : seq[part[t]];
             }
             ns[c].op = o->op;   /* the lists' ids do not move */
+            ns[c].read = o->read;   /* nor the readings' */
             int v = (o->eolvar < 0) ? i : o->eolvar;
             int e = (o->endvar < 0) ? v : o->endvar;
             ns[c].eolvar = (part[v] == part[i]) ? -1 : seq[part[v]];
@@ -239,6 +308,11 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
             if (d->s1u[u] >= 0) d->s1u[u] = seq[part[d->s1u[u]]];
         for (int u = 0; u < d->natoms; u++)
             if (d->s1g[u] >= 0) d->s1g[u] = seq[part[d->s1g[u]]];
+        for (int f = 0; d->org && f < 2; f++)   /* [ENG-TDFA] a finish's starts */
+            for (int u = 0; u <= d->natoms; u++) {
+                int *s = &d->org->start[f][u];
+                if (*s >= 0) *s = seq[part[*s]];
+            }
         /* [CHECKERS] U2c-3 the start-index column is a ROOT too (checkers.md
          * §3.2 item 5): every cell remaps from its own pre-merge id. */
         for (int i = 0; d->seedcol && i < d->nprime * d->natoms; i++)

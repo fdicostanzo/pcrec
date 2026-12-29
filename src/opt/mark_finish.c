@@ -71,9 +71,13 @@ static const NfaDecline nfa_declines[] = {
 
 /* ---- the build ---- */
 
+static void list_finish(Ctx *cx, const Nfa *nfa, const Dfa *d,
+                        const PcrecMarkFinish *f);
+
 typedef struct {
-    Ast         *root;
+    Ast             *root;
     PcrecMarkFinish *f;
+    bool             listed;   /* list the machine before its origins go */
 } FinishCall;
 
 /* The finish's NFA and machine, run under its decline frame
@@ -92,7 +96,12 @@ static void finish_body(Ctx *cx, void *arg)
         return;
     }
     pcrec_build_min_dfa(cx, f->site, &job->fnfa, &job->fdfa, job->fnfa.start);
-    if (job->fdfa.overflowed) f->declined = "its machine is over a limit";
+    if (job->fdfa.overflowed) {
+        f->declined = "its machine is over a limit";
+        return;
+    }
+    if (a->listed) list_finish(cx, &job->fnfa, &job->fdfa, f);
+    pcrec_mark_regs(cx, &job->fnfa, &job->fdfa, 2 * f->nmoving, &f->regs);
 }
 
 /* Which build-site row: the scan the pattern has, or where this attempt built
@@ -108,7 +117,7 @@ static const PcrecBuildSite *finish_site(Ctx *cx)
                                           : &pcrec_bs_finish_search;
 }
 
-void pcrec_mark_finish_build(Ctx *cx, Ast *root, PcrecMarkFinish *f)
+void pcrec_mark_finish_build(Ctx *cx, Ast *root, bool listed, PcrecMarkFinish *f)
 {
     memset(f, 0, sizeof *f);
     const PatternDecline *d =
@@ -126,7 +135,7 @@ void pcrec_mark_finish_build(Ctx *cx, Ast *root, PcrecMarkFinish *f)
     f->marks = marks;
     f->site = finish_site(cx);
 
-    FinishCall a = { root, f };
+    FinishCall a = { root, f, listed };
     if (!pcrec_decline_framed(cx, &cx->job->fdfa, true, finish_body, &a))
         f->declined = "it is over a limit";
 }
@@ -151,7 +160,19 @@ void pcrec_mark_finish_build(Ctx *cx, Ast *root, PcrecMarkFinish *f)
  *            its entries and whether it accepts
  *   step     state, cell (the class, or the class count for the last newline),
  *            target, record, and the entries of the source view the byte moves
- *   record   its number and its cells (PcrecOrigins) */
+ *   record   its number and its cells (PcrecOrigins)
+ *
+ * and then the same machine with registers (src/opt/mark_regs.h), merged:
+ *
+ *   registers  states, registers (one more is the spare), and the work of the slot
+ *            analysis: slots times steps, slots looked at
+ *   rstart   as `start`, with the list it runs
+ *   ops      a list: its number, its operations of four cells (PCREC_MO_*)
+ *   reading  its number, three cells a mark (PCREC_MV_*)
+ *   rstate   its number, the reading a walk can stop with there or -1, its loop's
+ *            list or -1, and the reading of each cell and of the text's end
+ *   loop     its number and the cells its loop stays on
+ *   rstep    state, cell, target, list */
 static void list_group(int g, const PfGroupOffset *o, int place)
 {
     switch ((PfGoValue)o->value) {
@@ -168,21 +189,27 @@ static void list_group(int g, const PfGroupOffset *o, int place)
     }
 }
 
-/* The places of a step's pre-set: which entries of the view it leaves. */
-static void list_step(const Nfa *nfa, const Dfa *d, int s, int cell)
+/* Tuple `i` of a table, as one line. */
+static void list_cells(const char *key, int i, const int *cell, const int *off)
 {
-    const PcrecOrigins *o = d->org;
-    const bool last = cell == d->ncls;
-    const int c = last ? o->nlcls : cell;
-    const DView *v = pcrec_fin_view(d, s, last ? d->natoms : d->catom[c]);
-    if (d->st[s].tr[cell] < 0) return;   /* no line: the walk dies */
-    fprintf(stderr, "step %d %d %d %d", s, cell, d->st[s].tr[cell], d->st[s].org[cell]);
-    for (int i = 0; i < v->nlist; i++)
-        if (cls_has(nfa->st[v->list[i]].cls, d->rep[c])) fprintf(stderr, " %d", i);
+    fprintf(stderr, "%s %d", key, i);
+    for (int k = off[i]; k < off[i + 1]; k++) fprintf(stderr, " %d", cell[k]);
     fputc('\n', stderr);
 }
 
-static void list_finish(const Nfa *nfa, const Dfa *d, const PcrecMarkFinish *f)
+/* A step and the entries of its source's view that its byte moves. */
+static void list_step(const Nfa *nfa, const Dfa *d, int s, int cell, int *place)
+{
+    if (d->st[s].tr[cell] < 0) return;   /* no line: the walk dies */
+    fprintf(stderr, "step %d %d %d %d", s, cell, d->st[s].tr[cell], d->st[s].org[cell]);
+    const int n = pcrec_fin_preset(nfa, d, s, cell, place);
+    for (int i = 0; i < n; i++) fprintf(stderr, " %d", place[i]);
+    fputc('\n', stderr);
+}
+
+/* The machine as built, with origins. */
+static void list_finish(Ctx *cx, const Nfa *nfa, const Dfa *d,
+                        const PcrecMarkFinish *f)
 {
     const PcrecOrigins *o = d->org;
     fprintf(stderr, "finish-listing begin %s\n", f->site->name);
@@ -201,6 +228,7 @@ static void list_finish(const Nfa *nfa, const Dfa *d, const PcrecMarkFinish *f)
                         o->startrec[fam][k]);
     for (int k = 1; k < o->nchain; k++)
         fprintf(stderr, "chain %d %d %d\n", k, o->chain[2 * k], o->chain[2 * k + 1]);
+    int *place = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(int));
     for (int s = 0; s < d->n; s++) {
         if (o->entered[s] == PCREC_FIN_NEVER) continue;
         fprintf(stderr, "state %d %d", s, o->entered[s]);
@@ -210,12 +238,35 @@ static void list_finish(const Nfa *nfa, const Dfa *d, const PcrecMarkFinish *f)
         }
         fputc('\n', stderr);
         for (int c = 0; o->entered[s] == PCREC_FIN_ROW && c < pcrec_dfa_ncell(d); c++)
-            list_step(nfa, d, s, c);
+            list_step(nfa, d, s, c, place);
     }
-    for (int r = 1; r < o->nrec; r++) {
-        fprintf(stderr, "record %d", r);
-        for (int i = o->off[r]; i < o->off[r + 1]; i++) fprintf(stderr, " %d", o->rec[i]);
+    for (int r = 1; r < o->nrec; r++) list_cells("record", r, o->rec, o->off);
+}
+
+/* The same machine with registers, merged. */
+static void list_registers(const Dfa *d, const PcrecMarkRegs *r)
+{
+    const PcrecOrigins *o = d->org;
+    const int ncell = pcrec_dfa_ncell(d);
+    fprintf(stderr, "registers %d %d %lld %lld\n", d->n, r->nreg, r->slots, r->looked);
+    for (int fam = 0; fam < 2; fam++)
+        for (int k = 0; k <= d->natoms; k++)
+            if (o->start[fam][k] >= 0)
+                fprintf(stderr, "rstart %d %d %d %d\n", fam, k, o->start[fam][k],
+                        r->startop[fam][k]);
+    for (int l = 0; l < r->nlist; l++) list_cells("ops", l, r->op, r->opoff);
+    for (int v = 0; v < r->nreading; v++) list_cells("reading", v, r->val, r->valoff);
+    for (int s = 0; s < d->n; s++) {
+        fprintf(stderr, "rstate %d %d %d", s, r->settled[s], r->loop[s]);
+        for (int c = 0; c < d->ncls + 2; c++) fprintf(stderr, " %d", d->st[s].read[c]);
+        fprintf(stderr, "\nloop %d", s);
+        for (int c = 0; c < ncell; c++)
+            if (r->incell[(size_t)s * (size_t)ncell + (size_t)c]) fprintf(stderr, " %d", c);
         fputc('\n', stderr);
+        for (int c = 0; c < ncell; c++)
+            if (d->st[s].tr[c] >= 0)
+                fprintf(stderr, "rstep %d %d %d %d\n", s, c, d->st[s].tr[c],
+                        pcrec_dfa_step_op(&d->st[s], c));
     }
     fprintf(stderr, "finish-listing end\n");
 }
@@ -224,9 +275,9 @@ void pcrec_mark_finish_listing(Ctx *cx, Ast *root)
 {
     if (pcrec_is_part(cx)) return;   /* the whole pattern's compile lists it */
     PcrecMarkFinish f;
-    pcrec_mark_finish_build(cx, root, &f);
+    pcrec_mark_finish_build(cx, root, true, &f);
     if (f.declined)
         fprintf(stderr, "finish-listing declined %s\n", f.declined);
     else
-        list_finish(&cx->job->fnfa, &cx->job->fdfa, &f);
+        list_registers(&cx->job->fdfa, &f.regs);
 }

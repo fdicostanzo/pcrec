@@ -13,6 +13,7 @@
 
 #include "core/internal.h"
 #include "facts/facts.h"
+#include "opt/mark_regs.h"
 
 typedef struct {
     const char           *declined;  /* why there is none; NULL: it is built */
@@ -21,10 +22,12 @@ typedef struct {
                                       * moving ones, 0 not moving (`NfaLower.marks`) */
     int                   nmoving;
     const PcrecBuildSite *site;      /* the row its machine is built under */
+    PcrecMarkRegs         regs;      /* what its steps write and its ends read */
 } PcrecMarkFinish;
 
 /* Builds the finish of `root`'s moving groups into `Job.fnfa` and `Job.fdfa`,
- * or says in `declined` why this pattern has none. */
-void pcrec_mark_finish_build(Ctx *cx, Ast *root, PcrecMarkFinish *f);
+ * or says in `declined` why this pattern has none. `listed`: writes the machine
+ * with its origins to standard error on the way, before they go. */
+void pcrec_mark_finish_build(Ctx *cx, Ast *root, bool listed, PcrecMarkFinish *f);
 
 #endif

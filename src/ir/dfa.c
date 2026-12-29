@@ -1204,6 +1204,30 @@ static void idtab_open(IdTab *t, Ctx *cx, const Dfa *d, bool charged, int hdr,
     (void)idtab_intern(t, v0, len0);
 }
 
+/* The same table for a pass outside this file (internal.h). */
+struct PcrecTuples { IdTab t; };
+
+PcrecTuples *pcrec_tuples_open(Ctx *cx, const Dfa *d)
+{
+    PcrecTuples *t = pcrec_arena_alloc(&cx->arena, sizeof *t);
+    t->t.cx = cx;
+    t->t.d = d;
+    t->t.charged = true;
+    return t;
+}
+
+int pcrec_tuple_id(PcrecTuples *t, const int *v, int len)
+{
+    return idtab_intern(&t->t, v, len);
+}
+
+const int *pcrec_tuples(const PcrecTuples *t, const int **off, int *n)
+{
+    *off = t->t.off;
+    *n = t->t.n;
+    return t->t.pool;
+}
+
 /* A MEMO of tuples: `val[id]` is what was remembered for tuple `id` of `keys`.
  * An uncharged table, so a memo asks `idmap_room` before every put. */
 typedef struct {

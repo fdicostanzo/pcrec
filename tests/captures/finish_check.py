@@ -4,9 +4,10 @@ pcrec builds a finish on request (`build/pcrec-harness --harness=finish-listing`
 text. For each pattern of a population this script takes that text and nothing else of pcrec, walks every match and every
 retry after an empty match with it (finish_replay.c, three walks), and compares every group with libpcre2's.
 
-usage: finish_check.py HARNESS WORKDIR [-j N] [--shown FILE] POPULATION[:SEED:N] ...
-  POPULATION is a generator of finish_pops.py (named, shapes, family, page, anchored, utf8), or with --evidence DIR one of
-  that directory's pops.py too (big, cases, pop, pieces).
+usage: finish_check.py HARNESS WORKDIR [-j N] [-v] POPULATION[:SEED:N] ...
+  POPULATION is a generator of finish_pops.py (named, declined, fields, empties, big,
+  family, page, anchored, utf8), or with --evidence DIR one of
+  that directory's pops.py too (cases, pop, pieces).
 Each population states its REACH (REACH below): what its matches must have met, red at zero. `named` and `declined` also
 state, pattern by pattern, whether there IS a finish; elsewhere a decline is counted under its reason."""
 import argparse
@@ -21,11 +22,11 @@ sys.path.insert(0, HERE)
 import finish_pops
 
 COUNTS = ('match', 'retry', 'bad', 'bad_reg', 'bad_fast', 'bad_retry', 'gave_up', 'set', 'loop', 'shift', 'copy', 'view',
-          'nl', 'early', 'ctx')
+          'nl', 'early', 'ctx', 'cycle', 'miss')
 WALK = ('origins', 'registers', 'as it will run')
 ALWAYS = ('match', 'set')
-REACH = {'named': 'retry loop shift copy view nl early ctx', 'family': 'retry loop shift copy early',
-         'page': 'retry loop early', 'anchored': 'retry loop copy view nl early ctx', 'utf8': 'retry loop view early'}
+REACH = {'named': 'retry loop shift copy view nl early ctx cycle', 'family': 'retry loop shift copy early',
+         'page': 'retry loop early', 'anchored': 'retry loop copy view nl early ctx', 'utf8': 'retry loop view early', 'empties': 'retry loop shift copy view early', 'big': 'loop shift copy early', 'fields': 'shift copy'}
 ENV = {}
 
 
@@ -44,6 +45,8 @@ def listing(pat, flags, utf8):
     j = t.rfind('finish-listing declined ')
     if i > j:
         k = t.find('finish-listing end', i)
+        if r.returncode or 'runtime error:' in t:
+            return None, 'BROKEN compile, exit %d: %s' % (r.returncode, t[k:].strip()[:200])
         return (t[t.index('\n', i) + 1:k], None) if k > 0 else (None, 'BROKEN listing')
     if j >= 0:
         return None, 'declined: ' + t[j + 24:].split('\n')[0]
@@ -74,7 +77,11 @@ def one(job):
     d['raw'] = sum(x.startswith('state ') for x in text.split('\n'))
     d['marks'] = int(head[6])
     r = [x for x in text.split('\n') if x.startswith('registers ')]
-    d['states'], d['regs'] = map(int, r[0].split()[1:3]) if r else (0, 0)
+    if not r:
+        return name, flags, pat, 'BROKEN listing: no registers', None
+    d['states'], d['regs'], slots, looked = map(int, r[0].split()[1:])
+    if looked > 3 * slots and name.count('(.*)') >= 8:      # about 2; last in, first out it is 8 at 8 fields, 64 at 64
+        d['wrong'] = 'the slot analysis looked at %d slots for %d' % (looked, slots)
     if w[0] >= 0:
         g = lambda o: ' '.join('%d..%d' % (wg[o + 2 * i], wg[o + 2 * i + 1]) if wg[o + 2 * i] >= 0 else '-'
                                for i in range(pat.count(b'(') + 1) if wg[o + 2 * i] or wg[o + 2 * i + 1])
@@ -107,7 +114,7 @@ def main():
     if a.evidence:
         sys.path.insert(0, os.path.abspath(a.evidence))
         import pops as extra
-    red = 0
+    red = good = 0
     with Pool(a.j, settle, (dict(ENV),)) as pool:
         for spec in a.pops:
             pop, seed, n = (spec.split(':') + ['1', '0'])[:3]
@@ -138,17 +145,18 @@ def main():
                     if nw <= 8:
                         print('WRONG', name[:60], pat.decode('utf8', 'backslashreplace'), flags or '-', bad, sep='\t')
             miss = [k for k in ALWAYS + tuple(REACH.get(pop, '').split()) if not tot[k] and pop != 'declined']
-            print('%s: patterns %d, no finish %d, WRONG %d; matches %d, retries %d, groups set %d, libpcre2 gave up %d'
-                  % (spec, np, sum(why.values()), nw, tot['match'], tot['retry'], tot['set'], tot['gave_up']))
-            print('  reached: ' + ' '.join('%s=%d' % (k, tot[k]) for k in COUNTS[8:]) + '; largest: states %d, merged %d, registers %d' % big)
+            print('%s: patterns %d, no finish %d, WRONG %d; matches %d, retries %d, walks that miss E %d, groups set %d, libpcre2 gave up %d'
+                  % (spec, np, sum(why.values()), nw, tot['match'], tot['retry'], tot['miss'], tot['set'], tot['gave_up']))
+            print('  reached: ' + ' '.join('%s=%d' % (k, tot[k]) for k in COUNTS[8:-1]) + '; largest: states %d, merged %d, registers %d' % big)
             for k, v in sorted(why.items(), key=lambda x: -x[1])[:12]:
                 print('  no finish %d: %s' % (v, k))
             if miss:
                 print('RED: %s never reached: %s' % (spec, ' '.join(miss)))
             sys.stdout.flush()
-            red |= bool(nw or miss)
-    print('finish_check: %s' % ('FAIL' if red else 'PASS'))
-    return red
+            red += nw + len(miss)
+            good += np - nw
+    print('checks passed: %d\nchecks failed: %d' % (good, red))
+    return red > 0
 
 
 if __name__ == '__main__':

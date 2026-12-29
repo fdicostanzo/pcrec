@@ -21,7 +21,7 @@
 enum { W_ORIGIN, W_REG, W_FAST, W_N };
 /* what `check` counts; the names are finish_check.py's COUNTS */
 enum { C_MATCH, C_RETRY, C_BAD, C_BAD_REG, C_BAD_FAST, C_BAD_RETRY, C_GAVE_UP, C_SET, C_LOOP, C_SHIFT, C_COPY, C_VIEW,
-       C_NL, C_EARLY, C_CTX, C_N };
+       C_NL, C_EARLY, C_CTX, C_CYCLE, C_MISS, C_N };
 
 typedef struct { int d, k, s; long v; } Op;    /* k: 0 register s + v, 1 v, 2 position + v, 3 S + v */
 typedef struct { int kind, a; long k; int b; long l; } Group;
@@ -36,7 +36,7 @@ typedef struct {
     int have_regs, rn, nreg;
     int rstart[2][64], rsop[2][64];
     Op *op; int nop, *ooff, nlist;
-    unsigned char *shift, *copy;
+    unsigned char *shift, *copy, *cycle;
     Row *reading, *rstate, *rstep, *loop;
 } Fin;
 
@@ -99,13 +99,16 @@ static int parse(Fin *f, char *text)
                 f->ooff = realloc(f->ooff, (size_t)listcap * sizeof(int));
                 f->shift = realloc(f->shift, (size_t)listcap);
                 f->copy = realloc(f->copy, (size_t)listcap);
+                f->cycle = realloc(f->cycle, (size_t)listcap);
             }
             f->ooff[v[0]] = f->nop;
-            f->shift[v[0]] = (unsigned char)v[1]; f->copy[v[0]] = 0;
-            for (int i = 2; i + 3 < n; i += 4) {
+            f->shift[v[0]] = f->copy[v[0]] = f->cycle[v[0]] = 0;
+            for (int i = 1; i + 3 < n; i += 4) {
+                for (int j = 1; j + 3 < n; j += 4) f->shift[v[0]] |= v[i + 1] == 0 && v[j] == v[i + 2];
                 if (f->nop == opcap) f->op = realloc(f->op, (size_t)(opcap = opcap ? 2 * opcap : 64) * sizeof(Op));
                 f->op[f->nop++] = (Op){ v[i], v[i + 1], v[i + 2], v[i + 3] };
                 f->copy[v[0]] |= v[i + 1] == 0;
+                f->cycle[v[0]] |= v[i] == f->nreg;    /* the spare register */
             }
             f->ooff[v[0] + 1] = f->nop;
             f->nlist = v[0] + 1;
@@ -230,7 +233,7 @@ static int walk_regs(const Fin *f, int fam, int fast, const unsigned char *b, si
         if (!t->v) return 2;
         p++;
         apply(f, t->v[1], r, p, S);
-        cnt[C_COPY] += f->copy[t->v[1]]; cnt[C_SHIFT] += t->v[0] == s && f->shift[t->v[1]];
+        cnt[C_COPY] += f->copy[t->v[1]]; cnt[C_CYCLE] += f->cycle[t->v[1]]; cnt[C_SHIFT] += t->v[0] == s && f->shift[t->v[1]];
         s = t->v[0];
     }
     if (rd < 0) {
@@ -301,6 +304,7 @@ int check(const char *pat, size_t pl, unsigned opt, char *listing, const unsigne
                     int rc = k == W_ORIGIN ? walk_origin(&f, retry, b, n, ov[0], ov[1], o, cnt)
                                            : walk_regs(&f, retry, k == W_FAST, b, n, ov[0], ov[1], o, k == W_FAST ? cnt : none);
                     if (!rc && !memcmp(o, t, sizeof(long) * (size_t)(2 * f.ng + 2))) continue;
+                    cnt[C_MISS] += rc != 0;             /* the walk died, or E does not accept */
                     cnt[retry ? C_BAD_RETRY : C_BAD + k]++;
                     if (w[0] >= 0) continue;
                     w[0] = i; w[1] = (long)ov[0]; w[2] = (long)ov[1]; w[3] = retry; w[4] = k; w[5] = rc;
