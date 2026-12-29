@@ -1,0 +1,8 @@
+[emit_sweep] === SELF-CHECK: building a second independent copy of ref:6ca3c31b9 ===
+===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+emit_sweep: DONE rc=0

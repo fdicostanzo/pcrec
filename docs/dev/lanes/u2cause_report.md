@@ -27,7 +27,7 @@
   - `bash -n`: clean.
   - Dry run: rc 1 plain (the DRAFT refusal) and rc 0 with `--draft-ok`.
   - Selftests: ana 5 of 5, variant 6 of 6.
-  - emit_sweep, default and deny against 6ca3c31b9: the result is in STATE AT HANDOFF.
+  - emit_sweep, default and deny against 6ca3c31b9: 0 movers in both arms.
   - No kit source changed.
 
 ## What the machine code shows
@@ -177,7 +177,7 @@ The pieces were also run end to end on the Mac, each step by hand:
 - Branch lane/memfn-r64u2; the tools and the rule are at c19d8e7a7 (the job's SHA), and the report and evidence are in the tip.
 - Rulings file `u2cause_rulings.md`: empty at every re-read. Last entry applied: none.
 - No kit, src, cli or lib file changed. emit_sweep (c-default, c-vm; ref 6ca3c31b9 built by emit_sweep, bin the lane's gcc-16
-  build), default and `--memfn=no-walk-vector`: EMITSWEEP_RESULT.
+  build), default and `--memfn=no-walk-vector`: movers=0 asymmetric=0 in both arms (8,924 argv, 8,245 at reach, 679 both refuse; the deny arm prints the expected in-binary `differ=407/407` floor), `u2cause_evidence/emit_sweep/`. (borrowtree refused the Mac temp root, `/var` is a link, so emit_sweep built the reference itself with `--ref`.)
 - Owed, not this lane's:
   - the kit manager's freeze (STATUS, open choices, the `SHA=` re-pin);
   - main's queueing of `300-kit-u2cause` (`not-before` main's window).
