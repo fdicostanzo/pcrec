@@ -50,6 +50,7 @@ tests/altcls/run_altcls_tests.sh	4	17.9	runner apportioned
 tests/atomic_groups/run_atomic_diff.sh	4	159.3	runner apportioned
 tests/bool_ops_d27/run_bool_ops_d27.sh	4	15	ESTIMATE proxy: test-bool-ops-d27 15s / 1 script(s)
 tests/captures/run_fixed_captures.sh	4	30	ESTIMATE unmeasured default 30s
+tests/captures/run_finish.sh	4	30	ESTIMATE unmeasured default 30s
 tests/code/run_code_tests.sh	4	42.4	runner apportioned
 tests/codegen/run_codegen_tests.sh	4	131.7	runner apportioned
 tests/codegen/run_endvar_identity.sh	4	79.4	runner apportioned
