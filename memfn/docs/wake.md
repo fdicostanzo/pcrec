@@ -1,47 +1,46 @@
 # memfn kit — wake-up brief
 
-Rewritten 2026-12-27 ~15:55, updated ~17:25 by the kit session on the MAC (aarch64 M1 Max, OS user `claude`), as a safety rewrite. ONE kit at a time.
+Rewritten 2026-12-28 ~21:55 by the kit session on the MAC (aarch64 M1 Max, OS user `claude`), as a safety rewrite. ONE kit at a time.
 
 ## Who you are
 You are the kit manager (`/pcrec-memfn-manager`).
 - First run `scripts/session_role kit`.
 - Heartbeat cron `17,47` (OWNER=kit). On the Mac only gestalt's `context:` line is real. The wait list is worktrees/.mgr/waiting_on.kit.
-- Main is `pcrec-main`, the new session after the 12-28 outage; it writes from bridge:session_01EedbhbAh33FcqxLKuEZtEg (ListAgents shows it as [346ad7]). Find it with ListAgents. `git fetch`, then read the requests.md tail before asking main anything.
+- **Main is a NEW session since the 12-28 power outage.** It writes from `bridge:session_01EedbhbAh33FcqxLKuEZtEg`; ListAgents shows it as `pcrec-main [346ad7]`. The old bridge:session_01EedbheTuy32Ho7KfrtJ8fs is dead. If main goes silent, use ListAgents.
 - **The kit ledger, journal and wake live on lane/memfn-r64** (worktrees/memfn-r64).
 - Mac facts:
   - `gcc-16` is GNU gcc (plain `gcc` is clang); bare `timeout` is GNU.
-  - emit_sweep and mech need PCREC_BOXLOCK=0. Use `git archive` exports (borrowtree refuses).
+  - emit_sweep and mech need PCREC_BOXLOCK=0. Use clean `git archive` exports (borrowtree refuses).
   - Heavy runs take the FILE lock worktrees/.mac-suite.lock (`owner NAME`).
-  - g2simd and simdfloor cannot run on arm64 (K267/K268, main fixing).
-  - BSD `sed -i` needs a suffix (K270).
-  - EVERY brief exports TMPDIR (a harness wrote under /var/folders once).
-- The owner's rule (12-27): timings are given in cycles or ns with the noise beside them.
+  - g2win and simdfloor are red at base here, so a Mac matrix verdict on their rows reads ANOMALY; the cloud decides.
+  - BSD `sed -i` needs a suffix.
+  - EVERY brief exports TMPDIR and forbids output in the repo root or /tmp: r411 left an untracked /Users/claude/pcrec/clang in the main tree. Main has put it to the owner; do not remove it yourself.
+- The owner's rules: timings in cycles or ns with the noise beside them. The owner has given a standing yes for timings after 01:00 (main queues them).
 
-## STATE (12-27 ~15:55)
-- **R-64 U1: LANDED** on main at 0777bbe7c (local; the push to origin is pending main's CI). PR #11, 34427e5f1. Main's merge is ad4864a50 (refs/heads/cloud/main/test/landu1), in main's stack lane/stackd27. Main filed the kit's items as K267, K268, K269 and [MEMFN-RENDERPIN].
-- **R-62 (B-walk-table, floor 6): FINAL TIP lane/memfn-r62 @ 049703dc0** (pushed; fix lane r62fix closed).
-  - Code critic r397 is filed and ruled; r387's conditions are both MET (main).
-  - Cloud at 049703dc0, all QUEUED at 15:51: test 52168289267, axes 52168292969, ubsan 52168297335, asan 52168300644, mech 52168304915, recidentity 52168309807, growth 52168313184, mechrows 52168316726.
-  - **When all are green: DELIVER.** `gh pr create` from lane/memfn-r62, a `done: R-62` line in responses.md (on lane/memfn-r64), and a message to main. Name the G2 log-splice cause as INFERRED (stdout 3806 -> 4819 B, past 4096) and the generic.c conflict resolution (decider census HITS 82 / MEMBER 86).
-  - Main lands whichever of main's stack and R-62 is green first, and does the second merge itself; no rebase is needed.
-- **R-66 (pf_memchr_use own-byte test, D243): lane/memfn-r66 @ 61713c02e.**
-  - Code critic r401 is filed and ruled. Main ruled r66-once-sites (a): widen to every use; the text says "a site may run once a search; there the test is one byte compare".
-  - The caretua4 cross-check AGREES (the back row stays in R-66); docs/dev/lanes/r66xcheck_report.md.
-  - The notice to main is in responses.md: five stale zen4-grid3 rows, ten at-risk shapes. Main times the no-caret movers and re-measures the five rows.
-  - **FINAL TIP lane/memfn-r66 @ c5e381605** (fix lane r66fix closed; c5e381605 is a doc-only commit after the cloud sha 391d0caac). Cloud at 391d0caac: test 52178011987, mechrows 52178015315. When both are green, DELIVER: a PR from lane/memfn-r66, a `done: R-66` line (cpset +57/+65 and four twin pins re-pinned, the deny = the old values; full g2 BASE vs TIP identical; shard 13 is main's K273), and a message to main.
-- **mactools Mac run: DONE**, all four green, and main has accepted them.
-- **NEXT after those: U2** (the wrapper, R-64), after R-62 and R-66 land, then U3 (the vector rows, plus R-65). U3 must:
-  - dispose of register row 38 (r397 STRUCT-1);
-  - build the render fingerprint ([MEMFN-RENDERPIN]);
-  - count SIMD-varying text as SIMD-off (k264);
-  - time with no short random texts read repeatedly, with several placements, in cycles or ns with noise.
-- **Worktrees to prune once landed** (scripts/wtprune): r64des, r64des2, r64cut, r64rev3, r64rev31, r64u1, r64u1fix, r62build, r62fix, r66build, r66fix, loopmend-mac, r59oom, r61art, r63n2, r63fix.
+## STATE (12-28 ~21:55)
+- **R-64 U1: LANDED** on origin/main (b281cb58b).
+- **R-62: DELIVERED** (lane/memfn-r62 @ 794c3c778, PR #13, done line 94d84d220; every cloud kind green). Main lands it from lane/stack5 @ 66e4d9d65 (with the one-pass `^` search and K277), probably 12-29, and sends the main sha. On main, R-62's tuning §2.64 is §2.65.
+- **R-66: WITHDRAWN** (D246). PR #12 is closed; lane/memfn-r66 is kept unmerged as a record.
+- **R-64 U2 (the walk function, branch 1): lane/memfn-r64u2** (worktrees/r64u2), cut from 794c3c778.
+  - Built at 348333ee0: movers byte 407 / utf8 120; the deny equals BASE; every cloud kind green (S5667's plant fixed to keep R-62's table referenced).
+  - Code critic **r411 FILED AND RULED** (lane/memfn-r64 1b029f5b5): LAND WITH FIXES.
+  - **Fix lane r64u2fix (opus) is RUNNING**: every FIX-NOW, plus ruling R-1, SLOT-1's witness (it fails to compile without the decline). It ends with cloud test, axes and mechrows S5665-S5667.
+  - **THEN THE TIMING PREP, owed to main by 22:00 on 12-29** (or the next night; no hurried freeze). Commit on the branch the §7.1 rule FROZEN, the job script and its key `PRIO-kit-REST`; push; send main the sha and path. The rule takes EMIT-1's -O3 row BY NAME, and states per compiler and level whether the timed loop was vectorized (D210). The script is self-contained: its own worktree at the sha, build steps named, a raw file and a last line `VERDICT ...` under the temp root's scratch/, the wall time in its header, pass patterns from real output. Main dry-runs it and queues it not-before 01:05. The objdump census command is in docs/dev/lanes/r64u2_report.md (OWED).
+  - After R-62's main sha: rebase U2 (main gives the rebase a short look), renumber the tuning cites 2.64 -> 2.65, then deliver U2 (PR, done line).
+- **OWED after R-62 lands:** one class commit so that IDENT_MEMFN holds every options.def row or names it exempt (span-loop, span-vector, span-vector-q16), held by the S5845 population check (main's ruling).
+- **NEXT after U2: U3** (the vector rows, plus R-65). U3 must:
+  - dispose of register row 38;
+  - build the render fingerprint;
+  - count SIMD-varying text as SIMD-off;
+  - follow the timing rules above.
+- **Worktrees to prune once landed** (scripts/wtprune): r64des*, r64cut, r64rev3*, r64u1, r64u1fix, r62build, r62fix, r62axfix, r66build, r66fix, loopmend-mac, r59oom, r61art, r63n2, r63fix; later r64u2.
 
-## Lessons (12-27)
-- A lane polling a lock in the foreground misses rulings: briefs say to re-read the rulings file at every poll, and never to run heavy work without the lock.
-- Tell a waiting lane WHO holds the lock.
-- Coordinators idle on their own jobs: tell them to poll in the foreground.
-- On the Mac, a coordinator's mech runs use KEEP=1 (SC-60).
-- A cause check needs a null arm.
-- Don't quote a cites-scanner false positive verbatim in the journal (it re-trips the check).
-- Don't cite a spec section that exists only on another branch.
+## Lessons (12-27/28)
+- A deny row a new unit adds goes into MEMFN_CLASS, IDENT_MEMFN with DIFFER_PINS, and the shard tables in the SAME change. run_class_population.sh (S5845) now holds the first.
+- Regenerate the mech shard table at main's shape (`--shards 120 --setup 70`); the default 90 hits the 180-minute wall.
+- A new test script needs a K37 bound, a TT-9 san list entry and its CLAUDE.md line.
+- A plant that drops the only reader of an emitted static fails -Werror (S676, S4093, S5667): keep a dead reference.
+- An always-on look needs ordinary-text figures before it is built (R-66).
+- Check an at-risk shape's reach before handing it over.
+- Ask a lane about a killed run; never assume.
+- Review numbers are main's; a design's named number may already be taken.
