@@ -1,0 +1,11 @@
+# verify.md: r411 memfn-u2code (inline verification by the coordinator; every CONFIRMED item was a quote or a one-call repro, SLOT-1 settled by a coordinator tripwire plant)
+
+## SLOT-1 — HOLDS (reach: kit G2 YES, pcrec corpus NO)
+Tripwire plant V1 (R/plants/V1: subject + `if (rc->w->table && rc->w->table[rc->w->stop_ix]) abort();` at the top of wf_fn_define, i.e. the walk function's body would read an OFFERED table). `LIB=V1/build/libpcrec.a bash memfn/tests/run_g2_win.sh`: the generator aborts (`Abort trap: 6`, 10 times; families plain, head0, ...; clean subject: 0 aborts, 2 FAIL lines equal to base's). pcrec corpus: emit_sweep subject vs V1, c-default + c-vm, byte and utf8: 8,924 rows each, asymmetric=0, movers=0 (no corpus pattern reaches it). So the shape is rendered by the kit for its G2 hosts (whose tables are file-scope: G2's family compiles warning-free on the subject) and by no pcrec corpus pattern today.
+## SLOT-2 — HOLDS. window_find.c:453-458 vs :462-467 quoted: identical bodies, only "wfE"/"E-find" -> "wfn"/"walk-fn".
+## CONTRACT-1 — HOLDS. Witness pattern contract/cap/w/pattern.txt, `--window-search-width=4095`: subject default rc 0 `RX_ENGINE "vm"` (size-cap-retry); deny and base rc 0 `RX_ENGINE "dfa"`, `RX_DFA_SCAN "cover"`; subject `--size-cap=refuse` rc 1 "pattern too large: 500418 bytes of emitted code (limit 500000)" (file-name dependent; the critic's 500412 used another basename).
+## CHECKERS-1 — HOLDS. `wrap_shape_check.py --every 300 --jobs 3` on the clean subject: `utf8: compiled=22 movers=0 floor=1`, `FAIL: [wrap-shape-utf8] movers 0 below the floor 1`, rc 1.
+## CHECKERS-5 — HOLDS by reading run_simd_floor.sh's tail: `F` sums the trailers only; `rc` is set by a checker's exit but never forces `F >= 1`, so a non-zero exit with a clean `checks failed: 0` trailer prints `checks failed: 0`.
+## EMIT-1 — HOLDS. `[a-z]{2}[0-9] --no-captures`, gcc-16 -S: -O3 vector insns deny 0 / subject 15, asm lines 877 / 2050; -O2 0 / 0.
+## S5667 mech (Mac, KEEP=1) — DETECTED by both nets: g2win 21 NEW FAIL lines beyond the clean subject's ("walk table: the table without its own cursor, or the cursor without it"), simdfloor 40 NEW unique FAIL lines (`[wrap-shape-byte] ... not the deny's text`).
+VERIFY COMPLETE
