@@ -145,7 +145,7 @@ scripts, any failing fails the section.
   (S495's answer-side detector); [dfa-refuse] (ssfix3, checks-m1) no block
   refuses or times out at default while the deny arm compiles it; [dfa-bot]
   (sound-F2's sentinel) a start-of-subject or `\G` read takes the attempt
-  scan. The class re-compare asserts the hat is still selected (checks-m2).
+  scan, or a seeded one-pass scan (tuning.md §2.64). The class re-compare asserts the hat is still selected (checks-m2).
   Landing: 3,528 artifact pairs, 71 movers, 0 off-diagonal (3,540 with
   `dfahat_f1.rxt`).
 - `vmhat_diff.py` under `HAT=dfa` — the same EVERY-STARTPOS DIFFERENTIAL and

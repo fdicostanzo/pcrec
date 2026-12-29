@@ -29,15 +29,17 @@
 #include "core/internal.h"
 #include "enc/enc.h"
 
-/* The two sections' rows, accumulated across one compile per encoding. */
-typedef struct {
-    StrBuf facts;
-    StrBuf dec;
-    StrBuf cover;     /* [COVER-CAP] the cover decision's record */
-    StrBuf scan;      /* [CHOICE-TIES] what the body's DFA scan proves */
-    StrBuf plctl;     /* [ENTRY-TABLE] E1 the part-layout sections */
-    StrBuf plparts;
-} FactsRows;
+/* The sections' rows in the `PcrecListing` the hook writes, one compile per
+ * encoding after another. */
+enum {
+    FD_FACTS, FD_DEC,
+    FD_COVER,       /* [COVER-CAP] the cover decision's record */
+    FD_SCAN,        /* [CHOICE-TIES] what the body's DFA scan proves */
+    FD_PLCTL,       /* [ENTRY-TABLE] E1 the part-layout sections */
+    FD_PLPARTS,
+    FD_NSECTIONS
+};
+_Static_assert((int)FD_NSECTIONS <= (int)PCREC_LISTING_SECTIONS, "a section without a buffer");
 
 /* `facts.def`'s own name, epoch, kind and owner columns, by row. */
 static const char *const fd_name[PF_NFACTS] = {
@@ -142,20 +144,20 @@ static const char *fd_rendered(Ctx *cx, const char *s)
 
 /* One `decisions` row per stamp the attempt wrote, in the artifact's order,
  * off the Job's record. */
-static void fd_decisions(Ctx *cx, FactsRows *r, const char *enc)
+static void fd_decisions(Ctx *cx, PcrecListing *r, const char *enc)
 {
     for (const PcrecDecision *d = cx->job->decs; d; d = d->next) {
         if (!d->stamp) continue;   /* a late group's mark */
         const char *cells[3] = { enc, fd_rendered(cx, d->stamp), fd_rendered(cx, d->value) };
-        pcrec_sb_row(&r->dec, cells, 3);
+        pcrec_sb_row(&r->sec[FD_DEC], cells, 3);
     }
 }
 
-/* THE HOOK the driver calls once, on the final attempt's success path, after
- * the force loop (`pcrec_facts_force_all`, one FAIL frame per forced ask). */
-static void fd_hook(Ctx *cx, void *ud)
+/* THE HOOK the driver calls on the success path of each artifact it builds,
+ * after the force loop (`pcrec_facts_force_all`, one FAIL frame per forced
+ * ask); the caller gets the rows of the one that ships. */
+static void fd_hook(Ctx *cx, PcrecListing *r)
 {
-    FactsRows *r = ud;
     const PatFacts *pf = &cx->job->pf;
     const PcrecEnc *e = pcrec_enc_by_id(cx->opt->encoding);
     const char *enc = e ? e->name : "?";
@@ -176,7 +178,7 @@ static void fd_hook(Ctx *cx, void *ud)
         cells[8] = pcrec_sb_fragf(&cx->arena, "%s; owner %s",
                                   fd_kind[f] == PF_CORE ? "core" : "derived",
                                   fd_owner[f]);
-        pcrec_sb_row(&r->facts, cells, 9);
+        pcrec_sb_row(&r->sec[FD_FACTS], cells, 9);
     }
     fd_decisions(cx, r, enc);
     /* [COVER-CAP] the cover decision's record, read, never re-walked
@@ -186,34 +188,23 @@ static void fd_hook(Ctx *cx, void *ud)
         pcrec_cover_listing_cells(cx, cc);
         cells[0] = enc;
         for (int i = 0; i < 4; i++) cells[i + 1] = cc[i];
-        pcrec_sb_row(&r->cover, cells, 5);
+        pcrec_sb_row(&r->sec[FD_COVER], cells, 5);
     }
     {
         const PcrecScanTexts t = pcrec_scan_texts(cx);
         const char *cells[5] = { enc, t.scan, t.span, t.needs, t.counts };
-        pcrec_sb_row(&r->scan, cells, 5);
+        pcrec_sb_row(&r->sec[FD_SCAN], cells, 5);
     }
     /* [ENTRY-TABLE] E1: the part-layout tables' record of this attempt,
      * read off `Job.pl` as the render left it (src/gen/part_layout.c). */
-    pcrec_part_layout_facts(cx, &r->plctl, &r->plparts, enc);
-}
-
-/* Frees every section's rows. */
-static void fd_rows_free(FactsRows *r)
-{
-    pcrec_sb_free(&r->facts);
-    pcrec_sb_free(&r->dec);
-    pcrec_sb_free(&r->cover);
-    pcrec_sb_free(&r->scan);
-    pcrec_sb_free(&r->plctl);
-    pcrec_sb_free(&r->plparts);
+    pcrec_part_layout_facts(cx, &r->sec[FD_PLCTL], &r->sec[FD_PLPARTS], enc);
 }
 
 char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
                        const RxtDefs *defs, const PcrecEmitIn *in,
                        const int *encs, int nenc, pcrec_error *err)
 {
-    FactsRows r;
+    PcrecListing r;
     pcrec_options defo;
     StrBuf s = { 0 };
     int own;
@@ -237,7 +228,7 @@ char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
         if (pcrec_compile_driver(pattern, &o, &out, err, NULL, defs,
                                  defs ? pcrec_rxt_compose : NULL,
                                  fd_hook, &r, in) != 0) {
-            fd_rows_free(&r);
+            pcrec_listing_free(&r);
             return NULL;
         }
         pcrec_output_free(&out);
@@ -253,20 +244,20 @@ char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
         "# asked for the fact while the artifact was built, no when only this\n"
         "# listing asked (after the artifact was complete).\n"
         "#encoding\tfact\tgrain\tepoch\tstatus\tused\tvalue\twhy\tnote\n");
-    pcrec_sb_splice(&s, &r.facts);
+    pcrec_sb_splice(&s, &r.sec[FD_FACTS]);
     pcrec_sb_puts(&s,
         "#section decisions\n"
         "# The artifact's own value stamps, recorded as each was written:\n"
         "# the route and emission DECISIONS the record does not hold (D124).\n"
         "#encoding\tstamp\tvalue\n");
-    pcrec_sb_splice(&s, &r.dec);
+    pcrec_sb_splice(&s, &r.sec[FD_DEC]);
     pcrec_sb_puts(&s,
         "#section part-layout-controls\n"
         "# The part-layout controls as the artifact table resolved them\n"
         "# (docs/spec/tuning.md sections 2.51-2.53): the caller's value, else the\n"
         "# --tune preset, else unset; then the artifact rows that fired.\n"
         "#encoding\tresidual\trank\tprefilter\tcompound\tfind\twrap\trows\twhy\n");
-    pcrec_sb_splice(&s, &r.plctl);
+    pcrec_sb_splice(&s, &r.sec[FD_PLCTL]);
     pcrec_sb_puts(&s,
         "#section part-layout\n"
         "# One row per part the artifact defines: a subject (its control class)\n"
@@ -274,22 +265,22 @@ char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
         "# part table's row that fired, or T0 where no control asked for a\n"
         "# layout; `wrappers` counts callers that only forward to a shared part.\n"
         "#encoding\tfunction\tclass\tcallers\trank\tcopyable\trow\tlayout\twrappers\n");
-    pcrec_sb_splice(&s, &r.plparts);
+    pcrec_sb_splice(&s, &r.sec[FD_PLPARTS]);
     pcrec_sb_puts(&s,
         "#section cover\n"
         "# The cover decision's record (docs/spec/facts_listing.md section 4.5):\n"
         "# its why (cover, the first failing conjunct, or unasked), the depth k\n"
         "# its walk ended at, the exact stretch and its per-position sets.\n"
         "#encoding\twhy\tk\texact_len\tsets\n");
-    pcrec_sb_splice(&s, &r.cover);
+    pcrec_sb_splice(&s, &r.sec[FD_COVER]);
     pcrec_sb_puts(&s,
         "#section scan\n"
         "# What the search's DFA scan proves (docs/spec/facts_listing.md section\n"
         "# 4.6): whose scan it is, whether its span is the match's, whether it\n"
         "# refuses every text without the needed text, and its repeat counts.\n"
         "#encoding\tscan\tspan\trefuses\tcounts\n");
-    pcrec_sb_splice(&s, &r.scan);
-    fd_rows_free(&r);
+    pcrec_sb_splice(&s, &r.sec[FD_SCAN]);
+    pcrec_listing_free(&r);
     /* K99: the rows' buffers and `s` belong to no compile, so an allocation
      * failure while the listing is built is read here, not raised. */
     return pcrec_sb_take_err(&s, err);

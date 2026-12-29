@@ -8,7 +8,7 @@ Over a collect.py sweep: every compile whose ARTIFACT stamps an emitted run (pcr
 than `none` with `<PREFIX>_REQ_WHY` "emitted", read off the emitted text by collect.py's req_stamps) is joined to the
 derived run part records (`MFTRACE run_part_terms`, kept raw by collect.py's summarize in each site's `trace.parts`)
 ON THE ART THAT SHIPPED. The stamps are pcrec's text and the records the kit's trace: the two share no source. The
-shipped art is the compile's LAST art (collect.py's `arts`, the probe's count of art begins): a compound walk's trial
+shipped art is the compile's LAST art (collect.py's `arts`; its parse() says the one case that is not the last begun): a compound walk's trial
 parts and a failed attempt begin their own arts first, and their defines print their own records (lane partdfix:
 corpus c01877, `tests/compound/split.rxt`, defines its run on a declined split part's art 1 and on the shipped art
 3). Those records are counted and reported, never joined. A record's art is the `art=` it prints (the kit's own

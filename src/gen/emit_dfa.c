@@ -7890,6 +7890,19 @@ static void acc_record_const(StrBuf *c, const DfaForm *f, const char *ind,
     if (r == ACC_REC_KEEP) pcrec_sb_printf(c, "%s%s = %du;\n", ind, f->accv, v);
 }
 
+/* Whether recording the accept cell `next` one step further on in walk order
+ * leaves nothing for the record of cell `v` to add, so a site that passes both
+ * positions may write the later one alone. Under PLAIN and KEEP the last
+ * record wins, so any accept further on covers. Under MIN the least
+ * `pos + cell - 1` wins, and a further position is one LESS: it covers only
+ * where its distance is at most one more (K277: a pending lookbehind's accept
+ * three bytes to the right hid the start the walk had just passed). */
+static bool acc_next_covers(const DfaForm *f, int v, int next)
+{
+    if (!next) return false;
+    return acc_rec_of(f) != ACC_REC_MIN || next <= v + 1;
+}
+
 /* Records an accept at the current position — `if (<M>_accepts(...)) rec =
  * pos;`. Axis E places this same line either at the top of the loop or after
  * the view selector, and WHICH of the two is the whole of the axis. */
@@ -15245,9 +15258,9 @@ static void emit_scan_edge(StrBuf *c, const DfaForm *f, int head)
      * state. Its accept bit is recorded from its own bit; the run's bit
      * applies to the position one step behind, which is the last one a chain
      * state occupied. Emitting the run's line only when the fall-through does
-     * not already cover it keeps the common `{0,n}` shape (both bits 1) at
-     * one line. */
-    if (acc && !facc)
+     * not already cover it (`acc_next_covers`: the record rule's question,
+     * never the two bits') keeps the common `{0,n}` shape at one line. */
+    if (acc && !acc_next_covers(f, accval, faccval))
         acc_record_const(c, f, dfa_fragf(f->cx, "%s        ", ind), f->dir->scan_back,
                          accval, "");
     /* A DEAD FALL-THROUGH LEAVES THE WALK HERE and is never stored (K224):

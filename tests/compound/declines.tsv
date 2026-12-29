@@ -35,7 +35,7 @@ corpus:tests/startset/dfahat.rxt:1203:G+F@byte	A5
 corpus:tests/startset/vmhat.rxt:486:G+F@byte	A5
 corpus:tests/ucp/ctxnode.rxt:392:S+LE@byte	A1
 corpus:tests/utf8/k73_startskip.rxt:128:G+F@utf8	A5
-hand2:archM5@utf8	A1
+hand2:archM5@utf8	A1h
 hand2:empty@byte	admit
 hand2:floorG@utf8	A1p
 hand2:floorS@utf8	A1p
@@ -62,7 +62,7 @@ hand:g1@byte	admit
 hand:gF@byte	A5
 hand:kre@byte	A1
 hand:lb@byte	A1
-hand:mfree@byte	A5
+hand:mfree@byte	admit
 hand:nul@byte	admit
 hand:outage@utf8	admit
 hand:poss1@byte	A1

@@ -334,7 +334,7 @@ FIG_EXTRA = [('(?i)cat', ['--trace', '--engine=vm']), ('[0-9a-f]{17}', ['--trace
 # exactly the clause; every other note is equal. MEASURED (lane k264fix,
 # 2026-12-27), per target. Red when the figure moves any other way, a kit fix
 # included: then delete this cell with the allowance.
-PART_P4 = ('(?i)(?:^|[^\\w])foo(?:[^\\w]|$)', ['--no-captures'],
+PART_P4 = ('(?i)(?:^|[^\\w])foo(?:[^\\w]|$)', ['--no-captures', '-fno-one-pass-caret'],   # by default no compound: one pass
            {'x86-64': 211, 'x86-64-v3': 211, 'armv8-a': 0})
 # K35: the figure legs' reach, per target: cells compared, and of those the cells
 # with a replaced call, and with a header line moved out of the region.

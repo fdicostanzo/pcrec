@@ -74,8 +74,8 @@
  *   W12, W13 THE SECOND RUN of a one-pass compile (src/core/compile.c
  *       `compile_fitted`), under `--harness=first-run-over`: a first run that
  *       ended, and one whose artifact is held while the second runs
- *   W14 the same under `--harness=one-pass-caret`: the held artifact of a
- *       pattern with `^` on one branch, with what it says (`CompileRun.says`)
+ *   W14 the same with no lever, `-fno-one-pass-caret` its control: the held
+ *       artifact of a pattern with `^` on one branch, with what it says (`CompileRun.says`)
  *   W6  the COMPOUND WALK: nested part compiles whose heap results the
  *       arena owns ("^abc|x+$"; [K155], its row's comment)
  *   W7  [ARENA-SCOPES] THE ARENA WINDOW, over each of W1-W4 and W6: a second
@@ -188,6 +188,7 @@
 #include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -234,7 +235,7 @@ static long long left_behind(void) { return live_bytes ? live_bytes : live_files
  * every call's `__FILE__`/`__LINE__` in order, so two runs of the same
  * pattern can be diffed by the SITES of their allocations. `call_n` is the
  * 1-based index into it. */
-#define TRACE_CAP 16384   /* the longest traced call is pcrec_emit_facts's, ~4,300 */
+#define TRACE_CAP 32768   /* the longest traced call is the listing of a compile that runs twice, ~16,100 */
 static int trace_on = 0;
 static const char *tr_file[TRACE_CAP];
 static int tr_line[TRACE_CAP];
@@ -613,14 +614,15 @@ typedef struct {
      * The text is the reach control: only the probe's answer writes it. */
     int unroll_k;
     const char *refused;
-    /* W12, W13 (1) and W14 (2): compile under `--harness=first-run-over` or
-     * `--harness=one-pass-caret`. The reach control is the population: more
-     * allocations than the same compile without it. */
+    /* A compile that runs twice: W12, W13 (1) under `--harness=first-run-over`,
+     * W14 (2) as it stands. The reach control is the population: more
+     * allocations than the compile that runs once (SECOND_RUN_DENIED). */
     int second_run;
     /* W13, W14: at most this many trials, spread evenly over the allocations, the
      * first included (0: every allocation is one) */
     int max_trials;
 } Witness;
+#define SECOND_RUN_DENIED (-1)   /* W14's control */
 
 /* [K60MEAS] what a child hands back: the profiling total (mode 0 only) and
  * the forced failure's own call site. One fixed-size record, one write,
@@ -669,17 +671,17 @@ static pcrec_options witness_options(const Witness *w)
     if (w->force_engine) opt.engine = w->force_engine;
     opt.unroll_k = w->unroll_k;
     opt.warn_emit_bytes = 0;   /* thousands of children, one warning each */
+    if (w->second_run == SECOND_RUN_DENIED) opt.flags |= PCREC_NO_ONE_PASS_CARET;
     return opt;
 }
 
 static int witness_compile(const Witness *w, const pcrec_options *opt,
                            pcrec_output *out, pcrec_error *err)
 {
-    if (!w->second_run) return pcrec_compile(w->pattern, opt, out, err);
+    if (w->second_run != 1) return pcrec_compile(w->pattern, opt, out, err);
     PcrecHarnessOptions h;
     memset(&h, 0, sizeof h);
-    h.first_run_over = w->second_run == 1;
-    h.one_pass_caret = w->second_run == 2;
+    h.first_run_over = true;
     return pcrec_harness_compile(w->pattern, opt, &h, out, err);
 }
 
@@ -1155,9 +1157,9 @@ typedef struct { long long n; const char *f[TRACE_CAP]; int l[TRACE_CAP]; } Trac
 static Trace tr_hookless, tr_hooked, tr_emit;
 static long long hooked_at = -1;
 
-static void w5_hook(Ctx *cx, void *ud)
+static void w5_hook(Ctx *cx, PcrecListing *out)
 {
-    (void)cx; (void)ud;
+    (void)cx; (void)out;
     hooked_at = call_n;
 }
 
@@ -1210,9 +1212,9 @@ static long long w5_profile(int mode, Trace *t)
  * 1 = a partial value. */
 static int em_partial = -1;
 
-static void em_hook(Ctx *cx, void *ud)
+static void em_hook(Ctx *cx, PcrecListing *out)
 {
-    (void)ud;
+    (void)out;
     const PatFacts *pf = &cx->job->pf;
     const EndMark *em = &pf->end_mark;
     em_partial = pf->why[PF_END_MARK].status != PF_ST_ABSENT ? -1
@@ -1571,6 +1573,40 @@ static char *w10_facts(void)
     pcrec_options o; pcrec_default_options(&o);
     return pcrec_emit_facts("a(b|c)+d", &o, NULL, NULL, NULL, 0, &w10_err);
 }
+/* a listing of a compile that runs twice (src/core/compile.c `compile_fitted`): the
+ * first run's artifact is held with its listing, and ships. What the compile says of
+ * its size is not this row's, and goes nowhere. */
+static uint64_t w10_twice_deny = 0;   /* the reach control's: PCREC_NO_ONE_PASS_CARET */
+static char *w10_facts_twice(void)
+{
+    pcrec_options o; pcrec_default_options(&o);
+    o.encoding = PCREC_ENC_UTF8;
+    o.features = "all";
+    o.flags |= w10_twice_deny;
+    fflush(stderr);
+    const int was = dup(2), sink = open("/dev/null", O_WRONLY);
+    if (sink >= 0) { dup2(sink, 2); close(sink); }
+    char *t = pcrec_emit_facts("(?:^|\\s)\\p{L}+\\d", &o, NULL, NULL, NULL, 0, &w10_err);
+    fflush(stderr);
+    if (was >= 0) { dup2(was, 2); close(was); }
+    return t;
+}
+/* the row's compile runs twice: more allocations than the same compile denied its second run */
+static void w10_twice_reach(void)
+{
+    long long n[2];
+    for (int i = 0; i < 2; i++) {
+        w10_twice_deny = i ? PCREC_NO_ONE_PASS_CARET : 0;
+        fail_at = 0; call_n = 0;
+        char *t = w10_facts_twice();
+        n[i] = t ? call_n : 0;
+        pcrec_inject_free_at(t, __FILE__, __LINE__);
+    }
+    w10_twice_deny = 0;
+    if (!n[1] || n[0] < n[1] + n[1] / 2)
+        bad("W10 a listing of a compile that runs twice: %lld allocations, %lld with one run: it no longer runs twice", n[0], n[1]);
+    else ok("W10 a listing of a compile that runs twice: %lld allocations, %lld with one run", n[0], n[1]);
+}
 /* a template whose case region is written through the utf8 helpers */
 static char *w10_region(void)
 {
@@ -1688,44 +1724,46 @@ static char *w10_reach(void)
 
 /* `entry`: the function of lib/pcrec.h the row drives, or NULL. `files`: the
  * file calls it makes, at least: measured 2026-12-23, less the entries a
- * directory may give before the one looked for. A row of 0 makes none. */
-typedef struct { const char *name; char *(*fn)(void); int has_err; const char *entry; int files; } W10Row;
+ * directory may give before the one looked for. A row of 0 makes none. `most`:
+ * at most this many trials a mode, spread evenly (0: every allocation is one). */
+typedef struct { const char *name; char *(*fn)(void); int has_err; const char *entry; int files; int most; } W10Row;
 static const W10Row w10_rows[] = {
-    { "pcrec_find_list_file",   w10_file,              1, NULL, 23 },
-    { "pcrec_find_list_view decoded, included", w10_included, 1, NULL, 22 },
-    { "pcrec_emit_facts with parts", w10_facts,        1, NULL, 0 },
-    { "pcrec_subst_compile, utf8 case region", w10_region, 1, NULL, 0 },
-    { "pcrec_compile with an analysis file", w10_compile, 1, "pcrec_compile", 20 },
-    { "pcrec_compile with an analysis text", w10_compile_source, 1, "pcrec_compile", 0 },
-    { "pcrec_compile, an analysis file in the unroll ladder", w10_compile_ladder, 1, "pcrec_compile", 140 },
-    { "pcrec_compile with a measurement set file", w10_compile_set, 1, "pcrec_compile", 2 },
-    { "pcrec_compile, an analysis text in the unroll ladder", w10_ladder_source, 1, "pcrec_compile", 0 },
-    { "pcrec_compile, a measurement set file in the unroll ladder", w10_ladder_set, 1, "pcrec_compile", 14 },
-    { "pcrec_compile, an analysis file that shadows a built-in one", w10_compile_shadow, 1, "pcrec_compile", 11 },
-    { "a file operand's build", w10_build,             1, NULL, 20 },
-    { "a build whose library has a long spelling", w10_build_far, 1, NULL, 14 },
-    { "a build whose library two directories hold", w10_found, 1, NULL, 10 },
-    { "pcrec_rxt_reach_fragments", w10_reach,          1, NULL, 9 },
-    { "pcrec_limits_tsv (public)",      pcrec_limits_tsv,      0, "pcrec_limits_tsv", 0 },
-    { "pcrec_cpu_targets_tsv (public)", pcrec_cpu_targets_tsv, 0, "pcrec_cpu_targets_tsv", 0 },
-    { "pcrec_axes_tsv",         pcrec_axes_tsv,        0, NULL, 0 },
-    { "pcrec_rxt_schema_tsv",   pcrec_rxt_schema_tsv,  0, NULL, 0 },
-    { "pcrec_syntax_tsv",       w10_syntax,            0, NULL, 0 },
-    { "pcrec_definitions_tsv",  w10_defs,              0, NULL, 0 },
-    { "pcrec_syntax_verbs",     pcrec_syntax_verbs,    0, NULL, 0 },
-    { "pcrec_syntax_families",  pcrec_syntax_families, 0, NULL, 0 },
-    { "pcrec_syntax_explain",   w10_explain,           1, NULL, 0 },
-    { "pcrec_probe_ask",        w10_probe,             1, NULL, 0 },
-    { "pcrec_list_callouts",    w10_callouts,          1, NULL, 0 },
-    { "pcrec_emit_support",     pcrec_emit_support,    0, NULL, 0 },
-    { "pcrec_subst_compile",    w10_subst,             1, NULL, 0 },
-    { "pcrec_find_list_names",  pcrec_find_list_names, 0, NULL, 0 },
-    { "pcrec_find_list_name",   w10_name,              1, NULL, 0 },
-    { "pcrec_find_list_view canonical", w10_canon,     1, NULL, 0 },
-    { "pcrec_find_list_view decoded",   w10_decoded,   1, NULL, 0 },
-    { "pcrec_meas_list",        w10_meas,              1, NULL, 0 },
-    { "pcrec_meas_list of a file", w10_meas_set,       1, NULL, 2 },
-    { "pcrec_rxt_source_tsv",   w10_rxt,               0, NULL, 0 },
+    { "pcrec_find_list_file",   w10_file,              1, NULL, 23, 0 },
+    { "pcrec_find_list_view decoded, included", w10_included, 1, NULL, 22, 0 },
+    { "pcrec_emit_facts with parts", w10_facts,        1, NULL, 0, 0 },
+    { "pcrec_emit_facts of a compile that runs twice", w10_facts_twice, 1, NULL, 0, 200 },
+    { "pcrec_subst_compile, utf8 case region", w10_region, 1, NULL, 0, 0 },
+    { "pcrec_compile with an analysis file", w10_compile, 1, "pcrec_compile", 20, 0 },
+    { "pcrec_compile with an analysis text", w10_compile_source, 1, "pcrec_compile", 0, 0 },
+    { "pcrec_compile, an analysis file in the unroll ladder", w10_compile_ladder, 1, "pcrec_compile", 140, 0 },
+    { "pcrec_compile with a measurement set file", w10_compile_set, 1, "pcrec_compile", 2, 0 },
+    { "pcrec_compile, an analysis text in the unroll ladder", w10_ladder_source, 1, "pcrec_compile", 0, 0 },
+    { "pcrec_compile, a measurement set file in the unroll ladder", w10_ladder_set, 1, "pcrec_compile", 14, 0 },
+    { "pcrec_compile, an analysis file that shadows a built-in one", w10_compile_shadow, 1, "pcrec_compile", 11, 0 },
+    { "a file operand's build", w10_build,             1, NULL, 20, 0 },
+    { "a build whose library has a long spelling", w10_build_far, 1, NULL, 14, 0 },
+    { "a build whose library two directories hold", w10_found, 1, NULL, 10, 0 },
+    { "pcrec_rxt_reach_fragments", w10_reach,          1, NULL, 9, 0 },
+    { "pcrec_limits_tsv (public)",      pcrec_limits_tsv,      0, "pcrec_limits_tsv", 0, 0 },
+    { "pcrec_cpu_targets_tsv (public)", pcrec_cpu_targets_tsv, 0, "pcrec_cpu_targets_tsv", 0, 0 },
+    { "pcrec_axes_tsv",         pcrec_axes_tsv,        0, NULL, 0, 0 },
+    { "pcrec_rxt_schema_tsv",   pcrec_rxt_schema_tsv,  0, NULL, 0, 0 },
+    { "pcrec_syntax_tsv",       w10_syntax,            0, NULL, 0, 0 },
+    { "pcrec_definitions_tsv",  w10_defs,              0, NULL, 0, 0 },
+    { "pcrec_syntax_verbs",     pcrec_syntax_verbs,    0, NULL, 0, 0 },
+    { "pcrec_syntax_families",  pcrec_syntax_families, 0, NULL, 0, 0 },
+    { "pcrec_syntax_explain",   w10_explain,           1, NULL, 0, 0 },
+    { "pcrec_probe_ask",        w10_probe,             1, NULL, 0, 0 },
+    { "pcrec_list_callouts",    w10_callouts,          1, NULL, 0, 0 },
+    { "pcrec_emit_support",     pcrec_emit_support,    0, NULL, 0, 0 },
+    { "pcrec_subst_compile",    w10_subst,             1, NULL, 0, 0 },
+    { "pcrec_find_list_names",  pcrec_find_list_names, 0, NULL, 0, 0 },
+    { "pcrec_find_list_name",   w10_name,              1, NULL, 0, 0 },
+    { "pcrec_find_list_view canonical", w10_canon,     1, NULL, 0, 0 },
+    { "pcrec_find_list_view decoded",   w10_decoded,   1, NULL, 0, 0 },
+    { "pcrec_meas_list",        w10_meas,              1, NULL, 0, 0 },
+    { "pcrec_meas_list of a file", w10_meas_set,       1, NULL, 2, 0 },
+    { "pcrec_rxt_source_tsv",   w10_rxt,               0, NULL, 0, 0 },
 };
 
 /* The entries that allocate nothing, so have nothing to fail: each is called
@@ -1913,7 +1951,8 @@ static void w10_sweep(const W10Row *r)
     for (int m = 0; m < W10_NMODES; m++) {
         if (m == W10_REST && !w10_rest) continue;
         const long long top = m == W10_ARENA ? ka : m == W10_FILE ? kf : k;
-        const long long step = m == W10_ARENA ? 1 + top / W10_ARENA_TRIALS : 1;
+        const long long most = r->most ? r->most : m == W10_ARENA ? W10_ARENA_TRIALS : 0;
+        const long long step = most ? 1 + top / most : 1;
         const long long count = (top + step - 1) / step;
         pid_t run[JOBS_MAX];
         long long started = 0;
@@ -2053,6 +2092,7 @@ static void w10_run(void)
     w10_src = pcrec_rxt_source_parse(w10_entry_path, &w10_err, NULL);
     if (!w10_src) { bad("W10: the .rxt fixture did not parse: %s", w10_err.msg); return; }
     public_entries();
+    w10_twice_reach();
     for (size_t i = 0; i < sizeof w10_rows / sizeof w10_rows[0]; i++) w10_sweep(&w10_rows[i]);
     for (int i = 0; i < nfallbacks; i++)
         if (!fallbacks[i].met)
@@ -2396,7 +2436,7 @@ int main(int argc, char **argv)
     for (size_t i = 0; i < nw && !w7_only; i++) {
         if (witnesses[i].second_run) {
             Witness plain = witnesses[i];
-            plain.second_run = 0;
+            plain.second_run = plain.second_run == 2 ? SECOND_RUN_DENIED : 0;
             const long long one = profile(&plain), two = profile(&witnesses[i]);
             if (one > 0 && two > one)
                 ok("%s: %lld allocations against %lld of one run", witnesses[i].name, two, one);

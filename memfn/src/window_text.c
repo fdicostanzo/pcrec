@@ -56,6 +56,8 @@ void wf_rc_init(wf_rc *rc, mf_art *art, uint32_t handle, const mf_hooks *h)
     rc->Q = wf_nm(art, handle, "_q");
     rc->B = wf_nm(art, handle, "_b");
     rc->SH = wf_nm(art, handle, "_sh");
+    rc->K = wf_nm(art, handle, "_k");
+    rc->ST = wf_nm(art, handle, "_st");
     rc->HA = wf_nm(art, handle, "_ha");
     rc->HB = wf_nm(art, handle, "_hb");
     rc->WA = wf_nm(art, handle, "_wa");

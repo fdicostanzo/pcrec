@@ -42,8 +42,12 @@ typedef struct Ast *(*PcrecComposeFn)(Ctx *cx, struct Ast *root);
  * complete and the record's unasked facts have been forced — with that
  * attempt's `Ctx`, whose records it reads. The listing lives in
  * `src/dump/`, above the driver, so the driver names no dump symbol: the
- * composer hook's shape one line up. NULL on every other entry. */
-typedef void (*PcrecFactsHook)(Ctx *cx, void *ud);
+ * composer hook's shape one line up. NULL on every other entry.
+ * It appends its rows to `out`, which the driver holds with the artifact they
+ * describe: a compile that builds two artifacts calls the hook for each and
+ * hands its caller the rows of the one that ships. */
+typedef struct PcrecListing PcrecListing;
+typedef void (*PcrecFactsHook)(Ctx *cx, PcrecListing *out);
 
 /* ---- [EMIT-ENTRIES] the artifact's entry table (src/gen/entries.c) -------
  *
@@ -304,11 +308,11 @@ typedef struct {
      * wanted, read before a denied row is passed over, to stderr. Off on every
      * shipped compile. */
     unsigned scan_choice : 1;
-    /* `--harness=one-pass-caret`: the scan-choice table's row `ordinary` is
-     * taken where it applies, so a pattern with a start anchor on some branches
-     * is searched in one pass (docs/design/caret_scan_design.md, unit U-A3).
-     * Prints `ONEPASS` lines where such a compile did not fit. Off on every
-     * shipped compile, whose row is denied. */
+    /* `--harness=one-pass-caret`: a trace that changes no byte. A pattern with
+     * a start anchor on some branches is searched in one pass by default
+     * (docs/spec/tuning.md section 2.64); where such a compile did not fit, or
+     * lost its match-here machine, the lever prints `FIRSTRUN` lines to stderr
+     * that say by what and what became of it. Off on every shipped compile. */
     unsigned one_pass_caret : 1;
     /* [ENG-TDFA] U4d `--harness=vm-free-search`: a pattern whose groups are all
      * at fixed places is searched by the DFA alone (the switch of
@@ -823,6 +827,16 @@ typedef struct {
     PcrecEmitSize scaf_size;
 } StrBuf;
 
+/* The rows a listing hook writes (`PcrecFactsHook`), a buffer a section, on the
+ * heap. The caller of `pcrec_compile_driver` owns the one it passes and frees
+ * it; a successful compile appends the shipped artifact's rows to it, a failed
+ * one nothing. */
+enum { PCREC_LISTING_SECTIONS = 6 };
+struct PcrecListing {
+    StrBuf      sec[PCREC_LISTING_SECTIONS];
+    const void *ud;     /* the hook's own input, set by the caller */
+};
+
 /* [K155] A SCRATCH builder over arena `a` (see StrBuf.ar): the one
  * constructor for a StrBuf that is not the Job's and lives inside a compile.
  * Its text (`p`) is arena-owned and stays valid until the arena is freed, so
@@ -1036,7 +1050,8 @@ static inline uint64_t pcrec_flags_without(uint64_t flags, uint64_t key)
      PCREC_NO_REQ_RUN_FOLD | PCREC_NO_REQ_HANDOFF | \
      PCREC_NO_START_SET | PCREC_NO_MEMFN_SIMD | PCREC_FORCE_MEMFN_SIMD | \
      PCREC_NO_REV_END | PCREC_NO_LANDMARK_WALK | \
-     PCREC_NO_LONG_LOOKAROUND_DFA | PCREC_NO_VM_FREE_SEARCH)
+     PCREC_NO_LONG_LOOKAROUND_DFA | PCREC_NO_VM_FREE_SEARCH | \
+     PCREC_NO_ONE_PASS_CARET)
 /* [FLAG-DEMOTE] what an evaluator reads: the public word and the internal
  * key set, passed together (map 1.2 C). */
 typedef struct { uint64_t flags; PcrecXSet x; } PcrecDenies;
@@ -4053,8 +4068,12 @@ typedef struct {
     /* K193 the elements this machine's states hold, as `intern` charged them
      * (the step memo's size follows it), the NFA states its closures
      * visited and the open-loop chain cells they read (both printed by
-     * `PCREC_DFA_BUILD_TRACE`; 0 on a declined build). */
+     * `PCREC_DFA_BUILD_TRACE`). */
     long long stored, walked, links;
+    /* K271 what the build has cost so far, in closure steps (`build_work`,
+     * src/ir/dfa.c), a memo hit's the first build's: bounded on a one-pass
+     * search's machine, printed by the trace on every one */
+    long long work;
     int     *tab;      /* hash table (heap) */
     size_t   tabcap;
 } Dfa;
@@ -5629,6 +5648,9 @@ struct Ctx {
     /* [CHECKERS] U2 the site of the build in progress (set by
      * `pcrec_build_min_dfa`), read only by `pcrec_build_trace_refused`. */
     const char          *build_site;
+    /* K271 the `Dfa.work` and `Dfa.walked` of the machine that declined last,
+     * for that line */
+    long long            declined_work, declined_walked;
     bool                 dfa_overflowed;
     char                 dfa_overflow_why[PCREC_DFA_OVERFLOW_WHY_LEN];
     /* [LIM-2] N1: true iff THIS overflow is the auto-route work-budget
@@ -11793,8 +11815,10 @@ int pcrec_count_groups(const char *pattern, const char *features,
 int pcrec_compile_driver(const char *pattern, const pcrec_options *opt,
                          pcrec_output *out, pcrec_error *err, char **ir_out,
                          const RxtDefs *defs, PcrecComposeFn compose,
-                         PcrecFactsHook facts_hook, void *facts_ud,
+                         PcrecFactsHook facts_hook, PcrecListing *facts_out,
                          const PcrecEmitIn *emit_in);
+/* src/core/compile.c: frees every section's rows and leaves them empty. */
+void pcrec_listing_free(PcrecListing *l);
 
 /* src/core/compile.c — [COMPOUND] the harness lever's entry (compound.md
  * §A.11): `pcrec_compile` under the harness-only options. Declared here and

@@ -5811,23 +5811,24 @@ made. The same question over the corpus and 6,000 generated patterns is lane-run
 of `tests/core/alloc_check.c` (`make alloc`, `tests/resource` section 2b): every
 allocation of a compile whose first run ended, and 200 spread over the 6,992 of
 one whose first artifact is held, failed in turn. W14 is the same for a held
-one-pass search of a pattern with `^`. Sabotage S5490 to S5504.
+one-pass search of a pattern with `^`, with no lever. Sabotage S5490 to S5504.
 
 **(g) `[ENG-ABS-CARET]` THE ONE-PASS SEARCH OF A PATTERN WITH `^` ON SOME BRANCHES
 (lane caretua3, 2026-12-26).** `tests/codegen/one_pass_caret_check.py HARNESS`,
-called by the same script. The search is behind the test-only lever
-`--harness=one-pass-caret`, off: with it off the output is today's. Six parts,
+called by the same script. The search is on by default; the control is the build
+of `-fno-one-pass-caret` (`docs/spec/tuning.md` §2.64), and the test-only lever
+`--harness=one-pass-caret` prints how a first run ended and moves no byte. Six parts,
 each with its own floor on how many it checked: the search a pattern gets and how
 its first run ended (32 patterns, written by hand from the design's tables); what
 the compiler says, line by line, and that the size it states is the shipped
 artifact's; the answers of 29 patterns on 102 texts from every start, against `one_pass_caret_cells.tsv`
 (`--record` writes it from libpcre2 and needs that library); 10 prices, a pattern's
-own tail repeated without the needed byte, at most 1.25 times today's basic blocks
+own tail repeated without the needed byte, at most 1.25 times the switch's basic blocks
 and bytes read (review r385 F1: 37 to 187 times); and 5 counts of the
 bytes read (`tests/litscan/needed_level.py`'s measure), for the test of the needed
 byte the search must keep. About 10 s. Lane-run, in
-`docs/dev/lanes/caretua3_evidence/`: `sweep.py` (lever off, output identity over
-the corpus; lever on, no pattern refused), `answers.py` (generated patterns and
+`docs/dev/lanes/caretua3_evidence/`: `sweep.py` (output identity over
+the corpus with the search off; no pattern refused with it on), `answers.py` (generated patterns and
 corpus movers against libpcre2), `prices.py` (the design's price tables again).
 Sabotage S5535 to S5562.
 

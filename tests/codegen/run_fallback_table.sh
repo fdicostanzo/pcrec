@@ -408,7 +408,8 @@ fseq seq-premuls  trlowsize ok 'drop-anchored@size > drop-premul@size'         '
 # part must read x0 and not fire its own `drop-premul` again (a plant that
 # drops the carrier adds one `drop-premul@size` record here; the shipped
 # artifact does not move, so the trace is the one output). Sabotage S4570.
-fseq seq-cmppart  trlowsize ok 'drop-premul@size > refuse@size > drop-premul@size > refuse@size > decline-dfa-size@size' '^[ab]*a[ab]{7}|z$'
+# `-fno-one-pass-caret` (tuning.md §2.64): searched in one pass it is no compound.
+fseq seq-cmppart  trlowsize ok 'drop-premul@size > refuse@size > drop-premul@size > refuse@size > decline-dfa-size@size' '^[ab]*a[ab]{7}|z$' -fno-one-pass-caret
 # [K177] `decline-dfa-size` (lane k177fix, 2026-12-06): at the SHIPPED caps an
 # auto DFA artifact still over the 1,000,000 B total cap after its own rungs
 # (1,071,146 B with the premultiplied table dropped) is declined to the VM
@@ -903,7 +904,7 @@ second 2-none      trplain   '(none)'                       '(a)b'
 second 2-trial     trplain   '(none)'                       "$W_NEST8"
 second 2-lmwalk    trlowsize '(none)'                       "$W_LWSIZE"
 says='dropped the compound' \
-second 2-compound  trlowsize '(none)'                       '^\p{Greek}+|\p{Greek}+$' -e utf8
+second 2-compound  trlowsize '(none)'                       '^\p{Greek}+|\p{Greek}+$' -e utf8 -fno-one-pass-caret
 says='dropped the match-end mark' \
 second 2-endmark   trlowsize '(none)'                       '\p{Sc}+\s*$' -e utf8
 # its match-here machine lost: by the row, with a second row after it, and by
@@ -911,13 +912,13 @@ second 2-endmark   trlowsize '(none)'                       '\p{Sc}+\s*$' -e utf
 second 2-heldrow   trplain   '- lost-match-here drop-anchored > - held ships'    '\p{N}\p{L}\p{Lu}' -e utf8
 second 2-heldtwo   trlowboth '- lost-match-here drop-anchored > - held ships'    '(*UCP)(?i)[\dk]' -e utf8 --harness=no-start-landing
 second 2-heldstate trplain   '- lost-match-here match-here-limit > - held ships' '[ab]*a[ab]{12}c'
-# a listing is appended once, so a compile with one beside it is not held
-second 2-listing   trplain   '- ended match-here-limit'     '[ab]*a[ab]{12}c' --emit-facts
+# a listing is held with its artifact, and given out once
+second 2-listing   trplain   '- lost-match-here match-here-limit > - held ships' '[ab]*a[ab]{12}c' --emit-facts
 # a compound's part is not held: its run ends, and the shell's second run
 # takes the bit to its parts, which say nothing more. `--warn-emit-bytes=0`
 # hides that parts large enough to warn warn twice ([COMPOUND]; r382 5)
 second 2-part      trplain   'q ended match-here-limit > f ended refuse > q ended match-here-limit > f ended refuse > - ended decline-dfa-size' \
-                             '(?:^|x)[ab]*a[ab]{12}c' --warn-emit-bytes=0
+                             '(?:^|x)[ab]*a[ab]{12}c' --warn-emit-bytes=0 -fno-one-pass-caret
 # the note of the request is said once, by the first run (utf8: the set
 # `default` declares a byte query, so under byte there is no note to double)
 says="^pcrec: note: analysis 'default'" \
@@ -927,12 +928,12 @@ second 2-tune      trplain   '- ended sel1-collapse'        '(?:\p{L}{1,50} ){3}
 
 # =========================================================================
 # (g) THE ONE-PASS SEARCH OF A PATTERN WITH A START ANCHOR (the same design,
-#     unit U-A3), behind the test-only lever `--harness=one-pass-caret`: the
-#     patterns that take it and those that keep today's compile, what is said,
+#     units U-A3 and U-A4), against the build of `-fno-one-pass-caret`: the
+#     patterns that take it and those that keep the attempt scan, what is said,
 #     libpcre2's recorded answers, and the work on texts without the needed
 #     byte. The cases and their reasons: one_pass_caret_check.py.
 # =========================================================================
-echo "== (g) the one-pass search of a pattern with a start anchor, under its lever =="
+echo "== (g) the one-pass search of a pattern with a start anchor =="
 if [ -x "$ROOT_DIR/build/pcrec-harness" ]; then
     python3 "$ROOT_DIR/tests/codegen/one_pass_caret_check.py" "$ROOT_DIR/build/pcrec-harness" >"$WORK/onepass.log" 2>&1; oprc=$?
     cat "$WORK/onepass.log"

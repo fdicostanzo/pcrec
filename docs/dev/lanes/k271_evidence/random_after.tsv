@@ -1,0 +1,800 @@
+2.16	89982330	41628844	1	-	selected	utf8	(?:^|\s)\w,a{1,4},
+1.72	115571230	67267208	1	-	selected	utf8	(?:^|\s)a{0,20}x\w 
+1.08	13012315731	12021639139	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|x)[ab]+ (?:\p{N}{1,21})(?:[ab]*\p{N}{3,10},[a-m]+ [a-m]{0,20}x){1,3}x[^x]+
+1.11	8210938927	7384120482	0	ended sel1-collapse	size-cap-retry	utf8	(?:\p{N}{3,23}|^a)\p{N}{1,4}(?:.){2,6}
+1.54	1425636090	927398383	0	ended sel1-collapse	overflowed-dfa	utf8	^(?:(?:\Sx.x\p{L}?){2,6},){1,3}x|\p{L}+x\p{Greek}{0,12}
+1.03	13799792109	13358435762	0	ended sel1-collapse	-	utf8	(?:^|\s)(?:a,(?:\p{L}+,.\p{Lu}{3,10} \d)x(?:\p{N}\w\p{N} [a-m]* )+ (?:[^x]{3,23}[a-m]?\p{Lu})){1,3} 
+1.86	106311635	57166747	1	-	selected	utf8	(?:[ab]|^a)(?:\w{2,5}x)+.
+2.28	4975629885	2184157044	1	lost-match-here match-here-limit; held ships	selected	utf8	(?:\p{N}*|^a)(?:(?:[ab]{1,13}\S*x)+[ab]*)+x\p{N}{1,8} [ab]
+1.09	4830114749	4416371227	0	ended sel1-collapse	size-cap-retry	utf8	^(?:(?:\p{N}{2,9}\p{Lu}*,[^x]{1,34}x)+){2}|[ab]\d{0,3} [a-m] .+,
+1.37	2907852816	2128834633	0	ended sel1-collapse	collapsed-prefilter	utf8	^[^x]{2,22},|(?:\p{Lu},\w{3,36},(?:\dx\S{0,20},\S{2,35}){2,6}){2,6}\p{Greek}
+1.23	3061101230	2496824796	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:\S{0,20}|^a)(?:\p{N}+){2}x(?:(?:[ab]* .? \p{Greek}+){2,6} \w{3,23}(?:\p{L}){2,6} ){1,3}[a-m]{2,35} 
+1.74	213217692	122559941	1	-	selected	utf8	(?:.*|^a)\p{Greek}\p{Greek},
+1.22	2700337426	2222369992	0	ended sel1-collapse	collapsed-prefilter	utf8	^\S [ab]a+,(?:.a{1,4}){2,6}|.*x\p{Lu},(?:\d{1,34} (?:[^x]{1,4}\S{3,15},){2,6}x){2}(?:\Sxa{3,15}(?:\p{Greek}x\d+,){1,3} ){1,3}
+1.02	28375635645	27743435774	0	ended sel1-collapse	-	utf8	(?:\p{N}*|^a)(?:(?:\wa+){1,3}a*,(?:\p{Lu}*[^x]{0,3}a+,){2,6} ){1,3},(?:\p{L}\p{N},)+(?:\p{L}*x\p{L}{0,20}(?:\p{Greek} \p{Greek}{1,21},\p{Lu}{1,8}\p{L}?x){1,3} )x\p{Greek}*
+1.43	2103148403	1470050778	0	ended sel1-collapse	overflowed-dfa	utf8	(?:^|\s)(?:(?:a{2,22}){2,6} (?:\w+,\p{L}{1,8} \d{1,4},){1,3}x\p{Lu}{3,23}x)(?:\p{N}{3,36}x(?:\S \d*\d+x){2}(?:\d .+x\p{N}){1,3} \p{Lu}{3,6},)+,\p{Lu}{2,5}x
+6.38	540700567	84709966	0	ended sel1-collapse	collapsed-prefilter	utf8	^\d*,|a{1,8}[^x]+ [^x]{0,12},
+2.07	870886854	420731588	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:\p{Greek}{0,3}|^a)\p{N}{3,23}x.*[a-m]
+1.31	198298493	151043164	1	-	selected	utf8	(?:(?:\S a,\d{0,3}[^x]{1,4})+|^a)\d 
+3.33	9693462828	2908678330	0	ended decline-dfa-size	size-cap-retry	utf8	^(?:\p{Greek}+)+ (?:\p{Greek}{2,5},)+x\d,(?:\Sx(?:a{3,10}x\p{Lu}{0,3} \Sx) \w (?:\d [^x]+x){2}x){2,6}x|\w+\w+
+2.94	17109928457	5817504339	0	ended decline-dfa-size	size-cap-retry	utf8	(?:^|\s)\p{L}*x\p{Greek}{1,13}x\p{Lu}[^x]x
+2.87	21635185042	7525645785	0	ended decline-dfa-size	size-cap-retry	utf8	(?:[a-m]*|^a)(?:(?:\p{L} [ab]\p{Greek}? \w)+ (?:\p{Lu}) \p{Greek}{0,12} ){2}x\w+
+2.18	6304460844	2888284893	0	lost-match-here drop-anchored; held dropped	size-cap-retry	utf8	^[a-m]{1,21}[a-m]x[ab]|\p{L}{0,3}
+1.76	173535998	98758233	1	-	selected	utf8	(?:^|\s)(?:\d+ )+,[^x]{3,10}(?:[ab]*,)+
+1.21	2654329100	2188997592	0	ended sel1-collapse	collapsed-prefilter	utf8	^\p{Lu}{1,34} \S{1,13}(?:(?:[a-m]*[ab]{1,8}[a-m]*){2,6},[^x]?x\S){1,3}(?:\p{Greek}x(?:[^x]{1,13}) [ab](?:\w* [^x]{0,12}x[a-m] ) ){2,6}|[ab]?x\p{Lu}{2,35},\S+,
+2.06	913763854	443754822	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|\s)\p{N}x(?:[^x]{3,23},){2,6}x(?:\p{Greek}{3,36}) \d+,
+1.95	1117173266	572352982	0	ended sel1-collapse	selected	utf8	(?:^|x)[^x]{2,35} (?:[a-m]{0,12}[a-m].*x){2,6}
+1.04	12109826972	11598858899	0	ended sel1-collapse	-	utf8	(?:^|\s)(?:\p{Lu}{3,36}x.x\p{Lu}+x){2}x\p{L}?(?:(?:\p{N} [a-m]\p{N}+x){2,6}\p{Lu}+[ab]?,)+x\p{Lu}{1,34} 
+1.03	15518797217	15017549905	0	ended sel1-collapse	-	utf8	(?:^|x)\p{Greek}(?:(?:[^x]{0,33} \p{Lu}{3,10}a{0,3} )\p{L}{3,23}[^x]x(?:\S){2} ) [a-m]{1,4}
+1.06	7568158876	7146342047	0	ended sel1-collapse	size-cap-retry	utf8	(?:\p{Lu}+|^a)(?:(?:[a-m]+,\p{Lu}\w{3,36},){2,6} (?:[^x]{2,35}x\p{Greek}?xa?xa{1,13}x)+x)x
+1.65	867247044	526450454	1	-	selected	utf8	(?:(?:.x\p{N}){1,3}|^a)(?:(?:[ab]{1,21}x)+){2}
+1.23	3115769234	2535289383	0	ended sel1-drop	selected	utf8	(?:^|\s)\p{L}x\p{L}+,
+1.04	10641534917	10278151234	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|x)(?:\p{L}?,(?:\p{Greek}[^x]){2}\S,){1,3}[^x]+ 
+1.02	22367635537	21913212959	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|\s)\p{L}(?:(?:\w+x\p{N}{3,36}x),a (?:.){1,3}){2}[ab] 
+1.85	69476410	37533852	1	-	selected	utf8	(?:^|\s)\d{1,4} 
+1.08	2792558372	2584226434	0	ended sel1-collapse	overflowed-dfa	utf8	(?:\d{0,12}|^a)\p{Lu}\p{N}{1,21},(?:[^x](?:\p{L}*,){2,6},\p{N}{3,23},(?:[ab]? \p{L}{1,13},[^x]{3,15}a{1,8}){1,3},){2} 
+1.70	1336547910	785626781	0	ended sel1-collapse	collapsed-prefilter	utf8	^\p{Greek}x|(?:(?:\S{1,8}x\S+,){2,6}x(?:[a-m]{1,13}\p{Greek} \w+x){1,3}x),a+(?:(?:[ab]+a+x\p{L}?xa* )+){2,6} 
+1.71	409955206	239079560	1	-	selected	utf8	(?:^|x)\d{3,23}x(?:(?:[a-m]a{1,4})\p{Lu}? )
+1.08	7730901137	7162896188	0	ended sel1-collapse	size-cap-retry	utf8	(?:(?:[a-m]*[ab]*x[ab].{1,4},)|^a)(?:[ab] [a-m]{1,8}\p{Lu}+ (?:\p{Lu},){1,3}){2,6}[ab]+ 
+1.28	85197001	66316947	1	-	selected	utf8	(?:^|\s)[^x]{1,4} 
+1.32	3112974646	2366815917	0	ended sel1-collapse	selected	utf8	(?:^|\s)\d+ [^x](?:(?:a{2,35}\p{L}x\p{L} \d)+,)+x
+1.73	1853285004	1070886059	0	ended sel1-collapse	selected	utf8	^\w{1,13}x[ab]\p{L}+x\p{N}+|\p{Greek}+,\p{N}?,[^x]+
+1.26	3963038912	3153286551	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:\S{3,23}a{3,6},)+|^a)(?:\p{N}{3,23}(?:[a-m]{3,23}[a-m]* [a-m]{0,7}){2}x(?:\w? ){1,3}){2,6}(?:(?:\S{2,14}x[ab]\w{1,4})xa+){1,3}\p{L}{2,22} 
+1.02	14071288159	13733530166	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|\s)\S\S{0,20},\p{L},
+1.75	181961975	104062574	1	-	selected	utf8	(?:^|x)\p{Greek}a(?:\dx){1,3}x
+1.52	1766855067	1160588199	0	ended sel1-collapse	overflowed-dfa	utf8	^(?:(?:\p{N}*)\p{Lu}x),|[^x],(?:.{1,34},)+(?:(?:\S{2,5}x[ab]*x\w.x)+ (?:.\p{L}{2,5}\w+ ){2}){2}(?:\p{Greek}{0,20}ax){2}
+1.77	585920238	330679557	1	-	selected	utf8	(?:^|x)(?:[ab]{1,34}\p{Lu} \d{3,23}x\w{0,7}x)x
+1.13	4353461654	3866452069	0	ended sel1-collapse	-	utf8	(?:^|x)\p{Greek}+x(?:(?:\p{Lu}+x[^x]+x\wx\p{Greek}{0,3},){2,6},(?:\w{1,21} \p{N} \p{Greek}x\p{N}{1,8}x){1,3},\S+\dx)+(?:\p{Lu}{1,8} ){2}\d{2,22}
+1.28	2962030721	2313499302	0	ended sel1-collapse	overflowed-dfa	utf8	(?:^|\s)\d(?:(?:\p{L}*x\p{N},[^x]{1,34},){1,3}\S+,.+x\w*,){1,3},(?:(?:\S* \S*,\p{N}+\p{Lu}*x){1,3} (?:.{2,9} ){2,6} )(?:(?:\w+\wx)(?:\p{N}*)+x\p{Lu}{2,22} (?:\p{N}+,\d{2,35} [ab]\p{Lu}{2,5}x)+x){1,3}
+1.58	1007157153	638818492	1	-	selected	utf8	(?:\S|^a)\p{L}*[ab],[a-m]x
+1.06	13656431023	12838091767	0	ended sel1-collapse	-	utf8	(?:^|\s)(?:\p{Lu}(?:\p{N}{2,9}xa{3,36} \S{2,35}x)(?:\d?x\p{Greek}[a-m]?x\d,){2} (?:\d \p{L}{0,20}a){2}){2}
+1.21	3513618416	2900324715	0	ended sel1-collapse	collapsed-prefilter	utf8	^[ab]?x(?:[ab]+ [a-m]+ (?:\S*[^x]\d+)x(?:\w* \w,\d,\p{N}{1,8})+ )+ [a-m]{0,7} |[a-m]{1,34}\p{L}{3,15}\p{L}{0,12}x(?:\w{1,13}\S{1,21}\p{Greek})+ 
+4.65	6074919442	1305305405	0	ended decline-dfa-size	selected	utf8	(?:^|\s)(?:.{1,4},\S{1,4}) \p{Greek}{1,34} [a-m] 
+1.04	14938063834	14410969244	0	ended sel1-collapse	-	utf8	(?:^|\s)\dx(?:(?:\p{L}+[a-m]{1,8}\p{Lu} ){2,6},[^x]*(?:\p{L} \p{Greek}{1,21} \p{Greek}a+x){2},)+,
+1.75	1103534801	631247119	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:\d|^a)[ab],[^x]\p{N}* (?:[^x]{3,15}.+ [^x]{1,34}){2}
+1.55	227406071	147159991	1	-	selected	utf8	(?:(?:\S*\p{Greek}x){2}|^a)\S*,
+1.60	1719692890	1074108608	0	ended sel1-collapse	collapsed-prefilter	utf8	^[a-m]{0,12}x(?:\p{N}{3,10}\w{2,22} (?:\p{Lu}{1,4}\p{Lu}{2,9},[a-m]+a,){2,6} [ab]{1,4}){1,3},\p{Greek}{2,5},|(?:[ab]+,[ab][ab]x(?:.{1,4} \p{Greek}{1,4}[a-m]+){2}){1,3}x\d*,(?:[^x]){1,3}
+1.05	10437014752	9951914235	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|x)(?:[ab]*,\p{L}*,)+x\p{L}{3,23},\p{N}{3,6}\p{Lu}
+1.23	4254314872	3465451672	0	ended sel1-collapse	collapsed-prefilter	utf8	^.{3,36}x(?:(?:\p{L}{0,33})x(?:\p{N}\p{Lu}{1,21}),){2},. |[^x]{1,8}
+3.79	3179812269	839428310	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:^|\s)\d+(?:\p{Lu}(?:\S,)+)+x.{1,4}\d+,
+3.48	4679670152	1345070489	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:\p{L}|^a)[ab][ab]{2,35}\d
+1.11	4226408855	3799893888	0	ended sel1-collapse	-	utf8	^\p{Lu}*,[a-m]+x(?:(?:\p{N}*\S\p{Lu}x){2,6},[ab]{0,7}x\p{L}{3,6}(?:[^x]+\w,\p{Lu}?){2,6})\p{Lu}+ |\p{Greek} [a-m]x(?:(?:[ab]{3,23}x){1,3},)
+1.04	20040902240	19220109363	0	ended sel1-collapse	-	utf8	^(?:\S{2,14}x(?:\p{N}{0,33}){2,6}x) (?:(?:\d{3,15},\S+.,[a-m]{1,34},)+ \w ) [^x]* (?:(?:\d{2,22}[ab])x[^x],)+|(?:\p{Greek}{0,20}){1,3}[^x]*\p{Lu} (?:\p{N}?x(?:\d\w{3,23}\S,[ab]{2,22},){1,3}\p{L},\p{Lu}{3,6}),
+2.14	398986726	186308282	1	-	selected	utf8	(?:^|x)\d\p{Lu}+ 
+1.06	12022496830	11341928448	0	ended sel1-collapse	-	utf8	(?:^|\s)\p{L}{2,35} (?:(?:.+x\w+x\p{N}\p{L}{2,9} ){1,3}) 
+1.06	7414859859	6986875778	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|\s)\p{Greek}{3,36},a.{1,21}(?:\p{Greek}.?xa{1,34}[a-m]+){2}
+4.01	2864227312	713825889	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:^|\s)(?:\p{N}x(?:[ab]*.[a-m]+)+){1,3} [a-m]*
+1.64	506843228	308456909	1	-	selected	utf8	(?:\p{Lu}|^a)(?:.* (?:.*),\w,\p{Greek} ),
+1.05	7485918561	7112476658	0	ended sel1-collapse	size-cap-retry	utf8	^.{1,8}[^x]? (?:\p{Lu}{1,34},),|\p{Greek},
+5.30	6348555702	1198288122	0	ended decline-dfa-size	selected	utf8	(?:^|\s)(?:(?:[ab]{2,35} \wxa{3,15} \S+ )+\w+ ){2}x\p{L}*,[a-m]{3,10}
+3.54	5381928149	1520291261	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:\p{L}|^a)\S+ a+ [a-m]{1,8},
+1.23	2614038556	2127144360	0	ended sel1-collapse	overflowed-dfa	utf8	(?:^|\s)(?:\p{L}+(?:\d{1,13},\p{Lu}{1,13}\p{Greek}+ ){1,3}x(?:\p{L} \w+,.* ){1,3},){2}a{0,20}(?:(?:.+[a-m]{3,23} ),\d+)+(?:\S* (?:\w{2,22},\p{Lu}*)x(?:\S?)\dx){1,3}
+1.05	15531024478	14831085195	0	ended sel1-collapse	-	utf8	(?:\d{1,34}|^a)\w+(?:(?:\S{0,12} \p{L},){2,6})x\w{2,5}(?:\p{Lu}x(?:\p{N}[a-m]){2}a{2,22}x(?:[^x]{1,34}\p{N}{0,33}\dxa?x)+ ){2}
+1.72	145441327	84324467	1	-	selected	utf8	(?:^|\s)(?:[ab]{2,9} (?:[ab]){2}){2},(?:[a-m]){1,3}[ab]+ 
+1.56	332673960	213754591	1	-	selected	utf8	(?:(?:[ab]*x[^x]{1,13}x[ab] [^x]+){2}|^a).x[a-m]{2,5}
+3.43	6072235694	1768312079	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:[a-m]|^a)(?:\p{N},(?:\d+x\d{0,33}){1,3},),\p{Lu}\p{N}{1,4},\dx
+1.03	14275958309	13807878030	0	ended sel1-collapse	size-cap-retry	utf8	(?:\p{L}|^a)[a-m]{1,13} (?:(?:\p{Greek}{3,6}[^x]?x)+[^x]+x(?:\p{Lu}{2,9} \d,[ab]+ ){2},\d+ ){2},[ab]
+1.20	3003185010	2494805711	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:\p{L}{0,12}|^a)[^x]+x[^x]\p{Greek}* 
+1.53	202577016	132789226	1	-	selected	utf8	(?:[^x]{1,21}|^a)\d,(?:\w+x)x
+1.27	2283713920	1792215284	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:\S{1,13},\d{2,35}x\p{Lu}\p{N}){2,6}|^a)(?:\p{Lu}\p{N}){2} 
+2.03	53195888	26261861	1	-	selected	utf8	(?:^|x)\d*x
+1.01	17003093027	16844916425	0	ended sel1-collapse	-	utf8	^\S+x\p{Greek}(?:a{1,4},(?:\p{Lu},[^x]+x){2,6})(?:\d{3,10},\p{N}\p{L}{2,9},\S)+|\p{Greek}{2,14}x\p{Lu}+\d{3,10}(?:(?:\S \p{L}{1,21},\d [^x] ){2,6} [a-m]{2,14} )+ 
+1.07	6139732246	5760571997	0	ended sel1-collapse	size-cap-retry	utf8	^[^x]{1,13},\p{Greek}+|\p{N}+(?:\d{1,4},)+x. [^x]{1,21}x
+1.12	4484689012	3990106917	0	ended sel1-collapse	-	utf8	(?:^|x)\p{Lu}+x\p{N}x(?:\w{1,13}x\p{Lu}{2,5},[ab],(?:[^x]{2,5}\p{Greek}* \p{Lu}+\p{L}{1,8}){2} )[a-m]{0,3}
+1.09	1196424767	1093987251	0	ended sel1-collapse	overflowed-dfa	utf8	^(?:\S{1,4}x(?:\p{N}{1,21},\S{1,4}x\p{N}{3,10}){2,6}x.x){1,3}x[ab]{2,35} \S,[ab]{1,4}|\p{N}.+xa \p{N}+
+1.11	5882826039	5304697532	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|x)\p{N}{1,21}\d?,
+1.67	287436174	171764290	1	-	selected	utf8	(?:^|x)[a-m](?:.*(?:[a-m]{3,36},)+,){2,6},
+1.05	19001941855	18164551695	0	ended sel1-collapse	-	utf8	^(?:(?:\w{1,34} \p{Greek}\p{Lu}x){1,3}\p{L}{0,3}\p{Lu}{0,33}x(?:[a-m]{0,12} a[ab]x\p{L}?){2,6}){1,3},(?:\S{3,10}x\w{0,33}\p{N}+x(?:\p{N}+xa? [a-m])+){2,6},a? |\S{0,20},\p{L}{2,22}
+1.20	3998393451	3331251526	0	ended sel1-collapse	collapsed-prefilter	utf8	^\w{1,34}x|(?:\w+(?:[^x]+ \da+,){2}x\p{L}+,\p{Greek}{3,36}){1,3},\p{L}{0,20}(?:(?:\S{1,21}x[^x]{2,14},)+ (?:[a-m]{0,33}x)x[^x]\p{N} ){2,6},\p{N},
+1.11	1560905142	1405530144	0	ended sel1-collapse	overflowed-dfa	utf8	(?:(?:\S{3,23},.{0,20})+|^a)(?:a \p{N}?){2},.+(?:(?:a{1,21}.+,\d*\p{N},)(?:[^x]+,\d \p{L}{2,22}[a-m]){2,6},\w*,){1,3},. 
+1.25	3294009277	2633409644	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:\p{N}{1,4}|^a)(?:(?:\w{0,7} \p{Lu}*x){2,6},(?:[^x]{1,34}\d?\p{N}x\p{N}{2,22}x){1,3}[ab])+
+5.27	5165237003	980211048	0	ended decline-dfa-size	selected	utf8	(?:^|\s)\S+ (?:\p{Greek}* ){2}x\p{N}\p{L}?,
+1.05	12309372681	11713811269	0	ended sel1-collapse	-	utf8	^(?:[ab] \wx[^x]{3,15}x[a-m]*,){2}(?:a*(?:[ab]{3,10},\p{N} \p{Greek}{3,10} ){2,6}){2}x(?:\S [a-m]{0,33}(?:\p{L}a{2,22}x\p{N},\w{1,8} ){2,6} ){2}|\p{Greek},(?:\wx(?:\p{L}{2,9}x\d )+x)
+1.44	1661961492	1157385772	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)(?:\p{N}\d+)+ (?:a*x(?:\S,\S{1,13}x.{3,15})+,){2,6},a
+1.19	3847589013	3235910887	0	ended sel1-collapse	collapsed-prefilter	utf8	^\p{N}{1,8}x\p{Lu},\p{Greek}{0,3}x|(?:(?:\S{1,8} ){2,6}(?:\w+x\S\p{Greek}{3,15},\p{N}+)+ (?:[a-m]+,[^x]+a{3,10} )+,\S{1,13}){2,6}\p{Greek},
+1.72	118634160	69148386	1	-	selected	utf8	(?:^|\s)(?:[a-m]{3,6},)[^x]*
+1.82	822714842	451167873	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|\s)[a-m]{1,8}x(?:\S?(?:\w{3,23}[ab]{2,14}\w{1,4}x\w ){2},){2,6} \p{Greek}*\p{N}?
+1.69	351505816	208359835	1	-	selected	utf8	(?:^|x)\p{N}\S,
+1.02	21464308493	21009205547	0	ended sel1-collapse	size-cap-retry	utf8	^\d{1,34}(?:[^x]{1,8}) (?:[a-m]){2,6}|(?:(?:. )+a(?:\p{Lu}{1,13},.{0,7},\d*x),)\p{N}{3,23},(?:(?:a{1,4} [^x]+ ){2} .{0,3} )
+1.30	2893580578	2230842626	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:\p{Greek}{1,21}|^a)(?:\dx(?:[a-m]{1,8}\S{1,13} \p{Lu}{3,36} ){2}x){2}\p{Lu}{1,34}\p{N}{2,35}x
+1.05	15393981450	14707474835	0	ended sel1-collapse	-	utf8	^(?:(?:\p{Lu},)(?:[ab]+ \p{L}x\p{L}x\S){2,6} ){1,3}a \w?[ab]{1,13}x|(?:(?:.{1,4}){1,3} \p{Greek}{1,13}\p{Greek}* \p{Lu}){1,3},\p{N}[ab]a{3,10}
+1.79	54045318	30263400	1	-	selected	utf8	(?:^|\s)\w{3,36}
+1.68	152839155	90986505	1	-	selected	utf8	(?:^|x)(?:[^x]x\S ){1,3}x
+1.71	305218407	178990988	1	-	selected	utf8	(?:^|x)\p{Lu}+x
+1.74	1043648194	600822142	0	ended sel1-collapse	collapsed-prefilter	utf8	^\w{1,21}\w*[a-m]{1,8}x|(?:[ab]{1,34}\w+(?:\p{N})+x){2}x\p{N}{2,35} .*
+1.25	2934098337	2342738292	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|\s)[ab],(?:(?:\p{L}{0,20}),[^x]{0,20}(?:ax\p{Greek}{1,8}[ab])x)+ (?:(?:\p{Greek},[ab]\S){1,3},\d{3,6} ){2,6},
+1.59	782806679	492092221	1	-	selected	utf8	(?:[a-m]+|^a)(?:(?:a{1,13}){1,3}[^x]+ ){2,6}x(?:\p{Greek}){2,6}x\d
+1.10	10983934449	10006723244	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|\s)(?:(?:\p{Greek}+ [a-m]\p{N}{2,35},[^x]? ) )+
+2.95	10434362778	3533347465	0	ended decline-dfa-size	size-cap-retry	utf8	(?:^|\s)\wx\p{N}{2,14}x(?:\p{N}) 
+4.05	2919340214	719985132	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:\w+|^a)(?:\p{Greek}{1,8}\p{N}[ab]{3,15}x)+
+5.17	6351633398	1227652445	0	ended decline-dfa-size	selected	utf8	^\p{N}+x|\p{Greek}*x\p{L}*x\p{Lu}+\w* 
+2.06	969248913	470957735	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:\S{1,34},[^x]{3,6}\p{N}{0,3},){2}|^a)\p{Greek}{3,6}x
+1.14	34249702	30165957	1	-	selected	utf8	(?:^|x)[a-m]*
+1.84	1019011743	552916455	0	ended sel1-collapse	collapsed-prefilter	utf8	^(?:(?:[ab]?,){2} (?:.*) )+ (?:[^x]{3,36}.){1,3}x[a-m]{2,35}|a{2,5}x\p{N}{0,7},
+1.68	479094107	285573244	1	-	selected	utf8	^.?x[a-m]{3,23}|[ab]\S [^x]{3,6},\p{Greek}x
+1.05	4379697410	4185736323	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)(?:(?:\Sx){2}xa{2,14} )+,\w+,[^x](?:(?:\p{Lu}{1,8} )+\w(?:\p{L}{3,23})+x){2},
+1.28	3091740398	2412636355	0	ended sel1-collapse	overflowed-dfa	utf8	^(?:\S+x\p{L}[^x]*) [a-m]*|(?:[ab]* (?:\S+[^x]?,\p{L} ){2,6} (?:\p{L}?[^x]{1,21} .*x.{1,34}),)x(?:\w{2,5}\p{Lu}[^x](?:[^x],\p{N}.){2}){2,6}x(?:(?:\S+x\p{L} ){2,6}(?:\S*){1,3} ){2,6}.?x
+1.75	112192380	63974862	1	-	selected	utf8	(?:^|x)(?:[^x]*[^x]x\w(?:a,\S ) )
+1.61	319756721	198267291	1	-	selected	utf8	^\w[a-m]{2,14},|\p{N},a*,
+1.08	1596460466	1479840337	0	ended sel1-collapse	overflowed-dfa	utf8	^(?:\Sx){1,3}(?:[^x](?:\p{Greek}[ab]+,\p{Lu}{0,33} ){2},(?:\p{N}x\p{Greek}? )+.{1,8}x){2,6}\S+,[ab]+x|.{1,21},(?:\p{Lu}{1,21},(?:\p{Lu}{1,34} \p{N}+ \w+\S{1,8}x){2,6} )x(?:\p{Lu}{0,7}\S{2,35}(?:\d,)+,)+
+1.73	312591412	180633129	1	-	selected	utf8	(?:^|x).{0,3}(?:[ab]+(?:[ab]* ){1,3}\p{Greek}?x)+x
+1.18	3745818773	3163131046	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:[a-m] \p{L}+,){2}|^a)(?:\w{3,15} (?:[^x] \p{Greek}{1,4}[^x]{2,22}){2,6}\d{1,21}x){2,6}
+1.04	15497201189	14918746209	0	ended sel1-collapse	-	utf8	(?:\w+|^a)(?:\p{L}?\p{Greek}{3,15}\p{Lu} (?:\p{L}{0,3}\p{Greek},[a-m]+[^x],){2,6}x)+ (?:(?:[a-m]{1,13} \d ){1,3}[^x]{0,33}x)+\p{Lu}? [^x]{1,13}x
+4.58	620705946	135379983	0	ended sel1-collapse	collapsed-prefilter	utf8	^.{0,7}x[ab]{1,8}.{2,14}x[ab]*x|(?:[a-m]?[ab]{0,3}(?:\w{1,8},\S\d{1,21},)x){1,3},(?:\d{2,5})+ a*[ab]{0,3}x
+3.12	1561684086	500617664	1	-	size-cap-retry	utf8	(?:^|\s)\p{N}*,.*,\p{Lu}
+4.98	3533624393	709384100	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:^|x)(?:.,\p{L} )
+1.52	1189534218	780817648	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:[ab]+[ab]{3,23},){2}|^a)(?:\p{Greek}{3,23}\p{Greek}\p{Lu}{2,5}){2}x\p{Greek}{0,12}\p{Greek}?x
+1.97	894433402	454095523	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:[^x]{1,13} \p{N}*x){1,3}|^a).* [a-m]{2,22}
+2.30	593769770	257748763	0	ended sel1-collapse	selected	utf8	(?:a{3,15}|^a)[^x]?[a-m]{1,21},
+1.17	3048855892	2608965556	0	ended sel1-collapse	collapsed-prefilter	utf8	^\p{L}\w{2,9} (?:\w{2,14}(?:\S{0,3}x\p{Lu}+){1,3}x){1,3}|(?:\p{Greek}{1,21} ){2} 
+4.12	6024971722	1462990991	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:[^x]*|^a)\p{L} 
+1.32	2754912899	2087380623	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x).{0,12},(?:(?:\p{N}{1,8},)+x(?:[ab]{0,12}){2,6}){2}(?:\p{Greek}(?:\p{N}{2,9}x[ab]+x[ab]{1,21},){2,6}){2}x\p{N}
+1.11	8673651474	7834332961	0	ended sel1-collapse	size-cap-retry	utf8	^\d+|\p{L}{2,5}x.a
+1.29	2799169126	2178256199	0	ended sel1-collapse	overflowed-dfa	utf8	(?:^|\s).{1,21},(?:[^x]{2,9},(?:\p{Greek}{1,21}){2,6},\p{Lu}+x\S){2} (?:(?:[a-m]\p{L},\p{Lu}+)a,(?:\S{2,5},[a-m]{1,8}){2} [a-m]){2,6}x\p{L}
+1.68	747797297	443885869	1	-	selected	utf8	(?:\p{Greek}{1,8}|^a)a\p{Lu}x
+1.05	8143082497	7727231034	0	ended sel1-collapse	size-cap-retry	utf8	^[^x]{1,13}[ab]x\S |\p{Lu} (?:\p{L}){1,3}[ab]{1,8}x
+1.71	285922824	167416784	1	-	selected	utf8	(?:^|x)(?:\p{Lu}*x) 
+1.67	495975133	296223625	1	-	selected	utf8	(?:.|^a)a{0,12}\p{N}+[ab]x
+2.89	19693245268	6814000638	0	ended decline-dfa-size	size-cap-retry	utf8	(?:^|\s)(?:[ab]\p{N}){1,3},(?:\p{Greek}{2,14}.\d{1,13}){1,3}x\w?x
+1.13	3835870930	3407750968	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:[ab]+,){1,3}|^a)(?:(?:\w+ \p{Greek}*,[ab] ){2,6})\p{L}(?:(?:\p{Lu}*,[ab]{1,4} \w\p{Greek}{1,34} )+x(?:.{3,6}x\d{1,21} ){1,3}x)+(?:(?:[ab]{0,33}xa{1,4})+,a+\p{N}+(?:\S{2,22} \d+,){2}x)+,
+1.32	2871494681	2173672573	0	ended sel1-collapse	overflowed-dfa	utf8	(?:(?:.x\p{N}{1,8}xa,\p{N})+|^a)(?:(?:.{2,14}.{1,21} )+,[^x]{1,13},(?:\p{N}{1,21} ){1,3}){2}\p{Greek}? \S+ . 
+4.13	7144424286	1729013482	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:^|x)(?:a?\S+x\p{Lu} (?:\w){2,6} ){2,6}
+1.15	3339924224	2915896531	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|\s)\p{L}{0,3}x(?:\w,)+x\p{N}*(?:a+.\p{Lu}{3,36} (?:\d,[ab]{1,21})+,){2},
+1.05	10063883878	9592311909	0	ended sel1-collapse	-	utf8	^(?:(?:\S{0,3},\p{N}){2,6}x\d ),\d{2,5}x\p{L}{2,5},\p{L}?,|\p{Greek}{3,6} \w,(?:\p{Greek}{3,23}x[ab](?:a+){2,6},[a-m]{2,22} ){2,6}x.{1,34},
+3.95	2436247734	616876995	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:\p{N}|^a)[ab]{3,6}\p{Greek},(?:(?:\p{Greek} a{1,34}\w,) ){1,3}.{0,3}
+1.07	12661710632	11818531341	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|\s)a{1,13}(?:\p{Greek}{2,14}x\dx\p{N}{0,7} ){2,6}
+1.07	8679321983	8088396386	0	ended sel1-collapse	size-cap-retry	utf8	(?:.|^a)\wx(?:(?:\p{Greek}{3,23}[ab]+ ) \p{N}){1,3} 
+1.04	11399467328	10925443818	0	ended sel1-collapse	-	utf8	^[^x]x(?:[^x]{0,12})+(?:\p{N} \p{L}?[ab]{1,21} \p{Greek}* ){2,6}|[a-m]{3,6}
+1.59	1211947560	761429279	1	-	selected	utf8	^\w|(?:a{2,22}){2}x[^x]+\p{Lu}{1,8}(?:(?:a{2,5} ){2,6} \d* ){2},
+1.14	4002284297	3519069605	0	ended sel1-collapse	-	utf8	^\p{Lu}+x\S{1,4}\S*x.x|\p{L}{1,4}[a-m]{0,12}x\p{L}.{2,9}
+5.06	3705272311	731727641	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:^|\s)\p{Lu}{3,6}x[a-m]{1,34}
+1.20	3278661706	2737556464	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)(?:\p{N}{3,6}[^x])+,\p{L}{0,33},[ab]{3,36}\d 
+1.90	67522382	35472739	1	-	selected	utf8	(?:^|x)a?,
+1.16	4190824118	3628220940	0	ended sel1-collapse	-	utf8	(?:(?:\p{L},\p{Lu}+ ){1,3}|^a)(?:\S+,(?:a[a-m]){2,6}(?:\p{Greek}?axa\p{Lu}{2,9}){2,6},(?:[a-m]+ ){1,3} )+(?:(?:\w{1,8}[^x]{2,9},){2})
+1.11	8044046128	7242216531	0	ended sel1-collapse	size-cap-retry	utf8	(?:(?:a{2,14} \p{L}+ ){1,3}|^a)(?:\p{N},(?:.\p{Greek}*[a-m]*x){2,6} )\w+
+1.38	1721813748	1248955284	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:\w{2,22},\p{N},\d{1,13} ){2}|^a).{1,13}(?:(?:\p{N}*\w{1,21} \p{Greek}{1,21}){2,6}){2},[a-m]{2,9},.
+1.48	1421333312	958067468	0	ended sel1-collapse	overflowed-dfa	utf8	^(?:(?:\p{N}?x[a-m]*,[ab]{1,4}\p{Lu}{1,13}){2}(?:\p{N}x[^x]+x[a-m]+)+(?:\S+x\p{N}* \w ){2} \wx){2}a{3,10}x\d*,|\S{2,14},
+1.05	14400664773	13706358726	0	ended sel1-collapse	size-cap-retry	utf8	(?:(?:[ab]* [ab]{1,13}x){2}|^a)(?:\p{Greek}{3,6},(?:\p{L}+){2}\p{Lu}\w{1,8} )\p{Greek}*
+1.34	2277446356	1696038108	0	ended sel1-collapse	overflowed-dfa	utf8	(?:^|x).{1,34} \w*(?:(?:\p{Greek}x){2},\d+\p{L}x\S){2}(?:(?:\p{Greek}{1,21} \S*x){1,3} ){2,6}
+1.11	8675887686	7828683667	0	ended sel1-collapse	collapsed-prefilter	utf8	^[a-m]{1,34},|(?:(?:\S{1,8}.{0,7},){2,6},(?:.{3,23}){2,6}\p{Lu}+\p{Lu}{1,21}){2,6}[ab][ab]x
+1.43	2031207167	1418115416	0	ended sel1-collapse	overflowed-dfa	utf8	^\p{N}{2,5}x(?:\p{Lu}*x\p{L},\p{L}x)+.x|\p{L} (?:(?:\p{Lu}{1,34},[^x]+\S*,.+ ){2} (?:\S+){2,6}x\p{Lu}x){2} 
+1.04	11014545754	10584265438	0	ended sel1-collapse	-	utf8	(?:^|x)(?:\p{Lu}+[ab]\S){2}(?:\S[^x]+(?:\p{Lu}{3,23}\p{Lu}{1,4},.{2,35}[^x]{1,34} ),) (?:\w+){1,3} 
+1.73	842297701	487500772	1	-	selected	utf8	(?:^|x)(?:(?:ax)x[^x]x\p{N}(?:[ab]{1,4},\d){2,6}){2},
+1.35	15949652	11785690	1	-	selected	utf8	(?:^|x)\w 
+1.99	283416297	142168342	1	-	selected	utf8	^(?:a){2}a[a-m]. |\p{Lu}
+1.75	99765564	56994482	1	-	selected	utf8	(?:^|x)\p{Greek}
+1.68	54214112	32213837	1	-	selected	utf8	(?:^|x)[a-m]{1,34}[a-m]
+1.09	6978118013	6415555061	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|\s)\w+,\S{3,6} (?:\p{Greek}{2,35}){2}
+3.80	3133659977	823897004	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:\w{2,22}|^a)(?:(?:\p{Lu}x[ab]+x\p{Greek}*\dx)+\p{Lu} )+
+1.76	955269507	544173582	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)a+ \S{1,34}\p{N}{0,20}\w,
+1.20	34540268	28767212	1	-	selected	utf8	(?:^|\s)[^x]+
+1.71	71274018	41567728	1	-	selected	utf8	(?:[^x]*|^a)[ab]{0,20},\S
+2.86	570161586	199292572	1	-	selected	utf8	^(?:a(?:axa{3,10},.x\S){1,3},\p{Greek}+.+,)+(?:\d (?:.+[a-m]x) ) |[ab]x
+4.12	5515316965	1337678234	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:[a-m]{1,34}|^a)\p{L}
+1.07	3153161496	2951342101	0	ended sel1-collapse	overflowed-dfa	utf8	^(?:(?:\p{N},)\w{2,14} \p{Lu}(?:\p{Lu}{0,20}[^x]{2,22}.+){2},){1,3},(?:(?:\S{1,4} [a-m]x\p{N}{3,6} ){2,6})(?:(?:[a-m]*x\p{Greek}a{1,4} [^x]{3,10}x){2,6}x(?:\p{N}{2,9}x[^x]x){2}x){2}|\w{0,20},(?:(?:[ab]*,\p{Lu}{1,13}x),\p{L}{1,21}x(?:.{2,22}x[a-m]{1,4}[ab]+x){2,6}(?:a+\p{N}*,\d? .+,) )+,
+3.90	1953933570	500842625	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:\p{Greek}{1,21}|^a)a\w{1,4}x
+4.01	2654296036	661219307	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:[ab]{1,4}|^a)\d{1,4} a{3,36}x\p{Greek}{1,21} 
+1.06	12568248528	11909887081	0	ended sel1-collapse	-	utf8	(?:^|x)[a-m]{3,6} (?:[a-m]{3,36}(?:\p{L} [^x]\p{N}x\p{N}{2,9},){2,6}\w,(?:\p{N}+a+ \p{Lu}{2,14}xa{1,34},){2}x){2}x
+1.10	43933784	40030951	1	-	selected	utf8	^\d |[ab]{1,21}x
+4.39	9158771838	2084121219	0	ended decline-dfa-size	selected	utf8	(?:(?:.,\d{3,15}x)|^a)\S\p{L}\p{Lu}+x
+1.30	2890736663	2215777140	0	ended sel1-collapse	collapsed-prefilter	utf8	^(?:\d,){1,3}x(?:(?:[ab]+\p{N}{3,36} )+x(?:\w+[ab] ){1,3}(?:\p{N}*,){2}x(?:\S{3,15}a{1,34}))+x.x\w,|\p{N}+x[ab](?:(?:\w{1,8},),\p{N}{1,21}x)+
+2.05	141758047	69229755	1	-	selected	utf8	(?:^|x)\p{Greek}+,
+1.36	1737412132	1275378051	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:\p{Lu}{0,20})|^a)\d \p{Greek}?,\w+(?:(?:.+[a-m]*[a-m]+x)+ \p{Lu},.{1,34}){1,3},
+1.01	29621813836	29436341290	0	ended sel1-collapse	-	utf8	(?:[^x]|^a)(?:(?:[ab]*\p{N}?,\p{Lu})(?:[ab]*x\p{N}{0,7}[a-m]*\p{Greek}{1,34}x){1,3}(?:\p{L}+x\w[a-m][^x]x)x){2,6}x\p{L}{1,21},\p{Lu}{1,8}x[a-m]{1,21},
+1.13	3758017139	3335232331	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|x)\w{3,6}(?:\p{N}{2,9}x\p{L}+\Sa+x)+ 
+1.79	178553486	99594091	1	-	selected	utf8	(?:.|^a)\d (?:(?:\d,){2,6}){2,6}
+2.04	980654730	480264170	0	ended sel1-collapse	selected	utf8	(?:^|x)a\S{1,34}(?:\w{3,6}x)x
+1.41	129666361	91755625	1	-	selected	utf8	(?:(?:a+x\d+){2,6}|^a)\p{Greek},[ab]
+1.18	3825104262	3238812965	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)[a-m]xa*\p{L}{1,8}x(?:\p{N}+\S{3,36}[ab],\p{Lu}{3,15} ){2,6} 
+1.47	1564522551	1062938567	0	ended sel1-collapse	collapsed-prefilter	utf8	^\w{0,3}\w,\p{Greek}{1,34} \S+x|(?:[ab] (?:\S{0,7}\p{N}){2,6} ){1,3},
+1.66	756776433	456001928	1	-	selected	utf8	(?:.*|^a)(?:[a-m]{3,36}x(?:\Sx){2},)(?:[a-m]x[a-m]+,){2,6}\p{N},
+3.84	44353057	11563540	1	-	selected	utf8	(?:^|x)[a-m]x
+1.55	452972033	291480750	1	-	selected	utf8	^a+|\S{1,4} \p{N}+ 
+1.18	3175629084	2699242871	0	ended sel1-collapse	collapsed-prefilter	utf8	^\w|\p{Lu}{3,6}ax\S(?:\S*x(?:.{0,20},\p{L}x\p{Lu}[ab]{2,35})+,)+ 
+2.13	343894734	161671403	1	-	selected	utf8	^\w \p{N}+|\p{Greek}+ 
+1.06	12580682813	11907503073	0	ended sel1-collapse	-	utf8	(?:[^x]+|^a)(?:(?:\p{Lu}x\S,)+(?:.\w{1,8}\p{Greek}{1,34} )+,(?:a \p{L}+,[ab]*\p{Greek}+,){2},(?:[a-m]+ ){1,3}x){2,6} .{1,21}\S{1,21} 
+1.73	324299572	187384557	1	-	selected	utf8	(?:^|x)a+x.{2,35}x
+1.38	1531522207	1108750655	0	ended sel1-collapse	selected	utf8	^\w \S{2,35},|\p{L},
+1.20	2933680495	2452810101	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|\s)(?:(?:\S+,.,[a-m]{2,9},[^x] ){1,3}(?:a{1,34}[a-m]+x){1,3} \p{Greek}{2,5},\p{Lu}{1,13} ){2,6}x(?:(?:a,){2,6})+\p{N}{0,12}
+1.04	15593716362	14968398691	0	ended sel1-collapse	-	utf8	^\p{N}*,\p{L}?x|\S{3,6},(?:(?:\S{3,6}x\w+ \w{1,8})+.x)+,(?:a{2,9}[^x])+x\p{L}{0,33} 
+1.18	3910203544	3321152038	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)(?:\p{Lu}(?:\p{N}{0,33}xa{0,7}[ab]\p{L}+ )+){2}[a-m]+x(?:[ab] ){1,3},.{1,13}
+2.93	11101860786	3789158069	0	ended decline-dfa-size	size-cap-retry	utf8	^[ab]{2,9}(?:[ab]+[^x] ){2,6}x.*x[ab]{1,34}|\p{Lu}{0,20}x\d{1,34} 
+2.95	17867138945	6061336691	0	ended decline-dfa-size	size-cap-retry	utf8	(?:^|x)\p{N}{0,20} [a-m]{3,10},\p{Lu}+
+4.13	2467077507	597497574	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:^|\s)ax\p{Greek}\p{N}{0,3}\S,
+1.10	5108472089	4649599663	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|\s)(?:(?:[^x]{2,5},.{1,4}[^x]+\p{Greek}+ ) \p{L} (?:[ab]{2,35}x){2} )+,\p{Lu}x[ab]{0,3}[a-m]{1,34}x
+2.81	11435798400	4069620273	0	ended decline-dfa-size	size-cap-retry	utf8	(?:\p{L}|^a)a{1,13}\p{Greek}{0,33}
+1.04	17716613060	17053068729	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|\s)a \p{L}{2,5}(?:[a-m]{1,8}x){2},
+1.08	5778140788	5334572478	0	ended sel1-collapse	size-cap-retry	utf8	(?:\w{1,4}|^a).{2,14}\w{0,7}.\p{Lu},
+1.06	11053853921	10477194997	0	ended sel1-collapse	-	utf8	^. (?:\p{N}{3,23} (?:\p{N} ){2,6} a){2,6}x(?:.{3,36}[ab]+\p{L}x\p{Lu}+)\S |\w
+1.04	15539198590	14992218973	0	ended sel1-collapse	-	utf8	^\w{2,35}(?:[a-m]{0,33}){2,6}(?:(?:.{2,35} \d{3,15}[a-m]+,.x)+ ){1,3}(?:a{1,13}\S{1,4}\S+(?:[^x] \wx\p{L} )+x){2} |\p{L}{0,7}\p{Greek}* \p{N}x
+1.10	1778154435	1619316035	0	ended sel1-collapse	overflowed-dfa	utf8	^(?:(?:a{1,8}x)(?:[^x]*\p{L}{1,34} ){1,3}){2,6}(?:(?:\S*x){2,6} ){2,6}\p{L}{1,8}x|\p{Lu}x
+2.24	611159937	273401952	0	ended sel1-collapse	selected	utf8	(?:^|x)[a-m]*.{2,9},
+2.62	8886506734	3391995736	0	ended decline-dfa-size	size-cap-retry	utf8	^\p{N}{1,21}x[ab]* [ab]*(?:(?:[ab] ){2,6},\w+x\d,a{2,5})+x|\p{N}*\d{0,7}
+1.16	4371084417	3759128198	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:[ab]{2,22}\p{Lu}{2,22})|^a)(?:\S{1,21}[a-m] \d,(?:\d{2,22},[a-m]{3,36}\p{Lu}{2,9} [^x],){2,6}),(?:(?:\p{L}+\w{3,10}[ab]+,\S*x)+ (?:\d{3,6}a{0,33},\w{3,10}a)){2,6},
+1.25	3451778230	2762501345	0	ended sel1-drop	selected	utf8	(?:^|x)\p{N}x\S?\p{L}+[a-m]+ 
+3.81	5251153281	1378029798	0	ended decline-dfa-size	size-cap-retry	utf8	^(?:(?:\d? [a-m]{2,35},.){2}x\p{Greek}{1,4}\p{N}x.* ){2} |(?:(?:[ab]{1,4}x)+ \S\d{1,34},){1,3}
+1.77	1325824866	747235046	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)\p{L}{1,34}x(?:[a-m] \S* [a-m]{3,36}){1,3}
+1.30	2623948716	2020317949	0	ended sel1-collapse	collapsed-prefilter	utf8	^[ab]{2,9},(?:\d ){2}[a-m]\p{Lu}x|(?:(?:[^x]{0,12},){2,6}x\p{N}{2,35})+ \w 
+1.01	13946710724	13785597709	0	ended sel1-collapse	-	utf8	^\w (?:\p{L}[^x]?,(?:a{0,33},\p{N}+\p{N}{3,23}){2,6} (?:a){1,3} ){2},\p{N}{1,13} \p{L}|a{3,15}
+1.12	6062301358	5414231521	0	ended sel1-collapse	size-cap-retry	utf8	^\p{Lu}{1,34}x|(?:[ab].? ){2}\p{L}
+1.19	31872712	26777580	1	-	selected	utf8	(?:^|x)\w+
+1.22	3768681079	3088134647	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:\p{L}[a-m],\p{N}{1,21} ){2,6}|^a)\p{Lu}{1,34} 
+1.44	210151901	146062274	1	-	selected	utf8	(?:\d|^a)[ab]{0,12},\p{Greek}(?:[ab]{2,5} ){2,6}
+3.56	9133931694	2564928599	0	ended decline-dfa-size	size-cap-retry	utf8	^.\p{Greek},\w{2,14}(?:\p{L}* ){1,3}x|\p{Greek}{1,4} \p{Lu}[a-m]* 
+2.81	10826027817	3851531627	0	ended decline-dfa-size	size-cap-retry	utf8	(?:(?:\p{Lu}{0,20},.?)|^a)[^x]a 
+1.21	69250322	57044065	1	-	selected	utf8	(?:^|\s)[^x]x(?:[a-m]{2,9}x)+x[^x]* 
+4.55	429581613	94506141	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)(?:(?:\w{3,15}x[ab]+[a-m]?a*)+,[a-m],){2},[^x]+
+1.61	1106524403	688632016	0	ended sel1-collapse	collapsed-prefilter	utf8	^\d,[ab]{2,9}|\S? (?:\S+,(?:[^x]x\d*a?x)+,\p{Lu},)x(?:(?:\S{1,4},[ab]{1,8},\S){2,6}[ab]x){2},
+1.53	564229701	368007791	1	-	selected	utf8	(?:(?:[^x]{0,3},)+|^a)a,\p{Greek}\p{Lu}?\d?x
+1.07	2404417300	2254121836	0	ended sel1-collapse	overflowed-dfa	utf8	^\p{N} |(?:(?:[a-m]{3,10}x\p{L}{1,8}x.{1,34}x){2,6} [^x](?:[^x]{1,4} \d[^x]*[ab]{0,33}){2,6}(?:\d,\p{Lu}x\p{Greek} \w){2}){2,6} \S 
+1.63	1371362125	843596398	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)(?:\p{Greek}?x(?:\p{Greek}+,\p{L}{0,33}\p{Lu}?,\p{Greek}{1,21}x)x) 
+1.19	2798502393	2354769055	0	ended sel1-collapse	collapsed-prefilter	utf8	^[ab]{0,33},|.,(?:a{1,8}x[^x]{1,21}x)+x.*(?:(?:\S[^x]+ \p{N} \S{2,9} ){1,3}x\d* [ab]{2,35}x\p{Greek}*x) 
+1.06	6925855357	6555458531	0	ended sel1-collapse	selected	utf8	(?:^|\s)\S{2,22} (?:[a-m]{2,14}x\Sx[a-m]{0,20} )x(?:(?:[a-m]{3,6}x[ab]x\p{L}+ )(?:\d+x)+ \d+x(?:\p{Lu}*){1,3})+\p{Greek}?
+1.67	179731648	107790034	1	-	selected	utf8	(?:^|x)[a-m]*,\S{3,23}
+1.05	9584125332	9109839969	0	ended sel1-collapse	size-cap-retry	utf8	^(?:(?:\p{N}{1,4}\d{1,4}[ab]+\d{2,35},){2,6}x(?:\d+ [ab]x) \dx(?:[^x]+x){2}){2}\w+|(?:\p{N}+,){2,6}x
+1.76	936396009	532221887	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:[ab]{1,8}|^a)\p{Greek}{3,10}\p{Lu}+.{2,9}x
+2.47	93101825	37689212	1	-	selected	utf8	(?:^|\s)\w \d{3,15}\w*,a
+1.05	3918226324	3745338763	0	ended sel1-collapse	collapsed-prefilter	utf8	^\w{1,34}(?:\p{N}*,)(?:(?:\p{Greek}{1,13} \p{N}{2,22}[^x]{1,34},)+(?:\p{Greek}{1,4}\S,)[a-m]{2,14},){2,6}|(?:\p{Greek}{0,20},(?:\p{N},a*x.+)x\p{Greek}*.)+,\p{Lu}{1,13}x[ab]x
+1.71	116486886	68210012	1	-	selected	utf8	(?:^|x)[^x]{1,8}[ab]+ 
+1.05	12608356730	12002223645	0	ended sel1-collapse	-	utf8	(?:.?|^a)\p{N}{2,22} (?:(?:[^x] [ab]+)x\p{Greek}(?:.+\p{N}\w,[a-m]{1,4}){2},\p{Greek} ){1,3} (?:(?:\p{Greek}{1,34}x.){2,6},\p{Lu}* \w{2,9})+\p{N}+ 
+1.34	3046235065	2275760774	0	ended sel1-collapse	overflowed-dfa	utf8	^(?:\wx(?:\wx) (?:\p{Greek}*,\p{Lu}+x\p{Lu}{2,22}){2},){1,3}\w+(?:a*x\p{N}{3,36}[^x],)+x|(?:\p{L}x(?:.{1,13}x[^x]*x)){1,3} (?:[ab]?(?:\d,\p{N}?x[ab]? ){2}[ab]){2}x(?:(?:[ab]{2,5},\p{L}{2,5}.{3,15}[ab] )(?:a*,[ab]+){2,6} \d) 
+1.03	19923934834	19304299818	0	ended sel1-collapse	-	utf8	^(?:[^x]+\p{Lu}{1,34}x\Sxa{0,20}){2}x(?:(?:\p{Greek},\p{L}*){2}x(?:\p{N}\p{Lu}*a{1,4})+x[^x]){2}(?:[a-m]{0,3},(?:\p{Lu}{1,4},){2,6}.{1,34}){1,3},|\S{2,35},
+1.08	6583090487	6079359496	0	ended sel1-collapse	size-cap-retry	utf8	(?:[a-m]|^a)\S\p{L}{0,20},\d{2,5}x.*
+1.23	2409729665	1962979186	0	ended sel1-collapse	collapsed-prefilter	utf8	^[^x]{1,34}[ab]\p{N}{1,4}|[ab]{3,6}(?:(?:a{3,10} ),(?:[ab]x\d{3,6}\p{N}?,)+(?:a+a{3,36}x){1,3}){1,3},(?:[ab]{1,13}(?:\p{L}?.+ ){1,3}x[a-m]+){2,6}
+1.22	2076824324	1700569673	0	ended sel1-collapse	selected	utf8	(?:^|x)(?:\d{3,6}\w (?:\p{Lu}\S\w+\d{1,21})x\w{1,13})+ [ab],
+2.91	11871790328	4073434741	0	ended decline-dfa-size	size-cap-retry	utf8	(?:(?:[a-m]{0,12}x){2}|^a)(?:\S (?:a{1,4},[^x] \p{L}){2},) \S{3,15},
+1.20	46327843	38556688	1	-	selected	utf8	(?:^|\s)[^x]{0,3}
+1.53	183952207	120316821	1	-	selected	utf8	(?:\w{1,13}|^a).{0,33}
+5.10	9565633568	1877302862	0	ended decline-dfa-size	selected	utf8	(?:^|x)\p{N},[^x]{0,20}\d
+2.85	8174650008	2871302816	0	ended decline-dfa-size	size-cap-retry	utf8	^.*x[^x]{3,6},.{1,4}|\S?,[a-m]+x(?:[a-m] (?:\p{Lu}*x)+,\p{Greek}{2,5} )+x[ab]x
+2.70	34138693	12623968	1	-	selected	utf8	(?:^|\s)\w
+1.40	1793298937	1277750558	0	ended sel1-collapse	collapsed-prefilter	utf8	^(?:\dx(?:[a-m]+){2}x(?:\S{2,22},\S,[a-m]\w+){1,3}),(?:.[ab]+)+(?:[a-m]{1,8} (?:\p{N}{2,14})+(?:\S{0,3} [^x]+x),\p{Greek}+){2}|\d+
+2.16	627789612	291169788	1	-	selected	utf8	(?:(?:[ab],[^x]){2}|^a)[^x]{2,14} 
+1.65	154542852	93593555	1	-	selected	utf8	(?:^|x)[^x]{2,22}x
+1.49	1581761554	1059981766	0	ended sel1-collapse	collapsed-prefilter	utf8	^\d*x\d\p{N}|[ab][^x]{0,12}(?:[^x]{2,35},){2,6}(?:a*x\p{N}){1,3}x
+1.05	2577196721	2465841137	0	ended sel1-collapse	overflowed-dfa	utf8	(?:(?:\w?,\p{Lu}{1,34}x\p{L} [a-m]{3,15})+|^a)(?:(?:\p{Greek}x.{1,13}){2})+ (?:\p{Lu}(?:[ab]+ [a-m]x)+x(?:\p{Greek}{3,36},\p{Lu}{3,15}\p{N}{2,9},){2,6}x[^x]{3,10} ){2,6}x[ab]?.+x
+1.66	1630869222	985205929	0	ended sel1-collapse	overflowed-dfa	utf8	(?:^|x)\w?(?:[^x](?:\S*)+[^x]{1,13}x\p{Greek}{0,3}x)+x\S+ (?:(?:\p{L}+\p{Greek}*[^x]+,\d+){1,3},\p{N}{1,34}x[a-m]{2,22})+x
+1.08	1782950133	1643581183	0	ended sel1-collapse	overflowed-dfa	utf8	^\p{Greek}{3,23}[^x]+\p{Greek}{2,14}x(?:\p{Lu}{2,22}x\d+(?:\p{Lu}{2,22}x\S?) [^x]{0,20}x){2,6},|(?:.(?:[^x]+,\d{1,4},\w \p{L}{2,22}){1,3},){1,3},
+1.23	3043460945	2480674472	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)(?:(?:\p{Greek}{1,8}\p{Greek},){1,3}\w{2,35},)+,a (?:\p{Greek}{1,13},[^x]+ [ab],\d{2,22},)(?:\p{Lu}+ (?:\p{N}{0,33}x){2}\dx){2}
+1.05	2195027763	2089247264	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|\s)(?:(?:\p{N}{2,35},){2,6}a \p{L}+){2,6}[ab]{1,13}x
+1.56	1170028603	748315241	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|\s)(?:\p{L}+\S{0,3},(?:\p{Greek}x),){2,6}(?:(?:a+x[ab]{1,4}){2,6}){2,6}x
+1.03	17736161600	17199731630	0	ended sel1-collapse	-	utf8	^\S{2,35}x(?:a(?:\p{N},ax\S?){1,3}x\p{N}*){2}|\p{L},\p{L}{0,7}x\p{N}{1,34}
+1.08	14954988207	13901927367	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|\s)\p{L}{0,12}x
+1.04	10433609534	9992550018	0	ended sel1-collapse	-	utf8	^\w{1,34} [a-m]*x|. (?:(?:[a-m]+\p{Greek}{0,20} \p{L}{0,3}x)) \p{N}* (?:.+ \d{3,10}(?:[^x]{1,34}x\p{N}{3,6}.,\p{N})),
+1.61	1667147467	1036439192	0	ended sel1-collapse	overflowed-dfa	utf8	(?:^|\s)(?:.+(?:[a-m]{2,35}[^x]?.){2} a{0,12}){2,6}\p{L}{1,34},\p{Greek}?[ab]*
+1.73	123979114	71579684	1	-	selected	utf8	(?:^|\s)\w. a
+1.58	1250665522	789740929	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x).{1,21}\p{Greek}+(?:(?:[a-m].*\p{L}?\p{N}? ){2},(?:[a-m]{0,12} \w{1,34}){2} )\d{1,8}
+2.32	781598222	337102467	0	ended sel1-collapse	selected	utf8	(?:^|x)\d.{0,33},
+1.35	282509620	208605941	1	-	selected	utf8	(?:[ab]{3,6}|^a)(?:.),\d{2,14} (?:[ab] ){1,3} (?:[^x]{1,4}x){2,6}x
+1.09	4824877220	4438512049	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|x)(?:\p{N}{3,6}x){1,3}[a-m],.{3,15} 
+1.18	45701702	38674958	1	-	selected	utf8	(?:^|x)\wx\d{3,36}
+1.44	186484781	129935739	1	-	selected	utf8	^[^x]{0,3}\d{2,22}[^x]?|.{0,20}x
+1.07	2331921835	2171681954	0	ended sel1-collapse	overflowed-dfa	utf8	^\S{0,20}(?:\p{L}x){1,3}x(?:[a-m]*,){2,6},\p{L}?x|(?:(?:\d{1,21}[a-m]{1,13}\w{0,7}x\p{L}{1,34}){2,6},(?:\w+,[a-m]\S{1,34} ){2} \p{N}{3,36} ){2,6} (?:\p{Lu}?[a-m]?x(?:a+){2,6}.)+\p{Lu}{1,8}
+1.85	1656450477	897661999	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:\w\p{L}{0,20}x){1,3}|^a)\w+x(?:\S{3,6},){1,3} [ab]{3,6}
+1.62	1422504805	875938280	0	ended sel1-drop	selected	utf8	(?:\p{L}+|^a)[a-m]*
+1.18	2864289453	2420994896	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:\p{Lu}{1,4},\p{Greek}{1,8}\p{L} .{0,12}){2}|^a)\w+(?:[ab],)+
+1.22	2994926011	2458992281	0	ended sel1-collapse	collapsed-prefilter	utf8	^(?:a(?:[ab],){2}x\wx.,){1,3},|\p{L}(?:\p{N}{2,9} [a-m]?(?:[^x]{0,20},[a-m]x[a-m]{3,10}.){2,6} [^x]*x){1,3},[ab]{0,7}x\S{0,12}
+1.87	1357640644	724828468	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:\d{0,20}|^a)\p{L}{2,35},
+1.04	10390261626	10004829224	0	ended sel1-collapse	size-cap-retry	utf8	^\Sx|(?:\p{Greek}+,){2,6}x.{3,23}\p{L} \w
+1.45	228809550	157896296	1	-	selected	utf8	(?:(?:\p{Greek}x){2}|^a).+ 
+3.51	8561567284	2441856972	0	ended decline-dfa-size	size-cap-retry	utf8	^(?:(?:\p{Greek}+)[a-m]*,a[^x]? ),(?:.*,)+,\S \p{L}{1,4}x|. 
+1.04	11139600633	10755607498	0	ended sel1-collapse	size-cap-retry	utf8	^\p{Lu}{2,9} (?:(?:\S\w?,) [a-m]{1,4}a{0,33}[a-m],)+,|\d{0,33},[^x]{1,8}x\p{L}+,a*,
+1.05	11178836091	10617229282	0	ended sel1-collapse	-	utf8	^\d{3,23}\d?x\p{L} \p{Lu}{2,9}x|(?:(?:\Sx\w,\p{Lu}+[ab]{1,4}){2} (?:\d*\p{Lu}{1,34},)+x\S){2}(?:(?:a+ \S+x\S{1,34}),){1,3}x[^x]\p{Lu}{2,9} 
+1.68	1326477767	790748158	0	ended sel1-collapse	collapsed-prefilter	utf8	^\p{Greek}{2,5} |(?:\w\p{Lu}{2,35}){1,3}[^x]{1,34}[ab]?x
+1.85	726969994	392415067	1	-	selected	utf8	(?:^|x)a{1,13} (?:\p{Greek}?) \p{Greek}{1,4} \p{Lu},
+2.37	12293432450	5196357657	0	ended decline-dfa-size	size-cap-retry	utf8	(?:^|x)\p{Greek}{1,4},\d* [ab](?:\dx(?:\d{2,35} .{1,8},\p{Greek}{3,36} )\p{N}x)+x
+1.65	524375592	318387749	1	-	selected	utf8	(?:[ab]|^a)(?:\d{0,20}(?:a .? ){1,3}){1,3} \p{Greek} 
+1.76	92513951	52427090	1	-	selected	utf8	(?:^|\s)\S+[ab]{3,15} 
+1.66	943108130	566824383	0	ended sel1-collapse	selected	utf8	^(?:\p{L}[a-m]{3,23} )|a{1,34}[^x]\w{2,22},[a-m]{2,14} 
+1.41	535277815	379551592	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)\d*\w{1,34}x(?:\p{L}{0,33},\w+){2,6} .
+1.75	122867571	70145432	1	-	selected	utf8	(?:^|x)(?:[^x] ax\d?x[ab])+ a{1,34},\d* 
+1.20	3193003881	2656636758	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:\S{3,10}|^a)(?:[ab]{3,6}\p{Lu}{1,8}(?:\p{Lu}{0,20},){1,3})\p{L}+,(?:\d{0,3}.{0,3}xax){2},.{1,21}
+1.71	377734939	220975520	1	-	selected	utf8	^(?:(?:\d{1,13} ax)x[a-m]{1,21}x)+,\w{1,13},|\p{N},a?
+2.42	849942479	350867686	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x).(?:(?:.?x)+x(?:\p{Greek}{1,34},\S{3,6}.{0,33} ){1,3} \w*,)x.
+1.62	277327240	171696963	1	-	selected	utf8	(?:[^x]*|^a)[ab]*x\p{Lu}?
+1.09	9542511723	8784486086	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|x)\w,\S+ (?:\p{N}{3,15} ){1,3}
+2.82	15318657789	5423696011	0	ended decline-dfa-size	size-cap-retry	utf8	(?:^|\s)(?:\p{N}x(?:\p{N}+)+x){1,3},(?:\p{Lu} ){2,6} \p{Greek}+ 
+1.37	1960680541	1432169408	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:a|^a)[ab]?x(?:\p{Lu}+ )(?:(?:[^x]{0,20} \d\w{1,13}){1,3}x\w*,\p{Greek}{0,20}){2,6} 
+1.13	34532761	30593737	1	-	selected	utf8	(?:^|x)(?:\w+ )+
+1.15	3546870490	3078447061	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)(?:\p{N}\p{Lu}{1,34},a{0,7}(?:\S+[a-m])){1,3},(?:(?:[^x]+,)+) \p{L} 
+1.05	17163800396	16384987544	0	ended sel1-collapse	-	utf8	(?:^|\s)(?:(?:[ab]{0,20}x)+(?:\p{L}\p{Lu}+\p{L}{1,34}x)+)(?:\Sa{1,21} ){2} \p{Lu}+x(?:(?:\w+ \p{N}*xa{1,34})+ .+\S(?:\d{1,34}){1,3})
+1.39	2515341590	1815464917	0	ended sel1-collapse	overflowed-dfa	utf8	(?:^|\s)\p{Greek},(?:a? [^x]+x\p{N}{0,12} (?:[^x]{2,14}\S.{1,13}x){1,3} )+ \p{L}{3,36}\p{N}+
+1.10	6279535567	5724048265	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:a|^a)(?:(?:.+){2,6}x.,\p{N}{0,3}(?:\dx\p{Lu}{1,13}\S{0,3}){1,3},){2}x
+1.26	2559658052	2027242605	0	ended sel1-collapse	collapsed-prefilter	utf8	^(?:\p{Lu},){2,6}a{2,9}.{1,13},\p{Greek}*|(?:\p{Lu}{3,23} (?:.{3,23}\S+)+){1,3} 
+1.52	1333972180	875558300	0	ended sel1-collapse	overflowed-dfa	utf8	^a{1,21}x(?:\S+x(?:[a-m]*,[ab]{0,3}\p{L}{1,4}x[^x]+x)+ ){2}[ab]{1,13}x|a{1,13} \w{3,15}(?:[a-m]{3,15}x),
+1.03	16496358572	16028829296	0	ended sel1-collapse	-	utf8	^(?:(?:\S{1,21} \p{Lu}\p{Lu} )x){2,6}(?:\w{2,35} \p{N}+,){1,3}[^x]+ (?:a{3,23}x)+,|\p{L}+x. 
+1.26	2784024428	2218142986	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:\p{Greek}{2,14}[ab]*){1,3}|^a)(?:(?:[a-m]{1,21}\d){2,6},\p{Greek}+ ){2,6}\p{L}{0,33}x\w{1,21}
+1.42	21105221	14853616	1	-	selected	utf8	^(?:[a-m]{2,14}){2}[a-m],\d+x|\w 
+1.10	6317967410	5763468375	0	ended sel1-collapse	selected	utf8	(?:\p{Lu}|^a).?\p{N}[^x]{1,13}
+1.05	11073575248	10579399667	0	ended sel1-collapse	-	utf8	^(?:[^x]+(?:[^x],)+,[ab]{0,3}[^x]{3,6}){1,3}\w(?:[a-m](?:a \p{Lu}{3,10} \S){2},\p{Lu}{0,12}x)(?:[ab][^x]+,\S*x){2,6},|\S,\p{Lu}{1,13}\d{2,14} \p{Lu}*x
+1.19	36832693	31034369	1	-	selected	utf8	^\S |a{2,22}
+1.30	2611387847	2011137013	0	ended sel1-collapse	overflowed-dfa	utf8	^\S{1,21}(?:\d+[^x]+,(?:.{3,23})+\p{Lu}{2,14}){2,6}(?:\S{2,35},\S(?:[a-m]*),)|\d{1,34}[^x]*xa (?:(?:.* \d{0,7},[^x]){2,6}x[^x] ),
+1.58	1965542605	1245982405	0	ended sel1-collapse	overflowed-dfa	utf8	^\p{N}{0,12}x(?:\w?\p{Lu}*x(?:\d,\p{Lu}x\p{L}{1,8}x\p{L}){1,3})+ |\p{Lu} 
+4.22	7568386589	1792584997	0	ended decline-dfa-size	selected	utf8	(?:^|x)(?:.*,){1,3}x\p{Lu}{0,7},\w+
+1.17	4175666241	3575580663	0	ended sel1-collapse	collapsed-prefilter	utf8	^[ab]*\w{0,7}x|a{0,12},(?:(?:[^x]+x[a-m]{1,21}a+,){1,3} \p{Lu}{1,13},\d\p{L}{0,7}x){1,3} (?:(?:\p{N}{0,12}){2},){2} (?:\p{Greek}+){1,3}
+1.84	1111009513	604722853	0	ended sel1-collapse	declined-nullable	utf8	^\p{Lu}*|(?:\d+,\S*(?:[a-m]+,\p{Greek}*){1,3}\p{L}{2,9}){1,3}x[^x]? 
+1.71	147894248	86318986	1	-	selected	utf8	(?:^|x)(?:[a-m][a-m]{2,5} ){2,6}. 
+1.03	24632009477	23902065207	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|x)[a-m]x\p{L}{1,8}\p{Lu}*
+1.21	2416645329	1989651917	0	ended sel1-collapse	collapsed-prefilter	utf8	^[ab],(?:\p{N}[^x]{1,8} ){1,3},(?:.{0,33})x\p{L}* |(?:(?:[a-m]x[a-m]{1,8},\p{Greek},){2,6},)+,
+1.31	125476108	96058918	1	-	selected	utf8	(?:\p{Greek}|^a)a,
+2.17	857445187	395868804	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:\S{3,36} )|^a)[ab][ab]{0,33}\p{N}{3,15},
+1.76	270186440	153856123	1	-	selected	utf8	(?:^|x)\p{Lu}x
+3.01	21671551283	7211130299	0	ended decline-dfa-size	size-cap-retry	utf8	(?:^|x)(?:(?:[a-m]{1,34}x\S\d+ \p{Greek}* ){2,6}x\p{N}{2,9}){2},
+1.25	2662964628	2133943883	0	ended sel1-collapse	collapsed-prefilter	utf8	^(?:\p{Greek}){2,6},[ab]?(?:\p{Greek}{1,8} )+\S* |\d+x(?:(?:[a-m]+x\d+[ab]{1,13}\p{Lu}*)\w{1,21}\p{Lu}{0,20}x){2,6}x
+1.19	2848333314	2399239301	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)\p{L}+\S{1,34}x\p{L}\S{2,35}
+1.20	4288552303	3572744750	0	ended sel1-collapse	collapsed-prefilter	utf8	^(?:(?:\p{Lu}\d{1,21}){2} ){2,6}(?:(?:[a-m]{0,12}\d,) \p{Greek}{1,8}x){2,6},(?:\p{L}{1,13} \p{Lu}x\w.{0,3},){1,3}\p{Lu}{3,36},|a,\S{2,14}.{1,8} 
+1.09	8735267811	8046686638	0	ended sel1-collapse	size-cap-retry	utf8	^(?:\p{Lu}x[ab] ){1,3}x\d{3,23}ax|[ab]*,\p{N}{0,33}x[ab]{2,22},
+4.85	4158280698	856859503	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:\p{N}{3,6}|^a)\p{N},
+1.57	1111107569	708693591	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:(?:[a-m]x\d [a-m]{1,21}a{1,21} ){2,6}|^a)\p{L}{2,9}\p{Greek}{2,22} [ab]{1,34}x
+1.07	2334103637	2187253832	0	ended sel1-collapse	overflowed-dfa	utf8	^(?:\p{L}{1,8}(?:\p{N}*\p{Lu}{3,10}xa{1,21}x[a-m]{1,4} ){2,6})x(?:\w{1,13}x\w+x\S){2} (?:(?:\p{L}+){1,3}(?:.+ .){2}(?:\p{Greek}){2} ){1,3},|\p{N}*[ab]{2,22},\p{N}{1,34},(?:(?:\p{N}{3,10} \p{L}{2,22}x\p{N}* \w{0,3}x)x\S{1,21}x\p{N}+x){2,6} 
+5.07	2701836187	532407690	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	^\p{Greek}*|.,[a-m] \p{Lu}\S{2,5}x
+3.05	17189162209	5644220894	0	ended decline-dfa-size	size-cap-retry	utf8	(?:^|x)(?:(?:\p{Greek},\p{Greek}{3,23}\d{2,14}){2} \p{Lu}x(?:\p{Greek}x)+\w? ).+,(?:\p{Greek}+ \d{3,6}x){1,3}.+x
+1.89	60151572	31766922	1	-	selected	utf8	(?:^|x)[^x]*x
+1.71	267836968	156763140	1	-	selected	utf8	(?:^|\s)\p{Lu}* 
+1.07	15823709315	14847950148	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|\s)[^x]? (?:\p{N}{0,7}\p{Lu}{3,15}x(?:\p{Lu}),){1,3} 
+1.71	282475113	165305429	1	-	selected	utf8	(?:^|\s)\p{Lu} 
+1.32	3423374019	2584162128	0	ended sel1-collapse	overflowed-dfa	utf8	^(?:(?:\p{L}{0,3}a \p{L}{3,6}x){1,3}x\p{Lu}{2,9}x){2}(?:(?:[a-m]{0,33}\p{Greek},) [^x]*,\p{L}+ (?:\p{Greek}x){1,3}){2,6}x\p{N}*,.+ |(?:\S{2,14}\S{0,12}x\w ){1,3},(?:(?:[^x]+x\p{Lu}+\wx){1,3},(?:[ab]){2,6}a){1,3}x
+1.22	4793042195	3926678477	0	ended sel1-collapse	collapsed-prefilter	utf8	^a{0,3},|\p{Lu}{2,9},(?:[ab]{3,6}\p{Greek}+x(?:\d?x\p{Greek}+\p{Greek}{1,34},){2,6}x\d* ){2,6}(?:\p{Lu} (?:a{1,34})x){1,3}[^x]+
+1.81	81109215	44850909	1	-	selected	utf8	(?:\w*|^a)(?:\S,){2}
+1.01	13608503563	13455712348	0	ended sel1-collapse	-	utf8	(?:^|\s)\p{L}{0,33}x(?:(?:\p{L}{1,21}\p{Greek}{2,9} \p{N}{0,12} \p{Lu}x)+x\p{Lu}{0,33}\p{L}+\d{1,13},){2,6} \p{Greek}{1,21} 
+3.76	2916094432	775837687	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:[a-m]|^a)\p{Greek}{1,34}x
+1.69	122491806	72411313	1	-	selected	utf8	(?:^|x)\d{3,6} [ab]{0,33} 
+1.04	13968085877	13411283815	0	ended sel1-collapse	-	utf8	^\p{Lu}{3,36}(?:(?:[a-m]*){2}){2,6}|(?:\S{1,8}a{1,4}(?:a{1,4}x\w{1,21}){2}(?:\p{N}\p{L}){1,3}){2}[ab]{3,15},(?:\p{L}*){2,6}ax
+1.58	378267188	239423990	1	-	selected	utf8	(?:^|x)(?:a{0,7}){2,6}\w \p{N}
+2.33	5849996847	2512682187	0	lost-match-here drop-anchored; held dropped	size-cap-retry	utf8	(?:[^x]{2,35}|^a)\d \p{Greek} 
+1.06	7624623292	7196007856	0	ended sel1-collapse	size-cap-retry	utf8	(?:\d{1,21}|^a)(?:(?:[^x]\p{Greek}{1,8} \w)+(?:\p{N} \w*\S{2,9}) ){1,3}\p{L}{1,8}
+1.05	11368752224	10837176328	0	ended sel1-collapse	-	utf8	(?:[a-m]+|^a)[a-m]*(?:\d{3,36},\p{N}+x\p{N}{2,9},)+\d{0,12},(?:\d*(?:\p{N}+\p{N}\S[a-m],),\p{N}{1,34}(?:\p{Lu}{1,13}x\S\w \d{3,6}x)+)+
+5.06	3617764217	715068329	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	^[^x]+,|[ab]{2,9},\p{L},
+5.89	2773121521	470944111	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	^\d?(?:\p{N}+(?:\p{N}){1,3} \p{L}?x)|[ab]{0,20}x
+1.15	1220328970	1061870185	0	ended sel1-collapse	overflowed-dfa	utf8	(?:\p{L}{1,13}|^a)(?:(?:[^x]?,),\p{L}+[^x]{1,8}(?:\p{L}+\p{L}{2,35})+){2}(?:\d)x
+1.59	1379019704	864803998	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:\S{1,8}|^a)(?:.{3,6} (?:\p{Greek}{0,12},){1,3},[ab]{2,14} [^x]{0,7}x){2,6} \S{1,8}. 
+1.01	14534901167	14377260135	0	ended sel1-collapse	-	utf8	^(?:\S\p{L}{0,12},){2,6}[ab]{1,13}x[a-m] |\w{1,34}(?:(?:\p{L}{1,21}){2,6}\p{L}{1,21} (?:\p{Greek}{2,14},[ab]{1,4}[ab]{3,10}\d{1,13}){2}(?:\p{Greek}+[a-m])+)+ \d{3,6}
+1.10	9615941714	8732433445	0	ended sel1-collapse	size-cap-retry	utf8	(?:^|\s)(?:\p{Lu}{0,12},(?:\p{Greek}{2,9},)+x(?:\S+,[a-m] )+ . )+,\d+
+1.03	17842671908	17246228314	0	ended sel1-collapse	-	utf8	^[ab][a-m],(?:\d?,(?:[a-m]{2,14}\w{1,8}x[a-m]){2}\p{L} [a-m],){2} (?:[^x](?:\p{Lu}{3,6}x\p{L}* ){2},(?:[a-m]{3,36},[^x]{3,36} \p{Lu}{1,4} )+)x|\S{2,35}\p{Greek}[a-m]{1,13},(?:[ab][^x]{0,33}(?:.*){1,3}(?:.{2,14} \p{Greek})+,){2,6}
+1.12	4490336449	4006803130	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)[a-m]{2,14}x\p{Lu}{0,33}\p{Lu}(?:.+(?:\S*\p{Greek}*,\p{Lu}{1,4} \p{Greek}){1,3},(?:\p{Lu}{1,8}[^x],\w? a{1,4} ){2} ){2}x
+1.80	1400762285	777763003	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:\d?|^a)\p{L}{1,34},\p{N}?\S{1,13}x
+1.40	1900108907	1355973257	0	ended sel1-collapse	collapsed-prefilter	utf8	^(?:(?:[ab]+,\w+ ){2,6} \d ){2,6} .+|a{0,7}(?:(?:\w*){2,6}x(?:[ab]+,)+\p{N}+ (?:[^x]{1,13},){2,6}){2,6},
+1.04	10195128362	9772047754	0	ended sel1-collapse	-	utf8	^..{1,21}x\p{N}{1,21}|\p{Lu}\p{L},[a-m]{1,4}
+1.27	2219458601	1753780606	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:[ab]{1,34}|^a)\p{Lu}{3,36}x\p{Greek}+,a,(?:(?:[ab]{1,34}x\p{Greek}{1,34}x\p{Greek}{1,4},)+[^x]+(?:\S{2,22}x\S ){1,3})x
+2.09	800164734	383171620	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:[a-m]*|^a)a{1,4}\w{3,15} (?:(?:a{0,20}){1,3},\p{Lu}*\p{Lu}{2,9}\p{Greek},){1,3}\d{2,14},
+1.05	10724749493	10196293192	0	ended sel1-collapse	-	utf8	^(?:.){2,6},(?:\p{Lu}{1,34},(?:\w+x\p{L}){2}x){1,3}|(?:\w{3,10}x){2}\p{N}+,
+1.73	114669263	66128610	1	-	selected	utf8	(?:^|\s)\Sa,
+1.57	91663696	58251333	1	-	selected	utf8	(?:^|\s)(?:\d ) (?:[a-m]+x(?:a+xa+x)){2},
+1.92	70599239	36720084	1	-	selected	utf8	(?:^|\s)\d+x\d 
+1.92	954913822	497191284	0	ended sel1-collapse	collapsed-prefilter	utf8	^\S{0,33}x|\p{Greek}{3,23}.{3,23}\p{N}{3,15}\p{Greek},
+1.65	1775170211	1073590334	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|\s)\w,[ab],(?:\p{L}*a \p{Greek}?\p{L}{3,10}){2,6}
+1.97	864391148	439048232	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|\s)\d{2,14}\S?x(?:.{3,36}(?:a*x)+,(?:\p{N},[a-m] .+x) a,) 
+2.07	157705937	76334036	1	-	selected	utf8	(?:^|\s)a\p{Greek} \w{3,6} 
+3.92	29775588695	7604371098	0	ended decline-dfa-size	size-cap-retry	utf8	(?:^|x)\p{Lu}{1,34}\p{N}*,
+1.18	3568975061	3016964538	0	ended sel1-collapse	collapsed-prefilter	utf8	^(?:[^x]{0,3}\S*,\p{N}+(?:\p{N}{0,20}x[^x]{2,5},[ab]{2,22}x\w )+){2}x[ab]{0,3} |\p{N}?,[ab]{2,35}x[ab]+(?:\p{Lu}{2,9},){1,3} 
+1.78	1795143294	1009987280	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)(?:a{2,35} .{3,36}\p{L}{1,34} a+){2}
+1.09	1830735410	1672205163	0	ended sel1-collapse	overflowed-dfa	utf8	(?:^|\s)(?:(?:[^x],){2},\w{2,5}(?:\w{2,5}x\S*\S\p{L}{0,33} ){2},){2,6}(?:\p{Greek}*)+,(?:(?:\p{L}\S{1,34},\p{N}{0,3}){2}(?:[ab]{1,8}[ab]\p{N}{1,8}x\w )+(?:\w\d\S* )){2,6}\p{Greek}{1,4},
+1.83	69577021	38035513	1	-	selected	utf8	(?:^|\s)\S[a-m]+ 
+4.03	5927482416	1470606287	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:[ab]{1,13}|^a)\d+[a-m]\p{L}+,
+2.93	13554630291	4620853799	0	ended decline-dfa-size	size-cap-retry	utf8	(?:^|x)\p{Greek}{1,4}\p{Lu}{1,8},\p{L} 
+1.75	364169516	208661135	1	-	selected	utf8	(?:^|\s)[a-m]?,\p{Lu}\p{Lu}* 
+1.74	571250362	329025814	1	-	selected	utf8	(?:^|x)[a-m]{2,9} (?:\p{Lu}+\p{Lu}x)
+1.17	2956939285	2533327813	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|\s)(?:(?:\p{N}+,[a-m]{2,9} \S{2,22}\p{L}+,)+)+
+1.22	70738659	58077046	1	-	selected	utf8	(?:^|\s)[^x]{1,4}x
+1.05	10982049992	10446942580	0	ended sel1-collapse	-	utf8	^\p{N}*,|(?:\p{Lu},\p{L}+){2,6} \w{1,13}x(?:(?:[a-m]{0,33} \S{2,9} \p{N},){2,6}x.\w* ){1,3}
+1.14	84560137	74365646	1	-	selected	utf8	(?:^|x)(?:.,){2}x
+1.23	63990834	52087229	1	-	selected	utf8	^[^x]x|(?:[a-m]+x[ab]{3,23}x[ab]+)+x
+1.06	11295280864	10613668698	0	ended sel1-collapse	-	utf8	(?:\p{L}{0,33}|^a)(?:(?:\p{Lu}{3,23})\S[ab]+)+
+4.03	9029751407	2240616806	0	ended decline-dfa-size	selected	utf8	(?:^|x)(?:(?:\S [ab]*x\p{Lu},\S+,){2,6},a{2,22})x
+2.41	788432303	327228803	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|x)\p{Greek}{1,13}(?:.{3,23},(?:[ab]{3,23}[ab])+,)+x\S{2,14}\d{2,22}
+1.01	18768519786	18614452410	0	ended sel1-collapse	-	utf8	^(?:\p{L}?,\p{Greek}?){2,6}(?:\w{1,8}) (?:(?:\p{N}*,\p{Lu}{2,22} \p{N},\p{L}{1,34}x){2}(?:\d{1,4})+,(?:[^x]{3,23} )+x){2}x|a{0,7}x(?:\p{L}+ ){2,6} (?:\w \p{N}{3,6}){1,3},
+1.97	853078506	433094758	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|\s)(?:\p{N}{1,4}\d){2,6},[a-m][^x]{0,33}\p{N} 
+4.77	616187161	129060080	0	ended sel1-collapse	collapsed-prefilter	utf8	(?:^|\s)(?:[^x]{3,23}[a-m]{2,22}x[a-m]* .)+(?:\S.{0,12} \wx){2}x.
+1.75	518946357	296555099	1	-	selected	utf8	(?:^|x).?[ab]{2,22} \w{3,6},(?:\dx\p{Lu}?,)x
+1.34	2003665109	1499005047	0	ended sel1-collapse	overflowed-dfa	utf8	(?:(?:[a-m]x\p{L}\d,\S{3,10}){2,6}|^a)a{3,10},(?:\S{1,8}\p{Lu}+\p{N}*[^x]{2,9}){2} (?:\w\p{N}{1,13}(?:.+x){2} )+x
+4.08	2456315013	601884743	1	lost-match-here drop-anchored; held ships	size-cap-retry	utf8	(?:^|\s)\p{Lu}[ab]{1,21}a{1,8}x(?:a,[a-m]+x(?:.,){1,3}.?x){1,3},
+3.75	25721042838	6852045624	0	ended decline-dfa-size	size-cap-retry	utf8	(?:^|x)[a-m]+ \p{Lu}{1,34} 
+1.15	57117911	49654425	1	-	selected	utf8	(?:^|x).?x. 
+1.21	3793850984	3141873882	0	ended sel1-collapse	overflowed-dfa	utf8	^[ab]{0,3}\d{2,22}(?:[a-m]{3,36} (?:\d{1,34}\p{Greek}+)+\p{Lu}.+){2,6}(?:(?:[^x]{1,13},\S{3,36} \p{Greek}{1,13}[a-m],){1,3}x\w\p{L}* ){1,3}|\p{Lu}{0,3}(?:(?:.\d\w,){1,3}(?:\S{2,35}){2},\S*)+ \p{N}{0,12}x.+ 
+1.04	12555544914	12034923970	0	ended sel1-collapse	-	utf8	(?:^|\s)(?:(?:[a-m]+\p{Lu}*xa+xa )+ )(?:\p{L}(?:\p{L} \da\p{N}{2,22} ){2}\p{Lu}{1,8}x)+ \d{1,13} 
+1.09	5436822355	5003358270	0	ended sel1-collapse	size-cap-retry	utf8	^(?:(?:\S*,[ab]?x\S+){1,3} [a-m]{1,4}[ab]{3,36} (?:[a-m]{1,21}x.,\p{Greek}+)+)x|(?:a{1,21}\p{Lu}\S,\S{3,36},) (?:\S{1,34}x)x
+1.72	126601502	73532586	1	-	selected	utf8	(?:^|\s)\S[a-m]{1,21},\d
+1.72	338163957	197011194	1	-	selected	utf8	(?:^|x)\p{N}[^x]x
+1.48	128947422	87358625	1	-	selected	utf8	(?:(?:\d? )|^a).{1,13} 
+2.97	22228986814	7478088770	0	ended decline-dfa-size	size-cap-retry	utf8	(?:^|x)\p{Lu}{3,36},\p{Greek}? 
+2.86	21419487297	7489147648	0	ended decline-dfa-size	size-cap-retry	utf8	(?:\w|^a)(?:\d*x\p{N}{2,14},){2}x
+1.94	104129738	53700618	1	-	selected	byte	(?:^|\s)\w,a{1,4},
+1.75	118183873	67707009	1	-	selected	byte	(?:^|\s)a{0,20}x\w 
+1.00	365943	367681	0	-	-	byte	(?:^|x)[ab]+ (?:\p{N}{1,21})(?:[ab]*\p{N}{3,10},[a-m]+ [a-m]{0,20}x){1,3}x[^x]+
+0.99	362594	364475	0	-	-	byte	(?:\p{N}{3,23}|^a)\p{N}{1,4}(?:.){2,6}
+0.99	366593	368480	0	-	-	byte	^(?:(?:\Sx.x\p{L}?){2,6},){1,3}x|\p{L}+x\p{Greek}{0,12}
+1.00	365906	367667	0	-	-	byte	(?:^|\s)(?:a,(?:\p{L}+,.\p{Lu}{3,10} \d)x(?:\p{N}\w\p{N} [a-m]* )+ (?:[^x]{3,23}[a-m]?\p{Lu})){1,3} 
+1.93	90875985	47094188	1	-	selected	byte	(?:[ab]|^a)(?:\w{2,5}x)+.
+0.99	362508	364390	0	-	-	byte	(?:\p{N}*|^a)(?:(?:[ab]{1,13}\S*x)+[ab]*)+x\p{N}{1,8} [ab]
+0.99	363145	365104	0	-	-	byte	^(?:(?:\p{N}{2,9}\p{Lu}*,[^x]{1,34}x)+){2}|[ab]\d{0,3} [a-m] .+,
+0.99	363821	365658	0	-	-	byte	^[^x]{2,22},|(?:\p{Lu},\w{3,36},(?:\dx\S{0,20},\S{2,35}){2,6}){2,6}\p{Greek}
+0.99	369017	370876	0	-	-	byte	(?:\S{0,20}|^a)(?:\p{N}+){2}x(?:(?:[ab]* .? \p{Greek}+){2,6} \w{3,23}(?:\p{L}){2,6} ){1,3}[a-m]{2,35} 
+1.00	359628	361375	0	-	-	byte	(?:.*|^a)\p{Greek}\p{Greek},
+1.00	372737	374499	0	-	-	byte	^\S [ab]a+,(?:.a{1,4}){2,6}|.*x\p{Lu},(?:\d{1,34} (?:[^x]{1,4}\S{3,15},){2,6}x){2}(?:\Sxa{3,15}(?:\p{Greek}x\d+,){1,3} ){1,3}
+0.99	362602	364463	0	-	-	byte	(?:\p{N}*|^a)(?:(?:\wa+){1,3}a*,(?:\p{Lu}*[^x]{0,3}a+,){2,6} ){1,3},(?:\p{L}\p{N},)+(?:\p{L}*x\p{L}{0,20}(?:\p{Greek} \p{Greek}{1,21},\p{Lu}{1,8}\p{L}?x){1,3} )x\p{Greek}*
+1.00	372208	373998	0	-	-	byte	(?:^|\s)(?:(?:a{2,22}){2,6} (?:\w+,\p{L}{1,8} \d{1,4},){1,3}x\p{Lu}{3,23}x)(?:\p{N}{3,36}x(?:\S \d*\d+x){2}(?:\d .+x\p{N}){1,3} \p{Lu}{3,6},)+,\p{Lu}{2,5}x
+2.91	821467061	282605187	1	lost-match-here match-here-limit; held ships	selected	byte	^\d*,|a{1,8}[^x]+ [^x]{0,12},
+0.99	357892	359771	0	-	-	byte	(?:\p{Greek}{0,3}|^a)\p{N}{3,23}x.*[a-m]
+1.17	67640096	58003983	1	-	selected	byte	(?:(?:\S a,\d{0,3}[^x]{1,4})+|^a)\d 
+0.99	357961	360116	0	-	-	byte	^(?:\p{Greek}+)+ (?:\p{Greek}{2,5},)+x\d,(?:\Sx(?:a{3,10}x\p{Lu}{0,3} \Sx) \w (?:\d [^x]+x){2}x){2,6}x|\w+\w+
+0.99	364554	366436	0	-	-	byte	(?:^|\s)\p{L}*x\p{Greek}{1,13}x\p{Lu}[^x]x
+0.99	362605	364444	0	-	-	byte	(?:[a-m]*|^a)(?:(?:\p{L} [ab]\p{Greek}? \w)+ (?:\p{Lu}) \p{Greek}{0,12} ){2}x\w+
+1.00	364754	366538	0	-	-	byte	^[a-m]{1,21}[a-m]x[ab]|\p{L}{0,3}
+1.95	101709725	52190301	1	-	selected	byte	(?:^|\s)(?:\d+ )+,[^x]{3,10}(?:[ab]*,)+
+1.00	361131	362894	0	-	-	byte	^\p{Lu}{1,34} \S{1,13}(?:(?:[a-m]*[ab]{1,8}[a-m]*){2,6},[^x]?x\S){1,3}(?:\p{Greek}x(?:[^x]{1,13}) [ab](?:\w* [^x]{0,12}x[a-m] ) ){2,6}|[ab]?x\p{Lu}{2,35},\S+,
+0.99	367331	369212	0	-	-	byte	(?:^|\s)\p{N}x(?:[^x]{3,23},){2,6}x(?:\p{Greek}{3,36}) \d+,
+2.55	552589187	216704837	0	ended sel1-collapse	selected	byte	(?:^|x)[^x]{2,35} (?:[a-m]{0,12}[a-m].*x){2,6}
+0.99	365968	367825	0	-	-	byte	(?:^|\s)(?:\p{Lu}{3,36}x.x\p{Lu}+x){2}x\p{L}?(?:(?:\p{N} [a-m]\p{N}+x){2,6}\p{Lu}+[ab]?,)+x\p{Lu}{1,34} 
+0.99	358714	360582	0	-	-	byte	(?:^|x)\p{Greek}(?:(?:[^x]{0,33} \p{Lu}{3,10}a{0,3} )\p{L}{3,23}[^x]x(?:\S){2} ) [a-m]{1,4}
+0.99	361083	362949	0	-	-	byte	(?:\p{Lu}+|^a)(?:(?:[a-m]+,\p{Lu}\w{3,36},){2,6} (?:[^x]{2,35}x\p{Greek}?xa?xa{1,13}x)+x)x
+0.99	364107	365983	0	-	-	byte	(?:(?:.x\p{N}){1,3}|^a)(?:(?:[ab]{1,21}x)+){2}
+1.00	364634	366419	0	-	-	byte	(?:^|\s)\p{L}x\p{L}+,
+0.99	361121	363007	0	-	-	byte	(?:^|x)(?:\p{L}?,(?:\p{Greek}[^x]){2}\S,){1,3}[^x]+ 
+0.99	364548	366445	0	-	-	byte	(?:^|\s)\p{L}(?:(?:\w+x\p{N}{3,36}x),a (?:.){1,3}){2}[ab] 
+1.92	69153923	36065037	1	-	selected	byte	(?:^|\s)\d{1,4} 
+0.99	366733	368731	0	-	-	byte	(?:\d{0,12}|^a)\p{Lu}\p{N}{1,21},(?:[^x](?:\p{L}*,){2,6},\p{N}{3,23},(?:[ab]? \p{L}{1,13},[^x]{3,15}a{1,8}){1,3},){2} 
+0.99	357916	359759	0	-	-	byte	^\p{Greek}x|(?:(?:\S{1,8}x\S+,){2,6}x(?:[a-m]{1,13}\p{Greek} \w+x){1,3}x),a+(?:(?:[ab]+a+x\p{L}?xa* )+){2,6} 
+0.99	369743	371644	0	-	-	byte	(?:^|x)\d{3,23}x(?:(?:[a-m]a{1,4})\p{Lu}? )
+1.00	372216	374079	0	-	-	byte	(?:(?:[a-m]*[ab]*x[ab].{1,4},)|^a)(?:[ab] [a-m]{1,8}\p{Lu}+ (?:\p{Lu},){1,3}){2,6}[ab]+ 
+1.12	45414432	40658716	1	-	selected	byte	(?:^|\s)[^x]{1,4} 
+0.99	371566	373546	0	-	-	byte	(?:^|\s)\d+ [^x](?:(?:a{2,35}\p{L}x\p{L} \d)+,)+x
+0.99	366825	368835	0	-	-	byte	^\w{1,13}x[ab]\p{L}+x\p{N}+|\p{Greek}+,\p{N}?,[^x]+
+1.00	371179	372931	0	-	-	byte	(?:(?:\S{3,23}a{3,6},)+|^a)(?:\p{N}{3,23}(?:[a-m]{3,23}[a-m]* [a-m]{0,7}){2}x(?:\w? ){1,3}){2,6}(?:(?:\S{2,14}x[ab]\w{1,4})xa+){1,3}\p{L}{2,22} 
+0.99	374946	376850	0	-	-	byte	(?:^|\s)\S\S{0,20},\p{L},
+0.99	358748	360592	0	-	-	byte	(?:^|x)\p{Greek}a(?:\dx){1,3}x
+0.99	363214	365092	0	-	-	byte	^(?:(?:\p{N}*)\p{Lu}x),|[^x],(?:.{1,34},)+(?:(?:\S{2,5}x[ab]*x\w.x)+ (?:.\p{L}{2,5}\w+ ){2}){2}(?:\p{Greek}{0,20}ax){2}
+0.99	364074	366047	0	-	-	byte	(?:^|x)(?:[ab]{1,34}\p{Lu} \d{3,23}x\w{0,7}x)x
+0.99	358828	360697	0	-	-	byte	(?:^|x)\p{Greek}+x(?:(?:\p{Lu}+x[^x]+x\wx\p{Greek}{0,3},){2,6},(?:\w{1,21} \p{N} \p{Greek}x\p{N}{1,8}x){1,3},\S+\dx)+(?:\p{Lu}{1,8} ){2}\d{2,22}
+0.99	368934	370801	0	-	-	byte	(?:^|\s)\d(?:(?:\p{L}*x\p{N},[^x]{1,34},){1,3}\S+,.+x\w*,){1,3},(?:(?:\S* \S*,\p{N}+\p{Lu}*x){1,3} (?:.{2,9} ){2,6} )(?:(?:\w+\wx)(?:\p{N}*)+x\p{Lu}{2,22} (?:\p{N}+,\d{2,35} [ab]\p{Lu}{2,5}x)+x){1,3}
+1.00	365734	367519	0	-	-	byte	(?:\S|^a)\p{L}*[ab],[a-m]x
+0.99	365979	367826	0	-	-	byte	(?:^|\s)(?:\p{Lu}(?:\p{N}{2,9}xa{3,36} \S{2,35}x)(?:\d?x\p{Greek}[a-m]?x\d,){2} (?:\d \p{L}{0,20}a){2}){2}
+1.00	394206	396178	0	-	-	byte	^[ab]?x(?:[ab]+ [a-m]+ (?:\S*[^x]\d+)x(?:\w* \w,\d,\p{N}{1,8})+ )+ [a-m]{0,7} |[a-m]{1,34}\p{L}{3,15}\p{L}{0,12}x(?:\w{1,13}\S{1,21}\p{Greek})+ 
+1.00	369869	371648	0	-	-	byte	(?:^|\s)(?:.{1,4},\S{1,4}) \p{Greek}{1,34} [a-m] 
+0.99	369413	371293	0	-	-	byte	(?:^|\s)\dx(?:(?:\p{L}+[a-m]{1,8}\p{Lu} ){2,6},[^x]*(?:\p{L} \p{Greek}{1,21} \p{Greek}a+x){2},)+,
+1.00	370811	372580	0	-	-	byte	(?:\d|^a)[ab],[^x]\p{N}* (?:[^x]{3,15}.+ [^x]{1,34}){2}
+0.99	362943	365785	0	-	-	byte	(?:(?:\S*\p{Greek}x){2}|^a)\S*,
+0.99	365093	367049	0	-	-	byte	^[a-m]{0,12}x(?:\p{N}{3,10}\w{2,22} (?:\p{Lu}{1,4}\p{Lu}{2,9},[a-m]+a,){2,6} [ab]{1,4}){1,3},\p{Greek}{2,5},|(?:[ab]+,[ab][ab]x(?:.{1,4} \p{Greek}{1,4}[a-m]+){2}){1,3}x\d*,(?:[^x]){1,3}
+0.99	363025	365018	0	-	-	byte	(?:^|x)(?:[ab]*,\p{L}*,)+x\p{L}{3,23},\p{N}{3,6}\p{Lu}
+0.99	361951	363921	0	-	-	byte	^.{3,36}x(?:(?:\p{L}{0,33})x(?:\p{N}\p{Lu}{1,21}),){2},. |[^x]{1,8}
+1.00	370340	371999	0	-	-	byte	(?:^|\s)\d+(?:\p{Lu}(?:\S,)+)+x.{1,4}\d+,
+0.99	359721	361601	0	-	-	byte	(?:\p{L}|^a)[ab][ab]{2,35}\d
+0.99	361014	362874	0	-	-	byte	^\p{Lu}*,[a-m]+x(?:(?:\p{N}*\S\p{Lu}x){2,6},[ab]{0,7}x\p{L}{3,6}(?:[^x]+\w,\p{Lu}?){2,6})\p{Lu}+ |\p{Greek} [a-m]x(?:(?:[ab]{3,23}x){1,3},)
+0.99	368841	370721	0	-	-	byte	^(?:\S{2,14}x(?:\p{N}{0,33}){2,6}x) (?:(?:\d{3,15},\S+.,[a-m]{1,34},)+ \w ) [^x]* (?:(?:\d{2,22}[ab])x[^x],)+|(?:\p{Greek}{0,20}){1,3}[^x]*\p{Lu} (?:\p{N}?x(?:\d\w{3,23}\S,[ab]{2,22},){1,3}\p{L},\p{Lu}{3,6}),
+0.99	366180	368160	0	-	-	byte	(?:^|x)\d\p{Lu}+ 
+0.99	364647	366722	0	-	-	byte	(?:^|\s)\p{L}{2,35} (?:(?:.+x\w+x\p{N}\p{L}{2,9} ){1,3}) 
+1.00	362418	364180	0	-	-	byte	(?:^|\s)\p{Greek}{3,36},a.{1,21}(?:\p{Greek}.?xa{1,34}[a-m]+){2}
+1.00	368663	369456	0	-	-	byte	(?:^|\s)(?:\p{N}x(?:[ab]*.[a-m]+)+){1,3} [a-m]*
+1.00	361121	362895	0	-	-	byte	(?:\p{Lu}|^a)(?:.* (?:.*),\w,\p{Greek} ),
+1.00	364582	366337	0	-	-	byte	^.{1,8}[^x]? (?:\p{Lu}{1,34},),|\p{Greek},
+1.00	385390	387139	0	-	-	byte	(?:^|\s)(?:(?:[ab]{2,35} \wxa{3,15} \S+ )+\w+ ){2}x\p{L}*,[a-m]{3,10}
+1.00	359919	361702	0	-	-	byte	(?:\p{L}|^a)\S+ a+ [a-m]{1,8},
+1.00	364813	366584	0	-	-	byte	(?:^|\s)(?:\p{L}+(?:\d{1,13},\p{Lu}{1,13}\p{Greek}+ ){1,3}x(?:\p{L} \w+,.* ){1,3},){2}a{0,20}(?:(?:.+[a-m]{3,23} ),\d+)+(?:\S* (?:\w{2,22},\p{Lu}*)x(?:\S?)\dx){1,3}
+0.99	375987	378047	0	-	-	byte	(?:\d{1,34}|^a)\w+(?:(?:\S{0,12} \p{L},){2,6})x\w{2,5}(?:\p{Lu}x(?:\p{N}[a-m]){2}a{2,22}x(?:[^x]{1,34}\p{N}{0,33}\dxa?x)+ ){2}
+1.75	153523974	87927905	1	-	selected	byte	(?:^|\s)(?:[ab]{2,9} (?:[ab]){2}){2},(?:[a-m]){1,3}[ab]+ 
+1.36	70204530	51543224	1	-	selected	byte	(?:(?:[ab]*x[^x]{1,13}x[ab] [^x]+){2}|^a).x[a-m]{2,5}
+0.99	365023	366895	0	-	-	byte	(?:[a-m]|^a)(?:\p{N},(?:\d+x\d{0,33}){1,3},),\p{Lu}\p{N}{1,4},\dx
+0.99	359714	361565	0	-	-	byte	(?:\p{L}|^a)[a-m]{1,13} (?:(?:\p{Greek}{3,6}[^x]?x)+[^x]+x(?:\p{Lu}{2,9} \d,[ab]+ ){2},\d+ ){2},[ab]
+0.99	359757	361893	0	-	-	byte	(?:\p{L}{0,12}|^a)[^x]+x[^x]\p{Greek}* 
+1.71	102105947	59644754	1	-	selected	byte	(?:[^x]{1,21}|^a)\d,(?:\w+x)x
+0.99	371970	373840	0	-	-	byte	(?:(?:\S{1,13},\d{2,35}x\p{Lu}\p{N}){2,6}|^a)(?:\p{Lu}\p{N}){2} 
+2.08	53709847	25875151	1	-	selected	byte	(?:^|x)\d*x
+1.00	363415	365189	0	-	-	byte	^\S+x\p{Greek}(?:a{1,4},(?:\p{Lu},[^x]+x){2,6})(?:\d{3,10},\p{N}\p{L}{2,9},\S)+|\p{Greek}{2,14}x\p{Lu}+\d{3,10}(?:(?:\S \p{L}{1,21},\d [^x] ){2,6} [a-m]{2,14} )+ 
+0.99	359976	361826	0	-	-	byte	^[^x]{1,13},\p{Greek}+|\p{N}+(?:\d{1,4},)+x. [^x]{1,21}x
+1.00	362317	364103	0	-	-	byte	(?:^|x)\p{Lu}+x\p{N}x(?:\w{1,13}x\p{Lu}{2,5},[ab],(?:[^x]{2,5}\p{Greek}* \p{Lu}+\p{L}{1,8}){2} )[a-m]{0,3}
+0.99	368680	370906	0	-	-	byte	^(?:\S{1,4}x(?:\p{N}{1,21},\S{1,4}x\p{N}{3,10}){2,6}x.x){1,3}x[ab]{2,35} \S,[ab]{1,4}|\p{N}.+xa \p{N}+
+0.99	363725	365804	0	-	-	byte	(?:^|x)\p{N}{1,21}\d?,
+1.81	224237825	123751934	1	-	selected	byte	(?:^|x)[a-m](?:.*(?:[a-m]{3,36},)+,){2,6},
+0.99	363493	365463	0	-	-	byte	^(?:(?:\w{1,34} \p{Greek}\p{Lu}x){1,3}\p{L}{0,3}\p{Lu}{0,33}x(?:[a-m]{0,12} a[ab]x\p{L}?){2,6}){1,3},(?:\S{3,10}x\w{0,33}\p{N}+x(?:\p{N}+xa? [a-m])+){2,6},a? |\S{0,20},\p{L}{2,22}
+0.99	378439	380402	0	-	-	byte	^\w{1,34}x|(?:\w+(?:[^x]+ \da+,){2}x\p{L}+,\p{Greek}{3,36}){1,3},\p{L}{0,20}(?:(?:\S{1,21}x[^x]{2,14},)+ (?:[a-m]{0,33}x)x[^x]\p{N} ){2,6},\p{N},
+0.99	372100	373977	0	-	-	byte	(?:(?:\S{3,23},.{0,20})+|^a)(?:a \p{N}?){2},.+(?:(?:a{1,21}.+,\d*\p{N},)(?:[^x]+,\d \p{L}{2,22}[a-m]){2,6},\w*,){1,3},. 
+0.99	362470	364331	0	-	-	byte	(?:\p{N}{1,4}|^a)(?:(?:\w{0,7} \p{Lu}*x){2,6},(?:[^x]{1,34}\d?\p{N}x\p{N}{2,22}x){1,3}[ab])+
+0.99	367833	369706	0	-	-	byte	(?:^|\s)\S+ (?:\p{Greek}* ){2}x\p{N}\p{L}?,
+1.00	377333	379191	0	-	-	byte	^(?:[ab] \wx[^x]{3,15}x[a-m]*,){2}(?:a*(?:[ab]{3,10},\p{N} \p{Greek}{3,10} ){2,6}){2}x(?:\S [a-m]{0,33}(?:\p{L}a{2,22}x\p{N},\w{1,8} ){2,6} ){2}|\p{Greek},(?:\wx(?:\p{L}{2,9}x\d )+x)
+0.99	363894	365864	0	-	-	byte	(?:^|x)(?:\p{N}\d+)+ (?:a*x(?:\S,\S{1,13}x.{3,15})+,){2,6},a
+0.99	362602	364481	0	-	-	byte	^\p{N}{1,8}x\p{Lu},\p{Greek}{0,3}x|(?:(?:\S{1,8} ){2,6}(?:\w+x\S\p{Greek}{3,15},\p{N}+)+ (?:[a-m]+,[^x]+a{3,10} )+,\S{1,13}){2,6}\p{Greek},
+1.80	115843253	64333212	1	-	selected	byte	(?:^|\s)(?:[a-m]{3,6},)[^x]*
+1.00	388675	390524	0	-	-	byte	(?:^|\s)[a-m]{1,8}x(?:\S?(?:\w{3,23}[ab]{2,14}\w{1,4}x\w ){2},){2,6} \p{Greek}*\p{N}?
+0.99	363736	365814	0	-	-	byte	(?:^|x)\p{N}\S,
+1.00	373616	374416	0	-	-	byte	^\d{1,34}(?:[^x]{1,8}) (?:[a-m]){2,6}|(?:(?:. )+a(?:\p{Lu}{1,13},.{0,7},\d*x),)\p{N}{3,23},(?:(?:a{1,4} [^x]+ ){2} .{0,3} )
+0.99	357771	359633	0	-	-	byte	(?:\p{Greek}{1,21}|^a)(?:\dx(?:[a-m]{1,8}\S{1,13} \p{Lu}{3,36} ){2}x){2}\p{Lu}{1,34}\p{N}{2,35}x
+0.99	361659	363519	0	-	-	byte	^(?:(?:\p{Lu},)(?:[ab]+ \p{L}x\p{L}x\S){2,6} ){1,3}a \w?[ab]{1,13}x|(?:(?:.{1,4}){1,3} \p{Greek}{1,13}\p{Greek}* \p{Lu}){1,3},\p{N}[ab]a{3,10}
+1.82	54983643	30171016	1	-	selected	byte	(?:^|\s)\w{3,36}
+1.61	102455787	63528478	1	-	selected	byte	(?:^|x)(?:[^x]x\S ){1,3}x
+0.99	362235	364133	0	-	-	byte	(?:^|x)\p{Lu}+x
+0.99	381153	383220	0	-	-	byte	^\w{1,21}\w*[a-m]{1,8}x|(?:[ab]{1,34}\w+(?:\p{N})+x){2}x\p{N}{2,35} .*
+0.99	366621	368592	0	-	-	byte	(?:^|\s)[ab],(?:(?:\p{L}{0,20}),[^x]{0,20}(?:ax\p{Greek}{1,8}[ab])x)+ (?:(?:\p{Greek},[ab]\S){1,3},\d{3,6} ){2,6},
+1.00	365098	366861	0	-	-	byte	(?:[a-m]+|^a)(?:(?:a{1,13}){1,3}[^x]+ ){2,6}x(?:\p{Greek}){2,6}x\d
+1.00	362734	364522	0	-	-	byte	(?:^|\s)(?:(?:\p{Greek}+ [a-m]\p{N}{2,35},[^x]? ) )+
+0.99	372289	374258	0	-	-	byte	(?:^|\s)\wx\p{N}{2,14}x(?:\p{N}) 
+0.99	363548	365417	0	-	-	byte	(?:\w+|^a)(?:\p{Greek}{1,8}\p{N}[ab]{3,15}x)+
+1.00	362736	364393	0	-	-	byte	^\p{N}+x|\p{Greek}*x\p{L}*x\p{Lu}+\w* 
+0.99	370226	372116	0	-	-	byte	(?:(?:\S{1,34},[^x]{3,6}\p{N}{0,3},){2}|^a)\p{Greek}{3,6}x
+1.13	33595587	29707737	1	-	selected	byte	(?:^|x)[a-m]*
+1.00	375245	376866	0	-	-	byte	^(?:(?:[ab]?,){2} (?:.*) )+ (?:[^x]{3,36}.){1,3}x[a-m]{2,35}|a{2,5}x\p{N}{0,7},
+0.99	369287	371242	0	-	-	byte	^.?x[a-m]{3,23}|[ab]\S [^x]{3,6},\p{Greek}x
+1.00	377706	379465	0	-	-	byte	(?:^|x)(?:(?:\Sx){2}xa{2,14} )+,\w+,[^x](?:(?:\p{Lu}{1,8} )+\w(?:\p{L}{3,23})+x){2},
+0.99	365516	367404	0	-	-	byte	^(?:\S+x\p{L}[^x]*) [a-m]*|(?:[ab]* (?:\S+[^x]?,\p{L} ){2,6} (?:\p{L}?[^x]{1,21} .*x.{1,34}),)x(?:\w{2,5}\p{Lu}[^x](?:[^x],\p{N}.){2}){2,6}x(?:(?:\S+x\p{L} ){2,6}(?:\S*){1,3} ){2,6}.?x
+1.72	73080158	42447392	1	-	selected	byte	(?:^|x)(?:[^x]*[^x]x\w(?:a,\S ) )
+0.99	369481	371343	0	-	-	byte	^\w[a-m]{2,14},|\p{N},a*,
+0.99	365166	367144	0	-	-	byte	^(?:\Sx){1,3}(?:[^x](?:\p{Greek}[ab]+,\p{Lu}{0,33} ){2},(?:\p{N}x\p{Greek}? )+.{1,8}x){2,6}\S+,[ab]+x|.{1,21},(?:\p{Lu}{1,21},(?:\p{Lu}{1,34} \p{N}+ \w+\S{1,8}x){2,6} )x(?:\p{Lu}{0,7}\S{2,35}(?:\d,)+,)+
+1.00	364092	365876	0	-	-	byte	(?:^|x).{0,3}(?:[ab]+(?:[ab]* ){1,3}\p{Greek}?x)+x
+0.99	361733	363596	0	-	-	byte	(?:(?:[a-m] \p{L}+,){2}|^a)(?:\w{3,15} (?:[^x] \p{Greek}{1,4}[^x]{2,22}){2,6}\d{1,21}x){2,6}
+0.99	365888	367743	0	-	-	byte	(?:\w+|^a)(?:\p{L}?\p{Greek}{3,15}\p{Lu} (?:\p{L}{0,3}\p{Greek},[a-m]+[^x],){2,6}x)+ (?:(?:[a-m]{1,13} \d ){1,3}[^x]{0,33}x)+\p{Lu}? [^x]{1,13}x
+5.72	627216302	109697824	0	ended sel1-collapse	collapsed-prefilter	byte	^.{0,7}x[ab]{1,8}.{2,14}x[ab]*x|(?:[a-m]?[ab]{0,3}(?:\w{1,8},\S\d{1,21},)x){1,3},(?:\d{2,5})+ a*[ab]{0,3}x
+0.99	367303	369315	0	-	-	byte	(?:^|\s)\p{N}*,.*,\p{Lu}
+1.00	362444	364140	0	-	-	byte	(?:^|x)(?:.,\p{L} )
+0.99	363262	365125	0	-	-	byte	(?:(?:[ab]+[ab]{3,23},){2}|^a)(?:\p{Greek}{3,23}\p{Greek}\p{Lu}{2,5}){2}x\p{Greek}{0,12}\p{Greek}?x
+0.99	365018	366991	0	-	-	byte	(?:(?:[^x]{1,13} \p{N}*x){1,3}|^a).* [a-m]{2,22}
+2.49	389126840	156445369	0	ended sel1-collapse	selected	byte	(?:a{3,15}|^a)[^x]?[a-m]{1,21},
+0.99	359855	361702	0	-	-	byte	^\p{L}\w{2,9} (?:\w{2,14}(?:\S{0,3}x\p{Lu}+){1,3}x){1,3}|(?:\p{Greek}{1,21} ){2} 
+0.99	362286	364304	0	-	-	byte	(?:[^x]*|^a)\p{L} 
+1.00	365695	367464	0	-	-	byte	(?:^|x).{0,12},(?:(?:\p{N}{1,8},)+x(?:[ab]{0,12}){2,6}){2}(?:\p{Greek}(?:\p{N}{2,9}x[ab]+x[ab]{1,21},){2,6}){2}x\p{N}
+0.99	364390	366451	0	-	-	byte	^\d+|\p{L}{2,5}x.a
+1.00	367395	368330	0	-	-	byte	(?:^|\s).{1,21},(?:[^x]{2,9},(?:\p{Greek}{1,21}){2,6},\p{Lu}+x\S){2} (?:(?:[a-m]\p{L},\p{Lu}+)a,(?:\S{2,5},[a-m]{1,8}){2} [a-m]){2,6}x\p{L}
+0.99	357805	359756	0	-	-	byte	(?:\p{Greek}{1,8}|^a)a\p{Lu}x
+1.00	370014	371857	0	-	-	byte	^[^x]{1,13}[ab]x\S |\p{Lu} (?:\p{L}){1,3}[ab]{1,8}x
+1.00	362484	364268	0	-	-	byte	(?:^|x)(?:\p{Lu}*x) 
+0.99	365282	367274	0	-	-	byte	(?:.|^a)a{0,12}\p{N}+[ab]x
+0.99	368692	370653	0	-	-	byte	(?:^|\s)(?:[ab]\p{N}){1,3},(?:\p{Greek}{2,14}.\d{1,13}){1,3}x\w?x
+0.99	366944	368797	0	-	-	byte	(?:(?:[ab]+,){1,3}|^a)(?:(?:\w+ \p{Greek}*,[ab] ){2,6})\p{L}(?:(?:\p{Lu}*,[ab]{1,4} \w\p{Greek}{1,34} )+x(?:.{3,6}x\d{1,21} ){1,3}x)+(?:(?:[ab]{0,33}xa{1,4})+,a+\p{N}+(?:\S{2,22} \d+,){2}x)+,
+0.99	364092	365948	0	-	-	byte	(?:(?:.x\p{N}{1,8}xa,\p{N})+|^a)(?:(?:.{2,14}.{1,21} )+,[^x]{1,13},(?:\p{N}{1,21} ){1,3}){2}\p{Greek}? \S+ . 
+1.00	368508	370269	0	-	-	byte	(?:^|x)(?:a?\S+x\p{Lu} (?:\w){2,6} ){2,6}
+0.99	364567	366498	0	-	-	byte	(?:^|\s)\p{L}{0,3}x(?:\w,)+x\p{N}*(?:a+.\p{Lu}{3,36} (?:\d,[ab]{1,21})+,){2},
+0.99	368795	370659	0	-	-	byte	^(?:(?:\S{0,3},\p{N}){2,6}x\d ),\d{2,5}x\p{L}{2,5},\p{L}?,|\p{Greek}{3,6} \w,(?:\p{Greek}{3,23}x[ab](?:a+){2,6},[a-m]{2,22} ){2,6}x.{1,34},
+0.99	362502	364359	0	-	-	byte	(?:\p{N}|^a)[ab]{3,6}\p{Greek},(?:(?:\p{Greek} a{1,34}\w,) ){1,3}.{0,3}
+1.00	363544	365359	0	-	-	byte	(?:^|\s)a{1,13}(?:\p{Greek}{2,14}x\dx\p{N}{0,7} ){2,6}
+0.99	364604	366609	0	-	-	byte	(?:.|^a)\wx(?:(?:\p{Greek}{3,23}[ab]+ ) \p{N}){1,3} 
+0.99	366768	368687	0	-	-	byte	^[^x]x(?:[^x]{0,12})+(?:\p{N} \p{L}?[ab]{1,21} \p{Greek}* ){2,6}|[a-m]{3,6}
+1.00	369396	371130	0	-	-	byte	^\w|(?:a{2,22}){2}x[^x]+\p{Lu}{1,8}(?:(?:a{2,5} ){2,6} \d* ){2},
+0.99	361030	362924	0	-	-	byte	^\p{Lu}+x\S{1,4}\S*x.x|\p{L}{1,4}[a-m]{0,12}x\p{L}.{2,9}
+0.99	365816	367698	0	-	-	byte	(?:^|\s)\p{Lu}{3,6}x[a-m]{1,34}
+0.99	363888	366951	0	-	-	byte	(?:^|x)(?:\p{N}{3,6}[^x])+,\p{L}{0,33},[ab]{3,36}\d 
+2.23	60258363	27080354	1	-	selected	byte	(?:^|x)a?,
+0.99	360274	362226	0	-	-	byte	(?:(?:\p{L},\p{Lu}+ ){1,3}|^a)(?:\S+,(?:a[a-m]){2,6}(?:\p{Greek}?axa\p{Lu}{2,9}){2,6},(?:[a-m]+ ){1,3} )+(?:(?:\w{1,8}[^x]{2,9},){2})
+0.99	361604	363565	0	-	-	byte	(?:(?:a{2,14} \p{L}+ ){1,3}|^a)(?:\p{N},(?:.\p{Greek}*[a-m]*x){2,6} )\w+
+1.00	368397	370185	0	-	-	byte	(?:(?:\w{2,22},\p{N},\d{1,13} ){2}|^a).{1,13}(?:(?:\p{N}*\w{1,21} \p{Greek}{1,21}){2,6}){2},[a-m]{2,9},.
+0.99	363234	365097	0	-	-	byte	^(?:(?:\p{N}?x[a-m]*,[ab]{1,4}\p{Lu}{1,13}){2}(?:\p{N}x[^x]+x[a-m]+)+(?:\S+x\p{N}* \w ){2} \wx){2}a{3,10}x\d*,|\S{2,14},
+0.99	363662	365527	0	-	-	byte	(?:(?:[ab]* [ab]{1,13}x){2}|^a)(?:\p{Greek}{3,6},(?:\p{L}+){2}\p{Lu}\w{1,8} )\p{Greek}*
+1.00	365314	367077	0	-	-	byte	(?:^|x).{1,34} \w*(?:(?:\p{Greek}x){2},\d+\p{L}x\S){2}(?:(?:\p{Greek}{1,21} \S*x){1,3} ){2,6}
+1.00	373447	375195	0	-	-	byte	^[a-m]{1,34},|(?:(?:\S{1,8}.{0,7},){2,6},(?:.{3,23}){2,6}\p{Lu}+\p{Lu}{1,21}){2,6}[ab][ab]x
+0.99	362508	364362	0	-	-	byte	^\p{N}{2,5}x(?:\p{Lu}*x\p{L},\p{L}x)+.x|\p{L} (?:(?:\p{Lu}{1,34},[^x]+\S*,.+ ){2} (?:\S+){2,6}x\p{Lu}x){2} 
+1.00	362472	364233	0	-	-	byte	(?:^|x)(?:\p{Lu}+[ab]\S){2}(?:\S[^x]+(?:\p{Lu}{3,23}\p{Lu}{1,4},.{2,35}[^x]{1,34} ),) (?:\w+){1,3} 
+1.00	367402	369196	0	-	-	byte	(?:^|x)(?:(?:ax)x[^x]x\p{N}(?:[ab]{1,4},\d){2,6}){2},
+1.30	17709486	13637072	1	-	selected	byte	(?:^|x)\w 
+1.00	365390	367171	0	-	-	byte	^(?:a){2}a[a-m]. |\p{Lu}
+0.99	358726	360795	0	-	-	byte	(?:^|x)\p{Greek}
+1.71	54580057	31860113	1	-	selected	byte	(?:^|x)[a-m]{1,34}[a-m]
+0.99	373252	375196	0	-	-	byte	(?:^|\s)\w+,\S{3,6} (?:\p{Greek}{2,35}){2}
+0.99	367484	369372	0	-	-	byte	(?:\w{2,22}|^a)(?:(?:\p{Lu}x[ab]+x\p{Greek}*\dx)+\p{Lu} )+
+0.99	370052	371925	0	-	-	byte	(?:^|x)a+ \S{1,34}\p{N}{0,20}\w,
+1.21	29091870	24066070	1	-	selected	byte	(?:^|\s)[^x]+
+1.91	56956986	29777257	1	-	selected	byte	(?:[^x]*|^a)[ab]{0,20},\S
+0.99	368025	369881	0	-	-	byte	^(?:a(?:axa{3,10},.x\S){1,3},\p{Greek}+.+,)+(?:\d (?:.+[a-m]x) ) |[ab]x
+0.99	362541	364440	0	-	-	byte	(?:[a-m]{1,34}|^a)\p{L}
+1.00	363369	365114	0	-	-	byte	^(?:(?:\p{N},)\w{2,14} \p{Lu}(?:\p{Lu}{0,20}[^x]{2,22}.+){2},){1,3},(?:(?:\S{1,4} [a-m]x\p{N}{3,6} ){2,6})(?:(?:[a-m]*x\p{Greek}a{1,4} [^x]{3,10}x){2,6}x(?:\p{N}{2,9}x[^x]x){2}x){2}|\w{0,20},(?:(?:[ab]*,\p{Lu}{1,13}x),\p{L}{1,21}x(?:.{2,22}x[a-m]{1,4}[ab]+x){2,6}(?:a+\p{N}*,\d? .+,) )+,
+0.99	357885	359756	0	-	-	byte	(?:\p{Greek}{1,21}|^a)a\w{1,4}x
+0.99	366880	369027	0	-	-	byte	(?:[ab]{1,4}|^a)\d{1,4} a{3,36}x\p{Greek}{1,21} 
+0.99	364857	366727	0	-	-	byte	(?:^|x)[a-m]{3,6} (?:[a-m]{3,36}(?:\p{L} [^x]\p{N}x\p{N}{2,9},){2,6}\w,(?:\p{N}+a+ \p{Lu}{2,14}xa{1,34},){2}x){2}x
+1.10	43454274	39620107	1	-	selected	byte	^\d |[ab]{1,21}x
+1.00	372067	373839	0	-	-	byte	(?:(?:.,\d{3,15}x)|^a)\S\p{L}\p{Lu}+x
+0.99	370217	372175	0	-	-	byte	^(?:\d,){1,3}x(?:(?:[ab]+\p{N}{3,36} )+x(?:\w+[ab] ){1,3}(?:\p{N}*,){2}x(?:\S{3,15}a{1,34}))+x.x\w,|\p{N}+x[ab](?:(?:\w{1,8},),\p{N}{1,21}x)+
+1.00	358916	360624	0	-	-	byte	(?:^|x)\p{Greek}+,
+1.00	361556	363314	0	-	-	byte	(?:(?:\p{Lu}{0,20})|^a)\d \p{Greek}?,\w+(?:(?:.+[a-m]*[a-m]+x)+ \p{Lu},.{1,34}){1,3},
+0.99	366601	368476	0	-	-	byte	(?:[^x]|^a)(?:(?:[ab]*\p{N}?,\p{Lu})(?:[ab]*x\p{N}{0,7}[a-m]*\p{Greek}{1,34}x){1,3}(?:\p{L}+x\w[a-m][^x]x)x){2,6}x\p{L}{1,21},\p{Lu}{1,8}x[a-m]{1,21},
+0.99	368793	370668	0	-	-	byte	(?:^|x)\w{3,6}(?:\p{N}{2,9}x\p{L}+\Sa+x)+ 
+1.67	92862923	55637125	1	-	selected	byte	(?:.|^a)\d (?:(?:\d,){2,6}){2,6}
+2.49	532636476	213719142	0	ended sel1-collapse	selected	byte	(?:^|x)a\S{1,34}(?:\w{3,6}x)x
+0.99	364827	366674	0	-	-	byte	(?:(?:a+x\d+){2,6}|^a)\p{Greek},[ab]
+0.99	363282	365133	0	-	-	byte	(?:^|x)[a-m]xa*\p{L}{1,8}x(?:\p{N}+\S{3,36}[ab],\p{Lu}{3,15} ){2,6} 
+1.00	367885	369530	0	-	-	byte	^\w{0,3}\w,\p{Greek}{1,34} \S+x|(?:[ab] (?:\S{0,7}\p{N}){2,6} ){1,3},
+1.00	377419	379285	0	-	-	byte	(?:.*|^a)(?:[a-m]{3,36}x(?:\Sx){2},)(?:[a-m]x[a-m]+,){2,6}\p{N},
+3.55	47323104	13323334	1	-	selected	byte	(?:^|x)[a-m]x
+1.00	369266	371035	0	-	-	byte	^a+|\S{1,4} \p{N}+ 
+0.99	365982	367962	0	-	-	byte	^\w|\p{Lu}{3,6}ax\S(?:\S*x(?:.{0,20},\p{L}x\p{Lu}[ab]{2,35})+,)+ 
+0.99	367552	369539	0	-	-	byte	^\w \p{N}+|\p{Greek}+ 
+0.99	363884	365854	0	-	-	byte	(?:[^x]+|^a)(?:(?:\p{Lu}x\S,)+(?:.\w{1,8}\p{Greek}{1,34} )+,(?:a \p{L}+,[ab]*\p{Greek}+,){2},(?:[a-m]+ ){1,3}x){2,6} .{1,21}\S{1,21} 
+1.88	97813504	52073229	1	-	selected	byte	(?:^|x)a+x.{2,35}x
+1.00	371015	372726	0	-	-	byte	^\w \S{2,35},|\p{L},
+0.99	377355	379304	0	-	-	byte	(?:^|\s)(?:(?:\S+,.,[a-m]{2,9},[^x] ){1,3}(?:a{1,34}[a-m]+x){1,3} \p{Greek}{2,5},\p{Lu}{1,13} ){2,6}x(?:(?:a,){2,6})+\p{N}{0,12}
+1.00	362799	364360	0	-	-	byte	^\p{N}*,\p{L}?x|\S{3,6},(?:(?:\S{3,6}x\w+ \w{1,8})+.x)+,(?:a{2,9}[^x])+x\p{L}{0,33} 
+1.00	362491	364258	0	-	-	byte	(?:^|x)(?:\p{Lu}(?:\p{N}{0,33}xa{0,7}[ab]\p{L}+ )+){2}[a-m]+x(?:[ab] ){1,3},.{1,13}
+1.00	370576	372348	0	-	-	byte	^[ab]{2,9}(?:[ab]+[^x] ){2,6}x.*x[ab]{1,34}|\p{Lu}{0,20}x\d{1,34} 
+0.99	363737	365610	0	-	-	byte	(?:^|x)\p{N}{0,20} [a-m]{3,10},\p{Lu}+
+0.99	363333	366374	0	-	-	byte	(?:^|\s)ax\p{Greek}\p{N}{0,3}\S,
+1.00	367136	368888	0	-	-	byte	(?:^|\s)(?:(?:[^x]{2,5},.{1,4}[^x]+\p{Greek}+ ) \p{L} (?:[ab]{2,35}x){2} )+,\p{Lu}x[ab]{0,3}[a-m]{1,34}x
+0.99	359730	361638	0	-	-	byte	(?:\p{L}|^a)a{1,13}\p{Greek}{0,33}
+0.99	365563	367440	0	-	-	byte	(?:^|\s)a \p{L}{2,5}(?:[a-m]{1,8}x){2},
+0.99	373674	375836	0	-	-	byte	(?:\w{1,4}|^a).{2,14}\w{0,7}.\p{Lu},
+0.99	364086	365927	0	-	-	byte	^. (?:\p{N}{3,23} (?:\p{N} ){2,6} a){2,6}x(?:.{3,36}[ab]+\p{L}x\p{Lu}+)\S |\w
+1.00	396089	397841	0	-	-	byte	^\w{2,35}(?:[a-m]{0,33}){2,6}(?:(?:.{2,35} \d{3,15}[a-m]+,.x)+ ){1,3}(?:a{1,13}\S{1,4}\S+(?:[^x] \wx\p{L} )+x){2} |\p{L}{0,7}\p{Greek}* \p{N}x
+0.99	363372	365207	0	-	-	byte	^(?:(?:a{1,8}x)(?:[^x]*\p{L}{1,34} ){1,3}){2,6}(?:(?:\S*x){2,6} ){2,6}\p{L}{1,8}x|\p{Lu}x
+2.04	291011269	142696492	1	-	selected	byte	(?:^|x)[a-m]*.{2,9},
+1.00	362625	364394	0	-	-	byte	^\p{N}{1,21}x[ab]* [ab]*(?:(?:[ab] ){2,6},\w+x\d,a{2,5})+x|\p{N}*\d{0,7}
+1.00	363241	365000	0	-	-	byte	(?:(?:[ab]{2,22}\p{Lu}{2,22})|^a)(?:\S{1,21}[a-m] \d,(?:\d{2,22},[a-m]{3,36}\p{Lu}{2,9} [^x],){2,6}),(?:(?:\p{L}+\w{3,10}[ab]+,\S*x)+ (?:\d{3,6}a{0,33},\w{3,10}a)){2,6},
+0.99	363721	365880	0	-	-	byte	(?:^|x)\p{N}x\S?\p{L}+[a-m]+ 
+1.00	367535	368229	0	-	-	byte	^(?:(?:\d? [a-m]{2,35},.){2}x\p{Greek}{1,4}\p{N}x.* ){2} |(?:(?:[ab]{1,4}x)+ \S\d{1,34},){1,3}
+0.99	360962	362945	0	-	-	byte	(?:^|x)\p{L}{1,34}x(?:[a-m] \S* [a-m]{3,36}){1,3}
+1.00	369968	371589	0	-	-	byte	^[ab]{2,9},(?:\d ){2}[a-m]\p{Lu}x|(?:(?:[^x]{0,12},){2,6}x\p{N}{2,35})+ \w 
+0.99	365142	366995	0	-	-	byte	^\w (?:\p{L}[^x]?,(?:a{0,33},\p{N}+\p{N}{3,23}){2,6} (?:a){1,3} ){2},\p{N}{1,13} \p{L}|a{3,15}
+1.00	361156	362929	0	-	-	byte	^\p{Lu}{1,34}x|(?:[ab].? ){2}\p{L}
+1.19	31525135	26500332	1	-	selected	byte	(?:^|x)\w+
+0.99	360286	362169	0	-	-	byte	(?:(?:\p{L}[a-m],\p{N}{1,21} ){2,6}|^a)\p{Lu}{1,34} 
+0.99	364908	366886	0	-	-	byte	(?:\d|^a)[ab]{0,12},\p{Greek}(?:[ab]{2,5} ){2,6}
+0.99	358424	360284	0	-	-	byte	^.\p{Greek},\w{2,14}(?:\p{L}* ){1,3}x|\p{Greek}{1,4} \p{Lu}[a-m]* 
+0.99	361565	363625	0	-	-	byte	(?:(?:\p{Lu}{0,20},.?)|^a)[^x]a 
+1.27	42481935	33474824	1	-	selected	byte	(?:^|\s)[^x]x(?:[a-m]{2,9}x)+x[^x]* 
+4.89	349115983	71427115	0	ended sel1-collapse	collapsed-prefilter	byte	(?:^|x)(?:(?:\w{3,15}x[ab]+[a-m]?a*)+,[a-m],){2},[^x]+
+0.99	386297	388366	0	-	-	byte	^\d,[ab]{2,9}|\S? (?:\S+,(?:[^x]x\d*a?x)+,\p{Lu},)x(?:(?:\S{1,4},[ab]{1,8},\S){2,6}[ab]x){2},
+0.99	362353	364302	0	-	-	byte	(?:(?:[^x]{0,3},)+|^a)a,\p{Greek}\p{Lu}?\d?x
+0.99	362613	364461	0	-	-	byte	^\p{N} |(?:(?:[a-m]{3,10}x\p{L}{1,8}x.{1,34}x){2,6} [^x](?:[^x]{1,4} \d[^x]*[ab]{0,33}){2,6}(?:\d,\p{Lu}x\p{Greek} \w){2}){2,6} \S 
+0.99	358898	360736	0	-	-	byte	(?:^|x)(?:\p{Greek}?x(?:\p{Greek}+,\p{L}{0,33}\p{Lu}?,\p{Greek}{1,21}x)x) 
+1.00	378274	380151	0	-	-	byte	^[ab]{0,33},|.,(?:a{1,8}x[^x]{1,21}x)+x.*(?:(?:\S[^x]+ \p{N} \S{2,9} ){1,3}x\d* [ab]{2,35}x\p{Greek}*x) 
+1.00	384427	386295	0	-	-	byte	(?:^|\s)\S{2,22} (?:[a-m]{2,14}x\Sx[a-m]{0,20} )x(?:(?:[a-m]{3,6}x[ab]x\p{L}+ )(?:\d+x)+ \d+x(?:\p{Lu}*){1,3})+\p{Greek}?
+1.90	71868970	37833713	1	-	selected	byte	(?:^|x)[a-m]*,\S{3,23}
+1.00	363215	364977	0	-	-	byte	^(?:(?:\p{N}{1,4}\d{1,4}[ab]+\d{2,35},){2,6}x(?:\d+ [ab]x) \dx(?:[^x]+x){2}){2}\w+|(?:\p{N}+,){2,6}x
+0.99	360438	362400	0	-	-	byte	(?:[ab]{1,8}|^a)\p{Greek}{3,10}\p{Lu}+.{2,9}x
+2.54	96164746	37887915	1	-	selected	byte	(?:^|\s)\w \d{3,15}\w*,a
+0.99	368009	370940	0	-	-	byte	^\w{1,34}(?:\p{N}*,)(?:(?:\p{Greek}{1,13} \p{N}{2,22}[^x]{1,34},)+(?:\p{Greek}{1,4}\S,)[a-m]{2,14},){2,6}|(?:\p{Greek}{0,20},(?:\p{N},a*x.+)x\p{Greek}*.)+,\p{Lu}{1,13}x[ab]x
+1.73	59242168	34315394	1	-	selected	byte	(?:^|x)[^x]{1,8}[ab]+ 
+0.99	364516	366386	0	-	-	byte	(?:.?|^a)\p{N}{2,22} (?:(?:[^x] [ab]+)x\p{Greek}(?:.+\p{N}\w,[a-m]{1,4}){2},\p{Greek} ){1,3} (?:(?:\p{Greek}{1,34}x.){2,6},\p{Lu}* \w{2,9})+\p{N}+ 
+1.00	368890	370654	0	-	-	byte	^(?:\wx(?:\wx) (?:\p{Greek}*,\p{Lu}+x\p{Lu}{2,22}){2},){1,3}\w+(?:a*x\p{N}{3,36}[^x],)+x|(?:\p{L}x(?:.{1,13}x[^x]*x)){1,3} (?:[ab]?(?:\d,\p{N}?x[ab]? ){2}[ab]){2}x(?:(?:[ab]{2,5},\p{L}{2,5}.{3,15}[ab] )(?:a*,[ab]+){2,6} \d) 
+0.99	362776	364645	0	-	-	byte	^(?:[^x]+\p{Lu}{1,34}x\Sxa{0,20}){2}x(?:(?:\p{Greek},\p{L}*){2}x(?:\p{N}\p{Lu}*a{1,4})+x[^x]){2}(?:[a-m]{0,3},(?:\p{Lu}{1,4},){2,6}.{1,34}){1,3},|\S{2,35},
+1.00	366861	368637	0	-	-	byte	(?:[a-m]|^a)\S\p{L}{0,20},\d{2,5}x.*
+0.99	365693	367563	0	-	-	byte	^[^x]{1,34}[ab]\p{N}{1,4}|[ab]{3,6}(?:(?:a{3,10} ),(?:[ab]x\d{3,6}\p{N}?,)+(?:a+a{3,36}x){1,3}){1,3},(?:[ab]{1,13}(?:\p{L}?.+ ){1,3}x[a-m]+){2,6}
+0.99	371843	373714	0	-	-	byte	(?:^|x)(?:\d{3,6}\w (?:\p{Lu}\S\w+\d{1,21})x\w{1,13})+ [ab],
+1.00	372364	374015	0	-	-	byte	(?:(?:[a-m]{0,12}x){2}|^a)(?:\S (?:a{1,4},[^x] \p{L}){2},) \S{3,15},
+1.13	30395103	26900277	1	-	selected	byte	(?:^|\s)[^x]{0,3}
+1.71	63224917	37008810	1	-	selected	byte	(?:\w{1,13}|^a).{0,33}
+0.99	363816	365821	0	-	-	byte	(?:^|x)\p{N},[^x]{0,20}\d
+1.00	374972	376712	0	-	-	byte	^.*x[^x]{3,6},.{1,4}|\S?,[a-m]+x(?:[a-m] (?:\p{Lu}*x)+,\p{Greek}{2,5} )+x[ab]x
+2.82	34577532	12263459	1	-	selected	byte	(?:^|\s)\w
+1.00	392888	394658	0	-	-	byte	^(?:\dx(?:[a-m]+){2}x(?:\S{2,22},\S,[a-m]\w+){1,3}),(?:.[ab]+)+(?:[a-m]{1,8} (?:\p{N}{2,14})+(?:\S{0,3} [^x]+x),\p{Greek}+){2}|\d+
+1.76	94310195	53731252	1	-	selected	byte	(?:(?:[ab],[^x]){2}|^a)[^x]{2,14} 
+1.88	64427515	34272871	1	-	selected	byte	(?:^|x)[^x]{2,22}x
+1.00	371702	373278	0	-	-	byte	^\d*x\d\p{N}|[ab][^x]{0,12}(?:[^x]{2,35},){2,6}(?:a*x\p{N}){1,3}x
+0.99	366554	368536	0	-	-	byte	(?:(?:\w?,\p{Lu}{1,34}x\p{L} [a-m]{3,15})+|^a)(?:(?:\p{Greek}x.{1,13}){2})+ (?:\p{Lu}(?:[ab]+ [a-m]x)+x(?:\p{Greek}{3,36},\p{Lu}{3,15}\p{N}{2,9},){2,6}x[^x]{3,10} ){2,6}x[ab]?.+x
+0.99	372060	373936	0	-	-	byte	(?:^|x)\w?(?:[^x](?:\S*)+[^x]{1,13}x\p{Greek}{0,3}x)+x\S+ (?:(?:\p{L}+\p{Greek}*[^x]+,\d+){1,3},\p{N}{1,34}x[a-m]{2,22})+x
+1.00	357917	359709	0	-	-	byte	^\p{Greek}{3,23}[^x]+\p{Greek}{2,14}x(?:\p{Lu}{2,22}x\d+(?:\p{Lu}{2,22}x\S?) [^x]{0,20}x){2,6},|(?:.(?:[^x]+,\d{1,4},\w \p{L}{2,22}){1,3},){1,3},
+1.00	359127	360904	0	-	-	byte	(?:^|x)(?:(?:\p{Greek}{1,8}\p{Greek},){1,3}\w{2,35},)+,a (?:\p{Greek}{1,13},[^x]+ [ab],\d{2,22},)(?:\p{Lu}+ (?:\p{N}{0,33}x){2}\dx){2}
+0.99	367735	369622	0	-	-	byte	(?:^|\s)(?:(?:\p{N}{2,35},){2,6}a \p{L}+){2,6}[ab]{1,13}x
+1.00	364730	366558	0	-	-	byte	(?:^|\s)(?:\p{L}+\S{0,3},(?:\p{Greek}x),){2,6}(?:(?:a+x[ab]{1,4}){2,6}){2,6}x
+0.99	369336	371273	0	-	-	byte	^\S{2,35}x(?:a(?:\p{N},ax\S?){1,3}x\p{N}*){2}|\p{L},\p{L}{0,7}x\p{N}{1,34}
+0.99	364537	366429	0	-	-	byte	(?:^|\s)\p{L}{0,12}x
+1.00	367940	369703	0	-	-	byte	^\w{1,34} [a-m]*x|. (?:(?:[a-m]+\p{Greek}{0,20} \p{L}{0,3}x)) \p{N}* (?:.+ \d{3,10}(?:[^x]{1,34}x\p{N}{3,6}.,\p{N})),
+1.00	371916	373557	0	-	-	byte	(?:^|\s)(?:.+(?:[a-m]{2,35}[^x]?.){2} a{0,12}){2,6}\p{L}{1,34},\p{Greek}?[ab]*
+4.11	71689838	17431932	1	-	selected	byte	(?:^|\s)\w. a
+0.99	359886	361863	0	-	-	byte	(?:^|x).{1,21}\p{Greek}+(?:(?:[a-m].*\p{L}?\p{N}? ){2},(?:[a-m]{0,12} \w{1,34}){2} )\d{1,8}
+2.53	436723641	172817414	0	ended sel1-collapse	selected	byte	(?:^|x)\d.{0,33},
+1.18	124018931	105310821	1	-	selected	byte	(?:[ab]{3,6}|^a)(?:.),\d{2,14} (?:[ab] ){1,3} (?:[^x]{1,4}x){2,6}x
+0.99	363997	365865	0	-	-	byte	(?:^|x)(?:\p{N}{3,6}x){1,3}[a-m],.{3,15} 
+1.11	71137148	64198781	1	-	selected	byte	(?:^|x)\wx\d{3,36}
+1.10	54418085	49388935	1	-	selected	byte	^[^x]{0,3}\d{2,22}[^x]?|.{0,20}x
+1.00	365463	367216	0	-	-	byte	^\S{0,20}(?:\p{L}x){1,3}x(?:[a-m]*,){2,6},\p{L}?x|(?:(?:\d{1,21}[a-m]{1,13}\w{0,7}x\p{L}{1,34}){2,6},(?:\w+,[a-m]\S{1,34} ){2} \p{N}{3,36} ){2,6} (?:\p{Lu}?[a-m]?x(?:a+){2,6}.)+\p{Lu}{1,8}
+1.00	364683	366447	0	-	-	byte	(?:(?:\w\p{L}{0,20}x){1,3}|^a)\w+x(?:\S{3,6},){1,3} [ab]{3,6}
+0.99	359816	361715	0	-	-	byte	(?:\p{L}+|^a)[a-m]*
+0.99	361468	363328	0	-	-	byte	(?:(?:\p{Lu}{1,4},\p{Greek}{1,8}\p{L} .{0,12}){2}|^a)\w+(?:[ab],)+
+1.00	370838	372699	0	-	-	byte	^(?:a(?:[ab],){2}x\wx.,){1,3},|\p{L}(?:\p{N}{2,9} [a-m]?(?:[^x]{0,20},[a-m]x[a-m]{3,10}.){2,6} [^x]*x){1,3},[ab]{0,7}x\S{0,12}
+0.99	365372	367265	0	-	-	byte	(?:\d{0,20}|^a)\p{L}{2,35},
+0.99	363366	365243	0	-	-	byte	^\Sx|(?:\p{Greek}+,){2,6}x.{3,23}\p{L} \w
+0.99	358063	360026	0	-	-	byte	(?:(?:\p{Greek}x){2}|^a).+ 
+0.99	358170	360258	0	-	-	byte	^(?:(?:\p{Greek}+)[a-m]*,a[^x]? ),(?:.*,)+,\S \p{L}{1,4}x|. 
+0.99	361021	362897	0	-	-	byte	^\p{Lu}{2,9} (?:(?:\S\w?,) [a-m]{1,4}a{0,33}[a-m],)+,|\d{0,33},[^x]{1,8}x\p{L}+,a*,
+0.99	369096	370960	0	-	-	byte	^\d{3,23}\d?x\p{L} \p{Lu}{2,9}x|(?:(?:\Sx\w,\p{Lu}+[ab]{1,4}){2} (?:\d*\p{Lu}{1,34},)+x\S){2}(?:(?:a+ \S+x\S{1,34}),){1,3}x[^x]\p{Lu}{2,9} 
+1.00	357917	359715	0	-	-	byte	^\p{Greek}{2,5} |(?:\w\p{Lu}{2,35}){1,3}[^x]{1,34}[ab]?x
+0.99	360354	362363	0	-	-	byte	(?:^|x)a{1,13} (?:\p{Greek}?) \p{Greek}{1,4} \p{Lu},
+0.99	358722	360668	0	-	-	byte	(?:^|x)\p{Greek}{1,4},\d* [ab](?:\dx(?:\d{2,35} .{1,8},\p{Greek}{3,36} )\p{N}x)+x
+0.99	368667	370550	0	-	-	byte	(?:[ab]|^a)(?:\d{0,20}(?:a .? ){1,3}){1,3} \p{Greek} 
+1.58	79083228	49956174	1	-	selected	byte	(?:^|\s)\S+[ab]{3,15} 
+0.99	359915	361801	0	-	-	byte	^(?:\p{L}[a-m]{3,23} )|a{1,34}[^x]\w{2,22},[a-m]{2,14} 
+1.00	370779	372551	0	-	-	byte	(?:^|x)\d*\w{1,34}x(?:\p{L}{0,33},\w+){2,6} .
+1.52	91160986	59932264	1	-	selected	byte	(?:^|x)(?:[^x] ax\d?x[ab])+ a{1,34},\d* 
+0.99	369368	372181	0	-	-	byte	(?:\S{3,10}|^a)(?:[ab]{3,6}\p{Lu}{1,8}(?:\p{Lu}{0,20},){1,3})\p{L}+,(?:\d{0,3}.{0,3}xax){2},.{1,21}
+1.00	378154	380035	0	-	-	byte	^(?:(?:\d{1,13} ax)x[a-m]{1,21}x)+,\w{1,13},|\p{N},a?
+0.99	361907	363726	0	-	-	byte	(?:^|x).(?:(?:.?x)+x(?:\p{Greek}{1,34},\S{3,6}.{0,33} ){1,3} \w*,)x.
+0.99	365502	367389	0	-	-	byte	(?:[^x]*|^a)[ab]*x\p{Lu}?
+1.00	374195	376069	0	-	-	byte	(?:^|x)\w,\S+ (?:\p{N}{3,15} ){1,3}
+0.99	367488	369340	0	-	-	byte	(?:^|\s)(?:\p{N}x(?:\p{N}+)+x){1,3},(?:\p{Lu} ){2,6} \p{Greek}+ 
+1.00	365202	366693	0	-	-	byte	(?:a|^a)[ab]?x(?:\p{Lu}+ )(?:(?:[^x]{0,20} \d\w{1,13}){1,3}x\w*,\p{Greek}{0,20}){2,6} 
+1.14	31191374	27322581	1	-	selected	byte	(?:^|x)(?:\w+ )+
+0.99	363917	365846	0	-	-	byte	(?:^|x)(?:\p{N}\p{Lu}{1,34},a{0,7}(?:\S+[a-m])){1,3},(?:(?:[^x]+,)+) \p{L} 
+0.99	367509	369368	0	-	-	byte	(?:^|\s)(?:(?:[ab]{0,20}x)+(?:\p{L}\p{Lu}+\p{L}{1,34}x)+)(?:\Sa{1,21} ){2} \p{Lu}+x(?:(?:\w+ \p{N}*xa{1,34})+ .+\S(?:\d{1,34}){1,3})
+1.00	362389	364150	0	-	-	byte	(?:^|\s)\p{Greek},(?:a? [^x]+x\p{N}{0,12} (?:[^x]{2,14}\S.{1,13}x){1,3} )+ \p{L}{3,36}\p{N}+
+1.00	367574	369338	0	-	-	byte	(?:a|^a)(?:(?:.+){2,6}x.,\p{N}{0,3}(?:\dx\p{Lu}{1,13}\S{0,3}){1,3},){2}x
+0.99	361493	363429	0	-	-	byte	^(?:\p{Lu},){2,6}a{2,9}.{1,13},\p{Greek}*|(?:\p{Lu}{3,23} (?:.{3,23}\S+)+){1,3} 
+1.00	370677	372442	0	-	-	byte	^a{1,21}x(?:\S+x(?:[a-m]*,[ab]{0,3}\p{L}{1,4}x[^x]+x)+ ){2}[ab]{1,13}x|a{1,13} \w{3,15}(?:[a-m]{3,15}x),
+0.99	367301	370233	0	-	-	byte	^(?:(?:\S{1,21} \p{Lu}\p{Lu} )x){2,6}(?:\w{2,35} \p{N}+,){1,3}[^x]+ (?:a{3,23}x)+,|\p{L}+x. 
+0.99	357930	359787	0	-	-	byte	(?:(?:\p{Greek}{2,14}[ab]*){1,3}|^a)(?:(?:[a-m]{1,21}\d){2,6},\p{Greek}+ ){2,6}\p{L}{0,33}x\w{1,21}
+1.43	20726454	14544630	1	-	selected	byte	^(?:[a-m]{2,14}){2}[a-m],\d+x|\w 
+0.99	360995	362867	0	-	-	byte	(?:\p{Lu}|^a).?\p{N}[^x]{1,13}
+1.00	376257	378104	0	-	-	byte	^(?:[^x]+(?:[^x],)+,[ab]{0,3}[^x]{3,6}){1,3}\w(?:[a-m](?:a \p{Lu}{3,10} \S){2},\p{Lu}{0,12}x)(?:[ab][^x]+,\S*x){2,6},|\S,\p{Lu}{1,13}\d{2,14} \p{Lu}*x
+1.15	30780677	26690118	1	-	selected	byte	^\S |a{2,22}
+0.99	374184	376142	0	-	-	byte	^\S{1,21}(?:\d+[^x]+,(?:.{3,23})+\p{Lu}{2,14}){2,6}(?:\S{2,35},\S(?:[a-m]*),)|\d{1,34}[^x]*xa (?:(?:.* \d{0,7},[^x]){2,6}x[^x] ),
+0.99	362540	364610	0	-	-	byte	^\p{N}{0,12}x(?:\w?\p{Lu}*x(?:\d,\p{Lu}x\p{L}{1,8}x\p{L}){1,3})+ |\p{Lu} 
+1.00	364899	366669	0	-	-	byte	(?:^|x)(?:.*,){1,3}x\p{Lu}{0,7},\w+
+0.99	375626	377586	0	-	-	byte	^[ab]*\w{0,7}x|a{0,12},(?:(?:[^x]+x[a-m]{1,21}a+,){1,3} \p{Lu}{1,13},\d\p{L}{0,7}x){1,3} (?:(?:\p{N}{0,12}){2},){2} (?:\p{Greek}+){1,3}
+1.00	362207	362882	0	-	-	byte	^\p{Lu}*|(?:\d+,\S*(?:[a-m]+,\p{Greek}*){1,3}\p{L}{2,9}){1,3}x[^x]? 
+1.72	143092669	83165642	1	-	selected	byte	(?:^|x)(?:[a-m][a-m]{2,5} ){2,6}. 
+0.99	362627	365640	0	-	-	byte	(?:^|x)[a-m]x\p{L}{1,8}\p{Lu}*
+0.99	364727	366695	0	-	-	byte	^[ab],(?:\p{N}[^x]{1,8} ){1,3},(?:.{0,33})x\p{L}* |(?:(?:[a-m]x[a-m]{1,8},\p{Greek},){2,6},)+,
+0.99	357781	359664	0	-	-	byte	(?:\p{Greek}|^a)a,
+0.99	372656	374529	0	-	-	byte	(?:(?:\S{3,36} )|^a)[ab][ab]{0,33}\p{N}{3,15},
+0.99	362241	364212	0	-	-	byte	(?:^|x)\p{Lu}x
+1.00	370618	372259	0	-	-	byte	(?:^|x)(?:(?:[a-m]{1,34}x\S\d+ \p{Greek}* ){2,6}x\p{N}{2,9}){2},
+0.99	357974	359928	0	-	-	byte	^(?:\p{Greek}){2,6},[ab]?(?:\p{Greek}{1,8} )+\S* |\d+x(?:(?:[a-m]+x\d+[ab]{1,13}\p{Lu}*)\w{1,21}\p{Lu}{0,20}x){2,6}x
+0.99	361062	362972	0	-	-	byte	(?:^|x)\p{L}+\S{1,34}x\p{L}\S{2,35}
+0.99	361662	363550	0	-	-	byte	^(?:(?:\p{Lu}\d{1,21}){2} ){2,6}(?:(?:[a-m]{0,12}\d,) \p{Greek}{1,8}x){2,6},(?:\p{L}{1,13} \p{Lu}x\w.{0,3},){1,3}\p{Lu}{3,36},|a,\S{2,14}.{1,8} 
+0.99	361511	363490	0	-	-	byte	^(?:\p{Lu}x[ab] ){1,3}x\d{3,23}ax|[ab]*,\p{N}{0,33}x[ab]{2,22},
+0.99	362490	364469	0	-	-	byte	(?:\p{N}{3,6}|^a)\p{N},
+1.00	370935	372689	0	-	-	byte	(?:(?:[a-m]x\d [a-m]{1,21}a{1,21} ){2,6}|^a)\p{L}{2,9}\p{Greek}{2,22} [ab]{1,34}x
+0.99	359927	361788	0	-	-	byte	^(?:\p{L}{1,8}(?:\p{N}*\p{Lu}{3,10}xa{1,21}x[a-m]{1,4} ){2,6})x(?:\w{1,13}x\w+x\S){2} (?:(?:\p{L}+){1,3}(?:.+ .){2}(?:\p{Greek}){2} ){1,3},|\p{N}*[ab]{2,22},\p{N}{1,34},(?:(?:\p{N}{3,10} \p{L}{2,22}x\p{N}* \w{0,3}x)x\S{1,21}x\p{N}+x){2,6} 
+1.00	358997	359694	0	-	-	byte	^\p{Greek}*|.,[a-m] \p{Lu}\S{2,5}x
+1.00	359128	360894	0	-	-	byte	(?:^|x)(?:(?:\p{Greek},\p{Greek}{3,23}\d{2,14}){2} \p{Lu}x(?:\p{Greek}x)+\w? ).+,(?:\p{Greek}+ \d{3,6}x){1,3}.+x
+1.83	48891918	26738944	1	-	selected	byte	(?:^|x)[^x]*x
+1.00	365930	367694	0	-	-	byte	(?:^|\s)\p{Lu}* 
+1.00	369416	371200	0	-	-	byte	(?:^|\s)[^x]? (?:\p{N}{0,7}\p{Lu}{3,15}x(?:\p{Lu}),){1,3} 
+0.99	365827	367793	0	-	-	byte	(?:^|\s)\p{Lu} 
+0.99	360373	362344	0	-	-	byte	^(?:(?:\p{L}{0,3}a \p{L}{3,6}x){1,3}x\p{Lu}{2,9}x){2}(?:(?:[a-m]{0,33}\p{Greek},) [^x]*,\p{L}+ (?:\p{Greek}x){1,3}){2,6}x\p{N}*,.+ |(?:\S{2,14}\S{0,12}x\w ){1,3},(?:(?:[^x]+x\p{Lu}+\wx){1,3},(?:[ab]){2,6}a){1,3}x
+0.99	363088	365892	0	-	-	byte	^a{0,3},|\p{Lu}{2,9},(?:[ab]{3,6}\p{Greek}+x(?:\d?x\p{Greek}+\p{Greek}{1,34},){2,6}x\d* ){2,6}(?:\p{Lu} (?:a{1,34})x){1,3}[^x]+
+1.96	76342640	39025331	1	-	selected	byte	(?:\w*|^a)(?:\S,){2}
+0.99	364534	366392	0	-	-	byte	(?:^|\s)\p{L}{0,33}x(?:(?:\p{L}{1,21}\p{Greek}{2,9} \p{N}{0,12} \p{Lu}x)+x\p{Lu}{0,33}\p{L}+\d{1,13},){2,6} \p{Greek}{1,21} 
+0.99	359948	361821	0	-	-	byte	(?:[a-m]|^a)\p{Greek}{1,34}x
+1.75	121364176	69505885	1	-	selected	byte	(?:^|x)\d{3,6} [ab]{0,33} 
+1.00	361135	362870	0	-	-	byte	^\p{Lu}{3,36}(?:(?:[a-m]*){2}){2,6}|(?:\S{1,8}a{1,4}(?:a{1,4}x\w{1,21}){2}(?:\p{N}\p{L}){1,3}){2}[ab]{3,15},(?:\p{L}*){2,6}ax
+0.99	370351	372239	0	-	-	byte	(?:^|x)(?:a{0,7}){2,6}\w \p{N}
+1.00	365073	366660	0	-	-	byte	(?:[^x]{2,35}|^a)\d \p{Greek} 
+0.99	364573	366425	0	-	-	byte	(?:\d{1,21}|^a)(?:(?:[^x]\p{Greek}{1,8} \w)+(?:\p{N} \w*\S{2,9}) ){1,3}\p{L}{1,8}
+1.00	371356	373220	0	-	-	byte	(?:[a-m]+|^a)[a-m]*(?:\d{3,36},\p{N}+x\p{N}{2,9},)+\d{0,12},(?:\d*(?:\p{N}+\p{N}\S[a-m],),\p{N}{1,34}(?:\p{Lu}{1,13}x\S\w \d{3,6}x)+)+
+0.99	364231	366117	0	-	-	byte	^[^x]+,|[ab]{2,9},\p{L},
+0.99	367129	369010	0	-	-	byte	^\d?(?:\p{N}+(?:\p{N}){1,3} \p{L}?x)|[ab]{0,20}x
+0.99	359733	361568	0	-	-	byte	(?:\p{L}{1,13}|^a)(?:(?:[^x]?,),\p{L}+[^x]{1,8}(?:\p{L}+\p{L}{2,35})+){2}(?:\d)x
+1.00	365907	367606	0	-	-	byte	(?:\S{1,8}|^a)(?:.{3,6} (?:\p{Greek}{0,12},){1,3},[ab]{2,14} [^x]{0,7}x){2,6} \S{1,8}. 
+1.00	364934	366701	0	-	-	byte	^(?:\S\p{L}{0,12},){2,6}[ab]{1,13}x[a-m] |\w{1,34}(?:(?:\p{L}{1,21}){2,6}\p{L}{1,21} (?:\p{Greek}{2,14},[ab]{1,4}[ab]{3,10}\d{1,13}){2}(?:\p{Greek}+[a-m])+)+ \d{3,6}
+0.99	365989	367949	0	-	-	byte	(?:^|\s)(?:\p{Lu}{0,12},(?:\p{Greek}{2,9},)+x(?:\S+,[a-m] )+ . )+,\d+
+1.00	376533	378397	0	-	-	byte	^[ab][a-m],(?:\d?,(?:[a-m]{2,14}\w{1,8}x[a-m]){2}\p{L} [a-m],){2} (?:[^x](?:\p{Lu}{3,6}x\p{L}* ){2},(?:[a-m]{3,36},[^x]{3,36} \p{Lu}{1,4} )+)x|\S{2,35}\p{Greek}[a-m]{1,13},(?:[ab][^x]{0,33}(?:.*){1,3}(?:.{2,14} \p{Greek})+,){2,6}
+1.00	364530	366194	0	-	-	byte	(?:^|x)[a-m]{2,14}x\p{Lu}{0,33}\p{Lu}(?:.+(?:\S*\p{Greek}*,\p{Lu}{1,4} \p{Greek}){1,3},(?:\p{Lu}{1,8}[^x],\w? a{1,4} ){2} ){2}x
+0.99	365105	367091	0	-	-	byte	(?:\d?|^a)\p{L}{1,34},\p{N}?\S{1,13}x
+0.99	386991	388957	0	-	-	byte	^(?:(?:[ab]+,\w+ ){2,6} \d ){2,6} .+|a{0,7}(?:(?:\w*){2,6}x(?:[ab]+,)+\p{N}+ (?:[^x]{1,13},){2,6}){2,6},
+0.99	364991	366981	0	-	-	byte	^..{1,21}x\p{N}{1,21}|\p{Lu}\p{L},[a-m]{1,4}
+0.99	364041	365918	0	-	-	byte	(?:[ab]{1,34}|^a)\p{Lu}{3,36}x\p{Greek}+,a,(?:(?:[ab]{1,34}x\p{Greek}{1,34}x\p{Greek}{1,4},)+[^x]+(?:\S{2,22}x\S ){1,3})x
+0.99	372490	374362	0	-	-	byte	(?:[a-m]*|^a)a{1,4}\w{3,15} (?:(?:a{0,20}){1,3},\p{Lu}*\p{Lu}{2,9}\p{Greek},){1,3}\d{2,14},
+0.99	363347	365484	0	-	-	byte	^(?:.){2,6},(?:\p{Lu}{1,34},(?:\w+x\p{L}){2}x){1,3}|(?:\w{3,10}x){2}\p{N}+,
+3.37	56610570	16781865	1	-	selected	byte	(?:^|\s)\Sa,
+1.52	87076752	57221836	1	-	selected	byte	(?:^|\s)(?:\d ) (?:[a-m]+x(?:a+xa+x)){2},
+1.96	71707483	36622973	1	-	selected	byte	(?:^|\s)\d+x\d 
+1.00	363791	365461	0	-	-	byte	^\S{0,33}x|\p{Greek}{3,23}.{3,23}\p{N}{3,15}\p{Greek},
+1.00	371521	373308	0	-	-	byte	(?:^|\s)\w,[ab],(?:\p{L}*a \p{Greek}?\p{L}{3,10}){2,6}
+1.00	380610	382486	0	-	-	byte	(?:^|\s)\d{2,14}\S?x(?:.{3,36}(?:a*x)+,(?:\p{N},[a-m] .+x) a,) 
+0.99	362819	364700	0	-	-	byte	(?:^|\s)a\p{Greek} \w{3,6} 
+0.99	362224	364113	0	-	-	byte	(?:^|x)\p{Lu}{1,34}\p{N}*,
+0.99	369851	371813	0	-	-	byte	^(?:[^x]{0,3}\S*,\p{N}+(?:\p{N}{0,20}x[^x]{2,5},[ab]{2,22}x\w )+){2}x[ab]{0,3} |\p{N}?,[ab]{2,35}x[ab]+(?:\p{Lu}{2,9},){1,3} 
+0.99	363599	365589	0	-	-	byte	(?:^|x)(?:a{2,35} .{3,36}\p{L}{1,34} a+){2}
+1.00	387347	389234	0	-	-	byte	(?:^|\s)(?:(?:[^x],){2},\w{2,5}(?:\w{2,5}x\S*\S\p{L}{0,33} ){2},){2,6}(?:\p{Greek}*)+,(?:(?:\p{L}\S{1,34},\p{N}{0,3}){2}(?:[ab]{1,8}[ab]\p{N}{1,8}x\w )+(?:\w\d\S* )){2,6}\p{Greek}{1,4},
+1.72	59231625	34399595	1	-	selected	byte	(?:^|\s)\S[a-m]+ 
+0.99	367952	369925	0	-	-	byte	(?:[ab]{1,13}|^a)\d+[a-m]\p{L}+,
+0.99	358728	360706	0	-	-	byte	(?:^|x)\p{Greek}{1,4}\p{Lu}{1,8},\p{L} 
+1.00	367923	369510	0	-	-	byte	(?:^|\s)[a-m]?,\p{Lu}\p{Lu}* 
+0.99	364491	366335	0	-	-	byte	(?:^|x)[a-m]{2,9} (?:\p{Lu}+\p{Lu}x)
+0.99	367644	369616	0	-	-	byte	(?:^|\s)(?:(?:\p{N}+,[a-m]{2,9} \S{2,22}\p{L}+,)+)+
+1.11	43811016	39553875	1	-	selected	byte	(?:^|\s)[^x]{1,4}x
+1.00	362606	364396	0	-	-	byte	^\p{N}*,|(?:\p{Lu},\p{L}+){2,6} \w{1,13}x(?:(?:[a-m]{0,33} \S{2,9} \p{N},){2,6}x.\w* ){1,3}
+1.38	24296864	17634376	1	-	selected	byte	(?:^|x)(?:.,){2}x
+1.13	53518902	47225800	1	-	selected	byte	^[^x]x|(?:[a-m]+x[ab]{3,23}x[ab]+)+x
+0.99	359836	361819	0	-	-	byte	(?:\p{L}{0,33}|^a)(?:(?:\p{Lu}{3,23})\S[ab]+)+
+0.99	369611	371497	0	-	-	byte	(?:^|x)(?:(?:\S [ab]*x\p{Lu},\S+,){2,6},a{2,22})x
+0.99	358733	360581	0	-	-	byte	(?:^|x)\p{Greek}{1,13}(?:.{3,23},(?:[ab]{3,23}[ab])+,)+x\S{2,14}\d{2,22}
+0.99	359931	361894	0	-	-	byte	^(?:\p{L}?,\p{Greek}?){2,6}(?:\w{1,8}) (?:(?:\p{N}*,\p{Lu}{2,22} \p{N},\p{L}{1,34}x){2}(?:\d{1,4})+,(?:[^x]{3,23} )+x){2}x|a{0,7}x(?:\p{L}+ ){2,6} (?:\w \p{N}{3,6}){1,3},
+1.00	367582	369366	0	-	-	byte	(?:^|\s)(?:\p{N}{1,4}\d){2,6},[a-m][^x]{0,33}\p{N} 
+2.27	626229473	276345519	0	ended sel1-collapse	selected	byte	(?:^|\s)(?:[^x]{3,23}[a-m]{2,22}x[a-m]* .)+(?:\S.{0,12} \wx){2}x.
+1.00	375396	377072	0	-	-	byte	(?:^|x).?[ab]{2,22} \w{3,6},(?:\dx\p{Lu}?,)x
+0.99	361752	363725	0	-	-	byte	(?:(?:[a-m]x\p{L}\d,\S{3,10}){2,6}|^a)a{3,10},(?:\S{1,8}\p{Lu}+\p{N}*[^x]{2,9}){2} (?:\w\p{N}{1,13}(?:.+x){2} )+x
+1.00	366029	367794	0	-	-	byte	(?:^|\s)\p{Lu}[ab]{1,21}a{1,8}x(?:a,[a-m]+x(?:.,){1,3}.?x){1,3},
+0.99	364058	366026	0	-	-	byte	(?:^|x)[a-m]+ \p{Lu}{1,34} 
+1.13	36034897	31914666	1	-	selected	byte	(?:^|x).?x. 
+1.00	370751	372545	0	-	-	byte	^[ab]{0,3}\d{2,22}(?:[a-m]{3,36} (?:\d{1,34}\p{Greek}+)+\p{Lu}.+){2,6}(?:(?:[^x]{1,13},\S{3,36} \p{Greek}{1,13}[a-m],){1,3}x\w\p{L}* ){1,3}|\p{Lu}{0,3}(?:(?:.\d\w,){1,3}(?:\S{2,35}){2},\S*)+ \p{N}{0,12}x.+ 
+0.99	367377	369275	0	-	-	byte	(?:^|\s)(?:(?:[a-m]+\p{Lu}*xa+xa )+ )(?:\p{L}(?:\p{L} \da\p{N}{2,22} ){2}\p{Lu}{1,8}x)+ \d{1,13} 
+1.00	378388	380247	0	-	-	byte	^(?:(?:\S*,[ab]?x\S+){1,3} [a-m]{1,4}[ab]{3,36} (?:[a-m]{1,21}x.,\p{Greek}+)+)x|(?:a{1,21}\p{Lu}\S,\S{3,36},) (?:\S{1,34}x)x
+1.58	109359928	69152974	1	-	selected	byte	(?:^|\s)\S[a-m]{1,21},\d
+1.00	363933	365599	0	-	-	byte	(?:^|x)\p{N}[^x]x
+1.18	42040332	35493068	1	-	selected	byte	(?:(?:\d? )|^a).{1,13} 
+0.99	362330	364199	0	-	-	byte	(?:^|x)\p{Lu}{3,36},\p{Greek}? 
+0.99	372919	374799	0	-	-	byte	(?:\w|^a)(?:\d*x\p{N}{2,14},){2}x

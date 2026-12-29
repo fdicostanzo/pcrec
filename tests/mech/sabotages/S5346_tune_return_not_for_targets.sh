@@ -9,6 +9,6 @@ SAB_COUNT=1
 SAB_REACH='"$PCREC" -p rx -e utf8 --features=all --pattern "(?:\p{L}{1,50} ){3}" -o - 2>&1 | grep -oE "built at --tune=min-size instead"'
 SAB_REACH_EXPECT='built at --tune=min-size instead'
 SAB_BEFORE='    return compile_fitted(pattern, opt, out, err, ir_out, defs, compose,
-                          facts_hook, facts_ud, emit_in, NULL);'
+                          facts_hook, facts_out, emit_in, NULL);'
 SAB_AFTER='    return compile_driver(pattern, opt, out, err, ir_out, defs, compose,   /* SABOTAGE S5346 */
-                          facts_hook, facts_ud, emit_in, NULL, &(CompileRun){ .notes_said = false });'
+                          facts_hook, emit_in, NULL, &(CompileRun){ .notes_said = false });'

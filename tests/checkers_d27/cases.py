@@ -665,22 +665,27 @@ add("P7", r"(?<=ab)c", fl=["-i"], dfl="dfa")
 # ---------------------------------------------------------------- P10 excluding shape A
 FIRST_LA = re.compile(r"\(\?(<=|<!|=|!)")
 FIRST_LB = re.compile(r"\(\?(<=|<!)")
+# D206's form, a second ruled exception (manager, 2026-12-27): beside a `^` or `\A` on SOME branches the promise holds
+# under -fno-one-pass-caret (tuning.md 2.32 row 2, 2.64), so these cells take the switch; expectations unchanged.
+CARET_SOME = [r"(?<=ab)c|^d", r"(?<=ab)c|\Ad", r"(?<!ab)c|^d", r"(?=ab)(?<=ab)a|^d"]
+NO_ONE_PASS = ["-fno-one-pass-caret"]
 def p10(pat, eng_auto=False):
     # extract P10 (tuning.md 2.32 row 2; cli.md 1.13 para 1): under the DEFAULT the why and the refusal name the earliest
     # node the DFA EXCLUDES -- the product lookbehind itself when no earlier one does, NEVER a lookaround the DFA hosts
     # (a lookahead). Under the DENY a lookahead is a VM need too, so the earliest lookaround is named (old default).
     mb = FIRST_LB.search(pat); ma = FIRST_LA.search(pat)
+    fl = NO_ONE_PASS if pat in CARET_SOME else ()
     offb, spb = mb.start(), "(?" + mb.group(1) + "...)"
     offa, spa = ma.start(), "(?" + ma.group(1) + "...)"
     whyb = "^" + re.escape("(\\?" + mb.group(1) + "...) at pattern offset ") + "(%d)$" % offb
     whya = "^" + re.escape("(\\?" + ma.group(1) + "...) at pattern offset ") + "(%d)$" % offa
-    add("P10", pat, dfl="vm", den="vm", why_dfl=whyb, why_den=whya, offs_default=[offb], offs_deny=[offa], alpha=list("abcdz\n"))
-    add("P10", pat, dfl="refuse", den="refuse", eng="--engine=dfa", offs_default=[offb], offs_deny=[offa], off_re=True,
+    add("P10", pat, fl=fl, dfl="vm", den="vm", why_dfl=whyb, why_den=whya, offs_default=[offb], offs_deny=[offa], alpha=list("abcdz\n"))
+    add("P10", pat, fl=fl, dfl="refuse", den="refuse", eng="--engine=dfa", offs_default=[offb], offs_deny=[offa], off_re=True,
         alpha=list("abcd"), subs=[("abc", 0)], only_subs=True,
         msg_has_default="pcrec: %s requires the VM engine, which --engine=dfa excludes" % spb,
         msg_has_deny="pcrec: %s requires the VM engine, which --engine=dfa excludes" % spa)
     if eng_auto:
-        add("P10", pat, dfl="vm", den="vm", eng="--engine=auto", why_dfl=whyb, why_den=whya, offs_default=[offb], offs_deny=[offa], alpha=list("abcdz\n"))
+        add("P10", pat, fl=fl, dfl="vm", den="vm", eng="--engine=auto", why_dfl=whyb, why_den=whya, offs_default=[offb], offs_deny=[offa], alpha=list("abcdz\n"))
 for _p in [r"(?<=ab)c|^d", r"^(?<=ab)c", r"\A(?<=ab)c", r"\G(?<=ab)c", r"\Gab(?<=cb)", r"(?m)^(?<=a\n)b", r"^(?<!ab)c", r"\A(?<!ab)c",
            r"(?<=ab)c|\Ad", r"(?<=ab)c|\Gd", r"(?<!ab)c|^d", r"^(?<=ab)", r"^x(?<=ab)", r"^(?<=a|bc)d", r"^(?<=a{1,2})b", r"(?:^)(?<=ab)c",
            r"^(?:(?<=ab)c)", r"^(?<=ab)c*"]:
@@ -876,8 +881,8 @@ W("W3.5", r"a(?!a)(?=a)", [("aa", 0, N)], dfl="dfa", den="dfa")
 # 3.7 excluding shapes (the default unless noted)
 def why(sp, off): return "^" + re.escape("(\\?" + sp + "...) at pattern offset ") + "(%d)$" % off
 def refmsg(sp): return "pcrec: (?%s...) requires the VM engine, which --engine=dfa excludes" % sp
-W("W3.7", r"(?<=ab)c|^d", [("abc", 0, M(2, 3)), ("dc", 0, M(0, 1)), ("zd", 0, N)], dfl="vm", den="?", why_dfl=why("<=", 0), offs=[0])
-add("W3.7", r"(?<=ab)c|^d", dfl="refuse", den="?", eng="--engine=dfa", only_subs=True, subs=[], offs=[0], msg_has=refmsg("<="))
+W("W3.7", r"(?<=ab)c|^d", [("abc", 0, M(2, 3)), ("dc", 0, M(0, 1)), ("zd", 0, N)], fl=NO_ONE_PASS, dfl="vm", den="?", why_dfl=why("<=", 0), offs=[0])
+add("W3.7", r"(?<=ab)c|^d", fl=NO_ONE_PASS, dfl="refuse", den="?", eng="--engine=dfa", only_subs=True, subs=[], offs=[0], msg_has=refmsg("<="))
 W("W3.7", r"\Gab(?<=cb)", [("ab", 0, N)], dfl="vm", den="?", why_dfl=why("<=", 4), offs=[4])
 W("W3.7", r"(?m)^(?<=a\n)b", [("a\nb", 0, M(2, 3))], dfl="vm", den="?")
 # the default names the lookbehind at 7 (the lookahead at 1 is hosted, never named: tuning.md 2.32 row 2, cli.md 1.13 para 1);

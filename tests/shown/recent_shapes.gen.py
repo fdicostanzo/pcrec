@@ -25,5 +25,9 @@ ROWS = [
     (r'\w{2,3}((?:((?:\3))|(\w(?1)))+)[^a](?:\2)', 'abcd!', 'abc',
      dict(BARE, more=['abb', 'abbb', 'abcbb', 'aaaaaa', 'ab', 'abcc c', 'abcdab', 'xx a', (1, 'abcd!')])),
     (r'(ab){3,7}', 'ababab', 'abab', {'more': ['ab' * 7, 'ab' * 8, 'ab' * 2 + 'a', 'ababaab', 'xababababx', (1, 'ab' * 4)]}),
+    (r'(?:^|x)foo', 'foo', 'afoo', {'more': ['xfoo', 'yfoo', 'yxfoo', '\nfoo', 'fofoo', 'xxfoo foo', 'fo', (1, 'foo'), (1, 'xfoo'), (3, 'fooxfoo')]}),
+    # no text matches this one: the possessive group takes every x, and an x must follow. 10.46's JIT crashes on it (U33)
+    (r'(?!.xx.{2,3})((?:\1)?x{1,}){2,}+x\w\wxxxx\z', 'xxxabxxxx', 'xxab',
+     dict(BARE, more=['xxxxxxxxx', 'xxxxabxxxx', 'xabxxxx', 'abxxxabxxxx', 'xx', (4, 'abcdxxxabxxxx')])),
 ]
 BLOCKS = blocks(ROWS, 'all')

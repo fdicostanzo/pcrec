@@ -31,6 +31,8 @@ fail() { echo "FAIL: [d3floor] $*"; echo "checks passed: 0"; echo "checks failed
 [ -x "$TREE/build/pcrec" ] || fail "no $TREE/build/pcrec (collect.py's corpus enumeration needs it; run make)"
 "$TIMEOUT_BIN" 900 bash "$SIM/build.sh" "$TREE" "$WORK/tb" > "$WORK/tb.log" 2>&1 || { tail -20 "$WORK/tb.log"; fail "the traced probe build failed"; }
 
+"$TIMEOUT_BIN" 300 python3 -I "$SIM/collect.py" --probe "$WORK/tb/pcrec-r33" --tree "$TREE" --held-check || fail "the collector names the wrong art where a held one ships"
+
 args=()
 for c in "byte/c-default|" "byte/c-vm|--engine=vm" "utf8/c-default|-e utf8" "utf8/c-vm|-e utf8 --engine=vm"; do
     cell=${c%%|*}; flags=${c#*|}; t=${cell/\//_}

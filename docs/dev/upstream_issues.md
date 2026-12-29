@@ -1355,3 +1355,10 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
   `((\2.|\w){3,}+)` on `aac`: the JIT says no match, the interpreter matches.
 - **Control**: without the possessive mark, `(\1.*|\w){3,}`, the JIT is right.
 - **For us**: an oracle that uses the JIT must not be asked these shapes on 10.46.
+
+## U34 — PCRE2 10.46: the JIT loses a match on two adjacent loops of literals before `\w{2,3}$`, only with UTF and UCP together (lane k277, 2026-12-28; checked by main)
+
+- **Status**: right in 10.50 (run by main, 2026-12-28: JIT and interpreter agree). Nothing to file; not searched for among upstream's reports. 10.47 to 10.49 not tried.
+- **Repro** (libpcre2 10.46, no pcrec): `(?:(?!abaa[ab])a|)(?:ab){2}\w{2,3}$` on `ababaa`, options UTF|UCP: the JIT says no match, the interpreter 0..6.
+- **Control**: with no option, UTF alone or UCP alone, JIT and interpreter both say 0..6; so does pcrec.
+- **For us**: an oracle that uses the JIT gives a false difference on this shape on 10.46.

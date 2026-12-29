@@ -124,6 +124,21 @@ int kit_set_test(kb *b, const uint8_t set[32], const char *byte)
     return n != 0;
 }
 
+/* kit.h: the compares kit_set_test writes for `set`, asked without a text:
+ * over the same maximal ranges (kit_pos_ranges) the writer writes, 1 a range
+ * of one byte or at an edge, 2 any other; 0 the empty and the full set (R-62:
+ * the count is the text's, so it cannot drift from it). */
+unsigned kit_set_cmps(const uint8_t set[32])
+{
+    uint8_t rlo[128], rhi[128];
+    const unsigned n = kit_pos_ranges(set, rlo, rhi, 128);
+    if (n == 1 && rlo[0] == 0 && rhi[0] == 255) return 0;
+    unsigned c = 0;
+    for (unsigned r = 0; r < n; r++)
+        c += rlo[r] == rhi[r] || rlo[r] == 0 || rhi[r] == 255 ? 1u : 2u;
+    return c;
+}
+
 /* A SET term's test of `byte`: pcrec's member hook, else the kit's own.
  * Returns 1 iff the text may read `byte`. */
 static int member_test(rctx *rc, kb *b, const mf_term *t, uint32_t id,

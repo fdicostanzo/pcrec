@@ -147,6 +147,25 @@ FRAME_CELL_FLOORS="E-func/none:210 E-func/restart:34 E-stmt/none:320 E-stmt/rest
 # E-func 542, E-stmt 1227, E-find 2702, E-generic 1135), less ~10%: the
 # agreement holds over each frame's sites, never over nothing
 TRACED_FLOORS="E-func:487 E-stmt:1104 E-find:2431 E-generic:1021"
+# R-62 (walk_table.md "Tests"; lane r62build, 2026-12-27): THE
+# WALK-TABLE SITES (G2W_WT_SITES, 400, from their own stream after the wide REPORT
+# ones, so every site before them is unchanged). The generator holds EVERY E-find walk
+# site to B-walk-table's condition by G2's own count of the stop's written compares
+# (a fail() per site: the table and its own cursor iff no offer, 6 or more, no deny;
+# the table's bytes the stop's set). Measured (the Mac, seed 20261022, 1500 sites):
+# fired 104, kept_below 170 (3 to 5 compares: B-walk's text), offered 35 (6 or more,
+# the set offered: B-walk's C-table), denied 11, c5 kept 57, c6 fired 42, the stop
+# below the candidate 104 sites by another route (neg_other 15, neg_frame 89); each
+# floor the measure less ~10%. neg_walk is held at EXACTLY 0: T-FIND's R7w needs
+# span 0 (finder.c set_facts: a set stop below the candidate has none), so no walk,
+# and no B-walk-table text, has a stop below 0; a walk there is a new reach of the
+# row's `K - d` text and goes red here until its cells are counted (r387 condition 1).
+# WHICH SITES EACH COUNTER COUNTS (review r397 CHECKS-5): fired, kept_below, kept_above,
+# offered, denied and the cK cells count E-find walk sites of EVERY stream (c1 0/62 is
+# another stream's); neg_walk, neg_other and neg_frame count the walk-table stream's sites
+# alone, and only where the reference's stop is below the candidate.
+WT_FLOORS="fired:93 kept_below:153 offered:31 denied:9 neg_other:13 neg_frame:80"
+WT_CELL_FLOORS="c5:1:51 c6:0:37"
 FRAME_CLASS_FLOORS="fn:48 pair:368 hors:118 libc:615 walk:113 method:1446 table:55 noffer:4178 meet:2 below:36 stop_own:1138 af_walk:21"
 # R-38 K38-2 PLAN (e) (EMIT-3 of code review 2026-11-10 r2 k382a; lane k382, 2026-11-11): 200
 # IN-RUN sites appended from their own stream (G2W_K3_SITES; the 2700 before them unchanged),
@@ -584,6 +603,15 @@ floor "long pair" "$(val long pair)" "$FLOOR_LONG_PAIR"
 fcv() { grep -h "^g2_win_gen: $1" "$WORK/plain.gen.log" | grep -oE " $2 [0-9]+" | head -1 | grep -oE '[0-9]+$'; }
 for cf in $FRAME_CELL_FLOORS; do floor "frame cell ${cf%%:*}" "$(fcv cells "${cf%%:*}")" "${cf#*:}"; done
 for cf in $FRAME_CLASS_FLOORS; do floor "frame class ${cf%%:*}" "$(fcv classes "${cf%%:*}")" "${cf#*:}"; done
+for wf in $WT_FLOORS; do floor "walk-table ${wf%%:*}" "$(fcv walk-table "${wf%%:*}")" "${wf#*:}"; done
+# a cell `cK F/K`: field 0 the sites fired at K written compares, 1 those kept
+wtc() { grep -h '^g2_win_gen: walk-table' "$WORK/plain.gen.log" | grep -oE " $1 [0-9]+/[0-9]+" | head -1 | awk '{print $2}' | cut -d/ -f$(($2 + 1)); }
+for wc_ in $WT_CELL_FLOORS; do
+    c_=${wc_%%:*}; r_=${wc_#*:}
+    floor "walk-table $c_ ${r_%%:*}" "$(wtc "$c_" "${r_%%:*}")" "${r_#*:}"
+done
+nw_=$(fcv walk-table neg_walk)
+if [ "${nw_:-x}" = 0 ]; then tp=$((tp + 1)); else note "walk-table neg_walk: ${nw_:-unread}, not 0 (a walk with its stop below the candidate: B-walk-table's K - d text is reached, r387 condition 1)"; fi
 if [ -n "${G2W_TRACE:-}" ]; then
     for tr in $TRACED_FLOORS; do
         floor "traced defines ${tr%%:*}" "$(grep -cE "^MFTRACE END table=wfE art=[0-9]+ site=[0-9]+ phase=define( [a-z_]+=[^ ]+)* chosen=${tr%%:*} " "$WORK/plain.gen.log")" "${tr#*:}"

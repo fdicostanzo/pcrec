@@ -217,6 +217,16 @@ MEMFN_CLASS = {
     **{("window-skip", ly): ("DIFFER",
         {("byte", "c-default"): 7, ("byte", "c-vm"): 0, ("utf8", "c-default"): 2, ("utf8", "c-vm"): 0},
         [("byte", "c-default", b"\\b[0-9a-f]{8}\\b"), ("utf8", "c-default", b"\\w\\B\\w")]) for ly in ("default", "simd")},
+    # byte-table (R-62, commit b619eaff5; memfn/src/options.def:143 `--memfn=no-byte-table`): the
+    # window search's B-walk-table row, a 256-byte stop table for walks of six compares or more;
+    # denied, the walk is B-walk's text. DIFFER at both layers (scalar row: identical counts at
+    # the top-target SIMD layer). MEASURED (lane r62axfix, `--measure` at 049703dc0 gcc-16 build, 6879
+    # distinct corpus patterns, refused=0): byte 170, utf8 16 on c-default, 0 on c-vm (window search
+    # is a default-engine route). Floors AT the measure; witness `(*UCP)(?aP)[[:word:]]`, a corpus
+    # pattern that differs at both encodings. (emit_sweep's 293 movers count four targets.)
+    **{("byte-table", ly): ("DIFFER",
+        {("byte", "c-default"): 170, ("byte", "c-vm"): 0, ("utf8", "c-default"): 16, ("utf8", "c-vm"): 0},
+        [(e, "c-default", b"(*UCP)(?aP)[[:word:]]") for e in ("byte", "utf8")]) for ly in ("default", "simd")},
     # run-verify-wide (R-38 Part D, memfn/src/options.def): the identity on every run stated before
     # Part D (ASSERT_ZERO at partdland, 2026-11-13). Since [RUN-POS-SET] stage 3's S2 joint landing
     # (lane s2land) runs carry wide positions and the deny clips them: DIFFER, the corpus witness
@@ -399,6 +409,9 @@ def main():
     ap.add_argument("--measure", action="store_true")
     ap.add_argument("--cell", action="append", default=[])
     ap.add_argument("--subset", action="store_true")
+    ap.add_argument("--population-only", action="store_true",
+                    help="only the population check (list-axes rows == MEMFN_CLASS keys), no compile: "
+                         "tests/memfn/run_class_population.sh, `make test-memfn-rows`")
     a = ap.parse_args()
     passed, failed = 0, 0
     lines = []
@@ -433,6 +446,15 @@ def main():
         cells[(name, layer)] = shlex.split(flags)
 
     # ---- population: the section's rows == the classification's rows -------
+    if a.population_only:
+        check(set(spelling) == {k[0] for k in MEMFN_CLASS},
+              "list-axes memfn rows %s != MEMFN_CLASS rows %s -- a kit row was added or "
+              "removed with no classification (or the reverse)" %
+              (sorted(spelling), sorted({k[0] for k in MEMFN_CLASS})))
+        for ln in lines:
+            print(ln)
+        print(f"checks passed: {passed}\nchecks failed: {failed}")
+        return 1 if failed else 0
     if not a.measure:
         check(set(spelling) == {k[0] for k in MEMFN_CLASS},
               "list-axes memfn rows %s != MEMFN_CLASS rows %s -- a kit row was added or "

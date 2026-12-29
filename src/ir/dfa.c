@@ -107,6 +107,7 @@
  * ncls-wide instead of 256-wide. All scratch memory is arena-owned so
  * pcrec_ctx_fail/longjmp cannot leak (R1 R-3a). */
 
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -419,11 +420,21 @@ static void say_look_cells(char *buf, size_t n, const char *advice,
                    a->what ? "lower bound " : "", a->limit2, a->limit);
 }
 
+/* K271 the work of a one-pass search's machine (`work_cap`). No
+ * caller reads the text: the arrival ends the one-pass run, and the compile
+ * runs again without that search. */
+static void say_work(char *buf, size_t n, const char *advice,
+                     const DeclineArg *a)
+{
+    snprintf(buf, n, "the one-pass search's machine costs more than %lld %s; "
+             "try %s", a->limit, a->what, advice);
+}
+
 /* DK_STATES_GOTO is the state limit an option raises (`Dfa.raisable`); the
  * table machines' DK_STATES has none. */
 typedef enum {
     DK_CTX_SETS, DK_CTX_ATOMS, DK_ISL_SETS, DK_ISL_ATOMS, DK_STATES,
-    DK_STATES_GOTO, DK_K7, DK_AUTO, DK_NFA, DK_LOOK_CELLS, DK_N
+    DK_STATES_GOTO, DK_K7, DK_AUTO, DK_NFA, DK_LOOK_CELLS, DK_WORK, DK_N
 } DeclineKindId;
 
 #define ADVICE(span) { [ROUTE_VM] = ADVICE_VM, [ROUTE_ISLAND] = ADVICE_ISLAND, [ROUTE_SPAN] = (span) }
@@ -448,6 +459,8 @@ static const DeclineKind decline_kinds[DK_N] = {
     [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count, say_nfa,    OWN_TEXT },
     [DK_LOOK_CELLS] = { "lookaround-cells", false, true, false, false, why_look_cells,
                         say_look_cells, { [ROUTE_VM] = ADVICE_OWN, [ROUTE_ISLAND] = ADVICE_OWN } },
+    [DK_WORK]      = { "one-pass-work", false, false, false, false, why_count, say_work,
+                       { [ROUTE_VM] = "-fno-one-pass-caret" } },
 };
 #undef ADVICE
 #undef OWN_TEXT
@@ -501,6 +514,8 @@ static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
 static __attribute__((noreturn)) void dfa_decline(Ctx *cx, const Dfa *d,
                                                   DeclineKindId k, DeclineArg a)
 {
+    cx->declined_work = d->work;
+    cx->declined_walked = d->walked;
     decline_arrival(cx, d->optional, d->island, k, a);
 }
 
@@ -2562,6 +2577,8 @@ typedef struct {
     /* the closure OUTPUT buffers, one per (position view, atom) */
     VBuf     *vb;
     long long walked;   /* `Dfa.walked`, until the build is whole */
+    long long stepped;  /* the threads its transitions stepped */
+    long long filled;   /* its transitions computed (these three: `build_work`) */
     StepMemo  steps;    /* the pre-sets already closed (step_target) */
 } CloScratch;
 
@@ -3581,6 +3598,39 @@ static int make_state_prod(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
                         gst_ok, cons_atom, sc, true);
 }
 
+/* K271 THE WORK OF A BUILD, in closure steps: the NFA states the closures
+ * visited, an eighth for each thread a transition stepped, nine for each
+ * transition (its class context, its pre-set's key, the state it finds or
+ * makes). The weights are counted instructions, 58 a visit, 7.7 a thread and
+ * 537 a transition: over 140 patterns that gave up, 0.3 to 80 G instructions
+ * each, the sum is within 20% of the whole attempt's cost, but for one at 31%
+ * (docs/dev/lanes/k271_report.md). */
+enum { WORK_THREADS = 8, WORK_TRANSITION = 9 };
+static inline long long build_work(const CloScratch *sc)
+{
+    return sc->walked + sc->stepped / WORK_THREADS + sc->filled * WORK_TRANSITION;
+}
+
+/* K271 the most work one machine over `nfa` may cost, LLONG_MAX for no bound.
+ * The state and element caps count what is STORED, and a closure over a wide
+ * class under a count visits hundreds of NFA states for each one it stores:
+ * a machine that ends at a cap can have cost many times the compile that then
+ * ships.
+ *
+ * Asked only of the machines of a one-pass search (`NfaLower.present`), an
+ * optional move whose loss a whole compile without it answers, and only where
+ * that compile has the VM to go to: `--engine=dfa`, `-fprefilter` and a
+ * program with an `&` ask for the machine itself and pay the ordinary caps,
+ * as with PCREC_MAX_AUTO_DFA_ELEMS. */
+static long long work_cap(Ctx *cx, const Nfa *nfa)
+{
+    if (!nfa->lower.present || cx->span ||
+        cx->opt->engine != PCREC_ENGINE_AUTO ||
+        pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER))
+        return LLONG_MAX;
+    return pcrec_limit_count(cx, PCREC_LIMIT_ID(PCREC_MAX_ONE_PASS_WORK));
+}
+
 /* Build (and intern) the DFA state for pre-closure set `pre` through the
  * build's declared instance (its build kind's `make`); -1 = dead. */
 static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
@@ -4109,7 +4159,8 @@ void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
  * it: every caller goes through `pcrec_build_min_dfa` (src/opt/dfamemo.c),
  * which reuses a machine across retry attempts when the NFA's states, these
  * parameters, `cx->opt`'s encoding/engine/two element budgets and the prior
- * `cx->subset_elems` all match. Reading any OTHER input here — another option
+ * `cx->subset_elems` all match (`work_cap` reads the NFA's `present`, which
+ * is in the key, and what one compile never changes). Reading any OTHER input here — another option
  * field, any `Ctx` state — must add it to that key in the same change
  * (the frame stack, `cx->frame`, is read only to arm and land, never as an
  * input to the machine). */
@@ -4122,7 +4173,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     d->optional = optional;
     d->overflowed = false;
     d->prio_seen = 0;
-    d->stored = d->walked = d->links = 0;
+    d->stored = d->walked = d->links = d->work = 0;
     /* [CHECKERS] U2c-3 the machine's own outputs, reset with the rest */
     d->facts = (PcrecDfaFacts){ .edge_read = NULL };
     d->nprime = 0;
@@ -4414,6 +4465,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * (below); a checker-free build does not: there it would move default
      * declines and bytes: checkers.md's carried row STEP-CHARGE-ALL */
     const bool step_charged = sc.pr != NULL;
+    const long long most_work = work_cap(cx, nfa);
     for (int si = 0; si < d->n; si++) {
         /* [CHECKERS] U2d an ADMIT state's switch, built once (its twin, or
          * STOP), before its row: a twin is a new state the loop reaches */
@@ -4458,6 +4510,8 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
             if (step_charged)
                 subset_charge(cx, d, d->st[si].up[cu].nlist > 0
                                      ? d->st[si].up[cu].nlist : 1);
+            sc.stepped += d->st[si].up[cu].nlist;
+            sc.filled++;
             int g;
             int npre = bk->step(cx, nfa, &sc, &d->st[si], cu, b, &ps, &g);
             /* [M6.2 wave D] `gst_ok` is FALSE at every successor and there is
@@ -4471,6 +4525,11 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
                                   cu, &sc);
             d->st[si].tr[c] = tgt;
         }
+        /* K271 once a state, so a build passes the bound by one row at most */
+        d->walked = sc.walked;
+        d->work = build_work(&sc);
+        if (d->work > most_work)
+            dfa_decline(cx, d, DK_WORK, (DeclineArg){ most_work, 0, "closure steps" });
         if (d->island) island_cells(cx, nfa, d, &m, si, wsi, ps.pre, &sc);
     }
     d->walked = sc.walked;

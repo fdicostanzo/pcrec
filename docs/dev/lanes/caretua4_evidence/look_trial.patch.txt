@@ -1,0 +1,78 @@
+--- a/memfn/src/ofsskip.c
++++ b/memfn/src/ofsskip.c
+@@ -55,6 +55,8 @@
+  * row's; a call whose hooks do so is REFUSED by `mf_use`'s re-check, naming
+  * the field. The ad hoc tests that did both before N3 are deleted.
+  */
++#include <stdlib.h>
++#include <string.h>
+ #include <stdarg.h>
+ #include <stdio.h>
+ #include <string.h>
+@@ -443,10 +445,14 @@
+     /* THE memchr FORM. `pos + maxk < n` above implies `pos + k < n`, so the
+      * pointer is inside the subject and the length is non-zero. No `+ 0`
+      * at k == 0: an unsigned `>= 0` would be a -Wtype-limits finding. */
++    int look = (getenv("LOOK") && strstr(getenv("LOOK"), "fn"));
++    o->puts(o->u, "        const void *q = ");
++    if (look && k) kit_out(o, "subject[pos + %d] == %d ? subject + pos + %d : ", k, a, k);
++    else if (look) kit_out(o, "subject[pos] == %d ? subject + pos : ", a);
+     if (k == 0)
+-        kit_out(o, "        const void *q = memchr(subject + pos, %d, n - pos);\n", a);
++        kit_out(o, "memchr(subject + pos, %d, n - pos);\n", a);
+     else
+-        kit_out(o, "        const void *q = memchr(subject + pos + %d, %d, n - pos - %d);\n",
++        kit_out(o, "memchr(subject + pos + %d, %d, n - pos - %d);\n",
+                 k, a, k);
+     o->puts(o->u,   "        if (!q) return n;\n");
+     if (k == 0)
+--- a/memfn/src/pffind.c
++++ b/memfn/src/pffind.c
+@@ -62,6 +62,8 @@
+  * and no cut-over; the one-byte/table split is the SITE's (one member or a
+  * table pcrec names), not a priced choice.
+  */
++#include <stdlib.h>
++#include <string.h>
+ #include <stdarg.h>
+ #include <stdio.h>
+ #include <string.h>
+@@ -271,8 +273,11 @@
+         ind = in4;
+     }
+     if (r->site.end_back == 1) moved_open(o, ind, h);
+-    kit_out(o, "%sconst void *q = memchr(%s + %s, %d, %s%s - %s);\n",
+-            ind, h->s, h->lo, b, h->n, r->site.end_back ? " - 1" : "", h->lo);
++    kit_out(o, "%sconst void *q = ", ind);
++    if (!k && (getenv("LOOK") && strstr(getenv("LOOK"), "pf")))
++        kit_out(o, "%s[%s] == %d ? %s + %s : ", h->s, h->lo, b, h->s, h->lo);
++    kit_out(o, "memchr(%s + %s, %d, %s%s - %s);\n",
++            h->s, h->lo, b, h->n, r->site.end_back ? " - 1" : "", h->lo);
+     if (r->site.end_back == 0) {
+         if (!h->on_miss)
+             return kit_fail(art, "pf_memchr: needs the on_miss hook");
+--- a/memfn/src/window_find.c
++++ b/memfn/src/window_find.c
+@@ -3,6 +3,8 @@
+  *
+  * memfn/src/window_find.c — E-FIND's TEXT (D172 S3): the B rows' functions, its contract and its arm wf_find_arm.
+  */
++#include <stdlib.h>
++#include <string.h>
+ #include <stddef.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -63,8 +65,11 @@
+  * P = `p` (C + d). */
+ static void wf_b_search(const wf_rc *rc, kb *b, const char *p, int32_t d, int byte)
+ {
+-    kb_printf(b, "const void *%s = %s < %s ? memchr(%s + %s, %d, %s - %s%s%s) : 0; ",
+-              rc->Q, p, rc->N, rc->S, p, byte, rc->N, d ? "(" : "", p, d ? ")" : "");
++    kb_printf(b, "const void *%s = %s < %s ? ", rc->Q, p, rc->N);
++    if (getenv("LOOK") && strstr(getenv("LOOK"), "win"))
++        kb_printf(b, "%s[%s] == %d ? %s + %s : ", rc->S, p, byte, rc->S, p);
++    kb_printf(b, "memchr(%s + %s, %d, %s - %s%s%s) : 0; ",
++              rc->S, p, byte, rc->N, d ? "(" : "", p, d ? ")" : "");
+ }
+ 
+ /* B-memchr (LIBC, LIBC_BACK). */

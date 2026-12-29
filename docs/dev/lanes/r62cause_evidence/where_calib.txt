@@ -1,0 +1,16 @@
+calibration: R and K on nearbig (no repeat), stacks sampled by cycles, then by branch-misses; the counter's misses a byte is the 1st number
+nearbig 0.21972 2.9957 | stacks 1816 | +0x3a 0M/9906 0%  +0x6f 835M/8663 100%  +0x81 0M/10486 0%
+nearbig 0.21970 2.9021 | stacks 1765 | +0x20 1M/1 0%  +0x3a 0M/9672 0%  +0x57 1M/1 0%  +0x6f 793M/8361 100%  +0x81 0M/10182 0%  +0x98 1M/2 0%
+nearbig 0.22159 2.7919 | stacks 1214 | +0x3a 0M/7153 0%  +0x6f 807M/5705 100%  +0x81 0M/6550 0%
+nearbig 0.30749 3.5317 | stacks 2230 | +0x2d 673M/2717 71%  +0x38 0M/9863 0%  +0x71 272M/10320 29%  +0x83 0M/12764 0%
+nearbig 0.30857 3.5917 | stacks 2212 | +0x2d 640M/2692 67%  +0x38 0M/9770 0%  +0x71 310M/10260 33%  +0x83 0M/12670 0%
+nearbig 0.30709 3.4497 | stacks 1798 | +0x2d 687M/2290 73%  +0x38 0M/7887 0%  +0x71 255M/8438 27%  +0x83 0M/10153 0%
+R on near, sampled by cycles
+near 0.00216 2.5831 | stacks 342 | +0x20 0M/1 0%  +0x3a 0M/1875 0%  +0x6f 1M/1590 100%  +0x81 0M/1991 0%  +0x98 0M/1 0%
+near 0.00271 2.6257 | stacks 335 | +0x3a 0M/1818 0%  +0x6f 4M/1572 100%  +0x81 0M/1954 0%
+near 0.00281 2.6558 | stacks 346 | +0x3a 0M/1906 0%  +0x6f 3M/1615 100%  +0x81 0M/2015 0%
+near 0.00196 2.6177 | stacks 345 | +0x3a 0M/1880 0%  +0x6f 2M/1624 100%  +0x81 0M/2000 0%
+near 0.00270 2.5569 | stacks 337 | +0x20 0M/1 0%  +0x3a 0M/1859 0%  +0x57 0M/1 0%  +0x6f 2M/1578 100%  +0x81 0M/1946 0%  +0x98 0M/2 0%
+near 0.00240 2.6103 | stacks 345 | +0x20 0M/1 0%  +0x3a 0M/1882 0%  +0x6f 2M/1620 100%  +0x81 0M/1996 0%  +0x98 0M/1 0%
+near 0.00241 2.6143 | stacks 349 | +0x3a 0M/1893 0%  +0x6f 0M/1635 0%  +0x81 0M/2056 0%
+near 0.00238 2.7893 | stacks 365 | +0x3a 0M/1980 0%  +0x6f 0M/1706 0%  +0x81 0M/2122 0%
