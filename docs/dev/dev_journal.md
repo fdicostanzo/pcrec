@@ -30206,3 +30206,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 22:00 CLOUD GREEN: mechrows/stack5d, S81 is DETECTED again (stack5 now 3b9166b12). mech/stack5c goes on; any further row the `^` flip moved is re-aimed the same way and re-run alone.
 - 22:54 OWNER: "stray-mac-file: delete file." Passed to the kit, for that one file, after a look at its content.
 - 22:54 KIT: the stray file on the Mac is deleted (still 5 bytes, "DONE", untracked, when it looked).
+- 23:06 OWNER on the next shared block: the group marks; "I'm betting for large patterns with lots of moving groups and backtracking it would [matter]". Tried at once: he is right (D208 add. 11: 37 to 73 times on two large patterns, a give-up on a third). LANE tagdesign (opus), design only, on lane/stack5.
