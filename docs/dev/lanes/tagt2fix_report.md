@@ -59,7 +59,16 @@ M1: S5904 and S5913 now declare each register with a value, so they build under 
 The forced VM was the second witness for 6,666 patterns and the only one for 7 of them; 517 generated or corpus patterns are refused for their groups. The FIRST run ended red six times (corpus, anchored, utf8): the whole-text column compared where one of the two artifacts is over a limit and has none, a mistake of the new `by_vm`; repaired (6ab43a935), its own check extended, those three populations run again whole. No wrong group in either run (`full1.txt`, `full2.txt`).
 ## Owed runs (cloud, on the tip)
 Dispatched as the last act on the commit before this report's last one: kinds test, recidentity, asan, ubsan, axes, name `tagt2fix`; mechrows twice (a run takes 30 rows): `tagt2fix-a` S5904 to S5920, `tagt2fix-b` S5921 to S5943. `git ls-remote origin`:
-LS_REMOTE
+```
+ec1b7d2067f2fb7c316a62625e8c442a9ff4e54f refs/heads/cloud/main/asan/tagt2fix
+ec1b7d2067f2fb7c316a62625e8c442a9ff4e54f refs/heads/cloud/main/axes/tagt2fix
+ec1b7d2067f2fb7c316a62625e8c442a9ff4e54f refs/heads/cloud/main/mechrows/tagt2fix-a.rows...
+ec1b7d2067f2fb7c316a62625e8c442a9ff4e54f refs/heads/cloud/main/mechrows/tagt2fix-b.rows...
+ec1b7d2067f2fb7c316a62625e8c442a9ff4e54f refs/heads/cloud/main/recidentity/tagt2fix
+ec1b7d2067f2fb7c316a62625e8c442a9ff4e54f refs/heads/cloud/main/test/tagt2fix
+ec1b7d2067f2fb7c316a62625e8c442a9ff4e54f refs/heads/cloud/main/ubsan/tagt2fix
+```
 **M3**: `--engine=dfa` over the whole corpus rides in the axes run's shard 1 of 24 (unit `--engine`, `tests/ci/cloud_axes_shards.tsv`).
 Green here (`sections.txt`): strict; core, vm, registry, codegen, anchored-match (it holds the `tests/captures/` scripts: there is no target test-captures), rxtsource, memfn-manifest, memfn-arch, cloud-population; also `m6read_check_sab_anchors.py`, `check_sab_reach_arms.py`.
 STATE AT HANDOFF: every item of the brief done, F2 for a walk that is over the limit by itself only. No ruling was given (the rulings file is empty). Nothing changed without the flag. No timing was taken. Borrowed trees returned. Not touched: plan, decisions, journal, owner's page, the filed review.
+OWED: none
