@@ -92,6 +92,7 @@ class Clo:
             while st:
                 i,ctx,wr=st.pop()
                 if(i,ctx) in seen:continue
+                if len(seen)>200000:raise tdfa.TooBig('nested empty loops: over 200,000 closure steps')      # the empty-pass sets; pcrec builds these
                 seen.add((i,ctx));n=N[i];k=n[0]
                 if k==CHAR:
                     if i not in got:got.add(i);out.append((i,q,wr))

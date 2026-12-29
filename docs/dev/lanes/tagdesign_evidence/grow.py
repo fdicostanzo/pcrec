@@ -1,9 +1,7 @@
 """how states, registers, operations grow: families by k, under each identity. a cell is states (without groups)/registers/widest step; `-` = over 20,000 raw states."""
 import os,sys,subprocess
 from concurrent.futures import ThreadPoolExecutor
-H=os.path.dirname(os.path.abspath(__file__));W=os.path.abspath(H+'/../../../..')
-OF=['client: ([^,\\n]+)','server: ([^,\\n]*)','request: "([^"\\n]*)"','upstream: "([^"\\n]*)"','host: "([^"\\n]*)"','referrer: "([^"\\n]*)"']
-NG=lambda k:r'^(\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) \[(\w+)\] (\d+)#(\d+): (?:\*(\d+) )?(.*?)'+''.join('(?:, %s)?'%x for x in OF[:k])+'$'
+H=os.path.dirname(os.path.abspath(__file__));W=os.path.abspath(H+'/../../../..');sys.path.insert(0,H);from grow_pat import NG
 F=[('(.*),(.*).. k groups',lambda k:'^(.*)'+',(.*)'*(k-1)+'$'),('(\\S+)\\s+(\\S+).. k',lambda k:'^'+r'\s+'.join([r'(\S+)']*k)+'$'),('(.*) - (.*).. k (two-letter separators)',lambda k:'^(.*)'+' - (.*)'*(k-1)+'$'),
 ('(?:(a)|(b)|..)* k arms',lambda k:'^(?:'+'|'.join('(%c)'%(97+i) for i in range(k))+')*$'),('(?:(a+)|(b+)|..)* k arms',lambda k:'^(?:'+'|'.join('(%c+)'%(97+i) for i in range(k))+')*$'),
 ('(\\w+)? (\\w+)?.. k optional',lambda k:'^'+' ?'.join([r'(\w+)?']*k)+'$'),('((\\w+),){1,k}',lambda k:r'^(?:(\w+),){1,%d}(\w+)$'%k),('nginx error line, k optional parts (real order)',lambda k:NG(k) if k<=6 else None),('(.*)x.{k} (doubles without groups too)',lambda k:'(.*)x(.{%d})'%k)]

@@ -7,7 +7,7 @@ L=[(r'((?:(a)(a)(?:b)+.|(?:(?:(?:b|.)|.)){1,3}).a)','aabbba'),(r'((((b)(?:.)+?))
 (r'(?:(?:b|(?:(?:a)*?|b))aa.|.)(?:a|((.))(?:(?:a)??)??(b)b)','ababbabac'),(r'(?:((?:.|b))(?:b)+(?:(b))*?)*(?:a){1,3}','ababaaaccaa'),(r'(?:b((a))(?:(?:a)?.(.)){1,3})*','babcaabacbbac'),
 (r'((?:(?:.)??|(.)))(?:(?:(a)){2}a.(?:b)+((.a)))*','aaaabaacbab'),(r'.(?:(?:(?:a|(.))){1,3})??((?:(?:b.|aa))+)','bcbbabbaa'),(r'(?:((?:(b)|(a)))(?:a|((?:b){1,3}))){2}(a(.)).','abbaaaa'),
 (r'(ba(b)).(?:((?:.)+?a.))+?(((b)))','abbabcbbaacba'),(r'(?:a(?:.(a)|((?:(b))*))){1,3}','bbaacbaacaaca')]
-S='/var/tmp/pcrec-pcrec/scratch/tagdesign/w';os.makedirs(S,exist_ok=True)
+S='/var/tmp/pcrec-pcrec/scratch/tagdesign2/w';os.makedirs(S,exist_ok=True)
 for i,(p,s) in enumerate(L):
     n=tdfa.parse(p.encode())[1];w=oracle.Pcre2(p.encode(),'',False,n).search(s.encode())
     subprocess.run([W+'/build/pcrec','--features','all','-p','rx','-o',f'{S}/{i}.c','--pattern',p],check=True)

@@ -1,0 +1,39 @@
+# lab.py on every population, model of rev 2 (2026-12-29). Page populations hold no assertion, so 'view' is not asked of them (seed 61 ran before that was written into lab.py).
+named: patterns 29 (left out 5), with a wrong answer 0; matches 474121, wrong 0; retries 86668, wrong 0; groups set 420784; libpcre2 gave up 0
+  reached in matches: collapsed loop 4704, shift 43345, copy 47226, reading that depends on the view 150659, step on a last newline 1248 | patterns that have it: loop 2, shift 2, copy 3, view 8, retry start 8 | most registers, states: 9 23
+  left out 4 SKIP Unsupported lookaround body wider than one character
+  left out 1 SKIP Unsupported escape \G
+big: patterns 28 (left out 0), with a wrong answer 0; matches 281991, wrong 0; retries 0, wrong 0; groups set 742019; libpcre2 gave up 279
+  reached in matches: collapsed loop 10, shift 45305, copy 146461, reading that depends on the view 0, step on a last newline 0 | patterns that have it: loop 1, shift 4, copy 13, view 0, retry start 1 | most registers, states: 48 56
+cases: patterns 70 (left out 0), with a wrong answer 0; matches 1184218, wrong 0; retries 114374, wrong 0; groups set 1309808; libpcre2 gave up 0
+  reached in matches: collapsed loop 49651, shift 0, copy 0, reading that depends on the view 0, step on a last newline 0 | patterns that have it: loop 10, shift 0, copy 0, view 0, retry start 31 | most registers, states: 5 3
+family: patterns 693 (left out 0), with a wrong answer 0; matches 1626928, wrong 0; retries 27075, wrong 0; groups set 2670924; libpcre2 gave up 0
+  reached in matches: collapsed loop 371209, shift 744502, copy 1221524, reading that depends on the view 0, step on a last newline 0 | patterns that have it: loop 317, shift 247, copy 433, view 0, retry start 80 | most registers, states: 16 7
+pop: patterns 375 (left out 17), with a wrong answer 0; matches 3715109, wrong 0; retries 348301, wrong 0; groups set 3695558; libpcre2 gave up 2100
+  reached in matches: collapsed loop 107140, shift 0, copy 6699, reading that depends on the view 104491, step on a last newline 303 | patterns that have it: loop 29, shift 0, copy 5, view 5, retry start 68 | most registers, states: 49 1479
+  left out 5 SKIP Unsupported escape \G
+  left out 3 SKIP libpcre2 refuses it (120)
+  left out 2 SKIP Unsupported possessive quantifier
+  left out 2 SKIP Unsupported lookaround body wider than one character
+  left out 1 SKIP Unsupported group (?>
+  left out 1 SKIP Unsupported group (?U
+  left out 1 SKIP Unsupported utf8 non-ASCII literal
+  left out 1 SKIP Unsupported code point > 0x7f
+pieces: patterns 2 (left out 0), with a wrong answer 0; matches 9423, wrong 0; retries 0, wrong 0; groups set 34952; libpcre2 gave up 0
+  reached in matches: collapsed loop 0, shift 0, copy 3, reading that depends on the view 0, step on a last newline 0 | patterns that have it: loop 0, shift 0, copy 1, view 0, retry start 0 | most registers, states: 3 40
+page seed 61: patterns 5000 (left out 0), with a wrong answer 0; matches 20263407, wrong 0; retries 2080005, wrong 0; groups set 23217387; libpcre2 gave up 613
+  reached in matches: collapsed loop 216889, shift 3652, copy 29731, reading that depends on the view 0, step on a last newline 0 | patterns that have it: loop 208, shift 9, copy 68, view 0, retry start 921 | most registers, states: 12 24
+page seed 62: patterns 5000 (left out 0), with a wrong answer 0; matches 20742668, wrong 0; retries 2245088, wrong 0; groups set 23720572; libpcre2 gave up 7
+  reached in matches: collapsed loop 210381, shift 7556, copy 37286, reading that depends on the view 0, step on a last newline 0 | patterns that have it: loop 198, shift 11, copy 72, view 0, retry start 986 | most registers, states: 21 58
+page seed 63: patterns 5000 (left out 0), with a wrong answer 0; matches 20861020, wrong 0; retries 1998807, wrong 0; groups set 24185770; libpcre2 gave up 101
+  reached in matches: collapsed loop 236659, shift 7988, copy 47910, reading that depends on the view 0, step on a last newline 0 | patterns that have it: loop 208, shift 14, copy 73, view 0, retry start 1015 | most registers, states: 15 39
+/usr/lib/python3.14/multiprocessing/resource_tracker.py:396: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown: {'/mp-c1yy1olf', '/mp-qupb4p1h', '/mp-74svxtfx', '/mp-ap6grxm4', '/mp-r6ye42uz', '/mp-fd8p4m_m'}
+  warnings.warn(
+anchored seed 61: patterns 5000 (left out 2), with a wrong answer 0; matches 41858444, wrong 0; retries 5748875, wrong 0; groups set 53098808; libpcre2 gave up 4979
+  reached in matches: collapsed loop 430553, shift 54533, copy 166471, reading that depends on the view 2219445, step on a last newline 34278 | patterns that have it: loop 389, shift 28, copy 174, view 304, retry start 1995 | most registers, states: 36 54
+  left out 2 SKIP TooBig nested empty loops: over 200,000 closure steps
+anchored seed 62: patterns 5000 (left out 2), with a wrong answer 0; matches 43849900, wrong 0; retries 6287202, wrong 0; groups set 55260631; libpcre2 gave up 4701
+  reached in matches: collapsed loop 415603, shift 49521, copy 187824, reading that depends on the view 2301236, step on a last newline 32005 | patterns that have it: loop 366, shift 35, copy 172, view 324, retry start 2045 | most registers, states: 20 605
+  left out 2 SKIP TooBig nested empty loops: over 200,000 closure steps
+utf8 seed 64: patterns 2000 (left out 0), with a wrong answer 0; matches 16129026, wrong 0; retries 1944787, wrong 0; groups set 19193097; libpcre2 gave up 4147
+  reached in matches: collapsed loop 204623, shift 29607, copy 165342, reading that depends on the view 597984, step on a last newline 11449 | patterns that have it: loop 167, shift 27, copy 170, view 94, retry start 825 | most registers, states: 32 139

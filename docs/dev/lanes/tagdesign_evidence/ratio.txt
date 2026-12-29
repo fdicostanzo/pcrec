@@ -1,0 +1,37 @@
+pattern	states with groups	without	raw with	raw without	with the retry's start	raw	registers	widest step	pcrec's rule	the same, views split by marks
+kv	4	4	4	4	4	4	1	1	4	4
+log-class	27	27	28	28	27	28	10	1	30	30
+log-dots	55	22	56	56	55	56	48	30	58	58
+comma-2	2	2	3	3	2	3	1	1	5	5
+comma-4	4	4	5	5	4	5	3	3	7	7
+comma-8	8	8	9	9	8	9	7	7	11	11
+comma-12	12	12	13	13	12	13	11	11	15	15
+nested-ab	3	3	3	3	3	3	4	4	3	3
+comma-8-lazy	8	8	9	9	8	9	7	1	11	11
+comma-8-class	8	8	9	9	8	9	7	1	11	11
+csv-quoted	16	16	17	17	16	17	13	4	21	21
+uri-rfc3986	9	3	9	9	10	11	12	12	18	18
+semver	18	15	24	24	18	24	6	4	36	36
+ls-long	27	27	28	28	27	28	11	1	31	31
+syslog	24	24	25	25	24	25	8	3	28	28
+nginx-error	185	30	186	186	185	186	21	14	501	501
+kv-quoted	9	9	9	9	9	9	5	4	9	9
+kv-loop	5	5	6	6	5	6	2	1	9	9
+path-ext	4	4	5	5	4	5	5	3	7	7
+email-loops	6	6	6	6	6	6	7	2	6	6
+loops-3	4	4	5	5	4	5	3	2	9	9
+py-trace	34	21	34	34	34	34	3	2	34	34
+iso8601-moment	38	35	40	40	38	40	3	2	50	50
+ipv4-owasp	27	24	29	29	27	29	3	1	36	36
+userpass	102	102	102	102	102	102	3	2	102	102
+log-dots-lazy	28	22	56	56	28	56	9	2	58	58
+words-16	32	32	33	33	32	33	30	1	35	35
+dots-any-8	9	9	9	9	9	9	28	7	9	9
+left out (outside the parser, too big, over 100 s) pop 18
+pop 357 | raw equal with and without 357 | merged: same 337 median 1.00 p90 1.00 worst [(5.5, 11, 2, '(?:a|()|b){8,}?c'), (9.5, 19, 2, '(?:a|()|b){16,}?c'), (10.0, 20, 2, '(?:a|()|b){17,}?c')] sum 13099 against 11161
+  retry start: patterns with more raw states 67 sum 14773 against 14692 | registers: none 134 median 1 p90 4 max 16 | widest step 16
+  pcrec's rule with the views split by marks: patterns with more states 2 of 357 sum 14804 against 14802 worst [(1.0, 4096, 4096, '((a)|ab){0,2047}c'), (1.1, 10, 11, '(?:bx|by|(b)*|b[xy])(?:y|$)'), (2.0, 1, 2, '(\\z)*')]
+left out (outside the parser, too big, over 100 s) anchored 1
+anchored 2999 | raw equal with and without 2999 | merged: same 2781 median 1.00 p90 1.00 worst [(4.551282051282051, 355, 78, '(((?:(b){1,2}?|(\\n){1,3})){3}){0,3}? a$'), (4.75, 19, 4, '(?: |(\\n|(?:(()){1,2}?){2,}))((?:(b(?i:a)[ab]){0,2}){3})+'), (8.0, 8, 1, '(((?:$([^a])([ab])+?|(\\n)\\W [a-c])|((?:((?s:.))|(.)))))*')] sum 18282 against 16501
+  retry start: patterns with more raw states 1125 sum 21787 against 19607 | registers: none 1948 median 0 p90 4 max 21 | widest step 21
+  pcrec's rule with the views split by marks: patterns with more states 48 of 2998 sum 23926 against 23840 worst [(2.0, 1, 2, '(?:(?:((?m:^)))?){1,3}'), (2.0, 1, 2, '(\\z)*'), (2.0, 2, 4, '((b|((a|)(?:$|(|a))(?:(|a)){1,3}))|(a(?: ^(?i:a)|\\B))*?)')]

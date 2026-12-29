@@ -1,5 +1,5 @@
 """the model's machines interpreted in C (mdrv.c) against libpcre2, every group of every match and of every retry, and what of the design each match reached.
-usage: lab.py POPULATION [SEED N]      env J (processes), PLANT, V=1 (a line a pattern), WANT=loop,shift,copy,view,retry (red if one is never reached)"""
+usage: lab.py POPULATION [SEED N]      env J (processes), PLANT, V=1 (a line a pattern), WANT (REACH below; red if one is never reached)"""
 import os,sys,ctypes as C,subprocess,itertools
 from multiprocessing import Pool
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);import tagmodel as M,gen,pops
@@ -72,10 +72,11 @@ def main():
                 if 'w' in d:bad.append((name,p.decode('utf8','replace'),f,d['w']))
             if os.environ.get('V'):print(name[:60],f or '-',d if isinstance(d,str) else ' '.join('%s=%d'%(r,d[r]) for r in RES)+(' WRONG '+d['w'] if 'w' in d else ''),sep='\t')
     for b in bad[:int(os.environ.get('SHOW','6'))]:print('WRONG',*b,sep='\t')
-    miss=[r for r in os.environ.get('WANT','').split(',') if r and not tot['retries' if r=='retry' else r]]
+    miss=[r for r in os.environ.get('WANT','' if M.PLANT else REACH.get(sys.argv[1],'')).split(',') if r and not tot['retries' if r=='retry' else r]]
     print('%s%s: patterns %d (left out %d), with a wrong answer %d; matches %d, wrong %d; retries %d, wrong %d; groups set %d; libpcre2 gave up %d'%(k,'' if len(sys.argv)<4 else ' seed %d'%sd,np,sum(sk.values()),len(bad),tot['matches'],tot['bad']+tot['bad-loop'],tot['retries'],tot['bad-retry'],tot['groups'],tot['errors']))
     print('  reached in matches: collapsed loop %(loop)d, shift %(shift)d, copy %(copy)d, reading that depends on the view %(view)d, step on a last newline %(lastnl)d'%tot,'| patterns that have it: loop %(loop)d, shift %(shift)d, copy %(copy)d, view %(view)d, retry start %(start2)d'%have,'| most registers, states:',*big_[:2])
     for s,c in sorted(sk.items(),key=lambda x:-x[1])[:8]:print('  left out',c,s)
     if miss:print('RED: never reached',*miss)
     if bad or miss:sys.exit(1)
+REACH={'named':'loop,shift,copy,view,retry','page':'loop,shift,copy,retry','anchored':'loop,shift,copy,view,retry','utf8':'loop,copy,view,retry','family':'loop,shift,copy,retry'}      # what a population must reach; page has no assertion, so no view
 if __name__=='__main__':main()

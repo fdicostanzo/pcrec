@@ -1,29 +1,29 @@
 # identity thread
-kv	groups=2	states=4 raw=5 regs=1 classes=4 cells=16 steps=7 opsteps=1 writes=1 copies=0 maxops=1 untagged_raw=4 0.0s
-log-class	groups=11	states=28 raw=60 regs=10 classes=8 cells=224 steps=108 opsteps=32 writes=32 copies=0 maxops=1 untagged_raw=28 0.0s
-log-dots	groups=10	states=56 raw=117 regs=48 classes=8 cells=448 steps=386 opsteps=235 writes=219 copies=1306 maxops=30 untagged_raw=56 0.1s
-comma-2	groups=2	states=3 raw=11 regs=1 classes=3 cells=9 steps=5 opsteps=2 writes=2 copies=0 maxops=1 untagged_raw=3 0.0s
-comma-4	groups=4	states=5 raw=15 regs=3 classes=3 cells=15 steps=9 opsteps=4 writes=4 copies=2 maxops=3 untagged_raw=5 0.0s
-comma-8	groups=8	states=9 raw=23 regs=7 classes=3 cells=27 steps=17 opsteps=8 writes=8 copies=6 maxops=7 untagged_raw=9 0.0s
-comma-12	groups=12	states=13 raw=31 regs=11 classes=3 cells=39 steps=25 opsteps=12 writes=12 copies=10 maxops=11 untagged_raw=13 0.0s
-nested-ab	groups=2	states=3 raw=4 regs=4 classes=4 cells=12 steps=4 opsteps=2 writes=8 copies=0 maxops=4 untagged_raw=3 0.0s
-comma-8-lazy	groups=8	states=9 raw=23 regs=7 classes=3 cells=27 steps=17 opsteps=7 writes=7 copies=0 maxops=1 untagged_raw=9 0.0s
-comma-8-class	groups=8	states=9 raw=23 regs=7 classes=3 cells=27 steps=25 opsteps=7 writes=7 copies=0 maxops=1 untagged_raw=9 0.0s
-csv-quoted	groups=8	states=18 raw=40 regs=13 classes=4 cells=72 steps=48 opsteps=18 writes=41 copies=0 maxops=4 untagged_raw=18 0.0s
-uri-rfc3986	groups=9	states=10 raw=22 regs=14 classes=6 cells=60 steps=54 opsteps=36 writes=255 copies=9 maxops=14 untagged_raw=9 0.0s
-semver	groups=5	states=19 raw=60 regs=7 classes=8 cells=152 steps=69 opsteps=27 writes=51 copies=4 maxops=6 untagged_raw=28 0.0s
-ls-long	groups=8	states=30 raw=66 regs=11 classes=10 cells=300 steps=152 opsteps=58 writes=66 copies=0 maxops=2 untagged_raw=31 0.0s
-syslog	groups=5	states=26 raw=58 regs=8 classes=8 cells=208 steps=82 opsteps=29 writes=31 copies=1 maxops=3 untagged_raw=27 0.0s
-nginx-error	groups=10	states=186 raw=394 regs=21 classes=26 cells=4836 steps=4116 opsteps=1039 writes=2878 copies=1101 maxops=13 untagged_raw=195 1.3s
-kv-quoted	groups=4	states=9 raw=10 regs=5 classes=6 cells=54 steps=37 opsteps=9 writes=17 copies=4 maxops=4 untagged_raw=9 0.0s
-kv-loop	groups=2	states=6 raw=16 regs=3 classes=5 cells=30 steps=12 opsteps=8 writes=9 copies=0 maxops=2 untagged_raw=6 0.0s
-path-ext	groups=4	states=5 raw=15 regs=5 classes=4 cells=20 steps=13 opsteps=6 writes=6 copies=6 maxops=3 untagged_raw=5 0.0s
-email-loops	groups=6	states=6 raw=7 regs=7 classes=5 cells=30 steps=11 opsteps=6 writes=7 copies=3 maxops=2 untagged_raw=6 0.0s
-loops-3	groups=3	states=5 raw=14 regs=4 classes=5 cells=25 steps=10 opsteps=8 writes=12 copies=0 maxops=2 untagged_raw=5 0.0s
-py-trace	groups=3	states=34 raw=35 regs=3 classes=11 cells=374 steps=286 opsteps=14 writes=4 copies=11 maxops=2 untagged_raw=34 0.0s
-iso8601-moment	groups=4	states=40 raw=87 regs=6 classes=12 cells=480 steps=86 opsteps=35 writes=57 copies=4 maxops=5 untagged_raw=41 0.0s
-ipv4-owasp	groups=4	states=28 raw=62 regs=3 classes=8 cells=224 steps=134 opsteps=66 writes=66 copies=0 maxops=1 untagged_raw=29 0.0s
-userpass	groups=2	states=102 raw=103 regs=3 classes=32 cells=3264 steps=1780 opsteps=54 writes=82 copies=0 maxops=2 untagged_raw=102 0.0s
-log-dots-lazy	groups=10	states=34 raw=117 regs=11 classes=8 cells=272 steps=232 opsteps=49 writes=52 copies=0 maxops=2 untagged_raw=56 0.1s
-words-16	groups=16	states=33 raw=70 regs=30 classes=3 cells=99 steps=93 opsteps=45 writes=45 copies=0 maxops=1 untagged_raw=33 0.0s
-dots-any-8	groups=8	states=9 raw=10 regs=28 classes=10 cells=90 steps=81 opsteps=42 writes=42 copies=98 maxops=7 untagged_raw=9 0.0s
+kv	groups=2	states=4 raw=4 regs=1 classes=4 steps=7 opsteps=1 writes=1 copies=0 maxops=1 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=4 plain_raw=4 interned=4 interned_marks=4 visits=123 formula=73 0.0s
+log-class	groups=11	states=27 raw=28 regs=10 classes=8 steps=107 opsteps=32 writes=32 copies=0 maxops=1 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=27 plain_raw=28 interned=30 interned_marks=30 visits=3191 formula=1804 0.0s
+log-dots	groups=10	states=55 raw=56 regs=48 classes=8 steps=385 opsteps=236 writes=219 copies=1288 maxops=30 loop=7 shift=0 copy=48 view=0 start2=0 plain_states=22 plain_raw=56 interned=58 interned_marks=58 visits=108587 formula=30988 0.1s
+comma-2	groups=2	states=2 raw=3 regs=1 classes=3 steps=4 opsteps=2 writes=2 copies=0 maxops=1 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=2 plain_raw=3 interned=5 interned_marks=5 visits=212 formula=136 0.0s
+comma-4	groups=4	states=4 raw=5 regs=3 classes=3 steps=8 opsteps=4 writes=4 copies=2 maxops=3 loop=0 shift=1 copy=1 view=0 start2=0 plain_states=4 plain_raw=5 interned=7 interned_marks=7 visits=628 formula=331 0.0s
+comma-8	groups=8	states=8 raw=9 regs=7 classes=3 steps=16 opsteps=8 writes=8 copies=6 maxops=7 loop=0 shift=1 copy=1 view=0 start2=0 plain_states=8 plain_raw=9 interned=11 interned_marks=11 visits=2692 formula=1363 0.0s
+comma-12	groups=12	states=12 raw=13 regs=11 classes=3 steps=24 opsteps=12 writes=12 copies=10 maxops=11 loop=0 shift=1 copy=1 view=0 start2=0 plain_states=12 plain_raw=13 interned=15 interned_marks=15 visits=7252 formula=3643 0.0s
+nested-ab	groups=2	states=3 raw=3 regs=4 classes=4 steps=4 opsteps=2 writes=8 copies=0 maxops=4 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=3 plain_raw=3 interned=3 interned_marks=3 visits=169 formula=84 0.0s
+comma-8-lazy	groups=8	states=8 raw=9 regs=7 classes=3 steps=16 opsteps=7 writes=7 copies=0 maxops=1 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=8 plain_raw=9 interned=11 interned_marks=11 visits=852 formula=438 0.0s
+comma-8-class	groups=8	states=8 raw=9 regs=7 classes=3 steps=23 opsteps=7 writes=7 copies=0 maxops=1 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=8 plain_raw=9 interned=11 interned_marks=11 visits=2856 formula=1472 0.0s
+csv-quoted	groups=8	states=16 raw=17 regs=13 classes=4 steps=45 opsteps=18 writes=41 copies=0 maxops=4 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=16 plain_raw=17 interned=21 interned_marks=21 visits=7714 formula=4272 0.0s
+uri-rfc3986	groups=9	states=10 raw=11 regs=12 classes=6 steps=50 opsteps=31 writes=197 copies=5 maxops=12 loop=0 shift=0 copy=2 view=0 start2=2 plain_states=4 plain_raw=11 interned=18 interned_marks=18 visits=7507 formula=4595 0.0s
+semver	groups=5	states=18 raw=24 regs=6 classes=8 steps=63 opsteps=21 writes=28 copies=2 maxops=4 loop=0 shift=0 copy=2 view=0 start2=0 plain_states=15 plain_raw=24 interned=36 interned_marks=36 visits=3790 formula=2385 0.0s
+ls-long	groups=8	states=27 raw=28 regs=11 classes=10 steps=131 opsteps=41 writes=41 copies=0 maxops=1 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=27 plain_raw=28 interned=31 interned_marks=31 visits=6051 formula=3546 0.0s
+syslog	groups=5	states=24 raw=25 regs=8 classes=8 steps=73 opsteps=23 writes=25 copies=1 maxops=3 loop=0 shift=0 copy=1 view=0 start2=0 plain_states=24 plain_raw=25 interned=28 interned_marks=28 visits=2599 formula=1360 0.0s
+nginx-error	groups=10	states=185 raw=186 regs=21 classes=26 steps=3960 opsteps=781 writes=1562 copies=131 maxops=14 loop=0 shift=0 copy=21 view=0 start2=0 plain_states=30 plain_raw=186 interned=501 interned_marks=501 visits=419990 formula=127006 0.7s
+kv-quoted	groups=4	states=9 raw=9 regs=5 classes=6 steps=37 opsteps=9 writes=17 copies=4 maxops=4 loop=0 shift=0 copy=4 view=0 start2=0 plain_states=9 plain_raw=9 interned=9 interned_marks=9 visits=921 formula=591 0.0s
+kv-loop	groups=2	states=5 raw=6 regs=2 classes=5 steps=9 opsteps=5 writes=5 copies=0 maxops=1 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=5 plain_raw=6 interned=9 interned_marks=9 visits=548 formula=212 0.0s
+path-ext	groups=4	states=4 raw=5 regs=5 classes=4 steps=12 opsteps=6 writes=6 copies=6 maxops=3 loop=0 shift=2 copy=2 view=0 start2=0 plain_states=4 plain_raw=5 interned=7 interned_marks=7 visits=824 formula=429 0.0s
+email-loops	groups=6	states=6 raw=6 regs=7 classes=5 steps=11 opsteps=6 writes=7 copies=3 maxops=2 loop=0 shift=0 copy=3 view=0 start2=0 plain_states=6 plain_raw=6 interned=6 interned_marks=6 visits=630 formula=314 0.0s
+loops-3	groups=3	states=4 raw=5 regs=3 classes=5 steps=7 opsteps=5 writes=7 copies=0 maxops=2 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=4 plain_raw=5 interned=9 interned_marks=9 visits=731 formula=309 0.0s
+py-trace	groups=3	states=34 raw=34 regs=3 classes=11 steps=286 opsteps=14 writes=4 copies=11 maxops=2 loop=0 shift=0 copy=2 view=0 start2=0 plain_states=21 plain_raw=34 interned=34 interned_marks=34 visits=3154 formula=2194 0.0s
+iso8601-moment	groups=4	states=38 raw=40 regs=3 classes=12 steps=77 opsteps=27 writes=39 copies=0 maxops=2 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=35 plain_raw=40 interned=50 interned_marks=50 visits=4301 formula=2170 0.0s
+ipv4-owasp	groups=4	states=27 raw=29 regs=3 classes=8 steps=128 opsteps=62 writes=62 copies=0 maxops=1 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=24 plain_raw=29 interned=36 interned_marks=36 visits=1266 formula=1244 0.0s
+userpass	groups=2	states=102 raw=102 regs=3 classes=32 steps=1780 opsteps=54 writes=82 copies=0 maxops=2 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=102 plain_raw=102 interned=102 interned_marks=102 visits=2533 formula=2425 0.1s
+log-dots-lazy	groups=10	states=28 raw=56 regs=9 classes=8 steps=196 opsteps=45 writes=47 copies=0 maxops=2 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=22 plain_raw=56 interned=58 interned_marks=58 visits=15365 formula=8967 0.1s
+words-16	groups=16	states=32 raw=33 regs=30 classes=3 steps=92 opsteps=45 writes=45 copies=0 maxops=1 loop=0 shift=0 copy=0 view=0 start2=0 plain_states=32 plain_raw=33 interned=35 interned_marks=35 visits=17718 formula=8868 0.0s
+dots-any-8	groups=8	states=9 raw=9 regs=28 classes=10 steps=81 opsteps=42 writes=42 copies=98 maxops=7 loop=0 shift=0 copy=8 view=0 start2=0 plain_states=9 plain_raw=9 interned=9 interned_marks=9 visits=9571 formula=5502 0.0s
