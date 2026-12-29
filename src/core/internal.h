@@ -3801,6 +3801,10 @@ typedef struct {
      * refuses a machine that has one (`pcrec_dfa_has_ops`: the scan-edge
      * pass, whose edge would run a chain's steps without their lists). */
     int     *op;
+    /* [ENG-TDFA] per cell of `tr`, the step's ORIGIN RECORD (`PcrecOrigins`);
+     * NULL on every machine but a finish, whose slot analysis is its one
+     * reader. Arena. */
+    int     *org;
     /* [OPT-5] THE SCAN EDGE (src/opt/scanedge.c, docs/spec/tuning.md S2.18).
      * A maximal run of states that differ only in HOW MANY bytes of one fixed
      * class SET have been counted is collapsed into ONE edge on the run's head,
@@ -4110,9 +4114,66 @@ typedef struct {
      * src/ir/dfa.c), a memo hit's the first build's: bounded on a one-pass
      * search's machine, printed by the trace on every one */
     long long work;
+    /* [ENG-TDFA] a finish's origins and starts; NULL on every other machine
+     * (set by the build of an NFA with marks). Arena. */
+    struct PcrecOrigins *org;
     int     *tab;      /* hash table (heap) */
     size_t   tabcap;
 } Dfa;
+
+/* [ENG-TDFA] A FINISH'S ORIGINS (docs/design/dfa_engine/tag_design.md section
+ * 1): where the threads of each state came from, which is data about a STEP
+ * and no part of a state's identity.
+ *
+ * A thread of a state is an entry of one of its VIEWS. A finish reads one view
+ * for each context atom of the next byte (view = the atom), one where that
+ * byte is the text's last newline (`natoms`) and one at the text's end
+ * (`natoms + 1`), which nothing steps from and only the accept is read of.
+ * Views are kept apart here also where their lists are equal, since their
+ * threads can have come by different ways. `pcrec_fin_view` gives a view's
+ * list.
+ *
+ * A record is the target state, then for each view, for each entry and last
+ * for its accept, a pair: the PLACE IN THE PRE-SET the thread started from
+ * (the i-th thread of the source view that the byte moves; -1: this view does
+ * not accept) and the CHAIN of marks it crossed since. Places, never source
+ * threads, because equal pre-sets share one record (`step_target`'s memo).
+ * Record 0 is the dead step's, a lone -1. */
+typedef struct PcrecOrigins {
+    bool       has_nl;      /* the pattern reads a last newline: each row has one
+                             * more cell, `Dfa.ncls`, the step over it */
+    int        nlcls;       /* the class of the newline */
+    const int *rec, *off;   /* record r: rec[off[r] .. off[r + 1]) */
+    int        nrec;
+    const int *chain;       /* chain k: chain[2k] its parent, chain[2k+1] the mark
+                             * crossed last; chain 0 is the empty one */
+    uint8_t   *entered;     /* by state: PCREC_FIN_* */
+    /* the state a walk starts in and that start's record, by the byte before
+     * it: [0] none, [1 + atom]. Row 1 is the retry after an empty match, which
+     * may not match empty itself; -1: no walk starts so. */
+    int        start[2][1 + PCREC_MAX_CTX_ATOMS];
+    int        startrec[2][1 + PCREC_MAX_CTX_ATOMS];
+} PcrecOrigins;
+/* How a walk enters a state: not at all (a view of another state, never a
+ * walk's own), at the text's end only, or where bytes may follow. */
+enum { PCREC_FIN_NEVER, PCREC_FIN_LAST, PCREC_FIN_ROW };
+
+/* The cells of one row of `d`: its byte classes, an island's character atoms,
+ * a finish's step over the last newline. */
+static inline int pcrec_dfa_ncell(const Dfa *d)
+{
+    return d->ncls + (d->island ? d->nchr : 0) + (d->org && d->org->has_nl);
+}
+
+/* View `w` (`PcrecOrigins`) of a finish's state `s`. */
+static inline const DView *pcrec_fin_view(const Dfa *d, int s, int w)
+{
+    const DState *b = &d->st[s];
+    if (w < d->natoms) return &b->up[w];
+    const int e = b->eolvar >= 0 ? b->eolvar : s;
+    if (w == d->natoms) return &d->st[e].up[d->catom[d->org->nlcls]];
+    return &d->st[b->endvar >= 0 ? b->endvar : e].up[UPC_PLAIN];
+}
 
 
 /* ---- compile context ---- */

@@ -288,7 +288,7 @@ static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
             "minimized=%d%s\tncell=%d\topt=%d\tacells=%lld\t"
             "walked=%lld\tlinks=%lld\twork=%lld\t%s\n", site->name,
             built_n, charged, d->overflowed ? -1 : d->n, rs,
-            d->ncls + (d->island ? d->nchr : 0), (int)site->optional,
+            pcrec_dfa_ncell(d), (int)site->optional,
             cx->look_cells, d->walked, d->links, d->work,
             hit ? "memo=hit" : d->overflowed ? "overflowed" : "built");
 }
