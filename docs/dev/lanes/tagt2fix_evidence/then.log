@@ -1,0 +1,27 @@
+S5904-finish-c-reads-before-the-last-writes then: RED [REACH-FINISH-C] FAIL: named: - (a+)(\s*$)?: search on b'a\n': pcrec 0,2;0,-1000;-1000,2 - -, expected 0,2;0,1;1,2 - -~FAIL: named: - (\w+)(\s*$)?: search on b'a\n': pcrec 0,2;0,-1000;-1000,2 - -, expected 0,2;0,1;1,2 - -~
+S5913-finish-c-copied-register-dropped then: RED [REACH-FINISH-C] FAIL: named: - (a)?(.)*.: search on b'aa': pcrec 0,2;-1000,-1000;-1000,-1000 1,2;~;~ -, expected 0,2;0,1;~ 1,2;~;~ -~FAIL: named: - (?:.b|(a))*(a): search on b'abba': pcrec 0,4;-1000,-999;3,4 1,4;~;3,4 3,4;~;3,4 3,4;~;3,4 -, expected 
+S5921-finish-c-last-newline-at-the-end-not-read then: GREEN [REACH-FINISH-C] 
+S5924-match-here-by-the-span-without-the-start-guard then: no such code there
+S5923-finish-c-start-lists-not-compared then: GREEN [REACH-FINISH-C] 
+S5922-finish-c-retry-told-a-shorter-text then: GREEN [REACH-FINISH-C] 
+S5925-finish-c-last-byte-stepped-as-the-last-newline then: RED [REACH-FINISH-C] FAIL: named: no artifact has: step-nl~
+S5928-finish-c-register-read-at-the-text-end-dropped then: RED [REACH-FINISH-C] FAIL: named: - (a)?(.)*.: whole on b'a': pcrec 0,1;-1000,-1000;-1000,-1000, expected 0,1;~;~~FAIL: named: - (?:.b|(a))*(a): whole on b'a': pcrec 0,1;-1000,-1000;0,1, expected 0,1;~;0,1~
+S5927-finish-c-last-newline-step-compared-by-writes then: GREEN [REACH-FINISH-C] 
+S5926-finish-c-end-of-text-reading-not-compared then: RED [REACH-FINISH-C] FAIL: named: - (a+)(\s*$)?: the matcher ended with -4: ~FAIL: named: - (\w+)(\s*$)?: the matcher ended with -4: ~
+S5929-finish-c-register-of-the-retry-dropped then: GREEN [REACH-FINISH-C] 
+S5930-finish-c-walks-every-match-to-its-end then: GREEN [REACH-FINISH-C] 
+S5931-finish-a-register-for-every-set then: RED [REACH-FINISH-C] RED: named never reached: cycle~
+S5934-part-without-a-finish-refuses-the-pattern then: no such code there
+S5935-finish-c-over-the-code-limit-tries-every-rung then: no such code there
+S5936-size-refusal-silent-about-the-groups then: no such code there
+S5937-groups-refused-over-a-limit-unnamed then: no such code there
+S5933-finish-asked-of-a-pattern-that-never-matches then: GREEN [REACH-FINISH-C] note: matched on no subject: - b'(?i)error: (.*)'~
+S5939-moving-check-judged-by-a-silent-vm then: no such code there
+S5940-moving-check-counts-a-spent-budget-as-a-verdict then: no such code there
+S5941-finish-c-run-goes-on-behind-a-write then: no such code there
+S5942-finish-c-run-over-another-reading then: no such code there
+S5938-moving-check-without-the-whole-text then: GREEN [REACH-FINISH-C] 
+S5943-finish-c-a-state-for-every-byte then: no such code there
+S5932-emit-ir-without-the-moving-row then: GREEN [REACH-FINISH-C] PASS: run_asked: the run, no machine yet: internal error: pattern fact 'req_whole_run' asked before its epoch (E4) was sealed (want "'req_whole_run' asked before its epoch (E4) was sealed", hook ran 1)~PASS: run_asked: the run, the NF
+S5934-delivered-form then: GREEN [] 
+S5924-delivered-form then: GREEN [] 

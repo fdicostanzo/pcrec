@@ -1,0 +1,35 @@
+named: patterns 71, no finish 0, WRONG 0; matches 887612, retries 121161, walks that miss E 0, groups set 907555, libpcre2 gave up 0
+declined: patterns 32, no finish 32, WRONG 0; matches 0, retries 0, walks that miss E 0, groups set 0, libpcre2 gave up 0
+fields: patterns 4, no finish 0, WRONG 0; matches 12, retries 0, walks that miss E 0, groups set 360, libpcre2 gave up 0
+big: patterns 28, no finish 0, WRONG 0; matches 282206, retries 0, walks that miss E 0, groups set 743111, libpcre2 gave up 279
+family: patterns 693, no finish 0, WRONG 0; matches 5529505, retries 27276, walks that miss E 0, groups set 10296054, libpcre2 gave up 0
+empties: patterns 7776, no finish 2016, WRONG 0; matches 36796776, retries 7779510, walks that miss E 0, groups set 38631366, libpcre2 gave up 0
+page:61:15000: patterns 15000, no finish 4557, WRONG 0; matches 66526036, retries 6479394, walks that miss E 0, groups set 83707782, libpcre2 gave up 977
+anchored:61:10000: patterns 12500, no finish 2192, WRONG 0; matches 91871919, retries 14624010, walks that miss E 0, groups set 147299271, libpcre2 gave up 13278
+utf8:7:2000: patterns 2500, no finish 290, WRONG 0; matches 17820009, retries 2478115, walks that miss E 0, groups set 27041215, libpcre2 gave up 2391
+checks passed: 38604
+checks failed: 0
+PASS: the judge itself: a VM that says nothing is no witness
+PASS: guard: each entry refuses 24 starts inside a character and 6 ill-formed texts
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: declined: 25 patterns, each refused under --engine=dfa for its reason, their default artifacts right
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 28, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+FAIL: corpus: - (a{10,20}){10,50}: whole on b'': pcrec, the forced VM -
+FAIL: corpus: - (a{1,20}){1,50}: whole on b'aaaaa': pcrec, the forced VM 0,5;0,5
+  refused 13: refused: pcrec: --engine=dfa cannot report this pattern's groups: \G needs the VM where groups move; pass --no-captures for an artifact without groups, or omit --engine=dfa
+  refused 2: refused: pcrec: --engine=dfa cannot report this pattern's groups: a lookaround that is not a plain test of one byte; pass --no-captures for an artifact without groups, or omit --engine=dfa
+  refused 2: refused: pcrec: --engine=dfa cannot report this pattern's groups: the code that finds them is over a limit (500000 bytes, --max-emit-code-bytes); pass --no-captures for an artifact without groups, or 
+  refused 3: refused: pcrec: --engine=dfa cannot report this pattern's groups: the machine that finds them is over a limit (4096 states); pass --no-captures for an artifact without groups, or omit --engine=dfa
+PASS: family: 693 patterns, 1831480 matches in five ways of asking, every group right (0 refused; the forced VM judged 693, 0 of them alone, and spent its budget on 0; 693 with the whole text)
+  refused 496: refused: pcrec: possessive quantifier requires the VM engine, which --engine=dfa excludes
+PASS: empties:1:4: 1448 patterns, 3948858 matches in five ways of asking, every group right (496 refused; the forced VM judged 1448, 0 of them alone, and spent its budget on 0; 1448 with the whole text)
+PASS: page:61:1500: 1500 patterns, 3834750 matches in five ways of asking, every group right (0 refused; the forced VM judged 1500, 0 of them alone, and spent its budget on 0; 1500 with the whole text)
+FAIL: anchored: - (?m)(((?:ab|(?s:.)))*?((?:(\w){0,2}){0,3}?){0,3}?): whole on b'bA ab\nbab': pcrec, the forced VM 0,9;0,9;5,6;6,9;8,9
+FAIL: anchored: - (?:((?:([a-c]\Z)|(?:.(?i:a)){1,3})){0,3}?){0,2}: whole on b' aAac\nab\nb': pcrec, the forced VM -
+FAIL: anchored: - ((?:((?:([^a]){2}){3})+|(((?:[a-c]|.)))??)){1,3}: whole on b'aAbba': pcrec, the forced VM -
+  no judge finished: 2, such as b'(?m)(?:(((?:\\b){0,3}?){2}){0,3}?){0,2}[a-c][ab]'
+FAIL: utf8: u (?:(?:(€..){1,3}|b)){3}[^a]: whole on b'cb': pcrec, the forced VM -
+  refused 1: refused: pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm)
+checks passed: 8
+checks failed: 6
+PASS: moving.rxt under --engine=dfa

@@ -1,0 +1,12 @@
+literal between two loops	folds	n=32	before: 2204 M, 289 st, 24.2 KB | 5213 M, 577 st, 48.1 KB | 15464 M, 1153 st, 96.2 KB	after: 815 M, 3 st, 0.7 KB | 993 M, 3 st, 0.7 KB | 1344 M, 3 st, 0.7 KB
+n any bytes	folds	n=64	before: 970 M, 66 st, 5.8 KB | 1804 M, 130 st, 11.0 KB | 4061 M, 258 st, 21.7 KB	after: 791 M, 3 st, 0.7 KB | 1368 M, 3 st, 0.7 KB | 2892 M, 3 st, 0.7 KB
+two-byte characters	folds	n=64	before: 2219 M, 258 st, 21.7 KB | 4596 M, 514 st, 42.9 KB | 12710 M, 1026 st, 85.4 KB	after: 1052 M, 3 st, 0.7 KB | 1121 M, 3 st, 0.7 KB | 1259 M, 3 st, 0.7 KB
+literal in a loop, a group at its start	folds	n=32	before: 3523 M, 290 st, 24.4 KB | 11266 M, 578 st, 48.3 KB | 40436 M, 1154 st, 96.4 KB	after: 450 M, 3 st, 0.8 KB | 548 M, 3 st, 0.8 KB | 744 M, 3 st, 0.8 KB
+a group in the middle, set on one branch	folds	n=32	before: 3076 M, 291 st, 24.7 KB | 9166 M, 579 st, 48.6 KB | 31818 M, 1155 st, 96.7 KB	after: 641 M, 4 st, 1.0 KB | 795 M, 4 st, 1.0 KB | 1101 M, 4 st, 1.0 KB
+literal entered half way	folds	n=32	before: 2397 M, 290 st, 24.3 KB | 6470 M, 578 st, 48.2 KB | 20984 M, 1154 st, 96.3 KB	after: 607 M, 4 st, 0.8 KB | 751 M, 4 st, 0.8 KB | 1034 M, 4 st, 0.8 KB
+a literal of n groups between loops	folds	n=8	before: 991 M, 33 st, 4.7 KB | 1994 M, 65 st, 8.9 KB | 5196 M, 129 st, 17.6 KB	after: 873 M, 3 st, 2.3 KB | 1640 M, 3 st, 3.9 KB | 4062 M, 3 st, 7.3 KB
+n loops with a literal of 9 between	stops at each loop	n=8	before: 831 M, 64 st, 6.4 KB | 1276 M, 136 st, 13.4 KB | 2339 M, 280 st, 27.5 KB	after: 707 M, 15 st, 2.4 KB | 979 M, 31 st, 4.7 KB | 1610 M, 63 st, 9.4 KB
+a class of the same bytes as the loop	stops at the loop	n=16	before: 459 M, 1 st, 0.4 KB | 460 M, 1 st, 0.4 KB | 464 M, 1 st, 0.4 KB	after: 459 M, 1 st, 0.4 KB | 460 M, 1 st, 0.4 KB | 464 M, 1 st, 0.4 KB
+the match may end after each byte	left: readings differ	n=32	before: 622 M, 34 st, 5.8 KB | 771 M, 66 st, 10.9 KB | 1090 M, 130 st, 21.3 KB	after: 622 M, 34 st, 5.8 KB | 771 M, 66 st, 10.9 KB | 1090 M, 130 st, 21.3 KB
+every second byte has a choice	left: joins	n=16	before: 659 M, 49 st, 5.8 KB | 846 M, 97 st, 11.1 KB | 1232 M, 193 st, 21.9 KB	after: 663 M, 49 st, 5.7 KB | 853 M, 97 st, 10.8 KB | 1235 M, 193 st, 21.3 KB
+(a|b)*a(?:a|b){n}, r418 F3	left: choices	n=7	before: 6335 M, 256 st, 53.5 KB | 20227 M, 512 st, 107.0 KB | 72778 M, 1024 st, 214.6 KB	after: 6336 M, 256 st, 53.5 KB | 20227 M, 512 st, 107.0 KB | 72777 M, 1024 st, 214.6 KB
