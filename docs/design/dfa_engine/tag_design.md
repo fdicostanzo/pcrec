@@ -365,6 +365,7 @@ Before step 4 (PLAN, r413 C2 and C3): a regime under 10 patterns is printed NOT 
 | **T1** marks, dark | the finish's NFA with mark nodes, the trie's decline, the splice; its build-site rows; origins beside the steps; the retry's start; the slot analysis and registers; the minimizer's label; a listing of a finish as text. All only on request | nobody | byte identity over the corpus; the listing replayed against libpcre2 before any C exists; pcrec's counts for the 28; plants and reach of section 8 |
 | | [T1] as built: `src/opt/mark_finish.c` (what has a finish, its build, the listing), `src/opt/mark_regs.c` (slots to registers, the loops, the early end), origins in `src/ir/dfa.c`; `pcrec-harness --harness=finish-listing` | | |
 | **T2** `--engine=dfa` | `MOVING` and its readers; the finish as code; the register source; search, match-here, retry; `emit_match_def` asks for group 0 alone, no finish runs for it; the declines of section 4. Spec: cli.md 1.13 and 2.10, tuning.md 2.63, pattern_language.md 7.13, limits.md 8.4, `RX_NCAPS`, the give-up text, the cost of a missing match-here | who passes `--engine=dfa`: refused before, compiles now. **First step that serves the large patterns** | `--engine=dfa` over every captures-only pattern against libpcre2 and the forced VM; no mover without the flag; F6's two patterns still refused; gcc's cost recorded |
+| | [T2] as built: `src/gen/emit_finish.c`, one function `<p>__groups`, a further reader of the walk of T1. The search is an entry of its own, `<p>__span`, that knows group 0 alone; `_search`, `_match_caps` and the retry call it and then the walk, `_match` calls it only. `moving.rxt`, `moving_check.py` | | |
 | **T3** the default, switched off | the split's row for MOVING, off, with its own test lever; `groups-growth`'s row; the stamps, one for the finish's host | nobody | with the lever: all of section 8; without: identity but for a new stamp value |
 | **T4** the switch | per section 6 | everyone | the manifest equals the movers; REACH sweep |
 
@@ -443,10 +444,12 @@ family, both random grammars and the 28. Patterns of section 4 are tested to be 
 | site 6: about 29 tests on NFA node kinds decide the new kind | only the walks that see the finish's NFA: closure, step, trie, splice, `eps_edge` (the cycle test behind the empty-pass rule, K18) and `build_dfa_body`'s entry scan; the others assert they never meet a mark. [T1] Two pass it as an empty step without asserting, `wdrain` and `width_succ` (`src/facts/kset.c`): facts are asked of the search's NFA, never of a finish's |
 | site 12: readers of a self-loop as a stay, the scan-edge pass | not run on the finish; it has its own loop rule |
 | site 17, RF-8: a new Job machine joins four hand lists (prime pool, prime roles, frees, start-table bits) | joins frees; the other three do not apply, as primed machines are declined. RF-8 rides if it is open |
-| site 25: a compound part that writes groups | a part calls the same writer; `(?:^\|,)(\w+)$` under `--engine=dfa` is T2's witness |
+| site 25: a compound part that writes groups | a part calls the same writer; `(?:^\|,)(\w+)$` under `--engine=dfa` is T2's witness. [T2] So is `a*(c^)?+$`: the shell of a compound has a retry of its own, and that retry needs a walk of its own |
 | site 26, RF-6: the lowering choice as rows | not needed: the finish has its own build site |
-| site 33, RF-7: `_match_caps` as an entry row | the finish is a new callee of `_search`, `_match_caps` and `__retry`, all through the success writer |
+| site 33, RF-7: `_match_caps` as an entry row | the finish is a new callee of `_search`, `_match_caps` and `__retry`, all through the success writer. [T2] Not through every success site: a scan has many, the walk one caller each, so the caller that has S and E asks for the walk and hands its marks to the success writer |
 | `fixcap_design.md` 8: a stamp for the route (D46) | T3: the host of the finish, or none |
+| section 5's readers of the verdict | [T2] two more: `pd_no_moving` (`mark_finish.c`), `pcrec_mark_finish_attach` |
+| the order of colouring in T1 (crowded sets first, a copy spared) | [T2] dropped: over 1,672 moving patterns no register fewer, 10 copies more; over the 28 no copy run differs (`docs/dev/lanes/tagt2_evidence/copies28.txt`) |
 | `tdfa_eval.md`: the shared-sentinel table form | not built (section 1, code) |
 
 ## 10. What the predicate blocks get
