@@ -408,15 +408,6 @@ static int move_cmp(const void *x, const void *y)
     return (a->off > b->off) - (a->off < b->off);
 }
 
-typedef struct { int root, degree; } Degree;
-
-static int degree_cmp(const void *x, const void *y)
-{
-    const Degree *a = x, *b = y;
-    if (a->degree != b->degree) return a->degree > b->degree ? -1 : 1;
-    return (a->root > b->root) - (a->root < b->root);
-}
-
 /* Lets a set share the register of the set it comes from where no state holds
  * both: a step that stays on its state first, then one back, then the others. */
 static void share(Regs *g, Scope *sc, const Move *mv, int nmv)
@@ -440,56 +431,26 @@ static void share(Regs *g, Scope *sc, const Move *mv, int nmv)
     }
 }
 
-/* Gives every root the lowest register no other set of its states has, the most
- * crowded first, and of those free one that spares a copy. */
-static void colour(Regs *g, Scope *sc, const Move *mv, int nmv)
+/* Gives every root, in the order of its first value, the lowest register no
+ * other set of its states has. */
+static void colour(Regs *g, Scope *sc)
 {
     Node *nd = g->nd;
-    int pot, nroot = 0;
-    Degree *root = pcrec_scope_malloc(sc, (size_t)(g->nn + 1) * sizeof *root);
-    int *met = pcrec_scope_malloc(sc, (size_t)(g->nn + 1) * sizeof(int));
+    int pot;
     int *used = pcrec_scope_malloc(sc, (size_t)(g->nn + 1) * sizeof(int));
-    for (int x = 0; x < g->nn; x++) met[x] = used[x] = -1;
+    for (int x = 0; x < g->nn; x++) used[x] = nd[x].color = -1;
     for (int x = 0; x < g->nn; x++) {
-        nd[x].color = -1;
         if (nd[x].parent != x) continue;
-        int deg = 0;
         for (int y = x; y >= 0; y = nd[y].next) {
             const RState *t = &g->st[nd[y].state];
             charge(g, t->nnode);
-            for (int i = 0; i < t->nnode; i++) {
-                const int z = find(nd, t->node[i], &pot);
-                if (z != x && met[z] != x) met[z] = x, deg++;
-            }
-        }
-        root[nroot++] = (Degree){ x, deg };
-    }
-    qsort(root, (size_t)nroot, sizeof *root, degree_cmp);
-
-    /* by root, the roots a copy joins it to */
-    int *first = pcrec_scope_malloc(sc, (size_t)(g->nn + 1) * sizeof(int));
-    int *next = pcrec_scope_malloc(sc, (size_t)(2 * nmv + 1) * sizeof(int));
-    for (int x = 0; x < g->nn; x++) first[x] = -1;
-    for (int i = 2 * nmv - 1; i >= 0; i--) {
-        const int x = find(nd, i & 1 ? mv[i / 2].b : mv[i / 2].a, &pot);
-        next[i] = first[x];
-        first[x] = i;
-    }
-    for (int i = 0; i < nroot; i++) {
-        const int x = root[i].root;
-        for (int y = x; y >= 0; y = nd[y].next) {
-            const RState *t = &g->st[nd[y].state];
             for (int k = 0; k < t->nnode; k++) {
                 const int c = nd[find(nd, t->node[k], &pot)].color;
                 if (c >= 0) used[c] = x;
             }
         }
-        int c = -1;
-        for (int k = first[x]; k >= 0 && c < 0; k = next[k]) {
-            const int want = nd[find(nd, k & 1 ? mv[k / 2].a : mv[k / 2].b, &pot)].color;
-            if (want >= 0 && used[want] != x) c = want;
-        }
-        if (c < 0) for (c = 0; used[c] == x;) c++;
+        int c = 0;
+        while (used[c] == x) c++;
         nd[x].color = c;
         if (c >= g->r->nreg) g->r->nreg = c + 1;
     }
@@ -532,7 +493,7 @@ static void find_registers(Regs *g, Scope *sc)
     }
     if (nmv) qsort(mv, (size_t)nmv, sizeof *mv, move_cmp);
     share(g, sc, mv, nmv);
-    colour(g, sc, mv, nmv);
+    colour(g, sc);
 }
 
 /* ---- lists ---- */
