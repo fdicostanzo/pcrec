@@ -38,10 +38,13 @@
 # artifact this edit changes.
 SAB_ID="S81-cand-set-hardcoded-newline"
 SAB_FILE="src/gen/emit_dfa.c"
-SAB_SUITES="harness mlinediff"
+SAB_SUITES="harness"
 SAB_HARNESS_TARGET="tests/assertions/multiline.rxt"
+SAB_HARNESS_RXTFLAGS="-fno-one-pass-caret"
+SAB_REACH='"$PCREC" -p rx -fno-one-pass-caret --features assertions,modifiers -o "$REACH_TMP/o.c" --pattern "(?m)^a|b" && cat "$REACH_TMP/o.c" "$REACH_TMP/o.h" | grep -o "RX_DFA_SCAN \"attempt\"" | head -1'
+SAB_REACH_EXPECT='RX_DFA_SCAN "attempt"'
 SAB_DESC="D63's candidate-start set is taken as 'the newline definition' rather than derived from which seeded start states are LIVE, so a (?m)^ pattern with a non-anchored branch skips every attempt that branch needs ('(?m)^a|b' on \"zzzb\" loses its match)"
-SAB_DOC_FIGURE="tests/assertions/multiline.rxt SECTION 6b goes red (the block exists for this row) and run_mline_diff.sh's (?m)^a|b arm diverges"
+SAB_DOC_FIGURE="tests/assertions/multiline.rxt SECTION 6b goes red (the block exists for this row), compiled with -fno-one-pass-caret"
 SAB_COUNT=1
 SAB_BEFORE='        set[b] = (uint8_t)(d->s1u[upc_of_class(d, d->clsmap[b])] >= 0);'
 SAB_AFTER='        set[b] = (uint8_t)cls_has(pcrec_cls_newline, (unsigned)b);   /* SABOTAGE S81 */'
@@ -60,3 +63,7 @@ SAB_AFTER='        set[b] = (uint8_t)cls_has(pcrec_cls_newline, (unsigned)b);   
 # ---------------------------------------------------------------------------
 
 # RE-AIMED 2026-09-29 BY [UCP] U2 (lane ucpu2), intent re-verified: the emitter's knob collapse `upc_emit_of_class` is gone (the atoms carry the knob now), so the line reads `upc_of_class`; the plant still hard-codes the newline set.
+
+# RE-AIMED 2026-12-28 (stack5's whole mech read it UNDETECTED): the one-pass `^` search (D246) takes `(?m)^a|b`
+# by default, so the attempt scan this row plants in is reached only under `-fno-one-pass-caret`. mlinediff
+# compiles by default and no longer sees it: dropped. The row had no reach probe, so the flip's probe sweep missed it.
