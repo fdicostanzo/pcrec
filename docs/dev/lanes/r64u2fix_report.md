@@ -73,11 +73,42 @@ Evidence: `docs/dev/lanes/r64u2fix_evidence/`.
 
 ## Identity
 
-OWED-FILL
+`scripts/emit_sweep.py` (each reference tree's own copy), `--jobs 3`, `PCREC_BOXLOCK=0`, streams c-default and c-vm
+(+ composition at the default target), 8,924 pattern rows per arm, 8 arms: byte and utf8 x {default target,
+`-fmemfn-simd=x86-64-v3`, `armv8-a`, `x86-64`}. Tip binary = the worktree's gcc-16 build of f8cf0373b's src (no later
+commit touches src). Driver `r64u2fix_evidence/sweep/sweep.sh`, numbers `sweep/table.txt`, `sweep/summary.txt`.
+
+| sweep | arms | movers | asymmetric |
+|---|---|---|---|
+| TIP default vs 348333ee0 default | 8 of 8 | 0 | 0 |
+| TIP `--memfn=no-walk-vector` vs BASE 794c3c778 default | 8 of 8 | 0 | 0 |
+
+So every fix moved 0 bytes, SLOT-1 included (no corpus pattern reaches an offered WALK stop), and the deny still
+restores BASE's bytes. Also: span_vector_identity `--form walk-vector --every 40` vs BASE, deny_differs 0.
 
 ## Checks base vs tip
 
-OWED-FILL
+Mac (gcc-16, `make -C TREE CC=gcc-16`), "base" here = 348333ee0 (the lane's parent, a git-archive copy), tip = the
+lane's src (f8cf0373b; later commits touch no src). Logs: `$PCREC_TMPDIR/scratch/r64u2fix/suites_{tip,prev}/`.
+
+| check | tip | 348333ee0 | verdict |
+|---|---|---|---|
+| `make strict` | rc 0 | not comparable (the copy's `build/targets.check` was not built) | green at tip |
+| `make test-codegen` | rc 2, 37 unique FAIL lines | rc 2, the same 37 (`diff` empty) | no new FAIL (Mac host lines: `empty .text`, K100, twins, [SABCOMPILE]'s three plants S-U11/S3912/S3602, none of them this lane's rows) |
+| `make test-registry` | rc 0 | rc 0 | green |
+| `make test-rxtsource` | rc 2: C3 and K255 | rc 2: the same 2 | no new FAIL (host lines) |
+| `make test-memfn-rows` | rc 0 | rc 0 | green |
+| `make test-spec-history` | rc 0, 11 passed | rc 0 | green |
+| `bash tests/memfn/run_arch_blind.sh` | rc 0, 32 passed | rc 0 | green |
+| `scripts/m6read_check_sab_anchors.py` | rc 0 | | green |
+| g2win (`memfn/tests/run_g2_win.sh`) | rc 1: 2 FAIL lines, `floor default/head 64 loops report: 5 < 7` | the same 2 (r411, r64u2's record) | no new FAIL; with the new STMT-local tables and SLOT-1 checks |
+| wrap_shape_check.py (simdfloor's new arm) | witness count 16 cells; mutant red | | see CHECKERS-2 |
+| span_vector_identity.py `--every 40` | span-vector floors 28/20 (348333ee0's script: 1/1); walk-vector 6/2, deny_differs 0 vs BASE | | `checkers3_floors.txt` |
+
+The checkers changed, each shown red on its defect and green clean: G2 (SLOT-1 plant: 10 compile passes red, 92
+`walk function` lines; clean: base's 2), the bounded body scan (probe), the simdfloor trailer, the witness count, the
+floor scaling (printed floors). simdfloor's full run and g2simd are not run here: red at base on this Mac (C18's
+`setrlimit` crash; x86 legs), as the brief says.
 
 ## Sabotage
 
@@ -91,7 +122,10 @@ removal (`!f->w->table[f->w->stop_ix]` -> `1`, SAB_FILE memfn/src/window_ren.c, 
 
 ## Cloud runs
 
-OWED-FILL
+Launched as the lane's last act at the pushed final tip of `lane/memfn-r64u2` (the tip and the three branch names
+are in the handback to the manager): `scripts/cloudrun --owner kit --kind test`, `--kind axes`, and
+`--kind mechrows --rows S5665,S5666,S5667`, proved with `git ls-remote origin 'refs/heads/cloud/kit/*'`. Their
+verdicts reach the kit owner through queuewatch; this lane does not wait for them.
 
 ## Charter vs committed
 
@@ -102,4 +136,8 @@ this lane's anchors (tuning.md §2.43 is cited by none of them).
 
 ## STATE AT HANDOFF
 
-OWED-FILL
+STATE: done. Every FIX-NOW applied and validated on the Mac; identity 0/0 on 16 arms; the three cloud runs launched
+at the final tip (verdicts arrive to the kit owner, not owed by this lane). Rulings file: last entry applied R-1.
+The Mac suite lock was taken (owner r64u2fix) and removed. Plant and base copies are in the lane scratch only.
+
+OWED: none

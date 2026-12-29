@@ -1,0 +1,134 @@
+== prev byte_armv8-a
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== prev byte_default
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=523 both_ok(reach)=40 both_refuse=483 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=523 both_ok(reach)=40 both_refuse=483 movers=0 asymmetric=0
+emit_sweep: DONE rc=0
+== prev byte_x86-64-v3
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== prev byte_x86-64
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== prev utf8_armv8-a
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== prev utf8_default
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=523 both_ok(reach)=40 both_refuse=483 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=523 both_ok(reach)=40 both_refuse=483 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== prev utf8_x86-64-v3
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== prev utf8_x86-64
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== deny byte_armv8-a
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== deny byte_default
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=523 both_ok(reach)=40 both_refuse=483 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=523 both_ok(reach)=40 both_refuse=483 movers=0 asymmetric=0
+emit_sweep: DONE rc=0
+== deny byte_x86-64-v3
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== deny byte_x86-64
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8245 both_refuse=679 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== deny utf8_armv8-a
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== deny utf8_default
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=523 both_ok(reach)=40 both_refuse=483 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=523 both_ok(reach)=40 both_refuse=483 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== deny utf8_x86-64-v3
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
+== deny utf8_x86-64
+[emit_sweep] corpus: 8924 pattern rows (+0 from patterns files), 523 composition files
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8352 both_refuse=572 movers=0 asymmetric=0
+  population=8924 both_ok(reach)=8295 both_refuse=629 movers=0 asymmetric=0
+  population=6879 full_corpus=yes sides=two
+emit_sweep: DONE rc=0
