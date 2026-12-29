@@ -6625,3 +6625,22 @@ tests/lookaround/lookbehind_run_start.rxt:973	--features lookaround,assertions,a
 tests/lookaround/lookbehind_run_start.rxt:995	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a7c283f3c216261612929617b332c387d7c622924
 tests/shown/recent_shapes.rxt:355	--features all	283f3a5e7c7829666f6f
 tests/shown/recent_shapes.rxt:374	--features all --encoding=utf8	283f3a5e7c7829666f6f
+# pinregen (2026-12-28): +18 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/lookbehind_run_start.rxt:1521	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	61283f3a283f3c3d616161297c29617b312c337d24
+tests/lookaround/lookbehind_run_start.rxt:1531	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129293f61617b322c357d2b24
+tests/lookaround/lookbehind_run_start.rxt:1540	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b322c387d3f5c7a
+tests/lookaround/lookbehind_run_start.rxt:1550	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161297c29617b312c337d5c5a
+tests/lookaround/lookbehind_run_start.rxt:1560	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d6161297c29617b312c337d283f2161612929
+tests/lookaround/lookbehind_run_start.rxt:1570	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129617c29617b332c397d3f24
+tests/lookaround/lookbehind_run_start.rxt:1579	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d616129617c29617b332c387d2b24
+tests/lookaround/lookbehind_run_start.rxt:1589	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3c3d6161617c6161616129617c29617b322c367d5c7a
+tests/lookaround/lookbehind_run_start.rxt:1599	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3a283f3c3d616129617c29617b312c347d5c5a29
+tests/lookaround/lookbehind_run_start.rxt:1610	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	617b302c347d283f3c3d6161616129617b312c347d3f623f5c5a
+tests/lookaround/lookbehind_run_start.rxt:1620	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	623f283f3c3d6162616129617b322c357d3f5c6e3f24
+tests/lookaround/lookbehind_run_start.rxt:1629	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	623f283f3c3d616161616129617b312c357d24
+tests/lookaround/lookbehind_run_start.rxt:1638	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	613f283f3c3d6161612961617b312c367d623f
+tests/lookaround/lookbehind_run_start.rxt:1649	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3c3d61616129617b312c367d3f5c5a
+tests/lookaround/lookbehind_run_start.rxt:1668	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3c3d617b312c337d29617b332c367d2b5c5a
+tests/lookaround/lookbehind_run_start.rxt:1678	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	c3a9283f3a283f3c3dc3a9c3a9c3a9297c29c3a97b312c337d24
+tests/lookaround/lookbehind_run_start.rxt:1687	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	283f3a283f3c3dc3a9c3a9297c29c3a97b312c337d5c7a
+tests/lookaround/lookbehind_run_start.rxt:1705	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes --encoding=utf8	c3a93f283f3c3dc3a9c3a9c3a929c3a9c3a97b312c337d623f
