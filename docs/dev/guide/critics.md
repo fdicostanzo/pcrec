@@ -437,3 +437,5 @@ Rounds r266 and r268 to r274 (2026-12-21; accepted 2026-12-21, manager). The rul
 2026-12-29, r416 tagt1-code (manager): **a table row that gains a cell: grep every loop over the old count, and name one input whose ONLY effect is in the new cell** (F1: 56 million random matches missed what reading one loop bound found). **A checker's poison value is no legal value of the thing it stands for, and leaving out one initialisation must turn it red** (F3).
 
 2026-12-29, r417 suitefix-code (manager): **a floor on a count taken at the ENTRY of a pass shows that the input arrived, not that the pass did its work; the reach floor belongs on a record only the walk under test writes** (A1: with both factoring rules switched off the count, the memory and the time all stayed green).
+
+2026-12-29, r418 tagt2-code (manager): **code emitted as one function is measured in gcc at n, 2n, 4n of its states, like any pass of ours** (F1, F3: linear in pcrec and in bytes, toward the square in gcc). **A part that no rung of a size ladder can shrink is refused at once, not after every rung** (F2: eight builds for one refusal).

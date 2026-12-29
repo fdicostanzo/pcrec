@@ -12,3 +12,11 @@ NOTE (2026-11-12, lane capspike, studies/dfacap_spike/): a priority-ordered tagg
 
 - T2: record pcrec's own instructions and memory for its largest finishes beside gcc's cost (F12: 576 MB at the cap against 222 MB for a search); pin the register copies run for the 28 and keep or drop the two orderings in `colour` on that (F14); the forced VM as second witness, and the groups of declined patterns under the default (F18); the walk's plants `before` and `loopend`.
 - Before T3: a work limit on the finish's rows, as K271 has (F10); the finish is built again in each attempt, up to 7 times (F11).
+
+## Carried from review r418 (2026-12-29), before T3
+
+- F3: gcc's work on a walk of n states grows with the square and more: `(a|b)*a(?:a|b){9}` costs 149 times the artifact without groups, past the design's own mark of 10. A bound needs a ruling and the sizes of the 28.
+- F4: `(a*)(b*)..`: the walk's C grows with the cube of the groups (8, 37, 202 KB at 8, 16, 32), held only by the code limit.
+- F10: `rx_next(it, NULL)` runs the walk though nobody reads the groups (+9 and +24 % on two patterns).
+- Fields split by a byte they can hold (`^(.+)\W(.+)..$`): C with the square of the fields, 20 are over the code limit. pcrec's own work on comma fields grows with the cube (lane tagt2's report; r416 F10, F12).
+- A case for T3's table: match-here of `(\s+){2}$` on n spaces and an `x`: today a square in the text (2,888, 11,545, 43,005 M instructions at 8, 16, 32 KB), linear on the DFA.
