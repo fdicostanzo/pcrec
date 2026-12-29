@@ -21,7 +21,7 @@
 # The rule must be FROZEN at $SHA: `--dry-run` refuses a DRAFT rule (`--dry-run --draft-ok` is the lane's own test only).
 # U2C_REPO overrides the repository root for that test (default the Linux dev box's /home/pcrec/projects/pcrec).
 set -u
-SHA=c19d8e7a702ce5dfa331e60610988edc92826c0f   # the commit timed: U2's code (6ca3c31b9's src) + these tools + the FROZEN rule; the FREEZE commit re-pins it
+SHA=92fcf367066b8ffdfc80bad844d802ab6020295e   # the commit timed: U2's code (6ca3c31b9's src) + these tools + the FROZEN rule; the FREEZE commit re-pins it
 M=${U2C_REPO:-/home/pcrec/projects/pcrec}
 : "${PCREC_TMPDIR:=/var/tmp/pcrec-$(id -un)}"; export PCREC_TMPDIR
 OUT=$PCREC_TMPDIR/scratch/u2cause/run-${SHA:0:9}; export TMPDIR=$OUT/tmp
