@@ -682,7 +682,7 @@ refusal_listed() {
 declare -A REFUSAL_FLOOR=(
     ["--harness=no-counter"]=180
     ["-fprefilter"]=12000      # measured 70950 (keys) on BOTH the pre-flip base b95e667b9 and the [CHECKERS] U3 flip tree (lane u3fix, r232 F3): the product row yields to -fprefilter, so the flip moves none of its refusals
-    ["--engine=dfa"]=12370     # half the 24740 measured on the [CHECKERS] U3 step 4c tree (was 8000)
+    ["--engine=dfa"]=8640      # half the 17288 measured once groups that move compile ([ENG-TDFA] T2; was 12370, half of 24740)
     ["--engine=vm"]=4000       # half the 8728 measured (run 43053543333)
     ["-fno-cls-kit"]=28        # 16 in tests/size/tune_return.rxt + 12 in tests/utf8/wide_share.rxt; whole corpus 39 (run 51901369056: 27 listed then + 12)
     ["--harness=no-ctx-node"]=43       # half the 87 measured (87 again on the [CHECKERS] U3 step 4c tree, every one the exclusion text; was 40)
@@ -720,6 +720,12 @@ declare -A REFUSAL_FLOOR=(
 # survives a different checkout root unchanged.
 #
 declare -A GIVEUP1_ALLOWANCE=(
+# --engine=dfa, 3 cases ([ENG-TDFA] T2, 2026-12-29): groups that move, refused by this axis before. The default's VM runs
+# out of the block's small budget; the DFA has none and answers `no match`, which is right: no byte of the first two
+# subjects is in the pattern's last class, and the `!` of the third stands between the run and its `@`.
+    ["--engine=dfa|tests/harness/giveup.rxt:52"]="tuning.md §2.11, §2.63: (a*)*[bc] on a run of a: the DFA has no step budget to run out of"
+    ["--engine=dfa|tests/harness/giveup.rxt:57"]="tuning.md §2.11, §2.63: ((a)|b)*[cd] on a run of a: the DFA has no frames to run out of"
+    ["--engine=dfa|tests/base/k64_precheck_forced_vm.rxt:39"]="tuning.md §2.11, §2.63: ^([a-zA-Z0-9._%+-]+)+@ on a..a!@: the DFA has no step budget to run out of"
 # GROUP A — bit 7, `--harness=no-length-prune` (PCREC_NO_LENGTH_PRUNE), 45 cases, all
 # tests/base/d27_k23_ambiguous_decomposition.rxt (the D27 blinded corpus for
 # `(a{1,3}){65}`). Direction: DEFAULT answers a real match (MRL pruning
