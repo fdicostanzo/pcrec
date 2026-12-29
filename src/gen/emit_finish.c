@@ -516,13 +516,14 @@ void pcrec_emit_finish(Ctx *cx, StrBuf *c)
     const bool retry = first < last;     /* it has to be told which */
     Scope sc = pcrec_scope_open(&cx->arena);
     StrBuf defs = pcrec_sb_scratch(&cx->arena), b = pcrec_sb_scratch(&cx->arena);
+    int *queue = pcrec_scope_malloc(&sc, (size_t)d->n * sizeof(int));
+    uint8_t *queued = pcrec_scope_calloc(&sc, (size_t)d->n, 1);
+    uint8_t *used = pcrec_scope_calloc(&sc, (size_t)f->regs.nreg + 1, 1);
+    int *out = pcrec_scope_malloc(&sc, (size_t)(f->regs.nreading + 1) * sizeof(int));
+    uint8_t *said = pcrec_scope_calloc(&sc, (size_t)f->regs.nreading + 1, 1);
     Fin w = { .cx = cx, .sc = &sc, .d = d, .f = f, .p = cx->opt->prefix,
-              .defs = &defs, .b = &b };
-    w.queue = pcrec_scope_malloc(&sc, (size_t)d->n * sizeof(int));
-    w.queued = pcrec_scope_calloc(&sc, (size_t)d->n, 1);
-    w.used = pcrec_scope_calloc(&sc, (size_t)f->regs.nreg + 1, 1);
-    w.out = pcrec_scope_malloc(&sc, (size_t)(f->regs.nreading + 1) * sizeof(int));
-    w.said = pcrec_scope_calloc(&sc, (size_t)f->regs.nreading + 1, 1);
+              .defs = &defs, .b = &b, .queue = queue, .queued = queued,
+              .used = used, .out = out, .said = said };
     list_bytes(&w);
     find_used(&w, first, last);
 

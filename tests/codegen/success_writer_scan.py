@@ -64,8 +64,9 @@ WRITERS = {
     ('src/gen/vm_stmt.c', 'vm_r_callout'):          (4, 0, "the span view a callout is given"),
 }
 
-# who asks for a slot's text: the one store, and the one reader
-SLOT_CALLS = {('src/gen/emit_dfa.c', 'span_store'): 1, ('src/gen/emit_iter.c', 'emit_step'): 1}
+# who asks for a slot's text: the one store, and the readers
+SLOT_CALLS = {('src/gen/emit_dfa.c', 'span_store'): 1, ('src/gen/emit_iter.c', 'emit_step'): 1,
+              ('src/gen/emit_dfa.c', 'pcrec_emit_search_groups'): 2}     # reads S and E, for the walk that finds the groups
 DFA_FILES = ('src/gen/emit_dfa.c', 'src/gen/emit_comb.c')     # elsewhere such a literal is a reader's
 SLOT_HOME = ('src/gen/emit_dfa.c', 'pcrec_span_slot')
 
