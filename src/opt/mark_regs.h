@@ -14,7 +14,8 @@ enum { PCREC_MO_REG, PCREC_MO_CONST, PCREC_MO_POS, PCREC_MO_START, PCREC_MO_CELL
 /* A mark's value read at E, as three cells: kind, register, k. A mark whose
  * group's other mark is statically unset is unset too. */
 enum { PCREC_MV_UNSET, PCREC_MV_END /* E - k */, PCREC_MV_START /* S + k */,
-       PCREC_MV_REG /* register + k */, PCREC_MV_CELLS = 3 };
+       PCREC_MV_REG /* register + k */ };
+enum { PCREC_MV_KIND, PCREC_MV_SRC, PCREC_MV_K, PCREC_MV_CELLS };
 
 typedef struct {
     int            nreg;        /* registers; number `nreg` is the spare one a cycle

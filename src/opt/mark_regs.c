@@ -735,7 +735,7 @@ static int loop_of(const Dfa *d, const PcrecMarkRegs *r, int s, uint8_t *in)
  * from E is the same, E being known). -1: none. */
 static void find_settled(Regs *g, int *settled)
 {
-    enum { NONE = -1, MANY = -2 };
+    const int NONE = -1, MANY = -2;     /* no end found yet; no stop here */
     const Dfa *d = g->d;
     const int ncell = pcrec_dfa_ncell(d);
     for (int s = 0; s < d->n; s++) {
