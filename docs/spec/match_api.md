@@ -1429,7 +1429,8 @@ const ptrdiff_t (*caps)[2];         /* rx_ctx field; half-open [start, end) pair
   succeeds costs up to one more pass over the bytes of the match, whatever its
   answer: the pass stops early where no later byte can change a group. A failed
   call, a call with `caps` `NULL` and `<prefix>_match`, which reports no group
-  (§3.2¶3), make no such pass. The pass keeps its state in a fixed number of locals
+  (§3.2¶3), make no such pass; the find-all iterator makes it for every match, also
+  with `caps` `NULL`. The pass keeps its state in a fixed number of locals
   and can neither give up nor fail. The groups are the ones the VM reports.
 - <a id="s5-p4"></a>[5¶4] **Every pair `0..<PREFIX>_NCAPS-1` is written on a completed match**; no
   watermark is needed at read time.
@@ -2350,7 +2351,7 @@ value set does not describe.
 | value | mechanism |
 |---|---|
 | `"unwrapped"` | the artifact carries a third machine — the forward tables without the start-anywhere self-loop — and runs it from `ctx->pos` |
-| `"search-filter"` | the entry runs `<prefix>_search` and rejects a match not starting at `ctx->pos`; the populations of §3.2. Only the size-cap drop among them reads `<PREFIX>_ENGINE_SEL "size-cap-retry"`; the others read their ordinary selection |
+| `"search-filter"` | the entry runs the search of `<prefix>_search` (group 0 alone where groups move, §5¶3a) and rejects a match not starting at `ctx->pos`; the populations of §3.2. Only the size-cap drop among them reads `<PREFIX>_ENGINE_SEL "size-cap-retry"`; the others read their ordinary selection |
 | `"nomatch"` | the artifact's scan is `"empty"`: the entry answers `-1` after the startpos check, with no scan (§3.2¶6a) |
 
 <a id="s6-3-5"></a>
@@ -3822,8 +3823,8 @@ any subject, but where `\K` sets the start: it reports the place the path crosse
   and `<prefix>_next` inherit this from `<prefix>_search`.
 - <a id="s9-5-p2a"></a>[9.5¶2a] **An empty match between two ill-formed units.** At a position whose units on both sides are ill-formed and neither is a stray continuation byte, libpcre2 can report an empty match from a search that starts AT that position and not from one that starts earlier; pcrec reports it from every start. `\B` over `61 c3 c3 61` under `-e utf8`: pcrec `(2,2)` from 0, 1 or 2; libpcre2 no match from 0 or 1, `(2,2)` from 2. Every engine and the character-stepped DFA alike (`docs/dev/known_issues.md`).
 - <a id="s9-5-p3"></a>[9.5¶3] **An ill-formed subject END** is a related divergence of the empty-match
-  family (`$`, `\z`, `\Z`, `(?m)$`, `\B`, `(?<!.)`), recorded as
-  `docs/dev/known_issues.md` K74 (which names `$` and `\B`): over `e3 81` pcrec reports `(2,2)` for `$`
+  family (`$`, `\z`, `\Z`, `(?m)$`, `(?m)^`, `\B`, `(?<!.)`), recorded as
+  `docs/dev/known_issues.md` K74: over `e3 81` pcrec reports `(2,2)` for `$`
   where libpcre2 reports nothing.
 
 ---

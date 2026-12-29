@@ -1,0 +1,35 @@
+== cli 1.13p1: auto and a moving group only the DFA could serve
+(a+)(b)?&.*a, auto
+    pcrec: captures need the VM engine, which cannot run '&'; pass --no-captures (pattern offset 0)
+(a+)(b)?&.*a, dfa
+    pcrec: captures need the VM engine, which cannot run '&'; pass --no-captures (pattern offset 0)
+(a)b&.*b, auto (fixed)
+        #define RX_ENGINE "dfa"
+(\w+)=(\d+)\b, auto, utf8 ucp
+    pcrec: a word boundary over the Unicode word set needs the character-stepped DFA, which reports a group only at a fixed place; pass --no-captures, or restrict the word set with (?aW) (pattern offset 11)
+== cli 1.13p1, 1.13p1b, tuning 2.11p3: the search is built first
+\G(?:(a)|b)*a(?:a|b){20}, dfa
+    pcrec: pattern too complex for the DFA engine (>10000 states; try --engine=vm) (pattern offset 0)
+\G(?:(a)|b)c, dfa
+    pcrec: --engine=dfa cannot report this pattern's groups: \G needs the VM where groups move; pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 5)
+(?:^|,)(?:(a)|b)*a[ab]{12}c, dfa
+    pcrec: --engine=dfa cannot report this pattern's groups: building the machine that finds them is over a limit (48000000 state-set elements, --max-subset-elems); pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 10)
+the same without groups
+    pcrec: pattern too large: 1372303 bytes of emitted code (limit 500000), which gcc cannot compile in reasonable time. Repeat counts MULTIPLY through nesting -- lower a count, or raise --max-emit-code-bytes and --max-emit-bytes (pattern offset 0)
+== cli 1.13p1a, pattern_language 7.13p3a, limits 8.4p1g: the reasons
+long lookahead
+    pcrec: --engine=dfa cannot report this pattern's groups: a lookaround that is not a plain test of one byte; pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 3)
+states
+    pcrec: --engine=dfa cannot report this pattern's groups: the machine that finds them is over a limit (4096 states); pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 0)
+elements
+    pcrec: --engine=dfa cannot report this pattern's groups: building the machine that finds them is over a limit (48000000 state-set elements, --max-subset-elems); pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 7)
+code
+    pcrec: --engine=dfa cannot report this pattern's groups: the code that finds them is over a limit (500000 bytes, --max-emit-code-bytes); pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 0)
+the same without groups
+        #define RX_ENGINE "dfa"
+a delivering call
+    pcrec: /var/tmp/pcrec-pcrec/scratch/tagt2fix/spec/a.rxt:7: target 'whole': --engine=dfa cannot report this pattern's groups: a subroutine call delivers a group; pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 1)
+== facts_listing 4.1.2p5b: tracked groups on the DFA
+byte	group_offsets	pattern	E1	derived	yes	g1=tracked(width);g2=tracked(width)		core; owner src/facts/groups.c
+(\w+)=(\d+), dfa
+        #define RX_ENGINE "dfa"

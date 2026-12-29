@@ -69,7 +69,7 @@ groups, my leaning), and whether the comma-only loss is acceptable.
 
 ---
 
-STATUS: DESIGN rev 3, build go for T1 and T2 (D247, 2026-12-29), T1 BUILT (lane tagt1, 2026-12-29; what the build taught is marked [T1]) (lanes tagdesign2 and tagdesign3, 2026-12-29; D208 add. 11). Reviewed r412 and r413; section 13 says where each finding is closed.
+STATUS: DESIGN rev 3, build go for T1 and T2 (D247, 2026-12-29), T1 BUILT (lane tagt1, 2026-12-29; what the build taught is marked [T1]), T2 BUILT (lanes tagt2 and tagt2fix, 2026-12-29, review r418; marked [T2]) (lanes tagdesign2 and tagdesign3, 2026-12-29; D208 add. 11). Reviewed r412 and r413; section 13 says where each finding is closed.
 PATH: beside `tdfa_arch.md` (accepted 2026-12-12); section 9 lists every departure from it.
 MODEL: `docs/dev/lanes/tagdesign_evidence/` (`tagmodel.py`). Every number is from the model of rev 2 unless its row names `build/pcrec`.
 WORDS: a MARK is a group's open or close carried in the automaton (a tag). A SLOT is one live mark's position as one thread of one view
@@ -182,9 +182,10 @@ start like two existing machines, and takes the limit of the one the pattern has
 cannot enter: pcrec's own machine for the nginx line has 501 states because it does; the finish has 186 before merging.
 
 **The emitted finish.** Code, a label a state, registers as locals (D19). The finish is one `static` function, not inlined, called
-from every success site; T2 re-counts the 28 in that form. At E the finish turns the reading of its end state and view into one OUT
+by the one place of each entry that holds S and E ([T2]: not from every success site, a scan has many). At E the finish turns the reading of its end state and view into one OUT
 value for each edge of a moving group (unset, E-k, S+k or register+k). The writer's source `register` names that out value, never an
-allocator register. The counts of section 3 are for a finish that stores the groups itself; T2 re-counts. The table form needs more instructions on 26 of 28, and lost on
+allocator register. The counts of section 3 are for a finish that stores the groups itself. [T2] Re-counted on the artifacts: `docs/dev/lanes/tagt2_evidence/instr28.txt`
+(instructions a match, bytes, gcc's work, registers, all 28) and `own_cost.txt` (what pcrec and gcc spend); after r418 seven of the 28 are a little smaller, none larger. The table form needs more instructions on 26 of 28, and lost on
 long records in the timed study. One form is built: code.
 
 **The writer of groups.** The existing per-group row writes every edge from its SOURCE: a constant from S, a constant from E, unset, or `register` (an out value). So one
@@ -217,6 +218,10 @@ retry; the subset budget. **Deleted:** under `--engine=dfa`, a moved pattern's V
   `attempt` machine searches 21; the other 7 have a match-here machine.
 - **Text and compile time.** T2 uses the existing emitted-size limit; the finish counts in it. T2 records gcc's cost of its largest admitted finishes (F18, PLAN): if one
   costs over ten times its artifact without it, the next measure is a finish out of line or a register limit.
+  **[T2] The mark is passed** (r418 F3): the walk is ONE function of n states, and gcc's work on it grows faster than n. `(a|b)*a(?:a|b){N}` for N = 7, 8, 9, 10 costs gcc
+  6,336 / 20,225 / 72,779 / 271,296 million instructions, at 9 about 149 times the artifact without groups. No bound is set: a limit is a constant, wants its own measurement, and comes before T3.
+  A run of bytes that decide nothing is one step (r418 F1), so literals no longer grow this way; states with a real choice do.
+  A walk whose text alone is over the emitted-size limit is refused at once, for its groups (r418 F2).
 - **T1 reports pcrec's own counts** for the 28 before any growth limit is set. The model reproduces pcrec's interned count on 24 of 28 (section 3a).
 - **Past any limit** under `--engine=dfa`: refused, as today. In a split: today's artifact, byte for byte, by U4d-iii's decline.
 
