@@ -1,0 +1,36 @@
+Every finish row's plant, built in a borrowed tree (plant.sh) and asked on the row's own populations (named, declined, fields).
+row | checks failed | the first pattern | what it shows
+S5850 checks failed: 47 | (a+)(\s*$)?	b'a\n' S=0 E=2, walk by registers (rc 0): libpcre2 0..2 0..1 1..2, the finish 0..2 0..1000000 1000;(\w+)(\s*$)?	b'a\n' S=0 E=2, walk by registers (rc 0): libpcre2 0..2 0..1 1..2, the finish 0.
+S5851 checks failed: 45 | (a+)(\s*$)?	b'a\n' S=0 E=2, walk by registers (rc 0): libpcre2 0..2 0..1 1..2, the finish 0..2 0..2;(\w+)(\s*$)?	b'a\n' S=0 E=2, walk by registers (rc 0): libpcre2 0..2 0..1 1..2, the finish 0..2 0..2;(?:
+S5852 checks failed: 21 | (a)?(.)*.	b'aa' S=0 E=2, walk by registers (rc 0): libpcre2 0..2 0..1 -, the finish 0..2 - -;(?:.b|(a))*(a)	b'abba' S=0 E=4, walk by registers (rc 0): libpcre2 0..4 0..1 3..4, the finish 0..4 - 3..4;^(.+)
+S5853 checks failed: 8 | (a)?(.)*.	b'aa' S=0 E=2, walk by registers (rc 0): libpcre2 0..2 0..1 -, the finish 0..2 0..1 1..2;^(.+)\W(.+)\W(.+)\W(.+)$	b'bb bac  \nb ' S=0 E=11, walk by registers (rc 0): libpcre2 0..11 0..2 3..6 7..8
+S5854 checks failed: 1 | (.)?(?:(a)|b)*(.)b	b'aab' S=0 E=3, walk by registers (rc 0): libpcre2 0..3 0..1 - 1..2, the finish 0..3 0..1 1;
+S5855 checks failed: 6 | (a)?(.)*.	b'aaa' S=0 E=3, walk by as it will run (rc 0): libpcre2 0..3 0..1 1..2, the finish 0..3 0..1 -;^(.+)\W(.+)\W(.+)\W(.+)$	b'  cca c acca\n   ' S=0 E=16, walk by as it will run (rc 0): libpcre2 0..1
+S5856 checks failed: 10 | (?:.b|(a))*(a)	b'abba' S=0 E=4, walk by registers (rc 0): libpcre2 0..4 0..1 3..4, the finish 0..4 - 3..4;(?:(?<=a)(b)|(b))	b'ab' S=1 E=2, walk by registers (rc 0): libpcre2 1..2 1..2 -, the finish 1..2 -
+S5857 checks failed: 8 | (a+)(\b)?	b'a' S=0 E=1, walk by registers (rc 3): libpcre2 0..1 0..1 1..1, the finish - - -;(.)?.*	b'a' S=0 E=1, walk by registers (rc 0): libpcre2 0..1 0..1, the finish 0..1 -;(?m)^(.*),(.*)$	b',' S=0 E=1
+S5858 checks failed: 17 | (a)?(.)*.	b'aa' S=0 E=2, walk by origins (rc 0): libpcre2 0..2 0..1 -, the finish 0..2 - 0..1;(?m)^(.*),(.*)$	b',,,' S=0 E=3, walk by origins (rc 0): libpcre2 0..3 0..2 3..3, the finish 0..3 3..3;^(.+)\W(
+S5859 checks failed: 4 | (a+)(\s*$)?	b'a' S=0 E=1, walk by origins (rc 0): libpcre2 0..1 0..1 1..1, the finish 0..1 0..1 -;(\w+)(\s*$)?	b'a' S=0 E=1, walk by origins (rc 0): libpcre2 0..1 0..1 1..1, the finish 0..1 0..1 -;a(?:$()|
+S5860 checks failed: 4 | a(?:\b()|)	b'aa' S=0 E=1, walk by origins (rc 0): libpcre2 0..1 -, the finish 0..1 1..1;(a+)(\b)?	b'ab' S=0 E=1, walk by origins (rc 0): libpcre2 0..1 0..1 -, the finish 0..1 0..1 1..1;(?:(a)\b|.)	b'aa' S=
+S5861 checks failed: 9 | (a+)(\s*$)?	b'ab' S=0 E=1, walk by registers (rc 0): libpcre2 0..1 0..1 -, the finish 0..1 0..1 1..1;(\w+)(\s*$)?	b'a\na' S=0 E=1, walk by registers (rc 0): libpcre2 0..1 0..1 -, the finish 0..1 0..1 1..1;
+S5862 checks failed: 3 | (?:(?<=a)(b)|(b))	b'ab' S=1 E=2, walk by origins (rc 0): libpcre2 1..2 1..2 -, the finish 1..2 - 1..2;(?:(?<=a)|(b))	b'a' S=1 E=1, walk by origins (rc 3): libpcre2 1..1 -, the finish - -;(?:(?<=a)()|b)?	b'
+S5863 checks failed: 9 | (a)??	b'a' S=0 E=1 retry, walk by origins (rc 2): libpcre2 0..1 0..1, the finish - -;(?:|(a)(b))	b'ab' S=0 E=2 retry, walk by origins (rc 2): libpcre2 0..2 0..1 1..2, the finish - - -;(|a)(b)?	b'a' S=0 E=1
+S5864 checks failed: 27 | (?:(a)\b|.)	b' ' S=0 E=1, walk by registers (rc 0): libpcre2 0..1 -, the finish 0..1;(?:b(?:(\b)|)|a)	b'a' S=0 E=1, walk by registers (rc 0): libpcre2 0..1 -, the finish 0..1;(a)??	b'' S=0 E=0, walk by re
+S5865 checks failed: 37 | (a)??	b'a' S=0 E=1 retry, walk by as it will run (rc 0): libpcre2 0..1 0..1, the finish 0..1 1000000..1000000;(?:|(a)(b))	b'ab' S=0 E=2 retry, walk by as it will run (rc 0): libpcre2 0..2 0..1 1..2, the f
+S5866 checks failed: 10 | (|a)(b)?	b'b' S=0 E=1, walk by as it will run (rc 0): libpcre2 0..1 0..1, the finish 0..1 0..1 -;(.)?.*	b'a' S=0 E=1, walk by as it will run (rc 0): libpcre2 0..1 0..1, the finish 0..1 -;(a+)$\n?	b'a\n' S
+S5867 checks failed: 5 | (?:()|a)+?b	b'ab' S=0 E=2, walk by origins (rc 0): libpcre2 0..2 -, the finish 0..2;((?:()|a)+?)b	b'ab' S=0 E=2, walk by origins (rc 0): libpcre2 0..2 0..1 -, the finish 0..2 0..1;(?:a|()|b){2,}?c	b'abc' S
+S5868 checks failed: 4 | ^(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*)$	the slot analysis looked at 3146 slots for 1196;^(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*)	the slot analysis looked at 20010 slots for 7100;^(.*)
+S5869 checks failed: 10 | (?:(a+)(?=bc)|(a+))	INTERNAL pcrec: internal error: a finish built over a checker product, in reverse or by ch;(?:(a)(?=bc)|(\w))	INTERNAL pcrec: internal error: a finish built over a checker product, in 
+S5870 checks failed: 1 | (?:\G(a)|(a))	a finish where 'declined: \\G' declines it;
+S5871 checks failed: 1 | x?(a)(?1)(b)*	b'aa' S=0 E=2, walk by origins (rc 0): libpcre2 0..2 0..1 -, the finish 0..2 1..2 -;
+S5872 checks failed: 20 | (a+)(\s*$)?	b'aa' S=0 E=2, walk by origins (rc 0): libpcre2 0..2 0..2 2..2, the finish 0..2 1..2 2..2;(\w+)(\s*$)?	b'aa' S=0 E=2, walk by origins (rc 0): libpcre2 0..2 0..2 2..2, the finish 0..2 1..2 2..2
+S5873 checks failed: 2 | (?:a$(\n)|b$\n)	b'b\n' S=0 E=2, walk by registers (rc 0): libpcre2 0..2 -, the finish 0..2 1..2;(?:(a)$\n|b$(\n))	b'b\n' S=0 E=2, walk by registers (rc 0): libpcre2 0..2 - 1..2, the finish 0..2 0..1 -;
+S5874 checks failed: 73 | (a+)(\s*$)?	INTERNAL pcrec: internal error: build-site row 'finish-search' keeps a machine with origins, which;(\w+)(\s*$)?	INTERNAL pcrec: internal error: build-site row 'finish-search' keeps a machine w
+S5875 checks failed: 4 | (?:a$(\n)|b$\n)	b'a\n' S=0 E=2, walk by as it will run (rc 0): libpcre2 0..2 1..2, the finish 0..2 1000000..10;(?:(a)$\n|b$(\n))	b'a\n' S=0 E=2, walk by as it will run (rc 0): libpcre2 0..2 0..1 -, the fin
+S5876 checks failed: 3 | (?:a$(\n)|b$\n)	b'b\n' S=0 E=2, walk by registers (rc 0): libpcre2 0..2 -, the finish 0..2 1..2;(?:(a)$\n|b$(\n))	b'b\n' S=0 E=2, walk by registers (rc 0): libpcre2 0..2 - 1..2, the finish 0..2 0..1 -;(c)*
+S5877 checks failed: 4 | (?:a$(\n)|b$\n)	b'b\n' S=0 E=2, walk by registers (rc 0): libpcre2 0..2 -, the finish 0..2 1..2;(?:(a)$\n|b$(\n))	b'b\n' S=0 E=2, walk by registers (rc 0): libpcre2 0..2 - 1..2, the finish 0..2 0..1 -;(c)*
+S5878 checks failed: 1 | (?:(?<=a)|(b))	b'ab' S=1 E=2 retry, walk by origins (rc 1): libpcre2 1..2 1..2, the finish - -;
+S5879 checks failed: 1 | (?:$|(\n))	b'\n' S=0 E=1 retry, walk by origins (rc 1): libpcre2 0..1 0..1, the finish - -;
+S5880 checks failed: 1 | (?:\b()|(a))+b	b'ab' S=0 E=2, walk by origins (rc 0): libpcre2 0..2 - 0..1, the finish 0..2 0..1;
+S5881 checks failed: 1 | (?:$\n|(a).a)	b'aaa\n' S=0 E=3, walk by registers (rc 3): libpcre2 0..3 0..1, the finish - -;
+S5882 checks failed: 8 | (a)??	b'' S=0 E=0, walk by registers (rc 0): libpcre2 -, the finish 1000000..1000000;(?:|(a)(b))	b'' S=0 E=0, walk by registers (rc 0): libpcre2 - -, the finish 1000000..1000000 1000000..1000000;(?:.b|(a))
+S5883 checks failed: 2 | (.{0,2})😀..[^a]	b'\xf0\x9f\x98\x80aab' S=0 E=7, walk by registers (rc 0): libpcre2 0..7, the finish 0..7 -;(.(a.|a)){0,3}b	b'aaab' S=0 E=4, walk by registers (rc 0): libpcre2 0..4 0..3 1..3, the finish 0..
