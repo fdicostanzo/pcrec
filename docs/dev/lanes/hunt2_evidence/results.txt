@@ -1,0 +1,284 @@
+# results.txt: the lines behind hunt2_report.md's tables
+## runs (tag, then one DONE line a process)
+# a
+seed=101 O0 tried=2529 patterns=2320 toobig=84 answers=1064048 matched-texts=188051 giveup=1 error=0 signal=0 WRONG=4
+seed=102 O0 tried=2434 patterns=2188 toobig=95 answers=1018549 matched-texts=175722 giveup=0 error=0 signal=0 WRONG=0
+seed=103 O0 tried=2478 patterns=2260 toobig=81 answers=1045068 matched-texts=181947 giveup=2 error=0 signal=0 WRONG=0
+seed=106 O2 tried=758 patterns=690 toobig=18 answers=325514 matched-texts=57566 giveup=2 error=0 signal=0 WRONG=0
+seed=107 O2 tried=799 patterns=730 toobig=30 answers=343483 matched-texts=60096 giveup=1 error=0 signal=0 WRONG=0
+# b
+seed=200 O0 tried=1899 patterns=1800 toobig=58 answers=830611 matched-texts=159113 giveup=0 error=0 signal=0 WRONG=0
+seed=201 O0 tried=1785 patterns=1680 toobig=56 answers=783123 matched-texts=148585 giveup=0 error=0 signal=0 WRONG=0
+seed=202 O0 tried=1870 patterns=1774 toobig=47 answers=824080 matched-texts=159773 giveup=3 error=0 signal=0 WRONG=0
+seed=203 O2 tried=639 patterns=610 toobig=15 answers=276656 matched-texts=54806 giveup=0 error=0 signal=0 WRONG=0
+seed=204 O0 tried=1972 patterns=1874 toobig=50 answers=853989 matched-texts=167386 giveup=3 error=0 signal=0 WRONG=0
+seed=205 O0 tried=1829 patterns=1730 toobig=54 answers=790898 matched-texts=151837 giveup=0 error=0 signal=0 WRONG=0
+seed=206 O0 tried=1824 patterns=1720 toobig=43 answers=789777 matched-texts=152452 giveup=0 error=0 signal=0 WRONG=0
+seed=207 O2 tried=658 patterns=620 toobig=21 answers=285739 matched-texts=54348 giveup=0 error=0 signal=0 WRONG=0
+# c
+seed=300 O0 tried=4085 patterns=3911 toobig=93 answers=1726021 matched-texts=341187 giveup=3 error=0 signal=0 WRONG=0
+seed=301 O0 tried=4017 patterns=3849 toobig=81 answers=1698521 matched-texts=337196 giveup=3 error=0 signal=0 WRONG=0
+seed=302 O0 tried=4288 patterns=4120 toobig=73 answers=1823258 matched-texts=360058 giveup=0 error=0 signal=0 WRONG=0
+seed=303 O2 tried=1360 patterns=1296 toobig=31 answers=578015 matched-texts=116031 giveup=0 error=0 signal=0 WRONG=0
+seed=304 O0 tried=4132 patterns=3990 toobig=69 answers=1747240 matched-texts=343321 giveup=3 error=0 signal=0 WRONG=0
+seed=305 O0 tried=4259 patterns=4094 toobig=83 answers=1809227 matched-texts=354512 giveup=2 error=0 signal=0 WRONG=0
+seed=306 O0 tried=4307 patterns=4117 toobig=98 answers=1823523 matched-texts=361296 giveup=6 error=0 signal=0 WRONG=0
+seed=307 O2 tried=1393 patterns=1340 toobig=24 answers=599200 matched-texts=118122 giveup=0 error=0 signal=0 WRONG=0
+# d
+seed=400 O0 tried=4117 patterns=3830 toobig=61 answers=1425826 matched-texts=330370 giveup=0 error=0 signal=0 WRONG=0
+seed=401 O0 tried=4146 patterns=3861 toobig=64 answers=1434346 matched-texts=337555 giveup=0 error=0 signal=0 WRONG=0
+seed=402 O0 tried=4183 patterns=3890 toobig=67 answers=1434851 matched-texts=336786 giveup=2 error=0 signal=0 WRONG=0
+seed=403 O2 tried=1381 patterns=1274 toobig=27 answers=480710 matched-texts=110396 giveup=2 error=0 signal=0 WRONG=0
+seed=404 O0 tried=3853 patterns=3593 toobig=73 answers=1327360 matched-texts=310274 giveup=0 error=0 signal=0 WRONG=0
+seed=405 O0 tried=4190 patterns=3900 toobig=69 answers=1447088 matched-texts=338262 giveup=0 error=0 signal=0 WRONG=0
+seed=406 O0 tried=4192 patterns=3902 toobig=98 answers=1445240 matched-texts=333794 giveup=2 error=0 signal=0 WRONG=0
+seed=407 O2 tried=1348 patterns=1250 toobig=31 answers=477016 matched-texts=106852 giveup=0 error=0 signal=0 WRONG=0
+# e
+seed=500 O0 tried=2744 patterns=2592 toobig=73 answers=1260523 matched-texts=226485 giveup=0 error=0 signal=0 WRONG=0
+seed=501 O0 tried=2516 patterns=2420 toobig=53 answers=1170912 matched-texts=211871 giveup=1 error=0 signal=0 WRONG=0
+seed=502 O0 tried=2613 patterns=2510 toobig=52 answers=1222975 matched-texts=220433 giveup=2 error=0 signal=0 WRONG=0
+seed=503 O2 tried=932 patterns=900 toobig=17 answers=433464 matched-texts=81377 giveup=0 error=0 signal=0 WRONG=0
+seed=504 O0 tried=2624 patterns=2530 toobig=48 answers=1226229 matched-texts=218133 giveup=7 error=0 signal=0 WRONG=0
+seed=505 O0 tried=2807 patterns=2700 toobig=55 answers=1310421 matched-texts=238700 giveup=0 error=0 signal=0 WRONG=0
+seed=506 O0 tried=2606 patterns=2500 toobig=55 answers=1205055 matched-texts=218515 giveup=2 error=0 signal=0 WRONG=0
+seed=507 O2 tried=867 patterns=830 toobig=13 answers=397470 matched-texts=72211 giveup=0 error=0 signal=0 WRONG=0
+# f
+seed=700 O0 tried=3070 patterns=2946 toobig=56 answers=1264740 matched-texts=267534 giveup=4 error=0 signal=0 WRONG=0
+seed=701 O0 tried=3131 patterns=2990 toobig=71 answers=1293707 matched-texts=267868 giveup=0 error=0 signal=0 WRONG=0
+seed=702 O0 tried=3239 patterns=3110 toobig=70 answers=1350305 matched-texts=278210 giveup=0 error=0 signal=0 WRONG=0
+seed=703 O0 tried=3488 patterns=3340 toobig=79 answers=1429683 matched-texts=306050 giveup=2 error=0 signal=0 WRONG=0
+seed=704 O0 tried=3148 patterns=3020 toobig=65 answers=1282178 matched-texts=271848 giveup=0 error=0 signal=0 WRONG=0
+seed=705 O2 tried=1150 patterns=1110 toobig=21 answers=465810 matched-texts=99423 giveup=0 error=0 signal=0 WRONG=0
+seed=706 O2 tried=1059 patterns=1010 toobig=18 answers=425848 matched-texts=90450 giveup=0 error=0 signal=0 WRONG=0
+seed=707 O2 tried=1101 patterns=1060 toobig=22 answers=465239 matched-texts=95840 giveup=0 error=0 signal=0 WRONG=0
+# g
+seed=800 O0 tried=2827 patterns=2680 toobig=45 answers=1322400 matched-texts=156705 giveup=0 error=0 signal=0 WRONG=0
+seed=801 O0 tried=2711 patterns=2567 toobig=42 answers=1261280 matched-texts=148856 giveup=0 error=0 signal=0 WRONG=0
+seed=802 O0 tried=2942 patterns=2796 toobig=46 answers=1376160 matched-texts=165552 giveup=0 error=0 signal=0 WRONG=0
+seed=803 O0 tried=2754 patterns=2630 toobig=37 answers=1294400 matched-texts=154678 giveup=0 error=0 signal=0 WRONG=0
+seed=804 O0 tried=2803 patterns=2660 toobig=49 answers=1308640 matched-texts=154392 giveup=0 error=0 signal=0 WRONG=0
+seed=805 O2 tried=806 patterns=770 toobig=12 answers=373760 matched-texts=44106 giveup=0 error=0 signal=0 WRONG=0
+seed=806 O2 tried=860 patterns=820 toobig=10 answers=393440 matched-texts=45820 giveup=0 error=0 signal=0 WRONG=0
+seed=807 O2 tried=815 patterns=770 toobig=18 answers=388960 matched-texts=45377 giveup=0 error=0 signal=0 WRONG=0
+# h
+seed=900 O0 tried=2617 patterns=2520 toobig=79 answers=1221340 matched-texts=230961 giveup=0 error=0 signal=0 WRONG=0
+seed=901 O0 tried=2720 patterns=2629 toobig=81 answers=1275330 matched-texts=237732 giveup=0 error=0 signal=0 WRONG=0
+seed=902 O0 tried=2799 patterns=2730 toobig=55 answers=1284268 matched-texts=261766 giveup=0 error=0 signal=0 WRONG=0
+seed=903 O0 tried=3574 patterns=3490 toobig=88 answers=1644696 matched-texts=359708 giveup=0 error=0 signal=0 WRONG=0
+seed=904 O0 tried=3564 patterns=3490 toobig=71 answers=1814080 matched-texts=327162 giveup=0 error=0 signal=0 WRONG=0
+seed=905 O2 tried=920 patterns=920 toobig=0 answers=233785 matched-texts=74387 giveup=12 error=0 signal=0 WRONG=0
+seed=906 O2 tried=2461 patterns=2370 toobig=25 answers=961760 matched-texts=195647 giveup=0 error=0 signal=0 WRONG=0
+seed=907 O2 tried=1273 patterns=1190 toobig=13 answers=525520 matched-texts=136656 giveup=0 error=0 signal=0 WRONG=0
+# i
+seed=1000 O0 tried=3839 patterns=3690 toobig=70 answers=1610572 matched-texts=314264 giveup=0 error=0 signal=0 WRONG=0
+seed=1001 O0 tried=3950 patterns=3770 toobig=87 answers=1631912 matched-texts=314720 giveup=3 error=0 signal=0 WRONG=0
+seed=1002 O0 tried=3988 patterns=3840 toobig=79 answers=1684001 matched-texts=326632 giveup=1 error=0 signal=0 WRONG=0
+seed=1003 O0 tried=3734 patterns=3590 toobig=59 answers=1549736 matched-texts=311555 giveup=3 error=0 signal=0 WRONG=0
+seed=1004 O0 tried=3817 patterns=3660 toobig=81 answers=1584322 matched-texts=317200 giveup=0 error=0 signal=0 WRONG=0
+seed=1005 O2 tried=1160 patterns=1120 toobig=24 answers=482917 matched-texts=94938 giveup=0 error=0 signal=0 WRONG=0
+seed=1006 O2 tried=1146 patterns=1090 toobig=29 answers=476385 matched-texts=92899 giveup=5 error=0 signal=0 WRONG=0
+seed=1007 O2 tried=1226 patterns=1180 toobig=20 answers=508138 matched-texts=100900 giveup=2 error=0 signal=0 WRONG=0
+# k
+seed=1100 O0 tried=4495 patterns=4220 toobig=69 answers=1628987 matched-texts=358636 giveup=2 error=0 signal=0 WRONG=0
+seed=1101 O0 tried=4300 patterns=4000 toobig=84 answers=1540004 matched-texts=343837 giveup=0 error=0 signal=0 WRONG=0
+seed=1102 O0 tried=4293 patterns=4048 toobig=74 answers=1559634 matched-texts=348674 giveup=0 error=0 signal=0 WRONG=0
+seed=1103 O0 tried=4672 patterns=4377 toobig=67 answers=1675080 matched-texts=369982 giveup=3 error=0 signal=0 WRONG=0
+seed=1104 O0 tried=4165 patterns=3910 toobig=79 answers=1494721 matched-texts=331328 giveup=0 error=0 signal=0 WRONG=0
+seed=1105 O2 tried=1410 patterns=1323 toobig=20 answers=508146 matched-texts=115168 giveup=0 error=0 signal=0 WRONG=0
+seed=1106 O2 tried=1461 patterns=1360 toobig=27 answers=519115 matched-texts=113181 giveup=0 error=0 signal=0 WRONG=0
+seed=1107 O2 tried=1467 patterns=1366 toobig=31 answers=528287 matched-texts=113660 giveup=0 error=0 signal=0 WRONG=0
+# m
+seed=1300 O0 tried=4830 patterns=4665 toobig=83 answers=2045219 matched-texts=400244 giveup=3 error=0 signal=0 WRONG=0
+seed=1301 O0 tried=4796 patterns=4610 toobig=85 answers=2006016 matched-texts=391984 giveup=9 error=0 signal=0 WRONG=0
+seed=1302 O0 tried=4543 patterns=4374 toobig=82 answers=1903640 matched-texts=374350 giveup=3 error=0 signal=0 WRONG=0
+seed=1303 O0 tried=4867 patterns=4670 toobig=91 answers=2052816 matched-texts=397424 giveup=0 error=0 signal=0 WRONG=0
+seed=1304 O0 tried=4457 patterns=4270 toobig=77 answers=1853715 matched-texts=363666 giveup=1 error=0 signal=0 WRONG=0
+seed=1305 O2 tried=1540 patterns=1480 toobig=23 answers=647030 matched-texts=126366 giveup=0 error=0 signal=0 WRONG=0
+seed=1306 O2 tried=1549 patterns=1490 toobig=29 answers=642129 matched-texts=126278 giveup=0 error=0 signal=0 WRONG=0
+seed=1307 O2 tried=1612 patterns=1549 toobig=30 answers=678449 matched-texts=133487 giveup=1 error=0 signal=0 WRONG=0
+# n
+seed=1200 O0 tried=5265 patterns=3943 toobig=97 answers=1678233 matched-texts=349043 giveup=0 error=0 signal=0 WRONG=1
+seed=1201 O0 tried=5055 patterns=3802 toobig=93 answers=1628331 matched-texts=329430 giveup=0 error=0 signal=0 WRONG=2
+seed=1202 O0 tried=5790 patterns=4410 toobig=94 answers=1871868 matched-texts=384802 giveup=0 error=0 signal=0 WRONG=0
+seed=1203 O0 tried=5271 patterns=3980 toobig=92 answers=1704538 matched-texts=348507 giveup=0 error=0 signal=0 WRONG=0
+seed=1204 O0 tried=5185 patterns=3900 toobig=101 answers=1655866 matched-texts=338343 giveup=0 error=0 signal=0 WRONG=0
+seed=1205 O2 tried=1860 patterns=1420 toobig=34 answers=605705 matched-texts=121907 giveup=0 error=0 signal=0 WRONG=0
+seed=1206 O2 tried=1895 patterns=1430 toobig=39 answers=599117 matched-texts=125685 giveup=0 error=0 signal=0 WRONG=0
+seed=1207 O2 tried=2030 patterns=1515 toobig=42 answers=642599 matched-texts=133815 giveup=0 error=0 signal=0 WRONG=0
+# o
+seed=1400 O2 tried=929 patterns=928 toobig=5 answers=442880 matched-texts=76273 giveup=0 error=0 signal=0 WRONG=0
+seed=1401 O2 tried=933 patterns=932 toobig=4 answers=448640 matched-texts=76087 giveup=0 error=0 signal=0 WRONG=0
+seed=1402 O2 tried=946 patterns=946 toobig=1 answers=458080 matched-texts=77210 giveup=0 error=0 signal=0 WRONG=0
+seed=1403 O2 tried=894 patterns=890 toobig=8 answers=437138 matched-texts=72590 giveup=2 error=0 signal=0 WRONG=0
+seed=1404 O2 tried=913 patterns=910 toobig=7 answers=445766 matched-texts=74560 giveup=1 error=0 signal=0 WRONG=0
+seed=1405 O2 tried=907 patterns=907 toobig=3 answers=444160 matched-texts=74064 giveup=0 error=0 signal=0 WRONG=0
+seed=1406 O2 tried=915 patterns=915 toobig=5 answers=445920 matched-texts=76512 giveup=0 error=0 signal=0 WRONG=0
+seed=1407 O2 tried=915 patterns=910 toobig=9 answers=435840 matched-texts=73852 giveup=0 error=0 signal=0 WRONG=0
+# p
+seed=1500 O2 tried=799 patterns=760 toobig=61 answers=389687 matched-texts=64639 giveup=3 error=0 signal=0 WRONG=0
+seed=1501 O2 tried=741 patterns=720 toobig=37 answers=360450 matched-texts=61262 giveup=0 error=0 signal=0 WRONG=0
+seed=1502 O2 tried=737 patterns=710 toobig=50 answers=361188 matched-texts=60961 giveup=2 error=0 signal=0 WRONG=0
+seed=1503 O2 tried=774 patterns=746 toobig=50 answers=376442 matched-texts=66557 giveup=0 error=0 signal=0 WRONG=0
+seed=1504 O2 tried=753 patterns=720 toobig=45 answers=357232 matched-texts=61930 giveup=0 error=0 signal=0 WRONG=0
+seed=1505 O2 tried=718 patterns=690 toobig=53 answers=343182 matched-texts=60264 giveup=0 error=0 signal=0 WRONG=0
+seed=1506 O2 tried=756 patterns=724 toobig=46 answers=368111 matched-texts=60605 giveup=6 error=0 signal=0 WRONG=0
+seed=1507 O2 tried=737 patterns=710 toobig=43 answers=366910 matched-texts=61792 giveup=5 error=0 signal=0 WRONG=0
+# q
+seed=1600 O2 tried=728 patterns=710 toobig=24 answers=324789 matched-texts=66149 giveup=0 error=0 signal=0 WRONG=0
+seed=1601 O2 tried=720 patterns=710 toobig=13 answers=337348 matched-texts=68062 giveup=0 error=0 signal=0 WRONG=0
+seed=1602 O2 tried=720 patterns=710 toobig=17 answers=327357 matched-texts=64736 giveup=0 error=0 signal=0 WRONG=0
+seed=1603 O2 tried=724 patterns=710 toobig=19 answers=331233 matched-texts=67425 giveup=0 error=0 signal=0 WRONG=0
+seed=1604 O2 tried=708 patterns=700 toobig=15 answers=322317 matched-texts=65166 giveup=0 error=0 signal=0 WRONG=0
+seed=1605 O2 tried=641 patterns=630 toobig=17 answers=299254 matched-texts=58401 giveup=0 error=0 signal=0 WRONG=0
+seed=1606 O2 tried=768 patterns=750 toobig=24 answers=335713 matched-texts=69487 giveup=1 error=0 signal=0 WRONG=0
+seed=1607 O2 tried=727 patterns=710 toobig=21 answers=337651 matched-texts=65080 giveup=0 error=0 signal=0 WRONG=0
+# nogb
+seed=610 O0 tried=1012 patterns=760 toobig=36 answers=372723 matched-texts=72254 giveup=0 error=0 signal=0 WRONG=0
+seed=611 O0 tried=1225 patterns=942 toobig=33 answers=456643 matched-texts=87092 giveup=0 error=0 signal=0 WRONG=0
+seed=612 O0 tried=1217 patterns=937 toobig=28 answers=457923 matched-texts=84078 giveup=1 error=0 signal=0 WRONG=0
+seed=613 O0 tried=1320 patterns=1040 toobig=47 answers=501532 matched-texts=97229 giveup=0 error=0 signal=0 WRONG=0
+seed=614 O0 tried=1028 patterns=1010 toobig=17 answers=462354 matched-texts=109131 giveup=0 error=0 signal=0 WRONG=0
+seed=615 O0 tried=2774 patterns=1822 toobig=33 answers=763988 matched-texts=165905 giveup=0 error=0 signal=0 WRONG=0
+seed=616 O0 tried=1782 patterns=1340 toobig=37 answers=577755 matched-texts=125054 giveup=0 error=0 signal=0 WRONG=0
+seed=617 O0 tried=1889 patterns=1400 toobig=32 answers=607262 matched-texts=130260 giveup=0 error=0 signal=0 WRONG=0
+# nogd
+seed=620 O0 tried=1053 patterns=820 toobig=33 answers=391093 matched-texts=74210 giveup=0 error=0 signal=0 WRONG=0
+seed=621 O0 tried=853 patterns=659 toobig=27 answers=314568 matched-texts=59887 giveup=0 error=0 signal=0 WRONG=0
+seed=622 O0 tried=1019 patterns=764 toobig=31 answers=362961 matched-texts=69073 giveup=3 error=0 signal=0 WRONG=0
+seed=623 O0 tried=1188 patterns=930 toobig=32 answers=449682 matched-texts=83081 giveup=0 error=0 signal=0 WRONG=0
+seed=624 O0 tried=1054 patterns=800 toobig=41 answers=377692 matched-texts=72903 giveup=0 error=0 signal=0 WRONG=0
+seed=625 O0 tried=961 patterns=726 toobig=28 answers=353579 matched-texts=66797 giveup=2 error=0 signal=0 WRONG=0
+seed=626 O0 tried=964 patterns=947 toobig=16 answers=432188 matched-texts=103371 giveup=0 error=0 signal=0 WRONG=0
+seed=627 O0 tried=1200 patterns=1168 toobig=31 answers=539998 matched-texts=129241 giveup=0 error=0 signal=0 WRONG=0
+## answers that differ (all libpcre2's U1) and give-ups -3
+WRONG		auto	((?:|(^)|.(a)){0}).((?:(.b)|(b.(?m:$))|.(a)){3})a$	"aaaaababba" @0 pcre2=none jit=none pcrec=2..10,2..2,-1..-1,-1..-1,3..9,7..9,-1..-1,6..7 salt=477129
+WRONG		vm	((?:|(^)|.(a)){0}).((?:(.b)|(b.(?m:$))|.(a)){3})a$	"aaaaababba" @0 pcre2=none jit=none pcrec=2..10,2..2,-1..-1,-1..-1,3..9,7..9,-1..-1,6..7 salt=477129
+WRONG		vm,unroll=1	((?:|(^)|.(a)){0}).((?:(.b)|(b.(?m:$))|.(a)){3})a$	"aaaaababba" @0 pcre2=none jit=none pcrec=2..10,2..2,-1..-1,-1..-1,3..9,7..9,-1..-1,6..7 salt=477129
+WRONG		vm,no-end-window,no-vm-anchor-bound	((?:|(^)|.(a)){0}).((?:(.b)|(b.(?m:$))|.(a)){3})a$	"aaaaababba" @0 pcre2=none jit=none pcrec=2..10,2..2,-1..-1,-1..-1,3..9,7..9,-1..-1,6..7 salt=477129
+WRONG		auto	(?:(?:(?:\za)|^aa{1,4}|a){0}+$){3,9}?\b(?m:$)(?m:$)	"a" @0 pcre2=none jit=none pcrec=1..1 salt=750473
+WRONG		vm,no-end-window,no-vm-anchor-bound	(?:(?:(?:\za)|^aa{1,4}|a){0}+$){3,9}?\b(?m:$)(?m:$)	"a" @0 pcre2=none jit=none pcrec=1..1 salt=750473
+WRONG		tune=-2	(?:(?:(?:\za)|^aa{1,4}|a){0}+$){3,9}?\b(?m:$)(?m:$)	"a" @0 pcre2=none jit=none pcrec=1..1 salt=750473
+GIVEUP-3	auto	(?:(?:((b)(b)a)|((?i:a)b(?i:a)b)){1}){1,3}?a	"baBbbabbaAbAbabAbAbAba"@0
+GIVEUP-3	vm	(?:(?:((b)(b)a)|((?i:a)b(?i:a)b)){1}){1,3}?a	"baBbbabbaAbAbabAbAbAba"@0
+GIVEUP-3	vm,unroll=1,no-possessify	(|((?:(?3){1,2}(?2)(?2)){2}(?:(?3){2,3}(?1))(?1)||)(?3){2,})(?:((?-i:k)(?3)(?-i:k))|((?-i:k)(?1))){3,}(?-i:k)	"skkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+GIVEUP-3	auto	\w{2,3}((?:((?:\3))|(\w(?1)))+)[^a](?:\2)	"baacccccbbccbccbccbaccbccbcabccbccbccbaccbccbcaacccccbbccbccbccbaccbccbcabccbccbccbaccbccbcaacccccbbccbccbccaaccbccbcabccbccbccbaccbccbcaaacccacbbccbccbccbaccbccbcabccbccbccbaccbccbcaacccccbbccbccbccbacc
+GIVEUP-3	nocap,vm,unroll=1	\w{2,3}((?:((?:\3))|(\w(?1)))+)[^a](?:\2)	"baacccccbbccbccbccbaccbccbcabccbccbccbaccbccbcaacccccbbccbccbccbaccbccbcabccbccbccbaccbccbcaacccccbbccbccbccaaccbccbcabccbccbccbaccbccbcaaacccacbbccbccbccbaccbccbcabccbccbccbaccbccbcaacccccb
+GIVEUP-3	vm,unroll=1,no-revdet,no-possessify	((?:a(?1){1,2}?|a){1,3})(?:\1){0,3}?	"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+GIVEUP-3	auto	(.((?:(?3){1,2}){1,3}(?:\2){0,2}+|(?:\2){2,4}\x{e9}(?:\3))(?:\3){1,2})(?:.+|((?1)(?:\3)(?-i:k){1,4})|(.{2,5}+.)){3}.(?:\1)	"\xc3\xa9\xc3\xa9s\xe2\x84\xaakkkk\xc3\xa9\xc3\xa9kkkk\xc3\x89kkkkkkkk\xc3\xa9\xc3\xa9kkkk\xc3\xa9\xc3\xa9kkKkkkkkkkk\xc3\x
+GIVEUP-3	vm,unroll=1,no-altnf	(.((?:(?3){1,2}){1,3}(?:\2){0,2}+|(?:\2){2,4}\x{e9}(?:\3))(?:\3){1,2})(?:.+|((?1)(?:\3)(?-i:k){1,4})|(.{2,5}+.)){3}.(?:\1)	"\xc3\xa9\xc3\xa9s\xe2\x84\xaakkkk\xc3\xa9\xc3\xa9kkkk\xc3\x89kkkkkkkk\xc3\xa9\xc3\xa9kkkk\xc3\xa9\xc3\xa9k
+GIVEUP-3	vm,no-alt-island,unroll=2	(.((?:(?3){1,2}){1,3}(?:\2){0,2}+|(?:\2){2,4}\x{e9}(?:\3))(?:\3){1,2})(?:.+|((?1)(?:\3)(?-i:k){1,4})|(.{2,5}+.)){3}.(?:\1)	"\xc3\xa9\xc3\xa9s\xe2\x84\xaakkkk\xc3\xa9\xc3\xa9kkkk\xc3\x89kkkkkkkk\xc3\xa9\xc3\xa9kkkk\xc3\xa9\xc3
+GIVEUP-3	vm,unroll=1,no-revdet,no-possessify	((?:A(?1){1}?|a){1,8}?)A(?:\1){0,3}$	"aAAAaaAAAAAaaAaAaaaAaAaaaaaAaaAaAAaAAAAaaaaAAAaaaaAAAAAAAAAAAaaAaaAaaAAaaaaaAaaAAAaaAAAAAaaAaAaaaAaAaaaaaAaaAaAAaAAAAaaaaAAAaaaaAAAAAAAAAAAaaAaaAaaAAaaaaaAaAAAaaAAAAAAaAaAaaaAaA
+WRONG		auto	((?:[ab]bb|(^)(b)(\Z)){0})[ab](?:(b.)|(.)|(.))?+.(?:\1)	"b\x0aaabbc" @0 pcre2=none jit=none pcrec=2..5,2..2,-1..-1,-1..-1,-1..-1,-1..-1,3..4,-1..-1 salt=628381
+WRONG		auto	(?:$\z\B|(?:\G)|b\b^){0}b	"ab" @0 pcre2=none jit=none pcrec=1..2 salt=395764
+WRONG		vm	(?:$\z\B|(?:\G)|b\b^){0}b	"ab" @0 pcre2=none jit=none pcrec=1..2 salt=395764
+GIVEUP-3	auto	(?:(?:([^a](a)[^a])|(a[^a][^a](a))){1}){1,3}?[^a]	"\x0aaca\x0a\x0aaabcaba"@0
+GIVEUP-3	vm	(?:(?:([^a](a)[^a])|(a[^a][^a](a))){1}){1,3}?[^a]	"\x0aaca\x0a\x0aaabcaba"@0
+GIVEUP-3	nocap,vm,unroll=1	a(?:(?:(a)|(ba{1}ab)){1}b)??$	"abaabba"@0
+GIVEUP-3	vm,unroll=1,no-possessify	(?-i:a)(?:((?-i:b){1}(?-i:b))|(?-i:a)(?-i:a)){2,7}?(?-i:a)(?-i:a){1,3}	"abbbbbbbbbbbbaaa"@0
+GIVEUP-3	auto	(?-i:a)((?:B|(?-i:a)B(?-i:a)){1}){0,2}?$	"aaBaBa"@0
+GIVEUP-3	vm	(?-i:a)((?:B|(?-i:a)B(?-i:a)){1}){0,2}?$	"aaBaBa"@0
+GIVEUP-3	vm,unroll=1	(?-i:a)((?:B|(?-i:a)B(?-i:a)){1}){0,2}?$	"aaBaBa"@0
+GIVEUP-3	auto	(?:(?:([^a])(?-i:a)(?-i:a)[^a]|(a)(?-i:a)a){1}(?-i:a)){0,2}?(?:\1)a{1,3}	"AAaAabaaBaaaAabaBb"@0
+GIVEUP-3	vm,no-length-prune	(?:(?:([^a])(?-i:a)(?-i:a)[^a]|(a)(?-i:a)a){1}(?-i:a)){0,2}?(?:\1)a{1,3}	"AAaAabaaBaaaAabaBb"@0
+## planted mistakes, all shapes together, 110 s each
+plant 0: 0 patterns wrong of 800
+plant 1: 97 patterns wrong of 872
+plant 2: 236 patterns wrong of 861
+plant 3: 53 patterns wrong of 815
+plant 4: 39 patterns wrong of 780
+plant 5: 3 patterns wrong of 800
+plant 6: 10 patterns wrong of 810
+plant 7: 10 patterns wrong of 624
+plant 8: 2 patterns wrong of 800
+plant 9: 1 patterns wrong of 910
+plant 10: 0 patterns wrong of 810
+plant 11: 42 patterns wrong of 829
+plant 12: 2 patterns wrong of 690
+plant 13: 1 patterns wrong of 820
+plant 14: 0 patterns wrong of 810
+plant 15: 1 patterns wrong of 770
+plant 16: 0 patterns wrong of 760
+plant 17: 29 patterns wrong of 824
+plant 18: 20 patterns wrong of 630
+plant 19: 103 patterns wrong of 793
+plant 20: 2 patterns wrong of 570
+plant 21: 3 patterns wrong of 784
+plant 22: 13 patterns wrong of 760
+plant 23: 0 patterns wrong of 740
+plant 24: 2 patterns wrong of 1000
+plant 25: 20 patterns wrong of 940
+plant 26: 1 patterns wrong of 820
+plant 27: 0 patterns wrong of 910
+plant 28: 189 patterns wrong of 950
+plant 29: 7 patterns wrong of 808
+plant 30: 0 patterns wrong of 860
+## planted mistakes on the shape made for them, 100 s each
+aimed.p10: 3 wrong, 0 give up -3, of 550
+aimed.p12: 3 wrong, 0 give up -3, of 630
+aimed.p13: 42 wrong, 0 give up -3, of 661
+aimed.p14: 8 wrong, 0 give up -3, of 599
+aimed.p15: 23 wrong, 0 give up -3, of 740
+aimed.p16: 13 wrong, 0 give up -3, of 740
+aimed.p20: 26 wrong, 0 give up -3, of 690
+aimed.p21: 86 wrong, 0 give up -3, of 720
+aimed.p24: 73 wrong, 0 give up -3, of 930
+aimed.p26: 63 wrong, 0 give up -3, of 1337
+aimed.p27: 51 wrong, 0 give up -3, of 590
+aimed.p30: 0 wrong, 0 give up -3, of 500
+aimed.p5: 8 wrong, 0 give up -3, of 469
+aimed.p7: 11 wrong, 0 give up -3, of 420
+aimed.p8: 22 wrong, 0 give up -3, of 600
+aimed.p9: 0 wrong, 0 give up -3, of 797
+need.p0: 0 wrong, 0 give up -3, of 265
+need.p10: 108 wrong, 0 give up -3, of 269
+need.p12: 20 wrong, 1 give up -3, of 323
+need.p1: 93 wrong, 7 give up -3, of 324
+need.p2: 198 wrong, 3 give up -3, of 336
+need.p30: 0 wrong, 9 give up -3, of 222
+need.p3: 38 wrong, 0 give up -3, of 309
+need.p9: 1 wrong, 0 give up -3, of 290
+## per switch set: tried, refused, same C as an earlier set, own C
+      1 WRONG		vm,unroll=1	((?:|(^)|.(a)){0}).((?:(.b)|(b.(?m:$))|.(a)){3})a$	"aaaaababba" @0 pcre2=none jit=none pcrec=2..10,2..2,-1..-1,-1..-1,3..9,7..9,-1..-1,6..7 salt=477129
+      1 WRONG		vm,no-end-window,no-vm-anchor-bound	(?:(?:(?:\za)|^aa{1,4}|a){0}+$){3,9}?\b(?m:$)(?m:$)	"a" @0 pcre2=none jit=none pcrec=1..1 salt=750473
+      1 WRONG		vm,no-end-window,no-vm-anchor-bound	((?:|(^)|.(a)){0}).((?:(.b)|(b.(?m:$))|.(a)){3})a$	"aaaaababba" @0 pcre2=none jit=none pcrec=2..10,2..2,-1..-1,-1..-1,3..9,7..9,-1..-1,6..7 salt=477129
+      1 WRONG		vm	(?:$\z\B|(?:\G)|b\b^){0}b	"ab" @0 pcre2=none jit=none pcrec=1..2 salt=395764
+      1 WRONG		vm	((?:|(^)|.(a)){0}).((?:(.b)|(b.(?m:$))|.(a)){3})a$	"aaaaababba" @0 pcre2=none jit=none pcrec=2..10,2..2,-1..-1,-1..-1,3..9,7..9,-1..-1,6..7 salt=477129
+      1 WRONG		tune=-2	(?:(?:(?:\za)|^aa{1,4}|a){0}+$){3,9}?\b(?m:$)(?m:$)	"a" @0 pcre2=none jit=none pcrec=1..1 salt=750473
+      1 WRONG		auto	(?:(?:(?:\za)|^aa{1,4}|a){0}+$){3,9}?\b(?m:$)(?m:$)	"a" @0 pcre2=none jit=none pcrec=1..1 salt=750473
+      1 WRONG		auto	(?:$\z\B|(?:\G)|b\b^){0}b	"ab" @0 pcre2=none jit=none pcrec=1..2 salt=395764
+      1 WRONG		auto	((?:|(^)|.(a)){0}).((?:(.b)|(b.(?m:$))|.(a)){3})a$	"aaaaababba" @0 pcre2=none jit=none pcrec=2..10,2..2,-1..-1,-1..-1,3..9,7..9,-1..-1,6..7 salt=477129
+      1 WRONG		auto	((?:[ab]bb|(^)(b)(\Z)){0})[ab](?:(b.)|(.)|(.))?+.(?:\1)	"b\x0aaabbc" @0 pcre2=none jit=none pcrec=2..5,2..2,-1..-1,-1..-1,-1..-1,-1..-1,3..4,-1..-1 salt=628381
+auto	279037	19424	0	259613
+dfa	64117	52949	6293	4875
+nocap	24081	30	11075	12976
+nocap,dfa	24202	10788	7077	6337
+nocap,dfa,no-scan-edge	24178	10658	4427	9093
+nocap,vm,no-revdet	23728	358	10176	13194
+nocap,vm,unroll=1	24223	352	6080	17791
+no-end-window,no-start-width,no-start-landing	24028	4	21702	2322
+no-prefilter	24153	4	24019	130
+prefilter	24086	11536	9291	3259
+prefilter,collapse	24142	11272	1778	11092
+prefilter,collapse,unroll=1	24143	11300	1173	11670
+tune=-2	23944	33	8157	15754
+tune=2	24148	20	23716	412
+vm	259613	3581	84263	171769
+vm,no-alt-island,unroll=2	24199	359	11207	12633
+vm,no-altnf	24148	347	19237	4564
+vm,no-atomic-discharge	24353	316	23745	292
+vm,no-counter	24126	366	21503	2257
+vm,no-end-window,no-vm-anchor-bound	23962	322	20506	3134
+vm,no-length-prune	24034	360	5574	18100
+vm,no-possessify	24040	369	15590	8081
+vm,no-revdet	23982	362	22864	756
+vm,no-revdet,no-counter,no-possessify	24286	375	14200	9711
+vm,no-splice	24068	352	23497	219
+vm,unroll=1	24118	363	10615	13140
+vm,unroll=16	24304	354	21690	2260
+vm,unroll=1,no-altnf	23948	351	8893	14704
+vm,unroll=1,no-possessify	24266	359	7202	16705
+vm,unroll=1,no-revdet	24051	366	9903	13782
+vm,unroll=1,no-revdet,no-possessify	24060	363	6864	16833
+vm,unroll=2	24186	358	11356	12472
+vm,unroll=2,no-revdet,no-length-prune	24019	331	4327	19361
+vm,unroll=3	24191	371	14516	9304

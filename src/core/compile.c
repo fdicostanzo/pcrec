@@ -2124,6 +2124,7 @@ typedef struct {
     bool   match_here_searches;/* out, where `one_pass_denied`: the artifact's match-here is the search, filtered */
     char  *says;               /* in and out, malloc'd (NULL: nothing): the size warning and the notes about the
                                 * artifact, its parts' included, printed when the compile ends */
+    PcrecListing listing;      /* in and out: the rows the listing hook wrote of the artifact */
 } CompileRun;
 
 /* Does row `r`, taken on a one-pass run, end it? */
@@ -3046,7 +3047,7 @@ __attribute__((noreturn)) static void ir_refuse(Ctx *cx)
 static int compile_driver(const char *pattern, const pcrec_options *opt,
                           pcrec_output *out, pcrec_error *err, char **ir_out,
                           const RxtDefs *defs, PcrecComposeFn compose,
-                          PcrecFactsHook facts_hook, void *facts_ud,
+                          PcrecFactsHook facts_hook,
                           const PcrecEmitIn *emit_in, int *describe_ncap,
                           CompileRun *this_run)
 {
@@ -4995,12 +4996,14 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                            "the emitted text (the prefix placeholder's lead)");
         if (facts_hook) {
             /* The listing names stamps at the caller's prefix, so the hook
-             * reads a view whose `prefix` is the real one; `defo` itself
-             * keeps the placeholder for any later attempt. */
+             * reads a view whose `prefix` is the real one; what follows reads
+             * the placeholder again, by which the decisions are recorded. */
             hopt = defo;
             hopt.prefix = user_prefix;
             cx.opt = &hopt;
-            facts_hook(&cx, facts_ud);
+            pcrec_listing_free(&this_run->listing);
+            facts_hook(&cx, &this_run->listing);
+            cx.opt = &defo;
         }
         /* [COMPOUND] A PART's FACTS (compound.md §B.4's A4/A5, the
          * controller's call-site rows and pad): a declared projection of this
@@ -5112,14 +5115,27 @@ static bool tune_return_applies(const CompileRun *run, const pcrec_options *opt,
            !(emit_in && emit_in->part_role);
 }
 
-/* Prints what the run has said of its artifact, once; a part's goes to the
- * enclosing run, which may throw the part away. */
-static void run_say(CompileRun *run, const PcrecEmitIn *in)
+void pcrec_listing_free(PcrecListing *l)
+{
+    for (int i = 0; i < PCREC_LISTING_SECTIONS; i++) pcrec_sb_free(&l->sec[i]);
+}
+
+/* Hands on what goes with the run's artifact, once: prints what the run has
+ * said of it (a part's goes to the enclosing run, which may throw the part
+ * away), and appends the listing's rows to `listing` (NULL: nobody wants them,
+ * or the compile was refused). */
+static void run_deliver(CompileRun *run, const PcrecEmitIn *in, PcrecListing *listing)
 {
     if (run->says && in && in->says) says_add(in->says, "%s", run->says);
     else if (run->says) fputs(run->says, stderr);
     free(run->says);
     run->says = NULL;
+    for (int i = 0; listing && i < PCREC_LISTING_SECTIONS; i++) {
+        /* only a section the hook wrote: a splice of nothing allocates */
+        const StrBuf *sec = &run->listing.sec[i];
+        if (sec->p || sec->oom) pcrec_sb_splice(&listing->sec[i], sec);
+    }
+    pcrec_listing_free(&run->listing);
 }
 
 /* Compiles a pattern at the caller's `--tune` position and, where that is
@@ -5141,49 +5157,57 @@ static void run_say(CompileRun *run, const PcrecEmitIn *in)
  * (`RUN_ONE_PASS_OVER`), or it shipped without its match-here machine and its
  * artifact is HELD: a match-here that was one attempt must not become one
  * that grows with the text, so the held artifact ships only where today's
- * match-here is a search too. Where today's compile is refused the refusal
- * stands. An artifact with a listing beside it is not held, since the listing
- * is written once, and a compound's part is not: its run ends. */
+ * match-here is a search too. What a run says of its artifact and the rows a
+ * listing hook wrote of it are held with it. Where today's compile is refused
+ * the refusal stands. A compound's part is not held, its run ends; nor is an
+ * artifact beside the VM's program listing (`ir_out`), which a held one, a DFA,
+ * never has. */
 static int compile_fitted(const char *pattern, const pcrec_options *opt,
                           pcrec_output *out, pcrec_error *err, char **ir_out,
                           const RxtDefs *defs, PcrecComposeFn compose,
-                          PcrecFactsHook facts_hook, void *facts_ud,
+                          PcrecFactsHook facts_hook, PcrecListing *facts_out,
                           const PcrecEmitIn *emit_in, int *describe_ncap)
 {
     CompileRun run = { .end = RUN_REFUSED,
                        .one_pass_denied = emit_in && emit_in->one_pass_denied,
-                       .may_hold = out && !ir_out && !facts_hook &&
-                                   !(emit_in && emit_in->part_role) };
+                       .may_hold = out && !ir_out && !(emit_in && emit_in->part_role),
+                       .listing = { .ud = facts_out ? facts_out->ud : NULL } };
     int rc = compile_driver(pattern, opt, out, err, ir_out, defs, compose,
-                            facts_hook, facts_ud, emit_in, describe_ncap, &run);
+                            facts_hook, emit_in, describe_ncap, &run);
     const bool holds = rc == 0 && run.lost_match_here;
     if (holds || (rc != 0 && run.end == RUN_ONE_PASS_OVER)) {
-        /* what a run says stays with its artifact */
+        /* what a run says, and its listing, stay with its artifact */
         pcrec_output held = { 0 };
         char *held_says = run.says;
+        PcrecListing held_listing = run.listing;
         run.says = NULL;
+        run.listing = (PcrecListing){ .ud = held_listing.ud };
         if (holds) held = *out;
         run.notes_said = run.one_pass_denied = true;
         rc = compile_driver(pattern, opt, out, err, ir_out, defs, compose,
-                            facts_hook, facts_ud, emit_in, describe_ncap, &run);
+                            facts_hook, emit_in, describe_ncap, &run);
         if (holds) {
             const bool ships = rc == 0 && run.match_here_searches;
             one_pass_say(emit_in, "held", ships ? "ships" : "dropped");
             pcrec_output_free(ships ? out : &held);
             if (ships) {
                 char *dropped = run.says;
+                PcrecListing dropped_listing = run.listing;
                 *out = held;
                 run.says = held_says;
                 held_says = dropped;
+                run.listing = held_listing;
+                held_listing = dropped_listing;
             }
         }
         free(held_says);
+        pcrec_listing_free(&held_listing);
     }
     pcrec_options other;
     pcrec_default_options(&other);
     if (opt) other = *opt;
     if (rc == 0 || !tune_return_applies(&run, &other, emit_in)) {
-        run_say(&run, emit_in);
+        run_deliver(&run, emit_in, rc == 0 ? facts_out : NULL);
         return rc;
     }
 
@@ -5195,10 +5219,10 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
         if (TUNE_RETURN[i] == run.asked) continue;
         other.tune = TUNE_RETURN[i];
         rc = compile_driver(pattern, &other, out, err, ir_out, defs, compose,
-                            facts_hook, facts_ud, emit_in, describe_ncap, &run);
+                            facts_hook, emit_in, describe_ncap, &run);
         if (rc == 0 || run.end == RUN_BROKEN) break;
     }
-    run_say(&run, emit_in);
+    run_deliver(&run, emit_in, rc == 0 ? facts_out : NULL);
     if (rc == 0)
         fprintf(stderr,
                 "pcrec: note: the artifact is over a size limit at --tune=%s; "
@@ -5264,11 +5288,11 @@ int pcrec_compile_in(const char *pattern, const pcrec_options *opt,
 int pcrec_compile_driver(const char *pattern, const pcrec_options *opt,
                          pcrec_output *out, pcrec_error *err, char **ir_out,
                          const RxtDefs *defs, PcrecComposeFn compose,
-                         PcrecFactsHook facts_hook, void *facts_ud,
+                         PcrecFactsHook facts_hook, PcrecListing *facts_out,
                          const PcrecEmitIn *emit_in)
 {
     return compile_fitted(pattern, opt, out, err, ir_out, defs, compose,
-                          facts_hook, facts_ud, emit_in, NULL);
+                          facts_hook, facts_out, emit_in, NULL);
 }
 
 /* DD-8's listing entry. It runs a REAL compile and throws the C away, because

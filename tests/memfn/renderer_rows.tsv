@@ -6,7 +6,7 @@
 # frame row is T-FRAME's (window.c Table E: E-find, E-stmt the composer's PF
 # block), the method row T-FIND's (finder.c `fd_rows[]`), the renderer row
 # the frame's (docs/trace_format.md "FDROUTE"):
-#   E-find  window.c `ren_search` (B-pair, B-memchr, B-walk, B-hors) and the
+#   E-find  window.c `ren_search` (B-pair, B-memchr, B-walk-table, B-walk, B-hors) and the
 #           FUSED row `ren_fused` (B-fn, rendering the whole triple)
 #   E-stmt  window.c `ren_search`'s E-stmt rows (their own id; each names the composer's arm)
 # HAND-MAINTAINED, and written from the renderer tables, not from the trace.
@@ -38,6 +38,7 @@ D-hors	B-hors	E-find	-	..	NO
 D1	B-memchr	E-find	-	#	NO
 D1c	B-memchr	E-find	-	-	NO
 D1w	B-walk	E-find	-	-	NO
+R7w	B-walk-table	E-find	-	[A-Za-z0-9]	NO
 R7w	B-walk	E-find	-	(*UCP)\d{4}	NO
 PAIR	B-fn	E-find	-	(?:(?i:abs)|(?i:ab)S)	YES
 PAIR	B-pair	E-find	-	(?:(?!a)z|w)	NO

@@ -74,6 +74,7 @@ static const LimitRead limit_reads[PCREC_LIMID_N_] = {
     READ_FIXED(PCREC_MAX_DFA_STATES_TABLE),
     READ_FIXED(PCREC_ANCHORED_MAX_STATES),
     READ_FIXED(PCREC_MAX_TABLE_ENTRIES),
+    READ_FIXED(PCREC_MAX_ONE_PASS_WORK),
 /* one raise row per raise_only.def row, pasted HERE (not through a helper
  * macro): a FLAG_D row's name is itself a macro, which a second expansion
  * level would replace before the paste */

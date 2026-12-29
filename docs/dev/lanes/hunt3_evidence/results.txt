@@ -1,0 +1,118 @@
+run patterns at-O2 at-O3 answers on-a-matching-text find-alls WRONG ERROR SIGNAL giveup too-big processes
+b1 6525 1139 0 6850845 413405 6843934 0 0 0 87 194 10
+b2 3761 550 0 3492744 236947 3486958 0 0 0 96 276 10
+b3 1137 292 0 1218768 72982 1218033 0 0 0 21 214 10
+n1 1249 1249 0 1913826 69743 1910517 0 0 0 21 83 10
+n2 1928 1928 0 1441251 250613 1440902 0 0 0 0 514 10
+n3 1349 1349 0 1309006 130407 1308939 0 0 0 0 548 10
+n4 1310 1310 0 1875250 90163 1874208 0 0 0 0 280 10
+n5 1587 1587 0 2051829 58594 2051299 0 0 0 7 274 10
+n6 248 248 0 276694 18099 276614 0 0 0 2 1235 10
+n7 1348 1348 0 2190904 89092 2189899 0 0 0 12 131 10
+n8 325 325 0 290160 29418 290160 0 0 0 0 919 10
+n9 1463 1463 0 1697835 99981 1696495 0 0 0 41 212 10
+n10 3489 658 0 3836690 205982 3836007 0 0 0 89 65 10
+n11 2902 580 0 3398756 168689 3398756 0 0 0 104 237 10
+n12 3299 540 0 3919599 204313 3918245 0 0 0 55 99 10
+c1 5525 991 0 4234506 382077 4232739 0 0 0 71 87 10
+s1 5524 1067 0 7221720 355993 7209122 0 0 0 93 188 10
+s2 5910 1124 0 7841161 376488 7831169 5 0 1 144 142 10
+o1 1608 0 1608 1686510 102983 1685050 0 0 0 21 30 10
+i2 1446 271 0 1590787 89892 1589376 0 0 0 23 353 10
+i3 3917 589 0 3685689 248075 3680026 0 0 0 58 256 10
+y1 2418 2418 0 2703296 148034 2702459 0 0 0 15 45 10
+y2 2828 2828 0 2808145 153475 2807835 0 0 0 69 54 10
+y3 2509 2509 0 2718279 132650 2717510 0 0 0 103 106 10
+y4 1833 1833 0 1691377 122742 1674605 0 0 0 51 47 10
+y5 2640 2640 0 2626327 178543 2624989 0 0 0 59 68 10
+r1 7798 1355 0 8160331 503170 8151351 0 0 0 115 207 10
+r2 7454 1240 0 7811917 476285 7803197 0 0 0 118 216 10
+h3 1087 1087 0 1456915 47345 1456820 0 0 0 0 0 10
+h4 1087 0 0 1456915 47345 1456820 0 0 0 0 0 10
+h5 1087 1087 0 1739647 47345 1739526 0 0 0 0 0 10
+q1 8000 0 0 8488816 378038 8488816 0 0 0 27 0 10
+x1 8705 8705 0 9322912 750428 9322149 0 0 0 23 0 10
+x2 8685 0 0 9345818 750914 9344926 0 0 0 44 0 10
+x3 8676 8676 0 9287398 751227 9286362 0 0 0 14 0 10
+x4 8691 0 0 9317177 754147 9316139 0 0 0 42 0 10
+x5 8685 8685 0 9308365 754494 9307449 0 0 0 18 0 10
+x6 8703 0 0 9393589 755367 9392530 0 0 0 44 0 10
+u1 4009 0 0 4713547 339783 4712199 0 0 0 32 0 10
+x12 4766 0 0 5591573 407038 5590306 0 0 0 54 0 10
+x13 4773 4773 0 5625514 414824 5624487 0 0 0 62 0 10
+k1 4333 4333 0 8649160 34135 8649160 0 0 0 0 0 10
+k2 2765 0 0 2982330 288647 2982330 0 0 0 0 0 10
+ALL 167382 70777 1608 187223878 11929912 187120413 5 0 1 1835 7080 430
+
+give-ups by code: {'GIVEUP-2': 1748, 'GIVEUP-3': 15, 'GIVEUP-4': 72}
+
+patterns whose C the set changed:
+auto 168299; m:no-fd-d1 16724; m:no-fd-pres-pick 3209; m:no-lone-byte 279; m:no-pair-price 18; m:no-precheck-assign-byte 4641; m:no-pres-ctx 0; m:no-pres-set-lead 186; m:no-run-verify-wide 4624; m:no-span-loop 0; m:no-text-first 587; m:no-window-search 8078; m:no-window-search,no-offset-skip 2405; m:no-window-skip 449; no-anchored-dfa 53708; no-cls-fold 4395; no-cls-kit 8388; no-ctx-node 29997; no-end-window 6739; no-landmark-ctx 1667; no-landmark-walk 821; no-long-look 23170; no-min-width 18547; no-offset-skip 8949; no-prefilter 1395; no-req-byte 83572; no-req-handoff 23493; no-req-run 26266; no-req-run-fold 3888; no-rev-end 21525; no-rev-end-onewalk 16482; no-rev-floor 8450; no-run-prefilter 664; no-scan-edge 22008; no-start-landing 4898; no-start-pinned 7568; no-start-set 4673; no-start-width 8129; no-view-edge 3368; nocap 24677; nocap,dfa 0; nocap,dfa,no-rev-end,no-landmark-walk 2055; nocap,m:no-window-search 426; nocap,no-landmark-walk,no-req-byte 44272; nocap,no-req-handoff,no-offset-skip,no-start-set 13684; nocap,one-pass-caret,no-landmark-walk 2496; nocap,prefilter 6368; nocap,simd 2996; nocap,simd,m:no-vrun-w16+no-vrun-w32 89; one-pass-caret 13694; prefilter 31148; prefilter,collapse 17145; prefilter,no-hyb-reseed 29961; prefilter,no-offset-skip 2193; prefilter,no-req-byte 27991; prefilter,no-req-handoff 8288; prefilter,no-start-set 115; run-tie-left 10169; simd 12521; simd,m:no-window-search 774; tune=-2 80703; tune=2 792; vm 138742; vm,no-end-window 13401; vm,no-length-prune 41130; vm,no-req-byte 100274; vm,no-req-handoff 42516; vm,no-start-set 83645; vm,no-start-set,no-req-byte,no-vm-anchor-bound,no-end-window,no-length-prune,no-prefilter 74342; vm,no-vm-anchor-bound 8246; vm,simd 10283; vm-free-search 1586
+
+stamps:
+DFA_PREFILTER "byte-class" 97498; DFA_PREFILTER "byte-class-bounded" 66942; DFA_PREFILTER "compound" 21667; DFA_PREFILTER "first-class-bounded" 4065; DFA_PREFILTER "first-memchr-bounded" 2564; DFA_PREFILTER "handoff" 101924; DFA_PREFILTER "memchr" 94178; DFA_PREFILTER "memchr-bounded" 55112; DFA_PREFILTER "none" 768084; DFA_PREFILTER "offset-set" 66281; DFA_PREFILTER "offset-set-bounded" 42330; DFA_PREFILTER "run-pinned" 4883; DFA_PREFILTER "run-pinned-bounded" 3888; DFA_SCAN "attempt" 214922; DFA_SCAN "char-step" 11663; DFA_SCAN "compound" 21667; DFA_SCAN "cover" 64387; DFA_SCAN "empty" 111342; DFA_SCAN "landmark-walk" 7401; DFA_SCAN "rev-end" 197874; DFA_SCAN "unanchored" 700160; DFA_START "attempt-start" 390651; DFA_START "compound" 21667; DFA_START "end-minus-width" 94103; DFA_START "landing" 35792; DFA_START "pinned" 71823; DFA_START "reverse-pass" 715380; ENGINE "dfa" 908023; ENGINE "vm" 1166700; REQ_HANDOFF "compound" 21667; REQ_HANDOFF "none" 1707914; REQ_HANDOFF "unbounded" 37592; REQ_WHY "compound" 21667; REQ_WHY "dominated" 309698; REQ_WHY "emitted" 613259; REQ_WHY "none" 1101150; REQ_WHY "one-attempt" 22906; REQ_WHY "untestable" 6043; VM_PREFILTER "hybrid" 421393; VM_PREFILTER "none" 745307; VM_RESEED "adaptive" 62903; VM_RESEED "adaptive-dense" 69877; VM_RESEED "anchored" 7233; VM_RESEED "clamped" 178555; VM_RESEED "exact" 72864; VM_RESEED "fixed" 29961; VM_SEARCH "dfa" 1527; VM_SEARCH "vm" 1165173; VM_START "anchored" 25615; VM_START "gstart" 13949; VM_START "unanchored" 1127136; VM_START_SCAN "compound" 21667; VM_START_SCAN "first-class" 259054; VM_START_SCAN "none" 1794002
+
+planted mistakes, mixed run (one process, 170 s each):
+plant 0 patterns-wrong 0 lines 0 other 0 giveup 8 DONE seed=5000 O0 tried=357 patterns=340 dropped=6 toobig=12 answers=361837 iterations=361 
+plant 1 patterns-wrong 0 lines 0 other 0 giveup 0 DONE seed=5001 O0 tried=401 patterns=378 dropped=5 toobig=6 answers=385306 iterations=3851 
+plant 2 patterns-wrong 20 lines 90 other 0 giveup 7 DONE seed=5002 O0 tried=323 patterns=310 dropped=3 toobig=14 answers=318684 iterations=317 
+plant 3 patterns-wrong 8 lines 27 other 0 giveup 3 DONE seed=5003 O0 tried=356 patterns=346 dropped=3 toobig=5 answers=365293 iterations=3648 
+plant 4 patterns-wrong 0 lines 0 other 6 giveup 3 DONE seed=5004 O0 tried=304 patterns=293 dropped=6 toobig=25 answers=308888 iterations=308 
+plant 5 patterns-wrong 2 lines 9 other 0 giveup 25 DONE seed=5005 O0 tried=376 patterns=364 dropped=3 toobig=1 answers=369788 iterations=3694 
+plant 6 patterns-wrong 59 lines 153 other 1 giveup 0 DONE seed=5006 O0 tried=337 patterns=326 dropped=0 toobig=15 answers=341894 iterations=340 
+plant 7 patterns-wrong 33 lines 93 other 0 giveup 7 DONE seed=5007 O0 tried=292 patterns=280 dropped=0 toobig=13 answers=292486 iterations=292 
+plant 8 patterns-wrong 13 lines 76 other 0 giveup 12 DONE seed=5008 O0 tried=311 patterns=298 dropped=3 toobig=2 answers=316069 iterations=3158 
+plant 9 patterns-wrong 115 lines 326 other 0 giveup 2 DONE seed=5009 O0 tried=373 patterns=360 dropped=3 toobig=5 answers=354700 iterations=3539 
+plant 10 patterns-wrong 0 lines 0 other 0 giveup 10 DONE seed=5010 O0 tried=303 patterns=290 dropped=3 toobig=3 answers=305085 iterations=3049 
+plant 11 patterns-wrong 11 lines 33 other 0 giveup 1 DONE seed=5011 O0 tried=375 patterns=356 dropped=3 toobig=15 answers=364060 iterations=363 
+plant 12 patterns-wrong 0 lines 0 other 0 giveup 9 DONE seed=5012 O0 tried=390 patterns=370 dropped=4 toobig=5 answers=390137 iterations=3901 
+plant 13 patterns-wrong 1 lines 3 other 0 giveup 0 DONE seed=5013 O0 tried=288 patterns=275 dropped=3 toobig=20 answers=286640 iterations=286 
+plant 14 patterns-wrong 0 lines 0 other 0 giveup 9 DONE seed=5014 O0 tried=325 patterns=310 dropped=2 toobig=8 answers=328297 iterations=3278 
+plant 15 patterns-wrong 41 lines 153 other 84 giveup 9 DONE seed=5015 O0 tried=258 patterns=230 dropped=2 toobig=11 answers=213204 iterations=212 
+plant 16 patterns-wrong 0 lines 0 other 0 giveup 16 DONE seed=5016 O0 tried=323 patterns=310 dropped=2 toobig=12 answers=330879 iterations=330 
+plant 17 patterns-wrong 0 lines 0 other 0 giveup 11 DONE seed=5017 O0 tried=362 patterns=350 dropped=5 toobig=12 answers=374581 iterations=373 
+plant 18 patterns-wrong 174 lines 1472 other 0 giveup 8 DONE seed=5018 O0 tried=348 patterns=338 dropped=2 toobig=3 answers=234021 iterations=2321 
+plant 19 patterns-wrong 46 lines 288 other 2 giveup 4 DONE seed=5019 O0 tried=345 patterns=333 dropped=0 toobig=7 answers=313869 iterations=3135 
+plant 20 patterns-wrong 87 lines 580 other 0 giveup 1 DONE seed=5020 O0 tried=376 patterns=360 dropped=3 toobig=7 answers=322903 iterations=3213 
+plant 21 patterns-wrong 42 lines 301 other 0 giveup 4 DONE seed=5021 O0 tried=325 patterns=310 dropped=4 toobig=28 answers=283433 iterations=283 
+plant 22 patterns-wrong 13 lines 19 other 0 giveup 0 DONE seed=5022 O0 tried=343 patterns=330 dropped=2 toobig=6 answers=336097 iterations=3355 
+plant 23 patterns-wrong 8 lines 14 other 0 giveup 7 DONE seed=5023 O0 tried=384 patterns=363 dropped=1 toobig=18 answers=385855 iterations=385 
+plant 24 patterns-wrong 2 lines 3 other 0 giveup 4 DONE seed=5024 O0 tried=413 patterns=390 dropped=5 toobig=14 answers=403316 iterations=402 
+
+planted mistakes, only patterns the rule's switch changes (one process, 240 s each):
+plant 0 only no-offset-skip: patterns-wrong 0 lines 0 internal 0 tried=210 patterns=210
+plant 1 only no-offset-skip: patterns-wrong 0 lines 0 internal 0 tried=287 patterns=287
+plant 4 only no-req-handoff: patterns-wrong 0 lines 0 internal 54 tried=314 patterns=314
+plant 5 only no-offset-skip: patterns-wrong 32 lines 198 internal 0 tried=310 patterns=310
+plant 10 only no-start-pinned: patterns-wrong 6 lines 18 internal 0 tried=286 patterns=286
+plant 12 only no-start-landing: patterns-wrong 1 lines 1 internal 0 tried=178 patterns=178
+plant 13 only no-landmark-walk: patterns-wrong 11 lines 24 internal 0 tried=91 patterns=91
+plant 14 only vm,no-vm-anchor-bound: patterns-wrong 0 lines 0 internal 2 tried=546 patterns=541
+plant 24 only no-rev-end-onewalk: patterns-wrong 60 lines 161 internal 0 tried=460 patterns=460
+
+planted mistakes, hand patterns (patterns wrong / wrong lines / internal errors):
+plant 0: 0 / 0 / 0
+plant 1: 1 / 9 / 0
+plant 4: 0 / 0 / 180
+plant 10: 4 / 14 / 0
+plant 12: 2 / 2 / 0
+plant 14: 2 / 6 / 102
+plant 16: 0 / 0 / 0
+plant 17: 297 / 2101 / 0
+
+planted mistakes, aimed families: plant 1 on gen_small.py back 1 5000: 129 patterns wrong of 4333; plant 12 on gen_small.py one 1 4000: 472 of 2765
+
+after K277: today's build on the aimed family (the 413 WRONG lines are K277, 83 patterns)
+run patterns at-O2 at-O3 answers on-a-matching-text find-alls WRONG ERROR SIGNAL giveup too-big processes
+e1 6460 0 0 11071934 474207 11071612 413 0 0 0 0 10
+
+the scratch copy with k277_cause.diff; e1f is the same patterns as e1
+void and not counted: z1 (stopped by the 20-minute limit, output lost), z5 (stopped by me), z6 and z7 (overlapped in the same work folders)
+run patterns at-O2 at-O3 answers on-a-matching-text find-alls WRONG ERROR SIGNAL giveup too-big processes
+z2 5059 1737 0 5694761 311722 5692944 0 0 0 54 141 10
+z3 4197 1604 0 4493339 224769 4491656 0 0 0 167 161 10
+z4 5829 1103 0 6073891 373490 6062689 0 0 0 151 153 10
+z8 5000 0 0 8562710 365656 8562710 0 0 0 0 0 10
+z9 1000 1000 0 1734200 72492 1734200 0 0 0 0 0 10
+e1f 6460 0 0 11100570 474207 11100570 0 0 0 0 0 10
+ALL 27545 5444 0 37659471 1822336 37644769 0 0 0 372 455 60

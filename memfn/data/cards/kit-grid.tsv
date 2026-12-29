@@ -154,6 +154,19 @@
 # behind the OFF switch until the pcrec-bench verdict on the Mac (D144 add. 4, D147 add. 8.1: Mac readings are
 # verdict-grade for NEON V's own cells only, with the core-class record, E-core runs refused).
 #
+# `ver 10` is R-62's card `walk_table` (docs/design/memfn/walk_table.md "What says so";
+# D176, lane r62build): B-walk-table's text against B-walk's, whole-artifact cells. The method is the loopmend
+# bundle as it stands (docs/dev/lanes/loopmend_evidence/bundle: run.sh, drv.c;
+# arms.py writes the timed text, which the kit's equals byte for byte on the bundle's 170 patterns): one
+# program per pattern with K (today's walk), R (the row's text) and K2 (K again, the null); dims `form`
+# (K or R), `pat`, `text` (prose, log, source, records, none, late, dense, near, freq, short, cold) and
+# `compiler`; unit the ratio of R's median to K's (cycles a byte on Linux, ns on the Mac; a call for short
+# and cold); 35 launches (a new process each, the order rotating), 5 samples of at least 1 ms each, A/A K2.
+# THE RULE is docs/dev/lanes/loopmend_rule.md, frozen before any timing, amendment 1
+# (35 rounds). MEASURED: Zen 4 gcc 15.2 and clang 21 (job 291, 2026-12-27, LAND AT 6) and the Mac's gcc-16
+# and clang (loopmend-mac, no veto); no measurement set holds it: the row reads a constant
+# (window_ren.c WF_WALK_TABLE_CMPS), not a priced quantity. `deps` `-`.
+#
 # Divergence recorded (fdb1_report.md F-B1-6): r17b_prime.md §5.2's card table
 # lists `gstar` with dims form;kind;shape, while §1.3's reader R5 reads
 # `kit.gstar.<liner>.<kind>` (two tokens). The card follows the READER; a
@@ -185,3 +198,4 @@ kit	span_size	7	form;pat;layer	bytes	cards.py C4 k 32,500,1000,4095 hex|a compil
 kit	span_engine	7	form;pat;regime	ratio	cards.py C5 C1-C3 patterns engine route 1MiB	-	5	1	aa-cell	-	-	-
 kit	span_vector	8	form;pat;regime;layer	ratio	cards.py C6 (+C6c clang off) V|H64|H64.b real3 w32 k16,31 w4095 k32,1000 scan k24,64 1MiB	-	5	1	aa-cell	-	-	kit:form.span-vector
 kit	span_vector_neon	9	form;pat;regime;layer	ratio	cards.py C6-N (NEON V; V-N|H64|H64.b|V-body) real3 w32 k16,31,17 w4095 k32,1000 scan k24,64 + F2-N DIFFERS w4095 1MiB	-	5	1	aa-cell	-	-	kit:form.span-vector-q16
+kit	walk_table	10	form;pat;text;compiler	ratio	loopmend bundle (docs/dev/lanes/loopmend_evidence/bundle): K B-walk, R B-walk-table, K2 K again; 150 patterns, 30 at each of 3 4 5 6 7+ written compares, 20 controls; texts prose log source records none late dense near freq short cold	-	35	5	twin-K2	-	-	-

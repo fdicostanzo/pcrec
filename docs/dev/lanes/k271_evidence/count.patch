@@ -1,0 +1,64 @@
+--- a/src/ir/dfa.c
++++ b/src/ir/dfa.c
+@@ -107,6 +107,7 @@
+  * ncls-wide instead of 256-wide. All scratch memory is arena-owned so
+  * pcrec_ctx_fail/longjmp cannot leak (R1 R-3a). */
+ 
++long long g_w[4];/*walk,step,states,mk*/
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -3114,7 +3115,7 @@
+          * the thread walks on */
+         if (pid != 0 && sd.up_abs) pid = pay_end(sc->pr, pid);
+         if (pid < 0) continue;
+-        clo_walk(&cl, pre[i], pid, &sc->walked, prod);
++        {long long w0=sc->walked; clo_walk(&cl, pre[i], pid, &sc->walked, prod); g_w[0]+=sc->walked-w0;}
+     }
+     vb->list = cl.out;
+     *nout = cl.nout;
+@@ -3331,7 +3332,7 @@
+     const int ncell = d->ncls + (d->island ? d->nchr : 0);
+     s->tr = pcrec_arena_alloc(&cx->arena, (size_t)ncell * sizeof(int));
+     for (int c = 0; c < ncell; c++) s->tr[c] = -2; /* unfilled */
+-    d->tab[i] = d->n;
++    d->tab[i] = d->n; g_w[2]++;
+     return d->n++;
+ }
+ 
+@@ -4458,7 +4459,7 @@
+             if (step_charged)
+                 subset_charge(cx, d, d->st[si].up[cu].nlist > 0
+                                      ? d->st[si].up[cu].nlist : 1);
+-            int g;
++            int g; g_w[1]+=d->st[si].up[cu].nlist; g_w[3]++;
+             int npre = bk->step(cx, nfa, &sc, &d->st[si], cu, b, &ps, &g);
+             /* [M6.2 wave D] `gst_ok` is FALSE at every successor and there is
+              * no case to consider: one transition means one byte consumed,
+--- a/src/opt/dfamemo.c
++++ b/src/opt/dfamemo.c
+@@ -47,6 +47,7 @@
+  * shape a fresh build leaves: `st` on the heap (job_cleanup frees it), every
+  * per-state array in the attempt's arena, and no `tab` — the interning hash is
+  * dead once construction ends (only `intern` reads it). */
++extern long long g_w[4];
+ #include <limits.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -230,7 +231,7 @@
+ {
+     if (!trace_on() || !cx->build_site) return;
+     fprintf(stderr, "DFABUILD\tsite=%s\trefused\tacells=%lld\n", cx->build_site,
+-            cx->look_cells);
++            cx->look_cells); fprintf(stderr,"CUM\t%s-refused\t%lld\t%lld\t%lld\t%lld\n",cx->build_site,g_w[0],g_w[1],g_w[2],g_w[3]);
+ }
+ 
+ /* [CHECKERS] U3 step 3 the trace's per-attempt lines, printed by the
+@@ -275,6 +276,7 @@
+             d->ncls + (d->island ? d->nchr : 0), (int)site->optional,
+             cx->look_cells, d->walked, d->links,
+             hit ? "memo=hit" : d->overflowed ? "overflowed" : "built");
++ fprintf(stderr,"CUM\t%s\t%lld\t%lld\t%lld\t%lld\n",site->name,g_w[0],g_w[1],g_w[2],g_w[3]);
+ }
+ 
+ /* [CHECKERS] U2d the RESOLVE states of a just-built machine (before

@@ -34,6 +34,9 @@ Hand-written, append-only by version (a committed row never changes):
   V-body, `--memfn=no-span-vector-q16`) at `-fmemfn-simd=armv8-a` on the Mac, under the committed rule
   `../../tests/span_forms/c6n_rule.md`, UNMEASURED (cards.py's Darwin timing path is built, unit N4, never run; the
   P-core spin reference is an `UNMEASURED DEFAULT:` the timing run replaces); dep `kit:form.span-vector-q16`.
+  `kit-grid@10` (R-62, lane r62build): `walk_table`, B-walk-table against B-walk, whole-artifact cells by the
+  loopmend bundle under the frozen rule `docs/dev/lanes/loopmend_rule.md`; MEASURED (Zen 4
+  gcc and clang, the Mac's gcc-16 and clang: LAND AT 6), no set holds it (the row reads a constant); deps `-`.
 - `kit-synthetic.tsv` — `kit-synthetic@1` and `@2`: the cards of the synthetic sets
   (@1 is untouched; `kit-synthetic@2` = @1 plus `beta` for the sets' unit row, lane
   setdig: the loader refused sets without a unit row),

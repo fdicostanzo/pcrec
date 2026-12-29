@@ -9,5 +9,5 @@ SAB_COUNT=1
 SAB_BEFORE='    return compile_fitted(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
                           in, NULL);'
 SAB_AFTER='    CompileRun one = { .notes_said = false, .end = RUN_REFUSED };   /* SABOTAGE S5381 */
-    return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
+    return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL,
                           in, NULL, &one);'

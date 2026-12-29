@@ -1,0 +1,162 @@
+#### n115 clang, near (whole text list first)
+text near | misses a unit, median [min max] over launches | ns over K, median | instructions, taken jumps
+ pad   0  K 0.0000 [0.0000 0.0000] x1.000  K2 0.0000 [0.0000 0.0000] x0.998  R 0.0128 [0.0000 0.0580] x1.121
+ pad  16  K 0.0000 [0.0000 0.0002] x1.000  K2 0.0000 [0.0000 0.0000] x1.000  R 0.0000 [0.0000 0.0000] x0.977
+ pad  32  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0000] x1.000  R 0.0003 [0.0000 0.0004] x0.907
+ pad  48  K 0.0000 [0.0000 0.0000] x1.000  K2 0.0000 [0.0000 0.0000] x0.959  R 0.0000 [0.0000 0.0440] x0.873
+ pad  64  K 0.0000 [0.0000 0.0000] x1.000  K2 0.0000 [0.0000 0.0001] x1.000  R 0.0005 [0.0000 0.0279] x1.142
+ pad  80  K 0.0000 [0.0000 0.0000] x1.000  K2 0.0000 [0.0000 0.0001] x1.000  R 0.0000 [0.0000 0.0000] x0.979
+ pad  96  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x1.000  R 0.0001 [0.0000 0.0004] x0.911
+ pad 112  K 0.0000 [0.0000 0.0000] x1.000  K2 0.0000 [0.0000 0.0001] x0.962  R 0.0003 [0.0000 0.0439] x0.837
+ all  K  misses 0.0000  ns/K median 1.000 q05 1.000 q95 1.000  ns 1.0928  instr 25.40  taken 2.86
+ all  K2 misses 0.0000  ns/K median 1.000 q05 0.832 q95 1.117  ns 1.0918  instr 25.40  taken 2.86
+ all  R  misses 0.0000  ns/K median 0.967 q05 0.758 q95 1.240  ns 1.0514  instr 21.29  taken 2.86
+flagged lines 0 | answers differ on []
+near     K   at  0 mod 64  few     n  20  cycles 5.22 [5.22 5.85]  misses 0.0000
+near     K   at 16 mod 64  few     n  20  cycles 5.76 [5.76 5.77]  misses 0.0000
+near     K   at 32 mod 64  few     n  20  cycles 5.99 [5.95 6.00]  misses 0.0000
+near     K   at 48 mod 64  few     n  20  cycles 5.51 [4.87 5.51]  misses 0.0000
+near     K2  at  0 mod 64  few     n  20  cycles 5.22 [4.88 5.84]  misses 0.0000
+near     K2  at 16 mod 64  few     n  20  cycles 5.76 [5.39 5.77]  misses 0.0000
+near     K2  at 32 mod 64  few     n  20  cycles 5.99 [5.98 6.00]  misses 0.0000
+near     K2  at 48 mod 64  few     n  20  cycles 5.30 [4.53 5.51]  misses 0.0000
+near     R   at  0 mod 64  few     n  11  cycles 5.86 [4.87 5.86]  misses 0.0000
+near     R   at  0 mod 64  MISSING n   9  cycles 6.56 [6.36 6.61]  misses 0.0269
+near     R   at 16 mod 64  few     n  20  cycles 5.63 [5.63 5.63]  misses 0.0000
+near     R   at 32 mod 64  few     n  20  cycles 5.43 [5.43 5.43]  misses 0.0002
+near     R   at 48 mod 64  few     n  15  cycles 4.63 [3.59 4.64]  misses 0.0000
+near     R   at 48 mod 64  MISSING n   5  cycles 5.91 [3.77 5.92]  misses 0.0438
+#### n115 clang, nearlow (whole text list first)
+text nearlow | misses a unit, median [min max] over launches | ns over K, median | instructions, taken jumps
+ pad   0  K 0.0003 [0.0000 0.0009] x1.000  K2 0.0003 [0.0001 0.0005] x0.996  R 0.0001 [0.0001 0.0001] x1.188
+ pad  16  K 0.0002 [0.0000 0.0016] x1.000  K2 0.0002 [0.0000 0.0011] x1.000  R 0.0001 [0.0001 0.0001] x0.916
+ pad  32  K 0.0002 [0.0000 0.0007] x1.000  K2 0.0003 [0.0001 0.0009] x1.003  R 0.0001 [0.0001 0.0001] x0.877
+ pad  48  K 0.0003 [0.0000 0.0009] x1.000  K2 0.0004 [0.0003 0.0015] x1.000  R 0.0001 [0.0001 0.0001] x0.695
+ pad  64  K 0.0001 [0.0000 0.0003] x1.000  K2 0.0003 [0.0001 0.0005] x1.001  R 0.0001 [0.0001 0.0001] x1.192
+ pad  80  K 0.0001 [0.0000 0.0011] x1.000  K2 0.0001 [0.0000 0.0008] x1.000  R 0.0001 [0.0001 0.0001] x0.917
+ pad  96  K 0.0003 [0.0001 0.0008] x1.000  K2 0.0002 [0.0000 0.0006] x1.002  R 0.0001 [0.0001 0.0001] x0.878
+ pad 112  K 0.0003 [0.0001 0.0010] x1.000  K2 0.0004 [0.0001 0.0008] x1.001  R 0.0001 [0.0001 0.0001] x0.856
+ all  K  misses 0.0003  ns/K median 1.000 q05 1.000 q95 1.000  ns 1.0472  instr 25.12  taken 3.00
+ all  K2 misses 0.0003  ns/K median 1.000 q05 0.925 q95 1.164  ns 1.0496  instr 25.12  taken 3.00
+ all  R  misses 0.0001  ns/K median 0.913 q05 0.693 q95 1.200  ns 0.9542  instr 21.01  taken 3.00
+flagged lines 0 | answers differ on []
+nearlow  K   at  0 mod 64  few     n  20  cycles 5.03 [5.02 5.06]  misses 0.0003
+nearlow  K   at 16 mod 64  few     n  20  cycles 5.47 [5.28 5.48]  misses 0.0002
+nearlow  K   at 32 mod 64  few     n  20  cycles 5.69 [5.44 5.70]  misses 0.0003
+nearlow  K   at 48 mod 64  few     n  20  cycles 5.79 [4.31 5.79]  misses 0.0003
+nearlow  K2  at  0 mod 64  few     n  20  cycles 5.02 [5.02 5.03]  misses 0.0003
+nearlow  K2  at 16 mod 64  few     n  20  cycles 5.47 [5.00 5.48]  misses 0.0001
+nearlow  K2  at 32 mod 64  few     n  20  cycles 5.69 [5.68 5.73]  misses 0.0003
+nearlow  K2  at 48 mod 64  few     n  20  cycles 5.79 [4.69 5.80]  misses 0.0004
+nearlow  R   at  0 mod 64  few     n  20  cycles 6.01 [5.01 6.01]  misses 0.0001
+nearlow  R   at 16 mod 64  few     n  20  cycles 5.01 [5.01 5.12]  misses 0.0001
+nearlow  R   at 32 mod 64  few     n  20  cycles 5.01 [5.01 5.09]  misses 0.0001
+nearlow  R   at 48 mod 64  few     n  20  cycles 4.01 [4.01 5.01]  misses 0.0001
+#### n115 clang, neardig (whole text list first)
+text neardig | misses a unit, median [min max] over launches | ns over K, median | instructions, taken jumps
+ pad   0  K 0.0001 [0.0000 0.0238] x1.000  K2 0.0000 [0.0000 0.0283] x1.000  R 0.0155 [0.0000 0.0303] x1.245
+ pad  16  K 0.0003 [0.0000 0.0035] x1.000  K2 0.0003 [0.0000 0.0032] x1.000  R 0.0000 [0.0000 0.0034] x1.017
+ pad  32  K 0.0001 [0.0000 0.0322] x1.000  K2 0.0002 [0.0000 0.0340] x1.001  R 0.0003 [0.0001 0.0040] x0.996
+ pad  48  K 0.0002 [0.0000 0.0423] x1.000  K2 0.0001 [0.0000 0.0038] x1.002  R 0.0000 [0.0000 0.0445] x0.836
+ pad  64  K 0.0013 [0.0000 0.0239] x1.000  K2 0.0002 [0.0000 0.0008] x0.970  R 0.0123 [0.0000 0.0592] x1.122
+ pad  80  K 0.0003 [0.0001 0.0006] x1.000  K2 0.0002 [0.0000 0.0029] x0.999  R 0.0001 [0.0000 0.0026] x1.032
+ pad  96  K 0.0002 [0.0000 0.0030] x1.000  K2 0.0001 [0.0000 0.0004] x0.999  R 0.0003 [0.0001 0.0030] x1.000
+ pad 112  K 0.0002 [0.0000 0.0010] x1.000  K2 0.0002 [0.0000 0.0018] x1.002  R 0.0000 [0.0000 0.0440] x0.808
+ all  K  misses 0.0003  ns/K median 1.000 q05 1.000 q95 1.000  ns 1.0375  instr 26.28  taken 2.86
+ all  K2 misses 0.0001  ns/K median 1.000 q05 0.707 q95 1.092  ns 1.0347  instr 26.28  taken 2.86
+ all  R  misses 0.0002  ns/K median 1.000 q05 0.629 q95 1.305  ns 1.0715  instr 21.29  taken 2.86
+flagged lines 0 | answers differ on []
+neardig  K   at  0 mod 64  few     n  14  cycles 5.03 [4.90 11.98]  misses 0.0000
+neardig  K   at  0 mod 64  MISSING n   6  cycles 6.71 [5.41 10.16]  misses 0.0143
+neardig  K   at 16 mod 64  few     n  18  cycles 5.43 [5.43 9.89]  misses 0.0003
+neardig  K   at 16 mod 64  MISSING n   2  cycles 10.51 [10.49 10.52]  misses 0.0031
+neardig  K   at 32 mod 64  few     n  16  cycles 5.43 [5.42 9.33]  misses 0.0001
+neardig  K   at 32 mod 64  MISSING n   4  cycles 10.53 [10.50 11.15]  misses 0.0033
+neardig  K   at 48 mod 64  few     n  17  cycles 5.73 [4.81 10.30]  misses 0.0001
+neardig  K   at 48 mod 64  MISSING n   3  cycles 11.07 [5.80 11.94]  misses 0.0041
+neardig  K2  at  0 mod 64  few     n  19  cycles 5.03 [5.03 9.57]  misses 0.0000
+neardig  K2  at  0 mod 64  MISSING n   1  cycles 10.55 [10.55 10.55]  misses 0.0283
+neardig  K2  at 16 mod 64  few     n  18  cycles 5.43 [5.43 9.63]  misses 0.0003
+neardig  K2  at 16 mod 64  MISSING n   2  cycles 10.37 [10.22 10.52]  misses 0.0031
+neardig  K2  at 32 mod 64  few     n  17  cycles 5.43 [5.31 9.31]  misses 0.0001
+neardig  K2  at 32 mod 64  MISSING n   3  cycles 10.59 [10.55 10.83]  misses 0.0050
+neardig  K2  at 48 mod 64  few     n  18  cycles 5.73 [4.09 9.82]  misses 0.0002
+neardig  K2  at 48 mod 64  MISSING n   2  cycles 10.13 [8.62 11.64]  misses 0.0030
+neardig  R   at  0 mod 64  few     n   8  cycles 5.37 [4.38 9.42]  misses 0.0005
+neardig  R   at  0 mod 64  MISSING n  12  cycles 6.59 [6.54 11.80]  misses 0.0272
+neardig  R   at 16 mod 64  few     n  18  cycles 5.63 [5.44 9.67]  misses 0.0000
+neardig  R   at 16 mod 64  MISSING n   2  cycles 10.64 [10.61 10.66]  misses 0.0030
+neardig  R   at 32 mod 64  few     n  16  cycles 5.43 [5.43 9.77]  misses 0.0002
+neardig  R   at 32 mod 64  MISSING n   4  cycles 10.50 [10.15 10.54]  misses 0.0032
+neardig  R   at 48 mod 64  few     n  14  cycles 4.63 [3.58 4.64]  misses 0.0000
+neardig  R   at 48 mod 64  MISSING n   6  cycles 8.60 [5.92 10.01]  misses 0.0209
+#### n115 clang, nearbig (whole text list first)
+text nearbig | misses a unit, median [min max] over launches | ns over K, median | instructions, taken jumps
+ pad   0  K 0.3073 [0.3056 0.3184] x1.000  K2 0.3083 [0.3056 0.3185] x1.004  R 0.1515 [0.1505 0.1657] x0.733
+ pad  16  K 0.3036 [0.3034 0.3100] x1.000  K2 0.3035 [0.3032 0.3133] x0.997  R 0.1477 [0.1476 0.1507] x0.733
+ pad  32  K 0.3080 [0.3058 0.3085] x1.000  K2 0.3061 [0.3055 0.3168] x0.995  R 0.1483 [0.1482 0.1511] x0.699
+ pad  48  K 0.3075 [0.3035 0.3150] x1.000  K2 0.3080 [0.3034 0.3381] x1.003  R 0.1477 [0.1476 0.1555] x0.648
+ pad  64  K 0.3058 [0.3049 0.3093] x1.000  K2 0.3121 [0.3049 0.3184] x0.999  R 0.1540 [0.1478 0.2240] x0.775
+ pad  80  K 0.3034 [0.3033 0.3036] x1.000  K2 0.3034 [0.3033 0.3056] x0.998  R 0.1477 [0.1476 0.1497] x0.734
+ pad  96  K 0.3051 [0.3049 0.3080] x1.000  K2 0.3054 [0.3048 0.3162] x0.999  R 0.1483 [0.1481 0.1494] x0.704
+ pad 112  K 0.3081 [0.3043 0.3357] x1.000  K2 0.3077 [0.3044 0.3140] x0.990  R 0.1477 [0.1476 0.1493] x0.643
+ all  K  misses 0.3057  ns/K median 1.000 q05 1.000 q95 1.000  ns 2.2073  instr 25.40  taken 2.86
+ all  K2 misses 0.3057  ns/K median 0.999 q05 0.935 q95 1.053  ns 2.2039  instr 25.40  taken 2.86
+ all  R  misses 0.1483  ns/K median 0.711 q05 0.609 q95 0.847  ns 1.5594  instr 21.28  taken 2.86
+flagged lines 0 | answers differ on []
+nearbig  K   at  0 mod 64  MISSING n  20  cycles 11.74 [11.57 11.80]  misses 0.3064
+nearbig  K   at 16 mod 64  MISSING n  20  cycles 11.87 [11.78 11.98]  misses 0.3035
+nearbig  K   at 32 mod 64  MISSING n  20  cycles 11.83 [11.76 11.90]  misses 0.3066
+nearbig  K   at 48 mod 64  MISSING n  20  cycles 11.98 [11.35 12.12]  misses 0.3079
+nearbig  K2  at  0 mod 64  MISSING n  20  cycles 11.74 [11.27 11.90]  misses 0.3093
+nearbig  K2  at 16 mod 64  MISSING n  20  cycles 11.86 [11.81 11.98]  misses 0.3035
+nearbig  K2  at 32 mod 64  MISSING n  20  cycles 11.80 [11.75 11.84]  misses 0.3057
+nearbig  K2  at 48 mod 64  MISSING n  20  cycles 11.81 [11.07 12.12]  misses 0.3080
+nearbig  R   at  0 mod 64  MISSING n  20  cycles 8.54 [8.37 10.03]  misses 0.1515
+nearbig  R   at 16 mod 64  MISSING n  20  cycles 8.70 [8.48 8.72]  misses 0.1477
+nearbig  R   at 32 mod 64  MISSING n  20  cycles 8.29 [8.29 8.31]  misses 0.1483
+nearbig  R   at 48 mod 64  MISSING n  20  cycles 7.70 [6.97 7.71]  misses 0.1477
+#### n115 clang, near alone, five arms
+text near | misses a unit, median [min max] over launches | ns over K, median | instructions, taken jumps
+ pad   0  K 0.0000 [0.0000 0.0000] x1.000  K2 0.0000 [0.0000 0.0001] x0.998  R 0.0053 [0.0006 0.0094] x0.960  RC 0.0000 [0.0000 0.0001] x1.001  RT 0.0050 [0.0004 0.0075] x0.945
+ pad  16  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x0.999  R 0.0000 [0.0000 0.0003] x1.041  RC 0.0000 [0.0000 0.0001] x0.999  RT 0.0000 [0.0000 0.0001] x1.040
+ pad  32  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x1.000  R 0.0000 [0.0000 0.0001] x0.962  RC 0.0000 [0.0000 0.0001] x1.003  RT 0.0000 [0.0000 0.0001] x0.962
+ pad  48  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x1.000  R 0.0000 [0.0000 0.0002] x0.906  RC 0.0000 [0.0000 0.0001] x1.003  RT 0.0000 [0.0000 0.0001] x0.904
+ pad  64  K 0.0000 [0.0000 0.0000] x1.000  K2 0.0000 [0.0000 0.0001] x0.998  R 0.0049 [0.0008 0.0096] x0.944  RC 0.0000 [0.0000 0.0001] x0.998  RT 0.0058 [0.0010 0.0080] x0.943
+ pad  80  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0000] x0.997  R 0.0000 [0.0000 0.0010] x1.039  RC 0.0000 [0.0000 0.0000] x0.996  RT 0.0000 [0.0000 0.0001] x1.040
+ pad  96  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x1.000  R 0.0000 [0.0000 0.0001] x0.959  RC 0.0000 [0.0000 0.0001] x1.000  RT 0.0000 [0.0000 0.0001] x0.961
+ pad 112  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x0.999  R 0.0000 [0.0000 0.0060] x0.903  RC 0.0000 [0.0000 0.0001] x1.001  RT 0.0000 [0.0000 0.0002] x0.902
+ pad 128  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0000] x0.998  R 0.0053 [0.0004 0.0077] x0.945  RC 0.0000 [0.0000 0.0001] x0.995  RT 0.0046 [0.0003 0.0068] x0.950
+ pad 144  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x1.000  R 0.0000 [0.0000 0.0001] x1.043  RC 0.0000 [0.0000 0.0000] x1.001  RT 0.0000 [0.0000 0.0001] x1.041
+ pad 160  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x1.001  R 0.0000 [0.0000 0.0001] x0.962  RC 0.0000 [0.0000 0.0000] x1.000  RT 0.0000 [0.0000 0.0001] x0.961
+ pad 176  K 0.0000 [0.0000 0.0002] x1.000  K2 0.0000 [0.0000 0.0000] x0.999  R 0.0001 [0.0000 0.0003] x0.902  RC 0.0000 [0.0000 0.0001] x1.003  RT 0.0000 [0.0000 0.0001] x0.902
+ all  K  misses 0.0000  ns/K median 1.000 q05 1.000 q95 1.000  ns 0.8829  instr 25.40  taken 2.86
+ all  K2 misses 0.0000  ns/K median 0.999 q05 0.985 q95 1.016  ns 0.8821  instr 25.40  taken 2.86
+ all  R  misses 0.0000  ns/K median 0.959 q05 0.896 q95 1.137  ns 0.9204  instr 21.29  taken 2.86
+ all  RC misses 0.0000  ns/K median 1.000 q05 0.987 q95 1.022  ns 0.8830  instr 25.40  taken 2.86
+ all  RT misses 0.0000  ns/K median 0.957 q05 0.895 q95 1.051  ns 0.9203  instr 21.29  taken 2.86
+flagged lines 0 | answers differ on []
+#### n115fix (next-byte \w test as a table), near
+text near | misses a unit, median [min max] over launches | ns over K, median | instructions, taken jumps
+ pad   0  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x0.999  R 0.0001 [0.0001 0.0001] x0.752
+ pad  16  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x1.001  R 0.0001 [0.0001 0.0001] x0.586
+ pad  32  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x1.003  R 0.0001 [0.0001 0.0001] x0.648
+ pad  48  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0002] x1.003  R 0.0001 [0.0001 0.0001] x0.712
+ pad  64  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0008] x1.003  R 0.0001 [0.0001 0.0001] x0.751
+ pad  80  K 0.0000 [0.0000 0.0005] x1.000  K2 0.0000 [0.0000 0.0001] x0.995  R 0.0001 [0.0001 0.0001] x0.582
+ pad  96  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x1.000  R 0.0001 [0.0001 0.0001] x0.649
+ pad 112  K 0.0000 [0.0000 0.0001] x1.000  K2 0.0000 [0.0000 0.0001] x1.005  R 0.0001 [0.0001 0.0001] x0.729
+ all  K  misses 0.0000  ns/K median 1.000 q05 1.000 q95 1.000  ns 0.7734  instr 17.12  taken 2.00
+ all  K2 misses 0.0000  ns/K median 1.000 q05 0.926 q95 1.108  ns 0.8425  instr 17.12  taken 2.00
+ all  R  misses 0.0001  ns/K median 0.680 q05 0.580 q95 0.918  ns 0.5745  instr 13.01  taken 2.00
+flagged lines 0 | answers differ on []
+#### n115fix, nearbig
+text nearbig | misses a unit, median [min max] over launches | ns over K, median | instructions, taken jumps
+ pad   0  K 0.2405 [0.2400 0.2410] x1.000  K2 0.2404 [0.2398 0.2415] x0.986  R 0.0000 [0.0000 0.0000] x0.389
+ pad  16  K 0.2413 [0.2411 0.2415] x1.000  K2 0.2411 [0.2409 0.2414] x0.997  R 0.0000 [0.0000 0.0000] x0.363
+ pad  32  K 0.2443 [0.2440 0.2447] x1.000  K2 0.2442 [0.2415 0.2446] x0.998  R 0.0000 [0.0000 0.0000] x0.424
+ pad  48  K 0.2390 [0.2384 0.2409] x1.000  K2 0.2388 [0.2382 0.2411] x1.004  R 0.0000 [0.0000 0.0000] x0.451
+ all  K  misses 0.2410  ns/K median 1.000 q05 1.000 q95 1.000  ns 2.1627  instr 17.12  taken 2.00
+ all  K2 misses 0.2410  ns/K median 0.997 q05 0.743 q95 1.346  ns 2.1170  instr 17.12  taken 2.00
+ all  R  misses 0.0000  ns/K median 0.394 q05 0.224 q95 0.596  ns 0.7859  instr 13.00  taken 2.00
+flagged lines 0 | answers differ on []

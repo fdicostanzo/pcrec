@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH='"$TREE/build/pcrec" --emit-facts --pattern "a(b|c)+d" | grep -m1 -o "^#section part-layout"'
 SAB_REACH_EXPECT='#section part-layout'
 SAB_COUNT=1
-SAB_BEFORE='    pcrec_sb_splice(&s, &r.plparts);'
-SAB_AFTER='    pcrec_sb_puts(&s, r.plparts.p ? r.plparts.p : "");   /* SABOTAGE S5192 */'
+SAB_BEFORE='    pcrec_sb_splice(&s, &r.sec[FD_PLPARTS]);'
+SAB_AFTER='    pcrec_sb_puts(&s, r.sec[FD_PLPARTS].p ? r.sec[FD_PLPARTS].p : "");   /* SABOTAGE S5192 */'

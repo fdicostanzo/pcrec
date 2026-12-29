@@ -44,5 +44,24 @@ ROWS = [
     (r'(\A|\s)@(\w+)\z', '@ab', 'a@ab', {'post': '', 'more': ['@ab', '@ab ', '@ab\n', (1, ' @ab'), (1, '@ab'), (2, ' @a @b')]}),
     (r'^#x|\n(?m:^)#\w+$', '\n#ab', '\n #ab', {'pre': '-', 'post': '', 'more': [
         '#x', 'a#x', '-\n#a b', '\n#ab\n', (1, '#x'), (1, '\n#ab'), (2, '\n#a\n#b')]}),
+    # searched in one pass, forward and back (tuning.md §2.64), and the starts that keep the older scan
+    (r'(?:^|\W)foo', ' foo', ' fo', {'more': ['foo foo', 'xfoo', 'foofoo ,foo']}),
+    (r'(?:^|,)foo', ',foo', ', foo', {'more': ['foo,foo', 'xfoo', ',fo' * 200 + ',foo']}),
+    (r'^\w+', 'ab1', ' ab', {'pre': '', 'po': 1, 'more': ['ab cd', '\nab']}),
+    (r'(?<=ab)c|^d', 'abc', 'acd', {'more': ['d', 'dabc', 'abd', (1, 'dabc')]}),
+    (r'(?<=ab)c|\Ad', 'abc', 'acd', {'more': ['d', 'dabc', 'abd', (1, 'dabc'), (1, 'dd')]}),
+    (r'(?<!ab)c|^d', 'ac', 'abc', {'pre': '-', 'more': ['d', 'c', 'dc', 'abd', 'abcc', (1, 'dc'), (2, 'abc'), (1, 'dd')]}),
+    (r'(?=ab)(?<=ab)a|^d', 'd', 'ab', {'pre': '', 'po': 1, 'more': ['abab', 'dab', 'xd', (1, 'dd'), (2, 'abab')]}),
+    (r'^#a|\s#b', ' #b', ' #a', {'po': 1, 'more': ['#a', '#a #b', 'x#b', '\n#a\n#b']}),
+    (r'(?:^|,)[^,\n]*', ',ab', 'ab', {'more': ['ab,cd,,e', ',', '\n,a', (1, 'ab,cd')]}),
+    (r'(?<=key=)[a-z]+[^#]*d[^#]*;(?:$|^)', 'key=ad;', 'key=ad;x',
+     {'post': '', 'more': ['key=ab ;' * 100, 'key=ab ' * 100 + 'd;', 'key=ab ' * 100 + 'd#']}),
+    (r'(?:^|\Gz|(?<=y))[a-z]+[^#]*\d', 'yab1', 'yab#1', {'po': 1, 'more': ['ab1', 'zab1', (1, 'xzab1'), 'ay' * 100 + '#1']}),
+    (r'(?m)^a[^q]*q$', '\nabq', '\nabqx', {'post': '', 'more': ['aq', 'ab\n' * 100 + 'q', 'ab\n' * 100 + 'q#', 'x\naq\naq']}),
+    (r'(?m)^abc', '\nabc', ' abc', {'more': ['abc', 'abc\nabc', '\nab\nabc']}),
 ]
 BLOCKS = blocks(ROWS, 'all')
+for b in BLOCKS:
+    # an empty field is an empty match: p2gen counts none under utf8
+    if b['p'] == r'(?:^|,)[^,\n]*' and b['e'] == 'utf8':
+        b['mg'] = []

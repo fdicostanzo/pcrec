@@ -328,7 +328,8 @@ done
 #
 # EACH ROW IS A DIFFERENT MECHANISM, which is the point of having three:
 # row 1 is the DFA self-loop (K50's own witness, RX_ENGINE "dfa"), row 2 is
-# ENG_ATTEMPT's start loop (a BOT-family branch routes it there and a nullable
+# ENG_ATTEMPT's start loop (a BOT-family branch routes it there under
+# -fno-one-pass-caret; the row after it is the same pattern as built by default, in one pass; a nullable
 # second branch keeps its interior start live), row 3 is the VM's retry (K49's
 # site, checked here so a change that re-broke it fails in K50's own suite too).
 eng_ok=1
@@ -387,7 +388,8 @@ check_engine_cell() {   # <label> <pattern> <modules> <hexsubject> <startpos> <e
 check_engine_cell dfa-selfloop      '\B'         assertions           61CEB1     0 '(3,3)'
 check_engine_cell dfa-selfloop-3b   '\B'         assertions           61E4B8AD   0 '(4,4)'
 check_engine_cell dfa-selfloop-4b   '\B'         assertions           61F09F9880 0 '(5,5)'
-check_engine_cell attempt-startloop '(?m)^a|\B'  assertions,modifiers 61CEB1     1 '(3,3)'
+check_engine_cell attempt-startloop '(?m)^a|\B'  assertions,modifiers 61CEB1     1 '(3,3)' -fno-one-pass-caret
+check_engine_cell caret-one-pass    '(?m)^a|\B'  assertions,modifiers 61CEB1     1 '(3,3)'
 check_engine_cell vm-retry          '(?<!.)'     lookaround           CEB1CEB2   2 'no-match'
 check_engine_cell dfa-forced        '\B'         assertions           61CEB1     0 '(3,3)' --engine=dfa
 check_engine_cell vm-forced         '\B'         assertions           61CEB1     0 '(3,3)' --engine=vm
@@ -398,7 +400,8 @@ check_engine_cell vm-forced         '\B'         assertions           61CEB1    
 # under PCRE2_UTF|PCRE2_MATCH_INVALID_UTF (docs/dev/lanes/k73utf_evidence/).
 # Both arms must agree: the rule has no flag.
 check_engine_cell k73-dfa-scan      '\B'         assertions           8080       0 '(2,2)'
-check_engine_cell k73-dfa-attempt   '(?m)^a|\B'  assertions,modifiers 80C3A9     0 '(1,1)'
+check_engine_cell k73-dfa-attempt   '(?m)^a|\B'  assertions,modifiers 80C3A9     0 '(1,1)' -fno-one-pass-caret
+check_engine_cell k73-caret-scan    '(?m)^a|\B'  assertions,modifiers 80C3A9     0 '(1,1)'
 check_engine_cell k73-vm            '\B'         assertions           8080       0 '(2,2)' --engine=vm
 check_engine_cell k73-vm-prefilter  '\B'         assertions           8080       0 '(2,2)' --engine=vm -fprefilter
 check_engine_cell k73-bot           '^'          ''                   80         0 'no-match'

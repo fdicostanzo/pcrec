@@ -1,0 +1,23 @@
+base splice_base/g2win.q7YPmZ/head24.gen.log mid-line MFTRACE: 0 lines:    97121 loops-line: 1
+base splice_base/g2win.q7YPmZ/head4.gen.log mid-line MFTRACE: 0 lines:    97121 loops-line: 1
+base splice_base/g2win.q7YPmZ/plain.gen.log mid-line MFTRACE: 0 lines:   321742 loops-line: 1
+base splice_base/g2win.q7YPmZ/head32.gen.log mid-line MFTRACE: 0 lines:    97121 loops-line: 1
+base splice_base/g2win.q7YPmZ/head2.gen.log mid-line MFTRACE: 0 lines:    97121 loops-line: 1
+base splice_base/g2win.q7YPmZ/head1.gen.log mid-line MFTRACE: 0 lines:    97121 loops-line: 1
+base splice_base/g2win.q7YPmZ/head8.gen.log mid-line MFTRACE: 0 lines:    97121 loops-line: 1
+base splice_base/g2win.q7YPmZ/head0.gen.log mid-line MFTRACE: 0 lines:    97121 loops-line: 1
+base splice_base/g2win.q7YPmZ/head64.gen.log mid-line MFTRACE: 0 lines:    97121 loops-line: 1
+base splice_base/g2win.q7YPmZ/head16.gen.log mid-line MFTRACE: 0 lines:    97121 loops-line: 1
+tip splice_tip/g2win.h1d93y/head24.gen.log mid-line MFTRACE: 0 lines:    97122 loops-line: 1
+tip splice_tip/g2win.h1d93y/head4.gen.log mid-line MFTRACE: 0 lines:    97122 loops-line: 1
+tip splice_tip/g2win.h1d93y/plain.gen.log mid-line MFTRACE: 0 lines:   343062 loops-line: 1
+tip splice_tip/g2win.h1d93y/head32.gen.log mid-line MFTRACE: 0 lines:    97122 loops-line: 1
+tip splice_tip/g2win.h1d93y/head2.gen.log mid-line MFTRACE: 0 lines:    97122 loops-line: 1
+tip splice_tip/g2win.h1d93y/head1.gen.log mid-line MFTRACE: 0 lines:    97122 loops-line: 1
+tip splice_tip/g2win.h1d93y/head8.gen.log mid-line MFTRACE: 0 lines:    97122 loops-line: 1
+tip splice_tip/g2win.h1d93y/head0.gen.log mid-line MFTRACE: 0 lines:    97122 loops-line: 1
+tip splice_tip/g2win.h1d93y/head64.gen.log mid-line MFTRACE: 0 lines:    97122 loops-line: 1
+tip splice_tip/g2win.h1d93y/head16.gen.log mid-line MFTRACE: 0 lines:    97122 loops-line: 1
+== SPLICE DONE
+base stdout bytes:     3806
+tip stdout bytes:     4819

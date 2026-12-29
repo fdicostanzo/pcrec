@@ -1,0 +1,78 @@
+--- a/src/gen/emit_dfa.c
++++ b/src/gen/emit_dfa.c
+@@ -44,6 +44,11 @@
+ #include "gen/memfn_sites.h"
+ #include "gen/known.h"
+ #include "opt/scan_choice.h"
++
++#include <stdio.h>
++/* K277 probe: a yes/no read of an accept; stops where it carries a distance */
++#define K277R(cx, site, v) do { const DView *k_ = (v); if (k_->accept) { fprintf(stderr, "K277R %s\n", site); \
++    if (k_->adist != 0) pcrec_ctx_fail(cx, 0, "K277DIST %s", site); } } while (0)
+ 
+ /* [EMIT-VERB rider, D112 item 2 / D76 / D94] THE ABI NUMBER IS ONE VALUE.
+  * Two sites in this file spell it into the emitted artifact -- the
+@@ -11702,6 +11707,7 @@
+ 
+     /* P1 — the NARROWED read. */
+     if (!fd->st[fs].up[UPC_PLAIN].accept) return false;
++    K277R(cx, "start_pinned", &fd->st[fs].up[UPC_PLAIN]);
+     /* P2 — one derivation, shared with the scan-edge pass. */
+     if (!pcrec_state_view_invariant(fd, &fd->st[fs])) return false;
+ 
+@@ -11712,6 +11718,7 @@
+             if (su < 0) return false;                       /* the LIVENESS half */
+             if (su >= fd->n) return false;
+             if (!fd->st[su].up[UPC_PLAIN].accept) return false;
++            K277R(cx, "start_pinned_seed", &fd->st[su].up[UPC_PLAIN]);
+             if (!pcrec_state_view_invariant(fd, &fd->st[su])) return false;
+         }
+     }
+@@ -16712,6 +16719,7 @@
+     const Dfa *d = rev->d;
+     int nl = cx->job->revend_tail_byte;
+     int sn = revend_seed_state(d, -1), snl = revend_seed_state(d, nl);
++    if (sn >= 0) K277R(cx, "zero_at_n", &d->st[sn].up[upc_of_class(d, d->clsmap[nl])]);
+     bool zero_at_n = sn >= 0 && d->st[sn].up[upc_of_class(d, d->clsmap[nl])].accept != 0;
+     int celln = sn < 0 ? rev->repr->dead_cell : rev->repr->cell_of(sn, d);
+     int cellnl = snl < 0 ? rev->repr->dead_cell : rev->repr->cell_of(snl, d);
+@@ -17010,6 +17018,7 @@
+     int *v = pcrec_arena_alloc(&cx->arena, (size_t)big * sizeof(int));
+     int k;
+     *o = (IslTabs){ 0 };
++    for (k = 0; k < n; k++) for (int u = 0; u < d->natoms; u++) K277R(cx, "island", &d->st[k].up[u]);
+     for (k = 0; k < 256; k++) v[k] = d->clsmap[k];
+     o->cls = isl_pool(cx, fn, tag, "cls", "unsigned char", v, 256);
+     for (k = 0; k < n * nc; k++) {
+--- a/src/gen/known.c
++++ b/src/gen/known.c
+@@ -27,6 +27,11 @@
+ 
+ #include "gen/known.h"
+ #include "enc/enc.h"
++
++#include <stdio.h>
++/* K277 probe: a yes/no read of an accept; stops where it carries a distance */
++#define K277R(cx, site, v) do { const DView *k_ = (v); if (k_->accept) { fprintf(stderr, "K277R %s\n", site); \
++    if (k_->adist != 0) pcrec_ctx_fail(cx, 0, "K277DIST %s", site); } } while (0)
+ 
+ typedef struct { int s, c; } KnVs;   /* a state and its count inside s's chain */
+ 
+@@ -412,6 +417,7 @@
+     cv->exact_len = (uint16_t)st->w.k;
+     cv->exact_known = true;
+     cv->sets = (const uint8_t (*)[32])st->w.set;
++    for (int i = 0; i < st->w.nrow; i++) for (int u = 0; u < st->d->natoms; u++) K277R(st->cx, "cover_stop", &st->d->st[st->w.row[i].s].up[u]);
+     if (st->w.stop == COVER_STOP_BRANCH) return true;
+     return st->w.k >= 1 && st->w.nrow > 0;
+ }
+@@ -504,6 +510,9 @@
+     for (int i = 0; i < st->w.nrow; i++) {
+         int s = st->w.row[i].s;
+         uint8_t ck[32];
++        for (int u = 0; u < d->natoms; u++) K277R(st->cx, "cover_end", &d->st[s].up[u]);
++        if (d->st[s].endvar >= 0) K277R(st->cx, "cover_end_view", &d->st[d->st[s].endvar].up[UPC_PLAIN]);
++        if (d->st[s].eolvar >= 0) K277R(st->cx, "cover_eol_view", &d->st[d->st[s].eolvar].up[UPC_PLAIN]);
+         memset(ck, 0, 32);
+         for (int b = 0; b < 256; b++)
+             if (kn_acc_atom(d, s, upc_of_class(d, d->clsmap[b]))) kn_add(ck, b);

@@ -413,6 +413,11 @@ static int check_site(unsigned id, const char *site, const char *target, int lev
 int main(int argc, char **argv)
 {
     if (argc != 6) { fprintf(stderr, "usage: g2_mfind_gen SEED NSITES DIR TARGET LEVER\n"); return 2; }
+    /* stdout LINE-BUFFERED: against the MF_TRACE kit, stderr's MFTRACE lines
+       (the REACH block at exit included) are otherwise spliced into a
+       half-flushed stdout line of the same log (lane r62fix; g2_win_gen.c's
+       main says how) */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     rng = strtoull(argv[1], NULL, 10);
     unsigned nsites = (unsigned)atoi(argv[2]);
     const char *dir = argv[3];

@@ -9,7 +9,8 @@ COST: counted loads (gate_growth.py's driver, never a clock) of a find-all
 over unit*k . suffix at 2, 4 and 8 KiB, as emitted and under
 `--memfn=no-lone-byte`. The `default` side is held to a cap in loads a byte.
 The switched side is held to what it shows: `quadratic` (x3.5 or more a
-doubling), `more` (at least 1.25 times the default's loads) or `same` (a
+doubling), `linear` (inside the cap too: the one-pass search re-reads nothing),
+`more` (at least 1.25 times the default's loads) or `same` (a
 control: the byte is tested by an older row, so the switch must move nothing).
 `price` is the one case where the lone test costs: at most 2 loads a byte more
 than the switched artifact, and more than it (the test is really there).
@@ -30,15 +31,18 @@ import pcrec_tmproot  # noqa: F401  (roots tempfile under the pcrec temp root)
 import gate_growth as gg
 
 OFF = "no-lone-byte"
+ATTEMPT = ["-fno-one-pass-caret"]   # by default these patterns are searched in one pass
 G1 = "no-fd-pres-g1"
 K199 = r"(?<=key=)[a-z]+[^#]*d(?:$|^)"
 TESTED = r"(?<=key=)[a-z]+[^#]*zbcdefghijklmnopqrs[^#]*z(?:$|^)"
 
-# (pattern, encoding, unit, suffix, cap in loads a byte, the switched side)
+# (pattern, encoding, unit, suffix, cap in loads a byte, the switched side[, options of both sides])
 COST = [
-    (K199, "byte", b"key=ab ", b"", 1.01, "quadratic"),
+    (K199, "byte", b"key=ab ", b"", 1.01, "quadratic", ATTEMPT),
+    (K199, "byte", b"key=ab ", b"", 1.01, "linear"),
     # `z` is in the run, but outside the 8 positions the pre-check compares
-    (TESTED, "utf8", b"key=ab bcdefghijklmnopqrs ", b"", 1.01, "quadratic"),
+    (TESTED, "utf8", b"key=ab bcdefghijklmnopqrs ", b"", 1.01, "quadratic", ATTEMPT),
+    (TESTED, "utf8", b"key=ab bcdefghijklmnopqrs ", b"", 1.01, "linear"),
     (r"(?m)^ab*c", "byte", b"ab\n", b"", 1.01, "more"),
     (r"foo\d*,", "byte", b"foo12 ", b"", 1.01, "more"),
     (r"(?:alpha|alps|alp)x", "utf8", b"alpha ", b"", 1.01, "more"),
@@ -67,7 +71,7 @@ TEXT = [
     (r"(?:alpha|alps|alp)x", "utf8", "", "emitted", "0", {"x": 1}, "x"),
     (r"(?:alpha|alps|alp)x", "utf8", OFF, "emitted", "0", {"x": 0}, ""),
 ]
-COST_FLOOR, TEXT_FLOOR = 8, 14
+COST_FLOOR, TEXT_FLOOR = 10, 14
 
 
 def loads3(pcrec, root, pat, enc, flags, unit, suffix):
@@ -79,16 +83,18 @@ def loads3(pcrec, root, pat, enc, flags, unit, suffix):
 
 
 def cost(a):
-    pcrec, root, (pat, enc, unit, suffix, cap, side) = a
-    name = "cost %s (%s, %r)" % (pat, enc, (unit + b".." + suffix).decode())
+    pcrec, root, (pat, enc, unit, suffix, cap, side, *more) = a
+    both = more[0] if more else []
+    name = "cost %s (%s, %r)" % (" ".join(both + [pat]), enc, (unit + b".." + suffix).decode())
     try:
-        on = loads3(pcrec, root, pat, enc, [], unit, suffix)
-        off = loads3(pcrec, root, pat, enc, ["--memfn=" + OFF], unit, suffix)
+        on = loads3(pcrec, root, pat, enc, both, unit, suffix)
+        off = loads3(pcrec, root, pat, enc, both + ["--memfn=" + OFF], unit, suffix)
     except (RuntimeError, subprocess.SubprocessError) as e:
         return False, "%s: %s" % (name, e)
     k, s = [t for _, t in on], [t for _, t in off]
     ok = all(t <= cap * n for n, t in on)
     ok = ok and {"quadratic": s[1] >= 3.5 * s[0] and s[2] >= 3.5 * s[1],
+                 "linear": all(t <= cap * n for n, t in off),
                  "more": all(y >= 1.25 * x for x, y in zip(k, s)),
                  "same": k == s,
                  "price": all(y < x <= y + 2 * n for (n, x), y in zip(on, s))}[side]

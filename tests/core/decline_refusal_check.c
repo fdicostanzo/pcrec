@@ -13,14 +13,16 @@
  * The limits are raise-only for a caller, so the cases of the two element budgets start the attempt's running
  * count at the limit from a compose hook. The lookaround budget's refusal is reachable from no pattern
  * (`decline-product` takes the arrival first, compile.c), so its case makes the arrival from the hook, over a
- * pattern with no lookaround. Sabotage S4924, S4926. */
+ * pattern with no lookaround. `one-pass-work` is the same: its arrival only ends the one-pass run and the compile
+ * runs again without it (K271), so no caller reads the text and its case makes the arrival from the hook.
+ * Sabotage S4924, S4926. */
 #include <stdio.h>
 #include <string.h>
 
 #include "core/internal.h"
 #include "ir/dfa.c"      /* the table; its symbols stand in for the library's own */
 
-typedef enum { AT_NONE, AT_SUBSET, AT_AUTO, AT_LOOK_LB } Start;
+typedef enum { AT_NONE, AT_SUBSET, AT_AUTO, AT_LOOK_LB, AT_WORK } Start;
 
 typedef struct {
     const char *row;      /* the `decline_kinds[]` row's name */
@@ -107,6 +109,8 @@ static const Case cases[] = {
     { "lookaround-cells", "any", PCREC_ENGINE_DFA, 0, 0, AT_LOOK_LB, "abc",
       "the lookaround DFA exceeds its cells budget (lower bound 12345 cells > 678; raise with "
       "--max-lookaround-dfa-cells, or deny it with -fno-long-lookaround-dfa)" },
+    { "one-pass-work", "vm", PCREC_ENGINE_DFA, 0, 0, AT_WORK, "abc",
+      "the one-pass search's machine costs more than 678 closure steps; try -fno-one-pass-caret" },
 };
 
 static const Case *cur;
@@ -119,6 +123,7 @@ static Ast *at_limit(Ctx *cx, Ast *root)
     case AT_SUBSET:  cx->subset_elems = (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_SUBSET_ELEMS)); break;
     case AT_AUTO:    cx->subset_elems = (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_AUTO_DFA_ELEMS)); break;
     case AT_LOOK_LB: pcrec_look_lb_decline(cx, 678, 12345);
+    case AT_WORK:    decline_arrival(cx, false, false, DK_WORK, (DeclineArg){ 678, 0, "closure steps" });
     }
     return root;
 }

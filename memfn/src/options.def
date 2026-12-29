@@ -135,6 +135,15 @@ MF_OPT("window-skip", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "the window search's skip for a common byte set: read the window's last byte and skip "
        "by a table of where that byte can sit in a match; denied, the search finds its byte "
        "and steps one byte at a time")
+/* R-62 (walk_table.md; build go D238, main's verdict
+ * LAND AT 6 of 2026-12-27): the search renderer table's B-walk-table row
+ * (window_ren.c), a CALLER-FACING row (a caller can see it slower: up to
+ * 1.25 on a made text with a stop every few bytes, loopmend_rule.md's
+ * cells). Denied, the walk is B-walk's text, byte for byte. */
+MF_OPT("byte-table", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
+       "the window search's byte walk reads a 256-byte table of the bytes it stops on, where "
+       "their test would take six compares or more and pcrec offers no table; denied, the walk "
+       "tests the compares")
 /* R-38 Part D (part_d.md rev 4 §5.1 D2 [r1pd F6]; D174 name): the run
  * reply's verified extent may hold positions of three or more members, each
  * tested against its full set. Denied, EVERY stretch mode is clipped to the
