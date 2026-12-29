@@ -12,11 +12,13 @@ changes only at step 4.
 
 **Your item, "checks off another item that requires the vm engine".** Step 2 ticks it for `--engine=dfa`: a group is then no longer a
 reason for the backtracking engine. By default it is ticked in two parts: step 4 for searching; asking "does it match at this one
-place" (`rx_match`) keeps the backtracking engine until the DFA has a real entry for that. Everywhere, the backtracking engine stays for
-backreferences, recursion, `\K`, callouts, atomic groups, a group inside a lookaround, and three rarer shapes (section 4).
+place" (`rx_match`) keeps the backtracking engine until the DFA has a real entry for that. Everywhere, the backtracking engine stays for backreferences, recursion, `\K`, `\G`, callouts, atomic groups, a group inside a
+lookaround, moving groups beside a lookahead or lookbehind longer than one character, and patterns that grow too large. By default
+also for patterns that can match the empty text, such as the web address below.
 
-**Your bet holds, by count.** 28 patterns with many moving groups; half are published, from the bench or from your evening, half
-I made up. Machine instructions a match, finding all matches; texts with matches of up to about 200 bytes.
+**Your bet holds, by count, on a trial version:** pcrec's own search plus groups written by a model of the new part. 28 patterns,
+21 of them with four or more moving groups; half are published, from the bench or from your evening, half I made up, and so are all
+texts. Machine instructions a match, finding all matches, in texts full of matches of up to about 200 bytes.
 
 | pattern | groups | today | DFA with groups | of today |
 |---|---|---|---|---|
@@ -28,15 +30,20 @@ I made up. Machine instructions a match, finding all matches; texts with matches
 | web address (RFC 3986), the least gain of the large ones | 9 | 1,454 | 900 | 0.62 |
 | `(\w+)=(\d+)`, small | 2 | 617 | 401 | 0.65 |
 
-The middle of the 28 is 0.38 of today; of the 14 I did not make up, 0.40. One record a call: middle 0.40, least gain 0.83.
+The middle of the 28 is 0.38 of today, of the 21 large ones too; of the 14 I did not make up, 0.40. One record a call: middle 0.40,
+least gain 0.83. With ONE match in 4 KB of prose the middle of the large ones is 0.82: there the search is most of the work.
 
 **Time will gain less than the count.** Four of the 28 were timed on 26 December (count, then time): `(\w+)=(\d+)` 0.76, 0.83; ISO date 0.42,
-0.57; user and password 0.66, 0.82; IPv4 0.44, 0.53. The gains of 5 times and more survive that; the middle may not stay under 0.5.
+0.57; user and password 0.66, 0.82; IPv4 0.44, 0.53. (These texts were others than the table's.)
+The four gave back a sixth to a half of the gain, so a count of 0.2 may be 0.6 in time. The very large gains are safe: on 28
+December the access log took 37 times as long with groups as without.
 For SMALL patterns that study said no, and that stands.
 
 **What can get worse.**
 - *Long matches.* 32 cases with one match of 4 or 64 KB: today gives up on 6; of the other 26, 21 cost less, two the same, one 7 % more,
-  and a line of nothing but commas (at both lengths) 22 % more: there every byte moves eleven saved positions.
+  and a line of nothing but commas (at both lengths) 22 % more. Counted since: twelve fields `(.+)` cost 2.0 times today on
+  nothing but commas and 1.7 times on `a,a,a,..`; every byte or two moves eleven saved positions. With four fields or fewer, or
+  fields of a few letters, it was always less than today.
 - *Text without a match.* Writing groups costs nothing there. But the search that comes with it can cost more than today's (up to 2.3
   times on some small patterns). That is mended first, for the groups at fixed places.
 - *Size.* The number of states no longer explodes (access log: 55; the usual way 7,812). The matcher's text still changes. With
@@ -48,9 +55,13 @@ For SMALL patterns that study said no, and that stands.
 **The steps.** 1: the bookkeeping inside the compiler; no matcher changes. 2: `--engine=dfa` uses it. 3: the default can, switched off. 4: after the
 switch for groups at fixed places, one timing night, then you decide.
 
-**The one question now.** `groups-on-dfa-build`: may steps 1 and 2 be built? They change nothing for anyone who does not pass
-`--engine=dfa`, and wait for no timing. This is new optimization work under your hold of 15 December. I ask for an exception because it is
-also the next shared block for the predicate language: a label's place in the text is the same kind of mark. Leaning: yes.
+**The one question now.** `groups-on-dfa-build`: may steps 1 and 2 be built? They change nothing for anyone who does not pass `--engine=dfa`.
+
+*What a yes costs.* One large piece of work in two landings; the risk in it is getting every group right. Nothing is timed before it is built. If step 4 is never taken, you keep `--engine=dfa` with groups and the default gains nothing. Where matches are rare there is little to gain (the middle is 0.82); there the rule asks only that it is not slower.
+
+*Your hold.* On 15 December you said to hold off on most new optimizations until we understand how predicates affect them. `&` is built since then, conditions are not, and none of the 28 patterns is a predicate. I ask for an exception because the predicate language needs the same marks to report where a label stood. That is all it gets from steps 1 and 2: a moving group beside `&` stays refused, and tests on a label and longer lookaheads need later work. Of 52 predicate-like patterns none has all its groups at fixed places.
+
+Leaning: yes.
 
 **Later, not now.** With step 3: `groups-growth`, how much larger may a matcher get by default. With step 4, on the night's numbers:
 `groups-default-scope` (every pattern; only where today's engine can try another split; or only with four or more moving
@@ -58,7 +69,7 @@ groups, my leaning), and whether the comma-only loss is acceptable.
 
 ---
 
-STATUS: DESIGN rev 2, no build go (lane tagdesign2, 2026-12-29; D208 add. 11). Revised after review r412; section 13 says where each finding is closed.
+STATUS: DESIGN rev 3, no build go (lanes tagdesign2 and tagdesign3, 2026-12-29; D208 add. 11). Reviewed r412 and r413; section 13 says where each finding is closed.
 PATH: beside `tdfa_arch.md` (accepted 2026-12-12); section 9 lists every departure from it.
 MODEL: `docs/dev/lanes/tagdesign_evidence/` (`tagmodel.py`). Every number is from the model of rev 2 unless its row names `build/pcrec`.
 WORDS: a MARK is a group's open or close carried in the automaton (a tag). A SLOT is one live mark's position as one thread of one view
@@ -80,19 +91,20 @@ On conflict G3 > G2 > G1 > G4. Non-goals: small patterns' speed; one-pass search
 ## 1. The mechanism
 
 **Pipeline.** The DFA search finds [S, E] exactly as it does for a pattern with no groups. The finish then walks S to E and returns
-registers; the group writer turns them into groups. No mark is in the search, forward or backward.
+one value for each edge of a moving group; the group writer turns them into groups. No mark is in the search, forward or backward.
 
 **Why it reaches E.** The thread that won the search is in the finish's list at E, provided nothing about that thread is still undecided
 at E and the finish started where the search did. Section 4 declines the patterns where that is not so (F1, F2).
 
-**Where it starts.** In the start state match-here has for S: the one chosen by the byte before S (none, newline, word byte, other).
+**Where it starts.** In the start state match-here has for S, chosen by the byte before S: none, or the context atom of that byte
+(`s0`, `s1u[]`): `s0` and one for each context atom, at most 16.
 It is not enough for a lookbehind of several bytes or `\G`; those are declined. A second start serves the retry after an empty match
 (next paragraph). The analysis below runs from every start at once, one set of registers for all.
 
 **The retry after an empty match.** The caller asks again at S for a match that is not empty. The ordinary start list is cut at its accept, so the
 threads the retry needs are missing: without a start of its own every retried match of `(|a)(b)?` is wrong. The finish gets a second start, closed as
 `build_notempty_dfa`'s root is: the empty accept is dropped and does not cut the list, also when it still waits on a view. It
-leads into the same states, and into a few that match-here lacks (67 of 357 study patterns, 0.6 % more states in all).
+leads into the same states, and into a few that match-here lacks (64 of 354 study patterns, 0.5 % more states in all).
 
 **What a state's identity gains: nothing.** A state is its ordered list of threads per view (`view_same`, `intern`, `src/ir/dfa.c`). Two texts that
 lead to the same list have the same future. What was saved on the way differs, but that is data, held in registers. So:
@@ -103,7 +115,7 @@ lead to the same list have the same future. What was saved on the way differs, b
 **Two views are two readings.** In `(a+)(\s*$)?` after an `a`, the end-of-line view holds the same threads as the plain one, and pcrec keeps one of
 them. Their groups differ: group 2 is 1..1 at the end, unset before a `b`. So the finish keeps the slots of every view, also where the lists are equal;
 that adds registers' names, never states. (The other mend, "views are one only if their marks agree too", was counted as well with pcrec's own
-interning rule: 0 more states on the 28, 2 of 357 study patterns gain 1 state each.)
+interning rule: 0 more states on the 28, 2 of 354 study patterns gain 1 state each.)
 
 This differs from the published construction ([Lau00], [Tro19], [BT22]), which puts the register map into the state. Measured, merged states / registers /
 most writes on one step (`grow.txt`, `sizes_thread.txt`, `sizes_other.txt`; "-": over 20,000 states):
@@ -153,19 +165,26 @@ often write different lists in one state, so the rule goes by BYTES: among the s
 step and write. (Rev 1 asked for one list for all bytes; that cost 1.31 to 1.36 times today on long prose, F14.) The walk also stops early once nothing can be written any more.
 
 **The minimizer.** The operation list joins the label of a step, and the final readings join the first partition. So marks can only keep states apart:
-after merging, 337 of the 357 study patterns and 2,781 of 2,999 random anchored ones have the count of the machine without groups; 13,099 states in all against 11,161, and
-18,282 against 16,501 (`ratio.txt`). The worst large ones are nginx, 185 against 30, and the access log with dots, 55 against 22.
+after merging, 334 of the 354 study patterns and 2,781 of 2,999 random anchored ones have the count of the machine without groups; 13,096 states in all against 11,158, and
+18,282 against 16,501 (`ratio.txt`). The worst large ones are nginx, 185 against 30, and the access log with dots, 55 against 22. Marks can keep far more apart:
+`((?:([ab]){3}){1,2}(bb(?:\b)?(\w|(?i:a))|([^a].)))+\z` has 2,392 against 85; the state and size limits decide there. It joins the
+largest finishes whose gcc cost step 2 records (r412 F18).
 
-**Its machine.** A second NFA with marks, its own build-site row (`pcrec_bs_finish`), outside the memo, minimized on its own. Not "one construction,
+**Its machine.** A second NFA with marks, with its own build-site rows (section 2), outside the memo, minimized on its own.
+`pcrec_build_min_dfa` returns the finish unminimized, as it does an island machine; the analysis runs, then the minimizer with the
+operation labels. Not "one construction,
 minimized twice": the search and match-here are built over one NFA, which must stay free of marks; `pcrec_minimize_dfa` rewrites in place and drops the
 lists; the memo keeps only the minimized machine. The subset budget is charged for it as for any machine, so a moved pattern pays twice. It is rooted at the pattern's
 start like two existing machines, and takes the limit of the one the pattern has (section 2). It fills no row of a view state that a walk
 cannot enter: pcrec's own machine for the nginx line has 501 states because it does; the finish has 186 before merging.
 
-**The emitted finish.** Code, a label a state, registers as locals (D19). It returns the registers. The table form needs more instructions on 26 of 28, and lost on
+**The emitted finish.** Code, a label a state, registers as locals (D19). The finish is one `static` function, not inlined, called
+from every success site; T2 re-counts the 28 in that form. At E the finish turns the reading of its end state and view into one OUT
+value for each edge of a moving group (unset, E-k, S+k or register+k). The writer's source `register` names that out value, never an
+allocator register. The counts of section 3 are for a finish that stores the groups itself; T2 re-counts. The table form needs more instructions on 26 of 28, and lost on
 long records in the timed study. One form is built: code.
 
-**The writer of groups.** The existing per-group row writes every edge from its SOURCE: a constant from S, a constant from E, unset, or a register. So one
+**The writer of groups.** The existing per-group row writes every edge from its SOURCE: a constant from S, a constant from E, unset, or `register` (an out value). So one
 writer serves fixed and moving, and `(\d{4}):(.*),(.*)` carries marks for two groups only. Unlocks, each with its trigger: a label's value
 (the front end's first label); group 0 at a moving place (`(?<0>B)`); the VM not saving groups the finish writes (T3's split).
 
@@ -174,7 +193,7 @@ retry; the subset budget. **Deleted:** under `--engine=dfa`, a moved pattern's V
 
 ## 2. Size and limits
 
-- **States.** Raw states equal those without groups on all 28 and on 357 of 357 study patterns, by construction. After merging they do not: marks keep states apart.
+- **States.** Raw states equal those without groups on all 28 and on 354 of 354 study patterns, by construction. After merging they do not: marks keep states apart.
   The largest of the 28 is nginx, 185 against 30; the most registers is 48 (access log with dots).
 - **What still grows** (`cost.txt`; bytes and gcc's work by `build/pcrec --features all` and gcc -O2):
 
@@ -186,10 +205,13 @@ retry; the subset budget. **Deleted:** under `--engine=dfa`, a moved pattern's V
 | `(.*)a(.*)b..`, 24 groups | 24, 276 | 51 KB | 7.7 G | 2.4 G |
 
   Without groups the merged nginx machine stays at 30 states throughout.
+  (The `{1,34}` row was 432 KB and 99.6 G in r412's count: rev 1's model let a waiting `$` cross a newline, so every state had a newline
+  step with writes and two copies of its end reading, 2,909 steps against 1,752.)
 - **nginx with all six real optional parts is refused as a DFA even without groups**: its text passes the 1,000,000-byte limit (1,075,556, r412; `--no-captures --engine=dfa`
   refuses it). `((a)|ab){0,4000}c` and `(.*)x(.{14})` are over the state limits without groups. All three stay where they are.
-- **State limit.** The finish takes the limit of the machine it is rooted beside: 10,000 (`PCREC_MAX_DFA_STATES_GOTO`) for the 21 of 28 that the `attempt` machine searches,
-  4,096 (`PCREC_ANCHORED_MAX_STATES`) for the 7 that have a match-here machine.
+- **State limit.** Two build-site rows, `finish-attempt` (`PCREC_MAX_DFA_STATES_GOTO`, 10,000) and `finish-search`
+  (`PCREC_ANCHORED_MAX_STATES`, 4,096), picked by the scan choice, whether or not a match-here machine was built. Of the 28 the
+  `attempt` machine searches 21; the other 7 have a match-here machine.
 - **Text and compile time.** T2 uses the existing emitted-size limit; the finish counts in it. T2 records gcc's cost of its largest admitted finishes (F18, PLAN): if one
   costs over ten times its artifact without it, the next measure is a finish out of line or a register limit.
 - **T1 reports pcrec's own counts** for the 28 before any growth limit is set. The model reproduces pcrec's interned count on 24 of 28 (section 3a).
@@ -227,13 +249,13 @@ The five answer-level findings of r412 all sat in this gap. `today.txt` has pcre
 |---|---|---|
 | views of a state by next byte, last newline, end; equal lists folded | has all three, never folded for slots | the finish keeps every view's slots; T1's listing is replayed against libpcre2 |
 | rows filled also for view states no walk enters | counts them (`interned`), does not build them | the finish skips them |
-| four starts by the byte before S | has them | one analysis over all |
+| the starts, `s0` and one for each context atom (at most 16), chosen by none or the context atom of the byte before S (`s0`, `s1u[]`) | has them | one analysis over all |
 | a start for the retry after an empty match | has it | built in T2 |
 | priming over several bytes (long lookbehind), a start for `\G` | **lacks both** | declined, section 4 |
 | obligations and tentative accepts (lookaheads over one character) | **lacks both** | declined, section 4; [CHECKERS] U6 |
 | `&`, the character-stepped DFA, Unicode word boundaries | **lacks all** | not MOVING: the reader table, section 5 |
-| atomic groups and possessive loops that a rewrite removes | lacks them; 17 of the 375 are left out | T1's listing against libpcre2 covers them, or they decline |
-| nested loops over empty passes (`((?:(((?:$)*){0,2}){3}((b\|(?!a))){2,}){0,2}){1,2}?`) build | over 200,000 closure steps, left out: 4 of 10,000 random patterns | T1 uses pcrec's own closure |
+| atomic groups and possessive loops that a rewrite removes | lacks them; 17 of the 375 are left out by the parser or libpcre2, these among them | T1's listing against libpcre2 covers them, or they decline |
+| nested loops over empty passes (`((?:(((?:$)*){0,2}){3}((b\|(?!a))){2,}){0,2}){1,2}?`) build | over 200,000 closure steps, left out: 4 of 10,000 random patterns and 3 of the 375 | T1 uses pcrec's own closure |
 | `attempt` machine (21 of 28) or match-here (7) | one rooted machine | two hosts, section 2 |
 | the scan-edge pass, stays, tables, compound parts | lacks them | the finish has none of them (section 9) |
 | counts for the 28 | equal to pcrec's on 24; differ on nested-ab 4/3, kv-loop 13/9, loops-3 22/9, ISO date 49/50 | T1 explains the four or matches them |
@@ -252,8 +274,11 @@ The five answer-level findings of r412 all sat in this gap. `today.txt` has pcre
 | `\K`, callouts | excluded by their own rows | - |
 | over a limit, or larger than `groups-growth` allows | section 2 | - |
 | `--engine=vm`; by default `-fno-vm-free-search` | the caller said so | - |
+| a lookaround with an unlimited repeat or an assertion in it: `^(?=.*\d)(\w+) (\w+)$` | no DFA form, groups or not | [CHECKERS] |
 
-The first three are asked of the MACHINE, not of the text: it has obligations or tentative accepts, primes over more than one byte, or has the `\G` start.
+The first three are asked of the MACHINE, not of the text: its NFA has a checker (`nfa.nchk`), or an `N_GSTART`. That declines every
+lookahead or lookbehind longer than one character beside a moving group, also one that is always decided inside the match
+(`^(?!foo)(\w+) (\w+)$`); a one-character one builds no checker and stays in.
 A condition on a group and the verbs do not stay on the VM: they do not compile (`(?:(a)|b)(?(1)c|d)`, `(a+)(*SKIP)b`). A call without delivery is spliced; the copy carries no marks.
 
 ## 5. The rows it is (no special case)
@@ -262,7 +287,7 @@ A condition on a group and the verbs do not stay on the VM: they do not compile 
 |---|---|
 | captures verdict `CAPV_NONE, DEAD, FIXED, LIVE` | one value, `MOVING`, between FIXED and LIVE: every tracked group's reason is `unset-path`, `repeated` or `width` |
 | `group_fill_rows[]`, row `per-group` | its source gains `register`; no new row |
-| the build-site rows | one row, `finish` |
+| the build-site rows | two rows, `finish-attempt` (`PCREC_MAX_DFA_STATES_GOTO`) and `finish-search` (`PCREC_ANCHORED_MAX_STATES`), picked by the scan choice, whether or not a match-here machine was built |
 | the split's rule (`split_open`): FIXED | FIXED or MOVING, each with its own default (section 7); a finish that is not built is a decline, not a condition of the rule |
 
 **Who reads the verdict.** The reason is not a guard: the fact records only the FIRST reason met (`(?:(?=(a))a|b)` reads `unset-path`). What keeps such patterns out is that another row
@@ -278,7 +303,8 @@ already excludes the DFA (`others`). Every reader, with MOVING's answer:
 | `ir_refusals[]` (`compile.c`, `irr_fixed`) | FIXED | a row for MOVING; else `--emit-ir` is an internal error |
 | `gf_fixed`, `gf_unset` (`emit_dfa.c`) | FIXED; DEAD, NONE | `gf_fixed` takes MOVING |
 
-`PcrecSuccess` gains the subject, its length and the search start: the finish needs them and the writer has only spans today.
+`PcrecSuccess` gains the subject and its length: the finish needs them and the writer has only spans today. The search start joins
+with the unit that admits `\G`.
 
 **By default 27 of the 28 can move.** The split needs a prefilter that is exact, and a pattern that can match empty has none (the web address, `today.txt`).
 
@@ -300,7 +326,7 @@ A pattern is SLOWER in a regime if TAGGED/TODAY is over 1.044 and over that regi
 | 1 | an answer differs from libpcre2, or the DFA gives up | RED, no verdict |
 | 2 | fewer than 10 patterns | REPORTED, not judged; stays on today's path |
 | 3 | more than a quarter of its patterns decline on size | HIS: size decides, not speed |
-| 4 | in a decided regime with at least 10 patterns with matches the middle ratio is over 0.80 (four or more moving groups) or 0.95 (fewer) | STAYS on today's path |
+| 4 | in a decided regime with at least 10 patterns the middle ratio is over its bar: where matches are frequent, 0.80 (four or more moving groups) or 0.95 (fewer); where they are rare (one match in 4 KB of prose, and no match), 1.00 | STAYS on today's path |
 | 5 | a regime is undecided: TODAY2's middle is over 1 % from TODAY's; or TODAY2 times 1.06 does not read slower; or the floor is over 1.06 | UNDECIDED: that regime once more with twice the rounds, then the owner |
 | 6 | a pattern is SLOWER, in any regime | HIS, with the cause read from the emitted code (D233); until he accepts, it stays |
 | 7 | otherwise | ON |
@@ -317,19 +343,26 @@ Apart from the rows: a text on which today gives up and the DFA answers has no r
 | one pattern 1.10, again in the re-run; gone in the re-run; slower only without a match | HIS; ON; HIS |
 | today gives up on one text; the DFA does | ON, the win listed; RED |
 | two of twenty too large; eight of twenty | ON; HIS |
+| only the rare regime over 0.80, under 1.00 (middle 0.90); only the rare regime at 1.02 | ON; STAYS |
 
-**What to expect.** Fed with this study's counts, also with a third of every gain given back, the group of large patterns reads HIS: the comma-only text and the 64 KB one of
-section 3. So the night will bring him that question, not a silent yes. The groups of small patterns hold 11 known losers of 12-26 and will most likely stay.
+**Why the rare regimes have their own bar** (r413 C1, ruled before any timing): a rare match leaves the groups little to save, and goal G1 speaks of the cost of the groups.
+
+**What to expect.** Fed with this study's counts, also with a third of every gain given back, the group of large patterns reads HIS (`drill.txt`): the middle of the one-match-in-4 KB regime is 0.82 (0.88 with a third back), under the rare bar, and row 6 finds the comma-only text and the 64 KB one of section 3. So the night will bring him that question, not a silent yes. The groups of small patterns hold 11 known losers of 12-26 and will most likely stay.
+
+Before step 4 (PLAN, r413 C2 and C3): a regime under 10 patterns is printed NOT JUDGED, and the text and `drill.py` are brought together on the control, with `^(.+),..,(.+)$` (8 and 12 fields, `,,,` and `a,a,a,`) added to the pattern list.
 
 ## 7. Steps
 
 | step | what | who sees it | gate |
 |---|---|---|---|
-| **T1** marks, dark | the finish's NFA with mark nodes, the trie's decline, the splice; its build-site row; origins beside the steps; the retry's start; the slot analysis and registers; the minimizer's label; a listing of a finish as text. All only on request | nobody | byte identity over the corpus; the listing replayed against libpcre2 before any C exists; pcrec's counts for the 28; plants and reach of section 8 |
-| **T2** `--engine=dfa` | `MOVING` and its readers; the finish as code; the register source; search, match-here, retry; the declines of section 4. Spec: cli.md 1.13 and 2.10, tuning.md 2.63, pattern_language.md 7.13, limits.md 8.4, `RX_NCAPS`, the give-up text, the cost of a missing match-here | who passes `--engine=dfa`: refused before, compiles now. **First step that serves the large patterns** | `--engine=dfa` over every captures-only pattern against libpcre2 and the forced VM; no mover without the flag; F6's two patterns still refused; gcc's cost recorded |
+| **T1** marks, dark | the finish's NFA with mark nodes, the trie's decline, the splice; its build-site rows; origins beside the steps; the retry's start; the slot analysis and registers; the minimizer's label; a listing of a finish as text. All only on request | nobody | byte identity over the corpus; the listing replayed against libpcre2 before any C exists; pcrec's counts for the 28; plants and reach of section 8 |
+| **T2** `--engine=dfa` | `MOVING` and its readers; the finish as code; the register source; search, match-here, retry; `emit_match_def` asks for group 0 alone, no finish runs for it; the declines of section 4. Spec: cli.md 1.13 and 2.10, tuning.md 2.63, pattern_language.md 7.13, limits.md 8.4, `RX_NCAPS`, the give-up text, the cost of a missing match-here | who passes `--engine=dfa`: refused before, compiles now. **First step that serves the large patterns** | `--engine=dfa` over every captures-only pattern against libpcre2 and the forced VM; no mover without the flag; F6's two patterns still refused; gcc's cost recorded |
 | **T3** the default, switched off | the split's row for MOVING, off, with its own test lever; `groups-growth`'s row; the stamps, one for the finish's host | nobody | with the lever: all of section 8; without: identity but for a new stamp value |
 | **T4** the switch | per section 6 | everyone | the manifest equals the movers; REACH sweep |
 
+- **T1's listing**, on request: a lever of `src/core/harness_levers.def`; it holds for each start, state and view the step's target,
+  its operations and the final reading, enough for a replay with no other input.
+- **For T1's brief:** the machine needs both kinds of start, ordinary and retry, and `Dfa.notempty` is one flag a machine.
 - **T2 waits for nothing**: not for U4d-iv, not for a timing night. All 28 are inside its declines.
 - **T4 comes after U4d-iv.** Fixed and moving groups have a default each, so switching one on never switches the other. One public deny, `-fno-vm-free-search`, turns both off; public because this can be slower for someone (D195). No new flag bit.
 - T1 is the unit [CHECKERS] U5 plus the analysis. T1 and T2 may be one set, landed apart.
@@ -345,12 +378,12 @@ Every group of every match against libpcre2 10.46: every start, and its real ret
 | the 28, their texts and 3,000 damaged lines each | 28 (0) | 281,991, 0 | 28, 283,814, 0 | 0 |
 | two of the 28 on texts built from their own pieces | 2 (0) | 9,423, 0 | - | 0 |
 | the 70 hard cases of the first spike | 70 (0) | 1,184,218, 114,374 | 70, 1,184,218, 114,374 | 0 |
-| the 375 with a moving group | 375 (17) | 3,715,109, 348,301 | 358, 3,715,109, 348,301 | 0 |
+| the 375 with a moving group | 375 (20) | 3,663,140, 333,307 | 355, 3,663,140, 333,307 | 0 |
 | the critic's family for copies and shifts | 693 (0) | 1,626,928, 27,075 | 693, 1,626,928, 27,075 | 0 |
 | random, small grammar | 15,000 (0) | 61,867,095, 6,323,900 | 1,500, 6,057,293, 740,309 | 0 |
 | random, with assertions everywhere | 10,000 (4) | 85,708,344, 12,036,077 | 1,499, 13,336,942, 1,817,645 | 0 |
 | the same in UTF-8 | 2,000 (0) | 16,129,026, 1,944,787 | 500, 4,169,328, 500,114 | 0 |
-| **sum** | | 170,996,255, 20,881,182 | 30,847,753, 3,634,486 | 0 |
+| **sum** | | 170,944,286, 20,866,188 | 30,795,784, 3,619,492 | 0 |
 
 Left out: patterns outside the model's parser or limits (`answers.txt` names each reason); section 4's declined shapes are among them. On 16,927 matches libpcre2 gave up at a match limit of 300,000 and nothing was compared.
 
@@ -392,7 +425,7 @@ family, both random grammars and the 28, with the forced VM as a second witness 
 | sites 1, 2, 14: verdict, override, success writer | built since; section 5's readers |
 | RF-4, one accessor for a step's operations | still first, inside T1 |
 | site 5: the memo key covers the tags | the finish is outside the memo; nothing to add |
-| site 6: about 29 tests on NFA node kinds decide the new kind | only the walks that see the finish's NFA: closure, step, trie, splice; the others assert they never meet a mark |
+| site 6: about 29 tests on NFA node kinds decide the new kind | only the walks that see the finish's NFA: closure, step, trie, splice, `eps_edge` (the cycle test behind the empty-pass rule, K18) and `build_dfa_body`'s entry scan; the others assert they never meet a mark |
 | site 12: readers of a self-loop as a stay, the scan-edge pass | not run on the finish; it has its own loop rule |
 | site 17, RF-8: a new Job machine joins four hand lists (prime pool, prime roles, frees, start-table bits) | joins frees; the other three do not apply, as primed machines are declined. RF-8 rides if it is open |
 | site 25: a compound part that writes groups | a part calls the same writer; `(?:^\|,)(\w+)$` under `--engine=dfa` is T2's witness |
@@ -454,3 +487,27 @@ family, both random grammars and the 28, with the forced VM as a second witness 
 | F23 the hold | owner's page, section 7 |
 | F24 what does not compile | section 4 |
 | F25 one writer; T2 first | sections 1, 5, 7 |
+
+Review r413 (the re-check of rev 2):
+
+| finding | closed in |
+|---|---|
+| A1, A2, A3, A9 the question | owner's page |
+| A4, A5, A4b the headline table | owner's page |
+| A6 what stays on the VM | owner's page |
+| A7 time against count | owner's page |
+| A8 comma-only worst case | owner's page |
+| B1 lookbehind through the test | section 4 |
+| B2 what the finish hands to the writer | section 1 |
+| B3 one function | section 1 |
+| B4 two limits | sections 1, 2, 5 |
+| B5 unminimized | section 1 |
+| B6 the walkers | section 9 |
+| B7 the starts | sections 1, 3a, 5, 7 |
+| B8 the listing | section 7 |
+| B9 `rx_match` | section 7, T2 |
+| C1 the rare regimes | section 6, `drill.py` |
+| C2, C3 | PLAN before step 4, named in section 6 |
+| D1 compile cost's reason | section 2 |
+| D2 stale result files | evidence re-run; sections 1, 2, 3a, 8 |
+| D3 the worst machine | section 1 |
