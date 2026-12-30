@@ -911,6 +911,111 @@ V_O0_CONTROL = {
 # calls `__body`: no mover), arm64's armv8-a (q16; NEON V N2)
 V_CONTROL_TARGETS = {'amd64': 'x86-64-v3', 'arm64': 'armv8-a'}
 
+# THE WALK'S PER-WRITER -O0 CONTROL (walk_vector.md rev 4.1 §6 S5670, §9.3; R-64 U3): for
+# each WV writer, a witness rendered at its target with EVERY intrinsic of a mapped class
+# (O0_MAP) in the artifact replaced by a scalar stand-in of the same signature (force-
+# included, a byte loop -O0 never vectorises), compiled at -O0 by the host family's
+# compilers: leg (2) must red, for the RIGHT reason alone (the walk selector's caller
+# holds none of its row's mapped mnemonics). A map that names a scalar-colliding mnemonic,
+# or a leg (2) that stopped reading the row's `insn` (S5670), passes the control: red.
+# (family, target, writer, pattern); the witnesses render the writer as the TOP level.
+WV_O0_WITNESS = (
+    ('amd64', 'x86-64', 'eqor', '([.!?])\\s'), ('amd64', 'x86-64', 'ranges', '\\d{8}'),
+    ('amd64', 'x86-64-v3', 'eqor', '([.!?])\\s'), ('amd64', 'x86-64-v3', 'truffle', '\\d{8}'),
+    ('arm64', 'armv8-a', 'bitmap', '\\d{8}'),
+)
+WV_STANDIN = {
+    'amd64': ({'_mm_cmpeq_epi8(': 'sca_cmpeq16(', '_mm256_cmpeq_epi8(': 'sca_cmpeq32(',
+               '_mm_movemask_epi8(': 'sca_movemask16(', '_mm256_movemask_epi8(': 'sca_movemask32(',
+               '_mm256_shuffle_epi8(': 'sca_shuffle32(', '_mm_sub_epi8(': 'sca_sub16(', '_mm_min_epu8(': 'sca_minu16(',
+               '_mm_or_si128(': 'sca_or16(', '_mm256_or_si256(': 'sca_or32('}, r"""#include <immintrin.h>
+#include <string.h>
+#define SCA2(name, T, n, expr) static T name(T x, T y) { unsigned char a[n], b[n], r[n]; memcpy(a, &x, n); memcpy(b, &y, n); \
+    for (int k = 0; k < n; k++) r[k] = (expr); T o; memcpy(&o, r, n); return o; }
+SCA2(sca_cmpeq16, __m128i, 16, a[k] == b[k] ? 0xff : 0)
+SCA2(sca_cmpeq32, __m256i, 32, a[k] == b[k] ? 0xff : 0)
+SCA2(sca_sub16, __m128i, 16, (unsigned char)(a[k] - b[k]))
+SCA2(sca_minu16, __m128i, 16, a[k] < b[k] ? a[k] : b[k])
+SCA2(sca_or16, __m128i, 16, a[k] | b[k])
+SCA2(sca_or32, __m256i, 32, a[k] | b[k])
+static __m256i sca_shuffle32(__m256i x, __m256i y) { unsigned char a[32], b[32], r[32]; memcpy(a, &x, 32); memcpy(b, &y, 32);
+    for (int k = 0; k < 32; k++) r[k] = b[k] & 0x80 ? 0 : a[(k & 16) + (b[k] & 15)]; __m256i o; memcpy(&o, r, 32); return o; }
+static int sca_movemask16(__m128i x) { unsigned char a[16]; memcpy(a, &x, 16); int m = 0; for (int k = 0; k < 16; k++) m |= (a[k] >> 7) << k; return m; }
+static int sca_movemask32(__m256i x) { unsigned char a[32]; memcpy(a, &x, 32); unsigned m = 0; for (int k = 0; k < 32; k++) m |= (unsigned)(a[k] >> 7) << k; return (int)m; }
+"""),
+    'arm64': ({'vqtbl2q_u8(': 'vqsca2q_u8(', 'vqtbl1q_u8(': 'vqsca1q_u8(', 'vtstq_u8(': 'vtscaq_u8(',
+               'vshrn_n_u16(': 'vshrnsca_u16(', 'vceqq_u8(': 'vceqscaq_u8('}, O0_STANDIN_ARM64 + r"""static uint8x16_t vtscaq_u8(uint8x16_t x, uint8x16_t y)
+{
+    unsigned char a[16], b[16], r[16];
+    vst1q_u8(a, x);
+    vst1q_u8(b, y);
+    for (int k = 0; k < 16; k++)
+        r[k] = (a[k] & b[k]) ? 0xff : 0;
+    return vld1q_u8(r);
+}
+static uint8x16_t vceqscaq_u8(uint8x16_t x, uint8x16_t y)
+{
+    unsigned char a[16], b[16], r[16];
+    vst1q_u8(a, x);
+    vst1q_u8(b, y);
+    for (int k = 0; k < 16; k++)
+        r[k] = a[k] == b[k] ? 0xff : 0;
+    return vld1q_u8(r);
+}
+static uint8x8_t vshrnsca_u16(uint16x8_t x, int n)
+{
+    unsigned short a[8];
+    unsigned char r[8];
+    vst1q_u16(a, x);
+    for (int k = 0; k < 8; k++)
+        r[k] = (unsigned char)(a[k] >> n);
+    return vld1_u8(r);
+}
+"""),
+}
+
+
+def wv_o0_controls(pcrec, host, cc_of, work):
+    """WV_O0_WITNESS run: [(ok, line)]; another family's cells are SKIPPED lines (ok None)."""
+    out = []
+    for fam, tn, writer, pat in WV_O0_WITNESS:
+        name = '%s %s %r' % (tn, writer, pat)
+        if fam != host:
+            out.append((None, 'SKIPPED: walk -O0 control %s (family %s, host %s)' % (name, fam, host)))
+            continue
+        cd = tempfile.mkdtemp(prefix='wvo0.', dir=work)
+        r = sh([pcrec, '-p', 'rx', '--features', 'all', '--no-captures', '-fmemfn-simd=' + tn, '-o', cd + '/a.c',
+                '--pattern', pat], 60)
+        if r is None or r.returncode:
+            out.append((False, 'walk -O0 control %s: pcrec refused or failed' % name)); continue
+        raw = open(cd + '/a.c', encoding='utf-8', errors='surrogateescape').read()
+        sel = {m.group('fn'): m.group('stamp') for m in SELECTOR.finditer(raw) if m.group('callee') == m.group('fn')}
+        wsel = sorted(fn for fn in sel if re.search(r'_mf\d+_wv$', fn))
+        rep, standin = WV_STANDIN[fam]
+        planted = raw
+        for k, v in rep.items():
+            planted = planted.replace(k, v)
+        if not wsel or planted == raw:
+            out.append((False, 'walk -O0 control %s did not apply (walk selectors %s)' % (name, wsel))); continue
+        with open(cd + '/a.c', 'w', encoding='utf-8', errors='surrogateescape') as f:
+            f.write(planted)
+        with open(cd + '/standin.h', 'w') as f:
+            f.write(standin)
+        for cc in cc_of[fam]:
+            cell = '%s -march=%s' % (os.path.basename(cc), tn)
+            r = sh([cc, '-O0', '-c', '-march=' + tn, '-include', cd + '/standin.h', '-o', cd + '/a.o', cd + '/a.c'], 120, cwd=cd)
+            if r is None or r.returncode:
+                out.append((False, 'walk -O0 control %s did not compile at -O0 (%s)' % (name, cell))); continue
+            why = o0_inline_issues(planted, {fn: sel[fn] for fn in wsel}, cd + '/a.o', cell, fam)
+            insn = o0_level_insn(wsel[0], sel[wsel[0]], fam)[0]
+            right = [w for w in why if ' -O0: ' in w and w.endswith('holds no %s' % insn)]
+            if right and len(right) == len(why):
+                out.append((True, 'walk -O0 control %s rejected by leg (2) alone (%s: %s)' % (name, cell, right[0])))
+            else:
+                out.append((False, 'walk -O0 control %s NOT rejected by leg (2) for the right reason (%s: %r)' % (name, cell, why[:2])))
+        subprocess.run(['rm', '-rf', cd])
+    return out
+
 
 # THE DIFF PRIMITIVE'S STANDING CONTROL (neon_v.md §8.4, r212 N0E-6, r214 N0-6), on
 # every run, before the population: a known record list, then the x86-64-v3 `(?i)cat`
@@ -1462,6 +1567,14 @@ def main():
                 bad('%s: a %s -O0 compile leaves selector(s) %s without an issue' % (tn, what, miss))
             else:
                 ok('%s: a %s -O0 compile is an issue for each of %d selector(s)' % (tn, what, len(vrec['sel'])))
+    # the walk's per-writer -O0 control (above WV_O0_WITNESS), the host family's cells run
+    for good, line in wv_o0_controls(a.pcrec, host, cc_of, os.environ.get('TMPDIR') or tempfile.gettempdir()):
+        if good is None:
+            print(line)
+        elif good:
+            ok(line)
+        else:
+            bad(line)
     if na:
         print('N/A controls (region plants at a region-less target): %s'
               % ', '.join('%s %d' % kv for kv in sorted(na.items())))
