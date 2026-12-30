@@ -3,7 +3,8 @@ this file and the rule differ, the rule holds.
 
   python3 -I -B r68a_ana.py leg DIR LEG          one leg's status, `LEGSTATUS LEG PASS|FAIL <marks>|VOID <why>|INCOMPLETE <why>|
                                                  VETO <cause>|UNREAD <why>|CLEAR` (the job's rerun decision)
-  python3 -I -B r68a_ana.py verdict DIR [DIR..]  every leg of every DIR (the x86 box's run and the Mac's): DIR0/result.tsv,
+  python3 -I -B r68a_ana.py legverdict DIR LEG   the leg job's own line `VERDICT a leg LEG <status> [why]` (R-3)
+  python3 -I -B r68a_ana.py verdict DIR [DIR..] [--out D]  THE READER (R-3): every leg of every DIR (the x86 box's run and the Mac's): DIR0/result.tsv,
                                                  DIR0/slower.tsv, DIR0/over110.tsv, DIR0/report.txt; the verdict lines on stdout
   python3 -I -B r68a_ana.py answers ROWS T..   the pre-timing answer pass (RED on any two answers of a pattern on a text)
   python3 -I -B r68a_ana.py --selftest           plants each mark's failure, VOID, VOID beside a measured loss (FREEZE-7),
@@ -52,6 +53,7 @@ STRATA = ('W/tab', 'R/tab', 'W/cmp', 'R/cmp')
 DECIDE = {'gcc': 'x86-gcc-O2', 'clang': 'x86-clang-O2'}
 VETO_LEGS = ('x86-gcc-O3', 'x86-clang-O3', 'mac-gcc-O2', 'mac-clang-O2')
 SMOKE = '--smoke' in sys.argv
+OUTDIR = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else None
 
 
 def tname(t):
@@ -323,8 +325,31 @@ def hop_wins(lg):
     return 'hop wins (W/H > 1 + null on any text): %d of %d M rows, %d of %d corpus sites' % (m, len(lg.M), ws, sites)
 
 
+def same_inputs(dirs):
+    """the reader's check that every leg dir timed one commit and one set of texts (R-3: one manifest a leg)"""
+    why = []
+    def rd(d, f):
+        p = os.path.join(d, f)
+        return open(p).read() if os.path.exists(p) else None
+    for f, what in (('manifest.txt', 'the commit and the timed texts (manifest.txt)'), ('texts.sha256', 'the natural texts'),
+                    ('bundle/texts_sha.tsv', 'the made texts'), ('texts_manifest.txt', 'the texts manifest')):
+        v = {d: rd(d, f) for d in dirs}
+        if any(x is None for x in v.values()):
+            why.append('%s missing in %s' % (f, ' '.join(d for d, x in v.items() if x is None)))
+        elif len(set(v.values())) > 1:
+            why.append('%s differ between the leg dirs' % what)
+    return why
+
+
 def verdict(dirs, quiet=False):
     legs = legs_of(dirs)
+    if len(dirs) > 1 and not SMOKE:
+        bad = same_inputs(dirs)
+        if bad:
+            return ['VERDICT a FACT STOP the legs differ: ' + '; '.join(bad)]
+    names = [lg.name for lg in legs]
+    if len(set(names)) < len(names):
+        return ['VERDICT a FACT STOP a leg is given twice: ' + ' '.join(sorted({n for n in names if names.count(n) > 1}))]
     byname = {lg.name: lg for lg in legs}
     red = red_of(legs)
     P = 'SMOKE VERDICT' if SMOKE else 'VERDICT'
@@ -369,7 +394,8 @@ def verdict(dirs, quiet=False):
     if quiet:
         return lines
     # ------------------------------------------------------------------------------------------------ the files
-    d0 = dirs[0]
+    d0 = OUTDIR or dirs[0]
+    os.makedirs(d0, exist_ok=True)
     with open(d0 + '/result.tsv', 'w') as f, open(d0 + '/slower.tsv', 'w') as g, open(d0 + '/over110.tsv', 'w') as o:
         f.write('leg\tunit\trow\tgroup\tstratum\ttext\tH\tH_min\tH_max\tW\tW_min\tW_max\tH2\tH2_min\tH2_max\tratio\tnull_pct\tnull_abs\tnull2_pct\n')
         g.write('leg\trow\tgroup\ttext\tratio\tnull_pct\tpattern_esc\n'); o.write('leg\trow\ttext\tratio\tcause (D233: read from the machine code, checked by one change; OWED by hand)\n')
@@ -432,11 +458,16 @@ def pct(x):
     return '-' if x is None else '%.2f%%' % (100 * x)
 
 
-def leg_main():
+def leg_main(line=False):
     d, ln = sys.argv[2], sys.argv[3]
     R = Run(d); lg = Leg(R, ln)
     s, w = lg.status(red_of([lg]))
-    print('LEGSTATUS', ln, s, w)
+    if line:   # R-3: the leg job's own verdict line (the reader combines the legs into (a)'s)
+        print('%s a leg %s %s%s' % ('SMOKE VERDICT' if SMOKE else 'VERDICT', ln, s, (' ' + w) if w else ''))
+        if lg.name in DECIDE.values() and not lg.inc:
+            print('# ' + hop_wins(lg))
+    else:
+        print('LEGSTATUS', ln, s, w)
 
 
 # -------------------------------------------------------------------------------------------------------------- selftest
@@ -445,7 +476,7 @@ def selftest():
     base = tempfile.mkdtemp(prefix='r68a-ana-selftest.', dir=os.environ.get('TMPDIR'))
     ok = True
 
-    def make(name, legs, plant=None, rounds=3):
+    def make(name, legs, plant=None, rounds=3, units=None, seed=None):
         d = os.path.join(base, name); os.makedirs(d)
         open(d + '/params.tsv', 'w').write('key\tvalue\nrounds\t%d\nplacements\t0,16,32,48\n' % rounds)
         rows = []
@@ -476,7 +507,7 @@ def selftest():
                     for r in rows:
                         g.write('\t'.join(r[c] for c in cols) + '\n')
                 open('%s/census-%s.line' % (d, ln), 'w').write('R68ACENSUS leg=%s M=48 N=24 floors-ok\n' % ln)
-                rnd = random.Random(ln + name)
+                rnd = random.Random(ln + (seed or name))
                 with open('%s/times-%s.out' % (d, ln), 'w') as g:
                     for r in rows + extra:
                         arms = ('H', 'W') if r['kind'] == 'CR' else ('H', 'W', 'H2')
@@ -495,8 +526,8 @@ def selftest():
                                             v, m, hsh, fl, skip = plant(ln, r, t, a, z, k, v, m, hsh, fl)
                                             if skip:
                                                 continue
-                                        g.write('r68:%s\t%s\t%d\t%d\t%s\t1000\t%d\t%s\t1\t%d\t%.4f\t1\t1\t0\t%.4f\n' % (
-                                            r['id'], a, k, z, ('freq.set' if t == 'freq' else t), m, hsh, fl, v, v))
+                                        g.write('r68:%s\t%s\t%d\t%d\t%s\t%d\t%d\t%s\t1\t%d\t%.4f\t1\t1\t0\t%.4f\n' % (
+                                            r['id'], a, k, z, ('freq.set' if t == 'freq' else t), (units or {}).get(t, 1000), m, hsh, fl, v, v))
         return d
 
     def chk(name, d, want):
@@ -560,6 +591,24 @@ def selftest():
         ['VERDICT a clang LAND', 'VERDICT a FACT LAND'])
     chk('a veto leg with a VOID text: UNREAD', make('vunread', ALL, P(lambda ln, r, t, a, z, k, v: v * (1.12 if int(r['id'][1:]) % 3 == 0 else 1.0) if ln == 'mac-gcc-O2' and t == 'log' and a == 'H2' and r['kind'] == 'M' else None)),
         ['UNREAD mac-gcc-O2 null over 5 % on log', 'VERDICT a FACT STOP'])
+    # R-5: NO BYTE WEIGHT. Unequal text sizes (log 207,323 bytes, the others 262,144, short 256 calls): each text is one ratio
+    # in its mean. W/H is set per natural text (prose 0.70, log 1.30, source 0.90, records 0.90); the equal-weight row natural
+    # is their geometric mean, 0.9266; a byte-weighted mean would read 0.9094 (log's weight 207323/993755). The same data with
+    # every size equal must read the same numbers.
+    want = {'prose': 0.70, 'log': 1.30, 'source': 0.90, 'records': 0.90}
+    eqw = gm(want.values())
+    byw = math.exp(sum(math.log(v) * (207323 if t == 'log' else 262144) for t, v in want.items()) / (3 * 262144 + 207323))
+    setw = P(lambda ln, r, t, a, z, k, v: v / 0.9 * want[t] if a == 'W' and t in want and r['kind'] in ('M', 'N') else None)
+    U1 = dict(prose=262144, source=262144, records=262144, log=207323, short=256, near=8192, dense=8192, freq=65536, none=4096, late=4100)
+    got = []
+    for nm, u in (('bytes', U1), ('eqbytes', None)):
+        d = make(nm, ['x86-gcc-O2'], setw, units=u, seed='bytes')
+        lg = Leg(Run(d), 'x86-gcc-O2')
+        got.append((lg.mean_natural(lg.M, set(TEXTS)), lg.text_mean(lg.M, 'log')[0], lg.text_mean(lg.M, 'prose')[0]))
+    eq = abs(got[0][0] - eqw) < 2e-3 and abs(got[0][0] - byw) > 0.01 and all(abs(x - y) < 1e-9 for x, y in zip(got[0], got[1])) \
+        and abs(got[0][1] - 1.30) < 2e-3 and abs(got[0][2] - 0.70) < 2e-3
+    print('selftest', 'ok ' if eq else 'BAD', 'no byte weight (R-5): unequal text sizes, mean natural %.4f = equal-weight %.4f (byte-weighted would be %.4f), '
+          'log 1.30 and prose 0.70 each one ratio; equal sizes read the same' % (got[0][0], eqw, byw)); ok &= eq
     # the hop-wins line and the files, on the LAND run
     v = verdict([os.path.join(base, 'land')])
     hw = [l for l in v if 'hop wins' in l]
@@ -571,10 +620,14 @@ def selftest():
 
 if __name__ == '__main__':
     a = [x for x in sys.argv[1:] if x != '--smoke']
+    if '--out' in a:
+        i = a.index('--out'); del a[i:i + 2]
     if a and a[0] == '--selftest':
         selftest()
     elif a and a[0] == 'leg':
         leg_main()
+    elif a and a[0] == 'legverdict':
+        leg_main(True)
     elif a and a[0] == 'answers':
         # the pre-timing answer pass: ROWS.tsv TIMES..: every (pattern, text) one answer across every file, else RED (exit 1)
         R = {r['id']: r for r in read_tsv(a[1])}; seen, bad = {}, []

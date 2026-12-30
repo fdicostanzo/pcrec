@@ -50,11 +50,14 @@ def make_texts(repo):
     filt = lambda b: b''.join(l for l in b.splitlines(True) if not BAN.search(l))
     used_spec = {'docs/spec/' + x for x in ('match_api.md', 'tuning.md', 'limits.md', 'rxt_format.md', 'measures.md', 'CLAUDE.md')}
     T = {}
-    T['prose'] = filt(cat(*[p for p in ls('docs/spec', '.md') if p not in used_spec and p.count('/') == 2]))[:N]
-    T['source'] = filt(cat(*ls('src/opt', '.c'), *ls('src/facts', '.c')))[:N]
+    pf = [p for p in ls('docs/spec', '.md') if p not in used_spec and p.count('/') == 2]
+    sf = ls('src/opt', '.c') + ls('src/facts', '.c')
+    T['prose'] = filt(cat(*pf))[:N]
+    T['source'] = filt(cat(*sf))[:N]
     u = git(repo, 'show', PIN + ':third_party/ucd-16.0.0/UnicodeData.txt')
     a = u.index(b'\n', 500000 - 1) + 1
     T['records'] = filt(u[a:a + 2 * N])[:N]
+    _, rhi = raw_extent(u, a, True)
     lg = git(repo, 'show', PIN + ':third_party/elastic-examples-apache-logs-bc53b584/apache_logs.txt')
     # loopmend's stretch: apache_logs[300000:], BAN-filtered lines, its first 262144 bytes: find the raw end it consumed
     raw, kept = 300000, 0
@@ -73,21 +76,144 @@ def make_texts(repo):
         s = s[:s.rindex(b'\n') + 1]
         parts.append(filt(s))
     T['log'] = b''.join(parts)[:N]
+    free = [(lo, hi) for lo, hi in free]
     for n in ('prose', 'source', 'records'):
         assert len(T[n]) == N, (n, len(T[n]))
     T['short'] = b''.join(T[n][k * 6000 + 400:k * 6000 + 460] for k in range(36) for n in ('prose', 'log', 'records', 'source'))[:8192]
     assert len(T['short']) == 8192
-    return T, free
+    free = [(lo + (0 if not lo else lg[lo:hi].index(b'\n') + 1), lo + lg[lo:hi].rindex(b'\n') + 1) for lo, hi in free]
+    prov = dict(prose=('docs/spec (%d files)' % len(pf), pf), source=('src/opt + src/facts (%d files)' % len(sf), sf),
+                records=(UCDF, [(a, rhi)]), log=(LOGF, free))
+    return T, prov
 
 
 def texts():
     repo, out = sys.argv[2], sys.argv[3]
     os.makedirs(out, exist_ok=True)
-    T, free = make_texts(repo)
+    T, prov = make_texts(repo)
     for n, b in T.items():
         open(os.path.join(out, n), 'wb').write(b)
         print(n, len(b), hashlib.sha256(b).hexdigest())
-    print('# log stretches (raw offsets of apache_logs.txt at %s): %s' % (PIN, ' '.join('[%d,%d)' % x for x in free)))
+    if len(sys.argv) > 4:   # the manifest's DEVIATION record (R-4, R-5), written before any data
+        mine = dict(log=prov['log'][1], records=prov['records'][1], prose=set(prov['prose'][1]), source=set(prov['source'][1]))
+        with open(sys.argv[4], 'w') as f:
+            f.write('TEXTS at %s (NEW stretches; r68time_rule.md "Texts"); figures are per byte (a call for short): no text is weighed by its size, each is one ratio in its mean (R-5)\n' % PIN)
+            for n in ('prose', 'source', 'records', 'log'):
+                src, st_ = prov[n]
+                where = ' '.join('[%d, %d)' % x for x in st_) if n in ('log', 'records') else src + ': ' + ' '.join(st_) + ' (BAN-filtered lines, the first 262144 bytes)'
+                f.write('text %s bytes %d sha256 %s from %s %s\n' % (n, len(T[n]), hashlib.sha256(T[n]).hexdigest(),
+                                                                  src if n in ('log', 'records') else '', where))
+            f.write('text short bytes %d sha256 %s from the four, 60-byte cuts (256 subjects of 8 to 40 bytes in the driver)\n' % (
+                len(T['short']), hashlib.sha256(T['short']).hexdigest()))
+            f.write('DEVIATION log: %d bytes, not 262144: %s holds 1,000,000 bytes and the earlier lanes took three stretches of it, so the '
+                    'log is its three UNUSED stretches, each cut to whole lines, BAN-filtered, joined (ACCEPTED: R-4, the kit manager; R-5, main)\n' % (len(T['log']), LOGF))
+            f.write('OVERLAP CHECK (the earlier lanes\' stretches read from their committed code; raw byte offsets for log and records, '
+                    'file names for prose and source):\n')
+            for l in overlap(repo, mine):
+                f.write('  ' + l + '\n')
+        print('# manifest: ' + sys.argv[4])
+
+
+# --------------------------------------------------------------------------------------------- the texts' DEVIATION record
+# R-4 / R-5 (the kit manager, main): the 207,323-byte log is ACCEPTED as a DEVIATION from the rule's 256 KB; the manifest,
+# written before any data, records each natural text's bytes and source stretches, the reason, and the overlap check stated
+# as exactly what it is. The earlier lanes' stretches are READ FROM THEIR COMMITTED CODE (a regex over the file at its
+# commit; a regex that finds nothing is `not compared: <why>`, never assumed):
+EARLIER = (   # lane, repo path of the code that made its texts, the commit to read it at, the commit its texts were cut from
+    ('loopmend', 'docs/dev/lanes/loopmend_evidence/build.py', '8243307c3', '986adde73'),
+    ('u2time', 'tests/memfn/timing/u2time_bundle.py', '6ca3c31b9', '986adde73'),
+    ('loopwhy', 'docs/dev/lanes/loopwhy_evidence/fresh.py', '8243307c3', '70d92ca80'),
+    ('r67list', 'docs/dev/lanes/r67list_evidence/texts3.py', '8243307c3', 'dec1063a3'),
+)
+LOGF = 'third_party/elastic-examples-apache-logs-bc53b584/apache_logs.txt'
+UCDF = 'third_party/ucd-16.0.0/UnicodeData.txt'
+
+
+def earlier_stretches(repo):
+    """{lane: {'log': (lo, hi) raw, 'records': (lo, hi) raw, 'prose': set(files), 'source': set(globs/files)} or why}"""
+    out = {}
+    for lane, path, at, cut in EARLIER:
+        try:
+            code = git(repo, 'show', at + ':' + path).decode('latin-1')
+        except subprocess.CalledProcessError:
+            out[lane] = 'not compared: %s not at %s' % (path, at); continue
+        d = {'cut': cut, 'filter': 'BAN' in code and "BAN.search" in code}
+        if lane == 'r67list':
+            m = re.search(r"log=\(cat\('%s'\), (\d+)\)" % re.escape(LOGF), code)
+            n = re.search(r"records=\(cat\('%s'\), (\d+)\)" % re.escape(UCDF), code)
+            pr = re.search(r"prose=\(cat\(\*under\('([^']+)', '\.md'\), \*under\('([^']+)', '\.md'\)\)", code)
+            so = re.search(r"source=\(cat\(\*under\('([^']+)', '\.c'\)\)", code)
+            d['filter'] = False
+            if m: d['log'] = int(m[1])
+            if n: d['records'] = int(n[1])
+            if pr: d['prose'] = {pr[1] + '/', pr[2] + '/'}
+            if so: d['source'] = {so[1] + '/'}
+        elif lane == 'loopwhy':
+            m = re.search(r"apache_logs\.txt'\)\[(\d+):\]", code); n = re.search(r"UnicodeData\.txt'\)\[(\d+):\]", code)
+            pr = re.search(r"'prose':rd\(([^)]*)\)", code); so = re.search(r"'source':rd\(([^)]*)\)", code)
+            if m: d['log'] = int(m[1])
+            if n: d['records'] = int(n[1])
+            if pr: d['prose'] = set(re.findall(r"'([^']+)'", pr[1]))
+            if so: d['source'] = {x.replace('*.c', '') for x in re.findall(r"'([^']+)'", so[1])}
+        else:   # loopmend's build.py, u2time_bundle.py (the same natural())
+            m = re.search(r"apache_logs\.txt'\)\[(\d+):\]", code)
+            n = re.search(r"UnicodeData\.txt'\)\)", code)
+            pr = re.search(r"'prose', b''\.join\(git\('(docs/spec/)' \+ f\) for f in \(([^)]*)\)\)|'prose',b''\.join\(git\('(docs/spec/)'\+f\) for f in\(([^)]*)\)\)", code)
+            so = re.search(r"'source', b''\.join\(git\('(memfn/src/)' \+ f\) for f in \(([^)]*)\)\)|'source',b''\.join\(git\('(memfn/src/)'\+f\) for f in\(([^)]*)\)\)", code)
+            if m: d['log'] = int(m[1])
+            if n: d['records'] = 0
+            if pr:
+                base, fs = (pr[1], pr[2]) if pr[1] else (pr[3], pr[4]); d['prose'] = {base + f for f in re.findall(r"'([^']+)'", fs)}
+            if so:
+                base, fs = (so[1], so[2]) if so[1] else (so[3], so[4]); d['source'] = {base + f for f in re.findall(r"'([^']+)'", fs)}
+        out[lane] = d
+    return out
+
+
+def raw_extent(b, lo, filt):
+    """the raw byte range [lo, hi) a text of N bytes cut from b[lo:] consumed (BAN-filtered lines when `filt`)"""
+    if not filt:
+        return lo, min(len(b), lo + N)
+    raw, kept = lo, 0
+    for l in b[lo:].splitlines(True):
+        raw += len(l)
+        if not BAN.search(l):
+            kept += len(l)
+            if kept >= N:
+                break
+    return lo, raw
+
+
+def overlap(repo, mine):
+    """lines: per earlier lane and text kind, `overlap: none`, the overlapping ranges, or `not compared: <why>`"""
+    E = earlier_stretches(repo); L = []
+    blob = lambda c, f: git(repo, 'rev-parse', '%s:%s' % (c, f)).decode().strip()
+    for lane, d in E.items():
+        if isinstance(d, str):
+            L.append('%s: %s' % (lane, d)); continue
+        for kind, f in (('log', LOGF), ('records', UCDF)):
+            if kind not in d:
+                L.append('%s %s: not compared: its offset not found in its code' % (lane, kind)); continue
+            try:
+                same = blob(d['cut'], f) == blob(PIN, f)
+            except subprocess.CalledProcessError:
+                L.append('%s %s: not compared: %s not readable at %s' % (lane, kind, f, d['cut'])); continue
+            if not same:
+                L.append('%s %s: not compared: %s differs between %s and %s' % (lane, kind, f, d['cut'], PIN)); continue
+            b = git(repo, 'show', PIN + ':' + f)
+            lo, hi = raw_extent(b, d[kind], d['filter'] and kind == 'log' or (d['filter'] and kind == 'records'))
+            hit = [(max(lo, a), min(hi, z)) for a, z in mine[kind] if max(lo, a) < min(hi, z)]
+            L.append('%s %s: its stretch [%d, %d) of %s; ours %s: %s' % (
+                lane, kind, lo, hi, f, ' '.join('[%d, %d)' % x for x in mine[kind]),
+                'overlap: none' if not hit else 'overlap: ' + ' '.join('[%d, %d)' % x for x in hit)))
+        for kind in ('prose', 'source'):
+            if kind not in d:
+                L.append('%s %s: not compared: its files not found in its code' % (lane, kind)); continue
+            hit = sorted(x for x in mine[kind] if any(x == y or (y.endswith('/') and x.startswith(y)) for y in d[kind]))
+            L.append('%s %s: its files %s; ours %d files under %s: %s' % (
+                lane, kind, ' '.join(sorted(d[kind])), len(mine[kind]), ' '.join(sorted({os.path.dirname(x) + '/' for x in mine[kind]})),
+                'overlap: none (no file in common)' if not hit else 'overlap: ' + ' '.join(hit)))
+    return L
 
 
 # ---------------------------------------------------------------------------------------------------------------- bundle
