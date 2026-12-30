@@ -68,4 +68,44 @@ OWED: none. (The cloud verdict reaches main as CLOUD-DONE.)
 ## STATE AT HANDOFF
 
 Committed on lane/k283; not merged, lane branch not pushed. K283's entry in `docs/dev/known_issues.md` is left to the
-manager. Rulings file: no R-n entries.
+manager. Rulings file: R-1 applied (section K284 below).
+
+## K284 (ruling R-1): the use after free found above, fixed
+
+Tip 0e63257b0. The sections above that say "not fixed" are superseded by this one.
+
+**Fix.** The release is in `pcrec_decline_framed` (`src/ir/dfa.c`), which sees the declined `Dfa`. Its landing now
+calls `dfa_forget_released`: frees `st` and `tab` (so the states' own arrays have no owner to be read through) and
+empties `org`, `facts` (with `edge_read`), `seg_lo`/`seg_atom`/`nseg`, `ctx[]`/`nctx` and `iset[]`/`niset`;
+`seedcol`/`nprime` were already emptied there. `tagged` is a plain flag and stays. `src/core/frame.c`'s paragraph (3)
+says so. The trace line of a declined build prints the same plain counts; its `ncell` no longer adds the finish's
+last-newline column, which it read from the released `org`.
+
+**K283 after K284.** A declined build now leaves nothing to intern into, so the entry reset of F1 matters only for a
+second build after a SUCCESSFUL one (the listing then the attach). That changes no artifact, only the attach's build
+(it finds the states already there). So `lever_alone` now also runs with `PCREC_DFA_BUILD_TRACE=1` and requires the
+finish's trace lines to be the same with and without the listing; S5989's reach is a listed case. Without this, S5989
+was UNDETECTED at the first K284 commit.
+
+**Tests.** S6000 (new) deletes the call; `tests/core/product_check.c`'s one-state-cap line now also requires that the
+declined machine names no state table, `org`, `edge_read` or segment table. Deterministic, no ASan needed. It does not
+catch a single forgotten member on a plain build; the ASan tree does for the ones a reader follows.
+
+**Numbers.**
+- ASan with the trace variable, `--engine=dfa`, `((a)|ab){0,3000}c`, `(a|b)*a(?:a|b){13}`, `((a)|ab){0,4000}c`, with
+  and without the listing, and `((a)|ab){0,3000}c$`: no report. A sweep of the 1510 patterns, default and dfa (3020
+  compiles, trace on): no report, no timeout.
+- Gate: base (main) against the tree, default 1510 and `--engine=dfa` 1510: 0 differences. Lever comparison: as above
+  (0, and the one filter artifact per dfa arm).
+- `make -s strict` clean; `test-anchored-match test-core test-checkers-d27` EXIT 0 at the tip
+  (`product_check: 896 passed, 0 failed`; collide `872 passed, 0 failed`; `the lever alone: patterns 5, WRONG 0`,
+  also under ASan)
+- mech S6000, S5989, S3926 at 0e63257b0: all DETECTED, `unexpected: 0`
+- cloud mech shard table planned again (one row added); `cloud_population.sh`, `check_sab_reach_arms.py --selftest`,
+  `m6read_check_sab_anchors.py`, `test-plan-lint`, `test-doc-lint`, `summary_lint.py --drift` green
+
+**Cloud run.** `make test` at 0e63257b0, kind `test`, name `k283c`, not waited for.
+
+    0e63257b0d8ff454ee3803c5602235a6f8b1efae	refs/heads/cloud/main/test/k283c
+
+OWED: none. Rulings file: R-1 applied (the last entry).
