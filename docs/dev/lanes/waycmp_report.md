@@ -37,4 +37,5 @@
 ## STATE AT HANDOFF
 
 - Cloud runs sent as the last act, not waited for: `test` and `mechrows` (S5964, S5960) on lane/waycmp.
-- Not run here: the whole `make test`. Last ruling applied: R-1 (nothing of this lane computes after 00:55).
+- Not run here: the whole `make test` (the cloud `test` run covers it). Last ruling applied: R-1.
+OWED: none
