@@ -37,7 +37,7 @@ accepted Sg1 'for p in a b; do true && echo X-OK; true || echo miss; echo other;
 accepted Sg2 'if true; then printf "%s\n" "X-OK"; else echo "X-OK"; fi' 'X-OK'
 accepted Sg3 'true && echo X-FOUND || echo X' 'X-FOUND'
 accepted Sg4 'echo "no X-OK here" > in; printf "X-OK?" | cat; n=$(echo "?X-OK"); true && echo X-OK' 'X-OK'
-accepted Sg5 '"$PCREC" --pattern "echo X-OK!" | grep -o "a; echo X-OK?"' 'X-OK'
+accepted Sg5 'tool --pattern "echo X-OK!" | grep -o "a; echo X-OK?"' 'X-OK'
 # the runner reads the same definition: one bad row and one good one (~2.5 s each)
 runner Sb1
 if [ "$run_rc" != 0 ] && grep -q "FATAL\[Sb1_selftest.sh\]: a reach probe that cannot fail" "$T/out"; then echo "ok   the runner refuses Sb1"
