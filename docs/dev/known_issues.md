@@ -19,13 +19,15 @@ longjmp to one setjmp, so there is no local error path).
 
 ## K285 — OPEN (found by review r431, 2026-12-30; no plan row: a bug, D203) — INTERNAL ERROR on a build with lowered limits: "re-emitting at --unroll=8 gave ... state leaked across attempts"
 
+**2026-12-30, later the same day: SHIPPED limits reach it, by two causes.** (1) A row that fires on the final attempt without restarting the size term leaves the check comparing two different artifacts: `(?:a(b)c){3}` 550 times, then `(\s+){2}$` (fixed on lane/k285 4fd68b4a4, not landed). (2) A true leak (review r432, F1): the late unroll ladder restores the fit record but not `dfa_disabled` and five more cells the rows write: `((a)|ab){4}[^a]{4,20}` 150 times, then `c$`, with `--features all` (confirmed by main). Never a wrong match; some of these patterns compile with `--unroll=1`, so a refusal there is a bug too. Lane k285b.
+
 `(\s+){2}$` on a compiler BUILT with `-DPCREC_ANCHORED_MAX_STATES=12 -DPCREC_DEFAULT_WINDOW_SEARCH_WIDTH=3 -DPCREC_MAX_VM_EMIT_CODE_BYTES=12000 -DPCREC_MAX_EMIT_BYTES=30000 -DPCREC_MAX_AUTO_DFA_ELEMS=1500` (docs/dev/reviews/2026-12-30-r431-k284-code.md, F3). The self-check in src/core/compile.c ("state leaked across attempts") fires: the chosen size, written again, comes out different. NOT KNOWN: the cause; whether the shipped limits can reach it with a larger pattern. It refuses, it does not miscompile. Older than K283's fix (same at 116e080d0). Next: which of the five limits is needed, then a pattern scaled up to the shipped ones.
 
-## K284 — OPEN (found by lane k283b, 2026-12-30, under AddressSanitizer; no plan row: a bug, D203) — MEMORY: the build trace reads a declined machine's released arrays
+## K284 — FIXED (lane k283, 2026-12-30) (found by lane k283b, 2026-12-30, under AddressSanitizer; no plan row: a bug, D203) — MEMORY: the build trace reads a declined machine's released arrays
 
 `PCREC_DFA_BUILD_TRACE=1` (a developer's trace, in the shipped compiler) with `--engine=dfa` on `((a)|ab){0,3000}c`: heap-use-after-free, `build_trace` (src/opt/dfamemo.c) reads `d->org` after the decline gave the arena back. Without the sanitizer main refuses the pattern rightly with the trace on (run by main, rc 1, right text). No effect without the variable. K283's class: a declined build's `Dfa` still names released arrays. In work: lane k283b, R-1.
 
-## K283 — OPEN (found by lane finisher, 2026-12-30; run by main; no plan row: a bug, D203) — MEMORY: the listing of who finishes reads freed memory when the group step is over its state limit
+## K283 — FIXED (lane k283, 2026-12-30) (found by lane finisher, 2026-12-30; run by main; no plan row: a bug, D203) — MEMORY: the listing of who finishes reads freed memory when the group step is over its state limit
 
 `build/pcrec-harness --harness=finish-listing --engine=dfa --features all`, on main 011691780: `((a)|ab){0,3000}c` and `(a|b)*a(?:a|b){13}` crash the compiler (signal 11); `((a)|ab){0,4000}c` compiles (rc 0) where it must be refused. Without the listing all three are refused rightly ("the machine that finds them is over a limit (4096 states)"). Only the internal test build has the switch; no shipped option reaches it.
 CAUSE, not yet shown: the listing goes on past a decline whose machine is already given back. In work: lane k283.

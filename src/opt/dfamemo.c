@@ -384,9 +384,6 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
      * encoding (utf8) builds its checker like a byte one */
     if ((ChkSide)c->side == CHK_CONSUMED)
         pcrec_nfa_wrap_unanchored(cx, bn, PCREC_WRAP_GATE_NONE);
-    free(bd->st);
-    free(bd->tab);
-    memset(bd, 0, sizeof *bd);
     const PcrecBuildSite *site = reverse ? &pcrec_bs_checker_reverse
                                          : &pcrec_bs_checker_forward;
     pcrec_build_min_dfa(cx, site, bn, bd, bn->start);
@@ -417,6 +414,7 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
         for (int k = 0; k < bd->ncls; k++)
             tr[(size_t)q * (size_t)bd->ncls + (size_t)k] = st->tr[k];
     }
+    /* given back now, not at job_cleanup: its states point into what goes */
     free(bd->st);
     free(bd->tab);
     memset(bd, 0, sizeof *bd);
@@ -538,6 +536,8 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
             continue;
         DState *st = malloc((size_t)(e->d.n ? e->d.n : 1) * sizeof(DState));
         if (!st) pcrec_ctx_nomem(cx);
+        free(d->st);    /* K283 `d` may hold an earlier build's arrays */
+        free(d->tab);
         dfa_copy(d, st, &e->d, &cx->arena);
         cx->subset_elems += e->subset_charge;
         build_trace(cx, site, d, e->built_n, 0, e->subset_charge, true);

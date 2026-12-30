@@ -8,7 +8,12 @@
  * finish starts at S knowing one byte before it and stops at E, so a thread
  * that needs an earlier byte, the search's start or a byte past E would be
  * read wrong. The NFA says so by a node: a checker, or a `\G`. A limit crossed
- * on the way declines it too (`pcrec_decline_framed`). */
+ * on the way declines it too (`pcrec_decline_framed`).
+ *
+ * THE LISTING is bounded by `finish-listing begin` and `finish-listing end`, or
+ * is one `finish-listing declined` line. A decline that comes after the machine
+ * is listed (the register pass) ends the open listing with that line and no
+ * `end`. */
 
 #include <stdio.h>
 #include <string.h>
@@ -303,13 +308,18 @@ static void list_registers(const Dfa *d, const PcrecMarkRegs *r)
     fprintf(stderr, "finish-listing end\n");
 }
 
+/* THE LISTING ONLY LOOKS: the compile goes on as if it had not been asked. The
+ * attach builds into `Job.fdfa` again, which the build's entry resets (K283);
+ * the element charge is given back here, since the attach pays it. */
 void pcrec_mark_finish_listing(Ctx *cx, Ast *root)
 {
     if (pcrec_is_part(cx)) return;   /* the whole pattern's compile lists it */
+    const long long charged = cx->subset_elems;
     PcrecMarkFinish f;
     pcrec_mark_finish_build(cx, root, true, &f);
     if (f.declined)
         fprintf(stderr, "finish-listing declined %s\n", f.declined);
     else
         list_registers(&cx->job->fdfa, &f.regs);
+    cx->subset_elems = charged;
 }

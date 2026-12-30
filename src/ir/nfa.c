@@ -1403,6 +1403,8 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
     nfa->lower = *lower;
     nfa->optional = optional;   /* K179 later passes on this NFA (wrap, mark distances) read it */
     nfa->nchk = 0;
+    nfa->chks = NULL;     /* K283 arena arrays: an abandoned build's may be */
+    nfa->chkcap = 0;      /* released, so none is carried into the next */
     nfa->chkmap = NULL;
     nfa->chkmapcap = 0;
     nfa->prime = NULL;   /* [CHECKERS] U2c-3 the priming table is per build */
