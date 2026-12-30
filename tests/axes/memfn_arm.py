@@ -294,7 +294,7 @@ MEMFN_CLASS = {
     **{("walk-loop", ly): ("DIFFER",
         {("byte", "c-default"): 214, ("byte", "c-vm"): 0, ("utf8", "c-default"): 104, ("utf8", "c-vm"): 0},
         [(e, "c-default", w) for e in ("byte", "utf8") for w in (b"\\d{8}", b"(?:[.!?])")]) for ly in ("default", "simd")},
-    # skip-floor (R-68 unit (a), lane r68a; hop_limits.md rev 3 §2.6, §2.8; memfn/src/options.def; tuning.md §2.67):
+    # skip-floor (R-68 unit (a), lane r68a; hop_limits.md rev 3 section 2.6 and 2.8; memfn/src/options.def; tuning.md §2.67):
     # the hop's shortest window: D-hors needs three positions; the deny restores the hop at a window of two
     # (the build before's text), at both layers (a scalar row, no level), so DIFFER at both, never
     # ASSERT_ZERO; 0 on c-vm (a window search is a default-engine route, window-skip's 0 there). Floors AT

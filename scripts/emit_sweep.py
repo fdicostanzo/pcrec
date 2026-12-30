@@ -738,7 +738,7 @@ DIFFER_PINS = {
     ("utf8", "--memfn=no-walk-loop", "c-default"): (104, 0, b"\\d{8}"),
     ("byte", "--memfn=no-walk-loop", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=no-walk-loop", "c-vm"): (0, 0, None),
-    # [MEMFN] R-68 unit (a) (hop_limits.md rev 3 §2.6): `skip-floor`'s deny
+    # [MEMFN] R-68 unit (a) (hop_limits.md rev 3 section 2.6): `skip-floor`'s deny
     # restores the hop at a window of two positions. MEASURED by this
     # one-binary arm run (--extra=--memfn=no-skip-floor --extra-base='' |
     # '-e utf8' --streams c-default,c-vm --no-differ-floor, PCREC_BOXLOCK=0)

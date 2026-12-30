@@ -63,7 +63,7 @@ MF_COST(HORS_MIN, 145822, "ppm of the stop set's mass (MF_PPM_FULL)",
         "docs/dev/lanes/r27b_report.md RESULT (job 581): the geometric middle of "
         "(74,760, 284,434]",
         "dev box, Ryzen 7 7700X", "PROVISIONAL")
-/* R-68 unit (a) (docs/design/memfn/hop_limits.md rev 3 §2.6; D251's go):
+/* R-68 unit (a) (docs/design/memfn/hop_limits.md rev 3 section 2.6; D251's go):
    D-hors's shortest window, in POSITIONS (finder.c hors_facts,
    SF_HORS_LONG). A hop's advance is at most the window's positions, so at
    two it cannot pay for its dependent loads against the walk below. One
@@ -71,7 +71,7 @@ MF_COST(HORS_MIN, 145822, "ppm of the stop set's mass (MF_PPM_FULL)",
    docs/dev/lanes/r68time_rule.md (rev 3.1, FROZEN); its own deny
    `skip-floor` restores the build before (two positions). */
 MF_COST(HORS_WIN_MIN, 3, "window positions",
-        "docs/design/memfn/hop_limits.md rev 3 §2.1 (R-7: the hop is declined at k <= 2); "
+        "docs/design/memfn/hop_limits.md rev 3 section 2.1 (R-7: the hop is declined at k <= 2); "
         "timed by docs/dev/lanes/r68time_rule.md rev 3.1",
         "-", "PROVISIONAL")
 

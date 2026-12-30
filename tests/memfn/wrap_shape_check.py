@@ -61,7 +61,7 @@ mechanisms rule, never a second copy):
       (members, or the non-members negated where the members span more than
       64 values), and a non-candidate as the compare chain.
 
-  skip-floor (R-68 unit (a), hop_limits.md rev 3 §2.6, §2.8; deny
+  skip-floor (R-68 unit (a), hop_limits.md rev 3 section 2.6 and 2.8; deny
       `--memfn=no-skip-floor`): NOT a wrapping form, the same arm over the
       same corpus: the hop's shortest window. Its "call" is a SHORT HOP, a
       D-hors site (`<H>sh[256]`) whose probe bound `<H>c + D < <H>n` states

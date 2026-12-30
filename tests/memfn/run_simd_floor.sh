@@ -58,7 +58,7 @@ TMPDIR="$WORK" "$TIMEOUT_BIN" 1800 python3 "$TREE/tests/memfn/wrap_shape_check.p
 # same arm over the same corpus and its own witnesses
 TMPDIR="$WORK" "$TIMEOUT_BIN" 1800 python3 "$TREE/tests/memfn/wrap_shape_check.py" --pcrec "$PCREC" \
     --root "$TREE" --form walk-loop --every "$EVERY" --jobs "${SIMD_FLOOR_JOBS:-4}" > "$WORK/wrapl.log" 2>&1 || rc=1
-# R-68 unit (a) (hop_limits.md rev 3 §2.6, §2.8): the hop's shortest window,
+# R-68 unit (a) (hop_limits.md rev 3 section 2.6 and 2.8): the hop's shortest window,
 # the same arm: the default declines every k = 2 hop to the row below D-hors,
 # the deny restores it, k >= 3 keeps the hop (its witnesses and nulls)
 TMPDIR="$WORK" "$TIMEOUT_BIN" 1800 python3 "$TREE/tests/memfn/wrap_shape_check.py" --pcrec "$PCREC" \

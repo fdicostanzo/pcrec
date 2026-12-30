@@ -694,7 +694,7 @@ static int fd_scope(const mf_site *s)
  * (the probe reads inside the hoisted bound: the window's core is the
  * plan's, so its last offset is at most the bound's), and the stop set's
  * mass under the handed rates is at least HORS_MIN. SF_HORS_LONG (R-68 unit
- * (a), docs/design/memfn/hop_limits.md §2.6): the window has at least
+ * (a), docs/design/memfn/hop_limits.md section 2.6): the window has at least
  * HORS_WIN_MIN positions, read from the stop's own offsets (a site fact,
  * D252: no rate, no compiler); at fewer the hop's advance (at most the
  * window's positions) cannot pay for its dependent loads. Denied
