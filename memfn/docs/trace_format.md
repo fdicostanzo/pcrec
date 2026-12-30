@@ -93,7 +93,11 @@ the chosen one), and one `END`.
 THE WINDOW FAMILY (D172 S2 commit 1, `memfn/src/window.c`; an art previewing
 `"window-family"` only) writes the same three records for its own walks:
 `table=wfA` (Table A, one selection per alternative), `table=wfM` (the MARGIN,
-the choice over alternatives), `table=wfE` (Table E, the frame) and, where
+the choice over alternatives), `table=wfE` (Table E, the frame), `table=wfn`
+(the FUNCTION SLOT, R-64 U2, docs/design/memfn/walk_vector.md §3.4.3: one
+selection per E-find site, after its search row is chosen; its one row
+`walk-fn` holds where that row is a WALK, B-walk-table or B-walk, and is
+DENIED under `walk-vector`) and, where
 Table E chose E-find (D172 S3), the finder's own `table=fd` walk for the stop
 (fd_find, T-FIND: D-hors first, the resume included; until span_pick 1e a
 `table=wfD` walk, Table D, came first, its D-hors now `fd`'s row and its
@@ -105,7 +109,7 @@ records carries `at=I k=K` after `phase=`, the stretch's first plan entry
 and its length, so one site's stretches are told apart: review r72 SLOT-7; any table's tag prints so, as `key=value` tokens between `phase=` and the record's next own key (`chosen=` on an `END`), and a reader skips them, `(?:[a-z_]+=\S+ )*?` before `chosen=`, as tests/memfn/reach_equal.py, memfn/tests/g2/run_part_census.py and the traced-define greps of run_g2_win.sh and run_finder.sh do: review r75 SLOT-1),
 each at `phase=define`, `site=` the handle the define will take; a query (`mf_ask`,
 `mf_wdecide`, NONE or framed, and the family's own quiet ask of today's rows) writes none; under MF_TRACE every window define also re-asks its phase-1 reply and compares it with the define's record (plan_frame.md §4.1, the agreement), writing nothing when they agree and refusing the define (`mf_define: the window family's phase-1 reply differs ...`) when not.
-Its own tables' rows (wfA, wfM, wfE, wfS) are not in the reach registry's printed
+Its own tables' rows (wfA, wfM, wfE, wfS, wfn) are not in the reach registry's printed
 tables (the family's floors are G2's, `memfn/tests/run_g2_win.sh`); D-hors,
 an `fd` row since 1e, is. Each window site a define renders
 also writes its PATH ID (window_site.md §2.7):
@@ -171,7 +175,7 @@ their own: every holding step applies, and the plan's shape is `WPATH`'s
 `path`.
 
 A define whose site's find a finder row decides writes `MFTRACE FDROUTE
-art=A site=H row=ROW arm=CT ren=REN frame=FRAME`: the routed row and its arm's contract row,
+art=A site=H row=ROW arm=CT ren=REN frame=FRAME[ fn=FN]`: the routed row and its arm's contract row,
 or (D172 S3) the row deciding E-find's stop and `arm=E-find` (its pick is
 E-find's to render: B-fn, B-pair, B-memchr, B-walk-table, B-walk, and since span_pick 1e
 B-hors, so D-hors writes `row=D-hors arm=E-find` where it wrote no FDROUTE
@@ -186,7 +190,11 @@ table's E-stmt row (window.c `ren_search`) whose arm rendered the pick. `frame`
 `E-stmt`. Both are read off the row that rendered: for the composer its
 E-stmt row's own `id` and frame (since the r1 s30a review's fixes; the ids
 equal the arms' contract rows today, so no line moved), for E-find its
-search or fused row and its skeleton row. tests/memfn/renderer_rows.tsv
+search or fused row and its skeleton row. `fn` (R-64 U2) is printed only
+where the function slot chose a row (`walk-fn`: the search row's find is
+written as the use of the site's walk macro, its body that row's own
+text, so `ren` is unchanged); a reader splitting the record into `key=value`
+tokens reads it as one more key. tests/memfn/renderer_rows.tsv
 declares the (frame, row, ren) triples; rows_check holds every triple the
 traces print to it.
 

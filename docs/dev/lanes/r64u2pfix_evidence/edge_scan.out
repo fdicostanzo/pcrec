@@ -1,0 +1,5 @@
+EDGE bench: rows 412; both compile 392; both refuse 20; both time out 0; DIFFER 0
+EDGE corpus-byte: rows 7322; both compile 6739; both refuse 583; both time out 0; DIFFER 0
+EDGE corpus-utf8: rows 7322; both compile 6813; both refuse 509; both time out 0; DIFFER 0
+EDGE pop: rows 606; both compile 606; both refuse 0; both time out 0; DIFFER 0
+EDGE TOTAL: rows 15662; engine/size-cap/stamp/refusal differences at default options: 0
