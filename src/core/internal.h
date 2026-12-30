@@ -4349,7 +4349,7 @@ typedef struct {
      * `pcrec_select_engine` copies it here from the row's record. Its
      * readers, none of which re-derives it: the full move and the
      * `--engine=dfa` override's captures branch, the `&` refusal's captures
-     * row and `island_refuse` (all in `pcrec_select_engine`), `--emit-ir`'s
+     * row and `island_refusals[]` (all in `pcrec_select_engine`), `--emit-ir`'s
      * refusal text (K188), and the DFA success writer's fill
      * (`group_fill_rows[]`, src/gen/emit_dfa.c). */
     unsigned char caps_verdict;

@@ -888,13 +888,13 @@ fi
 
 # [ENG-TDFA] RF-2 / K188: ONE recorded captures verdict (EngineFit.caps_verdict)
 # is read by `--emit-ir`'s refusal, the `--engine=dfa` override and
-# `island_refuse`. These rows cover the first two readers: `--emit-ir` names
+# `island_refusals[]`. These rows cover the first two readers: `--emit-ir` names
 # the cause the compiler recorded, the `island` route first (r231 F3: its
 # advice is `(?aW)`, never --engine=vm alone), then NONE (no capture slots:
 # `abc` was told "every capture slot ... permanently UNSET"), DEAD (slots, none
 # ever set) and LIVE (a settable group: the override's --no-captures advice is
 # true); the last row pins D67 note 1's PRECEDENCE (a node-derived exclusion's
-# text beats the captures advice), not the verdict. `island_refuse`'s captures
+# text beats the captures advice), not the verdict. `island_refusals[]`'s captures
 # test is covered by tests/reject/run_reject_tests.sh's row "the leftmost
 # Unicode word context named" (r231 F9).
 rf2="$WORKDIR/rf2"; mkdir -p "$rf2"
