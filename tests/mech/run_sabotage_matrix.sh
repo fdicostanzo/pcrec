@@ -2520,6 +2520,16 @@ run_one() {
                 f="$(grep -m1 '^checks failed:' "$work/tunedial.log" | grep -oE '[0-9]+')"
                 score_arm "$work/tunedial.log" "$f" "tunedial:${f:-ERR}fail/${p:-?}pass"
                 ;;
+            tieredentry)
+                # [OPT-1] tests/codegen/run_tiered_entry.sh — the two-tier
+                # default entry: each tiered entry's shape against the
+                # stamps, and where the fast tier gives up.
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_tiered_entry.sh" \
+                    > "$work/tieredentry.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/tieredentry.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/tieredentry.log" | grep -oE '[0-9]+')"
+                score_arm "$work/tieredentry.log" "$f" "tieredentry:${f:-ERR}fail/${p:-?}pass"
+                ;;
             prechecks)
                 # [OPTLOOP.1] batch 1 (D119)
                 # tests/codegen/run_prechecks.sh — the three WHOLE-WINDOW
