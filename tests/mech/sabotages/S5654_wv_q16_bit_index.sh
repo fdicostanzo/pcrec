@@ -2,6 +2,7 @@
 # S5654 -- R-64 U3: q16 bit index `x & 7` -> `x >> 5` on `bb` (vs_tbl_member, shared by V and the walk form's q16 body). Net: G2-WV at armv8-a (sets with a partial bitmap byte and a hit inside a block) and G2-V's unit at armv8-a. THE RED LINES: `MISMATCH ...`.
 # (Lane r64u3, 2026-12-30: walk_vector.md rev 4.1 §6, its sabotage table; the kit manager's ruling R-1 on u3-sab-scope, every U3 row lands with U3.)
 SAB_ID='S5654-wv-q16-bit-index'
+SAB_FAMILY=arm64   # q16 is the arm64 level: on a host of another family the row reads SKIPPED-other-family (its reach still runs)
 SAB_FILE='memfn/src/window_vform.c'
 SAB_SUITES='g2wv g2v'
 SAB_DESC='the bitmap membership'"'"'s bit index is x >> 5 rather than x & 7, so a set with a partial bitmap byte tests the wrong bit'

@@ -31,7 +31,7 @@ M=${U3T_REPO:-/home/pcrec/projects/pcrec}
 BOX=${U3T_BOX:-x86}; PER=${U3T_PER:-3}
 if [ "$BOX" = mac ]; then TGS=${U3T_TARGETS:-armv8-a}; CCS="gcc-16 clang"; J=8; else TGS=${U3T_TARGETS:-x86-64-v3}; CCS="gcc clang"; J=16; fi
 : "${PCREC_TMPDIR:=/var/tmp/pcrec-$(id -un)}"; export PCREC_TMPDIR
-OUT=$PCREC_TMPDIR/scratch/u3time/run-${SHA:0:9}-$(echo $TGS | tr ' ' '+'); export TMPDIR=$OUT/tmp
+OUT=${PCREC_TMPDIR}/scratch/u3time/run-${SHA:0:9}-$(echo $TGS | tr ' ' '+'); export TMPDIR=$OUT/tmp
 WT=$M/worktrees/u3time-job; TD=tests/memfn/timing; ROUNDS=35; CPU=6
 EST=14400 CAP=21600
 gsh() { git -C "$M" show "$SHA:$1"; }
@@ -50,7 +50,7 @@ case "${1:-}" in
     [ -e "$OUT/verdict.txt" ] && { echo "$OUT/verdict.txt is there already" >&2; exit 1; }
     if [ -e "$WT" ] && [ "$(git -C "$WT" rev-parse HEAD 2>/dev/null)" != "$(git -C "$M" rev-parse "$SHA")" ]; then
       echo "$WT exists at another commit: scripts/wtprune it first" >&2; exit 1; fi
-    d=$(mktemp -d "${PCREC_TMPDIR}/scratch/u3time-dry.XXXXXX" 2>/dev/null) || { mkdir -p "$PCREC_TMPDIR/scratch" && d=$(mktemp -d "$PCREC_TMPDIR/scratch/u3time-dry.XXXXXX"); } || exit 1
+    d=$(mktemp -d "${PCREC_TMPDIR}/scratch/u3time-dry.XXXXXX" 2>/dev/null) || { mkdir -p "${PCREC_TMPDIR}/scratch" && d=$(mktemp -d "${PCREC_TMPDIR}/scratch/u3time-dry.XXXXXX"); } || exit 1
     for f in u2time_lib.py u2p_census.py u3time_pop.tsv u3time_bundle.py u3time_census.py u3time_run.sh u3time_drv.c u3time_ana.py; do
       gsh $TD/$f > "$d/$f" || { echo "no $TD/$f at $SHA" >&2; exit 1; }; done
     bash -n "$d/u3time_run.sh" || exit 1

@@ -1,0 +1,388 @@
+PASS: skip states: '.*=.*' emits a self-loop skip table
+PASS: skip states: forward skip loop present
+PASS: skip states: a start state no prefilter owns gets its stay skip
+PASS: skip states: no stay skip where every step has one target
+SKIP: skip states: perf cannot count instructions here; the '(?s).*' count at three sizes did not run
+PASS: skip states: the start state takes no slot another state wants
+PASS: prefilter: single-escape-byte pattern uses memchr
+PASS: anchored fast path: '^abc$' emits start_max = 0
+PASS: anchored fast path: partially-anchored pattern correctly not anchored
+PASS: minimization: keyword alternation table is 182 entries (<= 200)
+PASS: minimization/prefilter: the VM hybrid's prefilter table is 182 entries (<= 200) — the same passes run on that path
+PASS: M2.7: 'a*b$' uses the unanchored engine with EOL variants
+PASS: M2.7: no per-start attempt loop for a $-bearing pattern
+PASS: M2.10: narrow-alphabet dense pattern stays skip-ineligible (measured regression)
+PASS: M2.12: non-EOL path keeps accept BEFORE scan avoidance (the fast order)
+PASS: M2.12: '.*=.*$' emits a skip table on the EOL path
+PASS: M2.12: EOL forward skip loop is bounded at n-1
+PASS: M2.12: EOL reverse skip loop carries the pp+1<n entry guard
+PASS: M2.12: EOL accept/eolvar evaluation happens after the skip loops
+PASS: M2.12: 'a*b$' keeps the memchr prefilter on the EOL path
+PASS: M2.12: EOL memchr is bounded at n-1
+PASS: engine selection: a partially-^-anchored pattern is searched in one pass, and by the attempt engine under -fno-one-pass-caret
+PASS: engine selection: 4 lookbehinds beside a ^ on some branches are on the DFA by default and under --engine=dfa, on the VM with -fno-one-pass-caret
+PASS: OS-1: -i 'aBc' emits a byte-identical engine to '[aA][bB][cC]' (folding IS the automaton)
+PASS: OS-1: -i '[^a]' emits a byte-identical engine to '[^aA]' (folded BEFORE negating)
+PASS: OS-1: -i '[^a]' is distinct from '[^A]' (the check above is not vacuous)
+PASS: OS-1: a letter-free pattern's engine body is byte-identical with and without -i
+PASS: OS-1: -i output contains no run-time case conversion at all
+PASS: OS-1: -i leaves the entry-point signature unchanged (a singleton dimension is not in the signature)
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+PASS: OS-0b [M4.4]: two-engine file carries exactly ONE ABI-types block
+PASS: OS-0b: two engines compile in one file (shared ABI types, distinct entry names)
+PASS: OS-0b [M4.4]: a DUPLICATED (guard-included) ABI-types block still compiles — the prefix-independent #ifndef guard (D44/A-2) makes re-inclusion a no-op
+PASS: OS-0b: scoped grep finds the skip table in the engine that has one
+PASS: OS-0b: scoped grep does NOT attribute engine A's skip table to engine B
+PASS: D44/A-2: two differently-prefixed generated headers compile together in one TU (prefix-independent ABI guard)
+PASS: K80-c: both simulated-abi headers compile alone (abi 121, and a pre-54 empty guard)
+PASS: K80-a: abi 122 then abi 121 in one TU is refused by the shared block's #error
+PASS: K80-b: a pre-54 artifact then an abi-122 one in one TU is refused by the #error (the '+ 0' arm)
+PASS: [ABI-NS]: an artifact's header and lib/pcrec.h compile together in one TU in BOTH include orders (PCREC_ENGINE_DFA/PCREC_ENGINE_VM stay byte-identical across the two declaration mechanisms)
+PASS: D37: --features std1 stamps its name and expanded module list in the .c
+PASS: D37: under -fcomments the paired .h carries the same stamp COMMENT
+PASS: D37: the paired .h carries no macros, so a .c that includes it defines PCREC_FEATURE_SET once
+PASS: D37: a bare invocation stamps the resolved default ('std1'), not nothing
+PASS: D37: --features none stamps 'none' explicitly (the escape hatch, unaffected by [STD1b])
+PASS: TS-1: 20 emitted files across 10 emission shapes — every static is const, no non-reentrant libc
+PASS: [M4.4]: rx_info.ncaps is written as the RX_NCAPS macro itself (structural ncaps == RX_NCAPS)
+PASS: [M4.4/M4.5b]: RX_NCAPS (2) > 1 => VM structural check holds — NON-VACUOUSLY since [M4.5b] (this cell had no population at all while the DFA was the only emitter; tests/codegen/run_vm_identity.sh runs it over the whole corpus)
+PASS: [M4.7c]: rx_info.pattern_len is 3 for the 3-byte pattern 'abc'
+PASS: [M4.7c]: rx_info.pattern_len is 4 (source spelling) for 'a\nb', not 3 (matched bytes)
+PASS: [K24]: rx_search stays monolithic at -O2 under noclone, and the de-sugared, attribute-stripped control DOES split (1 clone(s)) — the partial-inlining pass is live, so this is not a vacuous green. NOTE ([ENG-FORM]): the SHIPPED artifact is no longer splittable even without the attribute, so the attribute is belt-and-braces on today's DFA artifact and the arm that guards its presence is the emitted-attribute grep above, not this one
+PASS: [M4.4/D44/A-2]: the PCREC_RX_ABI_H block is byte-identical across four prefixes (md5 72f400fd8a517019bd47332ce75dc663) while the surrounding artifacts differ
+PASS: [ABI-NS]: all 18 universal constants (give-up codes incl. PCREC_ERR_RECURSE, the below-floor PCREC_ERR_INTERNAL, UNSET, ENGINE_DFA/VM, nine D46 stamp bits) are emitted exactly once in a VM artifact
+PASS: [ABI-NS]: the fourteen deleted per-prefix spellings (RX_ERR_*/RX_UNSET/RX_VM_RUNG_*/RX_VM_STRAT_*/RX_VM_PRUNE_*) do not appear anywhere in a VM artifact
+PASS: [ABI-NS]: a DFA-only artifact carries every universal constant (give-up codes, UNSET, ENGINE_DFA/VM, sampled D46 bits) unconditionally, and none of the deleted per-prefix spellings
+PASS: [VLOOKBEHIND W-low] residlbrange.c: LO_0 is written once, trailed (RX_SET of RX_SLOT_LB_LO0), never by a raw assignment
+PASS: [VLOOKBEHIND W-low] residlbrangeu8.c: LO_0 is written once, trailed (RX_SET of RX_SLOT_LB_LO0), never by a raw assignment
+PASS: [M5-SEAM/DD-12(7)+D58]: 75 declared residual entr(y|ies) across 52 emitted surfaces, each called EXACTLY as its fixture declares (9 fixtures declare a runtime span compare — backreference or ${name} variable, one entry pair since the [VAR] ruling — 10 a lookbehind back-step, each population guarded by its own EXACT literal; comment stripping is token-level and runs before the body tracking)
+PASS: [LOSS-REVIEW c1]: 8 artifacts (byte/ucp/utf8; exact, caseless, back-step, candidate step; backreference and variable) compiled -O2 -fPIC export rx_next_pos and none of [rx_span_match rx_span_match_caseless rx_back_step rx_fwd_step]
+PASS: [M6.5-DUPNAMES] §8.2: 16 reflection rows across 5 artifacts (3 with a duplicated name) are STRICTLY increasing in (name, number), read off the ARTIFACT — so neither qsort's stability nor the declaration list's direction is being trusted
+PASS: [K27]: the legal (s == NULL, n == 0) subject runs clean through the memchr prefilter and the residual entry (search 0, next_pos 1)
+PASS: [K27 no-window-search]: the legal (s == NULL, n == 0) subject runs clean through the memchr prefilter and the residual entry (search 0, next_pos 1)
+PASS: [K27 pair arm]: '(?i)select' runs the legal (s == NULL, n == 0) subject clean through its pair-arm block (search 0)
+PASS: [K27 pair arm]: '(x?)(?i:abcdefghijkl)\1' runs the legal (s == NULL, n == 0) subject clean through its pair-arm block (search 0)
+PASS: [M6.2-WORDB rule 1] (§3.6.2, [ENG-FORM] §9.2): all 1 class-indexed accept reads go through the machine's accessor with the guarded 'cl' local, the 'pos >= n' arm takes the SCALAR accept before any of them, and the body subscripts no accept table directly — no accept table is indexed at pos == n and the token does not leak
+PASS: [M6.2-WORDB rule 2] (§3.8.3.1): all 2 match_start_position writers are conditioned on an accept read, with 1 reverse skip loop(s) present AND skip state 2 ACCEPTING (rx_reverse_is_accepting[6] = 1) — so the second, blind writer really would be emitted here if its guard were removed
+PASS: [M6.2-WORDB rule 2b] (R30 N9): the reverse boundary's context-indexed accept is ATTACHED to the 'pp <= startpos' break (line 135, inside the arm at 133), not peeled below a loop whose other exit is a dead state at 145
+PASS: [M6.2-WORDB rule 3] (§7.2 item 3): '(\b\w+\b)' emits exactly ONE word bitmap and exactly ONE distinct membership test — \b and \w read the same pcrec_cls_word_esc through the same pool, in both directions (no duplicate, and no divergence)
+PASS: [M6.2-KRESET rule 1] (§6.3): 'a\Kb's caps[0][0] comes from the TRAILED slot 0 and the unconditional 'caps[0][0] = start' (the prefilter's, i.e. the reverse pass's, span start) is GONE from its caps_out — both directions, in one artifact
+PASS: [M6.2-KRESET rule 1b]: a \K-FREE VM artifact emits the pre-wave caps_out body character for character (the two lines are pinned as literals here, so a rewrite into a third shape fails too) — wave E's byte-identity claim at its one emitter decision point
+PASS: [M6.2-KRESET rule 3] (R30 E8, [DD-14.FB]): 'a\Kb's rx_match and rx_match_in both reach rx_match_anchored at ctx->pos through the one rx_match_run, and neither touches rx_search — no start filter to compare against a post-\K start, and no caps-derived return. Both halves of §6.3 rule 3 hold structurally on the only engine a \K pattern can reach
+PASS: [M6.2-KRESET rule 3b] ([ENG-ABS]): the DFA artifact's rx_match is the UNWRAPPED anchored form — it binds search_from from ctx->pos, runs its own machine and returns that scan's last accept, with no rx_search and no caps arithmetic. §6.3's \K hazards are unreachable here for the same reason they are unreachable in the other form: a \K pattern is VM-forced
+PASS: [M6.4-ATOMIC rule 1]: a CLAMPING artifact carrying the construct drops the prefilter's window END as its MRL ceiling — asserted on ALL FOUR readers of v.mrl_win (0 window[0][1] assignments in the two BUILDERS, the stamp reads "subject-end", and --emit-ir's description agrees), because a half-done edit satisfies any one alone
+PASS: [M6.4-ATOMIC rule 1c]: the CONSTRUCT-FREE twin '(x)*(?:a|ab)c|abcd' KEEPS its prefilter-window ceiling (2 assignment sites, stamp "prefilter-window", --emit-ir agrees) — the suppression is scoped to artifacts that carry the construct, not applied to everything
+PASS: [M6.6-LOOKAROUND rule 1]: a CLAMPING artifact carrying the construct drops the prefilter's window END as its MRL ceiling — asserted on ALL FOUR readers of v.mrl_win (0 window[0][1] assignments in the two BUILDERS, the stamp reads "subject-end", and --emit-ir's description agrees), because a half-done edit satisfies any one alone
+PASS: [M6.6-LOOKAROUND rule 1c]: the CONSTRUCT-FREE twin '((?:a|aq)(?:xy){0,4}q)' KEEPS its prefilter-window ceiling (2 assignment sites, stamp "prefilter-window", --emit-ir agrees) — the suppression is scoped to artifacts that carry the construct, not applied to everything
+PASS: [U2-CTXNODE rule 1c]: the CONSTRUCT-FREE twin '((?:a(?!q)|aq)(?:xy){0,4}q)' KEEPS its prefilter-window ceiling (2 assignment sites, stamp "prefilter-window", --emit-ir agrees) — the suppression is scoped to artifacts that carry the construct, not applied to everything
+PASS: [M6.4-ATOMIC rule 2] (§3.2 RULE 2): '(?:a|ab){1,3}+c' under --harness=no-possessify still emits a cut (3 RX_CUT call sites + 0 second-spelling) — the flag denies possessify's REWRITE and cannot reach a possessive the USER wrote
+PASS: [M6.4-ATOMIC rule 3] (CUT-INV clause 2): '(?>a|ab)c' sets its cut mark (line 184) BEFORE the body's first RX_PUSH (line 187) and cuts to it (1 call sites)
+PASS: [M6.4-ATOMIC rule 4] (§5.3): the DISCHARGED capture-free 'a*+b' emits no cut-mark slot, no cut in EITHER spelling, and no RX_ENGINE "vm" — a pure DFA artifact ([DD-13]: it stamps RX_ENGINE "dfa", so the discriminator is the VALUE and not the macro's presence). The slot and the cut are asserted separately because K29 shows an artifact can have one without the other
+PASS: [M6.4-ATOMIC rule 5/cursor-greedy]: '(?>a*)b' -> rungs 0x1, 0 RX_CUT call sites, 0 second-spelling, 0 pushes
+PASS: [M6.4-ATOMIC rule 5/cursor-lazy]: '(?>a*?)b' -> rungs 0x1, 1 RX_CUT call sites, 0 second-spelling, 1 pushes
+PASS: [M6.4-ATOMIC rule 5/frames-bounded-greedy]: '(?>(?:ab|b){1,3})c' -> rungs 0x2, 3 RX_CUT call sites, 0 second-spelling, 5 pushes
+PASS: [M6.4-ATOMIC rule 5/frames-bounded-lazy]: '(?>(?:ab|b){1,3}?)c' -> rungs 0x2, 1 RX_CUT call sites, 0 second-spelling, 5 pushes
+PASS: [M6.4-ATOMIC rule 5/frames-unbounded-greedy]: '(?>(?:ab|b)*)c' -> rungs 0x4, 1 RX_CUT call sites, 0 second-spelling, 2 pushes
+PASS: [M6.4-ATOMIC rule 5/frames-unbounded-lazy]: '(?>(?:ab|b)*?)c' -> rungs 0x4, 1 RX_CUT call sites, 0 second-spelling, 2 pushes
+PASS: [M6.4-ATOMIC rule 5/revdet-greedy]: '(?>(?:a|bc)*)d' -> rungs 0x8, 0 RX_CUT call sites, 1 second-spelling, 2 pushes
+PASS: [M6.4-ATOMIC rule 5/revdet-lazy]: '(?>(?:a|bc)*?)d' -> rungs 0x8, 1 RX_CUT call sites, 2 second-spelling, 4 pushes
+PASS: [M6.4-ATOMIC rule 5/counter-bounded-greedy]: '(?>(?:ab|b){8,12})c' -> rungs 0x10, 5 RX_CUT call sites, 0 second-spelling, 16 pushes
+PASS: [M6.4-ATOMIC rule 5/counter-bounded-lazy]: '(?>(?:ab|b){8,12}?)c' -> rungs 0x10, 1 RX_CUT call sites, 0 second-spelling, 16 pushes
+PASS: [M6.4-ATOMIC rule 5/counter-unbounded-greedy]: '(?>(?:ab|b){8,})c' -> rungs 0x10, 1 RX_CUT call sites, 0 second-spelling, 10 pushes
+PASS: [M6.4-ATOMIC rule 5/counter-unbounded-lazy]: '(?>(?:ab|b){8,}?)c' -> rungs 0x10, 1 RX_CUT call sites, 0 second-spelling, 10 pushes
+PASS: [M6.4-ATOMIC rule 5] (§3.2.1): all 12 dispatch-path witnesses answered — six paths x both preferences, each naming which cut-equivalence answer its path gives
+PASS: [M6.4-ATOMIC rule 5b] (§3.2 RULE 1): all 6 suffix/group spelling pairs emit BYTE-IDENTICAL C across all six dispatch paths — the desugaring is real at the emitter, not only at the parser
+PASS: [M6.4-ATOMIC rule 5c] (§3.2.5/E4): 32 artifacts across 8 shapes x 4 flag modes — every RX_CUT names a slot the legend declares a CUT MARK, and no RX_SET reaches a slot vm_slot_name cannot resolve
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(a)b' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(a)(?1)' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(a)(?1)(?1)(?1)' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(a)(b)(c)(?1)(?2)(?3)' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): 'a(?R)?b' emits exactly 2 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(?(DEFINE)(a))(?1)b' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(?(DEFINE)(a)(b)(c))(?1)(?2)(?3)' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(?(DEFINE)(a))b' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(?(DEFINE)(?<w>a(?&w)?b))(?&w)' emits exactly 2 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(?(DEFINE)(?<p>a(?&p)?b)(?<q>x(?&q)?y))(?&p)(?&q)' emits exactly 3 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(?(DEFINE)(?<p>a(?&p)?b)(?<r>z))(?&p)(?&r)' emits exactly 2 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 2] (§9.1, §6.3): call_top / call_ret / RX_CALL / CALL_TOP_NONE are ABSENT from a call-FREE artifact, PRESENT in a LINKED-call one, and ABSENT AGAIN from a call-bearing but fully-SPLICED one -- three directions in one run, and the third is what pins the gate to the LINKAGE rather than to the mere presence of a call
+PASS: [DD-14-RECURSION rule 2b] (§6.3): 10 corpus patterns emit an artifact carrying BOTH linkages (RX_VM_CALL_SPLICED > 0 AND RX_VM_CALL_LINKED > 0) -- the interaction the rest of this module's instruments are blind to, and where a refusal regression lived undetected
+PASS: [DD-14-RECURSION rule 3] (wave A2's pass-ordering finding): '((?:a|b))(?1)' merges its alternation AND emits no resume push in either program -- the callee region and the lexical occurrence come from the same node
+PASS: [DD-14-RECURSION rule 4] (D71 item 4): '(?(DEFINE)(a))(?1)b' and '(?:(a)){0}(?1)b' emit the SAME program byte for byte (pattern text and offsets normalised), while the '{1}' control does not -- the DEFINE really is the {0}-callee shape
+PASS: [DD-14.FB] (§10.8/§10.2): all SIX entry declarations are byte-exact in the emitted header, on BOTH engines — the three existing ones unchanged character for character (the compatibility promise), the three _in ones present unconditionally (so a consumer's call site does not stop compiling when the pattern selects the other engine)
+PASS: [DD-14.FB] (§10.4): the five sizing macros are emitted exactly once on both engines; the VM artifact stamps real sizes (frame=40 trail=16 align=8) and the DFA artifact stamps them INERT (0/0/0/0, align 1)
+PASS: [DD-14.FB]: a VM artifact carries all three _Static_asserts reconciling the stamped sizes/alignment with the real sizeof/_Alignof — a size stamped from the wrong struct (S-FB6) or computed for the wrong target model is a build failure, not a caller-side overrun
+PASS: [DD-14.FB] (§11 item 3): every capacity guard in a call-bearing VM artifact reads run->resume_cap/run->trail_cap (4 sites) and none compares against the stamped constant
+PASS: [K36] all 4 reads through run->call_top at a region exit follow its bounds test
+PASS: [K36] a region with no restores ('a(?R)?b'): the return's one read follows the bounds test
+PASS: [DD-14.FB] (design §5.2, S-FB5): the delegation runs _in -> un-suffixed on a NULL descriptor, and the un-suffixed entry does NOT route through _in — which is what keeps the default storage off <prefix>_search_in's stack frame
+PASS: [DD-14.FB] (--trace axis): a traced artifact stamps RX_RESUME_FRAME_SIZE 48 (call-bearing) and 32 (call-free), NOT the untraced 40/24 — the member list that EMITS the traced struct is the one that stamps it — and both traced artifacts compile, so their _Static_asserts agree with the real sizeof
+PASS: [K95] --trace on spliced-only call patterns compiles (RX_PUSH's call_top line follows the frame member's gate, has_linked_calls)
+PASS: [DD-14.FB] (§10.4): rx_info carries the four sizing fields with abi 122 on both engines, reading 0 on the DFA artifact — the FFI/dlopen consumer's route to the same facts the macros carry
+PASS: [DD-13b.W1.2] F9: rx_info.name == the artifact's own prefix on all 663 distinct tests/base patterns (the NULL-name rule's fallback half)
+PASS: [DD-13b.W1.2] F9: rx_info.name follows -p on four prefixes of different length and shape (rx / r / myprefix / a_very_long_prefix_name)
+PASS: [DD-13b.W1.2]: rx_info.nentries is emitted and equals nnames on every artifact pcrec emits today (0 and 2 named groups; the composer is what will separate them -- match_api.md section 6, §6¶3)
+PASS: [K35] every sort/uniq/comm command word in the shell scripts of tests/ and scripts/ runs under LC_ALL=C (332 site(s) across 365 script(s): guarded at the site or by an export above it)
+PASS: [K37] every script that calls pcrec_run sources gen_timeout.sh, and none hands the function to an exec-style wrapper on a continuation line
+PASS: [K37] every compiler invocation in tests/**/*.sh (2152 site(s) across 1051 script(s)) is bounded (1011 guarded directly) or is a reasoned allowlist exception (964, across 13 categories, all non-vacuous) -- an unbounded compiler call cannot recur silently (S159's 50-minute hang, this check's founding case)
+PASS: [TT-9] every tests/**/run_*.sh script and every run_*.py no wrapper names (201 found) is in tests/lib/san_scripts.txt xor reasoned in tests/lib/san_excluded.txt, no exclusion is vacuous, and the planted-defect control flagged all eleven defects (an unlisted, a double-listed, a reasonless and a vacuous script; an unwrapped python runner and the four mention shapes that are not an invocation; a python runner in the manifest) and passed the wrapped one -- `make ubsan`/`asan`/`san` cannot silently drop a script the way `san` dropped run_recursion_diff.sh and never saw run_callouts_tests.sh
+FAIL: [SABCOMPILE] a sabotage row's plant does not compile (or does not apply), so its mech row measures nothing -- repair the row's SAB_AFTER against the live signature:
+compile pass wall: 124.7 s at 10 job(s), shard 1/1
+plant compile rows: 2647 (2614 compile, 2 red; 19 with no loader, 11 meant not to build, 2 with no compile recipe)
+  no recipe: S3602_w7_hand_kept_window_blind.sh         tests/core/alloc_check.c  (UNNAMED)
+  no recipe: S407_findall_nonempty_arm_unaligned_c.sh   tests/harness/driver.c  (tests/harness/driver.c includes a gen.h the compiler writes per case)
+PLANTS THAT FAIL THE COMPILE PASS: 2
+  S-U11_fold_1n_check_inverted.sh            THE CLEAN tests/registry/pc4_check.c DOES NOT COMPILE: the check is broken
+  S3602_w7_hand_kept_window_blind.sh         NO COMPILE RECIPE and not named in NO_RECIPE_OK: tests/core/alloc_check.c
+PASS: [SABANCHOR] scripts/m6read_check_sab_anchors.py: all 2647 sabotage rows' anchors resolve and all 117 runner plants apply at their pins, every shared id an equal declared twin; its --selftest is green (75 cases, 33 unit rows, 0 failed) -- a stale anchor (S67/S179/S183's own [DD-13c]/[OPT-1] drift) or a stale runner plant (FUW-12) now fails make test-codegen instead of waiting for a full make mech sweep, a --plants run or a battery author's memory
+PASS: [REACHARM] all 610 REACH_POP rows' script targets are run by a declared arm; both controls red
+PASS: [SABAFTER] all 2647 rows' AFTER texts name only identifiers the tree has; selftest green
+PASS: [ARMBOUND] run_sabotage_matrix.sh: 139 suite/checker commands read, 0 unbounded;run_core_tests.sh: 12 suite/checker commands read, 0 unbounded;
+PASS: [OPT-LITSCAN F5] two-byte run ('xy'): RX_VM_LIT_RUNS 0, no one-compare form, the byte chain present
+PASS: [OPT-LITSCAN F5] three-byte run ('xyz'): RX_VM_LIT_RUNS 1, the one run compare present
+PASS: [OPT-HYB-RESEED] framed ('(?<=a|é)x' -e utf8 -fno-long-lookaround-dfa): RX_VM_RESEED 'adaptive', 2 prefilter call site(s) in the search loop, calibration '2 0 4 16 64'
+PASS: [OPT-HYB-RESEED] frameless ('(?<=é)x' -e utf8 -fno-long-lookaround-dfa): RX_VM_RESEED 'adaptive', 2 prefilter call site(s) in the search loop, calibration '64 0 16 64 1024'
+PASS: [OPT-HYB-RESEED] dense (' (?=[a-z][a-z])' -fno-long-lookaround-dfa): RX_VM_RESEED 'adaptive-dense', 2 prefilter call site(s) in the search loop, calibration '1024 64 16 64 1024'
+PASS: [OPT-HYB-RESEED] nonedense ('[a-z](?=[a-z][a-z])' -e utf8 -fno-long-lookaround-dfa): RX_VM_RESEED 'adaptive-dense', 2 prefilter call site(s) in the search loop, calibration '1024 64 16 64 1024'
+PASS: [OPT-HYB-RESEED] nonesingle (' (?=[a-z][a-z])' -e utf8 -fno-long-lookaround-dfa): RX_VM_RESEED 'adaptive', 2 prefilter call site(s) in the search loop, calibration '64 0 16 64 1024'
+PASS: [OPT-HYB-RESEED] exact ('(abc)d' ): RX_VM_RESEED 'exact', 1 prefilter call site(s) in the search loop
+PASS: [OPT-HYB-RESEED] exactclamp ('a(b|c)+d' ): RX_VM_RESEED 'exact', 2 prefilter call site(s) in the search loop
+PASS: [OPT-HYB-RESEED] clamped ('x*(?>a|ab)c|abcd' ): RX_VM_RESEED 'clamped', 2 prefilter call site(s) in the search loop
+PASS: [OPT-HYB-RESEED] anchored ('^(?>a|ab): (.*)$' ): RX_VM_RESEED 'anchored', 1 prefilter call site(s) in the search loop
+PASS: [OPT-HYB-RESEED] gstart ('\G(?>a|ab)c' ): RX_VM_RESEED 'anchored', 1 prefilter call site(s) in the search loop
+PASS: [OPT-HYB-RESEED] unbound ('^(?>a|ab): (.*)$' --harness=no-vm-anchor-bound): RX_VM_RESEED 'adaptive-dense', 2 prefilter call site(s) in the search loop, calibration '64 16 4 16 64'
+PASS: [OPT-HYB-RESEED] denied ('(?<=é)x' -e utf8 -fno-long-lookaround-dfa -fno-hyb-reseed): RX_VM_RESEED 'fixed', 1 prefilter call site(s) in the search loop
+PASS: [OPT-HYB-RESEED] forcedvm ('(?<=é)x' -e utf8 --engine=vm): RX_VM_RESEED '<absent>'
+PASS: [OPT-HYB-RESEED] dfa ('abc' ): RX_VM_RESEED '<absent>'
+PASS: [OPT-HYB-RESEED] clamped witness: <prefix>_search_run keeps today's clamp recompute (window_end = subject_length)
+PASS: [OPT-HYB-RESEED-FORM] anchored witness ('^(?>a|ab): (.*)$'): the artifact equals its -fno-hyb-reseed artifact byte for byte (row 'anchored' carries the deny's retry)
+PASS: [OPT-HYB-RESEED-FORM] gstart witness ('\G(?>a|ab)c'): the artifact equals its -fno-hyb-reseed artifact byte for byte (row 'anchored' carries the deny's retry)
+PASS: [OPT-HYB-RESEED] budget arm's control: -fno-hyb-reseed gives up 'steps' on both subjects (the witness reaches the step-everything retry)
+PASS: [OPT-HYB-RESEED] budget arm: one failing candidate then 20,000 non-candidates answers nomatch under --step-budget=2000 (the retry re-seeds)
+PASS: [OPT-HYB-RESEED] budget arm: 40 dense failing candidates then 20,000 non-candidates answers nomatch (the step block's probe re-seeds out of step mode)
+PASS: [OPT-LITSCAN S4] '/user|/users': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] '/user|/users' at subject + cand + 0: 2 words of 4 at offsets [0, 1] cover the 5-byte run b'/user' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] '/user|/users': helpers declared for exactly the widths used ([4]), ahead of use
+PASS: [OPT-LITSCAN S4] '/user|/users': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] '/user|/users' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] 'foo\b': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'foo\b' at subject + cand + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'foo' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo\b': helpers declared for exactly the widths used ([2]), ahead of use
+PASS: [OPT-LITSCAN S4] 'foo\b': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'foo\b' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] '[ab]/user': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] '[ab]/user' at subject + cand + 1: 2 words of 4 at offsets [0, 1] cover the 5-byte run b'/user' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] '[ab]/user': helpers declared for exactly the widths used ([4]), ahead of use
+PASS: [OPT-LITSCAN S4] '[ab]/user': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] '[ab]/user' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] 'a=b': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'a=b' at subject + cand + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'a=b' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'a=b': helpers declared for exactly the widths used ([2]), ahead of use
+PASS: [OPT-LITSCAN S4] 'a=b': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'a=b' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] 'a"b': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'a"b' at subject + cand + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'a"b' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'a"b': helpers declared for exactly the widths used ([2]), ahead of use
+PASS: [OPT-LITSCAN S4] 'a"b': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'a"b' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] '\*/x': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] '\*/x' at subject + cand + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'*/x' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] '\*/x': helpers declared for exactly the widths used ([2]), ahead of use
+PASS: [OPT-LITSCAN S4] '\*/x': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] '\*/x' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar': RX_RUN_WORDS 7 equals the word compares in the text (7 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + scan_position + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'foo' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + scan_position + 1: 2 words of 4 at offsets [0, 3] cover the 7-byte run b'sername' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + scan_position + 1: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'ass' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + scan_position + 5: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'ord' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + scan_position + 5: 2 words of 4 at offsets [0, 1] cover the 5-byte run b'hrase' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + scan_position + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'bar' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + cand + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'foo' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar': helpers declared for exactly the widths used ([2, 4]), ahead of use
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 7 word compare(s) restored to memcmp (7 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': the default build reads RX_DFA_SCAN "cover"
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFG' at rx_mf1_s + rx_mf1_c + 0: 2 words of 4 at offsets [0, 3] cover the 7-byte run b'ABCDEFG' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': helpers declared for exactly the widths used ([4]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFG' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] 'ABC': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABC' at subject + scan_position + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'ABC' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABC': helpers declared for exactly the widths used ([2]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABC': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABC' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDE': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDE' at subject + scan_position + 0: 2 words of 4 at offsets [0, 1] cover the 5-byte run b'ABCDE' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDE': helpers declared for exactly the widths used ([4]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDE': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDE' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEF': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEF' at subject + scan_position + 0: 2 words of 4 at offsets [0, 2] cover the 6-byte run b'ABCDEF' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEF': helpers declared for exactly the widths used ([4]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEF': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEF' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFG' at subject + scan_position + 0: 2 words of 4 at offsets [0, 3] cover the 7-byte run b'ABCDEFG' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': helpers declared for exactly the widths used ([4]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFG' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHI': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHI' at subject + scan_position + 0: 2 words of 8 at offsets [0, 1] cover the 9-byte run b'ABCDEFGHI' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHI': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHI': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHI' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJ': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJ' at subject + scan_position + 0: 2 words of 8 at offsets [0, 2] cover the 10-byte run b'ABCDEFGHIJ' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJ': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJ': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJ' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJK': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJK' at subject + scan_position + 0: 2 words of 8 at offsets [0, 3] cover the 11-byte run b'ABCDEFGHIJK' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJK': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJK': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJK' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKL': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKL' at subject + scan_position + 0: 2 words of 8 at offsets [0, 4] cover the 12-byte run b'ABCDEFGHIJKL' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKL': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKL': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKL' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLM': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLM' at subject + scan_position + 0: 2 words of 8 at offsets [0, 5] cover the 13-byte run b'ABCDEFGHIJKLM' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLM': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLM': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLM' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMN': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMN' at subject + scan_position + 0: 2 words of 8 at offsets [0, 6] cover the 14-byte run b'ABCDEFGHIJKLMN' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMN': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMN': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMN' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMNO': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMNO' at subject + scan_position + 0: 2 words of 8 at offsets [0, 7] cover the 15-byte run b'ABCDEFGHIJKLMNO' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMNO': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMNO': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMNO' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] L = 4: the run stays one memcmp, no helper, RX_RUN_WORDS 0
+PASS: [OPT-LITSCAN S4] L = 8: the run stays one memcmp, no helper, RX_RUN_WORDS 0
+PASS: [OPT-LITSCAN S4] L = 16: the run stays one memcmp, no helper, RX_RUN_WORDS 0
+PASS: [OPT-LITSCAN S4 C3] '(?i)select': RX_REQ_BYTE none is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?i)select': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin 'none'
+PASS: [OPT-LITSCAN S4 C3] '(?i)select': RX_REQ_RUN's @4 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' rx_reqrun: all 2 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' rx_reqrun: the pair position 4 is two streams (67, 99), each frontier raised to `pos + 4`
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' rx_reqrun: 2 words of 4 at [0, 2] spell the whole run's T and K over [0,6) (2 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?i)select': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm: RX_REQ_BYTE none is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm: REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin ''
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm: RX_REQ_RUN's @4 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm rx_reqrun: all 2 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm rx_reqrun: the pair position 4 is two streams (67, 99), each frontier raised to `pos + 4`
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm rx_reqrun: 2 words of 4 at [0, 2] spell the whole run's T and K over [0,6) (2 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm: the route no DFA scan fronts verifies the whole run
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm: compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from': RX_REQ_BYTE none is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin 'none'
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from': RX_REQ_RUN's @4 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from' rx_reqrun: all 2 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from' rx_reqrun: the pair position 4 is two streams (67, 99), each frontier raised to `pos + 4`
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from' rx_reqrun: 2 words of 4 at [0, 2] spell the whole run's T and K over [0,6) (2 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1': RX_REQ_BYTE none is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin ''
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1': RX_REQ_RUN's @9 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1' rx_reqrun: all 2 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1' rx_reqrun: the pair position 9 is two streams (74, 106), each frontier raised to `pos + 9`
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1' rx_reqrun: 2 words of 8 at [0, 4] spell the whole run's T and K over [0,12) (2 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1': the route no DFA scan fronts verifies the whole run
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1': RX_REQ_BYTE 83 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin ''
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1': RX_REQ_RUN's @4 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1' rx_reqrun: all 2 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1' rx_reqrun: the pair position 4 is two streams (67, 99), each frontier raised to `pos + 4`
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1' rx_reqrun: 2 words of 4 at [0, 2] spell the whole run's T and K over [0,6) (2 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1': the route no DFA scan fronts verifies the whole run
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1': every set member no exact whole-run position proves is tested (lead [83], K65's rq_set []; 83, 'S', in the lead)
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1': RX_REQ_BYTE 122 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin ''
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1': RX_REQ_RUN's @2 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1' rx_reqrun: all 1 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1' rx_reqrun: the exact scan position 2 is one memchr of 122
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1' rx_reqrun: 2 words of 2 at [0, 1] spell the whole run's T and K over [0,3) (1 masked, 1 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1': the route no DFA scan fronts verifies the whole run
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1': every set member no exact whole-run position proves is tested (lead [], K65's rq_set [83]; 83, 'S', in the rq_set)
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(?i:select)\d+x': RX_REQ_BYTE 120 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?i:select)\d+x': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin 'none'
+PASS: [OPT-LITSCAN S4 C3] '(?i:select)\d+x': RX_REQ_RUN's @4 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(?i:select)\d+x' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?i:select)\d+x': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '[0-9]+(?i:a)bcdefg': RX_REQ_BYTE 98 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '[0-9]+(?i:a)bcdefg': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin 'none'
+PASS: [OPT-LITSCAN S4 C3] '[0-9]+(?i:a)bcdefg': the landmark walk tests byte 103, no run block and no @
+PASS: [OPT-LITSCAN S4 C3] '[0-9]+(?i:a)bcdefg' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '[0-9]+(?i:a)bcdefg': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de': RX_REQ_BYTE 100 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin '2:2+2'
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de': RX_REQ_RUN's @2 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de' rx_reqrun: all 1 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de' rx_reqrun: the exact scan position 2 is one memchr of 100
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de' rx_reqrun: 1 words of 4 at [0] spell the whole run's T and K over [0,4) (1 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de': run-pinned on the exact stretch 2:2+2, REQ_WHY emitted
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de': the rx_ofsskip block is byte-identical to -fno-req-run-fold's (the abi-58 prefilter)
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(?i)x/1234': RX_REQ_BYTE 47 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?i)x/1234': REQ_WHY 'dominated' consistent with REQ_BYTE/REQ_RUN, run_pin '1:1+5'
+PASS: [OPT-LITSCAN S4 C3] '(?i)x/1234': run-pinned on the exact stretch 1:1+5, REQ_WHY dominated
+PASS: [OPT-LITSCAN S4 C3] '(?i)x/1234': the rx_ofsskip block is byte-identical to -fno-req-run-fold's (the abi-58 prefilter)
+PASS: [OPT-LITSCAN S4 C3] '(?i)x/1234' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?i)x/1234': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] 'frank|fred': RX_REQ_BYTE 102 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] 'frank|fred': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin '0:0+2'
+PASS: [OPT-LITSCAN S4 C3] 'frank|fred': RX_REQ_RUN's @0 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] 'frank|fred' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] 'frank|fred': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat': RX_REQ_BYTE 95 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin 'none'
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat': RX_REQ_RUN's @5 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat' rx_reqrun: all 1 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat' rx_reqrun: the exact scan position 5 is one memchr of 95
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat' rx_reqrun: 1 words of 8 at [0] spell the whole run's T and K over [0,8) (1 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] 'x(?=qr)[pq]r': RX_REQ_BYTE 113 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] 'x(?=qr)[pq]r': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin 'none'
+PASS: [OPT-LITSCAN S4 C3] 'x(?=qr)[pq]r': RX_REQ_RUN's @1 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] 'x(?=qr)[pq]r' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] 'x(?=qr)[pq]r': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(?<=qz)ab' --engine=vm: RX_REQ_BYTE 98 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?<=qz)ab' --engine=vm: REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin ''
+PASS: [OPT-LITSCAN S4 C3] '(?<=qz)ab' --engine=vm: RX_REQ_RUN's @1 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(?<=qz)ab' --engine=vm -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?<=qz)ab' --engine=vm: compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] 'bar(?=baz)': RX_REQ_BYTE 98 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] 'bar(?=baz)': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin '0:0+3'
+PASS: [OPT-LITSCAN S4 C3] 'bar(?=baz)': RX_REQ_RUN's @5 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] 'bar(?=baz)' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] 'bar(?=baz)': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] control '.+abcdef': byte-identical with and without -fno-req-run-fold (an exact run)
+PASS: [OPT-LITSCAN S4 C3] control '/user|/users': byte-identical with and without -fno-req-run-fold (an exact run)
+PASS: [OPT-LITSCAN S4 C3] control '(?i)ab': byte-identical with and without -fno-req-run-fold (an exact run)
+PASS: [OPT-LITSCAN S4 C3] C4 lever 'a.*zqxzqx': @0 is the run block's scan offset (the default build's 3)
+PASS: [OPT-LITSCAN S4 C3] C4 lever 'a.*(?i:selectselect)': @4 is the run block's scan offset (the default build's 10)
+PASS: [OPT-LITSCAN S4 C3] C4 lever reach: 2 witness(es) where the kit's offset is not pcrec's index (floor 1)
+PASS: [OPT-LITSCAN S4 C3] populations: 4 whole-route witness(es), 13 C4 witness(es)
+PASS: [OPT-LITSCAN S4 C3] canonical form: 158 masked and 465 set-form req_whole_run rows over 8032 corpus patterns, every cube position T & ~K == 0 with at most 128 members, every set form holding a position that is not one cube (floor 46 masked)
+PASS: [walk-cap-edge] at the shipped caps the walk macro moves (?:[aeiou0-9_][A-Z]){1357}\s (width 4095) to rung 4b (vm, size-cap-retry, no prefilter); the deny keeps the DFA; --size-cap=refuse refuses the default and compiles the deny
+
+== Summary ==
+checks passed: 373
+checks failed: 1
+rc=1

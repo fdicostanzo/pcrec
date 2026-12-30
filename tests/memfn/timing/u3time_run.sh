@@ -17,7 +17,7 @@ PIN=""; if command -v taskset >/dev/null 2>&1; then PIN="taskset -c ${CPU:-6}"; 
 M="$(uname -sm | tr ' ' '-')"
 # the cells and their movers: compiler level target id (code_moved y only)
 awk -F'\t' 'NR>1 && $13=="y" {print $2"\t"$3"\t"$4"\t"$5}' "$C" > "$O/movers.tsv"
-CELLS="$(cut -f1-3 "$O/movers.tsv" | sort -u | tr '\t' '~' | tr '\n' ' ')"
+CELLS="$(cut -f1-3 "$O/movers.tsv" | LC_ALL=C sort -u | tr '\t' '~' | tr '\n' ' ')"
 [ -n "$CELLS" ] || { echo "no machine-code mover in $C: nothing to time"; echo "u3time_run COMPLETE programs 0 bad 0"; exit 0; }
 for cell in $CELLS; do
   cc="${cell%%~*}"; [ -x "$O/drv-$cc" ] && continue

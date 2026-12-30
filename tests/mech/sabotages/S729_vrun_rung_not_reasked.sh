@@ -7,5 +7,7 @@ SAB_DESC='a PREFIX row'\''s named rung is rendered without being re-asked, so --
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S729. docs/dev/lanes/r13_report.md carries the lane run.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (i < NFN && kit_ask(&fn_table, i, &in, MF_PH_DEFINE, art->denies, x, &tc, NULL))'
-SAB_AFTER='        if (i < NFN && (kit_ask(&fn_table, i, &in, MF_PH_DEFINE, art->denies, x, &tc, NULL), 1))   /* SABOTAGE S729 */'
+# RE-AIMED 2026-12-30 (lane r64u3, [MEMFN] R-64 U3): the site moved into kit_rungs (ofsskip.c), the rung re-ask vrun and the walk's levels share since U3; same
+# detector, same arm.
+SAB_BEFORE='        if (i < t->n && kit_ask(t, i, in, MF_PH_DEFINE, denies, x, tc, NULL)) out[nr++] = i;'
+SAB_AFTER='        if (i < t->n && (kit_ask(t, i, in, MF_PH_DEFINE, denies, x, tc, NULL), 1)) out[nr++] = i;   /* SABOTAGE S729 */'

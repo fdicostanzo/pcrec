@@ -14,5 +14,7 @@ SAB_DESC='the find-any kernel alone stops reporting its rendered levels headers 
 SAB_DOC_FIGURE='MEASURED by lane u2rev by hand (u2rev_report.md, Sabotage rows); exact re-run: bash tests/mech/run_sabotage_matrix.sh S3004.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return kit_level_block(o, includes, row->level, vany_blk_text, &c);'
-SAB_AFTER='    uint32_t sab = 0; return kit_level_block(o, &sab, row->level, vany_blk_text, &c);   /* SABOTAGE S3004 */'
+# RE-AIMED 2026-12-30 (lane r64u3, [MEMFN] R-64 U3): the site moved into the set-find kernel's one level writer kit_kern_level (vany.c), shared since U3 by the walk's levels: the plant now drops their header bits too; same
+# detector, same arm.
+SAB_BEFORE='    return kit_level_block(o, includes, k->row->level, kit_kern_text, (void *)k);'
+SAB_AFTER='    uint32_t sab = 0; return kit_level_block(o, &sab, k->row->level, kit_kern_text, (void *)k);   /* SABOTAGE S3004 */'

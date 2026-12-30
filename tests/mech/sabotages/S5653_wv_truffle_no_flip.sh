@@ -2,6 +2,7 @@
 # S5653 -- R-64 U3: Truffle without the 0x80 flip (vs_nib_member, shared by V and the walk form's w32 body). Net: G2-WV at x86-64-v3 (sets with members in 128..255; amd64 toolchain: the cloud, or Rosetta on an arm64 Mac with G2WV_ROSETTA=1) and G2-V's unit at x86-64-v3. Witness judged by cloud mechrows on this Mac: the arm64 host's g2wv and g2v run armv8-a, which has no truffle.
 # (Lane r64u3, 2026-12-30: walk_vector.md rev 4.1 §6, its sabotage table; the kit manager's ruling R-1 on u3-sab-scope, every U3 row lands with U3.)
 SAB_ID='S5653-wv-truffle-no-flip'
+SAB_FAMILY=amd64   # truffle is the w32 row only: on a host of another family the row reads SKIPPED-other-family (its reach still runs)
 SAB_FILE='memfn/src/window_vform.c'
 SAB_SUITES='g2wv g2v'
 SAB_DESC='the truffle membership looks the high nibble table up with the block itself rather than the block XOR 0x80, so every member in 128..255 is missed and some non-members hit'

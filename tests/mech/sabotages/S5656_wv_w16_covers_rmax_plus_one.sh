@@ -2,6 +2,7 @@
 # S5656 -- R-64 U3: w16 covers() admits R_MAX + 1 ranges, the writer writes R_MAX (two sites: wv_alg's bound, and the ranges writer's four loops capped at WF_WV_RMAX). Net: G2-WV at x86-64 over its R_MAX + 1 sets (floor FLOOR_RMAX1). Witness judged by cloud mechrows on this Mac (an x86-64 level; on an arm64 Mac G2WV_ROSETTA=1 runs it under Rosetta, a reading).
 # (Lane r64u3, 2026-12-30: walk_vector.md rev 4.1 §6, its sabotage table; the kit manager's ruling R-1 on u3-sab-scope, every U3 row lands with U3.)
 SAB_ID='S5656-wv-w16-covers-rmax-plus-one'
+SAB_FAMILY=amd64   # w16 is an amd64 level: on a host of another family the row reads SKIPPED-other-family (its reach still runs)
 SAB_FILE='memfn/src/window_find.c'
 SAB_SUITES='g2wv'
 SAB_DESC='the w16 walk body is chosen for a set of R_MAX + 1 ranges while its writer writes R_MAX of them, so members of the last range are never found'

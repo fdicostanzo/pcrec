@@ -10,5 +10,7 @@ SAB_REACH='"$PCREC" --features all -fmemfn-simd=armv8-a -p rx -o - --pattern "[0
 SAB_REACH_EXPECT='    const uint8x16_t y = vqtbl2q_u8(t, vshrq_n_u8(x, 3));'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    kit_out(o, "    const %s y = %s(%s, %s(x, 3));\n", v, c[LC_TBL2], tn, c[LC_SHR]);'
-SAB_AFTER='    kit_out(o, "    const %s y = %s(%s, %s(x, 4));\n", v, c[LC_TBL2], tn, c[LC_SHR]);   /* SABOTAGE S4500 */'
+# RE-AIMED 2026-12-30 (lane r64u3, [MEMFN] R-64 U3): the site moved into vs_tbl_member (window_vform.c), the table member test V and the walk's q16 level share since U3 (an indent argument); same
+# detector, same arm.
+SAB_BEFORE='    kit_out(o, "%sconst %s y = %s(%s, %s(x, 3));\n", ind, v, c[LC_TBL2], tn, c[LC_SHR]);'
+SAB_AFTER='    kit_out(o, "%sconst %s y = %s(%s, %s(x, 4));\n", ind, v, c[LC_TBL2], tn, c[LC_SHR]);   /* SABOTAGE S4500 */'
