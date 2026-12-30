@@ -1,0 +1,2 @@
+# U3's bracket B over the Qs text (WV pair of D240 add. 3 + the WL pair), every 10th row
+rows 61 answers equal 61 gcc pp calls wv, no one loop Counter({True: 61}) clang Counter({True: 61})

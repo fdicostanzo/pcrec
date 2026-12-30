@@ -1,0 +1,6 @@
+# bytes added by the R-67 text, forms Q and Qs, wide-window witness (main 129b49c1d, --features all --window-search-width=4095)
+(?:[aeiou0-9_][A-Z]){300}\s form Q: artifact 142788 bytes, added 75643
+(?:[aeiou0-9_][A-Z]){300}\s form Qs: artifact 142788 bytes, added 677
+(?:[aeiou0-9_][A-Z]){1000}\s form Q: artifact 454395 bytes, added 257048
+(?:[aeiou0-9_][A-Z]){1000}\s form Qs: artifact 454395 bytes, added 679
+{1357} at main: ships as the VM already (D240 add. 2), no walk site

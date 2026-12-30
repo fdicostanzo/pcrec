@@ -1,0 +1,17 @@
+# stage 1, form Q (loopwhy's arm Q, test over the pointer), main 129b49c1d, gcc-16/Apple clang on the Mac
+rows 606 ok 606 refused 0
+with a walk macro 605 rewritten 605
+skips Counter()
+kinds Counter({'walk': 398, 'table': 207})
+ck Counter({'rx_mfk_s[rx_mfk_c + k]': 83, 'rx_mfk_c': 23, 'rx_mfk_c < k': 17, 'rx_mfk_s[rx_mfk_c - k]': 17, 'rx_mfk_c + k >= rx_mfk_n': 10, 'rx_mfk_s[rx_mfk_c]': 9})
+d Counter({0: 596, 1: 7, 2: 2}) unused e 595
+bytes added: median 548 min 524 max 2526 n 605
+
+# stage 1, form Qs (the design's: stop over *P, the window test as its own macro WT)
+rows 606 ok 606 refused 0
+with a walk macro 605 rewritten 605
+skips Counter()
+kinds Counter({'walk': 398, 'table': 207})
+ck Counter({'rx_mfk_s[rx_mfk_c + k]': 83, 'rx_mfk_c': 23, 'rx_mfk_c < k': 17, 'rx_mfk_s[rx_mfk_c - k]': 17, 'rx_mfk_c + k >= rx_mfk_n': 10, 'rx_mfk_s[rx_mfk_c]': 9})
+d Counter({0: 596, 1: 7, 2: 2}) unused e 0
+bytes added: median 636 min 614 max 722 n 605

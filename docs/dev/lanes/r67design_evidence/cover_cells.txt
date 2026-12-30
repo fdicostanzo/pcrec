@@ -1,0 +1,14 @@
+# cover cells, regime N, mean cycles over rows of pass1.tsv.gz: ta (today) vs sp (groups on); ratio sp/ta
+c12 ta 112 sp 109 ratio 0.979
+c13 ta 110 sp 111 ratio 1.009
+c14 ta 111 sp 111 ratio 1.003
+c15 ta 5513 sp 20518 ratio 3.722
+c16 ta 114 sp 109 ratio 0.959
+c17 ta 115 sp 110 ratio 0.958
+c18 ta 116 sp 109 ratio 0.944
+c19 ta 114 sp 110 ratio 0.966
+c20 ta 113 sp 110 ratio 0.975
+c21 ta 111 sp 109 ratio 0.982
+c22 ta 117 sp 114 ratio 0.976
+c23 ta 112 sp 111 ratio 0.990
+geometric mean all 12: 1.091 (verdict1.txt); without c15, the pattern \b(\w\w)\b: 0.976
