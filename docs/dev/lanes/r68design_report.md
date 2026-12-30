@@ -74,6 +74,7 @@ deciding, the Mac a veto only. Seven open choices, each with a recommendation. T
 
 ## STATE AT HANDOFF
 
+- OWED: none
 - STATE: delivered. Rulings file: empty at every checkpoint (none applied). R-68 not yet on origin/main at handoff.
 - Branch lane/memfn-r68, pushed; no jobs queued; no borrowed trees; the Mac suite lock was not taken (no run over a minute:
   the corpus census took 28 s, the population 40 s).
