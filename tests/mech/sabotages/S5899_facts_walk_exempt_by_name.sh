@@ -10,5 +10,6 @@ SAB_REACH='grep -c "^WALKMACRO=.*_WV\[(\]" "$TREE/tests/codegen/run_facts_checks
 SAB_REACH_EXPECT='1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE="WALKMACRO='^#define [A-Z_][A-Z0-9_]*_MF[0-9]+_WV[(]'   # \`[(]\`: awk -v reads backslashes"
-SAB_AFTER="WALKMACRO='^#define [A-Z_][A-Z0-9_]*_MF[0-9]+_WV'   # SABOTAGE S5899: by name alone"
+# (Re-anchored by lane r67u1, 2026-12-30: the pattern is `_W[VLT][(]` since R-67 U1's loop and test macros, RECHECK-2.)
+SAB_BEFORE="WALKMACRO='^#define [A-Z_][A-Z0-9_]*_MF[0-9]+_W[VLT][(]'   # \`[(]\`: awk -v reads backslashes"
+SAB_AFTER="WALKMACRO='^#define [A-Z_][A-Z0-9_]*_MF[0-9]+_W[VLT]'   # SABOTAGE S5899: by name alone"

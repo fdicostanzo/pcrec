@@ -162,8 +162,8 @@ MF_OPT("byte-table", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
 MF_OPT("walk-vector", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "the window search's byte walk costs about 90 more bytes of source a site, with the same "
        "machine code, and those bytes count toward the size caps (a pattern at a cap's edge can "
-       "change form); denied, the artifact's text is the build before's, byte for byte, at every "
-       "setting, level and target")
+       "change form); denied, the artifact's text is that of the build before the walk macro, byte "
+       "for byte, at every setting, level and target (the loop macro, walk-loop, goes with it)")
 /* R-64 U3 (walk_vector.md §4.6; D155 item 7, one deny per (form, level), on
  * the vrun-w16/vrun-w32 and span-vector-q16 precedent): the walk form's
  * level rows (formlevels.def walk-vector-w32/-w16/-q16), read as their
