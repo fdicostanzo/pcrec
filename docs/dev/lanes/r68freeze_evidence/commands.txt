@@ -1,0 +1,9 @@
+r68freeze: gen_pop3.py re-run at the freeze (COORD-1), Mac, under the Mac suite lock (16:14 to 16:22, 2026-12-30).
+Tip: 1b54421be (the self-exclusion fix in r68rev2_evidence/earlier.py and r68rev3_evidence/earlier3.py).
+Build: the r68rebase lane's detached worktree at fefe435e8 (gcc-16 16.2 arm64), used read-only: build/pcrec.
+Refs read by name (earlier3.py): origin/main d00a26dea61bd6e4a095db9f2a30935fa7b77d5e, lane/memfn-r67 a7e29c4e9dd953a4146364d4613bb02580e963b1, origin/lane/memfn-r67 4c57fae73caf42991ea40d702e4e26b6138a3c85. R68_MAIN_REF / R68_R67_REF pin them.
+Command: (cd r68rev3_evidence && R68_THREADS=8 python3 -u -I -B gen_pop3.py PCREC TREE OUT)  with TREE = the r68design worktree.
+Result: OUT/r68a_pop.tsv rows (header removed) sha256 7b4178bb69accbc48e09ffd7aba5780e4734bdfd5787b1b7b054f4dddc7e6738 = the pin.
+  Whole file 4f2adaa3...: differs from the committed file (a4c30fca...) only in its header line (census strings 1723851 and search texts 77598, the docs grew); the committed file was not touched.
+  Before the fix the same run gave 96 different rows, 0 in common (r428 re-check 2, COORD-1).
+Estimate: see r68freeze_report.md, Dry-run estimate.

@@ -1,0 +1,12 @@
+default v=1.4 movers 3 (2 nocap): \\b(\\w\\w)\\b \\b\\w*?\\B\\w
+default v=2.0 movers 15 (8 nocap): .. ... [^a]{2}(?=a|) [^abc]{2,4}? \\N{2} \\b(\\w\\w)\\b \\b\\w*?\\B\\w \\w\\B\\w
+default v=3.0 movers 23 (12 nocap): .. ... [^\\n]{17} [^\\n]{25} [^\\n]{32} [^a]{2}(?=a|) [^abc]{2,4}? \\N{2} \\W{2}(?=a|)\\W \\b(\\w\\w)\\b \\b\\w*?\\B\\w \\w\\B\\w
+log v=1.4 movers 3 (2 nocap): \\b(\\w\\w)\\b \\b\\w*?\\B\\w
+log v=2.0 movers 15 (8 nocap): .. ... [^a]{2}(?=a|) [^abc]{2,4}? \\N{2} \\b(\\w\\w)\\b \\b\\w*?\\B\\w \\w\\B\\w
+log v=3.0 movers 23 (12 nocap): .. ... [^\\n]{17} [^\\n]{25} [^\\n]{32} [^a]{2}(?=a|) [^abc]{2,4}? \\N{2} \\W{2}(?=a|)\\W \\b(\\w\\w)\\b \\b\\w*?\\B\\w \\w\\B\\w
+weblog v=1.4 movers 3 (2 nocap): \\b(\\w\\w)\\b \\b\\w*?\\B\\w
+weblog v=2.0 movers 17 (9 nocap): .. ... [^\\n]{17} [^a]{2}(?=a|) [^abc]{2,4}? \\N{2} \\b(\\w\\w)\\b \\b\\w*?\\B\\w \\w\\B\\w
+weblog v=3.0 movers 23 (12 nocap): .. ... [^\\n]{17} [^\\n]{25} [^\\n]{32} [^a]{2}(?=a|) [^abc]{2,4}? \\N{2} \\W{2}(?=a|)\\W \\b(\\w\\w)\\b \\b\\w*?\\B\\w \\w\\B\\w
+flat v=1.4 movers 0 (0 nocap): 
+flat v=2.0 movers 19 (10 nocap): .. ... [^\\n]{17} [^a]{2}(?=a|) [^abc]{2,4}? \\N{2} \\W{2}(?=a|)\\W \\b(\\w\\w)\\b \\b\\w*?\\B\\w \\w\\B\\w
+flat v=3.0 movers 23 (12 nocap): .. ... [^\\n]{17} [^\\n]{25} [^\\n]{32} [^a]{2}(?=a|) [^abc]{2,4}? \\N{2} \\W{2}(?=a|)\\W \\b(\\w\\w)\\b \\b\\w*?\\B\\w \\w\\B\\w

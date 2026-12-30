@@ -110,7 +110,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 
 - **CHECK-1** Per new or changed check: what input makes it fail, who chose it, does a witness reach the site, is the population counted (learnings §3)?
 - **CHECK-2** INVARIANCE check ("the kit never reads X"): plant the reader where the containing object is CONSUMED, and demand a reach control (the varied render differs from the absent-object render on at least one site) and a per-row reach table.
-- **CHECK-3** The subject deletes, respells, MOVES or re-indents kit or src text: run `python3 -I scripts/m6read_check_sab_anchors.py` against the review tree (SC-2); a plant may quote a body, not a name.
+- **CHECK-3** The subject deletes, respells, MOVES or re-indents kit or src text: run `python3 -I scripts/m6read_check_sab_anchors.py` against the review tree (SC-2); a plant may quote a body, not a name. Where a NAME is deleted, run it with `--compile` too: an anchor can hold while the plant's text no longer compiles.
 - **CHECK-4** Classify every plant compare as SAME, SILENT-MOVE (rc 0, bytes differ) or LOUD (rc != 0), deleting old outputs first; a LOUD plant is caught by every corpus compile.
 - **CHECK-5** Census or backstop: plant a BYPASS whose text contains none of the conforming call's tokens.
 - **CHECK-6** Declared map or list read by a check: plant a DELETED line and an INVENTED line; both must go red.

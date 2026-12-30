@@ -1,0 +1,7 @@
+r68rebase: rev 3's evidence re-run at lane/memfn-r67 fefe435e8 (Mac, gcc-16 16.2 arm64, Apple clang arm64, clang -target x86_64-apple-macos), under the Mac suite lock.
+Build: git worktree add --detach $S/base fefe435e8 ; (cd $S/base && make -j8 CC=gcc-16 build/pcrec)   [borrowtree refuses on the Mac, as in r68rev3_evidence/baseline.txt]
+Scripts (r68rev3_evidence/, unchanged), PCREC=$S/base/build/pcrec TREE=the r68design worktree:
+  python3 -I -B r68rev2_evidence/make_pats.py PCREC TREE PATS.tsv        6,522 patterns
+  R68_THREADS=8 python3 -I -B census3.py PCREC TREE PATS.tsv census/     (the machine-code counts, bytes and E_fail lists)
+  python3 -I -B replay3.py PCREC TREE r68rev2_evidence/val_pats.txt replay3.tsv
+  R68_THREADS=8 python3 -u -I -B gen_pop3.py PCREC TREE pop/             ~5 min

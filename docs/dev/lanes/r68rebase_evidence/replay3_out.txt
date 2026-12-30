@@ -1,0 +1,7 @@
+rows 114
+prose   n=114 Spearman E_rate 0.983 E_fail 0.982 | median |log(adv/E)| E_rate 0.076 E_fail 0.060
+source  n=114 Spearman E_rate 0.975 E_fail 0.970 | median |log(adv/E)| E_rate 0.142 E_fail 0.125
+log     n=114 Spearman E_rate 0.978 E_fail 0.971 | median |log(adv/E)| E_rate 0.150 E_fail 0.137
+records n=114 Spearman E_rate 0.954 E_fail 0.946 | median |log(adv/E)| E_rate 0.282 E_fail 0.265
+iid     n=114 Spearman E_rate 0.990 E_fail 0.992 | median |log(adv/E)| E_rate 0.024 E_fail 0.011
+wrap    n=114 Spearman E_rate 0.972 E_fail 0.987 | median |log(adv/E)| E_rate 0.072 E_fail 0.060
