@@ -1,0 +1,26 @@
+old 471 new 532
+attempt kept 11
+   out ('', '(^a|b)+') now unanchored  corpus
+   in  ('', '(^a){1,3}') was attempt 
+cover kept 10
+   out ('', '(ab|ac){2,4}?') now cover  corpus
+   out ('', '(?P<_ok>a)(?P<n2b>b)') now cover  corpus
+   in  ('', '(\\\\d{4})-(\\\\d{2})-(\\\\d{2})') was not in the census 
+   in  ('', '\\\\b(\\\\w\\\\w)\\\\b') was not in the census 
+rev-end kept 10
+   out ('', '(.*)(\\\\d)$') now rev-end  corpus
+   out ('', '(\\\\w{1,3})\\\\z') now rev-end  corpus
+   in  ('', '((?<!b)\\\\s+?\\\\n?$)') was not in the census 
+   in  ('', '((?:(?<=aaa)|)(a{1,4}))$') was not in the census 
+unanchored kept 11
+   out ('', '(z)(?:ba+?a)+c') now unanchored  corpus
+   in  ('', 'et(\\\\d+)y') was not in the census 
+bench kept 9
+   out ('', '(cat)') now cover  corpus
+class changed 4 Counter({('attempt', 'cover'): 2, ('attempt', 'unanchored'): 2})
+   (('', '(?m)(\\\\n^)'), 'attempt', 'cover')
+   (('', '(?m)(a\\\\n^)'), 'attempt', 'cover')
+   (('', '(^a|b)+'), 'attempt', 'unanchored')
+   (('', '(^a|b)c'), 'attempt', 'unanchored')
+gone []
+Counter({'cover': 182, 'unanchored': 166, 'attempt': 93, 'rev-end': 71, 'landmark-walk': 10, 'empty': 10})

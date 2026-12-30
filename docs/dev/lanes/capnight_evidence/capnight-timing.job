@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# capnight-timing: TIMING. The captures switch-on (fixcap_design.md section 6), then the default patterns captures repair 1 moved (D241), then the VM's stores ([VM-CAP-STORES]).
+# One process at a time on core 6. Set the three lines below, then: scripts/boxqueue add --name 290-main-capnight-timing FILE
+set -u
+E=/home/pcrec/projects/pcrec/docs/dev/lanes/capnight_evidence     # the lane's files, landed on main
+O=/var/tmp/pcrec-pcrec/scratch/capnight/night                     # night.py build TREE $O
+T=2026-12-31T01:05                                                # not before
+case "${1:-}" in
+  --dry-run)
+    grep -q '"red": 0' "$O/built.json" || { echo "no whole build in $O" >&2; exit 1; }
+    [ ! -e "$O/pass0.tsv" ] || { echo "$O holds a result already" >&2; exit 1; }
+    s=$(ls "$O/set" | wc -l); v=$(ls "$O/stores" | wc -l); m=$(ls "$O/movers" | wc -l)
+    for r in rule vmrule moverule; do python3 -I "$E/$r.py" --selftest | grep -q 'COMPLETE wrong 0' || { echo "$r.py: the selftest is red" >&2; exit 1; }; done
+    echo "would time $s + $m + $v programs, 16 layouts each, then re-run what the rule names; built from $(cut -c1-200 "$O/built.json")"
+    echo "boxqueue: cap 1200"; echo "boxqueue: patience none"; echo "boxqueue: est 400"; echo "boxqueue: idle-ok"; echo "boxqueue: not-before $T"
+    echo "boxqueue: expect programs=$((s * 16)) last=^night.py pass 0 COMPLETE programs "
+    echo "boxqueue: witness programs=night.py pass 0 COMPLETE programs $((s * 16)) bad 0, 1 s"
+    echo "boxqueue: expect movers=$((m * 16)) last=^night.py movers pass 0 COMPLETE programs "
+    echo "boxqueue: witness movers=night.py movers pass 0 COMPLETE programs $((m * 16)) bad 0, 1 s"
+    echo "boxqueue: expect stores=$((v * 16)) last=^night.py stores COMPLETE programs "
+    echo "boxqueue: witness stores=night.py stores COMPLETE programs $((v * 16)) bad 0, 1 s"; exit 0 ;;
+  --ready)
+    h=$(date +%-H); [ "$h" -lt 20 ] && [ "$h" -ge 1 ] || { echo "the owner's hours"; exit 75; }
+    l=$(cut -d. -f1 /proc/loadavg); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
+    /home/pcrec/projects/pcrec/scripts/loadshame --present >/dev/null 2>&1 || { echo "box not quiet (loadshame --present names a loader)"; exit 75; }; exit 0 ;;
+esac
+N="python3 -B $E/night.py"; rc=0
+$N run "$O" 0 || exit 1
+$N judge "$O" > "$O/verdict0.txt" || exit 1
+for k in 1 2; do     # section 6's re-runs: only the cells and guards again.json names, on layouts not used before
+  n=$(tail -1 "$O/verdict$((k - 1)).txt" | sed -n 's/^night.py judge COMPLETE again \([0-9]*\) .*/\1/p')
+  [ -n "$n" ] || exit 1; [ "$n" -gt 0 ] || break
+  $N run "$O" $k || exit 1; $N judge "$O" > "$O/verdict$k.txt" || exit 1
+done
+$N movers "$O" 0 && $N moversjudge "$O" > "$O/movers0.txt" || rc=1
+n=$(tail -1 "$O/movers0.txt" | sed -n 's/^moverule.py COMPLETE again \([0-9]*\) .*/\1/p'); [ -n "$n" ] || rc=1
+if [ "${n:-0}" -gt 0 ]; then $N movers "$O" 1 && $N moversjudge "$O" > "$O/movers1.txt" || rc=1; fi
+$N stores "$O" || rc=1
+$N storesjudge "$O" > "$O/stores.txt" || rc=1
+tail -qn 1 "$O"/verdict?.txt "$O"/movers?.txt "$O/stores.txt"; exit $rc

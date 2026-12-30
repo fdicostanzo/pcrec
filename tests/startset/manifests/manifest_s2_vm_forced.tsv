@@ -6659,3 +6659,62 @@ tests/captures/moving.rxt:6	--features all	285c772b293d285c642b29
 tests/captures/moving.rxt:603	--features all	283f6d295e282e2a292c282e2a292c282e2a292c282e2a292c282e2a292c282e2a292c282e2a292c282e2a292c282e2a292c282e2a292c282e2a292c282e2a2924
 tests/captures/moving.rxt:715	--features all	283f6d295e28307c5b312d395d5c642a295c2e28307c5b312d395d5c642a295c2e28307c5b312d395d5c642a29283f3a2d28283f3a307c5b312d395d5c642a7c5c642a5b612d7a412d5a2d5d5b302d39612d7a412d5a2d5d2a29283f3a5c2e283f3a307c5b312d395d5c642a7c5c642a5b612d7a412d5a2d5d5b302d39612d7a412d5a2d5d2a29292a29293f283f3a5c2b285b302d39612d7a412d5a2d5d2b283f3a5c2e5b302d39612d7a412d5a2d5d2b292a29293f24
 tests/captures/moving.rxt:755	--features all	283f6d295e285c647b347d2f5c645c642f5c645c64205c645c643a5c645c643a5c645c6429205c5b285c772b295c5d20285c642b2923285c642b293a20283f3a5c2a285c642b2920293f282e2a3f29283f3a2c20636c69656e743a20285b5e2c5c6e5d2b29293f283f3a2c207365727665723a20285b5e2c5c6e5d2a29293f283f3a2c20726571756573743a2022285b5e225c6e5d2a2922293f283f3a2c20686f73743a2022285b5e225c6e5d2a2922293f24
+# pinregen shown7pins (2026-12-29): +58 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/shown/group_shapes.rxt:1009	--features all	5c625b412d5a5d
+tests/shown/group_shapes.rxt:1020	--features all --encoding=utf8	5c625b412d5a5d
+tests/shown/group_shapes.rxt:1031	--features all	5b6165696f755d
+tests/shown/group_shapes.rxt:1040	--features all --encoding=utf8	5b6165696f755d
+tests/shown/group_shapes.rxt:1050	--features all	5b6165696f755d5c64
+tests/shown/group_shapes.rxt:1061	--features all --encoding=utf8	5b6165696f755d5c64
+tests/shown/group_shapes.rxt:1073	--features all	5c645c643a5c645c64
+tests/shown/group_shapes.rxt:1083	--features all --encoding=utf8	5c645c643a5c645c64
+tests/shown/group_shapes.rxt:1094	--features all	5c735c64
+tests/shown/group_shapes.rxt:1105	--features all --encoding=utf8	5c735c64
+tests/shown/group_shapes.rxt:1116	--features all	5b612d7a5d2b696e67
+tests/shown/group_shapes.rxt:1128	--features all --encoding=utf8	5b612d7a5d2b696e67
+tests/shown/group_shapes.rxt:1187	--features all	28617c62292a61283f3a617c62297b397d
+tests/shown/group_shapes.rxt:1204	--features all --encoding=utf8	28617c62292a61283f3a617c62297b397d
+tests/shown/group_shapes.rxt:16	--features all --encoding=utf8	617b312c347d
+tests/shown/group_shapes.rxt:163	--features all	285c647b347d292d285c647b327d29
+tests/shown/group_shapes.rxt:182	--features all --encoding=utf8	285c647b347d292d285c647b327d29
+tests/shown/group_shapes.rxt:202	--features all	285c647b347d292d285c645c6429
+tests/shown/group_shapes.rxt:221	--features all --encoding=utf8	285c647b347d292d285c645c6429
+tests/shown/group_shapes.rxt:241	--features all	61283f3d5c772a7a29
+tests/shown/group_shapes.rxt:253	--features all --encoding=utf8	61283f3d5c772a7a29
+tests/shown/group_shapes.rxt:266	--features all	285c532b29
+tests/shown/group_shapes.rxt:279	--features all --encoding=utf8	285c532b29
+tests/shown/group_shapes.rxt:28	--features all	617b312c347d24
+tests/shown/group_shapes.rxt:354	--features all	282e2b29
+tests/shown/group_shapes.rxt:369	--features all --encoding=utf8	282e2b29
+tests/shown/group_shapes.rxt:4	--features all	617b312c347d
+tests/shown/group_shapes.rxt:41	--features all --encoding=utf8	617b312c347d24
+tests/shown/group_shapes.rxt:442	--features all	582b
+tests/shown/group_shapes.rxt:451	--features all --encoding=utf8	582b
+tests/shown/group_shapes.rxt:461	--features all	282828283f3a2e297b312c337d29292928283f3a283f3a61292a7c2e29283f3a62617c612929283f3a283f3a627c62297c61296162
+tests/shown/group_shapes.rxt:503	--features all --encoding=utf8	282828283f3a2e297b312c337d29292928283f3a283f3a61292a7c2e29283f3a62617c612929283f3a283f3a627c62297c61296162
+tests/shown/group_shapes.rxt:54	--features all	283f3a7c283f3c3d6161612929617b312c347d24
+tests/shown/group_shapes.rxt:546	--features all	283f3d285c772b2929285c7729
+tests/shown/group_shapes.rxt:565	--features all --encoding=utf8	283f3d285c772b2929285c7729
+tests/shown/group_shapes.rxt:585	--features all	283f3d285c772b293d29285c7729285c772a293d285c642b29
+tests/shown/group_shapes.rxt:613	--features all --encoding=utf8	283f3d285c772b293d29285c7729285c772a293d285c642b29
+tests/shown/group_shapes.rxt:641	--features all	283f3d28612b292928617c62292b
+tests/shown/group_shapes.rxt:66	--features all --encoding=utf8	283f3a7c283f3c3d6161612929617b312c347d24
+tests/shown/group_shapes.rxt:660	--features all --encoding=utf8	283f3d28612b292928617c62292b
+tests/shown/group_shapes.rxt:680	--features all	283f3a283f3d285c772b3d29297c29285c772b29
+tests/shown/group_shapes.rxt:702	--features all --encoding=utf8	283f3a283f3d285c772b3d29297c29285c772b29
+tests/shown/group_shapes.rxt:725	--features all	283f3d2e2a285c642b2929285c772b29
+tests/shown/group_shapes.rxt:747	--features all --encoding=utf8	283f3d2e2a285c642b2929285c772b29
+tests/shown/group_shapes.rxt:770	--features all	283f212861296229285c772b29
+tests/shown/group_shapes.rxt:78	--features all	283f3c3d616161293f617b312c347d24
+tests/shown/group_shapes.rxt:792	--features all --encoding=utf8	283f212861296229285c772b29
+tests/shown/group_shapes.rxt:815	--features all	283f3d28617c61622929285c772b2963
+tests/shown/group_shapes.rxt:837	--features all --encoding=utf8	283f3d28617c61622929285c772b2963
+tests/shown/group_shapes.rxt:860	--features all	285c772b29283f3d285c642b2929
+tests/shown/group_shapes.rxt:880	--features all --encoding=utf8	285c772b29283f3d285c642b2929
+tests/shown/group_shapes.rxt:90	--features all --encoding=utf8	283f3c3d616161293f617b312c347d24
+tests/shown/group_shapes.rxt:900	--features all	283f3a28612b29283f3d6263297c28612b2929
+tests/shown/group_shapes.rxt:919	--features all --encoding=utf8	283f3a28612b29283f3d6263297c28612b2929
+tests/shown/group_shapes.rxt:938	--features all	283f3a283f3c3d666f2928612b297c28612b2929
+tests/shown/group_shapes.rxt:963	--features all --encoding=utf8	283f3a283f3c3d666f2928612b297c28612b2929
+tests/shown/group_shapes.rxt:988	--features all	5b412d5a5d7b327d
+tests/shown/group_shapes.rxt:998	--features all --encoding=utf8	5b412d5a5d7b327d
