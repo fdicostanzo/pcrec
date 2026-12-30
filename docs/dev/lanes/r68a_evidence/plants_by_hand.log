@@ -1,0 +1,72 @@
+== S6001 REACH clean:
+K2-DECLINED
+K3-HOPS
+== S6001 REACH plant:
+K2-HOPS
+K3-DECLINED
+== S6001 shape check on the plant (--every 50):
+FAIL: [wrap-shape-witness] \b(\w\w)\b at generic (the fixed point (R-3), B-walk-table below): the default holds 1 hop(s) of a window under 3 positions
+FAIL: [wrap-shape-witness] \b(\w\w)\b at generic (the fixed point (R-3), B-walk-table below): moves=False short hops in the deny's artifact=1
+FAIL: [wrap-shape-witness] \b(\w\w)\b at generic (the fixed point (R-3), B-walk-table below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] .. at generic (common tests, B-walk below): the default holds 1 hop(s) of a window under 3 positions
+FAIL: [wrap-shape-witness] .. at generic (common tests, B-walk below): moves=False short hops in the deny's artifact=1
+FAIL: [wrap-shape-witness] .. at generic (common tests, B-walk below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] \w\B\w at generic (an assertion-bounded window): the default holds 1 hop(s) of a window under 3 positions
+FAIL: [wrap-shape-witness] \w\B\w at generic (an assertion-bounded window): moves=False short hops in the deny's artifact=1
+== S6002 REACH clean:
+K2-DECLINED
+== S6002 REACH plant:
+K2-HOPS
+== S6002 shape check on the plant (--every 50):
+FAIL: [wrap-shape-witness] \b(\w\w)\b at generic (the fixed point (R-3), B-walk-table below): the default holds 1 hop(s) of a window under 3 positions
+FAIL: [wrap-shape-witness] \b(\w\w)\b at generic (the fixed point (R-3), B-walk-table below): moves=False short hops in the deny's artifact=1
+FAIL: [wrap-shape-witness] \b(\w\w)\b at generic (the fixed point (R-3), B-walk-table below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] .. at generic (common tests, B-walk below): the default holds 1 hop(s) of a window under 3 positions
+FAIL: [wrap-shape-witness] .. at generic (common tests, B-walk below): moves=False short hops in the deny's artifact=1
+FAIL: [wrap-shape-witness] .. at generic (common tests, B-walk below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] \w\B\w at generic (an assertion-bounded window): the default holds 1 hop(s) of a window under 3 positions
+FAIL: [wrap-shape-witness] \w\B\w at generic (an assertion-bounded window): moves=False short hops in the deny's artifact=1
+== S6003 REACH clean:
+K3-HOPS
+== S6003 REACH plant:
+K3-DECLINED
+== S6003 shape check on the plant (--every 50):
+FAIL: [wrap-shape-null] ... at generic (k = 3, the shortest window that keeps the hop): the default's hops are []: a long window lost its hop
+FAIL: [wrap-shape-null] \W{2}(?=a|)\W at generic (k = 3 across a lookahead): the default's hops are []: a long window lost its hop
+FAIL: [wrap-shape-null] ... at x86-64 (k = 3, the shortest window that keeps the hop): the default's hops are []: a long window lost its hop
+FAIL: [wrap-shape-null] \W{2}(?=a|)\W at x86-64 (k = 3 across a lookahead): the default's hops are []: a long window lost its hop
+FAIL: [wrap-shape-null] ... at x86-64-v3 (k = 3, the shortest window that keeps the hop): the default's hops are []: a long window lost its hop
+FAIL: [wrap-shape-null] \W{2}(?=a|)\W at x86-64-v3 (k = 3 across a lookahead): the default's hops are []: a long window lost its hop
+FAIL: [wrap-shape-null] ... at armv8-a (k = 3, the shortest window that keeps the hop): the default's hops are []: a long window lost its hop
+FAIL: [wrap-shape-null] \W{2}(?=a|)\W at armv8-a (k = 3 across a lookahead): the default's hops are []: a long window lost its hop
+== S6004 REACH clean:
+DENY-HOPS
+K2-DECLINED
+== S6004 REACH plant:
+DENY-DECLINED
+K2-DECLINED
+== S6004 shape check on the plant (--every 50):
+FAIL: [wrap-shape-witness] \b(\w\w)\b at generic (the fixed point (R-3), B-walk-table below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] .. at generic (common tests, B-walk below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] \w\B\w at generic (an assertion-bounded window): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] [^abc]{2,4}? at generic (a three-compare walk below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] \b(\w\w)\b at x86-64 (the fixed point (R-3), B-walk-table below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] .. at x86-64 (common tests, B-walk below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] \w\B\w at x86-64 (an assertion-bounded window): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] [^abc]{2,4}? at x86-64 (a three-compare walk below): the witness does not move (compiled True)
+== S6005 REACH clean:
+K8-HOPS
+DENY-HOPS
+== S6005 REACH plant:
+K8-DECLINED
+DENY-DECLINED
+== S6005 shape check on the plant (--every 50):
+FAIL: [wrap-shape-witness] \b(\w\w)\b at generic (the fixed point (R-3), B-walk-table below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] .. at generic (common tests, B-walk below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] \w\B\w at generic (an assertion-bounded window): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] [^abc]{2,4}? at generic (a three-compare walk below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] \b(\w\w)\b at x86-64 (the fixed point (R-3), B-walk-table below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] .. at x86-64 (common tests, B-walk below): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] \w\B\w at x86-64 (an assertion-bounded window): the witness does not move (compiled True)
+FAIL: [wrap-shape-witness] [^abc]{2,4}? at x86-64 (a three-compare walk below): the witness does not move (compiled True)
+PLANTS DONE

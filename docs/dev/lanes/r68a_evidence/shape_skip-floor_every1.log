@@ -1,0 +1,7 @@
+wrap shape skip-floor byte: compiled=6806 movers=6 floor=0 (every 1)
+wrap shape skip-floor utf8: compiled=6880 movers=2 floor=0 (every 1)
+wrap shape witnesses: 28 cells (4 witnesses + 3 nulls x 4 targets)
+FAIL: [wrap-shape-byte] no floor pinned for skip-floor (measured: 6)
+FAIL: [wrap-shape-utf8] no floor pinned for skip-floor (measured: 2)
+checks passed: 30
+checks failed: 2

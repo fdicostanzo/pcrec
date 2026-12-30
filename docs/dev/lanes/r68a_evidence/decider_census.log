@@ -1,0 +1,17 @@
+backstop hits: 85 (expected 85), outside a member: 0
+run callers of \bkit_run_member\b: kit_run_decide 1
+run callers of \bkit_run_decide\b: a_mass_choose 1, fd_pres 1, kit_pres_picks 1, run_member 1, run_rank 1
+run callers of \bT_WINDOW\s*,\s*\w+\s*\): stretch_window 1
+run-callers plant kit_run_member: 1 error(s)
+run-callers plant kit_run_member alias: 1 error(s)
+run-callers plant T_WINDOW: 1 error(s)
+plant window_stop.c `kit_pick_takes(&best, p->cost, row`: 1 stray hit(s)
+plant presence.c `kit_pick_takes(&bw, wm`: 1 stray hit(s)
+plant kit_pos.c `kit_pick_takes(&b, c.v`: 2 stray hit(s)
+bypass plant `<= b.v`: 1 stray hit(s)
+bypass plant `< b.v`: 1 stray hit(s)
+bypass plant `.v <`: 1 stray hit(s)
+renderer-list plant (S2985): 2 stray hit(s)
+plant prototype fd_find: 1 error(s)
+checks passed: 124
+checks failed: 0

@@ -1,0 +1,10 @@
+d252 tables: 0 problem(s)
+d252 reads: 0 problem(s)
+d252 sites: 0 problem(s)
+d252 population: 210 files, 9 kit .def tables, 64 kit row arrays, 2 emitted-condition site(s): ['MF_NEEDS', 'wf_loop_define']
+d252 sizes: SKIPPED (no --pcrec)
+d252 control (a) a table row with a gcc field: red (1)
+d252 control (b) a getenv("CC") read: red (1)
+d252 control (c) a second __clang__ literal in an unlisted writer: red (1)
+checks passed: 6
+checks failed: 0

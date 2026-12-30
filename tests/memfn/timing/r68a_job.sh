@@ -33,7 +33,7 @@
 #   R68A_UTREE (a source tree already at U_SHA: the Mac, where the job makes no worktree), R68A_NOT_BEFORE.
 #   --smoke (the Mac only): R68A_SMOKE_ROWS rows a stratum (default 2), 3 rounds, 1 placement, the Mac legs; `SMOKE VERDICT` lines.
 set -u
-U_SHA=1a43b27d2c8dac0eb3435b2a6006176920e255f6    # lane/memfn-r68a: SET AT HAND-BACK to the tip that holds the fact, the deny and this job
+U_SHA=8ae3b9d348c42fcfa6789b5f14fb61a212ecf5e7    # lane/memfn-r68a: SET AT HAND-BACK to the tip that holds the fact, the deny and this job
 RULE_SHA=8243307c3ffb947344a569da2cddad65a3d4f469 # the rule's freeze commit (R-1)
 R67_SHA=c36d60fafa92a56b2b6304539d86b31ceba95fb1  # R-67's frozen list
 TOOLS_SHA=6ca3c31b9592bc85ed631db3aa9f740842a88394 # origin/lane/u2time-x86: u2time_bundle.py (blob 782e6176f1fd), u2time_lib.py

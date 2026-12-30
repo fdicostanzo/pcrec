@@ -1,0 +1,10 @@
+would make the worktree /Users/claude/pcrec/worktrees/r68a-U at 8ae3b9d348c42fcfa6789b5f14fb61a212ecf5e7 (detached), build U, U2, trace-U, then in /var/tmp/pcrec-claude/scratch/r68a/run-mac-8ae3b9d34:
+  rows: the frozen population (96; judged 48 M + 24 N), the fixed point x2, the corpus report (6 patterns + fp_n); legs: mac-gcc-O2 mac-clang-O2
+  a leg: 234 programs x 4 placements x 35 rounds = 32760 processes on core 6; selftests: r68a_census selftest PASS; r68a_ana selftest PASS
+  WALL ESTIMATE: 58 min a leg (T_PROG 0.10 s a program, the Mac smoke's measure), 2.1 h for 2 legs with the builds; at most twice the legs' part if every leg runs VOID once more
+boxqueue: not-before 2026-12-31T01:00
+boxqueue: cap 16824
+boxqueue: patience none
+boxqueue: est 7512
+boxqueue: idle-ok
+boxqueue: expect verdict=1 lines=^VERDICT 
