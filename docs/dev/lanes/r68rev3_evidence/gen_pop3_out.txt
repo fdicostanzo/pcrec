@@ -1,0 +1,4 @@
+census strings 1723415 pattern-like compiled 248831 search texts 77573
+candidates 7110 dropped as seen 245 live 6865
+judged 2160 no single D-hors site or unread walk 1403 dropped by search text 23 dropped as a substring of a census file 6
+M strata {'W/tab': 64, 'R/tab': 64, 'W/cmp': 64, 'R/cmp': 64} | N strata {'short': 32, 'long': 32} | rows 96

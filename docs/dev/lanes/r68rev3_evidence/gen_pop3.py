@@ -21,8 +21,7 @@ population, and every row's search text distinct. Order: sha256 of the pattern; 
 
 python3 -I -B gen_pop3.py PCREC TREE OUTDIR  ->  OUTDIR/r68a_pop.tsv, counts on stdout
 """
-import hashlib, itertools, os, re, sys
-from concurrent.futures import ThreadPoolExecutor
+import hashlib, itertools, multiprocessing, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, '..', 'r68rev2_evidence')]
 import esh  # noqa: E402
@@ -103,6 +102,14 @@ def judge(p):
                 key=search_key(src))
 
 
+def _key(p):
+    return search_key(emit(p))
+
+
+# processes, not threads: the per-compile Python work holds the GIL (one core at 106 % in a first try, killed)
+POOL = multiprocessing.get_context('fork').Pool
+
+
 def main():
     os.makedirs(TMP, exist_ok=True)
     C = earlier3.Census(TREE)
@@ -113,8 +120,8 @@ def main():
         npl = -1
     else:
         pl = sorted(s for s in C.S if pattern_like(s)); npl = len(pl)
-        with ThreadPoolExecutor(THREADS) as tp:
-            exkeys = {k for k in tp.map(lambda p: search_key(emit(p)), pl) if k}
+        with POOL(THREADS) as tp:
+            exkeys = {k for k in tp.imap_unordered(_key, pl, chunksize=256) if k}
         open(kf, 'w', encoding='latin-1').write('\n\x00\n'.join(sorted(exkeys)))
     print('census strings', len(C.S), 'pattern-like compiled', npl, 'search texts', len(exkeys))
     cand = candidates()
@@ -126,7 +133,7 @@ def main():
     print('candidates', len(cand), 'dropped as seen', drop['seen'], 'live', len(live))
     M = {s: [] for s in STRATA_M}; N = {s: [] for s in STRATA_N}
     keys, judged, dkey, other = set(exkeys), 0, 0, 0
-    with ThreadPoolExecutor(THREADS) as tp:
+    with POOL(THREADS) as tp:
         for i in range(0, len(live), 240):
             if all(len(v) >= N_M for v in M.values()) and all(len(v) >= N_N for v in N.values()): break
             for r in tp.map(judge, live[i:i + 240]):
@@ -186,4 +193,5 @@ def main():
     print('M strata', cm, '| N strata', cn, '| rows', len(rows))
 
 
-main()
+if __name__ == '__main__':
+    main()

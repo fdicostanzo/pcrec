@@ -28,7 +28,7 @@ One answer per compiler: LAND (the fact ships: D-hors needs three positions) or 
 No value is chosen by this run: the fact has one number, and E_fail (hop_limits.md section 2.4) is REPORTED beside every
 row, never deciding.
 
-## Population (`r68rev3_evidence/r68a_pop.tsv`, sha256 POPSHA)
+## Population (`r68rev3_evidence/r68a_pop.tsv`, sha256 a4c30fca19c9be406ead27bdff659b9b62d57f7319825d0b007d3d6b82c33cb2)
 
 Written by `r68rev3_evidence/gen_pop3.py` at R-67 U1's built code (lane/memfn-r67 7bc3ad695, the WT/WL writers
 committed; COORD-R2), all `--no-captures`, ordered by sha256 of the pattern inside each stratum, nothing chosen by hand.
@@ -36,10 +36,13 @@ committed; COORD-R2), all `--no-captures`, ordered by sha256 of the pattern insi
   turn from four strata: (W, tab), (R, tab), (W, cmp), (R, cmp). W: the window's match mass M >= 0.5 (it fails by its own
   common tests); R: M < 0.5 (it fails by a rare test: an assertion's context byte, a rare position). tab: the declined
   walk reads a table (B-walk-table); cmp: it writes compares (B-walk, R-67's WL where it writes 1 to 4). The JUDGED rows
-  are the first 48 by `rank` left after the dry run's drops; the rest are never timed.
+  are the first 48 by `rank` left after the dry run's drops (12 a stratum before any drop); the rest are never timed.
+  As frozen: 16 rows a stratum; E_fail (default) 1.028 to 1.823, median 1.333, 37 of 64 below 1.4; 36 of 64 read a
+  context byte; the declined walks of the first 48: table 24, B2 11, B4 10, B5 3 (at five compares R-67 writes no WL:
+  today's loop).
 - **N, the nulls:** 32 generated windows with k >= 3 that take D-hors; the fact does not move them, so their two arms
   are ONE program. Two strata in turn: k 3 to 8 (R-68's "windows of 2 to 8 bytes") and k 9 and over. The judged rows are
-  the first 24 left after the drops. They are timed as the run's second null, in no mark and no verdict clause.
+  the first 24 left after the drops (as frozen: 16 a stratum, k 3 to 28). They are timed as the run's second null, in no mark and no verdict clause.
 - Per row the file holds k, the largest shift, E_fail under default, log and weblog, E_rate, m(STOP), M, whether a test
   reads a context byte, the stratum and the declined walk's kind (`w_walk`).
 - **Excluded, by a checked census (COORD-R1):** `r68rev3_evidence/earlier3.py` takes as SEEN every string rev 2's census

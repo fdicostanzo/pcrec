@@ -8,7 +8,16 @@ the lanes history index, both sides kept). Design and evidence only; no kit code
 `loop_walk_holds` at 1 to 4 compares), built as `build/pcrec` (gcc-16) in a detached scratch worktree
 (`$PCREC_TMPDIR/scratch/r68rev3/base`): `scripts/borrowtree` refuses on the Mac (`/var/tmp` is a link to
 `/private/var/tmp`, and it refuses either spelling of the root), so the copy was a `git worktree add --detach`, removed at
-the end (STATE AT HANDOFF).
+the end (- Branch lane/memfn-r68, pushed; rulings file read through R-7 (no later entry), last applied R-7.
+- (a): design and rule complete; the rule is FROZEN-READY (STATUS DRAFT until the kit manager writes FROZEN with the
+  commit), population pinned (sha256 above). Next: the freeze, then U1a (the build go is the kit's, quoted in its brief).
+- (b): DRAFT, eight open items (hop_limits.md section 3.7, `r68floor_rule.md`), band 3 to 5 recommended against R-6's
+  3 to 8 (main's).
+- Baseline 7bc3ad695 was r67u1's WIP commit (local branch, not yet on origin at the time): if R-67 U1's final text
+  differs at a D-hors site's row below, the census (33 s) is re-run at U1a, where `r68a_census.py` re-reads it anyway.
+- The scratch worktree at `$PCREC_TMPDIR/scratch/r68rev3/base` was made by `git worktree add --detach` (borrowtree
+  refuses on the Mac: `/var/tmp` is a link) and removed with `git worktree remove`; nothing of it is left. Lock taken
+  14:21, released 14:47; waited for it from 12:46 (r67u1's priority). AT HANDOFF).
 
 ## Summary
 
@@ -28,8 +37,8 @@ the end (STATE AT HANDOFF).
 - **E_fail at k >= 3, reported:** 0 sites below 1.4, 4 below 2, 10 below 3 (`...`, `[^\n]{17,25,32}`,
   `\W{2}(?=a|)\W`); by count `[^\n]{17}` loses on every natural text and `[^\n]{25,32}` on most: brought back as
   information, not moved.
-- **(a)'s rule, FROZEN-READY:** POPN rows (M 64 k = 2 movers in four strata, judged 48; N 32 k >= 3 nulls, judged 24),
-  sha256 POPSHA, unseen by a widened checked census (every text file of docs/, memfn/docs/, tests/memfn/, every
+- **(a)'s rule, FROZEN-READY:** 96 rows (M 64 k = 2 movers in four strata, judged 48; N 32 k >= 3 nulls, judged 24),
+  sha256 `a4c30fca19c9be406ead27bdff659b9b62d57f7319825d0b007d3d6b82c33cb2`, unseen by a widened checked census (every text file of docs/, memfn/docs/, tests/memfn/, every
   extension, plus a substring search of each taken row). LAND / DROP per compiler, one fact for both; mark D on the
   movers; -O3 and the Mac no-only vetoes; `\b(\w\w)\b` the fixed point (a gcc leg whose W/H on `none` is over 0.40 is
   VOID); the cover cells named as the switch's gate after landing.
@@ -40,20 +49,20 @@ the end (STATE AT HANDOFF).
 
 | id | disposition | where |
 |---|---|---|
-| ESH-R2 | FIX-NOW as ruled: limit (a) is the shortest-window fact, k <= 2 declined; E_fail reported, not deciding; every k >= 3 corpus site E_fail would have declined listed with counts; any that loses brought back with numbers | hop_limits.md §0, §2.1, §2.4; rule "The question", "Not said" |
-| ESH-R1 | FIX-NOW: `replay3.py` restarts at the window's end after a match (the driver's semantics); rev 2's validation re-derived (`replay3_out.txt`); rev 2's "ranks better on every text" and "realized 3.5 to 9.5" withdrawn | hop_limits.md §2.4, §2.5; `replay3.py`, `replay3.tsv` |
-| ESH-R3 | NOTED into ESH-R2: the k = 2 windows above rev 2's gap (`..`, `\N{2}`, `[^a]{2}(?=a|)`, `[^abc]{2,4}?`, `\w\B\w`) are now movers | hop_limits.md §2.2, §2.3 |
-| ESH-R4 | FIX-NOW (text): (a)'s arms carry no floor deny (unit (a)'s build has no (b)); the direction of the error stated (it can only favour the hop); the M marks printed again over the rows outside B3 to B5 | rule "Programs"; hop_limits.md §3.5 |
+| ESH-R2 | FIX-NOW as ruled: limit (a) is the shortest-window fact, k <= 2 declined; E_fail reported, not deciding; every k >= 3 corpus site E_fail would have declined listed with counts; any that loses brought back with numbers | hop_limits.md section 0, section 2.1, section 2.4; rule "The question", "Not said" |
+| ESH-R1 | FIX-NOW: `replay3.py` restarts at the window's end after a match (the driver's semantics); rev 2's validation re-derived (`replay3_out.txt`); rev 2's "ranks better on every text" and "realized 3.5 to 9.5" withdrawn | hop_limits.md section 2.4, section 2.5; `replay3.py`, `replay3.tsv` |
+| ESH-R3 | NOTED into ESH-R2: the k = 2 windows above rev 2's gap (`..`, `\N{2}`, `[^a]{2}(?=a|)`, `[^abc]{2,4}?`, `\w\B\w`) are now movers | hop_limits.md section 2.2, section 2.3 |
+| ESH-R4 | FIX-NOW (text): (a)'s arms carry no floor deny (unit (a)'s build has no (b)); the direction of the error stated (it can only favour the hop); the M marks printed again over the rows outside B3 to B5 | rule "Programs"; hop_limits.md section 3.5 |
 | COORD-R1 | FIX-NOW: `earlier3.py` widens the census to every text file under docs/, memfn/docs/, tests/memfn/ (every extension: TAB fields, backtick spans, `.py` literals, pattern-like tokens), R-67's build branch files and rev 2's population, with a SUBSTRING search of every taken row; its check names the three rows the re-check found (`[^\n]{24}`, `[a-z0-9]{18}`, `[0-9a-f]{12}`); regenerated and re-pinned | rule "Population"; `earlier3.py`, `gen_pop3.py` |
-| COORD-R2 | FIX-NOW as ruled: the baseline is R-67 as built (7bc3ad695); (a)'s census and population are made on it; (b)'s row rebased to 3 to 5 (no WL at 6+), C6 a true null, the deny restoring R-67 landed; `bothform.py` re-run listed as (b)'s open item 3 | hop_limits.md header, §3.3, §3.7; `r68floor_rule.md` |
-| FLOOR-R1 | NOTED -> answered by the rebase: the bound 8 goes; the band ends at 5 (recommended; main's, against R-6's 3 to 8) | hop_limits.md §3.3, §3.7 item 2 |
-| FLOOR-R2 | DOC -> (b)'s open item 4 | hop_limits.md §3.7 |
-| FLOOR-R3 | DOC -> (b)'s open item 5, and §3.3 (the `#else` 6 from `WF_WALK_TABLE_CMPS`) | hop_limits.md §3.3, §3.7 |
-| DRIFT-1 | DOC: R-6's sentence replaces every "waits for the owner (`table-by-compiler`)"; rev 2's §9 questions 1 and 2 closed | hop_limits.md §3.3, §5; `r68floor_rule.md` "Verdict" |
-| (R-7) SPLIT | (a) alone, first, its own unit (U1a, U2a), rule and landing; (b) a second unit with its own rule file | hop_limits.md §0, §2.8, §3; the two rule files |
+| COORD-R2 | FIX-NOW as ruled: the baseline is R-67 as built (7bc3ad695); (a)'s census and population are made on it; (b)'s row rebased to 3 to 5 (no WL at 6+), C6 a true null, the deny restoring R-67 landed; `bothform.py` re-run listed as (b)'s open item 3 | hop_limits.md header, section 3.3, section 3.7; `r68floor_rule.md` |
+| FLOOR-R1 | NOTED -> answered by the rebase: the bound 8 goes; the band ends at 5 (recommended; main's, against R-6's 3 to 8) | hop_limits.md section 3.3, section 3.7 item 2 |
+| FLOOR-R2 | DOC -> (b)'s open item 4 | hop_limits.md section 3.7 |
+| FLOOR-R3 | DOC -> (b)'s open item 5, and section 3.3 (the `#else` 6 from `WF_WALK_TABLE_CMPS`) | hop_limits.md section 3.3, section 3.7 |
+| DRIFT-1 | DOC: R-6's sentence replaces every "waits for the owner (`table-by-compiler`)"; rev 2's section 9 questions 1 and 2 closed | hop_limits.md section 3.3, section 5; `r68floor_rule.md` "Verdict" |
+| (R-7) SPLIT | (a) alone, first, its own unit (U1a, U2a), rule and landing; (b) a second unit with its own rule file | hop_limits.md section 0, section 2.8, section 3; the two rule files |
 | (R-7) main's condition 1 | the k <= 2 sites where the hop may win today counted, with cost before and after | "The k<=2 sites and their cost" below |
 | (R-7) main's condition 2 | the rule frozen-ready before timing; mark D on the movers, k >= 3 a NULL | "The rule for (a)" below |
-| (brief) cover cells | named as R-68's done-when, the switch's gate after (a) and R-67 land (LOOP-10) | hop_limits.md §2.8; rule "Verdict" |
+| (brief) cover cells | named as R-68's done-when, the switch's gate after (a) and R-67 land (LOOP-10) | hop_limits.md section 2.8; rule "Verdict" |
 
 ## The k<=2 sites and their cost
 
@@ -83,7 +92,12 @@ driver's semantics:
 ## The rule for (a)
 
 `docs/dev/lanes/r68time_rule.md` rev 3, STATUS DRAFT, FROZEN-READY (no open choice left; the kit manager freezes it).
-- Population `r68rev3_evidence/r68a_pop.tsv`, sha256 POPSHA (`gen_pop3_out.txt`): POPLINE
+- Population `r68rev3_evidence/r68a_pop.tsv`, sha256 `a4c30fca19c9be406ead27bdff659b9b62d57f7319825d0b007d3d6b82c33cb2` (`gen_pop3_out.txt`): the census read 1,723,415 seen strings (2,680 rev 2 sources plus every
+  text file of docs/, memfn/docs/, tests/memfn/, R-67's branch files and rev 2's population), compiled 248,831
+  pattern-like ones to 77,573 search texts; of 7,110 candidates 245 were seen, 2,160 judged, 23 dropped by search text
+  and 6 as a substring of a census file. M: 16 a stratum, E_fail 1.028 to 1.823 (median 1.333, 37 of 64 below 1.4),
+  the first 48's declined walks table 24, B2 11, B4 10, B5 3. N: 16 a stratum, k 3 to 28. Made in 5 min under the lock
+  (a first, single-core try was killed at 16 min and the pool made of processes).
 - Arms: H `--memfn=no-skip-floor` (today), W the U1a build's own text, H2 the null; no floor deny (unit (a) has no
   (b)). N rows must be byte-equal across H and W at the census or the run stops (the fact moved a k >= 3 site).
 - Marks A to D (F printed) on M's judged rows; `near` judged (the hop's best text at k = 2); per-stratum and
@@ -95,21 +109,46 @@ driver's semantics:
 
 ## Unit (b) after
 
-`docs/dev/lanes/r68floor_rule.md` (DRAFT) and hop_limits.md §3: the one row with both stop tests and the count,
+`docs/dev/lanes/r68floor_rule.md` (DRAFT) and hop_limits.md section 3: the one row with both stop tests and the count,
 rebased on R-67 as built at 3 to 5 compares; C6 a true null; the deny restores R-67 landed; (b)'s base is R-67 landed
-with (a)'s state. Open items (§3.7): its population (rev 2's (b) rows are an earlier list now), the band (3 to 5
+with (a)'s state. Open items (section 3.7): its population (rev 2's (b) rows are an earlier list now), the band (3 to 5
 recommended, against R-6's 3 to 8: main's), `bothform.py` re-run against the built text, the near-cap sibling
 (FLOOR-R2), the numbers' homes (FLOOR-R3), its pins and sabotage S6005 to S6009, its spec hunks, its units U1b/U2b.
 None holds (a).
 
 ## Checks run
 
-CHECKS
+- `make -s test-plan-lint`: checks failed 0. `make -s test-spec-history`: checks failed 0 (the first run went red
+  on this report's own `hop_limits.md §2.x` cites, read as `limits.md` sections; the report now writes "section").
+- `scripts/check_claudemd_size.sh --all`: 521 files within limits. `python3 -I scripts/summary_lint.py --drift`: 0 drift.
+- The evidence runs, at the baseline build, under the Mac suite lock (14:21 to 14:47): `make_pats.py` 6,522 patterns;
+  `census3.py` 59 sites, 0 unparsed, 13 movers; `replay3.py` 114 rows; `gen_pop3.py` rc 0, its census check passed (every
+  named source contributes; the nine seen patterns seen by the field and the substring match), its final clash check
+  zero (fresh3.tsv, job 588, rev 2's population, every seen string, every census file as a substring).
+- Not run (design only, no code): `make test`, the sabotage matrix, anything timed.
 
 ## OWED
 
 none.
 
-## STATE AT HANDOFF
+## - Branch lane/memfn-r68, pushed; rulings file read through R-7 (no later entry), last applied R-7.
+- (a): design and rule complete; the rule is FROZEN-READY (STATUS DRAFT until the kit manager writes FROZEN with the
+  commit), population pinned (sha256 above). Next: the freeze, then U1a (the build go is the kit's, quoted in its brief).
+- (b): DRAFT, eight open items (hop_limits.md section 3.7, `r68floor_rule.md`), band 3 to 5 recommended against R-6's
+  3 to 8 (main's).
+- Baseline 7bc3ad695 was r67u1's WIP commit (local branch, not yet on origin at the time): if R-67 U1's final text
+  differs at a D-hors site's row below, the census (33 s) is re-run at U1a, where `r68a_census.py` re-reads it anyway.
+- The scratch worktree at `$PCREC_TMPDIR/scratch/r68rev3/base` was made by `git worktree add --detach` (borrowtree
+  refuses on the Mac: `/var/tmp` is a link) and removed with `git worktree remove`; nothing of it is left. Lock taken
+  14:21, released 14:47; waited for it from 12:46 (r67u1's priority). AT HANDOFF
 
-STATE
+- Branch lane/memfn-r68, pushed; rulings file read through R-7 (no later entry), last applied R-7.
+- (a): design and rule complete; the rule is FROZEN-READY (STATUS DRAFT until the kit manager writes FROZEN with the
+  commit), population pinned (sha256 above). Next: the freeze, then U1a (the build go is the kit's, quoted in its brief).
+- (b): DRAFT, eight open items (hop_limits.md section 3.7, `r68floor_rule.md`), band 3 to 5 recommended against R-6's
+  3 to 8 (main's).
+- Baseline 7bc3ad695 was r67u1's WIP commit (local branch, not yet on origin at the time): if R-67 U1's final text
+  differs at a D-hors site's row below, the census (33 s) is re-run at U1a, where `r68a_census.py` re-reads it anyway.
+- The scratch worktree at `$PCREC_TMPDIR/scratch/r68rev3/base` was made by `git worktree add --detach` (borrowtree
+  refuses on the Mac: `/var/tmp` is a link) and removed with `git worktree remove`; nothing of it is left. Lock taken
+  14:21, released 14:47; waited for it from 12:46 (r67u1's priority).
