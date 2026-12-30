@@ -33,15 +33,7 @@ The window search's byte walk gets vector level bodies behind the walk macro `<U
   - window_find.c holds the walk-table rows, the fit test, the two brackets and the selector. kit_selector's top is NULL: the selector has no floor call to replace.
   - The shared writers are generalised over the table: kit_kern_text (vany.c), kit_rungs (ofsskip.c) and vs_tbl_member/vs_tbl_setup/vs_nib_member (window_vform.c).
   - The bodies use only the kernels V and vany already render. There is no CPU `#if` and no `#include` in kit text.
-- **The narrow C18 amendment (option (P)), in tests/memfn/simd_floor_check.py and routing_shape.py:**
-  - The walk's pair is the only text a SIMD function may add outside the whole lines, and its selector replaces no floor call (legs (a)-(d) per §9).
-  - The -O0 rule (leg (2)) reads the walk row's mapped mnemonics (O0_MAP via wv_row_insn), not V's pshufb/tbl cell.
-  - Nothing wider than the accepted pair was changed.
-- **The walk's per-writer -O0 control** (§9.3, mech S5670; f60ce2100, 2c441384d):
-  - It covers each WV writer: x86-64 eq-OR and ranges, x86-64-v3 eq-OR and truffle, and the armv8-a bitmap.
-  - Every mapped intrinsic in a witness artifact is replaced by a scalar stand-in of the same signature, and the result is compiled at -O0.
-  - Leg (2) must go red for the right reason alone. The mnemonics it must name are WRITTEN in the control, never read from WV_INSN.
-  - On the Mac it is 6/6: arm64 under gcc-16 and clang, and the four amd64 writers via `clang -target x86_64` (r64u3_evidence/o0control/). In `make test-memfn-simdfloor` the arm64 cells run and the amd64 cells read SKIPPED on this host.
+- **The narrow C18 amendment** and the walk's per-writer -O0 control: see "The C18 amendment".
 - **Spec hunks (D80):**
   - limits.md §8.3¶1: the walk's text among the whole lines, and the one replaced call line, which the walk's selector does not have.
   - match_api.md: the token values (¶4), the accounting paragraph (¶9, which the design calls ¶8), and the file-scope redefinition pair (¶15).
@@ -63,7 +55,21 @@ The window search's byte walk gets vector level bodies behind the walk macro `<U
 - **Cloud shard tables:** cloud_mech_shards.tsv and cloud_axes_shards.tsv are regenerated, and cloud_population passes.
 - **Design erratum (R-4):** walk_vector.md row 49 and the U3.1 file list. The form's hash entry is OWED to U3.5.
 
-## G2-WV (R-1: cells per level and layer)
+## The C18 amendment
+
+- **The narrow C18 amendment (option (P)), in tests/memfn/simd_floor_check.py and routing_shape.py:**
+  - The walk's pair is the only text a SIMD function may add outside the whole lines, and its selector replaces no floor call (legs (a)-(d) per §9).
+  - The -O0 rule (leg (2)) reads the walk row's mapped mnemonics (O0_MAP via wv_row_insn), not V's pshufb/tbl cell.
+  - Nothing wider than the accepted pair was changed.
+- **The walk's per-writer -O0 control** (§9.3, mech S5670; f60ce2100, 2c441384d):
+  - It covers each WV writer: x86-64 eq-OR and ranges, x86-64-v3 eq-OR and truffle, and the armv8-a bitmap.
+  - Every mapped intrinsic in a witness artifact is replaced by a scalar stand-in of the same signature, and the result is compiled at -O0.
+  - Leg (2) must go red for the right reason alone. The mnemonics it must name are WRITTEN in the control, never read from WV_INSN.
+  - On the Mac it is 6/6: arm64 under gcc-16 and clang, and the four amd64 writers via `clang -target x86_64` (r64u3_evidence/o0control/). In `make test-memfn-simdfloor` the arm64 cells run and the amd64 cells read SKIPPED on this host.
+
+## Answers and G2
+
+### G2-WV (R-1: cells per level and layer)
 
 memfn/tests/run_g2_wv.py, `run_g2_win.sh --wv` with G2WV_ROSETTA=1 (r64u3_evidence/g2wv/g2wv_batch1.log), checks 3170 passed, 0 failed:
 
@@ -77,7 +83,7 @@ memfn/tests/run_g2_wv.py, `run_g2_win.sh --wv` with G2WV_ROSETTA=1 (r64u3_eviden
 - The case set includes 59 sets at R_MAX + 1 ranges, 22 at k = 3 members and 19 at k = 4.
 - 277 generated cases are LISTED, not compared: their OFF artifact has no walk macro.
 
-## Default unmoved, and the deny arms
+### Default unmoved, and the deny arms
 
 - **The reference.** The proof compares against `refabi`: the c18bf8e29 export with only `PCREC_ARTIFACT_ABI` set to 122, so an abi event is not counted as a mover (neonn2's method).
 - **emit_sweep default arms:** `--ref-bin refabi/build/pcrec --bin build/pcrec`, PCREC_BOXLOCK=0, --jobs 4, with the three new `--list-axes` rows declared new. **0 movers and 0 asymmetric on every stream** (r64u3_evidence/sweep/emit_sweep_default.log):
@@ -94,7 +100,7 @@ memfn/tests/run_g2_wv.py, `run_g2_win.sh --wv` with G2WV_ROSETTA=1 (r64u3_eviden
   - The check is U1's 0-byte guard. It goes red here by design, because U3 is the unit that moves SIMD-target bytes.
   - Against the abi-121 parent it moves 32 files: the 6 above plus the abi line of every `.c`/`.h` (render_vs_abi121_parent.log).
 
-## Readers and pins
+## Pins and identity
 
 - **The abi 122 readers**, found by grep for the number:
   - `PCREC_ARTIFACT_ABI` (src/gen/emit_dfa.c);
@@ -165,6 +171,22 @@ The rows are S5650, S5651, S5653-S5659, S5661, S5662, S5666, S5668-S5670 and S58
   - S5661 named an unknown suite word `stamps`, read as UNKNOWN-SUITE. It is corrected to `memfnstamps` and was not re-run here: its simdfloor arm detected it, and memfnstamps is red at base on the Mac. Cloud mechrows reads both arms.
 - **S5670** used to be SAB_FAMILY=amd64. The per-writer control now names its own mnemonics, so the plant (leg (2) reading V's `tbl`) is netted on arm64 too: "holds no tbl" where "holds no cmtst/shrn/tbl" is required. I dropped SAB_FAMILY, and its C4 row goes from 4 to 3.
 
+## The timing rule and job
+
+- **The rule:** docs/dev/lanes/u3time_rule.md, STATUS DRAFT.
+  - Programs OFF, ON, FUNC and OFF2 (the null), V-L0 arms only.
+  - The population is tests/memfn/timing/u3time_pop.tsv, 391 rows: 382 new by stop-set class and window shape, plus u2time's 9 named rows.
+  - Natural, made and short-call texts; 35 rounds; VOID above 5% null.
+- **Marks per level row:** G1 pooled ≤ 1.00; G2a per cell ≤ 1.10; G2b near-text ≤ 1.02; S (short calls) median ≤ band + 5 cy / 2 ns and per cell ≤ band + 20 / 8; A (answers equal). One verdict line `VERDICT w32=.. w16=.. q16=..`.
+- **Boxes:** x86 Zen 4 for w32/w16. The Mac's gcc-16 for q16 is OPEN choice 4, with both readings written (R-3). Apple clang is reported only.
+- **Open choices 1-8** are listed in the rule. Its freeze re-pins the job's SHA.
+- **The job** `300-kit-u3time`: tests/memfn/timing/u3time_job.sh, SHA 617f9f629, est 14400, cap 21600.
+  - It takes U3T_BOX (x86 or mac), U3T_TARGETS and U3T_PER (default 3; the named rows are always kept).
+  - `bash -n` is clean. `--dry-run --draft-ok` at U3T_BOX=mac gives 204 rows and 114,240 programs. A plain `--dry-run` refuses the DRAFT rule.
+  - The wall at U3T_PER=3 is about 5.3 h (v3) and 3.7 h (x86-64) a window.
+- **Tools** (tests/memfn/timing/, its CLAUDE.md): u3time_pop.py, u3time_bundle.py, u3time_census.py (arms O N F P at equal-length paths), u3time_drv.c, u3time_run.sh, and u3time_ana.py (`--selftest` 9/9).
+- **OWED:** the freeze and the run (OWED section).
+
 ## Checks run
 
 On the Mac, CC=gcc-16 throughout. Each touched section ran ALONE under the FILE lock (r64u3_evidence/sections_summary.txt); the whole make test was not run, per the brief.
@@ -202,7 +224,7 @@ On the Mac, CC=gcc-16 throughout. Each touched section ran ALONE under the FILE 
 
 ## STATE AT HANDOFF
 
-OWED: the lane's own work is done. Owed to others: the timing rule's freeze and its run, cloud mechrows for every U3 row, the form hash entry (U3.5), r390 F26 (PLAN) and the landing re-pin (above).
+OWED: none of the lane's own. Owed to others: the timing rule's freeze and its run, cloud mechrows for every U3 row, the form hash entry (U3.5), r390 F26 (PLAN) and the landing re-pin (above).
 
 - **Tip:** lane/memfn-r64u3, pushed (see the final commit). The last rulings entry applied is **R-4** (R-1 to R-4 all applied).
 - **Stops:** none fired.
