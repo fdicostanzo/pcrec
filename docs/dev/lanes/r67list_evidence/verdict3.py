@@ -1,7 +1,7 @@
 """python3 -I verdict3.py TIMES.out fresh3.tsv | --selftest: the FROZEN reading of docs/dev/lanes/r67time_rule.md.
 TIMES lines as loopwhy's ptime.py writes them: `s:ID ARM ROUND text units matches hash repeats flags cy ins jumps misses ns`,
 cy a byte (a call for `short`). Arms O (today), N (the kit's branch), O2 (O built again, the null).
-Last line: VERDICT c=HOLDS|FAILS|VOID table=HOLDS|FAILS|VOID."""
+Last line: VERDICT c=HOLDS|FAILS|VOID. The table and five strata are printed only (r67time_rule.md, AMENDED)."""
 import collections, math, sys
 
 NAT = ('prose', 'log', 'source', 'records')
@@ -69,8 +69,8 @@ def judge(lines, pats):
         und = sum(abs(math.log(v)) > math.log(1.03) for v in r2.values())
         out.append('  undecided cells (the null pair apart by more than 3 %%): %d of %d' % (und, len(c)))
         res[s] = 'VOID' if null > .03 else 'HOLDS' if all(ok) else 'FAILS'
-    out.append('five-compare stratum is reported only')
-    out.append('VERDICT c=%s table=%s' % (res['c'], res['table']))
+    out.append('the table and five strata are reported only (their text should not move)')
+    out.append('VERDICT c=%s' % res['c'])
     return out
 
 
@@ -89,9 +89,9 @@ def selftest():
                         L.append('\t'.join(map(str, ('x:' + i, a, k, t, 1, 1, h if a == 'N' else 'h', 1, 0, 2 * f + .001 * (k % 4), 8, 1, 0, 1))))
         return L
 
-    T = [(mk(.8), 'VERDICT c=HOLDS table=HOLDS'), (mk(.95), 'VERDICT c=FAILS table=FAILS'),
-         (mk(.8, tq=1.05), 'VERDICT c=HOLDS table=FAILS'), (mk(1.05, tq=.8), 'VERDICT c=FAILS table=HOLDS'),
-         (mk(.8, slow=4), 'VERDICT c=FAILS table=HOLDS'), (mk(.8, o2=1.05), 'VERDICT c=VOID table=VOID'),
+    T = [(mk(.8), 'VERDICT c=HOLDS'), (mk(.95), 'VERDICT c=FAILS'),
+         (mk(.8, tq=1.05), 'VERDICT c=HOLDS'), (mk(1.05, tq=.8), 'VERDICT c=FAILS'),
+         (mk(.8, slow=4), 'VERDICT c=FAILS'), (mk(.8, o2=1.05), 'VERDICT c=VOID'),
          (mk(.8, h='x'), 'VERDICT FAILS both'), (mk(.8, drop=('g1', 'O2')), 'VERDICT VOID an arm'),
          (mk(.8, drop=('g1', 'N'))[:0] + [l for l in mk(.8) if not l.startswith('x:g1\t')], 'VERDICT VOID the patterns')]
     ok = [judge(l, P)[-1].startswith(w) for l, w in T]
