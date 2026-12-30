@@ -1,0 +1,128 @@
+Wed Dec 30 11:42:06 AM EST 2026
+===== REAL RUN: ref:ac2d4c0e476ca0bed0a07b406040dbab884ee4a0  vs  tree-rev:f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+-- stream: c-vm --
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+-- stream: emit-ir-vm --
+  population=9633 both_ok(reach)=8976 both_refuse=657 movers=0 asymmetric=0
+-- stream: facts --
+  population=9633 both_ok(reach)=8970 both_refuse=663 movers=0 asymmetric=0
+-- stream: emit-ir-auto --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fno-prefilter] --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fprefilter] --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fno-prefilter-collapse] --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: composition --
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+-- stream: dumps --
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+elapsed: 101.2s
+emit_sweep: DONE rc=0
+===== REAL RUN: ref:ac2d4c0e476ca0bed0a07b406040dbab884ee4a0  vs  tree-rev:f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=9633 both_ok(reach)=6757 both_refuse=2876 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=7386 full_corpus=yes sides=two
+elapsed: 78.1s
+emit_sweep: DONE rc=0
+===== REAL RUN: ref:ac2d4c0e476ca0bed0a07b406040dbab884ee4a0  vs  tree-rev:f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=7386 full_corpus=yes sides=two
+elapsed: 80.7s
+emit_sweep: DONE rc=0
+===== REAL RUN: ref:ac2d4c0e476ca0bed0a07b406040dbab884ee4a0  vs  tree-rev:f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=7386 full_corpus=yes sides=two
+elapsed: 73.0s
+emit_sweep: DONE rc=0
+===== REAL RUN: ref:ac2d4c0e476ca0bed0a07b406040dbab884ee4a0  vs  tree-rev:f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=9633 both_ok(reach)=8730 both_refuse=903 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=7386 full_corpus=yes sides=two
+elapsed: 155.3s
+emit_sweep: DONE rc=0
+===== REAL RUN: ref:ac2d4c0e476ca0bed0a07b406040dbab884ee4a0  vs  tree-rev:f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=9633 both_ok(reach)=6552 both_refuse=3081 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=7386 full_corpus=yes sides=two
+elapsed: 291.1s
+emit_sweep: DONE rc=0
+===== VARIANT lowboth (-DPCREC_MAX_VM_EMIT_CODE_BYTES=30000 -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 -DPCREC_MAX_AUTO_DFA_ELEMS=3000): ac2d4c0e476ca0bed0a07b406040dbab884ee4a0 vs f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=9633 both_ok(reach)=8667 both_refuse=966 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 127.2s
+emit_sweep: DONE rc=0
+===== VARIANT lowboth (-DPCREC_MAX_VM_EMIT_CODE_BYTES=30000 -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 -DPCREC_MAX_AUTO_DFA_ELEMS=3000): ac2d4c0e476ca0bed0a07b406040dbab884ee4a0 vs f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=9633 both_ok(reach)=6736 both_refuse=2897 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 98.0s
+emit_sweep: DONE rc=0
+===== REAL RUN: ref:ac2d4c0e476ca0bed0a07b406040dbab884ee4a0  vs  tree-rev:f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=359 both_ok(reach)=193 both_refuse=166 movers=0 asymmetric=0
+-- stream: stderr --
+  population=359 both_ok(reach)=359 both_refuse=0 movers=0 asymmetric=0
+  population=359 full_corpus=NO (floors NOT applied) sides=two
+elapsed: 35.1s
+emit_sweep: DONE rc=0
+===== REAL RUN: ref:ac2d4c0e476ca0bed0a07b406040dbab884ee4a0  vs  tree-rev:f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=359 both_ok(reach)=193 both_refuse=166 movers=0 asymmetric=0
+-- stream: stderr --
+  population=359 both_ok(reach)=359 both_refuse=0 movers=0 asymmetric=0
+  population=359 full_corpus=NO (floors NOT applied) sides=two
+elapsed: 27.3s
+emit_sweep: DONE rc=0
+===== REAL RUN: ref:ac2d4c0e476ca0bed0a07b406040dbab884ee4a0  vs  tree-rev:f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=359 both_ok(reach)=1 both_refuse=358 movers=0 asymmetric=0
+-- stream: stderr --
+  population=359 both_ok(reach)=359 both_refuse=0 movers=0 asymmetric=0
+  population=359 full_corpus=NO (floors NOT applied) sides=two
+elapsed: 30.6s
+emit_sweep: DONE rc=0
+===== REAL RUN: ref:ac2d4c0e476ca0bed0a07b406040dbab884ee4a0  vs  tree-rev:f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=359 both_ok(reach)=186 both_refuse=173 movers=0 asymmetric=0
+-- stream: stderr --
+  population=359 both_ok(reach)=359 both_refuse=0 movers=0 asymmetric=0
+  population=359 full_corpus=NO (floors NOT applied) sides=two
+elapsed: 35.6s
+emit_sweep: DONE rc=0
+===== REAL RUN: ref:ac2d4c0e476ca0bed0a07b406040dbab884ee4a0  vs  tree-rev:f108a1680291fe4424aabcd7fb3ca3def31142b4 =====
+-- stream: c-default --
+  population=359 both_ok(reach)=1 both_refuse=358 movers=0 asymmetric=0
+-- stream: stderr --
+  population=359 both_ok(reach)=359 both_refuse=0 movers=0 asymmetric=0
+  population=359 full_corpus=NO (floors NOT applied) sides=two
+elapsed: 36.6s
+emit_sweep: DONE rc=0
+default                      359 patterns: and-refused 52 (floor 40), boundary-refused 0
+--engine=dfa                 359 patterns: and-refused 52 (floor 40), boundary-refused 0
+--engine=vm                  359 patterns: and-refused 248 (floor 200), boundary-refused 0
+-e utf8 --ucp                359 patterns: and-refused 59 (floor 45), boundary-refused 0
+-e utf8 --ucp --engine=vm    359 patterns: and-refused 249 (floor 200), boundary-refused 0
+borrowtree: DONE rc=0
+Wed Dec 30 12:03:12 PM EST 2026
+BLOCK DONE

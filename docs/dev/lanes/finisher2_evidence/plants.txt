@@ -1,0 +1,36 @@
+Each row's plant (rows.diff) put into the trial, built, and its suite run on that copy; 'clean' is the trial without a plant.
+S99901 to S99903 stand for the three new ids.  Columns: row, suite, exit code, checks failed, seconds.
+
+clean    dfastamps      rc=0 failed=0 66s
+clean    vmidentity     rc=0 failed=0 259s
+clean    fallbacktable  rc=0 failed=0 120s
+S99901   core           rc=1 failed=1 52s
+S99902   dfastamps      rc=1 failed=1 37s
+S99903   core           rc=1 failed=1 49s
+S40      vmidentity     rc=1 failed=4 239s
+S5445    fixedcaps      rc=1 failed=1 21s
+S5918    fixedcaps      rc=1 failed=1 19s
+S5600    vmfree         rc=1 failed=48 66s
+S5601    vmfree         rc=1 failed=13 65s
+S5602    vmfree         rc=1 failed=13 67s
+S5604    vmfree         rc=1 failed=1 68s
+S5953    vmfree         rc=1 failed=6 80s
+S5605    vmfree         rc=1 failed=1 114s
+S5606    vmfree         rc=1 failed=9 109s
+S5607    vmfree         rc=1 failed=3 89s
+S5933    fixedcaps      rc=1 failed=1 28s
+S3035    reject         rc=1 failed=1 1s
+S5988    fallbacktable  rc=1 failed=4 136s
+clean    vmfree         rc=0 failed=0 77s
+clean    core           rc=0 failed=0 49s
+clean    reject         rc=0 failed=0 1s
+clean    fixedcaps      rc=0 failed=0 25s
+
+m6read_check_sab_anchors.py on the copy with rows.diff: 2,650 rows, no stale anchor; --compile: 2,619 compile, 0 red (66 s, 6 jobs).
+Rows 1 and 2 swapped, the '&' file: 0 movers by default, 8 messages with `-e utf8 --ucp`, 8 with `-e utf8 --ucp --engine=vm`.
+The reason's place left as it is: the new reject row fails, and nothing else in the reject suite (one other FAIL was the missing harness binary of that copy).
+`split` said to fill nothing: `(a)b` ends in "internal error: finisher row 'split' leaves the groups unwritten".
+
+T3's row alone (t3row.diff) against the trial, the corpus by default: 9,633 patterns, 370 move, 0 refused on one side only.
+t3_answers.py: 14 patterns, 83,540 calls each (search from every start, match-here with groups) against --engine=vm: 0 differ; 10 of them searched by the DFA, 4 fell back.
+The four that fall back (`(\w+)=((?:ab?|c+d){2,60});`, `(a+)b(c+)(?=de)`, `\G(a+)b(c+)`, `((a)|ab){0,2047}c`): compared byte for byte with the trial's artifact, equal.

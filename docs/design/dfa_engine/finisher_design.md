@@ -84,7 +84,7 @@ One function, `finisher_set(fit, entry, row)`, writes `fit.by[entry]` and `fit.c
 
 In the driver the settle stands where NEVER-MATCH stands today, and so before `pcrec_mark_finish_attach` (compile.c:4713), which no longer tests for "no match" itself.
 
-- **The split is decided in selection, whole.** The note thought its language was known "only later (machines being built)". Every input of that choice exists in selection (the driver's own comment says so), so its table `pflw_rows[]` is asked there, once, and the driver reads the row. S24's first hand test goes.
+- **The split is decided in selection, whole.** Every input of its language exists in selection, so the table `pflw_rows[]` is asked there, once, and the driver reads the row.
 - **The retry after an empty match** has no answer of its own: `iter_retry_rows[]` reads match-here's. That stays.
 - **A compound's parts** are compiles of their own; each walks the table with its own `--engine`. The outer pattern's row is asked before the compound is chosen, and admission row A1 reads it.
 - **An earlier attempt's "no"** arrives in two ways, both facts of the run: a struck row (`Ctx.finisher_struck`, one bit a row, in place of `split_denied`), or `dfa_disabled`, which stays the `dfa_overflow` row of `analyses[]` because it also supplies the text of `RX_ENGINE_WHY`. Each run starts with nothing struck, as today (S5987).
@@ -112,7 +112,7 @@ An artifact that row 4 moves keeps what selection wrote, as today. Refusals:
 
 ## 5. S20, and the tables beside this one
 
-**S20: one mechanism, two rows.** The split and the group step can each be dropped, separately, but the way to drop is one: strike the row and ask again. Today only the split can be struck, because the group step runs only when the caller named the DFA.
+**S20: one mechanism, two rows.** The way to drop a finisher is one: strike its row and ask again. Today only the split can be struck, since the group step runs only when the caller named the DFA.
 
 **T3's row is the test of the shape, not a thing to build here (D77).** "Moving groups by default" is a second row beside `split`: S; hosts has the DFA; G is moving; the switch is on; a prefilter in the pattern's own language; no row of `pattern_declines[]`; DFA; fills by the walk; strikable. Added alone to the trial (`t3row.diff`: the row and its `when`, no other edit), `(a+)b(c+)d` compiles and its groups agree with the VM's, and `(\w+)=((?:ab?|c+d){2,60});` falls back to today's bytes. For that the split's writer (emit_vm.c:14508) writes the walk's function where the attach has built one: one line of unit C, which no pattern reaches before T3.
 
@@ -133,7 +133,7 @@ What T3 finds: `decline-split`'s one retry a compile is enough, since `split` ne
 | `fit_rungs[]` | what to try after a refusal | asks `strikable` for `decline-split`; otherwise unchanged |
 | `docs/design/choice_ways_back.md` (no go) | ways back of optional parts | things that finish belong here, parts belong there |
 
-**K278 needs nothing.** `drop-prefilter` drops a part, not a finisher: it reads "the VM finishes match-here" and "there is a prefilter", both set in selection (the first by this table, the second by `prefilter_decision`), before any attempt can fail for size. Its wait (`dial_spent`) stays its own. K281's case also stays: after an overflow row 10 answers, and if the smaller prefilter admits nothing row 4 still gives the empty artifact, so `fit_premul_applies` keeps its test of `dfa_disabled`.
+**K278 needs nothing.** `drop-prefilter` drops a part, not a finisher: it reads "the VM finishes match-here" and "there is a prefilter", both set in selection, before any attempt can fail for size. Its wait (`dial_spent`) stays its own. K281's case also stays: after an overflow row 10 answers, and if the smaller prefilter admits nothing row 4 still gives the empty artifact, so `fit_premul_applies` keeps its test of `dfa_disabled`.
 
 ## 6. What is deleted, and the readers
 
@@ -155,12 +155,7 @@ Lines added and deleted in the trial, which has few comments: A 19 and 62, B 41 
 | the language gate (compile.c:4441 to 4479) | reads `fit.pflw` |
 | the size term's split test (compile.c:4801) | asks `pcrec_finisher_strike` |
 | the split's writer (emit_vm.c:14508) | writes the walk's function where there is one |
-| `prefilter_decision`, `run_possessify`, `run_revdet` (select_engine.c) | none |
-| the retry rows and size readers (compile.c:708, 1543, 1699, 1742, 1819, 2852, 2863, 2920, 3847, 3947) | none |
-| lowering, emission, notes, facts out (compile.c:4275, 4495, 4714, 4949, 4978, 5065) | none |
-| `ir_refusals[]` (compile.c:2988), `group_fill_rows[]` (emit_dfa.c:2268) | none: they read G |
-| `cand_finish_of`, `dfa_writes_entries`, two `fit.chosen` and three split tests in emit_dfa.c; eight split tests in emit_vm.c | none |
-| `retry_*_applies` (emit_iter.c:36, 41), `a1_dfa_chosen` (compound.c:280), the inlines at internal.h:6533, 6541, 7232, 7241 | none |
+| **no change:** `prefilter_decision`, `run_possessify`, `run_revdet`; retry rows and size readers (compile.c:708, 1543, 1699, 1742, 1819, 2852, 2863, 2920, 3847, 3947); lowering, emission, notes, facts (compile.c:4275, 4495, 4714, 4949, 4978, 5065); `ir_refusals[]` (compile.c:2988) and `group_fill_rows[]` (emit_dfa.c:2268), which read G; the `fit.chosen` and split tests of emit_dfa.c and emit_vm.c; emit_iter.c:36, 41; compound.c:280; internal.h:6533, 6541, 7232, 7241 | |
 
 ## 7. How it is seen
 
@@ -181,13 +176,11 @@ Lines added and deleted in the trial, which has few comments: A 19 and 62, B 41 
 | `(a)$b` | `vm` / `split`, then `empty` | `addition` | `vm-asked` |
 | `(((a)))` | `vm` / `split` | `addition` | `vm-asked` |
 
-By hand, `(a)$b` with `--engine=dfa`: G is fixed and there is no prefilter, so row 4 has nothing to change and `addition` stands; the artifact is empty either way.
-
 **Reach** (7,696 patterns, `rows.txt`): by default `no-groups` 4,207, `vm` 2,906 (search 2,380), `split` 526, `empty` 28, `addition` 7 (no VM can run them), `and-refused` 29; with `--engine=dfa` `addition` 581, `group-step` 450, `dfa-refused` 1,879; with `-e utf8 --ucp` `boundary-refused` 306. No row is without a pattern.
 
 ## 8. Build units and the gate
 
-Each is a no-mover, lands alone and runs the whole gate. A and B were built and swept alone in the review (0 movers by default; B's texts need the `-e utf8 --ucp` arms).
+Each is a no-mover, lands alone and runs the whole gate. The review built A and B alone and swept each by default: 0 movers.
 
 | unit | what | files |
 |---|---|---|
@@ -236,7 +229,7 @@ scripts/borrowtree --lane <lane> --ref $TIP -- bash -c "make -j8 CFLAGS='-O2 -DP
     python3 -I $E/and_reach.py count build/pcrec $E/and_patterns.txt"      # unit C only: it reads the trace
 ```
 
-@@RUNS@@
+**Run as written on the corrected trial** (`finisher2_evidence/runs.txt`): 13 sweeps, 0 movers, 0 asymmetric; `&` patterns that reach row 1: 52, 52, 248, 59, 249 of 359. 21 minutes at 8 jobs with other work on the box.
 
 - **The first run needs all its streams.** Only its `--emit-ir -fprefilter` stream sees row 4 lose "no `-fprefilter`" (23 movers).
 - **`-fprefilter-collapse` is not optional:** it is the only way to a split whose prefilter is loosened, since every other loosening follows a "no" that already took the split or the DFA away.
@@ -244,7 +237,7 @@ scripts/borrowtree --lane <lane> --ref $TIP -- bash -c "make -j8 CFLAGS='-O2 -DP
 - **`--engine=auto` is the default, said aloud:** without an extra option the lowered-limits run is held to pins of its own, and one of them is stale at the base (`((ab)+c)+`), so it ends red with 0 movers.
 - **Loop while building:** the first run alone, with `--bin build/pcrec` in place of `--tree-rev`.
 
-@@PLANTS@@
+**Planted, once each** (`finisher2_evidence/plants.txt`, `finisher_evidence/plants.txt`): every row of the table above goes red in the suite named, and the trial without a plant is green in all seven. By the sweep: no row 4, 32 movers; row 8 without the language condition, 143 patterns refused on one side only; rows 1 and 2 swapped, 8 messages. By the new reject row: the reason's place not set to 0.
 
 ## 9. The standing questions of docs/design/CLAUDE.md
 
