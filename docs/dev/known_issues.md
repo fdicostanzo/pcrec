@@ -17,6 +17,17 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K279 — OPEN (seen by lane tieback, 2026-12-29; no plan row: a bug, D203) — SPEED: a prefilter that costs 700 times the search it is there to save
+
+`(?:\p{L}{1,50} ){3}` (utf8), all matches in 60,000 bytes of small letters: 2,475 M instructions by default, 3.5 M with `-fno-prefilter` (tieback's counts, not run again by main). The cause is not looked for; the numbers have the look of a filter that runs again from every start. Class, to be shown: a filter kept with no bound on its own work.
+
+## K278 — OPEN (found by lane tieback, the tie work, 2026-12-29; run by main; no plan row: a bug, D203) — FALSE REFUSAL: a pattern is refused as too large although it compiles without its prefilter
+
+`\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}` with `-e utf8 --features all`: "pattern too large: 1275810 bytes of emitted C source (limit 1000000 ...)". With `-fno-prefilter` it compiles, 56,972 bytes; with `--engine=vm`, 56,878. No answer is wrong.
+Workaround: `-fno-prefilter`.
+Cause (tieback, checked by a trial): after too many DFA states a smaller filter machine is kept; when its text is over the limit, the retry list does not offer to drop it, because `fit_prefilter_applies` (src/core/compile.c) requires that no DFA overflowed before (`!dfa_disabled`: "a drop rung and a DFA overflow never share a compile"). The premise is written in three places and is false. Reach at lowered limits: 71 of 7,647 patterns, 0 with the trial.
+**Fix shape (class level):** a way back that rests on a premise nobody proved (K177's class). Of the retry conditions four read `dfa_disabled`; the other three are right (tieback). Offer the drop only after every size of the dial was refused, so that no pattern that compiles today moves: the plain change moves four, three of them 4 to 35 times more instructions on some texts. That form is not tried. Lane k278.
+
 ## K277 — FIXED 2026-12-28 (lane k277, 8caddd1df, merged fa4b90774, on main 2026-12-29 with lane/stack5; tests/lookaround/lookbehind_run_start.rxt, tests/lookaround/k277_run_sweep.py, S5848) (found by lane hunt3, the rule hunt, 2026-12-28; no plan row: a bug, D203) — WRONG ANSWER: a counted run at the end after an optional long lookbehind starts too late on the DFA
 
 `(?:(?<=aaa)|)a{1,4}$` on `aaaaa`: pcrec 2..5 by default; libpcre2 10.46 (hunt2's three ways, on the twin with `@`), Python and pcrec's `--engine=vm` 1..5. `(?:(?<=aaa)|)a{1,5}$` on `aaaaaaa`: 3..7, right 2..7. Run by main.
