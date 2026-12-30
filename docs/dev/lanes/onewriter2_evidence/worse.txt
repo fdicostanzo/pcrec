@@ -1,0 +1,7 @@
+Zt conditional moves in the search: 0
+Zs conditional moves in the search: 1
+Zh conditional moves in the search: 0
+Zt cycles 24706, instructions 67885
+Zu cycles 26009, instructions 67885
+Zs cycles 29691, instructions 67886
+Zh cycles 25843, instructions 65275

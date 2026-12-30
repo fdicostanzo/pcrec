@@ -14,3 +14,4 @@ f     (?:(a)$|(a))(\n|b)                           --engine=dfa other scan, grou
 b     ^ab?                                                      attempt: WRONG BAD Zs subject 4 start 0: 0 6148914691236517205..6148914691236517205, today 1 0..1
 g     (x+)(?:a(?:(b)(?:c(d))?)?)?                  --engine=dfa other scan, group step: WRONG BAD Zs subject 38 start 0: 1 0..3, today 1 0..3
 h     (x+)(?:abc(y+)?|(a)|(ab))                    --engine=dfa other scan, group step: WRONG BAD Zs subject 194 start 0: 1 0..4, today 1 0..4
+7     ^(?:[a-f]\d){500}$      the loop over starts kept: gcc -O2 stopped by a 60 s bound; without the plant 0.38 s (by hand, not by hard.py)

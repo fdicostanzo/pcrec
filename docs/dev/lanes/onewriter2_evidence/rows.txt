@@ -1,0 +1,2 @@
+walker, 492 patterns end after-writes 2724; end tested 502; end with-the-way 219; stay loop 192; stay none 3253; way one 283; way switch 420; way test 2523
+group step, --engine=dfa, the patterns without this walker end after-writes 10380; end only 626; end tested 164; end with-the-way 158; stay all 6; stay all-writes 14; stay loop 531; stay loop-writes 51; stay none 10726; way one 2714; way run 395; way switch 1669; way test 6161
