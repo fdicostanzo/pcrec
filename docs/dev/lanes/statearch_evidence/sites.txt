@@ -1,0 +1,27 @@
+patterns 7647
+default | VM word tree | 74
+default | attempt scan, states as code | 255
+default | attempt scan, states as code (in a VM artifact) | 234
+default | compiled | 7113
+default | engine dfa | 4248
+default | engine vm | 2865
+default | refused | 534
+default | scan edge | 1841
+default | stay text | 187
+no captures | VM word tree | 42
+no captures | attempt scan, states as code | 398
+no captures | attempt scan, states as code (in a VM artifact) | 97
+no captures | compiled | 7113
+no captures | engine dfa | 5272
+no captures | engine vm | 1841
+no captures | refused | 534
+no captures | scan edge | 1944
+no captures | stay text | 194
+engine=dfa | attempt scan, states as code | 387
+engine=dfa | compiled | 5240
+engine=dfa | engine dfa | 5240
+engine=dfa | group step | 426
+engine=dfa | refused | 2407
+engine=dfa | scan edge | 1695
+engine=dfa | stay text | 171
+DONE
