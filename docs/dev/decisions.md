@@ -10920,6 +10920,13 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING, his.** (1) Replaces D240 item (1): by default the loop is a named macro, with no machine code moved; under a vector level the same name stands for the function. (2) D240's general rule stands, and a macro is a way to write the named step. (3) The gain is looked into as its own item: plan row [WALK-GAIN].
 - **Mine:** the kit shows equal machine code over its whole census, gcc and clang; a pattern that moves comes back to main. The vector rows are timed against today's loop. The SIMD side of the macro is not tried yet.
 
+### D240 addendum 2 — `walk-macro-cap-edge`: the macro's own text may move a pattern across the emitted-size limit (main, 2026-12-29, session 166)
+
+- **Context.** Review r415 F14 (kit): the macro adds a few dozen bytes of text, so `(?:[aeiou0-9_][A-Z]){1357}\s` with `--window-search-width=4095`, a DFA of 499,942 code bytes before, passes the limit of 500,000 and ships as the VM, which can give up where the DFA answers. No answer is wrong. Addendum 1 sends a pattern that moves back to main.
+- **RULING, main's: accepted, and the spec says so** (limits.md 8.4¶4a in general, not for this macro alone). The kit proposed to count the macro's text once, as it expands.
+- **Why not that.** The limit is a promise about the bytes emitted; a second way of counting one kind of text would ship files over the stated limit. Edges moved by added text are accepted already (limits.md 3.3.4a¶2; D245's 60 bytes).
+- **Bound.** The witness needs a non-default option; a pattern that crosses without one comes back to main.
+
 ## D241 — `captures-two-repairs`: two repairs to the DFA captures are designed and built before their timing night (Frank, 2026-12-27, session 164)
 
 - **Context.** The informal speed test showed patterns slower with captures by DFA than today; lane capwhy found the causes in the generated code (D233; docs/dev/lanes/capwhy_report.md). Two are pcrec's. New optimizations are held (D212 addendum 1), so the go was his to give.
