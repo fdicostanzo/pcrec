@@ -1606,6 +1606,9 @@ static void run_case(Ctx *cx, Ast *root)
         if (B.cap1.overflowed) {
             cap1_declined++;
             if (B.cap1.n != 0 || B.cap1.s0 != -1 || B.cap1.seedcol) cap1_bad++;
+            /* K284 and it names nothing the landing released */
+            else if (B.cap1.st || B.cap1.org || B.cap1.facts.edge_read ||
+                     B.cap1.seg_lo || B.cap1.seg_atom) cap1_bad++;
         }
         cap1_interned++;
     }

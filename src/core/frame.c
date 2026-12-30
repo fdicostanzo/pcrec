@@ -100,8 +100,8 @@ typedef struct {
  *       built by `pcrec_build_min_dfa` BEFORE the host's arm, below the mark.
  *   (3) READERS. After the landing only the declined `d` held above-mark
  *       pointers, and the landing empties its state view (`d->n` = 0, the
- *       start states -1; r163 R-3), so no reader can index a released
- *       array; every reader of an optional machine reads `overflowed` (or
+ *       start states -1; r163 R-3) and drops every pointer it held into
+ *       the arena (K284), so no reader can follow one; every reader of an optional machine reads `overflowed` (or
  *       its owner's flag: `anchored_ok`, `revend_fit`, `lm_built`) first, and
  *       `job_cleanup` frees only `d->st`/`d->tab`, which are heap.
  * A new writer inside either body that stores an arena pointer anywhere
