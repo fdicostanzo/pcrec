@@ -3,8 +3,8 @@
 # One process at a time on core 6. Set the three lines below, then: scripts/boxqueue add --name 290-main-capnight-timing FILE
 set -u
 E=/home/pcrec/projects/pcrec/docs/dev/lanes/capnight_evidence     # the lane's files, landed on main
-O=/var/tmp/pcrec-pcrec/scratch/capnight/night                     # night.py build TREE $O
-T=2026-12-31T01:05                                                # not before
+O=/var/tmp/pcrec-pcrec/scratch/capnight/night2                    # night.py build TREE $O
+T=2026-12-30T01:35                                                # not before
 case "${1:-}" in
   --dry-run)
     grep -q '"red": 0' "$O/built.json" || { echo "no whole build in $O" >&2; exit 1; }
