@@ -70,4 +70,6 @@ Lane r64u3fix2 (opus), 2026-12-30, branch `lane/memfn-r64u3` (from a45099977). T
 
 ## STATE AT HANDOFF
 
-Last ruling applied: R-17 (R-12 applied). Tip: see the handback. No queued jobs; no borrowed trees.
+OWED: none
+
+Last ruling applied: R-17 (R-12 applied). Tip: see the handback. No queued jobs; no borrowed trees; the Mac lock released at 14:47:51.
