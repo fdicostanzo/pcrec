@@ -8,8 +8,8 @@ SAB_DESC='the late ladder starts under the deny flags and internal keys the drop
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5067.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                    defo.flags = late.flags;
-                    xdeny = late.xdeny;
+SAB_BEFORE='                    *rs = late.rows;
 '
-SAB_AFTER='                    /* SABOTAGE S5067 */
+SAB_AFTER='                    { const uint64_t f = rs->flags; const PcrecXSet x = rs->xdeny;
+                      *rs = late.rows; rs->flags = f; rs->xdeny = x; }   /* SABOTAGE S5067 */
 '

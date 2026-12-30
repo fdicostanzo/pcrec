@@ -9,5 +9,5 @@ SAB_DESC='the re-emission check asks the ladder figures of an artifact that a la
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S6010."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                if (st_fired != fit_fired || !st_ok[i] || st_k[i] != st_final_k)'
+SAB_BEFORE='                if (st_fired != rs->fit_fired || !st_ok[i] || st_k[i] != st_final_k)'
 SAB_AFTER='                if (!st_ok[i] || st_k[i] != st_final_k) /* SABOTAGE S6010 */'
