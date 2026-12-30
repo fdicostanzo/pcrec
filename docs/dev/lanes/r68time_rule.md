@@ -30,7 +30,7 @@ row, never deciding.
 
 ## Population (`r68rev3_evidence/r68a_pop.tsv`, sha256 a4c30fca19c9be406ead27bdff659b9b62d57f7319825d0b007d3d6b82c33cb2)
 
-Written by `r68rev3_evidence/gen_pop3.py` at R-67 U1's built code (lane/memfn-r67 7bc3ad695, the WT/WL writers
+Written by `r68rev3_evidence/gen_pop3.py` at R-67 U1's built code (lane/memfn-r67 fefe435e8 as of r68rebase, R-8, which re-derived the rows at it: byte-identical, the rows' sha256 7b4178bb69accbc48e09ffd7aba5780e4734bdfd5787b1b7b054f4dddc7e6738 over the lines without the header; first generated at WIP 7bc3ad695; the WT/WL writers
 committed; COORD-R2), all `--no-captures`, ordered by sha256 of the pattern inside each stratum, nothing chosen by hand.
 - **M, the movers:** 64 generated windows with k = 2 that take D-hors at the baseline (one `<H>sh[256]` site), taken in
   turn from four strata: (W, tab), (R, tab), (W, cmp), (R, cmp). W: the window's match mass M >= 0.5 (it fails by its own

@@ -6,7 +6,7 @@ Rev 1 (lane r68design) and rev 2 (lane r68rev2) were reviewed by r428 and its re
 applies the re-check's rulings and answers each finding by id in `docs/dev/lanes/r68rev3_report.md`. Go: D251 (the
 owner's words: "two-byte-hop: go ahead"). Request: R-68 (`memfn/docs/requests.md`, binding) and main's answers below it.
 Rulings: `docs/dev/lanes/r68design_rulings.md` R-1 to R-7, R-D252 to R-D252c (D252, the owner's).
-**Baseline: R-67 AS AMENDED AND BUILT** (COORD-R2): lane/memfn-r67 at 7bc3ad695, R-67 unit U1's commit with its WT and
+**Baseline: R-67 AS AMENDED AND BUILT** (COORD-R2): lane/memfn-r67 at fefe435e8 (R-67 U1's final timed code; rev 3 was first measured on its WIP 7bc3ad695, and lane r68rebase re-ran every count there with none moved, R-8), with its WT and
 WL writers (`loop_walk_holds`: a B-walk of 1 to 4 compares; five compares and table walks keep today's text), merged
 over origin/main; `build/pcrec` from it by `make CC=gcc-16`. Rev 2's base was r67design's prototype; nothing here uses it.
 Evidence: `docs/dev/lanes/r68rev3_evidence/` (Mac, gcc-16 16.2 arm64, Apple clang arm64 and x86-64: COUNTS from pcrec's
@@ -421,4 +421,4 @@ and the E_fail list with machine-code counts, bytes and the driver-semantics adv
 `replay3_out.txt` (ESH-R1: rev 2's validation re-derived at the driver's semantics); `earlier3.py` (COORD-R1: the widened
 census of every earlier list, with its check); `gen_pop3.py` + `r68a_pop.tsv` + `gen_pop3_out.txt` (the frozen
 population of (a)'s rule); `PATS.tsv` (the corpus list, `make_pats.py`); `baseline.txt` (how `build/pcrec` was made at
-7bc3ad695). Rev 2's `esh.py` and rev 1's `kern.py` are imported, unchanged.
+fefe435e8 after r68rebase; the WIP 7bc3ad695 it was first built at is named in baseline.txt). Rev 2's `esh.py` and rev 1's `kern.py` are imported, unchanged.

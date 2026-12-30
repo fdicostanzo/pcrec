@@ -2,7 +2,7 @@
 
 STATUS: DRAFT (lane r68rev3, 2026-12-30). Split out of `docs/dev/lanes/r68time_rule.md` rev 2 by R-7 ("(b), the one-row
 floor, follows as a second unit with its own rule"). It does not freeze with (a)'s rule and cannot hold it; its open
-items are listed at the end. Rebased on R-67 AS AMENDED and BUILT (COORD-R2): lane/memfn-r67 at 7bc3ad695 (R-67 U1's
+items are listed at the end. Rebased on R-67 AS AMENDED and BUILT (COORD-R2): lane/memfn-r67 at fefe435e8 (R-67 U1's
 WT/WL writers committed), where R-67's loop slot writes its one loop at a B-walk of 1 to 4 compares only, and a walk of
 five compares or a table walk keeps today's text (r425 LOOP-7; `loop_walk_holds`, `WF_WALK_LOOP_CMPS` 4). Design:
 `docs/design/memfn/hop_limits.md` rev 3 section 3. The unit's base is R-67 landed with limit (a) landed (or dropped);
