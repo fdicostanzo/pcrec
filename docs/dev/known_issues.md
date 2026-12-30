@@ -19,7 +19,7 @@ longjmp to one setjmp, so there is no local error path).
 
 ## K287 — OPEN (reported by the kit, 2026-12-30; no plan row: a bug, D203) — TEST SCRIPTS, Mac only: temporary directories land outside the temp root
 
-`tests/harness/run.sh` sources `scripts/tmpdir.sh`, which exports `TMPDIR`, then calls a bare `mktemp -d`; on the Mac the directory appears under `/var/folders`, outside `PCREC_TMPDIR` (the scope mandate's one place). Suspected cause, NOT checked on a Mac: its `mktemp` without a template does not read `TMPDIR`. No answer is affected. CLASS: every bare `mktemp` / `mktemp -d` in tests/ and scripts/, not this one script. Next: the check on the Mac, then one fix for the class (a template under the root, or one helper in `tmpdir.sh`), and a lint that refuses a bare call.
+`tests/harness/run.sh` sources `scripts/tmpdir.sh`, which exports `TMPDIR`, then calls a bare `mktemp -d`; on the Mac the directory appears under `/var/folders`, outside `PCREC_TMPDIR` (the scope mandate's one place). Cause CONFIRMED on the Mac by the kit (2026-12-30): its `mktemp` without a template ignores `TMPDIR`; with the template `"$PCREC_TMPDIR/x.XXXXXX"` it obeys. No answer is affected. CLASS: every bare `mktemp` / `mktemp -d` in tests/, scripts/ and the Makefile (about 145 lines in 104 files), not this one script. Next, after lane/k285b and lane/capu4d4 have landed (they edit the same scripts): one fix for the class (a template under the root, or one helper in `tmpdir.sh`), and a lint that refuses a bare call.
 
 ## K286 — OPEN (found by lane k285c, 2026-12-30; no plan row: a bug, D203) — SLOWER SEARCH: a pattern past the size limits ships without its prefilter although a smaller unroll factor would keep it
 
