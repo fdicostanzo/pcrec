@@ -1,0 +1,13 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+[ORACLE-LINK] libpcre2 resolved: 10.48 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== pcrec sabotage detection matrix (MECH-1) ==
+tree SHA measured: f3584b24eed9095a7aca6577bbcb40a30204be82 (working tree has UNCOMMITTED changes not reflected below — this matrix measures committed HEAD only, per MECH-2: sabotage trees are 'git archive HEAD', never a copy of a dirty working tree)
+scratch root: /var/tmp/pcrec-claude/pcrec-mech-sabotage.DvrAAe
+
+reach reference: clean tree built at f3584b24eed9095a7aca6577bbcb40a30204be82 (/var/tmp/pcrec-claude/pcrec-mech-sabotage.DvrAAe/_clean/tree)
+
+-- running S5982_wv_over_test_inverted.sh --
+S5982-wv-over-test-inverted	memfn/src/window_find.c	the walk table's OVER test is inverted, so no walk level row holds	g2wv	reach:ok(1/1),g2wv:1927fail/2204pass	DETECTED
+-- running S5983_rows_grant_open_hold_blind.sh --
+S5983-rows-grant-open-hold-blind	tests/memfn/rows_check.py	the GRANT_OPEN hold compares each line's state with itself, so no line is ever past CANDIDATE	memfnrows	reach:ok(1/1),memfnrows:1fail/285pass	DETECTED
+-- running S5984_wv_c_exempt_not_wholly_inserted.sh --
