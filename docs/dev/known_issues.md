@@ -23,7 +23,16 @@ longjmp to one setjmp, so there is no local error path).
 
 ## K279 — OPEN (seen by lane tieback, 2026-12-29; no plan row: a bug, D203) — SPEED: a prefilter that costs 700 times the search it is there to save
 
-`(?:\p{L}{1,50} ){3}` (utf8), all matches in 60,000 bytes of small letters: 2,475 M instructions by default, 3.5 M with `-fno-prefilter` (tieback's counts, not run again by main). The cause is not looked for; the numbers have the look of a filter that runs again from every start. Class, to be shown: a filter kept with no bound on its own work.
+RUN by main 2026-12-29 (1e38d3a86, `--features all -e utf8 --emit-main`, gcc -O2, `perf stat -e instructions:u`, whole process), `(?:\p{L}{1,50} ){3}` on n letters `a` and one space at the end:
+
+| | 7,500 | 15,000 | 30,000 | 60,000 |
+|---|---|---|---|---|
+| default | 930 M | 3,661 M | 14,521 M | 57,842 M |
+| `-fno-prefilter` | 27 M | 53 M | 107 M | 213 M |
+
+So it grows with the SQUARE of the text. (tieback counted 2,475 M against 3.5 M in 60,000 bytes for all matches, on another text.) Workaround: `-fno-prefilter`.
+CAUSE: K195's, by an everyday road. The exact machine is over the NFA limit, so the filter is built with its counts collapsed (`RX_VM_PREFILTER_LANG "count-collapsed"`: `{1,50}` becomes one or more). It then accepts where the pattern cannot match, reads to the end of the letters each time, and is asked again one position on. K195's general cures (counters) are closed after three versions; do not start a fourth here.
+OPEN QUESTION, narrow: is a filter whose counts were collapsed worth keeping when a repeat was bounded and is not any more? Lane k279 measures it.
 
 ## K278 — OPEN (found by lane tieback, the tie work, 2026-12-29; run by main; no plan row: a bug, D203) — FALSE REFUSAL: a pattern is refused as too large although it compiles without its prefilter
 
