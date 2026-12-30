@@ -22,7 +22,6 @@ under `-fno-vm-free-search`: the same artifact text, the same message.
   under `--size-cap=refuse` against the denied build's. 334 of 334.
 - `fallback_forms.py`: `-fno-vm-free-search` is a fourth form (the way back of `decline-split`), and `split-wait` a required pattern.
 - S5987 (the split is not dropped in the second round) and S5988 (the wait is lost after a dropped split): both DETECTED, 4 checks each.
-
 ## Merge
 - D3 floors measured on the merge: 174 / 770 and 225 / 884 on the default cells, 6 above this branch before; against main, the loss
   ea5d589fb accepted. No other corpus pin moved. Mech shard table planned again; identity gate pinned to 7e5cc4aad.
@@ -33,7 +32,6 @@ under `-fno-vm-free-search`: the same artifact text, the same message.
 - `--harness=no-end-window`, byte: floor 272 to 253. With `-fno-vm-free-search` on both sides the arm changes 288; the 35 between
   all read `RX_VM_SEARCH "dfa"`, and none joined (`capu4d6_evidence/armloss.py`, `armloss.tsv`).
 - `run_arm_floors.sh` whole, PROCS=8: `PASS: run_arm_floors: every DIFFER floor holds`. `emit_sweep.py`'s own test: 49 of 49.
-
 ## Checked
 Green on the box: strict, test-codegen, test-registry, test-doc-lint, test-spec-history, test-plan-lint, test-ci-shards, test-resource,
 test-claudemd-size, test-rxtsource, run_split.sh (7 of 7), `cloud_population.sh`, the sabotage anchor and reach checks. The D3 floors were
