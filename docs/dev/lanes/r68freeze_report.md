@@ -56,3 +56,5 @@ None for this lane's deliver block. For U1a: `r68a_census.py` and `r68a_ana.py` 
 ## STATE AT HANDOFF
 
 Rulings file last entry applied: R-10. Rule rev 3.1 FROZEN-READY. Population pins unchanged. Mac lock released 16:22.
+
+OWED: none
