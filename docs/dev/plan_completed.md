@@ -6977,3 +6977,14 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   status (2026-12-29): DONE: groups 1 to 4 reported; finds K275, K276, K277, all fixed and on main; group 4 found none; the owner ended the hunt (D244, `rule-hunt-next`); lane/hunt4 and lane/runrows' counted-run tests landed
   next: none
   refs: D244 D203; known_issues K93 K214 K242 K243 K245 K258 K265; src/core/axes.def; tests/fuzz/fuzz.py; tests/possessify/run_possdiff.sh
+
+## Completed 2026-12-30 (main, merge 23adf6783; row verbatim, a `completed` line and a DONE status line added, its open parts carried to [STATE-CODE])
+
+- [CHOICE-TIES] STATE:completed — which choices of a search depend on another choice, and which of those ties are needed
+  filed: 2026-12-25 main (session 164)
+  completed: 2026-12-30 main (merge 23adf6783)
+  status (2026-12-26): list, architecture note and plan DONE (docs/design/choice_join_plan.md); PHASE 1 LANDED (b53277504, D234 addendum 3; r389); phases 3, 4, 6 have no go
+  status (2026-12-30): DONE: the comparison of every fallback row with its flag is a test (tests/codegen/fallback_forms.py, r420), and the false refusal it was written beside is fixed (K278, K281); what has no go moved to [STATE-CODE]
+  next: none
+  refs: docs/dev/lanes/choiceties_owner.md, choiceties_report.md, choiceties_evidence/ties.tsv; decisions D234, D233, D208 addenda 9 and 10; [ROWCONJ]; [START-TABLE]; docs/dev/guide/architecture.md part 3 rows 1, 2 and 30
+  2026-12-26 record (review r389 F4, PLAN): scan_asks_check.py [scan-raw] counts two spellings only; widen it to any `erased` or `prefilter_collapsed` read, and have its header say what is left (`prefilter_lang_why`).
