@@ -54,6 +54,11 @@
 #                     refused somehow, somewhere. Several lines because a
 #                     row's detector is usually several witnesses at one site,
 #                     and asserting one of them leaves the rest free to expire.
+#                     A probe MUST be able to fail: no line it prints with echo
+#                     or printf, other than a whole expect line, may contain
+#                     one (`else echo NO-X` against the expect `X` passes both
+#                     ways). Write the miss line without it (`miss: ...`). The
+#                     runner FATALs on it (lib/reach_shape.py has the rule).
 #   SAB_REACH_POP     zero or more `FILE|EREGEX|MIN` lines: the file must hold
 #                     at least MIN lines matching EREGEX at HEAD. The count is
 #                     PRINTED whether it passes or fails. The regex is
@@ -1934,6 +1939,13 @@ run_one() {
             echo "FATAL[$(basename "$sab_path")]: SAB_REACH set with a blank" \
                  "SAB_REACH_EXPECT -- a reach probe that asserts nothing is" \
                  "not a reach check (tests/reject's blank-expectation rule)" >&2
+            exit 2
+        fi
+        # A probe that cannot fail: it prints, on a miss, a line that holds the
+        # expect (matched as a substring). One definition, tests/mech/lib/
+        # reach_shape.py, which make test-codegen reads over all rows.
+        if [ -n "$SAB_REACH" ] && ! _shape="$(python3 -I "$SCRIPT_DIR/lib/reach_shape.py" --row "$SAB_REACH" "$SAB_REACH_EXPECT")"; then
+            echo "FATAL[$(basename "$sab_path")]: a reach probe that cannot fail: ${_shape:-reach_shape.py did not run}" >&2
             exit 2
         fi
         if [ -z "$SAB_REACH" ] && [ -n "$SAB_REACH_EXPECT" ]; then

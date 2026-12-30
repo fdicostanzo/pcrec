@@ -3994,6 +3994,26 @@ else
     ok "[REACHARM] all $reacharm_pop REACH_POP rows' script targets are run by a declared arm; both controls red"
 fi
 
+# ---- [REACHSHAPE] no sabotage row's reach probe can pass both ways -------
+# The runner matches SAB_REACH_EXPECT as a substring, so a miss line holding
+# the expect (`else echo NO-X` against `X`) never says the witness expired.
+# One definition (tests/mech/lib/reach_shape.py), which the runner also reads.
+reachshape_out="$(python3 -I "$ROOT_DIR/tests/mech/lib/reach_shape.py" --all "$ROOT_DIR/tests/mech/sabotages" 2>&1)"; reachshape_rc=$?
+reachshape_st="$(bash "$ROOT_DIR/tests/mech/reach_shape_selftest.sh" 2>&1)"; reachshape_st_rc=$?
+reachshape_pop="$(printf '%s\n' "$reachshape_out" | sed -n 's/.*, \([0-9]*\) with a probe,.*/\1/p')"
+if [ -z "$reachshape_pop" ] || [ "$reachshape_pop" -lt 700 ]; then
+    bad "[REACHSHAPE] reach-probe population parsed as '${reachshape_pop:-<none>}', below its floor of 700 (measured 2026-12-30: 1110):
+$reachshape_out"
+elif [ "$reachshape_rc" -ne 0 ]; then
+    bad "[REACHSHAPE] a sabotage row's reach probe cannot fail (or a row did not load):
+$reachshape_out"
+elif [ "$reachshape_st_rc" -ne 0 ]; then
+    bad "[REACHSHAPE] reach_shape_selftest.sh is red:
+$reachshape_st"
+else
+    ok "[REACHSHAPE] none of $reachshape_pop reach probes prints a miss line holding its expect; the selftest is green"
+fi
+
 # ---- [SABAFTER] a sabotage row's AFTER text names only identifiers the tree has -
 # (lane mechrot, class A of the 2026-12-09/10 mech-rot finds) [SABANCHOR] proves
 # BEFORE occurs, never that the planted tree builds: S222's AFTER called a renamed
