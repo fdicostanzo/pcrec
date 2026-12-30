@@ -23,6 +23,7 @@
 #
 #   --reach        the mech row S3012's probe: the in-run sites render (a REACH token)
 #   --v            section V alone (G2-V unit and whole, below; the mech suite `g2v`)
+#   --wv           section WV alone (G2-WV, the walk form's level bodies; the mech suite `g2wv`)
 #   --plant NAME   the same run over a COPY of memfn/src with one planted
 #                  defect (the table below): the run must go red. --plants
 #                  runs them all. Writes only the work directory.
@@ -516,6 +517,43 @@ v_section() {
     if [ "$p" = x ] || [ "$f" = x ]; then note "section V printed no counts ($(tail -3 "$WORK/vsec.log" | tr '\n' ' '))"
     else tp=$((tp + p)); tf=$((tf + f)); fi
 }
+# --- SECTION WV: G2-WV, the walk form's level bodies at both layers (walk_vector.md rev
+# 4.1 §5.2 U3, §6; R-64 U3, lane r64u3): memfn/tests/run_g2_wv.py, a generated stop-set x
+# offset space through pcrec's artifacts at -fno-memfn-simd and at each of the host family's
+# targets (arm64: armv8-a, q16; amd64: x86-64, w16, and x86-64-v3, w32 over w16), each
+# artifact's own macro expanded in a wrapper, every (n, c) in three guard layouts, against
+# the walk's contract over python re's reading of the class the test writes. Floors are
+# literals in that file. G2WV_ROSETTA=1 on an arm64 Mac also runs the two x86 targets
+# under Rosetta with clang -target (a reading; the amd64 cloud is the verdict for x86).
+wv_section() {
+    local ww="$WORK/wvsec" p f t fam
+    mkdir -p "$ww"
+    if [ ! -x "$ROOT/build/pcrec" ]; then note "section WV: $ROOT/build/pcrec not built (make all first)"; return; fi
+    case "$(uname -m)" in arm64|aarch64) fam=arm64 ;; *) fam=amd64 ;; esac
+    local runs=()
+    if [ $fam = arm64 ]; then runs=("armv8-a|$CC|-O2|")
+        [ -n "${G2WV_ROSETTA:-}" ] && runs+=("x86-64|clang|-target x86_64-apple-darwin -march=x86-64 -O2|arch -x86_64" \
+                                              "x86-64-v3|clang|-target x86_64-apple-darwin -march=x86-64-v3 -O2|arch -x86_64")
+    else runs=("x86-64|$CC|-O2 -march=x86-64|" "x86-64-v3|$CC|-O2 -march=x86-64-v3|"); fi
+    for r in "${runs[@]}"; do
+        IFS='|' read -r t cc cf pre <<< "$r"
+        "$TIMEOUT_BIN" 2400 python3 -I "$ROOT/memfn/tests/run_g2_wv.py" --root "$ROOT" --work "$ww/$t" \
+            --target "$t" --cc "$cc" --cflags="$cf" --run-prefix="$pre" > "$ww/$t.log" 2>&1
+        grep -h '^FAIL\|^G2-WV\|^LISTED' "$ww/$t.log" | head -40
+        read -r p f < <(counts "$ww/$t.log")
+        if [ "$p" = x ] || [ "$f" = x ]; then note "section WV ($t) printed no counts ($(tail -3 "$ww/$t.log" | tr '\n' ' '))"
+        else tp=$((tp + p)); tf=$((tf + f)); fi
+    done
+}
+if [ "${1:-}" = "--wv" ]; then
+    tp=0 tf=0
+    note() { tf=$((tf + 1)); echo "FAIL: $1"; }
+    wv_section
+    echo "checks passed: $tp"
+    echo "checks failed: $tf"
+    [ "$tf" -eq 0 ]
+    exit $?
+fi
 if [ "${1:-}" = "--v" ]; then
     [ -f "$LIB" ] || fail_setup "$LIB not built (make all first)"
     tp=0 tf=0
@@ -739,6 +777,9 @@ if [ -z "${G2W_TRACE:-}" ]; then
     t0=$(date +%s)
     v_section
     echo "G2W section V wall $(( $(date +%s) - t0 ))s"
+    t0=$(date +%s)
+    wv_section
+    echo "G2W section WV wall $(( $(date +%s) - t0 ))s"
 fi
 echo "G2W wall total $(( $(date +%s) - T_START ))s"
 
