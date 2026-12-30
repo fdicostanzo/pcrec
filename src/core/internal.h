@@ -4216,6 +4216,10 @@ typedef struct {
      * 1, 2, 3 and 5, and the switch): the search MAY end at the DFA's span,
      * every group written from it. The driver adds the rest. */
     bool        split_open;
+    /* T3's row (`pflw_rows[]`, src/core/compile.c): the language of the VM's
+     * prefilter and its reason, asked in selection (`pcrec_prefilter_language`).
+     * NULL where the attempt has no forward scan, and so no prefilter. */
+    const struct PflwRow *pflw;
     const char *why;        /* the forcing construct, for the stamp and F7 */
     size_t      why_pos;    /* pattern offset of it */
     bool        prefilter;  /* §6: is a DFA prefilter emitted alongside */
@@ -4283,8 +4287,8 @@ typedef struct {
      *
      * `prefilter_lang_why >= PFLW_FORCED` iff `prefilter_collapsed` on an
      * attempt whose machines were built (a refused exact build leaves the
-     * reason written and the other not), and it is STRUCTURAL rather than agreed: `src/core/compile.c`'s ladder branches on
-     * the decision it just made, not on a re-walk of the conjuncts.
+     * reason written and the other not), and it is STRUCTURAL rather than agreed: both come from
+     * ONE row (`pflw`), not from a re-walk of the conjuncts.
      *
      * THERE IS NO `denied` VALUE, and its absence is a measurement rather than
      * an oversight. Under ruling B `-fno-prefilter-collapse` denies the two
@@ -4323,7 +4327,7 @@ typedef struct {
      * comparative bench had to. This is the same decision as a token.
      *
      * ONE DERIVATION, TWO READERS (D81): both come off this struct, written
-     * once at `src/opt/select_engine.c`'s single `cx->job->fit = fit` site
+     * once, by `pcrec_select_engine` (src/opt/select_engine.c),
      * from the driver's own attempt record.
      *
      * EIGHT VALUES since [OPT-4.2] (was seven since [LIM-1], six before it)
@@ -6540,6 +6544,10 @@ static inline bool pcrec_fit_split(const EngineFit *f)
 {
     return f->chosen == ENGM_VM && f->search == ENGM_DFA;
 }
+
+/* Decides the language the VM's prefilter is built from, into `fit->pflw` and
+ * `fit->prefilter_lang_why` (src/core/compile.c, beside its table). */
+void pcrec_prefilter_language(Ctx *cx, EngineFit *fit);
 
 typedef enum {
     RS_BASE,      /* implemented today, by the base grammar */

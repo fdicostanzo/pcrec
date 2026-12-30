@@ -12,7 +12,8 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
   cited by S64, D46 do-or-die; docs/spec/tuning.md §2.17).
 - [OPT-4.1] nullability predicate: ONE derivation (E1 `nullable`, `src/facts/widths.c`
   over `pcrec_nullable`), THREE readers: select_engine's `fit.prefilter` clause (a
-  collapse rung's rescue is DECLINED for a nullable language), compile.c's build gate
+  collapse rung's rescue is DECLINED for a nullable language), compile.c's
+  `pcrec_prefilter_language` (asked by selection; the build gate reads its row `fit.pflw`)
   (`-fprefilter-collapse`), the `--emit-ir` `; prefilter` line. `-fprefilter` overrides
   on the SIZE rung, makes the [SEL-1] rung ineligible (compile REFUSES);
   `-fprefilter-collapse` overrides on neither. Contract: docs/spec/tuning.md §2.17.

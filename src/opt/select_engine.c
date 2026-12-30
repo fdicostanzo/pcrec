@@ -930,10 +930,10 @@ static bool pfa_nullable_exact(const PfAdmitSel *s)
  * about and which the bench buckets on. Without the conjunct the fallback
  * also loses its own name: the honest stamp there is `overflowed-dfa`.
  *
- * THE CONJUNCTS ARE `pfc_wanted`'s (src/core/compile.c), and the two sites
+ * THE CONJUNCTS ARE `pcrec_prefilter_language`'s (src/core/compile.c), and the two sites
  * read ONE derivation, the E1 kind mask's collapsible-repeat bit, rather
  * than each calling the predicate — which is what makes "they cannot
- * disagree" structural instead of a thing to remember. `!pfc_deny` and
+ * disagree" structural instead of a thing to remember. The deny and
  * `chosen != ENGM_DFA` are not restated because `collapse_reason !=
  * CR_NONE` already implies both: neither rung is offered under
  * `-fno-prefilter-collapse`, and a rung excludes the DFA. */
@@ -1936,6 +1936,12 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
     fit.dfa_over_limit = !fit.dfa_but_captures && !node_fired;
 
     cx->job->fit = fit;
+    /* the prefilter's language, where there is a forward scan to build it from:
+     * that question reads the job's fit, and the driver reads this answer there */
+    if (pcrec_job_has_forward_scan(cx->job)) {
+        pcrec_prefilter_language(cx, &fit);
+        cx->job->fit = fit;
+    }
     /* [CHECKERS] U3 step 3 the product-bearing bit's DFA conjunct
      * (internal.h `Ctx.product.dfa`, r194 F5), latched here; the driver alone
      * writes it again, true, where it makes the attempt a split, whose search
