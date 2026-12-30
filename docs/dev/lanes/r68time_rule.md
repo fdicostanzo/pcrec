@@ -1,6 +1,6 @@
 # r68time: the rule for R-68's limit (a), the hop's shortest window, written before any data
 
-STATUS: DRAFT rev 3.1, FROZEN-READY (lane r68rev3, 2026-12-30, after review r428 and its re-check, rulings R-1 to R-7; rev 3.1: lane r68freeze, the text fixes of r428's second re-check, ruling R-10; the population did not move).
+STATUS: FROZEN rev 3.1 (frozen by the kit manager, 2026-12-30 ~16:30, at the commit that writes this line; was: DRAFT rev 3.1, FROZEN-READY (lane r68rev3, 2026-12-30, after review r428 and its re-check, rulings R-1 to R-7; rev 3.1: lane r68freeze, the text fixes of r428's second re-check, ruling R-10; the population did not move).
 Every choice is settled in this text; it FREEZES when the kit manager writes `FROZEN <date>` on this line with the commit
 that freezes it. The freeze commit is pinned in the job (`tests/memfn/timing/r68a_job.sh`, built in unit U1a of
 `docs/design/memfn/hop_limits.md` rev 3), whose `--dry-run` refuses a rule that is not FROZEN. `r68a_ana.py` carries the
@@ -207,3 +207,34 @@ report, twice that if a leg runs again; a run, not a promise.
 5. `near` is judged (above), by the brief's "Mark D is judged on the k <= 2 sites that move".
 6. Mark E's 1.03 (R-9): kept, not re-chosen; R-9's invitation to propose another number is declined, with these reasons (FREEZE-4, re-derived at the freeze). At 12 rows a stratum, two rows at 1.15 among 12 give a stratum mean of 1.0236 (passes) and three give 1.0356: the mark reads THREE such rows, or two at the 8-row floor. Marks E and B both average 48 cells (B: one cell a row over the 48 judged rows; E: 12 rows x 4 correlated natural texts), so E is the noisier of the two, not B. The null limit is a 95th percentile, so a cell's sigma is about 5 %/1.96 = 2.55 % at the limit, and the effective n is the 12 rows (a row's four texts move together): 2.55 %/sqrt(12) = 0.74 % (0.90 % at 8 rows). 1.03 is then 4.1 sigma at 12 rows and 3.3 sigma at the floor at the worst admissible null, and about 13 sigma at loopmend's measured under 1.6 %. What the mean does not see, by R-9's own choice: 4 of 12 rows at 1.09 pass every mark; mark C covers rows over 1.10. 8 rows is the floor under which a stratum is INCOMPLETE.
 7. The fixed point's VOID limit, 0.40: twice main's 0.20, below every reading of the hop on that pattern.
+
+## Rulings in force (quoted verbatim from the lane's rulings file at the freeze)
+
+The rulings file is gitignored by design, so the frozen rule carries its own record (r428 re-check 2, freeze note).
+
+> R-7 (kit manager, with main's agreement, ~13:00): the r428 re-check is ruled REVISE to rev 3. Read its addendum and RULINGS at `git -C /Users/claude/pcrec show lane/memfn-r64:docs/dev/reviews/2026-12-30-r428-memfn-hoplimits-design.md`.
+> - (a) = the SHORTEST-WINDOW fact: the hop is declined at k <= 2. E_fail is REPORTED, not deciding.
+> - Main's two conditions: (1) count the k <= 2 sites where the hop WINS today, and show their cycles (or static counts) before and after; the plain rule's cost is seen, not assumed zero. (2) The rule is frozen before timing, with mark D judged on the k <= 2 sites that move; the k >= 3 sites keep today's text and are a NULL.
+> - COORD-R2: the baseline is R-67 AS AMENDED, built from R-67 U1's real code (lane/memfn-r67, lane r67u1, in progress), not the design prototype.
+> - SPLIT: (a) goes ALONE, first, as its own unit and landing, since only (a) holds the fixed-place switch. (b), the one-row floor, follows as a second unit with its own rule.
+> - ESH-R1, ESH-R4 and COORD-R1 are FIX-NOW.
+> R-8 (kit manager, ~15:05): rev 3 was measured on R-67 WIP 7bc3ad695. R-67's final timed code is fefe435e8, which changed memfn/src/window_find.c and window_ren.c after it (R-9 candidacy and more). Lane r68rebase re-runs every rev 3 evidence script at fefe435e8 and diffs every count and the population sha before the kit freezes (a)'s rule.
+> R-9 (main, relayed by the kit manager, ~15:00):
+> - (b): 3-5 compares is ACCEPTED (R-6's 3-8 rested on the prototype base). The rest of (b) stays DRAFT, for a later night.
+> - (a) freezes only after ONE ADDED MARK: each of the four strata is judged BY ITSELF, with mean `natural` at most 1.03 on each deciding compiler. A stratum over it is a DROP that names the stratum (the mean alone can hide a losing stratum W; review r434 F13 found the same hole). If 1.03 is unsound at ~12 rows a stratum, propose another number, with reasons, before any timing.
+> - Also PRINT the 13 corpus sites' cycles, hop and decline, beside the verdict (a report, not a mark).
+> - If a stratum loses, the narrower fact (the stop test's mass) is a NEW rule on NEW rows, never a second reading of these.
+> R-10 (kit manager, ~15:45, on r428 re-check 2; read its addendum 2 and RULINGS at `git -C /Users/claude/pcrec show origin/lane/memfn-r64:docs/dev/reviews/2026-12-30-r428-memfn-hoplimits-design.md`, its dir recheck2/ too):
+> - Verdict: FREEZE (a) after text fixes; the population must not move (sha256 a4c30fca..., rows 7b4178bb...).
+> - FREEZE-8, option (ii): mark A stays. `DROP A` means "a gain under 5 %, no loss measured"; it goes to main as that, and it is NOT a "new rule on new rows" event (that is mark E's losing stratum only).
+> - FREEZE-5: the veto fires at mean `none` over 1.03.
+> - FREEZE-1: refill is PER STRATUM, from that stratum's own spares (rule text and r68a_census.py).
+> - COORD-1: gen_pop3 must reproduce at the freeze (its SELF includes r68rebase's copy of the rows) and give 7b4178bb exactly; prove it.
+> - FREEZE-2, 3, 4, 6, 7, 9, 10, 11 and COORD-2, 3: FIX-NOW as proposed.
+> - Then add the job's own wall estimate from `--dry-run` (main needs it for the 12-31/01-01 night).
+
+## Note at the freeze (r428 re-check 2, COORD-4, information only)
+
+The judged W/cmp stratum walks mostly 4 or 5 compares (7 B4, 3 B5, 2 B2), while the 8 common-test corpus movers walk 2
+(B2). A `DROP E[W/cmp]` therefore reads mostly 4-5-compare walks, which unit (b) addresses. It still DROPs; main reads the
+cells.
