@@ -35,8 +35,11 @@
 # OUTPUT: $PCREC_TMPDIR/scratch/r68a/run-<LEG>-<U_SHA9>/ (the reader's: read-<U_SHA9>/). Every verdict ends 0; a broken step 1.
 # SET BEFORE THE RUN: U_SHA below = the kit branch's hand-back tip (lane/memfn-r68a): the last commit that moves a timed byte.
 # ENV: R68A_REPO (repo root; default the box's), R68A_OUT, R68A_WTR (worktree root), R68A_CPU (default 6), R68A_J,
-#   R68A_UTREE (a source tree already at U_SHA: the Mac, where the job makes no worktree), R68A_NOT_BEFORE, R68A_DRYD (the dry
-#   run's cache dir).
+#   R68A_UTREE (a source tree already at U_SHA: the Mac, where the job makes no worktree), R68A_DRYD (the dry run's cache dir).
+# NOT-BEFORE (R-6, main): every leg job takes a FIXED date-time, `--not-before YYYY-MM-DDTHH:MM` or env R68A_NOT_BEFORE (the
+#   argument wins), REQUIRED: a leg run or dry run without one refuses (exit 2). Nothing here computes a relative time ("the next
+#   01:00" made R-67's job say tomorrow after 01:00 and never start); the dry run prints the value as given:
+#   `boxqueue: not-before <value>`. `--selftest-notbefore` proves it: a not-before in the past still reads ready with that value.
 #   --smoke (the Mac only): R68A_SMOKE_ROWS rows a stratum (default 2), 3 rounds, 1 placement, both Mac legs as two leg runs and
 #   the reader; `SMOKE VERDICT` lines.
 set -u
@@ -51,10 +54,32 @@ MOVED_H=8f5334e030b25a940cbcbd55826357b4e98a0e9ef490575ac74a8d40f8e742ab  # r68r
 ROUNDS=35 LAYS=0,16,32,48
 ALL_LEGS="x86-gcc-O2 x86-clang-O2 x86-gcc-O3 x86-clang-O3 mac-gcc-O2 mac-clang-O2"
 E=docs/dev/lanes/r68rev3_evidence
-MODE= LEG= DRY= DIRS=
+MODE= LEG= DRY= DIRS= NB=${R68A_NOT_BEFORE:-}
 while [ $# -gt 0 ]; do case $1 in
-  --leg) LEG=${2:?--leg NAME}; shift 2 ;; --dry-run) DRY=1; shift ;; --read) MODE=read; shift; for a in "$@"; do [ "$a" = --dry-run ] && DRY=1 || DIRS="$DIRS $a"; done; break ;;
-  --ready|--smoke) MODE=$1; shift ;; *) echo "usage: $0 --leg NAME [--dry-run] | --dry-run | --read DIR... | --ready | --smoke" >&2; exit 2 ;; esac; done
+  --leg) LEG=${2:?--leg NAME}; shift 2 ;; --not-before) NB=${2:?--not-before YYYY-MM-DDTHH:MM}; shift 2 ;;
+  --selftest-notbefore) MODE=$1; shift ;; --dry-run) DRY=1; shift ;; --read) MODE=read; shift; for a in "$@"; do [ "$a" = --dry-run ] && DRY=1 || DIRS="$DIRS $a"; done; break ;;
+  --ready|--smoke) MODE=$1; shift ;; *) echo "usage: $0 --leg NAME --not-before ISO [--dry-run] | --dry-run --not-before ISO | --read DIR... | --ready | --smoke | --selftest-notbefore" >&2; exit 2 ;; esac; done
+if [ "$MODE" = --selftest-notbefore ]; then # R-6: the not-before is the value given, at any time of day, and required
+  me=${BASH_SOURCE[0]}; ok=1; past=2000-01-01T01:00
+  chk() { if [ "$1" = "$2" ]; then echo "selftest ok  $3"; else echo "selftest BAD $3: got [$1] want [$2]"; ok=0; fi; }
+  o=$(R68A_NB_ONLY=1 bash "$me" --leg x86-gcc-O2 --dry-run --not-before $past 2>&1; echo "rc=$?")
+  chk "$o" "boxqueue: not-before $past
+rc=0" "a dry run after the not-before ($past, now $(date)) reads ready with that same value"
+  o=$(R68A_NOT_BEFORE=2026-12-31T01:00 R68A_NB_ONLY=1 bash "$me" --leg x86-clang-O3 --dry-run 2>&1; echo "rc=$?")
+  chk "$o" "boxqueue: not-before 2026-12-31T01:00
+rc=0" "the env form R68A_NOT_BEFORE, printed as given"
+  o=$(R68A_NOT_BEFORE=2026-12-31T01:00 R68A_NB_ONLY=1 bash "$me" --dry-run --not-before $past 2>&1; echo "rc=$?")
+  chk "$o" "boxqueue: not-before $past
+rc=0" "the argument wins over the env (the set's dry run)"
+  o=$(env -u R68A_NOT_BEFORE R68A_NB_ONLY=1 bash "$me" --leg x86-gcc-O2 --dry-run 2>&1; echo "rc=$?")
+  chk "$(printf '%s\n' "$o" | grep -c '^refused: no not-before')/${o##*rc=}" "1/2" "a leg dry run without a not-before refuses (exit 2)"
+  o=$(env -u R68A_NOT_BEFORE R68A_NB_ONLY=1 bash "$me" --leg x86-gcc-O2 2>&1; echo "rc=$?")
+  chk "$(printf '%s\n' "$o" | grep -c '^refused: no not-before')/${o##*rc=}" "1/2" "a leg RUN without a not-before refuses (exit 2)"
+  o=$(R68A_NB_ONLY=1 bash "$me" --leg x86-gcc-O2 --dry-run --not-before 'next 01:00' 2>&1; echo "rc=$?")
+  chk "$(printf '%s\n' "$o" | grep -c 'is not YYYY-MM-DDTHH:MM')/${o##*rc=}" "1/2" "a relative or malformed value refuses"
+  chk "$(awk '/^if \[ "\$MODE" = --selftest-notbefore \]/{skip=1} !skip && !/^ *#/{print} skip && /^fi$/{skip=0}' "$me" | grep -cE 'tomorrow|date -v|date -d|[+]1d|[+]%Y')" 0 "no date-time computation anywhere in the job (outside this selftest)"
+  [ $ok = 1 ] && { echo "r68a_job selftest-notbefore PASS"; exit 0; }; echo "r68a_job selftest-notbefore FAIL"; exit 1
+fi
 case "$(uname -s)" in Darwin) BOX=mac; BCC=gcc-16; M=${R68A_REPO:-/Users/claude/pcrec} ;; *) BOX=x86; BCC=gcc; M=${R68A_REPO:-/home/pcrec/projects/pcrec} ;; esac
 BOXLEGS=$(for l in $ALL_LEGS; do case $l in $BOX-*) printf '%s ' $l ;; esac; done)
 SMK=
@@ -68,7 +93,9 @@ WTR=${R68A_WTR:-$M/worktrees}; CPU=${R68A_CPU:-6}; J=${R68A_J:-16}
 leg_cc() { case $1 in x86-gcc-*) echo gcc ;; x86-clang-*) echo clang ;; mac-gcc-*) echo gcc-16 ;; mac-clang-*) echo clang ;; esac; }
 leg_o() { echo "${1##*-O}"; }
 nlays() { echo "$LAYS" | tr ',' ' ' | wc -w | tr -d ' '; }
-notbefore() { if [ "$(date +%H)" = 00 ]; then date '+%Y-%m-%dT01:00'; else date -v+1d '+%Y-%m-%dT01:00' 2>/dev/null || date -d tomorrow '+%Y-%m-%dT01:00'; fi; }
+nb_check() { # the FIXED not-before (R-6): given, well formed; printed as given, never computed
+  [ -n "$NB" ] || { echo "refused: no not-before: give --not-before YYYY-MM-DDTHH:MM or R68A_NOT_BEFORE (R-6: a fixed date-time, never computed)" >&2; return 2; }
+  printf '%s\n' "$NB" | grep -Eq '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]$' || { echo "refused: not-before '$NB' is not YYYY-MM-DDTHH:MM" >&2; return 2; }; }
 utree() { # the source tree at U_SHA: R68A_UTREE, or the shared detached worktree
   if [ -n "${R68A_UTREE:-}" ]; then WU=$R68A_UTREE
   else WU=$WTR/r68a-U; if [ ! -e "$WU" ]; then git -C "$M" worktree add -q --detach "$WU" "$U_SHA" || return 1; fi; fi
@@ -136,7 +163,8 @@ dry_checks() {
   mkdir -p "${PCREC_TMPDIR}/scratch" && dd=$(mktemp -d "${PCREC_TMPDIR}/scratch/r68a-dry.XXXXXX") || return 1
   for f in r68a_census.py r68a_ana.py; do git -C "$M" show "$U_SHA:tests/memfn/timing/$f" > "$dd/$f" || return 1
     TMPDIR=$dd "$TIMEOUT_BIN" 600 python3 -I -B "$dd/$f" --selftest > "$dd/$f.selftest" 2>&1 || { tail -5 "$dd/$f.selftest" >&2; return 1; }; done
-  echo "checks: commits, tools, rule FROZEN + sha256, population file + rows sha256, moved.tsv, the skip-floor row at U_SHA; $(tail -1 "$dd/r68a_census.py.selftest"); $(tail -1 "$dd/r68a_ana.py.selftest")"
+  bash "${BASH_SOURCE[0]}" --selftest-notbefore > "$dd/notbefore.selftest" 2>&1 || { cat "$dd/notbefore.selftest" >&2; return 1; }
+  echo "checks: commits, tools, rule FROZEN + sha256, population file + rows sha256, moved.tsv, the skip-floor row at U_SHA; $(tail -1 "$dd/r68a_census.py.selftest"); $(tail -1 "$dd/r68a_ana.py.selftest"); $(tail -1 "$dd/notbefore.selftest")"
   bash -n "${BASH_SOURCE[0]}"; }
 dry_prepare() { # the cached dry dir: one build of U and of its trace, the sample's bundle (the first row of each stratum)
   DRYD=${R68A_DRYD:-${PCREC_TMPDIR}/scratch/r68a/dry-$BOX-${U_SHA:0:9}}; OUT=$DRYD; export TMPDIR=$OUT/tmp; mkdir -p "$TMPDIR"
@@ -172,6 +200,10 @@ dry_leg() { # LEG: the measured estimate
       lg, tp, np, ts, prog*nl*r, timing/60, over/60, wall/60, (wall>4200? "  ** OVER 70 MIN **":""), (wall+timing)/60
     printf "%d\n", wall+timing > "/dev/stderr" }' 2> "$OUT/est-$lg.secs"; }
 
+if [ -z "$MODE" ] && { [ -n "$LEG" ] || [ -n "$DRY" ]; }; then   # a leg run or a dry run: the fixed not-before (R-6)
+  [ "${R68A_SMOKE:-}" = 1 ] || nb_check || exit 2
+  if [ "${R68A_NB_ONLY:-}" = 1 ]; then echo "boxqueue: not-before $NB"; exit 0; fi
+fi
 if [ -n "$DRY" ] && [ "$MODE" = "" ]; then
   dry_checks || exit 1
   legs=${LEG:-$BOXLEGS}
@@ -181,7 +213,7 @@ if [ -n "$DRY" ] && [ "$MODE" = "" ]; then
   cap=0; est=0
   for lg in $legs; do dry_leg $lg || exit 1; [ -s "$DRYD/est-$lg.secs" ] && { s=$(cat "$DRYD/est-$lg.secs"); est=$((est + s / 2)); [ $s -gt $cap ] && cap=$s; }; done
   [ -z "$LEG" ] && for lg in $ALL_LEGS; do case " $legs " in *" $lg "*) ;; *) dry_leg $lg ;; esac; done
-  echo "boxqueue: not-before ${R68A_NOT_BEFORE:-$(notbefore)}"
+  echo "boxqueue: not-before $NB"
   echo "boxqueue: cap $((cap + 1800))"; echo "boxqueue: patience none"; echo "boxqueue: est $est"; echo "boxqueue: idle-ok"
   echo "boxqueue: expect verdict=1 lines=^VERDICT "
   exit 0
@@ -222,7 +254,7 @@ step manifest   # R-8's form + R-4/R-5's DEVIATION record and overlap check, wri
 { echo "U_SHA $(git -C "$M" rev-parse "$U_SHA")"; cat "$OUT/texts_manifest.txt"; (cd "$OUT/c" && find H W H2 -name '*.[ch]' | LC_ALL=C sort | xargs shasum -a 256); } > "$OUT/manifest.txt" || exit 1
 grep -q '^DEVIATION log' "$OUT/manifest.txt" && grep -q '^  .*overlap' "$OUT/manifest.txt" || { echo "STOP: the manifest holds no DEVIATION record or overlap check"; exit 1; }
 grep '^  ' "$OUT/texts_manifest.txt" | grep -v 'overlap: none' | sed 's/^/NOTE overlap check: /'
-echo "R68A TIMES leg=$LEG U=$(git -C "$M" rev-parse "$U_SHA") texts=$(grep -c '^[0-9a-f]\{64\}  ' "$OUT/manifest.txt") manifest-sha256=$(shasum -a 256 < "$OUT/manifest.txt" | cut -d' ' -f1)" | tee "$OUT/manifest.line"
+echo "R68A TIMES leg=$LEG not-before=${NB:-smoke} U=$(git -C "$M" rev-parse "$U_SHA") texts=$(grep -c '^[0-9a-f]\{64\}  ' "$OUT/manifest.txt") manifest-sha256=$(shasum -a 256 < "$OUT/manifest.txt" | cut -d' ' -f1)" | tee "$OUT/manifest.line"
 step drops
 "$TIMEOUT_BIN" 3600 python3 -I -B "$HERE/r68a_census.py" drops > "$OUT/drops.log" 2>&1 || { tail -5 "$OUT/drops.log"; exit 1; }; tail -1 "$OUT/drops.log"
 printf 'key\tvalue\nrounds\t%s\nplacements\t%s\n' $ROUNDS $LAYS > "$OUT/params.tsv"
