@@ -1,5 +1,5 @@
 # Captures on the DFA: [ENG-TDFA]
-verified: 6d50e29dec2890f81b11486cfd578567279226ac 2026-12-29
+verified: 3ba0b24321b1a02677a74d970f00e9a1686950c0 2026-12-29
 
 **Goal.** Tags in DFA states: START tags recover a match start in the forward scan (no reverse pass; subsumes
 start landing), CAPTURE tags give submatch extraction so capture-bearing patterns need not route to the VM.
