@@ -5,7 +5,7 @@ Branch lane/capu4d4, cut from main at c1a3982e8. abi 121 unchanged (D207: a choi
 ## Built
 
 - **The switch.** `src/core/axes.def` gives `-fno-vm-free-search` the default ON and `split_open` (src/opt/select_engine.c) reads it.
-  The test lever `--harness=vm-free-search` is retired; every row and gate that used it now asks the default against the deny.
+  The test lever `--harness=vm-free-search` is retired; what used it now asks the default against the deny.
 - **The gate** (tests/captures/run_split.sh) gained an arm `movers`: a model that reads nothing of pcrec (split_model.tsv, 33 hand
   rows, and the fixed-place model of U4b) says which corpus patterns the default moves, and the set must be equal.
 - **Three latent defects of U4d-iii, found by the suites once the form was the default, and repaired.** No plain artifact moved.
@@ -46,7 +46,7 @@ Branch lane/capu4d4, cut from main at c1a3982e8. abi 121 unchanged (D207: a choi
 | sections green on the box: registry, core, codegen, vm, compound, partlayout, prefilter, anchored-match, rxtsource, tune-dial, premul-table, endmark, entry-shape-identity, vm-frameless, search-pinned, start-landing, findall, resource, cli, spec, knowledge, possessify, rungselect | rc 0 |
 | sections red, repaired, the failing script alone run again | cpset-structure, startset, prechecks, cand-oracle, findings: green |
 | `make strict` | clean, before the last test-only edits |
-| every sabotage row's reach probe, old compiler against new | 6 rows had lost their witness; all re-aimed |
+| every sabotage row's reach probe, old compiler against new | 5 rows had lost their witness (S264, S515, S1008, S1919, S5459); all re-aimed |
 | the other sections of `make test`; ubsan, asan, axes, recidentity; the changed sabotage rows | **not run on the box**: the cloud runs below |
 
 - Every red above was a witness that named a pattern with fixed groups as an example of the VM's search. Each takes
@@ -61,21 +61,19 @@ Branch lane/capu4d4, cut from main at c1a3982e8. abi 121 unchanged (D207: a choi
 - docs/spec: tuning.md (the option's row, 2.63, the dial row of 5.4), match_api.md (6.3.4, 6.3.5, 6.3.8), cli.md (1.12: `--trace` prints
   nothing for a search the DFA finishes, and how to get it; 1.13), ir_listing.md 1, pattern_language.md 4.5; lib/pcrec.h (two comments).
 - docs/guide/tuning-and-limits.md (`--engine`), README's engine row, CHANGELOG, fixcap_design.md's unit table, plan.md [ENG-TDFA].
-- Read and already right: match_api.md 6.3.5 on the stamp, limits.md 8.4. The `--emit-ir` listing is the same with and without the option.
 
 ## For the landing
 
 Main moves under this branch (the kit's macro loop). After the merge, in this order, each under `scripts/boxlock run`:
 
-1. `make` and `make strict`.
-2. `python3 -I scripts/regen_pins.py --base <main before the merge>` (corpus counts, start-set manifests, D3 floor).
-3. tests/codegen/run_cpset_structure.sh: where a stamp of manifests/m5_stage1_stamps.tsv moved, take the value it prints. This branch
+1. `make`, `make strict`; then `python3 -I scripts/regen_pins.py --base <main before the merge>` (corpus counts, start-set manifests, D3 floor).
+2. tests/codegen/run_cpset_structure.sh: where a stamp of manifests/m5_stage1_stamps.tsv moved, take the value it prints. This branch
    re-recorded two patterns (the RE-RECORDED note in the script).
-4. `python3 -I tests/ci/cloud_units_plan.py mech --slots 30 --waves 4 --measured tests/ci/measured_mech.tsv --write`, then
+3. `python3 -I tests/ci/cloud_units_plan.py mech --slots 30 --waves 4 --measured tests/ci/measured_mech.tsv --write`, then
    `bash tests/ci/cloud_population.sh`. The axes table: `AXES_PLAN=1 AXES_FULL=1 bash tests/axes/run_axes.sh > P`, then the same tool with
    `axes --plan P --measured tests/ci/measured_axes.tsv --shards 24 --write`.
-5. tests/codegen/run_recursion_identity.sh: FILEPIN and ABASEPIN to the landing merge (here: 9f3266035, the last src commit).
-6. `bash tests/captures/run_split.sh`: the `movers` arm re-asks the whole set on the merged tree.
+4. tests/codegen/run_recursion_identity.sh: FILEPIN and ABASEPIN to the landing merge (here: 9f3266035, the last src commit).
+5. `bash tests/captures/run_split.sh`: the `movers` arm re-asks the whole set on the merged tree.
 
 - **The night's timing tool** (docs/dev/lanes/capnight_evidence, `night.py` and `trial.sh`) asks `--harness=vm-free-search`, which is gone
   here. Tonight's runs use trees without this branch. A later run compares the default with `-fno-vm-free-search`.
