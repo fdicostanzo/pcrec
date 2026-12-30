@@ -80,7 +80,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: D243; D13 and its notes; src/opt/scan_choice.c; docs/dev/lanes/caretwhy_report.md cause A; docs/dev/lanes/jumptab_report.md; [TABLE-FLOOR]
     KNOWN: jumps serve only the scan that tries one start at a time (622 of 6,297 compiled corpus patterns, captures off: 460 DFA, 99 prefilters of a VM, 63 compounds). `scan_rows` chooses the scan; nothing asks which form is faster there.
     KNOWN: what decides is how well the next state can be guessed, not the size (D13); a table waits 6 to 10 cycles a byte for its own answer (caretwhy cause A), also in patterns without `^` (`\n\s*(?:\n|$)` on blank lines 12.1 cycles a byte, 4.0 as jumps). Jumps cost compile time: up to 81 times on large machines.
-    KNOWN: on 34 small machines jumps won 120 of 153 search cells and lost up to 3.9 times on rare bytes; no rule frozen before the run told them apart (jumptab, 2026-12-25).
+    KNOWN: on 34 small machines jumps won 120 of 153 search cells and lost up to 3.9 times on rare bytes; no rule frozen before the run told them apart (jumptab, 2026-12-25). That is against today's code; against the same steps as a table jumps won 114 of 149, and the frozen rule (how well the next state can be guessed) passed.
   - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
     filed: 2026-12-26 owner (D239, design and build go)
     status (2026-12-27): design rev 2, cut to the loop in its own function (D240), needs text fixes only (r395)
@@ -112,6 +112,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-21): batch B1 complete: kit_notes + literal_scan moved too (8688d7872, decisions census --check in test-doc-lint); code-dir map code_map_2026-12-11.md
   next: batches B2-B4 per the map; a code-tree mode for scripts/design_move (design round first) before any code move (the kit's memfn/ moves wait on it); predicates/ is the pred session's (M-15)
   refs: docs/dev/design_dirs/; [pred-in] M-15
+- [STATE-CODE] STATE:started — DFA states written as code, and the choice of who finishes a match: the architecture review item
+  filed: 2026-12-29 owner ("let's look at this as a refactor/ architectural review item to organize"), after the DFA groups and the ties
+  status (2026-12-29): the architecture note is ACCEPTED (docs/design/state_code_arch.md, r419); nothing built, no go
+  next: the owner's answer to third-engine; unit R (one table: who finishes) before [ENG-TDFA] T3, at T3's go
+  refs: docs/dev/guide/architecture.md part 3 rows 52, 62 to 65; D185, D234, D247; [JUMP-TABLE], [CHOICE-TIES], [ENG-TDFA], [ENG-DIRECT], [CHAR-DFA]
 - [CHOICE-TIES] STATE:started — which choices of a search depend on another choice, and which of those ties are needed
   filed: 2026-12-25 main (session 164)
   status (2026-12-26): list, architecture note and plan DONE (docs/design/choice_join_plan.md); PHASE 1 LANDED (b53277504, D234 addendum 3; r389); phases 3, 4, 6 have no go
