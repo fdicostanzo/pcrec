@@ -6,8 +6,9 @@ SAB_FILE='memfn/src/window_find.c'
 SAB_SUITES='simdfloor'
 SAB_DESC='the one loop'"'"'s not-a-stop test loses its hint, which no answer shows: only the literal declared shape can'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5991. docs/dev/lanes/r67u1_report.md carries the lane run.'
-SAB_REACH='if "$PCREC" --features all -p rx --no-captures -o - --pattern "\\d{8}" | grep -q "__builtin_expect(!(((\*rx_mf1_p >= 48"; then echo WL-HINT; else echo NO-WL-HINT; fi'
+SAB_REACH='if "$PCREC" --features all -p rx --no-captures -o - --pattern "\\d{8}" | grep -q "__builtin_expect(!(((\*rx_mf1_p >= 48"; then echo WL-HINT; else echo no-wl-hint; fi'
 SAB_REACH_EXPECT='WL-HINT'
+# REACH's miss line is lower case (lane r67loop1): `grep -qF` reads each expect line as a SUBSTRING, so an upper-case `NO-<expect>` miss matched the expect and the probe could never fail.
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    kb_printf(&g, "for (; %s < %s; %s++) { if (__builtin_expect(!(%s), 1)) continue; ", rc->P, rc->L, rc->P, st.p);'

@@ -6,8 +6,9 @@ SAB_FILE='memfn/src/window_find.c'
 SAB_SUITES='simdfloor'
 SAB_DESC='the loop macro'"'"'s #if block is written again inside the matcher'"'"'s body, where no directive may stand'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5997. docs/dev/lanes/r67u1_report.md carries the lane run.'
-SAB_REACH='if "$PCREC" --features all -p rx --no-captures -o - --pattern "\\d{8}" | grep -q "rx_mf1_f = 0; RX_MF1_WL(rx_mf1_s, rx_mf1_n, rx_mf1_c, rx_mf1_f) rx_mf1_f ?"; then echo WL-USE-IN-STATEMENT; else echo NO-WL-USE-IN-STATEMENT; fi'
+SAB_REACH='if "$PCREC" --features all -p rx --no-captures -o - --pattern "\\d{8}" | grep -q "rx_mf1_f = 0; RX_MF1_WL(rx_mf1_s, rx_mf1_n, rx_mf1_c, rx_mf1_f) rx_mf1_f ?"; then echo WL-USE-IN-STATEMENT; else echo no-wl-use-in-statement; fi'
 SAB_REACH_EXPECT='WL-USE-IN-STATEMENT'
+# REACH's miss line is lower case (lane r67loop1): `grep -qF` reads each expect line as a SUBSTRING, so an upper-case `NO-<expect>` miss matched the expect and the probe could never fail.
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='        if (w->loopslot->find(rc, &b)) return -1;'

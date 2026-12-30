@@ -6,8 +6,9 @@ SAB_FILE='memfn/src/window_find.c'
 SAB_SUITES='simdfloor'
 SAB_DESC='the one loop'"'"'s start at a raised search is formed as S + C, past one past the end of a subject shorter than the raise'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S6017. docs/dev/lanes/r67loop1_report.md carries the lane run.'
-SAB_REACH='if "$PCREC" --features all -p rx -o - --pattern "\\b[\\xc7-\\xff][A-Z]" | grep -q "if (rx_mf1_c < 1) rx_mf1_c = 1; RX_MF1_WL(" && "$PCREC" --features all -p rx -o - --pattern "\\b[\\xc7-\\xff][A-Z]" | grep -qF "*rx_mf1_p = rx_mf1_s + (rx_mf1_c < rx_mf1_n ? rx_mf1_c : rx_mf1_n), "; then echo WL-RAISE-START; else echo NO-WL-RAISE-START; fi'
+SAB_REACH='if "$PCREC" --features all -p rx -o - --pattern "\\b[\\xc7-\\xff][A-Z]" | grep -q "if (rx_mf1_c < 1) rx_mf1_c = 1; RX_MF1_WL(" && "$PCREC" --features all -p rx -o - --pattern "\\b[\\xc7-\\xff][A-Z]" | grep -qF "*rx_mf1_p = rx_mf1_s + (rx_mf1_c < rx_mf1_n ? rx_mf1_c : rx_mf1_n), "; then echo WL-RAISE-START; else echo no-wl-raise-start; fi'
 SAB_REACH_EXPECT='WL-RAISE-START'
+# REACH's miss line is lower case (lane r67loop1): `grep -qF` reads each expect line as a SUBSTRING, so an upper-case `NO-<expect>` miss matched the expect and the probe could never fail.
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    if (wf_raises(w)) kb_printf(&start, "%s + (%s < %s ? %s : %s)", rc->S, rc->C, rc->N, rc->C, rc->N);'

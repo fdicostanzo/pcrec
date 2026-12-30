@@ -6,7 +6,8 @@ SAB_FILE='tests/codegen/run_facts_checks.sh'
 SAB_SUITES='facts'
 SAB_DESC='the facts-decisions exemption of the walk macro goes by name alone, so a value stamp named like it is never compared; the in-script control must red'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5899. docs/dev/lanes/r64u2p_report.md carries the lane run.'
-SAB_REACH='grep -c "^WALKMACRO=.*_WV\[(\]" "$TREE/tests/codegen/run_facts_checks.sh"'
+# REACH re-aimed by lane r67loop1 (R-14 CHECK-1): the BEFORE line's own spelling, `_W[VLT][(]` since RECHECK-2.
+SAB_REACH='grep -c "^WALKMACRO=.*_W\[VLT\]\[(\]" "$TREE/tests/codegen/run_facts_checks.sh"'
 SAB_REACH_EXPECT='1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

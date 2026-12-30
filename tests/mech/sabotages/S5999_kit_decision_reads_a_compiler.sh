@@ -6,9 +6,11 @@ SAB_FILE='memfn/src/window_ren.c'
 SAB_SUITES='mfclass'
 SAB_DESC='the loop slot'"'"'s decision predicate tests the compiler that built the kit, which the owner'"'"'s rule D252 forbids'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5999. docs/dev/lanes/r67u1_report.md carries the lane run.'
-SAB_REACH='if grep -q "^static int loop_walk_holds(const void \*x)$" memfn/src/window_ren.c; then echo LOOP-HOLDS; else echo NO-LOOP-HOLDS; fi; if "$PCREC" --features all -p rx --no-captures -o - --pattern "\\d{8}" | grep -q "_WL("; then echo DEFAULT-WL; else echo DEFAULT-NO-WL; fi'
+SAB_REACH='if grep -qF "    const unsigned k = kit_set_cmps(w->set[w->stop_ix]);" "$TREE/memfn/src/window_ren.c"; then echo LOOP-HOLDS; else echo no-loop-holds; fi; if "$PCREC" --features all -p rx --no-captures -o - --pattern "\\d{8}" | grep -q "_WL("; then echo DEFAULT-WL; else echo DEFAULT-NO-WL; fi'
 SAB_REACH_EXPECT='LOOP-HOLDS
 DEFAULT-WL'
+# REACH re-aimed by lane r67loop1 (R-14 CHECK-2): it greps the BEFORE line itself, so it prints LOOP-HOLDS on the clean tree and not on the plant.
+# REACH's miss line is lower case (lane r67loop1): `grep -qF` reads each expect line as a SUBSTRING, so an upper-case `NO-<expect>` miss matched the expect and the probe could never fail.
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    const unsigned k = kit_set_cmps(w->set[w->stop_ix]);'
