@@ -37,7 +37,7 @@ typedef struct {
     const char        *match_start, *from;
     const char        *fail, *done;       /* labels the customer writes */
     const char        *stem;              /* of the names of tables and matchers */
-    bool               share_kit;
+    bool               unit_c;            /* TRIAL: false: today's spelling and a kit matcher a place, for unit B's comparison; the build has no such field */
     void             (*state)(const void *who, int s, CodeState *out);   /* fills a cleared record */
     const void        *who;
 } CodeMachine;

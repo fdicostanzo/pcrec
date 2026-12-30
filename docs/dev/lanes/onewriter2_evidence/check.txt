@@ -1,0 +1,2 @@
+default: walker artifacts 492, bad 0; short texts: 8061492 calls an arm, 590040 matches, libpcre2 asked 8049175, today differs from it 0; long texts: 1583278 calls, 319564 matches, asked 1526241, differs 0; engine or scan moved 0
+--tune=-2: walker artifacts 492, bad 0; short texts: 8063030 calls an arm, 590636 matches, libpcre2 asked 8051345, today differs from it 0; long texts: 1582887 calls, 323127 matches, asked 1523445, differs 0; engine or scan moved 0

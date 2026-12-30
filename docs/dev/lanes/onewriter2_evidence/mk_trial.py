@@ -35,7 +35,7 @@ edit('src/gen/emit_finish.c', [
     for (int i = 0; i <= r->nreg; i++) reg[i] = pcrec_sb_fragf(&cx->arena, "r%d", i);
     CodeOut out = { .defs = &defs, .b = &b };
     CodeMachine m = { .cx = cx, .nstate = d->n, .nreading = r->nreading, .cls = d->clsmap, .ncls = d->ncls, .op = op, .opoff = off, .reg = reg, .end = "match_end", .text_end = "subject_length",
-                      .match_start = "match_start", .fail = "lost", .done = "lost", .stem = pcrec_sb_fragf(&cx->arena, "%s__groups", w.p), .share_kit = getenv("OW_FORM") != NULL, .state = state_record, .who = &w };
+                      .match_start = "match_start", .fail = "lost", .done = "lost", .stem = pcrec_sb_fragf(&cx->arena, "%s__groups", w.p), .unit_c = getenv("OW_FORM") != NULL, .state = state_record, .who = &w };
     w.m = &m;
     struct CodeW *cw = pcrec_code_open(&m, &sc, &out);
 '''),
@@ -89,7 +89,7 @@ edit('src/gen/emit_dfa.c', [
     if (ow_one) pcrec_sb_printf(c, "    start = %s;\\n    if (start <= start_max) do {\\n", first);
     else pcrec_sb_printf(c, "    for (start = %s; start <= start_max; start++) {\\n", first);
 '''),
-    ('    pcrec_sb_puts(c, "        size_t scan_position = start;\\n"\n               "        size_t last_accept_position = (size_t)-1;\\n");\n', '''    if (ow) { pcrec_sb_puts(c, "        size_t at = start, last = (size_t)-1;\\n        (void)subject; (void)subject_length;\\n"); if (ow_text.start) pcrec_sb_puts(c, ow_text.start); if (ow_text.b) pcrec_sb_puts(c, ow_text.b); }
+    ('    pcrec_sb_puts(c, "        size_t scan_position = start;\\n"\n               "        size_t last_accept_position = (size_t)-1;\\n");\n', '''    if (ow) { pcrec_sb_puts(c, "        size_t at = start, last = (size_t)-1;\\n        const size_t end = subject_length;\\n        (void)subject; (void)end;\\n"); if (ow_text.start) pcrec_sb_puts(c, ow_text.start); if (ow_text.b) pcrec_sb_puts(c, ow_text.b); }
     else pcrec_sb_puts(c, "        size_t scan_position = start;\\n"
                "        size_t last_accept_position = (size_t)-1;\\n");
 '''),

@@ -50,8 +50,8 @@ static void walk_write(Ctx *cx, const Dfa *d, StrBuf *defs, StrBuf *start, StrBu
     for (int k = 0; k <= most; k++) { const int x[PCREC_MO_CELLS] = { 0, PCREC_MO_POS, 0, -k }; memcpy(op + k * PCREC_MO_CELLS, x, sizeof x); off[k + 2] = (k + 1) * PCREC_MO_CELLS; }
     static const char *const reg[] = { "last" };
     Walk w = { d, NULL, upc_of_newline(d) }; CodeOut out = { .defs = defs, .b = start };
-    CodeMachine m = { .cx = cx, .nstate = d->n, .cls = d->clsmap, .ncls = d->ncls, .op = op, .opoff = off, .reg = reg, .end = "subject_length", .text_end = "subject_length",
-                      .match_start = "start", .from = "search_from", .fail = "done", .done = "done", .stem = pcrec_sb_fragf(&cx->arena, "%s__walk", cx->opt->prefix), .share_kit = true, .state = walk_state, .who = &w };
+    CodeMachine m = { .cx = cx, .nstate = d->n, .cls = d->clsmap, .ncls = d->ncls, .op = op, .opoff = off, .reg = reg, .end = "end", .text_end = "end",
+                      .match_start = "start", .from = "search_from", .fail = "done", .done = "done", .stem = pcrec_sb_fragf(&cx->arena, "%s__walk", cx->opt->prefix), .unit_c = true, .state = walk_state, .who = &w };
     w.m = &m;
     struct CodeW *cw = pcrec_code_open(&m, &sc, &out);
     if (ow_drop == 'b') m.fail = "none";

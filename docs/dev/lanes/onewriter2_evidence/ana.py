@@ -1,9 +1,9 @@
 """onewriter2: the verdict by VERDICT_RULE.md, from cells.tsv (written here from raw.tsv).   ana.py cells OUTDIR CELLS.tsv    ana.py verdict CELLS.tsv [--selftest]"""
-import sys, json, collections, itertools, statistics as st
+import sys, glob, json, collections, itertools, statistics as st
 COL = 'n flags pattern engine start stay ways states classes bynext copy kind len'.split(); ARMS = 'tusn'
-def cells(O, fn, src='raw.tsv'):
+def cells(O, fn, src='raw.*.tsv'):
     X = {x['n']: x for x in json.load(open(O + '/pop.json')) if 'bad' not in x}; raw = collections.defaultdict(list)
-    for l in open(O + '/' + src): n, k, a, j, *v = l.split('\t'); raw[int(n), k, a[1:]].append([float(z) for z in v])
+    for l in (l for g in sorted(glob.glob(O + '/' + src)) for l in open(g)): n, k, a, j, *v = l.split('\t'); raw[int(n), k, a[1:]].append([float(z) for z in v])
     with open(fn, 'w') as w:
         w.write('\t'.join(COL + [f + '_' + a for f in ('cyc', 'ins', 'wrong') for a in ARMS] + ['spread_t', 'spread_s'] + ['obj_' + a for a in ARMS] + ['text_' + a for a in ARMS] + ['bytes_' + a for a in ARMS]) + '\n')
         for (n, k) in sorted({q[:2] for q in raw}):

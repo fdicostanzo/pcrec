@@ -58,7 +58,7 @@ static const char *test_of(W *w, const uint8_t *yes, const uint8_t *no, int call
     if (t == CLS_TEST_RANGE || t == CLS_TEST_FOLD) { StrBuf s = pcrec_sb_scratch(a); pcrec_clskit_emit_inline(&s, &ch, byte); return s.p; }
     if (t == CLS_TEST_KIT) {
         /* one matcher for all places whose matcher ACCEPTS the same: the same intervals */
-        for (int i = 0; w->m->share_kit && i < w->nkit; i++) {
+        for (int i = 0; w->m->unit_c && i < w->nkit; i++) {
             bool same = w->kit[i]->n == n && !memcmp(w->kit[i]->iv, iv, (size_t)n * sizeof *iv);
             if (ow_drop == '8') { same = true; for (int b = 0; b < 256; b++) same &= w->plant[i].yes[b] == yes[b]; }
             if (same) return pcrec_clskit_read(a, t, CLST_BYTE256, w->kit[i]->name, byte);
@@ -94,7 +94,8 @@ static void write_list(W *w, int l, const char *ind)
     for (const int *o = m->op + m->opoff[l]; o < m->op + m->opoff[l + 1]; o += PCREC_MO_CELLS) {
         const char *v = o[1] == PCREC_MO_REG ? plus(w, m->reg[o[2]], o[3]) : o[1] == PCREC_MO_POS ? plus(w, "at", o[3])
                       : o[1] == PCREC_MO_START ? plus(w, m->match_start, o[3]) : pcrec_sb_fragf(&m->cx->arena, "%d", o[3]);
-        pcrec_sb_printf(w->b, "%s%s = %s;\n", ind, m->reg[o[0]], v);
+        if (!ind) pcrec_sb_printf(w->b, " %s = %s;", m->reg[o[0]], v);
+        else pcrec_sb_printf(w->b, "%s%s = %s;\n", ind, m->reg[o[0]], v);
     }
 }
 static const char *label(W *w, int to)
@@ -113,9 +114,20 @@ static const char *label(W *w, int to)
 /* `step`: the byte is stepped over first; not written where nothing reads the position any more */
 static void write_go(W *w, CodeGo g, bool step, const char *ind)
 {
+    if (!ind) {                                  /* on the line that is open */
+        if (step && (g.to >= 0 || g.writes)) pcrec_sb_puts(w->b, " at++;");
+        write_list(w, g.writes, NULL); pcrec_sb_printf(w->b, " goto %s;", label(w, g.to)); return;
+    }
     if (step && (g.to >= 0 || g.writes)) pcrec_sb_printf(w->b, "%sat++;\n", ind);
     write_list(w, g.writes, ind);
     pcrec_sb_printf(w->b, "%sgoto %s;\n", ind, label(w, g.to));
+}
+
+/* `if (cond)` and the go, on one line in unit C's text */
+static void write_if(W *w, const char *cond, CodeGo g, bool step, const char *ind)
+{
+    const bool bare = !g.writes && !(step && g.to >= 0);
+    pcrec_sb_printf(w->b, "%sif (%s)%s", ind, cond, bare ? "" : " {"); write_go(w, g, step, NULL); pcrec_sb_puts(w->b, bare ? "\n" : " }\n");
 }
 
 /* ---- way_forms[]: the choice among the ways by the byte at `at` ---- */
@@ -127,7 +139,9 @@ static void write_ways(W *w, const CodeWay *x, int n, const char *at, bool step,
     if (n == 1) { write_go(w, x->go, step, ind); return; }
     if (n == 2) {
         uint8_t yes[256] = { 0 }, no[256] = { 0 }; widen(x[!most].in, yes); widen(x[most].in, no);
-        pcrec_sb_printf(w->b, "%sif (%s) {\n", ind, test_of(w, yes, no, 1, pcrec_sb_fragf(a, "subject[%s]", at)));
+        const char *t = test_of(w, yes, no, 1, pcrec_sb_fragf(a, "subject[%s]", at));
+        if (w->m->unit_c) { write_if(w, t, x[!most].go, step, ind); write_go(w, x[most].go, step, ind); return; }
+        pcrec_sb_printf(w->b, "%sif (%s) {\n", ind, t);
         write_go(w, x[!most].go, step, in);
         pcrec_sb_printf(w->b, "%s}\n", ind);
         write_go(w, x[most].go, step, ind); return;
@@ -138,8 +152,10 @@ static void write_ways(W *w, const CodeWay *x, int n, const char *at, bool step,
         pcrec_sb_puts(w->b, ind);
         for (int c = 0; c < w->m->ncls; c++)
             for (int b = 0; b < 256; b++) if (w->m->cls[b] == c && HAS(x[i].in, b)) { pcrec_sb_printf(w->b, "case %d: ", c); break; }
+        if (w->m->unit_c) { w->b->len--; write_go(w, x[i].go, false, NULL); pcrec_sb_puts(w->b, "\n"); continue; }
         pcrec_sb_puts(w->b, "\n"); write_go(w, x[i].go, false, in);
     }
+    if (w->m->unit_c) { pcrec_sb_printf(w->b, "%sdefault:", ind); write_go(w, x[most].go, false, NULL); pcrec_sb_printf(w->b, "\n%s}\n", ind); return; }
     pcrec_sb_printf(w->b, "%sdefault:\n", ind); write_go(w, x[most].go, false, in);
     pcrec_sb_printf(w->b, "%s}\n", ind);
 }
@@ -152,6 +168,7 @@ static void write_end(W *w, const CodeState *s, const char *ind)
     const char *cond[2] = { pcrec_sb_fragf(&w->m->cx->arena, "at == %s", te), pcrec_sb_fragf(&w->m->cx->arena, "at + 1 == %s && subject[at] == '\\n'", te) };
     for (int i = 0; i < 1 + s->has_end_nl; i++) {
         const CodeGo g = i ? s->end_nl : s->end;
+        if (w->m->unit_c) { write_if(w, cond[i], g, false, ind); continue; }
         if (!g.writes) { pcrec_sb_printf(w->b, "%sif (%s) goto %s;\n", ind, cond[i], label(w, g.to)); continue; }
         pcrec_sb_printf(w->b, "%sif (%s) {\n", ind, cond[i]); write_go(w, g, false, in); pcrec_sb_printf(w->b, "%s}\n", ind);
     }
@@ -214,12 +231,18 @@ static void write_state(W *w, int n)
     if (alone || ow_drop == 'a') write_list(w, s->writes, "    ");
     if (alone && s->nway == 1 && !s->way->go.writes && s->way->go.to < 0 && s->way->go.to == s->end.to) { row("end", "with-the-way"); pcrec_sb_printf(w->b, "    goto %s;\n", label(w, s->end.to)); return; }
     row("end", alone ? "after-writes" : "tested"); row("way", s->nway == 1 ? "one" : s->nway == 2 ? "test" : "switch");
+    if (w->m->unit_c && (alone || (!s->nend_way && !s->has_end_nl))) write_if(w, pcrec_sb_fragf(&w->m->cx->arena, "at == %s", w->m->end), alone ? (CodeGo){ s->end.to, 0 } : s->end, false, "    ");
+    else {
     pcrec_sb_printf(w->b, "    if (at == %s) {\n", w->m->end);
     if (alone) pcrec_sb_printf(w->b, "        goto %s;\n", label(w, s->end.to)); else write_end(w, s, "        ");
     pcrec_sb_puts(w->b, "    }\n");
+    }
     if (s->has_last_nl) {
-        pcrec_sb_printf(w->b, "    if (at + 1 == %s && subject[at] == '\\n') {\n", ow_drop == 'f' ? w->m->end : w->m->text_end);
-        write_go(w, s->last_nl, true, "        "); pcrec_sb_puts(w->b, "    }\n");
+        const char *t = pcrec_sb_fragf(&w->m->cx->arena, "at + 1 == %s && subject[at] == '\\n'", ow_drop == 'f' ? w->m->end : w->m->text_end);
+        if (w->m->unit_c) write_if(w, t, s->last_nl, true, "    ");
+        else {
+        pcrec_sb_printf(w->b, "    if (%s) {\n", t);
+        write_go(w, s->last_nl, true, "        "); pcrec_sb_puts(w->b, "    }\n"); }
     }
     if (!alone && ow_drop != 'a') write_list(w, s->writes, "    ");
     write_ways(w, s->way, s->nway, "at", true, "    ");
@@ -237,6 +260,7 @@ void pcrec_code_start(W *w, CodeStart *c, int n, const char *ind)
     const char *in = pcrec_sb_fragf(&w->m->cx->arena, "%s    ", ind);
     for (int i = 0; i < n; i++) {
         const bool last = i == n - 1;
+        if (!last && w->m->unit_c && c[i].nway == 1) { write_if(w, pcrec_sb_fragf(&w->m->cx->arena, "%s%s", at[c[i].where], c[i].where == CODE_AT_FROM ? w->m->from : ""), c[i].way->go, false, ind); continue; }
         if (!last) pcrec_sb_printf(w->b, "%sif (%s%s) {\n", ind, at[c[i].where], c[i].where == CODE_AT_FROM ? w->m->from : "");
         write_ways(w, c[i].way, c[i].nway, "at - 1", false, last ? ind : in);
         if (!last) pcrec_sb_printf(w->b, "%s}\n", ind);
