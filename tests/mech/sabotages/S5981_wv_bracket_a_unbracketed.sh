@@ -6,7 +6,11 @@ SAB_FILE='memfn/src/window_find.c'
 SAB_SUITES='simdfloor'
 SAB_DESC='the walk'"'"'s bracket A is written outside any bracket'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5981. docs/dev/lanes/r64u3fix_report.md carries the lane run.'
-SAB_REACH='if "$PCREC" --features all,bool-ops --no-captures -p rx -o - -fmemfn-simd=armv8-a --pattern "\\d{8}" | grep -qE "^static inline __attribute__\\(\\(always_inline, unused\\)\\) size_t rx_mf1_wv__body\\("; then echo BRACKET-A; else echo NO-BRACKET-A; fi'
+# REACH (r64u3fix2, 2026-12-30): a bracket is the sink's RECORD, not emitted bytes, so the plant's text is
+# byte-identical but for RX_SIMD_GUARDED_BYTES; the probe reads that stamp. Against the q16 level's deny, the
+# bytes the walk level adds minus the guarded bytes it adds (unguarded, 9 on the clean tree) must be fewer than
+# bracket A's own bytes (211): the clean tree prints BRACKET-A, the plant (223 unguarded) NO-BRACKET-A.
+SAB_REACH='P="--features all,bool-ops --no-captures -p rx -fmemfn-simd=armv8-a"; g() { printf "%d" "0x$(sed -n "s/^#define RX_SIMD_GUARDED_BYTES 0x\\([0-9a-f]*\\)ULL\$/\\1/p" "$1")"; }; if "$PCREC" $P -o a.c --pattern "\\d{8}" && "$PCREC" $P --memfn=no-walk-vector-q16 -o d.c --pattern "\\d{8}"; then a=$(sed -n "/^static inline __attribute__((always_inline, unused)) size_t rx_mf1_wv__body(/,/^}/p" a.c | wc -c); u=$(( $(wc -c < a.c) - $(wc -c < d.c) - $(g a.c) + $(g d.c) )); if [ "$a" -gt 0 ] && [ "$u" -lt "$a" ]; then echo BRACKET-A; else echo "NO-BRACKET-A body=$a unguarded=$u"; fi; else echo NO-RENDER; fi'
 SAB_REACH_EXPECT='BRACKET-A'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
