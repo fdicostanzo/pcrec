@@ -641,30 +641,19 @@ static void wl_stop_byte(const wf_rc *rc, kb *b, int32_t d)
     else   kb_printf(b, "*%s", rc->P);
 }
 
-/* THE BIT-TEST CANDIDATE (walk_loop.md §2.5, r425 LOOP-12): a stop set whose
- * test writes 3 compares or more (kit_set_cmps) and whose COMPARED
- * constants (the ones kit_set_test writes: a range's ends, one end at an
- * edge, the byte of a range of one) lie in one 64-value span. gcc may fold
- * such a chain into a bit test laid out with a forward jump; the gcc arm
- * writes the bit test itself, so there is nothing to fold. Decided from the
- * SET, never from gcc's layout (n0529 has n0569's set and is not flagged).
- * 1 iff a candidate whose members (neg 0) or, where those span more than 64
- * values, whose non-members (neg 1: one-sided compares) lie in [lo, lo +
- * span], span <= 63, bit i of mask set iff lo + i is one of them; 0 (the
- * compare chain) else, a candidate neither of whose sides fits included. */
+/* THE BIT-TEST CANDIDATE (walk_loop.md rev 2.1 §2.5; R-9, the re-check's
+ * RECHECK-1): a stop set whose test writes 3 compares or more
+ * (kit_set_cmps) and whose MEMBERS (neg 0), or else whose NON-MEMBERS
+ * (neg 1, written negated), lie in one span of 64 values. (Rev 2's test
+ * of the COMPARED CONSTANTS was wrong: `[\xbe\xc3\xc8-\xff]` compares
+ * 190, 195, 200 but its members span 190..255.) gcc may fold such a chain
+ * into a bit test laid out with a forward jump; the gcc arm writes the bit
+ * test itself. Decided from the SET, never from gcc's layout. 1 iff a
+ * candidate: [lo, lo + span] holds that side, span <= 63, bit i of mask set
+ * iff lo + i is on it; 0 (the compare chain) else. */
 static int wl_bits(const uint8_t set[32], unsigned long long *mask, int *lo, int *span, int *neg)
 {
-    uint8_t rlo[128], rhi[128];
-    const unsigned n = kit_pos_ranges(set, rlo, rhi, 128);
     if (kit_set_cmps(set) < 3) return 0;
-    int kmin = 256, kmax = -1;
-    for (unsigned r = 0; r < n; r++) {
-        const int a = rlo[r], z = rhi[r];
-        const int k0 = a == z || a != 0 ? a : z, k1 = a == z || a == 0 || z == 255 ? k0 : z;
-        if (k0 < kmin) kmin = k0;
-        if (k1 > kmax) kmax = k1;
-    }
-    if (kmax - kmin > 63) return 0;
     for (int side = 0; side < 2; side++) {
         int a = -1, z = -1;
         for (int x = 0; x < 256; x++)
@@ -715,20 +704,23 @@ int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
 {
     static const char gnuc_if[] = "#if defined(__GNUC__) && !defined(__clang__)\n";
     const struct wf_plan *w = rc->w;
-    kb t, bound, g, o;
+    kb t, bound, lim, st, g, o;
     kit_out(out, "#define %s(%s, %s, %s) ", rc->WT, rc->S, rc->N, rc->C);
     kb_init(&t, art->a);
     if (w->chk->test(rc, &t, NULL, out) || wf_put(art, out, &t)) return -1;
     out->puts(out->u, "\n");
     kb_init(&bound, art->a);
     wf_bound(rc, &bound);
+    kb_init(&lim, art->a);              /* LIM: P < L is today's bound C + w < N */
+    if (w->chi) kb_printf(&lim, "%s + (%s > %d ? %s - %d : 0)", rc->S, rc->N, w->chi, rc->N, w->chi);
+    else        kb_printf(&lim, "%s + %s", rc->S, rc->N);
+    kb_init(&st, art->a);
+    if (wl_stop(rc, &st)) return -1;
+    if (lim.oom || !lim.p || st.oom || !st.p) return kit_fail(art, WF_FIND_ID ": out of memory");
     kb_init(&g, art->a);
-    kb_printf(&g, "{ const unsigned char *%s = %s + %s, *%s = ", rc->P, rc->S, rc->C, rc->L);
-    if (w->chi) kb_printf(&g, "%s + (%s > %d ? %s - %d : 0)", rc->S, rc->N, w->chi, rc->N, w->chi);
-    else        kb_printf(&g, "%s + %s", rc->S, rc->N);
-    kb_printf(&g, "; for (; %s < %s; %s++) { if (__builtin_expect(!(", rc->P, rc->L, rc->P);
-    if (wl_stop(rc, &g)) return -1;
-    kb_printf(&g, "), 1)) continue; %s = (size_t)(%s - %s); if %s(%s, %s, %s) { %s = 1; break; } } } ",
+    kb_printf(&g, "{ const unsigned char *%s = %s + %s, *%s = %s; ", rc->P, rc->S, rc->C, rc->L, lim.p);
+    kb_printf(&g, "for (; %s < %s; %s++) { if (__builtin_expect(!(%s), 1)) continue; ", rc->P, rc->L, rc->P, st.p);
+    kb_printf(&g, "%s = (size_t)(%s - %s); if %s(%s, %s, %s) { %s = 1; break; } } } ",
               rc->C, rc->P, rc->S, rc->WT, rc->S, rc->N, rc->C, rc->F);
     kb_init(&o, art->a);
     kb_puts(&o, "for (;;) { ");

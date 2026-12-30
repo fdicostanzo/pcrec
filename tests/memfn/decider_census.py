@@ -126,8 +126,9 @@ BACKSTOP = LIVE + BYPASS
 # in vs_level_of, a member; its hand walk over v_levels held none of the shapes). 82 with both
 # (lane r62fix's merge of U1). 83 at R-64 U2 (lane r64u2: the function slot's walk
 # `kit_walk(&wf_fntable` in wf_find_decide, a member; kept by U2', lane r64u2p, whose slot row names the walk macro). 84 at R-64 U3 (lane r64u3: the walk's
-# level ladder `kit_walk(&wv_table` in wv_define, a member).
-HITS = 84
+# level ladder `kit_walk(&wv_table` in wv_define, a member). 86 with R-67 U1 re-based onto it (lane r69build; R-67's own 85: the loop slot's walk
+# `kit_walk(&wf_looptable` in wf_find_decide, a member, and its predicate loop_walk_holds's `ren_fn[RN_WALK] && .. ren_search[RB_WALK]` line, a member).
+HITS = 86
 # EXACT, like row_floors.tsv's ROWS_FLOOR (a floor with slack lets rows vanish
 # silently): a unit that moves a decider edits the map AND this number.
 # 50 at 1a; 51 at 1b (tie_over gone; kit_tie_takes' prototype and
@@ -165,11 +166,13 @@ HITS = 84
 # 78 at U5 (the accessors wf_a_choose, wf_m_choose, wf_ren_pieces, wf_legacy_stream
 # in, wf_ren_check excluded). 83 at r206 CHECK-1 (the five accessors' prototypes
 # excluded, kit.h and window.h).
-MEMBER_COUNT = 89   # 84 at R-55 LC-1b (kit_pc_ask, the `pc` table's walk); 85 at R-62
+MEMBER_COUNT = 91   # 84 at R-55 LC-1b (kit_pc_ask, the `pc` table's walk); 85 at R-62
                     # (unconditioned_below, the self-check's helper, excluded) and 85 at R-64 U1
                     # (vs_level_of); 86 with both (lane r62fix's merge of U1); 87 at R-64
                     # U2 (ren_fn, the function slot's rows, table wfn; kept at U2', the macro's slot)
                     # 89 at R-64 U3 (wv_define, the walk's level ladder, and wv_table, its rows, table wfWV)
+                    # 91 with R-67 U1 re-based onto it (lane r69build: ren_loop, the loop slot's rows,
+                    # table wfl, and its predicate loop_walk_holds)
 
 # D: THE RUN CALLERS, EXACT (a call site added or lost is red): callee ->
 # {enclosing definition: uses}: EVERY use of the identifier (a call, an alias, a

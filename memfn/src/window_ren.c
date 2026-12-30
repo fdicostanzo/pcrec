@@ -523,8 +523,8 @@ static const ren_fn_row ren_loop[] = {
     [RL_WALK] = { "walk-loop", "walk-loop", &wf_loop_ct, loop_walk_holds, wf_loop_call,
                   wf_loop_define,
                   "B-walk under walk-fn, 1 to 4 compares, the plain resume, a core offset >= 0 and "
-                  "the stop at d >= 0: the loop as the use of `<UP>_MF<h>_WL`, one loop over the "
-                  "candidate under gcc and today's loop elsewhere, chosen by the macro's own `#if`" },
+                  "the stop at d >= 0: the loop as the use of `<UP>_MF<h>_WL`, whose define holds "
+                  "the one loop over the candidate and today's loop, chosen by its own `#if`" },
 };
 _Static_assert(sizeof ren_loop / sizeof *ren_loop == RL_N, "every loop slot row is declared");
 

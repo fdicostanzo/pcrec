@@ -12,6 +12,7 @@ layers_c	scratch_builder's seven layers (core enc parse ir facts opt gen) under 
 kit_src_c	memfn/src/ .c files (the kit sources; six readers glob this directory only, tests/memfn/rows_check.py walks it RECURSIVELY: they agree because no subdirectory exists)	39
 kit_src_ch	memfn/src/ .c and .h files	41
 kit_src_chdef	memfn/src/ .c .h .def files	50
+kit_include_h	memfn/include/ .h files (the D252 check, tests/memfn/compiler_agnostic_check.py)	1
 kit_files_c16	memfn/include/ and memfn/src/ every file but CLAUDE.md (the C16 licence census)	51
 genenc_ch	src/gen/ and src/enc/ .c and .h files, non-recursive (the kit checks' SCAN_DIRS)	32
 srccli_files	src/ cli/ lib/ every file but .o .a .png .gz .bin .pyc (arch_blind_check code scope; CLAUDE.md included)	183

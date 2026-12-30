@@ -1,0 +1,4 @@
+id	src	args	band	form	d	walks	moved	pattern_esc
+x0001	mixed	-	3	cmp	0	1	y	[\\xbe\\xc3\\xc8-\\xff]
+x0002	mixed	-	3	cmp	0	1	y	[\\x00-(<F]
+x0003	mixed	-	4	cmp	0	1	y	(?i)[\\x00-(<f]

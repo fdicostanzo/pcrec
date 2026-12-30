@@ -754,6 +754,18 @@ DIFFER_PINS = {
     ("utf8", "--memfn=walk-rotated", "c-default"): (5, 0, b"(?:^|,)[a-c]+\\d"),
     ("byte", "--memfn=walk-rotated", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=walk-rotated", "c-vm"): (0, 0, None),
+    # [MEMFN] R-67 U1 (the loop macro; walk_loop.md rev 2.1 §2, §3): `walk-loop`'s
+    # deny writes the window search's loop inline again. Floors AT the measure
+    # of tests/memfn/wrap_shape_check.py --form walk-loop --every 1 on lane
+    # r67u1's tip build (gcc-16): 214 byte / 104 utf8 movers on the default
+    # engine, the same one-binary default-vs-deny count that gave walk-vector's
+    # 411 / 122 in this arm; NOT yet this arm's own run (no local sweep batch:
+    # the cloud axes run is its first). c-vm an exact 0 (no window walk on the
+    # VM engine). Witness `\d{8}` (two compares), both encodings.
+    ("byte", "--memfn=no-walk-loop", "c-default"): (214, 0, b"\\d{8}"),
+    ("utf8", "--memfn=no-walk-loop", "c-default"): (104, 0, b"\\d{8}"),
+    ("byte", "--memfn=no-walk-loop", "c-vm"): (0, 0, None),
+    ("utf8", "--memfn=no-walk-loop", "c-vm"): (0, 0, None),
 }
 
 # Cells that must read EXACTLY 0 on every population (a zero holds on any
@@ -779,7 +791,9 @@ ASSERT_ZERO = {("utf8", "--memfn=no-pair-price", "c-default"),   # no byte-rate,
     (base, "--memfn=no-walk-vector", "c-vm") for base in ("byte", "utf8")} | {
     # R-70: the landmark walk is a default-engine route; under --engine=vm there is none
     (base, "--memfn=no-walk-rotated", "c-vm") for base in ("byte", "utf8")} | {
-    (base, "--memfn=walk-rotated", "c-vm") for base in ("byte", "utf8")}
+    (base, "--memfn=walk-rotated", "c-vm") for base in ("byte", "utf8")} | {
+    # R-67 U1: the loop macro is a window walk's; under --engine=vm there is none
+    (base, "--memfn=no-walk-loop", "c-vm") for base in ("byte", "utf8")}
 
 # The NULL arm: the flag is empty, so BASE+FLAG is BASE's argv and the
 # DIFFER count must be exactly 0 (a deterministic compiler). It proves the
@@ -4274,7 +4288,7 @@ IDENT_MEMFN = ("vrun-w32", "vrun-w16", "vrun-kb", "vrun-trim", "vrun-pad",
                "precheck-assign-byte", "fd-d1", "fd-pres-g1",
                "fd-pres-pick", "lone-byte", "pres-set-lead", "pair-price", "text-first",
                "window-search", "window-skip",
-               "run-verify-wide", "pres-ctx", "byte-table", "walk-vector", "walk-rotated")  # R-38 Part D: a gate whose REF predates it skips it
+               "run-verify-wide", "pres-ctx", "byte-table", "walk-vector", "walk-rotated", "walk-loop")  # R-38 Part D: a gate whose REF predates it skips it
 # EXEMPT from the DELIVER witness: the arm removes the composition artifacts
 # the witness needs (no composition stream, so no cross-group SET pair). Its
 # byte identity is checked on IDENT_NOCOMP; the composition stream rides the

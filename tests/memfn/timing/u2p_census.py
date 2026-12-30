@@ -175,7 +175,9 @@ def main():
     def arms(r):
         i = r['id']; pat = L.unesc(r['pattern_esc']); o, n, f = f'{O}/o/{i}.c', f'{O}/n/{i}.c', f'{O}/f/{i}.c'
         ro = L.compile_c(a.pcrec, r['args'], pat, o, ['--memfn=no-walk-vector'])[0]
-        rn = L.compile_c(a.pcrec, r['args'], pat, n)[0]
+        # R-67 U1: NEW is the walk macro ALONE, the loop macro denied (its own proof is r67_census.py); at a tree with
+        # no walk-loop row the deny is an unknown option and NEW refuses, which this census reports as one-arm-refused
+        rn = L.compile_c(a.pcrec, r['args'], pat, n, ['--memfn=no-walk-loop'])[0]
         if ro or rn:
             return dict(id=i, src=r['src'], state='refused' if ro and rn else 'one-arm-refused')
         ot, nt = open(o, 'rb').read(), open(n, 'rb').read()

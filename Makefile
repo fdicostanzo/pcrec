@@ -1727,6 +1727,11 @@ test-memfn-deleg: all
 # DECIDER CENSUS (span_pick.md rev 5.2, unit 1a): the declared deciders of
 # tests/memfn/decider_census.tsv against the kit's sources, its backstop grep
 # and two plants (tests/memfn/decider_census.py; well under a second).
+# Then THE D252 CHECK (walk_loop.md rev 2 §10a, R-67 U1): no kit table, option,
+# probe or environment read names a compiler, emitted compiler conditions only
+# in their listed form writers, sizes read the whole text; four in-script
+# controls (tests/memfn/compiler_agnostic_check.py, run by
+# run_class_population.sh; about a second).
 test-memfn-rows: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-memfn-rows.ran"; fi
 	CC="$(CC)" bash tests/memfn/run_rows.sh
