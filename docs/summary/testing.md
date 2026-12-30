@@ -28,7 +28,7 @@ progress, so read CI first, push second.
 
 **Fallback only**: the whole battery on the box, `scripts/fullsuite_job.sh`, 12 to 13 hours.
 
-**Due now**: nothing; the suite on main1229 (2026-12-29) is closed, green or green by parts (ledger). Step T2's landing counts toward the next.
+**Due now**: nothing; the suite on main1229 (2026-12-29) is closed, green or green by parts (ledger). T1 and T2 are two majors since: send the next one after the kit's macro loop (U2') lands.
 
 **Known now (2026-12-25)**: tests/codegen/run_landmark_walk.sh section 3 counts the blocks a search enters, not
 time, so a busy machine cannot turn it red.

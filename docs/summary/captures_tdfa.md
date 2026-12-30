@@ -34,8 +34,8 @@ rule (§6). D208 add. 9, 10: fix search choice before iv. New split conditions: 
 - U5 the VM consumer: DEFERRED (D77).
 
 **Moving groups** (D247; design docs/design/dfa_engine/tag_design.md): the search finds the match, then one walk over it
-(`<p>__groups`) writes the groups. T1 (dark) LANDED a86c1daa7 (r416). T2, only under `--engine=dfa`: built and
-reviewed (r418), lane/tagt2fix, lands on green cloud runs. T3, T4 (the default): NO go; they need the bounds and a timing night.
+(`<p>__groups`) writes the groups. T1 (dark) LANDED a86c1daa7 (r416). T2, only under `--engine=dfa`,
+LANDED cf579b32d (r418). T3, T4 (the default): NO go; they need the bounds and a timing night.
 
 **Later stages** (not designed): register row 52. U4 narrows [CAP-SPAN], [CAPS-KNOWN], [CAPTURES-DFA-MB].
 **Backreferences are separate** (D208 add. 1): reporting a capture is tags; matching a backreference on the DFA
