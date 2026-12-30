@@ -1442,3 +1442,10 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - OWNER, verbatim: "I'm ok with the macro system being exploited specifically by kit to create optimizations for the environment- that's its job. I don't want pcrec to know about the compiler in its decisions", and: "kit can output a macro set that works differently on different compilers but the output shouldn't depend on the compiler, it should be the same agnostic to compiler."
 - So the floor pair may ship if the rule confirms it, by R-67's `#if`.
 - NEED, standing, for every such row: one generated text, byte for byte, for every compiler; no option, probe or environment read that names one; sizes, stamps and listings read the whole text, never one arm; equal matches under every arm. A check of the first three belongs with the first row that lands.
+
+## R-68: D252 sharpened, no compiler in a decision table (main, 2026-12-30)
+
+- OWNER, verbatim: "It can still say "#if clang". I just don't want kit using a compiler in its decision tables".
+- So `r68-floor-split` does NOT ship as a pair of floors, one value a compiler. NEED: the table's row chooses a form by the site's facts alone (its written compares); a form's own macro text may hold the `#if`. One way that meets it: compares up to 3; at 4 and 5 a form of its own, whose macro reads the table on gcc and writes the compares elsewhere; the table from 6. How is yours.
+- The same holds for R-67: its row reads facts only (1 to 4 compares, plain resume, the bound); its macro holds the `#if`.
+- The check of D252 covers it: no compiler's name in a row, a condition, a cost or a limit of the kit's tables.

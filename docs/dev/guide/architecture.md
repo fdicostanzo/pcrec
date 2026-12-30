@@ -289,7 +289,9 @@ BEFORE DESIGN: for each module seam the feature crosses, name the API, the contr
 ### The compiler is the generated text's concern, never pcrec's (the owner 2026-12-30, D252)
 The kit may write macros whose arms differ by compiler. The generated C is one text, byte for byte, for every
 compiler, and no choice, size, stamp or refusal of pcrec's depends on which one will read it. **Source:** the owner:
-"I don't want pcrec to know about the compiler in its decisions".
+"I don't want pcrec to know about the compiler in its decisions". No row, condition or limit of a
+decision table names a compiler, the kit's tables included: a row chooses a form by facts, and the form's text may
+hold the `#if` ("I just don't want kit using a compiler in its decision tables").
 BEFORE DESIGN: for a form that suits one compiler, say where the `#if` stands and what reads the whole text.
 
 ### Each planned search step is written as its own function (the owner 2026-12-26, D240)
