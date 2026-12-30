@@ -1,0 +1,36 @@
+# r415 critic house: memfn-walkmacro-code
+
+## Findings
+
+### HOUSE-1 (SUSPECTED; maintenance; effort S; blast: one kit file + one guide sentence)
+`mf_art.up` is a THIRD uppercase derivation, against coding.md:259-262 ("The uppercased prefix is ONE derivation: `pcrec_sb_upper` ... Do not re-derive an uppercase at a call site and do not add a third field"; GenNames.upper and Vm.up are the two fields). Subject: memfn/src/compose.c:1066-1072 (`toupper` loop) + kit.h `const char *up`. Design §0.1 argues the kit is a separate library and D143's placeholder makes `\x01q`->`\x01Q` agree with `pcrec_sb_render_prefix`; that holds on pcrec's path (memfn_sites.c:226 passes the placeholder, so `up` is `\x01Q` in every locale and the render, not the kit, spells the name). But coding.md's sentence was not amended in this change (git diff of docs/dev/guide: none), so the next reader of the guide finds the rule broken by the subject with no pointer. Locale: for a STAND-ALONE caller with a real prefix (kit product, K3) `toupper` is the locale's: under a single-byte locale where toupper maps an ASCII letter to a byte >127 (tr_TR ISO-8859-9, 'i'), the macro NAME gets a non-identifier byte; pcrec's own artifacts are held locale-free (src/core/fold.c:38, enc_byte.c:177 "must not change with setlocale()") and an ASCII-only fold in the kit (prefix is a C identifier) would be locale-safe and still equal to pcrec's on the placeholder. To confirm: run a kit-only G2 caller with prefix "i" under LC_ALL=tr_TR.ISO-8859-9 (not run: no such locale checked on this Mac).
+
+### HOUSE-2 (CONFIRMED by reading; maintenance/doc; effort XS; blast: one function)
+`fn_walk_holds` (memfn/src/window_ren.c:453-458) carries conjuncts that cannot be false at its one call: `!fx->fused && fx->srch && fx->srch->k.frame == E_FIND`. The call site (window_ren.c:527) is inside `if (fx->srch)`, and `fx->srch` is only set when `fx->fused` is NULL, via `ren_find(.., E_FIND, ..)`. The comment (lines 443-451) says they are "kept so the row states its whole fact", but the same comment says the predicate "never re-asks the rows below it" -- these conjuncts do re-ask. They are untestable (no plant can distinguish them: equivalent mutants), which is the K35/learnings §3 shape (a clause nothing counts). Fix: drop them and say in one line that the call site guarantees them, or keep them and delete the "never re-asks" sentence.
+
+### HOUSE-3 (CONFIRMED by reading; doc; effort XS)
+Stale wording after the rev 4 macro form: tests/memfn/run_simd_floor.sh (new header lines and the comment before the wrap_shape_check call) say "the walk FUNCTION's wrap shape check" and "the walk function's default-vs-deny diff"; the default is the walk MACRO (U2'), the function is U3's. Same in tests/memfn/CLAUDE.md:54 ("(R-64 U2)") and decider_census.py's "83 at R-64 U2 (lane r64u2 ...)" (the row ren_fn is U2''s; lane r64u2p). Also wrap_shape_check.py:Level.__init__ (moved verbatim) exits with "span_vector_identity: level ..." though it now lives in wrap_shape_check.py: the failure message names the wrong unit (house: failure messages name the unit).
+
+### HOUSE-4 (CONFIRMED by reading; doc; effort XS)
+u2p_census.py's docstring says "Exit 0 iff every cell is PASS and the token proof holds; 1 otherwise; 2 on a setup failure." The code has no `sys.exit(2)` and no setup validation (missing --pcrec, --u2-census, unreadable pop all raise a traceback, exit 1). The job script (u2p_census_job.sh) reads rc as "<= 1 is a verdict", so a traceback after verdict.txt exists from an earlier run into the same OUT dir would read as a verdict; the job guards with `[ -s verdict.txt ]` and a dry-run check that OUT/census/verdict.txt is absent, so no wrong answer today, but the documented contract (2) does not exist. Also: `label()` (cc --version) and `import difflib` inside the per-row cell loop are minor (no timeout on `label`'s subprocess calls; the rest have timeouts 120/300/600).
+
+### HOUSE-5 (CONFIRMED by reading; doc; effort XS)
+options.def's `walk-vector` caller line says "about 90 more bytes of source a site". The design (§0.7 item 8, W17) measures +89 for handles 1-9 and +97 for 10-99 at the two-byte canonical prefix; the cap counts at the canonical prefix (K79), so "about 90" is right to a few bytes for handles to 99 and the line is acceptable; noted only because it does not say it grows with the handle's digits. No action needed beyond optional "about 90 to 100".
+
+### HOUSE-6 (CONFIRMED by reading; speed/maintenance; effort S)
+Parallelism of the new make-tier runner: run_simd_floor.sh runs wrap_shape_check.py with `--jobs ${SIMD_FLOOR_JOBS:-4}` (fixed 4, not sized to the box) and ~2 x 13.5k pcrec compiles; it runs AFTER (serially behind) the C18 checker (up to 2400 s) rather than beside it, adding up to its own 1800 s bound to `make test-memfn-simdfloor`. No serial control for the pool (the census job has one, step 4a; this arm does not: the per-cell results are order-independent by construction, `ex.map` over a list, so the risk is low). Opt-in note only; the census job's pool (min(8, nproc) with a --jobs 1 control) holds house shape.
+
+## PROBED-AND-HELD
+
+- compile: gcc-16 -fsyntax-only -Wall -Wextra -Wshadow -Wunused -std=gnu11 over compose.c, window_find.c, window_ren.c, window_text.c, window_plan.c, window_efind.c at the review tree: 0 warnings (6 files); no -Wunused-function; grep of wf_fn_head/wf_fn_sel_* over memfn, src: 0 hits (no dead U2 code).
+- mf_art_begin NULL path: the one pcrec caller (src/gen/memfn_sites.c:226) takes `!job->mf` to pcrec_ctx_nomem; the new alloc is arena-owned so nothing leaks or is half-initialised; the same NULL contract already existed (first alloc, measures oom).
+- placeholder path: the prefix handed is `\x01q` (K79); `toupper` of \x01 and q is identity/Q in every locale; `RX_MF1_WV` confirmed by side.sh on `\d{8}` --no-captures (deny == base byte for byte; 3 changed lines; 2 `_WV(` in subject).
+- fn_walk_holds is a pure predicate (no state written, no trace); the slot is walked by kit_walk like wfS/wfM, same gate_tctx shape as window_decide.c:83; FDROUTE `fn=` is documented (memfn/docs/trace_format.md hunk present).
+- WF_FIND_SERVES: args are string literals, body references only wf_find_uses (declared before it); wf_fn_ct and wf_find_ct share one initializer, so the two contracts cannot drift.
+- wf_fn_define: the find text goes through one `%s` of kit_out (no format injection), oom checked (`t.oom || !t.p`), one-line body for B-walk and B-walk-table.
+- scripts: bash -n clean on u2p_census_job.sh, run_simd_floor.sh, run_facts_checks.sh; ast.parse clean on the 4 python files; no quadratic loop over the corpus in u2p_census.py (set/dict membership only) or wrap_shape_check.py (one regex pass per artifact); scratch lands under O/TMPDIR (pcrec_tmproot imported, tempfile rooted); census runs have subprocess timeouts and the job's boxqueue cap; the census job pool is min(8, nproc) with a --jobs 1 vs J byte-identity control (read, not run).
+- run_facts_checks.sh hunk: control runs on every invocation, `[(]` anchored, stamps_of shared by the loop and the control.
+- Budget: 3 pcrec compiles (side.sh) + 6 -fsyntax-only.
+
+## End
+CRITIC COMPLETE
