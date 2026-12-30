@@ -484,7 +484,7 @@ TEST_SECTIONS := test-corpus test-cli test-reject test-registry test-parse \
       test-encseam test-resource test-capturediff test-known-fail test-thread \
       test-stackdepth test-premul-table test-anchored-match \
       test-search-pinned test-start-landing test-vm-frameless test-dfa-uniform-fold \
-      test-tune-dial test-prechecks \
+      test-tune-dial test-prechecks test-tiered-entry \
       test-prefilter-collapse test-rxtsource test-definitions \
       test-entry-shape-identity test-cpset-structure test-startbnd \
       test-uprops test-core test-vars test-callouts test-bool-ops test-bool-ops-d27 test-code test-examples test-findings test-knowledge test-ucp \
@@ -1941,20 +1941,13 @@ test-stackdepth: all
 test-frame-buffer: all
 	bash tests/recursion/run_frame_buffer.sh
 
-# [OPT-1] the TWO-TIER DEFAULT ENTRY, OPT-IN -- the same shape and reasoning as
-# test-frame-buffer above. Its section 2 compiles the WHOLE .rxt corpus (2,758
-# patterns) to classify every artifact's tier shape against its own stamps, and
-# section 3 builds and runs four matchers to walk the tier boundary. That is a
-# few minutes of work about one specimen and one structural biconditional, and
-# `make test`'s job is the population -- which this change already rides: every
-# existing differential compares answers through the un-suffixed entries, so a
-# tier that changed an answer is red across the whole suite, not only here.
-#
-#     make test-tiered-entry
-#
-# PROCS (default 4) shards nothing today -- the sweep is deliberately serial and
-# single-core so it can run beside another suite on this box.
+# [OPT-1] the TWO-TIER DEFAULT ENTRY. Section 2 compiles the whole .rxt corpus
+# to hold every artifact's tier shape to its own stamps (split PROCS ways,
+# default 4: ~30 s; ~160 s on one core), and sections 3-6 build and walk the
+# tier boundary. In TEST_SECTIONS since 2026-12-30: while it was opt-in nothing
+# ran it and it stood red for two months (lane tieredred).
 test-tiered-entry: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-tiered-entry.ran"; fi
 	bash tests/codegen/run_tiered_entry.sh
 
 # [M4.7e] GATE-ON: the capture-span differential vs libpcre2 at a FIXED seed

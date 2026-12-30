@@ -1,0 +1,19 @@
+# STATUS (appended by the coordinator's jobs)
+- suite vmfree on subject: rc=0; FAIL lines: 0; log jobs/suite_subject_vmfree.log
+- suite compound on subject: rc=0; FAIL lines: 0; log jobs/suite_subject_compound.log
+- suite partlayout on subject: rc=0; FAIL lines: 0; log jobs/suite_subject_partlayout.log
+- suite vmfree on S5600: rc=1; FAIL lines: 48; log jobs/suite_S5600_vmfree.log
+- suite vmfree on S5952: rc=1; FAIL lines: 52; log jobs/suite_S5952_vmfree.log
+- suite vmfree on S5953: rc=1; FAIL lines: 6; log jobs/suite_S5953_vmfree.log
+- suite compound on S5954: rc=1; FAIL lines: 21; log jobs/suite_S5954_compound.log
+- plant retry_attempts_false build rc=0
+- suite compound on retry_attempts_false: rc=0; FAIL lines: 0
+- plant three_groups_no_prefilter build rc=0
+- suite compound on S5955: rc=1; FAIL lines: 125; log jobs/suite_S5955_compound.log
+- suite vmfree on three_groups_no_prefilter: rc=0; FAIL lines: 0
+- more done
+- suite compound on X1_state_init_always: rc=1; FAIL lines: 125; log jobs/suite_X1_state_init_always_compound.log
+- suite compound on X2_body_never_unused: rc=1; FAIL lines: 125; log jobs/suite_X2_body_never_unused_compound.log
+- suite partlayout on S5956: rc=1; FAIL lines: 1; log jobs/suite_S5956_partlayout.log
+- suite partlayout on X3_owned_inline_wrong_entry: rc=0; FAIL lines: 0; log jobs/suite_X3_owned_inline_wrong_entry_partlayout.log
+- suites done

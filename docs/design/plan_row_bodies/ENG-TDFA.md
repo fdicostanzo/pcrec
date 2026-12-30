@@ -43,3 +43,11 @@ Verbatim, asked to be kept until then: "Save these notes for when we get there: 
 28 of 28 records faster, middle 0.446 of today, level with PCRE2's JIT (`docs/dev/lanes/groups1_evidence/table.txt`; one placement a program). Losses only
 where matches are rare; none comes from reporting groups, and three of the seven do not repeat (`docs/dev/lanes/losswhy_report.md`, causes 1 and 2 are the
 real ones). A second timing links each program in several placements.
+
+## After the switch (review r423, 2026-12-30; plan items, none blocks the landing)
+- F3: a work limit for a split's attempt, whose crossing takes `decline-split`; today a split tried and dropped can cost 9,587 M instructions (0.94 s, 150 MB)
+  against 32 M for the artifact that ships. Trigger: a real pattern that does it, or T3.
+- F11: a dropped split without lookarounds builds one machine twice; two tested lines in the machine memo's key (`docs/dev/reviews/r423_u4d4-switch/fix_memo_key.diff`:
+  97,065 -> 59,003 M instructions, 0 corpus rows move). Its header chose the wider key on purpose: its own small unit, first after the landing.
+- F12: a split's search entries still write the storage of a search that can give up (gcc removes it at -O2). Trigger: the entry table is next opened.
+- F8b: a plant in `vm_retry_attempts` no suite sees; with the next change to check_entries.py.

@@ -122,7 +122,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-12** An "equivalent mutant" claim in a plant header gets a plant built by the coordinator. A row that plants one member of a compare+hash pair on an interned key also gets a plant of BOTH: a compare-only plant is hash-masked.
 - **CHECK-13** A row declared UNDETECTED whose only detector is a unit's ONE-TIME gate: which standing check reads this invariant until the flip, and does it target THIS defect?
 - **CHECK-14** Every RE-ANCHORED row: did its class gain a sibling site in the same change? Plant the anchor's shape there too.
-- **CHECK-15** After a default flip: which suite arms that "ran the lever" now collapse onto the default, and which witnesses' REFERENCE was the old default?
+- **CHECK-15** After a default flip: which suite arms that "ran the lever" now collapse onto the default, and which witnesses' REFERENCE was the old default? List every UNCHANGED test whose own pattern literals moved, and compile them both ways (r423 F9, F10).
 - **CHECK-16** FILTER (reject-only) design: an under-checking plant returns a superset the end-to-end oracle cannot see (the engine re-verifies), so its checker is an EXACT kit-level comparison; COMMON says so. First name the family check's direction (one-sided or exact).
 - **CHECK-17** A generated answer file whose header says every subject shows a defect: run it through that defect's plant BLOCK BY BLOCK.
 - **CHECK-19** A NEW test section OR script: run every tree-wide test-enumerating audit read-only (the TT-9 san manifest, check_shards, the .PHONY and TEST_SECTIONS lists).
@@ -136,6 +136,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-27** A constant that turns one budget's unit into another is attacked on the shape with the largest ratio that still COMPILES, not only on refused shapes (r289 F1).
 - **CHECK-28** A sabotage header names the red LINES, and the critic compares them with the block the header credits (r289 F3).
 - **CHECK-29** Open the mech arm each new row's SAB_SUITES names and find the detecting script in it: a row whose detector no arm runs comes out UNDETECTED (r299 F5).
+- **CHECK-30** A check that asks a model "where only X is open" prints and pins the count of what it did NOT ask, by the stamp that excluded it (r423 F6). A reach probe asks for a stamp's VALUE, not its presence (r423 F5).
 - **CHECK-30** A new EDGE KIND or table cell needs a witness per edge: list the cells, plant each (r299 F6: one of three call-context cells had none).
 - **CHECK-31** A sweep that fails allocations lists each nested buffer or carrier it claims, plants each one separately, and its fixture fills each one: a plant in the shared primitive proves the primitive, not its callers (r312 F3). A trial that fails an allocation and still answers whole is a FAILURE unless the row says why (r318 F2).
 - **CHECK-32** An expected 0 kept in a table of FLOORS cannot fail: it needs the exact-zero form (r313 F4).

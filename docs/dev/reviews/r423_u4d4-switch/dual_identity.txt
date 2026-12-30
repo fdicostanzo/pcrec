@@ -1,0 +1,7 @@
+DUAL (default) {'rows': 7996, 'moved': 576, 'default!=base lever': 0, 'deny!=base default': 0, 'timeout': 0, 'newly refused': 0, 'newly compiled': 0} 60s
+DUAL --tune=+2 {'rows': 7996, 'moved': 574, 'default!=base lever': 0, 'deny!=base default': 0, 'timeout': 0, 'newly refused': 0, 'newly compiled': 0} 61s
+DUAL --tune=-2 {'rows': 7996, 'moved': 576, 'default!=base lever': 0, 'deny!=base default': 0, 'timeout': 0, 'newly refused': 0, 'newly compiled': 0} 71s
+DUAL -fprefilter {'rows': 7996, 'moved': 587, 'default!=base lever': 0, 'deny!=base default': 0, 'timeout': 0, 'newly refused': 0, 'newly compiled': 0} 46s
+DUAL --vm-entry-shape=1 {'rows': 7996, 'moved': 576, 'default!=base lever': 0, 'deny!=base default': 0, 'timeout': 0, 'newly refused': 0, 'newly compiled': 0} 75s
+DUAL --no-captures {'rows': 7996, 'moved': 0, 'default!=base lever': 0, 'deny!=base default': 0, 'timeout': 0, 'newly refused': 0, 'newly compiled': 0} 69s
+DUAL --engine=vm -fprefilter {'rows': 7996, 'moved': 0, 'default!=base lever': 0, 'deny!=base default': 0, 'timeout': 0, 'newly refused': 0, 'newly compiled': 0} 62s
