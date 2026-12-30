@@ -23,4 +23,5 @@ w-c2b	c2b	REQ_RUN	.abcdefghijkl.+	6162636465666768696a6b6c@9	6162636465666768696
 # default too (dominated); with 'a' the rarest the needed byte is `a`, which that scan does not
 # look for (emitted). G1's identity conjunct, on the necessary byte's side.
 w-c3	c3	REQ_WHY	x.*a	dominated	emitted
-w-c4	c4	DFA_PREFILTER_OFFSETS	(a)\Q(b)\E(c)	0,1*	0*,1,2,3,4
+# w-c4: `(d*)(e*)` since U4d-iv: with every group at a fixed place the DFA finishes the search and its scan has no offset skip.
+w-c4	c4	DFA_PREFILTER_OFFSETS	(a)\Q(b)\E(c)(d*)(e*)	0,1*	0*,1,2,3,4
