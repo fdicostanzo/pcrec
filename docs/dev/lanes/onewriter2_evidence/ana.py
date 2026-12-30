@@ -1,5 +1,6 @@
-"""onewriter2: the verdict by VERDICT_RULE.md, from cells.tsv (written here from raw.tsv).   ana.py cells OUTDIR CELLS.tsv    ana.py verdict CELLS.tsv [--selftest]"""
-import sys, glob, json, collections, itertools, statistics as st
+"""onewriter2: the verdict by VERDICT_RULE.md, from cells.tsv (written here from raw.tsv).   ana.py cells OUTDIR CELLS.tsv    ana.py verdict CELLS.tsv [--selftest]
+   ana.py gate CELLS.tsv [--selftest]: the rule of unit C's gate as PROPOSED to the owner (r436 G3), copying as decided in the design's section 4: the frozen rule, but for one class"""
+import sys, os, glob, json, collections, itertools, statistics as st
 COL = 'n flags pattern engine start stay ways states classes bynext copy kind len'.split(); ARMS = 'tusn'
 def cells(O, fn, src='raw.*.tsv'):
     X = {x['n']: x for x in json.load(open(O + '/pop.json')) if 'bad' not in x}; raw = collections.defaultdict(list)
@@ -29,14 +30,27 @@ def classes(C):
             for r in C: g[' '.join('%s=%s' % (n, f(r)) for n, f in fs)].append(r)
             for k, v in g.items():
                 if len(v) >= 20: yield k, v
-def rule(C, s='s', say=print):
+# r436 G3: the 13 cells on VM artifacts of the class that failed, by their number in cells.tsv; found again in another run by flags and pattern, since a new corpus row moves the numbers
+VM13 = (1025, 1073, 5855, 5857, 5858, 5860, 5861, 5862, 5863, 5864, 5865, 6011, 6035); LIMIT13 = 1.5; CLASS27 = 'kind=L short=1'
+over = lambda v, s, f=lambda r, a: r['cyc_' + a] - r['cyc_t']: st.median(f(r, s) for r in v) - st.median(f(r, 'u') for r in v)      # the one statistic: the median of new less today, less the twin's
+part = lambda r, a: (r['cyc_' + a] - r['cyc_t']) / r['cyc_t']
+def thirteen(C):
+    k = {(r['flags'], r['pattern']) for r in load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cells.tsv')) if r['n'] in VM13}; return [r for r in C if r['kind'] == 'L' and (r['flags'], r['pattern']) in k]
+def rule(C, s='s', say=print, gate=False):
     c = lambda r, a: r['cyc_' + a]; p95 = sorted(abs(c(r, 'u') - c(r, 't')) / c(r, 't') for r in C)[int(.95 * len(C))]; band = lambda r: max(3, abs(c(r, 'u') - c(r, 't')), p95 * c(r, 't'))
     w = [r for r in C if c(r, s) - c(r, 't') < -band(r)]; l = [r for r in C if c(r, s) - c(r, 't') > band(r)]; tot = sum(max(-200, min(200, c(r, s) - c(r, 't'))) for r in C); one = len(w) >= 10 * len(l) and tot < 0 and w != []
     bad = []; n = 0; worst = []
     for k, v in classes(C):
+        if gate and k == CLASS27: continue
         n += 1; d = st.median(c(r, s) - c(r, 't') for r in v) - st.median(c(r, 'u') - c(r, 't') for r in v); q = st.median((c(r, s) - c(r, 't')) / c(r, 't') for r in v) - st.median((c(r, 'u') - c(r, 't')) / c(r, 't') for r in v)
         worst.append((q, d, k, len(v)))
         if d > .5 or q > .02: bad.append((k, len(v), round(d, 2), round(100 * q, 1)))
+    if gate:
+        v = thirteen(C); d = over(v, s) if v else 0; say('the 13 cells on VM artifacts: %d found, %+.2f cycles over the twin\'s, limit %.1f -> %s' % (len(v), d, LIMIT13, 'holds' if len(v) == 13 and d <= LIMIT13 else 'FAILS'))
+        if len(v) != 13 or d > LIMIT13: bad.append(('the 13', len(v), round(d, 2)))
+        v = [r for r in C if r['kind'] == 'L' and r['ins_t'] <= 45 and r['engine'] == 'dfa']; d, q = (over(v, s), over(v, s, part)) if v else (9, 9); ok = d <= .5 and q <= .02
+        say('the cells on DFA artifacts of the same class: %d, %+.2f cycles, %+.1f %% over the twin\'s, the old marks -> %s' % (len(v), d, 100 * q, 'holds' if ok else 'FAILS'))
+        if not ok: bad.append(('the DFA cells of the class', len(v), round(d, 2), round(100 * q, 1)))
     say('cells %d, noise |u-t| median %.2f cycles, p95 %.1f %%; better %d, worse %d, summed %+.0f cycles -> part 1 %s' % (len(C), st.median(abs(c(r, 'u') - c(r, 't')) for r in C), 100 * p95, len(w), len(l), tot, 'holds' if one else 'FAILS'))
     say('classes asked %d, over the mark %d -> part 2 %s %s' % (n, len(bad), 'FAILS' if bad else 'holds', bad[:12])); worst.sort(reverse=True)
     return one and not bad, w, l, worst
@@ -66,6 +80,13 @@ def verdict(fn, selftest):
     P = list({r['n']: r for r in C}.values())
     for f in ('bytes', 'text', 'obj'):
         for a in 'sn': d = [r[f + '_' + a] - r[f + '_t'] for r in P]; print('size %-5s %s against today over %d patterns: today median %.0f; median %+.0f, least %+.0f, most %+.0f, grows on %d' % (f, a, len(P), st.median(r[f + '_t'] for r in P), st.median(d), min(d), max(d), sum(z > 0 for z in d)))
+def gate(fn, selftest):
+    C = [dict(r, cyc_b=r['cyc_n' if r['engine'] == 'dfa' else 'cyc_s']) for r in load(fn)]
+    if not selftest: print('GATE', 'PASS' if rule(C, 'b', gate=True)[0] else 'FAIL'); return
+    t13 = {r['n'] for r in thirteen(C)}
+    for name, f, x in (('2 cycles over the twin on the 13', lambda r: r['kind'] == 'L' and r['n'] in t13, 2), ('1 cycle over the twin on the DFA cells of the class', lambda r: r['kind'] == 'L' and r['ins_t'] <= 45 and r['engine'] == 'dfa', 1)):
+        D = [dict(r, cyc_b=r['cyc_u'] + x if f(r) else r['cyc_b']) for r in C]; print('PLANT %s:' % name); print('  ', 'PASS' if rule(D, 'b', lambda y: print('  ', y[:260]), True)[0] else 'NO')
 if __name__ == '__main__':
     if sys.argv[1] == 'cells': cells(sys.argv[2], sys.argv[3], *(sys.argv[4:]))
+    elif sys.argv[1] == 'gate': gate(sys.argv[2], '--selftest' in sys.argv)
     else: verdict(sys.argv[2], '--selftest' in sys.argv)

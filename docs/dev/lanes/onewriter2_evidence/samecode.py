@@ -7,7 +7,7 @@ import pop, ident
 def code(t, fn):
     open(fn + '.c', 'w', encoding='latin-1').write(t); pop.must('gcc', '-O2', '-w', '-c', fn + '.c', '-o', fn + '.o'); return dump(fn + '.o')
 def dump(o): return pop.must('objdump', '-s', '-j', '.text', '-j', '.rodata', '-j', '.data.rel.ro.local', o).split('\n', 3)[-1]
-S = os.environ['PCREC_TMPDIR'] + '/scratch/onewriter2/same'; os.makedirs(S, exist_ok=True)
+S = os.environ.get('SAME_DIR') or os.environ['PCREC_TMPDIR'] + '/scratch/onewriter2/same'; os.makedirs(S, exist_ok=True)
 if sys.argv[1] == 'walker':
     N, D = sys.argv[2:4]; X = json.load(open(D + '/pop.json'))
     def one(x):

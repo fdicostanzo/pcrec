@@ -1,10 +1,10 @@
 # One writer for a DFA written as code
 
-**Status: PROPOSED, revision 2 (lane onewriter2, 2026-12-30), after review r434. No build go. THE SPEED MARKS FAILED ON ONE CLASS, by 0.6 cycles, cause known (section 7): the owner decides what that means before anything is built.** [WALKER-RUNS], D254. Site numbers (S1, S2 ..) are those of `docs/design/state_code_arch.md`. Tree: 569c3ecb8.
+**Status: PROPOSED, revision 3 (lane onewriter3, 2026-12-30), r436 answered. No build go. THE SPEED MARKS FAILED ON ONE CLASS: its 13 cells on VM artifacts lose 0.6 to 1.2 cycles a call, cause known (section 7). The owner decides what that means before anything is built.** [WALKER-RUNS], D254. Site numbers (S1, S2 ..) are those of `docs/design/state_code_arch.md`. Tree: 569c3ecb8.
 
-**Where the figures come from.** One run and one text: `docs/dev/lanes/onewriter2_evidence/`, called E below. `trial.diff` is the compiler that wrote the text, `cells.tsv` the rows, `ana.py` the arithmetic. Revision 1's figures are withdrawn.
+**Where the figures come from.** One run and one text: `docs/dev/lanes/onewriter2_evidence/`, called E below. `trial.diff` is the compiler that wrote the text, `cells.tsv` the rows, `ana.py` the arithmetic. The C was respelled after the timed run; its object code is the same in all 984 artifacts (`samecode.txt`). E3 is `onewriter3_evidence/`: revision 3's checks, no timing.
 
-**In short.** Two places write a DFA as code: the group step (`emit_finish.c`) and the walker that tries one start at a time (`emit_attempt`, the patterns with `^` and `\G`). One writer, reading records, takes both. Its text was written by a trial compiler for all 492 corpus patterns of the walker and gave no wrong answer. In 1,683 timed cells it was better in 1,369 and worse in 1; a call that matches takes a median 13.8 cycles where no state stays (today 22.8) and 51.3 where one does (today 87.6). One class of 27 cells loses 0.7 cycles a call, and by the rule frozen before the run that is a "no".
+**In short.** Two places write a DFA as code: the group step (`emit_finish.c`) and the walker that tries one start at a time (`emit_attempt`, the patterns with `^` and `\G`). One writer, reading records, takes both. Its text was written by a trial compiler for all 492 corpus patterns of the walker and gave no wrong answer. In 1,683 timed cells it was better in 1,369 and worse in 1; a call that matches takes a median 13.8 cycles where no state stays (today 22.8) and 51.3 where one does (today 87.6). One class of 27 cells loses, and by the rule frozen before the run that is a "no".
 
 ## 1. Goals, in order
 
@@ -44,6 +44,7 @@ typedef struct { CodeWhere where; int nway; CodeWay *way; } CodeStart;
 
 - With `nend_way == 0` and no `has_end_nl`, `end` holds whatever follows the range.
 - "No way on" is a way: to `CODE_DONE` where an end may have been passed, to `CODE_FAIL` where none can have been. A byte in no way and not in `stay` cannot come. The end and the last newline are not ways.
+- The ways stand in the order of the first class of each; `'\n'`'s own way is last. Section 3's ties are broken by this order.
 - Two ways never share a class, except that `'\n'` may be taken out of its class into a way of its own.
 - **A step comes before its writes.** A way, and `last_nl`, first does `at++`, then writes, then jumps; so "the match ended before this byte" is `last = at - 1`. `end`, `end_nl` and `end_way` step over nothing.
 
@@ -51,7 +52,7 @@ typedef struct { CodeWhere where; int nway; CodeWay *way; } CodeStart;
 
 **A write** is mark_regs.h's cell: a register gets a register, the position, the start or a constant, plus a constant. List 0 is empty. The customer drops cells whose register nobody reads, and gives list 0 where nothing is left. The match's end is a register too: `last`.
 
-**The start** is a list of cases, first match: at 0 (one way), at `search_from`, elsewhere; the last case has no test. A case with more than one way asks `subject[at - 1]`. A case is dropped where it and the next one have one way each and the same go. The customer leaves out a case that cannot come. A second family of starts (the group step's retry) is a second call with its own list.
+**The start** is a list of cases, first match: at 0 (one way), at `search_from`, elsewhere; the last case has no test. A case with more than one way asks `subject[at - 1]`. From the last case backwards, while a case and the next have one way each and the same go, the former is dropped; the first pair that differs ends this (the text that was timed; every pair: section 11). The customer leaves out a case that cannot come. A list without a case is `goto` `CODE_FAIL`. A second family of starts (the group step's retry) is a second call with its own list.
 
 **The calls:** `pcrec_code_open(machine, scope, out)`, `pcrec_code_start(cases, n, indent)`, then `pcrec_code_next()` until it says no: it writes the next state that was jumped to, in the order of the first jump. Only such states get a label.
 
@@ -63,10 +64,12 @@ typedef struct { CodeWhere where; int nway; CodeWay *way; } CodeStart;
 | `stay`, `stay_writes` | `regs.incell`, `regs.loop[s]` |
 | `way` | each class with a step, by (state, list); `'\n'`'s class takes the last-newline step where it has no other |
 | `last_nl` | the last-newline cell, where `'\n'` has both steps and they differ in state or list |
-| `end` | the one reading, where all of `read[]` agree; else `read[ncls + 1]` with `end_nl` = `read[ncls]` where it differs from `'\n'`'s, and `end_way` = `read[class]` |
+| `end`, where all values of `read[]` that are set agree | that reading, and nothing else; none set: `CODE_FAIL` |
+| `end`, `end_nl` otherwise | `read[ncls + 1]`; `read[ncls]`, only if it and `'\n'`'s own `read[]` are both set and differ |
+| `end_way` otherwise | each class whose reading is set, by reading; `'\n'`'s class takes `read[ncls]` where it has none of its own. No such class: one way, to `CODE_FAIL` |
 | range end, text end | `match_end`, `subject_length` |
 
-`(?:(a+)\b|(a+))` needs `end_way`: its end has two readings, by the byte behind the match.
+`read[]` holds -1, *not set*, where no match ends; a -1 that is still chosen is `CODE_FAIL`. The cell `ncls` is the last newline's, and `'\n'` has a class of its own, **only where `org->has_nl`**; elsewhere neither `last_nl` nor `end_nl` is asked. `(?:(a+)\b|(a+))` needs `end_way`: its end has two readings, by the byte behind the match. A printer written from these words alone gives today's text in all of `ident.py`'s populations (E3 `words.txt`: 0 moved; without `has_nl` 285 move).
 
 ### The walker's record
 
@@ -92,26 +95,26 @@ Let End(view, atom, k) be 0 where `acc_kind_of(d)->cell(d, view, atom)` is 0, el
 
 ## 3. The form of a state: three first-match tables
 
-No row names a compiler (D252). `T` is a test of `subject[at]`; `W` a write list; `X` a label. Uses: the walker's 492 patterns / the group step in E's `rows.txt`.
+No row names a compiler (D252). `T` is a test of `subject[at]`; `W` a write list; `X` a label. Uses: states in shipped text, the walker's 492 artifacts by default / the 519 with a group step under `--engine=dfa`, of 8,085 patterns (E3 `shipped_rows.txt`).
 
 `stay_forms[]`
 
 | row | when | text | uses |
 |---|---|---|---|
-| `none` | `stay` is empty | | 3,253 / 10,726 |
+| `none` | `stay` is empty | | 3,122 / 8,119 |
 | `all` | no way on, no `stay_writes` | `at = end;` | 0 / 6 |
-| `all-writes` | no way on | `if (at < end) { at = end; W }` | 0 / 14 |
-| `loop-writes` | `stay_writes` | `if (at < end && T) { do at++; while (at < end && T); W }` | 0 / 51 |
-| `loop` | otherwise | `while (at < end && T) at++;` | 192 / 531 |
+| `all-writes` | no way on | `if (at < end) { at = end; W }` | 0 / 17 |
+| `loop-writes` | `stay_writes` | `if (at < end && T) { do at++; while (at < end && T); W }` | 0 / 60 |
+| `loop` | otherwise | `while (at < end && T) at++;` | 186 / 311 |
 
 `end_forms[]`: what stands between the loop and the ways. *Alone* means: `nend_way`, `has_end_nl` and `has_last_nl` are all 0 and `end.writes == writes`.
 
 | row | when | text | uses |
 |---|---|---|---|
-| `only` | no way on | the end's text; the state is finished | 0 / 626 |
-| `with-the-way` | alone; one way, without writes, to the same place as `end`, not a state | `W goto X;`; the state is finished | 219 / 158 |
-| `after-writes` | alone | `W if (at == end) goto X;` | 2,724 / 10,380 |
-| `tested` | otherwise | `if (at == end) {the end's text}`, then `last_nl`: `if (at + 1 == textend && subject[at] == '\n') { at++; W goto X; }`, then `writes` | 502 / 164 |
+| `only` | no way on | the end's text; the state is finished | 0 / 635 |
+| `with-the-way` | alone; one way, without writes, to the same place as `end`, not a state | `W goto X;`; the state is finished | 174 / 0 |
+| `after-writes` | alone | `W if (at == end) goto X;` | 2,635 / 7,871 |
+| `tested` | otherwise | `if (at == end) {the end's text}`, then `last_nl`: `if (at + 1 == textend && subject[at] == '\n') { at++; W goto X; }`, then `writes` | 499 / 7 |
 
 The end's text: `if (at == textend)` its go; `end_nl`: `if (at + 1 == textend && subject[at] == '\n')` its go; then `end_way` by `way_forms[]` without a step. With neither, `end`'s go alone.
 
@@ -119,10 +122,10 @@ The end's text: `if (at == textend)` its go; `end_nl`: `if (at + 1 == textend &&
 
 | row | when | text | uses |
 |---|---|---|---|
-| `run` | asked first, before the loop: two or more *plain* states in line | `if (end - at < n) goto X; at += n; W goto Y;` | 0 / 395 |
-| `one` | one way | its go | 283 / 2,714 |
-| `test` | two ways | `if (T) {go}` on the way of fewer bytes (a tie: the second), then the other's go | 2,523 / 6,161 |
-| `switch` | three or more | `switch (class[subject[at++]])`; the way of most bytes (a tie: the first) is `default` | 420 / 1,669 |
+| `run` | asked first, before the loop: two or more *plain* states in line | `if (end - at < n) goto X; at += n; W goto Y;` | 0 / 446 |
+| `one` | one way | its go | 282 / 2,694 |
+| `test` | two ways | `if (T) {go}` on the way of fewer bytes (a tie: the second), then the other's go | 2,444 / 3,752 |
+| `switch` | three or more | `switch (class[subject[at++]])`; the way of most bytes (a tie: the first) is `default` | 408 / 1,432 |
 
 *Plain:* one way, to another state; no `stay`, no `writes`, no `end.writes`, no `end_way`, no `end_nl`; `last_nl` absent or the same go. A line stops behind a step that writes, and before a state whose `end` goes elsewhere. A walker's state has a way that ends the walk, so it takes this row only where it accepts every byte; none in the corpus does.
 
@@ -142,7 +145,7 @@ The end's text: `if (at == textend)` its go; `end_nl`: `if (at + 1 == textend &&
 | scanedge.c `collect`: `t == p`, `t == s` in the head's test, `nx == s` | read it |
 | scanedge.c `collect`: `t == s` while `cur` walks down the chain | **stays**: it asks "back to the chain's head" |
 | `STAYS` (mark_regs.c), on a class and on the last-newline cell | reads the form with the list |
-| `one_way` (emit_finish.c), the walker's record | read it |
+| the walker's record | reads it, in C. `one_way` (emit_finish.c) is left alone in A: B deletes it |
 
 `dfa_reseed_exact`, `dfa_s0_reentered` and known.c ask for an edge into a start or along a walk: another question. That closes row 52.
 
@@ -161,7 +164,7 @@ emit_finish.c keeps its records, its readings, its function head and the bound o
 - *The find body* (`find_body_shared`: `<p>__find`, `<p>__span`) **stays out of line**. Copying gains a median 0.43 cycles, under the mark of 0.5, and costs 132 KB of object text over 39 patterns. Its comment gets this reason.
 - *A VM artifact's prefilter* **may be copied**: a median 1.48 cycles faster over 235 patterns, and 18 KB less text.
 
-**Order.** After the finisher's table, because D254 says so. No function is edited by both.
+**Order.** After the finisher's table, because D254 says so. One function is edited by both: `compile_driver` (compile.c), where C takes out one line, the reader of `uncopyable`.
 
 ## 5. Combined passes (D254) and other customers to come
 
@@ -238,13 +241,22 @@ E's `VERDICT_RULE.md` was committed (e4e00e5d9) before the run; `verdict.txt` is
 | 2. no class of 20 cells or more loses over 0.5 cycles or 2 % | **fails: 1 class of 211** |
 | 3. a worse cell is timed again, its cause shown | worse again; cause shown; one pattern |
 
-**The class that loses:** late failures where today's call runs at most 45 instructions, 27 cells. +0.64 cycles (6.7 %), and +0.68 with ten other placements, so it is not luck. With copying decided as in section 4 it is +0.81.
-- *What it is:* 1,589 of its 1,664 texts are turned away by the length test in front of the walker and never reach a state (`front.txt`). The 13 cells on VM artifacts (`^(a)(b)(?-1)$` and its like) carry it, +0.62; the 14 on the DFA read -0.37.
-- *The cause, shown by changing one thing* (`front2.txt`, two runs, new placements each): one taken jump. A text the length test turns away returned at once by falling through; in the new text gcc places that return behind a jump. With only that jump turned round in the assembly the new text is 0.22 cycles FASTER than today in both runs; without the change 0.62 to 0.75 slower. That gcc also folds "the text is empty" into the length test is not the cause: keeping them apart moves 0.1 to 0.2 cycles. It is gcc's choice of layout; no C spelling tried (`unlikely`, an early return) changes it.
+**The class that loses:** late failures where today's call runs at most 45 instructions, 27 cells. Median of new less today, less the twin's (`by_engine.txt`):
+
+| run | all 27 | 14 on DFA artifacts | 13 on VM artifacts |
+|---|---|---|---|
+| the verdict run | +0.64 (6.7 %) | -0.17 | **+0.87 (9.5 %)** |
+| ten other placements | +0.70 (6.9 %) | -0.05 | **+1.17 (12.0 %)** |
+| `front.txt` | | -0.37 | +0.62 |
+| `front2.txt`, two runs | | | +0.75, +0.62 |
+
+As decided in section 4 the class stands at +0.81; the 13 do not move.
+- *What it is:* 1,589 of its 1,664 texts are turned away by the length test in front of the walker and never reach a state (`front.txt`). The 13 cells on VM artifacts (`^(a)(b)(?-1)$` and its like) carry the loss.
+- *The cause, shown by changing one thing* (`front2.txt`, new placements in each run): one taken jump. A text the length test turns away returned at once by falling through; in the new text gcc places that return behind a jump. With only that jump turned round in the assembly the 13 are 0.22 cycles FASTER than today in both runs. That gcc also folds "the text is empty" into the length test is not the cause: keeping them apart moves 0.1 to 0.2 cycles. It is gcc's choice of layout; the one C spelling tried (`unlikely`) does not change it.
 
 **The worse cell:** `(?i:\G)*`, find-all: 26,474 to 30,184 cycles for 2,609 empty matches. gcc turned the last test (`last` was set) into a conditional move, on which the next start then waits. With that change switched off, 25,843 against 29,691 in the same run (`worse.txt`).
 
-Median cycles a call, today and new:
+Median cycles a call, today and new, every body free to be copied (as decided in section 4: 13.8 and 50.1 for the first row, 16.8 for late failures where no state stays):
 
 | texts | no state stays | a state stays |
 |---|---|---|
@@ -258,7 +270,7 @@ Instructions a unit: a median 0.68 of today's; more in 9 cells of 1,683. The JIT
 
 ## 8. Build units and gates
 
-A and B move no byte. Each lands alone.
+A and B move no byte. Each lands alone. A is not in the trial; B and C are.
 
 | unit | what | gate |
 |---|---|---|
@@ -266,7 +278,7 @@ A and B move no byte. Each lands alone.
 | **B** | `state_code.c/.h`; the group step gives records. It keeps today's spelling and one kit matcher a place | the same, and `ident.py`'s populations at the default and `--tune=-2`: 0 movers (the trial: 0 of them) |
 | **C** | the walker gives records; the old printer, tables, columns, `uncopyable` and P2 go; section 3's spelling and shared matchers for both customers; the test-only lever; spec; abi | below |
 
-**Unit C's gate.** *Movers:* each has `RX_DFA_SCAN "attempt"` or a group step; every artifact with the first moves. *Object code* of a group step without this walker: unchanged at the default tuning (the trial: 2,421 of 2,421). *Answers:* the suite; `pop.py --check`, also at `--tune=-2`; `hard.py`; the lever swept. *Limits:* `limits.py`, G3. *Warnings:* the artifacts under `-Wall -Wextra -Werror`. *Speed:* `VERDICT_RULE.md` with new seeds in a night window. **As it stands that gate says no.** Main proposes to the owner (`walker-build`): the class of section 7 is let through up to 1 cycle a call, on VM artifacts only, its cause being gcc's layout; every other class keeps the frozen mark. His answer is written here before the build.
+**Unit C's gate.** *Movers:* each has `RX_DFA_SCAN "attempt"` or a group step; every artifact with the first moves. *Object code* of a group step without this walker: unchanged at the default tuning (the trial: 2,421 of 2,421). *Answers:* the suite; `pop.py --check`, also at `--tune=-2`; `hard.py`; the lever swept. *Limits:* `limits.py`, G3. *Warnings:* the artifacts under `-Wall -Wextra -Werror`. *Speed:* `VERDICT_RULE.md` with new seeds in a night window. **As it stands that gate says no.** PROPOSED to the owner (`walker-build`), and not in force until he answers: the 13 cells on VM artifacts, by name (`VM13` in `ana.py`), get one limit of their own, 1.5 cycles on their median less the twin's, and no percent mark; the 14 on DFA artifacts are a class under the old marks, although under 20 cells; the class of 27 is not asked; all else as frozen. `ana.py gate` asks it: the committed rows pass (13: +0.87; 14: -0.12), and a planted 2 cycles on the 13 and 1 cycle on the 14 are each refused (`gate.txt`). His answer is written here before the build.
 
 **No public switch**: a deny flag is for a form that can be slower in a way a user would act on; this one's losses are one pattern and under a cycle. The four conditions carry the risk of a wrong answer, so they get a test-only lever, `walker-loops`, with a count that it moved something.
 
@@ -300,23 +312,31 @@ A and B move no byte. Each lands alone.
 
 | reader | change | unit |
 |---|---|---|
-| S5904, S5905, S5906, S5908, S5909, S5910, S5911, S5912, S5915, S5921, S5923, S5925, S5926, S5927, S5930, S5941, S5942, S5943 | anchors move to state_code.c | B |
+| S5904, S5905, S5906, S5908, S5909, S5911, S5912, S5915, S5923, S5925, S5941, S5942, S5943 | anchors move to state_code.c | B |
+| S5921, S5926; S5910, S5927, S5930 | stay in emit_finish.c: the first two unchanged, the others respelled in the group step's record | B |
 | `tests/core/tune_return_check.py` `READERS` | state_code.c in, emit_finish.c out if it stops reading the tuning | B |
 | S4090, S4120 | aimed at the walker's record | C |
 | S1112, S1125; tests/partlayout: `writers.tsv` I1, `fixtures.tsv` (`constraint-copy`, `held-compound`), `run_partlayout.py` (section `p2`, `ROW_FLOORS`, `sec_gcc` H1), `evaluator.py` | go, or expect a copy: `^(a)b` with `prefilter:inline` is inline | C |
 | `PcrecPartFacts.copyable`, `PcrecPlPart.copyable`; `registry.md` (the listing's names), `facts_listing.md` §4.4, `tuning.md` §2.51 (P1a, P2, P2a) | go; a listing's column is contract (D80) | C |
+| `tests/codegen/run_dfa_uniform_fold.sh` (knows a DFA by `_byte_class[256]`; its head says so) | also `size_t at = start, last = (size_t)-1;`: the same artifacts as today, 5,939 and 5,250 | C |
+| `tests/assertions/run_gstart_diff.sh` (`(start == search_from)`), `run_prechecks.sh` [5.12g], [5.12i] | `if (at == search_from)`; in the first beside `start_max = search_from` as now, 17 of its patterns | C |
+| `tests/anchored/match_here.py` `split_forms` (`__f_seed_state[`, `is_accepting_by_class`; floors 160 each) | in the start's part: *seeded*, `subject[at - 1]`: 112, floor 100 (56 of today's 168 have one start state and lose the test); *next-byte*, the line at `at + 1 == end` that sets `last`: 816, floor 700 (today's 170 count the search's part in 132) | C |
+| `tests/captures/moving_check.py`, `copy` and `copy-k` | also a write on the line of its `if` or `case` | C |
+| witnesses of a text too big, which now fits: `^(\p{Xwd}{1,3})?$` in `run_fallback_table.sh` (`seq-pfc`, `adm-fonsc`, `note-pfc`) and `run_prefilter_tests.sh` (T2 forced-on); `(?:^\|\s)(\p{L}{2,5})\d\p{L}+` in `one_pass_caret_check.py`; `^(.+)\W(.+)..$` with 20 groups in `run_core_tests.sh` (r418 F2); `^abc\|(?:a\|b)*a(?:a\|b){10}$` in `run_compound_unit.sh` (`walk-faults`) | `{1,12}` (693,757 bytes against 500,000); `{2,12}` (662,723); 21 groups, no other count; `{11}`, not `{12}`. Each run on both texts: E3 `witness.txt` | C |
 | `tests/core/start_readers.tsv`, `emit_attempt` | the start reads move to the walker's record | C |
 | `harness_levers.def`, `harness_levers_check.py`, `docs/testing.md`, `tests/axes/run_axes.sh` | the lever | C |
-| `match_api.md` §6.3.4 (`"attempt"`, `RX_DFA_TABLE "none"`, the scan edge's reason), `tuning.md` (`<PREFIX>_DFA_SCAN`), `limits.md` (the row of `PCREC_MAX_DFA_STATES_GOTO`; §8.1¶3) | "computed goto" reworded; no stamp's value moves | C |
-| comments: emit_dfa.c (head, `find_body_shared`, `emit_attempt`), sb.c, part_layout.c, internal.h, limits.def, limits.h, src/gen/CLAUDE.md and NOTES.md, `tests/assertions/wordb_engattempt.rxt` | reworded | C |
+| `match_api.md` §6.3.4 (`"attempt"`, `RX_DFA_TABLE "none"`, the scan edge's reason), `tuning.md` (`<PREFIX>_DFA_SCAN`), `limits.md` (the row of `PCREC_MAX_DFA_STATES_GOTO`; §8.1¶3), `--help` (cli/main.c), APPROACH.md, README.md | "computed goto" reworded; no stamp's value moves | C |
+| comments: compile.c (`goto *targets_K`), emit_dfa.c (head, `find_body_shared`, `emit_attempt`), sb.c, part_layout.c, internal.h, limits.def, limits.h, src/gen/CLAUDE.md and NOTES.md, `tests/assertions/wordb_engattempt.rxt` | reworded | C |
 | `PCREC_NO_GSTART`, `PCREC_NO_ENDVAR` | kept; read through the folded values and `st_emit_endvar` | C |
 | the abi number and its readers | the next number at landing; readers by grep | C |
 | the architecture register: 52, 64 close; 63 names state_code.c; 65 loses `pl.uncopyable` | | A, C |
 | S82, S235, S5274, S5294; compounds | none | |
 
+Found by asking both texts of the walker patterns in tests/ and scripts/ every search string of the 3,858 files there (E3 `readers.txt`). The size witnesses are asked again at the build, on its tree.
+
 ## 10. The standing questions of docs/design/CLAUDE.md
 
-1. **Regime.** Relevant. Cycles a call, one after another, texts of 13 to 60 bytes and one joined text; Ryzen 7 7700X, gcc 15.2 -O2. The box was shared: load 7 to 13, part of it this lane's own checks on other cores; two cores timed at once. The twin's difference is a median 0.70 cycles. Another compiler could move the class that lost, which hangs on a few instructions, and the one worse cell, which is gcc's choice.
+1. **Regime.** Relevant. Cycles a call, one after another, texts of 13 to 60 bytes and one joined text; Ryzen 7 7700X, gcc 15.2 -O2. The box was shared: load 7 to 13 (`load.txt`), part of it this lane's own checks on other cores; two cores timed at once. The twin's difference is a median 0.70 cycles. Another compiler could move the class that lost, which hangs on a few instructions, and the one worse cell, which is gcc's choice.
 2. **Independent control.** Relevant. Answers: libpcre2, and today's text. Speed: the same text twice; and planted losses, which the rule refuses (`ana.py --selftest`).
 3. **Regeneration.** Not relevant: no data file.
 
@@ -327,6 +347,7 @@ A and B move no byte. Each lands alone.
 | a combined pass | [ENG-TDFA] |
 | match-here; the form of a machine or state | [JUMP-TABLE] |
 | islands | [ENG-ISL-S2] |
+| dropping a start's case at every pair of neighbours, not only from the last (19 patterns, all with `\G`: one needless test each) | unit C has landed |
 | labels shared with the VM | the stream's step X-0 |
 | the character-stepped, priming and backward walks: outside this writer | their own rows (S22, S23, S4) |
 | a line of states that only counts (`^\w{1,500}$`, 500 labels) as one row with a counter | such a family near a limit |
@@ -334,5 +355,6 @@ A and B move no byte. Each lands alone.
 
 **For the owner. `walker-build`:** may A, B and C be built, after the finisher's table?
 - *Gain:* a matching call goes from about 23 cycles to 14, and from 88 to 51 where the pattern holds a run; the access log from 1,003 to 425.
-- *Price:* some very large patterns move to the slower engine (section 6: for example `^(?:\d*[a-z]){N}` from N = 2,660 instead of 2,947). About two thirds of a cycle on some calls that end before the first byte is read.
+- *Price, range:* some very large patterns move to the slower engine. Worst: a row of N different sets stays on the DFA up to N = 979 instead of 1,854; a row of N different loops up to 1,503 instead of 1,793; `^(?:\d*[a-z]){N}` up to 2,659 instead of 2,946 (section 6). No pattern of the corpus moves.
+- *Price, time:* 13 patterns run by the VM turn a too short text away 0.6 to 1.2 cycles later, on 9 to 13. The frozen rule says no to that; your yes puts a limit of 1.5 cycles on those 13 (section 8).
 - *Copies:* gcc may write the prefilter of a VM pattern into its callers; the files are smaller all the same.

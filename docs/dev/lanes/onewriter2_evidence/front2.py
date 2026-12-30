@@ -1,8 +1,9 @@
+"""The one jump turned round (section 7).   front2.py OUT_DIR CORE TAG PART SCRATCH: SCRATCH holds run/ (time.py's) and front/ (front.py's)"""
 import sys, os, re, subprocess, statistics as st, collections
 sys.dont_write_bytecode=True
-E='/home/pcrec/projects/pcrec/worktrees/onewriter/docs/dev/lanes/onewriter2_evidence'; sys.path[:0]=[E]
+E=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[E]
 import pop, ana
-S='/var/tmp/pcrec-pcrec/scratch/onewriter2'; O,CORE,TAG,PART=sys.argv[1:5]; O+='/'+TAG; os.makedirs(O)
+O,CORE,TAG,PART,S=sys.argv[1:6]; O+='/'+TAG; os.makedirs(O)
 rows=[r for r in ana.load(E+'/cells.tsv') if r['kind']=='L' and r['ins_t']<=45 and r['engine']=='vm']
 ids=[int(r['n']) for r in rows]
 out=collections.defaultdict(list); note=[]
