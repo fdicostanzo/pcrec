@@ -498,7 +498,7 @@ else
     why_ex=""
     # [OPT-4] `<PREFIX>_ENGINE_SEL`'s accounting (§7). Counted over EVERY
     # artifact, not just the hybrids, because the stamp is unconditional.
-    n_art=0; n_sel_bad=0; n_sel_forced=0; n_sel_cross=0; sel_ex=""
+    n_art=0; n_sel_bad=0; n_sel_forced=0; n_sel_cross=0; n_sel_dropped=0; sel_ex=""
     art="$WORK/sweep.c"
     while IFS= read -r p; do
         emit "$art" -- "$p" || continue
@@ -529,6 +529,12 @@ else
             # An artifact built at another `--tune` position (tuning.md 5.5) has
             # that position's own prefilter or none; only the note tells it.
             grep -q 'instead, which fits' "$art.err" && continue_sel=1
+            # A hybrid too large even so, or whose collapsed prefilter alone is
+            # (K278, limits.md 8.4 para 5a), ships without: "none", and the
+            # WHY that only that drop writes (match_api.md 6.3.3 para 3).
+            if [ "$sel" = size-cap-retry ] && [ "$eng" = vm ] && [ "$vmpf" = none ]; then
+                case "$(stamp VM_PREFILTER_WHY "$art")" in "size cap retry, hybrid "*) continue_sel=1; n_sel_dropped=$((n_sel_dropped+1)) ;; esac
+            fi
             [ "$continue_sel" = 1 ] || { [ "$vmpf" = hybrid ] && [ "$lang" = count-collapsed ]; } || {
                 n_sel_cross=$((n_sel_cross+1)); [ -z "$sel_ex" ] && sel_ex="$p (SEL $sel but PREFILTER '$vmpf' / LANG '$lang')"; } ;;
           overflowed-dfa|overflowed-prefilter|declined-nullable|declined-nullable-default)
@@ -676,7 +682,7 @@ else
         bad "[sel] $n_sel_forced artifact(s) stamp RX_ENGINE_SEL \"forced\" with no --engine= on the command line (first: '$sel_ex')"
     fi
     if [ "$n_sel_cross" -eq 0 ]; then
-        ok "[sel] every route naming a prefilter outcome agrees with RX_VM_PREFILTER and RX_VM_PREFILTER_LANG — different macros, different write sites, same verdict"
+        ok "[sel] every route naming a prefilter outcome agrees with RX_VM_PREFILTER and RX_VM_PREFILTER_LANG ($n_sel_dropped dropped theirs for size, as RX_VM_PREFILTER_WHY says) — different macros, different write sites, same verdict"
     else
         bad "[sel] $n_sel_cross artifact(s) stamp a route contradicted by their own prefilter stamps (first: '$sel_ex') — the route names an outcome the artifact does not show"
     fi

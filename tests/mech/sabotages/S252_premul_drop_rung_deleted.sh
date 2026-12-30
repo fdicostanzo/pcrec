@@ -38,7 +38,7 @@ SAB_REACH='"$PCREC" --features unicode-props -e utf8 -p rx -o - --pattern "[^\p{
 SAB_REACH_EXPECT='#define RX_ENGINE_SEL "size-cap-retry"
 #define RX_DFA_TABLE "indexed"
 dropped the premultiplied DFA transition table'
-SAB_BEFORE='    return s->size_drop_rung < SDR_NO_PREMUL &&
+SAB_BEFORE='    return s->size_drop_rung < SDR_NO_PREMUL && !s->dfa_disabled &&
            s->cx->job && s->cx->job->fit.chosen == ENGM_DFA &&
            !pcrec_xset_has(s->xdeny, PCREC_XKEY(PREMUL_TABLE));'
 SAB_AFTER='    (void)s; return false;   /* SABOTAGE S252: the rung is never offered. */'
@@ -48,3 +48,4 @@ SAB_AFTER='    (void)s; return false;   /* SABOTAGE S252: the rung is never offe
 # `cx.size_cap_refused`. Intent unchanged and re-verified: the premul drop
 # is never taken, and the walk falls through to the next row, which for a
 # DFA artifact is the refusal.
+# RE-ANCHORED 2026-12-30 (lane k278b, K281): one more conjunct, `!s->dfa_disabled`; the witness's DFA does not overflow.

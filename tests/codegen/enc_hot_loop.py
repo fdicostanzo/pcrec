@@ -181,6 +181,8 @@ VALUE_RES = {
     # the size of the DFA this encoding's build tried and gave up
     'engine_why_size': re.compile(r'^(#define RX_ENGINE_WHY "dfa over the emitted-size cap: |'
                                   r'\s*\.engine_why = "dfa over the emitted-size cap: )\d+( bytes .*)$'),
+    # the size of the hybrid this encoding's build tried and gave up (K278); the limit stays compared
+    'prefilter_why_size': re.compile(r'^(#define RX_VM_PREFILTER_WHY "size cap retry, hybrid )\d+( > \d+")$'),
     # a count of text that is itself compared
     'program_bytes': re.compile(r'^(#define RX_VM_PROGRAM_BYTES )\d+(ULL)$'),
     'findings_stamp': re.compile(r'^(#define RX_FINDINGS "|\s*\.findings = ")[^"]*(",?)$'),

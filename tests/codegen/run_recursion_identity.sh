@@ -2289,8 +2289,35 @@ PSRC_EOF
 # splice denied. They must, because `A_REP{0,0}` emitting nothing has nothing
 # to do with how a call reaches its callee — and "must" is the kind of claim
 # this file exists to check rather than state.
+# linkage_verdict A B: two artifacts without their `.flags` line are `same`;
+# or `quoted`, where the ONLY difference is N in `#define RX_VM_PREFILTER_WHY
+# "size cap retry, hybrid N > CAP"`; or they `differ`. N is the size of the
+# refused text, whose own `.flags` line is three characters longer (K278).
+linkage_verdict() {
+    [ "$1" = "$2" ] && { echo same; return; }
+    local q='s/^(#define RX_VM_PREFILTER_WHY "size cap retry, hybrid )[0-9]+( > [0-9]+")$/\1N\2/'
+    if [ "$(printf '%s\n' "$1" | sed -E "$q")" = "$(printf '%s\n' "$2" | sed -E "$q")" ]; then
+        echo quoted
+    else
+        echo differ
+    fi
+}
 linkage_axis() {
-    local same=0 diff=0 refused=0 mism=0 stripbad=0
+    local same=0 diff=0 refused=0 mism=0 stripbad=0 quoted=0 verdict
+    # the control of `quoted`: it takes that one number and no second difference
+    local w='#define RX_VM_PREFILTER_WHY "size cap retry, hybrid' t='static int x = 1;'
+    local ctl="$(linkage_verdict "$w 1673498 > 1000000\"
+$t" "$w 1673501 > 1000000\"
+$t") $(linkage_verdict "$w 1673498 > 1000000\"
+$t" "$w 1673501 > 1000000\"
+static int x = 2;") $(linkage_verdict "$w 1673498 > 1000000\"
+$t" "$w 1673501 > 1000001\"
+$t")"
+    if [ "$ctl" = "quoted differ differ" ]; then
+        ok "[linkage] the quoted size of a refused hybrid is the one number passed over: a second difference, or another limit, still differs"
+    else
+        bad "[linkage] the quoted-size exclusion reads '$ctl' on its three controls, expected 'quoted differ differ'"
+    fi
     : > "$WORKDIR/diff.linkage"
     while IFS= read -r pat; do
         [ -n "$pat" ] || continue
@@ -2323,14 +2350,18 @@ linkage_axis() {
         # normalised; the wording, CAP and every other byte stay compared.
         sa="$(printf '%s\n' "$a" | grep -v '^    \.flags = ' | sed -E 's/(dfa over the emitted-size cap: )[0-9]+( bytes \(limit )/\1N\2/; s/("size cap retry, exact )[0-9]+( > )/\1N\2/')"
         sb="$(printf '%s\n' "$b" | grep -v '^    \.flags = ' | sed -E 's/(dfa over the emitted-size cap: )[0-9]+( bytes \(limit )/\1N\2/; s/("size cap retry, exact )[0-9]+( > )/\1N\2/')"
-        if [ "$sa" = "$sb" ]; then
-            same=$((same + 1))
-        else
-            diff=$((diff + 1))
-            printf 'DIFFERS %s\n' "$pat" >> "$WORKDIR/diff.linkage"
-        fi
+        verdict="$(linkage_verdict "$sa" "$sb")"
+        case "$verdict" in
+            same) same=$((same + 1)) ;;
+            quoted)
+                quoted=$((quoted + 1))
+                printf 'recursion-identity[linkage]: only the quoted size of the refused hybrid differs: %s\n' "$pat" ;;
+            *)
+                diff=$((diff + 1))
+                printf 'DIFFERS %s\n' "$pat" >> "$WORKDIR/diff.linkage" ;;
+        esac
     done < "$WORKDIR/free"
-    echo "recursion-identity[linkage]: same=$same differing=$diff refused-by-both=$refused refusal-mismatch=$mism flags-filter-bad=$stripbad"
+    echo "recursion-identity[linkage]: same=$same quoted-size-only=$quoted differing=$diff refused-by-both=$refused refusal-mismatch=$mism flags-filter-bad=$stripbad"
     if [ "$stripbad" -ne 0 ]; then
         bad "[linkage] the \`.flags\` exclusion matched the wrong number of lines on $stripbad artifacts — it must remove EXACTLY one per side, so an exclusion that stopped matching (leaving a difference in) or started over-matching (hiding one) says so"
         head -5 "$WORKDIR/diff.linkage" >&2

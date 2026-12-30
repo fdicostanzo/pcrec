@@ -1690,10 +1690,12 @@ static bool fit_anchored_applies(const FitSel *s)
  * this ladder can drop already dropped refuses after one more
  * attempt rather than looping. */
 /* [K59-PREMUL] the premultiplied table, DFA engine only; a denial already in
- * force (a test lever, the dial) means there is none to drop. */
+ * force (a test lever, the dial) means there is none to drop. Nor is there one
+ * after a DFA overflow: the only DFA artifact then is the empty one of a hybrid
+ * whose prefilter shows that nothing matches, which has no table (K281). */
 static bool fit_premul_applies(const FitSel *s)
 {
-    return s->size_drop_rung < SDR_NO_PREMUL &&
+    return s->size_drop_rung < SDR_NO_PREMUL && !s->dfa_disabled &&
            s->cx->job && s->cx->job->fit.chosen == ENGM_DFA &&
            !pcrec_xset_has(s->xdeny, PCREC_XKEY(PREMUL_TABLE));
 }
@@ -2140,7 +2142,7 @@ typedef struct {
     bool   one_pass_denied;    /* in: no one-pass search where today's compile has none */
     bool   may_hold;           /* in: the caller can hold an artifact that lost its match-here machine */
     RunEnd end;                /* out: read only where the run returned nonzero */
-    bool   row_waits;          /* out, never cleared: a refusal some row would have answered with `dial_spent` */
+    bool   row_waits;          /* out, never cleared: at some arrival a row waited for `dial_spent` */
     bool   lost_match_here;    /* out: a one-pass run shipped, without its match-here machine for a limit's sake */
     bool   match_here_searches;/* out, where `one_pass_denied`: the artifact's match-here is the search, filtered */
     char  *says;               /* in and out, malloc'd (NULL: nothing): the size warning and the notes about the
@@ -2220,13 +2222,16 @@ static const FitRung *fit_walk(const FitSel *s, unsigned labels)
     return fit_rung_of(FIT_REFUSE);
 }
 
-/* K278 Does a refused arrival have a row that only waits for `dial_spent`?
- * Asked of the table itself, so a row that waits is known by its `applies`. */
-static bool fit_row_waits(const FitSel *s, unsigned labels)
+/* K278 Would this arrival take another row than `taken` if nothing waited for
+ * `dial_spent`? Asked of the table itself, so a row that waits is known by its
+ * `applies`; and asked at EVERY arrival, since what a later row does meanwhile
+ * can end in a refusal the waiting row does not answer (r421 F1: the islands
+ * dropped, then too many VM nodes). */
+static bool fit_row_waits(const FitSel *s, unsigned labels, const FitRung *taken)
 {
     FitSel spent = *s;
     spent.dial_spent = true;
-    return fit_walk(&spent, labels)->act != FIT_REFUSE;
+    return fit_walk(&spent, labels) != taken;
 }
 
 /* [ENG-TDFA] U4d THE SPLIT IS DROPPED: forget this attempt whole and deny the
@@ -3794,6 +3799,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 return one_pass_over(&cx, &dmemo, this_run,
                                      !cx.may_hold && cx.job && cx.job->adfa.overflowed
                                      ? "match-here-limit" : rung->name);
+            if (fit_row_waits(&fs, labels, rung)) this_run->row_waits = true;
             switch (rung->act) {
             case FIT_TERM_NEXT: {
                 /* [ART-SIZE] A LADDER attempt's failure — for ANY reason: the
@@ -3838,7 +3844,6 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 /* Written before the late ladder below: a probe that follows
                  * ends the run on this refusal, not on its own. */
                 cause_say(emit_in, cx.cause);
-                if (fit_row_waits(&fs, labels)) this_run->row_waits = true;
                 const bool own = cx.job && (cx.job->fit.chosen != ENGM_VM || cx.job->vm_nodes_fit) &&
                                  (cx.size_ref.code || cx.size_ref.source);
                 /* K207 NOTHING THAT KEEPS THE DEFAULT FACTOR FITS, and no

@@ -1641,14 +1641,18 @@ static unsigned char esel_of(Ctx *cx, const EngineFit *fit)
      * happened to one compile". The two drops (the anchored machine, the
      * premultiplied table) answer an attempt whose machines were all built,
      * and the retry builds the same ones or fewer, so none overflows after
-     * them; after an overflow the engine is the VM and neither row applies. If
-     * both ever held, the walk would stamp whichever row fired LAST and the
+     * them. After an overflow selection answers the VM, so no anchored machine
+     * is built; a DFA artifact can still come of it, the empty one of a pattern
+     * whose prefilter shows that nothing matches, and `fit_premul_applies` asks
+     * `dfa_disabled` for it (K281). If both ever held, the walk would stamp whichever row fired LAST and the
      * other would be invisible in every stamp the artifact carries: a silent
      * loss from a closed value set, K35's own shape.
      * THE PREFILTER'S DROP IS NOT OF THEM (K278): `sel1-collapse` keeps a
-     * prefilter after an overflow, whose own text can be too large. Nothing is
-     * lost there: `_ENGINE_SEL` reads `size-cap-retry`, `_ENGINE_WHY` the
-     * overflow and `_VM_PREFILTER_WHY` the refused size.
+     * prefilter after an overflow, whose own text can be too large. There
+     * `_ENGINE_SEL` reads `size-cap-retry` and `_VM_PREFILTER_WHY` the refused
+     * size; `_ENGINE_WHY` names the overflow where the DFA was to be the engine,
+     * and where the VM was chosen for another reason (a capture group) it names
+     * that one and no stamp names the overflow (limits.md §8.4¶5a).
      *
      * A REFUSAL, NOT AN `abort()`: pcrec is a library and docs/spec/
      * match_api.md promises the compile path never aborts the caller, so

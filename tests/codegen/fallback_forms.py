@@ -4,20 +4,20 @@
 
 COMPILER is a trace build with BOTH emitted-byte limits lowered to 1000, so that the options (raise-only) can put a limit
 anywhere above. Each pattern is compiled by default and with -fno-prefilter, --engine=vm and --unroll=1, the limits out of
-the way; then, for the total bytes and for the code bytes, the default is compiled again with that limit SLACK above the
-smallest of the three. A default refused -- there, or with the limits out of the way -- while another form fits is a FAIL.
+the way (a pattern flagged 8 keeps --unroll=8 in every form, and --unroll=1 is not asked of it); then, for the total
+bytes and for the code bytes, the default is compiled again with that limit SLACK above the smallest of them. A default refused -- there, or with the limits out of the way -- while another form fits is a FAIL.
 ONE exception: the smallest form is --unroll=1 and the default's run did take `unroll-rescue` (limits.md §8a¶5: the
 compiler does not take a factor that declares less capacity, and the refusal is its answer).
-It sees the forms and patterns it is given, no others. FORMS_J sets the pool (default: the cores, at most 8); the five
+It sees the forms and patterns it is given, no others. FORMS_J sets the pool (default: the cores, at most 8); the named
 bug patterns are also run serially, and must come out as they did in the pool."""
 import os, re, sys, subprocess
 from multiprocessing import Pool
 
 ALT = ('-fno-prefilter', '--engine=vm', '--unroll=1')
 BIG, SLACK, SECONDS = 100000000, 400, 60
-NAMED = ('K177', 'K179', 'K207-5', 'K207-7', 'K278')
+NAMED = ('K177', 'K179', 'K207-5', 'K207-7', 'K278', 'K278-islands')
 # Floors (K35): the limits asked (120 when written) and the defaults refused with the limits out of the way that were
-# still asked of the three forms (3: patterns libpcre2 refuses too, so no form fits them).
+# still asked of the forms (3: patterns libpcre2 refuses too, so no form fits them).
 FLOOR, REFUSED_FLOOR = 115, 3
 
 def compile_(comp, pat, enc, fl, feat, opt=(), total=BIG, code=BIG):
@@ -25,6 +25,7 @@ def compile_(comp, pat, enc, fl, feat, opt=(), total=BIG, code=BIG):
     a = [comp, '--features', feat, '-p', 'rx', '--warn-emit-bytes=1', '--max-emit-bytes=%d' % total,
          '--max-emit-code-bytes=%d' % code]
     a += (['-i'] if 'i' in fl else []) + (['--ucp'] if 'u' in fl else []) + (['-e', 'utf8'] if enc != '-' else [])
+    a += ['--unroll=8'] if '8' in fl else []
     r = subprocess.run(a + list(opt) + ['-o', '-', '--pattern', pat], stdout=subprocess.DEVNULL,
                        stderr=subprocess.PIPE, timeout=SECONDS)
     if r.returncode < 0:
@@ -49,7 +50,7 @@ def one(job):
         def run(*opt, **lim):
             return compile_(comp, pat, enc, fl, feat, opt, **lim)
         dflt, rows, why = run()
-        fits = [(o, s) for o, s in ((o, run(o)[0]) for o in ALT) if s]
+        fits = [(o, s) for o, s in ((o, run(o)[0]) for o in ALT if o != '--unroll=1' or '8' not in fl) if s]
         if dflt is None:
             refused = 1
             if fits:

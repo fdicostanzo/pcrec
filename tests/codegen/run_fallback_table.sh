@@ -321,6 +321,21 @@ fstate seq-ovfpfd 8 'restart=1'
 fseq seq-ovfpfref trplain refused "$O_R"                                        "$W_OVFPFD" -e utf8 --size-cap=refuse
 # ... and where another position fits with its prefilter, that ships: the drop is never reached
 fseq seq-ovfpfpos trplain ok 'sel1-collapse@overflow > unroll-rescue@size > refuse@size > sel1-collapse@overflow' '(\p{L}{1,160}) \p{Lu}' -e utf8
+# r421 F1: there the islands are dropped while `drop-prefilter` waits, and the program without them (1,029 copies of 20
+# words) has too many VM nodes, which no waiting row answers. The wait is noted where it began, so the second round runs
+# and ships with the islands. Shipped limits: only the caller's own three options.
+W_ISLWAIT='(?:(?:(?:(?:(?:eszycidpyop|eszyciumzgd|eszycipamnt|eszyciyyawo|eszyciixzhs|eszycidkaaa|eszyciuramv|eszycignxaq|eszycihyopr|eszycihlhvh|eszyciyojan|eszycirudfu|eszycixjdxk|eszycixwqnq|eszycivgjjs|eszycipqmsb|eszyciphxzm|eszycinvflr|eszyciwyvxl|eszycicovqd)\d){7}){7}){7}){3}\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}'
+O_I='sel1-collapse@overflow > drop-islands@size > unroll-rescue@size'
+fseq seq-islwait  trplain ok "$O_I > $O_I > $O_I > sel1-collapse@overflow > drop-prefilter@size" "$W_ISLWAIT" -e utf8 \
+     --unroll=8 --max-emit-code-bytes=11000000 --max-emit-bytes=11000000
+grep -q '^#define RX_VM_ALT_ISLANDS 1029$' "$WORK/seq-islwait.c" && ok "seq-islwait ships with its 1,029 islands" \
+    || bad "seq-islwait: the artifact does not have its 1,029 islands"
+# K281: a pattern that can never match is a DFA artifact even after an overflow, with no table to drop. 25,000 letters in
+# a class put its text over the code limit: a size refusal, where `drop-premul` used to end in an internal error.
+W_NEVER="$W_OVFPFD(?!a)a"
+X25K="$(printf '%25000s' '' | tr ' ' x)"
+fseq seq-never    trlowsize ok 'sel1-collapse@overflow'                         "$W_NEVER" -e utf8
+fseq seq-neverbig trlowsize refused "$O_R > $O_R > $O_R"                        "$W_NEVER[$X25K]" -e utf8
 # T1 rows 6-9 (the size-cap ladder), arrival label `size`
 # RE-AIMED 2026-11-06 (lane altfix, the 303 triage): [RUN-POS-SET] stage 1
 # shrank `(\p{Xwd})`'s tables under the cap (933,498 B), so the hybrid-drop
