@@ -13,9 +13,9 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - site_census.py — C17 rule 2: `find_callers` attribution of `mf_define`/`mf_emit` calls.
 - run_site_manifest.sh — entry point, `make test-memfn-manifest`.
 - arch_blind_check.py / run_arch_blind.sh / c4_allowlist.tsv — C4, the architecture-vocabulary detector (`make test-memfn-arch`).
-- run_class_population.sh — the options.def rows vs tests/axes/memfn_arm.py MEMFN_CLASS keys, no compile, then the D252 check (`make test-memfn-rows`; sabotages S5845, S5999).
-- compiler_agnostic_check.py — the D252 check (R-67 U1): no kit table, option, probe or environment read names a compiler, emitted compiler conditions only in listed form writers, sizes read the whole text; four in-script controls.
-- walkloop_mixed.rxt — R-67's mixed-set answer pins (RECHECK-1): classes whose loop stop is a compare chain, subjects at bytes 0 and 255.
+- run_class_population.sh — options.def rows vs MEMFN_CLASS keys, then the D252 check (`make test-memfn-rows`).
+- compiler_agnostic_check.py — the D252 check (R-67): the output does not depend on the compiler.
+- walkloop_mixed.rxt — R-67's mixed-set answer pins (RECHECK-1).
 - c4_populations/ — C4's committed compiler populations (macro dumps per flag set).
 - form_checks.py / run_form_checks.sh / c12_ceilings.tsv — C12, C13, C14 (`make test-memfn-forms`).
 - run_handoff_reach.sh — the VM routes' handoff reach floors, and the kept gates' cost (`make test-memfn-reach`).
@@ -53,6 +53,6 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - run_rank.sh / rank_check.py — the position-ranking claim (inverted since D172).
 - run_d3floor.sh / d3_floor.py / d3_floor.tsv / d3_census.tsv — D3 floor gate (`make test-memfn-d3floor`).
 - span_seed.rxt / gen_span_seed.py / span_pins.py / span_ksource.py / span_vector_identity.py / g1_span_vector.py — SPAN-SEED (span_seed.rxt is GENERATED); span_vector_identity.py is the wrap identity gate per form (`--form span-vector|walk-vector`).
-- wrap_shape_check.py — the wrap identity check's make-tier arm (R-64 U2', R-67 U1): default vs deny of each wrapping form (the walk macro, the loop macro) in its declared shape, same binary, via run_simd_floor.sh.
+- wrap_shape_check.py — the wrap identity check's make-tier arm (R-64 U2', R-67): default vs deny of each wrapping form in its declared shape, same binary, via run_simd_floor.sh.
 - timing/ — R-64 U2''s census tools, opt-in, never run by `make` (its own CLAUDE.md): the two proofs (tokens, machine code with the FUNC control) and the x86 box job `300-kit-u2pcensus`.
 - DIRECTORY WALKS ARE EXACT-PINNED (D209 item 4; lane kitpins, docs/dev/lanes/kitpins_report.md): every check here (and memfn/tests/run_g2_{win,pres}.sh) that walks memfn/src, src/, memfn/data, measure_store or pins/ reads its count BY NAME from tests/lib/populations.tsv (kit_src_c/_ch/_chdef, kit_files_c16, genenc_ch, srccli_files, kit_cards/_sets, measure_sets, *_target, c4_pop_*): adding or deleting a kit source = a row edit in the same change.

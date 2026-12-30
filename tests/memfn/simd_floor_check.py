@@ -675,15 +675,35 @@ def always_inline_sel(ton):
             if m.group('callee') == m.group('fn') and 'always_inline' in (m.group('attr') or '')}
 
 
+MACRO_DEF = re.compile(r'^#\s*define\s+([A-Za-z_]\w*)\(')
+
+
 def callers_of(ton, fn):
     """The functions whose bodies call `fn`, read from the text: each line
-    belongs to the nearest column-0 definition line above it."""
-    # a function-like macro whose definition calls fn (the walk's redefinition, R-64 U3)
-    # makes each function that USES the macro a caller: its expansion is in that body
-    macros = re.findall(r'^#define (\w+)\(.*\b%s\(' % re.escape(fn), ton, re.M)
-    call = re.compile(r'\b(?:%s)\(' % '|'.join(re.escape(n) for n in [fn] + macros))
+    belongs to the nearest column-0 definition line above it. A preprocessor
+    line belongs to no function (R-67 U1, lane r67u1: the loop and test
+    macros `#define <UP>_MF<h>_WT(..)`/`_WL(..)` stand at file scope after a
+    function and their bodies name the span helper): a call in a function-like
+    macro's body counts for every function that names that macro, through
+    macros naming macros (WL's arms name WT), which is where the expansion
+    puts it."""
+    lines = ton.split('\n')
+    bodies = {}
+    for ln in lines:
+        m = MACRO_DEF.match(ln)
+        if m:
+            bodies.setdefault(m.group(1), []).append(ln[m.end():])
+    reach = {fn}
+    grew = True
+    while grew:
+        grew = False
+        for name, bs in bodies.items():
+            if name not in reach and any(re.search(r'\b%s\(' % re.escape(r), b) for r in reach for b in bs):
+                reach.add(name)
+                grew = True
+    call = re.compile(r'\b(?:%s)\(' % '|'.join(re.escape(r) for r in sorted(reach)))
     out, cur = set(), None
-    for ln in ton.split('\n'):
+    for ln in lines:
         if ln.startswith('#'):
             continue
         m = DEF_LINE.match(ln)

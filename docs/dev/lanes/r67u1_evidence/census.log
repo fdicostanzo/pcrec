@@ -1,0 +1,23 @@
+rows 606: {'compared': 365, 'null': 241}
+nulls (NEW == OLD, no loop macro): 241; anchor OLD == BASE: 606 of 606
+tok_arm {'eq': 365}
+tok_x86 {'eq': 365}
+tok_gcc {'diff': 365}
+mc_arm2 {'eq': 365}
+mc_arm3 {'eq': 365}
+mc_x862 {'eq': 365}
+mc_x863 {'eq': 365}
+mc_gcc2 {'moved': 365}
+mc_gcc3 {'moved': 365}
+fold_gcc2 {'ok': 365}
+fold_gcc3 {'ok': 365}
+class {'chain': 274, 'bit': 91}; band {2: 186, 4: 71, 1: 30, 3: 78}; d {0: 356, 2: 2, 1: 7}
+answers: five arms equal at six guard modes with the floor: 365 of 365; matches a row least 4 median 8895
+planted subjects: {'gen': 213, 'nogen': 112, 'utf8': 40}
+forced arms took the other loop: {(True, True): 365}; condition-line edits a row: {1: 365}
+gcc warnings NEW {} OLD {}
+bytes added: median 655 least 614 worst 724 over 365
+plant p92: rows 365 caught 365 (by mode {'end': 365, 'poison 65': 13, 'poison 97': 20, 'poison 0': 1, 'poison 255': 2, 'start': 1}); NOT caught []
+plant p93: rows 9 caught 9 (by mode {'end': 9, 'poison 0': 9, 'poison 255': 9, 'poison 65': 9, 'poison 97': 9, 'start': 9}); NOT caught []
+plant p94: rows 91 caught 91 (by mode {'end': 91, 'poison 0': 91, 'poison 255': 91, 'poison 65': 91, 'poison 97': 91, 'start': 91}); NOT caught []
+R67CENSUS PASS rows=606 compared=365 nulls=241 stops=0 findings=0 floor=365

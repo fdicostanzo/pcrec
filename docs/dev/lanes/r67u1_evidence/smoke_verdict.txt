@@ -1,0 +1,16 @@
+R67TIME TIMES N=fefe435e8b416adf573503558f105afb09cf0449 O=a8c7020f0297febfa14ddb05998ed4dd76b8b560 texts=6 manifest-sha256=22d4f50e0b95f03ac7d2ea33a3cf345736e4269340219b9f7d9040e2ff73dac3
+census findings (to main; none changes the list): 0
+== c: 1 patterns, 9 cells, null 95th percentile 0.9 %
+  cells per text prose 1 log 1 source 1 records 1 none 1 late 1 dense 1 near 1 freq 1
+  N/O prose 0.709 log 0.688 source 0.722 records 0.744 none 0.700 late 0.697 dense 1.094 near 0.771 freq 0.914 | natural 0.715 | over 1.10: natural 0.0 %, made 0.0 % | marks NO yes yes
+  mean cycles for 4 KB, O to N (O2): prose 3451 to 2445 (3469) log 2896 to 1993 (2904) source 3600 to 2600 (3633) records 3305 to 2459 (3301) none 2721 to 1905 (2723) late 2717 to 1895 (2715) dense 3529 to 3859 (3516) near 5853 to 4513 (5865) freq 19266 to 17617 (19219)
+  short calls: median -8.0 cycles a call
+  undecided cells (the null pair apart by more than 3 %): 0 of 9
+== table: 1 patterns, 9 cells, null 95th percentile 0.9 %
+  cells per text prose 1 log 1 source 1 records 1 none 1 late 1 dense 1 near 1 freq 1
+  N/O prose 1.003 log 0.995 source 1.001 records 0.997 none 1.000 late 1.003 dense 1.000 near 0.998 freq 0.998 | natural 0.999 | over 1.10: natural 0.0 %, made 0.0 % | marks NO NO yes
+  mean cycles for 4 KB, O to N (O2): prose 8094 to 8117 (8164) log 3094 to 3078 (3086) source 8930 to 8941 (8965) records 4945 to 4930 (4945) none 1370 to 1370 (1381) late 1376 to 1380 (1380) dense 2908 to 2908 (2928) near 9338 to 9319 (9276) freq 18484 to 18453 (18516)
+  short calls: median +0.1 cycles a call
+  undecided cells (the null pair apart by more than 3 %): 0 of 9
+the table and five strata are reported only (their text should not move)
+VERDICT c=FAILS

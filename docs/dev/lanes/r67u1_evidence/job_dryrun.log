@@ -1,0 +1,8 @@
+would make worktrees /var/tmp/pcrec-claude/scratch/r67u1/job2/wt/r67time-O at a8c7020f0297febfa14ddb05998ed4dd76b8b560 and /var/tmp/pcrec-claude/scratch/r67u1/job2/wt/r67time-N at fefe435e8b416adf573503558f105afb09cf0449 (detached), build O, O2, trace-O, N, then in /var/tmp/pcrec-claude/scratch/r67u1/job/run2:
+  bundle 190 rows (R67T_ROWS cuts it); census; ptime: 4 placements x 16 rounds x 3 arms (O N O2) on core 6; verdict3; selftest: verdict selftest 9 of 9; merge base now: a8c7020f0
+boxqueue: not-before 2026-12-31T01:00
+boxqueue: cap 3600
+boxqueue: patience none
+boxqueue: est 1200
+boxqueue: idle-ok
+boxqueue: expect verdict=1 lines=^VERDICT 
