@@ -1,0 +1,5 @@
+box	compiler	level	target	id	src	cls	shape	band	form	d	token	code_moved	y_moved	vec_off	vec_y	vec_on	size_off	size_y	size_on
+Darwin-arm64	clang-21.0.0-x86_64	O2	x86-64	u0001	new	eq3	one	3	cmp	0	walk-vector@w16	y	n	n:0	n:0	y:30	1497	1497	2617
+Darwin-arm64	clang-21.0.0-x86_64	O2	x86-64	u0391	named	named	-	2	cmp	2	walk-vector@w16	y	n	n:0	n:0	y:6	2473	2473	2521
+Darwin-arm64	clang-21.0.0-x86_64	O2	x86-64-v3	u0001	new	eq3	one	3	cmp	0	walk-vector@w32+w16	y	y	n:0	n:0	y:48	1497	1497	2969
+Darwin-arm64	clang-21.0.0-x86_64	O2	x86-64-v3	u0391	named	named	-	2	cmp	2	walk-vector@w32+w16	y	y	n:0	n:0	y:16	2473	2473	2745

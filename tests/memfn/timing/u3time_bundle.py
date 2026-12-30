@@ -1,14 +1,19 @@
 """u3time: makes the bundle the census and the timing read (u3time_rule.md "Programs", "Texts").
   PCREC=build/pcrec TARGETS="x86-64 x86-64-v3" CC=gcc J=16 python3 -I -B u3time_bundle.py POP.tsv OUT [--no-texts] [--no-bench]
-OUT/o/<id>.c        OFF: the default artifact (-fno-memfn-simd), today's inline walk; OFF2 is the same file built again
+OUT/o/<id>.c        OFF: the default artifact (-fno-memfn-simd), today's inline walk (REPORTED)
+OUT/y-<T>/<id>.c    THE YARDSTICK at T, JUDGED (review r424 MEASURE-2, ruled R-7): -fmemfn-simd=T with every walk level denied,
+                    today's loop as -fmemfn-simd=T ships it, the file's target pragma held constant; Y2 is the same file built again
 OUT/n-<T>/<id>.c    ON at target T: the same argv plus -fmemfn-simd=T
-OUT/f/<id>.c        FUNC: OFF plus §0.5 (b) with no level rendered (u2p_census.func_text: the function, its floor, the pair)
+OUT/f/<id>.c        FUNC: OFF plus §0.5 (b) with no level rendered (u2p_census.func_text: the function, its floor, the pair), with
+                    OFF's header beside it (r424 MEASURE-1: the text includes "<id>.h")
 OUT/rows.tsv        every row: the population's columns, then tok_<T> per target (ON's MEMFN_FORMS value, `-` if refused)
 OUT/t/              the natural texts (prose, log, source, records) and short15, short63, short255, from 986adde73
 OUT/b/<id>/         the made texts of a row (none, dense, near, alt, gap8, gap24, gap100), from OFF's walk and the COVERSET
 OUT/texts.tsv       id, the texts of each row some target's ON names a walk token for
+It prints, per text, how many texted rows have it and how many miss it (a text a pattern cannot have is missing, counted:
+r424 MEASURE-5), and ends `u3time_bundle COMPLETE ..`; a yardstick that names a walk token ends it 1.
 Every arm file has the same basename in its own directory (emit_sweep's -o trap). `--no-texts` writes the C only."""
-import ctypes, os, random, re, subprocess, sys
+import ctypes, os, random, re, shutil, subprocess, sys
 from multiprocessing import Pool
 E = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(E + '/../../..'); sys.path.insert(0, E)
 import u2time_lib as L
@@ -18,9 +23,13 @@ TG = os.environ.get('TARGETS', 'x86-64 x86-64-v3').split()
 POP, OUT = sys.argv[1], sys.argv[2]; TEXTS = '--no-texts' not in sys.argv; BENCH = '--no-bench' not in sys.argv
 TMP = OUT + '/tmp'; BASE = '986adde73'
 NAT = ('prose', 'log', 'source', 'records'); SHORT = ('short15', 'short63', 'short255')
+MADE = ('none', 'dense', 'near', 'alt', 'gap8', 'gap24', 'gap100')   # made() writes these where a row can have them
 BAN = re.compile(rb'frank|dicostanzo|claude|pcrec@|/home/|/Users/|[\w.]+@[\w.]+\.\w+|192\.168|100\.69|duxevents', re.I)
 FORMS = re.compile(r'#define \w+_MEMFN_FORMS "([^"]*)"')
 WTOK = re.compile(r'walk-vector@([a-z0-9+]+)')
+# the walk's level denies, all three at every target (a deny of a level T does not admit is inert): the yardstick keeps the
+# walk macro (U2's `walk-vector`) and every other form T renders, and loses only the walk's level rows
+YDENY = '--memfn=no-walk-vector-w32,no-walk-vector-w16,no-walk-vector-q16'
 
 
 def natural():
@@ -112,8 +121,15 @@ def one(row):
     i = row['id']; pat = L.unesc(row['pattern_esc']); o = f'{OUT}/o/{i}.c'
     if L.compile_c(P, row['args'], pat, o)[0]:
         return dict(row, **{'tok_' + t: '-' for t in TG}), None
-    src = open(o, encoding='latin-1').read(); toks = {}
+    src = open(o, encoding='latin-1').read(); toks = {}; ybad = []
     for t in TG:
+        y = f'{OUT}/y-{t}/{i}.c'
+        if L.compile_c(P, row['args'], pat, y, ['-fmemfn-simd=' + t, YDENY])[0]:
+            ybad.append(t + ':refused')
+        else:
+            m = FORMS.search(open(y, encoding='latin-1').read())
+            if not m or WTOK.search(m.group(1)):
+                ybad.append(t + ':walk-token')
         n = f'{OUT}/n-{t}/{i}.c'
         if L.compile_c(P, row['args'], pat, n, ['-fmemfn-simd=' + t])[0]:
             toks[t] = '-'; continue
@@ -122,18 +138,20 @@ def one(row):
     ft = U2P.func_text(src)
     if ft is not None:
         open(f'{OUT}/f/{i}.c', 'w', encoding='latin-1').write(ft)
+        if os.path.exists(o[:-2] + '.h'):
+            shutil.copyfile(o[:-2] + '.h', f'{OUT}/f/{i}.h')
     if row['src'] == 'bench':
         w = L.walk(src)
         row = dict(row, band=L.band(w['cmps']) if w else '?', form=w['form'] if w else '-', d=str(w['d']) if w else '-',
                    walks=str(w['n']) if w else '0')
-    row = dict(row, **{'tok_' + t: toks[t] for t in TG})
+    row = dict(row, **{'tok_' + t: toks[t] for t in TG}, ybad=' '.join(ybad))
     if not TEXTS or ft is None or not any(v.startswith('walk-vector@') for v in toks.values()):
         return row, None
     return row, ' '.join(['t/' + x for x in NAT + SHORT] + made(row, pat, src))
 
 
 def main():
-    for x in ['t', 'o', 'f', 'b', 'tmp'] + ['n-' + t for t in TG]:
+    for x in ['t', 'o', 'f', 'b', 'tmp'] + ['n-' + t for t in TG] + ['y-' + t for t in TG]:
         os.makedirs(f'{OUT}/{x}', exist_ok=True)
     R = L.read_pop(POP)
     broot, B = L.bench_rows(ROOT) if BENCH else ('(not read: --no-bench)', [])
@@ -160,7 +178,15 @@ def main():
         for r, _ in X:
             c[r['tok_' + t]] = c.get(r['tok_' + t], 0) + 1
         print('u3time_bundle target %s: %s' % (t, ' '.join('%s %d' % kv for kv in sorted(c.items()))))
-    print('u3time_bundle COMPLETE rows %d texted %d' % (len(X), sum(1 for _, t in X if t)))
+    tx = [t.split() for _, t in X if t]; names = sorted(set(NAT + SHORT + MADE) | {n.split('/')[-1] for ts in tx for n in ts})
+    for n in names:
+        h = sum(1 for ts in tx if any(x.split('/')[-1] == n for x in ts))
+        print('u3time_bundle text %-9s rows %d missing %d' % (n, h, len(tx) - h))
+    yb = [(r['id'], r['ybad']) for r, _ in X if r.get('ybad')]
+    for i, w in yb[:10]:
+        print('u3time_bundle YARDSTICK BAD %s %s' % (i, w))
+    print('u3time_bundle COMPLETE rows %d texted %d yardstick_bad %d' % (len(X), len(tx), len(yb)))
+    sys.exit(1 if yb else 0)
 
 
 if __name__ == '__main__':

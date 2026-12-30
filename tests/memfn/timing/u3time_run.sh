@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# u3time: times OFF (today's inline walk, the default), ON (the walk's vector level at a target), FUNC (the function with no
-# level body: reported, never judged) and OFF2 (OFF built again, the null) on every censused machine-code mover, per compiler,
-# -O level and target (u3time_rule.md "One figure and the null").
+# u3time: times OFF (today's inline walk, the default: reported), Y (THE YARDSTICK, -fmemfn-simd=T with the walk's levels
+# denied: judged, r424 MEASURE-2), ON (the walk's vector level at a target), FUNC (the function with no level body: reported,
+# never judged) and Y2 (Y built again, the null) on every censused machine-code mover, per compiler, -O level and target
+# (u3time_rule.md "One figure and the null").
 #   bash u3time_run.sh BUNDLE CENSUS.tsv OUTDIR      env: ROUNDS (35) REPS (5) MIN_NS (1000000) CPU (6) PERF (unset; 1 = counters)
-# u2time's loop (lane/memfn-r64u2 u2time_run.sh) with four arms: each round a new process per (program, pattern), the median of
-# REPS samples of at least MIN_NS, the first program rotating (O N F P / N F P O / F P O N / P O N F), taskset where it exists.
-# The programs are the census's own objects (BUNDLE/so/<compiler>-O<l>-<T>/{O,N,F,P}/<id>.so), so what is timed is what
-# was censused. Writes OUTDIR/result.tsv: box, cell (<compiler>-O<l>-<T>), round, id, arm, then the driver's line.
-# Last line: u3time_run COMPLETE programs N bad B
+# u2time's loop (lane/memfn-r64u2 u2time_run.sh) with five arms: each round a new process per (program, pattern), the median
+# of REPS samples of at least MIN_NS, the first program rotating (O Y N F P, then each of its five rotations), taskset where it
+# exists. The programs are the census's own objects (BUNDLE/so/<compiler>-O<l>-<T>/{O,Y,N,F,P}/<id>.so), so what is timed is
+# what was censused. Writes OUTDIR/result.tsv: box, cell (<compiler>-O<l>-<T>), round, id, arm, then the driver's line.
+# Last line: u3time_run COMPLETE programs N bad B. A BAD program is listed and the run goes on (rc 1 at the end): its missing
+# lines are ana's to read as an incomplete run, VOID with its reason (r424 MEASURE-5), never a run with no verdict line.
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"; B="${1:?usage: u3time_run.sh BUNDLE CENSUS OUTDIR}"; C="${2:?census}"; O="${3:?outdir}"
 mkdir -p "$O" || exit 1; O="$(cd "$O" && pwd)"
@@ -26,7 +28,7 @@ for cell in $CELLS; do
 done
 : > "$RES"; : > "$O/bad.txt"; r=0
 while [ "$r" -lt "$R" ]; do
-  case $((r % 4)) in 0) A="O N F P" ;; 1) A="N F P O" ;; 2) A="F P O N" ;; 3) A="P O N F" ;; esac
+  case $((r % 5)) in 0) A="O Y N F P" ;; 1) A="Y N F P O" ;; 2) A="N F P O Y" ;; 3) A="F P O Y N" ;; 4) A="P O Y N F" ;; esac
   for cell in $CELLS; do
     cc="${cell%%~*}"; rest="${cell#*~}"; lev="${rest%%~*}"; tg="${rest#*~}"; name="$cc-$lev-$tg"; D="$B/so/$name"
     awk -F'\t' -v c="$cc" -v l="$lev" -v t="$tg" '$1==c && $2==l && $3==t {print $4}' "$O/movers.tsv" | while read -r id; do
@@ -41,6 +43,6 @@ while [ "$r" -lt "$R" ]; do
   r=$((r+1)); n="$(wc -l < "$RES" | tr -d ' ')"
   echo "round $r of $R, result lines $n, $(date +%H:%M:%S), $(uptime | sed 's/.*load/load/')"
 done
-progs=$(( $(wc -l < "$O/movers.tsv") * 4 * R )); bad=$(wc -l < "$O/bad.txt" | tr -d ' ')
+progs=$(( $(wc -l < "$O/movers.tsv") * 5 * R )); bad=$(wc -l < "$O/bad.txt" | tr -d ' ')
 echo "u3time_run COMPLETE programs $progs bad $bad"
 [ "$bad" -eq 0 ]

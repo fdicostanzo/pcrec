@@ -1,0 +1,25 @@
+fast ok
+worst ok
+pooled ok
+short ok
+wrong ok
+noisy ok
+missing ok
+bench ok
+empty ok
+missing-text ok
+missing-mover ok
+slower list ok
+bench group reported ok
++w16 rung reported ok
+q16 judge ok
+q16 report ok
+mode printed ok
+reported-only cell ok
+conjoin KEEP+- ok
+conjoin VOID+KEEP ok
+conjoin DELETE+VOID ok
+conjoin -+- ok
+conjoin NONE+- ok
+conjoin KEEP+NONE ok
+u3time_ana selftest 24 of 24

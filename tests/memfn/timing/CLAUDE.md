@@ -11,9 +11,10 @@ U3 (the walk's vector level rows, rev 4.1 §7.2): the KEEP/DELETE timing by docs
 
 - u3time_pop.py — writes u3time_pop.tsv: new patterns per stop-set class and window shape, kept where OFF's walk tests the class's set, plus u2time's 9 `named` rows.
 - u3time_pop.tsv — the committed population, 391 rows (382 new, 9 named).
-- u3time_bundle.py — OFF / ON-at-T / FUNC C per row, the tokens, the natural, made and short-call texts.
-- u3time_census.py — the timed objects (O N F P at equal-length paths), OFF vs ON machine code, the vectorized column.
+- u3time_bundle.py — OFF / Y (the yardstick, deny-at-T) / ON-at-T / FUNC C per row (FUNC with OFF's header), the tokens, the natural, made and short-call texts, per-text counts.
+- u3time_census.py — the timed objects (O Y N F P at equal-length paths), Y vs ON (movers) and OFF vs Y machine code, the vectorized and size columns; a CC may carry arguments (`clang -target ..`).
 - u3time_drv.c — u2time's driver with the three short-call texts (short15, short63, short255).
-- u3time_run.sh — the four-arm timing loop (35 rounds, rotating).
-- u3time_ana.py — the rule carried out per level row; `--selftest`.
-- u3time_job.sh — the box-queue job `300-kit-u3time` (x86 per target, or `U3T_BOX=mac`); `--dry-run` refuses a DRAFT rule.
+- u3time_run.sh — the five-arm timing loop (35 rounds, rotating); a BAD program is listed, the run goes on.
+- u3time_ana.py — the rule carried out per level row (U3T_Q16=judge|report); `--conjoin` the windows' lines; `--selftest`.
+- u3time_job.sh — the box-queue job `300-kit-u3time` (x86 per target, or `U3T_BOX=mac`); `--dry-run` refuses a DRAFT rule; `--smoke` the job end to end on 2 rows of this checkout.
+- run_u3time_smoke.sh — the job's standing selftest: `u3time_job.sh --smoke` bounded by `$TIMEOUT_BIN` (K37); opt-in, its last line the smoke's VERDICT line (review r424, R-7).
