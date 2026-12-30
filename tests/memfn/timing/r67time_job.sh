@@ -18,7 +18,9 @@
 #   6. verdict3.py (--selftest first)                                                                      -> verdict.txt
 # R-8 (main, 2026-12-30): (1) the job prints and records the commit it times and the sha256 of every generated text it times
 #   (manifest.txt, its hash on the `R67TIME TIMES` line, in the log and verdict.txt): a later fix that moves a timed text VOIDs
-#   the verdict; (3) not before 01:00 (`boxqueue: not-before`, the next 01:00 unless R67T_NOT_BEFORE says another), and the rule's
+#   the verdict; (3) not before 01:00 (`boxqueue: not-before`): R-16 (2026-12-30): a FIXED instant, `--not-before YYYY-MM-DDTHH:MM`
+#   or R67T_NOT_BEFORE, REQUIRED by --dry-run, never computed from the clock (the old "next 01:00" slid to the next night when
+#   the dry run came after midnight); `--nb-ready` says whether it has passed (selftest: r67time_nb_selftest.sh); and the rule's
 #   equal-matches check is inside the run (verdict3.py: different matches between arms is `VERDICT FAILS both`).
 # OUTPUT: $PCREC_TMPDIR/scratch/r67time/run-<N_SHA9>/ : manifest.txt, findings.txt, times.out, verdict.txt, logs. The job's LAST LINE is
 #   verdict3's: `VERDICT c=HOLDS|FAILS|VOID` (or `VERDICT FAILS both ..`, `VERDICT VOID ..`); all end 0 (verdicts, not failures);
@@ -44,8 +46,14 @@ EST=1200 CAP=3600
 E=docs/dev/lanes/r67list_evidence
 gh() { git -C "$M" show "$RULE_SHA:$1"; }
 blob() { git -C "$M" rev-parse "$TOOLS_SHA:tests/memfn/timing/$1"; }
+NB=${R67T_NOT_BEFORE:-}; _a=("$@"); for ((_i=0; _i<${#_a[@]}; _i++)); do [ "${_a[_i]}" = --not-before ] && NB=${_a[_i+1]:-}; done
+nb_ok() { [[ "$1" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$ ]]; }
+nb_need() { nb_ok "$NB" || { echo "r67time_job: --not-before YYYY-MM-DDTHH:MM (or R67T_NOT_BEFORE) is required, a fixed instant; got '${NB}'" >&2; exit 2; }; }
 case "${1:-}" in
+  --nb-ready) nb_need; [[ ! "$NB" > "$(date '+%Y-%m-%dT%H:%M')" ]] && { echo "ready: $NB has passed"; exit 0; }; echo "not yet: $NB"; exit 1 ;;
+  --nb-line) nb_need; echo "boxqueue: not-before $NB"; exit 0 ;;
   --dry-run)
+    nb_need
     for c in $RULE_SHA $TOOLS_SHA $N_SHA $O_SHA; do git -C "$M" cat-file -e "$c^{commit}" 2>/dev/null || { echo "no commit $c in $M: git -C $M fetch origin first" >&2; exit 1; }; done
     git -C "$M" merge-base --is-ancestor "$O_SHA" "$N_SHA" || { echo "O_SHA is not an ancestor of N_SHA" >&2; exit 1; }
     git -C "$M" cat-file -e "$PTIME_BLOB^{blob}" 2>/dev/null || { echo "no ptime.py blob $PTIME_BLOB: fetch origin main" >&2; exit 1; }
@@ -66,8 +74,7 @@ case "${1:-}" in
     bash -n "$HERE/r67time_job.sh" || exit 1
     echo "would make worktrees $WTR/r67time-O at $O_SHA and $WTR/r67time-N at $N_SHA (detached), build O, O2, trace-O, N, then in $OUT:"
     echo "  bundle 190 rows (R67T_ROWS cuts it); census; ptime: 4 placements x 16 rounds x 3 arms (O N O2) on core $CPU; verdict3; selftest: $(tail -1 "$d/selftest.txt"); merge base now: $(git -C "$M" merge-base "$N_SHA" origin/main 2>/dev/null | cut -c1-9)"
-    if [ "$(date +%H)" = 00 ]; then nb=$(date '+%Y-%m-%dT01:00'); else nb=$(date -v+1d '+%Y-%m-%dT01:00' 2>/dev/null || date -d tomorrow '+%Y-%m-%dT01:00'); fi
-    echo "boxqueue: not-before ${R67T_NOT_BEFORE:-$nb}"   # R-8 (3): the next 01:00
+    echo "boxqueue: not-before $NB"   # R-8 (3), R-16: a fixed instant
     echo "boxqueue: cap $CAP"; echo "boxqueue: patience none"; echo "boxqueue: est $EST"; echo "boxqueue: idle-ok"
     echo "boxqueue: expect verdict=1 lines=^VERDICT "
     exit 0 ;;

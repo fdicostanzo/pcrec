@@ -248,3 +248,7 @@ History (long narrative moved verbatim, not auto-injected): `docs/dev/history/cl
 - libc_census.py (C11): the ON arm is `-fmemfn-simd=armv8-a` on an arm64 host, the bare `-fmemfn-simd` (the host's default list) otherwise, as before N2; `MOVERS_FLOOR` per family.
 - run_targets.sh part 4: an arm64 host runs the armv8-a consumer cells (own floor `ARM_CONSUMER_CELLS`); the x86 cells are SKIPPED and counted there.
 - span_vector_identity.py: the level block shape per family (amd64 block_span.md §4.1, arm64 neon_v.md §3.3); layer `a64` (armv8-a); `--ref-deny` runs the reference under the span-vector deny.
+
+
+## Directory walks are exact-pinned (moved from CLAUDE.md, r67pins 2026-12-30)
+- DIRECTORY WALKS ARE EXACT-PINNED (D209 item 4; lane kitpins, docs/dev/lanes/kitpins_report.md): every check here (and memfn/tests/run_g2_{win,pres}.sh) that walks memfn/src, src/, memfn/data, measure_store or pins/ reads its count BY NAME from tests/lib/populations.tsv (kit_src_c/_ch/_chdef, kit_files_c16, genenc_ch, srccli_files, kit_cards/_sets, measure_sets, *_target, c4_pop_*): adding or deleting a kit source = a row edit in the same change.
