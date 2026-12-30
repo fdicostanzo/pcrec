@@ -1,0 +1,25 @@
+rows 3: {'compared': 3}
+nulls (NEW == OLD, no loop macro): 0; anchor OLD == BASE: 3 of 3
+tok_arm {'eq': 3}
+tok_x86 {'eq': 3}
+tok_gcc {'diff': 3}
+mc_arm2 {'eq': 3}
+mc_arm3 {'eq': 3}
+mc_x862 {'eq': 3}
+mc_x863 {'eq': 3}
+mc_gcc2 {'moved': 3}
+mc_gcc3 {'moved': 3}
+fold_gcc2 {'ok': 3}
+fold_gcc3 {'ok': 3}
+class {'chain': 3}; band {1: 2, 2: 1}; d {0: 3}
+answers: five arms equal at six guard modes with the floor: 1 of 3; matches a row least 0 median 0
+planted subjects: {'gen': 3}
+forced arms took the other loop: {(True, True): 3}; condition-line edits a row: {1: 3}
+gcc warnings NEW {} OLD {}
+bytes added: median 676 least 676 worst 696 over 3
+plant p92: rows 3 caught 3 (by mode {'end': 3, 'poison 255': 2, 'poison 65': 2, 'poison 97': 2}); NOT caught []
+plant p93: rows 0 caught 0 (by mode {}); NOT caught []
+plant p94: rows 0 caught 0 (by mode {}); NOT caught []
+STOP g0026: FLOOR: today's arm finds no match over the subjects (a vacuous witness)
+STOP g0040: FLOOR: today's arm finds no match over the subjects (a vacuous witness)
+R67CENSUS STOP rows=3 compared=3 nulls=0 stops=2 findings=0 floor=0

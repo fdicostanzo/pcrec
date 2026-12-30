@@ -1,0 +1,5 @@
+wrap shape walk-loop byte: compiled=137 movers=2 floor=0 (every 50: a sample, no floor; the witnesses carry the reach)
+wrap shape walk-loop utf8: compiled=137 movers=0 floor=0 (every 50: a sample, no floor; the witnesses carry the reach)
+wrap shape witnesses: 32 cells (6 witnesses + 2 nulls x 4 targets)
+checks passed: 34
+checks failed: 0

@@ -1,0 +1,20 @@
+== r67time step inputs 15:58:56
+rows to time: 2 of 190
+== r67time step worktrees 15:58:56
+== r67time step build 15:59:01
+== r67time step bundle 15:59:38
+r67time_prep natural texts: 5, hashes equal texts3.sha256
+r67time_bundle COMPLETE rows 2 refused 0 made texts 10 (dense 2 freq.set 2 late 2 near 2 none 2)
+== r67time step manifest 15:59:42
+R67TIME TIMES N=40810e1a3f84ad238750540baf6e0ff2a05d038a O=a8c7020f0297febfa14ddb05998ed4dd76b8b560 texts=6 manifest-sha256=f8c4c0c42f99a488d0f0c46ee8bccb2af401f6c41b31a17addf406418cdea962
+== r67time step placements 15:59:42
+== r67time step census 15:59:43
+r67time_census COMPLETE rows 2 findings 0 rows with one
+findings: 0 lines in /var/tmp/pcrec-claude/scratch/r67loop1/job/run/findings.txt
+== r67time step timing 15:59:44
+patterns 2 missing files 0
+ptime COMPLETE programs 96 bad 0
+== r67time step verdict 15:59:48
+verdict selftest 9 of 9
+VERDICT c=FAILS
+RC 0
