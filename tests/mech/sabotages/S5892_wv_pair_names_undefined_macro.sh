@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# S5892 -- R-64 U3: The inserted pair names a macro the OFF text does NOT define (`#undef RX_MF9_WV` / `#define RX_MF9_WV(..) ..`; rev 4.1 W6: "a name OFF does not define"). Net: C18's amended exclusivity lint, its name rule (make tier, any host). THE RED LINE: `guard lint: '#undef RX_MF9_WV' inserted`. Its answers are unchanged (the statement keeps the loop), so only the lint sees it. `%.0s` consumes each name argument and prints nothing.
+# (Lane r64u3, 2026-12-30: walk_vector.md rev 4.1 §6, its sabotage table; the kit manager's ruling R-1 on u3-sab-scope, every U3 row lands with U3.)
+SAB_ID='S5892-wv-pair-names-undefined-macro'
+SAB_FILE='memfn/src/window_find.c'
+SAB_SUITES='simdfloor'
+SAB_DESC='the walk'"'"'s vector redefinition pair names a macro the OFF text does not define, so the statement keeps the scalar loop and the pair redefines nothing the artifact uses'
+SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5892. docs/dev/lanes/r64u3_report.md carries the lane run.'
+SAB_REACH='if "$PCREC" --features all -p rx -o - -fmemfn-simd=armv8-a --pattern "\\d{8}" | grep -qF -- "define RX_MF1_WV(rx_mf1_s, rx_mf1_n, rx_mf1_c) rx_mf1_c = rx_mf1_wv(rx_mf1_s, rx_mf1_n, rx_mf1_c);"; then echo PAIR; else echo NO-PAIR; fi'
+SAB_REACH_EXPECT='PAIR'
+SAB_EXPECT=DETECTED
+SAB_COUNT=1
+SAB_BEFORE='    kit_out(o, "#undef %s\n#define %s(%s, %s, %s) %s = %s(%s, %s, %s);\n", rc->WV, rc->WV, rc->S,'
+SAB_AFTER='    kit_out(o, "#undef RX_MF9_WV%.0s\n#define RX_MF9_WV%.0s(%s, %s, %s) %s = %s(%s, %s, %s);\n", rc->WV, rc->WV, rc->S,   /* SABOTAGE S5892 */'

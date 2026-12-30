@@ -288,6 +288,26 @@ MEMFN_CLASS = {
     # cover it: its answer identity is G2-V's and G2-N's, its population G1 alpha's (§8.1-§8.3).
     ("span-vector-q16", "default"): ("ASSERT_ZERO", {}, []),
     ("span-vector-q16", "simd"): ("ASSERT_ZERO", {}, []),
+    # walk-vector-w32 / -w16 / -q16 (R-64 U3, lane r64u3; walk_vector.md rev 4.1 §4.2, §6 U3;
+    # memfn/src/options.def): the walk macro's vector LEVEL denies, layer SIMD. Inert at SIMD-off
+    # (ASSERT_ZERO at default). The sweep's SIMD layer is x86-64-v3 on every host, which admits w32
+    # and w16 and not q16: w32 and w16 DIFFER at simd (their denies drop a rung or the level), q16
+    # ASSERT_ZERO at both layers like span-vector-q16 (its answers are G2-WV's at armv8-a, its
+    # population span_pins.py's WA64 cells). MEASURED (`--measure --subset`, the lane's tip build
+    # with gcc-16 on the Mac, 7378 distinct corpus patterns (+18 witness-only), refused=0,
+    # 2026-12-30): w32 416 byte / 127 utf8 on c-default, w16 308 / 120; 0 on c-vm (the VM's search
+    # has no window walk). Floors AT the measure; the witness `\d{8}` (walk-vector@w32+w16 at
+    # x86-64-v3: each deny drops one of its two levels) byte and utf8 on c-default.
+    ("walk-vector-q16", "default"): ("ASSERT_ZERO", {}, []),
+    ("walk-vector-q16", "simd"): ("ASSERT_ZERO", {}, []),
+    ("walk-vector-w16", "default"): ("ASSERT_ZERO", {}, []),
+    ("walk-vector-w16", "simd"): ("DIFFER",
+        {("byte", "c-default"): 308, ("byte", "c-vm"): 0, ("utf8", "c-default"): 120, ("utf8", "c-vm"): 0},
+        [(e, "c-default", b"\\d{8}") for e in ("byte", "utf8")]),
+    ("walk-vector-w32", "default"): ("ASSERT_ZERO", {}, []),
+    ("walk-vector-w32", "simd"): ("DIFFER",
+        {("byte", "c-default"): 416, ("byte", "c-vm"): 0, ("utf8", "c-default"): 127, ("utf8", "c-vm"): 0},
+        [(e, "c-default", b"\\d{8}") for e in ("byte", "utf8")]),
     # pres-ctx (R-55 unit LC-1b, lane lc1b, 2026-12-20; landctx_design.md rev 3.1 CHECKS-4 (a);
     # memfn/src/options.def): the landmark-context deny. RE-CLASSED DIFFER at [FLIP-LOSSES]
     # unit 4 (lane unit4, 2026-12-20), where pcrec first states a landmark context (fact

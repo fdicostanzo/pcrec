@@ -136,11 +136,15 @@ MF_FORMLV(V_Q16, "span-vector-q16", "span-vector", LV_A64_Q16, "span-vector-q16"
    u3time_rule.md). guarded_max: a BOUND BY CONSTRUCTION through the fit
    test (wv_applies over kit_fits, H6): one rendering of the row's level
    block plus the walk's bracket A (`__body`) and bracket B (the selector
-   and the redefinition), at the site's names; CHOSEN shape bounds, rounded
-   up, that admit every set (an EQ-OR of three members, four ranges, the
-   truffle and bitmap tables) at a prefix of up to 40 bytes and handle up to
-   five digits, measured over G2's generated walk space (memfn/tests/
-   run_g2_wv.sh's ledger). */
+   and the redefinition), the text the stamp counts (prefix-independent,
+   like V's: match_api.md §6.3.10¶8). MEASURED (lane r64u3, 2026-12-30, the
+   Mac) over G2-WV's generated walk space (memfn/tests/run_g2_wv.py, seed
+   20261230, 320 sets x 2 offsets) at each target: the worst rendering per
+   row 2,136 bytes (q16), 2,387 (w16, four ranges), 3,149 (w32, truffle);
+   plus each varying part at its longest (a five-digit site handle in each
+   of the 48 names, +192; every table byte at its widest spelling, +64 q16,
+   +40 w16, +100 w32), rounded UP: 2,600, 2,800 and 3,800, each pinned equal
+   to its tests/memfn/simd_bounds.tsv row. */
 #define WV_W32_INSN (MF_I_LOADU | MF_I_CMPEQ | MF_I_OR | MF_I_MOVEMASK | MF_I_BROADCAST | \
                      MF_I_CTZ | MF_I_SHUFFLE | MF_I_XOR | MF_I_AND)
 #define WV_W16_INSN (MF_I_LOADU | MF_I_CMPEQ | MF_I_OR | MF_I_MOVEMASK | MF_I_BROADCAST | \
@@ -148,15 +152,15 @@ MF_FORMLV(V_Q16, "span-vector-q16", "span-vector", LV_A64_Q16, "span-vector-q16"
 #define WV_Q16_INSN (MF_I_LOADU | MF_I_AND | MF_I_BROADCAST | MF_I_TABLE | MF_I_TEST | \
                      MF_I_NARROW | MF_I_CTZ)
 MF_FORMLV(WV_W32, "walk-vector-w32", "walk-vector", LV_X86_W32, "walk-vector-w32",
-          MF_NAMES("walk-fn"), MF_NAMES("walk-vector-w16"), WV_W32_INSN, NULL, 4600,
+          MF_NAMES("walk-fn"), MF_NAMES("walk-vector-w16"), WV_W32_INSN, NULL, 3800,
           &wf_wv_w32_ct, wv_applies, wv_render, 0,
           "unsigned", "__builtin_ctz", NULL, 0)
 MF_FORMLV(WV_W16, "walk-vector-w16", "walk-vector", LV_X86_W16, "walk-vector-w16",
-          MF_NAMES("walk-fn"), NULL, WV_W16_INSN, NULL, 3000,
+          MF_NAMES("walk-fn"), NULL, WV_W16_INSN, NULL, 2800,
           &wf_wv_w16_ct, wv_applies, wv_render, 0,
           "unsigned", "__builtin_ctz", NULL, 0)
 MF_FORMLV(WV_Q16, "walk-vector-q16", "walk-vector", LV_A64_Q16, "walk-vector-q16",
-          MF_NAMES("walk-fn"), NULL, WV_Q16_INSN, NULL, 3200,
+          MF_NAMES("walk-fn"), NULL, WV_Q16_INSN, NULL, 2600,
           &wf_wv_q16_ct, wv_applies, wv_render, 0,
           "unsigned long long", "__builtin_ctzll", NULL, 2)
 

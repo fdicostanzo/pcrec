@@ -245,6 +245,100 @@ DEF_LINE = re.compile(r'^[A-Za-z_][\w \*]*?\b(\w+)\(')
 BODY_OPEN = re.compile(r'^(\{|\S.*= \{$)', re.M)
 FLOOR_CALL = re.compile(r'^    return (\w+)__body\((.*)\);$')
 
+# THE WALK'S REDEFINITION PAIR (walk_vector.md rev 4.1 §0.5; C18 as AMENDED at R-64 U3,
+# main's ruling (P), 2026-12-29: "the #undef/#define pair for the site's own macro exactly
+# as rev 4's two-line rule words it, nothing wider"). The rule is written from §0.5's
+# paragraph, never from the kit's writer (window_find.c) or the design's prototype. An
+# inserted preprocessor line (`^\s*#`) is admitted beyond an admitted level's `#include`
+# ONLY as the pair, on two consecutive inserted lines: `#undef NAME`, NAME a function-like
+# macro OFF itself defines, then `#define NAME(p1, p2, p3) p3 = STEMwv(p1, p2, p3);` with
+# OFF's own parameters, p3 ending `_c`, STEM = p3 less its `c`, and STEM uppercased = NAME
+# less its `WV`: this name's own cursor from this name's own selector. The `$` anchors are
+# part of the rule (mech S5894), the stem's tie to the name too (S5895).
+ID = r'[A-Za-z_][A-Za-z0-9_]*'
+WALK_NAME = r'[A-Z_][A-Z0-9_]*_MF[0-9]+_WV'
+WALK_UNDEF = re.compile(r'^#undef (?P<name>%s)$' % WALK_NAME)
+WALK_REDEF = re.compile(r'^#define (?P<name>%s)\((?P<p1>%s), (?P<p2>%s), (?P<p3>%s)\) (?P=p3) = '
+                        r'(?P<stem>%s)wv\((?P=p1), (?P=p2), (?P=p3)\);$' % (WALK_NAME, ID, ID, ID, ID))
+WALK_OFFDEF = re.compile(r'^#define (%s)\((%s), (%s), (%s)\) (.*)$' % (WALK_NAME, ID, ID, ID), re.M)
+
+
+def walk_offdefs(toff):
+    """{NAME: ((p1, p2, p3), body)}: each walk macro the OFF text defines."""
+    return {m.group(1): ((m.group(2), m.group(3), m.group(4)), m.group(5)) for m in WALK_OFFDEF.finditer(toff)}
+
+
+def walk_redef(offdefs, name, line):
+    """The STEM of `line` where it is NAME's one admitted redefinition, else None."""
+    m = WALK_REDEF.match(line)
+    if not m or m.group('name') != name or name not in offdefs:
+        return None
+    p3 = m.group('p3')
+    if (m.group('p1'), m.group('p2'), p3) != offdefs[name][0]:
+        return None
+    if not (p3.endswith('_c') and m.group('stem') == p3[:-1] and m.group('stem').upper() == name[:-2]):
+        return None
+    return m.group('stem')
+
+
+def walk_pairs(toff, ins_code, ton):
+    """({NAME: STEM}, {index of ins_code admitted as a pair line}): the admitted pairs."""
+    offdefs, walks, at = walk_offdefs(toff), {}, set()
+    for i in range(len(ins_code) - 1):
+        mu = WALK_UNDEF.match(ins_code[i])
+        if not mu or mu.group('name') not in offdefs:
+            continue
+        st = walk_redef(offdefs, mu.group('name'), ins_code[i + 1])
+        if st and '%s\n%s\n' % (ins_code[i], ins_code[i + 1]) in ton:
+            walks[mu.group('name')] = st
+            at |= {i, i + 1}
+    return walks, at
+
+
+def walk_wholly_inserted(fn, ton, toff, ins_code):
+    """True iff the selector fn's head and call lines are inserted lines, none in OFF."""
+    m = next((m for m in SELECTOR.finditer(ton) if m.group('fn') == fn), None)
+    if not m:
+        return False
+    offl, insl = set(toff.split('\n')), set(ins_code)
+    lines = [l for l in m.group(0).split('\n') if l not in ('{', '}')]
+    return bool(lines) and all(l in insl and l not in offl for l in lines)
+
+
+def walk_stems(walks):
+    return {st + 'wv' for st in walks.values()}
+
+
+def pp_issues(x, y, sel, walks, offdefs):
+    """Leg (b) over the preprocessed OFF x and ON y: exactly the one `return <fn>__body(..)`
+    line per SIMD FUNC that replaces a floor call, and per admitted walk pair at most ONE
+    line, replaced by SUBSTITUTION only: OFF's expanded macro body replaced once by
+    `p3 = STEMwv(p1, p2, p3);` equals an inserted line (mech S5897 loosens it)."""
+    dele, ins = p4_pairs(*diff_lines(x, y))
+    insset, wsel = set(ins), walk_stems(walks)
+    floor_fns = [fn for fn in sel if fn not in wsel]
+    floor = [l for l in dele if FLOOR_CALL.match(l) and FLOOR_CALL.match(l).group(1) in floor_fns]
+    used, other = set(), []
+    for l in dele:
+        if l in floor:
+            continue
+        hit = None
+        for name, st in sorted(walks.items()):
+            (p1, p2, p3), body = offdefs[name]
+            exp = body.strip()
+            if name not in used and exp and exp in l and \
+                    l.replace(exp, '%s = %swv(%s, %s, %s);' % (p3, st, p1, p2, p3), 1) in insset:
+                hit = name
+                break
+        if hit:
+            used.add(hit)
+        else:
+            other.append(l)
+    if len(floor) != len(floor_fns) or other:
+        return ['(b) %d deleted line(s) for %d SIMD FUNC(s) and %d walk pair(s): %r'
+                % (len(dele), len(floor_fns), len(walks), (other or dele)[:3])]
+    return []
+
 # PER FAMILY, the check's OWN columns (never the kit's table; neon_v.md §8.4):
 # the host family (the ONE probe, target_text.host_family: r224 SLOT-4, N3), each family's C9 cells and the
 # compilers that compile them, and the -O0 rule's LEVEL INSTRUCTION. A cell of
@@ -263,6 +357,48 @@ C9_MARCH = {
 C9_ARM64_COMPILERS = ('gcc-16', '/usr/bin/clang')
 LEVEL_INSN = {'amd64': ('pshufb', re.compile(r'\bv?pshufb\b')),   # any register width: B 16 is xmm only
               'arm64': ('tbl', re.compile(r'\btbl\b'))}           # `tbl v.16b` / Apple's `tbl.16b`
+# THE -O0 MAP (walk_vector.md rev 4.1 §6, r395 R7, r396 READY-U3-2; R-64 U3): leg (2) of
+# the -O0 rule reads, for a WALK selector (`<H>wv`), the mnemonics of its row's `insn`
+# classes (memfn/src/formlevels.def's MF_I_* column, the row keyed by the selector's name
+# suffix and its callee's stamp: `<H>wv` -> `walk-vector-<stamp>`) through this map, and
+# requires one of them in the caller. VECTOR-ONLY mnemonics: never LOADU's, AND's, CTZ's or
+# BROADCAST's scalar-colliding spellings (a scalar -O0 matcher already holds `ldr`, `and`,
+# `clz`/`bsf`). V's selectors keep LEVEL_INSN (`pshufb`/`tbl`). Mech S5670 reads LEVEL_INSN
+# for a WV row instead (an eq-OR w16 walk site holds no `pshufb`).
+O0_MAP = {
+    'amd64': {'MF_I_CMPEQ': r'v?pcmpeqb', 'MF_I_MOVEMASK': r'v?pmovmskb', 'MF_I_SHUFFLE': r'v?pshufb',
+              'MF_I_SUB': r'v?psubb', 'MF_I_MINU': r'v?pminub', 'MF_I_OR': r'v?por'},
+    'arm64': {'MF_I_TABLE': r'tbl', 'MF_I_TEST': r'cmtst', 'MF_I_NARROW': r'shrn', 'MF_I_CMPEQ': r'cmeq'},
+}
+FORMLEVELS = os.path.join(TREE, 'memfn', 'src', 'formlevels.def')
+
+
+def wv_row_insn(path=FORMLEVELS):
+    """{row token: [MF_I_* class]}: the walk rows' `insn` columns, read from the table's text."""
+    txt = open(path).read()
+    defs = {m.group(1): re.findall(r'MF_I_\w+', m.group(2))
+            for m in re.finditer(r'^#define (\w+_INSN) \(((?:[^)\\]|\\\n)*)\)', txt, re.M)}
+    out = {}
+    for m in re.finditer(r'^MF_FORMLV\(\w+, "(walk-vector-\w+)",.*?MF_NAMES\([^)]*\), (?:MF_NAMES\([^)]*\)|NULL), '
+                         r'(\w+_INSN),', txt, re.M | re.S):
+        out[m.group(1)] = defs.get(m.group(2), [])
+    return out
+
+
+WV_INSN = None   # main: wv_row_insn(), held to a floor of three rows
+
+
+def o0_level_insn(fn, st, fam):
+    """(name, regex) of the level mnemonics leg (2) requires in a caller of selector fn
+    calling `fn__st`: the walk's row's mapped classes, else V's LEVEL_INSN."""
+    if re.search(r'_mf\d+_wv$', fn) and WV_INSN is not None:
+        cls = [c for c in WV_INSN.get('walk-vector-' + st, []) if c in O0_MAP[fam]]
+        if cls:
+            alts = sorted({O0_MAP[fam][c] for c in cls})
+            return '/'.join(alts), re.compile(r'\b(?:%s)\b' % '|'.join(alts))
+    return LEVEL_INSN[fam]
+
+
 # K35 floors of the toolchain-bound population, per HOST family, literal: C9
 # compile cells (compiler x cell x mover) and (b) cells run. arm64 measured on the
 # Mac (NEON V N2, lane neonn2, 2026-12-11, `make CC=gcc-16 test-memfn-simdfloor`: "arm64 (host
@@ -437,7 +573,10 @@ def text_legs(toff, ton, t, adm, aside=0):
     # admitted includes
     dele, ins = p4_pairs(*diff_lines(toff, cut(ton, t)))
     ins_code = [l for l in ins if not STAMP_MOVES.match(l)]
-    for l in ins_code:
+    walks, pair_at = walk_pairs(toff, ins_code, ton)
+    for i, l in enumerate(ins_code):
+        if i in pair_at:
+            continue
         if re.match(r'^\s*#', l):
             mi = re.match(r'^#include <([^>]*)>$', l)
             if not mi or mi.group(1) not in headers:
@@ -466,6 +605,10 @@ def text_legs(toff, ton, t, adm, aside=0):
         if st not in stamps:
             issues.append('(c) %s calls __%s, no admitted level' % (fn, st))
         if fn not in replaced:
+            # the walk's selector replaces none: exempt ONLY where it is wholly inserted AND
+            # named by an admitted pair (rev 4.1 §0.5; mech S5896 drops both conditions)
+            if fn in walk_stems(walks) and walk_wholly_inserted(fn, ton, toff, ins_code):
+                continue
             issues.append('(c) SIMD FUNC %s replaced no floor call' % fn)
         elif '    return %s__%s(%s);' % (fn, st, replaced[fn]) not in ins_code:
             issues.append('(c) %s\'s level call does not forward its floor call\'s arguments' % fn)
@@ -495,9 +638,14 @@ def always_inline_sel(ton):
 def callers_of(ton, fn):
     """The functions whose bodies call `fn`, read from the text: each line
     belongs to the nearest column-0 definition line above it."""
-    call = re.compile(r'\b%s\(' % re.escape(fn))
+    # a function-like macro whose definition calls fn (the walk's redefinition, R-64 U3)
+    # makes each function that USES the macro a caller: its expansion is in that body
+    macros = re.findall(r'^#define (\w+)\(.*\b%s\(' % re.escape(fn), ton, re.M)
+    call = re.compile(r'\b(?:%s)\(' % '|'.join(re.escape(n) for n in [fn] + macros))
     out, cur = set(), None
     for ln in ton.split('\n'):
+        if ln.startswith('#'):
+            continue
         m = DEF_LINE.match(ln)
         if m and not ln.rstrip().endswith(';'):
             cur = m.group(1)
@@ -577,7 +725,7 @@ def o0_inline_issues(ton, sel, obj, cell, fam):
     2), is the in-script V_O0_CONTROL (mech row S3516). Symbols by the one
     helper, the disassembly whole-object and cut here (rule 8)."""
     issues = []
-    insn, insn_re = LEVEL_INSN[fam]
+    sel_st = {m.group('fn'): m.group('stamp') for m in SELECTOR.finditer(ton) if m.group('callee') == m.group('fn')}
     try:
         defined = defined_syms(obj)
         dis = disassembly(obj)
@@ -587,6 +735,7 @@ def o0_inline_issues(ton, sel, obj, cell, fam):
         famsyms = sorted(s for s in defined if s == fn or s.startswith(fn + '__'))
         if famsyms:
             issues.append('C9 %s -O0: %s is always_inline, yet its family defines %s' % (cell, fn, ', '.join(famsyms)))
+        insn, insn_re = o0_level_insn(fn, sel_st.get(fn, ''), fam)
         who = sorted(callers_of(ton, fn) & defined)
         if not who:
             issues.append('C9 %s -O0: no defined function calls %s' % (cell, fn))
@@ -648,6 +797,73 @@ V_PLANTS = [
      lambda ton, t: re.sub(r'(?m)^(static inline __attribute__\(\()always_inline, (unused\)\) int \w+_mf\d+_vs\d+__body\()',
                            r'\1\2', ton, count=1)),
 ]
+# THE WALK'S PLANTED CONTROLS (R-64 U3; walk_vector.md rev 4.1 §0.5), on each target's first
+# clean WALK mover, each (name, the leg that must reject it, plant(toff, ton) -> (toff, ton)).
+# The first two are mech S5892's and S5893's shapes as text; the next three the in-script
+# controls mech S5893 (indented), S5894 and S5895 must keep red; the sixth S5896's (S5658's
+# shape as text); the last S5898's (main's plant), which leg (d) alone sees.
+def _pair_of(ton):
+    m = re.search(r'^#undef (%s)\n(#define \1\(.*)\n' % WALK_NAME, ton, re.M)
+    return m
+
+
+def _wp_edit(fn):
+    def plant(toff, ton):
+        m = _pair_of(ton)
+        if not m:
+            return toff, ton
+        return toff, ton[:m.start()] + fn(m.group(0), m.group(1)) + ton[m.end():]
+    return plant
+
+
+def _wp_other_stem(pair, name):
+    h = int(re.search(r'_MF(\d+)_WV$', name).group(1))
+    st = name[:-2].lower()
+    return pair.replace('= %swv(' % st, '= %swv(' % st.replace('_mf%d_' % h, '_mf%d_' % (h + 1)))
+
+
+def _wp_sel_at_off(toff, ton):
+    m = _pair_of(ton)
+    if not m:
+        return toff, ton
+    fn = m.group(1)[:-2].lower() + 'wv'
+    sm = next((x for x in SELECTOR.finditer(ton) if x.group('fn') == fn), None)
+    om = re.search(r'^#define %s\(.*\n' % re.escape(m.group(1)), toff, re.M)
+    if not sm or not om:
+        return toff, ton
+    return toff[:om.end()] + sm.group(0) + '\n' + toff[om.end():], ton
+
+
+def _wp_in_body(toff, ton):
+    m = _pair_of(ton)
+    if not m:
+        return toff, ton
+    rest = ton[:m.start()] + ton[m.end():]
+    use = re.search(r'^(?!#).*\b%s\(' % re.escape(m.group(1)), rest[m.start():], re.M)
+    if not use:
+        return toff, ton
+    at = m.start() + use.start()
+    ob = rest.rfind('\n{\n', 0, at)
+    if ob < 0:
+        return toff, ton
+    return toff, rest[:ob + 3] + m.group(0) + rest[ob + 3:]
+
+
+W_PLANTS = [
+    ('the pair names a macro OFF does not define', 'guard lint',
+     _wp_edit(lambda pair, name: re.sub(r'_MF\d+_WV\b', '_MF9_WV', pair))),
+    ("the pair's body calls the floor past the level", 'guard lint',
+     _wp_edit(lambda pair, name: pair.replace('wv(', 'wv__body(', 1))),
+    ('the pair indented', 'guard lint',
+     _wp_edit(lambda pair, name: ''.join('    ' + l + '\n' for l in pair.splitlines()))),
+    ('an extra statement after the call', 'guard lint',
+     _wp_edit(lambda pair, name: pair[:-1] + ' %sc++\n' % name[:-2].lower())),
+    ("another site's stem", 'guard lint', _wp_edit(_wp_other_stem)),
+    ('a walk selector present at OFF', '(c)', _wp_sel_at_off),
+    ('the pair inside a function body', '(d)', _wp_in_body),
+]
+
+
 # the -O0 rule's own control (CHECKS-1), PER FAMILY, judged by o0_inline_issues
 # ALONE, on the family's control target's first clean V mover: every head stays
 # as emitted, but the level instruction leaves the level helper, by a rename of
@@ -778,6 +994,12 @@ def main():
     else:
         bad('level stamps %r: not every one a distinct [a-z0-9]+ token' % st_all)
     set_stamps(levels)
+    global WV_INSN
+    WV_INSN = wv_row_insn()
+    if len(WV_INSN) >= 3 and all(WV_INSN.values()):
+        ok('formlevels.def: %d walk rows with an insn column (floor 3)' % len(WV_INSN))
+    else:
+        bad('formlevels.def: walk rows read %r, floor 3 with an insn column each' % WV_INSN)
     targets = [t for t in alltargets if t['family'] != '-' and admitted(t, levels)]
     print('targets: %s' % ', '.join('%s (admits %s; needs %r; %s)'
                                     % (t['name'], '+'.join(l['stamp'] for l in admitted(t, levels)), t['needs'],
@@ -942,11 +1164,11 @@ def main():
             if x is None or y is None:
                 rec['issues'].append('(b) preprocessing failed')
             else:
-                dele, _ = p4_pairs(*diff_lines(x, y))
-                okdel = [l for l in dele if FLOOR_CALL.match(l) and FLOOR_CALL.match(l).group(1) in sel]
-                if len(dele) != len(sel) or len(okdel) != len(dele):
-                    rec['issues'].append('(b) %d deleted line(s) for %d SIMD FUNC(s): %r'
-                                         % (len(dele), len(sel), dele[:3]))
+                ins_code = [l for l in p4_pairs(*diff_lines(toffm, cut(ton, t)))[1] if not STAMP_MOVES.match(l)]
+                walks = walk_pairs(toffm, ins_code, ton)[0]
+                rec['issues'] += pp_issues(x, y, sel, walks, walk_offdefs(toffm))
+                if walks:
+                    rec['pp'] = (x, y, walks)
             # C9: compile clean at every cell of the family, by each of its
             # compilers; the called helper by the symbol helper at -O0
             for cc in cc_of[fam]:
@@ -1034,7 +1256,7 @@ def main():
     tools = {}             # family -> {'(b) cells' | 'C9 cells' | '(b) skipped' | 'C9 skipped': n}
     named_movers = set()
     span_named = {}        # (target, key) -> the vector span's selectors the witness renders
-    first, first_v = {}, {}
+    first, first_v, first_w = {}, {}, {}
     fam_of = {t['name']: t['family'] for t in targets}
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
         for recs in ex.map(one, enumerate(pop)):
@@ -1057,12 +1279,22 @@ def main():
                     if rec['key'].startswith('named:'):
                         named_movers.add((rec['target'], rec['key']))
                         if rec['key'].startswith('named:span') and 'ton' in rec:
-                            span_named[(rec['target'], rec['key'])] = sorted(always_inline_sel(rec['ton']) & set(rec['sel']))
-                    if rec['target'] not in first and not rec['issues'] and 'ton' in rec:
+                            # the walk's always_inline selector is no span's (R-64 U3): a
+                            # witness counts its span selectors alone, and opens no row without one
+                            vs = sorted(fn for fn in always_inline_sel(rec['ton']) & set(rec['sel'])
+                                        if not re.search(r'_mf\d+_wv$', fn))
+                            if vs:
+                                span_named[(rec['target'], rec['key'])] = vs
+                    # a walk mover is its own family's control host (its selector replaces
+                    # no floor call, so the plain and V plants do not apply to it)
+                    walky = 'ton' in rec and bool(_pair_of(rec['ton']))
+                    if rec['target'] not in first and not rec['issues'] and 'ton' in rec and not walky:
                         first[rec['target']] = rec
-                    if rec['target'] not in first_v and not rec['issues'] and 'ton' in rec \
+                    if rec['target'] not in first_v and not rec['issues'] and 'ton' in rec and not walky \
                             and always_inline_sel(rec['ton']) & set(rec['sel']):
                         first_v[rec['target']] = rec
+                    if rec['target'] not in first_w and not rec['issues'] and walky:
+                        first_w[rec['target']] = rec
     subprocess.run(['rm', '-rf', work])
     # the toolchain-bound population per family: the host's RUN against its
     # literal floors (K35), another family's SKIPPED and counted
@@ -1135,6 +1367,37 @@ def main():
                 ok('%s: control %s rejected by %s' % (tn, name, leg))
             else:
                 bad('%s: control %s NOT rejected by %s (%r)' % (tn, name, leg, why[:2]))
+        wrec = first_w.get(tn)
+        if wrec is None:
+            bad('%s: no clean walk mover to plant the walk controls on' % tn)
+        else:
+            for name, leg, plant in W_PLANTS:
+                ptoff, pton = plant(wrec['toff'], wrec['ton'])
+                if (ptoff, pton) == (wrec['toff'], wrec['ton']):
+                    bad('%s: walk control %s did not apply' % (tn, name))
+                    continue
+                _, _, why = text_legs(ptoff, pton, t, adm)
+                if any(w.startswith(leg) for w in why):
+                    ok('%s: walk control %s rejected by %s' % (tn, name, leg))
+                else:
+                    bad('%s: walk control %s NOT rejected by %s (%r)' % (tn, name, leg, why[:2]))
+            # leg (b)'s control (mech S5897 loosens the substitution): the preprocessed ON
+            # walk line edited by hand, the call plus one other token
+            if 'pp' in wrec:
+                x, y, walks = wrec['pp']
+                st = sorted(walks.values())[0]
+                call = re.search(r'\b(%sc = %swv\([^;]*\);)' % (re.escape(st), re.escape(st)), y)
+                if not call:
+                    bad('%s: walk (b) control did not apply (no walk call in the preprocessed ON text)' % tn)
+                else:
+                    y2 = y[:call.end()] + ' %sc += 0;' % st + y[call.end():]
+                    why = pp_issues(x, y2, wrec['sel'], walks, walk_offdefs(wrec['toff']))
+                    if why and why[0].startswith('(b)'):
+                        ok('%s: walk control "the call plus one other token" rejected by (b)' % tn)
+                    else:
+                        bad('%s: walk control "the call plus one other token" NOT rejected by (b)' % tn)
+            elif fam == host:
+                bad('%s: the walk mover carries no preprocessed pair for the (b) control' % tn)
         vrec = first_v.get(tn)
         if vrec is None:
             if V_CONTROL_TARGETS.get(fam) == tn:

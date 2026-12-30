@@ -23,7 +23,16 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `121` on every artifact today ([ENG-TDFA] U4d-iii, lane capu4d3 2026-12-26; 120 -> 121;
+- **`rx_info.abi` is `122` on every artifact today ([MEMFN] R-64 U3, lane r64u3 2026-12-30; 121 -> 122;
+  `match_api.md` §6.3.10¶4, ¶8 and ¶15, `limits.md` §8.3¶1, `tuning.md` §2.43¶4, `registry.md` §6¶8a-¶8b).**
+  THE WINDOW SEARCH'S BYTE WALK GAINS VECTOR LEVELS. `<PREFIX>_MEMFN_FORMS` gains four values,
+  `walk-vector@w16`, `walk-vector@w32`, `walk-vector@w32+w16` and `walk-vector@q16`: under `-fmemfn-simd` at a
+  target that admits a level and a stop set the level covers, the walk macro `<UP>_MF<h>_WV` is redefined after its
+  function by one bracketed `#undef`/`#define` pair to call the always-inline selector `<H>wv`, whose level bodies
+  find the first stop VW bytes per step and fall to the scalar loop (`<H>wv__body`); `<PREFIX>_SIMD_GUARDED_BYTES`
+  counts that text. Three new level denies, `--memfn=no-walk-vector-w32`, `-w16`, `-q16`. At `-fno-memfn-simd`
+  (the default) no artifact moves but in the `abi` digits.
+- **`rx_info.abi` was `121` ([ENG-TDFA] U4d-iii, lane capu4d3 2026-12-26; 120 -> 121;
   `match_api.md` §6.3.5¶9-¶11, `tuning.md` §2.63).** A NEW STAMP ON EVERY VM ARTIFACT, `<PREFIX>_VM_SEARCH`, which
   names the engine that finishes a search: `"vm"` on every artifact the shipped compiler writes today, and `"dfa"`
   where the VM-free search applies, a form that is off by default (`-fno-vm-free-search` denies it; a test-only
