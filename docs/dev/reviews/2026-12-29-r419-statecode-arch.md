@@ -134,3 +134,9 @@ Run again with build/pcrec (0.2.0-beta, abi 121, newer than the last source comm
 - A note that proposes one table for tests found at several places states, for each condition, WHEN it is known and for WHICH machine. (F1)
 - A measured number is quoted with the arm it was measured against. (F9)
 - An older ruling is looked for in the plan rows the note cites as siblings, not only in decisions.md. (F8)
+
+## Re-check of revision 2 (one critic, 5d82df1aa, 2026-12-29)
+
+ACCEPT WITH LISTED TEXT FIXES: 0 blockers, 3 major (N1 to N3), 6 minor (N4 to N9), all text; the shape, unit R and the seams hold. Six writes of who
+finishes, no seventh; one filler for each group. F1, F3, F15, F17 partly answered, the rest yes. Main accepts all nine; lane statearch3 makes them, and
+the note is then ACCEPTED. The findings: `docs/dev/lanes/statearch3_findings.txt`.
