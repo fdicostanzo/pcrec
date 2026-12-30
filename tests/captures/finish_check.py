@@ -35,6 +35,9 @@ REACH = {'named': 'retry loop shift copy view nl early ctx cycle nllist copyk', 
 JUDGED = ('named', 'fields', 'big')         # each of their patterns has a match that libpcre2 finishes
 # of 100 patterns of a generated population, at least so many have a finish (each run is some points above)
 FLOOR = {'page': 64, 'anchored': 77, 'utf8': 82, 'empties': 72}
+# what a population's registers and register copies may cost, all patterns together (measured 2026-12-29: 271 registers and 522
+# copies run a 1,000 matches): no answer shows a worse colouring (r416 F14, r418 F7)
+CEILING = {'big': (285, 560)}
 FAULT = ('BROKEN', 'CRASH', 'INTERNAL', 'TIMEOUT', 'refused:')      # red in every population
 ENV = {}
 
@@ -135,7 +138,7 @@ def main():
             gen = finish_pops.get(pop, int(seed), int(n)) or (extra and extra.get(pop, int(seed), int(n)))
             want = finish_pops.expect(pop)
             tot, why, np, nw = dict.fromkeys(COUNTS, 0), {}, 0, 0
-            big = (0, 0, 0)
+            big, regs = (0, 0, 0), 0
             for name, flags, pat, no, d in results(pool, gen):
                 np += 1
                 bad = None
@@ -151,6 +154,7 @@ def main():
                     for k in COUNTS:
                         tot[k] += d[k]
                     big = max(big, (d['raw'], d['states'], d['regs']))
+                    regs += d['regs']
                     bad = bad or d.get('wrong')
                     if not bad and pop in JUDGED and not d['match']:
                         bad = 'no match was compared, libpcre2 gave up %d times' % d['gave_up']
@@ -165,12 +169,16 @@ def main():
             miss = [k for k in ALWAYS + tuple(REACH.get(pop, '').split()) if not tot[k] and pop != 'declined']
             print('%s: patterns %d, no finish %d, WRONG %d; matches %d, retries %d, walks that miss E %d, groups set %d, libpcre2 gave up %d'
                   % (spec, np, sum(why.values()), nw, tot['match'], tot['retry'], tot['miss'], tot['set'], tot['gave_up']))
-            print('  reached: ' + ' '.join('%s=%d' % (k, tot[k]) for k in COUNTS[8:-1]) + '; largest: states %d, merged %d, registers %d' % big)
+            print('  reached: ' + ' '.join('%s=%d' % (k, tot[k]) for k in COUNTS[8:-1]) + '; largest: states %d, merged %d, registers %d' % big
+                  + '; registers in all %d, copies run a 1,000 matches %d' % (regs, tot['copy'] * 1000 // max(1, tot['match'])))
             for k, v in sorted(why.items(), key=lambda x: -x[1])[:12]:
                 print('  no finish %d: %s' % (v, k))
             nf = np - sum(why.values())
             if nf * 100 < FLOOR.get(pop, 0) * np:
                 print('RED: %s: a finish for %d patterns of %d, fewer than %d in 100' % (spec, nf, np, FLOOR[pop]))
+                red += 1
+            if pop in CEILING and (regs > CEILING[pop][0] or tot['copy'] * 1000 > CEILING[pop][1] * tot['match']):
+                print('RED: %s: more registers or register copies than %d and %d' % (spec, *CEILING[pop]))
                 red += 1
             if miss:
                 print('RED: %s never reached: %s' % (spec, ' '.join(miss)))

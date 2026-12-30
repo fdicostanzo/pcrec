@@ -276,6 +276,9 @@ static bool ctx_same(const PcrecCtxSet *cs, const uint8_t bits[32],
  * `unframed` marks an NFA's cap: an optional NFA is built outside every decline
  * frame, so its crossing is a plain refusal, no record, but for a finish's
  * ([ENG-TDFA]), whose frame is armed around its NFA too and which declines;
+ * `noun` is what the cap counts, NULL where the arrival's `what` says it, and
+ * `raise` the option that raises it, NULL where none does: the two words
+ * `pcrec_decline_limit_text` puts beside the value;
  * `advice[route]` is the way out the refusal names on each `DfaRoute`, and a
  * cell left empty is a loud internal error, never a text without one (r296 F4).
  *
@@ -318,6 +321,7 @@ typedef struct {
     void      (*why)(char *buf, size_t n, const char *prefix, const DeclineArg *a);
     void      (*say)(char *buf, size_t n, const char *advice, const DeclineArg *a);
     const char *advice[ROUTE_N];
+    const char *noun, *raise;
 } DeclineKind;
 
 /* The count caps: context sets/atoms, island sets/atoms, states. */
@@ -451,13 +455,16 @@ static const DeclineKind decline_kinds[DK_N] = {
     [DK_STATES]    = { "states",        false, false, false, false, why_count, say_table_states,
                        ADVICE(ADVICE_OWN) },
     [DK_STATES_GOTO] = { "states-goto", false, false, false, false, why_count, say_states,
-                       { [ROUTE_VM] = ADVICE_VM, [ROUTE_SPAN] = "raise with --max-dfa-states-goto" } },
+                       { [ROUTE_VM] = ADVICE_VM, [ROUTE_SPAN] = "raise with --max-dfa-states-goto" },
+                       .raise = "--max-dfa-states-goto" },
     [DK_K7]        = { "k7",            false, false, false, false, why_k7,    say_k7,
                        { [ROUTE_VM]     = ADVICE_VM ", or raise with --max-subset-elems",
                          [ROUTE_ISLAND] = ADVICE_ISLAND ", or raise with --max-subset-elems",
-                         [ROUTE_SPAN]   = "raise with --max-subset-elems" } },
+                         [ROUTE_SPAN]   = "raise with --max-subset-elems" },
+                       .noun = "state-set elements", .raise = "--max-subset-elems" },
     [DK_AUTO]      = { "auto-budget",   true,  true,  false, false, why_auto,  say_auto,   OWN_TEXT },
-    [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count, say_nfa,    OWN_TEXT },
+    [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count, say_nfa,    OWN_TEXT,
+                       .raise = "--max-nfa-states" },
     [DK_LOOK_CELLS] = { "lookaround-cells", false, true, false, false, why_look_cells,
                         say_look_cells, { [ROUTE_VM] = ADVICE_OWN, [ROUTE_ISLAND] = ADVICE_OWN } },
     [DK_WORK]      = { "one-pass-work", false, false, false, false, why_count, say_work,
@@ -498,6 +505,9 @@ static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
          * finish's is built under one, and declines like its machine. */
         if (r->unframed && !(cx->frame && cx->frame->kind == PCREC_FRAME_DECLINE))
             decline_raise(cx, r, advice, &a);
+        cx->crossed.kind = (int)k;
+        cx->crossed.limit = a.limit;
+        cx->crossed.what = r->noun ? r->noun : a.what;
         pcrec_frame_decline(cx);
     }
     cx->dfa_overflowed = true;
@@ -545,6 +555,16 @@ void pcrec_decline_render(const Ctx *cx, char *buf, size_t n, const char *prefix
     if (!cx->decline.set || cx->decline.kind < 0 || cx->decline.kind >= DK_N) return;
     const DeclineArg a = { cx->decline.limit, cx->decline.limit2, cx->decline.what };
     decline_kinds[cx->decline.kind].why(buf, n, prefix, &a);
+}
+
+const char *pcrec_decline_limit_text(Ctx *cx)
+{
+    if (cx->crossed.kind < 0 || !cx->crossed.what)
+        pcrec_ctx_fail(cx, 0, "internal error: a build was declined and no limit "
+                       "says why");
+    const char *raise = decline_kinds[cx->crossed.kind].raise;
+    return pcrec_sb_fragf(&cx->arena, "%lld %s%s%s", cx->crossed.limit, cx->crossed.what,
+                          raise ? ", " : "", raise ? raise : "");
 }
 
 /* `pcrec_decline_site` (internal.h): the trace's site vocabulary. */

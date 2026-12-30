@@ -61,6 +61,7 @@
 #include <string.h>
 
 #include "core/internal.h"
+#include "opt/mark_finish.h"
 #include "opt/scan_choice.h"
 
 /* One row's whole answer, returned by its `forces`: which engines can still
@@ -108,9 +109,8 @@ typedef struct {
      * `forces_registry` is NODE-derived, and there is NO flag that makes a
      * `\K` or an atomic pattern DFA-compilable, so advising one is a lie.
      *
-     * The defect this closes is live on the shipped compiler: `--engine=dfa
-     * '(a)\Kb'` answers "this pattern requires captures (on by default); pass
-     * --no-captures ..." — advice that does not help, because `\K` still
+     * The defect this closed: `--engine=dfa '(a)\Kb'` answered that the
+     * pattern requires captures and to pass --no-captures — advice that does not help, because `\K` still
      * forces the VM after the captures are gone. */
     bool        node_derived;
     /* [CHECKERS] r170 MEMSTRUCT-2: IS THIS ROW's WHY THE ONE WHY WALK's?
@@ -132,10 +132,11 @@ typedef struct {
  * asking the question the design's way keeps the trigger honest if a future
  * construct produces capture slots without an A_CAP node. */
 /* [ENG-TDFA] RF-2 THE ROW STATES ITS OWN VERDICT: each exit below returns
- * its `value` (NONE / DEAD / FIXED / LIVE), which the analysis loop keeps
- * (`REC_CAPTURES`); nothing beside the row re-derives one (r231 F1). FIXED
- * answers as LIVE does, mask, text and offset: which artifact may drop the VM
- * for it is `pcrec_select_engine`'s question (the full move). */
+ * its `value` (NONE / DEAD / FIXED / MOVING / LIVE), which the analysis loop
+ * keeps (`REC_CAPTURES`); nothing beside the row re-derives one (r231 F1).
+ * FIXED and MOVING answer as LIVE does, mask, text and offset: which artifact
+ * may drop the VM for them is `pcrec_select_engine`'s question (the full
+ * move). */
 static RowAnswer forces_captures(Ctx *cx, const Ast *a)
 {
     if (!cx->want_caps || cx->ncap == 0)
@@ -172,10 +173,12 @@ static RowAnswer forces_captures(Ctx *cx, const Ast *a)
     (void)a;
     if (!(pcrec_fact_kinds(cx) & PF_KIND_LIVE_CAPTURE))
         return (RowAnswer){ .mask = ENGM_DFA | ENGM_VM, .value = CAPV_DEAD };
+    const GroupOffsets *go = pcrec_fact_group_offsets(cx);
     return (RowAnswer){ .mask = ENGM_VM, .why = "capture group",
                         .pos = cx->first_cap_pos,
-                        .value = pcrec_group_offsets_resolved(pcrec_fact_group_offsets(cx))
-                               ? CAPV_FIXED : CAPV_LIVE };
+                        .value = pcrec_group_offsets_resolved(go) ? CAPV_FIXED
+                               : !pcrec_mark_finish_unserved(go)  ? CAPV_MOVING
+                                                                  : CAPV_LIVE };
 }
 
 /* ---- SR-8: THE GENERIC ENGINE-CAPABILITY CONSULTATION ([M6.4.2], D67) ----
@@ -611,7 +614,7 @@ static void island_refuse(Ctx *cx, const RowAnswer *iv, unsigned mask,
         pcrec_ctx_fail(cx, iv->pos, "%s is not supported yet; restrict the word "
                        "set with (?aW)", iv->why);
     if (!(mask & ENGM_DFA)) {
-        if (!node_why && caps_verdict == CAPV_LIVE)
+        if (!node_why && pcrec_capv_tracked(caps_verdict))
             pcrec_ctx_fail(cx, iv->pos,
                      "%s needs the character-stepped DFA, which reports a "
                      "group only at a fixed place; pass --no-captures, or "
@@ -719,10 +722,10 @@ static const char *sr_vm_only(Ctx *cx, const Ast *root, unsigned char caps, Span
     *at = (SpanPlaceOf){ pcrec_hit_def(cx, h), pos };
     return what;
 }
-/* The first group in the text that the DFA cannot report. Both captures
+/* The first group in the text that is at no fixed place. The captures
  * refusals (beside an `&`, and `--engine=dfa`'s) are about it, since a group at
  * a fixed place is no reason to refuse: `(a)b&(c|a)b` points at `(c|a)`.
- * Called only where the `captures` row's verdict is CAPV_LIVE. */
+ * Called only where the `captures` row's verdict says a slot is tracked. */
 static SpanPlaceOf first_tracked_group(Ctx *cx, const Ast *root)
 {
     const SpanHit h = pcrec_first_in_text(cx, root, sets_tracked, pcrec_fact_group_offsets(cx));
@@ -730,9 +733,17 @@ static SpanPlaceOf first_tracked_group(Ctx *cx, const Ast *root)
         pcrec_ctx_fail(cx, 0, "internal error: a tracked group with no node to name");
     return place_of(cx, h);
 }
+void pcrec_refuse_groups(Ctx *cx, const Ast *root, const char *why)
+{
+    const SpanPlaceOf at = first_tracked_group(cx, root);
+    pcrec_span_refuse(cx, at.def, at.at,
+                      pcrec_sb_fragf(&cx->arena, "--engine=dfa cannot report this "
+                                     "pattern's groups: %s; pass --no-captures for an "
+                                     "artifact without groups, or omit --engine=dfa", why), "");
+}
 static const char *sr_captures(Ctx *cx, const Ast *root, unsigned char caps, SpanPlaceOf *at)
 {
-    if (caps != CAPV_LIVE) return NULL;
+    if (!pcrec_capv_tracked(caps)) return NULL;
     *at = first_tracked_group(cx, root);
     return "captures";
 }
@@ -1829,10 +1840,16 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
     /* [ENG-TDFA] U4c THE FULL MOVE (fixcap_design.md section 4.6): groups at
      * fixed places are written from the match span, so they are no reason for
      * the VM where the caller asked for the DFA or no VM can run the pattern
-     * (an `&`, a UCP boundary in utf8). `others` holding the DFA means the
-     * captures row alone excluded it, so its `why` goes with it. */
-    if (caps_verdict == CAPV_FIXED && (others & ENGM_DFA) &&
-        (cx->opt->engine == PCREC_ENGINE_DFA || !(others & ENGM_VM))) {
+     * (an `&`, a UCP boundary in utf8). Groups that move are written by a
+     * second walk over the match, where the caller asked for the DFA and the
+     * pattern is one a VM could run: neither an `&` nor a character-stepped
+     * machine has that walk (tag_design.md section 5). `others` holding the DFA
+     * means the captures row alone excluded it, so its `why` goes with it. */
+    if ((others & ENGM_DFA) &&
+        ((caps_verdict == CAPV_FIXED &&
+          (cx->opt->engine == PCREC_ENGINE_DFA || !(others & ENGM_VM))) ||
+         (caps_verdict == CAPV_MOVING && cx->opt->engine == PCREC_ENGINE_DFA &&
+          !cx->span && (others & ENGM_VM)))) {
         mask = others;
         why = NULL;
         why_pos = 0;
@@ -1879,12 +1896,9 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
              * cannot help, because `\K` still forces the VM after the captures
              * are gone, and D44.6's rule is that a request the pattern cannot
              * honour is REFUSED rather than answered with advice that fails. */
-            if (!node_why && caps_verdict == CAPV_LIVE) {
-                const SpanPlaceOf at = first_tracked_group(cx, root);
-                pcrec_span_refuse(cx, at.def, at.at,
-                         "this pattern requires captures (on by default); pass "
-                         "--no-captures for a DFA-only artifact, or omit "
-                         "--engine=dfa", "");
+            if (!node_why && pcrec_capv_tracked(caps_verdict)) {
+                const char *no = pcrec_mark_finish_unserved(pcrec_fact_group_offsets(cx));
+                pcrec_refuse_groups(cx, root, no ? no : PCREC_FIN_NO_SEARCH);
             }
             pcrec_ctx_fail(cx, node_why ? node_why_pos : why_pos,
                      "%s requires the VM engine, which --engine=dfa excludes",

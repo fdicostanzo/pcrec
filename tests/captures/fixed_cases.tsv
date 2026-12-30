@@ -27,6 +27,7 @@ dead-beside	-	(a){0}b(c)	bc|abcbc
 dead-beside	-	(?(DEFINE)(?<d>\d))x(?&d)(y)	x1y|xx2yy
 dead-only	-	(a){0}bc	bc|abc
 never	-	((?=abc)z)	z|abcz
+never	-	(a)?(?!)b	ab|b|
 anchor	-	^(\d+)$	12|1\n|12a
 anchor	-	(?m)^(\w+)$	ab\ncd|a\n\nb
 anchor	-	\G(ab)	abab|xab
@@ -51,12 +52,15 @@ no-vm	up	\b(ab)\b	ab|éab ab|ab é
 no-vm	up	\b(\w+)\b	ab|é€ ab|日本 b
 no-vm	up	x(\w)\b,	xé,|xa,xb,|x€,
 no-vm	up	\b(é)+\b	éé|aé é
-refused	-	(a)|b	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 0)
-refused	-	x(a+)(b+)	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 1)
-refused	-	(a)b(c)?	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 4)
-refused	u	(\w+)(é|a)	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 0)
-refused	-	(a|)b?	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 0)
-refused	-	x?(y*)$	this pattern requires captures (on by default); pass --no-captures for a DFA-only artifact, or omit --engine=dfa (pattern offset 2)
+moving	-	(a)|b	a|b|ab
+moving	-	x(a+)(b+)	xab|xaabbb|xxabab
+moving	-	(a)b(c)?	ab|abc|abcab
+moving	u	(\w+)(é|a)	é|aé|baa|bébé
+moving	-	(a|)b?	a|b|ab|
+moving	-	x?(y*)$	x|xyy|yy|x\n
+refused	-	(b)?\G(a+)(c)?	--engine=dfa cannot report this pattern's groups: \G needs the VM where groups move; pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 0)
+refused	-	x(a+)?b(?=ab)	--engine=dfa cannot report this pattern's groups: a lookaround that is not a plain test of one byte; pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 1)
+refused	-	((a)|ab){0,2047}c	--engine=dfa cannot report this pattern's groups: the code that finds them is over a limit (500000 bytes, --max-emit-code-bytes); pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 0)
 refused	-	(a)b\K	\K requires the VM engine, which --engine=dfa excludes (pattern offset 4)
 refused	-	(?>(ab))c	(?>...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)
 refused	-	(a)b\1	\1 requires the VM engine, which --engine=dfa excludes (pattern offset 4)

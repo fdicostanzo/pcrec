@@ -43,6 +43,7 @@
 #include "gen/clskit.h"
 #include "gen/memfn_sites.h"
 #include "gen/known.h"
+#include "opt/mark_finish.h"
 #include "opt/scan_choice.h"
 
 /* [EMIT-VERB rider, D112 item 2 / D76 / D94] THE ABI NUMBER IS ONE VALUE.
@@ -710,7 +711,7 @@ static void emit_search_decl(StrBuf *sb, Ctx *cx, bool twin)
  * UNSET (MEASURED on 10.46: `(?(DEFINE)(?<g>a))(?&g)` has CAPTURECOUNT 1 and
  * answers g1 = unset after a match), so the artifact must still promise it.
  * A DFA artifact with `ncaps > 1` is that pattern, or one whose groups all sit
- * at fixed places ([ENG-TDFA] U4c): the one success writer's fill
+ * at fixed places, or move and are found by a second walk ([ENG-TDFA] U4c, T2): the one success writer's fill
  * (`pcrec_emit_dfa_success` -> `emit_group_fill`) writes each group on each
  * success path (never on a no-match: K78). */
 static int dfa_artifact_ncaps(Ctx *cx)
@@ -2198,10 +2199,11 @@ static const char *span_store(Ctx *cx, const char *a, int n, bool end, const cha
                           pcrec_span_slot(cx, a, n, end), v);
 }
 
-/* Writes one line pair per group above 0 (row `per-group`), at indent `ind`:
- * PCREC_UNSET for a dead group, for a fixed one each boundary as the site's
- * own start or end expression plus or minus the fact's constant (the anchor
- * table PF_GO_ANCHOR_ROWS; no term where the constant is 0). */
+/* Writes one line pair per group above 0 (row `per-group`), at indent `ind`,
+ * each boundary from its source: PCREC_UNSET for a dead group; for a fixed one
+ * the site's own start or end expression plus or minus the fact's constant (the
+ * anchor table PF_GO_ANCHOR_ROWS; no term where the constant is 0); for one that
+ * moves the value the finish gives it, called first (src/gen/emit_finish.c). */
 static void emit_fixed_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
                                   const char *ind)
 {
@@ -2210,11 +2212,18 @@ static void emit_fixed_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
     const char *in = guarded ? "    " : "";   /* the lines' extra indent */
     if (guarded)
         pcrec_sb_printf(c, "%sif (%s) {\n", ind, s->spans);
+    const PcrecMarkFinish *const finish = cx->job->finish;
+    if (finish) pcrec_emit_finish_call(cx, c, s, pcrec_sb_fragf(&cx->arena, "%s%s", ind, in));
     for (int n = 1; n <= go->ngroups; n++) {
         const PfGoBound *const b[2] = { &go->g[n].start, &go->g[n].end };
         for (int j = 0; j < 2; j++) {
             const char *v = "PCREC_UNSET";
-            if (go->g[n].value != PF_GV_DEAD) {
+            if (go->g[n].value == PF_GV_TRACKED) {
+                if (!finish)
+                    pcrec_ctx_fail(cx, 0, "internal error: group %d moves and the "
+                                   "artifact has no walk to find it", n);
+                v = pcrec_sb_fragf(&cx->arena, "moved[%d]", 2 * (finish->marks[n] - 1) + j);
+            } else if (go->g[n].value != PF_GV_DEAD) {
                 const bool from_start = b[j]->anchor == PF_GO_AT_MATCH_START;
                 v = pcrec_sb_fragf(&cx->arena, "(ptrdiff_t)%s", from_start ? s->start : s->end);
                 if (b[j]->k)
@@ -2231,8 +2240,8 @@ static void emit_fixed_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
  * (fixcap_design.md section 4.4). A row reads the site's fill gate and the
  * `captures` row's recorded verdict, never the pattern.
  *
- * `none`: the search gate, with nothing to report or not this engine's to
- * report. ITS VM-ROUTE TEST IS LOAD-BEARING AND WAS MEASURED THE HARD WAY:
+ * `none`: `<p>__span`'s, whose callers report the groups; and the search gate,
+ * with nothing to report or not this engine's to report. ITS VM-ROUTE TEST IS LOAD-BEARING AND WAS MEASURED THE HARD WAY:
  * these emitters have TWO customers, the artifact's own engine and the VM
  * hybrid's internal DFA PREFILTER (`static` storage), whose search function
  * takes the same `capture_spans` parameter and never reports a group (the VM
@@ -2245,12 +2254,13 @@ static void emit_fixed_group_fill(Ctx *cx, StrBuf *c, const PcrecSuccess *s,
  * anchored `_match_caps` delegate, emit_comb.c) writes a loop that runs zero
  * times.
  *
- * `per-group`: each group's own constant. A tracked group on a DFA success
- * path takes no row: an internal error. */
+ * `per-group`: each group's own constant, or what the finish found. A group
+ * only the VM can track takes no row on a DFA success path: an internal error. */
 static bool gf_none(Ctx *cx, const PcrecSuccess *s)
 {
-    return s->fill == PCREC_SUCC_FILL_SEARCH &&
-           (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM || dfa_artifact_ncaps(cx) <= 1);
+    return s->fill == PCREC_SUCC_FILL_CALLER ||
+           (s->fill == PCREC_SUCC_FILL_SEARCH &&
+           (cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM || dfa_artifact_ncaps(cx) <= 1));
 }
 static bool gf_unset(Ctx *cx, const PcrecSuccess *s)
 {
@@ -2261,7 +2271,8 @@ static bool gf_unset(Ctx *cx, const PcrecSuccess *s)
 static bool gf_fixed(Ctx *cx, const PcrecSuccess *s)
 {
     (void)s;
-    return cx->job->fit.caps_verdict == CAPV_FIXED;
+    return cx->job->fit.caps_verdict == CAPV_FIXED ||
+           cx->job->fit.caps_verdict == CAPV_MOVING;
 }
 static const struct GroupFillRow {
     const char *name;
@@ -2372,8 +2383,8 @@ static void emit_search_success(Ctx *cx, StrBuf *c, const char *start,
 {
     pcrec_emit_dfa_success(cx, c, &(PcrecSuccess){
         .spans = "capture_spans", .guard = PCREC_SUCC_GUARD_EACH,
-        .fill = PCREC_SUCC_FILL_SEARCH, .start = start, .end = end,
-        .ret = "1", .ind = ind });
+        .fill = cx->job->finish ? PCREC_SUCC_FILL_CALLER : PCREC_SUCC_FILL_SEARCH,
+        .start = start, .end = end, .ret = "1", .ind = ind });
 }
 
 /* [FINDALL-NEXT] Does `<p>__find` keep label addresses in a static table, so
@@ -2433,7 +2444,8 @@ static void emit_search_head(Ctx *cx, StrBuf *c, const char *fn,
      * refuses to duplicate and which stays one shared function. The layout
      * is fixed: the part table's class `find` has no subject yet. */
     if (body) {
-        const bool shared = find_body_shared(cx);
+        const bool shared = find_body_shared(cx) &&
+                            (ent == PCREC_ENTRY_SPAN || !cx->job->finish);
         pcrec_sb_puts(c, pcrec_attr_text(shared ? PCREC_ATTR_NOINLINE : PCREC_ATTR_INLINE));
         /* An always_inline body is OWNED (A1's shape): a part it calls is
          * called from its callers, `_search` and `_next` (part_layout.c's
@@ -2486,6 +2498,20 @@ void pcrec_emit_search_wrapper(Ctx *cx, StrBuf *c, const char *fn)
     pcrec_sb_printf(c, "    return %s__find(subject, subject_length, search_from, capture_spans%s);\n"
                        "}\n", cx->opt->prefix, pcrec_vars_arg_text(cx));
     pcrec_sb_scaffold_close(c);
+}
+
+void pcrec_emit_search_groups(Ctx *cx, StrBuf *c, const char *fn, PcrecEntry ent)
+{
+    emit_search_head(cx, c, fn, ent);
+    pcrec_sb_printf(c, "    int found = %s__span(subject, subject_length, search_from, capture_spans%s);\n"
+                       "    if (found == 1 && capture_spans) {\n",
+                    cx->opt->prefix, pcrec_vars_arg_text(cx));
+    emit_group_fill(cx, c, &(PcrecSuccess){
+        .spans = "capture_spans", .guard = PCREC_SUCC_GUARD_BLOCK,
+        .fill = PCREC_SUCC_FILL_ALWAYS, .start = pcrec_span_slot(cx, "capture_spans", 0, false),
+        .end = pcrec_span_slot(cx, "capture_spans", 0, true),
+        .subject = "subject", .length = "subject_length" }, "        ");
+    pcrec_sb_puts(c, "    }\n    return found;\n}\n");
 }
 
 /* [COMPOUND] The search head for a caller outside this file: a compound's
@@ -17879,7 +17905,8 @@ void pcrec_emit_dfa_retry(Ctx *cx, StrBuf *c)
         .spans = "capture_spans", .guard = PCREC_SUCC_GUARD_FILL,
         .fill = PCREC_SUCC_FILL_SEARCH, .start = "search_from",
         .end = "last_accept_position",
-        .ret = "(ptrdiff_t)(last_accept_position - search_from)", .ind = "    " });
+        .ret = "(ptrdiff_t)(last_accept_position - search_from)", .ind = "    ",
+        .subject = "subject", .length = "subject_length", .retry = true });
     pcrec_sb_puts(c, "}\n\n");
 }
 
@@ -19708,8 +19735,10 @@ void pcrec_emit_dfa(Ctx *cx)
      * that no emitted code can WRITE is not capture-bearing in that sense —
      * PCRE2 counts it and reports it UNSET, and this engine can promise
      * exactly that. [ENG-TDFA] U4c adds the other case: a group at a fixed
-     * place is written from the match span. So `RX_NCAPS > 1` on a DFA
-     * artifact means every promised group is one or the other. See
+     * place is written from the match span; T2 the third: one that moves is
+     * found by a second walk over the match, under `--engine=dfa`. So
+     * `RX_NCAPS > 1` on a DFA artifact means every promised group is one of
+     * the three. See
      * `dfa_artifact_ncaps` and `group_fill_rows[]`. */
     /* A DFA artifact can carry no backreference — the construct is VM_ONLY by
      * its twelve registry rows and SR-8 refuses `--engine=dfa` on it by name —
@@ -19754,7 +19783,8 @@ void pcrec_emit_dfa(Ctx *cx)
          * and floor the controller's own rows read. */
         PcrecEntryShape sh = {
             .vm = false,
-            .match_own = shell || dfa_match_of(cx)->u.finish.act == CAND_FIN_NOMATCH ||
+            .match_own = shell || cx->job->finish ||
+                         dfa_match_of(cx)->u.finish.act == CAND_FIN_NOMATCH ||
                          dfa_match_is_unwrapped(cx),
             .search_match = !shell && dfa_search_calls_match(cx),
             .utf_check = pcrec_utf_check_on(cx),
@@ -19763,6 +19793,8 @@ void pcrec_emit_dfa(Ctx *cx)
             .comp_floor_any = shell && shell->floor_any,
             .retry = pcrec_iter_retry_of(cx)->needs != 0,
             .find = pcrec_iter_requested(cx) && pcrec_startpos_prologue_on(cx),
+            .moving = !shell && cx->job->finish,
+            .match_span = !shell && cx->job->finish && dfa_match_form(cx) == PCREC_FIN_FILTER,
         };
         pcrec_entry_shape(cx, &sh);
     }
@@ -19806,6 +19838,8 @@ void pcrec_emit_dfa(Ctx *cx)
     pcrec_emit_residual_inline(cx, c);
     /* [UCP] U3 the island walks' two helpers, after the DECODE they call */
     if (cx->job->dfa.island) isl_helpers(cx, c, g.searchfn);
+    /* [ENG-TDFA] the walk that finds the moving groups, ahead of its callers */
+    if (cx->job->finish) pcrec_emit_finish(cx, c);
     {
         const PcrecEntryText t = { .body = g.searchfn };
         pcrec_emit_entry(cx, &g, PCREC_ENTRY_SEARCH, &t);
@@ -19838,6 +19872,8 @@ in_entries:
             .dfa_spans = true,
         };
         const PcrecEntryText t = { .iter = &it };
+        /* a compound's own finish has this one caller */
+        if (shell && it.retry && cx->job->finish) pcrec_emit_finish(cx, c);
         if (it.retry) pcrec_emit_dfa_retry(cx, c);
         pcrec_emit_entry(cx, &g, PCREC_ENTRY_NEXT, &t);
     }

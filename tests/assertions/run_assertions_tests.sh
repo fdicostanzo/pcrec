@@ -420,7 +420,8 @@ echo "== [M6.2 wave B] the composed state budget refuses, never miscompiles =="
 # name. `--engine=dfa` restores it (do-or-die, unaffected by the fallback) and
 # `--no-captures` has to ride with it: both witness patterns carry a live
 # `((a)|ab)` capturing group, so `--engine=dfa` alone hits the earlier,
-# unrelated "requires captures" refusal first (measured) — the identical
+# unrelated "requires captures" refusal first (measured; since [ENG-TDFA] T2 it
+# builds a second machine for the groups, with limits of its own) — the identical
 # combination `run_resource_tests.sh`'s state-cap cell and
 # `run_trie_identity.sh`'s controls both needed, for the identical reason.
 refuses_at_cap() { # refuses_at_cap <pattern> <why>

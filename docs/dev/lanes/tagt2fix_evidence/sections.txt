@@ -1,0 +1,11 @@
+strict rc=0 25s 
+test-core rc=0 44s 
+test-vm rc=0 211s 
+test-registry rc=0 28s 
+test-codegen rc=0 438s 
+test-captures rc=2 0s 
+test-anchored-match rc=0 212s 
+test-rxtsource rc=0 101s 
+test-memfn-manifest rc=0 5s 
+test-memfn-arch rc=0 11s 
+test-cloud-population rc=0 9s 

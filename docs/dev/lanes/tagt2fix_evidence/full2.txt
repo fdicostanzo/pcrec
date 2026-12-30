@@ -1,0 +1,12 @@
+  refused 13: refused: pcrec: --engine=dfa cannot report this pattern's groups: \G needs the VM where groups move; pass --no-captures for an artifact without groups, or omit --engine=dfa
+  refused 2: refused: pcrec: --engine=dfa cannot report this pattern's groups: a lookaround that is not a plain test of one byte; pass --no-captures for an artifact without groups, or omit --engine=dfa
+  refused 2: refused: pcrec: --engine=dfa cannot report this pattern's groups: the code that finds them is over a limit (500000 bytes, --max-emit-code-bytes); pass --no-captures for an artifact without groups, or 
+  refused 3: refused: pcrec: --engine=dfa cannot report this pattern's groups: the machine that finds them is over a limit (4096 states); pass --no-captures for an artifact without groups, or omit --engine=dfa
+PASS: corpus: 430 patterns, 472608 matches in five ways of asking, every group right (20 refused; the forced VM judged 429, 5 of them alone, and spent its budget on 0; 428 with the whole text)
+  no judge finished: 2, such as b'(?m)(?:(((?:\\b){0,3}?){2}){0,3}?){0,2}[a-c][ab]'
+PASS: anchored:61:1500: 1873 patterns, 6455694 matches in five ways of asking, every group right (0 refused; the forced VM judged 1873, 2 of them alone, and spent its budget on 0; 1872 with the whole text)
+  refused 1: refused: pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm)
+PASS: utf8:7:500: 624 patterns, 1923473 matches in five ways of asking, every group right (1 refused; the forced VM judged 624, 0 of them alone, and spent its budget on 0; 623 with the whole text)
+checks passed: 3
+checks failed: 0
+PASS: moving.rxt under --engine=dfa

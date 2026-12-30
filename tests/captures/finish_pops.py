@@ -11,7 +11,13 @@ import finish_big as big
 
 # pattern, letters of its subjects, why it is here, what declines it ('' : it has a finish), 'utf8' where it is asked in UTF-8
 L_LOOK, L_VM, L_FIXED = 'not a plain test of one byte', 'needs the VM', 'no moving group'
-L_SEARCH, L_MACHINE, L_IT = 'the DFA of its search is over a limit', 'declined: its machine is over a limit', 'declined: it is over a limit'
+L_SEARCH, L_MACHINE, L_IT = 'the DFA of its search is over a limit', 'declined: the machine that finds them is over a limit', 'declined: building the machine that finds them is over a limit'
+L_G = 'declined: \\G'
+# what `--engine=dfa` says of a pattern so declined (moving_check.py); a pattern without a moving group compiles
+SAID = {L_LOOK: "cannot report this pattern's groups: a lookaround that is not a plain test of one byte;", L_G: "groups: \\G needs the VM where groups move;",
+        L_VM: ' requires the VM engine, which --engine=dfa excludes', L_SEARCH: 'pattern too complex for the DFA engine (>32000 states; ',
+        L_MACHINE: 'groups: the machine that finds them is over a limit (4096 states);',
+        L_IT: 'groups: building the machine that finds them is over a limit (48000000 state-set elements, --max-subset-elems);'}
 NAMED = [
     (r'(a+)(\s*$)?', 'ab c\n', 'two views, one list', ''), (r'(\w+)(\s*$)?', 'ab c\n', 'the same', ''),
     (r'a(?:$()|)', 'ab c\n', 'the same, an empty group', ''), (r'a(?:\b()|)', 'ab c\n', 'views by the next byte', ''),
@@ -49,23 +55,51 @@ NAMED = [
     (r'(?:\b()|(a))+b', 'ab', 'an empty required pass, greedy', ''),
     (r'(?:$\n|(a).a)', 'ab\n', 'a state met at the end first, then with a byte to come', ''),
     (r'(?:(?<=a)()|b)?', 'ab', 'the lists of the starts differ', ''),
+    # step T2, for what holds the emitted finish
+    (r'x(a+)(b+)(c)', 'abcx', 'an edge a fixed distance before E', ''),
+    (r'^(a{2,4})?$', 'ab\n', 'match-here is the search, and finds no group', ''),
+    (r'(?:^|,)(\w*)$', 'a,b\n', 'two searches, and a retry of their own', ''),
+    (r'(?:^(a)?|(b)*)$', 'ab\n', 'the same, two groups', ''), (r'a*(c^)?+$', 'ac\n', 'the same, a group no match sets', ''),
+    (r'(?:^|b)(?:|(\n))$', 'ab\n', 'the same, a group only their retry sets', ''),
+    (r'(?m)(?:[^a]|(\b))((\A))+?', 'ab \n', 'a retry that cannot match', ''),
+    # review r418: one-line mistakes in the emitted walk that every pattern above let pass
+    (r'(?:(a)$|(a)(?!\n))', 'ab\n', 'at the end, a newline only the last one can be', ''),
+    (r'(?:|(a)$|a)', 'ab\n', 'a retry that reads what stands after its match', ''),
+    (r'(?:^()|)[ab]*c', 'abc', 'two starts that differ in their writes only', ''),
+    (r'(?:(a)$|(a))(\n|b)', 'ab\n', 'the step over the last byte is for a newline alone', ''),
+    (r'(a)(?:\z()|)', 'ab', 'the reading at the end of the text', ''),
+    (r'(?:a$\n(b)?|a\n(b)?c)', 'abc\n', 'the step over the last newline goes elsewhere and writes the same', ''),
+    (r'(?:(a+)c*\z|a+c*)', 'ac', 'a register read at the end of the text alone', ''),
+    (r'(?:|(a+)b*)', 'ab', 'a register only the retry reads', ''),
+    (r'(\w+)=(?:ab|c)+', 'a=bc', 'the walk stops where no byte can change a group (TEXT below)', ''),
+    # a run of bytes that decide nothing is one step (r418 F1)
+    (r'(?:(a)b|b)cab(k*)', 'abck', 'a run with a write on the way', ''),
+    (r'(?:(a)bcd|k)*x', 'abcdkx', 'a run that writes at its end', ''),
+    (r'(k*)(?:b(?:c(?:d(e*))?)?)?', 'bcdek', 'a match may end inside the run', ''),
+    (r'(?:(a)bcd|(b)cd)(k*)', 'abcdk', 'a run entered half way', ''),
     # in UTF-8, where a character takes several bytes: a register that holds its value plus a constant
     (r'(.{0,2})😀..[^a]', 'abé😀', 'a copy with a constant', '', 'utf8'),
     (r'(.(a.|a)){0,3}b', 'abé', 'a position and a reading with a constant', '', 'utf8'),
 ]
 # a pattern whose own matches must meet something (finish_check.py's COUNTS)
+# what the walk of a pattern has to look like where every answer stays right without it: an expression, and how often
+TEXT = {r'(\w+)=(?:ab|c)+': (rb'at < match_end', 1, 'the walk stops behind the =: only the loop of group 1 is there'),
+        r'(?:(a)bcd|k)*x': (rb'\n    at \+= 3;', 1, 'three bytes that decide nothing are one step')}
+# patterns with a group that no match can set, and the group: every other group of NAMED is set by some subject
+NEVER_SET = {r'(?:(?:b$\n|(?s:.)|(a)$))??a$\n': [1], r'(?:a$\n(b)?|a\n(b)?c)': [1], r'a*(c^)?+$': [1]}
 MUST = {r'(\w+)=(\d+)': 'early', r'(.{0,2})😀..[^a]': 'copyk'}
 DECLINED = [
     (r'(?:(a+)(?=bc)|(a+))', L_LOOK), (r'(?:(a)(?=bc)|(\w))', L_LOOK), (r'(?:(a)(?=bc)|(a))', L_LOOK),
     (r'(?:(?<=fo)(a+)|(a+))', L_LOOK), (r'(?:(?<=ab{0})(b)|(b))', L_LOOK), (r'^(?!foo)(\w+) (\w+)$', L_LOOK),
-    (r'(?:\G(a)|(a))', 'declined: \\G'), (r'^(?=.*\d)(\w+) (\w+)$', L_VM), (r'(?:(?=(a))a|b)', L_VM),
+    (r'(?:\G(a)|(a))', L_G), (r'^(?=.*\d)(\w+) (\w+)$', L_VM), (r'(?:(?=(a))a|b)', L_VM),
     (r'(a+|b)\1', L_VM), (r'(a|b(?1)c)(d)?', L_VM), (r'(?>a+|ab)(b|c)*', L_VM), (r'(a+)\K(b*)', L_VM), (r'(a+)(?C1)b', L_VM),
     (r'(\d{4})-(\d\d)', L_FIXED), (r'(|a)', L_FIXED), (r'(a|)', L_FIXED), (r'([a-z]*)', L_FIXED), (r'a+', L_FIXED),
     (r'(a(?:$|b))(?!c)', L_FIXED),
     (r'(?!)(a)?|(b)*', L_LOOK), (r'(a)?b(?=a?)', L_LOOK), (r'(a)?b(?=.)', L_LOOK, '-e', 'utf8'), (r'(a)?b(?!é)', L_LOOK, '-e', 'utf8'),
     # the DFA was tried and passed a limit: no construct here needs the VM; in the fourth one does
     (r'(a*)(.*)x.{14}', L_SEARCH), (r'(b)?(.{100})(b)*', L_SEARCH), (r'(a)?(?<=ab)c.*x.{14}', L_SEARCH), (r'(a+|b)\1.*x.{14}', L_VM),
-    (r'((a)|ab){0,4000}c', L_MACHINE), ('^' + ','.join(['(.*)'] * 256) + '$', L_IT),
+    (r'((a)|ab){0,4000}c', L_MACHINE), (r'(?:^|,)((a)|ab){0,4000}c$', L_IT),   # the second: its part has none, then the whole
+    ('^' + ','.join(['(.*)'] * 256) + '$', L_IT),
     (r'(a+)b*&\w+', "a program with '&'", '--features', 'all,bool-ops', '--no-captures'),
 ]
 

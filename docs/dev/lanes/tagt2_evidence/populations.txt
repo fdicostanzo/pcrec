@@ -1,0 +1,24 @@
+  artifacts with: retry=13 own-retry=5 match-alone=4 part-match-alone=5 loop=14 loop-writes=8 any-loop=4 copy=9 copy-k=3 switch=10 start-byte=4 start-0=8 view-end=8 view-nl=4 step-nl=1 early=44 unset=21 trap=54
+PASS: named: 58 patterns, 151507 matches in five ways of asking, every group right (0 refused; the forced VM asked for 58, for 0 alone)
+  artifacts with: retry=1 own-retry=0 match-alone=21 part-match-alone=0 loop=27 loop-writes=1 any-loop=0 copy=10 copy-k=7 switch=12 start-byte=0 start-0=1 view-end=0 view-nl=0 step-nl=0 early=16 unset=6 trap=28
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM asked for 0, for 0 alone)
+  refused 13: refused: pcrec: --engine=dfa cannot report this pattern's groups: \G needs the VM where groups move; pass --no-captures for an artifact without groups, or omit --engine=dfa
+  refused 2: refused: pcrec: --engine=dfa cannot report this pattern's groups: a lookaround that is not a plain test of one byte; pass --no-captures for an artifact without groups, or omit --engine=dfa
+  refused 3: refused: pcrec: --engine=dfa cannot report this pattern's groups: the machine that finds them is over a limit; pass --no-captures for an artifact without groups, or omit --engine=dfa
+  artifacts with: retry=82 own-retry=4 match-alone=31 part-match-alone=15 loop=64 loop-writes=31 any-loop=11 copy=12 copy-k=5 switch=82 start-byte=13 start-0=36 view-end=6 view-nl=2 step-nl=0 early=393 unset=71 trap=350
+PASS: corpus: 430 patterns, 472608 matches in five ways of asking, every group right (18 refused; the forced VM asked for 5, for 5 alone)
+  artifacts with: retry=80 own-retry=0 match-alone=0 part-match-alone=0 loop=83 loop-writes=218 any-loop=99 copy=433 copy-k=3 switch=198 start-byte=0 start-0=0 view-end=0 view-nl=0 step-nl=0 early=270 unset=258 trap=688
+PASS: family: 693 patterns, 1831480 matches in five ways of asking, every group right (0 refused; the forced VM asked for 0, for 0 alone)
+  refused 496: refused: pcrec: possessive quantifier requires the VM engine, which --engine=dfa excludes
+  artifacts with: retry=1272 own-retry=0 match-alone=0 part-match-alone=0 loop=106 loop-writes=73 any-loop=91 copy=12 copy-k=0 switch=91 start-byte=78 start-0=78 view-end=112 view-nl=50 step-nl=0 early=1274 unset=652 trap=1079
+PASS: empties:1:4: 1448 patterns, 3948858 matches in five ways of asking, every group right (496 refused; the forced VM asked for 0, for 0 alone)
+  artifacts with: retry=244 own-retry=0 match-alone=0 part-match-alone=0 loop=84 loop-writes=29 any-loop=35 copy=17 copy-k=4 switch=111 start-byte=0 start-0=0 view-end=0 view-nl=0 step-nl=0 early=954 unset=626 trap=742
+PASS: page:61:1500: 1500 patterns, 3834750 matches in five ways of asking, every group right (0 refused; the forced VM asked for 0, for 0 alone)
+  no judge finished: 2, such as b'(?m)(?:(((?:\\b){0,3}?){2}){0,3}?){0,2}[a-c][ab]'
+  artifacts with: retry=716 own-retry=8 match-alone=9 part-match-alone=11 loop=219 loop-writes=111 any-loop=51 copy=51 copy-k=18 switch=395 start-byte=124 start-0=152 view-end=92 view-nl=14 step-nl=88 early=1304 unset=1023 trap=1157
+PASS: anchored:61:1500: 1873 patterns, 6455694 matches in five ways of asking, every group right (0 refused; the forced VM asked for 2, for 2 alone)
+  refused 1: refused: pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm)
+  artifacts with: retry=256 own-retry=5 match-alone=5 part-match-alone=5 loop=20 loop-writes=50 any-loop=3 copy=42 copy-k=13 switch=321 start-byte=26 start-0=41 view-end=28 view-nl=5 step-nl=30 early=471 unset=365 trap=450
+PASS: utf8:7:500: 624 patterns, 1923473 matches in five ways of asking, every group right (1 refused; the forced VM asked for 0, for 0 alone)
+checks passed: 8
+checks failed: 0

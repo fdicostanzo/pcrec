@@ -13,6 +13,7 @@ editing here: read NOTES.md first (the memfn kit owns the text of delegated sear
 - emit_comb.c — combinator emitters: every exported entry via `pcrec_emit_entry`.
 - emit_compound.c — compound artifact shell: the parts' texts and the controller.
 - emit_dfa.c — both DFA engine emitters, axis lists, shared prologue/ABI types/`rx_info`/`main`, stamps, `pcrec_emit_find`, `PCREC_ARTIFACT_ABI`.
+- emit_finish.c — [ENG-TDFA] `<prefix>__groups`: the finish as C, the walk over a match that finds its moving groups.
 - emit_iter.c — [FINDALL-NEXT] `<prefix>_next`, `_next_n`, residual twins, scaffold bracket.
 - emit_subst.c — [M4-SUBST] the subst artifact: types block, `<prefix>_render`, record and stamps, support unit.
 - emit_vm.c — the backtracking VM emitter (rungs, lookaround, atomic, backreferences, calls, island, entry ladder, `--emit-ir`).

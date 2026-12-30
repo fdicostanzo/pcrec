@@ -1,0 +1,9 @@
+skip corpus 'NoneType' object is not iterable
+== as built 9d4581050fb6ad1f1612d201ec69fc1a  build/pcrec
+patterns 1672 registers 5409 copies in the text 4070 bytes 66969079 artifacts that differ 0 more regs 0 fewer 0 more copies 0 fewer 0 []
+== roots as they come 6b48c726a865d687edcfad4195c13756  build/pcrec
+patterns 1672 registers 5409 copies in the text 4060 bytes 66968056 artifacts that differ 79 more regs 0 fewer 0 more copies 0 fewer 1 [('named', '', b'^(.+)\\W(.+)\\W(.+)\\W(.+)$', False), ('named', '', b'(.)?(?:(a)|b)*(.)b', False), ('named', '', b'(.(a.|a)){0,3}b', True)]
+== no copy spared b6db6589e6f4e611dfc9aa74b84b7cdf  build/pcrec
+patterns 1672 registers 5409 copies in the text 4070 bytes 66969079 artifacts that differ 0 more regs 0 fewer 0 more copies 0 fewer 0 []
+== neither e7b7216d107c859719a84e4abfd8c045  build/pcrec
+patterns 1672 registers 5409 copies in the text 4060 bytes 66968056 artifacts that differ 79 more regs 0 fewer 0 more copies 0 fewer 1 [('named', '', b'^(.+)\\W(.+)\\W(.+)\\W(.+)$', False), ('named', '', b'(.)?(?:(a)|b)*(.)b', False), ('named', '', b'(.(a.|a)){0,3}b', True)]

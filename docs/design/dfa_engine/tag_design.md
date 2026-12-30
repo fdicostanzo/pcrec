@@ -69,7 +69,7 @@ groups, my leaning), and whether the comma-only loss is acceptable.
 
 ---
 
-STATUS: DESIGN rev 3, build go for T1 and T2 (D247, 2026-12-29), T1 BUILT (lane tagt1, 2026-12-29; what the build taught is marked [T1]) (lanes tagdesign2 and tagdesign3, 2026-12-29; D208 add. 11). Reviewed r412 and r413; section 13 says where each finding is closed.
+STATUS: DESIGN rev 3, build go for T1 and T2 (D247, 2026-12-29), T1 BUILT (lane tagt1, 2026-12-29; what the build taught is marked [T1]), T2 BUILT (lanes tagt2 and tagt2fix, 2026-12-29, review r418; marked [T2]) (lanes tagdesign2 and tagdesign3, 2026-12-29; D208 add. 11). Reviewed r412 and r413; section 13 says where each finding is closed.
 PATH: beside `tdfa_arch.md` (accepted 2026-12-12); section 9 lists every departure from it.
 MODEL: `docs/dev/lanes/tagdesign_evidence/` (`tagmodel.py`). Every number is from the model of rev 2 unless its row names `build/pcrec`.
 WORDS: a MARK is a group's open or close carried in the automaton (a tag). A SLOT is one live mark's position as one thread of one view
@@ -182,9 +182,10 @@ start like two existing machines, and takes the limit of the one the pattern has
 cannot enter: pcrec's own machine for the nginx line has 501 states because it does; the finish has 186 before merging.
 
 **The emitted finish.** Code, a label a state, registers as locals (D19). The finish is one `static` function, not inlined, called
-from every success site; T2 re-counts the 28 in that form. At E the finish turns the reading of its end state and view into one OUT
+by the one place of each entry that holds S and E ([T2]: not from every success site, a scan has many). At E the finish turns the reading of its end state and view into one OUT
 value for each edge of a moving group (unset, E-k, S+k or register+k). The writer's source `register` names that out value, never an
-allocator register. The counts of section 3 are for a finish that stores the groups itself; T2 re-counts. The table form needs more instructions on 26 of 28, and lost on
+allocator register. The counts of section 3 are for a finish that stores the groups itself. [T2] Re-counted on the artifacts: `docs/dev/lanes/tagt2_evidence/instr28.txt`
+(instructions a match, bytes, gcc's work, registers, all 28) and `own_cost.txt` (what pcrec and gcc spend); after r418 seven of the 28 are a little smaller, none larger. The table form needs more instructions on 26 of 28, and lost on
 long records in the timed study. One form is built: code.
 
 **The writer of groups.** The existing per-group row writes every edge from its SOURCE: a constant from S, a constant from E, unset, or `register` (an out value). So one
@@ -217,6 +218,10 @@ retry; the subset budget. **Deleted:** under `--engine=dfa`, a moved pattern's V
   `attempt` machine searches 21; the other 7 have a match-here machine.
 - **Text and compile time.** T2 uses the existing emitted-size limit; the finish counts in it. T2 records gcc's cost of its largest admitted finishes (F18, PLAN): if one
   costs over ten times its artifact without it, the next measure is a finish out of line or a register limit.
+  **[T2] The mark is passed** (r418 F3): the walk is ONE function of n states, and gcc's work on it grows faster than n. `(a|b)*a(?:a|b){N}` for N = 7, 8, 9, 10 costs gcc
+  6,336 / 20,225 / 72,779 / 271,296 million instructions, at 9 about 149 times the artifact without groups. No bound is set: a limit is a constant, wants its own measurement, and comes before T3.
+  A run of bytes that decide nothing is one step (r418 F1), so literals no longer grow this way; states with a real choice do.
+  A walk whose text alone is over the emitted-size limit is refused at once, for its groups (r418 F2).
 - **T1 reports pcrec's own counts** for the 28 before any growth limit is set. The model reproduces pcrec's interned count on 24 of 28 (section 3a).
 - **Past any limit** under `--engine=dfa`: refused, as today. In a split: today's artifact, byte for byte, by U4d-iii's decline.
 
@@ -365,6 +370,7 @@ Before step 4 (PLAN, r413 C2 and C3): a regime under 10 patterns is printed NOT 
 | **T1** marks, dark | the finish's NFA with mark nodes, the trie's decline, the splice; its build-site rows; origins beside the steps; the retry's start; the slot analysis and registers; the minimizer's label; a listing of a finish as text. All only on request | nobody | byte identity over the corpus; the listing replayed against libpcre2 before any C exists; pcrec's counts for the 28; plants and reach of section 8 |
 | | [T1] as built: `src/opt/mark_finish.c` (what has a finish, its build, the listing), `src/opt/mark_regs.c` (slots to registers, the loops, the early end), origins in `src/ir/dfa.c`; `pcrec-harness --harness=finish-listing` | | |
 | **T2** `--engine=dfa` | `MOVING` and its readers; the finish as code; the register source; search, match-here, retry; `emit_match_def` asks for group 0 alone, no finish runs for it; the declines of section 4. Spec: cli.md 1.13 and 2.10, tuning.md 2.63, pattern_language.md 7.13, limits.md 8.4, `RX_NCAPS`, the give-up text, the cost of a missing match-here | who passes `--engine=dfa`: refused before, compiles now. **First step that serves the large patterns** | `--engine=dfa` over every captures-only pattern against libpcre2 and the forced VM; no mover without the flag; F6's two patterns still refused; gcc's cost recorded |
+| | [T2] as built: `src/gen/emit_finish.c`, one function `<p>__groups`, a further reader of the walk of T1. The search is an entry of its own, `<p>__span`, that knows group 0 alone; `_search`, `_match_caps` and the retry call it and then the walk, `_match` calls it only. `moving.rxt`, `moving_check.py` | | |
 | **T3** the default, switched off | the split's row for MOVING, off, with its own test lever; `groups-growth`'s row; the stamps, one for the finish's host | nobody | with the lever: all of section 8; without: identity but for a new stamp value |
 | **T4** the switch | per section 6 | everyone | the manifest equals the movers; REACH sweep |
 
@@ -443,10 +449,12 @@ family, both random grammars and the 28. Patterns of section 4 are tested to be 
 | site 6: about 29 tests on NFA node kinds decide the new kind | only the walks that see the finish's NFA: closure, step, trie, splice, `eps_edge` (the cycle test behind the empty-pass rule, K18) and `build_dfa_body`'s entry scan; the others assert they never meet a mark. [T1] Two pass it as an empty step without asserting, `wdrain` and `width_succ` (`src/facts/kset.c`): facts are asked of the search's NFA, never of a finish's |
 | site 12: readers of a self-loop as a stay, the scan-edge pass | not run on the finish; it has its own loop rule |
 | site 17, RF-8: a new Job machine joins four hand lists (prime pool, prime roles, frees, start-table bits) | joins frees; the other three do not apply, as primed machines are declined. RF-8 rides if it is open |
-| site 25: a compound part that writes groups | a part calls the same writer; `(?:^\|,)(\w+)$` under `--engine=dfa` is T2's witness |
+| site 25: a compound part that writes groups | a part calls the same writer; `(?:^\|,)(\w+)$` under `--engine=dfa` is T2's witness. [T2] So is `a*(c^)?+$`: the shell of a compound has a retry of its own, and that retry needs a walk of its own |
 | site 26, RF-6: the lowering choice as rows | not needed: the finish has its own build site |
-| site 33, RF-7: `_match_caps` as an entry row | the finish is a new callee of `_search`, `_match_caps` and `__retry`, all through the success writer |
+| site 33, RF-7: `_match_caps` as an entry row | the finish is a new callee of `_search`, `_match_caps` and `__retry`, all through the success writer. [T2] Not through every success site: a scan has many, the walk one caller each, so the caller that has S and E asks for the walk and hands its marks to the success writer |
 | `fixcap_design.md` 8: a stamp for the route (D46) | T3: the host of the finish, or none |
+| section 5's readers of the verdict | [T2] two more: `pd_no_moving` (`mark_finish.c`), `pcrec_mark_finish_attach` |
+| the order of colouring in T1 (crowded sets first, a copy spared) | [T2] dropped: over 1,672 moving patterns no register fewer, 10 copies more; over the 28 no copy run differs (`docs/dev/lanes/tagt2_evidence/copies28.txt`) |
 | `tdfa_eval.md`: the shared-sentinel table form | not built (section 1, code) |
 
 ## 10. What the predicate blocks get

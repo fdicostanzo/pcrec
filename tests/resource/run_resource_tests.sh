@@ -3130,7 +3130,8 @@ fi
 # [SEL-1] `--no-captures --engine=dfa`: this pattern's `(a|b)` groups are
 # capturing groups (default on), so `--engine=dfa` ALONE would refuse on the
 # earlier, unrelated "requires captures" ground before ever reaching the
-# construction under test (measured, first draft of this fix) — exactly
+# construction under test (measured, first draft of this fix; since [ENG-TDFA] T2
+# it builds a second machine for the groups instead, with a refusal of its own) — exactly
 # run_trie_identity.sh's own finding one section over. `--no-captures` is
 # answer-neutral for what this check reads: D31's A_CAP erasure already makes
 # captures invisible to nfa.c's construction, so the automaton is unchanged.

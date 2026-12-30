@@ -9,5 +9,5 @@ SAB_REACH='"$PCREC" --features all --engine=dfa -p rx -o - --pattern "(a){0}b(c)
 SAB_REACH_EXPECT="REACH-GROUP-ON-DFA"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            if (go->g[n].value != PF_GV_DEAD) {'
-SAB_AFTER='            if (true) {   /* SABOTAGE S5444 */'
+SAB_BEFORE='            } else if (go->g[n].value != PF_GV_DEAD) {'
+SAB_AFTER='            } else if (true) {   /* SABOTAGE S5444 */'

@@ -525,7 +525,7 @@ int <prefix>_search(const unsigned char *s, size_t n, size_t startpos,
 - <a id="s3-1-p4"></a>[3.1¶4] **Every return other than `1` leaves the whole `caps` array untouched**, on
   every engine and through every entry that takes one (`_search`,
   `_search_in`, `_match_caps`, `_match_caps_in`). That includes a DFA artifact
-  with `<PREFIX>_NCAPS >= 2` (§5¶3): its groups' slots are written on a
+  with `<PREFIX>_NCAPS >= 2` (§5¶3, ¶3a): its groups' slots are written on a
   success only, `PCREC_UNSET` for a group no match can set.
 - <a id="s3-1-p5"></a>[3.1¶5] **`caps` may be `NULL`** (an existence-only search).
 - <a id="s3-1-p6"></a>[3.1¶6] **`startpos > n` returns `0`.** Every position at or beyond `n` counts as a
@@ -1421,6 +1421,17 @@ const ptrdiff_t (*caps)[2];         /* rx_ctx field; half-open [start, end) pair
   group's place (`facts_listing.md` §4.1.2¶5b). When such a pattern is compiled
   to the DFA is `cli.md` §1.13¶1's; the groups reported are the same on either
   engine, on every entry.
+- <a id="s5-p3a"></a>[5¶3a] **Groups that move on a DFA artifact.** Under `--engine=dfa` a
+  DFA artifact also delivers groups that are at no fixed place, such as those of
+  `(\w+)=(\d+)` or `(a)|b` (`cli.md` §1.13¶1a has the exceptions). They are not
+  known when the search ends: the entry then walks the match once more, from its
+  start to its end, and writes them. So an entry that is given a `caps` array and
+  succeeds costs up to one more pass over the bytes of the match, whatever its
+  answer: the pass stops early where no later byte can change a group. A failed
+  call, a call with `caps` `NULL` and `<prefix>_match`, which reports no group
+  (§3.2¶3), make no such pass; the find-all iterator makes it for every match, also
+  with `caps` `NULL`. The pass keeps its state in a fixed number of locals
+  and can neither give up nor fail. The groups are the ones the VM reports.
 - <a id="s5-p4"></a>[5¶4] **Every pair `0..<PREFIX>_NCAPS-1` is written on a completed match**; no
   watermark is needed at read time.
 - <a id="s5-p5"></a>[5¶5] **On a failed match the caller's array is left untouched**, and a give-up or
@@ -1563,7 +1574,7 @@ matching the same subject on the same thread.
   and `'(?<g>a)'` is refused with `requires module 'named-groups'`; with
   `--features named-groups` it compiles with `nnames = 1`.
 - <a id="s5-4-p3"></a>[5.4¶3] **`slot`** is the group's caps index when the build delivers one, and `-1`
-  otherwise, on either engine (§5¶3). Measured on `'a(?<b>b|c)+d'`
+  otherwise, on either engine (§5¶3, ¶3a). Measured on `'a(?<b>b|c)+d'`
   with `--features named-groups`: captures-on emits `{ "b", 1, 1, NULL }`;
   `--no-captures` emits `{ "b", 1, -1, NULL }` and selects the DFA
   (`.engine = 1`). The captures-on artifact's `rx_info` reads
@@ -2340,7 +2351,7 @@ value set does not describe.
 | value | mechanism |
 |---|---|
 | `"unwrapped"` | the artifact carries a third machine — the forward tables without the start-anywhere self-loop — and runs it from `ctx->pos` |
-| `"search-filter"` | the entry runs `<prefix>_search` and rejects a match not starting at `ctx->pos`; the populations of §3.2. Only the size-cap drop among them reads `<PREFIX>_ENGINE_SEL "size-cap-retry"`; the others read their ordinary selection |
+| `"search-filter"` | the entry runs the search of `<prefix>_search` (group 0 alone where groups move, §5¶3a) and rejects a match not starting at `ctx->pos`; the populations of §3.2. Only the size-cap drop among them reads `<PREFIX>_ENGINE_SEL "size-cap-retry"`; the others read their ordinary selection |
 | `"nomatch"` | the artifact's scan is `"empty"`: the entry answers `-1` after the startpos check, with no scan (§3.2¶6a) |
 
 <a id="s6-3-5"></a>
@@ -3812,8 +3823,8 @@ any subject, but where `\K` sets the start: it reports the place the path crosse
   and `<prefix>_next` inherit this from `<prefix>_search`.
 - <a id="s9-5-p2a"></a>[9.5¶2a] **An empty match between two ill-formed units.** At a position whose units on both sides are ill-formed and neither is a stray continuation byte, libpcre2 can report an empty match from a search that starts AT that position and not from one that starts earlier; pcrec reports it from every start. `\B` over `61 c3 c3 61` under `-e utf8`: pcrec `(2,2)` from 0, 1 or 2; libpcre2 no match from 0 or 1, `(2,2)` from 2. Every engine and the character-stepped DFA alike (`docs/dev/known_issues.md`).
 - <a id="s9-5-p3"></a>[9.5¶3] **An ill-formed subject END** is a related divergence of the empty-match
-  family (`$`, `\z`, `\Z`, `(?m)$`, `\B`, `(?<!.)`), recorded as
-  `docs/dev/known_issues.md` K74 (which names `$` and `\B`): over `e3 81` pcrec reports `(2,2)` for `$`
+  family (`$`, `\z`, `\Z`, `(?m)$`, `(?m)^`, `\B`, `(?<!.)`), recorded as
+  `docs/dev/known_issues.md` K74: over `e3 81` pcrec reports `(2,2)` for `$`
   where libpcre2 reports nothing.
 
 ---

@@ -1898,6 +1898,8 @@ The Mac scratch read had `base10num-grok` mix4k at +27% and did not list hex4k. 
 
 **Widened 2026-10-22 (D27 lane iterd27 + lane iterdoc):** the same divergence reproduces for `\z`, `\Z`, `(?m)$` and `(?<!.)` at an ill-formed end, not only `$` and `\B`. Repros: worktrees/.mgr/iterd27/ (manager scratch, uncommitted) and docs/dev/lanes/iterdoc_report.md on lane/iterdoc.
 
+**Widened 2026-12-29 (review r418 F17, critic finding ANSWERS-1; lane tagt2fix):** `(?m)^` before an ill-formed end diverges too. Under `-e utf8`, `(?m)^` on the bytes `0a c3` from startpos 1: pcrec (DFA and forced VM) reports (1,1), libpcre2 10.46 with PCRE2_MATCH_INVALID_UTF nothing: its text ends before the cut character, and `(?m)^` does not hold at a text's end.
+
 ---
 
 ## K73 — FIXED 2026-09-29 (lane k73utf, ruling (a); abi 46 -> 47) — empty pattern on a lone ill-formed byte under `-e utf8` (found by lane ucpu2, 2026-09-29, side finding)
