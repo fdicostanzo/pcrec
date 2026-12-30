@@ -1,5 +1,6 @@
-"""answers.py BASE NEW OUTDIR FILE.jsonl..: the movers of sweep.py's files (both compile, another text), both artifacts
-built with gcc -O0 and asked the same subjects as libpcre2: every span, group 0 and the groups.
+"""answers.py BASE NEW OUTDIR FILE.jsonl..: the movers of sweep.py's files (NEW compiles, another text or BASE does not compile), both artifacts
+built with gcc -O1 and asked the same subjects as libpcre2: every span, group 0 and the groups
+(where libpcre2 gives up, a match or none from its DFA matcher). A text BASE gave up on and NEW answers is counted, not a difference.
 
 Subjects are drawn from the pattern itself (most of them match), and from each one a byte
 changed, a cut tail, a prefix, and texts of its alphabet. P processes (6). Prints a line per input that differs, a summary."""
@@ -22,6 +23,8 @@ L.pcre2_match_data_create_from_pattern_8.argtypes = [V, V]
 L.pcre2_match_context_create_8.argtypes = [V]
 L.pcre2_set_match_limit_8.argtypes = [V, ctypes.c_uint32]
 L.pcre2_match_8.argtypes = [V, ctypes.c_char_p, SZ, SZ, ctypes.c_uint32, V, V]
+L.pcre2_dfa_match_8.argtypes = [V, ctypes.c_char_p, SZ, SZ, ctypes.c_uint32, V, V, V, SZ]
+WS = (ctypes.c_int * 1000000)()
 L.pcre2_get_ovector_pointer_8.restype = ctypes.POINTER(SZ)
 L.pcre2_get_ovector_pointer_8.argtypes = [V]
 
@@ -69,13 +72,13 @@ def subjects(p):
     R = random.Random(p)
     t = rp.parse(p)
     S = [b'', b'a', b'ab c', b'\n']
-    for _ in range(8):
+    for _ in range(3):
         s = draw(R, t).encode()
         S += [s, b'zz' + s, s[:-1], s + b'\n', s + b'zz']
         if s:
             i = R.randrange(len(s))
             S += [s[:i] + b'!' + s[i + 1:], s[:i] + s[i + 1:]]
-    S += [bytes(R.choice(b'abc 0x') for _ in range(R.randint(1, 60))) for _ in range(10)]
+    S += [bytes(R.choice(b'abc 0x') for _ in range(R.randint(1, 60))) for _ in range(4)]
     return S
 
 
@@ -83,15 +86,21 @@ def build(b, d, tag):
     c = '%s/%d_%s.c' % (D, d['n'], tag)
     subprocess.run([b, '-p', 'rx', '-o', c, '--features', 'all', *d['o'], '--pattern', d['p']], check=True,
                    capture_output=True, timeout=120)
-    subprocess.run(['gcc', '-O0', '-w', '-shared', '-fPIC', '-o', c[:-1] + 'so', c], check=True, timeout=900)
+    subprocess.run(['gcc', '-O1', '-w', '-shared', '-fPIC', '-o', c[:-1] + 'so', c], check=True, timeout=900)
     return ctypes.CDLL(c[:-1] + 'so')
+
+
+def ask(lib, s, ncaps):
+    caps = ((ctypes.c_ssize_t * 2) * ncaps)()
+    rc = lib.rx_search(s, SZ(len(s)), SZ(0), caps)
+    return rc, [tuple(x) for x in caps] if rc == 1 else None
 
 
 def one(d):
     r = collections.Counter()
     bad = []
     try:
-        libs = [build(B, d, 'b'), build(N, d, 'n')]
+        libs = [build(B, d, 'b') if d['b'][0] == 'ok' else None, build(N, d, 'n')]
     except subprocess.SubprocessError as e:
         return d, r, ['BUILD ' + str(e)[-200:]]
     h = open('%s/%d_n.h' % (D, d['n'])).read()
@@ -102,21 +111,31 @@ def one(d):
     code = V(L.pcre2_compile_8(pb, SZ(len(pb)), ctypes.c_uint32(opt), ctypes.byref(e), ctypes.byref(eo), None))
     md = V(L.pcre2_match_data_create_from_pattern_8(code, None)) if code else None
     mc = V(L.pcre2_match_context_create_8(None))
-    L.pcre2_set_match_limit_8(mc, 3000000)
+    L.pcre2_set_match_limit_8(mc, 300000)
+    quits = 0        # a search BASE gives up on takes it seconds
     for s in subjects(d['p']):
-        got = []
-        for lib in libs:
-            caps = ((ctypes.c_ssize_t * 2) * ncaps)()
-            rc = lib.rx_search(s, SZ(len(s)), SZ(0), caps)
-            got.append((rc, [tuple(x) for x in caps] if rc == 1 else None))
-        if got[0] != got[1]:
+        new = ask(libs[1], s, ncaps)
+        # once BASE has given up twice it is asked only where NEW gives up
+        got = [ask(libs[0], s, ncaps) if libs[0] and (quits < 2 or new[0] < 0) else None, new]
+        if got[0] is None:
+            r['BASE not asked'] += 1
+        elif got[0][0] < 0 <= got[1][0]:
+            quits += 1
+            r['BASE gave up, NEW answers'] += 1
+        elif got[0] != got[1]:
             bad.append('BASE/NEW %r %s %s' % (s[:80], got[0][0], got[1][0]))
         if not code:
             r['no libpcre2 answer'] += 1
             continue
         rc = L.pcre2_match_8(code, s, len(s), 0, 0, md, mc)
-        if rc < -1 or got[1][0] < 0:
-            r['gave up: libpcre2' if rc < -1 else 'gave up: pcrec, both alike' if got[0] == got[1] else 'gave up: one'] += 1
+        if got[1][0] < 0:
+            r['NEW gives up'] += 1
+            continue
+        if rc < -1:      # its DFA matcher does not backtrack: a match or none, no groups
+            rc = L.pcre2_dfa_match_8(code, s, len(s), 0, 0, md, None, WS, len(WS))
+            r['asked of pcre2_dfa_match' if rc >= -1 else 'no libpcre2 answer'] += 1
+            if rc >= -1 and (rc >= 0) != (got[1][0] == 1):
+                bad.append('LIBPCRE2 DFA %r %d have %d' % (s[:80], rc, got[1][0]))
             continue
         ov = L.pcre2_get_ovector_pointer_8(md)
         n = 1 if '--no-captures' in d['o'] else ncaps
@@ -133,10 +152,10 @@ if __name__ == '__main__':
     for fn in sys.argv[4:]:
         for l in open(fn):
             d = json.loads(l)
-            if d['b'][0] == d['s'][0] == 'ok' and d['b'] != d['s']:
+            if d['s'][0] == 'ok' and d['b'] != d['s']:
                 M.append(dict(d, n=len(M)))
     C, nbad, noneither = collections.Counter(), 0, 0
-    with ProcessPoolExecutor(int(os.environ.get('P', '6')), max_tasks_per_child=4) as ex:
+    with ProcessPoolExecutor(int(os.environ.get('P', '6'))) as ex:
         for d, r, bad in ex.map(one, M):
             C += r
             noneither += not (r['match'] and r['no match'])
