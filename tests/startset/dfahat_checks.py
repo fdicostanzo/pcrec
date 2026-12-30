@@ -87,7 +87,7 @@ TMO = 120
 # ssbuild3; docs/dev/lanes/ssbuild3_report.md).
 FLOOR_BLOCKS = 1700          # blocks compiled on both arms
 FLOOR_MOVERS = 35            # corpus movers (71 at landing)
-FLOOR_PROVED = 7             # of those, the re-scans from a proved start (7 at K261)
+FLOOR_PROVED = 5             # of those, the re-scans from a proved start (7 at K261; two of them, which never match, are empty since U4d-iv)
 
 HAT = ("first-memchr-bounded", "first-class-bounded")
 # The three cross-row mechanisms a DFA-hat mover may move (startset.md §4.3):
