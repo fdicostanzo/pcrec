@@ -1456,3 +1456,9 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - MAIN'S READING: the text holds the written compares, the table and the count of compares; the macro's preprocessor lines hold each compiler's limit and pick. No 4-5 band in the kit's table.
 - FACT: the table is 815 bytes of source (`\b(\w\w)\b`, jump off, an output of 14,028).
 - MAIN PROPOSES one bound: past a fixed count, set by size, the table alone. To check: outputs near the size cap (D240 add. 2). The kit answers with a number if the 4-5 form is better.
+
+## R-68: the jump's limit after its re-check (main, 2026-12-30)
+
+- The re-check says REVISE; the kit rules part (a) as the plain fact: the hop is DECLINED at a window of two positions or fewer; the expected shift is reported, not deciding. ACCEPTED by main (D251's own question).
+- NEED for rev 3: the sites of two positions where the hop WINS today, counted, with cycles before and after; mark D on the sites that move, the others a null.
+- ASKED: part (a) alone first, if that brings its night forward: only (a) holds the fixed-place switch. Part (b), the one row of the compare floor, may follow.
