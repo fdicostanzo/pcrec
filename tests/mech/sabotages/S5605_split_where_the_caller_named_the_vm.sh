@@ -5,8 +5,8 @@ SAB_FILE="src/opt/select_engine.c"
 SAB_SUITES="vmfree"
 SAB_DESC='condition 5 dropped: `--engine=vm -fprefilter` gives a search with no VM in it'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5605."
-SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=vm-free-search --features all -p rx -o - --pattern "(a)b" | grep "^#define RX_VM_SEARCH" >/dev/null && echo REACH-VM-ARTIFACT-UNDER-LEVER'
-SAB_REACH_EXPECT="REACH-VM-ARTIFACT-UNDER-LEVER"
+SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(a)b" | grep "^#define RX_VM_SEARCH" >/dev/null && echo REACH-VM-ARTIFACT'
+SAB_REACH_EXPECT="REACH-VM-ARTIFACT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='           fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&'

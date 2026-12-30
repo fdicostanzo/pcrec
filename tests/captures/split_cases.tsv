@@ -2,9 +2,9 @@
 # arm       what the row is for (docs/design/dfa_engine/fixcap_design.md 4.1 to 4.5, 4.7)
 # opts      u utf8, i caseless, p --ucp, - none; every row runs with --features all
 # args      more options, - none
-# form      split: the search ends at the DFA's answer | vm: the VM finishes it, the default artifact | dfa: a DFA artifact |
-#           empty: the DFA proves that nothing matches, where the default is a VM artifact
-# stamps    NAME=value;.. the lever's artifact must have, - none
+# form      split: the search ends at the DFA's answer | vm: the VM finishes it, the denied artifact | dfa: a DFA artifact |
+#           empty: the DFA proves that nothing matches, where the denied artifact is the VM's
+# stamps    NAME=value;.. the artifact must have, - none
 # records   regular expressions, `;` between them, each found on a line of the check build's stderr (a space is
 #           a TAB there), or on none where it begins with `!`; - none
 # subjects  `|` between them, Python string escapes; `<30*a>` is thirty of them. The checker adds its own near them (not to `no-give-up`)

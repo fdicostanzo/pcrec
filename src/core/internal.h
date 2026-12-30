@@ -319,12 +319,6 @@ typedef struct {
      * lost its match-here machine, the lever prints `FIRSTRUN` lines to stderr
      * that say by what and what became of it. Off on every shipped compile. */
     unsigned one_pass_caret : 1;
-    /* [ENG-TDFA] U4d `--harness=vm-free-search`: a pattern whose groups are all
-     * at fixed places is searched by the DFA alone (the switch of
-     * docs/spec/tuning.md section 2.63, off by default), so the split can be
-     * built and tested before it is the default. The public deny wins over it.
-     * Off on every shipped compile. */
-    unsigned vm_free_search : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the

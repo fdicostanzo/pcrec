@@ -5,8 +5,8 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="vmfree"
 SAB_DESC='the VM'"'"'s hand needs the cells of a VM search on every route, so a split stamps an end window that its text does not have'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5621."
-SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=vm-free-search --features all -p rx -o - --pattern "(a)\$" | grep "^#define RX_VM_SEARCH" >/dev/null && echo REACH-VM-ARTIFACT-UNDER-LEVER'
-SAB_REACH_EXPECT="REACH-VM-ARTIFACT-UNDER-LEVER"
+SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(a)\$" | grep "^#define RX_VM_SEARCH" >/dev/null && echo REACH-VM-ARTIFACT'
+SAB_REACH_EXPECT="REACH-VM-ARTIFACT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    cand_path_visit(cx, &p, CAND_SLOT_LOCATE, p.locate);

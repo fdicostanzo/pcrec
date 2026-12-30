@@ -5,7 +5,7 @@ SAB_FILE="src/opt/select_engine.c"
 SAB_SUITES="vmfree"
 SAB_DESC='condition 1 dropped: a pattern the DFA cannot host for another reason than its captures is split'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5601."
-SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=vm-free-search --features all -p rx -o - --pattern "(?>(a)(b))" | grep "^#define RX_VM_SEARCH \"vm\"" >/dev/null && echo REACH-ATOMIC-NOT-SPLIT'
+SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(?>(a)(b))" | grep "^#define RX_VM_SEARCH \"vm\"" >/dev/null && echo REACH-ATOMIC-NOT-SPLIT'
 SAB_REACH_EXPECT="REACH-ATOMIC-NOT-SPLIT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

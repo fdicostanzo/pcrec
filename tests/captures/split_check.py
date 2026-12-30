@@ -1,27 +1,32 @@
 #!/usr/bin/env python3
 """tests/captures/split_check.py -- [ENG-TDFA] U4d: the VM-FREE SEARCH (docs/spec/tuning.md 2.63), the artifact whose search ends
-at the DFA's answer while its match-here entries stay the VM's (docs/design/dfa_engine/fixcap_design.md section 4). The form is
-off by default; the test-only lever `--harness=vm-free-search` of pcrec-harness turns it on here.
+at the DFA's answer while its match-here entries stay the VM's (docs/design/dfa_engine/fixcap_design.md section 4).
 
-THE TEXT, over every distinct corpus pattern (byte and utf8) and split_cases.tsv. Three compiles each: pcrec's default (D), the
-lever with the denial beside it (A), the lever (B).
-  off        A is D's text: the denial wins over the lever, and the form is off by default
+THE TEXT, over every distinct corpus pattern (byte and utf8) and split_cases.tsv. Two compiles each: pcrec's default (B) and
+`-fno-vm-free-search` (D).
+  denied     D is never a split
   not split  B is D's text wherever RX_VM_SEARCH is not "dfa"
   here       on a split, every function a match-here entry reaches, and every table and macro it names, is D's text
   edge       on a split, no function the search entries reach takes an `rx_ctx` (the match-here entries and the VM's program
              take one), so a search cannot give up; `_next` and `_next_n` reach one through `__retry` alone
   floor      where the reverse pass has its floor, `search_from` is the floor from that line on: only the pass's bound reads it
   stamps     every VM stamp is D's, but the few that describe the VM's search; the scan's stamps are the group-free twin's
+THE MOVERS (the design's 4.7): the corpus patterns whose default text is not the denied one are those that should move, by a
+MODEL that is not pcrec's: docs/design/dfa_engine/dfa_captures/fixcap_fact.py reads the pattern with its own parser and says
+whether every group is at a fixed place. It is asked where D's own stamps leave only that open: a VM artifact because of a
+group, the `--no-captures` twin a DFA artifact, a prefilter of the pattern's own language. Anywhere else nothing may move.
+split_model.tsv holds, by hand, what the model and its own hand table do not read; a pattern neither reads is counted, and too many are a FAIL.
 THE ANSWERS: every split pattern against libpcre2, as fixed_check.py asks a DFA artifact (search from every start, match-here,
 find-all by one and by three; every group; nothing written where there is no match).
 THE WITNESSES, split_cases.tsv: one row or more per condition of the design's 4.1, per finish and per reader (4.7). Each row says
 which form it must take; its `stamps` must hold, and with a check build (--check-build) it must compile there to the same text,
 with the records its `records` column names.
-THE SEARCH ALONE (--entries BIN, split_entries.c): an artifact that exports the search and no iterator answers as the default form
+THE SEARCH ALONE (--entries BIN, split_entries.c): an artifact that exports the search and no iterator answers as the denied form
 does from every start, those past the end and inside a character too.
 GIVE-UPS: a row of the `no-give-up` arm holds a text on which D's search gives up and the split's answers as libpcre2 does.
 
-Usage: split_check.py PCREC HARNESS WORKDIR [--check-build BIN] [--entries BIN] [--only text,answers,cases] [-j N]
+Usage: split_check.py PCREC HARNESS WORKDIR [--check-build BIN] [--entries BIN] [--only text,movers,answers,cases] [-j N]
+HARNESS is asked only for a row of split_cases.tsv with a `--harness=` option. `movers` needs libpcre2 (the model's file loads it).
 Env: CC, GENCFLAGS, PCRE2_CFLAGS, PCRE2_LIBS. Prints PASS:/FAIL: lines and the trailer; exit 1 on a FAIL."""
 import argparse, collections, os, re, shlex, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -29,9 +34,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import fixed_check as F  # noqa: E402  (the corpus walk, the subjects, the libpcre2 side, the comparison)
 from fixed_check import ok, bad  # noqa: E402
-LEVER, DENY = '--harness=vm-free-search', '-fno-vm-free-search'
-# what the compile of 2026-12-26 gives, less a margin: a fall means the population was lost
-FLOOR = {'split': 500, 'utf8': 50, 'vm': 2000, 'floor': 50, 'matched': 0.9, 'cases': 45}
+DENY = '-fno-vm-free-search'
+# what the compile of 2026-12-29 gives, less a margin: a fall means the population was lost
+FLOOR = {'split': 540, 'utf8': 70, 'vm': 2000, 'floor': 60, 'moves': 540, 'matched': 0.9, 'cases': 45}
+# the share of the asked patterns that neither the model nor split_model.tsv reads
+MOST_UNREAD = 0.05
 # the stamps that describe the VM's search, and what a split writes there
 SEARCH_VM = {'VM_SEARCH', 'VM_RESEED', 'VM_PRUNE_CEILING'}
 # patterns whose landmark lies in a group, so the walk back from it that their group-free twin has is not built
@@ -98,7 +105,7 @@ SEARCH = ('rx_search', 'rx_search_in', 'rx__find')
 
 
 def check_split(d, b, twin):
-    """What is wrong with the split `b` beside the default artifact `d`: a list of strings."""
+    """What is wrong with the split `b` beside the denied artifact `d`: a list of strings."""
     out = []
     hd, hb = d.reach(HAND), b.reach(HAND)
     if hd != hb: out.append('here: other functions: %s' % sorted(hd ^ hb))
@@ -162,22 +169,85 @@ class T(F.Tools):
 
 
 def text_of(t, opts, pat, args=()):
-    """(what is wrong, the split artifact or None, the class) of one pattern."""
-    # pcrec itself takes no `--harness=` option: a row with one asks pcrec-harness for its default
-    d = t.art(t.harness if any(x.startswith('--harness=') for x in args) else t.pcrec, opts, pat, args)
-    a, b = t.art(t.harness, opts, pat, [LEVER, DENY, *args]), t.art(t.harness, opts, pat, [LEVER, *args])
-    x, y, z = (r.text if isinstance(r, Art) else r for r in (d, a, b))
-    why = ['off: the denied artifact is not the default one'] if x != y else []
+    """(what is wrong, the split artifact or None, the class, Move) of one pattern."""
+    # pcrec itself takes no `--harness=` option
+    exe = t.harness if any(x.startswith('--harness=') for x in args) else t.pcrec
+    d, b = t.art(exe, opts, pat, [DENY, *args]), t.art(exe, opts, pat, args)
+    x, z = (r.text if isinstance(r, Art) else r for r in (d, b))
+    twin = t.art(exe, opts, pat, ['--no-captures', *args]) if isinstance(d, Art) and (d.st.get('ENGINE') == '"vm"' or x != z) else None
+    return *form_of(d, b, twin, x, z), move_of(d, twin, x != z)
+
+
+# did the default text move against the denied one; is only "are the groups at fixed places" open (else nothing may move); groups
+Move = collections.namedtuple('Move', 'moved asked groups')
+def move_of(d, twin, moved):
+    if not isinstance(d, Art): return Move(moved, False, 0)
+    s = d.st
+    asked = (s.get('ENGINE') == '"vm"' and 'capture group' in s.get('ENGINE_WHY', '') and isinstance(twin, Art) and
+             twin.st.get('ENGINE') == '"dfa"' and s.get('VM_PREFILTER') == '"hybrid"' and s.get('VM_PREFILTER_LANG') == '"exact"')
+    return Move(moved, asked, int(s.get('NCAPS', '1')) - 1)
+
+
+def form_of(d, b, twin, x, z):
+    """(what is wrong, the split artifact or None, the class) from the two artifacts and their texts."""
+    why = ['denied: the denied artifact is a split'] if isinstance(d, Art) and d.split else []
     if not isinstance(b, Art) or not isinstance(d, Art):
-        return why + (['not split: the default and the lever\'s compile do not end alike: %.80s / %.80s' % (x, z)] if x != z else []), None, 'refused'
+        return why + (['not split: the default and the denied compile do not end alike: %.80s / %.80s' % (z, x)] if x != z else []), None, 'refused'
     if not b.split:
         cls = 'vm' if 'VM_SEARCH' in b.st else 'dfa'
         # the design's one exception (4.5): the machine with the lookarounds in it proves that nothing matches, so the
         # DFA answers that alone, as it does for the group-free twin
         if cls == 'dfa' and 'VM_SEARCH' in d.st: return why + ([] if b.st['DFA_SCAN'] == '"empty"' else ['not split: a DFA artifact']), None, 'empty'
-        return why + (['not split: it is not the default artifact'] if x != z else []), None, cls
-    n = t.art(t.harness, opts, pat, [LEVER, '--no-captures', *args])
-    return why + check_split(d, b, n if isinstance(n, Art) else None), b, 'split'
+        return why + (['not split: it is not the denied artifact'] if x != z else []), None, cls
+    return why + check_split(d, b, twin if isinstance(twin, Art) else None), b, 'split'
+
+
+def model(root):
+    """verdict(opts, pattern, groups) -> True where every group is at a fixed place, False, or None for what is not read."""
+    os.environ['SPIKE_DIR'] = os.path.join(root, 'studies/dfacap_spike')
+    sys.path.insert(0, os.path.join(root, 'docs/design/dfa_engine/dfa_captures'))
+    import fixcap_fact as M
+    theirs = M.load_hand(os.path.join(os.path.dirname(M.__file__), 'fixcap_hand.tsv'))
+    hand = {}
+    for l in open(os.path.join(HERE, 'split_model.tsv'), encoding='utf8'):
+        if l.startswith('#') or not l.strip(): continue
+        o, says, pat, _ = l.rstrip('\n').split('\t')
+        hand[o, pat.encode('utf8')] = {'moves': True, 'stays': False}[says]
+
+    def verdict(opts, pat, groups):
+        if (opts, pat) in hand: return hand.pop((opts, pat))
+        utf = 'u' in opts
+        # the model's class escapes and names are ASCII's: under UCP in utf8 their members have several lengths
+        if utf and ('p' in opts or b'(*UCP)' in pat) and re.search(rb'\\[dDwWsSbB]|\[:', pat): return None
+        try:
+            tree, n = M.parse(pat, 'i' if 'i' in opts else '', utf)
+            if n != groups: return None
+            return all(f[0] in ('dead', 'fixed') for f in M.group_facts(tree, n, utf, None))
+        except (M.tdfa.Unsupported, RecursionError):
+            h = theirs.get(pat.decode('latin-1').encode('unicode_escape').decode())
+            return None if h is None else all(f[0] in ('dead', 'fixed') for f in M.parse_render(h['groups']))
+    return verdict, hand
+
+
+def movers(root, rows, res):
+    verdict, hand = model(root)
+    n, wrong, unread = collections.Counter(), [], []
+    for (o, p), m in zip(rows, res):
+        if not m.asked:
+            if m.moved: wrong.append('%s %r moves, and its groups are not all that is in the way' % (o, p))
+            continue
+        v = verdict(o, p, m.groups)
+        n['asked'] += 1
+        if v is None: unread.append('%s %r (%s)' % (o, p, 'moves' if m.moved else 'stays'))
+        elif v != m.moved: wrong.append('%s %r %s, the model says it %s' % (o, p, *(('moves', 'stays') if m.moved else ('stays', 'moves'))))
+        else: n['moves' if v else 'stays'] += 1
+    for w in wrong[:FAIL_LINES]: bad('movers: ' + w)
+    if len(wrong) > FAIL_LINES: bad('movers: %d more' % (len(wrong) - FAIL_LINES))
+    if hand: bad('movers: split_model.tsv names what is not asked: %r' % sorted(hand)[:5])
+    if len(unread) > MOST_UNREAD * n['asked']: bad('movers: %d of %d patterns are read by neither the model nor split_model.tsv: %s' % (len(unread), n['asked'], '; '.join(unread[:20])))
+    elif n['moves'] < FLOOR['moves']: bad('movers: only %d patterns that move were asked of the model, floor %d' % (n['moves'], FLOOR['moves']))
+    elif not wrong and not hand:
+        ok('movers: %d patterns move and %d stay as the model says%s' % (n['moves'], n['stays'], '; not read: ' + '; '.join(unread) if unread else ''))
 
 
 def cases():
@@ -210,7 +280,7 @@ def search_alone(t, exe):
     n = 0
     for enc, pat in ALONE:
         out = []
-        for form in ('split', 'default'):
+        for form in ('split', 'denied'):
             r = subprocess.run([exe, enc, form, pat], capture_output=True, timeout=t.t_cc)
             f = os.path.join(t.work, 'alone_%s.c' % form)
             with open(f, 'wb') as h: h.write(r.stdout)
@@ -222,7 +292,7 @@ def search_alone(t, exe):
             out.append(subprocess.run([f[:-2]], capture_output=True, text=True, timeout=t.t_run).stdout if c.returncode == 0 else c.stderr[:300])
         if len(out) != 2 or out[0] != out[1] or '1,' not in out[0]: bad('search alone: %s %s: %r' % (enc, pat, out)[:600])
         else: n += 1
-    if n == len(ALONE): ok('search alone: %d artifacts with no iterator answer as the default form from every start' % n)
+    if n == len(ALONE): ok('search alone: %d artifacts with no iterator answer as the denied form from every start' % n)
 
 
 def main():
@@ -230,7 +300,7 @@ def main():
     ap.add_argument('pcrec'); ap.add_argument('harness'); ap.add_argument('work')
     ap.add_argument('--check-build')
     ap.add_argument('--entries')
-    ap.add_argument('--only', default='text,answers,cases')
+    ap.add_argument('--only', default='text,movers,answers,cases')
     ap.add_argument('--list', help='write a line per split corpus pattern here: opts, pattern in hex')
     ap.add_argument('-j', type=int, default=os.cpu_count() or 4)
     a = ap.parse_args()
@@ -251,7 +321,7 @@ def main():
                 return F.compare(got if isinstance(got, str) else (got, False, None), F.libpcre2(t, opts, pat, subs), subs)
             return [F.Verdict(v, 0, False, 0) if isinstance(v, str) else v for v in pool.map(bounded(one), enumerate(rows))]
 
-        if 'text' in only or 'answers' in only:
+        if {'text', 'movers', 'answers'} & set(only):
             pop = {}
             for rel, row in sorted(F.emit_sweep.corpus_rows(t.pcrec, F.ROOT, t.t_cc), key=F.walk_order):
                 fl = row['flags']
@@ -262,13 +332,13 @@ def main():
             subs = {(o, p): s for o, p, s in F.corpus(t)}
             rows = list(pop)
             res = list(pool.map(bounded(lambda r: text_of(t, *r)), rows))
-            res = [([r], None, 'refused') if isinstance(r, str) else r for r in res]
-            n = collections.Counter(c for _, _, c in res)
+            res = [([r], None, 'refused', Move(False, False, 0)) if isinstance(r, str) else r for r in res]
+            n = collections.Counter(x[2] for x in res)
             sp = [(r, x[1]) for r, x in zip(rows, res) if x[1] is not None]
             if a.list:
                 with open(a.list, 'w') as f: f.writelines('%s\t%s\n' % (o, p.hex()) for (o, p), _ in sp)
             by = collections.defaultdict(list)
-            for r, (why, _, _) in zip(rows, res):
+            for r, (why, *_) in zip(rows, res):
                 for w in why: by[w.split(':')[0]].append((r, w))
             for k, v in by.items():
                 for r, w in v[:FAIL_LINES]: bad('text: %s %r: %s' % (r[0], r[1], w))
@@ -283,6 +353,7 @@ def main():
                 ok('text: %d corpus patterns: %d split (%d utf8, %d with a floor in the reverse pass), %d on the VM and not split, '
                    '%d DFA artifacts, %d proved to match nothing, %d refused alike' %
                    (len(rows), len(sp), nu, nf, n['vm'], n['dfa'], n['empty'], n['refused']))
+            if 'movers' in only: movers(F.ROOT, rows, [x[3] for x in res])
             if 'answers' in only:
                 ar = [(o, p, b, F.near(subs.get((o, p), []), o, p)) for (o, p), b in sp]
                 v = ask('corpus', ar)
@@ -296,9 +367,9 @@ def main():
             rows = cases()
             def one(r):
                 p = r['pattern'].encode('utf8')
-                why, b, cls = text_of(t, r['opts'], p, r['args'])
+                why, b, cls, _ = text_of(t, r['opts'], p, r['args'])
                 if cls != r['form']: why = why + ['the form is %s, not %s' % (cls, r['form'])]
-                b = b or t.art(t.harness, r['opts'], p, [LEVER, *r['args']])
+                b = b or t.art(t.harness, r['opts'], p, r['args'])
                 if isinstance(b, str): return why + [b], None
                 for kv in [] if r['stamps'] == '-' else r['stamps'].split(';'):
                     k, v = kv.split('=')
@@ -308,7 +379,7 @@ def main():
                     why = why + ['the scan is forced inline, ranked as a retry would re-enter it']
                 if t.trace:
                     err = []
-                    c = t.art(t.trace, r['opts'], p, [LEVER, *r['args']], err)
+                    c = t.art(t.trace, r['opts'], p, r['args'], err)
                     if isinstance(c, str): why = why + ['the check build refuses it: ' + c[-200:]]
                     elif c.text != b.text: why = why + ['the check build writes another text']
                     lines = err[0].split('\n')
@@ -337,13 +408,13 @@ def main():
             hard = [x for x in ar if x[4]['arm'] == 'no-give-up']
             for i, (o, p, b, s, r) in enumerate(hard):
                 want = F.libpcre2(t, o, p, s)
-                got, was = t.drive('hard%d' % i, b, o, s), t.drive('was%d' % i, t.art(t.pcrec, o, p, r['args']), o, s)
+                got, was = t.drive('hard%d' % i, b, o, s), t.drive('was%d' % i, t.art(t.pcrec, o, p, [DENY, *r['args']]), o, s)
                 if isinstance(got, str) or isinstance(was, str) or isinstance(want, str): bad('no-give-up: %r: %s' % (p, next(x for x in (got, was, want) if isinstance(x, str)))); continue
                 cols = lambda l: [l.split('|')[k] for k in (0, 2, 3)]
                 if [cols(l) for l in got] != [cols(l) for l in want]: bad('no-give-up: %r: the search and find-all are not libpcre2\'s' % p)
-                elif not all('rc-' in l.split('|')[0] for l in was): bad('no-give-up: %r: the default search does not give up, so the row shows nothing' % p)
+                elif not all('rc-' in l.split('|')[0] for l in was): bad('no-give-up: %r: the denied search does not give up, so the row shows nothing' % p)
                 else: n += 1
-            if n and n == len(hard): ok('no-give-up: %d patterns whose default search gives up are answered' % n)
+            if n and n == len(hard): ok('no-give-up: %d patterns whose denied search gives up are answered' % n)
             elif not hard: bad('no-give-up: no row')
             if a.entries: search_alone(t, os.path.abspath(a.entries))
     print('checks passed: %d\nchecks failed: %d' % (F.npass, F.nfail))

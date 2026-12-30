@@ -5,7 +5,7 @@ SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="vmfree"
 SAB_DESC='a split'"'"'s scan is ranked as a retry'"'"'s edge although a split has no attempt loop'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5622."
-SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=vm-free-search --features all -p rx -o - --part-inline-rank=R2 --pattern "x(ab)c{2,5}y" | grep "always_inline)) int rx_prefilter(" >/dev/null && echo REACH-SPLIT-SCAN-HAS-A-RANK'
+SAB_REACH='"$PCREC" --features all -p rx -o - --part-inline-rank=R2 --pattern "x(ab)c{2,5}y" | grep "always_inline)) int rx_prefilter(" >/dev/null && echo REACH-SPLIT-SCAN-HAS-A-RANK'
 SAB_REACH_EXPECT="REACH-SPLIT-SCAN-HAS-A-RANK"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
