@@ -17,6 +17,11 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K282 — OPEN (review r422 F2, 2026-12-30; older than K278's fix; no plan row: a bug, D203) — FALSE REFUSAL in a narrow window: `-fno-req-handoff` compiles a pattern the default refuses for size
+**Repro**: `build/pcrec -p rx --features all --unroll=8 -i --no-captures --max-emit-bytes=9000000 --max-emit-code-bytes=693391 -o x.c --pattern '(?:(?:(?:.{2,}(?!\w)\p{Lu}{2,}(\1xx){1,3}){7}){7}){2}(?=ab)'`: refused at 694,256 bytes of code after its own `drop-handoff`; with `-fno-req-handoff` it compiles at 692,991. The window is about 1.3 KB, whatever the pattern's size. No wrong answer.
+**Cause**: the row `drop-handoff` drops less than the flag: it keeps the needed-run pre-check (its search function and `rx__gave_up`), and `-fno-req-handoff` has `RX_REQ_RUN "none"`. So limits.md 8.4 para 2b ("its retry is the caller's own `-fno-req-handoff` artifact") is false. Second shape, lowered limits only: a lookaround DFA that would fit without the handoff is declined before any handoff drop is asked, and that row is the VM's only.
+**Class**: a fallback row that is not the flag it claims to be (K278's family: compare every row with its flag, lane waycmp's test). **Shape**: the row drops what the flag drops, or the spec sentence says what stays; the comparison test gets this pattern.
+
 ## K281 — OPEN (review r421, 2026-12-30; older than K278's fix; no plan row: a bug, D203) — INTERNAL ERROR instead of a size refusal, on a very long pattern that can never match
 **Repro**: `\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}(?!a)a[xxx..]` with a class of 490,000 characters, `-e utf8 --features all`: "internal error: a size drop of a DFA artifact and a DFA overflow fired on the same compile". With 485,000 it compiles. docs/dev/reviews/r421_k278/mk.py writes such a file. No wrong answer.
 **Cause**: a pattern proved never to match is given the DFA (its empty machine) even after a DFA overflow, so `drop-premul` applies where `esel_of` (src/opt/select_engine.c) takes for granted that it cannot. The same cause gives a small artifact a stamp that does not fit it: `RX_ENGINE "dfa"` with `RX_ENGINE_SEL "collapsed-prefilter"`.
