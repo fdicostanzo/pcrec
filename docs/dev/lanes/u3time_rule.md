@@ -112,9 +112,9 @@ FUNC arm's reading beside it (the function's own cost or the body's) and whether
 - **x86, the verdict box for `walk-vector-w32` and `walk-vector-w16`** (the Linux dev box, Zen 4: gcc 15.2 and clang, D144 item
   1): cells gcc-O2, gcc-O3, clang-O2, clang-O3 at `x86-64` and at `x86-64-v3`. The job is `tests/memfn/timing/u3time_job.sh`,
   key `300-kit-u3time`, queued by main in a window main clears.
-- **The Mac, for `walk-vector-q16`** (gcc-16 and Apple clang at `armv8-a`): the gcc-16 cells are read under the D147 add. 8
-  sub-item §10 `vector-loop-mac-verdict` (open choice 4); an Apple-clang cell is a REPORTED reading that never blocks (D147
-  add. 8.2's split for NEON V). The Mac run is the same job with `U3T_BOX=mac`.
+- **The Mac, for `walk-vector-q16`** (gcc-16 and Apple clang at `armv8-a`): whether the gcc-16 cells judge is OPEN (open choice
+  4, both readings written there); an Apple-clang cell is a REPORTED reading that never blocks (D147 add. 8.2's split for
+  NEON V). The Mac run is the same job with `U3T_BOX=mac`.
 
 **Not said by this run.** Zen 1 (AVX2 as 2 x 128 uops: w32's verdict can differ there; acceptance's); predictor-learned texts are
 cheaper than in life; -O0 (not a timed regime); the arms V-L1 and the hoisted twin (not built).
@@ -127,8 +127,14 @@ cheaper than in life; -O0 (not a timed regime); the arms V-L1 and the hoisted tw
 2. **Rounds.** *Recommend 35*, u2time's frozen number (its null at most 1.6 % on the same box).
 3. **G2a's cap.** *Recommend 1.10*: a vector body on a one-position window pays an entry test and a table setup per call; the
    wrapper's 1.03 was for a change that moved no instruction class. The freeze may tighten it.
-4. **The Mac's standing.** `vector-loop-mac-verdict` is main's open sub-item. *Recommend:* until main rules it, the q16 row's
-   gcc-16 cells are its verdict cells (it has no other box), Apple clang reported.
+4. **The Mac's standing: OPEN** (the kit's rulings R-2, R-3: the item `vector-loop-mac-verdict` is the OWNER's, D147 add.
+   8.1 "no other aarch64 form"; the rest of the rule freezes without it). Both readings, written before any data:
+   - **(yes)** the Mac P-core judges walk-vector-q16: its gcc-16 cells at `armv8-a` are the row's verdict cells, Apple clang
+     reported (D147 add. 8.2's split), and the q16 verdict is KEEP, DELETE or VOID by the marks above.
+   - **(no)** the Mac's q16 cells are REPORTED and judged by nothing: the verdict line reads `q16=-` until a non-Mac aarch64
+     box exists, and walk-vector-q16 stays CANDIDATE with no timing verdict.
+   `u3time_ana.py` implements (yes) (`verdict_cell`); under (no) its q16 field is read as reported and the line edited to `-`
+   by the freeze. `tests/memfn/rows_check.py` holds the row at CANDIDATE either way (GRANT_OPEN).
 5. **Population sizes.** *Recommend* 6 per (class, band, shape) as written; the generator prints its count, and a class the
    levels cannot reach (e.g. R_MAX + 1 at x86-64) is counted as LISTED, not dropped.
 6. **FUNC's text.** *Recommend* `u2p_census.func_text` of OFF (U2''s proven FUNC: §0.5 (b) with no level), not a cut of ON's

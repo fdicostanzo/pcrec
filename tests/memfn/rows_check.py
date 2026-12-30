@@ -419,11 +419,14 @@ SIMD_LEVEL_CLASSES = {
 # is a FAIL here until its own entry (and its own grant) exists.
 SIMD_ROW_LEVEL_CLASSES = {
     ("span-vector-q16", "q16"): ("m1max-p",),
-    # the walk's q16 level (R-64 U3, lane r64u3): the Mac P-core is its only box. Its GRANT is OPEN: D147
-    # add. 8's sub-item `vector-loop-mac-verdict` (walk_vector.md rev 4.1 §7.2, §10), main's to rule; the
-    # line stays CANDIDATE until then (u3time_rule.md open choice 4).
+    # the walk's q16 level (R-64 U3, lane r64u3; the kit's rulings R-2, R-3): DECLARED, NOT GRANTED. Whether
+    # the Mac P-core may give its official verdict is OPEN, the item `vector-loop-mac-verdict` (D147 add.
+    # 8.1, the owner's, through main). This entry is removed or confirmed by that ruling; until then
+    # GRANT_OPEN below holds every line of the row at CANDIDATE and check F prints it as OPEN.
     ("walk-vector-q16", "q16"): ("m1max-p",),
 }
+# (row, level) -> the open item: a class declared so check F can hold the row, never a grant
+GRANT_OPEN = {("walk-vector-q16", "q16"): "vector-loop-mac-verdict"}
 
 
 def official_classes(row, level):
@@ -829,6 +832,15 @@ def main():
                 % (r, {l: official_classes(r, l) for l in lv}, miss))
         else:
             ok()
+    for (r, l), item in sorted(GRANT_OPEN.items()):
+        past = [c for c in acc if c[0] == r and c[1] == l and c[3] != "CANDIDATE"]
+        if past:
+            bad("simd_accept.tsv: %s at %s is past CANDIDATE (%s) while its official class is OPEN (%s): "
+                "no line may be lifted until that item is ruled" % (r, l, sorted({c[3] for c in past}), item))
+        else:
+            ok()
+        print("OPEN: simd_accept.tsv: %s at %s, class %s DECLARED, NOT GRANTED (%s): held at CANDIDATE"
+              % (r, l, "/".join(official_classes(r, l) or ()), item))
     nonc = 0
     for c in acc:
         if c[0] not in simd_rows:
