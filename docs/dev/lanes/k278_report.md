@@ -28,17 +28,19 @@
 
 - By `grep 's->dfa_disabled' src/core/compile.c`: four retry conditions. `fit_prefilter_applies` was wrong. The other three (`decline-dfa-size`, `sel1-collapse`, `sel1-drop`) use it for "the DFA was not given up yet", which is the fact they need.
 - By `grep 'cx->dfa_disabled' src/opt/select_engine.c`: five readers; only `esel_of` held the premise.
-SWEEP_LINE
+- **Lowered-limit sweep** (tieback's `ways.sh` run on this tree; `k278_evidence/ways_summary.txt`): patterns refused after `sel1-collapse` although a smaller form fits: tieback counted 71 before (its run, not repeated here), **0** now, with both compilers. Its other groups are unchanged; they are the design's question, not this bug's.
 
 ## Checked
 
 - New: `tests/size/overflow_prefilter.rxt`, 77 cases on 8 patterns (the five, and three neighbours that always fitted), answers from libpcre2 10.46: 0 failures.
 - New: rows in `run_fallback_table.sh` (the row sequence, the refusal under the switch, and `(\p{L}{1,160}) \p{Lu}` still shipping with its prefilter) and in `tune_refusals.py`.
-- `make strict`, `make test-core`, `make test-rungselect`, `run_fallback_table.sh`, `run_tune_dial.sh` (138 passed), `test-spec-history`, `test-doc-lint`: green. CODEGEN_LINE PINS_LINE
-- Rows S5960 (never dropped), S5961 (dropped before the positions), S5962 (the premise back), S5963 (second round at one position). MECH_LINE Four rows re-anchored: S420, S5320, S5322, S5323.
+- `make strict`, `make test-core`, `make test-rungselect`, `run_fallback_table.sh`, `run_tune_dial.sh` (138 passed), `test-spec-history`, `test-doc-lint`: green. `make test-codegen`: 23 of 23 scripts. `make test-rxtsource` green; corpus pins regenerated, nothing lost.
+- Rows S5960 (never dropped), S5961 (dropped before the positions), S5962 (the premise back), S5963 (second round at one position). All four run here and detected (4, 13, 1 and 1 cells red). Four rows re-anchored: S420, S5320, S5322, S5323.
 - Not put in the suite: `(?:(?:(?:(?:(?:(?:(?:ab|b)*){7}){7}){7}){7}){7}){7}z`. It is refused before and after, with and without a prefilter: only `--unroll=1` fits it, and that declares less capacity, so the refusal names the option (`limits.md` §8.4¶1d).
 
 ## STATE AT HANDOFF
 
-- OWED: none. Rulings file: empty.
-CLOUD_LINE
+- OWED: none. Last ruling applied: R-BOX (nothing of this lane runs after 00:55).
+- Cloud runs sent, not waited for: `test`, `recidentity`, `axes` and `mechrows` (S5960-S5963, S420, S5320, S5322, S5323), all on this branch's tip.
+- Not run: `REACH_ONLY=1` over the whole sabotage matrix. No corpus pattern changes its rows, so no witness is expected to move; the cloud rows cover the re-anchored ones.
+- For main: the K278 entry is not on this branch, so its FIXED line is yours to write.
