@@ -3427,6 +3427,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     volatile SizeTermPhase st_phase = ST_DEFAULT;
     volatile int  st_idx = 0;          /* next ladder rung to try */
     volatile int  st_final_k = 0;      /* the K the FINAL attempt re-emits */
+    /* [K285] the rows that had fired when the ladder measured: its figures
+     * describe an artifact of those rows and of no other */
+    volatile unsigned st_fired = 0;
     /* a rung of this ladder run completed, or failed on anything but nodes */
     volatile bool st_past_nodes = false;
     volatile bool st_rescue = false;   /* the bar declined it; a cap took it */
@@ -3832,6 +3835,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                     if (one_pass && rescue && row_ends_one_pass(fit_rung_of(FIT_UNROLL_RESCUE), this_run->may_hold))
                         return one_pass_over(&cx, &dmemo, this_run, fit_rung_of(FIT_UNROLL_RESCUE)->name);
                     st_final_k = final_k; st_rescue = rescue; st_capexcl = capexcl;
+                    st_fired = fit_fired;
                     st_phase = ST_FINAL;
                 }
                 FIT_TRACE(&cx, rung->name, 0, "fb-trial");
@@ -4873,6 +4877,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                     return one_pass_over(&cx, &dmemo, this_run, fit_rung_of(FIT_UNROLL_RESCUE)->name);
                 st_final_k = fk; st_rescue = rescue; st_capexcl = capexcl;
             }
+            st_fired = fit_fired;
             st_phase = ST_FINAL;
             job_cleanup(&cx);
             continue;
@@ -4885,10 +4890,17 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * R3's own hazard — the emitter annotating the shared AST — cannot
              * arise here, because each attempt re-parses and gets a FRESH AST;
              * this check is what makes that a verified property rather than an
-             * argument. */
+             * argument.
+             *
+             * [K285] IT IS ASKED ONLY OF THE ROWS THE LADDER MEASURED. A row
+             * that fires on a FINAL attempt and does not restart the term
+             * (`drop-end-mark` and its kind, each past a limit) retries with
+             * the chosen K and another artifact, so the figures rightly
+             * differ; that attempt is answered by the caps below alone. */
             size_t wl = strlen(cx.size_term_why);
             for (int i = 0; i <= SIZE_TERM_LADDER_N; i++) {
-                if (!st_ok[i] || st_k[i] != st_final_k) continue;
+                if (st_fired != fit_fired || !st_ok[i] || st_k[i] != st_final_k)
+                    continue;
                 /* Exact, once the artifact's own verdict string is discounted
                  * on both sides. THIS CHECK EARNED ITSELF ON ITS FIRST RUN:
                  * un-adjusted it fired on K41 witness 1 with a 3-byte delta,

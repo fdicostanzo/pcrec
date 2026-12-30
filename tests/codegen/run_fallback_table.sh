@@ -1015,6 +1015,32 @@ if [ -n "$lsrcs" ]; then
     fi
 fi
 
+# =========================================================================
+# (i) [K285] A ROW TAKEN ON THE SIZE TERM'S FINAL ATTEMPT
+# 550 units put the program past the shipped code limit at every unroll
+# factor, and the tail builds the lowered match-end machines, so the FINAL
+# attempt is refused and takes `drop-end-mark`. That retry is another artifact
+# than the one the ladder measured: it was answered "internal error: ...
+# state leaked across attempts". The answer is the ordinary size refusal.
+# The trace build says whether the witness still reaches that attempt.
+# =========================================================================
+echo "== (i) a row taken after the unroll ladder refuses for size, not as a broken compiler =="
+K285=''; for _i in $(seq 550); do K285="$K285(?:a(b)c){3}"; done
+K285="$K285"'(\s+){2}$'
+compile k285 default "$K285"; rc=$?
+if [ "$rc" -eq 1 ] && grep -q 'pattern too large' "$WORK/k285.err" &&
+   ! grep -q 'internal error' "$WORK/k285.err"; then
+    ok "K285 witness is refused for its size"
+else
+    bad "K285 witness: rc $rc, $(tail -1 "$WORK/k285.err" | cut -c1-200)"
+fi
+compile k285tr trplain "$K285"
+rows="$(awk -F'\t' '$1 == "CANDTRACE" && $2 == "fallback" { split($4, f, " "); printf "%s ", f[1] }' "$WORK/k285tr.err")"
+case "$rows" in
+    *"unroll-rescue "*"drop-end-mark "*) ok "K285 witness reaches drop-end-mark after the ladder" ;;
+    *) bad "K285 witness no longer reaches drop-end-mark after the ladder: rows $rows" ;;
+esac
+
 echo "== Summary =="
 echo "checks passed: $pass"
 echo "checks failed: $fail"
