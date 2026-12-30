@@ -139,6 +139,8 @@ Machines:
 - **READY-10** A timing or verdict table for a NEW unit is named in one lens's brief as its own sub-part.
 - **READY-11** A frozen verdict table is first run on the figures already known: a table they decide is not a test (r336 F4).
 - **READY-12** A section addressed to the OWNER is read sentence by sentence against the RAW evidence, not its summary, and each question shows its price beside its gain (r337 G1 to G4).
+- **READY-13** A change that makes emitted text SMALLER: every witness that exists because a text was too big (a size stamp, a retry) is asked again.
+- **READY-14** An exception proposed to a frozen rule is run through the rule's own program on the committed rows before it is offered.
 
 ## mode closure
 
