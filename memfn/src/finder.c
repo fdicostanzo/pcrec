@@ -115,6 +115,9 @@ enum {
     SF_LONE_BYTE    = 1u << 19, /* the set's pick, and nothing else proves its
                                    byte: not the start search, not the run
                                    where it is compared (slot PRES, row PL)   */
+    SF_HORS_LONG    = 1u << 20, /* the stop's window has at least HORS_WIN_MIN
+                                   positions (whi - wlo + 1; plan_cost.def,
+                                   R-68 (a)), or `skip-floor` is denied       */
 };
 
 /* ONE comparator (§1.2 [rev3 D2]): lhs OP key, every threshold a set key. */
@@ -262,11 +265,11 @@ static const fd_row fd_rows[] = {
        stop: E-find's renderer (window.c's B-hors) probes the window's last
        position and resumes by the shift table; every other row's resume is
        c + 1 */
-    { "D-hors", FD_FIND, KN_P | KN_E, SF_HORS_WINDOW | SF_HORS_DENSE, 0,
+    { "D-hors", FD_FIND, KN_P | KN_E, SF_HORS_WINDOW | SF_HORS_DENSE | SF_HORS_LONG, 0,
       { { FL_NONE, NULL, 0, NULL, NULL } },
       FF_HORS, FF_UNSTATED, { 0, 0, 0, 0 }, "window-skip", FB_UNMEASURED_DEFAULT, "S3",
-      "a window site's stop whose set is common (mass >= HORS_MIN) over a window of two "
-      "positions or more: probe its last position, skip by the shift table (job 581, "
+      "a window site's stop whose set is common (mass >= HORS_MIN) over a window of three "
+      "positions or more (HORS_WIN_MIN; R-68): probe its last position, skip by the shift table (job 581, "
       "r27b_report.md RESULT: wins hex8 2-6x on real and no-hit text)",
       "HORS_MIN is PROVISIONAL (plan_cost.def): a measured cell where c + 1 and the stop's "
       "find beat the skip at or above it", &ct_d_hors },
@@ -690,11 +693,18 @@ static int fd_scope(const mf_site *s)
  * stop states a window of two positions or more whose last offset is >= 0
  * (the probe reads inside the hoisted bound: the window's core is the
  * plan's, so its last offset is at most the bound's), and the stop set's
- * mass under the handed rates is at least HORS_MIN. */
-static void hors_facts(fd_x *q, const fd_stop *st)
+ * mass under the handed rates is at least HORS_MIN. SF_HORS_LONG (R-68 unit
+ * (a), docs/design/memfn/hop_limits.md §2.6): the window has at least
+ * HORS_WIN_MIN positions, read from the stop's own offsets (a site fact,
+ * D252: no rate, no compiler); at fewer the hop's advance (at most the
+ * window's positions) cannot pay for its dependent loads. Denied
+ * (`skip-floor`), it holds wherever SF_HORS_WINDOW does: the build before. */
+static void hors_facts(fd_x *q, const fd_stop *st, const char *opts)
 {
     if (!st->hw || st->whi - st->wlo < 1 || st->whi < 0) return;
     q->facts |= SF_HORS_WINDOW;
+    if (st->whi - st->wlo + 1 >= KIT_COST_HORS_WIN_MIN || kit_opt_denied(opts, "skip-floor"))
+        q->facts |= SF_HORS_LONG;
     if (kit_mass(st->rate, st->set, 1, KIT_MASS_CAP) >= (unsigned long long)KIT_COST_HORS_MIN)
         q->facts |= SF_HORS_DENSE;
 }
@@ -718,7 +728,7 @@ int fd_find(const mf_art *art, const mf_site *s, const mf_hooks *def, const fd_s
         q.ff.need = CL_N_REQUIRED;
         set_facts(&q, st->set, st->off);
         seek_facts(&q);
-        hors_facts(&q, st);
+        hors_facts(&q, st, s->opts);
     } else {
         find_facts(&q);
         /* An UNSTATED span need never reaches a decision: pred_kinds refuses
