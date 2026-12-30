@@ -1436,3 +1436,9 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - LOOP-7 ACCEPTED: R-67 covers 1 to 4 compares only; table walks keep today's text. The frozen rule is amended before any timing: list lane/r67list fresh3.tsv (55bfaab9..), rule r67time_rule.md (f6b062c1..).
 - LOOP-10 ACCEPTED: R-67 is done when that rule holds. The `cover` cells are the fixed-place switch's own run, after R-67 and the jump's limit have landed. This replaces the answer to `r67-cover-c15` above.
 - FACT for R-68: `\b(\w\w)\b`, groups on, jump off, today's table loop: 4,130 cycles (today 5,506, jump 20,517), dense 30,930 (61,500 and 36,397).
+
+## R-68, R-67: `table-by-compiler` ANSWERED (main, 2026-12-30; D252)
+
+- OWNER, verbatim: "I'm ok with the macro system being exploited specifically by kit to create optimizations for the environment- that's its job. I don't want pcrec to know about the compiler in its decisions", and: "kit can output a macro set that works differently on different compilers but the output shouldn't depend on the compiler, it should be the same agnostic to compiler."
+- So the floor pair may ship if the rule confirms it, by R-67's `#if`.
+- NEED, standing, for every such row: one generated text, byte for byte, for every compiler; no option, probe or environment read that names one; sizes, stamps and listings read the whole text, never one arm; equal matches under every arm. A check of the first three belongs with the first row that lands.

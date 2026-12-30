@@ -286,6 +286,12 @@ a defined api and data can travel back and forth as needed but each tries to kee
 has its api and contract.", ARCH-STEP.md); D146, D157.
 BEFORE DESIGN: for each module seam the feature crosses, name the API, the contract document and the test.
 
+### The compiler is the generated text's concern, never pcrec's (the owner 2026-12-30, D252)
+The kit may write macros whose arms differ by compiler. The generated C is one text, byte for byte, for every
+compiler, and no choice, size, stamp or refusal of pcrec's depends on which one will read it. **Source:** the owner:
+"I don't want pcrec to know about the compiler in its decisions".
+BEFORE DESIGN: for a form that suits one compiler, say where the `#if` stands and what reads the whole text.
+
 ### Each planned search step is written as its own function (the owner 2026-12-26, D240)
 The plan names a step and the methods allowed ("find the next byte in this set, from here"); the emitter writes that
 step as one always-inline function, and scalar, table and vector forms are bodies of that same function. Text of one
