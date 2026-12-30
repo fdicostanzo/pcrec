@@ -13,4 +13,4 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP="tests/core/product_check.c|xy.q63\)\)\?\"|1"
 SAB_COUNT=1
 SAB_BEFORE='    subset_charge(cx, pm, work);'
-SAB_AFTER='    subset_charge(cx, pm, (long long)np); /* SABOTAGE S3912 */'
+SAB_AFTER='    (void)work; subset_charge(cx, pm, (long long)np); /* SABOTAGE S3912 */'
