@@ -20,3 +20,12 @@ NOTE (2026-11-12, lane capspike, studies/dfacap_spike/): a priority-ordered tagg
 - F10: `rx_next(it, NULL)` runs the walk though nobody reads the groups (+9 and +24 % on two patterns).
 - Fields split by a byte they can hold (`^(.+)\W(.+)..$`): C with the square of the fields, 20 are over the code limit. pcrec's own work on comma fields grows with the cube (lane tagt2's report; r416 F10, F12).
 - A case for T3's table: match-here of `(\s+){2}$` on n spaces and an `x`: today a square in the text (2,888, 11,545, 43,005 M instructions at 8, 16, 32 KB), linear on the DFA.
+
+## The owner's notes on the "work for gcc" criterion (2026-12-29, for the review and before T3)
+
+Verbatim, asked to be kept until then: "Save these notes for when we get there: I'm not sure about the "it's a lot of work for gcc" criteria. Our current criteria are hard numbers like state or code size. This one feels more soft and squishy. I'm curious about why it's slow because jumps are bread and butter for compilers. Also, I'm not sure how important a criteria it is as precompiling is a factor to be optimized with a certain effort but ultimately a cost we accept as the nature of the project. I'd otherwise be interested to know the objective limit and how it could be turned up by a user." (OBSERVATIONS and questions; no ruling.)
+
+- WHY IT IS SLOW, measured the same evening (gcc 15.2, x86-64, `(a|b)*a(?:a|b){9}`, `--features all --engine=dfa`, 1,024 states in the walk; user instructions of gcc): -O2 72,776 M; -O1 5,267 M; -O2 without FRE 31,033 M; without PRE 72,775 M (no change); without groups 486 M. `-ftime-report`: FRE and PRE take 82 % of the time. Those passes look for values already computed. Refuted: a second read of the byte (each state reads it once), the place of `at++` (68,163 M).
+- LIKELY, not proved: at -O2 the pass goes round a loop until nothing changes, at -O1 it goes once; here all 1,024 states form one knot of loops in which every state can be entered from several others.
+- A CURE WITHOUT A CRITERION, tried by hand: `__attribute__((optimize("O1")))` on that one function: 5,466 M under -O2, machine code 65,980 to 82,922 bytes. The walk's speed under it is not measured; clang ignores the attribute (it took 1.5 s, gcc 4.75 to 8 s).
+- THE HARD NUMBERS TODAY: the walk's states (10,000, `--max-dfa-states-goto`; 4,096 where match-here has its own machine, no option), its C text (500,000 bytes, `--max-emit-code-bytes`).
