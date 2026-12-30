@@ -1,0 +1,7 @@
+variant '' rows 365
+g2: R flagged 0 [] | today flagged 1 | no loop found/no build 0
+   by (cmps, class, flagged): {(1, 'cov', False): 30, (2, 'cov', False): 186, (3, 'bt', False): 43, (3, 'cov', False): 35, (4, 'bt', False): 48, (4, 'cov', False): 23}
+g3: R flagged 0 [] | today flagged 0 | no loop found/no build 0
+   by (cmps, class, flagged): {(1, 'cov', False): 30, (2, 'cov', False): 186, (3, 'bt', False): 43, (3, 'cov', False): 35, (4, 'bt', False): 48, (4, 'cov', False): 23}
+x2: R flagged 0 [] | today flagged 2 | no loop found/no build 0
+   by (cmps, class, flagged): {(1, 'cov', False): 30, (2, 'cov', False): 186, (3, 'bt', False): 43, (3, 'cov', False): 35, (4, 'bt', False): 48, (4, 'cov', False): 23}

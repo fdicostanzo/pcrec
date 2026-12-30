@@ -92,14 +92,21 @@ def gen(nodes, R, depth=0):
     return out
 
 
-def planted(pat, seed):
+def planted(pat, seed, utf8=False):
     """matches made from the pattern and near misses, at offset 0, mid and flush at N; [] if the pattern is not sre's"""
     R = random.Random(seed)
     try:
         tree = sre_parse.parse(pat.decode('latin-1'))
         ms = [bytes(gen(list(tree), R)) for _ in range(8)]
     except Exception:
-        return [], 'nogen'
+        if not utf8: return [], 'nogen'
+        # a UTF-8 row sre cannot read (\p{Block=..}, wide ranges): every two-byte character U+0080..U+07FF, then
+        # a sample of them planted in prose
+        allc = b''.join(chr(c).encode('utf-8') for c in range(0x80, 0x800))
+        ms = [chr(R.randrange(0x80, 0x800)).encode('utf-8') for _ in range(8)]
+        S = [allc, PROSE + allc + PROSE]
+        for m in ms: S += [m, PROSE + m, m + PROSE, PROSE + m + PROSE]
+        return S, 'utf8'
     S = []
     for m in ms:
         k = R.randint(1, 60)
@@ -110,7 +117,7 @@ def planted(pat, seed):
     return S, 'gen'
 
 
-def subjects(pat, seed, path):
+def subjects(pat, seed, path, utf8=False):
     R = random.Random(seed)
     al = sorted(set(c for c in pat if 32 <= c < 127)) or [97]
     S = [b'', PROSE, PROSE * 20]
@@ -119,13 +126,15 @@ def subjects(pat, seed, path):
         mix = R.random()
         S.append(bytes(R.choice(al) if R.random() < mix else R.choice(BASE) for _ in range(n)))
     S.append(bytes(range(256)))
-    P, how = planted(pat, seed)
+    P, how = planted(pat, seed, utf8)
+    global FIRST
+    FIRST = P[0] if P else b''
     with open(path, 'wb') as f:
         for s in S + P: f.write(struct.pack('<I', len(s)) + s)
-    return how, len(P)
+    return how, len(P), FIRST
 
 
-def plants(t, meta):
+def plants(t, meta, first=b''):
     """(name, text) plants of r.c's gcc arm"""
     out = []
     p, n = re.subn(r'(, \*(\w+_l) = )([^;]*);', r'\1\3 + 1;', t)
@@ -133,10 +142,13 @@ def plants(t, meta):
     if any(s.get('d') for s in meta['sites'] if s.get('block')):
         p, n = re.subn(r'(\w+_p)\[(\d+)\]', r'\1[0]', t)
         if n: out.append(('p93', p))
-    m = re.search(r'\(\(0x([0-9a-f]+)ull >>', t)
+    m = re.search(r'(!?)\(\(0x([0-9a-f]+)ull >> \(\(unsigned\)\((?:\*\w+_p|\w+_p\[(\d+)\]) - (\d+)\)', t)
     if m:
-        v = int(m[1], 16); b = v & -v
-        out.append(('p94', t.replace(m[0], '((0x%xull >>' % (v ^ b), 1)))
+        v = int(m[2], 16); dd = int(m[3] or 0); lo = int(m[4])
+        k = first[dd] - lo if len(first) > dd and 0 <= first[dd] - lo < 64 else None
+        if k is not None and not (v >> k) & 1: k = None   # aim at a MEMBER's bit only (r67rev2 run 2: c0312 aimed at a non-member)
+        b = (1 << k) if k is not None else (v & -v)     # the first planted match's stop byte, else the least member
+        out.append(('p94', t.replace(m[0], m[0].replace('0x%sull' % m[2], '0x%xull' % (v ^ b)), 1)))
     return out
 
 
@@ -170,7 +182,7 @@ def row(x):
     k = lambda e: sorted(set(re.findall(r'\[(-W[\w-]+)\]', e)))
     r['warn_r'] = k(e); r['warn_a'] = k(e0)
     pat = re.search(rb'Pattern: (.*?) \*/', a.split(b'\n', 1)[0])
-    r['gen'], r['planted'] = subjects(pat[1] if pat else b'x', i, d + '/subj.bin')
+    r['gen'], r['planted'], first = subjects(pat[1] if pat else b'x', i, d + '/subj.bin', '-e utf8' in x.get('args', ''))
     shutil.copy(KIT + '/gdriver.c', d + '/gdriver.c')
     # the forced arms by the TEXT EDIT of R-67's own condition line (LOOP-11: it touches no other #if), not by -U
     cond = '#if defined(__GNUC__) && !defined(__clang__)\n'
@@ -186,7 +198,7 @@ def row(x):
     r['ans_eq'] = all(v == ref for v in ans.values()) and not any(str(v).startswith(('NOBUILD', 'RC')) for v in ref.values())
     r['matches'] = int(ref['end'].split()[0]) if ref.get('end', '')[:1].isdigit() else -1
     pl = {}
-    for nm, txt in plants(b.decode('latin-1'), x):
+    for nm, txt in plants(b.decode('latin-1'), x, first):
         open(d + '/' + nm + '.c', 'w', encoding='latin-1').write(txt)
         res = run(d, GCC, nm + '.c', [], nm)
         pl[nm] = sorted(m for m in res if res[m] != ref.get(m))
