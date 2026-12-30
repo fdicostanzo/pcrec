@@ -1,0 +1,20 @@
+--- a/src/opt/dfamemo.c
++++ b/src/opt/dfamemo.c
+@@ -177,7 +177,7 @@
+     if (e->nn != nfa->n || e->root != root || e->maxstates != maxstates ||
+         e->maxcells != maxcells ||
+         e->prune != prune || e->reverse != reverse || e->optional != optional ||
+-        e->notempty != notempty || e->look != nfa->lower.look ||
++        e->notempty != notempty || e->look != (nfa->nchk ? nfa->lower.look : (NfaLook)0) ||
+         e->present != nfa->lower.present ||
+         e->encoding != cx->opt->encoding || e->engine != cx->opt->engine ||
+         e->max_subset_elems != cx->opt->max_subset_elems ||
+@@ -635,7 +635,7 @@
+     e->reverse = reverse;
+     e->optional = optional;
+     e->notempty = d->notempty;
+-    e->look = nfa->lower.look;
++    e->look = nfa->nchk ? nfa->lower.look : (NfaLook)0;
+     e->present = nfa->lower.present;
+     e->encoding = cx->opt->encoding;
+     e->engine = cx->opt->engine;

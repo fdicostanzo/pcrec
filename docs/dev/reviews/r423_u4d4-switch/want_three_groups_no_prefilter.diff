@@ -1,0 +1,12 @@
+# vmfree (movers) should go red and is predicted green: every three-group pattern loses its prefilter, so default and denied both keep the VM
+--- a/src/opt/select_engine.c
++++ b/src/opt/select_engine.c
+@@ -914,7 +914,7 @@
+ }
+ static bool pfa_nullable_exact(const PfAdmitSel *s)
+ {
+-    return pfa_default_scope(s) && pcrec_fact_empty_admits(s->cx);
++    return pfa_default_scope(s) && (s->cx->ncap == 3 || pcrec_fact_empty_admits(s->cx));   /* PLANT */
+ }
+ /* [OPT-4.1] THE RUNG SCOPE's decline. Its collapsible-repeat conjunct IS
+  * LOAD-BEARING AND WAS MISSING (r47sel finding 1). Until [DEC-COLLAPSE-WASTE]

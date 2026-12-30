@@ -1,0 +1,11 @@
+--- a/src/gen/emit_vm.c
++++ b/src/gen/emit_vm.c
+@@ -14532,7 +14532,7 @@
+     /* The matcher's whole span, the body spliced in, written by ONE call
+      * (vm_stmt.h's frame), which reads every fact below and nothing else. */
+     const VmFrame fr = {
+-        .ai_body = vm_body_called(cx) ? en->ai_body
++        .ai_body = vm_body_called(cx) || true ? en->ai_body
+                  : pcrec_sb_fragf(&cx->arena, "%s%s", pcrec_attr_text(PCREC_ATTR_UNUSED),
+                                   en->ai_body),
+         .mrl_param = v->nclamp > 0 ? pl->mrl_param : "",
