@@ -1,5 +1,5 @@
 # DFA states written as code: architecture note
-STATUS: DRAFT, revision 2, 2026-12-29 (lane statearch2, after review r419). A note only: no build go, no schedule, no field layout.
+STATUS: ACCEPTED 2026-12-29 (main; reviews r419 and its re-check). A note only: no build go, no schedule, no field layout.
 FORM: full   (trigger: 26 site-map rows; mechanisms added: none new in kind)
 TREE: T = de928573817dbb2a65f7b1007476bd369ea967c3
 REQUIREMENTS (read at T): the owner's words below; D185, D234 and addenda, D243, D247, D13 (decisions.md); [ENG-DIRECT], [JUMP-TABLE], [CHAR-DFA], [CHOICE-TIES], [ENG-TDFA]; `dfa_engine/tag_design.md`, `choice_join_plan.md`, `stream/`
@@ -53,7 +53,7 @@ Counts are distinct patterns of the tests and pcrec-bench, 7,647 asked, 7,113 co
 | S3 | the VM's word tree, `vm_isl_emit` | C-1 | a machine without cycles, in VM records; pushes and charges at its word ends; states inside a literal run have no label. 74 patterns | SHARED, conditional: if A-ISL is lifted | same |
 | S4 | `vm_rev_emit` | C-17 | the walk back over a repeat whose rounds are found from the right; one outside caller, `vm_revdet_rep`. Not a lookbehind (that steps with `<p>_back_step`) | AS-IS: arev's `structural` | |
 | S5 | the table walk, `emit_scan_loop` | C-3 | the writer of byte-stepped table walks, 8 calls | AS-IS | |
-| S6 | scan edges, `emit_scan_edge`, src/opt/scanedge.c | C-1, C-5 | 1,841 patterns: at least 1,129 with a state that stays, 815 with a run that counts, 126 of them both | SHARED for the stay; AS-IS for the count | one question, one primitive |
+| S6 | scan edges, `emit_scan_edge`, src/opt/scanedge.c | C-1, C-5 | 1,841 patterns: at least 1,129 with a state that stays, at least 815 with a run that counts, 126 of them both; 23 show neither | SHARED for the stay; AS-IS for the count | one question, one primitive |
 | S7 | stay skips, `pick_skip_states` | C-5 | up to 4 states of a table walk get a loop. 187 patterns | SHARED | same |
 | S8 | the group step's loops (`STAYS`, mark_regs.c), `one_way` (emit_finish.c) | C-5 | "stays, and writes the same"; "is there one way on" | SHARED | same |
 | S9 | the start of a table walk | C-10 | the leap to a possible first byte is a row of `cand_rows`; the entry into a scan edge at the start state is a hand test (`seedhead`) | AS-IS: this item adds nothing to it | |
@@ -71,9 +71,9 @@ Counts are distinct patterns of the tests and pcrec-bench, 7,647 asked, 7,113 co
 | S21 | `.routes` in `cand_rows[]`, 6 rows naming the attempt scan | C-7 | one word for "which scan" and "which form" | ROW (ties, phase 6), conditional: when the two part | |
 | S22 | the character-stepped walk, `isl_forward`, `emit_island`, `emit_island_retry` | C-15 | a second writer of table walks, two loops of its own (`\bfoo\w+ -e utf8 --ucp`). 26 patterns | SHARED, conditional: [CHAR-DFA] replaces its step | one question, one primitive |
 | S23 | the priming walk, `prime_walk_emit` | C-15, C-19 | a third, small: reads the bytes beside a start to find the state it begins in (`(?<=ab)x\w+`) | AS-IS: it finishes nothing | |
-| S24 | the driver, compile.c:4460 and :4648 | C-13 | hand tests in the build: the split is really decided here; a machine that admits no match moves the pattern to the DFA | CHAIN->TABLE | declared tables |
-| S25 | readers of the result: `job->finish`, `pcrec_fit_split` | C-14 | 21 reads in 4 files | AS-IS: they read a stated value | |
-| S26 | `pl.uncopyable`, set by `emit_attempt`, read by `part_rows` | C-16 | a body with an address table may not be copied into a caller; the writer says so while writing | ACCESSOR (register row 6c): the form states it | layers one way |
+| S24 | the driver, compile.c:4460 and :4648 | C-13 | hand tests in the build: the split is really decided here; a prefilter's machine that admits no match moves the pattern to the DFA. `Ctx.product.dfa` is a hand copy of the search's finisher (select_engine.c:1941, compile.c:4462; :4648 does not write it): R derives it from the table's answer | CHAIN->TABLE | declared tables |
+| S25 | readers of the result: `job->finish`, `pcrec_fit_split` | C-14 | 21 reads in 4 files; the readers of `fit.chosen` / `fit.search` are register row 2's | AS-IS: they read a stated value | |
+| S26 | `pl.uncopyable`, set by `emit_attempt`, read by `part_rows` | C-16 | a body with an address table may not be copied into a caller; the writer says so while writing | ACCESSOR (register row 6c): the form states it, with the writer's two other tests (there are states; this is not the find body) | layers one way |
 
 ### (a) What the writers share
 
@@ -112,6 +112,8 @@ One rule survives the sharing: a large automaton is its own function (`stream/ap
 | DFA | unset | addition | the group step | cannot be |
 | VM | the VM | the VM | the VM | the VM |
 
+The verdict names a pattern's hardest group; the grid holds group by group. Under "moving" the group step fills the groups that move, addition or unset the rest (`(a)(b+)(c*)d`: group 1 by addition).
+
 **As code or as a table.** No row anywhere: S2's form follows from the scan, S1 has one form, the word tree against a chain of tries is a size rule by hand (`VM_ISL_SIZE_FACTOR`).
 
 ## Register rows looked up
@@ -123,7 +125,7 @@ One rule survives the sharing: a large automaton is its own function (`stream/ap
 | 6c, emitters write facts back (noted deviation) | S19, S26 | not carried; two instances to add |
 | 12, stream areas | S1 to S7, S22 | A-REC: home of the neutral records (X-0). A-REV: its record holds the form's value; S1 there is not built. A-SKIP: owns the skip sites, joined through row 52. A-DFATOP: orders the walks, does not write their states: nothing to do. A-ISL: held |
 | 19, one first-row walker | R's table | already usable (`PCREC_FIRST_ROW_OR_NONE`) |
-| 52, "is this edge a pure stay" | S6, S7, S8 | not carried: its event has not come. Four spellings in scanedge.c (C-5); add S8's two places as readers |
+| 52, "is this edge a pure stay" | S6, S7, S8 | not carried: its event has not come. Four spellings in scanedge.c (C-5); add S8's two places as readers; the thresholds stay apart, each with its own measurement |
 | 13, 53, 60, 61 | S3, S1, S10 | not carried: their own events, or done |
 
 **Proposed** (the manager enters them once the note is accepted):
@@ -139,7 +141,7 @@ One rule survives the sharing: a large automaton is its own function (`stream/ap
 **R. "Who finishes" is one table, asked for each entry** (S11's vote, S12, S13, S24).
 - *Gate:* no-mover. Byte identity over the corpus by default, with `--engine=dfa`, with `--engine=vm` and with the split's lever; refusal texts, `RX_ENGINE_WHY` and `--emit-ir` equal. So no pattern gets slower.
 - *Size:* M. *Event:* T3's go, before T3: it otherwise edits S12, S13, S14 and S24 by hand again. *Separable:* yes, it states today's choices.
-- *Binds* (C-18): S40, S4481, S4530, S5445, S5601, S5602, S5604, S5605, S5608, S5918, S5933; and on the readers of the verdict S5441, S5932. Texts pinned in `tests/captures/` and `tests/axes/`.
+- *Binds* (C-18): S40, S4481, S4530, S5445, S5601, S5602, S5604, S5605, S5608, S5918, S5933; S5412, S5606, S5607; on the readers of the verdict S5441, S5932; on the per-entry reader `cand_finish_of`, S5609, S5610, S739. Texts pinned in `tests/captures/` and `tests/axes/`.
 - *Deletes:* the captures row's vote and the test that undoes it, `split_open`, the split's condition in the driver.
 
 ## The general form and its siblings
@@ -151,11 +153,12 @@ One rule survives the sharing: a large automaton is its own function (`stream/ap
 | row | finishes | known in selection | known only later | a late "no" goes to |
 |---|---|---|---|---|
 | the VM by request | VM | `--engine=vm` and a VM can run the pattern | | |
-| no groups to find | DFA | nothing but groups needs a VM; verdict none or dead | states, text | the VM; with `--engine=dfa` refused |
-| addition | DFA | the same; fixed; `--engine=dfa`, or no VM can run it | states, text | refused |
+| refused by request | | `--engine=vm` and no VM can run the pattern (`&`, a character-stepped set) | | |
+| no groups to find | DFA | nothing but groups needs a VM; verdict none or dead | states, text, the lookaround cells budget | the VM, if one can run it and the DFA was not asked for; else refused; in a part, the plain form is asked |
+| addition | DFA | the same; fixed; `--engine=dfa`, or no VM can run it | states, text, the lookaround cells budget | refused |
 | group step | DFA | the same; moving; `--engine=dfa`; no `&`; not character-stepped | a longer lookaround or `\G` (its NFA is built); its states; its text (it is written) | refused; in a part, the plain form is asked, and may be refused too |
 | split, search only | DFA | the same; fixed; switched on | a prefilter with the pattern's own language (machines being built); the size term | today's artifact |
-| the VM | VM | a VM can run it; not `--engine=dfa` | the machine admits no match | the DFA's empty artifact |
+| the VM | VM | a VM can run it; not `--engine=dfa` | the prefilter's machine admits no match (one was built; no engine asked, no `-fprefilter`) | the DFA's empty artifact |
 | refused | | otherwise | | |
 
 A table asked ONCE would be the wrong shape: `(a+)b(c+)(?=de)` and `\G(a+)b(c+)` pass selection and are refused after the build began, and in a split two entries have two answers. So the walk takes a row on what selection knows, and a late "no" strikes the row and names its way back: a column, stated beside the condition. That is phase 3 of the ties.
@@ -201,6 +204,9 @@ R: one vote and its undoing, two hand tests. The attempt scan's move: its state 
 ## What the design step must decide
 
 - S1, S2: how a machine that may fail, and records the last end, is stated to the writer; whether a step by class has one spelling or two.
+- S1, S2: where the records that name no engine live (today's carry C text), and what becomes of `vm_stmt.h`'s rule that `emit_vm.c` is its one includer.
+- S10: when the form is chosen, since some machines are built before the scan is known.
+- Where a machine's size limits stand (the build-site rows of dfamemo.c, `limits.def`).
 - S11, S12: how `RX_ENGINE_WHY` keeps its text when the captures row no longer votes.
 - S13, S24: how the split's lever and an earlier attempt's decline enter as conditions.
 - S19: a bound on the group step's compile cost, before T3 (`tag_design.md` §2; his notes in [ENG-TDFA]'s row body ask for a hard number a user can turn up).
@@ -208,7 +214,7 @@ R: one vote and its undoing, two hand tests. The attempt scan's move: its state 
 
 ## Open questions for the owner
 
-1. **`third-engine`**: is your ruling of 2026-08-18, "a third engine type" for DFAs written as code, retired? TODAY: it stands in [ENG-DIRECT]; no such engine exists. EXAMPLE (C-19): `(a+)b(c+)` with `--engine=dfa` searches with a table and fills its groups with states as code, and is stamped "dfa". Under that ruling it would be an engine with its own stamp. LEANING: yes, retire it; the form is a way of writing, as D185 has it. The row's other content stays.
+1. **`third-engine`**: is your ruling of 2026-08-18, "a third engine type" for DFAs written as code, retired? TODAY: it stands in [ENG-DIRECT]; no such engine exists. EXAMPLE (C-19): `^(?:ab|cd)+x` compiles today, by default, to a search whose states are code (six indirect jumps), stamped "dfa" with scan "attempt". Under that ruling it would be an engine with its own stamp. LEANING: yes, retire it; the form is a way of writing, as D185 has it. The row's other content stays.
 2. **`ways-back-first`** (to be asked after lane tieback delivers): may phase 3 of the ties be built with the default for moving groups (T3) instead of waiting for the character DFA? TODAY: it is asked for with [CHAR-DFA]'s build (D234 addendum 3) and has no go. EXAMPLE (C-19): `((a)|ab){0,2047}c` compiles by default, on the VM; with `--engine=dfa` it is refused, because the code that finds the groups is over 500,000 bytes. Once the group step is a default, the first must stay true. LEANING: yes; it fits his order.
 
 To tell, not to ask: **two questions, not one table** (D124): who finishes, for each entry; how it is written, for each machine.

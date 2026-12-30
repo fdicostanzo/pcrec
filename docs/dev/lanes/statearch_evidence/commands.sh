@@ -22,7 +22,7 @@ c 'C-14 readers of the finish and of the split'; grep -rnE 'job->finish\b|pcrec_
 c 'C-15 the character-stepped walk and the priming walk'; grep -nE '^static void (isl_forward|emit_island|emit_island_retry|prime_walk_emit)\(.*[^;]$' $S/gen/emit_dfa.c; grep -nE '"    while \((st >= 0|a < b)\)' $S/gen/emit_dfa.c
 c 'C-16 "do not copy me"'; grep -rnE 'uncopyable' $S --include=*.c | sed "s#$S/##"
 c 'C-17 callers of the backward walk over a repeat'; grep -nE '^ .*vm_rev_emit\(|^static void vm_revdet_rep' $S/gen/emit_vm.c
-c 'C-18 sabotage rows whose anchor lies in the code R moves'; python3 -I $W/scripts/anchor_map.py --tree $W src/opt/select_engine.c:pcrec_select_engine src/opt/select_engine.c:split_open src/opt/mark_finish.c:pcrec_mark_finish_attach src/core/compile.c:4440-4470 src/core/compile.c:4636-4650 | cut -f1
+c 'C-18 sabotage rows whose anchor lies in the code R moves'; python3 -I $W/scripts/anchor_map.py --tree $W src/opt/select_engine.c:pcrec_select_engine src/opt/select_engine.c:split_open src/opt/mark_finish.c:pcrec_mark_finish_attach src/core/compile.c:4440-4470 src/core/compile.c:4636-4650 src/opt/select_engine.c:564-564 src/core/compile.c:3682-3682 src/core/compile.c:4776-4776 src/gen/emit_dfa.c:cand_finish_of | cut -f1 | sort -u
 P=${2:-}; [ -n "$P" ] || exit 0
 c 'C-19 the examples'
 D=$(mktemp -d); e(){ echo "-- $*"; "$P" -p rx --features all,bool-ops -o "$D/x.c" "$@" 2>&1 | cut -c1-150; }
@@ -36,6 +36,9 @@ e --engine=dfa --pattern '((a)|ab){0,2047}c'
 e --pattern '((a)|ab){0,2047}c'; g 'define RX_ENGINE '
 e --engine=vm --pattern '(ab)c'; g 'VM_FRAMELESS|^    RX_(SET|PUSH)|^        RX_TRAIL'
 e -e utf8 --ucp --pattern '\bfoo\w+'; g 'DFA_SCAN "'
+e --pattern '^(?:ab|cd)+x'; g 'RX_ENGINE |RX_DFA_SCAN |goto \*'
+e --engine=vm --pattern 'a&b'
+e --pattern '(?:a|b)*a(?:a|b){16}&.*'
 e --pattern '(?<=ab)x\w+'; g 'RX_ENGINE |^static inline unsigned rx_prime'
 e --pattern '[a-z]{3,10};'; g 'DFA_SCAN_EDGE|scan_run_length <'
 e --pattern '(a+)(b+)&.{3}'

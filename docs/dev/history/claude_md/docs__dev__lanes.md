@@ -4977,3 +4977,4 @@ never edited afterwards.
 - `shown7pins_report.md` — the corpus pins re-made after lane/shown7's group_shapes.rxt: rxtsource counts, 58 start-set movers, the D3 floor (2026-12-29, lane shown7pins, sonnet).
 - `statearch_report.md`, `statearch_evidence/` — architecture note on DFA states written as code (2026-12-29, lane statearch, opus): `docs/design/state_code_arch.md`; one writer on records shared with the VM, two choice tables, a corpus census of the sites.
 - `statearch2_report.md` — revision 2 of `docs/design/state_code_arch.md` after review r419 (2026-12-29, lane statearch2, opus): one writer of states as code, one table for who finishes a match, the groups' filler read off it; the census splits scan edges into runs that stay and runs that count.
+- `statearch3_report.md`, `statearch3_findings.txt` — nine text fixes to `docs/design/state_code_arch.md` after the re-check of revision 2; the note is ACCEPTED (2026-12-29, lane statearch3, sonnet).
