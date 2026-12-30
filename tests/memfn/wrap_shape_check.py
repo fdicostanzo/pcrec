@@ -61,6 +61,18 @@ mechanisms rule, never a second copy):
       (members, or the non-members negated where the members span more than
       64 values), and a non-candidate as the compare chain.
 
+  skip-floor (R-68 unit (a), hop_limits.md rev 3 §2.6, §2.8; deny
+      `--memfn=no-skip-floor`): NOT a wrapping form, the same arm over the
+      same corpus: the hop's shortest window. Its "call" is a SHORT HOP, a
+      D-hors site (`<H>sh[256]`) whose probe bound `<H>c + D < <H>n` states
+      a window of k = D + 1 <= 2 positions, read HERE from the emitted text
+      (never from the kit). At every cell: the default holds no short hop;
+      the deny moves the artifact iff the DENY's text holds one; at a mover
+      the default is the same binary's `--memfn=no-window-skip` text byte
+      for byte (the row below D-hors, sf_shape) wherever every hop of the
+      deny is short, and otherwise keeps every long hop's table. Its NULL
+      witnesses (k >= 3) keep the hop and equal the deny's text.
+
 THE MAKE-TIER ARM (this file's main, run by tests/memfn/run_simd_floor.sh
 beside C18, `make test-memfn-simdfloor`): over every distinct corpus pattern
 (the emit_sweep enumeration, `--every K`) at the default layer, byte and
@@ -471,12 +483,50 @@ def wl_shape(deny, dflt, level=None):
     return probs, calls, defs
 
 
+# ---- THE HOP'S SHORTEST WINDOW (skip-floor, R-68 unit (a), hop_limits.md rev 3) ----
+# A D-hors site is its shift table `<H>sh[256]` and its probe loop, whose bound
+# `if (!(<H>c + D < <H>n))` names the probe's offset D: the window's last
+# position, the first at offset 0, so k = D + 1 positions (r68rev3's census:
+# equal to the table's largest entry at all 59 corpus sites). Spelled here.
+SF_TAB = re.compile(rb"static const unsigned char (\w+?)sh\[256\] = \{ ([0-9, ]+) \};")
+SF_WIN_MIN = 3          # R-68 (a): the hop needs three positions (HORS_WIN_MIN), written HERE
+
+
+def sf_hops(text):
+    """[(stem, k)] of every D-hors site of an artifact (k None: the bound is not read)."""
+    out = []
+    for m in SF_TAB.finditer(text or b""):
+        h = re.escape(m.group(1))
+        b = re.search(rb"for \(;;\) \{ if \(!\(" + h + rb"c(?: \+ (\d+))? < " + h + rb"n\)\)", text)
+        out.append((m.group(1), int(b.group(1) or 0) + 1 if b else None))
+    return out
+
+
+def sf_short(text):
+    return sum(1 for _, k in sf_hops(text) if k is None or k < SF_WIN_MIN)
+
+
+def sf_shape(deny, dflt, below):
+    """problems of a skip-floor mover: `below` is the same binary's --memfn=no-window-skip text."""
+    probs = []
+    dh, wh = sf_hops(deny), sf_hops(dflt)
+    if any(k is None for _, k in dh + wh):
+        probs.append("a hop whose probe bound is not read")
+    longs = sorted(k for _, k in dh if k is not None and k >= SF_WIN_MIN)
+    if sorted(k for _, k in wh if k is not None) != longs:
+        probs.append(f"the default's hops {sorted(k for _, k in wh)} are not the deny's long ones {longs}")
+    if not longs and dflt != below:
+        probs.append("the default is not the row below D-hors (--memfn=no-window-skip's text)")
+    return probs, sf_short(deny), 0
+
+
 # ---- THE FORMS ---------------------------------------------------------------
 # name -> (its deny's option name, its call (bytes regex), its shape function)
 FORMS = {
     "span-vector": ("span-vector", VCALL, v_shape),
     "walk-vector": ("walk-vector", WVCALL, wv_shape),
     "walk-loop": ("walk-loop", WLCALL, wl_shape),
+    "skip-floor": ("skip-floor", None, None),   # not a wrap: check_one_sf
 }
 # the options a form's DEFAULT arm is compiled with: walk-vector's default is
 # read with the loop slot denied, so its diff stays the walk macro's alone
@@ -505,12 +555,17 @@ def calls_in(form, text):
 # tests/axes/memfn_arm.py's walk-vector DIFFER cells and emit_sweep's
 # one-binary arm). Lane r64u2's 407 / 120 were the same slot over its own,
 # smaller corpus (6297 / 6371). A move is a re-pin with its reason.
+SF_FLOOR_BYTE, SF_FLOOR_UTF8 = None, None   # pinned AT the measure below
 FLOORS = {("walk-vector", "byte"): 411, ("walk-vector", "utf8"): 122,
           # walk-loop: MEASURED by lane r67u1 on its tip build (gcc-16; the
           # corpus of a8c7020f0): the movers of the loop slot at the default
           # layer, every one in the declared shape. A move is a re-pin with its reason.
           # (--every 1, 6803 byte / 6877 utf8 compiled patterns, 2026-12-30):
-          ("walk-loop", "byte"): 214, ("walk-loop", "utf8"): 104}
+          ("walk-loop", "byte"): 214, ("walk-loop", "utf8"): 104,
+          # skip-floor: MEASURED by lane r68a on its tip build (gcc-16; the
+          # corpus of 4c57fae73): the artifacts the deny moves at the default
+          # layer (the k = 2 hops), every one the row below D-hors.
+          ("skip-floor", "byte"): SF_FLOOR_BYTE, ("skip-floor", "utf8"): SF_FLOOR_UTF8}
 ENCS = {"byte": [], "utf8": ["-e", "utf8"]}
 # THE WITNESSES, each compiled at every --list-cpu-targets target row: the
 # pattern, its flags, and a substring its body's statement must hold (the
@@ -520,6 +575,11 @@ WITNESSES = {"walk-vector": [
     ("\\w", ["--no-captures"], "_st[", "B-walk-table (R-62), d = 0"),
     ("([a-z]{2})[0-9]", ["--features", "all,bool-ops", "--no-captures"], "+ 2 < ", "B-walk, d = 2"),
     ("\\d{30}", ["--no-captures"], "while (", "B-walk beside a vector span (R-47's V)"),
+], "skip-floor": [   # k = 2 windows the fact declines; the substring: the deny's hop table
+    ("\\b(\\w\\w)\\b", ["--no-captures"], "sh[256]", "the fixed point (R-3), B-walk-table below"),
+    ("..", ["--no-captures"], "sh[256]", "common tests, B-walk below"),
+    ("\\w\\B\\w", ["--no-captures"], "sh[256]", "an assertion-bounded window"),
+    ("[^abc]{2,4}?", ["--no-captures"], "sh[256]", "a three-compare walk below"),
 ], "walk-loop": [   # the substring is the gcc arm's (walk_loop.md §2.1, §2.5)
     ("\\d{8}", ["--no-captures"], "(*rx_mf1_p >= 48 && *rx_mf1_p <= 57)", "the chain, d = 0, w = 7"),
     ("[a-z]{2}[A-Z]", ["--no-captures"], "rx_mf1_p[2] >= 65", "the chain, d = 2"),
@@ -530,6 +590,12 @@ WITNESSES = {"walk-vector": [
      "a mixed set: the chain (tests/memfn/walkloop_mixed.rxt pins its answers)"),
 ]}
 
+# skip-floor's NULLS (pattern, what): windows of three positions and more keep the hop, the deny's text.
+SF_NULLS = [
+    ("...", "k = 3, the shortest window that keeps the hop"),
+    ("\\b[0-9a-f]{8}\\b", "k = 8, job 581's hex8 (the hop's measured win)"),
+    ("\\W{2}(?=a|)\\W", "k = 3 across a lookahead"),
+]
 # walk-loop's NULLS (pattern, what): today's text where the loop slot must not hold.
 NULL_WITNESSES = [
     ("[jkxzq][a-z]", "five compares, outside the band 1 to 4"),
@@ -568,12 +634,32 @@ def check_one(es, pcrec, form, pat, flags, timeout):
     return True, moves, probs, wtxt
 
 
+def check_one_sf(es, pcrec, pat, flags, timeout):
+    """skip-floor's cell: (compiled, moves, problems, deny text)."""
+    wok, wtxt, dok, dtxt = compile_pair(es, pcrec, "skip-floor", pat, flags, timeout)
+    if wok != dok:
+        return True, True, ["one arm refuses, the other compiles"], None
+    if not wok:
+        return False, False, [], None
+    moves = wtxt != dtxt
+    nd, nw = sf_short(dtxt), sf_short(wtxt)
+    probs = []
+    if nw:
+        probs.append(f"the default holds {nw} hop(s) of a window under {SF_WIN_MIN} positions")
+    if moves != (nd > 0):
+        probs.append(f"moves={moves} short hops in the deny's artifact={nd}")
+    if moves:
+        bok, btxt, _ = es.compile_stream_c(pcrec, pat, timeout, extra=flags + ["--memfn=no-window-skip"])
+        probs += sf_shape(dtxt, wtxt, btxt if bok else None)[0]
+    return True, moves, probs, dtxt
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--pcrec", required=True)
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.abspath(__file__)))))
-    ap.add_argument("--form", default="walk-vector", choices=["walk-vector", "walk-loop"])
+    ap.add_argument("--form", default="walk-vector", choices=["walk-vector", "walk-loop", "skip-floor"])
     ap.add_argument("--every", type=int, default=1)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--timeout", type=int, default=60)
@@ -594,7 +680,8 @@ def main():
         n = movers = 0
         with cf.ThreadPoolExecutor(args.jobs) as ex:
             for pat, (ok, mv, probs, _) in zip(pats, ex.map(
-                    lambda p: check_one(es, args.pcrec, args.form, p, ef, args.timeout), pats)):
+                    lambda p: (check_one_sf(es, args.pcrec, p, ef, args.timeout) if args.form == "skip-floor"
+                               else check_one(es, args.pcrec, args.form, p, ef, args.timeout)), pats)):
                 n += ok
                 movers += mv
                 for pr in probs:
@@ -621,8 +708,13 @@ def main():
         for pat, fl, holds, what in wits:
             wcells += 1
             flags = fl + ["-fmemfn-simd=" + t]
-            ok, mv, probs, wtxt = check_one(es, args.pcrec, args.form, pat.encode(), flags, args.timeout)
-            if args.form == "walk-loop":
+            if args.form == "skip-floor":
+                ok, mv, probs, wtxt = check_one_sf(es, args.pcrec, pat.encode(), flags, args.timeout)
+            else:
+                ok, mv, probs, wtxt = check_one(es, args.pcrec, args.form, pat.encode(), flags, args.timeout)
+            if args.form == "skip-floor":
+                body = wtxt   # the DENY's text: it must hold the hop the default declines
+            elif args.form == "walk-loop":
                 body = WL_BLOCK.search(wtxt or b"")
                 body = body.group(9) if body and body.group(3) == body.group(6).upper() else None
             else:
@@ -641,6 +733,22 @@ def main():
     # each compiles, holds a walk macro, no loop macro, and equals its deny's
     # artifact byte for byte, at every target. A sample run (--every K) then
     # still sees a band that grew (S5995) or a table walk taken in.
+    for t in (tg if args.form == "skip-floor" else []):
+        for pat, what in SF_NULLS:
+            wcells += 1
+            flags = ["--no-captures", "-fmemfn-simd=" + t]
+            wok, wtxt, dok, dtxt = compile_pair(es, args.pcrec, args.form, pat.encode(), flags, args.timeout)
+            probs = []
+            if not (wok and dok):
+                probs.append(f"does not compile (default {wok}, deny {dok})")
+            elif not sf_hops(wtxt) or sf_short(wtxt):
+                probs.append(f"the default's hops are {[k for _, k in sf_hops(wtxt)]}: a long window lost its hop")
+            elif wtxt != dtxt:
+                probs.append("a text other than the deny's at a window of three positions or more")
+            if probs:
+                fails += [f"[wrap-shape-null] {pat} at {t} ({what}): {pr}" for pr in probs]
+            else:
+                passed += 1
     for t in (tg if args.form == "walk-loop" else []):
         for pat, what in NULL_WITNESSES:
             wcells += 1
@@ -660,7 +768,8 @@ def main():
     # the witness cells ran, all of them (r411 CHECKERS-2): an emptied or cut
     # WITNESSES list must not read as a clean pass. The literal 4 is the
     # list's size at U2 (kept at U2'), written by hand.
-    nulls = len(NULL_WITNESSES) if args.form == "walk-loop" else 0
+    nulls = (len(NULL_WITNESSES) if args.form == "walk-loop" else
+             len(SF_NULLS) if args.form == "skip-floor" else 0)
     print(f"wrap shape witnesses: {wcells} cells ({len(wits)} witnesses + {nulls} nulls x {len(tg)} targets)")
     if len(wits) < 4 or wcells != (len(wits) + nulls) * len(tg):
         fails.append(f"[wrap-shape-witness-count] {wcells} witness cells ran, "
