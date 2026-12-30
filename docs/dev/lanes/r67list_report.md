@@ -54,4 +54,4 @@ within a 64-byte line.
 - Premise test: `\b(\d{4})\b --no-captures --features all` gives the byte walk (`RX_MF1_WV`).
 
 ## STATE AT HANDOFF
-OWED: none. No rulings file entry (file absent or empty at handoff). Box: two list runs and one check, about 5 minutes each.
+OWED: none. Summary drift seen, not this lane's: `docs/summary/search_kit.md` (requests.md, D251). No rulings file entry (file absent or empty at handoff). Box: two list runs and one check, about 5 minutes each.
