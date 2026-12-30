@@ -419,6 +419,10 @@ SIMD_LEVEL_CLASSES = {
 # is a FAIL here until its own entry (and its own grant) exists.
 SIMD_ROW_LEVEL_CLASSES = {
     ("span-vector-q16", "q16"): ("m1max-p",),
+    # the walk's q16 level (R-64 U3, lane r64u3): the Mac P-core is its only box. Its GRANT is OPEN: D147
+    # add. 8's sub-item `vector-loop-mac-verdict` (walk_vector.md rev 4.1 §7.2, §10), main's to rule; the
+    # line stays CANDIDATE until then (u3time_rule.md open choice 4).
+    ("walk-vector-q16", "q16"): ("m1max-p",),
 }
 
 
