@@ -5015,6 +5015,12 @@ tests/memfn/span_seed.rxt:886		5b612d665d7b32357d
 tests/memfn/span_seed.rxt:918		5b612d665d7b33327d
 tests/memfn/span_seed.rxt:957		5b412d5a612d7a302d395f2d5d7b31377d
 tests/memfn/span_seed.rxt:981		5b412d5a612d7a302d395f2d5d7b32357d
+tests/memfn/walkloop_mixed.rxt:20		5b5c7830302d283c465d
+tests/memfn/walkloop_mixed.rxt:31		283f69295b5c7830302d283c665d
+tests/memfn/walkloop_mixed.rxt:8		5b5c7862655c7863335c7863382d5c7866665d
+tests/memfn/walkloop_raise.rxt:18	--features assertions	5c625b5c7863372d5c7866665d5b412d5a5d
+tests/memfn/walkloop_raise.rxt:40	--features assertions	5c62283f3a5b5c7863352d5c7866665d7b337d295c62
+tests/memfn/walkloop_raise.rxt:58	--features assertions	5c62283f3a5b5c7831302d5c7831355d7b337d295c62
 # vlbbuild (2026-12-02, [VLOOKBEHIND] stage 2): census_s1.py on the lane build, corpus rows only, bench rows untouched: +166 -15. Added: the vlbd27 stage-2 cells (tests/lookaround/d27/vlb2_match.rxt) and d27/refusals.rxt's two backreference rows, now compiled, plus re-keyed rows; every removed row is an id move (same pattern and options, a new line in a file the lane edited).
 tests/lookaround/d27/refusals.rxt:186	--features lookaround,backrefs	286129283f3c3d5c312978
 tests/lookaround/d27/refusals.rxt:206	--features lookaround,backrefs	28617c626329283f3c3d5c312978
@@ -6719,6 +6725,7 @@ tests/shown/group_shapes.rxt:963	--features all --encoding=utf8	283f3a283f3c3d66
 tests/shown/group_shapes.rxt:988	--features all	5b412d5a5d7b327d
 tests/shown/group_shapes.rxt:998	--features all --encoding=utf8	5b412d5a5d7b327d
 # pinregen (2026-12-29): +8 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+# r67loop1 (2026-12-30, R-15): +6 rows (corpus, census_s1.py NO_BENCH=1 MANIFESTS=..), -0 gone: tests/memfn/walkloop_mixed.rxt:8/20/31 (lane r67u1's file, unpinned) and tests/memfn/walkloop_raise.rxt:18/40/58
 tests/size/overflow_prefilter.rxt:103		283f3a785b61625d2a615b61625d7b31357d797c7a5b61625d2a615b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d777c765b63645d2a635b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d777c755b65665d2a655b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d777c6d6e6f7030313233343536373839414243444546292b71
 tests/size/overflow_prefilter.rxt:117		28617c62292a61283f3a617c62297b31317d
 tests/size/overflow_prefilter.rxt:131		28617c62292a61283f3a617c62297b31337d
