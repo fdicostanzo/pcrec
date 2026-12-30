@@ -1,0 +1,80 @@
+
+email-loops  ((\w+)[.+-])*(\w+)@((\w+)\.)+(\w+)
+  S m1     ta   cycles   21893.0 (  21866.0..  22030.9)  ns   4042.3 | instr   60598.2  jumps   5343.5  wrong    0.15
+  S m1     sp   cycles     446.5 (    444.0..    447.5)  ns     82.4 | instr    1408.1  jumps    130.0  wrong    0.00
+  S m1     nc   cycles     379.9 (    378.3..    381.9)  ns     70.2 | instr    1141.1  jumps    100.0  wrong    0.00
+  S m1     fw   cycles   21664.7 (  21651.2..  21719.4)  ns   3999.2 | instr   59026.1  jumps   5252.7  wrong    0.12
+  S m1     bd   cycles     448.3 (    446.3..    453.1)  ns     83.5 | instr    1419.1  jumps    130.0  wrong    0.00
+  D m0     ta   cycles   12450.9 (  12446.7..  12959.6)  ns   2300.4 | instr   32780.0  jumps   2851.3  wrong    0.06
+  D m0     sp   cycles   22331.9 (  22323.0..  27317.6)  ns   4126.7 | instr   59343.4  jumps   5045.5  wrong    0.12
+  D m0     nc   cycles   22372.7 (  22326.9..  27132.4)  ns   4130.8 | instr   59338.4  jumps   5045.5  wrong    0.12
+  D m0     fw   cycles   12426.6 (  12421.3..  13133.2)  ns   2295.6 | instr   32687.0  jumps   2843.3  wrong    0.06
+  D m0     bd   cycles   13426.9 (  13404.0..  14155.0)  ns   2481.6 | instr   35362.5  jumps   2272.3  wrong    0.07
+
+w92  (\p{Lowercase}+)\p{Uppercase}
+  S m1     ta   cycles    4194.2 (   4189.5..   4200.1)  ns    775.6 | instr   24783.2  jumps   4111.2  wrong    1.08
+  S m1     sp   cycles    8235.3 (   8232.2..   8236.8)  ns   1520.5 | instr   32870.4  jumps   8190.3  wrong    1.12
+  S m1     nc   cycles    8232.2 (   8228.8..   8233.8)  ns   1520.1 | instr   32865.4  jumps   8189.4  wrong    1.12
+  S m1     br   cycles    4169.0 (   4166.9..   4178.7)  ns    772.9 | instr   28787.0  jumps   4103.2  wrong    1.05
+  N m1     ta   cycles    4152.0 (   4143.9..   4155.3)  ns    773.8 | instr   24656.0  jumps   4105.2  wrong    1.07
+  N m1     sp   cycles    8240.6 (   8240.6..   8240.6)  ns   1535.7 | instr   32813.0  jumps   8197.4  wrong    1.14
+  N m1     nc   cycles    8239.6 (   8239.5..   8239.7)  ns   1535.6 | instr   32811.0  jumps   8196.4  wrong    1.16
+  N m1     br   cycles    4139.6 (   4138.0..   4141.7)  ns    771.8 | instr   28718.0  jumps   4102.2  wrong    1.08
+
+g66  (b|c)
+  F m2048  ta   cycles   51369.7 (  51338.8..  51909.4)  ns   9581.8 | instr  258155.6  jumps  32783.3  wrong    1.24
+  F m2048  sp   cycles   78962.9 (  78007.9..  83056.6)  ns  14716.0 | instr  333095.7  jumps  30788.7  wrong    2.36
+  F m2048  nc   cycles   81005.4 (  79857.3..  81011.8)  ns  15028.3 | instr  324904.2  jumps  28739.7  wrong    2.36
+  F m2048  tb   cycles   30764.9 (  28718.2..  30768.4)  ns   5707.3 | instr   92214.7  jumps  16396.6  wrong    1.16
+  F m2048  pr   cycles   38971.0 (  38965.2..  41016.3)  ns   7261.9 | instr  184414.4  jumps  18447.9  wrong    1.22
+  Z m2048  ta   cycles  114636.6 ( 114584.8.. 114897.1)  ns  21165.6 | instr  239713.0  jumps  30733.7  wrong    1.71
+  Z m2048  sp   cycles  110047.9 ( 109997.1.. 111053.8)  ns  20326.3 | instr  300298.6  jumps  26687.4  wrong    2.50
+  Z m2048  nc   cycles  109711.5 ( 109664.3.. 111050.1)  ns  20265.2 | instr  292104.6  jumps  24638.4  wrong    2.50
+  Z m2048  tb   cycles   78414.7 (  78383.4..  78455.6)  ns  14480.9 | instr   98344.0  jumps  12296.7  wrong    1.36
+  Z m2048  pr   cycles   79368.4 (  79164.9..  79511.6)  ns  14669.1 | instr  151619.0  jumps  14346.8  wrong    1.36
+
+w80  ([+-])\d
+  N m1     ta   cycles    4145.0 (   4143.5..   4160.1)  ns    773.3 | instr   24637.0  jumps   4105.1  wrong    1.09
+  N m1     sp   cycles     336.0 (    335.2..    347.3)  ns     62.4 | instr    1597.1  jumps    154.0  wrong    0.01
+  N m1     nc   cycles     334.5 (    333.8..    335.2)  ns     62.2 | instr    1593.1  jumps    153.0  wrong    0.01
+  N m1     tb   cycles    4128.5 (   4127.3..   4134.0)  ns    763.3 | instr   28696.0  jumps   4105.2  wrong    1.17
+  N m1     pr   cycles     351.5 (    345.8..    356.6)  ns     65.3 | instr    1689.1  jumps    188.0  wrong    0.01
+  F m1365  ta   cycles   43090.8 (  42530.4..  76464.9)  ns   8085.2 | instr  222629.5  jumps  23225.6  wrong    1.77
+  F m1365  sp   cycles   63698.6 (  62210.1..  94711.7)  ns  11927.8 | instr  288863.4  jumps  26016.0  wrong    8.33
+  F m1365  nc   cycles   62350.2 (  62244.9..  92099.2)  ns  11728.6 | instr  279305.4  jumps  23285.0  wrong    7.42
+  F m1365  tb   cycles   25988.1 (  24622.5..  36370.1)  ns   4868.9 | instr  102448.7  jumps  15029.9  wrong    2.21
+  F m1365  pr   cycles   31449.7 (  27353.7..  46198.3)  ns   5888.4 | instr  139339.7  jumps  13666.0  wrong    1.48
+
+c46  (a)++
+  F m911   ta   cycles   69533.0 (  39298.4..  75406.1)  ns  13265.0 | instr  211153.4  jumps  24306.6  wrong    2.17
+  F m911   sp   cycles   48686.6 (  29739.7..  49770.2)  ns   9242.7 | instr  151930.3  jumps  14745.1  wrong    2.22
+  F m911   nc   cycles   47599.4 (  30328.1..  50124.4)  ns   9079.5 | instr  147374.5  jumps  13833.1  wrong    2.21
+  F m911   js   cycles   45776.2 (  29733.6..  50005.9)  ns   8860.3 | instr  151930.3  jumps  14745.1  wrong    2.16
+  F m911   nj   cycles   45765.7 (  30024.9..  48328.7)  ns   8731.7 | instr  147378.9  jumps  13833.1  wrong    2.19
+  Z m911   ta   cycles   46210.1 (  46164.5..  65752.0)  ns   8566.2 | instr  200192.0  jumps  22481.3  wrong    2.26
+  Z m911   sp   cycles   63442.7 (  63425.4..  66594.6)  ns  11774.1 | instr  137326.6  jumps  12917.5  wrong    2.47
+  Z m911   nc   cycles   63361.8 (  63341.0..  66523.9)  ns  11755.1 | instr  132769.6  jumps  12005.5  wrong    2.53
+  Z m911   js   cycles   63448.5 (  63438.3..  66544.2)  ns  11769.5 | instr  137326.6  jumps  12917.4  wrong    2.29
+  Z m911   nj   cycles   63375.8 (  63351.7..  66394.2)  ns  11757.4 | instr  132769.6  jumps  12005.4  wrong    2.35
+
+g69  ((?:a(?!b)|ab)(?:cd){0,3}b)
+  S m1     ta   cycles    3382.0 (   3377.4..   4949.8)  ns    627.3 | instr   13769.8  jumps   1293.1  wrong    1.07
+  S m1     sp   cycles    3576.2 (   3551.5..   4993.0)  ns    665.2 | instr   15690.9  jumps   1278.1  wrong    1.04
+  S m1     nc   cycles    3406.6 (   3397.6..   4772.0)  ns    630.1 | instr   15686.8  jumps   1277.1  wrong    1.11
+  S m1     ck   cycles    3294.3 (   3289.2..   4859.2)  ns    608.8 | instr   13750.8  jumps   1278.1  wrong    1.07
+
+c15  \b(\w\w)\b
+  N m1     ta   cycles    5506.4 (   5504.5..   5509.0)  ns   1017.1 | instr   36955.2  jumps   4113.1  wrong    1.06
+  N m1     sp   cycles   20518.0 (  20517.3..  20518.5)  ns   3788.6 | instr   36901.2  jumps   2056.5  wrong    1.12
+  N m1     nc   cycles   20515.0 (  20511.0..  20515.3)  ns   3788.3 | instr   36899.4  jumps   2055.5  wrong    1.12
+  N m1     st   cycles   12337.6 (  12327.7..  12339.9)  ns   2278.3 | instr   69646.9  jumps   4101.4  wrong    1.10
+  N m1     ht   cycles   20521.0 (  20517.9..  20522.4)  ns   3806.0 | instr   16424.2  jumps   2056.5  wrong    1.11
+  N m1     tt   cycles   12317.9 (  10268.6..  12321.6)  ns   2274.4 | instr   32790.5  jumps   8196.5  wrong    1.12
+  N m1     qt   cycles    4948.9 (   4947.8..   4950.3)  ns    913.9 | instr   32800.2  jumps   4102.2  wrong    1.05
+  F m1365  ta   cycles   61502.8 (  60915.5..  61823.0)  ns  11462.8 | instr  331848.1  jumps  36876.7  wrong    1.89
+  F m1365  sp   cycles   36056.6 (  33150.0..  37422.8)  ns   6782.8 | instr  175303.4  jumps  20489.3  wrong    1.35
+  F m1365  nc   cycles   32979.7 (  31786.7..  35713.7)  ns   6121.5 | instr  169840.1  jumps  19123.2  wrong    1.25
+  F m1365  st   cycles   38949.6 (  35709.0..  42192.2)  ns   7292.7 | instr  166257.4  jumps  22704.7  wrong    1.78
+  F m1365  ht   cycles   33844.1 (  33331.3..  35206.5)  ns   6278.4 | instr  161490.6  jumps  18611.2  wrong    1.30
+  F m1365  tt   cycles   33830.6 (  32466.6..  34685.5)  ns   6305.0 | instr  148346.6  jumps  19461.3  wrong    1.65
+  F m1365  qt   cycles   38783.4 (  37077.4..  39812.0)  ns   7228.2 | instr  171559.5  jumps  26288.5  wrong    2.00
