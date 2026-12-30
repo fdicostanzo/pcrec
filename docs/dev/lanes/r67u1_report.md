@@ -312,6 +312,8 @@ none
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 - **Branch and pins:** lane/memfn-r67, pushed; its tip is in the reply. The code tip is fefe435e8, which the night job's
   N_SHA names; after it, no timed byte moves.
 - **Lock:** the lane held `/Users/claude/pcrec/worktrees/.mac-suite.lock` from 12:36 for the census, shape and section
