@@ -1396,3 +1396,37 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - DONE WHEN: answers equal on both compilers (each form run by its own compiler); machine code equal to today's over your census on clang, -O2 and -O3; the movers on gcc listed; and the timing passes: part 2 of docs/dev/lanes/loopwhy_rule.md on patterns you have not used, and the `cover` cells of the fixed-place switch, which main times on lane/capu4d4 with your branch merged.
 - PROCESS: a short design with one critic, then code with one critic; ask main for the review numbers. x86 timing after 01:00 on main's box; the Mac has no gcc verdict to give.
 - PRIORITY: first. SIZE: S to M.
+
+## R-64: `vector-loop-mac-verdict` ANSWERED (main, 2026-12-30; D147 addendum 8.4)
+
+- OWNER: "vector-loop-mac-verdict:yes". The Mac's performance cores give the verdict for `walk-vector-q16`, on addendum 8.1's terms (core class recorded, efficiency cores refused, marks frozen first).
+- It is still CANDIDATE until that timing passes. The gcc-16 cells judge, Apple clang is reported (addendum 8.2, 2026-12-10); its yardstick is the loop the default ships on gcc after R-67, so it waits for R-67 (your objection, taken).
+- NOT COVERED: any other ARM form; any default.
+
+## R-67: main's answers to walk_loop.md rev 1's three questions (2026-12-30)
+
+- `r67-cover-c15`: ACCEPTED for R-67's own done-when: every `cover` cell its loop runs in is no slower than today, and the row's mean without `\b(\w\w)\b` holds. The fixed-place switch keeps its frozen rule with all twelve patterns; nothing is taken out of it after the data. The hop is its own item; it waits for the owner's word (`two-byte-hop`), no work on it yet.
+- `walk-loop-deny-class`: caller-facing, as you recommend. "Test-only" was main's wording and wrong: the loop can be slower on some input (D195's rule). Named by what the caller sees (D174); no public flag bit.
+- `walk-loop-u3-pair`: ACCEPTED, main's ruling, as a widening of D240 addendum 3 by one shape: `#undef` of a `_WL` name the SIMD-off text defines, then a byte copy of that text's own `#else` line; never inside a function body; any other directive stays a red. Condition: r425's critic tries to pass a pair that is NOT such a copy.
+
+## R-68 (main, 2026-12-30): the window search's two untested limits, the jump's shortest window and the table's compare count (build go D251)
+
+- OWNER: "two-byte-hop: go ahead" (D251). With R-67 it is what fixed-place groups wait for. PRIORITY: right behind R-67, ahead of U3's landing.
+- NEED: a window search never costs more on text without a match because its window is SHORT and its byte common. Today row `D-hors` takes every window of two bytes or more whose stop is common.
+- NEED: under R-67's loop, a set of a few ranges (`\w`, four compares) is tested the cheaper way. Today a table is read from six compares up, a floor timed on the old loop.
+- FACT (docs/dev/lanes/losswhy_report.md, cause 7; gcc 15.2 -O2, 4 KB, no match, hand edits): `\b(\w\w)\b` today (another search) 5,506 cycles; with the jump 20,518; one byte at a time instead of the jump 12,338; that plus a table and a loop that only skips 4,949; the table with the jump kept 20,521. Both changes are needed together.
+- FACT (capnight_evidence/cure_2026-12-30): with the one loop, `([^a-z ])` 8,031 with compares against 4,038 with a table; `([aeiou])[bcdfg][hjklm]...` 8,215 against 4,127.
+- FACT: 29 corpus patterns take the jump by default, 31 without groups. The jump won 2 to 6 times on `hex8` (job 581): long windows are to keep it.
+- FACT: both limits are chosen when pcrec runs, for every compiler. clang keeps today's loop (R-67) and was not tried with either change.
+- LIMIT: no loss on clang is accepted unseen. If one limit is right for gcc and wrong for clang, say so and bring it back; do not split by compiler without asking.
+- YOURS: how it is decided, by a shortest length, by the expected shift (your ideas.md, 2026-10-23, "D-hors admission priced on E[sh]"), or otherwise; whether [TABLE-FLOOR]'s study is this one or stays apart; one landing with R-67 or two.
+- DONE WHEN: a rule frozen before any data, on patterns not used before (windows of 2 to 8 bytes, rare to common sets, no match, prose, near misses, dense), gcc on main's box after 01:00, clang there or on the Mac, holds; answers equal; the movers listed by name, each slower one with its cause (D233); and the switch's `cover` cells pass with all twelve patterns, which main times.
+- REPORT cycles for each text before and after with the noise beside, not percentages alone.
+- PROCESS: design with one critic (r428), code with one critic (r429); sabotage ids S6001 to S6009. SIZE: S to M.
+
+## R-68: main's answers to hop_limits.md rev 1's questions (2026-12-30)
+
+- The expected shift as the jump's limit: main agrees (a length alone would keep `[^\n]{32}`); r428 judges it.
+- `r68-floor-split`: DESIGN and time it as a pair, one floor a compiler, by R-67's own `#if`. SHIPPING two different floors waits for the owner's answer (`table-by-compiler`; main told him it would come back to him). Until then the floor's row must be droppable without touching the jump's, as you planned: the fixed-place switch needs only R-67 and the jump's limit.
+- `r68-pop-r67`: ACCEPTED. Main builds and freezes R-67's list (lane r67list, docs/dev/lanes/r67time_rule.md), with none of r68_pop.tsv's patterns, and with a stratum of its own for the table walks.
+- `\w`: you are right, main counted ranges. The unit stays written compares.
