@@ -17,6 +17,36 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K281 — OPEN (review r421, 2026-12-30; older than K278's fix; no plan row: a bug, D203) — INTERNAL ERROR instead of a size refusal, on a very long pattern that can never match
+**Repro**: `\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}(?!a)a[xxx..]` with a class of 490,000 characters, `-e utf8 --features all`: "internal error: a size drop of a DFA artifact and a DFA overflow fired on the same compile". With 485,000 it compiles. docs/dev/reviews/r421_k278/mk.py writes such a file. No wrong answer.
+**Cause**: a pattern proved never to match is given the DFA (its empty machine) even after a DFA overflow, so `drop-premul` applies where `esel_of` (src/opt/select_engine.c) takes for granted that it cannot. The same cause gives a small artifact a stamp that does not fit it: `RX_ENGINE "dfa"` with `RX_ENGINE_SEL "collapsed-prefilter"`.
+**Class**: a premise nobody proved (K177, K278). **Shape**: the two drops of a DFA artifact's parts ask `!dfa_disabled`, or the premise names the never-matching pattern; the stamp gets its own value of the closed set. Lane k278b.
+
+## K280 — OPEN (lane gccwork, 2026-12-29; goes with [ENG-TDFA] step T3) — A LIMIT WITHOUT AN OPTION: `--engine=dfa` refuses a pattern whose group walk is small
+**Repro**: `build/pcrec --engine=dfa -p rx -o x.c --pattern '(a+)x*b{5000}c'`: "the machine that finds them is over a limit (4096 states)". By default (the VM) and with `--no-captures` it compiles. Behind `^` the same walk is 4 states: the count is taken before runs of single steps are joined.
+**THE CAUSE TO MEND (owner, 2026-12-29: "If it's the captures, doesn't that stop after a+"): it does, but too late.** The emitted walk returns right after the `a+` (read in the artifact of `^(a+)x*b{50}c`). The group machine is first built for the whole pattern, some 5,000 states for the `b`s, and only then finds that no group can change after the `a+`. The limit counts states that are thrown away. **Fix shape: stop BUILDING where the groups are decided.** First item of step T3's design; a raisable limit comes second and does not replace it.
+**Class**: the walk of a pattern with its own match-here machine is held to 4,096 states, which no option raises (`--max-dfa-states-goto` does not reach it); `docs/spec/limits.md` [3.3.3¶2b] says "the same ceilings" and does not name this one. Three patterns of 5,766 meet it, all counts of 4,000. **Shape**: one limit of the group step's own, raisable, counted after the join; the spec sentence with it.
+
+## K279 — OPEN (seen by lane tieback, 2026-12-29; no plan row: a bug, D203) — SPEED: a prefilter that costs 700 times the search it is there to save
+
+RUN by main 2026-12-29 (1e38d3a86, `--features all -e utf8 --emit-main`, gcc -O2, `perf stat -e instructions:u`, whole process), `(?:\p{L}{1,50} ){3}` on n letters `a` and one space at the end:
+
+| | 7,500 | 15,000 | 30,000 | 60,000 |
+|---|---|---|---|---|
+| default | 930 M | 3,661 M | 14,521 M | 57,842 M |
+| `-fno-prefilter` | 27 M | 53 M | 107 M | 213 M |
+
+So it grows with the SQUARE of the text. (tieback counted 2,475 M against 3.5 M in 60,000 bytes for all matches, on another text.) Workaround: `-fno-prefilter`.
+CAUSE: K195's, by an everyday road. The exact machine is over the NFA limit, so the filter is built with its counts collapsed (`RX_VM_PREFILTER_LANG "count-collapsed"`: `{1,50}` becomes one or more). It then accepts where the pattern cannot match, reads to the end of the letters each time, and is asked again one position on. K195's general cures (counters) are closed after three versions; do not start a fourth here.
+MEASURED (lane k279, docs/dev/lanes/k279_report.md; instructions a byte): 23 of 7,668 patterns get such a filter; it makes 15 quadratic on a long run of the repeated set, and 5 of those also on text with many matches (find-all: each call reads far past its match). The same filter saves 3 to 23 times on texts without a match: `(?:\p{L}{1,80} ){2}\p{Lu}` costs 16 with and 273 without where nothing matches, 120,110 with and 127 without where much does. No compile-time fact separates patterns, since one pattern is both. WAITS FOR THE OWNER: question `loose-precheck`.
+
+## K278 — OPEN (found by lane tieback, the tie work, 2026-12-29; run by main; no plan row: a bug, D203) — FALSE REFUSAL: a pattern is refused as too large although it compiles without its prefilter
+
+`\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}` with `-e utf8 --features all`: "pattern too large: 1275810 bytes of emitted C source (limit 1000000 ...)". With `-fno-prefilter` it compiles, 56,972 bytes; with `--engine=vm`, 56,878. No answer is wrong.
+Workaround: `-fno-prefilter`.
+Cause (tieback, checked by a trial): after too many DFA states a smaller filter machine is kept; when its text is over the limit, the retry list does not offer to drop it, because `fit_prefilter_applies` (src/core/compile.c) requires that no DFA overflowed before (`!dfa_disabled`: "a drop rung and a DFA overflow never share a compile"). The premise is written in three places and is false. Reach at lowered limits: 71 of 7,647 patterns, 0 with the trial.
+**Fix shape (class level):** a way back that rests on a premise nobody proved (K177's class). Of the retry conditions four read `dfa_disabled`; the other three are right (tieback). Offer the drop only after every size of the dial was refused, so that no pattern that compiles today moves: the plain change moves four, three of them 4 to 35 times more instructions on some texts. BUILT in that form (lane k278, 439bb36b2; 0 of 7,647 patterns move), not landed: review r421 found a second road to the same refusal (`drop-islands` is taken while the prefilter row waits, then too many VM nodes). Lane k278b closes it.
+
 ## K277 — FIXED 2026-12-28 (lane k277, 8caddd1df, merged fa4b90774, on main 2026-12-29 with lane/stack5; tests/lookaround/lookbehind_run_start.rxt, tests/lookaround/k277_run_sweep.py, S5848) (found by lane hunt3, the rule hunt, 2026-12-28; no plan row: a bug, D203) — WRONG ANSWER: a counted run at the end after an optional long lookbehind starts too late on the DFA
 
 `(?:(?<=aaa)|)a{1,4}$` on `aaaaa`: pcrec 2..5 by default; libpcre2 10.46 (hunt2's three ways, on the twin with `@`), Python and pcrec's `--engine=vm` 1..5. `(?:(?<=aaa)|)a{1,5}$` on `aaaaaaa`: 3..7, right 2..7. Run by main.

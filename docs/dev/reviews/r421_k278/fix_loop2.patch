@@ -1,0 +1,32 @@
+--- a/src/core/compile.c
++++ b/src/core/compile.c
+@@ -2222,11 +2222,11 @@
+ 
+ /* K278 Does a refused arrival have a row that only waits for `dial_spent`?
+  * Asked of the table itself, so a row that waits is known by its `applies`. */
+-static bool fit_row_waits(const FitSel *s, unsigned labels)
++static bool fit_row_waits(const FitSel *s, unsigned labels, const FitRung *taken)
+ {
+     FitSel spent = *s;
+     spent.dial_spent = true;
+-    return fit_walk(&spent, labels)->act != FIT_REFUSE;
++    return fit_walk(&spent, labels) != taken;
+ }
+ 
+ /* [ENG-TDFA] U4d THE SPLIT IS DROPPED: forget this attempt whole and deny the
+@@ -3794,6 +3794,7 @@
+                 return one_pass_over(&cx, &dmemo, this_run,
+                                      !cx.may_hold && cx.job && cx.job->adfa.overflowed
+                                      ? "match-here-limit" : rung->name);
++            if (fit_row_waits(&fs, labels, rung)) this_run->row_waits = true;
+             switch (rung->act) {
+             case FIT_TERM_NEXT: {
+                 /* [ART-SIZE] A LADDER attempt's failure — for ANY reason: the
+@@ -3838,7 +3839,6 @@
+                 /* Written before the late ladder below: a probe that follows
+                  * ends the run on this refusal, not on its own. */
+                 cause_say(emit_in, cx.cause);
+-                if (fit_row_waits(&fs, labels)) this_run->row_waits = true;
+                 const bool own = cx.job && (cx.job->fit.chosen != ENGM_VM || cx.job->vm_nodes_fit) &&
+                                  (cx.size_ref.code || cx.size_ref.source);
+                 /* K207 NOTHING THAT KEEPS THE DEFAULT FACTOR FITS, and no

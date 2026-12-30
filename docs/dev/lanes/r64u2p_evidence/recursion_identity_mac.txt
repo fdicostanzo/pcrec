@@ -1,0 +1,17 @@
+PASS: [default] positive control: the pre-module reference REFUSES all 599 call-bearing patterns — so it really is a different compiler, and a zero-difference result below is a measurement rather th
+PASS: [default] (B) WHOLE-FILE byte identity: ALL 6259 call-free corpus patterns emit IDENTICAL C (raw, and therefore also past D37's three stamp lines, each verified present on both sides) against a 
+PASS: [default] (A) PROGRAM-REGION identity: 6259 call-free patterns emit an IDENTICAL program region ('goto <p>_L0;' .. '<p>_accept:', unfiltered past the D37 stamps, comment changes included) agains
+PASS: [vm] positive control: the pre-module reference REFUSES all 599 call-bearing patterns — so it really is a different compiler, and a zero-difference result below is a measurement rather than a 
+PASS: [vm] (B) WHOLE-FILE byte identity: ALL 6259 call-free corpus patterns emit IDENTICAL C (raw, and therefore also past D37's three stamp lines, each verified present on both sides) against a compi
+PASS: [vm] (A) PROGRAM-REGION identity: 6259 call-free patterns emit an IDENTICAL program region ('goto <p>_L0;' .. '<p>_accept:', unfiltered past the D37 stamps, comment changes included) against the
+PASS: [noprefilter] positive control: the pre-module reference REFUSES all 599 call-bearing patterns — so it really is a different compiler, and a zero-difference result below is a measurement rathe
+PASS: [noprefilter] (B) WHOLE-FILE byte identity: ALL 6259 call-free corpus patterns emit IDENTICAL C (raw, and therefore also past D37's three stamp lines, each verified present on both sides) agains
+PASS: [noprefilter] (A) PROGRAM-REGION identity: 6259 call-free patterns emit an IDENTICAL program region ('goto <p>_L0;' .. '<p>_accept:', unfiltered past the D37 stamps, comment changes included) ag
+PASS: [nocaptures] positive control: the pre-module reference REFUSES all 599 call-bearing patterns — so it really is a different compiler, and a zero-difference result below is a measurement rather
+PASS: [nocaptures] (B) WHOLE-FILE byte identity: ALL 6259 call-free corpus patterns emit IDENTICAL C (raw, and therefore also past D37's three stamp lines, each verified present on both sides) against
+PASS: [nocaptures] (A) PROGRAM-REGION identity: 6259 call-free patterns emit an IDENTICAL program region ('goto <p>_L0;' .. '<p>_accept:', unfiltered past the D37 stamps, comment changes included) aga
+PASS: [linkage] ALL 6259 call-free corpus patterns emit IDENTICAL C with and without `-fno-splice-calls`, past exactly one `rx_info.flags` line per side (verified present on both) — so forcing the c
+PASS: [linkage] all 4 NAMED elision patterns reach the DFA engine on BOTH linkage arms — the dead-capture elision is a fact about `A_REP{0,0}` emitting nothing, and does not depend on how a call rea
+PASS: [elision] all 4 NAMED elision patterns: the pre-module reference chose the VM, this build chooses the DFA, and the two matchers agree on the whole-match span AND EVERY GROUP PAIR over 40 cells �
+checks passed: 15
+checks failed: 0

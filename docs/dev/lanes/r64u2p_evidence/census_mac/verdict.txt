@@ -1,0 +1,17 @@
+u2p_census at de44e34dc on Darwin-arm64: rows 606 (population 606, bench 0: /Users/claude/pcrec-bench/bench); admitted 605; listed 1; refused 0
+TOKENS: 606 rows through gcc-16.2.0, clang-21.0.0: 1212 of 1212 equal
+FUNC control tokens against U2's NEW (the function): 0 equal, 0 differ
+FUNC control tokens against U2NOW's NEW (U2's kit-written function at this tree): 605 equal, 0 differ
+VERDICT PASS at de44e34dc: Darwin-arm64 gcc-16.2.0 O2 compared 605 >= 605; NEW movers 0; reference U2NOW read 605; FUNC movers 99 >= U2NOW's 99; FUNC set == U2NOW's; bench 0 patterns (pcrec-bench absent: /Users/claude/pcrec-bench/bench is not on this box)
+INFO-LITERAL Darwin-arm64 gcc-16.2.0 O2: after the exclusion against U2's OLD texts (excluded 605 of 605): FUNC movers 0, U2's 0, sets equal; VACUOUS: every compared row is excluded, because every OLD text here differs from U2's (main's capture_spans store rewrite since U2's tree), so a set test over empty sets says nothing
+INFO-DRIFT Darwin-arm64 gcc-16.2.0 O2: U2NOW movers 99 vs U2's original census 99 by id: equal
+VERDICT PASS at de44e34dc: Darwin-arm64 gcc-16.2.0 O3 compared 605 >= 605; NEW movers 0; reference U2NOW read 605; FUNC movers 99 >= U2NOW's 99; FUNC set == U2NOW's; bench 0 patterns (pcrec-bench absent: /Users/claude/pcrec-bench/bench is not on this box)
+INFO-LITERAL Darwin-arm64 gcc-16.2.0 O3: after the exclusion against U2's OLD texts (excluded 605 of 605): FUNC movers 0, U2's 0, sets equal; VACUOUS: every compared row is excluded, because every OLD text here differs from U2's (main's capture_spans store rewrite since U2's tree), so a set test over empty sets says nothing
+INFO-DRIFT Darwin-arm64 gcc-16.2.0 O3: U2NOW movers 99 vs U2's original census 99 by id: equal
+VERDICT PASS at de44e34dc: Darwin-arm64 clang-21.0.0 O2 compared 605 >= 605; NEW movers 0; reference U2NOW read 605; FUNC movers 12 >= U2NOW's 12; FUNC set == U2NOW's; bench 0 patterns (pcrec-bench absent: /Users/claude/pcrec-bench/bench is not on this box)
+INFO-LITERAL Darwin-arm64 clang-21.0.0 O2: after the exclusion against U2's OLD texts (excluded 605 of 605): FUNC movers 0, U2's 0, sets equal; VACUOUS: every compared row is excluded, because every OLD text here differs from U2's (main's capture_spans store rewrite since U2's tree), so a set test over empty sets says nothing
+INFO-DRIFT Darwin-arm64 clang-21.0.0 O2: U2NOW movers 12 vs U2's original census 12 by id: equal
+VERDICT PASS at de44e34dc: Darwin-arm64 clang-21.0.0 O3 compared 605 >= 605; NEW movers 0; reference U2NOW read 605; FUNC movers 12 >= U2NOW's 12; FUNC set == U2NOW's; bench 0 patterns (pcrec-bench absent: /Users/claude/pcrec-bench/bench is not on this box)
+INFO-LITERAL Darwin-arm64 clang-21.0.0 O3: after the exclusion against U2's OLD texts (excluded 605 of 605): FUNC movers 0, U2's 0, sets equal; VACUOUS: every compared row is excluded, because every OLD text here differs from U2's (main's capture_spans store rewrite since U2's tree), so a set test over empty sets says nothing
+INFO-DRIFT Darwin-arm64 clang-21.0.0 O3: U2NOW movers 12 vs U2's original census 12 by id: equal
+CENSUS COMPLETE PASS cells 4 at de44e34dc

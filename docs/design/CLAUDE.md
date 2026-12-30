@@ -67,7 +67,8 @@ Option sets, selection, cost
 - `caret_scan_design.md` — its design (BUILT, on by default; rev 3 + "as built"): the backward pass's nearer floor, the table, the row, the second run, the switch; evidence `docs/dev/lanes/caretdesign3_evidence/`, `caretdesign2_evidence/`, `caretdesign_evidence/`.
 - `choice_ties_arch.md` — [CHOICE-TIES] (D234 add. 1) architecture note: a choice depends on the data it needs, not on the method that made it (DRAFT); evidence `docs/dev/lanes/tiearch_evidence/`.
 - `choice_join_plan.md` — [CHOICE-TIES] (D234 add. 2) plan: the join on data in four phases, the choice algorithm measured (DRAFT, rev 2); evidence `docs/dev/lanes/joinplan_evidence/`.
-- `state_code_arch.md` — architecture note: DFA states written as code: one writer, and one table for who finishes a match (DRAFT, rev 2); evidence `docs/dev/lanes/statearch_evidence/`.
+- `state_code_arch.md` — architecture note: DFA states written as code: one writer, and one table for who finishes a match (ACCEPTED, r419); evidence `docs/dev/lanes/statearch_evidence/`.
+- `choice_ways_back.md` — [CHOICE-TIES] its phase 3: every choice names its way back when a compile is too large (reviewed r420; NOT to be built now); evidence `docs/dev/lanes/tieback_evidence/`.
 - `regime_tables.md` — search-form selection by regime (draft rev 0).
 - `prior_cost_unify.md` — [PRIOR-COST-UNIFY] one priced scan decision; `prior_cost_unify/` — instruments.
 - `measure_sets.md` — [MEASURE-SET] measurement-set format/store/loading (rev 3); store lives in `measure_store/`.

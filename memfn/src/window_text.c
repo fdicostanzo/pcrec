@@ -32,12 +32,20 @@
  * lower half, then every position, a C-run stretch as one compare). */
 
 
-static const char *wf_nm(mf_art *art, uint32_t handle, const char *suffix)
+/* A site's name `<pre><mf><handle><suffix>`: its identifiers at `pre` the
+ * prefix and `mf` "_mf", its macro at the uppercased prefix and "_MF". */
+static const char *wf_name(mf_art *art, const char *pre, const char *mf, uint32_t handle,
+                           const char *suffix)
 {
     kb b;
     kb_init(&b, art->a);
-    kb_printf(&b, "%s_mf%u%s", art->prefix, handle, suffix);
+    kb_printf(&b, "%s%s%u%s", pre, mf, handle, suffix);
     return b.p ? b.p : "mf";
+}
+
+static const char *wf_nm(mf_art *art, uint32_t handle, const char *suffix)
+{
+    return wf_name(art, art->prefix, "_mf", handle, suffix);
 }
 
 void wf_rc_init(wf_rc *rc, mf_art *art, uint32_t handle, const mf_hooks *h)
@@ -66,6 +74,7 @@ void wf_rc_init(wf_rc *rc, mf_art *art, uint32_t handle, const mf_hooks *h)
     rc->FN = wf_nm(art, handle, "_ofsskip");
     rc->J = wf_nm(art, handle, "_j");
     rc->VS = wf_nm(art, handle, "_vs");
+    rc->WV = wf_name(art, art->up, "_MF", handle, "_WV");
     rc->site = &art->sites[handle - 1].site;
     rc->handle = handle;
 }

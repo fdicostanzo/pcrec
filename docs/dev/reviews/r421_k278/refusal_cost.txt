@@ -1,0 +1,9 @@
+cap+letters90 rc1 34.63G | rc1 157.75G | rc1 157.75G x4.55 x4.55 pcrec: pattern too large: 2292211 bytes of emitted C source (limit 1000000,
+cap+letters200 rc1 150.26G | rc1 568.22G | rc1 568.22G x3.78 x3.78 pcrec: pattern too large: 3527980 bytes of emitted C source (limit 1000000,
+cap+letters200 min-size rc1 150.26G | rc1 568.22G | rc1 568.22G x3.78 x3.78 pcrec: pattern too large: 764775 bytes of emitted code (limit 500000), whic
+cap+letters200 size rc1 198.44G | rc1 750.01G | rc1 750.01G x3.78 x3.78 pcrec: pattern too large: 764771 bytes of emitted code (limit 500000), whic
+mid rc1 147.58G | rc1 428.10G | rc1 428.10G x2.90 x2.90 pcrec: pattern too large: 3423142 bytes of emitted C source (limit 1000000,
+nodes rc1 0.00G | rc1 0.00G | rc1 0.00G x1.00 x1.00 pcrec: multiple quantifiers on the same item (pattern offset 77)
+nodes8 rc1 8.58G | rc1 18.59G | rc1 18.59G x2.17 x2.17 pcrec: pattern too large: at least 1500027 bytes of emitted code (limit 500
+big default rc1 30.14G | rc0 37.72G | rc0 37.72G x1.25 x1.25 pcrec: note: the emitted-size cap forced a smaller artifact: dropped the VM
+big u8 rc1 8.23G | rc1 18.49G | rc1 18.49G x2.25 x2.25 pcrec: pattern too large: at least 1500183 bytes of emitted code (limit 500

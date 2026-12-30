@@ -17,6 +17,7 @@
  * chosen arm is re-checked at every use, a use it does not serve REFUSED
  * naming the fields (no re-selection: the definition is written).
  */
+#include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1062,6 +1063,13 @@ mf_art *mf_art_begin(mf_arena *a, const char *prefix, uint64_t denies,
     kb_init(&art->forms, a);
     art->a = a;
     art->prefix = prefix ? prefix : "mf";
+    {   /* the ONE uppercase derivation (walk_vector.md §0.1): byte by byte */
+        size_t n = strlen(art->prefix);
+        char *up = a->alloc(a->u, n + 1);
+        if (!up) return NULL;
+        for (size_t i = 0; i <= n; i++) up[i] = (char)toupper((unsigned char)art->prefix[i]);
+        art->up = up;
+    }
     art->denies = denies;
     art->ms = ms;
     art->an = an;       /* the handed rates: kit_byte_rate reads them (the PRES
@@ -1450,10 +1458,14 @@ static int define_sel(mf_art *art, const mf_site *s, const mf_hooks *def,
        `frame` the T-FRAME row it rendered on, each read off that row: the
        key the text is keyed by */
     const char *frow = rid ? rid : wplan ? wf_plan_brow(wplan) : NULL;
+    /* `fn`: the function slot's row wrapping E-find's find, where one does
+       (walk_vector.md §3.4.3), as ` fn=ROW` after `frame=` */
+    const char *fnrow = wplan ? wf_plan_fn(wplan) : NULL;
     if (frow)
-        fprintf(stderr, "MFTRACE FDROUTE art=%u site=%u row=%s arm=%s ren=%s frame=%s\n",
+        fprintf(stderr, "MFTRACE FDROUTE art=%u site=%u row=%s arm=%s ren=%s frame=%s%s%s\n",
                 art->trace_id, h, frow, row->ct->row, ren ? ren->id : wf_plan_bren(wplan),
-                ren ? wf_frame_name(ren->frame) : wf_plan_frame(wplan));
+                ren ? wf_frame_name(ren->frame) : wf_plan_frame(wplan), fnrow ? " fn=" : "",
+                fnrow ? fnrow : "");
     /* D172 §2.7: the family's PATH ID per site (the decision's path, the row
        rendering it, the finder row deciding its find where one does) */
     if (wpath)

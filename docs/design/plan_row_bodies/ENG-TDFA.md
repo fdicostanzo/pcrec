@@ -29,3 +29,17 @@ Verbatim, asked to be kept until then: "Save these notes for when we get there: 
 - LIKELY, not proved: at -O2 the pass goes round a loop until nothing changes, at -O1 it goes once; here all 1,024 states form one knot of loops in which every state can be entered from several others.
 - A CURE WITHOUT A CRITERION, tried by hand: `__attribute__((optimize("O1")))` on that one function: 5,466 M under -O2, machine code 65,980 to 82,922 bytes. The walk's speed under it is not measured; clang ignores the attribute (it took 1.5 s, gcc 4.75 to 8 s).
 - THE HARD NUMBERS TODAY: the walk's states (10,000, `--max-dfa-states-goto`; 4,096 where match-here has its own machine, no option), its C text (500,000 bytes, `--max-emit-code-bytes`).
+
+### Answered (2026-12-29, lane gccwork; docs/dev/lanes/gccwork_report.md). It replaces LIKELY and A CURE above
+
+- WHY: jumping back into the middle of code gcc has already read. At -O2 value numbering starts again at each state entered from behind: 287 visits a block, one at -O1. What counts is the size of ONE knot of states, not of the function. A second cause, long chains (`(?:(a{1,1000})b)*c`), is not cured by -O1.
+- THE ATTRIBUTE IS OUT: gcc's manual, "should be used for debugging purposes only. It is not suitable in production code."
+- THE WAY TO WRITE IT, for T3's design: enter the walk through one `switch` that names every state, from 256 states on, gcc only: 72,778 to 10,302 M, the walk 1 % dearer, the object 12 to 43 % larger. It needs the number hidden by an empty `asm`, and clang must not get it (one pattern 30 times worse). The table form: 711 M, the find-all 1.4 to 1.6 times.
+- IT HARDLY MATTERS: of 449 patterns that get a group step, 439 cost gcc LESS than today's artifact.
+- THE LIMIT: no compile-time criterion. Two hard numbers bound gcc's work (about 0.1 M times the square of the states). Proposed for T3: one state limit of the group step's own, 10,000, that a user can raise (his last question); an option is a caller-visible thing, so its name goes to him with T3. Until then K280.
+- FIRST for T3 (the owner's question of 2026-12-29 on `(a+)x*b{5000}c`): the build of the group machine stops where the groups are decided, as the walk does; today it builds the whole pattern's states and drops them after the limit has counted them (K280).
+
+## First timing, 2026-12-30 (moving groups by `--engine=dfa`)
+28 of 28 records faster, middle 0.446 of today, level with PCRE2's JIT (`docs/dev/lanes/groups1_evidence/table.txt`; one placement a program). Losses only
+where matches are rare; none comes from reporting groups, and three of the seven do not repeat (`docs/dev/lanes/losswhy_report.md`, causes 1 and 2 are the
+real ones). A second timing links each program in several placements.
