@@ -38,3 +38,8 @@ Verbatim, asked to be kept until then: "Save these notes for when we get there: 
 - IT HARDLY MATTERS: of 449 patterns that get a group step, 439 cost gcc LESS than today's artifact.
 - THE LIMIT: no compile-time criterion. Two hard numbers bound gcc's work (about 0.1 M times the square of the states). Proposed for T3: one state limit of the group step's own, 10,000, that a user can raise (his last question); an option is a caller-visible thing, so its name goes to him with T3. Until then K280.
 - FIRST for T3 (the owner's question of 2026-12-29 on `(a+)x*b{5000}c`): the build of the group machine stops where the groups are decided, as the walk does; today it builds the whole pattern's states and drops them after the limit has counted them (K280).
+
+## First timing, 2026-12-30 (moving groups by `--engine=dfa`)
+28 of 28 records faster, middle 0.446 of today, level with PCRE2's JIT (`docs/dev/lanes/groups1_evidence/table.txt`; one placement a program). Losses only
+where matches are rare; none comes from reporting groups, and three of the seven do not repeat (`docs/dev/lanes/losswhy_report.md`, causes 1 and 2 are the
+real ones). A second timing links each program in several placements.

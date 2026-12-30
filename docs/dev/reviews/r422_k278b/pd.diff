@@ -1,0 +1,11 @@
+--- a/src/gen/emit_vm.c
++++ b/src/gen/emit_vm.c
+@@ -12528,7 +12528,7 @@
+     const char *pfwhy = NULL;
+     for (int i = cx->fit_nseq; i-- > 0 && !pfwhy; )
+         pfwhy = cx->fit_seq[i]->pfwhy;
+-    if (pfwhy)
++    if (pfwhy && !cx->dfa_disabled)
+         pcrec_sb_stampf(c, v->up, "VM_PREFILTER_WHY", pfwhy,
+                   cx->size_cap_bytes, cx->size_cap_limit);
+     /* [OPT-4] AND WHICH LANGUAGE THAT HYBRID ANSWERS FOR (K39; docs/design/

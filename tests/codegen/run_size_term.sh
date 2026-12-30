@@ -275,7 +275,8 @@ NOLIM=(--max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000)
 # not run, refused by text that names --unroll=1.
 site() {
     local l="$1" re="$2" p="$3" f k; shift 3
-    if pcrec_run "$PCREC" -p rx --features all "$@" --unroll=8 -o "$WORK/s8.c" --pattern "$p" 2>"$WORK/s8.err" \
+    # Without --size-cap=refuse a refusal is asked at up to four --tune positions.
+    if PCRECTIMEOUT="${PCRECTIMEOUT:-80}" pcrec_run "$PCREC" -p rx --features all "$@" --unroll=8 -o "$WORK/s8.c" --pattern "$p" 2>"$WORK/s8.err" \
         || ! grep -qE "too large$re" "$WORK/s8.err"; then
         bad "$l: K=8 is not refused by the limit this cell is about: $(head -c 200 "$WORK/s8.err")"; return
     fi
@@ -285,7 +286,6 @@ site() {
     k="$(stamp UNROLL_K "$WORK/s.c")/$(stamp UNROLL_K_WHY "$WORK/s.c" | tr -d '"')"
     [ "$k" = 1/size-model ] && ok "$l: ships at K=1, size-model" || bad "$l: ships as $k, expected 1/size-model"
     for f in ${NO_LADDER:---size-cap=refuse -fno-size-term --unroll=8}; do
-        # Without --size-cap=refuse a refusal is asked at up to four --tune positions.
         if PCRECTIMEOUT="${PCRECTIMEOUT:-80}" pcrec_run "$PCREC" -p rx --features all "$@" "$f" -o "$WORK/s.c" --pattern "$p" 2>"$WORK/s.err"; then
             bad "$l, $f: ships K=$(stamp UNROLL_K "$WORK/s.c"), expected a refusal"
         elif grep -qE "too large$re.*try --unroll=1[^0-9]" "$WORK/s.err"; then

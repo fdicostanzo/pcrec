@@ -1,0 +1,11 @@
+--- a/src/core/compile.c
++++ b/src/core/compile.c
+@@ -3906,7 +3906,7 @@
+             if (w->carry & FIT_CARRY_OVW)
+                 memcpy(overflow_why, cx.dfa_overflow_why, sizeof overflow_why);
+             if (w->carry & FIT_CARRY_SIZECAP) {
+-                size_cap_bytes = cx.size_cap_bytes;
++                size_cap_bytes = dfa_disabled ? 7 : cx.size_cap_bytes;
+                 size_cap_limit = cx.size_cap_limit;
+             }
+             /* K177 the declined DFA's figures, as the reason the retry's

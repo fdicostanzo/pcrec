@@ -1,0 +1,12 @@
+
+c46  (a)++
+  F m911   ta   cycles   40072.5 (  38753.4..  40129.2)  ns   7366.0 | instr  211153.0  jumps  24305.8  wrong    2.21
+  F m911   sp   cycles   30569.6 (  29740.0..  31628.7)  ns   5627.0 | instr  151931.5  jumps  14744.6  wrong    2.19
+  F m911   nc   cycles   30478.0 (  30031.1..  31392.8)  ns   5603.9 | instr  147376.0  jumps  13832.7  wrong    2.17
+  F m911   js   cycles   30561.2 (  29716.8..  31127.9)  ns   5650.7 | instr  151932.0  jumps  14744.6  wrong    2.20
+  F m911   jv   cycles   37684.5 (  37481.5..  38521.7)  ns   6917.2 | instr  153755.9  jumps  14744.8  wrong    2.17
+  Z m911   ta   cycles   46250.8 (  46228.3..  46931.3)  ns   8547.7 | instr  200187.0  jumps  22481.3  wrong    2.26
+  Z m911   sp   cycles   63430.4 (  63428.8..  63721.5)  ns  11715.6 | instr  137325.6  jumps  12917.4  wrong    2.59
+  Z m911   nc   cycles   63367.1 (  63314.4..  63665.3)  ns  11700.3 | instr  132768.6  jumps  12005.4  wrong    2.29
+  Z m911   js   cycles   63445.5 (  63428.6..  63737.3)  ns  11716.2 | instr  137325.6  jumps  12917.4  wrong    2.29
+  Z m911   jv   cycles   42723.5 (  42712.6..  43128.3)  ns   7890.9 | instr  139142.6  jumps  12916.9  wrong    2.20
