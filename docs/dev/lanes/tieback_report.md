@@ -11,7 +11,7 @@ Design: `docs/design/choice_ways_back.md`, revision 0. Nothing under `src/` chan
 
 **The bug, for a number.** `build/pcrec -p rx -e utf8 --features all -o out.c --pattern '\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}'` is refused: "pattern too large: 1275810 bytes". With `--engine=vm` it compiles, 56,878 bytes.
 
-- Cause: after too many DFA states, a smaller filter machine is kept; its text is over the limit; `fit_prefilter_applies` (src/core/compile.c:1730) does not offer to drop it after an overflow. Checked by changing that alone (`trial.diff`): it compiles, 57,043 bytes.
+- Cause: after too many DFA states, a smaller filter machine is kept; its text is over the limit; `fit_prefilter_applies` (src/core/compile.c:1730) does not offer to drop it after an overflow. Checked by `trial.diff` (that condition, plus the two guards that repeat its premise): it compiles, 57,043 bytes.
 - Class: K177's, a way back resting on a premise nobody proved. The premise is written in three places. Siblings: of the retry conditions, four read `dfa_disabled`; the other three are right.
 - Reach: with lowered limits, 71 of 7,647 patterns; 0 with the trial.
 - Fix shape: offer the drop only after every dial position was refused. The plain three lines move four patterns that compile today and make three of them 4 to 35 times slower in instructions on some texts. The recommended form is not tried.
