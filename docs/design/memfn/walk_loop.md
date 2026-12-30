@@ -1,6 +1,7 @@
 # The window search's loop as ONE loop for gcc, both forms in the text, chosen by `#if` (R-67)
 
-**Status: PROPOSED rev 2.1** (rev 2.1: §2.5's candidacy and its negated count, R-9/RECHECK-1/RECHECK-3, by the build
+**Status: PROPOSED rev 2.2** (rev 2.2: §2.2's start clamped at a RAISE site, R-12 / r426 LOOP-1, by lane r67loop1,
+2026-12-30; rev 2.1: §2.5's candidacy and its negated count, R-9/RECHECK-1/RECHECK-3, by the build
 lane r67u1, 2026-12-30; rev 2 by lane r67rev2, 2026-12-30, off main a8c7020f0; rev 1 by lane r67design off 129b49c1d). Design
 only; the code is a later unit. Go: D249 (`byte-loop-gcc: yes`, the owner's build go). Request: R-67
 (`memfn/docs/requests.md`, binding) and main's answers to rev 1's questions (same file, "R-67: main's answers"). Review:
@@ -107,8 +108,17 @@ The gcc arm: `P = S + C` (P runs over the CANDIDATE, not the stop), `L = S + (N 
 byte that is not a stop goes round under the hint; at a stop `C = P - S` and the test is asked; a pass sets F = 1 and
 leaves; the end leaves F = 0. So F, and C where F = 1, are today's.
 
-**No pointer outside the object is formed.** C <= N at entry (E-find returns before the search when the start is past
-the subject: `if (search_from > subject_length) return -1;`), so `S + C` is at most `S + N`, one past the end; L lies in
+**No pointer outside the object is formed** (rev 2.2, R-12, review r426 LOOP-1; lane r67loop1). The start LO is at
+most N (E-find returns before the search when the start is past the subject: `if (search_from > subject_length)
+return -1;`), but C at the use is not always LO: at a RAISE site (a core offset clo < 0, e.g. a leading `\b`) the
+statement writes `if (C < |clo|) C = |clo|;` (or `F + |clo|` under an expression floor) before the use, and with
+N < |clo| (N = 0 at `\b[\xc7-\xff][A-Z]`) C exceeds N there. Rev 2 said "C <= N at entry, so `S + C` is at most
+`S + N`": false at those sites, where `S + C` is a pointer past one past the end (C11 6.5.6p8; no byte is read, since
+`P < L` fails at once, and no answer moves, but the pointer is formed). So the start is a pointer known in range,
+written wherever C can exceed N: at a site where RAISE writes, `P = S + (C < N ? C : N)` (then P >= L, and the arm
+leaves with F = 0, today's answer); everywhere else, where C <= N holds (C = LO), `P = S + C`, unclamped, so those
+sites' bytes do not move. The fact is the one RAISE itself reads (`wf_raises`, window_find.c: a core offset below the
+candidate), never a site or pattern list; the `#else` arm (today's loop) forms no pointer and is unchanged. L lies in
 [S, S + N]; P stops at L; `P[d]` is read only when `P < L`, that is at `C + d <= C + w < N`, the byte today's walk reads
 at that candidate. At d > 0 rev 1 started P at `S + C + d` and its limit at `S + N - w + d`, past the end at `lo = N`
 (c0084): gone. **d < 0** is not covered (§3): no population site has it (596 at d = 0, 7 at 1, 2 at 2), rev 1's
