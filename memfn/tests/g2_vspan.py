@@ -283,6 +283,33 @@ def bitmap_hex(mem):
     return bm.hex()
 
 
+WDEF = re.compile(r"^#define (\w+_MF\d+_W[VLT])\([^)\n]*\) ([^\n]*)$", re.M)
+
+
+def expanded_calls(v, call):
+    """How many `call` matches the matcher's BODY reaches, counted where the text expands: in the body
+    itself and, for each use of a walk-family macro (`<UP>_MF<h>_W[VLT]`, every one the text defines at
+    file scope: the walk, the window test, the loop), in that macro's body, transitively. A name defined
+    twice under one `#if` (the loop macro's two arms) counts once per use, and its arms must agree (else
+    the count is poisoned to -1: a reader that cannot say, never a pass)."""
+    defs = {}
+    for m in WDEF.finditer(v):
+        defs.setdefault(m.group(1), []).append(m.group(2))
+
+    def count(t, seen):
+        n = len(call.findall(t))
+        for name, bodies in defs.items():
+            uses = len(re.findall(r"(?<!#define )\b%s\(" % re.escape(name), t))
+            if not uses or name in seen:
+                continue
+            per = {count(b, seen | {name}) for b in bodies}
+            if len(per) != 1 or -1 in per:
+                return -1
+            n += uses * per.pop()
+        return n
+    return count(v.split("/* ---- body ---- */")[-1], frozenset())
+
+
 def read_case(work, cid):
     """The facts this runner reads off the two texts: the k source and the kit's own numbers."""
     v = open(os.path.join(work, "v_%d.txt" % cid), encoding="latin-1").read()
@@ -290,7 +317,7 @@ def read_case(work, cid):
     loops = [(lo, end) for lo, end, _own in ks.loops(h).get(1, [])]     # the k source (span_ksource)
     p = "g2vu%d_mf1_" % cid
     f = {"loops": loops, "hors": "%ssh[256]" % p in v, "text": v}
-    f["sel_calls"] = len(re.findall(r"\b%svs\d+\(%ss, %sc\)" % (p, p, p), v.split("/* ---- body ---- */")[-1]))
+    f["sel_calls"] = expanded_calls(v, re.compile(r"\b%svs\d+\(%ss, %sc\)" % (p, p, p)))
     st = re.escape(LEVEL["stamp"])
     targs = r"(?:, \w+)*"         # a `_b` call's trailing arguments (arm64: `, t, b`; x86: none)
     f["lvl_calls"] = len(re.findall(r"return %svs0__%s\(%ss, %sc\);" % (p, st, p, p), v))
