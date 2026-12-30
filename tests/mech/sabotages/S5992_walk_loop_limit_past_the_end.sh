@@ -6,8 +6,9 @@ SAB_FILE='memfn/src/window_find.c'
 SAB_SUITES='simdfloor'
 SAB_DESC='the one loop'"'"'s limit lies one byte past the subject, so its last candidate reads past N'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5992. docs/dev/lanes/r67u1_report.md carries the lane run.'
-SAB_REACH='if "$PCREC" --features all -p rx --no-captures -o - --pattern "\\d{8}" | grep -q "\*rx_mf1_l = rx_mf1_s + (rx_mf1_n > 7 ? rx_mf1_n - 7 : 0); for"; then echo WL-LIMIT; else echo NO-WL-LIMIT; fi'
+SAB_REACH='if "$PCREC" --features all -p rx --no-captures -o - --pattern "\\d{8}" | grep -q "\*rx_mf1_l = rx_mf1_s + (rx_mf1_n > 7 ? rx_mf1_n - 7 : 0); for"; then echo WL-LIMIT; else echo no-wl-limit; fi'
 SAB_REACH_EXPECT='WL-LIMIT'
+# REACH's miss line is lower case (lane r67loop1): `grep -qF` reads each expect line as a SUBSTRING, so an upper-case `NO-<expect>` miss matched the expect and the probe could never fail.
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    kb_printf(&g, "{ const unsigned char *%s = %s, *%s = %s; ", rc->P, start.p, rc->L, lim.p);'

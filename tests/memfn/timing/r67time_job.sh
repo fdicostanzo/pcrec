@@ -101,7 +101,7 @@ step bundle
 python3 -I -B "$HERE/r67time_prep.py" bundle > "$OUT/bundle.log" 2>&1 || { tail -20 "$OUT/bundle.log"; exit 1; }; tail -3 "$OUT/bundle.log"
 step manifest   # R-8 (1): the commit timed and the sha256 of every generated text timed, one manifest file, hashed
 { echo "N_SHA $(git -C "$WN" rev-parse HEAD)"; echo "O_SHA $(git -C "$WO" rev-parse HEAD)"
-  (cd "$OUT/c" && find O O2 N -name '*.c' | LC_ALL=C sort | xargs shasum -a 256); } > "$OUT/manifest.txt" || exit 1
+  (cd "$OUT/c" && find O O2 N -name '*.[ch]' | LC_ALL=C sort | xargs shasum -a 256); } > "$OUT/manifest.txt" || exit 1
 echo "R67TIME TIMES N=$(git -C "$WN" rev-parse HEAD) O=$(git -C "$WO" rev-parse HEAD) texts=$(($(wc -l < "$OUT/manifest.txt") - 2)) manifest-sha256=$(shasum -a 256 < "$OUT/manifest.txt" | cut -d' ' -f1)" | tee "$OUT/manifest.line"
 step placements
 mkdir -p "$OUT/so"

@@ -6,8 +6,9 @@ SAB_FILE='memfn/src/window_find.c'
 SAB_SUITES='simdfloor'
 SAB_DESC='the one loop reads its stop byte at the candidate itself, not at the stop'"'"'s offset'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5993. docs/dev/lanes/r67u1_report.md carries the lane run.'
-SAB_REACH='if "$PCREC" --features all -p rx --no-captures -o - --pattern "[a-z]{2}[A-Z]" | grep -q "rx_mf1_p\[2\] >= 65"; then echo WL-STOP-AT-D; else echo NO-WL-STOP-AT-D; fi'
+SAB_REACH='if "$PCREC" --features all -p rx --no-captures -o - --pattern "[a-z]{2}[A-Z]" | grep -q "rx_mf1_p\[2\] >= 65"; then echo WL-STOP-AT-D; else echo no-wl-stop-at-d; fi'
 SAB_REACH_EXPECT='WL-STOP-AT-D'
+# REACH's miss line is lower case (lane r67loop1): `grep -qF` reads each expect line as a SUBSTRING, so an upper-case `NO-<expect>` miss matched the expect and the probe could never fail.
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    if (d) kb_printf(b, "%s[%d]", rc->P, d);'

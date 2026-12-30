@@ -6,8 +6,9 @@ SAB_FILE='memfn/src/window_find.c'
 SAB_SUITES='simdfloor'
 SAB_DESC='the loop macro'"'"'s #if names gcc alone, so clang takes the one loop and its machine code moves'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5990. docs/dev/lanes/r67u1_report.md carries the lane run.'
-SAB_REACH='if "$PCREC" --features all -p rx --no-captures -o - --pattern "\\d{8}" | grep -q "^#if defined(__GNUC__) \&\& !defined(__clang__)$"; then echo WL-CONDITION; else echo NO-WL-CONDITION; fi'
+SAB_REACH='if "$PCREC" --features all -p rx --no-captures -o - --pattern "\\d{8}" | grep -q "^#if defined(__GNUC__) \&\& !defined(__clang__)$"; then echo WL-CONDITION; else echo no-wl-condition; fi'
 SAB_REACH_EXPECT='WL-CONDITION'
+# REACH's miss line is lower case (lane r67loop1): `grep -qF` reads each expect line as a SUBSTRING, so an upper-case `NO-<expect>` miss matched the expect and the probe could never fail.
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    static const char gnuc_if[] = "#if defined(__GNUC__) && !defined(__clang__)\n";'
