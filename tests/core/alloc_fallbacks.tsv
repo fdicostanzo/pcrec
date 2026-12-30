@@ -1,0 +1,9 @@
+# alloc_fallbacks.tsv -- the allocations whose failure is answered another way than by a refusal (lane k278d).
+# K60 and K228 hold every other one to a diagnosed "out of memory". A function listed here keeps a line it is to say;
+# where it has no memory for that, it says the line at once, and the answer is the whole right one.
+# Read by alloc_check.c (W1 to W4, W12 to W14, W10): every call of a listed function is a trial, in a sampled sweep too,
+# and is accepted only where the line was printed before the next allocation or free, everything else said is what the
+# unfailed run says, and the answer is whole. At least one trial meets each row, and a function here makes its
+# allocation in ONE place, so that no other hides behind it.
+#file	function	reason
+src/core/compile.c	says_add	a warning or note about the artifact, kept until it is known which artifact ships; said early, it can be about one that does not

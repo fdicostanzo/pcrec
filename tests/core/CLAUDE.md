@@ -16,11 +16,11 @@ be a second home for something that already has one, for zero gain.
 - **sb_fragf_check.c** — [REVW.2] wave 2 stage 3: `pcrec_sb_fragf`'s own property, below any emitted artifact.
 - **message_fit_check.c** -- how `shared/message_fit.h` cuts a long message.
 - **sb_stamp_check.c** — [REVW.2] wave 2, EP2 step 10 / lens 1 X8: `pcrec_sb_stampf`/`pcrec_sb_stampwf`/`pcrec_sb_stamp_str`, the artifact-stamp primitives, which emit ...
-- **alloc_inject.h** / **alloc_check.c** / **run_alloc_tests.sh** — the allocation-failure injector: every allocation and file call of a set of witnesses failed in turn (W1 to W10, the file header describes each). `--decline` runs W8 (the decline window of an optional DFA build), `--w5-only` W5 and W10 (every listing and file-reading compile, every lib/pcrec.h function).
+- **alloc_inject.h** / **alloc_check.c** / **run_alloc_tests.sh** — the allocation-failure injector: every allocation and file call of a set of witnesses failed in turn (see the file header). `--decline` runs W8 (the decline window of an optional DFA build), `--w5-only` W5 and W10 (every listing and file-reading compile, every lib/pcrec.h function).
 - **cli_alloc_shim.c** / **cli_alloc_check.py** / **run_cli_alloc.sh** -- [K99] the command line under the same injector; run by run_alloc_tests.sh and by tests/resource.
 - **file_calls_check.py** -- K226, K239: every file call is asked through `pcrec_ks_there` or listed with its reason; every read asks `ferror`.
 - **alloc_calls_check.py** -- K250: analyze/ and shared/ allocate only in `xmalloc` and its siblings.
-- **file_call_fallbacks.tsv** -- the file calls whose failure has a right answer of its own; read by the three checks above.
+- **file_call_fallbacks.tsv**, **alloc_fallbacks.tsv** -- the file calls, the allocations, whose failure has a right answer of its own.
 - `run_asked_check.c` — a fact refuses an ask made before the machine it reads is built.
 - `scan_asks_check.py` — every reader in src/gen/scan_asks.def is shown to read its answer.
 - `decline_refusal_check.c` — [CHECKERS] U7a: the whole refusal text of every row of dfa.c's `decline_kinds[]`, per route.

@@ -524,7 +524,9 @@ In every row the walk's cell is what arms 4-9 compute from (CR, SDR, dd,
 
 **What a drop row and a [SEL-1] row cannot share** is still asserted by
 `esel_of`'s premise check (`:976`, "a drop-ladder rung and a DFA overflow
-fired on the same compile"), which stays. It is no longer the argument for
+fired on the same compile"), which stays, for the two drops of a
+DFA artifact's parts; `drop-prefilter` can follow `sel1-collapse` since K278
+(`docs/spec/limits.md` §8.4¶5a). It is no longer the argument for
 the walk's correctness, only a guard on SDR rows; the m2 sequence involves no
 drop row and is covered by the walk itself. The trace build adds the legal
 sequence list above as an invariant (§1.9).

@@ -1637,12 +1637,22 @@ static unsigned char esel_of(Ctx *cx, const EngineFit *fit)
 {
     /* [TOUR-5] THE ONE PREMISE THE DROP ROWS' CELLS REST ON WITHOUT ASSERTING
      * (r61 F2, docs/dev/reviews/2026-09-20-r61-fable-personal-review.md):
-     * "a drop-ladder rung and a DFA overflow cannot both have happened to one
-     * compile" — plausible, since the rungs are DFA-engine and an overflow
-     * makes the engine the VM, and argued nowhere. If both ever held, the walk
-     * would stamp whichever row fired LAST and the other would be invisible
-     * in every stamp the artifact carries: a silent loss from a closed value
-     * set, K35's own shape.
+     * "a drop of a DFA ARTIFACT's part and a DFA overflow cannot both have
+     * happened to one compile". The two drops (the anchored machine, the
+     * premultiplied table) answer an attempt whose machines were all built,
+     * and the retry builds the same ones or fewer, so none overflows after
+     * them. After an overflow selection answers the VM, so no anchored machine
+     * is built; a DFA artifact can still come of it, the empty one of a pattern
+     * whose prefilter shows that nothing matches, and `fit_premul_applies` asks
+     * `dfa_disabled` for it (K281). If both ever held, the walk would stamp whichever row fired LAST and the
+     * other would be invisible in every stamp the artifact carries: a silent
+     * loss from a closed value set, K35's own shape.
+     * THE PREFILTER'S DROP IS NOT OF THEM (K278): `sel1-collapse` keeps a
+     * prefilter after an overflow, whose own text can be too large. There
+     * `_ENGINE_SEL` reads `size-cap-retry` and `_VM_PREFILTER_WHY` the refused
+     * size; `_ENGINE_WHY` names the overflow where the DFA was to be the engine,
+     * and where the VM was chosen for another reason (a capture group) it names
+     * that one and no stamp names the overflow (limits.md §8.4¶5a).
      *
      * A REFUSAL, NOT AN `abort()`: pcrec is a library and docs/spec/
      * match_api.md promises the compile path never aborts the caller, so
@@ -1652,9 +1662,10 @@ static unsigned char esel_of(Ctx *cx, const EngineFit *fit)
     /* K177: `decline-dfa-size` sets `dfa_disabled` for the DFA's SIZE, after
      * the DFA's own drop rungs, and stamps `size-cap-retry` like them, so
      * that pairing loses nothing and is not the premise's subject. */
-    if (cx->size_drop_rung != SDR_NONE && cx->dfa_disabled && !cx->dfa_size_declined)
+    if (cx->size_drop_rung != SDR_NONE && cx->size_drop_rung != SDR_NO_PREFILTER &&
+        cx->dfa_disabled && !cx->dfa_size_declined)
         pcrec_ctx_fail(cx, fit->why_pos,
-                 "internal error: an emitted-size drop-ladder rung and a DFA "
+                 "internal error: a size drop of a DFA artifact and a DFA "
                  "overflow fired on the same compile");
 
     return fit_attrib_walk(cx, fit, NULL);

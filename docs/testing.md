@@ -5367,7 +5367,10 @@ allocate on their own account (`strndup`, `realpath`, `fopen`, `opendir`), to
 functions `tests/core/alloc_check.c` defines, which can force the Nth allocation in a real
 `pcrec_compile()` call to return NULL. Since K234 each file call of the W10 rows
 also fails in turn with EACCES, ELOOP, EIO and EMFILE, and the W11 rows meet the
-descriptor limit for real (`RLIMIT_NOFILE` from 3 up). One `fork()` per trial (SIGABRT is
+descriptor limit for real (`RLIMIT_NOFILE` from 3 up). An allocation whose failure
+is answered whole, another way, is a row of `tests/core/alloc_fallbacks.tsv`, by
+function: every call of that function is a trial, in a sampled sweep too, and passes
+only where the answer is whole and the line it was to keep was printed at once. One `fork()` per trial (SIGABRT is
 one of the outcomes under audit and cannot run in-process without ending
 the sweep), K measured per witness by a profiling pass, over three fixed
 witnesses — nothing under `src/`/`cli`/`lib` is edited, `build/` is never
@@ -5750,6 +5753,11 @@ held to hand-written text. Runtime ~7 s (three reference compilers built in
 parallel). `tests/prefilter/run_prefilter_tests.sh` §7b adds the hand-written
 T2 listing rows (50 checks, ~8 s). See `docs/design/dec_fallback.md` §4.2 B0
 items 6 and 11 and `docs/dev/lanes/decfbB0b_report.md`.
+
+**Section (h), no default refused where another form fits (2026-12-30).** 136 fixed patterns (the bugs K177, K179,
+K207, K278 and its second road, held at `--unroll=8`, by name) by default and under `-fno-prefilter`, `--engine=vm`, `--unroll=1`, on a compiler with both emitted-byte
+limits lowered; a refused default that another form fits is a FAIL (rule, one exception and floors: `tests/codegen/fallback_forms.py`).
+About 18 s on 4 cores; `FORMS_J=1` is the serial control.
 
 **B1 (lane decfbB1, 2026-10-08): section (a), SEQUENCES.** Four TRACE
 compilers (`-DPCREC_CAND_TRACE`: plain, lowdfa, lowsize, lowboth) join the

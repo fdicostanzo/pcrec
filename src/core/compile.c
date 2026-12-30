@@ -1352,6 +1352,8 @@ typedef struct {
     unsigned char collapse_reason;  /* the retry state it ran under */
     unsigned char size_drop_rung;
     bool          dfa_disabled;
+    bool          dial_spent;       /* K278 every `--tune` position was refused
+                                     * (`CompileRun.dial_spent`) */
     SizeTermPhase st_phase;         /* [DEC-FALLBACK] row 1's `applies` reads it */
     bool          comp_assembled;   /* [COMPOUND] the refused text is a compound */
 } FitSel;
@@ -1688,10 +1690,12 @@ static bool fit_anchored_applies(const FitSel *s)
  * this ladder can drop already dropped refuses after one more
  * attempt rather than looping. */
 /* [K59-PREMUL] the premultiplied table, DFA engine only; a denial already in
- * force (a test lever, the dial) means there is none to drop. */
+ * force (a test lever, the dial) means there is none to drop. Nor is there one
+ * after a DFA overflow: the only DFA artifact then is the empty one of a hybrid
+ * whose prefilter shows that nothing matches, which has no table (K281). */
 static bool fit_premul_applies(const FitSel *s)
 {
-    return s->size_drop_rung < SDR_NO_PREMUL &&
+    return s->size_drop_rung < SDR_NO_PREMUL && !s->dfa_disabled &&
            s->cx->job && s->cx->job->fit.chosen == ENGM_DFA &&
            !pcrec_xset_has(s->xdeny, PCREC_XKEY(PREMUL_TABLE));
 }
@@ -1724,12 +1728,16 @@ static bool fit_handoff_applies(const FitSel *s)
  * new input. The refused attempt's figures are carried
  * forward for `<PREFIX>_VM_PREFILTER_WHY`, and the size term
  * restarts, the collapse rung's reason. */
-/* [PF-DROP] the VM hybrid's prefilter. Not on a [SEL-1] retry
- * (`dfa_disabled`: a drop rung and a DFA overflow never share a compile,
- * `esel_of`'s premise), and not under `-fprefilter`, which demands one. */
+/* [PF-DROP] the VM hybrid's prefilter, not under `-fprefilter`, which demands
+ * one. K278: after a DFA overflow the prefilter is the count-collapsed one
+ * `sel1-collapse` kept, and its text can be over a limit too. There the row
+ * WAITS until every `--tune` position was refused (`dial_spent`), since
+ * another position may ship the artifact with its prefilter, whose loss costs
+ * more. `CompileRun.row_waits` tells `compile_fitted` that such a run is owed. */
 static bool fit_prefilter_applies(const FitSel *s)
 {
-    return s->size_drop_rung < SDR_NO_PREFILTER && !s->dfa_disabled &&
+    return s->size_drop_rung < SDR_NO_PREFILTER &&
+           (!s->dfa_disabled || s->dial_spent) &&
            size_same_nodes_can_help(s->cx) &&
            s->cx->job && s->cx->job->fit.chosen != ENGM_DFA &&
            s->cx->job->fit.prefilter &&
@@ -2130,9 +2138,11 @@ typedef struct {
     bool   notes_said;         /* in: an earlier run said the notes of the request */
     bool   tune_returned;      /* in: the run is at a position of `TUNE_RETURN` */
     int    asked;              /* in: the caller's `--tune` position, where `tune_returned` */
+    bool   dial_spent;         /* in: every `--tune` position was refused, so no row of `fit_rungs[]` waits */
     bool   one_pass_denied;    /* in: no one-pass search where today's compile has none */
     bool   may_hold;           /* in: the caller can hold an artifact that lost its match-here machine */
     RunEnd end;                /* out: read only where the run returned nonzero */
+    bool   row_waits;          /* out, never cleared: at some arrival a row waited for `dial_spent` */
     bool   lost_match_here;    /* out: a one-pass run shipped, without its match-here machine for a limit's sake */
     bool   match_here_searches;/* out, where `one_pass_denied`: the artifact's match-here is the search, filtered */
     char  *says;               /* in and out, malloc'd (NULL: nothing): the size warning and the notes about the
@@ -2210,6 +2220,18 @@ static const FitRung *fit_walk(const FitSel *s, unsigned labels)
         if (r->applies(s)) return r;
     }
     return fit_rung_of(FIT_REFUSE);
+}
+
+/* K278 Would this arrival take another row than `taken` if nothing waited for
+ * `dial_spent`? Asked of the table itself, so a row that waits is known by its
+ * `applies`; and asked at EVERY arrival, since what a later row does meanwhile
+ * can end in a refusal the waiting row does not answer (r421 F1: the islands
+ * dropped, then too many VM nodes). */
+static bool fit_row_waits(const FitSel *s, unsigned labels, const FitRung *taken)
+{
+    FitSel spent = *s;
+    spent.dial_spent = true;
+    return fit_walk(&spent, labels) != taken;
 }
 
 /* [ENG-TDFA] U4d THE SPLIT IS DROPPED: forget this attempt whole and deny the
@@ -2617,6 +2639,7 @@ static const struct { FitAct prev, next; } fit_seq_legal[] = {
     { FIT_DROP_HANDOFF,  FIT_DROP_PREFILTER },
     { FIT_DROP_PREFILTER, FIT_DROP_HANDOFF },
     { FIT_SEL1_COLLAPSE, FIT_DROP_HANDOFF },
+    { FIT_SEL1_COLLAPSE, FIT_DROP_PREFILTER },   /* K278 the kept prefilter is itself too large */
     { FIT_SEL1_DROP,     FIT_DROP_HANDOFF },
     /* [RUN-POS-SET] K139 the islands dropped, the last VM rung: after any
      * cheaper VM rung or a [SEL-1] retry, the handoff and prefilter drops
@@ -3768,13 +3791,15 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             const FitSel fs = { .cx = &cx, .flags = defo.flags, .xdeny = xdeny,
                                 .collapse_reason = collapse_reason,
                                 .size_drop_rung = size_drop_rung,
-                                .dfa_disabled = dfa_disabled, .st_phase = st_phase,
+                                .dfa_disabled = dfa_disabled,
+                                .dial_spent = this_run->dial_spent, .st_phase = st_phase,
                                 .comp_assembled = cx.comp_assembled };
             const FitRung *rung = fit_walk(&fs, labels);
             if (one_pass && row_ends_one_pass(rung, this_run->may_hold))
                 return one_pass_over(&cx, &dmemo, this_run,
                                      !cx.may_hold && cx.job && cx.job->adfa.overflowed
                                      ? "match-here-limit" : rung->name);
+            if (fit_row_waits(&fs, labels, rung)) this_run->row_waits = true;
             switch (rung->act) {
             case FIT_TERM_NEXT: {
                 /* [ART-SIZE] A LADDER attempt's failure — for ANY reason: the
@@ -5130,15 +5155,13 @@ static const int TUNE_RETURN[] = {
     PCREC_TUNE_MIN_SIZE, PCREC_TUNE_BALANCED, PCREC_TUNE_MAX_SPEED
 };
 
-/* May a compile that ended as `run` says be run at the positions of
- * `TUNE_RETURN`? Not under `--size-cap=refuse`, which asks for the refusal
- * instead of a slower artifact; not a compound's part, whose refusal is a
- * decline its compound answers. */
-static bool tune_return_applies(const CompileRun *run, const pcrec_options *opt,
-                                const PcrecEmitIn *emit_in)
+/* May a refused compile be run again for its size? Not under
+ * `--size-cap=refuse`, which asks for the refusal instead of a slower
+ * artifact; not a compound's part, whose refusal is a decline its compound
+ * answers. */
+static bool further_runs_allowed(const pcrec_options *opt, const PcrecEmitIn *emit_in)
 {
-    return run->end == RUN_OVER_BYTES &&
-           !pcrec_flags_has(opt->flags, PCREC_SIZE_CAP_REFUSE) &&
+    return !pcrec_flags_has(opt->flags, PCREC_SIZE_CAP_REFUSE) &&
            !(emit_in && emit_in->part_role);
 }
 
@@ -5174,9 +5197,14 @@ static void run_deliver(CompileRun *run, const PcrecEmitIn *in, PcrecListing *li
  * moves at once, and its artifact is that position's own but for two stamps:
  * `<PREFIX>_TUNE` says the position asked for and `<PREFIX>_ENGINE_SEL` that a
  * size limit forced another artifact. Every other option stays the caller's.
- * If none fits, the FIRST refusal is the answer: it speaks of the position
- * that was asked for. A run that BROKE ends the compile and reports its own
- * failure, since it gave no verdict.
+ * If none fits and a row of `fit_rungs[]` waited for that (`row_waits`, K278),
+ * the positions are gone through once more, the one asked for first, with
+ * `dial_spent` set: the row costs more than a position does, so no position's
+ * artifact is given up for it. If none fits then either, the answer is the
+ * refusal of the last run at the position asked for (the second round's, where
+ * it ran there, else the first run's): it speaks of that position and of what
+ * every row could give up. A run that BROKE ends the compile and reports its
+ * own failure, since it gave no verdict.
  *
  * Before any of that, A ONE-PASS RUN THAT DID NOT FIT (`run_is_one_pass`) is
  * answered by today's compile, a second whole run with `one_pass_denied`,
@@ -5233,7 +5261,9 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
     pcrec_options other;
     pcrec_default_options(&other);
     if (opt) other = *opt;
-    if (rc == 0 || !tune_return_applies(&run, &other, emit_in)) {
+    /* only a refusal for bytes is one another position can answer */
+    bool dial = run.end == RUN_OVER_BYTES;
+    if (rc == 0 || !(dial || run.row_waits) || !further_runs_allowed(&other, emit_in)) {
         run_deliver(&run, emit_in, rc == 0 ? facts_out : NULL);
         return rc;
     }
@@ -5241,21 +5271,31 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
     pcrec_error first;
     if (err) first = *err;
     run.asked = other.tune;
-    run.tune_returned = run.notes_said = true;
-    for (size_t i = 0; i < sizeof TUNE_RETURN / sizeof TUNE_RETURN[0]; i++) {
-        if (TUNE_RETURN[i] == run.asked) continue;
-        other.tune = TUNE_RETURN[i];
+    run.notes_said = true;
+    /* twice over the position asked for (`at` 0) and the list; the first run
+     * was the first of them */
+    const size_t round = 1 + sizeof TUNE_RETURN / sizeof TUNE_RETURN[0];
+    for (size_t i = 1; i < 2 * round && rc != 0 && run.end != RUN_BROKEN; i++) {
+        const size_t at = i % round;
+        run.dial_spent = i >= round;
+        if (run.dial_spent && !run.row_waits) break;
+        if (at && (!dial || TUNE_RETURN[at - 1] == run.asked)) continue;
+        other.tune = at ? TUNE_RETURN[at - 1] : run.asked;
+        run.tune_returned = at != 0;
         rc = compile_driver(pattern, &other, out, err, ir_out, defs, compose,
                             facts_hook, emit_in, describe_ncap, &run);
-        if (rc == 0 || run.end == RUN_BROKEN) break;
+        if (!at) {
+            dial = run.end == RUN_OVER_BYTES;
+            if (rc != 0 && err && run.end != RUN_BROKEN) first = *err;
+        }
     }
     run_deliver(&run, emit_in, rc == 0 ? facts_out : NULL);
-    if (rc == 0)
+    if (rc == 0 && run.tune_returned)
         fprintf(stderr,
                 "pcrec: note: the artifact is over a size limit at --tune=%s; "
                 "built at --tune=%s instead, which fits.\n",
                 pcrec_tune_token(run.asked), pcrec_tune_token(other.tune));
-    else if (err && run.end != RUN_BROKEN)
+    else if (rc != 0 && err && run.end != RUN_BROKEN)
         *err = first;
     return rc;
 }

@@ -1,0 +1,153 @@
+# tests/size/overflow_prefilter.rxt -- K278: patterns whose DFA has too many
+# states and whose smaller prefilter, kept after that, is over an emitted-size
+# limit at every `--tune` position. The first five were refused; they ship
+# without the prefilter (docs/spec/limits.md §8.4¶5a). The last three are their
+# neighbours that always fitted. The rows taken are
+# tests/codegen/run_fallback_table.sh's (seq-ovfpfd*).
+# two capitalised words, a comma between
+pattern \p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}
+features unicode-props
+encoding utf8
+m "Anna, Bert" 0 10
+n "anna, Bert"
+m "x Anna, Bert." 2 12
+n "Anna Bert"
+n "Anna, bert"
+n "A, Bert"
+m "\xc3\x84nne, \xc3\x96se" 0 11
+m "\xd0\x96\xd1\x83\xd0\xba, \xd0\xaf\xd0\xbc\xd0\xb0!" 0 14
+m "Baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, Cd" 0 85
+n "Baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, Cd"
+m "Ab, Cdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" 0 85
+m "aBc, De" 1 7
+m "Ab, Cd, Ef" 0 6
+n ""
+
+# two words captured, a mark between if any
+pattern (\p{L}{1,80})\p{P}? (\p{Lu}\p{L}{1,80})
+features unicode-props
+encoding utf8
+m "ein Haus" 0 8
+g 1 0 3
+g 2 4 8
+m "nein, Paul" 0 10
+g 1 0 4
+g 2 6 10
+n "nein,, Paul"
+n "ein haus"
+m "\xc3\x9f\xc2\xbb \xc3\x89a" 0 8
+g 1 0 2
+g 2 5 8
+n "1 Ab"
+m "a1b Cd" 2 6
+g 1 2 3
+g 2 4 6
+m "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk; Zu" 0 84
+g 1 0 80
+g 2 82 84
+m "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk; Zu" 1 85
+g 1 1 81
+g 2 83 85
+n "a B"
+n ""
+
+# letters, digits, an at sign, letters
+pattern (\p{L}{1,64})\p{N}{1,64}@(\p{L}{1,64})
+features unicode-props
+encoding utf8
+m "ab12@cd" 0 7
+g 1 0 2
+g 2 5 7
+n "ab@cd"
+n "12@cd"
+m "x \xc3\xa4\xd9\xa3@\xd1\x8f!" 2 9
+g 1 2 4
+g 2 7 9
+n "ab12@"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa7@z" 0 67
+g 1 0 64
+g 2 66 67
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa7@z" 1 68
+g 1 1 65
+g 2 67 68
+m "a7777777777777777777777777777777777777777777777777777777777777777@z" 0 67
+g 1 0 1
+g 2 66 67
+n "a77777777777777777777777777777777777777777777777777777777777777777@z"
+m "a1b2@c3" 2 6
+g 1 2 3
+g 2 5 6
+n ""
+
+# five long branches, captured, repeated
+pattern (x[ab]*a[ab]{15}y|z[ab]*a[ab][ab][ab][ab][ab][ab][ab][ab][ab][ab][ab]w|v[cd]*c[cd][cd][cd][cd][cd][cd][cd][cd][cd][cd][cd]w|u[ef]*e[ef][ef][ef][ef][ef][ef][ef][ef][ef][ef][ef]w|mnop0123456789ABCDEF)+q
+m "mnop0123456789ABCDEFq" 0 21
+g 1 0 20
+n "mnop0123456789ABCDEF"
+m "xaaaaaaaaaaaaaaaayq" 0 19
+g 1 0 18
+n "xbaaaaaaaaaaaaaaayq"
+m "..zbaabababababbwq" 2 18
+g 1 2 17
+m "vcdddddddddddwq" 0 15
+g 1 0 14
+n "vddddddddddddwq"
+m "uffefefefefefeewmnop0123456789ABCDEFq" 0 37
+g 1 16 36
+m "xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabababababababayq" 0 59
+g 1 0 58
+n "q"
+n ""
+
+# the same without the group
+pattern (?:x[ab]*a[ab]{15}y|z[ab]*a[ab][ab][ab][ab][ab][ab][ab][ab][ab][ab][ab]w|v[cd]*c[cd][cd][cd][cd][cd][cd][cd][cd][cd][cd][cd]w|u[ef]*e[ef][ef][ef][ef][ef][ef][ef][ef][ef][ef][ef]w|mnop0123456789ABCDEF)+q
+m "mnop0123456789ABCDEFq" 0 21
+n "mnop0123456789ABCDEF"
+m "xaaaaaaaaaaaaaaaayq" 0 19
+n "xbaaaaaaaaaaaaaaayq"
+m "..zbaabababababbwq" 2 18
+m "vcdddddddddddwq" 0 15
+n "vddddddddddddwq"
+m "uffefefefefefeewmnop0123456789ABCDEFq" 0 37
+m "xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaabababababababayq" 0 59
+n "q"
+n ""
+
+# neighbour: 11 after the last a
+pattern (a|b)*a(?:a|b){11}
+m "aaaaaaaaaaaa" 0 12
+g 1 -1 -1
+n "bbbbbbbbbbbb"
+m "bbaabababababab" 0 15
+g 1 2 3
+m "xabbbbbbbbbbbx" 1 13
+g 1 -1 -1
+n "aaaaaaaaaaa"
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 0 30
+g 1 17 18
+n ""
+
+# neighbour: 13 after the last a
+pattern (a|b)*a(?:a|b){13}
+m "aaaaaaaaaaaaaa" 0 14
+g 1 -1 -1
+n "bbbbbbbbbbbbbb"
+m "bbaababababababab" 0 17
+g 1 2 3
+m "xabbbbbbbbbbbbbx" 1 15
+g 1 -1 -1
+n "aaaaaaaaaaaaa"
+n ""
+
+# neighbour: a field, 12 after the last a
+pattern (?:^|,)(a|b)*a(?:a|b){12}
+m "aaaaaaaaaaaaa" 0 13
+g 1 -1 -1
+m "x,abbbbbbbbbbbb" 1 15
+g 1 -1 -1
+n "xabbbbbbbbbbbb"
+m ",b,baabababababab" 2 17
+g 1 3 4
+n "aaaaaaaaaaaa"
+n ""
+

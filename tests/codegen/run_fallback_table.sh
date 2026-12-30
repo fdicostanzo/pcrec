@@ -153,6 +153,10 @@ if [ -n "$lsrcs" ]; then
     build_ref trlowboth -DPCREC_CAND_TRACE -DPCREC_HARNESS -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
                         -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 \
                         -DPCREC_MAX_AUTO_DFA_ELEMS=3000 &
+    # (h)'s compiler, built here with the others: both emitted-byte limits down
+    # to 1000, so that section (h)'s options (raise-only) can put one anywhere.
+    build_ref forms     -DPCREC_CAND_TRACE -DPCREC_MAX_VM_EMIT_CODE_BYTES=1000 \
+                        -DPCREC_MAX_EMIT_BYTES=1000 -DPCREC_SIZE_TERM_THRESHOLD=100000000 &
     wait
     for n in trplain trlowdfa trlowsize trlowboth; do
         if [ -e "$WORK/ref_$n.fail" ] || [ ! -x "$WORK/pcrec_$n" ]; then
@@ -243,7 +247,9 @@ fi
 # A pattern refused for its emitted bytes is run again at `min-size`, then at
 # `max-speed` (docs/spec/tuning.md §5.5¶2): the three runs' rows are listed,
 # each run ending in its `refuse@size`. One that no byte limit refused
-# (seq-nodes, past the VM's node limit) has one run.
+# (seq-nodes, past the VM's node limit) has one run. After a DFA overflow the
+# positions are gone through a second time, the one asked for first, with
+# `drop-prefilter` in its place (limits.md §8.4¶5a, seq-ovfpfd).
 fseq() {
     local id="$1" key="$2" erc="$3" want="$4" pat="$5"; shift 5
     local bin="REF_$key" rc got
@@ -305,6 +311,31 @@ fseq seq-sel1d    trplain ok 'sel1-drop@overflow'                              "
 fseq seq-fofsel1  trplain ok 'sel1-collapse@overflow'                          "$W_SEL1" --size-cap=refuse
 fseq seq-nopfsel1 trplain ok 'sel1-collapse@overflow'                          "$W_OVFNN" -fno-prefilter
 fseq seq-ovfpf    trlowdfa ok 'sel1-drop@overflow'                             "$OVFPF"
+# K278: the prefilter `sel1-collapse` kept is over the source limit at all three positions, and only then dropped
+W_OVFPFD='\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}'
+O_R='sel1-collapse@overflow > refuse@size'
+fseq seq-ovfpfd   trplain ok "$O_R > $O_R > $O_R > sel1-collapse@overflow > drop-prefilter@size" "$W_OVFPFD" -e utf8
+fstate seq-ovfpfd 8 'dd=1'
+fstate seq-ovfpfd 8 'sdr=3'
+fstate seq-ovfpfd 8 'restart=1'
+fseq seq-ovfpfref trplain refused "$O_R"                                        "$W_OVFPFD" -e utf8 --size-cap=refuse
+# ... and where another position fits with its prefilter, that ships: the drop is never reached
+fseq seq-ovfpfpos trplain ok 'sel1-collapse@overflow > unroll-rescue@size > refuse@size > sel1-collapse@overflow' '(\p{L}{1,160}) \p{Lu}' -e utf8
+# r421 F1: there the islands are dropped while `drop-prefilter` waits, and the program without them (1,029 copies of 20
+# words) has too many VM nodes, which no waiting row answers. The wait is noted where it began, so the second round runs
+# and ships with the islands. Shipped limits: only the caller's own three options.
+W_ISLWAIT='(?:(?:(?:(?:(?:eszycidpyop|eszyciumzgd|eszycipamnt|eszyciyyawo|eszyciixzhs|eszycidkaaa|eszyciuramv|eszycignxaq|eszycihyopr|eszycihlhvh|eszyciyojan|eszycirudfu|eszycixjdxk|eszycixwqnq|eszycivgjjs|eszycipqmsb|eszyciphxzm|eszycinvflr|eszyciwyvxl|eszycicovqd)\d){7}){7}){7}){3}\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}'
+O_I='sel1-collapse@overflow > drop-islands@size > unroll-rescue@size'
+fseq seq-islwait  trplain ok "$O_I > $O_I > $O_I > sel1-collapse@overflow > drop-prefilter@size" "$W_ISLWAIT" -e utf8 \
+     --unroll=8 --max-emit-code-bytes=11000000 --max-emit-bytes=11000000
+grep -q '^#define RX_VM_ALT_ISLANDS 1029$' "$WORK/seq-islwait.c" && ok "seq-islwait ships with its 1,029 islands" \
+    || bad "seq-islwait: the artifact does not have its 1,029 islands"
+# K281: a pattern that can never match is a DFA artifact even after an overflow, with no table to drop. 25,000 letters in
+# a class put its text over the code limit: a size refusal, where `drop-premul` used to end in an internal error.
+W_NEVER="$W_OVFPFD(?!a)a"
+X25K="$(printf '%25000s' '' | tr ' ' x)"
+fseq seq-never    trlowsize ok 'sel1-collapse@overflow'                         "$W_NEVER" -e utf8
+fseq seq-neverbig trlowsize refused "$O_R > $O_R > $O_R"                        "$W_NEVER[$X25K]" -e utf8
 # T1 rows 6-9 (the size-cap ladder), arrival label `size`
 # RE-AIMED 2026-11-06 (lane altfix, the 303 triage): [RUN-POS-SET] stage 1
 # shrank `(\p{Xwd})`'s tables under the cap (933,498 B), so the hybrid-drop
@@ -771,6 +802,26 @@ shape pwhy-sizecap VM_PREFILTER_WHY 'size cap retry, hybrid N > M' hybrid '(\p{X
 # drop row that stopped carrying still printed that earlier attempt's N > M).
 shape pwhy-sizecap-first VM_PREFILTER_WHY 'size cap retry, hybrid N > M (first rung)' hybrid \
       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-prefilter-collapse --harness=no-start-landing
+# r422 F3: the same figures where a DFA overflow came first (K278's pattern): no
+# other row sees a size quoted after an overflow.
+shape pwhy-sizecap-ovf VM_PREFILTER_WHY 'size cap retry, hybrid N > M (after an overflow)' hybrid "$W_OVFPFD" -e utf8
+
+# r422 F1: a refusal is that of the last run at the position asked for. Here only
+# the second round (limits.md 8.4 para 5a) measures that a smaller unroll factor
+# fits, so the first run's text would name no option. The one named must compile.
+W_REFADV='\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}(?:(?:([a-z]{2,}(?i:k)+(?!ab)){7}){7}){4}'
+if compile refadv default "$W_REFADV" -e utf8; then
+    bad "refusal advice: the witness compiles by default, so it is no witness (re-aim it)"
+else
+    opt="$(sed -n 's/.*try \(--unroll=[0-9]*\),.*/\1/p' "$WORK/refadv.err")"
+    if [ -z "$opt" ]; then
+        bad "refusal advice: the refusal names no factor: $(head -1 "$WORK/refadv.err")"
+    elif compile refadv-opt default "$W_REFADV" -e utf8 "$opt"; then
+        ok "refusal advice: the refusal names $opt, and that compiles"
+    else
+        bad "refusal advice: the refusal names $opt, which is refused: $(head -1 "$WORK/refadv-opt.err")"
+    fi
+fi
 
 # RX_VM_PREFILTER_WHY is the DROP form's alone: absent where a prefilter
 # survives (it explains a "none", never a hybrid).
@@ -942,6 +993,26 @@ if [ -x "$ROOT_DIR/build/pcrec-harness" ]; then
     { [ "$oprc" -eq 0 ] || [ "$n" -gt 0 ]; } || bad "one_pass_caret_check.py stopped (exit $oprc)"
 else
     bad "build/pcrec-harness is missing (make builds it)"
+fi
+
+# =========================================================================
+# (h) NO DEFAULT IS REFUSED WHERE ANOTHER FORM FITS (review r420; the class
+#     guard of K278): the default against -fno-prefilter, --engine=vm and
+#     --unroll=1, the byte limit just above the smallest of them. The rule, its
+#     one exception and what it cannot see: fallback_forms.py. The patterns,
+#     the four bugs' own by name: fallback_forms.tsv. No expected stamp or row.
+# =========================================================================
+echo "== (h) no default is refused where another form fits =="
+if [ -n "$lsrcs" ]; then
+    if [ -e "$WORK/ref_forms.fail" ] || [ ! -x "$WORK/pcrec_forms" ]; then
+        bad "the forms compiler failed to build: $(head -1 "$WORK/ref_forms.err")"
+    else
+        python3 -B "$SCRIPT_DIR/fallback_forms.py" "$WORK/pcrec_forms" "$SCRIPT_DIR/fallback_forms.tsv" >"$WORK/forms.log" 2>&1; frc=$?
+        cat "$WORK/forms.log"
+        n="$(grep -c '^PASS: ' "$WORK/forms.log")"; pass=$((pass + n))
+        n="$(grep -c '^FAIL: ' "$WORK/forms.log")"; fail=$((fail + n))
+        { [ "$frc" -eq 0 ] && grep -q 'limits asked' "$WORK/forms.log"; } || bad "fallback_forms.py stopped (exit $frc)"
+    fi
 fi
 
 echo "== Summary =="
