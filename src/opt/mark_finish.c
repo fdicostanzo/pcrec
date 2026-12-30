@@ -11,6 +11,7 @@
  * on the way declines it too (`pcrec_decline_framed`). */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "opt/mark_finish.h"
@@ -303,13 +304,23 @@ static void list_registers(const Dfa *d, const PcrecMarkRegs *r)
     fprintf(stderr, "finish-listing end\n");
 }
 
+/* THE LISTING ONLY LOOKS: the compile goes on as if it had not been asked. So
+ * what the build left behind is undone (K283): `Job.fdfa` is emptied, since the
+ * attach builds into it again and a declined build released what its states
+ * point at, and the element charge is given back, since the attach pays it. */
 void pcrec_mark_finish_listing(Ctx *cx, Ast *root)
 {
     if (pcrec_is_part(cx)) return;   /* the whole pattern's compile lists it */
+    const long long charged = cx->subset_elems;
+    Dfa *d = &cx->job->fdfa;
     PcrecMarkFinish f;
     pcrec_mark_finish_build(cx, root, true, &f);
     if (f.declined)
         fprintf(stderr, "finish-listing declined %s\n", f.declined);
     else
-        list_registers(&cx->job->fdfa, &f.regs);
+        list_registers(d, &f.regs);
+    free(d->st);
+    free(d->tab);
+    memset(d, 0, sizeof *d);
+    cx->subset_elems = charged;
 }
