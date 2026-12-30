@@ -17,6 +17,11 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K283 — OPEN (found by lane finisher, 2026-12-30; run by main; no plan row: a bug, D203) — MEMORY: the listing of who finishes reads freed memory when the group step is over its state limit
+
+`build/pcrec-harness --harness=finish-listing --engine=dfa --features all`, on main 011691780: `((a)|ab){0,3000}c` and `(a|b)*a(?:a|b){13}` crash the compiler (signal 11); `((a)|ab){0,4000}c` compiles (rc 0) where it must be refused. Without the listing all three are refused rightly ("the machine that finds them is over a limit (4096 states)"). Only the internal test build has the switch; no shipped option reaches it.
+CAUSE, not yet shown: the listing goes on past a decline whose machine is already given back. In work: lane k283.
+
 ## K282 — OPEN (review r422 F2, 2026-12-30; older than K278's fix; no plan row: a bug, D203) — FALSE REFUSAL in a narrow window: `-fno-req-handoff` compiles a pattern the default refuses for size
 **Repro**: `build/pcrec -p rx --features all --unroll=8 -i --no-captures --max-emit-bytes=9000000 --max-emit-code-bytes=693391 -o x.c --pattern '(?:(?:(?:.{2,}(?!\w)\p{Lu}{2,}(\1xx){1,3}){7}){7}){2}(?=ab)'`: refused at 694,256 bytes of code after its own `drop-handoff`; with `-fno-req-handoff` it compiles at 692,991. The window is about 1.3 KB, whatever the pattern's size. No wrong answer.
 **Cause**: the row `drop-handoff` drops less than the flag: it keeps the needed-run pre-check (its search function and `rx__gave_up`), and `-fno-req-handoff` has `RX_REQ_RUN "none"`. So limits.md 8.4 para 2b ("its retry is the caller's own `-fno-req-handoff` artifact") is false. Second shape, lowered limits only: a lookaround DFA that would fit without the handoff is declined before any handoff drop is asked, and that row is the VM's only.
