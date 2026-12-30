@@ -95,6 +95,8 @@ none (the deliver file's `owed: none`). Owed to later units, by design: the x86 
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 Rev 2 complete and committed on lane/memfn-r67. Rulings applied through R-D252b (the rulings file's last entry:
 R-1..R-5, R-D252, R-D252b). Open for the kit manager / main: `walk-loop-bittest` (§12 Q6, recommended yes) and
 `d252-desc` (§12 Q7). Next: the one-critic re-check of §2.2, §2.5, §3, §4, §8 and §10a, then U1's build (code review
