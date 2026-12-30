@@ -30369,3 +30369,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 13:15 OWNER: walker-runs YES (D254): the `^` walker moves to the group step's writer; combined passes acknowledged in the design. Lane onewriter (opus) designs.
 - 13:20 LANDED lane/k283 (f374f8eaf): K283 and K284 FIXED; cloud test/k283c GREEN at 0e63257b0 (the tip differs by one comment), reviews r430 and r431.
 - 13:22 k285b STOPPED by its stop rule (right): closing the leak gives 89 of 1,176 extreme inputs their prefilter back (text moves; today they ship without it, stamped "selected"). RULED: may move, timed on three. The 48 refusals that --unroll=1 compiles are RIGHT refusals: that factor declares a subject ceiling of 2 to 7 (limits.md 8a); main had told the owner otherwise, corrected. Lane k285c finishes.
+- 13:25 cloud axes/capu4d6 GREEN (af1d06e55): every cloud run of the fixed-place switch is green; it waits only for R-67, R-68 (a) and the re-timing.
