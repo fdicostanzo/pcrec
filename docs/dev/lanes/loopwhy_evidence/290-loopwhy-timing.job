@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# loopwhy-timing: TIMING. The byte loop written as ONE loop (Q) and as an inline function (F) beside today's text (O) and today's again (N),
+# gcc -O2: 120 fresh patterns judged by docs/dev/lanes/loopwhy_rule.md (second rule, part 2), 143 more and \b(\d{4})\b reported. Objects are prebuilt.
+set -u
+D=/var/tmp/pcrec-pcrec/scratch/loopwhy
+case "${1:-}" in
+  --dry-run)
+    [ ! -e "$D/night.out" ] || { echo "a result is there already" >&2; exit 1; }
+    python3 $D/ptime.py x 0 6 300000 >&2 || exit 1
+    python3 $D/verdict.py --selftest >&2 || exit 1
+    echo "would run ptime.py: 264 patterns x 4 arms x 16 rounds on core 6, then verdict.py"
+    echo "boxqueue: cap 600"; echo "boxqueue: patience none"; echo "boxqueue: est 400"; echo "boxqueue: idle-ok"; echo "boxqueue: not-before 2026-12-30T01:20"
+    echo "boxqueue: expect programs=16896 last=^ptime COMPLETE programs "
+    echo "boxqueue: witness programs=ptime COMPLETE programs 16896 bad 0"; exit 0 ;;
+  --ready) l=$(cut -d. -f1 /proc/loadavg); if [ "$l" -ge 2 ]; then echo "box not quiet: load $l"; exit 75; fi
+    if /home/pcrec/projects/pcrec/scripts/loadshame --present >/dev/null 2>&1; then exit 0; fi; echo "box not quiet (loadshame --present names a loader)"; exit 75 ;;
+esac
+python3 -B $D/ptime.py $D/night.out 16 6 300000 && python3 -B $D/verdict.py $D/night.out $D/fresh2.tsv $D/fresh.tsv > $D/verdict.txt && tail -n 1 $D/verdict.txt
