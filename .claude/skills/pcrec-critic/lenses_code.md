@@ -77,6 +77,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **HARN-4** Compile the timed file as the harness does and check the timed site has ONE caller.
 - **HARN-5** Readiness LOADS every measurement set the subject writes with the tree's loader.
 - **HARN-6** Plant a guard that compares two tables with the CONSISTENT edit of both, not one.
+- **HARN-7** A speed run repeated as confirmation uses NEW placement seeds; a gain or loss is called a class only after it survives them.
 
 ## general form (bug fix)
 

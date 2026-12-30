@@ -317,3 +317,4 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - SIM-48: r427 F1, F2: the next row (moving groups by default) ended in an internal error; reading alone had missed both hand tests
 - CHECK-3 (`--compile`): r427 F4: S5988's anchor held, its planted text named a deleted field
 - BR-30: r427: a patch with absolute paths did not apply
+- HARN-7: r434 F13: three runs shared five placements; a "class that loses 2 cycles" vanished under new ones
