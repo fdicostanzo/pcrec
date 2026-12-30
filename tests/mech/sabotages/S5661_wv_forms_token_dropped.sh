@@ -3,7 +3,7 @@
 # (Lane r64u3, 2026-12-30: walk_vector.md rev 4.1 §6, its sabotage table; the kit manager's ruling R-1 on u3-sab-scope, every U3 row lands with U3.)
 SAB_ID='S5661-wv-forms-token-dropped'
 SAB_FILE='memfn/src/window_find.c'
-SAB_SUITES='simdfloor stamps'
+SAB_SUITES='simdfloor memfnstamps'
 SAB_DESC='a walk site that renders its level bodies writes no MEMFN_FORMS token, so the artifact claims no SIMD form while it guards bytes'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5661. docs/dev/lanes/r64u3_report.md carries the lane run.'
 SAB_REACH='if "$PCREC" --features all -p rx -o - -fmemfn-simd=armv8-a --pattern "\\d{8}" | grep -qF -- "MEMFN_FORMS \"walk-vector@q16\""; then echo FORMS-TOKEN; else echo NO-FORMS-TOKEN; fi'
