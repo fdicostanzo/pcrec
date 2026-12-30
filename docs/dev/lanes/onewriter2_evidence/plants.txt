@@ -1,0 +1,16 @@
+1     ^a+(?:$\n)?                                               attempt: WRONG BAD Zs subject 1 start 0: 0 6148914691236517205..6148914691236517205, today 1 0..1
+2     ^\w+\B                                                    attempt: WRONG BAD Zs subject 4 start 0: 0 6148914691236517205..6148914691236517205, today 1 0..1
+3     ^[^,]*$\n                                                 attempt: WRONG BAD Zs subject 3 start 0: 0 6148914691236517205..6148914691236517205, today 1 0..1
+4     ^(?:\n(?m:^))*                                            attempt: WRONG BAD Zs subject 12 start 0: 1 0..0, today 1 0..1
+5     ^[^,]*$\n                                                 attempt: WRONG BAD Zs subject 3 start 0: 0 6148914691236517205..6148914691236517205, today 1 0..1
+6     \Ga|^b                                                    attempt: WRONG BAD Zs subject 4 start 1: 0 6148914691236517205..6148914691236517205, today 1 1..2
+8     ^[bd]*(?:[ace\x01\x05\x09\x11\x13\x20\x22\x3 --tune=-2    attempt: WRONG BAD Zs subject 405 start 0: 0 6148914691236517205..6148914691236517205, today 1 0..4
+9     ^a+\b                                                     attempt: WRONG BAD Zs subject 6 start 0: 1 0..2, today 1 0..1
+a     (?m)^[^c]*                                                attempt: WRONG BAD Zs subject 3 start 1: 1 1..1, today 0 6148914691236517205..6148914691236517205
+d     ^(?:abcd\b|ab(?=cd))                                      attempt: WRONG BAD Zs subject 1558 start 0: 1 0..4, today 1 0..2
+c     (?s)^x(?:(.))*$                              --engine=dfa attempt, group step: WRONG BAD Zs subject 4 start 0: 1 0..2, today 1 0..2
+e     (?:(a+)\b|(a+))                              --engine=dfa other scan, group step: WRONG BAD Zs subject 5 start 0: 1 0..1, today 1 0..1
+f     (?:(a)$|(a))(\n|b)                           --engine=dfa other scan, group step: WRONG BAD Zs subject 33 start 0: 1 0..2, today 1 0..2
+b     ^ab?                                                      attempt: WRONG BAD Zs subject 4 start 0: 0 6148914691236517205..6148914691236517205, today 1 0..1
+g     (x+)(?:a(?:(b)(?:c(d))?)?)?                  --engine=dfa other scan, group step: WRONG BAD Zs subject 38 start 0: 1 0..3, today 1 0..3
+h     (x+)(?:abc(y+)?|(a)|(ab))                    --engine=dfa other scan, group step: WRONG BAD Zs subject 194 start 0: 1 0..4, today 1 0..4
