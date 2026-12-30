@@ -1,0 +1,4 @@
+id	src	args	band	form	d	walks	moved	pattern_esc
+g0008	made	-	1	cmp	0	1	y	\\b[\\xc7-\\xff][A-Z]
+g0026	made	--no-captures	1	cmp	0	1	y	\\b([\\xc5-\\xff]{3})\\b
+g0040	made	--no-captures	1	cmp	0	1	y	\\b([\\x10-\\x15]{3})\\b
