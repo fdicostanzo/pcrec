@@ -10991,3 +10991,11 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Main's reading:** the yes covers both steps, told to him the same minute. Steps 3 and 4 (the default) have no go.
 - **The wider stop, measured** (tagdesign_evidence/early_stop.txt): of 28 patterns the walk drops from 795 to 671 instructions a match on the lazy access log and 146 to 125 on semver, 24 are equal within 2, IPv4 rises 81 to 85; no group differs from today's.
 - **Not opened:** marking the groups during the search itself (several candidates alive); only if step 4's timing shows that the walk matters.
+
+## D248 — `third-engine`: a DFA written as code is a way of writing, not a third engine (Frank, 2026-12-29, session 166)
+
+- **Context.** On 2026-08-18 he ruled direct-coded DFAs "a third engine type" beside the table DFA and the VM ([ENG-DIRECT]). D185 (2026-11-01) made one instruction stream the end state, with "dfa" and "vm" as derived labels; the architecture note docs/design/state_code_arch.md (r419) found the ruling still standing. `^(?:ab|cd)+x` already searches with its states as code and is stamped "dfa".
+- **Asked:** "may I retire the August ruling, so that code or table is only a way of writing a DFA?" Verbatim: "third-engine: this is old thinking. Back then it was either dfa or vm. Now it's a bit fuzzier and this statement doesn't apply. My concern is now well organized decision making and modular structure so we can continue to grow without getting bogged down."
+- **RULING, his.** The 2026-08-18 ruling no longer applies. No engine member, stamp or selection row for it.
+- **His concern, the measure for [STATE-CODE]:** well organized decision making and modular structure, so that the project can grow without getting bogged down.
+- **Mine:** what [ENG-DIRECT] holds besides (fixed text as one compare, counted loops in place of a state for each repeat) stays on the plan.
