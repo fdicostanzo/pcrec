@@ -55,8 +55,8 @@ mechanisms rule, never a second copy):
       (`*P` at d = 0) under `__builtin_expect(.., 1)`, `C = (size_t)(P - S)`,
       `if WT(S, N, C) { F = 1; break; }`. THE BAND CLAUSE reds a WL at a
       table walk, at five or more compares, or at d < 0; THE BIT-TEST CLAUSE
-      is the literal itself: a candidate (3 or more compares, the compared
-      constants within 63 of each other, §2.5) must be spelled as the bit
+      is the literal itself: a candidate (3 or more compares, the members or the non-members
+      within 64, §2.5) must be spelled as the bit
       test whose MASK/LO/SPAN this check recomputes from the walk's compares
       (members, or the non-members negated where the members span more than
       64 values), and a non-candidate as the compare chain.
