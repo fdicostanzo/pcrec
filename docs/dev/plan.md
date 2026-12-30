@@ -50,9 +50,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   DECIDES: population ~ the one witness and size >= 1.5x = a `--tune` position for ATTEMPT-SPLIT and this row DECLINED; population > ~2% of DFA artifacts = a panel-eligible split-vs-absorb design. [2026-10-03 bench O-82 A3: still a SINGLE witness — wild-waf-crs-942360-concat-sqli remains the only non-top-level-`^` pattern corpus-wide.] CROSS-LINK (plclean 2026-10-12): shares its single witness with [OPT-ATTEMPT-SPLIT] (now the start-pinned member of [MATCH-SPLIT], step 2 START+FREE) and [OS-4] (absorbed there).
 - [WALKER-RUNS] STATE:started — one writer for a DFA written as code; the `^` walker gets run loops by moving to it
   filed: 2026-12-30 main, from lane jitsteps ([DENSE-MATCH-JIT])
-  status (2026-12-30): DESIGN started (D254, lane onewriter); no build go; the hold of D212 addendum 1 is lifted for it
-  next: fail-fast timing over the 489 artifacts of the walker, then the design, a critic round, and the owner; the build after unit C of the finisher table
-  refs: D254; docs/design/state_code_arch.md S1, S2, "Unlock"; docs/dev/lanes/jitsteps_report.md (lane/jitsteps); [JUMP-TABLE]; [ENG-TDFA] T3; tuning.md 2.18
+  status (2026-12-30): BUILD GO (D255): units A, B, C of one_writer_design.md rev 3; waits for the finisher table (D253), which waits for lane/capu4d4
+  next: unit A after the finisher table's unit C is on main; a critic round for each unit's code; unit C timed at night by the design's gate, the 13 named cells up to 1.5 cycles
+  refs: D254; D255; docs/design/state_code_arch.md S1, S2, "Unlock"; docs/dev/lanes/jitsteps_report.md (lane/jitsteps); [JUMP-TABLE]; [ENG-TDFA] T3; tuning.md 2.18
   record (2026-12-30): cycles a match, record alone, today / runs / JIT: log-class 950 / 425 / 314, comma-8-class 1,169 / 353 / 339, words-16 872 / 263 / 375, syslog 221 / 128 / 153. 492 default corpus artifacts of 8,004 patterns have this walker, 59 with a loop over two bytes or more; groups or not
 - [DENSE-MATCH-JIT] STATE:started — why matches packed close together cost more than PCRE2's JIT, groups or not
   filed: 2026-12-30 owner ("record that as an item to investigate later")

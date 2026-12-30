@@ -11064,3 +11064,12 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING, his words.** "walker-runs: agree with lean. Go ahead with this optimization. Also, my thinking is we will need to try and combine passes in the future so acknowledging it now might save refactors later."
 - **Follows (main's reading):** the hold of D212 addendum 1 is lifted for this piece. The DESIGN starts now ([WALKER-RUNS], lane onewriter) and comes to him before anything is built; the order stays: the finisher's table, this, moving groups by default.
 - **REQUIREMENT, his:** combined passes are a named future customer. The design states what a scan that also writes groups, or marks its start, would ask of the writer (a write on a step, a position saved when the walk goes on past a possible end, more than one start), and shows that its records can carry it without another remodel; it builds none of it (D77). The same for the finisher's table: `fills` has a value to come, "in the scan"; every reader tests for the value it means.
+
+## D255 — `walker-build`: the one writer for DFA code is built, in three units, after the finisher table (Frank, 2026-12-30, session 166)
+
+OWNER, verbatim: "walker-build: yes. And congrats!" (to a question that named the gain, the lost range, and the exception for 13 patterns).
+
+1. BUILD GO for units A, B and C of docs/design/dfa_engine/one_writer_design.md, revision 3 (lane/onewriter, reviews r434 and r436). Order: after the finisher table's unit C (D253, D254). A and B move no emitted byte; C moves the text of the `^` and `\G` walker and is timed at night before it lands.
+2. THE EXCEPTION to the rule frozen before the timing: the 13 cells named in `ana.py` (artifacts stamped `vm` whose search is this DFA alone) may lose up to 1.5 cycles a call, median less the twin's; they lose 0.6 to 1.2, by one taken jump that gcc lays out. Every other class keeps the frozen mark.
+3. THE LOST RANGE is accepted as told: six of 21 families of very large patterns go to the VM sooner (N different sets in a row: 1,854 to 979; N different loops: 1,793 to 1,503; `^(?:\d*[a-z]){N}`: 2,946 to 2,659), 14 later. No corpus pattern may move to the VM. If the range is missed later: one table with a mask a set (design section 11).
+4. NOT in this go: combined passes, match-here as code, islands. The records leave room for them.
