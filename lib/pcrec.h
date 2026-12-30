@@ -82,8 +82,9 @@ enum {
      * instrumentation is compiled in, not switched at run time — and never
      * the default: a traced artifact writes to stderr, which is not something
      * a shipped matcher should ever do. The artifact stamps that it is
-     * traced, so no one has to guess. VM artifacts only; a DFA matcher has
-     * no resume frames to trace. */
+     * traced, so no one has to guess. Only the VM's program prints: a DFA
+     * matcher, and a search the DFA finishes (PCREC_NO_VM_FREE_SEARCH denies
+     * that form), has no resume frames to trace. */
     PCREC_TRACE       = PCREC_BIT(3),
     /* Bit 4 is FREE ([FLAG-DEMOTE], D195): the possessification denial
      * is an internal key, a test-only lever (docs/spec/tuning.md §2.1). */

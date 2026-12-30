@@ -101,7 +101,7 @@ witness rev-end    one-seed none     -                 '(\d+)$'
 witness rev-end    tagged   prio     -                 '(\s+)$'
 witness unanchored -        -        -fno-rev-end      '\d+$'
 witness unanchored -        -        -                 '(?m)\d+$'
-witness unanchored -        -        -                 'a(b|c)+d'
+witness unanchored -        -        -fno-vm-free-search 'a(b|c)+d'
 witness attempt    -        -        -                 '^\w+$'
 witness empty      -        -        -                 '[^\x00-\xff]$'
 

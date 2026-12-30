@@ -1184,6 +1184,8 @@ fi
 # `#define RX_VM_SEARCH "vm"`.
 # RE-RECORDED 2026-12-27, lane caprepb: 10 EMITTED_BYTES rows, +60 to +264, the span store (a match's end
 # stored as unsigned, and read so by the find-all step); no other stamp moved.
+# RE-RECORDED 2026-12-29, [ENG-TDFA] U4d-iv (lane capu4d4): `a(b|c)+d` EMITTED_BYTES 41994 -> 47898; `(a)(b)(c)` RX_DFA_TABLE "premultiplied" -> "none"; `(a)(b)(c)` RX_DFA_PREFILTER "run-pinned" -> "none"; `(a)(b)(c)` EMITTED_BYTES 39348 -> 35143:
+# the sample's 2 pattern(s) whose search the DFA now finishes; `-fno-vm-free-search` gives the old bytes. Diff read, not bumped.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then

@@ -1332,6 +1332,16 @@ a\Zb
 ab\zcd
 (?!)z
 (?*abc)z
+((?!)z)
+((?*abc)z)
+((?*ab|cd)z)
+((?*a|bc)z)
+((?<!)z)
+((?=abc)z)
+((?=ab|cd)z)
+((?=a|bc)z)
+(\B(?<=ab)\n?\s+?\Z)
+(\B(?<=ab)\s+?$)
 (?*ab|cd)z
 (?*a|bc)z
 (?:ab)+(?<=bb)

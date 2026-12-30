@@ -58,7 +58,10 @@ ARMS = [("byte", []), ("utf8-check", ["--enc", "utf8", "--utf-check"]),
 # Shapes a sampled corpus might miss, named so each edge family is reached.
 WITNESSES = [b"a(b|c)+d", b"(a)\\1", b"foo(a|b)*\\1bar", b"^abc$", b"^ab+c",
              b"x*", b"${v}x", b"(a)${v}\\1", b"\\Ga$|b$", b"\\s+$", b"a{0,4}\\A",
-             b"[^\\x00-\\xff]", b"(?<=\\x{e9})a|b", b"(abc)(def)"]
+             b"[^\\x00-\\xff]", b"(?<=\\x{e9})a|b", b"(abc)(def)",
+             # VM-free searches: kept without match-here they need neither the slot
+             # copy nor a VM, and the second walks the anchored machine for its tie
+             b"(a)b", b"((?<!b)\\s\\s+?\\n?$)"]
 # Per-arm floors: rows checked, and artifacts of each shape.
 FLOORS = {"rows": 300, "dfa": 50, "vm": 50, "hybrid": 10, "fwd": 3,
           "unwrapped": 5}

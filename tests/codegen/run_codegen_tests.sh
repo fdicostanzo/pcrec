@@ -2599,10 +2599,12 @@ ceil_keep 'M6.4-ATOMIC' '' '(x)*(?:a|ab)c|abcd'
 # bound there and the ceiling is correctly KEPT (the third call below). The
 # erased-prefilter hazard this pair pins is asked where the lookaround stays
 # an A_LOOK: under `--harness=no-ctx-node`, T3's denied configuration.
-ceil_drop 'M6.6-LOOKAROUND' '--features lookaround --harness=no-ctx-node' '((?:a(?!q)|aq)(?:xy){0,4}q)' \
+# All three keep the VM's search (`-fno-vm-free-search`): by default the DFA
+# finishes these patterns' searches, and no search clamps against the window.
+ceil_drop 'M6.6-LOOKAROUND' '--features lookaround --harness=no-ctx-node -fno-vm-free-search' '((?:a(?!q)|aq)(?:xy){0,4}q)' \
     "The prefilter answers for the lookaround-ERASED language (nfa.c's A_LOOK arm is an epsilon), so that number is not a bound on this match's end — '((?:a(?!q)|aq)(?:xy){0,4}q)' on \"aqq\" is (0,3) while the erasure '((?:a|aq)(?:xy){0,4}q)' anchored there ends at 2, and a ceiling of 2 prunes the real match away silently (tests/lookaround/prefilter.rxt is the corpus half of this)"
-ceil_keep 'M6.6-LOOKAROUND' '' '((?:a|aq)(?:xy){0,4}q)'
-ceil_keep 'U2-CTXNODE' '--features lookaround' '((?:a(?!q)|aq)(?:xy){0,4}q)'
+ceil_keep 'M6.6-LOOKAROUND' '-fno-vm-free-search' '((?:a|aq)(?:xy){0,4}q)'
+ceil_keep 'U2-CTXNODE' '--features lookaround -fno-vm-free-search' '((?:a(?!q)|aq)(?:xy){0,4}q)'
 
 # --- rule 2: --harness=no-possessify STILL EMITS A WRITTEN CUT ----------------------
 #
@@ -4182,8 +4184,9 @@ frameless;(?<=é)x;-e utf8 -fno-long-lookaround-dfa;adaptive;2;64 0 16 64 1024
 dense; (?=[a-z][a-z]);-fno-long-lookaround-dfa;adaptive-dense;2;1024 64 16 64 1024
 nonedense;[a-z](?=[a-z][a-z]);-e utf8 -fno-long-lookaround-dfa;adaptive-dense;2;1024 64 16 64 1024
 nonesingle; (?=[a-z][a-z]);-e utf8 -fno-long-lookaround-dfa;adaptive;2;64 0 16 64 1024
-exact;(abc)d;;exact;1;
-exactclamp;a(b|c)+d;;exact;2;
+exact;(abc)d;-fno-vm-free-search;exact;1;
+exactclamp;a(b|c)+d;-fno-vm-free-search;exact;2;
+split;a(b|c)+d;;exact;1;
 clamped;x*(?>a|ab)c|abcd;;clamped;2;
 anchored;^(?>a|ab): (.*)$;;anchored;1;
 gstart;\G(?>a|ab)c;;anchored;1;

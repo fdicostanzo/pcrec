@@ -13899,6 +13899,40 @@ static void vm_emit_search_run_prologue(Vm *v, const GenNames *g, const VmEntry 
     pcrec_sb_scaffold_close(c);
 }
 
+/* WHAT A VM-FREE SEARCH LEAVES UNCALLED. Every other VM artifact calls the
+ * three helpers below from its search loop. A split has no loop, so where a
+ * request keeps no match-here entry (a compound's part, `[EMIT-ENTRIES]`) each
+ * of them may have no caller, and a static function nobody calls is a warning
+ * in the caller's build. The iterator's guarded retry is an attempt of its own,
+ * on its own copy of the body. */
+static bool vm_retry_attempts(Ctx *cx)
+{
+    return pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
+           (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_GUARDED) != 0;
+}
+
+/* `<prefix>_match_anchored`: not called, it is written `unused` (the request is
+ * known only here, after the program and what it reads were settled). */
+static bool vm_body_called(Ctx *cx)
+{
+    return !pcrec_fit_split(&cx->job->fit) ||
+           pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH_RUN) ||
+           pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH_CAPS_RUN);
+}
+
+/* `<prefix>_run_state_init`: not called, it is not written. */
+static bool vm_makes_attempts(Ctx *cx)
+{
+    return vm_body_called(cx) || vm_retry_attempts(cx);
+}
+
+/* `<prefix>_report_captures`: not called, it is not written. */
+static bool vm_reports_captures(Ctx *cx)
+{
+    return !pcrec_fit_split(&cx->job->fit) ||
+           pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH_CAPS_RUN) || vm_retry_attempts(cx);
+}
+
 /* [ENG-TDFA] U4d THE VM-FREE SEARCH: a split's search body, in the place and
  * under the name of the search loop (`<prefix>__find` where the iterator needs
  * it, else the `_run` static with the caller-position prologue). The DFA body
@@ -14301,36 +14335,38 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
         pcrec_sb_printf(c, "    run->trail_gc_floor = %s_trail_gc_floor(ntrail);\n", v->p);
     pcrec_sb_puts(c, "}\n\n");
 
-    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
-    pcrec_sb_puts(c,
-        "/* Start a fresh attempt: every group unset, nothing to undo, both\n"
-        " * budgets full. THE FOUR STORAGE FIELDS ARE NOT TOUCHED HERE and\n"
-        " * must never be: <prefix>_run_state_bind has already pointed them at\n"
-        " * the caller's buffers or at this artifact's default, and this\n"
-        " * function runs after it. Re-zeroing them would leave every buffered\n"
-        " * call matching against a NULL stack or a capacity of 0\n"
-        " * ([DD-14.FB] section 11 item 4, sabotage row S-FB3). */\n");
-    pcrec_sb_cmt_close(c);
-    pcrec_sb_printf(c,
-        "static %svoid %s_run_state_init(%s_run_state *run)\n"
-        "{\n"
-        "    int i;\n"
-        "    for (i = 0; i < %s_NSLOTS; i++) run->slot_values[i] = PCREC_UNSET;\n"
-        "    run->resume_depth = 0; run->trail_depth = 0;\n",
-        en->ai, v->p, v->p, v->up);
-    /* [DD-14 wave B+C] §5.6 site 5a — NOT an `ERR_FLOOR` site but a MISSING
-     * INITIALISER, and R34's LENS2-7 found it by noticing the design's own
-     * prototype set the sentinel BY HAND in `main()`, which is exactly the
-     * kind of scaffolding a prototype hides behind. Without it the very first
-     * return of a search reads `resume_stack[garbage]`. */
-    if (v->has_linked_calls)
-        pcrec_sb_printf(c, "    run->call_top = %s_CALL_TOP_NONE;\n", v->up);
-    if (has_budget) pcrec_sb_printf(c, "    run->steps_left = %s_STEP_BUDGET;\n", v->up);
-    if (work_budget != PCREC_WORK_BUDGET_NONE)
-        pcrec_sb_printf(c, "    run->work_left = %s_WORK_BUDGET;\n", v->up);
-    if (v->cx->ncallouts > 0)
-        pcrec_sb_puts(c, "    run->callee_gave_up = 0;\n");
-    pcrec_sb_puts(c, "}\n\n");
+    if (vm_makes_attempts(cx)) {
+        pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+        pcrec_sb_puts(c,
+            "/* Start a fresh attempt: every group unset, nothing to undo, both\n"
+            " * budgets full. THE FOUR STORAGE FIELDS ARE NOT TOUCHED HERE and\n"
+            " * must never be: <prefix>_run_state_bind has already pointed them at\n"
+            " * the caller's buffers or at this artifact's default, and this\n"
+            " * function runs after it. Re-zeroing them would leave every buffered\n"
+            " * call matching against a NULL stack or a capacity of 0\n"
+            " * ([DD-14.FB] section 11 item 4, sabotage row S-FB3). */\n");
+        pcrec_sb_cmt_close(c);
+        pcrec_sb_printf(c,
+            "static %svoid %s_run_state_init(%s_run_state *run)\n"
+            "{\n"
+            "    int i;\n"
+            "    for (i = 0; i < %s_NSLOTS; i++) run->slot_values[i] = PCREC_UNSET;\n"
+            "    run->resume_depth = 0; run->trail_depth = 0;\n",
+            en->ai, v->p, v->p, v->up);
+        /* [DD-14 wave B+C] §5.6 site 5a — NOT an `ERR_FLOOR` site but a MISSING
+         * INITIALISER, and R34's LENS2-7 found it by noticing the design's own
+         * prototype set the sentinel BY HAND in `main()`, which is exactly the
+         * kind of scaffolding a prototype hides behind. Without it the very first
+         * return of a search reads `resume_stack[garbage]`. */
+        if (v->has_linked_calls)
+            pcrec_sb_printf(c, "    run->call_top = %s_CALL_TOP_NONE;\n", v->up);
+        if (has_budget) pcrec_sb_printf(c, "    run->steps_left = %s_STEP_BUDGET;\n", v->up);
+        if (work_budget != PCREC_WORK_BUDGET_NONE)
+            pcrec_sb_printf(c, "    run->work_left = %s_WORK_BUDGET;\n", v->up);
+        if (v->cx->ncallouts > 0)
+            pcrec_sb_puts(c, "    run->callee_gave_up = 0;\n");
+        pcrec_sb_puts(c, "}\n\n");
+    }
 
     /* [DD-14 wave B+C] §5.6 site 5b — the per-START-POSITION reset. It rewinds
      * the trail and zeroes `resume_depth` WITHOUT resetting the budgets,
@@ -14496,7 +14532,9 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
     /* The matcher's whole span, the body spliced in, written by ONE call
      * (vm_stmt.h's frame), which reads every fact below and nothing else. */
     const VmFrame fr = {
-        .ai_body = en->ai_body,
+        .ai_body = vm_body_called(cx) ? en->ai_body
+                 : pcrec_sb_fragf(&cx->arena, "%s%s", pcrec_attr_text(PCREC_ATTR_UNUSED),
+                                  en->ai_body),
         .mrl_param = v->nclamp > 0 ? pl->mrl_param : "",
         .gst_param = v->ngst > 0 ? pl->gst_param : "",
         .trail_gc = v->ncheck > 0,
@@ -14559,34 +14597,36 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
      * files. `vm_render_listing` and the `--trace` ACCEPT line read it too;
      * a listing writes no artifact, and a traced artifact is a different
      * artifact by construction (the axis says so in its own text). */
-    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
-    pcrec_sb_puts(c,
-        "/* Copy the run's slot values out into the caller's caps array. The\n"
-        " * whole-match pair is not written by the VM at all -- the entry knows\n"
-        " * where the attempt began and how long it ran. Group g lives in the\n"
-        " * slot PAIR (2g, 2g+1), which is why this indexes arithmetically. */\n");
-    pcrec_sb_cmt_close(c);
-    pcrec_sb_printf(c,
-        "static %svoid %s_report_captures(const %s_run_state *run, ptrdiff_t (*capture_spans)[2],\n"
-        "                        size_t match_start, ptrdiff_t match_length)\n"
-        "{\n"
-        "    int group;\n"
-        "%s"
-        "    capture_spans[0][1] = (ptrdiff_t)match_start + match_length;\n"
-        "    for (group = 1; group < %s_NCAPS; group++) {\n"
-        "        capture_spans[group][0] = run->slot_values[2 * group];\n"
-        "        capture_spans[group][1] = run->slot_values[2 * group + 1];\n"
-        "    }\n"
-        "}\n\n",
-        en->ai, v->p, v->p,
-        v->nkreset > 0
-          ? "    /* \\K: the reported start is where the winning path last\n"
-            "     * crossed a \\K (slot 0, trailed), NOT where matching began.\n"
-            "     * PCREC_UNSET means no \\K was crossed on this path. */\n"
-            "    capture_spans[0][0] = run->slot_values[0] != PCREC_UNSET ? run->slot_values[0]\n"
-            "                                         : (ptrdiff_t)match_start;\n"
-          : "    capture_spans[0][0] = (ptrdiff_t)match_start;\n",
-        v->up);
+    if (vm_reports_captures(cx)) {
+        pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+        pcrec_sb_puts(c,
+            "/* Copy the run's slot values out into the caller's caps array. The\n"
+            " * whole-match pair is not written by the VM at all -- the entry knows\n"
+            " * where the attempt began and how long it ran. Group g lives in the\n"
+            " * slot PAIR (2g, 2g+1), which is why this indexes arithmetically. */\n");
+        pcrec_sb_cmt_close(c);
+        pcrec_sb_printf(c,
+            "static %svoid %s_report_captures(const %s_run_state *run, ptrdiff_t (*capture_spans)[2],\n"
+            "                        size_t match_start, ptrdiff_t match_length)\n"
+            "{\n"
+            "    int group;\n"
+            "%s"
+            "    capture_spans[0][1] = (ptrdiff_t)match_start + match_length;\n"
+            "    for (group = 1; group < %s_NCAPS; group++) {\n"
+            "        capture_spans[group][0] = run->slot_values[2 * group];\n"
+            "        capture_spans[group][1] = run->slot_values[2 * group + 1];\n"
+            "    }\n"
+            "}\n\n",
+            en->ai, v->p, v->p,
+            v->nkreset > 0
+              ? "    /* \\K: the reported start is where the winning path last\n"
+                "     * crossed a \\K (slot 0, trailed), NOT where matching began.\n"
+                "     * PCREC_UNSET means no \\K was crossed on this path. */\n"
+                "    capture_spans[0][0] = run->slot_values[0] != PCREC_UNSET ? run->slot_values[0]\n"
+                "                                         : (ptrdiff_t)match_start;\n"
+              : "    capture_spans[0][0] = (ptrdiff_t)match_start;\n",
+            v->up);
+    }
 
     /* ---- <prefix>_search (§2.6) ----------------------------------------
      *
@@ -15657,6 +15697,12 @@ void pcrec_emit_vm(Ctx *cx, Ast *root)
             .find = pcrec_iter_requested(cx) && pcrec_startpos_prologue_on(cx),
         };
         pcrec_entry_shape(cx, &sh);
+        /* A VM-free search's one-line body is always_inline on every rung,
+         * PLAIN included (`vm_emit_vm_free_search`), so its callers are the
+         * scan's (`callers`, src/gen/part_layout.c). */
+        if (pcrec_fit_split(&cx->job->fit))
+            cx->job->pl.owned_inline |=
+                PCREC_ENTRY_BIT(sh.find ? PCREC_ENTRY_FIND : PCREC_ENTRY_SEARCH_RUN);
     }
 
     pcrec_emit_prologue(cx, &g, v.ncaps, &pl.bufs, v.nlitrun > 0);

@@ -100,7 +100,8 @@ b|landmark-walk|admitted/emitted|(?:ab|cd)+@x
 u|landmark-walk|admitted/emitted|[a-zé]+@x
 u|landmark-walk|admitted/emitted|[^@ ]+@x
 b|unanchored|finisher-dfa|a+\Kb
-b|unanchored|finisher-dfa (a VM hybrid's prefilter)|([a-z]+)@x
+b|landmark-walk|admitted/emitted|([a-z]+)@x
+b|unanchored|finisher-dfa (a VM hybrid's prefilter)|([a-z]+?)([a-z]*)@x
 b|attempt|anchored scan (\G)|\Ga+b
 b|unanchored|g1/gstart (\G in a {0} body)|[a-z]+@x(?:\G){0}
 b|unanchored|g1/gstart (\G in a {0} body, the prefix head)|(?:\G){0}[a-z]+@x

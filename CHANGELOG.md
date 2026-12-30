@@ -29,7 +29,7 @@ scaffolding version, which changes far more often than a release does. See
   at a fixed distance from the match's start or end, as in
   `(\d{4})-(\d{2})`, `<prefix>_search` and the find-all iterator take the
   groups from the DFA's answer. The matches and groups are the same; such a
-  search never gives up, and the matcher is smaller.
+  search never gives up, and the compiled matcher is usually smaller.
   `<prefix>_match` and `<prefix>_match_caps` are unchanged.
   `-fno-vm-free-search` brings the old search back; it can be faster for a
   short pattern of single-character classes whose matches are rare. The new

@@ -259,7 +259,7 @@ pcrec --pattern-esc -o out.c --pattern '"a\tb\x41"'   # compiles a<TAB>bA
 <a id="s1-12"></a>
 ### 1.12 `--trace`
 
-<a id="s1-12-p1"></a>[1.12¶1] Emits an instrumented matcher that prints every resume-frame push and pop and every capture write to stderr as it runs. It is a generation axis: never the default, and the artifact says so.
+<a id="s1-12-p1"></a>[1.12¶1] Emits an instrumented matcher that prints every resume-frame push and pop and every capture write to stderr as it runs. It is a generation axis: never the default, and the artifact says so. Only the VM's program prints: a DFA artifact prints nothing, and neither does a search the DFA finishes (`<PREFIX>_VM_SEARCH "dfa"`, `match_api.md` §6.3.5¶9); add `-fno-vm-free-search` to trace the search of such a pattern.
 
 <a id="s1-13"></a>
 ### 1.13 `--engine=E`: `dfa`, `vm` or `auto` (default)
