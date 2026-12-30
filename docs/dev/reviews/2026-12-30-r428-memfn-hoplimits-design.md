@@ -451,3 +451,272 @@ data (ESH-R2: (a) DROPs; COORD-R2: gcc legs INCOMPLETE, or the restore claim fal
 - **ESH-R2:** limit (a) becomes the SHORTEST-WINDOW fact D251 names: the hop is declined at k <= 2. E_fail is REPORTED beside it, not deciding. Rev 3 shows every corpus site with k >= 3 that E_fail would have declined, and brings back any that loses, with numbers.
 - **COORD-R2:** the baseline is R-67 AS AMENDED (table walks keep today's text), built from R-67 U1's code, not the design prototype. Rev 3 rebases on that tip when it is handed back.
 - **ESH-R1, ESH-R4 and COORD-R1:** FIX-NOW as proposed.
+
+## ADDENDUM 2: RE-CHECK of rev 3 (46413a5c2), 2026-12-30
+
+# Review r428 addendum 2 (RE-CHECK 2): memfn-hoplimits-recheck2 (design mode). DRAFT with PROPOSED dispositions
+
+Coordinator: crit-memfn-hoplimits-recheck2 (opus), 2026-12-30, 15:02 to 15:45. One critic (opus) and one verifier
+(sonnet), as the launcher asked. File as a SECOND ADDENDUM to r428, not a new number. Critic text, `verify.md` and
+COMMON are in `review/` beside this draft.
+
+**Proposed verdict: FREEZE (a) after named fixes. All of them are text edits to r68time_rule.md (plus a one-line fix to
+the generator's self-exclusion). None needs new evidence, and the population (rows sha 7b4178bb...) does not move. Two
+of them change a clause (FREEZE-1 refill per stratum, FREEZE-5 the veto's `none` threshold). FREEZE-8 needs the
+manager's ruling before the freeze.** Mark E's 1.03 is sound; its stated reasons are not (FREEZE-4).
+
+## Subject
+
+- r68time_rule.md rev 3 (unit (a), the subject being frozen), hop_limits.md rev 3 (§2), r68floor_rule.md (DRAFT, out
+  of scope), commit 46413a5c2 = origin/lane/memfn-r68 (resolved with `git rev-parse`, as expected). Rev 2 (5a0fc91b8)
+  was reviewed by the first re-check; the diff is `R/subject/rev2_to_rev3.diff` (1,215 lines).
+- Baseline: R-67's timed code fefe435e8. The build lands on origin/main d00a26dea (unchanged at hand-back).
+  origin/lane/memfn-r67 is now 4c57fae73, which adds only a report and evidence (no `memfn/src`/`src` byte after
+  fefe435e8). origin/main changed `src/` since R-67's base a8c7020f0 (K283/K284: frame.c, dfa.c, nfa.c, dfamemo.c,
+  mark_finish.c, disjoint from R-67's files).
+- Rulings: decisions.md and plan.md were last moved at 2316609d8. Main's R-68 entries in requests.md (d00a26dea; "the
+  jump's limit after its re-check" = R-7's main half; "rev 3 read (cfca0b6ab) ... one mark before (a) freezes" = R-9)
+  quote the same words as the lane's rulings file.
+
+## FREEZE NOTES and FREEZE DRIFT
+
+- FREEZE NOTE: the kit manager's rulings R-7 (its kit half), R-8 and the r428 re-check's RULINGS are recorded only in
+  `worktrees/r68design/docs/dev/lanes/r68design_rulings.md`, a gitignored file in a worktree (last written 14:51) and on
+  lane/memfn-r64's review file. Main's halves (R-7's acceptance, R-9) do have a record in requests.md. The rule cites
+  "R-7", "R-8" and "R-9" by those ids. Once frozen, it will cite rulings whose only record is an untracked file.
+  PROPOSED: DOC. Commit the rulings file (or their text) with the freeze.
+- FREEZE DRIFT: none. origin/main, origin/lane/memfn-r68, decisions.md, plan.md, requests.md and the rulings file
+  were the same at setup and at hand-back.
+
+## Coordinator's re-run at the freeze (skill §3), under the Mac lock (15:16-15:38)
+
+- `make_pats.py`, `census3.py` and `replay3.py` were re-run on two builds: fefe435e8 itself, and fefe435e8 with
+  origin/main's five changed `src/` files (the tree the build would land on, R-67 merged). Both gave the same result:
+  PATS.tsv, census.txt, moved.tsv, sites.tsv, replay3.tsv and replay3_out.txt are all **IDENTICAL** to the committed
+  files. The census stands as stated: 59 sites / 30 patterns, 13 moved over 7 patterns, 10/8/2 of 13 not ruled out by
+  count, and the E_fail lists. main's K283/K284 move no D-hors site.
+- **`gen_pop3.py` re-run AS COMMITTED at the freeze does NOT reproduce the population** (COORD-1 below). It gives 96
+  different rows, 0 in common, and "dropped as seen 341" against 245. With the generator's self-exclusion widened to
+  the rebase lane's copy of its own output, it reproduces the pin exactly: rows sha256
+  7b4178bb69accbc48e09ffd7aba5780e4734bdfd5787b1b7b054f4dddc7e6738. This held even though lane/memfn-r67 and
+  origin/main had moved since the lane's run.
+- The committed population file hashes to a4c30fca... and its rows to 7b4178bb..., both EQUAL to the rule's pins.
+- **Unseen:** a coordinator census of the 96 rows against every blob of every ref (1,470 refs, 34,758 text blobs, any
+  path; raw, doubled-backslash and unicode-escaped forms; only the lane's own population files excluded) found **0 of
+  96** rows written anywhere. That covers R-67's fresh3.tsv at c36d60faf (checked directly too: 0 by field), job 588's
+  tables, rev 2's population, every review and every lane branch.
+- Re-derived from the rule's text (coordinator + critic + verifier): 64 M rows (16 a stratum; k = 2 throughout), 32 N
+  rows (16 short / 16 long, k 3 to 28). E_fail runs 1.028 to 1.823 with 37 of 64 below 1.4, and 36 rows read a context
+  byte. The first 48 walk kinds are table 24, B2 11, B4 10, B5 3, and the first 24 N rows have k 3 to 28. All as stated.
+  The stratum test (W iff M >= 0.5) holds on 64 of 64 rows. The only small difference is the median E_fail: 1.3385
+  (the mean of the two middle values) against the stated 1.333 (DOC, trivial).
+
+## Lenses as run
+
+| lens | model | question | why chosen | state |
+|---|---|---|---|---|
+| freeze | opus | Can the rule be carried out by a job from its TEXT alone to one unambiguous verdict line per compiler, and does that verdict mean what R-7/R-9 ask? Sub-part: re-do Settled item 6 (mark E's 1.03) and the < 8 INCOMPLETE clause | simulate (rule implemented from the text, driven on constructed outcomes) + measurement (the 1.03 arithmetic); the launcher's questions 4-6 | complete, 7 min, 11 findings |
+| coordinator | opus | evidence re-run, population re-derivation and unseen census, by-id status, D252, the fixed point | reading and census checks; the launcher named ONE critic | done inline, `.coord/` |
+| verifier | sonnet | FREEZE-1, -4, -5, -8 and COORD-1 | standard, one item per finding that changes the rule | complete, 1 min, 5 of 5 HOLD |
+
+## Findings (PROPOSED dispositions)
+
+### Changes a clause of the rule (no new evidence)
+
+- **FREEZE-1 (CONFIRMED; verifier V1 HOLDS) design. Refill is by global rank, not per stratum.** :39 says "The
+  JUDGED rows are the first 48 by `rank` left after the dry run's drops (12 a stratum before any drop)". Ranks are
+  round-robin over the four strata, so a dropped row is replaced by the next rank, which belongs to some other
+  stratum. With 7 bench drops in one stratum, that stratum falls to 6-7 judged rows (INCOMPLETE under mark E) while 2-3
+  of its own spares are never taken, and the other three strata grow to 13-14. This works against R-9's "each stratum
+  judged BY ITSELF" at ~12 rows. The dry run prints the drops, so the effect is seen, not silent. **FIX-NOW (rule
+  text + r68a_census.py):** "the first 12 by rank left IN EACH STRATUM (that stratum's spares only)". M's floor of 40 is
+  then four strata short by 8 at most.
+- **FREEZE-5 (CONFIRMED; V2 HOLDS: P(veto) = 0.50 at sigma 0.5 %, 0.47 at 2.5 %, true mean 1.00) design. The veto's
+  "mean `none` over 1.00" fires on noise.** :172-174 sets the veto at mean `none` over 1.00, while its own parenthesis
+  says "no gain is no veto". As written, a no-gain veto leg stops (a) about half the time. The cost is a spurious stop
+  sent to main, not a wrong LAND. But it is not the no-only veto r428 RULE-7 ruled (that ruling asked for "a stated
+  mean/cell limit"). **FIX-NOW:** "mean `none` over 1 + that leg's null on `none`" (or 1.03, mark B's number).
+
+### Needs the manager's ruling before the freeze
+
+- **FREEZE-8 (CONFIRMED; V3 HOLDS) design. Mark A pools the gain over strata where no gain is promised.** :150 (mark
+  A) requires mean `natural` at most 0.95 over all 48 rows, and :26 says "faster where the hop cannot pay". Suppose
+  W/tab is 0.97 and W/cmp 1.00, which hop_limits rev 3 section 2.3 expects (the hop may pay at common-test windows). Then the two R
+  strata must reach 0.916 for A to hold: at 0.92 the verdict is `DROP A` with nothing slower anywhere. Combined with
+  :165 ("a NEW rule on NEW rows"), such a DROP would retire a fact that showed no measured cost. Mark A is loopmend's,
+  and neither R-7 nor R-9 rules it. **PROPOSED: the manager rules one of three options:**
+  - (i) judge A over the R strata only (where the gain is promised);
+  - (ii) keep A as-is and say at :163 that `DROP A` means "gain under 5 %, no loss measured", and that a DROP A goes to
+    main as that, not as a measured loss (text-only);
+  - (iii) print A and let B-E decide.
+
+  The coordinator leans to (ii): it is text only and keeps loopmend's marks, and main reads the cells.
+
+### Text-only (the verdict cannot be computed unambiguously from the text until fixed)
+
+- **FREEZE-2 (CONFIRMED) doc. Are the census's drops refilled?** "After the drops" at :39, :132 and :154 has two
+  readings: the census reads the 48 already chosen with no refill, or census drops refill from spares like bench
+  drops. With 5-7 concentrated census drops the two readings give different verdict lines: a stratum of 7, INCOMPLETE;
+  or 9, judged. **FIX-NOW:** say which (with FREEZE-1: refill per stratum, or none), and that "the drops" means both
+  kinds.
+- **FREEZE-3 (CONFIRMED) doc.** The INCOMPLETE list (:132-135), the one the job's census will be built from, omits mark
+  E's "a stratum under 8 judged rows" (:154). ":154 (no line)" does not say whose line. **FIX-NOW:** add it to :132 and
+  say that the leg is INCOMPLETE and the compiler's line VOID.
+- **FREEZE-4 (CONFIRMED arithmetic; V4 HOLDS) doc. Settled item 6's reasons are wrong; 1.03 is sound.** Three errors
+  in :202:
+  - "one row at 1.15 ... so the mark reads two such rows": 2 rows at 1.15 among 12 give 1.0236 (passes), 3 give
+    1.0356. E reads THREE such rows, or two at the 8-row floor.
+  - "mark B's, over fewer cells (a text's 12 cells at 12 rows)": B's mean is over all 48 judged rows, one cell a row
+    (:143), so both marks average 48 cells. E's 48 cells are 12 rows x 4 correlated texts, so E is the noisier mark,
+    not B.
+  - "5 %/sqrt(48) = 0.7 %": the null is a 95th percentile, so sigma is about 5 %/1.96 = 2.55 % a cell, and the
+    effective n is the rows, 12. That gives 0.74 % (0.90 % at 8 rows): the same 0.7 % by cancelling errors. 1.03 is then
+    4.1 sigma at 12 rows and 3.3 sigma at the floor at the worst admissible null, and about 13 sigma at loopmend's
+    measured < 1.6 %.
+
+  So **no other number is proposed** (R-9's invitation declined, with these reasons). What the mean does not see, by
+  R-9's own choice: 4 of 12 rows at 1.09 pass every mark, and mark C covers rows over 1.10. **FIX-NOW (text):** replace
+  :202's middle with these numbers.
+- **FREEZE-6 (CONFIRMED) doc. The verdict grammar has no token for four outcomes the rule names.** :164's grammar,
+  `VERDICT a <compiler> LAND | DROP <marks> | VOID <why>`, cannot print:
+  - a veto standing (:171-174);
+  - a veto leg unread (:139);
+  - RED (:136);
+  - the N census failure (:65-66).
+
+  So a compiler's line can read LAND while (a) cannot land. Also, ":171 the same programs and marks" for the Mac
+  conflicts with the veto's own four tests. **FIX-NOW:** add `VETO <leg> <cause>` / `UNREAD <leg>` tokens and a
+  closing `VERDICT a FACT LAND | STOP <why>` line; RED and the census failure print `VOID RED` / `VOID census <row>`;
+  write "judged by the veto's tests".
+- **FREEZE-7 (CONFIRMED) doc. A VOID text beside a measured loss.** :127-131 has three clauses: "no mark reading that
+  text is read"; "a band-leg with a VOID text is VOID"; "a mark that fails in a cell whose null holds is a measured
+  loss". Together they give VOID or DROP for the same outcome (drive case 7). **FIX-NOW:** one order. For example, a
+  mark failing only on held texts is a DROP; otherwise a VOID text makes the band-leg VOID.
+- **FREEZE-9 (CONFIRMED) doc.** Mark D's allowance base names dense/near/freq/short, but "worst made cell" and "none
+  over 1.50" can read `none` and `late` as well. **FIX-NOW:** name the four (none and late: mark B only) or the six.
+- **FREEZE-10 (CONFIRMED) doc. R-7 condition (1)'s COUNT is never printed by the rule.** hop_limits rev 3 section 2.3 has the
+  static count (10/8/2 of 13). **FIX-NOW:** one printed line beside each verdict: "hop wins (W/H > 1 + null on any
+  text): n of 48 M rows, n of 13 corpus sites".
+- **FREEZE-11 (CONFIRMED) doc.** The null's 95th percentile (:106) names no method, and at 40-48 rows nearest-rank and
+  interpolation differ near the 5 % VOID limit. **FIX-NOW:** name it (nearest-rank, ceil(0.95 n)-th), and "as a ratio"
+  = exp(q) - 1.
+
+### Coordinator's
+
+- **COORD-1 (CONFIRMED by re-run; V5 HOLDS) evidence/doc. The committed generator is not reproducible at the freeze.**
+  `earlier3.py`'s `SELF` (:29) and `earlier.py`'s `SELF` (:22/:63) exclude only `r68rev3_evidence/`'s own outputs.
+  The rebase lane committed a byte-equal copy of the rows as
+  `r68rebase_evidence/r68a_pop_fefe435e8.tsv`, so a re-run at the freeze takes all 96 frozen rows as SEEN and writes a
+  disjoint population. The pin is unaffected: the job checks the sha and never regenerates. But the rule's "Written by
+  `gen_pop3.py` ... re-derived at it: byte-identical" (:33) does not hold for anyone re-running at the freeze. Patched
+  run: `.coord/patched/` (one line each in the two files) reproduces 7b4178bb.... **FIX-NOW (evidence + text):** widen
+  `SELF` to every committed copy of the population (or exclude by content: any file whose rows equal the output), and
+  record the exact re-run command and its refs.
+- **COORD-2 (CONFIRMED by reading) doc. The Mac veto leg has no figure.** :104 defines the figure as "cycles a byte
+  ... x86 perf counters", and the INCOMPLETE clause's multiplexing test (:134) is perf's too. loopmend's rule, the
+  model, says "cycles (this box) or ns (the Mac)". By :139 an unreadable veto leg means "(a) cannot land until it is
+  read", so an undefined Mac figure could block the landing outright. **FIX-NOW (text):** "ns a byte on the Mac
+  (loopmend's)", and the multiplexing clause on x86 only.
+- **COORD-3 (by reading) doc. The corpus report names "three assertion-bounded patterns" but lists two** (:122:
+  `\b(\w\w)\b`, `\b\w*?\B\w`; `\w\B\w` is missing). It also does not say the 13 sites are timed as 7 `--no-captures`
+  patterns (an M row's build). **FIX-NOW (text).**
+- **COORD-4 (by reading, counts above) design, NOTED.** R-9's reason (requests.md) is that "the hop may win at 10 of
+  the 13 corpus sites, all common-test windows". Those 8 common-test movers walk B2 (e.g. `..`: `<= 9 || >= 11`).
+  The judged W/cmp stratum is 7 B4, 3 B5 and 2 B2, with no B1 or B3 walk in M. So a `DROP E[W/cmp]` would mostly read
+  4-5-compare walks, which the corpus movers do not have and which unit (b) addresses (ESH-R4's direction: toward
+  DROP, never toward a slower LAND). Not a soundness hole. **PROPOSED: NOTED + DOC:** the report prints W/cmp's mark E
+  over its B2 rows beside the judged one (printed, not judged), as :81-82 already does for "not B3 to B5".
+- **COORD-5 (by reading) maintenance, NOTED.** `earlier3.py` reads the refs `origin/main` and `lane/memfn-r67` by
+  NAME (:28, :81). Both had moved by the freeze (the rows were unaffected, see above). Skill §3: models pin commits.
+  **DOC:** pin both commits in the script or record them with the run.
+
+## Held (the launcher's checks)
+
+- **D252: HELD.** In the rule, compilers appear only as legs (:27, :88-89 the fixed point's gcc leg, :103, :138,
+  :161-174). No mark, VOID or INCOMPLETE clause and no table carries a compiler or one value per compiler, and
+  HORS_WIN_MIN is one number (hop_limits rev 3 section 2.6-2.7).
+- **The fixed point: HELD.** 0.40 is twice main's 0.201 (4,130/20,517). It sits below cause 7's one-step state, 0.60
+  (12,338/20,518), and the dense reading, 0.85. So it separates the cure from the rig failing to reproduce it. A
+  harness build whose groups path did not take D-hors would read about 1.0 and VOID, which is the rig check working.
+  The check is one-sided (a W/H far below 0.20 is not voided) and runs on the gcc -O2 leg only. Both are deliberate:
+  main's reading is gcc. Critic drill: 0.39 read, 0.40 read, 0.41 VOID.
+- **INCOMPLETE (< 8) cannot hide a losing stratum: HELD.** INCOMPLETE makes the leg VOID (:132), a VOID deciding leg
+  makes the line VOID (:138), and any VOID stops (a) (:167). Drops are fixed before any cycle is read, so no outcome can
+  push a losing stratum under 8. The only defect is that the clause is missing from the list (FREEZE-3).
+- **Mark E 1.03: SOUND** (FREEZE-4's arithmetic).
+- R-7 condition (2): mark D is judged on the k = 2 movers (:153, :201), and the k >= 3 sites are the N null, whose
+  differing texts fail the census (:63-66). HELD. R-9's three parts (mark E naming the stratum at :154/:164, the corpus
+  report at :119-123, "a NEW rule on NEW rows" at :165) are present. HELD.
+
+## RE-CHECK: r428 and its first addendum, by id
+
+| id | status | rev 3 line / why |
+|---|---|---|
+| ESH-1 | ANSWERED | every k >= 3 window keeps the jump by the fact (hop_limits rev 3 section 2.1, census: 0 k >= 3 site moves) |
+| ESH-2 | ANSWERED | superseded by R-7's length fact; E_fail reported (§2.4) |
+| ESH-3 | ANSWERED | per-compiler counts (§2.3 table, 10/8/2 of 13) |
+| ESH-4 | ANSWERED | rule :166-170 (one fact, lines that differ go to main); grammar residue FREEZE-6 |
+| ESH-5 | ANSWERED | §2.6 "No price, no density", [MEMFN-HOPPRICE] |
+| ESH-6 | ANSWERED | goals §1 2 and 4 |
+| FLOOR-1 / RULE-3, FLOOR-2, -3, -5, -6, -7 | unit (b), out of scope | carried to r68floor_rule.md (DRAFT) and §3.7; not re-checked |
+| FLOOR-4 | ANSWERED for (a) | R-7 SPLIT: (a)'s build holds no (b) (rule :77-82) |
+| RULE-1 | ANSWERED | widened census, 0 of 96 in any ref (coordinator); reproducibility COORD-1 |
+| RULE-2 | ANSWERED | rule :14-21 |
+| RULE-5 | PARTLY | units and stops defined (:103, :125-139), but census refill, the stratum floor and VOID vs DROP order are open (FREEZE-2, -3, -7) |
+| RULE-6 | ANSWERED | definitions :143-146; mark D's base residue FREEZE-9 |
+| RULE-7 | PARTLY | -O3 a no-only veto with limits (:171-174), but its `none` limit fires on noise (FREEZE-5); the Mac leg has no figure (COORD-2) |
+| RULE-8 | (b), noted to r429 | |
+| RULE-9 | PARTLY | spares and bench drops by search text (:39, :60-61); refill is global (FREEZE-1) |
+| RULE-10 | ANSWERED | :111-116 |
+| RULE-11 | ANSWERED | one value (k <= 2) |
+| RULE-12 | ANSWERED (noted) | Settled list :193-203 |
+| COORD-1 (r428) | ANSWERED | :175-178, hop_limits rev 3 section 2.8 U2a |
+| COORD-2 (r428) | ANSWERED | §2.2 names make_pats.py; baseline.txt; rebase commands.txt |
+| ESH-R1 | ANSWERED | §2.5, replay3 (re-run IDENTICAL) |
+| ESH-R2 | ANSWERED | R-7's fact (§2.1) |
+| ESH-R3 | ANSWERED | the k = 2 windows are declined (§2.3) |
+| ESH-R4 | ANSWERED | rule :77-82 (direction stated, printed split) |
+| COORD-R1 | ANSWERED | earlier3.py widened; 0 of 96 in any ref; see COORD-1 / COORD-5 here |
+| COORD-R2 | ANSWERED | baseline fefe435e8, built; census identical on it and on the merged tree |
+| FLOOR-R1 | ANSWERED | (b) at 3-5, R-9 |
+| FLOOR-R2, FLOOR-R3 | (b), open | §3.7 items 4, 5 |
+| DRIFT-1 | ANSWERED | §5 |
+
+Count for (a): 0 NOT, 3 PARTLY (RULE-5, RULE-7, RULE-9), and every other (a)-scope item ANSWERED. The (b) items are
+carried to (b)'s DRAFT.
+
+## PROBED-AND-HELD (union)
+
+- The critic's own implementation of the rule (`freeze/rule.py`, `drive.py`) ran 36 constructed outcomes: 23 verdict
+  runs and 13 selection drills. They covered:
+  - the predicted outcome, LAND;
+  - a stratum at 1.029 / 1.031, LAND / `DROP E[W/cmp]`;
+  - concentrated vs spread losers;
+  - per-leg census differences (gcc DROP, clang LAND, stops);
+  - the N census failure;
+  - the fixed point at 0.39 / 0.40 / 0.41;
+  - a veto on one compiler;
+  - a noise-only run (B-E silent).
+- The verifier checked five items independently with its own scripts (10,000-draw veto simulation).
+- The coordinator re-ran the evidence on two builds (6 outputs identical each), the population twice (as committed,
+  and with the self-exclusion fixed), the all-refs census (0/96), the population statistics, D252 by grep, and one
+  probe each of the walks of `..` and `[^abc]{2,4}?` (B2).
+
+## Lessons for the guide
+
+- An evidence generator that excludes its "own output" by PATH stops reproducing the moment a later lane commits a
+  copy of that output elsewhere (here, the rebase lane's evidence of its own re-run). Exclude by content, or list every
+  copy. A re-run at the freeze is what finds this; a re-run at the lane's own commit cannot (COORD-1).
+- A selection that refills by a GLOBAL round-robin rank does not keep the strata a per-stratum mark needs. When a mark
+  is added per stratum, re-read the selection sentence for per-stratum refill (FREEZE-1).
+- A no-only veto at "over 1.00" is a coin flip at no effect. Every veto threshold needs a null margin (FREEZE-5).
+- The Mac file lock is released by writing a "released" line, not by deleting the file, so a coordinator waiting on
+  the file's ABSENCE waits forever. Wait on the owner line instead (process note).
+
+### RULINGS on re-check 2 (kit manager)
+- **Verdict:** FREEZE (a) after the named text fixes. The population does not move.
+- **FREEZE-8:** option (ii). Mark A stays as is, and the rule says that `DROP A` means "a gain under 5 percent, no loss measured". It goes to main AS THAT, never as a measured loss, and it does NOT trigger the "new rule on new rows" clause (that clause is for a losing stratum, mark E).
+- **FREEZE-5:** the veto fires at mean `none` over 1.03 (mark B's number). One number, the same as mark E's.
+- **FREEZE-1:** FIX-NOW: refill is per stratum, from that stratum's spares only.
+- **COORD-1:** FIX-NOW: gen_pop3 reproduces at the freeze (its SELF includes the rebase copy of the rows), and is checked to give 7b4178bb.
+- **FREEZE-2, 3, 4, 6, 7, 9, 10, 11 and COORD-2, 3:** FIX-NOW as proposed.
