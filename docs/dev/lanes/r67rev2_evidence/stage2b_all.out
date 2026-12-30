@@ -1,0 +1,17 @@
+rows 606 | not rewritten 241 {'identical': 241} | compared 365
+tok_arm {'eq': 365}
+tok_x86 {'eq': 365}
+tok_gcc {'diff': 365}
+mc_arm2 {'eq': 365}
+mc_arm3 {'eq': 365}
+mc_x862 {'eq': 365}
+mc_x863 {'eq': 365}
+mc_gcc2 {'moved': 365}
+mc_gcc3 {'moved': 365}
+answers equal (5 arms x 6 guard modes) 365 of 365
+forced arms took the other loop {(True, True): 365}
+warnings R {} warnings D {}
+planted subjects: generated at 213 rows; matches a row (gccD, end mode): 0 at 0 rows []
+plant p92: rows 365 caught 365 (by mode: {'end': 365, 'poison 65': 13, 'poison 97': 20, 'poison 0': 1, 'poison 255': 2, 'start': 1}); NOT caught at []
+plant p93: rows 9 caught 9 (by mode: {'end': 9, 'poison 0': 9, 'poison 255': 9, 'poison 65': 9, 'poison 97': 9, 'start': 9}); NOT caught at []
+plant p94: rows 91 caught 90 (by mode: {'end': 90, 'poison 0': 90, 'poison 255': 90, 'poison 65': 90, 'poison 97': 90, 'start': 90}); NOT caught at ['c0312']

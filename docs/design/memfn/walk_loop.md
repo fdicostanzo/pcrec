@@ -230,7 +230,7 @@ Counted over u2time's population (606 rows, main 129b49c1d's code = a8c7020f0's,
 | B-memchr, B-pair, B-fn (fused), E-stmt walks (`pf_walk`) | | not covered | no byte loop of this shape; E-stmt is R-67's NOT ASKED |
 | bound `C <= N` (no core offset >= 0) | 0 | today's | no population; declined by the predicate, counted by the census |
 
-**Static count, the whole row (`fold_all.out`, gcc-16 arm64, every rewritten row):** «FOLD».
+**Static count, the whole row (`fold_all.out`, gcc-16 arm64, every rewritten row):** 0 rows flagged at gcc-16 -O2 and at -O3, and 0 on the clang x86 proxy, over all 365 (274 chain, 91 bit test); today's text flags 1 / 0 / 2 rows there. Every covered site is one taken jump a byte statically on arm64..
 
 ## 4. How it composes with the walk macro and with U3 (R-67 item 2; r425 LOOP-4, LOOP-9)
 
@@ -312,7 +312,11 @@ Counted over u2time's population (606 rows, main 129b49c1d's code = a8c7020f0's,
   before the census, `--floor` checked against that count, u2p_census's rule). Cells: (box, compiler, level), each
   judged alone.
 - **Prototype, the WHOLE population (`stage2b_all.out`, the r425 job re-run in full under the Mac suite lock):**
-  «CENSUS».
+  606 rows; the 241 not rewritten (207 table, 33 five, n0528) byte-identical
+  to the default, 241 of 241; the 365 compared: clang tokens equal 365 of 365 on arm64 and on x86; clang machine code
+  equal 365 of 365 in each of the four cells (arm64 and x86, -O2 and -O3); gcc-16 tokens differ 365 of 365 and machine
+  code moved 365 of 365 at -O2 and at -O3 (`movers.tsv`: 274 chain, 91 bit test); gcc-16 `-Wall -Wextra -Wshadow`: 0
+  warnings over both texts. 0 ATTN rows. The round's 61-row sample (rev 1) is superseded by this whole run..
 
 ## 6. Answers (R-67 item 5; r425 LOOP-1, LOOP-8, LOOP-11)
 
@@ -334,7 +338,12 @@ Counted over u2time's population (606 rows, main 129b49c1d's code = a8c7020f0's,
   made ones and PLANTED ones: matches generated from the pattern and near misses (one byte changed), each at offset 0,
   in the middle and flush at N. **Floor:** today's arm finds at least one match a row; a row under it is a STOP (K35),
   never a pass. All five arms are compared with today's under gcc at every mode.
-- **Prototype (`stage2b_all.out`):** «ANSWERS».
+- **Prototype (`stage2b_all.out`):** 365 of 365 rows, all five arms equal at all six guard modes
+  (end, start, poison 0/65/97/255); both forced arms took the other loop at 365 of 365. Planted subjects: matches made
+  by the sre walk at 213 rows, UTF-8 plants at 40 `-e utf8` rows, the made subjects alone at 112 (a PCRE-only
+  construct); the floor holds at every row (least 4 matches a row, median 7,740). The first run held 6 rows under the
+  floor (`-e utf8` `\p{Block=..}` and `[\400-\777]`: sre cannot read them; `stage2b_all_run1.out`), a vacuous witness
+  r425 LOOP-8's lesson names; the UTF-8 plants were added and the job re-run whole..
 
 ## 7. Size (R-67 item 6; D240 add. 2; r425 LOOP-2)
 
@@ -420,7 +429,7 @@ R-67's done-when; rev 1's `cover_cells.txt` stays as the record of why `\b(\w\w)
   line; `registry.md` §6, the `walk-loop` row (caller-facing) and the `memfn` section's floor; §2.43¶3c's list of
   scalar rows. No match_api.md or limits.md change (limits.md §8.4¶4a is general already).
 - **Sabotage, from main's ids S5990-S5999** (the rev 2 table; the answer nets are the census's guard-page leg, whose
-  catch on the prototype is in «PLANTS»):
+  catch on the prototype is in §6 and `stage2b_all.out`: S5992's plant caught at 365 of 365 rows (all by the `end` mode), S5993's at 9 of 9 d != 0 rows, S5994's at 91 of 91 (90 in the whole run plus `c0312` after the plant was aimed at a member's bit, `p94_c0312.out`)):
 
 | id | plant | net (and why only it) |
 |---|---|---|
@@ -534,7 +543,7 @@ Rev 2's, re-run in full (`docs/dev/lanes/r67rev2_evidence/`; the scripts are thr
 main's own default artifacts at a8c7020f0's pcrec): `census2.py` (stage 1: classify, write the rev 2 text at the
 covered sites; `stage1_rev2.out`), `stage2b.py` (the full census: nulls, tokens, machine code -O2/-O3 arm64 and x86,
 gcc-16 movers, warnings, five answer arms on `gdriver.c` with planted subjects, the plants; `stage2b_all.out`,
-`movers.tsv`), `fold2.py` (the static fold scan; `fold0.out` the chain everywhere, `fold0bit.out` the bit test,
+`movers.tsv`; the first whole run `stage2b_all_run1.out`, which held 6 rows under the match floor; `p94_c0312.out`), `fold2.py` (the static fold scan; `fold0.out` the chain everywhere, `fold0bit.out` the bit test,
 `fold_all.out` rev 2's text, `fold_d.out` the d != 0 rows rev 1 against rev 2), `u3place.py` (§4's clause and controls
 on U3's real text; `u3place.out`), `cover.out` (§8.2), `fulljob.sh` (the r425 round's job, pointed here). Rev 1's
 evidence stays in `docs/dev/lanes/r67design_evidence/`.

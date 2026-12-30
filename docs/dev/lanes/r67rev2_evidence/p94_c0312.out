@@ -1,0 +1,17 @@
+rows 1 | not rewritten 0 {} | compared 1
+tok_arm {'eq': 1}
+tok_x86 {'eq': 1}
+tok_gcc {'diff': 1}
+mc_arm2 {'eq': 1}
+mc_arm3 {'eq': 1}
+mc_x862 {'eq': 1}
+mc_x863 {'eq': 1}
+mc_gcc2 {'moved': 1}
+mc_gcc3 {'moved': 1}
+answers equal (5 arms x 6 guard modes) 1 of 1
+forced arms took the other loop {(True, True): 1}
+warnings R {} warnings D {}
+planted subjects: generated at 1 rows; matches a row (gccD, end mode): 0 at 0 rows []
+plant p92: rows 1 caught 1 (by mode: {'end': 1}); NOT caught at []
+plant p93: rows 0 caught 0 (by mode: {}); NOT caught at []
+plant p94: rows 1 caught 1 (by mode: {'end': 1, 'poison 0': 1, 'poison 255': 1, 'poison 65': 1, 'poison 97': 1, 'start': 1}); NOT caught at []
