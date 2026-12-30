@@ -59,7 +59,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     status (2026-12-26): cause proven by lane findwhy (gcc joins the two `c++`: 3 cycles a byte against 1; clang does not); 27 slow patterns; the rule over 2 compares FAILED that night; nothing built
     trigger: MET 2026-12-29: the function's numbers do not repair these patterns on every text; decided with [WALK-GAIN], his word
     refs: docs/dev/lanes/findwhy_report.md section 1; `(?m).$` is the counter-case, where the joined form is 1.4 times faster
-    KNOWN (2026-12-29, lane loopwhy; hints until its job is read): one cause with [WALK-GAIN], the jumps a byte costs; no rule picks between today's text and the function; one loop with a hint is the third form (`\b(\d{4})\b`, no match, 3.01 to 1.01 cycles a byte).
+    KNOWN (2026-12-29, lane loopwhy; hints until its job is read): one cause with [WALK-GAIN], the jumps a byte costs; no rule picks between today's text and the function; one loop with a hint is the third form (`\b(\d{4})\b`, no match, 3.01 to 1.01 cycles a byte). KEPT whatever the verdict (owner, 2026-12-29): memfn/docs/ideas.md, last entry; built only if it replaces the old loop, not beside it.
     LATER (owner, 2026-12-29: "Forget or file the unrolling if it's a distraction"): the search unrolled 8 times takes 0.76 where the single loop takes 1.01, and more on near misses; not before the single loop.
   - [TABLE-FLOOR] STATE:not-started — when may a byte test read a table: below six compares, and beyond the byte loop
     filed: 2026-12-27 owner ("we should examine when we can use the table again as a plan item", D242)
