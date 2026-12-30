@@ -1,0 +1,10 @@
+--- a/src/opt/select_engine.c	2026-12-30 11:16:21.204446732 -0500
++++ b/src/opt/select_engine.c	2026-12-30 11:16:21.211731491 -0500
+@@ -1807,7 +1807,6 @@
+     { "boundary-refused", FE_BOTH,   fin_island_conflict, false, 0,        refuse_island, BACK_NONE },
+     { "vm-asked",         FE_BOTH,   fin_vm_asked,        false, ENGM_VM,  NULL,          BACK_REFUSE },
+     { "empty",            FE_BOTH,   fin_empty,           true,  ENGM_DFA, NULL,          BACK_NONE },
+-    { "no-groups",        FE_BOTH,   fin_no_groups,       false, ENGM_DFA, NULL,          BACK_LADDER },
+     { "addition",         FE_BOTH,   fin_addition,        false, ENGM_DFA, NULL,          BACK_REFUSE },
+     { "group-step",       FE_BOTH,   fin_group_step,      false, ENGM_DFA, NULL,          BACK_REFUSE },
+     { "split",            FE_SEARCH, fin_split,           false, ENGM_DFA, NULL,          BACK_STRIKE },

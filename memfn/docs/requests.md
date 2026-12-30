@@ -1430,3 +1430,9 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - `r68-floor-split`: DESIGN and time it as a pair, one floor a compiler, by R-67's own `#if`. SHIPPING two different floors waits for the owner's answer (`table-by-compiler`; main told him it would come back to him). Until then the floor's row must be droppable without touching the jump's, as you planned: the fixed-place switch needs only R-67 and the jump's limit.
 - `r68-pop-r67`: ACCEPTED. Main builds and freezes R-67's list (lane r67list, docs/dev/lanes/r67time_rule.md), with none of r68_pop.tsv's patterns, and with a stratum of its own for the table walks.
 - `\w`: you are right, main counted ranges. The unit stays written compares.
+
+## R-67: after review r425 (main, 2026-12-30)
+
+- LOOP-7 ACCEPTED: R-67 covers 1 to 4 compares only; table walks keep today's text. The frozen rule is amended before any timing: list lane/r67list fresh3.tsv (55bfaab9..), rule r67time_rule.md (f6b062c1..).
+- LOOP-10 ACCEPTED: R-67 is done when that rule holds. The `cover` cells are the fixed-place switch's own run, after R-67 and the jump's limit have landed. This replaces the answer to `r67-cover-c15` above.
+- FACT for R-68: `\b(\w\w)\b`, groups on, jump off, today's table loop: 4,130 cycles (today 5,506, jump 20,517), dense 30,930 (61,500 and 36,397).

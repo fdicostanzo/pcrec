@@ -1,0 +1,85 @@
+diff -ru a/src/opt/select_engine.c b/src/opt/select_engine.c
+--- a/src/opt/select_engine.c	2026-12-30 10:33:40.477795580 -0500
++++ b/src/opt/select_engine.c	2026-12-30 10:33:40.477901390 -0500
+@@ -605,31 +605,44 @@
+  * engine), a VM-only need from another row (captures, a VM-only construct),
+  * or `--engine=vm`. Each refusal names the reason and the way out, `(?aW)`
+  * (the ASCII word set is byte-expressible); returns where the DFA can run. */
+-static void island_refuse(Ctx *cx, const RowAnswer *iv, unsigned mask,
+-                          unsigned char caps_verdict,
+-                          const char *why, size_t why_pos,
+-                          const char *node_why, size_t node_why_pos)
+-{
+-    if (!(iv->mask & ENGM_DFA))
+-        pcrec_ctx_fail(cx, iv->pos, "%s is not supported yet; restrict the word "
+-                       "set with (?aW)", iv->why);
+-    if (!(mask & ENGM_DFA)) {
+-        if (!node_why && pcrec_capv_tracked(caps_verdict))
+-            pcrec_ctx_fail(cx, iv->pos,
+-                     "%s needs the character-stepped DFA, which reports a "
+-                     "group only at a fixed place; pass --no-captures, or "
+-                     "restrict the word set with (?aW)", iv->why);
+-        pcrec_ctx_fail(cx, iv->pos,
+-                 "%s needs the character-stepped DFA, and %s needs the VM "
+-                 "engine, which cannot read that word set yet; restrict the "
+-                 "word set with (?aW)", iv->why,
+-                 why_text(cx, node_why ? node_why : why ? why : "this pattern",
+-                          node_why ? node_why_pos : why_pos));
+-    }
+-    if (cx->opt->engine == PCREC_ENGINE_VM)
+-        pcrec_ctx_fail(cx, iv->pos, "%s needs the character-stepped DFA, which "
+-                       "--engine=vm excludes: the VM cannot read that word set "
+-                       "yet; restrict the word set with (?aW)", iv->why);
++typedef struct {
++    Ctx             *cx;
++    const EngineFit *fit;
++    const RowAnswer *iv;
++    unsigned         mask;
++    const char      *why, *node_why;
++    size_t           why_pos, node_why_pos;
++} FinAsk;
++typedef struct {
++    const char *name;
++    bool      (*when)(const FinAsk *q);
++    const char *tail;
++} IslandRefusal;
++static bool ir_no_engine(const FinAsk *q) { return !(q->iv->mask & ENGM_DFA); }
++static bool ir_groups(const FinAsk *q)
++{
++    return !(q->mask & ENGM_DFA) && !q->node_why && pcrec_capv_tracked(q->fit->caps_verdict);
++}
++static bool ir_needs_vm(const FinAsk *q) { return !(q->mask & ENGM_DFA); }
++static bool ir_vm_asked(const FinAsk *q) { return q->cx->opt->engine == PCREC_ENGINE_VM; }
++static const IslandRefusal island_refusals[] = {
++    { "no-engine", ir_no_engine, " is not supported yet; restrict the word set with (?aW)" },
++    { "groups", ir_groups, " needs the character-stepped DFA, which reports a "
++      "group only at a fixed place; pass --no-captures, or restrict the word set with (?aW)" },
++    { "needs-vm", ir_needs_vm, " needs the character-stepped DFA, and %s needs the VM "
++      "engine, which cannot read that word set yet; restrict the word set with (?aW)" },
++    { "vm-asked", ir_vm_asked, " needs the character-stepped DFA, which "
++      "--engine=vm excludes: the VM cannot read that word set yet; restrict the word set with (?aW)" },
++};
++static void refuse_island(const FinAsk *q)
++{
++    const IslandRefusal *r = PCREC_FIRST_ROW_OR_NONE(island_refusals, t, t->when(q));
++    if (!r) return;
++    const char *need = strstr(r->tail, "%s")
++        ? why_text(q->cx, q->node_why ? q->node_why : q->why ? q->why : "this pattern",
++                   q->node_why ? q->node_why_pos : q->why_pos) : "";
++    pcrec_ctx_fail(q->cx, q->iv->pos, "%s%s", q->iv->why,
++                   pcrec_sb_fragf(&q->cx->arena, r->tail, need));
+ }
+ 
+ /* [CHECKERS] U7b WHAT AN `&` PROGRAM CANNOT HAVE BESIDE IT OR INSIDE IT,
+@@ -1859,7 +1872,10 @@
+ 
+     if (cx->span) span_refuse(cx, root, caps_verdict);
+     cx->island_route = iv.mask != (ENGM_DFA | ENGM_VM);
+-    if (cx->island_route) island_refuse(cx, &iv, mask, caps_verdict, why, why_pos, node_why, node_why_pos);
++    fit.caps_verdict = caps_verdict;
++    if (cx->island_route)
++        refuse_island(&(const FinAsk){ .cx = cx, .fit = &fit, .iv = &iv, .mask = mask, .why = why,
++                      .node_why = node_why, .why_pos = why_pos, .node_why_pos = node_why_pos });
+     if (mask == 0)
+         pcrec_ctx_fail(cx, why_pos, "internal error: no engine can compile this pattern");
+ 

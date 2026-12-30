@@ -77,6 +77,7 @@ Machines:
 - **SIM-45** A rule KEYED BY NODE (a branch choice, a width group): drill it under an EXACT repeat (each copy chooses on its own) and at a MERGED description position (same-width branches sharing a byte position).
 - **SIM-46** Each row of a choice table: craft a subject on which the OLD choice ended the search early, and count loads at n, 2n, 4n under the new one; a census over the corpus sizes a population and clears no row of growth.
 - **SIM-47** "The engine did not change" is not "the matcher did not change": an engine census compares the prefilter and selection stamps too (r321 F7, F8).
+- **SIM-48** A design that promises "the next X is a row": one critic ADDS that row in a borrowed tree, runs a pattern that takes it, and lists every other edit it needed.
 
 ## census (grammar)
 
