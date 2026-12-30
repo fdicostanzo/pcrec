@@ -37,6 +37,7 @@ POSITIONS = (("-2", "min-size"), ("-1", "size"), ("0", "balanced"), ("1", "speed
 U = ["-e", "utf8"]
 WORDS = r"(?:\p{L}{1,50} ){3}"
 MIN, BAL, MAX = "-2", "0", "2"
+CAPITALS = r"\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}"
 
 
 def letters(n):
@@ -56,6 +57,8 @@ RETURN = [(WORDS, U, MIN, (MIN,)), (WORDS, U + ["--unroll=8"], MIN, (MIN,)), (WO
           # the first run ends in the one attempt more that asks whether --unroll=1 helps
           (r"(\p{L}{1,2000}) \p{Lu}", U + ["-fno-size-term"], MIN, (MIN,)),
           (letters(72), U, BAL, (BAL, "1")), (letters(86), U, BAL, (BAL, "1")), (steps(47), U, MAX, (MAX,)),
+          # K278: refused at every position with the prefilter a DFA overflow left; without it, only these positions fit
+          (CAPITALS + "(?!" + letters(72) + ")", U, BAL, (BAL, "1")),
           # the entry that takes the callout declarations
           ("(?C1)" + letters(76), U + ["--callout", "1:once"], BAL, (BAL, "1"))]
 # refused at every position, with other figures at min-size than at the others
@@ -77,7 +80,13 @@ STAMP_BAND = 10             # `min-size`'s RX_UNROLL_K_WHY can read `capacity-de
 NOT_LESS = (("size", "min-size"), ("speed", "balanced"))
 RXT = "target w = words\n\npattern %s\nname words\nencoding utf8\nfeatures unicode-props\n" % WORDS
 STAMPS = re.compile(rb'#define RX_(?:_[A-Z0-9]+_)?(TUNE|ENGINE_SEL) "([^"]*)"\n')
+QUOTED = re.compile(rb'(VM_PREFILTER_WHY "size cap retry, hybrid )\d+')   # a refused attempt's size, stamps included (tuning.md §5.5¶2)
 npass = nfail = 0
+
+
+def text_of(artifact):
+    """The artifact without what may differ between two positions that ship the same one."""
+    return QUOTED.sub(rb"\1N", STAMPS.sub(b"", artifact))
 
 
 def say(good, text):
@@ -146,7 +155,7 @@ def returned(pool):
                 bad.append("%s fits by itself: re-aim this row" % tok)
             elif len(told) != 1 or "--tune=%s; built at --tune=%s instead" % (tok, TOKEN[at]) not in told[0]:
                 bad.append("%s does not say once that it was built at %s: %s" % (tok, TOKEN[at], told))
-            elif art_at is not None and STAMPS.sub(b"", art) != STAMPS.sub(b"", art_at):
+            elif art_at is not None and text_of(art) != text_of(art_at):
                 bad.append("%s ships other bytes than %s" % (tok, TOKEN[at]))
             elif STAMPS.findall(art) != [(b"TUNE", tok.encode()), (b"ENGINE_SEL", b"size-cap-retry")]:
                 bad.append("%s stamps %s" % (tok, STAMPS.findall(art)))

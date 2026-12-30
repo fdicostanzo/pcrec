@@ -243,7 +243,9 @@ fi
 # A pattern refused for its emitted bytes is run again at `min-size`, then at
 # `max-speed` (docs/spec/tuning.md §5.5¶2): the three runs' rows are listed,
 # each run ending in its `refuse@size`. One that no byte limit refused
-# (seq-nodes, past the VM's node limit) has one run.
+# (seq-nodes, past the VM's node limit) has one run. After a DFA overflow the
+# positions are gone through a second time, the one asked for first, with
+# `drop-prefilter` in its place (limits.md §8.4¶5a, seq-ovfpfd).
 fseq() {
     local id="$1" key="$2" erc="$3" want="$4" pat="$5"; shift 5
     local bin="REF_$key" rc got
@@ -305,6 +307,16 @@ fseq seq-sel1d    trplain ok 'sel1-drop@overflow'                              "
 fseq seq-fofsel1  trplain ok 'sel1-collapse@overflow'                          "$W_SEL1" --size-cap=refuse
 fseq seq-nopfsel1 trplain ok 'sel1-collapse@overflow'                          "$W_OVFNN" -fno-prefilter
 fseq seq-ovfpf    trlowdfa ok 'sel1-drop@overflow'                             "$OVFPF"
+# K278: the prefilter `sel1-collapse` kept is over the source limit at all three positions, and only then dropped
+W_OVFPFD='\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}'
+O_R='sel1-collapse@overflow > refuse@size'
+fseq seq-ovfpfd   trplain ok "$O_R > $O_R > $O_R > sel1-collapse@overflow > drop-prefilter@size" "$W_OVFPFD" -e utf8
+fstate seq-ovfpfd 8 'dd=1'
+fstate seq-ovfpfd 8 'sdr=3'
+fstate seq-ovfpfd 8 'restart=1'
+fseq seq-ovfpfref trplain refused "$O_R"                                        "$W_OVFPFD" -e utf8 --size-cap=refuse
+# ... and where another position fits with its prefilter, that ships: the drop is never reached
+fseq seq-ovfpfpos trplain ok 'sel1-collapse@overflow > unroll-rescue@size > refuse@size > sel1-collapse@overflow' '(\p{L}{1,160}) \p{Lu}' -e utf8
 # T1 rows 6-9 (the size-cap ladder), arrival label `size`
 # RE-AIMED 2026-11-06 (lane altfix, the 303 triage): [RUN-POS-SET] stage 1
 # shrank `(\p{Xwd})`'s tables under the cap (933,498 B), so the hybrid-drop
