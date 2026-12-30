@@ -1,13 +1,12 @@
 # Predicate language <-> pcrec mechanism
-verified: 19a0b9fa91fe0198ba4c92f3cfde676b5024986c 2026-12-25
+verified: 76e9441b40cd84139c080caa74345d0220473137 2026-12-29
 
-What each predicate concept costs pcrec, and who builds it. Rule: shared blocks are specified by the predicate
+Cost in pcrec of each predicate concept, and its builder. Rule: shared blocks are specified by the predicate
 session and BUILT by main; predicate-only blocks are the predicate lane's (docs/dev/pred/building_blocks.md §3,
 builder column).
 
-**Block order is main's guiding light** (owner, 2026-12-10; D208 cites it as "memory: predicate blocks are main's
-guiding light", so the tree has no other record). 74 blocks: 33 category 1 (core, built together), 28 category 2 (later
-units), 13 category 3; 15 of the 33 core blocks are main's (building_blocks.md §3). §7 maps the owner's three phrases to blocks. The
+**Block order is main's guiding light** (owner, 2026-12-10, via D208; no other record in the tree). 74 blocks: 33 category 1 (core, built together), 28 category 2 (later
+units), 13 category 3; 15 of the 33 core blocks are main's (building_blocks.md §3). §7 maps the owner's three phrases. The
 checker product is phase 6 (§4). Some core blocks are built, others in
 part (docs/dev/lanes/blockstate_report.md §1). [CHECKERS] U7 (intersection) is built and public (D222; `&` and `~`
 are final, D214 add. 1).
@@ -23,8 +22,8 @@ checker automaton.
   and capture-bodied lookarounds are not built, unit U6).
 - BUILT: the EXACT-SPAN row for `A & B` and `A & ~B`: the consuming kind `A_BOOL` ([CHECKERS] U7a-U7e, public, off
   by default), written by pcrec's optional `&`/`~` package (module `bool-ops`, pattern_language.md §7.13; D214, D218,
-  D219; checkers_lookaround.md); the predicate front end later builds the same node (span_row.md).
-- NOT BUILT: the label-bounded form (start at a label's open, accept exactly at its close), which needs tag edges.
+  D219; checkers_lookaround.md); the predicate front end builds the same node later (span_row.md).
+- NOT BUILT: the label-bounded form (start at a label's open, accept exactly at its close), which needs tag edges in the product.
 
 **Labels are not captures** (owner, docs/dev/pred/from_main.md M-21). A label lets a backreference use a group's
 text without recording a capture. pcrec spelling `(?<:name>...)`, an extension on a PCRE2 error (D208).
@@ -37,13 +36,15 @@ text without recording a capture. pcrec spelling `(?<:name>...)`, an extension o
   from matching a backreference on it (D208 add. 1): captures_tdfa.md.
 
 **label-test-in-product (`h: S`) = the exact-span row** with S's DFA as checker. The row, the checker and its cap
-exist in pcrec; the start and stop at a label do not (tag edges). The predicate session owns `h: S`'s meaning (which
+exist in pcrec; the start and stop at a label do not: marks built so far (T1, dark,
+D247) are only in the finish walk, not the search or a product
+(docs/design/dfa_engine/tag_design.md §10). The predicate session owns `h: S`'s meaning (which
 pass, absence, placement).
 
 **`(?=A)B` is NOT exact span**: A may end past B (`(?=abc)ab` on "abc"). Only a provably CONTAINED lookahead
 equals `(AΣ*)&B` (cond_family.md §4's qualifier; quote it). So plain PCRE cannot reach the exact-span row in
 general. The operators `&`, `~` are final
-(D214 add. 1). A flag around `&` is refused, meaning open (D217; M-26). No reply yet in docs/dev/pred/to_main.md to M-23 point 1, M-24, M-26. Mechanism and syntax are untethered (D196 add. 2): the row is built for the mechanism regardless.
+(D214 add. 1). A flag around `&` is refused, meaning open (D217; M-26). No reply yet in docs/dev/pred/to_main.md to M-23 point 1, M-24, M-26. Mechanism and syntax are untethered (D196 add. 2).
 
-**When a block comes up:** say which part is pcrec mechanism (a checker row, a DFA expansion, tags) and which is
-predicate meaning; check any claimed lowering for an "A can run past B" gap.
+**For each block:** say what is pcrec mechanism (a checker row, a DFA expansion, tags) and what is
+predicate meaning; check a claimed lowering for an "A runs past B" gap.
