@@ -859,7 +859,10 @@ W_PLANTS = [
     ('an extra statement after the call', 'guard lint',
      _wp_edit(lambda pair, name: pair[:-1] + ' %sc++\n' % name[:-2].lower())),
     ("another site's stem", 'guard lint', _wp_edit(_wp_other_stem)),
-    ('a walk selector present at OFF', '(c)', _wp_sel_at_off),
+    # its RIGHT reason, not any (c) line: a selector moved into OFF also shrinks the inserted
+    # bytes, so (c)'s byte count reds too, and a (c) exempting the selector by name (S5896)
+    # would hide behind it
+    ('a walk selector present at OFF', '(c) SIMD FUNC', _wp_sel_at_off),
     ('the pair inside a function body', '(d)', _wp_in_body),
 ]
 

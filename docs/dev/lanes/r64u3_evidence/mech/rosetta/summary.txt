@@ -1,0 +1,5 @@
+S5653 clean rc=0 checks passed: 3170 checks failed: 0 
+OK: /var/tmp/pcrec-claude/scratch/r64u3/ros/S5653-plant/memfn/src/window_vform.c: replaced 1 occurrence(s), verified after-text present
+S5653 plant rc=1 checks passed: 3169 checks failed: 1 
+OK: /var/tmp/pcrec-claude/scratch/r64u3/ros/S5656-plant/memfn/src/window_find.c: replaced 1 occurrence(s), verified after-text present
+S5656 plant rc=1 checks passed: 3034 checks failed: 136 

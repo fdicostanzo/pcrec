@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# S5892 -- R-64 U3: The inserted pair names a macro the OFF text does NOT define (`#undef RX_MF9_WV` / `#define RX_MF9_WV(..) ..`; rev 4.1 W6: "a name OFF does not define"). Net: C18's amended exclusivity lint, its name rule (make tier, any host). THE RED LINE: `guard lint: '#undef RX_MF9_WV' inserted`. Its answers are unchanged (the statement keeps the loop), so only the lint sees it. `%.0s` consumes each name argument and prints nothing.
+# S5892 -- R-64 U3: The inserted pair names a macro the OFF text does NOT define (`#undef RX_MF999_WV` / `#define RX_MF999_WV(..) ..`; rev 4.1 W6: "a name OFF does not define"). Net: C18's amended exclusivity lint, its name rule (make tier, any host). THE RED LINE: `guard lint: '#undef RX_MF999_WV' inserted`. Its answers are unchanged (the statement keeps the loop), so only the lint sees it. `%.0s` consumes each name argument and prints nothing. RE-PLANTED (lane r64u3, 2026-12-30): the first plant renamed the real pair, so the selector went unused and clang -Werror,-Wunused-function failed the C9 compile (matrix ANOMALY, 7187 checks red); the plant now inserts an EXTRA pair naming `RX_MF999_WV`, which no OFF text defines, ahead of the real one, so the artifact compiles warning-clean and the red is the name rule's alone.
 # (Lane r64u3, 2026-12-30: walk_vector.md rev 4.1 §6, its sabotage table; the kit manager's ruling R-1 on u3-sab-scope, every U3 row lands with U3.)
 SAB_ID='S5892-wv-pair-names-undefined-macro'
 SAB_FILE='memfn/src/window_find.c'
@@ -11,4 +11,5 @@ SAB_REACH_EXPECT='PAIR'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    kit_out(o, "#undef %s\n#define %s(%s, %s, %s) %s = %s(%s, %s, %s);\n", rc->WV, rc->WV, rc->S,'
-SAB_AFTER='    kit_out(o, "#undef RX_MF9_WV%.0s\n#define RX_MF9_WV%.0s(%s, %s, %s) %s = %s(%s, %s, %s);\n", rc->WV, rc->WV, rc->S,   /* SABOTAGE S5892 */'
+SAB_AFTER='    kit_out(o, "#undef RX_MF999_WV\n#define RX_MF999_WV(s, n, c) 0\n");   /* SABOTAGE S5892 */
+    kit_out(o, "#undef %s\n#define %s(%s, %s, %s) %s = %s(%s, %s, %s);\n", rc->WV, rc->WV, rc->S,'

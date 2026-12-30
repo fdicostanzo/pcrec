@@ -1,0 +1,35 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+[ORACLE-LINK] libpcre2 resolved: 10.48 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== pcrec sabotage detection matrix (MECH-1) ==
+tree SHA measured: 2c441384dc090dcbcc83f0cd3f24001764dd85e6
+scratch root: /var/tmp/pcrec-claude/pcrec-mech-sabotage.14lXuk
+
+reach reference: clean tree built at 2c441384dc090dcbcc83f0cd3f24001764dd85e6 (/var/tmp/pcrec-claude/pcrec-mech-sabotage.14lXuk/_clean/tree)
+
+-- running S5669_wv_level_not_always_inline.sh --
+S5669-wv-level-not-always-inline	memfn/src/window_find.c	a walk level helper loses always_inline, so at -O0 it is a defined function the matcher calls rather than code inlined into it	simdfloor	reach:ok(1/1),simdfloor:6595fail/44156pass	DETECTED
+-- running S5670_wv_o0_map_unread.sh --
+S5670-wv-o0-map-unread	tests/memfn/simd_floor_check.py	the -O0 rule reads V's pshufb/tbl cell for a walk selector, so an eq-OR or ranges walk body, which holds neither, is read as having no level code	simdfloor	reach:ok(1/1),simdfloor:1fail/18pass	DETECTED
+-- running S5892_wv_pair_names_undefined_macro.sh --
+S5892-wv-pair-names-undefined-macro	memfn/src/window_find.c	the walk's vector redefinition pair names a macro the OFF text does not define, so the statement keeps the scalar loop and the pair redefines nothing the artifact uses	simdfloor	reach:ok(1/1),simdfloor:7187fail/43416pass	ANOMALY (the plant does not compile: simdfloor:/var/tmp/pcrec-claude/simdfloor.g2ohwL/simdfloor.syufd0wv/9/on2/a.c:100:53: error: unused function 'rx_mf1_wv' [-Werror,-Wunused-function] -- a compile failure is not a catch; make the plant warning-clean)
+-- running S5893_wv_pair_body_calls_floor.sh --
+S5893-wv-pair-body-calls-floor	memfn/src/window_find.c	the walk's vector redefinition assigns the cursor from the scalar floor `<H>wv__body` rather than the selector, so no level body runs	simdfloor	reach:ok(1/1),simdfloor:7187fail/43416pass	ANOMALY (the plant does not compile: simdfloor:/var/tmp/pcrec-claude/simdfloor.0pSkaC/simdfloor.d6rvtdt7/9/on2/a.c:100:53: error: unused function 'rx_mf1_wv' [-Werror,-Wunused-function] -- a compile failure is not a catch; make the plant warning-clean)
+-- running S5894_wv_lint_redef_unanchored.sh --
+S5894-wv-lint-redef-unanchored	tests/memfn/simd_floor_check.py	the exclusivity lint's redefinition pattern loses its `$` anchor, so a redefinition with an extra statement after the call is admitted	simdfloor	reach:ok(1/1),simdfloor:3fail/44580pass	DETECTED
+
+== detection matrix ==
+id                                   file                             edit                                                                                                                                                                     suites run  results                                     verdict
+S5669-wv-level-not-always-inline     memfn/src/window_find.c          a walk level helper loses always_inline, so at -O0 it is a defined function the matcher calls rather than code inlined into it                                           simdfloor   reach:ok(1/1),simdfloor:6595fail/44156pass  DETECTED
+S5670-wv-o0-map-unread               tests/memfn/simd_floor_check.py  the -O0 rule reads V's pshufb/tbl cell for a walk selector, so an eq-OR or ranges walk body, which holds neither, is read as having no level code                        simdfloor   reach:ok(1/1),simdfloor:1fail/18pass        DETECTED
+S5892-wv-pair-names-undefined-macro  memfn/src/window_find.c          the walk's vector redefinition pair names a macro the OFF text does not define, so the statement keeps the scalar loop and the pair redefines nothing the artifact uses  simdfloor   reach:ok(1/1),simdfloor:7187fail/43416pass  ANOMALY (the plant does not compile: simdfloor:/var/tmp/pcrec-claude/simdfloor.g2ohwL/simdfloor.syufd0wv/9/on2/a.c:100:53: error: unused function 'rx_mf1_wv' [-Werror,-Wunused-function] -- a compile failure is not a catch; make the plant warning-clean)
+S5893-wv-pair-body-calls-floor       memfn/src/window_find.c          the walk's vector redefinition assigns the cursor from the scalar floor `<H>wv__body` rather than the selector, so no level body runs                                    simdfloor   reach:ok(1/1),simdfloor:7187fail/43416pass  ANOMALY (the plant does not compile: simdfloor:/var/tmp/pcrec-claude/simdfloor.0pSkaC/simdfloor.d6rvtdt7/9/on2/a.c:100:53: error: unused function 'rx_mf1_wv' [-Werror,-Wunused-function] -- a compile failure is not a catch; make the plant warning-clean)
+S5894-wv-lint-redef-unanchored       tests/memfn/simd_floor_check.py  the exclusivity lint's redefinition pattern loses its `$` anchor, so a redefinition with an extra statement after the call is admitted                                   simdfloor   reach:ok(1/1),simdfloor:3fail/44580pass     DETECTED
+clean-tree run: arm-simdfloor 1657 s
+
+*** 2 sabotage(s) hit an ANOMALY (anchor drift, build failure, or archive failure) and were NOT measured. ***
+    - S5892-wv-pair-names-undefined-macro
+    - S5893-wv-pair-body-calls-floor
+
+== mech run COMPLETE: 5 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 2, oracle-skipped: 0, git-skipped: 0, retired-skipped: 0, other-family-skipped: 0) at 2c441384dc090dcbcc83f0cd3f24001764dd85e6 ==
+*** mech: anomalies 2 exceed the ceiling 0: unmeasured rows cannot leave mech green. ***
+rc=1
