@@ -475,7 +475,7 @@ a\K(?=b)b
 (?<=ab)(?>c)
 (?:(a)|b)(?<!ab)c
 """.split("\n")
-# D206's form, a third exception, PROPOSED (lane capu4d4, 2026-12-30; D208 section 6 puts the VM-free search on by
+# D206's form, a third exception, GRANTED by main 2026-12-30 (lane capu4d4; D208 section 6 puts the VM-free search on by
 # default): no subject matches this pattern (the byte before `c` is the group's `a`, never `b`), so by default it is the
 # empty DFA artifact. The deny keeps the old promise, which this cell now tests; the expectation is unchanged.
 P5_NEVER = [r"(a)(?<=ab)c"]
