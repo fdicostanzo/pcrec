@@ -4231,3 +4231,17 @@ Branch lane/memfn-r62 @ 794c3c778. The landing commit is b619eaff5 (program-only
 **What a re-cut U2 would be, if the owner agrees (no code before his word).** The slot, the deny and the checks stay. The selector picks the inline walk when no vector level is chosen, so the default has 0 movers and needs no default timing. The wrapper's cost is then measured inside U3's vector rule, against TODAY's inline default as the yardstick, not "the wrapped OFF artifact" (§7.2), so the vector gain carries the wrapper's own cost honestly (D210). The pins re-base to 0 movers; the spec's two rows and walk_vector.md's 13 groups are revised. Size: about one fix lane, and a design revision of walk_vector.md (rev 4) with its own critic.
 
 **Rejected:** (b) keeping D240 as worded with per-pattern exceptions, because gcc decides the losers and main ruled no exceptions picked from this run's losers; (c) dropping the function and writing U3's vector loop inline, which breaks D240 (2) and the one-function design.
+
+## done: R-64 U2' (walk-function-default ANSWERED; D240 addenda 1 and 2) — 2026-12-29
+- **Branch:** lane/memfn-r64u2p @ fa940c740, PR #14. It contains origin/main db005a8c7.
+- **Reports:** docs/dev/lanes/r64u2p_report.md (the build, the proofs, the Mac triage) and docs/dev/lanes/r64u2pfix_report.md (r415's fixes). Design: walk_vector.md rev 4.1. Reviews: r414 (design), r415 (code).
+- **Validation:**
+  - cloud test 52674577806 GREEN at fa940c740;
+  - recidentity 52667701235 and mechrows 52667705481 (S5950, S5890, S5891, S5899) GREEN at d792160e7, with no src change since;
+  - x86 census 300-kit-u2pcensus PASS 4/4 (evidence docs/dev/lanes/r64u2p_evidence/x86/);
+  - Mac census PASS 4/4; tokens equal 1212/1212 (Mac) and 1996/1996 (x86).
+- **Done-when met:** equal machine code over the whole census, both compilers, both levels, with the function as the control that moves (U2NOW's set). The default needs no timing.
+- **For main at landing:**
+  - F16 (match_api §6¶17 still says abi 120);
+  - the D240 addendum 2 clause in docs/summary/search_kit.md (main writes it);
+  - S3912's gcc-16 set-but-unused warning (a plant-class item, not a break).
