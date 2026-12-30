@@ -5514,3 +5514,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - STOP: if a census or the corpus shows any pattern crossing the edge WITHOUT a non-default option, it goes to main.
   - F2's plant id: S5950 (S5951 spare). The rest of r415 as ruled. T2 is not on main yet; main will say.
   The kit's recommendation (b) is withdrawn. The r415 fix lane waits for r64u2p's hand-back (R-7).
+- ~20:20 Cloud at U2''s tip 1bec7f47e: test GREEN (52645114193, the landing gate) and recidentity GREEN (52645119246).
