@@ -1,0 +1,99 @@
+# Re-check of docs/design/state_code_arch.md at 5d82df1aa (one critic, 2026-12-29)
+
+Code read at 607e46de9: `src cli lib memfn` identical to T (de9285738). Examples run with build/pcrec. Evidence scripts taken from 5d82df1aa; `commands.sh` run whole, all 19 parts. The census (`sites.py`) was NOT re-run; its saved output was read. No split was compiled (its rows are by reading). The architects' reports were not opened.
+
+## VERDICT: ACCEPT WITH LISTED TEXT FIXES (N1 to N8)
+
+The shape holds. N1 and N2 must be mended before the note is accepted: the finisher's table, as written, answers "DFA" or "the VM" where today refuses, and unit R's gate is "nothing moves".
+
+## 1. F1 to F21
+
+| id | answered? | true of the code? |
+|---|---|---|
+| F1 | yes: asked per entry, "known later" is a column, compile.c:4460 named | the split, `\G`, `(?=de)`, empty-machine cases are right; two rows are wrong (N1, N2) |
+| F2 | yes: the verdict stays a fact, the vote goes with R | true (select_engine.c:177-181, 1848-1856; compile.c:2965) |
+| F3 | PARTLY: the row "refused" exists | `--engine=vm` with `&` or a character-stepped set never reaches it (N1) |
+| F4 | yes | true: `(ab)c --engine=vm` prints `RX_VM_FRAMELESS 1`, no push or step test in the matcher, `RX_SET` calls `RX_TRAIL`; `VK_SPAN` exists (vm_stmt.c:720) |
+| F5 | yes: neutral records first, home X-0 / A-REC | consistent with roadmap.md:101, 416-428; the record details rest on r419 (I did not re-read the renderers) |
+| F6 | yes: the simpler order is adopted | true (mark_regs.c:663-665 empties `org`, `eolvar`, `endvar`) |
+| F7 | yes: a stated value now, a table at the first condition | true |
+| F8 | yes: quoted, asked as `third-engine` | the quote is exact; the question's example is wrong (N3) |
+| F9 | yes: both arms given | true (jumptab_report.md: 120 of 153, 114 of 149, 0.7732 passes) |
+| F10 | yes: two questions | true: `[a-z]{3,10};` prints 4 counting edges and 0 staying ones, `[a-z]+;` 2 staying, `[a-z]{3,}@x` both |
+| F11 | yes: S22, S23 | true (emit_dfa.c:17147, 17163, 17270, 7692) |
+| F12 | yes | true: one outside call, emit_vm.c:6522, in `vm_revdet_rep` |
+| F13 | yes: S26 | true; "the form states it" is not quite the whole test (N8) |
+| F14 | yes: R1 withdrawn, row 52 gets readers | true, four spellings (scanedge.c:468, 514, 595, 613) |
+| F15 | PARTLY | 21 reads in 4 files is right for what C-14 greps, but those are not the readers of who finishes (N6) |
+| F16 | yes: "unsettled", with ranges | true |
+| F17 | PARTLY | the list equals C-18's output, but C-18 leaves out code R edits (N5) |
+| F18 | yes | row 2, A-SKIP, A-DFATOP each have a disposition |
+| F19 | yes | D13's "revisit when", D212 addendum 1 and D153 now say what they say |
+| F20 | yes | S9 has the clause on `seedhead` |
+| F21 | yes | word tree, literal run and a part's way back are stated |
+
+## 2. The new claims
+
+| claim | result |
+|---|---|
+| who finishes, per entry | HOLDS. `cand_finish_of` (emit_dfa.c:4520) already asks `fit.search` for the search and `fit.chosen` for match-here; the retry follows `fit.chosen` (emit_iter.c:35-42), so "split, search only" is right |
+| six writes in two files | HOLDS for the two fields: select_engine.c:1907, 1914, 1921, 1928; compile.c:4461, 4648. No seventh write of them (`job->fit = fit` at :1936 only stores the local). A hand-kept COPY exists beside them, `product.dfa` (N4) |
+| verdict and finisher leave exactly one filler | HOLDS as "no freedom is left"; the grain is wrong (N7). Tried: a pattern with fixed, moving and dead groups; `\G`; `(?=de)`; `&` with fixed groups; character-stepped with fixed and moving groups; machines empty with moving and with tracked-only groups; a compound with a retry; the split (by reading). None leaves two candidates for one group |
+| scan-edge counts | HOLD: 1003+126 = 1129, 689+126 = 815. They sum to 1,818 of 1,841, so 23 are in neither class and BOTH numbers are floors (N8) |
+| charspan's label is reversed | HOLDS: pick.txt:103 "code over rows where both walk, by states", then 0.74, 0.82, 0.98, 0.96; charspan_report.md:100 calls the same numbers "rows/code" |
+| refusal of F11's detail on the priming walk | RIGHT, r419 was wrong: `(?<=ab)x\w+` by default is stamped "dfa", is no split, and its artifact has `rx_prime_fwd` |
+
+## 3. Findings
+
+**N1. MAJOR. `--engine=vm` falls through the finisher's table to a DFA row.** Row 1 holds only if "a VM can run the pattern". Where none can, a first-match walk goes on, and row 2 (no groups) or row 3 (fixed, "or no VM can run it") answers DFA. Today both refuse:
+```
+--engine=vm --pattern 'a&b'      -> --engine=vm needs the VM engine, which cannot run '&'
+--engine=vm --pattern '(ab)&..'  -> the same
+--engine=vm -e utf8 --ucp --pattern '\bfoo\w+' and '\b(foo)' -> ... which --engine=vm excludes
+```
+The last row, "refused, otherwise", is never reached for them. It is F3 again.
+FIX: put a row "refused: `--engine=vm` and no VM can run the pattern" directly after row 1.
+
+**N2. MAJOR. The way back of row 2 is wrong where no VM can run the pattern, and in a part.** The cell says a late "no" goes to "the VM; with `--engine=dfa` refused". `fit_sel1_eligible` (compile.c:1792-1797) excludes `&` and character-stepped machines:
+```
+'(?:a|b)*a(?:a|b){16}'                       -> RX_ENGINE "vm", "dfa overflowed"   (as the cell says)
+'(?:a|b)*a(?:a|b){16}&.*'                    -> refused: "... a pattern with '&' has no other engine"
+-e utf8 --ucp '\b(?:a|b)*a(?:a|b){16}'       -> refused: "... restrict the word set with (?aW)"
+```
+A compound's parts are compiled with `--engine=dfa` (compound.c:81, split_parts), and a part over a limit declines to the plain form (compile.c:1820-1826): the note says so for the group step's row only. The cell "known only later" also lacks the lookaround cells budget (`decline-product`).
+FIX: "the VM if one can run it and the caller did not ask for the DFA; else refused; in a part, the plain form is asked", and add the lookaround budget.
+
+**N3. MAJOR (it goes to the owner). The example of `third-engine` does not show what it says.** The 2026-08-18 ruling is about the machine that VERIFIES a match ("Emit a DFA-tier pattern's verify automaton as DIRECT CODE"). In `(a+)b(c+)` with `--engine=dfa` that machine is a table; only the walk that fills groups afterwards is code. So "under that ruling it would be an engine with its own stamp" does not follow. A search that is states as code today, by default, stamped "dfa": `^(?:ab|cd)+x` (run: `RX_ENGINE "dfa"`, `RX_DFA_SCAN "attempt"`, six `goto *` lines).
+FIX: use `^(?:ab|cd)+x` as the example.
+
+**N4. MINOR. A second record of who finishes the search is not in S24 or in R.** `Ctx.product.dfa` is written by hand at select_engine.c:1941 and compile.c:4462, and compile.c:4648 does not write it. `pcrec_look_product_bearing` and `pcrec_checker_bearing` read it (internal.h:7238, 7247). If R makes one table and leaves this, two hand copies stay.
+FIX: name it in S24 and let R derive it from the table's answer, or say why it stays.
+
+**N5. MINOR. R's "Binds" list misses rows on code R edits.** C-18 does not cover the captures row or the split's decline. `scripts/anchor_map.py` gives S5412 (select_engine.c:564, the captures row, whose vote R deletes), S5606 (compile.c:3682) and S5607 (compile.c:4776), the split's decline that R takes in as a condition; on the per-entry reader `cand_finish_of`, S5609, S5610 and S739.
+FIX: add S5412, S5606, S5607 to the list, and S5609, S5610, S739 to the readers.
+
+**N6. MINOR. S25 counts the wrong readers for the new question.** `job->finish` is the GROUP STEP's record and `pcrec_fit_split` one derived bit. The readers of who finishes are those of `fit.chosen` and `fit.search`: a rough grep gives 40 lines, the writes included. The row "2, engine identity" covers them, but the site map does not point there.
+FIX: one clause in S25: "the readers of `fit.chosen` / `fit.search` are register row 2's".
+
+**N7. MINOR. The grid is true for each GROUP, not for a pattern.** The verdict names the pattern's hardest group. `(a)(b+)(c*)d` with `--engine=dfa` is "moving", yet group 1 is written by addition (`capture_spans[0][0] + 1`) and only groups 2 and 3 from `moved[]`; in `(x)|(a+)(b*)c(?:(z)){0}` group 4 is written unset beside moving ones (`emit_fixed_group_fill`, emit_dfa.c:2208). The conclusion gets stronger: each group's own place decides.
+FIX: one sentence under the grid: "moving: the group step for the groups that move, addition or unset for the rest".
+
+**N8. MINOR. Small cells.**
+- The VM row's late "the machine admits no match" needs more than that: a prefilter was built, the engine was not asked for, no `-fprefilter` (compile.c:4644-4647). `(a+)b(?!)` by default stays "vm", since the prefilter erases the `(?!)`; `(a+)$b` goes to "dfa", scan "empty". Say "the prefilter's machine", and add the conditions.
+- S6: "at least 1,129 ..., at least 815 ...; 23 show neither".
+- S26: the writer's test is also "there are states" and "this is not the find body" (emit_dfa.c:18157), so the form alone does not state it.
+
+## 4. Lost from the shorter text, and needed by a design step
+
+**N9. MINOR.** Four things were in d2bcf20c0 and are nowhere in the revision:
+1. WHEN the form is chosen: some machines are built before the scan is known (old "design step" item on S10). It matters for the form's value.
+2. Where the neutral records live, that today's carry C text, and what `vm_stmt.h`'s "one user" rule becomes.
+3. The thresholds of the stay question stay apart (each has its own measurement). R1 is withdrawn, so this belongs with register row 52's note.
+4. Where the size limits of a machine stand (the build-site rows of dfamemo.c, `limits.def`).
+
+FIX: items 1, 2 and 4 as lines of "What the design step must decide"; item 3 in the row-52 cell.
+
+Dropped with no harm: the manager's-reading table, "bytes that decide nothing", the D19 comment.
+
+## Severity count
+0 blockers, 3 major (N1, N2, N3), 6 minor. All are text; none changes the units, the order or the seams.
