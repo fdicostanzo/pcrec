@@ -153,6 +153,10 @@ if [ -n "$lsrcs" ]; then
     build_ref trlowboth -DPCREC_CAND_TRACE -DPCREC_HARNESS -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
                         -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 \
                         -DPCREC_MAX_AUTO_DFA_ELEMS=3000 &
+    # (h)'s compiler, built here with the others: both emitted-byte limits down
+    # to 1000, so that section (h)'s options (raise-only) can put one anywhere.
+    build_ref forms     -DPCREC_CAND_TRACE -DPCREC_MAX_VM_EMIT_CODE_BYTES=1000 \
+                        -DPCREC_MAX_EMIT_BYTES=1000 -DPCREC_SIZE_TERM_THRESHOLD=100000000 &
     wait
     for n in trplain trlowdfa trlowsize trlowboth; do
         if [ -e "$WORK/ref_$n.fail" ] || [ ! -x "$WORK/pcrec_$n" ]; then
@@ -954,6 +958,26 @@ if [ -x "$ROOT_DIR/build/pcrec-harness" ]; then
     { [ "$oprc" -eq 0 ] || [ "$n" -gt 0 ]; } || bad "one_pass_caret_check.py stopped (exit $oprc)"
 else
     bad "build/pcrec-harness is missing (make builds it)"
+fi
+
+# =========================================================================
+# (h) NO DEFAULT IS REFUSED WHERE ANOTHER FORM FITS (review r420; the class
+#     guard of K278): the default against -fno-prefilter, --engine=vm and
+#     --unroll=1, the byte limit just above the smallest of them. The rule, its
+#     one exception and what it cannot see: fallback_forms.py. The patterns,
+#     the four bugs' own by name: fallback_forms.tsv. No expected stamp or row.
+# =========================================================================
+echo "== (h) no default is refused where another form fits =="
+if [ -n "$lsrcs" ]; then
+    if [ -e "$WORK/ref_forms.fail" ] || [ ! -x "$WORK/pcrec_forms" ]; then
+        bad "the forms compiler failed to build: $(head -1 "$WORK/ref_forms.err")"
+    else
+        python3 -B "$SCRIPT_DIR/fallback_forms.py" "$WORK/pcrec_forms" "$SCRIPT_DIR/fallback_forms.tsv" >"$WORK/forms.log" 2>&1; frc=$?
+        cat "$WORK/forms.log"
+        n="$(grep -c '^PASS: ' "$WORK/forms.log")"; pass=$((pass + n))
+        n="$(grep -c '^FAIL: ' "$WORK/forms.log")"; fail=$((fail + n))
+        { [ "$frc" -eq 0 ] && grep -q 'limits asked' "$WORK/forms.log"; } || bad "fallback_forms.py stopped (exit $frc)"
+    fi
 fi
 
 echo "== Summary =="

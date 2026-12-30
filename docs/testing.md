@@ -5751,6 +5751,11 @@ parallel). `tests/prefilter/run_prefilter_tests.sh` §7b adds the hand-written
 T2 listing rows (50 checks, ~8 s). See `docs/design/dec_fallback.md` §4.2 B0
 items 6 and 11 and `docs/dev/lanes/decfbB0b_report.md`.
 
+**Section (h), no default refused where another form fits (2026-12-30).** 135 fixed patterns (the four bugs K177, K179,
+K207, K278 by name) by default and under `-fno-prefilter`, `--engine=vm`, `--unroll=1`, on a compiler with both emitted-byte
+limits lowered; a refused default that another form fits is a FAIL (rule, one exception and floors: `tests/codegen/fallback_forms.py`).
+About 18 s on 4 cores; `FORMS_J=1` is the serial control.
+
 **B1 (lane decfbB1, 2026-10-08): section (a), SEQUENCES.** Four TRACE
 compilers (`-DPCREC_CAND_TRACE`: plain, lowdfa, lowsize, lowboth) join the
 three reference compilers, and 25 witnesses hold their `CANDTRACE fallback`
