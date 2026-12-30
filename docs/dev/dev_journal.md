@@ -30333,3 +30333,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 09:41 OWNER: "vector-loop-mac-verdict:yes" (D147 addendum 8.2); to the kit by ledger and message. Open question left: loose-precheck.
 - 09:41 Kit took R-67: design (walk_loop.md, lane/memfn-r67) about 13:30, then r425; U3 stays DRAFT until its text is settled. Tonight's window needs job and reviewed code by 23:00. loose-precheck put to the owner.
 - 09:42 CORRECTION: the Mac ruling is D147 addendum 8.4 (8.2 was taken since 12-10), and my "the Mac leg does not wait for R-67" was wrong: gcc-16 judges there and R-67 changes gcc's loop. It waits.
+- 09:47 OWNER: loose-precheck approved, "I don't want this to slow the architecture work we discussed ... we could leave it for an optimization cycle" (D250, [LOOSE-PRECHECK]). No question is open to him.

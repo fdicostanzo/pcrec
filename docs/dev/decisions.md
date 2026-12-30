@@ -11019,3 +11019,11 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Under the hold on new optimizations** (D212 addendum 1) this is the repair of a loop that ships, and it stands in front of his first item.
 - **Told to him as not solved:** `\b(\w\w)\b` runs another loop, a hop by a table (today 5,521 cycles, groups on 20,480, one step in place of the hop 12,326).
 - **Mine:** the marks of the re-timing are the ones frozen already (the switch's section 6 for `cover`; docs/dev/lanes/loopwhy_rule.md part 2 for the loop itself); a design critic and a code critic as for every unit.
+
+## D250 — `loose-precheck`: a count-collapsed prefilter that can read on past a match gets a row of its own, in an optimization cycle (Frank, 2026-12-30, session 166)
+
+- **Context.** K279 (docs/dev/lanes/k279_report.md): 23 of 7,668 patterns get a prefilter with collapsed counts; on 15 some text makes the search quadratic, on 5 of them ordinary-looking text with many matches does. `(?:\p{L}{1,80} ){2}\p{Lu}`, instructions a byte with and without it: no match 16 and 273, prose 169 and 440, many matches 120,110 and 127.
+- **He asked** how it would be determined and whether a decision table exists. Told: `pf_admits[]` (src/opt/select_engine.c), first match wins; the change is one row beside `nullable-collapsed`; the proposed test, "after a match, can the loose machine go on through another whole match?", is main's reading of the cause, not coded or run.
+- **Asked:** "Shall I plan that study, with the new row built only if the test separates them cleanly?" Verbatim: "loose-precheck: yes I approve this. But I don't want this to slow the architecture work we discussed. This sounds self contained. Unless it's blocking something else, we could leave it for an optimization cycle"
+- **RULING, his.** The study, and the row if the test picks the 5 and spares the rest. It waits for an optimization cycle and never delays the architecture work. It blocks nothing (main).
+- **If the test does not separate them:** nothing is built; tuning.md describes the slow case and `-fno-prefilter`.
