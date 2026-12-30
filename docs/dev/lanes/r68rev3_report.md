@@ -124,6 +124,8 @@ none.
 
 ## STATE AT HANDOFF
 
+OWED: none.
+
 - Branch lane/memfn-r68, pushed; rulings file read through R-7 (no later entry), last applied R-7.
 - (a): design and rule complete; the rule is FROZEN-READY (STATUS DRAFT until the kit manager writes FROZEN with the
   commit), population pinned (sha256 above). Next: the freeze, then U1a (the build go is the kit's, quoted in its brief).
