@@ -86,7 +86,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
     filed: 2026-12-26 owner (D239, design and build go)
     status (2026-12-27): design rev 2, cut to the loop in its own function (D240), needs text fixes only (r395)
-    next: design rev 4: the loop a macro by default (0 machine code moved), the function under a vector level (D240 add. 1), a critic; then the shared relation, the macro, the vector rows
+    next: design rev 4: the loop a macro by default (0 machine code moved), the function under a vector level (D240 add. 1), a critic; then the shared relation, the macro (LANDED 12-29, 43146529c), the vector rows (kit U3)
     refs: D239, D240 add. 1, D210; memfn/docs/requests.md R-64; [WALK-TABLE]
   - [WALK-GAIN] STATE:not-started — why the byte loop in an inline function was 11 to 14 % faster on ordinary text
     filed: 2026-12-29 owner ("save an item to figure out why there was a gain with inline fn in the first place"; D240 add. 1)

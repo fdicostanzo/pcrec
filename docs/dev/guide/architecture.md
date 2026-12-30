@@ -156,6 +156,9 @@ THE MANAGER'S way of carrying it (not his words; open to his correction):
   <event>", and the remodel waits for that event (small-step refactoring of a fresh build can be myopic).
 - (e) NOT COVERED: a second permanent mechanism; a deviation with no row; a deviation that is not small. SMALL means
   it touches one site, adds no new reader of another unit's structure, and changes no seam.
+- (f) THE CYCLE. The owner, 2026-12-29: "We cycle between feature/optimization work and reorganization." After a
+  stretch of features the open register rows and noted deviations are read together, and a reorganization stretch is
+  proposed by name; that stretch is the carrying event for the rows it takes, with no speed gain asked of it.
 How this fits rule "Build the general form; no parallel mechanisms or special cases" (Frank 2026-08-23): that rule is
 not softened. A noted deviation is never a second mechanism; where a feature must land beside a mechanism before its
 remodel, the allowance is his own implement-then-replace with an open register row, the same allowance goal 4 cites.
@@ -225,6 +228,22 @@ candidate-row contract. **Source:** Frank 2026-10-06; D124, D151.
 history: tier 5
 BEFORE DESIGN: count the CALL SITES that ask the same question, not only the tables; at about three, the note
 proposes the table.
+
+### A new way of doing a job adds rows and one module (added 2026-12-29)
+When a feature brings a second way of doing a job that had one (a second engine, writer, search or form), its design
+states the QUESTION that now has two answers ("who finishes the match?"), names the ONE place that answers it, and
+says for which machine or entry it is asked and when each condition is known. That place may be one small function: the
+table comes at about three answers (rule "Notice siblings of a decision family"). The test of the shape: the NEXT way
+is a row there and a module of its own, and edits no test elsewhere.
+**Why:** "well organized decision making and modular structure so we can continue to grow without getting bogged down"
+(the owner). A question that is never written down is answered again, a little differently, by each feature that
+meets it; the count is seen only when somebody asks for the whole.
+**The limit of it:** hindsight (the owner: "hindsight 20/20"). Nobody is asked to foresee the third way or to build
+its table early; what costs nothing from the start is to name the question and its one home.
+**Source:** Frank 2026-12-29; D248, D124; review r419.
+history: tier 5
+BEFORE DESIGN: does the feature bring a second or later way of doing an existing job? Write the question, its home, and
+the edits the next way would need; an edit outside the home and the new module is a finding.
 
 ## Under high-level rule 2 (data lives with the code that modifies it; accessors)
 
@@ -544,6 +563,14 @@ build, and it names mechanisms where the failures were second answers to one QUE
 HISTORY: the start family had three-plus dispersed members before its fold (A1 10). Families the count missed
 because they have no table: 26 two-way "am I on the VM route" tests and about ten engine-identity tests
 (A2 chains 1-2).
+
+### A new way of doing a job adds rows and one module
+HISTORY: "who finishes the match, the DFA or the VM" had one answer while only the VM could fill groups. Groups at fixed
+places, groups that move, `&`, character-stepped sets and the split each added a test; on 2026-12-29 it was six writes
+in two files, and who fills the groups stood in 8 tables and at least 8 hand tests (docs/design/state_code_arch.md).
+Each step had its design and its review, and none was wrong by itself; the owner's question "are criteria [...] in a
+central table?" brought the count. The same week a way back resting on an unwritten premise refused a legal pattern
+(K278). What early naming would have changed: the second answer (2026-12) would have gone to the first one's home.
 
 ### Across the kit boundary, send facts, not methods
 HISTORY: the kit migration (A1 14, 266 commits, deliberate) is the precedent for a declared seam (A2 seam C2).

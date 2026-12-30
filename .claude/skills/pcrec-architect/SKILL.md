@@ -66,7 +66,7 @@ line, with the count. A paragraph-form note that finds two sites converts itself
      executor;
    - `CHAIN->TABLE` an if/switch chain that becomes a table first (goal 1; rule "Decisions are declared tables"; at about
      three members, rule "Notice siblings"); a note that proposes one table for tests found at several places states,
-     for each condition, WHEN it is known and for WHICH machine (r419 F1);
+     for each condition, WHEN it is known and for WHICH machine (r419 F1); the note ends its general form with the growth test: the edits the next planned way would need (architecture.md, rule "A new way of doing a job adds rows and one module");
    - `SHARED` one function or record all sites should go through (goal 1; rule "One question, one primitive, from
      the second caller"): name the question, the existing answer(s) found by grep, and which survives;
    - `NEW-SEAM` a new crossing between stages, parts or the kit (goal 3): writer and readers named, and its kind
