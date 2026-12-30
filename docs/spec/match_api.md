@@ -2168,7 +2168,8 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
 <a id="s6-3-4-p1"></a>[6.3.4¶1] The stamps in this group describe the DFA SCAN and are on every artifact that
 contains one — DFA artifacts and VM hybrids — except `<PREFIX>_DFA_MATCH`,
 which describes an ENTRY and is on DFA artifacts only. On a DFA artifact
-measured on `'(?:[a-z]+)@(?:[a-z]+)'`, and on the hybrid `'a(b|c)+d'`:
+measured on `'(?:[a-z]+)@(?:[a-z]+)'`, and on the hybrid `'a(b|c)+d'`, whose
+search that DFA finishes (`RX_VM_SEARCH "dfa"`, §6.3.5¶9):
 
 ```c
 #define RX_ENGINE        "dfa"
@@ -2178,8 +2179,8 @@ measured on `'(?:[a-z]+)@(?:[a-z]+)'`, and on the hybrid `'a(b|c)+d'`:
 ```
 ```c
 #define RX_ENGINE        "vm"            /* the artifact's own engine */
-#define RX_VM_PREFILTER  "hybrid"        /* the VM runs a DFA ahead of its program */
-#define RX_DFA_SCAN      "unanchored"    /* ...and this is that DFA */
+#define RX_VM_PREFILTER  "hybrid"        /* it holds a DFA scan beside its program */
+#define RX_DFA_SCAN      "landmark-walk" /* ...and this is that scan */
 #define RX_DFA_PREFILTER "memchr"        /* ...and this is its candidate-start filter */
 #define RX_DFA_TABLE     "premultiplied" /* ...and this is its table's encoding */
 ```
@@ -2365,8 +2366,9 @@ value set does not describe.
 #define RX_VM_RESEED             "exact"
 ```
 
-<a id="s6-3-5-p1"></a>[6.3.5¶1] Three independent questions: whether the VM runs a DFA ahead of its program
-(`_VM_PREFILTER`), what candidate-start filter that DFA's own scan carries
+<a id="s6-3-5-p1"></a>[6.3.5¶1] Four independent questions: whether the artifact holds a DFA scan beside
+its VM program (`_VM_PREFILTER`), which of the two finishes a search
+(`_VM_SEARCH`), what candidate-start filter that DFA's own scan carries
 (`_DFA_PREFILTER`, §6.3.4), and which LANGUAGE the DFA recognises
 (`_VM_PREFILTER_LANG`).
 
@@ -2376,7 +2378,7 @@ it; `rx_info.scan != NULL` is its run-time reading.
 <!-- value-set: RX_VM_PREFILTER -->
 | value | meaning |
 |---|---|
-| `"hybrid"` | the VM runs a capture-erased DFA scan ahead of its program, inlined as `<prefix>_prefilter`; the artifact carries the §6.3.4 stamps |
+| `"hybrid"` | a search runs a DFA scan first, inlined as `<prefix>_prefilter`; the artifact carries the §6.3.4 stamps. Where `<PREFIX>_VM_SEARCH` is `"vm"` the VM program runs behind it; where it is `"dfa"` (¶9) the scan's answer is the search's |
 | `"none"` | no DFA scan runs ahead; every attempt position is the VM's own |
 
 <a id="s6-3-5-p3"></a>[6.3.5¶3] **`<PREFIX>_VM_PREFILTER_WHY`** — emitted ONLY where the size-cap ladder's last
@@ -2842,7 +2844,8 @@ class. `0` under `-fno-cls-pack`; `-fno-cls-kit` denies the atom table too.
 | `"unanchored"` | nothing was proved, or the vm-anchor-bound denial (`tuning.md` §2.25) was given |
 
 <a id="s6-3-8-p19"></a>[6.3.8¶19] Either non-`"unanchored"` value means the emitted search loop stops after one
-attempt (`tuning.md` §2.25). The fact is `pcrec_start_anchor`'s, derived above
+attempt (`tuning.md` §2.25); where `<PREFIX>_VM_SEARCH` is `"dfa"` that loop is the
+DFA scan's, which `<PREFIX>_DFA_SCAN` names. The fact is `pcrec_start_anchor`'s, derived above
 either engine; on a DFA artifact with the fact `<PREFIX>_DFA_SCAN` reads
 `"attempt"`, which other patterns read too (§6.3.4). `"unanchored"` does not mean "not anchored": a
 denied build and a backreference-leading pattern report it too.

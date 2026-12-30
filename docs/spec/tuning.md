@@ -180,7 +180,7 @@
 | 2.60 | `--memfn=no-pair-price` (a kit deny) | — | on | answer-identical | — | `<PREFIX>_REQ_RUN`'s `@`, `<PREFIX>_REQ_BYTE`, `<PREFIX>_DFA_SCAN` and the search stamps that follow it (§2.60¶2), `<PREFIX>_MEMFN_LIBC`, `<PREFIX>_MEMFN_FORMS`, else none (the emitted text) |
 | 2.61 | `--memfn=no-text-first` (a kit deny) | — | on | answer-identical | — | none (the emitted text) |
 | 2.62 | test-only lever (rev-floor) | x21 | on | answer-identical | — | none (the emitted text) |
-| 2.63 | `-fno-vm-free-search` | 59 | off | answer-identical; a search that gave up can answer | masked | `<PREFIX>_VM_SEARCH` |
+| 2.63 | `-fno-vm-free-search` | 59 | on | answer-identical; a search that gave up can answer | masked | `<PREFIX>_VM_SEARCH` |
 | 2.64 | `-fno-one-pass-caret` | 60 | on | answer-identical, engine-moving | masked | `<PREFIX>_DFA_SCAN` |
 
 <a id="s2-1"></a>
@@ -1296,7 +1296,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 
 <a id="s2-63-p1"></a>[2.63¶1] **Denies** THE VM-FREE SEARCH. In a pattern whose every capture group is always unset or always at one distance from the match's start or end (`x(\d{3})y`, `(foo)[a-z]*(bar)`), the DFA's scan already says where each group is. The search and the find-all iterator then end at the scan's own answer and write the groups from it, and the VM's program runs for the match-here entries alone (`<prefix>_match`, `_match_caps`, their `_in` forms, and the iterator's retry after an empty match).
 
-<a id="s2-63-p2"></a>[2.63¶2] **Default: OFF.** No spelling of the shipped `pcrec` turns it on; a test-only lever of pcrec-harness does (D195), and this denial wins over the lever. Until the default changes, passing the denial changes nothing.
+<a id="s2-63-p2"></a>[2.63¶2] **Default: ON** wherever ¶3 holds; nothing forces it elsewhere. **The cost it can add:** the search is the one the same pattern gets without its groups (`--no-captures`), and for a short pattern of fixed width made of classes (`([^a-z ])`, `([+-])\d`, `\b(\d{4})\b`) that is a search which tests every position. On a text where a match is rare it can take longer than the denied build's, which is why the flag is public. The match-here entries run the same code either way.
 
 <a id="s2-63-p3"></a>[2.63¶3] **Where it applies**, on a VM artifact: the capture groups are the only thing in the pattern the DFA cannot host; every group is unset or at a fixed distance, as above; a prefilter is built (§2.5) and recognises the pattern's own language (not the count-collapsed one, §2.17); `--engine=vm` was not passed; no limit was crossed by the attempt (`limits.md` §8.4¶1e); and the size term (§2.16) does not run for the pattern. Anywhere else the artifact is the one the denial gives.
 
@@ -1526,7 +1526,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | start-width (internal key x12) | — | — | — | — | — | §2.47; PURE WIN |
 | start-landing (internal key x13) | — | — | — | — | — | §2.48; PURE WIN |
 | `-fno-landmark-walk` | — | — | — | — | — | §2.54; GATE 3: its loss cells (a dense landmark) are a non-goal, unmeasured against the size it adds |
-| `-fno-vm-free-search` | — | — | — | — | — | §2.63; GATE 3: off by default, its time not yet measured on the pinned set |
+| `-fno-vm-free-search` | — | — | — | — | — | §2.63; GATE 3: its loss cells (short fixed-width class patterns, matches rare) are the caller's to know, unmeasured against the size |
 | `-fno-one-pass-caret` | — | — | — | — | — | §2.64; GATE 3: its loss cells (texts mostly inside matches) are the caller's to know, unmeasured against the size it adds |
 | alt-island (internal key x1) | — | — | — | — | — | §2.20; PURE WIN |
 | cls-fold (internal key x17) | — | — | — | — | — | §2.22; NOT A RUNG: absorbed into λ |

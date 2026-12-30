@@ -185,7 +185,7 @@ int main(void)
      *    key's own checks then own it).
      * ================================================================== */
     {
-        static const int FREED[] = { 6, 7, 12, 28, 29, 45, 50, 59, 63 };
+        static const int FREED[] = { 6, 7, 12, 28, 29, 45, 50, 63 };
         static const char *const PAT[] = { "a(b|c)+d", "(?>ab|a)c", "^abc$" };
         int moved = 0;
         for (size_t p = 0; p < sizeof PAT / sizeof *PAT; p++) {

@@ -43,7 +43,7 @@ generated `.c`/`.h` pair is preferable to linking a regex library.
 |---|---|
 | Parse | PCRE syntax is parsed by drop-in modules, one per construct family. |
 | Optimize | A pass rewrites the pattern (possessive conversion, literal and prefix extraction, required-substring pre-checks, reverse search from anchored ends, and more). |
-| Choose an engine | a **DFA** (a computed-goto automaton) wherever the pattern allows one; a **DFA-prefiltered backtracking VM** only for constructs that need one (backreferences, recursion and similar). |
+| Choose an engine | a **DFA** (a computed-goto automaton) wherever the pattern allows one; a **DFA-prefiltered backtracking VM** only for constructs that need one (backreferences, recursion and similar). Capture groups at a fixed distance from either end of the match, as in `(\d{4})-(\d{2})`, are found by the DFA's search. |
 | Emit | Specialized C with the pattern's tables and control flow inlined, plus a header exposing a small, stable match API. |
 
 ## Abilities

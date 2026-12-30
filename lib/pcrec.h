@@ -858,10 +858,10 @@ enum {
  * fixed distance from the match's start or end, the search and the find-all
  * iterator end at the DFA's span and write the groups from it, and the
  * backtracking VM runs for the match-here entries alone; `<PREFIX>_VM_SEARCH`
- * reads `"dfa"` where it applies. NOT YET ON BY DEFAULT: until it is, this bit
- * states the default. The answers are the same either way except where the
- * VM's search would have given up on a budget; masked out of `rx_info.flags`.
- * Deny only. A `#define` for bit 32's reason. */
+ * reads `"dfa"` where it applies. The answers are the same either way except
+ * where the VM's search would have given up on a budget; masked out of
+ * `rx_info.flags`. A PUBLIC deny because the VM-free search can be slower on
+ * short patterns of fixed width made of classes. Deny only. A `#define` for bit 32's reason. */
 #define PCREC_NO_VM_FREE_SEARCH PCREC_BIT(59)
 
 /* [ENG-ABS-CARET] `-fno-one-pass-caret` -- deny the ONE-PASS SEARCH of a
