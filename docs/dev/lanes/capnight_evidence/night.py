@@ -67,7 +67,7 @@ def program(d, tree, pat, flags, arms, T, kinds, every, alter=None):
     json.dump(dict(flags=fl, pat=pat.hex(), args=args), open(d + '/args.json', 'w'))
     return st_, dict(re.findall(r'(\w+) (\d+);', out))
 def two_stores(s, a):
-    m = re.search(r'^static inline[^\n]*\b%s_report_captures\(.*?^\}' % a, s, re.S | re.M)
+    m = re.search(r'^static [^\n;]*\b%s_report_captures\(.*?^\}' % a, s, re.S | re.M)
     b, k = re.subn(r'(\bcapture_spans\[[^\]]+\]\[1\]) = ([^;]*);', lambda q: '*(%s *)&%s = (%s)(%s);' % (U, q[1], U, q[2]), m[0]); assert k >= 1, 'no store of an end found'
     return s[:m.start()] + b + s[m.end():]
 def one_set(tree, out, r):
@@ -86,9 +86,10 @@ def one_store(tree, out, q):
     i, pat, t, r = q
     if t is None:
         R = random.Random('stores ' + i); w, f, t = hexs(r['words']), hexs(r['fill'])[0], b''
-        while len(t) < 1 << 16: t += R.choice(w) + f
-    t = t[:120000]; T = {k: t for k in ('end', 'copy', 'late', 'next')}
-    s, m = program(f'{out}/stores/{i}', tree, pat, '-', {'ta': [], 'tb': [], 'nw': []}, T, dict(end='e', copy='c', late='l', next='n'), False, {'nw': two_stores})
+        while len(t) < 1 << 16: t += R.choice(w) + f * R.randint(1, 24)   # a word, a gap
+        if i == 'h00': t = open(tree + '/docs/spec/tuning.md', 'rb').read()[:1 << 16]   # the control, on the text r66why saw its gain on
+    t = t[:120000]; T = {k: t for k in ('end', 'read', 'copy', 'late', 'next')}
+    s, m = program(f'{out}/stores/{i}', tree, pat, '-', {'ta': [], 'tb': [], 'nw': []}, T, dict(end='e', read='r', copy='c', late='l', next='n'), False, {'nw': two_stores})
     assert s['ta']['ENGINE'] == 'vm' and s['ta']['VM_SEARCH'] == 'vm', 'not a VM artifact'; assert int(m['end']) > 1
     d = f'{out}/stores/{i}'; return m, 'joined stores %d -> %d' % (joins(d, 'ta'), joins(d, 'nw'))
 def build(tree, out, jobs, only):
@@ -115,7 +116,7 @@ def run(out, k, R=7, NS=1e6):
             for i in (ids if j % 2 else ids[::-1]): c, t = launch(out, 'set', i, j, R, NS, want and want[i]); bad += c != 0; n += 1; f.write(t)
             print('layout %d done, load %.1f, %.0f s' % (j, os.getloadavg()[0], time.time() - t0), flush=True)
     print('night.py pass %d COMPLETE programs %d bad %d, %.0f s' % (k, n, bad, time.time() - t0)); return bad
-def stores(out, R=5, NS=1e6):
+def stores(out, R=9, NS=1e6):
     bad = n = 0; t0 = time.time()
     with open(out + '/stores.tsv', 'w') as f:
         for j in range(L):
