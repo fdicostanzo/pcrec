@@ -177,6 +177,30 @@ PLACE-1.
   compares. R-68's design owns that seam (the loop slot versus its form at those sites); it is noted here, not judged.
 - lane/memfn-r67 is still 4c57fae73.
 
+## Findings that interact with LOOP-1's ruled fix (manager: fix (i), general, a clamped start wherever C can exceed N)
+- **JOB-1 / the timed commit.** The fix moves timed bytes at RAISE sites, which include g0008, g0026 and g0040.
+  N_SHA in tests/memfn/timing/r67time_job.sh must move to the fix's commit, and the manifest fix (`*.[ch]`) should land
+  in the same commit, so the first real run records the full manifest. The job is queued from the branch tip, which
+  then carries the new N_SHA.
+- **The shape check's literal.** `wl_gcc_arm` (wrap_shape_check.py) builds `P = S + C` itself, from the design text.
+  The fix must re-derive it there from the same RAISE fact; a site-list copy is not acceptable, as in RULING-1. If the
+  check is not re-derived, every RAISE mover reds `the gcc arm is not the design's literal`. A RAISE witness (for
+  example `(?<=[a-c])[0-9]{2}` or `\b[\xc7-\xff][A-Z]`) should join walk-loop's WITNESSES, since the 606-row
+  population has none.
+- **S5992's anchor.** Its SAB_BEFORE is the line that writes `{ const unsigned char *P = S + C, *L = LIM; `
+  (window_find.c, `kb_printf(&g, "{ const unsigned char *%s = %s + %s, ...`). If the fix edits that line, the row's
+  SAB_COUNT match fails and the row needs re-anchoring. Its REACH (`*rx_mf1_l = rx_mf1_s + (rx_mf1_n > 7 ? ...); for`)
+  should still match at `\d{8}` (no RAISE). Run `scripts/m6read_check_sab_anchors.py` on the fix.
+- **A new sabotage row.** It should plant the clamp dropped at a RAISE site. Its net is a shape-check RAISE witness;
+  answers cannot see it.
+- **SPEC-1 and the design.** tuning.md §2.66 and walk_loop.md §2.2 (the "C <= N at entry" proof) are re-worded in the
+  same change. SPEC-1's candidacy text can ride along.
+- **The census (r67_census.py).** It needs RAISE rows in its population or its own witness list. The guard-page leg
+  cannot see the fix, since no byte was ever read. The proof is the shape literal plus a pointer probe such as the
+  critic's `PTR-OUT` check.
+- **Unaffected:** CHECK-1, CHECK-2, CHECK-3, LOOP-2, PLACE-1. The identity and clang proofs need a re-run on the fix
+  commit, because the `#else` arm must stay today's loop. The clamp belongs in the gcc arm only.
+
 ## RULINGS (kit manager, 2026-12-30)
 - **LOOP-1:** FIX-NOW, in the GENERAL form (R-12 to the lane): the start is clamped into range wherever C can exceed N, derived from the RAISE fact, not a site list. Accepting the UB is REJECTED. Sabotage S6017 (main). Fix lane r67loop1; main relaxed its condition 2 for tonight (R-13).
 - **SPEC-1, JOB-1, CHECK-1 and CHECK-2:** FIX-NOW in the same lane.
