@@ -70,6 +70,7 @@ None for this design lane. The x86 census, part 1 and part 2 of the timing and t
 
 ## STATE AT HANDOFF
 
+- OWED: none
 - Committed and pushed on lane/memfn-r67. Rulings file `r67design_rulings.md`: empty at every checkpoint (no ruling applied).
 - Checks: `make -s test-plan-lint` (2 passed, 0 failed) and `make -s test-spec-history` (11 passed, 0 failed), both green at this commit.
 - Next: one design critic on walk_loop.md rev 1 (R-67 PROCESS), main's answers to the five questions, then U1.
