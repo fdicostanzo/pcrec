@@ -113,8 +113,14 @@ beside the first, never in a mark.
 (min..max), the ratio, and the leg-text null both in cycles and in percent; the report prints cycles first, then the
 ratio (`H 20,517 (20,516..20,518) W 4,130 (4,129..4,131) 0.20; null 0.9 %, 49 cycles`). Per M row it prints k, the
 largest shift, E_fail (three analyses), E_rate, m(STOP), M, context, stratum and w_walk beside its cells, and the marks
-once over each of the four strata and once over M's rows split at E_fail 1.4 (printed, not judged: E_fail is reported,
-not deciding).
+once over M's rows split at E_fail 1.4 (printed, not judged: E_fail is reported, not deciding); the four strata are
+judged by mark E, their other marks printed.
+
+**The corpus report (R-9; a report, not a mark, and in no verdict clause).** Beside each compiler's verdict the report
+prints the 13 corpus sites that move (7 patterns, `r68rev3_evidence/census/moved.tsv`) timed like an M row: per pattern the
+hop (H, today) and the decline (W) cycles a byte on every text, each with its spread and the null beside, then the ratio,
+and the site count and the pattern's `w_walk`. The three assertion-bounded patterns (`\b(\w\w)\b` the fixed point, `\b\w*?\B\w`) print
+with the rest. They carry the plain rule's cost on real windows, for the owner; no row of them is added to M or N.
 
 ## VOID and INCOMPLETE
 
@@ -145,6 +151,7 @@ max(1, floor(p x cells)) cells.
 | B | no kind of text loses: the mean of each of none, late, dense, near, freq, short, prose, log, source, records at most 1.03 (a text with under 4 rows: printed, not judged) |
 | C | worst natural cell: at most max(1, floor(0.02 x natural cells)) over 1.10, none over 1.20 |
 | D | worst made cell: at most max(1, floor(0.05 x the cells of dense, near, freq, short)) over 1.25, none over 1.50 |
+| E | no stratum loses (R-9, review r434 F13's hole: a mean over all of M can hide a losing stratum): each of the four strata (W/tab, R/tab, W/cmp, R/cmp), judged BY ITSELF over its own judged rows (12 as frozen, 48 natural cells), has mean `natural` at most 1.03 on this compiler. A stratum with under 8 judged rows after the drops is INCOMPLETE (no line), never a silent pass |
 | F | size: printed (median and worst bytes the decline adds or removes a row), not judged (loopmend's amendment 1) |
 
 The band-leg PASSES when every mark holds. Every cell over 1.10 is listed with its cause read from the machine code and
@@ -154,7 +161,8 @@ goes to main in `slower.tsv`, for the owner, whatever the verdict.
 ## Verdict (one line per compiler; gcc 15.2 -O2 and clang 21 -O2 on the x86 box decide)
 
 - **Per compiler:** M passes: **LAND** (D-hors needs a window of three positions). M fails: **DROP** (today's two), with
-  each failing mark and its cells. `VERDICT a <compiler> LAND | DROP <marks> | VOID <why>`.
+  each failing mark and its cells; a failing mark E names the stratum (`DROP E[W/tab]`). `VERDICT a <compiler> LAND | DROP <marks> | VOID <why>`.
+  A DROP by a stratum does not bring a second reading of these rows: the narrower fact (the stop test's mass) is a NEW rule on NEW rows (R-9).
 - **(a) lands only as one fact:** it is a site fact in compiler-agnostic C (D252: no compiler in a table), so it lands
   only if gcc's and clang's lines are both LAND and no veto stands on either compiler. Lines that differ, a DROP or VOID
   on either, or a veto on either stop (a)'s landing and go to main (`r68-hop-split`; R-68: "do not split by compiler
@@ -191,4 +199,5 @@ clang at -O2 and -O3): the wall is the job's first estimate, printed by `--dry-r
 4. The null's limit: 5 % (loopmend's 35 rounds held under 1.6 % on this box); a null over 2 % is printed as a caveat
    beside mark B (rev 2's open choice 6, as recommended).
 5. `near` is judged (above), by the brief's "Mark D is judged on the k <= 2 sites that move".
-6. The fixed point's VOID limit, 0.40: twice main's 0.20, below every reading of the hop on that pattern.
+6. Mark E's 1.03 (R-9): kept, not re-chosen. At 12 rows a stratum the mean is over 48 natural cells; the null limit is 5 % a cell, so a cell's noise shrinks to about 5 %/sqrt(48) = 0.7 % in the mean, well inside 3 %; one row at 1.15 on all four texts moves the stratum mean by 1.2 %, so the mark reads two such rows and not one. The same 1.03 is mark B's, over fewer cells (a text's 12 cells at 12 rows). No other number is proposed. 8 rows is the floor under which a stratum is INCOMPLETE.
+7. The fixed point's VOID limit, 0.40: twice main's 0.20, below every reading of the hop on that pattern.

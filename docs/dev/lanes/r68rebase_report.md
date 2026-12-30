@@ -50,6 +50,17 @@ Text moved: the baseline commit in `docs/design/memfn/hop_limits.md` (header, ev
 (Population) and `r68floor_rule.md` (header) is fefe435e8 (the WIP named as where it was first measured); the rule gains
 the rows' sha256. STATUS stays DRAFT, FROZEN-READY. The rule's text, E_fail numbers and counts did not change.
 
+## R-9 added to the rule (after the re-run)
+
+`r68time_rule.md` gains **mark E**: each of the four strata (W/tab, R/tab, W/cmp, R/cmp) is judged by itself, mean
+`natural` at most 1.03 on each deciding compiler; a stratum over it is `DROP E[stratum]`, and a DROP by a stratum brings
+a NEW rule on NEW rows, not a second reading (R-9). A stratum with under 8 judged rows is INCOMPLETE. The 13 corpus
+sites' cycles (hop and decline, beside the verdict) are a printed report, in no mark. Settled item 6 records why 1.03 is
+kept: 12 rows a stratum is 48 natural cells, a cell's 5 % null shrinks to about 0.7 % in the mean, one row at 1.15 on all
+four texts moves the mean 1.2 %. **I propose no other number.** The population is unchanged: the new rule text needs no
+new rows, so **the population sha256 is still `a4c30fca19c9be406ead27bdff659b9b62d57f7319825d0b007d3d6b82c33cb2`** (rows
+only `7b4178bb...e6738`); the rule's STATUS stays DRAFT, FROZEN-READY.
+
 ## Checks run
 
 `make -s test-plan-lint`: checks failed 0. `make -s test-spec-history`: checks failed 0.
