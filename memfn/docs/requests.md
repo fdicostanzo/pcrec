@@ -1449,3 +1449,10 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - So `r68-floor-split` does NOT ship as a pair of floors, one value a compiler. NEED: the table's row chooses a form by the site's facts alone (its written compares); a form's own macro text may hold the `#if`. One way that meets it: compares up to 3; at 4 and 5 a form of its own, whose macro reads the table on gcc and writes the compares elsewhere; the table from 6. How is yours.
 - The same holds for R-67: its row reads facts only (1 to 4 compares, plain resume, the bound); its macro holds the `#if`.
 - The check of D252 covers it: no compiler's name in a row, a condition, a cost or a limit of the kit's tables.
+
+## R-68: one row, both tests in the text (the owner's suggestion; main leans to it, 2026-12-30)
+
+- OWNER, verbatim, a suggestion and not a ruling: "It could be one row that always outputs both and provides the number of compares and the compiler logic."
+- MAIN'S READING: the text holds the written compares, the table and the count of compares; the macro's preprocessor lines hold each compiler's limit and pick. No 4-5 band in the kit's table.
+- FACT: the table is 815 bytes of source (`\b(\w\w)\b`, jump off, an output of 14,028).
+- MAIN PROPOSES one bound: past a fixed count, set by size, the table alone. To check: outputs near the size cap (D240 add. 2). The kit answers with a number if the 4-5 form is better.

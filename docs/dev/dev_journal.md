@@ -30351,3 +30351,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 11:26 r431: K284's fix complete, no blocker; K285 filed (a self-check fires on a lowered-limits build). Kit: r428 says REVISE on R-68 (the expected shift was read on matching text only; hex8 lost its jump under log analyses), rev 2 about 17:00.
 - 11:43 OWNER: table-by-compiler answered with a standing rule (D252): the kit's macros may differ by compiler, the output is one text for all, pcrec never knows one. K285 has a lane (sonnet).
 - 11:44 OWNER sharpened D252: no compiler in a decision table, the kit's included; the `#if` lives in a form's own macro. R-68's floor pair becomes a form by compares.
+- 11:46 OWNER suggests for R-68's floor: one row, always both tests in the text, the count and the compiler logic beside them; main leans to it, sent to the kit (table text 815 bytes).
