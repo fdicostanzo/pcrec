@@ -4068,7 +4068,11 @@ run_one() {
                 ;;
             moving)
                 # [ENG-TDFA] step T2: the artifacts that hold a finish -- see
-                # the vocabulary entry above.
+                # the vocabulary entry above. A plant in the generator that drops
+                # a read leaves a register set and not read: here that is a
+                # warning, so the row is judged by its answers. The suite's own
+                # run keeps it an error (S5912, S5926, 2026-12-29).
+                GENCFLAGS="-O1 -std=gnu11 -Wall -Wextra -Werror -Wno-error=unused-but-set-variable" \
                 PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" POPS= ARTIFACTS="guard declined named" \
                     "${ARMT[@]}" bash "$tree/tests/captures/run_finish.sh" > "$work/moving.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/moving.log" | grep -oE '[0-9]+')"
