@@ -1,0 +1,14 @@
+--- a/src/core/compile.c
++++ b/src/core/compile.c
+@@ -5282,7 +5282,10 @@
+         run.tune_returned = at != 0;
+         rc = compile_driver(pattern, &other, out, err, ir_out, defs, compose,
+                             facts_hook, emit_in, describe_ncap, &run);
+-        if (!at) dial = run.end == RUN_OVER_BYTES;
++        if (!at) {
++            dial = run.end == RUN_OVER_BYTES;
++            if (rc != 0 && err && run.end != RUN_BROKEN) first = *err;
++        }
+     }
+     run_deliver(&run, emit_in, rc == 0 ? facts_out : NULL);
+     if (rc == 0 && run.tune_returned)

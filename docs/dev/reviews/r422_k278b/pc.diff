@@ -1,0 +1,11 @@
+--- a/src/gen/emit_vm.c
++++ b/src/gen/emit_vm.c
+@@ -12530,7 +12530,7 @@
+         pfwhy = cx->fit_seq[i]->pfwhy;
+     if (pfwhy)
+         pcrec_sb_stampf(c, v->up, "VM_PREFILTER_WHY", pfwhy,
+-                  cx->size_cap_bytes, cx->size_cap_limit);
++                  cx->size_cap_bytes, cx->size_cap_limit + (cx->opt->encoding != 0) + 2 * !!pcrec_flags_has(cx->opt->flags, PCREC_NO_SPLICE_CALLS));
+     /* [OPT-4] AND WHICH LANGUAGE THAT HYBRID ANSWERS FOR (K39; docs/design/
+      * prefilter_count_independence.md). `RX_VM_PREFILTER` says a DFA scan is
+      * in this artifact; this says whether that scan recognises the pattern's

@@ -1,0 +1,11 @@
+--- a/src/core/compile.c
++++ b/src/core/compile.c
+@@ -2059,7 +2059,7 @@
+       .applies = fit_prefilter_applies, .act = FIT_DROP_PREFILTER, .on = FIT_L_SIZE,
+       .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_TO_PREFILTER, PCREC_NO_PREFILTER,
+                 FIT_CARRY_SIZECAP, false, true, FIT_COMP_KEEP },
+-      .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS,
++      .cells = { { ESEL_PASS, ESEL_PASS }, PFLW_PASS,
+                  "\"size cap retry, hybrid %llu > %llu\"" },
+       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+       .ends_one_pass = FIT_OP_ENDS,
