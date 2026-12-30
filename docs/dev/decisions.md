@@ -11007,3 +11007,13 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING, his.** The 2026-08-18 ruling no longer applies. No engine member, stamp or selection row for it.
 - **His concern, the measure for [STATE-CODE]:** well organized decision making and modular structure, so that the project can grow without getting bogged down.
 - **Mine:** what [ENG-DIRECT] holds besides (fixed text as one compare, counted loops in place of a state for each repeat) stays on the plan.
+
+## D249 — `byte-loop-gcc`: the window search's byte loop is written as one loop for gcc, both forms in the output, chosen by `#if` (Frank, 2026-12-30, session 166)
+
+- **Context.** The timing of 2026-12-30: fixed-place groups finished by the DFA pass 12 of 15 cells; two are too noisy to call; `cover` without a match is 1.091 of today, so the switch may not land as it is. Shown by changing the loop alone: the cause is the search's byte loop, which the same pattern without groups runs today (`\b(\d{4})\b`, 4 KB, gcc -O2: today 4,054 cycles, groups on 12,033, one loop 4,034; docs/dev/lanes/capnight_evidence/cure_2026-12-30/README.md). On clang no spelling tried wins everywhere.
+- **His question first:** "Can we do it blindly by having it always output both and #if the compiler type? Was that already the plan?" Told: yes; both loops are always in the generated C, around the macro's definition and not inside working code; clang keeps today's loop; the text costs size; both forms are tested; the timing is not skipped, since the figures are a hand edit's.
+- **Asked:** "Shall I have the kit build it this way, with both loops in the output and an `#if` choosing, and hold fixed-place groups until that search is re-timed?" Verbatim: "byte-loop-gcc: yes".
+- **RULING, his.** The build go for that. Fixed-place groups stay off until that kind of search is timed again with the kit's own text and passes. It lowers main's earlier bar, one loop good for both compilers. It answers `four-digit-loss` too.
+- **Under the hold on new optimizations** (D212 addendum 1) this is the repair of a loop that ships, and it stands in front of his first item.
+- **Told to him as not solved:** `\b(\w\w)\b` runs another loop, a hop by a table (today 5,521 cycles, groups on 20,480, one step in place of the hop 12,326).
+- **Mine:** the marks of the re-timing are the ones frozen already (the switch's section 6 for `cover`; docs/dev/lanes/loopwhy_rule.md part 2 for the loop itself); a design critic and a code critic as for every unit.

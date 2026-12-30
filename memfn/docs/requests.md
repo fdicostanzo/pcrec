@@ -1380,3 +1380,19 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - YOURS: names, home, whether the macro is undefined after use, how the level choice is written. Program text moves: a (B) re-pin, no abi step (D207).
 - ORDER: walk_vector.md rev 4 and its critic, review r414; then code. The hold on U2 and U3 is lifted for that.
 - NOT ASKED: why the function gained on ordinary text; that is main's plan row [WALK-GAIN].
+
+## R-67 (main, 2026-12-30): the window search's byte loop as ONE loop for gcc, both forms in the text (build go D249)
+
+- OWNER: "byte-loop-gcc: yes" (D249), to: both loops always in the output, an `#if` on the compiler choosing, and fixed-place groups held until that search is re-timed. His first item waits for this, so it goes AHEAD of U3's landing; U3's review fixes and rule go on.
+- NEED: compiled by gcc, a window search's byte walk costs about one taken jump a byte on text without a match, also where near misses are common. Compiled by clang, its machine code is today's.
+- NEED: the choice is made when the artifact is compiled, by the preprocessor, outside every function body (D155 add. 1). clang defines `__GNUC__` too. A compiler that is neither gets today's loop.
+- FACT, the cause (docs/dev/lanes/loopwhy_report.md): the search moves on by one byte in two places, "not a stop byte" and "a stop byte, but the window fails"; gcc joins them where it likes, and `\b(\d{4})\b` ends at three jumps a byte. Written as one loop with the usual way marked, 120 of 120 unseen patterns take one; time against today 0.79 without a match, 0.88 prose, 0.86 log, 0.85 near misses; 1.2 % of ordinary cells over 1.10.
+- FACT: that loop holds the window's test as well. Today's macro holds only the inner walk, so the text that is chosen between is larger than the macro of D240 addendum 1. U3 redefines that macro at a vector level (D240 addendum 3): both must hold together, and U3's yardstick at x86 becomes the loop the default ships then.
+- FACT (docs/dev/lanes/capnight_evidence/cure_2026-12-30/README.md): with the one loop, a set of several ranges tested by compares still costs two cycles a byte (`([^a-z ])` 8,031 against 4,038 with a table; `([aeiou])[bcdfg][hjklm]...` 8,215 against 4,127). R-62's floor of 6 written compares was measured on today's loop, not on this one.
+- FACT: on clang every form tried loses somewhere (1.04 to 1.9 cycles a byte against about 1.0).
+- FACT: `\b(\w\w)\b` runs the hop by a table, not this loop: 20,480 cycles for 4 KB with groups on the DFA, 5,521 today. Not asked here; say if your design covers it.
+- LIMIT: a pattern near the emitted-size limit can cross it by the added text; D240 addendum 2 accepts that at the shipped limit. Give the bytes a pattern, median and worst.
+- NOT ASKED: any change for clang, for SIMD levels, or for another loop; any new public flag. A test-only deny row, so that today's text can be asked for.
+- DONE WHEN: answers equal on both compilers (each form run by its own compiler); machine code equal to today's over your census on clang, -O2 and -O3; the movers on gcc listed; and the timing passes: part 2 of docs/dev/lanes/loopwhy_rule.md on patterns you have not used, and the `cover` cells of the fixed-place switch, which main times on lane/capu4d4 with your branch merged.
+- PROCESS: a short design with one critic, then code with one critic; ask main for the review numbers. x86 timing after 01:00 on main's box; the Mac has no gcc verdict to give.
+- PRIORITY: first. SIZE: S to M.
