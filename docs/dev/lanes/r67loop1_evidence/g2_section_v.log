@@ -1,0 +1,15 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+G2V level LV_A64_Q16 at armv8-a: family arm64 stamp q16 vw 16
+G2VU cases 1430 rendered-V 1216 refused 22 (empty-set cases 22)
+G2VU population vscan/b16=448 vwin/b16=768
+G2VU kinds full255=114 high=95 named=76 neg=304 ranges=304 removed=323
+G2VU windows 1277731 (x2 placements) false 660066 wrong 0 hashes 14016
+G2VU driven: calls 2555462, flush low 1277731 high 1277731, of 1277731 windows described; staircase windows 48867
+G2VW patterns 84 artifacts 336 subjects 11280 (staircase 10440)
+G2VW population (k source, per pattern x width) vscan/b16=32 vwin/b16=55
+G2VW mixed patterns x widths with a V site 8; kit/k-source disagreements 0
+G2VW find-all runs 90240 (both placements) wrong 0; matches over V-site patterns 6659
+G2VW driven: runs off 45120 on 45120 (V-site artifacts on 22664), placement low 45120 high 45120, flush low 45120 high 45120
+checks passed: 2837
+checks failed: 0
+rc=0
