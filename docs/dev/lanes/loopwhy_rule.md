@@ -27,12 +27,12 @@ F is read by the same three marks beside it. Cells over 1.10 are listed with the
 
 **If one mark fails the rule fails.** No exception is picked from this run.
 
-## First rule, part 1: FAILS (read 2026-12-29 22:47)
+## First rule, part 1: FAILS (read 2026-12-29, before 22:46)
 Marks 1, 3 and 4 hold; mark 2 does not: 133 of 143 (93 %) at one jump a byte, 95 % asked. All ten are one class, `[jkxzq]`, five separate letters.
 gcc folds five separate compares into one bit test, and the hint does not survive that (with gcc's folding pass switched off, one jump again).
 Part 2 was not read.
 
-## Second rule (FROZEN 2026-12-29 22:53, before `fresh2.tsv` was run)
+## Second rule (FROZEN 2026-12-29 22:46, commit 70d92ca80, before `fresh2.tsv` was run)
 Chosen after seeing the first list, so it is judged only on a second one.
 **The rule under test.** As the first, but only where the test has ONE TO FOUR compares; at five, today's text stays.
 **Population.** `loopwhy_evidence/fresh2.tsv`: 120 patterns with new classes and new shapes, one to four compares, no loop text seen before.
