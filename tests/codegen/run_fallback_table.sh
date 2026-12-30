@@ -802,6 +802,26 @@ shape pwhy-sizecap VM_PREFILTER_WHY 'size cap retry, hybrid N > M' hybrid '(\p{X
 # drop row that stopped carrying still printed that earlier attempt's N > M).
 shape pwhy-sizecap-first VM_PREFILTER_WHY 'size cap retry, hybrid N > M (first rung)' hybrid \
       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-prefilter-collapse --harness=no-start-landing
+# r422 F3: the same figures where a DFA overflow came first (K278's pattern): no
+# other row sees a size quoted after an overflow.
+shape pwhy-sizecap-ovf VM_PREFILTER_WHY 'size cap retry, hybrid N > M (after an overflow)' hybrid "$W_OVFPFD" -e utf8
+
+# r422 F1: a refusal is that of the last run at the position asked for. Here only
+# the second round (limits.md 8.4 para 5a) measures that a smaller unroll factor
+# fits, so the first run's text would name no option. The one named must compile.
+W_REFADV='\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}(?:(?:([a-z]{2,}(?i:k)+(?!ab)){7}){7}){4}'
+if compile refadv default "$W_REFADV" -e utf8; then
+    bad "refusal advice: the witness compiles by default, so it is no witness (re-aim it)"
+else
+    opt="$(sed -n 's/.*try \(--unroll=[0-9]*\),.*/\1/p' "$WORK/refadv.err")"
+    if [ -z "$opt" ]; then
+        bad "refusal advice: the refusal names no factor: $(head -1 "$WORK/refadv.err")"
+    elif compile refadv-opt default "$W_REFADV" -e utf8 "$opt"; then
+        ok "refusal advice: the refusal names $opt, and that compiles"
+    else
+        bad "refusal advice: the refusal names $opt, which is refused: $(head -1 "$WORK/refadv-opt.err")"
+    fi
+fi
 
 # RX_VM_PREFILTER_WHY is the DROP form's alone: absent where a prefilter
 # survives (it explains a "none", never a hybrid).

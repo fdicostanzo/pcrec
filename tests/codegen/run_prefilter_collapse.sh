@@ -681,6 +681,11 @@ else
     else
         bad "[sel] $n_sel_forced artifact(s) stamp RX_ENGINE_SEL \"forced\" with no --engine= on the command line (first: '$sel_ex')"
     fi
+    # A floor (r422 F4): a drop-prefilter that writes no stamp would leave the
+    # cross-check below with nothing to read and passing.
+    if [ "$n_sel_dropped" -lt 1 ]; then
+        bad "[sel] no artifact of the sweep says RX_VM_PREFILTER_WHY dropped a hybrid for size (floor 1)"
+    fi
     if [ "$n_sel_cross" -eq 0 ]; then
         ok "[sel] every route naming a prefilter outcome agrees with RX_VM_PREFILTER and RX_VM_PREFILTER_LANG ($n_sel_dropped dropped theirs for size, as RX_VM_PREFILTER_WHY says) — different macros, different write sites, same verdict"
     else

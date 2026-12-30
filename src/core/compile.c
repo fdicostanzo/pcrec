@@ -5200,9 +5200,11 @@ static void run_deliver(CompileRun *run, const PcrecEmitIn *in, PcrecListing *li
  * If none fits and a row of `fit_rungs[]` waited for that (`row_waits`, K278),
  * the positions are gone through once more, the one asked for first, with
  * `dial_spent` set: the row costs more than a position does, so no position's
- * artifact is given up for it. If none fits then either, the FIRST refusal is
- * the answer: it speaks of the position that was asked for. A run that BROKE
- * ends the compile and reports its own failure, since it gave no verdict.
+ * artifact is given up for it. If none fits then either, the answer is the
+ * refusal of the last run at the position asked for (the second round's, where
+ * it ran there, else the first run's): it speaks of that position and of what
+ * every row could give up. A run that BROKE ends the compile and reports its
+ * own failure, since it gave no verdict.
  *
  * Before any of that, A ONE-PASS RUN THAT DID NOT FIT (`run_is_one_pass`) is
  * answered by today's compile, a second whole run with `one_pass_denied`,
@@ -5282,7 +5284,10 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
         run.tune_returned = at != 0;
         rc = compile_driver(pattern, &other, out, err, ir_out, defs, compose,
                             facts_hook, emit_in, describe_ncap, &run);
-        if (!at) dial = run.end == RUN_OVER_BYTES;
+        if (!at) {
+            dial = run.end == RUN_OVER_BYTES;
+            if (rc != 0 && err && run.end != RUN_BROKEN) first = *err;
+        }
     }
     run_deliver(&run, emit_in, rc == 0 ? facts_out : NULL);
     if (rc == 0 && run.tune_returned)
