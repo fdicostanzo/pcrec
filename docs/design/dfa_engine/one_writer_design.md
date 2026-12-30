@@ -356,5 +356,5 @@ Found by asking both texts of the walker patterns in tests/ and scripts/ every s
 **For the owner. `walker-build`:** may A, B and C be built, after the finisher's table?
 - *Gain:* a matching call goes from about 23 cycles to 14, and from 88 to 51 where the pattern holds a run; the access log from 1,003 to 425.
 - *Price, range:* some very large patterns move to the slower engine. Worst: a row of N different sets stays on the DFA up to N = 979 instead of 1,854; a row of N different loops up to 1,503 instead of 1,793; `^(?:\d*[a-z]){N}` up to 2,659 instead of 2,946 (section 6). No pattern of the corpus moves.
-- *Price, time:* 13 patterns run by the VM turn a too short text away 0.6 to 1.2 cycles later, on 9 to 13. The frozen rule says no to that; your yes puts a limit of 1.5 cycles on those 13 (section 8).
+- *Price, time:* 13 patterns whose artifact is stamped `vm` (their search is this DFA alone, their groups being at fixed places) turn a too short text away 0.6 to 1.2 cycles later, on 9 to 13. The frozen rule says no to that; your yes puts a limit of 1.5 cycles on those 13 (section 8).
 - *Copies:* gcc may write the prefilter of a VM pattern into its callers; the files are smaller all the same.
