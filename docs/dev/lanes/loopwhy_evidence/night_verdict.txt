@@ -1,0 +1,271 @@
+== fresh2: 120 patterns, 1034 cells, null 95th percentile 2.1 %
+  Q/today prose 0.879 log 0.862 source 0.879 records 0.850 none 0.788 late 0.825 dense 0.950 near 0.846 freq 0.948 | natural 0.867 | over 1.10: natural 1.2 %, made 3.2 % | marks yes yes yes
+     short calls: median -7.4 cycles a call
+     1.25 log      [\\xa0-\\xff]{20}  cycles 1.00 to 1.25 (null 1.00)  instructions/jumps/misses 6.0/1.00/0.0000 to 5.0/1.00/0.0000
+     1.25 records  [\\xa0-\\xff]{20}  cycles 1.00 to 1.25 (null 1.00)  instructions/jumps/misses 6.0/1.00/0.0000 to 5.0/1.00/0.0000
+     1.25 source   [\\xa0-\\xff]{20}  cycles 1.02 to 1.28 (null 1.02)  instructions/jumps/misses 6.0/1.00/0.0010 to 5.0/1.00/0.0011
+     1.25 late     [\\xa0-\\xff]{20}  cycles 1.01 to 1.26 (null 1.01)  instructions/jumps/misses 6.0/1.00/0.0002 to 5.0/1.00/0.0002
+     1.24 none     [\\xa0-\\xff]{20}  cycles 1.01 to 1.25 (null 1.01)  instructions/jumps/misses 6.0/1.00/0.0003 to 5.0/1.00/0.0003
+     1.23 prose    [\\xa0-\\xff]{20}  cycles 1.14 to 1.40 (null 1.14)  instructions/jumps/misses 6.1/1.02/0.0052 to 5.0/1.00/0.0062
+     1.19 dense    (?m)[^0-9 ]\\s$  cycles 4.58 to 5.45 (null 4.49)  instructions/jumps/misses 22.6/2.30/0.0032 to 25.1/2.80/0.0048
+     1.19 near     (?m)[^0-9 ]\\s$  cycles 3.28 to 3.89 (null 3.24)  instructions/jumps/misses 15.4/2.29/0.0036 to 15.6/2.54/0.0086
+     1.18 near     (?m)[a-dw-z]\\s$  cycles 3.28 to 3.87 (null 3.27)  instructions/jumps/misses 15.1/2.37/0.0010 to 15.4/2.62/0.0001
+     1.18 freq     (?m)[2-7]\\s$  cycles 9.81 to 11.54 (null 9.86)  instructions/jumps/misses 12.0/1.00/0.3111 to 10.0/1.00/0.4357
+     1.18 near     (?m)[m-r%]\\s$  cycles 3.33 to 3.92 (null 3.33)  instructions/jumps/misses 14.3/2.46/0.0068 to 14.6/2.72/0.0117
+     1.17 freq     (?m)[A-F]\\s$  cycles 9.89 to 11.55 (null 9.90)  instructions/jumps/misses 12.0/1.00/0.4657 to 10.0/1.00/0.4350
+     1.14 near     \\b[#%&@][a-z]  cycles 2.63 to 3.00 (null 2.51)  instructions/jumps/misses 13.5/1.00/0.0001 to 11.5/1.50/0.0001
+     1.13 dense    (?<![A-Za-z])[A-F.]  cycles 4.94 to 5.60 (null 5.02)  instructions/jumps/misses 22.8/1.95/0.0014 to 24.8/2.43/0.0011
+     1.12 records  (?<![A-Za-z])[!-/;]  cycles 4.59 to 5.17 (null 4.47)  instructions/jumps/misses 18.3/1.76/0.0185 to 19.6/2.37/0.0181
+     1.12 prose    [a-dw-z]{2}(?![0-9])  cycles 5.72 to 6.43 (null 5.73)  instructions/jumps/misses 12.2/1.30/0.1439 to 11.1/1.09/0.1932
+     1.12 near     (?m)[m-r]\\s$  cycles 3.00 to 3.38 (null 2.94)  instructions/jumps/misses 13.3/2.25/0.0001 to 13.5/2.50/0.0001
+     1.12 dense    (?<![A-Za-z])[2-7_]  cycles 4.93 to 5.52 (null 5.01)  instructions/jumps/misses 22.8/1.96/0.0013 to 24.8/2.43/0.0001
+     1.12 dense    (?m)[m-r%]\\s$  cycles 4.65 to 5.19 (null 4.71)  instructions/jumps/misses 20.6/2.71/0.0073 to 22.3/2.96/0.0057
+     1.12 freq     (?m)[\\xa0-\\xff]\\s$  cycles 9.69 to 10.80 (null 9.70)  instructions/jumps/misses 10.0/1.00/0.3278 to 8.0/1.00/0.4264
+     1.11 dense    (?m)[m-r]\\s$  cycles 4.38 to 4.88 (null 4.25)  instructions/jumps/misses 20.0/2.50/0.0001 to 21.8/2.75/0.0001
+     1.11 dense    (?m)[a-dw-z]\\s$  cycles 4.88 to 5.42 (null 4.88)  instructions/jumps/misses 21.1/2.63/0.0002 to 23.4/2.88/0.0010
+     1.11 dense    (?<![A-Za-z])[m-r%]  cycles 5.05 to 5.61 (null 5.24)  instructions/jumps/misses 22.8/1.95/0.0449 to 24.8/2.44/0.0003
+     1.10 dense    \\b[2-7_][a-z]  cycles 4.33 to 4.78 (null 4.53)  instructions/jumps/misses 20.9/2.00/0.0008 to 21.3/2.25/0.0049
+  F/today prose 0.890 log 0.892 source 0.889 records 0.887 none 0.793 late 0.824 dense 1.003 near 1.066 freq 1.000 | natural 0.889 | over 1.10: natural 2.9 %, made 11.9 % | marks NO yes NO
+     short calls: median -2.5 cycles a call
+     1.60 near     (?m)[\\xa0-\\xff]\\s$  cycles 1.88 to 3.01 (null 1.88)  instructions/jumps/misses 10.0/1.00/0.0001 to 10.0/2.00/0.0001
+     1.55 near     [<{(]{20}  cycles 47.17 to 73.34 (null 46.82)  instructions/jumps/misses 88.5/8.61/0.8484 to 89.3/9.23/2.5962
+     1.55 near     [\\xa0-\\xff](?=[A-Z])  cycles 2.25 to 3.50 (null 2.25)  instructions/jumps/misses 12.0/1.00/0.0001 to 12.0/3.00/0.0002
+     1.55 near     [2-7](?=[A-Z])  cycles 2.25 to 3.50 (null 2.25)  instructions/jumps/misses 14.0/1.00/0.0001 to 14.0/3.00/0.0002
+     1.49 near     [\\xa0-\\xff][\\xa0-\\xff][\\xa0-\\xff][\\xa0-\\xff]  cycles 2.35 to 3.50 (null 2.34)  instructions/jumps/misses 10.5/1.50/0.0001 to 11.8/2.25/0.0001
+     1.43 near     [\\xa0-\\xff]{2}(?![0-9])  cycles 2.34 to 3.35 (null 2.42)  instructions/jumps/misses 11.0/1.33/0.0001 to 11.3/2.67/0.0001
+     1.43 near     [A-F][A-F][A-F][A-F]  cycles 2.54 to 3.63 (null 2.54)  instructions/jumps/misses 16.0/1.50/0.0001 to 16.8/2.25/0.0001
+     1.41 near     [2-7][2-7][2-7][2-7]  cycles 2.53 to 3.57 (null 2.54)  instructions/jumps/misses 16.0/1.50/0.0001 to 16.8/2.25/0.0001
+     1.41 near     (?m)[\\x01-\\x1f]\\s$  cycles 1.97 to 2.76 (null 2.00)  instructions/jumps/misses 12.0/1.00/0.0001 to 12.0/2.00/0.0001
+     1.39 near     (?m)[2-7]\\s$  cycles 2.00 to 2.78 (null 2.00)  instructions/jumps/misses 12.0/1.00/0.0001 to 12.0/2.00/0.0001
+     1.38 near     (?m)[A-F]\\s$  cycles 2.00 to 2.77 (null 2.00)  instructions/jumps/misses 12.0/1.00/0.0001 to 12.0/2.00/0.0001
+     1.38 near     (?m)[qxz]\\s$  cycles 3.49 to 4.80 (null 3.49)  instructions/jumps/misses 17.3/1.84/0.0000 to 18.3/3.00/0.0000
+     1.34 near     [\\x01-\\x1f][\\x01-\\x1f][\\x01-\\x1f][\\x01-\\x1f]  cycles 2.53 to 3.38 (null 2.47)  instructions/jumps/misses 16.0/1.50/0.0001 to 16.8/2.25/0.0001
+     1.30 near     [@#&][@#&][@#&][@#&]  cycles 3.32 to 4.32 (null 3.30)  instructions/jumps/misses 18.3/1.75/0.0001 to 19.8/2.50/0.0001
+     1.30 log      [m-r%][0-9][a-z]  cycles 1.99 to 2.58 (null 1.98)  instructions/jumps/misses 10.1/1.00/0.0117 to 10.1/1.47/0.0125
+     1.28 near     \\b[#%&@][a-z]  cycles 2.63 to 3.38 (null 2.51)  instructions/jumps/misses 13.5/1.00/0.0001 to 13.5/2.00/0.0001
+     1.28 near     ([\\xa0-\\xff])[^0-9]  cycles 1.76 to 2.25 (null 1.76)  instructions/jumps/misses 9.0/1.00/0.0001 to 8.5/2.00/0.0001
+     1.28 near     [^0-9 ][0-9][a-z]  cycles 2.62 to 3.34 (null 2.59)  instructions/jumps/misses 16.0/1.33/0.0001 to 16.0/2.33/0.0001
+     1.27 near     [#%&@][#%&@][#%&@][#%&@]  cycles 3.36 to 4.25 (null 3.40)  instructions/jumps/misses 18.3/1.75/0.0001 to 19.8/2.50/0.0001
+     1.27 near     (?<![A-Za-z])[m-r%]  cycles 2.51 to 3.19 (null 2.49)  instructions/jumps/misses 11.6/1.43/0.0000 to 13.6/1.50/0.0000
+     1.27 dense    (?m)[\\x01-\\x1f]\\s$  cycles 4.42 to 5.60 (null 4.47)  instructions/jumps/misses 21.7/1.78/0.0075 to 21.7/3.52/0.0080
+     1.26 near     (?m)[<{(]\\s$  cycles 2.99 to 3.78 (null 2.97)  instructions/jumps/misses 16.3/1.33/0.0000 to 16.3/2.00/0.0000
+     1.26 near     \\b[a-dw-z][a-z]  cycles 4.71 to 5.93 (null 4.92)  instructions/jumps/misses 23.6/2.66/0.0000 to 22.0/4.32/0.0000
+     1.26 near     \\b[<{(][a-z]  cycles 3.09 to 3.88 (null 2.96)  instructions/jumps/misses 15.8/1.34/0.0000 to 15.8/3.00/0.0000
+     1.24 freq     (?m)[2-7]\\s$  cycles 9.81 to 12.13 (null 9.86)  instructions/jumps/misses 12.0/1.00/0.3111 to 12.0/2.00/0.3970
+     1.22 near     ([<{(])[^0-9]  cycles 2.80 to 3.43 (null 2.80)  instructions/jumps/misses 15.3/1.34/0.0000 to 14.8/2.00/0.0000
+     1.22 freq     (?m)[A-F]\\s$  cycles 9.89 to 12.06 (null 9.90)  instructions/jumps/misses 12.0/1.00/0.4657 to 12.0/2.00/0.3960
+     1.21 near     [qxz](?=[A-Z])  cycles 3.64 to 4.42 (null 4.16)  instructions/jumps/misses 15.7/1.67/0.0000 to 15.7/3.00/0.0000
+     1.20 near     ([A-F])[^0-9]  cycles 1.88 to 2.25 (null 1.88)  instructions/jumps/misses 11.0/1.00/0.0001 to 10.5/2.00/0.0001
+     1.20 near     ([2-7])[^0-9]  cycles 1.88 to 2.25 (null 1.88)  instructions/jumps/misses 11.0/1.00/0.0001 to 10.5/2.00/0.0001
+     1.19 dense    [!-/;]\\B  cycles 12.98 to 15.43 (null 12.98)  instructions/jumps/misses 52.0/6.00/0.0194 to 54.0/8.95/0.0196
+     1.18 dense    (?<![A-Za-z])[A-F.]  cycles 4.94 to 5.83 (null 5.02)  instructions/jumps/misses 22.8/1.95/0.0014 to 23.8/2.67/0.0037
+     1.18 near     [A-F][0-9][a-z]  cycles 1.84 to 2.17 (null 1.84)  instructions/jumps/misses 10.7/1.00/0.0001 to 11.3/1.33/0.0001
+     1.18 near     [qxz]{2}(?![0-9])  cycles 3.76 to 4.43 (null 3.54)  instructions/jumps/misses 17.1/1.78/0.0001 to 17.4/2.67/0.0000
+     1.18 near     [\\x01-\\x1f][0-9][a-z]  cycles 1.84 to 2.17 (null 1.84)  instructions/jumps/misses 10.7/1.00/0.0001 to 11.3/1.33/0.0001
+     1.17 near     [#%&@]\\B  cycles 2.88 to 3.38 (null 2.88)  instructions/jumps/misses 13.5/1.50/0.0001 to 13.5/3.00/0.0001
+     1.17 near     [qxz][0-9][a-z]  cycles 3.23 to 3.79 (null 3.26)  instructions/jumps/misses 13.8/2.30/0.0000 to 15.2/2.66/0.0000
+     1.17 records  (?m)[A-F]\\s$  cycles 2.16 to 2.53 (null 2.16)  instructions/jumps/misses 9.0/1.00/0.0341 to 8.3/1.26/0.0409
+     1.17 near     [\\xa0-\\xff][^,][\\xa0-\\xff]  cycles 1.72 to 2.00 (null 1.73)  instructions/jumps/misses 7.3/1.00/0.0001 to 8.0/1.33/0.0001
+     1.16 dense    [<{(]\\B  cycles 9.43 to 10.98 (null 9.42)  instructions/jumps/misses 40.9/4.67/0.0008 to 43.9/6.33/0.0002
+     1.15 near     [m-r%][0-9][a-z]  cycles 2.00 to 2.31 (null 2.00)  instructions/jumps/misses 11.8/1.29/0.0000 to 11.8/1.95/0.0000
+     1.15 freq     (?m)[\\xa0-\\xff]\\s$  cycles 9.69 to 11.17 (null 9.70)  instructions/jumps/misses 10.0/1.00/0.3278 to 10.0/2.00/0.3797
+     1.15 records  (?m)[^0-9 ]\\s$  cycles 2.60 to 2.99 (null 2.60)  instructions/jumps/misses 9.8/1.08/0.0174 to 10.8/1.15/0.0201
+     1.15 near     [!-/;]{2}(?![0-9])  cycles 3.72 to 4.27 (null 3.72)  instructions/jumps/misses 15.8/2.65/0.0021 to 16.1/3.00/0.0026
+     1.14 dense    (?m)[^0-9 ]\\s$  cycles 4.58 to 5.24 (null 4.49)  instructions/jumps/misses 22.6/2.30/0.0032 to 22.9/2.80/0.0046
+     1.14 near     [\\x01-\\x1f][^,][\\x01-\\x1f]  cycles 1.76 to 2.01 (null 1.84)  instructions/jumps/misses 10.0/1.00/0.0001 to 10.7/1.33/0.0001
+     1.14 near     [2-7_]{2}(?![0-9])  cycles 3.80 to 4.33 (null 3.81)  instructions/jumps/misses 16.0/2.62/0.0000 to 16.3/3.00/0.0000
+     1.14 dense    (?<![A-Za-z])[2-7_]  cycles 4.93 to 5.60 (null 5.01)  instructions/jumps/misses 22.8/1.96/0.0013 to 23.8/2.67/0.0039
+     1.14 near     [\\xa0-\\xff][0-9][a-z]  cycles 1.84 to 2.09 (null 1.84)  instructions/jumps/misses 8.7/1.00/0.0001 to 9.3/1.33/0.0001
+     1.14 near     \\b[qwxz][a-z]  cycles 5.20 to 5.91 (null 5.46)  instructions/jumps/misses 20.1/3.58/0.0004 to 20.6/3.38/0.0000
+     1.13 near     (?m)[^0-9 ]\\s$  cycles 3.28 to 3.72 (null 3.24)  instructions/jumps/misses 15.4/2.29/0.0036 to 16.4/2.54/0.0103
+     1.13 near     (?<![A-Za-z])[2-7_]  cycles 2.43 to 2.76 (null 2.50)  instructions/jumps/misses 11.6/1.43/0.0000 to 13.6/1.50/0.0000
+     1.13 near     (?<![A-Za-z])[qxz]  cycles 3.65 to 4.13 (null 3.67)  instructions/jumps/misses 15.6/1.68/0.0000 to 17.6/1.64/0.0000
+     1.13 near     [@#&]\\B  cycles 2.88 to 3.26 (null 2.76)  instructions/jumps/misses 13.5/1.50/0.0001 to 13.5/3.00/0.0001
+     1.12 records  [qxz]{2}(?![0-9])  cycles 2.00 to 2.25 (null 2.00)  instructions/jumps/misses 11.0/1.00/0.0000 to 10.0/1.00/0.0000
+     1.12 none     [qxz]{2}(?![0-9])  cycles 2.01 to 2.26 (null 2.01)  instructions/jumps/misses 11.0/1.00/0.0003 to 10.0/1.00/0.0003
+     1.12 none     (?m)[^0-9 ]\\s$  cycles 2.01 to 2.26 (null 2.01)  instructions/jumps/misses 9.0/1.00/0.0003 to 10.0/1.00/0.0003
+     1.12 late     (?m)[^0-9 ]\\s$  cycles 2.01 to 2.26 (null 1.89)  instructions/jumps/misses 9.0/1.00/0.0003 to 10.0/1.00/0.0003
+     1.12 none     [<{(]{2}(?![0-9])  cycles 2.01 to 2.26 (null 2.01)  instructions/jumps/misses 13.0/1.00/0.0003 to 12.0/1.00/0.0003
+     1.12 none     (?m)[<{(]\\s$  cycles 2.01 to 2.26 (null 2.01)  instructions/jumps/misses 13.0/1.00/0.0003 to 12.0/1.00/0.0003
+     1.12 late     (?m)[<{(]\\s$  cycles 2.01 to 2.26 (null 2.02)  instructions/jumps/misses 13.0/1.00/0.0003 to 12.0/1.00/0.0003
+     1.12 log      (?m)[^0-9 ]\\s$  cycles 2.55 to 2.86 (null 2.51)  instructions/jumps/misses 9.8/1.14/0.0107 to 10.8/1.20/0.0113
+     1.12 freq     [m-r%][0-9][a-z]  cycles 10.44 to 11.69 (null 10.43)  instructions/jumps/misses 12.6/1.02/0.3206 to 12.6/2.02/0.3895
+     1.12 late     [<{(]{2}(?![0-9])  cycles 2.02 to 2.26 (null 2.01)  instructions/jumps/misses 13.0/1.00/0.0003 to 12.0/1.00/0.0003
+     1.12 dense    (?m)[\\xa0-\\xff]\\s$  cycles 3.69 to 4.13 (null 3.75)  instructions/jumps/misses 16.8/1.75/0.0001 to 16.3/2.50/0.0001
+     1.12 source   [qxz]{2}(?![0-9])  cycles 2.13 to 2.38 (null 2.13)  instructions/jumps/misses 11.0/1.01/0.0054 to 10.0/1.02/0.0054
+     1.12 prose    [qxz]{2}(?![0-9])  cycles 2.11 to 2.36 (null 2.11)  instructions/jumps/misses 11.0/1.01/0.0050 to 10.0/1.01/0.0049
+     1.12 log      [^0-9 ][0-9][a-z]  cycles 2.31 to 2.58 (null 2.31)  instructions/jumps/misses 10.6/1.21/0.0116 to 10.6/1.54/0.0123
+     1.12 log      [<{(]{2}(?![0-9])  cycles 2.14 to 2.39 (null 2.15)  instructions/jumps/misses 13.1/1.01/0.0056 to 12.1/1.02/0.0055
+     1.12 log      (?m)[2-7]\\s$  cycles 1.93 to 2.15 (null 1.92)  instructions/jumps/misses 8.9/1.00/0.0241 to 8.1/1.24/0.0247
+     1.12 log      [qxz]{2}(?![0-9])  cycles 2.19 to 2.44 (null 2.19)  instructions/jumps/misses 11.0/1.02/0.0077 to 10.1/1.03/0.0078
+     1.11 freq     [A-F]{20}  cycles 10.92 to 12.16 (null 11.01)  instructions/jumps/misses 13.5/2.00/0.3616 to 13.5/2.00/0.4127
+     1.11 records  (?<![A-Za-z])[^0-9 ]  cycles 8.19 to 9.09 (null 8.18)  instructions/jumps/misses 30.8/2.68/0.0332 to 30.4/4.49/0.0340
+     1.11 near     [2-7A-F]{2}(?![0-9])  cycles 4.38 to 4.86 (null 4.61)  instructions/jumps/misses 17.8/2.51/0.0001 to 18.1/3.00/0.0001
+     1.11 prose    [<{(]{2}(?![0-9])  cycles 2.25 to 2.48 (null 2.25)  instructions/jumps/misses 13.1/1.02/0.0072 to 12.1/1.03/0.0088
+     1.10 source   [<{(]{2}(?![0-9])  cycles 2.28 to 2.52 (null 2.28)  instructions/jumps/misses 13.1/1.03/0.0097 to 12.2/1.04/0.0096
+     1.10 dense    [a-dw-z]\\B  cycles 14.41 to 15.91 (null 13.91)  instructions/jumps/misses 54.5/7.00/0.0221 to 53.5/8.00/0.0858
+     1.10 freq     [\\xa0-\\xff][\\xa0-\\xff][\\xa0-\\xff][\\xa0-\\xff]  cycles 10.74 to 11.82 (null 10.64)  instructions/jumps/misses 8.1/1.43/0.3812 to 8.9/1.77/0.3991
+     1.10 near     [a-dw-z]{2}(?![0-9])  cycles 4.50 to 4.96 (null 4.51)  instructions/jumps/misses 17.9/2.50/0.0000 to 18.2/3.00/0.0001
+     1.10 near     [m-r]\\B  cycles 2.50 to 2.75 (null 2.50)  instructions/jumps/misses 11.5/1.50/0.0001 to 11.5/2.00/0.0001
+== fresh: 143 patterns, 1258 cells, null 95th percentile 3.8 %
+  Q/today prose 0.838 log 0.838 source 0.836 records 0.819 none 0.735 late 0.723 dense 0.945 near 0.856 freq 0.949 | natural 0.833 | over 1.10: natural 2.6 %, made 2.9 % | marks yes yes NO
+     short calls: median -8.4 cycles a call
+     1.69 records  [jkxzq]{5}  cycles 1.35 to 2.29 (null 1.35)  instructions/jumps/misses 7.0/1.00/0.0144 to 7.0/2.00/0.0123
+     1.69 records  [jkxzq][a-z]{3}  cycles 1.35 to 2.28 (null 1.35)  instructions/jumps/misses 7.0/1.00/0.0147 to 7.0/2.00/0.0122
+     1.59 none     [jkxzq][a-z]{3}  cycles 1.47 to 2.33 (null 1.46)  instructions/jumps/misses 7.8/1.00/0.0003 to 7.8/2.00/0.0003
+     1.56 none     [jkxzq]{5}  cycles 1.47 to 2.28 (null 1.47)  instructions/jumps/misses 7.8/1.00/0.0003 to 7.8/2.00/0.0003
+     1.52 late     [jkxzq][a-z]{3}  cycles 1.47 to 2.24 (null 1.47)  instructions/jumps/misses 7.8/1.00/0.0003 to 7.8/2.00/0.0003
+     1.49 late     [jkxzq]{5}  cycles 1.47 to 2.18 (null 1.47)  instructions/jumps/misses 7.8/1.00/0.0003 to 7.8/2.00/0.0003
+     1.47 records  (?m)[jkxzq]$  cycles 1.56 to 2.29 (null 1.56)  instructions/jumps/misses 8.1/1.04/0.0122 to 7.0/2.00/0.0122
+     1.46 records  [jkxzq].[jkxzq]  cycles 1.57 to 2.29 (null 1.56)  instructions/jumps/misses 7.0/1.00/0.0129 to 7.0/2.00/0.0122
+     1.44 late     [jkxzq].[jkxzq]  cycles 1.70 to 2.45 (null 1.70)  instructions/jumps/misses 7.8/1.00/0.0003 to 7.8/2.00/0.0003
+     1.44 none     [jkxzq][^a-z]{2}  cycles 1.63 to 2.35 (null 1.63)  instructions/jumps/misses 7.8/1.00/0.0003 to 7.8/2.00/0.0003
+     1.43 none     [jkxzq][jkxzq]  cycles 1.64 to 2.34 (null 1.62)  instructions/jumps/misses 8.8/1.00/0.0007 to 7.8/2.00/0.0003
+     1.42 none     [jkxzq].[jkxzq]  cycles 1.70 to 2.42 (null 1.70)  instructions/jumps/misses 7.8/1.00/0.0003 to 7.8/2.00/0.0003
+     1.40 late     [jkxzq][^a-z]{2}  cycles 1.62 to 2.27 (null 1.64)  instructions/jumps/misses 7.8/1.00/0.0003 to 7.8/2.00/0.0003
+     1.39 log      [jkxzq]{5}  cycles 1.96 to 2.72 (null 1.96)  instructions/jumps/misses 7.6/1.02/0.0102 to 7.5/2.00/0.0109
+     1.38 records  [jkxzq][^a-z]{2}  cycles 1.66 to 2.29 (null 1.65)  instructions/jumps/misses 7.0/1.00/0.0145 to 7.0/2.00/0.0122
+     1.35 log      [jkxzq][a-z]{3}  cycles 2.00 to 2.71 (null 2.00)  instructions/jumps/misses 7.7/1.03/0.0101 to 7.8/1.98/0.0104
+     1.35 log      [jkxzq].[jkxzq]  cycles 2.15 to 2.90 (null 2.15)  instructions/jumps/misses 7.6/1.01/0.0134 to 7.6/1.99/0.0107
+     1.30 records  [jkxzq][jkxzq]  cycles 1.76 to 2.29 (null 1.76)  instructions/jumps/misses 8.0/1.00/0.0131 to 7.0/2.00/0.0123
+     1.29 log      [jkxzq][^a-z]{2}  cycles 2.15 to 2.78 (null 2.15)  instructions/jumps/misses 7.7/1.02/0.0100 to 7.7/1.99/0.0108
+     1.27 log      [jkxzq][jkxzq]  cycles 2.19 to 2.79 (null 2.19)  instructions/jumps/misses 8.6/1.01/0.0104 to 7.6/2.00/0.0106
+     1.26 records  [jkxzq](?![a-z])  cycles 1.81 to 2.28 (null 1.81)  instructions/jumps/misses 8.1/1.04/0.0117 to 7.0/2.00/0.0121
+     1.25 near     [jkxzq]\\b  cycles 3.01 to 3.76 (null 3.01)  instructions/jumps/misses 19.0/1.00/0.0001 to 20.0/1.00/0.0001
+     1.25 near     [^a-z ](?![a-z])  cycles 2.09 to 2.61 (null 2.09)  instructions/jumps/misses 11.6/1.00/0.0005 to 12.6/1.07/0.0032
+     1.24 none     [=<>]{18}  cycles 1.01 to 1.25 (null 1.01)  instructions/jumps/misses 8.0/1.00/0.0003 to 7.0/1.00/0.0003
+     1.23 near     [gjpq]\\b  cycles 3.26 to 4.01 (null 3.26)  instructions/jumps/misses 19.0/1.00/0.0001 to 20.0/2.00/0.0001
+     1.18 dense    (?<![0-9])[\\x80-\\x8f\\xc2]  cycles 4.57 to 5.39 (null 4.56)  instructions/jumps/misses 21.7/1.98/0.0051 to 23.7/2.37/0.0151
+     1.16 log      (?m)[jkxzq]$  cycles 2.34 to 2.71 (null 2.34)  instructions/jumps/misses 9.0/1.42/0.0104 to 7.6/1.98/0.0108
+     1.16 none     (?m)[jkxzq]$  cycles 2.08 to 2.40 (null 2.23)  instructions/jumps/misses 9.6/1.78/0.0003 to 7.8/2.00/0.0003
+     1.15 near     (?m)['"`]$  cycles 2.72 to 3.12 (null 2.86)  instructions/jumps/misses 14.0/1.00/0.0001 to 15.0/1.00/0.0001
+     1.15 near     (?m)[gjpq]$  cycles 2.72 to 3.12 (null 2.86)  instructions/jumps/misses 14.0/1.00/0.0001 to 15.0/1.00/0.0001
+     1.13 freq     [A-Z$0-9]{5}  cycles 13.47 to 15.27 (null 13.42)  instructions/jumps/misses 13.5/1.45/0.5164 to 12.4/1.00/0.6002
+     1.13 freq     (?m)[^a-z ]$  cycles 10.61 to 11.96 (null 10.60)  instructions/jumps/misses 10.6/1.00/0.3574 to 11.6/1.06/0.4284
+     1.12 near     (?m)[^a-z ]$  cycles 2.15 to 2.41 (null 2.15)  instructions/jumps/misses 10.1/1.00/0.0027 to 13.1/1.06/0.0012
+     1.10 records  [jkxzq]{18}  cycles 2.07 to 2.29 (null 2.07)  instructions/jumps/misses 10.0/1.04/0.0117 to 7.0/2.00/0.0122
+     1.10 source   [=<>]{18}  cycles 1.21 to 1.33 (null 1.21)  instructions/jumps/misses 8.1/1.03/0.0063 to 7.1/1.00/0.0100
+  F/today prose 0.856 log 0.873 source 0.851 records 0.846 none 0.744 late 0.731 dense 1.002 near 1.072 freq 0.988 | natural 0.856 | over 1.10: natural 3.5 %, made 11.4 % | marks NO yes NO
+     short calls: median -3.9 cycles a call
+     1.75 near     [jkxzq]\\b  cycles 3.01 to 5.26 (null 3.01)  instructions/jumps/misses 19.0/1.00/0.0001 to 20.0/5.00/0.0001
+     1.73 near     (?m)[^a-z ]$  cycles 2.15 to 3.72 (null 2.15)  instructions/jumps/misses 10.1/1.00/0.0027 to 12.1/3.00/0.0069
+     1.61 near     [gjpq]\\b  cycles 3.26 to 5.26 (null 3.26)  instructions/jumps/misses 19.0/1.00/0.0001 to 20.0/5.00/0.0001
+     1.61 near     [5-9]{5}  cycles 2.67 to 4.29 (null 2.67)  instructions/jumps/misses 17.8/1.60/0.0001 to 19.4/2.40/0.0001
+     1.56 near     [\\x20-\\x2f]\\b  cycles 2.88 to 4.50 (null 3.00)  instructions/jumps/misses 15.0/1.00/0.0001 to 16.0/3.00/0.0001
+     1.54 near     [G-Z]{5}  cycles 2.67 to 4.11 (null 2.67)  instructions/jumps/misses 17.8/1.60/0.0001 to 19.4/2.40/0.0001
+     1.51 near     [=<>]{5}  cycles 2.72 to 4.11 (null 2.72)  instructions/jumps/misses 17.8/1.60/0.0001 to 19.4/2.40/0.0001
+     1.47 near     (?m)[gjpq]$  cycles 2.72 to 4.01 (null 2.86)  instructions/jumps/misses 14.0/1.00/0.0001 to 15.0/4.00/0.0001
+     1.47 near     (?m)['"`]$  cycles 2.72 to 4.01 (null 2.86)  instructions/jumps/misses 14.0/1.00/0.0001 to 15.0/4.00/0.0001
+     1.46 near     [^a-z ](?![a-z])  cycles 2.09 to 3.06 (null 2.09)  instructions/jumps/misses 11.6/1.00/0.0005 to 12.6/2.00/0.0032
+     1.40 records  (?m)[^a-z ]$  cycles 3.08 to 4.33 (null 3.09)  instructions/jumps/misses 10.8/1.12/0.0239 to 12.7/2.93/0.0217
+     1.40 near     (?m)[A-Z$0-9]$  cycles 2.86 to 4.01 (null 2.72)  instructions/jumps/misses 14.0/1.00/0.0001 to 15.0/4.00/0.0001
+     1.40 near     (?m)[jkxzq]$  cycles 2.86 to 4.01 (null 2.86)  instructions/jumps/misses 14.0/1.00/0.0001 to 15.0/4.00/0.0001
+     1.39 near     [gjpq](?![a-z])  cycles 2.89 to 4.01 (null 2.89)  instructions/jumps/misses 16.0/1.00/0.0001 to 17.0/4.00/0.0001
+     1.39 near     [jkxzq](?![a-z])  cycles 2.89 to 4.01 (null 2.89)  instructions/jumps/misses 16.0/1.00/0.0001 to 17.0/4.00/0.0001
+     1.36 near     ['"`](?![a-z])  cycles 2.12 to 2.88 (null 2.12)  instructions/jumps/misses 12.0/1.00/0.0001 to 12.0/2.50/0.0001
+     1.36 near     [A-Z$0-9](?![a-z])  cycles 2.12 to 2.88 (null 2.12)  instructions/jumps/misses 12.0/1.00/0.0001 to 12.0/2.50/0.0001
+     1.35 near     [-+0-9][a-z]{3}  cycles 2.68 to 3.62 (null 2.66)  instructions/jumps/misses 15.3/1.54/0.0026 to 15.6/2.17/0.0057
+     1.34 none     [gjpq][gjpq]  cycles 1.57 to 2.11 (null 1.57)  instructions/jumps/misses 8.5/1.00/0.0003 to 7.5/1.76/0.0003
+     1.33 near     [-+0-9]{5}  cycles 4.50 to 5.98 (null 4.46)  instructions/jumps/misses 23.1/1.94/0.0000 to 24.0/3.93/0.0000
+     1.30 near     [jkxzq][^a-z]{2}  cycles 2.76 to 3.59 (null 2.76)  instructions/jumps/misses 14.3/1.33/0.0001 to 15.7/2.00/0.0001
+     1.29 late     [gjpq][gjpq]  cycles 1.64 to 2.11 (null 1.62)  instructions/jumps/misses 8.5/1.00/0.0003 to 7.5/1.76/0.0003
+     1.28 near     \\b[k-t][0-9]  cycles 2.94 to 3.75 (null 2.94)  instructions/jumps/misses 14.8/2.75/0.0001 to 15.5/3.25/0.0001
+     1.27 near     \\b[=<>][0-9]  cycles 2.57 to 3.26 (null 2.57)  instructions/jumps/misses 15.0/1.00/0.0001 to 15.0/2.00/0.0001
+     1.25 near     [jkxzq]{5}  cycles 3.78 to 4.71 (null 3.76)  instructions/jumps/misses 21.4/1.80/0.0001 to 23.0/2.60/0.0001
+     1.23 near     [5-9].[5-9]  cycles 2.05 to 2.53 (null 2.04)  instructions/jumps/misses 10.3/1.07/0.0051 to 11.0/1.37/0.0049
+     1.23 near     [G-Z]\\b  cycles 3.26 to 4.01 (null 3.26)  instructions/jumps/misses 15.0/2.00/0.0001 to 16.0/3.00/0.0001
+     1.22 near     \\b[\\x20-\\x2f][0-9]  cycles 2.79 to 3.39 (null 2.76)  instructions/jumps/misses 11.5/2.50/0.0001 to 13.0/3.00/0.0001
+     1.22 log      [gjpq][gjpq]  cycles 2.16 to 2.63 (null 2.17)  instructions/jumps/misses 8.6/1.03/0.0114 to 7.6/1.90/0.0124
+     1.21 near     [=<>][a-z]{3}  cycles 1.76 to 2.13 (null 1.76)  instructions/jumps/misses 11.5/1.00/0.0001 to 11.3/1.25/0.0001
+     1.21 near     [gjpq][gjpq]  cycles 2.38 to 2.88 (null 2.51)  instructions/jumps/misses 12.0/1.50/0.0001 to 11.5/2.50/0.0001
+     1.21 near     (?m)[A-Mm-z]$  cycles 4.14 to 5.01 (null 4.17)  instructions/jumps/misses 12.6/2.00/0.0001 to 13.6/3.00/0.0000
+     1.20 near     \\b[&|^][0-9]  cycles 3.32 to 3.98 (null 3.36)  instructions/jumps/misses 19.3/1.33/0.0001 to 19.3/2.00/0.0001
+     1.20 near     [5-9][5-9]  cycles 1.88 to 2.25 (null 1.88)  instructions/jumps/misses 11.0/1.00/0.0001 to 10.5/2.00/0.0001
+     1.20 records  [gjpq][gjpq]  cycles 1.90 to 2.28 (null 1.90)  instructions/jumps/misses 8.0/1.00/0.0265 to 7.0/1.98/0.0120
+     1.20 near     [G-Z][G-Z]  cycles 1.88 to 2.25 (null 1.88)  instructions/jumps/misses 11.0/1.00/0.0001 to 10.5/2.00/0.0001
+     1.20 near     [A-Z]{2}  cycles 1.88 to 2.25 (null 1.88)  instructions/jumps/misses 11.0/1.00/0.0001 to 10.5/2.00/0.0001
+     1.20 near     [=<>][=<>]  cycles 1.88 to 2.25 (null 1.88)  instructions/jumps/misses 11.0/1.00/0.0001 to 10.5/2.00/0.0001
+     1.20 records  [G-Z]{5}  cycles 2.35 to 2.81 (null 2.38)  instructions/jumps/misses 10.1/1.31/0.0219 to 10.7/1.59/0.0283
+     1.20 near     [&|^]\\b  cycles 5.70 to 6.82 (null 5.82)  instructions/jumps/misses 20.3/2.99/0.0000 to 21.3/4.32/0.0000
+     1.19 near     \\b[a-fA-F0-9][0-9]  cycles 3.54 to 4.21 (null 3.55)  instructions/jumps/misses 16.4/2.79/0.0000 to 16.4/3.50/0.0000
+     1.19 near     \\b[A-Z0-9][0-9]  cycles 3.36 to 3.99 (null 3.37)  instructions/jumps/misses 15.1/2.63/0.0000 to 15.8/3.25/0.0000
+     1.19 near     (?m)[&|^]$  cycles 3.69 to 4.37 (null 3.69)  instructions/jumps/misses 14.7/2.00/0.0001 to 15.7/3.00/0.0000
+     1.18 none     [A-Z$0-9][A-Z$0-9]  cycles 1.71 to 2.01 (null 1.71)  instructions/jumps/misses 8.0/1.00/0.0003 to 7.0/2.00/0.0003
+     1.17 near     [=<>].[=<>]  cycles 2.02 to 2.36 (null 2.02)  instructions/jumps/misses 10.2/1.05/0.0061 to 10.9/1.36/0.0056
+     1.17 dense    (?<![0-9])[\\x80-\\x8f\\xc2]  cycles 4.57 to 5.33 (null 4.56)  instructions/jumps/misses 21.7/1.98/0.0051 to 22.7/2.67/0.0056
+     1.17 dense    [\\x20-\\x2f]\\b  cycles 5.50 to 6.42 (null 5.75)  instructions/jumps/misses 25.3/2.67/0.0001 to 25.3/4.00/0.0001
+     1.17 near     \\b[\\t ][0-9]  cycles 3.01 to 3.50 (null 3.13)  instructions/jumps/misses 12.0/2.50/0.0001 to 13.5/3.00/0.0001
+     1.17 log      [-+0-9][a-z]{3}  cycles 2.93 to 3.41 (null 3.05)  instructions/jumps/misses 12.1/1.30/0.0137 to 12.4/1.99/0.0138
+     1.16 dense    \\b[\\x20-\\x2f][0-9]  cycles 6.13 to 7.13 (null 6.13)  instructions/jumps/misses 29.5/2.50/0.0001 to 29.5/4.50/0.0001
+     1.16 near     [\\x80-\\x8f\\xc2]\\b  cycles 4.85 to 5.64 (null 4.85)  instructions/jumps/misses 16.1/4.00/0.0041 to 17.1/5.00/0.0038
+     1.16 near     (?m)[-+0-9]$  cycles 3.49 to 4.05 (null 3.27)  instructions/jumps/misses 12.3/2.00/0.0000 to 13.3/3.00/0.0001
+     1.16 near     [-+0-9][^a-z]{2}  cycles 2.87 to 3.32 (null 2.87)  instructions/jumps/misses 13.2/1.40/0.0000 to 13.6/2.40/0.0000
+     1.16 dense    (?<![0-9])[0-9.]  cycles 6.49 to 7.50 (null 6.49)  instructions/jumps/misses 28.0/2.48/0.0077 to 29.5/3.50/0.0105
+     1.16 log      (?m)[A-Z$0-9]$  cycles 2.67 to 3.09 (null 2.61)  instructions/jumps/misses 10.6/1.34/0.0106 to 10.3/2.14/0.0134
+     1.15 dense    [a-z_]\\b  cycles 5.89 to 6.79 (null 5.90)  instructions/jumps/misses 24.7/3.33/0.0097 to 24.7/3.67/0.0084
+     1.15 freq     [-+0-9][^a-z]{2}  cycles 7.51 to 8.64 (null 7.57)  instructions/jumps/misses 15.7/1.84/0.1269 to 16.0/2.18/0.1984
+     1.15 log      [-+0-9]{5}  cycles 3.06 to 3.51 (null 3.07)  instructions/jumps/misses 12.9/1.26/0.0132 to 13.1/1.85/0.0139
+     1.15 near     [5-9][^a-z]{2}  cycles 2.00 to 2.30 (null 2.00)  instructions/jumps/misses 10.9/1.03/0.0028 to 11.6/1.39/0.0028
+     1.14 near     [5-9][a-z]{3}  cycles 1.76 to 2.00 (null 1.76)  instructions/jumps/misses 11.5/1.00/0.0001 to 11.3/1.25/0.0001
+     1.14 records  [-+0-9][a-z]{3}  cycles 2.70 to 3.06 (null 2.85)  instructions/jumps/misses 11.1/1.14/0.0277 to 11.2/1.53/0.0227
+     1.13 near     [=<>][^a-z]{2}  cycles 2.05 to 2.32 (null 2.05)  instructions/jumps/misses 9.5/1.33/0.0049 to 10.2/1.68/0.0048
+     1.13 dense    (?m)[&|^]$  cycles 5.77 to 6.52 (null 5.86)  instructions/jumps/misses 25.6/3.33/0.0000 to 25.9/3.00/0.0003
+     1.13 dense    [A-Z0-9](?![a-z])  cycles 12.96 to 14.63 (null 12.96)  instructions/jumps/misses 47.7/6.00/0.0039 to 48.7/7.00/0.0528
+     1.13 near     \\b[a-z_][0-9]  cycles 3.36 to 3.79 (null 3.36)  instructions/jumps/misses 14.7/2.74/0.0075 to 15.5/3.24/0.0082
+     1.13 log      (?m)[^a-z ]$  cycles 3.38 to 3.81 (null 3.38)  instructions/jumps/misses 10.6/1.03/0.0412 to 11.7/2.09/0.0135
+     1.13 freq     (?m)[^a-z ]$  cycles 10.61 to 11.94 (null 10.60)  instructions/jumps/misses 10.6/1.00/0.3574 to 11.6/2.00/0.3945
+     1.13 log      [\\x80-\\x8f\\xc2][a-z]{3}  cycles 2.00 to 2.25 (null 2.00)  instructions/jumps/misses 9.0/1.00/0.0000 to 9.0/1.00/0.0000
+     1.12 records  [\\x80-\\x8f\\xc2][a-z]{3}  cycles 2.00 to 2.25 (null 2.00)  instructions/jumps/misses 9.0/1.00/0.0000 to 9.0/1.00/0.0000
+     1.12 none     [0-9.][a-z]{3}  cycles 2.01 to 2.26 (null 2.01)  instructions/jumps/misses 9.0/1.00/0.0003 to 9.0/1.00/0.0003
+     1.12 none     [\\x80-\\x8f\\xc2][a-z]{3}  cycles 2.01 to 2.26 (null 2.01)  instructions/jumps/misses 9.0/1.00/0.0003 to 9.0/1.00/0.0003
+     1.12 late     [0-9.][a-z]{3}  cycles 2.01 to 2.26 (null 2.01)  instructions/jumps/misses 9.0/1.00/0.0003 to 9.0/1.00/0.0003
+     1.12 late     [\\x80-\\x8f\\xc2][a-z]{3}  cycles 2.01 to 2.26 (null 2.01)  instructions/jumps/misses 9.0/1.00/0.0003 to 9.0/1.00/0.0003
+     1.12 freq     [&|^]{18}  cycles 15.34 to 17.24 (null 15.37)  instructions/jumps/misses 22.6/2.33/0.5018 to 22.1/2.66/0.5471
+     1.12 source   [\\x80-\\x8f\\xc2][a-z]{3}  cycles 2.02 to 2.26 (null 2.02)  instructions/jumps/misses 9.0/1.00/0.0007 to 9.0/1.00/0.0007
+     1.12 near     \\b[gjpq][0-9]  cycles 4.01 to 4.50 (null 4.15)  instructions/jumps/misses 15.5/3.00/0.0001 to 15.5/2.50/0.0001
+     1.12 freq     [G-Z]{18}  cycles 11.00 to 12.33 (null 10.99)  instructions/jumps/misses 13.5/2.00/0.3594 to 13.5/2.00/0.4122
+     1.12 near     [gjpq][^a-z]{2}  cycles 2.09 to 2.34 (null 2.09)  instructions/jumps/misses 11.3/1.00/0.0001 to 11.7/1.33/0.0001
+     1.12 dense    [-+0-9](?![a-z])  cycles 12.78 to 14.31 (null 13.02)  instructions/jumps/misses 47.8/6.00/0.0123 to 48.8/7.00/0.0456
+     1.12 near     \\b[jkxzq][0-9]  cycles 6.00 to 6.71 (null 5.75)  instructions/jumps/misses 23.0/4.00/0.0001 to 24.0/4.00/0.0001
+     1.12 freq     [5-9]{5}  cycles 10.64 to 11.88 (null 10.69)  instructions/jumps/misses 11.4/1.44/0.3701 to 12.3/1.84/0.3849
+     1.12 prose    [&|^].[&|^]  cycles 2.06 to 2.30 (null 2.06)  instructions/jumps/misses 12.1/1.00/0.0010 to 12.1/1.01/0.0010
+     1.11 prose    [\\x80-\\x8f\\xc2][a-z]{3}  cycles 2.11 to 2.35 (null 2.11)  instructions/jumps/misses 9.0/1.01/0.0050 to 9.1/1.01/0.0049
+     1.11 dense    (?m)[\\x80-\\x8f\\xc2]$  cycles 5.56 to 6.20 (null 5.56)  instructions/jumps/misses 22.4/3.33/0.0077 to 22.0/3.00/0.0115
+     1.11 log      [&|^].[&|^]  cycles 2.03 to 2.27 (null 2.04)  instructions/jumps/misses 12.0/1.00/0.0004 to 12.0/1.00/0.0005
+     1.11 none     [&|^].[&|^]  cycles 2.03 to 2.26 (null 2.03)  instructions/jumps/misses 12.0/1.00/0.0003 to 12.0/1.00/0.0003
+     1.11 freq     [^a-z ](?![a-z])  cycles 13.73 to 15.27 (null 13.78)  instructions/jumps/misses 20.0/2.49/0.3908 to 21.0/2.99/0.4324
+     1.11 records  (?m)[A-Z$0-9]$  cycles 3.42 to 3.80 (null 3.41)  instructions/jumps/misses 12.9/1.57/0.0176 to 13.1/3.15/0.0186
+     1.11 near     [-+0-9]{18}  cycles 12.28 to 13.62 (null 12.77)  instructions/jumps/misses 63.6/2.88/0.0255 to 64.4/4.45/0.0131
+     1.11 source   [&|^].[&|^]  cycles 2.09 to 2.31 (null 2.09)  instructions/jumps/misses 12.0/1.00/0.0023 to 12.0/1.00/0.0022
+     1.11 freq     [G-Z]{5}  cycles 10.66 to 11.80 (null 10.72)  instructions/jumps/misses 11.4/1.44/0.3683 to 12.3/1.84/0.3839
+     1.11 dense    [aeiou]\\d  cycles 5.88 to 6.50 (null 5.88)  instructions/jumps/misses 26.0/2.50/0.0001 to 26.0/3.50/0.0001
+     1.11 dense    \\s\\d  cycles 5.88 to 6.50 (null 5.88)  instructions/jumps/misses 26.0/2.50/0.0001 to 25.0/3.50/0.0001
+     1.11 source   [0-9.][a-z]{3}  cycles 2.33 to 2.57 (null 2.33)  instructions/jumps/misses 9.1/1.04/0.0135 to 9.2/1.04/0.0129
+     1.10 freq     [=<>]{18}  cycles 10.91 to 12.05 (null 10.95)  instructions/jumps/misses 13.5/2.00/0.3627 to 13.5/2.00/0.4053
+     1.10 records  [5-9]{18}  cycles 1.32 to 1.45 (null 1.32)  instructions/jumps/misses 8.2/1.05/0.0101 to 7.2/1.05/0.0120
+     1.10 freq     [5-9]{18}  cycles 10.99 to 12.10 (null 10.92)  instructions/jumps/misses 13.5/2.00/0.3638 to 13.5/2.00/0.4072
+     1.10 prose    [0-9.][a-z]{3}  cycles 2.45 to 2.70 (null 2.45)  instructions/jumps/misses 9.2/1.07/0.0175 to 9.3/1.07/0.0166
+== named: 1 patterns, 9 cells, null 95th percentile 3.5 %
+  Q/today prose 0.370 log 0.520 source 0.358 records 0.477 none 0.309 late 0.311 dense 0.852 near 0.696 freq 0.895 | natural 0.426 | over 1.10: natural 0.0 %, made 0.0 % | marks yes yes yes
+     short calls: median -43.2 cycles a call
+     0.89 freq     \b(\d{4})\b  cycles 18.62 to 16.66 (null 18.63)  instructions/jumps/misses 17.5/3.60/0.6403 to 12.1/1.45/0.6494
+     0.85 dense    \b(\d{4})\b  cycles 3.63 to 3.09 (null 3.51)  instructions/jumps/misses 16.7/2.50/0.0001 to 17.0/1.83/0.0001
+     0.70 near     \b(\d{4})\b  cycles 5.75 to 4.00 (null 5.75)  instructions/jumps/misses 24.0/4.00/0.0001 to 16.0/2.00/0.0001
+     0.52 log      \b(\d{4})\b  cycles 4.23 to 2.20 (null 4.23)  instructions/jumps/misses 13.7/3.29/0.0131 to 10.1/1.28/0.0105
+     0.48 records  \b(\d{4})\b  cycles 4.13 to 1.97 (null 4.12)  instructions/jumps/misses 12.3/3.18/0.0184 to 8.6/1.12/0.0174
+     0.37 prose    \b(\d{4})\b  cycles 3.58 to 1.32 (null 3.58)  instructions/jumps/misses 10.4/3.05/0.0106 to 7.3/1.04/0.0085
+     0.36 source   \b(\d{4})\b  cycles 3.48 to 1.25 (null 3.48)  instructions/jumps/misses 10.2/3.02/0.0084 to 7.1/1.02/0.0077
+     0.31 late     \b(\d{4})\b  cycles 3.26 to 1.01 (null 3.26)  instructions/jumps/misses 10.0/3.00/0.0003 to 7.0/1.00/0.0003
+     0.31 none     \b(\d{4})\b  cycles 3.26 to 1.01 (null 3.26)  instructions/jumps/misses 10.0/3.00/0.0003 to 7.0/1.00/0.0003
+  F/today prose 0.390 log 0.648 source 0.369 records 0.560 none 0.310 late 0.311 dense 0.851 near 1.304 freq 0.970 | natural 0.478 | over 1.10: natural 0.0 %, made 20.0 % | marks NO yes NO
+     short calls: median -36.3 cycles a call
+     1.30 near     \b(\d{4})\b  cycles 5.75 to 7.50 (null 5.75)  instructions/jumps/misses 24.0/4.00/0.0001 to 23.0/6.00/0.0001
+     0.97 freq     \b(\d{4})\b  cycles 18.62 to 18.07 (null 18.63)  instructions/jumps/misses 17.5/3.60/0.6403 to 15.4/3.27/0.6292
+     0.85 dense    \b(\d{4})\b  cycles 3.63 to 3.09 (null 3.51)  instructions/jumps/misses 16.7/2.50/0.0001 to 15.7/1.83/0.0001
+     0.65 log      \b(\d{4})\b  cycles 4.23 to 2.74 (null 4.23)  instructions/jumps/misses 13.7/3.29/0.0131 to 11.1/1.97/0.0124
+     0.56 records  \b(\d{4})\b  cycles 4.13 to 2.31 (null 4.12)  instructions/jumps/misses 12.3/3.18/0.0184 to 9.5/1.61/0.0167
+     0.39 prose    \b(\d{4})\b  cycles 3.58 to 1.39 (null 3.58)  instructions/jumps/misses 10.4/3.05/0.0106 to 7.5/1.13/0.0088
+     0.37 source   \b(\d{4})\b  cycles 3.48 to 1.28 (null 3.48)  instructions/jumps/misses 10.2/3.02/0.0084 to 7.2/1.06/0.0083
+     0.31 late     \b(\d{4})\b  cycles 3.26 to 1.01 (null 3.26)  instructions/jumps/misses 10.0/3.00/0.0003 to 7.0/1.00/0.0003
+     0.31 none     \b(\d{4})\b  cycles 3.26 to 1.01 (null 3.26)  instructions/jumps/misses 10.0/3.00/0.0003 to 7.0/1.00/0.0003
+VERDICT HOLDS

@@ -25,9 +25,9 @@ Cycles in this report are evening figures on a shared box (here the lowest of 8 
 **On patterns not used to find it** (a rule frozen before each run, `loopwhy_rule.md`):
 - First list, 143 patterns, one to five compares: **the rule failed** one mark. 133 of 143 (93 %) reached one jump a byte on text without a match; 95 % was asked. All ten misses are one class of five separate letters, `[jkxzq]`.
 - Second list, 120 new patterns, one to four compares, at five today's text: **the count half holds**, 120 of 120.
-- **The cycles half is owed**: a 7-minute job, queued for after 01:20. Until it is read, this is a promising form and not a proven one.
-
-For `four-digit-loss`: the loss can be repaired without the function's price on near misses. Waiting for the job costs nothing.
+- **The cycles half holds too** (quiet night 2026-12-30, 16 min, `loopwhy_evidence/night_verdict.txt`, VERDICT HOLDS): second list, one loop against today, no match 0.79, prose 0.88, log 0.86, source 0.88, records 0.85, near misses 0.85, dense 0.95; ordinary text over 1.10 in 1.2 % of cells. The function fails two of its three marks (near misses 1.07).
+- `\b(\d{4})\b`, cycles a byte, today / function / one loop: no match 3.26 / 1.01 / **1.01**, prose 3.58 / 1.39 / **1.32**, log 4.23 / 2.74 / **2.20**, near misses 5.75 / 7.50 / **4.00**.
+- **All of this is gcc.** clang gets slower with it (Rule tried, last item).
 
 ## Cause
 **1. Jumps.** Two steps move the search on by one byte: "not a stop byte" and "a stop byte, but the window fails". Both are `c++`.
