@@ -39,7 +39,7 @@ def form(a, m, k):
         return d + 'for (;; %s++) { if (!(%s)) break; if (__builtin_expect(!(%s), 1)) continue; %s } %s = (size_t)(%s - %ss); ' % (p, b, e, r, c, p, h)
     h, b, e, r = m['h'], m['b'], m['e'], m['rest']; c = h + 'c'
     w = 'while (%s && !(%s)) %s++; ' % (b, e, c)
-    if a == 'O': return m[0]
+    if a in 'ON': return m[0]
     if a == 'B': return 'for (;;) { %s__asm__("" : "+r"(%s)); %s %s++; } ' % (w, c, r, c)                 # barrier after the loop
     if a == 'F': return 'for (;;) { %s = lw_w%d(%ss, %sn, %s); %s %s++; } ' % (c, k, h, h, c, r, c)       # always-inline function
     if a == 'X': return 'for (;;) { while (__builtin_expect(%s && !(%s), 1)) %s++; %s %s++; } ' % (b, e, c, r, c)

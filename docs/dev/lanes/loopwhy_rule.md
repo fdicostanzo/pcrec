@@ -1,6 +1,6 @@
 # loopwhy: the reading rule for the one-loop form (FROZEN before the fresh patterns were run)
 
-Written 2026-12-29 22:45. Seen before it: the 109 patterns of the function's timing (u2time) in eight spellings, by day-quality cycles
+Written 2026-12-29 22:41. Seen before it: the 109 patterns of the function's timing (u2time) in eight spellings, by day-quality cycles
 and exact counters. NOT seen: any count or time of the patterns or texts below.
 
 **The rule under test.** At every byte loop of written compares (one to five), gcc: write one loop instead of a loop in a loop.
@@ -26,3 +26,15 @@ Null: the 95th percentile of N against O; over 3 % the run is void. Holds when a
 F is read by the same three marks beside it. Cells over 1.10 are listed with their cause.
 
 **If one mark fails the rule fails.** No exception is picked from this run.
+
+## First rule, part 1: FAILS (read 2026-12-29 22:47)
+Marks 1, 3 and 4 hold; mark 2 does not: 133 of 143 (93 %) at one jump a byte, 95 % asked. All ten are one class, `[jkxzq]`, five separate letters.
+gcc folds five separate compares into one bit test, and the hint does not survive that (with gcc's folding pass switched off, one jump again).
+Part 2 was not read.
+
+## Second rule (FROZEN 2026-12-29 22:53, before `fresh2.tsv` was run)
+Chosen after seeing the first list, so it is judged only on a second one.
+**The rule under test.** As the first, but only where the test has ONE TO FOUR compares; at five, today's text stays.
+**Population.** `loopwhy_evidence/fresh2.tsv`: 120 patterns with new classes and new shapes, one to four compares, no loop text seen before.
+**Arms, texts, marks:** those of the first rule, part 1 and part 2 word for word, over this list.
+**Reported beside it, never judged:** the first list; `\b(\d{4})\b`.
