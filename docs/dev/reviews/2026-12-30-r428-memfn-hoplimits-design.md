@@ -157,7 +157,7 @@ Overlaps: FLOOR-1 = RULE-3; ESH-4 case 6 ~ RULE-5; FLOOR-6 band 5 ~ RULE-4.
   each arm's cycles (H, W, H2; C, T, C2) per text with the spread in cycles beside the ratio.
 - **RULE-8 (SUSPECTED)**: the T maker is checked only on rows where the kit writes the table (>= 4 gcc, >= 6 clang), not
   on the 3-compare rows it is used on. **NOTED -> U1 code round (r429)**: run the maker's control at 3 too.
-- **RULE-11 (doc)**: the value list differs between hop_limits.md §0 ({2,3,4,6}) and the rule ({1.5,2,3,4,6}); the
+- **RULE-11 (doc)**: the value list differs between hop_limits rev 2 §0 ({2,3,4,6}) and the rule ({1.5,2,3,4,6}); the
   header's "the two-byte hop" is D251's slug (now recorded: "two-byte-hop: go ahead"). **DOC**.
 - **RULE-12**: summary of what is still to pick before the freeze (covered by the items above). **NOTED**.
 
@@ -165,7 +165,7 @@ Overlaps: FLOOR-1 = RULE-3; ESH-4 case 6 ~ RULE-5; FLOOR-6 band 5 ~ RULE-4.
 
 - **COORD-1 (FREEZE DRIFT, CONFIRMED by reading) design.** R-68's DONE WHEN, pushed mid-round, includes "the switch's
   `cover` cells pass with all twelve patterns, which main times" (and D251's correction: the switch waits for R-67 and the
-  jump's limit). hop_limits.md §8 U2's done-when does not name it; `cover` appears nowhere in the design. **FIX-NOW
+  jump's limit). hop_limits rev 2 §8 U2's done-when does not name it; `cover` appears nowhere in the design. **FIX-NOW
   (text)**: U2's done-when names the cover cells (main's) as the landing's gate for (a).
 - **COORD-2 (CONFIRMED) doc.** `hors_census.py` reads a PATS.tsv the design names no command for (the coordinator rebuilt
   it from `--list-source`, 6,523 = the design's count). **DOC**: the command beside the number.
@@ -249,7 +249,7 @@ asked, plus coordinator checks for focus (2) and (4) and a verifier. The critic 
   origin/main a8c7020f0 (it ends at D251). Their only record is `worktrees/r68design/docs/dev/lanes/r68design_rulings.md`.
 - FREEZE DRIFT / HAND MAPPING: R-6 (main, "table-by-compiler is ANSWERED (D252): per-compiler limits are allowed inside
   the macro, each shipped only as the rule confirms it for that compiler. The row from 3 to 8 is accepted by main.")
-  postdates the subject's text. It SETTLES hop_limits.md §9 open question 1 and the sentences that still say "SHIPPING
+  postdates the subject's text. It SETTLES hop_limits rev 2 §9 open question 1 and the sentences that still say "SHIPPING
   two different numbers waits for the owner (`table-by-compiler`)" (§0 :37, §3.3 :271, §8 :436) and the rule's "lines
   that differ ship only on the owner's answer `table-by-compiler`" (rule :163). It settles §9 question 2 (the cut at 3)
   via R-5 and R-6. It REOPENS nothing. Text-only update (see DRIFT-1 below).
@@ -261,7 +261,7 @@ asked, plus coordinator checks for focus (2) and (4) and a verifier. The critic 
   plus R-5/R-6 by message. HAND MAPPING: settles the FREEZE NOTE above for D252 itself; reopens nothing in the subject,
   but the 3-8 shape's record is R-6 only (main may want it in D252 or R-68's text). requests.md also gained "R-67: after
   review r425" (LOOP-7: "R-67 covers 1 to 4 compares only; table walks keep today's text"), which the subject's lane
-  had via c36d60faf (it cites it, hop_limits.md:307) but did not apply: see COORD-R2.
+  had via c36d60faf (it cites it, hop_limits rev 2 l.307) but did not apply: see COORD-R2.
 
 ## Lenses as run
 
@@ -293,11 +293,11 @@ numbers' home (FLOOR-R1..R3); R-6 text drift (DRIFT-1).
   byte; with COMMON's anchors W/H on `near` is about 2 to 4.6, and the walk alone at 4 compares (2.0 c/B) is already
   1.5. So (a) reads **DROP**, and `\b(\w\w)\b`'s cure (W/H 0.20 by main's reading) goes with it. If the dry run drops
   006, E0 passes and E1 fails on its k >= 3 rows (017 k3, 018 k5, 020 k5, 026 k14), giving 1.4: one row's k decides.
-  The design's guard (hop_limits.md:101-103, "a decline that loses them fails the band") works as written; what it
+  The design's guard (hop_limits rev 2 l.101-103, "a decline that loses them fails the band") works as written; what it
   shows is that E_fail < v cannot separate the cure from k >= 3 windows at ANY candidate, because on no-match text
   every window realizes about k, and E_fail is a figure for the text the window fails on by one probe.
   D251 itself told the owner the repair is "the jump's SHORTEST WINDOW" (slug `two-byte-hop`); the design reads that
-  as an expected shift (hop_limits.md:18). **FIX-NOW (rev 3)**: the fact and the population must agree on what the
+  as an expected shift (hop_limits rev 2 l.18). **FIX-NOW (rev 3)**: the fact and the population must agree on what the
   decline can lose. Smallest form (the critic's): D-hors declines only where k <= 2 (the hop's advance never exceeds k,
   so it cannot beat a 1-2 c/B walk; V3: `..` realizes 1.50-1.63), with E_fail kept only if a k = 2 window with E_fail
   above v must keep the jump (none is known: ESH-R3); the (a) population then holds the rows the fact can decline,
@@ -307,7 +307,7 @@ numbers' home (FLOOR-R1..R3); R-6 text drift (DRIFT-1).
 - **ESH-R1 (CONFIRMED; V1 HOLDS) doc + evidence.** `replay.py` continues at `c += sh[b]` after a MATCHING window
   (overlapping starts, replay.py:58); the rule's driver restarts at the match end (loopmend `bundle/drv.c`, `pass`).
   Under the driver's scan the stated bias vanishes on natural text: `[^\n\r]{20}` realizes 1.33/1.23/1.05/1.10
-  (prose/source/log/records) against hop_limits.md:99's "realized 3.5 to 9.5"; `(?<![0-9])[^\n\r]{5}` 1.37-1.47;
+  (prose/source/log/records) against hop_limits rev 2 l.99's "realized 3.5 to 9.5"; `(?<![0-9])[^\n\r]{5}` 1.37-1.47;
   `[^\n\r]{14}` 1.12-1.29. E_fail reads common-test windows about right or HIGH on natural text, and LOW only on no-match
   made text (`none`, `near`), where they realize k (which is ESH-R2). The Spearman and median lines (:93-97) were measured
   on replay's probe set. **FIX-NOW (text + evidence)**: replay at the driver's semantics; restate the bias ("on
@@ -333,12 +333,12 @@ numbers' home (FLOOR-R1..R3); R-6 text drift (DRIFT-1).
   `table`; `.coord/r67at6.py`), while R-67's frozen rule as amended (c36d60faf, r67time_rule.md:1-6, :24 "`table` (6 or
   more written compares ...) never (AMENDED): its text should not move"; requests.md LOOP-7 "table walks keep today's
   text") leaves today's text there. The shape writes, on gcc at 6-8, "R-67's one loop, stop `<h>st[*<h>p]`"
-  (hop_limits.md:251-252; bothform.py `shape`, `mid` for n > 4), a loop R-67 as landed does not write at a table walk.
+  (hop_limits rev 2 l.251-252; bothform.py `shape`, `mid` for n > 4), a loop R-67 as landed does not write at a table walk.
   Consequences, by reading: (i) the rule's C6 null (r68time_rule.md:64-65 "at 6 C's and T's machine code is EQUAL in the
   leg", :81-83) holds only if C (`--memfn=no-byte-table-low`, "R-67's text ... the table from 6") keeps a WL at 6; if
   C is R-67 as landed (today's loop) the gcc C6 rows drop, C6 falls under its floor of 12 (:66-67), and EVERY gcc leg is
   INCOMPLETE (:117), (a)'s line included; (ii) if the deny instead keeps the WL at 6+, "both denies give R-67's build at
-  every site" (hop_limits.md:327-328, §5) is false at 6-8; (iii) B at 6-8 moves gcc's loop at 42 corpus sites (n = 6:
+  every site" (hop_limits rev 2 l.327-328, §5) is false at 6-8; (iii) B at 6-8 moves gcc's loop at 42 corpus sites (n = 6:
   20, 7: 19, 8: 3) with no judged band (one datum only: R-3's 4,134 vs 4,130 at a 7-compare walk); (iv) bothform's
   bytes and the "gcc tokens equal R's at 6-8" control (:303-306) are against the prototype, not the build before; and at
   5 the design already notes the same gap (:289-290). **FIX-NOW**: take R-67 as amended as the base (1-4 compares only
@@ -362,7 +362,7 @@ numbers' home (FLOOR-R1..R3); R-6 text drift (DRIFT-1).
   (D149 label in the template), that the `#else` value is rendered from (or checked equal to) `WF_WALK_TABLE_CMPS` until a
   clang verdict moves it, and how R-67's D252 check tells a template literal from a table row.
 - **DRIFT-1 (FREEZE DRIFT) doc.** R-6 answers `table-by-compiler` ("per-compiler limits are allowed inside the macro,
-  each shipped only as the rule confirms it for that compiler"). hop_limits.md §0 :37, §3.3 :271, §8 :436, §9 q1 and the
+  each shipped only as the rule confirms it for that compiler"). hop_limits rev 2 §0 :37, §3.3 :271, §8 :436, §9 q1 and the
   rule :163 still wait for the owner. **DOC (rev 3)**: replace with R-6's sentence; §9 q1 and q2 closed (R-5, R-6).
 
 ### The rule
@@ -379,14 +379,14 @@ numbers' home (FLOOR-R1..R3); R-6 text drift (DRIFT-1).
   extension, with a substring match beside the field match; regenerate, re-pin the sha and the counts.
 - **RULE (focus 4) held, by reading:** decidable before data except as ESH-R2 and COORD-R2 say; VOID and INCOMPLETE are
   read from the census's row list and `texts.tsv`, never from the result (:117-118); -O3 is a no-only veto over the rows
-  the verdict would move (:164-169); the cover cells are U2's landing gate (hop_limits.md:434-436); fresh3.tsv and job
+  the verdict would move (:164-169); the cover cells are U2's landing gate (hop_limits rev 2 l.434-436); fresh3.tsv and job
   588 overlap: zero by pattern (coordinator census, substring, all of W/docs, W/tests, W/memfn, W/studies).
 
 ## RE-CHECK: r428 by id
 
 | r428 id | status | rev 2 line / why |
 |---|---|---|
-| ESH-1 | ANSWERED | cap 3 vs least hex8 4.25 (hop_limits.md:178-183); realized 5.2+ (V3) |
+| ESH-1 | ANSWERED | cap 3 vs least hex8 4.25 (hop_limits rev 2 l.178-183); realized 5.2+ (V3) |
 | ESH-2 | PARTLY | E_fail (:79-91) fixes rare-test windows; the bias is mis-measured (ESH-R1) and k on `near` decides the bands (ESH-R2) |
 | ESH-3 | ANSWERED (text) | §2.5 per-compiler forecast, cap named as gcc's decider; overtaken by ESH-R2 |
 | ESH-4 | ANSWERED | rule :151-157, :115, :168 |
@@ -404,7 +404,7 @@ numbers' home (FLOOR-R1..R3); R-6 text drift (DRIFT-1).
 | RULE-5 | ANSWERED | units, VOID, stops (rule :96-125) |
 | RULE-6 | ANSWERED | definitions :129-132, B without `cold`, C2 prints only |
 | RULE-7 | ANSWERED | :164-169 |
-| RULE-8 | ANSWERED (noted to r429) | hop_limits.md:413 |
+| RULE-8 | ANSWERED (noted to r429) | hop_limits rev 2 l.413 |
 | RULE-9 | ANSWERED | spares :46-48, bench by search text :59-61 |
 | RULE-10 | ANSWERED | :103-108 |
 | RULE-11 | ANSWERED | one list :27-28 |
