@@ -58,12 +58,15 @@ Lane r64u3fix2 (opus), 2026-12-30, branch `lane/memfn-r64u3` (from a45099977). T
 - `make -s test-plan-lint`: rc 0 (checks passed 2, failed 0).
 - `python3 scripts/m6read_check_sab_anchors.py`: all runner plants apply.
 - The `memfn/tests/check_targets.sh` whole check at arm64: rc 0. With the cut reverted: rc 1 (above).
-- `make CC=gcc-16`, `make strict CC=gcc-16` and memfntargets (`tests/memfn/run_targets.sh`, CC=gcc-16): see the OWED section for their numbers.
+- `make CC=gcc-16` under the lock (14:47): rc 0 (nothing to rebuild).
+- `make strict CC=gcc-16` under the lock: rc 0. It printed "whole tree compiles clean with -Werror -Wshadow; the kit's target table check passes" (`strict_tail.txt`).
+- memfntargets, the arm S3004 uses (`tests/memfn/run_targets.sh`, `LIBPCREC=build/libpcrec.a CC=gcc-16`, the clean tree): rc 0, checks passed 4, failed 0 (`run_targets_arm64.log`). The clean-tree arm is green on this arm64 Mac, as it was before. Its x86 leg is the hand cells above.
 - **A slip to own:** the first `make CC=gcc-16` ran outside the lock. My noclobber lock write failed, because r68rev3 took the lock within the same second, and the chain went on anyway. That make was a no-op: the build was current, its log is empty and the binary was unchanged. Every later heavy run took the lock.
 
 ## OWED
 
-(see below; filled at the last commit)
+- None for this lane.
+- The judge of the x86 leg on a real x86 host is the cloud: the next cloud `make test` or `mechrows` at this tip, S3004's memfntargets arm. The Mac cannot run that leg itself. The hand cells under `clang -target x86_64-apple-macos` are this lane's proof.
 
 ## STATE AT HANDOFF
 
