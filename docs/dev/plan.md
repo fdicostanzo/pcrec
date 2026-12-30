@@ -2038,9 +2038,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   FROM r360 F2 (2026-12-24): the price does not see WHICH search a position leads to: a two-byte position in front of the match gives the pattern the table scan in place of the window search, dearer at each true match (x5 to x7 on text packed with matches; accepted, D221 addendum 6).
 - [MEMFN-HOPPRICE] STATE:not-started — PRICE D-HORS'S HOP IN mf_search_cost'S HOME (PRICE_HOP), THE SHIFT LIMIT THEN DERIVED
   filed: 2026-12-30 lane r68rev2, from review r428 ESH-5 (kit manager's ruling: every PROPOSED disposition accepted)
-  status (2026-12-30): filed; nothing built. R-68 lands the hop's limit as a bare expected-shift threshold (`HORS_ESH_MIN`, E_fail, hop_limits.md rev 2 §2.3); a price would carry the verify and the chain too.
+  status (2026-12-30): filed; nothing built. R-68 lands the hop's limit as a bare expected-shift threshold (`HORS_ESH_MIN`, E_fail, hop_limits.md rev 2, section 2.3); a price would carry the verify and the chain too.
   trigger: R-68's verdict lines differ by compiler for limit (a), or the probe-choice row of memfn/docs/ideas.md (2026-10-23) is started, or "D-hors at non-REPORT E-find sites" (same date) is.
-  refs: docs/design/memfn/hop_limits.md §2.3; docs/dev/reviews/2026-12-30-r428-memfn-hoplimits-design.md ESH-5; [MEMFN-POSCOST]
+  refs: docs/design/memfn/hop_limits.md (section 2.3); docs/dev/reviews/2026-12-30-r428-memfn-hoplimits-design.md ESH-5; [MEMFN-POSCOST]
   Charter: the hop's cost a byte is its chain a probe plus its stops' verify, over its advance; the declined walk's is its step plus its stops' verify. One MEASURED number a compiler (PRICE_HOP, beside PRICE_WALK in kit_pos.c's one home of prices) makes the threshold a derived figure, the per-compiler difference a price difference, and the probe choice's objective the same price.
 - [MEMFN-UNBOUNDED-SPANS] STATE:not-started — STATE req_set / req_whole_run TO THE KIT AS UNBOUNDED-OFFSET SPANS
   filed: 2026-10-23 manager, from Frank's stop-ranking Q4 ruling (D176)

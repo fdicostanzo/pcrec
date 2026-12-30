@@ -25,6 +25,7 @@ import esh, earlier
 
 PCREC, TREE, OUT = sys.argv[1:4]
 KEYS_ONLY = '--keys-only' in sys.argv
+TEST_LIMIT = int(os.environ.get('R68_TEST_LIMIT', '0'))  # a smoke test of the code path only; the frozen file never sets it
 RATE = esh.rate(PCREC, 'default')
 TMP = os.path.join(OUT, 'tmp')
 THREADS = 4
@@ -137,6 +138,7 @@ def main():
     if KEYS_ONLY: return
     ca = [p for p in cand_a() if p not in S]
     cb = sorted({s.format(C=c) for c in itertools.islice(classes_b(), 900) for s in SHAPES_B} - S, key=sha)
+    if TEST_LIMIT: ca, cb = ca[:TEST_LIMIT], cb[:TEST_LIMIT]
     with ThreadPoolExecutor(THREADS) as tp:
         ra = [r for r in tp.map(lambda p: judge(p, 'a'), ca) if r]
         rb = [r for r in tp.map(lambda p: judge(p, 'b'), cb[:6000]) if r]

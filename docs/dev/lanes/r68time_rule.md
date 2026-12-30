@@ -23,9 +23,9 @@ The candidate values, the bands and the cap were drawn with all of that in view.
 
 ## The two questions
 
-- **(a) the hop.** Does a D-hors window search whose expected shift on a failing probe, E_fail (hop_limits.md §2.1), is
+- **(a) the hop.** Does a D-hors window search whose expected shift on a failing probe, E_fail (hop_limits.md, section 2.1), is
   below a value v run faster when D-hors declines (the row below renders it)? v is chosen from **{1.4, 2, 3}** by the
-  verdict below, capped at 3; PROVISIONAL 1.4. (One list, the same in hop_limits.md §0 and §2.4: RULE-11.)
+  verdict below, capped at 3; PROVISIONAL 1.4. (One list, the same in hop_limits.md sections 0 and 2.4: RULE-11.)
 - **(b) the floor.** From how many written compares (kit_set_cmps) does the window search's byte walk run faster by a
   256-byte table than by its compares, on the loop each compiler runs (gcc: R-67's one loop; clang: today's)? Chosen
   from {3, 4, 5} per compiler, or 6 (today's, no move); PROVISIONAL gcc 4, clang 6.
