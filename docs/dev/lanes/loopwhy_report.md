@@ -46,8 +46,7 @@ The function against today, on the quiet night's figures (`u2time`, gcc -O2; `ni
 
 Fewer jumps make 59 % of the gain on ordinary text, fewer instructions 37 %. More jumps make all of the loss on near misses.
 
-**2. One change at a time.** An empty asm after today's loop takes `\b(\d{4})\b` from 3.02 to 1.01 cycles (3 jumps to 1). Over the 109 patterns, no match:
-the one loop without the hint costs 1.28 of today (85 patterns take 2 jumps); with the hint and nothing else changed, 0.79 (4 patterns).
+**2. One change at a time.** An empty asm after today's loop takes `\b(\d{4})\b` from 3.02 to 1.01 cycles (3 jumps to 1). Over the 109 patterns, no match: the one loop without the hint costs 1.28 of today (85 patterns take 2 jumps); with the hint and nothing else changed, 0.79 (4 patterns).
 
 **3. Two smaller costs, both gcc's choice** (`model.py`; loops with one jump a byte, median cycles a byte):
 
@@ -58,7 +57,7 @@ the one loop without the hint costs 1.28 of today (85 patterns take 2 jumps); wi
 - With an index, gcc often keeps an index AND a pointer, which is the fifth step. For `\d{16}`, switching off that gcc pass (`-fno-ivopts`) took the hinted loop from 1.56 to 1.01 wherever it sat in one line. The pointer form does not need the switch.
 - The line crossing is code placement. No C text controls it; it explains single cells that read "twice as slow" in one build.
 
-**4. Why five separate letters fail.** gcc folds five separate compares into one bit test and the hint is lost there. With that gcc pass off (`-fno-tree-reassoc`), two of the ten patterns return to one jump, at twice the instructions. `[+*/=-](?=[0-9])` in the first 109 has the same shape and is the form's one steady loser (1.1 to 1.3 on ordinary text).
+**4. Why five separate letters fail.** gcc folds five separate compares into one bit test and the hint is lost there. With that gcc pass off (`-fno-tree-reassoc`), the two of the ten that I tried return to one jump, at twice the instructions. `[+*/=-](?=[0-9])` in the first 109 has the same shape and is the form's one steady loser (1.1 to 1.3 on ordinary text).
 
 ## Rule tried
 "One to four compares: the one-loop form. Five: today's text. Six or more: the table, as now." It needs only the compare count, which the kit has.
@@ -71,8 +70,7 @@ the one loop without the hint costs 1.28 of today (85 patterns take 2 jumps); wi
 | cycles, one loop (hint only) | 0.79 | 0.84 | 0.87 | 0.85 | 0.89 | 0.84 |
 | cycles, function (hint only) | 0.80 | 1.07 | 0.88 | 0.89 | 0.90 | 0.89 |
 
-- All arms give the same matches on both lists and on the first 109.
-- On text packed with matches the one loop runs 8 % more instructions and 15 % fewer jumps.
+- All arms give the same matches on both lists and on the first 109. On text packed with matches the one loop runs 8 % more instructions and 15 % fewer jumps.
 - **If built:** the named step is then the whole window search, not "find the next stop byte", so D240's macro would hold more text, and the vector form (its own function) would stay a separate text.
 - **clang gets slower with it** (first 109 patterns, hint only: 1.10 to 1.24 of today on no match, 1.07 to 1.15 on ordinary text), because clang adds an index beside the pointer. Today's text would have to stay for clang. gcc -O3 reads like -O2 (0.81 on no match, 0.85 on near misses).
 
