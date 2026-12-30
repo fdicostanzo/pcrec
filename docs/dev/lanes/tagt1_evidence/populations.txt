@@ -1,0 +1,44 @@
+named: patterns 39, no finish 0, WRONG 0; matches 539028, retries 75594, walks that miss E 0, groups set 707678, libpcre2 gave up 0
+  reached: loop=72231 shift=132389 copy=187100 view=127782 nl=3012 early=78004 ctx=88619 cycle=28690; largest: states 24, merged 23, registers 2
+declined: patterns 22, no finish 22, WRONG 0; matches 0, retries 0, walks that miss E 0, groups set 0, libpcre2 gave up 0
+  reached: loop=0 shift=0 copy=0 view=0 nl=0 early=0 ctx=0 cycle=0; largest: states 0, merged 0, registers 0
+  no finish 8: declined: the pattern needs the VM for more than its groups
+  no finish 6: declined: a lookaround of more than one character
+  no finish 6: declined: no moving group
+  no finish 1: declined: \G
+  no finish 1: declined: its machine is over a limit
+fields: patterns 4, no finish 0, WRONG 0; matches 6, retries 0, walks that miss E 0, groups set 72, libpcre2 gave up 6
+  reached: loop=0 shift=6 copy=6 view=0 nl=0 early=0 ctx=0 cycle=0; largest: states 65, merged 64, registers 63
+big: patterns 28, no finish 0, WRONG 0; matches 282206, retries 0, walks that miss E 0, groups set 743111, libpcre2 gave up 279
+  reached: loop=10 shift=45305 copy=147319 view=0 nl=0 early=146253 ctx=5424 cycle=4633; largest: states 186, merged 185, registers 21
+family: patterns 693, no finish 0, WRONG 0; matches 5529505, retries 27276, walks that miss E 0, groups set 10296054, libpcre2 gave up 0
+  reached: loop=1455679 shift=2860878 copy=4863121 view=0 nl=0 early=297518 ctx=0 cycle=143819; largest: states 9, merged 9, registers 1
+empties: patterns 7776, no finish 2016, WRONG 0; matches 36796776, retries 7779510, walks that miss E 0, groups set 38631366, libpcre2 gave up 0
+  reached: loop=951965 shift=17332 copy=58283 view=1575147 nl=0 early=5467614 ctx=1453080 cycle=0; largest: states 31, merged 31, registers 7
+  no finish 2016: declined: the pattern needs the VM for more than its groups
+page:61:15000: patterns 15000, no finish 4557, WRONG 0; matches 66526036, retries 6479394, walks that miss E 0, groups set 83707782, libpcre2 gave up 977
+  reached: loop=2117832 shift=123596 copy=382423 view=0 nl=0 early=19769024 ctx=0 cycle=7874; largest: states 573, merged 483, registers 12
+  no finish 4556: declined: no moving group
+  no finish 1: declined: the pattern needs the VM for more than its groups
+anchored:61:10000: patterns 10000, no finish 2192, WRONG 0; matches 82878560, retries 14295452, walks that miss E 0, groups set 142921332, libpcre2 gave up 13278
+  reached: loop=1964967 shift=270561 copy=709149 view=4850696 nl=336590 early=9755880 ctx=41625842 cycle=15226; largest: states 952, merged 847, registers 7
+  no finish 2189: declined: no moving group
+  no finish 3: declined: the pattern needs the VM for more than its groups
+utf8:7:2000: patterns 2000, no finish 290, WRONG 0; matches 16230877, retries 2404998, walks that miss E 0, groups set 26291151, libpcre2 gave up 2391
+  reached: loop=657348 shift=62165 copy=567088 view=1059387 nl=45382 early=1758833 ctx=7454691 cycle=9398; largest: states 1646, merged 874, registers 7
+  no finish 285: declined: no moving group
+  no finish 5: declined: the pattern needs the VM for more than its groups
+checks passed: 35562
+checks failed: 0
+cases: patterns 70, no finish 17, WRONG 0; matches 1584572, retries 108568, walks that miss E 0, groups set 2066304, libpcre2 gave up 0
+  reached: loop=170628 shift=0 copy=0 view=0 nl=1507 early=455697 ctx=61684 cycle=0; largest: states 9, merged 9, registers 2
+  no finish 17: declined: no moving group
+pop: patterns 375, no finish 10, WRONG 0; matches 6058469, retries 356048, walks that miss E 0, groups set 7209687, libpcre2 gave up 2100
+  reached: loop=465856 shift=0 copy=28257 view=119401 nl=3033 early=1964125 ctx=376678 cycle=0; largest: states 4096, merged 4096, registers 4
+  no finish 5: declined: \G
+  no finish 3: declined: its machine is over a limit
+  no finish 2: declined: a lookaround of more than one character
+pieces: patterns 2, no finish 0, WRONG 0; matches 11347, retries 0, walks that miss E 0, groups set 42265, libpcre2 gave up 0
+  reached: loop=0 shift=0 copy=3 view=0 nl=0 early=6037 ctx=1985 cycle=3; largest: states 39, merged 38, registers 3
+checks passed: 447
+checks failed: 0

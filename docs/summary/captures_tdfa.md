@@ -1,5 +1,5 @@
 # Captures on the DFA: [ENG-TDFA]
-verified: de9cd67b99b90ad347066130b75b9a7a6daee3ba 2026-12-26
+verified: 3ba0b24321b1a02677a74d970f00e9a1686950c0 2026-12-29
 
 **Goal.** Tags in DFA states: START tags recover a match start in the forward scan (no reverse pass; subsumes
 start landing), CAPTURE tags give submatch extraction so capture-bearing patterns need not route to the VM.
@@ -20,14 +20,8 @@ counts; class patterns of fixed width can search slower without a match, as thei
 ("fixcap3: go") and U4a-U4d (D208 add. 7). A split over a cap is dropped; its search never calls match-here (§4.2).
 
 **Units** (docs/design/dfa_engine/fixcap_design.md §9):
-- U1 = RF-2 + K188: override and island refusal read row 1's recorded verdict. LANDED 7f3f7f591; r231 READY WITH
-  LISTED FIXES (F1).
-- U2 = RF-3: ONE parameterised DFA success writer for all six success/fill sites; `dfa_select` deleted; one
-  group-0 helper `emit_group0`. LANDED 0fc9a6b73 (2026-12-15), byte-identical C; r233 READY WITH LISTED FIXES
-  (F1 retry-fill hole closed by sabotage row S4538). U4 carries r233 F2 (census gate: every DFA success writes
-  group 0 only through the writer) and F10 (emit_compound.c's part-group UNSET fill).
-- U3 the fact, dark: LANDED 9d3f6fb0b (r240 READY WITH LISTED FIXES; fixes by tdfau3fix, u3tri's wide-class arm).
-  `facts.def` row `group_offsets`, the kind bit derived from it; no emitted byte moved.
+- U1, U2, U3 LANDED (7f3f7f591, 0fc9a6b73, 9d3f6fb0b; r231, r233, r240): one DFA success writer for every fill site, and the
+  `facts.def` row `group_offsets`; no emitted byte moved.
 - U4 the consumer, four landings: U4a groundwork LANDED (2026-12-25; register row 54 closed, `cand_finish_of` takes
   its asker, r233 F2's one-writer census; r359 fixed; no byte moved), U4b one `.rxt` target's listing (§12, `--target`) LANDED
   (2026-12-25, r361). U4c LANDED (2026-12-25; r364 fixed): a full DFA artifact reports fixed-place groups under
@@ -39,6 +33,10 @@ rule (§6). D208 add. 9, 10: fix search choice before iv. New split conditions: 
 - Next after U4: group 0 at a fixed place, `(?<0>B)` (§7), then tag edges (§8).
 - U5 the VM consumer: DEFERRED (D77).
 
-**Later stages** (not designed): operation-free and tagged finish passes, timed against stage 1; register row 52. U4 narrows [CAP-SPAN], [CAPS-KNOWN], [CAPTURES-DFA-MB].
+**Moving groups** (D247; design docs/design/dfa_engine/tag_design.md): the search finds the match, then one walk over it
+(`<p>__groups`) writes the groups. T1 (dark) LANDED a86c1daa7 (r416). T2, only under `--engine=dfa`,
+LANDED cf579b32d (r418). T3, T4 (the default): NO go; they need the bounds and a timing night.
+
+**Later stages** (not designed): register row 52. U4 narrows [CAP-SPAN], [CAPS-KNOWN], [CAPTURES-DFA-MB].
 **Backreferences are separate** (D208 add. 1): reporting a capture is tags; matching a backreference on the DFA
 needs its own proof ([BACKREF-FINITE], [BREF-SPAN]); see pred_mapping.md.

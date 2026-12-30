@@ -3,7 +3,7 @@
 #
 # WHAT IT BREAKS. K198: branches times the sum of the widths, uncharged.
 #
-# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1g (the widths witness, over the CPU budget: two
+# WHERE IT IS SEEN. tests/resource/run_resource_tests.sh section 1g (the widths witness, over the CPU stop: two
 # branches per width, since a width with one gets no pass at all; and drag, for the same reason).
 SAB_ID="S4816-altnf-pass-reads-whole-list"
 SAB_FILE="src/opt/altnf.c"

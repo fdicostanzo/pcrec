@@ -46,8 +46,6 @@ semantics main already implements, so it passes today; the report is
     RXTFLAGS=--engine=vm bash tests/harness/run.sh tests/revend/stage2_captures.rxt
     python3 -I tests/revend/verify_stage2.py ORACLE_BIN SCRATCH
 
-`--engine=dfa` refuses every block (captures are on); with `RXTFLAGS="--engine=dfa
---no-captures"` the whole-match cells of every pattern the DFA accepts agree
-(only the `g` slots, and the lookbehind and `\K` blocks, which require the VM,
-cannot run). The file rides `make test-corpus`; its counts are pinned in
+With `RXTFLAGS=--engine=dfa` every cell agrees, groups included, but those of the lookbehind
+and `\K` blocks, which require the VM and are refused. The file rides `make test-corpus`; its counts are pinned in
 `tests/rxtsource/run_rxtsource_tests.sh` (CENSUS_*, RUNSH_*, C3_SKIP*).

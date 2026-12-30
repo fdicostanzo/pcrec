@@ -52,7 +52,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 - **SC-42** The subject bumps abi: normalize the abi number ONLY on lines that name the abi (the provenance comment, `PCREC_RX_ABI_H`, `.abi =`); the identity sweep uses that normalization or does not run; check it with one pattern whose DATA holds the old number.
 - **SC-43** Derive a normalizer's line set from every OUTPUT SURFACE that prints the stamp (facts, emit-ir, dumps), not from the producing field's readers.
 - **SC-44** For a single-file algorithm subject the kit carries a `relink.sh` (the modified source linked against the review tree's objects) so critics build variants in seconds. Its include path is the Makefile's own list, never the source's directory (r318).
-- **SC-45** Enforce per-lens compile caps and serialisation IN the kit, not in brief text. The kit takes a process slot per command (`flock` on N slot files), setup jobs included, so a process cap holds without wording in the briefs (r298). Suites whose job count defaults to `nproc` get `JOBS=1`/`PROCS=1` from the kit (r302).
+- **SC-45** Enforce per-lens compile caps and serialisation IN the kit, not in brief text. The kit takes a process slot per command (`flock` on N slot files), setup jobs included, so a process cap holds without wording in the briefs (r298). Suites whose job count defaults to `nproc` get `JOBS=1`/`PROCS=1` from the kit (r302). The kit's `emit` counts compiles per lens and stops at the cap (r418).
 
 ## Merge subjects
 
@@ -68,3 +68,4 @@ A commit uniting two lanes' branches.
 - **SC-58** An injector subject: time ONE plant run before queueing the batch, and run only the mode the row's suite uses (r324: 6 to 7 minutes a plant against 2).
 - **SC-59** Run the kit's sweep once on 5 patterns with EACH flag set the round will use before leaving its jobs alone (r328: three of six died on an argument).
 - **SC-60** On the Mac, the coordinator's mech runs use `KEEP=1` and post each row's NEW FAIL lines (beyond the clean tree's) to STATUS: the clean tree's g2win arm is red there on host floors, so every g2win row reads ANOMALY and, without KEEP, the per-row logs that say WHICH check caught it are deleted. Also post the plant compile census in STATUS before critics launch, and queue the mech run for the plants a finding hinges on FIRST (kit r391, r397).
+- **SC-61** More than about ten mutants go into ONE build, chosen by an environment variable; switch 0 must be green (r416: 75 mutants in one build).

@@ -104,7 +104,8 @@ when a pattern actually needs it (captures, backreferences, or
 constructs the pure DFA can't express). `dfa` and `vm` are explicit
 requests: if the pattern can't be honored that way, pcrec **refuses**
 rather than silently doing something else — you always know which
-engine you got.
+engine you got. `--engine=dfa` reports capture groups too; a few patterns
+whose groups it cannot find are among the refused ones.
 
 ## Limits a caller can hit, and the remedy
 

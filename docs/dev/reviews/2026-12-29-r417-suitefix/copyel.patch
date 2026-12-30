@@ -1,0 +1,10 @@
+--- a/src/opt/altnf.c
++++ b/src/opt/altnf.c
+@@ -538,6 +538,7 @@
+ {
+     if (n == 0) return anf_seq_of(r, pcrec_ast_node(r->cx, A_EMPTY));
+     AnfSeq v = { s->el + from, s->cl + from, n, n == 1 ? s->el[from] : NULL };
++    { Ast **c = pcrec_arena_alloc(&r->cx->arena, (size_t)n * sizeof *c); memcpy(c, v.el, (size_t)n * sizeof *c); v.el = c; }
+     if (v.el[0]->k != A_CAT) return v;
+     AnfSeq in = anf_seq_of(r, v.el[0]);
+     return n == 1 ? in : anf_seq_join(r, &in, in.n, &v, 1);

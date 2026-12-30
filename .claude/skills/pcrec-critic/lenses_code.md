@@ -100,6 +100,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **EMIT-5** A bounded run in emitted C is probed with a subject of bound + 1, at every entry, under ASan (K224: a crash two months old).
 - **EMIT-6** A change to a shared ESTIMATE or price: list what each reader DECIDES with it (which position, which run, whether to search), and probe one flip per decision (r313 F1: only the first was argued for, the second went quadratic). Ask it again for each form that renders the search, vector forms included (r313 F2).
 - **EMIT-7** A change that adds a skip, a table or an eligible state: measure ONE search at three sizes (gcc may have deleted the old loop) and a pattern that fills the limited slots; a proposed fix is run on the change's own sabotage witness (r328 F1, F2).
+- **EMIT-8** Code emitted as one function: gcc's instructions at n, 2n, 4n of its states (r418 F1, F3).
 
 ## trade audit
 
@@ -144,6 +145,9 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-36** A stamp that a selection also reads is a selection input: probe a fix to its value on patterns where the ladder has a choice, not on the corpus alone (r322 F1). A check moved ahead of several reads counts every read it now covers (r322 F4).
 - **CHECK-37** A refusal that promises several facts (path, reason) has each one compared: one plant with a wrong value of each (r324 F2).
 - **CHECK-38** A witness for a largest distance (a longest K, a widest reach) holds a text that USES all of it; a pinned stamp does not test the subtraction (r357 F2).
+- **CHECK-39** A table row that gains a cell or a field: grep every loop over the old count, and ask for one NAMED input whose only effect is in the new cell (r416 F1).
+- **CHECK-40** A checker's poison value is planted: leave out one initialisation and see red (r416 F3).
+- **CHECK-41** A mutant that survives a critic's own shortened runner is run through the real suite before the draft calls it unseen (r418: two of twelve were wrong).
 
 ## house rules
 

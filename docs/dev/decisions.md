@@ -10920,6 +10920,13 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING, his.** (1) Replaces D240 item (1): by default the loop is a named macro, with no machine code moved; under a vector level the same name stands for the function. (2) D240's general rule stands, and a macro is a way to write the named step. (3) The gain is looked into as its own item: plan row [WALK-GAIN].
 - **Mine:** the kit shows equal machine code over its whole census, gcc and clang; a pattern that moves comes back to main. The vector rows are timed against today's loop. The SIMD side of the macro is not tried yet.
 
+### D240 addendum 2 — `walk-macro-cap-edge`: the macro's own text may move a pattern across the emitted-size limit (main, 2026-12-29, session 166)
+
+- **Context.** Review r415 F14 (kit): the macro adds a few dozen bytes of text, so `(?:[aeiou0-9_][A-Z]){1357}\s` with `--window-search-width=4095`, a DFA of 499,942 code bytes before, passes the limit of 500,000 and ships as the VM, which can give up where the DFA answers. No answer is wrong. Addendum 1 sends a pattern that moves back to main.
+- **RULING, main's: accepted, and the spec says so** (limits.md 8.4¶4a in general, not for this macro alone). The kit proposed to count the macro's text once, as it expands.
+- **Why not that.** The limit is a promise about the bytes emitted; a second way of counting one kind of text would ship files over the stated limit. Edges moved by added text are accepted already (limits.md 3.3.4a¶2; D245's 60 bytes).
+- **Bound.** The witness needs a non-default option; a pattern that crosses without one comes back to main.
+
 ## D241 — `captures-two-repairs`: two repairs to the DFA captures are designed and built before their timing night (Frank, 2026-12-27, session 164)
 
 - **Context.** The informal speed test showed patterns slower with captures by DFA than today; lane capwhy found the causes in the generated code (D233; docs/dev/lanes/capwhy_report.md). Two are pcrec's. New optimizations are held (D212 addendum 1), so the go was his to give.
@@ -10975,3 +10982,12 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Mine:** D243's order ("the repair first, then on by default") loses its first half. That the search goes on WITHOUT the repair is put to him by itself (`caret-on-without-check`), because the two texts stay at 6.7 and 11.4 times today's work; both figures were on the page he answered in D243.
 - **`caret-on-without-check`, the same day.** Asked: "Should the new `^` search be on by default, accepting those slower texts?", with the two texts above, blank lines (about 9 times with `(?:^|\n)\s*(?:\n|$)`) and `((c\A)?+)a` (up to 1.65 on ordinary text) named. Verbatim: "caret-on-without-check: yes". RULING: the one-pass `^` search is on by default without the repair; `-fno-one-pass-caret` stays.
 - **For later reviews:** a repair for a listed worst case owes its count on ordinary texts BEFORE it is requested; R-66's request called the price unmeasurable on the evidence of slow texts alone.
+
+## D247 — `groups-on-dfa-build`: steps 1 and 2 of the moving groups on the DFA are built, `--engine=dfa` only (Frank, 2026-12-29, session 165)
+
+- **Context.** docs/design/dfa_engine/tag_design.md rev 3 (reviews r412, r413). An exception to his hold on new optimizations (D212 addendum 1), named as such on the page and in the question.
+- **Asked,** first: may steps 1 and 2 be built, with a stop after step 1 "if it's wrong in a way we can't fix cleanly". He asked: "can the scan stop early once it finds the internal anchor points? That might help shorter patterns". Main showed that the walk stops where no group can move any more, and that rev 3's rule left out a group that ends a fixed distance from the match's end; then asked: "yes, with the early stop after step 1 if the groups don't check out. Shall I start step 1, with your wider stopping rule included?" Verbatim: "groups-on-dfa-build: yes."
+- **RULING, his.** The build go for steps 1 (dark) and 2 (`--engine=dfa`), with the wider stopping rule. Step 2 starts only when step 1's listing gives libpcre2's groups.
+- **Main's reading:** the yes covers both steps, told to him the same minute. Steps 3 and 4 (the default) have no go.
+- **The wider stop, measured** (tagdesign_evidence/early_stop.txt): of 28 patterns the walk drops from 795 to 671 instructions a match on the lazy access log and 146 to 125 on semver, 24 are equal within 2, IPv4 rises 81 to 85; no group differs from today's.
+- **Not opened:** marking the groups during the search itself (several candidates alive); only if step 4's timing shows that the walk matters.

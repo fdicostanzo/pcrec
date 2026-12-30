@@ -81,6 +81,11 @@ typedef enum {
     /* [FINDALL-NEXT] the iterator's retry `<p>__retry`: one anchored attempt
      * after an empty match, under NOTEMPTY_ATSTART (findall_iter.md §3.3). */
     PCREC_ENTRY_RETRY,
+    /* [ENG-TDFA] the search that reports the match alone, `<p>__span`: on a DFA
+     * artifact whose groups move, what `<p>_search` (or `<p>__find`) runs
+     * before it finds the groups, and what `<p>_match` runs, which reports
+     * none. */
+    PCREC_ENTRY_SPAN,
     PCREC_ENTRY_N
 } PcrecEntry;
 
@@ -331,6 +336,11 @@ typedef struct {
      * `alt-union-run`, both RETIRED (lanes s2land, r1on) when what they
      * turned on became the default; the tenth's restore is the walk arm
      * `--harness=restore=alt` (src/facts/walk_arms.def). Bits never reused. */
+    /* [ENG-TDFA] `--harness=finish-listing`: builds the finish of the
+     * pattern's moving groups (src/opt/mark_finish.c) and writes it to standard
+     * error as text, or the reason there is none. The artifact is the
+     * ordinary one. */
+    unsigned finish_listing : 1;
     /* [REQ-EMPTYCAT] span_arms E1 (§3.7): the sixth, `--harness=restore=`,
      * the necessary-run walk's RESTORED ARMS (`PCREC_WALK_ARM` bits,
      * src/facts/walk_arms.def), read once at the walk entry into its
@@ -3176,7 +3186,12 @@ typedef enum {
      * lowering row hosts it as checker components, two per lowered copy of an
      * `A_BOOL` ([CHECKERS] U7c, `nfa_span`). Placed last so no earlier kind's
      * value moves. */
-    N_CHK
+    N_CHK,
+    /* [ENG-TDFA] a MARK, goto t1: a tracked group opens or closes here
+     * (docs/design/dfa_engine/tag_design.md section 1). It consumes nothing,
+     * asks nothing, and is met only in a finish's NFA (`NfaLower.marks`);
+     * `capmark` says which mark it is. */
+    N_MARK
 } NKind;
 
 /* [CHECKERS] U2 an `N_CHK`'s side and polarity (checkers.md §3.1). */
@@ -3236,6 +3251,13 @@ typedef enum {
  *    built, and handed on to every later build of the attempt; false in the
  *    constant records.
  *
+ *  - `marks` ([ENG-TDFA]): NULL on every build but a finish's. There it is
+ *    indexed by group number: 0 for a group that lowers to its body alone
+ *    (every group of every other build), else 1 + the group's place among the
+ *    tracked ones, and the group lowers to `N_MARK`, body, `N_MARK`. A
+ *    spliced call's copy of a group never has marks: a call leaves the
+ *    caller's groups as they were.
+ *
  * Each build site states its record (§3.1's build-site table); none is
  * defaulted. ONE builder reads it (`pcrec_build_nfa`), and the build keeps
  * a copy (`Nfa.lower`), so a later reader (the checker build's "the host's
@@ -3248,6 +3270,7 @@ typedef struct NfaLower {
     NfaLook                  look;
     bool                     island;
     bool                     present;
+    const int               *marks;
 } NfaLower;
 
 /* [CHECKERS] U2b a CHECKER (checkers.md §3.3): one lookaround body's
@@ -3358,11 +3381,20 @@ typedef struct {
      * every machine today). `chk`: an N_CHK's index into the build's
      * checker list, the ONE home of its row: side and polarity are read
      * from `Nfa.chks[chk]` (r153 SIDE-POL-TWO-HOMES: the node's own copies
-     * were written by one writer and read beside the entry's, unchecked);
-     * zero on every other kind. */
+     * were written by one writer and read beside the entry's, unchecked). */
     uint8_t mark;       /* a `CaseMark`; readers switch on `(CaseMark)st->mark` */
     uint8_t role;       /* an N_CHK's `ChkRole`; zero on every other kind */
-    int     chk;
+    /* One cell for three kinds, each read on its own kind alone; zero on the
+     * rest. Three cells made the state 80 bytes, not 72, and `a{8000}` 3.5 %
+     * dearer to compile (r416 F6). */
+    union {
+        int chk;        /* an N_CHK's, above */
+        int opens;      /* on an N_EPS of a finish's NFA: 1 + the loop head whose
+                         * body it enters without passing the head (`X+` over one
+                         * body); 0 on every other N_EPS */
+        int capmark;    /* an N_MARK's mark: 2 * the group's place among the
+                         * tracked ones, + 1 for its close */
+    };
     /* [UCP] U3 an island machine's NON-ASCII set: the code points an
      * `N_WCHAR` consumes as whole characters, or the set an `N_CTX` reads
      * (its ASCII part is `cls`). The interval list is the AST's own (shared,
@@ -3773,6 +3805,25 @@ typedef struct {
     uint8_t  phase;
     int      twin;
     int     *tr;       /* [ncls] target dfa state or -1 = dead (arena) */
+    /* [ENG-TDFA] RF-4 THE OPERATIONS OF A STEP: per cell of `tr`, the id of
+     * the operation list the step runs, 0 = none (arena; NULL = no step of
+     * this state runs one, which is every state of every machine but a
+     * finish). Read through `pcrec_dfa_step_op` alone. The one site that
+     * merges states keeps it (src/opt/minimize.c); the others refuse a machine
+     * that has one: the scan-edge pass (`pcrec_dfa_has_ops`; its edge would run
+     * a chain's steps without their lists) and the memo (`Dfa.org`). */
+    int     *op;
+    /* [ENG-TDFA] per cell of `tr`, the step's ORIGIN RECORD (`PcrecOrigins`);
+     * NULL on every machine but a finish, whose slot analysis is its one
+     * reader. Arena. */
+    int     *org;
+    /* [ENG-TDFA] a finish's FINAL READINGS once it has registers
+     * (src/opt/mark_regs.c), in place of accepts: the id of what the marks are
+     * where the walk ends here, by the class of the byte at the end, then where
+     * that is the text's last newline (`ncls`), then at the text's end (`ncls` +
+     * 1); -1: it does not end here so. The minimizer never merges two states
+     * whose readings differ. NULL on every other machine. Arena. */
+    int     *read;
     /* [OPT-5] THE SCAN EDGE (src/opt/scanedge.c, docs/spec/tuning.md S2.18).
      * A maximal run of states that differ only in HOW MANY bytes of one fixed
      * class SET have been counted is collapsed into ONE edge on the run's head,
@@ -3825,6 +3876,14 @@ typedef struct {
      * site asserts it is 1 rather than assuming it. */
     int      scan_period;
 } DState;
+
+/* [ENG-TDFA] RF-4 the operation list the step of state `st` on cell `c`
+ * runs, 0 = none: the one read of `DState.op`. A reader that takes a
+ * self-loop for a stay asks this too, on a machine that can have one. */
+static inline int pcrec_dfa_step_op(const DState *st, int c)
+{
+    return st->op ? st->op[c] : 0;
+}
 
 /* Is byte class `cls` one of the classes state `st`'s scan edge counts? */
 static inline bool pcrec_scan_has(const DState *st, int cls)
@@ -4074,9 +4133,67 @@ typedef struct {
      * src/ir/dfa.c), a memo hit's the first build's: bounded on a one-pass
      * search's machine, printed by the trace on every one */
     long long work;
+    /* [ENG-TDFA] a finish's origins and starts; NULL on every other machine
+     * (set by the build of an NFA with marks). Arena. */
+    struct PcrecOrigins *org;
     int     *tab;      /* hash table (heap) */
     size_t   tabcap;
 } Dfa;
+
+/* [ENG-TDFA] A FINISH'S ORIGINS (docs/design/dfa_engine/tag_design.md section
+ * 1): where the threads of each state came from, which is data about a STEP
+ * and no part of a state's identity.
+ *
+ * A thread of a state is an entry of one of its VIEWS. A finish reads one view
+ * for each context atom of the next byte (view = the atom), one where that
+ * byte is the text's last newline (`natoms`) and one at the text's end
+ * (`natoms + 1`), which nothing steps from and only the accept is read of.
+ * Views are kept apart here also where their lists are equal, since their
+ * threads can have come by different ways. `pcrec_fin_view` gives a view's
+ * list.
+ *
+ * A record is the target state, then for each view, for each entry and last
+ * for its accept, a pair: the PLACE IN THE PRE-SET the thread started from
+ * (the i-th thread of the source view that the byte moves; -1: this view does
+ * not accept) and the CHAIN of marks it crossed since. Places, never source
+ * threads, because equal pre-sets share one record (`step_target`'s memo).
+ * Record 0 is the dead step's, a lone -1. */
+typedef struct PcrecOrigins {
+    bool       has_nl;      /* the pattern reads a last newline: each row has one
+                             * more cell, `Dfa.ncls`, the step over it */
+    int        nlcls;       /* the class of the newline */
+    const int *rec, *off;   /* record r: rec[off[r] .. off[r + 1]) */
+    int        nrec;
+    const int *chain;       /* chain k: chain[2k] its parent, chain[2k+1] the mark
+                             * crossed last; chain 0 is the empty one */
+    int        nchain;
+    uint8_t   *entered;     /* by state: PCREC_FIN_* */
+    /* the state a walk starts in and that start's record, by the byte before
+     * it: [0] none, [1 + atom]. Row 1 is the retry after an empty match, which
+     * may not match empty itself; -1: no walk starts so. */
+    int        start[2][1 + PCREC_MAX_CTX_ATOMS];
+    int        startrec[2][1 + PCREC_MAX_CTX_ATOMS];
+} PcrecOrigins;
+/* How a walk enters a state: not at all (a view of another state, never a
+ * walk's own), at the text's end only, or where bytes may follow. */
+enum { PCREC_FIN_NEVER, PCREC_FIN_LAST, PCREC_FIN_ROW };
+
+/* The cells of one row of `d`: its byte classes, an island's character atoms,
+ * a finish's step over the last newline. */
+static inline int pcrec_dfa_ncell(const Dfa *d)
+{
+    return d->ncls + (d->island ? d->nchr : 0) + (d->org && d->org->has_nl);
+}
+
+/* View `w` (`PcrecOrigins`) of a finish's state `s`. */
+static inline const DView *pcrec_fin_view(const Dfa *d, int s, int w)
+{
+    const DState *b = &d->st[s];
+    if (w < d->natoms) return &b->up[w];
+    const int e = b->eolvar >= 0 ? b->eolvar : s;
+    if (w == d->natoms) return &d->st[e].up[d->catom[d->org->nlcls]];
+    return &d->st[b->endvar >= 0 ? b->endvar : e].up[UPC_PLAIN];
+}
 
 
 /* ---- compile context ---- */
@@ -4242,6 +4359,13 @@ typedef struct {
      * the driver's fork on the attempt's forward NFA; NULL before the fork and
      * where the artifact has no DFA scan. Read through `pcrec_scan_choice_of`. */
     const struct PcrecScanRow *scan_row;
+    /* [ENG-TDFA] every admission row but `captures` admits the DFA: groups are
+     * the only thing the pattern could need the VM for. Read by the finish
+     * (src/opt/mark_finish.c). */
+    bool        dfa_but_captures;
+    /* Not so, but no construct of the pattern excludes the DFA either: an
+     * earlier attempt of this compile passed a limit with it. */
+    bool        dfa_over_limit;
 } EngineFit;
 
 /* [ENG-TDFA] RF-2 `EngineFit.caps_verdict`'s value set. Zero is UNWRITTEN,
@@ -4255,8 +4379,18 @@ enum {
     CAPV_FIXED,  /* every slot that can be set is a constant from the match's start or
                   * end: the row still answers "VM", and the DFA reports them where
                   * there is no VM or the caller asked (`pcrec_select_engine`) */
-    CAPV_LIVE    /* a slot must be tracked: the row excludes the DFA ("capture group") */
+    CAPV_MOVING, /* a slot must be tracked, and the finish of a DFA search can track
+                  * each such slot (src/opt/mark_finish.h): the row still answers
+                  * "VM", and the DFA takes it where the caller asked */
+    CAPV_LIVE    /* a slot must be tracked and only the VM can: the row excludes
+                  * the DFA ("capture group") */
 };
+
+/* Must some capture slot be tracked while matching: `v` is MOVING or LIVE. */
+static inline bool pcrec_capv_tracked(unsigned char v)
+{
+    return v == CAPV_MOVING || v == CAPV_LIVE;
+}
 
 /* [OPT-4] `EngineFit.engine_sel` — `<PREFIX>_ENGINE_SEL`'s closed value set.
  * Ordered so `>= ESEL_OVERFLOWED_DFA && <= ESEL_DECLINED_NULLABLE` reads "a
@@ -4823,6 +4957,12 @@ typedef struct {
      * `job_cleanup`. */
     Nfa    lmnfa;
     Dfa    lmdfa;
+    /* [ENG-TDFA] the FINISH (src/opt/mark_finish.c): the NFA with a mark node at
+     * each edge of a moving group, and its machine. Built only where the DFA
+     * writes such groups or a listing is asked for, after every other machine;
+     * empty otherwise. A limit declines it. Heap-held like the live set, freed by `job_cleanup`. */
+    Nfa    fnfa;
+    Dfa    fdfa;
     bool   lm_built;
     /* K233 WHICH TRANSITION-TABLE ENCODINGS THE SCAN'S MACHINES WERE WRITTEN
      * IN (`DFA_TR_*` bits, src/gen/emit_dfa.c), recorded by the two writers of
@@ -5052,6 +5192,10 @@ typedef struct {
      * counts those already emitted. */
     struct PcrecTbl *tbl_head;
     int tbl_n, tbl_out;
+    /* [ENG-TDFA] the finish this artifact writes its moving groups with, over
+     * `fdfa` (src/opt/mark_finish.h); NULL: it writes none. Arena. */
+    const struct PcrecMarkFinish *finish;
+    size_t finish_len;   /* the bytes of its text in this artifact */
 } Job;
 
 /* [UCP] U3 THE TABLE POOL (src/gen/tblpool.c; review r4 ucpu3 EMIT-1): a
@@ -5238,6 +5382,8 @@ typedef struct {
     bool               stopped;      /* `n` is a lower bound */
     bool               code, source; /* the byte limits to raise, for the first two kinds */
     unsigned long long n, cap;
+    bool               groups;       /* it is over by the walk for its moving groups:
+                                      * without groups it would fit */
 } SizeRefusal;
 
 struct Ctx {
@@ -5520,6 +5666,14 @@ struct Ctx {
         long long   limit, limit2;
         const char *what;
     } decline;
+    /* [ENG-TDFA] the last limit an OPTIONAL build crossed, by the same exit: its
+     * row (-1: none) and its value, for `pcrec_decline_limit_text`. Cleared by
+     * the one build that says it to the user (src/opt/mark_finish.c). */
+    struct {
+        int         kind;
+        long long   limit;
+        const char *what;
+    } crossed;
     /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY on the retry
      * (seeded by `compile_driver` from the `decline-product` row's carry
      * when that row fired; "" otherwise), read by selection's
@@ -6171,9 +6325,9 @@ void pcrec_size_stop_count(Ctx *cx, SizeRefKind kind, long long n, size_t pos)
  *            `absent` and RESUMES the loop at the next;
  *   DECLINE  receives only the declines of an OPTIONAL construction
  *            (`dfa_decline`'s table, src/ir/dfa.c), and PASSES a failure:
- *            armed by `decline_framed` (src/ir/dfa.c) around either body
- *            of an optional machine (its build, or the NFA's priming walk
- *            under its host's frame). Never a refusal or an allocation
+ *            armed by `pcrec_decline_framed` (src/ir/dfa.c) around a body
+ *            of an optional machine (its build, the NFA's priming walk
+ *            under its host's frame, or a finish whole). Never a refusal or an allocation
  *            failure (K60's class, D109 addendum).
  *
  * `pcrec_frame_arm` takes the marks and pushes the frame; `pcrec_frame_land`
@@ -7790,6 +7944,10 @@ const struct RxtDef *pcrec_hit_def(const Ctx *cx, SpanHit h);
  * the text of definition `def` where there is one: the message then names it. */
 _Noreturn void pcrec_span_refuse(Ctx *cx, const struct RxtDef *def, size_t at,
                                  const char *msg, const char *more);
+/* Refuses `--engine=dfa` for a pattern whose groups the DFA cannot report, about
+ * the first group at no fixed place: `why` completes the sentence
+ * (src/opt/select_engine.c). */
+_Noreturn void pcrec_refuse_groups(Ctx *cx, const Ast *root, const char *why);
 /* The one-byte newline set of the convention in force (parse.c). */
 const unsigned char *pcrec_newline_set(const Ctx *cx);
 
@@ -9932,6 +10090,19 @@ void pcrec_look_lb_decline(Ctx *cx, long long limit, long long lb)
  * `d` and declines `d` over either element limit (src/ir/dfa.c): the cells of
  * a checker's table, which stays to the attempt's end (src/opt/dfamemo.c). */
 void pcrec_subset_charge(Ctx *cx, const Dfa *d, long long n);
+/* [ENG-TDFA] src/ir/dfa.c's interned-tuple table (`IdTab`) for a pass outside
+ * it: equal tuples of ints get one id, from 0 in order of arrival, each new one
+ * charged by its length to `d`'s budget. Arena. `pcrec_tuples` gives them all:
+ * tuple i is the cells `(*off)[i]` .. `(*off)[i + 1]`. */
+typedef struct PcrecTuples PcrecTuples;
+PcrecTuples *pcrec_tuples_open(Ctx *cx, const Dfa *d);
+int pcrec_tuple_id(PcrecTuples *t, const int *v, int len);
+const int *pcrec_tuples(const PcrecTuples *t, const int **off, int *n);
+/* Runs `body(cx, arg)`, work on machine `d`, so that a limit it crosses
+ * declines `d` (false) instead of refusing the compile, where `optional`;
+ * a mandatory one runs bare (src/ir/dfa.c). */
+bool pcrec_decline_framed(Ctx *cx, Dfa *d, bool optional,
+                          void (*body)(Ctx *, void *), void *arg);
 /* Renders the attempt's recorded decline arrival (`Ctx.decline`) as its
  * row's WHY with `prefix` in place of "dfa overflowed: " into `buf`; ""
  * when none was recorded. */
@@ -9940,6 +10111,10 @@ void pcrec_decline_render(const Ctx *cx, char *buf, size_t n, const char *prefix
  * or "cells" for the lookaround budget's own arrivals, else the
  * `decline_kinds[]` row's name; NULL when none was recorded. */
 const char *pcrec_decline_site(const Ctx *cx);
+/* The limit the last optional build crossed (`Ctx.crossed`), as a clause: its
+ * value, what it counts and the option that raises it, where one does. An
+ * internal error where none was crossed. */
+const char *pcrec_decline_limit_text(Ctx *cx);
 /* The erase bit a build records for a node lowered by `row` under the
  * build's record `lower` (checkers.md §2.1, "the erase column is DERIVED"):
  * from the row's DFA-host column and the record's `look`. Every host today
@@ -10030,6 +10205,8 @@ void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
 enum { PCREC_PHASE_ADMIT, PCREC_PHASE_RESOLVE };   /* ADMIT is the zero */
 static inline int pcrec_dfa_phase(const Dfa *d, int s) { return d->st[s].phase; }
 static inline int pcrec_dfa_twin(const Dfa *d, int s) { return d->st[s].twin - 1; }
+/* [ENG-TDFA] RF-4 true when some step of `d` runs an operation list */
+bool pcrec_dfa_has_ops(const Dfa *d);
 bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd);
 /* [CHECKERS] U2c-3 the START-INDEX COLUMN's one accessor (checkers.md
  * §3.6): the start state of `d` for priming row `row` (0 when the build has
@@ -10263,7 +10440,8 @@ extern const PcrecBuildSite pcrec_bs_search, pcrec_bs_attempt, pcrec_bs_reverse,
     pcrec_bs_match_here, pcrec_bs_retry, pcrec_bs_revend_forward,
     pcrec_bs_revend_reverse, pcrec_bs_revend_match_here, pcrec_bs_landmark,
     pcrec_bs_checker_forward, pcrec_bs_checker_reverse,
-    pcrec_bs_priming_forward, pcrec_bs_priming_reverse;
+    pcrec_bs_priming_forward, pcrec_bs_priming_reverse,
+    pcrec_bs_finish_attempt, pcrec_bs_finish_search;
 /* The value of limits.def row `id` for this compile: its built-in value, or
  * the compile's raise-only override where the row has one (`pcrec_options`'
  * field, 0 = the built-in). A row read by ID is declared in src/core/
@@ -10293,6 +10471,14 @@ void pcrec_build_trace_decline(const char *site);
 void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,
                          Dfa *dfa, int root);
 void pcrec_dfa_memo_free(DfaMemo *m);
+/* [ENG-TDFA] `--harness=finish-listing`: builds the finish of `root`'s moving
+ * groups and writes it, or why there is none, to standard error
+ * (src/opt/mark_finish.c). */
+void pcrec_mark_finish_listing(Ctx *cx, Ast *root);
+/* Gives the attempt the finish its artifact holds (`Job.finish`), where the DFA
+ * is to write moving groups; nothing where it is not. A pattern whose finish is
+ * declined is refused, and as a part of a compound declines the part. */
+void pcrec_mark_finish_attach(Ctx *cx, Ast *root);
 
 /* [OPT-5] THE SCAN-EDGE PASS (src/opt/scanedge.c). Runs on EVERY machine,
  * immediately after `pcrec_minimize_dfa` on that machine: it needs the
@@ -10856,6 +11042,10 @@ typedef struct {
                          * `<p>__find`, which `<p>_next` runs without it: where
                          * `next` is emitted and the prologue writes anything
                          * ([FINDALL-NEXT]); else the iterator calls the entry */
+    bool moving;        /* DFA: groups move, so the search body is `<p>__span`
+                         * and its callers find the groups ([ENG-TDFA]) */
+    bool match_span;    /* moving: `_match` is that body, kept where its match
+                         * is at the caller's position */
 } PcrecEntryShape;
 
 typedef enum {
@@ -11409,6 +11599,8 @@ struct PcrecPartFacts {
     bool end_seeded;        /* its LOCATE walk is seeded at the subject end
                                (`CandLocate.end_seeded`, the `rev-end` walk) */
     int ncaps;              /* its `<P>_NCAPS` */
+    bool moving;            /* its groups move, so it has a search that reports
+                               the match alone, `<P>__span` */
     bool guarded;           /* its entries refuse a mid-character position */
     bool utf_check;         /* its entries run the subject check */
     uint32_t includes;      /* the kit's header facts for its text (MF_INC_*) */
@@ -11653,7 +11845,8 @@ typedef enum {
 typedef enum {
     PCREC_SUCC_FILL_SEARCH, /* only on the artifact's own DFA search (never the
                              * VM hybrid's prefilter) with NCAPS > 1 */
-    PCREC_SUCC_FILL_ALWAYS  /* always written (a run-time no-op at NCAPS 1) */
+    PCREC_SUCC_FILL_ALWAYS, /* always written (a run-time no-op at NCAPS 1) */
+    PCREC_SUCC_FILL_CALLER  /* never: `<p>__span`, whose callers write them */
 } PcrecSuccFill;
 typedef struct {
     const char    *spans;   /* the array written: `capture_spans`, ... */
@@ -11669,8 +11862,20 @@ typedef struct {
                                   * move emitted bytes */
     const char    *ret;     /* the `return` expression, NULL = no return */
     const char    *ind;     /* the indent of the site's first line */
+    const char    *subject, *length;    /* the text and its length, for the walk
+                             * that finds moving groups; NULL where the site
+                             * can write none */
+    bool           retry;   /* the match is one of the retry after an empty one */
 } PcrecSuccess;
 void pcrec_emit_dfa_success(Ctx *cx, StrBuf *c, const PcrecSuccess *s);
+/* src/gen/emit_finish.c -- `<prefix>__groups`, the walk that finds the moving
+ * groups of a match (`Job.finish`), and the call of it at success site `s`,
+ * which leaves each edge's value in `moved[]`. */
+void pcrec_emit_finish(Ctx *cx, StrBuf *c);
+void pcrec_emit_finish_call(Ctx *cx, StrBuf *c, const PcrecSuccess *s, const char *ind);
+/* src/gen/emit_dfa.c -- function `fn` of entry `ent`: the search `<p>__span`,
+ * then the groups of its match. */
+void pcrec_emit_search_groups(Ctx *cx, StrBuf *c, const char *fn, PcrecEntry ent);
 /* src/gen/emit_dfa.c -- the text of one side of a group's span as that writer
  * stores it, for a reader in the same artifact. */
 const char *pcrec_span_slot(Ctx *cx, const char *a, int n, bool end);

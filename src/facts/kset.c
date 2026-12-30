@@ -134,6 +134,7 @@ static void wdrain(Walk *w, bool pass, int *ndefer)
             wpush(w, st->t2);
             break;
         case N_EPS:
+        case N_MARK:   /* a finish's NFA only, which no fact reads; it asks nothing */
             wpush(w, st->t1);
             break;
         /* EVERY ASSERTION IS PASSED. Listing them one by one rather than
@@ -453,6 +454,7 @@ static int width_succ(const NState *st, int to[2])
     case N_GSTART:
     case N_CSTART:
     case N_CHK:
+    case N_MARK:
         to[0] = st->t1;
         return 1;
     }

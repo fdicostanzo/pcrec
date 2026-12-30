@@ -1,5 +1,5 @@
 # Testing: what runs where
-verified: e639a3a170f15587db51618ee50e0198027dfd7b 2026-12-29
+verified: 3ba0b24321b1a02677a74d970f00e9a1686950c0 2026-12-29
 
 **The full suite runs in the CLOUD. Never ask the owner for a box window for it** (his reminders: 2026-12-14 "Why not
 run in cloud?", 2026-12-25). One command: `scripts/cloudrun --suite --owner main --ref main`. When D177's triggers fire
@@ -28,7 +28,7 @@ progress, so read CI first, push second.
 
 **Fallback only**: the whole battery on the box, `scripts/fullsuite_job.sh`, 12 to 13 hours.
 
-**Due now (2026-12-29)**: a full suite (D177 rows 3 to 5 since the 2026-12-27 run; ledger).
+**Due now**: nothing; the suite on main1229 (2026-12-29) is closed, green or green by parts (ledger). T1 and T2 are two majors since: send the next one after the kit's macro loop (U2') lands.
 
 **Known now (2026-12-25)**: tests/codegen/run_landmark_walk.sh section 3 counts the blocks a search enters, not
 time, so a busy machine cannot turn it red.

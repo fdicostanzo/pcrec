@@ -166,9 +166,9 @@ static void size_refusal_text(char *msg, size_t len, const SizeRefusal *r, SizeA
     if (h.code || h.source)
         snprintf(opt, sizeof opt, "raise %s%s%s", h.code ? "--max-emit-code-bytes" : "",
                  h.code && h.source ? " and " : "", h.source ? "--max-emit-bytes" : "");
-    char adv[208];   /* what follows a first piece of advice that is always there */
-    snprintf(adv, sizeof adv, "%s%s%s%s", *what ? (*opt ? ", " : ", or ") : "", what,
-             *opt ? ", or " : "", opt);
+    char adv[232];   /* what follows a first piece of advice that is always there */
+    snprintf(adv, sizeof adv, "%s%s%s%s%s", *what ? (*opt ? ", " : ", or ") : "", what,
+             *opt ? ", or " : "", opt, r->groups ? ", or pass --no-captures" : "");
     const char *least = r->stopped ? "at least " : "";
     switch (r->kind) {
     case SIZE_REF_NONE: return;
@@ -223,6 +223,14 @@ static void refuse_size(Ctx *cx, SizeRefusal r, size_t pos)
     pcrec_ctx_decline(cx, pos, "%s", msg);
 }
 
+/* [ENG-TDFA] Is this artifact, `n` bytes against `cap`, over the limit only by the
+ * walk that finds its moving groups, which no rung of the ladder drops? */
+static bool over_by_groups(const Ctx *cx, unsigned long long n, unsigned long long cap)
+{
+    const size_t walk = cx->job->finish_len;
+    return walk && n >= walk && n - walk <= cap;
+}
+
 /* The emitted-code limit's one refusal. `source_over`: is the source limit
  * crossed too, or possibly crossed (an attempt that stopped cannot say). */
 __attribute__((noreturn))
@@ -230,7 +238,8 @@ static void refuse_code_size(Ctx *cx, bool stopped, unsigned long long n,
                              unsigned long long cap, bool source_over)
 {
     size_refusal(cx, stopped, n, cap);
-    refuse_size(cx, (SizeRefusal){ SIZE_REF_CODE, stopped, true, source_over, n, cap }, 0);
+    refuse_size(cx, (SizeRefusal){ SIZE_REF_CODE, stopped, true, source_over, n, cap,
+                                   over_by_groups(cx, n, cap) }, 0);
 }
 
 /* The emitted-source limit's one refusal. A complete attempt reaches it only
@@ -240,7 +249,8 @@ static void refuse_total_size(Ctx *cx, bool stopped, unsigned long long n,
                               unsigned long long cap)
 {
     size_refusal(cx, stopped, n, cap);
-    refuse_size(cx, (SizeRefusal){ SIZE_REF_SOURCE, stopped, stopped, true, n, cap }, 0);
+    refuse_size(cx, (SizeRefusal){ SIZE_REF_SOURCE, stopped, stopped, true, n, cap,
+                                   over_by_groups(cx, n, cap) }, 0);
 }
 
 bool pcrec_size_past_stop(const Ctx *cx, unsigned long long code)
@@ -274,7 +284,7 @@ void pcrec_size_stop_nodes(Ctx *cx, long long nodes)
     cx->size_stopped_nodes = true;
     size_refusal(cx, true, (unsigned long long)nodes, PCREC_MAX_VM_NODES);
     refuse_size(cx, (SizeRefusal){ SIZE_REF_NODES, true, false, false,
-                                   (unsigned long long)nodes, PCREC_MAX_VM_NODES }, 0);
+                                   (unsigned long long)nodes, PCREC_MAX_VM_NODES, false }, 0);
 }
 
 /* K207: refusals the plan can already make. The product and the slots are size
@@ -291,7 +301,7 @@ void pcrec_size_stop_count(Ctx *cx, SizeRefKind kind, long long n, size_t pos)
         cx->size_stopped_nodes = true;
         size_refusal(cx, true, (unsigned long long)n, cap);
     }
-    refuse_size(cx, (SizeRefusal){ kind, true, false, false, (unsigned long long)n, cap }, pos);
+    refuse_size(cx, (SizeRefusal){ kind, true, false, false, (unsigned long long)n, cap, false }, pos);
 }
 
 /* K154 REFUSES a pattern whose own text is past an emitted-size cap, before
@@ -651,6 +661,9 @@ static void job_cleanup(Ctx *cx)
         free(cx->job->lmnfa.st);
         free(cx->job->lmdfa.st);
         free(cx->job->lmdfa.tab);
+        free(cx->job->fnfa.st);
+        free(cx->job->fdfa.st);
+        free(cx->job->fdfa.tab);
         pcrec_sb_free(&cx->job->csb);
         pcrec_sb_free(&cx->job->hsb);
         pcrec_sb_free(&cx->job->vmsb);
@@ -850,7 +863,7 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
      * conjunct in `revend_build_one` declines them: since u2e2b6 (r174
      * GENERAL-4) rev-end admits a lookbehind product, so it is the guard. */
     NfaLower lo = { em->tail, em->ntails, em->body, NFA_LOOK_ERASE, false,
-                    job->nfa.lower.present };
+                    job->nfa.lower.present, NULL };
     int ld;
 
     job->revend_built = true;
@@ -2939,9 +2952,11 @@ static int size_ladder_advice(const int *k, const bool *ok, const size_t *code,
  *   never    a pattern no subject matches, which can also promise live slots
  *   dead     the `captures` row's verdict: slots, none of which can be set
  *   fixed    the same row: every slot is unset or counted from the match span
+ *   moving   the same row: the caller asked for the DFA, whose finish walks the
+ *            match again for the slots that are at no fixed place
  *   none     the same row: no slot at all
- * Any other verdict on a DFA artifact is a compiler defect: a tracked slot
- * excludes the DFA. Each text stays inside pcrec_error.msg's 256 bytes. */
+ * Any other verdict on a DFA artifact is a compiler defect: a slot only the VM
+ * can track excludes the DFA. Each text stays inside pcrec_error.msg's 256 bytes. */
 static bool irr_island(const Ctx *cx) { return cx->island_route; }
 static bool irr_never(const Ctx *cx)
 {
@@ -2949,6 +2964,7 @@ static bool irr_never(const Ctx *cx)
 }
 static bool irr_dead(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_DEAD; }
 static bool irr_fixed(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_FIXED; }
+static bool irr_moving(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_MOVING; }
 static bool irr_none(const Ctx *cx) { return cx->job->fit.caps_verdict == CAPV_NONE; }
 #define IR_REFUSAL(ENGINE, CAUSE, ACTION)                                    \
     "--emit-ir lists a VM program; this pattern compiles to the " ENGINE     \
@@ -2972,6 +2988,10 @@ static const struct {
     { irr_fixed,  IR_REFUSAL("DFA engine",
                              "every capture slot it promises is UNSET or a "
                              "fixed distance from the match's start or end",
+                             "Pass --engine=vm") },
+    { irr_moving, IR_REFUSAL("DFA engine",
+                             "--engine=dfa was passed, and a second walk over "
+                             "the match finds its capture slots",
                              "Pass --engine=vm") },
     { irr_none,   IR_REFUSAL("DFA engine",
                              "it promises no capture slots and nothing in it "
@@ -4603,6 +4623,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             pcrec_facts_seal_e4(&cx);   /* this attempt builds no machine */
         }
         pcrec_facts_seal_e5(&cx);
+        if (pcrec_harness_lever_on(pcrec_harness_of(&cx), LEVER_FINISH_LISTING))
+            pcrec_mark_finish_listing(&cx, root);
         if (cx.job->nfa.nchk && !pcrec_checker_bearing(&cx))
             pcrec_ctx_fail(&cx, 0, "internal error: the machines hold a checker "
                            "and the attempt records no lookaround product and "
@@ -4660,6 +4682,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;
             else parts_unsay(&cx);
         }
+        /* a compound's groups are its parts' to find, but for the retry's, which
+         * is a machine of its own */
+        if (!cx.job->comp_shell || pcrec_iter_retry_of(&cx)->needs)
+            pcrec_mark_finish_attach(&cx, root);
         if (cx.job->fit.chosen == ENGM_VM) pcrec_emit_vm(&cx, root);
         else                               pcrec_emit_dfa(&cx);
         /* [INLINE-C] stage 2 the segment block, LAST in the `.c` and after
@@ -5015,6 +5041,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             pf->degraded = fit_nseq != 0 || fit_fired != 0;
             pf->end_seeded = pf->dfa && pcrec_cand_locate_end_seeded(&cx);
             pf->ncaps = pf->dfa ? pcrec_dfa_ncaps(&cx) : (int)cx.ncap + 1;
+            pf->moving = cx.job->finish && !cx.job->comp_shell;
             pf->guarded = *pcrec_startpos_guard_text(&cx, probe, sizeof probe, "",
                                                      "p", "s", "n") != 0 ||
                           pcrec_opt_has(cx.opt, PCREC_FORCE_STARTPOS_ALIGN);

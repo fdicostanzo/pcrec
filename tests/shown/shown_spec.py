@@ -8,7 +8,8 @@ it (p2gen.py). opts: pre/post (text around FRAG; '' for an anchored pattern),
 sep (between the FRAGs of the count), f (features), more (extra subjects),
 mg (extra count subjects), orc (tests/lib/p2gen.py's, with `enc` naming the
 only encoding it applies to), b (a FRAG in Latin-1 letters, added to the byte block
-where the utf8 FRAG's bytes are not letters), enc (encodings), c (comment)."""
+where the utf8 FRAG's bytes are not letters), enc (encodings), c (comment),
+empty (the pattern can match nothing: p2gen.py cannot count those in utf8)."""
 
 
 def blocks(rows, feat=None):
@@ -27,6 +28,8 @@ def blocks(rows, feat=None):
                 lf = o['b'].encode('latin-1')
                 s = subs + [pre.encode() + lf + post.encode()]
                 m = mg + [sep.encode().join([lf] * 3)]
+            if enc and o.get('empty'):
+                m = []
             orc = o.get('orc', {})
             out.append(dict(orc=orc if orc.get('enc', enc) == enc else {}, c=o.get('c', ''), p=p, e=enc, f=o.get('f', feat), s=s, mg=m,
                             # python re (verify_rxt.py) reads a subject as Latin-1: it cannot check utf8 blocks,

@@ -843,7 +843,8 @@ test-anchored-match: all
 	    'bash tests/anchored/run_match_here.sh' \
 	    'bash tests/captures/run_fixed_captures.sh' \
 	    'bash tests/captures/run_split.sh' \
-	    'bash tests/captures/run_span_store.sh'
+	    'bash tests/captures/run_span_store.sh' \
+	    'bash tests/captures/run_finish.sh'
 
 # [OPT-5] STEP 2 the START-PINNED SEARCH's own checks
 # (docs/design/opt5_step2_twopass.md). Its OWN section rather than a sixth

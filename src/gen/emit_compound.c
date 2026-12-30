@@ -131,9 +131,11 @@ void pcrec_emit_compound_search(Ctx *cx, StrBuf *c, const PcrecCompShell *sh,
 void pcrec_emit_compound_match(Ctx *cx, StrBuf *c, const PcrecCompShell *sh,
                                PcrecEntry e, const char *upper)
 {
-    const char *a = pcrec_sb_fragf(&cx->arena, "%s__%s_search", cx->opt->prefix,
-                                   sh->role[0]);
     const bool caps = e == PCREC_ENTRY_MATCH_CAPS;
+    /* `_match` reports no group, so where A's groups move it asks A for the match
+     * alone: no walk looks for them */
+    const char *a = pcrec_sb_fragf(&cx->arena, "%s__%s_%s", cx->opt->prefix, sh->role[0],
+                                   sh->facts[0].moving && !caps ? "_span" : "search");
     pcrec_sb_puts(c, "\n");
     pcrec_entry_def_storage(cx, c, e);
     pcrec_sb_puts(c, "ptrdiff_t ");

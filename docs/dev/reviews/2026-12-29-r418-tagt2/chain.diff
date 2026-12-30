@@ -1,0 +1,42 @@
+--- a/src/gen/emit_finish.c
++++ b/src/gen/emit_finish.c
+@@ -309,6 +309,25 @@
+     pcrec_scope_free(w->sc, m);
+ }
+ 
++/* Does the walk only step on in state `s`, whatever the byte: no loop, no end, one
++ * move, nothing written? Then where to, else -1. */
++static int forced(const Fin *w, int s)
++{
++    const Dfa *d = w->d;
++    const DState *t = &d->st[s];
++    int to = -1;
++    if (w->f->regs.settled[s] >= 0) return -1;
++    for (int c = 0; c < d->ncls + 2; c++)
++        if (t->read[c] >= 0) return -1;
++    for (int c = 0; c < pcrec_dfa_ncell(d); c++) {
++        if (t->tr[c] < 0) continue;
++        if (t->tr[c] == s || (to >= 0 && t->tr[c] != to) || writes(w, pcrec_dfa_step_op(t, c)))
++            return -1;
++        to = t->tr[c];
++    }
++    return to;
++}
++
+ /* Writes state `s`: its loop, the match's end, its steps. */
+ static void write_state(Fin *w, int s)
+ {
+@@ -320,6 +339,13 @@
+     pcrec_sb_printf(w->b, "s%d:\n", s);
+     if (r->settled[s] >= 0) {
+         pcrec_sb_printf(w->b, "    goto %s;\n", reading_label(w, r->settled[s]));
++        return;
++    }
++    int run = 0, end = s;
++    for (int q; run < d->n && (q = forced(w, end)) >= 0; run++) end = q;
++    if (run > 1) {
++        pcrec_sb_printf(w->b, "    if (match_end - at < %d) goto %s;\n    at += %d;\n    goto %s;\n",
++                        run, reading_label(w, -1), run, state_label(w, end));
+         return;
+     }
+     Move *m = pcrec_scope_malloc(w->sc, (size_t)(d->ncls + 1) * sizeof *m);
