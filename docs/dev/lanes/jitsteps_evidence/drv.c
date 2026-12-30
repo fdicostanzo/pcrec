@@ -53,7 +53,7 @@ static long check(const char *t, const unsigned char *s, size_t n, int every)
         int r = pcre2_match(re, s, n, p, PCRE2_NO_JIT, md, NULL); if (r < 0 && r != PCRE2_ERROR_NOMATCH) { printf("BAD libpcre2 gives up %d\n", r); exit(4); }
         for (int a = 0; a < NA; a++) {
             sp o[NC]; int q = A[a].s(s, n, p, o); if ((q > 0) != (r > 0) || q < 0) { printf("BAD %s %s at %zu: %d, libpcre2 %d\n", A[a].n, t, p, q, r); exit(3); }
-            uint32_t top = !strcmp(A[a].n, "Znc") || !strcmp(A[a].n, "jn") ? 0 : ng;
+            uint32_t top = !strcmp(A[a].n, "Znc") || !strcmp(A[a].n, "Zc0") || !strcmp(A[a].n, "Zss") || !strcmp(A[a].n, "jn") ? 0 : ng;
             if (r > 0) for (uint32_t g = 0; g <= top; g++) if (o[g][0] != (ptrdiff_t)v[2 * g] || o[g][1] != (ptrdiff_t)v[2 * g + 1]) {
                 printf("BAD %s %s at %zu group %u: %td..%td, libpcre2 %td..%td\n", A[a].n, t, p, g, o[g][0], o[g][1], (ptrdiff_t)v[2 * g], (ptrdiff_t)v[2 * g + 1]); exit(3); }
         }
@@ -89,7 +89,7 @@ int main(int ac, char **v)
     pcre2_jit_stack_assign(mc, NULL, pcre2_jit_stack_create(65536, 8 << 20, NULL)); pcre2_pattern_info(re, PCRE2_INFO_CAPTURECOUNT, &ng); all = chk;
     if (!chk) counters();
     for (; i + 1 < ac; i += 2) {
-        static unsigned char buf[1 << 17]; FILE *f = fopen(v[i + 1], "rb"); if (!f) return 8; size_t n = fread(buf, 1, sizeof buf, f); fclose(f);
+        static unsigned char buf[1 << 20]; FILE *f = fopen(v[i + 1], "rb"); if (!f) return 8; size_t n = fread(buf, 1, sizeof buf, f); fclose(f);
         unsigned char *s = malloc(n + 1); memcpy(s, buf, n); int one = *v[i] == '1';
         if (chk) printf("%s %ld; ", v[i], check(v[i], s, n, atoi(v[4])));
         else {
