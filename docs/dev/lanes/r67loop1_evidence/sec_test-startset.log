@@ -1,0 +1,88 @@
+REACH: 13 hand-written witnesses (-i, --ucp, utf8 caseless, the conservative arms)
+PASS: [ss-flag] all 13 witnesses list the start set written by hand from the pattern and its options
+REACH: 383 .rxt files, 9639 pattern rows, 0 NUL-bearing out, 935 (text, options) duplicates, 8704 blocks
+REACH: 8098 blocks compiled; 1019 read `nullable yes`
+REACH: C-SS* rows checked 1364 (seeded 268); unread no-init 289, no-table 2278, unseeded-no-table 1589
+PASS: [ss-null] on all 8098 compiled blocks, nullable => start_set.nullable (1019 nullable)
+PASS: [ss-ctrl] C-SS*: on all 1364 readable machines (268 seeded) the emitted start bytes are a subset of start_set
+checks passed: 3
+checks failed: 0
+PASS: [vm-fix] tests/startset/{vmhat,giveup,vmhat_walk}.rxt: 475 cases, 0 failed (floor 240, half the landing 480)
+REACH: 8704 blocks (383 .rxt files, 9639 rows), 8025 compile on both arms (floor 1736)
+PASS: [vm-iff] the stamp names the emitted seek (7449 movers)
+PASS: [vm-route] every mover is a prefilter-less VM artifact (7449 movers)
+PASS: [vm-anchor] every mover is unanchored (7449 movers)
+PASS: [vm-handoff] a mover's handoff is the attempt loop's (none, a signed decimal K or 'unbounded') (7449 movers)
+PASS: [vm-deny] the deny arm is today's emitter (non-movers identical; movers identical once the seek is removed) (16100 artifact pairs)
+PASS: [vm-table] every mover's table equals its start_set fact (7449 movers)
+REACH: movers auto 1133 (floor 88), --engine=vm 6316 (floor 1280); tables read 7449; compound artifacts (no VM, no mover) 63; movers that hand off 2898
+PASS: [vm-movers] auto: movers == manifest_s2_vm_auto.tsv by ID (1133 rows, 0 off-diagonal; 17 pcrec-bench rows outside the tree, not checked here)
+PASS: [vm-movers] vm: movers == manifest_s2_vm_forced.tsv by ID (6316 rows, 0 off-diagonal; 274 pcrec-bench rows outside the tree, not checked here)
+PASS: [vm-wit] '(ab)\\1' --features all -> first-class (a backreference routes to the VM with no prefilter; S = {a})
+PASS: [vm-wit] '(?i)(ca)t\\1' --features all -> first-class (caseless: S = {c, C})
+PASS: [vm-wit] '(k)\\1' --features all -i -e utf8 -> first-class (utf8 caseless: S holds the KELVIN SIGN's lead byte E2)
+PASS: [vm-wit] 'a*b?' --features all --engine=vm -> none (NULLABLE: the pattern matches empty (S491's conjunct))
+PASS: [vm-wit] '^(ab)\\1' --features all -> none (ANCHORED: one attempt (S492's conjunct))
+PASS: [vm-wit] '\\G(ab)\\1' --features all -> none (\G-START: one attempt (S492's conjunct))
+PASS: [vm-wit] '(?:\\Ga|b)c' --features all --engine=vm -> first-class (a \G branch beside an unanchored one: start_anchor unanchored; \G reads search_from, which the seek never moves)
+PASS: [vm-wit] '(a|b)c\\d+' --features all -> none (a VM HYBRID: its prefilter is its start test (S493's conjunct))
+PASS: [vm-wit] 'abc' --features all -> none (a DFA artifact)
+PASS: [vm-wit] '(?s).(a)\\1' --features all -> none (|S| = 256 under byte (dotall): a full set skips nothing)
+PASS: [vm-wit] '(ab)\\1' --features all -fno-start-set -> none (DENIED)
+PASS: [vm-wit] (k)\1 -i -e utf8: the table is {K, k, E2}
+REACH: 2879 distinct (mover, config) pairs run of 3399 (per config {'auto': {'ok': 1133, 'dup': 0, 'refused': 0, 'bad': 0}, 'vm': {'ok': 613, 'dup': 520, 'refused': 0, 'bad': 0}, 'nocaps': {'ok': 1133, 'dup': 0, 'refused': 0, 'bad': 0}}); 17744022 cells, 17740449 same, 3573 deny-give-up -> hat-answer, 2174445 matches start-byte-checked on 2856 pairs (floor 264 pairs)
+REACH: 2530 pairs with at least one match (floor 191); 349 with none: tests/atomic_groups/possessive_ungreedy.rxt:115 auto, tests/atomic_groups/possessive_ungreedy.rxt:115 nocaps, tests/backrefs/d27/numeric.rxt:38 auto, tests/backrefs/d27/numeric.rxt:38 vm, tests/backrefs/d27/numeric.rxt:38 nocaps, tests/callouts/shapes.rxt:39 auto, tests/callouts/shapes.rxt:39 vm, tests/callouts/shapes.rxt:39 nocaps
+REACH: 12 own subjects over 4096 bytes ran without their derived variants (4 distinct; lengths [30001, 60001, 65535, 65536])
+PASS: [vm-diff] every startpos of every subject answers as the deny arm does (a give-up may become the answer), and every deny-arm match starts on a byte of the start set
+checks passed: 22
+checks failed: 0
+PASS: [dfa-fix] the five fixture files: 2091 cases, 0 failed (floor 1045, half the landing 2,091)
+PASS: [dfa-fix-collapse] the five fixture files under -fprefilter-collapse: 2091 cases, 0 failed (floor 1045, half the landing 2,091)
+PASS: [dfa-fix-nolad] the five fixture files under -fno-long-lookaround-dfa: 2091 cases, 0 failed (floor 1045, half the landing 2,091)
+REACH: 141 distinct (mover, config) pairs run of 194 (per config {'auto': {'ok': 63, 'dup': 0, 'refused': 0, 'bad': 0}, 'nocaps': {'ok': 63, 'dup': 0, 'refused': 0, 'bad': 0}, 'collapse': {'ok': 10, 'dup': 53, 'refused': 0, 'bad': 0}, 'utfcheck': {'ok': 5, 'dup': 0, 'refused': 0, 'bad': 0}}); 1856475 cells, 1856475 same, 0 deny-give-up -> hat-answer, 199449 matches start-byte-checked on 141 pairs (floor 76 pairs)
+REACH: 137 pairs with at least one match (floor 75); 4 with none: tests/endmark/b3_rows.rxt:602 auto, tests/endmark/b3_rows.rxt:602 nocaps, tests/endmark/b3_rows.rxt:715 auto, tests/endmark/b3_rows.rxt:715 nocaps
+REACH: 0 own subjects over 4096 bytes ran without their derived variants (0 distinct; lengths [])
+REACH: 15 distinct pairs run COUNT-COLLAPSED (`-fprefilter-collapse` reaching a hybrid; floor 2)
+PASS: [dfa-diff] every startpos of every subject answers as the deny arm does (a give-up may become the answer), and every deny-arm match starts on a byte of the start set
+REACH: 8704 blocks (383 .rxt files, 9639 rows), 8075 compile on both arms (floor 1700)
+PASS: [dfa-iff] the stamp names the emitted skip and re-seed (63 movers)
+PASS: [dfa-route] every mover is the unanchored scan of a seeded machine, or its re-scan from a proved start (63 movers)
+PASS: [dfa-reseed] every mover's re-seed is conditional on the skip having moved (63 movers)
+PASS: [dfa-table] every mover scans T == its start_set fact, a proper subset of the deny arm's E (63 movers)
+PASS: [dfa-deny] the deny arm is today's emitter (non-movers identical; movers identical outside the hat, a mover in a named class re-compared with the class denied on both arms, the hat still selected) (8075 artifact pairs)
+PASS: [dfa-refuse] no block refuses or times out at default while -fno-start-set compiles it (8075 artifact pairs)
+REACH: movers 63 (floor 35); cross-row mover classes (startset.md §4.3): G1 9, reseed-row 4, scan-edge 33, walk 5; VM-hat movers left to vmhat_checks.py: 1196
+REACH: movers whose scan begins at a proved start 7 (floor 7)
+PASS: [dfa-movers] movers == manifest_s3_dfa.tsv by ID (63 rows, 0 off-diagonal; 18 pcrec-bench rows outside the tree, not checked here)
+PASS: [dfa-wit] '\\b(?:true|false|null)\\b' --features all -> first-class-bounded (E = the 63 word bytes, S = {t, f, n})
+PASS: [dfa-wit] '\\B(?<!a)d' --features all --memfn=no-window-search -> first-memchr-bounded (S = {d}: the one-byte twin)
+PASS: [dfa-wit] '(?:\\b|xy)a' --features all -> first-class-bounded (S = {a, x}; the conditional re-seed's witness (§6.4.3 item 1))
+PASS: [dfa-wit] '\\b((?:A3T[A-Z0-9]|AKIA|AGPA)[A-Z0-9]{16})\\b' --features all -> first-memchr-bounded (a VM hybrid's inlined scan takes the DFA hat (aws, S = {A}))
+PASS: [dfa-wit] '\\B(a|b){1,3}' --features all -fprefilter-collapse -> first-class-bounded (a COUNT-COLLAPSED hybrid prefilter (sound-F5(d)'s witness))
+PASS: [dfa-wit] '(?:(?<=a)z|w)' --features all -> byte-class-bounded (S = {z, w} is not a subset of E = {a, w}: T would not narrow E (sound-F1's witness))
+PASS: [dfa-wit] '(?<=\\w) *a' --features all -> byte-class-bounded (S = {' ', a}: the space keeps every seed, so it is outside E and T = S does not narrow E (the ss3 panel's BLOCKER: the old T == S assertion refused this))
+PASS: [dfa-wit] '(?<=[ab])\\W*?b' --features all -> byte-class-bounded (S holds every non-word byte, none of them in E (the BLOCKER's 193-byte witness))
+PASS: [dfa-wit] '(?<=\\w) *(a)' --features all -> byte-class-bounded (the BLOCKER's VM-hybrid witness: the prefilter declines the same way)
+PASS: [dfa-wit] '\\bab\\b' --features all --memfn=no-window-search -> offset-set-bounded (the offset rows sit above the DFA hat)
+PASS: [dfa-wit] 'a+|b+' --features all -> byte-class (UNSEEDED: E is already S)
+PASS: [dfa-wit] '(?m)^(?:ab|\\bcd)' --features all -> memchr (the ATTEMPT scan keeps attempt_cand's own skip (S490's conjunct))
+PASS: [dfa-wit] '\\b(?:x*|ab)' --features all -> none (NULLABLE: the start state accepts, no skip at all)
+PASS: [dfa-wit] '\\b(?:true|false|null)\\b' --features all -fno-start-set -> byte-class-bounded (DENIED)
+PASS: [dfa-wit] (?<=ab)z|\bw: RX_VM_RESEED adaptive over T, adaptive-dense under the deny arm's E
+PASS: [dfa-bot] '^a|\\bb' -> RX_DFA_SCAN attempt (a start-of-subject or \G read keeps the unanchored scan, and the DFA hat, away)
+PASS: [dfa-bot] '\\Ab|\\bc' -> RX_DFA_SCAN attempt (a start-of-subject or \G read keeps the unanchored scan, and the DFA hat, away)
+PASS: [dfa-bot] '\\Ga|\\bb' -> RX_DFA_SCAN attempt (a start-of-subject or \G read keeps the unanchored scan, and the DFA hat, away)
+PASS: [dfa-bot] '(?m)^a|\\bb' -> RX_DFA_SCAN attempt (a start-of-subject or \G read keeps the unanchored scan, and the DFA hat, away)
+PASS: [dfa-bot] '(?:^|-)\\b(?:a|b)' -> RX_DFA_SCAN attempt (a start-of-subject or \G read keeps the unanchored scan, and the DFA hat, away)
+PASS: [dfa-bot] '(?:\\A|\\bq)(?:a|b)' -> RX_DFA_SCAN attempt (a start-of-subject or \G read keeps the unanchored scan, and the DFA hat, away)
+PASS: [dfa-bot] '^a|b' -> RX_DFA_SCAN attempt (a start-of-subject or \G read keeps the unanchored scan, and the DFA hat, away)
+PASS: [dfa-bot] ^a|b starts offset 0 in a state of its own; the same text with a byte's start there does not, and a|b has no seeds
+PASS: [dfa-proved] the re-scan from a proved start is read off the text; its four broken forms are refused
+PASS: [dfa-wit] \b(?:true|false|null)\b: the table is {t, f, n}
+REACH: [cf-pop] 9000 generated (seed 20261006): 9000 compile on the deny arm (466 reach a DFA hat), 0 refused by the deny arm
+PASS: [cf-deny-implies-default] every one of 9000 deny-compiling patterns compiles at default
+PASS: [cf-floor] 9000 deny-compiling patterns (floor 4500)
+PASS: [cf-hat-floor] 466 reach a DFA hat (floor 340)
+checks passed: 39
+checks failed: 0
+RC 0
