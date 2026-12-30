@@ -3,6 +3,7 @@
  *   x time  FLAGS PATTERNHEX SEED ROUNDS NS  NAME KIND FILE ...   lines: NAME matches arm ns cycles (one unit; the median of ROUNDS)
  * FLAGS: i caseless, 8 utf8, u ucp, - none. A unit of work, by KIND:
  *   s  one search from 0            m  one match-here (_match_caps) at 0
+ *   b  find-all by _next_n, 16 at a time, the ends
  *   n  find-all by _next, the caller reads the end           e  find-all by _search, the caller reads the end
  *   r  the same, the caller reads every group (r66why's caller)
  *   c  find-all by _search, start and end copied into a record (the copying loop)
@@ -25,22 +26,29 @@
 typedef ptrdiff_t sp[2];
 typedef int S(const unsigned char *, size_t, size_t, sp *);
 typedef int N(rx_iter *, sp *);
+typedef size_t B(rx_iter *, sp *, size_t);
 typedef ptrdiff_t M(const rx_ctx *, sp *);
-#define X(a) extern S a##_search; extern N a##_next; extern M a##_match_caps;
+#define X(a) extern S a##_search; extern N a##_next; extern B a##_next_n; extern M a##_match_caps;
 #include "arms.h"
 #undef X
-#define X(a) { #a, a##_search, a##_next, a##_match_caps },
-static const struct { const char *n; S *s; N *x; M *m; } A[] = {
+#define X(a) { #a, a##_search, a##_next, a##_match_caps, a##_next_n },
+static const struct { const char *n; S *s; N *x; M *m; B *b; } A[] = {
 #include "arms.h"
 };
 #undef X
 enum { NA = sizeof A / sizeof *A, NC = TA_NCAPS, RING = 4096 };
 static struct { ptrdiff_t s, e; } out[RING];
 #define UNIT __attribute__((noinline, aligned(64))) static long
-#define STEP(c) ((c)[0][1] > (c)[0][0] ? (size_t)(c)[0][1] : (size_t)(c)[0][0] + 1)
+#ifdef UTF8
+static size_t on(const unsigned char *s, size_t n, size_t p) { while (p < n && (s[p] & 0xC0) == 0x80) p++; return p; }
+#else
+#define on(s, n, p) (p)
+#endif
+#define STEP(c) ((c)[0][1] > (c)[0][0] ? (size_t)(c)[0][1] : on(s, n, (size_t)(c)[0][0] + 1))
 UNIT u_s(int a, const unsigned char *s, size_t n, long k) { S *f = A[a].s; long h = 0; sp o[NC]; while (k--) if (f(s, n, 0, o) > 0) h += o[0][1] + 1; return h; }
 UNIT u_m(int a, const unsigned char *s, size_t n, long k) { M *f = A[a].m; long h = 0; sp o[NC]; rx_ctx x = { 0 }; x.subject = s; x.len = n; while (k--) if (f(&x, o) >= 0) h += o[0][1] + 1; return h; }
 UNIT u_n(int a, const unsigned char *s, size_t n, long k) { N *f = A[a].x; long h = 0; sp o[NC]; while (k--) { rx_iter it = rx_iter_init(s, n); while (f(&it, o) > 0) h += o[0][1] + 1; } return h; }
+UNIT u_b(int a, const unsigned char *s, size_t n, long k) { B *f = A[a].b; long h = 0; sp o[16 * NC]; size_t g; while (k--) { rx_iter it = rx_iter_init(s, n); while ((g = f(&it, o, 16))) for (size_t i = 0; i < g; i++) h += o[i * NC][1] + 1; } return h; }
 UNIT u_e(int a, const unsigned char *s, size_t n, long k) { S *f = A[a].s; long h = 0; sp o[NC]; while (k--) for (size_t p = 0; p <= n && f(s, n, p, o) > 0; p = STEP(o)) h += o[0][1] + 1; return h; }
 UNIT u_r(int a, const unsigned char *s, size_t n, long k) { S *f = A[a].s; long h = 0; sp o[NC]; while (k--) for (size_t p = 0; p <= n && f(s, n, p, o) > 0; p = STEP(o)) for (int g = 0; g < NC; g++) h += o[g][0] + 3 * o[g][1]; return h; }
 UNIT u_c(int a, const unsigned char *s, size_t n, long k)
@@ -66,7 +74,7 @@ UNIT u_l(int a, const unsigned char *s, size_t n, long k)
 static long unit(char kind, int a, const unsigned char *s, size_t n, long k)
 {
     switch (kind) { case 's': return u_s(a, s, n, k); case 'm': return u_m(a, s, n, k); case 'n': return u_n(a, s, n, k);
-        case 'e': return u_e(a, s, n, k); case 'c': return u_c(a, s, n, k); case 'l': return u_l(a, s, n, k); case 'r': return u_r(a, s, n, k); }
+        case 'e': return u_e(a, s, n, k); case 'c': return u_c(a, s, n, k); case 'l': return u_l(a, s, n, k); case 'r': return u_r(a, s, n, k); case 'b': return u_b(a, s, n, k); }
     exit(12);
 }
 static pcre2_code *re; static pcre2_match_data *md; static PCRE2_SIZE *ov; static uint32_t ng; static int utf;
@@ -97,14 +105,20 @@ static long check(const char *t, char kind, const unsigned char *s, size_t n, in
         p = ov[1] > ov[0] ? ov[1] : ov[0] + 1;
     }
     /* _next: after an empty match, a match here that is not empty, else one character on */
-    if (kind == 'n') {
-        rx_iter it[NA]; for (int a = 0; a < NA; a++) it[a] = rx_iter_init(s, n);
+    if (kind == 'n' || kind == 'b') {
+        static sp many[NA][16][NC]; size_t at[NA] = { 0 }, have[NA] = { 0 };
+        rx_iter it[NA], ib[NA]; for (int a = 0; a < NA; a++) it[a] = ib[a] = rx_iter_init(s, n);
         for (size_t p = 0; ; m++) {
             int e = m && ov[1] == ov[0];
             if (e) { p = ov[1]; w = ask(s, n, p, PCRE2_NOTEMPTY_ATSTART | PCRE2_ANCHORED); if (!w) { p = after(s, n, p); w = p <= n && ask(s, n, p, 0); } }
             else { if (m) p = ov[1]; w = ask(s, n, p, 0); }
             for (int a = 0; a < NA; a++) { int r = A[a].x(&it[a], o); if (!r && it[a].rc < 0) { printf("BAD %s %s _next gives up: %d\n", A[a].n, t, (int)it[a].rc); exit(3); } same(a, t, "_next", p, w, r, o); }
-            if (!w) break;
+            if (w && kind == 'b') for (int a = 0; a < NA; a++) {   /* the same match from _next_n */
+                if (at[a] == have[a]) { have[a] = A[a].b(&ib[a], many[a][0], 16); at[a] = 0; }
+                if (at[a] >= have[a]) { printf("BAD %s %s _next_n ends early\n", A[a].n, t); exit(3); }
+                same(a, t, "_next_n", p, 1, 1, many[a][0] + NC * at[a]++);
+            }
+            if (!w) { for (int a = 0; a < NA && kind == 'b'; a++) if (at[a] != have[a] || A[a].b(&ib[a], many[a][0], 16)) { printf("BAD %s %s _next_n goes on\n", A[a].n, t); exit(3); } break; }
         }
     }
     if (kind == 's') m = ask(s, n, 0, 0);
@@ -146,7 +160,7 @@ int main(int ac, char **v)
             int seed = atoi(v[4]), R = atoi(v[5]); double T = atof(v[6]), z; long rp[NA]; static double ns[NA][99], cy[NA][99]; if (R > 99) return 2;
             for (int a = 0; a < NA; a++) for (rp[a] = 1;;) { double t = once(k, a, s, n, rp[a], &z) * (double)rp[a]; if (t >= T * .8) break; rp[a] = t < T / 10 ? rp[a] * 8 : (long)((double)rp[a] * T / t) + 1; }
             for (int r = 0; r < R; r++) for (int j = 0; j < NA; j++) { int a = ((r & 1 ? NA - 1 - j : j) + r / 2 + seed) % NA; ns[a][r] = once(k, a, s, n, rp[a], &cy[a][r]); }
-            long m = 0; { sp o[NC]; if (strchr("eclr", k)) for (size_t p = 0; p <= n && A[0].s(s, n, p, o) > 0; p = STEP(o)) m++; else if (k == 'n') { rx_iter it = rx_iter_init(s, n); while (A[0].x(&it, o) > 0) m++; } else m = 1; }
+            long m = 0; { sp o[NC]; if (strchr("eclr", k)) for (size_t p = 0; p <= n && A[0].s(s, n, p, o) > 0; p = STEP(o)) m++; else if (k == 'n' || k == 'b') { rx_iter it = rx_iter_init(s, n); while (A[0].x(&it, o) > 0) m++; } else m = 1; }
             for (int a = 0; a < NA; a++) printf("%s\t%ld\t%s\t%.3f\t%.3f\n", v[i], m, A[a].n, med(ns[a], R), med(cy[a], R));
         }
         fflush(stdout); free(s);

@@ -2,16 +2,18 @@
   build TREE OUT [-j N] [--only id,..]   three arms a pattern from TREE's compiler, 48 code layouts, every answer checked against libpcre2
   run OUT PASS [ROUNDS NS]               PASS 0, 1, 2: layouts 0-15, 16-31, 32-47; 1 and 2 time only what the rule sends to a re-run; core 6
   judge OUT                              section 6's verdicts (rule.py), what is to run again, and the tables; again.json for the next pass
+  movers OUT PASS / moversjudge OUT      part three: the default patterns captures repair 1 moved; moverule.py's reading
   stores OUT / storesjudge OUT           the [VM-CAP-STORES] part: timing, and vmrule.py's reading
 ARMS, all from TREE/build/pcrec-harness at --features all, gcc -O2. Part 1: ta TWIN (the default), tb TWIN2 (the same again under
 another name), sp SPLIT (--harness=vm-free-search). Part 2: ta, tb as above, nw = ta's own text with one change: in
 _report_captures each end is stored through the unsigned type (caprepb's spelling), so that gcc writes two 8-byte stores.
+Part 3 (default patterns, no lever): nw = today's text, ta and tb = the same with caprepb's spelling undone, so the joined stores are back.
 A LAYOUT links the SAME objects with a pad of nops before each arm and in a drawn order (capwhy_evidence/lay.py's method). One
 layout is one trial. The programs hold nothing of the tree but its artifacts; OUT is a fresh directory a tree."""
 import collections, hashlib, json, os, random, re, statistics as st, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
-import rule, vmrule
+import moverule, rule, vmrule
 L, CORE, MATCH = 16, '6', {'S': 's', 'N': 's', 'F': 'n', 'M': 'm'}
 FOX = (b'the quick brown fox jumps over lazy dogs and then it was gone into the wild ' * 60)[:4000]   # capdesign5_evidence/cost.py's prose
 U = 'unsigned __PTRDIFF_TYPE__'
@@ -50,9 +52,9 @@ def program(d, tree, pat, flags, arms, T, kinds, every, alter=None):
         if alter and a in alter: s = alter[a](open(f'{d}/{a}.c').read(), a); open(f'{d}/{a}.c', 'w').write(s)
         st_[a] = dict(re.findall(r'^#define %s_(\w+) "?(.*?)"?\s*$' % a.upper(), open(f'{d}/{a}.c').read() + open(f'{d}/{a}.h').read(), re.M))
         must(tool('gcc', '-O2', '-w', '-c', f'{d}/{a}.c', '-o', f'{d}/{a}.o'), 'gcc ' + a)
-    open(d + '/arms.h', 'w').write(''.join('X(%s)\n' % a for a in arms)); must(tool('gcc', '-O2', '-w', '-I', d, '-c', H + '/drv.c', '-o', d + '/drv.o'), 'gcc drv.c')
+    open(d + '/arms.h', 'w').write(''.join('X(%s)\n' % a for a in arms)); must(tool('gcc', '-O2', '-w', *(['-DUTF8'] if '8' in flags else []), '-I', d, '-c', H + '/drv.c', '-o', d + '/drv.o'), 'gcc drv.c')
     args = []
-    for n, t in T.items(): open(f'{d}/{n[0]}.txt', 'wb').write(t); args += [n, kinds[n], f'{d}/{n[0]}.txt']
+    for n, t in T.items(): open(f'{d}/{n}.txt', 'wb').write(t); args += [n, kinds[n], f'{d}/{n}.txt']
     ks = list(arms)
     for j in range(3 * L):
         R = random.Random('%s %d' % (os.path.basename(d), j)); o = ks[:]; R.shuffle(o); fs = []
@@ -92,8 +94,19 @@ def one_store(tree, out, q):
     s, m = program(f'{out}/stores/{i}', tree, pat, '-', {'ta': [], 'tb': [], 'nw': []}, T, dict(end='e', read='r', copy='c', late='l', next='n'), False, {'nw': two_stores})
     assert s['ta']['ENGINE'] == 'vm' and s['ta']['VM_SEARCH'] == 'vm', 'not a VM artifact'; assert int(m['end']) > 1
     d = f'{out}/stores/{i}'; return m, 'joined stores %d -> %d' % (joins(d, 'ta'), joins(d, 'nw'))
+def joined_back(s, a):
+    sys.path.insert(0, H + '/../caprepb_evidence'); import sweep
+    b = sweep.undo(s); assert b != s and not re.search(r'\*\(unsigned __PTRDIFF_TYPE__ \*\)&', b), 'the spelling is not undone'
+    return b
+def one_mover(tree, out, r):
+    R = random.Random('movers ' + r['id']); w, t, u = hexs(r['tokens']), b'', '8' in r['flags']
+    while len(t) < 120000: t += R.choice(w)
+    K = dict(end='e', next='n', nextn='b', copy='c'); T = {k: t for k in K}
+    s, m = program(f"{out}/movers/{r['id']}", tree, dec(r['pattern_esc']), r['flags'], {'ta': [], 'tb': [], 'nw': []}, T, K, False, {'ta': joined_back, 'tb': joined_back})
+    assert s['nw']['ENGINE'] == 'dfa', 'not a DFA artifact'; assert int(m['end']) >= 100, 'few matches: %s' % m
+    d = f"{out}/movers/{r['id']}"; return m, 'joined stores %d -> %d' % (joins(d, 'ta'), joins(d, 'nw'))
 def build(tree, out, jobs, only):
-    tree = os.path.abspath(tree); os.makedirs(out); t0 = time.time(); red = moved = 0; rows = [(one_set, r['id'], r) for r in the_set()] + [(one_store, q[0], q) for q in store_rows()]
+    tree = os.path.abspath(tree); os.makedirs(out); t0 = time.time(); red = moved = 0; rows = [(one_set, r['id'], r) for r in the_set()] + [(one_store, q[0], q) for q in store_rows()] + [(one_mover, r['id'], r) for r in table('movers.tsv')]
     rows = [x for x in rows if not only or x[1] in only]
     def go(x):
         try: return x[0](tree, out, x[2]), ''
@@ -122,6 +135,15 @@ def stores(out, R=9, NS=1e6):
         for j in range(L):
             for i in sorted(os.listdir(out + '/stores')): c, t = launch(out, 'stores', i, j, R, NS); bad += c != 0; n += 1; f.write(t)
     print('night.py stores COMPLETE programs %d bad %d, %.0f s' % (n, bad, time.time() - t0)); return bad
+def movers(out, k, R=9, NS=1e6):
+    want = collections.defaultdict(set); [want[i].add(c) for i, c in (json.load(open(out + '/movers_again.json')) if k else [])]; bad = n = 0; t0 = time.time()
+    with open(f'{out}/movers{k}.tsv', 'w') as f:
+        for j in range(k * L, k * L + L):
+            for i in (sorted(want) if k else sorted(os.listdir(out + '/movers'))): c, t = launch(out, 'movers', i, j, R, NS, want.get(i)); bad += c != 0; n += 1; f.write(t)
+    print('night.py movers pass %d COMPLETE programs %d bad %d, %.0f s' % (k, n, bad, time.time() - t0)); return bad
+def moversjudge(out):
+    P = [load(f'{out}/movers{k}.tsv') for k in (0, 1) if os.path.exists(f'{out}/movers{k}.tsv')]; again = moverule.report(P, {r['id']: r['pattern_esc'].replace('\\\\', '\\') for r in table('movers.tsv')})
+    json.dump(again, open(out + '/movers_again.json', 'w'))
 def load(path):
     D, C, M = [collections.defaultdict(lambda: collections.defaultdict(list)) for _ in 'ab'] + [{}]
     for l in open(path): i, j, g, m, a, ns, cy = l.rstrip('\n').split('\t'); D[i, g][a].append(float(ns)); C[i, g][a].append(float(cy)); M[i, g] = int(m)
@@ -134,7 +156,7 @@ def judge(out):
     for c in cells:
         a = c['runs'][-1]; print('%-10s %s  %2d patterns  mean %.3f  floor %.3f  TWIN2/TWIN %.3f  sees 1.08 %s 1.10 %s | row %d %s%s%s' % (c['cls'], c['regime'], a['n'], a['mean'], a['floor'], a['null'], *('yes' if v else 'NO' for v in a['seen'].values()), c['row'], c['verdict'], ' (%s)' % '; '.join(a['void']) if a['void'] else '', ' | row 3, TO THE OWNER: ' + ', '.join(esc(i) for i in c['owner']) if c['owner'] else ''))
     print()
-    for g in guards: print('guard %-46s %s  %s | row %d %s' % (esc(g['id']), g['regime'], ' then '.join('%.3f' % x['ratio'] for x in g['runs']), g['row'], g['verdict']))
+    for g in guards: print(('watch' if g.get('watch') else 'guard') + ' %-46s %s  %s | row %d %s' % (esc(g['id']), g['regime'], ' then '.join('%.3f' % x['ratio'] for x in g['runs']), g['row'], g['verdict']))
     D, C, M = P[0]; med = st.median
     for g, what in (('S', 'one search, one match'), ('N', 'one search, no match'), ('F', 'find-all by _next, a match'), ('M', 'match-here on a long run'), ('Fcopy', 'find-all by the copying loop, a match (reported only)')):
         print('\n== %s: ns before -> after; noise = the larger of |TWIN2 - TWIN| and TWIN\'s quartile range; cycles before -> after' % what)
@@ -143,13 +165,15 @@ def judge(out):
             if k in D:
                 n = max(1, M[k]) if g[0] == 'F' else 1; d, c = D[k], C[k]; t, s = med(d['ta']) / n, med(d['sp']) / n; z = max(abs(med(d['tb']) / n - t), rule.iqr(d['ta']) / n)
                 print('%-5s %-13s %-46s %5d  %10.1f -> %10.1f  noise %7.1f  %10.1f -> %10.1f  %s' % (r['role'], r['class'], esc(r['id']), M[k] if g != 'N' else 0, t, s, z, med(c['ta']) / n, med(c['sp']) / n, '' if abs(s - t) <= z else 'faster' if s < t else 'SLOWER'))
-    todo = [c for c in cells if c['row'] in (0, 1) or c['owner']] + [g for g in guards if g['row'] == 2]
+    todo = [c for c in cells if c['row'] in (0, 1) or c['owner']] + [g for g in guards if g['row'] in (2, 3)]
     print('\nnight.py judge COMPLETE again %d open %d' % (len(again), len(todo)))
 def main(a):
     c = a[0] if a else ''
     if c == 'build': o = a[a.index('--only') + 1].split(',') if '--only' in a else None; return build(a[1], a[2], int(a[a.index('-j') + 1]) if '-j' in a else 4, o)
     if c == 'run': return run(a[1], int(a[2]), *map(int, a[3:5]))
     if c == 'judge': return judge(a[1])
+    if c == 'movers': return movers(a[1], int(a[2]))
+    if c == 'moversjudge': return moversjudge(a[1])
     if c == 'stores': return stores(a[1])
     if c == 'storesjudge': return vmrule.report(load(a[1] + '/stores.tsv'), {q[0]: q[1].decode('latin-1') for q in store_rows()})
     sys.exit(__doc__)

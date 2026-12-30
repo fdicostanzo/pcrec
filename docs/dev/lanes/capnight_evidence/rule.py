@@ -4,7 +4,7 @@
 SET: rows of set.tsv. RUNS: [run, re-run, second re-run], each {(id, regime): {arm: [ns of one trial, ..]}}; a trial is one code
 layout, and trial k of every arm comes from the same program. Arms: ta TWIN, tb TWIN2, sp SPLIT.
 
-How the text is read where it leaves a choice (the reading is rule3.py's, the design's own model of the rule):
+How the text is read where it leaves a choice (the reading is rule3.py's, the design's own model of the rule; ruled R-3, 2026-12-29):
   - a cell whose run decides nothing (row 0) is run again, and that run then IS the run: if it reads SLOWER it still needs its one
     confirming re-run (row 1's last sentence). So at most two re-runs, and only for such a cell;
   - a re-run that decides nothing itself sends the cell to the owner;
@@ -50,7 +50,7 @@ def decide_guard(G, accepted):
     return (4, 'slower twice, accepted: ' + accepted, False) if accepted else (2, 'SLOWER twice: to the owner', False)
 
 def judge(SET, RUNS):
-    """(cells, guards, the (id, regime) pairs to run again)"""
+    """(cells, guards, the (id, regime) pairs to run again); a watch row (ruling R-4) comes back among the guards, only if it is over 1.2"""
     cells, guards, again = [], [], set()
     for c in dict.fromkeys(r['class'] for r in SET if r['role'] == 'cell'):
         ids = [r['id'] for r in SET if r['role'] == 'cell' and r['class'] == c]
@@ -63,6 +63,12 @@ def judge(SET, RUNS):
         if r['role'] == 'guard':
             k = (r['id'], r['regimes']); G = [guard(R, *k) for R in RUNS if k in R]; row, v, more = decide_guard(G, r['accepted'])
             guards.append(dict(id=r['id'], regime=k[1], runs=G, row=row, verdict=v)); again |= {k} if more else set()
+        if r['role'] == 'watch':
+            for g in REG:
+                G = [med(R[r['id'], g]['sp']) / med(R[r['id'], g]['ta']) for R in RUNS if (r['id'], g) in R]
+                if not G or G[0] <= ONE: continue
+                row, v, more = (3, 'over 1.2, not confirmed yet', True) if len(G) == 1 else (3, 'over 1.2 twice: to the owner', False) if G[1] > ONE else (4, 'over 1.2 once, not in its re-run', False)
+                guards.append(dict(id=r['id'], regime=g, runs=[dict(ratio=x) for x in G], row=row, verdict=v, watch=True)); again |= {(r['id'], g)} if more else set()
     return cells, guards, sorted(again)
 
 # ---- made-up results ----
@@ -97,6 +103,9 @@ def selftest():
         _, g, again = judge(G, [made(1, rat, 1, sd, k) for k in range(1, runs + 1)]); g = g[0]; good = g['row'] == row and word in g['verdict'] and bool(again) == (word == 'not confirmed'); bad += not good
         print('%-46s ratio %.3f | row %d %s%s' % (name, g['runs'][0]['ratio'], g['row'], g['verdict'], '' if good else '   WRONG'))
     _, g, _ = judge([{**ids[0], 'role': 'guard'}], [made(1, 1.1, 1, q, 1), made(1, 1, 1, q, 2)]); good = 'not in its re-run' in g[0]['verdict']; bad += not good; print('%-46s row %d %s%s' % ('row 2: slower once', g[0]['row'], g[0]['verdict'], '' if good else '   WRONG'))
+    for name, rat, row, word in (('watch: 1.3, first run', [1.3], 3, 'not confirmed'), ('watch: twice', [1.3, 1.3], 3, 'to the owner'), ('watch: once', [1.3, 1.1], 4, 'not in its re-run'), ('watch: 1.15', [1.15], None, '')):
+        _, g, again = judge([{**ids[0], 'role': 'watch'}], [made(1, x, 1, q, k) for k, x in enumerate(rat, 1)]); good = (not g and not again) if row is None else g[0]['row'] == row and word in g[0]['verdict'] and bool(again) == (len(rat) == 1); bad += not good
+        print('%-46s %s%s' % (name, 'row %d %s' % (g[0]['row'], g[0]['verdict']) if g else 'not listed', '' if good else '   WRONG'))
     # row 0's clause "TWIN2 reads SLOWER than TWIN": can it fire? the floor is taken from the same ratios
     r = random.Random(3); hit = 0
     for _ in range(400): hit += (lambda u: gm(u) > 1 + floor(u, 400))([math.exp(r.gauss(r.uniform(0, .05), r.uniform(0, .03))) for _ in range(12)])
