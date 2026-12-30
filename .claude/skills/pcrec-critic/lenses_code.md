@@ -150,6 +150,8 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-39** A table row that gains a cell or a field: grep every loop over the old count, and ask for one NAMED input whose only effect is in the new cell (r416 F1).
 - **CHECK-40** A checker's poison value is planted: leave out one initialisation and see red (r416 F3).
 - **CHECK-41** A mutant that survives a critic's own shortened runner is run through the real suite before the draft calls it unseen (r418: two of twelve were wrong).
+- **CHECK-42** A trace assertion "row A after row B" over a compile that makes several runs asks for the two rows side by side, or counts per run.
+- **CHECK-43** A record that a check "was asked" does not show that it compares: plant the dead comparison too.
 
 ## house rules
 

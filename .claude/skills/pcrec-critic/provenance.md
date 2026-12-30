@@ -320,3 +320,4 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - HARN-7: r434 F13: three runs shared five placements; a "class that loses 2 cycles" vanished under new ones
 - SC-62: r426 LOOP-1: a pointer formed past the end, found on three judged rows of the frozen list (kit's proposal)
 - READY-13, READY-14: r436 G2 (`^(\p{Xwd}{1,3})?$` no longer needs its retry), G3 (main's exception named a class the rule never asks)
+- CHECK-42, CHECK-43: r435 CHECKS-1 (the glob joined two runs), CHECKS-3 (`remeasure` recorded, comparison removed, all green)

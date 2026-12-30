@@ -17,6 +17,10 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K288 — OPEN (found by review r435, GENERAL-3, 2026-12-30; no plan row: a bug, D203) — ADVICE LOST: a pattern within about 1.5 KB of a size limit is refused, or ships without its prefilter, and no unroll factor is named although one fits
+
+`(?:^|x)`, then `(?:[a-f]+(z)){8}(a|bb)` 200 times, then `(x)$`, with `--max-emit-bytes=9000000 --max-emit-code-bytes=675718 --size-cap=refuse`: refused; `--unroll=1` compiles at 675,118 bytes. Older than K285. Cause: what the first run's ladder measured is lost when a one-pass run ends, and the second run's text is 1.2 to 1.5 KB larger. CLASS: a figure of one run used, or missing, in the next. Next: with K286; keep the ladder's record in `CompileRun`; whether the factor is also CHOSEN there is a ruling.
+
 ## K287 — OPEN (reported by the kit, 2026-12-30; no plan row: a bug, D203) — TEST SCRIPTS, Mac only: temporary directories land outside the temp root
 
 `tests/harness/run.sh` sources `scripts/tmpdir.sh`, which exports `TMPDIR`, then calls a bare `mktemp -d`; on the Mac the directory appears under `/var/folders`, outside `PCREC_TMPDIR` (the scope mandate's one place). Cause CONFIRMED on the Mac by the kit (2026-12-30): its `mktemp` without a template ignores `TMPDIR`; with the template `"$PCREC_TMPDIR/x.XXXXXX"` it obeys. No answer is affected. CLASS: every bare `mktemp` / `mktemp -d` in tests/, scripts/ and the Makefile (about 145 lines in 104 files), not this one script. Next, after lane/k285b and lane/capu4d4 have landed (they edit the same scripts): one fix for the class (a template under the root, or one helper in `tmpdir.sh`), and a lint that refuses a bare call.
@@ -24,6 +28,8 @@ longjmp to one setjmp, so there is no local error path).
 ## K286 — OPEN (found by lane k285c, 2026-12-30; no plan row: a bug, D203) — SLOWER SEARCH: a pattern past the size limits ships without its prefilter although a smaller unroll factor would keep it
 
 `(a){5,}((a)|ab){4}[ab][ab][^a]{4,20}` 72 times, then `$`, `--features all`: no prefilter, 317,016 bytes; with `--unroll=1` a hybrid, 803,764 bytes, after `drop-end-mark` (confirmed by main on main). Answers are right and the stamp is true. Cause, by reading: the size ladder measured every factor with the match-end machines and none fitted; `drop-end-mark` on the final attempt keeps the factor and no smaller one is tried without those machines, so the next rows drop the prefilter. 22 of the 1,320 inputs of review r432 are of this kind. CLASS: a choice measured under one set of rows and kept across a row that does not restart the size term. Next, after K285 lands: a restart of the size term at such a row (untried), its cost in compile time, and a census of the other rows that do not restart.
+
+**2026-12-30, review r435 (GENERAL-1): the same cause REFUSES a pattern.** The same 72 units with `--features all -fprefilter` are refused for size, no factor named, although `--unroll=1` and `--unroll=2` compile with the default's own capacity. Tried there, no suite run: `drop-end-mark` restarts the size term (docs/dev/reviews/2026-12-30-r435-k285b-code/general1_fix.diff): both faults go (a hybrid at `K` = 2). With it move the formula of `COMPILE_MAX_ATTEMPTS`, the 79 in docs/spec/limits.md §8.4, and perhaps `st_fired`, S6010 and S6015, which may have no input left. The refusal also advises `--engine=vm`, which does not help (GENERAL-2).
 
 ## K285 — OPEN (found by review r431, 2026-12-30; no plan row: a bug, D203) — INTERNAL ERROR on a build with lowered limits: "re-emitting at --unroll=8 gave ... state leaked across attempts"
 
