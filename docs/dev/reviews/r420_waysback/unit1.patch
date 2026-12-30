@@ -1,0 +1,248 @@
+diff -ruN a/src/core/compile.c b/src/core/compile.c
+--- a/src/core/compile.c	2026-12-29 23:17:19.468157211 -0500
++++ b/src/core/compile.c	2026-12-29 23:18:17.035027164 -0500
+@@ -2862,6 +2862,155 @@
+     return first;
+ }
+ 
++#ifdef PCREC_CAND_TRACE
++/* WAYS BACK (choice_ways_back.md section 6, check 2): what a refusal still had
++ * to give up. The kinds of refusal, the thing's presence in the attempt, and
++ * the closed list of excuses; `ways_back.def` is the table. */
++typedef enum { WK_STATES, WK_CODE, WK_SOURCE, WK_NODES, WK_PRODUCT, WK_COPIES, WK_SLOTS, WK_OTHER, WK_N } WayKind;
++static const char *const way_kind_names[WK_N] = { "states", "code", "source", "nodes", "product", "copies", "slots", "other" };
++typedef struct {
++    const FitSel        *fs;
++    const pcrec_options *opt;
++    int                  user_k;
++    bool                 less_depth, late, tuned;
++} WaySel;
++#define WJOB(w) ((w)->fs->cx->job)
++static bool way_never_off(const WaySel *w)      { (void)w; return false; }
++static bool way_compound(const WaySel *w)       { return w->fs->comp_assembled; }
++static bool way_dfa_engine(const WaySel *w)     { return WJOB(w) && WJOB(w)->fit.chosen == ENGM_DFA; }
++static bool way_dfa_off(const WaySel *w)        { return w->fs->dfa_disabled; }
++static bool way_end_mark(const WaySel *w)       { return way_dfa_engine(w) && WJOB(w)->revend_form == RF_TAGGED; }
++static bool way_end_mark_off(const WaySel *w)   { return w->fs->cx->end_mark_dropped; }
++static bool way_landmark_walk(const WaySel *w)  { return WJOB(w) && WJOB(w)->lm_built; }
++static bool way_anchored(const WaySel *w)       { return WJOB(w) && WJOB(w)->anchored_ok; }
++static bool way_anchored_off(const WaySel *w)   { return w->fs->size_drop_rung >= SDR_NO_ANCHORED; }
++static bool way_premul(const WaySel *w)         { return way_dfa_engine(w); }
++static bool way_premul_off(const WaySel *w)     { return pcrec_xset_has(w->fs->xdeny, PCREC_XKEY(PREMUL_TABLE)); }
++static bool way_look_dfa(const WaySel *w)       { return pcrec_look_product_bearing(w->fs->cx); }
++static bool way_split(const WaySel *w)          { return WJOB(w) && pcrec_fit_split(&WJOB(w)->fit); }
++static bool way_one_pass(const WaySel *w)       { return run_is_one_pass(w->fs->cx); }
++static bool way_prefilter(const WaySel *w)      { return WJOB(w) && !way_dfa_engine(w) && WJOB(w)->fit.prefilter; }
++static bool way_prefilter_off(const WaySel *w)  { return pcrec_flags_has(w->fs->flags, PCREC_NO_PREFILTER); }
++static bool way_filter_count(const WaySel *w)
++{
++    return way_prefilter(w) && !WJOB(w)->fit.prefilter_collapsed &&
++           (pcrec_fact_kinds(w->fs->cx) & PF_KIND_COLLAPSIBLE_REP);
++}
++static bool way_filter_count_off(const WaySel *w)
++{
++    return w->fs->collapse_reason != CR_NONE || pcrec_flags_has(w->fs->flags, PCREC_NO_PREFILTER_COLLAPSE);
++}
++static bool way_handoff(const WaySel *w)        { return WJOB(w) && WJOB(w)->req_handoff_vm; }
++static bool way_handoff_off(const WaySel *w)    { return w->fs->cx->req_handoff_dropped; }
++/* A stopped attempt never said whether it had islands: taken as present. */
++static bool way_islands(const WaySel *w)        { return WJOB(w) && (w->fs->cx->size_stopped || WJOB(w)->vm_islands); }
++static bool way_islands_off(const WaySel *w)    { return pcrec_xset_has(w->fs->xdeny, PCREC_XKEY(ALT_ISLAND)); }
++static bool way_unroll(const WaySel *w)         { return WJOB(w) && WJOB(w)->fit.chosen == ENGM_VM && WJOB(w)->vm_unroll_helps; }
++/* the ladder ran and every factor was tried */
++static bool way_unroll_off(const WaySel *w)     { return w->opt->unroll_k == 1 || w->fs->st_phase == ST_FINAL; }
++static bool way_moving(const WaySel *w)         { return WJOB(w) && WJOB(w)->finish_len; }
++
++static bool exc_cap_refuse(const WaySel *w)         { return pcrec_flags_has(w->fs->flags, PCREC_SIZE_CAP_REFUSE); }
++static bool exc_engine_named(const WaySel *w)       { return w->opt->engine != PCREC_ENGINE_AUTO; }
++static bool exc_filter_forced(const WaySel *w)      { return pcrec_flags_has(w->fs->flags, PCREC_FORCE_PREFILTER); }
++static bool exc_no_other_engine(const WaySel *w)    { return w->fs->cx->island_route || w->fs->cx->span; }
++static bool exc_walk_no_shrink(const WaySel *w)     { return !pcrec_cand_lmwalk_member(w->fs->cx); }
++static bool exc_anchored_no_shrink(const WaySel *w) { return !pcrec_cand_drop_anchored_shrinks(w->fs->cx); }
++static bool exc_count_no_shrink(const WaySel *w)    { return !fit_collapse_can_help(w->fs) || pcrec_scan_says(w->fs->cx, SCAN_ASK_SIZE_RETRY); }
++static bool exc_nodes_same(const WaySel *w)         { return !size_same_nodes_can_help(w->fs->cx); }
++static bool exc_product_same(const WaySel *w)       { return w->fs->cx->size_ref.kind == SIZE_REF_PRODUCT && w->fs->st_phase != ST_FINAL; }
++static bool exc_own_factor(const WaySel *w)         { return w->user_k != 0 || pcrec_flags_has(w->fs->flags, PCREC_NO_SIZE_TERM); }
++static bool exc_less_depth(const WaySel *w)         { return w->less_depth; }
++#define WAY_EXCUSES(X) \
++    X(CAP_REFUSE, cap_refuse, "--size-cap=refuse asks for the refusal") \
++    X(ENGINE_NAMED, engine_named, "the caller named the engine") \
++    X(FILTER_FORCED, filter_forced, "the caller demanded the prefilter") \
++    X(NO_OTHER_ENGINE, no_other_engine, "no other engine can run the program") \
++    X(WALK_NO_SHRINK, walk_no_shrink, "without the walk the artifact is no smaller") \
++    X(ANCHORED_NO_SHRINK, anchored_no_shrink, "without the machine the search needs another one") \
++    X(COUNT_NO_SHRINK, count_no_shrink, "the collapsed filter would be the same machine or none") \
++    X(NODES_SAME, nodes_same, "the program keeps its count of nodes") \
++    X(PRODUCT_SAME, product_same, "the product of the counts stays the same") \
++    X(OWN_FACTOR, own_factor, "the caller chose the unroll factor") \
++    X(LESS_DEPTH, less_depth, "a smaller factor would reach less deep")
++#define X(id, fn, says) WX_##id,
++enum { WAY_EXCUSES(X) WX_N };
++#undef X
++#define X(id, fn, says) { #id, exc_##fn, says },
++static const struct { const char *name; bool (*holds)(const WaySel *w); const char *says; } way_excuses[WX_N] = { WAY_EXCUSES(X) };
++#undef X
++typedef struct { signed char how; short act; const char *why; } WayCell;   /* how: 0 none, 1 a row, 2 a run */
++typedef struct {
++    const char *name;
++    bool (*present)(const WaySel *w), (*off)(const WaySel *w);
++    WayCell  cell[WK_N];
++    unsigned excuses;
++} Way;
++#define ROW(a) { 1, FIT_##a, #a }
++#define RUN(y) { 2, -1, #y }
++#define NOT(y) { 0, -1, #y }
++#define EXC(x) (1u << WX_##x)
++#define WAY_BACK(t, p, o, c0, c1, c2, c3, c4, c5, c6, c7, x) { #t, p, o, { c0, c1, c2, c3, c4, c5, c6, c7 }, x },
++static const Way ways[] = {
++#include "core/ways_back.def"
++};
++static WayKind way_kind(const Ctx *cx)
++{
++    if (cx->dfa_overflowed) return WK_STATES;
++    switch (cx->size_ref.kind) {
++    case SIZE_REF_NONE:    break;
++    case SIZE_REF_CODE:    return WK_CODE;
++    case SIZE_REF_SOURCE:  return WK_SOURCE;
++    case SIZE_REF_NODES:   return WK_NODES;
++    case SIZE_REF_PRODUCT: return WK_PRODUCT;
++    case SIZE_REF_COPIES:  return WK_COPIES;
++    case SIZE_REF_SLOTS:   return WK_SLOTS;
++    }
++    return WK_OTHER;
++}
++/* The check at `refuse`: every thing still in the attempt whose cell is a way
++ * back needs one excuse that holds. */
++static void ways_check(const WaySel *w, const char *site)
++{
++    const WayKind k = way_kind(w->fs->cx);
++    fprintf(stderr, "WAYS\t%s\tREFUSED\t%s\t%d%d%d\t%s\n", site, way_kind_names[k], w->fs->dfa_disabled,
++            w->tuned, pcrec_is_part(w->fs->cx), w->fs->cx->dfa_overflowed && w->fs->cx->size_cap_refused ? "both" : "-");
++    for (size_t i = 0; i < sizeof ways / sizeof ways[0]; i++) {
++        const Way *t = &ways[i];
++        const WayCell *c = &t->cell[k];
++        if (!t->present(w)) continue;
++        const char *x = NULL;
++        for (int e = 0; c->how && !x && e < WX_N; e++)
++            if ((t->excuses >> e & 1u) && way_excuses[e].holds(w)) x = way_excuses[e].name;
++        const char *say = !c->how ? "not" : t->off(w) ? "off" : x ? "excused" : "LEFT";
++        fprintf(stderr, "WAYS\t%s\t%s\t%s\t%s\t%s\n", site, say, t->name, way_kind_names[k], x ? x : c->why);
++    }
++}
++/* EXTRA, not the design's: a row that was TAKEN must be some present thing's cell. */
++static void ways_converse(const WaySel *w, const FitRung *r)
++{
++    const WayKind k = way_kind(w->fs->cx);
++    const char *best = "NO-CELL", *thing = "-";
++    for (size_t i = 0; i < sizeof ways / sizeof ways[0]; i++) {
++        bool anywhere = false;
++        for (int j = 0; j < WK_N; j++) anywhere |= ways[i].cell[j].how == 1 && ways[i].cell[j].act == (short)r->act;
++        if (!anywhere) continue;
++        const bool here = ways[i].cell[k].how == 1 && ways[i].cell[k].act == (short)r->act;
++        thing = ways[i].name;
++        best = !here ? "CELL-ELSEWHERE" : !ways[i].present(w) ? "ABSENT" : ways[i].off(w) ? "OFF" : "ok";
++        if (here && !strcmp(best, "ok")) for (int e = 0; e < WX_N; e++)
++            if ((ways[i].excuses >> e & 1u) && way_excuses[e].holds(w)) best = "EXCUSED";
++        if (!strcmp(best, "ok")) break;
++    }
++    fprintf(stderr, "WAYT\t%s\t%s\t%s\t%s\n", best, r->name, way_kind_names[k], thing);
++}
++#undef ROW
++#undef RUN
++#undef NOT
++#undef EXC
++#undef WAY_BACK
++#endif
++
+ /* K207 THE LATE LADDER's STARTING STATE: the cross-attempt state at the first
+  * VM attempt that was refused with no ladder run behind it, kept so that the
+  * ladder can answer that attempt AFTER every row that keeps the default factor
+@@ -3686,6 +3835,9 @@
+             }
+             /* K207 A PROBE has given its answer: `K` = 1 does not fit as it is. */
+             if (st_phase == ST_PROBE) {
++#ifdef PCREC_CAND_TRACE
++                fprintf(stderr, "WAYS\tprobe\tREFUSED\n");
++#endif
+                 if (err) *err = late_err;
+                 size_refusal_final(err, &late_ref, late_own, &raise_any, 0);
+                 job_cleanup(&cx);
+@@ -3771,6 +3923,13 @@
+                                 .dfa_disabled = dfa_disabled, .st_phase = st_phase,
+                                 .comp_assembled = cx.comp_assembled };
+             const FitRung *rung = fit_walk(&fs, labels);
++#ifdef PCREC_CAND_TRACE
++            const WaySel ws = { .fs = &fs, .opt = &defo, .user_k = user_unroll_k, .less_depth = st_capexcl,
++                                .late = late_on, .tuned = this_run->tune_returned };
++            if (rung->act == FIT_REFUSE)
++                ways_check(&ws, one_pass ? "one-pass" : late.armed && !late_on ? "before-late" : "refuse");
++            else if (rung->act != FIT_TERM_NEXT) ways_converse(&ws, rung);
++#endif
+             if (one_pass && row_ends_one_pass(rung, this_run->may_hold))
+                 return one_pass_over(&cx, &dmemo, this_run,
+                                      !cx.may_hold && cx.job && cx.job->adfa.overflowed
+diff -ruN a/src/core/ways_back.def b/src/core/ways_back.def
+--- a/src/core/ways_back.def	1969-12-31 19:00:00.000000000 -0500
++++ b/src/core/ways_back.def	2026-12-29 23:18:17.011023362 -0500
+@@ -0,0 +1,61 @@
++/* Every optional part of an artifact and its way back, one line for each kind
++ * of refusal (choice_ways_back.md sections 3 and 5). Read by `ways[]` in
++ * compile.c. A cell is ROW(act), RUN(why) or NOT(reason).
++ * thing, present, off, then the cells in the order of `WayKind`, then the excuses. */
++WAY_BACK(COMPOUND, way_compound, way_never_off,
++         NOT(PARTS_OWN), ROW(DROP_COMPOUND), ROW(DROP_COMPOUND),
++         NOT(PARTS_OWN), NOT(PARTS_OWN), NOT(PARTS_OWN), NOT(PARTS_OWN), NOT(NEVER_RAISED),
++         EXC(CAP_REFUSE))
++WAY_BACK(END_MARK, way_end_mark, way_end_mark_off,
++         ROW(SEL1_DROP), ROW(DROP_END_MARK), ROW(DROP_END_MARK),
++         NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(NEVER_RAISED),
++         EXC(CAP_REFUSE) | EXC(ENGINE_NAMED) | EXC(FILTER_FORCED) | EXC(NO_OTHER_ENGINE))
++WAY_BACK(LANDMARK_WALK, way_landmark_walk, way_never_off,
++         NOT(BUILT_IF_FITS), ROW(DROP_LANDMARK_WALK), ROW(DROP_LANDMARK_WALK),
++         NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(NEVER_RAISED),
++         EXC(CAP_REFUSE) | EXC(WALK_NO_SHRINK))
++WAY_BACK(ANCHORED, way_anchored, way_anchored_off,
++         NOT(BUILT_IF_FITS), ROW(DROP_ANCHORED), ROW(DROP_ANCHORED),
++         NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(NEVER_RAISED),
++         EXC(CAP_REFUSE) | EXC(ANCHORED_NO_SHRINK))
++WAY_BACK(PREMUL, way_premul, way_premul_off,
++         NOT(TEXT_ONLY), ROW(DROP_PREMUL), ROW(DROP_PREMUL),
++         NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(NEVER_RAISED),
++         EXC(CAP_REFUSE))
++WAY_BACK(DFA_ENGINE, way_dfa_engine, way_dfa_off,
++         ROW(SEL1_DROP), ROW(DECLINE_DFA), ROW(DECLINE_DFA),
++         NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(DFA_ONLY), NOT(NEVER_RAISED),
++         EXC(CAP_REFUSE) | EXC(ENGINE_NAMED) | EXC(FILTER_FORCED) | EXC(NO_OTHER_ENGINE))
++WAY_BACK(LOOK_DFA, way_look_dfa, way_never_off,
++         ROW(DECLINE_PRODUCT), ROW(DECLINE_PRODUCT), ROW(DECLINE_PRODUCT),
++         ROW(DECLINE_PRODUCT), ROW(DECLINE_PRODUCT), ROW(DECLINE_PRODUCT), ROW(DECLINE_PRODUCT),
++         NOT(NEVER_RAISED), EXC(ENGINE_NAMED))
++WAY_BACK(SPLIT, way_split, way_never_off,
++         ROW(DECLINE_SPLIT), ROW(DECLINE_SPLIT), ROW(DECLINE_SPLIT), ROW(DECLINE_SPLIT),
++         ROW(DECLINE_SPLIT), ROW(DECLINE_SPLIT), ROW(DECLINE_SPLIT), ROW(DECLINE_SPLIT), 0)
++WAY_BACK(ONE_PASS, way_one_pass, way_never_off,
++         RUN(NO_ONE_PASS), RUN(NO_ONE_PASS), RUN(NO_ONE_PASS), RUN(NO_ONE_PASS),
++         RUN(NO_ONE_PASS), RUN(NO_ONE_PASS), RUN(NO_ONE_PASS), NOT(NEVER_RAISED), 0)
++WAY_BACK(FILTER_COUNT, way_filter_count, way_filter_count_off,
++         ROW(SEL1_COLLAPSE), ROW(COLLAPSE), ROW(COLLAPSE), ROW(COLLAPSE),
++         NOT(COUNT_SAME), NOT(COUNT_SAME), NOT(COUNT_SAME), NOT(NEVER_RAISED),
++         EXC(CAP_REFUSE) | EXC(FILTER_FORCED) | EXC(COUNT_NO_SHRINK) | EXC(NODES_SAME))
++WAY_BACK(PREFILTER, way_prefilter, way_prefilter_off,
++         ROW(SEL1_DROP), ROW(DROP_PREFILTER), ROW(DROP_PREFILTER), ROW(DROP_PREFILTER),
++         NOT(COUNT_SAME), NOT(COUNT_SAME), NOT(COUNT_SAME), NOT(NEVER_RAISED),
++         EXC(CAP_REFUSE) | EXC(FILTER_FORCED) | EXC(NODES_SAME))
++WAY_BACK(HANDOFF, way_handoff, way_handoff_off,
++         NOT(VM_TEXT), ROW(DROP_HANDOFF), ROW(DROP_HANDOFF), ROW(DROP_HANDOFF),
++         NOT(COUNT_SAME), NOT(COUNT_SAME), NOT(COUNT_SAME), NOT(NEVER_RAISED),
++         EXC(CAP_REFUSE) | EXC(NODES_SAME))
++WAY_BACK(ISLANDS, way_islands, way_islands_off,
++         NOT(VM_TEXT), ROW(DROP_ISLANDS), ROW(DROP_ISLANDS), ROW(DROP_ISLANDS),
++         ROW(DROP_ISLANDS), NOT(COUNT_SAME), ROW(DROP_ISLANDS), NOT(NEVER_RAISED),
++         EXC(CAP_REFUSE) | EXC(PRODUCT_SAME))
++WAY_BACK(UNROLL, way_unroll, way_unroll_off,
++         NOT(DFA_HAS_NONE), ROW(UNROLL_RESCUE), ROW(UNROLL_RESCUE), ROW(UNROLL_RESCUE),
++         ROW(UNROLL_RESCUE), ROW(UNROLL_RESCUE), ROW(UNROLL_RESCUE), NOT(NEVER_RAISED),
++         EXC(CAP_REFUSE) | EXC(OWN_FACTOR) | EXC(LESS_DEPTH))
++WAY_BACK(MOVING_GROUPS, way_moving, way_never_off,
++         NOT(NAMED), NOT(NAMED), NOT(NAMED), NOT(NEVER_RAISED),
++         NOT(NEVER_RAISED), NOT(NEVER_RAISED), NOT(NEVER_RAISED), NOT(NAMED), 0)

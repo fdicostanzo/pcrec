@@ -122,7 +122,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [CHOICE-TIES] STATE:started — which choices of a search depend on another choice, and which of those ties are needed
   filed: 2026-12-25 main (session 164)
   status (2026-12-26): list, architecture note and plan DONE (docs/design/choice_join_plan.md); PHASE 1 LANDED (b53277504, D234 addendum 3; r389); phases 3, 4, 6 have no go
-  next: phase 3 is asked for with [CHAR-DFA]'s build
+  next: the comparison test (r420, about 60 lines) beside K278's fix; phase 3 (docs/design/choice_ways_back.md, reviewed, not built) is asked for with [CHAR-DFA]'s build, or joins [STATE-CODE]'s table of who finishes the match
   refs: docs/dev/lanes/choiceties_owner.md, choiceties_report.md, choiceties_evidence/ties.tsv; decisions D234, D233, D208 addenda 9 and 10; [ROWCONJ]; [START-TABLE]; docs/dev/guide/architecture.md part 3 rows 1, 2 and 30
   2026-12-26 record (review r389 F4, PLAN): scan_asks_check.py [scan-raw] counts two spellings only; widen it to any `erased` or `prefilter_collapsed` read, and have its header say what is left (`prefilter_lang_why`).
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step

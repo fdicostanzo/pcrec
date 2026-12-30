@@ -30281,3 +30281,5 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - The captures night moves to TONIGHT, about 01:35 (it waited only for U2'): built from this merge.
 - 23:37 The captures-night build was killed by my own 540 s limit (queue wait and load 28 inside it) at about its 186th program; built again into capnight/night2, the job's folder and time (01:35) set. Lanes told: nothing computes 00:55 to 02:00 (R-BOX).
 - 23:41 U2' landing: test-codegen, test-registry, test-cloud-population, test-memfn-arch GREEN on the merge; CI green on db005a8c7; pushing, then the cloud full suite (T1, T2, U2': three majors).
+- 23:46 r420 FILED and accepted (the ties' phase 3): no table now; a comparison test of about 60 lines finds K177, K179, K207 and K278 without one. Design corrected at its head and merged (lane/tieback). NEXT: a lane builds the test once k278 delivers. No question to the owner: phase 3 had no go and is not asked for.
+- Captures night BUILT from c18bf8e29 (186 programs, 0 red) and queued as 290-main-capnight-timing, 01:35. Pushed c18bf8e29; full suite: test and axes went out, my 100 s limit cut the rest, sent again (same commit).

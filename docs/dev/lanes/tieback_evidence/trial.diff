@@ -1,0 +1,33 @@
+diff -ru a/src/core/compile.c b/src/core/compile.c
+--- a/src/core/compile.c	2026-12-29 22:37:33.576046722 -0500
++++ b/src/core/compile.c	2026-12-29 22:37:33.577634944 -0500
+@@ -1729,7 +1729,7 @@
+  * `esel_of`'s premise), and not under `-fprefilter`, which demands one. */
+ static bool fit_prefilter_applies(const FitSel *s)
+ {
+-    return s->size_drop_rung < SDR_NO_PREFILTER && !s->dfa_disabled &&
++    return s->size_drop_rung < SDR_NO_PREFILTER &&
+            size_same_nodes_can_help(s->cx) &&
+            s->cx->job && s->cx->job->fit.chosen != ENGM_DFA &&
+            s->cx->job->fit.prefilter &&
+@@ -2617,6 +2617,7 @@
+     { FIT_DROP_HANDOFF,  FIT_DROP_PREFILTER },
+     { FIT_DROP_PREFILTER, FIT_DROP_HANDOFF },
+     { FIT_SEL1_COLLAPSE, FIT_DROP_HANDOFF },
++    { FIT_SEL1_COLLAPSE, FIT_DROP_PREFILTER },
+     { FIT_SEL1_DROP,     FIT_DROP_HANDOFF },
+     /* [RUN-POS-SET] K139 the islands dropped, the last VM rung: after any
+      * cheaper VM rung or a [SEL-1] retry, the handoff and prefilter drops
+diff -ru a/src/opt/select_engine.c b/src/opt/select_engine.c
+--- a/src/opt/select_engine.c	2026-12-29 22:37:33.576873299 -0500
++++ b/src/opt/select_engine.c	2026-12-29 22:37:33.578451543 -0500
+@@ -1652,7 +1652,8 @@
+     /* K177: `decline-dfa-size` sets `dfa_disabled` for the DFA's SIZE, after
+      * the DFA's own drop rungs, and stamps `size-cap-retry` like them, so
+      * that pairing loses nothing and is not the premise's subject. */
+-    if (cx->size_drop_rung != SDR_NONE && cx->dfa_disabled && !cx->dfa_size_declined)
++    if (cx->size_drop_rung != SDR_NONE && cx->size_drop_rung != SDR_NO_PREFILTER &&
++        cx->dfa_disabled && !cx->dfa_size_declined)
+         pcrec_ctx_fail(cx, fit->why_pos,
+                  "internal error: an emitted-size drop-ladder rung and a DFA "
+                  "overflow fired on the same compile");
