@@ -33,7 +33,7 @@ RUN by main 2026-12-29 (1e38d3a86, `--features all -e utf8 --emit-main`, gcc -O2
 
 So it grows with the SQUARE of the text. (tieback counted 2,475 M against 3.5 M in 60,000 bytes for all matches, on another text.) Workaround: `-fno-prefilter`.
 CAUSE: K195's, by an everyday road. The exact machine is over the NFA limit, so the filter is built with its counts collapsed (`RX_VM_PREFILTER_LANG "count-collapsed"`: `{1,50}` becomes one or more). It then accepts where the pattern cannot match, reads to the end of the letters each time, and is asked again one position on. K195's general cures (counters) are closed after three versions; do not start a fourth here.
-OPEN QUESTION, narrow: is a filter whose counts were collapsed worth keeping when a repeat was bounded and is not any more? Lane k279 measures it.
+MEASURED (lane k279, docs/dev/lanes/k279_report.md; instructions a byte): 23 of 7,668 patterns get such a filter; it makes 15 quadratic on a long run of the repeated set, and 5 of those also on text with many matches (find-all: each call reads far past its match). The same filter saves 3 to 23 times on texts without a match: `(?:\p{L}{1,80} ){2}\p{Lu}` costs 16 with and 273 without where nothing matches, 120,110 with and 127 without where much does. No compile-time fact separates patterns, since one pattern is both. WAITS FOR THE OWNER: question `loose-precheck`.
 
 ## K278 — OPEN (found by lane tieback, the tie work, 2026-12-29; run by main; no plan row: a bug, D203) — FALSE REFUSAL: a pattern is refused as too large although it compiles without its prefilter
 
