@@ -382,8 +382,11 @@ fi
 # of tests/size/small_counts.rxt. The DFA overflows its states before and
 # after; main ec499e1bd then refused the VM program for its size (856,296
 # bytes), and the unroll ladder now ships it at K=1.
-if [ "$dfafallback" -eq 7 ]; then
-    ok "[SEL-1] --no-captures DFA-cap-overflow fallback pinned at 7:$dfafallbackpats"
+#
+# RE-PINNED 7 -> 9, 2026-12-30 (K278's landing), A CORPUS EVENT: the two spellings
+# of `(x[ab]*a[ab]{15}y|...)+q` in tests/size/overflow_prefilter.rxt.
+if [ "$dfafallback" -eq 9 ]; then
+    ok "[SEL-1] --no-captures DFA-cap-overflow fallback pinned at 9:$dfafallbackpats"
 elif [ "$dfafallback" -eq 0 ]; then
     bad "[SEL-1] the --no-captures DFA-cap-overflow fallback population went to 0 -- the witness pattern stopped reaching its cap (a limits.h budget moved, or the corpus lost the witness); re-derive, do not delete this arm"
 else
@@ -404,8 +407,11 @@ fi
 # RE-PINNED 2 -> 3, 2026-12-25 (lane/landstack10), A CORPUS EVENT: tests/shown
 # keeps every pattern shown to the owner, `(?:^|x)[ab]*a[ab]{12}c` among them;
 # it stamps `dfa over the emitted-size cap: 1372150 bytes (limit 500000)`.
-if [ "$sizefallback" -eq 3 ]; then
-    ok "[K177] --no-captures DFA size-cap decline (rung 4b) pinned at 3:$sizefallbackpats"
+#
+# RE-PINNED 3 -> 4, 2026-12-30 (K278's landing), A CORPUS EVENT: `(?:^|,)(a|b)*a(?:a|b){12}`
+# of tests/size/overflow_prefilter.rxt; main stamps the same size decline for it.
+if [ "$sizefallback" -eq 4 ]; then
+    ok "[K177] --no-captures DFA size-cap decline (rung 4b) pinned at 4:$sizefallbackpats"
 elif [ "$sizefallback" -eq 0 ]; then
     bad "[K177] the --no-captures DFA size-cap decline population went to 0 -- the witness stopped reaching the cap (a cap moved, or the corpus lost the witness); re-derive, do not delete this arm"
 else

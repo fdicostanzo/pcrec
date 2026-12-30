@@ -4613,9 +4613,9 @@ enum {
      * engine, so on a VM artifact rungs 1 and 2 were never applicable and
      * "up to and including" drops only this one. `RX_VM_PREFILTER` reads
      * `"none"`, `RX_VM_PREFILTER_WHY` names the rung, and `RX_ENGINE_SEL`
-     * reads `size-cap-retry`. Never offered on a [SEL-1] retry
-     * (`dfa_disabled`), so a drop rung and a DFA overflow still never meet
-     * on one compile (`esel_of`'s premise check). */
+     * reads `size-cap-retry`. After a DFA overflow, whose retry can keep a
+     * count-collapsed prefilter, it is offered only once every `--tune`
+     * position was refused (`fit_prefilter_applies`, K278). */
     SDR_NO_PREFILTER = 3,
     SDR_MAX         = 3
 };

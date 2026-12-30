@@ -92,25 +92,26 @@ struct dirent *pcrec_inject_readdir_at(DIR *d, const char *file, int line);
 int   pcrec_inject_stat_at(const char *path, struct stat *st, const char *file, int line);
 int   pcrec_inject_lstat_at(const char *path, struct stat *st, const char *file, int line);
 
-/* A file call also leaves the function it is made in, which is how
- * file_call_fallbacks.tsv names a call: a line number moves. */
+/* A call that can fail also leaves the function it is made in, which is how
+ * file_call_fallbacks.tsv and alloc_fallbacks.tsv name a call: a line number
+ * moves. */
 extern const char *pcrec_inject_func;
-#define PCREC_FILE_CALL(call) (pcrec_inject_func = __func__, call)
+#define PCREC_NAMED_CALL(call) (pcrec_inject_func = __func__, call)
 
-#define malloc(sz)      pcrec_inject_malloc_at((sz), __FILE__, __LINE__)
-#define calloc(n, sz)   pcrec_inject_calloc_at((n), (sz), __FILE__, __LINE__)
-#define realloc(p, sz)  pcrec_inject_realloc_at((p), (sz), __FILE__, __LINE__)
-#define strdup(s)       pcrec_inject_strdup_at((s), __FILE__, __LINE__)
+#define malloc(sz)      PCREC_NAMED_CALL(pcrec_inject_malloc_at((sz), __FILE__, __LINE__))
+#define calloc(n, sz)   PCREC_NAMED_CALL(pcrec_inject_calloc_at((n), (sz), __FILE__, __LINE__))
+#define realloc(p, sz)  PCREC_NAMED_CALL(pcrec_inject_realloc_at((p), (sz), __FILE__, __LINE__))
+#define strdup(s)       PCREC_NAMED_CALL(pcrec_inject_strdup_at((s), __FILE__, __LINE__))
 #define free(p)         pcrec_inject_free_at((p), __FILE__, __LINE__)
 #undef strndup
-#define strndup(s, n)   pcrec_inject_strndup_at((s), (n), __FILE__, __LINE__)
-#define realpath(p, b)  PCREC_FILE_CALL(pcrec_inject_realpath_at((p), (b), __FILE__, __LINE__))
-#define fopen(p, m)     PCREC_FILE_CALL(pcrec_inject_fopen_at((p), (m), __FILE__, __LINE__))
+#define strndup(s, n)   PCREC_NAMED_CALL(pcrec_inject_strndup_at((s), (n), __FILE__, __LINE__))
+#define realpath(p, b)  PCREC_NAMED_CALL(pcrec_inject_realpath_at((p), (b), __FILE__, __LINE__))
+#define fopen(p, m)     PCREC_NAMED_CALL(pcrec_inject_fopen_at((p), (m), __FILE__, __LINE__))
 #define fclose(f)       pcrec_inject_fclose_at((f), __FILE__, __LINE__)
-#define opendir(p)      PCREC_FILE_CALL(pcrec_inject_opendir_at((p), __FILE__, __LINE__))
+#define opendir(p)      PCREC_NAMED_CALL(pcrec_inject_opendir_at((p), __FILE__, __LINE__))
 #define closedir(d)     pcrec_inject_closedir_at((d), __FILE__, __LINE__)
-#define readdir(d)      PCREC_FILE_CALL(pcrec_inject_readdir_at((d), __FILE__, __LINE__))
-#define stat(p, st)     PCREC_FILE_CALL(pcrec_inject_stat_at((p), (st), __FILE__, __LINE__))
-#define lstat(p, st)    PCREC_FILE_CALL(pcrec_inject_lstat_at((p), (st), __FILE__, __LINE__))
+#define readdir(d)      PCREC_NAMED_CALL(pcrec_inject_readdir_at((d), __FILE__, __LINE__))
+#define stat(p, st)     PCREC_NAMED_CALL(pcrec_inject_stat_at((p), (st), __FILE__, __LINE__))
+#define lstat(p, st)    PCREC_NAMED_CALL(pcrec_inject_lstat_at((p), (st), __FILE__, __LINE__))
 
 #endif /* PCREC_ALLOC_INJECT_H */

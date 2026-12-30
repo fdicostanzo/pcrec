@@ -10927,6 +10927,14 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Why not that.** The limit is a promise about the bytes emitted; a second way of counting one kind of text would ship files over the stated limit. Edges moved by added text are accepted already (limits.md 3.3.4a¶2; D245's 60 bytes).
 - **Bound.** The witness needs a non-default option; a pattern that crosses without one comes back to main.
 
+### D240 addendum 3 — `walk-macro-on-side`: the macro is redefined at a vector level by one `#undef`/`#define` pair, and the vector rows are judged at their own target (main, 2026-12-30, session 166)
+
+- **Context.** Under a vector level the name of addendum 1 stands for the function, so the inserted text redefines a macro. Check C18 (`tests/memfn/simd_floor_check.py`) allowed no inserted preprocessor line but an admitted level's `#include`. Main accepted the change on 2026-12-29 (journal, 11:21; r414); review r424 found no decision entry, and this is it.
+- **RULING, main's: walk_vector.md rev 4.1's proposal (P), as worded there.** One shape is added: two consecutive inserted lines, `#undef NAME` then `#define NAME(s, n, c) c = <stem>wv(s, n, c);`, where NAME is a walk macro the SIMD-off text itself defines, with its own parameter list, cursor and selector. Any other directive stays a red, and the pair never stands inside a function body (leg (d)). Leg (b) admits the one line this substitution changes at a walk site. It lands with the vector rows and their spec hunks (limits.md 8.3, match_api.md 6.3.10, tuning.md 2.43).
+- **Not taken:** replacing the `#define` line itself, which would need the SIMD-off length handed across the kit's boundary (K264's open seam).
+- **The timing's yardstick (r424 MEASURE-2; the kit manager's ruling, main agrees).** At an x86 target T the option changes the instruction set of the whole file, so vector-on against SIMD-off mixes two causes. The verdict compares the artifact at T with the walk rows against the artifact at T without them (`--memfn=no-walk-vector`), one variable; it says whether the rows are chosen at T. "Today's loop" (D239) is the loop the default ships, the scalar table row of R-62 included where it is chosen, compiled at T.
+- **D210 is met by the report:** the SIMD-off artifact is timed too, and the rows' gain is stated against it. A pattern slower at T than with SIMD off is listed by name and comes to main; it judges the option at T, not the rows.
+
 ## D241 — `captures-two-repairs`: two repairs to the DFA captures are designed and built before their timing night (Frank, 2026-12-27, session 164)
 
 - **Context.** The informal speed test showed patterns slower with captures by DFA than today; lane capwhy found the causes in the generated code (D233; docs/dev/lanes/capwhy_report.md). Two are pcrec's. New optimizations are held (D212 addendum 1), so the go was his to give.

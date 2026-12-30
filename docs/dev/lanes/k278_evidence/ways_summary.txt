@@ -1,0 +1,9 @@
+k278, byte limits lowered | 7647 patterns; 7120 ASKED; 527 NODEFAULT; 4530 TIGHT code; 4541 TIGHT source
+      47 cells    24 patterns  all rows used              over the best form by 419 / 605 / 1090 bytes; e.g. (*UCP)\\bx  [drop-premul,refuse]
+     240 cells   169 patterns  the DFA given up           over the best form by 855 / 7282 / 14491 bytes; e.g. (?<=a)(?=a)  [drop-anchored,drop-premul,decline-dfa-size,drop-handoff,refuse]
+      13 cells     8 patterns  the anchored machine kept  over the best form by 4119 / 7877 / 41310 bytes; e.g. (?<=ab)c|\\Ad  [drop-prefilter,refuse]
+     975 cells   523 patterns  the lookaround's DFA       over the best form by 462 / 6810 / 21404 bytes; e.g. (?<=ab)c+  [decline-product,drop-prefilter,refuse]
+k278, and a small DFA budget | 7655 patterns; 7108 ASKED; 547 NODEFAULT; 4371 TIGHT code; 4375 TIGHT source
+      47 cells    24 patterns  all rows used              over the best form by 419 / 605 / 1090 bytes; e.g. (*UCP)\\bx  [drop-premul,refuse]
+     219 cells   158 patterns  the DFA given up           over the best form by 855 / 7213 / 12776 bytes; e.g. (?<=a)(?=a)  [drop-anchored,drop-premul,decline-dfa-size,drop-handoff,refuse]
+      72 cells    39 patterns  the lookaround's DFA       over the best form by 401 / 953 / 9350 bytes; e.g. item(*pla: done)  [decline-product,drop-prefilter,drop-handoff,refuse]

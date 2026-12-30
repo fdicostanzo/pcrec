@@ -119,12 +119,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-29): the architecture note is ACCEPTED (docs/design/state_code_arch.md, r419); nothing built, no go
   next: unit R (one table: who finishes the match), after U4d-iv, before [ENG-TDFA] T3; the owner's measure (D248): "well organized decision making and modular structure so we can continue to grow without getting bogged down"
   refs: docs/dev/guide/architecture.md part 3 rows 52, 62 to 65; D185, D234, D247; [JUMP-TABLE], [CHOICE-TIES], [ENG-TDFA], [ENG-DIRECT], [CHAR-DFA]
-- [CHOICE-TIES] STATE:started — which choices of a search depend on another choice, and which of those ties are needed
-  filed: 2026-12-25 main (session 164)
-  status (2026-12-26): list, architecture note and plan DONE (docs/design/choice_join_plan.md); PHASE 1 LANDED (b53277504, D234 addendum 3; r389); phases 3, 4, 6 have no go
-  next: the comparison test (r420, about 60 lines) beside K278's fix; phase 3 (docs/design/choice_ways_back.md, reviewed, not built) is asked for with [CHAR-DFA]'s build, or joins [STATE-CODE]'s table of who finishes the match
-  refs: docs/dev/lanes/choiceties_owner.md, choiceties_report.md, choiceties_evidence/ties.tsv; decisions D234, D233, D208 addenda 9 and 10; [ROWCONJ]; [START-TABLE]; docs/dev/guide/architecture.md part 3 rows 1, 2 and 30
-  2026-12-26 record (review r389 F4, PLAN): scan_asks_check.py [scan-raw] counts two spellings only; widen it to any `erased` or `prefilter_collapsed` read, and have its header say what is left (`prefilter_lang_why`).
+  2026-12-30 record (carried from [CHOICE-TIES], done): its unbuilt phase 3 (docs/design/choice_ways_back.md, reviewed, no go) joins the table of who finishes the match, or [CHAR-DFA]'s build; phases 4 and 6 have no go (docs/design/choice_join_plan.md); scan_asks_check.py [scan-raw] counts two spellings only: widen it to any `erased` or `prefilter_collapsed` read (r389 F4).
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
   status (2026-12-14): U3 step 4 (lookaround default flip) LANDED at merge 0ee804f35 (r232 READY WITH LISTED FIXES, FIX-NOW done; make test, mech, cloud axes green). Next: [U3-REBENCH] with r232 F19-F21 cells, and [ENG-TDFA] U2.
