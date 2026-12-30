@@ -918,11 +918,15 @@ V_CONTROL_TARGETS = {'amd64': 'x86-64-v3', 'arm64': 'armv8-a'}
 # compilers: leg (2) must red, for the RIGHT reason alone (the walk selector's caller
 # holds none of its row's mapped mnemonics). A map that names a scalar-colliding mnemonic,
 # or a leg (2) that stopped reading the row's `insn` (S5670), passes the control: red.
-# (family, target, writer, pattern); the witnesses render the writer as the TOP level.
+# (family, target, writer, pattern, the mnemonics leg (2) must name): the witnesses render the
+# writer as the TOP level; the last field is the design's map (§9.3) WRITTEN HERE, never read
+# from WV_INSN, so a leg (2) that reads another row's cell (S5670: V's pshufb/tbl) is red here.
 WV_O0_WITNESS = (
-    ('amd64', 'x86-64', 'eqor', '([.!?])\\s'), ('amd64', 'x86-64', 'ranges', '\\d{8}'),
-    ('amd64', 'x86-64-v3', 'eqor', '([.!?])\\s'), ('amd64', 'x86-64-v3', 'truffle', '\\d{8}'),
-    ('arm64', 'armv8-a', 'bitmap', '\\d{8}'),
+    ('amd64', 'x86-64', 'eqor', '([.!?])\\s', 'v?pcmpeqb/v?pminub/v?pmovmskb/v?por/v?psubb'),
+    ('amd64', 'x86-64', 'ranges', '\\d{8}', 'v?pcmpeqb/v?pminub/v?pmovmskb/v?por/v?psubb'),
+    ('amd64', 'x86-64-v3', 'eqor', '([.!?])\\s', 'v?pcmpeqb/v?pmovmskb/v?por/v?pshufb'),
+    ('amd64', 'x86-64-v3', 'truffle', '\\d{8}', 'v?pcmpeqb/v?pmovmskb/v?por/v?pshufb'),
+    ('arm64', 'armv8-a', 'bitmap', '\\d{8}', 'cmtst/shrn/tbl'),
 )
 WV_STANDIN = {
     'amd64': ({'_mm_cmpeq_epi8(': 'sca_cmpeq16(', '_mm256_cmpeq_epi8(': 'sca_cmpeq32(',
@@ -978,7 +982,7 @@ static uint8x8_t vshrnsca_u16(uint16x8_t x, int n)
 def wv_o0_controls(pcrec, host, cc_of, work):
     """WV_O0_WITNESS run: [(ok, line)]; another family's cells are SKIPPED lines (ok None)."""
     out = []
-    for fam, tn, writer, pat in WV_O0_WITNESS:
+    for fam, tn, writer, pat, insn in WV_O0_WITNESS:
         name = '%s %s %r' % (tn, writer, pat)
         if fam != host:
             out.append((None, 'SKIPPED: walk -O0 control %s (family %s, host %s)' % (name, fam, host)))
@@ -1007,7 +1011,6 @@ def wv_o0_controls(pcrec, host, cc_of, work):
             if r is None or r.returncode:
                 out.append((False, 'walk -O0 control %s did not compile at -O0 (%s)' % (name, cell))); continue
             why = o0_inline_issues(planted, {fn: sel[fn] for fn in wsel}, cd + '/a.o', cell, fam)
-            insn = o0_level_insn(wsel[0], sel[wsel[0]], fam)[0]
             right = [w for w in why if ' -O0: ' in w and w.endswith('holds no %s' % insn)]
             if right and len(right) == len(why):
                 out.append((True, 'walk -O0 control %s rejected by leg (2) alone (%s: %s)' % (name, cell, right[0])))

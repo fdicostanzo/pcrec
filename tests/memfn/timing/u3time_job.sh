@@ -26,7 +26,7 @@
 # (default "x86-64-v3"; "x86-64" the other window; "armv8-a" with U3T_BOX=mac, the Mac's q16 cells: gcc-16 and clang, no
 # taskset, no counters); U3T_PER the rows per (class, shape) (default 3, rule open choice 8).
 set -u
-SHA=722dd215133cb9fca494bec9c4fe0791e1362a3f   # the commit timed: U3's kit code + these tools; the FREEZE commit re-pins it
+SHA=617f9f6295fa9c7dd9d46a3f7c624fb72b4695e1   # the commit timed: U3's kit code + these tools; the FREEZE commit re-pins it
 M=${U3T_REPO:-/home/pcrec/projects/pcrec}
 BOX=${U3T_BOX:-x86}; PER=${U3T_PER:-3}
 if [ "$BOX" = mac ]; then TGS=${U3T_TARGETS:-armv8-a}; CCS="gcc-16 clang"; J=8; else TGS=${U3T_TARGETS:-x86-64-v3}; CCS="gcc clang"; J=16; fi
