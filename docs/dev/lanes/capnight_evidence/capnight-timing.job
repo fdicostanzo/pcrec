@@ -12,7 +12,7 @@ case "${1:-}" in
     s=$(ls "$O/set" | wc -l); v=$(ls "$O/stores" | wc -l)
     python3 -I "$E/rule.py" --selftest | grep -q 'COMPLETE wrong 0' && python3 -I "$E/vmrule.py" --selftest | grep -q 'COMPLETE wrong 0' || { echo "a rule's selftest is red" >&2; exit 1; }
     echo "would time $s + $v programs, 16 layouts each, then re-run what the rule names; built from $(cut -c1-200 "$O/built.json")"
-    echo "boxqueue: cap 3000"; echo "boxqueue: patience none"; echo "boxqueue: est 900"; echo "boxqueue: idle-ok"; echo "boxqueue: not-before $T"
+    echo "boxqueue: cap 3000"; echo "boxqueue: patience none"; echo "boxqueue: est 400"; echo "boxqueue: idle-ok"; echo "boxqueue: not-before $T"
     echo "boxqueue: expect programs=$((s * 16)) last=^night.py pass 0 COMPLETE programs "
     echo "boxqueue: witness programs=night.py pass 0 COMPLETE programs $((s * 16)) bad 0, 1 s"
     echo "boxqueue: expect stores=$((v * 16)) last=^night.py stores COMPLETE programs "
