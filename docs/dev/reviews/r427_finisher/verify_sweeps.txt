@@ -1,0 +1,62 @@
+== H --extra=--engine=dfa
+emit_sweep: DONE rc=0
+  population=9633 both_ok(reach)=6757 both_refuse=2876 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: c-default --
+-- stream: stderr --
+== I --extra=--engine=dfa
+emit_sweep: DONE rc=0
+  population=9633 both_ok(reach)=6757 both_refuse=2876 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: c-default --
+-- stream: stderr --
+== G --extra=-e utf8 --ucp
+emit_sweep: DONE rc=1
+  population=9633 both_ok(reach)=8730 both_refuse=903 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=124 asymmetric=0
+-- stream: c-default --
+-- stream: stderr --
+== t_pf_dfa --extra=-fprefilter --engine=dfa
+emit_sweep: DONE rc=1
+  population=9633 both_ok(reach)=0 both_refuse=9633 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: c-default --
+-- stream: stderr --
+== t_pf --extra=-fprefilter
+emit_sweep: DONE rc=1
+  population=9633 both_ok(reach)=3204 both_refuse=6429 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: c-default --
+-- stream: stderr --
+== t_pf_ucp --extra=-fprefilter -e utf8 --ucp
+emit_sweep: DONE rc=1
+  population=9633 both_ok(reach)=3141 both_refuse=6492 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: c-default --
+-- stream: stderr --
+== t_nocap --extra=--no-captures
+emit_sweep: DONE rc=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: c-default --
+-- stream: stderr --
+== t_utf8 --extra=-e utf8
+emit_sweep: DONE rc=0
+  population=9633 both_ok(reach)=9059 both_refuse=574 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: c-default --
+-- stream: stderr --
+== t_tune --extra=--tune=-2
+emit_sweep: DONE rc=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: c-default --
+-- stream: stderr --
+== D_pf_dfa --extra=-fprefilter --engine=dfa
+emit_sweep: DONE rc=1
+  population=9633 both_ok(reach)=0 both_refuse=9633 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=395 asymmetric=0
+-- stream: c-default --
+-- stream: stderr --

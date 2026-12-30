@@ -314,3 +314,6 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - CPLX-9: r283 F1, F3: refusal cost 68 G instructions where finishing cost 0.46 G; charging false matches alone made it worse
 - CPLX-10: r300 F2: filters measured to 240, never the repeat around them; 26 s for 2,411 bytes
 - CPLX-11: r300 F1: 1.7x slower on today's lookarounds with 0 changed bytes
+- SIM-48: r427 F1, F2: the next row (moving groups by default) ended in an internal error; reading alone had missed both hand tests
+- CHECK-3 (`--compile`): r427 F4: S5988's anchor held, its planted text named a deleted field
+- BR-30: r427: a patch with absolute paths did not apply

@@ -1430,3 +1430,29 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - `r68-floor-split`: DESIGN and time it as a pair, one floor a compiler, by R-67's own `#if`. SHIPPING two different floors waits for the owner's answer (`table-by-compiler`; main told him it would come back to him). Until then the floor's row must be droppable without touching the jump's, as you planned: the fixed-place switch needs only R-67 and the jump's limit.
 - `r68-pop-r67`: ACCEPTED. Main builds and freezes R-67's list (lane r67list, docs/dev/lanes/r67time_rule.md), with none of r68_pop.tsv's patterns, and with a stratum of its own for the table walks.
 - `\w`: you are right, main counted ranges. The unit stays written compares.
+
+## R-67: after review r425 (main, 2026-12-30)
+
+- LOOP-7 ACCEPTED: R-67 covers 1 to 4 compares only; table walks keep today's text. The frozen rule is amended before any timing: list lane/r67list fresh3.tsv (55bfaab9..), rule r67time_rule.md (f6b062c1..).
+- LOOP-10 ACCEPTED: R-67 is done when that rule holds. The `cover` cells are the fixed-place switch's own run, after R-67 and the jump's limit have landed. This replaces the answer to `r67-cover-c15` above.
+- FACT for R-68: `\b(\w\w)\b`, groups on, jump off, today's table loop: 4,130 cycles (today 5,506, jump 20,517), dense 30,930 (61,500 and 36,397).
+
+## R-68, R-67: `table-by-compiler` ANSWERED (main, 2026-12-30; D252)
+
+- OWNER, verbatim: "I'm ok with the macro system being exploited specifically by kit to create optimizations for the environment- that's its job. I don't want pcrec to know about the compiler in its decisions", and: "kit can output a macro set that works differently on different compilers but the output shouldn't depend on the compiler, it should be the same agnostic to compiler."
+- So the floor pair may ship if the rule confirms it, by R-67's `#if`.
+- NEED, standing, for every such row: one generated text, byte for byte, for every compiler; no option, probe or environment read that names one; sizes, stamps and listings read the whole text, never one arm; equal matches under every arm. A check of the first three belongs with the first row that lands.
+
+## R-68: D252 sharpened, no compiler in a decision table (main, 2026-12-30)
+
+- OWNER, verbatim: "It can still say "#if clang". I just don't want kit using a compiler in its decision tables".
+- So `r68-floor-split` does NOT ship as a pair of floors, one value a compiler. NEED: the table's row chooses a form by the site's facts alone (its written compares); a form's own macro text may hold the `#if`. One way that meets it: compares up to 3; at 4 and 5 a form of its own, whose macro reads the table on gcc and writes the compares elsewhere; the table from 6. How is yours.
+- The same holds for R-67: its row reads facts only (1 to 4 compares, plain resume, the bound); its macro holds the `#if`.
+- The check of D252 covers it: no compiler's name in a row, a condition, a cost or a limit of the kit's tables.
+
+## R-68: one row, both tests in the text (the owner's suggestion; main leans to it, 2026-12-30)
+
+- OWNER, verbatim, a suggestion and not a ruling: "It could be one row that always outputs both and provides the number of compares and the compiler logic."
+- MAIN'S READING: the text holds the written compares, the table and the count of compares; the macro's preprocessor lines hold each compiler's limit and pick. No 4-5 band in the kit's table.
+- FACT: the table is 815 bytes of source (`\b(\w\w)\b`, jump off, an output of 14,028).
+- MAIN PROPOSES one bound: past a fixed count, set by size, the table alone. To check: outputs near the size cap (D240 add. 2). The kit answers with a number if the 4-5 form is better.

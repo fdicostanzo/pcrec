@@ -1,0 +1,16 @@
+strings 1617167 compiled for loop text 63611
+fresh                  entries    143 | with a loop text  143 | pattern overlaps 0 | loop-text overlaps 0
+fresh2                 entries    120 | with a loop text  120 | pattern overlaps 0 | loop-text overlaps 0
+r68_pop                entries    224 | with a loop text  116 | pattern overlaps 0 | loop-text overlaps 0
+findwhy                entries    842 | with a loop text  106 | pattern overlaps 0 | loop-text overlaps 0
+loopmend               entries    310 | with a loop text  235 | pattern overlaps 0 | loop-text overlaps 0
+u2time                 entries    866 | with a loop text  200 | pattern overlaps 0 | loop-text overlaps 0
+bench                  entries    375 | with a loop text    9 | pattern overlaps 0 | loop-text overlaps 0
+capnight               entries    597 | with a loop text   14 | pattern overlaps 0 | loop-text overlaps 0
+design                 entries   2001 | with a loop text   32 | pattern overlaps 0 | loop-text overlaps 0
+all evidence + memfn   entries 1617167 | with a loop text  951 | pattern overlaps 0 | loop-text overlaps 0
+timed .c artifacts     loop texts 575 | loop-text overlaps 0
+stop sets seen 777 | stop-set overlaps 0
+own duplicates: pattern 0, loop text 0
+plants: 9 lists have a loop text, 9 planted patterns caught
+CHECK PASS
