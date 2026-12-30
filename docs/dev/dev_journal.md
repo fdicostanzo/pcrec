@@ -30372,3 +30372,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 13:25 cloud axes/capu4d6 GREEN (af1d06e55): every cloud run of the fixed-place switch is green; it waits only for R-67, R-68 (a) and the re-timing.
 - 13:43 onewriter step 1 PASSED its frozen marks (a302f9c51): all 492 artifacts of the `^` walker, 2,074 cells: the shared writer's form better in 1,438, worse in 8, 19 cycles less a call on average (median call 26, noise 0.7); loops alone 235 / 42. To solve: gcc 74 s against 2 s on `^(?:[a-f]\d){500}$`. Design goes on.
 - 13:51 Pushed 8d73029ef. OWNER agrees: table-or-code for other patterns ([JUMP-TABLE]) right after the shared writer; he observes that the form suits anchored places and may serve as an island in a VM program. Given to lane onewriter as R-1.
+- 14:01 FULL SUITE on c18bf8e29 GREEN, seven of seven (mech last).

@@ -28,7 +28,7 @@ progress, so read CI first, push second.
 
 **Fallback only**: the whole battery on the box, `scripts/fullsuite_job.sh`, 12 to 13 hours.
 
-**Not due**: the suite on c18bf8e29 (12-30) covers T1, T2 and the kit's macro loop; its planted bugs and growth are still running. The next major is fixed-place groups on by default (ledger).
+**Not due**: the suite on c18bf8e29 (12-30) is GREEN, seven of seven, over T1, T2 and the kit's macro loop. The next major is fixed-place groups on by default (ledger).
 
 **Known now (2026-12-25)**: tests/codegen/run_landmark_walk.sh section 3 counts the blocks a search enters, not
 time, so a busy machine cannot turn it red.
