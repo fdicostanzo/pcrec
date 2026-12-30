@@ -1,8 +1,8 @@
 # Who finishes a match: one table
 
-**Status: design, revised after r427 (lane finisher2, 2026-12-30), no build go.** Unit R of [STATE-CODE]. Architecture: `docs/design/state_code_arch.md` (ACCEPTED, r419); its site numbers (S11 ..) are used here. Tree: af1d06e55. Evidence: `docs/dev/lanes/finisher_evidence/`, and `finisher2_evidence/` for the corrected shape (`trial2.diff`). F1 to F16 are the review's findings (`docs/dev/reviews/2026-12-30-r427-finisher-design.md`).
+**Status: BUILD GO (D253, 2026-12-30); units A and B after lane/capu4d4 and lane/k283 are on main, unit C also after lane jitsteps' answer.** Unit R of [STATE-CODE]; site numbers (S11 ..) are those of `docs/design/state_code_arch.md` (ACCEPTED, r419). Tree: af1d06e55. Evidence: `docs/dev/lanes/finisher_evidence/`, `finisher2_evidence/` for the corrected shape (`trial2.diff`). F1 to F16 are from `docs/dev/reviews/2026-12-30-r427-finisher-design.md`. r433 (`2026-12-30-r433-finisher2-design.md`) is answered in the text: the build differs from `trial2.diff` in row 4, the attach and `live`.
 
-**In short.** Six writes in two files become one table of ten rows, asked twice in selection (for match-here, then for the search) and once more when the machines are built. The refusals are rows. A split that turns out too large strikes its row and the compile asks again. A throwaway copy with this table emitted today's bytes and messages for every pattern tried (section 8).
+**In short.** Six writes in two files become one table of ten rows, asked for match-here and for the search in selection, and once more when the machines are built. The refusals are rows. A split that turns out too large strikes its row and the compile asks again. A throwaway copy emitted today's bytes and messages for every pattern tried (section 8).
 
 ## 1. Goals, in order
 
@@ -13,7 +13,7 @@
 | G3 | a new way to finish is a row | [ENG-TDFA] T3 | edits outside its row and its own `when`: 0 (today S12, S13, S14, S24). Done once: T3's row, section 5 |
 | G4 | the answer can be seen | whoever debugs a choice | the trace names the row, for each entry |
 
-**Not goals:** a faster match; T3 itself; how a machine is written; the order or the conditions of the retry list; a new switch or listing.
+**Not goals:** speed; T3; how a machine is written; the retry list's order or conditions; a new switch or listing.
 
 ## 2. The table
 
@@ -24,7 +24,7 @@
 | 1 | `and-refused` | M S | the program has an `&`, and a row of `span_refusals[]` applies | refused, by that row's text | | |
 | 2 | `boundary-refused` | M S | character-stepped, and a row of `island_refusals[]` applies | refused, by that row's text | | |
 | 3 | `vm-asked` | M S | `--engine=vm` | VM | | |
-| 4 | `empty` | M S | **asked once the machines are built:** they admit no match; no `-fprefilter`; and there is something to change: the VM has a prefilter, or a standing row fills by the walk | DFA (the empty artifact) | none | |
+| 4 | `empty` | M S | **asked once the machines are built:** they admit no match; no `-fprefilter`; and the VM has a prefilter | DFA (the empty artifact) | none | |
 | 5 | `no-groups` | M S | hosts has the DFA; G is none or dead | DFA | none | |
 | 6 | `addition` | M S | hosts has the DFA; G is fixed; `--engine=dfa`, or hosts lacks the VM | DFA | addition | |
 | 7 | `group-step` | M S | `--engine=dfa`; G is moving; no row of `pattern_declines[]` applies | DFA | walk | |
@@ -33,11 +33,11 @@
 | 10 | `vm` | M S | hosts has the VM | VM | | |
 | | (no row) | | cannot happen | internal error, today's text | | |
 
-**`fills`: who writes the groups above 0 where the DFA finishes.** None, by addition to the match's ends, or by the second walk. Two places read it, for either entry, and neither names a row: `pcrec_mark_finish_attach` builds the walk where a standing row says `walk`, and row 4 asks the same. A row of the DFA must fill as G asks (fixed: addition; moving: walk; none or dead: none); one that does not is an internal error when it is chosen, not a wrong artifact. Row 4 is exempt: no match, no groups.
+**`fills`: who writes the groups above 0 where the DFA finishes.** None, by addition to the match's ends, or by the second walk. `pcrec_mark_finish_attach` reads it, naming no row: it builds the walk where a standing row says `walk` and the machines admit a match. A row of the DFA must fill as G asks (fixed: addition; moving: walk; none or dead: none; live: no row of the DFA); one that does not is an internal error when it is chosen, not a wrong artifact. Row 4 is exempt: no match, no groups.
 
 **`strikable`: may this row be struck?** After a late "no" the row is struck for the rest of the run and the table is asked again, which gives today's artifact. Two places ask it, by one function (`pcrec_finisher_strike`: the bit of the search's row if it may be struck, else 0): `decline-split`, and the size term (compile.c:4801). `split_drop` with nothing to strike is an internal error at once, not 80 attempts. Only a row for the search alone may be strikable.
 
-**What else can happen after a late "no"** (nothing in the table; the retry list keeps its own conditions). Counted with lowered limits, `ways_back.txt`:
+**Else after a late "no"** (not in the table; the retry list keeps its conditions). Lowered limits, `ways_back.txt`:
 
 | standing | what happens |
 |---|---|
@@ -46,9 +46,9 @@
 | `vm`, `auto` | the DFA can be withdrawn here too (`sel1-collapse` 36 patterns, `sel1-drop` 11): the VM loses its prefilter or gets a looser one; who finishes does not change |
 | any row under `--engine=dfa`; `addition` | refused, also where `decline-product` was tried first (9 patterns); in a compound's part it is a decline, and the whole pattern takes its plain form |
 
-**Why this order.** Rows 1 and 2 come first because their texts win today. Row 3 stands above row 4, which states the intent that a VM that was asked for is never replaced (no input shows it today). Rows 1 and 2 also settle every case with no VM, so row 3 need not ask.
+**Why this order.** Rows 1 and 2: their texts win today. Row 3 above row 4: a VM that was asked for is never replaced (no input shows it today). Rows 1 and 2 settle every case with no VM, so row 3 need not ask.
 
-**The C shape** (as tried, `trial2.diff`):
+**C shape** (`trial2.diff`):
 
 ```c
 typedef struct FinisherRow {
@@ -82,11 +82,11 @@ One function, `finisher_set(fit, entry, row)`, writes `fit.by[entry]` and `fit.c
 5. Only where the attempt has a forward scan, ask the prefilter's language (`fit.pflw`; NULL otherwise, and then there is no prefilter either).
 6. Ask for the search; copy the fit to the job again; `Ctx.product.dfa` = the search's answer is the DFA.
 
-In the driver the settle stands where NEVER-MATCH stands today, and so before `pcrec_mark_finish_attach` (compile.c:4713), which no longer tests for "no match" itself.
+In the driver the settle stands where NEVER-MATCH stands today, and so before `pcrec_mark_finish_attach` (compile.c:4713), which keeps its test for "the machines admit no match": no walk is built that nothing calls.
 
-- **The split is decided in selection, whole.** Every input of its language exists in selection, so the table `pflw_rows[]` is asked there, once, and the driver reads the row.
-- **The retry after an empty match** reads match-here's answer (`iter_retry_rows[]`), as today.
-- **A compound's parts** are compiles of their own; each walks the table with its own `--engine`. The outer pattern's row is asked before the compound is chosen, and admission row A1 reads it.
+- **The split is decided in selection, whole:** every input of its language exists there, so `pflw_rows[]` is asked there, once, and the driver reads the row.
+- **The retry after an empty match** reads match-here's answer (`iter_retry_rows[]`).
+- **A compound's parts** are compiles of their own, each with its own `--engine`. The outer pattern's row is asked before the compound is chosen; admission row A1 reads it.
 - **An earlier attempt's "no"** arrives in two ways, both facts of the run: a struck row (`Ctx.finisher_struck`, one bit a row, in place of `split_denied`), or `dfa_disabled`, which stays the `dfa_overflow` row of `analyses[]` because it also supplies the text of `RX_ENGINE_WHY`. Each run starts with nothing struck, as today (S5987).
 - **The split's switch** is read by row 8 and nowhere else.
 
@@ -101,7 +101,7 @@ The `captures` row of `analyses[]` keeps its verdict, its text and its place in 
 
 The place is printed: `--engine=dfa -fprefilter` on `xx(a)` is refused with "(pattern offset 0)", and without that line it would say 2. Unit C adds a reject row that pins it, since no arm of the sweep and no suite sees it.
 
-An artifact that row 4 moves keeps what selection wrote, as today. Refusals:
+An artifact that row 4 moves keeps what selection wrote. Refusals:
 
 | today | after |
 |---|---|
@@ -112,15 +112,15 @@ An artifact that row 4 moves keeps what selection wrote, as today. Refusals:
 
 ## 5. S20, and the tables beside this one
 
-**S20: one mechanism, two rows.** The way to drop a finisher is one: strike its row and ask again. Today only the split can be struck, since the group step runs only when the caller named the DFA.
+**S20: one mechanism, two rows:** strike a finisher's row and ask again. Today only the split can be struck (the group step runs only when the caller named the DFA).
 
-**T3's row is the test of the shape, not a thing to build here (D77).** "Moving groups by default" is a second row beside `split`: S; hosts has the DFA; G is moving; the switch is on; a prefilter in the pattern's own language; no row of `pattern_declines[]`; DFA; fills by the walk; strikable. Added alone to the trial (`t3row.diff`: the row and its `when`, no other edit), `(a+)b(c+)d` compiles and its groups agree with the VM's, and `(\w+)=((?:ab?|c+d){2,60});` falls back to today's bytes. For that the split's writer (emit_vm.c:14508) writes the walk's function where the attach has built one: one line of unit C, which no pattern reaches before T3.
+**T3's row tests the shape; it is not built here (D77).** "Moving groups by default" is a second row beside `split`: S; hosts has the DFA; G is moving; the switch is on; a prefilter in the pattern's own language; no row of `pattern_declines[]`; DFA; fills by the walk; strikable. Added alone to the trial (`t3row.diff`: the row and its `when`, no other edit), `(a+)b(c+)d` compiles and its groups agree with the VM's, and `(\w+)=((?:ab?|c+d){2,60});` falls back to today's bytes. `(a+)\b(b+)` with `-fprefilter` is on the same list: the attach's test keeps an uncalled walk out (`'a__groups' defined but not used`). For that the split's writer (emit_vm.c:14508) writes the walk's function where the attach has built one: one line of unit C, which no pattern reaches before T3.
 
-What T3 finds: `decline-split`'s one retry a compile is enough, since `split` needs fixed groups and T3's row moving ones, and a pattern has one verdict (F11). T3 still owes a bound on compile cost (S19) and its own switch.
+What T3 finds: `decline-split`'s one retry a run is enough, since `split` needs fixed groups and T3's row moving ones, and a pattern has one verdict (F11). Each run starts with nothing struck, so a compile may strike T3's row once a run (up to 6 seen, lowered limits). T3 still owes a bound on compile cost (S19), these included, and its own switch.
 
-**Not this table's (F13).** An automaton for VM programs with one frame ([ENG-DIRECT]): the frame count is known only while the VM is written, after the last moment of section 3. "Part DFA, part VM" ([CAPS-KNOWN]): that is who fills the groups of one match, not who finishes it.
+**Not this table's (F13).** [ENG-DIRECT] (an automaton for one-frame VM programs): the frame count is known only after the last moment of section 3. [CAPS-KNOWN] (part DFA, part VM): who fills one match's groups, not who finishes it.
 
-**The ways-back table (F10).** `choice_ways_back.md` says its table returns with the first option whose late refusal has another form to go to, or with this one if it is built first, and then takes r420's F4 to F9 and F11. Main has moved that trigger: this table adds no late refusal, so those findings wait for T3 or [CHAR-DFA], whichever is built first.
+**The ways-back table (F10).** This table adds no late refusal, so `choice_ways_back.md`'s table and r420's F4 to F9 and F11 wait for T3 or [CHAR-DFA], whichever is built first.
 
 | table | its question | what it shares with this one |
 |---|---|---|
@@ -133,7 +133,7 @@ What T3 finds: `decline-split`'s one retry a compile is enough, since `split` ne
 | `fit_rungs[]` | what to try after a refusal | asks `strikable` for `decline-split`; otherwise unchanged |
 | `docs/design/choice_ways_back.md` (no go) | ways back of optional parts | things that finish belong here, parts belong there |
 
-**K278 needs nothing.** `drop-prefilter` drops a part, not a finisher: it reads "the VM finishes match-here" and "there is a prefilter", both set in selection, before any attempt can fail for size. Its wait (`dial_spent`) stays its own. K281's case also stays: after an overflow row 10 answers, and if the smaller prefilter admits nothing row 4 still gives the empty artifact, so `fit_premul_applies` keeps its test of `dfa_disabled`.
+**K278 needs nothing:** `drop-prefilter` drops a part, not a finisher, and reads only what selection set; its wait (`dial_spent`) stays its own. K281's case also stays: after an overflow row 10 answers, and if the smaller prefilter admits nothing row 4 still gives the empty artifact, so `fit_premul_applies` keeps its test of `dfa_disabled`.
 
 ## 6. What is deleted, and the readers
 
@@ -141,16 +141,14 @@ What T3 finds: `decline-split`'s one retry a compile is enough, since `split` ne
 |---|---|---|
 | A | the driver's own asking of `pflw_rows[]` | `EngineFit.pflw`; `pcrec_prefilter_language`; the tag `PflwRow` |
 | B | `island_refuse()` | `island_refusals[]`; `FinAsk` |
-| C | `split_open()`, `EngineFit.split_open`; the full-move test; the captures row's vote; the locals `mask` and `others`; the `switch` on `opt->engine`; the split's test and NEVER-MATCH's test in the driver; `split_denied`; `EngineFit.engines` (read by nobody) and `.dfa_but_captures` (it is "hosts has the DFA"); the second writer of `Ctx.product.dfa`; the attach's three conditions | `finisher_rows[]`, `finisher_set`; `EngineFit.hosts`, `.by[2]` (the standing rows); `Ctx.finisher_struck`; `pcrec_finisher_settle`, `_strike`, `_walks`; `pcrec_prefilter_collapses`; `pcrec_mark_finish_pattern_why` |
-
-Lines added and deleted in the trial, which has few comments: A 19 and 62, B 41 and 25, C 232 and 199.
+| C | `split_open()`, `EngineFit.split_open`; the full-move test; the captures row's vote; the locals `mask` and `others`; the `switch` on `opt->engine`; the split's test and NEVER-MATCH's test in the driver; `split_denied`; `EngineFit.engines` (read by nobody) and `.dfa_but_captures` (it is "hosts has the DFA"); the second writer of `Ctx.product.dfa`; the attach's tests of engine and verdict | `finisher_rows[]`, `finisher_set`; `EngineFit.hosts`, `.by[2]` (the standing rows); `Ctx.finisher_struck`; `pcrec_finisher_settle`, `_strike`, `_walks`; `pcrec_prefilter_collapses`; `pcrec_mark_finish_pattern_why` |
 
 `Ctx.product.dfa` stays as a latch, written once with the search's answer. Row 4 must not touch it: its readers ask what the machines were built from.
 
 | reader (grep: `fit.chosen`, `fit.search`, `pcrec_fit_split`, `caps_verdict`, `product.dfa`) | change |
 |---|---|
-| `pcrec_mark_finish_attach` (mark_finish.c:166) | asks "does a standing row fill by the walk?" (`pcrec_finisher_walks`) |
-| `pd_*` (mark_finish.c:44 to 48) | take the fit; `pd_needs_vm` reads hosts |
+| `pcrec_mark_finish_attach` (mark_finish.c) | asks "does a standing row fill by the walk?" (`pcrec_finisher_walks`); keeps its "no match" test |
+| `pd_*` (mark_finish.c) | take the fit; `pd_needs_vm` reads hosts |
 | `fit_decline_split_applies`, `split_drop` (compile.c:1840, 2240) | ask `pcrec_finisher_strike`; the comment at :1837 (an attempt that failed "before the split was decided") goes, since selection decides it |
 | the language gate (compile.c:4441 to 4479) | reads `fit.pflw` |
 | the size term's split test (compile.c:4801) | asks `pcrec_finisher_strike` |
@@ -160,7 +158,7 @@ Lines added and deleted in the trial, which has few comments: A 19 and 62, B 41 
 ## 7. How it is seen
 
 - **Trace** (`-DPCREC_CAND_TRACE`): one record an ask, before a refusing row refuses: `CANDTRACE finisher match vm`, `.. search split`, `.. built empty`. It adds records, so a `--trace` comparison across this landing declares them (`--trace-declared`).
-- **For a caller, nothing new.** `RX_ENGINE`, `RX_VM_SEARCH`, `RX_ENGINE_WHY` and `RX_ENGINE_SEL` already tell the answer.
+- **For a caller, nothing new:** `RX_ENGINE`, `RX_VM_SEARCH`, `RX_ENGINE_WHY`, `RX_ENGINE_SEL` tell it.
 - **`--list-axes` does not change:** `engine-route` lists the stamp's values, `vm-free-search` its two; the second's text states row 8 in prose (axes_dump.c:975) and gets a comment naming the row.
 
 **Worked examples** (all RUN, today's compiler for the result, the trial's trace for the row; `examples.txt`). M / S, or one name when both agree:
@@ -176,17 +174,17 @@ Lines added and deleted in the trial, which has few comments: A 19 and 62, B 41 
 | `(a)$b` | `vm` / `split`, then `empty` | `addition` | `vm-asked` |
 | `(((a)))` | `vm` / `split` | `addition` | `vm-asked` |
 
-**Reach** (7,696 patterns, `rows.txt`): by default `no-groups` 4,207, `vm` 2,906 (search 2,380), `split` 526, `empty` 28, `addition` 7 (no VM can run them), `and-refused` 29; with `--engine=dfa` `addition` 581, `group-step` 450, `dfa-refused` 1,879; with `-e utf8 --ucp` `boundary-refused` 306. No row is without a pattern.
+**Reach** (7,696; `rows.txt`): by default `no-groups` 4,207, `vm` 2,906 (search 2,380), `split` 526, `empty` 28, `addition` 7 (no VM can run them), `and-refused` 29; with `--engine=dfa` `addition` 581, `group-step` 450, `dfa-refused` 1,879; with `-e utf8 --ucp` `boundary-refused` 306. Every row has one.
 
 ## 8. Build units and the gate
 
-Each is a no-mover, lands alone and runs the whole gate. The review built A and B alone and swept each by default: 0 movers.
+Each is a no-mover that lands alone and runs the whole gate. r427 and r433 built A and B alone: 0 differ.
 
 | unit | what | files |
 |---|---|---|
-| **A** | `pflw_rows[]` is asked in selection, by the order of section 3 (steps 4 and 5); the driver reads `fit.pflw` | compile.c, select_engine.c, internal.h |
+| **A** | `pflw_rows[]` is asked in selection, by the order of section 3 (steps 4 and 5); the driver reads `fit.pflw`, so step 6's second copy of the fit to the job comes here | compile.c, select_engine.c, internal.h |
 | **B** | `island_refuse()` becomes `island_refusals[]`. Before C there is no `hosts`: `FinAsk` then holds the compile, the fit, the row's answer, today's `mask`, the two explanations and their places, and `fit.caps_verdict` is written before the call. C puts `fit->hosts` in place of `mask`, adds the tree, and lets the second and third row ask G themselves, since `hosts` leaves the groups out | select_engine.c; the name in internal.h:4348, `run_core_tests.sh`:891 and :897, `run_axes.sh`:619, S5413's header |
-| **C** | the table; strikes; the settle; the captures row stops voting; the attach asks the table; the trace | select_engine.c, compile.c, mark_finish.c/.h, internal.h, emit_vm.c (one line); comments in axes.def and axes_dump.c; `run_core_tests.sh`, `run_reject_tests.sh`; `src/opt/CLAUDE.md`, `NOTES.md`; register row 62 of `architecture.md` closes |
+| **C** | the table; strikes; the settle; the captures row stops voting; the attach asks the table; the trace | select_engine.c, compile.c, mark_finish.c/.h, internal.h, emit_vm.c (one line); comments in axes.def, axes_dump.c, and of the fields it changes (internal.h: `CAPV_FIXED`, `CAPV_MOVING`, `CAPV_LIVE`, `search`, the readers of `caps_verdict`, `Ctx.product.dfa`); `tests/ci/cloud_mech_shards.tsv`, planned again from the merged tree by `tests/ci/cloud_units_plan.py mech` (arguments: `cloud_kinds.tsv`, row `mech`); `run_core_tests.sh`, `run_reject_tests.sh`; `src/opt/CLAUDE.md`, `NOTES.md`; register row 62 of `architecture.md` closes |
 
 C needs both others. Row 4 cannot follow later: while the driver still moved an empty machine by hand, the standing row would say `split` for an artifact that no longer is one.
 
@@ -200,19 +198,21 @@ C needs both others. Row 4 cannot follow later: while the driver still moved an 
 | S5600, S5601, S5602, S5604, S5953 | row 8 without the switch; hosts; G; the language; with "at most 5 groups" | `vmfree` |
 | S5605 | row 3 for match-here only | `vmfree` |
 | S5606, S5607 | the strike is forgotten; the size term does not ask | `vmfree` |
-| S5933 | row 4 without its walk half | `fixedcaps` |
+| S5933 | the attach without its "no match" test (plant and anchor written again, suite run again) | `fixedcaps` |
 | S5988 | its anchor holds, but its text names `split_denied`: say `finisher_struck` | `fallbacktable` |
-| new 1 | the captures row gives no reason (`a(b\|c)+d`) | `core` (K180) |
-| new 2 | row 4 is asked for no entry (`(a)\b(b)`) | `dfastamps` |
-| new 3 | a second writer, through a pointer called `late` | `core` (below) |
+| S6011 | the captures row gives no reason (`a(b\|c)+d`) | `core` (K180) |
+| S6012 | row 4 is asked for no entry (`(a)\b(b)`) | `dfastamps` |
+| S6013 | a second writer, through a pointer called `late` | `core` (below) |
 
-Needed: 3 sabotage ids; no deny bit, no abi bump, no spec change. S4481, S4530, S5412, S5416, S5608, S5609, S5610, S5616, S5917, S5987, S739 keep anchor and text. Check with `scripts/m6read_check_sab_anchors.py` **and again with `--compile`**: only the second sees a plant that no longer compiles (S5988).
+S6011 to S6013 replace `rows.diff`'s placeholders; no deny bit, no abi bump, no spec change. S4481, S4530, S5412, S5416, S5608, S5609, S5610, S5616, S5917, S5987, S739 keep anchor and text. Check with `scripts/m6read_check_sab_anchors.py` **and again with `--compile`**: only the second sees a plant that no longer compiles (S5988).
 
 **Two checks, unit C.**
 - *One writer* (`run_core_tests.sh`): under `src/`, `(\.|->)(chosen|search)[[:space:]]*=[^=]` finds the two lines of `finisher_set` and nothing else, but for `p.chosen =` in core/ksrc.c, another record, excused by file and name. Whole-struct copies of the fit are not writes of it.
 - *The offset* (`run_reject_tests.sh`): `-e utf8 --features all --engine=dfa -fprefilter`, `xx(a)`: "... or drop -fprefilter) (pattern offset 0)".
 
-**The gate**, from the tree's root; `BASE` is the commit the unit starts from, `TIP` the unit's own commit. Green: every run ends `emit_sweep: DONE rc=0` with `movers=0 asymmetric=0` on every line.
+**The gate** is the sweeps below AND `make strict`, the full suite and the sabotage rows above. A split struck by the size term is seen by `vmfree` alone.
+
+The sweeps, from the tree's root; `BASE` is the commit the unit starts from, `TIP` the unit's own commit. Green: every run ends `emit_sweep: DONE rc=0` with `movers=0 asymmetric=0` on every line.
 
 ```sh
 E=docs/dev/lanes/finisher2_evidence
@@ -229,18 +229,18 @@ scripts/borrowtree --lane <lane> --ref $TIP -- bash -c "make -j8 CFLAGS='-O2 -DP
     python3 -I $E/and_reach.py count build/pcrec $E/and_patterns.txt"      # unit C only: it reads the trace
 ```
 
-**Run as written on the corrected trial** (`finisher2_evidence/runs.txt`): 13 sweeps, 0 movers, 0 asymmetric; `&` patterns that reach row 1: 52, 52, 248, 59, 249 of 359. 21 minutes at 8 jobs with other work on the box.
+**On the corrected trial** (`finisher2_evidence/runs.txt`): 13 sweeps, 0 movers, 0 asymmetric; `&` patterns reaching row 1: 52, 52, 248, 59, 249 of 359; 21 minutes at 8 jobs.
 
-- **The first run needs all its streams.** Only its `--emit-ir -fprefilter` stream sees row 4 lose "no `-fprefilter`" (23 movers).
-- **`-fprefilter-collapse` is not optional:** it is the only way to a split whose prefilter is loosened.
-- **`&` with `-e utf8 --ucp` is not optional either:** only there do rows 1 and 2 both apply. The last command counts how many patterns reach row 1 and fails below its floor: without `bool-ops` an `&` is a letter and every sweep is green.
-- **`--engine=auto` is the default, said aloud:** without an extra option the lowered-limits run is held to pins of its own, and one of them is stale at the base (`((ab)+c)+`), so it ends red with 0 movers.
-- **Loop while building:** the first run alone, with `--bin build/pcrec` in place of `--tree-rev`.
+- **The first run needs all its streams:** only `--emit-ir -fprefilter` sees row 4 lose "no `-fprefilter`" (23 movers).
+- **`-fprefilter-collapse` is needed:** the only way to a split with a loosened prefilter.
+- **So is `&` with `-e utf8 --ucp`:** only there do rows 1 and 2 both apply. The last command fails below its floor of patterns reaching row 1: without `bool-ops` an `&` is a letter and every sweep is green.
+- **`--engine=auto` is the default, said aloud:** with no extra option the lowered-limits run is held to its own pins, one stale at the base (`((ab)+c)+`): red with 0 movers.
+- **While building:** the first run alone, with `--bin build/pcrec` for `--tree-rev`.
 
-**Planted, once each** (`finisher2_evidence/plants.txt`, `finisher_evidence/plants.txt`): every row of the table above goes red in the suite named, and the trial without a plant is green in all seven. By the sweep: no row 4, 32 movers; row 8 without the language condition, 143 patterns refused on one side only; rows 1 and 2 swapped, 8 messages. By the new reject row: the reason's place not set to 0.
+**Planted, once each** (`finisher2_evidence/plants.txt`, `finisher_evidence/plants.txt`): every row of the table above (S5933 in its old form) goes red in the suite named, and the trial without a plant is green in all seven. By the sweep: no row 4, 32 movers; row 8 without the language condition, 143 patterns refused on one side only; rows 1 and 2 swapped, 8 messages. By the new reject row: the reason's place not set to 0.
 
 ## 9. The standing questions of docs/design/CLAUDE.md
 
-1. **Regime:** not relevant; nothing is timed and no number decides a row.
-2. **Independent control:** relevant. The gate compares with the compiler of the unit's base, which holds the old tests and shares no source with the table. The corpus is counted by the sweep's own floors; the reach of each row is counted from the trace.
-3. **Regeneration:** not relevant; there is no data file.
+1. **Regime:** not relevant; nothing is timed.
+2. **Independent control:** relevant. The gate compares with the compiler of the unit's base, which shares no source with the table. The sweep's floors count the corpus; the trace counts each row's reach.
+3. **Regeneration:** not relevant; no data file.
