@@ -4888,7 +4888,8 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
  * the states' arrays (the states go with their table), not the finish's
  * origins, the facts' view list, the segment tables or the code-point sets of
  * its contexts. The counts that are plain numbers stay. Every member of `Dfa`
- * that points into the arena is listed here; a new one joins it. */
+ * that points into the arena is listed here, but for `seedcol`, which the
+ * caller empties with the state view; a new one joins this list. */
 static void dfa_forget_released(Dfa *d)
 {
     free(d->st);
