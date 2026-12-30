@@ -4245,3 +4245,7 @@ Branch lane/memfn-r62 @ 794c3c778. The landing commit is b619eaff5 (program-only
   - F16 (match_api §6¶17 still says abi 120);
   - the D240 addendum 2 clause in docs/summary/search_kit.md (main writes it);
   - S3912's gcc-16 set-but-unused warning (a plant-class item, not a break).
+
+## ack: R-67 (the window search's byte loop as one loop for gcc; D249) — 2026-12-30
+- **Taken FIRST, ahead of U3's landing.** Lane r67design (opus) writes docs/design/memfn/walk_loop.md rev 1 on lane/memfn-r67, cut from origin/main 129b49c1d. Critic r425 follows, then the code unit with critic r426. Sabotage ids are S5990-S5999.
+- **U3** (lane/memfn-r64u3): r424's fixes go on, but its timing rule stays DRAFT and nothing timed is queued until R-67's text is settled. U3 re-bases on main after R-67.
