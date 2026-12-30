@@ -97,7 +97,11 @@ the choice over alternatives), `table=wfE` (Table E, the frame), `table=wfn`
 (the FUNCTION SLOT, R-64 U2, docs/design/memfn/walk_vector.md §3.4.3: one
 selection per E-find site, after its search row is chosen; its one row
 `walk-fn` holds where that row is a WALK, B-walk-table or B-walk, and is
-DENIED under `walk-vector`) and, where
+DENIED under `walk-vector`), `table=wfl` (the LOOP SLOT, R-67 U1,
+docs/design/memfn/walk_loop.md §3: one selection per E-find site whose
+function slot holds, walked after it; its one row `walk-loop` holds where the
+search row is B-walk with 1 to 4 compares, the plain resume, a core offset >= 0
+and the stop at d >= 0, and is DENIED under `walk-loop`) and, where
 Table E chose E-find (D172 S3), the finder's own `table=fd` walk for the stop
 (fd_find, T-FIND: D-hors first, the resume included; until span_pick 1e a
 `table=wfD` walk, Table D, came first, its D-hors now `fd`'s row and its

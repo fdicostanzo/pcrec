@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# S5992 -- R-67 unit U1 (docs/design/memfn/walk_loop.md rev 2 §9): the gcc arm's limit one byte too far (`L + 1`): the last candidate reads its stop one past N. Detectors: wrap_shape_check.py --form walk-loop (suite simdfloor; THE RED LINE `RX_MF1_WL: the gcc arm is not the design's literal`); outside mech, the census's guard-page answer leg (r67_census.py --plants p92: the `end` mode faults or moves at every compared row, r425 LOOP-1); `make test` only by heap luck.
+# (Lane r67u1, 2026-12-30; id from main, walk_loop.md rev 2 §9's table.)
+SAB_ID='S5992-walk-loop-limit-past-the-end'
+SAB_FILE='memfn/src/window_find.c'
+SAB_SUITES='simdfloor'
+SAB_DESC='the one loop'"'"'s limit lies one byte past the subject, so its last candidate reads past N'
+SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5992. docs/dev/lanes/r67u1_report.md carries the lane run.'
+SAB_REACH='if "$PCREC" --features all -p rx --no-captures -o - --pattern "\\d{8}" | grep -q "\*rx_mf1_l = rx_mf1_s + (rx_mf1_n > 7 ? rx_mf1_n - 7 : 0); for"; then echo WL-LIMIT; else echo NO-WL-LIMIT; fi'
+SAB_REACH_EXPECT='WL-LIMIT'
+SAB_EXPECT=DETECTED
+SAB_COUNT=1
+SAB_BEFORE='    kb_printf(&g, "{ const unsigned char *%s = %s + %s, *%s = %s; ", rc->P, rc->S, rc->C, rc->L, lim.p);'
+SAB_AFTER='    kb_printf(&g, "{ const unsigned char *%s = %s + %s, *%s = %s + 1; ", rc->P, rc->S, rc->C, rc->L, lim.p);   /* SABOTAGE S5992 */'

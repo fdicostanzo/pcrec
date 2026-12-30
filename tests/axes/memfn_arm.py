@@ -281,6 +281,19 @@ MEMFN_CLASS = {
     **{("walk-vector", ly): ("DIFFER",
         {("byte", "c-default"): 411, ("byte", "c-vm"): 0, ("utf8", "c-default"): 122, ("utf8", "c-vm"): 0},
         [(e, "c-default", w) for e in ("byte", "utf8") for w in (b"\\d{8}", b"\\w")]) for ly in ("default", "simd")},
+    # walk-loop (R-67 U1, lane r67u1; walk_loop.md rev 2.1 §2, §3; memfn/src/options.def; tuning.md §2.66):
+    # the loop macro beside the walk macro, at walks of 1 to 4 compares; the deny writes the search loop
+    # inline again (the build before's text), at both layers (a scalar row, no level), so DIFFER at both,
+    # never ASSERT_ZERO; 0 on c-vm (a window search is a default-engine route, walk-vector's 0 there).
+    # Floors AT the measure of tests/memfn/wrap_shape_check.py --form walk-loop --every 1 (the lane's tip,
+    # gcc-16, 6803 byte / 6877 utf8 compiled corpus patterns: 214 / 104 movers, each in the declared
+    # shape), the same default-vs-deny count on the default engine that gave walk-vector's 411 / 122 in
+    # both tools; NOT yet a `--measure` run of this file (the lane ran no local axes batch: the cloud
+    # axes run is the first, and a figure it reads otherwise is a re-pin with its reason). Witnesses
+    # `\d{8}` (two compares) and `(?:[.!?])` (the bit test) byte and utf8 on c-default.
+    **{("walk-loop", ly): ("DIFFER",
+        {("byte", "c-default"): 214, ("byte", "c-vm"): 0, ("utf8", "c-default"): 104, ("utf8", "c-vm"): 0},
+        [(e, "c-default", w) for e in ("byte", "utf8") for w in (b"\\d{8}", b"(?:[.!?])")]) for ly in ("default", "simd")},
     # span-vector-q16 (R-48 unit N2; its design note §5): the vector span's second
     # family's 16-byte LEVEL deny, layer SIMD. ASSERT_ZERO at BOTH layers on EVERY host: inert at
     # SIMD-off, and the sweep's SIMD layer is memfn_top_target on every host (the second family

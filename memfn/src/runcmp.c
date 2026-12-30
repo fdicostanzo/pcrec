@@ -116,7 +116,7 @@ static const rc_row rows[] = {
         "unmasked" },
       RC_P_MASKED_WORDS, RC_F_WORDS, &rc_ct_words },
     { { "overlap", MF_D_RUN_OVERLAP,
-        "per exact literal-run compare of length 3, 5-7 or 9-15 (where gcc's "
+        "per exact literal-run compare of length 3, 5-7 or 9-15 (where a "
         "constant memcmp decomposes into 2-4 non-overlapping pieces): two "
         "overlapping natural-width words, the last at offset L - W, each loaded "
         "by memcpy and compared against the same load of a string literal, "
@@ -127,8 +127,8 @@ static const rc_row rows[] = {
         "joined by &&" },
       RC_P_MASKED, RC_F_BYTES, &rc_ct_bytes },
     { { "memcmp", 0,
-        "per exact compare (fallback): one constant-length !memcmp, which gcc "
-        "lowers to one load at L in {1, 2, 4, 8} and to a vector compare at "
+        "per exact compare (fallback): one constant-length !memcmp, which a "
+        "compiler lowers to one load at L in {1, 2, 4, 8} and to a vector compare at "
         "L >= 16" },
       RC_P_EXACT, RC_F_MEMCMP, &rc_ct_memcmp },
 };

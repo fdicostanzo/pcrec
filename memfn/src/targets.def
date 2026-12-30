@@ -86,10 +86,10 @@ MF_FAMILY(MF_FAM_AARCH64, "arm64", "armv8-a",
 MF_TARGET(MF_TGT_GENERIC,   "generic",   MF_NO_FAMILY,                 MF_NO_NEEDS, "",
           "portable: no CPU-specific code, builds for any machine")
 MF_TARGET(MF_TGT_X86_64,    "x86-64",    MF_FAMILY_OF(MF_FAM_X86_64),  MF_NEEDS("sse2"), "fxsr,mmx,sse,sse2",
-          "the x86-64 baseline, SSE2 (gcc -march=x86-64)")
+          "the x86-64 baseline, SSE2 (-march=x86-64)")
 MF_TARGET(MF_TGT_X86_64_V3, "x86-64-v3", MF_FAMILY_OF(MF_FAM_X86_64),
           MF_NEEDS("avx2,bmi,bmi2,cx16,f16c,fma,lzcnt,movbe,popcnt,sahf,sse4.1,sse4.2,ssse3,xsave"),
           "avx,avx2,bmi,bmi2,cx16,f16c,fma,fxsr,lzcnt,mmx,movbe,popcnt,sahf,sse,sse2,sse3,sse4.1,sse4.2,ssse3,xsave",
-          "x86-64 plus AVX2, BMI1/2, FMA, LZCNT, MOVBE and more (gcc -march=x86-64-v3)")
+          "x86-64 plus AVX2, BMI1/2, FMA, LZCNT, MOVBE and more (-march=x86-64-v3)")
 MF_TARGET(MF_TGT_ARMV8_A,   "armv8-a",   MF_FAMILY_OF(MF_FAM_AARCH64), MF_NO_NEEDS, "neon",
-          "the Armv8-A baseline with NEON (gcc -march=armv8-a)")
+          "the Armv8-A baseline with NEON (-march=armv8-a)")

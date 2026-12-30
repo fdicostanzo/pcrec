@@ -1,6 +1,7 @@
 # The window search's loop as ONE loop for gcc, both forms in the text, chosen by `#if` (R-67)
 
-**Status: PROPOSED rev 2** (lane r67rev2, 2026-12-30, off main a8c7020f0; rev 1 by lane r67design off 129b49c1d). Design
+**Status: PROPOSED rev 2.1** (rev 2.1: §2.5's candidacy and its negated count, R-9/RECHECK-1/RECHECK-3, by the build
+lane r67u1, 2026-12-30; rev 2 by lane r67rev2, 2026-12-30, off main a8c7020f0; rev 1 by lane r67design off 129b49c1d). Design
 only; the code is a later unit. Go: D249 (`byte-loop-gcc: yes`, the owner's build go). Request: R-67
 (`memfn/docs/requests.md`, binding) and main's answers to rev 1's questions (same file, "R-67: main's answers"). Review:
 r425 (one critic, `docs/dev/reviews/2026-12-30-r425-memfn-walkloop-design.md` on lane/memfn-r64), ruled REVISE.
@@ -181,10 +182,17 @@ so the fold has nothing to fold:
     if (__builtin_expect(!(((MASK >> ((unsigned)(B - LO) & 63u)) & ((unsigned)(B - LO) <= SPANu))), 1)) continue;
 
 B the stop byte (`*P` or `P[d]`), LO the least member, SPAN the largest member minus LO (<= 63), MASK bit i set iff
-LO + i is a member; where the members span more than 64 values but the non-members do not (one-sided compares, 3 of 91:
-`c0029`, `c0034`, `c0156`), the same test over the non-members, negated. **A bit-test candidate** is a walk whose written
-compares are 3 or more (`kit_set_cmps`) and whose compared constants lie in one 64-value span (max - min <= 63): the
-plan's set decides it, never the text. The `#else` arm is unchanged (today's chain, through WV).
+LO + i is a member; where the members span more than 64 values but the non-members do not (one-sided compares, 7 of 91:
+`c0029`, `c0034`, `c0156`, `c0157`, `c0264`, `c0309`, `c0347`; rev 2 said 3, RECHECK-3), the same test over the
+non-members, negated. **A bit-test candidate** (REV 2.1, 2026-12-30, R-9 from the re-check's RECHECK-1) is a walk whose
+written compares are 3 or more (`kit_set_cmps`) and whose MEMBERS, or else whose NON-MEMBERS, lie in one 64-value span
+(max - min <= 63): the plan's set decides it, never the text. Rev 2 said "whose compared constants lie in one span",
+which is WRONG: a set mixing one-sided and equality compares passes it and fails this (`[\xbe\xc3\xc8-\xff]` compares
+190, 195, 200, but its members span 190..255 and its non-members 0..199; a writer of rev 2's words wraps `& 63u` and
+misses byte 255, a wrong answer). The population result is unchanged (91 candidates, the same 91; the build lane's
+census, r67u1). Such a set is a compare chain, and three of them are pinned answer tests
+(`tests/memfn/walkloop_mixed.rxt`: `[\xbe\xc3\xc8-\xff]`, `[\x00-(<F]`, `(?i)[\x00-(<f]`, with subjects at bytes 0
+and 255). The `#else` arm is unchanged (today's chain, through WV).
 
 | the kit's bit test at the 91 candidates (`fold0bit/`, `foldv/`) | flagged | hot loop, static instructions (median) |
 |---|---|---|

@@ -177,10 +177,10 @@ MF_OPT("walk-vector", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
  * form). CALLER-FACING (main, R-2; D195: the loop can be slower on some
  * input), named by what the caller sees (D174), with no flags-word bit. */
 MF_OPT("walk-loop", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
-       "the window search's byte walk and its window test run as one loop where the walk tests "
-       "one to four compares, when the C compiler is gcc (other compilers keep the two-step loop, "
-       "which is in the same text); denied, the artifact's text is the build before's, byte for "
-       "byte")
+       "the window search's byte walk and its window test are also written as one loop, where the "
+       "walk tests one to four compares, and the compiler that builds the artifact picks the form "
+       "in its own text (the same answers either way; on some input the one loop is slower); "
+       "denied, the artifact's text is the build before's, byte for byte")
 /* R-38 Part D (part_d.md rev 4 §5.1 D2 [r1pd F6]; D174 name): the run
  * reply's verified extent may hold positions of three or more members, each
  * tested against its full set. Denied, EVERY stretch mode is clipped to the

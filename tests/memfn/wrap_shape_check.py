@@ -417,7 +417,7 @@ def wl_gcc_arm(wv_body, w):
         return None, "the walk's stop test is not a compare chain over its byte"
     pb = f"{H}p[{d}]" if d else f"*{H}p"
     stop = test.replace(byte, pb.encode()).decode()
-    if n >= 3 and ks and max(ks) - min(ks) <= 63:
+    if n >= 3:   # R-9 (RECHECK-1): the MEMBERS or the NON-MEMBERS in 64 values, never the constants
         for neg, side in ((0, mem), (1, [x for x in range(256) if x not in mem])):
             if side and max(side) - min(side) <= 63:
                 lo = min(side)
@@ -509,7 +509,8 @@ FLOORS = {("walk-vector", "byte"): 411, ("walk-vector", "utf8"): 122,
           # walk-loop: MEASURED by lane r67u1 on its tip build (gcc-16; the
           # corpus of a8c7020f0): the movers of the loop slot at the default
           # layer, every one in the declared shape. A move is a re-pin with its reason.
-          ("walk-loop", "byte"): None, ("walk-loop", "utf8"): None}
+          # (--every 1, 6803 byte / 6877 utf8 compiled patterns, 2026-12-30):
+          ("walk-loop", "byte"): 214, ("walk-loop", "utf8"): 104}
 ENCS = {"byte": [], "utf8": ["-e", "utf8"]}
 # THE WITNESSES, each compiled at every --list-cpu-targets target row: the
 # pattern, its flags, and a substring its body's statement must hold (the
@@ -524,7 +525,16 @@ WITNESSES = {"walk-vector": [
     ("[a-z]{2}[A-Z]", ["--no-captures"], "rx_mf1_p[2] >= 65", "the chain, d = 2"),
     ("(?:[.!?])", ["--no-captures"], "(0x40002001ull >> ", "the bit test (n0569's set)"),
     ("[^ac]", ["--no-captures"], "!((0x5ull >> ", "the bit test over the non-members, negated"),
+    # R-9 (RECHECK-1): constants within 64 values, members and non-members not: the chain, never a wrapped mask
+    ("[\\xbe\\xc3\\xc8-\\xff]", ["--no-captures"], "!((*rx_mf1_p == 190 || *rx_mf1_p == 195 || *rx_mf1_p >= 200))",
+     "a mixed set: the chain (tests/memfn/walkloop_mixed.rxt pins its answers)"),
 ]}
+
+# walk-loop's NULLS (pattern, what): today's text where the loop slot must not hold.
+NULL_WITNESSES = [
+    ("[jkxzq][a-z]", "five compares, outside the band 1 to 4"),
+    ("[A-Za-z0-9]", "six compares: byte-table's table walk (R-4: table walks keep today's text)"),
+]
 
 
 def targets(pcrec, timeout):
@@ -626,11 +636,33 @@ def main():
                 fails += [f"[wrap-shape-witness] {pat} at {t} ({what}): {pr}" for pr in probs]
             else:
                 passed += 1
+    # THE NULL WITNESSES (walk-loop only, R-67's nulls, walk_loop.md §3): a walk
+    # outside the band (five compares) and a table walk keep today's text:
+    # each compiles, holds a walk macro, no loop macro, and equals its deny's
+    # artifact byte for byte, at every target. A sample run (--every K) then
+    # still sees a band that grew (S5995) or a table walk taken in.
+    for t in (tg if args.form == "walk-loop" else []):
+        for pat, what in NULL_WITNESSES:
+            wcells += 1
+            flags = ["--no-captures", "-fmemfn-simd=" + t]
+            wok, wtxt, dok, dtxt = compile_pair(es, args.pcrec, args.form, pat.encode(), flags, args.timeout)
+            probs = []
+            if not (wok and dok):
+                probs.append(f"does not compile (default {wok}, deny {dok})")
+            elif b"_WV(" not in wtxt:
+                probs.append("holds no walk macro (the null no longer walks)")
+            elif b"_WL(" in wtxt or wtxt != dtxt:
+                probs.append("a loop macro, or a text other than the deny's, at a null of the band")
+            if probs:
+                fails += [f"[wrap-shape-null] {pat} at {t} ({what}): {pr}" for pr in probs]
+            else:
+                passed += 1
     # the witness cells ran, all of them (r411 CHECKERS-2): an emptied or cut
     # WITNESSES list must not read as a clean pass. The literal 4 is the
     # list's size at U2 (kept at U2'), written by hand.
-    print(f"wrap shape witnesses: {wcells} cells ({len(wits)} witnesses x {len(tg)} targets)")
-    if len(wits) < 4 or wcells != len(wits) * len(tg):
+    nulls = len(NULL_WITNESSES) if args.form == "walk-loop" else 0
+    print(f"wrap shape witnesses: {wcells} cells ({len(wits)} witnesses + {nulls} nulls x {len(tg)} targets)")
+    if len(wits) < 4 or wcells != (len(wits) + nulls) * len(tg):
         fails.append(f"[wrap-shape-witness-count] {wcells} witness cells ran, "
                      f"{len(wits)} witnesses (at least 4) x {len(tg)} targets expected")
     for f in fails[:40]:
