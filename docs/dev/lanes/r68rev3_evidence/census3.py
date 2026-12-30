@@ -82,7 +82,8 @@ def cost(p, extra, tag):
         c = os.path.join(d, '%s_%s.c' % (tag, f))
         subprocess.run([PCREC, '-p', 'rx', '--features', 'all', *extra, *more, '-o', c, '--pattern', p], check=True,
                        capture_output=True, timeout=120)
-        kinds[f] = row_kind(open(c, encoding='latin-1').read())
+        txt = open(c, encoding='latin-1').read()
+        kinds[f] = row_kind(txt); kinds[f + '_bytes'] = len(txt)
         for name, cc, cx, arch in CELLS:
             o = c[:-2] + '_' + name + '.o'
             r = subprocess.run([cc, '-O2', '-c', '-w', *cx, '-o', o, c], capture_output=True)
@@ -121,7 +122,7 @@ def main():
     with ThreadPoolExecutor(THREADS) as tp:
         costs = dict(zip(need, tp.map(lambda kv: cost(kv[2], kv[3], 's%03d_%s' % (sorted(need).index((kv[0], kv[1])), kv[0])),
                                       [need[q] for q in need])))
-    mh = ['arm', 'pattern', 'k', 'E_fail_default', 'E_fail_least', 'W_row'] + \
+    mh = ['arm', 'pattern', 'k', 'E_fail_default', 'E_fail_least', 'W_row', 'bytes_H', 'bytes_W'] + \
          ['%s_%s' % (c[0], f) for c in CELLS for f in ('H', 'W')] + \
          ['adv_%s' % x for x in T] + ['%s_wins_by_count' % c[0] for c in CELLS]
     rep = []
@@ -129,7 +130,8 @@ def main():
     def row_of(x):
         arm, pat, p, extra, s, f, rp, k = x
         cs, kinds = costs[(arm, pat)]
-        r = [arm, pat, k, '%.3f' % f['default']['e_fail'], '%.3f' % min(f[a]['e_fail'] for a in esh.ANALYSES), kinds['W']]
+        r = [arm, pat, k, '%.3f' % f['default']['e_fail'], '%.3f' % min(f[a]['e_fail'] for a in esh.ANALYSES), kinds['W'],
+             kinds['H_bytes'], kinds['W_bytes']]
         wins = []
         for c in CELLS:
             h, w = cs[c[0]].get('H'), cs[c[0]].get('W')

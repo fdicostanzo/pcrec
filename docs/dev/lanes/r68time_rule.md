@@ -81,7 +81,7 @@ committed; COORD-R2), all `--no-captures`, ordered by sha256 of the pattern insi
 ## The fixed point (printed, and a check of the rig)
 
 `\b(\w\w)\b` (seen: it is in no band and in no mark) is timed in every leg with groups on the DFA
-(`--harness=vm-free-search`, main's reading) and without groups, H against W, on every text. Main's reading on the x86
+(the harness build, `build/pcrec-harness --harness=vm-free-search`, main's reading) and without groups, H against W, on every text. Main's reading on the x86
 box, gcc 15.2 -O2, 4 KB without a match: today 5,506 cycles, the jump (H) 20,517, today's table loop (W) 4,130 (R-3), a
 W/H of 0.20. **In the x86 gcc -O2 leg, a fixed point W/H on `none` (groups on) over 0.40 makes that leg VOID**: the rig
 does not reproduce main's reading, and no line is read from it. Every other leg prints it beside its verdict.
