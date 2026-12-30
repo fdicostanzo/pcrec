@@ -1,0 +1,64 @@
+byte (x[ab]*a[ab]{15}y|z[ab]*a[ab][ab][ab][ab][ab][ab][ab][ab][ab][ab][ab]w|v[cd]*c[cd][cd][cd][cd][cd][cd][cd][cd][cd][cd][cd]w|u[ef]*e[ef][ef][ef][ef][ef][ef][ef][ef][ef][ef][ef]w|mnop0123456789ABCDEF)+q
+   today        REFUSED pattern too large: 1673986 bytes of emitted C source (limit 1000000, ~277 KB .o)
+   fixed        54471 bytes, size-cap-retry, prefilter none
+   --engine=vm  54392 bytes, forced, prefilter none
+byte (?:x[ab]*a[ab]{15}y|z[ab]*a[ab][ab][ab][ab][ab][ab][ab][ab][ab][ab][ab]w|v[cd]*c[cd][cd][cd][cd][cd][cd][cd][cd][cd][cd][cd]w|u[ef]*e[ef][ef][ef][ef][ef][ef][ef][ef][ef][ef][ef]w|mnop0123456789ABCDEF)+q
+   today        REFUSED pattern too large: 1673494 bytes of emitted C source (limit 1000000, ~277 KB .o)
+   fixed        53981 bytes, size-cap-retry, prefilter none
+   --engine=vm  53826 bytes, forced, prefilter none
+utf8 (\p{L}{1,80})\p{P}? (\p{Lu}\p{L}{1,80})
+   today        REFUSED pattern too large: 1332259 bytes of emitted C source (limit 1000000, ~221 KB .o)
+   fixed        60588 bytes, size-cap-retry, prefilter none
+   --engine=vm  60509 bytes, forced, prefilter none
+utf8 \p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}
+   today        REFUSED pattern too large: 1275810 bytes of emitted C source (limit 1000000, ~211 KB .o)
+   fixed        57043 bytes, size-cap-retry, prefilter none
+   --engine=vm  56878 bytes, forced, prefilter none
+utf8 (\p{L}{1,64})\p{N}{1,64}@(\p{L}{1,64})
+   today        REFUSED pattern too large: 1170832 bytes of emitted C source (limit 1000000, ~194 KB .o)
+   fixed        63823 bytes, size-cap-retry, prefilter none
+   --engine=vm  63744 bytes, forced, prefilter none
+utf8 (\p{L}{1,160}) \p{Lu}
+   today        485094 bytes, size-cap-retry, prefilter hybrid
+   fixed        52695 bytes, size-cap-retry, prefilter none
+   --engine=vm  52616 bytes, forced, prefilter none
+utf8 \b\p{L}{1,160}\b\p{P}
+   today        678596 bytes, size-cap-retry, prefilter hybrid
+   fixed        51899 bytes, size-cap-retry, prefilter none
+   --engine=vm  51734 bytes, forced, prefilter none
+utf8 (?:\p{L}{1,50} ){3}
+   today        521529 bytes, size-cap-retry, prefilter hybrid
+   fixed        56782 bytes, size-cap-retry, prefilter none
+   --engine=vm  56617 bytes, forced, prefilter none
+utf8 (?:\p{L}{1,80} ){2}\p{Lu}
+   today        684890 bytes, size-cap-retry, prefilter hybrid
+   fixed        57701 bytes, size-cap-retry, prefilter none
+   --engine=vm  57536 bytes, forced, prefilter none
+(\p{L}{1,160}) \p{Lu}
+   today  prose        1,559,726 instructions, 585 matches, last answer 0
+   today  digits         495,575 instructions, 0 matches, last answer 0
+   today  lower        1,095,572 instructions, 0 matches, last answer 0
+   fixed  prose       18,653,510 instructions, 585 matches, last answer 0
+   fixed  digits         495,513 instructions, 0 matches, last answer 0
+   fixed  lower       21,649,047 instructions, 0 matches, last answer 0
+\b\p{L}{1,160}\b\p{P}
+   today  prose        2,551,684 instructions, 1894 matches, last answer 0
+   today  digits       1,226,240 instructions, 0 matches, last answer 0
+   today  lower        1,163,970 instructions, 0 matches, last answer 0
+   fixed  prose       10,457,247 instructions, 1894 matches, last answer 0
+   fixed  digits         494,831 instructions, 0 matches, last answer 0
+   fixed  lower       12,825,195 instructions, 0 matches, last answer 0
+(?:\p{L}{1,50} ){3}
+   today  prose       18,544,064 instructions, 1075 matches, last answer 0
+   today  digits         495,577 instructions, 0 matches, last answer 0
+   today  lower    2,474,997,584 instructions, 2578 matches, last answer 0
+   fixed  prose       16,701,808 instructions, 1075 matches, last answer 0
+   fixed  digits         495,513 instructions, 0 matches, last answer 0
+   fixed  lower        3,489,009 instructions, 2578 matches, last answer 0
+(?:\p{L}{1,80} ){2}\p{Lu}
+   today  prose       11,058,994 instructions, 369 matches, last answer 0
+   today  digits         495,567 instructions, 0 matches, last answer 0
+   today  lower        1,095,564 instructions, 0 matches, last answer 0
+   fixed  prose       26,028,361 instructions, 369 matches, last answer 0
+   fixed  digits         495,504 instructions, 0 matches, last answer 0
+   fixed  lower       38,450,284 instructions, 0 matches, last answer 0

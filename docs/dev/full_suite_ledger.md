@@ -670,3 +670,4 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-29 merge cf579b32d lane/tagt2fix major — step T2 of the moving groups on the DFA, `--engine=dfa` only; 0 movers without the flag. Cloud at ec1b7d206: test, recidentity, ubsan, asan (shard 1 on its second try, the first machine was lost), axes (`--engine=dfa` over the corpus in shard 1) GREEN; mechrows (40) GREEN at db002b900, which differs in tests/ only.
 - 2026-12-29 merge lane/shown7 minor — tests only: the 38 patterns shown to the owner on 12-29 (964 cases).
 - 2026-12-29 merge lane/shown7pins none — the corpus counts, the forced-VM start-set list and the D3 census moved by lane/shown7 (CI red at 4dc2c14df on them alone).
+- 2026-12-29 merge 43146529c lane/memfn-r64u2p major — the kit's byte loop is a named macro in every artifact that has it (R-64 U2', D240 add. 1): text moves, machine code does not (censuses on gcc 15.2, gcc 16, clang). Cloud test green at fa940c740.

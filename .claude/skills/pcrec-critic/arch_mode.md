@@ -37,6 +37,7 @@ Runs after the requirements are stable and BEFORE the design step; the design ro
 - **AGG-7** "A contains B, so no choice is left" is a premise: probe it with B placed away from the shared edge.
 - **AGG-8** For each table row whose population the feature widens, list the rows it now outranks and probe one witness of each (r325 W1: a row placed first because it was alone on its population). For each SLOT inside an outranked row, list also what it skips (r327 X2).
 - **AGG-9** A ladder row that must undo an earlier row's effect is traced against every value that survives an attempt: setting a key is enough only if all of them can be unset (r327 X3).
+- **AGG-10** The growth test (architecture.md, rule "A new way of doing a job adds rows and one module"): take the next way named by the plan (a new engine form, writer or search), list every file and test it would have to edit under the note's shape, and report each edit outside the question's one home and the new module (r419).
 
 ## Lens: site-map completeness
 

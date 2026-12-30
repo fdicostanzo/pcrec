@@ -316,6 +316,10 @@ typedef struct {
 struct mf_art {
     mf_arena   *a;
     const char *prefix;         /* pcrec's D143 placeholder                   */
+    const char *up;             /* `prefix` uppercased, byte by byte, ONCE at
+                                   mf_art_begin (D143: `\x01q` -> `\x01Q`, which
+                                   pcrec renders as its prefix uppercased): the
+                                   walk macro's name, walk_vector.md §0.1     */
     /* unit U2 (R-37): the art's stated target (mf_art_target; NULL: unstated,
        and the first define is refused) and the levels it admits (bit LV_*) */
     const mf_target *target;
@@ -1599,6 +1603,10 @@ const char *wf_plan_bren(const struct wf_plan *plan);
  * MF_TRACE's FDROUTE `frame=`. */
 #define wf_plan_frame   MF_NS(wf_plan_frame)
 const char *wf_plan_frame(const struct wf_plan *plan);
+/* The function slot's row wrapping E-find's find (walk-fn), or NULL (no
+ * row, or the floor): MF_TRACE's FDROUTE `fn=` (walk_vector.md §3.4.3). */
+#define wf_plan_fn      MF_NS(wf_plan_fn)
+const char *wf_plan_fn(const struct wf_plan *plan);
 int  wf_plan_reads_table(const struct wf_plan *plan);
 
 

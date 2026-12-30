@@ -677,6 +677,9 @@ search on the match alone is x1.14 at -2 to 0 and x1.29 at +1 and +2 (7 worse in
 built with the harness lever that forces the split on (4.5), or, equal by U4d-iv's gate, the switched default. TWIN: the same tree and pattern without it (there the default is off, and U4d-iii's identity
 gate has shown OFF is today's artifact but for the stamp). TWIN again as a third arm, in the same window (the null). All at
 `--features all`, pinned tier, the dev box, quiet. One variable.
+AMENDED before any data (main, 2026-12-29, lane capnight, R-1 and R-3): the rule runs on that lane's own programs, 16 code layouts each as the trials, in
+place of the bench's pinned tier, because a one-build ratio cannot be told from code placement; every number of the rule stays. A cell whose run
+decides nothing (row 0) and whose re-run reads SLOWER gets one confirming run more, as `rule3.py` models it. `docs/dev/lanes/capnight_report.md`.
 
 **Classes, each judged by itself** (r354 F3: an average over all hid a class that loses). A class is the split's own search
 form, `RX_DFA_SCAN`, because that is what replaces today's search:

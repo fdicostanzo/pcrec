@@ -1,0 +1,11 @@
+strict rc=0 40s
+codegen rc=2 761s
+registry rc=0 131s
+rxtsrc rc=2 150s
+decider rc=0 5s
+wrap rc=0 101s
+planlint rc=0 3s
+spechist rc=0 18s
+ALLDONE
+codegen FAIL lines: 37, every one in r64u2p's tip set (normalized as its cmpfail.py), 0 new; [walk-cap-edge] and [facts-decisions] PASS
+rxtsource FAIL lines: 2 (C3 verify_rxt, K255 /var/tmp), the same 2 as base 1c85db268 (r64u2p cmpfail.out)

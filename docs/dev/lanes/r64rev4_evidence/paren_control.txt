@@ -1,0 +1,22 @@
+p01	tokens DIFF	gcc-16 -O2 code eq
+p02	tokens DIFF	gcc-16 -O2 code eq
+p03	tokens DIFF	gcc-16 -O2 code eq
+p04	tokens DIFF	gcc-16 -O2 code eq
+p05	tokens DIFF	gcc-16 -O2 code eq
+p06	tokens DIFF	gcc-16 -O2 code eq
+p07	tokens DIFF	gcc-16 -O2 code eq
+p08	tokens DIFF	gcc-16 -O2 code eq
+p09	tokens DIFF	gcc-16 -O2 code eq
+p10	tokens DIFF	gcc-16 -O2 code eq
+p11	tokens DIFF	gcc-16 -O2 code eq
+p12	tokens DIFF	gcc-16 -O2 code eq
+p13	tokens DIFF	gcc-16 -O2 code eq
+p14	tokens DIFF	gcc-16 -O2 code eq
+p15	tokens DIFF	gcc-16 -O2 code eq
+p16	tokens DIFF	gcc-16 -O2 code eq
+p17	tokens DIFF	gcc-16 -O2 code eq
+p18	tokens DIFF	gcc-16 -O2 code eq
+p19	tokens DIFF	gcc-16 -O2 code eq
+p20	tokens DIFF	gcc-16 -O2 code eq
+p21	tokens DIFF	gcc-16 -O2 code eq
+TOTAL 21: tokens differ 21, machine code equal 21

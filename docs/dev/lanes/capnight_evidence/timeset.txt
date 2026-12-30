@@ -1,0 +1,33 @@
+guards by the counts (> 1.044 in S, N or F): 25
+    byte cover S 0.07 N 0.06 F 1.30 (b|c)
+    byte cover S 1.15 N 0.87 F 1.13 (?m)(a\\n^)
+    byte attempt S 1.12 N 0.66 F 1.14 ^(a)\\10$
+    byte attempt S 1.17 N 0.66 F 1.14 ^(a)\\18$
+    byte attempt S 1.12 N 0.66 F 1.14 ^(a)[\\1]$
+    byte cover S 1.15 N 0.92 F 1.13 (a)\\10
+    byte cover S 1.08 N 0.92 F 1.06 (a)\\18
+    byte cover S 0.07 N 0.06 F 1.18 (?i)(q)r
+    byte cover S 1.48 N 1.49 F 0.37 ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]
+    byte cover S 1.65 N 1.66 F 0.35 ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ]
+    byte cover S 1.16 N 1.16 F 0.43 ([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x39\\x3b\\x3d\\x3f\\x
+    byte cover S 1.15 N 1.16 F 0.38 ([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x39\\x3b\\x3d\\x3f\\x
+    utf8 unanchored S 0.88 N 0.99 F 1.10 (.{3})cat
+    byte cover S 1.14 N 0.88 F 1.11 (?<=x)(a|b)(?1)
+    byte cover S 1.66 N 1.66 F 0.52 ([^a-z ])
+    byte cover S 0.07 N 0.06 F 1.31 ([+-])\\d
+    byte cover S 1.82 N 1.83 F 0.34 ([aeiou])[bcdfg][hjklm]...
+    byte cover S 1.14 N 1.14 F 0.38 ([[:upper:]]{2})\\b
+    byte cover S 1.33 N 1.33 F 0.48 ([.!?])\\s
+    byte landmark-walk S 1.33 N 1.33 F 0.73 (\\p{Lowercase}+)\\p{Uppercase}
+    byte cover S 1.42 N 1.42 F 0.33 \\b(\\d{4})\\b
+    utf8 cover S 0.86 N 0.98 F 1.05 (a)\\400
+    utf8 unanchored S 0.89 N 0.99 F 1.10 x([\\x{800}-\\x{ffff}])y
+    utf8 unanchored S 0.89 N 0.99 F 1.10 x([\\x{10000}-\\x{10ffff}])y
+    utf8 cover S 0.83 N 0.97 F 1.06 x([\\x{e0}-\\x{ff}])y
+class           all byte  regime: class mean / set mean, for sets of 12, 16, 20
+attempt          93   90  S 0.45/0.43,0.44,0.35  N 0.58/0.59,0.56,0.57  F 0.60/0.57,0.58,0.58  H 0.98/0.97,0.97,0.97
+cover           182  152  S 0.63/0.78,0.80,0.78  N 0.77/0.92,0.92,0.92  F 0.45/0.44,0.43,0.42  H 0.98/1.00,0.99,0.99
+rev-end          71   64  S 0.53/0.50,0.51,0.51  N 0.71/0.71,0.72,0.72  F 0.66/0.64,0.64,0.65  H 0.98/0.97,0.98,0.98
+unanchored      166  149  S 0.84/0.81,0.81,0.84  N 0.94/0.95,0.95,0.95  F 0.67/0.64,0.65,0.62  H 0.97/0.97,0.97,0.97
+landmark-walk    10    8  S 0.12/0.12,0.12,0.12  N 1.00/1.00,1.00,1.00  F 0.69/0.69,0.69,0.69  H 1.00/1.00,1.00,1.00
+bench             9       S 0.85  N 0.97  F 0.40  H 1.00

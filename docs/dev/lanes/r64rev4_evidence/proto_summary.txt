@@ -1,0 +1,10 @@
+macro_proto.py at base 3a139fb2d (main), build `make CC=gcc-16`; gcc-16 16.2.0 (Homebrew, arm64), Apple clang 21.0.0; objdump = Apple LLVM 21.0.0
+patterns with a walk site: 21  forms: {'cmp': 14, 'tab': 7}  d>0: 5
+PROOF 1 tokens, off == mac (gcc-16 -E -P and clang -E -P): 21 of 21
+        tokens, fn == a1 (the control arm is U2s function form): 21 of 21
+strict, mac.c at gcc-16 -O2 -Wall -Wextra -Wshadow -Werror: 21 of 21
+PROOF 2 gccO2: macro machine code == today 21 of 21; function arm moved 12; function arm agrees with u2time mac_census code_moved on 21 of 21
+PROOF 2 gccO3: macro machine code == today 21 of 21; function arm moved 12; function arm agrees with u2time mac_census code_moved on 21 of 21
+PROOF 2 claO2: macro machine code == today 21 of 21; function arm moved 6; function arm agrees with u2time mac_census code_moved on 21 of 21
+PROOF 2 claO3: macro machine code == today 21 of 21; function arm moved 6; function arm agrees with u2time mac_census code_moved on 21 of 21
+probes p22, p23 (lookbehind, hoped d < 0): no walk site in the artifact (their stop takes another row); no d < 0 walk exists in rev 0s 143 or u2times 606 rows either

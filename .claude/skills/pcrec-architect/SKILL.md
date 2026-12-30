@@ -47,7 +47,7 @@ line, with the count. A paragraph-form note that finds two sites converts itself
 2. REQUIREMENTS: the files and rulings named by the brief, each with the commit you read it at. If the
    requirements are not stable (a design-of-record marked NOT STABLE, open owner questions that change WHAT the
    feature does), say so in the header; the note may still be written, but every site that depends on an open
-   requirement is marked `REQ-OPEN <slug>`. RULINGS CROSSED: plain `grep` decisions.md (`scripts/entry D###` is dormant for decisions) and the plan row bodies for every D-row or ruling citing the feature or its files, and list them on a "Rulings this note crosses" line; then a pass "what of the design-of-record is already built or superseded at `$T`" (`git log --grep` the tags; name the superseded text) [pilot 2026-11-18, friction 1, 2; r50 5a]. A plan STATE tag is not evidence of either.
+   requirement is marked `REQ-OPEN <slug>`. RULINGS CROSSED: plain `grep` decisions.md (`scripts/entry D###` is dormant for decisions) and the plan row bodies for every D-row or ruling citing the feature or its files, and list them on a "Rulings this note crosses" line; then a pass "what of the design-of-record is already built or superseded at `$T`" (`git log --grep` the tags; name the superseded text) [pilot 2026-11-18, friction 1, 2; r50 5a]. A plan STATE tag is not evidence of either. Look for an older ruling in the plan rows the note cites as siblings too, not only in decisions.md (r419 F8: [ENG-DIRECT] held a 2026-08-18 ruling that said the opposite).
 3. The register: `docs/dev/guide/architecture.md`'s ride-along register at `$T` (`git show $T:docs/dev/guide/architecture.md`).
 
 ## 4. Procedure (architect)
@@ -65,7 +65,8 @@ line, with the count. A paragraph-form note that finds two sites converts itself
    - `ROW` a row in an existing declared table (goal 1; a table is its usual technique): name the table and its
      executor;
    - `CHAIN->TABLE` an if/switch chain that becomes a table first (goal 1; rule "Decisions are declared tables"; at about
-     three members, rule "Notice siblings");
+     three members, rule "Notice siblings"); a note that proposes one table for tests found at several places states,
+     for each condition, WHEN it is known and for WHICH machine (r419 F1); the note ends its general form with the growth test: the edits the next planned way would need (architecture.md, rule "A new way of doing a job adds rows and one module");
    - `SHARED` one function or record all sites should go through (goal 1; rule "One question, one primitive, from
      the second caller"): name the question, the existing answer(s) found by grep, and which survives;
    - `NEW-SEAM` a new crossing between stages, parts or the kit (goal 3): writer and readers named, and its kind
@@ -87,7 +88,7 @@ line, with the count. A paragraph-form note that finds two sites converts itself
    CONDITIONAL class "X if the design chooses Y" is allowed [pilot, friction 4]. A `SHARED` site already shared is
    written "SHARED, already satisfied" and needs no remodel or row [pilot, friction 16]. Grep the family by the
    question's SYNONYMS, not only its names [pilot, r50 5b]; every population sentence carries its command C-n
-   [pilot, r50 5c]; "today" numbers come from a binary built at `$T` (say which build) [pilot, friction 13].
+   [pilot, r50 5c]; a measured number is quoted with the arm it was measured against (r419 F9); "today" numbers come from a binary built at `$T` (say which build) [pilot, friction 13].
 3. REGISTER LOOKUP (goal 4; the register's HOW TO USE IT). Grep the register for every file and function in the site map and for
    the feature's plan tag, and re-verify each matched row's WHERE column at `$T`; report drift [pilot, friction 7]. Each matching row: RIDES FIRST, JOINS <abi event in flight>, or NOT CARRIED with the
    reason. A site classified `CHAIN->TABLE`, `SHARED`, `ACCESSOR` or `WIDEN` with no row PROPOSES a row in the register's own

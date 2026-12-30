@@ -156,6 +156,9 @@ THE MANAGER'S way of carrying it (not his words; open to his correction):
   <event>", and the remodel waits for that event (small-step refactoring of a fresh build can be myopic).
 - (e) NOT COVERED: a second permanent mechanism; a deviation with no row; a deviation that is not small. SMALL means
   it touches one site, adds no new reader of another unit's structure, and changes no seam.
+- (f) THE CYCLE. The owner, 2026-12-29: "We cycle between feature/optimization work and reorganization." After a
+  stretch of features the open register rows and noted deviations are read together, and a reorganization stretch is
+  proposed by name; that stretch is the carrying event for the rows it takes, with no speed gain asked of it.
 How this fits rule "Build the general form; no parallel mechanisms or special cases" (Frank 2026-08-23): that rule is
 not softened. A noted deviation is never a second mechanism; where a feature must land beside a mechanism before its
 remodel, the allowance is his own implement-then-replace with an open register row, the same allowance goal 4 cites.
@@ -225,6 +228,22 @@ candidate-row contract. **Source:** Frank 2026-10-06; D124, D151.
 history: tier 5
 BEFORE DESIGN: count the CALL SITES that ask the same question, not only the tables; at about three, the note
 proposes the table.
+
+### A new way of doing a job adds rows and one module (added 2026-12-29)
+When a feature brings a second way of doing a job that had one (a second engine, writer, search or form), its design
+states the QUESTION that now has two answers ("who finishes the match?"), names the ONE place that answers it, and
+says for which machine or entry it is asked and when each condition is known. That place may be one small function: the
+table comes at about three answers (rule "Notice siblings of a decision family"). The test of the shape: the NEXT way
+is a row there and a module of its own, and edits no test elsewhere.
+**Why:** "well organized decision making and modular structure so we can continue to grow without getting bogged down"
+(the owner). A question that is never written down is answered again, a little differently, by each feature that
+meets it; the count is seen only when somebody asks for the whole.
+**The limit of it:** hindsight (the owner: "hindsight 20/20"). Nobody is asked to foresee the third way or to build
+its table early; what costs nothing from the start is to name the question and its one home.
+**Source:** Frank 2026-12-29; D248, D124; review r419.
+history: tier 5
+BEFORE DESIGN: does the feature bring a second or later way of doing an existing job? Write the question, its home, and
+the edits the next way would need; an edit outside the home and the new module is a finding.
 
 ## Under high-level rule 2 (data lives with the code that modifies it; accessors)
 
@@ -545,6 +564,14 @@ HISTORY: the start family had three-plus dispersed members before its fold (A1 1
 because they have no table: 26 two-way "am I on the VM route" tests and about ten engine-identity tests
 (A2 chains 1-2).
 
+### A new way of doing a job adds rows and one module
+HISTORY: "who finishes the match, the DFA or the VM" had one answer while only the VM could fill groups. Groups at fixed
+places, groups that move, `&`, character-stepped sets and the split each added a test; on 2026-12-29 it was six writes
+in two files, and who fills the groups stood in 8 tables and at least 8 hand tests (docs/design/state_code_arch.md).
+Each step had its design and its review, and none was wrong by itself; the owner's question "are criteria [...] in a
+central table?" brought the count. The same week a way back resting on an unwritten premise refused a legal pattern
+(K278). What early naming would have changed: the second answer (2026-12) would have gone to the first one's home.
+
 ### Across the kit boundary, send facts, not methods
 HISTORY: the kit migration (A1 14, 266 commits, deliberate) is the precedent for a declared seam (A2 seam C2).
 
@@ -669,7 +696,7 @@ and, on either kind, "settling until <event>" for a newly built area left to set
 | 49 | NOTED (ARV-14): formhash.c kept in libpcrec with no product caller | Product first, harness minimal | formhash.c | a measured library-size or link cost (main's R-1) | small: one site (file), no reader, no seam | the deviation itself | noted (kit, memfn/docs/arch_review_2026-11.md §6; commit at landing) |
 | 50 | NOTED (ARV-14): k1_ref.c kept in libpcrec with no product caller | Product first, harness minimal | k1_ref.c | the next change to G2's oracle or its linking (proposed) | small: one site (file), no reader, no seam | the deviation itself | noted (kit, memfn/docs/arch_review_2026-11.md §6; commit at landing) |
 | 51 | NOTED (ARV-14): vany.c kept in libpcrec with no product caller | Product first, harness minimal | vany.c | its routing | small: one site (file), no reader, no seam | the deviation itself | noted (kit, memfn/docs/arch_review_2026-11.md §6; commit at landing) |
-| 52 | one "is this edge a pure stay" question | One question, one primitive | emit_dfa.c `stay_set`, `pick_skip_states`, `cand_from_escapes`, `dfa_reseed_exact`, `dfa_s0_reentered`; scanedge.c; known.c (tdfa_arch.md site 12) | CONDITIONAL: the [ENG-TDFA] design admitting an operation-bearing machine to a scan, skip or stay form; else any other change to those readers. RIDE-ALONG (r246 GENFORM-1): at the next unit that touches scanedge.c's self-loop test or kit RM-1's delegation (D211), move `dfa_edge_stays` to an inline beside `pcrec_scan_has` in src/core/internal.h and route scanedge.c's three remaining spellings through it (`nx == s` unbounded self-loop head; `t == p` and `t == s` exclusion guards over `tr[cls]`; find by grep) | M, no-mover (byte identity: today `tr[s][c] == s`) | the inline self-loop tests | open (proposed by docs/design/dfa_engine/tdfa_arch.md rev 3, accepted 2026-12-12) |
+| 52 | one "is this edge a pure stay" question | One question, one primitive | emit_dfa.c `stay_set`, `pick_skip_states`, `cand_from_escapes`, `dfa_reseed_exact`, `dfa_s0_reentered`; the group step's two places (mark_regs.c `STAYS`, emit_finish.c `one_way`); scanedge.c; known.c (tdfa_arch.md site 12) | CONDITIONAL: the [ENG-TDFA] design admitting an operation-bearing machine to a scan, skip or stay form; else any other change to those readers. RIDE-ALONG (r246 GENFORM-1): at the next unit that touches scanedge.c's self-loop test or kit RM-1's delegation (D211), move `dfa_edge_stays` to an inline beside `pcrec_scan_has` in src/core/internal.h and route scanedge.c's three remaining spellings through it (`nx == s` unbounded self-loop head; `t == p` and `t == s` exclusion guards over `tr[cls]`; find by grep) | M, no-mover (byte identity: today `tr[s][c] == s`) | the inline self-loop tests | open (proposed by docs/design/dfa_engine/tdfa_arch.md rev 3, accepted 2026-12-12) |
 | 53 | NOTED (r227 AGG-2): D164 B3's end-mark distance set stays a separate position-carrying mechanism beside [ENG-TDFA]'s tag registers | One question, one primitive | dfa.c `Dfa.tagged` and its invariants; emit_dfa.c `acc_value_kinds[]` row `tagged` (tdfa_arch.md site 24) | the end mark re-expressed as group 0's end tag (trigger: the tagged machine landed with a fixed-offset tag class) | small now: each mechanism is one `acc_value_kinds[]` row, kept apart by invariants; M at the correcting event (answer-identical end-mark artifacts, or a timing check) | B3's distance-set build and its invariants | noted (tdfa_arch.md rev 3, accepted 2026-12-12) |
 | 54 | An `EngineAnalysis` recorded-value column: a row whose result has a reader beyond its mask records it through one declared column the analysis loop takes, not through a per-row function-pointer test in the loop and a `Ctx` side channel (r231 F4) | Notice siblings of a decision family; One question, one primitive | `pcrec_select_engine`'s loop, select_engine.c:1617 (`== forces_island`, its `IslandVerdict` :600) and :1622 (`== forces_captures`, its out-record `Ctx.caps_verdict` internal.h:4852, copied to `EngineFit.caps_verdict` :3678); `forces_look_declined`'s `Ctx.look_decline_why` side channel select_engine.c:550 | a third row whose recorded value has a reader, or [ENG-TDFA] U4 adding a captures state (fixcap_design.md §4.2 site 1) | S, no-mover | the per-row pointer tests in the loop; the `Ctx` side channels that carry a row's result | done at lane capu4a ([ENG-TDFA] U4a, 2026-12-24; commit at landing): `EngineAnalysis.rec` (`RowRec`), each row returns one `RowAnswer`, the loop holds no row-pointer test, `IslandVerdict` and `Ctx.caps_verdict` are deleted. `Ctx.look_decline_why` STAYS, and is not a result side channel: `compile_driver` seeds it from the refused attempt before selection runs, so it is the `look-declined` row's INPUT, as `dfa_disabled` and `dfa_overflow_why` are the `dfa_overflow` row's; nothing reads it after the row |
 | 55 | One per-group E1 record: per declared group {dead, delivered, read, path reason, boundaries}, the one table every per-group question reads (review r240 RULINGS-6). `group_offsets` is most of it today; its siblings each keep a private per-group array: `pcrec_bref_mark`'s `mark[]` (which groups a backreference reads), `br_strip_caps`' keep table (which groups `--no-captures` strips), `Ctx.grouptab` (names and numbers), the `&` tree check's `group[]` and `spanned[]` (src/opt/span.c) | One table per slot; Notice siblings of a decision family | src/facts/groups.c `pcrec_group_offsets` (`GroupOffsets`, facts.h); src/opt/atomic.c `pcrec_bref_mark`; src/parse/mod_backrefs.c `br_strip_caps`; `Ctx.grouptab` (internal.h) | [GROUP-DEMAND]'s build (D208 (1)): built on this record, `--no-captures`' strip becomes the all-unread row of the same table (the UNLOCK) | M, no-mover | the private per-group arrays beside the record | open (r240 F12, 2026-12-15; U3 landed 9d3f6fb0b, `group_offsets` is the record's first column set) |
@@ -679,6 +706,10 @@ and, on either kind, "settling until <event>" for a newly built area left to set
 | 59 | One whole-file reader in shared/ (review r338 F20) | One question, one primitive | five private readers that answer "the bytes, or the reason, or not a file"; K234, K239 and K250 were three bugs of the family | the next bug in a reader, or a sixth reader | M, no-mover | the five private readers |
 | 60 | "Which scan" is one declared table | One home per question; Decisions are declared tables | the fork in compile.c, once a test of `pcrec_nfa_has_bot`; now `pcrec_scan_rows[]`, src/opt/scan_choice.c | [ENG-ABS-CARET]'s build, unit RM-1 | S-M, no-mover | the fork's boolean | done ca84e0ac7 (lane caretrm) |
 | 61 | NOTED DEVIATION: search steps written as text inside another statement, not as their own function | Each planned search step is written as its own function, or as a named macro where the function costs speed (D240, add. 1) | known: the window search's byte loop (`wf_b_walk`, memfn/src/window_find.c) and the statement composer's `pf_walk`, `pf_walk_bounded`; the full list is not counted. Not one of them: the walk that writes moving groups, `<p>__groups` (step T2 of [ENG-TDFA]), is its own function | R-64 (the byte loop); any feature that adds a method to such a step | S-M each, a (B) re-pin with no abi step (D207), timed | the pasted text at that site | noted deviation, open |
+| 62 | "Who finishes the match" is one table, asked for each entry | One home per question; Decisions are declared tables | six writes in select_engine.c and compile.c, `split_open`, the captures row's vote and the test that undoes it, the copy `Ctx.product.dfa` (docs/design/state_code_arch.md, unit R, with the sabotage rows it binds) | [ENG-TDFA] T3's go, before T3 | M, no-mover | the vote, `split_open`, the split's test in the driver | open (accepted 2026-12-29, r419) |
+| 63 | NOTED DEVIATION: the group step spells its own labels and jumps beside the VM's records | One question, one primitive | src/gen/emit_finish.c; the first DFA writer to move onto the neutral records (stream roadmap A-REC, X-0) | X-0 | L, no-mover | its label and jump text | open (state_code_arch.md) |
+| 64 | One writer of DFA states as code: the attempt scan written by the group step's writer | One question, one primitive | `emit_attempt` (emit_dfa.c), emit_finish.c | [JUMP-TABLE]'s timing allows the new form | M, a choice change (D186), timed per regime | the state printer in `emit_attempt` | open (state_code_arch.md) |
+| 65 | How a machine is written (as code, as a table) is a stated value, then a table | Decisions are declared tables | `pcrec_scan_rows[]`, `.routes` in `cand_rows[]`, `pl.uncopyable` | [JUMP-TABLE]'s first real condition | S, no-mover | "attempt" read as "as code" | open (state_code_arch.md) |
 
 HOW TO USE IT. When a feature is planned: (1) grep this table for every file and function the feature will touch
 and for its plan tag; (2) each matching row's remodel lands FIRST, as its own answer-identical unit (or joins the
