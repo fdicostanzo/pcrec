@@ -5,6 +5,7 @@ this file and the rule differ, the rule holds.
                                                  VETO <cause>|UNREAD <why>|CLEAR` (the job's rerun decision)
   python3 -I -B r68a_ana.py verdict DIR [DIR..]  every leg of every DIR (the x86 box's run and the Mac's): DIR0/result.tsv,
                                                  DIR0/slower.tsv, DIR0/over110.tsv, DIR0/report.txt; the verdict lines on stdout
+  python3 -I -B r68a_ana.py answers ROWS T..   the pre-timing answer pass (RED on any two answers of a pattern on a text)
   python3 -I -B r68a_ana.py --selftest           plants each mark's failure, VOID, VOID beside a measured loss (FREEZE-7),
                                                  INCOMPLETE (missing rounds, multiplexing, floors), RED, a veto, an UNREAD veto
                                                  leg and the fixed point, and checks each verdict line
@@ -132,7 +133,7 @@ class Leg:
             for s, n in per.items():
                 if n < 8:
                     self.inc.append('stratum %s judged %d under 8 (mark E, FREEZE-3)' % (s, n))
-        if 'INCOMPLETE' in self.census:
+        if 'INCOMPLETE' in self.census and not SMOKE:
             self.inc.append('census: ' + self.census.split('INCOMPLETE', 1)[1].strip())
         miss = 0
         for r in self.judged:
@@ -574,6 +575,22 @@ if __name__ == '__main__':
         selftest()
     elif a and a[0] == 'leg':
         leg_main()
+    elif a and a[0] == 'answers':
+        # the pre-timing answer pass: ROWS.tsv TIMES..: every (pattern, text) one answer across every file, else RED (exit 1)
+        R = {r['id']: r for r in read_tsv(a[1])}; seen, bad = {}, []
+        for fn in a[2:]:
+            for l in open(fn, encoding='latin-1'):
+                p = l.rstrip('\n').split('\t')
+                if len(p) != 15:
+                    bad.append('unparsed line in %s' % fn); continue
+                if int(p[9]) & 2:
+                    bad.append('%s %s: the answer moved between passes' % (p[0], p[4]))
+                seen.setdefault((R.get(p[0][4:], {}).get('pattern_esc', p[0]), tname(p[4])), set()).add((p[6], p[7]))
+        bad += ['pattern %s on %s: answers %s' % (k[0], k[1], sorted(v)) for k, v in seen.items() if len(v) > 1]
+        for x in bad:
+            print('RED', x)
+        print('R68AANSWERS cells %d red %d' % (len(seen), len(bad)))
+        sys.exit(1 if bad else 0)
     elif a and a[0] == 'verdict':
         for l in verdict(a[1:]):
             print(l)

@@ -215,5 +215,73 @@ def bundle():
     print('r68a_bundle COMPLETE rows %d refused %d made texts (%s)' % (len(R), len(refused), ' '.join('%s %d' % kv for kv in sorted(cnt.items()))))
 
 
+# ------------------------------------------------------------------------------------------------------------------- rows
+def mkrows():
+    """OUT/rows.tsv: the population's 96 rows (M, N), the fixed point twice (fp_g: groups on the DFA by the harness build;
+    fp_n: --no-captures) and the corpus report's moved patterns (moved.tsv, set `moved`; `\\b(\\w\\w)\\b` is fp_n), every one
+    `--no-captures` but fp_g. R68A_SMOKE_ROWS=N (the job's --smoke only): the first N of each M stratum and of N, the fixed
+    point, one corpus pattern."""
+    E = os.environ; OUT = E['OUT']
+    L = [l.rstrip('\n').split('\t') for l in open(E['POP'], encoding='latin-1') if l.strip() and not l.startswith('#')]
+    pop = [dict(zip(L[0], x)) for x in L[1:]]
+    cut = int(E.get('R68A_SMOKE_ROWS', '0'))
+    if cut:
+        keep = []
+        for g, s in [('M', x) for x in ('W/tab', 'R/tab', 'W/cmp', 'R/cmp')] + [('N', 'short'), ('N', 'long')]:
+            keep += sorted((r for r in pop if r['group'] == g and r['stratum'] == s), key=lambda r: int(r['rank']))[:cut]
+        pop = keep
+    fp = '\\\\b(\\\\w\\\\w)\\\\b'
+    out = [dict(id=r['id'], kind=r['group'], stratum=r['stratum'], rank=r['rank'], sites='0', builder='pcrec', args='--no-captures',
+                texts_of=r['id'], pattern_esc=r['pattern_esc'], w_walk=r['w_walk']) for r in pop]
+    mv = [l.rstrip('\n').split('\t') for l in open(E['MOVED'], encoding='latin-1')]
+    hdr = mv[1] if mv[0][0].startswith('#') else mv[0]
+    mv = [dict(zip(hdr, x)) for x in mv if x and x[0] == 'moved']
+    pats = {}
+    for r in mv:
+        pats.setdefault(r['pattern'], [0, r['W_row']])[0] += 1
+    out.append(dict(id='fp_g', kind='FP', stratum='-', rank='0', sites='0', builder='harness', args='-', texts_of='fp_n',
+                    pattern_esc=fp, w_walk='table'))
+    out.append(dict(id='fp_n', kind='FP', stratum='-', rank='0', sites=str(pats.get(fp, [0])[0]), builder='pcrec', args='--no-captures',
+                    texts_of='fp_n', pattern_esc=fp, w_walk='table'))
+    k = 0
+    for p, (n, w) in sorted(pats.items()):
+        if p == fp:
+            continue
+        k += 1
+        if cut and k > 1:
+            continue
+        out.append(dict(id='cr_%d' % k, kind='CR', stratum='-', rank='0', sites=str(n), builder='pcrec', args='--no-captures',
+                        texts_of='cr_%d' % k, pattern_esc=p, w_walk=w))
+    cols = ('id', 'kind', 'stratum', 'rank', 'sites', 'builder', 'args', 'texts_of', 'pattern_esc', 'w_walk')
+    with open(OUT + '/rows.tsv', 'w', encoding='latin-1') as f:
+        f.write('\t'.join(cols) + '\n')
+        for r in out:
+            f.write('\t'.join(r[c] for c in cols) + '\n')
+    print('r68a_rows: %d rows (M %d, N %d, fixed point 2, corpus report %d patterns / %d sites with fp_n)' % (
+        len(out), sum(r['kind'] == 'M' for r in out), sum(r['kind'] == 'N' for r in out), sum(r['kind'] == 'CR' for r in out),
+        sum(int(r['sites']) for r in out if r['kind'] in ('CR', 'FP'))))
+
+
+def sizes():
+    """OUT/sizes-LEG.tsv: mark F's bytes, the code and constant sections of H's and W's shared objects (placement 0)"""
+    import re as _re
+    OUT = os.environ['OUT']; lg = sys.argv[2]
+    rows_ = [l.split('\t')[0] for l in open(OUT + '/rows.tsv') if l.strip()][1:]
+    def sz(p):
+        t = subprocess.run(['objdump', '-h', p], capture_output=True, text=True, timeout=120).stdout
+        n = 0
+        for l in t.splitlines():
+            f = l.split()
+            if len(f) > 3 and _re.fullmatch(r'\d+', f[0]) and _re.search(r'(^|\.|_)(text|rodata|const|cstring)$', f[1]):
+                n += int(f[2], 16)
+        return n
+    with open('%s/sizes-%s.tsv' % (OUT, lg), 'w') as f:
+        f.write('id\tH_bytes\tW_bytes\n')
+        for i in rows_:
+            h, w = '%s/so/%s/%s.H.0.so' % (OUT, lg, i), '%s/so/%s/%s.W.0.so' % (OUT, lg, i)
+            if os.path.exists(h) and os.path.exists(w):
+                f.write('%s\t%d\t%d\n' % (i, sz(h), sz(w)))
+
+
 if __name__ == '__main__':
-    {'texts': texts, 'bundle': bundle}[sys.argv[1]]()
+    {'texts': texts, 'bundle': bundle, 'rows': mkrows, 'sizes': sizes}[sys.argv[1]]()
