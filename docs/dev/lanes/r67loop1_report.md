@@ -266,7 +266,7 @@ both trap it (rc 134).
 
 **The bigram lines.** The three `'bigram' is not an analysis-bundle directive` lines on cloud shard 16 are not a defect
 of their own. When the W23-S7 corpus-control check in test-rxtsource fails, it dumps every refused head. The three
-golden files that hold `bigram` are refused by design (findings §16). The check failed only because the population moved
+golden files that hold `bigram` are refused by design (the findings design, its section 16). The check failed only because the population moved
 (402 entry files, 401 wanted: walkloop_mixed.rxt, never pinned). At the re-pinned tip it reads
 `PASS: W23-S7 corpus control: entry files: 403`, and the lines do not print.
 - At base a8c7020f0 (`rxtsource_base_a8c7020f0.log`) the population pins hold, so 0 bigram lines print. It is red on C1
