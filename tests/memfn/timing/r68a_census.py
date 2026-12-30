@@ -249,7 +249,8 @@ def selftest():
         and [x for x in j7 if x.startswith('N')] == [r['id'] for r in nr[13:32]])
     # the N census failure: judge_row on planted texts
     import tempfile
-    d = tempfile.mkdtemp(prefix='r68a-census-selftest.', dir=os.environ.get('TMPDIR'))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../lib')); import pcrec_tmproot  # roots tempfile + TMPDIR (scripts/tmpdir.sh), never /tmp
+    d = tempfile.mkdtemp(prefix='r68a-census-selftest.')
     os.environ['OUT'] = d
     for a in ('H', 'W', 'Wd'):
         os.makedirs('%s/c/%s' % (d, a))

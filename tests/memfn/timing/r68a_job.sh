@@ -161,8 +161,9 @@ dry_checks() {
   for f in r68a_prep.py r68a_census.py r68a_ptime.py r68a_ana.py r68a_texts.sha256 r68a_job.sh; do git -C "$M" cat-file -e "$U_SHA:tests/memfn/timing/$f" 2>/dev/null || { echo "no tests/memfn/timing/$f at U_SHA" >&2; return 1; }; done
   d=$WTR/r68a-U; if [ -z "${R68A_UTREE:-}" ] && [ -e "$d" ] && [ "$(git -C "$d" rev-parse HEAD 2>/dev/null)" != "$(git -C "$M" rev-parse "$U_SHA")" ]; then echo "$d exists at another commit: scripts/wtprune it first" >&2; return 1; fi
   mkdir -p "${PCREC_TMPDIR}/scratch" && dd=$(mktemp -d "${PCREC_TMPDIR}/scratch/r68a-dry.XXXXXX") || return 1
-  for f in r68a_census.py r68a_ana.py; do git -C "$M" show "$U_SHA:tests/memfn/timing/$f" > "$dd/$f" || return 1
-    TMPDIR=$dd "$TIMEOUT_BIN" 600 python3 -I -B "$dd/$f" --selftest > "$dd/$f.selftest" 2>&1 || { tail -5 "$dd/$f.selftest" >&2; return 1; }; done
+  git -C "$M" archive "$U_SHA" tests/memfn/timing tests/lib/pcrec_tmproot.py scripts/tmpdir.sh | tar -x -C "$dd" || return 1   # the tree's layout: the selftests root their temp dirs by ../../lib/pcrec_tmproot
+  for f in r68a_census.py r68a_ana.py; do
+    TMPDIR=$dd "$TIMEOUT_BIN" 600 python3 -I -B "$dd/tests/memfn/timing/$f" --selftest > "$dd/$f.selftest" 2>&1 || { tail -5 "$dd/$f.selftest" >&2; return 1; }; done
   bash "${BASH_SOURCE[0]}" --selftest-notbefore > "$dd/notbefore.selftest" 2>&1 || { cat "$dd/notbefore.selftest" >&2; return 1; }
   echo "checks: commits, tools, rule FROZEN + sha256, population file + rows sha256, moved.tsv, the skip-floor row at U_SHA; $(tail -1 "$dd/r68a_census.py.selftest"); $(tail -1 "$dd/r68a_ana.py.selftest"); $(tail -1 "$dd/notbefore.selftest")"
   bash -n "${BASH_SOURCE[0]}"; }

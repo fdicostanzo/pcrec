@@ -473,7 +473,8 @@ def leg_main(line=False):
 # -------------------------------------------------------------------------------------------------------------- selftest
 def selftest():
     import random, tempfile
-    base = tempfile.mkdtemp(prefix='r68a-ana-selftest.', dir=os.environ.get('TMPDIR'))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../lib')); import pcrec_tmproot  # roots tempfile + TMPDIR (scripts/tmpdir.sh), never /tmp
+    base = tempfile.mkdtemp(prefix='r68a-ana-selftest.')
     ok = True
 
     def make(name, legs, plant=None, rounds=3, units=None, seed=None):
