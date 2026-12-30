@@ -92,12 +92,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     KNOWN: gcc joins the VM's two stores of a group into one 16-byte store, and a caller who starts the next search from the end waits for it. `(a)(b)?(c)?`, find-all: 64.7 cycles a match, 54.4 with 8-byte stores (noise 0.3); `(?>a+?)` 54.8 and 54.4: no gain. The trial was a gcc flag; the emitted C has to change.
   - [JUMP-TABLE] STATE:not-started — a DFA state as a place in the code or a row of a table: which, where, by a declared row
     filed: 2026-12-27 owner ("the item to examine tables vs jumps", D243)
-    status (2026-12-27): filed; no build; D13 (tables for the ordinary scan) stands until the study reports
-    next: the study, with [TABLE-FLOOR]: the attempt scan written with a table against today's jumps, over its shapes (one try; `\G`; one byte before); then small one-pass machines as jumps
+    status (2026-12-30): no build; the owner agrees it comes right after the shared writer ([WALKER-RUNS], D254); D13 stands for the ordinary scan until then
+    next: after [WALKER-RUNS] lands: "table or code" as rows of the writer's form table, by a rule judged on patterns it was not tuned on (two facts together were never tried); word lists stay tables
     refs: D243; D13 and its notes; src/opt/scan_choice.c; docs/dev/lanes/caretwhy_report.md cause A; docs/dev/lanes/jumptab_report.md; [TABLE-FLOOR]
     KNOWN: jumps serve only the scan that tries one start at a time (622 of 6,297 compiled corpus patterns, captures off: 460 DFA, 99 prefilters of a VM, 63 compounds). `scan_rows` chooses the scan; nothing asks which form is faster there.
     KNOWN: what decides is how well the next state can be guessed, not the size (D13); a table waits 6 to 10 cycles a byte for its own answer (caretwhy cause A), also in patterns without `^` (`\n\s*(?:\n|$)` on blank lines 12.1 cycles a byte, 4.0 as jumps). Jumps cost compile time: up to 81 times on large machines.
     KNOWN: on 34 small machines jumps won 120 of 153 search cells and lost up to 3.9 times on rare bytes; no rule frozen before the run told them apart (jumptab, 2026-12-25). That is against today's code; against the same steps as a table jumps won 114 of 149, and the frozen rule (how well the next state can be guessed) passed.
+    OBSERVATION (owner, 2026-12-30): "it would seem like this form of DFA would work well in many anchored situations. It might also be an island approach." KNOWN beside it: match-here, code against today: 94 of 126 decided cells faster, 14 patterns won and 5 lost (jumptab).
   - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
     filed: 2026-12-26 owner (D239, design and build go)
     status (2026-12-27): design rev 2, cut to the loop in its own function (D240), needs text fixes only (r395)
