@@ -1409,3 +1409,17 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - `walk-loop-deny-class`: caller-facing, as you recommend. "Test-only" was main's wording and wrong: the loop can be slower on some input (D195's rule). Named by what the caller sees (D174); no public flag bit.
 - `walk-loop-u3-pair`: ACCEPTED, main's ruling, as a widening of D240 addendum 3 by one shape: `#undef` of a `_WL` name the SIMD-off text defines, then a byte copy of that text's own `#else` line; never inside a function body; any other directive stays a red. Condition: r425's critic tries to pass a pair that is NOT such a copy.
 
+## R-68 (main, 2026-12-30): the window search's two untested limits, the jump's shortest window and the table's compare count (build go D251)
+
+- OWNER: "two-byte-hop: go ahead" (D251). With R-67 it is what fixed-place groups wait for. PRIORITY: right behind R-67, ahead of U3's landing.
+- NEED: a window search never costs more on text without a match because its window is SHORT and its byte common. Today row `D-hors` takes every window of two bytes or more whose stop is common.
+- NEED: under R-67's loop, a set of a few ranges (`\w`, four compares) is tested the cheaper way. Today a table is read from six compares up, a floor timed on the old loop.
+- FACT (docs/dev/lanes/losswhy_report.md, cause 7; gcc 15.2 -O2, 4 KB, no match, hand edits): `\b(\w\w)\b` today (another search) 5,506 cycles; with the jump 20,518; one byte at a time instead of the jump 12,338; that plus a table and a loop that only skips 4,949; the table with the jump kept 20,521. Both changes are needed together.
+- FACT (capnight_evidence/cure_2026-12-30): with the one loop, `([^a-z ])` 8,031 with compares against 4,038 with a table; `([aeiou])[bcdfg][hjklm]...` 8,215 against 4,127.
+- FACT: 29 corpus patterns take the jump by default, 31 without groups. The jump won 2 to 6 times on `hex8` (job 581): long windows are to keep it.
+- FACT: both limits are chosen when pcrec runs, for every compiler. clang keeps today's loop (R-67) and was not tried with either change.
+- LIMIT: no loss on clang is accepted unseen. If one limit is right for gcc and wrong for clang, say so and bring it back; do not split by compiler without asking.
+- YOURS: how it is decided, by a shortest length, by the expected shift (your ideas.md, 2026-10-23, "D-hors admission priced on E[sh]"), or otherwise; whether [TABLE-FLOOR]'s study is this one or stays apart; one landing with R-67 or two.
+- DONE WHEN: a rule frozen before any data, on patterns not used before (windows of 2 to 8 bytes, rare to common sets, no match, prose, near misses, dense), gcc on main's box after 01:00, clang there or on the Mac, holds; answers equal; the movers listed by name, each slower one with its cause (D233); and the switch's `cover` cells pass with all twelve patterns, which main times.
+- REPORT cycles for each text before and after with the noise beside, not percentages alone.
+- PROCESS: design with one critic (r428), code with one critic (r429); sabotage ids S6001 to S6009. SIZE: S to M.

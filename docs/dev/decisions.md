@@ -11028,3 +11028,13 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **Asked:** "Shall I plan that study, with the new row built only if the test separates them cleanly?" Verbatim: "loose-precheck: yes I approve this. But I don't want this to slow the architecture work we discussed. This sounds self contained. Unless it's blocking something else, we could leave it for an optimization cycle"
 - **RULING, his.** The study, and the row if the test picks the 5 and spares the rest. It waits for an optimization cycle and never delays the architecture work. It blocks nothing (main).
 - **If the test does not separate them:** nothing is built; tuning.md describes the slow case and `-fno-prefilter`.
+
+## D251 — `two-byte-hop`: the window search's two untested limits are timed and corrected, the jump's shortest window and the table's compare count (Frank, 2026-12-30, session 166)
+
+- **Context.** The switch to fixed-place groups fails its timing in `cover` without a match by one pattern, `\b(\w\w)\b` (3.72; the other eleven 0.976). It takes the kit's first way to find a candidate, row `D-hors` (memfn/src/finder.c): a jump by a shift table, chosen where the window has two bytes or more and the byte is common (`HORS_MIN`, 14.6 % of text, marked provisional). The length was never timed for short windows; job 581 timed `hex8`. Cause and hand cure: docs/dev/lanes/losswhy_report.md, cause 7 (today 5,506 cycles for 4 KB, with the jump 20,518, a table loop that only skips 4,949; the table or the loop alone gains nothing).
+- **He asked** "How does it select it?" and was told the row, its two conditions, and that the repair is two limits, no new loop: the jump's shortest window, and the number of compares from which the byte loop reads a table (six today, D238; `\w` takes four).
+- **Asked:** "Shall I have the kit time and correct those two limits, and hold fixed-place groups until that and the gcc loop have both passed?" Verbatim: "two-byte-hop: go ahead"
+- **RULING, his: the build go for that.** Fixed-place groups stay off until both have passed.
+- **Under the hold on new optimizations** (D212 addendum 1): a repair of two provisional limits that ship, in front of his first item.
+- **Told to him:** it moves the default code of patterns without groups too (about 30 in the corpus take the jump); clang was not tried and has gone the other way on similar loops; the timing is probably tomorrow night or later.
+- **Mine:** a frozen rule before any data, on patterns not used so far. If it fails its timing, the fallback he was told of is to leave these patterns on today's search; that comes back to him.
