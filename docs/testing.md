@@ -5367,7 +5367,10 @@ allocate on their own account (`strndup`, `realpath`, `fopen`, `opendir`), to
 functions `tests/core/alloc_check.c` defines, which can force the Nth allocation in a real
 `pcrec_compile()` call to return NULL. Since K234 each file call of the W10 rows
 also fails in turn with EACCES, ELOOP, EIO and EMFILE, and the W11 rows meet the
-descriptor limit for real (`RLIMIT_NOFILE` from 3 up). One `fork()` per trial (SIGABRT is
+descriptor limit for real (`RLIMIT_NOFILE` from 3 up). An allocation whose failure
+is answered whole, another way, is a row of `tests/core/alloc_fallbacks.tsv`, by
+function: every call of that function is a trial, in a sampled sweep too, and passes
+only where the answer is whole and the line it was to keep was printed at once. One `fork()` per trial (SIGABRT is
 one of the outcomes under audit and cannot run in-process without ending
 the sweep), K measured per witness by a profiling pass, over three fixed
 witnesses — nothing under `src/`/`cli`/`lib` is edited, `build/` is never
