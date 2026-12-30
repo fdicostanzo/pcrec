@@ -38,7 +38,28 @@ mechanisms rule, never a second copy):
       compound and alternation probes) holds at most one walk, at handle 1.
       Name uniqueness and the +97 two-digit figure rest on the design's
       closed form. PLAN: a crafted two-site in-script control, at the first
-      artifact with two walk sites or at U3.
+      artifact with two walk sites or at U3. From R-67 on, this form's
+      default arm is compiled with `--memfn=no-walk-loop` (the loop slot
+      hangs on the walk macro; walk_loop.md §9), its shape unchanged;
+  walk-loop (R-67 unit U1, walk_loop.md rev 2 §2, §3, §9; deny
+      `--memfn=no-walk-loop`): the LOOP MACRO. At a mover the diff is, per
+      site, the WT line and the five lines of the `#if` block, in that order
+      and directly after the site's walk-macro line, and the use
+      `<UP>_MF<h>_WL(<H>s, <H>n, <H>c, <H>f) ` in place of today's loop.
+      wl_shape UNDOES it (cuts the six lines; puts the `#else` arm's body,
+      with WT's body back for its use, in place of WL's use) and requires
+      the deny's artifact byte for byte; then the GCC ARM must be the
+      design's literal spelling, built HERE from the walk macro's own body
+      (its stop test, d) and the `#else` arm's bound (w): `P = S + C`,
+      `L = S + (N > w ? N - w : 0)` (`S + N` at w = 0), the stop at `P[d]`
+      (`*P` at d = 0) under `__builtin_expect(.., 1)`, `C = (size_t)(P - S)`,
+      `if WT(S, N, C) { F = 1; break; }`. THE BAND CLAUSE reds a WL at a
+      table walk, at five or more compares, or at d < 0; THE BIT-TEST CLAUSE
+      is the literal itself: a candidate (3 or more compares, the compared
+      constants within 63 of each other, §2.5) must be spelled as the bit
+      test whose MASK/LO/SPAN this check recomputes from the walk's compares
+      (members, or the non-members negated where the members span more than
+      64 values), and a non-candidate as the compare chain.
 
 THE MAKE-TIER ARM (this file's main, run by tests/memfn/run_simd_floor.sh
 beside C18, `make test-memfn-simdfloor`): over every distinct corpus pattern
@@ -343,12 +364,124 @@ def wv_shape(deny, dflt, level=None):
     return probs, calls, defs
 
 
+# ---- THE LOOP MACRO's shape (walk-loop, R-67 unit U1, walk_loop.md rev 2) ----
+# Checked by UNDOING the declared shape, as the walk macro's: the six define
+# lines are cut, the use is replaced by the `#else` arm's body with WT's body
+# back in place of WT's use, and the result must be the deny's artifact byte
+# for byte. Then the gcc arm is compared with the literal built here.
+WLCALL = re.compile(rb"(?<!#define )\b((\w+)_MF(\d+)_WL)\(((\w+)_mf\3_)s, \4n, \4c, \4f\) ")
+GNUC_IF = b"#if defined(__GNUC__) && !defined(__clang__)\n"
+# the six lines, whole, directly after the site's walk-macro line
+WL_BLOCK = re.compile(
+    rb"^(#define ((\w+)_MF(\d+)_WV)\(((\w+)_mf\4_)s, \5n, \5c\) ([^\n#]*)\n)"
+    rb"#define \3_MF\4_WT\(\5s, \5n, \5c\) ([^\n]*)\n"
+    + re.escape(GNUC_IF) +
+    rb"#define \3_MF\4_WL\(\5s, \5n, \5c, \5f\) ([^\n#]*)\n"
+    rb"#else\n"
+    rb"#define \3_MF\4_WL\(\5s, \5n, \5c, \5f\) ([^\n#]*)\n"
+    rb"#endif\n", re.M)
+WL_ANY = re.compile(rb"_MF\d+_W[LT]\b")
+# the walk macro's body as B-walk writes it, and the `#else` arm's bound
+WV_WALK = re.compile(rb"^while \((\w+_mf\d+_)c( \+ (\d+))? < \1n && !\((.*)\)\) \1c\+\+; $")
+WL_ELSE = re.compile(rb"^for \(;;\) \{ (\w+_MF\d+_WV)\((\w+_mf\d+_)s, \2n, \2c\) "
+                     rb"if \(!\(\2c( \+ (\d+))? < \2n\)\) break; if (\w+_MF\d+_WT)\(\2s, \2n, \2c\) "
+                     rb"\{ \2f = 1; break; \} \2c\+\+; \} $")
+WALK_LOOP_CMPS = 4      # R-67's band, 1 to 4 written compares (walk_loop.md §3), written HERE
+
+
+def wl_members(test, byte):
+    """(written compares, compared constants, member set) of a walk's stop
+    test `test` (bytes) over its byte expression `byte`, read from the text:
+    the kit's set test ORs `x == k`, `x <= k`, `x >= k`, `(x >= a && x <= b)`."""
+    e = test.replace(byte, b"x").decode()
+    n = len(re.findall(r"<=|>=|==", e))
+    ks = [int(k) for k in re.findall(r"(?:<=|>=|==) (\d+)", e)]
+    if not re.fullmatch(r"[x0-9()<>=&| ]*", e):
+        return n, ks, None
+    f = eval("lambda x: " + e.replace("&&", " and ").replace("||", " or "))   # validated just above
+    return n, ks, [x for x in range(256) if f(x)]
+
+
+def wl_gcc_arm(wv_body, w):
+    """The gcc arm's literal (bytes) for a walk macro body `wv_body` and the
+    `#else` arm's bound offset w, or (None, why)."""
+    m = WV_WALK.match(wv_body)
+    if not m:
+        return None, "the walk macro's body is not B-walk's (a table walk takes no loop macro)"
+    H, d, test = m.group(1).decode(), int(m.group(3) or 0), m.group(4)
+    byte = (f"{H}s[{H}c + {d}]" if d else f"{H}s[{H}c]").encode()
+    n, ks, mem = wl_members(test, byte)
+    if not 1 <= n <= WALK_LOOP_CMPS:
+        return None, f"a loop macro at a walk of {n} compares (the band is 1 to {WALK_LOOP_CMPS})"
+    if mem is None:
+        return None, "the walk's stop test is not a compare chain over its byte"
+    pb = f"{H}p[{d}]" if d else f"*{H}p"
+    stop = test.replace(byte, pb.encode()).decode()
+    if n >= 3 and ks and max(ks) - min(ks) <= 63:
+        for neg, side in ((0, mem), (1, [x for x in range(256) if x not in mem])):
+            if side and max(side) - min(side) <= 63:
+                lo = min(side)
+                mask = sum(1 << (x - lo) for x in side)
+                stop = ("!" if neg else "") + (f"((0x{mask:x}ull >> ((unsigned)({pb} - {lo}) & 63u)) & "
+                                               f"((unsigned)({pb} - {lo}) <= {max(side) - lo}u))")
+                break
+    lim = f"{H}s + {H}n" if not w else f"{H}s + ({H}n > {w} ? {H}n - {w} : 0)"
+    wt = f"{H[:H.rindex('_mf')].upper()}_MF{H[H.rindex('_mf') + 3:-1]}_WT"
+    return (f"{{ const unsigned char *{H}p = {H}s + {H}c, *{H}l = {lim}; for (; {H}p < {H}l; {H}p++) "
+            f"{{ if (__builtin_expect(!({stop}), 1)) continue; {H}c = (size_t)({H}p - {H}s); "
+            f"if {wt}({H}s, {H}n, {H}c) {{ {H}f = 1; break; }} }} }} ").encode(), None
+
+
+def wl_shape(deny, dflt, level=None):
+    """The default-vs-deny relation at a loop-macro mover (module docstring):
+    (problems, calls, defs). `level` is unused (no level renders a loop macro)."""
+    probs, arms = [], {}
+    bm = [m for m in WL_BLOCK.finditer(dflt) if m.group(3) == m.group(6).upper()]
+    defs = [m.group(2).decode().replace("_WV", "_WL") for m in bm]
+    for m in bm:
+        name = m.group(2)[:-2] + b"WL"
+        wt = m.group(2)[:-2] + b"WT"
+        e = WL_ELSE.match(m.group(10))
+        if not e or e.group(1) != m.group(2) or e.group(5) != wt:
+            probs.append(f"{name.decode()}: the #else arm is not today's loop through the walk macro and WT")
+            continue
+        arms[name] = m.group(10).replace(b"if " + wt + b"(" + m.group(5) + b"s, " + m.group(5) + b"n, "
+                                         + m.group(5) + b"c) {", b"if " + m.group(8) + b" {", 1)
+        want, why = wl_gcc_arm(m.group(7), int(e.group(4) or 0))
+        if want is None:
+            probs.append(f"{name.decode()}: {why}")
+        elif m.group(9) != want:
+            probs.append(f"{name.decode()}: the gcc arm is not the design's literal: "
+                         f"{m.group(9)[:160]!r} vs {want[:160]!r}")
+    cm = [m for m in WLCALL.finditer(dflt) if m.group(2) == m.group(5).upper()]
+    calls = [m.group(1).decode() for m in cm]
+    if sorted(calls) != sorted(defs) or len(set(calls)) != len(calls):
+        probs.append(f"uses {sorted(calls)} vs definitions {sorted(defs)}: not one use per defined site")
+    undone = WL_BLOCK.sub(lambda m: m.group(1) if m.group(3) == m.group(6).upper() else m.group(0), dflt)
+    undone = WLCALL.sub(lambda m: arms.get(m.group(1), m.group(0)) if m.group(2) == m.group(5).upper()
+                        else m.group(0), undone)
+    if WL_ANY.search(undone) or undone.count(GNUC_IF) != deny.count(GNUC_IF):
+        probs.append("text naming a loop macro, or R-67's condition line, lies outside the declared block and use")
+    if undone != deny:
+        dl, ul = deny.split(b"\n"), undone.split(b"\n")
+        i = next((k for k in range(min(len(dl), len(ul))) if dl[k] != ul[k]), min(len(dl), len(ul)))
+        probs.append(f"the default with its loop block cut and its use replaced by the #else arm is not "
+                     f"the deny's text (line {i + 1}: deny {dl[i][:70] if i < len(dl) else b'END'!r}, "
+                     f"undone {ul[i][:70] if i < len(ul) else b'END'!r})")
+    return probs, calls, defs
+
+
 # ---- THE FORMS ---------------------------------------------------------------
 # name -> (its deny's option name, its call (bytes regex), its shape function)
 FORMS = {
     "span-vector": ("span-vector", VCALL, v_shape),
     "walk-vector": ("walk-vector", WVCALL, wv_shape),
+    "walk-loop": ("walk-loop", WLCALL, wl_shape),
 }
+# the options a form's DEFAULT arm is compiled with: walk-vector's default is
+# read with the loop slot denied, so its diff stays the walk macro's alone
+# (walk_loop.md §9; the deny `no-walk-vector` empties both slots)
+DEFAULT_EXTRA = {"walk-vector": ["--memfn=no-walk-loop"]}
 
 
 def shape_diff(form, deny, dflt, level=None):
@@ -372,17 +505,26 @@ def calls_in(form, text):
 # tests/axes/memfn_arm.py's walk-vector DIFFER cells and emit_sweep's
 # one-binary arm). Lane r64u2's 407 / 120 were the same slot over its own,
 # smaller corpus (6297 / 6371). A move is a re-pin with its reason.
-FLOORS = {("walk-vector", "byte"): 411, ("walk-vector", "utf8"): 122}
+FLOORS = {("walk-vector", "byte"): 411, ("walk-vector", "utf8"): 122,
+          # walk-loop: MEASURED by lane r67u1 on its tip build (gcc-16; the
+          # corpus of a8c7020f0): the movers of the loop slot at the default
+          # layer, every one in the declared shape. A move is a re-pin with its reason.
+          ("walk-loop", "byte"): None, ("walk-loop", "utf8"): None}
 ENCS = {"byte": [], "utf8": ["-e", "utf8"]}
 # THE WITNESSES, each compiled at every --list-cpu-targets target row: the
 # pattern, its flags, and a substring its body's statement must hold (the
 # search row it names: B-walk's `while (`, B-walk-table's stop table `_st[`).
-WITNESSES = [
+WITNESSES = {"walk-vector": [
     ("\\d{8}", ["--no-captures"], "while (", "B-walk, d = 0"),
     ("\\w", ["--no-captures"], "_st[", "B-walk-table (R-62), d = 0"),
     ("([a-z]{2})[0-9]", ["--features", "all,bool-ops", "--no-captures"], "+ 2 < ", "B-walk, d = 2"),
     ("\\d{30}", ["--no-captures"], "while (", "B-walk beside a vector span (R-47's V)"),
-]
+], "walk-loop": [   # the substring is the gcc arm's (walk_loop.md §2.1, §2.5)
+    ("\\d{8}", ["--no-captures"], "(*rx_mf1_p >= 48 && *rx_mf1_p <= 57)", "the chain, d = 0, w = 7"),
+    ("[a-z]{2}[A-Z]", ["--no-captures"], "rx_mf1_p[2] >= 65", "the chain, d = 2"),
+    ("(?:[.!?])", ["--no-captures"], "(0x40002001ull >> ", "the bit test (n0569's set)"),
+    ("[^ac]", ["--no-captures"], "!((0x5ull >> ", "the bit test over the non-members, negated"),
+]}
 
 
 def targets(pcrec, timeout):
@@ -394,7 +536,7 @@ def targets(pcrec, timeout):
 def compile_pair(es, pcrec, form, pat, flags, timeout):
     """(ok_default, default text, ok_deny, deny text) from one binary."""
     deny = ["--memfn=no-" + FORMS[form][0]]
-    wok, wtxt, _ = es.compile_stream_c(pcrec, pat, timeout, extra=flags)
+    wok, wtxt, _ = es.compile_stream_c(pcrec, pat, timeout, extra=flags + DEFAULT_EXTRA.get(form, []))
     dok, dtxt, _ = es.compile_stream_c(pcrec, pat, timeout, extra=flags + deny)
     return wok, wtxt, dok, dtxt
 
@@ -421,7 +563,7 @@ def main():
     ap.add_argument("--pcrec", required=True)
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.abspath(__file__)))))
-    ap.add_argument("--form", default="walk-vector", choices=["walk-vector"])
+    ap.add_argument("--form", default="walk-vector", choices=["walk-vector", "walk-loop"])
     ap.add_argument("--every", type=int, default=1)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--timeout", type=int, default=60)
@@ -448,6 +590,9 @@ def main():
                 for pr in probs:
                     fails.append(f"[wrap-shape-{en}] {pat!r}: {pr}")
         fl = FLOORS[(args.form, en)]
+        if fl is None and args.every == 1:
+            fails.append(f"[wrap-shape-{en}] no floor pinned for {args.form} (measured: {movers})")
+        fl = fl or 0
         need = fl if args.every == 1 else 0
         print(f"wrap shape {args.form} {en}: compiled={n} movers={movers} floor={need} (every {args.every}"
               + ("" if args.every == 1 else ": a sample, no floor; the witnesses carry the reach") + ")")
@@ -461,16 +606,21 @@ def main():
     if len(tg) < 4:
         fails.append(f"[wrap-shape-targets] --list-cpu-targets lists {len(tg)} target rows, under 4")
     wcells = 0
+    wits = WITNESSES[args.form]
     for t in tg:
-        for pat, fl, holds, what in WITNESSES:
+        for pat, fl, holds, what in wits:
             wcells += 1
             flags = fl + ["-fmemfn-simd=" + t]
             ok, mv, probs, wtxt = check_one(es, args.pcrec, args.form, pat.encode(), flags, args.timeout)
-            body = WV_DEF.search(wtxt or b"")
-            body = body if body and wv_stem_ok(body) else None
+            if args.form == "walk-loop":
+                body = WL_BLOCK.search(wtxt or b"")
+                body = body.group(9) if body and body.group(3) == body.group(6).upper() else None
+            else:
+                body = WV_DEF.search(wtxt or b"")
+                body = body.group(6) if body and wv_stem_ok(body) else None
             if not ok or not mv:
                 probs.append("the witness does not move (compiled %s)" % ok)
-            elif not body or holds.encode() not in body.group(6):
+            elif not body or holds.encode() not in body:
                 probs.append(f"its body does not hold {holds!r} ({what})")
             if probs:
                 fails += [f"[wrap-shape-witness] {pat} at {t} ({what}): {pr}" for pr in probs]
@@ -479,10 +629,10 @@ def main():
     # the witness cells ran, all of them (r411 CHECKERS-2): an emptied or cut
     # WITNESSES list must not read as a clean pass. The literal 4 is the
     # list's size at U2 (kept at U2'), written by hand.
-    print(f"wrap shape witnesses: {wcells} cells ({len(WITNESSES)} witnesses x {len(tg)} targets)")
-    if len(WITNESSES) < 4 or wcells != len(WITNESSES) * len(tg):
+    print(f"wrap shape witnesses: {wcells} cells ({len(wits)} witnesses x {len(tg)} targets)")
+    if len(wits) < 4 or wcells != len(wits) * len(tg):
         fails.append(f"[wrap-shape-witness-count] {wcells} witness cells ran, "
-                     f"{len(WITNESSES)} witnesses (at least 4) x {len(tg)} targets expected")
+                     f"{len(wits)} witnesses (at least 4) x {len(tg)} targets expected")
     for f in fails[:40]:
         print("FAIL: " + f)
     print(f"checks passed: {passed}")

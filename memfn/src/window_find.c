@@ -66,7 +66,10 @@
  * PREFIX SIMD rows under -fmemfn-simd), defined at file scope as
  * `<prefix>_mf<handle>_ofsskip` (pcrec's FUNC suffix for that function, the
  * one D155's routing rule reads); the expression is its call, `n` read as
- * the miss. Every name is `<prefix>_mf<handle>_*`, as the floor's. */
+ * the miss. Every name is `<prefix>_mf<handle>_*`, as the floor's.
+ * Under THE LOOP SLOT (walk-loop, R-67: window_ren.c ren_loop[]) the whole
+ * `for (;;) { .. }` is the use `<UP>_MF<h>_WL(S, N, C, F) ` of a file-scope
+ * macro defined by wf_loop_define, after RAISE as before. */
 
 /* The declaration `const void *Q = P < N ? memchr(S + P, byte, N - P) : 0;`,
  * P = `p` (C + d). */
@@ -222,6 +225,144 @@ int wf_fn_define(mf_art *art, wf_rc *rc, mf_sink *out)
     return 0;
 }
 
+/* ---- THE LOOP SLOT's text (walk-loop, R-67; walk_loop.md rev 2 §2) -------
+ *
+ * At file scope, directly after the walk macro's line, the window's TEST as
+ * one macro and the whole LOOP as another, defined twice by one `#if`:
+ *
+ *   #define <UP>_MF<h>_WT(S, N, C) TEST
+ *   #if defined(__GNUC__) && !defined(__clang__)
+ *   #define <UP>_MF<h>_WL(S, N, C, F) { const unsigned char *P = S + C, *L = LIM;
+ *       for (; P < L; P++) { if (__builtin_expect(!(STOP), 1)) continue;
+ *       C = (size_t)(P - S); if <UP>_MF<h>_WT(S, N, C) { F = 1; break; } } }
+ *   #else
+ *   #define <UP>_MF<h>_WL(S, N, C, F) for (;;) { HEAD if <UP>_MF<h>_WT(S, N, C)
+ *       { F = 1; break; } NEXT; }
+ *   #endif
+ *
+ * (each `#define` one line). TEST is the check row's own text, rendered
+ * here and nowhere else (the use names WT), so both arms test the window by
+ * one text. The `#else` arm is today's loop token for token: HEAD is the
+ * search row's head (the walk macro's use and the bound), NEXT the stream's
+ * resume. The gcc arm runs P over the CANDIDATE (P = S + C), LIM =
+ * `S + (N > w ? N - w : 0)` (`S + N` at w = 0), so `P < L` is today's bound
+ * `C + w < N`, and reads the stop at `P[d]` (`*P` at d = 0, §2.2): no pointer
+ * outside [S, S + N] is formed and no byte today's walk does not read is
+ * read. A byte that is not a stop goes round under the hint; at a stop C is
+ * set and the test asked, so F, and C where F = 1, are today's. STOP is the
+ * stop's membership test over that byte, or at a BIT-TEST CANDIDATE
+ * (wl_bits, §2.5) one branch-free bit test. The `#if` stands only here, in
+ * the form's own macro (D252, R-D252b): which arm a compiler takes is the
+ * preprocessor's, and no kit table or decision reads a compiler. */
+
+/* The stop's byte at the gcc arm's pointer: `*P` at d = 0, `P[d]` else. */
+static void wl_stop_byte(const wf_rc *rc, kb *b, int32_t d)
+{
+    if (d) kb_printf(b, "%s[%d]", rc->P, d);
+    else   kb_printf(b, "*%s", rc->P);
+}
+
+/* THE BIT-TEST CANDIDATE (walk_loop.md §2.5, r425 LOOP-12): a stop set whose
+ * test writes 3 compares or more (kit_set_cmps) and whose COMPARED
+ * constants (the ones kit_set_test writes: a range's ends, one end at an
+ * edge, the byte of a range of one) lie in one 64-value span. gcc may fold
+ * such a chain into a bit test laid out with a forward jump; the gcc arm
+ * writes the bit test itself, so there is nothing to fold. Decided from the
+ * SET, never from gcc's layout (n0529 has n0569's set and is not flagged).
+ * 1 iff a candidate whose members (neg 0) or, where those span more than 64
+ * values, whose non-members (neg 1: one-sided compares) lie in [lo, lo +
+ * span], span <= 63, bit i of mask set iff lo + i is one of them; 0 (the
+ * compare chain) else, a candidate neither of whose sides fits included. */
+static int wl_bits(const uint8_t set[32], unsigned long long *mask, int *lo, int *span, int *neg)
+{
+    uint8_t rlo[128], rhi[128];
+    const unsigned n = kit_pos_ranges(set, rlo, rhi, 128);
+    if (kit_set_cmps(set) < 3) return 0;
+    int kmin = 256, kmax = -1;
+    for (unsigned r = 0; r < n; r++) {
+        const int a = rlo[r], z = rhi[r];
+        const int k0 = a == z || a != 0 ? a : z, k1 = a == z || a == 0 || z == 255 ? k0 : z;
+        if (k0 < kmin) kmin = k0;
+        if (k1 > kmax) kmax = k1;
+    }
+    if (kmax - kmin > 63) return 0;
+    for (int side = 0; side < 2; side++) {
+        int a = -1, z = -1;
+        for (int x = 0; x < 256; x++)
+            if ((!kit_pos_in(set, (unsigned)x)) == side) { if (a < 0) a = x; z = x; }
+        if (a < 0 || z - a > 63) continue;
+        *mask = 0;
+        for (int x = a; x <= z; x++)
+            if ((!kit_pos_in(set, (unsigned)x)) == side) *mask |= 1ull << (x - a);
+        *lo = a;
+        *span = z - a;
+        *neg = side;
+        return 1;
+    }
+    return 0;
+}
+
+/* The gcc arm's STOP: the bit test at a candidate, else the stop's
+ * membership test of its byte (C-own: walk-fn's predicate refused an
+ * offered table). */
+static int wl_stop(wf_rc *rc, kb *b)
+{
+    const struct wf_plan *w = rc->w;
+    const int i = w->stop_ix;
+    kb byte;
+    kb_init(&byte, rc->art->a);
+    wl_stop_byte(rc, &byte, w->off[i]);
+    if (byte.oom || !byte.p) return kit_fail(rc->art, WF_FIND_ID ": out of memory");
+    unsigned long long mask;
+    int lo, span, neg;
+    if (!wl_bits(w->set[i], &mask, &lo, &span, &neg)) return wf_member_of(rc, b, (unsigned)i, byte.p);
+    kb_printf(b, "%s((0x%llxull >> ((unsigned)(%s - %d) & 63u)) & ((unsigned)(%s - %d) <= %du))",
+              neg ? "!" : "", mask, byte.p, lo, byte.p, lo, span);
+    return 0;
+}
+
+/* THE LOOP MACRO's use (walk-loop's find): `<UP>_MF<h>_WL(S, N, C, F) ` in
+ * place of the whole `for (;;) { .. }`, the site's own four names as its
+ * arguments (the identity substitution, walk_loop.md §2.4). */
+int wf_loop_call(wf_rc *rc, kb *b)
+{
+    kb_printf(b, "%s(%s, %s, %s, %s) ", rc->WL, rc->S, rc->N, rc->C, rc->F);
+    return 0;
+}
+
+/* THE LOOP MACROS (walk-loop's define, after the walk macro's line): WT,
+ * then the one `#if` block defining WL twice (the header above). */
+int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
+{
+    static const char gnuc_if[] = "#if defined(__GNUC__) && !defined(__clang__)\n";
+    const struct wf_plan *w = rc->w;
+    kb t, bound, g, o;
+    kit_out(out, "#define %s(%s, %s, %s) ", rc->WT, rc->S, rc->N, rc->C);
+    kb_init(&t, art->a);
+    if (w->chk->test(rc, &t, NULL, out) || wf_put(art, out, &t)) return -1;
+    out->puts(out->u, "\n");
+    kb_init(&bound, art->a);
+    wf_bound(rc, &bound);
+    kb_init(&g, art->a);
+    kb_printf(&g, "{ const unsigned char *%s = %s + %s, *%s = ", rc->P, rc->S, rc->C, rc->L);
+    if (w->chi) kb_printf(&g, "%s + (%s > %d ? %s - %d : 0)", rc->S, rc->N, w->chi, rc->N, w->chi);
+    else        kb_printf(&g, "%s + %s", rc->S, rc->N);
+    kb_printf(&g, "; for (; %s < %s; %s++) { if (__builtin_expect(!(", rc->P, rc->L, rc->P);
+    if (wl_stop(rc, &g)) return -1;
+    kb_printf(&g, "), 1)) continue; %s = (size_t)(%s - %s); if %s(%s, %s, %s) { %s = 1; break; } } } ",
+              rc->C, rc->P, rc->S, rc->WT, rc->S, rc->N, rc->C, rc->F);
+    kb_init(&o, art->a);
+    kb_puts(&o, "for (;;) { ");
+    if (bound.oom || !bound.p || w->srch->head(rc, &o, bound.p)) return -1;
+    kb_printf(&o, "if %s(%s, %s, %s) { %s = 1; break; } ", rc->WT, rc->S, rc->N, rc->C, rc->F);
+    w->strm->next(rc, &o);
+    kb_puts(&o, "; } ");
+    if (g.oom || !g.p || o.oom || !o.p) return kit_fail(art, WF_FIND_ID ": out of memory");
+    kit_out(out, "%s#define %s(%s, %s, %s, %s) %s\n#else\n#define %s(%s, %s, %s, %s) %s\n#endif\n",
+            gnuc_if, rc->WL, rc->S, rc->N, rc->C, rc->F, g.p, rc->WL, rc->S, rc->N, rc->C, rc->F, o.p);
+    return 0;
+}
+
 /* RAISE (the header's): C to the bound's lower half, before the loop, where
  * a core offset is < 0. */
 static void wf_raise(wf_rc *rc, kb *b)
@@ -358,6 +499,11 @@ int wf_find_expr(wf_rc *rc, mf_sink *o, int want_value)
     if (w->srch->state) w->srch->state(rc, &b);
     if (w->strm->state) w->strm->state(rc, &b);
     wf_raise(rc, &b);
+    if (w->loopslot) {                  /* the loop slot: the loop macro's use */
+        if (w->loopslot->find(rc, &b)) return -1;
+        wf_close(rc, &b, 1);
+        return wf_put(art, o, &b);
+    }
     kb_puts(&b, "for (;;) { ");
     if (w->srch->head(rc, &b, bound.p)) return -1;
     kb_puts(&b, "if ");
@@ -400,6 +546,7 @@ static int wf_find_define(mf_art *art, uint32_t handle, const mf_hooks *h, mf_si
     if (w->runs->nterm && run_cmp_prepare(art, w->runs, out)) return -1;
     if (w->srch->define && w->srch->define(art, &rc, out)) return -1;
     if (w->fnslot && w->fnslot->define(art, &rc, out)) return -1;
+    if (w->loopslot && w->loopslot->define(art, &rc, out)) return -1;
     if (w->strm->define && w->strm->define(art, &rc, out)) return -1;
     for (unsigned i = 0; i < w->nstr; i++)
         if (wf_span_define(&rc, &w->str[i], out))
@@ -445,6 +592,10 @@ const gate_contract wf_find_ct = WF_FIND_SERVES("wfE", "E-find");
  * construction (one initializer, WF_FIND_SERVES), so the slot cannot decline
  * where E-find was chosen (r411 SLOT-2). */
 const gate_contract wf_fn_ct = WF_FIND_SERVES("wfn", "walk-fn");
+
+/* The loop slot's row's contract (walk-loop, table wfl, R-67): E-find's own
+ * by the same construction, for the same reason. */
+const gate_contract wf_loop_ct = WF_FIND_SERVES("wfl", "walk-loop");
 
 const arm wf_find_arm = {
     WF_FIND_ID,

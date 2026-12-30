@@ -164,6 +164,23 @@ MF_OPT("walk-vector", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "machine code, and those bytes count toward the size caps (a pattern at a cap's edge can "
        "change form); denied, the artifact's text is the build before's, byte for byte, at every "
        "setting, level and target")
+/* R-67 unit U1 (docs/design/memfn/walk_loop.md rev 2 §3, §9; build go D249,
+ * the deny's class main's R-2): THE LOOP SLOT, the deny of its one row
+ * walk-loop (window_ren.c ren_loop[], walked by kit_walk after the function
+ * slot). At a B-walk of 1 to 4 compares the whole candidate loop is written
+ * as one file-scope macro defined twice by one `#if` in its own text: one
+ * loop over the candidate under gcc, today's loop for every other compiler.
+ * The row reads the site's facts alone (D252). Layer `scalar` on
+ * `walk-vector`'s precedent: LIVE at both settings; denied, the artifact's
+ * bytes are the build before's (U2''s), at every setting and target (the
+ * step's OFF arm, D144 item 4; its control, the shape check's walk-loop
+ * form). CALLER-FACING (main, R-2; D195: the loop can be slower on some
+ * input), named by what the caller sees (D174), with no flags-word bit. */
+MF_OPT("walk-loop", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
+       "the window search's byte walk and its window test run as one loop where the walk tests "
+       "one to four compares, when the C compiler is gcc (other compilers keep the two-step loop, "
+       "which is in the same text); denied, the artifact's text is the build before's, byte for "
+       "byte")
 /* R-38 Part D (part_d.md rev 4 §5.1 D2 [r1pd F6]; D174 name): the run
  * reply's verified extent may hold positions of three or more members, each
  * tested against its full set. Denied, EVERY stretch mode is clipped to the
