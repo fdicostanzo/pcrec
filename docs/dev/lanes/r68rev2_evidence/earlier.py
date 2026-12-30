@@ -20,6 +20,7 @@ R67 = 'c36d60faf'
 R428 = 'lane/memfn-r64'
 R428_DIR = 'docs/dev/reviews/2026-12-30-r428-memfn-hoplimits-design'
 SELF = 'docs/dev/lanes/r68rev2_evidence/r68_pop.tsv'
+EXTRA_SELF = None  # a predicate on a repo-relative path: every committed COPY of the generator's output (COORD-1)
 TICK = re.compile(r'`([^`\n]{1,200})`')
 
 
@@ -60,7 +61,7 @@ def seen(tree):
                 p = os.path.join(d, f)
                 rel = os.path.relpath(p, tree)
                 src = rel.split('/')[3] if rel.startswith('docs/dev/lanes/') and rel.count('/') > 3 else rel
-                if rel == SELF: continue  # the generator's own output is not an earlier list (a re-run reproduces it)
+                if rel == SELF or (EXTRA_SELF and EXTRA_SELF(rel)): continue  # the generator's own output is not an earlier list (a re-run reproduces it)
                 if f.endswith('.tsv'):
                     if os.path.getsize(p) > 50 * 1024 * 1024: continue
                     add(src, [x for l in open(p, encoding='latin-1') for x in l.rstrip('\n').split('\t')])

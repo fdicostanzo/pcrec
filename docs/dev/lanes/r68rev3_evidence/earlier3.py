@@ -25,8 +25,17 @@ sys.path.insert(0, os.path.join(HERE, '..', 'r68rev2_evidence'))
 import earlier as E2  # noqa: E402
 
 ROOTS = ['docs', 'memfn/docs', 'tests/memfn']
-R67_BUILD = 'lane/memfn-r67'
+R67_BUILD = os.environ.get('R68_R67_REF', 'lane/memfn-r67')  # COORD-5: pin a commit with the run (the rows did not move when both refs moved)
+MAIN_REF = os.environ.get('R68_MAIN_REF', 'origin/main')
 SELF = {'docs/dev/lanes/r68rev3_evidence/r68a_pop.tsv', 'docs/dev/lanes/r68rev3_evidence/gen_pop3_out.txt'}
+# COORD-1 (r428 re-check 2): every later lane's committed COPY of the generator's output is the generator's own output
+# too, or a re-run at the freeze takes all 96 frozen rows as seen. By name, in any lane's evidence directory.
+COPY = re.compile(r'^docs/dev/lanes/r68[a-z0-9]*_evidence/(r68a_pop[^/]*\.tsv|gen_pop3_out[^/]*\.txt)$')
+
+
+def is_self(rel):
+    return rel in SELF or bool(COPY.match(rel))
+
 TOKCH = re.compile(r'[\[\\{(.]')
 MAXF = 50 * 1024 * 1024
 
@@ -57,6 +66,7 @@ def written(p):
 class Census:
     def __init__(self, tree):
         E2.SELF = 'docs/dev/lanes/r68rev3_evidence/r68a_pop.tsv'  # rev 2's file is read now; rev 3's own is not
+        E2.EXTRA_SELF = is_self
         self.S, self.by = E2.seen(tree)
         self.texts = []
 
@@ -71,14 +81,14 @@ class Census:
             for d, _, fs in os.walk(os.path.join(tree, root)):
                 for f in fs:
                     p = os.path.join(d, f); rel = os.path.relpath(p, tree)
-                    if rel in SELF: continue
+                    if is_self(rel): continue
                     t = text_of(p)
                     if t is None: continue
                     add('fields:' + root, strings_of(f, t), t)
         r2 = os.path.join(tree, 'docs/dev/lanes/r68rev2_evidence/r68_pop.tsv')
         t = open(r2, encoding='latin-1').read()
         add('r68rev2 population', [l.split('\t')[-1] for l in t.splitlines()], t)
-        names = E2.git(tree, 'diff', '--name-only', 'origin/main...' + R67_BUILD, '--', 'docs', 'tests').split()
+        names = E2.git(tree, 'diff', '--name-only', MAIN_REF + '...' + R67_BUILD, '--', 'docs', 'tests').split()
         for f in names:
             t = E2.git(tree, 'show', '%s:%s' % (R67_BUILD, f))
             if t: add('branch:' + R67_BUILD, strings_of(f, t), t)
