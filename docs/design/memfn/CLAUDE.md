@@ -49,7 +49,7 @@ Editing here: read NOTES.md first (standing rules, the full index lines, history
 - `neon_v/` — its probes and drills.
 - `neon_v_d27_extract.md` — the G2-N D27 blinded author's cut extract of `neon_v.md` (re-cut, never edited alone).
 - `walk_table.md` — the byte loop's table form, a row above B-walk (PROPOSED, D238, R-62; lands only if `docs/dev/lanes/loopmend_rule.md` holds).
-- `hop_limits.md` — R-68/D251: the hop's limit as an expected shift, and the byte walk's table floor per compiler (PROPOSED rev 1; rule `docs/dev/lanes/r68time_rule.md`).
+- `hop_limits.md` — R-68/D251: the hop's limit as an expected shift on a failing probe, and the byte walk's table floor per compiler (PROPOSED rev 2, after r428; rule `docs/dev/lanes/r68time_rule.md`).
 - `walk_vs_v1_record.md` — the CLOSED record of the set-FIND form question (read before proposing a non-walk default).
 - `walk_vector.md` — R-64/D239/D240 vector form of the window search's byte loop: the loop as a named file-scope macro by default and the inline function under a vector level (D240 add. 1), SIMD rows as its bodies (PROPOSED rev 4.1, after r414).
 - `landctx_design.md` — R-55 landmark context on PRE presence entries: the kit design (rev 3.1, r254 text fixes applied).
