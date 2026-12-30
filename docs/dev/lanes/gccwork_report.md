@@ -41,7 +41,7 @@ By shape, one bare function of n states (`shapes.py`, `shapes.txt`), work in M:
 - **There is a second cause**, the last two rows: a long chain. State 1,000 stands behind 999 tests of the same position, and several passes (jump threading, value ranges, dominators) carry all of them along. A real pattern of it: `(?:(a{1,1000})b)*c`, 1,002 states, 84,847 M; `{1,2000}` 339,554 M, and in a second run beside other work it passed my 60 s limit. -O1 does not cure this one (26,352 M). Runs without a choice are already one step (r418 F1).
 - What was refuted: hiding the position from the compiler leaves the knot as it is (72,360 M); keeping it in memory makes it worse (223,675 M).
 - clang has no such restart (11,063 M at N = 9) and has bad cases of its own: nginx costs it 246,364 M WITHOUT groups, so the search does that, not the group step.
-- **Stop rule:** only gcc 15.2 is installed, so I cannot say whether other versions do the same. -Os and -O3 do (72,759 and 72,918 M).
+- **Stop rule:** only gcc 15.2 is installed, so I cannot say whether other versions do the same. -Os and -O3 do (72,759 and 72,918 M). Not measured either: seconds, arm64, gcc's memory.
 ## Ways to write it
 Same artifact, only the walk changed (`variant.py`, `forms.py`). N = 9 beside `(?:(a{1,1000})b)*c`; walk cost = instructions a match of the whole find-all, against the form of today, gcc.
 
@@ -79,12 +79,11 @@ What stops the group step under `--engine=dfa` (`ceiling.sh`, `ceiling.txt`):
 | state-set elements | 48,000,000 | `^(a\|b)*a(?:a\|b){12}` once the bytes are raised | `--max-subset-elems` |
 | table entries (states x classes) | 2,000,000 | not reached here | none |
 
-- **The 4,096 is reachable, and it refuses a cheap walk.** `(a+)x*b{5000}c` compiles without groups; with them it is refused for "4096 states", although its walk would be 4 states and 479 bytes of C (the same pattern behind `^` shows it): the limit counts states before runs are joined. `--max-dfa-states-goto=1000000` changes nothing. `docs/spec/limits.md` §3.3.3¶2b says "the same ceilings", but §3.3.1's table does not list this one.
-- **Five patterns of the 5,766 are refused for the group step's limits**, all made up (`refused.txt`): two by bytes, three `{4000}` counts by the 4,096.
+- **The 4,096 is reachable, and it refuses a cheap walk.** `(a+)x*b{5000}c` compiles without groups; with them it is refused for "4096 states", although its walk would be 4 states and 479 bytes of C (the same pattern behind `^` shows it): the limit counts states before runs are joined. `--max-dfa-states-goto=1000000` changes nothing. `docs/spec/limits.md` §3.3.3¶2b says "the same ceilings", but §3.3.1's table does not list this one. **Five patterns of the 5,766 are refused for the group step's limits**, all made up (`refused.txt`): two by bytes, three `{4000}` counts by the 4,096.
 - **Proposed:** one limit of the group step's own for both kinds of pattern, 10,000 states, raise-only, `--max-group-states=N`, named in the refusal. The bytes stay the bound that keeps gcc's work down.
 - **Compile time needs no limit of its own.** States and bytes are counted before gcc runs and already bound it (worst seen, about 0.1 M x states squared; with the entry switch 82,929 M at 2,002 states). A user who raises the bytes accepts the square: N = 11, 4,096 states, passes 60 s as it is, 63,964 M with the switch.
 - **For T3**, where today's program is the alternative, the question is choice, not refusal: 443 of the 449 have fewer than 256 states, and 256 is where a knot starts to cost several times today's artifact (6,333 M against 828 M).
-- **Not measured:** seconds (an evening box), other gcc versions, arm64, memory of gcc.
 **Patterns for the suite** (none gives a wrong answer): `(a+)x*b{5000}c` (refused, no option), `(a+)x*b{4000}c`, `(?:(a{1,1000})b)*c`, `(?:(a{1,2000})b)*c`, `(\w+)=.{0,10}(\d+)`, `(\w+)\W+(?:\w+\W+){0,5}(\w+)`, `(\w+)[^\n]{0,8}error`, `(\w+) .{0,12}x`.
 ## STATE AT HANDOFF
-STATE: done. Branch lane/gccwork. Last rulings applied: R-1 and R-BOX. OWED: none. Nothing runs.
+STATE: done. Branch lane/gccwork. Last rulings applied: R-1 and R-BOX. Nothing runs.
+OWED: none
