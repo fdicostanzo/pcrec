@@ -207,3 +207,14 @@ PLACE-1.
 - **The job copy:** queue it from the fix tip, whose N_SHA is that tip.
 - **The scope slip** (tests/harness/run.sh mktemp under /var/folders): reported to main; the harness is main's.
 - **The process change:** for a subject that will be timed, census the frozen timed list at setup. ACCEPTED as a proposed skill change for main.
+
+## ADDENDUM: the reviewer's read of the LOOP-1 fix (code 40810e1a3, tip 87f94fe98), 2026-12-30 ~18:10
+
+The coordinator's verdict: no open item changes the timed text or the matches.
+- **LOOP-1 HOLDS.** One predicate, `wf_raises` (ncore && clo < 0), drives RAISE, the F read and the gcc start `S + (C < N ? C : N)`, in the gcc arm only; the #else arm is untouched. Non-RAISE starts print the same `S + C` as before, and only g0008, g0026 and g0040 move.
+- **No src/cli/lib/memfn/src change** between 40810e1a3 and 87f94fe98.
+- **Identity, 606 rows:** the deny equals BASE 606/606, the 241 nulls are unmoved, clang tokens and machine code equal BASE in 4 cells 365/365, and gcc moves 365. D252 8/0 with its controls red.
+- **The shape check** with the RAISE witness: 34/0, and 30/0 at 40810e1a3's own check.
+- **SPEC-1 HOLDS** in the spec. PARTLY elsewhere: two stale comment phrases remain (the wrap_shape_check.py docstring and the S5998 header), no timed byte. Ruled: a follow-up, owed before R-67 lands on main.
+- **JOB-1, CHECK-1 and CHECK-2 HOLD.** S5992's anchor matches once, and S6017 was added.
+- **Not re-run by the reviewer:** S6017's mech and the guard-page answers on walkloop_raise.rxt; both are the lane's evidence.
