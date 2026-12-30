@@ -8,5 +8,5 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_REACH='"$PCREC" -p rx -e utf8 --features=all --pattern "(?:\p{L}{1,50} ){3}" -o - 2>&1 | grep -oE "built at --tune=min-size instead"'
 SAB_REACH_EXPECT='built at --tune=min-size instead'
-SAB_BEFORE='    return run->end == RUN_OVER_BYTES &&'
-SAB_AFTER='    return false && run->end == RUN_OVER_BYTES &&   /* SABOTAGE S5320 */'
+SAB_BEFORE='    bool dial = run.end == RUN_OVER_BYTES;'
+SAB_AFTER='    bool dial = false && run.end == RUN_OVER_BYTES;   /* SABOTAGE S5320 */'

@@ -37,5 +37,5 @@ SAB_COUNT=1
 # `--features assertions` (run_resource_tests.sh's PFD_WIT measurement line).
 SAB_REACH='"$PCREC" -e utf8 -p rx --features assertions -o - --pattern "(\p{Xwd})\b" 2>/dev/null | grep -o "size cap retry, hybrid" | head -1'
 SAB_REACH_EXPECT='size cap retry, hybrid'
-SAB_BEFORE='    return s->size_drop_rung < SDR_NO_PREFILTER && !s->dfa_disabled &&'
-SAB_AFTER='    return false && s->size_drop_rung < SDR_NO_PREFILTER && !s->dfa_disabled &&   /* SABOTAGE S420 */'
+SAB_BEFORE='    return s->size_drop_rung < SDR_NO_PREFILTER &&'
+SAB_AFTER='    return false && s->size_drop_rung < SDR_NO_PREFILTER &&   /* SABOTAGE S420 */'
