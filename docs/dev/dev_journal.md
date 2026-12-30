@@ -30361,3 +30361,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 12:42 KIT: R-68 re-check says REVISE; limit becomes the plain one, no hop at a window of 2 or fewer (accepted); night 01-01/02 at the earliest; asked to split the jump limit from the compare floor.
 - 12:44 The owner's suspicion holds for the JIT itself (pcre2_notes/jit-passes-with-groups.md): after its start search it makes ONE forward walk that fixes end and groups. How much of our gap that explains is lane jitsteps' question.
 - 12:45 KIT: R-68 (a), the jump's limit, goes alone and first, night 12-31/01-01; (b) after. PLAN: the fixed-place switch's re-timing right after it the same night, on a merge of capu4d4 + (a) + R-67; needs (a)'s final commit by about 20:00 on 12-31.
+- 12:57 r433 filed: the finisher design is READY for units A and B, C after three text fixes (lane finisher3, sonnet); sabotage S6011 to S6013 reserved for unit C.
