@@ -1,0 +1,17 @@
+S5950 (lane r64u2pfix, 2026-12-29, Mac, gcc-16 builds of 80b61f7aa; the plant applied to the worktree's window_find.c by
+tests/mech/lib/replace.py from the row's own SAB_BEFORE/SAB_AFTER, built, copied out, reverted, rebuilt):
+  BEFORE applies:                 replace.py "replaced 1 occurrence(s), verified after-text present"
+  REACH clean:                    WV-DEFINE-IN-ORDER
+  REACH plant:                    NO-WV-DEFINE-IN-ORDER
+  plant's \d{8} define line:      #define RX_MF1_WV(rx_mf1_s, rx_mf1_c, rx_mf1_n) while (rx_mf1_c < rx_mf1_n && ...
+  wrap_shape_check --every 100, plant: checks passed 2, failed 73, rc 1; first red
+      FAIL: [wrap-shape-byte] b'[\\x{80}\\p{ASCII}]': uses ['RX_MF1_WV'] vs definitions []: not one use per defined site
+  wrap_shape_check --every 100, clean: checks passed 18, failed 0 (byte 3 movers, utf8 0: no floor under sampling, F5)
+  harness tests/ucp (CC=gcc-16, SKIP_ORACLE=1): clean 9147 passed / 0 failed; plant 8558 passed / 589 failed
+  VALIDATE_ONLY=1 run_sabotage_matrix.sh S5950 S5665 S5667 S5890 S5891 S5899: 6 definitions valid
+  cloud_mech_shards.tsv regenerated (cloud_units_plan.py mech --measured .. --setup 70 --shards 120 --write): S5950 shard 83
+  tests/ci/cloud_population.sh: all kinds hold their populations; m6read_check_sab_anchors: all anchors resolve;
+  check_sab_reach_arms --selftest and plain: green; check_sab_after_idents: rc 0
+S5899 against the new facts control (handle 2 + RX_SPAN_WV(x) added), the control's awk under five exemption patterns:
+  ^#define [A-Z_][A-Z0-9_]*_MF[0-9]+_WV[(]  PASS (shipped)   ^#define RX_MF1_WV[(]  RED   _WV[(]  RED   [(]  RED
+  ^#define [A-Z_][A-Z0-9_]*_MF[0-9]+_WV     RED (S5899's AFTER)
