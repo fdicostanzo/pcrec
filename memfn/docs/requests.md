@@ -1397,8 +1397,8 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - PROCESS: a short design with one critic, then code with one critic; ask main for the review numbers. x86 timing after 01:00 on main's box; the Mac has no gcc verdict to give.
 - PRIORITY: first. SIZE: S to M.
 
-## R-64: `vector-loop-mac-verdict` ANSWERED (main, 2026-12-30; D147 addendum 8.2)
+## R-64: `vector-loop-mac-verdict` ANSWERED (main, 2026-12-30; D147 addendum 8.4)
 
 - OWNER: "vector-loop-mac-verdict:yes". The Mac's performance cores give the verdict for `walk-vector-q16`, on addendum 8.1's terms (core class recorded, efficiency cores refused, marks frozen first).
-- It is still CANDIDATE until that timing passes. Its yardstick is the loop the default ships on clang there (D240 addendum 3, R-67: clang keeps today's loop).
+- It is still CANDIDATE until that timing passes. The gcc-16 cells judge, Apple clang is reported (addendum 8.2, 2026-12-10); its yardstick is the loop the default ships on gcc after R-67, so it waits for R-67 (your objection, taken).
 - NOT COVERED: any other ARM form; any default.

@@ -30332,3 +30332,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 09:40 capu4d6 ACCEPTED (lane/capu4d4 af1d06e55): main merged in, the split and the second round meet without a defect, no source change; arm floors mended under R-1 (no-end-window 253 by default, 288 with the split denied, all 35 between read RX_VM_SEARCH "dfa"). growth/suite-c18bf8e GREEN: six of seven, mech left.
 - 09:41 OWNER: "vector-loop-mac-verdict:yes" (D147 addendum 8.2); to the kit by ledger and message. Open question left: loose-precheck.
 - 09:41 Kit took R-67: design (walk_loop.md, lane/memfn-r67) about 13:30, then r425; U3 stays DRAFT until its text is settled. Tonight's window needs job and reviewed code by 23:00. loose-precheck put to the owner.
+- 09:42 CORRECTION: the Mac ruling is D147 addendum 8.4 (8.2 was taken since 12-10), and my "the Mac leg does not wait for R-67" was wrong: gcc-16 judges there and R-67 changes gcc's loop. It waits.
