@@ -63,7 +63,7 @@ The kit manager (`/pcrec-memfn-manager`).
   - (a) goes ALONE and first. Its likely night is 12-31/01-01. Lane r68rev3 (~16:30), then a re-check, the build and r429.
   - (b), the one-row floor, follows later.
   - Main's conditions: the k <= 2 wins counted with their cost; mark D judged on the moved k <= 2 sites; k >= 3 sites are the null.
-- **U3 (r64u3fix):**
+- **U3 (done to d3bcbdb13; R-12 fixed; cloud deferred to re-base):**
   - Rulings R-12..R-16. The manager STOPPED two of its local mech batches (R-14, R-15).
   - S5984-S5986 are cloud-judged. It must confirm R-12 (the check_targets fixpoint) and S5981's REACH, then hand back. Then send cloud test and mechrows on its tip.
 - **Lock rule:** r67u1 has PRIORITY on worktrees/.mac-suite.lock. No long local mech batches on the Mac.
