@@ -31,8 +31,7 @@ Branch lane/capu4d4, cut from main at c1a3982e8, main merged in twice (9fe13ceee
 
 | check | result |
 |---|---|
-| run_split.sh: the default's splits against libpcre2, the model, the entries | 7 passed, 0 failed: 566 patterns, 84,900 subjects, 40,737 matches; 574 move and 372 stay as the model says |
-| run_span_store.sh | 5 passed, 0 failed |
+| run_span_store.sh (5 passed, 0 failed); run_split.sh: the default's splits against libpcre2, the model, the entries | 7 passed, 0 failed: 566 patterns, 84,900 subjects, 40,737 matches; 576 move and 372 stay as the model says (the merged tree) |
 | every corpus pattern that splits, 6 entry requests, 3 arms (byte, utf8, utf8 checked), built by gcc with -Werror | 509 patterns, 9,162 artifacts, 0 failures |
 | every section of `make test`, one by one on the box, most of them on the merged tree | green; 14 were red and are repaired (below), their scripts run again |
 | `test-tiered-entry` (not part of `make test`) | **RED, 3 checks, and red before this branch**: the old compiler c1a3982e8 gives the same three lines, corpus part included |
