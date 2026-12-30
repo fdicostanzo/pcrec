@@ -26,7 +26,7 @@ Already moved INTO make test since D136: test-encoding-checks (it is in TEST_SEC
 | test-recursion-lbsweep | no | none found | journal 2026-08-24 (9,240 cells agree); nothing since | ~4 min (Makefile header) | Call inside a lookbehind vs libpcre2, 908 patterns x 22 subjects | libpcre2 10.46 as live oracle |
 | test-specimen | no | none found | journal 2026-08-24 only; no later evidence | unknown | RFC 5322 factored-with-subroutines costs nothing (4 spellings -> same DFA) | libpcre2 + in-tree pinned numbers |
 | test-frame-buffer | no | mech arm `framebuffer` (matrix:2292); S155 sabotage | journal 2026-08-24; mech arm runs only if a framebuffer row is selected | unknown (~105 MB resident) | Caller-provided frame buffer measurements | pinned counts in script, re-pinned |
-| test-tiered-entry | no | none found | no evidence found | "a few minutes" (Makefile header) | Two-tier default entry: whole-corpus tier classification vs stamps | structural biconditional, no history pin |
+| test-tiered-entry | YES since 2026-12-30 (lane tieredred; it stood red for two months) | make test | no evidence found | "a few minutes" (Makefile header) | Two-tier default entry: whole-corpus tier classification vs stamps | structural biconditional, no history pin |
 | test-revend-twin | no | mech arm `revtwin` (matrix:3182) | no evidence found (lane revbuild report only) | ~30 s | rev-end window vs -fno-rev-end vs libpcre2 | libpcre2 10.46 oracle |
 | test-uprops-utf8 | no | none found | no evidence found | unknown (whole code-point space) | Unicode property tables over all code points, UTF-8 | committed oracle store |
 | test-spec (spec_mod0) | no (test-spec-history IS) | none found | no evidence found | ~27 s (testing.md measured) | Standalone D27 spec-first suite | none |
