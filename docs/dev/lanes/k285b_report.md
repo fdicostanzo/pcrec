@@ -1,101 +1,126 @@
-# Lane k285b: what one attempt leaves behind for the next (K285, review r432 F1)
+# Lanes k285b and k285c: what one attempt leaves behind for the next (K285, review r432)
 
-STATE: stopped
+STATE: complete but for the cloud runs
 
 ## Result
-Stopped by the brief's stop rule. The leak is closed at the class level on this branch (2b03461e9, a WIP commit), and
-the internal error is gone, but closing it moves the emitted text of patterns that compile today. It must: the
-internal error is only one of the leak's two effects. The other one is silent and ships now.
+The leak across size attempts is closed. Everything a fallback row writes for the attempts after it is one struct,
+`RowState` (src/core/compile.c), and the late unroll ladder takes it back whole. The review's internal errors on the
+shipped limits are gone: 211 of 1,320 inputs before, 0 now. No accepted input is newly refused, and no corpus
+pattern moves.
 
-## The silent half
-The late ladder goes back to an attempt that had its prefilter, but `dfa_disabled` stays set, so every factor it tries
-is written without the prefilter. Where one of them fits, that artifact ships: a VM without its prefilter, stamped
-`RX_ENGINE_SEL "selected"` as if nothing had been given up. No wrong match; a slower search and an untrue stamp.
+Patterns past the size limits do move, as ruled (R-1): 169 of the 1,320 compile to another text. Their old
+artifact had silently lost its prefilter; now it has it, or its stamp says why not.
 
-One input, shipped limits, default options plus `--features all`:
-`(a){5,}((a)|ab){4}[ab][ab][^a]{4,20}` 66 times, then `c$`.
+## The fix
+- `fit_row_write`, outside the driver, is the one writer for the rows. It is handed the failed attempt and the struct,
+  so it cannot reach a driver local. A cell written in the driver's own body is not caught by that.
+- The struct stands in `CompileRun`, the caller's object, so its value survives the `longjmp` by the C standard and no
+  cell is `volatile`.
+- From the review of k285b's build (lane k285c), three changes: the late ladder reads the restored options, not the
+  driver's older copy (no effect today, no row writes that bit); the rows the ladder measured under are recorded where
+  an attempt takes its factor, one place instead of two; the struct's comment no longer names a check that did not exist.
+- F3: the trace build records each time the ladder's figures were asked and held (`remeasure`).
 
-| compiler | K | `VM_PREFILTER` | `ENGINE_SEL` | bytes |
-|---|---|---|---|---|
-| base 63e0dc1fe | 1 (size-model) | none | selected | 292,670 |
-| this branch | 1 (size-model) | hybrid | selected | 525,780 |
-| base with `--unroll=1` | 1 (option) | hybrid | selected | equal to this branch's but for the `UNROLL_K` lines |
+## Census of the cells that live across attempts
 
-Of the 130 movers found (below), base ships none with a prefilter:
-
-| moved to | count | equal to base's own `--unroll=1` artifact |
-|---|---|---|
-| hybrid | 89 | 77 |
-| no prefilter, now stamped `overflowed-prefilter` | 41 | 19 |
-
-## What is asked of the manager
-May the text of these patterns move? My recommendation is yes: today's text is the defect, and any fix that restores
-`dfa_disabled` moves it (the review's one-field `dd.diff` restores the same cell). The way that moves nothing is to
-leave the leak and forget entry 0's figures, which keeps the lost prefilter and the untrue stamp. The artifacts grow
-(292,670 to 525,780 bytes above), all within the limits. The speed was not timed.
-
-## The fix on the branch
-`RowState` (src/core/compile.c) holds every cell a row writes. `fit_row_write`, outside the driver, is its one writer for
-rows; `LateLadder.rows` is a whole copy, restored by one assignment. The struct stands in `CompileRun`, the caller's
-object, so its value survives the `longjmp` by the C standard and no cell is `volatile`; only the pointer is, for
-`-Wclobbered`. What catches a cell added outside it: `fit_row_write` is handed only the failed attempt and the struct,
-so it cannot reach a driver local. A write placed in the driver's own body is not caught by that; the struct's comment
-names a check in run_fallback_table.sh (i) that lists the driver's `volatile` cells, and that check is NOT WRITTEN yet.
-
-## Census of the cells that live across attempts (step 1)
-
-| cells | written by | set back by, before | on this branch |
+| cells | written by | set back by, before | now |
 |---|---|---|---|
-| `defo.flags`, `xdeny`, `collapse_reason`, `size_drop_rung`, `size_cap_bytes`, `size_cap_limit`, `fit_nseq`, `fit_fired` | the rows' `sets` routine (`flags`, `xdeny` also at the start) | the late ladder, by hand, one by one | in `RowState` |
-| `dfa_disabled`, `overflow_why`, `dfa_was_engine`, `budget_fallback`, `nfa_cap_arrival`, `comp_state` | the same (`comp_state` also by the harness lever) | NOBODY: r432's six | in `RowState` |
-| `look_why` | the same | nobody; a seventh the review did not list, read only behind its `fit_fired` bit, so harmless | in `RowState` |
-| `fit_seq_rows`, `fit_seq_cells` | the same | nobody; bounded by `fit_nseq` | in `RowState` |
-| `st_phase`, `st_idx`, `st_past_nodes`, `st_k`, `st_ok`, `st_code`, `st_total`, `st_nodes`, `st_whylen` | the size term | BY HAND IN TWO PLACES: a restarting row clears them, the late ladder sets entry 0 and the start | unchanged |
-| `st_final_k`, `st_rescue`, `st_capexcl` | the ladder's end | a restarting row only; read only after the ladder's end has written all three | unchanged |
-| `st_fc`, `st_sc` | the size term | the late ladder (entry 0) only; read only where the entry was written | unchanged |
-| `st_fired` | the ladder's end (two sites) | nobody needs to | unchanged |
-| `defo.unroll_k` | the ladder, the final attempt, the probe | a restarting row (K100) | unchanged |
-| `late`, `late_on`, `late_own`, `late_ref`, `late_err`, `raise_any` | the late ladder's arming and entry | nobody: once a run | unchanged |
-| `split_denied` | `decline-split` | nobody: stays for the run | unchanged |
+| `defo.flags`, `xdeny`, `collapse_reason`, `size_drop_rung`, `size_cap_bytes`, `size_cap_limit`, `fit_nseq`, `fit_fired` | the rows (`flags`, `xdeny` also at the start) | the late ladder, by hand, one by one | in `RowState` |
+| `dfa_disabled`, `overflow_why`, `dfa_was_engine`, `budget_fallback`, `nfa_cap_arrival`, `comp_state` | the rows (`comp_state` also by the harness lever) | NOBODY: r432's six | in `RowState` |
+| `look_why`, `fit_seq_rows`, `fit_seq_cells` | the rows | nobody; read only behind `fit_fired` / `fit_nseq`, so harmless | in `RowState` |
+| `st_phase`, `st_idx`, `st_past_nodes`, `st_k`, `st_ok`, `st_code`, `st_total`, `st_nodes`, `st_whylen` | the size term | a restarting row clears them, the late ladder sets entry 0 | unchanged |
+| `st_final_k`, `st_rescue`, `st_capexcl`, `st_fc`, `st_sc`, `defo.unroll_k` | the size term | read only after the same ladder wrote them | unchanged |
+| `st_fired` | the ladder | nobody needs to | one writer, was two |
+| `late*`, `raise_any`, `split_denied` | once a run | nobody | unchanged |
 | `dmemo`, `find_union`, `meas_union` | every attempt | nobody: they only grow | unchanged |
 
-## Refusals where a smaller factor fits (step 3)
-Not this leak, and not a defect of the ladder: the declared-capacity floor, which docs/spec/limits.md §8a¶5 promises.
-In 1,176 inputs, 48 refusals compile with an explicit factor, always `--unroll=1`, and each of the 48 messages says
-`try --unroll=1`. In all 48 the default factor declares no `subject_ceiling` (0) and `--unroll=1` declares one of 2 to
-7 (read with the size limits raised), so the ladder may not choose it. Taking it would change the contract: a long
-subject the default would carry gives up instead. Left as it is; whether D203 outranks the floor is not a lane's call.
+## What moves, and why
 
-## Review F2, the four places (step 4)
-The struct settles none of them; each reads the size term's figures or a union, not the rows' state.
-- `unroll_could_fit` on entry 0, `size_ladder_advice` after a row on the final attempt, and the `K` kept across a row
-  that does not restart: figures or a choice measured under another row set. Another matter, no case found.
-- `find_union` / `meas_union`: only grow, so a final artifact can carry more stamp bytes than its rung measured.
-  Another matter, not reached.
+| before | now | count | why |
+|---|---|---|---|
+| no prefilter, `selected` or `size-cap-retry`, `K` = 1 | `hybrid`, same `ENGINE_SEL`, `K` 1 or 2 | 128 | the prefilter is back; 16 of them are `cap-rescue`, 12 of these at `K` = 2 |
+| no prefilter, `selected` (39) or `size-cap-retry` (2) | no prefilter, `overflowed-prefilter`, `K` = 1 | 41 | the ladder finds no factor that fits with the prefilter, so it is dropped again, and the stamp now says so |
 
-## Validation so far
-- The critic's set, `k285b_evidence/sweep.py ship`: 1,176 of 1,320 inputs (my 590 s cap ended the run; the last 144 were
-  not run). Base 146 internal errors, this branch 0; 23 of the 146 compile, 123 are size refusals. No accepted input
-  is newly refused. 735 compile the same, 130 compile with other text.
-- `scripts/emit_sweep.py` against 63e0dc1fe over the corpus, default and `--engine=vm`: 0 movers, 0 asymmetric. The
-  `--engine=vm` run ends rc 1 only because I did not pass `--no-differ-floor`. So no corpus pattern shows the move.
-- `make -s strict`: rc 0. Ten sabotage rows re-anchored (S253, S649, S651, S905, S1709, S3984, S4567, S4569, S5067,
-  S6010); the anchor check passes, none of the ten was run.
+`size-cap-retry` in the first row is the stamp of `drop-end-mark`, taken before the attempt the ladder goes back to;
+the `K` = 1 before was the one the ladder found for the text without a prefilter. All 128 are, but for the `UNROLL_K`
+lines, the text main gives today at that explicit `--unroll`; so are 19 of the 41. The 211 former internal errors: 188 are size refusals, 23 compile.
 
-## Not done
-The 144 inputs above; the lowered-limit inputs; `--engine=dfa` over the corpus; the ASan build; the positive control
-(F3); both witnesses in section (i); the growth cells; S6014 to S6016; the shard tables; `make test-plan-lint` and
-`make test-doc-lint`.
-For F3, a shape that needs one writer: set `st_fired` where an attempt takes its ladder factor, since every final
-attempt follows a ladder attempt, then a trace record at the comparison and an assert on an ordinary ladder compile.
+Answers: the 169, and the 23 that compile only now, were asked 29 texts each (`k285b_evidence/answers.py`), every
+input with both matches and failures among them. 5,568 texts: 4,380 equal to libpcre2 in every span; 1,021 that
+libpcre2's matcher gave up on, equal to its DFA matcher in match or no match; 167 where the new artifact gives up, and
+there the old one does too wherever it exists. The old artifact gave up on 244 texts the new one answers. After two such texts
+the old artifact was not asked again, so 3,000 texts were compared with libpcre2 only. 0 differences.
 
-## Patterns for the suite
-Not added yet: the review's two, and the 66-unit pattern above (right answer: it compiles and keeps its prefilter, or
-its stamp says why not).
+## Speed of three patterns that get the prefilter back
+`k285b_evidence/timing.py`, gcc -O2, core 6, cycles per search: the median of 41 rounds, the middle half of the rounds
+in brackets. Texts of 4,000 to 5,600 bytes: prose without a match; the same with a match at its end; that match with
+its last byte changed. Other processes ran on other cores.
+
+| pattern | text | before | after |
+|---|---|---|---|
+| `(a){5,}((a)\|ab){4}[ab][ab][^a]{4,20}` x66 `c$` | no match | 13,200 (13,139..13,268) | 108 (105..111) |
+| | match | 68,583 (68,476..68,964) | 39,697 (39,583..40,175) |
+| | last byte changed | 114,398 (112,490..116,155) | 115 (108..125) |
+| `(a){5,}((a)\|ab){4}[^a]{4,20}` x120 `(x)$` | no match | 13,317 (13,299..13,604) | 463 (444..478) |
+| | match | 99,360 (98,691..100,659) | 56,494 (56,173..56,809) |
+| | last byte changed | 130,826 (129,975..132,131) | 390 (375..401) |
+| the first, x66 `$` (`K` 1 before, 2 after) | no match | 13,512 (13,488..13,525) | 102 (97..103) |
+| | match | 99,356 (98,579..100,616) | 54,581 (54,123..54,835) |
+| | last byte changed | 116,375 (115,901..117,140) | 122 (106..135) |
+
+No loss in any cell. The price is size: the 66-unit `c$` pattern goes from 292,670 to 525,780 bytes, within the limits.
+
+## Refusals where a smaller factor fits (settled by R-2)
+The size term never chooses a factor that declares a capacity where the default has none (docs/spec/limits.md §8a¶5).
+Those refusals stand, and each names `--unroll=1`.
+
+## Review F2, the four places
+The struct settles none of them: each reads the size term's figures or a union, not the rows' state. One now has a case.
+
+**A `K` kept across a row that does not restart: NEW FIND, not fixed, for the manager to rule.** The other 22 of the 41
+could have kept their prefilter: an explicit `--unroll=1` compiles them as a hybrid, after `drop-end-mark`. The ladder
+measured every factor with the match-end machines, none fitted, and the final attempt at `K` = 8 took
+`drop-end-mark`, which keeps that `K`; no smaller factor is tried without the machines. The next rows then drop
+the prefilter. Repro: `(a){5,}((a)|ab){4}[ab][ab][^a]{4,20}` 72 times, then `$`. Main ships it without a prefilter too, the
+answers are right and the stamp is true: a slower search, no regression. By reading, a restart of the size term at
+`drop-end-mark` once a ladder has run would answer it; not tried.
+
+No case was found for `unroll_could_fit` on entry 0, `size_ladder_advice` after a row on the final attempt, or
+`find_union` / `meas_union`.
+
+## Validation
+| check | result |
+|---|---|
+| the critic's 1,320 inputs, shipped limits | internal errors 211 -> 0; newly refused 0; same text 748; moved 169 |
+| 6,000 random inputs, limits 40,000 / 90,000 | internal errors 19 -> 0 (17 refusals, 2 compile); 4,822 compile the same, 0 moved, 0 newly refused |
+| 8,000 random inputs, limits 25,000 / 75,000 | internal errors 76 -> 0 (all refusals); 2,567 compile the same, 0 moved, 0 newly refused |
+| 6,000 random inputs, limits 12,000 / 30,000 | internal errors 69 -> 0; nothing compiles at these limits, so this set says nothing about accepted inputs |
+| `scripts/emit_sweep.py` against main c5bb93d6d | 9,633 patterns; default (all eight streams), `--engine=vm`, `--engine=dfa` (C text and stderr): 0 movers, 0 asymmetric, rc 0 |
+| ASan + UBSan compiler | the four witnesses and 369 lowered-limit inputs (every one that moved, and 300 more): 0 reports |
+| tests/codegen/run_fallback_table.sh | 332 passed, 0 failed |
+| growth cells `late_pf` (146, 147, 150) and `end_tail` | 25 runs passed, 0 failed; before the fix 147 and 150 are internal errors |
+| `make strict`, `test-plan-lint`, `test-doc-lint`, `test-spec-history`, sabotage anchors, cloud population | rc 0 |
+
+Sabotage rows, each run alone on the committed tree: S253, S649, S651, S905, S1709, S3984, S4567, S4569, S5067, S6010 (the ten
+re-anchored) and S6014, S6015, S6016 (new): 13 of 13 DETECTED, no anomaly.
+
+## Tests added
+- run_fallback_table.sh section (i): the review's two witnesses (refused for size; the advice to unroll less agrees with
+  what `--unroll=1` does), the 66-unit pattern (compiles, stamps `selected`, `hybrid`, `size-model`), and that the
+  ladder's figures are asked on an ordinary ladder compile and after rows have fired.
+- tests/growth/cells.tsv: `memory/late_pf` at 146 (compiles, matcher runs) and 147, 150 (refused).
+- S6014 (one cell left out of the restore), S6015 (the ladder does not record its rows), S6016 (the check never asked).
+- docs/spec/limits.md §8.4¶1d says that the late ladder goes back to the attempt the other rungs started from.
+- Both cloud shard tables planned again. Programs: `k285b_evidence/sweep.py`, `answers.py`, `timing.py`.
 
 ## OWED RUNS
-test/k285b and growth/k285b in the cloud: NOT dispatched, because the tree is not final.
+Dispatched at 7864a9069, which holds all code, tests and spec; later commits touch only this report. Verdicts are owed
+to main as CLOUD-DONE. `git ls-remote origin 'refs/heads/cloud/*/*/k285c*'`:
+
+    7864a9069ab73e3990f9b9602ab586da58847cae  refs/heads/cloud/main/growth/k285c
+    7864a9069ab73e3990f9b9602ab586da58847cae  refs/heads/cloud/main/mechrows/k285c.rows.S253_S649_S651_S905_S1709_S3984_S4567_S4569_S5067_S6010_S6014_S6015_S6016
+    7864a9069ab73e3990f9b9602ab586da58847cae  refs/heads/cloud/main/test/k285c
 
 ## STATE AT HANDOFF
-Branch lane/k285b, not pushed. Rulings file empty, none applied. On a yes: finish "Not done", then dispatch. On a no:
-the branch's struct can stay only without `dfa_disabled` restored, which I advise against.
+Branch lane/k285b, main c5bb93d6d merged in, not pushed. Rulings applied: R-1, R-2, R-3 (the last). No box job is owed.
+known_issues.md is left to the manager. `summary_lint.py --drift` names docs/summary/testing.md, not from this lane.
