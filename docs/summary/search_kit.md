@@ -1,14 +1,14 @@
 # Search sites and the memfn kit
-verified: e639a3a170f15587db51618ee50e0198027dfd7b 2026-12-29
+verified: 6d50e29dec2890f81b11486cfd578567279226ac 2026-12-29
 
 **Delegation** (D146): pcrec describes a search SITE to the kit: operation, operands,
-proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns C text and owns
+proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns C text, owns
 every choice (SIMD forms, the scalar fallback, libc calls). The seam carries facts, never methods (D157).
 Umbrella [MEMFN]; only main files kit requests (memfn/docs/requests.md).
 
 **Layers** (D147): the scalar algorithm stays live and improvable forever; SIMD is a layer that must beat the
 CURRENT scalar best; readings report both. D210 (2026-12-14): SIMD stays OFF by default; a
-competitor loss is answered by a better scalar ALGORITHM first; `-fmemfn-simd` (docs/spec/cli.md §1.24; §1.16 ¶5 gives the default) is the
+competitor loss gets a better scalar ALGORITHM first; `-fmemfn-simd` (docs/spec/cli.md §1.24; §1.16 ¶5 gives the default) is the
 end-stage lever. glibc memchr (SIMD) is in the "scalar" arm too.
 
 **Closed: walk vs V1** (Frank 2026-10-21; docs/design/memfn/walk_vs_v1_record.md): set-FIND uses the
@@ -16,9 +16,9 @@ walk when the subject is unknown. V1 (8-byte SWAR set search, mask kept between 
 adaptive twin were measured and CLOSED: dense stops cost more in bookkeeping than
 the skip saves. flipspike's (d), a resumable SWAR mask search, repeated it: REFUTED in scalar form, SIMD not measured (D210).
 
-**Open search-cost evidence: [OPT-A]** (rare-byte pick, memchr2/3, multi-byte literal search; not started,
+**Open search-cost evidence: [OPT-A]** (rare byte, memchr2/3, multi-byte literal search; not started,
 by measurement, [OPTLOOP]).
-- jitloss: most syntax@0.2 losses to pcre2-jit: memchr restarted per candidate on a frequent first byte; on [OPT-A].
+- jitloss: most losses to pcre2-jit: memchr restarted per candidate on a frequent first byte; on [OPT-A].
 - flipspike (c) memchr2/3: WEAK (3 of 25 K1 patterns).
 - Kit request R-53 (byte-set find, k=1; scalar first, D210) is designed with R-54 on the kit branch. 2026-12-20: owner "spans u1 go: go"; U1 (byte-identical seam refactor) BUILT there, its code round owed; D212 add. 4 lifts the opt hold for pcrec hunks of steps through U5 (not a build go); D186 add. 3: regime rows read only a caller-named `--analysis`.
 
@@ -33,5 +33,5 @@ stay skip, still pcrec-emitted, delegated first), pcrec umbrella [CLASS-RUN-SKIP
 [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN] (scheduled); pcrec's half not started; R-55 ([FLIP-LOSSES] unit 3: landmark context on PRE entries; landctx_design.md rev 3.1; LC-0/LC-1a/LC-1b and main's unit 4 LANDED; public deny `--memfn=no-pres-ctx`, D212 add. 3). First user: [FLIP-LOSSES] (E). Rest of [SPAN-ISEL] unscheduled.
 
 **Search choice: BUILD GO** for KEEP, PAIR, SPAN, TABLE in that order (D221, an exception to the opt hold; docs/design/memfn/look_locate.md; RM landed 71e5379cc). One at a time: recount, tests, code round, timing; an unaccepted kind of loss goes back to him. KEEP = a needed byte's early test stays (kit R-58), LANDED 2026-12-23 (b3a7800cf, one named loss accepted by D221 add. 1); PAIR = priced in cycles, text tested first (R-60, D221 add. 3, docs/spec/tuning.md §2.60, §2.61; LANDED 2026-12-25; losses accepted: add. 2 to 6; denies in §2.60, §2.61); SPAN = search a lookbehind's rarer byte; TABLE = the `-e utf8` rate table, one rate for continuation bytes (D215 add. 2). Accepted losses: D220, D186 add. 4, D221 (JSON, worst x47). K199 stays open. R-61 (K223) landed 12-27.
-**Byte walk** (R-62, landed 12-29): a stop table at six compares or more (docs/spec/tuning.md §2.65). R-66 withdrawn (D246). R-64 (opt-in vector loop) open, [WALK-VECTOR].
+**Byte walk** (R-62, landed 12-29): a stop table at six compares or more (docs/spec/tuning.md §2.65). R-66 withdrawn (D246). R-64 (opt-in vector loop) open, [WALK-VECTOR]: the macro loop (D240) first.
 **Language tables** (D215, D223; [UTF8-LANG-TABLES], after TABLE): counts kept, text not stored; korean, russian, greek, tamil, thai, czech, persian go in; spanish, german, burmese do not for now.
