@@ -294,6 +294,19 @@ MEMFN_CLASS = {
     **{("walk-loop", ly): ("DIFFER",
         {("byte", "c-default"): 214, ("byte", "c-vm"): 0, ("utf8", "c-default"): 104, ("utf8", "c-vm"): 0},
         [(e, "c-default", w) for e in ("byte", "utf8") for w in (b"\\d{8}", b"(?:[.!?])")]) for ly in ("default", "simd")},
+    # skip-floor (R-68 unit (a), lane r68a; hop_limits.md rev 3 §2.6, §2.8; memfn/src/options.def; tuning.md §2.67):
+    # the hop's shortest window: D-hors needs three positions; the deny restores the hop at a window of two
+    # (the build before's text), at both layers (a scalar row, no level), so DIFFER at both, never
+    # ASSERT_ZERO; 0 on c-vm (a window search is a default-engine route, window-skip's 0 there). Floors AT
+    # the measure of emit_sweep's one-binary arm (--extra=--memfn=no-skip-floor, c-default/c-vm, lane r68a's
+    # tip, gcc-16) and tests/memfn/wrap_shape_check.py --form skip-floor --every 1: byte 6, utf8 2 (the
+    # k = 2 corpus windows; `\b(\w\w)\b` with groups takes the VM's search). NOT yet a `--measure` run of
+    # this file (no local axes batch: the cloud axes run is the first). Witnesses `..` (byte) and
+    # `\w\B\w` (both encodings) on c-default.
+    **{("skip-floor", ly): ("DIFFER",
+        {("byte", "c-default"): 6, ("byte", "c-vm"): 0, ("utf8", "c-default"): 2, ("utf8", "c-vm"): 0},
+        [("byte", "c-default", b".."), ("byte", "c-default", b"\\w\\B\\w"), ("utf8", "c-default", b"\\w\\B\\w")])
+       for ly in ("default", "simd")},
     # span-vector-q16 (R-48 unit N2; its design note §5): the vector span's second
     # family's 16-byte LEVEL deny, layer SIMD. ASSERT_ZERO at BOTH layers on EVERY host: inert at
     # SIMD-off, and the sweep's SIMD layer is memfn_top_target on every host (the second family

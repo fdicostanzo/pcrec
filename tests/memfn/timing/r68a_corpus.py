@@ -58,6 +58,7 @@ SHORT_AL = b'ab0 _\n.\xff'
 # synthetic windows at the edges: k = 1 (one position; D-hors needs two, today and after) and k = 2 (moved)
 SYNTH = [r'[^a]', r'\w', r'(?<=a)[^b]', r'\b\w\b', r'[^a]{2}', r'\w\w', r'\b\w\w', r'.\B.', r'(?s)..', r'[^\n]{2}',
          r'\W\W', r'[^ab]{2}(?=b)']
+POPGRP = {}
 KEEP3 = [r'...', r'\b[0-9a-f]{8}\b', r'[^\n]{17}', r'\W{2}(?=a|)\W']
 
 
@@ -227,6 +228,7 @@ def answers(a):
     pop = [l.rstrip('\n').split('\t') for l in open(os.path.join(EV, 'r68rev3_evidence', 'r68a_pop.tsv'),
                                                      encoding='latin-1')][2:]
     for r in pop:
+        POPGRP[r[0]] = r[1]
         rows.append((r[0], r[14].encode('latin-1').decode('unicode_escape'), ['--no-captures']))
     if a.ids:
         rows = [r for r in rows if r[0] in a.ids]
@@ -273,16 +275,25 @@ def answers(a):
     lines = []
     for rid, pat, extra, bad, nm, moved, how, nplant, ref in out:
         lines.append('%s\t%s\t%s\tmoved=%s\tmatches_end=%d\tplanted=%s/%d\t%s' % (
-            rid, pat, ' '.join(extra) or '-', 'y' if moved else 'n', nm, how, nplant, 'EQUAL' if not bad else
+            rid, pat.encode('latin-1').decode('latin-1').encode('unicode_escape').decode('ascii'), ' '.join(extra) or '-', 'y' if moved else 'n', nm, how, nplant, 'EQUAL' if not bad else
             'DIFFER ' + ','.join(bad)))
         if bad:
             stops.append('ANSWERS %s %s: %s differ from BASE-gcc' % (rid, pat, ','.join(bad)))
+    for rid, pat, extra, bad, nm, moved, how, nplant, ref in out:
+        grp = POPGRP.get(rid)
+        if grp == 'M' and not moved:
+            stops.append('M-UNMOVED %s %s (a k = 2 population row kept the hop)' % (rid, pat))
+        if grp == 'N' and moved:
+            stops.append('N-MOVED %s %s (a k >= 3 population row moved)' % (rid, pat))
     matching = sum(1 for x in out if x[4] > 0)
     if matching < a.min_matching:
         stops.append('FLOOR: %d rows find a match at BASE-gcc, under %d' % (matching, a.min_matching))
     nmoved = sum(1 for x in out if x[5])
     open(os.path.join(a.out, 'answers.tsv'), 'w', encoding='latin-1').write('\n'.join(lines) + '\n')
-    summ = ['rows %d (moved at NEW %d); subjects a row: r67_census.subjects + %d short (length 0..3 over %r)' % (
+    summ = ['population rows: M %d (moved %d), N %d (moved %d)' % (
+                sum(1 for x in out if POPGRP.get(x[0]) == 'M'), sum(1 for x in out if POPGRP.get(x[0]) == 'M' and x[5]),
+                sum(1 for x in out if POPGRP.get(x[0]) == 'N'), sum(1 for x in out if POPGRP.get(x[0]) == 'N' and x[5])),
+            'rows %d (moved at NEW %d); subjects a row: r67_census.subjects + %d short (length 0..3 over %r)' % (
                 len(out), nmoved, len(short), SHORT_AL),
             'arms BASE NEW DENY x %s, six guard modes; rows with a match at BASE-gcc: %d' % (
                 ' '.join(c for c, _ in ccs), matching)]

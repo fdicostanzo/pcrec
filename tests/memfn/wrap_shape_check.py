@@ -555,7 +555,6 @@ def calls_in(form, text):
 # tests/axes/memfn_arm.py's walk-vector DIFFER cells and emit_sweep's
 # one-binary arm). Lane r64u2's 407 / 120 were the same slot over its own,
 # smaller corpus (6297 / 6371). A move is a re-pin with its reason.
-SF_FLOOR_BYTE, SF_FLOOR_UTF8 = None, None   # pinned AT the measure below
 FLOORS = {("walk-vector", "byte"): 411, ("walk-vector", "utf8"): 122,
           # walk-loop: MEASURED by lane r67u1 on its tip build (gcc-16; the
           # corpus of a8c7020f0): the movers of the loop slot at the default
@@ -563,9 +562,11 @@ FLOORS = {("walk-vector", "byte"): 411, ("walk-vector", "utf8"): 122,
           # (--every 1, 6803 byte / 6877 utf8 compiled patterns, 2026-12-30):
           ("walk-loop", "byte"): 214, ("walk-loop", "utf8"): 104,
           # skip-floor: MEASURED by lane r68a on its tip build (gcc-16; the
-          # corpus of 4c57fae73): the artifacts the deny moves at the default
-          # layer (the k = 2 hops), every one the row below D-hors.
-          ("skip-floor", "byte"): SF_FLOOR_BYTE, ("skip-floor", "utf8"): SF_FLOOR_UTF8}
+          # corpus of 4c57fae73, --every 1, 2026-12-30): the artifacts the deny
+          # moves at the default layer (the k = 2 hops), every one the row below
+          # D-hors: byte `..` `\N{2}` `[^a]{2}(?=a|)` `[^abc]{2,4}?` `\w\B\w`
+          # `\b\w*?\B\w`; utf8 the last two. A move is a re-pin with its reason.
+          ("skip-floor", "byte"): 6, ("skip-floor", "utf8"): 2}
 ENCS = {"byte": [], "utf8": ["-e", "utf8"]}
 # THE WITNESSES, each compiled at every --list-cpu-targets target row: the
 # pattern, its flags, and a substring its body's statement must hold (the
