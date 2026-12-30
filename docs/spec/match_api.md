@@ -1846,7 +1846,7 @@ possessification costs a frame. To see what was asked for on a masked axis,
 
 <a id="s6-p17"></a>[6¶17] **`abi` is the version of the emitted SCAFFOLDING as a whole** (D76) — every
 declaration, comment and macro the artifact carries, not only
-`struct rx_info`'s layout. It is `121` on every artifact pcrec emits today; it
+`struct rx_info`'s layout. It is `122` on every artifact pcrec emits today; it
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 
@@ -3130,8 +3130,10 @@ artifacts.
   selector, at file scope and never inside a function body, the pair
   `#undef <UP>_MF<h>_WV` / `#define <UP>_MF<h>_WV(<H>s, <H>n, <H>c) <H>c =
   <H>wv(<H>s, <H>n, <H>c);` for the macro the walk's own site defines (the
-  `-fno-memfn-simd` text's `#define`, §6.3.10¶4's "stamp lines and its target's
-  own text aside" counting it as target text). At a target with no region nothing is moved: a
+  `-fno-memfn-simd` text's `#define`). The pair is the kit's text, not the
+  target's: its bytes are counted with the walk's bracketed blocks
+  (§6.3.10¶9), and an artifact that holds it names its walk's level in
+  `MEMFN_FORMS` (§6.3.10¶4). At a target with no region nothing is moved: a
   compound part's own header line stays in the part's text, so the same
   header can also be written at that place (a second inclusion of a
   standard header changes nothing). (gcc gives a header's inline

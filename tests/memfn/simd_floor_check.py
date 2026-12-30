@@ -39,12 +39,19 @@ each admitted level are printed with a literal floor (K35). On every cell:
   scaffolding lint, EXCLUSIVITY: with those three texts cut out (exactly the
       kit's declared spellings, from the dumper), the lines ON inserts over
       OFF hold no preprocessor line but `#include <H>` for an ADMITTED
-      level's header; no helper of an unadmitted level appears.
+      level's header and, at a walk site, the walk's ONE redefinition pair
+      (C18 as amended at R-64 U3, main's ruling (P); walk_vector.md rev 4.1
+      §0.5): `#undef NAME` / `#define NAME(p1, p2, p3) p3 = STEMwv(p1, p2,
+      p3);`, two consecutive inserted lines of the ON text, after the end of
+      the selector `STEMwv` (WALK_REDEF's comment has the rule in full); no
+      helper of an unadmitted level appears.
   (c) SOURCE-LEVEL, ONE REPLACED CALL PER SIMD FUNC: the raw diff OFF -> ON
       deletes no line but the moved stamps (`<P>_TARGETS`, `<P>_MEMFN_FORMS`,
       `<P>_SIMD_GUARDED_BYTES`) and, per SIMD FUNC, its one
       `    return <fn>__body(<args>);`, replaced by the same call to
-      `<fn>__<stamp>` with an admitted level's stamp; the inserted lines'
+      `<fn>__<stamp>` with an admitted level's stamp; a WALK selector
+      (`STEMwv`) replaces no call and is exempt exactly where it is wholly
+      inserted and named by an admitted pair (mech S5896); the inserted lines'
       bytes (stamps aside) equal the ON artifact's `<P>_SIMD_GUARDED_BYTES`
       exactly (pcrec's sink counts what the kit bracketed plus the guard and
       region; this script counts the diff).
@@ -64,8 +71,11 @@ TOOLCHAIN-BOUND legs; another family's are SKIPPED and COUNTED, never a FAIL:
 its compiler cannot build the text here, the family guard refuses it;
 neon_v.md §8.4 rule 8 and its C18 row):
   (b) PREPROCESSED: `$CC -E -P` of OFF and ON, diffed, deletes exactly the one
-      `return <fn>__body(...)` line per SIMD FUNC (a macro in the inserted
-      text that rewrites the scalar floor shows as more).
+      `return <fn>__body(...)` line per SIMD FUNC that replaces a floor call
+      and, per admitted walk pair, at most one line whose replacement is its
+      expanded walk statement substituted by `p3 = STEMwv(p1, p2, p3);`, each
+      inserted line taken once (a macro in the inserted text that rewrites
+      the scalar floor shows as more).
   C9: the ON artifact compiles -Wall -Wextra -Werror at each of its family's
       cells (C9_MARCH) by each of its family's compilers: amd64 by $CC with
       no -march and at x86-64, x86-64-v2, sandybridge, x86-64-v3, x86-64-v4
@@ -255,6 +265,14 @@ FLOOR_CALL = re.compile(r'^    return (\w+)__body\((.*)\);$')
 # OFF's own parameters, p3 ending `_c`, STEM = p3 less its `c`, and STEM uppercased = NAME
 # less its `WV`: this name's own cursor from this name's own selector. The `$` anchors are
 # part of the rule (mech S5894), the stem's tie to the name too (S5895).
+# The pair's PLACE and ADJACENCY are read at its POSITION (review r424 C18-3, C18-5): the two
+# lines are consecutive lines OF THE ON TEXT, each an inserted record of the diff (a common
+# line between them, or a second copy elsewhere, is no pair), and the pair stands after the
+# end of its own selector `STEMwv` (spec match_api.md §6.3.10¶15: "after the walk's
+# selector"), so a redefinition ahead of bracket A cannot rewrite the floor `__body` reads.
+# A pair of the right shape at the wrong place is named (`the walk pair of NAME does not
+# stand after its selector`) and admitted nowhere (its in-script control: W_PLANTS' "the pair
+# ahead of bracket A").
 ID = r'[A-Za-z_][A-Za-z0-9_]*'
 WALK_NAME = r'[A-Z_][A-Z0-9_]*_MF[0-9]+_WV'
 WALK_UNDEF = re.compile(r'^#undef (?P<name>%s)$' % WALK_NAME)
@@ -281,18 +299,34 @@ def walk_redef(offdefs, name, line):
     return m.group('stem')
 
 
-def walk_pairs(toff, ins_code, ton):
-    """({NAME: STEM}, {index of ins_code admitted as a pair line}): the admitted pairs."""
-    offdefs, walks, at = walk_offdefs(toff), {}, set()
-    for i in range(len(ins_code) - 1):
-        mu = WALK_UNDEF.match(ins_code[i])
-        if not mu or mu.group('name') not in offdefs:
+def walk_pairs(toff, tcut):
+    """({NAME: STEM}, {line: admitted count}, [issue]) over OFF and the cut ON text `tcut`: each
+    pair is two CONSECUTIVE lines of tcut, both inserted records of the one diff, after the end
+    of its selector's match in tcut. The count lets the exclusivity leg set aside exactly the
+    admitted lines and no other copy of them."""
+    offdefs, walks, at, why = walk_offdefs(toff), {}, {}, []
+    on, pos = [], 0                       # tcut's lines in order: (op, line, offset in tcut)
+    for op, l in diff_records(toff, tcut):
+        if op == '-':
             continue
-        st = walk_redef(offdefs, mu.group('name'), ins_code[i + 1])
-        if st and '%s\n%s\n' % (ins_code[i], ins_code[i + 1]) in ton:
-            walks[mu.group('name')] = st
-            at |= {i, i + 1}
-    return walks, at
+        on.append((op, l[:-1] if l.endswith('\n') else l, pos))
+        pos += len(l)
+    sel_end = {m.group('fn'): m.end() for m in SELECTOR.finditer(tcut)}
+    for (o1, u, _), (o2, d, at2) in zip(on, on[1:]):
+        mu = WALK_UNDEF.match(u)
+        if o1 != '+' or o2 != '+' or not mu or mu.group('name') not in offdefs:
+            continue
+        name = mu.group('name')
+        st = walk_redef(offdefs, name, d)
+        if not st:
+            continue
+        if sel_end.get(st + 'wv', len(tcut) + 1) > at2:
+            why.append('guard lint: the walk pair of %s does not stand after its selector %swv' % (name, st))
+            continue
+        walks[name] = st
+        for l in (u, d):
+            at[l] = at.get(l, 0) + 1
+    return walks, at, why
 
 
 def walk_wholly_inserted(fn, ton, toff, ins_code):
@@ -313,9 +347,11 @@ def pp_issues(x, y, sel, walks, offdefs):
     """Leg (b) over the preprocessed OFF x and ON y: exactly the one `return <fn>__body(..)`
     line per SIMD FUNC that replaces a floor call, and per admitted walk pair at most ONE
     line, replaced by SUBSTITUTION only: OFF's expanded macro body replaced once by
-    `p3 = STEMwv(p1, p2, p3);` equals an inserted line (mech S5897 loosens it)."""
+    `p3 = STEMwv(p1, p2, p3);` EQUALS an inserted line, each inserted line taken by at most
+    one deletion (review r424 C18-6: a set's membership let two deletions share one line;
+    mech S5897 loosens it)."""
     dele, ins = p4_pairs(*diff_lines(x, y))
-    insset, wsel = set(ins), walk_stems(walks)
+    insleft, wsel = list(ins), walk_stems(walks)
     floor_fns = [fn for fn in sel if fn not in wsel]
     floor = [l for l in dele if FLOOR_CALL.match(l) and FLOOR_CALL.match(l).group(1) in floor_fns]
     used, other = set(), []
@@ -326,8 +362,9 @@ def pp_issues(x, y, sel, walks, offdefs):
         for name, st in sorted(walks.items()):
             (p1, p2, p3), body = offdefs[name]
             exp = body.strip()
-            if name not in used and exp and exp in l and \
-                    l.replace(exp, '%s = %swv(%s, %s, %s);' % (p3, st, p1, p2, p3), 1) in insset:
+            sub = l.replace(exp, '%s = %swv(%s, %s, %s);' % (p3, st, p1, p2, p3), 1) if exp else None
+            if name not in used and exp and exp in l and sub in insleft:
+                insleft.remove(sub)
                 hit = name
                 break
         if hit:
@@ -571,11 +608,14 @@ def text_legs(toff, ton, t, adm, aside=0):
                 break
     # EXCLUSIVITY: cut the three declared texts (target_text.cut), then only
     # admitted includes
-    dele, ins = p4_pairs(*diff_lines(toff, cut(ton, t)))
+    tcut = cut(ton, t)
+    dele, ins = p4_pairs(*diff_lines(toff, tcut))
     ins_code = [l for l in ins if not STAMP_MOVES.match(l)]
-    walks, pair_at = walk_pairs(toff, ins_code, ton)
-    for i, l in enumerate(ins_code):
-        if i in pair_at:
+    walks, pair_at, pwhy = walk_pairs(toff, tcut)
+    issues += pwhy
+    for l in ins_code:
+        if pair_at.get(l, 0) > 0:
+            pair_at[l] -= 1
             continue
         if re.match(r'^\s*#', l):
             mi = re.match(r'^#include <([^>]*)>$', l)
@@ -849,6 +889,19 @@ def _wp_in_body(toff, ton):
     return toff, rest[:ob + 3] + m.group(0) + rest[ob + 3:]
 
 
+def _wp_before_body(toff, ton):
+    """review r424 C18-3's shape (ii), text-neutral: the pair moved, unchanged, to just ahead
+    of bracket A's `STEMwv__body` head, where it would rewrite the floor's own statement."""
+    m = _pair_of(ton)
+    if not m:
+        return toff, ton
+    rest = ton[:m.start()] + ton[m.end():]
+    b = re.search(r'^static inline .*\b%s__body\(' % re.escape(m.group(1)[:-2].lower() + 'wv'), rest, re.M)
+    if not b:
+        return toff, ton
+    return toff, rest[:b.start()] + m.group(0) + rest[b.start():]
+
+
 W_PLANTS = [
     ('the pair names a macro OFF does not define', 'guard lint',
      _wp_edit(lambda pair, name: re.sub(r'_MF\d+_WV\b', '_MF9_WV', pair))),
@@ -864,6 +917,8 @@ W_PLANTS = [
     # would hide behind it
     ('a walk selector present at OFF', '(c) SIMD FUNC', _wp_sel_at_off),
     ('the pair inside a function body', '(d)', _wp_in_body),
+    # review r424 C18-3: the order clause's own control, judged by its own line alone
+    ('the pair ahead of bracket A', 'guard lint: the walk pair of', _wp_before_body),
 ]
 
 
@@ -1275,8 +1330,7 @@ def main():
             if x is None or y is None:
                 rec['issues'].append('(b) preprocessing failed')
             else:
-                ins_code = [l for l in p4_pairs(*diff_lines(toffm, cut(ton, t)))[1] if not STAMP_MOVES.match(l)]
-                walks = walk_pairs(toffm, ins_code, ton)[0]
+                walks = walk_pairs(toffm, cut(ton, t))[0]
                 rec['issues'] += pp_issues(x, y, sel, walks, walk_offdefs(toffm))
                 if walks:
                     rec['pp'] = (x, y, walks)

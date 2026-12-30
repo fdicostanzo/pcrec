@@ -162,6 +162,25 @@ def expected_alg(target, k, nr):
     return "ranges" if target == "x86-64" else "truffle"
 
 
+# THE RENDERED WRITER (review r424 ANSWERS-1): the top level body's membership writer READ from
+# the ON artifact by its SIGNATURE OP, never this file's prediction, so the per-writer floors
+# count the writers actually rendered (a population nobody counted: learnings §3). First match:
+SIG_OPS = (("bitmap", re.compile(r"\bvqtbl2q_u8\(")),           # the bitmap's 32-entry lookup
+           ("truffle", re.compile(r"\b_mm(256)?_shuffle_epi8\(")),  # the nibble tables
+           ("ranges", re.compile(r"\b_mm(256)?_min_epu8\(")),       # a range's lane test
+           ("eqor", re.compile(r"\b_mm(256)?_cmpeq_epi8\(x, v0\)")))  # one compare per member
+
+
+def rendered_alg(txt, p, tok):
+    """The membership writer of the ON artifact's top level body `<p>_mf1_wv__<stamp>`, by its
+    signature op; None where the body is absent, "?" where no signature op is in it."""
+    st = tok.split("@", 1)[1].split("+")[0] if "@" in tok else None
+    m = st and re.search(r"^static inline [^\n]*\b%s_mf1_wv__%s\(.*?^\}$" % (p, st), txt, re.M | re.S)
+    if not m:
+        return None
+    return next((n for n, rx in SIG_OPS if rx.search(m.group(0))), "?")
+
+
 def run(cmd, timeout, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, **kw)
 
@@ -315,6 +334,9 @@ def main():
                     return ci, None, "stop at offset %s, not %d" % (m.group(2) or 0, c["d"])
             tok = re.search(r'^#define %s_MEMFN_FORMS "([^"]*)"' % p.upper(), txt, re.M)
             out[lay] = (art, p, tok.group(1) if tok else "")
+            if lay == "on":
+                wt = [t for t in out[lay][2].split(",") if t.startswith("walk-vector@")]
+                out["alg"] = rendered_alg(txt, p, wt[0]) if wt else None
             wrap = os.path.join(a.work, "%s_%s_w.c" % (c["id"], lay))
             with open(wrap, "w") as f:
                 f.write(WRAP % {"art": art, "fn": "%s_step_%d" % (lay, ci), "p": p, "UP": p.upper()})
@@ -348,8 +370,11 @@ def main():
         check(out["off"][2] in ("none",) or "walk-vector" not in out["off"][2],
               "case %s: the OFF artifact stamps a walk token" % c["id"])
         if want:
-            al = expected_alg(target, c["k"], c["nr"])
-            algs[al] = algs.get(al, 0) + 1
+            al, ra = expected_alg(target, c["k"], c["nr"]), out.get("alg")
+            check(ra == al, "case %s %s: rendered top writer %s (its signature op), predicted %s"
+                  % (c["id"], c["pat"], ra, al))
+            if ra:
+                algs[ra] = algs.get(ra, 0) + 1
     drv = os.path.join(a.work, "drv.c")
     with open(drv, "w") as f:
         f.write(DRIVER_HEAD)
@@ -385,7 +410,7 @@ def main():
     k3 = len({c["id"].split("d")[0] for c in cmp_ if c["k"] == 3})
     k4 = len({c["id"].split("d")[0] for c in cmp_ if c["k"] == 4})
     print("G2-WV %s: cases compared %d (d>0 %d), sets R_MAX+1 %d, k=3 %d, k=4 %d, cells %d, "
-          "entry cells %d, writers %s" % (target, len(cmp_), dpos, rmax1, k3, k4, cells, entry,
+          "entry cells %d, writers rendered %s" % (target, len(cmp_), dpos, rmax1, k3, k4, cells, entry,
                                           " ".join("%s:%d" % kv for kv in sorted(algs.items()))))
     check(len(cmp_) >= FLOOR_CASES.get(target, 10 ** 9),
           "cases compared %d < floor %s" % (len(cmp_), FLOOR_CASES.get(target)))

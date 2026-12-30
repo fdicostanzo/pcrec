@@ -125,9 +125,13 @@ static void vs_all_lanes(mf_sink *o, const char *const *c, const char *m, int fo
         kit_out(o, "    return %s(%s) == 255;\n}\n\n", c[LC_MINV], m);
 }
 
-/* The ops the nibble test spells (vs_nib_b). */
+/* window.h: the ops the truffle membership (vs_nib_member) spells,
+ * published for the walk form (r424 EMIT-1); V's nibble test adds its
+ * all-lanes reduction's (nib_lanes). */
 static const unsigned nib_ops[] = { LC_TYPE, LC_LOAD, LC_SHUFFLE, LC_SETV, LC_XOR, LC_SET1, LC_OR,
-                                    LC_AND, LC_SRLI16, LC_MOVEMASK, LC_CMPEQ, LC_SETZERO };
+                                    LC_AND, LC_SRLI16 };
+const kit_ops vs_nib_ops = { nib_ops, sizeof nib_ops / sizeof nib_ops[0] };
+static const unsigned nib_lanes[] = { LC_MOVEMASK, LC_CMPEQ, LC_SETZERO };
 
 /* THE TRUFFLE MEMBERSHIP (H5's membership writer, the nibble algorithm;
  * block_span.md §4.1): the block's load `x` from `p`, its two nibble-table
@@ -172,7 +176,9 @@ static int vs_nib_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
                     const uint8_t bm[32], const char **setup, const char **args)
 {
     const char *c[LC_NOP] = { 0 };
-    if (kit_level_cells(art, lv, b, nib_ops, sizeof nib_ops / sizeof nib_ops[0], c)) return -1;
+    if (kit_level_ops(art, lv, b, &vs_nib_ops, c) ||
+        kit_level_cells(art, lv, b, nib_lanes, sizeof nib_lanes / sizeof nib_lanes[0], c))
+        return -1;
     const char *m = NULL;
     vs_head(o, "always_inline", blk, "p", NULL, NULL);
     if (vs_nib_member(o, art, c, b, bm, "    ", "p", &m)) return -1;
@@ -182,9 +188,13 @@ static int vs_nib_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
     return 0;
 }
 
-/* The ops the bitmap test spells (vs_tbl_b). */
+/* window.h: the ops the bitmap membership and its tables' setup
+ * (vs_tbl_member, vs_tbl_setup) spell, published for the walk form (r424
+ * EMIT-1); V's bitmap test adds its all-lanes reduction's MINV. */
 static const unsigned tbl_ops[] = { LC_TYPE, LC_TYPE2, LC_LOAD, LC_SET1, LC_AND, LC_SHR, LC_TBL2,
-                                    LC_TBL1, LC_TST, LC_MINV };
+                                    LC_TBL1, LC_TST };
+const kit_ops vs_tbl_ops = { tbl_ops, sizeof tbl_ops / sizeof tbl_ops[0] };
+static const unsigned tbl_lanes[] = { LC_MINV };
 
 /* THE BITMAP MEMBERSHIP (H5's membership writer, the bitmap algorithm;
  * neon_v.md §3.1-§3.3): the block's load `x` from `p`, the bitmap's byte for
@@ -238,7 +248,9 @@ static int vs_tbl_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
                     const uint8_t bm[32], const char **setup, const char **args)
 {
     const char *c[LC_NOP] = { 0 };
-    if (kit_level_cells(art, lv, b, tbl_ops, sizeof tbl_ops / sizeof tbl_ops[0], c)) return -1;
+    if (kit_level_ops(art, lv, b, &vs_tbl_ops, c) ||
+        kit_level_cells(art, lv, b, tbl_lanes, sizeof tbl_lanes / sizeof tbl_lanes[0], c))
+        return -1;
     const char *v = c[LC_TYPE], *v2 = c[LC_TYPE2];
     /* the helper's two trailing parameters and the calls' two trailing arguments: one pair,
      * written from the same names (tn, bn) */

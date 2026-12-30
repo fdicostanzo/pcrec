@@ -24,7 +24,7 @@ and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
 - **`rx_info.abi` is `122` on every artifact today ([MEMFN] R-64 U3, lane r64u3 2026-12-30; 121 -> 122;
-  `match_api.md` §6.3.10¶4, ¶8 and ¶15, `limits.md` §8.3¶1, `tuning.md` §2.43¶4, `registry.md` §6¶8a-¶8b).**
+  `match_api.md` §6.3.10¶4, ¶9 (the accounting sentence; cited as ¶8 until review r424 C18-7) and ¶15, `limits.md` §8.3¶1, `tuning.md` §2.43¶4, `registry.md` §6¶8a-¶8b).**
   THE WINDOW SEARCH'S BYTE WALK GAINS VECTOR LEVELS. `<PREFIX>_MEMFN_FORMS` gains four values,
   `walk-vector@w16`, `walk-vector@w32`, `walk-vector@w32+w16` and `walk-vector@q16`: under `-fmemfn-simd` at a
   target that admits a level and a stop set the level covers, the walk macro `<UP>_MF<h>_WV` is redefined after its

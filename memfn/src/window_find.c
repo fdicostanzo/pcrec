@@ -203,8 +203,7 @@ int wf_fn_call(wf_rc *rc, kb *b)
  * is the macro's use with the identity substitution. */
 static void wf_fn_head(mf_sink *o, const char *attrs, const char *name, const wf_rc *rc)
 {
-    kit_out(o, "static inline __attribute__((%s)) size_t %s(const unsigned char *%s, size_t %s, "
-            "size_t %s)\n{\n", attrs, name, rc->S, rc->N, rc->C);
+    kit_fn_head(o, attrs, name, "", rc->S, rc->N, rc->C);
 }
 
 /* The walk selector's line writers (kit_selector): its head (always_inline)
@@ -260,16 +259,15 @@ static int wv_alg(const wf_wvin *x, const mf_formdecl *d)
     return wv_mem[r].alg;
 }
 
-/* The ops each membership writer spells (kit_level_cells). */
-static const unsigned wv_ops_eqor[] = { LC_TYPE, LC_SET1, LC_LOAD, LC_OR, LC_CMPEQ, LC_MOVEMASK };
-static const unsigned wv_ops_ranges[] = { LC_TYPE, LC_SET1, LC_LOAD, LC_OR, LC_CMPEQ,
+/* The ops each membership writer spells (r424 EMIT-1): a SHARED writer's
+ * own published list (kit_eqor_ops, vs_nib_ops, vs_tbl_ops), never a copy,
+ * then the walk's own ops beside it: the ranges writer (the walk's alone)
+ * and the first-lane reductions truffle and the bitmap add (wv_mask). */
+static const unsigned wv_own_ranges[] = { LC_TYPE, LC_SET1, LC_LOAD, LC_OR, LC_CMPEQ,
                                           LC_MOVEMASK, LC_SUB, LC_MINU };
-static const unsigned wv_ops_truffle[] = { LC_TYPE, LC_LOAD, LC_SHUFFLE, LC_SETV, LC_XOR, LC_SET1,
-                                           LC_OR, LC_AND, LC_SRLI16, LC_MOVEMASK, LC_CMPEQ,
-                                           LC_SETZERO };
-static const unsigned wv_ops_bitmap[] = { LC_TYPE, LC_TYPE2, LC_LOAD, LC_SET1, LC_AND, LC_SHR,
-                                          LC_TBL2, LC_TBL1, LC_TST, LC_SHRN, LC_REIN16, LC_REIN64,
-                                          LC_LANE64 };
+static const unsigned wv_red_truffle[] = { LC_MOVEMASK, LC_CMPEQ, LC_SETZERO };
+static const unsigned wv_red_bitmap[] = { LC_SHRN, LC_REIN16, LC_REIN64, LC_LANE64 };
+#define WV_OPS(a) { a, sizeof a / sizeof a[0] }
 
 /* One level body's membership context: the walk input, the row, its
  * membership writer and the level's cells. */
@@ -283,11 +281,11 @@ typedef struct {
 
 static int wv_mctx_init(wv_mctx *m, const wf_wvin *x, const mf_formdecl *d)
 {
-    static const struct { const unsigned *ops; size_t n; } ops[] = {
-        [WV_EQOR] = { wv_ops_eqor, sizeof wv_ops_eqor / sizeof wv_ops_eqor[0] },
-        [WV_RANGES] = { wv_ops_ranges, sizeof wv_ops_ranges / sizeof wv_ops_ranges[0] },
-        [WV_TRUFFLE] = { wv_ops_truffle, sizeof wv_ops_truffle / sizeof wv_ops_truffle[0] },
-        [WV_BITMAP] = { wv_ops_bitmap, sizeof wv_ops_bitmap / sizeof wv_ops_bitmap[0] },
+    static const struct { const kit_ops *shared; kit_ops own; } ops[] = {
+        [WV_EQOR] = { &kit_eqor_ops, { NULL, 0 } },
+        [WV_RANGES] = { NULL, WV_OPS(wv_own_ranges) },
+        [WV_TRUFFLE] = { &vs_nib_ops, WV_OPS(wv_red_truffle) },
+        [WV_BITMAP] = { &vs_tbl_ops, WV_OPS(wv_red_bitmap) },
     };
     memset(m, 0, sizeof *m);
     m->x = x;
@@ -296,8 +294,9 @@ static int wv_mctx_init(wv_mctx *m, const wf_wvin *x, const mf_formdecl *d)
     if (m->alg < 0)
         return kit_fail(x->rc->art, WF_FIND_ID ": walk row %s rendered over a set it does not "
                         "cover", d->name);
-    if (kit_level_cells(x->rc->art, d->level, kit_level(d->level)->vw, ops[m->alg].ops,
-                        ops[m->alg].n, m->c))
+    const unsigned lv = d->level, vw = kit_level(lv)->vw;
+    if ((ops[m->alg].shared && kit_level_ops(x->rc->art, lv, vw, ops[m->alg].shared, m->c)) ||
+        kit_level_ops(x->rc->art, lv, vw, &ops[m->alg].own, m->c))
         return -1;
     m->e = (kit_eqor){ m->c, d->mtype, x->m, x->k };
     return 0;
@@ -393,7 +392,7 @@ int wv_render(mf_art *art, const mf_hooks *h, const void *x, const mf_formdecl *
     const wf_rc *rc = in->rc;
     wv_mctx m;
     if (wv_mctx_init(&m, in, d)) return -1;
-    const kit_kern k = { rc->WVF, "__attribute__((always_inline)) ", rc->S, rc->N, rc->C, fall,
+    const kit_kern k = { rc->WVF, "always_inline", rc->S, rc->N, rc->C, fall,
                          in->d, d, wv_setup, wv_mask, &m };
     if (kit_kern_text((void *)&k, o)) {
         kit_fail(rc->art, WF_FIND_ID ": out of memory (the walk's level body)");

@@ -10,5 +10,6 @@ SAB_REACH='if "$PCREC" --features all -p rx -o - -fmemfn-simd=armv8-a --pattern 
 SAB_REACH_EXPECT='LEVEL-ALWAYS-INLINE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    const kit_kern k = { rc->WVF, "__attribute__((always_inline)) ", rc->S, rc->N, rc->C, fall,'
+# RE-AIMED by lane r64u3fix (review r424 EMIT-2): the kernel's attrs are now the text inside `__attribute__((..))`, written by the kit's one head writer kit_fn_head; same plant (no attribute), same net.
+SAB_BEFORE='    const kit_kern k = { rc->WVF, "always_inline", rc->S, rc->N, rc->C, fall,'
 SAB_AFTER='    const kit_kern k = { rc->WVF, "", rc->S, rc->N, rc->C, fall,   /* SABOTAGE S5669 */'

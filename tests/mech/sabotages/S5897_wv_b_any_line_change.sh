@@ -10,5 +10,8 @@ SAB_REACH='if "$PCREC" --features all -p rx -o - -fmemfn-simd=armv8-a --pattern 
 SAB_REACH_EXPECT='PAIR'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                    l.replace(exp, '"'"'%s = %swv(%s, %s, %s);'"'"' % (p3, st, p1, p2, p3), 1) in insset:'
-SAB_AFTER='                    True:   # SABOTAGE S5897'
+# RE-AIMED by lane r64u3fix (review r424 C18-6): leg (b) now takes each inserted line once (a list, consumed); the plant drops the substitution test and the consumption alike, same net.
+SAB_BEFORE='            if name not in used and exp and exp in l and sub in insleft:
+                insleft.remove(sub)'
+SAB_AFTER='            if name not in used and exp and exp in l:   # SABOTAGE S5897
+                pass'

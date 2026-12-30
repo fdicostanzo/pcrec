@@ -110,8 +110,10 @@ typedef struct {
     const char *c[LC_NOP];
 } vany_ops;
 
-/* The ops vany spells, fetched into vany_ops' cells (kit_eqor's). */
-static const unsigned vany_cells[] = { LC_TYPE, LC_SET1, LC_LOAD, LC_OR, LC_CMPEQ, LC_MOVEMASK };
+/* kit.h: the ops the EQ-OR membership spells (vany's six, kit_eqor_*),
+ * published for every writer that shares it (the walk form's EQ-OR rows). */
+static const unsigned eqor_ops[] = { LC_TYPE, LC_SET1, LC_LOAD, LC_OR, LC_CMPEQ, LC_MOVEMASK };
+const kit_ops kit_eqor_ops = { eqor_ops, sizeof eqor_ops / sizeof eqor_ops[0] };
 
 /* Level `lv`'s spellings of vany's six ops into *v, levels_c.def's cells at
  * the level's own width (kit_level_cells, no art: the kernel has none): 0,
@@ -120,8 +122,7 @@ static const unsigned vany_cells[] = { LC_TYPE, LC_SET1, LC_LOAD, LC_OR, LC_CMPE
 static int vany_ops_of(unsigned lv, vany_ops *v)
 {
     *v = (vany_ops){ { 0 } };
-    return kit_level_cells(NULL, lv, kit_level(lv)->vw, vany_cells,
-                           sizeof vany_cells / sizeof vany_cells[0], v->c);
+    return kit_level_ops(NULL, lv, kit_level(lv)->vw, &kit_eqor_ops, v->c);
 }
 
 /* vany's rows of the ONE (form, level) table, named by index in walker
@@ -145,11 +146,23 @@ static int vany_refuse(char *err, size_t errn, const char *fmt, ...)
     return -1;
 }
 
-/* The function head every rendered function shares, named `<fn><suffix>`. */
+/* kit.h: THE KIT'S size_t FUNCTION HEAD and its opening brace. */
+void kit_fn_head(mf_sink *o, const char *attrs, const char *name, const char *suffix,
+                 const char *s, const char *n, const char *pos)
+{
+    if (attrs && *attrs)
+        kit_out(o, "static inline __attribute__((%s)) size_t %s%s(const unsigned char *%s, "
+                   "size_t %s, size_t %s)\n{\n", attrs, name, suffix, s, n, pos);
+    else
+        kit_out(o, "static inline size_t %s%s(const unsigned char *%s, size_t %s, size_t %s)\n"
+                   "{\n", name, suffix, s, n, pos);
+}
+
+/* The head every function vany renders shares, `<fn><suffix>` over its own
+ * names (no attribute). */
 static void vany_head(mf_sink *o, const char *fn, const char *suffix)
 {
-    kit_out(o, "static inline size_t %s%s(const unsigned char *subject, size_t n, size_t pos)\n"
-               "{\n", fn, suffix);
+    kit_fn_head(o, "", fn, suffix, "subject", "n", "pos");
 }
 
 /* The scalar body: the plain byte loop over [pos, n), one test per member. */
@@ -250,8 +263,9 @@ int kit_kern_text(void *ctx, mf_sink *o)
     if (at.oom || atp.oom || base.oom || hit.oom || last.oom || lhit.oom || miss.oom ||
         !hit.p || !lhit.p || !miss.p)
         return -1;
-    kit_out(o, "static inline %ssize_t %s__%s(const unsigned char *%s, size_t %s, size_t %s)\n"
-               "{\n", k->attrs, k->fn, l->stamp, k->s, k->n, k->pos);
+    char suffix[40];
+    snprintf(suffix, sizeof suffix, "__%s", l->stamp);
+    kit_fn_head(o, k->attrs, k->fn, suffix, k->s, k->n, k->pos);
     kit_out(o, "    if (%s >= %s || %s - %s < %u) return %s(%s, %s, %s);\n", at.p, k->n, k->n,
             atp.p, l->vw, k->fall, k->s, k->n, k->pos);
     if (k->setup && k->setup(k->ctx, o)) return -1;

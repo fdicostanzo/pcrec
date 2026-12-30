@@ -6,8 +6,9 @@ SAB_FILE='memfn/src/window_find.c'
 SAB_SUITES='simdfloor'
 SAB_DESC='the walk'"'"'s vector redefinition pair names a macro the OFF text does not define, so the statement keeps the scalar loop and the pair redefines nothing the artifact uses'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5892. docs/dev/lanes/r64u3_report.md carries the lane run.'
-SAB_REACH='if "$PCREC" --features all -p rx -o - -fmemfn-simd=armv8-a --pattern "\\d{8}" | grep -qF -- "define RX_MF1_WV(rx_mf1_s, rx_mf1_n, rx_mf1_c) rx_mf1_c = rx_mf1_wv(rx_mf1_s, rx_mf1_n, rx_mf1_c);"; then echo PAIR; else echo NO-PAIR; fi'
-SAB_REACH_EXPECT='PAIR'
+# REACH DISCRIMINATES (review r424 CHECKS-3): the clean text holds the site's own pair and ONE `#undef`, no RX_MF999_WV; the plant's text prints EXTRA-PAIR (it greps the real pair, which the plant leaves in place, so a bare grep printed PAIR on both).
+SAB_REACH='"$PCREC" --features all -p rx -o - -fmemfn-simd=armv8-a --pattern "\\d{8}" > a.c; if grep -q RX_MF999_WV a.c || [ "$(grep -c "^#undef " a.c)" != 1 ]; then echo EXTRA-PAIR; elif grep -qF -- "define RX_MF1_WV(rx_mf1_s, rx_mf1_n, rx_mf1_c) rx_mf1_c = rx_mf1_wv(rx_mf1_s, rx_mf1_n, rx_mf1_c);" a.c; then echo ONE-PAIR; else echo NO-PAIR; fi'
+SAB_REACH_EXPECT='ONE-PAIR'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    kit_out(o, "#undef %s\n#define %s(%s, %s, %s) %s = %s(%s, %s, %s);\n", rc->WV, rc->WV, rc->S,'

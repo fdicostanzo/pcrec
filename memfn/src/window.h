@@ -616,6 +616,9 @@ extern const gate_contract wf_fn_ct;
 int wf_span_v(wf_rc *rc, kb *t, const struct wf_stretch *st);
 int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 /* the membership writers the walk form's level bodies share with V (H5) */
+#define vs_nib_ops    MF_NS(vs_nib_ops)
+#define vs_tbl_ops    MF_NS(vs_tbl_ops)
+extern const kit_ops vs_nib_ops, vs_tbl_ops;   /* their op lists, published (r424 EMIT-1) */
 #define vs_nib_member MF_NS(vs_nib_member)
 #define vs_tbl_member MF_NS(vs_tbl_member)
 #define vs_tbl_setup  MF_NS(vs_tbl_setup)

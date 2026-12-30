@@ -1282,6 +1282,18 @@ const char *kit_level_c(mf_art *art, unsigned lv, unsigned b, unsigned op);
 #define kit_level_cells MF_NS(kit_level_cells)
 int kit_level_cells(mf_art *art, unsigned lv, unsigned b, const unsigned *ops, size_t n,
                     const char *c[LC_NOP]);
+/* AN OP LIST: the ops one writer spells, PUBLISHED by the writer that
+ * spells them (r424 EMIT-1), so a caller that shares the writer fetches its
+ * cells from the writer's own list, never a copy: a cell the writer gains
+ * is fetched by every caller (a copy left it NULL at a vector level only).
+ * kit_level_ops is kit_level_cells over one list; a caller with ops of its
+ * own (a reduction) fetches them by a second call into the same cells. */
+typedef struct kit_ops {
+    const unsigned *op;
+    size_t n;
+} kit_ops;
+#define kit_level_ops MF_NS(kit_level_ops)
+int kit_level_ops(mf_art *art, unsigned lv, unsigned b, const kit_ops *l, const char *c[LC_NOP]);
 
 /* ---- the offset-skip function, shared by two sites (ofsskip.c) ----------
  *
@@ -1423,7 +1435,8 @@ int kit_level_block(mf_sink *o, uint32_t *includes, unsigned lv, kit_lvl_text te
  * membership's setup lines, the whole blocks, then ONE unmasked final block
  * at n - VW; it returns the least member position p, as p - d, else n - d.
  * The names `s`, `n`, `pos` are the head's parameters; `attrs` the head's
- * attribute text after `static inline ` ("" or "__attribute__((..)) "); `d`
+ * attributes (kit_fn_head: "" for none, else the text inside
+ * `__attribute__((..))`); `d`
  * the offset, written by the one signed-offset index writer (wf_at, register
  * row 56). `setup` writes the lines after the entry test (may be NULL);
  * `mask` writes, at indent `ind`, the lines of one block's member mask read
@@ -1438,13 +1451,23 @@ typedef struct kit_kern {
     int (*mask)(const void *ctx, mf_sink *o, const char *ind, const char *addr);
     const void *ctx;
 } kit_kern;
+/* THE KIT'S size_t FUNCTION HEAD, one writer (r424 EMIT-2): vany's body,
+ * helpers and selector, the kernel's level helpers and the walk form's
+ * functions all write `static inline [__attribute__((<attrs>)) ]size_t
+ * <name><suffix>(const unsigned char *<s>, size_t <n>, size_t <pos>)` and
+ * the opening brace line through it; `attrs` "" (or NULL) writes no
+ * attribute. V's `int` heads (window_vform.c vs_head) are another
+ * signature and stay its own. */
+#define kit_fn_head MF_NS(kit_fn_head)
+void kit_fn_head(mf_sink *o, const char *attrs, const char *name, const char *suffix,
+                 const char *s, const char *n, const char *pos);
 #define kit_kern_level MF_NS(kit_kern_level)
 #define kit_kern_text  MF_NS(kit_kern_text)
 int kit_kern_level(mf_sink *o, uint32_t *includes, const kit_kern *k);
 int kit_kern_text(void *ctx, mf_sink *o);
 /* The kernel's EQ-OR membership (vany.c; walk_vector.md §3.2 H1/H5): the
- * level's cells `c` (kit_level_cells: TYPE, SET1, LOAD, OR, CMPEQ,
- * MOVEMASK), the row's mask type and the k DISTINCT members m[0..k). The
+ * level's cells `c` (kit_level_ops over kit_eqor_ops: TYPE, SET1, LOAD,
+ * OR, CMPEQ, MOVEMASK), the row's mask type and the k DISTINCT members m[0..k). The
  * setup line broadcasts each member once (`v0`, `v1`, ..); the mask lines
  * load `x` at `addr` and OR one compare per member into `m`. */
 typedef struct kit_eqor {
@@ -1453,6 +1476,9 @@ typedef struct kit_eqor {
     const uint8_t *m;
     unsigned k;
 } kit_eqor;
+/* the ops kit_eqor_mask and kit_eqor_setup spell, published (EMIT-1) */
+#define kit_eqor_ops   MF_NS(kit_eqor_ops)
+extern const kit_ops kit_eqor_ops;
 #define kit_eqor_mask  MF_NS(kit_eqor_mask)
 #define kit_eqor_setup MF_NS(kit_eqor_setup)
 void kit_eqor_mask(mf_sink *o, const kit_eqor *e, const char *ind, const char *addr);
