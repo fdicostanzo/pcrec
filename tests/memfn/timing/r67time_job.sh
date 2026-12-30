@@ -28,7 +28,7 @@
 #   ids of the list to time; unset = all 190), R67T_OUT (run dir), R67T_WTR (worktree root), R67T_CPU (default 6), R67T_J,
 #   R67T_CYCLES_FROM_NS=1 (the Mac has no counters: ns a byte stands in the cycles column; refused on Linux).
 set -u
-N_SHA=fefe435e8b416adf573503558f105afb09cf0449   # lane/memfn-r67 at hand-back 1 (r67u1): the last commit that moves a timed byte
+N_SHA=40810e1a3f84ad238750540baf6e0ff2a05d038a   # lane/memfn-r67 after R-12 (r67loop1; was fefe435e8, hand-back 1): the last commit that moves a timed byte
 O_SHA=a8c7020f0297febfa14ddb05998ed4dd76b8b560   # git merge-base lane/memfn-r67 origin/main (2026-12-30); today main itself
 RULE_SHA=c36d60fafa92a56b2b6304539d86b31ceba95fb1 # origin/lane/r67list: the rule + list + verdict3 + texts3
 TOOLS_SHA=6ca3c31b9592bc85ed631db3aa9f740842a88394 # origin/lane/u2time-x86: u2time_bundle.py (blob 782e6176f1fd), lib, drv
