@@ -17,6 +17,10 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K287 — OPEN (reported by the kit, 2026-12-30; no plan row: a bug, D203) — TEST SCRIPTS, Mac only: temporary directories land outside the temp root
+
+`tests/harness/run.sh` sources `scripts/tmpdir.sh`, which exports `TMPDIR`, then calls a bare `mktemp -d`; on the Mac the directory appears under `/var/folders`, outside `PCREC_TMPDIR` (the scope mandate's one place). Suspected cause, NOT checked on a Mac: its `mktemp` without a template does not read `TMPDIR`. No answer is affected. CLASS: every bare `mktemp` / `mktemp -d` in tests/ and scripts/, not this one script. Next: the check on the Mac, then one fix for the class (a template under the root, or one helper in `tmpdir.sh`), and a lint that refuses a bare call.
+
 ## K286 — OPEN (found by lane k285c, 2026-12-30; no plan row: a bug, D203) — SLOWER SEARCH: a pattern past the size limits ships without its prefilter although a smaller unroll factor would keep it
 
 `(a){5,}((a)|ab){4}[ab][ab][^a]{4,20}` 72 times, then `$`, `--features all`: no prefilter, 317,016 bytes; with `--unroll=1` a hybrid, 803,764 bytes, after `drop-end-mark` (confirmed by main on main). Answers are right and the stamp is true. Cause, by reading: the size ladder measured every factor with the match-end machines and none fitted; `drop-end-mark` on the final attempt keeps the factor and no smaller one is tried without those machines, so the next rows drop the prefilter. 22 of the 1,320 inputs of review r432 are of this kind. CLASS: a choice measured under one set of rows and kept across a row that does not restart the size term. Next, after K285 lands: a restart of the size term at such a row (untried), its cost in compile time, and a census of the other rows that do not restart.
