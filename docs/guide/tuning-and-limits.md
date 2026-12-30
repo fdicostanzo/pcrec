@@ -106,6 +106,9 @@ the match starts and ends). In a pattern such as `(\d{4})-(\d{2})` every
 group sits at a fixed distance from one end of the match: the DFA then does
 the searching, groups included, and never gives up; the VM is kept for the
 "exactly here?" calls (`<prefix>_match` and `<prefix>_match_caps`).
+Not every such pattern gets this: one that can match the empty text, such as
+`([a-z]*)`, keeps the VM's search. The macro `<PREFIX>_VM_SEARCH` in the
+generated code says which you have (`"dfa"` or `"vm"`).
 `-fno-vm-free-search` sends the searches back through the VM. Try it on a
 short pattern of single-character classes with a group, such as
 `([+-])\d`, when matches are rare in long texts: there the VM's way can be

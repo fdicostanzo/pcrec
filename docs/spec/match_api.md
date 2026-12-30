@@ -1533,7 +1533,9 @@ so a thread's nominal size equals the headroom only at call depth ~0. At depth
 ~0 on a musl-default 128 KB thread that artifact matches every subject the fast
 tier holds and faults on one deep enough to escalate; a glibc-default 8 MB main
 thread is unaffected, and a statically bounded pattern pays nothing extra
-(`a(b|c)+d`'s entry frame is 208 bytes). Which subjects escalate depends on
+(`a(b|c)+d`'s entry frame is 208 bytes under `-fno-vm-free-search`; by default
+the DFA finishes its search, `<PREFIX>_VM_SEARCH "dfa"` (§6.3.5¶9), which uses
+no backtracking storage at all). Which subjects escalate depends on
 pattern and subject, not on anything a caller can bound in advance. **The
 remedy is the `_in` entries** (§10): their own frame measures 144 bytes at
 `-O2` (312 with the two statics they call through, 224 at `-O3`), and the
@@ -2728,7 +2730,8 @@ minimum width is at the analysis ceiling (the language is EMPTY); its
 <a id="s6-3-8-p10"></a>[6.3.8¶10] **`<PREFIX>_VM_FRAMELESS`** — `1` if and only if the VM program emits no
 `RX_PUSH` site and no linked call, i.e. the fail label has no pop-and-resume
 `goto *` dispatch; `0` otherwise. A scalar boolean (a whole-artifact fact).
-`1` also means the artifact's eight entry-chain statics are ELIGIBLE for
+`1` also means the artifact's eight entry-chain statics (seven where
+`<PREFIX>_VM_SEARCH` is `"dfa"`, §6.3.5¶9) are ELIGIBLE for
 `static inline __attribute__((always_inline))`; `<PREFIX>_VM_ENTRY_SHAPE` says
 which carry it. `0` means none does (a framed artifact is `"plain"` by
 construction: gcc refuses `always_inline` on a function containing a computed
@@ -2740,7 +2743,9 @@ goto).
 
 <a id="s6-3-8-p11"></a>[6.3.8¶11] **`<PREFIX>_VM_ENTRY_SHAPE`** and **`<PREFIX>_VM_PROGRAM_BYTES`** — the rung
 the emitter took for the artifact's six entries, and the program size it was
-chosen from (`tuning.md` §2.21).
+chosen from (`tuning.md` §2.21). The table counts for `<PREFIX>_VM_SEARCH "vm"`;
+where it is `"dfa"` (§6.3.5¶9) the two search entries hold no body, so `"inline"`
+is four bodies, and there are seven statics.
 
 ```c
 #define RX_VM_ENTRY_SHAPE   "forward"   /* or "plain", "shared", "inline" */
@@ -4071,6 +4076,9 @@ scratch on the full stamped default, by calling a non-inlined internal
 function that owns that storage. The second run's result is what the caller
 gets. Every other outcome — a match, a no-match, `PCREC_ERR_STEPS`, `_WORK`,
 `_RECURSE`, a below-the-floor code — is returned from the first run.
+Where `<PREFIX>_VM_SEARCH` is `"dfa"` (§6.3.5¶9) `<prefix>_search` is outside the
+rule: it needs no such storage and never gives up, so `<prefix>_search_in` saves
+no stack there.
 `-fno-tiered-entry` (`tuning.md` §2.12) restores the single-tier shape without
 changing call sites.
 

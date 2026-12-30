@@ -15,8 +15,12 @@ THE MOVERS (the design's 4.7): the corpus patterns whose default text is not the
 MODEL that is not pcrec's: docs/design/dfa_engine/dfa_captures/fixcap_fact.py reads the pattern with its own parser and says
 whether every group is at a fixed place. It is asked where D's own stamps leave only that open: a VM artifact because of a
 group, the `--no-captures` twin a DFA artifact, a prefilter of the pattern's own language. Anywhere else nothing may move.
-split_model.tsv holds, by hand, what the model and its own hand table do not read; a pattern neither reads is counted, and too many are a FAIL.
-THE ANSWERS: every split pattern against libpcre2, as fixed_check.py asks a DFA artifact (search from every start, match-here,
+split_model.tsv holds, by hand, what the model and its own hand table do not read; a pattern neither reads is a FAIL.
+Those conditions are the compiler's own word, and a defect ahead of the switch changes both texts alike, so nothing would move and
+nothing be asked. split_unasked.tsv therefore holds every VM pattern with a group that the model calls fixed and that was NOT
+asked, with the stamp that kept it out; the set must be equal (--unasked FILE writes what was found).
+THE ANSWERS: every split pattern, in both artifacts B and D (D's search is the VM's, which few other checks ask of these patterns),
+against libpcre2, as fixed_check.py asks a DFA artifact (search from every start, match-here,
 find-all by one and by three; every group; nothing written where there is no match).
 THE WITNESSES, split_cases.tsv: one row or more per condition of the design's 4.1, per finish and per reader (4.7). Each row says
 which form it must take; its `stamps` must hold, and with a check build (--check-build) it must compile there to the same text,
@@ -37,8 +41,6 @@ from fixed_check import ok, bad  # noqa: E402
 DENY = '-fno-vm-free-search'
 # what the compile of 2026-12-29 gives, less a margin: a fall means the population was lost
 FLOOR = {'split': 540, 'utf8': 70, 'vm': 2000, 'floor': 60, 'moves': 540, 'matched': 0.9, 'cases': 45}
-# the share of the asked patterns that neither the model nor split_model.tsv reads
-MOST_UNREAD = 0.05
 # the stamps that describe the VM's search, and what a split writes there
 SEARCH_VM = {'VM_SEARCH', 'VM_RESEED', 'VM_PRUNE_CEILING'}
 # patterns whose landmark lies in a group, so the walk back from it that their group-free twin has is not built
@@ -175,17 +177,22 @@ def text_of(t, opts, pat, args=()):
     d, b = t.art(exe, opts, pat, [DENY, *args]), t.art(exe, opts, pat, args)
     x, z = (r.text if isinstance(r, Art) else r for r in (d, b))
     twin = t.art(exe, opts, pat, ['--no-captures', *args]) if isinstance(d, Art) and (d.st.get('ENGINE') == '"vm"' or x != z) else None
-    return *form_of(d, b, twin, x, z), move_of(d, twin, x != z)
+    return *form_of(d, b, twin, x, z), move_of(d, twin, x != z), d
 
 
-# did the default text move against the denied one; is only "are the groups at fixed places" open (else nothing may move); groups
-Move = collections.namedtuple('Move', 'moved asked groups')
+# did the default text move against the denied one; is only "are the groups at fixed places" open (else nothing may move); groups;
+# on a VM artifact that is not asked, the stamp that says why
+Move = collections.namedtuple('Move', 'moved asked groups kept_out')
 def move_of(d, twin, moved):
-    if not isinstance(d, Art): return Move(moved, False, 0)
+    if not isinstance(d, Art): return Move(moved, False, 0, None)
     s = d.st
-    asked = (s.get('ENGINE') == '"vm"' and 'capture group' in s.get('ENGINE_WHY', '') and isinstance(twin, Art) and
-             twin.st.get('ENGINE') == '"dfa"' and s.get('VM_PREFILTER') == '"hybrid"' and s.get('VM_PREFILTER_LANG') == '"exact"')
-    return Move(moved, asked, int(s.get('NCAPS', '1')) - 1)
+    out = None
+    if s.get('ENGINE') != '"vm"': out = 'not a VM artifact'
+    elif 'capture group' not in s.get('ENGINE_WHY', ''): out = 'ENGINE_WHY names no group'
+    elif not isinstance(twin, Art) or twin.st.get('ENGINE') != '"dfa"': out = 'the group-free twin is no DFA'
+    elif s.get('VM_PREFILTER') != '"hybrid"': out = 'VM_PREFILTER %s, ENGINE_SEL %s' % (s.get('VM_PREFILTER'), s.get('ENGINE_SEL'))
+    elif s.get('VM_PREFILTER_LANG') != '"exact"': out = 'VM_PREFILTER_LANG %s' % s.get('VM_PREFILTER_LANG')
+    return Move(moved, out is None, int(s.get('NCAPS', '1')) - 1, out if s.get('ENGINE') == '"vm"' else None)
 
 
 def form_of(d, b, twin, x, z):
@@ -214,8 +221,8 @@ def model(root):
         o, says, pat, _ = l.rstrip('\n').split('\t')
         hand[o, pat.encode('utf8')] = {'moves': True, 'stays': False}[says]
 
-    def verdict(opts, pat, groups):
-        if (opts, pat) in hand: return hand.pop((opts, pat))
+    def verdict(opts, pat, groups, asked=True):
+        if asked and (opts, pat) in hand: return hand.pop((opts, pat))
         utf = 'u' in opts
         # the model's class escapes and names are ASCII's: under UCP in utf8 their members have several lengths
         if utf and ('p' in opts or b'(*UCP)' in pat) and re.search(rb'\\[dDwWsSbB]|\[:', pat): return None
@@ -223,17 +230,30 @@ def model(root):
             tree, n = M.parse(pat, 'i' if 'i' in opts else '', utf)
             if n != groups: return None
             return all(f[0] in ('dead', 'fixed') for f in M.group_facts(tree, n, utf, None))
-        except (M.tdfa.Unsupported, RecursionError):
+        except (M.tdfa.Unsupported, RecursionError, ValueError):   # ValueError: a node it parses and has no width for, a call
             h = theirs.get(pat.decode('latin-1').encode('unicode_escape').decode())
             return None if h is None else all(f[0] in ('dead', 'fixed') for f in M.parse_render(h['groups']))
     return verdict, hand
 
 
-def movers(root, rows, res):
+def unasked(found, write):
+    """The patterns kept from the model's question that it calls fixed, against split_unasked.tsv; True when they are the same."""
+    if write:
+        with open(write, 'w', encoding='utf8') as f: f.writelines(x + '\n' for x in sorted(found))
+    want = {l.rstrip('\n') for l in open(os.path.join(HERE, 'split_unasked.tsv'), encoding='utf8') if l.strip() and not l.startswith('#')}
+    for what, rows in (('kept out and not listed', sorted(found - want)), ('listed and no longer kept out so', sorted(want - found))):
+        for x in rows[:FAIL_LINES]: bad('movers: split_unasked.tsv: %s: %s' % (what, x.replace('\t', ' ')))
+        if len(rows) > FAIL_LINES: bad('movers: split_unasked.tsv: %s: %d more' % (what, len(rows) - FAIL_LINES))
+    return found == want
+
+
+def movers(root, rows, res, write=None):
     verdict, hand = model(root)
-    n, wrong, unread = collections.Counter(), [], []
+    n, wrong, unread, out = collections.Counter(), [], [], set()
     for (o, p), m in zip(rows, res):
         if not m.asked:
+            if m.kept_out and m.groups and verdict(o, p, m.groups, False):
+                out.add('%s\t%s\t%s' % (o, m.kept_out, p.decode('latin-1').encode('unicode_escape').decode()))
             if m.moved: wrong.append('%s %r moves, and its groups are not all that is in the way' % (o, p))
             continue
         v = verdict(o, p, m.groups)
@@ -244,10 +264,12 @@ def movers(root, rows, res):
     for w in wrong[:FAIL_LINES]: bad('movers: ' + w)
     if len(wrong) > FAIL_LINES: bad('movers: %d more' % (len(wrong) - FAIL_LINES))
     if hand: bad('movers: split_model.tsv names what is not asked: %r' % sorted(hand)[:5])
-    if len(unread) > MOST_UNREAD * n['asked']: bad('movers: %d of %d patterns are read by neither the model nor split_model.tsv: %s' % (len(unread), n['asked'], '; '.join(unread[:20])))
+    same = unasked(out, write)
+    if unread: bad('movers: %d of %d patterns are read by neither the model nor split_model.tsv: %s' % (len(unread), n['asked'], '; '.join(unread[:20])))
     elif n['moves'] < FLOOR['moves']: bad('movers: only %d patterns that move were asked of the model, floor %d' % (n['moves'], FLOOR['moves']))
-    elif not wrong and not hand:
-        ok('movers: %d patterns move and %d stay as the model says%s' % (n['moves'], n['stays'], '; not read: ' + '; '.join(unread) if unread else ''))
+    elif not wrong and not hand and same:
+        ok('movers: %d patterns move and %d stay as the model says; %d more it calls fixed were not asked, each for its listed stamp' %
+           (n['moves'], n['stays'], len(out)))
 
 
 def cases():
@@ -301,6 +323,7 @@ def main():
     ap.add_argument('--check-build')
     ap.add_argument('--entries')
     ap.add_argument('--only', default='text,movers,answers,cases')
+    ap.add_argument('--unasked', help='write the rows of split_unasked.tsv as found here')
     ap.add_argument('--list', help='write a line per split corpus pattern here: opts, pattern in hex')
     ap.add_argument('-j', type=int, default=os.cpu_count() or 4)
     a = ap.parse_args()
@@ -332,9 +355,10 @@ def main():
             subs = {(o, p): s for o, p, s in F.corpus(t)}
             rows = list(pop)
             res = list(pool.map(bounded(lambda r: text_of(t, *r)), rows))
-            res = [([r], None, 'refused', Move(False, False, 0)) if isinstance(r, str) else r for r in res]
+            res = [([r], None, 'refused', Move(False, False, 0, None), None) if isinstance(r, str) else r for r in res]
             n = collections.Counter(x[2] for x in res)
             sp = [(r, x[1]) for r, x in zip(rows, res) if x[1] is not None]
+            was = [x[4] for x in res if x[1] is not None]
             if a.list:
                 with open(a.list, 'w') as f: f.writelines('%s\t%s\n' % (o, p.hex()) for (o, p), _ in sp)
             by = collections.defaultdict(list)
@@ -353,21 +377,24 @@ def main():
                 ok('text: %d corpus patterns: %d split (%d utf8, %d with a floor in the reverse pass), %d on the VM and not split, '
                    '%d DFA artifacts, %d proved to match nothing, %d refused alike' %
                    (len(rows), len(sp), nu, nf, n['vm'], n['dfa'], n['empty'], n['refused']))
-            if 'movers' in only: movers(F.ROOT, rows, [x[3] for x in res])
+            if 'movers' in only: movers(F.ROOT, rows, [x[3] for x in res], a.unasked)
             if 'answers' in only:
                 ar = [(o, p, b, F.near(subs.get((o, p), []), o, p)) for (o, p), b in sp]
-                v = ask('corpus', ar)
-                w = F.report('answers', ar, v)
+                ad = [(o, p, d, s) for (o, p, _, s), d in zip(ar, was)]
+                v = ask('corpus', ar + ad)
+                w = F.report('answers', ar, v[:len(ar)]) + F.report('answers under ' + DENY, ad, v[len(ar):])
+                v, vd = v[:len(ar)], v[len(ar):]
                 hit = sum(x.matches > 0 for x in v)
                 if hit < FLOOR['matched'] * len(ar): bad('answers: of %d patterns only %d matched on a subject' % (len(ar), hit))
                 elif not w:
-                    ok('answers: %d split patterns, %d subjects, %d matches (%d patterns matched): every group as libpcre2 has it' %
-                       (len(ar), sum(x.nsub for x in v), sum(x.matches for x in v), hit))
+                    ok('answers: %d split patterns, %d subjects, %d matches (%d patterns matched), and the %d artifacts of %s, %d matches: '
+                       'every group as libpcre2 has it' %
+                       (len(ar), sum(x.nsub for x in v), sum(x.matches for x in v), hit, len(vd), DENY, sum(x.matches for x in vd)))
         if 'cases' in only:
             rows = cases()
             def one(r):
                 p = r['pattern'].encode('utf8')
-                why, b, cls, _ = text_of(t, r['opts'], p, r['args'])
+                why, b, cls, *_ = text_of(t, r['opts'], p, r['args'])
                 if cls != r['form']: why = why + ['the form is %s, not %s' % (cls, r['form'])]
                 b = b or t.art(t.harness, r['opts'], p, r['args'])
                 if isinstance(b, str): return why + [b], None

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tests/captures/run_split.sh -- [ENG-TDFA] U4d: the VM-FREE SEARCH (docs/spec/tuning.md 2.63): its text
-# beside the denied artifact's over the whole corpus, which patterns take it, its answers against libpcre2, and the hand-written witnesses (split_cases.tsv), those with a check build of the compiler too
+# beside the denied artifact's over the whole corpus, which patterns take it, the answers of both against libpcre2, and the hand-written witnesses (split_cases.tsv), those with a check build of the compiler too
 # (-DPCREC_CAND_TRACE -DPCREC_SIZE_FLOOR_CHECK). What is asked, the populations and their floors are in split_check.py's header.
 #
 # Why it is a check of its own: that such a search cannot give up, that match-here did not move and that no other artifact did

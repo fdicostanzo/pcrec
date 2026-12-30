@@ -458,11 +458,12 @@ else
 fi
 
 # ...and the hybrid DOES have one, or §4.7's cliff guard is not in place.
-if pcrec_run "$PCREC" -p rx -o "$WORKDIR/h.c" --pattern '(a*)b' >/dev/null 2>&1; then
+# `-fno-vm-free-search`: by default the DFA finishes this search and no VM stands behind the scan (tuning.md §2.63).
+if pcrec_run "$PCREC" -p rx -fno-vm-free-search -o "$WORKDIR/h.c" --pattern '(a*)b' >/dev/null 2>&1; then
     if grep -q '_prefilter' "$WORKDIR/h.c"; then
-        ok "[M4.5b] §4.7: the default (hybrid) VM artifact carries the DFA prefilter — the guard on the measured cliff is present"
+        ok "[M4.5b] §4.7: the hybrid whose search the VM finishes carries the DFA prefilter — the guard on the measured cliff is present"
     else
-        bad "[M4.5b] §4.7: a default VM artifact has NO prefilter; '(a*)b' would reach the step budget where pcrec answers today at DFA speed"
+        bad "[M4.5b] §4.7: such an artifact has NO prefilter; '(a*)b' would reach the step budget where pcrec answers today at DFA speed"
     fi
 else
     bad "[M4.5b] could not compile '(a*)b'"

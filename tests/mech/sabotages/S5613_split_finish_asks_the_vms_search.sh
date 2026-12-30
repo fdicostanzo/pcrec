@@ -5,8 +5,8 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="vmfree"
 SAB_DESC='the VM'"'"'s program is asked for a search it does not finish, so its two hands are asked again (no artifact moves, the check build'"'"'s records do)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5613."
-SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(a)b" | grep "^#define RX_VM_SEARCH" >/dev/null && echo REACH-VM-ARTIFACT'
-SAB_REACH_EXPECT="REACH-VM-ARTIFACT"
+SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(a)b" | grep "^#define RX_VM_SEARCH \"dfa\"" >/dev/null && echo REACH-SPLIT'
+SAB_REACH_EXPECT="REACH-SPLIT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    const bool search = cand_finish_of(cx, CAND_ASK_BODY) == CAND_ROUTE_VM;

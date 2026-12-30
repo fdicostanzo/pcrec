@@ -5,8 +5,8 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="vmfree"
 SAB_DESC='a group'"'"'s place is written through `search_from`, which is the reverse pass'"'"'s floor by then; the sum is the same, so no answer moves'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5620."
-SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(?i)error: (.*)" | grep "^#define RX_VM_SEARCH" >/dev/null && echo REACH-VM-ARTIFACT'
-SAB_REACH_EXPECT="REACH-VM-ARTIFACT"
+SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(?i)error: (.*)" | grep "^#define RX_VM_SEARCH \"dfa\"" >/dev/null && echo REACH-SPLIT'
+SAB_REACH_EXPECT="REACH-SPLIT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='v = pcrec_sb_fragf(&cx->arena, "(ptrdiff_t)%s", from_start ? s->start : s->end);'

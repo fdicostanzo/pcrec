@@ -1,0 +1,85 @@
+# tests/captures/split_unasked.tsv -- [ENG-TDFA] U4d: for split_check.py's `movers`, every corpus pattern on the VM that the model
+# (docs/design/dfa_engine/dfa_captures/fixcap_fact.py) calls fixed and that the check does NOT ask it about, with the stamp of the
+# denied artifact that kept it out. A pattern that appears here without a reason in the pattern itself has lost its VM-free search.
+# TAB-separated: opts (split_cases.tsv's), the stamp, the pattern escaped. Written by `split_check.py .. --unasked FILE`; a new
+# row is READ before it is added: it can match the empty text, or something other than its groups needs the VM.
+-	ENGINE_WHY names no group	^(?:((?>a|ab))){0}(?1)z$
+-	ENGINE_WHY names no group	^(?:(?<g>(?>a|ab))){0}(?&g)c$
+-	ENGINE_WHY names no group	^(?:(?<g>(?>a|ab))){0}(?>(?&g))c$
+-	ENGINE_WHY names no group	^(?:(?<g>a)){0}(?:(?<h>bc)){0}xa(?<=(?&g)|(?&h))$
+-	ENGINE_WHY names no group	^(?:(?<g>a)){0}(?:(?<h>bc)){0}xbc(?<=(?&g)|(?&h))$
+-	ENGINE_WHY names no group	^(?:(?<g>a?)){0}(?&g)*+$
+-	ENGINE_WHY names no group	^(?:(?<g>ab)){0}(?!(?&g))ac$
+-	ENGINE_WHY names no group	^(?:(?<g>ab)){0}(?=(?&g))ab$
+-	ENGINE_WHY names no group	^(?:(?<g>ab)){0}(?>(?&g))$
+-	ENGINE_WHY names no group	^(?:(?<g>ab)){0}ab(?<=(?&g))$
+-	ENGINE_WHY names no group	^(?:(?<g>ab)){0}ac(?<!(?&g))$
+-	ENGINE_WHY names no group	^(?:(?<g>a|ab)){0}(?&g)++c$
+-	ENGINE_WHY names no group	^(?:(?<g>a|ab)){0}(?>(?&g))c$
+-	ENGINE_WHY names no group	^(?:(?<g>a|ab)){0}ab(?<=(?&g))$
+-	ENGINE_WHY names no group	^(?:(?<g>b)){0}ab(?<=a(?=(?&g))b)$
+-	ENGINE_WHY names no group	^(?:(?<h>bc)){0}xa(?<=a|b|(?&h))$
+-	ENGINE_WHY names no group	^(?:(?<h>bc)){0}xbc(?<=a|b|(?&h))$
+-	ENGINE_WHY names no group	^(?:(?<h>bc)){0}xz(?<=a|b|(?&h))$
+-	ENGINE_WHY names no group	^(?:(?<h>cd)){0}(?:(?<g>(?&h)e)){0}cde(?<=(?&g))$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	()
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	()$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(.*)
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(.*)$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(.*)\\z
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(.*?)
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(.*?)$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(?m)([^c]?)$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(?m)([^c]{0,2})$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(?m)([^c]{0,4})$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(?m)(^)$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(?m)(a{0,4})$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	([^"]*)
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	([^c]{0,4}?)$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	([ab]{0,4}$)
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(\\b)$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(\\n?)$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(\\n??)$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(\\s*)$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(\\s*)\\Z
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(\\s*?)$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(a*)
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(a*)$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(a*)\\Z
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(a*)\\z
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(a?)\\z
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(a{0,3}(?m)$)
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(a{0,4}$)
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(a{0,4})$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(a{0,4}?)
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(a{0,4}^)
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(a|)
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(a|)$
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(k*)
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(k*+)
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(x*)\\Z
+-	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	^(a*)
+-	the group-free twin is no DFA	((?!a(?!b))z)
+-	the group-free twin is no DFA	((?:a+){0}b)(?<=(?1))x
+-	the group-free twin is no DFA	((?<!a(?!b))z)
+-	the group-free twin is no DFA	((?<=(?2)))(?2)(a)
+-	the group-free twin is no DFA	((?<=(?2)))(a(?!(?1)))
+-	the group-free twin is no DFA	((?<=(?2)))(a(?=(?1)))
+-	the group-free twin is no DFA	((?<=(?2))a)(b(?=(?1)))
+-	the group-free twin is no DFA	((?<=a(?!b))z)
+-	the group-free twin is no DFA	((?=a(?!b))z)
+-	the group-free twin is no DFA	(?<=(?1))(a(?2){0})(b)x
+-	the group-free twin is no DFA	(?<=(?1))(a)
+-	the group-free twin is no DFA	(?<=^|,)(\\w+)$
+-	the group-free twin is no DFA	(?=.*z)(a)
+-	the group-free twin is no DFA	(?>(?>(a))(b))
+-	the group-free twin is no DFA	(?>(a)(b))
+-	the group-free twin is no DFA	(a)(?<=(?1))
+-	the group-free twin is no DFA	(a)(?<=(?1))x
+-	the group-free twin is no DFA	^(${a}|${b})$
+-	the group-free twin is no DFA	^((?>a)b)(?1)$
+u	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(k*)
+u	VM_PREFILTER "none", ENGINE_SEL "declined-nullable-default"	(k*+)
+u	the group-free twin is no DFA	(?<g>(?i)[a-z])(?<=(?&g))x
+u	the group-free twin is no DFA	(?<g>(?i)s)(?<=(?&g))x
+u	the group-free twin is no DFA	(?<g>\\w)(?<=(?&g))x

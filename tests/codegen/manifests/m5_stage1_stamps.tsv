@@ -26,6 +26,15 @@ a(b|c)+d	EMITTED_BYTES	47898
 (a)(b)(c)	RX_VM_FRAMELESS	1
 (a)(b)(c)	RX_DFA_PREFILTER	"none"
 (a)(b)(c)	EMITTED_BYTES	35143
+((a)|b)b	RX_ENGINE	"vm"
+((a)|b)b	RX_ENGINE_SEL	"selected"
+((a)|b)b	RX_DFA_TABLE	"premultiplied"
+((a)|b)b	RX_VM_RUNGS	0x0u
+((a)|b)b	RX_VM_STRATS	0x0u
+((a)|b)b	RX_VM_ALT_ISLANDS	0
+((a)|b)b	RX_VM_FRAMELESS	0
+((a)|b)b	RX_DFA_PREFILTER	"offset-set"
+((a)|b)b	EMITTED_BYTES	40840
 [a-z]+@[a-z]+	RX_ENGINE	"dfa"
 [a-z]+@[a-z]+	RX_ENGINE_SEL	"selected"
 [a-z]+@[a-z]+	RX_DFA_TABLE	"premultiplied"

@@ -27,10 +27,16 @@ scaffolding version, which changes far more often than a release does. See
 - **Searches of many patterns with capture groups no longer run the
   backtracking engine** (`docs/spec/tuning.md` §2.63). Where every group sits
   at a fixed distance from the match's start or end, as in
-  `(\d{4})-(\d{2})`, `<prefix>_search` and the find-all iterator take the
-  groups from the DFA's answer. The matches and groups are the same; such a
-  search never gives up, and the compiled matcher is usually smaller.
-  `<prefix>_match` and `<prefix>_match_caps` are unchanged.
+  `(\d{4})-(\d{2})`, and the pattern cannot match the empty text,
+  `<prefix>_search` and the find-all iterator take the groups from the DFA's
+  answer. The matches and groups are the same, and the compiled matcher is
+  usually smaller. Such a search never gives up, but not every such pattern
+  gets it (§2.63 lists the conditions): drop the handling of a give-up from a
+  search only where the generated `<PREFIX>_VM_SEARCH` reads `"dfa"`, or
+  `<PREFIX>_ENGINE` does. `([a-z]*)` keeps the old search. `<prefix>_match` and
+  `<prefix>_match_caps` are unchanged and can still give up, except in a
+  pattern that can never match, such as `((?=abc)z)`, which now gets a DFA
+  matcher whole.
   `-fno-vm-free-search` brings the old search back; it can be faster for a
   short pattern of single-character classes whose matches are rare. The new
   macro `<PREFIX>_VM_SEARCH`, on every VM artifact, says which engine finishes

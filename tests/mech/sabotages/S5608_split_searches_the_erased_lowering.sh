@@ -5,8 +5,8 @@ SAB_FILE="src/core/compile.c"
 SAB_SUITES="vmfree"
 SAB_DESC='the split'"'"'s scan is built with the lookarounds erased, so it accepts what the pattern does not'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5608."
-SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "((?<!a|bc)z)" | grep "^#define RX_VM_SEARCH" >/dev/null && echo REACH-VM-ARTIFACT'
-SAB_REACH_EXPECT="REACH-VM-ARTIFACT"
+SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "((?<!a|bc)z)" | grep "^#define RX_VM_SEARCH \"dfa\"" >/dev/null && echo REACH-SPLIT'
+SAB_REACH_EXPECT="REACH-SPLIT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='const NfaLower *exact_lo = cx.job->fit.search == ENGM_DFA'

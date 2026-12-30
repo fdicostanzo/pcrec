@@ -416,7 +416,8 @@ cliff_run() {  # cliff_run <name> [pcrec args...]
         || return 2
     gen_run "cliff $name" "$WORKDIR/$name/t"
 }
-hy="$(cliff_run cliffhy)"
+# `-fno-vm-free-search`: by default the DFA finishes this search and there is no VM behind the prefilter to be entered (tuning.md §2.63).
+hy="$(cliff_run cliffhy -fno-vm-free-search)"
 # [ENG-BREP] `--harness=no-possessify` ON THE CONTRAST, and this is D46's own scenario
 # arriving exactly as D46 predicted it would.
 #
@@ -475,9 +476,9 @@ vmo="$(cliff_run cliffvm --engine=vm --harness=no-possessify -fno-req-byte --ste
 # behaviour without paying for it.
 vmp="$(CLIFF_N=10000 cliff_run cliffvmposs --engine=vm)"
 if [ "$hy" = "0" ]; then
-    ok "[M4.5b] §4.7/P-3: the DEFAULT artifact answers '(a*)b' over 1 MB of 'a' as nomatch — the prefilter answered and the VM was never entered"
+    ok "[M4.5b] §4.7/P-3: the hybrid (-fno-vm-free-search) answers '(a*)b' over 1 MB of 'a' as nomatch — the prefilter answered and the VM was never entered"
 else
-    bad "[M4.5b] §4.7/P-3: the default artifact returned '$hy' on '(a*)b' over 1 MB of 'a'; a budget-exceeded return on a pattern pcrec answers today at DFA speed is a REGRESSION, not robustness"
+    bad "[M4.5b] §4.7/P-3: the hybrid (-fno-vm-free-search) returned '$hy' on '(a*)b' over 1 MB of 'a'; a budget-exceeded return on a pattern pcrec answers today at DFA speed is a REGRESSION, not robustness"
 fi
 if [ "$vmo" = "-2" ]; then
     ok "[M4.5b] §4.7/P-3 CONTRAST: the same pattern and subject with the prefilter OFF returns RX_ERR_STEPS — so the check above is measuring the prefilter, not a fast box"

@@ -30,6 +30,8 @@
 # them is the shipped one. `--engine=vm` turns the DFA prefilter off, so the
 # clamp measures to the SUBJECT END; the default path threads the prefilter's
 # match-end window (D51 ruling 2), which is tighter and is the form that ships.
+# That arm passes `-fno-vm-free-search`: where every group is at a fixed place
+# the default's search has no VM and so no window to clamp (tuning.md §2.63).
 # A sweep on either alone would leave the other's arithmetic untested, and the
 # window form is the newer and riskier of the two — it is the one whose bound
 # can be too SMALL if it is ever stale, which is the unsound direction. Both
@@ -101,6 +103,7 @@ trap cleanup EXIT
 pass=0; fail=0; skipped=0
 cells_total=0
 clamped_patterns=0
+window_patterns=0
 # RUNG COVERAGE, tracked because MRL emits a DIFFERENT FORM on each rung and a
 # corpus that reaches only some of them is a corpus that tests only some of
 # them. This is the non-vacuity control applied per rung rather than once: the
@@ -272,6 +275,9 @@ one_pattern() {   # one_pattern <pattern> <engine-args...>
     if grep -q '^#define PA_VM_PRUNES ' "$d/pa.c" && has_clamp "$d/pa.c" PA; then
         this_clamp=1
         clamped_patterns=$((clamped_patterns + 1))
+        if grep -q '^#define PA_VM_SEARCH "vm"' "$d/pa.c" && grep -q '^#define PA_VM_PRUNE_CEILING "prefilter-window"' "$d/pa.c"; then
+            window_patterns=$((window_patterns + 1))
+        fi
     fi
     m="$(sed -n 's/^#define PA_VM_RUNGS 0x\([0-9a-f]*\)u$/\1/p' "$d/pa.c")"
     [ -n "$m" ] && rungs_seen=$(( rungs_seen | 0x$m ))
@@ -343,12 +349,13 @@ for f in $files; do
         # BOTH ceilings, per the header: --engine=vm measures to the subject
         # end, the default path threads the prefilter's match-end window.
         one_pattern "$pat" --engine=vm
-        one_pattern "$pat"
+        one_pattern "$pat" -fno-vm-free-search
     done < "$f"
 done
 
 echo "mrldiff: $pass pattern-engine pairs agreed, $fail diverged, $skipped refused by pcrec"
 echo "mrldiff: $clamped_patterns of $pass carried at least one CLAMPED quantifier"
+echo "mrldiff: $window_patterns of them measured to the prefilter's match-end window"
 echo "mrldiff: $cells_total pattern-subject-startpos cells compared"
 echo "mrldiff: $excused_total cell(s) excused by the answer-more asymmetry (pinned expectation $MRLDIFF_EXCUSED)"
 echo "mrldiff: $refereed_total excused cell(s) refereed against the pure DFA engine; $norefetee pattern-engine pair(s) had no referee available"
@@ -374,6 +381,12 @@ fi
 # measures nothing.
 if [ "$clamped_patterns" -eq 0 ] && [ "$pass" -gt 0 ]; then
     echo "FAIL: not one pattern carried a bound -- this sweep compared identical artifacts and measured nothing" >&2
+    fail=$((fail + 1))
+fi
+
+# The window form, on the shipped population (patterns.txt; measured 2026-12-30: 69).
+if [ "$files" = "$SCRIPT_DIR/patterns.txt" ] && [ "$window_patterns" -lt 60 ]; then
+    echo "FAIL: only $window_patterns patterns clamped to the prefilter's window, floor 60 -- the default arm no longer tests that bound" >&2
     fail=$((fail + 1))
 fi
 

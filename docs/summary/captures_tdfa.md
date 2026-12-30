@@ -29,7 +29,8 @@ counts; class patterns of fixed width can search slower without a match, as thei
   moved, no abi event. U4d, the split of the 471, is FOUR units (§9):
 i the reverse floor (D208 add. 10; BUILT, lane backfloor, tuning §2.62), ii groundwork, no mover, BUILT (lane/capu4d2),
 iii the split built switched off, BUILT (lane/capu4d3; abi 121, `RX_VM_SEARCH`, `-fno-vm-free-search`, tuning §2.63), iv the switch, BUILT (lane/capu4d4): the split is the
-default, 532 patterns move, the lever is retired; it alone waits for the timing rule (§6; amended before data: own programs, 16 code layouts, capnight_report.md).
+default, 566 corpus rows (a pattern with its options; 513 distinct patterns) split and 10 that never match become DFA artifacts,
+the lever is retired; it alone waits for the timing rule (§6; amended before data: own programs, 16 code layouts, capnight_report.md).
 D208 add. 9, 10: fix search choice before iv. New split conditions: no `--engine=vm`, no live counter loop (§4.1).
 - Next after U4: group 0 at a fixed place, `(?<0>B)` (§7), then tag edges (§8).
 - U5 the VM consumer: DEFERRED (D77).

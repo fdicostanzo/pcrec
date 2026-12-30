@@ -5,8 +5,8 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="vmfree"
 SAB_DESC='the public entries'"'"' reader is given the search'"'"'s engine, so match-here is described and written as the DFA'"'"'s'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5609."
-SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(a)b" | grep "^#define RX_VM_SEARCH" >/dev/null && echo REACH-VM-ARTIFACT'
-SAB_REACH_EXPECT="REACH-VM-ARTIFACT"
+SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(a)b" | grep "^#define RX_VM_SEARCH \"dfa\"" >/dev/null && echo REACH-SPLIT'
+SAB_REACH_EXPECT="REACH-SPLIT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='        engine = cx->job->fit.chosen;

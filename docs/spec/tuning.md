@@ -180,7 +180,7 @@
 | 2.60 | `--memfn=no-pair-price` (a kit deny) | — | on | answer-identical | — | `<PREFIX>_REQ_RUN`'s `@`, `<PREFIX>_REQ_BYTE`, `<PREFIX>_DFA_SCAN` and the search stamps that follow it (§2.60¶2), `<PREFIX>_MEMFN_LIBC`, `<PREFIX>_MEMFN_FORMS`, else none (the emitted text) |
 | 2.61 | `--memfn=no-text-first` (a kit deny) | — | on | answer-identical | — | none (the emitted text) |
 | 2.62 | test-only lever (rev-floor) | x21 | on | answer-identical | — | none (the emitted text) |
-| 2.63 | `-fno-vm-free-search` | 59 | on | answer-identical; a search that gave up can answer | masked | `<PREFIX>_VM_SEARCH` |
+| 2.63 | `-fno-vm-free-search` | 59 | on | answer-identical; a search that gave up can answer; engine-moving where the pattern can never match | masked | `<PREFIX>_VM_SEARCH`; `<PREFIX>_ENGINE` where the pattern can never match |
 | 2.64 | `-fno-one-pass-caret` | 60 | on | answer-identical, engine-moving | masked | `<PREFIX>_DFA_SCAN` |
 
 <a id="s2-1"></a>
@@ -228,7 +228,7 @@
 <a id="s2-5"></a>
 ### 2.5 `-fno-prefilter` / `-fprefilter` — `PCREC_NO_PREFILTER` (bit 8) / `PCREC_FORCE_PREFILTER` (bit 9)
 
-<a id="s2-5-p1"></a>[2.5¶1] **Controls** whether a VM artifact runs the HYBRID PREFILTER: a capture-erased DFA, inlined as `static <prefix>_prefilter`, that runs ahead of the VM program and hands it candidate windows (`fit.prefilter`, `src/opt/select_engine.c`; design `docs/design/backtracking_vm/engine_m4.md` §6.1, §4.7). It is one verdict for the whole artifact, decided jointly with the engine, so the axis is a FORCE PAIR: `-fno-prefilter` asks for the OFF state under `auto`, and `-fprefilter` for the ON state under `--engine=vm`. Default: selected with the engine — `auto` turns it on for a VM-routed pattern the prefilter admits (the `prefilter-admit` axis of `--list-axes`), and `--engine=vm` turns it off.
+<a id="s2-5-p1"></a>[2.5¶1] **Controls** whether a VM artifact runs the HYBRID PREFILTER: a capture-erased DFA, inlined as `static <prefix>_prefilter`, that runs ahead of the VM program and hands it candidate windows, or, where `<PREFIX>_VM_SEARCH` is `"dfa"` (§2.63), answers the search itself (`fit.prefilter`, `src/opt/select_engine.c`; design `docs/design/backtracking_vm/engine_m4.md` §6.1, §4.7). It is one verdict for the whole artifact, decided jointly with the engine, so the axis is a FORCE PAIR: `-fno-prefilter` asks for the OFF state under `auto`, and `-fprefilter` for the ON state under `--engine=vm`. Default: selected with the engine — `auto` turns it on for a VM-routed pattern the prefilter admits (the `prefilter-admit` axis of `--list-axes`), and `--engine=vm` turns it off.
 
 <a id="s2-5-p2"></a>[2.5¶2] ANSWER-IDENTICAL in one direction and DO-OR-DIE in the other. `-fno-prefilter` never refuses: `--engine=vm` already ships that configuration. `-fprefilter` on a pattern that compiles to the DFA engine refuses with a diagnostic, because there is no VM artifact to attach a prefilter to. Both bits are masked out of `rx_info.flags`. **The stamp** is `<PREFIX>_VM_PREFILTER`, `"hybrid"` or `"none"`; a hybrid also carries the DFA scan's own stamps (§3.1).
 
@@ -328,7 +328,7 @@
 <a id="s2-12"></a>
 ### 2.12 `-fno-tiered-entry` — `PCREC_NO_TIERED_ENTRY` (bit 14)
 
-<a id="s2-12-p1"></a>[2.12¶1] **Denies** the two-tier entry. On an artifact whose stamped default storage does not fit inside one 4 KB page, `<prefix>_search`, `_match` and `_match_caps` run the match on a page-budgeted on-stack buffer first and escalate to the stamped default — by calling a non-inlined internal function that owns it and re-runs the match from scratch — on `PCREC_ERR_FRAMES` and on nothing else (`match_api.md` §10.9, `limits.md` §3.2). Under the denial the entries run single-tier. Default: the tier is on. Deny-only: one entry shape per artifact.
+<a id="s2-12-p1"></a>[2.12¶1] **Denies** the two-tier entry. On an artifact whose stamped default storage does not fit inside one 4 KB page, `<prefix>_search`, `_match` and `_match_caps` run the match on a page-budgeted on-stack buffer first and escalate to the stamped default — by calling a non-inlined internal function that owns it and re-runs the match from scratch — on `PCREC_ERR_FRAMES` and on nothing else (`match_api.md` §10.9, `limits.md` §3.2). Where `<PREFIX>_VM_SEARCH` is `"dfa"` (§2.63) `<prefix>_search` uses no such storage and only the other two have tiers. Under the denial the entries run single-tier. Default: the tier is on. Deny-only: one entry shape per artifact.
 
 <a id="s2-12-p2"></a>[2.12¶2] ANSWER-IDENTICAL by construction: the two shapes answer identically, and a give-up always means the stamped default ran out. Masked out of `rx_info.flags`. **The stamp** is `<PREFIX>_FAST_FRAMES` / `<PREFIX>_FAST_TRAIL` (`match_api.md` §6.3), VM-only and `.c`-private, on every VM artifact. Under the denial they equal `<PREFIX>_RESUME_FRAMES` / `<PREFIX>_TRAIL_FRAMES`, and FAST equal to RESUME/TRAIL is how a reader tells that an artifact has one tier (degenerate artifacts read that way too). Grep for `^#define RX_FAST_`: a looser `RX_(FAST|RESUME|TRAIL)` also matches the sizing macros of `match_api.md` §10.4 and the `RX_TRAIL` undo macro.
 
@@ -512,7 +512,7 @@ return 1;
 
 <a id="s2-19-p4"></a>[2.19¶4] **The denied build is a genuine control**: it recovers the start from an independently built automaton, where the default derives it from a proof about the forward machine, so `make test-axes`' sweep over this flag compares two derivations.
 
-<a id="s2-19-p5"></a>[2.19¶5] **A VM hybrid is in scope**: it inlines the same search body as its prefilter, and consumes the span as a bound (`attempt_position = window[0][0]`), never as the answer.
+<a id="s2-19-p5"></a>[2.19¶5] **A VM hybrid is in scope**: it inlines the same search body as its prefilter. Where `<PREFIX>_VM_SEARCH` is `"vm"` it consumes the span as a bound (`attempt_position = window[0][0]`), never as the answer; where it is `"dfa"` (§2.63) the span is the search's answer.
 
 <a id="s2-19-p6"></a>[2.19¶6] **The stamp** is `<PREFIX>_DFA_START`, `"pinned"` or `"reverse-pass"` (or `"end-minus-width"`/`"landing"` where §2.47/§2.48 take the start, or `"attempt-start"` where the search recovers no start at all, `match_api.md` §6.3.4¶11), mirrored at run time by `rx_info.search_form` (§3, §3.2).
 
@@ -548,7 +548,7 @@ return 1;
 <a id="s2-21"></a>
 ### 2.21 `--vm-entry-shape=N` — the VM entry chain's shape
 
-<a id="s2-21-p1"></a>[2.21¶1] Not a bit of `pcrec_options.flags`: the separate field `vm_entry_shape`. The CLI accepts an integer in `0..4`. A VM artifact's six entries (`<prefix>_search`, `_search_in`, `_match`, `_match_in`, `_match_caps`, `_match_caps_in`) sit on three `_run` helpers over one matcher body, `<prefix>_match_anchored`. The value chooses how many copies of the body the artifact carries and whether the un-suffixed entries bind storage or forward:
+<a id="s2-21-p1"></a>[2.21¶1] Not a bit of `pcrec_options.flags`: the separate field `vm_entry_shape`. The CLI accepts an integer in `0..4`. A VM artifact's six entries (`<prefix>_search`, `_search_in`, `_match`, `_match_in`, `_match_caps`, `_match_caps_in`) sit on three `_run` helpers over one matcher body, `<prefix>_match_anchored`; where `<PREFIX>_VM_SEARCH` is `"dfa"` (§2.63) the two search entries do not reach the body, and the counts of copies below are those of the four match-here entries alone. The value chooses how many copies of the body the artifact carries and whether the un-suffixed entries bind storage or forward:
 
 | N | token | shape |
 |---|---|---|
@@ -1296,13 +1296,13 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 
 <a id="s2-63-p1"></a>[2.63¶1] **Denies** THE VM-FREE SEARCH. In a pattern whose every capture group is always unset or always at one distance from the match's start or end (`x(\d{3})y`, `(foo)[a-z]*(bar)`), the DFA's scan already says where each group is. The search and the find-all iterator then end at the scan's own answer and write the groups from it, and the VM's program runs for the match-here entries alone (`<prefix>_match`, `_match_caps`, their `_in` forms, and the iterator's retry after an empty match).
 
-<a id="s2-63-p2"></a>[2.63¶2] **Default: ON** wherever ¶3 holds; nothing forces it elsewhere. **The cost it can add:** the search is the one the same pattern gets without its groups (`--no-captures`), and for a short pattern of fixed width made of classes (`([^a-z ])`, `([+-])\d`, `\b(\d{4})\b`) that is a search which tests every position. On a text where a match is rare it can take longer than the denied build's, which is why the flag is public. The match-here entries run the same code either way.
+<a id="s2-63-p2"></a>[2.63¶2] **Default: ON** wherever ¶3 holds; nothing forces it elsewhere. The artifact is usually the smaller of the two. The exception is a counted lookbehind, whose automaton the search then runs: `(?<!x{600})(c+)` is 75,583 bytes of object code against the denied build's 6,101, 12.4 times (`limits.md` §3.3.4a¶4). **The cost it can add:** the search is nearly always the one the same pattern gets without its groups (`--no-captures`; `(a+?c)` is one that takes another scan), and for a short pattern of fixed width made of classes (`([^a-z ])`, `([+-])\d`, `\b(\d{4})\b`) that is a search which tests every position. On a text where a match is rare it can take longer than the denied build's, which is why the flag is public. The match-here entries run the same code either way, but in a pattern that can never match (¶4).
 
 <a id="s2-63-p3"></a>[2.63¶3] **Where it applies**, on a VM artifact: the capture groups are the only thing in the pattern the DFA cannot host; every group is unset or at a fixed distance, as above; a prefilter is built (§2.5) and recognises the pattern's own language (not the count-collapsed one, §2.17); `--engine=vm` was not passed; no limit was crossed by the attempt (`limits.md` §8.4¶1e); and the size term (§2.16) does not run for the pattern. Anywhere else the artifact is the one the denial gives.
 
-<a id="s2-63-p4"></a>[2.63¶4] **The stamp** is `<PREFIX>_VM_SEARCH`, `"dfa"` where it applies and `"vm"` on every other VM artifact (`match_api.md` §6.3.5¶9). `<PREFIX>_ENGINE` reads `"vm"` either way.
+<a id="s2-63-p4"></a>[2.63¶4] **The stamp** is `<PREFIX>_VM_SEARCH`, `"dfa"` where it applies and `"vm"` on every other VM artifact (`match_api.md` §6.3.5¶9). `<PREFIX>_ENGINE` reads `"vm"` either way, with one exception: where every group is at a fixed distance and the DFA proves that the pattern can never match, as `((?=abc)z)`, nothing is left for the VM and the artifact is a DFA artifact (`<PREFIX>_ENGINE "dfa"`, `<PREFIX>_DFA_SCAN "empty"`, no `<PREFIX>_VM_SEARCH`), its match-here entries included. The denied build of such a pattern is a VM artifact.
 
-<a id="s2-63-p5"></a>[2.63¶5] ANSWER-IDENTICAL: the span and every capture slot are the same. The search cannot give up, so it answers where the denied build's search returns a give-up code on a budget, never the reverse; the match-here entries are unchanged. The bit is masked out of `rx_info.flags`.
+<a id="s2-63-p5"></a>[2.63¶5] ANSWER-IDENTICAL: the span and every capture slot are the same. The search cannot give up, so it answers where the denied build's search returns a give-up code on a budget, never the reverse; the match-here entries are unchanged, except in a pattern that can never match (¶4), where they are the DFA's and cannot give up either. The bit is masked out of `rx_info.flags`.
 
 <a id="s2-63-p6"></a>[2.63¶6] **What it does not deny.** Under `--engine=dfa`, and in a pattern with an `&` (`pattern_language.md` §7.13), the whole artifact is the DFA's: this axis does nothing there. It writes the same groups from its span, and under `--engine=dfa` it finds the groups that move, which no search of this axis has, by a second walk over the match (`match_api.md` §5¶3a).
 
@@ -1361,13 +1361,13 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s3-1"></a>
 ### 3.1 A VM hybrid carries the scan's stamps
 
-<a id="s3-1-p1"></a>[3.1¶1] The stamps belong to the mechanism, not to the artifact kind. A VM HYBRID is a VM artifact whose prefilter is on (§2.5): it inlines the DFA emitter's own scan as a `static` function and runs it ahead of the program, tables, bound and candidate-start filter included, so it carries `<PREFIX>_DFA_SCAN`, `<PREFIX>_DFA_PREFILTER`, `<PREFIX>_DFA_PREFILTER_OFFSETS`, `<PREFIX>_DFA_TABLE`, `<PREFIX>_DFA_SCAN_EDGE` and `<PREFIX>_DFA_START`:
+<a id="s3-1-p1"></a>[3.1¶1] The stamps belong to the mechanism, not to the artifact kind. A VM HYBRID is a VM artifact whose prefilter is on (§2.5): it inlines the DFA emitter's own scan as a `static` function, tables, bound and candidate-start filter included, and runs it ahead of the program or, as in the pattern below, ends the search at its answer (`<PREFIX>_VM_SEARCH "dfa"`, §2.63); so it carries `<PREFIX>_DFA_SCAN`, `<PREFIX>_DFA_PREFILTER`, `<PREFIX>_DFA_PREFILTER_OFFSETS`, `<PREFIX>_DFA_TABLE`, `<PREFIX>_DFA_SCAN_EDGE` and `<PREFIX>_DFA_START`:
 
 ```
 $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM_PREFILTER |DFA_)'
 #define RX_ENGINE "vm"
 #define RX_VM_PREFILTER "hybrid"
-#define RX_DFA_SCAN "unanchored"
+#define RX_DFA_SCAN "landmark-walk"
 #define RX_DFA_PREFILTER "memchr"
 #define RX_DFA_PREFILTER_OFFSETS "none"
 #define RX_DFA_TABLE "premultiplied"
@@ -1378,7 +1378,7 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 
 <a id="s3-1-p2"></a>[3.1¶2] `<PREFIX>_DFA_MATCH` is the one DFA stamp a hybrid does not carry: it describes the artifact's `<prefix>_match` entry, and a hybrid's is the VM's own anchored body. Its iff is `<PREFIX>_ENGINE "dfa"`, and `rx_info.match_form` is `NULL` on a hybrid where `rx_info.scan` is not.
 
-<a id="s3-1-p3"></a>[3.1¶3] The two prefilter stamps are two different selections: `<PREFIX>_VM_PREFILTER` says whether the VM runs a DFA ahead of its program at all (§2.5), and `<PREFIX>_DFA_PREFILTER` says what candidate-start filter that DFA carries. A VM artifact that is not a hybrid carries no `<PREFIX>_DFA_*` stamp; the relation is an iff (`match_api.md` §6.3).
+<a id="s3-1-p3"></a>[3.1¶3] The two prefilter stamps are two different selections: `<PREFIX>_VM_PREFILTER` says whether the artifact holds a DFA scan beside its VM program at all (§2.5), and `<PREFIX>_DFA_PREFILTER` says what candidate-start filter that DFA carries. A VM artifact that is not a hybrid carries no `<PREFIX>_DFA_*` stamp; the relation is an iff (`match_api.md` §6.3).
 
 <a id="s3-2"></a>
 ### 3.2 `rx_info` carries the same facts at run time
