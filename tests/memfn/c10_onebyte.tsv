@@ -21,6 +21,6 @@
 # flags (`-` none)	pattern	site	kind
 -	x+y	PF	DFA_SCAN
 assertions,lookaround	\B(?<!a)d+	PF	DFA_HAT
--	(x+)y	PF	HYB_PF
+-	(x+)(x*)y	PF	HYB_PF
 backrefs	(x[a-z]+)y\1	PF	VM_ATTEMPT
 assertions,modifiers	(?m)^ab	MLINE	DFA_ATTEMPT

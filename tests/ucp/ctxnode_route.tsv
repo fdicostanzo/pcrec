@@ -17,6 +17,9 @@
 # 2135) can never match (the lookahead needs a/[ab] where z must be), so lane nevermatch sends them to
 # the DFA empty artifact under auto: default `dfa`, not a U2 mover (denied stays `vm`). They are corpus
 # patterns, so the manifest row moved, not the pattern.
+# [ENG-TDFA] U4d-iv (lane capu4d4, 2026-12-30, ruled by main): the same move for the eight never-matching rows whose lookaround
+# is wider than one character or empty (matrix.rxt:198, 247, 296, 510, 1510, 2191, 2247, 2303). THE RULE: a pattern that can never match and
+# whose groups all stand at fixed places is the DFA empty artifact by default (`-fno-vm-free-search` keeps it on the VM). Denied stays `vm`.
 # id	encoding	flags	default	denied	pattern
 capability/currency-lookbehind-fixed	byte	-	dfa	vm	(?<=\$)\d+(?:\.\d{2})?\b
 capability/email-local-nodup	byte	-	vm	vm	^(?!.*\.\.)[A-Za-z0-9.]+(?=@)
@@ -129,7 +132,7 @@ tests/lookaround/d27/matrix.rxt:1487	byte	-	dfa	vm	y(?<!)z
 tests/lookaround/d27/matrix.rxt:149	byte	-	dfa	vm	((?=[ab])z)
 tests/lookaround/d27/matrix.rxt:1494	byte	-	dfa	vm	(?:(?<!)z|w)
 tests/lookaround/d27/matrix.rxt:1502	byte	-	dfa	vm	(?<!)*z
-tests/lookaround/d27/matrix.rxt:1510	byte	-	vm	vm	((?<!)z)
+tests/lookaround/d27/matrix.rxt:1510	byte	-	dfa	vm	((?<!)z)
 tests/lookaround/d27/matrix.rxt:1524	byte	-	dfa	vm	(?<!a)z
 tests/lookaround/d27/matrix.rxt:1532	byte	-	dfa	vm	z(?<!a)
 tests/lookaround/d27/matrix.rxt:1540	byte	-	dfa	vm	y(?<!a)z
@@ -177,7 +180,7 @@ tests/lookaround/d27/matrix.rxt:1935	byte	-	vm	vm	y(?<!a(?!b))z
 tests/lookaround/d27/matrix.rxt:1943	byte	-	vm	vm	(?:(?<!a(?!b))z|w)
 tests/lookaround/d27/matrix.rxt:1951	byte	-	vm	vm	(?<!a(?!b))*z
 tests/lookaround/d27/matrix.rxt:1959	byte	-	vm	vm	((?<!a(?!b))z)
-tests/lookaround/d27/matrix.rxt:198	byte	-	vm	vm	((?=abc)z)
+tests/lookaround/d27/matrix.rxt:198	byte	-	dfa	vm	((?=abc)z)
 tests/lookaround/d27/matrix.rxt:1980	byte	-	dfa	vm	(?*)z
 tests/lookaround/d27/matrix.rxt:1988	byte	-	dfa	vm	z(?*)
 tests/lookaround/d27/matrix.rxt:1996	byte	-	dfa	vm	y(?*)z
@@ -204,20 +207,20 @@ tests/lookaround/d27/matrix.rxt:2167	byte	-	dfa	vm	y(?*abc)z
 tests/lookaround/d27/matrix.rxt:2175	byte	-	dfa	vm	(?:(?*abc)z|w)
 tests/lookaround/d27/matrix.rxt:2183	byte	-	dfa	vm	(?*abc)*z
 tests/lookaround/d27/matrix.rxt:219	byte	-	dfa	vm	z(?=ab|cd)
-tests/lookaround/d27/matrix.rxt:2191	byte	-	vm	vm	((?*abc)z)
+tests/lookaround/d27/matrix.rxt:2191	byte	-	dfa	vm	((?*abc)z)
 tests/lookaround/d27/matrix.rxt:2207	byte	-	dfa	vm	(?*ab|cd)z
 tests/lookaround/d27/matrix.rxt:2215	byte	-	dfa	vm	z(?*ab|cd)
 tests/lookaround/d27/matrix.rxt:2223	byte	-	dfa	vm	y(?*ab|cd)z
 tests/lookaround/d27/matrix.rxt:2231	byte	-	dfa	vm	(?:(?*ab|cd)z|w)
 tests/lookaround/d27/matrix.rxt:2239	byte	-	dfa	vm	(?*ab|cd)*z
-tests/lookaround/d27/matrix.rxt:2247	byte	-	vm	vm	((?*ab|cd)z)
+tests/lookaround/d27/matrix.rxt:2247	byte	-	dfa	vm	((?*ab|cd)z)
 tests/lookaround/d27/matrix.rxt:226	byte	-	dfa	vm	y(?=ab|cd)z
 tests/lookaround/d27/matrix.rxt:2263	byte	-	dfa	vm	(?*a|bc)z
 tests/lookaround/d27/matrix.rxt:2271	byte	-	dfa	vm	z(?*a|bc)
 tests/lookaround/d27/matrix.rxt:2279	byte	-	dfa	vm	y(?*a|bc)z
 tests/lookaround/d27/matrix.rxt:2287	byte	-	dfa	vm	(?:(?*a|bc)z|w)
 tests/lookaround/d27/matrix.rxt:2295	byte	-	dfa	vm	(?*a|bc)*z
-tests/lookaround/d27/matrix.rxt:2303	byte	-	vm	vm	((?*a|bc)z)
+tests/lookaround/d27/matrix.rxt:2303	byte	-	dfa	vm	((?*a|bc)z)
 tests/lookaround/d27/matrix.rxt:2319	byte	-	vm	vm	(?*(a))z
 tests/lookaround/d27/matrix.rxt:2327	byte	-	vm	vm	z(?*(a))
 tests/lookaround/d27/matrix.rxt:233	byte	-	dfa	vm	(?:(?=ab|cd)z|w)
@@ -232,7 +235,7 @@ tests/lookaround/d27/matrix.rxt:2400	byte	-	vm	vm	y(?*a(?!b))z
 tests/lookaround/d27/matrix.rxt:2408	byte	-	vm	vm	(?:(?*a(?!b))z|w)
 tests/lookaround/d27/matrix.rxt:2416	byte	-	vm	vm	(?*a(?!b))*z
 tests/lookaround/d27/matrix.rxt:2424	byte	-	vm	vm	((?*a(?!b))z)
-tests/lookaround/d27/matrix.rxt:247	byte	-	vm	vm	((?=ab|cd)z)
+tests/lookaround/d27/matrix.rxt:247	byte	-	dfa	vm	((?=ab|cd)z)
 tests/lookaround/d27/matrix.rxt:2505	byte	-	dfa	vm	(?<*)z
 tests/lookaround/d27/matrix.rxt:2514	byte	-	dfa	vm	z(?<*)
 tests/lookaround/d27/matrix.rxt:2523	byte	-	dfa	vm	y(?<*)z
@@ -281,7 +284,7 @@ tests/lookaround/d27/matrix.rxt:2916	byte	-	vm	vm	y(?<*(a))z
 tests/lookaround/d27/matrix.rxt:2924	byte	-	vm	vm	(?:(?<*(a))z|w)
 tests/lookaround/d27/matrix.rxt:2937	byte	-	vm	vm	(?<*(a))*z
 tests/lookaround/d27/matrix.rxt:2950	byte	-	vm	vm	((?<*(a))z)
-tests/lookaround/d27/matrix.rxt:296	byte	-	vm	vm	((?=a|bc)z)
+tests/lookaround/d27/matrix.rxt:296	byte	-	dfa	vm	((?=a|bc)z)
 tests/lookaround/d27/matrix.rxt:2980	byte	-	vm	vm	(?<*a(?!b))z
 tests/lookaround/d27/matrix.rxt:2989	byte	-	vm	vm	z(?<*a(?!b))
 tests/lookaround/d27/matrix.rxt:2997	byte	-	vm	vm	y(?<*a(?!b))z
@@ -308,7 +311,7 @@ tests/lookaround/d27/matrix.rxt:482	byte	-	dfa	vm	z(?!)
 tests/lookaround/d27/matrix.rxt:489	byte	-	dfa	vm	y(?!)z
 tests/lookaround/d27/matrix.rxt:496	byte	-	dfa	vm	(?:(?!)z|w)
 tests/lookaround/d27/matrix.rxt:503	byte	-	dfa	vm	(?!)*z
-tests/lookaround/d27/matrix.rxt:510	byte	-	vm	vm	((?!)z)
+tests/lookaround/d27/matrix.rxt:510	byte	-	dfa	vm	((?!)z)
 tests/lookaround/d27/matrix.rxt:524	byte	-	dfa	vm	(?!a)z
 tests/lookaround/d27/matrix.rxt:531	byte	-	dfa	vm	z(?!a)
 tests/lookaround/d27/matrix.rxt:538	byte	-	dfa	vm	y(?!a)z
