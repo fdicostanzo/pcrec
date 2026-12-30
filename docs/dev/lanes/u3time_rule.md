@@ -20,17 +20,23 @@ answer counts the design quotes. No mark, number or class of pattern here was ta
 
 ## Programs (per pattern, per target T)
 
-- **Y, THE YARDSTICK (judged; review r424 MEASURE-2, the kit manager's R-7):** the pattern at `-fmemfn-simd=T` with every walk
-  level denied (`--memfn=no-walk-vector-w32,no-walk-vector-w16,no-walk-vector-q16`): TODAY'S LOOP (rev 4: "U3 is timed against
-  TODAY'S loop, so the function's own cost is inside its verdict"; D210) as `-fmemfn-simd=T` ships it. The choice the verdict
+- **Y, THE YARDSTICK (judged; review r424 MEASURE-2, main's words in the kit manager's R-8):** T WITHOUT the rows, the pattern
+  at `-fmemfn-simd=T --memfn=no-walk-vector`, so the rows are the one variable. "Today's loop" is D239's wording: the loop the
+  default ships (R-62's table row included where it is chosen), compiled at T (rev 4: "U3 is timed against TODAY'S loop, so the
+  function's own cost is inside its verdict"; D210). The choice the verdict
   makes is "at T, with or without the walk rows", and this text holds the file's target pragma constant: at an x86 target the
   pragma (`#pragma GCC target` / `clang attribute push`) recompiles EVERY function of the matcher, and it stays when the walk
   rows are denied, so OFF (no pragma) against ON would credit or blame the walk rows for the retarget of the rest of the matcher.
   At `armv8-a` the pragma question does not arise (the target has no region, `match_api.md` §6.3.10¶15): Y differs from OFF
   there only where another form renders at the target, and r424 found none in the population (the census's `y_moved` counts it).
 - **ON:** the same pattern at `-fmemfn-simd=T`, T = `x86-64` (w16), `x86-64-v3` (w32 over w16, or w32 alone) or `armv8-a` (q16).
-- **OFF (reported, never judged):** the default artifact (`-fno-memfn-simd`), today's inline walk in machine code (§0.4), beside
-  Y: OFF / Y is the pragma's own term, ON / OFF the whole move.
+- **OFF (timed; never judges the rows):** the default artifact (`-fno-memfn-simd`), today's inline walk in machine code (§0.4).
+  Main's two conditions (R-8), part of this rule before its freeze:
+  (a) OFF is TIMED, and the gain is STATED against it (D210's last sentence): every group line gives ON / OFF beside ON / Y,
+  and each level row prints a `gain vs OFF (stated, never judged)` line;
+  (b) every pattern slower at T than with SIMD off (ON over OFF past the cell's null, or a short call past its band) is LISTED
+  BY NAME in its own file, `slower_than_off.tsv` beside `slower.tsv`, for main. That list judges the OPTION
+  (`-fmemfn-simd=T`), not the rows; it never changes a row's KEEP or DELETE. OFF / Y is the pragma's own term.
 - **FUNC (reported, never judged):** OFF plus §0.5 (b) with no level rendered: the floor `<H>wv__body`, the selector `<H>wv`
   calling it and the `#undef`/`#define` pair (the ON shape minus the vector rows, §0.4's FUNC arm; built by
   `u2p_census.func_text` of OFF, R-6 item 6, the FUNC U2''s census proved; read against OFF, whose text it is), so a losing
@@ -130,10 +136,11 @@ FUNC arm's reading beside it (the function's own cost or the body's) and whether
   ran and holds no judged mover (a population nobody counted, K35: a broken token read or mover census reads NONE, never KEEP).
 - **The size column (review r424 EMIT-4), reported beside every group line:** the median of ON's text-section bytes minus Y's,
   and the median ratio (the census's `size_off`, `size_y`, `size_on`). It decides nothing; the marks judge time only (D210).
-- **Every ON cell slower than OFF past the null's band, below the mark or not, is LISTED to main with its pattern** (D240,
-  D212's D186 addendum): `slower.tsv`, one row a cell. The marks decide only KEEP or DELETE.
-- The job's last line: `VERDICT w32=KEEP|DELETE|VOID|NONE w16=... q16=... | slower cells N: <slower.tsv>` (a row its window does
-  not run reads `-`). verdict.txt's first line names the q16 mode (`U3T_Q16=judge|report`).
+- **Every ON cell slower than THE YARDSTICK past the null's band, below the mark or not, is LISTED to main with its pattern**
+  (D240, D212's D186 addendum): `slower.tsv`, one row a cell (its FUNC / OFF beside it); ON slower than OFF is condition (b)'s
+  own file, `slower_than_off.tsv`. The marks decide only KEEP or DELETE.
+- The job's last line: `VERDICT w32=KEEP|DELETE|VOID|NONE w16=... q16=... | slower cells N: <slower.tsv> | slower than OFF M:
+  <slower_than_off.tsv>` (a row its window does not run reads `-`). verdict.txt's first line names the q16 mode (`U3T_Q16=judge|report`).
 - **The windows' conjunction (R-6 item 8, r424 MEASURE-4).** Each window prints its own VERDICT line; a row's verdict is the
   conjunction of its windows' values, the first that holds of: any DELETE -> DELETE; else any VOID -> VOID; else any NONE ->
   NONE; else any KEEP -> KEEP; else `-` (`-` is the identity). The tool: `u3time_ana.py --conjoin W1/verdict.txt W2/verdict.txt`.

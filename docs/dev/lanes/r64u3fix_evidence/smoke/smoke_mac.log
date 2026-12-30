@@ -1,8 +1,8 @@
-u3time smoke: tree /Users/claude/pcrec/worktrees/r64u3, out /var/tmp/pcrec-claude/scratch/r64u3fix/smoke/smoke.L2Nceg, box mac, targets armv8-a, compilers gcc-16 clang, rounds 5, U3T_Q16=judge
-== u3time step build 08:36:32
-== u3time step trace 08:36:32
-== u3time step pop 08:36:41
-== u3time step bundle 08:36:41
+u3time smoke: tree /Users/claude/pcrec/worktrees/r64u3, out /var/tmp/pcrec-claude/scratch/r64u3fix/smoke/smoke.bV3uJX, box mac, targets armv8-a, compilers gcc-16 clang, rounds 5, U3T_Q16=judge
+== u3time step build 08:38:47
+== u3time step trace 08:38:47
+== u3time step pop 08:38:56
+== u3time step bundle 08:38:56
 u3time_bundle bench root (not read: --no-bench): 0 patterns
 u3time_bundle target armv8-a: walk-vector@q16 2
 u3time_bundle text alt       rows 1 missing 1
@@ -20,16 +20,16 @@ u3time_bundle text short255  rows 2 missing 0
 u3time_bundle text short63   rows 2 missing 0
 u3time_bundle text source    rows 2 missing 0
 u3time_bundle COMPLETE rows 2 texted 2 yardstick_bad 0
-== u3time step census 08:36:44
+== u3time step census 08:38:59
 u3time_census Darwin-arm64 gcc-16.2.0 O2 armv8-a: rows 2 walk-token 2 code_moved 2 y_moved 0 yardstick_vectorized 0
 u3time_census Darwin-arm64 clang-21.0.0 O2 armv8-a: rows 2 walk-token 2 code_moved 2 y_moved 0 yardstick_vectorized 0
 u3time_census COMPLETE lines 4 build_failed 0
-== u3time step timing 08:36:45
-round 4 of 5, result lines 800, 08:36:47, load averages: 2.70 3.32 4.81
-round 5 of 5, result lines 1000, 08:36:48, load averages: 2.70 3.32 4.81
+== u3time step timing 08:39:00
+round 4 of 5, result lines 800, 08:39:02, load averages: 2.38 2.86 4.40
+round 5 of 5, result lines 1000, 08:39:03, load averages: 2.38 2.86 4.40
 u3time_run COMPLETE programs 100 bad 0
-== u3time step ana 08:36:48
-== u3time step x86-bundle 08:36:48
+== u3time step ana 08:39:03
+== u3time step x86-bundle 08:39:03
 u3time_bundle bench root (not read: --no-bench): 0 patterns
 u3time_bundle target x86-64: walk-vector@w16 2
 u3time_bundle target x86-64-v3: walk-vector@w32+w16 2
@@ -48,9 +48,9 @@ u3time_bundle text short255  rows 0 missing 0
 u3time_bundle text short63   rows 0 missing 0
 u3time_bundle text source    rows 0 missing 0
 u3time_bundle COMPLETE rows 2 texted 0 yardstick_bad 0
-== u3time step x86-census 08:36:48
+== u3time step x86-census 08:39:03
 u3time_census Darwin-arm64 clang-21.0.0-x86_64 O2 x86-64: rows 2 walk-token 2 code_moved 2 y_moved 0 yardstick_vectorized 0
 u3time_census Darwin-arm64 clang-21.0.0-x86_64 O2 x86-64-v3: rows 2 walk-token 2 code_moved 2 y_moved 2 yardstick_vectorized 0
 u3time_census COMPLETE lines 4 build_failed 0
 u3time smoke: PASS bundle -> census -> run -> ana + x86 bundle and census (clang -target x86_64-apple-macos) (figures mean nothing: 5 rounds, 1 sample)
-VERDICT w32=- w16=- q16=DELETE | slower cells 13: /var/tmp/pcrec-claude/scratch/r64u3fix/smoke/smoke.L2Nceg/slower.tsv
+VERDICT w32=- w16=- q16=DELETE | slower cells 13: /var/tmp/pcrec-claude/scratch/r64u3fix/smoke/smoke.bV3uJX/slower.tsv | slower than OFF 13: /var/tmp/pcrec-claude/scratch/r64u3fix/smoke/smoke.bV3uJX/slower_than_off.tsv

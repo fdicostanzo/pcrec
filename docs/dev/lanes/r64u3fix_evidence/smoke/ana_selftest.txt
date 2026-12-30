@@ -10,6 +10,9 @@ empty ok
 missing-text ok
 missing-mover ok
 slower list ok
+slower than OFF listed (R-8 (b)) ok
+slower than OFF never judges the rows ok
+gain vs OFF stated (R-8 (a)) ok
 bench group reported ok
 +w16 rung reported ok
 q16 judge ok
@@ -22,4 +25,4 @@ conjoin DELETE+VOID ok
 conjoin -+- ok
 conjoin NONE+- ok
 conjoin KEEP+NONE ok
-u3time_ana selftest 24 of 24
+u3time_ana selftest 27 of 27

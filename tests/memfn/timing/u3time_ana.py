@@ -1,13 +1,14 @@
 """u3time: u3time_rule.md carried out. If the two differ, the rule file holds.
   python3 -I -B u3time_ana.py CENSUS.tsv RESULT.tsv ROUNDS SLOWER.tsv TEXTS.tsv > verdict.txt    env U3T_Q16=judge|report
+  (beside SLOWER.tsv it writes slower_than_off.tsv: main's condition (b), R-8, every pattern slower at T than with SIMD off)
   python3 -I -B u3time_ana.py --conjoin VERDICT1.txt VERDICT2.txt ..    the row verdicts of a run's windows (rule "Verdict")
   python3 -I -B u3time_ana.py --selftest                                made-up figures, every outcome the rule names
 The LAST line printed is the whole outcome: `VERDICT w32=.. w16=.. q16=.. | slower cells N: SLOWER.tsv`, each row KEEP, DELETE,
 VOID, NONE (its verdict box ran and holds no judged mover: a population nobody counted, K35) or `-` (no cell of its verdict box
 in this run). A cell is ON over THE YARDSTICK for one (box, compiler-level-target, pattern, text): the median over ROUNDS rounds
 of each program's figure (cycles a byte where the counters run, else ns; a call for the short texts, read as ON minus the
-yardstick a call, never a ratio). The arms are the census's letters: O OFF (reported), Y the yardstick (deny-at-T, judged:
-review r424 MEASURE-2, ruled R-7), N ON, F FUNC (reported, against OFF, whose text it is), P Y2 (the null). Completeness is read
+yardstick a call, never a ratio). The arms are the census's letters: O OFF (timed, the gain STATED against it: main's
+condition (a), R-8), Y the yardstick (T without the rows, `--memfn=no-walk-vector` at T, judged: review r424 MEASURE-2, R-8), N ON, F FUNC (reported, against OFF, whose text it is), P Y2 (the null). Completeness is read
 from the CENSUS movers and TEXTS.tsv, never from the keys the result holds (r424 MEASURE-5). U3T_Q16 (rule open choice 4; r424
 MEASURE-8) says whether the Mac's gcc cells judge walk-vector-q16 (`judge`, reading (yes)) or are reported (`report`, reading
 (no), the default until the owner answers); the mode is printed."""
@@ -68,7 +69,7 @@ def judge(census, res, rounds, texts, q16='report'):
             C[(*bc, c['id'])] = c
     out = [('U3T_Q16=%s: walk-vector-q16 is %s (u3time_rule.md open choice 4)'
             % (q16, 'JUDGED by the Mac gcc cells, reading (yes)' if q16 == 'judge' else 'REPORTED only, reading (no)'))]
-    p = out.append; slower = []
+    p = out.append; slower = []; offslow = []
     wrong = ['answers differ %s %s %s' % (b, i, t) for (b, i, t), h in H.items() if len(h) > 1]
     wrong += [x for x in red if x.startswith('flag') and int(x.split()[1]) & 2]
     red = [x for x in red if not x.startswith('flag') or int(x.split()[1]) & 1]
@@ -81,7 +82,7 @@ def judge(census, res, rounds, texts, q16='report'):
                   for t in texts[i] for a in ARMS if len(V.get((b, cell, i, t, a), ())) != rounds]
     if short or red:
         why = (short + red)[:3]; p('VOID: the run is incomplete: %d: %s' % (len(short) + len(red), why))
-        return out + ['VERDICT ' + ' '.join('%s=VOID' % lv for lv in LEVELS) + ' incomplete (%s)' % why[0]], slower
+        return out + ['VERDICT ' + ' '.join('%s=VOID' % lv for lv in LEVELS) + ' incomplete (%s)' % why[0]], slower, offslow
     med = {k: st.median(x[0] for x in v) for k, v in V.items()}; unit = {k[:2]: v[0][1] for k, v in V.items()}
     state = {lv: [] for lv in LEVELS}           # per level row: 'hold' / 'fail' / 'void' / 'none' per verdict cell
     for bc in sorted(cells):
@@ -100,6 +101,16 @@ def judge(census, res, rounds, texts, q16='report'):
         for t in SHORT:
             x = sorted(abs(v) for i in I if (v := dl(i, t, 'P')) is not None)
             band[t] = x[min(len(x) - 1, int(.95 * len(x)))] if x else 0.0
+        # main's condition (b), R-8: every pattern slower at T (ON, what -fmemfn-simd=T ships) than with SIMD off, past the
+        # null, by name; it judges the OPTION, never the rows' KEEP/DELETE
+        for i in I:
+            pe = C[b, cell, i]
+            for t in RATIO:
+                if (v := rt(i, t, 'N', 'O')) and v > 1 + nl.get(t, 0):
+                    offslow.append((b, cell, i, pe['src'], pe['cls'], pe['shape'], pe['token'], t, '%.4f' % v, u))
+            for t in SHORT:
+                if (v := dl(i, t, 'N', 'O')) is not None and v > band[t]:
+                    offslow.append((b, cell, i, pe['src'], pe['cls'], pe['shape'], pe['token'], t, '%+.3f' % v, u + '/call'))
         p('== %s %s: %d movers, %s; null 95th pct: %s; short bands %s' % (b, cell, len(I), 'cycles' if u == 'cy' else 'ns',
           ' '.join('%s %.1f%%' % (t, 100 * v) for t, v in nl.items()), ' '.join('%s %.2f' % kv for kv in band.items())))
         # VOID's SCOPE is the cell (its null is the cell's), on the RATIO texts; a short text's null is its band, which the S
@@ -171,6 +182,10 @@ def judge(census, res, rounds, texts, q16='report'):
                         fd = dl(i, t, 'F', 'O')
                         slower.append((b, cell, lv, i, pe['cls'], pe['band'], pe['shape'], t, '%+.3f' % d, '%+.3f' % fd if fd is not None else '-',
                                        u + '/call', '%.3f' % band[t], '-', '-'))
+            # main's condition (a), R-8 (D210's last sentence): the gain STATED against OFF, beside the judged figure
+            p('  %s gain vs OFF (stated, never judged): ON/OFF %s | short ON-OFF %s %s' % (lv, ' '.join(
+                '%s %.3f' % (k, gm(x)) for k, ts in KINDS.items() if (x := [v for i in J for t in ts if (v := rt(i, t, 'N', 'O'))])),
+                ' '.join('%s %+.2f' % (t, st.median(x)) for t in SHORT if (x := [v for i in J if (v := dl(i, t, 'N', 'O')) is not None])), u))
             tag = 'verdict' if judged else 'reported'
             p('  %s marks (%s): %s' % (lv, tag, 'hold' if not f else 'FAIL %d: %s' % (len(f), '; '.join(f[:10]) + (' ...' if len(f) > 10 else ''))))
             if judged:
@@ -184,9 +199,10 @@ def judge(census, res, rounds, texts, q16='report'):
         s = state[lv]
         v = '-' if not s else 'DELETE' if wrong or 'fail' in s else 'VOID' if 'void' in s else 'KEEP' if 'hold' in s else 'NONE'
         vs.append('%s=%s' % (lv, v))
-    return out + ['VERDICT ' + ' '.join(vs) + (' answers differ %d' % len(wrong) if wrong else '')], slower
+    return out + ['VERDICT ' + ' '.join(vs) + (' answers differ %d' % len(wrong) if wrong else '')], slower, offslow
 
 
+OFFCOLS = 'box\tcell\tid\tsrc\tcls\tshape\ttoken\ttext\tratio_or_delta (ON/OFF)\tunit'
 SLOWCOLS = ('box\tcell\tlevel_row\tid\tcls\tband\tshape\ttext\tratio_or_delta (ON/Y)\tfunc (FUNC/OFF)\tunit\tnull'
             '\tyardstick_ins/taken/miss\ton_ins/taken/miss')
 TOKS = {'x86-64-v3': ('walk-vector@w32+w16', 'walk-vector@w32'), 'x86-64': ('walk-vector@w16',) * 2,
@@ -222,6 +238,8 @@ def fake(kind, rounds=5, cells=(('Linux-x86_64', 'gcc-15-O2-x86-64-v3'), ('Linux
                     q = 1.01
                 if a == 'N' and kind == 'bench' and x['src'] == 'bench':
                     q = 1.5
+                if a == 'O' and kind == 'offslow' and x['id'] == 'p4':
+                    q = 0.25                   # OFF twice as fast as ON at p4: slower at T than SIMD off, ON still beats Y
                 d = 9.0 if a == 'N' and kind == 'short' and t == 'short15' else 0.0
                 if d:
                     q = 1.0
@@ -243,7 +261,7 @@ def selftest():
 
     def J(f, **kw):
         c, r, x = f
-        return judge(c, r, 5, x, **kw)
+        return judge(c, r, 5, x, **kw)[:2]
 
     def t(name, g, got=''):
         nonlocal n, tot
@@ -251,6 +269,11 @@ def selftest():
     for k, w in W.items():
         o, s = J(fake(k)); t(k, o[-1].startswith(w), o[-1])
     o, s = J(fake('worst')); t('slower list', any(x[3] == 'p3' and x[7] == 'gap8' for x in s))
+    so = judge(*fake('offslow')[:2], 5, fake('offslow')[2])[2]
+    t('slower than OFF listed (R-8 (b))', so and all(x[2] == 'p4' for x in so) and any(x[7] == 'prose' for x in so), repr(so[:2]))
+    o = judge(*fake('offslow')[:2], 5, fake('offslow')[2])[0]
+    t('slower than OFF never judges the rows', o[-1].startswith('VERDICT w32=KEEP w16=KEEP'), o[-1])
+    t('gain vs OFF stated (R-8 (a))', any(' gain vs OFF (stated' in l for l in o))
     t('bench group reported', any('bench (reported, never judged)' in l for l in J(fake('bench'))[0]))
     t('+w16 rung reported', any(l.startswith('  w16 +w16-rung (reported)') for l in J(fake('fast'))[0]))
     mac = (('Darwin-arm64', 'gcc-16.1.0-O2-armv8-a'), ('Darwin-arm64', 'clang-17-O2-armv8-a'))
@@ -291,8 +314,11 @@ if __name__ == '__main__':
         f = l.rstrip('\n').split('\t')
         if len(f) == 2:
             texts[f[0]] = [x.split('/')[-1] for x in f[1].split()]
-    o, s = judge(census, res, rounds, texts, q16)
+    o, s, so = judge(census, res, rounds, texts, q16)
     with open(sl, 'w') as f:
         f.write(SLOWCOLS + '\n' + ''.join('\t'.join(x) + '\n' for x in s))
-    o[-1] += ' | slower cells %d: %s' % (len(s), sl)
+    slo = os.path.join(os.path.dirname(os.path.abspath(sl)), 'slower_than_off.tsv')
+    with open(slo, 'w') as f:
+        f.write(OFFCOLS + '\n' + ''.join('\t'.join(x) + '\n' for x in so))
+    o[-1] += ' | slower cells %d: %s | slower than OFF %d: %s' % (len(s), sl, len(so), slo)
     print('\n'.join(o))

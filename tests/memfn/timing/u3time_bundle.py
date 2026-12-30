@@ -1,8 +1,9 @@
 """u3time: makes the bundle the census and the timing read (u3time_rule.md "Programs", "Texts").
   PCREC=build/pcrec TARGETS="x86-64 x86-64-v3" CC=gcc J=16 python3 -I -B u3time_bundle.py POP.tsv OUT [--no-texts] [--no-bench]
 OUT/o/<id>.c        OFF: the default artifact (-fno-memfn-simd), today's inline walk (REPORTED)
-OUT/y-<T>/<id>.c    THE YARDSTICK at T, JUDGED (review r424 MEASURE-2, ruled R-7): -fmemfn-simd=T with every walk level denied,
-                    today's loop as -fmemfn-simd=T ships it, the file's target pragma held constant; Y2 is the same file built again
+OUT/y-<T>/<id>.c    THE YARDSTICK at T, JUDGED (review r424 MEASURE-2; main's words, R-8): T WITHOUT the rows, -fmemfn-simd=T
+                    --memfn=no-walk-vector, today's loop (D239: the loop the default ships, compiled at T) with the file's target
+                    pragma held constant, so the rows are the one variable; Y2 is the same file built again
 OUT/n-<T>/<id>.c    ON at target T: the same argv plus -fmemfn-simd=T
 OUT/f/<id>.c        FUNC: OFF plus §0.5 (b) with no level rendered (u2p_census.func_text: the function, its floor, the pair), with
                     OFF's header beside it (r424 MEASURE-1: the text includes "<id>.h")
@@ -27,9 +28,9 @@ MADE = ('none', 'dense', 'near', 'alt', 'gap8', 'gap24', 'gap100')   # made() wr
 BAN = re.compile(rb'frank|dicostanzo|claude|pcrec@|/home/|/Users/|[\w.]+@[\w.]+\.\w+|192\.168|100\.69|duxevents', re.I)
 FORMS = re.compile(r'#define \w+_MEMFN_FORMS "([^"]*)"')
 WTOK = re.compile(r'walk-vector@([a-z0-9+]+)')
-# the walk's level denies, all three at every target (a deny of a level T does not admit is inert): the yardstick keeps the
-# walk macro (U2's `walk-vector`) and every other form T renders, and loses only the walk's level rows
-YDENY = '--memfn=no-walk-vector-w32,no-walk-vector-w16,no-walk-vector-q16'
+# main's yardstick (R-8): `walk-vector` denied at T, which denies every walk level with it (registry.md §6¶8a); every other
+# form T renders, and the target's pragma, stay
+YDENY = '--memfn=no-walk-vector'
 
 
 def natural():
