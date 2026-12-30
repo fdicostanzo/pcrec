@@ -673,3 +673,4 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-29 merge 43146529c lane/memfn-r64u2p major — the kit's byte loop is a named macro in every artifact that has it (R-64 U2', D240 add. 1): text moves, machine code does not (censuses on gcc 15.2, gcc 16, clang). Cloud test green at fa940c740.
 - 2026-12-30 merge 257de4a43 lanes tieredred, unrun6 none — tests only: test-tiered-entry mended and part of make test; the specimen check mended.
 - 2026-12-30 merge 23adf6783 lane/k278b minor — K278, K281: patterns refused for size that compile without their prefilter now compile (7 of 7,655 corpus patterns; no other artifact moves). Cloud green on the branch: test, recidentity, axes (one arm locally), 15 mech rows.
+- 2026-12-30 merge 0712ea449 lane/k283 minor — K283, K284: memory faults in a harness listing and in a declined DFA; no emitted text moves (4,530 pairs). Cloud test green at 0e63257b0.
