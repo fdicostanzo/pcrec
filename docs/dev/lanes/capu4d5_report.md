@@ -31,6 +31,7 @@ Two things differ from the review's text:
 
 - A new corpus pattern with fixed groups that can match the empty text (or needs the VM for something else) now needs its row in `split_unasked.tsv`; the red line prints it, `--unasked FILE` writes the list.
 - capu4d4_report.md's landing list still holds; the shard tables are current for this tip only.
+- `docs/summary/testing.md` drifts by main's own changes (full_suite_ledger.md, the sabotage matrix, landmark walk), not by this lane.
 
 ## STATE AT HANDOFF
 
