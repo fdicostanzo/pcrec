@@ -1552,9 +1552,16 @@ run_one_axis() {
     echo
     echo "axes: axis $label (RXTFLAGS=\"$flags\")..."
     local t0 t1
+    # The compiler's own time per pattern. A pattern this axis makes too large is
+    # refused only after a second round of attempts (limits.md 8.4 para 5a):
+    # `(?:\p{L}+[ ,.]*){3,8}\?` in utf8 takes 12 s on the dev box and passed the
+    # 20 s of pcrec_timeout_secs on a cloud runner, a refusal without a text.
+    local secs="${PCRECTIMEOUT:-}"
+    [ "$flags" = "-fno-cls-kit" ] && secs="${secs:-80}"
     t0=$(date +%s)
     "$ROOT_DIR/scripts/watchdog" -l "axes-$label" -S axes -s 3600 -- \
-        env RXTFLAGS="$flags" RXTDUMP="$dump" PCREC="$PCREC" CC="$CC" \
+        env ${secs:+PCRECTIMEOUT="$secs"} \
+            RXTFLAGS="$flags" RXTDUMP="$dump" PCREC="$PCREC" CC="$CC" \
             GENCFLAGS="$GENCFLAGS" PROCS="$PROCS" TMPDIR="${TMPDIR:-/var/tmp}" \
             HARNESS_BATCH="$HARNESS_BATCH" \
             bash "$ROOT_DIR/tests/harness/run.sh" "$@" > "$outlog" 2>"$errlog"
