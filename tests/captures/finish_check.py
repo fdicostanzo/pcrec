@@ -81,21 +81,34 @@ ALONE = ((b'((a)|ab){0,3000}c', True, OVER), (b'(a|b)*a(?:a|b){13}', True, OVER)
          (b'(a*)(b*)', False, LISTED), (b'(a)?(.)*.', False, LISTED))
 
 
+def split_trace(err):
+    """-> (stderr without the build trace's lines, the set of the trace's lines for a finish's build)"""
+    lines = err.split(b'\n')
+    return (b'\n'.join(x for x in lines if not x.startswith(b'DFA')),
+            {x for x in lines if x.startswith(b'DFABUILD\tsite=finish')})
+
+
 def lever_alone():
-    """-> the number of ALONE cases where the listing changed how the compile ended"""
+    """-> the number of ALONE cases where the listing changed how the compile ended, or what the finish's build
+    did: the trace of the build the compile runs after the listing's says what a plain compile's says"""
+    env = dict(os.environ, PCREC_DFA_BUILD_TRACE='1')
     bad = 0
     for pat, refused, line in ALONE:
         cmd = [ENV['harness'], '--features', 'all', '--engine=dfa', '-p', 'rx', '-o', '-', '--pattern', pat]
         try:
-            a, b = (subprocess.run(cmd + extra, stdin=subprocess.DEVNULL, capture_output=True, timeout=ENV['wall'])
+            a, b = (subprocess.run(cmd + extra, stdin=subprocess.DEVNULL, capture_output=True, timeout=ENV['wall'], env=env)
                     for extra in ([], ['--harness=finish-listing']))
         except subprocess.TimeoutExpired:
             why = 'TIMEOUT'
         else:
+            aerr, abuilds = split_trace(a.stderr)
+            berr, bbuilds = split_trace(b.stderr)
             why = ('without the listing, exit %d where %d is expected' % (a.returncode, refused) if a.returncode != refused else
                    'exit %d with the listing, %d without' % (b.returncode, a.returncode) if b.returncode != a.returncode else
-                   'not the listing line expected' if line not in b.stderr.split(b'\n') else
-                   'the listing changed what the compile says' if not b.stderr.endswith(a.stderr) else
+                   'not the listing line expected' if line not in berr.split(b'\n') else
+                   'the listing changed what the compile says' if not berr.endswith(aerr) else
+                   'no build trace for the finish' if not abuilds else
+                   'the listing changed the build the compile runs' if abuilds != bbuilds else
                    'the listing changed the artifact' if b.stdout != a.stdout else None)
         if why:
             bad += 1

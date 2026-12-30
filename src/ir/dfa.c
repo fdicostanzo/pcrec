@@ -4455,8 +4455,8 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * from the very first `make_state` below. */
     d->optional = optional;
     d->overflowed = false;
-    /* K283 a second build must not probe the first one's table: a decline
-     * leaves its slots naming states whose arrays it released */
+    /* K283 a second build must not intern into the first one's states (the
+     * finish listing builds ahead of the attach) */
     free(d->tab);
     d->tab = NULL;
     d->tabcap = 0;
