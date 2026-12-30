@@ -94,6 +94,8 @@ Read-only critics work in the main tree and never run make.
   2026-11-07). Queue the run (RUNS.md), name its keys OWED in STATE AT HANDOFF,
   run lanecheck, SendMessage the manager, END. A fresh agent reads the verdicts.
   Never hand-write a waiter, a chain.sh or a watcher. NOTHING WILL NOTIFY YOU: run in the foreground or poll your own artifact; never end a turn waiting for an event (predfold1130 stalled 100 min, 2026-11-28; scope4fix idled 1h45m, 2026-11-27).
+- Run a `.py` with `python3 -I` (or by its own path), never with `bash`: bash executes the backquoted commands of its docstring
+  (2026-12-30: `make mech`, the full matrix, held the box lock until main traced it).
 - `timeout` (sized generously) on every command of uncertain length; a
   firing timeout is a FINDING.
 - A COPY OF THE SOURCE FOR A TEST, A PLANT OR A BASE BUILD IS BORROWED, never made by hand with `git archive` (D230): `scripts/borrowtree --lane <lane> [--ref SHA] [--patch plant.diff] [--build] -- COMMAND` runs COMMAND in the copy, hands its exit code back and removes the copy; results go to `$BORROW_OUT`. Your environment is NOT passed on: write `-- env SKIP_ORACLE=1 bash ..`. Leave out what the test does not read (`--paths ':!docs/dev' --paths ':!studies'`: 60 % of the source). Needed for longer: `--keep WORD`, and `scripts/borrowtree --return <lane> WORD` before your report; `scripts/lanecheck` lists what is still there.
