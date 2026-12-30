@@ -81,6 +81,10 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
   `ENGINE_SEL` attribution ([DEC-FALLBACK] B2-B7, dec_fallback.md §1.4/§1.7); rows ask
   `nullable`/`empty_admits` only where the old derivation did. Tests tests/vm/
   run_vm_tests.sh §3b, tests/prefilter/, tests/registry/registry_check.c tripwire.
+  Who finishes ([STATE-CODE] unit R, docs/design/dfa_engine/finisher_design.md): unit A asks the
+  prefilter's language here (`pcrec_prefilter_language`, src/core/compile.c) between the two copies of the
+  fit to the job, since its condition reads the job's fit; unit B makes the boundary refusals
+  `island_refusals[]`, asked with a `FinAsk`. Unit C, the table itself, is not built.
 
 ## Standing rules: failure memory, scan/view-edge gates, verdict surfaces
 
