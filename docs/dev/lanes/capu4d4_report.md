@@ -31,8 +31,8 @@ Branch lane/capu4d4, cut from main at c1a3982e8. abi 121 unchanged (D207: a choi
 | refused by both compilers alike | 559 |
 
 - The new default equals the old compiler with the lever on, and `-fno-vm-free-search` equals the old default: 0 differences each way.
-- 532 distinct pattern texts, the number capnight timed. The design's census had 471. None of the 471 is lost; the 61 more are
-  patterns added to the corpus after that census (2026-12-24). So no mover lies outside the design's admitted set.
+- 532 distinct texts, the number capnight timed. The design's 471 are all there; the 61 more joined the corpus after its census
+  (2026-12-24). No mover lies outside the design's admitted set.
 - `\b(\d{4})\b` and its kind move. **No exclusion was added** (`four-digit-loss` is the owner's). Should it be wanted, it is
   one more condition in the `return` of `split_open`, src/opt/select_engine.c.
 
@@ -43,8 +43,9 @@ Branch lane/capu4d4, cut from main at c1a3982e8. abi 121 unchanged (D207: a choi
 | run_split.sh: the default's splits against libpcre2, the model, the entries | 7 passed, 0 failed: 566 patterns, 84,900 subjects, 40,737 matches; 574 move and 372 stay as the model says |
 | run_span_store.sh | 5 passed, 0 failed |
 | every corpus pattern that splits, 6 entry requests, 3 arms (byte, utf8, utf8 checked), built by gcc with -Werror | 509 patterns, 9,162 artifacts, 0 failures |
-| sections green on the box: registry, core, codegen, vm, compound, partlayout, prefilter, anchored-match, rxtsource, tune-dial, premul-table, endmark, entry-shape-identity, vm-frameless, search-pinned, start-landing, findall, resource, cli, spec, knowledge, possessify, rungselect | rc 0 |
+| sections green on the box: registry, core, codegen, vm, compound, partlayout, prefilter, anchored-match, rxtsource, tune-dial, premul-table, endmark, entry-shape-identity, vm-frameless, search-pinned, start-landing, findall, resource, cli, spec, knowledge, possessify, rungselect, mrl, island, altcls, counterk, frame-buffer, capturediff | rc 0 |
 | sections red, repaired, the failing script alone run again | cpset-structure, startset, prechecks, cand-oracle, findings: green |
+| section `test-tiered-entry` | **RED, 3 checks, left as is**: its specimen's text is byte-identical under c1a3982e8 and this branch. The check counts 3 deep entries, the artifact has 4 (the find-all step's own). Its corpus count was not re-run on the old compiler |
 | `make strict` | clean, before the last test-only edits |
 | every sabotage row's reach probe, old compiler against new | 5 rows had lost their witness (S264, S515, S1008, S1919, S5459); all re-aimed |
 | the other sections of `make test`; ubsan, asan, axes, recidentity; the changed sabotage rows | **not run on the box**: the cloud runs below |
@@ -54,7 +55,7 @@ Branch lane/capu4d4, cut from main at c1a3982e8. abi 121 unchanged (D207: a choi
   patterns that never match are now empty).
 - Pins that lost rows, by name in commit ea5d589fb: 12 of the start-set DFA manifest, 26 of the D3 floor. Four looked at
   (`(\b)x`, `((?<!a)z)`, `((?<![ab])z)`, `\b(\d{4})\b`): each now takes the one-pass byte loop, "cover", in place of a skip to a start byte.
-- The new sabotage rows S5954 to S5956 are reached on the clean tree; that they are DETECTED is for the cloud to say.
+- S5952 to S5956 were not run here; that they are DETECTED is for the cloud to say.
 
 ## Repairs of the contract
 
@@ -64,8 +65,7 @@ Branch lane/capu4d4, cut from main at c1a3982e8. abi 121 unchanged (D207: a choi
 
 ## For the landing
 
-Main moves under this branch (the kit's macro loop). After the merge, in this order, each under `scripts/boxlock run`:
-
+After the merge, in this order, each under `scripts/boxlock run`:
 1. `make`, `make strict`; then `python3 -I scripts/regen_pins.py --base <main before the merge>` (corpus counts, start-set manifests, D3 floor).
 2. tests/codegen/run_cpset_structure.sh: where a stamp of manifests/m5_stage1_stamps.tsv moved, take the value it prints. This branch
    re-recorded two patterns (the RE-RECORDED note in the script).
@@ -85,6 +85,5 @@ Main moves under this branch (the kit's macro loop). After the merge, in this or
 - OWED: none
 - Cloud runs at the tip, no verdict yet: `cloud/main/{test,recidentity,axes,ubsan,asan}/capu4d4b`, and
   `cloud/main/mechrows/capu4d4b.rows.*` (two runs, the 38 new or changed rows). A first `capu4d4a` set was cancelled.
-- The full `mech` kind was not asked for. It is worth one run at the landing: rows outside the 38 may have detectors
-  that moved with a witness.
+- The full `mech` kind was not asked for; worth one run at the landing, as detectors outside the 38 rows may have moved.
 - Open with the owner: `four-digit-loss`; the timing verdict of D208 section 6.
