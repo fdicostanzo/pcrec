@@ -1,6 +1,15 @@
 # Every choice names its way back
 
-**Status: PROPOSED, revision 0 (2026-12-29, lane tieback). No build go.** Phase 3 of `choice_join_plan.md` ([CHOICE-TIES], D234 addendum 2), inside `choice_ties_arch.md`'s site map. Evidence: `docs/dev/lanes/tieback_evidence/`. Line numbers are commit 0810ca3b0's; `compile.c` is `src/core/compile.c`.
+**Status: reviewed (r420, 2026-12-29); NOT to be built now.** Phase 3 of `choice_join_plan.md` ([CHOICE-TIES]) has no go: D234 addendum 3, "Not granted: phases 3, 4 and 6 ... Phase 3 is asked for with that DFA" (the character DFA's). Unit 0 (K278) is a bug and goes ahead by itself. Unit 1 is replaced by a comparison test beside K278's fix (r420, "What to build in place of unit 1"). Evidence: `docs/dev/lanes/tieback_evidence/`. Line numbers are commit 0810ca3b0's; `compile.c` is `src/core/compile.c`.
+
+**Corrected by r420; read these before the sections below, whose text is revision 0's:**
+
+- The check at `refuse` would NOT have caught the earlier bugs: it is silent on K177, K179 and K207, and it finds K278 only if nobody had entered the false premise as an excuse (sections 6 and 8 claim more).
+- The comparison (default against three other forms) finds all of them without a table, once the script asks its unroll forms and keeps a default that is refused (`ways.py` drops both).
+- With form (b) of unit 0 the check cries on compiles that succeed; a table must judge only the refusal that ends the compile.
+- "A late no goes to" is also a column of the table "who finishes the match" (docs/design/state_code_arch.md, unit R). Things that finish a match (the DFA engine, the split, the moving groups' step) belong there; this table would hold the rest. Neither may restate the other's conditions.
+- The false premise stands in a fourth place that acts, `fit_seq_legal[]`; the end mark for states is built only if it fits (section 3 calls it absent). Unit 1 is 300 lines or more with its test, not 190.
+- THE TABLE COMES BACK with the first option whose late refusal has another form to go to and no row for it: the character DFA, or unit R if it is built first. Its design then takes r420's F4 to F9 and F11.
 
 **In short.** The plan said phase 3 mends nothing today. That is no longer true: one way back is missing, and legal patterns are refused for it at the shipped limits (section 4). It is a bug and gets its own change, now, without this table. The plan's form of phase 3 would **not** have caught it, because its cell is filled and a condition empties it. So the check moves: from "is the cell filled" to "when a compile is refused, is every part still in it excused by a written reason" (section 6). Build unit 1 with or right after the bug fix; the rest with the character-stepping DFA. The step that finds moving groups is no reason to build it (section 7).
 
