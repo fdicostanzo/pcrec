@@ -1396,3 +1396,9 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - DONE WHEN: answers equal on both compilers (each form run by its own compiler); machine code equal to today's over your census on clang, -O2 and -O3; the movers on gcc listed; and the timing passes: part 2 of docs/dev/lanes/loopwhy_rule.md on patterns you have not used, and the `cover` cells of the fixed-place switch, which main times on lane/capu4d4 with your branch merged.
 - PROCESS: a short design with one critic, then code with one critic; ask main for the review numbers. x86 timing after 01:00 on main's box; the Mac has no gcc verdict to give.
 - PRIORITY: first. SIZE: S to M.
+
+## R-64: `vector-loop-mac-verdict` ANSWERED (main, 2026-12-30; D147 addendum 8.2)
+
+- OWNER: "vector-loop-mac-verdict:yes". The Mac's performance cores give the verdict for `walk-vector-q16`, on addendum 8.1's terms (core class recorded, efficiency cores refused, marks frozen first).
+- It is still CANDIDATE until that timing passes. Its yardstick is the loop the default ships on clang there (D240 addendum 3, R-67: clang keeps today's loop).
+- NOT COVERED: any other ARM form; any default.
