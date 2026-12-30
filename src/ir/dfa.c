@@ -4434,7 +4434,9 @@ static void origins_build(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m, const Mach *
  * DECLINE frame (below) and returns with `d->overflowed` set — a selection
  * outcome for a machine nothing needs, never a diagnostic, per `[SEL-1]`.
  * Resets `d`'s per-machine fields unconditionally at entry: one `Dfa` is
- * reused across a compile's several builds.
+ * reused across a compile's several builds (K283: `n` and the hash table
+ * too; `st`/`cap` are kept for reuse). A memo restore builds nothing and
+ * resets its own arrays (`pcrec_build_min_dfa`).
  *
  * [OPT-RETRY-REUSE] A PURE FUNCTION OF A NAMED KEY, and the compile relies on
  * it: every caller goes through `pcrec_build_min_dfa` (src/opt/dfamemo.c),
@@ -4453,6 +4455,12 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * from the very first `make_state` below. */
     d->optional = optional;
     d->overflowed = false;
+    /* K283 a second build must not probe the first one's table: a decline
+     * leaves its slots naming states whose arrays it released */
+    free(d->tab);
+    d->tab = NULL;
+    d->tabcap = 0;
+    d->n = 0;
     d->prio_seen = 0;
     d->stored = d->walked = d->links = d->work = 0;
     /* [CHECKERS] U2c-3 the machine's own outputs, reset with the rest */

@@ -73,15 +73,18 @@ def listing(pat, flags, utf8, opts=()):
     return None, 'BROKEN compile: neither a listing nor a decline'
 
 
-# the lever only looks (K283): the same compile with and without it ends the same way. (pattern, refused?)
-ALONE = ((b'((a)|ab){0,3000}c', True), (b'(a|b)*a(?:a|b){13}', True), (b'((a)|ab){0,4000}c', True),
-         (b'(a*)(b*)', False), (b'(a)?(.)*.', False))
+# the lever only looks (K283): the same compile with and without it ends the same way. (pattern, refused?, the
+# line the listing says, reason included: a case that lists something else no longer reaches what it is here for)
+OVER = b'finish-listing declined the machine that finds them is over a limit (4096 states)'
+LISTED = b'finish-listing begin finish-search'
+ALONE = ((b'((a)|ab){0,3000}c', True, OVER), (b'(a|b)*a(?:a|b){13}', True, OVER), (b'((a)|ab){0,4000}c', True, OVER),
+         (b'(a*)(b*)', False, LISTED), (b'(a)?(.)*.', False, LISTED))
 
 
 def lever_alone():
     """-> the number of ALONE cases where the listing changed how the compile ended"""
     bad = 0
-    for pat, refused in ALONE:
+    for pat, refused, line in ALONE:
         cmd = [ENV['harness'], '--features', 'all', '--engine=dfa', '-p', 'rx', '-o', '-', '--pattern', pat]
         try:
             a, b = (subprocess.run(cmd + extra, stdin=subprocess.DEVNULL, capture_output=True, timeout=ENV['wall'])
@@ -91,7 +94,7 @@ def lever_alone():
         else:
             why = ('without the listing, exit %d where %d is expected' % (a.returncode, refused) if a.returncode != refused else
                    'exit %d with the listing, %d without' % (b.returncode, a.returncode) if b.returncode != a.returncode else
-                   'no listing line' if b'finish-listing ' not in b.stderr else
+                   'not the listing line expected' if line not in b.stderr.split(b'\n') else
                    'the listing changed what the compile says' if not b.stderr.endswith(a.stderr) else
                    'the listing changed the artifact' if b.stdout != a.stdout else None)
         if why:
