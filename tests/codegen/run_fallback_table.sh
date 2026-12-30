@@ -1037,7 +1037,9 @@ fi
 compile k285tr trplain "$K285"
 rows="$(awk -F'\t' '$1 == "CANDTRACE" && $2 == "fallback" { split($4, f, " "); printf "%s ", f[1] }' "$WORK/k285tr.err")"
 case "$rows" in
-    *"unroll-rescue "*"drop-end-mark "*) ok "K285 witness reaches drop-end-mark after the ladder" ;;
+    # side by side: apart, the ladder of the first run and the first row of
+    # the next run match, with no row after any ladder
+    *"unroll-rescue drop-end-mark "*) ok "K285 witness reaches drop-end-mark after the ladder" ;;
     *) bad "K285 witness no longer reaches drop-end-mark after the ladder: rows $rows" ;;
 esac
 
@@ -1049,7 +1051,9 @@ esac
 rep() { local s='' _i; for _i in $(seq "$2"); do s="$s$1"; done; printf '%s%s' "$s" "$3"; }
 K285A="$(rep '((a)|ab){4}[^a]{4,20}' 150 'c$')"                     # --unroll=1 fits, but bounds the subject
 K285B="$(rep '(\w+\s){3}((a)|ab){4}(?:ab){3}(\s+){2}' 72 '(x)$')"    # no factor fits
-K285C="$(rep '(a){5,}((a)|ab){4}[ab][ab][^a]{4,20}' 66 'c$')"       # K = 1 fits
+# K = 1 fits. At 72 units the smallest default-factor form is 544,469 bytes of
+# emitted code (-fno-size-term -fno-prefilter), 44,469 past the 500,000 limit.
+K285C="$(rep '(a){5,}((a)|ab){4}[ab][ab][^a]{4,20}' 72 'c$')"
 for w in a b; do
     pat="$K285A"; [ "$w" = b ] && pat="$K285B"
     compile "k285$w" default "$pat"; rc=$?
@@ -1069,6 +1073,23 @@ if compile k285c default "$K285C"; then
         || bad "late ladder witness c stamps '$got', expected 'selected hybrid size-model'"
 else
     bad "late ladder witness c is refused: $(tail -1 "$WORK/k285c.err" | cut -c1-200)"
+fi
+
+# A CELL THE STAMPS QUOTE (review r435 CHECKS-5). Here the late ladder goes back
+# past a row that carried a size refusal's figure; the stamp of the artifact
+# must quote the figure `--size-cap=refuse` quotes, the unrescued one.
+K285S="$(rep '(?:a(b)c){3}(alpha|beta|gamma|delta|eps|zeta|eta|theta){3}' 80 'needle')"
+# one -o name for both: the artifact names its file, so the figure moves with it
+compile k285s default "$K285S" --size-cap=refuse
+want="$(sed -n 's/.*pattern too large: \([0-9]*\) bytes of emitted code.*/\1/p' "$WORK/k285s.err")"
+compile k285s default "$K285S"; got="$(stamp VM_PREFILTER_LANG_WHY "$WORK/k285s.c" 2>/dev/null)"
+compile k285str trplain "$K285S"
+rows="$(awk -F'\t' '$1 == "CANDTRACE" && $2 == "fallback" { split($4, f, " "); printf "%s ", f[1] }' "$WORK/k285str.err")"
+if [ -n "$want" ] && [ "$got" = "size cap retry, exact $want > 500000" ] &&
+   case "$rows" in *"unroll-rescue "*) true ;; *) false ;; esac; then
+    ok "the late ladder keeps the size figure the stamp quotes: $got"
+else
+    bad "the stamp's size figure after the late ladder: '$got', the refusal quotes '$want'; rows $rows"
 fi
 
 # THE FIGURES ARE STILL ASKED (r432 F3): the check above is silent when it is

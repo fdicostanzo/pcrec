@@ -2098,8 +2098,13 @@ static const FitRung fit_rungs[] = {
 #undef FIT_CELLS_PASS
 
 /* [K285] THE ROWS' STATE: every cell a row of `fit_rungs[]` writes for the
- * attempts after it, and nothing else. It is one object so that whoever goes
- * back to an earlier attempt (the late ladder, `LateLadder.rows`) takes it back
+ * attempts after it, and nothing else. Two things a row does stand outside it on
+ * purpose: `decline-split` sets the driver's `split_denied` (a split that failed
+ * stays denied for the whole compile, so going back must not take that back),
+ * and a restarting row clears the size term's `st_*` and `defo.unroll_k` (the
+ * ladder's own record, which the late ladder sets itself).
+ *
+ * It is one object so that whoever goes back to an earlier attempt (the late ladder, `LateLadder.rows`) takes it back
  * WHOLE: that restore was a list of cells once, and six were not on it.
  *
  * What keeps a new cell in here: `fit_row_write`, the one writer, is handed the
@@ -3430,8 +3435,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     /* [OPT-RETRY-REUSE] THE MACHINE MEMO, one per compile and lent to every
      * attempt (src/opt/dfamemo.c): a rung that changes nothing a machine is
      * built from gets the machine back instead of rebuilding it. Freed at
-     * every exit below this line. Not `volatile` for `overflow_why`'s and
-     * `st_k[]`'s reason: an aggregate whose address is taken lives in memory,
+     * every exit below this line. Not `volatile` for `st_k[]`'s reason: an aggregate whose address is taken lives in memory,
      * and nothing here is cached in a register across the `setjmp`. */
     DfaMemo dmemo;
     memset(&dmemo, 0, sizeof dmemo);

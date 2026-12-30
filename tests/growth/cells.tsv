@@ -43,10 +43,12 @@
 #     16 and up are refused by the same cap); calls_ring 22 / 23, the same chain closed into ONE cycle (same cap, 2026-12-21);
 #     star_rep 5475 / 5476 `a*b` (same cap, 2026-12-21; 160000 is the longest text that is still compiled at all).
 # end_tail (K285): a repeated unit up to the emit-code cap, then `(\s+){2}$`, so that `drop-end-mark` is taken AFTER the unroll
-#     ladder has chosen K (a retry that does not restart the size term); limit 499 (with a main) / 501 refused without one, 550 the K285 witness (bisected 2026-12-30).
+#     ladder has chosen K (a retry that does not restart the size term); limit 499 (with a main) / 501 refused without one, 550 the K285 witness (bisected 2026-12-30). The LIMIT cell runs no ladder
+#     (the row is reached from 501 up) and the build before the fix passes it: only the `_past` cells of the two pairs see K285.
 # late_pf (K285, review r432): the other half of what a late ladder can leave behind, `((a)|ab){4}[^a]{4,20}` repeated, then `c$`:
 #     the prefilter overflows the DFA, then the ladder goes back to the attempt before that; limit 146 (K = 1 ships, with its
-#     prefilter), 147 refused (K = 1 would bound the subject), 150 the review's witness (bisected 2026-12-30).
+#     prefilter), 147 refused (K = 1 would bound the subject), 150 the review's witness (bisected 2026-12-30). The 146/147 edge is the capacity
+#     rule's (limits.md 8a), not the emitted-code cap the `limit` column names: a frame-capacity change moves it, a cap change does not.
 #   On end_tail: no other row of fit_rungs[] that retries without restarting can follow the ladder: the ladder is VM-only
 #     (size_term_applies) and the others need a DFA artifact, or an overflow that precedes every ladder.
 #   Two far-past refusals fire EARLY (limits.md 3.3.1): calls_past / calls_ring_past from the program's lower bound (K151), and
