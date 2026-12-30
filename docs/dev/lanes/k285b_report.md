@@ -124,3 +124,22 @@ to main as CLOUD-DONE. `git ls-remote origin 'refs/heads/cloud/*/*/k285c*'`:
 ## STATE AT HANDOFF
 Branch lane/k285b, main c5bb93d6d merged in, not pushed. Rulings applied: R-1, R-2, R-3 (the last). No box job is owed.
 known_issues.md is left to the manager. `summary_lint.py --drift` names docs/summary/testing.md, not from this lane.
+
+## Lane k285d, review r435
+
+Text and tests only: 300 corpus patterns (277 compile) give the same exit code, C and stderr before (a6c8daf17) and after.
+
+| id | done where | shown how |
+|---|---|---|
+| CHECKS-1 | run_fallback_table.sh (i), the two rows side by side | red (1 fail) on the noendfinal plant |
+| CHECKS-2 | limits.md 8.4¶1d | review's example 1 re-run: prefilter dropped again and stamped; example 2 is witness c (hybrid) |
+| CHECKS-3 | S6018_remeasure_skewed.sh, mech shard table planned again | S6018 DETECTED |
+| CHECKS-4 | witness c at 72 units, margin 44,469 in its comment | passes; S6014 still DETECTED |
+| CHECKS-5 | section (i), stamp figure = `--size-cap=refuse` figure | red (1 fail) when `size_cap_bytes` is left out of the restore |
+| CHECKS-6 | tests/growth/cells.tsv comments | comment only |
+| SETJMP-1 | coding.md 1.4, src/core/NOTES.md (two lines) | read |
+| SETJMP-2, GENERAL-4 | src/core/compile.c comments | read |
+
+`run_fallback_table.sh` 333/0; `make test-codegen` 23/23; `strict`, `test-plan-lint`, `test-doc-lint`, `test-spec-history`,
+`test-cloud-population`, sabotage anchors, growth shard check, summary drift: rc 0. S6010 DETECTED too.
+Cloud test of the tip dispatched as `k285d`; its verdict is owed to main.
