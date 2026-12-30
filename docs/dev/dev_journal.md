@@ -30390,3 +30390,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 16:56 OWNER asks for an item: does the order of the states in the walker's or the VM's text matter to gcc or the processor? Filed [STATE-ORDER], after the shared writer's unit C.
 - 16:58 OWNER, an idea for [STATE-ORDER]: profile a run, put the states that were hit together. Added to the row as one more order.
 - 17:07 K285 LANDED (lane/k285b ae453b974, cloud test green, strict clean on the merge). Next lane there: K286 with K288. OWNER on [STATE-ORDER]: "A wrong guess can't be much worse then our current no guess"; told: true for the order, not for marking states cold (gcc then compiles them for size, far away).
+- 17:12 KIT, R-68 (a): the log text is 207,323 bytes, not 256 KB (three unused stretches of apache_logs.txt joined at whole lines). ACCEPTED: written in the manifest before the data, one ratio a text whatever its bytes. IN FLIGHT: lanes reachlint, finab, k286.
