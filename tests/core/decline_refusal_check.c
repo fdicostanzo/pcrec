@@ -22,7 +22,7 @@
 #include "core/internal.h"
 #include "ir/dfa.c"      /* the table; its symbols stand in for the library's own */
 
-typedef enum { AT_NONE, AT_SUBSET, AT_AUTO, AT_LOOK_LB, AT_WORK } Start;
+typedef enum { AT_NONE, AT_SUBSET, AT_AUTO, AT_LOOK_LB, AT_WORK, AT_WORK_VM } Start;
 
 typedef struct {
     const char *row;      /* the `decline_kinds[]` row's name */
@@ -100,6 +100,25 @@ static const Case cases[] = {
     { "k7", "span", PCREC_ENGINE_DFA, 0, 0, AT_SUBSET, "abc&.*",
       "pattern too complex for the DFA engine (subset construction exceeds 48000000 state-set elements; "
       "raise with --max-subset-elems)" },
+    /* the machine is the prefilter `-fprefilter` demands of the VM (K286, r435 GENERAL-2): another engine does not
+     * help, the caller's own option does */
+    { "context-sets", "forced", PCREC_ENGINE_VM, 0, PCREC_FORCE_PREFILTER, AT_NONE,
+      "(?=a)x|(?=b)x|(?=c)x|(?=d)x|(?=e)x|(?=f)x|(?=g)x|(?=h)x|(?=i)x|(?=j)x|(?=k)x|(?=l)x|(?=m)x|(?=n)x|"
+      "(?=o)x|(?=p)x|(?=q)x|(?=r)x|(?=s)x|(?=t)x|(?=u)x|(?=v)x|(?=w)x|(?=y)x|(?=z)x|(?=A)x|(?=B)x|(?=C)x|"
+      "(?=D)x|(?=E)x|(?=F)x|(?=G)x|(?=H)x",
+      "pattern too complex for the DFA engine (more than 32 context sets on one machine; drop -fprefilter)" },
+    { "context-atoms", "forced", PCREC_ENGINE_VM, 0, PCREC_FORCE_PREFILTER, AT_NONE,
+      "(?=[bdfhjlnprt])x|(?=[cdghklopst])x|(?=[efghmnop])x|(?=[ijklmnop])x|(?=[qrst])x",
+      "pattern too complex for the DFA engine (more than 16 context atoms on one machine; drop -fprefilter)" },
+    { "states", "forced", PCREC_ENGINE_VM, 0, PCREC_FORCE_PREFILTER, AT_NONE, "(?:a|b)*a(?:a|b){15}",
+      "pattern too complex for the DFA engine (>32000 states; drop -fprefilter)" },
+    { "states-goto", "forced", PCREC_ENGINE_VM, 0, PCREC_FORCE_PREFILTER, AT_NONE, "^(?:(?:a|b)*a(?:a|b){14})|x",
+      "pattern too complex for the DFA engine (>10000 states; drop -fprefilter)" },
+    { "k7", "forced", PCREC_ENGINE_VM, 0, PCREC_FORCE_PREFILTER, AT_SUBSET, "abc",
+      "pattern too complex for the DFA engine (subset construction exceeds 48000000 state-set elements; "
+      "drop -fprefilter, or raise with --max-subset-elems)" },
+    { "one-pass-work", "forced", PCREC_ENGINE_VM, 0, PCREC_FORCE_PREFILTER, AT_WORK_VM, "abc",
+      "the one-pass search's machine costs more than 678 closure steps; try -fno-one-pass-caret" },
     /* a forced prefilter keeps the retry on the VM away, so the caller reads the row's own text */
     { "auto-budget", "any", PCREC_ENGINE_AUTO, 0, PCREC_FORCE_PREFILTER, AT_AUTO, "(a)bc",
       "auto-route DFA attempt exceeds the work budget (30000000 state-set elements; raise with "
@@ -123,6 +142,7 @@ static Ast *at_limit(Ctx *cx, Ast *root)
     case AT_SUBSET:  cx->subset_elems = (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_SUBSET_ELEMS)); break;
     case AT_AUTO:    cx->subset_elems = (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_AUTO_DFA_ELEMS)); break;
     case AT_LOOK_LB: pcrec_look_lb_decline(cx, 678, 12345);
+    case AT_WORK_VM: cx->job->fit.chosen = ENGM_VM;   /* the hook runs before the selection */ /* fallthrough */
     case AT_WORK:    decline_arrival(cx, false, false, DK_WORK, (DeclineArg){ 678, 0, "closure steps" });
     }
     return root;

@@ -1021,7 +1021,8 @@ fi
 # factor, and the tail builds the lowered match-end machines, so the FINAL
 # attempt is refused and takes `drop-end-mark`. That retry is another artifact
 # than the one the ladder measured: it was answered "internal error: ...
-# state leaked across attempts". The answer is the ordinary size refusal.
+# state leaked across attempts". The answer is the ordinary size refusal, after
+# one more ladder run (K286, below: every row starts the size term over).
 # The trace build says whether the witness still reaches that attempt.
 # =========================================================================
 echo "== (i) a row taken after the unroll ladder refuses for size, not as a broken compiler =="
@@ -1075,6 +1076,49 @@ else
     bad "late ladder witness c is refused: $(tail -1 "$WORK/k285c.err" | cut -c1-200)"
 fi
 
+# [K286] THE FACTOR IS CHOSEN AGAIN AFTER A ROW. No factor fits with the lowered
+# match-end machines; without them 2 and 1 do. While `drop-end-mark` kept the
+# factor of the refused artifact, the default shipped with no prefilter and the
+# two forced forms were refused, though --unroll=2 compiled. Sabotage S6019.
+K286="$(rep '(a){5,}((a)|ab){4}[ab][ab][^a]{4,20}' 72 '$')"
+for o in "" "-fprefilter" "-fprefilter -fno-prefilter-collapse"; do
+    # shellcheck disable=SC2086
+    if compile k286 default "$K286" $o; then
+        got="$(stamp ENGINE_SEL "$WORK/k286.c") $(stamp VM_PREFILTER "$WORK/k286.c") $(stamp UNROLL_K_WHY "$WORK/k286.c") $(sed -n 's/^#define RX_UNROLL_K //p' "$WORK/k286.c")"
+        [ "$got" = "size-cap-retry hybrid cap-rescue 2" ] && ok "[K286] ${o:-default}: a smaller factor is chosen after drop-end-mark: $got" \
+            || bad "[K286] ${o:-default}: stamps '$got', expected 'size-cap-retry hybrid cap-rescue 2'"
+    else
+        bad "[K286] ${o:-default} is refused, and --unroll=2 compiles: $(tail -1 "$WORK/k286.err" | cut -c1-200)"
+    fi
+done
+compile k286tr trplain "$K286"
+rows="$(awk -F'\t' '$1 == "CANDTRACE" && $2 == "fallback" { split($4, f, " "); printf "%s ", f[1] }' "$WORK/k286tr.err")"
+case "$rows" in
+    *"unroll-rescue drop-end-mark "*) ok "[K286] the witness takes drop-end-mark after the ladder" ;;
+    *) bad "[K286] the witness no longer takes drop-end-mark after the ladder: rows $rows" ;;
+esac
+
+# [K288] A FACTOR ONLY THE FIRST RUN SAW. Both patterns search in one pass; the
+# compile without that search is 1 to 2 KB larger and fits at no factor. The
+# refusal names the factor --unroll builds in one pass: the one the first
+# run's ladder measured (small), or, where that run stopped before any ladder,
+# the one the probe tries (large).
+k288() {   # k288 LABEL REF FACTOR PATTERN ARGS..
+    local l="$1" ref="$2" k="$3" pat="$4" rc; shift 4
+    if compile k288 "$ref" "$pat" "$@"; then bad "[K288] $l: compiles, so it no longer stands at the limit"; return; fi
+    cp "$WORK/k288.err" "$WORK/k288.said"
+    compile k288 "$ref" "$pat" "$@" "--unroll=$k"; rc=$?
+    if [ "$rc" -eq 0 ] && grep -q "pattern too large: .*try --unroll=$k[, ]" "$WORK/k288.said"; then
+        ok "[K288] $l: the refusal names --unroll=$k, which compiles"
+    else
+        bad "[K288] $l: --unroll=$k exits $rc; the refusal says: $(tail -1 "$WORK/k288.said" | cut -c1-300)"
+    fi
+}
+K288="$(rep '(?:[a-f]+(z)){8}(a|bb)' 200 '(x)$')"
+k288 large default 1 "(?:^|x)$K288" --max-emit-bytes=9000000 --max-emit-code-bytes=675718 --size-cap=refuse
+k288 "large, forced" default 1 "(?:^|x)$K288" --max-emit-bytes=9000000 --max-emit-code-bytes=675718 -fprefilter -fno-prefilter-collapse
+k288 small lowsize 2 '(?:^|x)(?:[a-f]+(z)){8}(alpha|beta|gamma|delta|eps|zeta|eta|theta)(a|bb)(x)$' --max-emit-code-bytes=40000 --size-cap=refuse
+
 # A CELL THE STAMPS QUOTE (review r435 CHECKS-5). Here the late ladder goes back
 # past a row that carried a size refusal's figure; the stamp of the artifact
 # must quote the figure `--size-cap=refuse` quotes, the unrescued one.
@@ -1092,7 +1136,7 @@ else
     bad "the stamp's size figure after the late ladder: '$got', the refusal quotes '$want'; rows $rows"
 fi
 
-# THE FIGURES ARE STILL ASKED (r432 F3): the check above is silent when it is
+# THE FIGURES ARE STILL ASKED (r432 F3): the self-check is silent when it is
 # skipped, so the trace build records each time it was asked and held. NEST8 is
 # an ordinary ladder (no row fired), witness a one that ran after rows fired.
 # remeasured ID: `none`, or the fired-row words of the records, sorted.

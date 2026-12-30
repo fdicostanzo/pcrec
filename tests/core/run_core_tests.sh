@@ -397,10 +397,10 @@ OUTDR="$WORKDIR/decline_refusal_check.out"
 "$TIMEOUT_BIN" 900 "$BINDR" | tee "$OUTDR"
 bindr_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BINDR's
 dr_audit="$(sed -n 's/^AUDIT //p' "$OUTDR")"
-if [ "$bindr_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTDR")" -eq 20 ] && [ "$dr_audit" = "rows=11 cells=25" ]; then
-    ok "decline_refusal_check: 20 texts, every cell of the decline table ($dr_audit)"
+if [ "$bindr_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTDR")" -eq 26 ] && [ "$dr_audit" = "rows=11 cells=34" ]; then
+    ok "decline_refusal_check: 26 texts, every cell of the decline table ($dr_audit)"
 else
-    bad "decline_refusal_check: rc $bindr_rc, $(grep -c '^PASS' "$OUTDR") of 20 texts as expected; audit '$dr_audit', want 'rows=11 cells=25'"
+    bad "decline_refusal_check: rc $bindr_rc, $(grep -c '^PASS' "$OUTDR") of 26 texts as expected; audit '$dr_audit', want 'rows=11 cells=34'"
 fi
 
 # ---------------------------------------------------------------------------

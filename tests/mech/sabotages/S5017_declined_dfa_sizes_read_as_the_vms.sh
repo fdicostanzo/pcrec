@@ -11,5 +11,7 @@ SAB_DESC='a stopped default attempt keeps the sizes of the DFA that was declined
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5017."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            if (cx.size_ref.stopped && st_phase == ST_DEFAULT) {'
-SAB_AFTER='            if (cx.size_ref.stopped && st_phase == ST_DEFAULT && cx.size_ref.cap == 0) {   /* SABOTAGE S5017 */'
+SAB_BEFORE='            memset(st_code, 0, sizeof st_code);
+            memset(st_total, 0, sizeof st_total);'
+SAB_AFTER='            if (rung->sets.restart) memset(st_code, 0, sizeof st_code);   /* SABOTAGE S5017 */
+            if (rung->sets.restart) memset(st_total, 0, sizeof st_total);'
