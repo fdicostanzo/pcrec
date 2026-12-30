@@ -11037,4 +11037,6 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING, his: the build go for that.** Fixed-place groups stay off until both have passed.
 - **Under the hold on new optimizations** (D212 addendum 1): a repair of two provisional limits that ship, in front of his first item.
 - **Told to him:** it moves the default code of patterns without groups too (about 30 in the corpus take the jump); clang was not tried and has gone the other way on similar loops; the timing is probably tomorrow night or later.
+- **CORRECTION, main's (2026-12-30, shown by the kit's design, hop_limits.md):** "`\w` takes four" is four ranges; as the kit writes it, it is seven compares, so its loop already reads a table. For `\b(\w\w)\b` the jump's limit is therefore the only one of the two that matters, with R-67's loop; the table's limit serves other sets, `([^a-z ])` for one. The switch waits for R-67 and the jump's limit, not for the table's.
+- **OPEN with him:** `table-by-compiler`: the forecast is that the table's limit differs, gcc 4 and clang 6.
 - **Mine:** a frozen rule before any data, on patterns not used so far. If it fails its timing, the fallback he was told of is to leave these patterns on today's search; that comes back to him.

@@ -1423,3 +1423,10 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - DONE WHEN: a rule frozen before any data, on patterns not used before (windows of 2 to 8 bytes, rare to common sets, no match, prose, near misses, dense), gcc on main's box after 01:00, clang there or on the Mac, holds; answers equal; the movers listed by name, each slower one with its cause (D233); and the switch's `cover` cells pass with all twelve patterns, which main times.
 - REPORT cycles for each text before and after with the noise beside, not percentages alone.
 - PROCESS: design with one critic (r428), code with one critic (r429); sabotage ids S6001 to S6009. SIZE: S to M.
+
+## R-68: main's answers to hop_limits.md rev 1's questions (2026-12-30)
+
+- The expected shift as the jump's limit: main agrees (a length alone would keep `[^\n]{32}`); r428 judges it.
+- `r68-floor-split`: DESIGN and time it as a pair, one floor a compiler, by R-67's own `#if`. SHIPPING two different floors waits for the owner's answer (`table-by-compiler`; main told him it would come back to him). Until then the floor's row must be droppable without touching the jump's, as you planned: the fixed-place switch needs only R-67 and the jump's limit.
+- `r68-pop-r67`: ACCEPTED. Main builds and freezes R-67's list (lane r67list, docs/dev/lanes/r67time_rule.md), with none of r68_pop.tsv's patterns, and with a stratum of its own for the table walks.
+- `\w`: you are right, main counted ranges. The unit stays written compares.
