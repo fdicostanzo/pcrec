@@ -153,6 +153,12 @@ Its last line is `walkloop raise: PASS rows=3 failed=0` (`raise_check_tip.log`).
   Every mover is in the declared shape, clamp clause included (`shape_walk-loop_every1.log`). The rise over the
   floor is the new .rxt files' patterns.
 - **S5992 is re-anchored.** Its BEFORE line was the start's `kb_printf`, which this change rewrote.
+- **The row's own run:** `PCREC_BOXLOCK=0 bash tests/mech/run_sabotage_matrix.sh S6017` at e80d2e21f (the commit
+  that adds the row) prints `reach:ok(1/1),simdfloor:12fail/44669pass DETECTED`. The 12 are the RAISE witness at 4
+  targets x 3 lines. `mech run COMPLETE: 1 rows (unexpected: 0 ..)` (`mech_S6017.log`).
+- **The REACH**, by `$PCREC` = the gcc-16-built and the clang-built tip, prints `WL-RAISE-START` on both. The plant's
+  pcrec does not print it (its miss line is `no-wl-raise-start`). So the probe tells the clean text from the planted
+  one.
 
 ## R-14 and R-15 (review r426's other FIX-NOW; the cloud reds at 4c57fae73)
 
@@ -186,11 +192,12 @@ The same shape outside R-67 (S5667, S5890, S5891, S5950) was REPORTED to the man
   gcc-16 and `R67T_CYCLES_FROM_NS=1`. Every step ran: the census had 0 findings and the verdict selftest passed. It
   printed:
 
-      R67TIME TIMES N=40810e1a3f84ad238750540baf6e0ff2a05d038a O=a8c7020f0297febfa14ddb05998ed4dd76b8b560 texts=6 manifest-sha256=f8c4c0c42f99a488d0f0c46ee8bccb2af401f6c41b31a17addf406418cdea962
+      R67TIME TIMES N=40810e1a3f84ad238750540baf6e0ff2a05d038a O=a8c7020f0297febfa14ddb05998ed4dd76b8b560 texts=12 manifest-sha256=59636807fe4cd47dbed21b854e70da99a7884fc31311a83905b82ad50939a2c7
       VERDICT c=FAILS
 
   That is one judged row in ns on a busy Mac: the job runs end to end, and it is no timing reading
-  (`smoke_2row.log`, `smoke_manifest.txt`).
+  (`smoke_2row.log`, `smoke_manifest.txt`). The manifest now hashes 12 texts, `.c` and `.h` (JOB-1). The first smoke,
+  before JOB-1, hashed the 6 `.c` alone (`texts=6 manifest-sha256=f8c4c0c4..`).
 - Any verdict from the old N_SHA fefe435e8 is VOID (R-8 (1)), since g0008/g0026/g0040's N texts moved.
 
 ## Checks run
@@ -211,7 +218,10 @@ Every check ran on the Mac at the tip build (gcc-16) unless the row says otherwi
 | `tests/compound/check_admitted.py` | PASS (105 admitted, manifest 105) |
 | `tests/memfn/run_class_population.sh` (D252) | 9 passed, 0 failed |
 | wrap_shape_check walk-loop `--every 1` | 34 passed, 0 failed (byte 220 / utf8 107 movers) |
-| `make test-rxtsource` | RED (see OWED) |
+| `make test-gentimeout CC=gcc-16` (R-15) | GREEN: `checks failed: 0`, RC 0 |
+| `make test-startset CC=gcc-16` (R-15) | GREEN: RC 0; `[vm-movers] vm: movers == manifest_s2_vm_forced.tsv by ID (.. 0 off-diagonal ..)` |
+| `make test-rxtsource CC=gcc-16` (R-15), after the re-pin | `make: *** [test-rxtsource] Error 1`, with 2 reds left, both reds of the base fefe435e8 on this Mac: `C3: verify_rxt.py reported failures` (global.rxt line 964, `\B` on `""`: python 3.9's `re.finditer`) and `K255 .. does not name: '[value-shape] /var/tmp'` (the Mac's `/var/tmp` is a link). Every population pin is green (`sec_test-rxtsource.log`; base `rxtsource_base_fefe435e8.log`) |
+| `make test-memfn-g2 CC=gcc-16` (R-15) | `make: *** [test-memfn-g2] Error 1`, `checks failed: 5`, all of them the Mac host's base set (lc1afix_report.md: window plain and traced, `loops report 5 < 7`, 2 each; find-any `kernels 40 < floor 96` and one-member `sites 160 < floor 384`, both x86 floors; rows (b) `fn/mfind-w16 fn/mfind-w32`). No other FAIL line. The cloud red R-15 named, the selector-call count, is green in the run and alone (`g2_section_v.log`). The x86 cloud shard is the judge (`sec_test-memfn-g2.log`) |
 
 The test-codegen red set (`make: *** [test-codegen] Error 1`) is r67u1's reported base set, item for item:
 
@@ -223,8 +233,21 @@ The test-codegen red set (`make: *** [test-codegen] Error 1`) is r67u1's reporte
 
 ## OWED
 
-OWED-PENDING
+- **Linux pins.** `scripts/regen_pins.py` reads `/proc` and cannot run on the Mac. The rxtsource pins were set by hand
+  from the check's own "found" figures; the Linux or cloud run confirms them.
+- **The walk-loop counts.** The `MEMFN_CLASS`/emit_sweep walk-loop counts move by walkloop_raise.rxt's 3 patterns. If the
+  cloud axes run pins them by number, it is a re-pin.
+- **The REACH miss line outside R-67.** S5667, S5890, S5891 and S5950 have the vacuous `NO-<expect>` miss line. I
+  reported them to main and did not fix them here.
+- **The Mac base reds.** test-rxtsource (C3 global.rxt `\B`, K255 `/var/tmp`), test-memfn-g2 (5, x86 floors and
+  Linux-measured floors) and test-codegen (r67u1's set) are reds on this host only, unchanged by this lane.
+- **The timing.** The night job (N_SHA 40810e1a3) is main's to queue, on the x86 box.
 
 ## STATE AT HANDOFF
 
-STATE-PENDING
+- The last ruling applied is R-15. The fixed code is 40810e1a3 (memfn/src/window_find.c, unchanged since). Every later
+  commit is tests, rows, pins and docs.
+- The Mac suite lock is released by this lane at hand-back.
+- The scratch worktrees under /var/tmp/pcrec-claude/scratch/r67loop1/ (plant, fefe, base, tipc and job/wt) are
+  registered git worktrees. I left them for the manager's `scripts/wtprune`; nothing was removed by hand.
+- No background runs are left.
