@@ -2097,6 +2097,65 @@ static const FitRung fit_rungs[] = {
 #undef FIT_SETS_NONE
 #undef FIT_CELLS_PASS
 
+/* [K285] THE ROWS' STATE: every cell a row of `fit_rungs[]` writes for the
+ * attempts after it, and nothing else. Two things a row does stand outside it on
+ * purpose: `decline-split` sets the driver's `split_denied` (a split that failed
+ * stays denied for the whole compile, so going back must not take that back),
+ * and a restarting row clears the size term's `st_*` and `defo.unroll_k` (the
+ * ladder's own record, which the late ladder sets itself).
+ *
+ * It is one object so that whoever goes back to an earlier attempt (the late ladder, `LateLadder.rows`) takes it back
+ * WHOLE: that restore was a list of cells once, and six were not on it.
+ *
+ * What keeps a new cell in here: `fit_row_write`, the one writer, is handed the
+ * failed attempt and this struct, so a cell that stands elsewhere is out of its
+ * reach.
+ *
+ * It stands in the caller's `CompileRun`, not among the driver's locals: an
+ * object the function holding the `setjmp` does not own keeps its value across
+ * the `longjmp`, so no cell is `volatile`. The driver clears it at the start of
+ * each run. */
+typedef struct {
+    /* the options the next attempt runs under, and its internal deny keys */
+    uint64_t           flags;
+    PcrecXSet          xdeny;
+    /* [SEL-1] the DFA is out of selection, and what its build said
+     * (`overflow_why`, copied because `job_cleanup` frees the attempt that
+     * found it; valid where `dfa_disabled`) */
+    bool               dfa_disabled;
+    char               overflow_why[PCREC_DFA_OVERFLOW_WHY_LEN];
+    /* [OPT-4] the collapse rung (`CR_*`) and [K53-SELRETRY] the drop rung
+     * (`SDR_*`); see `Ctx`'s fields of the same names */
+    unsigned char      collapse_reason, size_drop_rung;
+    /* [COMPOUND] the attempt-level compound state (`COMP_*`; compound.md §A.3
+     * item 4, §A.8, §A.11): WALK runs `compound_rows[]` on this attempt; OFF
+     * does not (a part compile, `--emit-ir`, or `drop-compound` fired); FORCED
+     * is the harness lever's re-emission of the plain text, stamped
+     * "forced-off", the one value the driver writes itself. */
+    unsigned char      comp_state;
+    /* [OPT-4] the size refusal a row carried, for the stamps that quote it */
+    unsigned long long size_cap_bytes, size_cap_limit;
+    /* THE FIRST OVERFLOW's LATCH: the role the DFA was to play
+     * (`<PREFIX>_ENGINE_SEL`), whether the auto route's work budget caused it
+     * ([LIM-2] N1, the stderr note) and the NFA cap it crossed, or 0 (K179) */
+    bool               dfa_was_engine, budget_fallback;
+    long long          nfa_cap_arrival;
+    /* [CHECKERS] U3 the declined lookaround DFA's WHY, seeded into every
+     * attempt after `decline-product` fired */
+    char               look_why[PCREC_DFA_OVERFLOW_WHY_LEN];
+    /* [DEC-FALLBACK] THE FIRED RECORD (§1.3, `fit_record`): the attributing
+     * rows in firing order, their cells as `Ctx.fit_seq` hands them on, and a
+     * bit per `once` row that fired. Each attributing row fires at most once,
+     * so the table's own length bounds the record. The drop notes read
+     * `fit_fired`, not `size_drop_rung`'s ordinal, which can reach
+     * `SDR_NO_PREMUL` without the anchored rung ever having fired: a note must
+     * name only what a retry actually dropped. */
+    const FitRung     *fit_seq_rows[sizeof fit_rungs / sizeof fit_rungs[0]];
+    const FitCells    *fit_seq_cells[sizeof fit_rungs / sizeof fit_rungs[0]];
+    int                fit_nseq;
+    unsigned           fit_fired;
+} RowState;
+
 /* True when the caller has turned row `r` off: its own deny bit, or
  * `--size-cap=refuse` on a degrading row inside the switch's reach (`fof`). */
 static bool fit_rung_denied(const FitRung *r, uint64_t flags)
@@ -2148,6 +2207,7 @@ typedef struct {
     char  *says;               /* in and out, malloc'd (NULL: nothing): the size warning and the notes about the
                                 * artifact, its parts' included, printed when the compile ends */
     PcrecListing listing;      /* in and out: the rows the listing hook wrote of the artifact */
+    RowState rows;             /* the run's own, cleared at its start; nothing of it reaches the next run */
 } CompileRun;
 
 /* Does row `r`, taken on a one-pass run, end it? */
@@ -2704,31 +2764,29 @@ static unsigned char fit_sdr_of(FitSdrCell c, unsigned char cur)
  * appended, in firing order, to the record the attribution walk reads
  * backwards (`Ctx.fit_seq`). The trace build asserts §1.9's two invariants
  * here: a `once` row fires once, and the sequence is one of §1.7's. */
-static void fit_record(const FitRung *r, const FitRung **rows,
-                       const FitCells **cells, volatile int *nseq,
-                       volatile unsigned *fired)
+static void fit_record(const FitRung *r, RowState *rs)
 {
     const unsigned bit = 1u << (unsigned)(r - fit_rungs);
     if (r->repeat == FIT_REP_ONCE) {
 #ifdef PCREC_CAND_TRACE
-        if (*fired & bit) pcrec_fit_invariant_fail("fit-once", r->name, "fired twice", "compile_driver");
+        if (rs->fit_fired & bit) pcrec_fit_invariant_fail("fit-once", r->name, "fired twice", "compile_driver");
 #endif
-        *fired |= bit;
+        rs->fit_fired |= bit;
     }
     if (r->cells.esel[FIT_KEPT] == ESEL_PASS && r->cells.esel[FIT_OFF] == ESEL_PASS) return;
 #ifdef PCREC_CAND_TRACE
-    if (*nseq > 0) {
-        const FitAct prev = rows[*nseq - 1]->act;
+    if (rs->fit_nseq > 0) {
+        const FitAct prev = rs->fit_seq_rows[rs->fit_nseq - 1]->act;
         bool legal = false;
         for (size_t i = 0; i < sizeof fit_seq_legal / sizeof fit_seq_legal[0]; i++)
             legal |= fit_seq_legal[i].prev == prev && fit_seq_legal[i].next == r->act;
         if (!legal)
-            pcrec_fit_invariant_fail("fit-sequence", r->name, rows[*nseq - 1]->name, "compile_driver");
+            pcrec_fit_invariant_fail("fit-sequence", r->name, rs->fit_seq_rows[rs->fit_nseq - 1]->name, "compile_driver");
     }
 #endif
-    rows[*nseq] = r;
-    cells[*nseq] = &r->cells;
-    (*nseq)++;
+    rs->fit_seq_rows[rs->fit_nseq] = r;
+    rs->fit_seq_cells[rs->fit_nseq] = &r->cells;
+    rs->fit_nseq++;
 }
 
 /* [DEC-FALLBACK] B1 THE FALLBACK TRACE (docs/design/dec_fallback.md §4.2 B1):
@@ -2772,12 +2830,13 @@ static const char *fit_trace_labels(const Ctx *cx)
 #define FIT_TRACE(cxp, row, restart, site)                                     \
     PCREC_CAND_TRACE_RECF("fallback", fit_trace_labels(cxp), site,             \
         "%s dd=%d cr=%d sdr=%d fo=%#llx xo=%#x ovw=%s sc=%llu/%llu latch=%d/%d "      \
-        "restart=%d", (row), (int)dfa_disabled, (int)collapse_reason,          \
-        (int)size_drop_rung,                                                   \
-        (unsigned long long)pcrec_flags_masked(defo.flags, PCREC_NO_PREFILTER),\
-        pcrec_xset_word(xdeny),                                                \
-        dfa_disabled ? overflow_why : "-", size_cap_bytes, size_cap_limit,     \
-        (int)dfa_was_engine, (int)budget_fallback, (int)(restart))
+        "restart=%d", (row), (int)rs->dfa_disabled, (int)rs->collapse_reason,  \
+        (int)rs->size_drop_rung,                                               \
+        (unsigned long long)pcrec_flags_masked(rs->flags, PCREC_NO_PREFILTER), \
+        pcrec_xset_word(rs->xdeny),                                            \
+        rs->dfa_disabled ? rs->overflow_why : "-",                             \
+        rs->size_cap_bytes, rs->size_cap_limit,                                \
+        (int)rs->dfa_was_engine, (int)rs->budget_fallback, (int)(restart))
 #else
 #define FIT_TRACE(cxp, row, restart, site) ((void)sizeof("" site))
 #endif
@@ -2829,6 +2888,68 @@ static const PcrecDecision *part_decs_copy(Ctx *cx, void **hold)
 static const char *look_decline_site(const Ctx *cx)
 {
     return cx->dfa_overflowed ? pcrec_decline_site(cx) : NULL;
+}
+
+/* THE `sets` ROUTINE (§1.3): writes what row `r`, taken on the failed attempt
+ * `cx`, leaves for the attempts after it. It is the one writer of the rows'
+ * state (`RowState`, whose comment says why it can reach nothing else). Called
+ * before `job_cleanup`, which frees the figures a row CARRIES and those the
+ * FIRST-overflow LATCH reads. The size term's restart is the driver's. */
+static void fit_row_write(const FitRung *r, Ctx *cx, RowState *rs)
+{
+    const FitSets *w = &r->sets;
+    if (w->carry & FIT_CARRY_OVW)
+        memcpy(rs->overflow_why, cx->dfa_overflow_why, sizeof rs->overflow_why);
+    if (w->carry & FIT_CARRY_SIZECAP) {
+        rs->size_cap_bytes = cx->size_cap_bytes;
+        rs->size_cap_limit = cx->size_cap_limit;
+    }
+    /* K177 the declined DFA's figures, as the reason the retry's
+     * selection gives for the VM (`forces_dfa_overflow` reads it,
+     * `<PREFIX>_ENGINE_WHY`): the size row's counterpart of the
+     * overflow text `FIT_CARRY_OVW` copies. */
+    if (w->carry & FIT_CARRY_SIZEWHY)
+        snprintf(rs->overflow_why, sizeof rs->overflow_why,
+                 "dfa over the emitted-size cap: %llu bytes (limit %llu)",
+                 cx->size_cap_bytes, cx->size_cap_limit);
+    /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY, from the
+     * arrival's DATA: an overflow-labelled arrival is its recorded
+     * `decline_kinds[]` row rendered with this prefix (sites A and B
+     * are that table's `lookaround-cells` row), a size-labelled one
+     * (no recorded row) the attempt's emitted-size figures. */
+    if (w->carry & FIT_CARRY_LOOKWHY) {
+        if (look_decline_site(cx))
+            pcrec_decline_render(cx, rs->look_why, sizeof rs->look_why, "lookaround DFA: ");
+        else
+            snprintf(rs->look_why, sizeof rs->look_why,
+                     "lookaround DFA: emitted size %llu > %llu bytes",
+                     cx->size_cap_bytes, cx->size_cap_limit);
+    }
+    /* the trace's one `decline=product` line, where the row FIRES
+     * (r197 F10: not inside the carry, so a row that carries nothing
+     * still names its site) */
+    if (r->act == FIT_DECLINE_PRODUCT) {
+        const char *dsite = look_decline_site(cx);
+        pcrec_build_trace_decline(dsite ? dsite : "size");
+    }
+    /* [OPT-4] READ BEFORE `job_cleanup`, and only on the FIRST
+     * overflow: `dfa_disabled` false means this attempt still had
+     * the DFA in selection, so `fit.chosen` is the role it was
+     * about to play. On a later rung the DFA is excluded outright
+     * and the answer would always be ENGM_VM — which is why this
+     * is latched rather than recomputed. */
+    if (w->latch && !rs->dfa_disabled) {
+        if (cx->job) rs->dfa_was_engine = cx->job->fit.chosen == ENGM_DFA;
+        rs->budget_fallback = cx->dfa_overflow_is_budget;
+        rs->nfa_cap_arrival = cx->dfa_overflow_nfa_cap;
+    }
+    if (w->dd == FIT_DD_SET) rs->dfa_disabled = true;
+    rs->collapse_reason = fit_cr_of(w->cr, rs->collapse_reason);
+    rs->size_drop_rung = fit_sdr_of(w->sdr, rs->size_drop_rung);
+    if (w->comp == FIT_COMP_OFF) rs->comp_state = COMP_OFF;
+    pcrec_deny_write_apply(&rs->flags, &rs->xdeny,
+                           &(const PcrecDenyWrite){ w->flags_or, w->xdeny_or });
+    fit_record(r, rs);
 }
 
 /* [ART-SIZE] Three times an emitted-size cap: how far past it an attempt that
@@ -2889,17 +3010,12 @@ static int size_ladder_skip(int *k, bool *ok, int first)
  * VM attempt that was refused with no ladder run behind it, kept so that the
  * ladder can answer that attempt AFTER every row that keeps the default factor
  * has failed. In that order a pattern that a row rescues keeps the artifact it
- * has always had. Everything a VM row's `sets` cell writes is here
- * (`fit_record`'s arrays grow only past `nseq`); the DFA's part is settled
- * before any VM attempt runs and is not taken again. */
+ * has always had. The rows' state is kept whole: a VM row can bring the DFA
+ * back (a restarted hybrid builds its prefilter again, and that can overflow),
+ * so no cell is settled once a VM attempt has run. */
 typedef struct {
     bool               armed;
-    uint64_t           flags;
-    PcrecXSet          xdeny;
-    unsigned char      collapse_reason, size_drop_rung;
-    unsigned long long size_cap_bytes, size_cap_limit;
-    int                fit_nseq;
-    unsigned           fit_fired;
+    RowState           rows;
     bool               ok;              /* the attempt completed: sizes below are real */
     size_t             code, total, nodes, whylen;
     long long          fc;
@@ -3109,10 +3225,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
      * beside `defo` and copied into every attempt's `Ctx`: the test lever
      * (`--harness=no-<axis>`), a compound part's carried set, then the dial
      * (below) and the size-cap ladder (the recovery point) add to it. */
-    PcrecXSet xdeny = { 0 };
+    RowState *const volatile rs = &this_run->rows;   /* volatile: never written again, and -Wclobbered cannot see it */
+    memset(rs, 0, sizeof *rs);
     if (emit_in) {
-        xdeny = pcrec_xset_or(xdeny, emit_in->xdeny);
-        if (emit_in->harness) xdeny = pcrec_xset_or(xdeny, emit_in->harness->xdeny);
+        rs->xdeny = pcrec_xset_or(rs->xdeny, emit_in->xdeny);
+        if (emit_in->harness) rs->xdeny = pcrec_xset_or(rs->xdeny, emit_in->harness->xdeny);
     }
     if (out) memset(out, 0, sizeof(*out));
     if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
@@ -3141,7 +3258,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     }
     {
         const PcrecDenyWrite tdw = pcrec_tune_deny(defo.tune);
-        pcrec_deny_write_apply(&defo.flags, &xdeny, &tdw);
+        pcrec_deny_write_apply(&defo.flags, &rs->xdeny, &tdw);
     }
     /* [ENTRY-TABLE] E1 the part-layout controls are three closed value sets
      * (lib/pcrec.h); a value outside one is a malformed option, refused like
@@ -3312,82 +3429,13 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         if (fe) feat_mask |= fe->implied_features;
     }
 
-    /* [SEL-1] `dfa_disabled` is this driver's own retry input, carried across
-     * attempts; `overflow_why` carries the failed attempt's own diagnosis
-     * forward, because `job_cleanup` (called before the retry's `Ctx` is
-     * built) already ran `pcrec_arena_free` on the attempt that discovered it —
-     * the retry's `Ctx.dfa_overflow_why` has to be SEEDED from a copy that
-     * survived, not read off the dead one. `volatile` on both scalars that
-     * cross a `setjmp`/`longjmp` boundary here (`attempt` too, in the loop
-     * header below) — required by the standard for any automatic object
-     * modified between a `setjmp` and the `longjmp` that returns to it, and
-     * `-Wclobbered` (which `make strict` promotes) flags exactly these two
-     * without it: the loop calls `setjmp` fresh each iteration, which is
-     * more than the compiler's conservative liveness analysis can see
-     * through. `overflow_why` needs no such mark; an array is never
-     * register-allocated. */
-    volatile bool dfa_disabled = false;
-    /* [OPT-4] the [SEL-1] ladder's middle rung (see `Ctx`'s field comment).
-     * `volatile` for the same `-Wclobbered` reason `dfa_disabled` is. */
-    volatile unsigned char collapse_reason = CR_NONE;
-    /* [K53-SELRETRY] the optional-contributor drop ladder's rung (see `Ctx`'s
-     * field comment and the `SDR_*` enum). `volatile` for `collapse_reason`'s
-     * reason. */
-    volatile unsigned char size_drop_rung = SDR_NONE;
-    /* [OPT-4] the size refusal that triggered CR_SIZECAP, carried across the
-     * retry the way `overflow_why` is: `job_cleanup` has already run on the
-     * attempt that measured it. */
-    volatile unsigned long long size_cap_bytes = 0, size_cap_limit = 0;
-    /* [OPT-4] the failing attempt's ROLE for the DFA, for `<PREFIX>_ENGINE_SEL`
-     * (see `Ctx.dfa_was_engine`). Recorded where it is still knowable. */
-    volatile bool dfa_was_engine = false;
-    /* [LIM-2] N1: true iff the retry this loop is about to run was caused by
-     * the auto-route work budget specifically (Ctx.dfa_overflow_is_budget)
-     * rather than a hard cap. Read once, at the SAME point `dfa_was_engine`
-     * is (the first overflow only), and used only to decide whether the
-     * one-line stderr note belongs on a successful fallback attempt. */
-    volatile bool budget_fallback = false;
-    /* K179 the NFA cap the first overflow crossed, or 0 (`Ctx.dfa_overflow_nfa_cap`):
-     * latched with `budget_fallback`, seeded into every later attempt, read by
-     * the collapse rung's build site. */
-    volatile long long nfa_cap_arrival = 0;
-    /* [DEC-FALLBACK] THE FIRED RECORD (§1.3, `fit_record`): the attributing
-     * rows in firing order, their cells as `Ctx.fit_seq` hands them on, and
-     * `fit_fired`, a bit per `once` row that fired. Each attributing row fires
-     * at most once, so the table's own length bounds the record. `fit_fired`
-     * is how the drop notes below know what THIS compile dropped: not
-     * `size_drop_rung`'s ordinal, which can reach `SDR_NO_PREMUL` without the
-     * anchored rung ever having fired (it was never applicable), and the
-     * verbose note (Frank, 2026-09-17) must name only what a retry actually
-     * dropped, never a contributor that was simply never there to drop.
-     * `volatile` for `dfa_disabled`'s reason; the arrays are not, for
-     * `overflow_why`'s. */
-    const FitRung  *fit_seq_rows[sizeof fit_rungs / sizeof fit_rungs[0]];
-    const FitCells *fit_seq_cells[sizeof fit_rungs / sizeof fit_rungs[0]];
-    volatile int      fit_nseq = 0;
-    volatile unsigned fit_fired = 0;
-    /* [COMPOUND] THE ATTEMPT-LEVEL COMPOUND STATE (compound.md §A.3 item 4,
-     * §A.8, §A.11): WALK runs `compound_rows[]` on this attempt; OFF does
-     * not (a part compile, `--emit-ir`, or the row the `drop-compound` rung
-     * of `fit_rungs[]` dropped); FORCED is the harness
-     * lever's re-emission of the plain text, stamped "forced-off". The walk
-     * and its shell are per attempt, so a retry re-decides. `volatile` for
-     * `dfa_disabled`'s reason. */
-    volatile unsigned char comp_state =
-        (emit_in && (emit_in->part_role || emit_in->req)) || ir_out
-            ? COMP_OFF : COMP_WALK;
-    char overflow_why[PCREC_DFA_OVERFLOW_WHY_LEN];
-    /* [CHECKERS] U3 step 3 `FIT_CARRY_LOOKWHY`: the declined lookaround DFA's
-     * WHY, rendered from the failed attempt's arrival before `job_cleanup`
-     * and seeded into every later attempt once `decline-product` fired
-     * (`Ctx.look_decline_why`). Not `volatile`, as `overflow_why`. */
-    char look_why[PCREC_DFA_OVERFLOW_WHY_LEN];
-    memset(look_why, 0, sizeof look_why);
+    rs->flags = defo.flags;
+    rs->comp_state = (emit_in && (emit_in->part_role || emit_in->req)) || ir_out
+                         ? COMP_OFF : COMP_WALK;
     /* [OPT-RETRY-REUSE] THE MACHINE MEMO, one per compile and lent to every
      * attempt (src/opt/dfamemo.c): a rung that changes nothing a machine is
      * built from gets the machine back instead of rebuilding it. Freed at
-     * every exit below this line. Not `volatile` for `overflow_why`'s and
-     * `st_k[]`'s reason: an aggregate whose address is taken lives in memory,
+     * every exit below this line. Not `volatile` for `st_k[]`'s reason: an aggregate whose address is taken lives in memory,
      * and nothing here is cached in a register across the `setjmp`. */
     DfaMemo dmemo;
     memset(&dmemo, 0, sizeof dmemo);
@@ -3427,6 +3475,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     volatile SizeTermPhase st_phase = ST_DEFAULT;
     volatile int  st_idx = 0;          /* next ladder rung to try */
     volatile int  st_final_k = 0;      /* the K the FINAL attempt re-emits */
+    /* [K285] the rows that had fired when the ladder measured: its figures
+     * describe an artifact of those rows and of no other */
+    volatile unsigned st_fired = 0;
     /* a rung of this ladder run completed, or failed on anything but nodes */
     volatile bool st_past_nodes = false;
     volatile bool st_rescue = false;   /* the bar declined it; a cap took it */
@@ -3477,12 +3528,13 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     for (volatile int attempt = 0; attempt < COMPILE_MAX_ATTEMPTS; attempt++) {
         Ctx cx;
         memset(&cx, 0, sizeof(cx));
+        defo.flags = rs->flags;
         pcrec_build_trace_attempt((int)attempt);   /* [CHECKERS] U3 the trace's attempt marker */
         cx.pat = pattern;
         cx.patlen = pattern ? strlen(pattern) : 0;
         cx.err = err;
         cx.opt = &defo;
-        cx.xdeny = xdeny;
+        cx.xdeny = rs->xdeny;
         cx.tune_asked = this_run->tune_returned ? this_run->asked : defo.tune;
         cx.tune_returned = this_run->tune_returned;
         cx.one_pass_denied = this_run->one_pass_denied;
@@ -3494,7 +3546,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         cx.emit_in = emit_in;
         /* [COMPOUND] the stamp's value where no row is shipped on this
          * attempt; the walk below names the row where one is. */
-        cx.comp_stamp = comp_state == COMP_FORCED ? "forced-off" : NULL;
+        cx.comp_stamp = rs->comp_state == COMP_FORCED ? "forced-off" : NULL;
         /* [REL-1.11] copied from the ONE resolution above — every retry
          * attempt of this same compile gets the identical resolved values,
          * never a re-resolve, and nothing here touches src/parse/enabled.c's
@@ -3542,40 +3594,40 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * `dfa_disabled`) is that retry's substitute for the DFA build it
          * will not attempt (compile.c's build gate and select_engine.c's
          * prefilter derivation both skip it — see `forces_dfa_overflow`). */
-        cx.dfa_disabled = dfa_disabled;
+        cx.dfa_disabled = rs->dfa_disabled;
         /* [OPT-4] WHICH collapse rung this attempt is (CR_NONE on the
          * default one). `CR_SEL1` is never set without `dfa_disabled`; the
          * ladder below sets them together. */
-        cx.collapse_reason = collapse_reason;
+        cx.collapse_reason = rs->collapse_reason;
         /* [K53-SELRETRY] the drop ladder's rung, seeded from the OUTER retry
          * state exactly as `collapse_reason` is — nothing this attempt
          * discovers can raise it, and `build_anchored_dfa` is its one
          * reader. */
-        cx.size_drop_rung = size_drop_rung;
+        cx.size_drop_rung = rs->size_drop_rung;
         cx.anchored_dropped =
-            (fit_fired >> (fit_rung_of(FIT_DROP_ANCHORED) - fit_rungs)) & 1u;
+            (rs->fit_fired >> (fit_rung_of(FIT_DROP_ANCHORED) - fit_rungs)) & 1u;
         cx.end_mark_dropped =
-            (fit_fired >> (fit_rung_of(FIT_DROP_END_MARK) - fit_rungs)) & 1u;
+            (rs->fit_fired >> (fit_rung_of(FIT_DROP_END_MARK) - fit_rungs)) & 1u;
         cx.req_handoff_dropped =
-            (fit_fired >> (fit_rung_of(FIT_DROP_HANDOFF) - fit_rungs)) & 1u;
+            (rs->fit_fired >> (fit_rung_of(FIT_DROP_HANDOFF) - fit_rungs)) & 1u;
         cx.dfa_size_declined =
-            (fit_fired >> (fit_rung_of(FIT_DECLINE_DFA) - fit_rungs)) & 1u;
+            (rs->fit_fired >> (fit_rung_of(FIT_DECLINE_DFA) - fit_rungs)) & 1u;
         /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY, keyed on
          * `decline-product`'s fired bit (no `dfa_disabled` dependency: the
          * row keeps the DFA in selection) */
-        if ((fit_fired >> (fit_rung_of(FIT_DECLINE_PRODUCT) - fit_rungs)) & 1u)
-            memcpy(cx.look_decline_why, look_why, sizeof look_why);
-        cx.size_cap_bytes = size_cap_bytes;
-        cx.size_cap_limit = size_cap_limit;
-        cx.dfa_was_engine = dfa_was_engine;
-        cx.dfa_overflow_nfa_cap = nfa_cap_arrival;
-        cx.fit_seq = fit_seq_cells;
-        cx.fit_nseq = fit_nseq;
+        if ((rs->fit_fired >> (fit_rung_of(FIT_DECLINE_PRODUCT) - fit_rungs)) & 1u)
+            memcpy(cx.look_decline_why, rs->look_why, sizeof rs->look_why);
+        cx.size_cap_bytes = rs->size_cap_bytes;
+        cx.size_cap_limit = rs->size_cap_limit;
+        cx.dfa_was_engine = rs->dfa_was_engine;
+        cx.dfa_overflow_nfa_cap = rs->nfa_cap_arrival;
+        cx.fit_seq = rs->fit_seq_cells;
+        cx.fit_nseq = rs->fit_nseq;
         cx.dfa_memo = &dmemo;
         cx.find_union = &find_union;
         cx.meas_union = &meas_union;
-        if (dfa_disabled)
-            memcpy(cx.dfa_overflow_why, overflow_why, sizeof overflow_why);
+        if (rs->dfa_disabled)
+            memcpy(cx.dfa_overflow_why, rs->overflow_why, sizeof rs->overflow_why);
         /* [M4.7b/K7] Attach the compile's error channel to its allocators, so a
          * failed malloc anywhere below is a diagnosed refusal instead of an
          * abort() that would take the CALLER's process down with it. The arena is
@@ -3640,7 +3692,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         cx.size_ask_nodes = !st_rescue_ok && st_phase == ST_DEFAULT &&
                             defo.unroll_k == 0 &&
                             !pcrec_flags_has(defo.flags, PCREC_NO_SIZE_TERM);
-        if (st_phase == ST_LADDER) defo.unroll_k = SIZE_TERM_LADDER[st_idx];
+        if (st_phase == ST_LADDER) {
+            defo.unroll_k = SIZE_TERM_LADDER[st_idx];
+            st_fired = rs->fit_fired;
+        }
         else if (st_phase == ST_PROBE) defo.unroll_k = 1;
         else if (st_phase == ST_FINAL) defo.unroll_k = st_final_k;
 
@@ -3761,14 +3816,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             }
             if (unroll_fits && !late_on && !late.armed) {
                 late.armed = true;
-                late.flags = defo.flags;
-                late.xdeny = xdeny;
-                late.collapse_reason = collapse_reason;
-                late.size_drop_rung = size_drop_rung;
-                late.size_cap_bytes = size_cap_bytes;
-                late.size_cap_limit = size_cap_limit;
-                late.fit_nseq = fit_nseq;
-                late.fit_fired = fit_fired;
+                late.rows = *rs;
                 late.ok = st_ok[0];
                 late.code = st_code[0]; late.total = st_total[0];
                 late.nodes = st_nodes[0]; late.whylen = st_whylen[0];
@@ -3788,10 +3836,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * oracle held the two equal over the corpus mirror, in both orders
              * and every limit variant); each row's reason stays beside the code
              * that carries it out. */
-            const FitSel fs = { .cx = &cx, .flags = defo.flags, .xdeny = xdeny,
-                                .collapse_reason = collapse_reason,
-                                .size_drop_rung = size_drop_rung,
-                                .dfa_disabled = dfa_disabled,
+            const FitSel fs = { .cx = &cx, .flags = defo.flags, .xdeny = rs->xdeny,
+                                .collapse_reason = rs->collapse_reason,
+                                .size_drop_rung = rs->size_drop_rung,
+                                .dfa_disabled = rs->dfa_disabled,
                                 .dial_spent = this_run->dial_spent, .st_phase = st_phase,
                                 .comp_assembled = cx.comp_assembled };
             const FitRung *rung = fit_walk(&fs, labels);
@@ -3856,14 +3904,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                     late_ref = cx.size_ref;
                     late_own = own;
                     if (err) late_err = *err;
-                    defo.flags = late.flags;
-                    xdeny = late.xdeny;
-                    collapse_reason = late.collapse_reason;
-                    size_drop_rung = late.size_drop_rung;
-                    size_cap_bytes = late.size_cap_bytes;
-                    size_cap_limit = late.size_cap_limit;
-                    fit_nseq = late.fit_nseq;
-                    fit_fired = late.fit_fired;
+                    *rs = late.rows;
                     st_k[0] = PCREC_DEFAULT_UNROLL_K;
                     st_ok[0] = late.ok;
                     st_code[0] = late.code; st_total[0] = late.total;
@@ -3872,7 +3913,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                     st_idx = size_ladder_skip(st_k, st_ok, late.first);
                     st_past_nodes = false;
                     st_phase = st_rescue_ok && user_unroll_k == 0 &&
-                               !pcrec_flags_has(defo.flags, PCREC_NO_SIZE_TERM)
+                               !pcrec_flags_has(rs->flags, PCREC_NO_SIZE_TERM)
                                ? ST_LADDER : ST_PROBE;
                     FIT_TRACE(&cx, fit_rung_of(FIT_UNROLL_RESCUE)->name, 1, "fb-late");
                     job_cleanup(&cx);
@@ -3898,68 +3939,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             case FIT_DROP_ISLANDS: case FIT_DECLINE_DFA: case FIT_DECLINE_PRODUCT:
                 break;   /* the retrying rows: their `sets` cell, below */
             }
-            /* THE `sets` ROUTINE (§1.3): the one writer of the cross-attempt
-             * state. The failed attempt's figures the row CARRIES and the
-             * FIRST-overflow LATCH are read before `job_cleanup` frees the
-             * attempt that measured them; the state cells are written after. */
-            const FitSets *w = &rung->sets;
-            if (w->carry & FIT_CARRY_OVW)
-                memcpy(overflow_why, cx.dfa_overflow_why, sizeof overflow_why);
-            if (w->carry & FIT_CARRY_SIZECAP) {
-                size_cap_bytes = cx.size_cap_bytes;
-                size_cap_limit = cx.size_cap_limit;
-            }
-            /* K177 the declined DFA's figures, as the reason the retry's
-             * selection gives for the VM (`forces_dfa_overflow` reads it,
-             * `<PREFIX>_ENGINE_WHY`): the size row's counterpart of the
-             * overflow text `FIT_CARRY_OVW` copies. */
-            if (w->carry & FIT_CARRY_SIZEWHY)
-                snprintf(overflow_why, sizeof overflow_why,
-                         "dfa over the emitted-size cap: %llu bytes (limit %llu)",
-                         cx.size_cap_bytes, cx.size_cap_limit);
-            /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY, from the
-             * arrival's DATA: an overflow-labelled arrival is its recorded
-             * `decline_kinds[]` row rendered with this prefix (sites A and B
-             * are that table's `lookaround-cells` row), a size-labelled one
-             * (no recorded row) the attempt's emitted-size figures. */
-            if (w->carry & FIT_CARRY_LOOKWHY) {
-                if (look_decline_site(&cx))
-                    pcrec_decline_render(&cx, look_why, sizeof look_why, "lookaround DFA: ");
-                else
-                    snprintf(look_why, sizeof look_why,
-                             "lookaround DFA: emitted size %llu > %llu bytes",
-                             cx.size_cap_bytes, cx.size_cap_limit);
-            }
-            /* the trace's one `decline=product` line, where the row FIRES
-             * (r197 F10: not inside the carry, so a row that carries nothing
-             * still names its site) */
-            if (rung->act == FIT_DECLINE_PRODUCT) {
-                const char *dsite = look_decline_site(&cx);
-                pcrec_build_trace_decline(dsite ? dsite : "size");
-            }
-            /* [OPT-4] READ BEFORE `job_cleanup`, and only on the FIRST
-             * overflow: `dfa_disabled` false means this attempt still had
-             * the DFA in selection, so `fit.chosen` is the role it was
-             * about to play. On a later rung the DFA is excluded outright
-             * and the answer would always be ENGM_VM — which is why this
-             * is latched rather than recomputed. */
-            if (w->latch && !dfa_disabled) {
-                if (cx.job) dfa_was_engine = cx.job->fit.chosen == ENGM_DFA;
-                budget_fallback = cx.dfa_overflow_is_budget;
-                nfa_cap_arrival = cx.dfa_overflow_nfa_cap;
-            }
+            fit_row_write(rung, &cx, rs);
             job_cleanup(&cx);
-            if (w->dd == FIT_DD_SET) dfa_disabled = true;
-            collapse_reason = fit_cr_of(w->cr, collapse_reason);
-            size_drop_rung = fit_sdr_of(w->sdr, size_drop_rung);
-            if (w->comp == FIT_COMP_OFF) comp_state = COMP_OFF;
-            /* A compound literal, not a named local: a named automatic here
-             * sits in the FAIL setjmp's frame, and gcc's -Wclobbered flags it
-             * (the -DPCREC_NO_* reference builds are warning-clean, R-5). */
-            pcrec_deny_write_apply(&defo.flags, &xdeny,
-                                   &(const PcrecDenyWrite){ w->flags_or, w->xdeny_or });
-            const bool restart_term = w->restart;
-            fit_record(rung, fit_seq_rows, fit_seq_cells, &fit_nseq, &fit_fired);
+            const bool restart_term = rung->sets.restart;
             if (restart_term) {
                 /* [K100] the restart includes the K the ladder wrote: left
                  * in place, the "default" attempt ran at the leaked K, its
@@ -4238,12 +4220,12 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
 #ifdef PCREC_CAND_TRACE
         /* [DEC-FALLBACK] B2 §1.9: a compile whose latest fired row is
          * `sel1-drop` has no surviving prefilter (§1.2, its `kept` cell). */
-        if (fit_nseq > 0 && fit_seq_rows[fit_nseq - 1]->act == FIT_SEL1_DROP &&
+        if (rs->fit_nseq > 0 && rs->fit_seq_rows[rs->fit_nseq - 1]->act == FIT_SEL1_DROP &&
             cx.job->fit.prefilter)
             pcrec_fit_invariant_fail("fit-sel1-drop", "prefilter", "survived", "compile_driver");
         /* [CHECKERS] U3 step 3: once `decline-product` fired (its deny OR'd
          * in), no later attempt is product-bearing */
-        if (((fit_fired >> (fit_rung_of(FIT_DECLINE_PRODUCT) - fit_rungs)) & 1u) &&
+        if (((rs->fit_fired >> (fit_rung_of(FIT_DECLINE_PRODUCT) - fit_rungs)) & 1u) &&
             pcrec_look_product_bearing(&cx))
             pcrec_fit_invariant_fail("fit-decline-product", "product-bearing", "after the decline", "compile_driver");
 #endif
@@ -4702,7 +4684,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * split as the inline `(?(DEFINE)...)` spelling does; a part compile
          * that DECLINES is the named decline A1b, and one that fails for any
          * other cause fails this compile (K235). */
-        if (comp_state == COMP_WALK && !cx.job->nfa.lower.island) {
+        if (rs->comp_state == COMP_WALK && !cx.job->nfa.lower.island) {
             pcrec_compound_walk(&cx, root);
             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;
             else parts_unsay(&cx);
@@ -4885,10 +4867,17 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * R3's own hazard — the emitter annotating the shared AST — cannot
              * arise here, because each attempt re-parses and gets a FRESH AST;
              * this check is what makes that a verified property rather than an
-             * argument. */
+             * argument.
+             *
+             * [K285] IT IS ASKED ONLY OF THE ROWS THE LADDER MEASURED. A row
+             * that fires on a FINAL attempt and does not restart the term
+             * (`drop-end-mark` and its kind, each past a limit) retries with
+             * the chosen K and another artifact, so the figures rightly
+             * differ; that attempt is answered by the caps below alone. */
             size_t wl = strlen(cx.size_term_why);
             for (int i = 0; i <= SIZE_TERM_LADDER_N; i++) {
-                if (!st_ok[i] || st_k[i] != st_final_k) continue;
+                if (st_fired != rs->fit_fired || !st_ok[i] || st_k[i] != st_final_k)
+                    continue;
                 /* Exact, once the artifact's own verdict string is discounted
                  * on both sides. THIS CHECK EARNED ITSELF ON ITS FIRST RUN:
                  * un-adjusted it fired on K41 witness 1 with a 3-byte delta,
@@ -4910,6 +4899,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                              emit_code - wl, emit_tot - wl,
                              st_nodes[i], st_code[i] - st_whylen[i],
                              st_total[i] - st_whylen[i]);
+                /* a check that stops being asked is silent otherwise
+                 * (run_fallback_table.sh (i) counts this record) */
+                PCREC_CAND_TRACE_RECF("remeasure", "-", "remeasure", "K=%d fired=%#x",
+                                      st_final_k, rs->fit_fired);
                 break;
             }
         }
@@ -4939,7 +4932,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         if (cx.job->comp_shell &&
             pcrec_harness_lever_on(emit_in ? emit_in->harness : NULL,
                                    LEVER_COMPOUND_OFF)) {
-            comp_state = COMP_FORCED;
+            rs->comp_state = COMP_FORCED;
             job_cleanup(&cx);
             continue;
         }
@@ -5004,7 +4997,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * auto-route work budget itself triggered — a hard-cap overflow's
          * own successful fallback prints nothing new here, matching today's
          * behaviour). One line, naming the limit and its raise flag. */
-        if (budget_fallback)
+        if (rs->budget_fallback)
             says_add(&this_run->says,
                     "pcrec: note: auto route's DFA attempt exceeded the "
                     "work budget (--max-auto-dfa-elems); falling back to "
@@ -5018,7 +5011,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * to name two facts in, and this reads better as two short notes
          * than one long one. */
         for (size_t i = 0; i < sizeof fit_rungs / sizeof fit_rungs[0]; i++)
-            if (fit_rungs[i].note.what && (fit_fired >> i & 1u))
+            if (fit_rungs[i].note.what && (rs->fit_fired >> i & 1u))
                 size_drop_note(&this_run->says, fit_rungs[i].note.what, fit_rungs[i].note.cost);
         /* [PATFACTS] `--emit-facts` (design §11): the facts no pass asked
          * are forced HERE, after the artifact and every stamp exist, so the
@@ -5063,7 +5056,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             PcrecPartFacts *pf = emit_in->facts;
             char probe[PCREC_STARTPOS_GUARD_TEXT_MAX];
             pf->dfa = cx.job->fit.chosen == ENGM_DFA;
-            pf->degraded = fit_nseq != 0 || fit_fired != 0;
+            pf->degraded = rs->fit_nseq != 0 || rs->fit_fired != 0;
             pf->end_seeded = pf->dfa && pcrec_cand_locate_end_seeded(&cx);
             pf->ncaps = pf->dfa ? pcrec_dfa_ncaps(&cx) : (int)cx.ncap + 1;
             pf->moving = cx.job->finish && !cx.job->comp_shell;
