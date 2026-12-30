@@ -1,0 +1,65 @@
+== asis
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+PASS: family: 693 patterns, 1831480 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 693 with the whole text)
+PASS: corpus:1:4: 111 patterns, 116266 matches in five ways of asking, every group right (5 refused; the forced VM judged 1, 1 of them alone, and spent its budget on 0; 111 with the whole text)
+checks passed: 4
+checks failed: 0
+== table
+FAIL: named: no artifact has: retry loop loop-writes copy copy-k switch view-end view-nl step-nl
+FAIL: named: the emitted walk of (?:(a)bcd|k)*x: three bytes that decide nothing are one step
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+PASS: family: 693 patterns, 1831480 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 693 with the whole text)
+FAIL: corpus:1:4: no artifact has: retry loop switch
+PASS: corpus:1:4: 111 patterns, 116266 matches in five ways of asking, every group right (5 refused; the forced VM judged 1, 1 of them alone, and spent its budget on 0; 111 with the whole text)
+checks passed: 4
+checks failed: 3
+== doorsw
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+PASS: family: 693 patterns, 1831480 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 693 with the whole text)
+PASS: corpus:1:4: 111 patterns, 116266 matches in five ways of asking, every group right (5 refused; the forced VM judged 1, 1 of them alone, and spent its budget on 0; 111 with the whole text)
+checks passed: 4
+checks failed: 0
+== switch
+FAIL: named: no artifact has: early
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+PASS: family: 693 patterns, 1831480 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 693 with the whole text)
+PASS: corpus:1:4: 111 patterns, 116266 matches in five ways of asking, every group right (5 refused; the forced VM judged 1, 1 of them alone, and spent its budget on 0; 111 with the whole text)
+checks passed: 4
+checks failed: 1
+== funcs:4
+FAIL: named: the emitted walk of (\w+)=(?:ab|c)+: the walk stops behind the =: only the loop of group 1 is there
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+PASS: family: 693 patterns, 1831480 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 693 with the whole text)
+PASS: corpus:1:4: 111 patterns, 116266 matches in five ways of asking, every group right (5 refused; the forced VM judged 1, 1 of them alone, and spent its budget on 0; 111 with the whole text)
+checks passed: 4
+checks failed: 1
+== doors
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+checks passed: 2
+checks failed: 0
+== attr
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+checks passed: 2
+checks failed: 0
+== attrvn
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+checks passed: 2
+checks failed: 0
+== hide
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+checks passed: 2
+checks failed: 0
+== hideall
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+checks passed: 2
+checks failed: 0

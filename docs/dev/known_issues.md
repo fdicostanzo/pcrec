@@ -17,6 +17,10 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K280 — OPEN (lane gccwork, 2026-12-29; goes with [ENG-TDFA] step T3) — A LIMIT WITHOUT AN OPTION: `--engine=dfa` refuses a pattern whose group walk is small
+**Repro**: `build/pcrec --engine=dfa -p rx -o x.c --pattern '(a+)x*b{5000}c'`: "the machine that finds them is over a limit (4096 states)". By default (the VM) and with `--no-captures` it compiles. Behind `^` the same walk is 4 states: the count is taken before runs of single steps are joined.
+**Class**: the walk of a pattern with its own match-here machine is held to 4,096 states, which no option raises (`--max-dfa-states-goto` does not reach it); `docs/spec/limits.md` [3.3.3¶2b] says "the same ceilings" and does not name this one. Three patterns of 5,766 meet it, all counts of 4,000. **Shape**: one limit of the group step's own, raisable, counted after the join; the spec sentence with it.
+
 ## K279 — OPEN (seen by lane tieback, 2026-12-29; no plan row: a bug, D203) — SPEED: a prefilter that costs 700 times the search it is there to save
 
 `(?:\p{L}{1,50} ){3}` (utf8), all matches in 60,000 bytes of small letters: 2,475 M instructions by default, 3.5 M with `-fno-prefilter` (tieback's counts, not run again by main). The cause is not looked for; the numbers have the look of a filter that runs again from every start. Class, to be shown: a filter kept with no bound on its own work.

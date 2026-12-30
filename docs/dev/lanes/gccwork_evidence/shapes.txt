@@ -1,0 +1,49 @@
+shape	states	gcc -O2 M	gcc -O1 M	clang -O2 M	visits a block	most
+chain	128	1057	528	345	1.0	1
+chain	256	3231	1471	758	1.0	1
+chain	512	11109	4781	1515	1.0	1
+chain	1024	34005	17085	3051	1.0	1
+ladder (i+1, i+2)	128	656	376	295	1.0	1
+ladder (i+1, i+2)	256	1289	699	551	1.0	1
+ladder (i+1, i+2)	512	2651	1357	1081	1.0	1
+ladder (i+1, i+2)	1024	5585	2689	2137	1.0	1
+tree (2i+1, 2i+2)	128	575	366	245	1.0	1
+tree (2i+1, 2i+2)	256	1169	699	482	1.0	1
+tree (2i+1, 2i+2)	512	2552	1417	940	1.0	1
+tree (2i+1, 2i+2)	1024	5128	2579	1934	1.0	1
+self loops (i, i+1)	128	1217	718	46391	1.5	2
+self loops (i, i+1)	256	2749	1562	191117	1.5	2
+self loops (i, i+1)	512	6942	3813	None	1.5	2
+self loops (i, i+1)	1024	19633	10555	None	1.5	2
+back to the first (0, i+1)	128	1609	888	843	1.4	2
+back to the first (0, i+1)	256	5125	2768	2663	1.4	2
+back to the first (0, i+1)	512	18152	9657	8863	1.4	2
+back to the first (0, i+1)	1024	72481	22042	31326	1.4	2
+back by one (i-1, i+1)	128	4686	2923	2953	2.0	10
+back by one (i-1, i+1)	256	27076	17390	13430	1.9	10
+back by one (i-1, i+1)	512	186325	123124	72543	1.8	10
+back by one (i-1, i+1)	1024	None	None	451796	-	-
+knots of 8 in a row	128	779	418	417	3.0	5
+knots of 8 in a row	256	1579	811	849	3.0	5
+knots of 8 in a row	512	3427	1695	1881	3.1	5
+knots of 8 in a row	1024	8918	3847	4641	3.1	5
+knots of 64 in a row	128	1024	402	370	15.6	32
+knots of 64 in a row	256	1997	749	714	15.7	32
+knots of 64 in a row	512	4003	1470	1432	15.7	32
+knots of 64 in a row	1024	8820	2992	2991	15.7	32
+one knot (2i, 2i+1 mod n)	128	1318	403	381	30.4	65
+one knot (2i, 2i+1 mod n)	256	3773	738	758	59.1	128
+one knot (2i, 2i+1 mod n)	512	12299	1441	1735	116.4	256
+one knot (2i, 2i+1 mod n)	1024	44154	2912	3967	230.0	512
+one knot, 4 ways	128	1337	558	531	20.2	36
+one knot, 4 ways	256	3315	1048	1192	39.1	68
+one knot, 4 ways	512	8677	2055	3053	72.1	132
+one knot, 4 ways	1024	28040	4148	9040	146.2	260
+one knot, 8 ways	128	1454	696	862	14.6	24
+one knot, 8 ways	256	3297	1320	2392	25.5	40
+one knot, 8 ways	512	8392	2542	7999	49.8	72
+one knot, 8 ways	1024	22139	5225	35902	86.8	136
+random, 2 ways	128	1101	388	435	19.4	39
+random, 2 ways	256	2970	725	995	37.8	74
+random, 2 ways	512	8441	1400	2667	65.7	130
+random, 2 ways	1024	31677	2894	8451	144.2	274
