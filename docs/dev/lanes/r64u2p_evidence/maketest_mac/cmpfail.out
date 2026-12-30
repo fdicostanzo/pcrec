@@ -1,0 +1,29 @@
+test-callouts: tip 1 fail lines, base 1; tip-only 0, base-only 0
+test-cli: tip 1 fail lines, base 1; tip-only 0, base-only 0
+test-code: tip 4 fail lines, base 4; tip-only 0, base-only 0
+test-codegen: tip 40 fail lines, base 40; tip-only 0, base-only 0
+test-compound: tip 127 fail lines, base 127; tip-only 0, base-only 0
+test-encoding-checks: tip 1 fail lines, base 1; tip-only 0, base-only 0
+test-findall: tip 23 fail lines, base 23; tip-only 0, base-only 0
+test-findings: tip 97 fail lines, base 97; tip-only 1, base-only 1
+   TIP ONLY: FAIL: §N sanitized run differs, rc -N against -N: ['--name', 'f', '--retrieved', 'N-N-N', '--scan', 'freq,bigram', 'P ['==N==ERROR: AddressSanitizer: SEGV on unknown address A (pc A bp A sp A TN)']
+   BASE ONLY: FAIL: §N sanitized run differs, rc -N against -N: ['--name', 'f', '--retrieved', 'N-N-N', '--scan', 'freq,bigram', 'P ['==N==ERROR: AddressSanitizer: heap-buffer-overflow on address A at pc A bp A sp A']
+test-island: tip 4 fail lines, base 4; tip-only 0, base-only 0
+test-lookaround: tip 51 fail lines, base 51; tip-only 0, base-only 0
+test-memfn-d27frame: tip 1 fail lines, base 1; tip-only 0, base-only 0
+test-memfn-d27region: tip 60 fail lines, base 60; tip-only 0, base-only 0
+test-memfn-g2: tip 7 fail lines, base 7; tip-only 0, base-only 0
+test-memfn-stamps: tip 41 fail lines, base 41; tip-only 0, base-only 0
+test-partlayout: tip 9 fail lines, base 9; tip-only 0, base-only 0
+test-possessify: tip 1 fail lines, base 1; tip-only 0, base-only 0
+test-remover: tip 11 fail lines, base 11; tip-only 0, base-only 0
+test-resource: tip 2 fail lines, base 2; tip-only 0, base-only 0
+test-rxtsource: tip 2 fail lines, base 2; tip-only 0, base-only 0
+test-stackdepth: tip 13 fail lines, base 13; tip-only 0, base-only 0
+test-subst: tip 2 fail lines, base 2; tip-only 0, base-only 0
+test-subst-d27: tip 56 fail lines, base 56; tip-only 0, base-only 0
+test-tune-dial: tip 1 fail lines, base 1; tip-only 0, base-only 0
+test-ucp: tip 83 fail lines, base 83; tip-only 0, base-only 0
+test-uprops: tip 2 fail lines, base 2; tip-only 0, base-only 0
+test-vars: tip 0 fail lines, base 0; tip-only 0, base-only 0
+TOTAL tip-only fail lines 1
