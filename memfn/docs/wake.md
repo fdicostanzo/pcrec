@@ -45,3 +45,26 @@ The kit manager (`/pcrec-memfn-manager`).
 - A long local mech batch on the Mac starves every other lane's lock: mech is judged in the cloud.
 - A timing job ships with an end-to-end 2-row smoke (r424 MEASURE-1).
 - Check design premises statically before a stratum is judged (LOOP-7, LOOP-10).
+
+## STATE UPDATE 2026-12-30 ~13:05 (supersedes the sections above where they differ)
+- **R-67:**
+  - rev 2 ANSWERED r425 (re-check filed 64261a7e2).
+  - Lane r67u1 BUILDS U1 against rulings R-1..R-11 in r67design_rulings.md. Two hand-backs (R-7): (1) code, checks, census, the job (300-kit-r67time) with its smoke, and S5999, by ~18:00; (2) S5990-S5998.
+  - Bit-test candidacy = cmps >= 3 AND (members span <= 63 OR non-members span <= 63) (R-9), with pinned mixed-set tests (R-11).
+  - MAIN'S 4 CONDITIONS for timing tonight (R-8):
+    1. the job records the commit plus a hashed manifest of the timed texts;
+    2. it starts only with no open r426 finding that changes timed text or matches, and the cloud test green, by 23:00, else the next night (the kit gates this);
+    3. not-before 01:00, with equal-matches checked inside the run;
+    4. landing only with every row and the D252 check.
+  - TELL MAIN AT 18:00 which night.
+- **R-68:**
+  - The r428 re-check says REVISE to rev 3 (filed 3dd8010e4 and 033488e1e).
+  - (a) = the hop declined at k <= 2 (main agreed), with E_fail reported only.
+  - (a) goes ALONE and first. Its likely night is 12-31/01-01. Lane r68rev3 (~16:30), then a re-check, the build and r429.
+  - (b), the one-row floor, follows later.
+  - Main's conditions: the k <= 2 wins counted with their cost; mark D judged on the moved k <= 2 sites; k >= 3 sites are the null.
+- **U3 (r64u3fix):**
+  - Rulings R-12..R-16. The manager STOPPED two of its local mech batches (R-14, R-15).
+  - S5984-S5986 are cloud-judged. It must confirm R-12 (the check_targets fixpoint) and S5981's REACH, then hand back. Then send cloud test and mechrows on its tip.
+- **Lock rule:** r67u1 has PRIORITY on worktrees/.mac-suite.lock. No long local mech batches on the Mac.
+- **borrowtree refuses on Darwin** (/var is a symlink): file it for main.
