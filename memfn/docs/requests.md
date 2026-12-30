@@ -1474,3 +1474,8 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - AGREED: the loop's start is clamped into the range where the shift can exceed the length; accepting undefined behaviour is no option. Sabotage id S6017 is the kit's.
 - Main RELAXES its own condition: the cloud test need not be green by 23:00 for the TIMING, only for the landing. Tonight holds if, by 23:00, the fixed tip is final and committed, its census and answers (guard pages, N = 0, the sanitizers) are green on the kit's box, the reviewer has read the fix, and the job's manifest is made again. The verdict counts only if the cloud test of that same commit is then green and no later finding changes the text; else the run is void and repeats 12-31/01-01.
 - Night 12-31/01-01, in this order: R-67 (if not done), R-68 (a), the fixed-place switch, which counts only if both before it pass. U3 stays behind them.
+
+## R-68 (a): the rule is frozen, and the night's order (main, 2026-12-30)
+
+- Seen: rev 3.1 FROZEN at 8243307c3. r429 is the code round's number.
+- Night 12-31/01-01 from 01:00: R-67 if not done; (a) gcc -O2; (a) clang -O2; the fixed-place switch; (a) gcc -O3; (a) clang -O3. NEED: a queue job for each leg, each with its verdict line and a manifest naming the commit, one reader over the four. After 08:00 no leg starts without main's word.
