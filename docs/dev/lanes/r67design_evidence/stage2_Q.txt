@@ -1,0 +1,13 @@
+# stage 2 over every 10th rewritten row, form Q
+tok_arm {'eq': 61}
+tok_x86 {'eq': 61}
+tok_gcc {'diff': 61}
+mc_arm2 {'eq': 61}
+mc_arm3 {'eq': 61}
+mc_x862 {'eq': 61}
+mc_x863 {'eq': 61}
+mc_gcc2 {'moved': 61}
+mc_gcc3 {'moved': 61}
+answers equal 61 of 61
+forced arms took the other loop Counter({(True, True): 61})
+warnings R Counter({'-Wunused-variable': 59}) warnings D Counter()
