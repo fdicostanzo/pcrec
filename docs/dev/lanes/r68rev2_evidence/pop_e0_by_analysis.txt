@@ -1,0 +1,18 @@
+# rev 2 band E0 (16 rows, ids only): E_fail under each shipped analysis (esh.py; text counts, no run)
+r68b_000	default=1.036	log=1.014	weblog=1.008
+r68b_001	default=1.342	log=1.578	weblog=1.598
+r68b_002	default=1.188	log=1.157	weblog=1.125
+r68b_003	default=1.200	log=1.165	weblog=1.302
+r68b_004	default=1.322	log=1.137	weblog=1.130
+r68b_005	default=1.199	log=1.163	weblog=1.296
+r68b_006	default=1.349	log=1.077	weblog=1.068
+r68b_007	default=1.261	log=1.109	weblog=1.119
+r68b_008	default=1.160	log=1.056	weblog=1.048
+r68b_009	default=1.272	log=1.487	weblog=1.495
+r68b_010	default=1.343	log=1.146	weblog=1.237
+r68b_011	default=1.197	log=1.153	weblog=1.293
+r68b_012	default=1.096	log=1.100	weblog=1.216
+r68b_013	default=1.276	log=1.549	weblog=1.536
+r68b_014	default=1.284	log=1.058	weblog=1.052
+r68b_015	default=1.187	log=1.175	weblog=1.125
+range	default 1.036..1.349	log 1.014..1.578	weblog 1.008..1.598

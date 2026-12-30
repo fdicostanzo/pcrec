@@ -5,7 +5,7 @@ since). Design only; no kit code. Rev 1 (lane r68design) was reviewed by r428 (R
 accepted, with the kit manager's settlements); this revision applies them, re-runs the evidence in full, and answers each
 finding by id in `docs/dev/lanes/r68rev2_report.md`. Go: D251 (the owner's words: "two-byte-hop: go ahead"). Request:
 R-68 (`memfn/docs/requests.md`, binding) and "R-68: main's answers to hop_limits.md rev 1's questions". Rulings applied:
-`docs/dev/lanes/r68design_rulings.md` R-1 to R-4. Evidence: `docs/dev/lanes/r68rev2_evidence/` (Mac, gcc-16 16.2 arm64:
+`docs/dev/lanes/r68design_rulings.md` R-1 to R-4 and R-D252, R-D252b, R-D252c (D252, the owner's). Evidence: `docs/dev/lanes/r68rev2_evidence/` (Mac, gcc-16 16.2 arm64:
 COUNTS from pcrec's emitted text and replays of its loop semantics in Python, never times), and rev 1's
 `docs/dev/lanes/r68design_evidence/` for the machine-code counts it alone holds (`hop.txt`, `kern.txt`). Reads with:
 `window_site.md` §2.5 (D-hors), `walk_table.md` and tuning.md §2.65 (R-62's table, floor 6), `walk_loop.md` rev 1 (R-67,
@@ -28,13 +28,17 @@ main's `r67list_evidence/hop_check/` (c36d60faf), ideas.md of 2026-10-23 (E[sh])
   (`[0-9A-Fa-f]{8}` under `log`), 1.42 times the cap (§2.4, ESH-1).
 - **Corpus movers at 1.4:** 3 of 59 D-hors sites (`\b(\w\w)\b` with and without groups, `\b\w*?\B\w` without), the SAME 3
   under default, log and weblog; the corpus has a gap from 1.335 to 1.501 under all three (§2.2). At 2: 15 to 17; at 3: 23.
-- **Limit (b), the compare floor, is designed and timed as a PAIR chosen by R-67's own `#if`** (main's answer
-  `r68-floor-split`): forecast 4 for gcc on R-67's one loop, 6 (unchanged) for clang. SHIPPING two floors waits for the
-  owner (`table-by-compiler`). The floor row is droppable without touching the jump's (§3.5): the jump's verdict is timed
-  with the floor denied (FLOOR-4), and the fixed-place switch needs only R-67 and the jump's limit.
-- **The 4-5 table is a mode of R-67's WL writer**, not a second value of `walk_table_holds` (which stays 6 and has no
-  compiler input; FLOOR-5): the gcc arm reads `<H>st[*<H>p]` with the table defined inside it; the `#else` arm and the
-  WV line are today's tokens.
+- **Limit (b), the compare floor, takes the owner's D252 shape** (R-D252 to R-D252c; **the shape changed in rev 2**):
+  ONE row, picked from site facts alone (an R-67 WL site whose walk writes 3 to 8 compares), whose text holds BOTH stop
+  tests and the compare count as a number; the macro's own preprocessor lines hold each compiler's limit (gcc 4
+  PROVISIONAL by forecast, every other compiler 6, today's) and pick the test; the table is defined only inside the arms
+  that read it. No row, condition or limit of the kit's tables names a compiler (§3.3, §3.6). Measured against the 4-5
+  form: 197 bytes more at 4 and 5, 1,598 at 3, about 500 at 6 to 8; warning-clean under gcc-16 and clang; clang's tokens
+  today's at every sampled site. SHIPPING two different numbers waits for the owner (`table-by-compiler`). The floor row
+  is droppable without touching the jump's (§3.5): the jump's verdict is timed with the floor denied (FLOOR-4), and the
+  fixed-place switch needs only R-67 and the jump's limit.
+- **Its home is a mode of R-67's WL writer**, not a second value of `walk_table_holds` (which stays 6 and has no
+  compiler input; FLOOR-5).
 - **[TABLE-FLOOR]: its byte-loop half is folded in** (§4); the compare chains outside the byte loop stay the row's.
 - **ONE landing, two rows,** each with its own caller-facing deny and its own verdict line (R-1); a row whose verdict
   fails is taken out with its spec hunk and the other lands alone. Order: after R-67, ahead of U3.
@@ -52,7 +56,7 @@ main's `r67list_evidence/hop_check/` (c36d60faf), ideas.md of 2026-10-23 (E[sh])
    analysis** (the owner; ESH-1).
 3. **(b): the floor measured on the loop each compiler runs** (R-67's for gcc, today's for clang), not on the old loop.
 4. **No compiler pays for another's answer, in BOTH limits** (ESH-6): at a (b) site clang's machine code is today's
-   unless clang's own verdict moves; for (a), one compiler-agnostic constant, a value lands only where both compilers'
+   unless clang's own verdict moves its number; for (a), one compiler-agnostic constant, a value lands only where both compilers'
    lines admit it (§2.5, the verdict).
 
 Conflicts: 1 over all; then 4 over 3 and 4 over 2 (a gcc gain never buys a clang loss, in either limit); then 2's
@@ -223,47 +227,119 @@ from cited figures only:
 The floor counts what tuning.md §2.65¶1 counts (kit_set_cmps). `\w` is four ranges but SEVEN compares, so it reads the
 table at today's floor already (R-1, R-2: main agrees; D251's correction).
 
-### 3.3 The form at a site of 4 or 5 compares, and its home (FLOOR-5)
+### 3.3 The shape: ONE row, both stop tests and the count in the text, each compiler's limit in the macro (R-D252c)
 
-Under R-67 the statement names `<UP>_MF<h>_WL(..)`, its two arms chosen by `#if defined(__GNUC__) && !defined(__clang__)`.
-At a WL site whose compares are at or above the gcc floor `WF_WALK_TABLE_CMPS_GCC` and below `WF_WALK_TABLE_CMPS` (6):
-- the **gcc arm** is R-67's one loop with `<H>st[*<H>p]` as its stop test, and `static const unsigned char <H>st[256]` is
-  defined INSIDE that arm (a file-scope one is unused under clang's `-Wall`);
-- the **`#else` arm** is R-67's `#else` arm, byte for byte, and names the WV macro line, which is unchanged (compares);
-- R-67 keeps five compares out of WL because gcc folds five compares into a bit test and drops the hint; with the table
-  there is no compare to fold (held by r428: the 5-compare gcc loop is one-loop shaped, 7 instructions, no fold), so at 5
-  WL admits the site exactly where the table renders in its gcc arm;
-- at 6 and up nothing changes (R-62 and R-67 already write the table in both arms).
+**Rev 2 changes the shape of limit (b)** (main's rulings R-D252 to R-D252c, the owner's D252: "the output shouldn't depend
+on the compiler"; "I just don't want kit using a compiler in its decision tables"). Rev 1's floor PAIR (a gcc value and a
+clang value in the kit's decision) does not ship in that shape. As the kit ruled, rev 2 takes the owner's suggestion as its
+default, measured against the 4-5 form (below): at an R-67 WL site whose walk writes n compares, 3 <= n <= 8, the kit
+writes ONE text that holds BOTH stop tests and the count, and the macro's own preprocessor lines pick:
 
-**Its home is R-67's WL writer**, as a mode of it (window_ren.c, beside R-67's `walk-loop` predicate), NOT
-`walk_table_holds`: that predicate has no compiler input and selects the ROW (the file-scope table and WV over it, read by
-both arms), so a lower value there would make clang's `#else` arm read the table. `walk_table_holds` stays at 6.
-- **Row and trace:** the site's search row stays B-walk (WV is B-walk's text; `kit_find_cost`, G2's B-walk counts and
-  d27_frame's `MF_WTEST_*` stop check see B-walk as today); WL's own reach counter gains a mode word, `REACH table=walk
-  row=walk-loop mode=table` against `mode=cmps`, so the census and the shape check count the (b) sites by trace.
-- **Denies:** `--memfn=no-byte-table-low` removes the mode (the gcc arm back to R-67's compares); `--memfn=no-walk-loop`
-  removes WL and so the mode with it (no `#if` holds the arm); `--memfn=no-byte-table` (R-62's) also turns the mode off,
-  since its caller line says "the walk tests the compares".
-- **The constant** `WF_WALK_TABLE_CMPS_GCC` (window_ren.c beside `WF_WALK_TABLE_CMPS`), PROVISIONAL 4 until U2's verdict
-  (D149; FLOOR-7), MEASURED with the rule's commit; `WF_WALK_TABLE_CMPS`'s "MEASURED ... LAND AT 6" doc stays true.
+    #define <UP>_MF<k>_WN 4                                          the count: a site fact, a number in the text
+    #if defined(__GNUC__) && !defined(__clang__)
+    #define <UP>_MF<k>_WTAB (<UP>_MF<k>_WN >= 4)                     gcc's limit, in the macro
+    #else
+    #define <UP>_MF<k>_WTAB (<UP>_MF<k>_WN >= 6)                     every other compiler's limit (today's 6)
+    #endif
+    #if <UP>_MF<k>_WTAB
+    static const unsigned char <h>st[256] = { .. };                  defined only where an arm reads it
+    #define <UP>_MF<k>_WV(S, N, C) <R-62's table walk, own cursor>
+    #else
+    #define <UP>_MF<k>_WV(S, N, C) <B-walk's compares, today's line>
+    #endif
+    #define <UP>_MF<k>_WT(S, N, C) <R-67's window test>
+    #if defined(__GNUC__) && !defined(__clang__) && <UP>_MF<k>_WTAB
+    #define <UP>_MF<k>_WL(S, N, C, F) <R-67's one loop, stop <h>st[*<h>p]>
+    #elif defined(__GNUC__) && !defined(__clang__)                   (written only where n <= 4: R-67's own band)
+    #define <UP>_MF<k>_WL(S, N, C, F) <R-67's one loop, stop the compares on *<h>p>
+    #else
+    #define <UP>_MF<k>_WL(S, N, C, F) <today's loop, naming WV>
+    #endif
 
-### 3.4 The question: `r68-floor-split` (main's answer)
+- **The row picks the FORM from site facts alone:** an R-67 WL site, its walk's written compares n, 3 <= n <= 8. Below 3
+  no candidate of the rule lies (its least is 3), so a table there could never be read; above 8 the table alone is written,
+  as R-62 and R-67 write it today. Neither bound names a compiler.
+- **The bound 8** is chosen for SIZE and sits two compares above the rule's highest candidate (6), so a limit the rule
+  lands anywhere from 3 to 6, or a later re-timing up to 8, is one number in the macro's lines, and no site's form moves.
+  Its cost is the compares text at 6 to 8, 466 to 528 bytes a site (below).
+- **Each compiler compiles only its arm:** the table is defined under `#if <UP>_MF<k>_WTAB`, the condition of the only arms
+  that read it, so no compiler sees an unused constant.
+- **The two limits live in the macro's text**, written by the WL writer's template (window_ren.c, beside R-67's `#if`): no
+  row, condition, cost or limit of the kit's tables names a compiler or carries a value a compiler (R-D252b). gcc's
+  number is PROVISIONAL 4 until U2's verdict (D149, FLOOR-7: its doc line says so where the template writes it); the
+  other is 6, MEASURED (loopmend, `WF_WALK_TABLE_CMPS`'s doc). A verdict that lands gcc at 3 or 5, or clang at 3 to 5,
+  changes one number; SHIPPING two different numbers waits for the owner (`table-by-compiler`).
+- **Its home is R-67's WL writer**, as a mode of it, NOT `walk_table_holds` (FLOOR-5: that predicate has no compiler input
+  and selects the whole row; it stays at 6 for the sites above 8 and for non-WL walks). The site's search row stays B-walk
+  (`kit_find_cost`, G2's counts and d27_frame's `MF_WTEST_*` see B-walk as today); WL's reach counter gains a mode word,
+  `REACH table=walk row=walk-loop mode=both` against `mode=cmps`, so the census and the shape check count the sites by
+  trace.
+- **Denies:** `--memfn=no-byte-table-low` removes the mode (R-67's text: compares to 5, the table from 6, for every
+  compiler); `--memfn=no-walk-loop` removes WL and the mode with it; `--memfn=no-byte-table` (R-62's) also turns it off
+  (its caller line says the walk tests the compares).
 
-Main: DESIGN and time the floor as a pair, one floor a compiler, by R-67's own `#if`; SHIPPING two different floors waits
-for the owner's answer (`table-by-compiler`). So U1 builds the pair (gcc PROVISIONAL 4, clang 6 = today), U2 times it, and
-the (b) row lands only on the owner's word. If clang's own verdict lands below 6, that is a different build (the `#else`
-arm moves, clang's token proof inverts): it goes to main and is not built by U1 (FLOOR-6).
+**What it costs, and that it holds** (`bothform.py`, made BY TEXT from pcrec's own artifacts: D today, R = R-67's text by
+r67design's `census.py` at lane/memfn-r67 8790619974, B the shape, F the 4-5 form; `bothform_out.txt`, `bothform.tsv`):
+- The byte corpus has 191 artifacts the R-67 maker builds with a WL site, one site each: n = 1: 6, 2: 65, 3: 20, 4: 20,
+  5: 12, 6: 20, 7: 19, 8: 3, above 8: 26.
+- **Bytes added over R, a site** (median / worst): B at n = 3: 1,598 / 1,598; 4: 1,598 / 1,625; 5: 1,108 / 1,112; 6:
+  466 / 468; 7: 493 / 497; 8: 526 / 528; elsewhere 0. F (the 4-5 form): 4: 1,401 / 1,428; 5: 911 / 915; elsewhere 0. Of
+  the added bytes about 815 are the table (a table initialiser, outside the code cap's measure); B's code bytes added are
+  at most 809. Per artifact B adds at most 12.9 % of R (a 12.4 KB artifact); over the whole corpus the median is 0.
+  At 5 the R-67 prototype writes a WL block that R-67 itself does not (five keeps today's text), so against R-67 as built
+  B and F each add about 900 bytes more at 5.
+- **The owner's "always", measured first** (LOW 1, `bothform_low1_out.txt`): B also at n = 1, 2 adds 1,598 to 1,643 bytes
+  at 71 artifacts (median artifact +11.1 %), and 833 code bytes at the D240 add. 2 cap witness
+  `(?:[aeiou0-9_][A-Z]){1356}\s` (`--window-search-width=4095`, a 2-compare walk), for a table no limit can read. **That
+  is why the row starts at 3: worse than the 4-5 form by 1,598 bytes at every 1- and 2-compare site, with no use.** From 3
+  up B costs 197 bytes more than F at 4 and 5, 1,598 at 3 and about 500 at 6 to 8, and buys every limit the rule can land
+  (3 to 6, for each compiler) as one number without a new form; F can land only gcc at 4 or 5. Rev 2 takes B.
+- **Near the caps (D240 add. 2):** the largest corpus artifact with a site in the row is 19,905 bytes (`[+.0-9]{32}`),
+  against limits of 1,000,000 bytes and 500,000 code bytes; no default-option pattern is near either. The cap witnesses
+  walk 2 compares, outside the row: B adds them nothing.
+- **Each compiler compiles only its arm, warning-clean:** a sample of 86 artifacts (every one with a site at 3 to 6, and
+  every 10th of the rest), B and F, at `-O2 -std=gnu11 -Wall -Wextra -Werror -c`: clean under gcc-16, Apple clang arm64 and
+  clang x86-64, 86 of 86 each.
+- **Clang's code is today's:** clang `-E -P` tokens of B equal R's at 86 of 86 (arm64 and x86-64). gcc's tokens equal R's at
+  the 54 sample artifacts whose site is outside 4-5, and differ at the 32 inside (the movers). At n = 6 to 8, R holds the
+  kit's OWN table text, so the equal gcc and clang token lists at the sampled 6-to-8 sites are this maker's control: the table, the table
+  walk and the gcc table arm made by text equal the kit's.
+- **R-67's frozen rule still judges R-67's own text** (`r67time_rule.md` at c36d60faf, "Arms": "O and N differ only by
+  R-67's commits (R-68's limits are not in N)"). This shape lands with R-68, after R-67, so it holds as long as R-67's
+  job builds N at R-67's own commit; if R-68 merged first, that rule's premise would break, and its `table` and `five`
+  nulls (rows whose text "should not move") would move at 6 to 8. The landing order is R-67, then R-68 (§0).
+
+### 3.4 The 4-5 form, for the record (R-D252b's example)
+
+Compares up to 3; at 4 and 5 a form of its own whose macro reads the table under gcc and writes the compares elsewhere;
+the table from 6. It is the 4-5 band of B without the `#else` table choice, and costs less (above), but its two values
+still sit in the kit's choice of WHICH sites get the form (4 and 5 are gcc's forecast), and a clang or gcc verdict
+outside 4-5 needs a new form. Not taken.
 
 ### 3.5 The two rows meet; each stays droppable (FLOOR-4)
 
-A window D-hors declines falls to B-walk; where that walk has 4 or 5 compares, R-67's WL covers it and the (b) mode would
-put the table in its gcc arm. Of the 84 rev 1 (a) rows, 20 had such a declined walk (E0 4, E2 3, E3 3, E4 4, E5 5, E6 1);
-of rev 2's population, @@CROSS@@ (the `w_walk` column of `r68_pop.tsv`). So:
-- **(a)'s arms are built with `--memfn=no-byte-table-low`** (H and W both): at a crossing row W is R-67's one loop over
-  compares on gcc, never (b)'s table, and the jump's verdict stands alone whatever (b)'s verdict or the owner's answer;
+A window D-hors declines falls to B-walk; where that walk has 3 to 8 compares, R-67's WL covers it and (b)'s shape would
+read the table there on gcc. Of the 84 rev 1 (a) rows, 20 had a declined walk at 4 or 5 compares; of rev 2's population,
+37 of 112 (E0 6, E1 6, E2 3, E3 8, E4 4, E5 5, E6 5; 30 of them among the first 12 of their band). So:
+- **(a)'s arms are built with `--memfn=no-byte-table-low`** (H and W both): W is R-67's text there, never (b)'s, and the
+  jump's verdict stands alone whatever (b)'s verdict or the owner's answer;
 - **the build before is R-67 LANDED** (not 129b49c1d: at 4 compares 129b49c1d has no WL). Each deny restores R-67's build
   byte for byte at the sites only its own row moves; at a crossing site only BOTH denies together do
   (`--memfn=no-skip-floor --memfn=no-byte-table-low` gives R-67's build at every site and setting).
+
+### 3.6 D252: compliance, point by point
+
+1. **No option, probe or environment read names a compiler.** Neither row reads one: (a) is one constant over site facts;
+   (b) picks its form from the site's facts (WL site, n). The compiler appears only in the emitted macro's preprocessor
+   lines, which the compiler reads, not the kit.
+2. **Sizes, stamps, listings and refusals read the WHOLE text, all arms.** The size caps measure the emitted bytes, both
+   arms and both stop tests included (B's 1,598 bytes count wherever they are written); no stamp or listing names an arm;
+   `--list-axes` lists the two denies as rows, not per compiler.
+3. **Matches are equal under every arm.** Both stop tests are the same set (the table is made from the compares' own
+   truth); U1's answer arms run each row on and denied under gcc and clang, and with each `#if` arm forced
+   (`-U__clang__` under clang, `-U__GNUC__` under gcc, R-67's forced-arm method).
+4. **The check of (1) and (2)** is R-67's (it lands with R-67, D252 (4)); R-68 reuses it and adds nothing to it but its
+   rows: no compiler's name in any table of the kit (R-D252b), the macro's compiler lines in the macro only.
 
 ## 4. [TABLE-FLOOR]: folded in, its byte-loop half
 
@@ -281,7 +357,7 @@ window_text.c's window test) are not moved by R-68 and stay [TABLE-FLOOR]'s rema
 | row (`memfn/src/options.def`) | holds | denied | class |
 |---|---|---|---|
 | `skip-floor` | D-hors's E_fail fact (§2.3) | D-hors as before the row: every dense window of two or more positions hops; with `byte-table-low` also denied, the artifact is R-67 landed's, byte for byte | caller-facing, DENY, scalar, any budget |
-| `byte-table-low` | the gcc arm's table below 6 compares (§3.3) | the floor is 6 for every compiler; with `skip-floor` also denied, the artifact is R-67 landed's, byte for byte (alone, at every site no window declines) | caller-facing, DENY, scalar, any budget |
+| `byte-table-low` | the shape of §3.3 (both stop tests and the count at 3 to 8 compares) | R-67's text: the compares to 5, the table from 6, for every compiler; with `skip-floor` also denied, the artifact is R-67 landed's, byte for byte (alone, at every site no window declines) | caller-facing, DENY, scalar, any budget |
 
 Both mechanisms can be slower on some text (the rule lists every slower cell), which is D195's case for a public deny.
 Names describe behaviour. Each is its change's OFF arm (D144 item 4); `test-axes` sweeps them through `--list-axes`
@@ -296,17 +372,19 @@ Names describe behaviour. Each is its change's OFF arm (D144 item 4); `test-axes
   3 corpus sites at 1.4); the `REACH table=fd row=D-hors` floors and every span witness whose site declines
   (`REACH_ONLY=1 bash tests/mech/run_sabotage_matrix.sh` re-aims); the identity sweep's memfn arms (two DIFFER pins);
   registry.md §6's memfn floor; R-67's `r67_census.py` (its clang token proof extends to the 4-5 compare sites);
-  **R-67's `walk-loop` shape form re-worded** (FLOOR-5): where the mode holds, the diff is the WT line, SIX lines of the
-  `#if` block (the table line first inside the gcc arm), and the use; the gcc arm's stop is `<H>st[*<H>p]`; "a WL use at a
-  five-compare walk is red" becomes "red unless the mode holds"; **S5995 re-aimed** to "the predicate admits five compares
-  under `--memfn=no-byte-table-low`" (S6009 keeps the opposite sense); size rungs where a (b) site grows.
+  **R-67's `walk-loop` shape form re-worded** (FLOOR-5): where the mode holds, the diff against `--memfn=no-byte-table-low`
+  is exactly the WN line, the WTAB block, the `#if <UP>_MF<k>_WTAB` choice of table-and-WV, and the WL block's table
+  arm (the stop `<H>st[*<H>p]`) in front of R-67's own arms; undoing it gives the deny's text byte for byte; "a WL use at
+  a five-compare walk is red" becomes "red unless the mode holds"; **S5995 re-aimed** to "the predicate admits five
+  compares under `--memfn=no-byte-table-low`"; size rungs where a (b) site grows (1,598 bytes at most, §3.3).
 - **Spec (D80), in the build's change:** tuning.md, a new section (the number after R-67's) "The window search skips only
   where the skip pays (the kit deny `--memfn=no-skip-floor`, no bit)": the measure (§2.1), the census, where it can be
-  slower, answer-identical, no stamp, no abi; tuning.md **§2.65¶1** "six compares or more; when compiled by gcc, from
-  `WF_WALK_TABLE_CMPS_GCC` up, in R-67's loop", ¶3 names the deny `--memfn=no-byte-table-low`, **¶4** ("Denied, ... the
+  slower, answer-identical, no stamp, no abi; tuning.md **§2.65¶1** "six compares or more; at three to eight, in R-67's
+  loop, the text holds both tests and the count, and the macro reads the table from four under gcc" (the numbers as
+  the verdict lands them), ¶3 names the deny `--memfn=no-byte-table-low`, **¶4** ("Denied, ... the
   build before the row") says what each deny alone and both together restore (§3.5); **options.def's `byte-table` caller
   line** ("where their test would take six compares or more"; printed by `--list-axes`) and the B-walk-table row doc gain
-  "or, under gcc's arm of R-67's loop, four or more" (FLOOR-7); registry.md §6, both rows and the `window-skip` row's
+  "or, at three to eight in R-67's loop, as the macro's own limit picks" (FLOOR-7); registry.md §6, both rows and the `window-skip` row's
   sentence (E_fail beside the mass); §2.43¶3c's list of scalar rows. No match_api.md or limits.md change.
 - **Sabotage, ids S6001-S6009 only** (each run once at the lane's sha; more than three go to one cloud `mechrows` run):
 
@@ -316,11 +394,11 @@ Names describe behaviour. Each is its change's OFF arm (D144 item 4); `test-axes
 | S6002 | the fact read as true always (the floor not read) | the shape check's (a): `\b(\w\w)\b` still renders `<H>sh` |
 | S6003 | E_fail summed with a second shift writer (window length + 1) | the census check: the fact equal to `esh.py`'s independent sum from the emitted table over the corpus D-hors sites |
 | S6004 | the `skip-floor` deny not read | the shape check: a deny that moves no artifact holding the decline |
-| S6005 | the gcc arm's table built one member short (the set's highest byte) | gcc answers: `tests/base/class_brackets.rxt` `[[.b\]]` (a 4-compare walk, stops 46, 91, 93, 98), its `m "b" 0 1` row |
-| S6006 | the arms swapped (the table under `#else`) | the shape check's `byte-table-low` form (the `#else` arm equal to R-67's text byte for byte), which runs under gcc in the matrix |
-| S6007 | the table defined outside the gcc arm | the shape check's placement clause (the `st[256]` line between `#if` and `#else`), a text check the matrix runs with GNU gcc (FLOOR-2: gcc is silent on the plant, so no compile can be the net) |
+| S6005 | the shape's table built one member short (the set's highest byte) | gcc answers: `tests/base/class_brackets.rxt` `[[.b\]]` (a 4-compare walk, stops 46, 91, 93, 98), its `m "b" 0 1` row |
+| S6006 | the two limits swapped (4 written under `#else`, 6 under gcc) | the clang census (clang's tokens move at 4-5) and the shape check's `byte-table-low` form (the `#else` limit is 6) |
+| S6007 | the table defined outside `#if <UP>_MF<k>_WTAB` | the shape check's placement clause (the `st[256]` line inside that `#if`), a text check the matrix runs with GNU gcc (FLOOR-2: gcc is silent on the plant, since gcc's arm reads the table at 4+, so no gcc compile can be the net) |
 | S6008 | the `byte-table-low` deny not read | the shape check |
-| S6009 | a five-compare site with the table kept out of WL (the exclusion not lifted) | the shape check's band clause |
+| S6009 | the row admits 2 compares (LOW 2) | the shape check's band clause (no `_WN` below 3) |
 
 ## 7. The standing questions (docs/design/CLAUDE.md)
 
@@ -329,9 +407,11 @@ Names describe behaviour. Each is its change's OFF arm (D144 item 4); `test-axes
    veto, four placements, 35 rounds, the null. Another CPU could move either value (a load latency is the hop's cost).
 2. **Independent control: RELEVANT.** (a): H is the new deny, W the existing `--memfn=no-window-skip`, both with the floor
    denied; U1's shape check proves W equals the row's own declined text at every site; the fact is checked against
-   `esh.py`'s independent sum from the emitted table and the emitted verify's own tests. (b): T below the provisional floor
-   is made by text, its maker checked equal to the kit's own table text at every row the kit writes the table (RULE-8:
-   the code round r429 also runs it at 3); band 6 is a null by construction.
+   `esh.py`'s independent sum from the emitted table and the emitted verify's own tests. (b): T at 3 to 5 is the U1 text itself
+   with the deciding compiler's limit number set to the band's count (one number in the macro's line, both tests already
+   written by the kit), so no maker builds the table there; only the C2 controls (outside the row) need the maker, checked
+   equal to the kit's own table text at every row the kit writes it (RULE-8: r429 also runs it at 3); `bothform.py`'s
+   made text equals the kit's at the 6-to-8 sites (§3.3); band 6 is a null by construction.
 3. **What moves when data is regenerated: RELEVANT for (a) only.** E_fail reads the byte-rate twice (the table's mean and
    the window's match mass), so a new default analysis, or a caller's `--analysis`, can move a site across the value. At
    1.4 the three shipped analyses move the same three corpus sites (§2.2); the flat NONE row keeps `\b(\w\w)\b` (1.78). The
@@ -340,8 +420,9 @@ Names describe behaviour. Each is its change's OFF arm (D144 item 4); `test-axes
 ## 8. The units
 
 - **U1 (kit, Mac; S to M): both rows, the job, the checks.** `SF_HORS_SHIFT`, `kit_shift_mean`, `fd_stop`'s table and
-  tested sets, the `HORS_ESH_MIN` row (1400); the (b) mode in R-67's WL writer with `WF_WALK_TABLE_CMPS_GCC` (4), the
-  5-compare band admitted where the mode holds; the two denies; the shape check forms `skip-floor` and `byte-table-low`
+  tested sets, the `HORS_ESH_MIN` row (1400); the (b) shape in R-67's WL writer (the row's facts 3 to 8, the template's two
+  limit numbers, gcc's PROVISIONAL 4, the other 6, labelled where the template writes them), the 5-compare sites admitted
+  where the mode holds; the two denies; the shape check forms `skip-floor` and `byte-table-low`
   and R-67's re-worded `walk-loop` form; the census (`tests/memfn/timing/r68_census.py`: movers of (a) by analysis, the (b)
   clang token proof); the job `tests/memfn/timing/r68_job.sh` + `r68_ana.py` carrying r68time_rule.md (shape only here);
   spec hunks; S6001-S6009. **Done when (Mac):** `make test` (CC=gcc-16) green; the census lists (a)'s movers (expected:
@@ -358,15 +439,20 @@ Names describe behaviour. Each is its change's OFF arm (D144 item 4); `test-axes
 ## 9. Open questions
 
 Settled since rev 1: `r68-one-landing` yes, `r68-w-unit` written compares, `r68-hop-split` none designed (R-1);
-`r68-floor-split` designed and timed as a pair, shipping the owner's (`table-by-compiler`), `r68-pop-r67` accepted (R-2).
+`r68-floor-split` designed and timed, shipping the owner's (`table-by-compiler`), `r68-pop-r67` accepted (R-2); the
+pair's SHAPE replaced by D252's one row with both tests (R-D252 to R-D252c, §3.3).
 Still open:
-1. `table-by-compiler` (the OWNER's, through main): may gcc and clang ship different floors? Recommend yes if the rule's
-   two (b) lines say so; until then (b) does not ship.
-2. `r68-hop-split`: if (a)'s lines differ by compiler, (a) does not land and comes back (§2.5); no default designed.
+1. `table-by-compiler` (the OWNER's, through main): may the macro ship two different limit numbers for gcc and the other
+   compilers? Recommend yes if the rule's two (b) lines say so (the shape already holds them as text); until then (b)
+   does not ship.
+2. R-D252c's "always outputs both": rev 2 starts the row at 3 compares, by the number in §3.3 (1,598 bytes at every 1- and
+   2-compare site, for a table no limit can read). Main's word on that cut.
+3. `r68-hop-split`: if (a)'s lines differ by compiler, (a) does not land and comes back (§2.5); no default designed.
 
 ## 10. Evidence (`docs/dev/lanes/r68rev2_evidence/`)
 
-`esh.py` (the reader: D-hors sites, their tests, E_rate and E_fail by analysis); `replay.py` + `val_pats.txt` +
+`bothform.py` + `bothform_out.txt` + `bothform.tsv` (limit (b)'s shape made by text, bytes, caps, compiles, tokens),
+`bothform_low1_out.txt` + `bothform_low1.tsv` (the same with the row from 1 compare); `esh.py` (the reader: D-hors sites, their tests, E_rate and E_fail by analysis); `replay.py` + `val_pats.txt` +
 `replay.tsv` (the emitted loop replayed on six texts, advance and verify reads a failing probe); `rev1_e0.txt` (rev 1's
 lowest band under the new measure); `make_pats.py` (the corpus list, COORD-2), `hors_census.py` + `hors_sites.tsv` +
 `hors_movers.txt` (every corpus D-hors site, movers by value and analysis); `earlier.py` (the census of every earlier

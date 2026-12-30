@@ -30,7 +30,7 @@ The candidate values, the bands and the cap were drawn with all of that in view.
   256-byte table than by its compares, on the loop each compiler runs (gcc: R-67's one loop; clang: today's)? Chosen
   from {3, 4, 5} per compiler, or 6 (today's, no move); PROVISIONAL gcc 4, clang 6.
 
-## Population (`r68rev2_evidence/r68_pop.tsv`, sha256 @@SHA@@)
+## Population (`r68rev2_evidence/r68_pop.tsv`, sha256 f41e87498f65d7127154e93dac7b9a9d532877b2183422b53b9d43ec1e661879)
 
 Written by `r68rev2_evidence/gen_pop.py` at 129b49c1d's source, all `--no-captures`, ordered by sha256 of the pattern
 inside each band.
@@ -55,14 +55,14 @@ inside each band.
   check fails if any source r428 named contributes nothing or if `[0-9a-f]{7}`, `[a-z]{6}`, `[0-9a-f]{8}`, `[a-z]{4}`,
   `\b(\w\w)\b`, `([^a-z ])` are not seen. A candidate equal to a seen string, or whose search text (the kit's file-scope
   tables and macro lines and the scan statement, prefix `rx`) equals the text of a seen pattern-like string, is dropped:
-  @@SEEN@@. The generator then CHECKS the frozen rows against fresh3.tsv and job 588's three tables by pattern: zero.
+  330,697 seen strings from 2,680 sources; 24,425 of them pattern-like, compiled, giving 7,960 search texts. The generator then CHECKS the frozen rows against fresh3.tsv and job 588's three tables by pattern: zero.
 - **At the dry run:** the job drops every row whose pattern OR SEARCH TEXT equals a bench pattern's on the box (RULE-9
   part 2), and every row of R-67's frozen list (none by construction, r68-pop-r67 accepted), and prints them; it never
   adds a row beyond the spares.
 - **The judged rows are read from the census, not assumed** (r424 MEASURE-5): before any timing the job compiles each
   row at the job's commit and keeps it only if (a) H's text holds `<H>sh[256]` and W's does not, or (b) at 3 to 5 C's walk
-  has the band's compares and T's walk reads `<H>st`, at 2 the same with the maker's T, at 6 C's and T's texts are
-  EQUAL (the null band, below); and, at 2 to 5 and for (a), the two arms' machine code differs in the leg. The census
+  has the band's compares and T's walk reads `<H>st`, at 2 the same with the maker's T, at 6 C's and T's machine code is
+  EQUAL in the leg (the null band, below); and, at 2 to 5 and for (a), the two arms' machine code differs in the leg. The census
   file lists every dropped row with its reason. **Floors:** 12 judged rows in every (a) band, 30 in every (b) band at 3
   to 5, 12 at C6, 20 at C2, per leg; under one, that leg is INCOMPLETE.
 
@@ -73,11 +73,14 @@ inside each band.
   new row's own declined text. **H2** H built again (the null). Both arms carry the floor's deny (FLOOR-4): at a row whose
   declined walk has 4 or 5 compares W is R-67's one loop over compares on gcc, never (b)'s table, so (a)'s verdict does
   not ride on (b)'s. Both denies together are R-67 landed's build.
-- (b) **C** compares: the U1 build with `--memfn=no-byte-table-low` (floor 6 everywhere, R-67's loop on gcc). **T** the
-  table: at 4 and 5 for gcc the U1 build's own text; at 2 and 3 for gcc, and at 2 to 5 for clang, T is made from C by the
-  job's maker, first checked equal to the kit's own table text on EVERY row where the kit writes the table (a maker
-  that differs on one row: the run is INCOMPLETE). **C2** C built again (the null). **At 6** C and T are the same text:
-  the band is timed as a null of nulls and judged by no mark (FLOOR-1). **At 5 on gcc** C is today's two-step loop (R-67
+- (b) **C** compares: the U1 build with `--memfn=no-byte-table-low` (R-67's text: the compares to 5, the table from 6,
+  every compiler). **T** the table: the U1 build's own text (hop_limits.md, section 3.3: both stop tests and the count at
+  3 to 8 compares, each compiler's limit a number in the macro's lines) with the DECIDING compiler's limit number set to
+  the band's count (one number, edited by the job; for gcc at 4 that is the text unedited); at 2 (outside the row) T is
+  made from C by the job's maker, first checked equal to the kit's own table text on EVERY row where the kit writes the
+  table (a maker that differs on one row: the run is INCOMPLETE). **C2** C built again (the null). **At 6** C and T pick
+  the same test on every compiler (their machine code is equal): the band is timed as a null of nulls and judged by no
+  mark (FLOOR-1). **At 5 on gcc** C is today's two-step loop (R-67
   admits five compares only with the table) and T is R-67's one loop with the table: band 5 judges the pair as the row
   ships it, not the table alone (RULE-4).
 - Four code placements a program (16-byte steps, loopwhy's), so a loss that follows placement is seen as one.
@@ -155,8 +158,9 @@ another route today; every cell over 1 + its null goes to main in `slower.tsv`, 
 - **(b), per compiler** (C6 is not a band here): bands 4 and 5 both pass: **LAND AT 4**; if 3 also passes on each half
   of its rows by sha256 (two halves, each judged alone): **LAND AT 3**. Else band 5 passes: **LAND AT 5**. Else **6** (no
   move: the row is not built for that compiler). `VERDICT b <compiler> LAND AT n | KEEP 6 | VOID <why>`.
-- **(b) and clang:** any clang line other than KEEP 6 goes to main and is not built by U1 (the `#else` arm would move;
-  FLOOR-6). gcc's line ships only on the owner's answer `table-by-compiler`.
+- **(b) and the two numbers:** a line moves only its own compiler's number in the macro (R-D252: no compiler in the
+  kit's tables). Any clang line other than KEEP 6 goes to main with its cells (clang's code would move; FLOOR-6); lines
+  that differ ship only on the owner's answer `table-by-compiler`.
 - **Vetoes, which can only say no (RULE-7):** the Mac (gcc-16, Apple clang; the same programs and marks) and **-O3 on
   the x86 box, both compilers**, each read by itself over the rows the verdict WOULD MOVE: for (a) the judged rows of the
   bands below v; for (b) the judged rows of the bands from n up to 5. A veto: mean `none` over 1.00, or any text's mean
