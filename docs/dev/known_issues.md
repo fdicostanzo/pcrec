@@ -17,6 +17,10 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K284 — OPEN (found by lane k283b, 2026-12-30, under AddressSanitizer; no plan row: a bug, D203) — MEMORY: the build trace reads a declined machine's released arrays
+
+`PCREC_DFA_BUILD_TRACE=1` (a developer's trace, in the shipped compiler) with `--engine=dfa` on `((a)|ab){0,3000}c`: heap-use-after-free, `build_trace` (src/opt/dfamemo.c) reads `d->org` after the decline gave the arena back. Without the sanitizer main refuses the pattern rightly with the trace on (run by main, rc 1, right text). No effect without the variable. K283's class: a declined build's `Dfa` still names released arrays. In work: lane k283b, R-1.
+
 ## K283 — OPEN (found by lane finisher, 2026-12-30; run by main; no plan row: a bug, D203) — MEMORY: the listing of who finishes reads freed memory when the group step is over its state limit
 
 `build/pcrec-harness --harness=finish-listing --engine=dfa --features all`, on main 011691780: `((a)|ab){0,3000}c` and `(a|b)*a(?:a|b){13}` crash the compiler (signal 11); `((a)|ab){0,4000}c` compiles (rc 0) where it must be refused. Without the listing all three are refused rightly ("the machine that finds them is over a limit (4096 states)"). Only the internal test build has the switch; no shipped option reaches it.
