@@ -58,3 +58,4 @@ The night linked each program once, so one placement stood for the pattern. A re
 ## STATE AT HANDOFF
 - OWED: none
 - Rulings file: empty. No product file moved, so no `make test`.
+- `scripts/lanecheck losswhy` cannot pass: `losswhy_deliver.txt`, the manager's file, has no `report:` line (rc 65). I did not edit it. It needs `report: docs/dev/lanes/losswhy_report.md; files: docs/dev/lanes/losswhy_evidence/`.
