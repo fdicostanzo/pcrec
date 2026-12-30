@@ -17,6 +17,15 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K284 — OPEN (found by lane k283b, 2026-12-30, under AddressSanitizer; no plan row: a bug, D203) — MEMORY: the build trace reads a declined machine's released arrays
+
+`PCREC_DFA_BUILD_TRACE=1` (a developer's trace, in the shipped compiler) with `--engine=dfa` on `((a)|ab){0,3000}c`: heap-use-after-free, `build_trace` (src/opt/dfamemo.c) reads `d->org` after the decline gave the arena back. Without the sanitizer main refuses the pattern rightly with the trace on (run by main, rc 1, right text). No effect without the variable. K283's class: a declined build's `Dfa` still names released arrays. In work: lane k283b, R-1.
+
+## K283 — OPEN (found by lane finisher, 2026-12-30; run by main; no plan row: a bug, D203) — MEMORY: the listing of who finishes reads freed memory when the group step is over its state limit
+
+`build/pcrec-harness --harness=finish-listing --engine=dfa --features all`, on main 011691780: `((a)|ab){0,3000}c` and `(a|b)*a(?:a|b){13}` crash the compiler (signal 11); `((a)|ab){0,4000}c` compiles (rc 0) where it must be refused. Without the listing all three are refused rightly ("the machine that finds them is over a limit (4096 states)"). Only the internal test build has the switch; no shipped option reaches it.
+CAUSE, not yet shown: the listing goes on past a decline whose machine is already given back. In work: lane k283.
+
 ## K282 — OPEN (review r422 F2, 2026-12-30; older than K278's fix; no plan row: a bug, D203) — FALSE REFUSAL in a narrow window: `-fno-req-handoff` compiles a pattern the default refuses for size
 **Repro**: `build/pcrec -p rx --features all --unroll=8 -i --no-captures --max-emit-bytes=9000000 --max-emit-code-bytes=693391 -o x.c --pattern '(?:(?:(?:.{2,}(?!\w)\p{Lu}{2,}(\1xx){1,3}){7}){7}){2}(?=ab)'`: refused at 694,256 bytes of code after its own `drop-handoff`; with `-fno-req-handoff` it compiles at 692,991. The window is about 1.3 KB, whatever the pattern's size. No wrong answer.
 **Cause**: the row `drop-handoff` drops less than the flag: it keeps the needed-run pre-check (its search function and `rx__gave_up`), and `-fno-req-handoff` has `RX_REQ_RUN "none"`. So limits.md 8.4 para 2b ("its retry is the caller's own `-fno-req-handoff` artifact") is false. Second shape, lowered limits only: a lookaround DFA that would fit without the handoff is declined before any handoff drop is asked, and that row is the VM's only.
@@ -43,7 +52,7 @@ RUN by main 2026-12-29 (1e38d3a86, `--features all -e utf8 --emit-main`, gcc -O2
 
 So it grows with the SQUARE of the text. (tieback counted 2,475 M against 3.5 M in 60,000 bytes for all matches, on another text.) Workaround: `-fno-prefilter`.
 CAUSE: K195's, by an everyday road. The exact machine is over the NFA limit, so the filter is built with its counts collapsed (`RX_VM_PREFILTER_LANG "count-collapsed"`: `{1,50}` becomes one or more). It then accepts where the pattern cannot match, reads to the end of the letters each time, and is asked again one position on. K195's general cures (counters) are closed after three versions; do not start a fourth here.
-MEASURED (lane k279, docs/dev/lanes/k279_report.md; instructions a byte): 23 of 7,668 patterns get such a filter; it makes 15 quadratic on a long run of the repeated set, and 5 of those also on text with many matches (find-all: each call reads far past its match). The same filter saves 3 to 23 times on texts without a match: `(?:\p{L}{1,80} ){2}\p{Lu}` costs 16 with and 273 without where nothing matches, 120,110 with and 127 without where much does. No compile-time fact separates patterns, since one pattern is both. WAITS FOR THE OWNER: question `loose-precheck`.
+MEASURED (lane k279, docs/dev/lanes/k279_report.md; instructions a byte): 23 of 7,668 patterns get such a filter; it makes 15 quadratic on a long run of the repeated set, and 5 of those also on text with many matches (find-all: each call reads far past its match). The same filter saves 3 to 23 times on texts without a match: `(?:\p{L}{1,80} ){2}\p{Lu}` costs 16 with and 273 without where nothing matches, 120,110 with and 127 without where much does. No compile-time fact separates patterns, since one pattern is both. Approved for an optimization cycle, study first (D250, plan row [LOOSE-PRECHECK]).
 
 ## K278 — FIXED 2026-12-30 (lane k278b, 794ef4192, merged 23adf6783; a size refusal goes through the sizes again with the prefilter given up; tests/codegen/run_fallback_table.sh, tune_refusals.py; S5960 to S5965, S5967, S5968; still open beside it: K282) (found by lane tieback, the tie work, 2026-12-29; run by main; no plan row: a bug, D203) — FALSE REFUSAL: a pattern is refused as too large although it compiles without its prefilter
 
