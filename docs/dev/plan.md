@@ -1269,6 +1269,14 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   (1) `a(?:\b|$)b`: an alternation whose every branch consumes nothing still cuts the run. (2) A long required run's handoff can displace a cheaper memchr scan; the fix is pricing the handoff against the scan it displaces, not a run-walk special case.
 
 ## Backlog
+- [STATE-ORDER] STATE:not-started — does the order of the written states (walker, VM) matter to gcc or the CPU?
+  filed: 2026-12-30 owner ("looks into whether the output order of the nodes of the walker code or the vm matters to gcc or the processor")
+  status (2026-12-30): filed; a study, no build
+  next: after unit C of [WALKER-RUNS] (the walker's text changes there): the same states in several orders, one variable changed; first ask gcc whether the object code moves at all, only then time what moved
+  refs: [WALKER-RUNS]; [EMIT-ALIGN] (where code starts, another question); [JUMP-TABLE]; docs/design/dfa_engine/one_writer_design.md sections 2 and 7 (lane/onewriter)
+  ORDERS to compare: the first jump first (the shared writer's today); the state's number; the likely path in one line, each state's likeliest successor behind it; rare states and failure at the end; a random order as control. For the VM: pattern order (today) against the same.
+  KNOWN: gcc lays blocks out itself, so an order in the C may vanish; one jump it placed otherwise cost 13 patterns 0.6 to 1.2 cycles a call (front2.txt); the same object code ran at 70 or 98 cycles by its place in memory. So: new placements each run, object code compared first, instructions and wrong guesses beside cycles.
+  UNKNOWN: large machines, where the order may decide what shares a cache line; whether `__builtin_expect` or `cold` labels do more than the order; gcc's own time on 500 states and more.
 - [VM-RUNG-TABLE] STATE:not-started — one rung table asked by the VM's price and its emitter
   filed: 2026-12-25 lane ceiling4 (review r363 C2)
   status (2026-12-25): "read from the rung that emits the test" is a comment, not a link: `vm_counter_tests_each` is called only by the price; the revdet, possessive and two frames arms write `.tested` by hand
