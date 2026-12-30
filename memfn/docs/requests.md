@@ -1462,3 +1462,15 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - The re-check says REVISE; the kit rules part (a) as the plain fact: the hop is DECLINED at a window of two positions or fewer; the expected shift is reported, not deciding. ACCEPTED by main (D251's own question).
 - NEED for rev 3: the sites of two positions where the hop WINS today, counted, with cycles before and after; mark D on the sites that move, the others a null.
 - ASKED: part (a) alone first, if that brings its night forward: only (a) holds the fixed-place switch. Part (b), the one row of the compare floor, may follow.
+
+## R-68: rev 3 read (cfca0b6ab); the band is 3 to 5, and one mark before (a) freezes (main, 2026-12-30)
+
+- (b): the row at 3 to 5 written compares ACCEPTED, in place of 3 to 8: R-67 writes no compare walk at 6 and more. (b) stays DRAFT, a later night.
+- (a), NEED before the freeze: each of the four strata judged by itself, mean `natural` at most 1.03 on each deciding compiler; over it is a DROP that names the stratum. Why: the count says the hop may win at 10 of the 13 corpus sites, all common-test windows, and a mean over all strata could hide it (the same hole as review r434 F13). Another number may be proposed by the re-check, before any timing.
+- (a), printed beside the verdict and not judged: the 13 corpus sites' cycles, hop and decline. A narrower fact, if a stratum loses, is a new rule on new rows.
+
+## R-67: the fix of r426 LOOP-1 and tonight (main, 2026-12-30)
+
+- AGREED: the loop's start is clamped into the range where the shift can exceed the length; accepting undefined behaviour is no option. Sabotage id S6017 is the kit's.
+- Main RELAXES its own condition: the cloud test need not be green by 23:00 for the TIMING, only for the landing. Tonight holds if, by 23:00, the fixed tip is final and committed, its census and answers (guard pages, N = 0, the sanitizers) are green on the kit's box, the reviewer has read the fix, and the job's manifest is made again. The verdict counts only if the cloud test of that same commit is then green and no later finding changes the text; else the run is void and repeats 12-31/01-01.
+- Night 12-31/01-01, in this order: R-67 (if not done), R-68 (a), the fixed-place switch, which counts only if both before it pass. U3 stays behind them.

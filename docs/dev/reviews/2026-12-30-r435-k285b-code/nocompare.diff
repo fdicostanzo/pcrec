@@ -1,0 +1,11 @@
+--- /var/tmp/pcrec-pcrec/scratch/crit-k285b-code/borrow.51db9423/src/core/compile.c	2026-12-30 14:34:31.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/crit-k285b-code/checks/pl/nocompare/compile.c	2026-12-30 15:03:26.697521368 -0500
+@@ -4884,7 +4884,7 @@
+                  * term explains it and leaves every other byte under guard.
+                  * Node count is compared UNADJUSTED, because no stamp can
+                  * move it — it is the quantity the ladder actually selects on. */
+-                if (st_nodes[i] != (size_t)cx.job->vm_emitted_nodes ||
++                if (0) if (st_nodes[i] != (size_t)cx.job->vm_emitted_nodes ||
+                     st_code[i] - st_whylen[i] != emit_code - wl ||
+                     st_total[i] - st_whylen[i] != emit_tot - wl)
+                     pcrec_ctx_fail(&cx, 0,
