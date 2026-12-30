@@ -30352,3 +30352,4 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 11:43 OWNER: table-by-compiler answered with a standing rule (D252): the kit's macros may differ by compiler, the output is one text for all, pcrec never knows one. K285 has a lane (sonnet).
 - 11:44 OWNER sharpened D252: no compiler in a decision table, the kit's included; the `#if` lives in a form's own macro. R-68's floor pair becomes a form by compares.
 - 11:46 OWNER suggests for R-68's floor: one row, always both tests in the text, the count and the compiler logic beside them; main leans to it, sent to the kit (table text 815 bytes).
+- 11:49 K285: lane DONE at 4fd68b4a4: the SHIPPED limits reached it (177 of 242 constructed cases near the output limit gave the internal error; now a size refusal); no compile moved over 9,633 patterns; critic r432 launched. OWNER observes that one file may hold a loop per processor too (D252).
