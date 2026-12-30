@@ -1,0 +1,7 @@
+wrap shape walk-loop byte: compiled=6803 movers=214 floor=0 (every 1)
+wrap shape walk-loop utf8: compiled=6877 movers=104 floor=0 (every 1)
+wrap shape witnesses: 16 cells (4 witnesses x 4 targets)
+FAIL: [wrap-shape-byte] no floor pinned for walk-loop (measured: 214)
+FAIL: [wrap-shape-utf8] no floor pinned for walk-loop (measured: 104)
+checks passed: 18
+checks failed: 2

@@ -410,7 +410,7 @@ pcrec --pattern-esc -o out.c --pattern '"a\tb\x41"'   # compiles a<TAB>bA
 <a id="s2-4"></a>
 ### 2.4 `--list-axes`
 
-<a id="s2-4-p1"></a>[2.4¶1] The optimization-axis registry: one row per (axis, candidate) in the emitter's preference order, with the candidate's stamp macro and value, its deny/force bit and CLI spelling, and a description (`registry.md` §6). The stream has two tables: pcrec's axis table, the leading anonymous table, and after it `#section memfn`, the option registry of the search-code kit, one row per option reachable as `--memfn=no-NAME`, then `#section part-layout` (the part-layout controls' vocabulary) and `#section part-layout-table` (their declared tables), `registry.md` §6¶10-¶11. A consumer selects the table it reads (`table_contract.md` §4¶6).
+<a id="s2-4-p1"></a>[2.4¶1] The optimization-axis registry: one row per (axis, candidate) in the emitter's preference order, with the candidate's stamp macro and value, its deny/force bit and CLI spelling, and a description (`registry.md` §6). The stream has two tables: pcrec's axis table, the leading anonymous table, and after it `#section memfn`, the option registry of the search-code kit, one row per option reachable as `--memfn=no-NAME`, then `#section part-layout` (the part-layout controls' vocabulary) and `#section part-layout-table` (their declared tables), `registry.md` §6¶10-¶11. A consumer selects the table it reads (`table_contract.md` §4¶6). No description of a kit row names a compiler, in the `memfn` section or in the kit's rows pcrec's own table prints (the run-compare rows, `run-overlap`'s): what a row's form does is said of "a compiler" (D252; `tuning.md` §2.66¶2).
 
 <a id="s2-5"></a>
 ### 2.5 `--list-definitions`

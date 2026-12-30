@@ -1,0 +1,22 @@
+[emit_sweep] === REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/r67u1/pcrec.prer9 vs bin:/Users/claude/pcrec/worktrees/r67design/build/pcrec ===
+[emit_sweep] === real: stream 1 (.c default engine) ===
+[emit_sweep] === real: stream 2 (.c --engine=vm) ===
+
+===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+-- stream: c-default --
+  population=9636 both_ok(reach)=8955 both_refuse=681 movers=0 asymmetric=0
+-- stream: c-vm --
+  population=9636 both_ok(reach)=8955 both_refuse=681 movers=0 asymmetric=0
+self-check reach: c-default=8955 c-vm=8955 composition producing=0 artifacts=0
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+
+===== REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/r67u1/pcrec.prer9  vs  bin:/Users/claude/pcrec/worktrees/r67design/build/pcrec =====
+-- stream: c-default --
+  population=9636 both_ok(reach)=8955 both_refuse=681 movers=0 asymmetric=0
+-- stream: c-vm --
+  population=9636 both_ok(reach)=8955 both_refuse=681 movers=0 asymmetric=0
+
+population: argv=9636 composition_files=535 composition_producing=0 composition_artifacts=0
+elapsed: 110.5s
+emit_sweep: DONE rc=0
+RC 0

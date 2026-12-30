@@ -1,0 +1,5 @@
+wrap shape walk-vector byte: compiled=6803 movers=416 floor=411 (every 1)
+wrap shape walk-vector utf8: compiled=6877 movers=127 floor=122 (every 1)
+wrap shape witnesses: 16 cells (4 witnesses x 4 targets)
+checks passed: 18
+checks failed: 0
