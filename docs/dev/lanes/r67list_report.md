@@ -9,7 +9,7 @@ Lane r67list (sonnet), 2026-12-30. Nothing was timed or counted (no cycles, no i
   middling 71, common 44. All made; no corpus pattern survived the exclusions.
 - **Rule:** `r67time_rule.md`, frozen. Verdict program `r67list_evidence/verdict3.py` (selftest 9 of 9).
 - sha256 `fresh3.tsv`: `55bfaab902cab0f95e6ba2d3843081f02abbe6f44b2234ef417f168ce2228a67`
-- sha256 `r67time_rule.md`: `5e1b382ed57fb7fa1699f544cd8c6e831720832182e907597c75a2d82ec3c15c`
+- sha256 `r67time_rule.md`: `0b73a8aa616d0c497fbc67a641cb47ef8b1d01ba4ee8a6a418ccb87f2d652673`
 - sha256 `verdict3.py`: `ec33ebdc533aa55024f4188a32a3a674edff71c7777a3ece9ea939c53e762e9a`
 
 ## How the list was made (`fresh3.py list`)
@@ -29,11 +29,9 @@ against the loop texts of the .c files already timed; zero stop sets seen before
 The catch-all's loop texts are rebuilt only for declared patterns (pattern columns, `pattern` lines, python literals: 63,611
 strings); the other strings (1.6 million in all) are compared as patterns only.
 
-## One departure from the brief (main to rule; asked by message, no reply when written)
-The brief says dense matches and one match behind 4 KB are regimes the old rule lacked, to be reported and not judged.
-loopwhy's part 2 did count both: `verdict.py` judges `dense` and `late` among its made texts. Dropping them would loosen the
-frozen marks, so the rule keeps them judged, word for word, and prints their means. If main wants them report-only, the change
-is one tuple in `verdict3.py` and one section of the rule, and must be made before any time is read.
+## `dense` and `late` stay judged (main's ruling, 2026-12-30)
+The brief had them report-only; loopwhy's part 2 already counted both (`verdict.py`'s made texts). Main agreed: every loopwhy
+text stays judged, word for word. The rule says so; `verdict3.py` needed no change.
 
 ## Night estimate
 loopwhy's job ran 16,896 programs (264 patterns x 4 arms x 16 rounds) in about 16 minutes: 57 ms a program. Here 190 x 3 x 16 =

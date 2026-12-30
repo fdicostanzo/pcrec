@@ -62,9 +62,8 @@ Natural = `prose log source records`; made = `none late dense near freq`; `short
 All marks hold, or the stratum FAILS. No exception is picked from the run.
 
 ## Reported, never judged
-The two regimes asked to be read beside the verdict, dense matches (`dense`) and one match behind 4 KB (`late`), have their own
-means in the per-text line. **They are ALSO cells of marks 1 and 3, because loopwhy's rule counted them** (see the report's
-"One departure"). Also reported: the `five` stratum, short calls, undecided cells.
+**Main ruled (2026-12-30, before any time was read): every loopwhy text stays judged, `dense` and `late` included; none is report-only.**
+Reported beside the verdict: the `five` stratum, short calls, undecided cells.
 
 **Every cell over 1.10** is listed with its cycles for 4 KB before (O) and after (N), O2's figure, the range of the O and O2
 placements, and `UNDECIDED` where it applies; each stratum also prints its mean cycles for 4 KB per text, O, N, O2. A loss goes to
