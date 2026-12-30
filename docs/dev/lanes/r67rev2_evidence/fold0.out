@@ -1,0 +1,8 @@
+# R67_GATE=0 population (the loop at every compare walk, the chain spelling): python3 -I fold2.py pop0 fold0 <every 3-5 compare row>
+variant '' rows 182
+g2: R flagged 9 ['c0011', 'c0017', 'c0032', 'c0180', 'c0234', 'c0254', 'c0368', 'n0569', 'n0590'] | today flagged 2 | no loop found/no build 0
+   by (cmps, class, flagged): {(3, 'bt', False): 40, (3, 'bt', True): 3, (3, 'cov', False): 35, (4, 'bt', False): 43, (4, 'bt', True): 5, (4, 'cov', False): 23, (5, 'five', False): 32, (5, 'five', True): 1}
+g3: R flagged 10 ['c0011', 'c0017', 'c0032', 'c0180', 'c0234', 'c0254', 'c0368', 'n0569', 'n0589', 'n0590'] | today flagged 1 | no loop found/no build 0
+   by (cmps, class, flagged): {(3, 'bt', False): 40, (3, 'bt', True): 3, (3, 'cov', False): 35, (4, 'bt', False): 43, (4, 'bt', True): 5, (4, 'cov', False): 23, (5, 'five', False): 31, (5, 'five', True): 2}
+x2: R flagged 15 ['c0011', 'c0017', 'c0032', 'c0078', 'c0180', 'c0184', 'c0185', 'c0188', 'c0189', 'c0198', 'c0199', 'c0234', 'c0254', 'c0368', 'n0569'] | today flagged 7 | no loop found/no build 0
+   by (cmps, class, flagged): {(3, 'bt', False): 37, (3, 'bt', True): 6, (3, 'cov', False): 35, (4, 'bt', False): 43, (4, 'bt', True): 5, (4, 'cov', False): 23, (5, 'five', False): 29, (5, 'five', True): 4}

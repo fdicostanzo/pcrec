@@ -1,0 +1,8 @@
+rows 606 ok 606 refused 0
+with a walk macro 605 rewritten (hold _WL) 365
+skips {'table': 207}
+sites by kind/why {('walk', 'cov'): 274, ('table', '-'): 207, ('walk', 'bt'): 91, ('walk', 'five'): 33}
+compare sites by band {(2, 'cov'): 186, (4, 'bt'): 48, (1, 'cov'): 30, (4, 'cov'): 23, (3, 'cov'): 35, (3, 'bt'): 43, (5, 'five'): 33}
+d {0: 356, 2: 2, 1: 7} w {0: 280, 1: 17, 9: 36, 2: 24, 3: 4, 7: 4}
+guard sites (the test reads C itself, U1b class): distinct 14 left 10 right 7 both 3 ['c0004', 'c0040', 'c0069', 'c0070', 'c0124', 'c0127', 'c80436', 'c80439', 'c80466', 'c80468', 'c80469', 'c80490', 'n0530', 'n0531']
+bytes added: median 655 min 614 max 724 n 365
