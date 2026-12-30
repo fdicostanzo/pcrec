@@ -112,8 +112,11 @@ def guard(t):
     for i, (p, opt) in enumerate((p, o) for p in ('(?m)^(.*),(.*)$', '(.+),(.+)', '(?:^|,)(.*)$') for o in ('', '-futf-check')):
         d = os.path.join(t.work, 'g%d' % i)
         os.makedirs(d, exist_ok=True)
-        F.subprocess.run([t.pcrec, '-p', 'rx', '--features', 'all', '--engine=dfa', '-e', 'utf8', *([opt] if opt else []), '-o', d + '/rx.c',
-                          '--pattern', p], check=True, timeout=t.t_cc)
+        r = F.subprocess.run([t.pcrec, '-p', 'rx', '--features', 'all', '--engine=dfa', '-e', 'utf8', *([opt] if opt else []), '-o', d + '/rx.c',
+                              '--pattern', p], capture_output=True, text=True, timeout=t.t_cc)
+        if r.returncode:
+            F.bad('guard: %s %s is refused: %s' % (p, opt, r.stderr.strip()[:300]))
+            continue
         with open(d + '/rx.c', 'rb') as f:
             forms.add(bool(re.search(SHAPES['match-alone'], f.read())))
         r = F.subprocess.run(t.cc + t.cflags + ['-DART="%s/rx.c"' % d, '-o', d + '/drv', os.path.join(F.HERE, 'moving_guard.c')],
