@@ -2,7 +2,7 @@
 
 **Status: design, revised after r427 (lane finisher2, 2026-12-30), no build go.** Unit R of [STATE-CODE]. Architecture: `docs/design/state_code_arch.md` (ACCEPTED, r419); its site numbers (S11 ..) are used here. Tree: af1d06e55. Evidence: `docs/dev/lanes/finisher_evidence/`, and `finisher2_evidence/` for the corrected shape (`trial2.diff`). F1 to F16 are the review's findings (`docs/dev/reviews/2026-12-30-r427-finisher-design.md`).
 
-**In short.** Six writes in two files become one table of ten rows, asked twice in selection (for match-here, then for the search) and once more when the machines are built. The refusals are rows. A split that turns out too large strikes its row and the compile asks again. A throwaway copy with this table emitted the same bytes and the same messages as today for every pattern tried (section 8).
+**In short.** Six writes in two files become one table of ten rows, asked twice in selection (for match-here, then for the search) and once more when the machines are built. The refusals are rows. A split that turns out too large strikes its row and the compile asks again. A throwaway copy with this table emitted today's bytes and messages for every pattern tried (section 8).
 
 ## 1. Goals, in order
 
@@ -85,10 +85,10 @@ One function, `finisher_set(fit, entry, row)`, writes `fit.by[entry]` and `fit.c
 In the driver the settle stands where NEVER-MATCH stands today, and so before `pcrec_mark_finish_attach` (compile.c:4713), which no longer tests for "no match" itself.
 
 - **The split is decided in selection, whole.** Every input of its language exists in selection, so the table `pflw_rows[]` is asked there, once, and the driver reads the row.
-- **The retry after an empty match** has no answer of its own: `iter_retry_rows[]` reads match-here's. That stays.
+- **The retry after an empty match** reads match-here's answer (`iter_retry_rows[]`), as today.
 - **A compound's parts** are compiles of their own; each walks the table with its own `--engine`. The outer pattern's row is asked before the compound is chosen, and admission row A1 reads it.
 - **An earlier attempt's "no"** arrives in two ways, both facts of the run: a struck row (`Ctx.finisher_struck`, one bit a row, in place of `split_denied`), or `dfa_disabled`, which stays the `dfa_overflow` row of `analyses[]` because it also supplies the text of `RX_ENGINE_WHY`. Each run starts with nothing struck, as today (S5987).
-- **The split's switch** is a condition of row 8, read there and nowhere else.
+- **The split's switch** is read by row 8 and nowhere else.
 
 ## 4. How the texts stay (S11, S12)
 
@@ -161,7 +161,7 @@ Lines added and deleted in the trial, which has few comments: A 19 and 62, B 41 
 
 - **Trace** (`-DPCREC_CAND_TRACE`): one record an ask, before a refusing row refuses: `CANDTRACE finisher match vm`, `.. search split`, `.. built empty`. It adds records, so a `--trace` comparison across this landing declares them (`--trace-declared`).
 - **For a caller, nothing new.** `RX_ENGINE`, `RX_VM_SEARCH`, `RX_ENGINE_WHY` and `RX_ENGINE_SEL` already tell the answer.
-- **`--list-axes` does not change:** `engine-route` lists the stamp's values, `vm-free-search` its two; the second's text states row 8 in prose (axes_dump.c:975) and gets a comment naming the row. Listing the table itself would change output: a line for [IFACE-PUSH].
+- **`--list-axes` does not change:** `engine-route` lists the stamp's values, `vm-free-search` its two; the second's text states row 8 in prose (axes_dump.c:975) and gets a comment naming the row.
 
 **Worked examples** (all RUN, today's compiler for the result, the trial's trace for the row; `examples.txt`). M / S, or one name when both agree:
 
