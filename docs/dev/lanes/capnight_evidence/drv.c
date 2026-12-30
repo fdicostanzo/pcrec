@@ -102,7 +102,7 @@ static long check(const char *t, char kind, const unsigned char *s, size_t n, in
     if (strchr("eclr", kind)) for (size_t p = 0; p <= n; m++) {
         w = ask(s, n, p, 0); for (int a = 0; a < NA; a++) same(a, t, "search", p, w, A[a].s(s, n, p, o), o);
         if (!w) break;
-        p = ov[1] > ov[0] ? ov[1] : ov[0] + 1;
+        p = ov[1] > ov[0] ? ov[1] : after(s, n, ov[0]);
     }
     /* _next: after an empty match, a match here that is not empty, else one character on */
     if (kind == 'n' || kind == 'b') {
