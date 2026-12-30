@@ -251,3 +251,4 @@ The test-codegen red set (`make: *** [test-codegen] Error 1`) is r67u1's reporte
 - The scratch worktrees under /var/tmp/pcrec-claude/scratch/r67loop1/ (plant, fefe, base, tipc and job/wt) are
   registered git worktrees. I left them for the manager's `scripts/wtprune`; nothing was removed by hand.
 - No background runs are left.
+- OWED: none of the brief's items is left undone. The OWED section lists confirmations that need the Linux box, the cloud and main.
