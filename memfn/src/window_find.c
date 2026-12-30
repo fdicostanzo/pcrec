@@ -204,7 +204,14 @@ int wf_fn_call(wf_rc *rc, kb *b)
  * B-walk-table's over its table), its own trailing space kept. Expanded,
  * the statement is the inline loop's token for token, so its machine code
  * is the loop's (§0.4). Never #undef'ed by the kit (§0.1); no level is
- * written at U2' (the function pair is U3's, under a vector level, §0.5). */
+ * written at U2' (the function pair is U3's, under a vector level, §0.5).
+ * THE PHASE MOVE (r415 F7): the find writer runs HERE, at DEFINE, on
+ * wf_find_define's own rc, and the use (wf_fn_call) runs no writer, so a
+ * writer's rc side effects (`rc->used |= PARAM_S`: wf_b_walk_table,
+ * wf_member_of) never reach the statement's rc. Identity holds only because
+ * E-find's open passes `s = 1` unconditionally (wf_find_expr); a change that
+ * opens on `rc->used & PARAM_S` (the floor's idiom) must first carry those
+ * effects to the use. */
 int wf_fn_define(mf_art *art, wf_rc *rc, mf_sink *out)
 {
     kb t;
@@ -379,7 +386,9 @@ int b_fn_define(mf_art *art, uint32_t handle, const mf_hooks *h, const wf_rc *rc
  * (B-walk-table's stop table), the function slot's (walk-fn: the walk
  * macro, whose body may read that table), the stream row's (S-shift: D-hors's
  * shift table) and the file-scope text of each stored
- * stretch whose span form row has one (its `define` column: V's). */
+ * stretch whose span form row has one (its `define` column: V's). The rc
+ * here is this define's own: the walk macro's find text is rendered on it,
+ * and none of its effects reach the use's rc (wf_fn_define, r415 F7). */
 static int wf_find_define(mf_art *art, uint32_t handle, const mf_hooks *h, mf_sink *out)
 {
     site_rec *r = &art->sites[handle - 1];

@@ -4305,6 +4305,43 @@ if ! printf '%s\n' "$rq_out" | grep -q '^reqcube_check: '; then
     bad "[OPT-LITSCAN S4 C3] reqcube_check.py did not run to completion: $(printf '%s' "$rq_out" | tail -3 | tr '\n' ' ')"
 fi
 
+# =========================================================================
+# [walk-cap-edge] THE WALK MACRO's SIZE-CAP EDGE, both arms' stamps pinned
+# (review r415 F14, main's ruling (a): the cap counts the bytes actually
+# emitted, limits.md §8.1, so the macro's text can move a pattern near a cap
+# onto rung 4b; tuning.md §2.43¶3c, limits.md §8.4¶4a). At the shipped caps,
+# with the NON-default --window-search-width=4095, this pattern ships the
+# size-cap VM by default (the macro's bytes put the DFA over the code cap)
+# and the DFA under --memfn=no-walk-vector; under --size-cap=refuse the
+# default is refused and the deny compiles. A red here means the edge moved
+# (the macro's text, a cap or the DFA's size changed): re-aim the count with
+# the reason, never drop the pin. Compiles in well under a second.
+wce_pat='(?:[aeiou0-9_][A-Z]){1357}\s'
+wce_st() { grep -E '^#define RX_(ENGINE|ENGINE_SEL|VM_PREFILTER) ' "$1" | tr '\n' ';'; }
+wce_bad=""
+mkdir -p "$WORKDIR/wce_n" "$WORKDIR/wce_o"
+if ! "$TIMEOUT_BIN" 60 "$PCREC" -p rx --window-search-width=4095 -o "$WORKDIR/wce_n/a.c" --pattern "$wce_pat" 2>/dev/null; then
+    wce_bad="$wce_bad the default did not compile;"
+elif [ "$(wce_st "$WORKDIR/wce_n/a.c")" != '#define RX_ENGINE "vm";#define RX_ENGINE_SEL "size-cap-retry";#define RX_VM_PREFILTER "none";' ]; then
+    wce_bad="$wce_bad the default is not the size-cap VM ($(wce_st "$WORKDIR/wce_n/a.c"));"
+fi
+if ! "$TIMEOUT_BIN" 60 "$PCREC" -p rx --window-search-width=4095 --memfn=no-walk-vector -o "$WORKDIR/wce_o/a.c" --pattern "$wce_pat" 2>/dev/null; then
+    wce_bad="$wce_bad the deny did not compile;"
+elif [ "$(wce_st "$WORKDIR/wce_o/a.c")" != '#define RX_ENGINE "dfa";#define RX_ENGINE_SEL "selected";' ]; then
+    wce_bad="$wce_bad the deny is not the selected DFA ($(wce_st "$WORKDIR/wce_o/a.c"));"
+fi
+if "$TIMEOUT_BIN" 60 "$PCREC" -p rx --window-search-width=4095 --size-cap=refuse -o "$WORKDIR/wce_n/r.c" --pattern "$wce_pat" 2>/dev/null; then
+    wce_bad="$wce_bad --size-cap=refuse compiled the default;"
+fi
+if ! "$TIMEOUT_BIN" 60 "$PCREC" -p rx --window-search-width=4095 --size-cap=refuse --memfn=no-walk-vector -o "$WORKDIR/wce_o/r.c" --pattern "$wce_pat" 2>/dev/null; then
+    wce_bad="$wce_bad --size-cap=refuse refused the deny;"
+fi
+if [ -n "$wce_bad" ]; then
+    bad "[walk-cap-edge]$wce_bad"
+else
+    ok "[walk-cap-edge] at the shipped caps the walk macro moves $wce_pat (width 4095) to rung 4b (vm, size-cap-retry, no prefilter); the deny keeps the DFA; --size-cap=refuse refuses the default and compiles the deny"
+fi
+
 echo
 echo "== Summary =="
 echo "checks passed: $pass"

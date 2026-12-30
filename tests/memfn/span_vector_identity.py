@@ -136,9 +136,9 @@ def deny_flags(with_form):
 # 20 utf8 are eligible at the default width 32, 31 at --window-search-width=4095),
 # measured on U2 at every layer (r75 checks lens: 28/20 and 31, off and v3;
 # x86-64 31). c-vm emits no V call. A tighter number is a re-pin with its reason.
-# The walk function's floors (walk-vector, R-64 U2) are its E-find WALK sites
-# over the corpus, MEASURED by lane r64u2's movers census (its report); c-vm
-# renders no window search.
+# The walk macro's floors (walk-vector, R-64 U2') are its E-find WALK sites
+# over the corpus, MEASURED by lane r64u2p (below); c-vm renders no window
+# search.
 FLOORS_BY_FORM = {
     "span-vector": {("c-default", "byte"): 28, ("c-default", "utf8"): 20,
                     ("c-vm", "byte"): 0, ("c-vm", "utf8"): 0, ("seed4095", "byte"): 31},
@@ -336,10 +336,11 @@ def main():
                     # span-vector's floors are unscaled: span_seed.rxt is
                     # always unioned in, so they hold at any --every. The
                     # walk form's population is the corpus sample alone, so
-                    # its floor scales by wrap_shape_check.py's rule, half of
-                    # 1/K (r411 CHECKERS-3)
+                    # under --every K > 1 it has NO floor, wrap_shape_check.py's
+                    # and memfn_arm.py's rule (a scaled floor red a clean tree
+                    # at K = 100, r415 F5)
                     if args.form == "walk-vector" and args.every > 1:
-                        fl = -(-fl // (2 * args.every))
+                        fl = 0
                     ok, d, m, _ = run_cell(es, args, abis, f"{ly}_{en}", pats, st, ef + lf,
                                            fl, levels.get(ly))
                     total += ok

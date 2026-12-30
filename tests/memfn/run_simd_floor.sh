@@ -5,7 +5,7 @@
 # Builds the levels dumper (tests/memfn/simd_levels.c, linked against
 # build/libpcrec.a) and runs simd_floor_check.py over the whole corpus and
 # the named batch-1 witnesses (its docstring says what each leg checks
-# against), then the walk function's wrap shape check (wrap_shape_check.py,
+# against), then the walk macro's wrap shape check (wrap_shape_check.py,
 # R-64 U2). Mech arm `simdfloor` (S716-S730).
 #
 # Usage: bash tests/memfn/run_simd_floor.sh [TREE] [--every N]
@@ -49,7 +49,7 @@ TMPDIR="$WORK" "$TIMEOUT_BIN" 2400 python3 "$TREE/tests/memfn/simd_floor_check.p
     > "$WORK/c18.log" 2>&1
 rc=$?
 # R-64 U2 (walk_vector.md §6): the wrap identity check's same-binary arm at
-# make tier, beside C18: the walk function's default-vs-deny diff in its
+# make tier, beside C18: the walk macro's default-vs-deny diff in its
 # declared shape over the corpus and its witnesses at every target row
 TMPDIR="$WORK" "$TIMEOUT_BIN" 1800 python3 "$TREE/tests/memfn/wrap_shape_check.py" --pcrec "$PCREC" \
     --root "$TREE" --every "$EVERY" --jobs "${SIMD_FLOOR_JOBS:-4}" > "$WORK/wrap.log" 2>&1 || rc=1

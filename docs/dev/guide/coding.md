@@ -259,7 +259,10 @@ not a value. They stay `pcrec_sb_printf`, and four sabotage rows sit on them.
 **The uppercased prefix is ONE derivation**: `pcrec_sb_upper(Arena *, const char *)`.
 `GenNames.upper` and `Vm.up` are both `const char *` pointing at its one arena
 result; neither is storage any more. Do not re-derive an uppercase at a call
-site and do not add a third field.
+site and do not add a third field. The rule is pcrec's (`src/`): the memfn kit
+links nothing from `src/`, so it has ONE derivation of its own, `mf_art.up`
+(`mf_art_begin`, `memfn/src/compose.c`), the same `toupper` over pcrec's prefix,
+and the same rule holds inside the kit (review r415 F17).
 
 **2.7 The VM body is written only by records (D182).** To add VM emission, BUILD A
 RECORD, never write the body: call a `pcrec_vm_b_*` builder (`src/gen/vm_stmt.h`) from

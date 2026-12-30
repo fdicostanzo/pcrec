@@ -31,7 +31,14 @@ mechanisms rule, never a second copy):
       (cuts each define line, puts each body T back in place of its use)
       and requires the deny's artifact exactly: one use per site, one define
       per use, and any other byte (a stamp line, an extra character, a use
-      not of the literal shape) fails.
+      not of the literal shape) fails. UNWITNESSED (r415 F3): the multi-site
+      clauses (two uses of one name, `len(set(calls)) != len(calls)`; a
+      stem's handle untied from its name's) have no artifact to reach them:
+      every probed artifact (606 population rows, 52 identity artifacts, 31
+      compound and alternation probes) holds at most one walk, at handle 1.
+      Name uniqueness and the +97 two-digit figure rest on the design's
+      closed form. PLAN: a crafted two-site in-script control, at the first
+      artifact with two walk sites or at U3.
 
 THE MAKE-TIER ARM (this file's main, run by tests/memfn/run_simd_floor.sh
 beside C18, `make test-memfn-simdfloor`): over every distinct corpus pattern
@@ -121,7 +128,7 @@ class Level:
     def __init__(self, family, stamp, vw):
         sh = BLOCK[family]
         if int(vw) != sh["vw"]:
-            sys.exit(f"span_vector_identity: level {stamp} (family {family}): the dumper's vw {vw} is not "
+            sys.exit(f"wrap_shape_check: level {stamp} (family {family}): the dumper's vw {vw} is not "
                      f"BLOCK's literal {sh['vw']} (r224 CHECK-4)")
         self.family, self.stamp, self.vw = family, stamp, int(vw)
         self.include = sh["include"]
@@ -291,8 +298,10 @@ def v_shape(deny, dflt, level=None):
 # uppercased (checked per match, wv_stem_ok); the parameters and the
 # arguments are spelled as the site's three names, LITERALLY (choice (i)).
 # its use in the statement: `<UP>_MF<h>_WV(<H>s, <H>n, <H>c) ` (never the
-# define line's own head, which reads the same: the lookbehind)
-WVCALL = re.compile(rb"(?<!#define )((\w+)_MF(\d+)_WV)\(((\w+)_mf\3_)s, \4n, \4c\) ")
+# define line's own head, which reads the same: the lookbehind keeps out a
+# match at the name's first byte, and `\b` one that starts INSIDE the name,
+# `X_MF1_WV(` within `#define RX_MF1_WV(`, which calls_in counted, r415 F4)
+WVCALL = re.compile(rb"(?<!#define )\b((\w+)_MF(\d+)_WV)\(((\w+)_mf\3_)s, \4n, \4c\) ")
 # the inserted define line, whole: T is everything after the head, to the
 # newline, and holds no `#` and no newline
 WV_DEF = re.compile(rb"^#define ((\w+)_MF(\d+)_WV)\(((\w+)_mf\3_)s, \4n, \4c\) ([^\n#]*)\n", re.M)
@@ -354,8 +363,10 @@ def calls_in(form, text):
 
 # ---- THE MAKE-TIER ARM (walk-vector) ---------------------------------------
 # THE FLOORS, per encoding at the default layer over the whole corpus
-# (--every 1, AT the measure; at --every K half of 1/K of it, a sample's own
-# margin): MEASURED by lane r64u2p on its tip build (gcc-16, the walk macro;
+# (--every 1, AT the measure; under --every K > 1 NO floor, memfn_arm.py's
+# rule: a 1/K sample of 122 utf8 movers can hold 0 at K = 100, so a scaled
+# floor reds a clean tree (r415 F5); the WITNESSES, run at any K, carry the
+# reach then): MEASURED by lane r64u2p on its tip build (gcc-16, the walk macro;
 # base 1c85db268's corpus, 6739 byte / 6813 utf8 compiled patterns: 411 / 122
 # movers, every one in the declared shape; the same counts as
 # tests/axes/memfn_arm.py's walk-vector DIFFER cells and emit_sweep's
@@ -437,8 +448,9 @@ def main():
                 for pr in probs:
                     fails.append(f"[wrap-shape-{en}] {pat!r}: {pr}")
         fl = FLOORS[(args.form, en)]
-        need = fl if args.every == 1 else -(-fl // (2 * args.every))
-        print(f"wrap shape {args.form} {en}: compiled={n} movers={movers} floor={need} (every {args.every})")
+        need = fl if args.every == 1 else 0
+        print(f"wrap shape {args.form} {en}: compiled={n} movers={movers} floor={need} (every {args.every}"
+              + ("" if args.every == 1 else ": a sample, no floor; the witnesses carry the reach") + ")")
         if n == 0:
             fails.append(f"[wrap-shape-{en}] population 0: the cell compiled nothing")
         elif movers < need:

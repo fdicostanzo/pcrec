@@ -433,7 +433,7 @@ const char *wf_ren_check(void)
  * reads no host-offered table (fn_walk_holds, r411 SLOT-1): the fact
  * the WALK search rows' own key states (E_FIND, REN_PICK(FF_WALK)), read
  * where it is held, so there is no column on the search rows (r396 AGG-3).
- * Its predicate never re-asks the rows below it. An empty slot (denied, or
+ * An empty slot (denied, or
  * no walk) leaves the find inline, today's text. The slot is WALK-shaped:
  * its step reads S, N and C and leaves the new C (§3.7 row 61). */
 typedef struct {
@@ -447,9 +447,11 @@ typedef struct {
  * scope rule (r411 SLOT-1, kept for walk_vector.md §0.5's layer-free
  * reason): under a vector level the step is a function at file scope, and
  * the host's offered table may be declared inside the matcher (pcrec's are),
- * so a walk over one stays inline, today's text, at every layer. The other conjuncts hold by
- * construction at the one call (it runs only on a search row, asked on E_FIND);
- * they are kept so the row states its whole fact. */
+ * so a walk over one stays inline, today's text, at every layer. The last
+ * three conjuncts restate the search row's own key and hold by construction
+ * at the one call (it runs only on a search row, asked on E_FIND); they are
+ * kept so the row states its whole fact (r415 F18: the slot's header no
+ * longer says the predicate never re-asks). */
 static int fn_walk_holds(const void *x)
 {
     const fn_x *f = x;

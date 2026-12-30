@@ -336,7 +336,7 @@ else
     ok "[facts-why] every one of the $nflags deny flags denies exactly the facts tuning.md says it empties ($nclaim with a claim)"
 fi
 
-# 5. decisions = stamps, on the eight witnesses below.
+# 5. decisions = stamps, on the ten witnesses below.
 # ITER_INIT is the shared ABI block's iterator initializer ([FINDALL-NEXT] I1):
 # a caller macro and no decision. PASS and FAIL are the callout ABI's two
 # constants, the same on every artifact.
@@ -346,8 +346,13 @@ MACHINERY=' TIER_NOTE CHARGE_WORK PRUNE_TOO_SHORT PRUNE_CLAMP_SPAN TRAIL TRAIL_C
 # raw line before the name is stripped, FUNCTION-LIKE only (the `(` right after
 # the name), never by a hand list (handles are unbounded). A VALUE stamp named
 # like it (`#define RX_MF1_WV 3`) is compared as every stamp is: the control
-# below (S5899 drops the `[(]`).
+# below (S5899 drops the `[(]`). REAL REACH (r415 F1): the two `walk`
+# witnesses (`\d{8}` B-walk, `\w` B-walk-table) each hold a walk macro, and
+# the lines exempted over all witnesses are counted and floored at 1 (no
+# other witness holds a walk site: `/user|/users` searches by memchr).
+# stamps_walk FILE: how many of FILE's lines the exemption skips
 WALKMACRO='^#define [A-Z_][A-Z0-9_]*_MF[0-9]+_WV[(]'   # `[(]`: awk -v reads backslashes
+stamps_walk() { grep -cE "$WALKMACRO" "$1" || true; }
 # stamps_of FILE: the emitted file's value stamps, `name<TAB>value`, in order
 stamps_of() {
     grep -E '^#define (RX_|PCREC_FEATURE_)[A-Za-z0-9_]+' "$1" |
@@ -361,16 +366,22 @@ stamps_of() {
 }
 # THE CONTROL (S5899's net, run every invocation): a value stamp named like the
 # walk macro, with no decisions row, must be KEPT (and so red the compare),
-# and the function-like walk macro beside it must be exempted.
+# and the function-like walk macro beside it must be exempted, at handle 1
+# and at handle 2 (a one-handle list `RX_MF1_WV[(]` keeps the second and
+# reds, r415 F1). A function-like line with no `_MF<h>` before `_WV` is no
+# walk macro and is KEPT (a looser pattern, `_WV[(]` or `[(]`, drops it and
+# reds).
 printf '%s\n' '#define RX_MF1_WV(rx_mf1_s, rx_mf1_n, rx_mf1_c) while (rx_mf1_c < rx_mf1_n) rx_mf1_c++; ' \
+    '#define RX_MF2_WV(rx_mf2_s, rx_mf2_n, rx_mf2_c) while (rx_mf2_c < rx_mf2_n) rx_mf2_c++; ' \
+    '#define RX_SPAN_WV(x) x' \
     '#define RX_MF7_WV 3' > "$WORKDIR/walkctl.c"
-if [ "$(stamps_of "$WORKDIR/walkctl.c")" != "$(printf 'RX_MF7_WV\t3')" ]; then
-    bad "[facts-decisions-control] the walk macro's exemption is not by its function-like name pattern alone: a value stamp RX_MF7_WV with no decisions row did not red (decisions != the file's stamps), or the walk macro was compared"
+if [ "$(stamps_of "$WORKDIR/walkctl.c")" != "$(printf 'RX_SPAN_WV\tx\nRX_MF7_WV\t3')" ]; then
+    bad "[facts-decisions-control] the walk macro's exemption is not by its function-like name pattern alone: a value stamp RX_MF7_WV or the non-walk RX_SPAN_WV(x) was exempted, or a walk macro (handle 1 or 2) was compared"
 else
-    ok "[facts-decisions-control] a value stamp named like the walk macro is compared (decisions != the file's stamps); the function-like walk macro is exempted"
+    ok "[facts-decisions-control] a value stamp named like the walk macro and a non-walk function-like line are compared; the function-like walk macros at handles 1 and 2 are exempted"
 fi
-nstamp=0; dbad=""
-for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all --engine=vm" \
+nstamp=0; nwalk=0; dbad=""
+for spec in "dfa|/user|/users|" "walk|\\d{8}|--no-captures" "walk|\\w|--no-captures" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all --engine=vm" \
             "compound|^abc|x+\$|" "layout|/user|--part-residual=shared" "callout|a(?C1)b|--features all" \
             "held|(?:^|\s)\p{L}+\d|-e utf8 --features all" \
             "held|(?:^|x|yy)ERR\p{L}+\.\.(?m:\$)|-e utf8 --features all"; do
@@ -391,6 +402,11 @@ for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all 
            grep -qx "$(printf 'FIRSTRUN\t-\theld\tships')"; then
         dbad="$dbad $what: '$pat' no longer ships a held artifact;"
     fi
+    # A walk witness must hold the walk macro it is there for.
+    kw="$(stamps_walk "$WORKDIR/d.c")"; nwalk=$((nwalk + kw))
+    if [ "$what" = walk ] && [ "$kw" -lt 1 ]; then
+        dbad="$dbad $what: '$pat' holds no walk macro;"
+    fi
     stamps_of "$WORKDIR/d.c" > "$WORKDIR/d.want"
     sect "$WORKDIR/d.l" decisions | awk -F'\t' '{ n = ""; v = "";
         for (i = 1; i <= NF; i++) { if (substr($i, 1, 6) == "stamp=") n = substr($i, 7);
@@ -402,13 +418,15 @@ for spec in "dfa|/user|/users|" "hybrid|(a|b)+c|" "vm|(a|b)+\\1c|--features all 
         dbad="$dbad $what: decisions != the file's stamps ($(diff "$WORKDIR/d.want" "$WORKDIR/d.got" | grep -c '^[<>]') line(s) differ: $(diff "$WORKDIR/d.want" "$WORKDIR/d.got" | grep '^[<>]' | head -3 | tr '\t\n' ' ;'));"
     fi
 done
-echo "REACH: $nstamp stamp(s) compared across eight artifacts (each engine, a compound, a part layout, a callout, two held ones)"
+echo "REACH: $nstamp stamp(s) compared across ten artifacts (each engine, two walk sites, a compound, a part layout, a callout, two held ones); $nwalk walk macro line(s) exempted"
 if [ -n "$dbad" ]; then
     bad "[facts-decisions]$dbad"
 elif [ "$nstamp" -eq 0 ]; then
     bad "[facts-decisions] no stamp compared — the check is vacuous"
+elif [ "$nwalk" -lt 1 ]; then
+    bad "[facts-decisions] the walk macro's exemption reached no real artifact ($nwalk exempted lines; floor 1) — its witnesses stopped holding a walk site"
 else
-    ok "[facts-decisions] the decisions section is the emitted file's $nstamp value stamps, in order"
+    ok "[facts-decisions] the decisions section is the emitted file's $nstamp value stamps, in order ($nwalk walk macro line(s) exempted)"
 fi
 
 # 6. the query's own plumbing (docs/spec/cli.md §2): a QUERY that takes a

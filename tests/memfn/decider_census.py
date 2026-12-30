@@ -125,7 +125,7 @@ BACKSTOP = LIVE + BYPASS
 # two lines, an excluded member). 80 at R-64 U1 (lane r64u1: V's level walk `kit_walk(&v_level_table`
 # in vs_level_of, a member; its hand walk over v_levels held none of the shapes). 82 with both
 # (lane r62fix's merge of U1). 83 at R-64 U2 (lane r64u2: the function slot's walk
-# `kit_walk(&wf_fntable` in wf_find_decide, a member).
+# `kit_walk(&wf_fntable` in wf_find_decide, a member; kept by U2', lane r64u2p, whose slot row names the walk macro).
 HITS = 83
 # EXACT, like row_floors.tsv's ROWS_FLOOR (a floor with slack lets rows vanish
 # silently): a unit that moves a decider edits the map AND this number.
@@ -167,7 +167,7 @@ HITS = 83
 MEMBER_COUNT = 87   # 84 at R-55 LC-1b (kit_pc_ask, the `pc` table's walk); 85 at R-62
                     # (unconditioned_below, the self-check's helper, excluded) and 85 at R-64 U1
                     # (vs_level_of); 86 with both (lane r62fix's merge of U1); 87 at R-64
-                    # U2 (ren_fn, the function slot's rows, table wfn)
+                    # U2 (ren_fn, the function slot's rows, table wfn; kept at U2', the macro's slot)
 
 # D: THE RUN CALLERS, EXACT (a call site added or lost is red): callee ->
 # {enclosing definition: uses}: EVERY use of the identifier (a call, an alias, a

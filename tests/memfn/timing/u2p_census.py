@@ -2,7 +2,7 @@
 """u2p_census.py -- R-64 U2' (the walk MACRO by default): THE TWO PROOFS of docs/design/memfn/walk_vector.md rev 4.1 §0.4,
 the unit's done-when. No timing (§0.4: the default's machine code is today's, so D233 has no loss to explain).
 
-  python3 -I u2p_census.py --pcrec NEW_PCREC --out DIR --u2-census TSV[.gz] --u2-old DIR --floor N
+  python3 -I u2p_census.py --pcrec NEW_PCREC --out DIR --u2-census TSV[.gz] --u2-old DIR --floor N --floor-source TEXT
           [--u2-new DIR] [--pop tests/memfn/timing/u2time_pop.tsv] [--cc gcc-16 --cc clang] [--levels 2,3]
           [--u2-bin U2NOW_PCREC] [--sha SHA] [--no-bench] [--jobs J]
 
@@ -25,13 +25,18 @@ PROOF 2, MACHINE CODE, per CELL (box, compiler, -O level), each judged alone: `C
   is the literal declared shape (tests/memfn/wrap_shape_check.py wv_shape: no problems), and OLD, NEW and FUNC all
   build. Every other row is LISTED with its reason.
   VERDICT per cell (§0.4 with its rev-4.1 erratum; the kit manager's lane rulings R-2/R-3 of r64u2p):
-   1. compared >= --floor (K35; below: VOID, an unread deny or a census building both arms from one file);
+   0. no row has ONE arm refused (state `one-arm-refused`: the default refuses where the deny compiles, or the
+      reverse; else STOP, the ids printed: a default that refuses must not hide under the floor, r415 F10);
+   1. compared >= --floor (K35; below: VOID, an unread deny or a census building both arms from one file), and
+      --floor >= the population's OWN walk count, the rows whose NEW holds `_WV(` (below: VOID, a floor taken too
+      low); the floor's source (--floor-source) is printed in verdict.txt, never taken on trust (r415 F10);
    2. NEW movers == 0 (else STOP: the row's pattern, cell and diff go back to main, D240 add. 1);
    3. FUNC movers >= the REFERENCE's mover count in that cell (else VOID);
    4. FUNC's mover SET == the reference's, joined by row id (else VOID, the ids on either side printed).
   THE REFERENCE is U2NOW (--u2-bin): U2's own kit writer (794c3c778..2ec23723d on memfn/src) applied to this tree's
   base and built; its default artifact per row, over the compared rows whose U2NOW deny equals OLD byte for byte. That
-  is U2's reading re-taken at today's tree. VACUITY GUARD: 3 and 4 are VOID, not PASS, when the reference moves 0 rows
+  is U2's reading re-taken at today's tree. U2NOW's deny is written as DIR/v/<id>.c, the SAME basename as OLD's,
+  since pcrec's size diagnostics count the output basename (r415 F11); rows whose U2NOW deny differs are counted. VACUITY GUARD: 3 and 4 are VOID, not PASS, when the reference moves 0 rows
   in the cell or reads fewer rows than the floor. With no --u2-bin, the design-literal reading decides (below).
   THE DESIGN-LITERAL READING, information only when U2NOW is given (`INFO-LITERAL`): rows whose OLD text differs from
   the OLD text U2's census compiled (--u2-old's <id>.c), or with no U2 reading, are excluded and U2's census set is
@@ -43,7 +48,10 @@ THE VERDICT LINE, per cell: `VERDICT PASS|VOID|STOP at <sha>: <box> <compiler> O
   reference U2NOW read R; FUNC movers M >= U2NOW's K; FUNC set == U2NOW's; bench B patterns`, <sha> the caller's
   --sha (pcrec --version names no commit). Output: DIR/rows.tsv, DIR/tokens.tsv, DIR/census.tsv, DIR/verdict.txt (its
   last lines the verdict and INFO lines, then `CENSUS COMPLETE PASS|NOT-PASS cells C at <sha>`, C the VERDICT lines).
-  Exit 0 iff every cell is PASS and the token proof holds; 1 otherwise; 2 on a setup failure.
+  Exit 0 iff every cell is PASS and the token proof holds; 1 otherwise. A setup failure raises (a traceback, rc 1)
+  and writes no verdict.txt: the job reads its absence, never rc alone (r415 F19).
+THE TOKEN LINE counts every row both arms compile, but only the COMPARED rows carry the proof: a listed row's two
+  texts are byte-identical, so its tokens are equal by construction (the line says how many, r415 F12).
 Reuses u2time_lib.py (lane u2time's population and readers, kept as written).
 """
 import argparse, gzip, os, platform, re, subprocess, sys
@@ -139,12 +147,14 @@ def main():
                          "a fourth arm U2NOW, its default, whose mover set per cell is U2's reading re-taken "
                          "(the r64u2p ruling `census-exclusion-vacuous`)")
     ap.add_argument('--floor', type=int, required=True)
+    ap.add_argument('--floor-source', required=True,
+                    help="where --floor comes from, printed in verdict.txt (e.g. U2's census's compared count)")
     ap.add_argument('--cc', action='append'); ap.add_argument('--levels', default='2,3')
     ap.add_argument('--no-bench', action='store_true'); ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--sha', default='')
     a = ap.parse_args()
     ccs = a.cc or ['gcc', 'clang']; LEV = a.levels.split(','); O = a.out
-    for d in ('o', 'n', 'f', 'u', 'so', 'tmp'):
+    for d in ('o', 'n', 'f', 'u', 'v', 'so', 'tmp'):
         os.makedirs(f'{O}/{d}', exist_ok=True)
     os.environ['TMPDIR'] = O + '/tmp'
     ver = subprocess.run([a.pcrec, '--version'], capture_output=True, text=True).stdout
@@ -172,10 +182,10 @@ def main():
         u2now = '-'
         if a.u2_bin:
             ru = L.compile_c(a.u2_bin, r['args'], pat, f'{O}/u/{i}.c')[0]
-            ro2 = L.compile_c(a.u2_bin, r['args'], pat, f'{O}/u/{i}.old.c', ['--memfn=no-walk-vector'])[0]
-            # U2NOW's deny must be OLD byte for byte (its own wrap identity), else its reading is of another text
-            u2now = 'refused' if ru or ro2 else ('ok' if open(f'{O}/u/{i}.old.c', 'rb').read().replace(
-                b'"' + i.encode() + b'.old.h"', b'"' + i.encode() + b'.h"') == ot else 'deny-differs')
+            ro2 = L.compile_c(a.u2_bin, r['args'], pat, f'{O}/v/{i}.c', ['--memfn=no-walk-vector'])[0]
+            # U2NOW's deny must be OLD byte for byte (its own wrap identity), else its reading is of another text;
+            # written under OLD's basename in its own dir (the size diagnostics count the basename, r415 F11)
+            u2now = 'refused' if ru or ro2 else ('ok' if open(f'{O}/v/{i}.c', 'rb').read() == ot else 'deny-differs')
         ft = func_text(nt.decode('latin-1'))
         if ft is not None:
             open(f, 'w', encoding='latin-1').write(ft)
@@ -227,14 +237,26 @@ def main():
             fo.write(f"{x['id']}\t{x['src']}\t" + '\t'.join(x['tok'][lb] for _, lb in labels) + '\n')
     ftok_n = sum(x.get('ftok') == 'eq' for x in R); ftok_bad = [x['id'] for x in R if x.get('ftok') == 'DIFF']
     adm = [x for x in R if x['state'] == 'admitted']
+    one = sorted(x['id'] for x in R if x['state'] == 'one-arm-refused')
+    walkrows = sum(1 for x in R if 'tok' in x and 'no-macro-in-NEW' not in x['why'])
+    same = sum(1 for x in tok_rows if not x['moved'])
     lines = [f'u2p_census at {sha} on {box}: rows {len(R)} (population {len(rows) - len(B)}, bench {len(B)}: {broot}); '
              f'admitted {len(adm)}; listed {sum(x["state"] == "listed" for x in R)}; '
-             f'refused {sum(x["state"] in ("refused", "one-arm-refused") for x in R)}',
+             f'refused {sum(x["state"] == "refused" for x in R)} (both arms); one-arm-refused {len(one)}'
+             + (f' {one[:20]} (a STOP in every cell)' if one else '')
+             + f'; U2NOW deny-differs {sum(x.get("u2now") == "deny-differs" for x in R)}',
+             f'FLOOR {a.floor} (source: {a.floor_source}); the population\'s own walk rows (NEW holds the macro): '
+             f'{walkrows}',
              f'TOKENS: {len(tok_rows)} rows through {", ".join(lb for _, lb in labels)}: '
              f'{len(tok_rows) * len(labels) - len(tok_bad)} of {len(tok_rows) * len(labels)} equal'
-             + (f'; DIFFER {tok_bad[:20]}' if tok_bad else ''),
+             + (f'; DIFFER {tok_bad[:20]}' if tok_bad else '')
+             + f' ({same} of the {len(tok_rows)} rows have byte-identical texts, equal by construction; the proof '
+               f'is the {len(tok_rows) - same} rows whose texts differ)',
              f'FUNC control tokens against U2\'s NEW (the function): {ftok_n} equal, {len(ftok_bad)} differ'
-             + (f' {ftok_bad[:20]}' if ftok_bad else '') + ('' if a.u2_new else ' (not read: no --u2-new)'),
+             + (f' {ftok_bad[:20]}' if ftok_bad else '')
+             + ('' if a.u2_new else ' (not read: no --u2-new)')
+             + (' (VACUOUS: no row compared, every row excluded by its OLD text or with no FUNC)'
+                if a.u2_new and ftok_n + len(ftok_bad) == 0 else ''),
              f'FUNC control tokens against U2NOW\'s NEW (U2\'s kit-written function at this tree): '
              f'{sum(x.get("ftok2") == "eq" for x in R)} equal, {sum(x.get("ftok2") == "DIFF" for x in R)} differ'
              + ('' if a.u2_bin else ' (not read: no --u2-bin)')]
@@ -296,15 +318,17 @@ def main():
                          f'by id, no exclusion: {"equal" if fall == uall else "differ"}')
             void = []
             if len(comp) < a.floor: void.append(f'compared {len(comp)} < floor {a.floor}')
+            if a.floor < walkrows: void.append(f'floor {a.floor} < the population\'s own walk rows {walkrows}')
             if nread < a.floor: void.append(f'{refname} read {nread} < floor {a.floor}')
             if not ref: void.append(f'{refname} moves 0 rows (a set test over empty sets never passes)')
             if len(f2) < len(ref): void.append(f'FUNC movers {len(f2)} < {refname}\'s {len(ref)}')
             if f2 != ref: void.append(f'FUNC set != {refname}\'s')
-            v = 'STOP' if new_m else ('VOID' if void else 'PASS')
+            v = 'STOP' if new_m or one else ('VOID' if void else 'PASS')
             ok = ok and v == 'PASS'
             line = (f'VERDICT {v} at {sha}: {box} {lb} O{lev} compared {len(comp)} >= {a.floor}; NEW movers {len(new_m)}'
                     f'{" " + str(new_m[:20]) if new_m else ""}; reference {refname} read {nread}; FUNC movers {len(f2)} '
                     f'>= {refname}\'s {len(ref)}; FUNC set {"==" if f2 == ref else "!="} {refname}\'s; {bnote}')
+            if one: line += f'; STOP: one arm refused on {one[:20]}'
             if void: line += '; VOID: ' + '; '.join(void)
             if f2 != ref:
                 line += f'; FUNC only {sorted(f2 - ref)[:20]}; {refname} only {sorted(ref - f2)[:20]}'

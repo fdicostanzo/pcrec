@@ -162,8 +162,8 @@ MF_OPT("byte-table", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
 MF_OPT("walk-vector", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "the window search's byte walk costs about 90 more bytes of source a site, with the same "
        "machine code, and those bytes count toward the size caps (a pattern at a cap's edge can "
-       "change form); denied, the artifact's text is the build before's, byte for byte (its `abi` "
-       "digits aside), at every setting, level and target")
+       "change form); denied, the artifact's text is the build before's, byte for byte, at every "
+       "setting, level and target")
 /* R-38 Part D (part_d.md rev 4 §5.1 D2 [r1pd F6]; D174 name): the run
  * reply's verified extent may hold positions of three or more members, each
  * tested against its full set. Denied, EVERY stretch mode is clipped to the

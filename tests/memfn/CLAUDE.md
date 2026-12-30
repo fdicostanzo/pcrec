@@ -51,6 +51,6 @@ editing here: read NOTES.md first (full per-check entries, the runner-plants rul
 - run_rank.sh / rank_check.py — the position-ranking claim (inverted since D172).
 - run_d3floor.sh / d3_floor.py / d3_floor.tsv / d3_census.tsv — D3 floor gate (`make test-memfn-d3floor`).
 - span_seed.rxt / gen_span_seed.py / span_pins.py / span_ksource.py / span_vector_identity.py / g1_span_vector.py — SPAN-SEED (span_seed.rxt is GENERATED); span_vector_identity.py is the wrap identity gate per form (`--form span-vector|walk-vector`).
-- wrap_shape_check.py — the wrap identity check's make-tier arm (R-64 U2): default vs deny of each wrapping form in its declared shape, same binary, via run_simd_floor.sh.
+- wrap_shape_check.py — the wrap identity check's make-tier arm (R-64 U2'): default vs deny of each wrapping form (the walk macro, the vector span) in its declared shape, same binary, via run_simd_floor.sh.
 - timing/ — R-64 U2''s census tools, opt-in, never run by `make` (its own CLAUDE.md): the two proofs (tokens, machine code with the FUNC control) and the x86 box job `300-kit-u2pcensus`.
 - DIRECTORY WALKS ARE EXACT-PINNED (D209 item 4; lane kitpins, docs/dev/lanes/kitpins_report.md): every check here (and memfn/tests/run_g2_{win,pres}.sh) that walks memfn/src, src/, memfn/data, measure_store or pins/ reads its count BY NAME from tests/lib/populations.tsv (kit_src_c/_ch/_chdef, kit_files_c16, genenc_ch, srccli_files, kit_cards/_sets, measure_sets, *_target, c4_pop_*): adding or deleting a kit source = a row edit in the same change.

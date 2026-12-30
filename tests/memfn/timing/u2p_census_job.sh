@@ -27,6 +27,11 @@
 # U2'S x86 OLD TEXTS (§0.4's literal exclusion): read from $U2OLD (the u2time x86 job's bundle o/, at e280d2219) when it
 #   is still on the box; else an empty directory, and every row is "no-u2-text" (excluded; the literal verdict line then
 #   says VACUOUS and VERDICT-U2NOW is the reading, as on the Mac, where every OLD text had moved anyway).
+# AFTER r415 (lane r64u2pfix): TOOL stays 7b3dc0f6b, the tool this job RAN (PASS, 4 cells, R-5). The tool's F10/F11
+#   fixes (one-arm-refused a STOP, the floor checked against the population's own walk rows and its source named by the
+#   now-required --floor-source, U2NOW's deny under OLD's basename) are at later commits whose memfn/src differs from
+#   SHA's by comments only, so the dry run's src check refuses them as TOOL. A re-run bumps SHA and TOOL together, adds
+#   `--floor-source "..."` to both calls, and gives the 40-row control the floor of its own walk rows (else VOID).
 # U2PC_REPO overrides the repository root for the dry run on another box (default the Linux dev box's
 # /home/pcrec/projects/pcrec).
 set -u
