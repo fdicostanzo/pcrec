@@ -1,0 +1,37 @@
+cmps	class	form	gcc-16 arm64	clang arm64	clang x86-64	(hot loop: instructions/branches)
+1	[\x80-\xff]	OC	6/2	5/2	5/2
+1	[\x80-\xff]	OT	6/2	5/2	5/2
+1	[\x80-\xff]	QC	10/4	=OC	=OC
+1	[\x80-\xff]	QT	6/2	=OT	=OT
+2	[0-9]	OC	13/2	8/2	7/2
+2	[0-9]	OT	7/2	7/2	6/2
+2	[0-9]	QC	9/2	=OC	=OC
+2	[0-9]	QT	7/2	=OT	=OT
+3	[.!?]	OC	7/2	9/2	6/2
+3	[.!?]	OT	6/2	6/2	6/2
+3	[.!?]	QC	6/2	=OC	=OC
+3	[.!?]	QT	6/2	=OT	=OT
+4	[ \t\r\n]	OC	7/2	11/4	11/4
+4	[ \t\r\n]	OT	6/2	6/2	6/2
+4	[ \t\r\n]	QC	6/2	=OC	=OC
+4	[ \t\r\n]	QT	6/2	=OT	=OT
+4	[A-Za-z]	OC	13/2	9/2	8/2
+4	[A-Za-z]	OT	7/2	7/2	6/2
+4	[A-Za-z]	QC	10/2	=OC	=OC
+4	[A-Za-z]	QT	7/2	=OT	=OT
+5	[aeiou]	OC	13/2	12/2	8/2
+5	[aeiou]	OT	7/2	7/2	6/2
+5	[aeiou]	QC	9/2	=OC	=OC
+5	[aeiou]	QT	7/2	=OT	=OT
+6	[0-9a-fA-F]	OC	13/2	11/2	11/3
+6	[0-9a-fA-F]	OT	7/2	7/2	6/2
+6	[0-9a-fA-F]	QC	13/2	=OC	=OC
+6	[0-9a-fA-F]	QT	7/2	=OT	=OT
+7	\w	OC	13/2	12/2	12/2
+7	\w	OT	7/2	7/2	6/2
+7	\w	QC	13/2	=OC	=OC
+7	\w	QT	7/2	=OT	=OT
+8	[aeiouy0-9]	OC	13/2	12/2	11/3
+8	[aeiouy0-9]	OT	7/2	7/2	6/2
+8	[aeiouy0-9]	QC	13/2	=OC	=OC
+8	[aeiouy0-9]	QT	7/2	=OT	=OT
