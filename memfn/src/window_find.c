@@ -197,14 +197,394 @@ int wf_fn_call(wf_rc *rc, kb *b)
     return 0;
 }
 
+/* A walk function's head and brace: `static inline __attribute__((<attrs>))
+ * size_t <name>(const unsigned char *S, size_t N, size_t C)`, the site's own
+ * names as its parameters (walk_vector.md §3.4.1), so `__body`'s statement
+ * is the macro's use with the identity substitution. */
+static void wf_fn_head(mf_sink *o, const char *attrs, const char *name, const wf_rc *rc)
+{
+    kit_out(o, "static inline __attribute__((%s)) size_t %s(const unsigned char *%s, size_t %s, "
+            "size_t %s)\n{\n", attrs, name, rc->S, rc->N, rc->C);
+}
+
+/* The walk selector's line writers (kit_selector): its head (always_inline)
+ * and its one call line `    return <callee>(S, N, C);`. */
+static int wf_fn_sel_head(const void *ctx, const char *name, mf_sink *o)
+{
+    wf_fn_head(o, "always_inline", name, ctx);
+    return 0;
+}
+
+static int wf_fn_sel_call(const void *ctx, const char *callee, mf_sink *o)
+{
+    const wf_rc *rc = ctx;
+    kit_out(o, "    return %s(%s, %s, %s);\n", callee, rc->S, rc->N, rc->C);
+    return 0;
+}
+
+/* ---- THE WALK FORM UNDER A VECTOR LEVEL (walk_vector.md §0.5 (b), §3.4.4,
+ * §4.2; R-64 U3) -------------------------------------------------------------
+ *
+ * THE LEVEL ROWS are the walk form's rows of the ONE (form, level) table
+ * (formlevels.def `walk-vector-w32`, `-w16`, `-q16`, widest first), walked
+ * by kit_walk over `wv_table` (deny, gate, then the row's predicate: the
+ * art admits its level, the define sink offers the bracket, its OVER is the
+ * slot row `walk-fn`, and wv_applies: its COVERS test over the stop set and
+ * the fit test), and the chosen row's rungs by the kit's one ladder walker
+ * (kit_rungs). Each row's membership writer, first that covers: EQ-OR where
+ * the stop set has at most WF_WV_EQ members (the x86 rows), else the row's
+ * own (`wv_mem`): w32 truffle (always covers), w16 ranges (at most
+ * WF_WV_RMAX ranges, UNMEASURED, labelled: `vector-loop-sse2-row`), q16
+ * bitmap (always). A level body is the SET-FIND KERNEL (vany.c,
+ * kit_kern_level) at the site's names, its offset d and always_inline, with
+ * that membership: it returns, at every input, the value the macro's loop
+ * leaves in C (§3.4.4), and falls to the next lower rendered level, finally
+ * to `<H>wv__body`, whose one statement is the macro's use.
+ */
+enum { WV_EQOR, WV_RANGES, WV_TRUFFLE, WV_BITMAP };
+static const struct { uint8_t eqor, alg; } wv_mem[MF_NFORMLV] = {
+    [FLV_WV_W32] = { 1, WV_TRUFFLE },
+    [FLV_WV_W16] = { 1, WV_RANGES },
+    [FLV_WV_Q16] = { 0, WV_BITMAP },
+};
+static const unsigned wv_rows[] = { FLV_WV_W32, FLV_WV_W16, FLV_WV_Q16 };
+#define WV_NROWS (sizeof wv_rows / sizeof wv_rows[0])
+
+/* Row `d`'s membership writer over the walk input `x`, or -1 where the row
+ * does not cover the stop set. */
+static int wv_alg(const wf_wvin *x, const mf_formdecl *d)
+{
+    const size_t r = (size_t)(d - mf_formlv);
+    if (wv_mem[r].eqor && x->k <= WF_WV_EQ) return WV_EQOR;
+    if (wv_mem[r].alg == WV_RANGES && x->nr > WF_WV_RMAX) return -1;
+    return wv_mem[r].alg;
+}
+
+/* The ops each membership writer spells (kit_level_cells). */
+static const unsigned wv_ops_eqor[] = { LC_TYPE, LC_SET1, LC_LOAD, LC_OR, LC_CMPEQ, LC_MOVEMASK };
+static const unsigned wv_ops_ranges[] = { LC_TYPE, LC_SET1, LC_LOAD, LC_OR, LC_CMPEQ,
+                                          LC_MOVEMASK, LC_SUB, LC_MINU };
+static const unsigned wv_ops_truffle[] = { LC_TYPE, LC_LOAD, LC_SHUFFLE, LC_SETV, LC_XOR, LC_SET1,
+                                           LC_OR, LC_AND, LC_SRLI16, LC_MOVEMASK, LC_CMPEQ,
+                                           LC_SETZERO };
+static const unsigned wv_ops_bitmap[] = { LC_TYPE, LC_TYPE2, LC_LOAD, LC_SET1, LC_AND, LC_SHR,
+                                          LC_TBL2, LC_TBL1, LC_TST, LC_SHRN, LC_REIN16, LC_REIN64,
+                                          LC_LANE64 };
+
+/* One level body's membership context: the walk input, the row, its
+ * membership writer and the level's cells. */
+typedef struct {
+    const wf_wvin *x;
+    const mf_formdecl *d;
+    int alg;
+    const char *c[LC_NOP];
+    kit_eqor e;
+} wv_mctx;
+
+static int wv_mctx_init(wv_mctx *m, const wf_wvin *x, const mf_formdecl *d)
+{
+    static const struct { const unsigned *ops; size_t n; } ops[] = {
+        [WV_EQOR] = { wv_ops_eqor, sizeof wv_ops_eqor / sizeof wv_ops_eqor[0] },
+        [WV_RANGES] = { wv_ops_ranges, sizeof wv_ops_ranges / sizeof wv_ops_ranges[0] },
+        [WV_TRUFFLE] = { wv_ops_truffle, sizeof wv_ops_truffle / sizeof wv_ops_truffle[0] },
+        [WV_BITMAP] = { wv_ops_bitmap, sizeof wv_ops_bitmap / sizeof wv_ops_bitmap[0] },
+    };
+    memset(m, 0, sizeof *m);
+    m->x = x;
+    m->d = d;
+    m->alg = wv_alg(x, d);
+    if (m->alg < 0)
+        return kit_fail(x->rc->art, WF_FIND_ID ": walk row %s rendered over a set it does not "
+                        "cover", d->name);
+    if (kit_level_cells(x->rc->art, d->level, kit_level(d->level)->vw, ops[m->alg].ops,
+                        ops[m->alg].n, m->c))
+        return -1;
+    m->e = (kit_eqor){ m->c, d->mtype, x->m, x->k };
+    return 0;
+}
+
+/* The membership's setup lines, after the kernel's entry test: EQ-OR's
+ * broadcasts; the ranges' `r<j>` (low end) and `q<j>` (width) broadcasts;
+ * the bitmap's tables (V's setup writer, the table named `wm`: the block
+ * mask is `m`); truffle's tables are written in the block (V's writer). */
+static int wv_setup(const void *ctx, mf_sink *o)
+{
+    const wv_mctx *m = ctx;
+    const wf_wvin *x = m->x;
+    switch (m->alg) {
+    case WV_EQOR:
+        kit_eqor_setup(o, &m->e);
+        return 0;
+    case WV_RANGES:
+        kit_out(o, "    const %s ", m->c[LC_TYPE]);
+        for (unsigned j = 0; j < x->nr; j++)
+            kit_out(o, "%sr%u = %s((char)%u), q%u = %s((char)%u)", j ? ", " : "", j,
+                    m->c[LC_SET1], x->lo[j], j, m->c[LC_SET1], (unsigned)(x->hi[j] - x->lo[j]));
+        o->puts(o->u, ";\n");
+        return 0;
+    case WV_BITMAP: {
+        kb t;
+        kb_init(&t, x->rc->art->a);
+        vs_tbl_setup(&t, m->c, "wm", x->bm);
+        return wf_put(x->rc->art, o, &t);
+    }
+    default:
+        return 0;
+    }
+}
+
+/* One block's member mask `m` at `addr`, its first-lane reduction the
+ * row's: EQ-OR's and the ranges' MOVEMASK of the OR of the lane tests (a
+ * range's lane test: x - lo <= hi - lo, unsigned, as MINU(t, q) == t);
+ * truffle's the complement of MOVEMASK(CMPEQ(member, 0)); the bitmap's the
+ * 0xFF lanes narrowed by 4 to a 64-bit mask (the row's lane shift 2). */
+static int wv_mask(const void *ctx, mf_sink *o, const char *ind, const char *addr)
+{
+    const wv_mctx *m = ctx;
+    const wf_wvin *x = m->x;
+    const char *const *c = m->c, *mt = m->d->mtype;
+    mf_art *art = x->rc->art;
+    const char *e = NULL;
+    switch (m->alg) {
+    case WV_EQOR:
+        kit_eqor_mask(o, &m->e, ind, addr);
+        return 0;
+    case WV_RANGES:
+        kit_out(o, "%sconst %s x = %s((const %s *)(%s));\n", ind, c[LC_TYPE], c[LC_LOAD],
+                c[LC_TYPE], addr);
+        for (unsigned j = 0; j < x->nr; j++)
+            kit_out(o, "%sconst %s t%u = %s(x, r%u);\n", ind, c[LC_TYPE], j, c[LC_SUB], j);
+        kit_out(o, "%s%s m = (%s)%s(", ind, mt, mt, c[LC_MOVEMASK]);
+        for (unsigned j = 0; j + 1 < x->nr; j++) kit_out(o, "%s(", c[LC_OR]);
+        for (unsigned j = 0; j < x->nr; j++)
+            kit_out(o, "%s%s(%s(t%u, q%u), t%u)%s", j ? ", " : "", c[LC_CMPEQ], c[LC_MINU], j, j,
+                    j, j ? ")" : "");
+        o->puts(o->u, ");\n");
+        return 0;
+    case WV_TRUFFLE: {
+        kb a;
+        kb_init(&a, art->a);
+        kb_printf(&a, "(%s)", addr);
+        if (a.oom || !a.p) return kit_fail(art, WF_FIND_ID ": out of memory");
+        if (vs_nib_member(o, art, c, kit_level(m->d->level)->vw, x->bm, ind, a.p, &e)) return -1;
+        kit_out(o, "%s%s m = (%s)~%s(%s(%s, %s()));\n", ind, mt, mt, c[LC_MOVEMASK], c[LC_CMPEQ],
+                e, c[LC_SETZERO]);
+        return 0;
+    }
+    case WV_BITMAP:
+        if (vs_tbl_member(o, art, c, "t", "b", ind, addr, &e)) return -1;
+        kit_out(o, "%s%s m = (%s)%s(%s(%s(%s(%s), 4)), 0);\n", ind, mt, mt, c[LC_LANE64],
+                c[LC_REIN64], c[LC_SHRN], c[LC_REIN16], e);
+        return 0;
+    default:
+        return kit_fail(art, WF_FIND_ID ": no membership writer %d", m->alg);
+    }
+}
+
+/* kit.h: a walk level row's body, UNBRACKETED: the kernel at row `d`'s
+ * level over the site's names and offset, always_inline, falling to `fall`
+ * (x: a const wf_wvin *; h unread). */
+int wv_render(mf_art *art, const mf_hooks *h, const void *x, const mf_formdecl *d,
+              const char *fall, mf_sink *o)
+{
+    (void)art;
+    (void)h;
+    const wf_wvin *in = x;
+    const wf_rc *rc = in->rc;
+    wv_mctx m;
+    if (wv_mctx_init(&m, in, d)) return -1;
+    const kit_kern k = { rc->WVF, "__attribute__((always_inline)) ", rc->S, rc->N, rc->C, fall,
+                         in->d, d, wv_setup, wv_mask, &m };
+    if (kit_kern_text((void *)&k, o)) {
+        kit_fail(rc->art, WF_FIND_ID ": out of memory (the walk's level body)");
+        return -1;
+    }
+    return 0;
+}
+
+/* `<H>wv__<suffix>`, a walk function's helper name. */
+static const char *wv_name(wf_rc *rc, const char *suffix)
+{
+    kb b;
+    kb_init(&b, rc->art->a);
+    kb_printf(&b, "%s__%s", rc->WVF, suffix);
+    if (b.oom || !b.p) {
+        kit_fail(rc->art, WF_FIND_ID ": out of memory");
+        return NULL;
+    }
+    return b.p;
+}
+
+/* BRACKET A's text: `<H>wv__body` (always_inline, unused), whose one
+ * statement is the walk macro's use, so the scalar loop's text is written
+ * once, in the macro line (§0.5 (b)); then `return C;`. */
+static int wv_body_text(wf_rc *rc, const char *body, mf_sink *o)
+{
+    kb u;
+    kb_init(&u, rc->art->a);
+    wf_fn_call(rc, &u);
+    if (u.oom || !u.p) return kit_fail(rc->art, WF_FIND_ID ": out of memory");
+    wf_fn_head(o, "always_inline, unused", body, rc);
+    kit_out(o, "    %s\n    return %s;\n}\n", u.p, rc->C);
+    return 0;
+}
+
+/* BRACKET B's text: the selector `<H>wv`, ONE call to the top rendered
+ * level `top` by the kit-wide selector writer with `top` NULL (it opens no
+ * bracket of its own and reads no level: r414 W1), then the walk macro's
+ * redefinition, the pair C18's amended exclusivity lint admits (§0.5):
+ * `#undef <UP>_MF<h>_WV` and `#define <UP>_MF<h>_WV(S, N, C) C = <H>wv(S, N,
+ * C);`, so the statement's use names the function. */
+static int wv_sel_text(wf_rc *rc, const char *top, mf_sink *o)
+{
+    if (kit_selector(rc->WVF, top, NULL, -1, wf_fn_sel_head, wf_fn_sel_call, rc, o)) return -1;
+    kit_out(o, "#undef %s\n#define %s(%s, %s, %s) %s = %s(%s, %s, %s);\n", rc->WV, rc->WV, rc->S,
+            rc->N, rc->C, rc->C, rc->WVF, rc->S, rc->N, rc->C);
+    return 0;
+}
+
+/* The fit test's counted text for row `d`: bracket A, the row's level body
+ * (falling to `__body`, the longest fall-through name) and bracket B with
+ * the row's helper as the selector's callee. */
+typedef struct { const wf_wvin *x; const mf_formdecl *d; } wv_fit_ctx;
+static int wv_fit_text(void *ctx, mf_sink *o)
+{
+    const wv_fit_ctx *f = ctx;
+    wf_rc *rc = f->x->rc;
+    const char *body = wv_name(rc, "body"), *lvn = wv_name(rc, kit_level(f->d->level)->stamp);
+    if (!body || !lvn) return -1;
+    return wv_body_text(rc, body, o) || wv_render(rc->art, NULL, f->x, f->d, body, o) ||
+           wv_sel_text(rc, lvn, o) ? -1 : 0;
+}
+
+/* kit.h: a walk level row's own shape: it COVERS the stop set (wv_alg)
+ * and its rendering FITS its guarded_max (kit_fits), so the declared bound
+ * holds by construction. */
+int wv_applies(const void *x, const mf_formdecl *d)
+{
+    const wf_wvin *in = x;
+    if (wv_alg(in, d) < 0) return 0;
+    wv_fit_ctx f = { in, d };
+    return kit_fits(in->rc->art, d->guarded_max, wv_fit_text, &f);
+}
+
+/* wv_table's accessors (kit_table): row i's contract, its predicate (the
+ * art admits the row's level, the sink offers the bracket, OVER the slot
+ * row, then the row's applies) and its deny (options.def). */
+static const gate_contract *wvt_ct(size_t i)
+{
+    return mf_formlv[wv_rows[i]].ct;
+}
+
+static int wvt_holds(size_t i, const void *x)
+{
+    const wf_wvin *in = x;
+    const mf_formdecl *d = &mf_formlv[wv_rows[i]];
+    if (!in->lv.brackets || !(in->rc->art->levels >> d->level & 1)) return 0;
+    int over = 0;
+    for (const char *const *o = d->over; o && *o && !over; o++)
+        over = in->lv.body_row && strcmp(*o, in->lv.body_row) == 0;
+    return over && d->applies(x, d);
+}
+
+static const char *wvt_opt(size_t i)
+{
+    return mf_formlv[wv_rows[i]].opt;
+}
+
+static const kit_table wv_table = { "wfWV", WV_NROWS, wvt_ct, NULL, NULL, wvt_holds, wvt_opt };
+
+/* The walk row named `name` (a declaration's rung), WV_NROWS when none. */
+static size_t wv_named(const char *name)
+{
+    for (size_t i = 0; i < WV_NROWS; i++)
+        if (strcmp(mf_formlv[wv_rows[i]].name, name) == 0) return i;
+    return WV_NROWS;
+}
+
+/* The walk input of the site of `rc`: its stop set's facts. */
+static void wv_in_init(wf_wvin *x, wf_rc *rc, const mf_sink *out)
+{
+    const struct wf_plan *w = rc->w;
+    const uint8_t *set = w->set[w->stop_ix];
+    memset(x, 0, sizeof *x);
+    x->lv = (mf_lvin){ rc->site, NULL, "walk-fn", out->simd_open && out->simd_close };
+    x->rc = rc;
+    x->d = w->off[w->stop_ix];
+    for (unsigned b = 0; b < 256; b++)
+        if (kit_pos_in(set, b)) {
+            if (x->k < WF_WV_EQ) x->m[x->k] = (uint8_t)b;
+            x->k++;
+            x->bm[b >> 3] |= (uint8_t)(1u << (b & 7));
+        }
+    x->nr = kit_pos_ranges(set, x->lo, x->hi, WF_WV_RMAX);
+}
+
+/* One walk level's text context inside kit_level_block. */
+typedef struct { const wf_wvin *x; const mf_formdecl *d; const char *fall; } wv_blk;
+static int wv_blk_text(void *ctx, mf_sink *o)
+{
+    const wv_blk *c = ctx;
+    return wv_render(c->x->rc->art, NULL, c->x, c->d, c->fall, o);
+}
+
+/* (b) of §0.5: only where kit_walk over wv_table chooses a row, the
+ * BRACKETED whole lines after the macro: bracket A (`__body`), one level
+ * block per rendered rung through kit_level_block, the lowest first (each
+ * falls to the next lower rendered one, finally to `__body`), and bracket
+ * B (the selector and the redefinition); then the site's MEMFN_FORMS token
+ * `walk-vector@<stamp>[+<stamp>]` over the rendered rows, top-down. Each
+ * bracket holds more than one line, so each stands for 0 SIMD-off bytes
+ * (pcrec's bracket_stands_for): the ON text minus its brackets is the OFF
+ * text. Brackets never nest (kit_selector is called with `top` NULL). No
+ * walk at OFF: an art that admits no level, or a sink with no bracket,
+ * writes (a) alone. */
+static int wv_define(mf_art *art, wf_rc *rc, mf_sink *out)
+{
+    if (!art->levels || !out->simd_open || !out->simd_close) return 0;
+    wf_wvin x;
+    wv_in_init(&x, rc, out);
+    gate_in in = { .s = rc->site, .art = art };
+    gate_tctx tc = { art, "wfWV", rc->handle, MF_PH_DEFINE, &in, 1, 0, 0, NULL };
+    gate_verdict why = { 0, 0 };
+    size_t top = kit_walk(&wv_table, 0, &in, MF_PH_DEFINE, art->denies, &x, &tc, &why);
+    if (top >= WV_NROWS) return 0;
+    size_t ix[MF_NLEVEL];
+    unsigned nr = kit_rungs(&wv_table, top, mf_formlv[wv_rows[top]].rungs, wv_named, &in, &tc,
+                            art->denies, &x, ix, MF_NLEVEL);
+    const char *body = wv_name(rc, "body"), *name[MF_NLEVEL];
+    unsigned lv[MF_NLEVEL];
+    if (!body) return -1;
+    for (unsigned j = 0; j < nr; j++) {
+        lv[j] = mf_formlv[wv_rows[ix[j]]].level;
+        if (!(name[j] = wv_name(rc, kit_level(lv[j])->stamp))) return -1;
+    }
+    out->simd_open(out->u, (int)lv[0]);
+    int rcode = wv_body_text(rc, body, out);
+    if (!rcode) out->puts(out->u, "\n");
+    out->simd_close(out->u);
+    if (rcode) return -1;
+    for (unsigned j = nr; j-- > 0;) {
+        wv_blk c = { &x, &mf_formlv[wv_rows[ix[j]]], j + 1 < nr ? name[j + 1] : body };
+        if (kit_level_block(out, &art->includes, lv[j], wv_blk_text, &c)) return -1;
+    }
+    out->simd_open(out->u, (int)lv[0]);
+    rcode = wv_sel_text(rc, name[0], out);
+    out->simd_close(out->u);
+    if (rcode) return -1;
+    kit_note_form(&art->forms, mf_formlv[wv_rows[ix[0]]].form, lv, nr);
+    return 0;
+}
+
 /* THE WALK MACRO (walk-fn's define, walk_vector.md §0, §0.6, §3.4.2), at
  * file scope after the search row's own file-scope text (B-walk-table's
  * stop table), one line: `#define <UP>_MF<h>_WV(S, N, C) T`, where T is the
  * chosen search row's find exactly as the loop would write it (B-walk's, or
  * B-walk-table's over its table), its own trailing space kept. Expanded,
  * the statement is the inline loop's token for token, so its machine code
- * is the loop's (§0.4). Never #undef'ed by the kit (§0.1); no level is
- * written at U2' (the function pair is U3's, under a vector level, §0.5).
+ * is the loop's (§0.4). Never #undef'ed by the kit outside its own vector
+ * redefinition (§0.1); under a vector level (b) of §0.5 follows
+ * (wv_define), and at OFF nothing else is written.
  * THE PHASE MOVE (r415 F7): the find writer runs HERE, at DEFINE, on
  * wf_find_define's own rc, and the use (wf_fn_call) runs no writer, so a
  * writer's rc side effects (`rc->used |= PARAM_S`: wf_b_walk_table,
@@ -219,7 +599,7 @@ int wf_fn_define(mf_art *art, wf_rc *rc, mf_sink *out)
     if (wf_srch_find(rc, &t)) return -1;
     if (t.oom || !t.p) return kit_fail(art, WF_FIND_ID ": out of memory");
     kit_out(out, "#define %s(%s, %s, %s) %s\n", rc->WV, rc->S, rc->N, rc->C, t.p);
-    return 0;
+    return wv_define(art, rc, out);
 }
 
 /* RAISE (the header's): C to the bound's lower half, before the loop, where
@@ -445,6 +825,14 @@ const gate_contract wf_find_ct = WF_FIND_SERVES("wfE", "E-find");
  * construction (one initializer, WF_FIND_SERVES), so the slot cannot decline
  * where E-find was chosen (r411 SLOT-2). */
 const gate_contract wf_fn_ct = WF_FIND_SERVES("wfn", "walk-fn");
+
+/* The walk form's level rows' contracts (formlevels.def's ct cells; kit.h):
+ * E-find's own by construction, as the slot row's, so a level row cannot
+ * decline where the slot was chosen (walk_vector.md §3.2 H2's contract
+ * column, R-64 U3). */
+const gate_contract wf_wv_w32_ct = WF_FIND_SERVES("wfWV", "walk-vector-w32");
+const gate_contract wf_wv_w16_ct = WF_FIND_SERVES("wfWV", "walk-vector-w16");
+const gate_contract wf_wv_q16_ct = WF_FIND_SERVES("wfWV", "walk-vector-q16");
 
 const arm wf_find_arm = {
     WF_FIND_ID,

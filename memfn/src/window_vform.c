@@ -134,22 +134,25 @@ static const unsigned nib_ops[] = { LC_TYPE, LC_LOAD, LC_SHUFFLE, LC_SETV, LC_XO
  * lookups by the low nibble (the high half of the byte range through the
  * top bit's flip) OR-ed into `bm`, and the high nibble's bit `bit`; a lane
  * is a member iff AND(bm, bit) is nonzero, the expression written into
- * `*m` (arena text). B is 32 or 16. 0, or -1 out of memory (recorded). */
-static int vs_nib_member(mf_sink *o, mf_art *art, const char *const *c, unsigned b,
-                         const uint8_t bm[32], const char **m)
+ * `*m` (arena text). B is 32 or 16; the lines at indent `ind`, the load at
+ * `addr` (V's `p`; the walk form's block address, window_find.c). 0, or -1
+ * out of memory (recorded). */
+int vs_nib_member(mf_sink *o, mf_art *art, const char *const *c, unsigned b,
+                  const uint8_t bm[32], const char *ind, const char *addr, const char **m)
 {
     const char *v = c[LC_TYPE], *shuf = c[LC_SHUFFLE], *setv = c[LC_SETV];
     uint8_t lo_t[16], hi_t[16];
     vs_truffle_tables(bm, lo_t, hi_t);
-    kit_out(o, "    const %s x = %s((const %s *)p);\n", v, c[LC_LOAD], v);
-    kit_out(o, "    const %s b0 = %s(%s(", v, shuf, setv);
+    kit_out(o, "%sconst %s x = %s((const %s *)%s);\n", ind, v, c[LC_LOAD], v, addr);
+    kit_out(o, "%sconst %s b0 = %s(%s(", ind, v, shuf, setv);
     vs_table(o, lo_t, b / 16);
-    kit_out(o, "), x);\n    const %s b1 = %s(%s(", v, shuf, setv);
+    kit_out(o, "), x);\n%sconst %s b1 = %s(%s(", ind, v, shuf, setv);
     vs_table(o, hi_t, b / 16);
     kit_out(o, "), %s(x, %s(-128)));\n", c[LC_XOR], c[LC_SET1]);
-    kit_out(o, "    const %s bm = %s(b0, b1);\n", v, c[LC_OR]);
-    kit_out(o, "    const %s hn = %s(%s(x, 4), %s(15));\n", v, c[LC_AND], c[LC_SRLI16], c[LC_SET1]);
-    kit_out(o, "    const %s bit = %s(%s(", v, shuf, setv);
+    kit_out(o, "%sconst %s bm = %s(b0, b1);\n", ind, v, c[LC_OR]);
+    kit_out(o, "%sconst %s hn = %s(%s(x, 4), %s(15));\n", ind, v, c[LC_AND], c[LC_SRLI16],
+            c[LC_SET1]);
+    kit_out(o, "%sconst %s bit = %s(%s(", ind, v, shuf, setv);
     for (unsigned g = 0; g < b / 8; g++)
         kit_out(o, "%s-128, 64, 32, 16, 8, 4, 2, 1", g ? ", " : "");
     kit_out(o, "), hn);\n");
@@ -172,7 +175,7 @@ static int vs_nib_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
     if (kit_level_cells(art, lv, b, nib_ops, sizeof nib_ops / sizeof nib_ops[0], c)) return -1;
     const char *m = NULL;
     vs_head(o, "always_inline", blk, "p", NULL, NULL);
-    if (vs_nib_member(o, art, c, b, bm, &m)) return -1;
+    if (vs_nib_member(o, art, c, b, bm, "    ", "p", &m)) return -1;
     vs_all_lanes(o, c, m, VS_LANE_NONZERO);
     *setup = "";
     *args = "";
@@ -189,20 +192,38 @@ static const unsigned tbl_ops[] = { LC_TYPE, LC_TYPE2, LC_LOAD, LC_SET1, LC_AND,
  * (x & 7) through the 16-entry one of `bn` (`z`); a lane is a member iff
  * TST(y, z) is all ones, the expression written into `*m`. `x >> 3` is
  * always in 0..31, so the lookup's out-of-range zeroing never fires, for
- * every set. 0, or -1 out of memory (recorded). */
-static int vs_tbl_member(mf_sink *o, mf_art *art, const char *const *c, const char *tn,
-                         const char *bn, const char **m)
+ * every set. The lines at indent `ind`, the load at `addr` (V's `p`; the
+ * walk form's block address). 0, or -1 out of memory (recorded). */
+int vs_tbl_member(mf_sink *o, mf_art *art, const char *const *c, const char *tn,
+                  const char *bn, const char *ind, const char *addr, const char **m)
 {
     const char *v = c[LC_TYPE], *ld = c[LC_LOAD];
-    kit_out(o, "    const %s x = %s(p);\n", v, ld);
-    kit_out(o, "    const %s y = %s(%s, %s(x, 3));\n", v, c[LC_TBL2], tn, c[LC_SHR]);
-    kit_out(o, "    const %s z = %s(%s, %s(x, %s(7)));\n", v, c[LC_TBL1], bn, c[LC_AND], c[LC_SET1]);
+    kit_out(o, "%sconst %s x = %s(%s);\n", ind, v, ld, addr);
+    kit_out(o, "%sconst %s y = %s(%s, %s(x, 3));\n", ind, v, c[LC_TBL2], tn, c[LC_SHR]);
+    kit_out(o, "%sconst %s z = %s(%s, %s(x, %s(7)));\n", ind, v, c[LC_TBL1], bn, c[LC_AND],
+            c[LC_SET1]);
     kb e;
     kb_init(&e, art->a);
     kb_printf(&e, "%s(y, z)", c[LC_TST]);
     if (e.oom || !e.p) return kit_fail(art, "window family: out of memory");
     *m = e.p;
     return 0;
+}
+
+/* THE BITMAP TABLES' SETUP LINES (H5: one writer for V and the walk form):
+ * the set's bitmap `bm` as `static const unsigned char <mn>[32]` (INDEX
+ * order, loaded, never a vector literal: neon_v.md §3.6), the bit table
+ * `bb`, and their loads `t` (TYPE2) and `b` (TYPE), into `t_`. `mn` is V's
+ * `m`, or the walk form's own name where its block mask is `m`. */
+void vs_tbl_setup(kb *t_, const char *const *c, const char *mn, const uint8_t bm[32])
+{
+    const char *v = c[LC_TYPE], *v2 = c[LC_TYPE2], *ld = c[LC_LOAD];
+    kb_printf(t_, "    static const unsigned char %s[32] = { ", mn);
+    for (unsigned i = 0; i < 32; i++) kb_printf(t_, "%s%u", i ? ", " : "", (unsigned)bm[i]);
+    kb_printf(t_, " };\n    static const unsigned char bb[16] = { ");
+    for (unsigned i = 0; i < 16; i++) kb_printf(t_, "%s%u", i ? ", " : "", 1u << (i & 7));
+    kb_printf(t_, " };\n    const %s t = { { %s(%s), %s(%s + 16) } };\n", v2, ld, mn, ld, mn);
+    kb_printf(t_, "    const %s b = %s(bb);\n", v, ld);
 }
 
 /* THE BITMAP TEST (neon_v.md §3.1-§3.3; arm64): the set's 256-bit bitmap
@@ -218,7 +239,7 @@ static int vs_tbl_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
 {
     const char *c[LC_NOP] = { 0 };
     if (kit_level_cells(art, lv, b, tbl_ops, sizeof tbl_ops / sizeof tbl_ops[0], c)) return -1;
-    const char *v = c[LC_TYPE], *v2 = c[LC_TYPE2], *ld = c[LC_LOAD];
+    const char *v = c[LC_TYPE], *v2 = c[LC_TYPE2];
     /* the helper's two trailing parameters and the calls' two trailing arguments: one pair,
      * written from the same names (tn, bn) */
     const char *tn = "t", *bn = "b";
@@ -230,16 +251,11 @@ static int vs_tbl_b(mf_sink *o, mf_art *art, unsigned lv, unsigned b, const char
     if (tail.oom || !tail.p || call.oom || !call.p) return kit_fail(art, "window family: out of memory");
     const char *m = NULL;
     vs_head(o, "always_inline", blk, "p", NULL, tail.p);
-    if (vs_tbl_member(o, art, c, tn, bn, &m)) return -1;
+    if (vs_tbl_member(o, art, c, tn, bn, "    ", "p", &m)) return -1;
     vs_all_lanes(o, c, m, VS_LANE_ONES);
     kb t;
     kb_init(&t, art->a);
-    kb_printf(&t, "    static const unsigned char m[32] = { ");
-    for (unsigned i = 0; i < 32; i++) kb_printf(&t, "%s%u", i ? ", " : "", (unsigned)bm[i]);
-    kb_printf(&t, " };\n    static const unsigned char bb[16] = { ");
-    for (unsigned i = 0; i < 16; i++) kb_printf(&t, "%s%u", i ? ", " : "", 1u << (i & 7));
-    kb_printf(&t, " };\n    const %s t = { { %s(m), %s(m + 16) } };\n", v2, ld, ld);
-    kb_printf(&t, "    const %s b = %s(bb);\n", v, ld);
+    vs_tbl_setup(&t, c, "m", bm);
     if (t.oom || !t.p) return kit_fail(art, "window family: out of memory");
     *setup = t.p;
     *args = call.p;

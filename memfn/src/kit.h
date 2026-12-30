@@ -1043,7 +1043,18 @@ enum {
     MF_I_BROADCAST = 1u << 4,   /* a byte broadcast to every lane           */
     MF_I_CTZ       = 1u << 5,   /* count trailing zeros (scalar)            */
     MF_I_PDEP_PEXT = 1u << 6,   /* BMI2 deposit/extract (Zen 1: microcoded) */
-    MF_I_GATHER    = 1u << 7    /* vector gathers                           */
+    MF_I_GATHER    = 1u << 7,   /* vector gathers                           */
+    /* the walk form's level bodies (walk_vector.md §3.2 H2's insn column,
+       R-64 U3); read by C9's -O0 leg (2) through its MF_I_* to mnemonic map
+       (tests/memfn/simd_floor_check.py), which names VECTOR-ONLY mnemonics */
+    MF_I_OR        = 1u << 8,   /* vector or                                */
+    MF_I_SHUFFLE   = 1u << 9,   /* bytewise table shuffle (pshufb)          */
+    MF_I_XOR       = 1u << 10,  /* vector xor                               */
+    MF_I_TABLE     = 1u << 11,  /* NEON table lookup (tbl)                  */
+    MF_I_TEST      = 1u << 12,  /* NEON bitwise test (cmtst)                */
+    MF_I_SUB       = 1u << 13,  /* bytewise subtract                        */
+    MF_I_MINU      = 1u << 14,  /* bytewise unsigned minimum                */
+    MF_I_NARROW    = 1u << 15   /* NEON narrowing shift (shrn)              */
 };
 
 enum {
@@ -1089,9 +1100,9 @@ typedef struct mf_lvin {
  *   over   NULL-terminated names of the BODY rows it may sit over;
  *   rungs  NULL-terminated names of the narrower same-form rows its ladder
  *          NAMES, top-down (data, never a walk-on);
- *   insn   the MF_I_* classes its text uses; UNREAD today (no C reads it,
- *          nor levels.def's `forbid`): U3's design names the check that
- *          reads it, or the column goes (r391 STRUCT-2);
+ *   insn   the MF_I_* classes its text uses; no C reads it (nor levels.def's
+ *          `forbid`): C9's -O0 leg (2) reads the walk form's rows' column
+ *          from this file (walk_vector.md §6, R-64 U3; r391 STRUCT-2);
  *   reach  its derived reach (VW + T, a CORRECTNESS bound, §R4.9.3);
  *   guarded_max  its bound on the guarded bytes one rendering writes
  *          (Q-R9-9, D155 item 9; tests/memfn/simd_bounds.tsv pins it);
@@ -1212,6 +1223,22 @@ int mfind_render(mf_art *art, const mf_hooks *h, const void *x, const mf_formdec
 #define wf_v_w32_ct      MF_NS(wf_v_w32_ct)
 #define wf_v_q16_ct      MF_NS(wf_v_q16_ct)
 extern const gate_contract wf_v_w32_ct, wf_v_q16_ct;
+
+/* window_find.c: THE WALK FORM's level rows (walk_vector.md §4.2, R-64 U3;
+ * formlevels.def `walk-vector-w32`/`-w16`/`-q16`): their contracts, E-find's
+ * own shape by construction (WF_FIND_SERVES, as the slot row's), so a level
+ * row cannot decline where the slot was chosen; `wv_applies`, the row's
+ * COVERS test over the stop set and the fit test; `wv_render`, the kernel
+ * at the row's level over the site's names (walk input: window.h wf_wvin). */
+#define wf_wv_w32_ct     MF_NS(wf_wv_w32_ct)
+#define wf_wv_w16_ct     MF_NS(wf_wv_w16_ct)
+#define wf_wv_q16_ct     MF_NS(wf_wv_q16_ct)
+#define wv_applies       MF_NS(wv_applies)
+#define wv_render        MF_NS(wv_render)
+extern const gate_contract wf_wv_w32_ct, wf_wv_w16_ct, wf_wv_q16_ct;
+int wv_applies(const void *x, const mf_formdecl *d);
+int wv_render(mf_art *art, const mf_hooks *h, const void *x, const mf_formdecl *d,
+              const char *fall, mf_sink *o);
 
 /* THE KIT'S NAMED POLICY SET: every mf_site.policy bit the kit reads, declared
  * once. A bit outside it is unnamed: mf_define refuses it (define_sel), and
@@ -1389,6 +1416,54 @@ typedef int (*kit_lvl_text)(void *ctx, mf_sink *o);
 #define kit_level_block MF_NS(kit_level_block)
 int kit_level_block(mf_sink *o, uint32_t *includes, unsigned lv, kit_lvl_text text,
                     void *ctx);
+/* THE SET-FIND KERNEL (walk_vector.md §3.2 H1; vany.c, the ONE loop writer):
+ * one level's helper `<fn>__<stamp>`, bracketed whole by kit_level_block,
+ * over positions [pos + d, n): the entry test (falling to `fall` with the
+ * head's arguments where pos + d >= n or fewer than VW bytes remain), the
+ * membership's setup lines, the whole blocks, then ONE unmasked final block
+ * at n - VW; it returns the least member position p, as p - d, else n - d.
+ * The names `s`, `n`, `pos` are the head's parameters; `attrs` the head's
+ * attribute text after `static inline ` ("" or "__attribute__((..)) "); `d`
+ * the offset, written by the one signed-offset index writer (wf_at, register
+ * row 56). `setup` writes the lines after the entry test (may be NULL);
+ * `mask` writes, at indent `ind`, the lines of one block's member mask read
+ * at the address text `addr`, the last `<row mtype> m = ..;`. The lane is
+ * the row's ctz builtin of `m` shifted right by its lane shift. vany renders
+ * it at d = 0 with its own names (its bytes held by the render diff). */
+typedef struct kit_kern {
+    const char *fn, *attrs, *s, *n, *pos, *fall;
+    long long d;
+    const mf_formdecl *row;
+    int (*setup)(const void *ctx, mf_sink *o);
+    int (*mask)(const void *ctx, mf_sink *o, const char *ind, const char *addr);
+    const void *ctx;
+} kit_kern;
+#define kit_kern_level MF_NS(kit_kern_level)
+#define kit_kern_text  MF_NS(kit_kern_text)
+int kit_kern_level(mf_sink *o, uint32_t *includes, const kit_kern *k);
+int kit_kern_text(void *ctx, mf_sink *o);
+/* The kernel's EQ-OR membership (vany.c; walk_vector.md §3.2 H1/H5): the
+ * level's cells `c` (kit_level_cells: TYPE, SET1, LOAD, OR, CMPEQ,
+ * MOVEMASK), the row's mask type and the k DISTINCT members m[0..k). The
+ * setup line broadcasts each member once (`v0`, `v1`, ..); the mask lines
+ * load `x` at `addr` and OR one compare per member into `m`. */
+typedef struct kit_eqor {
+    const char *const *c;
+    const char *mtype;
+    const uint8_t *m;
+    unsigned k;
+} kit_eqor;
+#define kit_eqor_mask  MF_NS(kit_eqor_mask)
+#define kit_eqor_setup MF_NS(kit_eqor_setup)
+void kit_eqor_mask(mf_sink *o, const kit_eqor *e, const char *ind, const char *addr);
+void kit_eqor_setup(mf_sink *o, const kit_eqor *e);
+/* THE FIT TEST's counting core (walk_vector.md §3.2 H6): 1 iff the bytes
+ * `text` writes (into a counting sink, never stored), plus one blank line,
+ * are at most `gmax`; the art's RUN_WORDS count is kept. FUNC's
+ * ofs_fn_fits and the walk form's wv_applies call it with their own head,
+ * body and call lines. */
+#define kit_fits MF_NS(kit_fits)
+int kit_fits(mf_art *art, uint32_t gmax, kit_lvl_text text, void *ctx);
 /* THE TOKEN, one writer: `<form>@<stamp>[+<stamp>..]` for levels lv[0..n),
  * top-down, comma-joined onto forms (match_api.md §6.3.10). */
 #define kit_note_form MF_NS(kit_note_form)
@@ -1710,6 +1785,16 @@ int kit_row_denied(const kit_table *t, size_t i, const gate_in *in, uint64_t den
  * declines no field), as `kit_walk`'s; `why` may be NULL. */
 int kit_ask(const kit_table *t, size_t i, const gate_in *in, unsigned gphases,
             uint64_t denies, const void *x, const gate_tctx *tc, gate_verdict *why);
+
+/* THE LADDER WALKER (§R4.9.2.3 "the ladder"; walk_vector.md §3.2 H6, r396
+ * AGG-4 (b)), one for every table whose level rows NAME rungs (FUNC's
+ * fn_rows[], the walk form's wv_table): out[0] = `top`, then each row its
+ * declaration's `rungs` names (found by `named`, t->n where none) that
+ * kit_ask would choose, top-down, at most `max`. Their count. */
+#define kit_rungs MF_NS(kit_rungs)
+unsigned kit_rungs(const kit_table *t, size_t top, const char *const *rungs,
+                   size_t (*named)(const char *name), const gate_in *in, const gate_tctx *tc,
+                   uint64_t denies, const void *x, size_t *out, unsigned max);
 
 /* 1 iff `--memfn=` string `opts` holds the token `no-<name>` (options.c; the
  * string was validated by mf_opts_check). NULL `opts` or `name`: 0. */

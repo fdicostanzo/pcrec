@@ -31,6 +31,8 @@
  *                wrong order.
  *   span-vector  kit_walk over V's own table (window_vform.c): w32 and q16,
  *                disjoint by arch.
+ *   walk-vector  kit_walk over the walk form's wv_table (window_find.c):
+ *                w32, w16, q16, the widest first; w32's ladder names w16.
  *
  * guarded_max, per form (each pinned equal to tests/memfn/simd_bounds.tsv by
  * tests/memfn/simd_guarded_check.py; a row of a form with no MEMFN_FORMS
@@ -125,5 +127,41 @@ MF_FORMLV(V_Q16, "span-vector-q16", "span-vector", LV_A64_Q16, "span-vector-q16"
           &wf_v_q16_ct, NULL, NULL, 0,
           NULL, NULL, NULL, 0)
 
+/* walk-vector (window_find.c, R-64 U3; walk_vector.md §4.2): the window
+   search's byte walk under a vector level, the set-find kernel (vany.c,
+   kit_kern_level) at the site's names and offset, over the function SLOT
+   row walk-fn (window_ren.c ren_fn[]). First match, widest first: w32
+   names w16 as its rung; w16 and q16 name none. CANDIDATE rows (D155
+   Q-R9-2): kept or deleted by U3's timing rule (docs/dev/lanes/
+   u3time_rule.md). guarded_max: a BOUND BY CONSTRUCTION through the fit
+   test (wv_applies over kit_fits, H6): one rendering of the row's level
+   block plus the walk's bracket A (`__body`) and bracket B (the selector
+   and the redefinition), at the site's names; CHOSEN shape bounds, rounded
+   up, that admit every set (an EQ-OR of three members, four ranges, the
+   truffle and bitmap tables) at a prefix of up to 40 bytes and handle up to
+   five digits, measured over G2's generated walk space (memfn/tests/
+   run_g2_wv.sh's ledger). */
+#define WV_W32_INSN (MF_I_LOADU | MF_I_CMPEQ | MF_I_OR | MF_I_MOVEMASK | MF_I_BROADCAST | \
+                     MF_I_CTZ | MF_I_SHUFFLE | MF_I_XOR | MF_I_AND)
+#define WV_W16_INSN (MF_I_LOADU | MF_I_CMPEQ | MF_I_OR | MF_I_MOVEMASK | MF_I_BROADCAST | \
+                     MF_I_CTZ | MF_I_SUB | MF_I_MINU)
+#define WV_Q16_INSN (MF_I_LOADU | MF_I_AND | MF_I_BROADCAST | MF_I_TABLE | MF_I_TEST | \
+                     MF_I_NARROW | MF_I_CTZ)
+MF_FORMLV(WV_W32, "walk-vector-w32", "walk-vector", LV_X86_W32, "walk-vector-w32",
+          MF_NAMES("walk-fn"), MF_NAMES("walk-vector-w16"), WV_W32_INSN, NULL, 4600,
+          &wf_wv_w32_ct, wv_applies, wv_render, 0,
+          "unsigned", "__builtin_ctz", NULL, 0)
+MF_FORMLV(WV_W16, "walk-vector-w16", "walk-vector", LV_X86_W16, "walk-vector-w16",
+          MF_NAMES("walk-fn"), NULL, WV_W16_INSN, NULL, 3000,
+          &wf_wv_w16_ct, wv_applies, wv_render, 0,
+          "unsigned", "__builtin_ctz", NULL, 0)
+MF_FORMLV(WV_Q16, "walk-vector-q16", "walk-vector", LV_A64_Q16, "walk-vector-q16",
+          MF_NAMES("walk-fn"), NULL, WV_Q16_INSN, NULL, 3200,
+          &wf_wv_q16_ct, wv_applies, wv_render, 0,
+          "unsigned long long", "__builtin_ctzll", NULL, 2)
+
 #undef VRUN_INSN
 #undef MFIND_INSN
+#undef WV_W32_INSN
+#undef WV_W16_INSN
+#undef WV_Q16_INSN

@@ -644,22 +644,34 @@ static size_t fn_row_named(const char *name)
     return NFN;
 }
 
+/* kit.h: THE LADDER WALKER. */
+unsigned kit_rungs(const kit_table *t, size_t top, const char *const *rungs,
+                   size_t (*named)(const char *name), const gate_in *in, const gate_tctx *tc,
+                   uint64_t denies, const void *x, size_t *out, unsigned max)
+{
+    unsigned nr = 0;
+    out[nr++] = top;
+    for (const char *const *r = rungs; r && *r && nr < max; r++) {
+        size_t i = named(*r);
+        if (i < t->n && kit_ask(t, i, in, MF_PH_DEFINE, denies, x, tc, NULL)) out[nr++] = i;
+    }
+    return nr;
+}
+
 /* The RENDERED rungs, top-down (§R4.9.2.3 "the ladder"): the chosen PREFIX
  * row, then each rung its declaration NAMES, re-asked walk tests 1-5 by
- * kit_ask (a rung that fails is skipped, and traced). Their count. */
+ * kit_ask (a rung that fails is skipped, and traced), by the kit's one
+ * ladder walker. Their count. */
 static unsigned fn_rungs(mf_art *art, uint32_t handle, const mf_hooks *h,
                          const fn_in *x, const fn_row *top,
                          const fn_row *rung[MF_NLEVEL])
 {
-    unsigned nr = 0;
-    rung[nr++] = top;
     gate_in in = { .s = x->lv.site, .h = h, .art = art };
     gate_tctx tc = { art, "fn", handle, MF_PH_DEFINE, &in, 1, 0, 0, NULL };
-    for (const char *const *r = top->decl->rungs; r && *r && nr < MF_NLEVEL; r++) {
-        size_t i = fn_row_named(*r);
-        if (i < NFN && kit_ask(&fn_table, i, &in, MF_PH_DEFINE, art->denies, x, &tc, NULL))
-            rung[nr++] = &fn_rows[i];
-    }
+    size_t ix[MF_NLEVEL];
+    unsigned nr = kit_rungs(&fn_table, (size_t)(top - fn_rows), top->decl->rungs, fn_row_named,
+                            &in, &tc, art->denies, x, ix, MF_NLEVEL);
+    for (unsigned j = 0; j < nr; j++) rung[j] = &fn_rows[ix[j]];
     return nr;
 }
 
@@ -758,22 +770,38 @@ static int fit_cmt_open(void *u, int tier)
     return 0;
 }
 
-/* kit.h: THE FIT TEST. The helper's longest name is `<fn>__body`'s (a level
+/* kit.h: THE FIT TEST's counting core, and FUNC's fit test (its caller
+ * here). The helper's longest name is `<fn>__body`'s (a level
  * stamp is shorter: levels.def `w16`/`w32`), so the head, the fall-through
  * and the selector's call line are counted at x->body_fn. */
-int ofs_fn_fits(const fn_in *x, const mf_formdecl *d)
+int kit_fits(mf_art *art, uint32_t gmax, kit_lvl_text text, void *ctx)
 {
-    if (!x->art || !x->h || !x->body_fn) return 0;
-    mf_art *art = x->art;
     size_t n = 0;
     mf_sink c = { .u = &n, .puts = fit_puts, .vprintf = fit_vprintf,
                   .cmt_open = fit_cmt_open, .cstr = fit_cstr };
     long long words = art->words;
-    int rc = fn_head(art, x->h, x->lv.p, x->body_fn, &c) ||
-             d->render(art, x->h, x, d, x->body_fn, &c) ||
-             fn_call_line(art, x->h, x->lv.p, x->body_fn, &c);
+    int rc = text(ctx, &c);
     art->words = words;
-    return !rc && n + 1 <= d->guarded_max;   /* + the blank line after the helper */
+    return !rc && n + 1 <= gmax;   /* + the blank line after the helper */
+}
+
+/* The FUNC helper's counted text: its head, the row's body and the
+ * selector's call line, at x->body_fn. */
+typedef struct { const fn_in *x; const mf_formdecl *d; } fn_fit_ctx;
+static int fn_fit_text(void *ctx, mf_sink *o)
+{
+    const fn_fit_ctx *f = ctx;
+    const fn_in *x = f->x;
+    return fn_head(x->art, x->h, x->lv.p, x->body_fn, o) ||
+           f->d->render(x->art, x->h, x, f->d, x->body_fn, o) ||
+           fn_call_line(x->art, x->h, x->lv.p, x->body_fn, o) ? -1 : 0;
+}
+
+int ofs_fn_fits(const fn_in *x, const mf_formdecl *d)
+{
+    if (!x->art || !x->h || !x->body_fn) return 0;
+    fn_fit_ctx f = { x, d };
+    return kit_fits(x->art, d->guarded_max, fn_fit_text, &f);
 }
 
 /* `<fn>__<level stamp>`, a rung's helper name ([D155]; levels.def's token). */

@@ -23,6 +23,14 @@
  * call. How a priced choice later offers it is an open question
  * (docs/dev/lanes/simdset_report.md), not decided by this file.
  *
+ * THE KERNEL (walk_vector.md §3.2 H1, R-64 U3): this file's level writer
+ * is THE set-find kernel, `kit_kern_level` (kit.h), with its EQ-OR
+ * membership (`kit_eqor_*`); the walk form's level bodies (window_find.c)
+ * are the same kernel at the site's names, offset and head attributes, with
+ * the membership its row chooses. vany's entry stays NOT ROUTED and renders
+ * the kernel at d = 0 with its own names, byte for byte as before (the
+ * render diff, memfn/tests/run_g2_render.sh, holds it).
+ *
  * THE TEXT, in the seam's shape (ofsskip.c, D155) so a later routing can
  * reuse it: `<fn>__body`, the scalar byte loop; one helper `<fn>__<stamp>`
  * per row of its own the caller's TARGET admits (unit U2: no CPU `#if`; the text is
@@ -99,10 +107,10 @@
  * served level missing any spelling is an internal inconsistency, refused,
  * never rendered. */
 typedef struct {
-    const char *type, *set1, *load, *or_, *eq, *mmask;
+    const char *c[LC_NOP];
 } vany_ops;
 
-/* The ops vany spells, in vany_ops' order. */
+/* The ops vany spells, fetched into vany_ops' cells (kit_eqor's). */
 static const unsigned vany_cells[] = { LC_TYPE, LC_SET1, LC_LOAD, LC_OR, LC_CMPEQ, LC_MOVEMASK };
 
 /* Level `lv`'s spellings of vany's six ops into *v, levels_c.def's cells at
@@ -111,12 +119,9 @@ static const unsigned vany_cells[] = { LC_TYPE, LC_SET1, LC_LOAD, LC_OR, LC_CMPE
  * validation; the level text reads what it fetched. */
 static int vany_ops_of(unsigned lv, vany_ops *v)
 {
-    const char *c[LC_NOP] = { 0 };
-    if (kit_level_cells(NULL, lv, kit_level(lv)->vw, vany_cells,
-                        sizeof vany_cells / sizeof vany_cells[0], c))
-        return -1;
-    *v = (vany_ops){ c[LC_TYPE], c[LC_SET1], c[LC_LOAD], c[LC_OR], c[LC_CMPEQ], c[LC_MOVEMASK] };
-    return 0;
+    *v = (vany_ops){ { 0 } };
+    return kit_level_cells(NULL, lv, kit_level(lv)->vw, vany_cells,
+                           sizeof vany_cells / sizeof vany_cells[0], v->c);
 }
 
 /* vany's rows of the ONE (form, level) table, named by index in walker
@@ -160,92 +165,144 @@ static void vany_body(mf_sink *o, const char *fn, const uint8_t *m, unsigned k)
                   "}\n\n");
 }
 
-/* One block's member mask at `at` (C text): `(MTYPE)MOVEMASK(OR(EQ(x,
+/* One block's member mask at `addr` (C text): `(MTYPE)MOVEMASK(OR(EQ(x,
  * v0), EQ(x, v1)...))` over the block's load `x`, MTYPE the row's mask
- * type (formlevels.def's mask columns, walk_vector.md §3.2 H1/H2). */
-static void vany_mask(mf_sink *o, const vany_ops *v, const mf_formdecl *row, const char *ind,
-                      const char *at, unsigned k)
+ * type (formlevels.def's mask columns, walk_vector.md §3.2 H1/H2). The
+ * kernel's EQ-OR membership writer: vany's, and the walk form's at a set of
+ * at most three members (walk_vector.md §4.2). */
+void kit_eqor_mask(mf_sink *o, const kit_eqor *e, const char *ind, const char *addr)
 {
-    kit_out(o, "%sconst %s x = %s((const %s *)(subject + %s));\n"
+    const char *const *c = e->c;
+    kit_out(o, "%sconst %s x = %s((const %s *)(%s));\n"
                "%s%s m = (%s)%s(",
-            ind, v->type, v->load, v->type, at, ind, row->mtype, row->mtype, v->mmask);
-    for (unsigned j = 0; j + 1 < k; j++) kit_out(o, "%s(", v->or_);
-    for (unsigned j = 0; j < k; j++)
-        kit_out(o, "%s%s(x, v%u)%s", j ? ", " : "", v->eq, j, j ? ")" : "");
+            ind, c[LC_TYPE], c[LC_LOAD], c[LC_TYPE], addr, ind, e->mtype, e->mtype,
+            c[LC_MOVEMASK]);
+    for (unsigned j = 0; j + 1 < e->k; j++) kit_out(o, "%s(", c[LC_OR]);
+    for (unsigned j = 0; j < e->k; j++)
+        kit_out(o, "%s%s(x, v%u)%s", j ? ", " : "", c[LC_CMPEQ], j, j ? ")" : "");
     o->puts(o->u, ");\n");
+}
+
+/* The EQ-OR membership's setup line: each distinct member broadcast once,
+ * `    const T v0 = SET1((char)m0), v1 = ..;`. */
+void kit_eqor_setup(mf_sink *o, const kit_eqor *e)
+{
+    kit_out(o, "    const %s ", e->c[LC_TYPE]);
+    for (unsigned j = 0; j < e->k; j++)
+        kit_out(o, "%sv%u = %s((char)%u)", j ? ", " : "", j, e->c[LC_SET1], e->m[j]);
+    o->puts(o->u, ";\n");
 }
 
 /* The first member lane of mask `m`: `(size_t)CTZ(m)`, or `((size_t)CTZ(m)
  * >> SHIFT)` where the row's lanes are wider than one mask bit. */
-static void vany_lane(mf_sink *o, const mf_formdecl *row)
+static void kern_lane(kb *b, const mf_formdecl *row)
 {
-    if (row->shift) kit_out(o, "((size_t)%s(m) >> %u)", row->ctz, row->shift);
-    else            kit_out(o, "(size_t)%s(m)", row->ctz);
+    if (row->shift) kb_printf(b, "((size_t)%s(m) >> %u)", row->ctz, row->shift);
+    else            kb_printf(b, "(size_t)%s(m)", row->ctz);
 }
 
-/* One level's text context: the kernel's name, the row, its fall-through,
- * the distinct members and the level's spellings (fetched by the entry). */
-typedef struct {
-    const char *fn;
-    const mf_formdecl *row;
-    const char *fall;
-    const uint8_t *m;
-    unsigned k;
-    const vany_ops *v;
-} vany_blk;
-
-/* One level's helper `<fn>__<stamp>` (kit_level_block's text, so the
- * bracket, the header bit and the blank line are that writer's): the entry
- * test (falling to `fall`), the block loop and the final block (the module
- * comment's THE FORM). No guard (unit U2): the level is rendered only where
- * the target admits it, and the host's region supplies its ISA. The first
- * member lane is the row's ctz builtin of the mask, shifted right by the
- * row's lane shift (0 at both x86 rows: one mask bit per lane). */
-static int vany_blk_text(void *ctx, mf_sink *o)
+/* The kernel's own scratch (it has no art): a bump pool on the writer's
+ * stack for the few position texts it composes (each < 256 bytes). */
+typedef struct { char *p; size_t left; } kern_pool;
+static void *kern_alloc(void *u, size_t n)
 {
-    const vany_blk *c = ctx;
-    const char *fn = c->fn, *fall = c->fall;
-    const uint8_t *m = c->m;
-    const unsigned lv = c->row->level, k = c->k;
-    const mf_level *l = kit_level(lv);
-    const vany_ops *v = c->v;
-    char suffix[32];
-    snprintf(suffix, sizeof suffix, "__%s", l->stamp);
-    vany_head(o, fn, suffix);
-    kit_out(o, "    if (pos >= n || n - pos < %u) return %s(subject, n, pos);\n"
-               "    const %s ", l->vw, fall, v->type);
-    for (unsigned j = 0; j < k; j++)
-        kit_out(o, "%sv%u = %s((char)%u)", j ? ", " : "", j, v->set1, m[j]);
-    kit_out(o, ";\n"
-               "    size_t i = pos;\n"
-               "    for (; n - i >= %u; i += %u) {\n", l->vw, l->vw);
-    vany_mask(o, v, c->row, "        ", "i", k);
-    o->puts(o->u, "        if (m) return i + ");
-    vany_lane(o, c->row);
-    kit_out(o, ";\n"
+    kern_pool *q = u;
+    if (n > q->left) return NULL;
+    void *r = q->p;
+    q->p += n;
+    q->left -= n;
+    return r;
+}
+
+/* kit.h: one level's helper, UNBRACKETED (kit_level_block's text, so the
+ * bracket, the header bit and the blank line are that writer's; the walk
+ * form's fit test counts it into a counting sink; ctx a const kit_kern *): the entry test, the setup,
+ * the block loop and the final block (the module comment's THE FORM), in
+ * position terms q = pos + d and returning p - d (kit.h kit_kern). No guard
+ * (unit U2): the level is rendered only where the target admits it, and the
+ * host's region supplies its ISA. At d = 0 every `+ d` / `- d` is dropped
+ * (wf_at), so vany's text is the kernel at its own names. */
+int kit_kern_text(void *ctx, mf_sink *o)
+{
+    const kit_kern *k = ctx;
+    const mf_level *l = kit_level(k->row->level);
+    char pool[2048];
+    kern_pool q = { pool, sizeof pool };
+    mf_arena a = { &q, kern_alloc };
+    kb at, atp, base, hit, last, lhit, miss;
+    kb_init(&at, &a);
+    kb_init(&atp, &a);
+    kb_init(&base, &a);
+    kb_init(&hit, &a);
+    kb_init(&last, &a);
+    kb_init(&lhit, &a);
+    kb_init(&miss, &a);
+    wf_at(&at, k->pos, k->d);                       /* q = pos + d */
+    if (k->d) kb_printf(&atp, "(%s)", at.p ? at.p : "");
+    else      kb_puts(&atp, at.p ? at.p : "");
+    kb_puts(&base, "i + ");
+    kern_lane(&base, k->row);
+    wf_at(&hit, base.p ? base.p : "", -k->d);       /* a block hit, as p - d */
+    kb_printf(&last, "%s - %u + ", k->n, l->vw);
+    kern_lane(&last, k->row);
+    wf_at(&lhit, last.p ? last.p : "", -k->d);      /* the final block's hit */
+    wf_at(&miss, k->n, -k->d);                      /* no member: n - d */
+    if (at.oom || atp.oom || base.oom || hit.oom || last.oom || lhit.oom || miss.oom ||
+        !hit.p || !lhit.p || !miss.p)
+        return -1;
+    kit_out(o, "static inline %ssize_t %s__%s(const unsigned char *%s, size_t %s, size_t %s)\n"
+               "{\n", k->attrs, k->fn, l->stamp, k->s, k->n, k->pos);
+    kit_out(o, "    if (%s >= %s || %s - %s < %u) return %s(%s, %s, %s);\n", at.p, k->n, k->n,
+            atp.p, l->vw, k->fall, k->s, k->n, k->pos);
+    if (k->setup && k->setup(k->ctx, o)) return -1;
+    char addr[512];
+    kit_out(o, "    size_t i = %s;\n"
+               "    for (; %s - i >= %u; i += %u) {\n", at.p, k->n, l->vw, l->vw);
+    snprintf(addr, sizeof addr, "%s + i", k->s);
+    if (k->mask(k->ctx, o, "        ", addr)) return -1;
+    kit_out(o, "        if (m) return %s;\n"
                "    }\n"
-               "    if (i == n) return n;\n"
-               "    {\n");
-    char at[32];
-    snprintf(at, sizeof at, "(n - %u)", l->vw);
-    vany_mask(o, v, c->row, "        ", at, k);
-    kit_out(o, "        if (m) return n - %u + ", l->vw);
-    vany_lane(o, c->row);
-    o->puts(o->u, ";\n"
-                  "    }\n"
-                  "    return n;\n"
-                  "}\n");
+               "    if (i == %s) return %s;\n"
+               "    {\n", hit.p, k->n, miss.p);
+    snprintf(addr, sizeof addr, "%s + (%s - %u)", k->s, k->n, l->vw);
+    if (k->mask(k->ctx, o, "        ", addr)) return -1;
+    kit_out(o, "        if (m) return %s;\n"
+               "    }\n"
+               "    return %s;\n"
+               "}\n", lhit.p, miss.p);
     return 0;
 }
 
-/* One row's block (its level's), bracketed whole by the kit's one
- * level-block writer, its header bit ORed into *includes. 0, or
- * kit_level_block's -1. */
+/* kit.h: THE SET-FIND KERNEL, one level's helper, bracketed whole by the
+ * kit's one level-block writer, its header bit ORed into *includes. 0, or
+ * -1 (a writer failed or the kernel's scratch ran out). */
+int kit_kern_level(mf_sink *o, uint32_t *includes, const kit_kern *k)
+{
+    return kit_level_block(o, includes, k->row->level, kit_kern_text, (void *)k);
+}
+
+/* vany's membership callbacks over its EQ-OR context. */
+static int vany_setup_cb(const void *ctx, mf_sink *o)
+{
+    kit_eqor_setup(o, ctx);
+    return 0;
+}
+
+static int vany_mask_cb(const void *ctx, mf_sink *o, const char *ind, const char *addr)
+{
+    kit_eqor_mask(o, ctx, ind, addr);
+    return 0;
+}
+
+/* One row's block (its level's): the kernel at d = 0 over vany's own names
+ * and head, its EQ-OR membership over the distinct members. 0, or -1. */
 static int vany_level(mf_sink *o, const char *fn, const mf_formdecl *row, const char *fall,
                       const uint8_t *m, unsigned k, const vany_ops *v, uint32_t *includes)
 {
-    vany_blk c = { fn, row, fall, m, k, v };
-    return kit_level_block(o, includes, row->level, vany_blk_text, &c);
+    kit_eqor e = { v->c, row->mtype, m, k };
+    kit_kern kk = { fn, "", "subject", "n", "pos", fall, 0, row, vany_setup_cb, vany_mask_cb,
+                    &e };
+    return kit_kern_level(o, includes, &kk);
 }
 
 /* The selector's line writers (kit_selector): its head, and its one call
