@@ -342,8 +342,11 @@ fi
 # constants, the same on every artifact.
 MACHINERY=' TIER_NOTE CHARGE_WORK PRUNE_TOO_SHORT PRUNE_CLAMP_SPAN TRAIL TRAIL_CHECK SET PUSH CUT CALL ITER_INIT PASS FAIL '
 # The window search's WALK MACRO (R-64 U2', walk_vector.md rev 4.1 §0.7 item
-# 12) is a program step, no decision: exempted by its NAME PATTERN read off the
-# raw line before the name is stripped, FUNCTION-LIKE only (the `(` right after
+# 12) and, since R-67 U1 (walk_loop.md §9), its LOOP and TEST macros `_WL`
+# (defined twice, one per arm of its `#if`) and `_WT`: ONE general pattern
+# `_MF<h>_W<V|L|T>(` (RECHECK-2) are program steps, no decision: exempted by
+# their NAME PATTERN read off the raw line before the name is stripped,
+# FUNCTION-LIKE only (the `(` right after
 # the name), never by a hand list (handles are unbounded). A VALUE stamp named
 # like it (`#define RX_MF1_WV 3`) is compared as every stamp is: the control
 # below (S5899 drops the `[(]`). REAL REACH (r415 F1): the two `walk`
@@ -351,7 +354,7 @@ MACHINERY=' TIER_NOTE CHARGE_WORK PRUNE_TOO_SHORT PRUNE_CLAMP_SPAN TRAIL TRAIL_C
 # the lines exempted over all witnesses are counted and floored at 1 (no
 # other witness holds a walk site: `/user|/users` searches by memchr).
 # stamps_walk FILE: how many of FILE's lines the exemption skips
-WALKMACRO='^#define [A-Z_][A-Z0-9_]*_MF[0-9]+_WV[(]'   # `[(]`: awk -v reads backslashes
+WALKMACRO='^#define [A-Z_][A-Z0-9_]*_MF[0-9]+_W[VLT][(]'   # `[(]`: awk -v reads backslashes
 stamps_walk() { grep -cE "$WALKMACRO" "$1" || true; }
 # stamps_of FILE: the emitted file's value stamps, `name<TAB>value`, in order
 stamps_of() {
@@ -373,6 +376,8 @@ stamps_of() {
 # reds).
 printf '%s\n' '#define RX_MF1_WV(rx_mf1_s, rx_mf1_n, rx_mf1_c) while (rx_mf1_c < rx_mf1_n) rx_mf1_c++; ' \
     '#define RX_MF2_WV(rx_mf2_s, rx_mf2_n, rx_mf2_c) while (rx_mf2_c < rx_mf2_n) rx_mf2_c++; ' \
+    '#define RX_MF1_WT(rx_mf1_s, rx_mf1_n, rx_mf1_c) (1)' \
+    '#define RX_MF1_WL(rx_mf1_s, rx_mf1_n, rx_mf1_c, rx_mf1_f) for (;;) { break; } ' \
     '#define RX_SPAN_WV(x) x' \
     '#define RX_MF7_WV 3' > "$WORKDIR/walkctl.c"
 if [ "$(stamps_of "$WORKDIR/walkctl.c")" != "$(printf 'RX_SPAN_WV\tx\nRX_MF7_WV\t3')" ]; then

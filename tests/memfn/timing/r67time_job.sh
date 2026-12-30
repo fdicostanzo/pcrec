@@ -37,7 +37,7 @@ LIST_H=55bfaab902cab0f95e6ba2d3843081f02abbe6f44b2234ef417f168ce2228a67
 PTIME_BLOB=265a55fce70b525431dd1069561ee0eb4d8dd364   # origin/main loopwhy_evidence/ptime.py (r67time_ptime.py's parent; checked, not run)
 M=${R67T_REPO:-/home/pcrec/projects/pcrec}
 : "${PCREC_TMPDIR:=/var/tmp/pcrec-$(id -un)}"; export PCREC_TMPDIR
-OUT=${R67T_OUT:-$PCREC_TMPDIR/scratch/r67time/run-${N_SHA:0:9}}; export TMPDIR=$OUT/tmp
+OUT=${R67T_OUT:-${PCREC_TMPDIR}/scratch/r67time/run-${N_SHA:0:9}}; export TMPDIR=$OUT/tmp
 WTR=${R67T_WTR:-$M/worktrees}; CC=${R67T_CC:-gcc}; CPU=${R67T_CPU:-6}; J=${R67T_J:-16}
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 EST=1200 CAP=3600
@@ -61,7 +61,7 @@ case "${1:-}" in
     [ -e "$OUT/verdict.txt" ] && { echo "$OUT/verdict.txt is there already" >&2; exit 1; }
     for w in O:$O_SHA N:$N_SHA; do d=$WTR/r67time-${w%%:*}
       if [ -e "$d" ] && [ "$(git -C "$d" rev-parse HEAD 2>/dev/null)" != "$(git -C "$M" rev-parse "${w#*:}")" ]; then echo "$d exists at another commit: scripts/wtprune it first" >&2; exit 1; fi; done
-    mkdir -p "$PCREC_TMPDIR/scratch" && d=$(mktemp -d "$PCREC_TMPDIR/scratch/r67time-dry.XXXXXX") || exit 1
+    mkdir -p "${PCREC_TMPDIR}/scratch" && d=$(mktemp -d "${PCREC_TMPDIR}/scratch/r67time-dry.XXXXXX") || exit 1
     gh $E/verdict3.py > "$d/verdict3.py"; python3 -I -B "$d/verdict3.py" --selftest > "$d/selftest.txt" || { cat "$d/selftest.txt" >&2; exit 1; }
     bash -n "$HERE/r67time_job.sh" || exit 1
     echo "would make worktrees $WTR/r67time-O at $O_SHA and $WTR/r67time-N at $N_SHA (detached), build O, O2, trace-O, N, then in $OUT:"
