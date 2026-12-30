@@ -23,6 +23,7 @@ reading rule `docs/dev/lanes/r67time_rule.md` on lane/r67list (c36d60faf, AMENDE
 | LOOP-10 | the `cover` cells hold no walk (0 of 12): R-67's done-when is part 2 on main's frozen list ALONE (R-4) | §8.2, §11, §12 |
 | LOOP-2 | the size figures and the handle count corrected | §0, §7 |
 | LOOP-11 | the forced arms are the text edit of R-67's own condition line, never `-U` | §6 |
+| (D252, main's R-D252/R-D252b) | compliance stated item by item; the check, its controls and S5999 in U1's done-when | §10a, §11 |
 
 ## 0. The design in one page
 
@@ -357,8 +358,10 @@ Counted over u2time's population (606 rows, main 129b49c1d's code = a8c7020f0's,
 ### 8.1 One rule, main's: `r67time_rule.md` as amended
 
 The verdict is main's frozen reading rule, `docs/dev/lanes/r67time_rule.md` on lane/r67list at c36d60faf (sha256 of
-the file there `f6b062c1d6dfe6f5e006dfb887ee365fa240c50d7ea9ddd3ba28054a4eb431ab`; main's own figure governs if it
-names another), written before any time was read and amended (the table walks a null) before any time was read. This
+the file `f6b062c1d6dfe6f5e006dfb887ee365fa240c50d7ea9ddd3ba28054a4eb431ab`, main's R-5; the list `fresh3.tsv` sha256
+`55bfaab902cab0f95e6ba2d3843081f02abbe6f44b2234ef417f168ce2228a67`), written before any time was read and amended (the
+table walks a null) before any time was read. Its placements are fixed by the rule (four, 16 rounds); the night job
+is the build unit's, written by the kit (R-5). This
 design adds no clause to it and takes none away. What it says, for this design's units:
 - **Population:** `r67list_evidence/fresh3.tsv`, 190 patterns. Stratum `c` (c1..c4, 30 each, 120) is JUDGED, as ONE
   stratum; `table` (60) and `five` (10) are two NULLS: their text must not move (under rev 2 it is O's byte for byte,
@@ -430,9 +433,10 @@ R-67's done-when; rev 1's `cover_cells.txt` stays as the record of why `\b(\w\w)
 | S5996 | the deny not read | the shape check's (a): a deny that moves no artifact that holds the call |
 | S5997 | the `#if` block written through the USE sink | C18 leg (d) and the compile |
 | S5998 | a bit-test candidate written with the compare chain | the shape's bit-test clause alone (answers and clang unchanged; §2.5's static scan would see it) |
-| S5999 | the `#else` arm's test written inline in place of the WT use | the shape alone (tokens and code equal) |
+| S5999 | a kit table row whose condition names a compiler (D252, §10a) | the compiler-agnostic check's table clause alone |
 
-Each row is run once at the lane's sha (`run_sabotage_matrix.sh ID`); more than three go to one cloud `mechrows` run.
+Rev 1's "the `#else` arm's test written inline in place of the WT use" (tokens and code equal, the shape alone) is
+no longer a row: it is an in-script control of the shape check's "undoing gives the deny's text" clause. Each row is run once at the lane's sha (`run_sabotage_matrix.sh ID`); more than three go to one cloud `mechrows` run.
 
 ## 10. The standing questions
 
@@ -451,6 +455,39 @@ Each row is run once at the lane's sha (`run_sabotage_matrix.sh ID`); more than 
    bit-test candidacy read the stop set (`kit_set_cmps` and its constants), which moves only with the stop set.
    Regenerating the population re-counts the floors.
 
+## 10a. D252: the output does not depend on the compiler (main's R-D252 and R-D252b, the owner's standing rule)
+
+The owner: "kit can output a macro set that works differently on different compilers but the output shouldn't depend
+on the compiler"; sharpened: "It can still say `#if clang`. I just don't want kit using a compiler in its decision
+tables". Compliance, item by item:
+1. **No option, probe or environment read names a compiler.** HELD by design: the row `walk-loop` reads facts only
+   (the slot, `kit_set_cmps`, the set's constants for the bit-test candidacy, the stream row, w, d, the deny); no
+   option, probe or `getenv` is added (pcrec's `getenv` reads today are four trace switches, none a compiler). The
+   bit-test choice is a FORM picked from the set; its reason is gcc's fold, but nothing in the row names gcc.
+2. **Sizes, stamps, listings and refusals read the WHOLE text.** HELD: every size here is the whole artifact's bytes,
+   all arms (§7, `stage1_rev2.out`: r.c minus a.c); the cap and rung readers read emitted bytes; the census's null and
+   identity proofs compare whole files; U3's `RX_SIMD_GUARDED_BYTES` counts the WL pair's bytes (§4).
+3. **Matches are equal under every arm.** §6: five arms, guard-page driver, planted matches.
+4. **The `#if` is only in the WL macro** (R-D252b). The only compiler condition R-67 writes is WL's
+   `#if defined(__GNUC__) && !defined(__clang__)`, in WL's define; WT and the statement hold none.
+- **The check (lands with U1, R-67 is the first such row; R-68 reuses it):** `tests/memfn/compiler_agnostic_check.py`,
+  in `make test`. (a) It reads every ROW of every kit table (`memfn/src/*.def` and the kit's static row arrays such as
+  `ren_fn[]`, `ren_loop[]`), comments cut, and reds a compiler name (`gcc`, `clang`, `__GNUC__`, `__clang__`, `_MSC_VER`,
+  `__INTEL_COMPILER`, `icc`, `msvc`, any case) in any field; free-text description fields are read too (today
+  `targets.def`'s three descriptions say `(gcc -march=..)`: the check's first run lists them, and the build either
+  re-words them or main declares that column; question `d252-desc` below). (b) It reds an option name, a probe or an
+  environment read in `src/`, `cli/`, `lib/`, `memfn/src/` that names a compiler. (c) Emitted compiler conditions stand
+  only inside a FORM's macro writer: the check lists every C string literal in the kit holding `__clang__`/`__GNUC__`
+  with its function, against a committed list (today `targets.c`'s target-region text, and R-67's WL writer); a new
+  site is red until listed. (d) Over the census population, every size figure pcrec reports for an artifact equals the
+  whole text's; the figure readers are found by grep of the byte-count readers (limits.def caps, the size rung,
+  `RX_SIMD_GUARDED_BYTES`).
+  **In-script controls:** a plant table with a `gcc` field (red by a); a `getenv("CC")` read (red by b); a second
+  string literal holding `__clang__` in an unlisted writer (red by c); a WL artifact with its gcc arm cut (its byte
+  count must differ from the whole text's, so a reader of one arm cannot pass d).
+  **Sabotage row S5999:** a kit table row whose condition carries one value per compiler (an `options.def` row whose
+  admission names `__clang__`); net: the check's (a) alone.
+
 ## 11. The units (R-67 item 9)
 
 - **U1 (kit; M): the text, the row and its checks.** `ren_loop[]` in `window_ren.c` (one row, `walk-loop`, walked
@@ -459,7 +496,8 @@ Each row is run once at the lane's sha (`run_sabotage_matrix.sh ID`); more than 
   E-find's open reads no effect it has); the gcc arm's writer (the stop through `wf_member_of(rc, b, stop, "*<H>p")` or
   `"<H>p[d]"`, or the bit test from the plan's set: one small writer, MASK/LO/SPAN and the negated case); the deny row
   (caller-facing); the shape check; `r67_census.py` with the guard-page driver, the planted subjects and its floors; the
-  spec hunks; S5990-S5999. **Done when (Mac):** `make test` (CC=gcc-16) green; the census's four clang cells PASS at the
+  D252 check `compiler_agnostic_check.py` with its in-script controls (§10a); the spec hunks; S5990-S5999.
+  **Done when (Mac):** `make test` (CC=gcc-16) green, the D252 check in it and its controls red; the census's four clang cells PASS at the
   floor 365 with tokens equal and the 240 nulls identical; gcc-16's movers listed (365 expected); the five answer arms
   equal at every guard mode with the match floor; the static fold scan 0 flagged at gcc-16 -O2 and -O3; the sabotage
   rows red. One code critic (r426).
@@ -487,6 +525,8 @@ Open, new in rev 2 (each with a recommendation):
    Recommend yes: it is the one spelling that keeps every candidate at one jump statically, and it keeps 26 of the
    judged rows from sitting at 1.00 by construction; its price (about two instructions a byte there) is named and part 1
    reports it apart. The alternative, today's text at the candidates, is one predicate clause and no writer.
+7. `d252-desc` (§10a): `targets.def`'s three free-text descriptions name `gcc -march=..`. Recommend the build re-words
+   them (`-march=x86-64`, the flag's own name) so the check reads every field with no declared column.
 
 ## 13. Evidence
 
