@@ -192,7 +192,7 @@ Each is a no-mover, lands alone and runs the whole gate. A and B were built and 
 | unit | what | files |
 |---|---|---|
 | **A** | `pflw_rows[]` is asked in selection, by the order of section 3 (steps 4 and 5); the driver reads `fit.pflw` | compile.c, select_engine.c, internal.h |
-| **B** | `island_refuse()` becomes `island_refusals[]`. Before C there is no `hosts`: `FinAsk` then holds the compile, the fit, the row's answer, today's `mask`, the two explanations and their places, and `fit.caps_verdict` is written before the call. C puts `fit->hosts` in place of `mask` and adds the tree | select_engine.c; the name in internal.h:4348, `run_core_tests.sh`:891 and :897, `run_axes.sh`:619, S5413's header |
+| **B** | `island_refuse()` becomes `island_refusals[]`. Before C there is no `hosts`: `FinAsk` then holds the compile, the fit, the row's answer, today's `mask`, the two explanations and their places, and `fit.caps_verdict` is written before the call. C puts `fit->hosts` in place of `mask`, adds the tree, and lets the second and third row ask G themselves, since `hosts` leaves the groups out | select_engine.c; the name in internal.h:4348, `run_core_tests.sh`:891 and :897, `run_axes.sh`:619, S5413's header |
 | **C** | the table; strikes; the settle; the captures row stops voting; the attach asks the table; the trace | select_engine.c, compile.c, mark_finish.c/.h, internal.h, emit_vm.c (one line); comments in axes.def and axes_dump.c; `run_core_tests.sh`, `run_reject_tests.sh`; `src/opt/CLAUDE.md`, `NOTES.md`; register row 62 of `architecture.md` closes |
 
 C needs both others. Row 4 cannot follow later: while the driver still moved an empty machine by hand, the standing row would say `split` for an artifact that no longer is one.
@@ -227,8 +227,8 @@ sweep() { python3 scripts/emit_sweep.py --ref $BASE --tree-rev $TIP --no-self-ch
 sweep                                                        # every stream, --engine=vm among them
 for o in --engine=dfa -fno-vm-free-search -fprefilter-collapse "-e utf8 --ucp" "-e utf8 --ucp --engine=dfa"
 do sweep --no-differ-floor --streams c-default,stderr --extra="$o"; done
-for o in "" --extra=--engine=dfa                             # lowered limits
-do sweep --variant lowboth --bases byte --no-variant-floor --streams c-default,stderr $o; done
+for o in --engine=auto --engine=dfa                          # lowered limits
+do sweep --variant lowboth --bases byte --no-variant-floor --streams c-default,stderr --extra=$o; done
 for o in "" --engine=dfa --engine=vm "-e utf8 --ucp" "-e utf8 --ucp --engine=vm"
 do sweep --no-differ-floor --streams c-default,stderr --no-corpus --patterns-file $E/and_patterns.txt \
          --extra="--features all,bool-ops $o"; done
@@ -240,7 +240,8 @@ scripts/borrowtree --lane <lane> --ref $TIP -- bash -c "make -j8 CFLAGS='-O2 -DP
 
 - **The first run needs all its streams.** Only its `--emit-ir -fprefilter` stream sees row 4 lose "no `-fprefilter`" (23 movers).
 - **`-fprefilter-collapse` is not optional:** it is the only way to a split whose prefilter is loosened, since every other loosening follows a "no" that already took the split or the DFA away.
-- **`&` with `-e utf8 --ucp --engine=vm` is not optional either:** only there do rows 1 and 2 both apply. The last command counts how many patterns reach row 1 and fails below its floor: without `bool-ops` an `&` is a letter and every sweep is green.
+- **`&` with `-e utf8 --ucp` is not optional either:** only there do rows 1 and 2 both apply. The last command counts how many patterns reach row 1 and fails below its floor: without `bool-ops` an `&` is a letter and every sweep is green.
+- **`--engine=auto` is the default, said aloud:** without an extra option the lowered-limits run is held to pins of its own, and one of them is stale at the base (`((ab)+c)+`), so it ends red with 0 movers.
 - **Loop while building:** the first run alone, with `--bin build/pcrec` in place of `--tree-rev`.
 
 @@PLANTS@@
