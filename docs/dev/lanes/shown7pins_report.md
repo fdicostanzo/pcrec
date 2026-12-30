@@ -33,8 +33,8 @@ Confirmed. The only `.rxt` difference from `d78dd57ee^1` to main is the added `t
 - Moved: rxtsource counts, `manifest_s2_vm_forced`, D3 census and floor.
 - Unchanged: `manifest_s2_vm_auto`, `manifest_s3_dfa`, `tests/compound/admitted.tsv`.
 - Not moved by this file: the lookaround `po:` count (that directory only).
-- Other corpus walkers (grep of `tests/`, `scripts/` for `*.rxt` walks): CI ran them under `make -k` and
-  only these two sections were red. Full-suite-only kinds are left to the cloud run.
+- Other corpus walkers: `grep -rlE -- "--include='\*\.rxt'|-name '\*\.rxt'|\*\*/\*\.rxt|tests/\*/\*\.rxt" tests scripts`
+  names 41 files. CI ran the `make test` ones under `make -k` and only these two sections were red. Full-suite-only kinds are left to the cloud run.
 - Defect class: a corpus file merged without the regen step. Rule broken: BOILERPLATE "ADDING OR CHANGING A
   .rxt FILE" (D94 addendum). Fix shape: the landing of a change touching `*.rxt` runs
   `regen_pins.py --check --base <pre-merge main>`, made to exit non-zero when any pin would move (today
