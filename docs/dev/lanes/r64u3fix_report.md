@@ -14,7 +14,7 @@ Lane r64u3fix (opus), 2026-12-30, branch `lane/memfn-r64u3` (from 405223737). Th
   - Main's condition (a): OFF is timed and the gain is stated against it.
   - Main's condition (b): every pattern slower at T than with SIMD off is listed by name in `slower_than_off.tsv`. That list judges the option and never changes a row's verdict.
   - The rule stays **STATUS: DRAFT**. R-6's settled choices are written in as settled, with no "*Recommend*". Choice 4 stays OPEN with both readings, as the `U3T_Q16=judge|report` switch.
-- **Twelve new sabotage rows, S5975-S5986 (R-8's ids):**
+- **Twelve new sabotage rows, S5975-S5986 (R-8's ids).** Nine are DETECTED on the Mac; S5984-S5986's mech run is OWED, because the Mac batch was killed twice from outside the lane. The rows:
   - one per CHECKS-2 arm a-i;
   - j split into S5984 and S5985;
   - the C18-3 order clause, S5986.
@@ -87,7 +87,7 @@ Every r424 id is listed, with its ruled disposition and the artifact or commit t
 
 All twelve are committed with R-8's ids. Each row's REACH prints its expect on the clean build, checked by hand on that build. The kit rows' REACH names the emitted text that the plant removes or reverses. The check-script rows (S5983-S5986, like S5896) name the site that their control plants.
 - **Builds:** every C plant builds warning-clean under `gcc-16 -Wall -Wextra -Werror -Wshadow`. The x86-only plants (S5976-S5978) also build under `clang -target x86_64-apple-darwin -Werror`. The python plants compile.
-- **The one mech batch:** S5975-S5986 plus the re-aimed S5669, S5892 and S5897, run under the Mac file lock with `G2WV_ROSETTA=1`, so that the x86 rows are judged by hand here too. The results are in the table below, and the log is `r64u3fix_evidence/mech/mech_batch.log`.
+- **The mech batch:** S5975-S5986 plus the re-aimed S5669, S5892 and S5897, run under the Mac file lock with `G2WV_ROSETTA=1`, so that the x86 rows are judged by hand here too. Batch 1 (`mech/mech_batch1.log`, 09:15) died during S5982, between 11:45 and 12:07, with no COMPLETE line. Batch 2 (`mech/mech_batch2.log`, 12:19, rows S5982-S5986) died during S5984, between 12:24 and 12:33. Both times the lane's lock file was overwritten or deleted, and r67u1 took the lock at 12:07 and 12:36. The manager was told each time (slug mac-lock-overwritten). The REACH was also checked on each kit row's PLANT binary (`mech/reach_plant*.log`).
 
 | id | arm | plant | net | batch result |
 |---|---|---|---|---|
@@ -100,9 +100,9 @@ All twelve are committed with R-8's ids. Each row's REACH prints its expect on t
 | S5981 | (g) | bracket A outside any bracket | simdfloor | **DETECTED** (simdfloor 2289 fail; the brackets write no text of their own, so REACH reads the same on both binaries and the net reads the count) |
 | S5982 | (h) | the OVER test inverted | g2wv floors | **DETECTED** in batch 2 (g2wv 1927 fail; plant REACH NO-WALK-ROW) |
 | S5983 | (i) | the GRANT_OPEN hold blind | memfnrows (new arm) | **DETECTED** in batch 2 (memfnrows 1 fail: the hold's control) |
-| S5984 | (j) | (c) without "wholly inserted" | simdfloor control "a walk selector present at OFF" | MECH_S5984 |
-| S5985 | (j) | (c) without "named by an admitted pair" | simdfloor control "the pair deleted" (new) | MECH_S5985 |
-| S5986 | C18-3 | the order clause dropped | simdfloor control "the pair ahead of bracket A" | MECH_S5986 |
+| S5984 | (j) | (c) without "wholly inserted" | simdfloor control "a walk selector present at OFF" | **OWED**: the Mac batch was killed twice by another lane while it held the lock (see OWED) |
+| S5985 | (j) | (c) without "named by an admitted pair" | simdfloor control "the pair deleted" (new) | **OWED**: the Mac batch was killed twice by another lane while it held the lock (see OWED) |
+| S5986 | C18-3 | the order clause dropped | simdfloor control "the pair ahead of bracket A" | **OWED**: the Mac batch was killed twice by another lane while it held the lock (see OWED) |
 | S5669, S5892, S5897 | re-aimed | (unchanged plants, new anchors or REACH) | simdfloor | **DETECTED**: S5669 (simdfloor 6595), S5892 (simdfloor 2289; plant REACH EXTRA-PAIR vs clean ONE-PAIR, CHECKS-3), S5897 (simdfloor 1) |
 
 - **(h), the fit test:** S5982 holds the table predicate's wiring. The fit test's ADMIT direction has no reachable red today: simd_bounds.tsv records G2-WV's worst rendering at 3,149/2,387/2,136 against the bounds 3,800/2,800/2,600. Its decline direction is witnessed by the same floors as S5982. The row and §6 say so.
@@ -142,7 +142,11 @@ All twelve are committed with R-8's ids. Each row's REACH prints its expect on t
 
 ## OWED
 
-None.
+- **S5984, S5985 and S5986: their mech batch.** All three are simdfloor rows, about 35 min each, on the Mac under the lock: `CC=gcc-16 bash tests/mech/run_sabotage_matrix.sh S5984 S5985 S5986`, or the cloud's mechrows.
+  - The batch was killed twice while this lane held the lock; it was not refused by its rows.
+  - The rows' controls ("a walk selector present at OFF", "the pair deleted", "the pair ahead of bracket A") are rejected by their own lines on the clean tree (`simdfloor_alone.log`).
+  - Each plant applies and compiles: m6read anchors and SABCOMPILE.
+  - What is not yet shown is each plant turning its control red.
 
 ## STATE AT HANDOFF
 
@@ -155,7 +159,7 @@ None.
   - S5660 as a later kit unit;
   - borrowtree's `/var` link on the Mac.
 - Rulings applied through R-8 (the last entry in r64u3_rulings.md).
-- The Mac suite lock `/Users/claude/pcrec/worktrees/.mac-suite.lock` has been removed.
+- OWED: S5984, S5985, S5986's mech witness (above). The lane holds no Mac lock: r67u1 holds it.
 
 ## Charter vs committed
 
@@ -164,7 +168,7 @@ None.
 - [x] C18-1, -2, -3 (with an in-script control), -5, -6; abi 122 in §6¶17.
 - [x] C18-7, C18-8, ANSWERS-2, MEASURE-7 (DOC).
 - [x] CHECKS-1, CHECKS-3.
-- [x] CHECKS-2: one row per arm a-j (S5896 split for j) plus C18-3, R-8's ids, one mech batch under the Mac lock, x86-only rows marked and red under Rosetta, shard tables regenerated.
+- [ ] CHECKS-2: one row per arm a-j (S5896 split for j) plus C18-3, R-8's ids, x86-only rows marked and red under Rosetta, shard tables regenerated. 12 of 15 batch rows are DETECTED; S5984-S5986's batch is OWED (see OWED).
 - [x] EMIT-1 + EMIT-2.
 - [x] ANSWERS-1.
 - [x] The proofs: ON identity, deny arms, emit_sweep, G2-WV, the builds, the sections alone, the lints.
