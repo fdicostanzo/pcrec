@@ -2104,8 +2104,7 @@ static const FitRung fit_rungs[] = {
  *
  * What keeps a new cell in here: `fit_row_write`, the one writer, is handed the
  * failed attempt and this struct, so a cell that stands elsewhere is out of its
- * reach. A cell that some other code of the driver writes shows as a new
- * `volatile` there, and tests/codegen/run_fallback_table.sh (i) lists those.
+ * reach.
  *
  * It stands in the caller's `CompileRun`, not among the driver's locals: an
  * object the function holding the `setjmp` does not own keeps its value across
@@ -3689,7 +3688,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         cx.size_ask_nodes = !st_rescue_ok && st_phase == ST_DEFAULT &&
                             defo.unroll_k == 0 &&
                             !pcrec_flags_has(defo.flags, PCREC_NO_SIZE_TERM);
-        if (st_phase == ST_LADDER) defo.unroll_k = SIZE_TERM_LADDER[st_idx];
+        if (st_phase == ST_LADDER) {
+            defo.unroll_k = SIZE_TERM_LADDER[st_idx];
+            st_fired = rs->fit_fired;
+        }
         else if (st_phase == ST_PROBE) defo.unroll_k = 1;
         else if (st_phase == ST_FINAL) defo.unroll_k = st_final_k;
 
@@ -3874,7 +3876,6 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                     if (one_pass && rescue && row_ends_one_pass(fit_rung_of(FIT_UNROLL_RESCUE), this_run->may_hold))
                         return one_pass_over(&cx, &dmemo, this_run, fit_rung_of(FIT_UNROLL_RESCUE)->name);
                     st_final_k = final_k; st_rescue = rescue; st_capexcl = capexcl;
-                    st_fired = rs->fit_fired;
                     st_phase = ST_FINAL;
                 }
                 FIT_TRACE(&cx, rung->name, 0, "fb-trial");
@@ -3908,7 +3909,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                     st_idx = size_ladder_skip(st_k, st_ok, late.first);
                     st_past_nodes = false;
                     st_phase = st_rescue_ok && user_unroll_k == 0 &&
-                               !pcrec_flags_has(defo.flags, PCREC_NO_SIZE_TERM)
+                               !pcrec_flags_has(rs->flags, PCREC_NO_SIZE_TERM)
                                ? ST_LADDER : ST_PROBE;
                     FIT_TRACE(&cx, fit_rung_of(FIT_UNROLL_RESCUE)->name, 1, "fb-late");
                     job_cleanup(&cx);
@@ -4850,7 +4851,6 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                     return one_pass_over(&cx, &dmemo, this_run, fit_rung_of(FIT_UNROLL_RESCUE)->name);
                 st_final_k = fk; st_rescue = rescue; st_capexcl = capexcl;
             }
-            st_fired = rs->fit_fired;
             st_phase = ST_FINAL;
             job_cleanup(&cx);
             continue;
@@ -4895,6 +4895,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                              emit_code - wl, emit_tot - wl,
                              st_nodes[i], st_code[i] - st_whylen[i],
                              st_total[i] - st_whylen[i]);
+                /* a check that stops being asked is silent otherwise
+                 * (run_fallback_table.sh (i) counts this record) */
+                PCREC_CAND_TRACE_RECF("remeasure", "-", "remeasure", "K=%d fired=%#x",
+                                      st_final_k, rs->fit_fired);
                 break;
             }
         }

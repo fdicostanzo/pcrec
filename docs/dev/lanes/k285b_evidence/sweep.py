@@ -3,21 +3,22 @@
 SET: ship (the critic's 1,320 inputs of review r432, for the shipped limits), big (random units repeated up to and past
 the shipped limits), fz (short random patterns, for two compilers BUILT with lowered limits, limits.txt beside this).
 Environment: P processes (8); ALLK=1 also runs every size refusal of NEW at each explicit --unroll=K.
-PCREC_TMPDIR's scratch/k285b/t holds the outputs, overwritten.
+OUT.d holds the outputs, overwritten. A compile's entry has its stamps after the hash.
 """
 import collections
 import hashlib
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
-T = os.environ.get('PCREC_TMPDIR', '/var/tmp/pcrec-pcrec') + '/scratch/k285b/t'
-os.makedirs(T, exist_ok=True)
 which, lo, hi, outf, B, N = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5], sys.argv[6]
+T = outf + '.d'
+os.makedirs(T, exist_ok=True)
 PROCS = int(os.environ.get('P', '8'))
 ALLK = os.environ.get('ALLK') == '1'
 
@@ -32,7 +33,9 @@ def run(b, p, o):
     e = r.stderr.decode('utf8', 'replace')
     if r.returncode == 0:
         with open(out, 'rb') as f:
-            return ['ok', hashlib.md5(f.read()).hexdigest()[:12]]
+            c = f.read()
+        st = [b'%s=%s' % m for m in re.findall(rb'#define RX_(ENGINE_SEL|VM_PREFILTER|UNROLL_K|UNROLL_K_WHY) (.*)', c)]
+        return ['ok', hashlib.md5(c).hexdigest()[:12], b' '.join(st).decode()]
     if 'internal error' in e:
         return ['INTERNAL', e.strip()[:300]]
     return ['rc%d' % r.returncode, e.strip().split('\n')[-1][:400]]

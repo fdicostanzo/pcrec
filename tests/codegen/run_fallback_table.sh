@@ -1041,6 +1041,50 @@ case "$rows" in
     *) bad "K285 witness no longer reaches drop-end-mark after the ladder: rows $rows" ;;
 esac
 
+# WHAT ONE ATTEMPT LEAVES BEHIND (review r432 F1). In the three patterns below
+# the late ladder goes back to an attempt that had its prefilter, past a DFA
+# that overflowed in between. While `dfa_disabled` stayed set, the ladder's
+# figures were another artifact's: two were answered "internal error", and the
+# third shipped with no prefilter under the stamp "selected".
+rep() { local s='' _i; for _i in $(seq "$2"); do s="$s$1"; done; printf '%s%s' "$s" "$3"; }
+K285A="$(rep '((a)|ab){4}[^a]{4,20}' 150 'c$')"                     # --unroll=1 fits, but bounds the subject
+K285B="$(rep '(\w+\s){3}((a)|ab){4}(?:ab){3}(\s+){2}' 72 '(x)$')"    # no factor fits
+K285C="$(rep '(a){5,}((a)|ab){4}[ab][ab][^a]{4,20}' 66 'c$')"       # K = 1 fits
+for w in a b; do
+    pat="$K285A"; [ "$w" = b ] && pat="$K285B"
+    compile "k285$w" default "$pat"; rc=$?
+    adv=no; grep -q 'try --unroll=1' "$WORK/k285$w.err" && adv=yes
+    compile "k285${w}1" default "$pat" --unroll=1; rc1=$?
+    if [ "$rc" -ne 1 ] || ! grep -q 'pattern too large' "$WORK/k285$w.err" || grep -q 'internal error' "$WORK/k285$w.err"; then
+        bad "late ladder witness $w: rc $rc, $(tail -1 "$WORK/k285$w.err" | cut -c1-200)"
+    elif [ "$w$adv$rc1" != ayes0 ] && [ "$w$adv$rc1" != bno1 ]; then
+        bad "late ladder witness $w: advice to unroll less: $adv, --unroll=1 exits $rc1"
+    else
+        ok "late ladder witness $w is refused for its size; advice to unroll less: $adv, and --unroll=1 exits $rc1"
+    fi
+done
+if compile k285c default "$K285C"; then
+    got="$(stamp ENGINE_SEL "$WORK/k285c.c") $(stamp VM_PREFILTER "$WORK/k285c.c") $(stamp UNROLL_K_WHY "$WORK/k285c.c")"
+    [ "$got" = "selected hybrid size-model" ] && ok "late ladder witness c ships its prefilter: $got" \
+        || bad "late ladder witness c stamps '$got', expected 'selected hybrid size-model'"
+else
+    bad "late ladder witness c is refused: $(tail -1 "$WORK/k285c.err" | cut -c1-200)"
+fi
+
+# THE FIGURES ARE STILL ASKED (r432 F3): the check above is silent when it is
+# skipped, so the trace build records each time it was asked and held. NEST8 is
+# an ordinary ladder (no row fired), witness a one that ran after rows fired.
+# remeasured ID: `none`, or the fired-row words of the records, sorted.
+remeasured() { awk -F'\t' '$1 == "CANDTRACE" && $2 == "remeasure" { split($4, f, "fired="); print f[2] }' "$WORK/$1.err" | sort -u | tr '\n' ' '; }
+compile k285ord trplain "$W_NEST8"; got="$(remeasured k285ord)"
+[ "$got" = "0 " ] && ok "the ladder's figures are asked on an ordinary ladder compile" \
+    || bad "an ordinary ladder compile: the ladder's figures were asked under rows '$got', expected '0 '"
+compile k285atr trplain "$K285A"; got="$(remeasured k285atr)"
+case "$got" in
+    "0 0x"*) ok "the ladder's figures are asked after rows have fired: $got" ;;
+    *) bad "witness a: the ladder's figures were asked under rows '$got', expected none and some" ;;
+esac
+
 echo "== Summary =="
 echo "checks passed: $pass"
 echo "checks failed: $fail"
