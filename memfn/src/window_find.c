@@ -232,7 +232,7 @@ int wf_fn_define(mf_art *art, wf_rc *rc, mf_sink *out)
  *
  *   #define <UP>_MF<h>_WT(S, N, C) TEST
  *   #if defined(__GNUC__) && !defined(__clang__)
- *   #define <UP>_MF<h>_WL(S, N, C, F) { const unsigned char *P = S + C, *L = LIM;
+ *   #define <UP>_MF<h>_WL(S, N, C, F) { const unsigned char *P = START, *L = LIM;
  *       for (; P < L; P++) { if (__builtin_expect(!(STOP), 1)) continue;
  *       C = (size_t)(P - S); if <UP>_MF<h>_WT(S, N, C) { F = 1; break; } } }
  *   #else
@@ -244,16 +244,29 @@ int wf_fn_define(mf_art *art, wf_rc *rc, mf_sink *out)
  * here and nowhere else (the use names WT), so both arms test the window by
  * one text. The `#else` arm is today's loop token for token: HEAD is the
  * search row's head (the walk macro's use and the bound), NEXT the stream's
- * resume. The gcc arm runs P over the CANDIDATE (P = S + C), LIM =
+ * resume. The gcc arm runs P over the CANDIDATE, START = `S + C`, LIM =
  * `S + (N > w ? N - w : 0)` (`S + N` at w = 0), so `P < L` is today's bound
- * `C + w < N`, and reads the stop at `P[d]` (`*P` at d = 0, §2.2): no pointer
- * outside [S, S + N] is formed and no byte today's walk does not read is
- * read. A byte that is not a stop goes round under the hint; at a stop C is
+ * `C + w < N`, and reads the stop at `P[d]` (`*P` at d = 0, §2.2). START is
+ * a pointer formed before its bound is known: it is in range only where
+ * C <= N holds at the use. The start LO does hold it (E-find returns before
+ * the search when the start is past the subject), but RAISE (wf_raises) sets
+ * C to |clo| or F + |clo|, past N when N is shorter (R-12, r426 LOOP-1): at
+ * such a site START is `S + (C < N ? C : N)`, and P = L (or past L) leaves
+ * with F = 0, today's answer. So no pointer outside [S, S + N] is formed and
+ * no byte today's walk does not read is read. A byte that is not a stop goes round under the hint; at a stop C is
  * set and the test asked, so F, and C where F = 1, are today's. STOP is the
  * stop's membership test over that byte, or at a BIT-TEST CANDIDATE
  * (wl_bits, §2.5) one branch-free bit test. The `#if` stands only here, in
  * the form's own macro (D252, R-D252b): which arm a compiler takes is the
  * preprocessor's, and no kit table or decision reads a compiler. */
+
+/* 1 iff RAISE writes (wf_raise: a core offset below the candidate). The ONE
+ * fact every reader of "C may exceed N before the loop" reads: RAISE itself,
+ * the floor's F read, and the gcc arm's START (R-12). */
+static int wf_raises(const struct wf_plan *w)
+{
+    return w->ncore && w->clo < 0;
+}
 
 /* The stop's byte at the gcc arm's pointer: `*P` at d = 0, `P[d]` else. */
 static void wl_stop_byte(const wf_rc *rc, kb *b, int32_t d)
@@ -325,7 +338,7 @@ int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
 {
     static const char gnuc_if[] = "#if defined(__GNUC__) && !defined(__clang__)\n";
     const struct wf_plan *w = rc->w;
-    kb t, bound, lim, st, g, o;
+    kb t, bound, lim, start, st, g, o;
     kit_out(out, "#define %s(%s, %s, %s) ", rc->WT, rc->S, rc->N, rc->C);
     kb_init(&t, art->a);
     if (w->chk->test(rc, &t, NULL, out) || wf_put(art, out, &t)) return -1;
@@ -335,11 +348,15 @@ int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
     kb_init(&lim, art->a);              /* LIM: P < L is today's bound C + w < N */
     if (w->chi) kb_printf(&lim, "%s + (%s > %d ? %s - %d : 0)", rc->S, rc->N, w->chi, rc->N, w->chi);
     else        kb_printf(&lim, "%s + %s", rc->S, rc->N);
+    kb_init(&start, art->a);            /* START: in [S, S + N] where RAISE may pass N */
+    if (wf_raises(w)) kb_printf(&start, "%s + (%s < %s ? %s : %s)", rc->S, rc->C, rc->N, rc->C, rc->N);
+    else              kb_printf(&start, "%s + %s", rc->S, rc->C);
     kb_init(&st, art->a);
     if (wl_stop(rc, &st)) return -1;
-    if (lim.oom || !lim.p || st.oom || !st.p) return kit_fail(art, WF_FIND_ID ": out of memory");
+    if (lim.oom || !lim.p || start.oom || !start.p || st.oom || !st.p)
+        return kit_fail(art, WF_FIND_ID ": out of memory");
     kb_init(&g, art->a);
-    kb_printf(&g, "{ const unsigned char *%s = %s + %s, *%s = %s; ", rc->P, rc->S, rc->C, rc->L, lim.p);
+    kb_printf(&g, "{ const unsigned char *%s = %s, *%s = %s; ", rc->P, start.p, rc->L, lim.p);
     kb_printf(&g, "for (; %s < %s; %s++) { if (__builtin_expect(!(%s), 1)) continue; ", rc->P, rc->L, rc->P, st.p);
     kb_printf(&g, "%s = (size_t)(%s - %s); if %s(%s, %s, %s) { %s = 1; break; } } } ",
               rc->C, rc->P, rc->S, rc->WT, rc->S, rc->N, rc->C, rc->F);
@@ -360,7 +377,7 @@ int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
 static void wf_raise(wf_rc *rc, kb *b)
 {
     const struct wf_plan *w = rc->w;
-    if (!w->ncore || w->clo >= 0) return;
+    if (!wf_raises(w)) return;
     if (w->wfloor == MF_WFLOOR_EXPR) {
         kb_printf(b, "if (%s < %s + %d) %s = %s + %d; ", rc->C, rc->FL, -w->clo, rc->C, rc->FL,
                   -w->clo);
@@ -377,7 +394,7 @@ static void wf_raise(wf_rc *rc, kb *b)
 static int wf_find_reads_fl(const struct wf_plan *w)
 {
     if (w->wfloor != MF_WFLOOR_EXPR) return 0;
-    if (w->ncore && w->clo < 0) return 1;
+    if (wf_raises(w)) return 1;
     for (unsigned i = 0; i < w->n; i++)
         if (!w->core[i] && w->off[i] < 0) return 1;
     return 0;
