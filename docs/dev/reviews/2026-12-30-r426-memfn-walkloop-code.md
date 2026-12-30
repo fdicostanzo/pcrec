@@ -67,7 +67,7 @@ runcmp literals go through `pcrec_sb_ctext`, which escapes `\n`. **PROPOSED: DOC
 alternative is PLAN: one shared body scan for both defines, at the first writer that could emit a newline.
 
 ### SPEC-1 (coordinator) — CONFIRMED, doc (contract; D80)
-`docs/spec/tuning.md` §2.66¶1 states rev 2's WRONG bit-test candidacy, the one R-9 replaced: "the bytes they compare
+the tuning spec's new walk-loop section (2.66 paragraph 1, on lane/memfn-r67) states rev 2's WRONG bit-test candidacy, the one R-9 replaced: "the bytes they compare
 with lie within 64 values of each other". The `registry.md` §6 walk-loop row says the same: "three or four compares
 whose bytes lie within 64 values". The code (`wl_bits`) and walk_loop.md rev 2.1 use MEMBERS or NON-MEMBERS within 64,
 so the contract contradicts the code at exactly the mixed sets R-11 pinned. The same stale words stand in two more
@@ -193,7 +193,7 @@ PLACE-1.
   should still match at `\d{8}` (no RAISE). Run `scripts/m6read_check_sab_anchors.py` on the fix.
 - **A new sabotage row.** It should plant the clamp dropped at a RAISE site. Its net is a shape-check RAISE witness;
   answers cannot see it.
-- **SPEC-1 and the design.** tuning.md §2.66 and walk_loop.md §2.2 (the "C <= N at entry" proof) are re-worded in the
+- **SPEC-1 and the design.** the tuning spec's walk-loop section (2.66, lane/memfn-r67) and walk_loop.md §2.2 (the "C <= N at entry" proof) are re-worded in the
   same change. SPEC-1's candidacy text can ride along.
 - **The census (r67_census.py).** It needs RAISE rows in its population or its own witness list. The guard-page leg
   cannot see the fix, since no byte was ever read. The proof is the shape literal plus a pointer probe such as the
