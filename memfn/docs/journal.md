@@ -5516,3 +5516,14 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   The kit's recommendation (b) is withdrawn. The r415 fix lane waits for r64u2p's hand-back (R-7).
 - ~20:20 Cloud at U2''s tip 1bec7f47e: test GREEN (52645114193, the landing gate) and recidentity GREEN (52645119246).
 - ~21:00 r64u2p DONE (a950fe3de; code de44e34dc). Tokens 1212/1212; Mac census 4/4 PASS with U2NOW deciding; NEW movers 0 of 605; readers 11 moved, 5 unchanged; pins 10 moved, (B) at abi 121, gate 15/0; floors 411/122 (the corpus grew); S5890/S5891/S5899 added, S5665/S5667 re-aimed, S5666 withdrawn, REACH plant-only. make test on the Mac: 26 sections red, ALL pre-existing (base 1c85db268 has the same sections and the same FAIL lines; evidence/maketest_mac/). The lane had not merged the x86 evidence (R-5), so the kit merged origin/lane/u2pcensus-x86 (ca369d2c6, pushed; its default merge message lacks the attribution trailer). Cloud mechrows sent for U2''s five rows. The r415 fix lane r64u2pfix (opus) was launched in the same worktree.
+- ~22:05 r64u2pfix DONE (a5c68bbd4).
+  - Edge crossings at DEFAULT options: 0 of 15662 rows.
+  - Program bytes unmoved vs de44e34dc: 0 of 15250 rows x 2 arms, so no re-pin and no abi step.
+  - S5950 reds the wrap shape and the ucp answers.
+  - The Mac census re-run with the fixed tool is PASS 4/4, byte-identical.
+  - Notes for main: F16 (match_api §6¶17 says abi 120); an F13 candidate §2.58¶2 was qualified; scripts/borrowtree refuses on Darwin.
+- Cloud mechrows for U2''s five rows at ca369d2c6: GREEN.
+- MERGED origin/main 4dc2c14df into lane/memfn-r64u2p: d792160e7, pushed.
+  - The history file kept both sides. The shard tables were regenerated, never hand-merged: mech by the planner, axes by make cloud-reweight KIND=axes. The population check passes.
+  - Strict is clean. test-codegen's 37 FAIL lines all occur at BASE on the Mac. One plant that fails to compile is new with the merge: S3912, in src/ir/dfa.c, which is main's T1/T2 code, not the kit's. It is to be told to main.
+- Final cloud runs sent at d792160e7: test (the gate), recidentity (the (B) gate on the merged tree), mechrows S5950/S5890/S5891/S5899.
