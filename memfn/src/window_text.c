@@ -76,6 +76,10 @@ void wf_rc_init(wf_rc *rc, mf_art *art, uint32_t handle, const mf_hooks *h)
     rc->VS = wf_nm(art, handle, "_vs");
     rc->WV = wf_name(art, art->up, "_MF", handle, "_WV");
     rc->WVF = wf_nm(art, handle, "_wv");
+    rc->WT = wf_name(art, art->up, "_MF", handle, "_WT");
+    rc->WL = wf_name(art, art->up, "_MF", handle, "_WL");
+    rc->P = wf_nm(art, handle, "_p");
+    rc->L = wf_nm(art, handle, "_l");
     rc->site = &art->sites[handle - 1].site;
     rc->handle = handle;
 }

@@ -53,8 +53,13 @@ rc=$?
 # declared shape over the corpus and its witnesses at every target row
 TMPDIR="$WORK" "$TIMEOUT_BIN" 1800 python3 "$TREE/tests/memfn/wrap_shape_check.py" --pcrec "$PCREC" \
     --root "$TREE" --every "$EVERY" --jobs "${SIMD_FLOOR_JOBS:-4}" > "$WORK/wrap.log" 2>&1 || rc=1
+# R-67 U1 (walk_loop.md §9): the loop macro's default-vs-deny diff in its
+# declared shape (the gcc arm's literal, the band and bit-test clauses), the
+# same arm over the same corpus and its own witnesses
+TMPDIR="$WORK" "$TIMEOUT_BIN" 1800 python3 "$TREE/tests/memfn/wrap_shape_check.py" --pcrec "$PCREC" \
+    --root "$TREE" --form walk-loop --every "$EVERY" --jobs "${SIMD_FLOOR_JOBS:-4}" > "$WORK/wrapl.log" 2>&1 || rc=1
 P=0; F=0
-for f in c18 wrap; do
+for f in c18 wrap wrapl; do
     sed -E "s/^checks (passed|failed):/$f checks \1:/" "$WORK/$f.log"
     p="$(grep -m1 '^checks passed:' "$WORK/$f.log" | grep -oE '[0-9]+')"
     q="$(grep -m1 '^checks failed:' "$WORK/$f.log" | grep -oE '[0-9]+')"

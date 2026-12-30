@@ -239,6 +239,13 @@ struct wf_plan {
                                            srch's find (walk-fn), or NULL: the
                                            find is written inline (window_ren.c
                                            ren_fn[], walk_vector.md §3.4.3)   */
+    const struct ren_fn_row     *loopslot; /* THE LOOP SLOT's row over the
+                                           function slot's walk (walk-loop,
+                                           R-67): the whole candidate loop
+                                           written as the use of
+                                           `<UP>_MF<h>_WL`, or NULL: today's
+                                           loop (window_ren.c ren_loop[],
+                                           walk_loop.md §3)                */
     const struct ren_stream_row *strm;
     const struct ren_check_row  *chk;
     const mf_site *fsite;               /* B-fn: the plan as the offset-skip
@@ -300,6 +307,8 @@ typedef struct {
     const struct ren_fused_row  *fused; /* the fused row rendering it whole  */
     const struct ren_fn_row     *fnslot; /* the function slot's row over srch,
                                            or NULL (wf_plan.fnslot's source) */
+    const struct ren_fn_row     *loopslot; /* the loop slot's row over it, or
+                                           NULL (wf_plan.loopslot's source) */
     wf_legacy  *fn;         /* B-fn: the plan as the function's predicate    */
 } wf_fx;
 typedef struct wf_rc wf_rc;      /* the renderer's context (E-FIND's TEXT, below) */
@@ -364,7 +373,10 @@ typedef struct ren_fused_row {
  * chosen search row's find as one file-scope step (rev 4: a macro). `find`
  * writes the step's use in place of the search row's find, `define` the
  * step (after the search row's own file-scope text). Its libc, head and
- * skip are the search row's. */
+ * skip are the search row's. THE LOOP SLOT's rows (ren_loop[], R-67,
+ * walk_loop.md §2, §3; walked after the function slot) take the same type:
+ * `find` writes the use of the loop macro in place of the whole candidate
+ * loop, `define` the loop's file-scope text after the walk macro's. */
 typedef struct ren_fn_row {
     const char *id;             /* the trace's row and FDROUTE's `fn=`       */
     const char *opt;            /* its options.def deny (`no-<opt>`)         */
@@ -393,6 +405,10 @@ struct wf_rc {
     const char           *WVF;          /* the walk function's stem `<H>wv`: its
                                            selector, `__body` and level helpers
                                            (walk-fn under a vector level, U3) */
+    const char           *WT, *WL;      /* the loop slot's (walk-loop, R-67): the
+                                           window test's macro and the loop's */
+    const char           *P, *L;        /* ... and its gcc arm's pointer over the
+                                           candidate and that pointer's limit */
     const mf_site        *site;         /* the site (its --memfn= words: the
                                            V level rows' denies, kit_walk)   */
     uint32_t              handle;       /* its handle (the V walk's trace)    */
@@ -572,6 +588,9 @@ int wf_floor_expr(wf_rc *rc, mf_sink *o, int want_value);
 #define wf_fn_call MF_NS(wf_fn_call)
 #define wf_fn_define MF_NS(wf_fn_define)
 #define wf_fn_ct MF_NS(wf_fn_ct)
+#define wf_loop_call MF_NS(wf_loop_call)
+#define wf_loop_define MF_NS(wf_loop_define)
+#define wf_loop_ct MF_NS(wf_loop_ct)
 int b_fn_define(mf_art *art, uint32_t handle, const mf_hooks *h, const wf_rc *rc,
                        mf_sink *out);
 void b_pair_state(wf_rc *rc, kb *b);
@@ -609,6 +628,9 @@ typedef struct wf_wvin {
 int wf_fn_call(wf_rc *rc, kb *b);
 int wf_fn_define(mf_art *art, wf_rc *rc, mf_sink *out);
 extern const gate_contract wf_fn_ct;
+int wf_loop_call(wf_rc *rc, kb *b);
+int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out);
+extern const gate_contract wf_loop_ct;
 
 /* window_vform.c */
 #define wf_span_v MF_NS(wf_span_v)

@@ -486,10 +486,70 @@ static const char *rn_opt(size_t i)
 
 static const kit_table wf_fntable = { "wfn", RN_N, rn_ct, NULL, NULL, rn_holds, rn_opt };
 
+/* THE LOOP SLOT (R-67, docs/design/memfn/walk_loop.md rev 2 §2, §3; build
+ * go D249): walked once by kit_walk AFTER the function slot, it names the
+ * WHOLE candidate loop (walk, bound, test and resume) as the use of one
+ * file-scope macro `<UP>_MF<h>_WL(S, N, C, F)`, defined twice by one `#if`
+ * in its own define (window_find.c wf_loop_define): the gcc arm one loop over
+ * the candidate, every other compiler today's loop through the walk macro.
+ * ONE row, walk-loop, its deny `walk-loop` (options.def, caller-facing).
+ * Its predicate reads the site's FACTS alone (D252, R-D252b: no row, column
+ * or condition here names a compiler; the `#if` is the form's macro's): the
+ * function slot holds walk-fn over B-walk (never B-walk-table, LOOP-7), the
+ * stop's test writes 1 to WF_WALK_LOOP_CMPS compares, the stream is the
+ * plain resume, the bound is `C + w < N` (a core offset >= 0) and the stop's
+ * offset d is >= 0 (§2.2: d < 0 keeps today's text). An empty slot (denied,
+ * or a fact fails) leaves today's loop, byte for byte. */
+
+/* The loop slot's compare band: 1 to 4 written compares (kit_set_cmps).
+ * loopwhy's frozen second rule's band (docs/dev/lanes/loopwhy_rule.md) and
+ * R-67's; five compares FAILED loopwhy's first rule and stay today's text,
+ * six and more are B-walk-table's (walk_loop.md §3). */
+enum { WF_WALK_LOOP_CMPS = 4 };
+
+static int loop_walk_holds(const void *x)
+{
+    const fn_x *f = x;
+    const wf_fx *fx = f->fx;
+    const struct wf_plan *w = f->w;
+    uint8_t st;
+    const unsigned k = kit_set_cmps(w->set[w->stop_ix]);
+    return fx->fnslot == &ren_fn[RN_WALK] && fx->srch == &ren_search[RB_WALK] && k >= 1 &&
+           k <= WF_WALK_LOOP_CMPS && table_s(fx->pick, E_FIND, NULL, &st) == ST_ONE &&
+           st == WF_ST_RESTART && w->ncore && w->chi >= 0 && w->off[w->stop_ix] >= 0;
+}
+enum { RL_WALK, RL_N };
+static const ren_fn_row ren_loop[] = {
+    [RL_WALK] = { "walk-loop", "walk-loop", &wf_loop_ct, loop_walk_holds, wf_loop_call,
+                  wf_loop_define,
+                  "B-walk under walk-fn, 1 to 4 compares, the plain resume, a core offset >= 0 and "
+                  "the stop at d >= 0: the loop as the use of `<UP>_MF<h>_WL`, one loop over the "
+                  "candidate under gcc and today's loop elsewhere, chosen by the macro's own `#if`" },
+};
+_Static_assert(sizeof ren_loop / sizeof *ren_loop == RL_N, "every loop slot row is declared");
+
+static const gate_contract *rl_ct(size_t i)
+{
+    return ren_loop[i].ct;
+}
+
+static int rl_holds(size_t i, const void *x)
+{
+    return ren_loop[i].holds(x);
+}
+
+static const char *rl_opt(size_t i)
+{
+    return ren_loop[i].opt;
+}
+
+static const kit_table wf_looptable = { "wfl", RL_N, rl_ct, NULL, NULL, rl_holds, rl_opt };
+
 /* E-FIND's SETUP: T-FIND (fd_find, the one walk, with the stop's facts and
  * D-hors's window), then the renderer row that renders its pick on E-find:
  * a fused row first (B-fn), else the search renderer table's row, then the
- * function slot's row over it (wf_fntable, traced unless `quiet`), into
+ * function slot's row over it (wf_fntable) and the loop slot's over that
+ * (wf_looptable, R-67), each traced unless `quiet`, into
  * `fx`. `quiet` 0 is the define's record of the selection E-find made (the
  * walk traced and counted); the setup itself runs quietly, before Table E
  * walks. B-fn's translation comes from allocator `al`. 0, or -1 out of
@@ -533,6 +593,12 @@ int wf_find_decide(const mf_art *art, mf_arena *al, const wf_dec *d,
         const fn_x fxx = { fx, w, def };
         size_t i = kit_walk(&wf_fntable, 0, &in, MF_PH_DEFINE, 0, &fxx, &tc, &why);
         fx->fnslot = i < RN_N ? &ren_fn[i] : NULL;
+        if (fx->fnslot) {
+            gate_tctx tl = { art, "wfl", art->nsites + 1, MF_PH_DEFINE, &in, 1, quiet, 0, NULL };
+            gate_verdict lwhy = { 0, 0 };
+            size_t j = kit_walk(&wf_looptable, 0, &in, MF_PH_DEFINE, 0, &fxx, &tl, &lwhy);
+            fx->loopslot = j < RL_N ? &ren_loop[j] : NULL;
+        }
     }
     return 0;
 }
