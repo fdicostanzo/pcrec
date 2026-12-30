@@ -35,7 +35,7 @@
 
 **`fills`: who writes the groups above 0 where the DFA finishes.** None, by addition to the match's ends, or by the second walk. Two places read it, for either entry, and neither names a row: `pcrec_mark_finish_attach` builds the walk where a standing row says `walk`, and row 4 asks the same. A row of the DFA must fill as G asks (fixed: addition; moving: walk; none or dead: none); one that does not is an internal error when it is chosen, not a wrong artifact. Row 4 is exempt: no match, no groups.
 
-**`strikable`: may this row be struck?** After a late "no" the row is struck for the rest of the run and the table is asked again, which gives today's artifact. Two places ask it, by one function (`pcrec_finisher_strike`: the bit of the search's row if it may be struck, else 0): `decline-split`, and the size term (compile.c:4801). Neither asks "is it a split?" any more. `split_drop` with nothing to strike is an internal error at once, not 80 attempts. Only a row for the search alone may be strikable.
+**`strikable`: may this row be struck?** After a late "no" the row is struck for the rest of the run and the table is asked again, which gives today's artifact. Two places ask it, by one function (`pcrec_finisher_strike`: the bit of the search's row if it may be struck, else 0): `decline-split`, and the size term (compile.c:4801). `split_drop` with nothing to strike is an internal error at once, not 80 attempts. Only a row for the search alone may be strikable.
 
 **What else can happen after a late "no"** (nothing in the table; the retry list keeps its own conditions). Counted with lowered limits, `ways_back.txt`:
 
@@ -46,7 +46,7 @@
 | `vm`, `auto` | the DFA can be withdrawn here too (`sel1-collapse` 36 patterns, `sel1-drop` 11): the VM loses its prefilter or gets a looser one; who finishes does not change |
 | any row under `--engine=dfa`; `addition` | refused, also where `decline-product` was tried first (9 patterns); in a compound's part it is a decline, and the whole pattern takes its plain form |
 
-**Why this order.** Rows 1 and 2 come first because their texts win today. Row 3 stands above row 4, which states the intent that a VM that was asked for is never replaced (no input shows the difference today). Rows 1 and 2 also settle every case with no VM, so row 3 need not ask.
+**Why this order.** Rows 1 and 2 come first because their texts win today. Row 3 stands above row 4, which states the intent that a VM that was asked for is never replaced (no input shows it today). Rows 1 and 2 also settle every case with no VM, so row 3 need not ask.
 
 **The C shape** (as tried, `trial2.diff`):
 
@@ -232,7 +232,7 @@ scripts/borrowtree --lane <lane> --ref $TIP -- bash -c "make -j8 CFLAGS='-O2 -DP
 **Run as written on the corrected trial** (`finisher2_evidence/runs.txt`): 13 sweeps, 0 movers, 0 asymmetric; `&` patterns that reach row 1: 52, 52, 248, 59, 249 of 359. 21 minutes at 8 jobs with other work on the box.
 
 - **The first run needs all its streams.** Only its `--emit-ir -fprefilter` stream sees row 4 lose "no `-fprefilter`" (23 movers).
-- **`-fprefilter-collapse` is not optional:** it is the only way to a split whose prefilter is loosened, since every other loosening follows a "no" that already took the split or the DFA away.
+- **`-fprefilter-collapse` is not optional:** it is the only way to a split whose prefilter is loosened.
 - **`&` with `-e utf8 --ucp` is not optional either:** only there do rows 1 and 2 both apply. The last command counts how many patterns reach row 1 and fails below its floor: without `bool-ops` an `&` is a letter and every sweep is green.
 - **`--engine=auto` is the default, said aloud:** without an extra option the lowered-limits run is held to pins of its own, and one of them is stale at the base (`((ab)+c)+`), so it ends red with 0 movers.
 - **Loop while building:** the first run alone, with `--bin build/pcrec` in place of `--tree-rev`.
