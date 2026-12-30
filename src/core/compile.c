@@ -2327,6 +2327,10 @@ static bool split_declines(Ctx *cx, unsigned labels)
 /* [DEC-FALLBACK] §1.8 the attempt bound the TABLE implies: the default
  * attempt, one per retrying row, and the size term's ladder (N trials plus
  * its final attempt) once per run, a restarting row adding a run.
+ * The late ladder takes the VM's part a second time: a ladder run more for each
+ * restarting row, and that row's default attempt. The `sel1-*` rows can fire
+ * there too and are not counted twice: they need a compile whose DFA was not
+ * the artifact, on which the five rows of a DFA artifact never fire.
  * `fit_tables_selfcheck` holds `COMPILE_MAX_ATTEMPTS`' hand formula to it. */
 __attribute__((unused))
 static int fit_attempt_bound(void)
