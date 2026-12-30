@@ -549,7 +549,7 @@ WITNESSES = {"walk-vector": [
      "a mixed set: the chain (tests/memfn/walkloop_mixed.rxt pins its answers)"),
     # R-12 (r426 LOOP-1): a RAISE site (a leading \b, a core offset < 0): the start clamped into [S, S + N]
     ("\\b[\\xc7-\\xff][A-Z]", ["--features", "all"], "rx_mf1_s + (rx_mf1_c < rx_mf1_n ? rx_mf1_c : rx_mf1_n)",
-     "a RAISE site: the clamped start (g0008; walkloop_mixed.rxt pins N = 0..|clo|)"),
+     "a RAISE site: the clamped start (g0008; walkloop_raise.rxt pins N = 0..|clo|)"),
 ]}
 
 # walk-loop's NULLS (pattern, what): today's text where the loop slot must not hold.
