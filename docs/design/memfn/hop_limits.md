@@ -26,7 +26,7 @@ The rule: `docs/dev/lanes/r68time_rule.md` (DRAFT, written before any data).
   loop (four writers, §4), stays the row's.
 - **ONE landing, two rows,** each with its own caller-facing deny and its own verdict line; a row whose verdict fails is
   taken out of the landing with its spec hunk, and the other lands alone. Order: after R-67, ahead of U3 (main's order).
-- **Pins:** no abi (D207: program text only); (B) re-pinned; spec: a new tuning.md §2.67 for (a), a §2.65 hunk for (b),
+- **Pins:** no abi (D207: program text only); (B) re-pinned; spec: a new tuning.md section for (a) (the next number after R-67's, 2.67 if R-67 lands as designed), a §2.65 hunk for (b),
   registry.md §6 (two rows, the floor 12 -> 14 counted by grep at the build). Sabotage S6001-S6009 (§6).
 - **Units:** U1 the kit build with PROVISIONAL values and the job script; U2 the verdict on main's box (§8).
 
@@ -185,7 +185,7 @@ row is either one floor's deny or not built.
   class, its named witnesses `[0-9a-f]{17}` and the width-4095 HORS row keep E[sh] far above 2); the identity sweep's memfn
   arms (two DIFFER pins); registry.md §6's memfn floor; R-67's `r67_census.py` (its clang token proof extends to the 4-5
   compare sites: the gcc arm is the only new text); size rungs where a (b) site grows (about 300 to 400 bytes: loopmend's F).
-- **Spec (D80), in the build's change:** tuning.md new **§2.67** "The window search skips only where the skip pays (the kit
+- **Spec (D80), in the build's change:** tuning.md, a new section (the number after R-67's) "The window search skips only where the skip pays (the kit
   deny `--memfn=no-skip-floor`, no bit)": the rule, the census, where it can be slower, answer-identical, no stamp, no abi;
   tuning.md **§2.65¶1** reworded: "six compares or more; when compiled by gcc, four or more", and ¶3 names the deny
   `--memfn=no-byte-table-low`; registry.md §6, both rows and the `window-skip` row's sentence (E[sh] beside the mass);
