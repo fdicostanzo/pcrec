@@ -674,4 +674,4 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-30 merge 257de4a43 lanes tieredred, unrun6 none — tests only: test-tiered-entry mended and part of make test; the specimen check mended.
 - 2026-12-30 merge 23adf6783 lane/k278b minor — K278, K281: patterns refused for size that compile without their prefilter now compile (7 of 7,655 corpus patterns; no other artifact moves). Cloud green on the branch: test, recidentity, axes (one arm locally), 15 mech rows.
 - 2026-12-30 merge 0712ea449 lane/k283 minor — K283, K284: memory faults in a harness listing and in a declined DFA; no emitted text moves (4,530 pairs). Cloud test green at 0e63257b0.
-- 2026-12-30 RUN c18bf8e29 GREEN (cloud suite, seven of seven parts; the last, mech, run 52681643698, 14:01; growth run 52681820088). Landed since that commit: 257de4a43 (tests), 23adf6783 (K278, K281), 0712ea449 (K283, K284).
+- RUN 2026-12-30 c18bf8e29 CLOUD suite GREEN (seven of seven parts; the last, mech, run 52681643698, 14:01; growth run 52681820088). Landed since that commit: 257de4a43 (tests), 23adf6783 (K278, K281), 0712ea449 (K283, K284).
