@@ -2,11 +2,10 @@
 # tests/codegen/run_tiered_entry.sh — [OPT-1]: the TWO-TIER DEFAULT ENTRY,
 # held to the three things it claims.
 #
-# ON DEMAND (`make test-tiered-entry`), not part of `make test`: §2's sweep
-# compiles the whole .rxt corpus and §3 builds and runs four matchers. The
-# behavioural half that DOES ride `make test` is the corpus itself — every
-# existing differential already compares answers through the un-suffixed
-# entries, and this change either leaves them all green or is wrong.
+# `make test-tiered-entry`, a `make test` section: §2's sweep compiles the whole
+# .rxt corpus and §3 builds and runs matchers. The behaviour is also carried by
+# the corpus itself — every differential compares answers through the
+# un-suffixed entries.
 #
 # =========================================================================
 # WHAT IS BEING DEFENDED
@@ -66,7 +65,7 @@
 #
 # Usage: bash tests/codegen/run_tiered_entry.sh
 # Env:   PCREC (default <root>/build/pcrec), CC (default gcc), KEEP=1,
-#        PROCS (default 4; the corpus sweep in §2)
+#        PROCS (default 4; the corpus sweep in §2 is split that many ways)
 
 set -u
 
@@ -157,6 +156,12 @@ fi
 # without saying so, are both red. Checking one direction only is how a stamp
 # becomes decoration.
 #
+# WHICH ENTRIES TIER is read off the artifact: `_search`, `_match`,
+# `_match_caps`, and the find-all iterator's `<prefix>__step_own` wherever the
+# artifact defines it ([FINDALL-NEXT]). Each must carry its own `_deep` static,
+# fast buffer, escalation call and, where the artifact compacts its trail at
+# all, the line that stops the fast tier compacting ([K134]; limits.md §4).
+#
 # THE ENGINE DISCRIMINATOR IS THE PROGRAM, not `RX_ENGINE` — `goto rx_L0;`,
 # the same marker run_recursion_identity.sh and run_dfa_stamps.sh use. Reading
 # a stamp to decide which artifact to check the stamps of is the circularity
@@ -200,6 +205,11 @@ else
         cat "$d/g.c" "$d/g.h" 2>/dev/null | awk '
             /^    goto rx_L0;$/                          { vm = 1 }
             /^static __attribute__\(\(noinline\)\) .*_deep\(/ { deep++ }
+            /^static .* int rx__step_own\(/              { step = 1 }
+            /^    rx_fast_buffers fast;/                 { fdecl++ }
+            /^    RX_TIER_NOTE\(\);$/                     { esc++ }
+            /^static size_t rx_trail_gc_floor\(/         { compacts = 1 }
+            /^    run\.trail_gc_floor = \(size_t\)-1;/     { nocomp++ }
             /^} rx_fast_buffers;$/                       { fastbuf = 1 }
             /^#define RX_TIER_NOTE\(\)/                  { note++ }
             $1 == "#define" && $2 == "RX_FAST_FRAMES"    { nff++; ff = $3 }
@@ -213,8 +223,10 @@ else
                 if (!vm) { print (nff || nft) ? "mismatch-dfa-carries-fast-stamp" : "dfa"; exit }
                 if (nff != 1 || nft != 1) { print "mismatch-vm-missing-fast-stamp"; exit }
                 if (ff+0 > rf+0 || ft+0 > rt+0) { print "mismatch-fast-over-default"; exit }
-                code   = (deep == 3 && fastbuf && note == 2)
-                partial = (!code && (deep || fastbuf || note))
+                want   = 3 + step
+                code   = (deep == want && fdecl == want && esc == want && \
+                          nocomp+0 == (compacts ? want : 0) && fastbuf && note == 2)
+                partial = (!code && (deep || fdecl || esc || nocomp || fastbuf || note))
                 stamped = (ff+0 < rf+0)
                 if (partial)             { print "mismatch-partial-tier-code"; exit }
                 if (code && !stamped)    { print "mismatch-code-tiers-stamp-says-one"; exit }
@@ -227,16 +239,19 @@ else
                        ff+0, ft+0, fsz+0, tsz+0, nsl+0
             }'
     }
-    export -f classify pcrec_run 2>/dev/null || true
-
-    : > "$WORKDIR/kinds.txt"
-    idx=0
-    while IFS= read -r pat; do
-        idx=$((idx + 1))
-        d="$WORKDIR/sweep/$((idx % PROCS))"
+    # PROCS workers, each with its own output directory and result file.
+    for ((w = 0; w < PROCS; w++)); do
+        d="$WORKDIR/sweep/$w"
         mkdir -p "$d"
-        classify "$pat" "$d" >> "$WORKDIR/kinds.txt"
-    done < "$CORPUS"
+        awk -v P="$PROCS" -v W="$w" 'NR % P == W' "$CORPUS" |
+            while IFS= read -r pat; do classify "$pat" "$d"; done > "$d/kinds.txt" &
+    done
+    wait
+    cat "$WORKDIR"/sweep/*/kinds.txt > "$WORKDIR/kinds.txt"
+    NKIND=$(wc -l < "$WORKDIR/kinds.txt")
+    if [ "$NKIND" -ne "$NPAT" ]; then
+        bad "§2: $NKIND classifications for $NPAT patterns — a worker stopped early, so the counts below are not the corpus"
+    fi
 
     NDFA=$(grep -c '^dfa$'         "$WORKDIR/kinds.txt" || true)
     NONE=$(grep -c '^vm-one-tier ' "$WORKDIR/kinds.txt" || true)
@@ -278,11 +293,11 @@ else
     # specimen to single-tier, which §1 reports first.
     FAST_BUDGET=3072       # VM_FAST_TIER_BYTES
     FAST_MIN=16            # VM_FAST_TIER_MIN
-    TIER_FLOOR=250         # measured 272 at this commit; see below
+    TIER_FLOOR=500         # measured 565 on 2026-12-30; see below
     if [ "$NTIER" -eq 0 ]; then
         bad "§2: NOT ONE corpus pattern compiled to a tiered artifact, so the biconditional above was only ever checked on its trivial side — the sweep's population for the interesting case is empty and the PASS above would be vacuous"
     elif [ "$NTIER" -lt "$TIER_FLOOR" ]; then
-        bad "§2(floor A): only $NTIER of $NPAT corpus patterns tier, below the floor of $TIER_FLOOR (measured 272 when this check was written). Either the corpus lost its deep-sized patterns or the derivation stopped tiering artifacts it used to — a shrinking population is the check that cannot fail, so this is a failure rather than a note"
+        bad "§2(floor A): only $NTIER of $NPAT corpus patterns tier, below the floor of $TIER_FLOOR (measured 565 on 2026-12-30). Either the corpus lost its deep-sized patterns or the derivation stopped tiering artifacts it used to — a shrinking population is the check that cannot fail, so this is a failure rather than a note"
     else
         ok "§2(floor A): the tiered side of the biconditional has a real population — $NTIER of $NPAT corpus patterns tier, at or above the floor of $TIER_FLOOR"
     fi
@@ -394,17 +409,46 @@ int main(int argc, char **argv)
 }
 EOF
 
+# THE FAST TIER NEVER COMPACTS ITS TRAIL ([K134], limits.md §4), while an `_in`
+# call at the same capacities does, so plain `_in` reaches deeper than the tier
+# and cannot say where the tier ends. The boundary is therefore measured on a
+# TWIN of the artifact whose `_in` binding never compacts either. Only the
+# twin's boundary and its `pred` column are read; answers, spans, escalations
+# and the default-capacity boundary come from the real artifact. (A fast tier
+# that started compacting again escalates on fewer depths than the twin
+# predicts: §3(b).)
+twin() {   # twin <dir>: writes <dir>/twin/{gen.c,gen.h}
+    mkdir -p "$1/twin" && cp "$1/gen.h" "$1/twin/gen.h" || return 1
+    sed 's/^    run->trail_gc_floor = rx_trail_gc_floor(ntrail);$/    run->trail_gc_floor = (size_t)-1;   \/* TWIN *\//' \
+        "$1/gen.c" > "$1/twin/gen.c"
+    # An artifact with no trail compaction has nothing to switch off; one that
+    # has it must have had exactly its one binding line rewritten.
+    if grep -q '^static size_t rx_trail_gc_floor(' "$1/gen.c"; then
+        [ "$(grep -c 'TWIN \*/$' "$1/twin/gen.c")" -eq 1 ]
+    fi
+}
+# pred <rows> <twin rows>: <rows> with the pred column (6) taken from the twin
+pred() { awk 'NR == FNR { p[$2] = $6; next } { $6 = p[$2]; print }' "$2" "$1" > "$1.p" && mv "$1.p" "$1"; }
+
 D="$WORKDIR/tiered"
-if ! (cd "$D" && $CC -O2 -I"$D" -o "$D/bisect" "$WORKDIR/bisect.c" "$D/gen.c") \
-        >"$D/bisect.log" 2>&1; then
+if ! twin "$D"; then
+    bad "§3: the no-compaction twin did not take — the artifact compacts but the binding line this file rewrites is no longer spelled as expected"
+elif ! (cd "$D" && $CC -O2 -I"$D" -o "$D/bisect" "$WORKDIR/bisect.c" "$D/gen.c") \
+        >"$D/bisect.log" 2>&1 ||
+     ! $CC -O2 -I"$D/twin" -o "$D/twin/bisect" "$WORKDIR/bisect.c" "$D/twin/gen.c" \
+        >>"$D/bisect.log" 2>&1; then
     bad "§3: could not build the boundary finder: $(head -3 "$D/bisect.log")"
 elif ! (cd "$D" && $CC -O2 -I"$D" -DRX_TEST_TIER_HOOK \
             -DTIER_FAST_FRAMES="$FF" -DTIER_FAST_TRAIL="$FT" \
             -o "$D/tier" "$SCRIPT_DIR/tier_driver.c" "$D/gen.c") \
-        >"$D/drv.log" 2>&1; then
+        >"$D/drv.log" 2>&1 ||
+     ! $CC -O2 -I"$D/twin" -DRX_TEST_TIER_HOOK \
+            -DTIER_FAST_FRAMES="$FF" -DTIER_FAST_TRAIL="$FT" \
+            -o "$D/twin/tier" "$SCRIPT_DIR/tier_driver.c" "$D/twin/gen.c" \
+        >>"$D/drv.log" 2>&1; then
     bad "§3: could not build tier_driver against the specimen: $(head -5 "$D/drv.log")"
 else
-    FAST_N="$("$TIMEOUT_BIN" 120 "$D/bisect" "$FF" "$FT")"
+    FAST_N="$("$TIMEOUT_BIN" 120 "$D/twin/bisect" "$FF" "$FT")"
     DEF_N="$("$TIMEOUT_BIN" 120 "$D/bisect" "$RF" "$RT")"
     if [ -z "$FAST_N" ] || [ -z "$DEF_N" ] || [ "$FAST_N" -lt 1 ] || [ "$DEF_N" -le "$FAST_N" ]; then
         bad "§3: the boundary finder did not bracket two distinct tiers (fast='$FAST_N' default='$DEF_N') — with no boundary there is nothing to test across"
@@ -416,6 +460,9 @@ else
         echo "depths: $DEPTHS"
         # shellcheck disable=SC2086
         "$TIMEOUT_BIN" 300 "$D/tier" anbn $DEPTHS > "$D/rows.txt" 2>"$D/rows.err"
+        # shellcheck disable=SC2086
+        "$TIMEOUT_BIN" 300 "$D/twin/tier" anbn $DEPTHS > "$D/twin/rows.txt" 2>>"$D/rows.err"
+        pred "$D/rows.txt" "$D/twin/rows.txt"
         NROW=$(grep -c '^row ' "$D/rows.txt" || true)
         NWANT=$(printf '%s\n' $DEPTHS | wc -l)
         if [ "$NROW" -ne "$NWANT" ]; then
@@ -599,6 +646,11 @@ else
         bad "§6: the multi-group witness '$MG' is NOT tiered (FAST_FRAMES='$MGFF' against RESUME_FRAMES='$MGRF') — it is chosen because it tiers AND has several groups; if it stopped tiering this section is measuring the wrong shape"
     elif [ -z "$MGNC" ] || [ "$MGNC" -lt 4 ]; then
         bad "§6: the multi-group witness reports RX_NCAPS=$MGNC, fewer than the 4 (whole match + 3 groups) this section exists to exercise — a single-group witness cannot carry the span claim, which is the whole reason this section was added"
+    elif ! twin "$MGD" || ! $CC -O2 -I"$MGD/twin" -DRX_TEST_TIER_HOOK \
+                -DTIER_FAST_FRAMES="$MGFF" -DTIER_FAST_TRAIL="$MGFT" \
+                -o "$MGD/twin/tier" "$SCRIPT_DIR/tier_driver.c" "$MGD/twin/gen.c" \
+            >"$MGD/drv.log" 2>&1; then
+        bad "§6: could not build the multi-group witness's no-compaction twin: $(head -5 "$MGD/drv.log" 2>/dev/null)"
     elif ! (cd "$MGD" && $CC -O2 -I"$MGD" -DRX_TEST_TIER_HOOK \
                 -DTIER_FAST_FRAMES="$MGFF" -DTIER_FAST_TRAIL="$MGFT" \
                 -o "$MGD/tier" "$SCRIPT_DIR/tier_driver.c" "$MGD/gen.c") \
@@ -608,6 +660,9 @@ else
         MGDEPTHS="$(seq 1 60 | tr '\n' ' ')"
         # shellcheck disable=SC2086
         "$TIMEOUT_BIN" 300 "$MGD/tier" anb $MGDEPTHS > "$MGD/rows.txt" 2>"$MGD/rows.err"
+        # shellcheck disable=SC2086
+        "$TIMEOUT_BIN" 300 "$MGD/twin/tier" anb $MGDEPTHS > "$MGD/twin/rows.txt" 2>>"$MGD/rows.err"
+        pred "$MGD/rows.txt" "$MGD/twin/rows.txt"
         MGROW=$(grep -c '^row ' "$MGD/rows.txt" || true)
         if [ "$MGROW" -ne 60 ]; then
             bad "§6: the multi-group driver produced $MGROW rows for 60 depths ($(head -2 "$MGD/rows.err")) — an incomplete run says nothing about the depths it did not reach"
