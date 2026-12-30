@@ -8,16 +8,7 @@ the lanes history index, both sides kept). Design and evidence only; no kit code
 `loop_walk_holds` at 1 to 4 compares), built as `build/pcrec` (gcc-16) in a detached scratch worktree
 (`$PCREC_TMPDIR/scratch/r68rev3/base`): `scripts/borrowtree` refuses on the Mac (`/var/tmp` is a link to
 `/private/var/tmp`, and it refuses either spelling of the root), so the copy was a `git worktree add --detach`, removed at
-the end (- Branch lane/memfn-r68, pushed; rulings file read through R-7 (no later entry), last applied R-7.
-- (a): design and rule complete; the rule is FROZEN-READY (STATUS DRAFT until the kit manager writes FROZEN with the
-  commit), population pinned (sha256 above). Next: the freeze, then U1a (the build go is the kit's, quoted in its brief).
-- (b): DRAFT, eight open items (hop_limits.md section 3.7, `r68floor_rule.md`), band 3 to 5 recommended against R-6's
-  3 to 8 (main's).
-- Baseline 7bc3ad695 was r67u1's WIP commit (local branch, not yet on origin at the time): if R-67 U1's final text
-  differs at a D-hors site's row below, the census (33 s) is re-run at U1a, where `r68a_census.py` re-reads it anyway.
-- The scratch worktree at `$PCREC_TMPDIR/scratch/r68rev3/base` was made by `git worktree add --detach` (borrowtree
-  refuses on the Mac: `/var/tmp` is a link) and removed with `git worktree remove`; nothing of it is left. Lock taken
-  14:21, released 14:47; waited for it from 12:46 (r67u1's priority). AT HANDOFF).
+the end (STATE AT HANDOFF).
 
 ## Summary
 
@@ -131,16 +122,7 @@ None holds (a).
 
 none.
 
-## - Branch lane/memfn-r68, pushed; rulings file read through R-7 (no later entry), last applied R-7.
-- (a): design and rule complete; the rule is FROZEN-READY (STATUS DRAFT until the kit manager writes FROZEN with the
-  commit), population pinned (sha256 above). Next: the freeze, then U1a (the build go is the kit's, quoted in its brief).
-- (b): DRAFT, eight open items (hop_limits.md section 3.7, `r68floor_rule.md`), band 3 to 5 recommended against R-6's
-  3 to 8 (main's).
-- Baseline 7bc3ad695 was r67u1's WIP commit (local branch, not yet on origin at the time): if R-67 U1's final text
-  differs at a D-hors site's row below, the census (33 s) is re-run at U1a, where `r68a_census.py` re-reads it anyway.
-- The scratch worktree at `$PCREC_TMPDIR/scratch/r68rev3/base` was made by `git worktree add --detach` (borrowtree
-  refuses on the Mac: `/var/tmp` is a link) and removed with `git worktree remove`; nothing of it is left. Lock taken
-  14:21, released 14:47; waited for it from 12:46 (r67u1's priority). AT HANDOFF
+## STATE AT HANDOFF
 
 - Branch lane/memfn-r68, pushed; rulings file read through R-7 (no later entry), last applied R-7.
 - (a): design and rule complete; the rule is FROZEN-READY (STATUS DRAFT until the kit manager writes FROZEN with the
