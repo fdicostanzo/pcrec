@@ -1,0 +1,8 @@
+# the same rows, the stop as the kit's bit test: FOLD_V=bit python3 -I fold2.py pop0 fold0bit <rows>
+variant 'bit' rows 182
+g2: R flagged 0 [] | today flagged 2 | no loop found/no build 0
+   by (cmps, class, flagged): {(3, 'bt', False): 43, (3, 'cov', False): 35, (4, 'bt', False): 48, (4, 'cov', False): 23, (5, 'five', False): 33}
+g3: R flagged 0 [] | today flagged 1 | no loop found/no build 0
+   by (cmps, class, flagged): {(3, 'bt', False): 43, (3, 'cov', False): 35, (4, 'bt', False): 48, (4, 'cov', False): 23, (5, 'five', False): 33}
+x2: R flagged 4 ['c0184', 'c0185', 'c0188', 'c0189'] | today flagged 7 | no loop found/no build 0
+   by (cmps, class, flagged): {(3, 'bt', False): 43, (3, 'cov', False): 35, (4, 'bt', False): 48, (4, 'cov', False): 23, (5, 'five', False): 29, (5, 'five', True): 4}

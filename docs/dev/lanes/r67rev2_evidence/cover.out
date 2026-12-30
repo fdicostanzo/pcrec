@@ -1,0 +1,13 @@
+(?'n'a) walk macro uses 0 | _WL( in the rev 2 text 0
+\b(\w\w)\b walk macro uses 0 | _WL( in the rev 2 text 0
+(\bcat\b)+ walk macro uses 0 | _WL( in the rev 2 text 0
+(?<nnn>a) walk macro uses 0 | _WL( in the rev 2 text 0
+(\d{4})-(\d{2})-(\d{2}) walk macro uses 0 | _WL( in the rev 2 text 0
+((?!a)z) walk macro uses 0 | _WL( in the rev 2 text 0
+(ab) walk macro uses 0 | _WL( in the rev 2 text 0
+a(\Qb+c\E)d walk macro uses 0 | _WL( in the rev 2 text 0
+(a){2,2}c walk macro uses 0 | _WL( in the rev 2 text 0
+((?<!a)z) walk macro uses 0 | _WL( in the rev 2 text 0
+(a)(b) walk macro uses 0 | _WL( in the rev 2 text 0
+(a)(?:b)(c) walk macro uses 0 | _WL( in the rev 2 text 0
+cover cells (12): walk macro uses 0 WL 0

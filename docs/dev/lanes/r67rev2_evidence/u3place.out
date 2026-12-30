@@ -1,0 +1,142 @@
+# python3 -I u3place.py OUT PATTERN [opts]; U3 tree: the r425 round's git archive of lane/memfn-r64u3 f3584b24e, built gcc-16
+\b(\d{4})\b --no-captures
+  [armv8-a] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+  gcc-16 / clang statement calls <H>wv: 1 / 1; the one loop left in gcc: False
+  answers gcc-16 eq clang eq (ref 1099 5a542a09ce51e1e5)
+  CONTROL after_use: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL missing: RED (1 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL byte_off: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL gcc_line: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL undef_only: RED (2 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL split: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL twice: RED (2 issues: EXCLUSIVITY: #undef RX_MF1_WL); gcc-16 calls <H>wv: 1
+  CONTROL in_body: RED (5 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  [x86-64-v3] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+  [x86-64] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+\b\w\b 
+  [armv8-a] WV pairs 1, OFF WL blocks 0, WL pairs written 0
+  clean: 0 issues []
+  gcc-16 / clang statement calls <H>wv: 1 / 1; the one loop left in gcc: False
+  answers gcc-16 eq clang eq (ref 7338 3be4fd749c8be2d5)
+  CONTROL no_wl_site: RED (2 issues: EXCLUSIVITY: #undef RX_MF1_WL); gcc-16 calls <H>wv: 1
+  [x86-64-v3] WV pairs 1, OFF WL blocks 0, WL pairs written 0
+  clean: 0 issues []
+  [x86-64] WV pairs 1, OFF WL blocks 0, WL pairs written 0
+  clean: 0 issues []
+[aeiou0-9_]{2}[A-Z] 
+  [armv8-a] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+  gcc-16 / clang statement calls <H>wv: 1 / 1; the one loop left in gcc: False
+  answers gcc-16 eq clang eq (ref 1428 10fa52da7cb24b5f)
+  CONTROL after_use: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL missing: RED (1 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL byte_off: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL gcc_line: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL undef_only: RED (2 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL split: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL twice: RED (2 issues: EXCLUSIVITY: #undef RX_MF1_WL); gcc-16 calls <H>wv: 1
+  CONTROL in_body: RED (5 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  [x86-64-v3] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+  [x86-64] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+\w*\b\w 
+  [armv8-a] WV pairs 1, OFF WL blocks 0, WL pairs written 0
+  clean: 0 issues []
+  gcc-16 / clang statement calls <H>wv: 1 / 1; the one loop left in gcc: False
+  answers gcc-16 eq clang eq (ref 28558 b49d1c0a8eba73c1)
+  CONTROL no_wl_site: RED (2 issues: EXCLUSIVITY: #undef RX_MF1_WL); gcc-16 calls <H>wv: 1
+  [x86-64-v3] WV pairs 1, OFF WL blocks 0, WL pairs written 0
+  clean: 0 issues []
+  [x86-64] WV pairs 1, OFF WL blocks 0, WL pairs written 0
+  clean: 0 issues []
+[A-Fa-f](?=[0-9]) 
+  [armv8-a] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+  gcc-16 / clang statement calls <H>wv: 1 / 1; the one loop left in gcc: False
+  answers gcc-16 eq clang eq (ref 1903 7af58ff468fbca04)
+  CONTROL after_use: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL missing: RED (1 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL byte_off: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL gcc_line: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL undef_only: RED (2 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL split: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL twice: RED (2 issues: EXCLUSIVITY: #undef RX_MF1_WL); gcc-16 calls <H>wv: 1
+  CONTROL in_body: RED (5 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  [x86-64-v3] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+  [x86-64] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+(?m)\s$ 
+  [armv8-a] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+  gcc-16 / clang statement calls <H>wv: 1 / 1; the one loop left in gcc: False
+  answers gcc-16 eq clang eq (ref 52 3e5ce215a24e332b)
+  CONTROL after_use: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL missing: RED (1 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL byte_off: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL gcc_line: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL undef_only: RED (2 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL split: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL twice: RED (2 issues: EXCLUSIVITY: #undef RX_MF1_WL); gcc-16 calls <H>wv: 1
+  CONTROL in_body: RED (5 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  [x86-64-v3] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+  [x86-64] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+[0-9]{25} 
+  [armv8-a] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+  gcc-16 / clang statement calls <H>wv: 1 / 1; the one loop left in gcc: False
+  answers gcc-16 eq clang eq (ref 47 013a6c630d5fab24)
+  CONTROL after_use: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL missing: RED (1 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL byte_off: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL gcc_line: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL undef_only: RED (2 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL split: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL twice: RED (2 issues: EXCLUSIVITY: #undef RX_MF1_WL); gcc-16 calls <H>wv: 1
+  CONTROL in_body: RED (5 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  [x86-64-v3] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+  [x86-64] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+[jkxzq][a-z] 
+  [armv8-a] WV pairs 1, OFF WL blocks 0, WL pairs written 0
+  clean: 0 issues []
+  gcc-16 / clang statement calls <H>wv: 1 / 1; the one loop left in gcc: False
+  answers gcc-16 eq clang eq (ref 9588 14b9c8096e69f80f)
+  CONTROL no_wl_site: RED (2 issues: EXCLUSIVITY: #undef RX_MF1_WL); gcc-16 calls <H>wv: 1
+  [x86-64-v3] WV pairs 1, OFF WL blocks 0, WL pairs written 0
+  clean: 0 issues []
+  [x86-64] WV pairs 1, OFF WL blocks 0, WL pairs written 0
+  clean: 0 issues []
+(?:[.!?]) 
+  [armv8-a] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+  gcc-16 / clang statement calls <H>wv: 1 / 1; the one loop left in gcc: False
+  answers gcc-16 eq clang eq (ref 13606 a92ba3bf94a61afd)
+  CONTROL after_use: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL missing: RED (1 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL byte_off: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL gcc_line: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL undef_only: RED (2 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 0
+  CONTROL split: RED (3 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  CONTROL twice: RED (2 issues: EXCLUSIVITY: #undef RX_MF1_WL); gcc-16 calls <H>wv: 1
+  CONTROL in_body: RED (5 issues: PLACE: the RX_MF1_WL pair must stand directly after the RX_M); gcc-16 calls <H>wv: 1
+  [x86-64-v3] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+  [x86-64] WV pairs 1, OFF WL blocks 1, WL pairs written 1
+  clean: 0 issues []
+[a-c-e]x 
+  [armv8-a] WV pairs 0, OFF WL blocks 0, WL pairs written 0
+  clean: 0 issues []
+  gcc-16 / clang statement calls <H>wv: 0 / 0; the one loop left in gcc: False
+  answers gcc-16 eq clang eq (ref 2099 4e85835a71d093b7)
+  [x86-64-v3] WV pairs 0, OFF WL blocks 0, WL pairs written 0
+  clean: 0 issues []
+  [x86-64] WV pairs 0, OFF WL blocks 0, WL pairs written 0
+  clean: 0 issues []
