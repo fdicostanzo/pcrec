@@ -2,7 +2,8 @@
 
 Lane r67loop1 (opus), 2026-12-30, branch lane/memfn-r67, worktree worktrees/r67design, from 4c57fae73 (the timed code
 was fefe435e8). Mac: gcc-16 16.2 arm64, Apple clang 21. Rulings read: r67design_rulings.md R-1 to R-12, R-D252,
-R-D252b, re-read before each commit and long run; the last applied is R-12.
+R-D252b, re-read before each commit and long run; the last applied is R-15 (R-13's id S6017, R-14's four items and
+R-15's five cloud reds are in this lane too, below).
 
 ## Summary
 
@@ -58,6 +59,28 @@ The others, and why each is safe:
 | vany (the vector any-byte walk) | guarded: `pos >= n` returns first |
 | precheck/pffind/ofsskip `memchr(S + x, ..)` | not after RAISE: each guarded by its own `x < n` or `n > x` |
 
+### The kit-wide census (R-13): a start plus a shift formed before the length is compared
+
+The grep:
+
+    grep -nE '"[^"]*(%s|subject|\bs|\bp) \+ (%s|\(|%u|%d|i\b|pos)[^"]*"' memfn/src/*.c
+
+It reads every emitted text in which a base pointer or offset is written plus a shift. It finds 31 lines in 11 files;
+I read each one in its writer. Of the 31, **9 form no pointer**: they are integer arithmetic, compares or index forms
+(generic.c 96 and 527, mismatch.c 150, 163 and 182, ofsskip.c 370, window_find.c 382, window_text.c 176 and 193).
+**22 form a pointer or a `memchr` start:**
+
+| class | count | sites |
+|---|---|---|
+| formed BEFORE its bound holds, with nothing proving the start <= N | **1** | window_find.c 352/353, START: R-67's, fixed here |
+| in range by construction | 2 | window_find.c 349/350, LIM `S + (N > w ? N - w : 0)` |
+| guarded on the same line | 6 | window_find.c 78 (`P < N ?`); precheck.c 320 (`N <= LO \|\|` first), 355 and 370 (`N > LO ?`); ofsskip.c 448 and 450 (`while (pos + maxk < n)`) |
+| after a guard or bound on an earlier line | 5 | precheck.c 392 (after the gate); ofsskip.c 379 (frontier < n, `if (p >= N) break;` first); window_vform.c 340, 353 and 354 (the span function, asked only after `C + w < N`) |
+| the host's start contract (LO <= N, never raised) | 3 | pffind.c 274; runcmp.c 237 and 534 (the run compare, asked after its bound) |
+| a vector block load inside a loop bounded by `n - i >= W` (G2's guard-page drivers run them) | 4 | vany.c 169; vrun.c 270, 537 and 546 |
+
+Siblings of LOOP-1's class: **1**, R-67's own. Outside R-67: **0**.
+
 ## Census and answers
 
 | run | result | evidence |
@@ -106,7 +129,7 @@ Its last line is `walkloop raise: PASS rows=3 failed=0` (`raise_check_tip.log`).
 
 ## Sabotage row
 
-ROW-ID-PENDING. It reverts the clamp: the RAISE branch of START writes `S + C`.
+**S6017** (id from main, R-13). It reverts the clamp: the RAISE branch of START writes `S + C`.
 
 - **Its net is STRUCTURAL.** The net is `tests/memfn/wrap_shape_check.py --form walk-loop`, in the suite simdfloor.
   The shape check's gcc-arm literal now rebuilds START from the USE's own RAISE text (`WL_RAISED`, read from the text,
@@ -130,6 +153,28 @@ ROW-ID-PENDING. It reverts the clamp: the RAISE branch of START writes `S + C`.
   Every mover is in the declared shape, clamp clause included (`shape_walk-loop_every1.log`). The rise over the
   floor is the new .rxt files' patterns.
 - **S5992 is re-anchored.** Its BEFORE line was the start's `kb_printf`, which this change rewrote.
+
+## R-14 and R-15 (review r426's other FIX-NOW; the cloud reds at 4c57fae73)
+
+| item | what was done |
+|---|---|
+| SPEC-1 | `tuning.md` §2.66¶1 and the `walk-loop` row in `registry.md` §6 now state R-9's candidacy: the bytes the position accepts, or else the bytes it refuses, lie within 64 values. They no longer say "the bytes they compare with" |
+| JOB-1 | the night job's manifest hashes `*.[ch]`: the generated `.h` is in the timed `.so`, so it counts too |
+| CHECK-1 | S5899's REACH greps its BEFORE line's own spelling `_W[VLT][(]`. It prints `1` on the clean tree and `0` on the plant |
+| CHECK-2 | S5999's REACH greps its BEFORE line (`const unsigned k = kit_set_cmps(..)`). It prints `LOOP-HOLDS` on the clean tree and `no-loop-holds` on the plant |
+| every REACH, both binaries | all 12 rows (S5990-S5999, S6017, S5899) REACH-OK with `$PCREC` = the gcc-16-built and the clang-built tip |
+| g2 (test-memfn-g2) | `memfn/tests/g2_vspan.py` counts selector calls where the walk macros EXPAND: in the body and, for each use of an `_MF<h>_W[VLT]` macro the text defines, in that macro's body, transitively. A name the `#if` defines twice counts once a use, and its arms must agree, or the count is -1. No new name was added. Section V alone (`run_g2_win.sh --v`): 2837 passed, 0 failed (`g2_section_v.log`) |
+| startset | `manifest_s2_vm_forced.tsv` +6 rows by its own generator (`census_s1.py`, `NO_BENCH=1 MANIFESTS=..`): walkloop_mixed.rxt 8, 20 and 31, and walkloop_raise.rxt 18, 40 and 58. The generator's corpus rows differ from the committed ones by those 6 alone: auto +0, s3_dfa +0 |
+| gentimeout | `tests/memfn/run_class_population.sh` sources `scripts/tmpdir.sh` before its `mktemp` (K287's class) |
+| rxtsource | CENSUS_FILES/BLOCKS/LINES 405/9633/137440 -> 407/9639/137511; RUNSH_* 379/9626/137421 -> 381/9632/137492. The +2 files are walkloop_mixed.rxt (r67u1's, never pinned) and walkloop_raise.rxt. The figures are the check's own "found" line; `scripts/regen_pins.py` cannot run on the Mac (it reads `/proc`) |
+| S5997 (mechrows ANOMALY) | re-planted to compile. The plant writes the define through the use sink on lines of its own (a leading newline), so every artifact builds warning-clean under gcc-16 and clang, and the second definition is token-identical. The plant's window_find.c compiles warning-clean under both compilers. Its suite is simdfloor alone. Red by hand on a plant build at `--every 50`: 56 failures (`text naming a loop macro .. lies outside the declared block and use`) |
+
+**The REACH miss lines.** mech reads each `SAB_REACH_EXPECT` line with `grep -qF`, as a SUBSTRING. A probe whose miss
+branch echoes `NO-<expect>` therefore matches its expect either way, so it can never fail. The R-67 rows S5990-S5994,
+S5997-S5999 and S6017 had that shape. Their miss lines are now lower case (`no-wl-limit`), which the expect does not
+match. The plant-side miss was shown for S5997, S5999, S5899 and S6017.
+
+The same shape outside R-67 (S5667, S5890, S5891, S5950) was REPORTED to the manager, not fixed.
 
 ## Night job
 
