@@ -273,3 +273,17 @@ golden files that hold `bigram` are refused by design (findings §16). The check
   leg A != leg B and C1 leg B != leg C, and on the two Mac reds the tip shares (C3, K255). So the population reds the
   triage saw arrive with R-67, and the tip clears them.
 - The two C1 leg reds belong to base a8c7020f0 and are gone at the tip.
+
+**ASan and UBSan over the emitted matchers, widened (17:33-17:44).** The fixed code is 40810e1a3, under gcc-16 and
+clang. For ASan the compilers were wrappers, `san_gcc-asan.sh` and `san_clang-asan.sh` (`-fsanitize=address`,
+`ASAN_OPTIONS=detect_leaks=0:abort_on_error=1`). Their control, `san_asan_control.c`, overflows the heap, and both catch
+it (rc 134). UBSan used the wrappers above.
+
+| leg | ASan | UBSan (pointer-overflow on) |
+|---|---|---|
+| harness, walkloop_mixed.rxt + walkloop_raise.rxt, gcc-16 / clang | 71/0, 71/0 | 71/0, 71/0 |
+| walkloop_raise_check.py, 5 arms x 6 guard modes, N = 0..3 | PASS 3/3 | PASS 3/3 |
+| r67_census.py, the 606 rows: the five answer arms at six guard modes, every arm sanitized | `R67CENSUS PASS rows=606 compared=365 .. stops=0 findings=0`, answers 365 of 365 | the same, 365 of 365 |
+
+There is no sanitizer report in any log (`asan_answers_tip.log`, `census_asan.log`, `census_ubsan.log`,
+`ubsan_answers_tip.log`).
