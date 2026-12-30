@@ -159,3 +159,191 @@ LOOP caught everything. VERIFY confirmed all of it, with two corrections:
 - **LOOP-12:** rev 2 must give the 3-4 compare sites where gcc folds to a bit test a form that keeps one taken jump a byte, or keep today's text for them. It must state which, with static evidence on arm64 and on x86 via clang -target where gcc-16 is absent.
 - **LOOP-4:** the WL pair gains a PLACE clause and works both ways, as r424 C18-3 does for U3's WV pair.
 - **Not run in the round:** the 605-row clang re-census. Rev 2 runs it IN FULL as its own evidence.
+
+## ADDENDUM: RE-CHECK of rev 2 (47fad13cc), 2026-12-30
+
+# r425 addendum, memfn-walkloop-recheck: re-check of walk_loop.md rev 2 (R-67)
+
+This is the round coordinator's DRAFT. The dispositions are PROPOSED; the kit manager or main rules them. It is filed as an ADDENDUM to r425, not under a new number.
+
+## Subject
+- **Mode:** design RE-CHECK of review r425.
+- **Subject:** `docs/design/memfn/walk_loop.md` REV 2 on lane/memfn-r67, frozen at 47fad13cc. That commit was rev-parsed at the freeze and is unmoved at hand-back. The doc was last changed in c36f1f083. Rev 1 was reviewed at 879061997.
+- **Base and build commit:** origin/main a8c7020f0. The lane branch merges it and adds only docs, so the review tree's `src/`, `memfn/src/` and `tests/` are a8c7020f0's code.
+- **Main's frozen rule:** origin/lane/r67list c36d60faf.
+  - `r67time_rule.md` sha256 f6b062c1..: matches R-5.
+  - `fresh3.tsv` sha256 55bfaab9..: matches R-5.
+- **Rulings read:**
+  - r425's RULINGS section (lane/memfn-r64).
+  - `worktrees/r67design/docs/dev/lanes/r67design_rulings.md` (R-1..R-6, R-D252, R-D252b).
+- **Freeze drift at hand-back: none.**
+  - origin/main, lane/memfn-r67 and origin/lane/r67list are unmoved.
+  - decisions.md, plan.md, requests.md, src, cli, lib, memfn/src and tests are unchanged between a8c7020f0 and origin/main.
+- **FREEZE NOTE:** R-D252 and R-D252b, the owner's words on D252, have their record in the rulings file only. The round found no D252 entry in decisions.md at a8c7020f0 and did not look further.
+
+## Process
+- **Staffing:** ONE critic (opus), as launched. It had six ordered drills: §2.5, §2.2, §4, §3, §8, §10a. Then ONE verifier (sonnet) re-checked all five findings with its own repro.
+- **Review tree:** a worktree at 47fad13cc, built once with gcc-16 and unlocked (about 2 minutes). The denied files were removed from it.
+- **Evidence re-run by the coordinator:** `census2.py` (stage 1) at the review tree.
+  - It reproduces `stage1_rev2.out` line for line: 606 rows, 365 rewritten, 274 chain and 91 bit test, bytes added 614/655/724, guard class 14.
+  - One exception: the committed .out lacks one line the script prints, the list of bit-test candidates. That line's label, "excluded, LOOP-12", is stale, since rev 2 rewrites those sites.
+- **Not re-run:** stage2b (the census with answer arms) and fold2. They need the Mac lock, and r67u1 has priority on it.
+  - The critic re-derived the claims that matter by other routes: all 190 list rows built and classified, and 256-byte truth tables of every candidate stop.
+  - The answer-arm and fold results (`stage2b_all.out`, `fold_all.out`) are taken from the lane's evidence.
+- **Urgent message:** RECHECK-1 (with -3 and -4 named) went to team-lead at about 12:20. That was before this draft, and the coordinator had already confirmed it with its own repro (3 compiles).
+
+## Lenses as run
+| lens | model | its one question | why chosen |
+|---|---|---|---|
+| RECHECK (fix-induced, with soundness drills on the changed text; premise and ruling check folded in) | opus | did rev 2 answer r425's findings without opening a new hole where it changed text; six ordered drills | the launcher named one critic. The re-check scope is §2.2, §2.5, §3, §4, §8 and §10a. The new text is a writer (the bit test), a check (the place lint, the D252 check) and a rule mapping (§8). |
+| VERIFY | sonnet | re-run RECHECK-1..5 with own repro | skill §6. Every finding was a one-call repro or a grep. |
+
+## Which lens caught what
+RECHECK found all five findings. VERIFY confirmed all five (HOLDS), with minor corrections:
+- RECHECK-2: the regex is at u3place.py:70, not :69.
+- RECHECK-4: 50 static arrays, not 49. `ren_loop[]`, which §10a names, does not exist yet; U1 adds it.
+- RECHECK-3: the "two plan readings" sub-claim was not verified.
+
+## Findings and PROPOSED dispositions
+
+### RECHECK-1: the bit-test candidacy admits sets that no form of the text can spell
+**Status:** CONFIRMED, verifier HOLDS, coordinator repro. **Severity:** answer (latent, since no population site has it), build-blocking for U1's bit-test writer.
+
+**Where:** §2.5, which §3, §9's bit-test clause and §11 U1 all follow.
+
+**The defect:** candidacy reads the COMPARED CONSTANTS: "3 or more compares, max - min <= 63". The form needs the MEMBERS to lie in a 64-value span, or the NON-MEMBERS for the negated case. Sets that mix one-sided compares with equalities pass the first test and fail both of the second. pcrec at the review tree emits such walks:
+
+| pattern | WV stop | compares, constants span | members span | non-members span |
+|---|---|---|---|---|
+| `[\xbe\xc3\xc8-\xff]` | `==190 \|\| ==195 \|\| >=200` | 3, span 10 | 65 | 199 |
+| `[\x00-(<F]` | `<=40 \|\| ==60 \|\| ==70` | 3, span 30 | 70 | 214 |
+| `(?i)[\x00-(<f]` | `<=40 \|\| ==60 \|\| ==70 \|\| ==102` | 4, span 62 | 102 | 214 |
+
+**What goes wrong:**
+- The verifier tried five literal readings of §2.5's words over all 256 byte values: members, members clamped to 63, negated, negated clamped, and the constants' own span. None is correct for any of the three sets.
+- Example: the members reading (`& 63u` wraps) answers "not a stop" at byte 255 in the first set, so a match is missed.
+- census2's writer asserts on all three sets.
+- 0 of the 98 population candidates are of this kind, so no evidence moves.
+
+**PROPOSED FIX-NOW** (text, plus the build's writer and check): a bit-test candidate is a walk where `kit_set_cmps` >= 3 AND (the members span <= 63 OR the non-members span <= 63).
+- This classifies the population identically: 91 candidates, 0 of the 389 compare walks moved, so no count, size or fold figure changes.
+- The shape check's bit-test clause uses the same definition.
+- One witness of this kind (one of the three above) joins S5994/S5998's population, or becomes an in-script control of the shape check, so a constants-span writer goes red.
+
+### RECHECK-3: the negated case covers 7 sites, not 3, and "the set's constants" has two readings in plan terms
+**Status:** CONFIRMED for the count, verifier HOLDS. The plan-reading sub-claim is the critic's reading, not verified. **Severity:** doc, design wording.
+
+**The count:** the prototype writes the negated test at 7 of 91 sites: c0029, c0034, c0156, c0157, c0264, c0309 and c0347. §2.5 names only the first three.
+
+**Why the wording matters:** a build that reads "members span" alone would drop exactly those 7 to the chain. A build that reads "written constants" keeps RECHECK-1's hole.
+
+**PROPOSED FIX-NOW** (text): rides with RECHECK-1's definition, which settles both readings. Correct "3 of 91" to "7 of 91" and add the four missing ids.
+
+### RECHECK-4: D252 check clause (a) reds 5 rows on its first run, not 3, and "kit table" is undefined
+**Status:** CONFIRMED, verifier HOLDS. **Severity:** build-blocking for the D252 check's first run; design and doc.
+
+**Where:** §10a (a), §12 Q7 (`d252-desc`), and R-6's d252-desc ruling.
+
+**Two more caller-visible reds:** `memfn/src/runcmp.c` `rows[]` has two docs that name gcc:
+- `overlap`: "where gcc's constant memcmp decomposes ..."
+- `memcmp`: "which gcc lowers ..."
+
+Both are printed to callers by `pcrec --list-axes` (run-overlap rows 121 and 123, via `src/dump/axes_dump.c` `emit_kind_row(.., r->doc)`). So the first run reds 5 rows: targets.def's 3 and runcmp's 2. Re-wording runcmp's 2 moves the `--list-axes` output, which brings in the spec-hunk half of R-6 (D80) and its pins.
+
+**Ambiguity:** "every ROW of every kit table":
+- There are 50 static const arrays in memfn/src, and no rule says which of them are tables.
+- `target_c_table[]`'s `needs` field holds `MF_NEEDS("sse2")`. That macro expands to text holding `#if defined(__clang__)` and `#pragma GCC`.
+- Read as expanded values, (a) reds every SIMD target row and contradicts (c), which allows targets.c's region text. Read as source text, the row passes.
+- R-D252b allows the region text: "the form's own MACRO holds the #if".
+
+**PROPOSED FIX-NOW** (text, plus a ruling):
+- (a) is specified as the SOURCE TEXT of rows. Its table set is enumerated by a rule, for example every `memfn/src/*.def` row and every static const array of a struct with a string field, with the list printed by the check.
+- d252-desc's scope is re-asked: does it cover runcmp's 2 docs too? The coordinator recommends yes, re-worded the same way, with the `--list-axes` pins and the spec hunk moving in the same change. The alternative is that main declares the doc column.
+
+### RECHECK-5: no D252 clause reds a compiler test in pcrec's own source, and S5999's plant has no field to land in
+**Status:** CONFIRMED as a gap (0 violations today), verifier HOLDS. **Severity:** design, low; it changes the D252 check and S5999.
+
+**The gap:** the most direct break of R-D252 (1) is a `#if defined(__clang__)` / `#ifdef __GNUC__` in pcrec's or the kit's own C. Then the compiler that BUILT pcrec picks the output. None of the clauses covers it:
+- (a) reads table rows. A row names a predicate by function pointer, so its body is unseen.
+- (b) covers options, probes and env reads.
+- (c) covers C string literals only.
+
+Today there are 0 such lines in src/, memfn/src/, cli/, lib/ and shared/.
+
+**S5999:** its plant is "an options.def row whose ADMISSION names `__clang__`". But `MF_OPT(name, kind, budget, layer, doc)` has no admission field, so the plant can only land in `doc` or the name.
+
+**PROPOSED FIX-NOW** (text):
+- (b) gains "a preprocessor conditional on a compiler macro in pcrec's or the kit's own sources", with an in-script control (a planted `#ifdef __clang__` in a kit .c).
+- S5999 is re-aimed at a row that HAS a condition, for example a `levels.def` admission or the source of a `ren_*` row's predicate. This tests R-D252b's "no row, condition, cost or limit".
+
+### RECHECK-2: the prototype place lint's exclusivity is narrower than §4 rule 2
+**Status:** CONFIRMED, verifier HOLDS. **Severity:** maintenance, low; U3's build, not U1's.
+
+**The gap:** §4 rule 2 covers every `_MF<digits>_W<letter>` name. `u3place.py:70` tests `_MF\d+_W[VLT]\b` only.
+- A `#undef`/`#define RX_MF1_WQ` pair inserted after the WL pair passes `place_lint` clean.
+- A lint written from the text reds it.
+- No `_WQ` exists today. The risk is that U3's lint ports the prototype's regex.
+
+**PROPOSED PLAN** (U3's lint, at its re-pin): the regex follows the text (`_W[A-Za-z]`), and one unknown-letter control joins the 51. The coordinator proposes PLAN rather than FIX-NOW because R-67's U1 does not write the U3 lint. It goes into the `walk-loop-u3-pair` recommendation to U3.
+
+### Disposition counts (PROPOSED)
+- **FIX-NOW: 4** (RECHECK-1, -3, -4, -5), all rev-2 text plus the U1 writer and check. RECHECK-4 also carries a ruling on d252-desc's scope.
+- **PLAN: 1** (RECHECK-2, for U3).
+- **DOC, REJECTED, NOTED: 0.**
+- **Verdict PROPOSED: rev 2 ANSWERED r425, with one PARTLY (LOOP-12).**
+  - The build may proceed once RECHECK-1's candidacy definition reaches r67u1, since it changes the writer and the shape check.
+  - RECHECK-4/-5 change the D252 check's spec before its first run.
+  - No further re-check is needed. These are one-sentence definitions whose population effect is measured at 0.
+
+## r425 by id
+| id | status | § | reason |
+|---|---|---|---|
+| LOOP-1 | ANSWERED | §6, §9 | the answer leg is the two-sided guard-page driver, and S5992's net moved there (`end` mode). Taken from the evidence, not re-run. |
+| LOOP-2 | ANSWERED | §7 | 614/655/724 reproduced by the coordinator's stage-1 re-run. The handle is named 41..45 times, re-counted over 365 pairs. |
+| LOOP-3 | ANSWERED | §2.2 | hand-executed at N <= w, C > N - w, C = N and d = w: no pointer past S + N, and today's bound. The premise C <= N holds: lo = search_from after E-find's early return, at 606 of 606 sites and 9 hand patterns (lookbehind, `\G`, prefix, d = 1/2). d < 0 is declined. |
+| LOOP-4 | ANSWERED | §4 | the place clause works both ways. 13 more non-copies are red, among them the main-condition cases: another site's B, wrong `#undef` name, `_WT` pair, CRLF and trailing space, before the WV pair, `#if 0` wraps, a `#define` in a body. Every refusal is text-only. One prototype-vs-text gap remains (RECHECK-2). |
+| LOOP-5 | ANSWERED | §2.3, §8.1 | U1b is withdrawn. The guard class 34 (14/23/3) was re-derived on the 190 list rows. |
+| LOOP-6 | ANSWERED | §8.1 | one rule, main's: `c` is judged whole, and table and five are nulls. No clause is added or dropped against `r67time_rule.md`. |
+| LOOP-7 | ANSWERED | §3 | table walks keep today's text. 60 table and 10 five list rows are byte-identical under the predicate (re-derived). |
+| LOOP-8 | ANSWERED | §6 | planted matches and a floor. The first run's 6 under-floor rows were fixed and re-run (from the evidence). |
+| LOOP-9 | ANSWERED | §4 | leg (d) takes the general form. A planted body `#define` is red. |
+| LOOP-10 | ANSWERED | §8.2 | done-when is part 2 on the frozen list alone (R-4). |
+| LOOP-11 | ANSWERED | §6 | the forced arms are the text edit of R-67's own condition line. |
+| LOOP-12 | PARTLY | §2.5 | the form is right at all 98 population candidates (91, plus 7 five-compare) over 256 bytes. But the candidacy admits sets no form spells (RECHECK-1), and the negated count is wrong (RECHECK-3). |
+
+## PROBED-AND-HELD (critic and verifier, with counts)
+- **§2.5:** the form equals the WV chain over all 256 byte values at all 98 population candidates, by both the critic's writer and census2's. Unsigned wrap of negatives, SPAN 63, LO 0, member 255 and `P[d]` at d > 0 hold by reading. Witness sets had 3..5 compares and constant spans 8..63.
+- **§2.2:** held at every edge (above). 9 hand patterns were compiled and 606 statements read.
+- **§4:** 13 mutations on U3's real ON text (`\b(\d{4})\b --no-captures`, armv8-a). All are red in the text-lint and in `place_lint`, except `_WQ`. "Nothing else between" is well defined as consecutive inserted lines. Function bodies are column-0 braces in 24 of 24 ON artifacts read.
+  - Not constructible: two walk sites in one artifact. No artifact has handle 2, so another site's B was tested by an MF2 rename.
+- **§3:** the plan carries every fact the rule reads: `wf_plan` set[stop_ix], off[] = d, chi = w, table[] (SLOT-1) and the stream row. `kit_set_cmps` counts exactly kit_set_test's written compares, so the plan's count equals the prototype's regex count by construction. The list's cmps column agrees at 120 of 120.
+- **§8:** all 190 list rows were built at the review tree (`--features all ARGS`) and reproduce every claim:
+  - 120 `c` rows hold `_WL(`.
+  - 26 take the bit test (13 c3, 13 c4).
+  - 34 hold a guard (14 left, 23 right, 3 both).
+  - 0 table or five rows move.
+
+  `five` as a byte-identity null is stricter than the rule's machine-code equality, which is fine. §8.1 does not restate "different matches between arms fail it" or VOID, but §6 and the rule carry them.
+- **§10a:** items 1-4 hold against R-D252/R-D252b. The row reads facts only, and the only `#if` is in WL's define. Clauses (c) and (d) can fail.
+- **Budget:** the critic made about 230 invocations and the verifier about 30.
+- **Not reached:** x86 gcc (none on the Mac), any timing, the stage2b answer arms (not re-run), and two walk sites in one artifact.
+
+## Recommendation (not a critic)
+- No D27 author.
+- The code round (r426) should carry three kit items:
+  - the critic's 256-byte form evaluator (`recheck/d1/bt_check.py`, `verify/r1.py`), with RECHECK-1's three sets;
+  - r425's `gdriver.c` and `exdriver.c`;
+  - the 13 §4 mutations (`recheck/d3/mut.py`).
+
+## Lessons for the guide / skill (PROPOSED)
+1. **A design whose predicate DECIDES a form's ADMISSIBILITY** (here, "this set can be a bit test"): one drill builds sets the population does not hold, at the predicate's boundary, and checks the form over its whole input domain (256 bytes here).
+   - The predicate here read a proxy (the compared constants) for the property the form needs (the member span). The population agreed with the proxy at 98 of 98, so every evidence run was blind to the gap.
+   - Motivation: RECHECK-1.
+2. **A check that greps "every table":** the round runs its clause by hand on the tree at setup and lists the first-run reds. The ruling named 3 reds and the real count is 5, two of them caller-visible.
+   - Motivation: RECHECK-4.
+
+### RULINGS on the re-check (kit manager)
+- RECHECK-1, -3 and -5: FIX-NOW in U1.
+- RECHECK-4: FIX-NOW; all five rows are re-worded, and "table" is defined by source text.
+- RECHECK-2: PLAN for U3.
+- FREEZE NOTE: D252 has no decisions.md entry at a8c7020f0. Main has been asked.
