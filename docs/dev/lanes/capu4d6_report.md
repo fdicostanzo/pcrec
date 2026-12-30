@@ -20,27 +20,24 @@ under `-fno-vm-free-search`: the same artifact text, the same message.
   build is refused at 26,018. The split's text is the smaller one.
 
 ## Tests
-
 - `run_fallback_table.sh`: the pattern above, with the rows of all its runs, its text against the denied build's, and its refusal
   under `--size-cap=refuse` against the denied build's. 334 of 334.
 - `fallback_forms.py`: `-fno-vm-free-search` is a fourth form (the way back of `decline-split`), and `split-wait` a required pattern.
 - S5987 (the split is not dropped in the second round) and S5988 (the wait is lost after a dropped split): both DETECTED, 4 checks each.
 
 ## Merge
-
 - D3 floors measured on the merge: 174 / 770 and 225 / 884 on the two default cells, 6 and 6 above this branch before (main's eight
   patterns). Against main it is the loss ea5d589fb already accepted. The other corpus pins did not move.
 - Mech shard table planned again; identity gate pinned to 7e5cc4aad.
 
 ## Checked
-
 Green on the box: strict, test-codegen, test-registry, test-doc-lint, test-spec-history, test-plan-lint, test-ci-shards, test-resource,
 test-claudemd-size, test-rxtsource, run_split.sh (7 of 7), `cloud_population.sh`, the sabotage anchor and reach checks. The D3 floors were
 re-measured, not run as a gate. Not run here: the whole `make test`, the identity gate; the cloud runs have them.
 
 ## STATE AT HANDOFF
 
-- Rulings applied: none; capu4d6_rulings.md is empty.
+- Rulings applied: none; the file is empty.
 - OWED: none
 - Cloud runs at the tip, no verdict yet: `cloud/main/{test,recidentity}/capu4d6` and `mechrows` (28 rows: the two new ones and those
   on the split, the prefilter's drop and the second round). capu4d5's and capu4d4c's runs were left alone.
