@@ -11018,6 +11018,7 @@ D196 addendum 2 (2026-11-12, Frank): MECHANISM AND SYNTAX ARE UNTETHERED. "The &
 - **RULING, his.** The build go for that. Fixed-place groups stay off until that kind of search is timed again with the kit's own text and passes. It lowers main's earlier bar, one loop good for both compilers. It answers `four-digit-loss` too.
 - **Under the hold on new optimizations** (D212 addendum 1) this is the repair of a loop that ships, and it stands in front of his first item.
 - **Told to him as not solved:** `\b(\w\w)\b` runs another loop, a hop by a table (today 5,521 cycles, groups on 20,480, one step in place of the hop 12,326).
+- **CORRECTION, main's (2026-12-30, shown by the kit's design, docs/design/memfn/walk_loop.md 8.3):** the Context is wrong for the cell. The cell `cover` without a match reads 1.091 by ONE pattern, `\b(\w\w)\b` (3.72); the other eleven average 0.976. That pattern runs the hop, so the one loop cannot make the cell pass. The one loop mends `\b(\d{4})\b`, a pattern judged alone. The switch waits for the hop as well (question `two-byte-hop`).
 - **Mine:** the marks of the re-timing are the ones frozen already (the switch's section 6 for `cover`; docs/dev/lanes/loopwhy_rule.md part 2 for the loop itself); a design critic and a code critic as for every unit.
 
 ## D250 — `loose-precheck`: a count-collapsed prefilter that can read on past a match gets a row of its own, in an optimization cycle (Frank, 2026-12-30, session 166)

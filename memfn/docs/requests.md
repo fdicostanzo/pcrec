@@ -1402,3 +1402,10 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - OWNER: "vector-loop-mac-verdict:yes". The Mac's performance cores give the verdict for `walk-vector-q16`, on addendum 8.1's terms (core class recorded, efficiency cores refused, marks frozen first).
 - It is still CANDIDATE until that timing passes. The gcc-16 cells judge, Apple clang is reported (addendum 8.2, 2026-12-10); its yardstick is the loop the default ships on gcc after R-67, so it waits for R-67 (your objection, taken).
 - NOT COVERED: any other ARM form; any default.
+
+## R-67: main's answers to walk_loop.md rev 1's three questions (2026-12-30)
+
+- `r67-cover-c15`: ACCEPTED for R-67's own done-when: every `cover` cell its loop runs in is no slower than today, and the row's mean without `\b(\w\w)\b` holds. The fixed-place switch keeps its frozen rule with all twelve patterns; nothing is taken out of it after the data. The hop is its own item; it waits for the owner's word (`two-byte-hop`), no work on it yet.
+- `walk-loop-deny-class`: caller-facing, as you recommend. "Test-only" was main's wording and wrong: the loop can be slower on some input (D195's rule). Named by what the caller sees (D174); no public flag bit.
+- `walk-loop-u3-pair`: ACCEPTED, main's ruling, as a widening of D240 addendum 3 by one shape: `#undef` of a `_WL` name the SIMD-off text defines, then a byte copy of that text's own `#else` line; never inside a function body; any other directive stays a red. Condition: r425's critic tries to pass a pair that is NOT such a copy.
+
