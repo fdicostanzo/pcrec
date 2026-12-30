@@ -1,6 +1,6 @@
 """forms.py SCRATCH OUT.tsv [pattern-name ..] -- the group walk in each form of variant.py: the compilers' work (user instructions, M), the object's code and
 constants (bytes), the walk's cost (user instructions a match, find-all) and whether every group equals the default (backtracking) artifact's.
-Patterns: tests/captures/finish_big.py's 28 and knots `(a|b)*a(?:a|b){N}`. FORMS, CCS: which. 60 s and 4 GB a compile; 3 at a time."""
+Patterns: tests/captures/finish_big.py's 28 knots `(a|b)*a(?:a|b){N}` and counts `(?:(a{1,N})b)*c`. FORMS, CCS: which. 60 s and 4 GB a compile; 3 at a time."""
 import os, random, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); W = os.path.abspath(H + '/../../../..')
@@ -16,6 +16,8 @@ def patterns():
     r = random.Random('gccwork')
     t = ' '.join(''.join(r.choice('ab') for _ in range(r.randrange(40, 200))) for _ in range(200)).encode()
     for k in (3, 5, 7, 8, 9, 10): yield 'knot-%d' % k, b'(a|b)*a(?:a|b){%d}' % k, t
+    t = ' '.join('b'.join('a' * r.randrange(1, 60) for _ in range(8)) + 'bc' for _ in range(200)).encode()
+    for k in (100, 400, 1000): yield 'count-%d' % k, b'(?:(a{1,%d})b)*c' % k, t
 
 def compile_(cc, src, o):
     r = subprocess.run(['nice', W + '/scripts/watchdog', '-s', '60', '-m', '4g', '-S', 'gccwork', '--', 'perf', 'stat', '-x,', '-o', o + '.p', '-e', 'instructions:u',
