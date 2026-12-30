@@ -8,7 +8,7 @@ Lane onewriter2, 2026-12-30, on lane/onewriter. Nothing under `src/`, `cli/`, `l
 - **Verdict:** 1,683 cells, better 1,369, worse 1, summed -38,887 cycles. One class of the 211 asked is over the mark: late failures on short calls, 27 cells, +0.64 cycles (6.7 %; the marks are 0.5 cycles and 2 %).
 - **It is real.** Ten other placements gave +0.68. With copying decided as the rule says (below) it is +0.81.
 - **What it is.** 1,589 of the class's 1,664 texts fail the length test in front of the walker and never reach a state. The 13 cells on VM artifacts lose (+0.62); the 14 on the DFA do not (-0.37).
-- **What I could not show.** The exact cause. One change (marking the length test unlikely) did not move it. So D233 is not met for this class.
+- **What I could not show** (main showed it afterwards: one taken jump, `front2.txt`, design section 7). The exact cause. One change (marking the length test unlikely) did not move it. So D233 is not met for this class.
 - **Answers:** 0 wrong, all groups, at the default tuning and at `--tune=-2`.
 
 **For main to rule: does this class stop the design?** My leaning is no. The loss is two thirds of a cycle on calls that end before any state runs, against 9 to 36 cycles won on a matching call. But the rule was frozen with this class in it, and I have not moved it. If the answer is "find the cause first", the place to look is the entry of a VM artifact's prefilter, `^(a)(b)(?-1)$`.

@@ -1,6 +1,6 @@
 # One writer for a DFA written as code
 
-**Status: PROPOSED, revision 2 (lane onewriter2, 2026-12-30), after review r434. No build go. THE SPEED MARKS FAILED ON ONE CLASS (section 7): main and the owner decide what that means before anything is built.** [WALKER-RUNS], D254. Site numbers (S1, S2 ..) are those of `docs/design/state_code_arch.md`. Tree: 569c3ecb8.
+**Status: PROPOSED, revision 2 (lane onewriter2, 2026-12-30), after review r434. No build go. THE SPEED MARKS FAILED ON ONE CLASS, by 0.6 cycles, cause known (section 7): the owner decides what that means before anything is built.** [WALKER-RUNS], D254. Site numbers (S1, S2 ..) are those of `docs/design/state_code_arch.md`. Tree: 569c3ecb8.
 
 **Where the figures come from.** One run and one text: `docs/dev/lanes/onewriter2_evidence/`, called E below. `trial.diff` is the compiler that wrote the text, `cells.tsv` the rows, `ana.py` the arithmetic. Revision 1's figures are withdrawn.
 
@@ -240,7 +240,7 @@ E's `VERDICT_RULE.md` was committed (e4e00e5d9) before the run; `verdict.txt` is
 
 **The class that loses:** late failures where today's call runs at most 45 instructions, 27 cells. +0.64 cycles (6.7 %), and +0.68 with ten other placements, so it is not luck. With copying decided as in section 4 it is +0.81.
 - *What it is:* 1,589 of its 1,664 texts are turned away by the length test in front of the walker and never reach a state (`front.txt`). The 13 cells on VM artifacts (`^(a)(b)(?-1)$` and its like) carry it, +0.62; the 14 on the DFA read -0.37.
-- *What is not known:* the exact cause. The new text runs the same number of instructions or fewer in 25 of the 27. Marking the test as unlikely did not move it. D233 asks for the cause shown by changing one thing; that is **not done**.
+- *The cause, shown by changing one thing* (`front2.txt`, two runs, new placements each): one taken jump. A text the length test turns away returned at once by falling through; in the new text gcc places that return behind a jump. With only that jump turned round in the assembly the new text is 0.22 cycles FASTER than today in both runs; without the change 0.62 to 0.75 slower. That gcc also folds "the text is empty" into the length test is not the cause: keeping them apart moves 0.1 to 0.2 cycles. It is gcc's choice of layout; no C spelling tried (`unlikely`, an early return) changes it.
 
 **The worse cell:** `(?i:\G)*`, find-all: 26,474 to 30,184 cycles for 2,609 empty matches. gcc turned the last test (`last` was set) into a conditional move, on which the next start then waits. With that change switched off, 25,843 against 29,691 in the same run (`worse.txt`).
 
@@ -266,7 +266,7 @@ A and B move no byte. Each lands alone.
 | **B** | `state_code.c/.h`; the group step gives records. It keeps today's spelling and one kit matcher a place | the same, and `ident.py`'s populations at the default and `--tune=-2`: 0 movers (the trial: 0 of them) |
 | **C** | the walker gives records; the old printer, tables, columns, `uncopyable` and P2 go; section 3's spelling and shared matchers for both customers; the test-only lever; spec; abi | below |
 
-**Unit C's gate.** *Movers:* each has `RX_DFA_SCAN "attempt"` or a group step; every artifact with the first moves. *Object code* of a group step without this walker: unchanged at the default tuning (the trial: 2,421 of 2,421). *Answers:* the suite; `pop.py --check`, also at `--tune=-2`; `hard.py`; the lever swept. *Limits:* `limits.py`, G3. *Warnings:* the artifacts under `-Wall -Wextra -Werror`. *Speed:* `VERDICT_RULE.md` with new seeds in a night window. **As it stands that gate says no; what main rules on section 7 is written here before the build.**
+**Unit C's gate.** *Movers:* each has `RX_DFA_SCAN "attempt"` or a group step; every artifact with the first moves. *Object code* of a group step without this walker: unchanged at the default tuning (the trial: 2,421 of 2,421). *Answers:* the suite; `pop.py --check`, also at `--tune=-2`; `hard.py`; the lever swept. *Limits:* `limits.py`, G3. *Warnings:* the artifacts under `-Wall -Wextra -Werror`. *Speed:* `VERDICT_RULE.md` with new seeds in a night window. **As it stands that gate says no.** Main proposes to the owner (`walker-build`): the class of section 7 is let through up to 1 cycle a call, on VM artifacts only, its cause being gcc's layout; every other class keeps the frozen mark. His answer is written here before the build.
 
 **No public switch**: a deny flag is for a form that can be slower in a way a user would act on; this one's losses are one pattern and under a cycle. The four conditions carry the risk of a wrong answer, so they get a test-only lever, `walker-loops`, with a count that it moved something.
 
@@ -332,7 +332,7 @@ A and B move no byte. Each lands alone.
 | a line of states that only counts (`^\w{1,500}$`, 500 labels) as one row with a counter | such a family near a limit |
 | one table with a mask a set, for rows of different sets | an artifact with many sets read by table; the lost range of "different sets" |
 
-**For the owner, after main has ruled on section 7. `walker-build`:** may A, B and C be built, after the finisher's table?
+**For the owner. `walker-build`:** may A, B and C be built, after the finisher's table?
 - *Gain:* a matching call goes from about 23 cycles to 14, and from 88 to 51 where the pattern holds a run; the access log from 1,003 to 425.
 - *Price:* some very large patterns move to the slower engine (section 6: for example `^(?:\d*[a-z]){N}` from N = 2,660 instead of 2,947). About two thirds of a cycle on some calls that end before the first byte is read.
 - *Copies:* gcc may write the prefilter of a VM pattern into its callers; the files are smaller all the same.
