@@ -252,3 +252,24 @@ The test-codegen red set (`make: *** [test-codegen] Error 1`) is r67u1's reporte
   registered git worktrees. I left them for the manager's `scripts/wtprune`; nothing was removed by hand.
 - No background runs are left.
 - OWED: none of the brief's items is left undone. The OWED section lists confirmations that need the Linux box, the cloud and main.
+
+## Addendum (resumed for two checks, 2026-12-30 17:29-17:35; evidence only, no code)
+
+**UBSan on the answers, fixed code 40810e1a3** (`ubsan_answers_tip.log`). The compilers were wrappers,
+`san_gcc-ubsan.sh` and `san_clang-ubsan.sh`: gcc-16 and Apple clang, each with
+`-fsanitize=undefined,pointer-overflow -fno-sanitize-recover=all`. Their control, `san_control.c`, wraps a pointer, and
+both trap it (rc 134).
+- The harness on walkloop_mixed.rxt + walkloop_raise.rxt: 71 passed, 0 failed, under each compiler.
+- walkloop_raise_check.py, all 5 arms built with those wrappers: `walkloop raise: PASS rows=3 failed=0` (matches 12/3/3,
+  5 arms x 6 modes equal).
+- No `runtime error` line anywhere.
+
+**The bigram lines.** The three `'bigram' is not an analysis-bundle directive` lines on cloud shard 16 are not a defect
+of their own. When the W23-S7 corpus-control check in test-rxtsource fails, it dumps every refused head. The three
+golden files that hold `bigram` are refused by design (findings §16). The check failed only because the population moved
+(402 entry files, 401 wanted: walkloop_mixed.rxt, never pinned). At the re-pinned tip it reads
+`PASS: W23-S7 corpus control: entry files: 403`, and the lines do not print.
+- At base a8c7020f0 (`rxtsource_base_a8c7020f0.log`) the population pins hold, so 0 bigram lines print. It is red on C1
+  leg A != leg B and C1 leg B != leg C, and on the two Mac reds the tip shares (C3, K255). So the population reds the
+  triage saw arrive with R-67, and the tip clears them.
+- The two C1 leg reds belong to base a8c7020f0 and are gone at the tip.
