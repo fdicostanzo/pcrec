@@ -676,6 +676,11 @@
 #     the kit's deny rows (options.def, as `--list-axes` lists them) equal the
 #     keys of tests/axes/memfn_arm.py's MEMFN_CLASS (no compile, seconds). Its
 #     own arm: the plant moves no answer. Row: S5845.
+#   memfnrows — added 2026-12-30 (lane r64u3fix, review r424 CHECKS-2 (i)); runs
+#     tests/memfn/run_rows.sh, `make test-memfn-rows`'s rows_check.py (the row manifest, the
+#     SIMD rows' acceptance lines and the GRANT_OPEN hold with its in-script control; no
+#     matcher compile, seconds). Its own arm: the hold moves no answer and no emitted byte.
+#     Links the sabotaged tree's build/libpcrec.a. Row: S5983.
 #   memfnd27frame — added 2026-11-13 ([MEMFN] span_pick 3.0b, lane d27fix);
 #     runs tests/memfn/d27_frame/run.sh at D27_QUICK=1: the D27 spec-first
 #     suite of the framed phase-1 ask (mf_wdecide against mf_define's and
@@ -3872,6 +3877,14 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/dfahatstruct.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/dfahatstruct.log" | grep -oE '[0-9]+')"
                 score_arm "$work/dfahatstruct.log" "$f" "dfahatstruct:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            memfnrows)
+                # tests/memfn/run_rows.sh (see the vocabulary entry above).
+                CC="$CC" TMPDIR="$work" "${ARMT[@]}" bash "$tree/tests/memfn/run_rows.sh" \
+                    > "$work/memfnrows.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/memfnrows.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/memfnrows.log" | grep -oE '[0-9]+')"
+                score_arm "$work/memfnrows.log" "$f" "memfnrows:${f:-ERR}fail/${p:-?}pass"
                 ;;
             mfclass)
                 # tests/memfn/run_class_population.sh (see the vocabulary entry above).

@@ -916,6 +916,9 @@ W_PLANTS = [
     # bytes, so (c)'s byte count reds too, and a (c) exempting the selector by name (S5896)
     # would hide behind it
     ('a walk selector present at OFF', '(c) SIMD FUNC', _wp_sel_at_off),
+    # review r424 CHECKS-2 (j): (c)'s OTHER condition alone: the selector stays wholly inserted,
+    # and no admitted pair names it (mech S5985 drops that condition, S5984 the first)
+    ('the pair deleted', '(c) SIMD FUNC', _wp_edit(lambda pair, name: '')),
     ('the pair inside a function body', '(d)', _wp_in_body),
     # review r424 C18-3: the order clause's own control, judged by its own line alone
     ('the pair ahead of bracket A', 'guard lint: the walk pair of', _wp_before_body),

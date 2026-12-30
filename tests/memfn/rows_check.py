@@ -429,6 +429,17 @@ SIMD_ROW_LEVEL_CLASSES = {
 GRANT_OPEN = {("walk-vector-q16", "q16"): "vector-loop-mac-verdict"}
 
 
+def grant_open_lifted(acc):
+    """[(row, level, item, states)]: each GRANT_OPEN (row, level) with a simd_accept line past CANDIDATE
+    (R-2: a declared, not granted class holds every line of its row at CANDIDATE)."""
+    out = []
+    for (r, l), item in sorted(GRANT_OPEN.items()):
+        past = sorted({c[3] for c in acc if c[0] == r and c[1] == l and c[3] != "CANDIDATE"})
+        if past:
+            out.append((r, l, item, past))
+    return out
+
+
 def official_classes(row, level):
     """The official CPU classes of (row, level), or None when neither table declares them."""
     return SIMD_ROW_LEVEL_CLASSES.get((row, level), SIMD_LEVEL_CLASSES.get(level))
@@ -832,15 +843,28 @@ def main():
                 % (r, {l: official_classes(r, l) for l in lv}, miss))
         else:
             ok()
+    lifted = {(r, l): (item, past) for r, l, item, past in grant_open_lifted(acc)}
     for (r, l), item in sorted(GRANT_OPEN.items()):
-        past = [c for c in acc if c[0] == r and c[1] == l and c[3] != "CANDIDATE"]
-        if past:
+        if (r, l) in lifted:
             bad("simd_accept.tsv: %s at %s is past CANDIDATE (%s) while its official class is OPEN (%s): "
-                "no line may be lifted until that item is ruled" % (r, l, sorted({c[3] for c in past}), item))
+                "no line may be lifted until that item is ruled" % (r, l, lifted[r, l][1], item))
         else:
             ok()
         print("OPEN: simd_accept.tsv: %s at %s, class %s DECLARED, NOT GRANTED (%s): held at CANDIDATE"
               % (r, l, "/".join(official_classes(r, l) or ()), item))
+    # the hold's own control (r424 CHECKS-2 (i)): each GRANT_OPEN key's real lines, ONE lifted to
+    # ACCEPTED, must be refused; it shares no source with simd_accept.tsv's states (mech S5983)
+    for (r, l) in sorted(GRANT_OPEN):
+        real = [c for c in acc if c[0] == r and c[1] == l]
+        if not real:
+            bad("GRANT_OPEN %s at %s: simd_accept.tsv has no line to hold (the control is blind)" % (r, l))
+            continue
+        planted = [list(c) for c in real]
+        planted[0][3] = "ACCEPTED"
+        if any(x[:2] == (r, l) for x in grant_open_lifted(planted)):
+            ok()
+        else:
+            bad("GRANT_OPEN control: %s at %s with a line lifted to ACCEPTED is NOT refused by the hold" % (r, l))
     nonc = 0
     for c in acc:
         if c[0] not in simd_rows:
