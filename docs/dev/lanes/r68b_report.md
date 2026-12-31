@@ -211,7 +211,12 @@ and then changed as follows.
   - So D's tree runs D's own job, and no separate J tree is needed.
   - Tested on real commits (`r68b_evidence/selfline.log`): C to D reads rc 0. C to 92b8abca6 (other files differ),
     C to a fake commit, and C to C^ (the list differs) each read rc 1.
-- The Mac leg dry runs wait on the Mac lock. main has the x86 dry-run commands.
+- **The Mac leg dry runs**, run from an archive of D with its own job (rc 0 each; the U check passed through the
+  self-line rule, and the list was read with 0 rows). `r68b_evidence/dry-mac-*.log`:
+  - mac-gcc-O2: T_PROG 0.114 s, WALL **64 min** (127 min if VOID once more);
+  - mac-clang-O2: T_PROG 0.116 s, WALL **65 min** (129 min).
+  - Each is boxqueue est 3800, cap 9400.
+- main has the x86 dry-run commands. Their minutes are measured on Linux.
 
 ## Task 6: the suites that count, tip against BASE
 
@@ -254,7 +259,7 @@ and only there. Each red was compared by its FAIL lines (`scratch/r68b/suites/*.
 - The last ruling applied is R-0 (r68b_rulings.md), with the carried R-1..R-14 and their addenda.
 - OWED: none. No queue job is owed.
 - The open items wait on main and the manager:
-  - each leg's dry-run minutes (main on Linux; the Mac once the lock is free);
+  - the x86 legs' dry-run minutes (main, on Linux);
   - R-13's whole-chain run.
 - The night's wtprune lines (R-14 JOB-2), before the first leg:
   - Linux: `scripts/wtprune --apply --force r68b-J r68b-U` (the drops run's trees), then `git worktree add --detach worktrees/r68b-U 78941fcc2`; the job uses R68A_UTREE, so r68a-U is unused;

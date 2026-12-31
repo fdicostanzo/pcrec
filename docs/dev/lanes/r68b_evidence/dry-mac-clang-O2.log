@@ -1,0 +1,11 @@
+checks: commits, tools, rule FROZEN + sha256, population file + rows sha256, moved.tsv, the skip-floor row at U_SHA; r68a_census selftest PASS; r68a_ana selftest PASS; r68a_job selftest-notbefore PASS; r68a_job selftest-drops PASS; r68a_job selftest-leg PASS; r68a_job selftest-manifest PASS
+the sample (measured here): the first judged row of each M stratum and of each N stratum, the fixed point x2, one corpus pattern; 1 placement, 3 rounds
+drop list: tests/memfn/timing/r68a_drops.tsv made at U=32b8a22642f9 (emitted bytes equal to U_SHA's), 0 rows
+measured once a box (cached in /var/tmp/pcrec-claude/scratch/r68a/dry-mac-b9559c231): one pcrec build 9.1 s, the sample's bundle 3.8 s
+LEG mac-clang-O2: T_PROG 0.116 s a program (measured: 78 sample processes in 9.1 s on this box), timing 32760 processes = 63 min, + builds/bundle/census/placements 2 min = WALL 65 min; if it runs VOID once more, 129 min
+boxqueue: not-before 2026-12-31T01:00
+boxqueue: cap 9526
+boxqueue: patience none
+boxqueue: est 3863
+boxqueue: idle-ok
+boxqueue: expect verdict=1 lines=^VERDICT 
