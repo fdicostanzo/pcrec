@@ -825,10 +825,12 @@
 #     the anchor resolver. Its own arm because no other suite names the module
 #     (`all` leaves it out). Rows: S4927-S4929, S4941-S4954. Verdict: the
 #     script's `checks passed:`/`checks failed:` trailer.
-#   mixed — added 2026-12-31 ([FEATURE-MIX], lane featmix); runs
-#     tests/mixed/run_mixed_tests.sh (`make test-mixed`) from the SABOTAGED
-#     tree. Its own arm: no other suite asks whether a reader kept the `&`
-#     rows. Rows: S6050-S6053. Verdict: its `checks passed:`/`checks failed:`.
+#   mixed, factproof — added 2026-12-31 ([FEATURE-MIX], [FACT-PROOF], lane
+#     featmix); run tests/mixed/run_mixed_tests.sh (`make test-mixed`) and
+#     tests/factproof/run_fact_proof.sh (`make test-factproof`) from the
+#     SABOTAGED tree. Their own arms: no other suite asks whether a reader kept
+#     the `&` rows, and the `facts` arm missed both fact bugs S6055 and S6056
+#     plant. Rows: S6050-S6057. Verdict: their `checks passed:`/`checks failed:`.
 #   definitions — added 2026-12-23 (review r308 F3, lane slowfix); runs
 #     tests/definitions/run_definitions_tests.sh (`make test-definitions`) from
 #     the SABOTAGED tree: composed sources against hand-written flat patterns
@@ -2652,6 +2654,14 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/mixed.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/mixed.log" | grep -oE '[0-9]+')"
                 score_arm "$work/mixed.log" "$f" "mixed:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            factproof)
+                # [FACT-PROOF] tests/factproof/run_fact_proof.sh.
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/factproof/run_fact_proof.sh" \
+                    > "$work/factproof.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/factproof.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/factproof.log" | grep -oE '[0-9]+')"
+                score_arm "$work/factproof.log" "$f" "factproof:${f:-ERR}fail/${p:-?}pass"
                 ;;
             callouts)
                 # [INLINE-C] stage 1b — module `callouts`' own arm:
