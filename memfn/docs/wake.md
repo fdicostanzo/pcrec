@@ -71,3 +71,19 @@ Rewritten 2026-12-31 ~05:25 by the kit session (the Mac, /Users/claude/pcrec), b
   - IN PROGRESS: the cloud test and mechrows (30 rows) at 160ed946b.
   - NEXT, if both are green: ask main whether U3 is delivered as a code-only unit, with V CANDIDATE and its timing rule u3time_rule.md still DRAFT. Then `[responses] done` and a PR.
 - **Prune list:** add worktrees/r68whyx and branch lane/memfn-r68why-files (transfer only), and scratch u3tri, r68why.
+
+## STATE UPDATE 2026-12-31 ~17:20 (supersedes the lines above where they differ)
+- **U3 DELIVERED** code-only (PR #15, f35e0b09a; [responses] done ad5a17fc9). Main asked for a second re-base onto af99e4aae.
+  - Lane r64u3rb2 (opus, R-23, lane/memfn-r64u3): merge 9c3e79ec6, pins f295c19ae, then fb37a0d18. It holds the Mac lock for the suites that count, tip then BASE.
+  - NEXT: its hand-off, then cloud test and recidentity at the new tip, then tell main.
+  - NO tests/codegen scripts run on the Mac: a bare `mktemp -d` writes /var/folders (main's K287 class, mended later).
+- **R-70** (the LMHIT rotated loop, D257):
+  - Lane r70 delivered 02ea6bf6a: src fc3a19f58, (B) re-pin 0b4788647 (R-7 split, recorded). Cloud test and recidentity GREEN.
+  - r444 is FILED with rulings (c6780d90e): 11 FIX-NOW, 2 DOC; TIMING-5 is DONE WHEN literally. The separate verifier HOLDS 11 of 11. The coordinator crit-memfn-lmrot-code still owes the dual-sweep verdict (waiting on the Mac lock), which becomes an r444 ADDENDUM.
+  - Fix lane r70fix (opus, R-9..R-11): everything landed except TIMING-1's census, which runs now with my OK alongside U3's suites. Then the pop count, leg minutes, RULE_SHA/POP_SHA and the hand-off.
+  - Cloud mechrows S6072,S6073,S6076 at f7425cffa: in progress.
+  - Ids: S6072/S6076 for CODE-1, S6073 for CODE-2, S6074 reserved for R-8's shape check, S6075 for R-69's.
+  - THEN: the kit FREEZES the rule (writes FROZEN, pins RULE_SHA/POP_SHA/NOT_BEFORE). Name the frozen sha to main, who creates T=/home/pcrec/projects/pcrec/worktrees/r70 and O=/var/tmp/pcrec-pcrec/scratch/r70time. Send the BUILD and DRY commands. Main's window is ~21:30, 40 min, on 30 min warning (the owner lifted the evening hold for tonight only).
+  - R-8 (the owner's words): after a PASS only, a separate commit adds the source comment with figures, a shape check and planted row S6074.
+- **R-69:** NEED 1 is ANSWERED (r69why a0458d586; notice 194ae3632). The cause is the stop-path bound branch R-67 dropped; P5 holds 13 of 13. AFTER R-70 come the design r447 and code r448 (one critic each; the code critic greps the kit for bounds folded into pointer limits), plus the owner's notes + check + S6075.
+- **Prune list:** add worktrees r69why and crit-memfn-lmrot-code (the coordinator removes its own), and scratch r69why, u3mech, u3tri, u3mtri, r70rtri.
