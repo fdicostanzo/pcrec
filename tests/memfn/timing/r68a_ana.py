@@ -103,6 +103,8 @@ class Leg:
         self.run = run; self.name = leg; L = run.legs[leg]
         self.unit = L['unit']; self.col = 10 if self.unit == 'cy' else 14     # after r68:ID ARM ROUND Z: text units .. cy(10) .. ns(14)
         self.judged = read_tsv(os.path.join(run.d, L['judged']))
+        ap = os.path.join(run.d, L.get('apart') or 'apart-%s.tsv' % leg)
+        self.apart = read_tsv(ap) if os.path.exists(ap) else []   # R-9 1: dropped only by other legs, timed here, never judged
         self.census = open(os.path.join(run.d, L['census'])).read().strip()
         self.inc, self.fig, self.ans, self.flagsmux = [], {}, {}, 0
         raw = {}
@@ -180,6 +182,21 @@ class Leg:
     def thin_texts(self):
         """GAP-FILL 1 (R-8): the texts with under 4 judged M rows timed on them"""
         return [(t, self.text_mean(self.M, t)[1]) for t in TEXTS if self.text_mean(self.M, t)[1] < 4]
+
+    def findings(self):
+        """R-9 1: a row timed apart (dropped only by OTHER legs) whose W/H crosses the 1.05 veto line on a text here: a
+        FINDING for main, never a mark -> [(id, text, ratio, dropped_by)]"""
+        out = []
+        for r in self.apart:
+            for t in self.run.texts.get(r['id'], []):
+                x = self.ratio(r['id'], t)
+                if x is not None and x > 1.05:
+                    out.append((r['id'], t, x, r.get('dropped_by', '?')))
+        return out
+
+    def finding_lines(self, P):
+        return ['%s a FINDING %s row %s W/H on %s %.3f over 1.05 (timed apart: dropped by %s, not judged; for main, R-9)' % (
+            P, self.name, i, t, x, by) for i, t, x, by in self.findings()]
 
     def void_texts(self):
         return [t for t in TEXTS if self.null[t] is not None and self.null[t] > 0.05]
@@ -412,6 +429,8 @@ def verdict(dirs, quiet=False):
     else:
         fact = 'STOP ' + '; '.join([l.split(' a ', 1)[1] for l in cl if not l.endswith(' LAND')] + stand) if (
             [l for l in cl if not l.endswith(' LAND')] or stand) else 'STOP'
+    for lg in legs:
+        lines += lg.finding_lines(P)
     lines.append('%s a FACT %s' % (P, fact))
     if quiet:
         return lines
@@ -450,6 +469,9 @@ def verdict(dirs, quiet=False):
         rep.append('fixed point without groups: ' + ' | '.join(lg.fmt_cell('fp_n', t) for t in lg.run.texts.get('fp_n', [])))
         for k, (ok, txt) in lg.marks().items():
             rep.append('  mark %s %s: %s' % (k, 'holds' if ok else 'FAILS', txt))
+        for r in lg.apart:   # R-9 1: printed apart, never judged
+            rep.append('  (timed apart, not judged: dropped by %s) %s: %s' % (r.get('dropped_by', '?'), r['id'], ' '.join(
+                '%s %s' % (t, '%.3f' % lg.ratio(r['id'], t) if lg.ratio(r['id'], t) else '-') for t in lg.run.texts.get(r['id'], []))))
         lo = [r for r in lg.M if float(r['Efail_default']) < 1.4]; hi = [r for r in lg.M if float(r['Efail_default']) >= 1.4]
         for nm, rows in (('E_fail < 1.4', lo), ('E_fail >= 1.4', hi),
                          ('w_walk not B3-B5', [r for r in lg.M if r['w_walk'].split('+')[0] not in ('B3', 'B4', 'B5')])):
@@ -485,6 +507,8 @@ def leg_main(line=False):
     R = Run(d); lg = Leg(R, ln)
     s, w = lg.status(red_of([lg]))
     if line:   # R-3: the leg job's own verdict line (the reader combines the legs into (a)'s)
+        for l in lg.finding_lines('SMOKE VERDICT' if SMOKE else 'VERDICT'):
+            print(l)
         print('%s a leg %s %s%s' % ('SMOKE VERDICT' if SMOKE else 'VERDICT', ln, s, (' ' + w) if w else ''))
         if lg.name in DECIDE.values() and not lg.inc:
             print('# ' + hop_wins(lg))
@@ -499,7 +523,7 @@ def selftest():
     base = tempfile.mkdtemp(prefix='r68a-ana-selftest.')
     ok = True
 
-    def make(name, legs, plant=None, rounds=3, units=None, seed=None, thin=None, unjudge=()):
+    def make(name, legs, plant=None, rounds=3, units=None, seed=None, thin=None, unjudge=(), apart=()):
         d = os.path.join(base, name); os.makedirs(d)
         open(d + '/params.tsv', 'w').write('key\tvalue\nrounds\t%d\nplacements\t0,16,32,48\n' % rounds)
         rows = []
@@ -529,8 +553,13 @@ def selftest():
                 with open('%s/judged-%s.tsv' % (d, ln), 'w') as g:
                     g.write('\t'.join(cols) + '\n')
                     for r in rows:
-                        if r['id'] not in unjudge:
+                        if r['id'] not in unjudge and r['id'] not in apart:
                             g.write('\t'.join(r[c] for c in cols) + '\n')
+                with open('%s/apart-%s.tsv' % (d, ln), 'w') as g:
+                    g.write('\t'.join(cols + ['dropped_by']) + '\n')
+                    for r in rows:
+                        if r['id'] in apart:
+                            g.write('\t'.join([r[c] for c in cols] + ['mac-gcc-O2']) + '\n')
                 open('%s/census-%s.line' % (d, ln), 'w').write('R68ACENSUS leg=%s M=48 N=24 floors-ok\n' % ln)
                 rnd = random.Random(ln + (seed or name))
                 with open('%s/times-%s.out' % (d, ln), 'w') as g:
@@ -642,6 +671,16 @@ def selftest():
     chk('a thin text in a veto leg: UNREAD VOID, never CLEAR', make('thinv', ALL, thin=('near', 2)),
         ['UNREAD x86-gcc-O3 VOID text near has 2 judged rows, under 4 (R-8)$'])
     chk('four rows is not thin: the leg reads (LAND)', make('thin4', ALL, thin=('late', 4)), ['VERDICT a FACT LAND$'])
+    # R-9 1: a row dropped only by other legs is timed apart; over 1.05 there it is a FINDING for main, never a mark
+    ap = ('m01', 'm02')
+    hot = P(lambda ln, r, t, a, z, k, v: v / 0.9 * 1.08 if r['id'] == 'm01' and t == 'prose' and a == 'W' and ln == 'x86-gcc-O2' else None)
+    dA = make('apart', ALL, hot, apart=ap)
+    gA = verdict([dA], quiet=True)
+    fa = [l for l in gA if ' a FINDING ' in l]
+    okA = gA[-1] == 'VERDICT a FACT LAND' and len(fa) == 1 and fa[0].startswith('VERDICT a FINDING x86-gcc-O2 row m01 W/H on prose 1.08') \
+        and 'dropped by mac-gcc-O2' in fa[0] and all('m01' not in x and 'm02' not in x for x in [r['id'] for r in Leg(Run(dA), 'x86-gcc-O2').judged])
+    print('selftest', 'ok ' if okA else 'BAD', 'a row timed apart over 1.05: a FINDING for main in the verdict, the FACT unchanged (LAND), never judged' + (
+        '' if okA else ' | %s' % gA[-4:])); ok &= okA
     # R-8: the reader refuses legs whose judged sets differ
     d1 = make('js1', ['x86-gcc-O2']); d2 = make('js2', ['x86-clang-O2'], unjudge=('m47',)); d3 = make('js3', ['x86-clang-O2'])
     for d in (d1, d2, d3):
