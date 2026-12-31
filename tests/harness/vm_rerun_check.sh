@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# tests/harness/vm_rerun_check.sh -- the VM re-run of tests/harness/run.sh (RXTVM=1, K289) is there and can fail.
+# On four small corpus files, through tests/size/run_size_log.sh as `make test-corpus` runs them:
+#   1. the re-run happens, and every block the DFA took is re-run or refused (the size log's engine column
+#      against run.sh's own line); the files give it blocks, a documented refusal and a documented give-up;
+#   2. PROCS=4 prints what PROCS=1 prints, and `cases passed` is what a run without the re-run says;
+#   3. five compilers that are wrong only under `--engine=vm` each turn it red, on tagged lines only: another
+#      pattern's artifact, the option ignored, an undocumented refusal, a tiny step budget (undocumented
+#      give-ups), an artifact that does not compile;
+#   4. the Makefile's test-corpus recipe asks for it.
+# Sabotage: S6060-S6065 (arm `vmrerun`). Run by `make test-rxtsource`.
+set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
+export LC_ALL=C
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
+export REAL_PCREC="$PCREC"
+W="$(mktemp -d "${TMPDIR:-/var/tmp}/vm_rerun.XXXXXX")" || exit 1
+trap 'rm -rf "$W"' EXIT
+pass=0 fail=0
+ok()  { pass=$((pass + 1)); echo "PASS: $1"; }
+bad() { fail=$((fail + 1)); echo "FAIL: $1"; [ -z "${2:-}" ] || tail -n 8 "$2" | sed 's/^/    /'; }
+
+FILES=("$ROOT_DIR/tests/possessify/k206.rxt" "$ROOT_DIR/tests/base/k18_deep_nesting.rxt"
+       "$ROOT_DIR/tests/base/dot.rxt" "$ROOT_DIR/tests/bool_ops/pages.rxt")
+# run LOG PCREC PROCS RXTVM: the corpus wrapper on FILES
+run() { PCREC="$2" PROCS="$3" RXTVM="$4" bash "$ROOT_DIR/tests/size/run_size_log.sh" "${FILES[@]}" > "$1" 2>&1; }
+cases() { sed -n 's/^cases passed: //p' "$1"; }
+
+run "$W/one" "$PCREC" 1 1; rc1=$?
+read -r b r g p <<< "$(sed -n 's/^vm re-run: blocks=\([0-9]*\) refused=\([0-9]*\) give-ups=\([0-9]*\) cases passed=\([0-9]*\)$/\1 \2 \3 \4/p' "$W/one")"
+if [ "$rc1" -eq 0 ] && grep -q '^run_size_log.sh: VM re-run population: ' "$W/one"; then
+    ok "the re-run is green and its population is the DFA's: $(sed -n 's/^run_size_log.sh: VM re-run population: //p' "$W/one")"
+else
+    bad "the re-run on the unplanted compiler (exit $rc1)" "$W/one"
+fi
+for w in "blocks ${b:-0}" "refused ${r:-0}" "give-ups ${g:-0}" "cases-passed ${p:-0}"; do
+    [ "${w#* }" -gt 0 ] && ok "the files reach it: $w" || bad "the files reach nothing: $w"
+done
+
+run "$W/four" "$PCREC" 4 1
+if grep -E '^(cases|vm re-run)' "$W/one" > "$W/one.k"; grep -E '^(cases|vm re-run)' "$W/four" > "$W/four.k"; cmp -s "$W/one.k" "$W/four.k"; then
+    ok "PROCS=4 prints the counts PROCS=1 prints"
+else
+    bad "PROCS=4 and PROCS=1 disagree" "$W/four.k"
+fi
+run "$W/off" "$PCREC" 4 0
+if [ -n "$(cases "$W/off")" ] && [ "$(cases "$W/off")" = "$(cases "$W/one")" ] && ! grep -q '^vm re-run' "$W/off"; then
+    ok "'cases passed' ($(cases "$W/off")) is the default run's own count"
+else
+    bad "'cases passed' moved with the re-run: $(cases "$W/off") without, $(cases "$W/one") with" "$W/off"
+fi
+
+# wrong NAME BODY: a compiler that runs BODY under --engine=vm and is the real one otherwise. In BODY "$@" is the call.
+wrong() {
+    local name="$1" d="$W/$1"
+    mkdir -p "$d"
+    printf '#!/usr/bin/env bash\ncase " $* " in (*" --engine=vm "*)\n%s\n;; esac\nexec "$REAL_PCREC" "$@"\n' "$2" > "$d/pcrec"
+    chmod +x "$d/pcrec"
+    run "$W/$name.log" "$d/pcrec" 4 1
+    local rc=$? tagged plain
+    tagged="$(grep -c '^[^ ]*\.rxt:[0-9]*: \[--engine=vm re-run\] ' "$W/$name.log")"
+    plain="$(grep '^[^ ]*\.rxt:[0-9]*: ' "$W/$name.log" | grep -vc '\[--engine=vm re-run\] ')"
+    if [ "$rc" -ne 0 ] && [ "$tagged" -gt 0 ] && [ "$plain" -eq 0 ]; then
+        ok "a compiler wrong only under --engine=vm is seen ($name): $tagged tagged failures"
+    else
+        bad "a compiler wrong only under --engine=vm ($name): exit $rc, $tagged tagged and $plain other failures" "$W/$name.log"
+    fi
+}
+wrong other-pattern 'a=("$@"); a[$(($# - 1))]="qqq"; exec "$REAL_PCREC" "${a[@]}"'
+wrong option-ignored 'a=(); for x in "$@"; do [ "$x" = --engine=vm ] || a+=("$x"); done; exec "$REAL_PCREC" "${a[@]}"'
+wrong refuses 'echo "pcrec: error: not today" >&2; exit 1'
+wrong gives-up 'exec "$REAL_PCREC" --step-budget=1 "$@"'
+wrong does-not-compile '"$REAL_PCREC" "$@" || exit; while [ "$1" != -o ]; do shift; done; echo "not C" >> "$2"; exit 0'
+
+if awk '/^test-corpus:/{on=1; next} on && /^[^\t]/{on=0} on' "$ROOT_DIR/Makefile" | grep -q 'RXTVM=1 .*tests/size/run_size_log\.sh'; then
+    ok "make test-corpus asks for the re-run"
+else
+    bad "make test-corpus does not set RXTVM=1"
+fi
+echo "checks passed: $pass"
+echo "checks failed: $fail"
+[ "$fail" -eq 0 ]

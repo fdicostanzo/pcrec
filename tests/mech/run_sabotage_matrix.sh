@@ -3517,8 +3517,9 @@ run_one() {
                 [ -n "$SAB_HARNESS_TARGET" ] && target_arg=("$tree/$SAB_HARNESS_TARGET")
                 # [TT-8 FIX] PROCS explicit, never inherited: see INNER_PROCS
                 # above. run.sh reads PROCS itself to size its per-file
-                # worker dispatch.
-                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" \
+                # worker dispatch. RXTVM=1 as `make test-corpus` has it (K289):
+                # a plant in VM code is seen on a pattern the DFA takes by default.
+                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" RXTVM=1 \
                     RXTFLAGS="${SAB_HARNESS_RXTFLAGS:-${RXTFLAGS:-}}" \
                     "${ARMT[@]}" bash "$tree/tests/harness/run.sh" "${target_arg[@]}" \
                     > "$work/harness.log" 2>&1

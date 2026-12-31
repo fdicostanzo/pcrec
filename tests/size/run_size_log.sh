@@ -23,7 +23,8 @@
 # `SIZELOG=x bash tests/harness/run.sh <files>` still gets raw per-compile
 # rows at `x`, just with no header and no stable-path copy.
 #
-# Exit code: this script's own exit code is run.sh's — a size-log assembly
+# Exit code: this script's own exit code is run.sh's, or 1 when RXTVM=1 and the
+# VM re-run's population is not the DFA's (K289) — a size-log assembly
 # problem is reported (to stderr) but never turns a passing corpus run red;
 # tests/size/check_size_tripwire.sh is the separate, later step that can
 # fail the build, and it fails LOUD if this file's row count looks wrong
@@ -67,6 +68,23 @@ if [ -n "$rows_reported" ] && [ "$rows_reported" != "$rows_actual" ]; then
     echo "run_size_log.sh: WARNING: run.sh reported $rows_reported size-log rows but $RAW has $rows_actual — counting the file, not the summary line" >&2
 fi
 
+# (K289) THE VM RE-RUN'S POPULATION, against a reader of its own: the size log's
+# engine column (size_count.sh). Every block the DFA took is re-run on the VM or
+# refused by a documented text; none = the re-run did not happen.
+vm_rc=0
+if [ "${RXTVM:-0}" = 1 ]; then
+    dfa_rows="$(awk -F'\t' '$2 == "dfa"' "$RAW" | wc -l | tr -d ' ')"
+    vm_seen="$(sed -n 's/^vm re-run: blocks=\([0-9]*\) refused=\([0-9]*\) .*/\1 \2/p' "$OUT")"
+    vm_ran="${vm_seen% *}"; vm_ref="${vm_seen#* }"
+    if [ -z "$vm_seen" ] || [ "$((vm_ran + vm_ref))" -ne "$dfa_rows" ] ||
+       { [ "$full_corpus" -eq 1 ] && [ "$vm_ran" -eq 0 ]; }; then
+        echo "run_size_log.sh: FAIL: VM re-run population: the DFA took $dfa_rows blocks (size log), the re-run says '${vm_seen:-no line}' (run, refused)" >&2
+        vm_rc=1
+    else
+        echo "run_size_log.sh: VM re-run population: $dfa_rows blocks on the DFA = $vm_ran re-run + $vm_ref refused"
+    fi
+fi
+
 if [ "$full_corpus" -eq 1 ]; then
     mkdir -p "$(dirname "$STABLE_LOG")"
     commit="$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || echo unknown)"
@@ -82,4 +100,5 @@ else
     echo "run_size_log.sh: partial run (explicit file/dir arguments given) — $rows_actual rows measured, stable log at $STABLE_LOG NOT touched" >&2
 fi
 
+[ "$run_rc" -ne 0 ] || run_rc="$vm_rc"
 exit "$run_rc"

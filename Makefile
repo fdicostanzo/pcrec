@@ -642,7 +642,7 @@ cloud-reweight: all
 # reads as a pass.
 test-corpus: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-corpus.ran"; fi
-	@set +e; PROCS=$${PROCS:-$$(bash tests/lib/procs_default.sh)} bash tests/size/run_size_log.sh; rc=$$?; \
+	@set +e; RXTVM=1 PROCS=$${PROCS:-$$(bash tests/lib/procs_default.sh)} bash tests/size/run_size_log.sh; rc=$$?; \
 	bash tests/size/check_size_tripwire.sh; rc2=$$?; \
 	if [ "$$rc" -ne 0 ]; then exit "$$rc"; fi; exit "$$rc2"
 

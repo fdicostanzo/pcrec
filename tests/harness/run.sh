@@ -38,6 +38,16 @@
 #              deny family already has five members and each of them is a
 #              corpus-wide axis somebody will want to sweep. It is appended
 #              LAST so a directive-supplied flag on the same axis wins.
+#   RXTVM=1    (K289) THE VM RE-RUN: every block whose default artifact says
+#              `RX_ENGINE "dfa"` is compiled a second time with `--engine=vm`
+#              and answers the same cases, so a default that moves patterns
+#              to the DFA leaves the VM tested on them. Which blocks is read
+#              from the artifact, never listed. Its failures join `cases
+#              failed` and say `[--engine=vm re-run]`; its passes are counted
+#              apart, so `cases passed` keeps its meaning. A refusal or a
+#              give-up passes only if tests/axes/run_axes.sh documents it for
+#              `--engine=vm` (tests/axes/engine_vm_named.sh). `make
+#              test-corpus` and the sabotage matrix's `harness` arm set it.
 #   RXTROUTE   ([DD-14.FB]) the INITIAL entry route for every block in this
 #              run, overridden per block by a `frames-buffer=` directive.
 #              Same spelling as that directive: default | null | <n> |
@@ -235,6 +245,8 @@ GENCFLAGS="${GENCFLAGS:--O1 -std=gnu11 -Wall -Wextra -Werror}"
 if [ "${LINTGEN:-0}" = "1" ]; then GENCFLAGS="$GENCFLAGS -fanalyzer"; fi
 RXTFLAGS="${RXTFLAGS:-}"
 RXTROUTE="${RXTROUTE:-}"
+RXTVM="${RXTVM:-0}"
+case "$RXTVM" in (0|1) ;; (*) echo "run.sh: RXTVM must be 0 or 1, got '$RXTVM'" >&2; exit 2;; esac
 RXTDUMP="${RXTDUMP:-}"
 # a stale dump from a previous run must never silently grow — this run's
 # lines are the whole content, so start empty when a path is given (the
@@ -525,7 +537,7 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
         [ -n "$SIZELOG" ] && w_sizelog="$SIZELOG.$idx"
         PROCS=1 PCREC="$PCREC" CC="$CC" GENCFLAGS="$GENCFLAGS" \
             RXTFLAGS="$RXTFLAGS" RXTROUTE="$RXTROUTE" RXTDUMP="$w_rxtdump" \
-            SIZELOG="$w_sizelog" HARNESS_BATCH="$HARNESS_BATCH" \
+            SIZELOG="$w_sizelog" HARNESS_BATCH="$HARNESS_BATCH" RXTVM="$RXTVM" \
             KEEP="$KEEP" VERBOSE="$VERBOSE" \
             bash "${BASH_SOURCE[0]}" "$f" \
             > "$pardir/$idx.out" 2> "$pardir/$idx.err" &
@@ -547,6 +559,7 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
     total_under_skips=0
     total_oracle_skips=0
     total_fragments=0
+    vm_blocks=0 vm_refused=0 vm_giveups=0 vm_pass=0
     summaries=0
     fail_files=()
 
@@ -588,6 +601,17 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
             fail_files+=("$f: worker lost")
             continue
         fi
+        if [ "$RXTVM" = 1 ]; then
+            vm_line="$(grep -m1 '^vm re-run: ' "$pardir/$idx.out")"
+            if [[ "$vm_line" =~ ^vm\ re-run:\ blocks=([0-9]+)\ refused=([0-9]+)\ give-ups=([0-9]+)\ cases\ passed=([0-9]+)$ ]]; then
+                vm_blocks=$((vm_blocks + BASH_REMATCH[1])) vm_refused=$((vm_refused + BASH_REMATCH[2]))
+                vm_giveups=$((vm_giveups + BASH_REMATCH[3])) vm_pass=$((vm_pass + BASH_REMATCH[4]))
+            else
+                echo "$f: HARNESS FAILURE: worker printed no 'vm re-run:' line — counting as failed" >&2
+                total_fail=$((total_fail + 1))
+                fail_files+=("$f: no vm re-run line")
+            fi
+        fi
         summaries=$((summaries + 1))
         total_pass=$((total_pass + p))
         total_fail=$((total_fail + x))
@@ -619,6 +643,7 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
     # than the count this parent already has.
     echo "entry files: ${#files[@]}"
     echo "fragments spliced: $total_fragments"
+    [ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks refused=$vm_refused give-ups=$vm_giveups cases passed=$vm_pass"
     echo "parallel: $summaries of ${#files[@]} file workers reported (PROCS=$PROCS)"
 
     if [ "$summaries" -ne "${#files[@]}" ]; then
@@ -650,6 +675,13 @@ total_oracle_skips=0
 total_sizelog=0         # [ART-SIZE.1b] SIZELOG rows actually written — read
                         # back by the PROCS>1 aggregation above and by
                         # tests/size/run_size_log.sh's own header stamp.
+# (K289) the VM re-run (RXTVM=1, `vm_rerun`)
+vm_blocks=0             # blocks it ran
+vm_refused=0            # blocks --engine=vm refuses, by a documented text
+vm_giveups=0            # cases the forced VM gives up on, each one documented
+vm_pass=0               # checks passed
+vm_tag=""               # non-empty exactly while vm_rerun runs cases
+vm_refusals=""          # the documented refusal texts, read at the first refusal
 assoc_new file_fail_count
 assoc_new features_seen
 compile_fail_set=()   # distinct "file:line" pattern-compile failures
@@ -716,7 +748,7 @@ record_fail() {
     # record_fail <file> <line> <message...>
     local f="$1" ln="$2" _rf_cur
     shift 2
-    echo "$f:$ln: $*" >&2
+    echo "$f:$ln: $vm_tag$*" >&2
     _rf_cur="$(assoc_get file_fail_count "$f")"
     assoc_set file_fail_count "$f" "$(( ${_rf_cur:-0} + 1 ))"
     total_fail=$(( total_fail + 1 ))
@@ -1308,6 +1340,10 @@ run_case_loop() {
             # [K21-class fix, 2026-08-15] driver.c's own give-up exit. A HARD
             # harness-level failure, same shape as the timeout/crash
             # branches above and for the same reason.
+            if [ -n "$vm_tag" ] && bash "$ROOT_DIR/tests/axes/engine_vm_named.sh" giveup "$cur_file:$line"; then
+                vm_giveups=$((vm_giveups + 1))
+                continue
+            fi
             record_fail "$cur_file" "$line" \
                 "test binary GAVE UP ($out — VM budget exhausted) for pattern '$cur_pattern' subject \"$subj\" startpos $pos$rtag"
             record_case_group_fail "$cur_file" "$i" "test binary gave up ($out)"
@@ -1404,6 +1440,59 @@ run_case_loop() {
             done
         fi
     done
+}
+
+# (K289) vm_rerun GEN_C PREFIX — the VM re-run of the current block (RXTVM,
+# header). GEN_C is the default artifact; reads flush_block's own state
+# (pflags, PSRC, cur_*, case_*, bdir) as run_case_loop does.
+vm_rerun() {
+    [ "$RXTVM" = 1 ] || return 0
+    local upx; upx="$(printf '%s' "$2" | LC_ALL=C tr '[:lower:]' '[:upper:]')"
+    local eng; eng="$(sed -n "s/^#define ${upx}_ENGINE \"\(.*\)\"\$/\1/p" "$1")"
+    [ "$eng" = "vm" ] && return 0
+    local vm_tag="[--engine=vm re-run] "
+    if [ "$eng" != "dfa" ]; then
+        record_fail "$cur_file" "$cur_pattern_line" "HARNESS FAILURE: the artifact's engine word is '$eng', neither dfa nor vm"
+        return 0
+    fi
+    local vdir="$bdir/vm" err rc ln
+    mkdir -p "$vdir"
+    local vflags=("${pflags[@]+"${pflags[@]}"}" --engine=vm)
+    err="$("$TIMEOUT_BIN" "$(pcrec_timeout_secs)" "$(pcrec_lever_bin "$PCREC" "${vflags[@]}")" -p rx "${vflags[@]}" -o "$vdir/gen.c" "${PSRC[@]}" 2>&1 >/dev/null)"
+    rc=$?
+    if [ "$rc" -eq 1 ]; then
+        [ -n "$vm_refusals" ] || vm_refusals="$(bash "$ROOT_DIR/tests/axes/engine_vm_named.sh" refusals)"
+        while IFS= read -r ln; do
+            if [ -n "$ln" ] && [[ "$err" == *"$ln"* ]]; then
+                vm_refused=$((vm_refused + 1))
+                return 0
+            fi
+        done <<< "$vm_refusals"
+    fi
+    if [ "$rc" -ne 0 ]; then
+        record_fail "$cur_file" "$cur_pattern_line" "pcrec exit $rc, not a documented refusal, for pattern '$cur_pattern': $err"
+        return 0
+    fi
+    eng="$(sed -n 's/^#define RX_ENGINE "\(.*\)"$/\1/p' "$vdir/gen.c")"
+    if [ "$eng" != "vm" ]; then
+        record_fail "$cur_file" "$cur_pattern_line" "HARNESS FAILURE: the artifact's engine word is '$eng', not vm, for pattern '$cur_pattern'"
+        return 0
+    fi
+    local var_def=""
+    grep -q '^#define RX_NVARS ' "$vdir/gen.h" && var_def="-DRXT_HAS_VARS"
+    if ! { manifest_load "$cur_file" "$vdir/gen.h" "$vdir" &&
+           gen_cc "$cur_pattern" "$CC" $GENCFLAGS $var_def -I"$vdir" "${code_inc[@]+"${code_inc[@]}"}" \
+               -o "$vdir/t" "$SCRIPT_DIR/driver.c" "$vdir/gen.c" "${MANIFEST_OBJS[@]+"${MANIFEST_OBJS[@]}"}"; }; then
+        record_fail "$cur_file" "$cur_pattern_line" "HARNESS FAILURE: $CC failed to compile generated code for pattern '$cur_pattern': $GEN_CC_LOG"
+        return 0
+    fi
+    vm_blocks=$((vm_blocks + 1))
+    local artifact_ncaps tgt_bin=() tgt_px=() RXTDUMP="" VERBOSE=0
+    local pass0=$total_pass pend0=$total_pending
+    artifact_ncaps="$(sed -n 's/^#define RX_NCAPS \([0-9]*\).*/\1/p' "$vdir/gen.h")"
+    run_case_loop "$vdir/t" standalone
+    vm_pass=$((vm_pass + total_pass - pass0))
+    total_pass=$pass0 total_pending=$pend0
 }
 
 # [TT-4M] STEP 2c HARNESS_BATCH — unpack_batch_member <mi>
@@ -1866,6 +1955,7 @@ stage_block_for_batch() {
         return 0
     fi
 
+    vm_rerun "$mc" "$px"
     bm_prefix+=("$px")
     bm_line+=("$cur_pattern_line")
     bm_pattern+=("$cur_pattern")
@@ -2343,6 +2433,7 @@ flush_block() {
     # verbatim above this function so HARNESS_BATCH's batched path can share
     # it) — the unbatched call shape is unchanged, "$bdir/t" standalone.
     run_case_loop "$bdir/t" standalone
+    vm_rerun "$bdir/gen.c" rx
 }
 
 # ---- [DD-13b.W23.3a] include SPLICE: expand each entry's own closure ------
@@ -3742,6 +3833,7 @@ echo "oracle declarations skipped: $total_oracle_skips"
 # itself is wrong).
 echo "entry files: $rxt_entry_count"
 echo "fragments spliced: $rxt_fragment_count"
+[ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks refused=$vm_refused give-ups=$vm_giveups cases passed=$vm_pass"
 
 if [ $((total_pass + total_fail)) -eq 0 ]; then
     echo "run.sh: NO CASES RUN — corpus missing or fully unparseable" >&2
