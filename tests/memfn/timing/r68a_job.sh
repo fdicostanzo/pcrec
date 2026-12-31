@@ -405,8 +405,8 @@ case "$MODE" in
       done; }
     rd() { R68A_OUT=$sl/read-$1 bash "$me" --read $(for lg in $ALL_LEGS; do printf '%s ' $sl/$1/$lg; done) 2>&1 | tail -n 1; }
     night agree || { echo "r68a_job selftest-manifest FAIL (the fake night did not build)"; exit 1; }
-    same=$(for lg in $ALL_LEGS; do shasum -a 256 < $sl/agree/$lg/manifest.txt; done | sort -u | wc -l | tr -d ' ')
-    legs=$(for lg in $ALL_LEGS; do head -1 $sl/agree/$lg/leg.txt; done | sort -u | wc -l | tr -d ' ')
+    same=$(for lg in $ALL_LEGS; do shasum -a 256 < $sl/agree/$lg/manifest.txt; done | LC_ALL=C sort -u | wc -l | tr -d ' ')
+    legs=$(for lg in $ALL_LEGS; do head -1 $sl/agree/$lg/leg.txt; done | LC_ALL=C sort -u | wc -l | tr -d ' ')
     tst $([ "$same" = 1 ] && [ "$legs" = 6 ]; echo $?) "the real writer: six legs' manifest.txt byte-equal, six different leg.txt (got $same / $legs)"
     v=$(rd agree); tst $([ "$v" = "VERDICT a FACT LAND" ]; echo $?) "agreeing legs through the real writer: the reader LANDs" "$v"
     night fail 'r68a_000:prose:1.30' x86-clang-O2; v=$(rd fail); tst $(case "$v" in "VERDICT a FACT STOP "*) echo 0 ;; *) echo 1 ;; esac) "the same night with one deciding leg's cell planted over its mark: the reader STOPs on the marks" "$v"
