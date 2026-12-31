@@ -10,4 +10,4 @@ SAB_REACH='"$PCREC" -p rx -e utf8 --features=all --pattern "([A-Z])\p{L}{1,80}, 
 SAB_REACH_EXPECT='SEARCH "vm"
 size cap retry, hybrid'
 SAB_BEFORE='            if (fit_row_waits(&fs, labels, rung)) this_run->row_waits = true;'
-SAB_AFTER='            if (!split_denied && fit_row_waits(&fs, labels, rung)) this_run->row_waits = true;   /* SABOTAGE S5988 */'
+SAB_AFTER='            if (!finisher_struck && fit_row_waits(&fs, labels, rung)) this_run->row_waits = true;   /* SABOTAGE S5988 */'

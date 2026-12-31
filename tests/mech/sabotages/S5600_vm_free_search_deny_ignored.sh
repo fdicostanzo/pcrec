@@ -9,5 +9,6 @@ SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(a)b" | grep "^#define 
 SAB_REACH_EXPECT="REACH-VM-ARTIFACT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='           pcrec_axis_on(cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0);'
-SAB_AFTER='           true;   /* SABOTAGE S5600 */'
+SAB_BEFORE='           pcrec_axis_on(q->cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0) &&
+           q->fit->prefilter && !pcrec_prefilter_collapses(q->fit);'
+SAB_AFTER='           q->fit->prefilter && !pcrec_prefilter_collapses(q->fit);   /* SABOTAGE S5600 */'

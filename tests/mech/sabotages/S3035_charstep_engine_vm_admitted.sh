@@ -13,7 +13,5 @@ SAB_REACH='"$PCREC" -e utf8 --features all --engine=vm -p rx -o "$REACH_TMP/o0.c
 SAB_REACH_EXPECT="which --engine=vm excludes"
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='    if (cx->opt->engine == PCREC_ENGINE_VM)
-        pcrec_ctx_fail(cx, iv->pos, "%s needs the character-stepped DFA, which "'
-SAB_AFTER='    if (0)   /* SABOTAGE S3035 */
-        pcrec_ctx_fail(cx, iv->pos, "%s needs the character-stepped DFA, which "'
+SAB_BEFORE='static bool ir_vm_asked(const FinAsk *q) { return q->cx->opt->engine == PCREC_ENGINE_VM; }'
+SAB_AFTER='static bool ir_vm_asked(const FinAsk *q) { (void)q; return false; }   /* SABOTAGE S3035 */'

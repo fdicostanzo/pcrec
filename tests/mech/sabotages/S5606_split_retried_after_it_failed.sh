@@ -10,6 +10,6 @@ SAB_REACH_EXPECT="REACH-SIZE-CAPPED"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='"fb-split");
-                split_drop(&cx, &split_denied);'
+                split_drop(&cx, &finisher_struck);'
 SAB_AFTER='"fb-split");
-                split_drop(&cx, &split_denied); split_denied = false;   /* SABOTAGE S5606 */'
+                split_drop(&cx, &finisher_struck); finisher_struck = 0;   /* SABOTAGE S5606 */'

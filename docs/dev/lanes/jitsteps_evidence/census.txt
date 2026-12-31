@@ -1,0 +1,34 @@
+patterns 8004
+D dfa                                                                                       4464
+D table jump a byte                                                                          492
+D table jump a byte, a loop over 10 bytes or more                                             51
+D table jump a byte, a loop over 2 bytes or more                                              59
+D vm                                                                                        3000
+G                                                                                            427
+G back                                                                                       264
+G back, start and groups in one forward walk: over 400 states                                  5
+G back, start and groups in one forward walk: yes                                            259
+G back, start in one forward walk: over 400 states                                             5
+G back, start in one forward walk: yes                                                       259
+G groups in the forward walk: a saved copy needed at an end that may not be the last          35
+G groups in the forward walk: no saved copy                                                  368
+G groups in the forward walk: states over 2 times                                              6
+G groups in the forward walk: states the same                                                377
+G groups in the forward walk: states up to 2 times                                            20
+G model: left out                                                                             24
+G modelled                                                                                   403
+G scan: attempt                                                                               33
+G scan: compound                                                                               4
+G scan: cover                                                                                 30
+G scan: landmark-walk                                                                         36
+G scan: rev-end                                                                               35
+G scan: unanchored                                                                           289
+G start: attempt-start                                                                        63
+G start: compound                                                                              4
+G start: end-minus-width                                                                       6
+G start: landing                                                                              20
+G start: pinned                                                                               61
+G start: reverse-pass                                                                        273
+G table jump a byte                                                                           33
+G table jump a byte, a loop over 10 bytes or more                                             13
+G table jump a byte, a loop over 2 bytes or more                                              14

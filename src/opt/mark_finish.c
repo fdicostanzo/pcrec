@@ -43,14 +43,14 @@ const char *pcrec_mark_finish_unserved(const GroupOffsets *go)
 /* One reason a pattern has no finish: a test, and what the listing says. */
 typedef struct {
     const char *why;
-    bool      (*applies)(Ctx *cx);
+    bool      (*applies)(const Ctx *cx, const EngineFit *fit);
 } PatternDecline;
 
-static bool pd_program(Ctx *cx) { return cx->span != NULL; }
-static bool pd_no_moving(Ctx *cx) { return !pcrec_capv_tracked(cx->job->fit.caps_verdict); }
-static bool pd_island(Ctx *cx) { return cx->island_route; }
-static bool pd_search_limit(Ctx *cx) { return cx->job->fit.dfa_over_limit; }
-static bool pd_needs_vm(Ctx *cx) { return !cx->job->fit.dfa_but_captures; }
+static bool pd_program(const Ctx *cx, const EngineFit *fit) { (void)fit; return cx->span != NULL; }
+static bool pd_no_moving(const Ctx *cx, const EngineFit *fit) { (void)cx; return !pcrec_capv_tracked(fit->caps_verdict); }
+static bool pd_island(const Ctx *cx, const EngineFit *fit) { (void)fit; return cx->island_route; }
+static bool pd_search_limit(const Ctx *cx, const EngineFit *fit) { (void)cx; return fit->dfa_over_limit; }
+static bool pd_needs_vm(const Ctx *cx, const EngineFit *fit) { (void)cx; return !(fit->hosts & ENGM_DFA); }
 
 /* Each text is shown to the user (`pcrec_refuse_groups`), so it has to be true of
  * every pattern its row takes. */
@@ -61,6 +61,13 @@ static const PatternDecline pattern_declines[] = {
     { PCREC_FIN_NO_SEARCH,                        pd_search_limit },
     { "the pattern needs the VM for more than its groups", pd_needs_vm },
 };
+
+const char *pcrec_mark_finish_pattern_why(const Ctx *cx, const EngineFit *fit)
+{
+    const PatternDecline *d =
+        PCREC_FIRST_ROW_OR_NONE(pattern_declines, r, r->applies(cx, fit));
+    return d ? d->why : NULL;
+}
 
 /* The same, asked of the finish's own NFA. */
 typedef struct {
@@ -139,12 +146,8 @@ void pcrec_mark_finish_build(Ctx *cx, Ast *root, bool listed, PcrecMarkFinish *f
     memset(f, 0, sizeof *f);
     f->root = root;
     cx->crossed.kind = -1;
-    const PatternDecline *d =
-        PCREC_FIRST_ROW_OR_NONE(pattern_declines, r, r->applies(cx));
-    if (d) {
-        f->declined = d->why;
-        return;
-    }
+    f->declined = pcrec_mark_finish_pattern_why(cx, &cx->job->fit);
+    if (f->declined) return;
     const GroupOffsets *go = f->groups = pcrec_fact_group_offsets(cx);
     f->declined = pcrec_mark_finish_unserved(go);
     if (f->declined) return;
@@ -168,7 +171,7 @@ _Noreturn void pcrec_mark_finish_refuse(Ctx *cx, const PcrecMarkFinish *f, const
 
 void pcrec_mark_finish_attach(Ctx *cx, Ast *root)
 {
-    if (cx->job->fit.chosen != ENGM_DFA || cx->job->fit.caps_verdict != CAPV_MOVING ||
+    if (!pcrec_finisher_walks(&cx->job->fit) ||
         pcrec_fact_never_matches(cx) == PF_NEVER_MACHINE)
         return;
     PcrecMarkFinish *f = pcrec_arena_alloc(&cx->arena, sizeof *f);

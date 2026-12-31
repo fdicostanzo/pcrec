@@ -9,5 +9,5 @@ SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(a)x*foo[a-c][b-d][a-c]
 SAB_REACH_EXPECT="REACH-SPLIT-DROPPED-FOR-THE-SIZE-TERM"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='if (pcrec_fit_split(&cx.job->fit) && size_term_applies(&cx, &defo)) {'
+SAB_BEFORE='if (pcrec_finisher_strike(&cx.job->fit) && size_term_applies(&cx, &defo)) {'
 SAB_AFTER='if (false && size_term_applies(&cx, &defo)) {   /* SABOTAGE S5607 */'

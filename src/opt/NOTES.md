@@ -12,7 +12,8 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
   cited by S64, D46 do-or-die; docs/spec/tuning.md §2.17).
 - [OPT-4.1] nullability predicate: ONE derivation (E1 `nullable`, `src/facts/widths.c`
   over `pcrec_nullable`), THREE readers: select_engine's `fit.prefilter` clause (a
-  collapse rung's rescue is DECLINED for a nullable language), compile.c's build gate
+  collapse rung's rescue is DECLINED for a nullable language), compile.c's
+  `pcrec_prefilter_language` (asked by selection; the build gate reads its row `fit.pflw`)
   (`-fprefilter-collapse`), the `--emit-ir` `; prefilter` line. `-fprefilter` overrides
   on the SIZE rung, makes the [SEL-1] rung ineligible (compile REFUSES);
   `-fprefilter-collapse` overrides on neither. Contract: docs/spec/tuning.md §2.17.
@@ -80,6 +81,15 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
   `ENGINE_SEL` attribution ([DEC-FALLBACK] B2-B7, dec_fallback.md §1.4/§1.7); rows ask
   `nullable`/`empty_admits` only where the old derivation did. Tests tests/vm/
   run_vm_tests.sh §3b, tests/prefilter/, tests/registry/registry_check.c tripwire.
+  Who finishes ([STATE-CODE] unit R, docs/design/dfa_engine/finisher_design.md): `finisher_rows[]`, ten
+  first-match rows asked with a `FinAsk`: for match-here, then, after the prefilter and its language
+  (`pcrec_prefilter_language`, src/core/compile.c, between the two copies of the fit to the job, since its
+  condition reads the job's fit), for the search; `pcrec_finisher_settle` asks the `built` row (`empty`) when
+  the machines are final. `finisher_set` is the one writer of `fit.chosen` and `fit.search` (held by
+  tests/core/run_core_tests.sh). A row says what it `fills` (the groups above 0: none, addition, the second
+  walk), read by `pcrec_mark_finish_attach`, and whether it is `strikable`: `decline-split` and the size term
+  strike it (`Ctx.finisher_struck`) and selection asks again. The refusals are rows: `span_refusals[]`,
+  `island_refusals[]`, `refuse_dfa`. The `captures` row of `analyses[]` gives its reason and does not vote.
 
 ## Standing rules: failure memory, scan/view-edge gates, verdict surfaces
 

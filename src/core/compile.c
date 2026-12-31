@@ -1841,12 +1841,11 @@ static bool fit_decline_product_applies(const FitSel *s)
     return pcrec_look_product_bearing(s->cx);
 }
 
-/* [ENG-TDFA] U4d `decline-split`: the failing attempt was a split. Read off the
- * attempt itself, so an attempt that failed before the split was decided is
- * answered as today's is. */
+/* [ENG-TDFA] U4d `decline-split`: the row that finishes the failing attempt's
+ * search may be struck (`finisher_rows[]`, src/opt/select_engine.c). */
 static bool fit_decline_split_applies(const FitSel *s)
 {
-    return s->cx->job && pcrec_fit_split(&s->cx->job->fit);
+    return s->cx->job && pcrec_finisher_strike(&s->cx->job->fit);
 }
 
 /* [OPT-4] the [SEL-1] rung that keeps a count-collapsed prefilter: offered
@@ -2106,7 +2105,7 @@ static const FitRung fit_rungs[] = {
 
 /* [K285] THE ROWS' STATE: every cell a row of `fit_rungs[]` writes for the
  * attempts after it, and nothing else. Two things a row does stand outside it on
- * purpose: `decline-split` sets the driver's `split_denied` (a split that failed
+ * purpose: `decline-split` sets the driver's `finisher_struck` (a split that failed
  * stays denied for the whole compile, so going back must not take that back),
  * and the driver clears the size term's `st_*` and `defo.unroll_k` after every
  * row (the ladder's own record, which the late ladder sets itself).
@@ -2304,12 +2303,15 @@ static bool fit_row_waits(const FitSel *s, unsigned labels, const FitRung *taken
     return fit_walk(&spent, labels) != taken;
 }
 
-/* [ENG-TDFA] U4d THE SPLIT IS DROPPED: forget this attempt whole and deny the
- * split, so the caller's next attempt is today's first one. The trace line is
+/* [ENG-TDFA] U4d THE SPLIT IS DROPPED: forget this attempt whole and strike the
+ * row that finished its search, so the caller's next attempt is today's first
+ * one. Both callers ask first whether the row may be struck. The trace line is
  * the caller's (`FIT_TRACE` reads the driver's locals). */
-static void split_drop(Ctx *cx, volatile bool *denied)
+static void split_drop(Ctx *cx, volatile unsigned *struck)
 {
-    *denied = true;
+    const unsigned bit = pcrec_finisher_strike(&cx->job->fit);
+    if (!bit) pcrec_ctx_fail(cx, 0, "internal error: a finisher that cannot be struck was dropped");
+    *struck |= bit;
     parts_unsay(cx);
     job_cleanup(cx);
 }
@@ -2358,20 +2360,22 @@ static const FitRung *fit_row_setting_cr(unsigned char cr)
 
 /* [DEC-FALLBACK] T3 `pflw_rows[]` (§1.5): THE COLLAPSE GATE AND ITS REASON as
  * rows, each writing the collapse decision and `VM_PREFILTER_LANG_WHY`
- * together (D81). `compile_driver`'s collapse gate walks it (B5; B2 built it
- * beside the gate's six-way ternary, which B5 deleted). The inputs are the
- * gate's conjuncts; a row asks `nullable` only where the old gate did
- * (`wanted` and no `-fprefilter`), so `--emit-facts`' `used` column did not
- * move. */
+ * together (D81), which is what makes `prefilter_lang_why >= PFLW_FORCED` iff
+ * `prefilter_collapsed` a structural fact on an attempt whose machines were
+ * built. Walked once an attempt, by `pcrec_prefilter_language` below, for
+ * selection; the build gate reads the row. A row asks `nullable` only where it
+ * must (`wanted` and no `-fprefilter`): `--emit-facts`' `used` column shows the
+ * ask. A DFA artifact takes no VM prefilter decision and emits no stamp, and
+ * lands in the non-collapsing rows. */
 typedef struct {
     Ctx          *cx;
-    bool          wanted;      /* `pfc_wanted`: VM, not denied, a collapsible repeat, force or rung */
+    bool          wanted;      /* VM, not denied, a collapsible repeat, force or rung */
     bool          fpf;         /* `-fprefilter` */
     bool          rep;         /* a collapsible repeat (the E1 kind bit) */
     unsigned char cr;          /* the rung reason this attempt runs under */
 } PflwSel;
 
-typedef struct {
+typedef struct PflwRow {
     const char   *name;
     bool        (*applies)(const PflwSel *s);
     bool          collapse;
@@ -2389,7 +2393,9 @@ static bool pflw_wanted(const PflwSel *s) { return s->wanted; }
 static bool pflw_rep(const PflwSel *s)    { return s->rep; }
 static bool pflw_always(const PflwSel *s) { (void)s; return true; }
 
-/* A RUNG BEATS THE FLAG (the gate's own comment): row 1 before row 2. */
+/* A RUNG BEATS THE FLAG when both apply, row 1 before row 2: a caller who passed
+ * `-fprefilter-collapse` AND hit the size cap is better served by "the cap
+ * refused the exact artifact" than by "you asked for it". */
 static const PflwRow pflw_rows[] = {
     { "rung",     pflw_rung,   true,  PFLW_PASS,
       .axlist = { { "prefilter-lang", 1, "count-collapsed", PCREC_NO_PREFILTER_COLLAPSE, PCREC_FORCE_PREFILTER_COLLAPSE, "",
@@ -2412,6 +2418,63 @@ static const PflwRow *pflw_walk(const PflwSel *s)
 static unsigned char pflw_value(const PflwRow *r, unsigned char cr)
 {
     return r->pflw == PFLW_PASS ? fit_row_setting_cr(cr)->cells.pflw : r->pflw;
+}
+
+bool pcrec_prefilter_collapses(const EngineFit *fit) { return fit->pflw->collapse; }
+
+/* Decides which language the VM's prefilter is built from, the pattern's own or
+ * the count-collapsed one, and why: T3's row, into `fit->pflw` and
+ * `fit->prefilter_lang_why`. Reads `fit->chosen`, the option word and the rung
+ * reason `cx->collapse_reason`. Selection asks it once an attempt, only where
+ * the attempt has a forward scan; the build gate and the emitter read the
+ * answer. (K39; docs/design/prefilter_count_independence.md §4, as re-ruled.)
+ *
+ * Selection calls UP into the driver's file for this decision, against the layer
+ * order (coding.md 1.9), because a rung's reason is a cell of `fit_rungs[]`,
+ * which only this file has (`pflw_value`).
+ *
+ * THE DEFAULT IS THE EXACT LANGUAGE (Frank's ruling B, 2026-08-29). There is no
+ * state-count knee: the collapsed prefilter is a LADDER ATTEMPT, taken only when
+ * `compile_driver` has watched something fail and set `collapse_reason` (a DFA
+ * state cap overflowing, or an emitted-size cap refusing the exact artifact).
+ * The knee went on a MEASURED regression: `(a{1,3}){65}` in
+ * tests/base/d27_k23_ambiguous_decomposition.rxt collapsed at 392 exact NFA
+ * states and went from answering in 0.00 s to exhausting the step budget after
+ * 13.34 s on its broken-run subjects, because a superset prefilter cannot supply
+ * the `prefilter-window` ceiling those cases depend on.
+ *
+ * `wanted`'S CONJUNCTS. `chosen != ENGM_DFA` IS THE WHOLE SAFETY ARGUMENT: these
+ * machines' only customer is then the VM's prefilter, a filter, which owes a
+ * sound rejection and a lower bound on the start and nothing else (§2 H1/H2).
+ * Where the DFA is the ENGINE its machine IS the answer and a superset would be
+ * a miscompile. `rep` asks whether there is anything to collapse; it is READ off
+ * the E1 kind mask, the bit T2's `nullable-collapsed` row reads too, so the two
+ * cannot drift (they did, r47sel finding 1). The last is the selector: the force
+ * flag (the only route to literal count-INDEPENDENCE) or a rung;
+ * `PCREC_NO_PREFILTER_COLLAPSE` denies both.
+ *
+ * A NULLABLE COLLAPSED LANGUAGE IS NOT WORTH BUILDING ([OPT-4.1], `pflw_worth`,
+ * apart from `wanted` so that a decline can be named): it admits a zero-length
+ * match at every position, so the filter can never dismiss one (pcrec-bench O-10
+ * item 3 measured 1.2-9.9x slower than no prefilter at all). On a RUNG T2 drops
+ * the prefilter instead, because the exact machine is what failed, so what
+ * arrives here nullable is `-fprefilter-collapse` on a pattern with a working
+ * exact prefilter, which is kept. `-fprefilter` OVERRIDES THAT DECLINE, which is
+ * what makes `limits.md` §3.3's promise true: without it, `-fprefilter` on a
+ * pattern the SIZE rung is rescuing would keep the exact prefilter the cap
+ * already refused, and refuse a pattern that compiles today. */
+void pcrec_prefilter_language(Ctx *cx, EngineFit *fit)
+{
+    const uint64_t fl = cx->opt->flags;
+    const bool rep = (pcrec_fact_kinds(cx) & PF_KIND_COLLAPSIBLE_REP) != 0;
+    const bool wanted = fit->chosen != ENGM_DFA &&
+                        !pcrec_flags_has(fl, PCREC_NO_PREFILTER_COLLAPSE) && rep &&
+                        (pcrec_flags_has(fl, PCREC_FORCE_PREFILTER_COLLAPSE) ||
+                         cx->collapse_reason != CR_NONE);
+    const PflwSel s = { cx, wanted, pcrec_flags_has(fl, PCREC_FORCE_PREFILTER), rep,
+                        cx->collapse_reason };
+    fit->pflw = pflw_walk(&s);
+    fit->prefilter_lang_why = pflw_value(fit->pflw, cx->collapse_reason);
 }
 
 /* [DEC-FALLBACK] T4 `st_whys[]` (§1.6): `UNROLL_K_WHY`, seven rows in the
@@ -3150,8 +3213,8 @@ static void size_term_restart(pcrec_options *o, int user_k, volatile SizeTermPha
  *   moving   the same row: the caller asked for the DFA, whose finish walks the
  *            match again for the slots that are at no fixed place
  *   none     the same row: no slot at all
- * Any other verdict on a DFA artifact is a compiler defect: a slot only the VM
- * can track excludes the DFA. Each text stays inside pcrec_error.msg's 256 bytes. */
+ * Any other verdict on a DFA artifact is a compiler defect: no row gives the DFA
+ * a slot only the VM can track. Each text stays inside pcrec_error.msg's 256 bytes. */
 static bool irr_island(const Ctx *cx) { return cx->island_route; }
 static bool irr_never(const Ctx *cx)
 {
@@ -3242,7 +3305,7 @@ __attribute__((noreturn)) static void ir_refuse(Ctx *cx)
  *   - `pcrec_select_engine` refuses only an engine override, a prefilter
  *     flag, the `island` row, whose context set exceeds the encoding's
  *     one-byte range (impossible under `byte`), or a program with an `&`
- *     ([CHECKERS] U7b, `span_refuse`), which is why one takes the later stop.
+ *     ([CHECKERS] U7b, `span_refusals[]`), which is why one takes the later stop.
  *     THE EXCEPTION there is the live capture: captures are off on this
  *     route, so `(a)&b` is judged as under `--no-captures` (cli.md §2.13);
  *   - the facts seal, possessify, revdet and mrl raise internal errors only;
@@ -3574,9 +3637,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     pcrec_error   late_err;
     memset(&late_err, 0, sizeof late_err);
 
-    /* [ENG-TDFA] U4d a split of this compile failed, or the size term would
-     * have answered it: no attempt from here on is one (`decline-split`). */
-    volatile bool split_denied = false;
+    /* [ENG-TDFA] U4d the rows of `finisher_rows[]` struck so far in this
+     * run (`Ctx.finisher_struck`): a split of this compile failed, or the size
+     * term would have answered it (`decline-split`). */
+    volatile unsigned finisher_struck = 0;
 
     for (volatile int attempt = 0; attempt < COMPILE_MAX_ATTEMPTS; attempt++) {
         Ctx cx;
@@ -3673,6 +3737,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         cx.size_cap_bytes = rs->size_cap_bytes;
         cx.size_cap_limit = rs->size_cap_limit;
         cx.dfa_was_engine = rs->dfa_was_engine;
+        cx.finisher_struck = finisher_struck;
         cx.dfa_overflow_nfa_cap = rs->nfa_cap_arrival;
         cx.fit_seq = rs->fit_seq_cells;
         cx.fit_nseq = rs->fit_nseq;
@@ -3808,7 +3873,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * met again there and answered as today. */
             if (split_declines(&cx, labels)) {
                 FIT_TRACE(&cx, fit_rung_of(FIT_DECLINE_SPLIT)->name, 0, "fb-split");
-                split_drop(&cx, &split_denied);
+                split_drop(&cx, &finisher_struck);
                 if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
                 continue;
             }
@@ -4214,7 +4279,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * refuse a pattern on the describe route, so the route stops before
          * the call graph is built instead of after it.
          * [CHECKERS] U7b: engine selection refuses a program with an `&`
-         * (`span_refuse`), so one takes the later stop. */
+         * (`span_refusals[]`), so one takes the later stop. */
         if (describe_ncap && !cx.span && !pcrec_lookaround_any_pending(root)) {
             *describe_ncap = (int)cx.ncap;
             job_cleanup(&cx);
@@ -4255,10 +4320,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          *
          * [SEL-1] On the retry (`cx.dfa_disabled`), this is where the
          * overflow's own result is consumed: `forces_dfa_overflow`
-         * (src/opt/select_engine.c) excludes ENGM_DFA from the very
-         * fixpoint `forces_captures`/`forces_registry` already drive, so
-         * `cx.job->fit.chosen` comes out ENGM_VM and `cx.job->fit.prefilter`
-         * comes out false without either DFA build below ever running. */
+         * (src/opt/select_engine.c) excludes ENGM_DFA, as a VM_ONLY
+         * registry row does, in the one pass over `analyses[]`, so
+         * `cx.job->fit.chosen` comes out ENGM_VM and the prefilter is dropped,
+         * without either DFA build below running (the count-collapsed rescue
+         * rung alone keeps a prefilter, of its own smaller machine). */
         pcrec_select_engine(&cx, root);
 #ifdef PCREC_CAND_TRACE
         /* [DEC-FALLBACK] B2 §1.9: a compile whose latest fired row is
@@ -4397,120 +4463,13 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * and made the pattern DFA-only, so there is no prefilter
              * customer and the collapse below never fires. */
             const bool island = cx.island_route;
-            /* [OPT-4] THE PREFILTER'S LANGUAGE (K39; docs/design/
-             * prefilter_count_independence.md §4, as re-ruled). The decision
-             * sits HERE, above the choice of the exact NFA's lowering and its
-             * build ([ENG-TDFA] U4d-ii, fixcap_design.md §4.2): every input
-             * exists before any machine does, and whether the prefilter's
-             * language is exact is itself an input of which engine may finish
-             * the search. The machines it asks for are built below, and
-             * nothing after that build may see two.
-             *
-             * FRANK'S RULING B (2026-08-29): THE DEFAULT IS THE EXACT
-             * LANGUAGE. There is no state-count knee any more — the collapsed
-             * prefilter is a LADDER ATTEMPT, taken only when `compile_driver`
-             * has already watched something fail and set `collapse_reason`
-             * (a DFA state cap overflowing, or an emitted-size cap refusing
-             * the exact artifact). The knee was ruled out on a MEASURED
-             * regression rather than on taste: `(a{1,3}){65}` in
-             * tests/base/d27_k23_ambiguous_decomposition.rxt collapsed at 392
-             * exact NFA states and went from answering in 0.00 s to
-             * exhausting the step budget after 13.34 s on its broken-run
-             * subjects, because a superset prefilter cannot supply the
-             * `prefilter-window` ceiling those cases depend on.
-             *
-             * THE FIRST CONJUNCT IS THE WHOLE SAFETY ARGUMENT. `chosen !=
-             * ENGM_DFA` means these machines' ONLY customer is the VM's
-             * prefilter — a filter, which owes a sound rejection and a lower
-             * bound on the start and nothing else (§2 H1/H2). When the DFA is
-             * the ENGINE its machine IS the answer and a superset would be a
-             * miscompile; that case never reaches this branch.
-             *
-             * THE SECOND ASKS WHETHER THERE IS ANYTHING TO COLLAPSE, so a
-             * pattern with no counted repeat never pays for a second build
-             * that would produce the identical machine.
-             *
-             * THE THIRD IS THE SELECTOR, and it is now entirely
-             * caller-or-driver driven: `PCREC_FORCE_PREFILTER_COLLAPSE` (the
-             * only route to literal count-INDEPENDENCE), or a rung the driver
-             * decided to try. `PCREC_NO_PREFILTER_COLLAPSE` denies both.
-             *
-             * The rebuild is into the SAME `Nfa`: `pcrec_build_nfa` resets `n`
-             * and `nst` reuses the Job-owned array, so the discarded exact
-             * machine costs no allocation and — the expensive half —
-             * determinization never runs on it. */
-            const uint64_t pfc_flags = cx.opt->flags;
-            const bool pfc_deny  = pcrec_flags_has(pfc_flags, PCREC_NO_PREFILTER_COLLAPSE);
-            const bool pfc_force = pcrec_flags_has(pfc_flags, PCREC_FORCE_PREFILTER_COLLAPSE);
-            /* [OPT-4.1] READ, NOT RE-CALLED: the E1 kind mask is the one
-             * derivation, and T2's `nullable-collapsed` row (src/opt/
-             * select_engine.c) reads the same bit, so the two conjuncts
-             * cannot drift (they did — r47sel finding 1). */
-            const bool pfc_rep   =
-                (pcrec_fact_kinds(&cx) & PF_KIND_COLLAPSIBLE_REP) != 0;
-            const bool pfc_rung  = cx.collapse_reason != CR_NONE;
-            /* [OPT-4.1] THE FOURTH CONJUNCT IS SPLIT OFF so the DECISION and
-             * the DECLINE are the same expression with one term negated, and
-             * the `_WHY` ladder below can branch on which of the two happened
-             * without re-walking anything (D81).
-             *
-             * A NULLABLE COLLAPSED LANGUAGE IS NOT WORTH BUILDING: it admits a
-             * zero-length match at every position, so the filter can never
-             * dismiss one (pcrec-bench O-10 item 3 measured 1.2-9.9x slower
-             * than no prefilter at all). `select_engine.c`'s own conjunct is
-             * what handles the RUNGS — there the decline drops the prefilter
-             * entirely, because the exact machine is what failed — so what
-             * reaches THIS line nullable is `-fprefilter-collapse` on a
-             * pattern that already has a working exact prefilter, and the
-             * right answer there is to keep it. */
-            const bool pfc_wanted = cx.job->fit.chosen != ENGM_DFA
-                                 && !pfc_deny
-                                 && pfc_rep
-                                 && (pfc_force || pfc_rung);
-            /* [OPT-4.1] `-fprefilter` OVERRIDES THE DECLINE HERE TOO, and this
-             * conjunct is what makes `limits.md` §3.3's promise true rather
-             * than nearly true: without it, `-fprefilter` on a pattern the
-             * SIZE rung is rescuing would decline the collapse, keep the exact
-             * prefilter that the cap already refused, and REFUSE a pattern
-             * that compiles today. `select_engine.c` states the rule (do-or-
-             * die: the decline's alternative is no prefilter, which is exactly
-             * what an explicit `-fprefilter` forbids); this is its second
-             * site, because the two sites decline different things — a
-             * PREFILTER there, a LANGUAGE here — and a request for a prefilter
-             * that only the collapsed language can supply is honoured, not
-             * silently answered with a refusal. */
-            const bool pfc_prefilter_forced =
-                pcrec_flags_has(pfc_flags, PCREC_FORCE_PREFILTER);
-            /* [OPT-4] THE DECISION AND ITS REASON ARE WRITTEN TOGETHER, from
-             * ONE row of T3 (`pflw_rows[]`, [DEC-FALLBACK] §1.5, D81's
-             * "decision and reason together" as a table): the row that
-             * applies gives both the collapse and `VM_PREFILTER_LANG_WHY`,
-             * which is what makes `prefilter_lang_why >= PFLW_FORCED` iff
-             * `prefilter_collapsed` a structural fact on an attempt whose
-             * machines were built. It covers the
-             * `chosen != ENGM_DFA` conjunct for free: a DFA artifact takes no
-             * VM prefilter decision, emits no stamp, and lands in the
-             * non-collapsing rows.
-             *
-             * A RUNG BEATS THE FLAG when both apply (T3's row 1 before row 2),
-             * because the rung is the more specific fact: a caller who passed
-             * `-fprefilter-collapse` AND hit the size cap is better served by
-             * "the cap refused the exact artifact" than by "you asked for it". */
-            const PflwSel pfls = { &cx, pfc_wanted, pfc_prefilter_forced, pfc_rep,
-                                   cx.collapse_reason };
-            const PflwRow *pflw = pflw_walk(&pfls);
+            /* [OPT-4] THE PREFILTER'S LANGUAGE is selection's answer
+             * (`pcrec_prefilter_language`), given exactly where this block
+             * runs: it was asked under this block's own condition. Who
+             * finishes the search is settled there too (`fit.search`), and it
+             * picks the exact NFA's lowering below. */
+            const PflwRow *const pflw = cx.job->fit.pflw;
             const bool collapse = pflw->collapse;
-            cx.job->fit.prefilter_lang_why = pflw_value(pflw, cx.collapse_reason);
-            /* [ENG-TDFA] U4d WHO FINISHES THE SEARCH, written before any
-             * machine because it picks the lowering below: the DFA, where
-             * selection left the split open, the row above keeps the
-             * pattern's own language and no split of this compile was
-             * declined (fixcap_design.md section 4.1, conditions 4 and 6; its
-             * condition 3, a prefilter is built, is this block's own). */
-            if (cx.job->fit.split_open && !collapse && !split_denied) {
-                cx.job->fit.search = ENGM_DFA;
-                cx.product.dfa = true;   /* the search is built from the product */
-            }
             /* [CHECKERS] U2 the exact pair's lowering record (checkers.md
              * §3.1's build-site table): PRODUCT where the DFA finishes the
              * search (the search, and the match-here and retry machines built
@@ -4680,24 +4639,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                            "and the attempt records no lookaround product and "
                            "no '&'");
 
-        /* [NEVER-MATCH] A VM HYBRID WHOSE MACHINES ADMIT NO MATCH IS THE DFA
-         * ENGINE'S EMPTY ARTIFACT. The prefilter's language is a superset of
-         * the pattern's (the hybrid's own soundness, which already answers
-         * every search "no match" here), so its empty machines prove the
-         * pattern matches nothing, and the DFA emitter's existing `empty`
-         * LOCATE row writes the constant matcher off the same machines: one
-         * empty mechanism, reached from a second route. Not under a forced
-         * engine or `-fprefilter` (do-or-die: the caller named the VM or its
-         * prefilter). `--emit-ir` runs this same compile, so it refuses
-         * (`ir_refuse`) as on any DFA artifact. A callout pattern never has a prefilter, so
-         * no callout is skipped. */
-        if (cx.job->fit.chosen != ENGM_DFA && cx.job->fit.prefilter &&
-            cx.opt->engine == PCREC_ENGINE_AUTO &&
-            !pcrec_opt_has(cx.opt, PCREC_FORCE_PREFILTER) &&
-            pcrec_fact_never_matches(&cx) == PF_NEVER_MACHINE) {
-            cx.job->fit.chosen = cx.job->fit.search = ENGM_DFA;
-            cx.job->fit.prefilter = false;
-        }
+        /* WHO FINISHES, asked once more now that the machines are built: a VM
+         * hybrid whose machines admit no match becomes the DFA's empty artifact
+         * (`finisher_rows[]`' `empty`, src/opt/select_engine.c). */
+        pcrec_finisher_settle(&cx);
 
         /* [ART-SIZE] The size term's verdict, for the artifact's own stamp
          * (D81). SEVEN values, because the first design's three hid four
@@ -4823,9 +4768,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * and the match-here text must be today's, whose `K` today's figures
          * choose. Asked of every such split, below the threshold too: today's
          * artifact is the larger one and may be past it. */
-        if (pcrec_fit_split(&cx.job->fit) && size_term_applies(&cx, &defo)) {
+        if (pcrec_finisher_strike(&cx.job->fit) && size_term_applies(&cx, &defo)) {
             FIT_TRACE(&cx, fit_rung_of(FIT_DECLINE_SPLIT)->name, 0, "fb-split-term");
-            split_drop(&cx, &split_denied);
+            split_drop(&cx, &finisher_struck);
             continue;
         }
         if (st_phase == ST_DEFAULT) {

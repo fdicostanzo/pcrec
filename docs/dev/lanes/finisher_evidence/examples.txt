@@ -1,0 +1,72 @@
+(a+)b(c+)(?=de) default |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 0 SEL selected groups_fn False | 
+       CANDTRACE	finisher	match	vm	finisher
+       CANDTRACE	finisher	search	vm	finisher
+(a+)b(c+)(?=de) dfa |rc 1 ENGINE - VM_SEARCH - WHY - SEL - groups_fn False | pcrec: --engine=dfa cannot report this pattern's groups: a lookaround that is not a plain test of one byte; pass --no-captures for an artifact without groups, or omit --e
+       CANDTRACE	finisher	match	group-step	finisher
+       CANDTRACE	finisher	search	group-step	finisher
+(a+)b(c+)(?=de) vm |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 0 SEL forced groups_fn False | 
+       CANDTRACE	finisher	match	vm-asked	finisher
+       CANDTRACE	finisher	search	vm-asked	finisher
+\G(a+)b(c+) default |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 2 SEL selected groups_fn False | 
+       CANDTRACE	finisher	match	vm	finisher
+       CANDTRACE	finisher	search	vm	finisher
+\G(a+)b(c+) dfa |rc 1 ENGINE - VM_SEARCH - WHY - SEL - groups_fn False | pcrec: --engine=dfa cannot report this pattern's groups: \G needs the VM where groups move; pass --no-captures for an artifact without groups, or omit --engine=dfa (patte
+       CANDTRACE	finisher	match	group-step	finisher
+       CANDTRACE	finisher	search	group-step	finisher
+\G(a+)b(c+) vm |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 2 SEL forced groups_fn False | 
+       CANDTRACE	finisher	match	vm-asked	finisher
+       CANDTRACE	finisher	search	vm-asked	finisher
+\b(\d{4})\b default |rc 0 ENGINE vm VM_SEARCH dfa WHY capture group at pattern offset 2 SEL selected groups_fn False | 
+       CANDTRACE	finisher	match	vm	finisher
+       CANDTRACE	finisher	search	split	finisher
+\b(\d{4})\b dfa |rc 0 ENGINE dfa VM_SEARCH - WHY - SEL forced groups_fn False | 
+       CANDTRACE	finisher	match	addition	finisher
+       CANDTRACE	finisher	search	addition	finisher
+\b(\d{4})\b vm |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 2 SEL forced groups_fn False | 
+       CANDTRACE	finisher	match	vm-asked	finisher
+       CANDTRACE	finisher	search	vm-asked	finisher
+(a)(b+)(c*)d default |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 0 SEL selected groups_fn False | 
+       CANDTRACE	finisher	match	vm	finisher
+       CANDTRACE	finisher	search	vm	finisher
+(a)(b+)(c*)d dfa |rc 0 ENGINE dfa VM_SEARCH - WHY - SEL forced groups_fn True | 
+       CANDTRACE	finisher	match	group-step	finisher
+       CANDTRACE	finisher	search	group-step	finisher
+(a)(b+)(c*)d vm |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 0 SEL forced groups_fn False | 
+       CANDTRACE	finisher	match	vm-asked	finisher
+       CANDTRACE	finisher	search	vm-asked	finisher
+((a)|ab){0,2047}c default |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 0 SEL selected groups_fn False | 
+       CANDTRACE	finisher	match	vm	finisher
+       CANDTRACE	finisher	search	vm	finisher
+((a)|ab){0,2047}c dfa |rc 1 ENGINE - VM_SEARCH - WHY - SEL - groups_fn False | pcrec: --engine=dfa cannot report this pattern's groups: the code that finds them is over a limit (500000 bytes, --max-emit-code-bytes); pass --no-captures for an artifac
+       CANDTRACE	finisher	match	group-step	finisher
+       CANDTRACE	finisher	search	group-step	finisher
+((a)|ab){0,2047}c vm |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 0 SEL forced groups_fn False | 
+       CANDTRACE	finisher	match	vm-asked	finisher
+       CANDTRACE	finisher	search	vm-asked	finisher
+(a)\1 default |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 0 SEL selected groups_fn False | 
+       CANDTRACE	finisher	match	vm	finisher
+       CANDTRACE	finisher	search	vm	finisher
+(a)\1 dfa |rc 1 ENGINE - VM_SEARCH - WHY - SEL - groups_fn False | pcrec: \1 requires the VM engine, which --engine=dfa excludes (pattern offset 3)
+       CANDTRACE	finisher	match	dfa-refused	finisher
+(a)\1 vm |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 0 SEL forced groups_fn False | 
+       CANDTRACE	finisher	match	vm-asked	finisher
+       CANDTRACE	finisher	search	vm-asked	finisher
+(a)$b default |rc 0 ENGINE dfa VM_SEARCH - WHY - SEL selected groups_fn False | 
+       CANDTRACE	finisher	match	vm	finisher
+       CANDTRACE	finisher	search	split	finisher
+       CANDTRACE	finisher	built	empty	finisher
+(a)$b dfa |rc 0 ENGINE dfa VM_SEARCH - WHY - SEL forced groups_fn False | 
+       CANDTRACE	finisher	match	addition	finisher
+       CANDTRACE	finisher	search	addition	finisher
+(a)$b vm |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 0 SEL forced groups_fn False | 
+       CANDTRACE	finisher	match	vm-asked	finisher
+       CANDTRACE	finisher	search	vm-asked	finisher
+(((a))) default |rc 0 ENGINE vm VM_SEARCH dfa WHY capture group at pattern offset 0 SEL selected groups_fn False | 
+       CANDTRACE	finisher	match	vm	finisher
+       CANDTRACE	finisher	search	split	finisher
+(((a))) dfa |rc 0 ENGINE dfa VM_SEARCH - WHY - SEL forced groups_fn False | 
+       CANDTRACE	finisher	match	addition	finisher
+       CANDTRACE	finisher	search	addition	finisher
+(((a))) vm |rc 0 ENGINE vm VM_SEARCH vm WHY capture group at pattern offset 0 SEL forced groups_fn False | 
+       CANDTRACE	finisher	match	vm-asked	finisher
+       CANDTRACE	finisher	search	vm-asked	finisher
