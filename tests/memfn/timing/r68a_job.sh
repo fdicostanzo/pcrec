@@ -118,11 +118,19 @@ nlays() { echo "$LAYS" | tr ',' ' ' | wc -w | tr -d ' '; }
 nb_check() { # the FIXED not-before (R-6): given, well formed; printed as given, never computed
   [ -n "$NB" ] || { echo "refused: no not-before: give --not-before YYYY-MM-DDTHH:MM or R68A_NOT_BEFORE (R-6: a fixed date-time, never computed)" >&2; return 2; }
   printf '%s\n' "$NB" | grep -Eq '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]$' || { echo "refused: not-before '$NB' is not YYYY-MM-DDTHH:MM" >&2; return 2; }; }
+self_line() { # WANT AT: AT differs from WANT only in r68a_job.sh's one U_SHA= line, which names WANT
+  [ -n "$2" ] && git -C "$M" cat-file -e "$2^{commit}" 2>/dev/null || return 1
+  git -C "$M" diff --quiet "$1" "$2" -- . ':(exclude)tests/memfn/timing/r68a_job.sh' || return 1
+  local sd; sd=$(git -C "$M" diff -U0 "$1" "$2" -- tests/memfn/timing/r68a_job.sh | grep '^[-+]' | grep -Ev '^(---|[+][+][+]) ')
+  [ "$(printf '%s\n' "$sd" | grep -c '^+')" = 1 ] && [ "$(printf '%s\n' "$sd" | grep -c '^-')" = 1 ] &&
+    printf '%s\n' "$sd" | grep -q "^+U_SHA=$1 " && printf '%s\n' "$sd" | grep -q '^-U_SHA='; }
 utree() { # the source tree at U_SHA: R68A_UTREE, or the shared detached worktree
   if [ -n "${R68A_UTREE:-}" ]; then WU=$R68A_UTREE
   else WU=$WTR/r68a-U; if [ ! -e "$WU" ]; then git -C "$M" worktree add -q --detach "$WU" "$U_SHA" || return 1; fi; fi
   at=$(git -C "$WU" rev-parse HEAD 2>/dev/null || cat "$WU/.r68a_sha" 2>/dev/null); want=$(git -C "$M" rev-parse "$U_SHA")
-  [ "$at" = "$want" ] || { echo "STOP: $WU is at ${at:-no commit}, not at U_SHA $want (R-12: a reused r68a-U must be at U_SHA; scripts/wtprune --apply --force r68a-U, then run again)"; return 1; }
+  # the U tree's own job names U_SHA (a commit cannot hold its own hash): a tree at U_SHA, or at a commit whose ONLY change
+  # from U_SHA is this job's U_SHA line, is the timed tree (lane r68b, for the manager: the legs run the U tree's own job)
+  [ "$at" = "$want" ] || self_line "$want" "$at" || { echo "STOP: $WU is at ${at:-no commit}, not at U_SHA $want (R-12: a reused r68a-U must be at U_SHA, or at a commit whose only change from it is this job's U_SHA line; scripts/wtprune --apply --force r68a-U, then run again)"; return 1; }
   HERE=$WU/tests/memfn/timing; }   # the tools are the timed commit's own
 mk() { # BUILD_DIR [CFLAGS]
   "$TIMEOUT_BIN" 1800 make -s -C "$WU" -j"$J" CC="$BCC" BUILD_DIR="$1" ${2:+CFLAGS="$2"} all > "$1.build.log" 2>&1 || { tail -20 "$1.build.log"; return 1; }; }
