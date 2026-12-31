@@ -6,6 +6,7 @@
 SAB_ID="S5213-part-internal-swallowed"
 SAB_FILE="src/core/compound.c"
 SAB_SUITES="resource compound"
+SAB_GROUPS="compound:k235 resource:k7"
 SAB_DESC='a compound part that met an internal error is read as a refusal, so the compile ships the plain artifact'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5213."
 SAB_REACH_POP='tests/core/alloc_check.c|"W9 internal \(the compound'"'"'s two parts\)"|1'

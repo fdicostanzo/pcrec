@@ -10,6 +10,7 @@
 SAB_ID="S3602-w7-hand-kept-window-blind"
 SAB_FILE="tests/core/alloc_check.c"
 SAB_SUITES="resource"
+SAB_GROUPS="resource:k7"
 SAB_DESC="alloc_check's __wrap_pcrec_arena_alloc never records a hand-kept arena: the W7 control (the planted strand) reads nothing and FAILs"
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3602."
 SAB_REACH_POP="tests/core/alloc_check.c|^static int w7_plant|1"

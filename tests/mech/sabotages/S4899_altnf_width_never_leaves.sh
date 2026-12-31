@@ -7,6 +7,7 @@
 SAB_ID="S4899-altnf-width-never-leaves"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="resource"
+SAB_GROUPS="resource:altnf"
 SAB_DESC='a width that met no two equal keys stays in the sweeps'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4899."
 SAB_EXPECT=DETECTED

@@ -10,6 +10,7 @@
 SAB_ID="S3643-clskit-whole-scope-left-open"
 SAB_FILE="src/gen/clskit.c"
 SAB_SUITES="harness core"
+SAB_HARNESS_TARGET="tests/assertions/never_reach.rxt tests/assertions/never_item.rxt"
 SAB_DESC="pcrec_clskit_emit_whole's pcrec_scope_close deleted: scratch_builder_check's L2-static rule flags the open (core arm) and the success-path check_closed refuses every whole-set-emitting compile (harness)"
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3643."
 SAB_COUNT=1

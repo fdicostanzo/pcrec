@@ -3,6 +3,7 @@
 SAB_ID="S5340-part-refusal-is-an-answer"
 SAB_FILE="src/core/compound.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:k235"
 SAB_DESC='a part refused where its whole pattern was not ends the row, so the compile ships the plain form and the fault is hidden'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5340."
 SAB_REACH_POP='tests/compound/run_compound_unit.sh|^"\$DRIVE" walk-faults|1'

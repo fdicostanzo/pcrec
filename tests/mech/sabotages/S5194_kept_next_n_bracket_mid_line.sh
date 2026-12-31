@@ -6,6 +6,7 @@
 SAB_ID="S5194-kept-next-n-bracket-mid-line"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:k184"
 SAB_DESC='the kept batch iterator'\''s storage word is written ahead of its scaffold bracket: a request that keeps next_n is refused (K184 for that entry alone)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5194."
 SAB_REACH='"$TREE/build/pcrec" -p rx -o - --pattern abc | grep -o -m1 "size_t rx_next_n(rx_iter"'

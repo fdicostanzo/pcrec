@@ -4,6 +4,7 @@
 SAB_ID='S5128-region_sums_taken_again'
 SAB_FILE='src/gen/emit_vm.c'
 SAB_SUITES='resource'
+SAB_GROUPS="resource:possess"
 SAB_DESC='a region'\''s per-copy slots are summed over its whole walk again: same answers, quadratic on a chain; tests/resource Section 1f counts the steps'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5128.'
 SAB_REACH_POP='tests/resource/run_resource_tests.sh|^walkwork_case regions|10'

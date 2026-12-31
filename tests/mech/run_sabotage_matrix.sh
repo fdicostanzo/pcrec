@@ -1698,6 +1698,12 @@ score_arm() {
         awk '/^== /{h=$0} /^[[:space:]]*FAIL/{print h " || " substr($0, 1, 300); if (++n == 3000) exit}' \
             "$log" > "$MECH_FAILS_OUT/$SAB_ID.$name"
     fi
+    # ...and the run's own log names the first two, so a row's catch can be read
+    # from a run whose files are gone (the cloud's)
+    if [ -n "${SAB_ID:-}" ] && [ -s "$log" ]; then
+        awk -v p="fail-line ${SAB_ID%%-*} $name:" '/^== /{h=$0} /^[[:space:]]*FAIL/{l=h " || " $0; gsub(/\t/, " ", l); print p, substr(l, 1, 240); if (++n == 2) exit}' \
+            "$log" >&2
+    fi
     if [ ! -s "$log" ]; then
         suite_bits+=("$name:NO-LOG(${log##*/})")
         any_unmeasured=1

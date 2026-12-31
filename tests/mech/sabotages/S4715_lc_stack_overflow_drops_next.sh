@@ -14,6 +14,7 @@
 SAB_ID="S4715-lc-stack-overflow-drops-next"
 SAB_FILE="src/facts/landctx.c"
 SAB_SUITES="facts harness"
+SAB_HARNESS_TARGET="tests/lookaround/landctx_answers.rxt"
 SAB_DESC='the line walker'\''s full stack drops the item being pushed (the nearest material) and keeps reading the rest, so farther bytes are stated at the cursor (an over-check)'
 SAB_DOC_FIGURE="Validated by plant at the lane (docs/dev/lanes/unit4fix_report.md, F1): the fixture reds and landctx_answers.rxt's 49-level and 50-level-run blocks DIFF against libpcre2; read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4715."
 SAB_EXPECT=DETECTED

@@ -5,6 +5,7 @@
 SAB_ID="S5212-part-nomem-swallowed"
 SAB_FILE="src/core/compound.c"
 SAB_SUITES="resource compound"
+SAB_GROUPS="compound:k235 resource:k7"
 SAB_DESC='a compound part that ran out of memory is read as one that refused the pattern, so the compile ships the plain artifact (K228 re-opened)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5212."
 SAB_REACH_POP='tests/core/alloc_check.c|"W6 \(compound split\)"|1'

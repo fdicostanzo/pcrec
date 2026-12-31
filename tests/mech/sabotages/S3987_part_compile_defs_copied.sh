@@ -3,6 +3,7 @@
 SAB_ID="S3987-part-compile-defs-copied"
 SAB_FILE="src/core/compound.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:k175,shell"
 SAB_DESC="a compound part gets a COPY of the parent's definition set, not the record itself (K175 F1: one path)"
 SAB_DOC_FIGURE="Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3987. lane rxtcomp2 2026-12-04."
 SAB_EXPECT=DETECTED

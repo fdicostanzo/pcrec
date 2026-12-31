@@ -4,6 +4,7 @@
 SAB_ID="S5477-split-some-misses-multiline"
 SAB_FILE="src/core/compound.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:declines"
 SAB_DESC='the split admission does not count a multiline line start as a start anchor'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5477."
 SAB_REACH_POP='tests/compound/run_compound_unit.sh|check_declines\.py|1'

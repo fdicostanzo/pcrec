@@ -25,6 +25,7 @@ copied number. Docs should cite this script's output, not a hand-typed count.
 
 ## Standing rules (kept from the Files notes)
 
+- A ROW RUNS NO MORE THAN ITS CATCH NEEDS: `SAB_GROUPS="compound:G2 resource:k7"` runs those check groups of the two sections that have them (names: each script's `GROUPS_ALL`), `SAB_HARNESS_TARGET` the named corpus files or dirs. A new row on `compound`, `resource` or `harness` states one; `MECH_FAILS_OUT=DIR` keeps each red arm's FAIL lines under their group header, which is where the names come from. An unknown group, or a selection that runs no check or case, fails.
 - `MECH_TIMES_OUT=FILE` appends `ID<TAB>SECONDS` per finished row ([CLOUD-SUITE] D: the cloud `mech` kind's shard weights, tests/ci/cloud_mech_shard.sh). Observation only.
 
 - THE RUNNER ARCHIVES HEAD PER ROW (`git archive HEAD` is re-read for EVERY sabotage): COMMIT BEFORE YOU START AND COMMIT NOTHING DURING THE RUN, or the matrix measures N trees.

@@ -7,6 +7,7 @@
 SAB_ID="S4937-altnf-fold-keeps-old-class-record"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="harness"
+SAB_HARNESS_TARGET="tests/altcls/altnf_rules.rxt"
 SAB_DESC='a folded position gets the record of another class'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4937."
 SAB_EXPECT=DETECTED

@@ -15,6 +15,7 @@
 SAB_ID="S422-prefilter-drop-unstamped"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="resource pfcollapse"
+SAB_GROUPS="resource:pfdrop"
 SAB_DESC="the VM emitter never writes <PREFIX>_VM_PREFILTER_WHY, so an artifact whose prefilter the size-cap ladder dropped is indistinguishable, stamp for stamp, from a caller's own -fno-prefilter but for RX_ENGINE_SEL"
 SAB_DOC_FIGURE="PREDICTED (lane pfdrop, 2026-09-30): resource [PF-DROP] WHY cell red; pfcollapse K41 -fno-prefilter-collapse control red. docs/spec/match_api.md §6.3's <PREFIX>_VM_PREFILTER_WHY (§6.3.5¶3) RE-POINTED 2026-10-13 (lane mechwit; same cause and witness as S421): solo run DETECTED, reach:ok(1/1), resource:2fail/40pass, pfcollapse:1fail/70pass."
 SAB_COUNT=1

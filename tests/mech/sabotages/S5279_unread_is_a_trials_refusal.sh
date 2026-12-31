@@ -5,6 +5,7 @@
 SAB_ID="S5279-unread-is-a-trials-refusal"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES="resource"
+SAB_GROUPS="resource:k7"
 SAB_DESC='a file that could not be read is a refusal of the attempt, not of the compile'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5279."
 SAB_REACH_POP='tests/core/alloc_check.c|"pcrec_compile, an analysis file in the unroll ladder"|1'

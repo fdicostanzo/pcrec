@@ -6,6 +6,7 @@
 SAB_ID="S2911-fill-hands-value-plus1"
 SAB_FILE="src/gen/memfn_sites.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:measures"
 SAB_DESC='the fill hands value_e6 + 1: a wrong handed value that the noise-only record did not see'
 SAB_DOC_FIGURE='MEASURED by lane s2afix planted and reverted (docs/dev/lanes/s2afix_report.md, the sabotage table); exact re-run: bash tests/mech/run_sabotage_matrix.sh S2911.'
 SAB_EXPECT=DETECTED

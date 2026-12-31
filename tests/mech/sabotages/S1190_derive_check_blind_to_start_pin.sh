@@ -7,6 +7,7 @@
 SAB_ID="S1190-derive-check-blind-to-start-pin"
 SAB_FILE="src/opt/derive.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:admitted"
 SAB_DESC='the derivation'\''s G5 walk never counts a ^/\A'
 SAB_DOC_FIGURE='OWED (lane ctxp2e): by hand 2026-10-20, test-compound red (fixtures split-f/split-np/split-q no longer admitted)'
 SAB_EXPECT='DETECTED'

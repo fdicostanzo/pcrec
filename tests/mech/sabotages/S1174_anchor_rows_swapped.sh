@@ -15,6 +15,7 @@
 SAB_ID="S1174-anchor-rows-swapped"
 SAB_FILE="src/parse/mod_assertions.c"
 SAB_SUITES="harness assertions"
+SAB_HARNESS_TARGET="tests/assertions"
 SAB_DESC='the assertions port builds \z as the \Z kind (A_EOL) instead of the SUBJECT_END row, so \z also holds before a final newline'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'

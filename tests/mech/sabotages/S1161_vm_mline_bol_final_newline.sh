@@ -9,6 +9,7 @@
 SAB_ID="S1161-vm-mline-bol-final-newline"
 SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="harness assertions"
+SAB_HARNESS_TARGET="tests/assertions"
 SAB_DESC='the VM'"'"'s (?m)^ test omits pos < n, so a VM-routed (?m)^ holds after a newline that ends the subject'
 SAB_DOC_FIGURE='MEASURED 2026-10-20 (lane ctxbuild validation, solo mech row on the Linux dev box): corpus:3fail/71278pass,asrt:0fail/57pass -- DETECTED'
 SAB_EXPECT='DETECTED'

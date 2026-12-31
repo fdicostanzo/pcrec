@@ -8,6 +8,7 @@
 SAB_ID="S1153-mline-bol-final-newline-cell"
 SAB_FILE="src/core/ctxfn.def"
 SAB_SUITES="assertions harness"
+SAB_HARNESS_TARGET="tests/assertions"
 SAB_DESC='the (?m)^ row'"'"'s (prev in, next absent) cell is 1, so (?m)^ matches after a newline that ends the subject'
 SAB_DOC_FIGURE='MEASURED 2026-10-20 (lane ctxbuild validation, solo mech row on the Linux dev box): asrt:1fail/56pass,corpus:39fail/71206pass -- DETECTED'
 SAB_EXPECT='DETECTED'
