@@ -442,3 +442,7 @@ Rounds r266 and r268 to r274 (2026-12-21; accepted 2026-12-21, manager). The rul
 - A comment that names the PLACE of a decision goes stale when the decision moves: a unit that moves an ask greps the old place's name ("build gate") as well as the old function's (r439 F3).
 
 2026-12-31, r442 finc-code (manager): **a check that greps for the writers of a field is planted with another operator (`|=`), with the value on the next line and with a sibling field of the same record, not only with another pointer name** (F2: six second writers left it green).
+
+2026-12-31, round r449 (featmix-code), accepted (manager): **every new runner that calls a compiler gets a stub that dies by signal on a few inputs, and its red must name the input** (two suites counted a crash as a refusal and stayed green).
+
+2026-12-31, round r449, accepted (manager): **a check that asks a false form of a claim asks one for each bound the claim can be wrong on alone** (three filters weakened on one side stayed green).

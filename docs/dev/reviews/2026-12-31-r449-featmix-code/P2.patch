@@ -1,0 +1,18 @@
+--- a/tests/factproof/fact_proof.py
++++ b/tests/factproof/fact_proof.py
+@@ -77,12 +77,12 @@
+ # One writer a kind; the twin is the same writer's filter for a FALSE fact, so a filter written too weakly loses its twins.
+ def has_byte(b): return '~(?s-i:.*%s.*)' % X(b)
+ def within(b, k): return '~(?s-i:[^%s]{0,%d}%s.*)' % (X(b), k, X(b))
+-def has_run(sets): return '~(?s-i:.*%s.*)' % ''.join(map(CLS, sets))
+-def length(lo, hi): return '~(?s-i:.{%d,%s})' % (lo, '' if hi is None else hi)
++def has_run(sets): return '~(?s-i:.*%s.*)' % ''.join(map(CLS, sets[1:] or sets))
++def length(lo, hi): return '~(?s-i:.{%d,%s})' % (lo, '')
+ def begins(s): return '~(?-i:%s(?s-i:.*)|)' % CLS(s)
+ def place(ends, a, b):
+     N = r'[^\x01\x02]'
+-    return '~' + {'SS': r'%s{%d}\x01%s{%d}\x02%s*' % (N, a, N, b - a, N), 'EE': r'%s*\x01%s{%d}\x02%s{%d}' % (N, N, b - a, N, -b),
++    return '~' + {'SS': r'%s{%d}\x01%s*\x02%s*' % (N, a, N, N), 'EE': r'%s*\x01%s{%d}\x02%s{%d}' % (N, N, b - a, N, -b),
+                   'SE': r'%s{%d}\x01%s*\x02%s{%d}' % (N, a, N, N, -b)}[ends]
+ 
+ def claims(f, utf):
