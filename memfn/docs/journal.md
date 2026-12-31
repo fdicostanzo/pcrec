@@ -5569,3 +5569,16 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - The kit agreed to cancel both -O3 vetoes and the Mac clang leg. The Mac gcc leg finishes as directional evidence.
   - ASK 1 (the cause, D233, reading only) goes to opus lane r68why. No new fact is built or timed before main rules; a narrower fact needs a new rule on new rows.
 - 2026-12-31 04:44 R-68 (a) Mac leg mac-gcc-O2 (veto, directional): CLEAR, rc 0, 60 min, answers red 0, census 0 failures, 32,760 programs with 0 bad. Dir /var/tmp/pcrec-claude/scratch/r68a/run-mac-gcc-O2-86e0f37e2/; it went to r68why as the arm64 contrast. The clang Mac leg is cancelled.
+- 2026-12-31 ~05:40 R-68 (a): x86-clang-O2 also FAIL B C D (answers red 0), so both compilers read DROP. Main ran the one-change checks on Linux (lane/r68why-linux 4e0419b2f):
+  - P1 REFUTED: volatile H unchanged, so the gcc fold is not the cause of the near/none loss.
+  - P2 HOLDS: walk position 1 on 009 gives 1.76 cy/B against W 18.1.
+  - P3 HOLDS: at 1 MB H's misses rise to 0.33/0.39.
+  - P4 HOLDS: at 4 KB W/H is 0.68-1.07.
+  - P5 HOLDS: with runs of 8 W's misses are 0 and W wins.
+  - So the freq loss needs independent draws. The DROP stands.
+  - Main looks at the whole site (the CHOICE of search, not its loop); R-70 may follow. No new fact before that.
+  - r68why now owes the corrected cause for (ii) from the x86 asm.
+- 2026-12-31 ~05:55 ASK 1 answered; r68why ended (cause.md final, d6d76dec2).
+  - (ii): gcc specialises the hop when the last class rejects ONE byte: a control dependence in place of the load chain (1 cy against ~10). Clang does not, and W wins there.
+  - The 026 near 1.00 against 0.76 is a HYPOTHESIS: a 64-byte line crossing at 2 of 4 placements; a no-timing check was sent to main.
+  - (i): freq needs i.i.d. draws (P2-P5 hold). Waiting on main's whole-site review (R-70 may follow).
