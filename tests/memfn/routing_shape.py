@@ -56,7 +56,9 @@ VHEAD = re.compile(r'^static inline __attribute__\(\(always_inline(?:, unused)?\
 VNAME = re.compile(r'_mf\d+_vs\d+$')
 ANY_HEAD = re.compile(r'^[A-Za-z_][^;{}]*\b(\w+)\s*\([^;]*\)\s*$')
 COND = re.compile(r'^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b')
-WALKDEF = re.compile(r'^\s*#\s*(define|undef)\s+[A-Z_][A-Z0-9_]*_MF[0-9]+_WV\b')
+# every `_MF<digits>_W<letter>` name, as walk_vector.md's place rule reads (review r425 RECHECK-2,
+# R-20 4: the R-67 prototype tested `_W[VLT]` only; its control is the `_WQ` row below)
+WALKDEF = re.compile(r'^\s*#\s*(define|undef)\s+[A-Z_][A-Z0-9_]*_MF[0-9]+_W[A-Za-z]\b')
 CALL = re.compile(r'^    return (\w+)\((.*)\);$')
 
 
@@ -269,6 +271,8 @@ CONTROLS += [
     ('the walk pair indented inside a body', WFN.replace('{\n', '{\n' + ''.join(
         '    ' + l + '\n' for l in WPAIR.splitlines())), True),
     ('the walk pair inside a selector body', HELPER + SELECTOR.replace('{\n', '{\n' + WPAIR), True),
+    # RECHECK-2's unknown-letter control: a `_W<letter>` name no writer emits today is still red
+    ('an unknown-letter walk pair inside a body', WFN.replace('{\n', '{\n' + WPAIR.replace('_WV', '_WQ')), True),
 ]
 
 VCONTROLS = [
