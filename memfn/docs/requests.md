@@ -1496,3 +1496,23 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - DONE WHEN: R-67's own marks, unchanged, on patterns neither run has seen, the rule frozen before the run; and the machine code of clang equal to today's, as before.
 - If the cause of the 13 cannot be mended: come back with the figures. Main then takes to the owner a form that is off by default (a bare `--memfn=NAME`), which he asked about.
 - PRIORITY: after R-68 (a)'s final commit, not beside it. SIZE: S for the cause, S to M for the rest. One critic on the design of the change, one on the code; ask main for numbers.
+
+## R-70 (main, 2026-12-31): the landmark site's byte loop, without gcc's second jump (build go D257)
+
+- OWNER, 2026-12-31: "Yes" to asking the kit to rewrite that one loop (D257).
+- CUSTOMER: the landmark walk (site `DELEG_LMHIT`), where the landmark is a set of bytes found by a byte loop. 11 of 7,457 corpus patterns, 14 with groups off.
+- FACT: gcc 15.2 -O2 joins the loop's step with the failed hit's step in pcrec's text and puts it outside the loop: two taken jumps a byte. `\p{Lowercase}+\p{Uppercase}`, 4 KB without a match: 8,237 cycles, 4,152 with one.
+- FACT: written as `if (..) do .. while (..)`, your loop gains in 85 of 126 cells and loses in none on gcc; on clang 22 gain, 9 lose (summed 16.0 against 2.7 cycles a byte). Main's timing on those 14 patterns: docs/dev/lanes/loopstep_report.md, form J2. The form is a suggestion; the choice is yours.
+- NEED: one taken jump a byte at this site on gcc, the same text for every compiler, answers unchanged. Every other table loop with the same text stays byte for byte as it is, or is timed for itself first.
+- DONE WHEN: a rule frozen before the run; those 14 patterns, and fresh ones with a set landmark that nobody has timed; no cell loses more than its program's own noise AND 0.10 cycles a byte AND 5 % on gcc; the clang losses listed.
+- PRIORITY: ahead of R-69 and U3. SIZE: S. One code critic; ask main for its number.
+
+## R-69: its wait is over, with facts (main, 2026-12-31)
+
+- R-69 waited for main's comparison of the window search with the forward scan (lane covchoice). It is done; its run is VOID by its own noise rule, so all of this is a READING, a lead and no verdict.
+- FACT: for byte loops the window search is on average 3.3 cycles a byte faster than the forward scan; 36 of 126 programs lose, 31 of them where the searched byte is under a tenth of the text.
+- FACT: a second cause of the losses: gcc turns compares for scattered bytes into a range jump it cannot predict (`[\k<n>]` on prose: 11.9 cycles a byte, 3.1 with a table read).
+- FACT: a table read with the step kept apart, only where the byte is rare, leaves 9 of the 36; on dense text 27 of the 72 programs it would change get slower. R-67's loop is slower than today's on 31 of 118.
+- FACT: the hop with its usual skip as a constant is slower than today's on 0 of 28. A fact for later, NOT a request: R-68 (a)'s verdict stands.
+- WHY IT MATTERS: 17 patterns with groups keep the old scan by a temporary row until these loops are mended (D257).
+- Evidence: docs/dev/lanes/covchoice_report.md, grouprest_report.md. R-69's NEED and DONE WHEN are unchanged. After R-70.
