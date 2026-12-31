@@ -1,0 +1,58 @@
+artifacts with a WL site 191 (skipped by the maker 0) | sites by compares {1: 6, 2: 65, 3: 20, 4: 20, 5: 12, 6: 20, 7: 19, 8: 3, 10: 4, 11: 1, 12: 9, 13: 1, 15: 1, 16: 2, 17: 2, 19: 2, 20: 2, 22: 1, 24: 1}
+B added a artifact: median 1598 worst 1643 bytes; median 11.1 % worst 13.1 % of R
+  B one-site artifacts at n=1: 6, added median 1598 worst 1598
+  B one-site artifacts at n=2: 65, added median 1598 worst 1643
+  B one-site artifacts at n=3: 20, added median 1598 worst 1598
+  B one-site artifacts at n=4: 20, added median 1598 worst 1625
+  B one-site artifacts at n=5: 12, added median 1108 worst 1112
+  B one-site artifacts at n=6: 20, added median 466 worst 468
+  B one-site artifacts at n=7: 19, added median 493 worst 497
+  B one-site artifacts at n=8: 3, added median 526 worst 528
+  B one-site artifacts at n=10: 4, added median 0 worst 0
+  B one-site artifacts at n=11: 1, added median 0 worst 0
+  B one-site artifacts at n=12: 9, added median 0 worst 0
+  B one-site artifacts at n=13: 1, added median 0 worst 0
+  B one-site artifacts at n=15: 1, added median 0 worst 0
+  B one-site artifacts at n=16: 2, added median 0 worst 0
+  B one-site artifacts at n=17: 2, added median 0 worst 0
+  B one-site artifacts at n=19: 2, added median 0 worst 0
+  B one-site artifacts at n=20: 2, added median 0 worst 0
+  B one-site artifacts at n=22: 1, added median 0 worst 0
+  B one-site artifacts at n=24: 1, added median 0 worst 0
+F added a artifact: median 0 worst 1428 bytes; median 0.0 % worst 11.3 % of R
+  F one-site artifacts at n=1: 6, added median 0 worst 0
+  F one-site artifacts at n=2: 65, added median 0 worst 0
+  F one-site artifacts at n=3: 20, added median 0 worst 0
+  F one-site artifacts at n=4: 20, added median 1401 worst 1428
+  F one-site artifacts at n=5: 12, added median 911 worst 915
+  F one-site artifacts at n=6: 20, added median 0 worst 0
+  F one-site artifacts at n=7: 19, added median 0 worst 0
+  F one-site artifacts at n=8: 3, added median 0 worst 0
+  F one-site artifacts at n=10: 4, added median 0 worst 0
+  F one-site artifacts at n=11: 1, added median 0 worst 0
+  F one-site artifacts at n=12: 9, added median 0 worst 0
+  F one-site artifacts at n=13: 1, added median 0 worst 0
+  F one-site artifacts at n=15: 1, added median 0 worst 0
+  F one-site artifacts at n=16: 2, added median 0 worst 0
+  F one-site artifacts at n=17: 2, added median 0 worst 0
+  F one-site artifacts at n=19: 2, added median 0 worst 0
+  F one-site artifacts at n=20: 2, added median 0 worst 0
+  F one-site artifacts at n=22: 1, added median 0 worst 0
+  F one-site artifacts at n=24: 1, added median 0 worst 0
+largest R 19905 bytes (code 19905), B adds 1625 (code 809): [+.0-9]{32}
+largest R 18876 bytes (code 18876), B adds 1625 (code 809): [+.0-9]{25}
+largest R 17368 bytes (code 17368), B adds 1625 (code 809): [+.0-9]{17}
+B code bytes added: median 782 worst 827
+clean_arm {'yes': 86}
+clean_gcc {'yes': 86}
+clean_x86 {'yes': 86}
+tokB_arm {'eq': 86}
+tokB_gcc {'eq': 54, 'diff': 32}
+tokB_x86 {'eq': 86}
+tokF_arm {'eq': 86}
+tokF_gcc {'eq': 54, 'diff': 32}
+tokF_x86 {'eq': 86}
+tokens B vs R gcc {('other', 'eq'): 54, ('mover(4-5)', 'diff'): 32}
+tokens B vs R arm {('other', 'eq'): 54, ('mover(4-5)', 'eq'): 32}
+tokens B vs R x86 {('other', 'eq'): 54, ('mover(4-5)', 'eq'): 32}
+sample compiled 86

@@ -1,0 +1,14 @@
+census strings 330697 pattern-like 24425 search texts 7960
+census strings 330697 search texts 7960 | candidates a 2830 one D-hors site 1048 | candidates b 6000 B-walk 2..6 3405
+('a', 0) 16
+('a', 1) 16
+('a', 2) 16
+('a', 3) 16
+('a', 4) 16
+('a', 5) 16
+('a', 6) 16
+('b', 2) 24
+('b', 3) 36
+('b', 4) 36
+('b', 5) 36
+('b', 6) 16

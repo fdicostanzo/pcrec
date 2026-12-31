@@ -1,0 +1,15 @@
+IDENTICAL census/census.txt (f21573834182b600)
+IDENTICAL census/moved.tsv (8f5334e030b25a94)
+IDENTICAL census/sites.tsv (2ce0bfe5d8e8429e)
+IDENTICAL replay3.tsv (e7cb413dd14dbf7e)
+IDENTICAL replay3_out.txt (e9ab53d125857e80)
+IDENTICAL PATS.tsv (f2e420224b1be1bf)
+rows sha256 (no header) rev3 7b4178bb69accbc48e09ffd7aba5780e4734bdfd5787b1b7b054f4dddc7e6738
+rows sha256 (no header) fefe435e8 7b4178bb69accbc48e09ffd7aba5780e4734bdfd5787b1b7b054f4dddc7e6738
+whole file sha256 rev3 a4c30fca19c9be406ead27bdff659b9b62d57f7319825d0b007d3d6b82c33cb2
+whole file sha256 fefe435e8 run c31ba2f1ddfb74d1111089a4ebbac5172a74acf2480782738363ae88b1101056
+--- diff of the two population files:
+1c1
+< # r68time_rule.md rev 3 (limit (a)) population, FROZEN with the rule; gen_pop3.py (r68rev3) at R-67 U1 7bc3ad695; cens
+---
+> # r68time_rule.md rev 3 (limit (a)) population, FROZEN with the rule; gen_pop3.py (r68rev3) at R-67 U1 7bc3ad695; cens

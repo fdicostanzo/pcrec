@@ -1,0 +1,15 @@
+r68rev3 baseline (COORD-R2): R-67 as amended AND BUILT, lane/memfn-r67 at 7bc3ad695 (r67u1's WIP commit "R-67 U1 loop
+slot (WT/WL writers, bit test, walk-loop row and deny) ..."; not yet pushed at the time; origin/lane/memfn-r67 was
+47fad13cc, design only). Built on the Mac, 2026-12-30 14:21, under the Mac suite lock:
+
+  git -C /Users/claude/pcrec worktree add --detach $PCREC_TMPDIR/scratch/r68rev3/base 7bc3ad695
+  (cd $PCREC_TMPDIR/scratch/r68rev3/base && nice make -j8 CC=gcc-16 build/pcrec)
+
+(scripts/borrowtree refused on the Mac: /var/tmp is a link to /private/var/tmp and it accepts neither spelling of the
+temp root; the detached worktree was removed with `git worktree remove` at the lane's end.)
+Every script here takes that build/pcrec as PCREC and the lane's worktree as TREE (texts, tests/**/*.rxt, docs):
+
+  python3 -I -B ../r68rev2_evidence/make_pats.py PCREC TREE PATS.tsv               6,522 patterns, 2 s
+  python3 -I -B census3.py PCREC TREE PATS.tsv OUT  (R68_THREADS=8)                 33 s  -> census/
+  python3 -I -B replay3.py PCREC TREE ../r68rev2_evidence/val_pats.txt replay3.tsv   9 s  -> replay3_out.txt
+  python3 -u -I -B gen_pop3.py PCREC TREE OUT        (R68_THREADS=8)                 5 min -> r68a_pop.tsv, gen_pop3_out.txt
