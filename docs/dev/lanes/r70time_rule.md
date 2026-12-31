@@ -83,8 +83,8 @@ matches in any arm fail it, whatever the times.
 
 ## The job (its shape only; not built by this lane)
 - **One queue job per leg**: `3xx-kit-r70time-gcc` and `3xx-kit-r70time-clang` on the Linux dev box, each with a fixed
-  `--not-before 2026-12-31T19:00` (R-1's slot: 19:00 ending before 20:00; else after 2027-01-01T01:00, the second job's
-  not-before being its own fixed line in the queue), quiet-gated, one leg per job, each into its own dir.
+  `--not-before 2026-12-31T19:00` (R-1's slot: 19:00, ending before 20:00; if the slot is missed, both re-queued with
+  `--not-before 2027-01-01T01:00`), quiet-gated, one leg per job, gcc first, each into its own dir.
 - **A reader** (`r70time_ana.py LEGDIR..`) reads both leg dirs and prints, per leg, the listing and `VERDICT r70 <leg>
   HOLDS | FAILS <n> | VOID <text> | STOP <why>`, then ONE closing line `VERDICT r70 gcc HOLDS|FAILS|VOID|STOP`.
 - **Its selftests are built with the REAL writer** (the r429 JOB-1 lesson: a reader whose selftests wrote `same` into every
@@ -92,9 +92,10 @@ matches in any arm fail it, whatever the times.
   row, two texts, a stub timer) into SEPARATE per-leg dirs, with per-leg manifest lines, and expects HOLDS; then plants one
   gcc loss, one VOID null and one answer difference, and expects FAILS, VOID and STOP. Fields compared across legs are the
   shared ones only (rule sha, population sha, text shas, the three arms' text shas), never a per-leg line.
-- Estimate (a figure, not a promise): 78 rows x 3 arms x 10 texts x 16 placements a leg, about 40 minutes a leg at
-  loopstep's per-cell rate; the job's `--dry-run` prints its own.
-
+- Leg minutes (R-1; an ESTIMATE, not a promise): loopstep's first job (`loopstep-timing`, 07:51 to 08:01, about 230
+  units, both compilers, the same driver, texts and 16 placements) took 10 minutes, so a leg of 78 rows is about 5
+  minutes and both legs, with the census and answers before them, fit 19:00 to 20:00 with room for the one VOID re-run.
+  The job's `--dry-run` prints its own figure; if it says over 25 minutes a leg, the clang leg moves after 01:00.
 ## Open for the kit's freeze
 1. Whether the fresh 64 are re-generated against the frozen build (same seed) or kept as pinned here.
 2. Whether the VM hat seek (R-3: CANDIDATE, untimed) gets a stratum here; this draft says no.
