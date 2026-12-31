@@ -65,5 +65,7 @@ which match is reported first, so libpcre2 stays the judge of that. No decision 
 
 ## STATE AT HANDOFF
 
-Rulings file: last entry applied R-1. Done: the paper, the evidence, the CLAUDE.md entry. Checks: test-doc-lint and test-claudemd-size, results in the handback. No job queued, no cloud run. Owed: none.
+Rulings file: last entry applied R-1. Done: the paper, the evidence, the CLAUDE.md entry. Checks green: test-doc-lint, test-claudemd-size, test-spec-history, test-plan-lint. No job queued, no cloud run.
+OWED: none
+
 Scratch: `scratch/interuse/` holds seven copies of the compiler (10 MB each), the sweep outputs and small test programs; nothing there is needed again.
