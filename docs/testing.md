@@ -152,6 +152,7 @@ it plugs directly into `make test` / CI.
 | — | — | Per-block `.rxt` directives: `flags i` (caseless) and, since MOD-0.3c, `features <list>` (comma-separated module names passed as `--features`; the spec is validated once per distinct list so a typo is a loud harness failure, never a perr match) |
 | `RXTROUTE`  | unset (`default`)          | ([DD-14.FB]) The INITIAL `frames-buffer=` route for every block in the run, overridden per block by a directive. `RXTROUTE=null` is the useful one: spec §10.3 defines a NULL descriptor to BE the un-suffixed call, so re-running any corpus under it must reproduce that corpus's result cell for cell — the NULL-equivalence control as a corpus-wide axis rather than a handful of hand-written cells. A numeric value is accepted for symmetry but is a blunt instrument (a capacity that suits one block starves another). **It is MANUAL-ONLY, exactly like `RXTFLAGS`**: nothing in `make test` or in any section target sets it, so every automated run uses the default route and this axis is exercised only when a person asks for it by hand |
 | `RXTFLAGS`  | unset (empty)              | ([DD-14 wave G]) EXTRA `pcrec` flags appended (last, so a directive-supplied flag on the same axis wins) to every compile in the run, for sweeping one corpus over a COMPILER AXIS the `.rxt` format has no directive for (e.g. `-fno-splice-calls`). Empty by default, so a plain run is byte-for-byte unchanged; manual-only like `RXTROUTE` — was previously documented only in `tests/harness/run.sh`'s own header comment (`run.sh:13-22`), not here — gap closed by [SPEC-1.6] |
+| `RXTVM`     | unset (0)                  | (K289) `1`: every block whose search the DFA runs is run a second time with `--engine=vm`, same cases, same answers (below, "The VM re-run"). `make test-corpus` and the sabotage matrix's `harness` arm set it |
 | `PROCS`     | unset (1)                  | Run N `.rxt` **files** concurrently (each in its own re-invocation with its own temp dir). Summary format and counts are identical to a serial run; the parent hard-fails if any worker vanishes without printing a summary, so a lost worker can never read as a pass. Measured on the project box: full corpus 4m25s serial → 55s at `PROCS=6`. Prefer `TMPDIR=/var/tmp` at higher `PROCS` (`/tmp` is a quota'd tmpfs there) |
 
 Example: testing a debug build with a different compiler and keeping
@@ -209,6 +210,26 @@ once in `scripts/tmpdir.sh`.
 - A copy of the source for one test: `scripts/borrowtree` (D230), which removes it when the test
   ends; its test, `scripts/tests/borrowtree.test`, is in `make test-remover` too.
 - Claude Code's own task/output files (`/tmp/claude-<uid>`) are not ours.
+
+### The VM re-run (`RXTVM=1`, K289, 2026-12-31)
+
+A block runs on the engine the compiler picks, so a default that moves patterns to the DFA takes the VM's
+tests away without a red. With `RXTVM=1`, `tests/harness/run.sh` reads two words of each block's own artifact
+(`<PREFIX>_ENGINE`, `<PREFIX>_VM_SEARCH`) and, unless both say `vm`, compiles the block again with
+`--engine=vm`, for the same cases and expectations. No list
+of patterns is kept: the next default that moves is covered the day it lands.
+
+- Its failures count in `cases failed` and say `[--engine=vm re-run]`; its passes are counted apart, in
+  `vm re-run: blocks=N refused=N on-vm=N give-ups=N cases passed=N`, so `cases passed` keeps its meaning.
+- A refusal or a give-up passes only if `tests/axes/run_axes.sh` documents it for `--engine=vm` (read by
+  `tests/axes/engine_vm_named.sh`; one table, two readers).
+- The population is checked by `tests/size/run_size_log.sh`: the size log's blocks = re-run + refused + on
+  the VM already.
+- `tests/harness/vm_rerun_check.sh` (`make test-rxtsource`) shows that it can fail: S6060 to S6066.
+- `make test-axes`' `--engine=vm` arm asks the same of a whole run against a whole run; it is not in `make test`.
+- Off in the sanitizer runs and in `make test-axes` (the baseline of a sweep has one engine per block).
+
+COST_LINE
 
 ## The `.rxt` test format and driver protocol
 

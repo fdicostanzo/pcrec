@@ -11,6 +11,7 @@ recorded transcript.
 
 ## Files
 
+- **engine_vm_named.sh** — (K289) the refusals and give-ups run_axes.sh documents for `--engine=vm`, for tests/harness/run.sh's VM re-run.
 - **run_axes.sh** — the orchestrator (`make test-axes`).
 - **run_arm_floors.sh** — `emit_sweep.py --arms start` over the corpus, one binary: the per-arm DIFFER floors (last step of `make test-axes` and cloud axes shard 1).
 - **utfcheck_arm.py** — [UTF-VALID] `-futf-check`'s OWN ARM (`docs/spec/tuning.md` §2.36). Places every §1.5 case-line kind (m n ms ns mc mg gu, `under`-wrapped, `@file:` subjects, `pattern-esc`) by the format's own quoting; an unplaceable line is a LOUD `UNPLACEABLE file:line` failure, never assumed inert.

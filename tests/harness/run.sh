@@ -38,10 +38,11 @@
 #              deny family already has five members and each of them is a
 #              corpus-wide axis somebody will want to sweep. It is appended
 #              LAST so a directive-supplied flag on the same axis wins.
-#   RXTVM=1    (K289) THE VM RE-RUN: every block whose default artifact says
-#              `RX_ENGINE "dfa"` is compiled a second time with `--engine=vm`
-#              and answers the same cases, so a default that moves patterns
-#              to the DFA leaves the VM tested on them. Which blocks is read
+#   RXTVM=1    (K289) THE VM RE-RUN: every block whose search the VM does not
+#              run (the artifact says `RX_ENGINE "dfa"` or `RX_VM_SEARCH
+#              "dfa"`) is compiled a second time with `--engine=vm` and
+#              answers the same cases, so a default that moves patterns to
+#              the DFA leaves the VM tested on them. Which blocks is read
 #              from the artifact, never listed. Its failures join `cases
 #              failed` and say `[--engine=vm re-run]`; its passes are counted
 #              apart, so `cases passed` keeps its meaning. A refusal or a
@@ -559,7 +560,7 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
     total_under_skips=0
     total_oracle_skips=0
     total_fragments=0
-    vm_blocks=0 vm_refused=0 vm_giveups=0 vm_pass=0
+    vm_blocks=0 vm_refused=0 vm_already=0 vm_giveups=0 vm_pass=0
     summaries=0
     fail_files=()
 
@@ -603,9 +604,10 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
         fi
         if [ "$RXTVM" = 1 ]; then
             vm_line="$(grep -m1 '^vm re-run: ' "$pardir/$idx.out")"
-            if [[ "$vm_line" =~ ^vm\ re-run:\ blocks=([0-9]+)\ refused=([0-9]+)\ give-ups=([0-9]+)\ cases\ passed=([0-9]+)$ ]]; then
+            if [[ "$vm_line" =~ ^vm\ re-run:\ blocks=([0-9]+)\ refused=([0-9]+)\ on-vm=([0-9]+)\ give-ups=([0-9]+)\ cases\ passed=([0-9]+)$ ]]; then
                 vm_blocks=$((vm_blocks + BASH_REMATCH[1])) vm_refused=$((vm_refused + BASH_REMATCH[2]))
-                vm_giveups=$((vm_giveups + BASH_REMATCH[3])) vm_pass=$((vm_pass + BASH_REMATCH[4]))
+                vm_already=$((vm_already + BASH_REMATCH[3])) vm_giveups=$((vm_giveups + BASH_REMATCH[4]))
+                vm_pass=$((vm_pass + BASH_REMATCH[5]))
             else
                 echo "$f: HARNESS FAILURE: worker printed no 'vm re-run:' line — counting as failed" >&2
                 total_fail=$((total_fail + 1))
@@ -643,7 +645,7 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
     # than the count this parent already has.
     echo "entry files: ${#files[@]}"
     echo "fragments spliced: $total_fragments"
-    [ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks refused=$vm_refused give-ups=$vm_giveups cases passed=$vm_pass"
+    [ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks refused=$vm_refused on-vm=$vm_already give-ups=$vm_giveups cases passed=$vm_pass"
     echo "parallel: $summaries of ${#files[@]} file workers reported (PROCS=$PROCS)"
 
     if [ "$summaries" -ne "${#files[@]}" ]; then
@@ -678,6 +680,7 @@ total_sizelog=0         # [ART-SIZE.1b] SIZELOG rows actually written — read
 # (K289) the VM re-run (RXTVM=1, `vm_rerun`)
 vm_blocks=0             # blocks it ran
 vm_refused=0            # blocks --engine=vm refuses, by a documented text
+vm_already=0            # blocks whose own search runs the VM: not run again
 vm_giveups=0            # cases the forced VM gives up on, each one documented
 vm_pass=0               # checks passed
 vm_tag=""               # non-empty exactly while vm_rerun runs cases
@@ -1445,16 +1448,20 @@ run_case_loop() {
 # (K289) vm_rerun GEN_C PREFIX — the VM re-run of the current block (RXTVM,
 # header). GEN_C is the default artifact; reads flush_block's own state
 # (pflags, PSRC, cur_*, case_*, bdir) as run_case_loop does.
+vm_search_words() {   # UPPERCASE_PREFIX GEN_C -> `ENGINE [VM_SEARCH]` (match_api.md §6.3.5¶9)
+    sed -n "s/^#define $1_ENGINE \"\(.*\)\"\$/\1/p; s/^#define $1_VM_SEARCH *\"\(.*\)\"\$/ \1/p" "$2" | tr -d '\n'
+}
 vm_rerun() {
     [ "$RXTVM" = 1 ] || return 0
     local upx; upx="$(printf '%s' "$2" | LC_ALL=C tr '[:lower:]' '[:upper:]')"
-    local eng; eng="$(sed -n "s/^#define ${upx}_ENGINE \"\(.*\)\"\$/\1/p" "$1")"
-    [ "$eng" = "vm" ] && return 0
-    local vm_tag="[--engine=vm re-run] "
-    if [ "$eng" != "dfa" ]; then
-        record_fail "$cur_file" "$cur_pattern_line" "HARNESS FAILURE: the artifact's engine word is '$eng', neither dfa nor vm"
-        return 0
-    fi
+    local vm_tag="[--engine=vm re-run] " eng
+    eng="$(vm_search_words "$upx" "$1")"
+    case "$eng" in
+        ("vm vm")       vm_already=$((vm_already + 1)); return 0 ;;
+        ("dfa"|"vm dfa") ;;
+        (*) record_fail "$cur_file" "$cur_pattern_line" "HARNESS FAILURE: the artifact's engine and VM search words read '$eng'"
+            return 0 ;;
+    esac
     local vdir="$bdir/vm" err rc ln
     mkdir -p "$vdir"
     local vflags=("${pflags[@]+"${pflags[@]}"}" --engine=vm)
@@ -1473,9 +1480,9 @@ vm_rerun() {
         record_fail "$cur_file" "$cur_pattern_line" "pcrec exit $rc, not a documented refusal, for pattern '$cur_pattern': $err"
         return 0
     fi
-    eng="$(sed -n 's/^#define RX_ENGINE "\(.*\)"$/\1/p' "$vdir/gen.c")"
-    if [ "$eng" != "vm" ]; then
-        record_fail "$cur_file" "$cur_pattern_line" "HARNESS FAILURE: the artifact's engine word is '$eng', not vm, for pattern '$cur_pattern'"
+    eng="$(vm_search_words RX "$vdir/gen.c")"
+    if [ "$eng" != "vm vm" ]; then
+        record_fail "$cur_file" "$cur_pattern_line" "HARNESS FAILURE: the artifact's engine and VM search words read '$eng', not 'vm vm', for pattern '$cur_pattern'"
         return 0
     fi
     local var_def=""
@@ -3833,7 +3840,7 @@ echo "oracle declarations skipped: $total_oracle_skips"
 # itself is wrong).
 echo "entry files: $rxt_entry_count"
 echo "fragments spliced: $rxt_fragment_count"
-[ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks refused=$vm_refused give-ups=$vm_giveups cases passed=$vm_pass"
+[ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks refused=$vm_refused on-vm=$vm_already give-ups=$vm_giveups cases passed=$vm_pass"
 
 if [ $((total_pass + total_fail)) -eq 0 ]; then
     echo "run.sh: NO CASES RUN — corpus missing or fully unparseable" >&2

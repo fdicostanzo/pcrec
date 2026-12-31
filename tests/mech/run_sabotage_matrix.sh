@@ -457,6 +457,11 @@
 #     dead-group DFA witnesses and a corpus slice on both routes. Its own arm
 #     because a caps write on a no-match moves no RETURN value, and the
 #     harness's driver never reads caps after a 0. Registered before S439.
+#   vmrerun — added 2026-12-31 (K289, lane vmtwin); runs
+#     tests/harness/vm_rerun_check.sh from the SABOTAGED tree: the harness's
+#     second run of a DFA block on the VM (RXTVM=1) happens and can fail. Its
+#     own arm because `harness` reads answers, and a re-run that is skipped
+#     moves none. Rows: S6060-S6066. Verdict: its `checks passed:`/`failed:`.
 #   dfastamps — added 2026-10-10 ([OPT-REVEND] L2, lane revbuild); runs
 #     tests/codegen/run_dfa_stamps.sh: every DFA-scan stamp held to the
 #     emitted text it names (the scan, the prefilter, since L2.1 the start
@@ -3676,6 +3681,14 @@ run_one() {
                 p="$(grep -m1 '^cases passed:' "$work/cli.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^cases failed:' "$work/cli.log" | grep -oE '[0-9]+')"
                 score_arm "$work/cli.log" "$f" "cli:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            vmrerun)
+                # (K289) tests/harness/vm_rerun_check.sh.
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/harness/vm_rerun_check.sh" \
+                    > "$work/vmrerun.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/vmrerun.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/vmrerun.log" | grep -oE '[0-9]+')"
+                score_arm "$work/vmrerun.log" "$f" "vmrerun:${f:-ERR}fail/${p:-?}pass"
                 ;;
             rxtsource)
                 # [DD-13b.W1.1] tests/rxtsource/run_rxtsource_tests.sh —

@@ -713,6 +713,7 @@ test-parse: all
 test-rxtsource: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-rxtsource.ran"; fi
 	bash tests/rxtsource/run_rxtsource_tests.sh
+	bash tests/harness/vm_rerun_check.sh
 
 # [DD-13b.W1.3] the COMPOSITION IDENTITY PROOF: a composed artifact answers
 # what the hand-written flat one does, and both answer what python `re` does.

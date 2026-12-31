@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """vmtwin: the corpus blocks a default move took off the VM. Every block of the corpus (run.sh --dump, the runner's own
-parse) compiled by an OLD and a NEW compiler with the block's own directives; the engine is each artifact's stamp.
+parse) compiled by an OLD and a NEW compiler with the block's own directives; the word is the engine that runs the search (RX_ENGINE, RX_VM_SEARCH).
   python3 -I movers.py TREE OLD_PCREC NEW_PCREC [JOBS] > movers.tsv      file:line, old engine, new engine, pattern"""
 import glob, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -32,8 +32,10 @@ def engine(exe, c, d):
     r = subprocess.run(a + ['--pattern', unesc(pat)], capture_output=True)
     if r.returncode:
         return 'refused'
-    m = re.search(r'^#define RX_ENGINE "(.*)"$', open(out, encoding='latin-1').read(), re.M)
-    return m[1] if m else '?'
+    s = open(out, encoding='latin-1').read()
+    m = re.search(r'^#define RX_ENGINE "(.*)"$', s, re.M)
+    v = re.search(r'^#define RX_VM_SEARCH +"(.*)"$', s, re.M)
+    return 'dfa' if m[1] == 'dfa' or v and v[1] == 'dfa' else 'vm'
 
 
 def one(c):
