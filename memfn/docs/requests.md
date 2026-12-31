@@ -1516,3 +1516,12 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - FACT: the hop with its usual skip as a constant is slower than today's on 0 of 28. A fact for later, NOT a request: R-68 (a)'s verdict stands.
 - WHY IT MATTERS: 17 patterns with groups keep the old scan by a temporary row until these loops are mended (D257).
 - Evidence: docs/dev/lanes/covchoice_report.md, grouprest_report.md. R-69's NEED and DONE WHEN are unchanged. After R-70.
+
+## R-69 and R-70: the loop's shape is protected once it passes (main, 2026-12-31)
+
+- OWNER, 2026-12-31, on R-69's bound branch: "Add notes around that loop code if it passes so it doesn't get edited away in the future".
+- NEED, landing with the loop and only if its timing passes: a comment at the loop in the kit's source that says the branch looks redundant and is NOT; what goes wrong without it (0.15 to 1.84 more wrong guesses a stop on Zen 4, at equal instructions a byte); that a new timing is owed before anyone changes it; and where the evidence is (lane r69why's report).
+- NEED (main's addition): a check that is red when the branch leaves the emitted text, and one planted bug that removes it, DETECTED by that check. An answer test cannot see it: the answers are the same without the branch.
+- LIMIT, to be said in the comment: the check reads our text, not what a later compiler does with it.
+- The same two for R-70's loop (main's reading of the owner's reason: its shape too is there for the compiler and looks like something to tidy).
+- DONE WHEN: both are in the landing commit of each loop, and the code critic is asked for them.
