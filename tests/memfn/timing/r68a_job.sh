@@ -77,10 +77,10 @@ E=docs/dev/lanes/r68rev3_evidence
 MODE= LEG= DRY= DIRS= NB=${R68A_NOT_BEFORE:-}
 while [ $# -gt 0 ]; do case $1 in
   --leg) LEG=${2:?--leg NAME}; shift 2 ;; --not-before) NB=${2:?--not-before YYYY-MM-DDTHH:MM}; shift 2 ;;
-  --selftest-notbefore|--selftest-drops|--selftest-leg|--selftest-manifest) MODE=$1; shift ;;
+  --selftest-notbefore|--selftest-drops|--selftest-leg|--selftest-manifest|--selftest-selfline) MODE=$1; shift ;;
   --drops-x86|--drops-mac) MODE=$1; BDOUT=${2:?$1 OUT.tsv}; shift 2 ;;
   --drops-union) MODE=$1; UX=${2:?--drops-union X86.tsv MAC.tsv OUT.tsv}; UM=${3:?}; BDOUT=${4:?}; shift 4 ;; --dry-run) DRY=1; shift ;; --read) MODE=read; shift; for a in "$@"; do [ "$a" = --dry-run ] && DRY=1 || DIRS="$DIRS $a"; done; break ;;
-  --ready|--smoke) MODE=$1; shift ;; *) echo "usage: $0 --leg NAME --not-before ISO [--dry-run] | --dry-run --not-before ISO | --read DIR... | --drops-x86 OUT.tsv | --drops-mac OUT.tsv | --drops-union X86 MAC OUT | --ready | --smoke | --selftest-notbefore | --selftest-drops" >&2; exit 2 ;; esac; done
+  --ready|--smoke) MODE=$1; shift ;; *) echo "usage: $0 --leg NAME --not-before ISO [--dry-run] | --dry-run --not-before ISO | --read DIR... | --drops-x86 OUT.tsv | --drops-mac OUT.tsv | --drops-union X86 MAC OUT | --ready | --smoke | --selftest-notbefore | --selftest-drops | --selftest-leg | --selftest-manifest | --selftest-selfline" >&2; exit 2 ;; esac; done
 if [ "$MODE" = --selftest-notbefore ]; then # R-6: the not-before is the value given, at any time of day, and required
   me=${BASH_SOURCE[0]}; ok=1; past=2000-01-01T01:00
   chk() { if [ "$1" = "$2" ]; then echo "selftest ok  $3"; else echo "selftest BAD $3: got [$1] want [$2]"; ok=0; fi; }
@@ -264,6 +264,7 @@ dry_checks() {
   R68A_REPO=$M bash "${BASH_SOURCE[0]}" --selftest-drops > "$dd/drops.selftest" 2>&1 || { cat "$dd/drops.selftest" >&2; return 1; }
   R68A_REPO=$M bash "${BASH_SOURCE[0]}" --selftest-leg > "$dd/leg.selftest" 2>&1 || { cat "$dd/leg.selftest" >&2; return 1; }
   R68A_REPO=$M bash "${BASH_SOURCE[0]}" --selftest-manifest > "$dd/manifest.selftest" 2>&1 || { cat "$dd/manifest.selftest" >&2; return 1; }
+  bash "${BASH_SOURCE[0]}" --selftest-selfline > "$dd/selfline.selftest" 2>&1 || { cat "$dd/selfline.selftest" >&2; return 1; }
   echo "checks: commits, tools, rule FROZEN + sha256, population file + rows sha256, moved.tsv, the skip-floor row at U_SHA; $(tail -1 "$dd/r68a_census.py.selftest"); $(tail -1 "$dd/r68a_ana.py.selftest"); $(tail -1 "$dd/notbefore.selftest"); $(tail -1 "$dd/drops.selftest"); $(tail -1 "$dd/leg.selftest"); $(tail -1 "$dd/manifest.selftest")"
   bash -n "${BASH_SOURCE[0]}"; }
 dry_prepare() { # the cached dry dir: one build of U and of its trace, the sample's bundle (the first row of each stratum)
@@ -396,6 +397,28 @@ case "$MODE" in
     tst $([ -s "$H4/verdict.out" ] && [ -s "$H4/legverdict.txt" ] && [ -s "$D/verdict.out" ] && ! grep -q FINDING "$H4/verdict.out" "$H4/legverdict.txt" "$D/verdict.out"; echo $?) "at 1.04 (and with no plant) no FINDING"
     tst $([ "$(tail -1 "$H6/verdict.out")" = "$(tail -1 "$D/verdict.out")" ] && [ "$(tail -1 "$H4/verdict.out")" = "$(tail -1 "$D/verdict.out")" ] && [ "$(grep -v '^#\|FINDING' "$H6/legverdict.txt" | tail -1)" = "$(grep -v '^#' "$D/legverdict.txt" | tail -1)" ] && grep -q "^VERDICT a leg $lg PASS$" "$D/legverdict.txt"; echo $?) "the FACT and the leg's verdict are the same with and without the FINDING ($(tail -1 "$D/verdict.out" | cut -c1-40)..; leg PASS)"
     [ $ok = 1 ] && { echo "r68a_job selftest-leg PASS"; exit 0; }; echo "r68a_job selftest-leg FAIL"; exit 1 ;;
+  --selftest-selfline)   # FIX-1 (r429): the U exemption (self_line) ACCEPTS a tree whose only change from U_SHA is the job's
+    # one U_SHA= line naming U_SHA, and REFUSES every other diff; on a throwaway repo, never the real one
+    ok=1; tst() { if [ "$1" = 0 ]; then echo "selftest ok  $2"; else echo "selftest BAD $2${3:+: $3}"; ok=0; fi; }
+    mkdir -p "${PCREC_TMPDIR}/scratch" && sr=$(mktemp -d "${PCREC_TMPDIR}/scratch/r68a-sself.XXXXXX") || exit 1
+    g() { git -C "$sr" -c user.name=selftest -c user.email=selftest@localhost "$@" > /dev/null; }
+    J=tests/memfn/timing/r68a_job.sh; g init -q; mkdir -p "$sr/tests/memfn/timing" "$sr/src"
+    printf 'set -u\nU_SHA=0000000000000000000000000000000000000000    # the pin\nRULE=1\n' > "$sr/$J"; echo a > "$sr/src/a.c"
+    g add -A; g commit -q -m U; u=$(git -C "$sr" rev-parse HEAD)
+    mk_at() { # NAME EDIT..: a commit on U, its job's U_SHA line naming U, plus the edits; prints its sha
+      local n=$1; shift; g checkout -q --detach "$u"; perl -pi -e "s/^U_SHA=[0-9a-f]*/U_SHA=$u/" "$sr/$J"; for e in "$@"; do eval "$e"; done
+      g add -A; g commit -q -m "$n"; git -C "$sr" rev-parse HEAD; }
+    at=$(mk_at self); oth=$(mk_at srcmoved 'echo b > "$sr/src/a.c"'); two=$(mk_at twolines 'perl -pi -e "s/^RULE=1/RULE=2/" "$sr/$J"')
+    wrong=$(mk_at wrongname 'perl -pi -e "s/^U_SHA=[0-9a-f]*/U_SHA=1111111111111111111111111111111111111111/" "$sr/$J"')
+    nonew=$(mk_at newfile 'echo x > "$sr/tests/memfn/timing/r68a_drops.tsv"')
+    M0=$M; M=$sr
+    self_line "$u" "$at"; tst $? "a tree whose only change from U_SHA is the job's U_SHA line naming U_SHA is accepted"
+    self_line "$u" "$u"; [ $? != 0 ]; tst $? "U_SHA itself is not a self-line tree (the exact match is utree's own first test)"
+    for c in "oth:another file moved" "two:a second job line moved" "wrong:the line names another commit" "nonew:a file added beside it"; do
+      v=${c%%:*}; self_line "$u" "${!v}"; [ $? != 0 ]; tst $? "refused: ${c#*:}"; done
+    self_line "$u" 0123456789abcdef0123456789abcdef01234567; [ $? != 0 ]; tst $? "refused: a commit the repo lacks"
+    M=$M0
+    [ $ok = 1 ] && { echo "r68a_job selftest-selfline PASS"; exit 0; }; echo "r68a_job selftest-selfline FAIL"; exit 1 ;;
   --selftest-manifest)   # R-12: the REAL writer (write_manifest, write_legs) over the six legs, then the REAL reader (--read):
     # LAND on agreeing legs, STOP on a real input difference; R-14 JOB-3 (a leg that ended before timing: its own reason) and
     # R-12's U check. The fake legs' cells come from r68a_ana.py fakecells (no build, no compiler run, no timing).

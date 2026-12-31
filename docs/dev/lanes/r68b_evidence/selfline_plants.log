@@ -1,0 +1,6 @@
+# lane r68b FIX-1 (r429): --selftest-selfline, then four plants of self_line in scratch copies of the job (each must go red), then the clean job
+P1_other_files_unread: r68a_job selftest-selfline FAIL | selftest BAD refused: another file moved;selftest BAD refused: a file added beside it;
+P2_line_count_unread: r68a_job selftest-selfline FAIL | selftest BAD refused: a second job line moved;
+P3_name_unread: r68a_job selftest-selfline FAIL | selftest BAD refused: the line names another commit;
+P4_accept_all: r68a_job selftest-selfline FAIL | selftest BAD U_SHA itself is not a self-line tree (the exact match is utree's own first test);selftest BAD refused: another file moved;selftest BAD refused: a second job line moved;selftest BAD refused: the line names another commit;selftest BAD refused: a file added beside it;selftest BAD refused: a commit the repo lacks;
+clean: r68a_job selftest-selfline PASS
