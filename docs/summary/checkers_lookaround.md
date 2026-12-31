@@ -1,5 +1,5 @@
 # Checkers and lookaround on the DFA
-verified: 3ba0b24321b1a02677a74d970f00e9a1686950c0 2026-12-29
+verified: 174db6adeed3250a7afdd5f8340665326abc92f9 2026-12-29
 
 **State.** [CHECKERS] (the checker mechanism shared with the predicate language) landed U1-U3 step 4; step 5, the pinned re-measure, is owed. U7 is public (below).
 
