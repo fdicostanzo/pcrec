@@ -62,7 +62,7 @@
  * ENGINE: no forcing rule is added here. A named group's A_CAP node is
  * indistinguishable from a plain numbered group's, so the pre-existing
  * generic capture-forcing rule (src/opt/select_engine.c's
- * `forces_captures`) already selects the VM whenever this construct
+ * `forces_captures`) already gives a reason for the VM whenever this construct
  * delivers a real capture slot, and a --no-captures build never builds the
  * A_CAP node at all — see internal.h's comment on this port's declaration
  * and docs/dev/decisions.md's [M6.3] entry for why the three declaring

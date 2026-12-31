@@ -9,5 +9,5 @@ SAB_REACH=$'"$PCREC" --engine=dfa --features all -p rx -o - --pattern $\'(a)|b\'
 SAB_REACH_EXPECT="REACH-FINISH-C"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'         (caps_verdict == CAPV_MOVING && cx->opt->engine == PCREC_ENGINE_DFA &&\n'
-SAB_AFTER=$'         (caps_verdict == CAPV_MOVING &&   /* SABOTAGE S5918 */\n'
+SAB_BEFORE='    return q->cx->opt->engine == PCREC_ENGINE_DFA && q->fit->caps_verdict == CAPV_MOVING &&'
+SAB_AFTER='    return q->fit->caps_verdict == CAPV_MOVING &&   /* SABOTAGE S5918 */'

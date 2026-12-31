@@ -1,0 +1,36 @@
+7696 patterns
+default 7131
+    ('built', 'empty') 28
+    ('match', 'addition') 7
+    ('match', 'and-refused') 29
+    ('match', 'no-groups') 4207
+    ('match', 'vm') 2906
+    ('search', 'addition') 7
+    ('search', 'no-groups') 4207
+    ('search', 'split') 526
+    ('search', 'vm') 2380
+--engine=dfa 7131
+    ('built', 'empty') 1
+    ('match', 'addition') 581
+    ('match', 'and-refused') 29
+    ('match', 'dfa-refused') 1879
+    ('match', 'group-step') 450
+    ('match', 'no-groups') 4234
+    ('search', 'addition') 581
+    ('search', 'group-step') 450
+    ('search', 'no-groups') 4234
+--engine=vm 7131
+    ('match', 'and-refused') 241
+    ('match', 'vm-asked') 6890
+    ('search', 'vm-asked') 6890
+-e utf8 --ucp 7206
+    ('built', 'empty') 20
+    ('match', 'addition') 37
+    ('match', 'and-refused') 35
+    ('match', 'boundary-refused') 306
+    ('match', 'no-groups') 4167
+    ('match', 'vm') 2800
+    ('search', 'addition') 37
+    ('search', 'no-groups') 4167
+    ('search', 'split') 476
+    ('search', 'vm') 2332

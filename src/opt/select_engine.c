@@ -5,7 +5,8 @@
  * ENGINES. §5.1 moves the engine question into a pass with a registered-
  * analysis table, which is `analyses[]` below: each row answers "which
  * engines can still compile this pattern", the pass ANDs their masks, and
- * the first row to exclude the DFA supplies the diagnostic.
+ * the first row with a reason against the DFA supplies the diagnostic. WHO
+ * FINISHES a match, given that, is a second table, `finisher_rows[]`.
  *
  * **[TOUR-5] (2026-09-20) THE REWRITE HALF OF THAT SOCKET IS DELETED** (r61
  * F2; docs/dev/reviews/2026-09-20-frank-tour.md). §5.2 also designed a
@@ -23,9 +24,11 @@
  * ONCE. engine_m4.md §5.2 keeps the design record, and docs/dev/plan.md's
  * [ENG-CUT] row owns building the plumbing when a rewrite first needs it.
  *
- * WHAT FORCES THE VM TODAY (§5.3's table, restricted to constructs that have
- * a producer): TWO rows — "capturing group with captures REQUESTED", and
- * `\K` ([M6.2] wave E).
+ * WHAT FORCES THE VM TODAY: a row of `analyses[]` whose mask lacks ENGM_DFA (a
+ * declined or attempt-form lookaround, a VM_ONLY construct of the registry such
+ * as `\K`, an earlier attempt's DFA overflow). Capturing groups do not force it:
+ * the captures row records a verdict, and `finisher_rows[]` decides with it who
+ * finishes.
  *
  * **THE PARAGRAPH THAT USED TO STAND HERE SAID "EXACTLY ONE ROW", AND ITS
  * REASON EXPIRED RATHER THAN BEING WRONG.** It ran: every other VM_ONLY row
@@ -36,7 +39,7 @@
  * Module `assertions` now HAS a producer and `\K` is its VM_ONLY row
  * (src/parse/registry.c), so the premise no longer holds and two other
  * statements in this file move with it: SR-8's flip has its first member, and
- * the `--engine=dfa` override's second branch below stops being empty by
+ * the `--engine=dfa` refusal's second text (`refuse_dfa`) stops being empty by
  * population. Both are annotated where they are stated.
  *
  * [M4.7a]: SR-8's consuming socket is deliberately NOT built here yet — zero
@@ -68,7 +71,8 @@
  * compile the pattern (an ENGM_* mask), the construct that decided it and its
  * pattern offset (read only where the mask excludes an engine), and `value`,
  * the row's own verdict, which only a row with a `rec` column states (the
- * `captures` row's CAPV_*; 0 is UNWRITTEN there, never an answer). */
+ * `captures` row's CAPV_*; 0 is UNWRITTEN there, never an answer; that row's
+ * construct is read where a group can be set, though its mask excludes none). */
 typedef struct {
     unsigned      mask;
     const char   *why;
@@ -87,7 +91,7 @@ typedef struct {
 typedef enum {
     REC_NONE,       /* read through its mask and its why alone */
     REC_CAPTURES,   /* `.value`: `EngineFit.caps_verdict` and its readers */
-    REC_ISLAND,     /* `.mask`, `.why`, `.pos`: `island_refuse`, `Ctx.island_route` */
+    REC_ISLAND,     /* `.mask`, `.why`, `.pos`: `island_refusals[]`, `Ctx.island_route` */
     REC_N
 } RowRec;
 
@@ -101,7 +105,7 @@ typedef struct {
     RowAnswer (*forces)(Ctx *cx, const Ast *a);
     /* [M6.4.2 / D67 contract note 1] IS THIS ROW NODE-DERIVED?
      *
-     * Two kinds of forcing remain after SR-8 and the `--engine=dfa` override
+     * Two kinds of forcing remain after SR-8 and the `--engine=dfa` refusal
      * has to tell them apart. `forces_captures` is REQUEST-derived — a
      * property of the generation REQUEST, with no registry row behind it —
      * and its refusal names `--no-captures`, which is a real way out because
@@ -134,9 +138,9 @@ typedef struct {
 /* [ENG-TDFA] RF-2 THE ROW STATES ITS OWN VERDICT: each exit below returns
  * its `value` (NONE / DEAD / FIXED / MOVING / LIVE), which the analysis loop
  * keeps (`REC_CAPTURES`); nothing beside the row re-derives one (r231 F1).
- * FIXED and MOVING answer as LIVE does, mask, text and offset: which artifact
- * may drop the VM for them is `pcrec_select_engine`'s question (the full
- * move). */
+ * THE ROW DOES NOT VOTE: its mask excludes no engine. A group that can be set
+ * is a reason for the VM (FIXED, MOVING, LIVE: the same text and offset), and
+ * which engine finishes in spite of it is `finisher_rows[]`'s question. */
 static RowAnswer forces_captures(Ctx *cx, const Ast *a)
 {
     if (!cx->want_caps || cx->ncap == 0)
@@ -174,7 +178,7 @@ static RowAnswer forces_captures(Ctx *cx, const Ast *a)
     if (!(pcrec_fact_kinds(cx) & PF_KIND_LIVE_CAPTURE))
         return (RowAnswer){ .mask = ENGM_DFA | ENGM_VM, .value = CAPV_DEAD };
     const GroupOffsets *go = pcrec_fact_group_offsets(cx);
-    return (RowAnswer){ .mask = ENGM_VM, .why = "capture group",
+    return (RowAnswer){ .mask = ENGM_DFA | ENGM_VM, .why = "capture group",
                         .pos = cx->first_cap_pos,
                         .value = pcrec_group_offsets_resolved(go) ? CAPV_FIXED
                                : !pcrec_mark_finish_unserved(go)  ? CAPV_MOVING
@@ -228,7 +232,7 @@ static RowAnswer forces_captures(Ctx *cx, const Ast *a)
  * WHAT DOES *NOT* RETIRE INTO IT: `forces_captures` (D67 contract note 1). That
  * row is REQUEST-derived — a property of the generation request, with no
  * registry row behind it — so two kinds of forcing remain, request-derived and
- * NODE-derived, and the `--engine=dfa` branch below has to tell them apart. */
+ * NODE-derived, and `refuse_dfa` below has to tell them apart. */
 
 /* ---- [CHECKERS] U1 THE ENGINE ANSWER PER NODE: `engine_answer_rows[]` ----
  *
@@ -450,7 +454,7 @@ static RowAnswer forces_dfa_overflow(Ctx *cx, const Ast *a)
  * `\b`/`\B` under utf8) has ONE route, the character-stepped DFA (the
  * island). The VM cannot read the set until it decodes ([UCP] U4), so the
  * row says DFA only, and a request that also needs the VM (captures, a
- * VM-only construct, `--engine=vm`) is refused by name (`island_refuse`).
+ * VM-only construct, `--engine=vm`) is refused by name (`island_refusals[]`).
  * The character-stepped machine has no attempt form yet, so a start anchor
  * beside the set excludes the DFA too: the row then admits no engine and
  * `why` names the anchor. */
@@ -463,7 +467,7 @@ static const char ISLAND_ANCHOR_WHY[] =
 /* [CHECKERS] U2e-2 R10 (checkers.md (e2), r168 A1) THE ISLAND's EXCLUSION
  * LIST, a declared first-match table: each row a node kind the character-
  * stepped island cannot host beside the set, with its WHY; the island then
- * admits NO engine and `island_refuse` refuses by name. `start anchor`
+ * admits NO engine and `island_refusals[]` refuses by name. `start anchor`
  * (today's: the island has no attempt form) and `product` (the island's
  * machines are lowered ERASE, `pcrec_nfa_lower_island`: a checker-hosted
  * lookaround would be erased in the ENGINE's own machine). The last row is
@@ -512,7 +516,8 @@ static RowAnswer forces_island(Ctx *cx, const Ast *a)
 
 /* ORDER MATTERS ONLY FOR THE DIAGNOSTIC, and it is captures-first on purpose.
  * The pass ANDs every row's mask, so the verdict is order-independent; `why`
- * is taken from the FIRST row that excludes the DFA. A `\K` pattern that also
+ * is taken from the FIRST row that excludes the DFA, or that is the captures
+ * row with a group that can be set. A `\K` pattern that also
  * captures is therefore explained as "capture group at pattern offset N",
  * which is the reason a user can act on (`--no-captures` is a real option;
  * "do not write `\K`" is not). A capture-free `\K` pattern gets the `\K`
@@ -549,7 +554,7 @@ static RowAnswer forces_look_declined(Ctx *cx, const Ast *a)
 
 /* [CHECKERS] U7b THE SPAN ROW: only the DFA carries a filter beside a
  * thread's state, so a program with an `&` excludes the VM. Its `why` is
- * never read: `span_refuse` words every conflict. */
+ * never read: `span_refusals[]` words every conflict. */
 static RowAnswer forces_span(Ctx *cx, const Ast *a)
 {
     (void)a;
@@ -578,20 +583,18 @@ static const EngineAnalysis analyses[] = {
      * more actionable reason for the ENGINE choice — while this row's own
      * effect (drop the prefilter) still applies through `cx->dfa_disabled`
      * in the prefilter derivation below, independently of which row won
-     * `why`. `node_derived` is `false`: it is never actually read, because
-     * `cx->dfa_disabled` can only be true on a retry compile_driver runs
-     * for `--engine=auto` with neither force flag, so the `--engine=dfa`
-     * override branch below (the only reader of `node_derived`) can never
-     * see this row fire. `false` is the safer value if that invariant is
-     * ever broken: it leaves the override's ordinary `why`-based fallback
-     * text in place instead of splicing this row's build-outcome sentence
-     * into the "%s requires the VM engine" template, which reads oddly for
-     * a fact that is not a constructs's name. */
+     * `why`. `node_derived` is `false`, and the loop reads it on that very
+     * retry: only a node-derived row sets `node_fired`, so this row firing
+     * leaves `fit.dfa_over_limit` true. It also keeps this row's build-outcome
+     * sentence out of `node_why`, which the refusals splice as a construct's
+     * name. `refuse_dfa` never sees the row fire: `cx->dfa_disabled` can only
+     * be true on a retry compile_driver runs for `--engine=auto` with neither
+     * force flag. */
     { "dfa_overflow", forces_dfa_overflow, false, false, REC_NONE },
     /* [UCP] U3 the one row that EXCLUDES THE VM. Its `why` is read only by
      * the two refusals below that name a VM-excluding row, never the walk,
      * and never by a stamp: where it excludes the DFA as well,
-     * `island_refuse` refuses before any stamp is written. */
+     * `island_refusals[]` refuses before any stamp is written. */
     { "island", forces_island, true, false, REC_ISLAND },
     { "span", forces_span, true, false, REC_NONE },
 };
@@ -600,36 +603,83 @@ static const EngineAnalysis analyses[] = {
 
 static const char *why_text(Ctx *cx, const char *what, size_t pos);
 
-/* [UCP] U3 refuses a pattern the `island` row fired on when no engine can
- * honour the request: a start anchor beside the set (the row admits no
- * engine), a VM-only need from another row (captures, a VM-only construct),
- * or `--engine=vm`. Each refusal names the reason and the way out, `(?aW)`
- * (the ASCII word set is byte-expressible); returns where the DFA can run. */
-static void island_refuse(Ctx *cx, const RowAnswer *iv, unsigned mask,
-                          unsigned char caps_verdict,
-                          const char *why, size_t why_pos,
-                          const char *node_why, size_t node_why_pos)
+/* What the rows about who finishes a match are asked with: the compile, its
+ * tree, the fit so far (`hosts`, `caps_verdict` and `dfa_over_limit` are
+ * written), the `island` row's recorded answer, and the two explanations with
+ * their places: `why`, the first reason not to use the DFA, and `node_why`, the
+ * first that a construct of the pattern gives. A `built` row of
+ * `finisher_rows[]` is asked with the compile and the fit alone. */
+typedef struct {
+    Ctx             *cx;
+    const Ast       *root;
+    const EngineFit *fit;
+    const RowAnswer *iv;
+    const char      *why, *node_why;
+    size_t           why_pos, node_why_pos;
+} FinAsk;
+
+/* Can the DFA run the pattern, if its groups are no reason. */
+static bool fin_hosted(const FinAsk *q) { return (q->fit->hosts & ENGM_DFA) != 0; }
+
+/* [UCP] U3 WHAT A BOUNDARY OVER THE UNICODE WORD SET CANNOT HAVE BESIDE IT,
+ * first match wins; asked where the `island` row fired, by `finisher_rows[]`'
+ * `boundary-refused`. The rows: a start anchor or a lookaround beside the set
+ * (the `island` row admits no engine), groups that must be tracked, another
+ * construct that needs the VM, and `--engine=vm`, the one row that holds where
+ * the DFA could finish. The message is the `island` row's text (the set's name,
+ * or what stands beside it), `says`, then the need where the row names one
+ * (`tail` is not NULL), then `tail`. Each names the way out, `(?aW)`: the ASCII
+ * word set is byte-expressible. */
+typedef struct {
+    const char *name;
+    bool      (*when)(const FinAsk *q);
+    const char *says;
+    const char *tail;
+} IslandRefusal;
+
+static bool ir_no_engine(const FinAsk *q) { return !(q->iv->mask & ENGM_DFA); }
+/* Before `needs-vm`, and only where no construct needs the VM too: that need
+ * would outlive the `--no-captures` this row advises. */
+static bool ir_groups(const FinAsk *q)
 {
-    if (!(iv->mask & ENGM_DFA))
-        pcrec_ctx_fail(cx, iv->pos, "%s is not supported yet; restrict the word "
-                       "set with (?aW)", iv->why);
-    if (!(mask & ENGM_DFA)) {
-        if (!node_why && pcrec_capv_tracked(caps_verdict))
-            pcrec_ctx_fail(cx, iv->pos,
-                     "%s needs the character-stepped DFA, which reports a "
-                     "group only at a fixed place; pass --no-captures, or "
-                     "restrict the word set with (?aW)", iv->why);
-        pcrec_ctx_fail(cx, iv->pos,
-                 "%s needs the character-stepped DFA, and %s needs the VM "
-                 "engine, which cannot read that word set yet; restrict the "
-                 "word set with (?aW)", iv->why,
-                 why_text(cx, node_why ? node_why : why ? why : "this pattern",
-                          node_why ? node_why_pos : why_pos));
-    }
-    if (cx->opt->engine == PCREC_ENGINE_VM)
-        pcrec_ctx_fail(cx, iv->pos, "%s needs the character-stepped DFA, which "
-                       "--engine=vm excludes: the VM cannot read that word set "
-                       "yet; restrict the word set with (?aW)", iv->why);
+    return !q->node_why && pcrec_capv_tracked(q->fit->caps_verdict);
+}
+static bool ir_needs_vm(const FinAsk *q)
+{
+    return !fin_hosted(q);
+}
+static bool ir_vm_asked(const FinAsk *q) { return q->cx->opt->engine == PCREC_ENGINE_VM; }
+
+static const IslandRefusal island_refusals[] = {
+    { "no-engine", ir_no_engine, " is not supported yet; restrict the word set with (?aW)",
+      NULL },
+    { "groups",    ir_groups,    " needs the character-stepped DFA, which reports a "
+                                 "group only at a fixed place; pass --no-captures, or "
+                                 "restrict the word set with (?aW)", NULL },
+    { "needs-vm",  ir_needs_vm,  " needs the character-stepped DFA, and ",
+                                 " needs the VM engine, which cannot read that word set "
+                                 "yet; restrict the word set with (?aW)" },
+    { "vm-asked",  ir_vm_asked,  " needs the character-stepped DFA, which "
+                                 "--engine=vm excludes: the VM cannot read that word set "
+                                 "yet; restrict the word set with (?aW)", NULL },
+};
+
+/* The row that refuses this pattern, or NULL: it has no such boundary, or
+ * nothing stands in its way. */
+static const IslandRefusal *island_refusal(const FinAsk *q)
+{
+    return q->cx->island_route
+         ? PCREC_FIRST_ROW_OR_NONE(island_refusals, t, t->when(q)) : NULL;
+}
+/* Refuses it, by that row. */
+static void refuse_island(const FinAsk *q)
+{
+    const IslandRefusal *r = island_refusal(q);
+    const char *need = !r->tail ? ""
+        : q->node_why ? why_text(q->cx, q->node_why, q->node_why_pos)
+        : why_text(q->cx, q->why ? q->why : "this pattern", q->why_pos);
+    pcrec_ctx_fail(q->cx, q->iv->pos, "%s%s%s%s", q->iv->why, r->says, need,
+                   r->tail ? r->tail : "");
 }
 
 /* [CHECKERS] U7b WHAT AN `&` PROGRAM CANNOT HAVE BESIDE IT OR INSIDE IT,
@@ -778,14 +828,22 @@ static const SpanRefusal span_refusals[] = {
                                "word set, as (?aW:\\b)" },
 };
 
-/* Refuses program `root`, which holds an `&`, by the first row that applies. */
-static void span_refuse(Ctx *cx, const Ast *root, unsigned char caps)
+/* The row that refuses the pattern, with the message's start and its place, or
+ * NULL: it has no `&`, or nothing stands in its way. */
+static const SpanRefusal *span_refusal(const FinAsk *q, SpanPlaceOf *at, const char **what)
+{
+    return q->cx->span
+         ? PCREC_FIRST_ROW_OR_NONE(span_refusals, r,
+               (*what = r->says(q->cx, q->root, q->fit->caps_verdict, at)) != NULL)
+         : NULL;
+}
+/* Refuses it, by that row. */
+static void refuse_and(const FinAsk *q)
 {
     SpanPlaceOf at = { NULL, 0 };
     const char *what = NULL;
-    const SpanRefusal *r = PCREC_FIRST_ROW_OR_NONE(span_refusals, q,
-                               (what = q->says(cx, root, caps, &at)) != NULL);
-    if (r) pcrec_span_refuse(cx, at.def, at.at, what, r->tail);
+    const SpanRefusal *r = span_refusal(q, &at, &what);
+    pcrec_span_refuse(q->cx, at.def, at.at, what, r->tail);
 }
 
 /* engine_why's text, arena-owned so it outlives this call and can be handed
@@ -930,10 +988,10 @@ static bool pfa_nullable_exact(const PfAdmitSel *s)
  * about and which the bench buckets on. Without the conjunct the fallback
  * also loses its own name: the honest stamp there is `overflowed-dfa`.
  *
- * THE CONJUNCTS ARE `pfc_wanted`'s (src/core/compile.c), and the two sites
+ * THE CONJUNCTS ARE `pcrec_prefilter_language`'s (src/core/compile.c), and the two sites
  * read ONE derivation, the E1 kind mask's collapsible-repeat bit, rather
  * than each calling the predicate — which is what makes "they cannot
- * disagree" structural instead of a thing to remember. `!pfc_deny` and
+ * disagree" structural instead of a thing to remember. The deny and
  * `chosen != ENGM_DFA` are not restated because `collapse_reason !=
  * CR_NONE` already implies both: neither rung is offered under
  * `-fno-prefilter-collapse`, and a rung excludes the DFA. */
@@ -1198,7 +1256,7 @@ void pcrec_pf_admits_selfcheck(Ctx *cx)
  * chosen" — up to now the only way to get it OFF under an
  * otherwise-auto selection was to also force `--engine=vm`, and the
  * only way to get it ON under `--engine=vm` was not to ask for
- * `--engine=vm` at all. DO-OR-DIE (the same posture the switch above
+ * `--engine=vm` at all. DO-OR-DIE (the same posture `refuse_dfa`
  * applies to `--engine` itself): forcing it ON when no VM artifact
  * exists to attach a prefilter to (`fit->chosen == ENGM_DFA`) is not a
  * request this pass can silently ignore or silently honour by
@@ -1365,9 +1423,9 @@ static void prefilter_decision(Ctx *cx, EngineFit *fit, size_t why_pos)
      * gets it too — the flag pair is `pcrec_options.flags`, not a CLI
      * spelling. Placed beside its twin because it is the identical rule
      * (a request with two contradictory halves is refused, never silently
-     * resolved to one of them), and the collapse decision itself lives at
-     * `src/core/compile.c`'s build gate, where the two bits are read: this
-     * site owes only the diagnostic. */
+     * resolved to one of them), and the collapse decision itself is
+     * `pcrec_prefilter_language`'s, which reads the two bits: this site owes
+     * only the diagnostic. */
     if (pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER_COLLAPSE) &&
         pcrec_opt_has(cx->opt, PCREC_NO_PREFILTER_COLLAPSE))
         pcrec_ctx_fail(cx, why_pos,
@@ -1380,10 +1438,10 @@ static void prefilter_decision(Ctx *cx, EngineFit *fit, size_t why_pos)
                  "prefilter to force (pass --engine=vm, or drop "
                  "-fprefilter)");
     /* [OPT-4.1] THE RESCUE IS GATED ON NON-NULLABILITY, and the gate is
-     * HERE rather than at the build gate that decides the LANGUAGE,
+     * HERE rather than with the LANGUAGE (`pcrec_prefilter_language`),
      * because on a rung the alternative to the collapsed prefilter is not
      * the exact one — the exact machine is what failed. Declining the
-     * collapse at the build gate would send the compile back through the
+     * collapse there would send the compile back through the
      * construction that already overflowed (a third attempt, and the
      * expensive one); declining the PREFILTER here costs nothing and lands
      * exactly on the artifact the ladder produced before [OPT-4] existed.
@@ -1709,19 +1767,208 @@ static void fit_trace_admit_attrib(Ctx *cx)
 }
 #endif
 
-/* [ENG-TDFA] U4d THE SPLIT'S RULE, selection's part (fixcap_design.md section
- * 4.1): the captures are the only reason the DFA cannot be the whole artifact
- * (`others`, the AND over every other row), every group is unset or at a fixed
- * place, and the caller neither named the VM
- * (`--engine=vm` is the independent second derivation, whatever else is
- * passed) nor denied the form. The driver asks the rest where it builds the prefilter, and so
- * only where there is one: its language is the pattern's own, and no split of
- * this compile was declined. */
-static bool split_open(Ctx *cx, const EngineFit *fit, unsigned others)
+/* ---- [STATE-CODE] unit R: WHO FINISHES A MATCH ----
+ *
+ * docs/design/dfa_engine/finisher_design.md. One table, first match, asked for
+ * match-here and for the search. `hosts` is which engines can run the pattern if
+ * its groups are no reason; `caps_verdict` is where the groups stand. A new way
+ * to finish is a row here and its own `when`. */
+
+/* Who writes the places of the groups above 0 where the DFA finishes: nobody
+ * (there are none to write), the success path from the match's two ends, or the
+ * second walk over the match (src/opt/mark_finish.h). */
+typedef enum { FILL_NONE, FILL_ADD, FILL_WALK } FinFill;
+
+/* The two entries a row can finish; `EngineFit.by` has them in this order. */
+enum { FE_MATCH = 1u << 0, FE_SEARCH = 1u << 1, FE_BOTH = FE_MATCH | FE_SEARCH };
+
+typedef struct FinisherRow {
+    const char *name;
+    unsigned    entries;                 /* FE_*: what it is asked for */
+    bool      (*when)(const FinAsk *q);
+    bool        built;                   /* its facts are the built machines': only
+                                          * `pcrec_finisher_settle` asks it */
+    unsigned    finishes;                /* one ENGM_* bit, or 0: refused */
+    void      (*refuse)(const FinAsk *q); /* does not return; NULL: not refused */
+    FinFill     fills;
+    bool        strikable;               /* after a late no the row is struck and the
+                                          * table asked again; a row for the search
+                                          * alone (`pcrec_finisher_strike`) */
+} FinisherRow;
+
+static bool fin_and_conflict(const FinAsk *q)
 {
-    return fit->chosen == ENGM_VM && (others & ENGM_DFA) &&
-           fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&
-           pcrec_axis_on(cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0);
+    SpanPlaceOf at;
+    const char *what;
+    return span_refusal(q, &at, &what) != NULL;
+}
+static bool fin_island_conflict(const FinAsk *q) { return island_refusal(q) != NULL; }
+/* The caller named the VM: the independent second derivation of every answer,
+ * so nothing below may give the search or match-here to the DFA. */
+static bool fin_vm_asked(const FinAsk *q) { return q->cx->opt->engine == PCREC_ENGINE_VM; }
+/* [NEVER-MATCH] A VM hybrid whose machines admit no match. The prefilter's
+ * language is a superset of the pattern's (it already answers every search "no
+ * match" here), so its empty machines prove the pattern matches nothing, and the
+ * DFA emitter's `empty` LOCATE row writes the constant matcher off the same
+ * machines. Not under `-fprefilter` (do-or-die: the caller named the VM's
+ * prefilter). `--emit-ir` runs this same compile, so it refuses (`ir_refuse`)
+ * as on any DFA artifact. A callout pattern never has a prefilter, so no callout
+ * is skipped. */
+static bool fin_empty(const FinAsk *q)
+{
+    return q->fit->prefilter && !pcrec_opt_has(q->cx->opt, PCREC_FORCE_PREFILTER) &&
+           pcrec_fact_never_matches(q->cx) == PF_NEVER_MACHINE;
+}
+/* The DFA whenever it can do the whole job: §5.4's zero regression is achieved
+ * by not running the VM, not by the VM being fast enough. */
+static bool fin_no_groups(const FinAsk *q)
+{
+    return fin_hosted(q) && (q->fit->caps_verdict == CAPV_NONE || q->fit->caps_verdict == CAPV_DEAD);
+}
+/* [ENG-TDFA] U4c (fixcap_design.md section 4.6): groups at fixed places are
+ * written from the match's span, where the caller asked for the DFA or no VM can
+ * run the pattern (an `&`, a UCP boundary in utf8). */
+static bool fin_addition(const FinAsk *q)
+{
+    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
+           (q->cx->opt->engine == PCREC_ENGINE_DFA || !(q->fit->hosts & ENGM_VM));
+}
+/* [ENG-TDFA] T2 (tag_design.md section 5): groups that move are written by a
+ * second walk, where the caller asked for the DFA and no row of
+ * `pattern_declines[]` applies (a DFA that cannot run the pattern is one). */
+static bool fin_group_step(const FinAsk *q)
+{
+    return q->cx->opt->engine == PCREC_ENGINE_DFA && q->fit->caps_verdict == CAPV_MOVING &&
+           !pcrec_mark_finish_pattern_why(q->cx, q->fit);
+}
+/* [ENG-TDFA] U4d THE SPLIT (fixcap_design.md section 4.1): the search ends at the
+ * DFA's span and match-here stays on the VM. The span must be the pattern's own,
+ * so a prefilter is built and in the pattern's own language; the groups are the
+ * only thing the DFA lacks; the caller did not deny the form. */
+static bool fin_split(const FinAsk *q)
+{
+    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
+           pcrec_axis_on(q->cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0) &&
+           q->fit->prefilter && !pcrec_prefilter_collapses(q->fit);
+}
+static bool fin_dfa_asked(const FinAsk *q) { return q->cx->opt->engine == PCREC_ENGINE_DFA; }
+static bool fin_vm(const FinAsk *q) { return (q->fit->hosts & ENGM_VM) != 0; }
+
+/* `--engine=dfa` on a pattern the DFA cannot finish. DO-OR-DIE (D44.6): a request
+ * the pattern cannot honour is refused, never downgraded. Two conflicts, two
+ * texts (§9.2 item 2). The groups' names `--no-captures`, a real way out since
+ * the caller asked for captures merely by not passing it; it is taken ONLY where
+ * no construct needs the VM too (D67 note 1): in `(a)\Kb` the `\K` still does
+ * after the groups are gone, and no flag makes it DFA-compilable, so the second
+ * text names the construct. */
+static void refuse_dfa(const FinAsk *q)
+{
+    Ctx *cx = q->cx;
+    if (!q->node_why && pcrec_capv_tracked(q->fit->caps_verdict)) {
+        const char *no = pcrec_mark_finish_unserved(pcrec_fact_group_offsets(cx));
+        pcrec_refuse_groups(cx, q->root, no ? no : PCREC_FIN_NO_SEARCH);
+    }
+    pcrec_ctx_fail(cx, q->node_why ? q->node_why_pos : q->why_pos,
+             "%s requires the VM engine, which --engine=dfa excludes",
+             q->node_why ? q->node_why : q->why ? q->why : "this pattern");
+}
+
+/* THE ORDER. The refusals of rows 1 and 2 win over every other text, and they
+ * settle every case with no VM, so `vm-asked` need not ask for one. `vm-asked`
+ * stands above `empty`: a VM that was asked for is never replaced. */
+static const FinisherRow finisher_rows[] = {
+    { "and-refused",      FE_BOTH,   fin_and_conflict,    false, 0,        refuse_and,    FILL_NONE,  false },
+    { "boundary-refused", FE_BOTH,   fin_island_conflict, false, 0,        refuse_island, FILL_NONE,  false },
+    { "vm-asked",         FE_BOTH,   fin_vm_asked,        false, ENGM_VM,  NULL,          FILL_NONE,  false },
+    { "empty",            FE_BOTH,   fin_empty,           true,  ENGM_DFA, NULL,          FILL_NONE,  false },
+    { "no-groups",        FE_BOTH,   fin_no_groups,       false, ENGM_DFA, NULL,          FILL_NONE,  false },
+    { "addition",         FE_BOTH,   fin_addition,        false, ENGM_DFA, NULL,          FILL_ADD,   false },
+    { "group-step",       FE_BOTH,   fin_group_step,      false, ENGM_DFA, NULL,          FILL_WALK,  false },
+    { "split",            FE_SEARCH, fin_split,           false, ENGM_DFA, NULL,          FILL_ADD,   true  },
+    { "dfa-refused",      FE_BOTH,   fin_dfa_asked,       false, 0,        refuse_dfa,    FILL_NONE,  false },
+    { "vm",               FE_BOTH,   fin_vm,              false, ENGM_VM,  NULL,          FILL_NONE,  false },
+};
+
+/* The row's bit in `Ctx.finisher_struck`. */
+static unsigned fin_bit(const FinisherRow *r) { return 1u << (r - finisher_rows); }
+
+/* Does a row of the DFA that fills by `f` write every group of verdict `v`.
+ * Groups only the VM can track (LIVE) are written by no row of the DFA. */
+static bool fill_serves(FinFill f, unsigned char v)
+{
+    return v == CAPV_FIXED  ? f == FILL_ADD
+         : v == CAPV_MOVING ? f == FILL_WALK
+         : (v == CAPV_NONE || v == CAPV_DEAD) && f == FILL_NONE;
+}
+
+/* The row that finishes `entry`, asked in selection; a refusing row does not
+ * return. A row that would leave a group unwritten stops the compile here, not in
+ * a wrong artifact. */
+static const FinisherRow *finisher_of(const FinAsk *q, unsigned entry)
+{
+    const FinisherRow *r = PCREC_FIRST_ROW_OR_NONE(finisher_rows, t,
+        !t->built && (t->entries & entry) &&
+        !(q->cx->finisher_struck & fin_bit(t)) && t->when(q));
+    if (!r)
+        pcrec_ctx_fail(q->cx, q->why_pos, "internal error: no engine can compile this pattern");
+    PCREC_CAND_TRACE_RECF("finisher", entry == FE_MATCH ? "match" : "search",
+                          "finisher", "%s", r->name);
+    if (r->refuse) r->refuse(q);
+    if (!r->finishes)
+        pcrec_ctx_fail(q->cx, 0, "internal error: finisher row '%s' neither refuses "
+                       "nor finishes", r->name);
+    if (r->finishes == ENGM_DFA && !fill_serves(r->fills, q->fit->caps_verdict))
+        pcrec_ctx_fail(q->cx, 0, "internal error: finisher row '%s' leaves the "
+                       "groups unwritten", r->name);
+    return r;
+}
+
+/* Writes who finishes `entry`: THE ONE WRITER of `chosen` and `search`
+ * (tests/core/run_core_tests.sh holds it). */
+static void finisher_set(EngineFit *fit, unsigned entry, const FinisherRow *row)
+{
+    fit->by[entry == FE_SEARCH] = row;
+    if (entry == FE_SEARCH) fit->search = row->finishes;
+    else                    fit->chosen = row->finishes;
+}
+
+bool pcrec_finisher_walks(const EngineFit *f)
+{
+    return (f->by[0] && f->by[0]->fills == FILL_WALK) ||
+           (f->by[1] && f->by[1]->fills == FILL_WALK);
+}
+
+unsigned pcrec_finisher_strike(const EngineFit *f)
+{
+    return f->by[1] && f->by[1]->strikable ? fin_bit(f->by[1]) : 0;
+}
+
+/* The first `built` row above `entry`'s standing one that applies, else the
+ * standing one: a row below it lost to it already. */
+static const FinisherRow *finisher_built(const FinAsk *q, unsigned entry)
+{
+    const FinisherRow *const by = q->fit->by[entry == FE_SEARCH];
+    const FinisherRow *r = PCREC_FIRST_ROW_OR_NONE(finisher_rows, t,
+        t < by && t->built && (t->entries & entry) && t->when(q));
+    return r ? r : by;
+}
+
+/* Both are asked before either is written, since a row reads the fit. An artifact
+ * moved here keeps the reason selection wrote; one the DFA writes whole has no
+ * prefilter. `Ctx.product.dfa` stays: its readers ask what the machines were
+ * built from. */
+void pcrec_finisher_settle(Ctx *cx)
+{
+    EngineFit *f = &cx->job->fit;
+    const FinAsk q = { .cx = cx, .fit = f };
+    const FinisherRow *const m = finisher_built(&q, FE_MATCH);
+    const FinisherRow *const s = finisher_built(&q, FE_SEARCH);
+    if (m == f->by[0] && s == f->by[1]) return;
+    PCREC_CAND_TRACE_RECF("finisher", "built", "finisher", "%s",
+                          (m != f->by[0] ? m : s)->name);
+    finisher_set(f, FE_MATCH, m);
+    finisher_set(f, FE_SEARCH, s);
+    if (f->chosen == ENGM_DFA) f->prefilter = false;
 }
 
 /* Decides which of ENGM_DFA/ENGM_VM this pattern may build, whether the VM's
@@ -1729,12 +1976,13 @@ static bool split_open(Ctx *cx, const EngineFit *fit, unsigned others)
  * records how that came out — then runs the bounded-repeat ladder's two
  * analyses, which need the engine already chosen. Writes `cx->job->fit`.
  *
- * The verdict is an AND over `analyses[]`' masks (the request-derived
- * captures rule, the registry's per-construct SR-8 rows, a prior attempt's
- * DFA overflow) narrowed by the `--engine=` override, which is DO-OR-DIE:
- * a request the pattern cannot honour is refused, never downgraded. Reads
- * `cx->opt` and the retry state `compile_driver` seeds (`dfa_disabled`,
- * `collapse_reason`, `size_drop_rung`); the file header has the full rule
+ * Two steps. `hosts` is the AND over `analyses[]`' masks (the registry's
+ * per-construct SR-8 rows, a prior attempt's DFA overflow): which engines can
+ * run the pattern. `finisher_rows[]` then answers who finishes, for match-here
+ * and, once the prefilter and its language are known, for the search; the
+ * groups, `--engine=` and a struck row are read there. Reads `cx->opt` and the
+ * retry state `compile_driver` seeds (`dfa_disabled`, `collapse_reason`,
+ * `size_drop_rung`, `finisher_struck`); the file header has the full rule
  * catalogue and why each fires where it does — read it before adding a new
  * forcing condition here. */
 
@@ -1744,14 +1992,13 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
     memset(&fit, 0, sizeof fit);
 
     pcrec_scan_choice_bound(cx, root);   /* `attempt-look` and the WHY walks read it */
-    unsigned mask = ENGM_DFA | ENGM_VM;
     const char *why = NULL;
     size_t why_pos = 0;
     /* [M6.4.2 / D67 note 1] THE SECOND WHY: the first NODE-DERIVED exclusion,
      * recorded alongside the first exclusion of any kind. `RX_ENGINE_WHY`'s
      * first-row rule is UNCHANGED — the stamp still reads `why`, captures-first
-     * — and this exists only so the `--engine=dfa` override can tell a
-     * conflict a flag can resolve from one no flag can. */
+     * — and this exists only so a refusal (`refuse_dfa`, `island_refusals[]`)
+     * can tell a conflict a flag can resolve from one no flag can. */
     const char *node_why = NULL;
     size_t node_why_pos = 0;
 
@@ -1787,9 +2034,9 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
      * below, so no reader sees a default or a silent second answer. */
     RowAnswer rec[REC_N] = { { 0 } };
     unsigned writes[REC_N] = { 0 };
-    /* the AND over every row but the captures one: what the pattern allows
-     * if its groups are no reason */
-    unsigned others = ENGM_DFA | ENGM_VM;
+    /* the AND over every row: what the pattern allows if its groups are no
+     * reason, since the captures row does not vote */
+    unsigned hosts = ENGM_DFA | ENGM_VM;
     bool why_nd = false, node_fired = false, node_walk = false;
     for (size_t i = 0; i < sizeof analyses / sizeof analyses[0]; i++) {
         const EngineAnalysis *row = &analyses[i];
@@ -1798,7 +2045,9 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
             rec[row->rec] = ans;
             writes[row->rec]++;
         }
-        const bool fired = !(ans.mask & ENGM_DFA);
+        /* a reason for the VM: the row excludes the DFA, or a group can be set */
+        const bool fired = !(ans.mask & ENGM_DFA) ||
+                           (row->rec == REC_CAPTURES && ans.value >= CAPV_FIXED);
         if (fired && !why && !why_nd) {
             why = ans.why; why_pos = ans.pos; why_nd = row->why_from_walk;
         }
@@ -1806,8 +2055,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
             node_why = ans.why; node_why_pos = ans.pos;
             node_fired = true; node_walk = row->why_from_walk;
         }
-        mask &= ans.mask;
-        if (row->rec != REC_CAPTURES) others &= ans.mask;
+        hosts &= ans.mask;
     }
     for (int k = REC_NONE + 1; k < REC_N; k++)
         if (writes[k] != 1)
@@ -1839,108 +2087,38 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
         pcrec_ctx_fail(cx, 0, "internal error: the captures row recorded "
                        "no verdict");
 
-    /* [ENG-TDFA] U4c THE FULL MOVE (fixcap_design.md section 4.6): groups at
-     * fixed places are written from the match span, so they are no reason for
-     * the VM where the caller asked for the DFA or no VM can run the pattern
-     * (an `&`, a UCP boundary in utf8). Groups that move are written by a
-     * second walk over the match, where the caller asked for the DFA and the
-     * pattern is one a VM could run: neither an `&` nor a character-stepped
-     * machine has that walk (tag_design.md section 5). `others` holding the DFA
-     * means the captures row alone excluded it, so its `why` goes with it. */
-    if ((others & ENGM_DFA) &&
-        ((caps_verdict == CAPV_FIXED &&
-          (cx->opt->engine == PCREC_ENGINE_DFA || !(others & ENGM_VM))) ||
-         (caps_verdict == CAPV_MOVING && cx->opt->engine == PCREC_ENGINE_DFA &&
-          !cx->span && (others & ENGM_VM)))) {
-        mask = others;
-        why = NULL;
-        why_pos = 0;
-    }
-
-    if (cx->span) span_refuse(cx, root, caps_verdict);
-    cx->island_route = iv.mask != (ENGM_DFA | ENGM_VM);
-    if (cx->island_route) island_refuse(cx, &iv, mask, caps_verdict, why, why_pos, node_why, node_why_pos);
-    if (mask == 0)
-        pcrec_ctx_fail(cx, why_pos, "internal error: no engine can compile this pattern");
-
-    fit.engines = mask;
+    fit.hosts = hosts;
     fit.caps_verdict = caps_verdict;
-    fit.why = why ? why_text(cx, why, why_pos) : NULL;
-    fit.why_pos = why_pos;
+    /* a row that is neither `captures` nor node-derived answers for an
+     * earlier attempt (`look-declined`, `dfa_overflow`), or is `span`'s, which
+     * keeps the DFA */
+    fit.dfa_over_limit = !(hosts & ENGM_DFA) && !node_fired;
+    cx->island_route = iv.mask != (ENGM_DFA | ENGM_VM);
 
-    /* ---- the override (§5.6), applied to the fit the analyses computed ----
-     *
-     * DO-OR-DIE, never a silent fallback: a request the pattern cannot honour
-     * is a clean refusal. Two distinct triggers, spelled differently because
-     * they are different conflicts and a shared message would lie (§9.2 item
-     * 2): the captures conflict (D44.6/E-7) names --no-captures as the way
-     * out, since the caller asked for captures merely by not passing it; a
-     * VM_ONLY-construct conflict names the construct.
-     *
-     * **[M6.2 wave E] THE SECOND BRANCH NOW HAS A POPULATION: `\K`.** It was
-     * written at [M4.5b] and described here as "EMPTY BY POPULATION, not by
-     * omission", on the argument that every VM_ONLY construct is gated by a
-     * module with no producer. That argument was retired the moment module
-     * `assertions` shipped `\K` (see this file's header), and the branch ran
-     * for the first time without a line of it changing — which is the whole
-     * value of having written it then. `pcrec -p rx --features assertions
-     * --engine=dfa 'a\Kb'` refuses with "\K at pattern offset 1 requires the
-     * VM engine, which --engine=dfa excludes", where the captures branch's
-     * `--no-captures` advice would have been a lie: there is no flag that
-     * makes a `\K` pattern DFA-compilable, and D44.6's rule is that a request
-     * the pattern cannot honour is REFUSED, never silently downgraded. */
-    switch (cx->opt->engine) {
-    case PCREC_ENGINE_DFA:
-        if (!(mask & ENGM_DFA)) {
-            /* [M6.4.2 / D67 note 1] THE ORDERING FIX: take the captures branch
-             * ONLY when no NODE-DERIVED analysis contributed a why. Before it,
-             * `--engine=dfa '(a)\Kb'` advised `--no-captures` — a flag that
-             * cannot help, because `\K` still forces the VM after the captures
-             * are gone, and D44.6's rule is that a request the pattern cannot
-             * honour is REFUSED rather than answered with advice that fails. */
-            if (!node_why && pcrec_capv_tracked(caps_verdict)) {
-                const char *no = pcrec_mark_finish_unserved(pcrec_fact_group_offsets(cx));
-                pcrec_refuse_groups(cx, root, no ? no : PCREC_FIN_NO_SEARCH);
-            }
-            pcrec_ctx_fail(cx, node_why ? node_why_pos : why_pos,
-                     "%s requires the VM engine, which --engine=dfa excludes",
-                     node_why ? node_why : why ? why : "this pattern");
-        }
-        fit.chosen = ENGM_DFA;
-        break;
-    case PCREC_ENGINE_VM:
-        /* Always available: the VM can compile everything the DFA can. This
-         * is the §3.7 GATE mode — see the prefilter line below. */
-        /* [UCP] U3 no longer ALWAYS: `island_refuse` refused it where the
-         * `island` row excludes the VM. */
-        fit.chosen = ENGM_VM;
-        if (!fit.why) fit.why = "--engine=vm";
-        break;
-    default:
-        /* auto: prefer the DFA whenever it can do the job (§5.4's zero
-         * regression is achieved by NOT RUNNING the new code, not by the VM
-         * being fast enough). */
-        fit.chosen = (mask & ENGM_DFA) ? ENGM_DFA : ENGM_VM;
-        break;
-    }
+    /* WHO FINISHES A MATCH-HERE. Where the DFA does, no reason for the VM is
+     * left, and its place is 0: a refusal below prints it. */
+    const FinAsk q = { .cx = cx, .root = root, .fit = &fit, .iv = &iv,
+                       .why = why, .why_pos = why_pos,
+                       .node_why = node_why, .node_why_pos = node_why_pos };
+    finisher_set(&fit, FE_MATCH, finisher_of(&q, FE_MATCH));
+    if (fit.chosen == ENGM_DFA) why_pos = 0;
+    else fit.why = why ? why_text(cx, why, why_pos) : "--engine=vm";
+    fit.why_pos = why_pos;
 
     prefilter_decision(cx, &fit, why_pos);
     fit.engine_sel = esel_of(cx, &fit);
 
-    fit.search = fit.chosen;
-    fit.split_open = split_open(cx, &fit, others);
-    fit.dfa_but_captures = (others & ENGM_DFA) != 0;
-    /* a row that is neither `captures` nor node-derived answers for an
-     * earlier attempt (`look-declined`, `dfa_overflow`), or is `span`'s, which
-     * keeps the DFA */
-    fit.dfa_over_limit = !fit.dfa_but_captures && !node_fired;
+    /* the prefilter's language, where there is a forward scan to build it from:
+     * that question reads the job's fit, and the driver reads this answer there */
+    cx->job->fit = fit;
+    if (pcrec_job_has_forward_scan(cx->job)) pcrec_prefilter_language(cx, &fit);
 
+    /* WHO FINISHES THE SEARCH: every input of the split exists by now. */
+    finisher_set(&fit, FE_SEARCH, finisher_of(&q, FE_SEARCH));
     cx->job->fit = fit;
     /* [CHECKERS] U3 step 3 the product-bearing bit's DFA conjunct
-     * (internal.h `Ctx.product.dfa`, r194 F5), latched here; the driver alone
-     * writes it again, true, where it makes the attempt a split, whose search
-     * is built from the product (compile.c, after T3's walk) */
-    cx->product.dfa = fit.chosen == ENGM_DFA;
+     * (internal.h `Ctx.product.dfa`, r194 F5), latched here and nowhere else */
+    cx->product.dfa = fit.search == ENGM_DFA;
 #ifdef PCREC_CAND_TRACE
     fit_trace_admit_attrib(cx);
 #endif

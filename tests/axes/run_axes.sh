@@ -616,7 +616,7 @@ declare -A REFUSAL_PATTERN=(
     # "no other engine reads the Unicode word set yet, so under `-e utf8` such
     # a pattern is REFUSED ... `--engine=vm`"). So the two axes that take the
     # DFA away reach that deliberate refusal, each by its own text
-    # (src/opt/select_engine.c `island_refuse`), measured on run 43053543333:
+    # (src/opt/select_engine.c `island_refusals[]`), measured on run 43053543333:
     # `--engine=vm` 8728 cases, "... which --engine=vm excludes: the VM cannot
     # read that word set yet; restrict the word set with (?aW)"; and
     # `--harness=no-ctx-node` 87 cases (tests/utf8/island_illformed.rxt), where the

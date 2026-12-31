@@ -9,5 +9,6 @@ SAB_REACH='"$PCREC" -p rx -o "$REACH_TMP/o.c" --pattern "foo(bar)" && grep -q "^
 SAB_REACH_EXPECT="REACH-ON-THE-VM"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='          (cx->opt->engine == PCREC_ENGINE_DFA || !(others & ENGM_VM))) ||'
-SAB_AFTER='          true) ||   /* SABOTAGE S5445 */'
+SAB_BEFORE='    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
+           (q->cx->opt->engine == PCREC_ENGINE_DFA || !(q->fit->hosts & ENGM_VM));'
+SAB_AFTER='    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED;   /* SABOTAGE S5445 */'

@@ -9,5 +9,11 @@ SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(?>(a)(b))" | grep "^#d
 SAB_REACH_EXPECT="REACH-ATOMIC-NOT-SPLIT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='fit->chosen == ENGM_VM && (others & ENGM_DFA) &&'
-SAB_AFTER='fit->chosen == ENGM_VM && (others | ENGM_DFA) &&   /* SABOTAGE S5601 */'
+SAB_BEFORE='static bool fin_split(const FinAsk *q)
+{
+    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
+'
+SAB_AFTER='static bool fin_split(const FinAsk *q)
+{
+    return q->fit->caps_verdict == CAPV_FIXED &&   /* SABOTAGE S5601 */
+'

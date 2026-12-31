@@ -6,8 +6,9 @@
  * has a MARK node at each edge of a MOVING group (one the group fact leaves
  * `tracked`), and gives the position of each mark.
  *
- * The driver builds it where the DFA writes the artifact of a pattern whose
- * groups move (`--engine=dfa`), and src/gen/emit_finish.c writes it as C;
+ * The driver builds it where the row that finishes a match says the groups are
+ * written by the walk (`finisher_rows[]`, src/opt/select_engine.c: today where
+ * the caller asked for the DFA) and the machines admit a match, and src/gen/emit_finish.c writes it as C;
  * `--harness=finish-listing` writes it as text for any pattern. */
 #ifndef PCREC_OPT_MARK_FINISH_H
 #define PCREC_OPT_MARK_FINISH_H
@@ -31,6 +32,11 @@ typedef struct PcrecMarkFinish {
  * refusal and the listing say it, or NULL: a finish may serve every group.
  * What splits the captures verdict MOVING from LIVE. */
 const char *pcrec_mark_finish_unserved(const GroupOffsets *go);
+
+/* The first reason the pattern itself has no finish, as the listing says it, or
+ * NULL. Reads `fit`'s `hosts`, `caps_verdict` and `dfa_over_limit`, so selection
+ * can ask it before the job has the fit. */
+const char *pcrec_mark_finish_pattern_why(const Ctx *cx, const EngineFit *fit);
 
 /* Builds the finish of `root`'s moving groups into `Job.fnfa` and `Job.fdfa`,
  * or says in `declined` why this pattern has none. `listed`: writes the machine
