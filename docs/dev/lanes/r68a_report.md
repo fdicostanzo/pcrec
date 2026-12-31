@@ -169,7 +169,7 @@ by clause, which the job never edits.
 - **Not-before (R-6).** The not-before is FIXED and REQUIRED (`--not-before` or `R68A_NOT_BEFORE`). It is printed as given
   (`boxqueue: not-before 2026-12-31T01:00`). Nothing computes a date. `--selftest-notbefore` checks that a past not-before
   still reads ready with the same value, and that a missing or relative value refuses.
-- **U_SHA is d693e3adb**, the merged code commit (R-67 final plus the lane). It holds the fact, the deny and this job; the job checks that the job files and the
+- **U_SHA is e0a097cfb**: the merged code of d693e3adb (R-67 final plus the lane; no src, memfn/src, lib or cli byte differs) plus the R-8 job. It holds the fact, the deny and this job; the job checks that the job files and the
   skip-floor row exist there.
 - **Texts and the log DEVIATION (R-4, R-5).** The texts are drawn from 4c57fae73's tree and pinned by `r68a_texts.sha256`.
   The log is 207,323 B, not 262,144: it is the three unused stretches of apache_logs.txt ([262183, 299924), [563037, 599861),
@@ -193,6 +193,23 @@ by clause, which the job never edits.
   (`r68a_evidence/job_smoke_mac.log`). The smoke readings are a pointer only.
 - **Selftests:** census PASS (14 cases), ana PASS (22, no byte weight among them), notbefore PASS (7): 43 `selftest ok` lines
   (`r68a_evidence/job_selftests.log`).
+- **R-7 and R-8 (rulings on the ten items below).** R-7 accepted 1, 4-8 and 10. R-8 REPLACES R-7's items 2/3 and 9 with
+  two GAP-FILLS of the frozen rule that change no mark. The job writes both into every manifest, dated 2026-12-30, before
+  any data (e0a097cfb):
+  - (2/3) A text with under 4 judged M rows makes THAT LEG VOID. The VOID line names the text and its row count, and the
+    leg's one unchanged re-run applies. The printed-not-judged paths of mark A and the 1.05 veto are deleted. In a veto leg
+    such a text reads UNREAD VOID, never CLEAR.
+  - (9) The bench drops are ONE committed list, `tests/memfn/timing/r68a_bench_drops.tsv` (id, the pattern's sha256, the
+    pcrec-bench commit, why). `r68a_job.sh --bench-drops OUT.tsv` makes it ONCE on the Linux box, reading that box's
+    pcrec-bench checkout read-only. Every leg reads that list, the Mac's included. Until it is in the tree at U_SHA, a leg
+    run REFUSES; a dry run says so and still estimates. Each leg's manifest carries its judged-row sha256, and the reader
+    prints it per leg and REFUSES to combine legs whose sha256 differ.
+  - Selftests: thin text -> VOID (deciding) and UNREAD VOID (veto); four rows is not thin; differing judged sets -> the
+    reader refuses; a leg without the drops file refuses; the committed list drops its row. All PASS, along with
+    selftest-drops in every dry run's checks.
+  - After main returns the file, the kit commits it and moves U_SHA to that commit (no timed byte changes; the leg checks
+    the file exists at U_SHA).
+  - A Mac dry run at the R-8 job: mac-gcc-O2 WALL 64 min (125 min if it re-runs VOID).
 - **DEVIATIONS AND INTERPRETATIONS OF THE FROZEN RULE: the complete list (ten).** The rule is not edited; each is stated
   here for the manager to rule.
   1. The `log` text is 207,323 B, not 262,144: a DEVIATION ACCEPTED by R-4/R-5 and recorded in the manifest before any data.
@@ -249,7 +266,7 @@ This lane owes nothing. The items below are OPEN FOR OTHERS: the cloud kinds the
 ## STATE AT HANDOFF
 
 - OWED none (by this lane; the open items for others are in OWED above).
-- The last ruling applied is R-6 (a FIXED not-before). R-2's merge is done (d693e3adb), with the landing run on it. The rulings file was re-read before this report.
+- The last ruling applied is R-8 (the two gap-fills; R-7 before it). R-2's merge is done (d693e3adb), with the landing run on it. The rulings file was re-read before this report.
 - The branch is lane/memfn-r68a, pushed. The tip is named in the handback message. Nothing is running; the Mac suite lock is
   released.
 - The rule docs/dev/lanes/r68time_rule.md is unedited (sha256 92f16d39... checked by the job's step 1).
