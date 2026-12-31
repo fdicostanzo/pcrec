@@ -31,7 +31,10 @@ is `docs/dev/meta/`.
   applied, cited by journal date and session with short quotes. They
   overlap. The two documents above deduplicate them. Kept committed so a
   claim in the documents can be traced without re-reading the journal.
+- `intersection_in_tests.md`: a recommendation (2026-12-31, lane interuse), apart from the
+  set above: where `A&B` and `A&~B` help pcrec's own tests and analysis, with text to
+  paste into lane briefs. Scripts: `docs/dev/lanes/interuse_evidence/`.
 
-Maintenance: none expected. A later revision of the hand-off is a new
+Maintenance of the hand-off set: none expected. A later revision of the hand-off is a new
 dated file or a new lane; these files are not edited in place except to
 fix an error.
