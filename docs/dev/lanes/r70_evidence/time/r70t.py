@@ -14,7 +14,8 @@
 
 Every arm has its own copy of each timed loop and is called DIRECTLY (loopstep amendment 1; the driver is loopstep's
 drv2.c, lane capnight's drv.c patched; ported here to the Mac: no cycle counter off Linux, so a Mac figure is 0 and the
-Mac runs only `wall`). R70T_STUB (the reader's selftest only): `ta=1.0,tb=1.0,tn=1.2`, cycles a byte by arm.
+Mac runs only `wall`). R70T_STUB (the reader's selftest only): cycles a byte by arm, text and layout
+(`ta=1.0,tb=1.0,tn=1.0,tn@prose=1.5,tn@prose@0=1.5`; a later matching entry wins).
 A leg is one compiler. Each leg writes its own dir; shared.txt holds ONLY the fields both legs must agree on."""
 import csv, hashlib, json, os, platform, random, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -141,11 +142,18 @@ def driver(out):
 #else
 #define RDCY(x) ((x) = 0)
 #endif
-/* R70T_STUB (the reader's selftest ONLY; r70t.py refuses it in a real leg): cycles a byte by arm, `ta=1.0,tb=1.0,tn=1.2` */
+/* R70T_STUB (the reader's selftest ONLY; r70t.py refuses it in a real leg): cycles a byte, entries ARM[@TEXT[@LAYOUT]]=V
+   comma-separated, `*` any, a LATER matching entry wins: `ta=1.0,tb=1.0,tn=1.0,tn@prose=1.5,tb@source@2=1.1` (r444 TIMING-9) */
 #define STUB(a, n, r, c0, c1) stub_((a), (n), (r), (c0), &(c1))
+static const char *stub_t = ""; static int stub_j = -1;
 static void stub_(int a, size_t n, long r, long long c0, long long *c1)
-{ const char *e = getenv("R70T_STUB"); if (!e) return; const char *p = strstr(e, A[a].n); if (!p) return; p = strchr(p, '=');
-  if (p) *c1 = c0 + (long long)(atof(p + 1) * (double)n * (double)r); }''')
+{ const char *e = getenv("R70T_STUB"); if (!e) return; char b[4096]; double v = -1; snprintf(b, sizeof b, "%s", e);
+  for (char *q = strtok(b, ","); q; q = strtok(NULL, ",")) {
+    char *eq = strchr(q, '='), *t, *l = NULL; if (!eq) continue; *eq = 0; if ((t = strchr(q, '@'))) { *t++ = 0; if ((l = strchr(t, '@'))) *l++ = 0; }
+    if (strcmp(q, A[a].n) || (t && strcmp(t, "*") && strcmp(t, stub_t)) || (l && strcmp(l, "*") && atoi(l) != stub_j)) continue;
+    v = atof(eq + 1); }
+  if (v >= 0) *c1 = c0 + (long long)(v * (double)n * (double)r + 0.5); }''')
+    r('int seed = atoi(v[4]), R = atoi(v[5]);', 'stub_t = v[i]; stub_j = atoi(v[4]); int seed = atoi(v[4]), R = atoi(v[5]);')
     r('''        struct perf_event_attr a = { 0 }; a.size = sizeof a; a.type = PERF_TYPE_HARDWARE; a.config = PERF_COUNT_HW_CPU_CYCLES; a.exclude_kernel = 1; a.exclude_hv = 1;
         if ((fd = (int)syscall(SYS_perf_event_open, &a, 0, -1, -1, 0)) < 0) { perror("perf_event_open"); return 7; }''',
       '''#ifdef __linux__

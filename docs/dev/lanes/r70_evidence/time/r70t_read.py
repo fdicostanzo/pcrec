@@ -1,129 +1,260 @@
 """r70t_read: R-70's timing READER (docs/dev/lanes/r70time_rule.md; the writer is r70t.py).
 
-  python3 -I r70t_read.py LEGDIR [LEGDIR ..]    the gcc leg decides, every other leg is listed
-  python3 -I r70t_read.py --selftest SCRATCH    builds ONE row with the REAL writer (r70t.py build/time, R70T_STUB for the
-                                                figures) into two per-leg dirs, then reads: HOLDS; a gcc loss -> FAILS; a
-                                                null over 3 % -> VOID; a BAD answer -> STOP; legs whose shared fields
-                                                differ -> STOP; a leg dir with no times -> STOP
+  python3 -I r70t_read.py [--pop FILE] [--layouts N] LEGDIR LEGDIR   the gcc* leg decides, the clang* leg is listed
+                                                (defaults: this directory's pop.tsv, 16 layouts)
+  python3 -I r70t_read.py --selftest SCRATCH    builds TWO rows with the REAL writer (r70t.py build, then the real timed
+                                                path `stubtime` with per-(arm, text, layout) R70T_STUB figures) into two
+                                                per-leg dirs, then reads one case per rule and per precedence pair
 
-Per leg: a cell is (row, text). Its figures: cycles a byte (driver cycles / text bytes) per arm and placement. A figure is
-the median over the placements. Noise: the largest |median(ta) - median(tb)| over the four placement groups (j div 4).
-LOSS (R-70's DONE WHEN): tn - ta over the noise AND over 0.10 cycles a byte AND over 5 % of ta, and the same bars (0.10 and
-5 %) holding in at least 3 of the 4 groups; else `placement`. GAIN the other way. UNDECIDED: over 0.10 and 5 % but within
-the noise. VOID (a text): the 95th percentile over its cells of |log(tb/ta)| over log 1.03.
-Lines: per leg `VERDICT r70 <leg> HOLDS | FAILS <n> | VOID <texts> | STOP <why>`, every loss listed (`LOSS ..`) on every
-leg (R-4); then ONE line `VERDICT r70 gcc HOLDS|FAILS|VOID|STOP` from the leg named gcc*."""
-import collections, json, math, os, shutil, statistics, subprocess, sys
+COMPLETENESS (r444 TIMING-4) is read from the EXPECTED key set, never from the keys present: every row of the population
+file x the texts that row has BY ITS pop.tsv COLUMNS (prose log source records shfox shmix always; `none` iff fill is not
+`-`; `dense` and `shdense` iff words is not `-`) x the arms ta tb tn x the layouts 0..N-1. A missing key, a row dir missing,
+a key or row not in that set, or a duplicate key is a STOP naming it.
+Per leg: a cell is (row, text). A figure is cycles a byte (driver cycles / text bytes), the median over the layouts.
+Figures are compared at the PRINTED PRECISION (r444 TIMING-8): every median is rounded to 3 decimals and compared in
+integer thousandths, so a difference exactly at 0.10 or at 5 % is not "more than" it.
+Noise: the largest |median(ta) - median(tb)| over the four placement groups (group = layout * 4 div N).
+LOSS (R-70's DONE WHEN, LITERALLY; r444 TIMING-5): tn - ta over the noise AND over 0.10 cycles a byte AND over 5 % of ta.
+No placement-group clause: the listing gives `groups k/4` (how many groups meet the 0.10 and 5 % bars), and a loss held in
+under 3 names `placement` as its SUSPECTED cause; it is a LOSS all the same. GAIN the other way. UNDECIDED: over 0.10 and
+5 % but within the noise. VOID (a text): the 95th percentile over its cells of |log(tb/ta)| over log 1.03.
+PRECEDENCE (r444 TIMING-6, the rule's sentence): STOP > FAIL (a LOSS on a text that is not VOID) > VOID > HOLDS, on each
+leg and on the closing line. A loss on a VOID text is listed and the text is VOID.
+BOTH LEGS (r444 TIMING-7): exactly one gcc* and one clang* leg are read; a leg that STOPs, or legs whose shared fields
+differ (which STOPs EVERY leg, whatever the argv order), make the closing line STOP; HOLDS needs both legs read with every
+clang LOSS listed. The closing line: `VERDICT r70 FINAL HOLDS | FAILS <n> | VOID <leg>:<texts>.. | STOP <why>`, from gcc's
+verdict (clang decides nothing) except that any STOP wins and a VOID on either leg (re-run that leg once) outranks HOLDS.
+Lines: every LOSS, UNDECIDED and GAIN-free listing per leg (`LOSS <leg> <row> <text> ...`), `COUNT <leg> ...`,
+`VERDICT r70 <leg> HOLDS | FAILS <n> | VOID <texts> | STOP <why>`, then the closing line. Exit 0 only on FINAL HOLDS."""
+import collections, csv, json, math, os, shutil, statistics, subprocess, sys
 
 H = os.path.dirname(os.path.abspath(__file__))
-TEXTS = ('prose', 'log', 'source', 'records', 'none', 'dense', 'shfox', 'shmix', 'shdense')
+NAT = ('prose', 'log', 'source', 'records')
+ARMS = ('ta', 'tb', 'tn')
+K = lambda x: int(round(x * 1000))   # a figure in thousandths of a cycle a byte: the printed precision
 
 
-def read_leg(d):
-    if not os.path.exists(d + '/times.tsv') or not os.path.exists(d + '/shared.txt') or not os.path.exists(d + '/leg.txt'):
-        return None, 'STOP %s is not a leg dir (no times.tsv, shared.txt or leg.txt)' % d
+def pop_rows(f):
+    return list(csv.DictReader(open(f, encoding='latin-1'), delimiter='\t', quoting=3))
+
+
+def expected_texts(u):
+    """the texts a row has, from its pop.tsv columns ONLY (never from the leg's files)"""
+    t = list(NAT) + ['shfox', 'shmix']
+    if u['fill'] != '-': t.append('none')
+    if u['words'] != '-': t += ['dense', 'shdense']
+    return t
+
+
+def read_leg(d, pop, L):
+    """-> (data, None) or (None, 'STOP ...'). The build's own failures (census, answers) are read FIRST, so a leg the
+    job stopped after a BAD build names that cause, not 'no times' (r444 TIMING-9)."""
+    if not os.path.isdir(d): return None, 'STOP %s is not a directory' % d
+    want = {u['id']: u for u in pop}; why, nb = [], {}
+    have = sorted(i for i in os.listdir(d) if os.path.exists(os.path.join(d, i, 'args.json')))
+    for i in have:
+        j = json.load(open(os.path.join(d, i, 'args.json'))); nb[i] = j['bytes']
+        if j['census'] != 'ok': why.append('census %s %s' % (i, j['census']))
+        c = os.path.join(d, i, 'check.txt')
+        if not os.path.exists(c) or 'BAD' in open(c).read(): why.append('answers %s' % i)
+    if why: return None, 'STOP ' + '; '.join(why[:5]) + (' (+%d)' % (len(why) - 5) if len(why) > 5 else '')
+    for f in ('times.tsv', 'shared.txt', 'leg.txt'):
+        if not os.path.exists(os.path.join(d, f)): return None, 'STOP %s has no %s (no times)' % (d, f)
     leg = dict(l.split(' ', 1) for l in open(d + '/leg.txt').read().split('\n') if ' ' in l)
     if int(leg.get('bad', '1')) or int(leg.get('void_layouts', '1')):
-        return None, 'STOP %s: bad %s, void layouts %s' % (d, leg.get('bad'), leg.get('void_layouts'))
-    nb, why = {}, []
-    for i in sorted(os.listdir(d)):
-        a = d + '/' + i + '/args.json'
-        if not os.path.exists(a): continue
-        j = json.load(open(a)); nb[i] = j['bytes']
-        if j['census'] != 'ok': why.append('census %s %s' % (i, j['census']))
-        if 'BAD' in open(d + '/' + i + '/check.txt').read(): why.append('answers %s' % i)
-    if why: return None, 'STOP ' + '; '.join(why[:5])
-    F = collections.defaultdict(lambda: collections.defaultdict(dict))   # (row, text) -> arm -> layout -> c/B
+        return None, 'STOP bad %s, void layouts %s (a crashed program or a VOID layout)' % (leg.get('bad'), leg.get('void_layouts'))
+    if leg.get('layouts') != str(L): return None, 'STOP the leg ran %s layouts, the reader expects %d' % (leg.get('layouts'), L)
+    miss_rows = [i for i in want if i not in nb]; extra_rows = [i for i in nb if i not in want]
+    if miss_rows or extra_rows:
+        return None, 'STOP rows: %d of the population missing (%s), %d not in it (%s)' % (
+            len(miss_rows), ' '.join(miss_rows[:5]), len(extra_rows), ' '.join(extra_rows[:5]))
+    exp = {(i, t, a, j) for i, u in want.items() for t in expected_texts(u) for a in ARMS for j in range(L)}
+    got, dup, extra = {}, [], []
     for l in open(d + '/times.tsv'):
         f = l.rstrip('\n').split('\t')
-        if len(f) < 7: continue
+        if len(f) < 7: extra.append('short line %r' % l[:60]); continue
         rid, j, text, _m, arm, _ns, cy = f[:7]
-        if text in TEXTS: F[(rid, text)][arm][int(j)] = float(cy) / nb[rid][text]
+        try: k = (rid, text, arm, int(j))
+        except ValueError: extra.append('layout %r' % j); continue
+        if k not in exp: extra.append('%s %s %s %s' % k); continue
+        if k in got: dup.append('%s %s %s %s' % k); continue
+        if not nb[rid].get(text): extra.append('%s %s: no bytes' % (rid, text)); continue
+        got[k] = float(cy) / nb[rid][text]
+    miss = sorted(exp - set(got))
+    if miss or dup or extra:
+        return None, 'STOP keys: %d missing (%s), %d duplicate (%s), %d not expected (%s)' % (
+            len(miss), ', '.join('%s %s %s %s' % k for k in miss[:4]), len(dup), ', '.join(dup[:2]), len(extra), ', '.join(extra[:2]))
+    F = collections.defaultdict(lambda: collections.defaultdict(dict))
+    for (rid, text, arm, j), v in got.items(): F[(rid, text)][arm][j] = v
     return dict(leg=leg, F=F, shared=open(d + '/shared.txt').read(), rows=len(nb)), None
 
 
-def cell(c):
-    A = {a: [c[a][j] for j in sorted(c[a])] for a in ('ta', 'tb', 'tn')}
-    if any(len(v) == 0 for v in A.values()) or len({len(v) for v in A.values()}) != 1: return None
-    n = len(A['ta']); g = lambda a, k: statistics.median(A[a][k * n // 4:(k + 1) * n // 4] or A[a])
-    ta, tb, tn = (statistics.median(A[a]) for a in ('ta', 'tb', 'tn'))
-    noise = max(abs(g('ta', k) - g('tb', k)) for k in range(4))
-    bars = lambda x, y: x - y > 0.10 and x - y > 0.05 * y
-    held_l = sum(bars(g('tn', k), g('ta', k)) for k in range(4)); held_g = sum(bars(g('ta', k), g('tn', k)) for k in range(4))
-    if bars(tn, ta) and tn - ta > noise: cls = 'LOSS' if held_l >= 3 else 'placement'
-    elif bars(ta, tn) and ta - tn > noise: cls = 'GAIN' if held_g >= 3 else 'placement'
-    elif bars(tn, ta) or bars(ta, tn): cls = 'UNDECIDED'
-    else: cls = '-'
-    return dict(ta=ta, tb=tb, tn=tn, noise=noise, cls=cls, null=abs(math.log(tb / ta)) if ta > 0 and tb > 0 else 0.0,
-                groups=[(g('ta', k), g('tb', k), g('tn', k)) for k in range(4)])
+def cell(c, L):
+    """c: arm -> layout -> figure, COMPLETE (read_leg proved every key). Groups by layout index, never by position."""
+    med = lambda a, js: statistics.median(c[a][j] for j in js)
+    G = [[j for j in range(L) if j * 4 // L == k] for k in range(4)]
+    ta, tb, tn = (K(med(a, range(L))) for a in ARMS)
+    g = [tuple(K(med(a, js)) for a in ARMS) for js in G]
+    noise = max(abs(x[0] - x[1]) for x in g)
+    bars = lambda x, y: x - y > 100 and 20 * (x - y) > y          # over 0.10 c/B and over 5 %, in thousandths
+    if bars(tn, ta) and tn - ta > noise: cls = 'LOSS'; held = sum(bars(x[2], x[0]) for x in g)
+    elif bars(ta, tn) and ta - tn > noise: cls = 'GAIN'; held = sum(bars(x[0], x[2]) for x in g)
+    elif bars(tn, ta) or bars(ta, tn): cls = 'UNDECIDED'; held = None
+    else: cls = '-'; held = None
+    rta, rtb = med('ta', range(L)), med('tb', range(L))
+    return dict(ta=ta, tb=tb, tn=tn, noise=noise, cls=cls, held=held, groups=g,
+                null=abs(math.log(rtb / rta)) if rta > 0 and rtb > 0 else 0.0)
 
 
-def verdict(legdirs, out=print):
-    legs, lines, shared = {}, [], None
-    for d in legdirs:
-        r, why = read_leg(d)
-        name = os.path.basename(d.rstrip('/'))
-        if why: lines.append('VERDICT r70 %s %s' % (name, why)); legs[name] = 'STOP'; continue
-        if shared is None: shared = r['shared']
-        elif r['shared'] != shared:
-            lines.append('VERDICT r70 %s STOP the legs differ in their shared fields (rule, population, texts or arm texts)' % name); legs[name] = 'STOP'; continue
-        C = {k: cell(v) for k, v in r['F'].items()}; C = {k: v for k, v in C.items() if v}
-        bytext = collections.defaultdict(list)
-        for (rid, t), c in C.items(): bytext[t].append(c['null'])
-        void = [t for t, v in sorted(bytext.items()) if sorted(v)[max(0, math.ceil(0.95 * len(v)) - 1)] > math.log(1.03)]
-        cnt = collections.Counter(c['cls'] for c in C.values())
-        for (rid, t), c in sorted(C.items()):
-            if c['cls'] in ('LOSS', 'UNDECIDED', 'placement'):
-                lines.append('%s %s %s %s ta %.3f tb %.3f tn %.3f noise %.3f groups %s' % (c['cls'], name, rid, t, c['ta'], c['tb'], c['tn'], c['noise'],
-                             ' '.join('%.3f/%.3f/%.3f' % x for x in c['groups'])))
-        lines.append('COUNT %s cells %d %s rows %d' % (name, len(C), ' '.join('%s=%d' % kv for kv in sorted(cnt.items())), r['rows']))
-        if void: v = 'VOID ' + ','.join(void)
-        elif cnt['LOSS']: v = 'FAILS %d' % cnt['LOSS']
-        else: v = 'HOLDS'
-        lines.append('VERDICT r70 %s %s' % (name, v)); legs[name] = v.split()[0]
-    g = [n for n in legs if n.startswith('gcc')]
-    lines.append('VERDICT r70 gcc %s' % (legs[g[0]] if len(g) == 1 else 'STOP %d gcc legs' % len(g)))
+def judge(name, r, L, lines):
+    C = {k: cell(v, L) for k, v in r['F'].items()}
+    bytext = collections.defaultdict(list)
+    for (rid, t), c in C.items(): bytext[t].append(c['null'])
+    void = [t for t, v in sorted(bytext.items()) if sorted(v)[max(0, math.ceil(0.95 * len(v)) - 1)] > math.log(1.03)]
+    cnt = collections.Counter(c['cls'] for c in C.values()); fails = 0
+    ms = lambda x: '%.3f' % (x / 1000)
+    for (rid, t), c in sorted(C.items()):
+        if c['cls'] in ('LOSS', 'UNDECIDED'):
+            note = ''
+            if c['cls'] == 'LOSS':
+                note = ' groups %d/4' % c['held'] + (' suspected placement' if c['held'] < 3 else '') + (' on a VOID text' if t in void else '')
+                fails += t not in void
+            lines.append('%s %s %s %s ta %s tb %s tn %s noise %s%s groups %s' % (c['cls'], name, rid, t, ms(c['ta']), ms(c['tb']), ms(c['tn']),
+                         ms(c['noise']), note, ' '.join('/'.join(ms(v) for v in x) for x in c['groups'])))
+    lines.append('COUNT %s cells %d %s rows %d' % (name, len(C), ' '.join('%s=%d' % kv for kv in sorted(cnt.items())), r['rows']))
+    if fails: return 'FAILS %d' % fails, void
+    if void: return 'VOID ' + ','.join(void), void
+    return 'HOLDS', void
+
+
+def verdict(legdirs, out=print, pop=None, L=16):
+    pop = pop_rows(pop or os.path.join(H, 'pop.tsv')); names = [os.path.basename(d.rstrip('/')) for d in legdirs]
+    R, V = {}, {}
+    for n, d in zip(names, legdirs):
+        R[n], why = read_leg(d, pop, L)
+        if why: V[n] = why
+    sh = {R[n]['shared'] for n in names if R[n]}
+    if len(sh) > 1:   # r444 TIMING-7: a shared-field difference STOPs EVERY leg, whatever the argv order
+        for n in names: V.setdefault(n, 'STOP the legs differ in their shared fields (rule, population, texts or arm texts)')
+    lines, voids = [], {}
+    for n in names:
+        if n not in V: V[n], voids[n] = judge(n, R[n], L, lines)
+        lines.append('VERDICT r70 %s %s' % (n, V[n]))
+    g = [n for n in names if n.startswith('gcc')]; c = [n for n in names if n.startswith('clang')]
+    if len(g) != 1 or len(c) != 1 or len(names) != 2: fin = 'STOP the reader needs one gcc* and one clang* leg, got %s' % ' '.join(names)
+    elif any(V[n].startswith('STOP') for n in names): fin = 'STOP ' + '; '.join('%s: %s' % (n, V[n][5:]) for n in names if V[n].startswith('STOP'))
+    elif V[g[0]].startswith('FAILS'): fin = V[g[0]]
+    elif any(voids.get(n) for n in names): fin = 'VOID ' + ' '.join('%s:%s' % (n, ','.join(voids[n])) for n in names if voids.get(n))
+    else: fin = 'HOLDS'
+    lines.append('VERDICT r70 FINAL %s' % fin)
     for l in lines: out(l)
     return lines[-1]
 
 
+# ---- the selftest: the REAL writer, per-(arm, text, layout) stub figures, one case per rule and precedence pair --------
 def selftest(scr):
-    """the REAL writer (r70t.py build + time) over one row into TWO per-leg dirs, the figures from R70T_STUB"""
-    W = os.path.join(H, 'r70t.py'); env = dict(os.environ, J='2'); ok = 0; n = 0
+    W = os.path.join(H, 'r70t.py'); env = dict(os.environ, J='2'); L = 4
     cc = ('gcc', 'clang') if os.uname().sysname == 'Linux' else ('gcc-16', 'clang')
-    rid = 'J5825bc97d'   # `[0-9]*aa[bc]`, one of the 14
-    def leg(tag, stub, plant=None):
-        o = os.path.join(scr, tag)
-        if not os.path.exists(o + '/t'): os.makedirs(o, exist_ok=True); shutil.copytree(os.path.join(scr, 't'), o + '/t')
+    ids = ('J5825bc97d', 'F24abbbb980')   # `[0-9]*aa[bc]` (one of the 14, every text) and a groups-off -i row with no words
+    allpop = pop_rows(os.path.join(H, 'pop.tsv')); hdr = open(os.path.join(H, 'pop.tsv'), encoding='latin-1').readline()
+    P = os.path.join(scr, 'pop2.tsv'); sel = [l for l in open(os.path.join(H, 'pop.tsv'), encoding='latin-1') if l.split('\t')[0] in ids]
+    assert len(sel) == 2 and {u['id'] for u in allpop} >= set(ids), 'selftest rows missing from pop.tsv'
+    open(P, 'w', encoding='latin-1').write(hdr + ''.join(sel))
+    base = os.path.join(scr, 'base')
+    if not os.path.exists(scr + '/t/prose'): subprocess.run([sys.executable, '-I', W, 'texts', scr], check=True, capture_output=True)
+    if not os.path.exists(base + '/built'):
+        os.makedirs(base, exist_ok=True); shutil.rmtree(base + '/t', ignore_errors=True); shutil.copytree(scr + '/t', base + '/t')
         for c in cc:
-            subprocess.run([sys.executable, '-I', W, 'build', o, c, '4', rid], env=env, check=True, capture_output=True)
-            e = dict(env, R70T_STUB=stub.get(c, stub['*']))
-            subprocess.run([sys.executable, '-I', W, 'stubtime', o, c, '4'], env=e, check=True, capture_output=True)
+            q = subprocess.run([sys.executable, '-I', W, 'build', base, c, str(L), ','.join(ids)], env=env, capture_output=True, text=True)
+            if q.returncode: print(q.stdout[-2000:], q.stderr[-2000:]); return False
+        open(base + '/built', 'w').write('ok\n')
+    EQ = 'ta=1.0,tb=1.0,tn=1.0'
+    def leg(tag, stub):
+        o = os.path.join(scr, 'case', tag)
+        if os.path.exists(o): shutil.rmtree(o)
+        shutil.copytree(base, o, symlinks=True)
+        for c in cc:
+            e = dict(env, R70T_STUB=stub.get(c, stub.get('*', EQ)))
+            q = subprocess.run([sys.executable, '-I', W, 'stubtime', o, c, str(L)], env=e, capture_output=True, text=True)
+            if q.returncode: raise RuntimeError('stubtime %s %s: %s' % (tag, c, q.stdout[-500:] + q.stderr[-500:]))
+        return o, [os.path.join(o, c) for c in cc]
+    G, C = cc[0], cc[1]
+    def drop_row(o): shutil.rmtree(os.path.join(o, G, ids[1]))
+    def drop_line(o, rid=ids[0], text='prose', arm='tn', j=2):
+        f = os.path.join(o, G, 'times.tsv'); ls = open(f).read().split('\n')
+        k = [l for l in ls if l.split('\t')[:3] == [rid, str(j), text] and l.split('\t')[4:5] == [arm]]; assert len(k) == 1, k
+        open(f, 'w').write('\n'.join(l for l in ls if l != k[0]))
+    def bad_build(o):   # the state a real BAD leaves: build not-ok, the job stops before `time` (no times, shared, leg)
+        open(os.path.join(o, G, ids[0], 'check.txt'), 'a').write('BAD planted\n')
+        for f in ('times.tsv', 'shared.txt', 'leg.txt'): os.remove(os.path.join(o, G, f))
+    def census(o):
+        a = os.path.join(o, G, ids[0], 'args.json'); j = json.load(open(a)); j['census'] = 'FAIL rot=0 equal=False'; json.dump(j, open(a, 'w'))
+    def nolegs(o): os.remove(os.path.join(o, C, 'times.tsv'))
+    def differ(o): open(os.path.join(o, C, 'shared.txt'), 'a').write('row planted\n')
+    def extra_row(o): shutil.copytree(os.path.join(o, G, ids[0]), os.path.join(o, G, 'Xnotinpop'))
+    LOSSP = 'ta=1.0,tb=1.0,tn=1.0,tn@prose=1.5'             # N loses 50 % on prose (the stub is per leg: both rows, 2 cells)
+    VOIDN = 'ta=1.0,tb=1.0,tn=1.0,tb@source=1.1'            # a 10 % null on `source`, every row: that text VOID
+    # (tag, stub by leg, plant, the closing line wanted, extra checks over the lines)
+    cases = [
+        ('holds', {}, None, 'HOLDS', [('VERDICT r70 %s HOLDS' % G, 1), ('VERDICT r70 %s HOLDS' % C, 1)]),
+        ('fails', {G: LOSSP}, None, 'FAILS 2', [('LOSS %s %s prose' % (G, ids[0]), 1)]),
+        ('clangloss', {C: LOSSP}, None, 'HOLDS', [('LOSS %s %s prose' % (C, ids[0]), 1), ('VERDICT r70 %s HOLDS' % G, 1)]),
+        ('void', {G: VOIDN}, None, 'VOID %s:source' % G, []),
+        ('voidclang', {C: VOIDN}, None, 'VOID %s:source' % C, []),
+        # TIMING-5: DONE WHEN literally: a loss held in 2 of 4 groups (layouts 0,1 at 1.5, 2,3 at 1.05: median 1.275) FAILS
+        ('twoofour', {G: EQ + ',tn@prose@0=1.5,tn@prose@1=1.5,tn@prose@2=1.05,tn@prose@3=1.05'}, None, 'FAILS 2',
+         [('LOSS %s %s prose' % (G, ids[0]), 1), ('suspected placement', 1)]),
+        # TIMING-8: exactly at the bars is not "more than": 0.10 (1.0 -> 1.1) and 5 % (4.0 -> 4.2); just over them loses
+        ('atbar', {G: 'ta=1.0,tb=1.0,tn=1.0,tn@prose=1.1,ta@log=4.0,tb@log=4.0,tn@log=4.2'}, None, 'HOLDS', [('LOSS ', 0)]),
+        ('overbar', {G: 'ta=1.0,tb=1.0,tn=1.0,tn@prose=1.101,ta@log=4.0,tb@log=4.0,tn@log=4.201'}, None, 'FAILS 4', []),
+        # within the noise: B2 differs from B by 0.3 in one group, N - B = 0.2: UNDECIDED, not a loss
+        ('undecided', {G: EQ + ',tn@prose=1.2,tb@prose@0=1.3'}, None, 'HOLDS', [('UNDECIDED %s %s prose' % (G, ids[0]), 1)]),
+        # TIMING-4: completeness from the EXPECTED key set
+        ('droprow', {}, drop_row, 'STOP', [('VERDICT r70 %s STOP rows: 1 of the population missing (%s)' % (G, ids[1]), 1)]),
+        ('extrarow', {}, extra_row, 'STOP', [('VERDICT r70 %s STOP rows: 0 of the population missing (), 1 not in it (Xnotinpop)' % (G,), 1)]),
+        ('dropline', {G: LOSSP}, drop_line, 'STOP', [('VERDICT r70 %s STOP keys: 1 missing (%s prose tn 2)' % (G, ids[0]), 1)]),
+        # TIMING-9: the BAD state a real leg reaches names its cause
+        ('bad', {}, bad_build, 'STOP', [('VERDICT r70 %s STOP answers %s' % (G, ids[0]), 1)]),
+        ('census', {}, census, 'STOP', [('VERDICT r70 %s STOP census %s' % (G, ids[0]), 1)]),
+        # TIMING-7: both legs read; a shared-field difference STOPs every leg, in either argv order
+        ('nolegs', {}, nolegs, 'STOP', [('VERDICT r70 %s STOP' % C, 1), ('VERDICT r70 %s HOLDS' % G, 1)]),
+        ('differ', {}, differ, 'STOP', [('VERDICT r70 %s STOP the legs differ' % G, 1), ('VERDICT r70 %s STOP the legs differ' % C, 1)]),
+        ('differrev', {}, differ, 'STOP', [('VERDICT r70 %s STOP the legs differ' % G, 1), ('VERDICT r70 %s STOP the legs differ' % C, 1)]),
+        ('oneleg', {}, None, 'STOP the reader needs one gcc* and one clang* leg', []),
+        # TIMING-6: STOP > FAIL > VOID > HOLDS, one case a pair (FAIL>HOLDS is `fails`, VOID>HOLDS `void`, STOP>HOLDS `bad`)
+        ('stop>fail', {G: LOSSP}, census, 'STOP', [('LOSS ', 0)]),
+        ('stop>void', {G: VOIDN}, census, 'STOP', []),
+        ('stopclang>fail', {G: LOSSP}, nolegs, 'STOP', [('LOSS %s %s prose' % (G, ids[0]), 1)]),
+        ('fail>void', {G: LOSSP + ',tb@source=1.1'}, None, 'FAILS 2', [('VERDICT r70 %s FAILS 2' % G, 1)]),
+        ('fail>voidclang', {G: LOSSP, C: VOIDN}, None, 'FAILS 2', [('VERDICT r70 %s VOID source' % C, 1)]),
+        # a loss on a VOID text is not a FAIL: listed, and the text is VOID
+        ('lossonvoid', {G: 'ta=1.0,tb=1.0,tn=1.0,tn@source=1.5,tb@source=1.1'}, None, 'VOID %s:source' % G, [('on a VOID text', 1)]),
+    ]
+    ok = n = 0
+    for tag, stub, plant, want, extra in cases:
+        n += 1
+        o, dirs = leg(tag, stub)
         if plant: plant(o)
-        return [os.path.join(o, c) for c in cc]
-    if not os.path.exists(scr + '/t/prose'):
-        subprocess.run([sys.executable, '-I', W, 'texts', scr], check=True, capture_output=True)
-    def bad(o): open(os.path.join(o, cc[0], rid, 'check.txt'), 'a').write('BAD planted\n')
-    def nolegs(o): os.rename(os.path.join(o, cc[1], 'times.tsv'), os.path.join(o, cc[1], 'times.moved'))
-    def differ(o): open(os.path.join(o, cc[1], 'shared.txt'), 'a').write('row planted\n')
-    cases = [('holds', {'*': 'ta=1.0,tb=1.0,tn=1.0'}, None, 'VERDICT r70 gcc HOLDS'),
-             ('fails', {cc[0]: 'ta=1.0,tb=1.0,tn=1.2', '*': 'ta=1.0,tb=1.0,tn=1.0'}, None, 'VERDICT r70 gcc FAILS'),
-             ('clangloss', {cc[1]: 'ta=1.0,tb=1.0,tn=1.2', '*': 'ta=1.0,tb=1.0,tn=1.0'}, None, 'VERDICT r70 gcc HOLDS'),
-             ('void', {'*': 'ta=1.0,tb=1.1,tn=1.0'}, None, 'VERDICT r70 gcc VOID'),
-             ('bad', {'*': 'ta=1.0,tb=1.0,tn=1.0'}, bad, 'VERDICT r70 gcc STOP'),
-             ('nolegs', {'*': 'ta=1.0,tb=1.0,tn=1.0'}, nolegs, 'VERDICT r70 gcc HOLDS'),
-             ('differ', {'*': 'ta=1.0,tb=1.0,tn=1.0'}, differ, 'VERDICT r70 gcc HOLDS')]
-    for tag, stub, plant, want in cases:
-        n += 1; dirs = leg(tag, stub, plant); got = []
-        last = verdict(dirs, got.append)
-        good = last.startswith(want)
-        if tag == 'clangloss': good = good and any(l.startswith('LOSS ' + cc[1]) for l in got)   # R-4: clang losses listed
-        if tag in ('nolegs', 'differ'): good = good and any(l.startswith('VERDICT r70 %s STOP' % cc[1]) for l in got)
-        ok += good; print('selftest %-10s %s  (%s)' % (tag, 'ok' if good else 'WRONG', last))
+        if tag == 'differrev': dirs = dirs[::-1]
+        if tag == 'oneleg': dirs = dirs[:1]
+        got = []; last = verdict(dirs, got.append, P, L)
+        good = last.startswith('VERDICT r70 FINAL ' + want)
+        for pre, k in extra:   # a line STARTING with pre (a listing or verdict line), else a line CONTAINING it; k = wanted or not
+            hit = any(l.startswith(pre) if pre.split()[0] in ('LOSS', 'VERDICT', 'UNDECIDED') else pre in l for l in got)
+            good = good and hit == bool(k)
+        rc = subprocess.run([sys.executable, '-I', os.path.abspath(__file__), '--pop', P, '--layouts', str(L), *dirs], capture_output=True).returncode
+        good = good and (rc == 0) == (want == 'HOLDS')
+        ok += good; print('selftest %-15s %s  (%s)' % (tag, 'ok' if good else 'WRONG', last))
+        if not good: print('\n'.join('    ' + l for l in got))
     print('selftest: %d of %d' % (ok, n)); return ok == n
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a and a[0] == '--selftest': sys.exit(0 if selftest(a[1]) else 1)
-    last = verdict(a); sys.exit(0 if last.endswith('HOLDS') else 1)
+    pop, L = None, 16
+    while a and a[0] in ('--pop', '--layouts'):
+        if a[0] == '--pop': pop = a[1]
+        else: L = int(a[1])
+        a = a[2:]
+    last = verdict(a, pop=pop, L=L); sys.exit(0 if last == 'VERDICT r70 FINAL HOLDS' else 1)

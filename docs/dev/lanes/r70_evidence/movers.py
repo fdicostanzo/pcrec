@@ -1,6 +1,8 @@
 """r70 movers: every (corpus pattern, arm) whose default text differs from `--memfn=no-walk-rotated`, the R-70
-movers, listed by arm.  python3 -I movers.py PCREC ROOT OUT.tsv [JOBS]
-Arms: byte, utf8, nocap byte, nocap utf8, -i byte, -i utf8 (the per-arm census of r70_report.md); the corpus is
+movers, listed by arm.  python3 -I movers.py PCREC ROOT OUT.tsv [JOBS [ARM,ARM..]]
+Arms: byte, utf8, nocap byte, nocap utf8, -i byte, -i utf8 (the per-arm census of r70_report.md), and (r444 TIMING-1)
+nocap -i byte, nocap -i utf8: the groups-off x -i arms the first census left out. ARM,ARM.. runs only those arms (the
+r70fix lane ran `ncicbyte,ncicutf8` and appended its rows to the first six arms' file); the corpus is
 emit_sweep's distinct corpus patterns (enumerate_corpus + distinct_patterns), the c-default stream.
 Columns: id (J + sha256 of `arm TAB pattern`, 10 hex), arm, set, enc, icase, pattern_esc (units.tsv's own five columns
 after id and arm, so jumpsall.sh / answers.sh read it with the arm column cut)."""
@@ -8,14 +10,17 @@ import hashlib, os, sys
 from concurrent.futures import ThreadPoolExecutor
 
 ARMS = [('byte', 'def', 'byte', 0), ('utf8', 'def', 'utf8', 0), ('ncbyte', 'nocap', 'byte', 0),
-        ('ncutf8', 'nocap', 'utf8', 0), ('icbyte', 'def', 'byte', 1), ('icutf8', 'def', 'utf8', 1)]
+        ('ncutf8', 'nocap', 'utf8', 0), ('icbyte', 'def', 'byte', 1), ('icutf8', 'def', 'utf8', 1),
+        ('ncicbyte', 'nocap', 'byte', 1), ('ncicutf8', 'nocap', 'utf8', 1)]
 
 
 def flags(st, enc, ic):
     return (['--no-captures'] if st == 'nocap' else []) + (['-e', 'utf8'] if enc == 'utf8' else []) + (['-i'] if ic else [])
 
 
-def main(pcrec, root, out, jobs=8):
+def main(pcrec, root, out, jobs=8, only=None):
+    arms = [a for a in ARMS if not only or a[0] in only.split(',')]
+    assert arms and (not only or len(arms) == len(only.split(','))), 'unknown arm in %r' % only
     sys.path.insert(0, os.path.join(root, 'scripts'))
     import emit_sweep as es
     pats = es.distinct_patterns(es.enumerate_corpus(pcrec, root, 60), 1)
@@ -27,7 +32,7 @@ def main(pcrec, root, out, jobs=8):
         b = es.compile_stream_c(pcrec, p, 60, engine=None, extra=f + ['--memfn=no-walk-rotated'])
         return job if (a[0] and b[0] and a[1] != b[1]) else None
 
-    work = [(a, st, enc, ic, p) for a, st, enc, ic in ARMS for p in pats]
+    work = [(a, st, enc, ic, p) for a, st, enc, ic in arms for p in pats]
     with ThreadPoolExecutor(jobs) as ex:
         hits = [h for h in ex.map(one, work) if h]
     with open(out, 'w') as fo:
@@ -40,9 +45,9 @@ def main(pcrec, root, out, jobs=8):
     for h in hits:
         n[h[0]] = n.get(h[0], 0) + 1
     print('movers: %d patterns, %d (pattern, arm) rows: %s -> %s sha256 %s' % (
-        len(pats), len(hits), ' '.join('%s=%d' % (a[0], n.get(a[0], 0)) for a in ARMS), out,
+        len(pats), len(hits), ' '.join('%s=%d' % (a[0], n.get(a[0], 0)) for a in arms), out,
         hashlib.sha256(open(out, 'rb').read()).hexdigest()))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], sys.argv[3], *(int(x) for x in sys.argv[4:5]))
+    main(sys.argv[1], sys.argv[2], sys.argv[3], *(int(x) for x in sys.argv[4:5]), *sys.argv[5:6])
