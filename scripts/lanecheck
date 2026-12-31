@@ -36,7 +36,8 @@
 #   files: P; Q         extra paths that must be committed
 #   dirty-ok: P; Q      paths (prefix match) the tree may leave dirty
 #   keep: PATH -- why    (may repeat) a large item the lane leaves standing: build/, scratch/NAME/x, or absolute;
-#                       the reason is printed. An empty reason or a path that is not there is an issue.
+#                       the reason is printed. An issue: an empty reason, a path that is not there, a second path or a `;`
+#                       in the reason, a keep line in another file than docs/dev/lanes/NAME_deliver.txt.
 #   owed: none|KEY ..   report section STATE AT HANDOFF has a LINE declaring owed none
 #                       (starting `OWED: none` / `- OWED none`; a sentence merely
 #                       quoting the words does not count), or
@@ -159,7 +160,9 @@ def has_body(body):
 
 def lane_keeps(spec, tree, base, name):
     """-> ([(absolute path, reason)], [what is wrong with a keep line]). A path lies in the worktree or in scratch/NAME."""
-    keeps, bad = [], []
+    keeps = []
+    bad = ["a `keep:` that does not begin its line, in the field %s: %s" % (k, v[:120])
+           for k in spec if k != "keep" for v in spec[k] if re.search(r"\bkeep\s*[:=]", v, re.I)]
     for raw in spec.get("keep", []):
         m = re.match(r"^(.*?)(?:(?:^|\s+)--(?:\s+(.*))?)?$", raw, re.S)
         path, reason = m.group(1).strip(), (m.group(2) or "").strip()
@@ -172,6 +175,8 @@ def lane_keeps(spec, tree, base, name):
             bad.append("keep: %s does not exist" % path)
         elif not reason:
             bad.append("keep: %s has no reason (keep: PATH -- why)" % path)
+        elif re.search(r"keep\s*[:=]|(^|\s)--(\s|$)|;", reason, re.I):    # the reader joins what follows, `;` between
+            bad.append("keep: %s: its reason runs on into something else (%s): one path a line, `keep:` first, no `;`" % (path, reason[:80]))
         else:
             keeps.append((full, reason))
     return keeps, bad
@@ -182,6 +187,10 @@ def left_behind(top, name, spec, deliver):
     real = "/var/tmp/pcrec-" + pwd.getpwuid(os.getuid()).pw_name
     base = os.environ.get("PCREC_TMPDIR") or real
     keeps, issues = lane_keeps(spec, top, base, name)
+    own = os.path.join(top, "docs/dev/lanes/%s_deliver.txt" % name)
+    if spec.get("keep") and deliver != own:
+        issues.append("keep lines are read from %s only, not from %s: move them there" % (own, deliver))
+        keeps = []
     notes = ["kept by you: %s -- %s" % (os.path.relpath(p, top if p.startswith(top) else base), r) for p, r in keeps]
     tool = os.path.join(HERE, "scratchprune")
     repo = ["-C", os.path.dirname(os.path.dirname(top))] if base.startswith(real + "/scratch/") else []

@@ -27,6 +27,7 @@ _spec.loader.exec_module(R)
 Refused = R.Refused
 
 MARKER, STATE, WANTED, KEEPLIST = '.pcrec-scratch-root', '.scratchprune', 'wanted', 'docs/dev/cleanup/scratch_keep.txt'
+TREE = 'tree'    # in a tree+ run: which worktree its items left
 QUIET_MIN, HOLD_H, MGR_DAYS, PROCS = 120, 24, 3, 3
 # UNMEASURED: a run above either cap needs the exact number of folders typed (--count). 2026-12-23: about 35 folders and
 # 85 GB finish in a busy day. The age rule counts the many small files of the root too.
@@ -124,9 +125,11 @@ class World:
         return out
 
     def tree_cites(self, lane):
-        """The committed lines that name a path in that lane's worktree."""
+        """The committed lines that name a path in that lane's worktree, and the text of the lane's own report."""
         if lane not in self._cites:
-            self._cites[lane] = self.git('grep', '-I', '-h', '-F', '-e', 'worktrees/%s/' % lane, *self.refs({lane}), ok=(0, 1))
+            grep, refs = ('grep', '-I', '-h'), self.refs({lane})
+            self._cites[lane] = (self.git(*grep, '-F', '-e', 'worktrees/%s/' % lane, *refs, ok=(0, 1)),
+                                 self.git(*grep, '-e', '', *refs, '--', '*/%s_report.md' % lane, ok=(0, 1)))
         return self._cites[lane]
 
     def keeps(self, lane):
@@ -261,8 +264,9 @@ class World:
 
     @functools.cached_property
     def briefs(self):
-        """[(worktree, the words of its lane's brief or lane file)] for every worktree that still stands. A lane file is a file
-        directly in its docs/dev/lanes/ that main does not have or that bears its name; a brief may name another worktree."""
+        """[(worktree, file, its words)]: the brief and the lane files of every worktree that still stands. A lane file is a file
+        directly in its docs/dev/lanes/ that main does not have or that bears its name; a brief may name another worktree.
+        A brief that belongs to no standing worktree has '' (its lane may be about to start)."""
         out, main = [], set(self.git('ls-tree', '--name-only', 'refs/heads/main', 'docs/dev/lanes/').split('\n'))
         live = {os.path.basename(t): t for t in self.worktrees if t != self.repo and os.path.isdir(t)}
         files = [(n, f) for n, t in live.items() for f in glob.glob(glob.escape(t) + '/docs/dev/lanes/*')
@@ -270,11 +274,11 @@ class World:
         for f in glob.glob(glob.escape(self.repo) + '/worktrees/.mgr/*brief*'):
             with open(f, encoding='utf8', errors='replace') as h:
                 text = h.read()
-            files += [(n, f) for n in live if os.path.basename(f).startswith(n + '_') or re.search(r'worktrees/%s(?![\w-])' % re.escape(n), text)]
+            files += [(n, f) for n in live if os.path.basename(f).startswith(n + '_') or re.search(r'worktrees/%s(?![\w-])' % re.escape(n), text)] or [('', f)]
         for n, f in files:
             if os.path.isfile(f):
                 with open(f, encoding='utf8', errors='replace') as h:
-                    out.append((n, named(h.read())))
+                    out.append((n, f, named(h.read())))
         return out
 
     @functools.cached_property
@@ -356,7 +360,7 @@ def r_shape(w, c, f):
 
 
 def r_list(w, c, f):
-    for n in c.path.split('/'):
+    for n in [*c.path.split('/'), c.lane]:    # a worktree item's path does not say whose it is
         if n in w.keep:
             return 'on the keep list: ' + w.keep[n]
 
@@ -415,8 +419,8 @@ def r_done(w, c, f):
 
 
 def r_brief(w, c, f):
-    for n, (words, starts) in w.briefs:
-        if c.name in words or c.name.startswith(tuple(starts)):
+    for n, _, (words, starts) in w.briefs:
+        if n and (c.name in words or c.name.startswith(tuple(starts))):
             return 'the brief or a lane file of worktrees/%s names it' % n
 
 
@@ -457,7 +461,17 @@ def r_cited(w, c, f):
 # First match decides. The second field: said aloud by the quiet age run (we could not tell, or it cannot go).
 # ---------------------------------------------------------------- a lane's own items, at its end (--lane)
 # The lane says its work is done, so r_done and r_quiet are not asked: what it leaves is minutes old. Its names (`build`, `tmp`)
-# are everybody's words, so processes are matched by PATH, and jobs and briefs by the LANE's name.
+# are everybody's words, so what protects them is mostly asked for the LANE: whoever uses one thing of a lane may use the rest.
+
+def places(w, lane):
+    """Where a lane's items stand: its worktree and its scratch folder."""
+    return [w.repo + '/worktrees/' + lane, w.root.base + '/scratch/' + lane]
+
+
+def says(path):
+    """A pattern for a path in a text: not the beginning of a longer name."""
+    return re.escape(path) + r'(?![\w-]|\.\w)'
+
 
 def ancestors():
     out, p = set(), os.getpid()
@@ -471,7 +485,7 @@ def ancestors():
 def r_kept(w, c, f):
     p = (c.tree or w.root).base + '/' + c.path
     for k, reason in w.keeps(c.lane):
-        if k == p or k.startswith(p + '/') or p.startswith(k + '/'):
+        if any(x == p or x.startswith(p + '/') or p.startswith(x + '/') for x in (k, os.path.realpath(k))):    # a link: its bytes too
             return 'kept by the lane: ' + reason
 
 
@@ -480,21 +494,23 @@ def r_tracked(w, c, f):
         at = ['-C', c.tree.base]
         if R.git(at, '--literal-pathspecs', 'ls-files', '-z', '--', c.path) or R.git(at, '--literal-pathspecs', 'ls-tree', '-r', '-z', 'HEAD', '--', c.path):
             return 'it holds a tracked file'
+        if R.git(at, '--literal-pathspecs', 'ls-files', '-o', '--exclude-standard', '-z', '--', c.path):
+            return 'untracked and not ignored: commit it, or remove it yourself'    # it may be work
 
 
 def r_lane_use(w, c, f):
+    """A process, our own parents aside, that stands at or below either place of the lane, or names one, keeps all the lane has."""
     paths = c.live[0][0]
     if any(p in c.full or p.startswith(tuple(x + e for x in c.full for e in ('/', ' (deleted)'))) for p in paths):
         return 'in use by a process'
     cwds, cmds = w.seen
     mine = ancestors()
-    top = c.tree.base if c.tree else w.root.base + '/scratch/' + c.lane
-    if any(t == top and p not in mine for p, t in cwds.items()):
-        return 'a process stands in ' + ('the worktree' if c.tree else 'the scratch folder')
-    words = c.full + [('worktrees/%s/%s' % (c.lane, c.path)) if c.tree else c.path]
-    pat = re.compile('(%s)(?![\\w.-])' % '|'.join(map(re.escape, words)))
+    top = tuple(p + '/' for p in places(w, c.lane))
+    if any((t + '/').startswith(top) for p, t in cwds.items() if p not in mine):
+        return "a process stands in the lane's worktree or scratch folder"
+    pat = re.compile('|'.join(map(says, ['worktrees/' + c.lane, 'scratch/' + c.lane, *c.full])))
     if any(pat.search(t) for p, t in cmds.items() if p not in mine):
-        return 'a process names it'
+        return "a process names the lane's worktree or scratch folder"
 
 
 def r_lane_queue(w, c, f):
@@ -504,16 +520,20 @@ def r_lane_queue(w, c, f):
 
 
 def r_lane_brief(w, c, f):
-    for n, (words, _) in w.briefs:
-        if n != c.lane and c.lane in words and c.name in words:
-            return 'the brief or a lane file of worktrees/%s names it' % n
+    for _, path, (words, _) in w.briefs:
+        if not os.path.basename(path).startswith(c.lane + '_') and c.lane in words and c.name in words:
+            return 'a brief or a lane file names it: ' + ascii(os.path.basename(path))
 
 
 def r_lane_cited(w, c, f):
     if not c.tree:
         return r_cited(w, c, f)
-    if re.search(re.escape('worktrees/%s/%s' % (c.lane, c.path)) + r'(?![\w-]|\.\w)', w.tree_cites(c.lane)):
+    lines, report = w.tree_cites(c.lane)
+    if re.search(says('worktrees/%s/%s' % (c.lane, c.path)), lines):
         return 'a committed document names it'
+    # in its own report a lane writes paths as they are in its tree; `build/` alone is every lane's word
+    if re.search(r'(?<![\w.-])' + (r'build/[\w*$<{]' if c.path == 'build' else says(c.path)), report):
+        return "the lane's report names it"
 
 
 LANE_RULES = ((r_shape, 0), (r_list, 0), (r_kept, 0), (r_tracked, 1), (r_lane_use, 0), (r_lane_queue, 0), (r_lane_brief, 0),
@@ -657,6 +677,12 @@ def audit(root, *words, must=False):
         print('scratchprune: no line in audit.log: %s' % x, file=sys.stderr)
 
 
+def tree_id(base):
+    """What tells a worktree from another one made later under its name: git writes its .git file once."""
+    s = os.lstat(base + '/.git')
+    return '%d %d\n' % (s.st_ino, s.st_mtime_ns)
+
+
 def hold(w, todo, kind):
     """Stage 1: each folder is judged and scanned again, its list is written, then its units are renamed into the run."""
     run = '%s-%s' % (kind, R.stamp(time.time_ns(), 6))
@@ -668,6 +694,9 @@ def hold(w, todo, kind):
     held = R.descend(rfd, ['held'])
     if os.fstat(held).st_dev != os.fstat(w.root.scratch).st_dev:
         raise Refused('the holding area is on another disk')
+    if todo[0].tree:
+        with os.fdopen(os.open(TREE, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=rfd), 'w') as f:
+            f.write(tree_id(todo[0].tree.base))
     for i, c in enumerate(todo):
         n = 0
         try:
@@ -764,7 +793,7 @@ def tidy(root, run, rfd):
     """A run that holds nothing any more goes: its lists, held/ and its own directory. Not asked for a run that an undo found
     incomplete or could not read: its lists are the only record of what is missing, until --purge RUN --now."""
     names, held = os.listdir(rfd), R.there(rfd, 'held')
-    if set(names) <= set(lists(rfd)) | {'held', WANTED} and not (held and os.listdir(R.descend(rfd, ['held']))):
+    if set(names) <= set(lists(rfd)) | {'held', WANTED, TREE} and not (held and os.listdir(R.descend(rfd, ['held']))):
         R.forget(rfd, [n for n in names if n != 'held'], 'held')
         os.rmdir(run, dir_fd=R.descend(root.state(), ['runs']))
         audit(root, 'run over', run)
@@ -848,6 +877,9 @@ def undo(root, run, rfd, repo):
         if kind == 'tree':    # a lane's worktree items go back into that worktree, if it is still there
             base = repo + '/worktrees/' + lane
             top = R.open_root(base)
+            with os.fdopen(os.open(TREE, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=rfd)) as f:
+                if f.read() != tree_id(base):
+                    raise Refused('worktrees/%s is not the worktree they came from: it was made again since' % lane)
         held = R.descend(rfd, ['held']) if R.there(rfd, 'held') else None
         for name, unit, entries, why in each_unit(rfd, held, back=True):
             try:
@@ -962,19 +994,21 @@ def lane_run(w, name, apply, count):
     todo = [c for c, why in judged if why is None]
     size, cap = sum(c.facts.bytes for c in todo), CAPS['finished']
     over = len(todo) > cap[0] or size > cap[1]
+    if over and not apply:    # the cap is there for a person to look: a lane passes, and is told no number to type
+        judged = [(c, why or 'over the cap of %d items or %s in one run: ask main' % (cap[0], gb(cap[1]))) for c, why in judged]
     for c, why in judged:
         if why:
             print('KEEP    %-28s %9s  %s' % (ascii(c.path)[1:-1], gb(c.facts.bytes), why))
         elif not apply:
             print('REMOVE  %-28s %9s  its own, at its end' % (c.path, gb(c.facts.bytes)))
     print('scratchprune: lane %s: %d to put away, %s; %d kept; %d items under %s pass' % (
-        name, len(todo), gb(size), len(judged) - len(todo), small, gb(LANE_FLOOR)))
+        name, len(todo), gb(size), len(judged) - sum(why is None for _, why in judged), small, gb(LANE_FLOOR)))
     if not apply:
-        if todo:
-            print('dry run, nothing changed. Next: %s/scratchprune --lane %s --apply%s' % (HERE, name, ' --count %d' % len(todo) if over else ''))
+        if todo and not over:
+            print('dry run, nothing changed. Next: %s/scratchprune --lane %s --apply' % (HERE, name))
         return 0
     if (over or count is not None) and count != len(todo):
-        print('scratchprune: refused, nothing moved: %d items, %s, the cap is %d and %s: give the dry run\'s number as --count' % (
+        print('scratchprune: refused, nothing moved: %d items, %s, the cap is %d and %s: ask main, who may give that number as --count' % (
             len(todo), gb(size), cap[0], gb(cap[1])), file=sys.stderr)
         return 2
     bad = 0
