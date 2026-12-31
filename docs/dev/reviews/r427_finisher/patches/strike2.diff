@@ -1,0 +1,46 @@
+diff -ru /var/tmp/pcrec-pcrec/scratch/crit-finisher-design/borrow.5bbc6956/src/gen/emit_vm.c /var/tmp/pcrec-pcrec/scratch/crit-finisher-design/borrow.6c3be746/src/gen/emit_vm.c
+--- a/src/gen/emit_vm.c	2026-12-30 09:39:38.000000000 -0500
++++ a/src/gen/emit_vm.c	2026-12-30 10:32:52.106243832 -0500
+@@ -14506,6 +14506,7 @@
+              * `locate-then-finish` emitter (src/gen/emit_comb.c). */
+             const PcrecEntryText t = { .body = prefn };
+             pcrec_emit_split_prime(cx, c);
++            if (job->finish) pcrec_emit_finish(cx, c);
+             pcrec_emit_entry(cx, g, PCREC_ENTRY_PREFILTER, &t);
+         }
+         pcrec_sb_puts(c, "\n");
+diff -ru /var/tmp/pcrec-pcrec/scratch/crit-finisher-design/borrow.5bbc6956/src/opt/select_engine.c /var/tmp/pcrec-pcrec/scratch/crit-finisher-design/borrow.6c3be746/src/opt/select_engine.c
+--- a/src/opt/select_engine.c	2026-12-30 10:26:10.310847720 -0500
++++ a/src/opt/select_engine.c	2026-12-30 10:36:14.968648364 -0500
+@@ -1788,6 +1788,13 @@
+            pcrec_axis_on(q->cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0) &&
+            q->fit->prefilter && !pcrec_prefilter_collapses(q->fit);
+ }
++static bool fin_split_moving(const FinAsk *q)
++{
++    return fin_hosted(q) && q->fit->caps_verdict == CAPV_MOVING &&
++           pcrec_axis_on(q->cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0) &&
++           q->fit->prefilter && !pcrec_prefilter_collapses(q->fit) &&
++           !pcrec_mark_finish_pattern_why(q->cx, q->fit);
++}
+ static bool fin_dfa_asked(const FinAsk *q) { return q->cx->opt->engine == PCREC_ENGINE_DFA; }
+ static void refuse_dfa(const FinAsk *q)
+ {
+@@ -1811,6 +1818,7 @@
+     { "addition",         FE_BOTH,   fin_addition,        false, ENGM_DFA, NULL,          BACK_REFUSE },
+     { "group-step",       FE_BOTH,   fin_group_step,      false, ENGM_DFA, NULL,          BACK_REFUSE },
+     { "split",            FE_SEARCH, fin_split,           false, ENGM_DFA, NULL,          BACK_STRIKE },
++    { "split-moving",     FE_SEARCH, fin_split_moving,    false, ENGM_DFA, NULL,          BACK_STRIKE },
+     { "dfa-refused",      FE_BOTH,   fin_dfa_asked,       false, 0,        refuse_dfa,    BACK_NONE },
+     { "vm",               FE_BOTH,   fin_vm,              false, ENGM_VM,  NULL,          BACK_REFUSE },
+ };
+@@ -1827,7 +1835,8 @@
+ }
+ bool pcrec_finisher_is_group_step(const EngineFit *f)
+ {
+-    return f->by[0] && f->by[0]->when == fin_group_step;
++    return (f->by[0] && f->by[0]->when == fin_group_step) ||
++           (f->by[1] && f->by[1]->when == fin_split_moving);
+ }
+ unsigned pcrec_finisher_strike(const EngineFit *f)
+ {

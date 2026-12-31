@@ -1,0 +1,12 @@
+--- a/src/opt/select_engine.c
++++ b/src/opt/select_engine.c
+@@ -1803,8 +1803,8 @@
+ static bool fin_vm(const FinAsk *q) { return (q->fit->hosts & ENGM_VM) != 0; }
+ 
+ static const FinisherRow finisher_rows[] = {
++    { "boundary-refused", FE_BOTH,   fin_island_conflict, false, 0,        refuse_island, BACK_NONE },
+     { "and-refused",      FE_BOTH,   fin_and_conflict,    false, 0,        refuse_and,    BACK_NONE },
+-    { "boundary-refused", FE_BOTH,   fin_island_conflict, false, 0,        refuse_island, BACK_NONE },
+     { "vm-asked",         FE_BOTH,   fin_vm_asked,        false, ENGM_VM,  NULL,          BACK_REFUSE },
+     { "empty",            FE_BOTH,   fin_empty,           true,  ENGM_DFA, NULL,          BACK_NONE },
+     { "no-groups",        FE_BOTH,   fin_no_groups,       false, ENGM_DFA, NULL,          BACK_LADDER },

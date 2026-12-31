@@ -1,5 +1,5 @@
 # Captures on the DFA: [ENG-TDFA]
-verified: e02acb08e51a246c999dfb2672a0edbc40e1b67f 2026-12-30
+verified: 4e8c595e8fa5255b7b677b3e65ee0e58a990e6bf 2026-12-31
 
 **Goal.** Tags in DFA states: START tags recover a match start in the forward scan (no reverse pass; subsumes
 start landing), CAPTURE tags give submatch extraction so capture-bearing patterns need not route to the VM.
@@ -28,9 +28,10 @@ counts; class patterns of fixed width can search slower without a match, as thei
   `--engine=dfa`, and by default where no VM can run the pattern (`&`, a UCP boundary in utf8); no earlier artifact
   moved, no abi event. U4d, the split of the 471, is FOUR units (§9):
 i the reverse floor (D208 add. 10; BUILT, lane backfloor, tuning §2.62), ii groundwork, no mover, BUILT (lane/capu4d2),
-iii the split built switched off, BUILT (lane/capu4d3; abi 121, `RX_VM_SEARCH`, `-fno-vm-free-search`, tuning §2.63), iv the switch, BUILT (lane/capu4d4): the split is the
+iii the split built switched off, BUILT (lane/capu4d3; abi 121, `RX_VM_SEARCH`, `-fno-vm-free-search`, tuning §2.63), iv the switch, LANDED 2026-12-31: the split is the
 default, 566 corpus rows (a pattern with its options; 513 distinct patterns) split and 10 that never match become DFA artifacts,
-the lever is retired; it alone waits for the timing rule (§6; amended before data: own programs, 16 code layouts, capnight_report.md).
+timed (§6) and cleared by D257 with one TEMPORARY row, `narrow-place`: no window search where no place of the match
+admits at most two byte values (17 texts, tuning §2.63¶2a).
 D208 add. 9, 10: fix search choice before iv. New split conditions: no `--engine=vm`, no live counter loop (§4.1).
 - Next after U4: group 0 at a fixed place, `(?<0>B)` (§7), then tag edges (§8).
 - U5 the VM consumer: DEFERRED (D77).

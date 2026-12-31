@@ -11986,6 +11986,11 @@ typedef struct PcrecLmwalk {
     const void   *key_st, *key_ast, *key_fst;
     int           key_n, key_fn;
 } PcrecLmwalk;
+/* TEMPORARY (D257), src/gen/known.c: does the pattern keep the forward scan
+ * because it has groups to fill, the window search would take it, and no place
+ * of its match admits at most two byte values? Read by the row `narrow-place` of `lmwalk_conj[]`; the row of
+ * that name in `cover_conj[]` computes it. */
+bool pcrec_wide_groups(Ctx *cx);
 /* The decision, walked on first ask (src/gen/lmwalk.c). Reads `Job.lm_root`. */
 const PcrecLmwalk *pcrec_lmwalk(Ctx *cx);
 /* THE BUILD GATE (r7 FIX-4): false under the row's deny (`-fno-landmark-walk`,

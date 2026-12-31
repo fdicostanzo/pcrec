@@ -77,6 +77,7 @@ Machines:
 - **SIM-45** A rule KEYED BY NODE (a branch choice, a width group): drill it under an EXACT repeat (each copy chooses on its own) and at a MERGED description position (same-width branches sharing a byte position).
 - **SIM-46** Each row of a choice table: craft a subject on which the OLD choice ended the search early, and count loads at n, 2n, 4n under the new one; a census over the corpus sizes a population and clears no row of growth.
 - **SIM-47** "The engine did not change" is not "the matcher did not change": an engine census compares the prefilter and selection stamps too (r321 F7, F8).
+- **SIM-48** A design that promises "the next X is a row": one critic ADDS that row in a borrowed tree, runs a pattern that takes it, and lists every other edit it needed.
 
 ## census (grammar)
 
@@ -138,6 +139,8 @@ Machines:
 - **READY-10** A timing or verdict table for a NEW unit is named in one lens's brief as its own sub-part.
 - **READY-11** A frozen verdict table is first run on the figures already known: a table they decide is not a test (r336 F4).
 - **READY-12** A section addressed to the OWNER is read sentence by sentence against the RAW evidence, not its summary, and each question shows its price beside its gain (r337 G1 to G4).
+- **READY-13** A change that makes emitted text SMALLER: every witness that exists because a text was too big (a size stamp, a retry) is asked again.
+- **READY-14** An exception proposed to a frozen rule is run through the rule's own program on the committed rows before it is offered.
 
 ## mode closure
 

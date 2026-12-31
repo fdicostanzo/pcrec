@@ -742,19 +742,19 @@ fi
 
 # The FORCE forms stay do-or-die, UNCHANGED: same diagnostic text as before
 # this row, never a silent fallback.
-sel1_check_refuse() {   # sel1_check_refuse <label> [pcrec args...]
-    local label="$1"; shift
+sel1_check_refuse() {   # sel1_check_refuse <label> <advice> [pcrec args...]
+    local label="$1" adv="$2"; shift 2
     if pcrec_run "$PCREC" -p rx "$@" --features all -o "$WORKDIR/sel1_ref.c" \
             --pattern "$SEL1_PAT" >/dev/null 2>"$WORKDIR/sel1_ref.err"; then
         bad "[SEL-1] $label: compiled; expected the force form to stay do-or-die"
-    elif grep -q 'pattern too complex for the DFA engine (>32000 states; try --engine=vm)' \
+    elif grep -q -e "pattern too complex for the DFA engine (>32000 states; $adv)" \
             "$WORKDIR/sel1_ref.err"; then
         ok "[SEL-1] $label: still refuses with today's diagnostic, unchanged"
     else
         bad "[SEL-1] $label: refused, but not with the expected diagnostic: $(cat "$WORKDIR/sel1_ref.err")"
     fi
 }
-sel1_check_refuse "--engine=dfa (force)" --engine=dfa
+sel1_check_refuse "--engine=dfa (force)" "try --engine=vm" --engine=dfa
 # [OPT-4] 2026-08-29 — AND BACK AGAIN, WHICH IS WORTH ONE SENTENCE. Under the
 # knee this row went vacuous: the collapsed prefilter determinized to 319
 # states, the pattern stopped overflowing under `--engine=vm -fprefilter`, and
@@ -764,7 +764,7 @@ sel1_check_refuse "--engine=dfa (force)" --engine=dfa
 # The force forms never reach a rung by construction — `compile_driver` only
 # retries under `--engine=auto` with no `-fprefilter` — so no flag is needed
 # here to keep the subject.
-sel1_check_refuse "--engine=vm -fprefilter (force)" --engine=vm -fprefilter
+sel1_check_refuse "--engine=vm -fprefilter (force)" "drop -fprefilter" --engine=vm -fprefilter
 
 # ANSWER IDENTITY: the auto fallback artifact and a plain --engine=vm build
 # of the same pattern must agree -- on a subject that matches and on one that

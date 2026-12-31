@@ -1,0 +1,1 @@
+(?:a|ab){9}needle(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:(?:a|bc)defghijklmnopqrstuvwxyzabcdefghijkl|y)+|y)+|y)+|y)+|y)+|y)+|y)+|y)+|y)+|y)+|y)+|y)+(\s+){2}$

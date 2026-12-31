@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# grouprest-causes: TIMING. The cells way (d) loses in p1, one change each (run.py buildx);
+# gcc 15.2 -O2 then clang 21 -O2, 16 code layouts, one process at a time on core 6. Programs are prebuilt (grouprest_evidence/run.py build).
+set -u
+M=/home/pcrec/projects/pcrec; E=$M/worktrees/grouprest/docs/dev/lanes/grouprest_evidence; O=/var/tmp/pcrec-pcrec/scratch/grouprest/b1
+case "${1:-}" in
+  --dry-run)
+    n=$(ls -d "$O"/gcc/px/*/x15 "$O"/clang/px/*/x15 | wc -l); [ "$n" = 20 ] || { echo "programs built: $n of 20" >&2; exit 1; }
+    [ ! -e "$O/px.gcc.tsv" ] || { echo "$O holds a result already" >&2; exit 1; }
+    echo "would time 10 programs with gcc and 10 with clang, 16 layouts each, from $O"
+    echo "boxqueue: cap 900"; echo "boxqueue: patience none"; echo "boxqueue: est 200"; echo "boxqueue: idle-ok"
+    echo "boxqueue: expect parts=2 lines=^time px (gcc|clang) COMPLETE programs [0-9]+ bad 0 void 0"; exit 0 ;;
+  --ready)
+    h=$(date +%-H); [ "$h" -lt 19 ] && [ "$h" -ge 1 ] || { echo "the owner's hours"; exit 75; }
+    l=$(cut -d. -f1 /proc/loadavg); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
+    $M/scripts/loadshame --present >/dev/null 2>&1 || { echo "box not quiet (loadshame --present names a loader)"; exit 75; }; exit 0 ;;
+esac
+rc=0
+for c in gcc clang; do for p in px; do python3 -B "$E/run.py" time "$O" $c $p || rc=1; done; done
+exit $rc

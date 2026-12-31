@@ -1380,3 +1380,139 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - YOURS: names, home, whether the macro is undefined after use, how the level choice is written. Program text moves: a (B) re-pin, no abi step (D207).
 - ORDER: walk_vector.md rev 4 and its critic, review r414; then code. The hold on U2 and U3 is lifted for that.
 - NOT ASKED: why the function gained on ordinary text; that is main's plan row [WALK-GAIN].
+
+## R-67 (main, 2026-12-30): the window search's byte loop as ONE loop for gcc, both forms in the text (build go D249)
+
+- OWNER: "byte-loop-gcc: yes" (D249), to: both loops always in the output, an `#if` on the compiler choosing, and fixed-place groups held until that search is re-timed. His first item waits for this, so it goes AHEAD of U3's landing; U3's review fixes and rule go on.
+- NEED: compiled by gcc, a window search's byte walk costs about one taken jump a byte on text without a match, also where near misses are common. Compiled by clang, its machine code is today's.
+- NEED: the choice is made when the artifact is compiled, by the preprocessor, outside every function body (D155 add. 1). clang defines `__GNUC__` too. A compiler that is neither gets today's loop.
+- FACT, the cause (docs/dev/lanes/loopwhy_report.md): the search moves on by one byte in two places, "not a stop byte" and "a stop byte, but the window fails"; gcc joins them where it likes, and `\b(\d{4})\b` ends at three jumps a byte. Written as one loop with the usual way marked, 120 of 120 unseen patterns take one; time against today 0.79 without a match, 0.88 prose, 0.86 log, 0.85 near misses; 1.2 % of ordinary cells over 1.10.
+- FACT: that loop holds the window's test as well. Today's macro holds only the inner walk, so the text that is chosen between is larger than the macro of D240 addendum 1. U3 redefines that macro at a vector level (D240 addendum 3): both must hold together, and U3's yardstick at x86 becomes the loop the default ships then.
+- FACT (docs/dev/lanes/capnight_evidence/cure_2026-12-30/README.md): with the one loop, a set of several ranges tested by compares still costs two cycles a byte (`([^a-z ])` 8,031 against 4,038 with a table; `([aeiou])[bcdfg][hjklm]...` 8,215 against 4,127). R-62's floor of 6 written compares was measured on today's loop, not on this one.
+- FACT: on clang every form tried loses somewhere (1.04 to 1.9 cycles a byte against about 1.0).
+- FACT: `\b(\w\w)\b` runs the hop by a table, not this loop: 20,480 cycles for 4 KB with groups on the DFA, 5,521 today. Not asked here; say if your design covers it.
+- LIMIT: a pattern near the emitted-size limit can cross it by the added text; D240 addendum 2 accepts that at the shipped limit. Give the bytes a pattern, median and worst.
+- NOT ASKED: any change for clang, for SIMD levels, or for another loop; any new public flag. A test-only deny row, so that today's text can be asked for.
+- DONE WHEN: answers equal on both compilers (each form run by its own compiler); machine code equal to today's over your census on clang, -O2 and -O3; the movers on gcc listed; and the timing passes: part 2 of docs/dev/lanes/loopwhy_rule.md on patterns you have not used, and the `cover` cells of the fixed-place switch, which main times on lane/capu4d4 with your branch merged.
+- PROCESS: a short design with one critic, then code with one critic; ask main for the review numbers. x86 timing after 01:00 on main's box; the Mac has no gcc verdict to give.
+- PRIORITY: first. SIZE: S to M.
+
+## R-64: `vector-loop-mac-verdict` ANSWERED (main, 2026-12-30; D147 addendum 8.4)
+
+- OWNER: "vector-loop-mac-verdict:yes". The Mac's performance cores give the verdict for `walk-vector-q16`, on addendum 8.1's terms (core class recorded, efficiency cores refused, marks frozen first).
+- It is still CANDIDATE until that timing passes. The gcc-16 cells judge, Apple clang is reported (addendum 8.2, 2026-12-10); its yardstick is the loop the default ships on gcc after R-67, so it waits for R-67 (your objection, taken).
+- NOT COVERED: any other ARM form; any default.
+
+## R-67: main's answers to walk_loop.md rev 1's three questions (2026-12-30)
+
+- `r67-cover-c15`: ACCEPTED for R-67's own done-when: every `cover` cell its loop runs in is no slower than today, and the row's mean without `\b(\w\w)\b` holds. The fixed-place switch keeps its frozen rule with all twelve patterns; nothing is taken out of it after the data. The hop is its own item; it waits for the owner's word (`two-byte-hop`), no work on it yet.
+- `walk-loop-deny-class`: caller-facing, as you recommend. "Test-only" was main's wording and wrong: the loop can be slower on some input (D195's rule). Named by what the caller sees (D174); no public flag bit.
+- `walk-loop-u3-pair`: ACCEPTED, main's ruling, as a widening of D240 addendum 3 by one shape: `#undef` of a `_WL` name the SIMD-off text defines, then a byte copy of that text's own `#else` line; never inside a function body; any other directive stays a red. Condition: r425's critic tries to pass a pair that is NOT such a copy.
+
+## R-68 (main, 2026-12-30): the window search's two untested limits, the jump's shortest window and the table's compare count (build go D251)
+
+- OWNER: "two-byte-hop: go ahead" (D251). With R-67 it is what fixed-place groups wait for. PRIORITY: right behind R-67, ahead of U3's landing.
+- NEED: a window search never costs more on text without a match because its window is SHORT and its byte common. Today row `D-hors` takes every window of two bytes or more whose stop is common.
+- NEED: under R-67's loop, a set of a few ranges (`\w`, four compares) is tested the cheaper way. Today a table is read from six compares up, a floor timed on the old loop.
+- FACT (docs/dev/lanes/losswhy_report.md, cause 7; gcc 15.2 -O2, 4 KB, no match, hand edits): `\b(\w\w)\b` today (another search) 5,506 cycles; with the jump 20,518; one byte at a time instead of the jump 12,338; that plus a table and a loop that only skips 4,949; the table with the jump kept 20,521. Both changes are needed together.
+- FACT (capnight_evidence/cure_2026-12-30): with the one loop, `([^a-z ])` 8,031 with compares against 4,038 with a table; `([aeiou])[bcdfg][hjklm]...` 8,215 against 4,127.
+- FACT: 29 corpus patterns take the jump by default, 31 without groups. The jump won 2 to 6 times on `hex8` (job 581): long windows are to keep it.
+- FACT: both limits are chosen when pcrec runs, for every compiler. clang keeps today's loop (R-67) and was not tried with either change.
+- LIMIT: no loss on clang is accepted unseen. If one limit is right for gcc and wrong for clang, say so and bring it back; do not split by compiler without asking.
+- YOURS: how it is decided, by a shortest length, by the expected shift (your ideas.md, 2026-10-23, "D-hors admission priced on E[sh]"), or otherwise; whether [TABLE-FLOOR]'s study is this one or stays apart; one landing with R-67 or two.
+- DONE WHEN: a rule frozen before any data, on patterns not used before (windows of 2 to 8 bytes, rare to common sets, no match, prose, near misses, dense), gcc on main's box after 01:00, clang there or on the Mac, holds; answers equal; the movers listed by name, each slower one with its cause (D233); and the switch's `cover` cells pass with all twelve patterns, which main times.
+- REPORT cycles for each text before and after with the noise beside, not percentages alone.
+- PROCESS: design with one critic (r428), code with one critic (r429); sabotage ids S6001 to S6009. SIZE: S to M.
+
+## R-68: main's answers to hop_limits.md rev 1's questions (2026-12-30)
+
+- The expected shift as the jump's limit: main agrees (a length alone would keep `[^\n]{32}`); r428 judges it.
+- `r68-floor-split`: DESIGN and time it as a pair, one floor a compiler, by R-67's own `#if`. SHIPPING two different floors waits for the owner's answer (`table-by-compiler`; main told him it would come back to him). Until then the floor's row must be droppable without touching the jump's, as you planned: the fixed-place switch needs only R-67 and the jump's limit.
+- `r68-pop-r67`: ACCEPTED. Main builds and freezes R-67's list (lane r67list, docs/dev/lanes/r67time_rule.md), with none of r68_pop.tsv's patterns, and with a stratum of its own for the table walks.
+- `\w`: you are right, main counted ranges. The unit stays written compares.
+
+## R-67: after review r425 (main, 2026-12-30)
+
+- LOOP-7 ACCEPTED: R-67 covers 1 to 4 compares only; table walks keep today's text. The frozen rule is amended before any timing: list lane/r67list fresh3.tsv (55bfaab9..), rule r67time_rule.md (f6b062c1..).
+- LOOP-10 ACCEPTED: R-67 is done when that rule holds. The `cover` cells are the fixed-place switch's own run, after R-67 and the jump's limit have landed. This replaces the answer to `r67-cover-c15` above.
+- FACT for R-68: `\b(\w\w)\b`, groups on, jump off, today's table loop: 4,130 cycles (today 5,506, jump 20,517), dense 30,930 (61,500 and 36,397).
+
+## R-68, R-67: `table-by-compiler` ANSWERED (main, 2026-12-30; D252)
+
+- OWNER, verbatim: "I'm ok with the macro system being exploited specifically by kit to create optimizations for the environment- that's its job. I don't want pcrec to know about the compiler in its decisions", and: "kit can output a macro set that works differently on different compilers but the output shouldn't depend on the compiler, it should be the same agnostic to compiler."
+- So the floor pair may ship if the rule confirms it, by R-67's `#if`.
+- NEED, standing, for every such row: one generated text, byte for byte, for every compiler; no option, probe or environment read that names one; sizes, stamps and listings read the whole text, never one arm; equal matches under every arm. A check of the first three belongs with the first row that lands.
+
+## R-68: D252 sharpened, no compiler in a decision table (main, 2026-12-30)
+
+- OWNER, verbatim: "It can still say "#if clang". I just don't want kit using a compiler in its decision tables".
+- So `r68-floor-split` does NOT ship as a pair of floors, one value a compiler. NEED: the table's row chooses a form by the site's facts alone (its written compares); a form's own macro text may hold the `#if`. One way that meets it: compares up to 3; at 4 and 5 a form of its own, whose macro reads the table on gcc and writes the compares elsewhere; the table from 6. How is yours.
+- The same holds for R-67: its row reads facts only (1 to 4 compares, plain resume, the bound); its macro holds the `#if`.
+- The check of D252 covers it: no compiler's name in a row, a condition, a cost or a limit of the kit's tables.
+
+## R-68: one row, both tests in the text (the owner's suggestion; main leans to it, 2026-12-30)
+
+- OWNER, verbatim, a suggestion and not a ruling: "It could be one row that always outputs both and provides the number of compares and the compiler logic."
+- MAIN'S READING: the text holds the written compares, the table and the count of compares; the macro's preprocessor lines hold each compiler's limit and pick. No 4-5 band in the kit's table.
+- FACT: the table is 815 bytes of source (`\b(\w\w)\b`, jump off, an output of 14,028).
+- MAIN PROPOSES one bound: past a fixed count, set by size, the table alone. To check: outputs near the size cap (D240 add. 2). The kit answers with a number if the 4-5 form is better.
+
+## R-68: the jump's limit after its re-check (main, 2026-12-30)
+
+- The re-check says REVISE; the kit rules part (a) as the plain fact: the hop is DECLINED at a window of two positions or fewer; the expected shift is reported, not deciding. ACCEPTED by main (D251's own question).
+- NEED for rev 3: the sites of two positions where the hop WINS today, counted, with cycles before and after; mark D on the sites that move, the others a null.
+- ASKED: part (a) alone first, if that brings its night forward: only (a) holds the fixed-place switch. Part (b), the one row of the compare floor, may follow.
+
+## R-68: rev 3 read (cfca0b6ab); the band is 3 to 5, and one mark before (a) freezes (main, 2026-12-30)
+
+- (b): the row at 3 to 5 written compares ACCEPTED, in place of 3 to 8: R-67 writes no compare walk at 6 and more. (b) stays DRAFT, a later night.
+- (a), NEED before the freeze: each of the four strata judged by itself, mean `natural` at most 1.03 on each deciding compiler; over it is a DROP that names the stratum. Why: the count says the hop may win at 10 of the 13 corpus sites, all common-test windows, and a mean over all strata could hide it (the same hole as review r434 F13). Another number may be proposed by the re-check, before any timing.
+- (a), printed beside the verdict and not judged: the 13 corpus sites' cycles, hop and decline. A narrower fact, if a stratum loses, is a new rule on new rows.
+
+## R-67: the fix of r426 LOOP-1 and tonight (main, 2026-12-30)
+
+- AGREED: the loop's start is clamped into the range where the shift can exceed the length; accepting undefined behaviour is no option. Sabotage id S6017 is the kit's.
+- Main RELAXES its own condition: the cloud test need not be green by 23:00 for the TIMING, only for the landing. Tonight holds if, by 23:00, the fixed tip is final and committed, its census and answers (guard pages, N = 0, the sanitizers) are green on the kit's box, the reviewer has read the fix, and the job's manifest is made again. The verdict counts only if the cloud test of that same commit is then green and no later finding changes the text; else the run is void and repeats 12-31/01-01.
+- Night 12-31/01-01, in this order: R-67 (if not done), R-68 (a), the fixed-place switch, which counts only if both before it pass. U3 stays behind them.
+
+## R-68 (a): the rule is frozen, and the night's order (main, 2026-12-30)
+
+- Seen: rev 3.1 FROZEN at 8243307c3. r429 is the code round's number.
+- Night 12-31/01-01 from 01:00: R-67 if not done; (a) gcc -O2; (a) clang -O2; the fixed-place switch; (a) gcc -O3; (a) clang -O3. NEED: a queue job for each leg, each with its verdict line and a manifest naming the commit, one reader over the four. After 08:00 no leg starts without main's word.
+
+## R-67 TIMED: c=FAILS, CLOSED without a row (main, 2026-12-31)
+
+- Night timing 2026-12-31 00:18 on main's box: natural 0.875 and no match 0.859 hold, 7.9 % of natural cells over 1.10 fails (limit 2 %). By the frozen rule: no row, today's loop stays. Evidence: docs/dev/lanes/r67time_result/.
+- lane/memfn-r67 stays unmerged and is kept (the owner's word, 2026-12-29). R-68 (a) comes OFF it; R-64's yardstick on gcc is today's loop again.
+- `r67-cover-c15` falls: the fixed-place switch is re-timed with R-68 (a) alone, by its own frozen rule.
+
+## R-69 (main, 2026-12-31): the gcc one-loop byte walk, second version (under D249's go)
+
+- OWNER, 2026-12-31, after R-67's result (0.875 on natural texts, FAILS on its tail): "A broad ~10% saving is worth saving". Main's reading: mend it and time it again; D249's yes stands.
+- FACT (docs/dev/lanes/r67time_result/README.md): of 38 natural cells over 1.10, 24 are the bit test at THREE compares (12 instructions a byte against 9: 2.0 cycles against 1.5; g0075 read in the machine code). 3 and 4 written as compares: 0 of 136. The bit test at four: 0.870, 1 of 52.
+- FACT: 13 are at one and two compares (g0018 g0023 g0034 g0038 g0059), on prose, log and source. g0034, g0038, g0059 are equal without a match. Cause not known.
+- NEED, first: the exact cause of those 13, read from the machine code and checked by changing one thing (D233). Reading and hand timings only; no build before it.
+- NEED: the loop with that cause mended and the bit test only where it earns its place (main's guess: from four compares; yours to measure, not on the 120 patterns of the last run).
+- DONE WHEN: R-67's own marks, unchanged, on patterns neither run has seen, the rule frozen before the run; and the machine code of clang equal to today's, as before.
+- If the cause of the 13 cannot be mended: come back with the figures. Main then takes to the owner a form that is off by default (a bare `--memfn=NAME`), which he asked about.
+- PRIORITY: after R-68 (a)'s final commit, not beside it. SIZE: S for the cause, S to M for the rest. One critic on the design of the change, one on the code; ask main for numbers.
+
+## R-70 (main, 2026-12-31): the landmark site's byte loop, without gcc's second jump (build go D257)
+
+- OWNER, 2026-12-31: "Yes" to asking the kit to rewrite that one loop (D257).
+- CUSTOMER: the landmark walk (site `DELEG_LMHIT`), where the landmark is a set of bytes found by a byte loop. 11 of 7,457 corpus patterns, 14 with groups off.
+- FACT: gcc 15.2 -O2 joins the loop's step with the failed hit's step in pcrec's text and puts it outside the loop: two taken jumps a byte. `\p{Lowercase}+\p{Uppercase}`, 4 KB without a match: 8,237 cycles, 4,152 with one.
+- FACT: written as `if (..) do .. while (..)`, your loop gains in 85 of 126 cells and loses in none on gcc; on clang 22 gain, 9 lose (summed 16.0 against 2.7 cycles a byte). Main's timing on those 14 patterns: docs/dev/lanes/loopstep_report.md, form J2. The form is a suggestion; the choice is yours.
+- NEED: one taken jump a byte at this site on gcc, the same text for every compiler, answers unchanged. Every other table loop with the same text stays byte for byte as it is, or is timed for itself first.
+- DONE WHEN: a rule frozen before the run; those 14 patterns, and fresh ones with a set landmark that nobody has timed; no cell loses more than its program's own noise AND 0.10 cycles a byte AND 5 % on gcc; the clang losses listed.
+- PRIORITY: ahead of R-69 and U3. SIZE: S. One code critic; ask main for its number.
+
+## R-69: its wait is over, with facts (main, 2026-12-31)
+
+- R-69 waited for main's comparison of the window search with the forward scan (lane covchoice). It is done; its run is VOID by its own noise rule, so all of this is a READING, a lead and no verdict.
+- FACT: for byte loops the window search is on average 3.3 cycles a byte faster than the forward scan; 36 of 126 programs lose, 31 of them where the searched byte is under a tenth of the text.
+- FACT: a second cause of the losses: gcc turns compares for scattered bytes into a range jump it cannot predict (`[\k<n>]` on prose: 11.9 cycles a byte, 3.1 with a table read).
+- FACT: a table read with the step kept apart, only where the byte is rare, leaves 9 of the 36; on dense text 27 of the 72 programs it would change get slower. R-67's loop is slower than today's on 31 of 118.
+- FACT: the hop with its usual skip as a constant is slower than today's on 0 of 28. A fact for later, NOT a request: R-68 (a)'s verdict stands.
+- WHY IT MATTERS: 17 patterns with groups keep the old scan by a temporary row until these loops are mended (D257).
+- Evidence: docs/dev/lanes/covchoice_report.md, grouprest_report.md. R-69's NEED and DONE WHEN are unchanged. After R-70.

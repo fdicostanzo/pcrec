@@ -1,0 +1,120 @@
+today: 0 of 126 units take the table
+   natural against today: slower  0 sum 0.00; faster  0 sum 0.00; worst: 
+   prose   against today: slower  0 sum 0.00; faster  0 sum 0.00; worst: 
+   log     against today: slower  0 sum 0.00; faster  0 sum 0.00; worst: 
+   source  against today: slower  0 sum 0.00; faster  0 sum 0.00; worst: 
+   records against today: slower  0 sum 0.00; faster  0 sum 0.00; worst: 
+   none    against today: slower  0 sum 0.00; faster  0 sum 0.00; worst: 
+   dense   against today: slower  0 sum 0.00; faster  0 sum 0.00; worst: 
+   near    against today: slower  0 sum 0.00; faster  0 sum 0.00; worst: 
+   short   against today: slower  0 sum 0.00; faster  0 sum 0.00; worst: 
+   natural against the old scan: slower 36 sum 40.83; worst: +4.46(0.05) [\\k<n>], +2.69(0.15) [aeiou]\\d, +2.13(0.05) [[.b\\]], +2.08(0.93) [+.0-9]{17}
+   none    against the old scan: slower 49 sum 55.06; worst: +2.49(0.50) (?m)\\s$, +1.87(0.47) [aeiou], +1.87(0.47) [aeiou], +1.87(0.25) [\xf0\x9f\x98\x80]
+share<0.10: 72 of 126 units take the table
+   natural against today: slower  1 sum 0.16; faster 33 sum -37.74; worst: +0.16(0.09) b|[cd]
+   prose   against today: slower  0 sum 0.00; faster 32 sum -43.08; worst: 
+   log     against today: slower  5 sum 1.24; faster 37 sum -29.39; worst: +0.36(0.06) \\d{4}, +0.34(0.08) \\d{4}, +0.30(0.05) (*UCP)\\d, +0.12(0.05) [\\Qabc\\E]
+   source  against today: slower  2 sum 0.54; faster 33 sum -45.67; worst: +0.29(0.05) [\\Qabc\\E], +0.25(0.05) b|[cd]
+   records against today: slower  3 sum 0.97; faster 36 sum -37.57; worst: +0.47(0.35) \\b[A-Z], +0.26(0.12) (*UCP)\\d, +0.24(0.06) [\\x41-\\x43]
+   none    against today: slower  0 sum 0.00; faster 31 sum -32.33; worst: 
+   dense   against today: slower 27 sum 27.15; faster 19 sum -12.42; worst: +2.50(1.00) (?<![a-c])\\d, +2.00(0.67) (?xx)[a\\tb], +2.00(0.70) [\\Qabc\\E], +2.00(0.05) (*UCP)\\d
+   near    against today: slower  5 sum 2.63; faster 13 sum -15.94; worst: +0.92(0.59) \\b[A-Z], +0.77(0.23) \\b[A-Z], +0.50(0.12) (?<![a-c])\\d, +0.22(0.13) \\d{4}
+   short   against today: slower 12 sum 23.51; faster 31 sum -500.90; worst: +11.03(4.52) \\d{4}, +1.29(0.17) \\p{blk=Latin_1_Sup}, +1.26(0.13) [\x7f-\xc2\x80], +1.24(0.12) [\xce\x91-\xce\xb1]
+   natural against the old scan: slower  9 sum 9.07; worst: +2.69(0.15) [aeiou]\\d, +1.36(0.43) [aeiou], +1.33(0.11) [a-c-e], +1.33(0.26) [aeiou]
+   none    against the old scan: slower 17 sum 19.02; worst: +2.49(0.50) (?m)\\s$, +1.87(0.47) [aeiou], +1.87(0.47) [aeiou], +1.76(0.25) (*UCP)[[:space:]]
+share<0.10 or compares>=5: 77 of 126 units take the table
+   natural against today: slower  2 sum 0.85; faster 37 sum -47.21; worst: +0.69(0.49) \\p{Grapheme_Base}, +0.16(0.09) b|[cd]
+   prose   against today: slower  1 sum 0.57; faster 36 sum -56.72; worst: +0.57(0.49) \\p{Grapheme_Base}
+   log     against today: slower  6 sum 1.98; faster 41 sum -34.91; worst: +0.74(0.49) \\p{Grapheme_Base}, +0.36(0.06) \\d{4}, +0.34(0.08) \\d{4}, +0.30(0.05) (*UCP)\\d
+   source  against today: slower  3 sum 1.25; faster 37 sum -59.25; worst: +0.72(0.49) \\p{Grapheme_Base}, +0.29(0.05) [\\Qabc\\E], +0.25(0.05) b|[cd]
+   records against today: slower  4 sum 1.70; faster 40 sum -42.71; worst: +0.73(0.49) \\p{Grapheme_Base}, +0.47(0.35) \\b[A-Z], +0.26(0.12) (*UCP)\\d, +0.24(0.06) [\\x41-\\x43]
+   none    against today: slower  0 sum 0.00; faster 36 sum -40.70; worst: 
+   dense   against today: slower 29 sum 28.65; faster 21 sum -14.72; worst: +2.50(1.00) (?<![a-c])\\d, +2.00(0.67) (?xx)[a\\tb], +2.00(0.70) [\\Qabc\\E], +2.00(0.05) (*UCP)\\d
+   near    against today: slower  5 sum 2.63; faster 14 sum -17.23; worst: +0.92(0.59) \\b[A-Z], +0.77(0.23) \\b[A-Z], +0.50(0.12) (?<![a-c])\\d, +0.22(0.13) \\d{4}
+   short   against today: slower 12 sum 23.51; faster 35 sum -573.91; worst: +11.03(4.52) \\d{4}, +1.29(0.17) \\p{blk=Latin_1_Sup}, +1.26(0.13) [\x7f-\xc2\x80], +1.24(0.12) [\xce\x91-\xce\xb1]
+   natural against the old scan: slower  6 sum 3.68; worst: +1.33(0.11) [a-c-e], +0.66(0.48) (?m)\\s$, +0.45(0.19) [A-Z]{32}, +0.44(0.17) [A-Z]{17}
+   none    against the old scan: slower 12 sum 11.04; worst: +2.49(0.50) (?m)\\s$, +1.63(0.06) \\p{Pattern_White_Space}, +1.12(0.75) (?a)\\s, +1.00(0.05) \\s\\d
+share<0.10 or (compares>=5 and share<0.35): 76 of 126 units take the table
+   natural against today: slower  1 sum 0.16; faster 37 sum -47.21; worst: +0.16(0.09) b|[cd]
+   prose   against today: slower  0 sum 0.00; faster 36 sum -56.72; worst: 
+   log     against today: slower  5 sum 1.24; faster 41 sum -34.91; worst: +0.36(0.06) \\d{4}, +0.34(0.08) \\d{4}, +0.30(0.05) (*UCP)\\d, +0.12(0.05) [\\Qabc\\E]
+   source  against today: slower  2 sum 0.54; faster 37 sum -59.25; worst: +0.29(0.05) [\\Qabc\\E], +0.25(0.05) b|[cd]
+   records against today: slower  3 sum 0.97; faster 40 sum -42.71; worst: +0.47(0.35) \\b[A-Z], +0.26(0.12) (*UCP)\\d, +0.24(0.06) [\\x41-\\x43]
+   none    against today: slower  0 sum 0.00; faster 35 sum -39.24; worst: 
+   dense   against today: slower 28 sum 27.90; faster 21 sum -14.72; worst: +2.50(1.00) (?<![a-c])\\d, +2.00(0.67) (?xx)[a\\tb], +2.00(0.70) [\\Qabc\\E], +2.00(0.05) (*UCP)\\d
+   near    against today: slower  5 sum 2.63; faster 14 sum -17.23; worst: +0.92(0.59) \\b[A-Z], +0.77(0.23) \\b[A-Z], +0.50(0.12) (?<![a-c])\\d, +0.22(0.13) \\d{4}
+   short   against today: slower 12 sum 23.51; faster 35 sum -573.91; worst: +11.03(4.52) \\d{4}, +1.29(0.17) \\p{blk=Latin_1_Sup}, +1.26(0.13) [\x7f-\xc2\x80], +1.24(0.12) [\xce\x91-\xce\xb1]
+   natural against the old scan: slower  6 sum 3.68; worst: +1.33(0.11) [a-c-e], +0.66(0.48) (?m)\\s$, +0.45(0.19) [A-Z]{32}, +0.44(0.17) [A-Z]{17}
+   none    against the old scan: slower 13 sum 11.87; worst: +2.49(0.50) (?m)\\s$, +1.63(0.06) \\p{Pattern_White_Space}, +1.12(0.75) (?a)\\s, +1.00(0.05) \\s\\d
+share<0.30: 90 of 126 units take the table
+   natural against today: slower  9 sum 2.67; faster 41 sum -51.46; worst: +0.50(0.09) a|b|c|d|e|f|g|h, +0.45(0.24) [^a-z ], +0.42(0.06) [A-a], +0.35(0.05) a|b|c|d|e
+   prose   against today: slower  7 sum 3.79; faster 39 sum -61.26; worst: +1.10(0.12) (?xx)(?^)[a b], +0.96(0.21) a|b|c|d|e|f|g|h, +0.65(0.20) a|b|c|d|e, +0.37(0.25) [A-a]
+   log     against today: slower 10 sum 1.98; faster 48 sum -41.54; worst: +0.36(0.06) \\d{4}, +0.34(0.08) \\d{4}, +0.30(0.05) (*UCP)\\d, +0.18(0.05) a|b|c|d|e|f|g|h
+   source  against today: slower 11 sum 5.62; faster 38 sum -62.66; worst: +1.36(0.07) (?xx)(?^)[a b], +0.93(0.05) a|b|c|d|e|f|g|h, +0.59(0.05) a|b|c|d|e, +0.45(0.05) [\\g-\\k]
+   records against today: slower  6 sum 3.16; faster 47 sum -49.36; worst: +1.30(0.45) [^a-z ], +0.73(0.10) [A-a], +0.47(0.35) \\b[A-Z], +0.26(0.12) (*UCP)\\d
+   none    against today: slower  0 sum 0.00; faster 43 sum -47.60; worst: 
+   dense   against today: slower 37 sum 42.92; faster 22 sum -15.34; worst: +2.50(1.00) (?<![a-c])\\d, +2.00(0.67) (?xx)[a\\tb], +2.00(0.25) (?xx)(?^)[a b], +2.00(0.07) a|b|c|d|e
+   near    against today: slower  5 sum 2.63; faster 15 sum -17.99; worst: +0.92(0.59) \\b[A-Z], +0.77(0.23) \\b[A-Z], +0.50(0.12) (?<![a-c])\\d, +0.22(0.13) \\d{4}
+   short   against today: slower 17 sum 31.67; faster 42 sum -658.91; worst: +11.03(4.52) \\d{4}, +2.80(0.21) [\\g-\\k], +2.05(0.29) a|b|c|d|e|f|g|h, +1.29(0.17) \\p{blk=Latin_1_Sup}
+   natural against the old scan: slower  4 sum 1.68; worst: +0.45(0.19) [A-Z]{32}, +0.44(0.17) [A-Z]{17}, +0.43(0.20) [A-Z]{25}, +0.36(0.31) [+.0-9]{25}
+   none    against the old scan: slower  6 sum 3.91; worst: +0.87(0.25) [a-z0-9], +0.83(0.54) \\p{Grapheme_Base}, +0.67(0.50) (*UCP)(?i)(?aP)[[:alpha:, +0.55(0.25) [a-z]
+compares>=3: 54 of 126 units take the table
+   natural against today: slower  8 sum 7.21; faster 39 sum -49.91; worst: +1.97(0.11) (*UCP)[[:print:]], +1.94(0.06) (*UCP)[[:graph:]], +1.06(0.24) [a-z], +0.69(0.49) \\p{Grapheme_Base}
+   prose   against today: slower  8 sum 9.08; faster 35 sum -59.83; worst: +1.94(0.05) (*UCP)[[:graph:]], +1.86(0.10) (*UCP)[[:print:]], +1.52(0.35) [a-z], +1.10(0.12) (?xx)(?^)[a b]
+   log     against today: slower  4 sum 5.36; faster 39 sum -37.58; worst: +2.00(0.26) (*UCP)[[:print:]], +1.95(0.17) (*UCP)[[:graph:]], +0.74(0.49) \\p{Grapheme_Base}, +0.66(0.18) [a-z]
+   source  against today: slower 10 sum 9.73; faster 35 sum -61.41; worst: +2.02(0.05) (*UCP)[[:print:]], +1.89(0.05) (*UCP)[[:graph:]], +1.36(0.07) (?xx)(?^)[a b], +1.27(0.24) [a-z]
+   records against today: slower  6 sum 7.03; faster 41 sum -44.93; worst: +2.01(0.09) (*UCP)[[:print:]], +1.98(0.05) (*UCP)[[:graph:]], +1.30(0.45) [^a-z ], +0.79(0.19) [a-z]
+   none    against today: slower  0 sum 0.00; faster 49 sum -53.67; worst: 
+   dense   against today: slower 19 sum 22.87; faster 16 sum -14.74; worst: +2.00(0.67) (?xx)[a\\tb], +2.00(0.25) (?xx)(?^)[a b], +2.00(0.20) (*UCP)[[:print:]], +2.00(0.05) (*UCP)[[:graph:]]
+   near    against today: slower  0 sum 0.00; faster  4 sum -5.38; worst: 
+   short   against today: slower  0 sum 0.00; faster 43 sum -614.47; worst: 
+   natural against the old scan: slower  8 sum 4.40; worst: +1.17(0.43) \\d{8}, +1.11(0.50) \\d{8}, +0.54(0.15) [A-Z]{32}, +0.52(0.14) [A-Z]{17}
+   none    against the old scan: slower  6 sum 7.35; worst: +1.50(0.50) \\d{8}, +1.37(0.75) \\d{8}, +1.25(0.50) [aeiou]\\d, +1.25(0.50) \\s\\d
+compares>=3 and share<0.10: 30 of 126 units take the table
+   natural against today: slower  0 sum 0.00; faster 29 sum -34.57; worst: 
+   prose   against today: slower  0 sum 0.00; faster 26 sum -38.61; worst: 
+   log     against today: slower  0 sum 0.00; faster 28 sum -25.42; worst: 
+   source  against today: slower  0 sum 0.00; faster 28 sum -41.58; worst: 
+   records against today: slower  0 sum 0.00; faster 28 sum -32.11; worst: 
+   none    against today: slower  0 sum 0.00; faster 25 sum -26.60; worst: 
+   dense   against today: slower  9 sum 9.93; faster  8 sum -9.05; worst: +2.00(0.67) (?xx)[a\\tb], +1.74(0.06) []abc], +1.65(0.71) [a.b.], +1.25(1.00) \\p{Emoji_Component}
+   near    against today: slower  0 sum 0.00; faster  2 sum -3.33; worst: 
+   short   against today: slower  0 sum 0.00; faster 28 sum -454.02; worst: 
+   natural against the old scan: slower 13 sum 11.78; worst: +2.69(0.15) [aeiou]\\d, +1.36(0.43) [aeiou], +1.33(0.11) [a-c-e], +1.33(0.26) [aeiou]
+   none    against the old scan: slower 22 sum 25.87; worst: +2.49(0.50) (?m)\\s$, +1.87(0.47) [aeiou], +1.87(0.47) [aeiou], +1.76(0.25) (*UCP)[[:space:]]
+compares>=3 and share<0.35: 42 of 126 units take the table
+   natural against today: slower  2 sum 0.72; faster 37 sum -48.28; worst: +0.45(0.24) [^a-z ], +0.27(0.06) (?xx)(?^)[a b]
+   prose   against today: slower  2 sum 1.36; faster 33 sum -56.78; worst: +1.10(0.12) (?xx)(?^)[a b], +0.26(0.21) \\s\\d
+   log     against today: slower  0 sum 0.00; faster 39 sum -37.58; worst: 
+   source  against today: slower  4 sum 2.33; faster 33 sum -58.57; worst: +1.36(0.07) (?xx)(?^)[a b], +0.38(0.13) [^a-z ], +0.32(0.24) \\p{Pattern_White_Space}, +0.26(0.20) \\s\\d
+   records against today: slower  1 sum 1.30; faster 39 sum -43.90; worst: +1.30(0.45) [^a-z ]
+   none    against today: slower  0 sum 0.00; faster 37 sum -41.86; worst: 
+   dense   against today: slower 14 sum 16.37; faster 11 sum -11.98; worst: +2.00(0.67) (?xx)[a\\tb], +2.00(0.25) (?xx)(?^)[a b], +1.74(0.06) []abc], +1.65(0.71) [a.b.]
+   near    against today: slower  0 sum 0.00; faster  4 sum -5.38; worst: 
+   short   against today: slower  0 sum 0.00; faster 39 sum -612.03; worst: 
+   natural against the old scan: slower  8 sum 4.40; worst: +1.17(0.43) \\d{8}, +1.11(0.50) \\d{8}, +0.54(0.15) [A-Z]{32}, +0.52(0.14) [A-Z]{17}
+   none    against the old scan: slower 11 sum 10.76; worst: +1.50(0.50) \\d{8}, +1.37(0.75) \\d{8}, +1.25(0.50) [aeiou]\\d, +1.25(0.50) \\s\\d
+compares>=4: 32 of 126 units take the table
+   natural against today: slower  5 sum 3.03; faster 22 sum -36.97; worst: +1.06(0.24) [a-z], +0.69(0.49) \\p{Grapheme_Base}, +0.49(0.17) (*UCP)(?i)(?aP)[[:alpha:, +0.45(0.24) [^a-z ]
+   prose   against today: slower  4 sum 3.91; faster 21 sum -50.37; worst: +1.52(0.35) [a-z], +0.92(0.32) (*UCP)(?i)(?aP)[[:alpha:, +0.91(0.30) [a-z0-9], +0.57(0.49) \\p{Grapheme_Base}
+   log     against today: slower  2 sum 1.40; faster 20 sum -20.87; worst: +0.74(0.49) \\p{Grapheme_Base}, +0.66(0.18) [a-z]
+   source  against today: slower  6 sum 4.20; faster 21 sum -49.88; worst: +1.27(0.24) [a-z], +0.84(0.21) (*UCP)(?i)(?aP)[[:alpha:, +0.72(0.49) \\p{Grapheme_Base}, +0.66(0.25) [a-z0-9]
+   records against today: slower  4 sum 3.03; faster 21 sum -27.22; worst: +1.30(0.45) [^a-z ], +0.79(0.19) [a-z], +0.73(0.49) \\p{Grapheme_Base}, +0.22(0.15) (*UCP)(?i)(?aP)[[:alpha:
+   none    against today: slower  0 sum 0.00; faster 28 sum -33.15; worst: 
+   dense   against today: slower 10 sum 9.27; faster 10 sum -9.71; worst: +1.50(0.83) [a-z], +1.25(1.00) \\p{Pattern_White_Space}, +1.25(1.00) \\p{Emoji_Component}, +1.25(1.00) [a[:b]
+   near    against today: slower  0 sum 0.00; faster  2 sum -3.31; worst: 
+   short   against today: slower  0 sum 0.00; faster 25 sum -363.86; worst: 
+   natural against the old scan: slower 21 sum 13.74; worst: +1.42(0.43) [\xe2\x82\xac], +1.17(0.43) \\d{8}, +1.11(0.50) \\d{8}, +1.04(0.06) \\p{Sentence_Terminal}
+   none    against the old scan: slower 25 sum 27.00; worst: +2.49(0.50) (?m)\\s$, +1.50(0.50) \\d{8}, +1.50(0.50) [\xe2\x82\xac], +1.37(0.75) \\d{8}
+always: 126 of 126 units take the table
+   natural against today: slower 38 sum 42.36; faster 43 sum -53.08; worst: +2.10(0.05) [^abc], +2.00(0.13) [^\\x80-\\xbf], +2.00(0.19) [^\\xe9], +2.00(0.05) [^\\x{7f}\\x{80}]
+   prose   against today: slower 36 sum 47.79; faster 41 sum -64.31; worst: +2.28(0.07) [^A-a], +2.26(0.06) [a-\xce\xb1], +2.25(0.24) [^abc], +2.17(0.06) [a-z]
+   log     against today: slower 36 sum 36.40; faster 48 sum -41.54; worst: +2.00(0.26) (*UCP)[[:print:]], +2.00(0.06) [^\xce\x91-\xce\xb1], +2.00(0.06) [^\x7f-\xc2\x80], +2.00(0.05) [^\xf0\x9f\x8c\x80-\xf0\
+   source  against today: slower 40 sum 49.11; faster 40 sum -65.49; worst: +2.19(0.05) [^abc], +2.09(0.11) [^A-a], +2.04(0.05) [a-\xce\xb1], +2.02(0.05) [a-z]
+   records against today: slower 34 sum 40.29; faster 49 sum -50.39; worst: +2.01(0.09) (*UCP)[[:print:]], +2.00(0.05) [^\xce\x91-\xce\xb1], +2.00(0.05) [^abc], +2.00(0.05) [^\x7f-\xc2\x80]
+   none    against today: slower  0 sum 0.00; faster 55 sum -59.40; worst: 
+   dense   against today: slower 63 sum 86.43; faster 27 sum -18.11; worst: +2.50(1.00) (?<![a-c])\\d, +2.00(0.67) (?xx)[a\\tb], +2.00(0.27) [\\k-z], +2.00(0.05) [\\1-\\123]
+   near    against today: slower  6 sum 3.44; faster 15 sum -17.99; worst: +0.92(0.59) \\b[A-Z], +0.81(0.25) (?m).$, +0.77(0.23) \\b[A-Z], +0.50(0.12) (?<![a-c])\\d
+   short   against today: slower 21 sum 49.57; faster 49 sum -661.54; worst: +12.93(8.05) (?m).$, +11.03(4.52) \\d{4}, +2.80(0.21) [\\g-\\k], +2.05(0.29) a|b|c|d|e|f|g|h
+   natural against the old scan: slower  4 sum 1.68; worst: +0.45(0.19) [A-Z]{32}, +0.44(0.17) [A-Z]{17}, +0.43(0.20) [A-Z]{25}, +0.36(0.31) [+.0-9]{25}
+   none    against the old scan: slower  1 sum 0.50; worst: +0.50(0.50) \\s\\d

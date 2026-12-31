@@ -9,5 +9,5 @@ SAB_DESC="the sets routine re-latches dfa_was_engine on EVERY overflow, not only
 SAB_DOC_FIGURE='Re-run: bash tests/mech/run_sabotage_matrix.sh S649. docs/dev/lanes/decfbB3_report.md carries the lane run.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            if (w->latch && !dfa_disabled) {'
-SAB_AFTER='            if (w->latch) {   /* SABOTAGE S649 */'
+SAB_BEFORE='    if (w->latch && !rs->dfa_disabled) {'
+SAB_AFTER='    if (w->latch) {   /* SABOTAGE S649 */'

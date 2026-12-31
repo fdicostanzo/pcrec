@@ -94,6 +94,8 @@ Read-only critics work in the main tree and never run make.
   2026-11-07). Queue the run (RUNS.md), name its keys OWED in STATE AT HANDOFF,
   run lanecheck, SendMessage the manager, END. A fresh agent reads the verdicts.
   Never hand-write a waiter, a chain.sh or a watcher. NOTHING WILL NOTIFY YOU: run in the foreground or poll your own artifact; never end a turn waiting for an event (predfold1130 stalled 100 min, 2026-11-28; scope4fix idled 1h45m, 2026-11-27).
+- Run a `.py` with `python3 -I` (or by its own path), never with `bash`: bash executes the backquoted commands of its docstring
+  (2026-12-30: `make mech`, the full matrix, held the box lock until main traced it).
 - `timeout` (sized generously) on every command of uncertain length; a
   firing timeout is a FINDING.
 - A COPY OF THE SOURCE FOR A TEST, A PLANT OR A BASE BUILD IS BORROWED, never made by hand with `git archive` (D230): `scripts/borrowtree --lane <lane> [--ref SHA] [--patch plant.diff] [--build] -- COMMAND` runs COMMAND in the copy, hands its exit code back and removes the copy; results go to `$BORROW_OUT`. Your environment is NOT passed on: write `-- env SKIP_ORACLE=1 bash ..`. Leave out what the test does not read (`--paths ':!docs/dev' --paths ':!studies'`: 60 % of the source). Needed for longer: `--keep WORD`, and `scripts/borrowtree --return <lane> WORD` before your report; `scripts/lanecheck` lists what is still there.
@@ -148,11 +150,12 @@ Read-only critics work in the main tree and never run make.
 
 ## Before ending: scripts/lanecheck ([LANECHECK])
 If your brief has a DELIVER block (`docs/dev/lanes/<name>_deliver.txt`, written BY THE MANAGER
-before you start: read it, never create, edit or overwrite it; if it is missing or looks
+before you start: read it, never create or overwrite it, and add nothing to it but `keep:` lines; if it is missing or looks
 wrong, say so in the report), run
 `scripts/lanecheck` from your worktree before the handback; it prints numbered
 prose issues (a missing section, an uncited finding, an uncommitted report)
-or `lanecheck: DONE rc=0`. Fix, commit, rerun; end only on DONE rc=0. If you
+or `lanecheck: DONE rc=0`. WHAT YOU LEAVE (D256): an item over 100 MB in your worktree or scratch folder is an issue until you run the
+printed `scratchprune --lane` command (or add `keep: PATH -- why` to the deliver file). Fix, commit, rerun; end only on DONE rc=0. If you
 must stop early, put `STATE: stopped` in the report (a committed one) and run
 lanecheck: rc=2 is the honest stop, not a pass.
 

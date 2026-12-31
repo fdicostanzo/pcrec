@@ -1,0 +1,32 @@
+diff -ru a/tests/core/run_core_tests.sh b/tests/core/run_core_tests.sh
+--- a/tests/core/run_core_tests.sh	2026-12-31 06:12:42.002275561 -0500
++++ b/tests/core/run_core_tests.sh	2026-12-31 06:12:42.010086800 -0500
+@@ -1012,9 +1012,14 @@
+ 
+ # WHO FINISHES IS WRITTEN IN ONE PLACE (finisher_set, src/opt/select_engine.c): every assignment to a member
+ # `chosen` or `search` under src/, whatever the pointer is called; `p.chosen` of ksrc.c is another record's.
+-fw="$(cd "$ROOT_DIR/src" && grep -rnE '(\.|->)(chosen|search)[[:space:]]*=[^=]' . | grep -v '^\./core/ksrc\.c:[0-9]*: *p\.chosen = ' | sed 's/:[0-9]*: */: /' | LC_ALL=C sort)"
+-[ "$fw" = "./opt/select_engine.c: else                    fit->chosen = row->finishes;
+-./opt/select_engine.c: if (entry == FE_SEARCH) fit->search = row->finishes;" ] &&
++fw="$(cd "$ROOT_DIR/src" && { grep -rnE '(\.|->)[[:space:]]*(chosen|search|by\[[^]]*\])\)?[[:space:]]*(/\*[^*]*\*/)?[[:space:]]*([-+*/%|&^]|<<|>>)?=([^=]|$)|(\.|->)(chosen|search)(\+\+|--)|&[A-Za-z_>.()-]*(\.|->)(chosen|search)\b' .
++      grep -rnE 'job->fit = |^[[:space:]]*\*[a-z_]+ = \(EngineFit\)|mem(cpy|move|set)\([^;]*\bfit\b' .; } | grep -v '^\./core/ksrc\.c:[0-9]*: *p\.chosen = ' | sed 's/:[0-9]*: */: /' | LC_ALL=C sort)"
++[ "$fw" = "./opt/select_engine.c: cx->job->fit = fit;
++./opt/select_engine.c: cx->job->fit = fit;
++./opt/select_engine.c: else                    fit->chosen = row->finishes;
++./opt/select_engine.c: fit->by[entry == FE_SEARCH] = row;
++./opt/select_engine.c: if (entry == FE_SEARCH) fit->search = row->finishes;
++./opt/select_engine.c: memset(&fit, 0, sizeof fit);" ] &&
+     ok "who finishes a match is written by finisher_set alone" || bad "who finishes a match is written elsewhere too: $fw"
+ 
+ echo
+diff -ru a/tests/reject/run_reject_tests.sh b/tests/reject/run_reject_tests.sh
+--- a/tests/reject/run_reject_tests.sh	2026-12-31 06:12:42.001491622 -0500
++++ b/tests/reject/run_reject_tests.sh	2026-12-31 06:12:42.008734105 -0500
+@@ -1090,6 +1090,7 @@
+ reject_char_step "the leftmost Unicode word context named" 'R:needs the character-stepped DFA, which reports a group only at a fixed place; pass --no-captures, or restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\b(\w+)x?\B'
+ # r439 F1, F2: which row of `island_refusals[]` answers where two could, and which place it gives.
+ reject_char_step "a moving group and \\K: the construct is named, at its own place" 'R:needs the character-stepped DFA, and \K at pattern offset 12 needs the VM engine, which cannot read that word set yet; restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\b(a+)\Kb'
++reject_char_step "an '&' and a start anchor beside a Unicode boundary: the '&' refusal is first" "R:'&' beside a word boundary over the Unicode word set is not supported yet; restrict the boundary's word set, as (?aW:\\b) (pattern offset 1)" '^\b(?:a+&aa)' --features all,bool-ops --ucp
+ reject_char_step "--engine=vm beside a moving group: the group is named first" 'R:which reports a group only at a fixed place; pass --no-captures, or restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\b(\w+)x?\B' --engine=vm
+ 
+ echo

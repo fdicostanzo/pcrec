@@ -38,7 +38,8 @@ scaffolding version, which changes far more often than a release does. See
   pattern that can never match, such as `((?=abc)z)`, which now gets a DFA
   matcher whole.
   `-fno-vm-free-search` brings the old search back; it can be faster for a
-  short pattern of single-character classes whose matches are rare. The new
+  few patterns, such as `\b(\w\w)\b`, or `([+-])\d` where matches are many
+  (§2.63 names them). The new
   macro `<PREFIX>_VM_SEARCH`, on every VM artifact, says which engine finishes
   a search, `"dfa"` or `"vm"` (`docs/spec/match_api.md` §6.3.5). Its line is
   26 bytes of the emitted code, so a pattern within 26 bytes of a size cap can

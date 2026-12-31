@@ -104,3 +104,6 @@ tests/shown/anchored_starts.rxt:626	--features all --encoding=utf8	283f3a5e7c5c6
 # pinregen stack5 (2026-12-28): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
 tests/lookaround/lookbehind_run_start.rxt:739	--features lookaround,assertions,atomic-groups,modifiers,quoting,classes	283f3a283f3d615c775c7761297c623f29283f3a6162297b302c347d2b283f3a283f3c3d2e297c623f2962
 # pinregen U4d-iv, the VM-free search on by default (lane capu4d4) (2026-12-30): +0 rows (corpus, census_s1.py NO_BENCH=1), -12 gone (0 re-keyed same options and hex, 12 lost)
+# pinregen (2026-12-31): +2 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/shown/words.rxt:65	--features all	5c62285c647b347d295c62
+tests/shown/words.rxt:76	--features all --encoding=utf8	5c62285c647b347d295c62

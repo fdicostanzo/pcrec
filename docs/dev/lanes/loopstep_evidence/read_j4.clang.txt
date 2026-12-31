@@ -1,0 +1,346 @@
+
+#### FAULT J (clang): 14 programs
+
+== byte-loop: 14 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  j2 prose    n  14    0 /   1 /   2 /  11   sum    -1.11  loss   +0.00 gain   -0.43  median -0.044  worst +0.14  best -0.43   today 1.63
+  j2 log      n  14    0 /   5 /   3 /   6   sum    -3.69  loss   +0.00 gain   -2.99  median -0.121  worst +0.00  best -0.72   today 2.72
+  j2 source   n  14    0 /   4 /   2 /   8   sum    -3.65  loss   +0.00 gain   -2.19  median -0.096  worst +0.17  best -0.98   today 1.91
+  j2 records  n  14    0 /   5 /   1 /   8   sum    -4.03  loss   +0.00 gain   -3.40  median -0.129  worst +0.01  best -1.07   today 2.90
+  j2 none     n  14    0 /   1 /   0 /  13   sum    -1.88  loss   +0.00 gain   -1.80  median -0.007  worst -0.00  best -1.80   today 1.02
+  j2 dense    n  14    1 /   0 /   1 /  12   sum    -0.59  loss   +0.33 gain   +0.00  median -0.030  worst +0.42  best -0.85   today 15.77
+  j2 shfox    n  14    3 /   2 /   3 /   6   sum    +0.59  loss   +1.12 gain   -1.17  median +0.100  worst +0.82  best -0.59   today 1.62
+  j2 shmix    n  14    5 /   4 /   1 /   4   sum    -0.94  loss   +1.26 gain   -2.55  median +0.099  worst +0.73  best -0.69   today 2.45
+  j2 shdense  n  14    0 /   0 /   1 /  13   sum    -0.53  loss   +0.00 gain   +0.00  median -0.015  worst +0.30  best -0.40   today 13.55
+  j3 prose    n  14    0 /   1 /   1 /  12   sum    -1.47  loss   +0.00 gain   -1.33  median +0.007  worst +0.05  best -1.33   today 1.63
+  j3 log      n  14    5 /   0 /   2 /   7   sum    +2.33  loss   +2.54 gain   +0.00  median +0.027  worst +0.64  best -0.38   today 2.72
+  j3 source   n  14    0 /   2 /   2 /  10   sum    -2.84  loss   +0.00 gain   -1.92  median +0.002  worst +0.08  best -1.05   today 1.91
+  j3 records  n  14    1 /   2 /   3 /   8   sum    -0.66  loss   +0.53 gain   -1.00  median +0.000  worst +0.53  best -0.76   today 2.90
+  j3 none     n  14    0 /   0 /   1 /  13   sum    +0.51  loss   +0.00 gain   +0.00  median -0.000  worst +0.51  best -0.00   today 1.02
+  j3 dense    n  14    5 /   0 /   0 /   9   sum    +3.30  loss   +3.71 gain   +0.00  median +0.173  worst +1.00  best -0.53   today 15.77
+  j3 shfox    n  14    1 /   1 /   0 /  12   sum    -1.49  loss   +0.41 gain   -1.62  median -0.006  worst +0.41  best -1.62   today 1.62
+  j3 shmix    n  14    0 /   1 /   1 /  12   sum    -0.05  loss   +0.00 gain   -0.75  median +0.037  worst +0.26  best -0.75   today 2.45
+  j3 shdense  n  14    3 /   0 /   2 /   9   sum    +0.91  loss   +1.89 gain   +0.00  median +0.098  worst +0.99  best -0.78   today 13.55
+  j4 prose    n  14    0 /   0 /   2 /  12   sum    -0.18  loss   +0.00 gain   +0.00  median -0.010  worst +0.19  best -0.21   today 1.63
+  j4 log      n  14    0 /   0 /   1 /  13   sum    -0.46  loss   +0.00 gain   +0.00  median -0.019  worst +0.12  best -0.30   today 2.72
+  j4 source   n  14    0 /   1 /   1 /  12   sum    +0.19  loss   +0.00 gain   -0.17  median -0.001  worst +0.19  best -0.17   today 1.91
+  j4 records  n  14    0 /   1 /   0 /  13   sum    -0.66  loss   +0.00 gain   -0.62  median -0.006  worst +0.06  best -0.62   today 2.90
+  j4 none     n  14    0 /   0 /   0 /  14   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 1.02
+  j4 dense    n  14    1 /   0 /   0 /  13   sum    +1.25  loss   +0.30 gain   +0.00  median +0.013  worst +0.37  best -0.13   today 15.77
+  j4 shfox    n  14    0 /   0 /   0 /  14   sum    +0.45  loss   +0.00 gain   +0.00  median -0.000  worst +0.41  best -0.02   today 1.62
+  j4 shmix    n  14    0 /   0 /   0 /  14   sum    -0.33  loss   +0.00 gain   +0.00  median -0.007  worst +0.02  best -0.20   today 2.45
+  j4 shdense  n  14    1 /   0 /   0 /  13   sum    +0.83  loss   +0.73 gain   +0.00  median -0.001  worst +0.73  best -0.24   today 13.55
+
+-- every LOSS and UNDECIDED cell
+  j2 LOSS       shfox    J7404e4611  1.64 -> 2.46  +0.82  noise 0.02  4 of 4  matches 1  byte-loop  (?:^|,)[a-c]+\\d
+  j2 LOSS       shmix    Ja0dfb3ec0  1.87 -> 2.60  +0.73  noise 0.03  4 of 4  matches 1  byte-loop  \\p{L}+[.?!]
+  j2 LOSS       dense    Ja71d852c9  4.35 -> 4.68  +0.33  noise 0.17  4 of 4  matches 1  byte-loop  (?:^|b)[a-c]+\\d
+  j2 LOSS       shfox    J38fc82ad1  1.54 -> 1.70  +0.16  noise 0.02  4 of 4  matches 1  byte-loop  (?:a+)+b
+  j2 LOSS       shmix    J38fc82ad1  1.60 -> 1.74  +0.14  noise 0.02  3 of 4  matches 1  byte-loop  (?:a+)+b
+  j2 LOSS       shmix    J708f65037  1.67 -> 1.80  +0.13  noise 0.03  4 of 4  matches 1  byte-loop  (?i)sel(?:ab)*ect
+  j2 LOSS       shfox    J01d4a09cd  1.60 -> 1.73  +0.13  noise 0.00  4 of 4  matches 1  byte-loop  a*(?<=A)b
+  j2 LOSS       shmix    Jab35df70b  1.75 -> 1.88  +0.13  noise 0.04  4 of 4  matches 1  byte-loop  (\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDF
+  j2 LOSS       shmix    J390d3cd64  1.79 -> 1.92  +0.12  noise 0.05  4 of 4  matches 1  byte-loop  (a|\\b)+(?1)b
+  j2 UNDECIDED  dense    J7cd17299f  4.35 -> 4.68  +0.33  noise 0.47  4 of 4  matches 1  byte-loop  (?:^|b)[a-c]+\\d
+  j2 UNDECIDED  shdense  J7cd17299f  5.25 -> 5.55  +0.30  noise 0.32  4 of 4  matches 1  byte-loop  (?:^|b)[a-c]+\\d
+  j2 UNDECIDED  shfox    Ja0dfb3ec0  1.50 -> 1.64  +0.14  noise 0.41  4 of 4  matches 1  byte-loop  \\p{L}+[.?!]
+  j2 UNDECIDED  shfox    J3f97a2cc9  1.51 -> 1.63  +0.13  noise 0.44  4 of 4  matches 1  byte-loop  (\\p{Lowercase}+)\\p{Uppercase}
+  j2 UNDECIDED  shmix    J01d4a09cd  1.65 -> 1.77  +0.12  noise 0.39  3 of 4  matches 1  byte-loop  a*(?<=A)b
+  j2 UNDECIDED  shfox    J708f65037  1.55 -> 1.66  +0.11  noise 0.41  3 of 4  matches 1  byte-loop  (?i)sel(?:ab)*ect
+  j2 UNDECIDED  log      J5825bc97d  1.81 -> 1.70  -0.11  noise 0.37  3 of 4  matches 0  byte-loop  [0-9]*aa[bc]
+  j2 UNDECIDED  records  J708f65037  1.66 -> 1.53  -0.13  noise 0.41  4 of 4  matches 0  byte-loop  (?i)sel(?:ab)*ect
+  j2 UNDECIDED  log      J3f97a2cc9  2.46 -> 2.32  -0.13  noise 0.37  4 of 4  matches 721  byte-loop  (\\p{Lowercase}+)\\p{Uppercase}
+  j2 UNDECIDED  prose    J3f97a2cc9  1.84 -> 1.69  -0.15  noise 0.38  4 of 4  matches 35  byte-loop  (\\p{Lowercase}+)\\p{Uppercase}
+  j2 UNDECIDED  log      Ja0dfb3ec0  3.01 -> 2.85  -0.16  noise 0.20  4 of 4  matches 1435  byte-loop  \\p{L}+[.?!]
+  j2 UNDECIDED  prose    J708f65037  2.00 -> 1.82  -0.17  noise 0.43  4 of 4  matches 14  byte-loop  (?i)sel(?:ab)*ect
+  j2 UNDECIDED  source   Jab35df70b  1.53 -> 1.25  -0.28  noise 0.92  4 of 4  matches 0  byte-loop  (\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDF
+  j2 UNDECIDED  source   J7cd17299f  2.12 -> 1.22  -0.91  noise 0.91  4 of 4  matches 1  byte-loop  (?:^|b)[a-c]+\\d
+  j3 LOSS       dense    Jb17e7fcdd  4.35 -> 5.34  +1.00  noise 0.18  4 of 4  matches 1  byte-loop  (?:^|,)[a-c]+\\d
+  j3 LOSS       shdense  J5825bc97d  11.15 -> 12.14  +0.99  noise 0.03  4 of 4  matches 1  byte-loop  [0-9]*aa[bc]
+  j3 LOSS       dense    J5825bc97d  12.30 -> 13.02  +0.73  noise 0.02  4 of 4  matches 862  byte-loop  [0-9]*aa[bc]
+  j3 LOSS       dense    J7cd17299f  4.35 -> 5.01  +0.67  noise 0.47  4 of 4  matches 1  byte-loop  (?:^|b)[a-c]+\\d
+  j3 LOSS       dense    J7404e4611  4.35 -> 5.01  +0.66  noise 0.33  4 of 4  matches 1  byte-loop  (?:^|,)[a-c]+\\d
+  j3 LOSS       dense    Ja71d852c9  4.35 -> 5.01  +0.66  noise 0.17  4 of 4  matches 1  byte-loop  (?:^|b)[a-c]+\\d
+  j3 LOSS       log      Jb17e7fcdd  3.82 -> 4.46  +0.64  noise 0.07  4 of 4  matches 0  byte-loop  (?:^|,)[a-c]+\\d
+  j3 LOSS       log      J7404e4611  3.79 -> 4.38  +0.58  noise 0.05  4 of 4  matches 0  byte-loop  (?:^|,)[a-c]+\\d
+  j3 LOSS       shdense  Jb17e7fcdd  5.24 -> 5.79  +0.55  noise 0.40  4 of 4  matches 1  byte-loop  (?:^|,)[a-c]+\\d
+  j3 LOSS       log      Ja71d852c9  3.80 -> 4.35  +0.55  noise 0.08  4 of 4  matches 0  byte-loop  (?:^|b)[a-c]+\\d
+  j3 LOSS       records  J3f97a2cc9  7.52 -> 8.05  +0.53  noise 0.10  4 of 4  matches 0  byte-loop  (\\p{Lowercase}+)\\p{Uppercase}
+  j3 LOSS       log      J7cd17299f  3.82 -> 4.34  +0.52  noise 0.06  4 of 4  matches 0  byte-loop  (?:^|b)[a-c]+\\d
+  j3 LOSS       shfox    J708f65037  1.55 -> 1.97  +0.41  noise 0.41  4 of 4  matches 1  byte-loop  (?i)sel(?:ab)*ect
+  j3 LOSS       shdense  J7404e4611  5.33 -> 5.68  +0.36  noise 0.27  4 of 4  matches 1  byte-loop  (?:^|,)[a-c]+\\d
+  j3 LOSS       log      Ja0dfb3ec0  3.01 -> 3.25  +0.24  noise 0.20  4 of 4  matches 1435  byte-loop  \\p{L}+[.?!]
+  j3 UNDECIDED  none     J882182b26  8.51 -> 9.02  +0.51  noise 1.00  4 of 4  matches 1  byte-loop  \\w+\\s[0-9](?:$|\\s)
+  j3 UNDECIDED  shdense  Ja71d852c9  5.28 -> 5.69  +0.42  noise 0.47  3 of 4  matches 1  byte-loop  (?:^|b)[a-c]+\\d
+  j3 UNDECIDED  records  Jab35df70b  2.98 -> 3.27  +0.29  noise 0.34  3 of 4  matches 0  byte-loop  (\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDF
+  j3 UNDECIDED  shdense  J7cd17299f  5.25 -> 5.52  +0.27  noise 0.32  4 of 4  matches 1  byte-loop  (?:^|b)[a-c]+\\d
+  j3 UNDECIDED  shmix    J3f97a2cc9  3.05 -> 3.32  +0.26  noise 0.27  4 of 4  matches 1  byte-loop  (\\p{Lowercase}+)\\p{Uppercase}
+  j3 UNDECIDED  log      J3f97a2cc9  2.46 -> 2.60  +0.14  noise 0.37  3 of 4  matches 721  byte-loop  (\\p{Lowercase}+)\\p{Uppercase}
+  j3 UNDECIDED  records  Jb17e7fcdd  2.90 -> 2.72  -0.18  noise 0.56  2 of 4  matches 0  byte-loop  (?:^|,)[a-c]+\\d
+  j3 UNDECIDED  records  Ja71d852c9  2.91 -> 2.72  -0.20  noise 0.28  3 of 4  matches 0  byte-loop  (?:^|b)[a-c]+\\d
+  j3 UNDECIDED  prose    J5825bc97d  2.67 -> 2.46  -0.20  noise 0.39  4 of 4  matches 0  byte-loop  [0-9]*aa[bc]
+  j3 UNDECIDED  source   Jab35df70b  1.53 -> 1.30  -0.23  noise 0.92  2 of 4  matches 0  byte-loop  (\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDF
+  j3 UNDECIDED  log      J882182b26  4.11 -> 3.73  -0.38  noise 0.48  3 of 4  matches 0  byte-loop  \\w+\\s[0-9](?:$|\\s)
+  j3 UNDECIDED  source   J7cd17299f  2.12 -> 1.25  -0.88  noise 0.91  3 of 4  matches 1  byte-loop  (?:^|b)[a-c]+\\d
+  j4 LOSS       shdense  J38fc82ad1  14.51 -> 15.24  +0.73  noise 0.06  4 of 4  matches 1  byte-loop  (?:a+)+b
+  j4 LOSS placement dense    Ja71d852c9  4.35 -> 4.65  +0.30  noise 0.17  1 of 4  matches 1  byte-loop  (?:^|b)[a-c]+\\d
+  j4 UNDECIDED  source   Jab35df70b  1.53 -> 1.72  +0.19  noise 0.92  1 of 4  matches 0  byte-loop  (\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDF
+  j4 UNDECIDED  prose    J3f97a2cc9  1.84 -> 1.74  -0.10  noise 0.38  4 of 4  matches 35  byte-loop  (\\p{Lowercase}+)\\p{Uppercase}
+  j4 UNDECIDED  prose    J5825bc97d  2.67 -> 2.45  -0.21  noise 0.39  3 of 4  matches 0  byte-loop  [0-9]*aa[bc]
+  j4 UNDECIDED  log      J882182b26  4.11 -> 3.81  -0.30  noise 0.48  3 of 4  matches 0  byte-loop  \\w+\\s[0-9](?:$|\\s)
+
+-- every unit, today and form minus today
+  J01d4a09cd byte-loop a*(?<=A)b
+      prose       1.45  j2 +0.01  j3 +0.01  j4 -0.01   noise 0.00
+      log         1.29  j2 +0.00  j3 +0.01  j4 -0.00   noise 0.01
+      source      1.44  j2 +0.02  j3 +0.04  j4 +0.00   noise 0.01
+      records     1.59  j2 +0.01  j3 +0.04  j4 +0.00   noise 0.37
+      none        1.02  j2 -0.01  j3 +0.00  j4 -0.00   noise 0.00
+      dense      21.28  j2 -0.06  j3 +0.29  j4 -0.04   noise 0.23
+      shfox       1.60  j2 +0.13  j3 +0.04  j4 +0.01   noise 0.00
+      shmix       1.65  j2 +0.12  j3 +0.00  j4 +0.02   noise 0.39
+      shdense    18.71  j2 -0.02  j3 +0.26  j4 -0.00   noise 0.25
+  J07a3295ff byte-loop (?<=\\w)\\s*?a
+      prose       6.24  j2 +0.14  j3 -0.03  j4 -0.05   noise 0.22
+      log         2.99  j2 -0.04  j3 +0.02  j4 +0.02   noise 0.16
+      source      5.91  j2 +0.17  j3 +0.06  j4 -0.02   noise 0.17
+      records     4.94  j2 -0.02  j3 +0.04  j4 -0.02   noise 0.20
+      none        1.02  j2 -0.01  j3 -0.00  j4 -0.00   noise 0.00
+      dense      16.79  j2 -0.14  j3 -0.03  j4 -0.04   noise 0.34
+      shfox       3.27  j2 +0.09  j3 -0.06  j4 -0.00   noise 0.03
+      shmix       3.23  j2 +0.08  j3 -0.08  j4 -0.03   noise 0.14
+      shdense    14.81  j2 -0.01  j3 -0.06  j4 -0.02   noise 0.15
+  J38fc82ad1 byte-loop (?:a+)+b
+      prose       1.43  j2 -0.04  j3 +0.00  j4 +0.02   noise 0.01
+      log         1.35  j2 -0.07  j3 -0.00  j4 -0.07   noise 0.02
+      source      1.45  j2 -0.05  j3 +0.00  j4 -0.02   noise 0.01
+      records     1.57  j2 -0.05  j3 +0.01  j4 -0.03   noise 0.01
+      none        1.02  j2 -0.00  j3 +0.00  j4 -0.00   noise 0.00
+      dense      15.86  j2 -0.10  j3 -0.07  j4 +0.20   noise 0.02
+      shfox       1.54  j2 +0.16  j3 +0.04  j4 +0.02   noise 0.02
+      shmix       1.60  j2 +0.14  j3 -0.02  j4 +0.01   noise 0.02
+      shdense    14.51  j2 -0.07  j3 -0.12  j4 +0.73   noise 0.06
+  J390d3cd64 byte-loop (a|\\b)+(?1)b
+      prose       1.66  j2 +0.00  j3 +0.02  j4 +0.00   noise 0.02
+      log         1.41  j2 -0.01  j3 +0.01  j4 -0.00   noise 0.01
+      source      1.73  j2 -0.00  j3 +0.00  j4 -0.00   noise 0.01
+      records     1.84  j2 -0.02  j3 +0.01  j4 -0.04   noise 0.66
+      none        1.02  j2 -0.00  j3 +0.00  j4 +0.00   noise 0.00
+      dense      23.51  j2 -0.44  j3 -0.53  j4 +0.00   noise 1.15
+      shfox       2.59  j2 -0.59  j3 -0.00  j4 -0.00   noise 0.50
+      shmix       1.79  j2 +0.12  j3 +0.02  j4 -0.00   noise 0.05
+      shdense    21.15  j2 -0.33  j3 -0.36  j4 +0.01   noise 0.03
+  J3f97a2cc9 byte-loop (\\p{Lowercase}+)\\p{Uppercase}
+      prose       1.84  j2 -0.15  j3 +0.05  j4 -0.10   noise 0.38
+      log         2.46  j2 -0.13  j3 +0.14  j4 -0.10   noise 0.37
+      source      3.29  j2 -0.98  j3 +0.08  j4 -0.17   noise 0.16
+      records     7.52  j2 -1.07  j3 +0.53  j4 -0.62   noise 0.10
+      none        1.02  j2 -0.01  j3 -0.00  j4 -0.00   noise 0.50
+      dense      20.51  j2 -0.20  j3 -0.05  j4 +0.32   noise 1.15
+      shfox       1.51  j2 +0.13  j3 -0.00  j4 +0.00   noise 0.44
+      shmix       3.05  j2 +0.12  j3 +0.26  j4 -0.08   noise 0.27
+      shdense    19.51  j2 -0.20  j3 -0.31  j4 -0.24   noise 0.66
+  J5825bc97d byte-loop [0-9]*aa[bc]
+      prose       2.67  j2 -0.43  j3 -0.20  j4 -0.21   noise 0.39
+      log         1.81  j2 -0.11  j3 +0.02  j4 +0.03   noise 0.37
+      source      2.39  j2 -0.16  j3 +0.00  j4 +0.04   noise 0.09
+      records     1.05  j2 -0.01  j3 -0.00  j4 +0.00   noise 0.00
+      none        1.02  j2 -0.01  j3 -0.00  j4 +0.00   noise 0.00
+      dense      12.30  j2 +0.42  j3 +0.73  j4 +0.09   noise 0.02
+      shfox       2.44  j2 -0.58  j3 -0.01  j4 +0.04   noise 0.03
+      shmix       2.01  j2 +0.07  j3 -0.03  j4 -0.01   noise 0.62
+      shdense    11.15  j2 +0.17  j3 +0.99  j4 +0.27   noise 0.03
+  J708f65037 byte-loop (?i)sel(?:ab)*ect
+      prose       2.00  j2 -0.17  j3 -0.05  j4 +0.03   noise 0.43
+      log         1.59  j2 -0.09  j3 -0.07  j4 +0.03   noise 0.43
+      source      2.01  j2 -0.14  j3 -0.02  j4 +0.03   noise 0.02
+      records     1.66  j2 -0.13  j3 -0.08  j4 -0.01   noise 0.41
+      none        1.02  j2 -0.01  j3 +0.00  j4 -0.00   noise 0.00
+      dense      15.69  j2 +0.13  j3 -0.13  j4 +0.02   noise 0.06
+      shfox       1.55  j2 +0.11  j3 +0.41  j4 +0.01   noise 0.41
+      shmix       1.67  j2 +0.13  j3 +0.05  j4 +0.01   noise 0.03
+      shdense    12.59  j2 +0.04  j3 -0.23  j4 -0.01   noise 0.29
+  J7404e4611 byte-loop (?:^|,)[a-c]+\\d
+      prose       1.57  j2 -0.05  j3 +0.04  j4 -0.01   noise 0.03
+      log         3.79  j2 -0.53  j3 +0.58  j4 -0.02   noise 0.05
+      source      1.23  j2 -0.02  j3 +0.03  j4 -0.00   noise 0.01
+      records     2.94  j2 -0.61  j3 -0.12  j4 +0.02   noise 0.25
+      none        1.02  j2 -0.01  j3 +0.00  j4 -0.00   noise 0.49
+      dense       4.35  j2 -0.00  j3 +0.66  j4 -0.00   noise 0.33
+      shfox       1.64  j2 +0.82  j3 -0.08  j4 -0.00   noise 0.02
+      shmix       3.11  j2 -0.66  j3 +0.07  j4 -0.01   noise 0.17
+      shdense     5.33  j2 -0.05  j3 +0.36  j4 +0.13   noise 0.27
+  J7cd17299f byte-loop (?:^|b)[a-c]+\\d
+      prose       1.55  j2 -0.04  j3 +0.01  j4 -0.00   noise 0.01
+      log         3.82  j2 -0.72  j3 +0.52  j4 -0.02   noise 0.06
+      source      2.12  j2 -0.91  j3 -0.88  j4 -0.00   noise 0.91
+      records     2.92  j2 -0.59  j3 -0.23  j4 +0.01   noise 0.12
+      none        1.02  j2 -0.01  j3 -0.00  j4 -0.00   noise 0.00
+      dense       4.35  j2 +0.33  j3 +0.67  j4 +0.00   noise 0.47
+      shfox       1.62  j2 -0.02  j3 -0.08  j4 -0.00   noise 0.05
+      shmix       2.91  j2 -0.63  j3 +0.05  j4 -0.00   noise 0.31
+      shdense     5.25  j2 +0.30  j3 +0.27  j4 -0.00   noise 0.32
+  J882182b26 byte-loop \\w+\\s[0-9](?:$|\\s)
+      prose      12.49  j2 -0.17  j3 -1.33  j4 +0.19   noise 0.08
+      log         4.11  j2 -0.53  j3 -0.38  j4 -0.30   noise 0.48
+      source     13.55  j2 -0.33  j3 -1.05  j4 +0.16   noise 0.06
+      records     6.28  j2 -0.28  j3 -0.76  j4 +0.06   noise 0.13
+      none        8.51  j2 -1.80  j3 +0.51  j4 +0.00   noise 1.00
+      dense      18.98  j2 -0.85  j3 -0.34  j4 -0.13   noise 0.22
+      shfox       9.47  j2 +0.16  j3 -1.62  j4 +0.41   noise 0.19
+      shmix       5.59  j2 -0.03  j3 -0.75  j4 -0.20   noise 0.24
+      shdense    18.29  j2 -0.40  j3 -0.78  j4 +0.05   noise 0.01
+  Ja0dfb3ec0 byte-loop \\p{L}+[.?!]
+      prose       1.96  j2 -0.07  j3 -0.00  j4 -0.02   noise 0.01
+      log         3.01  j2 -0.16  j3 +0.24  j4 +0.12   noise 0.20
+      source      1.80  j2 -0.04  j3 -0.03  j4 -0.01   noise 0.38
+      records     1.03  j2 -0.00  j3 +0.00  j4 +0.00   noise 0.00
+      none        1.02  j2 -0.00  j3 -0.00  j4 -0.00   noise 0.00
+      dense      20.49  j2 -0.19  j3 +0.06  j4 +0.37   noise 0.29
+      shfox       1.50  j2 +0.14  j3 +0.00  j4 -0.00   noise 0.41
+      shmix       1.87  j2 +0.73  j3 +0.00  j4 -0.02   noise 0.03
+      shdense    19.51  j2 -0.21  j3 -0.33  j4 -0.19   noise 0.41
+  Ja71d852c9 byte-loop (?:^|b)[a-c]+\\d
+      prose       1.60  j2 -0.09  j3 -0.03  j4 -0.01   noise 0.01
+      log         3.80  j2 -0.67  j3 +0.55  j4 -0.07   noise 0.08
+      source      2.13  j2 -0.91  j3 -0.87  j4 -0.01   noise 0.45
+      records     2.91  j2 -0.56  j3 -0.20  j4 -0.01   noise 0.28
+      none        1.02  j2 -0.01  j3 -0.00  j4 -0.00   noise 0.00
+      dense       4.35  j2 +0.33  j3 +0.66  j4 +0.30   noise 0.17
+      shfox       1.64  j2 +0.03  j3 -0.06  j4 +0.00   noise 0.06
+      shmix       3.10  j2 -0.69  j3 +0.12  j4 -0.01   noise 0.09
+      shdense     5.28  j2 +0.11  j3 +0.42  j4 +0.14   noise 0.47
+  Jab35df70b byte-loop (\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDF
+      prose       1.19  j2 -0.01  j3 +0.02  j4 -0.00   noise 0.47
+      log         1.68  j2 -0.09  j3 +0.03  j4 -0.02   noise 0.44
+      source      1.53  j2 -0.28  j3 -0.23  j4 +0.19   noise 0.92
+      records     2.98  j2 -0.13  j3 +0.29  j4 -0.01   noise 0.34
+      none        1.02  j2 -0.01  j3 +0.00  j4 +0.00   noise 0.00
+      dense      13.86  j2 +0.17  j3 +0.40  j4 -0.01   noise 0.01
+      shfox       1.58  j2 +0.04  j3 +0.00  j4 -0.02   noise 0.40
+      shmix       1.75  j2 +0.13  j3 +0.10  j4 -0.02   noise 0.04
+      shdense     9.10  j2 +0.15  j3 +0.26  j4 -0.02   noise 0.06
+  Jb17e7fcdd byte-loop (?:^|,)[a-c]+\\d
+      prose       1.56  j2 -0.04  j3 +0.02  j4 -0.01   noise 0.43
+      log         3.82  j2 -0.54  j3 +0.64  j4 -0.06   noise 0.07
+      source      1.22  j2 -0.01  j3 +0.03  j4 -0.00   noise 0.01
+      records     2.90  j2 -0.57  j3 -0.18  j4 -0.02   noise 0.56
+      none        1.02  j2 -0.01  j3 -0.00  j4 -0.00   noise 0.00
+      dense       4.35  j2 +0.00  j3 +1.00  j4 +0.17   noise 0.18
+      shfox       1.62  j2 -0.03  j3 -0.08  j4 -0.00   noise 0.04
+      shmix       2.88  j2 -0.58  j3 +0.13  j4 +0.02   noise 0.34
+      shdense     5.24  j2 -0.01  j3 +0.55  j4 -0.00   noise 0.40
+
+#### FAULT T, the blind draw (clang): 0 programs
+
+-- every LOSS and UNDECIDED cell
+
+-- every unit, today and form minus today
+
+#### FAULT T and J, grouprest's 17, the old scan on the DFA (clang): 2 programs
+
+== -: 2 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  j2 prose    n   2    0 /   0 /   0 /   2   sum    -0.06  loss   +0.00 gain   +0.00  median -0.032  worst -0.02  best -0.04   today 1.20
+  j2 log      n   2    0 /   0 /   0 /   2   sum    -0.16  loss   +0.00 gain   +0.00  median -0.078  worst -0.06  best -0.09   today 1.62
+  j2 source   n   2    0 /   0 /   0 /   2   sum    -0.10  loss   +0.00 gain   +0.00  median -0.049  worst -0.03  best -0.07   today 1.28
+  j2 records  n   2    0 /   0 /   0 /   2   sum    -0.18  loss   +0.00 gain   +0.00  median -0.092  worst -0.08  best -0.11   today 2.37
+  j2 none     n   2    0 /   0 /   0 /   2   sum    -0.01  loss   +0.00 gain   +0.00  median -0.007  worst -0.01  best -0.01   today 1.02
+  j2 dense    n   2    0 /   1 /   0 /   1   sum    -0.85  loss   +0.00 gain   -0.94  median -0.427  worst +0.09  best -0.94   today 15.27
+  j2 shfox    n   2    0 /   0 /   0 /   2   sum    +0.01  loss   +0.00 gain   +0.00  median +0.004  worst +0.01  best -0.00   today 1.66
+  j2 shmix    n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 1.79
+  j2 shdense  n   2    0 /   0 /   0 /   2   sum    -0.45  loss   +0.00 gain   +0.00  median -0.227  worst +0.05  best -0.51   today 10.53
+  j3 prose    n   2    0 /   0 /   0 /   2   sum    -0.04  loss   +0.00 gain   +0.00  median -0.022  worst -0.01  best -0.03   today 1.20
+  j3 log      n   2    0 /   0 /   0 /   2   sum    -0.02  loss   +0.00 gain   +0.00  median -0.009  worst +0.01  best -0.03   today 1.62
+  j3 source   n   2    0 /   0 /   0 /   2   sum    -0.05  loss   +0.00 gain   +0.00  median -0.026  worst -0.02  best -0.03   today 1.28
+  j3 records  n   2    0 /   0 /   0 /   2   sum    +0.09  loss   +0.00 gain   +0.00  median +0.047  worst +0.05  best +0.05   today 2.37
+  j3 none     n   2    0 /   0 /   0 /   2   sum    +0.00  loss   +0.00 gain   +0.00  median +0.001  worst +0.00  best +0.00   today 1.02
+  j3 dense    n   2    0 /   0 /   0 /   2   sum    -0.25  loss   +0.00 gain   +0.00  median -0.123  worst +0.43  best -0.68   today 15.27
+  j3 shfox    n   2    0 /   0 /   0 /   2   sum    +0.02  loss   +0.00 gain   +0.00  median +0.009  worst +0.02  best -0.00   today 1.66
+  j3 shmix    n   2    0 /   0 /   0 /   2   sum    +0.05  loss   +0.00 gain   +0.00  median +0.027  worst +0.04  best +0.01   today 1.79
+  j3 shdense  n   2    0 /   0 /   0 /   2   sum    -0.20  loss   +0.00 gain   +0.00  median -0.100  worst +0.25  best -0.45   today 10.53
+  j4 prose    n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.001  worst +0.00  best -0.01   today 1.20
+  j4 log      n   2    0 /   0 /   0 /   2   sum    -0.03  loss   +0.00 gain   +0.00  median -0.014  worst +0.01  best -0.03   today 1.62
+  j4 source   n   2    0 /   0 /   0 /   2   sum    -0.02  loss   +0.00 gain   +0.00  median -0.009  worst -0.01  best -0.01   today 1.28
+  j4 records  n   2    0 /   0 /   0 /   2   sum    +0.01  loss   +0.00 gain   +0.00  median +0.005  worst +0.02  best -0.01   today 2.37
+  j4 none     n   2    0 /   0 /   0 /   2   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 1.02
+  j4 dense    n   2    0 /   0 /   0 /   2   sum    +0.00  loss   +0.00 gain   +0.00  median +0.001  worst +0.00  best -0.00   today 15.27
+  j4 shfox    n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst -0.00  best -0.00   today 1.66
+  j4 shmix    n   2    0 /   0 /   0 /   2   sum    -0.01  loss   +0.00 gain   +0.00  median -0.003  worst -0.00  best -0.00   today 1.79
+  j4 shdense  n   2    0 /   0 /   0 /   2   sum    -0.04  loss   +0.00 gain   +0.00  median -0.018  worst -0.00  best -0.03   today 10.53
+
+-- every LOSS and UNDECIDED cell
+
+-- every unit, today and form minus today
+  p09 - ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][N
+      prose       1.21  j2 -0.04  j3 -0.03  j4 +0.00   noise 0.01
+      log         1.60  j2 -0.06  j3 +0.01  j4 +0.01   noise 0.07
+      source      1.30  j2 -0.07  j3 -0.03  j4 -0.01   noise 0.45
+      records     2.36  j2 -0.08  j3 +0.05  j4 +0.02   noise 0.75
+      none        1.02  j2 -0.01  j3 +0.00  j4 +0.00   noise 0.50
+      dense      15.08  j2 +0.09  j3 +0.43  j4 +0.00   noise 0.02
+      shfox       1.67  j2 -0.00  j3 -0.00  j4 -0.00   noise 0.02
+      shmix       1.80  j2 +0.00  j3 +0.01  j4 -0.00   noise 0.02
+      shdense    10.76  j2 +0.05  j3 +0.25  j4 -0.03   noise 0.08
+  p10 - ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][N
+      prose       1.19  j2 -0.02  j3 -0.01  j4 -0.01   noise 0.12
+      log         1.63  j2 -0.09  j3 -0.03  j4 -0.03   noise 0.40
+      source      1.27  j2 -0.03  j3 -0.02  j4 -0.01   noise 0.44
+      records     2.38  j2 -0.11  j3 +0.05  j4 -0.01   noise 0.36
+      none        1.02  j2 -0.01  j3 +0.00  j4 -0.00   noise 0.00
+      dense      15.46  j2 -0.94  j3 -0.68  j4 -0.00   noise 0.03
+      shfox       1.65  j2 +0.01  j3 +0.02  j4 -0.00   noise 0.02
+      shmix       1.79  j2 -0.00  j3 +0.04  j4 -0.00   noise 0.04
+      shdense    10.29  j2 -0.51  j3 -0.45  j4 -0.00   noise 0.01
+
+#### the two named patterns (clang): 1 programs
+
+== named: 1 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  j2 prose    n   1    0 /   0 /   1 /   0   sum    -0.16  loss   +0.00 gain   +0.00  median -0.159  worst -0.16  best -0.16   today 1.85
+  j2 log      n   1    0 /   0 /   1 /   0   sum    -0.14  loss   +0.00 gain   +0.00  median -0.142  worst -0.14  best -0.14   today 2.47
+  j2 source   n   1    0 /   1 /   0 /   0   sum    -0.93  loss   +0.00 gain   -0.93  median -0.929  worst -0.93  best -0.93   today 3.29
+  j2 records  n   1    0 /   1 /   0 /   0   sum    -1.13  loss   +0.00 gain   -1.13  median -1.131  worst -1.13  best -1.13   today 7.54
+  j2 none     n   1    0 /   0 /   0 /   1   sum    -0.01  loss   +0.00 gain   +0.00  median -0.008  worst -0.01  best -0.01   today 1.02
+  j2 dense    n   1    0 /   0 /   0 /   1   sum    -0.07  loss   +0.00 gain   +0.00  median -0.074  worst -0.07  best -0.07   today 15.88
+  j2 shfox    n   1    1 /   0 /   0 /   0   sum    +0.17  loss   +0.17 gain   +0.00  median +0.173  worst +0.17  best +0.17   today 1.51
+  j2 shmix    n   1    0 /   0 /   0 /   1   sum    +0.07  loss   +0.00 gain   +0.00  median +0.072  worst +0.07  best +0.07   today 3.05
+  j2 shdense  n   1    0 /   0 /   0 /   1   sum    -0.01  loss   +0.00 gain   +0.00  median -0.014  worst -0.01  best -0.01   today 14.64
+  j3 prose    n   1    0 /   0 /   0 /   1   sum    +0.03  loss   +0.00 gain   +0.00  median +0.034  worst +0.03  best +0.03   today 1.85
+  j3 log      n   1    0 /   0 /   0 /   1   sum    +0.11  loss   +0.00 gain   +0.00  median +0.114  worst +0.11  best +0.11   today 2.47
+  j3 source   n   1    0 /   0 /   0 /   1   sum    +0.05  loss   +0.00 gain   +0.00  median +0.050  worst +0.05  best +0.05   today 3.29
+  j3 records  n   1    1 /   0 /   0 /   0   sum    +0.53  loss   +0.53 gain   +0.00  median +0.526  worst +0.53  best +0.53   today 7.54
+  j3 none     n   1    0 /   0 /   0 /   1   sum    -0.00  loss   +0.00 gain   +0.00  median -0.002  worst -0.00  best -0.00   today 1.02
+  j3 dense    n   1    0 /   0 /   0 /   1   sum    -0.11  loss   +0.00 gain   +0.00  median -0.106  worst -0.11  best -0.11   today 15.88
+  j3 shfox    n   1    0 /   0 /   0 /   1   sum    -0.00  loss   +0.00 gain   +0.00  median -0.003  worst -0.00  best -0.00   today 1.51
+  j3 shmix    n   1    1 /   0 /   0 /   0   sum    +0.28  loss   +0.28 gain   +0.00  median +0.277  worst +0.28  best +0.28   today 3.05
+  j3 shdense  n   1    0 /   0 /   0 /   1   sum    -0.13  loss   +0.00 gain   +0.00  median -0.129  worst -0.13  best -0.13   today 14.64
+  j4 prose    n   1    0 /   0 /   1 /   0   sum    -0.11  loss   +0.00 gain   +0.00  median -0.112  worst -0.11  best -0.11   today 1.85
+  j4 log      n   1    0 /   0 /   1 /   0   sum    -0.15  loss   +0.00 gain   +0.00  median -0.148  worst -0.15  best -0.15   today 2.47
+  j4 source   n   1    0 /   0 /   1 /   0   sum    -0.20  loss   +0.00 gain   +0.00  median -0.196  worst -0.20  best -0.20   today 3.29
+  j4 records  n   1    0 /   1 /   0 /   0   sum    -0.79  loss   +0.00 gain   -0.79  median -0.793  worst -0.79  best -0.79   today 7.54
+  j4 none     n   1    0 /   0 /   0 /   1   sum    -0.00  loss   +0.00 gain   +0.00  median -0.002  worst -0.00  best -0.00   today 1.02
+  j4 dense    n   1    0 /   0 /   0 /   1   sum    -0.08  loss   +0.00 gain   +0.00  median -0.083  worst -0.08  best -0.08   today 15.88
+  j4 shfox    n   1    0 /   0 /   0 /   1   sum    +0.00  loss   +0.00 gain   +0.00  median +0.004  worst +0.00  best +0.00   today 1.51
+  j4 shmix    n   1    0 /   0 /   0 /   1   sum    -0.14  loss   +0.00 gain   +0.00  median -0.138  worst -0.14  best -0.14   today 3.05
+  j4 shdense  n   1    0 /   0 /   0 /   1   sum    -0.05  loss   +0.00 gain   +0.00  median -0.051  worst -0.05  best -0.05   today 14.64
+
+-- every LOSS and UNDECIDED cell
+  j2 LOSS       shfox    q1  1.51 -> 1.68  +0.17  noise 0.07  4 of 4  matches 1  named  \\p{Lowercase}+\\p{Uppercase}
+  j2 UNDECIDED  log      q1  2.47 -> 2.33  -0.14  noise 0.28  4 of 4  matches 721  named  \\p{Lowercase}+\\p{Uppercase}
+  j2 UNDECIDED  prose    q1  1.85 -> 1.69  -0.16  noise 0.18  4 of 4  matches 35  named  \\p{Lowercase}+\\p{Uppercase}
+  j3 LOSS       records  q1  7.54 -> 8.06  +0.53  noise 0.05  4 of 4  matches 0  named  \\p{Lowercase}+\\p{Uppercase}
+  j3 LOSS       shmix    q1  3.05 -> 3.33  +0.28  noise 0.27  4 of 4  matches 1  named  \\p{Lowercase}+\\p{Uppercase}
+  j4 UNDECIDED  prose    q1  1.85 -> 1.74  -0.11  noise 0.18  4 of 4  matches 35  named  \\p{Lowercase}+\\p{Uppercase}
+  j4 UNDECIDED  log      q1  2.47 -> 2.32  -0.15  noise 0.28  4 of 4  matches 721  named  \\p{Lowercase}+\\p{Uppercase}
+  j4 UNDECIDED  source   q1  3.29 -> 3.09  -0.20  noise 0.21  4 of 4  matches 236  named  \\p{Lowercase}+\\p{Uppercase}
+
+-- every unit, today and form minus today
+  q1 named \\p{Lowercase}+\\p{Uppercase}
+      prose       1.85  j2 -0.16  j3 +0.03  j4 -0.11   noise 0.18
+      log         2.47  j2 -0.14  j3 +0.11  j4 -0.15   noise 0.28
+      source      3.29  j2 -0.93  j3 +0.05  j4 -0.20   noise 0.21
+      records     7.54  j2 -1.13  j3 +0.53  j4 -0.79   noise 0.05
+      none        1.02  j2 -0.01  j3 -0.00  j4 -0.00   noise 0.00
+      dense      15.88  j2 -0.07  j3 -0.11  j4 -0.08   noise 0.28
+      shfox       1.51  j2 +0.17  j3 -0.00  j4 +0.00   noise 0.07
+      shmix       3.05  j2 +0.07  j3 +0.28  j4 -0.14   noise 0.27
+      shdense    14.64  j2 -0.01  j3 -0.13  j4 -0.05   noise 0.31
+read.py clang COMPLETE

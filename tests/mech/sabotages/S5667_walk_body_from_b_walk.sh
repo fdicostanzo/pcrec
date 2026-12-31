@@ -13,7 +13,7 @@ SAB_FILE='memfn/src/window_find.c'
 SAB_SUITES='simdfloor g2win'
 SAB_DESC='the walk macro body is B-walk'"'"'s find at a B-walk-table site, not the chosen search row'"'"'s text'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5667. docs/dev/lanes/r64u2_report.md carries the lane run.'
-SAB_REACH='T="$("$PCREC" --features all -p rx -o - --pattern "\\w")"; if printf "%s" "$T" | grep -q "_st\[256\]" && printf "%s" "$T" | awk "/^#define RX_MF[0-9]+_WV\\(/ { print; exit }" | grep -q "_st\["; then echo WALK-TABLE-BODY; else echo NO-WALK-TABLE-BODY; fi'
+SAB_REACH='T="$("$PCREC" --features all -p rx -o - --pattern "\\w")"; if printf "%s" "$T" | grep -q "_st\[256\]" && printf "%s" "$T" | awk "/^#define RX_MF[0-9]+_WV\\(/ { print; exit }" | grep -q "_st\["; then echo WALK-TABLE-BODY; else echo "miss: the walk macro body reads no table"; fi'
 SAB_REACH_EXPECT='WALK-TABLE-BODY'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

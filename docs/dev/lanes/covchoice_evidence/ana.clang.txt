@@ -1,0 +1,119 @@
+rounds with a busy sibling thread (over 10 %) [] lines with a shared counter or a changed answer 0
+null prose     95th percentile 0.218 a byte, 2.4 %  VOID
+null log       95th percentile 0.193 a byte, 3.6 %  VOID
+null source    95th percentile 0.242 a byte, 3.7 %  VOID
+null records   95th percentile 0.194 a byte, 3.0 %  VOID
+null none      95th percentile 0.081 a byte, 6.4 %
+null late      95th percentile 0.010 a byte, 2.0 %
+null dense     95th percentile 0.603 a byte, 3.5 %
+null near      95th percentile 0.040 a byte, 1.2 %
+null freq.set  95th percentile 0.240 a byte, 1.3 %
+null short     95th percentile 1.887 a call, 4.2 %
+
+form            units timed | losers winners  even | patterns: lose win even | mean COV-UNA by text (prose log source records) mean | losers mean, winners mean
+walk              126 |      0      0   126 |    0    0  173 | -3.27 -3.40 -3.24 -3.33 -3.31 | +0.00 +0.00 | placement-marked 0
+walk-table         46 |      0      0    46 |    0    0   76 | -5.52 -5.51 -5.22 -5.59 -5.46 | +0.00 +0.00 | placement-marked 0
+hop                28 |      0      0    28 |    0    0   29 | -5.33 -1.56 -4.53 -1.20 -3.16 | +0.00 +0.00 | placement-marked 0
+two-memchr         55 |      0      0    55 |    0    0  105 | -1.31 -1.01 -1.28 -1.08 -1.17 | +0.00 +0.00 | placement-marked 0
+memchr+test        40 |      0      0    40 |    0    0   64 | -0.33 -0.13 -0.27 -0.05 -0.19 | +0.00 +0.00 | placement-marked 0
+memchr+literal     40 |      0      0    40 |    0    0  253 | -0.07 -0.04 -0.06 -0.01 -0.04 | +0.00 +0.00 | placement-marked 0
+
+fact search: even half 157 units, odd half 178; "back" share of the losers' loss taken back, "gave" share of the winners' gain given away, net cycles a byte summed (prose log source records)
+facts that pass on the even half: 0
+  form=walk* and k>=3                even n  12 back 0.00 gave 0.00 net +2.3 +5.4 +1.7 +2.3 | odd n   9 back 0.00 gave 0.00 net +0.6 +2.9 +0.9 +0.9  no
+  form=walk and k>=3                 even n  11 back 0.00 gave 0.00 net +1.7 +5.5 +1.4 +2.7 | odd n   9 back 0.00 gave 0.00 net +0.6 +2.9 +0.9 +0.9  no
+  form=walk and stop<0.02            even n  14 back 0.00 gave 0.00 net +1.7 +2.9 +2.2 +1.9 | odd n  14 back 0.00 gave 0.00 net +9.0 +4.3 +9.7 +6.4  no
+  form=walk and stop<0.05            even n  14 back 0.00 gave 0.00 net +1.7 +2.9 +2.2 +1.9 | odd n  16 back 0.00 gave 0.00 net +21.5 +4.2 +20.4 +9.5  no
+  form=walk* and stop<0.02           even n  18 back 0.00 gave 0.00 net -0.7 +1.9 +0.7 +1.7 | odd n  14 back 0.00 gave 0.00 net +9.0 +4.3 +9.7 +6.4  no
+  form=walk* and stop<0.05           even n  18 back 0.00 gave 0.00 net -0.7 +1.9 +0.7 +1.7 | odd n  18 back 0.00 gave 0.00 net +19.5 +2.3 +18.6 +2.0  no
+  form=walk*/hop and stop<0.02       even n  18 back 0.00 gave 0.00 net -0.7 +1.9 +0.7 +1.7 | odd n  14 back 0.00 gave 0.00 net +9.0 +4.3 +9.7 +6.4  no
+  form=walk*/hop and stop<0.05       even n  18 back 0.00 gave 0.00 net -0.7 +1.9 +0.7 +1.7 | odd n  18 back 0.00 gave 0.00 net +19.5 +2.3 +18.6 +2.0  no
+  stop<0.1 and k>=3                  even n  30 back 0.00 gave 0.00 net -0.9 +3.9 -1.0 +0.5 | odd n  37 back 0.00 gave 0.00 net +0.5 +3.4 +1.1 +1.0  no
+  stop<0.2 and k>=3                  even n  30 back 0.00 gave 0.00 net -0.9 +3.9 -1.0 +0.5 | odd n  38 back 0.00 gave 0.00 net -0.6 +5.5 +0.0 +2.3  no
+  form=walk-table and k>=3           even n   1 back 0.00 gave 0.00 net +0.5 -0.1 +0.3 -0.3 | odd n   0 back 0.00 gave 0.00 net +0.0 +0.0 +0.0 +0.0  no
+  form=walk-table and k>=2           even n   1 back 0.00 gave 0.00 net +0.5 -0.1 +0.3 -0.3 | odd n   0 back 0.00 gave 0.00 net +0.0 +0.0 +0.0 +0.0  no
+FACT none passes even on the half it was chosen on
+
+cures: of the units with the arm, how many are losers against UNA today and with the cure
+    slower on two natural texts: than COV 0, than UNA 0; over 1.10 on made texts: than COV none 0 of 5 dense 0 of 5 near 0 of 4; than UNA none 2 of 5 dense 0 of 5 near 1 of 4
+  C68 hop         units   5 losers today   0, with it   0; mean cycles a byte COV 7.32 C68 6.91 UNA 9.90
+    slower on two natural texts: than COV 3, than UNA 34; over 1.10 on made texts: than COV none 9 of 126 dense 0 of 126 near 4 of 38; than UNA none 59 of 126 dense 0 of 126 near 10 of 38
+  ASM walk        units 126 losers today   0, with it  33; mean cycles a byte COV 5.23 ASM 5.23 UNA 8.54
+    slower on two natural texts: than COV 1, than UNA 1; over 1.10 on made texts: than COV none 2 of 46 dense 1 of 46 near 0 of 10; than UNA none 7 of 46 dense 0 of 46 near 4 of 10
+  ASM walk-table  units  46 losers today   0, with it   1; mean cycles a byte COV 7.68 ASM 7.74 UNA 13.14
+    slower on two natural texts: than COV 26, than UNA 2; over 1.10 on made texts: than COV none 17 of 126 dense 2 of 126 near 1 of 38; than UNA none 23 of 126 dense 0 of 126 near 10 of 38
+  TAB walk        units 126 losers today   0, with it   2; mean cycles a byte COV 5.23 TAB 4.84 UNA 8.54
+    slower on two natural texts: than COV 26, than UNA 0; over 1.10 on made texts: than COV none 10 of 126 dense 3 of 126 near 6 of 38; than UNA none 18 of 126 dense 0 of 126 near 10 of 38
+  TA walk        units 126 losers today   0, with it   0; mean cycles a byte COV 5.23 TA 4.87 UNA 8.54
+    slower on two natural texts: than COV 18, than UNA 16; over 1.10 on made texts: than COV none 21 of 28 dense 0 of 28 near 6 of 25; than UNA none 15 of 28 dense 6 of 28 near 12 of 25
+  NOH hop         units  28 losers today   0, with it  13; mean cycles a byte COV 2.80 NOH 6.76 UNA 5.96
+    slower on two natural texts: than COV 3, than UNA 1; over 1.10 on made texts: than COV none 0 of 28 dense 1 of 28 near 0 of 25; than UNA none 3 of 28 dense 6 of 28 near 7 of 25
+  HBR hop         units  28 losers today   0, with it   0; mean cycles a byte COV 2.80 HBR 2.57 UNA 5.96
+
+named and grouped: cycles a byte, prose log source records none dense
+  c12         (?'n'a)                            memchr     COV 1.33 0.65 1.04 0.10 0.03 23.68 | UNA 2.38 1.13 1.84 0.14 0.03 42.09 | OFF 2.53 1.19 1.94 0.15 0.03 44.45
+  c13         (\\d{4})-(\\d{2})-(\\d{2})         memchr     COV 0.37 0.42 0.26 0.09 0.03 2.24 | UNA 0.37 0.41 0.26 0.09 0.03 6.21 | OFF 0.37 0.42 0.26 0.09 0.03 9.35
+  c14         (a){2,2}c                          memchr     COV 0.49 0.39 0.59 0.09 0.44 4.89 | UNA 0.49 0.38 0.58 0.09 0.44 9.94 | OFF 0.49 0.38 0.58 0.09 0.44 12.29
+  c15         \\b(\\w\\w)\\b                     hop        COV 13.28 8.40 13.36 9.23 5.01 5.33 | UNA 10.68 5.81 10.05 5.67 1.26 11.37 | NOH 10.98 5.62 10.85 6.23 1.27 5.04 | HBR 12.61 7.15 12.54 7.92 2.26 5.38 | OFF 10.96 5.84 10.12 5.80 1.51 13.75
+  c16         ((?!a)z)                           memchr     COV 0.05 0.14 0.06 0.03 0.03 7.91 | UNA 0.06 0.22 0.09 0.03 0.03 15.38 | OFF 0.06 0.22 0.09 0.03 0.03 15.23
+  c17         ((?<!a)z)                          memchr     COV 0.05 0.14 0.06 0.03 0.03 7.57 | UNA 0.06 0.25 0.10 0.03 0.03 16.64 | OFF 0.06 0.26 0.10 0.03 0.03 17.86
+  c18         (\\bcat\\b)+                       memchr     COV 0.51 0.39 0.61 0.09 0.03 4.75 | UNA 1.04 0.51 0.86 0.09 0.03 13.22 | OFF 1.03 0.51 0.86 0.09 0.03 22.94
+  c19         (ab)                               memchr     COV 0.21 0.16 0.20 0.03 0.41 5.44 | UNA 0.26 0.16 0.22 0.03 0.42 13.21 | OFF 0.26 0.17 0.23 0.03 0.41 13.13
+  c20         (a)(b)                             memchr     COV 0.21 0.16 0.20 0.03 0.41 5.43 | UNA 0.27 0.17 0.23 0.03 0.41 14.14 | OFF 0.26 0.17 0.23 0.03 0.41 12.96
+  c21         (?<nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn memchr     COV 1.37 0.65 1.45 0.12 0.03 33.38 | UNA 2.35 1.12 1.83 0.14 0.03 41.69 | OFF 2.51 1.18 1.94 0.15 0.03 44.37
+  c22         a(\\Qb+c\\E)d                      memchr     COV 0.05 0.15 0.08 0.03 0.03 3.37 | UNA 0.05 0.15 0.07 0.03 0.03 10.23 | OFF 0.05 0.15 0.07 0.03 0.03 10.87
+  c23         (a)(?:b)(c)                        memchr     COV 0.22 0.17 0.21 0.03 0.46 4.26 | UNA 0.22 0.17 0.20 0.03 0.44 11.65 | OFF 0.22 0.17 0.20 0.03 0.44 12.88
+  n0          \\b\\d{4}\\b                       walk       COV 1.70 2.80 1.42 2.36 1.26 3.11 | UNA 2.16 3.40 1.81 2.85 1.63 10.40 | ASM 1.70 2.79 1.54 2.39 1.26 3.14 | TAB 1.71 2.81 1.45 2.43 1.26 3.11 | TA 1.71 2.80 1.45 2.43 1.26 3.13
+  n1          \\b(\\d{4})\\b                     walk       COV 1.70 2.84 1.41 2.44 1.26 3.17 | UNA 2.15 3.41 1.81 2.85 1.63 10.09 | ASM 1.70 2.83 1.41 2.36 1.26 3.09 | TAB 1.72 2.87 1.46 2.43 1.27 3.13 | TA 1.71 2.86 1.45 2.43 1.26 3.13 | OFF 1.89 3.58 1.49 2.86 1.33 12.85
+  n2          \\b\\w\\w\\b                       hop        COV 13.32 8.40 13.36 9.22 5.01 5.37 | UNA 10.64 5.81 10.02 5.68 1.26 11.49 | C68 11.03 5.60 10.91 6.29 1.27 5.01 | NOH 11.00 5.52 10.91 6.29 1.27 5.02 | HBR 12.53 7.14 12.54 7.91 2.26 5.34
+  n3          \\b\\d{6}\\b                       walk       COV 1.69 2.78 1.42 2.38 1.26 2.57 | UNA 2.15 2.97 1.80 2.56 1.63 9.12 | ASM 1.69 2.87 1.42 2.44 1.26 2.57 | TAB 1.73 2.84 1.44 2.53 1.26 2.52 | TA 1.75 2.87 1.45 2.53 1.26 2.49
+  n4          \\b[a-z]{3}\\b                     hop        COV 10.81 5.35 10.32 3.57 3.34 5.42 | UNA 12.25 3.73 11.55 2.21 1.63 11.06 | NOH 9.33 3.33 8.79 1.79 1.26 3.53 | HBR 10.09 3.59 9.37 1.26 1.09 5.22
+  n5          [\\xc2-\\xdf](?![\\x80-\\xbf])     walk       COV 1.42 1.53 1.27 1.54 1.38 4.85 | UNA 1.44 1.60 1.28 1.50 1.64 10.97 | ASM 1.39 1.52 1.27 1.51 1.26 5.01 | TAB 1.49 1.27 1.30 1.27 1.26 4.92 | TA 1.42 1.27 1.29 1.27 1.26 5.01
+
+the 25 largest losses
+  e43d3e1ca7  [\\g{1}]                           walk       COV 11.20 3.84 10.04 2.93 2.42 11.31 | UNA 2.07 3.55 1.94 1.55 1.26 24.94 | ASM 11.18 3.94 10.04 2.96 2.29 11.57 | TAB 1.85 2.54 1.87 1.57 1.26 10.50 | TA 1.84 2.57 1.78 1.46 1.26 10.75
+  6c05eecada  [\\k<n>]                           walk       COV 11.92 2.48 10.92 2.96 1.60 4.75 | UNA 4.29 2.17 3.86 1.53 1.39 12.75 | ASM 11.94 2.48 10.98 3.04 1.59 4.76 | TAB 3.17 1.84 2.89 1.41 1.26 4.42 | TA 3.26 1.85 2.98 1.42 1.26 4.50
+  66cd89d7e1  \\p{Sentence_Terminal}             walk       COV 6.90 2.80 6.85 2.77 1.71 5.09 | UNA 1.95 3.03 1.69 1.27 1.28 9.29 | ASM 6.86 2.83 6.84 2.80 1.71 5.51 | TAB 1.76 2.51 1.57 1.27 1.26 4.42 | TA 1.78 2.46 2.01 1.34 1.26 4.50
+  69d32064b5  [[.b\\]]                           walk       COV 6.02 3.02 5.26 2.95 1.42 4.75 | UNA 2.57 3.42 2.61 1.27 1.26 9.20 | ASM 5.93 3.02 5.29 2.95 1.54 4.76 | TAB 2.16 2.57 1.92 1.39 1.26 4.42 | TA 2.22 2.54 1.95 1.31 1.26 4.50
+  277ff02669  [+.0-9]{32}                        walk       COV 3.37 5.22 3.04 3.94 2.76 2.28 | UNA 1.92 2.39 1.66 2.36 1.26 2.51 | ASM 3.36 5.23 3.04 3.94 2.76 2.26 | TAB 1.91 4.09 1.59 2.52 1.26 2.22 | TA 1.91 4.07 1.59 2.44 1.26 2.21
+  d45e91c57e  [+.0-9]{25}                        walk       COV 3.37 5.19 2.93 3.87 2.63 2.40 | UNA 1.92 2.37 1.65 2.36 1.26 2.44 | ASM 3.37 5.21 3.05 3.94 2.76 2.40 | TAB 1.92 4.05 1.59 2.45 1.26 2.36 | TA 1.90 4.04 1.71 2.42 1.26 2.40
+  a82a6b14d0  [+.0-9]{17}                        walk       COV 3.14 4.92 2.58 3.56 2.26 2.75 | UNA 1.91 2.39 1.66 2.37 1.26 2.66 | ASM 3.37 5.13 3.06 3.90 2.76 2.73 | TAB 1.90 4.01 1.58 2.39 1.26 2.69 | TA 2.06 4.21 1.71 2.47 1.26 2.73
+  8c2f2615a9  \\p{Quotation_Mark}                walk       COV 3.07 3.32 2.89 2.75 2.76 6.29 | UNA 1.64 2.18 1.45 1.27 1.26 9.22 | ASM 2.83 3.10 2.64 2.50 2.51 5.96 | TAB 1.54 1.96 1.41 1.27 1.26 4.42 | TA 1.55 1.99 1.41 1.27 1.26 4.50
+  a1598a3ac1  [aeiou]\\d                         walk       COV 10.86 2.40 9.66 2.07 2.00 7.13 | UNA 8.51 2.35 7.09 1.72 1.26 17.29 | ASM 10.87 2.40 9.65 2.08 2.00 7.13 | TAB 7.75 2.24 6.47 1.62 1.26 6.44 | TA 8.03 2.16 6.66 1.69 1.26 6.44
+  60caa88069  [\xe2\x82\xac\xe2\x98\x83]         walk       COV 2.52 2.50 2.52 2.50 2.51 5.91 | UNA 1.30 1.27 1.30 1.27 1.26 9.22 | ASM 2.52 2.50 2.52 2.50 2.51 6.00 | TAB 1.29 1.27 1.29 1.27 1.26 4.25 | TA 1.29 1.27 1.29 1.27 1.26 4.30
+  e134e80d64  [\xf0\x9f\x98\x80\xf0\x9f\x98\x81] walk       COV 2.51 2.50 2.52 2.50 2.51 5.86 | UNA 1.29 1.27 1.30 1.27 1.26 9.21 | ASM 2.51 2.50 2.52 2.50 2.51 5.82 | TAB 1.28 1.27 1.29 1.27 1.26 4.25 | TA 1.28 1.27 1.29 1.27 1.26 4.34
+  6f4321541c  [a.b.]                             walk       COV 6.78 3.18 6.06 2.98 1.26 11.25 | UNA 4.85 3.90 3.99 1.39 1.26 24.90 | ASM 6.80 3.23 5.99 2.98 1.38 12.26 | TAB 3.79 2.72 3.25 1.37 1.26 10.50 | TA 3.91 2.71 3.26 1.37 1.26 10.75
+  a8268965ae  [\\k'n']                           walk       COV 4.40 3.22 4.16 2.88 2.88 5.97 | UNA 3.63 2.11 3.40 1.36 1.26 9.23 | ASM 4.36 3.45 4.21 3.01 3.01 6.36 | TAB 2.91 1.83 2.75 1.27 1.26 4.42 | TA 3.04 1.86 2.83 1.27 1.26 4.50
+  ccc8ca8ce7  [\xf0\x9f\x98\x80]                 walk       COV 2.27 2.25 2.27 2.25 2.26 5.62 | UNA 1.29 1.27 1.30 1.27 1.26 9.22 | ASM 2.27 2.25 2.27 2.25 2.26 5.70 | TAB 1.28 1.27 1.29 1.27 1.26 4.26 | TA 1.28 1.27 1.29 1.27 1.26 4.34
+  f02c3f515b  [a-c-e]                            walk       COV 11.53 3.63 10.14 3.00 1.39 11.26 | UNA 9.93 4.41 8.48 1.60 1.26 24.91 | ASM 11.58 3.69 10.21 3.01 1.39 11.75 | TAB 7.54 2.83 6.36 1.49 1.51 10.50 | TA 7.92 2.84 6.53 1.61 1.26 10.75
+  7c534ad4b0  [a[:b]                             walk       COV 4.95 3.87 4.59 3.08 3.01 11.24 | UNA 4.52 3.02 3.99 1.39 1.26 24.89 | ASM 5.02 3.88 4.63 3.08 3.01 11.46 | TAB 3.58 2.30 3.11 1.37 1.26 10.51 | TA 3.70 2.31 3.22 1.37 1.26 10.76
+  e3e1cc8e20  [\xe2\x82\xac]                     walk       COV 2.02 2.00 2.02 2.00 2.01 5.47 | UNA 1.30 1.27 1.30 1.27 1.26 9.22 | ASM 2.02 2.00 2.02 2.00 2.01 5.64 | TAB 1.29 1.27 1.29 1.27 1.26 4.25 | TA 1.29 1.27 1.29 1.27 1.26 4.34
+  8e7c356df7  [\x7f\xc2\x80]                     walk       COV 2.15 2.00 2.03 2.00 2.01 5.10 | UNA 1.55 1.27 1.33 1.27 1.27 9.21 | ASM 2.15 2.00 2.03 2.00 2.01 5.18 | TAB 1.46 1.27 1.31 1.27 1.26 4.42 | TA 1.47 1.27 1.31 1.27 1.27 4.50
+  5ed648e802  [\\Qa\\Q\\E]                       walk       COV 4.97 2.01 3.72 2.76 1.51 11.25 | UNA 4.03 2.33 3.38 1.53 1.26 24.90 | ASM 5.16 2.12 3.94 2.76 1.51 12.26 | TAB 3.18 1.93 2.68 1.42 1.26 10.51 | TA 3.29 1.97 2.76 1.42 1.26 10.75
+  df2c8844b8  (*UCP)[[:cntrl:]]                  walk       COV 2.22 2.12 2.59 2.50 2.01 11.40 | UNA 1.62 1.48 2.28 2.08 1.26 25.03 | ASM 2.22 2.12 2.58 2.50 2.01 11.22 | TAB 1.52 1.42 2.28 2.00 1.26 10.51 | TA 1.53 1.45 2.25 2.00 1.26 10.75
+  d954441d45  \\b\\w\\b                          walk-table COV 10.81 4.99 10.34 5.66 1.26 5.55 | UNA 10.44 4.69 9.79 5.27 1.26 12.83 | ASM 10.85 5.46 10.73 6.24 1.27 5.51
+  ea574d8e6a  (*UCP)(?i)[\\xe0-\\xe9]            walk       COV 1.79 1.62 1.75 1.70 1.71 4.67 | UNA 1.57 1.27 1.33 1.27 1.27 9.21 | ASM 1.76 1.77 1.73 1.76 1.31 4.67 | TAB 1.48 1.27 1.31 1.27 1.26 4.42 | TA 1.48 1.27 1.31 1.27 1.39 4.50
+  5bfa2af8e1  [a\xce\xb1]                        walk       COV 3.74 2.76 3.37 2.32 2.26 10.50 | UNA 3.88 2.24 3.27 1.39 1.26 25.14 | ASM 3.58 2.55 3.19 2.08 2.01 10.77 | TAB 3.10 1.91 2.66 1.37 1.26 10.50 | TA 3.21 1.94 2.74 1.37 1.39 10.75
+  ef4344614c  \\p{Bidi_Class:S}                  walk       COV 1.43 1.37 1.96 1.71 1.26 4.76 | UNA 1.27 1.27 1.27 1.27 1.26 9.46 | ASM 1.44 1.37 1.95 1.72 1.26 5.17 | TAB 1.27 1.27 1.27 1.27 1.26 4.67 | TA 1.27 1.27 1.27 1.27 1.26 4.51
+  47e5684afb  a[*/]b                             two-memchr COV 0.16 1.18 0.49 0.06 0.08 6.89 | UNA 0.22 0.17 0.20 0.03 0.45 15.88
+
+the 15 largest gains
+  ddc553b923  (*UCP)[[:print:]]                  walk       COV 11.52 11.43 11.61 11.54 2.01 11.38 | UNA 25.29 25.25 25.34 25.02 1.26 25.14 | ASM 10.91 10.80 11.00 10.94 1.88 10.76 | TAB 10.61 10.57 10.92 10.80 1.64 10.51 | TA 10.86 10.82 11.06 10.98 1.64 10.76
+  e081b832ad  [^\\xe9]                           walk       COV 10.50 10.50 10.50 10.50 1.01 10.75 | UNA 24.21 24.22 24.22 24.21 1.01 24.16 | ASM 10.25 10.25 10.25 10.25 1.01 10.50 | TAB 10.50 10.50 10.50 10.50 1.01 10.75 | TA 10.25 10.25 10.25 10.25 1.01 10.50
+  8551caaa2d  [^a\xce\xb1]                       walk-table COV 11.39 10.79 11.20 10.56 1.39 10.50 | UNA 25.00 24.90 24.94 25.46 1.26 25.00 | ASM 11.51 10.94 11.31 10.80 1.76 10.75
+  3e88606f41  \\P{Math}                          walk-table COV 10.73 10.65 10.68 10.56 1.64 10.50 | UNA 24.71 24.98 24.90 25.18 1.26 26.04 | ASM 10.88 10.84 10.86 10.79 1.64 10.75
+  e10156b85f  [^\x7f-\xc2\x80]                   walk       COV 10.52 10.50 10.50 10.50 1.62 10.51 | UNA 24.70 24.84 24.81 24.88 1.26 24.84 | ASM 10.76 10.75 10.75 10.75 1.76 10.76 | TAB 10.52 10.50 10.50 10.50 1.39 10.50 | TA 10.76 10.75 10.76 10.76 1.64 10.78
+  12dfe05885  [^\xce\x91-\xce\xb1]               walk       COV 10.53 10.50 10.52 10.50 1.64 10.50 | UNA 24.76 24.90 24.84 24.85 1.26 24.83 | ASM 10.77 10.75 10.77 10.75 1.51 10.76 | TAB 10.53 10.50 10.52 10.50 1.39 10.50 | TA 10.78 10.76 10.77 10.76 1.64 10.75
+  275621b76b  [^\\x{7f}\\x{80}]                  walk       COV 10.51 10.50 10.51 10.50 1.39 10.50 | UNA 24.87 24.84 24.83 24.89 1.26 24.83 | ASM 10.76 10.75 10.76 10.75 1.51 10.75 | TAB 10.51 10.50 10.51 10.50 1.51 10.50 | TA 10.76 10.75 10.76 10.76 1.52 10.76
+  cbc03cfca6  \\p{Grapheme_Base}                 walk       COV 10.75 10.55 10.78 10.69 2.51 10.50 | UNA 25.08 25.03 25.12 24.99 1.40 25.12 | ASM 10.99 10.80 11.04 10.95 2.51 10.76 | TAB 10.61 10.58 10.92 10.80 1.39 10.50 | TA 10.86 10.82 11.06 10.98 1.51 10.75
+  08c90e2a30  [^\xf0\x9f\x98\x80]                walk-table COV 10.51 10.50 10.51 10.51 1.39 10.50 | UNA 24.50 25.09 25.03 25.48 1.26 25.27 | ASM 10.76 10.75 10.76 10.75 1.52 10.75
+  344db65a1e  [^\x7f\xc2\x80]                    walk       COV 10.58 10.50 10.52 10.50 2.20 10.50 | UNA 24.70 25.47 24.58 25.79 1.26 24.96 | ASM 10.83 10.75 10.77 10.76 2.26 10.75 | TAB 10.66 10.50 10.55 10.50 1.64 10.52 | TA 10.84 10.75 10.77 10.76 1.64 10.75
+  329f494f30  [^\\Qa\\E]                         walk       COV 11.37 10.96 11.26 10.81 1.26 10.76 | UNA 25.71 25.66 25.67 25.86 1.01 25.82 | ASM 11.22 10.64 11.05 10.53 1.26 10.50 | TAB 11.38 10.96 11.26 10.81 1.57 10.75 | TA 11.24 10.65 11.06 10.53 1.39 10.50
+  fc4eba3e88  [^\xe2\x82\xa0-\xe2\x82\xac]       walk       COV 10.54 10.50 10.52 10.50 2.57 10.50 | UNA 25.26 25.10 25.42 24.82 1.26 25.66 | ASM 10.77 10.75 10.77 10.75 2.51 10.75 | TAB 10.56 10.50 10.53 10.51 1.39 10.50 | TA 10.80 10.75 10.77 10.75 1.52 10.76
+  cef2ed887a  [^\xe2\x82\xac]                    walk-table COV 10.52 10.50 10.52 10.51 1.52 10.50 | UNA 25.21 25.79 24.86 24.90 1.39 25.00 | ASM 10.76 10.75 10.76 10.75 1.76 10.76
+  650ac6c8fa  [^\xce\xb1]                        walk       COV 10.68 10.50 10.54 10.50 3.54 10.50 | UNA 25.25 25.25 25.31 25.24 1.63 25.20 | ASM 10.92 10.75 10.78 10.75 4.45 10.75 | TAB 11.00 11.00 11.00 11.00 1.63 11.25 | TA 11.76 11.75 11.75 11.75 1.63 12.26
+  0cf77d87b7  \\p{blk=Basic_Latin}               walk       COV 10.76 10.75 10.76 10.75 1.01 10.75 | UNA 25.99 26.54 26.28 26.50 1.26 26.35 | ASM 10.51 10.50 10.51 10.50 1.01 10.50 | TAB 10.54 10.51 10.51 10.50 1.27 10.50 | TA 10.78 10.75 10.77 10.75 1.27 10.75
+
+walk, walk-table and hop: 0 of 200 units are losers (0 %), mean COV-UNA -3.78 cycles a byte
+PREMISE \b\d{4}\b slower as cover on [] FAILS
+ANA VOID prose,log,source,records units 335 void texts ['prose', 'log', 'source', 'records']

@@ -8,6 +8,10 @@
 #
 #   scripts/lanecheck [--deliver FILE] [--dir D] [NAME]
 #
+# WHAT THE LANE LEAVES (D256), in worktrees/NAME only: ignored and untracked items of the worktree and items of scratch/NAME
+# over 100 MB, neither kept nor put away, are issues. `scratchprune --lane NAME` decides and moves; what IT keeps (a queued job,
+# a process, a tracked file, a document naming it) is shown and is no issue, and so is a tool that cannot look.
+#
 # Run from the agent's worktree (or anywhere inside a git tree). NAME defaults
 # to the worktree's directory name under worktrees/. FILE defaults to
 # <toplevel>/docs/dev/lanes/NAME_deliver.txt; an agent with no worktree
@@ -31,6 +35,9 @@
 #                       file itself); no = skip (an agent outside a git tree)
 #   files: P; Q         extra paths that must be committed
 #   dirty-ok: P; Q      paths (prefix match) the tree may leave dirty
+#   keep: PATH -- why    (may repeat) a large item the lane leaves standing: build/, scratch/NAME/x, or absolute;
+#                       the reason is printed. An issue: an empty reason, a path that is not there, a second path or a `;`
+#                       in the reason, a keep line in another file than docs/dev/lanes/NAME_deliver.txt.
 #   owed: none|KEY ..   report section STATE AT HANDOFF has a LINE declaring owed none
 #                       (starting `OWED: none` / `- OWED none`; a sentence merely
 #                       quoting the words does not count), or
@@ -53,9 +60,9 @@
 #
 # EXIT: 0 pass (marker written); 1 issues found (no marker); 2 stopped
 # (NAME.stopped written); 64 usage; 65 the DELIVER file is missing/malformed.
-import hashlib, os, re, subprocess, sys, time
+import hashlib, os, pwd, re, subprocess, sys, time
 
-KEYS = ("report", "sections", "nonempty", "cites", "commit", "files", "dirty-ok", "owed")
+KEYS = ("report", "sections", "nonempty", "cites", "commit", "files", "dirty-ok", "owed", "keep")
 SEAL_SALT = "lanecheck-v1\n"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -149,6 +156,61 @@ def has_body(body):
             continue
         return True
     return False
+
+
+def lane_keeps(spec, tree, base, name):
+    """-> ([(absolute path, reason)], [what is wrong with a keep line]). A path lies in the worktree or in scratch/NAME."""
+    keeps = []
+    bad = ["a `keep:` that does not begin its line, in the field %s: %s" % (k, v[:120])
+           for k in spec if k != "keep" for v in spec[k] if re.search(r"\bkeep\s*[:=]", v, re.I)]
+    for raw in spec.get("keep", []):
+        m = re.match(r"^(.*?)(?:(?:^|\s+)--(?:\s+(.*))?)?$", raw, re.S)
+        path, reason = m.group(1).strip(), (m.group(2) or "").strip()
+        full = path if os.path.isabs(path) else os.path.join(base if path.startswith("scratch/") else tree, path)
+        full = os.path.normpath(full)
+        roots = (tree, os.path.join(base, "scratch", name))
+        if not path or ".." in path.split("/") or not any(full == r or full.startswith(r + "/") for r in roots):
+            bad.append("keep: %r is not a path in your worktree or in scratch/%s" % (path, name))
+        elif not os.path.lexists(full):
+            bad.append("keep: %s does not exist" % path)
+        elif not reason:
+            bad.append("keep: %s has no reason (keep: PATH -- why)" % path)
+        elif re.search(r"keep\s*[:=]|(^|\s)--(\s|$)|;", reason, re.I):    # the reader joins what follows, `;` between
+            bad.append("keep: %s: its reason runs on into something else (%s): one path a line, `keep:` first, no `;`" % (path, reason[:80]))
+        else:
+            keeps.append((full, reason))
+    return keeps, bad
+
+
+def left_behind(top, name, spec, deliver):
+    """-> (issues, notes): the keep lines, and scratchprune's dry run of what this lane leaves (D256)."""
+    real = "/var/tmp/pcrec-" + pwd.getpwuid(os.getuid()).pw_name
+    base = os.environ.get("PCREC_TMPDIR") or real
+    keeps, issues = lane_keeps(spec, top, base, name)
+    own = os.path.join(top, "docs/dev/lanes/%s_deliver.txt" % name)
+    if spec.get("keep") and deliver != own:
+        issues.append("keep lines are read from %s only, not from %s: move them there" % (own, deliver))
+        keeps = []
+    notes = ["kept by you: %s -- %s" % (os.path.relpath(p, top if p.startswith(top) else base), r) for p, r in keeps]
+    tool = os.path.join(HERE, "scratchprune")
+    repo = ["-C", os.path.dirname(os.path.dirname(top))] if base.startswith(real + "/scratch/") else []
+    try:
+        r = subprocess.run([sys.executable, "-I", tool, "--lane", name] + repo, cwd=top, capture_output=True, text=True, timeout=600)
+        rc, out, err = r.returncode, r.stdout, r.stderr
+    except (OSError, subprocess.TimeoutExpired) as e:
+        rc, out, err = 1, "", str(e)
+    if rc:
+        notes.append("what you leave behind could not be looked at (no failure): " + err.strip()[-300:])
+        return issues, notes
+    lines = out.splitlines()
+    notes += [ln for ln in lines if ln.startswith("KEEP ")]
+    left = [ln for ln in lines if ln.startswith("REMOVE ")]
+    if left:
+        issues += ["you leave this behind: " + " ".join(ln.split()[1:4]) for ln in left]
+        cmd = [ln.split("Next: ", 1)[1] for ln in lines if "Next: " in ln]
+        issues.append("put them away (undo within the day): %s ; to leave one, add `keep: PATH -- why` to %s"
+                      % (cmd[0] if cmd else "%s --lane %s --apply" % (tool, name), deliver))
+    return issues, notes
 
 
 def main(argv):
@@ -309,6 +371,13 @@ def main(argv):
             state = find_section(secs, "STATE AT HANDOFF")
             if state is None or ids[-1] not in "\n".join(state):
                 issues.append("the rulings file has entries: STATE AT HANDOFF must name the last one, %s" % ids[-1])
+
+    # what the lane leaves in its worktree and its scratch folder (D256)
+    if not stopped and top and os.path.basename(os.path.dirname(top)) == "worktrees" and os.path.basename(top) == name:
+        more, notes = left_behind(top, name, spec, deliver)
+        issues += more
+        for n in notes:
+            print("note: " + n)
 
     # copies of the source this agent left in its scratch folder (D230): shown, never a failure
     try:

@@ -45,12 +45,13 @@ expectations" section.
   answers of both artifacts against libpcre2, its witnesses in a check build; run by `make test-anchored-match`. Its parts: `split_check.py` (the check: what is compared, floors),
   `split_cases.tsv` (hand-written patterns: form, stamps, records); `split_model.tsv` (by hand: the patterns the model
   cannot read); `split_unasked.tsv` (patterns the model calls fixed that are kept from its question, with the stamp that did it:
-  a new corpus pattern of that kind adds its row, read first); `split_entries.c` (an artifact that exports the search
+  a new corpus pattern of that kind adds its row, read first); `place_model.py` (how many byte values each place of a match
+  admits, by libpcre2 alone: which patterns keep the forward scan, D257, temporary); `split_entries.c` (an artifact that exports the search
   alone); it asks through `fixed_drv.c` and `fixed_oracle.c`.
 - `run_finish.sh` — the finish of moving groups ([ENG-TDFA] T1, T2, `docs/design/dfa_engine/tag_design.md`), read twice against
   libpcre2: its listing (`pcrec-harness --harness=finish-listing`) walked, and the `--engine=dfa` artifacts that hold it compiled
   and asked; run by `make test-anchored-match`, its whole populations by `FULL=1`. Its parts: `finish_check.py` (the listing,
-  reach), `finish_replay.c` (its three walks), `moving_check.py` (the artifacts, through `fixed_drv.c` and `fixed_oracle.c`; the
+  reach, and that the lever leaves its compile alone), `finish_replay.c` (its three walks), `moving_check.py` (the artifacts, through `fixed_drv.c` and `fixed_oracle.c`; the
   forced VM; the refusals), `moving_guard.c` (every entry at a start inside a character), `finish_pops.py` (the patterns, NAMED and DECLINED first), `finish_big.py` (28 large patterns).
 - `moving.rxt` — groups that move: 21 patterns, the worked ones of that design; `run_finish.sh` runs it under `--engine=dfa`
   too. WRITTEN by `gen_moving.py` — edit the list there and re-run it.
