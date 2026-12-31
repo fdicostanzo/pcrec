@@ -11073,3 +11073,10 @@ OWNER, verbatim: "walker-build: yes. And congrats!" (to a question that named th
 2. THE EXCEPTION to the rule frozen before the timing: the 13 cells named in `ana.py` (artifacts stamped `vm` whose search is this DFA alone) may lose up to 1.5 cycles a call, median less the twin's; they lose 0.6 to 1.2, by one taken jump that gcc lays out. Every other class keeps the frozen mark.
 3. THE LOST RANGE is accepted as told: six of 21 families of very large patterns go to the VM sooner (N different sets in a row: 1,854 to 979; N different loops: 1,793 to 1,503; `^(?:\d*[a-z]){N}`: 2,946 to 2,659), 14 later. No corpus pattern may move to the VM. If the range is missed later: one table with a mask a set (design section 11).
 4. NOT in this go: combined passes, match-here as code, islands. The records leave room for them.
+
+## D256 — `lane-closeout`: a lane cleans up after itself, inside the check it runs before it ends (Frank, 2026-12-31, session 166)
+
+- **His idea, his words.** "Perhaps a lane can have a close out skill that asks it to delete tmp or other files when it's done to reduce the load as it should know what's going on." Then: "lane-closeout: good idea".
+- **The shape he agreed to (main's proposal):** not a separate skill but a part of `scripts/lanecheck`, which every lane runs before it ends. It lists what the lane leaves, with sizes; the lane keeps an item by giving a reason; the rest goes to the holding area of `scripts/scratchprune` for a day (undo), then it is deleted.
+- **Limits:** a lane touches only its own worktree and its own scratch folder; a lane that is stopped or dies never gets there, so `scripts/scratchprune` in the evening stays.
+- **Why:** 2026-12-31 the worktrees held 84 GB, 51 GB of it in four old places, nearly all build or test output nobody had claimed.
