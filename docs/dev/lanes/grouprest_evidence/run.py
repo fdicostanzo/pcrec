@@ -1,6 +1,7 @@
 """grouprest: builds, times and reads the lane's two parts with the night's own program (capnight_evidence/night.py, drv.c; not changed).
   python3 -B run.py build TREE OUT gcc|clang [J]      -> OUT/<cc>/p1/<id>, OUT/<cc>/p2/<id>.{grp,free}; every answer checked against libpcre2
-  python3 -B run.py time OUT gcc|clang p1|p2 [LAYOUTS] -> OUT/<part>.<cc>.tsv   core 6, one process at a time; thread 14 watched, a busy layout run again
+  python3 -B run.py buildx TREE OUT gcc|clang [J]     -> OUT/<cc>/px/<id>.{grp,free}: the cells way (d) loses, one change each
+  python3 -B run.py time OUT gcc|clang p1|p2 [LAYOUTS] (or px) -> OUT/<part>.<cc>.tsv   core 6, one process at a time; thread 14 watched, a busy layout run again
   python3 -B run.py read OUT gcc|clang p1|p2           -> the tables (grouprest_rule.md for p1)
 Part 1 arms: ta OFF, tb OFF2, sc SCAN (way d), wi WINDOW. Part 2, grp: ta OFF, tb OFF2, sp today's DFA form, ca.. = sp with one change; free: the
 pattern without its group, ta/tb its default, sp the old scan by a deny flag, ca.. = ta with the same change.
@@ -28,6 +29,16 @@ P2 = {'w92': ('SN', r'\p{Lowercase}+\p{Uppercase}', ['-fno-landmark-walk'], {'ca
       'g66': ('F', 'b|c', ['--memfn=no-window-search'], {'ca': one_loop('1', '', b'bc')}),
       'w80': ('F', r'[+-]\d', ['--memfn=no-window-search'], {'ca': one_loop('(unsigned)(subject[c + 1] - 48) <= 9u', ' + 1', b'+-')}),
       'g69': ('S', '(?:a(?!b)|ab)(?:cd){0,3}b', None, {'ca': floor, 'cb': head, 'cc': lambda s, a: floor(head(s, a), a)})}
+anyfloor = lambda s, a: sub(r'            if \(subject_length - scan_position < \d+ULL\) return 0;\n', '', s)      # the test in the scan's start-state block
+nofloor = lambda s, a: sub(r'    if \(subject_length - search_from < \d+ULL\) return 0;\n', '', anyfloor(s, a))   # and the one at the search's head
+# part x, after part 1's reading: the cells way (d) loses, one change each. ca: the change on SCAN; cb: a second one
+X = {'p09': ([], apart, ['-fno-landmark-walk'], None), 'p10': ([], apart, ['-fno-landmark-walk'], None), 'p16': ([], anyfloor, [], nofloor), 'p15': ([], anyfloor, [], nofloor), 'p03': ([], anyfloor, [], nofloor)}
+def px(tree, out, i, free):
+    a = json.load(open(f'{out}/p1/{i}/args.json')); x = a['args']; T = {x[k]: open(x[k + 2], 'rb').read() for k in range(0, len(x), 3)}; K = {x[k]: x[k + 1] for k in range(0, len(x), 3)}
+    e1, ca, e2, cb = X[i]; w = ['--memfn=no-window-search']; pat = bytes.fromhex(a['pat'])
+    if free: pat = re.sub(rb'\(([^()]*)\)', rb'\1', pat); assert b'(' not in pat
+    old = [] if free else ['-fno-vm-free-search']; arms = {'ta': old, 'tb': old, 'sc': w, 'ca': w + e1, 'cb': w + e2}; ch = {'ca': ca, **({'cb': cb} if cb else {})}
+    s, m = night.program(f"{out}/px/{i}.{('grp', 'free')[free]}", tree, pat, '-', arms, T, K, False, ch); return ' '.join('%s:%s' % (k, s[k]['DFA_SCAN']) for k in arms) + ' ' + ' '.join('%s:%s' % x for x in m.items())
 def p1(tree, d, r):
     import ctypes; pat = night.dec(r['pattern_esc']); fill = bytes.fromhex(r['fill']); ws = [bytes.fromhex(x) for x in r['words'].split(',')]
     T = {n: open(NT + n, 'rb').read() for n in NAT}; T['dense'] = (b''.join(w + fill for w in ws) * 4096)[:4096]; K = dict.fromkeys(NAT, 'e'); K['dense'] = 'n'
@@ -48,6 +59,11 @@ def p2(tree, d, i, free):
     else: arms = {'ta': ['-fno-vm-free-search'], 'tb': ['-fno-vm-free-search'], 'sp': [], **dict.fromkeys(ch, [])}
     s, m = night.program(d, tree, bare.encode() if free else night.dec(r['pattern_esc']), '-', arms, T, K, True, ch)
     return ' '.join('%s:%s' % (k, s[k]['DFA_SCAN']) for k in arms) + ' ' + ' '.join('%s:%s' % x for x in m.items())
+def buildx(tree, out, cc, J=8):
+    global CC, DRV; CC = cc; DRV = f'{out}/{cc}/drv.c'; L = [(i, f) for i in X for f in (0, 1)]
+    with ThreadPoolExecutor(int(J)) as ex:
+        for q, x in zip(L, ex.map(lambda q: px(tree, f'{out}/{cc}', *q), L)): print(cc, *q, x, flush=True)
+    print('buildx', cc, 'COMPLETE programs', len(L)); return 0
 def build(tree, out, cc, J=8):
     global CC, DRV; CC = cc; o = f'{out}/{cc}'; os.makedirs(o); s = open(night.H + '/drv.c').read(); assert s.count('buf[1 << 17]') == 1
     open(o + '/drv.c', 'w').write(s.replace('buf[1 << 17]', 'buf[1 << 19]')); red = 0
@@ -62,7 +78,7 @@ def build(tree, out, cc, J=8):
     print('build', cc, 'COMPLETE programs', len(R) + len(L), 'red', red); return red
 def busy(): v = [int(x) for l in open('/proc/stat') if l.startswith('cpu14 ') for x in l.split()[1:9]]; return sum(v) - v[3] - v[4], sum(v)
 def timeit(out, cc, part, n=16):
-    d = f'{out}/{cc}/{part}'; ids = sorted(os.listdir(d)); bad = void = 0; t0 = time.time(); R, NS = (5, 1e6) if part == 'p1' else (7, 1e6)
+    d = f'{out}/{cc}/{part}'; ids = sorted(os.listdir(d)); bad = void = 0; t0 = time.time(); R, NS = (7, 1e6) if part == 'p2' else (5, 1e6)
     with open(f'{out}/{part}.{cc}.tsv', 'w') as f:
         for j in range(int(n)):
             for go in range(3):
@@ -88,6 +104,10 @@ def verdict(new, old, z):
     return 'UNDECIDED' if abs(d) <= z else 'LOSS' if d > 0 else 'gain'
 def read(out, cc, part):
     D, M = cells(out, cc, part)
+    if part == 'px':
+        for (i, g), d in sorted(D.items()):
+            u = os.path.getsize(f'{out}/{cc}/px/{i}/{g}.txt'); b = med(d['ta'].values()) / u; print('%-9s %-8s cycles a byte  ta %.3f  ' % (i, g, b), '  '.join('%s %.3f (%+.3f)' % (a, med(v.values()) / u, med(v.values()) / u - b) for a, v in d.items() if a[0] != 't'), ' noise %.3f' % noise(d, u))
+        return 0
     if part == 'p2':
         for (i, g), d in sorted(D.items()):
             u = M[i, g] if g == 'F' else 1; print('%-9s %s matches %5d cycles %s:' % (i, g, M[i, g], 'a match' if g == 'F' else 'a call '), '  '.join('%s %.1f [%.1f..%.1f]' % (a, med(v.values()) / u, min(v.values()) / u, max(v.values()) / u) for a, v in d.items()), ' noise %.1f' % noise(d, u))
@@ -103,4 +123,4 @@ def read(out, cc, part):
             for n, a, x, v in (('SCAN', 'sc', s, vs), ('WINDOW', 'wi', w, vw)):
                 if v in ('LOSS', 'UNDECIDED'): L.append((n, v, i, R[i]['pattern_esc'][:28], g, '%.3f -> %.3f, %+.3f a byte, %.2f times, noise %.3f, slower in %d of 4 groups' % (o, x, x - o, x / o, z, hold(d, a, 'ta', u))))
     print('\nCOUNTS', *('%s %s %s' % (n, g, dict((v, C[n, g, v]) for v in ('LOSS', 'UNDECIDED', 'even', 'gain') if C[n, g, v])) for n in ('SCAN', 'WINDOW') for g in G), sep='\n  '); print('\nEVERY LOSS AND UNDECIDED CELL', *(' '.join(x) for x in sorted(L)), sep='\n  ')
-if __name__ == '__main__': a = sys.argv; sys.exit(bool({'build': build, 'time': timeit, 'read': read}[a[1]](*a[2:])))
+if __name__ == '__main__': a = sys.argv; sys.exit(bool({'build': build, 'buildx': buildx, 'time': timeit, 'read': read}[a[1]](*a[2:])))
