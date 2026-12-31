@@ -281,6 +281,16 @@ MEMFN_CLASS = {
     **{("walk-vector", ly): ("DIFFER",
         {("byte", "c-default"): 411, ("byte", "c-vm"): 0, ("utf8", "c-default"): 122, ("utf8", "c-vm"): 0},
         [(e, "c-default", w) for e in ("byte", "utf8") for w in (b"\\d{8}", b"\\w")]) for ly in ("default", "simd")},
+    # walk-rotated (R-70, lane r70; tuning.md §2.66; memfn/src/options.def): the deny writes the
+    # landmark walk's byte loop with its one test at the top again (BASE 190e82816's text; the
+    # DELEG_LMHIT site only, the hit stream fact). A scalar row, live at both layers: DIFFER at both.
+    # MEASURED (`--measure`, lane r70's tip build with gcc-16, 7386 distinct corpus patterns (+18
+    # witness-only), refused=0, both layers identical): 5 byte / 4 utf8 on c-default, 0 on c-vm (no
+    # landmark walk on the VM engine). Floors AT the measure; witness `(?:^|,)[a-c]+\d`, a corpus
+    # pattern that differs at both encodings.
+    **{("walk-rotated", ly): ("DIFFER",
+        {("byte", "c-default"): 5, ("byte", "c-vm"): 0, ("utf8", "c-default"): 4, ("utf8", "c-vm"): 0},
+        [(e, "c-default", b"(?:^|,)[a-c]+\\d") for e in ("byte", "utf8")]) for ly in ("default", "simd")},
     # span-vector-q16 (R-48 unit N2; its design note §5): the vector span's second
     # family's 16-byte LEVEL deny, layer SIMD. ASSERT_ZERO at BOTH layers on EVERY host: inert at
     # SIMD-off, and the sweep's SIMD layer is memfn_top_target on every host (the second family

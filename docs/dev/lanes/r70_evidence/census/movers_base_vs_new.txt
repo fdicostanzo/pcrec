@@ -1,0 +1,13 @@
+#stream	class	key
+c-default	mover	tests/landwalk/landwalk.rxt:pattern:b'[0-9]*aa[bc]'
+c-default	mover	tests/landwalk/landwalk.rxt:pattern:b'[0-9]*aa[bc]'
+c-default	mover	tests/landwalk/landwalk.rxt:pattern:b'[0-9]*aa[bc]'
+c-default	mover	tests/litscan/reqcube.rxt:pattern:b'(?i)sel(?:ab)*ect'
+c-default	mover	tests/litscan/reqcube.rxt:pattern:b'(?i)sel(?:ab)*ect'
+c-default	mover	tests/shown/anchored_starts.rxt:pattern:b'(?:^|,)[a-c]+\\d'
+c-default	mover	tests/shown/anchored_starts.rxt:pattern:b'(?:^|,)[a-c]+\\d'
+c-default	mover	tests/shown/unicode_props.rxt:pattern:b'\\p{L}+[.?!]'
+c-default	mover	tests/shown/unicode_props.rxt:pattern:b'\\p{L}+[.?!]'
+c-default	mover	tests/shown/words.rxt:pattern:b'(?:^|b)[a-c]+\\d'
+c-default	mover	tests/shown/words.rxt:pattern:b'(?:^|b)[a-c]+\\d'
+dumps	mover	--list-axes
