@@ -1,0 +1,2 @@
+# r68a drops (R-9): made by r68a_job.sh --drops-union U=6ee6d43ed1aa472439b8298273ec1de9f683ea0b pcrec-bench=a53b1d967cced94aa2ca3386915fbb333f64d457 legs=mac-clang-O2,mac-gcc-O2,x86-clang-O2,x86-clang-O3,x86-gcc-O2,x86-gcc-O3 from x86 4e6023990651404a5be16be46b1b4bd2b7fe7b58e1dc2bf5f45f82d78735ce22 mac 5d6c6411e6756495f2a1bce348372451225835bd20f87ecb52d9a60ebf6e1ebc: 0 rows. A leg refuses unless `git diff --quiet U U_SHA -- <EMIT paths>` holds.
+id	pattern_sha256	reason	legs
