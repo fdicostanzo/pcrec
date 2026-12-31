@@ -33,3 +33,5 @@ u	stays	^(.+)\W(.+)..$	the first ends at no fixed place
 -	moves	\10(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)	the escape is an octal byte, not a reference: no group precedes it; group n is S+n to S+n+1
 up	moves	(\s+)$	the group is the whole match
 up	moves	(\d+)$	the group is the whole match
+u	moves	(é|è)(\d\d)	S+0 to S+2 and S+2 to S+4: é and è have two bytes each
+u	moves	(\d+)é	S+0 to E-2: é has two bytes
