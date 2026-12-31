@@ -45,7 +45,7 @@ typedef struct { CodeWhere where; int nway; CodeWay *way; } CodeStart;
 - With `nend_way == 0` and no `has_end_nl`, `end` holds whatever follows the range.
 - "No way on" is a way: to `CODE_DONE` where an end may have been passed, to `CODE_FAIL` where none can have been. A byte in no way and not in `stay` cannot come. The end and the last newline are not ways.
 - The ways stand in the order of the first class of each; `'\n'`'s own way is last. Section 3's ties are broken by this order.
-- Two ways never share a class, except that `'\n'` may be taken out of its class into a way of its own.
+- Two ways never share a class. `'\n'` may leave a class whose other bytes STAY, into a way (r445 F5: the wider exception, out of a class with a way, had no customer and a `switch` cannot say it).
 - **A step comes before its writes.** A way, and `last_nl`, first does `at++`, then writes, then jumps; so "the match ended before this byte" is `last = at - 1`. `end`, `end_nl` and `end_way` step over nothing.
 
 **The machine** (`CodeMachine`): the number of states and of readings; the class of each byte and the number of classes; the write lists; the names of the registers; the names of the range's end and the text's end (**two names; the position is always `at`**); what a "start" write takes, and `search_from`'s name; the labels behind `CODE_FAIL` and `CODE_DONE`, written by the customer; the stem of the table names; the function that fills a cleared `CodeState` for state `s`. The writer gives back the readings that were jumped to, in order, and whether `CODE_FAIL` and `CODE_DONE` were.

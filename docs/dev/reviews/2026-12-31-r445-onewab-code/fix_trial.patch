@@ -1,0 +1,91 @@
+--- a/src/gen/state_code.c	2026-12-31 14:24:35.090227300 -0500
++++ b/src/gen/state_code.c	2026-12-31 17:09:57.637490455 -0500
+@@ -15,6 +15,7 @@
+ #include "gen/state_code.h"
+ #include "opt/mark_regs.h"
+ 
++typedef struct { uint8_t known, plain; int end; CodeGo go; } Step;
+ struct CodeWriter {
+     const CodeMachine *m;
+     CodeOut           *out;
+@@ -25,6 +26,7 @@
+     CodeState          st, next;    /* the state being written; one a line runs on to */
+     const char        *cls;         /* the class table, once a `switch` asked for it */
+     int                ntest;       /* names of matchers and tables */
++    Step              *step;
+     bool               checked;     /* `--harness=state-records` */
+ };
+ 
+@@ -120,7 +122,6 @@
+         check_go(w, s, x[i].go);
+         for (int j = 0; j < i; j++) {
+             if (meet(x[i].in, x[j].in)) refuse(w, s, "a byte takes two ways");
+-            if (n == 2 && has(x[i].in, '\n') && count(x[i].in, 0, 255) == 1) continue;
+             for (int c = 0; c < w->m->ncls; c++)
+                 if (meet(x[i].in, w->m->cls[c]) && meet(x[j].in, w->m->cls[c]))
+                     refuse(w, s, "a class takes two ways");
+@@ -142,8 +143,14 @@
+     check_list(w, s, t->writes);
+     check_list(w, s, t->stay_writes);
+     if (t->stay_writes && none(t->stay)) refuse(w, s, "it writes behind a loop it has not");
+-    if (!t->nway && (t->has_last_nl || t->writes))
+-        refuse(w, s, "it says what a byte does and has no way for one");
++    if (t->end.to >= 0 || (t->has_end_nl && t->end_nl.to >= 0)) refuse(w, s, "an end goes to a state");
++    for (int i = 0; i < t->nend_way; i++)
++        if (t->end_way[i].go.to >= 0) refuse(w, s, "an end goes to a state");
++    if (t->has_last_nl) {
++        bool nl = false;
++        for (int i = 0; i < t->nway; i++) nl |= has(t->way[i].in, '\n');
++        if (!nl) refuse(w, s, "a last newline has a step and the newline has no way");
++    }
+ }
+ 
+ /* The record of state `s`, in `*t`. */
+@@ -557,14 +564,20 @@
+  * writes no list a second time. */
+ static bool write_run(CodeWriter *w, int s)
+ {
+-    const CodeState *t = &w->st;
+     CodeGo last = { s, 0 };
+     int n = 0, end = 0;
+-    while (n < w->m->nstate && !last.writes && plain(t, last.to) && (!n || t->end.to == end)) {
+-        end = t->end.to;
+-        last = t->way->go;
++    while (n < w->m->nstate && !last.writes) {
++        Step *k = &w->step[last.to];
++        if (!k->known) {
++            const CodeState *t = n ? ask(w, last.to, &w->next) : &w->st;
++            k->known = 1;
++            k->plain = plain(t, last.to);
++            if (k->plain) k->end = t->end.to, k->go = t->way->go;
++        }
++        if (!k->plain || (n && k->end != end)) break;
++        end = k->end;
++        last = k->go;
+         n++;
+-        t = ask(w, last.to, &w->next);
+     }
+     if (n < 2) return false;
+     pcrec_sb_printf(w->out->b, "    if (%s - at < %d) goto %s;\n    at += %d;\n", w->m->end, n,
+@@ -600,6 +613,13 @@
+  * the byte before; from the last one back, up to the first that does not. */
+ void pcrec_code_start(CodeWriter *w, CodeStart *c, int n, const char *ind)
+ {
++    if (w->checked) {
++        if (!n) check_go(w, -1, (CodeGo){ CODE_FAIL, 0 });
++        for (int i = 0; i < n; i++) {
++            check_ways(w, -1, c[i].way, c[i].nway);
++            if (c[i].where == CODE_AT_FROM && !w->m->from) refuse(w, -1, "a start by a place that has no name");
++        }
++    }
+     if (!n) {
+         write_go(w, (CodeGo){ CODE_FAIL, 0 }, false, ind);
+         return;
+@@ -631,6 +651,7 @@
+     w->queued = pcrec_arena_alloc(a, (size_t)m->nstate);
+     w->reading = pcrec_arena_alloc(a, (size_t)(m->nreading + 1) * sizeof *w->reading);
+     w->said = pcrec_arena_alloc(a, (size_t)m->nreading + 1);
++    w->step = pcrec_arena_alloc(a, (size_t)m->nstate * sizeof *w->step);
+     w->st.way = pcrec_arena_alloc(a, room);
+     w->st.end_way = pcrec_arena_alloc(a, room);
+     w->next.way = pcrec_arena_alloc(a, room);

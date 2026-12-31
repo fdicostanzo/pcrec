@@ -1,0 +1,18 @@
+114a115,131
+>     { "atend", 3, {
+>         { .end = { CODE_DONE, L_LAST }, .way = { { ALL, { 1, 0 } } } },
+>         { .end = { CODE_DONE, L_LAST }, .way = { { ALL, { 2, 0 } } } },
+>         { .end = { CODE_DONE, L_LAST }, .way = { { ALL, DONE_ } } } },
+>       { 0, CODE_FAIL, CODE_FAIL } },
+>     { "before", 3, {
+>         { .writes = L_LAST, .end = DONE_, .way = { { ALL, { 1, 0 } } } },
+>         { .writes = L_LAST, .end = DONE_, .way = { { ALL, { 2, 0 } } } },
+>         { .writes = L_LAST, .end = DONE_, .way = { { ALL, DONE_ } } } },
+>       { 0, CODE_FAIL, CODE_FAIL } },
+>     { "firstway", 2, {
+>         { .end = DONE_, .way = { { ALL & ~BIT_B, DONE_ }, { BIT_B, { 1, 0 } } } },
+>         { .writes = L_LAST, .end = { CODE_DONE, L_LAST }, .way = { { ALL, DONE_ } } } },
+>       { 0, CODE_FAIL, CODE_FAIL } },
+>     { "waywrites", 1, {
+>         { .end = DONE_, .way = { { ALL, { CODE_DONE, L_LAST1 } } } } },
+>       { 0, CODE_FAIL, CODE_FAIL } },
