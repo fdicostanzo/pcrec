@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# covchoice-timing: TIMING. The DFA's window search against its forward scan (docs/dev/lanes/covchoice_rule.md), 353 patterns, gcc 15.2 -O2 (16 rounds)
+# then clang 21 -O2 (8 rounds). One process at a time on core 6. Objects are prebuilt (covchoice_evidence/build.py). Result: covchoice_result/ in scratch.
+set -u
+D=/var/tmp/pcrec-pcrec/scratch/covchoice; E=/home/pcrec/projects/pcrec/worktrees/covchoice/docs/dev/lanes/covchoice_evidence; M=/home/pcrec/projects/pcrec
+KG=16 KC=8
+case "${1:-}" in
+  --dry-run)
+    [ ! -e "$D/times.gcc.out" ] || { echo "a result is there already: $D/times.gcc.out" >&2; exit 1; }
+    g=$(python3 -I $E/ptime.py $D gcc 0 6 x) && c=$(python3 -I $E/ptime.py $D clang 0 6 x) || { echo "missing files: $g ${c:-}" >&2; exit 1; }
+    python3 -I $E/ana.py --selftest | grep -q '^SELFTEST OK' || { echo "ana.py: the selftest is red" >&2; exit 1; }
+    ng=$(echo "$g" | sed 's/.*a round \([0-9]*\).*/\1/'); nc=$(echo "$c" | sed 's/.*a round \([0-9]*\).*/\1/'); n=$((ng * KG + nc * KC))
+    echo "would run ptime.py gcc $KG rounds of $ng programs, clang $KC rounds of $nc, then answers.py and ana.py"
+    echo "boxqueue: cap 1790"; echo "boxqueue: patience none"; echo "boxqueue: est 1200"; echo "boxqueue: idle-ok"; echo "boxqueue: not-before 2026-12-31T07:50"
+    echo "boxqueue: expect programs=$n last=^ALLPROGRAMS "; echo "boxqueue: witness programs=ALLPROGRAMS $n bad 0"
+    echo "boxqueue: expect ana=2 lines=^ANA (COMPLETE|VOID)"; exit 0 ;;
+  --ready)
+    h=$(date +%-H); [ "$h" -lt 19 ] && [ "$h" -ge 1 ] || { echo "the owner's hours"; exit 75; }
+    l=$(cut -d. -f1 /proc/loadavg); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
+    $M/scripts/loadshame --present >/dev/null 2>&1 || { echo "box not quiet (loadshame --present names a loader)"; exit 75; }; exit 0 ;;
+esac
+python3 -I $E/ptime.py $D gcc $KG 6 $D/times.gcc.out > $D/ptime.gcc.log 2>&1; a=$?; tail -n 1 $D/ptime.gcc.log
+python3 -I $E/ptime.py $D clang $KC 6 $D/times.clang.out > $D/ptime.clang.log 2>&1; b=$?; tail -n 1 $D/ptime.clang.log
+J=1 python3 -I $E/answers.py $D $D/times.gcc.out $D/times.clang.out
+for c in gcc clang; do echo "##### $c"; python3 -I $E/ana.py $D $D/times.$c.out > $D/ana.$c.txt 2>&1; cat $D/ana.$c.txt; done
+echo "ALLPROGRAMS $(cat $D/ptime.gcc.log $D/ptime.clang.log | sed -n 's/^ptime COMPLETE programs \([0-9]*\) .*/\1/p' | awk '{s+=$1} END {print s}') bad $((a + b))"
+[ $a = 0 ] && [ $b = 0 ]

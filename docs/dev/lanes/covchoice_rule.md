@@ -26,6 +26,11 @@ C68 COV with R-68 (a)'s decline (build 86e0f37e2; used only where its `no-skip-f
 (build 40810e1a3; only where its `no-walk-loop` text equals COV's; gcc only). C67 and C68 exist only where they differ from COV.
 OFF (patterns with a group only): today's default, groups on the VM.
 
+CAUSE arms, one change each to COV's text, never a proposal: ASM an empty asm after the byte loop (it only keeps the compiler from
+merging the loop's step with the failed test's step); HBR the hop's largest skip added as a constant behind a branch, so the next read
+does not wait for the table; NOH the hop declined at every width (`--memfn=no-window-skip`). (Added 2026-12-31 05:50, before any timed figure;
+only instruction and jump counts had been read.)
+
 ## Figure
 User cycles a byte, find-all, on the four natural texts of R-68's bundle (prose, log, source, records). Core 6, every program a new
 process. Four code placements (0, 16, 32, 48 bytes); at each the median over rounds; a figure is the MEAN of the four placements.
