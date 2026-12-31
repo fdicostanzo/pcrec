@@ -1,0 +1,49 @@
+go: a state past the last                red 3: broken record 5 is refused: state 0: a jump to a place there is none of; it said: internal error: the record of state 1 of t_b: an e
+go: fail has no name                     red 3: broken record 11 is refused: state 0: a jump to a place there is none of; it said: 
+go: done has no name                     red 2: broken record 12 is refused: state 0: a jump to a place there is none of; it said: 
+go: a reading past the last              red 5: broken record 6 is refused: state 0: a jump to a place there is none of; it said: 
+go: between done and the readings        red 2: broken record 7 is refused: state 0: a jump to a place there is none of; it said: 
+go: its list                             red 4: broken record 13 is refused: state 0: a write list there is none of; it said: 
+list: negative                           red 2: broken record 14 is refused: state 0: a write list there is none of; it said: 
+list: past the last                      red 5: broken record 13 is refused: state 0: a write list there is none of; it said: 
+ways: go                                 red 3: broken record 5 is refused: state 0: a jump to a place there is none of; it said: internal error: the record of state 1 of t_b: an e
+ways: byte                               red 5: broken record 0 is refused: state 0: a byte takes two ways; it said: internal error: the record of state 0 of t_b: a class takes two
+ways: class                              red 3: broken record 2 is refused: state 0: a class takes two ways; it said: 
+ways: newline exception back             red 2: broken record 3 is refused: state 0: a class takes two ways; it said: 
+state: ways                              red 7: broken record 0 is refused: state 0: a byte takes two ways; it said: 
+state: end ways                          red 2: broken record 1 is refused: state 0: a byte takes two ways; it said: 
+state: stays and leaves                  red 2: broken record 4 is refused: state 0: a byte stays and takes a way; it said: 
+state: newline leaves                    red 3: broken record 21 is refused: state 0: the last newline has a step and no newline takes a way; it said: 
+state: any way will do for the newline   red 2: broken record 21 is refused: state 0: the last newline has a step and no newline takes a way; it said: 
+state: last_nl go                        red 2: broken record 10 is refused: state 0: a jump to a place there is none of; it said: internal error: the record of state 1 of t_b: an 
+state: end                               red 7: broken record 6 is refused: state 0: a jump to a place there is none of; it said: 
+state: end_nl                            red 3: broken record 8 is refused: state 0: a jump to a place there is none of; it said: 
+state: end_way to a state                red 2: broken record 20 is refused: state 0: an end goes to a state; it said: 
+end: go                                  red 7: broken record 6 is refused: state 0: a jump to a place there is none of; it said: 
+end: to a state                          red 4: broken record 18 is refused: state 0: an end goes to a state; it said: 
+state: writes                            red 2: broken record 15 is refused: state 0: a write list there is none of; it said: 
+state: stay_writes                       red 2: broken record 16 is refused: state 0: a write list there is none of; it said: 
+state: loop it has not                   red 3: broken record 17 is refused: state 0: it writes behind a loop it has not; it said: 
+start: none                              red 2: broken record 25 is refused: the start: a jump to a place there is none of; it said: 
+start: no way                            red 2: broken record 30 is refused: the start: a case has no way; it said: 
+start: ways                              red 1: the broken records: exit -11, 41 answers, 49 expected
+start: byte before the text              red 2: broken record 31 is refused: the start: a case asks the byte before the text; it said: 
+start: no name                           red 2: broken record 32 is refused: the start: a case asks for a place that has no name; it said: 
+start: behind other                      red 2: broken record 33 is refused: the start: a case stands behind the one for every other place; it said: 
+start: first case alone                  red 2: broken record 27 is refused: the start: a jump to a place there is none of; it said: 
+start: unchecked                         red 2: broken record 25 is refused: the start: a jump to a place there is none of; it said: 
+only state 0                             red 3: broken record 23 is refused: state 1: a byte takes two ways; it said: 
+not what a line looks at                 red 2: broken record 24 is refused: state 1: it writes behind a loop it has not; it said: 
+line: writes                             red 1: machine before answers 19531 texts as (?s)\A.{0,2}(?=.) does, 19530 of them matches; wrong: b'a' gives -1, r0 -1; wrong: b'b' gives 
+line: end.writes                         red 1: machine atend answers 19531 texts as (?s)\A.{0,2}\Z does, 31 of them matches; wrong: b'' gives -1, r0 -1; wrong: b'a' gives -1, r0 -
+line: behind a write                     red 1: machine marked answers 19531 texts as (?s)\A().... does, 19375 of them matches; wrong: b'aaaa' gives 4, r0 -1; wrong: b'aaab' gives 
+with-the-way: one way                    red 1: machine firstway answers 19531 texts as \Ab does, 3906 of them matches; wrong: b'b' gives -1, r0 -1; wrong: b'ba' gives -1, r0 -1; w
+with-the-way: without writes             red 1: machine waywrites answers 19531 texts as (?s)\A(?=.) does, 19530 of them matches; wrong: b'a' gives -1, r0 -1; wrong: b'b' gives -1,
+end: its writes                          red 2: machine rangeway says how the walk ends by what stands behind its range ({0: 127, 'no': 128147, -1: 2562, -2: 1000}); wrong: b'' up 
+end: end_nl ignored                      red 1: machine rangenl says how the walk ends by what stands behind its range ({0: 32404, 'no': 99370, -1: 62}); wrong: b'\n' up to 0 is no
+end: ways ignored                        red 1: machine rangeway says how the walk ends by what stands behind its range ({0: 127, 'no': 128147, -1: 2562, -2: 1000}); wrong: b'a' up
+end: text end                            red 2: machine rangeway says how the walk ends by what stands behind its range ({0: 127, 'no': 128147, -1: 2562, -2: 1000}); wrong: b'a' up
+last newline: text end                   red 1: machine rangenl says how the walk ends by what stands behind its range ({0: 32404, 'no': 99370, -1: 62}); wrong: b'\n' up to 0 is no
+tested: writes first                     red 1: machine notlast answers 19531 texts as \Aa(?!\n?\Z) does, 3904 of them matches; wrong: b'a\n' gives 1, r0 -1
+alone: equal writes                      red 4: machine behind answers 19531 texts as \Aa+(?!\Z) does, 3905 of them matches; wrong: b'ab' gives -1, r0 -1; wrong: b'a,' gives -1, r0
+alone: last_nl                           red 1: machine lastline answers 19531 texts as \A[^,a]*$\n does, 364 of them matches; wrong: b'\n' gives -1, r0 -1; wrong: b'b\n' gives -1,
