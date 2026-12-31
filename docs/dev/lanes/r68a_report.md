@@ -5,6 +5,11 @@ Lane r68a (opus), 2026-12-30, branch lane/memfn-r68a, worktree worktrees/r68a, c
 R-6, re-read before each commit and long run. The rule docs/dev/lanes/r68time_rule.md rev 3.1 (FROZEN at 8243307c3,
 sha256 92f16d39...) was read and never edited.
 
+**R-2, the landing run.** R-67's final tip 5d1fc1cb1 (code 40810e1a3) was merged ALONE as d693e3adb, and `make strict` was
+clean. The census, the answers and the sections then ran ONCE on the merged tip, against BASE 5d1fc1cb1 (a scratch archive
+built with `make CC=gcc-16`). Every number below is from that run. The earlier runs (BASE 4c57fae73) gave the same census
+and answer counts and are superseded.
+
 ## Summary
 
 Unit U1a of `docs/design/memfn/hop_limits.md` rev 3 (section 2.6, 2.8) is built. D-hors (the hop by a shift table) now
@@ -50,7 +55,7 @@ build before's, byte for byte.
 `tests/memfn/timing/r68a_corpus.py census` (evidence `r68a_evidence/corpus_census.txt`, `corpus_sites.tsv`,
 `corpus_moved.tsv`). Input: r68rev3_evidence/PATS.tsv (6,522 byte-corpus (pattern, flags); 11 rows with flags other
 than imsx skipped, as census3.py did), each compiled with groups and with `--no-captures` by three pcrecs into
-directories of their own under the same basename: BASE (built at 4c57fae73, code equal to 66ef85b3d's), NEW (the tip),
+directories of their own under the same basename: BASE (built at 5d1fc1cb1, R-67 final), NEW (the merged tip d693e3adb),
 DENY (the tip, `--memfn=no-skip-floor`). k is read from BASE's emitted text by esh.py (the probe offset D, k = D + 1),
 not from the kit.
 
@@ -112,8 +117,8 @@ finds a match (the K35 floor). Last line: `R68AANSWERS PASS rows=141 moved=87 ma
 - The registry's `--list-axes` memfn section floor 23 -> 24 (`registry.md` §6¶8b).
 - Shard tables regenerated with their tools: `make cloud-reweight KIND=axes`, `make cloud-reweight KIND=mech`;
   `bash tests/ci/cloud_population.sh`: every kind PASS.
-- **(B) and (A) self-pin**: `tests/codegen/run_recursion_identity.sh` FILEPIN and ABASEPIN to the lane's last src/memfn
-  commit, abi 121 unchanged (D207: matcher program only; no entry, symbol, `rx_info` member or stamp moves). This gate
+- **(B) and (A) self-pin**: `tests/codegen/run_recursion_identity.sh` FILEPIN and ABASEPIN to d693e3adb (the merge of R-67
+  final into the lane; the lane's own last src/memfn commit is 8ae3b9d34), abi 121 unchanged (D207: matcher program only; no entry, symbol, `rx_info` member or stamp moves). This gate
   is the cloud kind recidentity; the lane did not run it.
 - **abi: none** (D207).
 - **Spec (D80):** `tuning.md` new §2.67 "The window search's skip needs a window of three bytes (the kit deny
@@ -164,7 +169,7 @@ by clause, which the job never edits.
 - **Not-before (R-6).** The not-before is FIXED and REQUIRED (`--not-before` or `R68A_NOT_BEFORE`). It is printed as given
   (`boxqueue: not-before 2026-12-31T01:00`). Nothing computes a date. `--selftest-notbefore` checks that a past not-before
   still reads ready with the same value, and that a missing or relative value refuses.
-- **U_SHA is 5f262fc7d.** That commit holds the fact, the deny and this job; the job checks that the job files and the
+- **U_SHA is d693e3adb**, the merged code commit (R-67 final plus the lane). It holds the fact, the deny and this job; the job checks that the job files and the
   skip-floor row exist there.
 - **Texts and the log DEVIATION (R-4, R-5).** The texts are drawn from 4c57fae73's tree and pinned by `r68a_texts.sha256`.
   The log is 207,323 B, not 262,144: it is the three unused stretches of apache_logs.txt ([262183, 299924), [563037, 599861),
@@ -188,51 +193,63 @@ by clause, which the job never edits.
   (`r68a_evidence/job_smoke_mac.log`). The smoke readings are a pointer only.
 - **Selftests:** census PASS (14 cases), ana PASS (22, no byte weight among them), notbefore PASS (7): 43 `selftest ok` lines
   (`r68a_evidence/job_selftests.log`).
-- **Interpretations, stated for the manager.** The log size (R-4/R-5 above). The made texts for N come from the
-  no-window-skip text. Mark A is read with "none" below 4 rows printed, not judged. The run dirs are run-LEG-U9 and
-  read-U9. There are no bench drops on the Mac.
+- **DEVIATIONS AND INTERPRETATIONS OF THE FROZEN RULE: the complete list (ten).** The rule is not edited; each is stated
+  here for the manager to rule.
+  1. The `log` text is 207,323 B, not 262,144: a DEVIATION ACCEPTED by R-4/R-5 and recorded in the manifest before any data.
+  2. Mark A: a text with under 4 rows is printed, not judged, and the marks are computed over the HELD (non-VOID) texts
+     (the job fork's reading of FREEZE-7).
+  3. The veto "any text's mean over 1.05" applies only to texts with at least 4 rows.
+  4. N's made texts come from the `--memfn=no-window-skip --memfn=no-walk-vector` walk (u2time_bundle.made()); (a)'s
+     `near` replaces loopmend's.
+  5. A leg's VOID re-run (once, whole, into a new file, never pooled) is also triggered by UNREAD null, missing rounds,
+     multiplexing or an unparsed line.
+  6. `--dry-run` measures 1 placement of the sample, not 4; it assumes placement does not change the cost a process.
+  7. The x86 legs' wall estimates cannot be measured on the Mac; each comes from its own `--leg NAME --dry-run` on the x86 box.
+  8. Given only the Mac legs' dirs, the reader lists the x86 legs as not run (the frozen rule's grammar).
+  9. The Mac has no pcrec-bench checkout, so the drops there read 0 bench rows; on the x86 box they read the box's pcrec-bench.
+  10. The legs share one build worktree `$WTR/r68a-U` at U_SHA; each leg dir builds its own bU, bU2 and tU (and `--smoke`
+      passes the internal env R68A_SMOKE=1). No K37 entry (no bare `$PCREC`); TT-9 does not apply (no run_* files).
 
 ## Checks run
 
 All on the Mac (arm64, gcc-16 and Apple clang), under the FILE lock `worktrees/.mac-suite.lock` (owner line confirmed,
-released between runs). Verdicts are make's `*** [test-X] Error` lines; BASE is a scratch tree of 4c57fae73 built by
-`make CC=gcc-16` (`r68a_evidence/sections_vs_base.txt`).
+released between runs). Verdicts are make's `*** [test-X] Error` lines (`r68a_evidence/sections_vs_base.txt`).
 
-- `make CC=gcc-16`, `make strict CC=gcc-16`: clean. The plants build warning-clean under gcc-16 and clang.
-- `make -k -j4 CC=gcc-16 test-registry test-rxtsource test-memfn-g2 test-startset test-gentimeout test-memfn-simdfloor
-  test-memfn-rows test-memfn-finder test-codegen`. GREEN: registry, memfn-simdfloor (wraps: 30 passed, 0 failed; byte
-  movers 6 at floor 6, utf8 movers 2 at floor 2), memfn-finder. RED at BASE too, with the same FAIL set: rxtsource and
-  codegen (the 406th .rxt file, C1/C3/W23-S7 counts), startset ([vm-movers] walkloop_mixed.rxt), gentimeout (K255 and the
-  temp-root site run_class_population.sh:20), memfn-g2 (the 39 unit cases `0 selector calls in the walk`, the two `loops report`
-  floors, the any/mfind population floors on arm64, fn/mfind-w16/w32 never chosen). Each of these is the base set, proved by the
-  same sections run at BASE: once the numbers are normalised, the FAIL lines that are only in the tip are exactly the two below.
-- Two reds that were only at the tip, both fixed in 5f262fc7d and re-run green: (1) `tests/memfn/renderer_rows.tsv`, D-hors's
-  witness `..` (a k = 2 window, which now takes the row below; it is moved to `...`, k = 3), so run_rows.sh: 281 passed, 0
-  failed; (2) `memfn/tests/run_g2_win.sh` WT_FLOORS neg_other, measured 15 -> 8 (the walk-table sites below the candidate
-  leave window-search's other rows), re-pinned at 7, so run_g2_win.sh's FAIL lines are 41, BASE's 41.
-- Two of the job fork's files tripped the temp-root census, and caa7d9741 fixed them. `tests/lib/scan_bare_tmp.py` at the tip
-  now prints only BASE's site.
-- `make -s test-plan-lint`, `make -s test-spec-history`: green (after the "hop_limits.md section N" cite fix).
-- The D252 check (`tests/memfn/compiler_agnostic_check.py`, R-67's): 6 passed, 0 failed. The decider census: 124 / 0.
-  `scripts/m6read_check_sab_anchors.py`: every anchor resolves and every runner plant applies.
-- The census, answers, emit_sweep arm and shape-form logs are in `r68a_evidence/` (sections above).
-- Not run locally, as the brief says: mech batches, the axes batch, recidentity (cloud kinds).
+**The landing run** is the merged tip d693e3adb against BASE 5d1fc1cb1:
+- `make CC=gcc-16` and `make strict CC=gcc-16` (after the merge): clean. The plants build warning-clean under gcc-16 and clang.
+- The census: `R68ACORPUS PASS compiles=13022 sites=59 movers=13 new_eq=13009 deny_eq=13022 stops=0`.
+- The answers: `R68AANSWERS PASS rows=141 moved=87 matching=141 stops=0`.
+- The sections, run with `make -k -j4 CC=gcc-16`: test-registry, test-rxtsource, test-memfn-g2, test-startset, test-gentimeout,
+  test-memfn-simdfloor, test-memfn-rows, test-memfn-finder and test-codegen.
+  - GREEN: registry, startset, gentimeout, memfn-simdfloor (wraps 30 passed, 0 failed; skip-floor byte movers 6 at floor 6,
+    utf8 2 at floor 2), memfn-rows and memfn-finder.
+  - RED: rxtsource, codegen and memfn-g2. The same three are RED at BASE 5d1fc1cb1, and every FAIL line at the tip is also a
+    FAIL line at BASE (numbers normalised; 0 lines only at the tip; BASE has two more C1 lines). They are the base set:
+    the C3 .rxt count, SABCOMPILE (the clean pc4_check.c), K100, K255, the codegen empty-.text groups and twins, the G2
+    `loops report` floors and the 39 unit cases, the arm64 any/mfind population floors and fn/mfind-w16/w32.
+- Before the merge, at 5f262fc7d against 4c57fae73, two reds were only at the tip, and 5f262fc7d fixed them:
+  1. D-hors's renderer witness `..` is a k = 2 window, which now takes the row below. It was moved to `...`.
+  2. run_g2_win.sh's neg_other floor: measured 15 -> 8, re-pinned at 7. The file's rule is "each floor the measure less
+     ~10%": 8 x 0.9 = 7.2.
+- The job fork's two files had tripped the temp-root census, and caa7d9741 fixed them.
+- `make -s test-plan-lint` and `make -s test-spec-history`: green.
+- The D252 check: 6 passed, 0 failed. The decider census: 124 / 0. `scripts/m6read_check_sab_anchors.py`: every anchor
+  resolves.
+- Not run locally, as the brief says: mech batches, the axes batch and recidentity (cloud kinds).
 
 ## OWED
 
 This lane owes nothing. The items below are OPEN FOR OTHERS: the cloud kinds the brief gives to the cloud, and the steps that wait on the manager.
 
-- Cloud: `mechrows` for S6001-S6005, `recidentity` (FILEPIN/ABASEPIN self-pinned to 8ae3b9d34), and the axes kinds for the
+- Cloud: `mechrows` for S6001-S6005, `recidentity` (FILEPIN/ABASEPIN self-pinned to d693e3adb), and the axes kinds for the
   new MEMFN_CLASS row and DIFFER_PINS. The kit or main queues these; this lane ran none of them.
 - The x86 legs' wall estimates can only be measured by `--dry-run` on the x86 box (see The timing job).
-- R-2: R-67's LOOP-1 final tip is not merged yet (the manager has not said to). After it is merged, the census and identity
-  are re-run.
-- The FILEPIN/ABASEPIN and U_SHA pins name lane commits. The manager re-pins them to the landing merge, as the precedent rows do.
+- The FILEPIN/ABASEPIN and U_SHA pins name the lane's merge d693e3adb. The manager re-pins them to the landing merge on main, as the precedent rows do.
 
 ## STATE AT HANDOFF
 
 - OWED none (by this lane; the open items for others are in OWED above).
-- The last ruling applied is R-6 (a FIXED not-before). The rulings file was re-read before this report.
+- The last ruling applied is R-6 (a FIXED not-before). R-2's merge is done (d693e3adb), with the landing run on it. The rulings file was re-read before this report.
 - The branch is lane/memfn-r68a, pushed. The tip is named in the handback message. Nothing is running; the Mac suite lock is
   released.
 - The rule docs/dev/lanes/r68time_rule.md is unedited (sha256 92f16d39... checked by the job's step 1).

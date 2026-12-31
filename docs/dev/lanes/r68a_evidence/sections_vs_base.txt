@@ -1,4 +1,72 @@
-# sections at the lane tip (b1abae484 + renderer/floor fixes pending) vs BASE 4c57fae73, make -k -j4 CC=gcc-16, the Mac, 2026-12-30
+# THE LANDING RUN: merged tip d693e3adb (R-67 final 5d1fc1cb1 merged) vs BASE 5d1fc1cb1 (a scratch archive, make CC=gcc-16), make -k -j4 CC=gcc-16, the Mac, 2026-12-30 19:5x-20:43
+## census: R68ACORPUS PASS compiles=13022 sites=59 movers=13 new_eq=13009 deny_eq=13022 stops=0
+## answers: R68AANSWERS PASS rows=141 moved=87 matching=141 stops=0
+## make verdicts, tip (registry rxtsource memfn-g2 startset gentimeout memfn-simdfloor memfn-rows memfn-finder codegen):
+make: *** [test-rxtsource] Error 1
+make: *** [test-codegen] Error 1
+make: *** [test-memfn-g2] Error 1
+## make verdicts, BASE (rxtsource memfn-g2 startset gentimeout codegen memfn-rows):
+make: *** [test-rxtsource] Error 1
+make: *** [test-codegen] Error 1
+make: *** [test-memfn-g2] Error 1
+## FAIL lines at the tip, not at BASE (numbers of 4+ digits normalised):
+(none above means none)
+## at BASE, not at the tip:
+FAIL: C1 leg A != leg B — pcrec's parser and run.sh's disagree about what the corpus says:
+FAIL: C1 leg B != leg C — run.sh's parser and verify_rxt.py's disagree:
+## the tip's FAIL set:
+FAIL: (b) rows never chosen: fn/mfind-w16 fn/mfind-w32 
+FAIL: C3: verify_rxt.py reported failures. READ THIS BEFORE EDITING ANY .rxt FILE:
+FAIL: K255 a missing file at the end of a long chain: the refusal does not name: '[value-shape] /var/tmp'
+FAIL: [K100] the restarted artifact disagrees with python re on 14 of 14 subjects
+FAIL: [SABCOMPILE] a sabotage row's plant does not compile (or does not apply), so its mech row measures nothing -- repair the row's SAB_AFTER against the live signature:
+FAIL: [alternation/dfa/byte] empty .text
+FAIL: [alternation/dfa/utf8] empty .text
+FAIL: [alternation/vm/byte] empty .text
+FAIL: [alternation/vm/utf8] empty .text
+FAIL: [alternation] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [class/dfa/byte] empty .text
+FAIL: [class/dfa/utf8] empty .text
+FAIL: [class/vm/byte] empty .text
+FAIL: [class/vm/utf8] empty .text
+FAIL: [class] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-mid/dfa/byte] empty .text
+FAIL: [flag-mid/dfa/utf8] empty .text
+FAIL: [flag-mid/vm/byte] empty .text
+FAIL: [flag-mid/vm/utf8] empty .text
+FAIL: [flag-mid] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-spelling/dfa/byte] empty .text
+FAIL: [flag-spelling/dfa/utf8] empty .text
+FAIL: [flag-spelling/vm/byte] empty .text
+FAIL: [flag-spelling/vm/utf8] empty .text
+FAIL: [flag-spelling] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [literal/dfa/byte] empty .text
+FAIL: [literal/dfa/utf8] empty .text
+FAIL: [literal/vm/byte] empty .text
+FAIL: [literal/vm/utf8] empty .text
+FAIL: [literal] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [twins-plant] the planted PLT call was not seen: the reading is blind
+FAIL: [twins-population] 0 (artifact, residual) pairs call their twin, floor 8
+FAIL: [utf8-letter/dfa/utf8] empty .text
+FAIL: [utf8-letter/vm/utf8] empty .text
+FAIL: [utf8-letter] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [wordb/dfa/byte] empty .text
+FAIL: [wordb/dfa/utf8] empty .text
+FAIL: [wordb/vm/byte] empty .text
+FAIL: [wordb/vm/utf8] empty .text
+FAIL: [wordb] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+FAIL: population kernels 40 < floor 96
+FAIL: population sites 160 < floor 384
+
+## simdfloor wraps lines (tip):
+wrap shape skip-floor byte: compiled=6809 movers=6 floor=6 (every 1)
+wrap shape skip-floor utf8: compiled=6883 movers=2 floor=2 (every 1)
+wraps checks passed: 30
+wraps checks failed: 0
+
+# SUPERSEDED (pre-merge, for the record): the run at 5f262fc7d vs BASE 4c57fae73
 ## make verdicts, tip:
 make: *** [test-gentimeout] Error 1
 make: *** [test-memfn-rows] Error 1
