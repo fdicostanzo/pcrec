@@ -1796,7 +1796,7 @@ _clean_arm_selftest() (
         suite="$1"
         stub_tree "$tree" "$2" "$3" "${8:-exit 0}"
         stub_tree "$CLEAN_TREE" "$4" "$5" "${9:-exit 0}"
-        suite_bits=(); unmeasured_arms=(); nocompile_arms=(); red_arms=()
+        suite_bits=(); unmeasured_arms=(); nocompile_arms=(); red_arms=(); zero_arms=()
         any_fail=0 any_ran=0 any_unmeasured=0 any_nocompile=0
         rm -rf "$MECH_SCRATCH/_clean"
         arm_run
@@ -1804,6 +1804,9 @@ _clean_arm_selftest() (
     }
     F='FAIL: stub\n'
     scored plain 2 "$F" 0 "ok\n" 11000 "the clean tree passes the arm"
+    check "${zero_arms[*]:-none}" none "an arm that caught is not listed as catching nothing"
+    scored plain 0 "ok\n" 0 "ok\n" 01000 "an arm with no failure ran"
+    check "${zero_arms[*]:-none}" stub "an arm that caught nothing is listed (r446 F3)"
     scored plain 2 "$F" 1 "$F"    00101 "the clean tree fails the arm less"
     scored plain 2 "$F" 2 "$F"    00101 "the clean tree fails the arm as often"
     scored plain 2 "$F" "" "$F"   00101 "the clean run has no count"

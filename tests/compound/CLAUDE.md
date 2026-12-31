@@ -161,8 +161,7 @@ the split client's `.rxt` corpus (G1) arrives with B4.
   against a non-compound control, two arms (default chain, `--analysis
   default`); equal counts = the parts resolve and build none. Floor 4
   checks. Mech rows S1331-S1332.
-- **run_compound_unit.sh** — the section script (B0, E0, B1, B2, B4). `EVERY` (default 1 here,
-  8 from the Makefile), `JOBS`, `KEEP=1`. The mech arm `compound` runs it
-  from a sabotaged tree (rows S891-S910, S1008). `COMPOUND_ONLY="G2"`: those only.
+- **run_compound_unit.sh** — the section script; `EVERY` (8 from make), `JOBS`, `KEEP=1`, `COMPOUND_ONLY="G2"` (mech arm `compound`).
+- **verdict_lines.sh** — its closing lines, shared with the mech runner's self-test.
 
 Maintenance: update this file when a build step adds its check.
