@@ -1,0 +1,447 @@
+bash tests/rxtsource/run_rxtsource_tests.sh
+== [DD-13b.W1.1] .rxt source / INV-COMPAT ==
+PASS: census: 405 files / 9633 blocks / 137440 expectation lines (matches the pin)
+PASS: file list: 405 files (the population every leg below reads)
+PASS: denominators reconcile: census 405/9633/137440 minus known_fail's 2/7/19 minus findings' fire/witness 24/0/0 = run.sh's 379/9626/137421
+PASS: fragments: 4 head include line(s) in the corpus, matching CENSUS_FRAGMENTS
+PASS: head-bearing files with pattern blocks: 8 blocks, 21 case lines leave leg C, matching the pins
+PASS: leg B: run.sh --dump's only nonzero-exit cause is the 3 known unparseable-head (golden analyzer-dialect) file(s); the P-C2 floor never fires (declaration-gated) on any of the 30 head-bearing file(s)
+PASS: C0a: --list-source invoked 30 time(s) over the corpus, matching the 30 head-bearing file(s) the independent census finds (two sources, agreeing)
+PASS: C1 manifest: --list-source emits exactly the 20 pinned columns, in order
+PASS: C1 manifest: every --list-source row (main table and every section) has its own section's exact field count (header truthfulness)
+PASS: C1: leg A emitted 27 head-declaration row(s), matching the 30 head-bearing file(s) the independent census finds minus 3 known unparseable-head file(s) (pcrec's own view of C0a)
+PASS: C1: leg A emitted 9633 block rows (matches the census)
+PASS: C1 synthetic control: R5/R6's repaired arms both read this section-bearing stream correctly (0 bad-width rows, 0 spurious head rows)
+PASS: C1 esc_decode: a \xHH high byte decodes to that one byte
+FAIL: C1 leg A != leg B — pcrec's parser and run.sh's disagree about what the corpus says:
+--- /var/tmp/pcrec-claude/pcrec-rxtsource.tZuGQw/projA.tsv	2026-12-30 17:31:03
++++ /var/tmp/pcrec-claude/pcrec-rxtsource.tZuGQw/projB12.tsv	2026-12-30 17:31:04
+@@ -2484,12 +2484,12 @@
+ block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/classes/scan_set.rxt	99			(?:-{2,4}a[ab]|bb)								
+ block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/classes/scan_set.rxt	107			(?:a|bc)*								
+ block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/entry.rxt	8			x(?C`c: return RX_PASS;`)y								
+-block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/frag_code.rxt	4			a(?C`c: return RX_PASS;`)b								
+-block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/frag_code.rxt	7			ab								
++block	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/frag_code.rxt	4			a(?C`c: return RX_PASS;`)b								
++block	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/frag_code.rxt	7			ab								
+ block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin1_entry.rxt	9			e(?C`c: return RX_PASS;`)f								
+-block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin2_ok.rxt	7			(\\d+)(?C`c: return RX_CAP_LEN(1) >= 2 ? RX_PASS : RX_FAIL;`)x								
+-block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin3_mid.rxt	7			mi+d								
+-block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin4_leaf.rxt	6			p(?C`c: return RX_PASS;`)q								
++block	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin2_ok.rxt	7			(\\d+)(?C`c: return RX_CAP_LEN(1) >= 2 ? RX_PASS : RX_FAIL;`)x								
++block	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin3_mid.rxt	7			mi+d								
++block	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin4_leaf.rxt	6			p(?C`c: return RX_PASS;`)q								
+ block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/geoip.rxt	8			\\b(\\d{1,3}(?:\\.\\d{1,3}){3})\\b(?C`c: return geo_is_private(RX_CAP_P(1), (size_t)RX_CAP_LEN(1)) ? RX_FAIL : RX_PASS;`)		all						
+ block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/ipv4.rxt	10			^(\\d{1,3})(?C`c: return octet_le255(RX_CAP_P(1), RX_CAP_LEN(1)) ? RX_PASS : RX_FAIL;`)\\.(\\d{1,3})(?C`c: return octet_le255(RX_CAP_P(2), RX_CAP_LEN(2)) ? RX_PASS : RX_FAIL;`)\\.(\\d{1,3})(?C`c: return octet_le255(RX_CAP_P(3), RX_CAP_LEN(3)) ? RX_PASS : RX_FAIL;`)\\.(\\d{1,3})(?C`c: return octet_le255(RX_CAP_P(4), RX_CAP_LEN(4)) ? RX_PASS : RX_FAIL;`)$								
+ block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/ipv4.rxt	24			^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$(?C`c: return all_le255(RX_SUBJ, ctx->caps, 4) ? RX_PASS : RX_FAIL;`)								
+FAIL: C1 leg B != leg C — run.sh's parser and verify_rxt.py's disagree:
+--- /var/tmp/pcrec-claude/pcrec-rxtsource.tZuGQw/projB.tsv	2026-12-30 17:31:04
++++ /var/tmp/pcrec-claude/pcrec-rxtsource.tZuGQw/projC.tsv	2026-12-30 17:31:04
+@@ -23914,16 +23914,10 @@
+ case	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/classes/scan_set.rxt	111	m	0	
+ case	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/classes/scan_set.rxt	112	m	0	
+ case	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/classes/scan_set.rxt	113	m	0	
+-block	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/frag_code.rxt	4			a(?C`c: return RX_PASS;`)b								1	
+-block	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/frag_code.rxt	7			ab									
+-case	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/frag_code.rxt	8	m	0	
+-block	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin2_ok.rxt	7			(\\d+)(?C`c: return RX_CAP_LEN(1) >= 2 ? RX_PASS : RX_FAIL;`)x									
+-case	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin2_ok.rxt	8	m	0	
+-case	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin2_ok.rxt	9	m	0	
+-case	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin2_ok.rxt	10	n	0	
+-block	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin3_mid.rxt	7			mi+d									
+-case	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin3_mid.rxt	8	m	0	
+-block	/private/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin4_leaf.rxt	6			p(?C`c: return RX_PASS;`)q								1	
++block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/frag_code.rxt	4			a(?C`c: return RX_PASS;`)b								1	
++block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/frag_code.rxt	7			ab									
++case	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/frag_code.rxt	8	m	0	
++block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/frag/pin4_leaf.rxt	6			p(?C`c: return RX_PASS;`)q								1	
+ block	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/macros.rxt	10			a(?C`c: return RX_POS == 1 && RX_START == 0 && RX_LEN == 3 ? RX_PASS : RX_FAIL;`)bc									
+ case	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/macros.rxt	11	m	0	
+ case	/var/tmp/pcrec-claude/scratch/r67loop1/base/tests/code/macros.rxt	12	n	0	
+PASS: case-row derivation reconciles: 123186 subject-bearing + 647 perr + 13607 g/gp = 137440 expectation lines
+PASS: C1: leg B emitted 9633 block rows (the census's 9633, less 0 in head-bearing files this leg does not read)
+PASS: C1: leg B emitted 123186 case rows (the subject-bearing kinds; census 137440 minus 647 perr and 13607 g/gp)
+PASS: C1: leg C emitted 9625 block rows (the census's 9633, less 8 in head-bearing files this leg does not read)
+PASS: C1: leg C emitted 123165 case rows (the subject-bearing kinds; census 137440 minus 647 perr and 13607 g/gp)
+C1 runtime: leg A (405x pcrec --list-source) 3.4s; leg B (run.sh --dump) 32.1s; leg C (verify_rxt.py --dump) 1.3s
+PASS: C3: verify_rxt.py discovered 401 entry files (its own discovery: the census's 405 minus its 4 included fragment(s))
+FAIL: C3: verify_rxt.py reported failures. READ THIS BEFORE EDITING ANY .rxt FILE:
+  this oracle was previously invoked by nothing, and its default covered
+  40 of 405 files. Its first run over the rest is a DISCOVERY of
+  expectations that were never oracle-checked, not a regression this
+  change caused. Triage the list (file, line, pattern, python-re verdict)
+  before changing a single expectation — and note that python `re` is
+  the WRONG oracle for some of them (tests/assertions/ is covered by
+  libpcre2 for exactly that reason: python's \Z is PCRE2's \z).
+=== caseless.rxt: 1 INFO (python-divergent, pcre2-confirmed by the C3 oracle store; NOT failures) ===
+  line 39: pattern '^((?i)a)\\1$' subject 'aA': python got match (0, 2) (expected no match); the C3 oracle store CONFIRMS the expectation (nomatch) -- informational, not a failure
+=== Summary ===
+=== d27_k23_ambiguous_decomposition.rxt: ORACLE BOUND EXCEEDED (10.0s) — not python-verifiable in bounded time ===
+=== counterk.rxt: 4 INFO (python-divergent, pcre2-confirmed by the C3 oracle store; NOT failures) ===
+  line 568: pattern '((a)|ab){0,12}?c' subject 'abc' startpos 0: group slot 1 python got (1, 2) (expected (0,2)); the C3 oracle store CONFIRMS the expectation ((0, 2)) -- informational, not a failure
+  line 626: pattern '((a)|ab){0,12}?c' subject 'zabc' startpos 0: group slot 1 python got (2, 3) (expected (1,3)); the C3 oracle store CONFIRMS the expectation ((1, 3)) -- informational, not a failure
+  line 644: pattern '((a)|ab){0,17}?c' subject 'abc' startpos 0: group slot 1 python got (1, 2) (expected (0,2)); the C3 oracle store CONFIRMS the expectation ((0, 2)) -- informational, not a failure
+  line 702: pattern '((a)|ab){0,17}?c' subject 'zabc' startpos 0: group slot 1 python got (2, 3) (expected (1,3)); the C3 oracle store CONFIRMS the expectation ((1, 3)) -- informational, not a failure
+=== Summary ===
+=== global.rxt: 1 FAILURES ===
+  line 964: pattern '\\B' subject '': expected 1 global match(es) but re.finditer reports 0
+=== Summary ===
+=== fire-c1.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== fire-c2a.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== fire-c2b.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== fire-c3.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== fire-c4.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== floor-but-one.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== inverted.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== onehot-80.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== onehot-e.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== random-20260927.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== uniform.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== ascii_only_freq_cpfreq.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== basic_freq_bigram.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== basic_freq_cpfreq.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== cpfreq_seam_shard3of5.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== fidelity_adaptation.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== invalid_utf8_freq.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== shard1_first_byte_freq.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== utf8_mixed_all.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== w-c1.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== w-c2a.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== w-c2b.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== w-c3.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== w-c4.rxt: ORACLE DID NOT REPORT (exit 1) ===
+=== captures.rxt: 2 INFO (python-divergent, pcre2-confirmed by the C3 oracle store; NOT failures) ===
+  line 59: pattern '(?!(a)x)ab' subject 'ab' startpos 0: group slot 1 python got (0, 1) (expected (-1,-1)); the C3 oracle store CONFIRMS the expectation ((-1, -1)) -- informational, not a failure
+  line 67: pattern '(?!(a)x)(a)' subject 'ab' startpos 0: group slot 1 python got (0, 1) (expected (-1,-1)); the C3 oracle store CONFIRMS the expectation ((-1, -1)) -- informational, not a failure
+PASS: arm pin: run.sh's pinned arm region (     280 lines) is unchanged
+PASS: keyword census: the pinned list is 26 words plus W1's 3 still-candidate words (testee/option withdrawn 2026-09-13, D99/N-42; encoding graduated 2026-09-05, analysis graduated 2026-09-27, mc graduated 2026-10-12, include graduated 2026-10-27, oracle graduated 2026-12-27)
+PASS: keyword census: all 29 candidate keywords appear 0 times in first-token position
+PASS: W23-S4: no section row's field 1 equals a main-table kind token, and every section follows the main table
+PASS: head: --list-source accepts a head-bearing file
+PASS: head: --list-source emits the declarations in FILE ORDER (description lib config config target pattern pattern )
+PASS: head: the first pattern row's line is 34 (grep and pcrec agree)
+PASS: head: a block's pattern text survives the dump unchanged
+PASS: head: name / encoding / features-only reach the dump on the right block
+PASS: head: run.sh ran the head-bearing fixture's 5 cases, 0 failures
+PASS: head: run.sh made EXACTLY ONE --list-source call for the file (the seam fired)
+PASS: head: a file with a head and no pattern blocks is ACCEPTED, 3 head rows, 0 pattern rows
+PASS: head: run.sh reports the P-C2 floor on a head-only file (distinct from a failed call)
+PASS: head/boundary: refused, and the message names what the author must act on
+PASS: head/cycle: refused, and the message names what the author must act on
+PASS: head/include: a head 'include' line PARSES (it refused as a later-wave keyword before W23.3)
+PASS: head/reserved: refused, and the message names what the author must act on
+PASS: head/duplicate: refused, and the message names what the author must act on
+PASS: head/blockscalar: leg A accepts a block '|' description and decodes it (the §1.2.5 widening)
+PASS: S199 witness: run.sh fails loudly on an invalid features list, naming it
+PASS: S5267 witness: perr N fails a refusal at another offset, passes the right one and a bare perr
+PASS: S204 witness: verify_rxt.py refuses a line kind it does not know
+PASS: S204 witness: run.sh refuses it through its catch-all
+PASS: S204 witness: --list-source refuses 'no-such-kind' as an unknown token IN ITS SCOPE, naming it
+PASS: K145: verify_rxt.py skips both 'oracle none' blocks, counted, and verifies the third
+PASS: K145 control: without the 'oracle none' lines python re does not finish the same file
+PASS: head: verify_rxt.py refuses a head-bearing file by name (the body-only oracle)
+PASS: sem1 (BLOCKER): all three legs escape VT/FF/DEL identically as 'a\x0bb\x0cc\x7fd'
+PASS: head/tab-in-list: refused, and the message names what the author must act on
+PASS: head/bad-flags: refused, and the message names what the author must act on
+PASS: head/bad-flags: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/bad-flags: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: head/bad-engine: refused, and the message names what the author must act on
+PASS: head/bad-engine: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/bad-engine: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: head/with-unknown: refused, and the message names what the author must act on
+PASS: sem8: a too-long config name is refused NAMING THE CAP, not 'needs a name'
+PASS: head/budget-overflow: refused, and the message names what the author must act on
+PASS: head/indented-comment: refused, and the message names what the author must act on
+PASS: sem13: an empty description (trailing space, no text) is ACCEPTED by all three
+PASS: head/desc-pipe-trailing-ws: refused, and the message names what the author must act on
+PASS: head/desc-pipe-trailing-ws: run.sh --dump refuses it too, class [structure-attachment] agrees with leg A
+PASS: head/desc-pipe-trailing-ws: verify_rxt.py --dump refuses it too, class [structure-attachment] agrees with leg A — all three parsers agree
+PASS: sem15: a whitespace-only line is ACCEPTED (ignored) by all three
+PASS: head/directive-before-pattern: refused, and the message names what the author must act on
+PASS: head/directive-before-pattern: run.sh --dump refuses it too, class [unknown-token-in-scope] agrees with leg A
+PASS: head/directive-before-pattern: verify_rxt.py --dump refuses it too, class [unknown-token-in-scope] agrees with leg A — all three parsers agree
+PASS: head/bad-name-ident: refused, and the message names what the author must act on
+PASS: head/bad-name-ident: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/bad-name-ident: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: head/bad-encoding-ident: refused, and the message names what the author must act on
+PASS: head/bad-encoding-ident: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/bad-encoding-ident: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: head/dup-block-name: refused, and the message names what the author must act on
+PASS: head/dup-block-name: run.sh --dump refuses it too, class [schema-constraint] agrees with leg A
+PASS: head/dup-block-name: verify_rxt.py --dump refuses it too, class [schema-constraint] agrees with leg A — all three parsers agree
+PASS: head/dup-description: refused, and the message names what the author must act on
+PASS: head/dup-description: run.sh --dump refuses it too, class [schema-constraint] agrees with leg A
+PASS: head/dup-description: verify_rxt.py --dump refuses it too, class [schema-constraint] agrees with leg A — all three parsers agree
+PASS: dup-description: the accept control (ONE description line) is ACCEPTED by all three — the refusal is isolated to the duplicate
+PASS: block-kinds-accept-name: all three legs accept the fixture carrying 'name'
+PASS: block-kinds-accept-flags: all three legs accept the fixture carrying 'flags'
+PASS: block-kinds-accept-encoding: all three legs accept the fixture carrying 'encoding'
+PASS: block-kinds-accept-engine: all three legs accept the fixture carrying 'engine'
+PASS: var-bindings-accept-var: all three legs accept the fixture carrying 'var'
+PASS: var-bindings-accept-unset: all three legs accept the fixture carrying 'var-unset'
+PASS: oracle-forms-accept: all three legs accept the fixture carrying 'oracle'
+PASS: head/oracle-none-bare: refused, and the message names what the author must act on
+PASS: head/oracle-none-bare: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/oracle-none-bare: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: head/oracle-bad-engine: refused, and the message names what the author must act on
+PASS: head/oracle-bad-engine: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/oracle-bad-engine: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: head/oracle-empty-version: refused, and the message names what the author must act on
+PASS: head/oracle-empty-version: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/oracle-empty-version: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: head/var-bad-name: refused, and the message names what the author must act on
+PASS: head/var-bad-name: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/var-bad-name: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: head/perr-bad-offset: refused, and the message names what the author must act on
+PASS: head/perr-bad-offset: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/perr-bad-offset: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: head/perr-twice: refused, and the message names what the author must act on
+PASS: head/perr-twice: run.sh --dump refuses it too, class [schema-constraint] agrees with leg A
+PASS: head/perr-twice: verify_rxt.py --dump refuses it too, class [schema-constraint] agrees with leg A — all three parsers agree
+PASS: head/var-unquoted: refused, and the message names what the author must act on
+PASS: head/var-unquoted: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/var-unquoted: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: head/var-unset-extra: refused, and the message names what the author must act on
+PASS: head/var-unset-extra: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/var-unset-extra: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: head/dup-head-description: refused, and the message names what the author must act on
+PASS: dup-head-description: head_basic's single head description is still ACCEPTED
+PASS: head/nul-byte: refused, and the message names what the author must act on
+PASS: head/nul-byte: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/nul-byte: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: nul-byte: the SAME file with the NUL stripped is ACCEPTED by all three — the refusal is isolated to the byte, not the shape
+PASS: head/nul-in-comment: refused, and the message names what the author must act on
+PASS: head/nul-in-comment: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/nul-in-comment: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: nul-in-comment: the SAME file with the NUL stripped is ACCEPTED by all three
+PASS: aux: all four acceptance fixtures parse (arbitrary keys, a three-deep tree of keyword-colliding keys, a literal '|', a subtree's own extent)
+PASS: aux/literal-pipe: 'separator |' row's value is the single byte '|', and 'terminator'/'note' are its SIBLINGS (same parent_line 19), not its children
+PASS: S242 detector: two 'pattern-esc' blocks each own one case row at their OWN block_line (8, 10)
+PASS: S242 detector, three-legged: a file whose FIRST block opens with 'pattern-esc' is now accepted by leg C too (legs B and C both report blocks at lines 8, 10) — the fix makes opener_pattern_esc_pair.rxt reachable by all three legs
+PASS: K76: a file whose first block opens with 'pattern-esc' has no head — run.sh (leg B) made 0 and verify_rxt.py (leg C) 0 --list-source call(s), the independent census counts 0 head-bearing file(s); the pre-fix rule reads it head-bearing (1), so the witness discriminates
+PASS: S243 detector: one 'pattern' block owns both 'm' case lines (1 block, 2 cases)
+PASS: W23-S6 arm 1: --list-source with #section aux elided is byte-identical across an aux-body edit that moves line count, depth, keys AND block count
+PASS: W23-S6 arm 2: the compiled artifact (.c and .h) is byte-identical across the same aux-body edit
+PASS: aux/deep-tree: an aux body whose keys COLLIDE with format keywords (pattern, config, m, provenance, variant) produces NO extra block, NO extra case and NO provenance record — 1 main-table row, 1 real case (the genuine 'm' outside the ext body), 0 provenance, 0 variants
+PASS: aux/subtree-extent: the open subtree ENDS at its dedent — the block directive after it is a directive and the 'pattern' line after that opens a SECOND block (2 main-table rows)
+PASS: aux/aux_deep_tree: legs B and C accept it too (the aux body is consumed, not dispatched)
+PASS: aux/aux_literal_pipe: legs B and C accept it too (the aux body is consumed, not dispatched)
+PASS: aux/aux_subtree_extent: legs B and C accept it too (the aux body is consumed, not dispatched)
+PASS: head/aux-malformed: refused, and the message names what the author must act on
+PASS: head/aux-malformed: run.sh --dump refuses it too, class [structure-attachment] agrees with leg A
+PASS: head/aux-malformed: verify_rxt.py --dump refuses it too, class [structure-attachment] agrees with leg A — all three parsers agree
+PASS: head/prov-adaptation: refused, and the message names what the author must act on
+PASS: prov-adaptation: the ACCEPT half (fidelity verbatim, no adaptation) is accepted — the refusal is isolated to the conditional
+PASS: O-29/provenance: all THREE blocks' provenance records are present (count=3), each attributed to its own block (line 35/43/52 -> block_line 32/41/50, name p1/p2/p3, fidelity verbatim/adapted/verbatim) — the blank-line (block 1), comment-line (block 2) and end-of-file (block 3) closing sites all flush the record
+PASS: O-29/variant: all THREE blocks' variant records are present (count=3), each attributed to its own block (line 20/25/30 -> block_line 18/23/28, name p1/p2/p3, testee re2/tre/onig) — the same blank/comment/EOF closing sites, the general mechanism rather than a provenance special case
+PASS: O-29/suppressed-order: a 'tag' line AFTER provenance closes it via the dedent-pop path (always correct) — both blocks' records present, unaffected by the fix
+PASS: O-29/aux-control: all THREE blocks' aux rows (opener + one child each, 6 total) are present at lines 15/16, 19/20, 23/24, correctly attributed to blocks 14/18/22 — 'ext' bodies never shared O-29's bug (their rows are pushed per line, and RXT_CLOSE_FRAME is a no-op on a tree frame either way)
+PASS: head/under-key-dup: refused, and the message names what the author must act on
+PASS: under-key: four 'under' lines differing in ONE component each (subject, startpos, kind, convention) are all ACCEPTED — the key is the whole tuple
+PASS: derived-call: a colliding derived identifier is refused NAMING BOTH definitions and the shared identifier (exact spelling does not win)
+PASS: derived-call: '(?&cls_upto_64)' BINDS to 'name cls-upto-64' — the repair §4.5 item 4 was unusable without
+PASS: head/indent-pre-body: refused, and the message names what the author must act on
+PASS: head/indent-pre-body: run.sh --dump refuses it too, class [structure-attachment] agrees with leg A
+PASS: head/indent-pre-body: verify_rxt.py --dump refuses it too, class [structure-attachment] agrees with leg A — all three parsers agree
+PASS: head/indent-under-m: refused, and the message names what the author must act on
+PASS: head/indent-under-m: run.sh --dump refuses it too, class [structure-attachment] agrees with leg A
+PASS: head/indent-under-m: verify_rxt.py --dump refuses it too, class [structure-attachment] agrees with leg A — all three parsers agree
+PASS: sem21: 'target ... with a, b  ' dumps column 13 as 'a, b' — trailing whitespace trimmed, internal spacing kept AS WRITTEN
+PASS: sem23: --list-source refuses a directory (pcrec: [value-shape] /var/tmp/pcrec-claude/scratch/r67loop1/base/tests/rxtsource/fixtures:0: not a regular file (a directory or special file cannot be a .rxt source))
+PASS: sem17: verify_rxt.py --dump no longer crashes on an invalid-UTF-8 byte
+PASS: sem10: a blank line ends the config body — 'config dev' has only 'flags i', and the description after the blank is a separate FILE-level row
+PASS: sem10: the seam — run.sh made exactly one --list-source call and ran the one pattern block, 1 pass / 0 fail
+PASS: sem10: verify_rxt.py still refuses the head-bearing file by name (unaffected by this fix)
+PASS: W1.2: 3 targets -> 3 .c + 3 .h named for their PREFIXES, all three stamping the one rx_info.name "level_filter"
+PASS: W1.2: each artifact's entry points carry its OWN target prefix
+PASS: W1.2: `features` UNIONS the target's configs with the block's own line — all three artifacts stamp "classes,named-groups"
+PASS: W1.2: -o <file> with 3 targets is refused, naming every target AND both ways forward (--target, an existing DIRECTORY)
+PASS: W1.2: --target builds exactly the named target, one .c/.h pair, prefix log_strict, name level_filter
+PASS: W1.2: an unknown --target is refused and LISTS the targets the file does declare
+PASS: W1.2 (H11): run.sh built all 3 targets (3 --target calls) and they answered the block's 3 cases identically to its own compile
+PASS: W1.2 (nodef): refused, naming level_filter no definition searched
+PASS: W1.2 (libmiss): refused, naming extra_defs.rxt no readable file searched
+PASS: W1.2 (libstore): refused, naming <common> NOT IN THIS BUILD LIB
+PASS: W1.2 (cfgesc): refused, naming compile options only prefix
+PASS: K246 a library's lib line: refused, naming /var/tmp/pcrec-claude/pcrec-rxtsource.tZuGQw/w12/libpaths/hole.rxt:2:  nowhere.rxt no readable file searched
+PASS: K246 a library's library's lib line: refused, naming /var/tmp/pcrec-claude/pcrec-rxtsource.tZuGQw/w12/libpaths/hole.rxt:2:  nowhere.rxt no readable file searched
+PASS: K246 a library's store line: refused, naming /var/tmp/pcrec-claude/pcrec-rxtsource.tZuGQw/w12/libpaths/store.rxt:1:  <store> NOT IN THIS BUILD
+PASS: K247 control: one lib line builds a matcher
+PASS: K247 (a dot in the path): one library, the same matcher
+PASS: K247 (a detour): one library, the same matcher
+PASS: K247 (the absolute path): one library, the same matcher
+PASS: K247 (a symbolic link beside it): one library, the same matcher
+PASS: K247 (a symbolic link in another directory): one library, the same matcher
+PASS: K247 (a library that names itself by a detour): one library, the same matcher
+PASS: K247 (a library that names itself by a detour): read once, three lib lines in all
+PASS: K247 (a link in another directory): its own lib line resolves beside the link
+PASS: K247 a wrong pin on the second spelling: refused, naming lib "./dd.rxt" sha256 pin mismatch
+PASS: K255 a chain of sixty lib lines through '..' is read to its end
+PASS: K255 a chain of sixty include lines through '..' is read to its end
+FAIL: K255 a missing file at the end of a long chain: the refusal does not name: '[value-shape] /var/tmp'
+  message: pcrec: [value-shape] /private/var/tmp/pcrec-claude/pcrec-rxtsour...qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq/x.rxt:1: 'lib "../gone/missing.rxt"' names no readable file; searched the source's own directory (no --lib-path)
+PASS: K255 a library reached by a link is read once
+PASS: K255 control: the library's own include line is pinned right
+PASS: K255 a linked library's include line is the file beside the link: refused, naming other/inc.rxt:1:  sha256 pin mismatch
+PASS: K255 control: gone.rxt itself is read
+PASS: K255 control: two.rxt itself is read
+PASS: K255 a linked library's missing include: refused, naming include "only.rxt" names no readable file
+PASS: K255 a linked library's include lines that name one file: refused, naming include "part.rxt" names the same file as line 1's
+PASS: K255 the right pin on a link to a library already read
+PASS: a long lib value with no file: refused, naming none.rxt" names no readable file ...
+PASS: a long lib value with no file: whole characters, in the message's size
+PASS: a long include value with no file: refused, naming none.rxt" names no readable file ...
+PASS: a long include value with no file: whole characters, in the message's size
+PASS: a wrong pin on a long lib value: refused, naming dd.rxt" sha256 pin mismatch, the file hashes to 83ebbeacfb41a31ffa242f0898b1be41141a21adabdd3dae0586b7d3259c91b2 ...
+PASS: a wrong pin on a long lib value: whole characters, in the message's size
+PASS: a long lib value whose file does not parse: refused, naming e_v4.rxt:1:  does not parse 'bogus' ...
+PASS: a long lib value whose file does not parse: whole characters, in the message's size
+PASS: one name in two libraries of long paths: refused, naming u2.rxt:1: 'twice' dup:  u1.rxt:1 ...
+PASS: one name in two libraries of long paths: whole characters, in the message's size
+PASS: a library of a long path that cannot be read: refused, naming e_v6.rxt:1:  loop.rxt: cannot be read:  ...
+PASS: a library of a long path that cannot be read: whole characters, in the message's size
+PASS: W1.2: no resolution refusal is cut at an ordinary size, and one that quotes 240 bytes is seen as cut
+PASS: W1.2: --list-source still accepts a file whose 'lib' path does not resolve (AS WRITTEN never touches the filesystem)
+PASS: W1.2: --lib-path resolves the very reference that fails without it — the flag's one consumer today
+PASS: W1.2: a definitions-only file builds NOTHING at exit 0, and says so on stderr (distinct from a refusal)
+PASS: W1.2: no target + exactly ONE UNNAMED block builds the implicit `target rx` (format_design §6.4), naming itself "rx"
+PASS: W1.2 (RULEFIX): CLI silent -> the file's `engine vm` row applies, no diagnostic
+PASS: W1.2 (RULEFIX): explicit CLI --engine=dfa WINS over the file's `engine vm`, with a diagnostic naming both
+PASS: W1.2 (RULEFIX): CLI --engine=vm agreeing with the file's `engine vm` builds silently (no conflict to report)
+PASS: K86 D3 (typed spelling): explicit CLI --engine=dfa wins over the config's engine vm, reported
+PASS: K86 D3 (typed spelling): CLI silent -> the config's engine vm applies, silently
+PASS: K86 D3 (raw spelling): explicit CLI --engine=dfa wins over the config's engine vm, reported
+PASS: K86 D3 (raw spelling): CLI silent -> the config's engine vm applies, silently
+PASS: K86 D3: explicit CLI --engine=vm wins over a config's raw --engine=dfa, reported
+PASS: K86 E3: a CLI --tune losing to the file's tune is labelled CLI
+PASS: K86 E3: a config's raw --tune losing to its typed tune is labelled the `pcrec` line, not CLI
+PASS: W1.3 names: a dash or dot in a definition name maps to underscore in the derived prefix (cls_upto_64.c ctx_lazy.c )
+PASS: W1.3 names: each artifact keeps its ORIGINAL name (cls-upto-64 ctx.lazy ) while its symbols carry the mapped prefix
+PASS: W1.3 collision: two names mapping to one prefix are refused, naming both definitions and the prefix
+PASS: target with no prefix: the two refusals of its definition name print 'target =' and no other line's prefix
+PASS: W1.3 delivery: the definition exported group reaches groups[] as d.kept with ref piece
+PASS: W1.3: nentries (1) > nnames (0) -- the injected row is counted by one and not the other
+PASS: W1.3 erasure: ngroups=0, RX_NCAPS=5 -- the unnamed, unreferenced group spent NO number
+PASS: W1.3 refusal: whole-pattern recursion inside a bound definition (Q-W2), naming the definition and its file:line
+PASS: W1.3 refusal: a by-name call the closure cannot satisfy re-raises the parser own sentence, unchanged
+PASS: W1.3 refusal: one definition name declared in two files of the closure, naming both
+PASS: W1.3 refusal: an export naming a group the definition does not declare, naming both
+PASS: W1.3 refusal: a delivering call on a definition that exports nothing (the DEFAULT), naming both
+PASS: W1.3 refusal: a flat import landing on a group the caller already has
+PASS: W1.3 refusal: two flat imports exporting one name — neither is the caller's own
+PASS: W1.3 refusal: two delivering calls sharing a site name (the qualified side of one rule)
+PASS: W1.3 forms: a PLAIN call delivers nothing emits rows []
+PASS: W1.3 forms: (?&s=name) delivers site-qualified rows emits rows [s.kept s.other ]
+PASS: W1.3 forms: (?&=name) uses the definition's own name as the site emits rows [piece.kept piece.other ]
+PASS: W1.3 forms: (?&*=name) delivers FLAT into the caller's scope emits rows [kept other ]
+PASS: W1.3 forms: a site-qualified row carries ref="piece" and is NOT counted by nnames
+PASS: W1.3 forms: a FLAT row keeps ref="piece" (provenance) AND is counted by nnames (the caller's scope)
+PASS: W1.3 erasure: a plain caller of a definition that exports two groups pays for NONE of them (RX_NCAPS 2)
+PASS: W1.3 Q-W4: a definition stating the encoding the artifact IS built for composes silently
+PASS: W1.3 Q-W4: a definition whose encoding differs is REFUSED, naming the definition and both encodings
+PASS: W1.3 dogfood: the altwide fixture carries 33 targets and 33 blocks
+PASS: W1.3 dogfood: --list-source reads all 66 rows and the 33 derived prefixes are distinct
+PASS: W1.3 dogfood: a bench pattern builds through --source --target, keeping its id w-8 as rx_info.name
+SKIP: W1.3 dogfood byte-for-byte arm: /home/duxevents/pcrec-bench/bench/altwide/patterns not present (pcrec-bench is a sibling repo, not a dependency)
+PASS: w23s1/prose-hash: accepted, and the description row's column 0 is exactly the expected value
+PASS: w23s1/prose-ragged: accepted, and the description row's column 0 is exactly the expected value
+PASS: w23s1/prose-para: accepted, and the description row's column 0 is exactly the expected value
+PASS: head/prose-dedent-K57: refused, and the message names what the author must act on
+PASS: head/prose-dedent-body: refused, and the message names what the author must act on
+PASS: head/prose-dedent-body: run.sh --dump refuses it too, class [value-shape] agrees with leg A
+PASS: head/prose-dedent-body: verify_rxt.py --dump refuses it too, class [value-shape] agrees with leg A — all three parsers agree
+PASS: w23s1/ws-positions: whitespace-only lines at four positions parse IDENTICALLY to their own deletion
+PASS: head/tab-indent: refused, and the message names what the author must act on
+PASS: head/mixed-indent: refused, and the message names what the author must act on
+PASS: w23s1/comment-ends-config: refused at line 14 — the line BELOW the comment, not the comment
+PASS: w23s1/comment-ends-region: refused at line 12 — the line BELOW the comment, not the comment
+PASS: W23-S3 denominator: --list-schema printed all 79 rows the compiled table holds
+PASS: W23-S3 contract: --list-schema's #section schema satisfies HEADER TRUTHFULNESS
+PASS: W23-S3 contract: --list-schema's #section surface satisfies HEADER TRUTHFULNESS
+PASS: W23-S3 arm 1: every row the dump calls an opener (2) starts a new block when a second one appears
+PASS: W23-S3 arm 2: a kind the dump does NOT call an opener starts no block (arm 1's control)
+PASS: W23-S3 arm 3a: 'pattern |' is a pattern, not a prose region — the trigger reads the KIND
+PASS: W23-S3 arm 3b: a row the dump reports as the prose PAIR does open a region
+PASS: W23-S3 arm 4: the NOT-IN-THIS-BUILD tier is EMPTY at this pin (no schema row sits between wave 23 and the reserved sentinel 999) — an honest zero, with the extractor independently shown live on 12 rows. format_design §1.3 states this emptiness in advance; arm 4b carries the reserved tier, which is not empty
+PASS: W23-S3 arm 4b: all 1 reserved-sentinel file-scope rows refuse BY NAME as RESERVED
+PASS: W23-S3 arm 5: all 19 block rows behave as the dump's cardinality column says, in BOTH directions
+PASS: W23-S3 arm 5c: 'budget' accumulates over its field set — two FIELDS in one block are legal
+PASS: W23-S3 arm 6a: an indented line under a children:none row is refused
+PASS: W23-S3 arm 6b: an indented line under a row naming a scope is accepted (arm 6a's control)
+PASS: W23-S7/basic: leg A's own include row count on the entry is 1
+PASS: W23-S7/basic: leg B reports entry files: 1, fragments spliced: 1
+PASS: W23-S7/basic: cases passed == 1 (the entry's own) + 1 (fragments') == 2
+PASS: W23-S7/nested: leg A's own include row count on the entry is 1
+PASS: W23-S7/nested: leg B reports entry files: 1, fragments spliced: 2
+PASS: W23-S7/nested: cases passed == 1 (the entry's own) + 2 (fragments') == 3
+PASS: head/include-duplicate: refused, and the message names what the author must act on
+PASS: W23-S7/resolution: a fragment reached by TWO different includers (directly, and through a sibling) is a [resolution]-class failure
+PASS: W23-S7 corpus control: entry files: 401 (== CENSUS_FILES - CENSUS_FRAGMENTS), fragments spliced: 4
+PASS: W23-S5: all 7 all-readers row(s) (name, description, flags, encoding, engine, var, var-unset) have at least one receipt in $RECEIPTS
+PASS: mc/ill-formed-utf8: run.sh's C find-all loop and verify_rxt.py's python transcription agree on all eight cells — 2 matches across a lead-free continuation run (SW7's skip rule), 1 on three bare continuation bytes ([K73]'s offset-0 start), and the six [K75] cells where a NON-EMPTY match ends before a stray continuation byte (a/./a| over a\x80a et al.)
+PASS: R-A: pattern-esc dump-value seam — leg A decodes ('a\nb'), legs B and C agree AS-WRITTEN ('"a\\nb"'); the A-vs-(B==C) exclusion holds with a real population
+PASS: withdrawal-absence, data arm: 0 withdrawn-token hits over the corpus and fixtures, aux subtrees excluded structurally
+PASS: withdrawal-absence, self-check: a top-level 'testee' line is caught (1 hit); the SAME word nested under a real 'ext' opener is not (0 hits) — the narrowing is structural attachment, not a keyword list
+PASS: withdrawal-absence, parser arm: 0 of the four readers' keyword tables name a withdrawn/reserved token as an active production
+PASS: findings/B0: two bundles dump as two 'analysis' rows (name, include as written): weblog=<log> plain= 
+PASS: findings/B0: both kind blocks' provenance records reach #section provenance, attributed to their bundle (three nesting levels under the file)
+PASS: findings/B0/name-upper: refused [value-shape], naming 'LOWERCASE'
+PASS: findings/B0/name-dot: refused [value-shape], naming 'lowercase letter'
+PASS: findings/B0/name-dup: refused [schema-constraint], naming 'duplicate 'analysis''
+PASS: findings/B0/include-path: refused [value-shape], naming 'search spelling <name>'
+PASS: findings/B0/include-upper: refused [value-shape], naming 'LOWERCASE'
+PASS: findings/B0/include-two: refused [schema-constraint], naming 'one 'include''
+PASS: findings/B0/freq-two: refused [schema-constraint], naming 'one 'freq''
+PASS: findings/B0/freq-at-file: refused [unknown-token-in-scope], naming ''freq' is not a file-level'
+PASS: findings/B0/unknown-in-bundle: refused [unknown-token-in-scope], naming ''bigram''
+PASS: findings/B0/encoding-none: refused [schema-constraint], naming ''encoding' line'
+PASS: findings/B0/encoding-closed: refused [schema-constraint], naming ''ebcdic' is not in the closed set'
+PASS: findings/B0/encoding-two: refused [schema-constraint], naming 'one 'encoding''
+PASS: findings/B0/question-two: refused [schema-constraint], naming 'one 'question''
+PASS: findings/B0/serves-none: refused [schema-constraint], naming ''serves' line'
+PASS: findings/B0/serves-shape: refused [value-shape], naming '<query> when'
+PASS: findings/B0/serves-query: refused [value-shape], naming 'query 'speed''
+PASS: findings/B0/serves-deriv: refused [value-shape], naming 'derivation 'magic''
+PASS: findings/B0/serves-kind: refused [value-shape], naming ''bigram' derivation'
+PASS: findings/B0/serves-answers: refused [value-shape], naming 'answers 'byte-rate''
+PASS: findings/B0/serves-enc: refused [value-shape], naming ''latin1', which is not a compile encoding'
+PASS: findings/B0/serves-query-twice: refused [schema-constraint], naming 'duplicate 'serves''
+PASS: findings/B0/serves-collision: refused [schema-constraint], naming 'is already served by line'
+PASS: findings/B0/serves-collision-2: refused [schema-constraint], naming 'is already served by line'
+PASS: findings/B0/cp-key-lower: refused [value-shape], naming ''U+00e9' is not a code point'
+PASS: findings/B0/cp-key-short: refused [value-shape], naming ''U+E9' is not a code point'
+PASS: findings/B0/cp-key-lead0: refused [value-shape], naming ''U+0E9E9' is not a code point'
+PASS: findings/B0/cp-key-byte: refused [value-shape], naming ''e9' is not a code point'
+PASS: findings/B0/cp-key-over: refused [value-shape], naming ''U+110000' is not a code point'
+PASS: findings/B0/cp-key-surr: refused [value-shape], naming 'is a surrogate'
+PASS: findings/B0/cp-descending: refused [schema-constraint], naming 'strictly ascending'
+PASS: findings/B0/cp-deriv-kind: refused [value-shape], naming ''freq' derivation'
+PASS: findings/B0/freq-deriv-kind: refused [value-shape], naming ''cpfreq' derivation'
+PASS: findings/B0/cp-two: refused [schema-constraint], naming 'one 'cpfreq''
+PASS: findings/B0/cp-derived-over: refused [value-shape], naming 'derives a byte count over PCREC_MAX_FIND_COUNT'
+PASS: findings/B0/row-key-case: refused [value-shape], naming ''0A' is not a byte'
+PASS: findings/B0/row-key-arity: refused [value-shape], naming 'wants 1 byte key'
+PASS: findings/B0/row-descending: refused [schema-constraint], naming 'strictly ascending'
+PASS: findings/B0/row-dup-key: refused [schema-constraint], naming 'strictly ascending'
+PASS: findings/B0/row-zero: refused [value-shape], naming 'written by omitting'
+PASS: findings/B0/row-count: refused [value-shape], naming 'not a decimal'
+PASS: findings/B0/prov-exemplar: refused [schema-constraint], naming ''bytes' when parent == data and source != authored'
+PASS: findings/B0/prov-block-url: refused [schema-constraint], naming ''url' when parent == block and source != authored'
+PASS: findings/B0/config-upper: refused [value-shape], naming 'LOWERCASE'
+PASS: findings/B0/config-two: refused [schema-constraint], naming 'one 'analysis''
+PASS: findings/B0/config-pcrec: refused [schema-constraint], naming 'may not carry '--analysis''
+PASS: findings/B0/config-pcrec-eq: refused [schema-constraint], naming 'may not carry '--analysis''
+PASS: findings/B0: 46 refusal cases driven (population floor 46: B0's 34 + B5's 12)
+PASS: findings/B5 control: cpfreq keys U+0000..U+10FFFF at every width (surrogate edges included) and a freq/cpfreq byte/utf8 split accept
+PASS: findings/B0 controls: an exemplar with bytes/sha256 and no url, and a pcrec line whose word is not --analysis, both accept
+PASS: findings/B0/fragment: an analysis bundle two include links down is refused at the entry, naming the fragment's own line
+PASS: findings/B0/fragment-head: any file-level line but include in a fragment (here description) is refused at the entry, naming the fragment's line
+PASS: findings/B0/fragment control: a fragment broken for another reason does not fail the entry's parse (still leg B's [resolution])
+PASS: K257: no script but the shared reader lists the corpus itself
+
+== Summary ==
+checks passed: 341
+checks recorded: 0
+checks failed: 4
+make: *** [test-rxtsource] Error 1
+RC 2

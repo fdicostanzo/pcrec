@@ -55,8 +55,8 @@ mechanisms rule, never a second copy):
       (`*P` at d = 0) under `__builtin_expect(.., 1)`, `C = (size_t)(P - S)`,
       `if WT(S, N, C) { F = 1; break; }`. THE BAND CLAUSE reds a WL at a
       table walk, at five or more compares, or at d < 0; THE BIT-TEST CLAUSE
-      is the literal itself: a candidate (3 or more compares, the compared
-      constants within 63 of each other, §2.5) must be spelled as the bit
+      is the literal itself: a candidate (3 or more compares, the members or the non-members
+      within 64, §2.5) must be spelled as the bit
       test whose MASK/LO/SPAN this check recomputes from the walk's compares
       (members, or the non-members negated where the members span more than
       64 values), and a non-candidate as the compare chain.
@@ -393,6 +393,14 @@ WL_BLOCK = re.compile(
     rb"#define \3_MF\4_WL\(\5s, \5n, \5c, \5f\) ([^\n#]*)\n"
     rb"#endif\n", re.M)
 WL_ANY = re.compile(rb"_MF\d+_W[LT]\b")
+# RAISE as the statement writes it directly before the loop macro's use (the
+# kit's wf_raise: `if (C < k) C = k; `, or `if (C < FL + k) C = FL + k; `
+# under an expression floor). Read from the USE's text, never from the kit's
+# plan: where it stands C may exceed N at the use (N < k), so the gcc arm's
+# start must be the clamped `S + (C < N ? C : N)` (R-12, r426 LOOP-1), and
+# where it does not, the plain `S + C` (C <= N: the start LO does hold it).
+WL_RAISED = re.compile(rb"if \(((\w+)_mf(\d+)_)c < (?:\1fl \+ )?\d+\) \1c = (?:\1fl \+ )?\d+; "
+                       rb"((\w+)_MF\3_WL)\(\1s, \1n, \1c, \1f\) ")
 # the walk macro's body as B-walk writes it, and the `#else` arm's bound
 WV_WALK = re.compile(rb"^while \((\w+_mf\d+_)c( \+ (\d+))? < \1n && !\((.*)\)\) \1c\+\+; $")
 WL_ELSE = re.compile(rb"^for \(;;\) \{ (\w+_MF\d+_WV)\((\w+_mf\d+_)s, \2n, \2c\) "
@@ -414,9 +422,10 @@ def wl_members(test, byte):
     return n, ks, [x for x in range(256) if f(x)]
 
 
-def wl_gcc_arm(wv_body, w):
-    """The gcc arm's literal (bytes) for a walk macro body `wv_body` and the
-    `#else` arm's bound offset w, or (None, why)."""
+def wl_gcc_arm(wv_body, w, raised=False):
+    """The gcc arm's literal (bytes) for a walk macro body `wv_body`, the
+    `#else` arm's bound offset w, and whether RAISE stands before the use
+    (`raised`: the start is clamped into [S, S + N]), or (None, why)."""
     m = WV_WALK.match(wv_body)
     if not m:
         return None, "the walk macro's body is not B-walk's (a table walk takes no loop macro)"
@@ -439,7 +448,8 @@ def wl_gcc_arm(wv_body, w):
                 break
     lim = f"{H}s + {H}n" if not w else f"{H}s + ({H}n > {w} ? {H}n - {w} : 0)"
     wt = f"{H[:H.rindex('_mf')].upper()}_MF{H[H.rindex('_mf') + 3:-1]}_WT"
-    return (f"{{ const unsigned char *{H}p = {H}s + {H}c, *{H}l = {lim}; for (; {H}p < {H}l; {H}p++) "
+    start = f"{H}s + ({H}c < {H}n ? {H}c : {H}n)" if raised else f"{H}s + {H}c"
+    return (f"{{ const unsigned char *{H}p = {start}, *{H}l = {lim}; for (; {H}p < {H}l; {H}p++) "
             f"{{ if (__builtin_expect(!({stop}), 1)) continue; {H}c = (size_t)({H}p - {H}s); "
             f"if {wt}({H}s, {H}n, {H}c) {{ {H}f = 1; break; }} }} }} ").encode(), None
 
@@ -450,6 +460,7 @@ def wl_shape(deny, dflt, level=None):
     probs, arms = [], {}
     bm = [m for m in WL_BLOCK.finditer(dflt) if m.group(3) == m.group(6).upper()]
     defs = [m.group(2).decode().replace("_WV", "_WL") for m in bm]
+    raised = {m.group(4) for m in WL_RAISED.finditer(dflt) if m.group(5) == m.group(2).upper()}
     for m in bm:
         name = m.group(2)[:-2] + b"WL"
         wt = m.group(2)[:-2] + b"WT"
@@ -459,7 +470,7 @@ def wl_shape(deny, dflt, level=None):
             continue
         arms[name] = m.group(10).replace(b"if " + wt + b"(" + m.group(5) + b"s, " + m.group(5) + b"n, "
                                          + m.group(5) + b"c) {", b"if " + m.group(8) + b" {", 1)
-        want, why = wl_gcc_arm(m.group(7), int(e.group(4) or 0))
+        want, why = wl_gcc_arm(m.group(7), int(e.group(4) or 0), name in raised)
         if want is None:
             probs.append(f"{name.decode()}: {why}")
         elif m.group(9) != want:
@@ -589,6 +600,9 @@ WITNESSES = {"walk-vector": [
     # R-9 (RECHECK-1): constants within 64 values, members and non-members not: the chain, never a wrapped mask
     ("[\\xbe\\xc3\\xc8-\\xff]", ["--no-captures"], "!((*rx_mf1_p == 190 || *rx_mf1_p == 195 || *rx_mf1_p >= 200))",
      "a mixed set: the chain (tests/memfn/walkloop_mixed.rxt pins its answers)"),
+    # R-12 (r426 LOOP-1): a RAISE site (a leading \b, a core offset < 0): the start clamped into [S, S + N]
+    ("\\b[\\xc7-\\xff][A-Z]", ["--features", "all"], "rx_mf1_s + (rx_mf1_c < rx_mf1_n ? rx_mf1_c : rx_mf1_n)",
+     "a RAISE site: the clamped start (g0008; walkloop_raise.rxt pins N = 0..|clo|)"),
 ]}
 
 # skip-floor's NULLS (pattern, what): windows of three positions and more keep the hop, the deny's text.

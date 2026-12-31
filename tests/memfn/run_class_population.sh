@@ -12,6 +12,7 @@ if [ ! -x "$PCREC" ]; then
     echo "FAIL: $PCREC is absent: run make first"; echo "checks passed: 0"; echo "checks failed: 1"; exit 1
 fi
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"   # [K37] every compiler call bounded
+. "$ROOT_DIR/scripts/tmpdir.sh"          # TMPDIR -> the pcrec temp root even when not run under make (K287's class)
 # Then THE D252 CHECK (R-67 U1, walk_loop.md rev 2 §10a; S5999's net): no kit
 # table, option, probe or environment read names a compiler, emitted compiler
 # conditions stand only in their listed form writers, sizes read the whole

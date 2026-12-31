@@ -1,0 +1,33 @@
+bash tests/lib/run_gen_timeout_tests.sh
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+PASS: D45 wall BACKSTOP: 60s plain / 180s sanitizer (CPU-primary since 2026-08-16 — see gen_timeout.sh header), axis read from ANY of the four flag variables
+PASS: D45 CPU budget (the PRIMARY bound): 10s plain / 200s sanitizer (D45 fourth addendum), GENCPU/GENCPU_SAN overrides — load-resilient (CPU inflation under contention tops out ~2x, measured; wall stretches unboundedly)
+PASS: D45 budgets: GENTIMEOUT / GENTIMEOUT_SAN override, per the ruling's slow-box escape
+PASS: R23 V1: pcrec's OWN invocation budget is axis-aware too (20s plain, 60s sanitizer, PCRECTIMEOUT/PCRECTIMEOUT_SAN overrides) — not the hardcoded 60 it used to carry
+PASS: R23 V1: no hand-rolled numeric timeout remains on pcrec's own invocation in the harness
+PASS: gen_run: the harness's per-cell matcher run reads the shared run budget, not a hand-rolled number
+PASS: gen_run budgets: matcher EXECUTION is axis-aware too (10s plain, 60s sanitizer, GENRUNTIMEOUT/GENRUNTIMEOUT_SAN overrides)
+PASS: gen-timeout: an over-CPU-budget compile FAILS with a diagnostic naming the case, the CPU clock, and the override (never a hang)
+PASS: gen-timeout: the wall backstop is wired through a real compile and its diagnostic says BACKSTOP (stuck), not work
+PASS: gen-run: an over-CPU-budget matcher EXECUTION is killed with 123 and verdict=cpukill — load-independent, a real artifact
+PASS: gen-run: an over-wall-budget matcher EXECUTION is killed with 124 and a log line naming the case (never a hang) — a real artifact, budget-bound so the control terminates even if the wrapper breaks
+PASS: gen-run: an ordinary run passes through untouched (stdout intact, exit 0, inside the budget)
+PASS: gen-timeout: an ordinary compile error passes the compiler's own status and output through, NOT a timeout
+PASS: gen-timeout: an ordinary generated artifact compiles inside the budget with the wrapper in place
+PASS: D45 coverage: all 8 shell suites that compile generated C source the shared helper
+PASS: gen_run coverage: the wired suites route matcher EXECUTION through the shared run budget
+PASS: D45 coverage: both python suites read the budget from tests/lib/gen_timeout.sh (one rule, not one per language)
+PASS: D45: no compile of GENERATED code still carries a hand-rolled timeout (tests/bench excluded: its budgets ARE its measurement)
+PASS: gen_cell: a looping cell prints TIMED OUT (rc 124), where the old shape read it as the empty answer; a normal cell is untouched
+PASS: execution census: every compiled generated matcher/driver in tests/ and scripts/ runs under a bound (allowlist rows: 13, each with a reason)
+PASS: execution census drill: a planted bare run is caught, the gen_cell form is clean
+PASS: execution census drill: every claimed command position (if elif while until { backtick time exec env/VAR= ! && $() is caught
+PASS: temp-root census: every mktemp / python tempfile site in tests/ and scripts/ is rooted under scripts/tmpdir.sh (scanned 3385 files, 496 sites; allowlist rows: 0)
+PASS: temp-root census drill: every claimed bare form (mktemp at each command position, TMPDIR-built -p / template roots, rooting after the site, wrong-depth rooting, scripts/ + .test + shebang scope, python tempfile calls incl. every dir= spelling that mentions None / TMPDIR / gettempdir, aliases; nested TMPDIR-expansion defaults; attached -pVALUE) is caught; rooted/-p/dir=/allowlist forms pass; empty, under-floor and stale censuses fail
+PASS: pcrec_tmproot: a caller TMPDIR under the root is kept; unset / outside / escaping ones become the root
+PASS: in-place-sed census: no suffix-less in-place sed in tests/ scripts/ memfn/tests/
+PASS: in-place-sed census drill: every suffix-less spelling is caught; attached-suffix, no -i and comment lines pass
+== Summary ==
+checks passed: 27
+checks failed: 0
+RC 0

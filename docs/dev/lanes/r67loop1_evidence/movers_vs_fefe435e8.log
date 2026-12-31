@@ -1,0 +1,6 @@
+rows 796; default movers 3; deny movers 0
+RAISE sites with WL (tip): 3; clamp present: 3
+movers that are not RAISE sites, or RAISE sites that did not move, or deny movers: 0 []
+MOVER fresh3 g0008 raise=True
+MOVER fresh3 g0026 raise=True
+MOVER fresh3 g0040 raise=True

@@ -1,0 +1,31 @@
+== harness CC=gcc-ubsan (-fsanitize=undefined,pointer-overflow -fno-sanitize-recover=all)
+
+== Summary ==
+cases passed: 71
+cases failed: 0
+pattern-compile failures (distinct): 0
+group cases pending-vm: 0
+under expectations skipped: 0
+oracle declarations skipped: 0
+entry files: 2
+fragments spliced: 0
+RC 0
+== harness CC=clang-ubsan (-fsanitize=undefined,pointer-overflow -fno-sanitize-recover=all)
+
+== Summary ==
+cases passed: 71
+cases failed: 0
+pattern-compile failures (distinct): 0
+group cases pending-vm: 0
+under expectations skipped: 0
+oracle declarations skipped: 0
+entry files: 2
+fragments spliced: 0
+RC 0
+== walkloop_raise_check, 5 arms x 6 modes, gcc=gcc-ubsan clang=clang-ubsan
+g0008 \b[\xc7-\xff][A-Z]: subjects 173 (lengths 0..3 over b'aA_\xc7\xff', and the spec's), matches 12, arms 5 x modes 6 equal: True
+g0026 \b(?:[\xc5-\xff]{3})\b: subjects 170 (lengths 0..3 over b'aA_\xc5b', and the spec's), matches 3, arms 5 x modes 6 equal: True
+g0040 \b(?:[\x10-\x15]{3})\b: subjects 170 (lengths 0..3 over b'aA_\x10\x15', and the spec's), matches 3, arms 5 x modes 6 equal: True
+walkloop raise: PASS rows=3 failed=0
+RC 0
+DONE

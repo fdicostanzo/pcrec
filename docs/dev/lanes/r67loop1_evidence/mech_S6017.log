@@ -1,0 +1,19 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+[ORACLE-LINK] libpcre2 resolved: 10.48 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== pcrec sabotage detection matrix (MECH-1) ==
+tree SHA measured: e80d2e21fabb3267ca5a891db5874c7ebfce001d
+scratch root: /var/tmp/pcrec-claude/pcrec-mech-sabotage.aUaypw
+
+reach reference: clean tree built at e80d2e21fabb3267ca5a891db5874c7ebfce001d (/var/tmp/pcrec-claude/pcrec-mech-sabotage.aUaypw/_clean/tree)
+
+-- running S6017_walk_loop_raise_start_past_the_end.sh --
+S6017-walk-loop-raise-start-past-the-end	memfn/src/window_find.c	the one loop's start at a raised search is formed as S + C, past one past the end of a subject shorter than the raise	simdfloor	reach:ok(1/1),simdfloor:12fail/44669pass	DETECTED
+
+== detection matrix ==
+id                                        file                     edit                                                                                                                   suites run  results                                   verdict
+S6017-walk-loop-raise-start-past-the-end  memfn/src/window_find.c  the one loop's start at a raised search is formed as S + C, past one past the end of a subject shorter than the raise  simdfloor   reach:ok(1/1),simdfloor:12fail/44669pass  DETECTED
+clean-tree run: arm-simdfloor 1442 s
+
+
+== mech run COMPLETE: 1 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0, oracle-skipped: 0, git-skipped: 0, retired-skipped: 0, other-family-skipped: 0) at e80d2e21fabb3267ca5a891db5874c7ebfce001d ==
+RC 0

@@ -1,0 +1,10 @@
+g0008 \b[\xc7-\xff][A-Z]: subjects 173 (lengths 0..3 over b'aA_\xc7\xff', and the spec's), matches 12, arms 5 x modes 6 equal: True
+g0026 \b(?:[\xc5-\xff]{3})\b: subjects 170 (lengths 0..3 over b'aA_\xc5b', and the spec's), matches 3, arms 5 x modes 6 equal: True
+g0040 \b(?:[\x10-\x15]{3})\b: subjects 170 (lengths 0..3 over b'aA_\x10\x15', and the spec's), matches 3, arms 5 x modes 6 equal: True
+FAIL: g0008: SHAPE RX_MF1_WL: the gcc arm is not the design's literal: b'{ const unsigned char *rx_mf1_p = rx_mf1_s + rx_mf1_c, *rx_mf1_l = rx_mf1_s + (rx_mf1_n > 1 ? rx_mf1_n - 1 : 0); for (; rx_mf1_p < rx_mf1_l; rx_mf1_p++) { if (_' vs b'{ const unsigned char *rx_mf1_p = rx_mf1_s + (rx_mf1_c < rx_mf1_n ? rx_mf1_c : rx_mf1_n), *rx_mf1_l = rx_mf1_s + (rx_mf1_n > 1 ? rx_mf1_n - 1 : 0); for (; rx_mf'
+FAIL: g0008: SHAPE the gcc arm's start is not the clamped one
+FAIL: g0026: SHAPE RX_MF1_WL: the gcc arm is not the design's literal: b'{ const unsigned char *rx_mf1_p = rx_mf1_s + rx_mf1_c, *rx_mf1_l = rx_mf1_s + (rx_mf1_n > 3 ? rx_mf1_n - 3 : 0); for (; rx_mf1_p < rx_mf1_l; rx_mf1_p++) { if (_' vs b'{ const unsigned char *rx_mf1_p = rx_mf1_s + (rx_mf1_c < rx_mf1_n ? rx_mf1_c : rx_mf1_n), *rx_mf1_l = rx_mf1_s + (rx_mf1_n > 3 ? rx_mf1_n - 3 : 0); for (; rx_mf'
+FAIL: g0026: SHAPE the gcc arm's start is not the clamped one
+FAIL: g0040: SHAPE RX_MF1_WL: the gcc arm is not the design's literal: b'{ const unsigned char *rx_mf1_p = rx_mf1_s + rx_mf1_c, *rx_mf1_l = rx_mf1_s + (rx_mf1_n > 3 ? rx_mf1_n - 3 : 0); for (; rx_mf1_p < rx_mf1_l; rx_mf1_p++) { if (_' vs b'{ const unsigned char *rx_mf1_p = rx_mf1_s + (rx_mf1_c < rx_mf1_n ? rx_mf1_c : rx_mf1_n), *rx_mf1_l = rx_mf1_s + (rx_mf1_n > 3 ? rx_mf1_n - 3 : 0); for (; rx_mf'
+FAIL: g0040: SHAPE the gcc arm's start is not the clamped one
+walkloop raise: FAIL rows=3 failed=6
