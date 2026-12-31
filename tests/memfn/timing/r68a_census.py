@@ -1,7 +1,9 @@
 """r68a: the census of R-68 (a)'s timing (docs/dev/lanes/r68time_rule.md rev 3.1, FROZEN at 8243307c3: "Population",
 "At the dry run", "The judged rows are read from the census, not assumed"). No time is read here.
 
-  python3 -I -B r68a_census.py drops            OUT/drops.tsv: the dry run's drops (a row whose pattern OR search text equals a
+  python3 -I -B r68a_census.py drops            OUT/drops.tsv: the COMMITTED bench drops (env BENCH_DROPS, R-8: one list, made
+                                                 once on the Linux box; BENCH_LIVE=1 BENCH_OUT=F makes it) + R-67's list;
+                                                 the drops are (a row whose pattern OR search text equals a
                                                 bench pattern's on the box; a row of R-67's frozen list), each printed
   python3 -I -B r68a_census.py leg LEG CC OLEV  OUT/census-LEG.tsv (every population row: kept or dropped, the reason) and
                                                 OUT/judged-LEG.tsv (the judged rows); last line `R68ACENSUS ...`; exit 3 on an
@@ -124,17 +126,22 @@ def search_key(src):
     return '\n'.join(keep) or None
 
 
-def drops():
-    E = os.environ; OUT = E['OUT']; sys.path.insert(0, E['TOOLS'])
-    import u2time_lib as L
-    pop = read_pop(E['POP'])
-    f3 = set()
-    for l in open(E['FRESH3'], encoding='latin-1'):
-        p = l.rstrip('\n').split('\t')
-        if len(p) > 3:
-            f3.add(L.unesc(p[3]))
+def bench_drops(E, L, pop):
+    """the bench drops, LIVE (R-8: made ONCE on the Linux box by `r68a_job.sh --bench-drops OUT.tsv`; every leg reads the
+    committed file): a row whose pattern OR search text equals a pcrec-bench pattern's. pcrec-bench is read only (no
+    optional git locks). Rows: id, sha256 of the row's pattern bytes, the pcrec-bench commit, why."""
+    import hashlib
     root, B = L.bench_rows(E['REPO'])
-    tmp = OUT + '/tmp/bench'; os.makedirs(tmp, exist_ok=True)
+    if not B:
+        sys.exit('refused: no pcrec-bench patterns under %s: --bench-drops reads the box\'s pcrec-bench checkout' % root)
+    g = lambda *a: subprocess.run(['git', '--no-optional-locks', '-C', root] + list(a), capture_output=True, text=True)
+    c = g('rev-parse', 'HEAD')
+    if c.returncode:
+        sys.exit('refused: %s is not in a git checkout' % root)
+    if g('status', '--porcelain', '--untracked-files=no', '.').stdout.strip():
+        sys.exit('refused: the pcrec-bench checkout has local changes under %s: its commit would not name the patterns read' % root)
+    commit = c.stdout.strip()
+    tmp = E['OUT'] + '/tmp/bench'; os.makedirs(tmp, exist_ok=True)
     bkeys, bpats = {}, {}
     for k, (name, p) in enumerate(B):
         bpats[p] = name
@@ -147,19 +154,67 @@ def drops():
     out = []
     for r in pop:
         p = L.unesc(r['pattern_esc'])
+        why = None
         if p in bpats:
-            out.append((r['id'], 'pattern equals bench pattern %s' % bpats[p]))
+            why = 'pattern equals bench pattern %s' % bpats[p]
         else:
             key = search_key(text('H', r['id']) or '')
             if key and key in bkeys:
-                out.append((r['id'], 'search text equals bench pattern %s' % bkeys[key]))
-        if p in f3:
+                why = 'search text equals bench pattern %s' % bkeys[key]
+        if why:
+            out.append((r['id'], hashlib.sha256(p).hexdigest(), commit, why))
+    with open(E['BENCH_OUT'], 'w') as f:
+        f.write('# r68a bench drops (R-8): made by r68a_job.sh --bench-drops at U=%s from pcrec-bench %s (%s): %d bench patterns, '
+                '%d search texts, %d rows dropped. Columns: id, sha256 of the pattern, pcrec-bench commit, why.\n' % (
+                    E.get('U_SHA', '?'), commit, root, len(B), len(bkeys), len(out)))
+        f.write('id\tpattern_sha256\tbench_commit\twhy\n')
+        for x in out:
+            f.write('\t'.join(x) + '\n')
+    print('R68ABENCHDROPS pcrec-bench %s: %d patterns, %d search texts; dropped %d rows -> %s' % (commit, len(B), len(bkeys), len(out), E['BENCH_OUT']))
+
+
+def read_bench_drops(path, pop, L):
+    """the COMMITTED bench drops: every row's pattern sha256 must be the population's (else exit 1); [(id, why)]"""
+    import hashlib
+    byid = {r['id']: r for r in pop}; out = []; commit = None
+    rows = [l.rstrip('\n').split('\t') for l in open(path) if not l.startswith('#')]
+    if not rows or rows[0] != ['id', 'pattern_sha256', 'bench_commit', 'why']:
+        sys.exit('refused: %s has no header row id/pattern_sha256/bench_commit/why' % path)
+    for f in rows[1:]:
+        if len(f) != 4 or f[0] not in byid:
+            sys.exit('refused: %s: row %r is not a population row' % (path, f[:1]))
+        if hashlib.sha256(L.unesc(byid[f[0]]['pattern_esc'])).hexdigest() != f[1]:
+            sys.exit('refused: %s: %s pattern sha256 differs from the population\'s' % (path, f[0]))
+        commit = f[2]; out.append((f[0], '%s (pcrec-bench %s, committed list)' % (f[3], f[2][:12])))
+    return out
+
+
+def drops():
+    E = os.environ; OUT = E['OUT']; sys.path.insert(0, E['TOOLS'])
+    import u2time_lib as L
+    pop = read_pop(E['POP'])
+    if E.get('BENCH_LIVE') == '1':
+        return bench_drops(E, L, pop)
+    f3 = set()
+    for l in open(E['FRESH3'], encoding='latin-1'):
+        p = l.rstrip('\n').split('\t')
+        if len(p) > 3:
+            f3.add(L.unesc(p[3]))
+    bd = E.get('BENCH_DROPS', '')
+    if bd and os.path.exists(bd):
+        out = read_bench_drops(bd, pop, L); src = 'committed %s' % os.path.basename(bd)
+    elif E.get('BENCH_DROPS_DRY') == '1':   # the dry run only: it estimates without the list, and says so
+        out = []; src = 'NOT COMMITTED (dry run: no bench drops read; a leg run refuses)'
+    else:
+        sys.exit('refused: no committed bench drops file %s (R-8)' % (bd or '(BENCH_DROPS unset)'))
+    for r in pop:
+        if L.unesc(r['pattern_esc']) in f3:
             out.append((r['id'], "in R-67's frozen list (fresh3.tsv)"))
     with open(OUT + '/drops.tsv', 'w') as f:
         for i, w in out:
             f.write('%s\t%s\n' % (i, w)); print('DROP', i, w)
-    print('R68ADROPS bench root %s: %d patterns, %d search texts; R-67 list %d patterns; dropped %d rows' % (
-        root, len(B), len(bkeys), len(f3), len(out)))
+    print('R68ADROPS bench drops %s: %d rows; R-67 list %d patterns; dropped %d rows' % (
+        src, sum("R-67" not in w for _, w in out), len(f3), len(out)))
 
 
 def leg():
@@ -266,6 +321,39 @@ def selftest():
     chk('M row with two sites is dropped', jr('m3', 'M')[0] == 'drop' and 'not one' in jr('m3', 'M')[1])
     chk('M row whose W keeps the hop is dropped', jr('m4', 'M')[0] == 'drop')
     chk('M row whose leg compiler cannot build is dropped (never kept unchecked)', jr('m1', 'M')[0] == 'drop')
+    # R-8: the bench drops are ONE committed list; a leg without it refuses; a list whose pattern sha256 differs refuses
+    import hashlib, io, contextlib
+    with open(d + '/pop.tsv', 'w') as f:
+        f.write('id\tgroup\tstratum\trank\tpattern_esc\n')
+        for k, r in enumerate(pop):
+            f.write('%s\t%s\t%s\t%s\tp%d\\x41\n' % (r['id'], r['group'], r['stratum'], r['rank'], k))
+    open(d + '/fresh3.tsv', 'w').write('a\tb\tc\tp1\\x41\n')
+    E0 = dict(os.environ)
+    os.environ.update(OUT=d, POP=d + '/pop.tsv', FRESH3=d + '/fresh3.tsv', TOOLS=os.path.dirname(os.path.abspath(__file__)))
+    def dr(**kw):
+        for k in ('BENCH_DROPS', 'BENCH_DROPS_DRY', 'BENCH_LIVE'):
+            os.environ.pop(k, None)
+        os.environ.update(kw); o = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(o):
+                drops()
+            return 0, o.getvalue()
+        except SystemExit as e:
+            return 1, str(e.code)
+    rc, m = dr()
+    chk('a leg without the committed bench drops file refuses', rc == 1 and m.startswith('refused: no committed bench drops file'))
+    rc, m = dr(BENCH_DROPS=d + '/absent.tsv')
+    chk('a named bench drops file that is not there refuses', rc == 1 and 'absent.tsv' in m)
+    rc, m = dr(BENCH_DROPS_DRY='1')
+    chk('the dry run without the file estimates and says so', rc == 0 and 'NOT COMMITTED' in m and 'dropped 1 rows' in m)
+    h0 = hashlib.sha256(b'p0A').hexdigest()
+    open(d + '/bd.tsv', 'w').write('# made\nid\tpattern_sha256\tbench_commit\twhy\n%s\t%s\tabc123\tpattern equals bench pattern x/y\n' % (pop[0]['id'], h0))
+    rc, m = dr(BENCH_DROPS=d + '/bd.tsv')
+    chk('the committed list drops its row (and R-67\'s list still drops)', rc == 0 and ('DROP %s ' % pop[0]['id']) in m and ('DROP %s ' % pop[1]['id']) in m and 'dropped 2 rows' in m)
+    open(d + '/bd2.tsv', 'w').write('id\tpattern_sha256\tbench_commit\twhy\n%s\t%s\tabc123\tx\n' % (pop[2]['id'], h0))
+    rc, m = dr(BENCH_DROPS=d + '/bd2.tsv')
+    chk('a committed row whose pattern sha256 is not the population\'s refuses', rc == 1 and 'sha256 differs' in m)
+    os.environ.clear(); os.environ.update(E0)
     print('r68a_census selftest', 'PASS' if ok else 'FAIL')
     sys.exit(0 if ok else 1)
 

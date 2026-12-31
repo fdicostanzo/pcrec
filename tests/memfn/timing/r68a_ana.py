@@ -3,6 +3,7 @@ this file and the rule differ, the rule holds.
 
   python3 -I -B r68a_ana.py leg DIR LEG          one leg's status, `LEGSTATUS LEG PASS|FAIL <marks>|VOID <why>|INCOMPLETE <why>|
                                                  VETO <cause>|UNREAD <why>|CLEAR` (the job's rerun decision)
+  python3 -I -B r68a_ana.py judgedsha JUDGED.tsv  the judged-row sha256 (R-8; the manifest's and the reader's one definition)
   python3 -I -B r68a_ana.py legverdict DIR LEG   the leg job's own line `VERDICT a leg LEG <status> [why]` (R-3)
   python3 -I -B r68a_ana.py verdict DIR [DIR..] [--out D]  THE READER (R-3): every leg of every DIR (the x86 box's run and the Mac's): DIR0/result.tsv,
                                                  DIR0/slower.tsv, DIR0/over110.tsv, DIR0/report.txt; the verdict lines on stdout
@@ -25,7 +26,7 @@ THE RULE, as carried out here:
   judged rows of |log(W/H)| (short: |W - H| over the median H); printed, never in a mark.
 - mean = geometric mean over M's judged rows of the cell ratios on that text; a row's natural = the geometric mean of its four
   natural cells; mean natural = the geometric mean of those; allowance p % = max(1, floor(p x cells)).
-- A: mean none <= 0.85 AND mean natural <= 0.95.  B: each text's mean <= 1.03 (a text with under 4 rows: printed, not judged).
+- A: mean none <= 0.85 AND mean natural <= 0.95.  B: each text's mean <= 1.03.
   C: natural cells over 1.10 at most max(1, floor(0.02 x natural cells)), none over 1.20.  D: cells of dense, near, freq, short
   over 1.25 at most max(1, floor(0.05 x those cells)), none over 1.50.  E: each stratum's mean natural over its own judged rows
   <= 1.03.  F: size, printed.
@@ -34,6 +35,8 @@ THE RULE, as carried out here:
   computed over the HELD texts' cells only (no VOID text's cell is read, none is loosened), so a mark that fails there is that
   measured loss. The fixed point: in the x86 gcc -O2 leg, `\\b(\\w\\w)\\b` groups-on W/H on `none` over 0.40 (or not timed)
   VOIDs the leg before any mark is read.
+- GAP-FILL 1 (R-8, main, 2026-12-30; changes no mark): a text with under 4 judged M rows makes THE LEG VOID (`VOID text T has
+  N judged rows, under 4 (R-8)`), and the leg's VOID re-run applies; a mark never drops a text silently, a HOLDS never misses one.
 - INCOMPLETE (the leg VOID, no line from it): M under 40 or N under 20 judged rows, an M stratum under 8; any (row, text, arm,
   placement) of a judged cell without its rounds (read against the census's judged rows and texts.tsv); perf multiplexing
   (flags bit 1) in the leg; a line this file cannot parse.
@@ -174,6 +177,10 @@ class Leg:
         v = [abs(math.log(x)) for x in (self.ratio(r['id'], t, other, 'H') for r in rows) if x]
         return math.exp(q95(v)) - 1 if v else None
 
+    def thin_texts(self):
+        """GAP-FILL 1 (R-8): the texts with under 4 judged M rows timed on them"""
+        return [(t, self.text_mean(self.M, t)[1]) for t in TEXTS if self.text_mean(self.M, t)[1] < 4]
+
     def void_texts(self):
         return [t for t in TEXTS if self.null[t] is not None and self.null[t] > 0.05]
 
@@ -198,10 +205,10 @@ class Leg:
         rows = self.M if rows is None else rows; held = set(TEXTS) - set(self.void_texts()) if held is None else held
         out = {}
         mn, nn = self.text_mean(rows, 'none'); mnat = self.mean_natural(rows, held)
-        if 'none' in held and nn >= 4 and mnat is not None:
+        if 'none' in held and mn is not None and mnat is not None:
             out['A'] = (mn <= 0.85 and mnat <= 0.95, 'mean none %.3f (<= 0.85), mean natural %.3f (<= 0.95)' % (mn, mnat))
-        elif mnat is not None:
-            out['A'] = (mnat <= 0.95, 'mean natural %.3f (<= 0.95); none not read (%s)' % (mnat, 'VOID' if 'none' not in held else '%d rows' % nn))
+        elif mnat is not None:   # none VOID: FREEZE-7, a mark failing over its held cells still counts
+            out['A'] = (mnat <= 0.95, 'mean natural %.3f (<= 0.95); none not read (VOID)' % mnat)
         bt, bb = [], True
         for t in TEXTS:
             m, n = self.text_mean(rows, t)
@@ -209,8 +216,6 @@ class Leg:
                 bt.append('%s missing' % t); continue
             if t not in held:
                 bt.append('%s %.3f VOID, not read' % (t, m)); continue
-            if n < 4:
-                bt.append('%s %.3f (%d rows: printed, not judged)' % (t, m, n)); continue
             bt.append('%s %.3f' % (t, m)); bb &= m <= 1.03
         cav = [t for t in TEXTS if self.null[t] is not None and 0.02 < self.null[t] <= 0.05]
         out['B'] = (bb, ' '.join(bt) + ('; caveat: null over 2 %% on %s' % ','.join(cav) if cav else ''))
@@ -252,6 +257,9 @@ class Leg:
         veto = self.name not in DECIDE.values()
         if self.inc:
             return ('UNREAD' if veto else 'INCOMPLETE', '; '.join(self.inc))
+        thin = [] if SMOKE else self.thin_texts()
+        if thin:   # GAP-FILL 1 (R-8): the leg VOID, a deciding leg and a veto leg alike; its VOID re-run applies
+            return ('VOID', '; '.join('text %s has %d judged rows, under 4 (R-8)' % x for x in thin))
         if self.name == DECIDE['gcc']:
             fp = self.fixed_point()
             if fp is None or fp > 0.40:
@@ -266,7 +274,7 @@ class Leg:
                 c.append('mean none %.3f over 1.03' % mn)
             for t in TEXTS:
                 m, n = self.text_mean(self.M, t)
-                if t in held and m is not None and n >= 4 and m > 1.05:
+                if t in held and m is not None and m > 1.05:
                     c.append('mean %s %.3f over 1.05' % (t, m))
             nc = self.cells(self.M, [t for t in NAT if t in held])
             o = sum(x > 1.15 for *_, x in nc)
@@ -325,6 +333,13 @@ def hop_wins(lg):
     return 'hop wins (W/H > 1 + null on any text): %d of %d M rows, %d of %d corpus sites' % (m, len(lg.M), ws, sites)
 
 
+def judged_sha(path):
+    """the judged-row sha256 (R-8): the judged row ids, sorted, one a line; the ONE definition (the job's manifest calls it)"""
+    import hashlib
+    ids = sorted(r['id'] for r in read_tsv(path))
+    return hashlib.sha256(''.join(i + '\n' for i in ids).encode()).hexdigest()
+
+
 def same_inputs(dirs):
     """the reader's check that every leg dir timed one commit and one set of texts (R-3: one manifest a leg)"""
     why = []
@@ -343,17 +358,22 @@ def same_inputs(dirs):
 
 def verdict(dirs, quiet=False):
     legs = legs_of(dirs)
+    js = {lg.name: judged_sha(os.path.join(lg.run.d, lg.run.legs[lg.name]['judged'])) for lg in legs}
+    jl = ['# judged rows sha256 %s %s' % (n, h) for n, h in sorted(js.items())]
+    if len(set(js.values())) > 1:   # R-8: the judged set is ONE set
+        return jl + ['VERDICT a FACT STOP the legs judged different row sets (R-8: one judged set): ' + ' '.join(
+            '%s=%s' % (n, h[:12]) for n, h in sorted(js.items()))]
     if len(dirs) > 1 and not SMOKE:
         bad = same_inputs(dirs)
         if bad:
-            return ['VERDICT a FACT STOP the legs differ: ' + '; '.join(bad)]
+            return jl + ['VERDICT a FACT STOP the legs differ: ' + '; '.join(bad)]
     names = [lg.name for lg in legs]
     if len(set(names)) < len(names):
         return ['VERDICT a FACT STOP a leg is given twice: ' + ' '.join(sorted({n for n in names if names.count(n) > 1}))]
     byname = {lg.name: lg for lg in legs}
     red = red_of(legs)
     P = 'SMOKE VERDICT' if SMOKE else 'VERDICT'
-    lines, rep = [], []
+    lines, rep = list(jl), []
     st_ = {lg.name: lg.status(red) for lg in legs}
     for c, ln in DECIDE.items():
         lg = byname.get(ln)
@@ -381,6 +401,8 @@ def verdict(dirs, quiet=False):
             stand.append('VETO %s %s' % (ln, w))
         elif s == 'UNREAD':
             stand.append('UNREAD %s %s' % (ln, w))
+        elif s == 'VOID':
+            stand.append('UNREAD %s VOID %s' % (ln, w))
     lines += stand
     cl = [l for l in lines if l.startswith(P + ' a ')]
     if red:
@@ -477,7 +499,7 @@ def selftest():
     base = tempfile.mkdtemp(prefix='r68a-ana-selftest.')
     ok = True
 
-    def make(name, legs, plant=None, rounds=3, units=None, seed=None):
+    def make(name, legs, plant=None, rounds=3, units=None, seed=None, thin=None, unjudge=()):
         d = os.path.join(base, name); os.makedirs(d)
         open(d + '/params.tsv', 'w').write('key\tvalue\nrounds\t%d\nplacements\t0,16,32,48\n' % rounds)
         rows = []
@@ -495,10 +517,11 @@ def selftest():
             f.write('id\tkind\tstratum\trank\tsites\tpattern_esc\tw_walk\n')
             for r in rows + extra:
                 f.write('\t'.join([r['id'], r['kind'], r.get('stratum', '-'), r.get('rank', '0'), r['sites'], r['pattern_esc'], r.get('w_walk', '-')]) + '\n')
-        tx = ' '.join(('t/' + t if t in NAT + ('short',) else ('freq.set' if t == 'freq' else t)) for t in TEXTS)
+        tn = lambda t: 't/' + t if t in NAT + ('short',) else ('freq.set' if t == 'freq' else t)
+        has = lambda r, t: not (thin and t == thin[0] and r.get('group') == 'M' and int(r['id'][1:]) >= thin[1])
         with open(d + '/texts.tsv', 'w') as f:
             for r in rows + extra:
-                f.write('%s\t%s\n' % (r['id'], tx))
+                f.write('%s\t%s\n' % (r['id'], ' '.join(tn(t) for t in TEXTS if has(r, t))))
         with open(d + '/legs.tsv', 'w') as f:
             f.write('leg\trole\tcompiler\tunit\ttimes\tjudged\tcensus\n')
             for ln in legs:
@@ -506,13 +529,16 @@ def selftest():
                 with open('%s/judged-%s.tsv' % (d, ln), 'w') as g:
                     g.write('\t'.join(cols) + '\n')
                     for r in rows:
-                        g.write('\t'.join(r[c] for c in cols) + '\n')
+                        if r['id'] not in unjudge:
+                            g.write('\t'.join(r[c] for c in cols) + '\n')
                 open('%s/census-%s.line' % (d, ln), 'w').write('R68ACENSUS leg=%s M=48 N=24 floors-ok\n' % ln)
                 rnd = random.Random(ln + (seed or name))
                 with open('%s/times-%s.out' % (d, ln), 'w') as g:
                     for r in rows + extra:
                         arms = ('H', 'W') if r['kind'] == 'CR' else ('H', 'W', 'H2')
                         for t in TEXTS:
+                            if not has(r, t):
+                                continue
                             ratio = {'none': 0.5}.get(t, 0.9 if t in NAT else 0.95)
                             if r['id'] == 'fp_g' and t == 'none':
                                 ratio = 0.2
@@ -610,6 +636,22 @@ def selftest():
         and abs(got[0][1] - 1.30) < 2e-3 and abs(got[0][2] - 0.70) < 2e-3
     print('selftest', 'ok ' if eq else 'BAD', 'no byte weight (R-5): unequal text sizes, mean natural %.4f = equal-weight %.4f (byte-weighted would be %.4f), '
           'log 1.30 and prose 0.70 each one ratio; equal sizes read the same' % (got[0][0], eqw, byw)); ok &= eq
+    # GAP-FILL 1 (R-8): a text with under 4 judged rows makes the leg VOID (deciding and veto alike), naming the text and count
+    chk('a thin text (late on 3 M rows): the deciding leg VOID, naming it', make('thin', ALL, thin=('late', 3)),
+        ['VERDICT a gcc VOID text late has 3 judged rows, under 4 (R-8)$', 'VERDICT a clang VOID text late has 3 judged rows, under 4 (R-8)$'])
+    chk('a thin text in a veto leg: UNREAD VOID, never CLEAR', make('thinv', ALL, thin=('near', 2)),
+        ['UNREAD x86-gcc-O3 VOID text near has 2 judged rows, under 4 (R-8)$'])
+    chk('four rows is not thin: the leg reads (LAND)', make('thin4', ALL, thin=('late', 4)), ['VERDICT a FACT LAND$'])
+    # R-8: the reader refuses legs whose judged sets differ
+    d1 = make('js1', ['x86-gcc-O2']); d2 = make('js2', ['x86-clang-O2'], unjudge=('m47',)); d3 = make('js3', ['x86-clang-O2'])
+    for d in (d1, d2, d3):
+        for f in ('manifest.txt', 'texts.sha256', 'texts_manifest.txt'):
+            open(os.path.join(d, f), 'w').write('same\n')
+        os.makedirs(d + '/bundle', exist_ok=True); open(d + '/bundle/texts_sha.tsv', 'w').write('same\n')
+    g = verdict([d1, d2], quiet=True); h = verdict([d1, d3], quiet=True)
+    jr = g[-1].startswith('VERDICT a FACT STOP the legs judged different row sets (R-8') and sum(l.startswith('# judged rows sha256 ') for l in g) == 2 \
+        and not any('judged different' in l for l in h) and sum(l.startswith('# judged rows sha256 ') for l in h) == 2
+    print('selftest', 'ok ' if jr else 'BAD', 'differing judged sets: the reader refuses and prints each leg\'s sha256; equal sets combine' + ('' if jr else ' | %s | %s' % (g, h[:3]))); ok &= jr
     # the hop-wins line and the files, on the LAND run
     v = verdict([os.path.join(base, 'land')])
     hw = [l for l in v if 'hop wins' in l]
@@ -629,6 +671,8 @@ if __name__ == '__main__':
         leg_main()
     elif a and a[0] == 'legverdict':
         leg_main(True)
+    elif a and a[0] == 'judgedsha':
+        print(judged_sha(a[1]))
     elif a and a[0] == 'answers':
         # the pre-timing answer pass: ROWS.tsv TIMES..: every (pattern, text) one answer across every file, else RED (exit 1)
         R = {r['id']: r for r in read_tsv(a[1])}; seen, bad = {}, []
