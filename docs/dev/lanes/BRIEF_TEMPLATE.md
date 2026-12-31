@@ -82,6 +82,7 @@ A field with nothing to say is written "none", never dropped.
     2026-10-26), ALSO written by the manager to docs/dev/lanes/<name>_deliver.txt
     (or a path the agent can read): report: PATH; sections: A; B; ..;
     nonempty: all|LIST; cites: RE in X -> Y; commit: yes|no; owed: none|KEY..
+    (the one field the LANE adds: `keep: PATH -- why`, an item it leaves standing, D256)
     Format: the header of scripts/lanecheck. The agent ends only on
     `scripts/lanecheck` printing `lanecheck: DONE rc=0`; the manager polls
     with `scripts/lanewatch NAME..`. The MANAGER arms `scripts/lanewatch --follow NAME`

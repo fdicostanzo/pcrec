@@ -73,7 +73,7 @@ class Box:
         os.symlink('d', self.T + '/precious/l')
         self.precious = snap(self.T + '/precious', True)
         os.makedirs(self.tool)
-        for n in ('scratchprune', 'saferemove.py', 'wtprune'):
+        for n in ('scratchprune', 'saferemove.py', 'wtprune', 'lanecheck'):
             t = open(SCRIPTS + '/' + n).read()
             if self.fault and self.fault[0] == n:
                 assert t.count(self.fault[1]) == 1, 'the fault does not apply: %r occurs %d times' % (self.fault[1], t.count(self.fault[1]))
@@ -1972,21 +1972,21 @@ FAULTS = [
     (SP, "    if a.repo and root.real:", "    if False:", 'roots'),
     (SP, "os.environ.get('PCREC_TMPDIR', real)", "os.environ.get('PCREC_TMPDIR') or real", 'roots'),
     # limits, lock, stages
-    (SP, "len(todo) > cap[0] or size > cap[1]", "size > cap[1]", 'limits'),
-    (SP, "len(todo) > cap[0] or size > cap[1]", "len(todo) > cap[0]", 'limits'),
+    (SP, "over = len(todo) > cap[0] or size > cap[1]\n    if a.quiet", "over = size > cap[1]\n    if a.quiet", 'limits'),
+    (SP, "over = len(todo) > cap[0] or size > cap[1]\n    if a.quiet", "over = len(todo) > cap[0]\n    if a.quiet", 'limits'),
     (SP, "a.count != len(todo):", "a.count is None:", 'limits'),
     (SP, "            fcntl.flock(root.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)", "            pass", 'two_at_once'),
     (SP, "os.close if w.root.lock else None, (w.root.lock,) if w.root.lock else ()", "None, ()", 'workers_no_lock'),
     (SP, "        if s < HOLD_H * 3600 and not now:", "        if False:", 'stages'),
     (SP, "        elif R.there(fd, WANTED) and not now:", "        elif False:", 'undo_taken'),
-    (SP, " if r[0].startswith(kind)]", "]", 'age'),
+    (SP, " if r[0].startswith(PURGES[kind])]", "]", 'age'),
     (SR, "time.localtime(ns // 10**9)", "time.localtime()", 'one_clock'),
     (SP, "R.stamp(time.time_ns(), 6)", "time.strftime('%Y%m%dT%H%M%S-') + str(time.time_ns() // 1000 % 10**6)", 'one_clock'),
     (SP, "if r[0] == (a.undo or a.purge or r[0])]", "]", 'runs_by_name'),
     (SP, "or a.now and not a.purge or", "or", 'runs_by_name'),
     (SP, "ap.add_mutually_exclusive_group()", "ap.add_argument_group()", 'runs_by_name'),
     (SP, "now() - max(times)", "now() - min(times)", 'runs_by_name'),
-    (SP, "            self.places.append(self.at + '/' + name)\n            _, other, f = R.compare(w.root.fd, self.places[-1], unit, entries)",
+    (SP, "            self.full.append('%s/%s/%s' % (self.base, self.at, name))\n            _, other, f = R.compare(w.root.fd, self.at + '/' + name, unit, entries)",
      "            _, other, f = R.compare(w.root.fd, self.at + '/' + name, unit, entries)", 'used_in_hold'),
     (SP, "or other and '%s: %s' % (other[0][1], ascii(other[0][0])) or None", "", 'changed_in_hold'),
     (SP, "                    what, why = c.path, judge(w, c)", "                    what = c.path", 'kept_while_held'),
@@ -1995,7 +1995,7 @@ FAULTS = [
     (SP, "lambda p: p[0].partition('.')[0]):", "lambda p: p[0]):", 'split_is_whole'),
     (SP, "        if not (lost or bad):", "        if not bad:", 'undo_full'),
     (SP, "        if not (lost or bad):", "        if not lost:", 'one_list_lost'),
-    (SP, "if not (back and os.path.lexists(root.base + '/' + e[0])))", "if not back)", 'undo_full'),
+    (SP, "if not (back and os.path.lexists(base + '/' + e[0])))", "if not back)", 'undo_full'),
     (SP, "                    missing(R.compare(held, name, unit, entries)[0]) ", "                    pass ", 'undo_killed'),
     (SP, "{l[8:] for l in marks(rfd).splitlines() if l.startswith('missing ')} ", "set() ", 'undo_incomplete'),
     (SP, "                elif 'back %s\\n' % ascii(unit) in marks(rfd):", "                elif False:", 'undo_taken'),
@@ -2007,17 +2007,17 @@ FAULTS = [
     (SP, "        if must:\n            raise", "        if True:\n            raise", 'log_full'),
     (SP, "'why:', c.why, must=True)", "'why:', c.why)", 'log_full'),
     (SP, "            if why or c.facts.key() != before:", "            if False:", 'changed_before_hold'),
-    (SP, "c.facts, c.live = look(w, c), (w.held(), w.queued())", "c.facts = look(w, c)", 'changed_before_hold'),
-    (SP, "c.facts, c.live = look(w, c), (w.held(), w.queued())", "c.facts, c.live = look(w, c), (w.held(), c.live[1])", 'changed_before_hold'),
+    (SP, "c.facts, c.live = look(w, c), (w.held(), w.queued())\n            why = judge(w, c)\n            if", "c.facts = look(w, c)\n            why = judge(w, c)\n            if", 'changed_before_hold'),
+    (SP, "c.facts, c.live = look(w, c), (w.held(), w.queued())\n            why = judge(w, c)\n            if", "c.facts, c.live = look(w, c), (w.held(), c.live[1])\n            why = judge(w, c)\n            if", 'changed_before_hold'),
     (SP, "    if a.age is not None and a.age < 1 or", "    if", 'age'),
     # what is finished
-    (SP, "RULES = ((r_shape, 0), ", "RULES = (", 'age'),
+    (SP, "\nRULES = ((r_shape, 0), ", "\nRULES = (", 'age'),
     (SP, "    if c.rule == 'finished' and not c.isdir:", "    if False:", 'table_lanes'),
-    (SP, "(r_list, 0), ", "", 'table_lanes'),
+    (SP, "(r_list, 0), (r_use, 0), ", "(r_use, 0), ", 'table_lanes'),
     (SP, "(r_use, 0), ", "", 'table_in_use'),
     (SP, "for l in ['cwd', 'exe'] + ['fd/'", "for l in ['cwd'] + ['fd/'", 'table_in_use'),
     (SP, "+ ['fd/' + x for x in os.listdir(d + 'fd')]:", "+ []:", 'table_in_use'),
-    (SP, "        return 'a process names it'", "        pass", 'table_in_use'),
+    (SP, "        return 'a process names it'\n\n\ndef r_queue", "        pass\n\n\ndef r_queue", 'table_in_use'),
     (SP, "    if c.name in words or c.name.startswith(tuple(starts)):\n        return 'a process", "    if c.name in words:\n        return 'a process", 'table_in_use'),
     (SP, "'/.incoming/*', ", "", 'table_in_use'),
     (SP, "for q in {self.repo + '/worktrees/.boxqueue', os", "for q in {os", 'table_in_use'),
@@ -2025,13 +2025,13 @@ FAULTS = [
     (SP, "'/running/*/job', ", "", 'table_in_use'),
     (SP, "(r_quiet, 0), ", "", 'table_lanes'),
     (SP, "(r_whole, 1),\n", "\n", 'table_contents'),
-    (SP, "(r_worktree, 1), ", "", 'table_contents'),
-    (SP, "        if t in full or t.startswith(tuple(x + '/' for x in full)):\n            return 'a git", "        if False:\n            return 'a git", 'table_contents'),
+    (SP, "(r_worktree, 1), (r_repo, 1), (r_cited", "(r_repo, 1), (r_cited", 'table_contents'),
+    (SP, "        if t in c.full or t.startswith(tuple(x + '/' for x in c.full)):\n            return 'a git", "        if False:\n            return 'a git", 'table_contents'),
     (SR, "        if (lost or os.path.lexists(t)) and not t.startswith(base + '/' + path + '/'):", "        if False:", 'table_contents'),
-    (SP, "(r_repo, 1), ", "", 'table_contents'),
+    (SP, "(r_repo, 1), (r_cited", "(r_cited", 'table_contents'),
     (SR, "'cat-file', '--batch-all-objects', '--batch-check', env=env).splitlines() if l.split()[1] == b'commit']", "'rev-list', '--all', '--objects', '--filter=object:type=commit', env=env).splitlines()]", 'table_contents'),
     (SP, "(r_cited, 0))", ")", 'cited'),
-    (SP, "for p in w.cited if p.startswith(c.path + '/')), emit", "for p in ()), emit", 'cited'),
+    (SP, "for p in w.cited if p.startswith(c.path + '/')) if", "for p in ()) if", 'cited'),
     (SP, "    if os.path.lexists(w.repo + '/worktrees/' + name):", "    if False:", 'table_lanes'),
     (SP, "ref in w.branches and ref not in w.merged for", "False for", 'table_lanes'),
     (SP, "ref in w.branches and ref not in w.merged for", "ref in w.branches and not any(m.startswith(ref) for m in w.merged) for", 'table_lanes'),
@@ -2066,7 +2066,7 @@ FAULTS = [
     (SP, "re.sub(r'^(\\./)?(scratch/)?(mgr/)?', '', l.split()[0].rstrip('/'))", "l.split()[0]", 'keep_spelled'),
     (SP, "    for n in c.path.split('/'):", "    for n in [c.name]:", 'keep_spelled'),
     (SP, "|%(-?[\\d.]*[a-z])?', '*', p)", "', '*', p)", 'cited'),
-    (SP, "    bad = purge_due(w, [r for r in runs_of(root) if r[0].startswith(kind)])\n", "    bad = 0 if over else purge_due(w, [r for r in runs_of(root) if r[0].startswith(kind)])\n", 'limits'),
+    (SP, "    bad = purge_due(w, [r for r in runs_of(root) if r[0].startswith(PURGES[kind])])\n", "    bad = 0 if over else purge_due(w, [r for r in runs_of(root) if r[0].startswith(PURGES[kind])])\n", 'limits'),
     # doubt is a KEEP
     (SP, "        if self.repo not in out:", "        if False:", 'cannot_look'),
     (SR, "    if p.returncode not in ok or p.stderr:", "    if p.returncode not in ok:", 'cannot_look'),
@@ -2075,7 +2075,253 @@ FAULTS = [
     (SP, "            os.listdir(q + '/pending')    # no queue, no answer", "            pass", 'cannot_look'),
     (SP, "        return 'could not be looked at: %s' % x", "        return R.Facts()", 'cannot_look'),
     (SP, "            c.loud = 1\n            why = 'could not be checked: %s' % (x or type(x).__name__)", "            why = None", 'table_doubt'),
+    # what a lane leaves
+    (SP, "    if not any(p == path or p.startswith(path + '/') for p in (os.path.realpath(os.getcwd()), HERE)):", "    if False:", 'lane_owner'),
+    (SP, "            return 'it holds a tracked file'", "            pass", 'lane_tracked'),
+    (SP, "(r_kept, 0), ", "", 'lane_leaves'),
+    (SP, "(r_lane_use, 0), ", "", 'lane_in_use'),
+    (SP, "    if any(t == top and p not in mine for p, t in cwds.items()):", "    if False:", 'lane_in_use'),
+    (SP, "(r_lane_queue, 0), ", "", 'lane_in_use'),
+    (SP, "(r_lane_cited, 0))", ")", 'lane_cited'),
+    (SP, "*self.refs(self.lanes), ok", "'refs/heads/main', ok", 'lane_cited'),
+    (SP, "    if apply and not same_disk(tree, w.root):", "    if False:", 'lane_stages'),
+    (SP, "PURGES = {'finished': ('finished', 'lane+', 'tree+'),", "PURGES = {'finished': ('finished',),", 'lane_stages'),
+    ('lanecheck', "        elif not reason:", "        elif False:", 'lane_done'),
+    (SP, "            raise Refused(bad[0])\n", "            pass\n", 'lane_badkeep'),
 ]
+
+
+# ---------------------------------------------------------------- what a lane leaves (--lane, D256)
+
+BIG = 'x' * 20000    # over the floor these cases set
+
+
+def floor(m):
+    m.LANE_FLOOR = 16 << 10
+
+
+def lane_box(b, name='zqlane'):
+    """A lane's worktree with its ignored folders, its DELIVER file and its scratch folder."""
+    put(b.repo + '/.gitignore', 'worktrees/\nbuild*/\n')
+    b.commit('ignore')
+    wt = b.repo + '/worktrees/' + name
+    git(b.repo, 'worktree', 'add', '-q', '-b', 'lane/' + name, wt)
+    put(wt + '/docs/dev/lanes/%s_deliver.txt' % name, 'report: docs/dev/lanes/%s_report.md\n' % name)
+    put(wt + '/build/obj/a', BIG)
+    put(wt + '/build-small/a', 'x')
+    put(b.S + '/' + name + '/plants/a', BIG)
+    put(b.S + '/' + name + '/small', 'x')
+    put(b.S + '/zqother/plants/a', BIG)
+    return wt
+
+
+def lrun(b, wt, *args, name='zqlane', cwd=None, hook=floor):
+    old = os.getcwd()
+    os.chdir(cwd or wt)
+    try:
+        return b.run('--lane', name, *args, hook=hook)
+    finally:
+        os.chdir(old)
+
+
+def keep(wt, *lines):
+    with open(wt + '/docs/dev/lanes/zqlane_deliver.txt', 'a') as f:
+        f.write(''.join('keep: %s\n' % x for x in lines))
+
+
+@case
+def lane_leaves(b):
+    wt = lane_box(b)
+    put(wt + '/build-kept/a', BIG)
+    put(wt + '/build-tracked/t', 'tracked')
+    git(wt, 'add', '-f', 'build-tracked/t')
+    git(wt, 'commit', '-qm', 't')
+    put(wt + '/build-tracked/big', BIG)
+    put(wt + '/untracked big.bin', BIG)
+    put(wt + '/build-nl\nx/a', BIG)
+    os.symlink(b.T + '/precious', wt + '/build/out')
+    os.symlink(b.S + '/zqother', b.S + '/zqlane/theirs')
+    keep(wt, 'build-kept/a -- the next lane builds on it')
+    before = snap(b.base, True), snap(wt)
+    eq(lrun(b, wt), 0)
+    has(b, 'build', 'REMOVE', 'its own')
+    has(b, 'scratch/zqlane/plants', 'REMOVE', 'its own')
+    has(b, 'build-kept', 'KEEP', 'kept by the lane: the next lane builds on it')
+    assert 'untracked big.bin' in b.out and 'not a plain name' in b.out, b.out
+    for n in ('build-small', 'scratch/zqlane/small', 'zqother', 'theirs', 'deliver', 'docs', 'build-tracked/t '):
+        assert n not in b.out, (n, b.out)
+    assert '/scratchprune --lane zqlane --apply\n' in b.out, b.out
+    eq((snap(b.base, True), snap(wt)), before, 'a dry run changes nothing')
+    eq(lrun(b, wt, '--apply'), 0)
+    assert not os.path.exists(wt + '/build') and not os.path.exists(b.S + '/zqlane/plants'), b.out
+    for p in (wt + '/build-tracked/t', wt + '/build-kept/a', wt + '/build-small/a', wt + '/untracked big.bin',
+              wt + '/docs/dev/lanes/zqlane_deliver.txt', b.S + '/zqother/plants/a', b.S + '/zqlane/small'):
+        assert os.path.exists(p), (p, b.out)
+    runs = sorted(os.listdir(b.base + '/.scratchprune/runs'))
+    eq([r.split('-')[0] for r in runs], ['lane+zqlane', 'tree+zqlane'])
+    eq(b.run('--runs'), 0)
+    for r in runs:
+        eq(b.run('--undo', r), 0, b.out)
+    eq(snap(wt), before[1], 'undo puts the worktree back')
+    assert os.path.exists(b.S + '/zqlane/plants/a') and not b.held(), b.out
+
+
+@case
+def lane_tracked(b):
+    """A tracked file under an item's name: git lists it as ignored files only if it is not tracked, so ask again."""
+    wt = lane_box(b)
+    put(wt + '/build/t', 'tracked')
+    git(wt, 'add', '-f', 'build/t')
+    git(wt, 'commit', '-qm', 't')
+    old = os.getcwd()
+
+    def lied(m):
+        floor(m)
+        git_ = m.R.git
+        m.R.git = lambda where, *a, **k: b'build/\0' if a[:2] == ('ls-files', '-o') else git_(where, *a, **k)
+    eq(lrun(b, wt, '--apply', hook=lied), 0)
+    has(b, 'build', 'KEEP', 'tracked file')
+    assert os.path.exists(wt + '/build/t'), b.out
+
+
+@case
+def lane_owner(b):
+    wt = lane_box(b)
+    git(b.repo, 'worktree', 'add', '-q', '-b', 'lane/zqmine', b.repo + '/worktrees/zqmine')
+    os.makedirs(b.repo + '/worktrees/zqplain')
+    for cwd, name in ((b.repo, 'zqlane'), (b.repo + '/worktrees/zqmine', 'zqlane'), (b.repo, 'zqplain'), (wt, 'mgr'), (wt, '..')):
+        eq(lrun(b, wt, '--apply', name=name, cwd=cwd), 2, b.out)
+    assert os.path.exists(wt + '/build/obj/a') and os.path.exists(b.S + '/zqlane/plants/a') and not b.held()
+    wipe(b.S + '/zqlane')
+    os.symlink(b.S + '/zqother', b.S + '/zqlane')
+    assert lrun(b, wt, '--apply') != 0, b.out
+    assert os.path.exists(b.S + '/zqother/plants/a') and not b.held(), b.out
+
+
+@case
+def lane_in_use(b):
+    wt = lane_box(b)
+    wait = [sys.executable, '-c', 'import time; time.sleep(60)']
+    b.spawn(*wait, cwd=wt + '/build/obj')
+    b.spawn(*wait, b.S + '/zqlane/plants/a')
+    until(lambda: os.readlink('/proc/%d/cwd' % b.procs[0].pid).endswith('/obj'))
+    eq(lrun(b, wt, '--apply'), 0)
+    has(b, 'build', 'KEEP', 'in use by a process')
+    has(b, 'scratch/zqlane/plants', 'KEEP', 'a process names it')
+    for p in b.procs:
+        p.kill()
+        p.wait()
+    b.spawn(*wait, cwd=wt)
+    until(lambda: os.readlink('/proc/%d/cwd' % b.procs[-1].pid) == wt)
+    lrun(b, wt)
+    has(b, 'build', 'KEEP', 'stands in the worktree')
+    has(b, 'scratch/zqlane/plants', 'REMOVE', 'its own')
+    b.procs[-1].kill()
+    b.procs[-1].wait()
+    put(b.myq + '/pending/1-job', 'make -C worktrees/zqlane test\n')
+    eq(lrun(b, wt, '--apply'), 0)
+    has(b, 'build', 'KEEP', 'job names this lane')
+    has(b, 'scratch/zqlane/plants', 'KEEP', 'job names this lane')
+    assert not b.held()
+
+
+@case
+def lane_cited(b):
+    """What the lane's own, unmerged report names stays."""
+    wt = lane_box(b)
+    put(b.S + '/zqlane/plants/log', BIG)
+    put(wt + '/build-ev/a', BIG)
+    put(wt + '/docs/dev/lanes/zqlane_report.md', 'see scratch/zqlane/plants/log and worktrees/zqlane/build-ev/a\n')
+    git(wt, 'add', 'docs/dev/lanes/zqlane_report.md')
+    git(wt, 'commit', '-qm', 'r')
+    eq(lrun(b, wt, '--apply'), 0)
+    has(b, 'build-ev', 'KEEP', 'committed document names it')
+    assert os.path.exists(b.S + '/zqlane/plants/log') and os.path.exists(wt + '/build-ev/a'), b.out
+    assert not os.path.exists(b.S + '/zqlane/plants/a'), b.out
+
+
+@case
+def lane_stages(b):
+    """A second run at once, a run killed half way, another disk; the plain run deletes after a day, a lane never does."""
+    wt = lane_box(b)
+    put(b.S + '/zqlane/more/a', BIG)
+
+    def elsewhere(m):
+        floor(m)
+        m.same_disk = lambda *a: False
+    eq(lrun(b, wt, '--apply', hook=elsewhere), 2)
+    assert 'another file system' in b.out and not b.held(), b.out
+    st = b.base + '/.scratchprune'
+    os.makedirs(st, exist_ok=True)
+    with open(st + '/lock', 'w') as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        eq(lrun(b, wt, '--apply'), 75)
+
+    def killed(m):
+        floor(m)
+        move, n = m.R.move, []
+
+        def once(*a, **k):
+            if n:
+                raise KeyboardInterrupt
+            n.append(move(*a, **k))
+        m.R.move = once
+    try:
+        lrun(b, wt, '--apply', hook=killed)
+    except KeyboardInterrupt:
+        pass
+    eq(len(b.held()), 1)
+    eq(b.run('--undo', b.runname()), 0, b.out)
+    assert os.path.exists(b.S + '/zqlane/more/a') and os.path.exists(b.S + '/zqlane/plants/a') and not b.held(), b.out
+    eq(lrun(b, wt, '--apply'), 0)
+    eq(len(b.held()), 3, b.out)
+    eq(lrun(b, wt, '--apply', hook=floor), 0)
+    eq(len(b.held()), 3, 'a lane deletes nothing')
+    git(b.repo, 'worktree', 'remove', '--force', wt)
+    eq(b.run('--apply', shift=30 * H), 0, b.out)
+    eq(b.held(), [], b.out)
+
+
+@case
+def lane_badkeep(b):
+    """A keep line that cannot be read as meant keeps everything."""
+    wt = lane_box(b)
+    keep(wt, 'build --')
+    eq(lrun(b, wt, '--apply'), 0)
+    has(b, 'build', 'KEEP', 'has no reason')
+    has(b, 'scratch/zqlane/plants', 'KEEP', 'has no reason')
+    assert os.path.exists(wt + '/build/obj/a') and not b.held(), b.out
+
+
+@case
+def lane_done(b):
+    """scripts/lanecheck: what is left is an issue, a keep line is shown, a bad one is an issue, and the lane passes."""
+    wt = lane_box(b)
+    with open(b.tool + '/scratchprune') as f:
+        src = f.read()
+    put(b.tool + '/scratchprune', src.replace('LANE_FLOOR = 100 << 20', 'LANE_FLOOR = 16 << 10'))
+    put(wt + '/docs/dev/lanes/zqlane_report.md', '# r\n')
+    git(wt, 'add', 'docs/dev/lanes/zqlane_report.md')
+    git(wt, 'commit', '-qm', 'r')
+    env = dict(os.environ, PCREC_TMPDIR=b.base, PCREC_BOXQUEUE_DIR=b.q)
+
+    def check():
+        p = subprocess.run([sys.executable, '-I', b.tool + '/lanecheck', 'zqlane'], cwd=wt, env=env, capture_output=True, text=True, timeout=60)
+        return p.returncode, p.stdout + p.stderr
+    rc, out = check()
+    assert rc == 1 and 'behind: build ' in out and 'behind: scratch/zqlane/plants ' in out and '--lane zqlane --apply' in out, out
+    keep(wt, 'build --', 'nothing-there -- why', 'scratch/zqlane/../zqother -- why', '/etc -- why')
+    rc, out = check()
+    assert rc == 1 and 'build has no reason' in out and 'nothing-there does not exist' in out and out.count('is not a path in your worktree') == 2, out
+    put(wt + '/docs/dev/lanes/zqlane_deliver.txt', 'report: docs/dev/lanes/zqlane_report.md\nkeep: build -- the manager runs it\n'
+        'keep: scratch/zqlane -- logs of the owed run\n')
+    rc, out = check()
+    assert rc == 0 and 'kept by you: build -- the manager runs it' in out, out
+    put(wt + '/docs/dev/lanes/zqlane_deliver.txt', 'report: docs/dev/lanes/zqlane_report.md\n')
+    os.remove(b.base + '/scratch/zqlane/plants/a')
+    put(b.myq + '/pending/1-job', 'zqlane\n')
+    rc, out = check()
+    assert rc == 0 and 'job names this lane' in out, 'a job pending: the lane can still end\n' + out
 
 
 @case

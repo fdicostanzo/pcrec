@@ -4995,3 +4995,4 @@ never edited afterwards.
 - `k283_report.md` — K283: the finish listing built into the machine the attach builds again; it now leaves the compile alone; S5989 (2026-12-30, lane k283, sonnet).
 - `reachlint_report.md` — a sabotage row whose reach probe cannot fail (its miss line holds the expect) is refused: `tests/mech/lib/reach_shape.py`, [REACHSHAPE]; S5667, S5890, S5891, S5950 mended (lane reachlint).
 - `r67time_result/` — R-67, the gcc one-loop byte walk: timed 2026-12-31, FAILS (7.9 % of natural cells over 1.10): verdict, cells, breakdown by compares (main).
+- `laneclose_report.md` — D256: a lane's own cleanup inside `scripts/lanecheck` (`scratchprune --lane`, `keep:` lines) (lane laneclose).
