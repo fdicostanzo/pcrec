@@ -58,7 +58,7 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 
 A commit uniting two lanes' branches.
 - **SC-56** When main has changed a file the subject changes, build the trial merge at setup (`git merge-tree --write-tree`, exported), give the kit a `merged` selector and run main's new suites for that file on it. A merge without a conflict says nothing about a struct that gained a field on one side and an initialiser on the other (r302 F1). When BASE holds lanes that main lacks, compare the trial merge with merge(main, BASE), never with bare main (r442: 626 movers from the missing lanes).
-- **SC-50** Build BOTH parents and the merge; the kit gets a `tri` command (parent A / parent B / merged, one pattern, three answers).
+- **SC-50** Build BOTH parents and the merge; the kit gets a `tri` command (parent A / parent B / merged, one pattern, three answers). Where the branch also flips a default, sweep merge-with-the-deny against main's parent and the merge against the branch's parent BEFORE briefing (r443: two sweeps answered most of the question in 3 minutes).
 - **SC-51** Plant each row's pre-merge shape from EACH parent onto the merged tree. Where two rows now plant one line, check the rows are DISJOINT: each plant against the other row's witness.
 - **SC-52** The structure lens lists every parameter of a function whose caller set the merge changed and checks each still carries a non-constant value. The prose sweep also greps the design docs for every symbol the merge deletes.
 - **SC-53** A sweep counts TIMEOUTS in their own column, never as movers, and a paused sweep re-runs whatever timed out.

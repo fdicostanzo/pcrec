@@ -11085,7 +11085,7 @@ OWNER, verbatim: "walker-build: yes. And congrats!" (to a question that named th
 
 OWNER, verbatim: "Yes" (to: "Shall I ask the kit to rewrite that one loop, and switch all 532 patterns to the DFA with the temporary row for those 17, accepting the losses above?").
 
-1. BUILD GO: `-fno-vm-free-search`'s default ON (lane/capu4d4) with one TEMPORARY table row: a pattern with groups to fill, in whose match no place admits at most two byte values, keeps the old forward scan, run by the DFA. 17 of the 532 corpus patterns today. For two long class strings that means the landmark walk is declined too.
+1. BUILD GO: `-fno-vm-free-search`'s default ON (lane/capu4d4) with one TEMPORARY table row: a pattern with groups to fill, which the window search would take, in whose match no place admits at most two byte values, keeps the old forward scan, run by the DFA. 17 of the 532 corpus patterns today. For two long class strings that means the landmark walk is declined too.
 2. IT GOES when the window search's byte loop and hop no longer lose to the forward scan (R-69 and what follows it). It is an exception to his 2026-11-02 word (no special-case decline of the window search), told to him as one.
 3. ACCEPTED LOSSES (gcc 15.2 -O2): `\b(\w\w)\b` 0.8 to 1.1 cycles a byte; `((?:a(?!b)|ab)(?:cd){0,3}b)` about 5 % on 4 KB with one match; `(b|c)` 26 to 39 and `([+-])\d` 32 to 44 cycles a match on dense text; `(\p{Lowercase}+)\p{Uppercase}` 4,167 to 8,241 cycles for 4 KB without a match until R-70 lands. This is the owner's reading of D208 section 6 for these cells.
 4. The landmark loop's double jump is the kit's to mend (R-70). The repeated "enough bytes left" test ([FIND-MINW]) stays as it is: no form tried gained more than it lost.
