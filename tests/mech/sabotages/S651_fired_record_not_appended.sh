@@ -9,6 +9,6 @@ SAB_DESC="the fired record never grows (fit_record returns before appending an a
 SAB_DOC_FIGURE='Re-run: bash tests/mech/run_sabotage_matrix.sh S651. docs/dev/lanes/decfbB3_report.md carries the lane run.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    rows[*nseq] = r;'
+SAB_BEFORE='    rs->fit_seq_rows[rs->fit_nseq] = r;'
 SAB_AFTER='    return;   /* SABOTAGE S651 */
-    rows[*nseq] = r;'
+    rs->fit_seq_rows[rs->fit_nseq] = r;'

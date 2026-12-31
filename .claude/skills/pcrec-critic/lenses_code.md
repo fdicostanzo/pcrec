@@ -77,6 +77,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **HARN-4** Compile the timed file as the harness does and check the timed site has ONE caller.
 - **HARN-5** Readiness LOADS every measurement set the subject writes with the tree's loader.
 - **HARN-6** Plant a guard that compares two tables with the CONSISTENT edit of both, not one.
+- **HARN-7** A speed run repeated as confirmation uses NEW placement seeds; a gain or loss is called a class only after it survives them.
 
 ## general form (bug fix)
 
@@ -85,6 +86,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **GEN-3** Grep docs/spec and live comments for every emitted string the fix removes.
 - **GEN-4** A new kind that gives an existing FIELD a new meaning takes its reader list from a grep of that field, not of the kind names (r321 F1).
 - **GEN-5** A list ruled for one question ("is it there?") is checked at every converted call: does that call ask it, and did it have a right fallback (r324 F1)?
+- **GEN-6** An attempt that must not become the answer (a probe, a trial): list EVERY exit of that attempt, not only the failing and the fitting end, and say what each leaves behind.
 
 ## parallelism
 
@@ -110,7 +112,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 
 - **CHECK-1** Per new or changed check: what input makes it fail, who chose it, does a witness reach the site, is the population counted (learnings §3)?
 - **CHECK-2** INVARIANCE check ("the kit never reads X"): plant the reader where the containing object is CONSUMED, and demand a reach control (the varied render differs from the absent-object render on at least one site) and a per-row reach table.
-- **CHECK-3** The subject deletes, respells, MOVES or re-indents kit or src text: run `python3 -I scripts/m6read_check_sab_anchors.py` against the review tree (SC-2); a plant may quote a body, not a name.
+- **CHECK-3** The subject deletes, respells, MOVES or re-indents kit or src text: run `python3 -I scripts/m6read_check_sab_anchors.py` against the review tree (SC-2); a plant may quote a body, not a name. Where a NAME is deleted, run it with `--compile` too: an anchor can hold while the plant's text no longer compiles.
 - **CHECK-4** Classify every plant compare as SAME, SILENT-MOVE (rc 0, bytes differ) or LOUD (rc != 0), deleting old outputs first; a LOUD plant is caught by every corpus compile.
 - **CHECK-5** Census or backstop: plant a BYPASS whose text contains none of the conforming call's tokens.
 - **CHECK-6** Declared map or list read by a check: plant a DELETED line and an INVENTED line; both must go red.
@@ -122,7 +124,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-12** An "equivalent mutant" claim in a plant header gets a plant built by the coordinator. A row that plants one member of a compare+hash pair on an interned key also gets a plant of BOTH: a compare-only plant is hash-masked.
 - **CHECK-13** A row declared UNDETECTED whose only detector is a unit's ONE-TIME gate: which standing check reads this invariant until the flip, and does it target THIS defect?
 - **CHECK-14** Every RE-ANCHORED row: did its class gain a sibling site in the same change? Plant the anchor's shape there too.
-- **CHECK-15** After a default flip: which suite arms that "ran the lever" now collapse onto the default, and which witnesses' REFERENCE was the old default?
+- **CHECK-15** After a default flip: which suite arms that "ran the lever" now collapse onto the default, and which witnesses' REFERENCE was the old default? List every UNCHANGED test whose own pattern literals moved, and compile them both ways (r423 F9, F10).
 - **CHECK-16** FILTER (reject-only) design: an under-checking plant returns a superset the end-to-end oracle cannot see (the engine re-verifies), so its checker is an EXACT kit-level comparison; COMMON says so. First name the family check's direction (one-sided or exact).
 - **CHECK-17** A generated answer file whose header says every subject shows a defect: run it through that defect's plant BLOCK BY BLOCK.
 - **CHECK-19** A NEW test section OR script: run every tree-wide test-enumerating audit read-only (the TT-9 san manifest, check_shards, the .PHONY and TEST_SECTIONS lists).
@@ -136,6 +138,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-27** A constant that turns one budget's unit into another is attacked on the shape with the largest ratio that still COMPILES, not only on refused shapes (r289 F1).
 - **CHECK-28** A sabotage header names the red LINES, and the critic compares them with the block the header credits (r289 F3).
 - **CHECK-29** Open the mech arm each new row's SAB_SUITES names and find the detecting script in it: a row whose detector no arm runs comes out UNDETECTED (r299 F5).
+- **CHECK-30** A check that asks a model "where only X is open" prints and pins the count of what it did NOT ask, by the stamp that excluded it (r423 F6). A reach probe asks for a stamp's VALUE, not its presence (r423 F5).
 - **CHECK-30** A new EDGE KIND or table cell needs a witness per edge: list the cells, plant each (r299 F6: one of three call-context cells had none).
 - **CHECK-31** A sweep that fails allocations lists each nested buffer or carrier it claims, plants each one separately, and its fixture fills each one: a plant in the shared primitive proves the primitive, not its callers (r312 F3). A trial that fails an allocation and still answers whole is a FAILURE unless the row says why (r318 F2).
 - **CHECK-32** An expected 0 kept in a table of FLOORS cannot fail: it needs the exact-zero form (r313 F4).
@@ -148,6 +151,8 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-39** A table row that gains a cell or a field: grep every loop over the old count, and ask for one NAMED input whose only effect is in the new cell (r416 F1).
 - **CHECK-40** A checker's poison value is planted: leave out one initialisation and see red (r416 F3).
 - **CHECK-41** A mutant that survives a critic's own shortened runner is run through the real suite before the draft calls it unseen (r418: two of twelve were wrong).
+- **CHECK-42** A trace assertion "row A after row B" over a compile that makes several runs asks for the two rows side by side, or counts per run.
+- **CHECK-43** A record that a check "was asked" does not show that it compares: plant the dead comparison too.
 
 ## house rules
 

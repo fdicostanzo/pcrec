@@ -671,3 +671,12 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-29 merge lane/shown7 minor — tests only: the 38 patterns shown to the owner on 12-29 (964 cases).
 - 2026-12-29 merge lane/shown7pins none — the corpus counts, the forced-VM start-set list and the D3 census moved by lane/shown7 (CI red at 4dc2c14df on them alone).
 - 2026-12-29 merge 43146529c lane/memfn-r64u2p major — the kit's byte loop is a named macro in every artifact that has it (R-64 U2', D240 add. 1): text moves, machine code does not (censuses on gcc 15.2, gcc 16, clang). Cloud test green at fa940c740.
+- 2026-12-30 merge 257de4a43 lanes tieredred, unrun6 none — tests only: test-tiered-entry mended and part of make test; the specimen check mended.
+- 2026-12-30 merge 23adf6783 lane/k278b minor — K278, K281: patterns refused for size that compile without their prefilter now compile (7 of 7,655 corpus patterns; no other artifact moves). Cloud green on the branch: test, recidentity, axes (one arm locally), 15 mech rows.
+- 2026-12-30 merge 0712ea449 lane/k283 minor — K283, K284: memory faults in a harness listing and in a declined DFA; no emitted text moves (4,530 pairs). Cloud test green at 0e63257b0.
+- RUN 2026-12-30 c18bf8e29 CLOUD suite GREEN (seven of seven parts; the last, mech, run 52681643698, 14:01; growth run 52681820088). Landed since that commit: 257de4a43 (tests), 23adf6783 (K278, K281), 0712ea449 (K283, K284).
+- 2026-12-30 merge lane/k285b minor — K285: no internal error on very large patterns or lowered limits (0 of 1,320 extreme inputs, was 211); no corpus pattern's text moves, 169 inputs past the size limits do, as ruled. Cloud test green at ae453b974; growth and 13 mech rows green at 7864a9069 (code the same since).
+- 2026-12-30 merge lane/reachlint none — tests only: a sabotage row whose reach probe cannot fail is refused; four rows mended, each DETECTED.
+- 2026-12-30 merge lane/k286 minor — K286: a pattern near the size limits keeps its prefilter where a smaller unroll factor fits (40 of 1,320 extreme inputs; 0 corpus movers); K288 in part.
+- 2026-12-31 merge lane/reachprobe none — tests only: a reach probe is run again with two compilers that do nothing; two rows that passed both are mended. Cloud test green at 2e38029db, five rows DETECTED.
+- 2026-12-31 merge lane/laneclose none — scripts and docs only: a lane puts away its own leftovers over 100 MB before it ends (D256). Cloud test green at d4a67ec61.

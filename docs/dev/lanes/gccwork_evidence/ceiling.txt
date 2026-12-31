@@ -1,0 +1,23 @@
+pattern	options	result
+(a|b)*a(?:a|b){10}		compiles, 2048 states written, walk of 432377 bytes
+(a|b)*a(?:a|b){11}		pcrec: --engine=dfa cannot report this pattern's groups: the code that finds them is over a limit (500000 bytes, --max-emit-code-bytes)
+(a|b)*a(?:a|b){12}		pcrec: --engine=dfa cannot report this pattern's groups: the machine that finds them is over a limit (4096 states)
+(a|b)*a(?:a|b){11}	--max-emit-code-bytes=100000000 --max-emit-bytes=100000000	compiles, 4096 states written, walk of 868601 bytes
+(a|b)*a(?:a|b){12}	--max-emit-code-bytes=100000000 --max-emit-bytes=100000000	pcrec: --engine=dfa cannot report this pattern's groups: the machine that finds them is over a limit (4096 states)
+(a|b)*a(?:a|b){12}	--max-emit-code-bytes=100000000 --max-emit-bytes=100000000 --max-dfa-states-goto=1000000	pcrec: --engine=dfa cannot report this pattern's groups: the machine that finds them is over a limit (4096 states)
+(a+)x*b{4000}c		compiles, 4 states written, walk of 479 bytes
+(a+)x*b{5000}c		pcrec: --engine=dfa cannot report this pattern's groups: the machine that finds them is over a limit (4096 states)
+(a+)x*b{5000}c	--max-dfa-states-goto=1000000	pcrec: --engine=dfa cannot report this pattern's groups: the machine that finds them is over a limit (4096 states)
+(a+)x*b{5000}c	--no-captures	compiles, 0 states written, walk of 0 bytes
+^(a+)x*b{5000}c		pcrec: pattern too large: 842845 bytes of emitted code (limit 500000), which gcc cannot compile in reasonable time. Repeat counts MULTIPLY through nesting -- lower a count, or raise --max-emit-code-by
+^(a+)x*b{5000}c	--max-emit-code-bytes=100000000 --max-emit-bytes=100000000	compiles, 4 states written, walk of 479 bytes
+^(a+)x*b{12000}c	--max-emit-code-bytes=100000000 --max-emit-bytes=100000000	pcrec: pattern too complex for the DFA engine (>10000 states; try --engine=vm)
+^(a+)x*b{12000}c	--max-emit-code-bytes=100000000 --max-emit-bytes=100000000 --max-dfa-states-goto=1000000	pcrec: --engine=dfa cannot report this pattern's groups: building the machine that finds them is over a limit (48000000 state-set elements, --max-subset-elems)
+^(a|b)*a(?:a|b){12}	--max-emit-code-bytes=100000000 --max-emit-bytes=100000000	pcrec: --engine=dfa cannot report this pattern's groups: building the machine that finds them is over a limit (48000000 state-set elements, --max-subset-elems)
+^(a|b)*a(?:a|b){12}	--max-emit-code-bytes=100000000 --max-emit-bytes=100000000 --max-subset-elems=1000000000	compiles, 8192 states written, walk of 1741049 bytes
+(?:(a{1,2000})b)*c		compiles, 2002 states written, walk of 426900 bytes
+(?:(a{1,3000})b)*c		pcrec: --engine=dfa cannot report this pattern's groups: the code that finds them is over a limit (500000 bytes, --max-emit-code-bytes)
+(\w+)=.{0,10}(\d+)		compiles, 23 states written, walk of 4969 bytes
+(\w+)\W+(?:\w+\W+){0,5}(\w+)		compiles, 14 states written, walk of 2103 bytes
+(\w+) .{0,12}x		compiles, 28 states written, walk of 4799 bytes
+(\w+)[^\n]{0,8}error		compiles, 45 states written, walk of 7980 bytes

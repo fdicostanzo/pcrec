@@ -50,6 +50,7 @@ other section.
 Maintenance: update this file when files are added/removed or the log
 format changes.
 
+- **overflow_prefilter.rxt** (`overflow_prefilter.gen.py`) — K278: the answers of patterns that ship only without the prefilter a DFA overflow left, and three neighbours.
 - **tune_return.rxt** (`tune_return.gen.py`) — K244: the answers of patterns only `--tune=min-size` fits.
 - **size_term.rxt** — [ART-SIZE] STEP 2's ANSWER cells (added 2026-08-29).
   It is here because it belongs to the

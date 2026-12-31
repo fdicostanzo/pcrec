@@ -1,0 +1,10 @@
+--- a/src/core/compile.c
++++ b/src/core/compile.c
+@@ -4015,6 +4015,7 @@
+              * [K100] the restart includes the K the ladder wrote: left
+              * in place, the "default" attempt ran at the leaked K, its
+              * term read `option` and the ladder never ran again. */
++            if (st_phase == ST_FINAL && rung->act == FIT_DROP_END_MARK) { memset(st_ok, 0, sizeof st_ok); if (err) err->msg[0] = 0; continue; }
+             defo.unroll_k = user_unroll_k;
+             st_phase = ST_DEFAULT; st_idx = 0; st_final_k = 0;
+             st_rescue = false; st_capexcl = false; st_past_nodes = false;

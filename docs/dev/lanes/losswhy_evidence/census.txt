@@ -1,0 +1,16 @@
+patterns 7996; compiled D 7456 N 7456 L 7456 G 5500
+attempt walker, a block a state            D   492 N   498 L   492 G   386
+engine dfa                                 D  4454 N  5534 L  4464 G  5500
+engine vm                                  D  3002 N  1922 L  2992 G     0
+landmark walk                              D   111 N   164 L   125 G   161
+landmark walk with the read count          D    65 N    93 L    71 G    91
+landmark walk, landmark by table           D    11 N    14 L    12 G    14
+length test at every start-state byte      D    66 N   121 L    86 G   121
+sampled                                    D     0 N   116 L     0 G    88
+sampled, blocks packed                     D     0 N    88 L     0 G    69
+search -                                   D  4454 N  5534 L  4464 G  5500
+search dfa                                 D     0 N     0 L   566 G     0
+search vm                                  D  3002 N  1922 L  2426 G     0
+start and end stored apart                 D  5976 N  6098 L  5966 G  5280
+two memchr cursors                         D    86 N   109 L    99 G   109
+window search, hop by a table              D    29 N    31 L    31 G    31

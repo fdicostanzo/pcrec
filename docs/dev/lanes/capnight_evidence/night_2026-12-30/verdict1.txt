@@ -1,0 +1,384 @@
+SECTION 6, after 2 run(s). Tree c18bf8e29. 16 code layouts a run.
+
+attempt    S  12 patterns  mean 0.343  floor 0.016  TWIN2/TWIN 0.990  sees 1.08 yes 1.10 yes | row 4 passes
+attempt    N  12 patterns  mean 0.694  floor 0.195  TWIN2/TWIN 1.153  sees 1.08 yes 1.10 yes | row 0 UNDECIDED twice: to the owner (floor 19.5 % is above 3 %)
+attempt    F  12 patterns  mean 0.628  floor 0.010  TWIN2/TWIN 1.002  sees 1.08 yes 1.10 yes | row 4 passes
+cover      S  12 patterns  mean 0.884  floor 0.010  TWIN2/TWIN 0.998  sees 1.08 yes 1.10 yes | row 4 passes | row 3, TO THE OWNER: \b(\w\w)\b
+cover      N  12 patterns  mean 1.091  floor 0.010  TWIN2/TWIN 1.000  sees 1.08 yes 1.10 yes | row 1 SLOWER: the switch does not land as it is | row 3, TO THE OWNER: \b(\w\w)\b
+cover      F  12 patterns  mean 0.488  floor 0.019  TWIN2/TWIN 0.993  sees 1.08 yes 1.10 yes | row 4 passes
+rev-end    S  12 patterns  mean 0.387  floor 0.010  TWIN2/TWIN 0.995  sees 1.08 yes 1.10 yes | row 4 passes
+rev-end    N  11 patterns  mean 0.731  floor 0.103  TWIN2/TWIN 1.081  sees 1.08 yes 1.10 yes | row 0 UNDECIDED twice: to the owner (floor 10.3 % is above 3 %)
+rev-end    F  12 patterns  mean 0.635  floor 0.010  TWIN2/TWIN 0.996  sees 1.08 yes 1.10 yes | row 4 passes
+unanchored S  12 patterns  mean 0.825  floor 0.010  TWIN2/TWIN 0.999  sees 1.08 yes 1.10 yes | row 4 passes
+unanchored N  12 patterns  mean 0.981  floor 0.010  TWIN2/TWIN 1.000  sees 1.08 yes 1.10 yes | row 4 passes
+unanchored F  12 patterns  mean 0.781  floor 0.010  TWIN2/TWIN 1.000  sees 1.08 yes 1.10 yes | row 4 passes
+bench      S  10 patterns  mean 0.847  floor 0.010  TWIN2/TWIN 0.998  sees 1.08 yes 1.10 yes | row 4 passes
+bench      N  10 patterns  mean 0.989  floor 0.010  TWIN2/TWIN 1.000  sees 1.08 yes 1.10 yes | row 4 passes
+bench      F  10 patterns  mean 0.502  floor 0.010  TWIN2/TWIN 0.999  sees 1.08 yes 1.10 yes | row 4 passes
+
+guard ([aeiou])[bcdfg][hjklm]...                     N  1.975 then 1.977 | row 2 SLOWER twice: to the owner
+guard ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][B N  1.985 then 1.974 | row 2 SLOWER twice: to the owner
+guard (?<g>\b\w)(?&g)*                               N  0.987 | row 4 passes
+guard (\w+?(?:\b|))                                  N  0.993 | row 4 passes
+guard (\w)\b                                         N  0.996 | row 4 passes
+guard ([^a-z ])                                      N  1.978 then 1.980 | row 4 slower twice, accepted: D242
+guard \b(\d{4})\b                                    N  2.969 then 2.972 | row 2 SLOWER twice: to the owner
+guard (?i)error: (.*)                                S  0.769 | row 4 passes
+guard (b|c)                                          F  1.552 then 1.544 | row 2 SLOWER twice: to the owner
+guard (?i)(q)r                                       F  1.161 | row 4 passes
+guard (a)(?=b)                                       S  0.978 | row 4 passes
+guard ((?:a(?!b)|ab)(?:cd){0,3}b)                    S  1.050 then 1.050 | row 2 SLOWER twice: to the owner
+guard (a+?)$                                         M  1.012 | row 4 passes
+guard (\p{L}+)$                                      M  1.041 | row 4 passes
+watch ([.!?])\s                                      S  1.578 then 1.581 | row 3 over 1.2 twice: to the owner
+watch ([.!?])\s                                      N  1.589 then 1.589 | row 3 over 1.2 twice: to the owner
+watch ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][B S  1.551 then 1.551 | row 3 over 1.2 twice: to the owner
+watch ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][B N  1.728 then 1.727 | row 3 over 1.2 twice: to the owner
+watch ([+-])\d                                       F  1.470 then 1.406 | row 3 over 1.2 twice: to the owner
+watch (\p{Lowercase}+)\p{Uppercase}                  S  1.948 then 1.955 | row 3 over 1.2 twice: to the owner
+watch (\p{Lowercase}+)\p{Uppercase}                  N  1.977 then 1.973 | row 3 over 1.2 twice: to the owner
+
+== one search, one match: ns before -> after; noise = the larger of |TWIN2 - TWIN| and TWIN's quartile range; cycles before -> after
+cell  attempt       ^(?+1)(a|b)$                                       1         7.5 ->        2.7  noise     0.2        39.3 ->       14.5  faster
+cell  attempt       (?:\Gab|x)(cat)(?=dog)                             1        33.8 ->       27.9  noise     0.2       179.7 ->      148.5  faster
+cell  attempt       ^(a)(?-1){2}b$                                     1        10.2 ->        3.2  noise     0.1        54.0 ->       17.0  faster
+cell  attempt       ^(a)(?-01)$                                        1         8.4 ->        2.7  noise     1.4        44.7 ->       14.6  faster
+cell  attempt       ^(a|b)(?-1)$                                       1         8.7 ->        2.7  noise     0.0        46.6 ->       14.5  faster
+cell  attempt       ((?m)^a+b)                                         1         7.3 ->        5.1  noise     0.1        38.1 ->       26.6  faster
+cell  attempt       ^(a)(?1){1,3}b$                                    1        13.7 ->        3.1  noise     0.1        72.3 ->       16.2  faster
+cell  attempt       ^(a)(?1)*b$                                        1         8.8 ->        2.5  noise     0.1        45.9 ->       13.0  faster
+cell  attempt       ^(a|b)\g'-1'$                                      1         8.8 ->        2.7  noise     0.0        46.6 ->       14.6  faster
+cell  attempt       ^(a|b)(?1)$                                        1         8.7 ->        2.7  noise     0.0        46.6 ->       14.5  faster
+cell  attempt       ^(a)(?1)+b$                                        1        13.5 ->        2.7  noise     0.1        70.8 ->       14.0  faster
+cell  attempt       (^a){1,3}                                          1         7.5 ->        2.5  noise     0.1        39.0 ->       13.0  faster
+cell  cover         (?'n'a)                                            1        22.8 ->       21.1  noise     0.1       121.0 ->      112.3  faster
+cell  cover         (\d{4})-(\d{2})-(\d{2})                            1        42.3 ->       25.4  noise     0.2       225.6 ->      135.7  faster
+cell  cover         (a){2,2}c                                          1        29.3 ->       21.1  noise     0.3       156.8 ->      113.1  faster
+cell  cover         \b(\w\w)\b                                         1      1043.1 ->     3822.8  noise    16.4      5519.7 ->    20479.7  SLOWER
+cell  cover         ((?!a)z)                                           1        22.9 ->       21.1  noise     0.2       121.9 ->      112.3  faster
+cell  cover         ((?<!a)z)                                          1        23.8 ->       20.8  noise     0.1       126.6 ->      110.7  faster
+cell  cover         (\bcat\b)+                                         1        42.2 ->       21.3  noise     0.4       224.8 ->      113.0  faster
+cell  cover         (ab)                                               1        23.6 ->       21.3  noise     0.1       125.3 ->      113.1  faster
+cell  cover         (a)(b)                                             1        25.1 ->       21.1  noise     0.2       132.5 ->      111.9  faster
+cell  cover         (?<nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn     1        22.5 ->       21.1  noise     0.2       119.7 ->      112.3  faster
+cell  cover         a(\Qb+c\E)d                                        1        29.5 ->       21.1  noise     0.2       157.8 ->      112.9  faster
+cell  cover         (a)(?:b)(c)                                        1        28.2 ->       21.1  noise     0.1       149.7 ->      112.2  faster
+cell  rev-end       (a\n|a)$                                           1         7.0 ->        2.3  noise     0.3        36.4 ->       12.0  faster
+cell  rev-end       (a\n??)$                                           1         7.5 ->        2.3  noise     0.2        39.1 ->       12.1  faster
+cell  rev-end       (a+)$                                              1         4.4 ->        2.7  noise     0.0        23.0 ->       14.0  faster
+cell  rev-end       (\b\w+)$                                           1         5.0 ->        2.5  noise     0.0        26.0 ->       13.0  faster
+cell  rev-end       (\w{1,2})(?:(?=)|)$                                1        11.4 ->        2.5  noise     0.3        59.5 ->       13.0  faster
+cell  rev-end       (?s)(.+)$                                          1         4.5 ->        2.8  noise     0.2        23.6 ->       14.5  faster
+cell  rev-end       (\bfoo)$                                           1         5.8 ->        3.3  noise     0.1        30.3 ->       17.1  faster
+cell  rev-end       ((a)(b))$                                          1         6.6 ->        2.9  noise     0.1        34.5 ->       15.2  faster
+cell  rev-end       (ab|a)$                                            1         7.1 ->        2.5  noise     0.4        36.9 ->       13.0  faster
+cell  rev-end       (a\n?)$                                            1         4.6 ->        2.3  noise     0.0        24.0 ->       12.0  faster
+cell  rev-end       ((?<!b)\s+?\n?$)                                   1         8.1 ->        2.3  noise     0.1        42.1 ->       12.0  faster
+cell  rev-end       ((?:(?<=aaa)|)(a{1,4}))$                           1        13.1 ->        2.9  noise     0.1        68.4 ->       15.0  faster
+cell  unanchored    ([ab]{0,4}b?c)                                     1        31.8 ->       24.1  noise     0.3       168.6 ->      127.6  faster
+cell  unanchored    ((?<*ab|cd)z)                                      1        29.0 ->       25.6  noise     0.2       153.2 ->      135.5  faster
+cell  unanchored    (?:a|bb)?(cat)dog                                  1        51.8 ->       40.7  noise     0.4       277.3 ->      218.4  faster
+cell  unanchored    (ab){2,4}                                          1        43.6 ->       36.7  noise     0.2       234.9 ->      197.7  faster
+cell  unanchored    ((?:ab|a){0,4}b)                                   1        41.2 ->       33.8  noise     0.2       219.7 ->      180.2  faster
+cell  unanchored    ((?:[ab]{0,2}c)+d)                                 1        59.2 ->       46.8  noise     0.2       315.9 ->      249.9  faster
+cell  unanchored    ((?:a(?!q)|aq)(?:xy){0,4}q)                        1        47.2 ->       36.8  noise     0.2       251.8 ->      196.5  faster
+cell  unanchored    (ab){1,3}                                          1        31.4 ->       25.2  noise     0.1       167.8 ->      134.9  faster
+cell  unanchored    et(\d+)y                                           1        62.0 ->       55.7  noise     0.2       332.9 ->      298.7  faster
+cell  unanchored    ((?<!ab|cd)z)                                      1        32.5 ->       23.5  noise     0.2       171.3 ->      124.4  faster
+cell  unanchored    (a)++                                              1        23.6 ->       21.5  noise     0.1       124.7 ->      113.8  faster
+cell  unanchored    (ab|ac){2,4}                                       1        88.2 ->       81.8  noise     0.3       471.4 ->      437.1  faster
+cell  bench         \b((?:A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANP     1        62.4 ->       41.9  noise     0.2       334.1 ->      224.4  faster
+cell  bench         \b(github_pat_[0-9a-zA-Z_]{82})\b                  1       182.9 ->      129.5  noise     0.5       986.9 ->      698.1  faster
+cell  bench         (?i)https://hooks.slack.com/services/(T[a-z0-9     1       247.8 ->      209.8  noise     2.8      1338.2 ->     1131.8  faster
+cell  bench         (?'w'cat)                                          1        26.4 ->       20.9  noise     0.1       140.3 ->      111.5  faster
+cell  bench         (?<w>cat)                                          1        26.3 ->       20.9  noise     0.2       140.4 ->      111.5  faster
+cell  bench         (\d{2})(?-1)                                       1       776.3 ->      764.9  noise     7.7      4177.2 ->     4125.5  faster
+cell  bench         (?+1)(\d{2})                                       1       776.6 ->      766.6  noise     7.5      4172.4 ->     4125.5  faster
+cell  bench         (\d{2})\g<1>                                       1       776.0 ->      765.1  noise     5.5      4176.2 ->     4125.5  faster
+cell  bench         (?P<d>\d{2})(?P>d)                                 1       776.5 ->      764.8  noise     9.5      4178.0 ->     4125.5  faster
+cell  bench         (cat)                                              1        26.4 ->       20.9  noise     0.2       140.7 ->      111.5  faster
+guard unanchored    (?i)error: (.*)                                    1        52.4 ->       40.3  noise     0.3       280.1 ->      215.5  faster
+guard cover         (a)(?=b)                                           1       227.9 ->      222.9  noise     0.7      1234.9 ->     1205.5  faster
+guard unanchored    ((?:a(?!b)|ab)(?:cd){0,3}b)                        1       634.7 ->      666.7  noise     3.3      3404.6 ->     3581.1  SLOWER
+watch attempt       ^(a)\18$                                           1         3.8 ->        3.0  noise     0.4        20.1 ->       15.5  faster
+watch attempt       ^(a)[\1]$                                          1         3.3 ->        2.8  noise     0.6        17.5 ->       14.5  
+watch attempt       ^(a)\10$                                           1         3.4 ->        2.8  noise     0.7        17.5 ->       14.6  
+watch cover         ([.!?])\s                                          1       776.3 ->     1225.2  noise     6.4      4176.3 ->     6616.8  SLOWER
+watch cover         (?<=x)(a|b)(?1)                                    1        27.8 ->       21.3  noise     0.2       147.4 ->      112.8  faster
+watch cover         ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][B     1       789.4 ->     1224.1  noise     6.1      4244.3 ->     6600.2  SLOWER
+watch cover         (a)\18                                             1        27.0 ->       21.1  noise     0.1       144.3 ->      112.5  faster
+watch cover         ([[:upper:]]{2})\b                                 1       778.2 ->      764.2  noise     7.0      4207.4 ->     4123.5  faster
+watch cover         ([+-])\d                                           1       776.3 ->       64.2  noise     3.8      4176.2 ->      344.5  faster
+watch cover         ([\x23\x25\x27\x29\x2b\x2d\x2f\x31\x33\x35\x37     1       787.4 ->      768.0  noise     9.3      4242.2 ->     4143.6  faster
+watch cover         ([\x23\x25\x27\x29\x2b\x2d\x2f\x31\x33\x35\x37     1       789.3 ->      767.2  noise     7.4      4257.3 ->     4142.4  faster
+watch cover         (?m)(a\n^)                                         1        25.0 ->       21.2  noise     0.1       133.0 ->      112.7  faster
+watch cover         (a)\10                                             1        23.5 ->       21.2  noise     0.1       124.7 ->      112.4  faster
+watch landmark-walk (\d+)-x                                            1       802.4 ->       30.0  noise     2.2      4325.4 ->      161.4  faster
+watch landmark-walk ([a-z]+)@                                          1       801.4 ->       27.4  noise     3.4      4317.8 ->      147.5  faster
+watch landmark-walk (a+?)b                                             1        53.4 ->       27.5  noise     0.2       285.4 ->      147.6  faster
+watch landmark-walk a(b|c)+d                                           1        57.8 ->       30.2  noise     0.2       310.8 ->      162.3  faster
+watch landmark-walk (a|b|c)+d                                          1       800.2 ->       27.6  noise     5.5      4313.3 ->      148.6  faster
+watch landmark-walk (?P<n>a)+d                                         1        53.4 ->       27.7  noise     0.3       286.6 ->      148.5  faster
+watch landmark-walk e(\d+)y                                            1        56.0 ->       30.4  noise     0.4       300.9 ->      163.3  faster
+watch landmark-walk (\p{Lowercase}+)\p{Uppercase}                      1       788.7 ->     1535.9  noise    10.7      4214.8 ->     8236.0  SLOWER
+watch landmark-walk (?i:t)(\d+)y                                       1       802.9 ->       29.9  noise     8.7      4315.6 ->      160.8  faster
+
+== one search, no match: ns before -> after; noise = the larger of |TWIN2 - TWIN| and TWIN's quartile range; cycles before -> after
+cell  attempt       ^(?+1)(a|b)$                                       0         2.6 ->        1.9  noise     0.6        14.0 ->       10.0  faster
+cell  attempt       (?:\Gab|x)(cat)(?=dog)                             0        21.2 ->       21.0  noise     0.1       113.0 ->      111.6  faster
+cell  attempt       ^(a)(?-1){2}b$                                     0         3.0 ->        1.9  noise     0.6        16.0 ->       10.0  faster
+cell  attempt       ^(a)(?-01)$                                        0         3.2 ->        1.9  noise     0.6        17.0 ->       10.0  faster
+cell  attempt       ^(a|b)(?-1)$                                       0         3.2 ->        1.9  noise     0.6        17.0 ->       10.0  faster
+cell  attempt       ((?m)^a+b)                                         0        20.5 ->       20.4  noise     0.1       109.0 ->      108.9  
+cell  attempt       ^(a)(?1){1,3}b$                                    0         3.2 ->        1.9  noise     0.5        17.0 ->       10.0  faster
+cell  attempt       ^(a)(?1)*b$                                        0         5.0 ->        3.0  noise     0.6        26.5 ->       16.0  faster
+cell  attempt       ^(a|b)\g'-1'$                                      0         2.9 ->        1.9  noise     0.6        15.5 ->       10.0  faster
+cell  attempt       ^(a|b)(?1)$                                        0         2.9 ->        1.9  noise     0.6        15.5 ->       10.0  faster
+cell  attempt       ^(a)(?1)+b$                                        0         5.2 ->        3.1  noise     0.6        27.5 ->       16.5  faster
+cell  attempt       (^a){1,3}                                          0         5.0 ->        3.2  noise     0.6        27.0 ->       17.0  faster
+cell  cover         (?'n'a)                                            0        21.0 ->       20.7  noise     0.1       111.7 ->      109.5  faster
+cell  cover         (\d{4})-(\d{2})-(\d{2})                            0        20.8 ->       20.9  noise     0.1       110.3 ->      111.2  
+cell  cover         (a){2,2}c                                          0        20.8 ->       21.0  noise     0.2       110.3 ->      111.3  SLOWER
+cell  cover         \b(\w\w)\b                                         0      1031.2 ->     3832.0  noise     8.4      5510.6 ->    20517.5  SLOWER
+cell  cover         ((?!a)z)                                           0        21.4 ->       20.7  noise     0.1       113.4 ->      109.6  faster
+cell  cover         ((?<!a)z)                                          0        21.6 ->       20.8  noise     0.2       114.2 ->      110.1  faster
+cell  cover         (\bcat\b)+                                         0        21.8 ->       20.6  noise     0.1       116.0 ->      109.3  faster
+cell  cover         (ab)                                               0        21.4 ->       20.8  noise     0.1       113.9 ->      111.0  faster
+cell  cover         (a)(b)                                             0        21.3 ->       20.8  noise     0.1       113.4 ->      110.5  faster
+cell  cover         (?<nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn     0        21.0 ->       20.6  noise     0.1       111.6 ->      109.4  faster
+cell  cover         a(\Qb+c\E)d                                        0        21.2 ->       20.9  noise     0.1       112.7 ->      110.8  faster
+cell  cover         (a)(?:b)(c)                                        0        21.2 ->       21.0  noise     0.0       112.2 ->      111.2  faster
+cell  rev-end       (a\n|a)$                                           0         3.0 ->        2.5  noise     0.4        16.0 ->       13.0  faster
+cell  rev-end       (a\n??)$                                           0         3.4 ->        2.1  noise     0.2        18.0 ->       11.0  faster
+cell  rev-end       (a+)$                                              0         3.4 ->        2.8  noise     0.6        18.0 ->       15.0  
+cell  rev-end       (\b\w+)$                                           0         3.6 ->        2.8  noise     0.6        19.0 ->       15.0  faster
+cell  rev-end       (\w{1,2})(?:(?=)|)$                                0         4.2 ->        2.7  noise     0.5        22.0 ->       14.0  faster
+cell  rev-end       (\bfoo)$                                           0         3.4 ->        2.8  noise     0.6        18.0 ->       15.0  faster
+cell  rev-end       ((a)(b))$                                          0         3.7 ->        2.6  noise     0.5        19.5 ->       14.0  faster
+cell  rev-end       (ab|a)$                                            0         3.2 ->        2.7  noise     0.4        17.0 ->       14.0  faster
+cell  rev-end       (a\n?)$                                            0         3.2 ->        2.5  noise     0.6        17.0 ->       13.0  faster
+cell  rev-end       ((?<!b)\s+?\n?$)                                   0         3.8 ->        2.3  noise     0.4        20.0 ->       12.1  faster
+cell  rev-end       ((?:(?<=aaa)|)(a{1,4}))$                           0         4.5 ->        2.6  noise     0.6        24.0 ->       14.0  faster
+cell  unanchored    ([ab]{0,4}b?c)                                     0        21.9 ->       20.9  noise     0.1       115.9 ->      111.0  faster
+cell  unanchored    ((?<*ab|cd)z)                                      0        21.9 ->       20.6  noise     0.1       116.1 ->      109.2  faster
+cell  unanchored    (?:a|bb)?(cat)dog                                  0        21.3 ->       20.7  noise     0.0       113.2 ->      110.5  faster
+cell  unanchored    (ab){2,4}                                          0        20.6 ->       20.8  noise     0.0       110.0 ->      110.8  SLOWER
+cell  unanchored    ((?:ab|a){0,4}b)                                   0        21.1 ->       20.6  noise     0.1       112.0 ->      109.4  faster
+cell  unanchored    ((?:[ab]{0,2}c)+d)                                 0        21.8 ->       21.0  noise     0.1       115.9 ->      111.5  faster
+cell  unanchored    ((?:a(?!q)|aq)(?:xy){0,4}q)                        0        21.0 ->       20.7  noise     0.1       111.6 ->      110.2  faster
+cell  unanchored    (ab){1,3}                                          0        21.1 ->       21.2  noise     0.0       112.1 ->      112.6  SLOWER
+cell  unanchored    et(\d+)y                                           0        20.4 ->       21.0  noise     0.1       108.5 ->      111.9  SLOWER
+cell  unanchored    ((?<!ab|cd)z)                                      0        21.9 ->       20.6  noise     0.0       116.1 ->      109.4  faster
+cell  unanchored    (a)++                                              0        21.2 ->       20.7  noise     0.1       112.3 ->      109.8  faster
+cell  unanchored    (ab|ac){2,4}                                       0        63.9 ->       64.6  noise     0.3       338.8 ->      342.9  SLOWER
+cell  bench         \b((?:A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANP     0        21.3 ->       21.0  noise     0.0       112.9 ->      111.5  faster
+cell  bench         \b(github_pat_[0-9a-zA-Z_]{82})\b                  0        20.7 ->       20.8  noise     0.0       110.3 ->      110.7  SLOWER
+cell  bench         (?i)https://hooks.slack.com/services/(T[a-z0-9     0        21.3 ->       21.0  noise     0.0       113.3 ->      111.7  faster
+cell  bench         (?'w'cat)                                          0        21.1 ->       20.7  noise     0.0       112.2 ->      110.0  faster
+cell  bench         (?<w>cat)                                          0        21.1 ->       20.7  noise     0.0       112.2 ->      110.1  faster
+cell  bench         (\d{2})(?-1)                                       0       769.9 ->      764.9  noise     2.5      4149.3 ->     4128.4  faster
+cell  bench         (?+1)(\d{2})                                       0       770.4 ->      764.9  noise     2.6      4154.8 ->     4129.0  faster
+cell  bench         (\d{2})\g<1>                                       0       770.4 ->      764.3  noise     2.1      4153.2 ->     4128.4  faster
+cell  bench         (?P<d>\d{2})(?P>d)                                 0       771.5 ->      766.2  noise     3.7      4157.5 ->     4128.4  faster
+cell  bench         (cat)                                              0        21.1 ->       20.7  noise     0.0       112.2 ->      110.1  faster
+guard cover         ([aeiou])[bcdfg][hjklm]...                         0       772.3 ->     1525.3  noise     6.1      4172.0 ->     8226.6  SLOWER
+guard cover         ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][B     0       772.5 ->     1533.2  noise     7.3      4164.3 ->     8241.0  SLOWER
+guard cover         (?<g>\b\w)(?&g)*                                   0       774.9 ->      764.8  noise     3.8      4188.3 ->     4130.2  faster
+guard cover         (\w+?(?:\b|))                                      0       771.2 ->      766.2  noise    10.2      4159.6 ->     4137.1  
+guard cover         (\w)\b                                             0       769.9 ->      766.6  noise     3.0      4150.7 ->     4139.1  faster
+guard cover         ([^a-z ])                                          0       752.3 ->     1488.1  noise     3.5      4051.1 ->     8031.1  SLOWER
+guard cover         \b(\d{4})\b                                        0       753.8 ->     2238.4  noise     3.8      4060.4 ->    12050.1  SLOWER
+watch attempt       ^(a)\18$                                           0         2.8 ->        1.9  noise     0.6        15.0 ->       10.0  faster
+watch attempt       ^(a)[\1]$                                          0         2.6 ->        1.9  noise     0.6        14.0 ->       10.0  faster
+watch attempt       ^(a)\10$                                           0         3.0 ->        1.9  noise     0.2        16.0 ->       10.0  faster
+watch cover         ([.!?])\s                                          0       771.4 ->     1225.5  noise     2.3      4166.7 ->     6620.7  SLOWER
+watch cover         (?<=x)(a|b)(?1)                                    0        21.4 ->       20.9  noise     0.1       113.8 ->      110.8  faster
+watch cover         ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][B     0       771.5 ->     1333.5  noise     2.0      4166.1 ->     7188.6  SLOWER
+watch cover         (a)\18                                             0        21.3 ->       20.9  noise     0.0       113.6 ->      111.4  faster
+watch cover         ([[:upper:]]{2})\b                                 0       768.4 ->      764.0  noise     1.6      4148.7 ->     4127.5  faster
+watch cover         ([+-])\d                                           0       775.6 ->       63.1  noise     2.8      4165.8 ->      338.2  faster
+watch cover         ([\x23\x25\x27\x29\x2b\x2d\x2f\x31\x33\x35\x37     0       771.4 ->      766.3  noise     3.1      4164.3 ->     4137.8  faster
+watch cover         ([\x23\x25\x27\x29\x2b\x2d\x2f\x31\x33\x35\x37     0       771.4 ->      766.0  noise     2.2      4167.3 ->     4137.9  faster
+watch cover         (?m)(a\n^)                                         0        21.9 ->       20.8  noise     0.1       116.7 ->      110.4  faster
+watch cover         (a)\10                                             0        21.4 ->       20.8  noise     0.1       113.9 ->      110.4  faster
+watch landmark-walk (\d+)-x                                            0        20.6 ->       20.8  noise     0.0       109.6 ->      111.0  SLOWER
+watch landmark-walk ([a-z]+)@                                          0        20.5 ->       20.6  noise     0.0       109.2 ->      109.9  SLOWER
+watch landmark-walk (a+?)b                                             0        20.6 ->       21.1  noise     0.0       109.7 ->      112.5  SLOWER
+watch landmark-walk a(b|c)+d                                           0        20.4 ->       20.9  noise     0.1       108.7 ->      111.4  SLOWER
+watch landmark-walk (a|b|c)+d                                          0        20.5 ->       20.6  noise     0.0       109.2 ->      109.9  SLOWER
+watch landmark-walk (?P<n>a)+d                                         0        20.7 ->       21.1  noise     0.1       110.2 ->      112.5  SLOWER
+watch landmark-walk e(\d+)y                                            0        20.4 ->       20.9  noise     0.2       108.7 ->      111.5  SLOWER
+watch landmark-walk (\p{Lowercase}+)\p{Uppercase}                      0       775.5 ->     1533.1  noise     5.4      4168.6 ->     8240.6  SLOWER
+watch landmark-walk (?i:t)(\d+)y                                       0        20.4 ->       20.5  noise     0.1       108.7 ->      109.4  SLOWER
+
+== find-all by _next, a match: ns before -> after; noise = the larger of |TWIN2 - TWIN| and TWIN's quartile range; cycles before -> after
+cell  attempt       ^(?+1)(a|b)$                                       1        11.6 ->        8.1  noise     0.1        61.4 ->       43.0  faster
+cell  attempt       (?:\Gab|x)(cat)(?=dog)                           512        15.6 ->       10.1  noise     0.1        81.7 ->       52.9  faster
+cell  attempt       ^(a)(?-1){2}b$                                     1        15.7 ->        8.3  noise     0.7        83.2 ->       44.0  faster
+cell  attempt       ^(a)(?-01)$                                        1        10.2 ->        8.1  noise     0.2        53.8 ->       42.5  faster
+cell  attempt       ^(a|b)(?-1)$                                       1        10.0 ->        8.2  noise     0.2        53.1 ->       43.0  faster
+cell  attempt       ((?m)^a+b)                                         1        11.0 ->       10.2  noise     0.3        58.0 ->       54.0  faster
+cell  attempt       ^(a)(?1){1,3}b$                                    1        20.4 ->        8.5  noise     0.6       107.9 ->       45.0  faster
+cell  attempt       ^(a)(?1)*b$                                        1        16.6 ->        7.6  noise     0.1        87.4 ->       40.0  faster
+cell  attempt       ^(a|b)\g'-1'$                                      1        10.1 ->        8.2  noise     0.2        53.3 ->       43.0  faster
+cell  attempt       ^(a|b)(?1)$                                        1        10.0 ->        7.9  noise     0.2        52.9 ->       41.5  faster
+cell  attempt       ^(a)(?1)+b$                                        1        20.4 ->        7.4  noise     0.2       107.3 ->       39.0  faster
+cell  attempt       (^a){1,3}                                          1        13.4 ->        8.0  noise     0.2        70.5 ->       42.0  faster
+cell  cover         (?'n'a)                                         2048         8.2 ->        5.3  noise     0.1        43.7 ->       28.0  faster
+cell  cover         (\d{4})-(\d{2})-(\d{2})                          372        20.6 ->        6.1  noise     0.2       108.6 ->       32.2  faster
+cell  cover         (a){2,2}c                                       1024        11.5 ->        5.5  noise     0.0        61.3 ->       29.1  faster
+cell  cover         \b(\w\w)\b                                      1365         8.8 ->        4.9  noise     0.5        46.6 ->       26.0  faster
+cell  cover         ((?!a)z)                                        2048         7.9 ->        5.3  noise     0.3        42.0 ->       28.0  faster
+cell  cover         ((?<!a)z)                                       2048         9.2 ->        5.6  noise     0.2        49.2 ->       30.0  faster
+cell  cover         (\bcat\b)+                                      1024        26.3 ->        5.5  noise     0.3       139.8 ->       29.2  faster
+cell  cover         (ab)                                            1365         8.4 ->        5.5  noise     0.1        44.4 ->       29.1  faster
+cell  cover         (a)(b)                                          1365         8.6 ->        5.5  noise     0.1        45.4 ->       29.1  faster
+cell  cover         (?<nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn  2048         8.2 ->        5.3  noise     0.0        43.6 ->       28.0  faster
+cell  cover         a(\Qb+c\E)d                                      682        14.8 ->        5.3  noise     1.2        79.0 ->       28.1  faster
+cell  cover         (a)(?:b)(c)                                     1024        12.1 ->        5.3  noise     0.5        64.2 ->       28.1  faster
+cell  rev-end       (a\n|a)$                                           1        13.9 ->        7.2  noise     0.4        73.0 ->       38.0  faster
+cell  rev-end       (a\n??)$                                           1        12.7 ->        7.6  noise     0.4        66.4 ->       40.0  faster
+cell  rev-end       (a+)$                                              1        10.1 ->        8.4  noise     0.2        53.0 ->       44.0  faster
+cell  rev-end       (\b\w+)$                                           1        10.3 ->        8.2  noise     0.0        54.3 ->       43.0  faster
+cell  rev-end       (\w{1,2})(?:(?=)|)$                                1        19.4 ->        7.6  noise     0.1       101.9 ->       40.0  faster
+cell  rev-end       (?s)(.+)$                                          1         9.7 ->        8.4  noise     0.3        50.9 ->       44.0  faster
+cell  rev-end       (\bfoo)$                                           1         9.4 ->        8.4  noise     0.5        49.5 ->       44.0  faster
+cell  rev-end       ((a)(b))$                                          1        10.6 ->        8.6  noise     0.1        55.7 ->       45.0  faster
+cell  rev-end       (ab|a)$                                            1        13.7 ->        7.6  noise     0.3        72.2 ->       40.0  faster
+cell  rev-end       (a\n?)$                                            1         9.9 ->        7.1  noise     0.0        51.6 ->       37.0  faster
+cell  rev-end       ((?<!b)\s+?\n?$)                                   1        14.1 ->        7.5  noise     0.1        73.7 ->       39.0  faster
+cell  rev-end       ((?:(?<=aaa)|)(a{1,4}))$                           1        21.0 ->        8.4  noise     0.1       110.3 ->       44.3  faster
+cell  unanchored    ([ab]{0,4}b?c)                                  1131        17.9 ->       14.1  noise     0.1        95.3 ->       75.1  faster
+cell  unanchored    ((?<*ab|cd)z)                                   1024        12.6 ->       11.3  noise     0.1        66.3 ->       59.4  faster
+cell  unanchored    (?:a|bb)?(cat)dog                                512        37.7 ->       28.4  noise     0.2       202.0 ->      152.3  faster
+cell  unanchored    (ab){2,4}                                        585        28.6 ->       26.3  noise     0.2       153.8 ->      141.4  faster
+cell  unanchored    ((?:ab|a){0,4}b)                                 964        28.5 ->       19.4  noise     0.2       151.9 ->      103.4  faster
+cell  unanchored    ((?:[ab]{0,2}c)+d)                               936        24.9 ->       17.1  noise     0.3       132.2 ->       90.9  faster
+cell  unanchored    ((?:a(?!q)|aq)(?:xy){0,4}q)                      586        26.4 ->       18.7  noise     0.0       140.4 ->       99.4  faster
+cell  unanchored    (ab){1,3}                                        819        20.0 ->       18.0  noise     0.1       107.4 ->       96.7  faster
+cell  unanchored    et(\d+)y                                         819        24.7 ->       23.8  noise     0.3       132.4 ->      127.6  faster
+cell  unanchored    ((?<!ab|cd)z)                                   2048        17.5 ->        8.8  noise     0.2        92.4 ->       46.5  faster
+cell  unanchored    (a)++                                            911         8.8 ->        6.7  noise     0.4        46.4 ->       35.5  faster
+cell  unanchored    (ab|ac){2,4}                                     683        27.8 ->       26.4  noise     0.2       148.9 ->      141.5  faster
+cell  bench         \b((?:A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANP   195        44.8 ->       30.7  noise     0.3       239.6 ->      164.3  faster
+cell  bench         \b(github_pat_[0-9a-zA-Z_]{82})\b                 43       163.7 ->      117.8  noise     0.3       879.6 ->      632.4  faster
+cell  bench         (?i)https://hooks.slack.com/services/(T[a-z0-9    52       222.6 ->      189.2  noise     0.3      1196.9 ->     1017.7  faster
+cell  bench         (?'w'cat)                                       1024        10.8 ->        5.2  noise     0.1        57.4 ->       27.6  faster
+cell  bench         (?<w>cat)                                       1024        10.8 ->        5.2  noise     0.0        57.4 ->       27.8  faster
+cell  bench         (\d{2})(?-1)                                     819         9.7 ->        3.7  noise     0.0        51.1 ->       19.6  faster
+cell  bench         (?+1)(\d{2})                                     819         9.2 ->        3.6  noise     0.1        48.7 ->       19.1  faster
+cell  bench         (\d{2})\g<1>                                     819         9.7 ->        3.8  noise     0.0        51.1 ->       20.1  faster
+cell  bench         (?P<d>\d{2})(?P>d)                               819         9.7 ->        3.6  noise     0.0        51.1 ->       19.1  faster
+cell  bench         (cat)                                           1024        10.8 ->        5.2  noise     0.0        57.4 ->       27.6  faster
+guard cover         (b|c)                                           2048         4.8 ->        7.4  noise     0.1        25.0 ->       39.5  SLOWER
+guard cover         (?i)(q)r                                        1365         6.9 ->        8.0  noise     1.2        36.2 ->       42.1  
+watch attempt       ^(a)\18$                                           1         7.2 ->        8.4  noise     0.8        38.0 ->       44.1  SLOWER
+watch attempt       ^(a)[\1]$                                          1         7.1 ->        8.1  noise     0.5        37.5 ->       43.0  SLOWER
+watch attempt       ^(a)\10$                                           1         7.1 ->        8.1  noise     0.7        37.5 ->       42.5  SLOWER
+watch cover         ([.!?])\s                                       1365         6.1 ->        4.0  noise     0.0        32.3 ->       20.9  faster
+watch cover         (?<=x)(a|b)(?1)                                 1024        12.3 ->        5.7  noise     0.4        64.9 ->       30.1  faster
+watch cover         ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][B   341        19.5 ->        5.1  noise     0.1       104.3 ->       27.1  faster
+watch cover         (a)\18                                          1024        11.0 ->        5.3  noise     0.3        58.2 ->       28.1  faster
+watch cover         ([[:upper:]]{2})\b                              1365         8.3 ->        3.6  noise     0.0        43.8 ->       19.0  faster
+watch cover         ([+-])\d                                        1365         6.0 ->        8.8  noise     0.1        31.7 ->       46.6  SLOWER
+watch cover         ([\x23\x25\x27\x29\x2b\x2d\x2f\x31\x33\x35\x37   341        20.2 ->        5.8  noise     0.2       108.1 ->       30.8  faster
+watch cover         ([\x23\x25\x27\x29\x2b\x2d\x2f\x31\x33\x35\x37   341        22.0 ->        5.6  noise     0.5       117.4 ->       30.1  faster
+watch cover         (?m)(a\n^)                                      1024         9.6 ->        5.7  noise     0.1        50.8 ->       30.1  faster
+watch cover         (a)\10                                          1365         8.3 ->        5.5  noise     0.0        44.0 ->       29.1  faster
+watch landmark-walk (\d+)-x                                         1024        15.8 ->       17.4  noise     0.6        84.4 ->       92.7  SLOWER
+watch landmark-walk ([a-z]+)@                                       1365        13.2 ->       14.9  noise     0.1        70.6 ->       79.5  SLOWER
+watch landmark-walk (a+?)b                                           745        19.3 ->       15.3  noise     0.2       102.9 ->       81.6  faster
+watch landmark-walk a(b|c)+d                                         819        22.0 ->       19.7  noise     0.0       118.4 ->      106.1  faster
+watch landmark-walk (a|b|c)+d                                       1130        12.9 ->       13.4  noise     0.7        68.3 ->       71.2  
+watch landmark-walk (?P<n>a)+d                                       819        18.6 ->       14.7  noise     0.1        99.0 ->       78.4  faster
+watch landmark-walk e(\d+)y                                         1024        18.5 ->       17.6  noise     0.1        99.1 ->       94.3  faster
+watch landmark-walk (\p{Lowercase}+)\p{Uppercase}                   1365        12.6 ->       12.2  noise     1.1        67.2 ->       65.2  
+watch landmark-walk (?i:t)(\d+)y                                    1024        14.5 ->       17.0  noise     0.1        77.4 ->       90.7  SLOWER
+
+== match-here on a long run: ns before -> after; noise = the larger of |TWIN2 - TWIN| and TWIN's quartile range; cycles before -> after
+guard rev-end       (a+?)$                                             1       807.2 ->      816.6  noise     4.1      4249.0 ->     4306.9  SLOWER
+guard rev-end       (\p{L}+)$                                          1       311.5 ->      324.4  noise     1.0      1644.3 ->     1712.8  SLOWER
+
+== find-all by the copying loop, a match (reported only): ns before -> after; noise = the larger of |TWIN2 - TWIN| and TWIN's quartile range; cycles before -> after
+cell  attempt       ^(?+1)(a|b)$                                       1        10.1 ->        7.2  noise     1.3        53.5 ->       38.4  faster
+cell  attempt       (?:\Gab|x)(cat)(?=dog)                           512        21.4 ->       14.8  noise     0.2       114.4 ->       79.1  faster
+cell  attempt       ^(a)(?-1){2}b$                                     1        12.0 ->        7.3  noise     0.7        63.6 ->       38.8  faster
+cell  attempt       ^(a)(?-01)$                                        1         8.1 ->        7.2  noise     0.3        43.0 ->       37.7  faster
+cell  attempt       ^(a|b)(?-1)$                                       1         8.2 ->        7.2  noise     2.7        43.0 ->       38.4  
+cell  attempt       ((?m)^a+b)                                         1         9.1 ->        8.2  noise     0.2        48.0 ->       43.0  faster
+cell  attempt       ^(a)(?1){1,3}b$                                    1        20.8 ->        7.2  noise     1.0       110.6 ->       38.0  faster
+cell  attempt       ^(a)(?1)*b$                                        1        14.2 ->        7.2  noise     0.1        75.4 ->       38.2  faster
+cell  attempt       ^(a|b)\g'-1'$                                      1         8.2 ->        7.0  noise     3.3        43.2 ->       37.2  
+cell  attempt       ^(a|b)(?1)$                                        1         8.2 ->        7.4  noise     3.2        43.2 ->       38.8  
+cell  attempt       ^(a)(?1)+b$                                        1        19.4 ->        7.0  noise     0.1       103.1 ->       36.8  faster
+cell  attempt       (^a){1,3}                                          1        13.5 ->        6.9  noise     0.1        72.0 ->       36.6  faster
+cell  cover         (?'n'a)                                         2048        13.6 ->        8.5  noise     0.1        73.7 ->       46.2  faster
+cell  cover         (\d{4})-(\d{2})-(\d{2})                          372        24.2 ->       10.7  noise     0.1       129.3 ->       56.8  faster
+cell  cover         (a){2,2}c                                       1024        14.9 ->        9.6  noise     0.4        80.0 ->       52.1  faster
+cell  cover         \b(\w\w)\b                                      1365        14.1 ->        9.4  noise     0.1        75.6 ->       50.7  faster
+cell  cover         ((?!a)z)                                        2048        13.4 ->        8.5  noise     0.0        72.6 ->       46.2  faster
+cell  cover         ((?<!a)z)                                       2048        15.1 ->        9.3  noise     0.1        81.7 ->       50.2  faster
+cell  cover         (\bcat\b)+                                      1024        32.9 ->       10.3  noise     0.1       177.0 ->       55.4  faster
+cell  cover         (ab)                                            1365        14.2 ->        9.6  noise     0.0        76.7 ->       51.6  faster
+cell  cover         (a)(b)                                          1365        13.0 ->        9.6  noise     0.1        69.8 ->       51.8  faster
+cell  cover         (?<nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn  2048        13.6 ->        8.5  noise     0.0        73.7 ->       46.2  faster
+cell  cover         a(\Qb+c\E)d                                      682        19.2 ->        9.5  noise     0.1       103.9 ->       51.8  faster
+cell  cover         (a)(?:b)(c)                                     1024        17.3 ->        9.5  noise     0.1        93.3 ->       51.4  faster
+cell  rev-end       (a\n|a)$                                           1        10.8 ->        8.0  noise     0.0        57.1 ->       42.5  faster
+cell  rev-end       (a\n??)$                                           1        11.9 ->        7.9  noise     0.0        63.1 ->       42.1  faster
+cell  rev-end       (a+)$                                              1         7.0 ->        7.7  noise     0.7        37.0 ->       40.9  SLOWER
+cell  rev-end       (\b\w+)$                                           1        11.1 ->        9.5  noise     0.1        59.2 ->       50.2  faster
+cell  rev-end       (\w{1,2})(?:(?=)|)$                                1        16.4 ->        8.1  noise     0.5        86.6 ->       42.9  faster
+cell  rev-end       (?s)(.+)$                                          1         7.6 ->        8.1  noise     0.1        40.0 ->       42.8  SLOWER
+cell  rev-end       (\bfoo)$                                           1         8.8 ->       10.0  noise     0.1        46.6 ->       53.2  SLOWER
+cell  rev-end       ((a)(b))$                                          1         8.0 ->        8.3  noise     0.1        41.7 ->       43.2  SLOWER
+cell  rev-end       (ab|a)$                                            1        11.0 ->        7.8  noise     0.1        58.1 ->       41.1  faster
+cell  rev-end       (a\n?)$                                            1         7.2 ->        7.6  noise     0.0        38.0 ->       39.8  SLOWER
+cell  rev-end       ((?<!b)\s+?\n?$)                                   1        14.6 ->        7.9  noise     0.1        77.4 ->       41.7  faster
+cell  rev-end       ((?:(?<=aaa)|)(a{1,4}))$                           1        18.8 ->        7.8  noise     0.7        99.2 ->       41.0  faster
+cell  unanchored    ([ab]{0,4}b?c)                                  1131        23.0 ->       18.7  noise     0.1       123.5 ->      100.4  faster
+cell  unanchored    ((?<*ab|cd)z)                                   1024        17.2 ->       15.7  noise     0.1        91.9 ->       83.9  faster
+cell  unanchored    (?:a|bb)?(cat)dog                                512        43.8 ->       32.7  noise     0.2       237.5 ->      177.3  faster
+cell  unanchored    (ab){2,4}                                        585        31.0 ->       30.6  noise     0.0       168.1 ->      166.2  faster
+cell  unanchored    ((?:ab|a){0,4}b)                                 964        31.2 ->       23.7  noise     0.2       168.4 ->      127.5  faster
+cell  unanchored    ((?:[ab]{0,2}c)+d)                               936        28.6 ->       21.6  noise     0.1       153.6 ->      115.8  faster
+cell  unanchored    ((?:a(?!q)|aq)(?:xy){0,4}q)                      586        31.0 ->       23.1  noise     0.0       166.7 ->      124.0  faster
+cell  unanchored    (ab){1,3}                                        819        23.1 ->       22.7  noise     0.1       125.3 ->      123.2  faster
+cell  unanchored    et(\d+)y                                         819        30.1 ->       28.7  noise     0.2       163.0 ->      156.0  faster
+cell  unanchored    ((?<!ab|cd)z)                                   2048        20.1 ->       13.7  noise     0.1       107.6 ->       73.5  faster
+cell  unanchored    (a)++                                            911         9.6 ->       13.1  noise     0.0        50.9 ->       69.7  SLOWER
+cell  unanchored    (ab|ac){2,4}                                     683        31.6 ->       30.9  noise     0.1       170.5 ->      166.8  faster
+cell  bench         \b((?:A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANP   195        48.3 ->       35.1  noise     0.2       260.4 ->      188.9  faster
+cell  bench         \b(github_pat_[0-9a-zA-Z_]{82})\b                 43       164.2 ->      118.6  noise     0.3       886.3 ->      640.8  faster
+cell  bench         (?i)https://hooks.slack.com/services/(T[a-z0-9    52       226.0 ->      191.6  noise     0.3      1220.6 ->     1034.9  faster
+cell  bench         (?'w'cat)                                       1024        16.3 ->        9.3  noise     0.0        88.7 ->       50.5  faster
+cell  bench         (?<w>cat)                                       1024        16.4 ->        9.3  noise     0.1        88.7 ->       50.5  faster
+cell  bench         (\d{2})(?-1)                                     819        14.5 ->        7.2  noise     0.3        77.9 ->       38.5  faster
+cell  bench         (?+1)(\d{2})                                     819        13.9 ->        7.0  noise     0.1        74.4 ->       37.7  faster
+cell  bench         (\d{2})\g<1>                                     819        14.6 ->        7.2  noise     0.3        78.7 ->       38.5  faster
+cell  bench         (?P<d>\d{2})(?P>d)                               819        14.4 ->        7.2  noise     0.3        77.5 ->       38.5  faster
+cell  bench         (cat)                                           1024        16.4 ->        9.3  noise     0.0        88.7 ->       50.5  faster
+watch attempt       ^(a)\18$                                           1         5.5 ->        7.1  noise     0.5        29.2 ->       37.3  SLOWER
+watch attempt       ^(a)[\1]$                                          1         5.1 ->        7.2  noise     1.1        27.0 ->       37.8  SLOWER
+watch attempt       ^(a)\10$                                           1         5.1 ->        6.9  noise     0.8        27.0 ->       36.3  SLOWER
+watch cover         ([.!?])\s                                       1365        12.9 ->        7.1  noise     0.0        69.5 ->       38.1  faster
+watch cover         (?<=x)(a|b)(?1)                                 1024        18.6 ->       10.0  noise     0.1       100.1 ->       53.7  faster
+watch cover         ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][B   341        24.3 ->        8.3  noise     0.1       131.8 ->       45.2  faster
+watch cover         (a)\18                                          1024        16.9 ->        9.5  noise     0.1        91.5 ->       51.7  faster
+watch cover         ([[:upper:]]{2})\b                              1365        14.6 ->        7.4  noise     0.1        78.9 ->       39.9  faster
+watch cover         ([+-])\d                                        1365        12.9 ->       11.7  noise     0.0        69.3 ->       63.0  faster
+watch cover         ([\x23\x25\x27\x29\x2b\x2d\x2f\x31\x33\x35\x37   341        24.4 ->        9.1  noise     0.2       132.2 ->       49.1  faster
+watch cover         ([\x23\x25\x27\x29\x2b\x2d\x2f\x31\x33\x35\x37   341        26.2 ->        8.8  noise     1.0       140.9 ->       47.9  faster
+watch cover         (?m)(a\n^)                                      1024        15.1 ->        9.5  noise     0.1        81.8 ->       51.3  faster
+watch cover         (a)\10                                          1365        13.9 ->        9.4  noise     0.1        74.8 ->       50.8  faster
+watch landmark-walk (\d+)-x                                         1024        18.2 ->       21.7  noise     0.1        98.3 ->      116.8  SLOWER
+watch landmark-walk ([a-z]+)@                                       1365        16.3 ->       19.7  noise     0.7        88.1 ->      106.5  SLOWER
+watch landmark-walk (a+?)b                                           745        20.3 ->       19.7  noise     1.1       109.4 ->      106.0  
+watch landmark-walk a(b|c)+d                                         819        25.1 ->       24.2  noise     0.1       136.1 ->      131.6  faster
+watch landmark-walk (a|b|c)+d                                       1130        14.6 ->       17.8  noise     0.1        78.5 ->       95.6  SLOWER
+watch landmark-walk (?P<n>a)+d                                       819        20.1 ->       19.2  noise     0.9       107.6 ->      102.9  faster
+watch landmark-walk e(\d+)y                                         1024        23.9 ->       21.8  noise     1.2       128.9 ->      118.2  faster
+watch landmark-walk (\p{Lowercase}+)\p{Uppercase}                   1365        19.1 ->       16.6  noise     0.2       102.9 ->       90.0  faster
+watch landmark-walk (?i:t)(\d+)y                                    1024        21.2 ->       21.7  noise     1.1       115.0 ->      117.3  
+
+night.py judge COMPLETE again 0 open 16

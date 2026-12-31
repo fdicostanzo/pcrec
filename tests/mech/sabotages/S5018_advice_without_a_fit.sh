@@ -11,5 +11,5 @@ SAB_DESC='a refusal names --unroll=1 though the attempt at that factor was refus
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5018."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                size_refusal_final(err, &late_ref, late_own, &raise_any, 0);'
+SAB_BEFORE='                size_refusal_final(err, &late_ref, late_own, &raise_any, this_run->unroll_seen);'
 SAB_AFTER='                size_refusal_final(err, &late_ref, late_own, &raise_any, 1);   /* SABOTAGE S5018 */'

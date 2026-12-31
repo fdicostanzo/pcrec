@@ -153,6 +153,10 @@ if [ -n "$lsrcs" ]; then
     build_ref trlowboth -DPCREC_CAND_TRACE -DPCREC_HARNESS -DPCREC_MAX_VM_EMIT_CODE_BYTES=31920 \
                         -DPCREC_MAX_EMIT_BYTES=60000 -DPCREC_SIZE_TERM_THRESHOLD=10000 \
                         -DPCREC_MAX_AUTO_DFA_ELEMS=3000 &
+    # (h)'s compiler, built here with the others: both emitted-byte limits down
+    # to 1000, so that section (h)'s options (raise-only) can put one anywhere.
+    build_ref forms     -DPCREC_CAND_TRACE -DPCREC_MAX_VM_EMIT_CODE_BYTES=1000 \
+                        -DPCREC_MAX_EMIT_BYTES=1000 -DPCREC_SIZE_TERM_THRESHOLD=100000000 &
     wait
     for n in trplain trlowdfa trlowsize trlowboth; do
         if [ -e "$WORK/ref_$n.fail" ] || [ ! -x "$WORK/pcrec_$n" ]; then
@@ -243,7 +247,9 @@ fi
 # A pattern refused for its emitted bytes is run again at `min-size`, then at
 # `max-speed` (docs/spec/tuning.md §5.5¶2): the three runs' rows are listed,
 # each run ending in its `refuse@size`. One that no byte limit refused
-# (seq-nodes, past the VM's node limit) has one run.
+# (seq-nodes, past the VM's node limit) has one run. After a DFA overflow the
+# positions are gone through a second time, the one asked for first, with
+# `drop-prefilter` in its place (limits.md §8.4¶5a, seq-ovfpfd).
 fseq() {
     local id="$1" key="$2" erc="$3" want="$4" pat="$5"; shift 5
     local bin="REF_$key" rc got
@@ -305,6 +311,31 @@ fseq seq-sel1d    trplain ok 'sel1-drop@overflow'                              "
 fseq seq-fofsel1  trplain ok 'sel1-collapse@overflow'                          "$W_SEL1" --size-cap=refuse
 fseq seq-nopfsel1 trplain ok 'sel1-collapse@overflow'                          "$W_OVFNN" -fno-prefilter
 fseq seq-ovfpf    trlowdfa ok 'sel1-drop@overflow'                             "$OVFPF"
+# K278: the prefilter `sel1-collapse` kept is over the source limit at all three positions, and only then dropped
+W_OVFPFD='\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}'
+O_R='sel1-collapse@overflow > refuse@size'
+fseq seq-ovfpfd   trplain ok "$O_R > $O_R > $O_R > sel1-collapse@overflow > drop-prefilter@size" "$W_OVFPFD" -e utf8
+fstate seq-ovfpfd 8 'dd=1'
+fstate seq-ovfpfd 8 'sdr=3'
+fstate seq-ovfpfd 8 'restart=1'
+fseq seq-ovfpfref trplain refused "$O_R"                                        "$W_OVFPFD" -e utf8 --size-cap=refuse
+# ... and where another position fits with its prefilter, that ships: the drop is never reached
+fseq seq-ovfpfpos trplain ok 'sel1-collapse@overflow > unroll-rescue@size > refuse@size > sel1-collapse@overflow' '(\p{L}{1,160}) \p{Lu}' -e utf8
+# r421 F1: there the islands are dropped while `drop-prefilter` waits, and the program without them (1,029 copies of 20
+# words) has too many VM nodes, which no waiting row answers. The wait is noted where it began, so the second round runs
+# and ships with the islands. Shipped limits: only the caller's own three options.
+W_ISLWAIT='(?:(?:(?:(?:(?:eszycidpyop|eszyciumzgd|eszycipamnt|eszyciyyawo|eszyciixzhs|eszycidkaaa|eszyciuramv|eszycignxaq|eszycihyopr|eszycihlhvh|eszyciyojan|eszycirudfu|eszycixjdxk|eszycixwqnq|eszycivgjjs|eszycipqmsb|eszyciphxzm|eszycinvflr|eszyciwyvxl|eszycicovqd)\d){7}){7}){7}){3}\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}'
+O_I='sel1-collapse@overflow > drop-islands@size > unroll-rescue@size'
+fseq seq-islwait  trplain ok "$O_I > $O_I > $O_I > sel1-collapse@overflow > drop-prefilter@size" "$W_ISLWAIT" -e utf8 \
+     --unroll=8 --max-emit-code-bytes=11000000 --max-emit-bytes=11000000
+grep -q '^#define RX_VM_ALT_ISLANDS 1029$' "$WORK/seq-islwait.c" && ok "seq-islwait ships with its 1,029 islands" \
+    || bad "seq-islwait: the artifact does not have its 1,029 islands"
+# K281: a pattern that can never match is a DFA artifact even after an overflow, with no table to drop. 25,000 letters in
+# a class put its text over the code limit: a size refusal, where `drop-premul` used to end in an internal error.
+W_NEVER="$W_OVFPFD(?!a)a"
+X25K="$(printf '%25000s' '' | tr ' ' x)"
+fseq seq-never    trlowsize ok 'sel1-collapse@overflow'                         "$W_NEVER" -e utf8
+fseq seq-neverbig trlowsize refused "$O_R > $O_R > $O_R"                        "$W_NEVER[$X25K]" -e utf8
 # T1 rows 6-9 (the size-cap ladder), arrival label `size`
 # RE-AIMED 2026-11-06 (lane altfix, the 303 triage): [RUN-POS-SET] stage 1
 # shrank `(\p{Xwd})`'s tables under the cap (933,498 B), so the hybrid-drop
@@ -514,6 +545,10 @@ print("(?:a|ab){9}needle" + b)')"
 T5='size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@size'
 fseq seq-nodes    trplain refused "$T5 > drop-islands@size > $T5 > refuse@size" "$W_NODES" --engine=vm \
     --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000
+# The same with an end mark and its forced prefilter: `drop-end-mark` saves no VM
+# node, so past the node limit it is not asked (a wasted ladder run).
+fseq seq-nodesmark trplain refused "$T5 > drop-islands@size > $T5 > refuse@size" "$W_NODES"'(\s+){2}$' --engine=vm -fprefilter \
+    --max-nfa-states=100000000 --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000
 # [RUN-POS-SET] K139 at the SHIPPED caps, the rung's place (review r5 altcode
 # EMIT-2, lane altfix): `drop-islands` is the LAST VM rung before `refuse`,
 # since an island is worth ~140x on a wide alternation against the prefilter's
@@ -771,6 +806,26 @@ shape pwhy-sizecap VM_PREFILTER_WHY 'size cap retry, hybrid N > M' hybrid '(\p{X
 # drop row that stopped carrying still printed that earlier attempt's N > M).
 shape pwhy-sizecap-first VM_PREFILTER_WHY 'size cap retry, hybrid N > M (first rung)' hybrid \
       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-prefilter-collapse --harness=no-start-landing
+# r422 F3: the same figures where a DFA overflow came first (K278's pattern): no
+# other row sees a size quoted after an overflow.
+shape pwhy-sizecap-ovf VM_PREFILTER_WHY 'size cap retry, hybrid N > M (after an overflow)' hybrid "$W_OVFPFD" -e utf8
+
+# r422 F1: a refusal is that of the last run at the position asked for. Here only
+# the second round (limits.md 8.4 para 5a) measures that a smaller unroll factor
+# fits, so the first run's text would name no option. The one named must compile.
+W_REFADV='\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}(?:(?:([a-z]{2,}(?i:k)+(?!ab)){7}){7}){4}'
+if compile refadv default "$W_REFADV" -e utf8; then
+    bad "refusal advice: the witness compiles by default, so it is no witness (re-aim it)"
+else
+    opt="$(sed -n 's/.*try \(--unroll=[0-9]*\),.*/\1/p' "$WORK/refadv.err")"
+    if [ -z "$opt" ]; then
+        bad "refusal advice: the refusal names no factor: $(head -1 "$WORK/refadv.err")"
+    elif compile refadv-opt default "$W_REFADV" -e utf8 "$opt"; then
+        ok "refusal advice: the refusal names $opt, and that compiles"
+    else
+        bad "refusal advice: the refusal names $opt, which is refused: $(head -1 "$WORK/refadv-opt.err")"
+    fi
+fi
 
 # RX_VM_PREFILTER_WHY is the DROP form's alone: absent where a prefilter
 # survives (it explains a "none", never a hybrid).
@@ -942,6 +997,186 @@ if [ -x "$ROOT_DIR/build/pcrec-harness" ]; then
     { [ "$oprc" -eq 0 ] || [ "$n" -gt 0 ]; } || bad "one_pass_caret_check.py stopped (exit $oprc)"
 else
     bad "build/pcrec-harness is missing (make builds it)"
+fi
+
+# =========================================================================
+# (h) NO DEFAULT IS REFUSED WHERE ANOTHER FORM FITS (review r420; the class
+#     guard of K278): the default against -fno-prefilter, --engine=vm and
+#     --unroll=1, the byte limit just above the smallest of them. The rule, its
+#     one exception and what it cannot see: fallback_forms.py. The patterns,
+#     the four bugs' own by name: fallback_forms.tsv. No expected stamp or row.
+# =========================================================================
+echo "== (h) no default is refused where another form fits =="
+if [ -n "$lsrcs" ]; then
+    if [ -e "$WORK/ref_forms.fail" ] || [ ! -x "$WORK/pcrec_forms" ]; then
+        bad "the forms compiler failed to build: $(head -1 "$WORK/ref_forms.err")"
+    else
+        python3 -B "$SCRIPT_DIR/fallback_forms.py" "$WORK/pcrec_forms" "$SCRIPT_DIR/fallback_forms.tsv" >"$WORK/forms.log" 2>&1; frc=$?
+        cat "$WORK/forms.log"
+        n="$(grep -c '^PASS: ' "$WORK/forms.log")"; pass=$((pass + n))
+        n="$(grep -c '^FAIL: ' "$WORK/forms.log")"; fail=$((fail + n))
+        { [ "$frc" -eq 0 ] && grep -q 'limits asked' "$WORK/forms.log"; } || bad "fallback_forms.py stopped (exit $frc)"
+    fi
+fi
+
+# =========================================================================
+# (i) [K285] A ROW TAKEN ON THE SIZE TERM'S FINAL ATTEMPT
+# 550 units put the program past the shipped code limit at every unroll
+# factor, and the tail builds the lowered match-end machines, so the FINAL
+# attempt is refused and takes `drop-end-mark`. That retry is another artifact
+# than the one the ladder measured: it was answered "internal error: ...
+# state leaked across attempts". The answer is the ordinary size refusal, after
+# one more ladder run (K286, below: every row starts the size term over).
+# The trace build says whether the witness still reaches that attempt.
+# =========================================================================
+echo "== (i) a row taken after the unroll ladder refuses for size, not as a broken compiler =="
+K285=''; for _i in $(seq 550); do K285="$K285(?:a(b)c){3}"; done
+K285="$K285"'(\s+){2}$'
+compile k285 default "$K285"; rc=$?
+if [ "$rc" -eq 1 ] && grep -q 'pattern too large' "$WORK/k285.err" &&
+   ! grep -q 'internal error' "$WORK/k285.err"; then
+    ok "K285 witness is refused for its size"
+else
+    bad "K285 witness: rc $rc, $(tail -1 "$WORK/k285.err" | cut -c1-200)"
+fi
+compile k285tr trplain "$K285"
+rows="$(awk -F'\t' '$1 == "CANDTRACE" && $2 == "fallback" { split($4, f, " "); printf "%s ", f[1] }' "$WORK/k285tr.err")"
+case "$rows" in
+    # side by side: apart, the ladder of the first run and the first row of
+    # the next run match, with no row after any ladder
+    *"unroll-rescue drop-end-mark "*) ok "K285 witness reaches drop-end-mark after the ladder" ;;
+    *) bad "K285 witness no longer reaches drop-end-mark after the ladder: rows $rows" ;;
+esac
+
+# WHAT ONE ATTEMPT LEAVES BEHIND (review r432 F1). In the three patterns below
+# the late ladder goes back to an attempt that had its prefilter, past a DFA
+# that overflowed in between. While `dfa_disabled` stayed set, the ladder's
+# figures were another artifact's: two were answered "internal error", and the
+# third shipped with no prefilter under the stamp "selected".
+rep() { local s='' _i; for _i in $(seq "$2"); do s="$s$1"; done; printf '%s%s' "$s" "$3"; }
+K285A="$(rep '((a)|ab){4}[^a]{4,20}' 150 'c$')"                     # --unroll=1 fits, but bounds the subject
+K285B="$(rep '(\w+\s){3}((a)|ab){4}(?:ab){3}(\s+){2}' 72 '(x)$')"    # no factor fits
+# K = 1 fits. At 72 units the smallest default-factor form is 544,469 bytes of
+# emitted code (-fno-size-term -fno-prefilter), 44,469 past the 500,000 limit.
+K285C="$(rep '(a){5,}((a)|ab){4}[ab][ab][^a]{4,20}' 72 'c$')"
+for w in a b; do
+    pat="$K285A"; [ "$w" = b ] && pat="$K285B"
+    compile "k285$w" default "$pat"; rc=$?
+    adv=no; grep -q 'try --unroll=1' "$WORK/k285$w.err" && adv=yes
+    compile "k285${w}1" default "$pat" --unroll=1; rc1=$?
+    if [ "$rc" -ne 1 ] || ! grep -q 'pattern too large' "$WORK/k285$w.err" || grep -q 'internal error' "$WORK/k285$w.err"; then
+        bad "late ladder witness $w: rc $rc, $(tail -1 "$WORK/k285$w.err" | cut -c1-200)"
+    elif [ "$w$adv$rc1" != ayes0 ] && [ "$w$adv$rc1" != bno1 ]; then
+        bad "late ladder witness $w: advice to unroll less: $adv, --unroll=1 exits $rc1"
+    else
+        ok "late ladder witness $w is refused for its size; advice to unroll less: $adv, and --unroll=1 exits $rc1"
+    fi
+done
+if compile k285c default "$K285C"; then
+    got="$(stamp ENGINE_SEL "$WORK/k285c.c") $(stamp VM_PREFILTER "$WORK/k285c.c") $(stamp UNROLL_K_WHY "$WORK/k285c.c")"
+    [ "$got" = "selected hybrid size-model" ] && ok "late ladder witness c ships its prefilter: $got" \
+        || bad "late ladder witness c stamps '$got', expected 'selected hybrid size-model'"
+else
+    bad "late ladder witness c is refused: $(tail -1 "$WORK/k285c.err" | cut -c1-200)"
+fi
+
+# [K286] THE FACTOR IS CHOSEN AGAIN AFTER A ROW. No factor fits with the lowered
+# match-end machines; without them 2 and 1 do. While `drop-end-mark` kept the
+# factor of the refused artifact, the default shipped with no prefilter and the
+# two forced forms were refused, though --unroll=2 compiled. Sabotage S6019.
+K286="$(rep '(a){5,}((a)|ab){4}[ab][ab][^a]{4,20}' 72 '$')"
+for o in "" "-fprefilter" "-fprefilter -fno-prefilter-collapse"; do
+    # shellcheck disable=SC2086
+    if compile k286 default "$K286" $o; then
+        got="$(stamp ENGINE_SEL "$WORK/k286.c") $(stamp VM_PREFILTER "$WORK/k286.c") $(stamp UNROLL_K_WHY "$WORK/k286.c") $(sed -n 's/^#define RX_UNROLL_K //p' "$WORK/k286.c")"
+        [ "$got" = "size-cap-retry hybrid cap-rescue 2" ] && ok "[K286] ${o:-default}: a smaller factor is chosen after drop-end-mark: $got" \
+            || bad "[K286] ${o:-default}: stamps '$got', expected 'size-cap-retry hybrid cap-rescue 2'"
+    else
+        bad "[K286] ${o:-default} is refused, and --unroll=2 compiles: $(tail -1 "$WORK/k286.err" | cut -c1-200)"
+    fi
+done
+compile k286tr trplain "$K286"
+rows="$(awk -F'\t' '$1 == "CANDTRACE" && $2 == "fallback" { split($4, f, " "); printf "%s ", f[1] }' "$WORK/k286tr.err")"
+case "$rows" in
+    *"unroll-rescue drop-end-mark "*) ok "[K286] the witness takes drop-end-mark after the ladder" ;;
+    *) bad "[K286] the witness no longer takes drop-end-mark after the ladder: rows $rows" ;;
+esac
+
+# [K288] A FACTOR ONLY THE FIRST RUN SAW. The pattern searches in one pass, and
+# that run's ladder finds that --unroll=2 fits; the compile without that search
+# is 1 to 2 KB larger and fits at no factor. Its refusal names the factor, which
+# --unroll builds in one pass. The limit is 1,318 bytes from either edge.
+K288='(?:^|x)(?:[a-f]+(z)){20}(alpha|beta|gamma|delta|eps|zeta|eta|theta)(a|bb)(x)$'
+set -- --max-emit-code-bytes=41165 --max-emit-bytes=100000 --size-cap=refuse
+if compile k288 lowsize "$K288" "$@"; then
+    bad "[K288] compiles, so it no longer stands at the limit"
+else
+    cp "$WORK/k288.err" "$WORK/k288.said"
+    compile k288 lowsize "$K288" "$@" --unroll=2; rc=$?
+    if [ "$rc" -eq 0 ] && grep -q 'pattern too large: .*try --unroll=2[, ]' "$WORK/k288.said"; then
+        ok "[K288] the refusal names --unroll=2, which compiles"
+    else
+        bad "[K288] --unroll=2 exits $rc; the refusal says: $(tail -1 "$WORK/k288.said" | cut -c1-300)"
+    fi
+fi
+
+# AN ATTEMPT THAT ONLY ASKS A QUESTION IS NEVER THE ANSWER (review r437
+# GENERAL-1). A probe of the one-pass search left the run by an exit that did not
+# know it was a probe: 51 units, which ship at another --tune position, were
+# refused, and the refusal of 52 had no text.
+R437='(foo|bar|bazz|quux){2}(\w+\s){3}'
+if compile r437p51 default "(?:^|x\bx)$(rep "$R437" 51 '(x)$')"; then
+    ok "[r437] 51 units compile at default options"
+else
+    bad "[r437] 51 units are refused: $(tail -1 "$WORK/r437p51.err" | cut -c1-200)"
+fi
+if compile r437p52 default "(?:^|x\bx)$(rep "$R437" 52 '(x)$')"; then
+    bad "[r437] 52 units compile, so they no longer stand past the limit"
+elif grep -qE 'pattern too large: (at least )?[0-9]+ bytes of emitted .*\(limit [0-9]+' "$WORK/r437p52.err"; then
+    ok "[r437] 52 units are refused with the figures"
+else
+    bad "[r437] 52 units: the refusal names no figures: $(tail -1 "$WORK/r437p52.err" | cut -c1-200)"
+fi
+
+# A CELL THE STAMPS QUOTE (review r435 CHECKS-5). Here the late ladder goes back
+# past a row that carried a size refusal's figure; the stamp of the artifact
+# must quote the figure `--size-cap=refuse` quotes, the unrescued one.
+K285S="$(rep '(?:a(b)c){3}(alpha|beta|gamma|delta|eps|zeta|eta|theta){3}' 80 'needle')"
+# one -o name for both: the artifact names its file, so the figure moves with it
+compile k285s default "$K285S" --size-cap=refuse
+want="$(sed -n 's/.*pattern too large: \([0-9]*\) bytes of emitted code.*/\1/p' "$WORK/k285s.err")"
+compile k285s default "$K285S"; got="$(stamp VM_PREFILTER_LANG_WHY "$WORK/k285s.c" 2>/dev/null)"
+compile k285str trplain "$K285S"
+rows="$(awk -F'\t' '$1 == "CANDTRACE" && $2 == "fallback" { split($4, f, " "); printf "%s ", f[1] }' "$WORK/k285str.err")"
+if [ -n "$want" ] && [ "$got" = "size cap retry, exact $want > 500000" ] &&
+   case "$rows" in *"unroll-rescue "*) true ;; *) false ;; esac; then
+    ok "the late ladder keeps the size figure the stamp quotes: $got"
+else
+    bad "the stamp's size figure after the late ladder: '$got', the refusal quotes '$want'; rows $rows"
+fi
+
+# THE FIGURES ARE STILL ASKED (r432 F3): the self-check is silent when it is
+# skipped, so the trace build records each time it was asked and held. NEST8 is
+# an ordinary ladder (no row fired), witness a one that ran after rows fired.
+# remeasured ID: `none`, or the fired-row words of the records, sorted.
+remeasured() { awk -F'\t' '$1 == "CANDTRACE" && $2 == "remeasure" { split($4, f, "fired="); print f[2] }' "$WORK/$1.err" | sort -u | tr '\n' ' '; }
+compile k285ord trplain "$W_NEST8"; got="$(remeasured k285ord)"
+[ "$got" = "0 " ] && ok "the ladder's figures are asked on an ordinary ladder compile" \
+    || bad "an ordinary ladder compile: the ladder's figures were asked under rows '$got', expected '0 '"
+compile k285atr trplain "$K285A"; got="$(remeasured k285atr)"
+case "$got" in
+    "0 0x"*) ok "the ladder's figures are asked after rows have fired: $got" ;;
+    *) bad "witness a: the ladder's figures were asked under rows '$got', expected none and some" ;;
+esac
+
+# NO REFUSAL IS WITHOUT ITS TEXT (review r437): over the stderr of every compile
+# above that still stands. An empty message prints as `pcrec:  (pattern offset 0)`.
+said="$(find "$WORK" -name '*.err' -exec cat {} + | grep -c '^pcrec: .*(pattern offset [0-9]*)$')"
+mute="$(find "$WORK" -name '*.err' -exec grep -l '^pcrec:  *(pattern offset' {} +)"
+if [ "$said" -ge 10 ] && [ -z "$mute" ]; then
+    ok "every refusal has a text ($said read)"
+else
+    bad "refusals without a text: '$mute'; $said refusals read, expected 10 or more"
 fi
 
 echo "== Summary =="

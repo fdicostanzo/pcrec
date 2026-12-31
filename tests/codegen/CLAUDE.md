@@ -43,7 +43,7 @@ or it has no regression net at all.
 - **run_dfa_uniform_fold.sh** — [CC-DIFF] STEP 1 (b) (2026-09-03) the UNIFORM-TABLE FOLD and its `<PREFIX>_DFA_UNIFORM_FOLDS` stamp, held to the artifact's own text rather ...
 - **run_scan_edge_dispatch.sh** — [OPT-EDGE] STEP 1 (2026-09-03) the SHARED-SENTINEL EDGE DISPATCH: that the scan edge costs the loop's GENERIC PATH nothing.
 - **run_form_census.sh** — [CHK-2] piece 3 (2026-08-26) THE FORM CENSUS: compiles every `.rxt` corpus pattern twice (default engine, and `--engine=vm` forced where ...
-- **run_tiered_entry.sh** + **tier_driver.c** — [OPT-1] (2026-08-25) the TWO-TIER DEFAULT ENTRY (`docs/design/two_tier_entry.md`, `docs/spec/match_api.md` §10.9).
+- **run_tiered_entry.sh** + **tier_driver.c** — [OPT-1] (2026-08-25) the TWO-TIER DEFAULT ENTRY (`docs/design/two_tier_entry.md`, §10.9); in `make test`, mech `tieredentry`.
 - **run_codegen_tests.sh** — greps ONE ENGINE'S BODY (extracted by entry name; see below) for each optimization's signature (skip tables + skip loop, `start_max = 0` for ...
 - **run_size_term.sh** — [ART-SIZE]/D84's structural check (2026-08-29).
 - **run_prefilter_collapse.sh** — [OPT-4]/K39's structural check (2026-08-29).
@@ -67,7 +67,7 @@ or it has no regression net at all.
 - `run_cls_fold_agreement.sh`, `fold_pairs_dump.c` — section "`run_cls_fold_agreement.sh` + `fold_pairs_dump.c` — the VM class-fold" (history file)
 - `run_clspack.sh` — section "`run_clspack.sh` — [OPT-CLSPACK]'s shared atom table (2026-09-30)" (history file)
 - `run_wclass_census.sh`, `wclass_census.py` — section "`run_wclass_census.sh` + `wclass_census.py` — [CLS-TREE] S3's A_WCLASS checks (2026-09-29)" (history file)
-- `run_fallback_table.sh` — the fallback tables' artifact-side check (NOTES.md); its section (g) is `one_pass_caret_check.py` over `one_pass_caret_cells.tsv`
+- `run_fallback_table.sh` — fallback tables' check (NOTES.md); (g) `one_pass_caret_check.py`+`one_pass_caret_cells.tsv`; (h) `fallback_forms.py`+`.tsv`
 - `cand_oracle_unreached.tsv` — the DECLARED-UNREACHED allowance read with `run_cand_oracle.sh`: FINISH take cells, and ROW lines (ROUTE/HAND `-`) for a row with no producer yet (none since the S2 joint landing gave `untestable` its witness).
 - `manifests/` — pinned byte/line manifests read by the identity and structure checks.
 - `run_prechecks.sh` §5 `<PREFIX>_REQ_WHY`: see NOTES.md (moved for size).

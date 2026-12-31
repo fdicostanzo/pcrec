@@ -1,0 +1,13 @@
+--- a/src/opt/select_engine.c
++++ b/src/opt/select_engine.c
+@@ -1972,8 +1972,8 @@
+     const FinAsk q = { cx, root, &fit, &iv, why, node_why, why_pos, node_why_pos };
+     fit.by[0] = finisher_of(&q, FE_MATCH);
+     fit.chosen = fit.by[0]->finishes;
+-    if (fit.chosen == ENGM_DFA) why_pos = fit.why_pos = 0;
+-    else fit.why = why ? why_text(cx, why, why_pos) : "--engine=vm";
++    if (fit.chosen != ENGM_DFA)
++        fit.why = why ? why_text(cx, why, why_pos) : "--engine=vm";
+ 
+     prefilter_decision(cx, &fit, why_pos);
+     fit.engine_sel = esel_of(cx, &fit);

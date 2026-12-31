@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# groups1-timing: TIMING, a FIRST LOOK asked by the owner 2026-12-29 (groups-first-look): moving groups by --engine=dfa beside today's default; 28 patterns
+set -u
+D=/var/tmp/pcrec-pcrec/scratch/mgr/groups1
+case "${1:-}" in
+  --dry-run)
+    [ "$(ls $D/w/*/args.json | wc -l)" = 28 ] && [ ! -e "$D/result.tsv" ] || { echo "programs missing, or a result is there already" >&2; exit 1; }
+    echo "would run run.py: 28 programs x 10 processes x 11 rounds, then ana.py"
+    echo "boxqueue: cap 900"; echo "boxqueue: patience none"; echo "boxqueue: est 120"; echo "boxqueue: idle-ok"; echo "boxqueue: not-before 2026-12-30T01:05"
+    echo "boxqueue: expect programs=280 last=^groups1 COMPLETE programs "
+    echo "boxqueue: witness programs=groups1 COMPLETE programs 280 bad 0"; exit 0 ;;
+  --ready) l=$(cut -d. -f1 /proc/loadavg); if [ "$l" -ge 2 ]; then echo "box not quiet: load $l"; exit 75; fi
+    if /home/pcrec/projects/pcrec/scripts/loadshame --present >/dev/null 2>&1; then exit 0; fi; echo "box not quiet (loadshame --present names a loader)"; exit 75 ;;
+esac
+python3 -B $D/run.py $D/result.tsv 10 11 && python3 -B $D/ana.py $D/result.tsv > $D/table.txt

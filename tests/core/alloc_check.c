@@ -70,6 +70,10 @@
  *       [K234] Its file calls also fail with the errors of `w10_errnos`: each
  *       refuses by name, but the calls of file_call_fallbacks.tsv, which
  *       answer whole.
+ *       An ALLOCATION with an answer of its own is a row of
+ *       alloc_fallbacks.tsv, here and in W1-W4, W6, W9, W12-W14: every call
+ *       of its function is a trial, in a sampled sweep too, and passes only
+ *       with the whole answer and the line it was to keep said at once.
  *   W11 [K234] a process at its descriptor limit; `w11_run()`
  *   W12, W13 THE SECOND RUN of a one-pass compile (src/core/compile.c
  *       `compile_fitted`), under `--harness=first-run-over`: a first run that
@@ -147,6 +151,8 @@
  *   0    diagnosed failure (rc == -1, err.msg non-empty)   -- PASS
  *   2    pcrec_compile SUCCEEDED despite the forced failure -- FAIL
  *   5    diagnosed, but the same compile run again is another -- FAIL
+ *   10   answered whole by a fallback of alloc_fallbacks.tsv, its line said -- PASS
+ *   11, 12  such a call was refused; its line was lost        -- FAIL
  *   3    rc == -1 but err.msg was EMPTY (a failure with no diagnostic)
  *                                                            -- FAIL
  *   WIFSIGNALED  abort()/SIGSEGV/etc                        -- FAIL,
@@ -240,11 +246,101 @@ static int trace_on = 0;
 static const char *tr_file[TRACE_CAP];
 static int tr_line[TRACE_CAP];
 
+/* THE DECLARED FALLBACKS: the calls whose failure is answered whole, by the
+ * function that makes them. `file_fb` is file_call_fallbacks.tsv, `alloc_fb`
+ * alloc_fallbacks.tsv; `met` counts the trials so answered, `line` is the one
+ * place of an `alloc_fb` row's call (-1: it has two). */
+typedef struct { char file[96], func[64]; long long met; int line; } Fallback;
+typedef struct { const char *name; Fallback row[8]; int n; } FallbackTable;
+static FallbackTable file_fb = { .name = "file_call_fallbacks.tsv" };
+static FallbackTable alloc_fb = { .name = "alloc_fallbacks.tsv" };
+/* Per allocation of the last traced run, the `alloc_fb` row it is under (0: none). */
+static unsigned char alloc_row[TRACE_CAP + 1];
+const char *pcrec_inject_func = "";
+static int fallback_row(const FallbackTable *t, const char *file)
+{
+    for (int i = 0; i < t->n; i++) {
+        const size_t n = strlen(file), k = strlen(t->row[i].file);
+        if (n >= k && !strcmp(file + (n - k), t->row[i].file) && !strcmp(pcrec_inject_func, t->row[i].func))
+            return i + 1;
+    }
+    return 0;
+}
+
+/* WHAT IS SAID on stderr from `say_start` to `say_end`, kept in a file. The
+ * part printed between the forced failure and the injected tree's next call is
+ * `said_from`..`said_to` (-1: no failure, or no next call yet). */
+static FILE *say_file;
+static int say_was = -1;       /* the stderr set aside, while it is kept */
+static off_t said_from = -1, said_to = -1;
+static void say_start(void)
+{
+    fflush(stderr);
+    said_from = said_to = -1;
+    say_file = tmpfile();
+    say_was = dup(2);
+    if (!say_file || say_was < 0 || dup2(fileno(say_file), 2) < 0) {
+        printf("FAIL: cannot keep what is said on stderr: %s\n", strerror(errno));
+        fflush(stdout);
+        _exit(126);
+    }
+}
+static void said_mark(void)
+{
+    if (said_from >= 0 && said_to < 0) said_to = lseek(2, 0, SEEK_CUR);
+}
+static char *say_end(void)
+{
+    fflush(stderr);
+    said_mark();
+    const off_t n = lseek(2, 0, SEEK_CUR);
+    char *text = malloc((size_t)n + 1);
+    const ssize_t got = text ? pread(2, text, (size_t)n, 0) : -1;
+    dup2(say_was, 2);
+    close(say_was);
+    say_was = -1;
+    fclose(say_file);
+    if (got != (ssize_t)n) { free(text); return NULL; }
+    text[n] = 0;
+    return text;
+}
+/* What the last traced run said, nothing failing. */
+static char *ref_said;
+/* Did the failed call's line come out? `said` is a trial's: a whole line at
+ * once, and the rest what `ref_said` holds, less that line where it is there
+ * too (it is not, where the line is about an artifact that did not ship). */
+static int said_at_once(char *said)
+{
+    if (!said || !ref_said || said_from < 0 || said_to <= said_from || said[said_to - 1] != '\n') return 0;
+    const size_t n = (size_t)(said_to - said_from), at = (size_t)said_from;
+    char *line = strndup(said + at, n);
+    memmove(said + at, said + at + n, strlen(said + at + n) + 1);
+    int right = line && !strcmp(said, ref_said);
+    for (const char *p = ref_said; line && !right && (p = strstr(p, line)); p++) {
+        const size_t before = (size_t)(p - ref_said);
+        right = !strncmp(said, ref_said, before) && !strcmp(said + before, p + n);
+    }
+    free(line);
+    return right;
+}
+
+static void count_call(void)
+{
+    call_n++;
+    said_mark();
+}
+
 static int inject_should_fail(const char *file, int line)
 {
     if (trace_on && call_n >= 1 && call_n <= TRACE_CAP) {
         tr_file[call_n - 1] = file;
         tr_line[call_n - 1] = line;
+        const int row = fallback_row(&alloc_fb, file);
+        alloc_row[call_n] = (unsigned char)row;
+        if (row) {
+            int *at = &alloc_fb.row[row - 1].line;
+            *at = !*at || *at == line ? line : -1;
+        }
     }
     if (!fail_at) return 0;
     if (call_n < fail_at) return 0;
@@ -252,6 +348,7 @@ static int inject_should_fail(const char *file, int line)
     if (!fail_site[0]) {
         const char *base = strrchr(file, '/');
         snprintf(fail_site, sizeof fail_site, "%s:%d", base ? base + 1 : file, line);
+        if (say_was >= 0) said_from = lseek(2, 0, SEEK_CUR);
     }
     errno = ENOMEM;
     return 1;
@@ -262,26 +359,15 @@ static int inject_should_fail(const char *file, int line)
  * fails with `file_errno`. */
 static long long file_n = 0, file_fail_at = 0;
 static int file_errno = 0;
-/* The rows of file_call_fallbacks.tsv, and per file call of the last unfailed
- * run (`file_trace`) the row it is under, 0 for none. */
-const char *pcrec_inject_func = "";
+/* Per file call of the last unfailed run (`file_trace`) the `file_fb` row it
+ * is under, 0 for none. */
 #define FILE_CAP 4096
-static struct { char file[96], func[64]; long long met; } fallbacks[8];
-static int nfallbacks = 0, file_trace = 0;
+static int file_trace = 0;
 static unsigned char file_row[FILE_CAP + 1];
-static int fallback_row(const char *file)
-{
-    for (int i = 0; i < nfallbacks; i++) {
-        const size_t n = strlen(file), k = strlen(fallbacks[i].file);
-        if (n >= k && !strcmp(file + (n - k), fallbacks[i].file) && !strcmp(pcrec_inject_func, fallbacks[i].func))
-            return i + 1;
-    }
-    return 0;
-}
 static int file_call_fails(const char *file, int line)
 {
-    call_n++;
-    if (file_trace && file_n < FILE_CAP) file_row[file_n + 1] = (unsigned char)fallback_row(file);
+    count_call();
+    if (file_trace && file_n < FILE_CAP) file_row[file_n + 1] = (unsigned char)fallback_row(&file_fb, file);
     if (++file_n != file_fail_at) return inject_should_fail(file, line);
     errno = file_errno;
     return 1;
@@ -458,19 +544,19 @@ void __wrap_pcrec_arena_free(Arena *a)
 
 void *pcrec_inject_malloc_at(size_t sz, const char *file, int line)
 {
-    call_n++;
+    count_call();
     if (inject_should_fail(file, line)) return NULL;
     return live_add(malloc(sz));
 }
 void *pcrec_inject_calloc_at(size_t n, size_t sz, const char *file, int line)
 {
-    call_n++;
+    count_call();
     if (inject_should_fail(file, line)) return NULL;
     return live_add(calloc(n, sz));
 }
 void *pcrec_inject_realloc_at(void *p, size_t sz, const char *file, int line)
 {
-    call_n++;
+    count_call();
     if (inject_should_fail(file, line)) return NULL;
     int tracked = live_tracked(p);
     long long old = tracked ? (long long)malloc_usable_size(p) : 0;
@@ -482,13 +568,14 @@ void *pcrec_inject_realloc_at(void *p, size_t sz, const char *file, int line)
 }
 char *pcrec_inject_strdup_at(const char *s, const char *file, int line)
 {
-    call_n++;
+    count_call();
     if (inject_should_fail(file, line)) return NULL;
     return live_add(strdup(s));
 }
 void pcrec_inject_free_at(void *p, const char *file, int line)
 {
     (void)file; (void)line;
+    said_mark();
     if (live_tracked(p)) live_bytes -= (long long)malloc_usable_size(p);
     live_forget(p);
     free(p);
@@ -496,7 +583,7 @@ void pcrec_inject_free_at(void *p, const char *file, int line)
 
 char *pcrec_inject_strndup_at(const char *s, size_t n, const char *file, int line)
 {
-    call_n++;
+    count_call();
     if (inject_should_fail(file, line)) return NULL;
     return live_add(strndup(s, n));
 }
@@ -706,8 +793,15 @@ static char *witness_answer(const Witness *w)
  * every allocation after it). */
 static void child_attempt(const Witness *w, long long n, int sust, int fd)
 {
-    /* the lever says its line in every child: thousands of them */
-    if (w->second_run && !freopen("/dev/null", "w", stderr)) _exit(126);
+    /* the failed call has a declared fallback */
+    const int fallback = n > 0 && !arena_mode && ref_text && n <= TRACE_CAP && alloc_row[n];
+    /* the lever says its line in every child: thousands of them (not by
+     * `freopen`, which may buffer the stream that `said_from` measures) */
+    if (w->second_run) {
+        const int nowhere = open("/dev/null", O_WRONLY);
+        if (nowhere < 0 || dup2(nowhere, 2) < 0) _exit(126);
+        close(nowhere);
+    }
     fail_at = arena_mode ? 0 : n;
     arena_fail_at = arena_mode ? n : 0;
     arena_n = 0;
@@ -725,7 +819,10 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
     const pcrec_options opt = witness_options(w);
     pcrec_output out; memset(&out, 0, sizeof out);
     pcrec_error err; memset(&err, 0, sizeof err);
+    if (fallback) say_start();
     int rc = w->run ? w->run(&err) : witness_compile(w, &opt, &out, &err);
+    const int as_ref = fallback && rc == 0 && !strcmp(out.c_src, ref_text);
+    const int said = fallback && said_at_once(say_end());
     long long total = arena_mode ? arena_n : call_n;
     /* [K155] the caller's output goes back before the balance is read: on
      * either answer the compile must leave the live heap where it found it */
@@ -757,11 +854,13 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
     /* R-1: the memo exclusion's premise, on every arrival */
     if (mm_n) _exit(6);
 
-    if (rc == 0)
+    if (rc == 0 && !as_ref)
         _exit(2);   /* forced failure at N was not on the path taken -- success is fine, but flag it for the caller to note */
-    if (!err.msg[0]) _exit(3);
+    if (rc == 0 && !said) _exit(12);
+    if (rc != 0 && fallback && !sust) _exit(11);
+    if (rc != 0 && !err.msg[0]) _exit(3);
     /* r304 UNROLL-1: a refusal that blames the pattern is not a diagnosis */
-    if (!w->run && !strstr(err.msg, "out of memory")) {
+    if (rc != 0 && !w->run && !strstr(err.msg, "out of memory")) {
         if (show_sites) { printf("  TEXT %s N=%lld: %s\n", w->name, n, err.msg); fflush(stdout); }
         _exit(7);
     }
@@ -771,7 +870,7 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
         char *again = witness_answer(w);
         if (!again || strcmp(again, ref_text)) _exit(5);
     }
-    _exit(0);
+    _exit(rc == 0 ? 10 : 0);
 }
 
 /* W8: the decline window the last profiling pass measured (-1: none). */
@@ -810,6 +909,8 @@ static long long profile(const Witness *w)
  *   0 = diagnosed cleanly, 2 = succeeded anyway, 3 = failed silently,
  *   5 = diagnosed, and the next compile is another one,
  *   7 = refused with a text that is not the allocation failure's,
+ *   10 = answered whole by the fallback alloc_fallbacks.tsv declares, its line
+ *   said, 11 = refused there, 12 = answered whole there and the line is lost,
  *   100+signum = killed by a signal, -1 = wait() anomaly.
  * `site_out` (optional) receives the forced allocation's own file:line. */
 typedef struct { pid_t pid; int fd; } Trial;
@@ -857,6 +958,8 @@ typedef struct {
     long long total, n_succeeded, n_silent, n_signalled, n_anomaly;
     long long n_other, first_other_n; /* 7: another diagnosis than out of memory */
     long long n_next, first_next_n;   /* 5: the next compile differs */
+    long long n_fell;                 /* 10: a declared fallback's right answer */
+    long long n_fbbad, first_fbbad_n, first_fbbad_code;   /* 11, 12 */
     long long n_memo, first_memo_n;   /* R-1: a DFA memo arena live at return */
     long long first_succeeded_n, first_silent_n, first_signal_n, first_signal_code;
     /* [K155] diagnosed refusals that stranded heap: how many, the first N,
@@ -865,6 +968,19 @@ typedef struct {
     char      first_leaked_site[96];
 } Tally;
 
+
+/* The trials of a sweep over from..to, ascending: every `step`th call, and
+ * with `aimed` each call under a row of alloc_fallbacks.tsv besides, which no
+ * sampling may miss. */
+static long long *trial_list(long long from, long long to, long long step, int aimed, long long *count)
+{
+    long long *n = malloc((size_t)(to - from + 2) * sizeof *n);   /* never none */
+    *count = 0;
+    if (!n) return NULL;
+    for (long long i = from; i <= to; i++)
+        if ((i - from) % step == 0 || (aimed && i <= TRACE_CAP && alloc_row[i])) n[(*count)++] = i;
+    return n;
+}
 
 /* Returns 0 if the profiling pass failed (nothing was swept). */
 static int sweep_mode(const Witness *w, int sust, Tally *t)
@@ -875,13 +991,25 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
     t->first_signal_code = -1;
 
     free(ref_text);
+    free(ref_said);
+    memset(alloc_row, 0, sizeof alloc_row);
+    trace_on = 1; call_n = 0;
+    say_start();
     ref_text = w->run ? NULL : witness_answer(w);
+    ref_said = say_end();
+    trace_on = 0;
+    const long long traced = call_n;
     live_reset();
     long long total = profile(w);
     if (total == 0 && w->lent_window)
         return 1;   /* [K163] the empty lent window: report() prints its INFO line */
     if (total <= 0) {
         bad("%s: profiling pass did not succeed cleanly (K=%lld; a failed compile, or one that left heap live after pcrec_output_free) -- cannot sweep", w->name, total);
+        return 0;
+    }
+    if (!w->run && !arena_mode && (total != traced || total > TRACE_CAP)) {
+        bad("%s: %lld allocations, %lld in the traced run (it holds %d): the trace names other calls than the trials fail",
+            w->name, total, traced, TRACE_CAP);
         return 0;
     }
     t->total = total;
@@ -914,16 +1042,20 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
     int dw_n = 0;
     Trial run[JOBS_MAX];
     const long long step = w->max_trials ? (n_to - n_from) / w->max_trials + 1 : 1;
+    long long count, started = 0;
+    long long *const at = trial_list(n_from, n_to, step, !arena_mode, &count);
+    if (!at) { bad("%s: no memory for the list of trials", w->name); return 0; }
     if (step > 1) {
-        t->total = (n_to - n_from) / step + 1;
-        printf("INFO: %s: every %lldth of %lld allocations is a trial\n", w->name, step, total);
+        t->total = count;
+        printf("INFO: %s: every %lldth of %lld allocations is a trial, and %lld with a declared fallback besides\n",
+               w->name, step, total, count - ((n_to - n_from) / step + 1));
     }
-    long long started = 0;
-    for (long long i = 0, n = n_from; n <= n_to; i++, n += step) {
+    for (long long i = 0; i < count; i++) {
+        const long long n = at[i];
         char site[96];
         long long leaked = 0;
-        for (; n_from + started * step <= n_to && started < i + jobs; started++)
-            run[started % jobs] = trial_start(w, n_from + started * step, sust);
+        for (; started < count && started < i + jobs; started++)
+            run[started % jobs] = trial_start(w, at[started], sust);
         int code = trial_end(run[i % jobs], site, sizeof site, &leaked);
         if (w->decline_window) {
             int k = 0;
@@ -934,6 +1066,7 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
             }
             if (k < dw_n) dw_cnt[k]++;
         }
+        if (code == 10) { t->n_fell++; alloc_fb.row[alloc_row[n] - 1].met++; continue; }
         if (code != 0 && show_sites)
             printf("  SITE %s mode=%s N=%lld code=%d at %s%s\n",
                    w->name, sust ? "sustained" : "single", n, code, site,
@@ -951,11 +1084,13 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
         if (code == 2) { t->n_succeeded++; if (t->first_succeeded_n < 0) t->first_succeeded_n = n; }
         else if (code == 3) { t->n_silent++; if (t->first_silent_n < 0) t->first_silent_n = n; }
         else if (code == 7) { if (!t->n_other++) t->first_other_n = n; }
+        else if (code == 11 || code == 12) { if (!t->n_fbbad++) { t->first_fbbad_n = n; t->first_fbbad_code = code; } }
         else if (code == 5) { if (!t->n_next++) t->first_next_n = n; }
         else if (code == 6) { t->n_memo++; if (!t->first_memo_n) t->first_memo_n = n; }
         else if (code >= 100) { t->n_signalled++; if (t->first_signal_n < 0) { t->first_signal_n = n; t->first_signal_code = code - 100; } }
         else t->n_anomaly++;
     }
+    free(at);
     for (int k = 0; k < dw_n; k++)
         printf("INFO: %s: window site %s x%lld\n", w->name, dw_site[k], dw_cnt[k]);
     return 1;
@@ -970,7 +1105,7 @@ static void report(const Witness *w, const Tally *t, int sust)
 {
     const char *tag = sust ? " [sustained]" : "";
     long long bad_n = t->n_succeeded + t->n_silent + t->n_signalled
-                    + t->n_anomaly + t->n_leaked + t->n_memo + t->n_other + t->n_next;
+                    + t->n_anomaly + t->n_leaked + t->n_memo + t->n_other + t->n_next + t->n_fbbad;
     /* [K163] the lent window on the fixed tree: no trial point exists, which
      * is a reading, never a PASS (K35); a nonzero population is judged below
      * like any other (a stranded trial is the K163 class back) */
@@ -1006,9 +1141,16 @@ static void report(const Witness *w, const Tally *t, int sust)
             w->name, tag, t->total, w->min_total);
     if (bad_n == 0) {
         ok("%s%s: every one of %lld forced allocation failures was diagnosed (rc == -1, \"out of memory\"), never abort/signal/success, no stranded heap or open file, and the next compile is unchanged",
-           w->name, tag, t->total);
+           w->name, tag, t->total - t->n_fell);
+        if (t->n_fell)
+            ok("%s%s: %lld more were answered whole by a fallback alloc_fallbacks.tsv declares, each line said at once",
+               w->name, tag, t->n_fell);
         return;
     }
+    if (t->n_fbbad)
+        bad("%s%s: %lld of %lld forced allocations have a fallback in alloc_fallbacks.tsv and did not get its answer "
+            "-- first at N=%lld: %s", w->name, tag, t->n_fbbad, t->total, t->first_fbbad_n,
+            t->first_fbbad_code == 11 ? "refused" : "answered whole, but WHAT WAS TO BE SAID IS LOST or another text");
     if (t->n_signalled) {
         bad("%s%s: %lld of %lld forced allocations KILLED THE PROCESS BY SIGNAL (K7's abort() class) -- first at N=%lld, signal %lld",
             w->name, tag, t->n_signalled, t->total, t->first_signal_n, t->first_signal_code);
@@ -1575,7 +1717,7 @@ static char *w10_facts(void)
 }
 /* a listing of a compile that runs twice (src/core/compile.c `compile_fitted`): the
  * first run's artifact is held with its listing, and ships. What the compile says of
- * its size is not this row's, and goes nowhere. */
+ * its size is read where the trial or the sweep keeps it, and goes nowhere else. */
 static uint64_t w10_twice_deny = 0;   /* the reach control's: PCREC_NO_ONE_PASS_CARET */
 static char *w10_facts_twice(void)
 {
@@ -1583,12 +1725,10 @@ static char *w10_facts_twice(void)
     o.encoding = PCREC_ENC_UTF8;
     o.features = "all";
     o.flags |= w10_twice_deny;
-    fflush(stderr);
-    const int was = dup(2), sink = open("/dev/null", O_WRONLY);
-    if (sink >= 0) { dup2(sink, 2); close(sink); }
+    const int mine = say_was < 0;
+    if (mine) say_start();
     char *t = pcrec_emit_facts("(?:^|\\s)\\p{L}+\\d", &o, NULL, NULL, NULL, 0, &w10_err);
-    fflush(stderr);
-    if (was >= 0) { dup2(was, 2); close(was); }
+    if (mine) free(say_end());
     return t;
 }
 /* the row's compile runs twice: more allocations than the same compile denied its second run */
@@ -1859,7 +1999,9 @@ enum { W10_NERRNO = sizeof w10_errnos / sizeof w10_errnos[0] };
  * entry's next answer is another one; 7 NULL with a message that is not the
  * allocation's; 9 an arena
  * allocation with no landing; 10 the whole text, by the fallback that
- * file_call_fallbacks.tsv declares for the call; 11 NULL from such a call;
+ * file_call_fallbacks.tsv or alloc_fallbacks.tsv declares for the call; 11 NULL
+ * from such a call; 12 whole, but the line an alloc_fallbacks.tsv call was to
+ * say is lost;
  * 100+sig killed; -1 anomaly. */
 static pid_t w10_start(const W10Row *r, W10Mode mode, long long n, const char *want)
 {
@@ -1875,17 +2017,20 @@ static pid_t w10_start(const W10Row *r, W10Mode mode, long long n, const char *w
         file_fail_at = mode == W10_FILE ? 1 + (n - 1) / W10_NERRNO : 0;
         file_errno = w10_errnos[(n - 1) % W10_NERRNO];
         const int fallback = mode == W10_FILE && file_errno != ENOMEM && file_row[file_fail_at];
+        const int says = (mode == W10_ONE || mode == W10_REST) && alloc_row[n];
         char why[128];
         snprintf(why, sizeof why, "%s%s", mode == W10_FILE ? ": cannot be read: " : "",
                  mode == W10_FILE && file_errno != ENOMEM ? strerror(file_errno) : "out of memory");
         arena_fail_at = mode == W10_ARENA ? n : 0;
         land_only = 1; arena_n = 0;
         sustained = mode == W10_REST; call_n = 0; trace_on = 0;
+        if (says) say_start();
         char *t = r->fn();
         fail_at = arena_fail_at = file_fail_at = 0; sustained = 0;
+        const int said = says && said_at_once(say_end());
         int code = 0;
-        if (t) code = strcmp(t, want) ? 2 : fallback ? 10 : 1;
-        else if (fallback) code = 11;
+        if (t) code = strcmp(t, want) ? 2 : fallback || said ? 10 : says ? 12 : 1;
+        else if (fallback || (says && mode == W10_ONE)) code = 11;
         else if (r->has_err && !w10_err.msg[0]) code = 3;
         else if (r->has_err && !strstr(w10_err.msg, why))
             code = 7;
@@ -1925,7 +2070,8 @@ static const char *w10_said(int code)
          : code == 4 ? "left a block allocated or a file open"
          : code == 5 ? "answered differently when asked again"
          : code == 7 ? "returned NULL with a message that does not name the reason"
-         : code == 11 ? "refused, where file_call_fallbacks.tsv has an answer for the call"
+         : code == 11 ? "refused, where a declared fallback has an answer for the call"
+         : code == 12 ? "answered whole, but WHAT THE CALL WAS TO SAY IS LOST or another text"
          : code == 9 ? "allocated from an arena with no landing" : "had a wait() anomaly";
 }
 
@@ -1934,7 +2080,11 @@ static void w10_sweep(const W10Row *r)
     memset(&w10_err, 0, sizeof w10_err);
     fail_at = arena_fail_at = 0; sustained = 0; call_n = 0; trace_on = 1;
     land_only = 1; arena_n = 0; file_n = file_fail_at = 0; file_trace = 1;
+    memset(alloc_row, 0, sizeof alloc_row);
+    free(ref_said);
+    say_start();
     char *want = r->fn();
+    ref_said = say_end();
     trace_on = file_trace = 0;
     const long long k = call_n, ka = arena_n, kf = file_n * W10_NERRNO;
     if (!want || k < 1 || k > TRACE_CAP) {
@@ -1953,23 +2103,30 @@ static void w10_sweep(const W10Row *r)
         const long long top = m == W10_ARENA ? ka : m == W10_FILE ? kf : k;
         const long long most = r->most ? r->most : m == W10_ARENA ? W10_ARENA_TRIALS : 0;
         const long long step = most ? 1 + top / most : 1;
-        const long long count = (top + step - 1) / step;
+        const int calls = m == W10_ONE || m == W10_REST;
+        long long count;
+        long long *const at = trial_list(1, top, step, calls, &count);
+        if (!at) { bad("W10 %s: no memory for the list of trials", r->name); return; }
         pid_t run[JOBS_MAX];
         long long started = 0;
         for (long long i = 0; i < count; i++) {
-            const long long n = 1 + i * step;
+            const long long n = at[i];
             for (; started < count && started < i + jobs; started++)
-                run[started % jobs] = w10_start(r, (W10Mode)m, 1 + started * step, want);
+                run[started % jobs] = w10_start(r, (W10Mode)m, at[started], want);
             const int code = w10_end(run[i % jobs]);
             trials++;
             if (code == 0) diag++;
-            else if (code == 10) { fell++; fallbacks[file_row[1 + (n - 1) / W10_NERRNO] - 1].met++; }
+            else if (code == 10) {
+                fell++;
+                (calls ? &alloc_fb.row[alloc_row[n] - 1] : &file_fb.row[file_row[1 + (n - 1) / W10_NERRNO] - 1])->met++;
+            }
             else if (wrong++ < 8)
                 bad("W10 %s: allocation %lld of %lld (%s:%d) failed %s and the entry %s (code %d)", r->name, n, top,
                     m == W10_ARENA ? "arena" : m == W10_FILE ? strerror(w10_errnos[(n - 1) % W10_NERRNO]) : tr_file[n - 1],
                     m == W10_ARENA || m == W10_FILE ? 0 : tr_line[n - 1],
                     w10_mode[m], w10_said(code), code);
         }
+        free(at);
     }
     pcrec_inject_free_at(want, __FILE__, __LINE__);
     if (!diag)
@@ -2063,29 +2220,43 @@ static int w10_first_set(void)
     return 0;
 }
 
-/* The rows of file_call_fallbacks.tsv, into `fallbacks`. */
-static int read_fallbacks(void)
+/* The rows of a fallback table; -1 where it cannot be read whole. */
+static int read_fallbacks(FallbackTable *t)
 {
-    char path[600], line[600];
-    tree_path(path, sizeof path, "tests/core/file_call_fallbacks.tsv");
+    char path[600], line[600], rel[80];
+    snprintf(rel, sizeof rel, "tests/core/%s", t->name);
+    tree_path(path, sizeof path, rel);
     FILE *f = fopen(path, "r");
     if (!f) return -1;
     while (fgets(line, sizeof line, f)) {
         if (line[0] == '#') continue;
-        if (nfallbacks == (int)(sizeof fallbacks / sizeof fallbacks[0]) ||
-            sscanf(line, "%95[^\t]\t%63[^\t]\t", fallbacks[nfallbacks].file, fallbacks[nfallbacks].func) != 2) {
+        if (t->n == (int)(sizeof t->row / sizeof t->row[0]) ||
+            sscanf(line, "%95[^\t]\t%63[^\t]\t", t->row[t->n].file, t->row[t->n].func) != 2) {
             fclose(f);
             return -1;
         }
-        nfallbacks++;
+        t->n++;
     }
     fclose(f);
     return 0;
 }
 
+/* Every row of a table answered at least one trial, and a row of `alloc_fb` one place's. */
+static void fallbacks_met(const FallbackTable *t)
+{
+    for (int i = 0; i < t->n; i++) {
+        const Fallback *f = &t->row[i];
+        if (!f->met)
+            bad("%s: %s of %s is listed and no trial is answered by it", t->name, f->func, f->file);
+        else if (f->line < 0)
+            bad("%s: %s of %s allocates in two places, and one row speaks for one", t->name, f->func, f->file);
+        else
+            ok("%s: %s of %s answered %lld trials whole", t->name, f->func, f->file, f->met);
+    }
+}
+
 static void w10_run(void)
 {
-    if (read_fallbacks() != 0) { bad("W10: cannot read tests/core/file_call_fallbacks.tsv"); return; }
     if (w10_fixtures() != 0) { bad("W10: cannot write the fixtures under %s", w10_dir); return; }
     if (w10_first_set() != 0) { bad("W10: measure_store/index.tsv lists no set"); return; }
     /* the `.rxt` listing's source, parsed outside the failing window */
@@ -2094,9 +2265,8 @@ static void w10_run(void)
     public_entries();
     w10_twice_reach();
     for (size_t i = 0; i < sizeof w10_rows / sizeof w10_rows[0]; i++) w10_sweep(&w10_rows[i]);
-    for (int i = 0; i < nfallbacks; i++)
-        if (!fallbacks[i].met)
-            bad("W10: %s of %s is in file_call_fallbacks.tsv and no trial meets it", fallbacks[i].func, fallbacks[i].file);
+    fallbacks_met(&file_fb);
+    fallbacks_met(&alloc_fb);
     w11_run();
     land_only = 0;
     pcrec_rxt_source_free(w10_src);
@@ -2297,6 +2467,11 @@ int main(int argc, char **argv)
             fprintf(stderr, "usage: %s [--sustained|--both] [--sites] [--w7-only|--decline|--w5-only]\n", argv[0]);
             return 2;
         }
+    }
+
+    if (read_fallbacks(&file_fb) != 0 || read_fallbacks(&alloc_fb) != 0) {
+        bad("cannot read tests/core/%s or %s", file_fb.name, alloc_fb.name);
+        return 1;
     }
 
     const char *procs = getenv("PROCS");

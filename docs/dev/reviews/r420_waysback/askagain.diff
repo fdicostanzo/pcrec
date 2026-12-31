@@ -1,0 +1,26 @@
+--- a/src/core/compile.c
++++ b/src/core/compile.c
+@@ -3771,6 +3771,23 @@
+                                 .dfa_disabled = dfa_disabled, .st_phase = st_phase,
+                                 .comp_assembled = cx.comp_assembled };
+             const FitRung *rung = fit_walk(&fs, labels);
++#ifdef PCREC_CAND_TRACE
++            /* AT A REFUSAL, every row the caller did not deny is asked once more
++             * as if no other row had fired: one that applies then, did not apply
++             * now and never fired is a way back the history closed. */
++            if (rung->act == FIT_REFUSE) {
++                FitSel first = fs;
++                first.dfa_disabled = false;
++                first.size_drop_rung = SDR_NONE;
++                first.collapse_reason = CR_NONE;
++                for (size_t i = 0; i < sizeof fit_rungs / sizeof fit_rungs[0]; i++) {
++                    const FitRung *r = &fit_rungs[i];
++                    if (r == rung || !(r->on & labels) || !r->applies || (fit_fired & (1u << i)) ||
++                        fit_rung_denied(r, fs.flags) || r->applies(&fs) || !r->applies(&first)) continue;
++                    PCREC_CAND_TRACE_RECF("way-left", fit_trace_labels(&cx), "way-left", "%s", r->name);
++                }
++            }
++#endif
+             if (one_pass && row_ends_one_pass(rung, this_run->may_hold))
+                 return one_pass_over(&cx, &dmemo, this_run,
+                                      !cx.may_hold && cx.job && cx.job->adfa.overflowed

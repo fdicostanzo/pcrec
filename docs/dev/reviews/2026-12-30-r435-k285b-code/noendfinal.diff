@@ -1,0 +1,11 @@
+--- /var/tmp/pcrec-pcrec/scratch/crit-k285b-code/borrow.51db9423/src/core/compile.c	2026-12-30 14:34:31.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/crit-k285b-code/checks/pl/noendfinal/compile.c	2026-12-30 15:03:26.695851134 -0500
+@@ -1597,7 +1597,7 @@
+  * the `tagged` form's lowered machines and the mark was not already dropped. */
+ static bool fit_end_mark_applies(const FitSel *s)
+ {
+-    return s->cx->job && s->cx->job->revend_form == RF_TAGGED && !s->cx->end_mark_dropped;
++    return s->cx->job && s->cx->job->revend_form == RF_TAGGED && !s->cx->end_mark_dropped && s->st_phase != ST_FINAL;
+ }
+ 
+ /* [LANDWALK] `drop-landmark-walk` (p1build_report.md rev 3 FIX-3): the

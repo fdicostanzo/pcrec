@@ -1,0 +1,13 @@
+One compiler (kit/mut.patch, tree borrow.49e85404) holds these faults; CRITPL=n in the environment picks one, 0 or unset is the subject.
+ 1 row no-engine never applies              2 row groups never applies
+ 3 row groups without "no node_why"         4 row groups without "the groups are tracked"
+ 5 row needs-vm never applies               6 row vm-asked never applies (what S3035 plants)
+ 7 vm-asked asked first                     8 needs-vm before groups
+ 9 no-engine asked last                    10 needs-vm names `why` where there is a `node_why`
+11 needs-vm: node_why with why's place     12 the message's own place is why_pos, not iv->pos
+13 fit.caps_verdict written after the refusals (its old place)
+14 the language asked also with no forward scan   15 prefilter_lang_why not copied to the job
+16 `wanted` without "the DFA is not the engine"   17 `wanted` without the deny flag
+18 `wanted` without "a collapsible repeat"         19 `wanted` without the rung reason
+20 -fprefilter not told to the table
+Results land in STATUS, one line "plant N suite rc=.. FAILs=.."; logs plants/pN_<suite>.log. The clean compiler (0) is green in every suite unless STATUS says otherwise.

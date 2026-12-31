@@ -1,0 +1,268 @@
+x\d{1,8};	collapsed	match	8000	00	count-collapsed	74.2	1600 0 7999
+x\d{1,8};	collapsed	nomatch	8000	00	count-collapsed	0.1	0 0 -1
+x\d{1,8};	collapsed	hurt	8000	00	count-collapsed	28.2	0 0 -1
+x\d{1,8};	collapsed	match	32000	00	count-collapsed	74.2	6400 0 31999
+x\d{1,8};	collapsed	nomatch	32000	00	count-collapsed	0.1	0 0 -1
+x\d{1,8};	collapsed	hurt	32000	00	count-collapsed	28.2	0 0 -1
+x\d{1,8};	exact	match	8000	00	exact	85.8	1600 0 7999
+x\d{1,8};	exact	nomatch	8000	00	exact	0.1	0 0 -1
+x\d{1,8};	exact	hurt	8000	00	exact	0.2	0 0 -1
+x\d{1,8};	exact	match	32000	00	exact	85.8	6400 0 31999
+x\d{1,8};	exact	nomatch	32000	00	exact	0.1	0 0 -1
+x\d{1,8};	exact	hurt	32000	00	exact	0.1	0 0 -1
+x\d{1,8};	nopf	match	8000	00	-	34.8	1600 0 7999
+x\d{1,8};	nopf	nomatch	8000	00	-	0.1	0 0 -1
+x\d{1,8};	nopf	hurt	8000	00	-	6.1	0 0 -1
+x\d{1,8};	nopf	match	32000	00	-	34.8	6400 0 31999
+x\d{1,8};	nopf	nomatch	32000	00	-	0.1	0 0 -1
+x\d{1,8};	nopf	hurt	32000	00	-	6.1	0 0 -1
+"[^"]{0,40}"	collapsed	match	8000	00	count-collapsed	72.4	1600 0 7999
+"[^"]{0,40}"	collapsed	nomatch	8000	00	count-collapsed	0.1	0 0 -1
+"[^"]{0,40}"	collapsed	hurt	8000	00	count-collapsed	12.2	0 0 -1
+"[^"]{0,40}"	collapsed	match	32000	00	count-collapsed	72.4	6400 0 31999
+"[^"]{0,40}"	collapsed	nomatch	32000	00	count-collapsed	0.1	0 0 -1
+"[^"]{0,40}"	collapsed	hurt	32000	00	count-collapsed	12.1	0 0 -1
+"[^"]{0,40}"	exact	match	8000	00	exact	76.6	1600 0 7999
+"[^"]{0,40}"	exact	nomatch	8000	00	exact	0.1	0 0 -1
+"[^"]{0,40}"	exact	hurt	8000	00	exact	0.2	0 0 -1
+"[^"]{0,40}"	exact	match	32000	00	exact	76.6	6400 0 31999
+"[^"]{0,40}"	exact	nomatch	32000	00	exact	0.1	0 0 -1
+"[^"]{0,40}"	exact	hurt	32000	00	exact	0.1	0 0 -1
+"[^"]{0,40}"	nopf	match	8000	00	-	33.0	1600 0 7999
+"[^"]{0,40}"	nopf	nomatch	8000	00	-	0.1	0 0 -1
+"[^"]{0,40}"	nopf	hurt	8000	00	-	6.1	0 0 -1
+"[^"]{0,40}"	nopf	match	32000	00	-	33.0	6400 0 31999
+"[^"]{0,40}"	nopf	nomatch	32000	00	-	0.1	0 0 -1
+"[^"]{0,40}"	nopf	hurt	32000	00	-	6.0	0 0 -1
+@[a-z]{1,8};	collapsed	match	8000	00	count-collapsed	74.2	1600 0 7999
+@[a-z]{1,8};	collapsed	nomatch	8000	00	count-collapsed	0.1	0 0 -1
+@[a-z]{1,8};	collapsed	hurt	8000	00	count-collapsed	28.2	0 0 -1
+@[a-z]{1,8};	collapsed	match	32000	00	count-collapsed	74.2	6400 0 31999
+@[a-z]{1,8};	collapsed	nomatch	32000	00	count-collapsed	0.1	0 0 -1
+@[a-z]{1,8};	collapsed	hurt	32000	00	count-collapsed	28.2	0 0 -1
+@[a-z]{1,8};	exact	match	8000	00	exact	76.4	1600 0 7999
+@[a-z]{1,8};	exact	nomatch	8000	00	exact	0.1	0 0 -1
+@[a-z]{1,8};	exact	hurt	8000	00	exact	0.2	0 0 -1
+@[a-z]{1,8};	exact	match	32000	00	exact	76.4	6400 0 31999
+@[a-z]{1,8};	exact	nomatch	32000	00	exact	0.1	0 0 -1
+@[a-z]{1,8};	exact	hurt	32000	00	exact	0.2	0 0 -1
+@[a-z]{1,8};	nopf	match	8000	00	-	34.8	1600 0 7999
+@[a-z]{1,8};	nopf	nomatch	8000	00	-	0.1	0 0 -1
+@[a-z]{1,8};	nopf	hurt	8000	00	-	6.1	0 0 -1
+@[a-z]{1,8};	nopf	match	32000	00	-	34.8	6400 0 31999
+@[a-z]{1,8};	nopf	nomatch	32000	00	-	0.1	0 0 -1
+@[a-z]{1,8};	nopf	hurt	32000	00	-	6.1	0 0 -1
+<[^<>]{1,30}>	collapsed	match	8000	00	count-collapsed	80.8	1600 0 7999
+<[^<>]{1,30}>	collapsed	nomatch	8000	00	count-collapsed	0.1	0 0 -1
+<[^<>]{1,30}>	collapsed	hurt	8000	00	count-collapsed	13.3	0 0 -1
+<[^<>]{1,30}>	collapsed	match	32000	00	count-collapsed	80.8	6400 0 31999
+<[^<>]{1,30}>	collapsed	nomatch	32000	00	count-collapsed	0.1	0 0 -1
+<[^<>]{1,30}>	collapsed	hurt	32000	00	count-collapsed	13.2	0 0 -1
+<[^<>]{1,30}>	exact	match	8000	00	exact	79.2	1600 0 7999
+<[^<>]{1,30}>	exact	nomatch	8000	00	exact	0.1	0 0 -1
+<[^<>]{1,30}>	exact	hurt	8000	00	exact	0.3	0 0 -1
+<[^<>]{1,30}>	exact	match	32000	00	exact	79.2	6400 0 31999
+<[^<>]{1,30}>	exact	nomatch	32000	00	exact	0.1	0 0 -1
+<[^<>]{1,30}>	exact	hurt	32000	00	exact	0.2	0 0 -1
+<[^<>]{1,30}>	nopf	match	8000	00	-	38.2	1600 0 7999
+<[^<>]{1,30}>	nopf	nomatch	8000	00	-	0.1	0 0 -1
+<[^<>]{1,30}>	nopf	hurt	8000	00	-	6.2	0 0 -1
+<[^<>]{1,30}>	nopf	match	32000	00	-	38.2	6400 0 31999
+<[^<>]{1,30}>	nopf	nomatch	32000	00	-	0.1	0 0 -1
+<[^<>]{1,30}>	nopf	hurt	32000	00	-	6.1	0 0 -1
+#[0-9a-f]{6}\b	collapsed	match	8000	00	count-collapsed	78.5	1000 0 7999
+#[0-9a-f]{6}\b	collapsed	nomatch	8000	00	count-collapsed	0.1	0 0 -1
+#[0-9a-f]{6}\b	collapsed	hurt	8000	00	count-collapsed	28.3	0 0 -1
+#[0-9a-f]{6}\b	collapsed	match	32000	00	count-collapsed	78.5	4000 0 31999
+#[0-9a-f]{6}\b	collapsed	nomatch	32000	00	count-collapsed	0.1	0 0 -1
+#[0-9a-f]{6}\b	collapsed	hurt	32000	00	count-collapsed	28.1	0 0 -1
+#[0-9a-f]{6}\b	exact	match	8000	00	exact	57.1	1000 0 7999
+#[0-9a-f]{6}\b	exact	nomatch	8000	00	exact	0.1	0 0 -1
+#[0-9a-f]{6}\b	exact	hurt	8000	00	exact	0.1	0 0 -1
+#[0-9a-f]{6}\b	exact	match	32000	00	exact	57.1	4000 0 31999
+#[0-9a-f]{6}\b	exact	nomatch	32000	00	exact	0.1	0 0 -1
+#[0-9a-f]{6}\b	exact	hurt	32000	00	exact	0.1	0 0 -1
+#[0-9a-f]{6}\b	nopf	match	8000	00	-	36.3	1000 0 7999
+#[0-9a-f]{6}\b	nopf	nomatch	8000	00	-	0.1	0 0 -1
+#[0-9a-f]{6}\b	nopf	hurt	8000	00	-	0.1	0 0 -1
+#[0-9a-f]{6}\b	nopf	match	32000	00	-	36.3	4000 0 31999
+#[0-9a-f]{6}\b	nopf	nomatch	32000	00	-	0.1	0 0 -1
+#[0-9a-f]{6}\b	nopf	hurt	32000	00	-	0.1	0 0 -1
+<.{0,40}>	collapsed	match	8000	11	count-collapsed	2478.4	200 0 7999
+<.{0,40}>	collapsed	nomatch	8000	11	count-collapsed	0.1	0 0 -1
+<.{0,40}>	collapsed	hurt	8000	11	count-collapsed	50170.7	1 0 8001
+<.{0,40}>	collapsed	match	32000	11	count-collapsed	9798.4	800 0 31999
+<.{0,40}>	collapsed	nomatch	32000	11	count-collapsed	0.1	0 0 -1
+<.{0,40}>	collapsed	hurt	32000	11	count-collapsed	197176.0	1 0 32001
+<.{0,40}>	exact	NOBUILD	pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern offset 0)
+<.{0,40}>	nopf	match	8000	11	-	24.1	200 0 7999
+<.{0,40}>	nopf	nomatch	8000	11	-	0.1	0 0 -1
+<.{0,40}>	nopf	hurt	8000	11	-	1090.1	1 0 8001
+<.{0,40}>	nopf	match	32000	11	-	24.1	800 0 31999
+<.{0,40}>	nopf	nomatch	32000	11	-	0.1	0 0 -1
+<.{0,40}>	nopf	hurt	32000	11	-	1094.2	1 0 32001
+k[a-z ]{1,20}end	collapsed	match	8000	11	count-collapsed	4709.5	334 0 7999
+k[a-z ]{1,20}end	collapsed	nomatch	8000	11	count-collapsed	0.1	0 0 -1
+k[a-z ]{1,20}end	collapsed	hurt	8000	11	count-collapsed	56661.5	1 0 8003
+k[a-z ]{1,20}end	collapsed	match	32000	11	count-collapsed	18709.4	1334 0 31999
+k[a-z ]{1,20}end	collapsed	nomatch	32000	11	count-collapsed	0.1	0 0 -1
+k[a-z ]{1,20}end	collapsed	hurt	32000	11	count-collapsed	224663.1	1 0 32003
+k[a-z ]{1,20}end	exact	NOBUILD	pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern offset 0)
+k[a-z ]{1,20}end	nopf	match	8000	11	-	25.3	334 0 7999
+k[a-z ]{1,20}end	nopf	nomatch	8000	11	-	0.1	0 0 -1
+k[a-z ]{1,20}end	nopf	hurt	8000	11	-	0.2	1 0 8003
+k[a-z ]{1,20}end	nopf	match	32000	11	-	25.3	1334 0 31999
+k[a-z ]{1,20}end	nopf	nomatch	32000	11	-	0.1	0 0 -1
+k[a-z ]{1,20}end	nopf	hurt	32000	11	-	0.1	1 0 32003
+(?:\d{1,3};){2}	collapsed	match	8000	11	count-collapsed	82.2	1142 0 7993
+(?:\d{1,3};){2}	collapsed	nomatch	8000	11	count-collapsed	0.1	0 0 -1
+(?:\d{1,3};){2}	collapsed	hurt	8000	11	count-collapsed	0.1	0 0 -1
+(?:\d{1,3};){2}	collapsed	match	32000	11	count-collapsed	82.2	4571 0 31996
+(?:\d{1,3};){2}	collapsed	nomatch	32000	11	count-collapsed	0.1	0 0 -1
+(?:\d{1,3};){2}	collapsed	hurt	32000	11	count-collapsed	0.1	0 0 -1
+(?:\d{1,3};){2}	exact	match	8000	11	exact	100.9	1142 0 7993
+(?:\d{1,3};){2}	exact	nomatch	8000	11	exact	0.1	0 0 -1
+(?:\d{1,3};){2}	exact	hurt	8000	11	exact	0.1	0 0 -1
+(?:\d{1,3};){2}	exact	match	32000	11	exact	100.9	4571 0 31996
+(?:\d{1,3};){2}	exact	nomatch	32000	11	exact	0.1	0 0 -1
+(?:\d{1,3};){2}	exact	hurt	32000	11	exact	0.1	0 0 -1
+(?:\d{1,3};){2}	nopf	match	8000	11	-	49.6	1142 0 7993
+(?:\d{1,3};){2}	nopf	nomatch	8000	11	-	0.1	0 0 -1
+(?:\d{1,3};){2}	nopf	hurt	8000	11	-	0.1	0 0 -1
+(?:\d{1,3};){2}	nopf	match	32000	11	-	49.6	4571 0 31996
+(?:\d{1,3};){2}	nopf	nomatch	32000	11	-	0.1	0 0 -1
+(?:\d{1,3};){2}	nopf	hurt	32000	11	-	0.1	0 0 -1
+[a-z]{2,8}@	collapsed	match	8000	01	count-collapsed	70.6	1600 0 7999
+[a-z]{2,8}@	collapsed	nomatch	8000	01	count-collapsed	0.1	0 0 -1
+[a-z]{2,8}@	collapsed	hurt	8000	01	count-collapsed	88207.8	1 0 8001
+[a-z]{2,8}@	collapsed	match	32000	01	count-collapsed	70.6	6400 0 31999
+[a-z]{2,8}@	collapsed	nomatch	32000	01	count-collapsed	0.1	0 0 -1
+[a-z]{2,8}@	collapsed	hurt	32000	01	count-collapsed	352208.1	1 0 32001
+[a-z]{2,8}@	exact	match	8000	01	exact	92.0	1600 0 7999
+[a-z]{2,8}@	exact	nomatch	8000	01	exact	0.1	0 0 -1
+[a-z]{2,8}@	exact	hurt	8000	01	exact	0.2	1 0 8001
+[a-z]{2,8}@	exact	match	32000	01	exact	92.0	6400 0 31999
+[a-z]{2,8}@	exact	nomatch	32000	01	exact	0.1	0 0 -1
+[a-z]{2,8}@	exact	hurt	32000	01	exact	0.1	1 0 32001
+[a-z]{2,8}@	nopf	match	8000	01	-	31.4	1600 0 7999
+[a-z]{2,8}@	nopf	nomatch	8000	01	-	0.1	0 0 -1
+[a-z]{2,8}@	nopf	hurt	8000	01	-	118.0	1 0 8001
+[a-z]{2,8}@	nopf	match	32000	01	-	31.4	6400 0 31999
+[a-z]{2,8}@	nopf	nomatch	32000	01	-	0.1	0 0 -1
+[a-z]{2,8}@	nopf	hurt	32000	01	-	118.1	1 0 32001
+(?:ab,){1,5}c	collapsed	match	8000	00	count-collapsed	79.2	1600 0 7999
+(?:ab,){1,5}c	collapsed	nomatch	8000	00	count-collapsed	0.1	0 0 -1
+(?:ab,){1,5}c	collapsed	hurt	8000	00	count-collapsed	42763.8	1 0 7999
+(?:ab,){1,5}c	collapsed	match	32000	00	count-collapsed	79.2	6400 0 31999
+(?:ab,){1,5}c	collapsed	nomatch	32000	00	count-collapsed	0.1	0 0 -1
+(?:ab,){1,5}c	collapsed	hurt	32000	00	count-collapsed	170764.0	1 0 31999
+(?:ab,){1,5}c	exact	match	8000	00	exact	81.2	1600 0 7999
+(?:ab,){1,5}c	exact	nomatch	8000	00	exact	0.1	0 0 -1
+(?:ab,){1,5}c	exact	hurt	8000	00	exact	12.8	1 0 7999
+(?:ab,){1,5}c	exact	match	32000	00	exact	81.2	6400 0 31999
+(?:ab,){1,5}c	exact	nomatch	32000	00	exact	0.1	0 0 -1
+(?:ab,){1,5}c	exact	hurt	32000	00	exact	12.7	1 0 31999
+(?:ab,){1,5}c	nopf	match	8000	00	-	33.0	1600 0 7999
+(?:ab,){1,5}c	nopf	nomatch	8000	00	-	0.1	0 0 -1
+(?:ab,){1,5}c	nopf	hurt	8000	00	-	12.7	1 0 7999
+(?:ab,){1,5}c	nopf	match	32000	00	-	33.0	6400 0 31999
+(?:ab,){1,5}c	nopf	nomatch	32000	00	-	0.1	0 0 -1
+(?:ab,){1,5}c	nopf	hurt	32000	00	-	12.7	1 0 31999
+=[^;]{0,16};	collapsed	match	8000	00	count-collapsed	92.3	2000 0 7999
+=[^;]{0,16};	collapsed	nomatch	8000	00	count-collapsed	0.1	0 0 -1
+=[^;]{0,16};	collapsed	hurt	8000	00	count-collapsed	13.3	0 0 -1
+=[^;]{0,16};	collapsed	match	32000	00	count-collapsed	92.3	8000 0 31999
+=[^;]{0,16};	collapsed	nomatch	32000	00	count-collapsed	0.1	0 0 -1
+=[^;]{0,16};	collapsed	hurt	32000	00	count-collapsed	13.2	0 0 -1
+=[^;]{0,16};	exact	NOBUILD	pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern offset 0)
+=[^;]{0,16};	nopf	match	8000	00	-	44.3	2000 0 7999
+=[^;]{0,16};	nopf	nomatch	8000	00	-	0.1	0 0 -1
+=[^;]{0,16};	nopf	hurt	8000	00	-	6.1	0 0 -1
+=[^;]{0,16};	nopf	match	32000	00	-	44.3	8000 0 31999
+=[^;]{0,16};	nopf	nomatch	32000	00	-	0.1	0 0 -1
+=[^;]{0,16};	nopf	hurt	32000	00	-	6.1	0 0 -1
+id=\d{4,10}&	collapsed	match	8000	00	count-collapsed	64.9	800 0 7999
+id=\d{4,10}&	collapsed	nomatch	8000	00	count-collapsed	0.1	0 0 -1
+id=\d{4,10}&	collapsed	hurt	8000	00	count-collapsed	32.3	0 0 -1
+id=\d{4,10}&	collapsed	match	32000	00	count-collapsed	64.9	3200 0 31999
+id=\d{4,10}&	collapsed	nomatch	32000	00	count-collapsed	0.1	0 0 -1
+id=\d{4,10}&	collapsed	hurt	32000	00	count-collapsed	32.2	0 0 -1
+id=\d{4,10}&	exact	match	8000	00	exact	66.9	800 0 7999
+id=\d{4,10}&	exact	nomatch	8000	00	exact	0.1	0 0 -1
+id=\d{4,10}&	exact	hurt	8000	00	exact	0.3	0 0 -1
+id=\d{4,10}&	exact	match	32000	00	exact	66.9	3200 0 31999
+id=\d{4,10}&	exact	nomatch	32000	00	exact	0.1	0 0 -1
+id=\d{4,10}&	exact	hurt	32000	00	exact	0.2	0 0 -1
+id=\d{4,10}&	nopf	match	8000	00	-	23.2	800 0 7999
+id=\d{4,10}&	nopf	nomatch	8000	00	-	0.1	0 0 -1
+id=\d{4,10}&	nopf	hurt	8000	00	-	6.1	0 0 -1
+id=\d{4,10}&	nopf	match	32000	00	-	23.2	3200 0 31999
+id=\d{4,10}&	nopf	nomatch	32000	00	-	0.1	0 0 -1
+id=\d{4,10}&	nopf	hurt	32000	00	-	6.1	0 0 -1
+[A-Z][a-z ]{0,20}\.	collapsed	match	8000	00	count-collapsed	63.0	1142 0 7993
+[A-Z][a-z ]{0,20}\.	collapsed	nomatch	8000	00	count-collapsed	6.0	0 0 -1
+[A-Z][a-z ]{0,20}\.	collapsed	hurt	8000	00	count-collapsed	34.2	0 0 -1
+[A-Z][a-z ]{0,20}\.	collapsed	match	32000	00	count-collapsed	63.0	4571 0 31996
+[A-Z][a-z ]{0,20}\.	collapsed	nomatch	32000	00	count-collapsed	6.0	0 0 -1
+[A-Z][a-z ]{0,20}\.	collapsed	hurt	32000	00	count-collapsed	34.1	0 0 -1
+[A-Z][a-z ]{0,20}\.	exact	match	8000	00	exact	77.2	1142 0 7993
+[A-Z][a-z ]{0,20}\.	exact	nomatch	8000	00	exact	26.6	0 0 -1
+[A-Z][a-z ]{0,20}\.	exact	hurt	8000	00	exact	0.2	0 0 -1
+[A-Z][a-z ]{0,20}\.	exact	match	32000	00	exact	77.2	4571 0 31996
+[A-Z][a-z ]{0,20}\.	exact	nomatch	32000	00	exact	26.6	0 0 -1
+[A-Z][a-z ]{0,20}\.	exact	hurt	32000	00	exact	0.1	0 0 -1
+[A-Z][a-z ]{0,20}\.	nopf	match	8000	00	-	28.3	1142 0 7993
+[A-Z][a-z ]{0,20}\.	nopf	nomatch	8000	00	-	6.0	0 0 -1
+[A-Z][a-z ]{0,20}\.	nopf	hurt	8000	00	-	6.2	0 0 -1
+[A-Z][a-z ]{0,20}\.	nopf	match	32000	00	-	28.3	4571 0 31996
+[A-Z][a-z ]{0,20}\.	nopf	nomatch	32000	00	-	6.0	0 0 -1
+[A-Z][a-z ]{0,20}\.	nopf	hurt	32000	00	-	6.1	0 0 -1
+[A-Z][A-Za-z ]{0,20}\.	collapsed	match	8000	01	count-collapsed	63.7	1142 0 7993
+[A-Z][A-Za-z ]{0,20}\.	collapsed	nomatch	8000	01	count-collapsed	6.0	0 0 -1
+[A-Z][A-Za-z ]{0,20}\.	collapsed	hurt	8000	01	count-collapsed	56220.8	1 0 8001
+[A-Z][A-Za-z ]{0,20}\.	collapsed	match	32000	01	count-collapsed	63.7	4571 0 31996
+[A-Z][A-Za-z ]{0,20}\.	collapsed	nomatch	32000	01	count-collapsed	6.0	0 0 -1
+[A-Z][A-Za-z ]{0,20}\.	collapsed	hurt	32000	01	count-collapsed	224221.4	1 0 32001
+[A-Z][A-Za-z ]{0,20}\.	exact	NOBUILD	pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern offset 0)
+[A-Z][A-Za-z ]{0,20}\.	nopf	match	8000	01	-	28.3	1142 0 7993
+[A-Z][A-Za-z ]{0,20}\.	nopf	nomatch	8000	01	-	6.0	0 0 -1
+[A-Z][A-Za-z ]{0,20}\.	nopf	hurt	8000	01	-	167.2	1 0 8001
+[A-Z][A-Za-z ]{0,20}\.	nopf	match	32000	01	-	28.3	4571 0 31996
+[A-Z][A-Za-z ]{0,20}\.	nopf	nomatch	32000	01	-	6.0	0 0 -1
+[A-Z][A-Za-z ]{0,20}\.	nopf	hurt	32000	01	-	167.5	1 0 32001
+\d{1,3}(?:\.\d{1,3}){3}	collapsed	match	8000	11	count-collapsed	63.9	888 0 7991
+\d{1,3}(?:\.\d{1,3}){3}	collapsed	nomatch	8000	11	count-collapsed	1.9	0 0 -1
+\d{1,3}(?:\.\d{1,3}){3}	collapsed	hurt	8000	11	count-collapsed	14054.5	1000 0 7999
+\d{1,3}(?:\.\d{1,3}){3}	collapsed	match	32000	11	count-collapsed	63.9	3555 0 31994
+\d{1,3}(?:\.\d{1,3}){3}	collapsed	nomatch	32000	11	count-collapsed	1.9	0 0 -1
+\d{1,3}(?:\.\d{1,3}){3}	collapsed	hurt	32000	11	count-collapsed	56054.5	4000 0 31999
+\d{1,3}(?:\.\d{1,3}){3}	exact	match	8000	11	exact	81.3	888 0 7991
+\d{1,3}(?:\.\d{1,3}){3}	exact	nomatch	8000	11	exact	1.9	0 0 -1
+\d{1,3}(?:\.\d{1,3}){3}	exact	hurt	8000	11	exact	86.3	1000 0 7999
+\d{1,3}(?:\.\d{1,3}){3}	exact	match	32000	11	exact	81.3	3555 0 31994
+\d{1,3}(?:\.\d{1,3}){3}	exact	nomatch	32000	11	exact	1.9	0 0 -1
+\d{1,3}(?:\.\d{1,3}){3}	exact	hurt	32000	11	exact	86.3	4000 0 31999
+\d{1,3}(?:\.\d{1,3}){3}	nopf	match	8000	11	-	31.8	888 0 7991
+\d{1,3}(?:\.\d{1,3}){3}	nopf	nomatch	8000	11	-	1.9	0 0 -1
+\d{1,3}(?:\.\d{1,3}){3}	nopf	hurt	8000	11	-	34.3	1000 0 7999
+\d{1,3}(?:\.\d{1,3}){3}	nopf	match	32000	11	-	31.8	3555 0 31994
+\d{1,3}(?:\.\d{1,3}){3}	nopf	nomatch	32000	11	-	1.9	0 0 -1
+\d{1,3}(?:\.\d{1,3}){3}	nopf	hurt	32000	11	-	34.3	4000 0 31999
+(?:[a-z]{1,8}-){2}[0-9]	collapsed	match	8000	01	count-collapsed	73.4	1000 0 7999
+(?:[a-z]{1,8}-){2}[0-9]	collapsed	nomatch	8000	01	count-collapsed	0.1	0 0 -1
+(?:[a-z]{1,8}-){2}[0-9]	collapsed	hurt	8000	01	count-collapsed	112622.6	0 0 -1
+(?:[a-z]{1,8}-){2}[0-9]	collapsed	match	32000	01	count-collapsed	73.4	4000 0 31999
+(?:[a-z]{1,8}-){2}[0-9]	collapsed	nomatch	32000	01	count-collapsed	0.1	0 0 -1
+(?:[a-z]{1,8}-){2}[0-9]	collapsed	hurt	32000	01	count-collapsed	448623.0	0 0 -1
+(?:[a-z]{1,8}-){2}[0-9]	exact	match	8000	01	exact	86.6	1000 0 7999
+(?:[a-z]{1,8}-){2}[0-9]	exact	nomatch	8000	01	exact	0.1	0 0 -1
+(?:[a-z]{1,8}-){2}[0-9]	exact	hurt	8000	01	exact	0.1	0 0 -1
+(?:[a-z]{1,8}-){2}[0-9]	exact	match	32000	01	exact	86.6	4000 0 31999
+(?:[a-z]{1,8}-){2}[0-9]	exact	nomatch	32000	01	exact	0.1	0 0 -1
+(?:[a-z]{1,8}-){2}[0-9]	exact	hurt	32000	01	exact	0.1	0 0 -1
+(?:[a-z]{1,8}-){2}[0-9]	nopf	match	8000	01	-	40.4	1000 0 7999
+(?:[a-z]{1,8}-){2}[0-9]	nopf	nomatch	8000	01	-	0.1	0 0 -1
+(?:[a-z]{1,8}-){2}[0-9]	nopf	hurt	8000	01	-	525.7	0 0 -1
+(?:[a-z]{1,8}-){2}[0-9]	nopf	match	32000	01	-	40.4	4000 0 31999
+(?:[a-z]{1,8}-){2}[0-9]	nopf	nomatch	32000	01	-	0.1	0 0 -1
+(?:[a-z]{1,8}-){2}[0-9]	nopf	hurt	32000	01	-	526.0	0 0 -1

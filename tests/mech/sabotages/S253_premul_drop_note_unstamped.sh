@@ -43,6 +43,6 @@ dropped the premultiplied DFA transition table'
 # Re-verified: under the plant the K59 witness still compiles, still stamps
 # size-cap-retry and RX_DFA_TABLE off premultiplied, and prints the anchored
 # note but not the premul one.
-SAB_BEFORE='            if (fit_rungs[i].note.what && (fit_fired >> i & 1u))'
-SAB_AFTER='            if (fit_rungs[i].note.what && (fit_fired >> i & 1u) &&
+SAB_BEFORE='            if (fit_rungs[i].note.what && (rs->fit_fired >> i & 1u))'
+SAB_AFTER='            if (fit_rungs[i].note.what && (rs->fit_fired >> i & 1u) &&
                 fit_rungs[i].act != FIT_DROP_PREMUL)   /* SABOTAGE S253: the premul note never prints */'

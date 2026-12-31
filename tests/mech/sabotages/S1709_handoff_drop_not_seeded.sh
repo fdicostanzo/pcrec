@@ -18,5 +18,5 @@ SAB_REACH_EXPECT='1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='        cx.req_handoff_dropped =
-            (fit_fired >> (fit_rung_of(FIT_DROP_HANDOFF) - fit_rungs)) & 1u;'
+            (rs->fit_fired >> (fit_rung_of(FIT_DROP_HANDOFF) - fit_rungs)) & 1u;'
 SAB_AFTER='        cx.req_handoff_dropped = false;   /* SABOTAGE S1709 */'

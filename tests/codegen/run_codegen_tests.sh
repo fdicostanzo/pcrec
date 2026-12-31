@@ -3683,6 +3683,7 @@ k37_allow_re=(
     '^tests/compound/run_compound_unit[.]sh:[0-9]+:CC="[$]CC" python3 .*check_(entries|entry_ranks)[.]py'
     '^tests/(compound/run_compound_unit|axes/run_axes)[.]sh:[0-9]+:[[:space:]]*(if[[:space:]]+)?(CC="[$]CC"[[:space:]]+)?python3 "[$](SCRIPT_DIR|ROOT_DIR/tests/compound)/check_(admitted|linear|split_diff|lever|cut_parts)[.]py" "[$]PCREC"'
     '^tests/codegen/run_facts_checks[.]sh:[0-9]+:[[:space:]]*b="[$]PCREC"$'
+    '^tests/mech/reach_(shape|only)_selftest[.]sh:[0-9]+:(row|faked)[[:space:]]'
 )
 k37_allow_reason=(
     "a MESSAGE naming the PCREC variable in prose (a missing-binary echo/bad/die diagnostic), never a command word"
@@ -3698,6 +3699,7 @@ k37_allow_reason=(
     "run_compound_unit.sh's B0 python3 line ([COMPOUND] B0): the PCREC variable is argv[2] to tests/compound/check_entries.py, whose every compile of an emitted entry carries timeout=GEN_TIMEOUT (tests/lib/gen_timeout.sh's own number) and whose compound_drive call carries timeout=3600 python-side -- the same recorded python-side-bound shape as the longprefix line above; the [COMPOUND] E0 line beside it (check_entry_ranks.py, [e0sw] merge) is the same shape: its PCREC argument is documentation only and its one subprocess.run (the drive's ranks mode) carries timeout=3600"
     "the [COMPOUND] B4 python3 lines (run_compound_unit.sh's G2/G3/admitted checks, run_axes.sh's lever-property check): the PCREC variable is argv[1] to tests/compound/check_{admitted,linear,split_diff,lever,cut_parts}.py, whose every subprocess.run() carries a timeout= python-side -- the same recorded python-side-bound shape as the B0 line above"
     "run_facts_checks.sh's restore-lever rows pick the binary under test by ASSIGNING the compiler variable to a local, then the harness binary for an h row; every compile through it is rget's own bounded call, so the assignment invokes nothing"
+    "the reach selftests' PROBE STRINGS (row/faked arguments): like a sabotage row's SAB_REACH they are run only by lib/reach_fake.sh's reach_probe_run, which bounds each with TIMEOUT_BIN"
 )
 while IFS= read -r k37_hit; do
     [ -n "$k37_hit" ] || continue
@@ -3992,6 +3994,26 @@ elif [ "$reacharm_st_rc" -ne 0 ]; then
 $reacharm_st"
 else
     ok "[REACHARM] all $reacharm_pop REACH_POP rows' script targets are run by a declared arm; both controls red"
+fi
+
+# ---- [REACHSHAPE] no sabotage row's reach probe can pass both ways -------
+# The runner matches SAB_REACH_EXPECT as a substring, so a miss line holding
+# the expect (`else echo NO-X` against `X`) never says the witness expired.
+# One definition (tests/mech/lib/reach_shape.py), which the runner also reads.
+reachshape_out="$(python3 -I "$ROOT_DIR/tests/mech/lib/reach_shape.py" --all "$ROOT_DIR/tests/mech/sabotages" 2>&1)"; reachshape_rc=$?
+reachshape_st="$(bash "$ROOT_DIR/tests/mech/reach_shape_selftest.sh" 2>&1)"; reachshape_st_rc=$?
+reachshape_pop="$(printf '%s\n' "$reachshape_out" | sed -n 's/^reach-shape: \([0-9]*\) with a probe,.*/\1/p')"
+if [ -z "$reachshape_pop" ] || [ "$reachshape_pop" -lt 700 ]; then
+    bad "[REACHSHAPE] reach-probe population parsed as '${reachshape_pop:-<none>}', below its floor of 700 (measured 2026-12-30: 1110; reach_shape.py itself compares the rows loaded with the files that name a probe):
+$reachshape_out"
+elif [ "$reachshape_rc" -ne 0 ]; then
+    bad "[REACHSHAPE] a sabotage row's reach probe cannot fail (or a row did not load):
+$reachshape_out"
+elif [ "$reachshape_st_rc" -ne 0 ]; then
+    bad "[REACHSHAPE] reach_shape_selftest.sh is red:
+$reachshape_st"
+else
+    ok "[REACHSHAPE] none of $reachshape_pop reach probes prints a miss line holding its expect; the selftest is green"
 fi
 
 # ---- [SABAFTER] a sabotage row's AFTER text names only identifiers the tree has -

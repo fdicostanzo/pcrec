@@ -1,0 +1,42 @@
+
+log-class S   ns a text, the lowest of 9 rounds in each of 17 placements
+  today  night's order    1527 | median    1574  least    1509  most    1732
+  dfa    night's order    1642 | median    1663  least    1495  most    1692
+  nc     night's order    1615 | median    1634  least    1452  most    1701
+  again  night's order    1713 | median    1572  least    1492  most    1739
+
+comma-8 N   ns a text, the lowest of 9 rounds in each of 17 placements
+  today  night's order    2554 | median    2668  least    2514  most    2736
+  dfa    night's order    2496 | median    2975  least    2454  most    3105
+  nc     night's order    3037 | median    3043  least    2457  most    3534
+  again  night's order    2553 | median    2574  least    2435  most    2717
+
+comma-8-lazy S   ns a text, the lowest of 9 rounds in each of 17 placements
+  today  night's order    3114 | median    3114  least    3022  most    3179
+  dfa    night's order    3284 | median    3280  least    2804  most    5874
+  nc     night's order    3655 | median    3273  least    2776  most    5729
+  again  night's order    3172 | median    3118  least    3074  most    3201
+
+comma-8-lazy N   ns a text, the lowest of 9 rounds in each of 17 placements
+  today  night's order    2474 | median    2479  least    2432  most    2679
+  dfa    night's order    3045 | median    3017  least    2490  most    3629
+  nc     night's order    3614 | median    3009  least    2479  most    3629
+  again  night's order    2728 | median    2502  least    2413  most    2728
+
+email-loops D   ns a text, the lowest of 9 rounds in each of 17 placements
+  today  night's order    2288 | median    2279  least    2268  most    2289
+  dfa    night's order    4113 | median    4085  least    4068  most    4124
+  nc     night's order    4111 | median    4088  least    4066  most    4111
+  again  night's order    2279 | median    2280  least    2268  most    2298
+
+iso8601-moment D   ns a text, the lowest of 9 rounds in each of 17 placements
+  today  night's order    5281 | median    4904  least    3963  most    5560
+  dfa    night's order    4615 | median    5016  least    4442  most    5512
+  nc     night's order    5100 | median    5023  least    4234  most    5213
+  again  night's order    3803 | median    4484  least    3494  most    5397
+
+dots-any-8 N   ns a text, the lowest of 9 rounds in each of 17 placements
+  today  night's order    1015 | median    1042  least    1015  most    1735
+  dfa    night's order    1053 | median    1039  least    1031  most    1813
+  nc     night's order    1023 | median    1049  least    1023  most    1831
+  again  night's order    1037 | median    1040  least    1033  most    1726

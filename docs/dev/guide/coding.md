@@ -42,9 +42,13 @@ header states it for its own seven switches and says why: "can this construct
 contain a cut" is a question only the author of the new kind can answer, and
 inheriting the wrong answer is silent in every case.
 
-**1.4 Anything crossing a `setjmp`/`longjmp` boundary is `volatile`.**
-`compile_driver` (`src/core/compile.c:595-691`) is the pattern — every scalar
-that survives the retry loop, the loop counter included. `-Wclobbered` under
+**1.4 What crosses a `setjmp`/`longjmp` boundary is `volatile`, or stands in
+the caller's frame.** `compile_driver` (`src/core/compile.c`) shows both. A
+scalar of the function that holds the `setjmp` and changes after it is
+`volatile`, the loop counter included. The other lawful form is an object in
+the CALLER's frame, reached through a pointer that is not written after the
+`setjmp` (`RowState`, in `CompileRun`): it is no local of that function, so
+its cells keep their values and none is `volatile`. `-Wclobbered` under
 `make strict` is the backstop and the discipline is complete today (L8-H2), with
 one caveat: `-Wclobbered` is vacuous at `-O0`, so the compiler will not catch you
 in a debug build. These declarations are NOT noise and do not get "cleaned up"

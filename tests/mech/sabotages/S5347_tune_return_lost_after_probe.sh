@@ -9,7 +9,7 @@ SAB_COUNT=1
 SAB_REACH='"$PCREC" -p rx -e utf8 --features=all -fno-size-term --pattern "(\p{L}{1,2000}) \p{Lu}" -o - 2>&1 | grep -oE "built at --tune=min-size instead"'
 SAB_REACH_EXPECT='built at --tune=min-size instead'
 SAB_BEFORE='                if (err) *err = late_err;
-                size_refusal_final(err, &late_ref, late_own, &raise_any, 0);'
+                size_refusal_final(err, &late_ref, late_own, &raise_any, this_run->unroll_seen);'
 SAB_AFTER='                if (err) *err = late_err;
                 this_run->end = RUN_REFUSED;   /* SABOTAGE S5347 */
-                size_refusal_final(err, &late_ref, late_own, &raise_any, 0);'
+                size_refusal_final(err, &late_ref, late_own, &raise_any, this_run->unroll_seen);'

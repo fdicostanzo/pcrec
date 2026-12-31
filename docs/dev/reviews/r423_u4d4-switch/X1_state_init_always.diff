@@ -1,0 +1,11 @@
+--- a/src/gen/emit_vm.c
++++ b/src/gen/emit_vm.c
+@@ -14335,7 +14335,7 @@
+         pcrec_sb_printf(c, "    run->trail_gc_floor = %s_trail_gc_floor(ntrail);\n", v->p);
+     pcrec_sb_puts(c, "}\n\n");
+ 
+-    if (vm_makes_attempts(cx)) {
++    if (vm_makes_attempts(cx) || true) {
+         pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+         pcrec_sb_puts(c,
+             "/* Start a fresh attempt: every group unset, nothing to undo, both\n"

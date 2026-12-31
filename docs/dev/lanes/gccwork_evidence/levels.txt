@@ -1,0 +1,14 @@
+(a|b)*a(?:a|b){11}, 4,096 states, raised size limits: gcc -O2 M, rc (124: over 60 s), code bytes
+asis	0 rc=124 
+doorsw	63964 rc=0 343837
+table	1333 rc=0 187231
+(a|b)*a(?:a|b){9}, by option: gcc M, rc, code bytes
+-O0	asis 2285 rc=0 122458
+-O1	asis 5267 rc=0 81890
+-Os	asis 72759 rc=0 59623
+-O2	asis 72775 rc=0 65980
+-O3	asis 72918 rc=0 66412
+doorsw -O1	4955 rc=0 102530
+doorsw -Os	10615 rc=0 83035
+doorsw -O2	10302 rc=0 94204
+doorsw -O3	10439 rc=0 94636

@@ -1,0 +1,11 @@
+--- a/src/gen/emit_vm.c
++++ b/src/gen/emit_vm.c
+@@ -15702,7 +15702,7 @@
+          * scan's (`callers`, src/gen/part_layout.c). */
+         if (pcrec_fit_split(&cx->job->fit))
+             cx->job->pl.owned_inline |=
+-                PCREC_ENTRY_BIT(sh.find ? PCREC_ENTRY_FIND : PCREC_ENTRY_SEARCH_RUN);
++                PCREC_ENTRY_BIT(PCREC_ENTRY_SEARCH_RUN);
+     }
+ 
+     pcrec_emit_prologue(cx, &g, v.ncaps, &pl.bufs, v.nlitrun > 0);

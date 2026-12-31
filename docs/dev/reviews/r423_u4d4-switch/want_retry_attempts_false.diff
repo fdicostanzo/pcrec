@@ -1,0 +1,14 @@
+# compound should go red and is predicted green: a split kept with the iterator and no match-here entry, under -fprefilter, calls helpers that are not written
+--- a/src/gen/emit_vm.c
++++ b/src/gen/emit_vm.c
+@@ -13907,8 +13907,8 @@
+  * on its own copy of the body. */
+ static bool vm_retry_attempts(Ctx *cx)
+ {
+-    return pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
+-           (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_GUARDED) != 0;
++    return false && pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
++           (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_GUARDED) != 0;   /* PLANT */
+ }
+ 
+ /* `<prefix>_match_anchored`: not called, it is written `unused` (the request is
