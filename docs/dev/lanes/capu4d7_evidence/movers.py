@@ -1,6 +1,6 @@
 """capu4d7: which corpus patterns the row `narrow-place` moves.  python3 -I movers.py WORKTREE OLD_PCREC NEW_PCREC
-OLD is the merged tree without the row. Every distinct (encoding, flags, pattern) of the corpus under several option sets; text, message and exit code."""
-import collections, concurrent.futures as cf, re, subprocess, sys
+OLD is the merged tree without the row. Every distinct (encoding, flags, pattern) of the corpus under several option sets, and the 532 texts of covchoice_evidence/groups.tsv (some are pcrec-bench's); text, message and exit code."""
+import codecs, collections, concurrent.futures as cf, csv, re, subprocess, sys
 W, A, B = sys.argv[1:4]; sys.path.insert(0, W + '/tests/captures')
 import fixed_check as F
 ARMS = {'default': [], 'no-captures': ['--no-captures'], 'facts': ['--emit-facts'], 'denied': ['-fno-vm-free-search'], 'engine-dfa': ['--engine=dfa'],
@@ -11,6 +11,8 @@ for rel, row in sorted(F.emit_sweep.corpus_rows(B, F.ROOT, 60), key=F.walk_order
     if b'\0' in pat: continue
     fl = row['flags']
     pop[row['encoding'], 'i' in fl, 'u' in fl, pat] = None
+for r in csv.DictReader(open(W + '/docs/dev/lanes/covchoice_evidence/groups.tsv', encoding='latin-1'), delimiter='\t', quoting=3):
+    pop.setdefault((r['enc'] if r['enc'] != 'byte' else '', False, False, codecs.decode(r['pattern_esc'].encode('latin-1'), 'unicode_escape').encode('latin-1')))
 def run(exe, k, args):
     e, i, u, p = k
     r = subprocess.run([exe, '-p', 'rx', '--features', 'all', *args, *([] if '--emit-facts' in args else ['-o', '-']), *(['-e', 'utf8'] if e.startswith('utf') else []),
@@ -28,6 +30,6 @@ with cf.ThreadPoolExecutor(14) as ex:
     for k, out in ex.map(one, pop):
         for o in out:
             c[o] += 1
-            if o[0] in ('default', 'facts'): print(o[0], k[0], 'i' if k[1] else '-', 'p' if k[2] else '-', k[3].decode('latin-1').encode('unicode_escape').decode())
+            if o[0] == 'default': print(k[0], 'i' if k[1] else '-', 'p' if k[2] else '-', k[3].decode('latin-1').encode('unicode_escape').decode())
 print('distinct', len(pop))
 for o in sorted(c, key=str): print(*o, c[o])
