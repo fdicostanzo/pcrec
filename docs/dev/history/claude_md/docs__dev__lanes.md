@@ -4999,3 +4999,4 @@ never edited afterwards.
 - `reachlint_report.md` — a sabotage row whose reach probe cannot fail (its miss line holds the expect) is refused: `tests/mech/lib/reach_shape.py`, [REACHSHAPE]; S5667, S5890, S5891, S5950 mended (lane reachlint).
 - `r67time_result/` — R-67, the gcc one-loop byte walk: timed 2026-12-31, FAILS (7.9 % of natural cells over 1.10): verdict, cells, breakdown by compares (main).
 - `laneclose_report.md` — D256: a lane's own cleanup inside `scripts/lanecheck` (`scratchprune --lane`, `keep:` lines) (lane laneclose).
+- `capu4d7_report.md`, `capu4d7_evidence/` — D257: fixed-place groups on by default with one temporary row, `narrow-place`: 17 texts keep the forward scan on the DFA, checked against libpcre2 by `tests/captures/place_model.py`; S6020 to S6024 (2026-12-31, lane capu4d7, opus).
