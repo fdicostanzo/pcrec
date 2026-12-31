@@ -17,15 +17,17 @@ for byte: the deny census). **gcc 15.2 -O2 on the Linux dev box (x86) decides.**
 timed and REPORTED (each of its losses listed, R-4), never judged. The Mac is directional and not run by this rule.
 
 ## Population (frozen by hash)
-`r70_evidence/time/pop.tsv` (`r70t.py units`), **314 rows**, one row a (pattern, arm), columns `id src set enc icase
-fill words also pattern_esc`; sha256 `0a017a457ec683a1291359f3e19a7dca1e3b16f7834283d099fcd8dc93585c44` (DRAFT).
+`r70_evidence/time/pop.tsv` (`r70t.py units`), **556 rows**, one row a (pattern, arm), columns `id src set enc icase
+fill words also pattern_esc`; sha256 `8d1a30129ffb6f0513f900e6b2b8bd1972e565a789a86fe669785bd8613cbc1b` (DRAFT; re-made
+by lane r70fix for review r444 TIMING-1 with `timing1.sh`: the 314 rows before come back unchanged, three of the 14
+gain an `also` name, 242 rows are added; was 314 rows, `0a017a45...c44`).
 
 | src | rows | what |
 |---|---:|---|
 | `14` | 14 | loopstep's J units (`units14.tsv`; seen, the premise; their fill and words are loopstep's) |
 | `fresh` | 64 | `gen_pop.py`, seed `70_2026_12_31`, flags drawn over default / -i / utf8 / groups off (`fresh.tsv`) |
 | `fresh_i` | 64 | `gen_pop.py ... i`, its own seed, -i only, byte and utf8, groups on and off (`fresh_i.tsv`; R-4) |
-| `corpus:<arm>` | 172 | EVERY corpus mover of the per-arm census (`movers.tsv`, 183 (pattern, arm) rows; the 11 equal to one of the 14 by (set, enc, -i, pattern) are that row, named in `also`): byte 5, utf8 4, groups-off byte 8, groups-off utf8 5, **-i byte 101, -i utf8 60** |
+| `corpus:<arm>` | 414 | EVERY corpus mover of the per-arm census over ALL EIGHT arms (`movers.tsv`, 428 (pattern, arm) rows over 7386 distinct corpus patterns; the 14 equal to one of the 14 by (set, enc, -i, pattern) are that row, named in `also`). movers.tsv by arm: byte 5, utf8 4, groups-off byte 8, groups-off utf8 5, -i byte 101, -i utf8 60, **groups-off -i byte 165, groups-off -i utf8 80** (review r444 TIMING-1: the last two arms were missing from the first census). pop rows by arm: 1, 2, 5, 4, 100, 60, 162, 80 |
 
 A fresh row is kept only where the build emits the LMHIT rotated loop once and the deny equals it with the plain loop,
 and its pattern is in no tracked file AT THE DRAW COMMIT (review r444 TIMING-2): `fresh.tsv` was drawn against
@@ -33,8 +35,11 @@ and its pattern is in no tracked file AT THE DRAW COMMIT (review r444 TIMING-2):
 64 and 0 of 64 patterns in any tracked file there). Today every fresh pattern IS in tracked files (this lane's own
 evidence, review r444's text), so `gen_pop.py` re-run at a later commit draws a DIFFERENT set: the draw is reproduced
 only with REPO = a checkout at its draw commit. The fresh rows are therefore KEPT AS PINNED, never re-drawn. Every row is judged; the verdict counts by `src`. **No row leaves the list and no
-cell is excluded after any time is read.** Cells: 314 rows x the texts each row has (`none` and `dense`/`shdense` are
-missing where a pattern has no fill or no words: 51 rows have no words), about 2,600 cells a leg.
+cell is excluded after any time is read.** Cells: 556 rows x the texts each row has (`none` and `dense`/`shdense` are
+missing where a pattern has no fill or no words: 126 rows have no words, none lacks a fill), 4,752 cells a leg.
+The 242 rows TIMING-1 added passed, before the freeze, the same checks as the rest: answers equal in both arms under
+gcc-16, clang and clang x86-64 with guard pages and every subject of 0 to 3 tokens, and the static jump count, NEW one
+taken jump a byte under every compiler (`timing1.sh`, its summary `r70_evidence/fix/timing1.mac.txt`).
 
 ## Arms
 - **ta (B)**: the job's pcrec with `--memfn=no-walk-rotated` (= BASE's text; the census proved it).
@@ -80,7 +85,7 @@ loss held in fewer than 3 names `suspected placement` as its cause to be read (D
 
 ## Marks
 1. **gcc: no cell loses**: "no cell loses more than its program's own noise AND 0.10 cycles a byte AND 5 % on gcc", over
-   all ROWS_N rows and every judged text. One loss on gcc (on a text that is not VOID) is a FAIL.
+   all 556 rows and every judged text. One loss on gcc (on a text that is not VOID) is a FAIL.
 2. **clang: the losses listed** (R-4): every clang cell that meets the LOSS bars is listed; clang decides nothing.
 Every LOSS, `placement` and UNDECIDED cell, on each leg, is listed with B's, B2's and N's figures, the noise and the four
 groups' medians; each leg prints its counts. A loss goes to the owner only with its cause read from the emitted machine
@@ -151,6 +156,9 @@ literal paths): **gcc-16 leg 645 s, clang leg 641 s** (bad 0, void 0); the legs'
 129 s. Linux, ESTIMATE until main's first leg: loopstep's measured job ran 1.3 s a (unit, leg) against the Mac's 2.05 s
 here, so about **7 minutes of timing and 3 of building a leg, about 10 minutes a leg, 20 for both** (the job declares
 `est 1200`, `cap 3600` a leg). One VOID re-run of the gcc leg adds 10.
+**For the 556 rows (TIMING-1), SCALED from that dry run by rows (not re-run; ESTIMATE):** Mac about 1140 s a leg timed
+(645 x 556/314) and 235 s built; Linux about **12 minutes of timing (556 x 1.3 s) and 5 of building a leg, about 17
+minutes a leg, 35 for both**; the declared `est 1200` and `cap 3600` a leg still hold. One VOID re-run adds 17.
 
 ## Open for the kit's freeze
 1. ANSWERED by review r444 TIMING-2 (above): the fresh draws are KEPT AS PINNED (they are not reproducible at a later

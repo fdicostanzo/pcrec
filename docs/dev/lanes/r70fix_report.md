@@ -16,7 +16,7 @@ stub's, the copy proof runs no program. The rule stays DRAFT (only the kit write
 | TIMING-7 | FIX-NOW | Exactly one gcc* and one clang* leg; any leg STOP makes the closing line STOP; a shared-field difference STOPs EVERY leg in either argv order; a VOID on either leg outranks HOLDS. Closing line renamed `VERDICT r70 FINAL ...` (the gcc leg's own line is `VERDICT r70 gcc ...`, which the old closing line duplicated). | 9bcda5fe9 |
 | TIMING-8 | FIX-NOW | Medians rounded to 3 decimals and compared in integer thousandths. | 9bcda5fe9 |
 | TIMING-9 | FIX-NOW | R70T_STUB per (arm, text, layout) (`tn@prose@0=1.5`, a later match wins; the writer's driver, read only when set); the selftest builds TWO rows with the REAL writer and runs 24 cases, one per rule and per precedence pair, incl. the BAD state a real leg reaches (no times: the STOP names the answers). **24 of 24** (`time/selftest.mac.txt`). | 9bcda5fe9 |
-| TIMING-1 | FIX-NOW | `movers.py` gains `ncicbyte`, `ncicutf8` (and an arm filter). **Census, pop.tsv re-make, answers and jumps: see STATE AT HANDOFF.** | 9bcda5fe9 (tool) |
+| TIMING-1 | FIX-NOW | `movers.py` gains `ncicbyte`, `ncicutf8` (and an arm filter); `timing1.sh` ran the census: **245 groups-off -i movers** over 7386 corpus patterns (byte 165, utf8 80; the critic's "tens" was low), appended to movers.tsv (428 rows). pop.tsv re-made: **556 rows** (was 314; the 314 come back unchanged, 3 of the 14 gain an `also` name, 242 added), sha256 `8d1a3012...cbc1b`, 4,752 cells a leg. The 242 new rows: answers equal in both arms under gcc-16, clang, clang x86-64 (guard pages, subjects of 0..3 tokens), 242 of 242; jumps NEW 1.00 on all 242 under every compiler (gcc-16 BASE 2.00 on 239, 1.00 on 3). Leg minutes scaled by rows (ESTIMATE): Linux ~17 min a leg, ~35 both. | 9bcda5fe9, the TIMING-1 commit |
 | TIMING-2 | DOC | Rule: the fresh draws' commits (`9a30f1b95^`, `890c63c1e^`; checked 0 of 64 and 0 of 64 patterns tracked there), kept AS PINNED; Open item 1 answered. | 6f40dcf9f |
 | CODE-1 | FIX-NOW, ids S6072, S6076 (R-10, R-11) | g2_win_gen.c: three window-site cases on the FIND/STMT/ASSIGN window control site (hit_stream 1 renders; 2 refused by the range rule; 1 on STMT/ON_MISS refused by the frame rule, each by its own message), held by EQUALITY in run_g2_win.sh (`G2WSTREAM`, 1 + 2). Rows: **S6072** plants wf_check's `kit_stream_check` call (window_check.c), detector g2win, SAB_REACH_POP; **S6076** plants window_legacy.c's `t->hit_stream` copy, detector landwalk §5 (review r444's V2: red). | 6f40dcf9f |
 | CODE-2 | FIX-NOW, id S6073 (R-10) | `[M5-SEAM/DD-12(7)]` fixture `residlmwalk` (`[a-z]+[A-Z]`, `--no-captures`, next_pos:0) with its own guard (each artifact holds the rotated walk exactly once); row **S6073** plants `do lo = <prefix>_next_pos(...)` on the rotated arm; S68's comment corrected. | 6f40dcf9f |
@@ -34,7 +34,7 @@ stub's, the copy proof runs no program. The rule stays DRAFT (only the kit write
 - **G2 window** `bash memfn/tests/run_g2_win.sh` (the file the g2win suite runs): with the fix, 31822 passed, 2 failed;
   the 2 are `floor default loops report: 5 < 7` and `floor head 64 loops report: 5 < 7`, PRESENT AT THE LANE TIP TOO
   (HEAD's generator: the same two, plus the new G2WSTREAM equality red, as it must be without the cases). Not this
-  lane's; a finding for the kit (Mac only? not checked on Linux). S6072 HAND-PLANTED: the range and frame cases fail
+  lane's: the manager names it the known Mac-only floor (since 12-12). S6072 HAND-PLANTED: the range and frame cases fail
   (`not refused by wf_check's kit_stream_check`), the equality goes red (`refusals 0 of 2`), the control still renders.
   Summaries `r70_evidence/fix/g2win_*.mac.txt`.
 - **S6073's detector by hand**: the fixture's emitted line edited to the plant's text: `calls_in_bodies` (the check's own
@@ -44,6 +44,13 @@ stub's, the copy proof runs no program. The rule stays DRAFT (only the kit write
   (CLEAN = this tree): 2 probes honest, 0 vacuous (S6072 has no compile probe: SAB_REACH_POP, the S6035 shape);
   `reach_shape.py --row` ok on both probes; `check_sab_reach_arms.py --selftest` green; `cloud_population.sh` red on the
   three new ids until `make cloud-reweight KIND=mech` (done, committed), then PASS.
+- **TIMING-1** (`bash docs/dev/lanes/r70_evidence/timing1.sh SCRATCH`, 16 min): `timing1: DONE rc=0`
+  (`r70_evidence/fix/timing1.mac.txt`; tables `units_ncic.tsv`, `answers_ncic.mac.tsv`, `jumps_ncic.mac.tsv`). RUN UNDER
+  THE MANAGER'S EXCEPTION: the Mac suite lock was held by r64u3rb2 (compile-only emit_sweep identity sweeps); the manager
+  allowed this compile-only run at -j4, PCREC_BOXLOCK=0, `timeout 1200`, without writing the lock file. Copy proof re-run
+  after the re-make: PASS.
+- `tests/codegen/run_codegen_tests.sh` was NOT run on the Mac (its `mktemp -d` has no template and writes under
+  /var/folders, the manager's caution); the new fixture's detector was checked with its extracted function instead.
 - **NOT RUN (owed)**: the three rows through the matrix (`run_sabotage_matrix.sh ID`, which measures committed HEAD); three
   rows, under the BOILERPLATE's "more than three -> cloud" bar, but the Mac suite lock was held: **cloud
   `--rows S6072,S6073,S6076`** at this lane's tip, or the Mac after the lock. `make test-codegen` (the fixture's
@@ -60,6 +67,12 @@ which no commit can do for a self-naming pin, and so did not schedule it at all 
 may want that line and D207 reconciled (review r444's note).
 
 ## STATE AT HANDOFF
-STATE: see below. Rulings applied: R-0 .. R-11 (last: R-11).
-OWED: R-9's TIMING-1 (population counts, pop.tsv re-made, the new rows' answers and jumps, the rule's row count and leg
-minutes); the cloud `--rows S6072,S6073,S6076`; copyrun's Linux stage (main, before the window).
+STATE: delivered. Rulings applied: R-0 .. R-11 (last: R-11); the rulings record is committed (f860e6c73, force-added:
+.gitignore ignores `*_rulings.md`). Every R-9 item has landed (table above). The rule stays DRAFT (the kit writes FROZEN).
+Freeze candidates: POP_SHA `8d1a30129ffb6f0513f900e6b2b8bd1972e565a789a86fe669785bd8613cbc1b`; RULE_SHA = the draft's
+sha256 at this tip (in the handback); the freeze commit rewrites the first line, so the pinned RULE_SHA is the sha of the
+FROZEN file, computed in that commit.
+OWED: none of R-9's items. For the manager and main (not this lane's to run): the cloud `--rows S6072,S6073,S6076` at
+this tip (the matrix measures HEAD; it also runs the [M5-SEAM] fixture inside test-codegen); copyrun's Linux stage
+(`bash T/docs/dev/lanes/r70_evidence/time/copyrun.sh DIR` on the Linux dev box, after `scripts/boxlock run -- make -C T
+-j16`), before the window.

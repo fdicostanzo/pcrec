@@ -1,10 +1,10 @@
-# bash docs/dev/lanes/r70_evidence/time/copyrun.sh DIR (Mac, lane r70fix; scratch paths shown as run)
+# bash docs/dev/lanes/r70_evidence/time/copyrun.sh DIR (Mac, lane r70fix, after TIMING-1's pop.tsv)
 copyrun: ok   gcc copy differs from the committed job in 2 lines (the T line only, or none at T)
-    r70time smoke: leg gcc cc /usr/bin/gcc tree /Users/claude/pcrec/worktrees/r70 rows 314 out /var/tmp/pcrec-pcrec/scratch/r70time/gcc
-    r70time smoke: rule first line frozen=no rule sha 9215ca3d352f18f4c5f0c0ab6f7c2f31d4def70728ec99e70968c7b2f1022aee pop sha 0a017a457ec683a1291359f3e19a7dca1e3b16f7834283d099fcd8dc93585c44
-copyrun: ok   gcc --smoke from /var/tmp/pcrec-claude/scratch/r70fix/copyrun6.qRwS/q/.incoming/50-kit-r70time-gcc.23423
+    r70time smoke: leg gcc cc /usr/bin/gcc tree /Users/claude/pcrec/worktrees/r70 rows 556 out /var/tmp/pcrec-pcrec/scratch/r70time/gcc
+    r70time smoke: rule first line frozen=no rule sha eb5fd9055df26ae4af36b1cb8f98b24e9032ac6852907b4530428d395272c5d2 pop sha 8d1a30129ffb6f0513f900e6b2b8bd1972e565a789a86fe669785bd8613cbc1b
+copyrun: ok   gcc --smoke from /var/tmp/pcrec-claude/scratch/r70fix/copyrun7.Kqdz/q/.incoming/50-kit-r70time-gcc.78707
 copyrun: ok   gcc --dry-run refuses for the freeze only
-    would build and time 314 rows with gcc, 16 layouts, into /var/tmp/pcrec-pcrec/scratch/r70time/gcc
+    would build and time 556 rows with gcc, 16 layouts, into /var/tmp/pcrec-pcrec/scratch/r70time/gcc
     boxqueue: cap 3600
     boxqueue: patience none
     boxqueue: est 1200
@@ -14,11 +14,11 @@ copyrun: ok   gcc --dry-run refuses for the freeze only
 copyrun: ok   gcc --dry-run (freeze simulated) declares
 copyrun: SKIP gcc real boxqueue add: boxqueue needs flock(1) and /proc (Linux); run this script on the Linux box
 copyrun: ok   clang copy differs from the committed job in 2 lines (the T line only, or none at T)
-    r70time smoke: leg clang cc /usr/bin/clang tree /Users/claude/pcrec/worktrees/r70 rows 314 out /var/tmp/pcrec-pcrec/scratch/r70time/clang
-    r70time smoke: rule first line frozen=no rule sha 9215ca3d352f18f4c5f0c0ab6f7c2f31d4def70728ec99e70968c7b2f1022aee pop sha 0a017a457ec683a1291359f3e19a7dca1e3b16f7834283d099fcd8dc93585c44
-copyrun: ok   clang --smoke from /var/tmp/pcrec-claude/scratch/r70fix/copyrun6.qRwS/q/running/50-kit-r70time-clang/job
+    r70time smoke: leg clang cc /usr/bin/clang tree /Users/claude/pcrec/worktrees/r70 rows 556 out /var/tmp/pcrec-pcrec/scratch/r70time/clang
+    r70time smoke: rule first line frozen=no rule sha eb5fd9055df26ae4af36b1cb8f98b24e9032ac6852907b4530428d395272c5d2 pop sha 8d1a30129ffb6f0513f900e6b2b8bd1972e565a789a86fe669785bd8613cbc1b
+copyrun: ok   clang --smoke from /var/tmp/pcrec-claude/scratch/r70fix/copyrun7.Kqdz/q/running/50-kit-r70time-clang/job
 copyrun: ok   clang --dry-run refuses for the freeze only
-    would build and time 314 rows with clang, 16 layouts, into /var/tmp/pcrec-pcrec/scratch/r70time/clang
+    would build and time 556 rows with clang, 16 layouts, into /var/tmp/pcrec-pcrec/scratch/r70time/clang
     boxqueue: cap 3600
     boxqueue: patience none
     boxqueue: est 1200
