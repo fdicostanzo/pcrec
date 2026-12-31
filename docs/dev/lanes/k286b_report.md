@@ -56,7 +56,9 @@ compiles, with an empty message (r437 GENERAL-1). Next: [PROBE-RUN].
 ## OWED RUNS
 Verdicts are owed to main as CLOUD-DONE. Later commits touch only this report.
 
-@RUNS@
+    0b0218ffbab6a3326af78ef420c8d42c8b1ce248  refs/heads/cloud/main/growth/k286b
+    0b0218ffbab6a3326af78ef420c8d42c8b1ce248  refs/heads/cloud/main/mechrows/k286b.rows.S6019_S6014_S6016_S6018_S5017_S696_S5018_S5347_S4926_S5096
+    0b0218ffbab6a3326af78ef420c8d42c8b1ce248  refs/heads/cloud/main/test/k286b
 
 ## STATE AT HANDOFF
 Branch lane/k286, not pushed. The rulings file is empty. No box job owed. known_issues.md and plan.md are left to main.
