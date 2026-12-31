@@ -8,10 +8,11 @@ Rule: `covchoice_rule.md`. Scripts, lists and exact counts: `covchoice_evidence/
 which loops, how many instructions and jumps a byte. How many win and lose, in cycles, is the job's to say.
 
 - **The window search is not the wrong idea; its byte loop is written worse than the old one.** The old scan looks each byte up in a
-  table: 6 instructions and one jump a byte. The window search compares the byte with each range in turn (7 to 13 instructions), and
-  for 15 of 126 such patterns the compiler lays the loop out with 1.5 to 3 jumps a byte. `\b\d{4}\b` takes 3 where the old scan takes 1.
+  table: 6 instructions and one jump a byte. The window search compares the byte with each range in turn (5 to 13 instructions), and
+  for 15 of 126 such patterns the compiler lays the loop out with 1.5 to 2 jumps a byte. `\b\d{4}\b` takes 3 where the old scan takes 1.
 - **Changing only that loop closes the gap in the counts.** With the table lookup and the step kept apart, the window search runs 6.0
-  instructions and 1.00 jumps a byte without a match (old scan 6.3 and 1.02) and 16.7 instructions against 28.6 on ordinary text.
+  instructions and 1.00 jumps a byte without a match (old scan 6.3 and 1.02) and 15.7 instructions against 26.4 on ordinary text.
+  3 of the 126 still run more instructions than the old scan there, and 28 more than today's window search.
 - **Where the searched byte is common, the window search does far less work** and should stay: about half the instructions once more
   than a third of the text stops the loop. Patterns found by `memchr` are close to equal on both sides.
 - **My lean: mend the loop, leave the choice alone.** A rule that sends some patterns back to the old scan would be a legal one (it can
@@ -134,9 +135,9 @@ not: it is gcc's choice, and no property of the pattern predicts it (loopwhy).
 ## Choices for main
 | | what | for | against |
 |---|---|---|---|
-| **A. mend the loop** (my lean) | the kit writes this search's byte loop as the old scan does: a table read, the step kept apart (TA) | removes both causes, in the counts, for every `walk` program; no new choice in pcrec; also mends today's group-free patterns | a kit change that needs its own rule and fresh patterns; R-67 and R-68 (a) both failed theirs; one-compare loops gain an instruction; 256 bytes of table; the empty asm must be shown harmless on clang |
+| **A. mend the loop** (my lean) | the kit writes this search's byte loop as the old scan does: a table read, the step kept apart (TA) | one jump a byte without a match for every `walk` program, and a table's 6 instructions; no new choice in pcrec; also mends today's group-free patterns | a kit change that needs its own rule and fresh patterns; R-67 and R-68 (a) both failed theirs; 28 of 126 run more instructions on ordinary text than today (42 with clang); 256 bytes of table; the empty asm must be shown harmless on clang |
 | B. a row that declines | "cover" declined where a byte loop looks for a rare byte (cut-off near 2 to 10 %) | small, a declared row on a site fact; no kit change | keeps the slow loop for everyone else who uses it; gives up the wins on match-dense text; the cut-off is one more tuned number |
-| C. R-67's loop | the finished branch, on or behind a flag | exists | failed its frozen verdict; still writes compares (8.5 instructions a byte) |
+| C. R-67's loop | the finished branch, on or behind a flag | exists | failed its frozen verdict; still writes compares (8.6 instructions a byte) |
 | D. leave it | nothing | no risk | fixed-place groups by default would slow `\b(\d{4})\b` and its kind |
 
 For the hop, wait for the job: R-68 (a) stays as judged, and HBR is a test of the cause, not a proposal.
