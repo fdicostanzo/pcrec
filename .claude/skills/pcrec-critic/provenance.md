@@ -323,3 +323,4 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - CHECK-42, CHECK-43: r435 CHECKS-1 (the glob joined two runs), CHECKS-3 (`remeasure` recorded, comparison removed, all green)
 - GEN-6: r437 GENERAL-1: a probe left by the one exit that did not ask for it, and a pattern was refused with an empty message
 - SC-40 (build flags): r437: a kit compiler lacked one -D of the script it was named after
+- SC-40 (usage errors), SC-61 (survivors): r439: two usage errors compared as SAME; a "no suite sees this" that a fourth suite refuted
