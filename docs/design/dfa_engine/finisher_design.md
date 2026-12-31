@@ -1,6 +1,6 @@
 # Who finishes a match: one table
 
-**Status: BUILD GO (D253, 2026-12-30); units A and B after lane/capu4d4 and lane/k283 are on main, unit C also after lane jitsteps' answer.** Unit R of [STATE-CODE]; site numbers (S11 ..) are those of `docs/design/state_code_arch.md` (ACCEPTED, r419). Tree: af1d06e55. Evidence: `docs/dev/lanes/finisher_evidence/`, `finisher2_evidence/` for the corrected shape (`trial2.diff`). F1 to F16 are from `docs/dev/reviews/2026-12-30-r427-finisher-design.md`. r433 (`2026-12-30-r433-finisher2-design.md`) is answered in the text: the build differs from `trial2.diff` in row 4, the attach and `live`.
+**Status: BUILT (go D253; units A, B and C on lane/finc, code reviews r439 and r442), merged with main 09b1e2398, landing.** Unit R of [STATE-CODE]; site numbers (S11 ..) are those of `docs/design/state_code_arch.md` (ACCEPTED, r419). Tree: af1d06e55. Evidence: `docs/dev/lanes/finisher_evidence/`, `finisher2_evidence/` for the corrected shape (`trial2.diff`). F1 to F16 are from `docs/dev/reviews/2026-12-30-r427-finisher-design.md`. r433 (`2026-12-30-r433-finisher2-design.md`) is answered in the text: the build differs from `trial2.diff` in row 4, the attach and `live`.
 
 **In short.** Six writes in two files become one table of ten rows, asked for match-here and for the search in selection, and once more when the machines are built. The refusals are rows. A split that turns out too large strikes its row and the compile asks again. A throwaway copy emitted today's bytes and messages for every pattern tried (section 8).
 
