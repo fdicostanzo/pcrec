@@ -150,11 +150,12 @@ Read-only critics work in the main tree and never run make.
 
 ## Before ending: scripts/lanecheck ([LANECHECK])
 If your brief has a DELIVER block (`docs/dev/lanes/<name>_deliver.txt`, written BY THE MANAGER
-before you start: read it, never create, edit or overwrite it; if it is missing or looks
+before you start: read it, never create or overwrite it, and add nothing to it but `keep:` lines; if it is missing or looks
 wrong, say so in the report), run
 `scripts/lanecheck` from your worktree before the handback; it prints numbered
 prose issues (a missing section, an uncited finding, an uncommitted report)
-or `lanecheck: DONE rc=0`. Fix, commit, rerun; end only on DONE rc=0. If you
+or `lanecheck: DONE rc=0`. WHAT YOU LEAVE (D256): an item over 100 MB in your worktree or scratch folder is an issue until you run the
+printed `scratchprune --lane` command (or add `keep: PATH -- why` to the deliver file). Fix, commit, rerun; end only on DONE rc=0. If you
 must stop early, put `STATE: stopped` in the report (a committed one) and run
 lanecheck: rc=2 is the honest stop, not a pass.
 
