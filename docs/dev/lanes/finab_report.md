@@ -53,7 +53,8 @@ To read there: main must have no new reader of `pfc_*` and no new write to `fit`
 
 Not run: the full suite, the sanitizers, the whole axes sweep, any timing.
 
-## STATE AT STATE: units A and B built and committed; nothing half done.
+## STATE AT HANDOFF
+STATE: units A and B built and committed; nothing half done.
 - OWED: `300-finab-sweepb2`, not before 01:20 and after the kit's timing. Log: `/var/tmp/pcrec-pcrec/scratch/finab/sweepB2.log`; green is the line
   `### ALL DONE sweeps=13 red=0`. It runs in this worktree, so keep the worktree until then. I did not queue it: my own job
   (`300-finab-sweepb`) was cancelled at 19:14 before its first sweep, by someone else's owner command, and this one stood in its place.
@@ -62,4 +63,3 @@ Not run: the full suite, the sanitizers, the whole axes sweep, any timing.
   spent its 18 minutes without starting a sweep; I did not look at why.
 - `docs/design/dfa_engine/finisher_design.md` is not edited: its status line still says "build go" for A and B.
 - Next: unit C, which waits for lane jitsteps' answer. It puts `fit->hosts` for `mask` in `FinAsk` and adds the tree.
-HANDOFF
