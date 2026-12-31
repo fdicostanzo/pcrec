@@ -3,6 +3,7 @@
 # MENDED (lane r64u3rb, 2026-12-31, R-18/R-19, [REACHSHAPE]): the miss line no longer holds the expect, so the probe can fail (tests/mech/lib/reach_shape.py; checked under the two fake compilers, tests/mech/reach_fake_all.sh).
 # (Lane r64u3fix, 2026-12-30: review r424 CHECKS-2, one row per arm; the kit manager's R-7 and R-8 ids.)
 SAB_ID='S5979-wv-q16-narrowing-shift'
+SAB_FAMILY=arm64   # q16 is the arm64 level: on a host of another family the row reads SKIPPED-other-family (its reach still runs)
 SAB_FILE='memfn/src/window_find.c'
 SAB_SUITES='g2wv'
 SAB_DESC='the walk'"'"'s q16 0xFF lanes are narrowed by 8, not 4, to the 64-bit mask'
