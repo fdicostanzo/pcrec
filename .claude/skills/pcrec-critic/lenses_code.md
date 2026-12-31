@@ -86,6 +86,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **GEN-3** Grep docs/spec and live comments for every emitted string the fix removes.
 - **GEN-4** A new kind that gives an existing FIELD a new meaning takes its reader list from a grep of that field, not of the kind names (r321 F1).
 - **GEN-5** A list ruled for one question ("is it there?") is checked at every converted call: does that call ask it, and did it have a right fallback (r324 F1)?
+- **GEN-6** An attempt that must not become the answer (a probe, a trial): list EVERY exit of that attempt, not only the failing and the fitting end, and say what each leaves behind.
 
 ## parallelism
 

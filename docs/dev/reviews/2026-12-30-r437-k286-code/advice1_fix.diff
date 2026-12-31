@@ -1,0 +1,9 @@
+3071c3071,3076
+<     if (!err || ref->kind == SIZE_REF_NONE) return;
+---
+>     if (!err) return;
+>     if (ref->kind == SIZE_REF_NONE) {
+>         const size_t n = strlen(err->msg);
+>         if (unroll) snprintf(err->msg + n, sizeof err->msg - n, "; --unroll=%d fits", unroll);
+>         return;
+>     }

@@ -1,0 +1,22 @@
+--- a/src/core/compile.c
++++ b/src/core/compile.c
+@@ -4614,8 +4614,18 @@
+                 /* One attempt answers this pattern, which only the machine
+                  * could tell (`^abc|(?!)x`): today's search stays (r383 F2). */
+                 if (scan->present &&
+-                    pcrec_dfa_starts_only_at_0(&cx, &cx.job->dfa, cx.job->nfa.prime))
++                    pcrec_dfa_starts_only_at_0(&cx, &cx.job->dfa, cx.job->nfa.prime)) {
++                    /* K288 a probe is no run: one that would end is a factor that does not fit
++                     * (`--unroll=1`'s own run ends here too, and today's compile at 1 was refused) */
++                    if (st_phase == ST_PROBE) {
++                        if (err) *err = late_err;
++                        size_refusal_final(err, &late_ref, late_own, &raise_any, this_run->unroll_seen);
++                        job_cleanup(&cx);
++                        pcrec_dfa_memo_free(&dmemo);
++                        return -1;
++                    }
+                     return one_pass_over(&cx, &dmemo, this_run, "one-attempt");
++                }
+                 pcrec_build_min_dfa(&cx, &pcrec_bs_reverse, &cx.job->rnfa,
+                                     &cx.job->rdfa, cx.job->rnfa.start);
+                 /* [OPT-5] The scan edge is a property of the FINAL transition

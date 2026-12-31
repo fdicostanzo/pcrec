@@ -321,3 +321,5 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - SC-62: r426 LOOP-1: a pointer formed past the end, found on three judged rows of the frozen list (kit's proposal)
 - READY-13, READY-14: r436 G2 (`^(\p{Xwd}{1,3})?$` no longer needs its retry), G3 (main's exception named a class the rule never asks)
 - CHECK-42, CHECK-43: r435 CHECKS-1 (the glob joined two runs), CHECKS-3 (`remeasure` recorded, comparison removed, all green)
+- GEN-6: r437 GENERAL-1: a probe left by the one exit that did not ask for it, and a pattern was refused with an empty message
+- SC-40 (build flags): r437: a kit compiler lacked one -D of the script it was named after
