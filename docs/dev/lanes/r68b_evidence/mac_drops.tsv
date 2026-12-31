@@ -1,0 +1,194 @@
+# r68a box drops (R-9): box=mac U=32b8a22642f9abe945ba3ea04cfa0475e699a4cd pcrec-bench=none legs=mac-gcc-O2,mac-clang-O2 (no pcrec-bench on this box)
+id	group	stratum	rank	pattern_sha256	source	census	reason	texts
+r68a_000	M	W/tab	1	00f9031a852a14700b3cb541eaf0f227faebe5f0700e59283fb52ba733188bd5	mac-gcc-O2	kept	-	dense freq log none prose records short source
+r68a_001	M	R/tab	2	00cad804df9189268bb10c3e27986c50a2c45c54b81bb7237d0aa6d17fabe11d	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_002	M	W/cmp	3	003bc470082b342392f9c4cc4ad185a67d5185f98fbe3e4c53d15db780cd8b6a	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_003	M	R/cmp	4	0005f4d9adc38d02c4def36ed051595e3e485cb27c18fe52299fe56f484df090	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_004	M	W/tab	5	017c9c884bc7293c3a4ecc0a8d81842ad853c9ad5ba7a9a927fdc35f226d9ece	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_005	M	R/tab	6	02d9a3009072268edbc92192eb3b08444334b7ac3498eedbd6c55c24e986e6e3	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_006	M	W/cmp	7	0068d65fcb23705b30e77aa348dd3a4ec85fcd8c86d165364788394b88bd097e	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_007	M	R/cmp	8	005dad9fd32680d92581b8ee6f57482b91faba86394642b0201cefa28d6885af	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_008	M	W/tab	9	044a96ca762fd9c4901b9fb0609d8c5ce1cbcd6ab2030fe7781d520a541855c4	mac-gcc-O2	kept	-	dense freq log none prose records short source
+r68a_009	M	R/tab	10	03fbb7e6ad8f956d8a218a3352c6002b66fa6ace34bf4b06f3f3bff542662206	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_010	M	W/cmp	11	01396dab206f6225cc7b53e3ec7075b4998962365a09664a5aa6e8a0d9b45716	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_011	M	R/cmp	12	00bd51711b589f81c74a45ce13833d0faa59f8e8be8e8c8d3cae7f645dc5faad	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_012	M	W/tab	13	04c517fa87722daec11e884914423e62273fe3a10cd37158899c313e858acbc8	mac-gcc-O2	kept	-	dense freq log none prose records short source
+r68a_013	M	R/tab	14	0410f531bd35e561f50742590e44eda64e3265008cc5dfb12712759deb85c528	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_014	M	W/cmp	15	014dbdfff8a75334e9986cf19fc47d6d6f311739b4f76aba478e87771d861615	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_015	M	R/cmp	16	012efa21eae1fdf112408a58a9b81aaaa72ffebf3dda1151c70ac2bab1d91be0	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_016	M	W/tab	17	04fcedb7a13386f45af5fcc04ff010c8a0f170154ff172910d0df2a5314cf1b1	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_017	M	R/tab	18	057f336f7faa54f11089ba549c6b1f159f22e6e29591f6a5f9fd68afac528e11	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_018	M	W/cmp	19	01b82df12184a1b5a0d279deb9a95c1a72368507ef659b028d6dc825acf47d60	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_019	M	R/cmp	20	019b59a209971868922638860942c586086fcc1916684fba4e911b5d123eed9c	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_020	M	W/tab	21	053234ad39594deac34f26ea247a793a81d41e2ba9b6b2020b90a28a6db96fc8	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_021	M	R/tab	22	05ba6d1bd58c650f9c560fe41ab5f904814186aaa0fe5f8044d9406da11515a9	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_022	M	W/cmp	23	01de057ba3d086c14933e515076926c58127dd51258fac6328ca763f4864fec4	mac-gcc-O2	kept	-	dense freq log none prose records short source
+r68a_023	M	R/cmp	24	020aa2bce7bee1eb2d6ab725fb22d1c3ef38dcda05207fc4d3ec9ebaba5b0313	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_024	M	W/tab	25	06e91d7fcec1d835e302b251a2cf7f1dc72567afe000476bd543559f4c5c2d38	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_025	M	R/tab	26	05ffaa7b92fba3afd00123bb3bd376bf54b3896a8732a61a049ab6fdb11b6466	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_026	M	W/cmp	27	02833dd77c698d80127828931035c0f70887d5ca3f8639063b17292c0561a910	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_027	M	R/cmp	28	0224601bfa16d0d083403a322825312393b4e0ec451ff68802612b4894f18f50	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_028	M	W/tab	29	06ed1d353605ce62c79d812d959fd0b68c02b24ac234319b14a74dfc6d524192	mac-gcc-O2	kept	-	dense freq log none prose records short source
+r68a_029	M	R/tab	30	0632c2f6a296a6180837ecbedeff0de5a67bc4545fb11c2b56dcecf14779c4b2	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_030	M	W/cmp	31	0312f52248c3a29e6737f67868afd4f466286da300ccffe6d825cf0c8b2bf1db	mac-gcc-O2	kept	-	dense freq log none prose records short source
+r68a_031	M	R/cmp	32	0258cf1ce7e337bf8cda2a93aff8cde83eec4614c840f6ff11373636f0393f32	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_032	M	W/tab	33	0a0bc7d880859482fe82582c1af61419cfbf4bc6c91c875236584c12164c03ed	mac-gcc-O2	kept	-	dense freq log none prose records short source
+r68a_033	M	R/tab	34	064f20409f760ef810bd6660548bdaa981fb0e52adbaee6b9cf1eedb5fb55875	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_034	M	W/cmp	35	0326b81a84045c23ab6c393d705668423df56511974904d1f5b102eb608ab81a	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_035	M	R/cmp	36	034164f1fe5b33bc1ee23aad96b679fe110679a4120b0da1ced9293727b8b6e9	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_036	M	W/tab	37	0a8bb5ef81ca8a5ca323a4551ca37264ad5e5043eb4602e51f4db6b3a032b24c	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_037	M	R/tab	38	06504aacfb17ed95d4809a980789fc6954c53037afb6663e75db9a37ce211165	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_038	M	W/cmp	39	0436a7222c68c9d0da933bf9de4add4dff6e281bd8ce932436c1a25399bdd324	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_039	M	R/cmp	40	03b9de7b839120c715ed0b4ae798a21c8c8e61cefaf1cb4905e959cf249c7e21	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_040	M	W/tab	41	0d3e650e276356b4ce070cc6fabcef37b78eff8a8f6f294c6f1b3942d92815d5	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_041	M	R/tab	42	07f166efe62da5c3c09869106fedb1e7296ece149b5e3ba5a0db56d59292cdba	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_042	M	W/cmp	43	04445b6a927963b55bdf9ccd474d2b1587b128ff7416a85db94426bc7fd7add9	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_043	M	R/cmp	44	0410f09f5e2f5936e2f30ad8e5c63dfdc373d441ade5bb50503204486e7a002d	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_044	M	W/tab	45	0d717746c9c06061239f02a3e3787c610553b42ad2554b9f792f4bb372a038c7	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_045	M	R/tab	46	08173db2af4e91a17abe670bd0654f9ac38d04fbc9ea287c58a5fa1643228271	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_046	M	W/cmp	47	04c6fe0ebc9e2636ee912348d1c7bab105bbb564608e1a1521ee5a4fbfb07465	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_047	M	R/cmp	48	04d6775ba91480ddeb14c3e8ca49329018180dfd1bf1ead7350fe9baa1b20a96	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_048	M	W/tab	49	0f3106c37b6d8874b4b3701396b1d1b6431894457c1148761a55ba1886261887	mac-gcc-O2	kept	-	dense freq log none prose records short source
+r68a_049	M	R/tab	50	0825e6468bc375f63b9f2bb49769666de71e59ff5d09affce0df8765e92d1bc2	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_050	M	W/cmp	51	050a3aa9d3229c54aa9cd52ec0e0294e6acd8841f2046e161407e70343841186	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_051	M	R/cmp	52	05d1664b85e3f6317abd4665902faf13869332efa9c29ae19e1df5a234d4973b	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_052	M	W/tab	53	106578d81301ba25d7a4626afe4ae6c7bfef7f57012f08d2d9226ea5a7c96bf3	mac-gcc-O2	kept	-	dense freq log none prose records short source
+r68a_053	M	R/tab	54	087e1cc13038ab54d6d9f4d5b8f0243710a570803560483136904ce15c3f0d65	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_054	M	W/cmp	55	055326c3a8b8e9b83780c8276c4be485a10f001c7660771704b49ff2d205aab0	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_055	M	R/cmp	56	07122ff754b4f8acc62468168c4ddf5f92cbf1761a6110879b413255cf7af0b9	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_056	M	W/tab	57	141c9adc9aa99b9f27a29f7e40e580c3596c7fb572ae2a068b311e204614f4e6	mac-gcc-O2	kept	-	dense freq log none prose records short source
+r68a_057	M	R/tab	58	08b91f42cb2e08a6ebc6e4ffd65bdb3d48d77fd5e900f70652971d30ce0e1a32	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_058	M	W/cmp	59	057449890cf2f22e86b1abea977517dd35ce608d2b247cd83b8012edc43ecc10	mac-gcc-O2	kept	-	dense freq log none prose records short source
+r68a_059	M	R/cmp	60	073dbd9c876038a1fbc20793aee30cd08219cb3ff3d556c27298005dee8e7be9	mac-gcc-O2	kept	-	dense freq log near none prose records short source
+r68a_060	M	W/tab	61	154d9839c93a3c113af2a7a99e62c4fed069c80b20ce20df62a1e30ac406b652	mac-gcc-O2	kept	-	dense freq log none prose records short source
+r68a_061	M	R/tab	62	0d30523199f9e768d82352210c3e35005be245403c9d4771491555e3015ed96f	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_062	M	W/cmp	63	0657231669ba6b827de969027096e2fe5d3db6a7823656b852faa17c67f9e608	mac-gcc-O2	kept	-	dense freq late log none prose records short source
+r68a_063	M	R/cmp	64	07f4a11b15694034783f3aa786825bb6b9cf33aa415c64957d91902fd2146548	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
+r68a_064	N	short	1	173d8ba657c4407ae7dda728e96497ea957889fcc38c1d2ed34f1688f504c944	mac-gcc-O2	kept	-	log prose records short source
+r68a_065	N	long	2	1c1b9c0d5c881db065c88e87f87fbec1a32d065fbdfe37175c4a0a8862cd288e	mac-gcc-O2	kept	-	log prose records short source
+r68a_066	N	short	3	18f74d35e208432ff8fe394a91daa01781ca1add76d17a5e894b071a3fa8cc2d	mac-gcc-O2	kept	-	log prose records short source
+r68a_067	N	long	4	213d1fae0c70a99e8ec8f8cefaa248760e7d948cda083f8e9fc2fa0b6135ed67	mac-gcc-O2	kept	-	log prose records short source
+r68a_068	N	short	5	1d03b54651d86949e06080a1702642c62b0ed9afba71b8cce8c2f55f70e45742	mac-gcc-O2	kept	-	log prose records short source
+r68a_069	N	long	6	289d8e2299792c73732958b4070a886f79cd6a9f1e8f2e3ff7137cd1ab1196c8	mac-gcc-O2	kept	-	log prose records short source
+r68a_070	N	short	7	20253f4d87e605f8e391911734ec6d4d19c4b4ec439dc1615a4501f5874d99d1	mac-gcc-O2	kept	-	log prose records short source
+r68a_071	N	long	8	2970cb55aa38c0538cddc191bdc6b8b4e9f371382806db1640200df8c30c420c	mac-gcc-O2	kept	-	log prose records short source
+r68a_072	N	short	9	2061691d5cb57b44d9f60bc4683ebb6df2d8a0daf110b8a62322bfddbd189010	mac-gcc-O2	kept	-	log prose records short source
+r68a_073	N	long	10	2b757a531fd769f5c5e91ebb3ddba02ee50ac0a1bf860a954e6b6410ee6ef1e0	mac-gcc-O2	kept	-	log prose records short source
+r68a_074	N	short	11	20887409fba7361c40e60bc6ff04012bc0d3dbfb86516d2b57f01e957c0755c5	mac-gcc-O2	kept	-	log prose records short source
+r68a_075	N	long	12	2eacd71b665f22935bc70d236359f66493e27accf17861f01e92936567b423c5	mac-gcc-O2	kept	-	log prose records short source
+r68a_076	N	short	13	20b47bfba5a9bd79b24c73d0d5609470ccddbb6fb88899d9e33006cdb90471c4	mac-gcc-O2	kept	-	log prose records short source
+r68a_077	N	long	14	32f0198f818cea7813365503f7ad3674205438e75915a71a4a09b42ab62a7f33	mac-gcc-O2	kept	-	log prose records short source
+r68a_078	N	short	15	20ce0f23bd026b8177c87135367250c6ca9137c9e7a3cd7f5810393ffe011f5c	mac-gcc-O2	kept	-	log prose records short source
+r68a_079	N	long	16	35ef7c83124f89c5f28ee75b6962fd3886d3c7535772454a0fab6c0078576c4f	mac-gcc-O2	kept	-	log prose records short source
+r68a_080	N	short	17	20d7a9655b39b0ebc37d3043ddb6dfa24864a5afd264b97e38cb1049acb5af6c	mac-gcc-O2	kept	-	log prose records short source
+r68a_081	N	long	18	36618625f34158afcb695517be9b3a62e539fa4c2c3b71c36f8783a56d2f2e42	mac-gcc-O2	kept	-	log prose records short source
+r68a_082	N	short	19	20dce35cf8538c327cd7c0d04d7ec657e4fadb1765615ae5748345f2bb166e71	mac-gcc-O2	kept	-	log prose records short source
+r68a_083	N	long	20	3a08769f680494f9b645bdce6a5f20af60eaa36d9fecb4e1ef3d289a9ae997c6	mac-gcc-O2	kept	-	log prose records short source
+r68a_084	N	short	21	216b70ede1f0e1cd655b04b204a31eaff9a2245c32c56aa21f8ae69bf03a6f6e	mac-gcc-O2	kept	-	log prose records short source
+r68a_085	N	long	22	3a74667544b850a48776de74e9b8b26eb93869eee51200d9d1dbed9ace460335	mac-gcc-O2	kept	-	log prose records short source
+r68a_086	N	short	23	222bb3610841cf32e563f749d84b647c70865daee39c9c7b28d80b1ea97a9959	mac-gcc-O2	kept	-	log prose records short source
+r68a_087	N	long	24	3ba4dc497a55de53c02460d6b49a52bc3130c4ca35f2aac3aa4ac17481a953ce	mac-gcc-O2	kept	-	log prose records short source
+r68a_088	N	short	25	226501cc07fa3c191b75ec2889019bab71701e21ff542333b9a540aafe20fdf1	mac-gcc-O2	kept	-	log prose records short source
+r68a_089	N	long	26	3d2ff2a7db26ba54519ceea78c82e75da060608ae00c8293566364e629b3f5f5	mac-gcc-O2	kept	-	log prose records short source
+r68a_090	N	short	27	23a876569e5c44bb5b5f82068eead41bfde0e2551413ef7291420b9f45221a7e	mac-gcc-O2	kept	-	log prose records short source
+r68a_091	N	long	28	3ddb5cf31e6fdb303ca2d604753a9c82b3c53e367a82d33f6722417a1c64f189	mac-gcc-O2	kept	-	log prose records short source
+r68a_092	N	short	29	242054352105766a850ed6c5c5b66be23f9f48e43652b5b76808c81ada895cb7	mac-gcc-O2	kept	-	log prose records short source
+r68a_093	N	long	30	41a86e657678d1bb0847b806aeac90f01fc76ff0ef04ef2484b5b30270c9315d	mac-gcc-O2	kept	-	log prose records short source
+r68a_094	N	short	31	2702d44af61f9bb0c3043aa0dd8608f3becf2b5e61b3ef0b811ceb36c9e5fbce	mac-gcc-O2	kept	-	log prose records short source
+r68a_095	N	long	32	41bc3939d29499cabe76bdf4c2a8c81761171c549cbe807539aab87000362741	mac-gcc-O2	kept	-	log prose records short source
+r68a_000	M	W/tab	1	00f9031a852a14700b3cb541eaf0f227faebe5f0700e59283fb52ba733188bd5	mac-clang-O2	kept	-	dense freq log none prose records short source
+r68a_001	M	R/tab	2	00cad804df9189268bb10c3e27986c50a2c45c54b81bb7237d0aa6d17fabe11d	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_002	M	W/cmp	3	003bc470082b342392f9c4cc4ad185a67d5185f98fbe3e4c53d15db780cd8b6a	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_003	M	R/cmp	4	0005f4d9adc38d02c4def36ed051595e3e485cb27c18fe52299fe56f484df090	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_004	M	W/tab	5	017c9c884bc7293c3a4ecc0a8d81842ad853c9ad5ba7a9a927fdc35f226d9ece	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_005	M	R/tab	6	02d9a3009072268edbc92192eb3b08444334b7ac3498eedbd6c55c24e986e6e3	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_006	M	W/cmp	7	0068d65fcb23705b30e77aa348dd3a4ec85fcd8c86d165364788394b88bd097e	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_007	M	R/cmp	8	005dad9fd32680d92581b8ee6f57482b91faba86394642b0201cefa28d6885af	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_008	M	W/tab	9	044a96ca762fd9c4901b9fb0609d8c5ce1cbcd6ab2030fe7781d520a541855c4	mac-clang-O2	kept	-	dense freq log none prose records short source
+r68a_009	M	R/tab	10	03fbb7e6ad8f956d8a218a3352c6002b66fa6ace34bf4b06f3f3bff542662206	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_010	M	W/cmp	11	01396dab206f6225cc7b53e3ec7075b4998962365a09664a5aa6e8a0d9b45716	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_011	M	R/cmp	12	00bd51711b589f81c74a45ce13833d0faa59f8e8be8e8c8d3cae7f645dc5faad	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_012	M	W/tab	13	04c517fa87722daec11e884914423e62273fe3a10cd37158899c313e858acbc8	mac-clang-O2	kept	-	dense freq log none prose records short source
+r68a_013	M	R/tab	14	0410f531bd35e561f50742590e44eda64e3265008cc5dfb12712759deb85c528	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_014	M	W/cmp	15	014dbdfff8a75334e9986cf19fc47d6d6f311739b4f76aba478e87771d861615	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_015	M	R/cmp	16	012efa21eae1fdf112408a58a9b81aaaa72ffebf3dda1151c70ac2bab1d91be0	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_016	M	W/tab	17	04fcedb7a13386f45af5fcc04ff010c8a0f170154ff172910d0df2a5314cf1b1	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_017	M	R/tab	18	057f336f7faa54f11089ba549c6b1f159f22e6e29591f6a5f9fd68afac528e11	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_018	M	W/cmp	19	01b82df12184a1b5a0d279deb9a95c1a72368507ef659b028d6dc825acf47d60	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_019	M	R/cmp	20	019b59a209971868922638860942c586086fcc1916684fba4e911b5d123eed9c	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_020	M	W/tab	21	053234ad39594deac34f26ea247a793a81d41e2ba9b6b2020b90a28a6db96fc8	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_021	M	R/tab	22	05ba6d1bd58c650f9c560fe41ab5f904814186aaa0fe5f8044d9406da11515a9	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_022	M	W/cmp	23	01de057ba3d086c14933e515076926c58127dd51258fac6328ca763f4864fec4	mac-clang-O2	kept	-	dense freq log none prose records short source
+r68a_023	M	R/cmp	24	020aa2bce7bee1eb2d6ab725fb22d1c3ef38dcda05207fc4d3ec9ebaba5b0313	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_024	M	W/tab	25	06e91d7fcec1d835e302b251a2cf7f1dc72567afe000476bd543559f4c5c2d38	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_025	M	R/tab	26	05ffaa7b92fba3afd00123bb3bd376bf54b3896a8732a61a049ab6fdb11b6466	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_026	M	W/cmp	27	02833dd77c698d80127828931035c0f70887d5ca3f8639063b17292c0561a910	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_027	M	R/cmp	28	0224601bfa16d0d083403a322825312393b4e0ec451ff68802612b4894f18f50	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_028	M	W/tab	29	06ed1d353605ce62c79d812d959fd0b68c02b24ac234319b14a74dfc6d524192	mac-clang-O2	kept	-	dense freq log none prose records short source
+r68a_029	M	R/tab	30	0632c2f6a296a6180837ecbedeff0de5a67bc4545fb11c2b56dcecf14779c4b2	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_030	M	W/cmp	31	0312f52248c3a29e6737f67868afd4f466286da300ccffe6d825cf0c8b2bf1db	mac-clang-O2	kept	-	dense freq log none prose records short source
+r68a_031	M	R/cmp	32	0258cf1ce7e337bf8cda2a93aff8cde83eec4614c840f6ff11373636f0393f32	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_032	M	W/tab	33	0a0bc7d880859482fe82582c1af61419cfbf4bc6c91c875236584c12164c03ed	mac-clang-O2	kept	-	dense freq log none prose records short source
+r68a_033	M	R/tab	34	064f20409f760ef810bd6660548bdaa981fb0e52adbaee6b9cf1eedb5fb55875	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_034	M	W/cmp	35	0326b81a84045c23ab6c393d705668423df56511974904d1f5b102eb608ab81a	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_035	M	R/cmp	36	034164f1fe5b33bc1ee23aad96b679fe110679a4120b0da1ced9293727b8b6e9	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_036	M	W/tab	37	0a8bb5ef81ca8a5ca323a4551ca37264ad5e5043eb4602e51f4db6b3a032b24c	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_037	M	R/tab	38	06504aacfb17ed95d4809a980789fc6954c53037afb6663e75db9a37ce211165	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_038	M	W/cmp	39	0436a7222c68c9d0da933bf9de4add4dff6e281bd8ce932436c1a25399bdd324	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_039	M	R/cmp	40	03b9de7b839120c715ed0b4ae798a21c8c8e61cefaf1cb4905e959cf249c7e21	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_040	M	W/tab	41	0d3e650e276356b4ce070cc6fabcef37b78eff8a8f6f294c6f1b3942d92815d5	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_041	M	R/tab	42	07f166efe62da5c3c09869106fedb1e7296ece149b5e3ba5a0db56d59292cdba	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_042	M	W/cmp	43	04445b6a927963b55bdf9ccd474d2b1587b128ff7416a85db94426bc7fd7add9	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_043	M	R/cmp	44	0410f09f5e2f5936e2f30ad8e5c63dfdc373d441ade5bb50503204486e7a002d	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_044	M	W/tab	45	0d717746c9c06061239f02a3e3787c610553b42ad2554b9f792f4bb372a038c7	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_045	M	R/tab	46	08173db2af4e91a17abe670bd0654f9ac38d04fbc9ea287c58a5fa1643228271	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_046	M	W/cmp	47	04c6fe0ebc9e2636ee912348d1c7bab105bbb564608e1a1521ee5a4fbfb07465	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_047	M	R/cmp	48	04d6775ba91480ddeb14c3e8ca49329018180dfd1bf1ead7350fe9baa1b20a96	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_048	M	W/tab	49	0f3106c37b6d8874b4b3701396b1d1b6431894457c1148761a55ba1886261887	mac-clang-O2	kept	-	dense freq log none prose records short source
+r68a_049	M	R/tab	50	0825e6468bc375f63b9f2bb49769666de71e59ff5d09affce0df8765e92d1bc2	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_050	M	W/cmp	51	050a3aa9d3229c54aa9cd52ec0e0294e6acd8841f2046e161407e70343841186	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_051	M	R/cmp	52	05d1664b85e3f6317abd4665902faf13869332efa9c29ae19e1df5a234d4973b	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_052	M	W/tab	53	106578d81301ba25d7a4626afe4ae6c7bfef7f57012f08d2d9226ea5a7c96bf3	mac-clang-O2	kept	-	dense freq log none prose records short source
+r68a_053	M	R/tab	54	087e1cc13038ab54d6d9f4d5b8f0243710a570803560483136904ce15c3f0d65	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_054	M	W/cmp	55	055326c3a8b8e9b83780c8276c4be485a10f001c7660771704b49ff2d205aab0	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_055	M	R/cmp	56	07122ff754b4f8acc62468168c4ddf5f92cbf1761a6110879b413255cf7af0b9	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_056	M	W/tab	57	141c9adc9aa99b9f27a29f7e40e580c3596c7fb572ae2a068b311e204614f4e6	mac-clang-O2	kept	-	dense freq log none prose records short source
+r68a_057	M	R/tab	58	08b91f42cb2e08a6ebc6e4ffd65bdb3d48d77fd5e900f70652971d30ce0e1a32	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_058	M	W/cmp	59	057449890cf2f22e86b1abea977517dd35ce608d2b247cd83b8012edc43ecc10	mac-clang-O2	kept	-	dense freq log none prose records short source
+r68a_059	M	R/cmp	60	073dbd9c876038a1fbc20793aee30cd08219cb3ff3d556c27298005dee8e7be9	mac-clang-O2	kept	-	dense freq log near none prose records short source
+r68a_060	M	W/tab	61	154d9839c93a3c113af2a7a99e62c4fed069c80b20ce20df62a1e30ac406b652	mac-clang-O2	kept	-	dense freq log none prose records short source
+r68a_061	M	R/tab	62	0d30523199f9e768d82352210c3e35005be245403c9d4771491555e3015ed96f	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_062	M	W/cmp	63	0657231669ba6b827de969027096e2fe5d3db6a7823656b852faa17c67f9e608	mac-clang-O2	kept	-	dense freq late log none prose records short source
+r68a_063	M	R/cmp	64	07f4a11b15694034783f3aa786825bb6b9cf33aa415c64957d91902fd2146548	mac-clang-O2	kept	-	dense freq late log near none prose records short source
+r68a_064	N	short	1	173d8ba657c4407ae7dda728e96497ea957889fcc38c1d2ed34f1688f504c944	mac-clang-O2	kept	-	log prose records short source
+r68a_065	N	long	2	1c1b9c0d5c881db065c88e87f87fbec1a32d065fbdfe37175c4a0a8862cd288e	mac-clang-O2	kept	-	log prose records short source
+r68a_066	N	short	3	18f74d35e208432ff8fe394a91daa01781ca1add76d17a5e894b071a3fa8cc2d	mac-clang-O2	kept	-	log prose records short source
+r68a_067	N	long	4	213d1fae0c70a99e8ec8f8cefaa248760e7d948cda083f8e9fc2fa0b6135ed67	mac-clang-O2	kept	-	log prose records short source
+r68a_068	N	short	5	1d03b54651d86949e06080a1702642c62b0ed9afba71b8cce8c2f55f70e45742	mac-clang-O2	kept	-	log prose records short source
+r68a_069	N	long	6	289d8e2299792c73732958b4070a886f79cd6a9f1e8f2e3ff7137cd1ab1196c8	mac-clang-O2	kept	-	log prose records short source
+r68a_070	N	short	7	20253f4d87e605f8e391911734ec6d4d19c4b4ec439dc1615a4501f5874d99d1	mac-clang-O2	kept	-	log prose records short source
+r68a_071	N	long	8	2970cb55aa38c0538cddc191bdc6b8b4e9f371382806db1640200df8c30c420c	mac-clang-O2	kept	-	log prose records short source
+r68a_072	N	short	9	2061691d5cb57b44d9f60bc4683ebb6df2d8a0daf110b8a62322bfddbd189010	mac-clang-O2	kept	-	log prose records short source
+r68a_073	N	long	10	2b757a531fd769f5c5e91ebb3ddba02ee50ac0a1bf860a954e6b6410ee6ef1e0	mac-clang-O2	kept	-	log prose records short source
+r68a_074	N	short	11	20887409fba7361c40e60bc6ff04012bc0d3dbfb86516d2b57f01e957c0755c5	mac-clang-O2	kept	-	log prose records short source
+r68a_075	N	long	12	2eacd71b665f22935bc70d236359f66493e27accf17861f01e92936567b423c5	mac-clang-O2	kept	-	log prose records short source
+r68a_076	N	short	13	20b47bfba5a9bd79b24c73d0d5609470ccddbb6fb88899d9e33006cdb90471c4	mac-clang-O2	kept	-	log prose records short source
+r68a_077	N	long	14	32f0198f818cea7813365503f7ad3674205438e75915a71a4a09b42ab62a7f33	mac-clang-O2	kept	-	log prose records short source
+r68a_078	N	short	15	20ce0f23bd026b8177c87135367250c6ca9137c9e7a3cd7f5810393ffe011f5c	mac-clang-O2	kept	-	log prose records short source
+r68a_079	N	long	16	35ef7c83124f89c5f28ee75b6962fd3886d3c7535772454a0fab6c0078576c4f	mac-clang-O2	kept	-	log prose records short source
+r68a_080	N	short	17	20d7a9655b39b0ebc37d3043ddb6dfa24864a5afd264b97e38cb1049acb5af6c	mac-clang-O2	kept	-	log prose records short source
+r68a_081	N	long	18	36618625f34158afcb695517be9b3a62e539fa4c2c3b71c36f8783a56d2f2e42	mac-clang-O2	kept	-	log prose records short source
+r68a_082	N	short	19	20dce35cf8538c327cd7c0d04d7ec657e4fadb1765615ae5748345f2bb166e71	mac-clang-O2	kept	-	log prose records short source
+r68a_083	N	long	20	3a08769f680494f9b645bdce6a5f20af60eaa36d9fecb4e1ef3d289a9ae997c6	mac-clang-O2	kept	-	log prose records short source
+r68a_084	N	short	21	216b70ede1f0e1cd655b04b204a31eaff9a2245c32c56aa21f8ae69bf03a6f6e	mac-clang-O2	kept	-	log prose records short source
+r68a_085	N	long	22	3a74667544b850a48776de74e9b8b26eb93869eee51200d9d1dbed9ace460335	mac-clang-O2	kept	-	log prose records short source
+r68a_086	N	short	23	222bb3610841cf32e563f749d84b647c70865daee39c9c7b28d80b1ea97a9959	mac-clang-O2	kept	-	log prose records short source
+r68a_087	N	long	24	3ba4dc497a55de53c02460d6b49a52bc3130c4ca35f2aac3aa4ac17481a953ce	mac-clang-O2	kept	-	log prose records short source
+r68a_088	N	short	25	226501cc07fa3c191b75ec2889019bab71701e21ff542333b9a540aafe20fdf1	mac-clang-O2	kept	-	log prose records short source
+r68a_089	N	long	26	3d2ff2a7db26ba54519ceea78c82e75da060608ae00c8293566364e629b3f5f5	mac-clang-O2	kept	-	log prose records short source
+r68a_090	N	short	27	23a876569e5c44bb5b5f82068eead41bfde0e2551413ef7291420b9f45221a7e	mac-clang-O2	kept	-	log prose records short source
+r68a_091	N	long	28	3ddb5cf31e6fdb303ca2d604753a9c82b3c53e367a82d33f6722417a1c64f189	mac-clang-O2	kept	-	log prose records short source
+r68a_092	N	short	29	242054352105766a850ed6c5c5b66be23f9f48e43652b5b76808c81ada895cb7	mac-clang-O2	kept	-	log prose records short source
+r68a_093	N	long	30	41a86e657678d1bb0847b806aeac90f01fc76ff0ef04ef2484b5b30270c9315d	mac-clang-O2	kept	-	log prose records short source
+r68a_094	N	short	31	2702d44af61f9bb0c3043aa0dd8608f3becf2b5e61b3ef0b811ceb36c9e5fbce	mac-clang-O2	kept	-	log prose records short source
+r68a_095	N	long	32	41bc3939d29499cabe76bdf4c2a8c81761171c549cbe807539aab87000362741	mac-clang-O2	kept	-	log prose records short source
