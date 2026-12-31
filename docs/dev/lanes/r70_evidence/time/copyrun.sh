@@ -6,7 +6,8 @@
 # Stage 2: a freeze SIMULATED in the copy (RULE -> a scratch copy whose first line says FROZEN, the shas and NOT_BEFORE
 # filled): --dry-run must print the queue's declarations. Stage 3 (Linux only, boxqueue's own box): the REAL
 # `boxqueue add --no-start` of that copy into a scratch queue. Then the FROZEN token test (TIMING-10) on six first lines.
-# Writes only under OUTDIR. No time is run, no figure exists.
+# Writes only under OUTDIR (the jobs' O, /var/tmp/pcrec-pcrec/scratch/r70time, is only tested for a times.tsv, never
+# written). No clock is read (NOT_BEFORE is checked for its form only), no program is run, no figure exists. ~5 s.
 set -u
 S=${1:?usage: copyrun.sh OUTDIR}; mkdir -p "$S"
 D=$(cd "$(dirname "$0")" && pwd); W=$(cd "$D/../../../../.." && pwd)   # this proof script is run in place, never queued
@@ -16,7 +17,8 @@ for L in gcc clang; do
   case $L in gcc) inc=$S/q/.incoming/50-kit-r70time-gcc.$$ ;; clang) inc=$S/q/running/50-kit-r70time-clang/job ;; esac
   mkdir -p "$(dirname "$inc")" "$S/q/.work"
   sed "s#^T=/home/pcrec/projects/pcrec/worktrees/r70\$#T=$W#" "$D/r70time-$L.job" > "$inc"; chmod +x "$inc"
-  n=$(diff "$D/r70time-$L.job" "$inc" | grep -c '^[<>]'); [ "$n" = 2 ] && ok "$L copy differs in the T line only" || bad "$L copy differs in $n lines"
+  n=$(diff "$D/r70time-$L.job" "$inc" | grep -c '^[<>]'); want=2; [ "$W" = /home/pcrec/projects/pcrec/worktrees/r70 ] && want=0   # on the Linux box at T itself the copy is verbatim
+  [ "$n" = $want ] && ok "$L copy differs from the committed job in $n lines (the T line only, or none at T)" || bad "$L copy differs in $n lines"
   out=$( (cd "$S/q/.work" && PCREC_TMPDIR=$S/out "$inc" --smoke) 2>&1 ); rc=$?; echo "$out" | sed 's/^/    /'
   [ $rc = 0 ] && echo "$out" | grep -q "leg $L " && ok "$L --smoke from $inc" || bad "$L --smoke rc=$rc"
   out=$( (cd "$S/q/.work" && PCREC_TMPDIR=$S/out "$inc" --dry-run) 2>&1 ); rc=$?
@@ -28,7 +30,7 @@ for L in gcc clang; do
   chmod +x "$inc.f"; mv "$inc.f" "$inc"
   out=$( (cd "$S/q/.work" && PCREC_TMPDIR=$S/out "$inc" --dry-run) 2>&1 ); rc=$?; echo "$out" | sed 's/^/    /'
   [ $rc = 0 ] && echo "$out" | grep -q "^boxqueue: expect parts=2 lines=^(build $L COMPLETE" && echo "$out" | grep -q '^boxqueue: not-before 2026-12-31T21:00$' \
-    && echo "$out" | grep -q "into $S/out/scratch/r70time/$L\$" && ok "$L --dry-run (freeze simulated) declares" || bad "$L --dry-run (freeze simulated) rc=$rc"
+    && echo "$out" | grep -q "into /var/tmp/pcrec-pcrec/scratch/r70time/$L\$" && ok "$L --dry-run (freeze simulated) declares" || bad "$L --dry-run (freeze simulated) rc=$rc"
   # stage 3: the REAL `boxqueue add` (its own copy to .incoming, its dry-run, its declaration parser) into a SCRATCH queue
   # (PCREC_BOXQUEUE_DIR: no runner, no monitor, no inbox import), --no-start; the queued copy is then cancelled
   cp "$inc" "$S/sim-r70time-$L.job"

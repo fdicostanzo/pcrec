@@ -7,14 +7,15 @@
 #   --smoke     (no queue reads it) every path the leg needs is found, without the freeze checks; prints them, exit 0/1
 #   (no arg)    build the leg's programs (census + answers inside), then time them; the reader runs after both legs
 # r444 TIMING-3: boxqueue runs a COPY of this file ($Q/.incoming/NAME.PID for --dry-run, $Q/running/NAME/job for the run),
-# so NOTHING here comes from $0: the tree is the absolute literal T and the leg/compiler the literal LEG. The two leg files
+# so NOTHING here comes from $0 or the environment: the tree T, the out dir O and the leg/compiler LEG are literals
+# (R-11: T and O confirmed by main). The two leg files
 # r70time-gcc.job and r70time-clang.job differ in the header's first line and the LEG line only.
 set -u
 T=/home/pcrec/projects/pcrec/worktrees/r70
 LEG=clang
 CC=$LEG
 H=$T/docs/dev/lanes/r70_evidence/time
-O=${PCREC_TMPDIR:-/var/tmp/pcrec-$(id -un)}/scratch/r70time
+O=/var/tmp/pcrec-pcrec/scratch/r70time   # R-11: literal, the Linux dev box's temp root
 RULE=$T/docs/dev/lanes/r70time_rule.md
 RULE_SHA=PINNED-AT-FREEZE        # the kit writes the frozen rule's sha256 here in the freeze commit
 POP_SHA=PINNED-AT-FREEZE         # and pop.tsv's
