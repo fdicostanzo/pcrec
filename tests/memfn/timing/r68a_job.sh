@@ -123,7 +123,7 @@ self_line() { # WANT AT: AT differs from WANT only in r68a_job.sh's one U_SHA= l
   git -C "$M" diff --quiet "$1" "$2" -- . ':(exclude)tests/memfn/timing/r68a_job.sh' || return 1
   local sd; sd=$(git -C "$M" diff -U0 "$1" "$2" -- tests/memfn/timing/r68a_job.sh | grep '^[-+]' | grep -Ev '^(---|[+][+][+]) ')
   [ "$(printf '%s\n' "$sd" | grep -c '^+')" = 1 ] && [ "$(printf '%s\n' "$sd" | grep -c '^-')" = 1 ] &&
-    printf '%s\n' "$sd" | grep -q "^+U_SHA=$1 " && printf '%s\n' "$sd" | grep -q '^-U_SHA='; }
+    printf '%s\n' "$sd" | grep -Eq "^[+]U_SHA=$1( +#.*)?\$" && printf '%s\n' "$sd" | grep -Eq '^-U_SHA=[0-9a-f]{40}( +#.*)?$'; }   # the WHOLE line (FIX-3)
 utree() { # the source tree at U_SHA: R68A_UTREE, or the shared detached worktree
   if [ -n "${R68A_UTREE:-}" ]; then WU=$R68A_UTREE
   else WU=$WTR/r68a-U; if [ ! -e "$WU" ]; then git -C "$M" worktree add -q --detach "$WU" "$U_SHA" || return 1; fi; fi
@@ -411,10 +411,18 @@ case "$MODE" in
     at=$(mk_at self); oth=$(mk_at srcmoved 'echo b > "$sr/src/a.c"'); two=$(mk_at twolines 'perl -pi -e "s/^RULE=1/RULE=2/" "$sr/$J"')
     wrong=$(mk_at wrongname 'perl -pi -e "s/^U_SHA=[0-9a-f]*/U_SHA=1111111111111111111111111111111111111111/" "$sr/$J"')
     nonew=$(mk_at newfile 'echo x > "$sr/tests/memfn/timing/r68a_drops.tsv"')
+    semi=$(mk_at semi 'perl -pi -e "s/^(U_SHA=[0-9a-f]+).*/\\1 ; EMIT=\"\" ; echo x/" "$sr/$J"')
+    subst=$(mk_at subst 'perl -pi -e "s/^(U_SHA=[0-9a-f]+).*/\\1 \\\$(true)/" "$sr/$J"')
+    cmt=$(mk_at comment 'perl -pi -e "s/^(U_SHA=[0-9a-f]+).*/\\1    # another comment/" "$sr/$J"')
+    g checkout -q --detach "$u"; perl -pi -e 's/^(U_SHA=[0-9a-f]+).*/$1 ; EMIT=""/' "$sr/$J"; g add -A; g commit -q -m badbase; ub=$(git -C "$sr" rev-parse HEAD)
+    g checkout -q --detach "$ub"; perl -pi -e "s/^U_SHA=.*/U_SHA=$ub    # the pin/" "$sr/$J"; g add -A; g commit -q -m frombad; fb=$(git -C "$sr" rev-parse HEAD)
     M0=$M; M=$sr
     self_line "$u" "$at"; tst $? "a tree whose only change from U_SHA is the job's U_SHA line naming U_SHA is accepted"
     self_line "$u" "$u"; [ $? != 0 ]; tst $? "U_SHA itself is not a self-line tree (the exact match is utree's own first test)"
-    for c in "oth:another file moved" "two:a second job line moved" "wrong:the line names another commit" "nonew:a file added beside it"; do
+    self_line "$u" "$cmt"; tst $? "accepted: the line naming U_SHA with only a comment after it"
+    self_line "$ub" "$fb"; [ $? != 0 ]; tst $? "refused: U_SHA's own line is not a whole U_SHA= line (FIX-3, the - side: \`U_SHA=<sha> ; EMIT=\"\"\`)"
+    for c in "oth:another file moved" "two:a second job line moved" "wrong:the line names another commit" "nonew:a file added beside it" \
+        "semi:the line names U_SHA, then runs more (FIX-3: \`U_SHA=<sha> ; EMIT=\"\" ; echo x\`)" "subst:the line names U_SHA, then a command substitution (FIX-3: \`U_SHA=<sha> \$(true)\`)"; do
       v=${c%%:*}; self_line "$u" "${!v}"; [ $? != 0 ]; tst $? "refused: ${c#*:}"; done
     self_line "$u" 0123456789abcdef0123456789abcdef01234567; [ $? != 0 ]; tst $? "refused: a commit the repo lacks"
     M=$M0

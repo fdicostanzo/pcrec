@@ -4,3 +4,10 @@ P2_line_count_unread: r68a_job selftest-selfline FAIL | selftest BAD refused: a 
 P3_name_unread: r68a_job selftest-selfline FAIL | selftest BAD refused: the line names another commit;
 P4_accept_all: r68a_job selftest-selfline FAIL | selftest BAD U_SHA itself is not a self-line tree (the exact match is utree's own first test);selftest BAD refused: another file moved;selftest BAD refused: a second job line moved;selftest BAD refused: the line names another commit;selftest BAD refused: a file added beside it;selftest BAD refused: a commit the repo lacks;
 clean: r68a_job selftest-selfline PASS
+
+# FIX-3 (r429): self_line matches the WHOLE U_SHA line on both sides; P5 plants the old prefix-only regex back
+selftest BAD refused: U_SHA's own line is not a whole U_SHA= line (FIX-3, the - side: `U_SHA=<sha> ; EMIT=""`)
+selftest BAD refused: the line names U_SHA, then runs more (FIX-3: `U_SHA=<sha> ; EMIT="" ; echo x`)
+selftest BAD refused: the line names U_SHA, then a command substitution (FIX-3: `U_SHA=<sha> $(true)`)
+r68a_job selftest-selfline FAIL
+clean: r68a_job selftest-selfline PASS (11 checks)
