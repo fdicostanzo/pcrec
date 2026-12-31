@@ -1,5 +1,5 @@
 # Predicate language <-> pcrec mechanism
-verified: 3ba0b24321b1a02677a74d970f00e9a1686950c0 2026-12-29
+verified: e96125c90ea0b97aad67b6c34177e620cdd842f3 2026-12-31
 
 Cost in pcrec of each predicate concept, and its builder. Rule: shared blocks are specified by the predicate
 session and BUILT by main; predicate-only blocks are the predicate lane's (docs/dev/pred/building_blocks.md §3,
@@ -20,9 +20,8 @@ checker automaton.
   possibly past the match), by [CHECKERS] U1-U3; the default since the flip (see checkers_lookaround.md), for
   BOUNDED bodies only (capture-free, assertion-free, cut-free, reference-free, every repeat bounded; unbounded
   and capture-bodied lookarounds are not built, unit U6).
-- BUILT: the EXACT-SPAN row for `A & B` and `A & ~B`: the consuming kind `A_BOOL` ([CHECKERS] U7a-U7e, public, off
-  by default), written by pcrec's optional `&`/`~` package (module `bool-ops`, pattern_language.md §7.13; D214, D218,
-  D219; checkers_lookaround.md); the predicate front end builds the same node later (span_row.md).
+- BUILT: the EXACT-SPAN row for `A & B` and `A & ~B` (consuming kind `A_BOOL`; intersection.md); the predicate
+  front end builds the same node later (docs/design/checkers/span_row.md).
 - NOT BUILT: the label-bounded form (start at a label's open, accept exactly at its close), which needs tag edges in the product.
 
 **Labels are not captures** (owner, docs/dev/pred/from_main.md M-21). A label lets a backreference use a group's
@@ -44,7 +43,7 @@ pass, absence, placement).
 **`(?=A)B` is NOT exact span**: A may end past B (`(?=abc)ab` on "abc"). Only a provably CONTAINED lookahead
 equals `(AΣ*)&B` (cond_family.md §4's qualifier; quote it). So plain PCRE cannot reach the exact-span row in
 general. The operators `&`, `~` are final
-(D214 add. 1). A flag around `&` is refused, meaning open (D217; M-26). No reply yet in docs/dev/pred/to_main.md to M-23 point 1, M-24, M-26. Mechanism and syntax are untethered (D196 add. 2).
+(D214 add. 1; intersection.md). A flag around `&` is refused, meaning open (D217; M-26). No reply yet in docs/dev/pred/to_main.md to M-23 point 1, M-24, M-26. Mechanism and syntax are untethered (D196 add. 2).
 
 **For each block:** say what is pcrec mechanism (a checker row, a DFA expansion, tags) and what is
 predicate meaning; check a claimed lowering for an "A runs past B" gap.

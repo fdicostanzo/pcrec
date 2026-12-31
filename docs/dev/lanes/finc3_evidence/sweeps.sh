@@ -20,7 +20,7 @@ for o in "${SETS[@]:1}"; do
 done
 facts "$OUT/plain/src_ref" "$OUT/plain/src_tree" "${SETS[@]}"
 for v in lowboth code24000=-DPCREC_MAX_VM_EMIT_CODE_BYTES=24000 total32000=-DPCREC_MAX_EMIT_BYTES=32000 \
-         auto60=-DPCREC_MAX_AUTO_DFA_ELEMS=60 mhere4=-DPCREC_ANCHORED_MAX_STATES=4; do
+         auto60=-DPCREC_MAX_AUTO_DFA_ELEMS=60; do
     for o in --engine=auto -fno-vm-free-search --engine=dfa; do
         sw --out "$OUT/low" --variant "$v" --bases byte --no-variant-floor --streams c-default,stderr --extra="$o"
     done
