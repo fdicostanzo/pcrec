@@ -1,0 +1,8 @@
+# lane r68b: S6001-S6005 planted by hand (each SAB_BEFORE -> SAB_AFTER in memfn/src/finder.c of a scratch archive of HEAD cd3c4279b), rebuilt (gcc-16), the detector tests/memfn/wrap_shape_check.py --form skip-floor --every 1000 run; then the clean tree
+S6001_skip_floor_predicate_inverted: detector rc=1 40 FAIL lines; first: FAIL: [wrap-shape-witness] \b(\w\w)\b at generic (the fixed point (R-3), B-walk-table below): the default holds 1 hop(s) of a window under 3 positions
+S6002_skip_floor_bound_one_low: detector rc=1 40 FAIL lines; first: FAIL: [wrap-shape-witness] \b(\w\w)\b at generic (the fixed point (R-3), B-walk-table below): the default holds 1 hop(s) of a window under 3 positions
+S6003_skip_floor_bound_one_high: detector rc=1 8 FAIL lines; first: FAIL: [wrap-shape-null] ... at generic (k = 3, the shortest window that keeps the hop): the default's hops are []: a long window lost its hop
+S6004_skip_floor_deny_unread: detector rc=1 16 FAIL lines; first: FAIL: [wrap-shape-witness] \b(\w\w)\b at generic (the fixed point (R-3), B-walk-table below): the witness does not move (compiled True)
+S6005_skip_floor_never_stated: detector rc=1 28 FAIL lines; first: FAIL: [wrap-shape-witness] \b(\w\w)\b at generic (the fixed point (R-3), B-walk-table below): the witness does not move (compiled True)
+clean control: rc=0 checks passed: 30 checks failed: 0 
+PLANTS-DONE

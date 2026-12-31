@@ -8,12 +8,19 @@
 # with that one option withheld from the draw, N2's kit reproduces all 59/61 populations of a290cb1b5 exactly (Mac, 4 runs).
 # Measured at 61e7aeafa = dd36aec89: D1w 176/263/198 (plain seeds 1-3), 176 (traced seed 1; Linux job 300 read 176 too);
 # least 176, less ~10% = 158. Every other population moved by the same draw shift and is not re-pinned here.
+# r68b (R-68 (a) without R-67, R-10/R-14 CODE-2, 2026-12-31): cell E-find/HORS/NO and method E-find/D-hors 438 -> 371. Cause:
+# R-68 (a)'s fact (SF_HORS_LONG, deny --memfn=no-skip-floor) declines the hop at windows of k <= 2, so fewer generated sites take
+# D-hors, and the new deny option shifts the generator's deny draw. Measured on the Mac at 20000 cases a seed (QUICK tier, every
+# seed printed by run.sh's pop lines), BASE 71612097e / SUBJECT (lane r68b's tip): seed 1 502/426, seed 2 529/457, seed 3
+# 501/412; traced seed 1 502/426. Least 412 (seed 3), less ~10% = 371. (Lane r68a's figures at R-67's base were 427/471/417,
+# floor 375.) Every other population is unmoved by this change: BASE and SUBJECT break the same three Mac-only floors
+# (framed_simd_target, simd_bracketed_text, layer_pairs: no x86 SIMD target on arm64), not re-pinned here.
 # name<TAB>floor
 bad_frame_both_refuse	4142
 bad_frame_cases	4444
 call_bad_values	37807
 cases	18000
-cell E-find/HORS/NO	438
+cell E-find/HORS/NO	371
 cell E-find/LIBC/NO	1891
 cell E-find/LIBC_BACK/NO	72
 cell E-find/PAIR/FN	184
@@ -37,7 +44,7 @@ framed_EMIT	9216
 framed_simd_target	11756
 framed_with_lever	2593
 framed_with_opts	6079
-method E-find/D-hors	438
+method E-find/D-hors	371
 method E-find/D1	1891
 method E-find/D1c	72
 method E-find/D1w	158
