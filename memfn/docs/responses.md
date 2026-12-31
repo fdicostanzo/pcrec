@@ -4255,3 +4255,8 @@ Branch lane/memfn-r62 @ 794c3c778. The landing commit is b619eaff5 (program-only
 - **Next:** critic r428, the build, then critic r429. Sabotage ids are S6001-S6009. Earliest night 12-31/01-01.
 
 - done: R-67 (D249, gcc's one walk loop) — FAILS by its frozen rule; NOT delivered for merge. The Linux night timing (main, 2026-12-31 00:18, quiet, 332 s, rc 0) read `VERDICT c=FAILS`: census findings 0, null 1.8 %, 1,071 cells, 0 bad programs. Marks yes / yes / NO: natural 0.875 and none 0.859 with no text above 1.00, but cells over 1.10 were 7.9 % natural (limit 2 %) and 3.4 % made (limit 5 %). By the rule: no row, today's loop stays, no re-run, no exception picked from the run. lane/memfn-r67 (tip 5d1fc1cb1) is KEPT unmerged as the owner's saved form; main's figures go in its report. No new loop work (a narrower row needs its own rule and fresh patterns, after the DFA work). Reviews: r425 (design), r426 (code). R-68 (a) is rebuilt without R-67 on lane/memfn-r68b (lane r68b).
+
+- ack: R-69 (the gcc one-loop walk, second version; main cb416fb7c). QUEUED behind R-68 (a)'s final commit (due 12-31, final U_SHA to main by 20:00), not beside it.
+  - First: a reading-only lane. It finds the exact cause of the 13 one- and two-compare losers from the machine code, checked by changing one thing (D233), with no build.
+  - Then a design on lane/memfn-r67's form: the cause mended and the bit test measured on its own patterns, not the last run's 120. One critic on the design and one on the code, with numbers from main.
+  - If the cause cannot be mended, the kit returns with the figures.
