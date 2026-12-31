@@ -45,6 +45,9 @@ Read by the coordinator before building anything. SKILL.md section 3 comes first
 - **SC-47** At hand-back, fetch and trial-merge main (`git merge-tree`): main can take code during a round whose launch text said documents only. Name the conflicts and the counts to retake (r313).
 - **SC-48** A subject that deletes, moves or kills is reviewed only inside a sandbox where the real target cannot be seen (r320: bwrap, the machine read-only, a private directory mounted as /var/tmp). Prove the sandbox first with a canary of the SAME path outside it (r323).
 
+- **SC-63** The subject NARROWS what rows run (check groups, corpus targets): the proof is the NARROWED arm's own failure count above 0 in every row, never the row's verdict (r446: four rows read DETECTED on another arm with their trimmed arm at 0).
+- **SC-64** One selection given to a family of rows needs one run per row (r446: one corpus target copied over three plants caught none of them).
+
 ## The run kit
 
 - **SC-40** Write ONE shared kit into `R` before briefing: a driver that builds and runs a pattern on BASE and SUBJECT side by side, a libpcre2 oracle call, and a tree selector that takes base / subject / trace / `plant:<ROW>`. Name it in COMMON. The oracle call maps `-e utf8` to PCRE2_UTF alone and adds PCRE2_UCP only with `--ucp` (r293). A subject that accepts LARGER patterns gets an oracle on the 32-bit libpcre2: the 8-bit one refuses them as too large (r294). Its compile wrapper passes the corpus's feature set by default (r297). A kit compiler named after a test script's reference takes that script's build flags word for word. A pair command fails when BOTH sides exit with a usage error. The kit has ONE reader of pattern files, which undoes their escapes (r442: a private reader took the doubled backslashes raw and reported 0 moved for a live plant).
