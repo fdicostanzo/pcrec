@@ -64,7 +64,7 @@
 #   --smoke (the Mac only): R68A_SMOKE_ROWS rows a stratum (default 2), 3 rounds, 1 placement, both Mac legs as two leg runs and
 #   the reader; `SMOKE VERDICT` lines.
 set -u
-U_SHA=32b8a22642f9abe945ba3ea04cfa0475e699a4cd    # lane/memfn-r68b: SET AT HAND-BACK to the commit that holds r68a_drops.tsv (and the fact, the deny and this job)
+U_SHA=b9559c23100a53b50f34e9b9faa99753fa5fcd31    # lane/memfn-r68b: the commit that holds r68a_drops.tsv (and the fact, the deny and this job); THIS tree (U_SHA plus only this line) is the timed tree
 RULE_SHA=8243307c3ffb947344a569da2cddad65a3d4f469 # the rule's freeze commit (R-1)
 TOOLS_SHA=6ca3c31b9592bc85ed631db3aa9f740842a88394 # origin/lane/u2time-x86: u2time_bundle.py (blob 782e6176f1fd), u2time_lib.py
 RULE_H=92f16d395e78d94c8071b0798353191c1fe3c790f64a4ab452f2d3843a4f8f2c
