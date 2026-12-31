@@ -62,3 +62,20 @@ Rewritten 2026-12-30 ~19:00 by the kit session (the Mac, /Users/claude/pcrec), b
 - The lock take is its own command, confirmed. A lane checks its merge before a long lock hold.
 - For a subject timed on a frozen list, census that list at setup (SC-62).
 - Run spec-history before ledger commits: critic texts cite `file.md:N` and `§N` of branch-only sections. Reword them.
+
+## STATE UPDATE 2026-12-30 ~21:55 (supersedes the R-68 lines above)
+- **R-67:** unchanged. kit-r67time runs at 01:00 on Linux; main relays the verdict at about 01:30.
+- **R-68 (a):** lane/memfn-r68a tip af09f56dc, U_SHA daf32c31e (emitted bytes = 6ee6d43ed = d693e3adb).
+  - R-67's final code is merged (d693e3adb).
+  - Landing run: census PASS (13 movers), answers PASS, sections red only as BASE's.
+  - Rulings R-1..R-11 in worktrees/r68a/docs/dev/lanes/r68a_rulings.md:
+    - R-3: 4 leg jobs plus a reader;
+    - R-6: a fixed --not-before;
+    - R-8: a thin text makes the leg VOID;
+    - R-9: ONE union drop list, committed as tests/memfn/timing/r68a_drops.tsv with 0 rows (x86 by main on Linux, 634108c6e; Mac 0);
+    - R-10: the d27frame floors 438 -> 375;
+    - R-11: bench and R-67 drops count in a stratum's base.
+  - Cloud at 8d51e3648: mechrows S6001-5 GREEN, recidentity GREEN, test RED only on the d27frame floor (fixed by R-10). A cloud test at af09f56dc is IN PROGRESS.
+  - The lane runs the Mac --smoke itself after 01:00.
+  - r429 (crit-memfn-hopfloor-code, opus coordinator): draft 12-31 ~14:00. Findings that change bytes, matches or verdicts come at once. Main wants the d27frame hop-case count before and after.
+  - Then tell main the FINAL U_SHA (and resend the --drops-x86 command if an emitted byte moves). The final commit is due by 20:00 12-31.
