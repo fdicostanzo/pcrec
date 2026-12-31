@@ -107,6 +107,13 @@ All on the box today, at 4 jobs, except where said.
 
 ## STATE AT HANDOFF
 
-- Last rulings entry applied: R-2 of `featmix_rulings.md`. My last box run ended at 14:52, before the window of R-1.
+- Last rulings entry applied: R-L of `featmix_rulings.md`. My last box run ended at 14:52, before the window of R-1.
 - OWED: none on the box.
-- Cloud: test, axes and mechrows, dispatched last; lines to follow here.
+- Six empty or small temporary directories of one `run_axes.sh` trial with KEEP=1 stand in the temp root (`tmp.HNtguQ5uTs`, `tmp.GIjTgZQuiZ`,
+  `tmp.L0ATumqx8L`, `tmp.ZgjK9P3d4q`, `tmp.kI2ZpUCm8y`, `pcrec-axes.xn2Kn9`); not needed, left to `scratchprune`.
+- Cloud, owner main, dispatched on b44206d6f and not waited for; only this section changed after it. From
+  `git ls-remote origin 'refs/heads/cloud/*/*/featmix*'`:
+
+      b44206d6f6148d62ed6d733d6062d5b855bdb352 refs/heads/cloud/main/axes/featmix
+      b44206d6f6148d62ed6d733d6062d5b855bdb352 refs/heads/cloud/main/mechrows/featmix-rows.rows.S6050_S6051_S6052_S6053_S6054_S6055_S6056_S6057
+      b44206d6f6148d62ed6d733d6062d5b855bdb352 refs/heads/cloud/main/test/featmix
