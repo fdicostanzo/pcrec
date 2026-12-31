@@ -106,7 +106,12 @@ in any arm fail it, whatever the times.
   compilers, the same driver and 16 placements, 10 minutes: 1.3 s a unit-leg), marked ESTIMATE until main's first leg.
 
 ## Leg minutes
-(filled from the Mac wall run)
+MEASURED on the Mac (lane r70, 2026-12-31, `r70t.py wall`, the full timed path of all 314 rows x 16 placements, the box
+held by the Mac suite lock and nothing else running; only wall seconds printed, the figures files deleted unread by their
+literal paths): **gcc-16 leg 645 s, clang leg 641 s** (bad 0, void 0); the legs' builds (`r70t.py build`, J=6) 134 s and
+129 s. Linux, ESTIMATE until main's first leg: loopstep's measured job ran 1.3 s a (unit, leg) against the Mac's 2.05 s
+here, so about **7 minutes of timing and 3 of building a leg, about 10 minutes a leg, 20 for both** (the job declares
+`est 1200`, `cap 3600` a leg). One VOID re-run of the gcc leg adds 10.
 
 ## Open for the kit's freeze
 1. Whether `pop.tsv` is re-made against the frozen build (`gen_pop.py` and `movers.py` are deterministic) or kept as pinned.
