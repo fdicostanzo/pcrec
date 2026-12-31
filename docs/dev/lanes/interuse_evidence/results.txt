@@ -1,0 +1,97 @@
+# Results of lane interuse, 2026-12-31. Compiler: main's build of 2026-12-31 10:59, reporting on the tree at 1438b4f50.
+## sweep.py, clean compiler (31,773 questions, 77 s, two at a time)
+    594 byteK	not sayable
+     14 byteK	plant also true
+   2682 byteK	plant caught
+   2696 byteK	proved
+      2 byteK	refused
+    318 byte	not sayable
+     17 byte	plant also true
+   3608 byte	plant caught
+   3625 byte	proved
+    195 group	not sayable
+    424 group	plant caught
+    424 group	proved
+      9 group	vacuous
+    176 run	not sayable
+    881 run	plant caught
+      1 run	plant refused
+    882 run	proved
+    981 start	not sayable
+     15 start	plant also true
+   1935 start	plant caught
+      1 start	plant refused
+   1951 start	proved
+    919 width	not sayable
+     11 width	plant also true
+   1997 width	plant caught
+      1 width	plant refused
+   2009 width	proved
+      2 width	refused
+patterns with a claim that could be asked 2464 with a proved claim 2462
+   2931 lookaround or \b
+    822 VM construct
+    606 pattern refused
+    444 call
+    147 multiline anchor
+    145 \G
+    130 operand refused: (*VERB) not recognized or malformed (patter
+     46 operand empty
+     43 operand refused: this anchor is at the edge of the matched t
+     30 size
+      6 operand refused: missing closing ) for group (pattern offset
+      2 operand refused: parentheses are too deeply nested (pattern 
+## pairs.py
+  defs refused \b DEF_UCP_W (?:(?<=\p{Xwd})(?!\p{Xwd})|(?<!\p{Xwd})(?=\p{Xwd})) refused: a lookaround or word boundary inside '&' is not supported yet (pattern offset 7)
+  defs refused \b DEF_ALWAYS (?:(?<=\w)(?!\w)|(?<!\w)(?=\w)) refused: a lookaround or word boundary inside '&' is not supported yet (pattern offset 7)
+  defs refused \B DEF_UCP_W (?:(?<=\p{Xwd})(?=\p{Xwd})|(?<!\p{Xwd})(?!\p{Xwd})) refused: a lookaround or word boundary inside '&' is not supported yet (pattern offset 7)
+  defs refused \B DEF_ALWAYS (?:(?<=\w)(?=\w)|(?<!\w)(?!\w)) refused: a lookaround or word boundary inside '&' is not supported yet (pattern offset 7)
+  defs refused \Z DEF_ALWAYS (?=\n?\z) refused: a lookaround or word boundary inside '&' is not supported yet (pattern offset 15)
+  defs refused \R DEF_ALWAYS (?>\r\n|\n|\x0b|\f|\r|\x85) refused: module 'misc' is enabled but \R is not implemented yet (pattern offset 7)
+  defs refused ^ DEF_MULTILINE \A|(?<=\n)(?!\z) refused: a lookaround or word boundary inside '&' is not supported yet (pattern offset 17)
+  defs refused $ DEF_MULTILINE (?=\n)|\z refused: a lookaround or word boundary inside '&' is not supported yet (pattern offset 14)
+defs {'pair equal': 27, 'plant DIFFER': 27, 'prose, not a pattern': 38, 'pair refused': 8, 'plant refused': 8} 0.4 s
+  counts: plant equal (a*){0,3}b (?:(a*)(?:(a*))?)?b
+  counts: refused a{0,4}^
+  counts: plant equal (?:a{0,2}a)+c (?:(?:a)?a)+c
+  counts: plant equal a{0,0}c (?:)c
+  counts: plant equal a{0,}c a*c
+  counts: plant equal (a*){0,12}b (?:(a*)(?:(a*)(?:(a*)(?:(a*)(?:(a*)(?:(a*)(?:(a*)(?:(a*)(?:(a*)(?:(a*)(?:(a*))?)?)?)?)?)?)?)?)?)?)?b
+counts {'pair equal': 144, 'plant DIFFER': 139, 'no count': 142, 'plant equal': 5, 'pair refused': 1} 1.3 s
+oneend {'one end': 2153, 'several ends': 805, 'refused': 5539, 'left out (& or ~ in the text)': 201} 12.6 s
+questions 9265
+## agree.py
+{'equal, python agrees': 144, 'plant, text confirmed': 139}
+## planted facts, proofs by the clean compiler
+S4822 one pattern in four:     172 width	WRONG
+S807 one pattern in four:      84 byteK	WRONG
+S4547 one pattern in four:      19 group	WRONG
+S4546 one pattern in four:     103 group	WRONG
+Q1, whole corpus; 
+-    o.maxw = rr_rep_w(n, b.maxw);
++    o.maxw = rr_rep_w(n == 6 || n == 7 ? n - 1 : n, b.maxw);
+CONFIRMED tests/counterk/counterk.rxt:15 'aababababababc' ~(?s-i:[^\x63]{0,12}\x63.*)
+CONFIRMED tests/mrl/05_multibyte_body.rxt:21 'ababababababc' ~(?s-i:[^\x63]{0,10}\x63.*)
+CONFIRMED tests/mrl/08_nomatch.rxt:14 'aaaaaab' ~(?s-i:[^\x62]{0,5}\x62.*)
+CONFIRMED tests/rungselect/k276_lazy_trail.rxt:224 'aaaaaaaaaaaaaaaaaabad' ~(?s-i:[^\x64]{0,19}\x64.*)
+Q2, whole corpus; 
+-        if (w.accept && *bmin < 0) *bmin = j;
++        if (w.accept && *bmin < 0) *bmin = j + (j == 9);
+CONFIRMED tests/litscan/d27/partd_decline.rxt:47 'aaaaaaaaa' ~(?s-i:.{10,10})
+CONFIRMED tests/litscan/d27/partd_deny_stretch.rxt:14 'a000-0000' ~(?s-i:.{10,10})
+CONFIRMED tests/litscan/d27/partd_deny_stretch.rxt:39 'a000-0000' ~(?s-i:.{10,10})
+CONFIRMED tests/litscan/d27/partd_r_by_role.rxt:13 'xy/users0' ~(?s-i:.{10,})
+CONFIRMED tests/litscan/d27/partd_r_by_role.rxt:40 'xyausers0' ~(?s-i:.{10,})
+CONFIRMED tests/litscan/d27/partd_r_by_role.rxt:47 'a0bcdefg0' ~(?s-i:.{10,})
+CONFIRMED tests/litscan/d27/partd_r_by_role.rxt:76 'XY/USERS0' ~(?s-i:.{10,})
+CONFIRMED tests/litscan/handoff.rxt:2866 '0:0:0:0:0' ~(?s-i:.{10,39})
+CONFIRMED tests/litscan/litrun.rxt:374 '0ABCDEFGH' ~(?s-i:.{10,})
+CONFIRMED tests/mrl/11_motivating_shape_small.rxt:12 'aaaaaaaaa' ~(?s-i:.{10,30})
+CONFIRMED tests/shown/literals_alt.rxt:73 'true=true' ~(?s-i:.{10,11})
+CONFIRMED tests/shown/repeats.rxt:549 'aaaaaaaab' ~(?s-i:.{10,})
+CONFIRMED tests/shown/repeats.rxt:583 'aaaaaaaab' ~(?s-i:.{10,})
+## the two new plants under today's suites (borrowed copies, PROCS=2)
+tests/codegen/run_facts_checks.sh, tests/codegen/run_prechecks.sh, tests/startset/run_startset_checks.sh: rc 0 on both plants
+tests/harness/run.sh on 11 corpus files holding the patterns: first plant 1 of 4,080 cases fails (mrl/05_multibyte_body.rxt:25), second 17 of 4,080
+## mix.py
+23 rows compiled and run, 0 bad; with one filter of the reference changed ('00' to '01'): 2 bad, both in that row

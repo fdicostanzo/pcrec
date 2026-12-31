@@ -1,0 +1,7 @@
+nested loops `NEST(n)` (pops.py), gcc -O2, whole file, user instructions
+n	one function	entry switch
+16	685629573	2749581427
+18	739674905	8784802101
+20	798295697	32582835580
+22	857090981	125614997013
+gcc -ftime-report at n = 20, seconds: one function 0.08 in all; entry switch 1.95 in all, of it tree VRP 1.28, dominator optimization 0.60

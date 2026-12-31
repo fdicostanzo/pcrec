@@ -1,0 +1,25 @@
+diff -ru a/src/opt/select_engine.c b/src/opt/select_engine.c
+--- a/src/opt/select_engine.c	2026-12-30 11:24:15.648031622 -0500
++++ b/src/opt/select_engine.c	2026-12-30 11:24:31.304905130 -0500
+@@ -1790,6 +1790,13 @@
+            pcrec_axis_on(q->cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0) &&
+            q->fit->prefilter && !pcrec_prefilter_collapses(q->fit);
+ }
++static bool fin_split_moving(const FinAsk *q)
++{
++    return fin_hosted(q) && q->fit->caps_verdict == CAPV_MOVING &&
++           pcrec_axis_on(q->cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0) &&
++           q->fit->prefilter && !pcrec_prefilter_collapses(q->fit) &&
++           !pcrec_mark_finish_pattern_why(q->cx, q->fit);
++}
+ static bool fin_dfa_asked(const FinAsk *q) { return q->cx->opt->engine == PCREC_ENGINE_DFA; }
+ static void refuse_dfa(const FinAsk *q)
+ {
+@@ -1813,6 +1820,7 @@
+     { "addition",         FE_BOTH,   fin_addition,        false, ENGM_DFA, NULL,          FILL_ADD,   false },
+     { "group-step",       FE_BOTH,   fin_group_step,      false, ENGM_DFA, NULL,          FILL_WALK,  false },
+     { "split",            FE_SEARCH, fin_split,           false, ENGM_DFA, NULL,          FILL_ADD,   true  },
++    { "split-moving",     FE_SEARCH, fin_split_moving,    false, ENGM_DFA, NULL,          FILL_WALK,  true  },
+     { "dfa-refused",      FE_BOTH,   fin_dfa_asked,       false, 0,        refuse_dfa,    FILL_NONE,  false },
+     { "vm",               FE_BOTH,   fin_vm,              false, ENGM_VM,  NULL,          FILL_NONE,  false },
+ };

@@ -9,6 +9,12 @@ SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(a)(b)(c)(d)(e)(f)" | g
 SAB_REACH_EXPECT="REACH-SPLIT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='           fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&'
-SAB_AFTER='           fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&
-           cx->ncap <= 5 &&   /* SABOTAGE S5953 */'
+SAB_BEFORE='static bool fin_split(const FinAsk *q)
+{
+    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
+'
+SAB_AFTER='static bool fin_split(const FinAsk *q)
+{
+    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
+           q->cx->ncap <= 5 &&   /* SABOTAGE S5953 */
+'

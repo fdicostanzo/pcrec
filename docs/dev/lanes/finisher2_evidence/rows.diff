@@ -1,0 +1,277 @@
+diff -ruN a/tests/core/run_core_tests.sh b/tests/core/run_core_tests.sh
+--- a/tests/core/run_core_tests.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/core/run_core_tests.sh	2026-12-30 11:29:40.498502794 -0500
+@@ -1010,6 +1010,13 @@
+     bad "K190: RX_ENGINE_WHY of (?:(?<=a)|b(?R))c --harness=no-ctx-node is $(kwhy --harness=no-ctx-node --pattern '(?:(?<=a)|b(?R))c'), want (?R) at 11"
+ [ "$k190" -eq 14 ] && ok "K190: 12 --engine=dfa refusals and 2 RX_ENGINE_WHY stamps name the node the DFA really excludes (9 witnesses, 3 controls)"
+ 
++# WHO FINISHES IS WRITTEN IN ONE PLACE (finisher_set, src/opt/select_engine.c): every assignment to a member
++# `chosen` or `search` under src/, whatever the pointer is called; `p.chosen` of ksrc.c is another record's.
++fw="$(cd "$ROOT_DIR/src" && grep -rnE '(\.|->)(chosen|search)[[:space:]]*=[^=]' . | grep -v '^\./core/ksrc\.c:[0-9]*: *p\.chosen = ' | sed 's/:[0-9]*: */: /' | sort)"
++[ "$fw" = "./opt/select_engine.c: else                    fit->chosen = row->finishes;
++./opt/select_engine.c: if (entry == FE_SEARCH) fit->search = row->finishes;" ] &&
++    ok "who finishes a match is written by finisher_set alone" || bad "who finishes a match is written elsewhere too: $fw"
++
+ echo
+ echo "checks passed: $pass"
+ echo "checks failed: $fail"
+diff -ruN a/tests/mech/sabotages/S3035_charstep_engine_vm_admitted.sh b/tests/mech/sabotages/S3035_charstep_engine_vm_admitted.sh
+--- a/tests/mech/sabotages/S3035_charstep_engine_vm_admitted.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S3035_charstep_engine_vm_admitted.sh	2026-12-30 11:28:06.406901787 -0500
+@@ -13,7 +13,5 @@
+ SAB_REACH_EXPECT="which --engine=vm excludes"
+ SAB_EXPECT='DETECTED'
+ SAB_COUNT='1'
+-SAB_BEFORE='    if (cx->opt->engine == PCREC_ENGINE_VM)
+-        pcrec_ctx_fail(cx, iv->pos, "%s needs the character-stepped DFA, which "'
+-SAB_AFTER='    if (0)   /* SABOTAGE S3035 */
+-        pcrec_ctx_fail(cx, iv->pos, "%s needs the character-stepped DFA, which "'
++SAB_BEFORE='static bool ir_vm_asked(const FinAsk *q) { return q->cx->opt->engine == PCREC_ENGINE_VM; }'
++SAB_AFTER='static bool ir_vm_asked(const FinAsk *q) { (void)q; return false; }   /* SABOTAGE S3035 */'
+diff -ruN a/tests/mech/sabotages/S40_vm_capfree_to_vm.sh b/tests/mech/sabotages/S40_vm_capfree_to_vm.sh
+--- a/tests/mech/sabotages/S40_vm_capfree_to_vm.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S40_vm_capfree_to_vm.sh	2026-12-30 11:28:06.370247167 -0500
+@@ -15,5 +15,6 @@
+ SAB_DESC="engine selection under --engine=auto prefers the VM whenever it CAN compile, instead of only when the DFA cannot"
+ SAB_DOC_FIGURE="tests/codegen/run_vm_identity.sh: the §5.4 byte-identity gate fails (every capture-free corpus pattern's emitted C moves)"
+ SAB_COUNT=1
+-SAB_BEFORE="        fit.chosen = (mask & ENGM_DFA) ? ENGM_DFA : ENGM_VM;"
+-SAB_AFTER="        fit.chosen = ENGM_VM;  /* SABOTAGE S40 */"
++SAB_BEFORE='    return fin_hosted(q) && (q->fit->caps_verdict == CAPV_NONE || q->fit->caps_verdict == CAPV_DEAD);'
++SAB_AFTER='    return fin_hosted(q) && (q->fit->caps_verdict == CAPV_NONE || q->fit->caps_verdict == CAPV_DEAD) &&
++           (q->cx->opt->engine == PCREC_ENGINE_DFA || !(q->fit->hosts & ENGM_VM));   /* SABOTAGE S40 */'
+diff -ruN a/tests/mech/sabotages/S5445_full_move_unasked.sh b/tests/mech/sabotages/S5445_full_move_unasked.sh
+--- a/tests/mech/sabotages/S5445_full_move_unasked.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S5445_full_move_unasked.sh	2026-12-30 11:28:06.373655538 -0500
+@@ -9,5 +9,6 @@
+ SAB_REACH_EXPECT="REACH-ON-THE-VM"
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE='          (cx->opt->engine == PCREC_ENGINE_DFA || !(others & ENGM_VM))) ||'
+-SAB_AFTER='          true) ||   /* SABOTAGE S5445 */'
++SAB_BEFORE='    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
++           (q->cx->opt->engine == PCREC_ENGINE_DFA || !(q->fit->hosts & ENGM_VM));'
++SAB_AFTER='    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED;   /* SABOTAGE S5445 */'
+diff -ruN a/tests/mech/sabotages/S5600_vm_free_search_deny_ignored.sh b/tests/mech/sabotages/S5600_vm_free_search_deny_ignored.sh
+--- a/tests/mech/sabotages/S5600_vm_free_search_deny_ignored.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S5600_vm_free_search_deny_ignored.sh	2026-12-30 11:28:06.379458757 -0500
+@@ -9,5 +9,6 @@
+ SAB_REACH_EXPECT="REACH-VM-ARTIFACT"
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE='           pcrec_axis_on(cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0);'
+-SAB_AFTER='           true;   /* SABOTAGE S5600 */'
++SAB_BEFORE='           pcrec_axis_on(q->cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0) &&
++           q->fit->prefilter && !pcrec_prefilter_collapses(q->fit);'
++SAB_AFTER='           q->fit->prefilter && !pcrec_prefilter_collapses(q->fit);   /* SABOTAGE S5600 */'
+diff -ruN a/tests/mech/sabotages/S5601_split_with_another_reason_for_the_vm.sh b/tests/mech/sabotages/S5601_split_with_another_reason_for_the_vm.sh
+--- a/tests/mech/sabotages/S5601_split_with_another_reason_for_the_vm.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S5601_split_with_another_reason_for_the_vm.sh	2026-12-30 11:28:06.383916338 -0500
+@@ -9,5 +9,11 @@
+ SAB_REACH_EXPECT="REACH-ATOMIC-NOT-SPLIT"
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE='fit->chosen == ENGM_VM && (others & ENGM_DFA) &&'
+-SAB_AFTER='fit->chosen == ENGM_VM && (others | ENGM_DFA) &&   /* SABOTAGE S5601 */'
++SAB_BEFORE='static bool fin_split(const FinAsk *q)
++{
++    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
++'
++SAB_AFTER='static bool fin_split(const FinAsk *q)
++{
++    return q->fit->caps_verdict == CAPV_FIXED &&   /* SABOTAGE S5601 */
++'
+diff -ruN a/tests/mech/sabotages/S5602_split_with_a_group_at_no_fixed_place.sh b/tests/mech/sabotages/S5602_split_with_a_group_at_no_fixed_place.sh
+--- a/tests/mech/sabotages/S5602_split_with_a_group_at_no_fixed_place.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S5602_split_with_a_group_at_no_fixed_place.sh	2026-12-30 11:28:06.386257415 -0500
+@@ -9,5 +9,11 @@
+ SAB_REACH_EXPECT="REACH-VM-ARTIFACT"
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE='           fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&'
+-SAB_AFTER='           cx->opt->engine != PCREC_ENGINE_VM &&   /* SABOTAGE S5602 */'
++SAB_BEFORE='static bool fin_split(const FinAsk *q)
++{
++    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
++'
++SAB_AFTER='static bool fin_split(const FinAsk *q)
++{
++    return fin_hosted(q) &&   /* SABOTAGE S5602 */
++'
+diff -ruN a/tests/mech/sabotages/S5604_split_on_a_collapsed_prefilter.sh b/tests/mech/sabotages/S5604_split_on_a_collapsed_prefilter.sh
+--- a/tests/mech/sabotages/S5604_split_on_a_collapsed_prefilter.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S5604_split_on_a_collapsed_prefilter.sh	2026-12-30 11:28:06.389560658 -0500
+@@ -1,7 +1,7 @@
+ # S5604 ([ENG-TDFA] U4d-iii, lane capu4d3; docs/design/dfa_engine/fixcap_design.md section 4.1) -- condition 4 dropped: a prefilter that accepts more than the pattern ends the search.
+ # Detector: tests/captures/run_split.sh (the split's text beside the default artifact's, its answers against libpcre2, its witnesses).
+ SAB_ID="S5604-split-on-a-collapsed-prefilter"
+-SAB_FILE="src/core/compile.c"
++SAB_FILE="src/opt/select_engine.c"
+ SAB_SUITES="vmfree"
+ SAB_DESC='condition 4 dropped: a prefilter that accepts more than the pattern ends the search'
+ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5604."
+@@ -9,5 +9,7 @@
+ SAB_REACH_EXPECT="REACH-VM-ARTIFACT"
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE='if (cx.job->fit.split_open && !collapse && !split_denied) {'
+-SAB_AFTER='if (cx.job->fit.split_open && !split_denied) {   /* SABOTAGE S5604 */'
++SAB_BEFORE='           pcrec_axis_on(q->cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0) &&
++           q->fit->prefilter && !pcrec_prefilter_collapses(q->fit);'
++SAB_AFTER='           pcrec_axis_on(q->cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0) &&
++           q->fit->prefilter;   /* SABOTAGE S5604 */'
+diff -ruN a/tests/mech/sabotages/S5605_split_where_the_caller_named_the_vm.sh b/tests/mech/sabotages/S5605_split_where_the_caller_named_the_vm.sh
+--- a/tests/mech/sabotages/S5605_split_where_the_caller_named_the_vm.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S5605_split_where_the_caller_named_the_vm.sh	2026-12-30 11:28:06.397083552 -0500
+@@ -9,5 +9,5 @@
+ SAB_REACH_EXPECT="REACH-SPLIT"
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE='           fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&'
+-SAB_AFTER='           fit->caps_verdict == CAPV_FIXED &&   /* SABOTAGE S5605 */'
++SAB_BEFORE='"vm-asked",         FE_BOTH,   fin_vm_asked'
++SAB_AFTER='"vm-asked",         FE_MATCH,  /* SABOTAGE S5605 */ fin_vm_asked'
+diff -ruN a/tests/mech/sabotages/S5606_split_retried_after_it_failed.sh b/tests/mech/sabotages/S5606_split_retried_after_it_failed.sh
+--- a/tests/mech/sabotages/S5606_split_retried_after_it_failed.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S5606_split_retried_after_it_failed.sh	2026-12-30 11:28:06.399990256 -0500
+@@ -10,6 +10,6 @@
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+ SAB_BEFORE='"fb-split");
+-                split_drop(&cx, &split_denied);'
++                split_drop(&cx, &finisher_struck);'
+ SAB_AFTER='"fb-split");
+-                split_drop(&cx, &split_denied); split_denied = false;   /* SABOTAGE S5606 */'
++                split_drop(&cx, &finisher_struck); finisher_struck = 0;   /* SABOTAGE S5606 */'
+diff -ruN a/tests/mech/sabotages/S5607_split_the_size_term_would_answer.sh b/tests/mech/sabotages/S5607_split_the_size_term_would_answer.sh
+--- a/tests/mech/sabotages/S5607_split_the_size_term_would_answer.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S5607_split_the_size_term_would_answer.sh	2026-12-30 11:28:15.191812583 -0500
+@@ -9,5 +9,5 @@
+ SAB_REACH_EXPECT="REACH-SPLIT-DROPPED-FOR-THE-SIZE-TERM"
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE='if (pcrec_fit_split(&cx.job->fit) && size_term_applies(&cx, &defo)) {'
++SAB_BEFORE='if (pcrec_finisher_strike(&cx.job->fit) && size_term_applies(&cx, &defo)) {'
+ SAB_AFTER='if (false && size_term_applies(&cx, &defo)) {   /* SABOTAGE S5607 */'
+diff -ruN a/tests/mech/sabotages/S5918_moving_groups_leave_the_vm_unasked.sh b/tests/mech/sabotages/S5918_moving_groups_leave_the_vm_unasked.sh
+--- a/tests/mech/sabotages/S5918_moving_groups_leave_the_vm_unasked.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S5918_moving_groups_leave_the_vm_unasked.sh	2026-12-30 11:28:06.377155952 -0500
+@@ -9,5 +9,5 @@
+ SAB_REACH_EXPECT="REACH-FINISH-C"
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE=$'         (caps_verdict == CAPV_MOVING && cx->opt->engine == PCREC_ENGINE_DFA &&\n'
+-SAB_AFTER=$'         (caps_verdict == CAPV_MOVING &&   /* SABOTAGE S5918 */\n'
++SAB_BEFORE='    return q->cx->opt->engine == PCREC_ENGINE_DFA && q->fit->caps_verdict == CAPV_MOVING &&'
++SAB_AFTER='    return q->fit->caps_verdict == CAPV_MOVING &&   /* SABOTAGE S5918 */'
+diff -ruN a/tests/mech/sabotages/S5933_finish_asked_of_a_pattern_that_never_matches.sh b/tests/mech/sabotages/S5933_finish_asked_of_a_pattern_that_never_matches.sh
+--- a/tests/mech/sabotages/S5933_finish_asked_of_a_pattern_that_never_matches.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S5933_finish_asked_of_a_pattern_that_never_matches.sh	2026-12-30 11:28:06.403527049 -0500
+@@ -1,7 +1,7 @@
+ # S5933 ([ENG-TDFA] step T2, lane tagt2fix, 2026-12-29; review r418) -- A pattern no text matches is asked for a walk over its matches, and refused.
+ # Meant for `(a)?(?!)b` (tests/captures/finish_pops.py, or the check the suite word names).
+ SAB_ID="S5933-finish-asked-of-a-pattern-that-never-matches"
+-SAB_FILE="src/opt/mark_finish.c"
++SAB_FILE="src/opt/select_engine.c"
+ SAB_SUITES="fixedcaps"
+ SAB_DESC=$'a pattern no text matches is asked for a walk over its matches, and refused'
+ SAB_DOC_FIGURE="docs/dev/lanes/tagt2fix_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S5933"
+@@ -9,5 +9,5 @@
+ SAB_REACH_EXPECT="REACH-FINISH-C"
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE=$' ||\n        pcrec_fact_never_matches(cx) == PF_NEVER_MACHINE)\n'
+-SAB_AFTER=$')   /* SABOTAGE S5933 */\n'
++SAB_BEFORE='(f->prefilter || pcrec_finisher_walks(f)) &&'
++SAB_AFTER='f->prefilter &&   /* SABOTAGE S5933 */'
+diff -ruN a/tests/mech/sabotages/S5953_split_not_taken_with_six_groups.sh b/tests/mech/sabotages/S5953_split_not_taken_with_six_groups.sh
+--- a/tests/mech/sabotages/S5953_split_not_taken_with_six_groups.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S5953_split_not_taken_with_six_groups.sh	2026-12-30 11:28:06.393778696 -0500
+@@ -9,6 +9,12 @@
+ SAB_REACH_EXPECT="REACH-SPLIT"
+ SAB_EXPECT=DETECTED
+ SAB_COUNT=1
+-SAB_BEFORE='           fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&'
+-SAB_AFTER='           fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&
+-           cx->ncap <= 5 &&   /* SABOTAGE S5953 */'
++SAB_BEFORE='static bool fin_split(const FinAsk *q)
++{
++    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
++'
++SAB_AFTER='static bool fin_split(const FinAsk *q)
++{
++    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
++           q->cx->ncap <= 5 &&   /* SABOTAGE S5953 */
++'
+diff -ruN a/tests/mech/sabotages/S5988_wait_lost_after_a_dropped_split.sh b/tests/mech/sabotages/S5988_wait_lost_after_a_dropped_split.sh
+--- a/tests/mech/sabotages/S5988_wait_lost_after_a_dropped_split.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/mech/sabotages/S5988_wait_lost_after_a_dropped_split.sh	2026-12-30 11:28:06.409968323 -0500
+@@ -10,4 +10,4 @@
+ SAB_REACH_EXPECT='SEARCH "vm"
+ size cap retry, hybrid'
+ SAB_BEFORE='            if (fit_row_waits(&fs, labels, rung)) this_run->row_waits = true;'
+-SAB_AFTER='            if (!split_denied && fit_row_waits(&fs, labels, rung)) this_run->row_waits = true;   /* SABOTAGE S5988 */'
++SAB_AFTER='            if (!finisher_struck && fit_row_waits(&fs, labels, rung)) this_run->row_waits = true;   /* SABOTAGE S5988 */'
+diff -ruN a/tests/mech/sabotages/S99901_captures_row_gives_no_reason.sh b/tests/mech/sabotages/S99901_captures_row_gives_no_reason.sh
+--- a/tests/mech/sabotages/S99901_captures_row_gives_no_reason.sh	1969-12-31 19:00:00.000000000 -0500
++++ b/tests/mech/sabotages/S99901_captures_row_gives_no_reason.sh	2026-12-30 11:28:06.410193047 -0500
+@@ -0,0 +1,13 @@
++# S99901 -- the captures row gives no reason for the VM, so the artifact says it was asked for.
++SAB_ID="S99901-captures-row-gives-no-reason"
++SAB_FILE="src/opt/select_engine.c"
++SAB_SUITES="core"
++SAB_DESC='the captures row gives no reason for the VM, so the artifact says it was asked for'
++SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S99901."
++SAB_REACH='"$PCREC" -p rx -o - --pattern "a(b|c)+d" | grep "^#define RX_ENGINE_WHY" >/dev/null && echo REACH-VM-WHY'
++SAB_REACH_EXPECT="REACH-VM-WHY"
++SAB_EXPECT=DETECTED
++SAB_COUNT=1
++SAB_BEFORE='        const bool fired = !(ans.mask & ENGM_DFA) ||
++                           (row->rec == REC_CAPTURES && ans.value >= CAPV_FIXED);'
++SAB_AFTER='        const bool fired = !(ans.mask & ENGM_DFA);   /* SABOTAGE */'
+diff -ruN a/tests/mech/sabotages/S99902_empty_row_deleted.sh b/tests/mech/sabotages/S99902_empty_row_deleted.sh
+--- a/tests/mech/sabotages/S99902_empty_row_deleted.sh	1969-12-31 19:00:00.000000000 -0500
++++ b/tests/mech/sabotages/S99902_empty_row_deleted.sh	2026-12-30 11:28:06.410334233 -0500
+@@ -0,0 +1,12 @@
++# S99902 -- a pattern whose machines admit no match keeps its VM, because the row that takes it is gone.
++SAB_ID="S99902-empty-row-deleted"
++SAB_FILE="src/opt/select_engine.c"
++SAB_SUITES="dfastamps"
++SAB_DESC='a pattern whose machines admit no match keeps its VM, because the row that takes it is gone'
++SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S99902."
++SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(a)\b(b)" | grep "^#define RX_DFA_SCAN" >/dev/null && echo REACH-NEVER-MATCHES'
++SAB_REACH_EXPECT="REACH-NEVER-MATCHES"
++SAB_EXPECT=DETECTED
++SAB_COUNT=1
++SAB_BEFORE='    { "empty",            FE_BOTH,   fin_empty,'
++SAB_AFTER='    { "empty",            0,         fin_empty,   /* SABOTAGE */'
+diff -ruN a/tests/mech/sabotages/S99903_second_writer_of_the_finisher.sh b/tests/mech/sabotages/S99903_second_writer_of_the_finisher.sh
+--- a/tests/mech/sabotages/S99903_second_writer_of_the_finisher.sh	1969-12-31 19:00:00.000000000 -0500
++++ b/tests/mech/sabotages/S99903_second_writer_of_the_finisher.sh	2026-12-30 11:28:06.410460141 -0500
+@@ -0,0 +1,15 @@
++# S99903 -- the finisher is written past its one writer, through another pointer.
++SAB_ID="S99903-second-writer-of-the-finisher"
++SAB_FILE="src/opt/select_engine.c"
++SAB_SUITES="core"
++SAB_DESC='the finisher is written past its one writer, through another pointer'
++SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S99903."
++SAB_REACH='"$PCREC" -p rx -o - --pattern "a(b)" | grep "^#define RX_VM_SEARCH" >/dev/null && echo REACH-FINISHER'
++SAB_REACH_EXPECT="REACH-FINISHER"
++SAB_EXPECT=DETECTED
++SAB_COUNT=1
++SAB_BEFORE='    fit.engine_sel = esel_of(cx, &fit);
++'
++SAB_AFTER='    fit.engine_sel = esel_of(cx, &fit);
++    { EngineFit *late = &fit; late->chosen = fit.by[0]->finishes; }   /* SABOTAGE */
++'
+diff -ruN a/tests/reject/run_reject_tests.sh b/tests/reject/run_reject_tests.sh
+--- a/tests/reject/run_reject_tests.sh	2026-12-30 10:24:05.000000000 -0500
++++ b/tests/reject/run_reject_tests.sh	2026-12-30 11:29:40.507104775 -0500
+@@ -1076,6 +1076,7 @@
+            esac ;;
+     esac
+ }
++reject_char_step "a prefilter forced on a DFA artifact with a group" 'R:no separate prefilter to force (pass --engine=vm, or drop -fprefilter) (pattern offset 0)' 'xx(a)' --engine=dfa -fprefilter
+ reject_char_step "8 sets (the last admitted)" ACCEPT '(*UCP)\b\p{Greek}\p{Cyrillic}\p{Han}\p{Arabic}\p{Hebrew}\p{Thai}\p{Armenian}\b'
+ reject_char_step "9 sets" 'R:more than 8 non-ASCII character sets on one machine; restrict the word set with (?aW)' '(*UCP)\b\p{Greek}\p{Cyrillic}\p{Han}\p{Arabic}\p{Hebrew}\p{Thai}\p{Armenian}\p{Georgian}\b'
+ reject_char_step "9 sets, --engine=dfa" 'R:more than 8 non-ASCII character sets on one machine; restrict the word set with (?aW)' '(*UCP)\b\p{Greek}\p{Cyrillic}\p{Han}\p{Arabic}\p{Hebrew}\p{Thai}\p{Armenian}\p{Georgian}\b' --engine=dfa

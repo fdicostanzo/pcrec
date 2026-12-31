@@ -1,7 +1,7 @@
 # S5413 ([ENG-TDFA] U4a, lane capu4a, 2026-12-24) -- THE ISLAND ROW KEEPS NO ANSWER.
 #
 # Its slot is then unwritten, which the analysis loop refuses by name after
-# the pass: `island_refuse` and `Ctx.island_route` never read a default, so
+# the pass: `island_refusals[]` and `Ctx.island_route` never read a default, so
 # every compile is an internal error (r359 REC-1).
 SAB_ID='S5413-island-answer-not-kept'
 SAB_FILE='src/opt/select_engine.c'

@@ -1076,6 +1076,8 @@ reject_char_step() {
            esac ;;
     esac
 }
+# No reason for the VM is left where the DFA writes the groups, so no place of one either (`pcrec_select_engine`): offset 0, not the group's 2.
+reject_char_step "a prefilter forced on a DFA artifact with a group" 'R:no separate prefilter to force (pass --engine=vm, or drop -fprefilter) (pattern offset 0)' 'xx(a)' --engine=dfa -fprefilter
 reject_char_step "8 sets (the last admitted)" ACCEPT '(*UCP)\b\p{Greek}\p{Cyrillic}\p{Han}\p{Arabic}\p{Hebrew}\p{Thai}\p{Armenian}\b'
 reject_char_step "9 sets" 'R:more than 8 non-ASCII character sets on one machine; restrict the word set with (?aW)' '(*UCP)\b\p{Greek}\p{Cyrillic}\p{Han}\p{Arabic}\p{Hebrew}\p{Thai}\p{Armenian}\p{Georgian}\b'
 reject_char_step "9 sets, --engine=dfa" 'R:more than 8 non-ASCII character sets on one machine; restrict the word set with (?aW)' '(*UCP)\b\p{Greek}\p{Cyrillic}\p{Han}\p{Arabic}\p{Hebrew}\p{Thai}\p{Armenian}\p{Georgian}\b' --engine=dfa
@@ -1086,6 +1088,10 @@ reject_char_step "the state cap, --engine=auto" 'R:>32000 states; restrict the w
 reject_char_step "--engine=vm" 'R:which --engine=vm excludes: the VM cannot read that word set yet; restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\bx' --engine=vm
 reject_char_step "a start anchor in a later branch, at its own offset" 'R:is not supported yet; restrict the word set with (?aW) (pattern offset 10)' '(*UCP)\bx|^y'
 reject_char_step "the leftmost Unicode word context named" 'R:needs the character-stepped DFA, which reports a group only at a fixed place; pass --no-captures, or restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\b(\w+)x?\B'
+# r439 F1, F2: which row of `island_refusals[]` answers where two could, and which place it gives.
+reject_char_step "a moving group and \\K: the construct is named, at its own place" 'R:needs the character-stepped DFA, and \K at pattern offset 12 needs the VM engine, which cannot read that word set yet; restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\b(a+)\Kb'
+reject_char_step "an '&' and a start anchor beside a Unicode boundary: the '&' refusal is first" "R:'&' beside a word boundary over the Unicode word set is not supported yet; restrict the boundary's word set, as (?aW:\\b) (pattern offset 1)" '^\b(?:a+&aa)' --features all,bool-ops --ucp
+reject_char_step "--engine=vm beside a moving group: the group is named first" 'R:which reports a group only at a fixed place; pass --no-captures, or restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\b(\w+)x?\B' --engine=vm
 
 echo
 echo "== unicode properties, quoting, misc escapes =="

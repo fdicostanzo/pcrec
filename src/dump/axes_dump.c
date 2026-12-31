@@ -966,7 +966,9 @@ static void emit_predicate_axes(StrBuf *sb)
      * ask. The row's listed name is the RX_VM_RESEED value it stamps. */
     emit_cand_axis(sb, "hyb-reseed");
     /* [ENG-TDFA] U4d vm-free-search — §2.63, which engine finishes a VM
-     * artifact's search. Its default is axes.def's `default_state`. */
+     * artifact's search. Its default is axes.def's `default_state`. The first
+     * row's text states row `split` of `finisher_rows[]` in prose
+     * (src/opt/select_engine.c): a change to that row changes it here. */
     {
         PredAxis p = { "vm-free-search", NULL, "RX_VM_SEARCH", "", 0, NULL, 0, NULL, NULL, NULL };
         emit_pred_row(sb, &p, 1, "dfa", "dfa",

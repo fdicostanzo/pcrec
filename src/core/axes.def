@@ -238,7 +238,7 @@ PCREC_AXIS(0, "", PCREC_FORCE_UTF_CHECK, "-futf-check", PCREC_AXIS_DEFAULT_OFF)
 
 /* [ENG-TDFA] U4d the VM-free search (docs/design/dfa_engine/fixcap_design.md
  * section 4.5). DEFAULT ON since U4d-iv (D208 addendum 3). This state is the
- * switch itself: src/opt/select_engine.c's `split_open` reads it. */
+ * switch itself: row `split` of `finisher_rows[]` (src/opt/select_engine.c) reads it. */
 PCREC_AXIS(PCREC_NO_VM_FREE_SEARCH, "-fno-vm-free-search", 0, "", PCREC_AXIS_DEFAULT_ON)
 
 /* [ENG-ABS-CARET] the scan-choice table's row `ordinary` (src/opt/

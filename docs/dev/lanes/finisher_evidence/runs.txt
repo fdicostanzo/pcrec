@@ -1,0 +1,76 @@
+Wed Dec 30 10:10:43 AM EST 2026
+== f0: 
+-- stream: c-default --
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+-- stream: c-vm --
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+-- stream: emit-ir-vm --
+  population=9633 both_ok(reach)=8976 both_refuse=657 movers=0 asymmetric=0
+-- stream: facts --
+  population=9633 both_ok(reach)=8970 both_refuse=663 movers=0 asymmetric=0
+-- stream: emit-ir-auto --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fno-prefilter] --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fprefilter] --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fno-prefilter-collapse] --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+-- stream: composition --
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+-- stream: dumps --
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+elapsed: 61.8s
+emit_sweep: DONE rc=0
+== f1: --extra=--engine=dfa --streams c-default,stderr
+-- stream: c-default --
+  population=9633 both_ok(reach)=6757 both_refuse=2876 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 51.5s
+emit_sweep: DONE rc=0
+== f1: --extra=-fno-vm-free-search --streams c-default,stderr
+-- stream: c-default --
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 32.6s
+emit_sweep: DONE rc=0
+== f1: --extra=-fprefilter-collapse --streams c-default,stderr
+-- stream: c-default --
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 31.2s
+emit_sweep: DONE rc=0
+== f1: --extra=-e utf8 --ucp --streams c-default,stderr
+-- stream: c-default --
+  population=9633 both_ok(reach)=8730 both_refuse=903 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 82.9s
+emit_sweep: DONE rc=0
+== f1: --extra=-e utf8 --ucp --engine=dfa --streams c-default,stderr
+-- stream: c-default --
+  population=9633 both_ok(reach)=6552 both_refuse=3081 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 105.3s
+emit_sweep: DONE rc=0
+== f2: --streams c-default,stderr
+-- stream: c-default --
+  population=9633 both_ok(reach)=8667 both_refuse=966 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 17.7s
+emit_sweep: DONE rc=0
+== f3: --extra=--engine=dfa --streams c-default,stderr
+-- stream: c-default --
+  population=9633 both_ok(reach)=6736 both_refuse=2897 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 50.4s
+emit_sweep: DONE rc=0
+Wed Dec 30 10:17:58 AM EST 2026
