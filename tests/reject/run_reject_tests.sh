@@ -1086,6 +1086,9 @@ reject_char_step "the state cap, --engine=auto" 'R:>32000 states; restrict the w
 reject_char_step "--engine=vm" 'R:which --engine=vm excludes: the VM cannot read that word set yet; restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\bx' --engine=vm
 reject_char_step "a start anchor in a later branch, at its own offset" 'R:is not supported yet; restrict the word set with (?aW) (pattern offset 10)' '(*UCP)\bx|^y'
 reject_char_step "the leftmost Unicode word context named" 'R:needs the character-stepped DFA, which reports a group only at a fixed place; pass --no-captures, or restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\b(\w+)x?\B'
+# r439 F1, F2: which row of `island_refusals[]` answers where two could, and which place it gives.
+reject_char_step "a moving group and \\K: the construct is named, at its own place" 'R:needs the character-stepped DFA, and \K at pattern offset 12 needs the VM engine, which cannot read that word set yet; restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\b(a+)\Kb'
+reject_char_step "--engine=vm beside a moving group: the group is named first" 'R:which reports a group only at a fixed place; pass --no-captures, or restrict the word set with (?aW) (pattern offset 6)' '(*UCP)\b(\w+)x?\B' --engine=vm
 
 echo
 echo "== unicode properties, quoting, misc escapes =="

@@ -4229,17 +4229,13 @@ typedef struct {
      * (exact) language; true = the COUNT-COLLAPSED superset, every `A_REP`
      * with `rmin > 1 || rmax > 1` lowered as `X{min(m,1),}`.
      *
-     * IT IS NOT SET BY `pcrec_select_engine`, and that is the one thing to
-     * know about this field's home. Every other member here is a decision
-     * selection can make from the AST alone; this one is decided by MEASURING
-     * the exact machine (`src/core/compile.c`'s build gate compares `Nfa.n`
-     * — historically against a state budget, now only for the stamp), because
-     * a prediction of
-     * that number would be a second statement of `compile_ast`'s own `A_REP`
-     * lowering and the two can drift (D24). It rides on `EngineFit` rather
-     * than on `Job` so that the emitter reads the prefilter's KIND and its
-     * LANGUAGE off one struct, in one place — `<PREFIX>_VM_PREFILTER` and
-     * `<PREFIX>_VM_PREFILTER_LANG` are two readers of one derivation (D81).
+     * SELECTION DECIDES IT (`pflw`'s row, above) AND THE DRIVER WRITES IT,
+     * with the machines (`src/core/compile.c`'s build gate): it says what was
+     * BUILT, so an attempt whose exact build refuses was never collapsed. It
+     * rides on `EngineFit` rather than on `Job` so that the emitter reads the
+     * prefilter's KIND and its LANGUAGE off one struct, in one place —
+     * `<PREFIX>_VM_PREFILTER` and `<PREFIX>_VM_PREFILTER_LANG` are two readers
+     * of one derivation (D81).
      *
      * ITS CONSUMERS ARE THREE AND THEY MUST AGREE: the stamp, the `--emit-ir`
      * listing's `; prefilter` line, and `Vm.mrl_win` — where it joins
@@ -5686,8 +5682,9 @@ struct Ctx {
      * ONE FIELD RATHER THAN A BOOL PER RUNG, because the two rungs differ only
      * in what failed and what the stamp should say, and a second bool would be
      * a second thing to keep in step with the first. `compile_driver` sets it;
-     * the build gate reads it as "force the collapse"; the `_LANG_WHY`
-     * derivation reads it for the reason. */
+     * `pcrec_prefilter_language` reads it as "force the collapse" and for the
+     * reason `_LANG_WHY` gives; the build gate asks it only whether the exact
+     * NFA is the machine that crossed the NFA cap (K179). */
     unsigned char        collapse_reason;   /* CR_* */
 
     /* [OPT-4] set at the emitted-size cap's own `pcrec_ctx_fail` sites, immediately
@@ -10696,9 +10693,9 @@ bool pcrec_has_lookaround(const Ast *a);              /* src/opt/atomic.c */
  * it is the same question asked for the same consumer: which counted repeats
  * make the prefilter's machine scale with a number the filter does not need.
  *
- * IT IS THE COLLAPSE'S OWN GUARD, SPELLED ONCE. `compile.c`'s build gate reads
- * it to decide whether rebuilding is worth an NFA, and `emit_vm.c` never asks
- * it at all — the artifact reports what was BUILT (`job->fit.prefilter_lang`),
+ * IT IS THE COLLAPSE'S OWN GUARD, SPELLED ONCE. It is read as a bit of the kind
+ * mask, by `pcrec_prefilter_language` (is there anything to collapse) and by the
+ * prefilter's admission, and `emit_vm.c` never asks it at all — the artifact reports what was BUILT (`job->fit.prefilter_lang`),
  * not what could have been, so there is no second derivation to disagree.
  *
  * It is ASKED OF THE POST-DISCHARGE TREE like its two neighbours, and for a

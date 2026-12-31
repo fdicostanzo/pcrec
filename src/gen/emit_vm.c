@@ -12574,9 +12574,9 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
          * comparison, so a reader can see what the collapse avoided, or decide
          * to raise a cap instead, without rebuilding anything.
          *
-         * NO SECOND DERIVATION HERE. Both halves come off `EngineFit`, written
-         * once at `src/core/compile.c`'s gate; this site formats and does not
-         * decide. `prefilter_lang_why >= PFLW_FORCED` iff
+         * NO SECOND DERIVATION HERE. Both halves come off `EngineFit`, the reason
+         * written by selection and the NFA's size by `src/core/compile.c`'s
+         * build gate; this site formats and does not decide. `prefilter_lang_why >= PFLW_FORCED` iff
          * `prefilter_collapsed` on an attempt whose machines were built
          * (internal.h), which is the cross-check
          * tests/codegen/run_prefilter_collapse.sh §2 asserts on the artifact

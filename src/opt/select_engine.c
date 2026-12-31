@@ -1398,9 +1398,9 @@ static void prefilter_decision(Ctx *cx, EngineFit *fit, size_t why_pos)
      * gets it too — the flag pair is `pcrec_options.flags`, not a CLI
      * spelling. Placed beside its twin because it is the identical rule
      * (a request with two contradictory halves is refused, never silently
-     * resolved to one of them), and the collapse decision itself lives at
-     * `src/core/compile.c`'s build gate, where the two bits are read: this
-     * site owes only the diagnostic. */
+     * resolved to one of them), and the collapse decision itself is
+     * `pcrec_prefilter_language`'s, which reads the two bits: this site owes
+     * only the diagnostic. */
     if (pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER_COLLAPSE) &&
         pcrec_opt_has(cx->opt, PCREC_NO_PREFILTER_COLLAPSE))
         pcrec_ctx_fail(cx, why_pos,
@@ -1413,10 +1413,10 @@ static void prefilter_decision(Ctx *cx, EngineFit *fit, size_t why_pos)
                  "prefilter to force (pass --engine=vm, or drop "
                  "-fprefilter)");
     /* [OPT-4.1] THE RESCUE IS GATED ON NON-NULLABILITY, and the gate is
-     * HERE rather than at the build gate that decides the LANGUAGE,
+     * HERE rather than with the LANGUAGE (`pcrec_prefilter_language`),
      * because on a rung the alternative to the collapsed prefilter is not
      * the exact one — the exact machine is what failed. Declining the
-     * collapse at the build gate would send the compile back through the
+     * collapse there would send the compile back through the
      * construction that already overflowed (a third attempt, and the
      * expensive one); declining the PREFILTER here costs nothing and lands
      * exactly on the artifact the ladder produced before [OPT-4] existed.

@@ -2351,6 +2351,10 @@ static unsigned char pflw_value(const PflwRow *r, unsigned char cr)
  * the attempt has a forward scan; the build gate and the emitter read the
  * answer. (K39; docs/design/prefilter_count_independence.md §4, as re-ruled.)
  *
+ * Selection calls UP into the driver's file for this decision, against the layer
+ * order (coding.md 1.9), because a rung's reason is a cell of `fit_rungs[]`,
+ * which only this file has (`pflw_value`).
+ *
  * THE DEFAULT IS THE EXACT LANGUAGE (Frank's ruling B, 2026-08-29). There is no
  * state-count knee: the collapsed prefilter is a LADDER ATTEMPT, taken only when
  * `compile_driver` has watched something fail and set `collapse_reason` (a DFA
