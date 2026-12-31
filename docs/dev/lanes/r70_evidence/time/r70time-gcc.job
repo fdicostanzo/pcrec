@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# r70time-gcc: TIMING, R-70's gcc leg (docs/dev/lanes/r70time_rule.md; it DECIDES). One leg, one compiler, its own dir.
+# The rows of pop.tsv, arms ta (B, the deny) tb (B2, the null) tn (N), 16 code placements, one process at a time on core 6.
+# Run from the lane tree at the FROZEN commit, built (`make`). The same file serves the clang leg through its name.
+#   --dry-run   the queue's declarations (and the checks: rule FROZEN, its sha pinned, population sha pinned)
+#   --ready     the quiet gate
+#   (no arg)    build the leg's programs (census + answers inside), then time them; the reader runs after both legs
+set -u
+H=$(cd "$(dirname "$0")" && pwd); T=$(cd "$H/../../../../.." && pwd)
+LEG=$(basename "$0" .job); LEG=${LEG#r70time-}; CC=$LEG
+O=${PCREC_TMPDIR:-/var/tmp/pcrec-$(id -un)}/scratch/r70time
+RULE=$T/docs/dev/lanes/r70time_rule.md
+RULE_SHA=PINNED-AT-FREEZE        # the kit writes the frozen rule's sha256 here in the freeze commit
+POP_SHA=PINNED-AT-FREEZE         # and pop.tsv's
+s256() { sha256sum "$1" 2>/dev/null | cut -d' ' -f1 || shasum -a 256 "$1" | cut -d' ' -f1; }
+checks() {
+  head -1 "$RULE" | grep -q FROZEN || { echo "r70time: the rule is not FROZEN" >&2; return 1; }
+  [ "$(s256 "$RULE")" = "$RULE_SHA" ] || { echo "r70time: the rule's sha is not the pinned one" >&2; return 1; }
+  [ "$(s256 "$H/pop.tsv")" = "$POP_SHA" ] || { echo "r70time: pop.tsv's sha is not the pinned one" >&2; return 1; }
+  [ -z "${R70T_STUB:-}" ] || { echo "r70time: R70T_STUB is set" >&2; return 1; }
+  [ -x "$T/build/pcrec" ] || { echo "r70time: $T/build/pcrec not built" >&2; return 1; }
+}
+case "${1:-}" in
+  --dry-run)
+    checks || exit 1
+    [ ! -e "$O/$CC/times.tsv" ] || { echo "$O/$CC holds a result already" >&2; exit 1; }
+    echo "would build and time $(($(wc -l < "$H/pop.tsv") - 1)) rows with $CC, 16 layouts, into $O/$CC"
+    echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est 1200"; echo "boxqueue: idle-ok"
+    echo "boxqueue: not-before 2026-12-31T19:00"
+    echo "boxqueue: expect parts=2 lines=^(build $CC COMPLETE programs [0-9]+ not-ok 0|time $CC COMPLETE programs [0-9]+ bad 0 void 0)\$"
+    exit 0 ;;
+  --ready)
+    h=$(date +%-H); [ "$h" -ge 19 ] || [ "$h" -lt 7 ] || { echo "before the slot"; exit 75; }
+    l=$(cut -d. -f1 /proc/loadavg); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
+    "$T/scripts/loadshame" --present >/dev/null 2>&1 || { echo "box not quiet (loadshame --present names a loader)"; exit 75; }; exit 0 ;;
+esac
+checks || exit 1
+python3 -I "$H/r70t.py" build "$O" "$CC" 16 || exit 1
+python3 -I "$H/r70t.py" time "$O" "$CC" 16
