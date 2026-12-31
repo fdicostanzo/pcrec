@@ -25,8 +25,11 @@ with their addenda (scratch `r68a_rulings_carried.md`).
   - the reach probes are positive and check the compiler's rc;
   - the seeds come from crc32;
   - wlo = 0 is checked, not assumed.
-- **U_SHA is 32b8a2264.** The Mac drops were made there: 0 rows dropped. main has the `--drops-x86` command.
-  r68a_drops.tsv (the union) waits for main's x86 file.
+- **The drops:** made at 32b8a2264 on both boxes, 0 rows dropped; the union r68a_drops.tsv is committed.
+- **Final U_SHA = 5be1cc94c**, and the timed tree is 2f993ce25 (U_SHA plus its own U_SHA line).
+- **R-13's chain** reached LAND, FAIL and STOP on the real Mac smoke legs, and it found and fixed a smoke-only census
+  defect.
+- FIX-1's selftest is red on four plants. The leg minutes are x86 48/48/48/49 and Mac 63/65.
 
 ## Task 1: the port and its pin package
 
@@ -186,8 +189,8 @@ and then changed as follows.
   - `r68a_job.sh --selftest-drops` PASS;
   - `r68a_job.sh --selftest-leg` PASS;
   - `r68a_job.sh --selftest-manifest` PASS.
-- **U_SHA = 32b8a22642f9** (38dbf2097 sets it). Its emitted bytes equal 1515d7781's
-  (`git diff --quiet` over the EMIT paths).
+- **The drops' U = 32b8a22642f9** (38dbf2097 set it). Its emitted bytes equal 1515d7781's (`git diff --quiet` over
+  the EMIT paths). The final U_SHA is in Task 5.
 
 ## Task 5: the drops
 
@@ -205,18 +208,88 @@ and then changed as follows.
   - main's c/ digest equals the Mac's (b29624d1...6806, 624 files), so the c/ shas stay shared.
   - **b9559c231** commits tests/memfn/timing/r68a_drops.tsv with the x86 file as evidence. Its emitted bytes equal
     32b8a2264's, where the list was made.
-- **U_SHA = b9559c231**, set by **78941fcc2** (D).
-  - The manager asked for U_SHA's own job to name itself. A commit cannot hold its own hash, so the U check now also
-    takes a tree whose ONLY change from U_SHA is the job's one `U_SHA=` line, and that line must name U_SHA.
-  - So D's tree runs D's own job, and no separate J tree is needed.
-  - Tested on real commits (`r68b_evidence/selfline.log`): C to D reads rc 0. C to 92b8abca6 (other files differ),
-    C to a fake commit, and C to C^ (the list differs) each read rc 1.
-- **The Mac leg dry runs**, run from an archive of D with its own job (rc 0 each; the U check passed through the
-  self-line rule, and the list was read with 0 rows). `r68b_evidence/dry-mac-*.log`:
-  - mac-gcc-O2: T_PROG 0.114 s, WALL **64 min** (127 min if VOID once more);
-  - mac-clang-O2: T_PROG 0.116 s, WALL **65 min** (129 min).
-  - Each is boxqueue est 3800, cap 9400.
-- main has the x86 dry-run commands. Their minutes are measured on Linux.
+- **The c/ digest is closed:** main's Linux digest EQUALS the Mac's, b29624d11e4227eaeb6d542f70e7c93a4daa265e49d758c3e9aaf42631666806
+  over 624 files, so the c/ shas stay in the shared manifest.
+- **U_SHA naming itself.** A commit cannot hold its own hash.
+  - The U check takes a tree at U_SHA, or one whose ONLY change from U_SHA is the job's one `U_SHA=` line, and that
+    line must name U_SHA (`self_line`).
+  - So the timed tree runs its own job, and no separate J tree is needed.
+  - Tested on real commits (`r68b_evidence/selfline.log`).
+- **FIX-1 (r429): `--selftest-selfline`.** It is run by every dry run's checks.
+  - It works on a throwaway repo. It ACCEPTS a tree whose only change is the line naming U. It REFUSES U itself,
+    another file moved, a second job line moved, the line naming another commit, a file added, and a missing commit.
+  - Red on four plants in scratch copies of the job (`r68b_evidence/selfline_plants.log`):
+    - P1, the other-files diff unread: 2 BAD;
+    - P2, the line count unread: 1 BAD;
+    - P3, the name unread: 1 BAD;
+    - P4, accept all: 6 BAD.
+  - The clean job is PASS.
+- **The final pins:**
+  - **U_SHA = 5be1cc94c**. It holds r68a_drops.tsv, FIX-1 and R-13's census fix.
+  - The timed tree is **2f993ce25**, which differs from it only in the U_SHA line.
+  - The earlier pairs b9559c231/78941fcc2 and 2afbce664/8ca779a9f are superseded.
+  - Emitted bytes equal 32b8a2264's, where the list was made, and 1515d7781's.
+- **Dry-run minutes, measured:**
+
+  | leg | box | minutes | measured at |
+  |---|---|---|---|
+  | x86-gcc-O2 | Linux | 48 | 78941fcc2's tools (main) |
+  | x86-clang-O2 | Linux | 48 | 78941fcc2's tools (main) |
+  | x86-gcc-O3 | Linux | 48 | 78941fcc2's tools (main) |
+  | x86-clang-O3 | Linux | 49 | 78941fcc2's tools (main) |
+  | mac-gcc-O2 | Mac | 63 | 2f993ce25 (124 if VOID once more); `dry3-mac-gcc-O2.log` |
+  | mac-clang-O2 | Mac | 65 | 78941fcc2 (129); `dry-mac-clang-O2.log` |
+
+  Every dry run's checks passed, including all the selftests. Since 78941fcc2 the tools moved only in the selftest
+  and the smoke-only census path, and no emitted byte moved. So the minutes hold.
+
+## R-13: the whole chain on real legs
+
+- **The two real Mac smoke legs**, mac-gcc-O2 and mac-clang-O2, ran through the REAL writer from 2f993ce25's tree.
+  - First run: `r13/smoke_listbug.log` exposed a real defect. The smoke builds 2 rows a stratum, so its census read
+    the 84 rows it never built as drops. Those disagree with the committed list (`STOP its census disagrees ... on 84
+    rows`). Before the list existed, the smoke judged alone and never saw this.
+  - **The fix:** under R68A_SMOKE_ROWS only, the census judges the rows the smoke made, the ids in its rows.tsv. A
+    full leg is unchanged. `r68a_census.py --selftest` is PASS.
+  - The re-run (`r13/smoke.log`): both legs `R68A TIMES ... U=8ca779a9f ... manifest-sha256=a5d3e0770ee0...`, the
+    same manifest. mac-gcc-O2 reads `VETO mean freq 1.063 over 1.05` on 3 rounds, and mac-clang-O2 reads `CLEAR`.
+  - **The REAL read of the real legs:** `SMOKE VERDICT a FACT STOP gcc VOID x86-gcc-O2 not run; clang VOID x86-clang-O2
+    not run; UNREAD x86-gcc-O3 not run; UNREAD x86-clang-O3 not run; VETO mac-gcc-O2 mean freq 1.063 over 1.05`.
+- **How the planted nights were made** (`r13/chain.sh`, `chain.log`):
+  - The six leg dirs are the two real Mac dirs, plus four x86-form copies of the real mac-clang-O2 dir. Each copy
+    has its leg name rewritten in its file names, legs.tsv, leg.txt, the census line and the apart file. The emitted
+    code is proven equal across the boxes (the c/ digest above).
+  - The timings are planted by the analyzer's own `fakecells` (W/H: none 0.5, natural 0.9, made 0.95, N 1.0).
+  - Each night is read by the real `--read` (R68A_SMOKE=1).
+- **The verdict lines:**
+  - **LAND:** `SMOKE VERDICT a gcc LAND`, `SMOKE VERDICT a clang LAND`, `SMOKE VERDICT a FACT LAND`.
+  - **FAIL**, with one deciding cell planted `r68a_000:prose:1.30` on x86-clang-O2: `SMOKE VERDICT a gcc LAND`,
+    `SMOKE VERDICT a clang DROP C`, `SMOKE VERDICT a FACT STOP clang DROP C`.
+  - **STOP, the inputs differ.**
+    - The plant: the LAND night, with one line (`/* r68b R-13 plant */`) appended to x86-gcc-O3's c/H/r68a_000.c,
+      and that leg's manifest.txt carrying the file's true new sha256 9fb44c30..., as the writer would.
+    - The result: `VERDICT a FACT STOP the legs differ: the commit and the timed texts (manifest.txt) differ between
+      the leg dirs`.
+    - My first STOP plant used the wrong line pattern and left the manifest unchanged, so that night read LAND. It
+      was redone, and both are in chain.log.
+
+## The night's queue commands (one job a leg; NB = the night's fixed not-before)
+
+- **Linux (main):**
+  - Prune first: `scripts/wtprune --apply --force r68b-J r68b-U` (r68a-U is unused).
+  - Then: `cd /home/pcrec/projects/pcrec && git fetch origin lane/memfn-r68b && git worktree add --detach
+    worktrees/r68b-U 2f993ce257b1ebb735f33e60252cca78e39a8344`.
+  - Then one job per leg, for each of x86-gcc-O2, x86-clang-O2, x86-gcc-O3 and x86-clang-O3:
+    `R68A_UTREE=/home/pcrec/projects/pcrec/worktrees/r68b-U bash
+    /home/pcrec/projects/pcrec/worktrees/r68b-U/tests/memfn/timing/r68a_job.sh --leg LEG --not-before NB`
+- **The Mac:**
+  - Make the tree once: `mkdir -p /var/tmp/pcrec-claude/scratch/r68b/UD3 && git -C /Users/claude/pcrec archive
+    2f993ce25 | tar -x -C /var/tmp/pcrec-claude/scratch/r68b/UD3 && echo 2f993ce257b1ebb735f33e60252cca78e39a8344 >
+    /var/tmp/pcrec-claude/scratch/r68b/UD3/.r68a_sha`. UD3 exists now.
+  - Then one job per leg, for each of mac-gcc-O2 and mac-clang-O2:
+    `R68A_UTREE=/var/tmp/pcrec-claude/scratch/r68b/UD3 bash
+    /var/tmp/pcrec-claude/scratch/r68b/UD3/tests/memfn/timing/r68a_job.sh --leg LEG --not-before NB`
+- **The reader:** `r68a_job.sh --read DIR...` over the six leg dirs.
 
 ## Task 6: the suites that count, tip against BASE
 
@@ -248,22 +321,28 @@ and only there. Each red was compared by its FAIL lines (`scratch/r68b/suites/*.
 - [x] 4. The job is ported without R-67, with R-12 and R-14 in full: manifest/leg.txt, the real-writer selftest, the
   U check, the JOB-3 STOP reason, the JOB-4 stratum marks, COORD-1, the floors note with per-seed figures
   re-measured here, and CODE-3. U_SHA is a commit on this branch.
-- [x] 5. The drops on both boxes, the union (0 rows) committed in b9559c231, and U_SHA moved to it (D 78941fcc2).
+- [x] 5. The drops on both boxes, the union (0 rows), and U_SHA moved to the list's commit. Final: U_SHA 5be1cc94c,
+  timed tree 2f993ce25.
 - [x] 6. The suites that count were run against BASE's set (table above).
-- [ ] R-13's whole chain (the Mac smoke legs, then --read reaching LAND, FAIL and STOP). It is after 01:00 and after
-  the drop list, when the manager asks.
+- [x] R-13's whole chain: two real Mac smoke legs through the real writer, then --read reaching LAND, FAIL (clang
+  DROP C) and STOP (the legs differ), with each plant recorded. It found and fixed the smoke's census-list defect.
+- [x] FIX-1 (r429): `--selftest-selfline`, red on four plants.
 
 ## STATE AT HANDOFF
 
-- The tip of lane/memfn-r68b, pushed (the commit that holds this report). U_SHA is b9559c231, and the timed tree is D 78941fcc2.
+- The tip of lane/memfn-r68b, pushed (the commit that holds this report).
+- **U_SHA is 5be1cc94ce7c461ad68aa3e29404cc3a8957eceb.** The timed tree is
+  **2f993ce257b1ebb735f33e60252cca78e39a8344** (U_SHA plus its own U_SHA line).
+- Since 78941fcc2 only test, data, evidence and report files moved: r68a_job.sh (selftest-selfline and the U_SHA
+  line), r68a_census.py (the smoke-only path) and tests/memfn/timing/CLAUDE.md. Nothing under the emitted-byte paths
+  moved.
 - The last ruling applied is R-0 (r68b_rulings.md), with the carried R-1..R-14 and their addenda.
 - OWED: none. No queue job is owed.
-- The open items wait on main and the manager:
-  - the x86 legs' dry-run minutes (main, on Linux);
-  - R-13's whole-chain run.
-- The night's wtprune lines (R-14 JOB-2), before the first leg:
-  - Linux: `scripts/wtprune --apply --force r68b-J r68b-U` (the drops run's trees), then `git worktree add --detach worktrees/r68b-U 78941fcc2`; the job uses R68A_UTREE, so r68a-U is unused;
-  - the Mac: none (the Mac legs use R68A_UTREE).
-- The BASE build and the plant trees are in the lane's scratch, `/var/tmp/pcrec-claude/scratch/r68b/`. Nothing is
-  borrowed.
-- lanecheck: the manager's r68b_deliver.txt does not parse (`lane:`/`branch:` are not lanecheck fields, rc 65). It was left unedited. The same check with sections Summary / Charter vs committed / STATE AT HANDOFF, nonempty all and owed none passes: `lanecheck: DONE rc=0`.
+- Open, not this lane's: the night itself (the six legs, then the reader).
+- The mech rows S6001-S6005 were not run by the full mech runner. They were run REACH_ONLY (5 of 5 REACHED) and
+  planted by hand. By the house rule, more than 3 rows go to one cloud mechrows run.
+- The night's wtprune lines (R-14 JOB-2) are in the queue commands above.
+- The BASE build, the plant trees and UD3 are in the lane's scratch, `/var/tmp/pcrec-claude/scratch/r68b/`. Nothing
+  is borrowed.
+- lanecheck: r68b_deliver.txt was rewritten in lanecheck's fields, as the manager asked (report, sections, nonempty
+  all, commit yes, owed none).
