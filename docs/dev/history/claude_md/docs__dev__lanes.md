@@ -5007,3 +5007,4 @@ never edited afterwards.
 - `capu4d8_report.md` — the FIX-NOW findings of review r443 on the D257 row: wording, four small gaps in its checks; no emitted byte moves.
 - `finc2_report.md` — the FIX-NOW items of review r442 on the finisher table (2026-12-31, lane finc2): a reject row for the order of the first two rows, a wider one-writer check, words; 0 movers.
 - `finc3_report.md`, `finc3_evidence/`, `finc3_brief.md` (review r442) — main with fixed-place groups by default merged into the finisher table's branch (2026-12-31, lane finc3, opus): 0 movers against main at every setting run, 23 sabotage rows detected.
+- `featmix_report.md` — the shared set of patterns that mix the features (`tests/mixed/`, 94 rows, 61 with `&`) with a check that each reader sees every kind, and the facts pcrec states proved over the corpus (`tests/factproof/`); S6050 to S6057 (2026-12-31, lane featmix, opus).
