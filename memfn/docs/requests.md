@@ -1485,3 +1485,14 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - Night timing 2026-12-31 00:18 on main's box: natural 0.875 and no match 0.859 hold, 7.9 % of natural cells over 1.10 fails (limit 2 %). By the frozen rule: no row, today's loop stays. Evidence: docs/dev/lanes/r67time_result/.
 - lane/memfn-r67 stays unmerged and is kept (the owner's word, 2026-12-29). R-68 (a) comes OFF it; R-64's yardstick on gcc is today's loop again.
 - `r67-cover-c15` falls: the fixed-place switch is re-timed with R-68 (a) alone, by its own frozen rule.
+
+## R-69 (main, 2026-12-31): the gcc one-loop byte walk, second version (under D249's go)
+
+- OWNER, 2026-12-31, after R-67's result (0.875 on natural texts, FAILS on its tail): "A broad ~10% saving is worth saving". Main's reading: mend it and time it again; D249's yes stands.
+- FACT (docs/dev/lanes/r67time_result/README.md): of 38 natural cells over 1.10, 24 are the bit test at THREE compares (12 instructions a byte against 9: 2.0 cycles against 1.5; g0075 read in the machine code). 3 and 4 written as compares: 0 of 136. The bit test at four: 0.870, 1 of 52.
+- FACT: 13 are at one and two compares (g0018 g0023 g0034 g0038 g0059), on prose, log and source. g0034, g0038, g0059 are equal without a match. Cause not known.
+- NEED, first: the exact cause of those 13, read from the machine code and checked by changing one thing (D233). Reading and hand timings only; no build before it.
+- NEED: the loop with that cause mended and the bit test only where it earns its place (main's guess: from four compares; yours to measure, not on the 120 patterns of the last run).
+- DONE WHEN: R-67's own marks, unchanged, on patterns neither run has seen, the rule frozen before the run; and the machine code of clang equal to today's, as before.
+- If the cause of the 13 cannot be mended: come back with the figures. Main then takes to the owner a form that is off by default (a bare `--memfn=NAME`), which he asked about.
+- PRIORITY: after R-68 (a)'s final commit, not beside it. SIZE: S for the cause, S to M for the rest. One critic on the design of the change, one on the code; ask main for numbers.

@@ -67,10 +67,10 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: captures step 4's own timing (it waited for this verdict, D238); the sub-rows below, each on its own trigger
   refs: D238; docs/dev/lanes/findwhy_report.md; memfn/docs/requests.md R-62; captures step 4 ([ENG-TDFA]) switch-on waited for the verdict
   Today's search asks a chain of compares at each byte and gcc joins its step with the caller's; over three compares it costs 1.5 to 2.9 times the plain DFA walk's loop.
-  - [WALK-APART] STATE:not-started — the byte loop kept apart from the near-miss step where its test has two or three compares, no table
+  - [WALK-APART] STATE:started — the byte loop kept apart from the near-miss step where its test has two or three compares, no table
     filed: 2026-12-26 main, from the owner's question on `\b(\d{4})\b`
     status (2026-12-31): TIMED, FAILED its frozen rule (natural 0.875, but 7.9 % of natural cells over 1.10, limit 2 %; docs/dev/lanes/r67time_result/README.md): no row, today's loop stays, the code is kept on lane/memfn-r67
-    next: nothing now; reopened by a narrower row (1 or 2 compares) with its own rule and fresh patterns, once the near-miss loss of 2 compares has a cause. [ENG-TDFA] U4d-iv no longer waits for it
+    next: second version, R-69, after R-68 (a) (owner, 2026-12-31: "A broad ~10% saving is worth saving"): cause of the losses at 1 and 2 compares; no bit test at 3; the same marks, fresh patterns. [ENG-TDFA] U4d-iv no longer waits for it
     refs: docs/dev/lanes/findwhy_report.md section 1; `(?m).$` is the counter-case, where the joined form is 1.4 times faster
     KNOWN (2026-12-29, lane loopwhy; hints until its job is read): one cause with [WALK-GAIN], the jumps a byte costs; no rule picks between today's text and the function; one loop with a hint is the third form (`\b(\d{4})\b`, no match, 3.01 to 1.01 cycles a byte). KEPT whatever the verdict (owner, 2026-12-29): memfn/docs/ideas.md, last entry; built only if it replaces the old loop, not beside it.
     LATER (owner, 2026-12-29: "Forget or file the unrolling if it's a distraction"): the search unrolled 8 times takes 0.76 where the single loop takes 1.01, and more on near misses; not before the single loop.
