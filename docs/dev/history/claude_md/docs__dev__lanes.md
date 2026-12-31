@@ -4996,3 +4996,4 @@ never edited afterwards.
 - `reachlint_report.md` — a sabotage row whose reach probe cannot fail (its miss line holds the expect) is refused: `tests/mech/lib/reach_shape.py`, [REACHSHAPE]; S5667, S5890, S5891, S5950 mended (lane reachlint).
 - `r67time_result/` — R-67, the gcc one-loop byte walk: timed 2026-12-31, FAILS (7.9 % of natural cells over 1.10): verdict, cells, breakdown by compares (main).
 - `laneclose_report.md` — D256: a lane's own cleanup inside `scripts/lanecheck` (`scratchprune --lane`, `keep:` lines) (lane laneclose).
+- `r69why_report.md`, `r69why_evidence/` — R-69 NEED 1: the cause of R-67's 13 natural losers at one and two compares, read from the x86 machine code (N drops O's stop-path bound branch) with its one-change timing (lane r69why).
