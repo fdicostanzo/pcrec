@@ -1,0 +1,52 @@
+[ORACLE-LINK] libpcre2 resolved: 10.46 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== parts
+FAIL: named: no artifact has: view-end
+FAIL: named: the emitted walk of (\w+)=(?:ab|c)+: the walk stops behind the =: only the loop of group 1 is there
+FAIL: named: the emitted walk of (?:(a)bcd|k)*x: three bytes that decide nothing are one step
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+PASS: family: 693 patterns, 1831480 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 693 with the whole text)
+PASS: corpus:1:4: 110 patterns, 115718 matches in five ways of asking, every group right (6 refused; the forced VM judged 1, 1 of them alone, and spent its budget on 0; 110 with the whole text)
+checks passed: 4
+checks failed: 3
+== parts:4
+FAIL: named: no artifact has: view-end
+FAIL: named: the emitted walk of (\w+)=(?:ab|c)+: the walk stops behind the =: only the loop of group 1 is there
+FAIL: named: the emitted walk of (?:(a)bcd|k)*x: three bytes that decide nothing are one step
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+PASS: family: 693 patterns, 1831480 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 693 with the whole text)
+PASS: corpus:1:4: 110 patterns, 115718 matches in five ways of asking, every group right (6 refused; the forced VM judged 1, 1 of them alone, and spent its budget on 0; 110 with the whole text)
+checks passed: 4
+checks failed: 3
+== parts:1
+FAIL: named: no artifact has: view-end
+FAIL: named: the emitted walk of (\w+)=(?:ab|c)+: the walk stops behind the =: only the loop of group 1 is there
+FAIL: named: the emitted walk of (?:(a)bcd|k)*x: three bytes that decide nothing are one step
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+PASS: family: 693 patterns, 1831480 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 693 with the whole text)
+PASS: corpus:1:4: 110 patterns, 115718 matches in five ways of asking, every group right (6 refused; the forced VM judged 1, 1 of them alone, and spent its budget on 0; 110 with the whole text)
+checks passed: 4
+checks failed: 3
+== tailm
+FAIL: named: no artifact has: copy copy-k view-end view-nl early trap
+FAIL: named: the emitted walk of (\w+)=(?:ab|c)+: the walk stops behind the =: only the loop of group 1 is there
+FAIL: named: the emitted walk of (?:(a)bcd|k)*x: three bytes that decide nothing are one step
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+PASS: family: 693 patterns, 1831480 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 693 with the whole text)
+PASS: corpus:1:4: 110 patterns, 115718 matches in five ways of asking, every group right (6 refused; the forced VM judged 1, 1 of them alone, and spent its budget on 0; 110 with the whole text)
+checks passed: 4
+checks failed: 3
+== tail
+FAIL: named: no artifact has: view-end view-nl early trap
+FAIL: named: the emitted walk of (\w+)=(?:ab|c)+: the walk stops behind the =: only the loop of group 1 is there
+FAIL: named: the emitted walk of (?:(a)bcd|k)*x: three bytes that decide nothing are one step
+PASS: named: 71 patterns, 518744 matches in five ways of asking, every group right (0 refused; the forced VM judged 71, 0 of them alone, and spent its budget on 0; 71 with the whole text)
+PASS: big: 28 patterns, 27253 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 28 with the whole text)
+PASS: family: 693 patterns, 1831480 matches in five ways of asking, every group right (0 refused; the forced VM judged 0, 0 of them alone, and spent its budget on 0; 693 with the whole text)
+PASS: corpus:1:4: 110 patterns, 115718 matches in five ways of asking, every group right (6 refused; the forced VM judged 1, 1 of them alone, and spent its budget on 0; 110 with the whole text)
+checks passed: 4
+checks failed: 3
+rc 0

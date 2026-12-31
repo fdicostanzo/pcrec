@@ -1,5 +1,5 @@
 # DFAs written as code, and who finishes a match
-verified: dd65d07bafd28b9fef5e456723f45c4ee6a5ecdc 2026-12-31
+verified: 9059081d43e17ec80de30ec1809dbbce717e8af2 2026-12-31
 
 **The shape.** Code or table is a way of WRITING a DFA, not a third engine (D248). Accepted note:
 docs/design/state_code_arch.md (r419): one writer for states as code (today two: the group step `__groups`
@@ -23,8 +23,8 @@ measurement, no build):
 - NO compile-time limit is needed: states and emitted bytes already bound it. Proposed, not ruled: one group-step
   state limit with an option; the 4,096-state limit on one path has no option today.
 
-**Moving groups** (captures_tdfa.md): T3 (the default) is NO go; the entry switch is for T3 if it comes
-(docs/design/plan_row_bodies/ENG-TDFA.md).
+**Moving groups** (captures_tdfa.md): T3 (the default) is NO go. The walk stays ONE function: the entry switch is withdrawn, and
+cutting it into functions saves nothing or is unsafe (docs/dev/lanes/growth_report.md; docs/design/plan_row_bodies/ENG-TDFA.md).
 
 **Table or jumps** ([JUMP-TABLE], D243, after the writer): small DFAs are not turned into jump code (D225); D13
 stands. What decides is how well the next state can be guessed. Portable other-language form is `switch` on a state

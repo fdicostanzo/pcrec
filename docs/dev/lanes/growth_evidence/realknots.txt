@@ -1,0 +1,21 @@
+5773 patterns with a group, 449 get a walk; 0 timed out
+states middle 4, 90 % 21, 99 % 492, most 1024; 2 or more: 401, 32 or more: 32, 64 or more: 14, 128 or more: 10, 256 or more: 6, 512 or more: 4, 1024 or more: 2
+largest knot middle 1, 90 % 1, 99 % 91, most 1024; 2 or more: 39, 32 or more: 6, 64 or more: 6, 128 or more: 3, 256 or more: 2, 512 or more: 2, 1024 or more: 2
+registers middle 1, 90 % 4, 99 % 12, most 49; 2 or more: 204, 32 or more: 2, 64 or more: 0, 128 or more: 0, 256 or more: 0, 512 or more: 0, 1024 or more: 0
+parts of 64 middle 1, 90 % 1, 99 % 4, most 16; 2 or more: 19, 32 or more: 0, 64 or more: 0, 128 or more: 0, 256 or more: 0, 512 or more: 0, 1024 or more: 0
+states	jumps	registers	writes	C bytes	largest knot	knots	parts	where	pattern
+1024	2047	2	2052	214266	1024	1	1	tests:tests/shown/group_shapes.rxt	(a|b)*a(?:a|b){9}
+1024	2047	2	2052	214266	1024	1	1	tests:tests/shown/group_shapes.rxt	(a|b)*a(?:a|b){9}
+1002	2501	4	4006	270512	1	1002	16	tests:tests/counterk/counterk.rxt	((a)|ab){0,500}c
+1001	1001	0	0	84846	1	1001	16	tests:tests/base/d27_nesting.rxt	(a{1,20}){1,50}
+492	492	0	0	41267	1	492	8	tests:tests/base/d27_nested_min_boundary.rxt	(a{10,20}){10,50}
+392	1308	49	7588	265613	108	285	7	bench:capability/patterns.rxt	((19\d\d01[0-3]\d[0-5]\d[0-5]\d[0-5]\d|20\d\d01[0-3]\d[0-5]\d[0-5]\d[0-5]\d|19\d\d02[0-3]\d[0-5]\d[0-5]\d[0-5]
+202	501	4	806	54108	1	202	4	tests:tests/counterk/counterk.rxt	((a)|ab){0,100}c
+169	405	1	70	26739	91	79	4	tests:tests/shown/unicode_props.rxt	(\p{Lowercase}+)\p{Uppercase}
+169	405	1	70	26784	91	79	4	tests:tests/uprops/d27/context.rxt	(\p{Lowercase}+)(\p{Uppercase})
+163	581	22	439	53596	153	11	2	tests:tests/captures/moving.rxt	(?m)^(\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) \[(\w+)\] (\d+)#(\d+): (?:\*(\d+) )?(.*?)(?:, client: ([^,\n]+))?(?:, se
+80	153	3	82	13602	4	77	2	bench:capability/patterns.rxt	(?:username|USERNAME|user|USER)[ \t]*=[ \t]*["']([a-zA-Z0-9.@_\-+]{3,30})["']\s*[,;]?\s*(?:\s*(?:\#|//)[^\n\r]
+73	131	2	74	11133	1	73	2	tests:tests/counterk/counterk.rxt	(x(?:ab){2,4}){0,12}c
+72	152	10	181	11806	10	56	2	tests:tests/shown/group_shapes.rxt	^(.+)\W(.+)..$
+66	194	4	262	18350	1	66	2	tests:tests/captures/classes_trie_bounded.rxt	((a)|b){0,64}c
+55	225	49	1279	39100	11	15	1	tests:tests/captures/moving.rxt	(?m)^(.*) - (.*) \[(.*)\] "(.*) (.*) (.*)" (\d+) (\d+) "(.*)" "(.*)"$
