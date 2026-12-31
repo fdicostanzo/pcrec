@@ -172,3 +172,6 @@ Mac suite lock taken 03:20, released 03:25 (sweep, plants, detector, d27 runs in
 `x86/tree` (41d5fff76) and `x86b/tree` (92b8abca6).
 
 ### RULING (kit manager): all eight checks PASS. FIX-1 (a selftest for the U-exemption self_line) is FIX-NOW and goes to r68b.
+
+### Addendum 3, later: FIX-3 (CONFIRMED)
+self_line matched the + line only as `^+U_SHA=<sha> `, so a line carrying `; EMIT=""` or `$(...)` after the sha was accepted and run. EMIT="" would empty the drop list's emitted-bytes check. It is not reached tonight. RULING: FIX-NOW, folded into FIX-1. Match the whole line, `^\+U_SHA=<sha>( +#.*)?$` (and the - line), with the injection cases in the selftest.
