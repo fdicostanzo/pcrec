@@ -4,6 +4,9 @@
 # shapes are refused by the all-rows check AND by the runner, the near misses
 # are accepted; one of each is also put to the runner with VALIDATE_ONLY=1
 # (nothing is built, no box lock). make test-codegen runs it ([REACHSHAPE]).
+# Also the second rule, lib/reach_fake.sh: a probe is put to the two fake
+# compilers over a stand-in tree (a two-line build/pcrec), and a digits-only
+# expect is a whole line.
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -59,5 +62,35 @@ else echo "FAIL the runner did not refuse Sb1 (rc=$run_rc)"; tail -5 "$T/out"; b
 runner Sg1
 if grep -q 'FIELDS OK' "$T/out" && ! grep -q 'cannot fail' "$T/out"; then echo "ok   the runner accepts Sg1"
 else echo "FAIL the runner did not accept Sg1 (rc=$run_rc)"; tail -5 "$T/out"; bad=1; fi
+# ---- the fake compilers and the expect match (lib/reach_fake.sh) ----
+. "$HERE/../lib/timeout_bin.sh" > /dev/null
+. "$HERE/lib/reach_fake.sh"
+CC="${CC:-gcc}"
+mkdir -p "$T/src/build" "$T/src/docs"
+printf '#!/bin/sh\necho compiled 10\n' > "$T/src/build/pcrec"; chmod +x "$T/src/build/pcrec"
+reach_fake_tree "$T/src" "$T/fake/true" 0 && reach_fake_tree "$T/src" "$T/fake/false" 1 ||
+    { echo "FAIL the fake trees were not built"; bad=1; }
+faked() { # name want-verdict probe expect
+    mkdir -p "$T/$1"
+    reach_fake_check "$T/fake" "$T/$1" 30 "$3" "$4"
+    if [ "$fake_verdict" = "$2" ]; then echo "ok   $1: $2"
+    else echo "FAIL $1: want $2, got $fake_verdict (true=$fake_true false=$fake_false)"; bad=1; fi
+}
+faked Fboth vacuous '"$PCREC" -o x; echo MARK' 'MARK'
+faked Fone one '"$PCREC" && echo MARK' 'MARK'
+faked Fhonest honest '"$PCREC" | grep -q compiled && echo MARK' 'MARK'
+faked Ftree vacuous '"$TREE/build/pcrec"; echo MARK' 'MARK'
+faked Fnone unreached 'echo MARK' 'MARK'
+digits() { # output expect want-missing
+    printf '%b' "$1" > "$T/log"; reach_expect_check "$T/log" "$2"
+    if [ "$reach_missing" = "$3" ]; then echo "ok   expect '$2' against '$1': $3 missing"
+    else echo "FAIL expect '$2' against '$1': $reach_missing missing, want $3"; bad=1; fi
+}
+digits '10\n' 1 1
+digits 'rows 1\n' 1 1
+digits '10\n1\n' 1 0
+digits '      1\n' 1 0
+digits '10\n' 'x1' 1
+digits 'ax1b\n' 'x1' 0
 [ "$bad" = 0 ] && echo "reach_shape_selftest: DONE rc=0" || echo "reach_shape_selftest: DONE rc=1"
 exit "$bad"

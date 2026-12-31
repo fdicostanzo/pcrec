@@ -13,8 +13,16 @@
 # reach_fake_tree CLEAN_TREE DST EXIT_STATUS -- built once, then reused
 reach_fake_tree() {
     [ -f "$2/.fake-ready" ] && return 0
-    mkdir -p "$2" && cp -R -p "$1/." "$2/" || return 1
+    mkdir -p "$2" || return 1
     local f n=0
+    # docs/ and studies/ are most of the bytes and no program writes into them
+    for f in "$1"/* "$1"/.[!.]*; do
+        [ -e "$f" ] || continue
+        case "${f##*/}" in
+            docs|studies) ln -s "$f" "$2/${f##*/}" ;;
+            *) cp -R -p "$f" "$2/" ;;
+        esac || return 1
+    done
     for f in "$2"/build/pcrec*; do
         [ -f "$f" ] && [ -x "$f" ] || continue
         printf '#!/bin/sh\n: >> "${REACH_MARK:-/dev/null}"\nexit %d\n' "$3" > "$f" || return 1

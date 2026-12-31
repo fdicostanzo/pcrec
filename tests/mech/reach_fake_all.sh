@@ -4,8 +4,10 @@
 # the matrix. Builds committed HEAD. PROCS rows at once (default and cap 8).
 # MECH_SAB_DIR: another definitions directory. OUT: where to work (kept);
 # default a new directory under the temp root. CLEAN=DIR: an already built tree.
-# Output: OUT/table.tsv (id, real, true, false, fake verdict), a summary, and
-# `reach-fake-all: DONE rc=N` (rc 1: a probe fails, or passes under both).
+# Output: OUT/table.tsv (id, real, true, false, fake verdict, seconds real,
+# seconds both fakes), a summary, and `reach-fake-all: DONE rc=N` (rc 1: a
+# probe passes under both, or fails on the clean tree in a row that neither
+# declares UNREACHED nor is bound to another CPU family).
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -14,16 +16,20 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 . "$HERE/lib/reach_fake.sh"
 CC="${CC:-gcc}"
 
-if [ "${1:-}" = "--one" ]; then   # one row: ID<tab>real<tab>true<tab>false<tab>verdict
+if [ "${1:-}" = "--one" ]; then   # one row of the table
     f="$2"; d="$OUT/rows/$(basename "$f" .sh)"; mkdir -p "$d"
-    SAB_REACH=""; SAB_REACH_EXPECT=""; SAB_REACH_TIMEOUT=""
+    SAB_REACH=""; SAB_REACH_EXPECT=""; SAB_REACH_TIMEOUT=""; SAB_EXPECT=""; SAB_REACH_FAMILY=""
     . "$f" > /dev/null 2>&1
-    rc=0
+    rc=0; t0=$SECONDS
     reach_probe_run "$CLEAN" "$d/real" "$d/real.log" "${SAB_REACH_TIMEOUT:-120}" "$SAB_REACH" || rc=$?
     reach_expect_check "$d/real.log" "$SAB_REACH_EXPECT"
     real=pass; [ "$rc" = 124 ] && real=timeout; [ "$reach_missing" = 0 ] || real=FAIL
+    [ "$real" != pass ] && [ "$SAB_EXPECT" = UNREACHED ] && real=declared-unreached
+    [ "$real" != pass ] && [ -n "$SAB_REACH_FAMILY" ] && real="FAIL-family-$SAB_REACH_FAMILY"
+    t1=$SECONDS
     reach_fake_check "$OUT/fake" "$d" "${SAB_REACH_TIMEOUT:-120}" "$SAB_REACH" "$SAB_REACH_EXPECT"
-    printf '%s\t%s\t%s\t%s\t%s\n' "$(basename "$f" .sh)" "$real" "$fake_true" "$fake_false" "$fake_verdict" > "$d/result"
+    printf '%s\t%s\t%s\t%s\t%s\t%d\t%d\n' "$(basename "$f" .sh)" "$real" "$fake_true" "$fake_false" "$fake_verdict" \
+        "$((t1 - t0))" "$((SECONDS - t1))" > "$d/result"
     exit 0
 fi
 
@@ -64,8 +70,10 @@ list "passing under both fakes" '$5 == "vacuous"'
 list "passing under one" '$5 == "one"'
 list "not reached by a fake" '$5 == "unreached"'
 list "timed out (any run)" '$2 == "timeout" || $3 == "timeout" || $4 == "timeout"'
-list "failing on the clean tree" '$2 == "FAIL" || $2 == "LOST"'
-echo "reach-fake-all: ${#files[@]} probes; vacuous=$(count '$5 == "vacuous"') one=$(count '$5 == "one"') not-reached=$(count '$5 == "unreached"') honest=$(count '$5 == "honest"') real-fail=$(count '$2 != "pass"') in $OUT"
-rc=0; [ "$(count '$5 == "vacuous" || $2 != "pass"')" = 0 ] || rc=1
+list "failing on the clean tree" '$2 ~ /^(FAIL|timeout)$/ || $2 == "LOST"'
+list "failing, but declared UNREACHED or another family's" '$2 == "declared-unreached" || $2 ~ /^FAIL-family/'
+awk -F'\t' '{ r += $6; k += $7 } END { print "probe seconds, summed: real " r ", both fakes " k }' "$OUT/table.tsv"
+echo "reach-fake-all: ${#files[@]} probes; vacuous=$(count '$5 == "vacuous"') one=$(count '$5 == "one"') not-reached=$(count '$5 == "unreached"') honest=$(count '$5 == "honest"') real-fail=$(count '$2 ~ /^(FAIL|timeout)$/ || $2 == "LOST"') in $OUT"
+rc=0; [ "$(count '$5 == "vacuous" || $2 ~ /^(FAIL|timeout)$/ || $2 == "LOST"')" = 0 ] || rc=1
 echo "reach-fake-all: DONE rc=$rc"
 exit "$rc"
