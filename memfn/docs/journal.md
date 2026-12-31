@@ -5556,3 +5556,10 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - ~22:35 r429 (R-68 (a) code+job) draft filed with RULINGS: no byte or match moves (deny == BASE 26,044/26,044; movers are the 7 k=2 patterns). JOB-1 (the reader could never LAND) is R-12; main added R-13 (the whole chain on real legs). JOB-2..4, COORD-1 (S6002 REACH was vacuous under fake compilers) and CODE-1..3 are R-14. Final U_SHA due to main by 20:00 12-31.
 - 2026-12-31 ~00:45 R-67 night timing FAILS (main's relay; 7.9 % of natural cells over 1.10, limit 2 %). The branch is kept unmerged, with [responses] done posted. R-68 (a) must come off R-67: r68a is stopped (it was silent since 21:50, and its history carries R-67 U1). Fresh opus lane r68b re-builds on origin/main 71612097e, carrying R-1..R-14; the mover count goes to main before the night; final by 17:00 (main's deadline 20:00).
 - 2026-12-31 ~04:00 R-68 (a) x86 dry runs (main, at 78941fcc2, load ~4): gcc-O2 48 min, clang-O2 48, gcc-O3 48, clang-O3 49 (94-96 if VOID once); 3 h 15 in total from 01:00, 6 h 25 with each VOID once.
+- 2026-12-31 ~03:40 r429 CLOSED: the fix read at r68b passes all 8 checks; FIX-1 (self_line selftest) and FIX-3 (whole-line match) go to r68b. Its scratch (7.5 GB, crit-memfn-hopfloor-code) is owed to scratchprune after delivery.
+- 2026-12-31 ~04:10 R-68 (a) FINAL sent to main (16 h before its 20:00 deadline).
+  - lane/memfn-r68b tip 1f7b52a25; U_SHA 86e0f37e2; timed tree c0193a49f; same emitted bytes as the census commit.
+  - FIX-1 and FIX-3 are in. R-13's chain reached LAND, FAIL and STOP.
+  - Leg minutes: x86 48/48/48/49, Mac 64/65.
+  - The Mac legs run on the Mac from 2027-01-01T01:00.
+  - Owed before the night: cloud test at 1f7b52a25; recidentity and mechrows S6001-5 at 92b8abca6.
