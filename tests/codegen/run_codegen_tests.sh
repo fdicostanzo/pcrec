@@ -3683,6 +3683,7 @@ k37_allow_re=(
     '^tests/compound/run_compound_unit[.]sh:[0-9]+:CC="[$]CC" python3 .*check_(entries|entry_ranks)[.]py'
     '^tests/(compound/run_compound_unit|axes/run_axes)[.]sh:[0-9]+:[[:space:]]*(if[[:space:]]+)?(CC="[$]CC"[[:space:]]+)?python3 "[$](SCRIPT_DIR|ROOT_DIR/tests/compound)/check_(admitted|linear|split_diff|lever|cut_parts)[.]py" "[$]PCREC"'
     '^tests/codegen/run_facts_checks[.]sh:[0-9]+:[[:space:]]*b="[$]PCREC"$'
+    '^tests/mech/reach_(shape|only)_selftest[.]sh:[0-9]+:(row|faked)[[:space:]]'
 )
 k37_allow_reason=(
     "a MESSAGE naming the PCREC variable in prose (a missing-binary echo/bad/die diagnostic), never a command word"
@@ -3698,6 +3699,7 @@ k37_allow_reason=(
     "run_compound_unit.sh's B0 python3 line ([COMPOUND] B0): the PCREC variable is argv[2] to tests/compound/check_entries.py, whose every compile of an emitted entry carries timeout=GEN_TIMEOUT (tests/lib/gen_timeout.sh's own number) and whose compound_drive call carries timeout=3600 python-side -- the same recorded python-side-bound shape as the longprefix line above; the [COMPOUND] E0 line beside it (check_entry_ranks.py, [e0sw] merge) is the same shape: its PCREC argument is documentation only and its one subprocess.run (the drive's ranks mode) carries timeout=3600"
     "the [COMPOUND] B4 python3 lines (run_compound_unit.sh's G2/G3/admitted checks, run_axes.sh's lever-property check): the PCREC variable is argv[1] to tests/compound/check_{admitted,linear,split_diff,lever,cut_parts}.py, whose every subprocess.run() carries a timeout= python-side -- the same recorded python-side-bound shape as the B0 line above"
     "run_facts_checks.sh's restore-lever rows pick the binary under test by ASSIGNING the compiler variable to a local, then the harness binary for an h row; every compile through it is rget's own bounded call, so the assignment invokes nothing"
+    "the reach selftests' PROBE STRINGS (row/faked arguments): like a sabotage row's SAB_REACH they are run only by lib/reach_fake.sh's reach_probe_run, which bounds each with TIMEOUT_BIN"
 )
 while IFS= read -r k37_hit; do
     [ -n "$k37_hit" ] || continue

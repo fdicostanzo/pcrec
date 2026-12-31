@@ -5,7 +5,7 @@ SAB_FILE='memfn/src/window_span.c'
 SAB_SUITES='simdfloor'
 SAB_DESC='V'\''s rows come ahead of T-lever and T-force in the span form table, so the lever and the force render the vector span'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3532. docs/dev/lanes/bsu4p_report.md carries the lane run.'
-SAB_REACH='for f in --memfn=span-loop --harness=span-head=8; do if "$TREE/build/pcrec-harness" --features all -fmemfn-simd=x86-64-v3 -p rxa -o - $f --pattern "[0-9a-f]{17}" | grep -q "_vs0("; then echo "OVERRIDE-LOSES $f"; else echo "OVERRIDE-WINS $f"; fi; done'
+SAB_REACH='for f in --memfn=span-loop --harness=span-head=8; do c=$("$TREE/build/pcrec-harness" --features all -fmemfn-simd=x86-64-v3 -p rxa -o - $f --pattern "[0-9a-f]{17}"); case "$c" in *"_vs0("*) echo "OVERRIDE-LOSES $f" ;; *rxa_search*) echo "OVERRIDE-WINS $f" ;; *) echo "miss: no artifact $f" ;; esac; done'
 SAB_REACH_EXPECT='OVERRIDE-WINS --memfn=span-loop
 OVERRIDE-WINS --harness=span-head=8'
 SAB_EXPECT=DETECTED
