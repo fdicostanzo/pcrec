@@ -216,7 +216,7 @@ by clause, which the job never edits.
     pattern's sha256, its reason and the legs that dropped it. The header names its U commit.
   - How it is made, in three steps:
     - `--drops-x86 OUT.tsv`: main, on Linux. The four x86 censuses, compile only, plus the bench drops, with 2 processes.
-    - `--drops-mac OUT.tsv`: the kit, on the Mac. Run for real: 1.1 min; 0 rows dropped (both Mac legs M 48, N 24, 12 per
+    - `--drops-mac OUT.tsv`: the kit, on the Mac. Run for real at U_SHA 6ee6d43ed (the union needs both box files at ONE U): 0.6 min; 0 rows dropped (both Mac legs M 48, N 24, 12 per
       stratum; no pcrec-bench on the Mac) (`r68a_evidence/mac_drops.tsv`, `drops_mac.log`).
     - `--drops-union X86 MAC OUT`: the kit. It writes the list, or STOPS (exit 5) when the union takes more than a tenth of
       a stratum's rows that differ on some leg, or leaves a text under 4 judged rows.

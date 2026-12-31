@@ -1,4 +1,4 @@
-# r68a box drops (R-9): box=mac U=e0a097cfbb15798a79a68e00dbf8c2b6040811e7 pcrec-bench=none legs=mac-gcc-O2,mac-clang-O2 (no pcrec-bench on this box)
+# r68a box drops (R-9): box=mac U=6ee6d43ed1aa472439b8298273ec1de9f683ea0b pcrec-bench=none legs=mac-gcc-O2,mac-clang-O2 (no pcrec-bench on this box)
 id	group	stratum	rank	pattern_sha256	source	census	reason	texts
 r68a_000	M	W/tab	1	00f9031a852a14700b3cb541eaf0f227faebe5f0700e59283fb52ba733188bd5	mac-gcc-O2	kept	-	dense freq log none prose records short source
 r68a_001	M	R/tab	2	00cad804df9189268bb10c3e27986c50a2c45c54b81bb7237d0aa6d17fabe11d	mac-gcc-O2	kept	-	dense freq late log near none prose records short source
