@@ -36,6 +36,12 @@ def causes(t, nohop):
     o = {}
     a, n = re.subn(r'(\bRX_MF\d+_WV\(\w+, \w+, (\w+)\)) if ', r'\1 __asm__("" : "+r"(\2)); if ', t)
     if n: o['ASM'] = a
+    q = re.search(r'(#define RX_MF\d+_WV\((\w+), \w+, (\w+)\) while \(\3( \+ \d+)? < \w+ && !\()(.*?)(\)\) \3\+\+; )', t)
+    if n and q:
+        sub = '%s[%s%s]' % (q[2], q[3], q[4] or ''); e = q[5].replace(sub, 'x').replace('&&', ' and ').replace('||', ' or '); assert re.fullmatch(r'[x0-9()<>=! andor]*', e), e
+        v = eval('lambda x:' + e); tb = 'static const unsigned char cv_st[256] = { %s };\n' % ', '.join(str(int(bool(v(x)))) for x in range(256))
+        o['TAB'] = t[:q.start()] + tb + q[1] + 'cv_st[%s]' % sub + q[6] + t[q.end():]
+        o['TA'] = re.sub(r'(\bRX_MF\d+_WV\(\w+, \w+, (\w+)\)) if ', r'\1 __asm__("" : "+r"(\2)); if ', o['TAB'])
     m = re.search(r'mf\d+_sh\[256\] = \{ ([0-9, ]+) \}', t)
     if m:
         K = max(map(int, m[1].split(','))); o['HBR'], n = re.subn(r'\{ (\w+_c) \+= (\w+_sh\[\w+\]); continue; \}', r'{ size_t cz = \2; if (cz == %d) { __asm__ volatile("" : "+r"(\1)); \1 += %d; } else \1 += cz; continue; }' % (K, K), t); assert n == 1, n

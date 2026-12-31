@@ -11,7 +11,7 @@ case "${1:-}" in
     python3 -I $E/ana.py --selftest | grep -q '^SELFTEST OK' || { echo "ana.py: the selftest is red" >&2; exit 1; }
     ng=$(echo "$g" | sed 's/.*a round \([0-9]*\).*/\1/'); nc=$(echo "$c" | sed 's/.*a round \([0-9]*\).*/\1/'); n=$((ng * KG + nc * KC))
     echo "would run ptime.py gcc $KG rounds of $ng programs, clang $KC rounds of $nc, then answers.py and ana.py"
-    echo "boxqueue: cap 1790"; echo "boxqueue: patience none"; echo "boxqueue: est 1200"; echo "boxqueue: idle-ok"; echo "boxqueue: not-before 2026-12-31T07:50"
+    echo "boxqueue: cap 1790"; echo "boxqueue: patience none"; echo "boxqueue: est 900"; echo "boxqueue: idle-ok"; echo "boxqueue: not-before 2026-12-31T07:50"
     echo "boxqueue: expect programs=$n last=^ALLPROGRAMS "; echo "boxqueue: witness programs=ALLPROGRAMS $n bad 0"
     echo "boxqueue: expect ana=2 lines=^ANA (COMPLETE|VOID)"; exit 0 ;;
   --ready)

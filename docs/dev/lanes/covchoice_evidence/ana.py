@@ -75,18 +75,21 @@ def search(R, F, C):
     return sep
 def cures(R, F, C, bar):
     print('\ncures: of the units with the arm, how many are losers against UNA today and with the cure')
-    for a in ('C67', 'C68', 'ASM', 'NOH', 'HBR'):
+    for a in ('C67', 'C68', 'ASM', 'TAB', 'TA', 'NOH', 'HBR'):
         I = [i for i in R if R[i]['group'] == 'pop' and (i, 'prose', a) in F]
         if not I: continue
         G = {(i, t, x): (F[i, t, a] if x == 'COV' else F[i, t, x]) for i in I for t in NAT for x in ('COV', 'UNA')}
         lost = lambda i: (lambda L, W: L >= 2 and L > W)(sum(G[i, t, 'COV'] - G[i, t, 'UNA'] > bar[t] and G[i, t, 'COV'] / G[i, t, 'UNA'] > 1.05 for t in NAT), sum(G[i, t, 'UNA'] - G[i, t, 'COV'] > bar[t] and G[i, t, 'UNA'] / G[i, t, 'COV'] > 1.05 for t in NAT))
         for f in FORMS:
             J = [i for i in I if R[i]['form'] == f]
+            worse = lambda b: sum(sum(F[i, t, a] - F[i, t, b] > bar[t] and F[i, t, a] / F[i, t, b] > 1.05 for t in NAT) >= 2 for i in J)
+            made = lambda b: ' '.join('%s %d of %d' % (t, sum((i, t, a) in F and F[i, t, a] / F[i, t, b] > 1.1 for i in J), sum((i, t, a) in F for i in J)) for t in ('none', 'dense', 'near'))
+            if J: print('    slower on two natural texts: than COV %d, than UNA %d; over 1.10 on made texts: than COV %s; than UNA %s' % (worse('COV'), worse('UNA'), made('COV'), made('UNA')))
             if J: print('  %s %-11s units %3d losers today %3d, with it %3d; mean cycles a byte COV %.2f %s %.2f UNA %.2f' % (a, f, len(J), sum(C[i] == 'LOSER' for i in J), sum(map(lost, J)), st.mean(F[i, t, 'COV'] for i in J for t in NAT), a, st.mean(F[i, t, a] for i in J for t in NAT), st.mean(F[i, t, 'UNA'] for i in J for t in NAT)))
 def show(R, F, ids, title):
     print('\n' + title)
     for i in ids:
-        A = [a for a in ('COV', 'UNA', 'C67', 'C68', 'ASM', 'NOH', 'HBR', 'OFF') if (i, 'prose', a) in F]
+        A = [a for a in ('COV', 'UNA', 'C67', 'C68', 'ASM', 'TAB', 'TA', 'NOH', 'HBR', 'OFF') if (i, 'prose', a) in F]
         print('  %-11s %-34s %-10s %s' % (i, R[i]['pattern_esc'][:34], R[i]['form'], ' | '.join('%s %s' % (a, ' '.join('%.2f' % F[i, t, a] for t in NAT + ('none', 'dense') if (i, t, a) in F)) for a in A)))
 def selftest():
     R = {('%x' % (4096 + n)): dict(group='pop', form='hop' if n % 4 < 2 else 'walk', weight='1', k='2', m_stop='.5', fail='.3', ctx='0', same='1', pattern_esc='x', arms='') for n in range(80)}; P = {}

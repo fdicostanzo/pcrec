@@ -1,0 +1,75 @@
+# gcc 15.2 -O2
+walk       jumps a byte without a match 1.0  units 111
+     COV  n 111  no match: jumps 1.00 instructions  8.17 | ordinary text: jumps 2.09 instructions 18.07
+     UNA  n 111  no match: jumps 1.02 instructions  6.32 | ordinary text: jumps 3.61 instructions 28.58
+     C67  n 107  no match: jumps 1.00 instructions  8.47 | ordinary text: jumps 1.99 instructions 19.75
+     ASM  n 111  no match: jumps 1.02 instructions  8.05 | ordinary text: jumps 2.11 instructions 18.31
+     TAB  n 111  no match: jumps 1.01 instructions  6.21 | ordinary text: jumps 1.92 instructions 16.51
+     TA   n 111  no match: jumps 1.00 instructions  6.01 | ordinary text: jumps 1.91 instructions 16.69
+walk       jumps a byte without a match 1.5  units   2
+     COV  n   2  no match: jumps 1.74 instructions 11.53 | ordinary text: jumps 2.41 instructions 16.71
+     UNA  n   2  no match: jumps 1.00 instructions  6.02 | ordinary text: jumps 2.30 instructions 17.41
+     ASM  n   2  no match: jumps 1.74 instructions 11.53 | ordinary text: jumps 2.41 instructions 16.85
+     TAB  n   2  no match: jumps 1.00 instructions  6.01 | ordinary text: jumps 1.51 instructions 11.42
+     TA   n   2  no match: jumps 1.00 instructions  6.01 | ordinary text: jumps 1.51 instructions 11.56
+walk       jumps a byte without a match 2.0  units  13
+     COV  n  13  no match: jumps 2.00 instructions  9.32 | ordinary text: jumps 2.01 instructions 10.56
+     UNA  n  13  no match: jumps 1.00 instructions  6.40 | ordinary text: jumps 1.21 instructions  8.74
+     C67  n  11  no match: jumps 1.09 instructions  9.26 | ordinary text: jumps 1.15 instructions 10.78
+     ASM  n  13  no match: jumps 1.46 instructions  8.93 | ordinary text: jumps 1.53 instructions 10.38
+     TAB  n  13  no match: jumps 1.77 instructions  7.01 | ordinary text: jumps 1.60 instructions  7.97
+     TA   n  13  no match: jumps 1.00 instructions  6.17 | ordinary text: jumps 1.11 instructions  7.58
+walk-table jumps a byte without a match 1.0  units  46
+     COV  n  46  no match: jumps 1.00 instructions  6.14 | ordinary text: jumps 2.40 instructions 20.13
+     UNA  n  46  no match: jumps 1.00 instructions  6.30 | ordinary text: jumps 4.49 instructions 36.15
+     ASM  n  46  no match: jumps 1.00 instructions  6.01 | ordinary text: jumps 2.32 instructions 20.85
+hop        jumps a byte without a match hop  units  28
+     COV  n  28  no match: jumps 0.20 instructions  1.74 | ordinary text: jumps 0.77 instructions  7.04
+     UNA  n  28  no match: jumps 1.00 instructions  6.27 | ordinary text: jumps 1.91 instructions 18.57
+     NOH  n  28  no match: jumps 1.30 instructions  8.71 | ordinary text: jumps 2.11 instructions 17.03
+     HBR  n  28  no match: jumps 0.35 instructions  1.99 | ordinary text: jumps 0.98 instructions  7.20
+
+stop-byte share (default frequencies), walk and walk-table units:
+  0.00 to 0.02 units  32 patterns  37 | instructions a byte, ordinary text: COV 8.40 UNA 6.53; units where COV runs more: 25; jumps COV 1.11 UNA 1.05, more: 3
+  0.02 to 0.10 units  52 patterns  72 | instructions a byte, ordinary text: COV 10.36 UNA 11.40; units where COV runs more: 25; jumps COV 1.39 UNA 1.55, more: 18
+  0.10 to 0.35 units  31 patterns  47 | instructions a byte, ordinary text: COV 15.73 UNA 22.96; units where COV runs more: 5; jumps COV 1.89 UNA 2.93, more: 5
+  0.35 to 1.01 units  57 patterns  93 | instructions a byte, ordinary text: COV 31.71 UNA 60.89; units where COV runs more: 0; jumps COV 3.64 UNA 7.41, more: 3
+
+# clang 21 -O2
+walk       jumps a byte without a match 1.0  units 119
+     COV  n 119  no match: jumps 1.00 instructions  7.80 | ordinary text: jumps 1.85 instructions 15.75
+     UNA  n 119  no match: jumps 1.00 instructions  6.05 | ordinary text: jumps 2.84 instructions 26.31
+     ASM  n 119  no match: jumps 1.00 instructions  7.79 | ordinary text: jumps 1.83 instructions 16.91
+     TAB  n 119  no match: jumps 1.00 instructions  6.03 | ordinary text: jumps 1.85 instructions 14.39
+     TA   n 119  no match: jumps 1.00 instructions  6.01 | ordinary text: jumps 1.85 instructions 15.43
+walk       jumps a byte without a match 1.5  units   1
+     COV  n   1  no match: jumps 1.46 instructions 10.10 | ordinary text: jumps 1.81 instructions 10.28
+     UNA  n   1  no match: jumps 1.00 instructions  6.01 | ordinary text: jumps 1.18 instructions  7.84
+     ASM  n   1  no match: jumps 1.46 instructions 10.10 | ordinary text: jumps 1.81 instructions 10.38
+     TAB  n   1  no match: jumps 1.00 instructions  6.01 | ordinary text: jumps 1.08 instructions  6.76
+     TA   n   1  no match: jumps 1.00 instructions  6.01 | ordinary text: jumps 1.08 instructions  6.83
+walk       jumps a byte without a match 2.0  units   6
+     COV  n   6  no match: jumps 2.00 instructions  9.01 | ordinary text: jumps 2.05 instructions 11.57
+     UNA  n   6  no match: jumps 1.17 instructions  8.34 | ordinary text: jumps 1.68 instructions 13.77
+     ASM  n   6  no match: jumps 1.17 instructions  7.35 | ordinary text: jumps 1.41 instructions 10.41
+     TAB  n   6  no match: jumps 1.83 instructions  7.68 | ordinary text: jumps 1.88 instructions 10.17
+     TA   n   6  no match: jumps 1.00 instructions  6.01 | ordinary text: jumps 1.26 instructions  9.02
+walk-table jumps a byte without a match 1.0  units  43
+     COV  n  43  no match: jumps 1.00 instructions  6.01 | ordinary text: jumps 2.25 instructions 18.45
+     UNA  n  43  no match: jumps 1.00 instructions  6.20 | ordinary text: jumps 3.64 instructions 35.51
+     ASM  n  43  no match: jumps 1.00 instructions  6.01 | ordinary text: jumps 2.22 instructions 19.78
+walk-table jumps a byte without a match 2.0  units   3
+     COV  n   3  no match: jumps 2.00 instructions  8.01 | ordinary text: jumps 2.41 instructions 24.11
+     UNA  n   3  no match: jumps 1.00 instructions  6.02 | ordinary text: jumps 3.67 instructions 38.73
+     ASM  n   3  no match: jumps 1.00 instructions  6.01 | ordinary text: jumps 2.74 instructions 25.38
+hop        jumps a byte without a match hop  units  28
+     COV  n  28  no match: jumps 0.21 instructions  1.98 | ordinary text: jumps 0.72 instructions  7.46
+     UNA  n  28  no match: jumps 1.00 instructions  5.98 | ordinary text: jumps 1.81 instructions 19.35
+     NOH  n  28  no match: jumps 1.00 instructions  7.05 | ordinary text: jumps 2.21 instructions 18.28
+     HBR  n  28  no match: jumps 0.28 instructions  2.00 | ordinary text: jumps 0.85 instructions  7.48
+
+stop-byte share (default frequencies), walk and walk-table units:
+  0.00 to 0.02 units  32 patterns  37 | instructions a byte, ordinary text: COV 7.41 UNA 6.39; units where COV runs more: 20; jumps COV 1.05 UNA 1.04, more: 1
+  0.02 to 0.10 units  52 patterns  72 | instructions a byte, ordinary text: COV 10.05 UNA 11.11; units where COV runs more: 23; jumps COV 1.29 UNA 1.42, more: 14
+  0.10 to 0.35 units  31 patterns  47 | instructions a byte, ordinary text: COV 14.21 UNA 22.87; units where COV runs more: 1; jumps COV 1.70 UNA 2.51, more: 0
+  0.35 to 1.01 units  57 patterns  93 | instructions a byte, ordinary text: COV 28.41 UNA 59.18; units where COV runs more: 1; jumps COV 3.25 UNA 5.83, more: 1
