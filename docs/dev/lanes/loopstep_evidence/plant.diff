@@ -1,0 +1,88 @@
+--- a/src/gen/emit_dfa.c
++++ b/src/gen/emit_dfa.c
+@@ -8125,11 +8125,16 @@
+  * build a witness: deleting it produced 0 divergences over 8.0M
+  * oracle-checked comparisons. Keep it — it is free belt-and-braces — but do
+  * not cite it as a premise. */
++#include <stdlib.h>
++static bool plant(const char *w)
++{ const char *e = getenv("LOOPSTEP"); return e && strstr(e, w); }
+ static void pf_open(StrBuf *c, const DfaForm *f)
+ {
+     pcrec_sb_printf(c, "%sif (%s == %d && %s == (size_t)-1) {\n",
+               f->dir->bind, f->dir->statev, dfa_s0_cell(f),
+               f->dir->recv);
++    if (f->minw && plant("T1"))
++        pcrec_sb_printf(c, "%s    const size_t landed_from = %s;\n", f->dir->bind, f->dir->posv);
+ }
+ 
+ /* [START-LANDING] THE NEXT BLOCK's CLOSE, the ONE site every NEXT emitter
+@@ -8151,7 +8156,12 @@
+      * landing is 3 and the match is [0,6)); it is the machine's remaining
+      * path that is bounded. A forward machine that was truncated or rebuilt
+      * from another NFA would break this argument. */
+-    if (f->minw)
++    if (f->minw && plant("T1"))
++        pcrec_sb_printf(c, "%s    if (%s != landed_from && subject_length - %s < %lluULL) return 0;\n",
++                        ind, f->dir->posv, f->dir->posv, (unsigned long long)f->minw);
++    else if (f->minw && plant("T4"))
++        pcrec_sb_printf(c, "%s    if (%s > subject_length - %lluULL) return 0;\n", ind, f->dir->posv, (unsigned long long)f->minw);
++    else if (f->minw && !plant("T3"))
+         pcrec_sb_printf(c, "%s    if (subject_length - %s < %lluULL) return 0;\n",
+                         ind, f->dir->posv, (unsigned long long)f->minw);
+     if (f->landing)
+@@ -17622,7 +17632,9 @@
+         emit_presence_only(cx, c, "    ");
+         precheck = false;
+     }
+-    pcrec_sb_puts(c, "    size_t landmark_position = search_from;\n"
++    const bool j3 = plant("J3");
++    pcrec_sb_printf(c, "    size_t %s = search_from;\n", j3 ? "landmark_from" : "landmark_position");
++    pcrec_sb_puts(c, ""
+                "    size_t lmwalk_reach = search_from;\n"
+                "    size_t lmwalk_start;\n");
+     if (precheck) {
+@@ -17640,17 +17652,22 @@
+         emit_presence_only(cx, c, "            ");
+         pcrec_sb_puts(c, "        }\n");
+     }
++    if (j3) pcrec_sb_puts(c, "        size_t landmark_position = landmark_from;\n");
+     find_use(c, "        ", &fd, &hit);
+-    pcrec_sb_puts(c, "        {\n"
+-               "            size_t match_end_position = landmark_position + 1;\n"
++    if (plant("J1")) pcrec_sb_puts(c, "        __asm__(\"\" : \"+r\"(landmark_position));\n");
++    if (j3) pcrec_sb_puts(c, "        landmark_from = landmark_position + 1;\n");
++    pcrec_sb_printf(c, "        {\n"
++               "            size_t match_end_position = %s;\n", j3 ? "landmark_from" : "landmark_position + 1");
++    pcrec_sb_puts(c, ""
+                "            size_t match_start_position = (size_t)-1;\n"
+                "            size_t rewind_position = match_end_position;\n");
+     emit_reverse_block(c, &ml, dfa_dir_landmark.c.name,
+-                       "{ landmark_position++; continue; }", NULL);
+-    pcrec_sb_printf(c, "            if (match_start_position == (size_t)-1) { %slandmark_position++; continue; }\n"
++                       j3 ? "continue;" : "{ landmark_position++; continue; }", NULL);
++    pcrec_sb_printf(c, "            if (match_start_position == (size_t)-1) { %s%scontinue; }\n"
+                "            lmwalk_start = match_start_position;\n"
+                "        }\n",
+-               precheck ? "lmwalk_read += match_end_position - rewind_position; " : "");
++               precheck ? "lmwalk_read += match_end_position - rewind_position; " : "",
++               j3 ? "" : "landmark_position++; ");
+     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+     pcrec_sb_puts(c, "        // the last verify read past this landmark: no match starts\n"
+                "        // below the walk's start, so one forward scan from there\n");
+@@ -17673,12 +17690,12 @@
+     emit_search_success(cx, c, "lmwalk_start", "last_accept_position", "                ");
+     pcrec_sb_puts(c, "            }\n");
+     if (precheck) pcrec_sb_puts(c, "            lmwalk_read += scan_position - lmwalk_start;\n");
+-    pcrec_sb_puts(c,
++    pcrec_sb_printf(c,
+                "            lmwalk_reach = scan_position;\n"
+                "        }\n"
+-               "        landmark_position++;\n"
++               "%s"
+                "    }\n"
+-               "    search_from = lmwalk_start;\n");
++               "    search_from = lmwalk_start;\n", j3 ? "" : "        landmark_position++;\n");
+     unanch_scan(cx, c, &fwd, &rev, rr);
+ }
+ 
