@@ -64,3 +64,7 @@ None: no pattern was found wrong.
 - Narrowing what a row runs is proved by the count of the NARROWED arm, never by the row's verdict.
 - A new output line under a prefix that a reader greps is a change to that reader.
 - One selection given to a family of rows needs one run per row.
+
+## Process changes, accepted
+1. Narrowed rows: run every multi-arm row and read the narrowed arm's count (setup_code.md SC-63).
+2. The kit's cap wrapper is `scripts/watchdog`, never `timeout` (SC-45).
