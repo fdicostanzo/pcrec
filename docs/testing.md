@@ -1366,6 +1366,14 @@ answer cells were a give-up (allowed per subject; no floor until the extract sta
 A `TEST_SECTIONS` member: 306 patterns with `&` and `&~` (1,636 cases) by a spec-first author, whose expected answers come from two judges of their
 own, one of them libpcre2 (`tests/bool_ops_d27/CLAUDE.md`). `JOBS` workers; about 10 s at 2 jobs. It needs no libpcre2 to run.
 
+## `test-mixed` ([FEATURE-MIX], 2026-12-31)
+
+A `TEST_SECTIONS` member: the shared set of patterns that mix the features (`tests/mixed/mixed_set.py`: 94 rows, 61 with `&`, answers
+from libpcre2 10.46 with a callout per filter). It runs each reader the way it runs elsewhere (the corpus harness, the same under
+`--engine=dfa`, `scripts/emit_sweep.py`'s walk, the plain list) and counts what arrived, by kind; a kind under its floor is red, a dropped
+row is printed with the reason. `mixed_set.py --list and groups-fixed` gives the rows of a kind to a timing or a count. About 13 s at 4
+jobs (`JOBS`). Without libpcre2 10.46 it does not make the `.rxt` files again to compare them, and says SKIP for that part; the committed answers still run.
+
 ## `make test-span-check` ([CHECKERS] U7c and U7d, 2026-12-23) — OPT-IN
 
 The machines of 26,781 programs with `&` and `&~`, built in process, against libpcre2 (each filter through a

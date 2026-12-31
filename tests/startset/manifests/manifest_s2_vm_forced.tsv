@@ -3561,7 +3561,6 @@ tests/startset/reseed.rxt:250	--features all	5c42283f3c3d62632964
 tests/startset/reseed.rxt:283	--features all	5c42645c42
 tests/startset/reseed.rxt:54	--features all	283f3a5c627c7a5b78795d2979
 tests/startset/reseed.rxt:86	--features all	283f3a20207c5c627c2078792979
-tests/startset/vmhat.rxt:15	--features all	5c28283f3a5b5e28295d7c283f5229292a5c29
 tests/startset/vmhat.rxt:153	--features all --engine=vm	283f3d61622961286229
 tests/startset/vmhat.rxt:181	--features all	283f3d2e2a7a29286129
 tests/startset/vmhat.rxt:243	--features all	283f3a787c2861295c31293f62
@@ -6727,3 +6726,29 @@ tests/size/overflow_prefilter.rxt:27	--features unicode-props --encoding=utf8	28
 tests/size/overflow_prefilter.rxt:55	--features unicode-props --encoding=utf8	285c707b4c7d7b312c36347d295c707b4e7d7b312c36347d40285c707b4c7d7b312c36347d29
 tests/size/overflow_prefilter.rxt:8	--features unicode-props --encoding=utf8	5c707b4c757d5c707b4c7d7b312c38307d2c205c707b4c757d5c707b4c7d7b312c38307d
 tests/size/overflow_prefilter.rxt:83		28785b61625d2a615b61625d7b31357d797c7a5b61625d2a615b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d777c765b63645d2a635b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d777c755b65665d2a655b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d777c6d6e6f7030313233343536373839414243444546292b71
+# pinregen (2026-12-31): +25 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/mixed/groups.rxt:107	--features all	22285b5e225d2a29225c732a3a5c732a285c642b29
+tests/mixed/groups.rxt:116	--features all	283f3c215c7729285c647b312c347d292870787c656d29283f215c7729
+tests/mixed/groups.rxt:126	--features all	284745547c504f53542920282f5c532a2920485454502f315c2e5b30315d
+tests/mixed/groups.rxt:135	--features all	285c77295c31
+tests/mixed/groups.rxt:144	--features all	5c28283f3a5b5e28295d7c283f5229292a5c29
+tests/mixed/groups.rxt:5	--features all	285c647b347d292d285c645c64292d285c645c6429
+tests/mixed/groups.rxt:66	-i --features all	23285b302d39612d665d7b327d29285b302d39612d665d7b327d29285b302d39612d665d7b327d295c62
+tests/mixed/groups.rxt:87	--features all	285c642b295c2e285c642b295c2e285c642b29
+tests/mixed/routes.rxt:103	--features all	5c772b5c2e7478745c7a
+tests/mixed/routes.rxt:139	--features all	283f6d3a5e295c732a232e2a283f6d3a2429
+tests/mixed/routes.rxt:156	--features all	5c624552524f525c622e2a
+tests/mixed/routes.rxt:163	-i --features all	5c62283f3a7761726e7c6572726f7229283f3a696e67293f5c62
+tests/mixed/routes.rxt:179	--features all	5c772b3d222e2a3f22
+tests/mixed/routes.rxt:194	--features all	5c625c642b5c62283f21203f283f3a70787c656d2929
+tests/mixed/routes.rxt:201	--features all	283f3a5b612d7a5d2b20297b322c337d5c64
+tests/mixed/routes.rxt:225	--features all	5c647b347d5c62283f3d3a29283f3d3b29
+tests/mixed/routes.rxt:32	--features all	666f6f5c645c64
+tests/mixed/routes.rxt:40	-i --features all	235b302d39612d665d7b367d
+tests/mixed/routes.rxt:67	--features all	5c772b405c772b5c2e636f6d
+tests/mixed/routes.rxt:75	--features all	5b612d7a5d2b3d5b612d7a5d2b
+tests/mixed/unicode.rxt:103	--features all	282a55435029283f3c215c64295c647b327d283f215c6429
+tests/mixed/unicode.rxt:111	-i --features all --encoding=utf8	283f3ac3a97cc3bc295c777b327d
+tests/mixed/unicode.rxt:56	--features all --encoding=utf8	28c3a97cc3a829285c645c6429
+tests/mixed/unicode.rxt:67	--features all --encoding=utf8	285c642b29c3a9
+tests/mixed/unicode.rxt:77	--features all --encoding=utf8	283f3c3dc3a920295c772b

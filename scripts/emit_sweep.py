@@ -20,7 +20,9 @@ compares against a floor instead of re-deriving one from memory.
 WHAT IT COMPARES. A REFERENCE pcrec (built from `git archive REF`, a
 revision that never moves under you) against a WORKING pcrec (the tree's
 own build, or an explicit --bin/second revision), across SIX streams, the
-first four under --features all (and under `--extra`, below), plus two
+first four under --features all (and under `--extra`, below; a row whose own
+`features` line names a module `all` leaves out, `bool-ops`, is compiled by
+the argv streams with that line: OwnFeatures, [FEATURE-MIX]), plus two
 optional families ([START-TABLE] C0, docs/design/start_table.md §3.2-§3.3):
 
   1. corpus argv, `.c` at the DEFAULT engine       (-p rx --features all)
@@ -855,7 +857,7 @@ def ir_auto_stream(arm):
 
 
 def compile_stream_ir_auto(pcrec_bin, pattern, timeout, extra=()):
-    argv = [pcrec_bin, "--features", "all"] + opt_argv(extra) + ["--emit-ir"]
+    argv = [pcrec_bin, "--features", features_of(pattern)] + opt_argv(extra) + ["--emit-ir"]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
     v = compile_verdict(rc, err)
@@ -896,7 +898,7 @@ def ir_auto_tags(blob):
 def compile_stream_stderr(pcrec_bin, pattern, timeout, extra=()):
     parts = []
     for engine in (None, "vm"):
-        argv = [pcrec_bin, "-p", "rx", "--features", "all"]
+        argv = [pcrec_bin, "-p", "rx", "--features", features_of(pattern)]
         if engine:
             argv.append(f"--engine={engine}")
         argv += opt_argv(extra) + ["-o", "-"] + _pattern_argv(pcrec_bin, pattern)
@@ -1299,9 +1301,71 @@ def corpus_rows(list_source_bin, tree_dir, timeout):
                 yield rel, r
 
 
+class OwnFeatures(bytes):
+    """The pattern of a row whose `features` line names a module `all` leaves
+    out ([FEATURE-MIX]: `bool-ops`, whose `&` is an ordinary character under
+    `all`). Every argv stream compiles it with `features`, its row's own list.
+    Never equal to the same text as plain bytes: they are two programs."""
+    def __new__(cls, text, features):
+        self = super().__new__(cls, text)
+        self.features = features
+        return self
+
+    def __eq__(self, other):
+        return isinstance(other, OwnFeatures) and bytes.__eq__(self, other) and self.features == other.features
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __hash__(self):
+        return hash((bytes(self), self.features))
+
+
+def features_of(pattern):
+    """The `--features` value an argv stream compiles `pattern` with."""
+    return getattr(pattern, "features", "all")
+
+
+def by_name_modules(pcrec_bin, timeout):
+    """The modules only their own name enables, off `pcrec --list-syntax`
+    (empty for a binary older than the first of them)."""
+    rc, out, err = run([pcrec_bin, "--list-syntax"], timeout)
+    if rc != 0:
+        raise SystemExit(f"emit_sweep: {pcrec_bin} --list-syntax failed: {_err_tail(err)}")
+    hdr, mods = None, set()
+    for line in out.decode("utf-8", "replace").split("\n"):
+        c = line.split("\t")
+        if line.startswith("#kind\t"):
+            hdr = {n: i for i, n in enumerate(line[1:].split("\t"))}
+        elif hdr and len(c) == len(hdr) and "by-name" in c[hdr["flags"]].split("|"):
+            mods.add(c[hdr["module"]])
+    if hdr is None:
+        raise SystemExit(f"emit_sweep: {pcrec_bin} --list-syntax has no header line")
+    return mods
+
+
 def enumerate_corpus(list_source_bin, tree_dir, timeout):
-    return [(rel, r["kind"], decode_escape(r["pattern"]))
-            for rel, r in corpus_rows(list_source_bin, tree_dir, timeout)]
+    named = by_name_modules(list_source_bin, timeout)
+    out = []
+    for rel, r in corpus_rows(list_source_bin, tree_dir, timeout):
+        pat, own = decode_escape(r["pattern"]), r.get("features") or ""
+        out.append((rel, r["kind"], OwnFeatures(pat, own) if named & set(own.split(",")) else pat))
+    return out
+
+
+def with_known_features(patterns, bins, timeout):
+    """`patterns`, the OwnFeatures rows compiled as plain `all` where one of
+    `bins` does not know the module (a reference older than it): said, never
+    left to read as a refusal of one side."""
+    lists = {features_of(p[2]) for p in patterns if isinstance(p[2], OwnFeatures)}
+    unknown = {f for f in lists for b in bins
+               if run([b, "-p", "rx", "--features", f, "-o", "-"] + _pattern_argv(b, "a"), timeout)[0] != 0}
+    n = sum(features_of(p[2]) in unknown for p in patterns)
+    log(f"[emit_sweep] rows compiled with their own features: "
+        f"{sum(isinstance(p[2], OwnFeatures) for p in patterns) - n}"
+        + (f"; {n} more under `all` alone, where their operators are ordinary characters: "
+           f"a side does not know {', '.join(sorted(unknown))}" if n else ""))
+    return [(f, k, bytes(p)) if features_of(p) in unknown else (f, k, p) for f, k, p in patterns]
 
 
 # ---------------------------------------------------------------------------
@@ -1356,7 +1420,7 @@ def _pattern_argv(pcrec_bin, pattern):
 
 def compile_stream_c(pcrec_bin, pattern, timeout, engine=None, extra=(),
                      want_err=False):
-    argv = [pcrec_bin, "-p", "rx", "--features", "all"]
+    argv = [pcrec_bin, "-p", "rx", "--features", features_of(pattern)]
     if engine:
         argv.append(f"--engine={engine}")
     argv += opt_argv(extra)
@@ -1375,7 +1439,7 @@ def compile_stream_c(pcrec_bin, pattern, timeout, engine=None, extra=(),
 
 
 def compile_stream_ir(pcrec_bin, pattern, timeout, extra=()):
-    argv = [pcrec_bin, "--features", "all", "--engine=vm"] + opt_argv(extra) + ["--emit-ir"]
+    argv = [pcrec_bin, "--features", features_of(pattern), "--engine=vm"] + opt_argv(extra) + ["--emit-ir"]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
     return compile_ok(rc, out, err, f"stream {pattern!r} {pcrec_bin}")
@@ -1570,7 +1634,7 @@ FACTS_ENCODINGS = "byte,utf8"
 def compile_stream_facts(pcrec_bin, pattern, timeout):
     """Stream 6: the facts listing for BOTH encodings in one call -- so no
     `--extra` (an `-e` there would fight the listing's own encoding list)."""
-    argv = [pcrec_bin, "--features", "all", "--emit-facts=" + FACTS_ENCODINGS]
+    argv = [pcrec_bin, "--features", features_of(pattern), "--emit-facts=" + FACTS_ENCODINGS]
     argv += _pattern_argv(pcrec_bin, pattern)
     rc, out, err = run(argv, timeout)
     return compile_ok(rc, out, err, f"stream {pattern!r} {pcrec_bin}")
@@ -2324,7 +2388,7 @@ def distinct_patterns(patterns, every=1):
     """The arms' and deny census's population: distinct pattern BYTES,
     sorted, every K-th kept (deny_census.py's exact rule, so a sample here
     and a sample there are the same set)."""
-    return sorted(set(p[2] for p in patterns))[::every]
+    return sorted(set(p[2] for p in patterns), key=lambda p: (bytes(p), features_of(p)))[::every]
 
 
 # ---------------------------------------------------------------------------
@@ -4067,6 +4131,7 @@ def run_data_census(args):
                              "record; build it with -DPCREC_KS_TRACE and pass --bin")
 
     patterns = [] if args.no_corpus else enumerate_corpus(bin_a, tree, args.timeout)
+    patterns = with_known_features(patterns, (bin_a, bin_b), args.timeout)
     for pf in args.patterns_file:
         patterns += read_patterns_file(pf)
     pats = distinct_patterns(patterns, args.every)
@@ -4605,6 +4670,7 @@ def main():
         patterns = patterns[:args.limit]
         log(f"[emit_sweep] --limit {args.limit}: truncated corpus to {len(patterns)} rows")
     corpus_rows = len(patterns)
+    patterns = with_known_features(patterns, (ref_bin, tree_bin), args.timeout)
     for pf in args.patterns_file:
         patterns += read_patterns_file(pf)
     comp_files = [] if args.no_corpus else find_files(corpus_dir, (".rxt", ".rxtin"))
