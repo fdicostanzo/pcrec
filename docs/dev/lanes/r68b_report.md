@@ -198,8 +198,20 @@ and then changed as follows.
   about 2-3 minutes (r68a's took 1.4). It does not touch main's stale worktrees/r68a-U.
 - After 4e8753603, the job changed only in its `--selftest-manifest` lines (fc6f4a267, K35's LC_ALL=C), so the
   sent command needs no change.
-- **Owed by main:** the x86 file. Then the kit runs `--drops-union`, commits tests/memfn/timing/r68a_drops.tsv, and
-  moves U_SHA to that commit. The list stays valid at any later commit whose emitted bytes are equal.
+- **The union (R-11):**
+  - main's x86 file was taken by `git show` from origin lane/r68b-x86drops 3b0048f03, with that branch not merged
+    (sha256 c65f7955...bdfa4; 4 x86 legs, pcrec-bench a53b1d967, 412 bench patterns, 0 rows dropped).
+  - `--drops-union` with the Mac file reads `R68ADROPS UNION ok: 0 rows`; judged M 48 N 24, 12 a stratum.
+  - main's c/ digest equals the Mac's (b29624d1...6806, 624 files), so the c/ shas stay shared.
+  - **b9559c231** commits tests/memfn/timing/r68a_drops.tsv with the x86 file as evidence. Its emitted bytes equal
+    32b8a2264's, where the list was made.
+- **U_SHA = b9559c231**, set by **78941fcc2** (D).
+  - The manager asked for U_SHA's own job to name itself. A commit cannot hold its own hash, so the U check now also
+    takes a tree whose ONLY change from U_SHA is the job's one `U_SHA=` line, and that line must name U_SHA.
+  - So D's tree runs D's own job, and no separate J tree is needed.
+  - Tested on real commits (`r68b_evidence/selfline.log`): C to D reads rc 0. C to 92b8abca6 (other files differ),
+    C to a fake commit, and C to C^ (the list differs) each read rc 1.
+- The Mac leg dry runs wait on the Mac lock. main has the x86 dry-run commands.
 
 ## Task 6: the suites that count, tip against BASE
 
@@ -231,23 +243,21 @@ and only there. Each red was compared by its FAIL lines (`scratch/r68b/suites/*.
 - [x] 4. The job is ported without R-67, with R-12 and R-14 in full: manifest/leg.txt, the real-writer selftest, the
   U check, the JOB-3 STOP reason, the JOB-4 stratum marks, COORD-1, the floors note with per-seed figures
   re-measured here, and CODE-3. U_SHA is a commit on this branch.
-- [~] 5. The Mac drops are made at U_SHA, and main has the x86 command. The union and the drop list's commit wait
-  for main's file.
+- [x] 5. The drops on both boxes, the union (0 rows) committed in b9559c231, and U_SHA moved to it (D 78941fcc2).
 - [x] 6. The suites that count were run against BASE's set (table above).
 - [ ] R-13's whole chain (the Mac smoke legs, then --read reaching LAND, FAIL and STOP). It is after 01:00 and after
   the drop list, when the manager asks.
 
 ## STATE AT HANDOFF
 
-- The tip of lane/memfn-r68b, pushed (the commit that holds this report). U_SHA is 32b8a2264.
+- The tip of lane/memfn-r68b, pushed (the commit that holds this report). U_SHA is b9559c231, and the timed tree is D 78941fcc2.
 - The last ruling applied is R-0 (r68b_rulings.md), with the carried R-1..R-14 and their addenda.
 - OWED: none. No queue job is owed.
 - The open items wait on main and the manager:
-  - the x86 drops file, then `--drops-union` and the commit of r68a_drops.tsv, then U_SHA moved to that commit;
-  - main's c/ digest compared with the Mac's;
+  - each leg's dry-run minutes (main on Linux; the Mac once the lock is free);
   - R-13's whole-chain run.
 - The night's wtprune lines (R-14 JOB-2), before the first leg:
-  - Linux: `scripts/wtprune --apply --force r68a-U` (main's box has it at 6ee6d43ed);
+  - Linux: `scripts/wtprune --apply --force r68b-J r68b-U` (the drops run's trees), then `git worktree add --detach worktrees/r68b-U 78941fcc2`; the job uses R68A_UTREE, so r68a-U is unused;
   - the Mac: none (the Mac legs use R68A_UTREE).
 - The BASE build and the plant trees are in the lane's scratch, `/var/tmp/pcrec-claude/scratch/r68b/`. Nothing is
   borrowed.

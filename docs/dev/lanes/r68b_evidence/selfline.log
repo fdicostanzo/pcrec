@@ -1,0 +1,4 @@
+C D (the timed tree): rc=0
+C 92b8abca6 (other files differ): rc=1
+C fake: rc=1
+C C^ (the list itself differs): rc=1
