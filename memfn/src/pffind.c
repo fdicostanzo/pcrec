@@ -293,7 +293,18 @@ static int pf_memchr_use(mf_art *art, uint32_t handle, const mf_hooks *h,
     return mf_art_note_libc(art, "memchr");
 }
 
-/* `while (lo[ + 1] < n && !T[s[lo]]) lo++;` over pcrec's table T. */
+/* `while (lo[ + 1] < n && !T[s[lo]]) lo++;` over pcrec's table T.
+ *
+ * THE ROTATED WALK (R-70; deny `walk-rotated`): where pcrec states the hit
+ * stream (`hit_stream`: its text runs this site again from one past a hit
+ * it rejects) and the walk is end_back 0, the same test is written twice,
+ * `if (C) do lo++; while (C);`: the loop's own test sits at its back edge.
+ * The plain `while` lets gcc 15.2 -O2 merge the loop's `lo++` with the
+ * `lo++` of pcrec's back edge into one block outside the loop, two taken
+ * jumps a byte (loopstep_report.md, "The joined step"); with the test at
+ * the back edge the loop is one. The same positions are tested in the same
+ * order, so the result and the miss are the plain walk's. A site that
+ * states no stream keeps the plain text byte for byte. */
 static int pf_walk_use(mf_art *art, uint32_t handle, const mf_hooks *h,
                        mf_sink *o)
 {
@@ -312,9 +323,14 @@ static int pf_walk_use(mf_art *art, uint32_t handle, const mf_hooks *h,
         return kit_fail(art, "pf_walk: table_name gave no name for table_ref %u",
                         r->site.pred.term[0].table_ref);
     if (r->site.end_back == 1) moved_open(o, ind, h);
-    kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s++;\n",
-            ind, h->lo, r->site.end_back ? " + 1" : "", h->n, t, h->s, h->lo,
-            h->lo);
+    if (r->site.hit_stream && r->site.end_back == 0 &&
+        !kit_opt_denied(r->site.opts, "walk-rotated"))
+        kit_out(o, "%sif (%s < %s && !%s[%s[%s]]) do %s++; while (%s < %s && !%s[%s[%s]]);\n",
+                ind, h->lo, h->n, t, h->s, h->lo, h->lo, h->lo, h->n, t, h->s, h->lo);
+    else
+        kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s++;\n",
+                ind, h->lo, r->site.end_back ? " + 1" : "", h->n, t, h->s, h->lo,
+                h->lo);
     if (r->site.end_back == 1) moved_close(o, ind, h);
     if (r->site.empty == MF_EMPTY_MISS)
         kit_out(o, "%sif (%s >= %s) %s\n", ind, h->lo, h->n, h->on_miss);

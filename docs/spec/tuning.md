@@ -69,6 +69,7 @@
   - [§2.63](#s2-63) `-fno-vm-free-search` — `PCREC_NO_VM_FREE_SEARCH` (bit 59)
   - [§2.64](#s2-64) `-fno-one-pass-caret` — `PCREC_NO_ONE_PASS_CARET` (bit 60)
   - [§2.65](#s2-65) The byte walk reads a table (the kit deny `--memfn=no-byte-table`, no bit)
+  - [§2.66](#s2-66) The landmark walk's byte loop is tested at its end (the kit deny `--memfn=no-walk-rotated`, no bit)
 - [§3](#s3) The DFA scan's stamps
   - [§3.1](#s3-1) A VM hybrid carries the scan's stamps
   - [§3.2](#s3-2) `rx_info` carries the same facts at run time
@@ -1337,6 +1338,17 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-65-p4"></a>[2.65¶4] ANSWER-IDENTICAL: the table holds exactly the bytes the compares accept. Denied, the walk tests the compares and the artifact's bytes are those of the build before the row, the walk macro aside (`walk-vector`, its own row, §2.43¶3c). No stamp of its own (`<PREFIX>_MEMFN_FORMS` names SIMD forms and `<PREFIX>_MEMFN_LIBC` libc calls; neither moves), no abi event (D207: matcher program only).
 
 <a id="s2-65-p5"></a>[2.65¶5] **Dial:** no cell, NOT A RUNG (§5.4).
+
+<a id="s2-66"></a>
+### 2.66 The landmark walk's byte loop is tested at its end (the kit deny `--memfn=no-walk-rotated`, no bit)
+
+<a id="s2-66-p1"></a>[2.66¶1] **The rule.** Where the landmark walk (§2.54) finds its landmark, a set of several bytes, by a byte loop over pcrec's landmark table, that loop is written `if (C) do pos++; while (C);` instead of `while (C) pos++;`, `C` being the same test (`pos < length && !table[subject[pos]]`). It is the walk's own loop only: pcrec states the fact that decides it, that its text asks the search again from one past every landmark the walk does not take (the kit's `hit_stream`, `MF_SITE_ABI` 32), at that one site, and no other search states it. Every other byte loop of the same text is unchanged (R-70).
+
+<a id="s2-66-p2"></a>[2.66¶2] **Why.** In the `while` form the loop's step and the walk's own step past a rejected landmark are the same statement; gcc 15.2 at `-O2` merges the two into one block outside the loop, so every byte that is not a landmark takes two jumps, one out of the test and one back. With the test also at the loop's end the loop is one block and a byte takes one jump. Read from the machine code of the 14 walk patterns of the test suite: gcc (16, arm64) two jumps a byte on 13 of them before, one on all 14 after; clang (x86-64 and arm64) one before and after. The timing that decides the row is the kit's frozen rule (`docs/dev/lanes/r70time_rule.md`).
+
+<a id="s2-66-p3"></a>[2.66¶3] ANSWER-IDENTICAL: the same positions are tested in the same order, and the loop ends at the same position. Denied, the loop is the `while` form and the artifact's bytes are those of the build before the row. No stamp of its own (`<PREFIX>_MEMFN_FORMS` and `<PREFIX>_MEMFN_LIBC` do not move), no abi event (D207: matcher program only).
+
+<a id="s2-66-p4"></a>[2.66¶4] **Dial:** no cell, NOT A RUNG (§5.4).
 
 <a id="s3"></a>
 ## 3. The DFA scan's stamps

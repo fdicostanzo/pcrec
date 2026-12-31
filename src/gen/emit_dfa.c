@@ -8427,6 +8427,7 @@ static mf_site *find_site(const PcrecFind *f)
     s->on_miss_leaves = !f->holdback;
     s->use = MF_USE_POSITION;
     s->site_kind = f->kind;
+    s->hit_stream = f->stream;
     s->decl_point = f->stem != NULL;
     s->pred.fn_ref = f->stem != NULL;
     find_window(f, s);
@@ -17468,7 +17469,8 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
 /* [LANDWALK] THE LMHIT SITE: the landmark's hit stream (DELEG_SITES row
  * LMHIT), a FIND at offset 0 over the landmark's byte set from
  * `landmark_position`, its table offered (`<p>_landmark_bytes`), a miss the
- * search's NOMATCH. The one constructor, read by the define and the use. */
+ * search's NOMATCH. A hit stream (R-70): every hit the walk does not take
+ * goes round to the site with `landmark_position` one past it. The one constructor, read by the define and the use. */
 static PcrecFind lm_find_of(Ctx *cx, const PcrecLmwalk *lw, uint8_t v[256])
 {
     for (int b = 0; b < 256; b++) v[b] = lw->set[b >> 3] >> (b & 7) & 1;
@@ -17477,7 +17479,7 @@ static PcrecFind lm_find_of(Ctx *cx, const PcrecLmwalk *lw, uint8_t v[256])
                         .pos = "landmark_position", .subject = "subject",
                         .len = "subject_length", .holdback = 0,
                         .on_miss = "return 0;", .start = PCREC_MF_ORIGIN,
-                        .kind = MF_SK_DFA_SCAN };
+                        .kind = MF_SK_DFA_SCAN, .stream = true };
 }
 
 /* The one byte every match of the walk's search is found by, which its LMHIT
