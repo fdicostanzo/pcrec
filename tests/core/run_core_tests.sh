@@ -1012,7 +1012,7 @@ kwhy() { "$ROOT_DIR/tests/lib/pcrec_lever" "$PUB" -p rx --features all "$@" -o "
 
 # WHO FINISHES IS WRITTEN IN ONE PLACE (finisher_set, src/opt/select_engine.c): every assignment to a member
 # `chosen` or `search` under src/, whatever the pointer is called; `p.chosen` of ksrc.c is another record's.
-fw="$(cd "$ROOT_DIR/src" && grep -rnE '(\.|->)(chosen|search)[[:space:]]*=[^=]' . | grep -v '^\./core/ksrc\.c:[0-9]*: *p\.chosen = ' | sed 's/:[0-9]*: */: /' | sort)"
+fw="$(cd "$ROOT_DIR/src" && grep -rnE '(\.|->)(chosen|search)[[:space:]]*=[^=]' . | grep -v '^\./core/ksrc\.c:[0-9]*: *p\.chosen = ' | sed 's/:[0-9]*: */: /' | LC_ALL=C sort)"
 [ "$fw" = "./opt/select_engine.c: else                    fit->chosen = row->finishes;
 ./opt/select_engine.c: if (entry == FE_SEARCH) fit->search = row->finishes;" ] &&
     ok "who finishes a match is written by finisher_set alone" || bad "who finishes a match is written elsewhere too: $fw"
