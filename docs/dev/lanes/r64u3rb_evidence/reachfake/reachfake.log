@@ -1,0 +1,15 @@
+-- passing under both fakes:
+
+-- passing under one:
+
+-- not reached by a fake:
+S5983 
+-- timed out (any run):
+
+-- failing on the clean tree:
+
+-- failing, but declared UNREACHED or another family's:
+
+probe seconds, summed: real 2, both fakes 2
+reach-fake-all: 38 probes; vacuous=0 one=0 not-reached=1 honest=37 real-fail=0 in /var/tmp/pcrec-claude/scratch/r64u3rb/reachfake
+reach-fake-all: DONE rc=0
