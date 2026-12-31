@@ -1053,7 +1053,11 @@ A sabotage definition (tests/mech/sabotages/S<NN>_*.sh) sets:
     SAB_FILE2 SAB_BEFORE2 SAB_AFTER2 SAB_COUNT2
                          a second coordinated site (a one-hunk mutation
                          cannot falsify a defence-in-depth pair)
-    SAB_HARNESS_TARGET   scope the `harness` arm to one .rxt file or dir
+    SAB_HARNESS_TARGET   scope the `harness` arm to .rxt files or dirs (blank-
+                         separated; a list that runs no case is UNMEASURED)
+    SAB_COMPOUND_ONLY    scope the `compound` arm to named check groups of
+                         tests/compound/run_compound_unit.sh (blank-separated;
+                         an unknown name, or nothing run, fails the section)
     SAB_HARNESS_RXTFLAGS extra pcrec flags for the `harness` arm (RXTFLAGS), for a
                          plant on a route the default no longer takes (the VM
                          lookaround code: -fno-long-lookaround-dfa)
@@ -1384,6 +1388,8 @@ clean_key() {
     if [ "$suite" = harness ]; then
         printf 'arm-harness-%s' "$(printf '%s|%s' "$SAB_HARNESS_TARGET" \
             "${SAB_HARNESS_RXTFLAGS:-${RXTFLAGS:-}}" | cksum | tr -c '0-9\n' '-')"
+    elif [ "$suite" = compound ] && [ -n "${SAB_COMPOUND_ONLY:-}" ]; then
+        printf 'arm-compound-%s' "$(printf '%s' "$SAB_COMPOUND_ONLY" | cksum | tr -c '0-9\n' '-')"
     else
         printf 'arm-%s' "$suite"
     fi
@@ -1676,6 +1682,12 @@ score_arm() {
         printf 'arm\t%s\t%s\n' "$name" "$fc"
         return 0
     fi
+    # MECH_FAILS_OUT=DIR keeps each red arm's FAIL lines, each under the last
+    # `== ` group header printed before it. Observation only.
+    if [ -n "${MECH_FAILS_OUT:-}" ] && [ -s "$log" ]; then
+        awk '/^== /{h=$0} /^[[:space:]]*FAIL/{print h " || " substr($0, 1, 300); if (++n == 60) exit}' \
+            "$log" > "$MECH_FAILS_OUT/$SAB_ID.$name"
+    fi
     if [ ! -s "$log" ]; then
         suite_bits+=("$name:NO-LOG(${log##*/})")
         any_unmeasured=1
@@ -1883,6 +1895,7 @@ run_one() {
         SAB_COUNT=1
         SAB_HARNESS_TARGET=""
         SAB_HARNESS_RXTFLAGS=""
+        SAB_COMPOUND_ONLY=""
         SAB_DOC_FIGURE=""
         # [DD-14 wave B+C] THE EXPECTATION, CHECKED. Absent means DETECTED --
         # the overwhelmingly common case, and the one a new row should have to
@@ -3513,8 +3526,8 @@ run_one() {
                 score_arm "$work/reject.log" "$f" "reject:${f:-ERR}fail/${p:-?}pass"
                 ;;
             harness)
-                local target_arg=()
-                [ -n "$SAB_HARNESS_TARGET" ] && target_arg=("$tree/$SAB_HARNESS_TARGET")
+                local target_arg=() t
+                for t in $SAB_HARNESS_TARGET; do target_arg+=("$tree/$t"); done
                 # [TT-8 FIX] PROCS explicit, never inherited: see INNER_PROCS
                 # above. run.sh reads PROCS itself to size its per-file
                 # worker dispatch.
@@ -3524,6 +3537,7 @@ run_one() {
                     > "$work/harness.log" 2>&1
                 p="$(grep -m1 '^cases passed:' "$work/harness.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^cases failed:' "$work/harness.log" | grep -oE '[0-9]+')"
+                [ "${p:-0}" != 0 ] || [ "${f:-0}" != 0 ] || f=""    # no case ran: unmeasured
                 score_arm "$work/harness.log" "$f" "corpus:${f:-ERR}fail/${p:-?}pass"
                 ;;
             registry)
@@ -3738,7 +3752,7 @@ run_one() {
                 # its unit drive links the tree's own libpcrec.a, every check
                 # reads the tree's build/pcrec and build/pcrec-harness.
                 PCREC="$tree/build/pcrec" PCREC_HARNESS="$tree/build/pcrec-harness" \
-                    CC="$CC" TMPDIR="$work" EVERY=8 \
+                    CC="$CC" TMPDIR="$work" EVERY=8 COMPOUND_ONLY="${SAB_COMPOUND_ONLY:-}" \
                     "${ARMT[@]}" bash "$tree/tests/compound/run_compound_unit.sh" > "$work/compound.log" 2>&1
                 case "$(grep -m1 '^test-compound: ' "$work/compound.log")" in
                     "test-compound: PASS") f=0 ;;

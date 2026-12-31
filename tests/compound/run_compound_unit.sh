@@ -49,26 +49,50 @@ WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/pcrec-compound.XXXXXX")"
 [ "${KEEP:-0}" = 1 ] || trap 'rm -rf "$WORKDIR"' EXIT
 
 rc=0
+# COMPOUND_ONLY="B1 G2" runs those groups alone (the mech rows' selector,
+# SAB_COMPOUND_ONLY); unset or empty runs every group. A name that is no group,
+# or a selection under which no group ran, is a FAILURE.
+ONLY="${COMPOUND_ONLY:-}"
+GROUPS_ALL="B0 E0 B1 B2 declines k175 k235 admitted G3 G7 lever shell measures analysis k184 G2 K263 G1"
+for g in $ONLY; do
+    case " $GROUPS_ALL " in
+        *" $g "*) ;;
+        *) echo "FAIL: test-compound: COMPOUND_ONLY names no group '$g' (groups: $GROUPS_ALL)"
+           echo "test-compound: FAIL"; exit 1 ;;
+    esac
+done
+ran=0
+group() { # NAME HEADER: is the group selected? prints its header and counts it
+    case " ${ONLY:-$GROUPS_ALL} " in *" $1 "*) ;; *) return 1 ;; esac
+    ran=$((ran + 1))
+    echo "== [$1] $2 =="
+}
+red() { rc=1; echo "FAIL: test-compound: group $1 failed"; }
 DRIVE="$WORKDIR/compound_drive"
 if ! unit_build "$DRIVE" "$SCRIPT_DIR/compound_drive.c"; then
     echo "FAIL: test-compound: compound_drive.c did not build"
     exit 1
 fi
-echo "== B0: entry requests leave exactly their closure =="
+if group B0 "B0: entry requests leave exactly their closure"; then
 CC="$CC" python3 "$SCRIPT_DIR/check_entries.py" "$DRIVE" "$PCREC" "$ROOT_DIR" \
-    "$WORKDIR/b0" --every "$EVERY" --jobs "$JOBS" || rc=1
-echo "== E0: entry_rows[]' rank column against its hand fixture and the text =="
+    "$WORKDIR/b0" --every "$EVERY" --jobs "$JOBS" || red B0
+fi
+if group E0 "E0: entry_rows[]' rank column against its hand fixture and the text"; then
 CC="$CC" python3 "$SCRIPT_DIR/check_entry_ranks.py" "$DRIVE" "$PCREC" "$ROOT_DIR" \
-    "$WORKDIR/e0" --every "$EVERY" || rc=1
-echo "== B1: part mode, the parts' options, one TU =="
-CC="$CC" python3 "$SCRIPT_DIR/check_parts.py" "$DRIVE" "$WORKDIR/b1" || rc=1
-echo "== B2: the split derivation against the twin's, by language =="
-CC="$CC" python3 "$SCRIPT_DIR/check_derive.py" "$DRIVE" "$ROOT_DIR" "$WORKDIR/b2" || rc=1
+    "$WORKDIR/e0" --every "$EVERY" || red E0
+fi
+if group B1 "B1: part mode, the parts' options, one TU"; then
+CC="$CC" python3 "$SCRIPT_DIR/check_parts.py" "$DRIVE" "$WORKDIR/b1" || red B1
+fi
+if group B2 "B2: the split derivation against the twin's, by language"; then
+CC="$CC" python3 "$SCRIPT_DIR/check_derive.py" "$DRIVE" "$ROOT_DIR" "$WORKDIR/b2" || red B2
+fi
 HARNESS="${PCREC_HARNESS:-$(dirname "${PCREC:-$ROOT_DIR/build/pcrec}")/pcrec-harness}"
-echo "== B4: the decline controls, by first failing conjunct =="
+if group declines "B4: the decline controls, by first failing conjunct"; then
 python3 "$SCRIPT_DIR/check_declines.py" "$DRIVE" "$SCRIPT_DIR/split_cases.tsv" \
-    "$SCRIPT_DIR/declines.tsv" || rc=1
-echo "== B4 K175: a part compile gets the parent's composer and definition set; a declined part is named =="
+    "$SCRIPT_DIR/declines.tsv" || red declines
+fi
+if group k175 "B4 K175: a part compile gets the parent's composer and definition set; a declined part is named"; then
 k175_hook() { # MODE WANT
     local got; got="$("$DRIVE" walk-hook "$1" '^ab|c$' 2>&1)"
     if [ "$got" = "$2" ]; then echo "ok: walk-hook $1: $got"
@@ -78,47 +102,64 @@ k175_hook plain admit   # control: the stand-in composer changes nothing, the ro
 k175_hook defs admit    # the part carries the parent's definition set record itself
 k175_hook decline A1b   # a part compile that declines is named A1b, never read as A2
 k175_hook fail refused  # a part refused where its whole pattern was not is the compile's failure (K235)
-echo "== K235: only a part that declines falls back to the plain form =="
+fi
+if group k235 "K235: only a part that declines falls back to the plain form"; then
 "$DRIVE" walk-faults '^abc|x+$' '^abc|(?:a|b)*a(?:a|b){10}$' \
-    '^#|(?!https?:)[\w:/.]{1,200}$' 2>/dev/null || rc=1
-echo "== B4: the admitted population, by ID =="
+    '^#|(?!https?:)[\w:/.]{1,200}$' 2>/dev/null || red k235
+fi
+if group admitted "B4: the admitted population, by ID"; then
 python3 "$SCRIPT_DIR/check_admitted.py" "$PCREC" "$ROOT_DIR" "$SCRIPT_DIR/admitted.tsv" \
-    --jobs "$JOBS" || rc=1
-echo "== B4 G3: counted work =="
-CC="$CC" python3 "$SCRIPT_DIR/check_linear.py" "$PCREC" "$HARNESS" "$WORKDIR/g3" || rc=1
-echo "== B4 G7: the harness lever's fence =="
-CC="$CC" bash "$SCRIPT_DIR/run_lever_fence.sh" || rc=1
-echo "== B4: the lever moves nothing else (both directions) =="
-python3 "$SCRIPT_DIR/check_lever.py" "$PCREC" "$HARNESS" "$ROOT_DIR" --jobs "$JOBS" || rc=1
-echo "== B4: the shell's structure (call-site rows, namespace table, drop-compound) =="
-CC="$CC" PCREC="$PCREC" PCREC_HARNESS="$HARNESS" bash "$SCRIPT_DIR/run_shell_checks.sh" || rc=1
-echo "== the parts' measurement set (inherited) and the shell's MEASURES union =="
-CC="$CC" bash "$SCRIPT_DIR/run_part_measures.sh" || rc=1
-echo "== the parts' analysis chain and object (inherited, K113) =="
-CC="$CC" bash "$SCRIPT_DIR/run_part_analysis.sh" || rc=1
+    --jobs "$JOBS" || red admitted
+fi
+if group G3 "B4 G3: counted work"; then
+CC="$CC" python3 "$SCRIPT_DIR/check_linear.py" "$PCREC" "$HARNESS" "$WORKDIR/g3" || red G3
+fi
+if group G7 "B4 G7: the harness lever's fence"; then
+CC="$CC" bash "$SCRIPT_DIR/run_lever_fence.sh" || red G7
+fi
+if group lever "B4: the lever moves nothing else (both directions)"; then
+python3 "$SCRIPT_DIR/check_lever.py" "$PCREC" "$HARNESS" "$ROOT_DIR" --jobs "$JOBS" || red lever
+fi
+if group shell "B4: the shell's structure (call-site rows, namespace table, drop-compound)"; then
+CC="$CC" PCREC="$PCREC" PCREC_HARNESS="$HARNESS" bash "$SCRIPT_DIR/run_shell_checks.sh" || red shell
+fi
+if group measures "the parts' measurement set (inherited) and the shell's MEASURES union"; then
+CC="$CC" bash "$SCRIPT_DIR/run_part_measures.sh" || red measures
+fi
+if group analysis "the parts' analysis chain and object (inherited, K113)"; then
+CC="$CC" bash "$SCRIPT_DIR/run_part_analysis.sh" || red analysis
+fi
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"
 if [ "${PCRE2_AVAILABLE:-0}" = 1 ]; then
-    echo "== B0 K184: a kept or exported iterator links and answers libpcre2 =="
+    if group k184 "B0 K184: a kept or exported iterator links and answers libpcre2"; then
     CC="$CC" PCRE2_CFLAGS="$PCRE2_CFLAGS" PCRE2_LIBS="$PCRE2_LIBS" \
         python3 "$SCRIPT_DIR/check_entry_answers.py" "$DRIVE" \
-        "$ROOT_DIR/tests/findall/cells.tsv" "$WORKDIR/ea" --jobs "$JOBS" || rc=1
-    echo "== B4 G2+G4: the split compound against the lever and libpcre2 =="
+        "$ROOT_DIR/tests/findall/cells.tsv" "$WORKDIR/ea" --jobs "$JOBS" || red k184
+    fi
+    if group G2 "B4 G2+G4: the split compound against the lever and libpcre2"; then
     CC="$CC" python3 "$SCRIPT_DIR/check_split_diff.py" "$PCREC" "$HARNESS" \
-        "$SCRIPT_DIR/split_cases.tsv" "$WORKDIR/g2" --jobs "$JOBS" || rc=1
-    echo "== K263: a possessive or atomic item that can never match, against libpcre2 (CUT_EVERY=1: the whole population) =="
+        "$SCRIPT_DIR/split_cases.tsv" "$WORKDIR/g2" --jobs "$JOBS" || red G2
+    fi
+    if group K263 "K263: a possessive or atomic item that can never match, against libpcre2 (CUT_EVERY=1: the whole population)"; then
     CC="$CC" PCRE2_CFLAGS="$PCRE2_CFLAGS" PCRE2_LIBS="$PCRE2_LIBS" \
         python3 "$SCRIPT_DIR/check_cut_parts.py" "$PCREC" "$WORKDIR/cut" \
-        --every "${CUT_EVERY:-53}" --jobs "$JOBS" || rc=1
-    echo "== B4 G1: split.rxt re-asked of libpcre2 =="
+        --every "${CUT_EVERY:-53}" --jobs "$JOBS" || red K263
+    fi
+    if group G1 "B4 G1: split.rxt re-asked of libpcre2"; then
     if "$CC" -O2 $PCRE2_CFLAGS -o "$WORKDIR/pcre2_oracle" "$ROOT_DIR/tests/fuzz/pcre2_oracle.c" \
             $PCRE2_LIBS 2>"$WORKDIR/oracle.err"; then
-        python3 -I "$SCRIPT_DIR/verify_split.py" "$WORKDIR/pcre2_oracle" "$WORKDIR/vs" || rc=1
+        python3 -I "$SCRIPT_DIR/verify_split.py" "$WORKDIR/pcre2_oracle" "$WORKDIR/vs" || red G1
     else
         echo "FAIL: test-compound: tests/fuzz/pcre2_oracle.c did not build: $(head -3 "$WORKDIR/oracle.err")"
         rc=1
     fi
+    fi
 else
     echo "SKIP: test-compound B0 K184's answers, K263's cuts, B4 G2 and G1's re-check: libpcre2-8 is not available (tests/lib/resolve_pcre2.sh)"
 fi
+if [ -n "$ONLY" ] && [ "$ran" -eq 0 ]; then
+    echo "FAIL: test-compound: COMPOUND_ONLY='$ONLY' ran no group"; rc=1
+fi
+[ -z "$ONLY" ] || echo "test-compound: $ran group(s) run of COMPOUND_ONLY='$ONLY'"
 [ "$rc" -eq 0 ] && echo "test-compound: PASS" || echo "test-compound: FAIL"
 exit $rc
