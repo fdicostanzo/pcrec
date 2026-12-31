@@ -4290,3 +4290,16 @@ Branch lane/memfn-r62 @ 794c3c778. The landing commit is b619eaff5 (program-only
   - tests/ci/{cloud_axes_shards,cloud_mech_shards}.tsv, tests/lib/san_excluded.txt;
   - tests/mech/ (41 files: the rows), tests/memfn/ (21 files).
 - **Reports:** docs/dev/lanes/r64u3_report.md, r64u3fix_report.md, r64u3rb_report.md.
+
+## notice: R-69 NEED 1 (the cause of the 13 losers) — ANSWERED (2026-12-31)
+
+- **Lane r69why** (opus, reading only): lane/memfn-r69why @ a0458d586, report docs/dev/lanes/r69why_report.md; evidence r69why_evidence/ (cause.md, predictions written before timing). Main's Linux runs are on lane/r69why-linux (asm a2eb0423d, timing 1f58cd3da).
+- **CAUSE:**
+  - R-67's gcc loop puts the bound `c+K<n` into the pointer limit, so the stop path has no bound branch.
+  - Today's loop tests it there, with a branch that is never taken.
+  - The instructions a byte are equal. Without that branch, gcc's layout costs 0.15-1.84 extra mispredicts per stop on Zen 4.
+- **CHECK (one change, P5): HOLDS.** N.bnd is N with that compare and branch restored and nothing else changed in the machine code. It gets O's misses on 13 of 13 cells. Cycles against today's loop are 0.94-1.04; against R-67's, 0.79-1.05.
+- **Refuted:** P1 and P2 (`__builtin_expect`); and P6 as written (gcc rebuilt the loop, so it did not isolate the branch). Control g0049 is clean.
+- **MENDABLE:** R-67's loop with the stop path's bound branch kept. Its x86 cost is 0 a byte and about 3 instructions a stop.
+- **Constraints for the design:** D252 (the same text for every compiler; clang's machine code equal to today's, per R-69's DONE WHEN). The bit test's place is a separate cause, not measured here; it is the design's question on fresh patterns.
+- **NEXT:** the R-69 design (one critic), after R-70. Main is asked for its numbers.
