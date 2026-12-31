@@ -1709,28 +1709,19 @@ static void fit_trace_admit_attrib(Ctx *cx)
 }
 #endif
 
-/* Is the VM-free search turned on for this compile: its axis row's default, the
- * test lever over it, and the public deny over both. */
-static bool vm_free_search_on(Ctx *cx)
-{
-    if (pcrec_opt_has(cx->opt, PCREC_NO_VM_FREE_SEARCH)) return false;
-    return pcrec_axis_on(cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0) ||
-           pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_VM_FREE_SEARCH);
-}
-
 /* [ENG-TDFA] U4d THE SPLIT'S RULE, selection's part (fixcap_design.md section
  * 4.1): the captures are the only reason the DFA cannot be the whole artifact
  * (`others`, the AND over every other row), every group is unset or at a fixed
- * place, and the caller did not name the VM
+ * place, and the caller neither named the VM
  * (`--engine=vm` is the independent second derivation, whatever else is
- * passed). The driver asks the rest where it builds the prefilter, and so
+ * passed) nor denied the form. The driver asks the rest where it builds the prefilter, and so
  * only where there is one: its language is the pattern's own, and no split of
  * this compile was declined. */
 static bool split_open(Ctx *cx, const EngineFit *fit, unsigned others)
 {
     return fit->chosen == ENGM_VM && (others & ENGM_DFA) &&
            fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&
-           vm_free_search_on(cx);
+           pcrec_axis_on(cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0);
 }
 
 /* Decides which of ENGM_DFA/ENGM_VM this pattern may build, whether the VM's

@@ -513,6 +513,13 @@ ARM_BASES = {"byte": (), "utf8": ("-e", "utf8")}
 # both). Floors are pinned AT the measured value; a manifest that became cover
 # is re-chosen from the arm's non-cover movers (the original's form where one
 # was listed). Cells marked "S3 re-pin" below name the old value.
+# U4d-iv RE-PIN (lane capu4d6, 2026-12-30): a pattern whose groups are all at
+# fixed places is searched by the DFA alone (tuning.md 2.63), and then often by
+# a form that reads no such step (rev-end, cover). MEASURED per pattern by
+# docs/dev/lanes/capu4d6_evidence/armloss.py: byte end-window 253 by default and
+# 288 with -fno-vm-free-search on both sides, the 35 between them all
+# RX_VM_SEARCH "dfa", none joined. The witnesses `(ABC)` and `(\b)x` left
+# their arms the same way.
 DIFFER_PINS = {
     # plain arms: the encoding and caseless populations (§3.3 item 2)
     ("byte", "-e utf8", "c-default"): (3188, 674, b"a"),
@@ -524,9 +531,9 @@ DIFFER_PINS = {
     # the start-family deny/force arms (§3.4's table), byte base
     ("byte", "-fno-offset-skip", "c-default"): (328, 328, b"ab+"),    # S3 re-pin (was 513/513, b"ab")
     ("byte", "-fno-offset-skip", "c-vm"): (0, 0, None),
-    ("byte", "-fno-run-prefilter", "c-default"): (54, 54, b"(ABC)"),    # S3 re-pin (was 127/127, b"fi"); was 132: REVEND re-pin, header
+    ("byte", "-fno-run-prefilter", "c-default"): (54, 54, b"(abc)+"),    # U4d-iv: manifest was b"(ABC)"; S3 re-pin (was 127/127, b"fi"); was 132: REVEND re-pin, header
     ("byte", "-fno-run-prefilter", "c-vm"): (0, 0, None),
-    ("byte", "-fno-start-set", "c-default"): (136, 136, b"(\\b)x"),    # S3 re-pin (manifest was b"\\Bx")
+    ("byte", "-fno-start-set", "c-default"): (136, 136, b"(a)\\1"),    # U4d-iv: manifest was b"(\\b)x"; S3 re-pin (manifest was b"\\Bx")
     ("byte", "-fno-start-set", "c-vm"): (2327, 2327, b"."),
     ("byte", "--harness=no-start-pinned", "c-default"): (183, 183, b".*"),
     ("byte", "--harness=no-start-pinned", "c-vm"): (0, 0, None),
@@ -536,7 +543,7 @@ DIFFER_PINS = {
     ("byte", "-fno-hyb-reseed", "c-vm"): (0, 0, None),
     ("byte", "--harness=no-vm-anchor-bound", "c-default"): (337, 337, b"^(a)"),
     ("byte", "--harness=no-vm-anchor-bound", "c-vm"): (488, 488, b"^"),
-    ("byte", "--harness=no-end-window", "c-default"): (272, 272, b"^$"),    # was 288, b"$": REVEND re-pin, header
+    ("byte", "--harness=no-end-window", "c-default"): (253, 253, b"^$"),    # U4d-iv re-pin 2026-12-30 (was 272), header; was 288, b"$": REVEND re-pin, header
     ("byte", "--harness=no-end-window", "c-vm"): (288, 288, b"$"),
     ("byte", "-fno-req-byte", "c-default"): (2639, 2043, b"$"),
     ("byte", "-fno-req-byte", "c-vm"): (3222, 2043, b"$"),
@@ -579,7 +586,7 @@ DIFFER_PINS = {
     ("utf8", "-fno-offset-skip", "c-vm"): (0, 0, None),
     ("utf8", "-fno-run-prefilter", "c-default"): (2, 2, b"frank|fred"),    # S3 re-pin (was 3/3, b"aa(?i:a)")
     ("utf8", "-fno-run-prefilter", "c-vm"): (0, 0, None),
-    ("utf8", "-fno-start-set", "c-default"): (127, 127, b"(\\b)x"),    # S3 re-pin (manifest was b"\\Bx")
+    ("utf8", "-fno-start-set", "c-default"): (127, 127, b"(a)\\1"),    # U4d-iv: manifest was b"(\\b)x"; S3 re-pin (manifest was b"\\Bx")
     ("utf8", "-fno-start-set", "c-vm"): (2352, 2352, b"."),
     ("utf8", "--harness=no-start-pinned", "c-default"): (183, 183, b".*"),
     ("utf8", "--harness=no-start-pinned", "c-vm"): (0, 0, None),

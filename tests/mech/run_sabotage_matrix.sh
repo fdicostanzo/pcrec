@@ -426,11 +426,11 @@
 #     because the harness runs these patterns on the default engine, the VM.
 #     Registered before S5436.
 #   vmfree — added 2026-12-26 ([ENG-TDFA] U4d-iii, lane capu4d3); runs
-#     tests/captures/run_split.sh: the VM-free search, a form only
-#     pcrec-harness's lever turns on, read beside the default artifact over
-#     the corpus, asked against libpcre2, and its witnesses in a check build
-#     of the sabotaged tree. Its own arm because no suite that compiles with
-#     the shipped pcrec meets the form. Registered before S5600.
+#     tests/captures/run_split.sh: the VM-free search, read beside the denied
+#     artifact over the corpus, held to a model of which patterns take it,
+#     asked against libpcre2, and its witnesses in a check build of the
+#     sabotaged tree. Its own arm because a pattern that wrongly keeps the VM's
+#     search answers right everywhere else. Registered before S5600.
 #   spanstore — added 2026-12-27 ([ENG-TDFA], D241, lane caprepb); runs
 #     tests/captures/run_span_store.sh: the end of a span is stored as
 #     unsigned, read in the emitted text, in -Wconversion and in gcc's machine

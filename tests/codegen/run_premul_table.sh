@@ -177,6 +177,9 @@ read_artifact() {
         # ---- (i) DERIVED: emitted matcher text, and nothing else -----------
         # The transition table DECLARATIONS. The TYPE is the form and the
         # SUBSCRIPT is states*classes; emit_tr_table writes both in one line.
+        # [ENG-TDFA] U4d the anchored machine under its other name: the walk a
+        # search itself makes of it (a VM-free searchs tie, a landmark walk).
+        { gsub(/rx_lmverify_/, "rx_anchored_") }
         /^    static const short rx_forward_next_state\[/          { fpm = 0; fent = ent($0) }
         /^    static const unsigned short rx_forward_next_state\[/ { fpm = 1; fent = ent($0) }
         /^    static const short rx_reverse_next_state\[/          { rpm = 0; rent = ent($0) }

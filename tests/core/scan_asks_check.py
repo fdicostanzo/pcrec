@@ -21,8 +21,8 @@ COLL = '-fprefilter-collapse'
 SPLIT = r"FINISH rows disagree with the window"   # the two halves of one boundary, one of them lied to
 # reader: (truth, pattern, options, a line only the wrong answer writes)
 WITNESS = {
-    'vm-window':        [('no', '(?>(ab)|a)c$', [], SPLIT), ('yes', '(a)$', [], SPLIT)],
-    'projection':       [('no', 'a++a', [], SPLIT), ('yes', '(a|b\\n)$', [], SPLIT)],
+    'vm-window':        [('no', '(?>(ab)|a)c$', [], SPLIT), ('yes', '(a)$', ['-fno-vm-free-search'], SPLIT)],
+    'projection':       [('no', 'a++a', [], SPLIT), ('yes', '(a|b\\n)$', ['-fno-vm-free-search'], SPLIT)],
     'jump-gstart':      [('yes', r'(?:\Gab|x)(cat)\w{0,3}dog', [], r'RX_REQ_HANDOFF "1"'),
                          ('no', r'(?>\Ga|b)c', [], r'RX_REQ_HANDOFF "none"')],
     'jump':             [('yes', '(ab){3}@', [COLL], r'RX_REQ_HANDOFF "0"'),
@@ -38,9 +38,9 @@ WITNESS = {
     'size-warning':     [('no', '(a)b', ['--warn-emit-bytes=1'], r'prefilter language count-collapsed'),
                          ('yes', '(ab){3}@', [COLL, '--warn-emit-bytes=1'], r'prefilter language exact'),
                          ('no', '(?>(ab)|a)c', ['--warn-emit-bytes=1'], r'prefilter language count-collapsed')],
-    'dominated':        [('yes', '(a)$', [], r'RX_REQ_WHY "emitted"'), ('no', 'z(?=(a))', [], r'RX_REQ_WHY "dominated"')],
-    # the lever builds the split; a split told its machine is inexact is the guard's internal error
-    'split-search':     [('yes', '(a)$', ['--harness=vm-free-search'], r'runs a scan that accepts more than the pattern')],
+    'dominated':        [('yes', '(a)$', ['-fno-vm-free-search'], r'RX_REQ_WHY "emitted"'), ('no', 'z(?=(a))', [], r'RX_REQ_WHY "dominated"')],
+    # a split told its machine is inexact is the guard's internal error
+    'split-search':     [('yes', '(a)$', [], r'runs a scan that accepts more than the pattern')],
     'listing-span':     [('no', '(?>ab|a)c', ['--emit-facts'], r'^byte\tprefilter\tmatch\tyes\texact'),
                          ('yes', '(a)b', ['--emit-ir'], r'^prefilter-span\twider')],
     'listing-needs':    [('no', 'z(?=(a))', ['--emit-facts'], r'^byte\tprefilter\twider\tyes\texact'),

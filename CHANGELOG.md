@@ -24,14 +24,26 @@ scaffolding version, which changes far more often than a release does. See
   are ordinary characters. Such a pattern has no capture groups and runs on
   the DFA only, so one that grows past a limit is refused.
 
-- **`<PREFIX>_VM_SEARCH`, on every VM artifact, and `-fno-vm-free-search`**
-  (`docs/spec/match_api.md` §6.3.5, `docs/spec/tuning.md` §2.63). The macro
-  says which engine finishes a search. It reads `"vm"` on every artifact
-  today: the other form, a search that takes the capture groups from the DFA's
-  answer and never runs the backtracking program, is built and tested but is
-  off, and the option that denies it changes nothing until it is on. The new
-  line is 26 bytes of the emitted code, so a pattern within 26 bytes of a size
-  cap can now be refused, or take a smaller form.
+- **Searches of many patterns with capture groups no longer run the
+  backtracking engine** (`docs/spec/tuning.md` §2.63). Where every group sits
+  at a fixed distance from the match's start or end, as in
+  `(\d{4})-(\d{2})`, and the pattern cannot match the empty text,
+  `<prefix>_search` and the find-all iterator take the groups from the DFA's
+  answer. The matches and groups are the same, and the compiled matcher is
+  usually smaller. Such a search never gives up, but not every such pattern
+  gets it (§2.63 lists the conditions): drop the handling of a give-up from a
+  search only where the generated `<PREFIX>_VM_SEARCH` reads `"dfa"`, or
+  `<PREFIX>_ENGINE` does. `([a-z]*)` keeps the old search. `<prefix>_match` and
+  `<prefix>_match_caps` are unchanged and can still give up, except in a
+  pattern that can never match, such as `((?=abc)z)`, which now gets a DFA
+  matcher whole.
+  `-fno-vm-free-search` brings the old search back; it can be faster for a
+  few patterns, such as `\b(\w\w)\b`, or `([+-])\d` where matches are many
+  (§2.63 names them). The new
+  macro `<PREFIX>_VM_SEARCH`, on every VM artifact, says which engine finishes
+  a search, `"dfa"` or `"vm"` (`docs/spec/match_api.md` §6.3.5). Its line is
+  26 bytes of the emitted code, so a pattern within 26 bytes of a size cap can
+  now be refused, or take a smaller form.
 
 ### Changed
 

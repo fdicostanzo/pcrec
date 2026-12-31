@@ -3,9 +3,11 @@
 (review r420, docs/dev/reviews/; the class guard of K278, D203). Run by run_fallback_table.sh section (h).
 
 COMPILER is a trace build with BOTH emitted-byte limits lowered to 1000, so that the options (raise-only) can put a limit
-anywhere above. Each pattern is compiled by default and with -fno-prefilter, --engine=vm and --unroll=1, the limits out of
-the way (a pattern flagged 8 keeps --unroll=8 in every form, and --unroll=1 is not asked of it); then, for the total
-bytes and for the code bytes, the default is compiled again with that limit SLACK above the smallest of them. A default refused -- there, or with the limits out of the way -- while another form fits is a FAIL.
+anywhere above. Each pattern is compiled by default and with -fno-prefilter, --engine=vm, --unroll=1 and -fno-vm-free-search
+(the way back of the row `decline-split`), the limits out of the way (a pattern flagged 8 keeps --unroll=8 in every form,
+and --unroll=1 is not asked of it); then, for the total bytes and for the code bytes, the default is compiled again with that
+limit SLACK above the smallest of them. A default refused -- there, or with the limits out of the way -- while another form
+fits is a FAIL.
 ONE exception: the smallest form is --unroll=1 and the default's run did take `unroll-rescue` (limits.md §8a¶5: the
 compiler does not take a factor that declares less capacity, and the refusal is its answer).
 It sees the forms and patterns it is given, no others. FORMS_J sets the pool (default: the cores, at most 8); the named
@@ -13,9 +15,9 @@ bug patterns are also run serially, and must come out as they did in the pool.""
 import os, re, sys, subprocess
 from multiprocessing import Pool
 
-ALT = ('-fno-prefilter', '--engine=vm', '--unroll=1')
+ALT = ('-fno-prefilter', '--engine=vm', '--unroll=1', '-fno-vm-free-search')
 BIG, SLACK, SECONDS = 100000000, 400, 60
-NAMED = ('K177', 'K179', 'K207-5', 'K207-7', 'K278', 'K278-islands')
+NAMED = ('K177', 'K179', 'K207-5', 'K207-7', 'K278', 'K278-islands', 'split-wait')
 # Floors (K35): the limits asked (120 when written) and the defaults refused with the limits out of the way that were
 # still asked of the forms (3: patterns libpcre2 refuses too, so no form fits them).
 FLOOR, REFUSED_FLOOR = 115, 3

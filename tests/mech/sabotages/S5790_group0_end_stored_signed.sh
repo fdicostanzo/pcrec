@@ -5,7 +5,7 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="spanstore"
 SAB_DESC='group 0 writes its end with the slot'"'"'s own signed type, so gcc joins start and end into one store and the next search waits for it; no answer moves'
 SAB_DOC_FIGURE="docs/dev/lanes/caprepb_report.md, Checks run. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S5790"
-SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=vm-free-search --features all -p rx -o - --pattern "(dog|cat|bird|fish)" | grep -F "*(unsigned __PTRDIFF_TYPE__ *)&capture_spans[0][1]" >/dev/null && echo REACH-UNSIGNED-END'
+SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(dog|cat|bird|fish)" | grep -F "*(unsigned __PTRDIFF_TYPE__ *)&capture_spans[0][1]" >/dev/null && echo REACH-UNSIGNED-END'
 SAB_REACH_EXPECT="REACH-UNSIGNED-END"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

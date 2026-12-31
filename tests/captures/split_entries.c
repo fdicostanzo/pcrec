@@ -1,7 +1,7 @@
 /* tests/captures/split_entries.c -- [ENG-TDFA] U4d: writes the artifact of one pattern that exports the search entry and
  * nothing else (no iterator, so no `<p>__find`: the search's own prologue is then the only check of the caller's start).
  * No option asks for that; it is `PcrecEmitIn.req`, as tests/compound/compound_drive.c drives it.
- *   split_entries byte|utf8 split|default PATTERN > ARTIFACT.c
+ *   split_entries byte|utf8 split|denied PATTERN > ARTIFACT.c
  * Built by run_split.sh with -DPROBE='"ARTIFACT.c"' it is instead the program that asks such an artifact: on each text,
  * the search from every start up to two past the end, those inside a character too, one line of answers. */
 #ifdef PROBE
@@ -36,9 +36,9 @@ int main(int argc, char **argv)
     o.prefix = "rx";
     o.features = "all";
     if (!strcmp(argv[1], "utf8")) o.encoding = PCREC_ENC_UTF8;
-    const PcrecHarnessOptions h = { .vm_free_search = !strcmp(argv[2], "split") };
+    if (strcmp(argv[2], "split")) o.flags |= PCREC_NO_VM_FREE_SEARCH;
     const PcrecEntryReq req = { PCREC_ENTRY_BIT(PCREC_ENTRY_SEARCH), 0 };
-    const PcrecEmitIn in = { .req = &req, .bound = PCREC_PB_UNSTATED, .harness = &h };
+    const PcrecEmitIn in = { .req = &req, .bound = PCREC_PB_UNSTATED };
     pcrec_output out;
     pcrec_error err;
     if (pcrec_compile_driver(argv[3], &o, &out, &err, NULL, NULL, NULL, NULL, NULL, &in) != 0) {

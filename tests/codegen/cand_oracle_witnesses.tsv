@@ -18,6 +18,7 @@
 # witnessed by the shipped build since S3 (below).
 #
 # ROW	FLAGS	PATTERN
+# [ENG-TDFA] U4d-iv: a row of the VM's own search takes -fno-vm-free-search where its witness's groups are all at fixed places.
 empty	-	[^\x00-\xff]
 empty	-	^\B\b
 rev-end	-	abc$
@@ -32,8 +33,8 @@ landmark-walk	-	(?:ab|cd)+@x
 landmark-walk	-	[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
 composite	-fno-landmark-walk	[a-z]+@x
 composite	-	^a
-window	-	(abc)$
-window-none	-	a(b|c)+d
+window	-fno-vm-free-search	(abc)$
+window-none	-fno-vm-free-search	a(b|c)+d
 # RE-AIMED 2026-12-01 (lane l2build, span_arms L2): `[a-z](?=the)` became a `handoff` artifact (L2 lists
 # `[a-z]the`), so presence-none and adaptive-dense read `[a-z](?=[a-z][a-z])` (a body under the run floor).
 # Stamps moved on the old witness (lane l2fix, review r140 RESEED-1): `RX_DFA_PREFILTER` `byte-class` ->
@@ -57,9 +58,9 @@ untestable	-	cat|dog
 ceiling	-	^((?1)a)$
 # [FIND-MINW] (lane minw): every match of a(b|c)+d is at least 3 bytes, so it is
 # `min-width` since abi 103; a(b|c)* (width 1) and the inverse lever keep `width-none`
-min-width	-	a(b|c)+d
+min-width	-fno-vm-free-search	a(b|c)+d
 width-none	-	a(b|c)*
-width-none	--harness=no-min-width	a(b|c)+d
+width-none	--harness=no-min-width -fno-vm-free-search	a(b|c)+d
 handoff	--memfn=no-window-search	\d\dxyz
 scan-from-startpos	-fno-req-handoff --memfn=no-window-search	\d\dxyz
 # [REQRUN-VM] the VM attempt loop's rows (tuning.md §2.41¶8b): the whole run
@@ -104,7 +105,7 @@ memchr	-	a(b|c)+d
 byte-class-bounded	-e utf8 --memfn=no-window-search	[ab]\b
 byte-class	--memfn=no-window-search	\d
 pred-memchr	-	(?m)^ERROR
-next-none	-	a(b|c)+d
+next-none	-fno-vm-free-search	a(b|c)+d
 next-none	--engine=vm -fno-start-set	I
 exact	-	a(b|c)+d
 clamped	-e utf8	[^b]*+c
@@ -116,10 +117,10 @@ adaptive	-	[^b]*+c
 fixed	-fno-hyb-reseed	[^b]*+c
 bot	-	^(a)(b|c)
 attempt-gstart	-	\Ga(b)
-vm-anchored	-	^(a)(b|c)
-vm-gstart	-	\Ga(b)
-all	-	a(b|c)+d
-all	--harness=no-vm-anchor-bound	^(a)(b|c)
+vm-anchored	-fno-vm-free-search	^(a)(b|c)
+vm-gstart	-fno-vm-free-search	\Ga(b)
+all	-fno-vm-free-search	a(b|c)+d
+all	--harness=no-vm-anchor-bound -fno-vm-free-search	^(a)(b|c)
 pinned	-	a?+
 reverse-pass	--harness=no-start-pinned	a?+
 reverse-pass	-	a(b|c)+d
@@ -144,12 +145,13 @@ search-from	--harness=no-anchored-dfa --harness=no-rev-end-onewalk	\s+$
 # D164 B3: a constant mark_prio finishes at prio-const, so the witness is the
 # state-dependent hybrid, and the two-seed walk under the deny.
 search-from	-	(?:(\s+)|x(\s*?))$
-search-from	--harness=no-rev-end-onewalk	(\s+)$
+search-from	--harness=no-rev-end-onewalk -fno-vm-free-search	(\s+)$
 # D164 B3 prio-const: a tagged walk whose mark_prio is a constant (DFA route
 # `\s+$` const0, `\s*?$` const1; VM hybrid `(\s+)$`).
 prio-const	-	\s+$
 prio-const	-	\s*?$
 prio-const	-	(\s+)$
+prio-const	-fno-vm-free-search	(\s+)$
 nomatch	-	[^\x00-\xff]
 nomatch	-	^\B\b
 nomatch	-	abc$

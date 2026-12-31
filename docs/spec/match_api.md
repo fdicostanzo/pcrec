@@ -1533,7 +1533,9 @@ so a thread's nominal size equals the headroom only at call depth ~0. At depth
 ~0 on a musl-default 128 KB thread that artifact matches every subject the fast
 tier holds and faults on one deep enough to escalate; a glibc-default 8 MB main
 thread is unaffected, and a statically bounded pattern pays nothing extra
-(`a(b|c)+d`'s entry frame is 208 bytes). Which subjects escalate depends on
+(`a(b|c)+d`'s entry frame is 208 bytes under `-fno-vm-free-search`; by default
+the DFA finishes its search, `<PREFIX>_VM_SEARCH "dfa"` (§6.3.5¶9), which uses
+no backtracking storage at all). Which subjects escalate depends on
 pattern and subject, not on anything a caller can bound in advance. **The
 remedy is the `_in` entries** (§10): their own frame measures 144 bytes at
 `-O2` (312 with the two statics they call through, 224 at `-O3`), and the
@@ -2168,7 +2170,8 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
 <a id="s6-3-4-p1"></a>[6.3.4¶1] The stamps in this group describe the DFA SCAN and are on every artifact that
 contains one — DFA artifacts and VM hybrids — except `<PREFIX>_DFA_MATCH`,
 which describes an ENTRY and is on DFA artifacts only. On a DFA artifact
-measured on `'(?:[a-z]+)@(?:[a-z]+)'`, and on the hybrid `'a(b|c)+d'`:
+measured on `'(?:[a-z]+)@(?:[a-z]+)'`, and on the hybrid `'a(b|c)+d'`, whose
+search that DFA finishes (`RX_VM_SEARCH "dfa"`, §6.3.5¶9):
 
 ```c
 #define RX_ENGINE        "dfa"
@@ -2178,8 +2181,8 @@ measured on `'(?:[a-z]+)@(?:[a-z]+)'`, and on the hybrid `'a(b|c)+d'`:
 ```
 ```c
 #define RX_ENGINE        "vm"            /* the artifact's own engine */
-#define RX_VM_PREFILTER  "hybrid"        /* the VM runs a DFA ahead of its program */
-#define RX_DFA_SCAN      "unanchored"    /* ...and this is that DFA */
+#define RX_VM_PREFILTER  "hybrid"        /* it holds a DFA scan beside its program */
+#define RX_DFA_SCAN      "landmark-walk" /* ...and this is that scan */
 #define RX_DFA_PREFILTER "memchr"        /* ...and this is its candidate-start filter */
 #define RX_DFA_TABLE     "premultiplied" /* ...and this is its table's encoding */
 ```
@@ -2193,7 +2196,7 @@ apart. Mirrored by `rx_info.scan`.
 |---|---|
 | `"unanchored"` | the O(n) forward scan from `search_from` (D7), followed by a reverse pass that recovers the match start unless `RX_DFA_START` is `"pinned"` |
 | `"rev-end"` | every match ends at the subject's end or just before a final newline (`tuning.md` §2.46): the artifact's reverse machine walks back from each possible end, and the smallest accepting position is the match start; no forward scan runs unless a tie between the two ends needs one forward run from that start |
-| `"cover"` | every match is one fixed-width window of `k` bytes, up to the window search's width (`tuning.md` §2.56), and the compiler PROVES that testing every position of that window, plus the one context byte before and after it, decides a match exactly: the artifact's window search yields candidates in order, the first IS the leftmost match, and the artifact reports `[c, c + k)` with no machine run, forward or reverse. On by default (`tuning.md` §2.43¶3d); `--memfn=no-window-search` denies it, and the artifact is then the `"unanchored"` one |
+| `"cover"` | every match is one fixed-width window of `k` bytes, up to the window search's width (`tuning.md` §2.56), and the compiler PROVES that testing every position of that window, plus the one context byte before and after it, decides a match exactly: the artifact's window search yields candidates in order, the first IS the leftmost match, and the artifact reports `[c, c + k)` with no machine run, forward or reverse. On by default (`tuning.md` §2.43¶3d); `--memfn=no-window-search` denies it, and the artifact then takes the next search that applies, which may be the `"landmark-walk"` one rather than the `"unanchored"` one. A VM artifact whose search the DFA finishes (`<PREFIX>_VM_SEARCH "dfa"`) does not take it where no place of the match admits at most two byte values (`tuning.md` §2.63¶2a, temporary) |
 | `"landmark-walk"` | the pattern's one branch passes a byte class L whose bytes the part before it can never consume (`tuning.md` §2.54): the search finds each occurrence of L from `search_from` up, walks the artifact's reverse machine of that prefix and L back from it to the smallest possible start, and runs the anchored machine once from there; where that run already read past the next occurrence, it continues as the `"unanchored"` scan from that start |
 | `"char-step"` | the pattern needs a character set that is not byte-expressible under `-e utf8` (UCP `\b`/`\B`, `cli.md` §1.9¶7): the forward machine steps an ASCII byte through its table and a whole non-ASCII character (or one ill-formed byte) as one symbol, the end is found by that walk, and the start by the reverse machine stepping back the same way (`<PREFIX>_DFA_START "reverse-pass"`); no prefilter, skip or scan edge runs in front of it at this build (the necessary-byte pre-check does run in front, and where `<PREFIX>_REQ_HANDOFF` is not `"none"` it gives the walk its start, [§6.3.7¶11](#s6-3-7-p11)), and a failing `<prefix>_match` runs the whole walk (`<PREFIX>_DFA_MATCH "search-filter"`, §3.2¶6) |
 | `"attempt"` | the per-start-position computed-goto loop of a pattern with a start anchor (`^`, `\A`, `\G`) that the one-pass search does not take: one attempt answers, a `\G` can be reached, one byte value stands before every start (`(?m)^`), the one-pass machines pass a limit, or `-fno-one-pass-caret` was given (`tuning.md` §2.64¶2) |
@@ -2365,8 +2368,9 @@ value set does not describe.
 #define RX_VM_RESEED             "exact"
 ```
 
-<a id="s6-3-5-p1"></a>[6.3.5¶1] Three independent questions: whether the VM runs a DFA ahead of its program
-(`_VM_PREFILTER`), what candidate-start filter that DFA's own scan carries
+<a id="s6-3-5-p1"></a>[6.3.5¶1] Four independent questions: whether the artifact holds a DFA scan beside
+its VM program (`_VM_PREFILTER`), which of the two finishes a search
+(`_VM_SEARCH`), what candidate-start filter that DFA's own scan carries
 (`_DFA_PREFILTER`, §6.3.4), and which LANGUAGE the DFA recognises
 (`_VM_PREFILTER_LANG`).
 
@@ -2376,7 +2380,7 @@ it; `rx_info.scan != NULL` is its run-time reading.
 <!-- value-set: RX_VM_PREFILTER -->
 | value | meaning |
 |---|---|
-| `"hybrid"` | the VM runs a capture-erased DFA scan ahead of its program, inlined as `<prefix>_prefilter`; the artifact carries the §6.3.4 stamps |
+| `"hybrid"` | a search runs a DFA scan first, inlined as `<prefix>_prefilter`; the artifact carries the §6.3.4 stamps. Where `<PREFIX>_VM_SEARCH` is `"vm"` the VM program runs behind it; where it is `"dfa"` (¶9) the scan's answer is the search's |
 | `"none"` | no DFA scan runs ahead; every attempt position is the VM's own |
 
 <a id="s6-3-5-p3"></a>[6.3.5¶3] **`<PREFIX>_VM_PREFILTER_WHY`** — emitted ONLY where the size-cap ladder's last
@@ -2726,7 +2730,8 @@ minimum width is at the analysis ceiling (the language is EMPTY); its
 <a id="s6-3-8-p10"></a>[6.3.8¶10] **`<PREFIX>_VM_FRAMELESS`** — `1` if and only if the VM program emits no
 `RX_PUSH` site and no linked call, i.e. the fail label has no pop-and-resume
 `goto *` dispatch; `0` otherwise. A scalar boolean (a whole-artifact fact).
-`1` also means the artifact's eight entry-chain statics are ELIGIBLE for
+`1` also means the artifact's eight entry-chain statics (seven where
+`<PREFIX>_VM_SEARCH` is `"dfa"`, §6.3.5¶9) are ELIGIBLE for
 `static inline __attribute__((always_inline))`; `<PREFIX>_VM_ENTRY_SHAPE` says
 which carry it. `0` means none does (a framed artifact is `"plain"` by
 construction: gcc refuses `always_inline` on a function containing a computed
@@ -2738,7 +2743,9 @@ goto).
 
 <a id="s6-3-8-p11"></a>[6.3.8¶11] **`<PREFIX>_VM_ENTRY_SHAPE`** and **`<PREFIX>_VM_PROGRAM_BYTES`** — the rung
 the emitter took for the artifact's six entries, and the program size it was
-chosen from (`tuning.md` §2.21).
+chosen from (`tuning.md` §2.21). The table counts for `<PREFIX>_VM_SEARCH "vm"`;
+where it is `"dfa"` (§6.3.5¶9) the two search entries hold no body, so `"inline"`
+is four bodies, and there are seven statics.
 
 ```c
 #define RX_VM_ENTRY_SHAPE   "forward"   /* or "plain", "shared", "inline" */
@@ -2842,7 +2849,8 @@ class. `0` under `-fno-cls-pack`; `-fno-cls-kit` denies the atom table too.
 | `"unanchored"` | nothing was proved, or the vm-anchor-bound denial (`tuning.md` §2.25) was given |
 
 <a id="s6-3-8-p19"></a>[6.3.8¶19] Either non-`"unanchored"` value means the emitted search loop stops after one
-attempt (`tuning.md` §2.25). The fact is `pcrec_start_anchor`'s, derived above
+attempt (`tuning.md` §2.25); where `<PREFIX>_VM_SEARCH` is `"dfa"` that loop is the
+DFA scan's, which `<PREFIX>_DFA_SCAN` names. The fact is `pcrec_start_anchor`'s, derived above
 either engine; on a DFA artifact with the fact `<PREFIX>_DFA_SCAN` reads
 `"attempt"`, which other patterns read too (§6.3.4). `"unanchored"` does not mean "not anchored": a
 denied build and a backreference-leading pattern report it too.
@@ -4068,6 +4076,9 @@ scratch on the full stamped default, by calling a non-inlined internal
 function that owns that storage. The second run's result is what the caller
 gets. Every other outcome — a match, a no-match, `PCREC_ERR_STEPS`, `_WORK`,
 `_RECURSE`, a below-the-floor code — is returned from the first run.
+Where `<PREFIX>_VM_SEARCH` is `"dfa"` (§6.3.5¶9) `<prefix>_search` is outside the
+rule: it needs no such storage and never gives up, so `<prefix>_search_in` saves
+no stack there.
 `-fno-tiered-entry` (`tuning.md` §2.12) restores the single-tier shape without
 changing call sites.
 

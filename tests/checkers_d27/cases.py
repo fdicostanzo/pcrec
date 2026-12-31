@@ -475,11 +475,15 @@ a\K(?=b)b
 (?<=ab)(?>c)
 (?:(a)|b)(?<!ab)c
 """.split("\n")
+# D206's form, a third exception, GRANTED by main 2026-12-30 (lane capu4d4; D208 section 6 puts the VM-free search on by
+# default): no subject matches this pattern (the byte before `c` is the group's `a`, never `b`), so by default it is the
+# empty DFA artifact. The deny keeps the old promise, which this cell now tests; the expectation is unchanged.
+P5_NEVER = [r"(a)(?<=ab)c"]
 for h in p5:
     if h.strip():
         # extract P5: "the other reason is named in RX_ENGINE_WHY": a vm artifact carries a non-empty why (its wording
         # is stated only for (a)(?=b) = "capture group at pattern offset 0", sec 3.4, pinned in W3.4)
-        add("P5", h, dfl="vm", den="vm", why_nonempty=True)
+        add("P5", h, fl=["-fno-vm-free-search"] if h in P5_NEVER else (), dfl="vm", den="vm", why_nonempty=True)
 
 # ---------------------------------------------------------------- hosted lookaround beside constructs that are DFA-able anyway
 for h in [r"(?=ab)a++b", r"(?=ab)a?+b", r"(?<=ab)c++", r"(?<=ab)c*+", r"(?<=ab)c?+d", r"\G(?=ab)a", r"(?=ab)\Aa", r"(?=ab)a\Gb",

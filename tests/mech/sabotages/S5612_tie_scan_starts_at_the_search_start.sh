@@ -5,8 +5,8 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="vmfree"
 SAB_DESC='the tie'"'"'s own scan begins where the search began and not at the match'"'"'s start'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5612."
-SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=vm-free-search --features all -p rx -o - --pattern "(x)(?:(?:a|ab|b)*(?:\\n|\\n\\n)?)\$" | grep "^#define RX_VM_SEARCH" >/dev/null && echo REACH-VM-ARTIFACT-UNDER-LEVER'
-SAB_REACH_EXPECT="REACH-VM-ARTIFACT-UNDER-LEVER"
+SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(x)(?:(?:a|ab|b)*(?:\\n|\\n\\n)?)\$" | grep "^#define RX_VM_SEARCH \"dfa\"" >/dev/null && echo REACH-SPLIT'
+SAB_REACH_EXPECT="REACH-SPLIT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    pcrec_sb_puts(c, "        size_t scan_position = revend_start;\n"

@@ -638,8 +638,8 @@ psites="$(for kv in $DECLINE_PLANTS; do echo "${kv%%=*}"; done | sort)"
 # count (PCREC_DFA_BUILD_TRACE's `site=search` line) must be <= the census's
 # n_after (the empirical ceiling, red only by growth) AND equal the row's
 # exact pin (two-sided: a shrink is a finding too); the row count is pinned.
-# The default (no forced engine; the lever alone until U3 step 4c): six rows are capture groups, VM-bound,
-# whose search machine is still built and counted.
+# The default (no forced engine; the lever alone until U3 step 4c): six rows are fixed-place groups on the VM,
+# whose search the DFA finishes (U4d-iv): the exact machine is counted, not the VM's start filter.
 nsc=0 scfails0=$fails
 while IFS=$'\t' read -r scid scceil scpin scpat; do
     case "$scid" in ''|'#'*) continue ;; esac

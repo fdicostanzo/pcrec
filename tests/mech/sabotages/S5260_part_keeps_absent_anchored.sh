@@ -11,5 +11,6 @@ SAB_DESC="the member fold keeps the anchored machine of an artifact with no _mat
 SAB_DOC_FIGURE="PREDICTED: dfastamps [table] red on the two compound-part witnesses (RX__Q, RX__F)."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (!(m & CAND_ML) && !dfa_match_entries_emitted(cx)) m &= ~(unsigned)CAND_MA;'
+SAB_BEFORE='    if (!(m & CAND_ML) && !dfa_match_entries_emitted(cx) && !pcrec_fit_split(&cx->job->fit))
+        m &= ~(unsigned)CAND_MA;'
 SAB_AFTER='    /* SABOTAGE S5260: kept */'

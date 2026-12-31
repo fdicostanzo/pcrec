@@ -96,8 +96,8 @@ W = [                                    # row, pattern, flags, tokens
     ('hyb-reseed:clamped', r'(a|é)?(?<=.)\w', '', SHORT),
     ('hyb-reseed:anchored', '^((?:foo)+)(?<!é)', '', WORD),
     ('hyb-reseed:adaptive-dense', r'((?:éa){2})|(?<=ab)^\w+', '', SHORT),
-    ('hyb-reseed:adaptive', '((?:foo)+)(?<!é)', '', WORD),
-    ('hyb-reseed:fixed', '((?:foo)+)(?<!é)', '-fno-hyb-reseed', WORD),
+    ('hyb-reseed:adaptive', '((?:foo)+)(?:foo)?(?<!é)', '', WORD),
+    ('hyb-reseed:fixed', '((?:foo)+)(?:foo)?(?<!é)', '-fno-hyb-reseed', WORD),
     ('vm-start:none', r'(a)|\B', '', SHORT),
     ('vm-start:none', '(?<!é)', '--engine=vm', SHORT),
 ]

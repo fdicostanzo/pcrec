@@ -28,7 +28,7 @@
 # no pre-check; it is compiled under the cover row's deny, the default before S3.)
 # flags	pattern	kind	members	runlen	need	head_max	ctx_w	ctx_cut	ctx_exact	omin
 -	foo.*bar	DFA_SCAN	5	3	OPTIONAL	0	1	0	1	0
--	(x+)abcd	HYB_PF	5	5	OPTIONAL	0	6	0	6	0
+-fno-vm-free-search	(x+)abcd	HYB_PF	5	5	OPTIONAL	0	6	0	6	0
 # TH-5 / R-41 (S2 joint landing): an unbounded handoff K states the kit's named MF_HEAD_MAX_UNBOUNDED, which memfn.h defines as 2^40 (the interim number, unchanged).
 --engine=vm	(a+)+zq	VM_ATTEMPT	3	3	REQUIRED	1099511627776	1	0	1	0
 -	(?m)^abc	DFA_ATTEMPT	3	3	OPTIONAL	0	3	0	3	0

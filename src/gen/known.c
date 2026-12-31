@@ -528,6 +528,32 @@ static bool cc_utf8(CoverSt *st)
     return true;
 }
 
+/* C16 TEMPORARY (D257). In a match with groups to fill, some place admits at
+ * most two byte values, so the window search has a byte to look for. Where
+ * every place admits more it has none: it tests positions one by one or skips
+ * by a table, and the pattern keeps the forward scan in both cases. THE FACT is `PcrecCover.wide_groups`,
+ * computed here and nowhere else; the landmark walk's row `narrow-place` reads
+ * it too (src/gen/lmwalk.c), so such a pattern takes neither search. The sets
+ * are the match's own places: a byte a lookaround reads outside it is not
+ * asked. "Groups to fill" is the split (`pcrec_fit_split`): the same pattern
+ * without groups keeps the window search, and so does `--engine=dfa`.
+ * WHAT DELETES IT: the kit's request R-69 (memfn/docs/requests.md), once a
+ * window search that tests every position no longer loses to the forward scan.
+ * This row, that one, the field and `pcrec_wide_groups` go together. */
+enum { NARROW_PLACE_BYTES = 2 };
+static bool cc_narrow(CoverSt *st)
+{
+    PcrecCover *cv = st->cv;
+    if (!pcrec_fit_split(&st->cx->job->fit)) return true;
+    for (int d = 0; d < cv->end.k; d++) {
+        int n = 0;
+        for (int b = 0; b < 256; b++) n += kn_has(cv->sets[d], b);
+        if (n <= NARROW_PLACE_BYTES) return true;
+    }
+    cv->wide_groups = true;
+    return false;
+}
+
 /* C13: the REPORT description has a row that serves it: the kit's PURE ask
  * answers a class, not a refusal (r17b_prime.md §4.5 rule 1). */
 static bool cc_served(CoverSt *st)
@@ -560,9 +586,11 @@ static bool cc_proven(CoverSt *st)
  * `width-limit` (kind `limit`, cover_cap.md §11.2) is read right after C7:
  * the window search's width. Its kit-bound conjuncts are implied by the
  * width's range and the seam assertion at every legal build (review r32
- * F4; their removal is a plan row), so its `why` means the width. */
+ * F4; their removal is a plan row), so its `why` means the width. C16
+ * `narrow-place` is TEMPORARY (`cc_narrow`); it stands ahead of the kit's rows,
+ * so the kit is not asked for a search the pattern will not take. */
 typedef struct {
-    const char *cid;            /* C1..C15                                   */
+    const char *cid;            /* C1..C16                                   */
     const char *id;             /* the `why`                                 */
     const char *kind;           /* route / machine / limit / kit             */
     bool      (*holds)(CoverSt *st);
@@ -581,6 +609,7 @@ static const CoverConj cover_conj[] = {
     { "C10", "end-at-k",      "machine",   cc_end },
     { "C11", "after-agree",   "machine",   cc_after },
     { "C12", "utf8-start",    "machine",   cc_utf8 },
+    { "C16", "narrow-place",  "machine",   cc_narrow },   /* TEMPORARY: D257 */
     { "C13", "report-served", "kit",       cc_served },
     { "C14", "proven",        "kit",       cc_proven },
 };
@@ -622,6 +651,7 @@ const PcrecCover *pcrec_cover(Ctx *cx)
     cv->key_n = job->adfa.n;
     cv->key_fin = pcrec_cand_finisher_dfa(cx);
     job->cover = cv;
+    cv->wide_groups = false;
     cv->why = NULL;
     for (size_t i = 0; i < sizeof cover_conj / sizeof cover_conj[0]; i++) {
         st.detail = NULL;
@@ -678,6 +708,15 @@ const PcrecCover *pcrec_cover(Ctx *cx)
     }
 #endif
     return cv;
+}
+
+/* The fact of C16 for another table: does the pattern have groups to fill,
+ * would the window search take it, and has its match no place with at most two
+ * byte values? The cover decision is asked only where there are such groups.
+ * TEMPORARY, with C16 (D257). */
+bool pcrec_wide_groups(Ctx *cx)
+{
+    return pcrec_fit_split(&cx->job->fit) && pcrec_cover(cx)->wide_groups;
 }
 
 /* ---- the REPORT description ------------------------------------------- */

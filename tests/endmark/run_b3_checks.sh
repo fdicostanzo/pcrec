@@ -4,8 +4,9 @@
 # answer cannot see it, because every form is answer-identical by
 # construction. `make test-endmark`; mech arm `endmark`.
 #
-#   §1 ANSWERS, three arms: tests/endmark/b3_rows.rxt (libpcrec2-generated)
-#      under the default build, `--harness=no-anchored-dfa` (a `tagged` tie with no
+#   §1 ANSWERS, four arms: tests/endmark/b3_rows.rxt (libpcrec2-generated)
+#      under the default build, `-fno-vm-free-search` (the VM finishes a
+#      capture row's search), `--harness=no-anchored-dfa` (a `tagged` tie with no
 #      anchored machine RELOCATES over the lowered forward machine: S1's cell)
 #      and `--harness=no-rev-end-onewalk` (the denied form).
 #   §2 NAMED WITNESSES, one per row and class, the expectation written here
@@ -60,8 +61,8 @@ form_of() {   # form_of PCREC FLAGS... -- PATTERN  ->  "FORM PRIO"
                 print f, p; exit }'
 }
 
-# ---- §1 answers, three arms -------------------------------------------------
-for arm in "" "--harness=no-anchored-dfa" "--harness=no-rev-end-onewalk"; do
+# ---- §1 answers, four arms -------------------------------------------------
+for arm in "" "-fno-vm-free-search" "--harness=no-anchored-dfa" "--harness=no-rev-end-onewalk"; do
     RXTFLAGS="$arm" PCREC="$PCREC" PROCS="${PROCS:-4}" TMPDIR="$WORKDIR" \
         "$TIMEOUT_BIN" 600 bash "$ROOT_DIR/tests/harness/run.sh" "$SCRIPT_DIR/b3_rows.rxt" \
         > "$WORKDIR/ans.log" 2>&1
@@ -116,7 +117,7 @@ witness two-seed  -               byte -                     '\w$|x\s\b\z|\s$'
 witness two-seed  -               utf8 -                     '\w$|x\s\b$|\s$'
 witness tagged    const0          byte -                     '\s+$|x\s\b$'
 witness tagged    const1          byte -                     '\w$|x\s\B$|\s$'
-witness tagged    const1          byte -                     '(\B(?<=ab)\s+?$)'
+witness tagged    const1          byte -fno-vm-free-search   '(\B(?<=ab)\s+?$)'
 witness tagged    const0          byte -                     '(?s)\b_{0,2}(?>__).*\Z'
 witness denied    -               byte --harness=no-rev-end-onewalk  '\s+$'
 witness denied    -               byte --harness=no-rev-end-onewalk  '\d+$'

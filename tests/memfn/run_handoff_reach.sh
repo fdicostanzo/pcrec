@@ -47,12 +47,14 @@ if [ ! -x "$pcrec" ]; then
 fi
 
 reached=0
-# pattern <TAB> RX_REQ_HANDOFF <TAB> extra fixed string the artifact must carry ('-' = none)
-while IFS=$'\t' read -r pat want extra; do
+# pattern <TAB> RX_REQ_HANDOFF <TAB> extra fixed string the artifact must carry ('-' = none) <TAB> a flag, or nothing.
+# ([ENG-TDFA] U4d-iv: a pattern whose groups all stand at fixed places ends its search at the DFA's span, off this route;
+# two witnesses keep the route by -fno-vm-free-search, the arm the axes sweep renders over the whole corpus.)
+while IFS=$'\t' read -r pat want extra flag; do
     [ -z "$pat" ] && continue
     out="$work/w.c"
     rm -f "$out"
-    if ! "$pcrec" --features all -p rx -o "$out" --pattern "$pat" 2>"$work/err"; then
+    if ! "$pcrec" --features all ${flag:+"$flag"} -p rx -o "$out" --pattern "$pat" 2>"$work/err"; then
         bad "$pat: compile failed: $(head -c 200 "$work/err")"
         continue
     fi
@@ -77,10 +79,10 @@ while IFS=$'\t' read -r pat want extra; do
         bad "$pat: reaches the route but is not a pattern of tests/litscan/handoff.rxt or handoff_vm.rxt (the sweep would not render it)"
     fi
 done <<'WITNESSES'
-(ab)c?userpass	3	-
+(ab)c?userpass	3	-	-fno-vm-free-search
 (x)?userz	1	#define RX_DFA_PREFILTER "handoff"
 /(phpmyadmin|wp-admin)/[a-z]+\.php	3	#define RX_DFA_PREFILTER "handoff"
-(?i)(cat)s?dog	4	size_t ha = 0, hb = 0, wa
+(?i)(cat)s?dog	4	size_t ha = 0, hb = 0, wa	-fno-vm-free-search
 WITNESSES
 # ([RUN-POS-SET] S2, PCREC_MAX_REQ_RUN_POS_SET 2 -> 128) the php witness's
 # run is now the set run [7077][6d70][2d79]admin/[a-z] (the alternation's
