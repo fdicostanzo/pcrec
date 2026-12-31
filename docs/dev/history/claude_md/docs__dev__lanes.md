@@ -4993,3 +4993,4 @@ never edited afterwards.
 - `r67list_report.md`, `r67time_rule.md`, `r67list_evidence/` — R-67's frozen exam (2026-12-30, lane r67list, sonnet): 190 patterns nobody has timed (30 each at 1-4 compares, 60 table, 10 five), the reading rule and its verdict program; no time was taken.
 - `k285b_report.md`, `k285b_evidence/` — K285's leak closed at the class level (`RowState`, restored whole by the late ladder); patterns past the size limits get their prefilter back or a true stamp; S6014-S6016, growth `late_pf` (2026-12-30, lanes k285b and k285c, opus).
 - `k283_report.md` — K283: the finish listing built into the machine the attach builds again; it now leaves the compile alone; S5989 (2026-12-30, lane k283, sonnet).
+- `reachlint_report.md` — a sabotage row whose reach probe cannot fail (its miss line holds the expect) is refused: `tests/mech/lib/reach_shape.py`, [REACHSHAPE]; S5667, S5890, S5891, S5950 mended (lane reachlint).
