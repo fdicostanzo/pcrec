@@ -251,3 +251,4 @@ and only there. Each red was compared by its FAIL lines (`scratch/r68b/suites/*.
   - the Mac: none (the Mac legs use R68A_UTREE).
 - The BASE build and the plant trees are in the lane's scratch, `/var/tmp/pcrec-claude/scratch/r68b/`. Nothing is
   borrowed.
+- lanecheck: the manager's r68b_deliver.txt does not parse (`lane:`/`branch:` are not lanecheck fields, rc 65). It was left unedited. The same check with sections Summary / Charter vs committed / STATE AT HANDOFF, nonempty all and owed none passes: `lanecheck: DONE rc=0`.
