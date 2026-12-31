@@ -90,8 +90,8 @@ in any arm fail it, whatever the times.
 
 ## The job (built; `r70_evidence/time/`)
 - **One queue job per leg**: `r70time-gcc.job` and `r70time-clang.job` (one file; the leg is its name), each on the
-  Linux dev box from the lane tree at the frozen commit, `boxqueue: not-before 2026-12-31T19:00` (R-1's slot, ending
-  before 20:00; if missed, both re-queued with not-before `2027-01-01T01:00`), quiet-gated (`--ready`), gcc first, each
+  Linux dev box from the lane tree at the frozen commit, `boxqueue: not-before` the FREEZE time (R-6: the job's
+  `NOT_BEFORE`, pinned in the freeze commit with the two shas; no window), quiet-gated (`--ready`), gcc first, each
   into its own dir `$PCREC_TMPDIR/scratch/r70time/<leg>/`. A leg is `r70t.py build OUT CC 16` then `r70t.py time OUT CC 16`.
 - **The reader**: `r70t_read.py LEGDIR..` prints per leg the listing, `COUNT`, `VERDICT r70 <leg> HOLDS | FAILS <n> | VOID
   <texts> | STOP <why>`, then ONE closing line `VERDICT r70 gcc HOLDS|FAILS|VOID|STOP`.
@@ -111,4 +111,4 @@ in any arm fail it, whatever the times.
 ## Open for the kit's freeze
 1. Whether `pop.tsv` is re-made against the frozen build (`gen_pop.py` and `movers.py` are deterministic) or kept as pinned.
 2. Whether the VM hat seek (R-3: CANDIDATE, untimed) gets rows here; this draft says no.
-3. The not-before slot, by main's queue.
+3. The freeze time (the jobs' not-before, R-6).
