@@ -1834,12 +1834,11 @@ static bool fit_decline_product_applies(const FitSel *s)
     return pcrec_look_product_bearing(s->cx);
 }
 
-/* [ENG-TDFA] U4d `decline-split`: the failing attempt was a split. Read off the
- * attempt itself, so an attempt that failed before the split was decided is
- * answered as today's is. */
+/* [ENG-TDFA] U4d `decline-split`: the row that finishes the failing attempt's
+ * search may be struck (`finisher_rows[]`, src/opt/select_engine.c). */
 static bool fit_decline_split_applies(const FitSel *s)
 {
-    return s->cx->job && pcrec_fit_split(&s->cx->job->fit);
+    return s->cx->job && pcrec_finisher_strike(&s->cx->job->fit);
 }
 
 /* [OPT-4] the [SEL-1] rung that keeps a count-collapsed prefilter: offered
@@ -2234,12 +2233,15 @@ static bool fit_row_waits(const FitSel *s, unsigned labels, const FitRung *taken
     return fit_walk(&spent, labels) != taken;
 }
 
-/* [ENG-TDFA] U4d THE SPLIT IS DROPPED: forget this attempt whole and deny the
- * split, so the caller's next attempt is today's first one. The trace line is
+/* [ENG-TDFA] U4d THE SPLIT IS DROPPED: forget this attempt whole and strike the
+ * row that finished its search, so the caller's next attempt is today's first
+ * one. Both callers ask first whether the row may be struck. The trace line is
  * the caller's (`FIT_TRACE` reads the driver's locals). */
-static void split_drop(Ctx *cx, volatile bool *denied)
+static void split_drop(Ctx *cx, volatile unsigned *struck)
 {
-    *denied = true;
+    const unsigned bit = pcrec_finisher_strike(&cx->job->fit);
+    if (!bit) pcrec_ctx_fail(cx, 0, "internal error: a finisher that cannot be struck was dropped");
+    *struck |= bit;
     parts_unsay(cx);
     job_cleanup(cx);
 }
@@ -2343,6 +2345,8 @@ static unsigned char pflw_value(const PflwRow *r, unsigned char cr)
 {
     return r->pflw == PFLW_PASS ? fit_row_setting_cr(cr)->cells.pflw : r->pflw;
 }
+
+bool pcrec_prefilter_collapses(const EngineFit *fit) { return fit->pflw->collapse; }
 
 /* Decides which language the VM's prefilter is built from, the pattern's own or
  * the count-collapsed one, and why: T3's row, into `fit->pflw` and
@@ -3129,7 +3133,7 @@ __attribute__((noreturn)) static void ir_refuse(Ctx *cx)
  *   - `pcrec_select_engine` refuses only an engine override, a prefilter
  *     flag, the `island` row, whose context set exceeds the encoding's
  *     one-byte range (impossible under `byte`), or a program with an `&`
- *     ([CHECKERS] U7b, `span_refuse`), which is why one takes the later stop.
+ *     ([CHECKERS] U7b, `span_refusals[]`), which is why one takes the later stop.
  *     THE EXCEPTION there is the live capture: captures are off on this
  *     route, so `(a)&b` is judged as under `--no-captures` (cli.md §2.13);
  *   - the facts seal, possessify, revdet and mrl raise internal errors only;
@@ -3529,9 +3533,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     pcrec_error   late_err;
     memset(&late_err, 0, sizeof late_err);
 
-    /* [ENG-TDFA] U4d a split of this compile failed, or the size term would
-     * have answered it: no attempt from here on is one (`decline-split`). */
-    volatile bool split_denied = false;
+    /* [ENG-TDFA] U4d the rows of `finisher_rows[]` struck so far in this
+     * run (`Ctx.finisher_struck`): a split of this compile failed, or the size
+     * term would have answered it (`decline-split`). */
+    volatile unsigned finisher_struck = 0;
 
     for (volatile int attempt = 0; attempt < COMPILE_MAX_ATTEMPTS; attempt++) {
         Ctx cx;
@@ -3627,6 +3632,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         cx.size_cap_bytes = size_cap_bytes;
         cx.size_cap_limit = size_cap_limit;
         cx.dfa_was_engine = dfa_was_engine;
+        cx.finisher_struck = finisher_struck;
         cx.dfa_overflow_nfa_cap = nfa_cap_arrival;
         cx.fit_seq = fit_seq_cells;
         cx.fit_nseq = fit_nseq;
@@ -3762,7 +3768,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * met again there and answered as today. */
             if (split_declines(&cx, labels)) {
                 FIT_TRACE(&cx, fit_rung_of(FIT_DECLINE_SPLIT)->name, 0, "fb-split");
-                split_drop(&cx, &split_denied);
+                split_drop(&cx, &finisher_struck);
                 if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
                 continue;
             }
@@ -4248,7 +4254,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * refuse a pattern on the describe route, so the route stops before
          * the call graph is built instead of after it.
          * [CHECKERS] U7b: engine selection refuses a program with an `&`
-         * (`span_refuse`), so one takes the later stop. */
+         * (`span_refusals[]`), so one takes the later stop. */
         if (describe_ncap && !cx.span && !pcrec_lookaround_any_pending(root)) {
             *describe_ncap = (int)cx.ncap;
             job_cleanup(&cx);
@@ -4433,23 +4439,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             const bool island = cx.island_route;
             /* [OPT-4] THE PREFILTER'S LANGUAGE is selection's answer
              * (`pcrec_prefilter_language`), given exactly where this block
-             * runs: it was asked under this block's own condition. It is read
-             * above the choice of the exact NFA's lowering ([ENG-TDFA]
-             * U4d-ii, fixcap_design.md §4.2), since whether the prefilter's
-             * language is exact is itself an input of which engine may finish
-             * the search; nothing after the builds below may see two. */
+             * runs: it was asked under this block's own condition. Who
+             * finishes the search is settled there too (`fit.search`), and it
+             * picks the exact NFA's lowering below. */
             const PflwRow *const pflw = cx.job->fit.pflw;
             const bool collapse = pflw->collapse;
-            /* [ENG-TDFA] U4d WHO FINISHES THE SEARCH, written before any
-             * machine because it picks the lowering below: the DFA, where
-             * selection left the split open, the row above keeps the
-             * pattern's own language and no split of this compile was
-             * declined (fixcap_design.md section 4.1, conditions 4 and 6; its
-             * condition 3, a prefilter is built, is this block's own). */
-            if (cx.job->fit.split_open && !collapse && !split_denied) {
-                cx.job->fit.search = ENGM_DFA;
-                cx.product.dfa = true;   /* the search is built from the product */
-            }
             /* [CHECKERS] U2 the exact pair's lowering record (checkers.md
              * §3.1's build-site table): PRODUCT where the DFA finishes the
              * search (the search, and the match-here and retry machines built
@@ -4619,24 +4613,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                            "and the attempt records no lookaround product and "
                            "no '&'");
 
-        /* [NEVER-MATCH] A VM HYBRID WHOSE MACHINES ADMIT NO MATCH IS THE DFA
-         * ENGINE'S EMPTY ARTIFACT. The prefilter's language is a superset of
-         * the pattern's (the hybrid's own soundness, which already answers
-         * every search "no match" here), so its empty machines prove the
-         * pattern matches nothing, and the DFA emitter's existing `empty`
-         * LOCATE row writes the constant matcher off the same machines: one
-         * empty mechanism, reached from a second route. Not under a forced
-         * engine or `-fprefilter` (do-or-die: the caller named the VM or its
-         * prefilter). `--emit-ir` runs this same compile, so it refuses
-         * (`ir_refuse`) as on any DFA artifact. A callout pattern never has a prefilter, so
-         * no callout is skipped. */
-        if (cx.job->fit.chosen != ENGM_DFA && cx.job->fit.prefilter &&
-            cx.opt->engine == PCREC_ENGINE_AUTO &&
-            !pcrec_opt_has(cx.opt, PCREC_FORCE_PREFILTER) &&
-            pcrec_fact_never_matches(&cx) == PF_NEVER_MACHINE) {
-            cx.job->fit.chosen = cx.job->fit.search = ENGM_DFA;
-            cx.job->fit.prefilter = false;
-        }
+        /* WHO FINISHES, asked once more now that the machines are built: a VM
+         * hybrid whose machines admit no match becomes the DFA's empty artifact
+         * (`finisher_rows[]`' `empty`, src/opt/select_engine.c). */
+        pcrec_finisher_settle(&cx);
 
         /* [ART-SIZE] The size term's verdict, for the artifact's own stamp
          * (D81). SEVEN values, because the first design's three hid four
@@ -4762,9 +4742,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * and the match-here text must be today's, whose `K` today's figures
          * choose. Asked of every such split, below the threshold too: today's
          * artifact is the larger one and may be past it. */
-        if (pcrec_fit_split(&cx.job->fit) && size_term_applies(&cx, &defo)) {
+        if (pcrec_finisher_strike(&cx.job->fit) && size_term_applies(&cx, &defo)) {
             FIT_TRACE(&cx, fit_rung_of(FIT_DECLINE_SPLIT)->name, 0, "fb-split-term");
-            split_drop(&cx, &split_denied);
+            split_drop(&cx, &finisher_struck);
             continue;
         }
         if (st_phase == ST_DEFAULT) {

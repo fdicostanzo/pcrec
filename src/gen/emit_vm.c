@@ -14506,6 +14506,7 @@ static void vm_emit_search_body(Vm *v, const GenNames *g, const VmPlan *pl,
              * `locate-then-finish` emitter (src/gen/emit_comb.c). */
             const PcrecEntryText t = { .body = prefn };
             pcrec_emit_split_prime(cx, c);
+            if (job->finish) pcrec_emit_finish(cx, c);   /* its search fills by the walk */
             pcrec_emit_entry(cx, g, PCREC_ENTRY_PREFILTER, &t);
         }
         pcrec_sb_puts(c, "\n");

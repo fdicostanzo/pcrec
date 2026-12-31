@@ -1076,6 +1076,8 @@ reject_char_step() {
            esac ;;
     esac
 }
+# No reason for the VM is left where the DFA writes the groups, so no place of one either (`pcrec_select_engine`): offset 0, not the group's 2.
+reject_char_step "a prefilter forced on a DFA artifact with a group" 'R:no separate prefilter to force (pass --engine=vm, or drop -fprefilter) (pattern offset 0)' 'xx(a)' --engine=dfa -fprefilter
 reject_char_step "8 sets (the last admitted)" ACCEPT '(*UCP)\b\p{Greek}\p{Cyrillic}\p{Han}\p{Arabic}\p{Hebrew}\p{Thai}\p{Armenian}\b'
 reject_char_step "9 sets" 'R:more than 8 non-ASCII character sets on one machine; restrict the word set with (?aW)' '(*UCP)\b\p{Greek}\p{Cyrillic}\p{Han}\p{Arabic}\p{Hebrew}\p{Thai}\p{Armenian}\p{Georgian}\b'
 reject_char_step "9 sets, --engine=dfa" 'R:more than 8 non-ASCII character sets on one machine; restrict the word set with (?aW)' '(*UCP)\b\p{Greek}\p{Cyrillic}\p{Han}\p{Arabic}\p{Hebrew}\p{Thai}\p{Armenian}\p{Georgian}\b' --engine=dfa

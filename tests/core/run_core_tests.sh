@@ -887,8 +887,8 @@ else
 fi
 
 # [ENG-TDFA] RF-2 / K188: ONE recorded captures verdict (EngineFit.caps_verdict)
-# is read by `--emit-ir`'s refusal, the `--engine=dfa` override and
-# `island_refusals[]`. These rows cover the first two readers: `--emit-ir` names
+# is read by `--emit-ir`'s refusal, `finisher_rows[]` and the refusals its rows
+# give: `--engine=dfa`'s ("the override" below) and `island_refusals[]`. These rows cover the first two readers: `--emit-ir` names
 # the cause the compiler recorded, the `island` route first (r231 F3: its
 # advice is `(?aW)`, never --engine=vm alone), then NONE (no capture slots:
 # `abc` was told "every capture slot ... permanently UNSET"), DEAD (slots, none
@@ -1009,6 +1009,13 @@ kwhy() { "$ROOT_DIR/tests/lib/pcrec_lever" "$PUB" -p rx --features all "$@" -o "
 [ "$(kwhy --harness=no-ctx-node --pattern '(?:(?<=a)|b(?R))c')" = '"(\?R) at pattern offset 11"' ] && k190=$((k190 + 1)) ||
     bad "K190: RX_ENGINE_WHY of (?:(?<=a)|b(?R))c --harness=no-ctx-node is $(kwhy --harness=no-ctx-node --pattern '(?:(?<=a)|b(?R))c'), want (?R) at 11"
 [ "$k190" -eq 14 ] && ok "K190: 12 --engine=dfa refusals and 2 RX_ENGINE_WHY stamps name the node the DFA really excludes (9 witnesses, 3 controls)"
+
+# WHO FINISHES IS WRITTEN IN ONE PLACE (finisher_set, src/opt/select_engine.c): every assignment to a member
+# `chosen` or `search` under src/, whatever the pointer is called; `p.chosen` of ksrc.c is another record's.
+fw="$(cd "$ROOT_DIR/src" && grep -rnE '(\.|->)(chosen|search)[[:space:]]*=[^=]' . | grep -v '^\./core/ksrc\.c:[0-9]*: *p\.chosen = ' | sed 's/:[0-9]*: */: /' | sort)"
+[ "$fw" = "./opt/select_engine.c: else                    fit->chosen = row->finishes;
+./opt/select_engine.c: if (entry == FE_SEARCH) fit->search = row->finishes;" ] &&
+    ok "who finishes a match is written by finisher_set alone" || bad "who finishes a match is written elsewhere too: $fw"
 
 echo
 echo "checks passed: $pass"

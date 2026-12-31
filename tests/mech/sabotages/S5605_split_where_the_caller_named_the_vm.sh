@@ -9,5 +9,5 @@ SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(a)b" | grep "^#define 
 SAB_REACH_EXPECT="REACH-SPLIT"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='           fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&'
-SAB_AFTER='           fit->caps_verdict == CAPV_FIXED &&   /* SABOTAGE S5605 */'
+SAB_BEFORE='"vm-asked",         FE_BOTH,   fin_vm_asked'
+SAB_AFTER='"vm-asked",         FE_MATCH,  /* SABOTAGE S5605 */ fin_vm_asked'

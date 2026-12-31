@@ -4199,23 +4199,27 @@ enum { PCREC_ENG_ATTEMPT, PCREC_ENG_UNANCH };
 
 /* [M4.5b] engine_m4.md §5.1: selection's answer, computed by a PASS
  * (src/opt/select_engine.c) rather than by compile.c's old inline `if`.
- * `engines` uses the registry's own ENGM_* vocabulary (§5.1), which is what
+ * `hosts` uses the registry's own ENGM_* vocabulary (§5.1), which is what
  * makes SR-8 a consumption rather than a new schema. */
 typedef struct {
-    unsigned    engines;    /* ENGM_* mask: which engines CAN compile this */
+    /* ENGM_* mask: the engines that can run the pattern if its groups are no
+     * reason. Without the DFA in it, something other than the groups needs the
+     * VM. Read by `finisher_rows[]` and by the finish (src/opt/mark_finish.c). */
+    unsigned    hosts;
+    /* THE TABLE'S ROWS (`finisher_rows[]`, src/opt/select_engine.c) that finish
+     * match-here and the search, and in the two fields after it their engines:
+     * all four are written by its `finisher_set` alone, in selection and, where
+     * the built machines move an answer, by `pcrec_finisher_settle`. NULL (and
+     * 0) is unwritten. */
+    const struct FinisherRow *by[2];
     unsigned    chosen;     /* exactly one ENGM_* bit: who writes the public entries and
                              * finishes a match-here */
     /* [ENG-TDFA] U4d WHO FINISHES THE SEARCH, exactly one ENGM_* bit
-     * (docs/design/dfa_engine/fixcap_design.md section 4.2). Selection writes
-     * `chosen`'s value; the driver writes ENGM_DFA over a VM artifact's where
-     * the artifact is a SPLIT, on the statement after the prefilter's language
-     * is known. 0 is unwritten. Read by the caller's side as
+     * (docs/design/dfa_engine/fixcap_design.md section 4.2): `chosen`'s value,
+     * or ENGM_DFA beside a VM's match-here where the artifact is a SPLIT. Read
+     * by the caller's side as
      * `cand_finish_of(cx, CAND_ASK_BODY)`, by both sides as `pcrec_fit_split`. */
     unsigned    search;
-    /* [ENG-TDFA] U4d what selection knows of the split's rule (4.1, conditions
-     * 1, 2, 3 and 5, and the switch): the search MAY end at the DFA's span,
-     * every group written from it. The driver adds the rest. */
-    bool        split_open;
     /* T3's row (`pflw_rows[]`, src/core/compile.c): the language of the VM's
      * prefilter and its reason, asked in selection (`pcrec_prefilter_language`).
      * NULL where the attempt has no forward scan, and so no prefilter. */
@@ -4343,21 +4347,17 @@ typedef struct {
     /* [ENG-TDFA] RF-2 the `captures` row's ONE recorded verdict: the row
      * (`forces_captures`) states it at each of its own exits, and
      * `pcrec_select_engine` copies it here from the row's record. Its
-     * readers, none of which re-derives it: the full move and the
-     * `--engine=dfa` override's captures branch, the `&` refusal's captures
-     * row and `island_refusals[]` (all in `pcrec_select_engine`), `--emit-ir`'s
-     * refusal text (K188), and the DFA success writer's fill
+     * readers, none of which re-derives it: `finisher_rows[]`, the refusals
+     * its rows give (`refuse_dfa`, the `&` refusal's captures row,
+     * `island_refusals[]`; all in src/opt/select_engine.c), the finish's
+     * `pattern_declines[]`, `--emit-ir`'s refusal text (K188), and the DFA success writer's fill
      * (`group_fill_rows[]`, src/gen/emit_dfa.c). */
     unsigned char caps_verdict;
     /* The scan-choice table's row (src/opt/scan_choice.h), written once by
      * the driver's fork on the attempt's forward NFA; NULL before the fork and
      * where the artifact has no DFA scan. Read through `pcrec_scan_choice_of`. */
     const struct PcrecScanRow *scan_row;
-    /* [ENG-TDFA] every admission row but `captures` admits the DFA: groups are
-     * the only thing the pattern could need the VM for. Read by the finish
-     * (src/opt/mark_finish.c). */
-    bool        dfa_but_captures;
-    /* Not so, but no construct of the pattern excludes the DFA either: an
+    /* `hosts` lacks the DFA, and no construct of the pattern excludes it: an
      * earlier attempt of this compile passed a limit with it. */
     bool        dfa_over_limit;
 } EngineFit;
@@ -4371,13 +4371,13 @@ enum {
     CAPV_NONE,   /* the artifact promises no capture slots (no groups, or --no-captures) */
     CAPV_DEAD,   /* it promises slots and none can ever be set: the DFA can report them */
     CAPV_FIXED,  /* every slot that can be set is a constant from the match's start or
-                  * end: the row still answers "VM", and the DFA reports them where
-                  * there is no VM or the caller asked (`pcrec_select_engine`) */
+                  * end: a DFA that finishes writes them by addition
+                  * (`finisher_rows[]`' `addition` and `split`) */
     CAPV_MOVING, /* a slot must be tracked, and the finish of a DFA search can track
-                  * each such slot (src/opt/mark_finish.h): the row still answers
-                  * "VM", and the DFA takes it where the caller asked */
-    CAPV_LIVE    /* a slot must be tracked and only the VM can: the row excludes
-                  * the DFA ("capture group") */
+                  * each such slot by a second walk (src/opt/mark_finish.h;
+                  * `finisher_rows[]`' `group-step`) */
+    CAPV_LIVE    /* a slot must be tracked and only the VM can: no row of
+                  * `finisher_rows[]` gives such a pattern to the DFA */
 };
 
 /* Must some capture slot be tracked while matching: `v` is MOVING or LIVE. */
@@ -5631,12 +5631,12 @@ struct Ctx {
         const struct Ast *first;
         const struct Ast *first_lb;
         /* [CHECKERS] U3 step 3 THE LATCHED DFA CONJUNCT (checkers.md U3
-         * "PRODUCT-BEARING HAS ONE MEANING", r194 F5): the attempt's engine
-         * choice was the DFA, written ONCE where selection writes the fit
-         * (src/opt/select_engine.c) and never recomputed from
-         * `job->fit.chosen`, whose later writer ([NEVER-MATCH],
-         * compile.c) must not make an attempt product-bearing; the driver
-         * sets it where it makes the attempt a split ([ENG-TDFA] U4d). */
+         * "PRODUCT-BEARING HAS ONE MEANING", r194 F5): the DFA finishes the
+         * attempt's search, which is then built from the product. Written ONCE
+         * where selection writes the fit (src/opt/select_engine.c) and never
+         * recomputed from `job->fit.search`: `pcrec_finisher_settle` moves that
+         * after the machines are built, and must not make an attempt
+         * product-bearing. */
         bool              dfa;
     } product;
     /* [CHECKERS] U3 step 3 SITE B (checkers.md U3 "The decline"): the
@@ -5763,6 +5763,10 @@ struct Ctx {
      * the first attempt wanted. Recorded where it is still true, carried like
      * `dfa_overflow_why` and for the same reason. */
     bool                 dfa_was_engine;
+    /* The rows of `finisher_rows[]` a late no of an earlier attempt of this run
+     * struck, one bit a row (`pcrec_finisher_strike`): selection passes them
+     * over. Seeded by `compile_driver`; each run starts with none. */
+    unsigned             finisher_struck;
     /* The caller's `--tune` position, what `<PREFIX>_TUNE` says. `opt->tune`
      * is the position whose cells this attempt reads: another one only in a
      * later run of a compile refused for its size (`TUNE_RETURN`,
@@ -6536,7 +6540,7 @@ static inline bool pcrec_job_has_forward_scan(const Job *j)
 
 /* [ENG-TDFA] U4d Is the artifact a SPLIT: the DFA finishes its search and the
  * VM its match-here. Both halves are read, so an artifact the DFA writes whole
- * (NEVER-MATCH moves one there late) is none. */
+ * (the settle moves one there late) is none. */
 static inline bool pcrec_fit_split(const EngineFit *f)
 {
     return f->chosen == ENGM_VM && f->search == ENGM_DFA;
@@ -6545,6 +6549,20 @@ static inline bool pcrec_fit_split(const EngineFit *f)
 /* Decides the language the VM's prefilter is built from, into `fit->pflw` and
  * `fit->prefilter_lang_why` (src/core/compile.c, beside its table). */
 void pcrec_prefilter_language(Ctx *cx, EngineFit *fit);
+/* Is that language the count-collapsed one, looser than the pattern's own?
+ * Asked where there is a prefilter. */
+bool pcrec_prefilter_collapses(const EngineFit *fit);
+
+/* THE FINISHER'S TABLE (`finisher_rows[]`, src/opt/select_engine.c), as its
+ * readers outside selection ask it. */
+/* Does a row that finishes an entry write the groups by the second walk? */
+bool pcrec_finisher_walks(const EngineFit *f);
+/* The bit of the row that finishes the search, for `Ctx.finisher_struck`, or 0:
+ * that row may not be struck, or none was written yet. */
+unsigned pcrec_finisher_strike(const EngineFit *f);
+/* Asks the table's `built` rows, once the attempt's machines are final, and moves
+ * who finishes where one applies above the standing row. */
+void pcrec_finisher_settle(Ctx *cx);
 
 typedef enum {
     RS_BASE,      /* implemented today, by the base grammar */
@@ -8029,9 +8047,8 @@ ExtResult pcrec_modport_optrun(Ctx *cx, const RegRow *rw, ExtWant want,
  * general lowering-time consultation: a named group's AST is an ordinary
  * A_CAP node, indistinguishable from a plain numbered group's, so the
  * EXISTING generic capture-forcing rule (src/opt/select_engine.c's
- * `forces_captures`: ENGM_VM whenever a promised group can be set by a match,
- * except that `pcrec_select_engine` lets the DFA report groups that are all at
- * fixed places, CAPV_FIXED) treats it as it would a numbered group,
+ * `forces_captures` and `finisher_rows[]`: a promised group that a match can set
+ * is a reason for the VM, unless a row lets the DFA write it) treats it as it would a numbered group,
  * and a `--no-captures` build compiles it on the DFA exactly
  * as it would a plain group. See docs/dev/decisions.md's [M6.3] entry. */
 ExtResult pcrec_ngport_declare(Ctx *cx, const RegRow *rw, ExtWant want,
