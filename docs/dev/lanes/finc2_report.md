@@ -49,3 +49,11 @@ Every local process of the lane has ended.
 
 OWED: none. The cloud runs (`make test`; rows S6012, S40, S5445, S5602, S5606, S5918, S5953, S5988, S6013) are dispatched at this
 report's commit and not waited for; their verdicts go to main.
+
+## Cloud runs
+
+Both dispatched, neither waited for, at 71bb839e3; only this section of this file changed after it. From
+`git ls-remote origin 'refs/heads/cloud/*/*finc2*'`:
+
+    71bb839e35ffc0d452db79fbd1e93fe511ba5f9c refs/heads/cloud/main/mechrows/finc2-rows.rows.S6012_S40_S5445_S5602_S5606_S5918_S5953_S5988_S6013
+    71bb839e35ffc0d452db79fbd1e93fe511ba5f9c refs/heads/cloud/main/test/finc2
