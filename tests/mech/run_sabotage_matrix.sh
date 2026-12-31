@@ -1685,7 +1685,7 @@ score_arm() {
     # MECH_FAILS_OUT=DIR keeps each red arm's FAIL lines, each under the last
     # `== ` group header printed before it. Observation only.
     if [ -n "${MECH_FAILS_OUT:-}" ] && [ -s "$log" ]; then
-        awk '/^== /{h=$0} /^[[:space:]]*FAIL/{print h " || " substr($0, 1, 300); if (++n == 60) exit}' \
+        awk '/^== /{h=$0} /^[[:space:]]*FAIL/{print h " || " substr($0, 1, 300); if (++n == 3000) exit}' \
             "$log" > "$MECH_FAILS_OUT/$SAB_ID.$name"
     fi
     if [ ! -s "$log" ]; then
