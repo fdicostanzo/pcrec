@@ -353,3 +353,17 @@ OWED: none
 | R-8 (1) manifest, (3) not-before and in-run matches check | manifest step; `boxqueue: not-before`; verdict3 |
 | R-11 pinned mixed-set tests | tests/memfn/walkloop_mixed.rxt |
 | report, history index | this file; docs/dev/history/claude_md/docs__dev__lanes.md |
+
+## THE TIMING VERDICT (kit manager, 2026-12-31, as relayed by main)
+`kit-r67time` ran on the Linux dev box on 2026-12-31 at 00:18. The owner freed the box early, and the box was quiet. Run dir /var/tmp/pcrec-pcrec/scratch/r67time/run-40810e1a3; 332 s, rc 0.
+- **Last line:** `VERDICT c=FAILS`. Census findings 0; null 1.8 %; 1,071 cells; 0 bad programs.
+- **Marks:** yes / yes / NO.
+  - Natural 0.875 and none 0.859, with no text above 1.00.
+  - Cells over 1.10: natural 7.9 % (limit 2 %) and made 3.4 % (limit 5 %).
+- **By the frozen rule:** no row, today's loop stays, no re-run, and no exception picked from the run.
+- **Main's observations (not ruled):**
+  - c3 (30 patterns): natural 0.957, with 20 % of its natural cells over 1.10. In 5 of its losers on `none`, today's loop runs 9-10 instructions a byte at 1.51 cycles (2.01 at one placement); the walk loop runs 12 instructions at 2.0-2.1 cycles at every placement.
+  - c4: 0.895, with one loser, g0109 (6.45 instructions today, 12 for the walk loop).
+  - c1 0.878 and c2 0.781, but 3.3 % and 7.5 % of their cells over 1.10.
+  - g0034, g0038 and g0059 are equal on `none` (7 instructions, 1.01 cycles) and lose only on texts with near misses; the cause is not found.
+- **Disposition:** this branch is KEPT, unmerged: the owner wants the form saved. No new loop work. A narrower row would need its own rule and fresh patterns, after the DFA work.
