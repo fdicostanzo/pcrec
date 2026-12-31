@@ -2328,7 +2328,28 @@ static void refusal_table(void)
     CASE("term-kind-out-of-enum",   s.pred.term[0].kind = (mf_term_kind)5);
     CASE("need-out-of-enum",        s.pred.term[0].need = (mf_need)5);
     CASE("site-kind-out-of-enum",   s.site_kind = 9);   /* MF_SITE_ABI 13, PR-3 (lane fdb2) */
-    CASE("hit-stream-not-0-or-1",   s.hit_stream = 2);  /* MF_SITE_ABI 32, R-70 (lane r70) */
+    /* MF_SITE_ABI 32, R-70 (lane r70): the range case is a FIND/STMT/ASSIGN site, so only the range check can
+     * refuse it (on s0's EXPR/RETURN the frame check would refuse it too, and S6035 went unseen); its control:
+     * the same site with a hit stream of 1 renders */
+    {
+        mf_site s = s0; mf_hooks h = h0;
+        s.form = MF_FORM_STMT; s.handoff = MF_H_ASSIGN; s.hit_stream = 1;
+        mf_art *art = g2_art_begin(&g_arena, "g2c", 0, NULL, NULL);
+        buf body = { 0 }, file = { 0 };
+        sinku ub = { &body, 0, 0, 0 }, uf = { &file, 0, 0, 0 };
+        mf_sink sb = mk_sink(&ub), sf = mk_sink(&uf);
+        mf_result res;
+        int rc = mf_emit(art, G2W(&s), &h, &sb, &sf, &res);
+        if (rc || !body.n) {
+            n_refusal_fail++;
+            fprintf(g_res, "FAIL refusal-control hit-stream: a FIND/STMT/ASSIGN site with hit_stream 1 does not render (rc=%d)\n", rc);
+        } else {
+            n_refusal_pass++;
+            fprintf(g_res, "PASS refusal-control hit-stream: a FIND/STMT/ASSIGN site with hit_stream 1 renders\n");
+        }
+        free(body.p); free(file.p);
+    }
+    CASE("hit-stream-not-0-or-1",   (s.form = MF_FORM_STMT, s.handoff = MF_H_ASSIGN, s.hit_stream = 2));
     CASE("hit-stream-off-stmt",     s.hit_stream = 1);  /* EXPR/RETURN: the fact is a FIND/STMT/ASSIGN site's */
     CASE("body-out-of-enum",        s.body = 9);        /* MF_SITE_ABI 14, R-23 (lane r23) */
     CASE("body-unstated",           (g2_body_fill = 0, s.body = MF_BODY_UNSTATED));
