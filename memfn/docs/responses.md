@@ -4260,3 +4260,5 @@ Branch lane/memfn-r62 @ 794c3c778. The landing commit is b619eaff5 (program-only
   - First: a reading-only lane. It finds the exact cause of the 13 one- and two-compare losers from the machine code, checked by changing one thing (D233), with no build.
   - Then a design on lane/memfn-r67's form: the cause mended and the bit test measured on its own patterns, not the last run's 120. One critic on the design and one on the code, with numbers from main.
   - If the cause cannot be mended, the kit returns with the figures.
+
+- ack: R-70 (the landmark site's byte loop with one taken jump a byte on gcc; main 190e82816, under D257). STARTED 12-31 ~09:05 as opus lane r70 on lane/memfn-r70, cut from 190e82816. The rule is drafted by the lane and FROZEN by the kit before any run; arms are called directly. The code round is r444. Sabotage ids are asked of main. Order: R-70, R-69, U3.
