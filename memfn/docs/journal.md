@@ -5563,3 +5563,9 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - Leg minutes: x86 48/48/48/49, Mac 64/65.
   - The Mac legs run on the Mac from 2027-01-01T01:00.
   - Owed before the night: cloud test at 1f7b52a25; recidentity and mechrows S6001-5 at 92b8abca6.
+- 2026-12-31 04:21 R-68 (a) cloud ALL GREEN: test at 1f7b52a25; recidentity, test and mechrows S6001-5 at 92b8abca6. Told main. The Mac leg gcc-O2 has been timing since 03:47. The 1-min load spikes to ~12 come from syspolicyd scanning each new driver binary (Gatekeeper); the Mac is directional, so this is noted, not acted on.
+- 2026-12-31 ~04:35 R-68 (a): x86-gcc-O2 LEGSTATUS FAIL B C D (answers red 0; census 48 M / 24 N; floors ok; `none` null 0.0 %). By the frozen rule gcc's line is DROP, so (a) cannot land as this fact.
+  - Main's W/H readings: none 0.288, late 0.328, dense 1.003, near 0.684, freq 1.248, short 0.873, prose 0.952, log 0.733, source 0.899, records 0.531. Mark B fails on `freq` alone (28/48 rows over 1.10).
+  - The kit agreed to cancel both -O3 vetoes and the Mac clang leg. The Mac gcc leg finishes as directional evidence.
+  - ASK 1 (the cause, D233, reading only) goes to opus lane r68why. No new fact is built or timed before main rules; a narrower fact needs a new rule on new rows.
+- 2026-12-31 04:44 R-68 (a) Mac leg mac-gcc-O2 (veto, directional): CLEAR, rc 0, 60 min, answers red 0, census 0 failures, 32,760 programs with 0 bad. Dir /var/tmp/pcrec-claude/scratch/r68a/run-mac-gcc-O2-86e0f37e2/; it went to r68why as the arm64 contrast. The clang Mac leg is cancelled.
