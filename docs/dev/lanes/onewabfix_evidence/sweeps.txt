@@ -1,0 +1,37 @@
+## emit_sweep --streams c-default,c-vm,emit-ir,composition,dumps,facts,emit-ir-auto,stderr
+===== REAL RUN: ref:af99e4aae  vs  tree-rev:4dc26eb34 =====
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8976 both_refuse=657 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8970 both_refuse=663 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+elapsed: 118.3s
+emit_sweep: DONE rc=0
+## emit_sweep --no-differ-floor --streams c-default,stderr --extra=--engine=dfa
+===== REAL RUN: ref:af99e4aae  vs  tree-rev:4dc26eb34 =====
+  population=9633 both_ok(reach)=6757 both_refuse=2876 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 84.1s
+emit_sweep: DONE rc=0
+## emit_sweep --no-differ-floor --streams c-default,stderr --extra=--engine=dfa --tune=-2
+===== REAL RUN: ref:af99e4aae  vs  tree-rev:4dc26eb34 =====
+  population=9633 both_ok(reach)=6757 both_refuse=2876 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 82.5s
+emit_sweep: DONE rc=0
+## emit_sweep --no-differ-floor --streams c-default,c-vm,emit-ir,composition,stderr --extra=--tune=-2
+===== REAL RUN: ref:af99e4aae  vs  tree-rev:4dc26eb34 =====
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8976 both_refuse=657 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+elapsed: 91.8s
+emit_sweep: DONE rc=0
+sweeps: DONE rc=0
