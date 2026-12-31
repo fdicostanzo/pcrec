@@ -923,6 +923,7 @@ SAB_DIR="${MECH_SAB_DIR:-$SCRIPT_DIR/sabotages}"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"   # [MACPORT] resolves a real GNU gcc when bare gcc is Apple clang
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"   # [ORACLE-LINK] D98: the pc3/pc4 arms build pcre2_check.c/pc4_check.c, which direct-link libpcre2 now
+. "$SCRIPT_DIR/lib/reach_fake.sh"
 . "$ROOT_DIR/tests/lib/procs_default.sh"   # [CORPUS-PCAP] perf-core count on darwin, else NCPU — this row's own JOBS division wants the box's real usable-for-CPU-bound-work core count, not nproc's efficiency-core-inclusive total
 KEEP="${KEEP:-0}"
 # [MECH-REACH] VALIDATE_ONLY=1 -- source every selected definition, run the
@@ -1284,6 +1285,14 @@ if [ "$needs_clean" -eq 1 ] && [ "$CLEAN_REUSED" -eq 0 ]; then
     printf '%s\n' "$clean_stamp" > "$MECH_SCRATCH/_clean/SHA"
     echo "reach reference: clean tree built at $SHA ($CLEAN_TREE)"
     echo
+fi
+
+# The two FAKE COMPILER trees (lib/reach_fake.sh), built once before any row
+# forks, beside the clean tree and removed with it.
+if [ "$needs_clean" -eq 1 ] && grep -qE '^[[:space:]]*SAB_REACH=.' "${sab_files[@]}"; then
+    reach_fake_tree "$CLEAN_TREE" "$MECH_SCRATCH/_clean/fake/true" 0 &&
+        reach_fake_tree "$CLEAN_TREE" "$MECH_SCRATCH/_clean/fake/false" 1 ||
+        { echo "FATAL: could not build the fake-compiler trees under $MECH_SCRATCH/_clean/fake" >&2; exit 2; }
 fi
 
 # ---- THE HOST FAMILY, for SAB_FAMILY rows (R-48 unit N3, its note §8.3) ------
@@ -2213,40 +2222,35 @@ run_one() {
         # cannot write into the shared clean tree -- enforcement by
         # construction rather than by a rule in a comment. stdout AND stderr
         # are captured: every diagnostic in this compiler goes to stderr.
+        reach_vacuous=0
         if [ -n "$SAB_REACH" ]; then
-            mkdir -p "$work/reach"
-            (
-                cd "$work/reach" || exit 97
-                # K37: the probe is the ONE executor of every row's SAB_REACH
-                # string, so the bound lives HERE, once, not in 21 row files.
-                # 120 s is generous for one or two clean-tree compiles plus a
-                # filter; a probe that runs out is exit 124 and scores
-                # UNREACHED with "exited 124" in the reason, never a hang
-                # (S159's shape: a compiler that loops on a witness pattern
-                # would otherwise take the whole matrix with it).
-                TREE="$CLEAN_TREE" PCREC="$CLEAN_TREE/build/pcrec" \
-                REACH_TMP="$work/reach" CC="$CC" \
-                    "$TIMEOUT_BIN" "${SAB_REACH_TIMEOUT:-120}" bash -c "$SAB_REACH"
-            ) > "$work/reach.log" 2>&1
-            reach_rc=$?
-            # ONE REQUIRED SUBSTRING PER LINE, and ALL of them must appear.
+            # K37: the probe is the ONE executor of every row's SAB_REACH
+            # string, so the bound lives HERE, once, not in 21 row files.
+            # 120 s is generous for one or two clean-tree compiles plus a
+            # filter; a probe that runs out is exit 124 and scores
+            # UNREACHED with "exited 124" in the reason, never a hang
+            # (S159's shape: a compiler that loops on a witness pattern
+            # would otherwise take the whole matrix with it).
+            reach_rc=0
+            reach_probe_run "$CLEAN_TREE" "$work/reach" "$work/reach.log" \
+                "${SAB_REACH_TIMEOUT:-120}" "$SAB_REACH" || reach_rc=$?
+            # ONE REQUIRED STRING PER LINE, and ALL of them must appear.
             # A row's detector is often several witnesses at ONE site (S70:
             # `\Q` and `\R` both reach the escape doorway's epilogue), and
             # asserting one of them would leave the others free to expire
             # exactly the way the four this row started with did.
-            reach_want=0
-            reach_missing=0
-            reach_first_missing=""
-            while IFS= read -r wantline; do
-                [ -n "${wantline//[[:space:]]/}" ] || continue
-                reach_want=$((reach_want + 1))
-                if ! grep -qF -- "$wantline" "$work/reach.log"; then
-                    reach_missing=$((reach_missing + 1))
-                    [ -n "$reach_first_missing" ] || reach_first_missing="$wantline"
-                fi
-            done <<< "$SAB_REACH_EXPECT"
+            reach_expect_check "$work/reach.log" "$SAB_REACH_EXPECT"
             if [ "$reach_missing" -eq 0 ]; then
                 reach_bits+=("reach:ok($reach_want/$reach_want)")
+                # CAN IT FAIL? the same probe with the two fake compilers
+                # (lib/reach_fake.sh). Passing under both is a refusal.
+                reach_fake_check "$MECH_SCRATCH/_clean/fake" "$work/fake" \
+                    "${SAB_REACH_TIMEOUT:-120}" "$SAB_REACH" "$SAB_REACH_EXPECT"
+                case "$fake_verdict" in
+                    vacuous) reach_vacuous=1; reach_bits+=("fake:PASSES-BOTH") ;;
+                    one) reach_bits+=("fake:note(true=$fake_true,false=$fake_false)") ;;
+                    unreached) reach_bits+=("fake:not-reached") ;;
+                esac
             else
                 reach_bits+=("reach:MISSING($reach_missing/$reach_want)")
                 reach_ok=0
@@ -2263,6 +2267,15 @@ run_one() {
         # [MECH-REACHONLY] the probes above are all REACH_ONLY wants. Verdict
         # words are chosen so no vcount ERE (UNREACHED|NOW REACHED, UNEXPECTED)
         # reads them: this mode has its own counters at the trailer.
+        # A PROBE THAT PASSES WITH A COMPILER THAT COMPILES NOTHING is refused,
+        # in every mode: the row is not built or run. An ANOMALY by the
+        # trailer's count (unmeasured), with its own verdict word.
+        if [ "$reach_vacuous" = 1 ]; then
+            printf '%s\t%s\t%s\tNOT-RUN (vacuous probe)\t%s\tVACUOUS-PROBE ANOMALY (the reach probe also passes with a compiler that prints nothing and exits 0, and with one that exits 1, so it never says its witness expired: expect a line only a real compile gives)\n' \
+                "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "$reach_joined"
+            [ "$KEEP" = "1" ] || rm -rf "$work"
+            exit 0
+        fi
         if [ "$REACH_ONLY" = "1" ]; then
             if [ "$reach_ok" -eq 0 ]; then
                 if [ "${SAB_EXPECT:-DETECTED}" = "UNREACHED" ]; then
@@ -4773,6 +4786,7 @@ if [ "$REACH_ONLY" = "1" ]; then
     ro_declared="$(ro_count '^declared-UNREACHED')"
     ro_now="$(ro_count '^NOW-REACHED')"
     ro_noprobe="$(ro_count '^NO-PROBE')"
+    ro_vacuous="$(ro_count '^VACUOUS-PROBE')"
     ro_famskip="$(ro_count '^SKIPPED-other-family')"
     # `total` is otherwise set below this block (after the verdict counters),
     # which this mode exits before reaching: under `set -u` the unset read
@@ -4792,14 +4806,18 @@ if [ "$REACH_ONLY" = "1" ]; then
         echo "*** $ro_now row(s) declare UNREACHED but now reach (not a failure; flip SAB_EXPECT): ***"
         awk -F'\t' '$NF ~ /^NOW-REACHED/ {print "    - " $1}' "$results_file.rows"
     fi
-    ro_rc=0; [ "$ro_unreached" -gt 0 ] && ro_rc=1
+    if [ "$ro_vacuous" -gt 0 ]; then
+        echo "*** $ro_vacuous row(s) have a probe that passes under both fake compilers: ***"
+        awk -F'\t' '$NF ~ /^VACUOUS-PROBE/ {print "    - " $1}' "$results_file.rows"
+    fi
+    ro_rc=0; [ "$((ro_unreached + ro_vacuous))" -gt 0 ] && ro_rc=1
     rm -f "$results_file" "$results_file.rows"
     if [ "$KEEP" != "1" ]; then
         [ -n "${rowdir:-}" ] && rm -rf "$rowdir"
         [ -n "$CLEAN_TREE" ] && [ "$MADE_SCRATCH" = "1" ] && rm -rf "$MECH_SCRATCH/_clean"
         [ "$MADE_SCRATCH" = "1" ] && rmdir "$MECH_SCRATCH" 2>/dev/null
     fi
-    echo "mech-reach-only: DONE rc=$ro_rc rows=$total reached=$ro_reached unreached=$ro_unreached declared-unreached=$ro_declared now-reached=$ro_now no-probe=$ro_noprobe other-family-skipped=$ro_famskip at $SHA"
+    echo "mech-reach-only: DONE rc=$ro_rc rows=$total reached=$ro_reached unreached=$ro_unreached declared-unreached=$ro_declared now-reached=$ro_now no-probe=$ro_noprobe other-family-skipped=$ro_famskip vacuous=$ro_vacuous at $SHA"
     exit "$ro_rc"
 fi
 

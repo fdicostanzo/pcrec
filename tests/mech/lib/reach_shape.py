@@ -5,6 +5,9 @@ The runner matches each SAB_REACH_EXPECT line as a SUBSTRING of the probe's
 output, so `then echo X; else echo NO-X; fi` with the expect X passes on both
 branches and never says its witness expired.
 
+(A digits-only expect line is matched as a WHOLE line, lib/reach_fake.sh, so
+the rule passes it over.)
+
 THE RULE: refused when the text of an echo or printf in the probe, not itself
 one of the expect lines, contains an expect line. The text is read by pattern,
 not by a shell parser, and errs towards refusing: an echo that is piped or
@@ -48,7 +51,7 @@ def refusal(reach, expect):
     want = [e for e in expect.split("\n") if e.strip()]
     for line in printed(reach):
         for e in want:
-            if e in line and line not in want:
+            if e in line and line not in want and not e.strip().isdigit():
                 return (f"SAB_REACH prints '{line}', which holds the SAB_REACH_EXPECT line '{e}' "
                         "(matched as a substring), so the probe can pass when the witness is missed: "
                         "change the other line so it does not contain the expect (e.g. 'miss: ...')")
