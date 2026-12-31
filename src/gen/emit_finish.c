@@ -15,10 +15,10 @@
  *
  * THE BYTES A WALK CANNOT MEET. [match_start, match_end) is a match, so the walk
  * reaches the end: a byte with no step out of a state never comes there. No test
- * is written for one, and each test below is free to answer either way on it.
- * The end itself is tested in every state all the same, and a state no match can
- * end in traps there: a search and a finish that disagreed would stop, and never
- * read on past the subject.
+ * is written for one, and each test the writer makes is free to answer either way
+ * on it (state_code.h). The end itself is tested in every state all the same, and a
+ * state no match can end in traps there: a search and a finish that disagreed would
+ * stop, and never read on past the subject.
  *
  * ONLY WHAT A START REACHES is written: the retry's starts lead to states no
  * ordinary walk enters, and an artifact without the retry has none of them. */

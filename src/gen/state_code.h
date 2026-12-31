@@ -13,11 +13,15 @@
  *    cannot come: no test is written for one, and each test is free to answer
  *    either way on it.
  *  - The ways stand in the order of the first class of each; ties between them
- *    are broken by it. They never share a class, except that '\n' may be taken out
- *    of its class into a way of its own, the last one.
+ *    are broken by it. They never share a class. A class may be shared between a way
+ *    and `stay`: '\n' leaves by a way where the rest of its class stays.
+ *  - Where there is a `last_nl`, '\n' is in a way. The loop runs first: a '\n' that
+ *    stays, or is in nothing, would be passed over there, the last one too.
  *  - A STEP COMES BEFORE ITS WRITES. A way, and `last_nl`, first steps over the
  *    byte, then writes, then jumps: "the match ended before this byte" is
- *    `at - 1` there. `end`, `end_nl` and `end_way` step over nothing. */
+ *    `at - 1` there. `end`, `end_nl` and `end_way` step over nothing, and none of
+ *    them goes to a state.
+ *  - The record of a state is the same each time it is asked for. */
 #ifndef PCREC_STATE_CODE_H
 #define PCREC_STATE_CODE_H
 
@@ -47,7 +51,7 @@ typedef struct {
     int      nend_way;
     CodeGo   last_nl;       /* 3 the byte is the text's last, a '\n' */
     bool     has_last_nl;
-    int      writes;        /* 4 a byte follows */
+    int      writes;        /* 4 a byte follows; idle where there is no way on */
     CodeWay *way;           /* 5 by that byte; both arrays have room for one a class
                              *   and one more */
     int      nway;
@@ -59,7 +63,9 @@ typedef struct {
 typedef enum { CODE_AT_ZERO, CODE_AT_FROM, CODE_AT_OTHER } CodeWhere;
 typedef struct { CodeWhere where; int nway; CodeWay *way; } CodeStart;
 
-/* The machine. The position is always `at`. A write list is mark_regs.h's cells,
+/* The machine. The position is `at` in every state and every write; behind the labels
+ * of CODE_FAIL, CODE_DONE and a reading it is not kept, and what is needed there is
+ * in a register. A write list is mark_regs.h's cells,
  * without a write of a register that nobody reads; list 0 is empty, and stands for
  * every list with nothing left in it. */
 typedef struct {

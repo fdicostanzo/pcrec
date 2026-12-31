@@ -336,10 +336,11 @@ typedef struct {
      * ordinary one. */
     unsigned finish_listing : 1;
     /* `--harness=state-records`: a check that changes no byte. The one writer of
-     * a DFA written as code (src/gen/state_code.c) refuses a customer's record
-     * that breaks state_code.h's promises (a byte with two ways, a jump to no
-     * place), and prints `STATERECORDS`, the machine's name and the states it
-     * wrote to stderr. Off on every shipped compile. */
+     * a DFA written as code (src/gen/state_code.c) refuses a customer's record,
+     * of a state or of a start, that breaks state_code.h's promises (a byte with
+     * two ways, a jump to no place), and prints `STATERECORDS`, the machine's name,
+     * the states it wrote and those whose records it checked to stderr. Off on
+     * every shipped compile. */
     unsigned state_records : 1;
     /* [REQ-EMPTYCAT] span_arms E1 (§3.7): the sixth, `--harness=restore=`,
      * the necessary-run walk's RESTORED ARMS (`PCREC_WALK_ARM` bits,
@@ -4187,8 +4188,8 @@ static inline int pcrec_dfa_ncell(const Dfa *d)
 }
 
 /* Does state `s` stay where it is on cell `cell` of its row (0 to
- * `pcrec_dfa_ncell`: a byte class, or a finish's last newline)? The one spelling
- * of that question. A step INTO a state named otherwise (a start, the head of a
+ * `pcrec_dfa_ncell`: a byte class, an island's character atom, or a finish's last
+ * newline)? The one spelling of that question. A step INTO a state named otherwise (a start, the head of a
  * chain) is another question and does not come here. */
 static inline bool pcrec_dfa_stays(const Dfa *d, int s, int cell)
 {

@@ -9,8 +9,8 @@ SAB_REACH=$'"$PCREC" --engine=dfa --features all -p rx -o - --pattern $\'(?:(a)b
 SAB_REACH_EXPECT="REACH-FINISH-C"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'while (n < w->m->nstate && !last.writes && plain'
-SAB_AFTER=$'while (n < w->m->nstate && /* SABOTAGE S5941 */ plain'
+SAB_BEFORE=$'while (n < w->m->nstate && !last.writes && k->plain'
+SAB_AFTER=$'while (n < w->m->nstate && /* SABOTAGE S5941 */ k->plain'
 SAB_FILE2="src/gen/emit_finish.c"
 SAB_COUNT2=1
 SAB_BEFORE2=$'        if (w.used[i]) pcrec_sb_printf(c, "    ptrdiff_t r%d;\\n", i);\n'

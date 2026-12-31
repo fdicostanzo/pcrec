@@ -9,5 +9,5 @@ SAB_REACH=$'"$PCREC" --engine=dfa --features all -p rx -o - --pattern $\'(k*)(?:
 SAB_REACH_EXPECT="REACH-FINISH-C"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$' && (!n || t->end.to == end)) {'
-SAB_AFTER=$') {   /* SABOTAGE S5942 */'
+SAB_BEFORE=$' && k->plain && k->end == end) {'
+SAB_AFTER=$' && k->plain) {   /* SABOTAGE S5942 */'
