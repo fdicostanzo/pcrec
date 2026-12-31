@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# loopstep-order: TIMING, under a minute. Why does the identical twin read 3 cycles a call slower than today on short subjects? The same objects under
+# drv.c (x), drv.c with the twin named first (z), and drv2.c with a direct call for each arm (y). 8 programs, 16 layouts, gcc.
+set -u
+M=/home/pcrec/projects/pcrec; E=$M/worktrees/loopstep/docs/dev/lanes/loopstep_evidence; O=/var/tmp/pcrec-pcrec/scratch/loopstep/t1
+case "${1:-}" in
+  --dry-run)
+    [ -e "$O/gcc/J01d4a09cd/y15" ] && [ -e "$O/gcc/J01d4a09cd/z15" ] || { echo "not linked" >&2; exit 1; }
+    echo "would time 8 programs, 16 layouts, three drivers"
+    echo "boxqueue: cap 300"; echo "boxqueue: patience none"; echo "boxqueue: est 40"; echo "boxqueue: idle-ok"
+    echo "boxqueue: expect parts=3 lines=^time gcc COMPLETE programs [0-9]+ bad 0 void 0"; exit 0 ;;
+  --ready)
+    h=$(date +%-H); [ "$h" -lt 19 ] && [ "$h" -ge 1 ] || { echo "the owner's hours"; exit 75; }
+    l=$(cut -d. -f1 /proc/loadavg); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
+    $M/scripts/loadshame --present >/dev/null 2>&1 || { echo "box not quiet (loadshame --present names a loader)"; exit 75; }; exit 0 ;;
+esac
+rc=0
+for e in x z y; do python3 -B "$E/run.py" time "$O" gcc 16 J01d4a09cd,J312c5ef63,J708f65037,Jab35df70b,Je365b8566,T04cfd36ba,T0ee00e7f6,T182af9ad3 $e prose,log,source,records order-$e || rc=1; done
+exit $rc
