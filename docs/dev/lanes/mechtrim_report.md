@@ -22,8 +22,9 @@ This box, clean tree, seconds per group:
 ```
 compound 363: B0 242, lever 30, admitted 15, shell 12, G2 9, G1 9, analysis 9, B1 8,
               measures 8, B2 6, K263 5, k184 4, the other six 1-2 each
-resource 206: clskit 122, possess 33, k7 17, altnf 16, subset 9, walk 4, pfdrop 3,
-              onepass 2, identity 2, minfast 1, census 0, k67 0, vlookbehind 1
+resource 206: clskit + alloc 162 together (measured as one group before the split),
+              possess 33, k7 17, altnf 16, subset 9, walk 4, pfdrop 3, onepass 2,
+              identity 2, minfast 1, census 0, k67 0, vlookbehind 1
 ```
 
 Corpus rows run every `.rxt` file although their bug shows in one directory or file.
@@ -45,7 +46,7 @@ speed ratio and none is claimed.
   `fail-line ID ARM: ..`. Self-test: groups are in the key, an arm reads its own groups,
   both scripts refuse an unknown group.
 - `tests/compound/run_compound_unit.sh` (`COMPOUND_ONLY`, 18 groups) and
-  `tests/resource/run_resource_tests.sh` (`RESOURCE_ONLY`, 13 groups): each existing block
+  `tests/resource/run_resource_tests.sh` (`RESOURCE_ONLY`, 14 groups): each existing block
   is guarded; unset runs all. An unknown name, or a selection that runs nothing, fails.
   `compound` also prints `FAIL: test-compound: group G failed` for a red group.
   The `walk` group's helper functions stay outside the guard (`possess` uses them).
@@ -170,32 +171,32 @@ S193 resource:k7 T=size/size_term.rxt
 S4899 resource:altnf
 S4934 resource:altnf
 S4854 resource:altnf
-S206 resource:k7 T=base/bounded_repeats.rxt
-S5501 resource:k7
+S206 (narrowing removed) T=base/bounded_repeats.rxt
+S5501 resource:alloc
 S4889 resource:walk
 S4901 resource:subset
 S5070 resource:possess,walk
 S5180 resource:possess,walk T=recursion
-S5217 resource:k7
+S5217 resource:alloc
 S421 resource:pfdrop
 S5142 resource:possess
 S4827 resource:subset
-S5218 resource:k7
+S5218 resource:alloc
 S5028 resource:altnf
 S5128 resource:possess
 S5039 resource:possess
-S3602 resource:k7
+S3602 resource:alloc
 S5040 resource:possess
 S4890 resource:walk
 S5081 resource:possess
 S4983 resource:altnf
 S422 resource:pfdrop
-S5279 resource:k7
+S5279 resource:alloc
 S5136 resource:possess
 S5139 resource:possess
-S3856 resource:k7
+S3856 resource:alloc
 S4855 resource:altnf
-S256 resource:k7
+S256 resource:alloc
 ```
 
 ## Rows left
@@ -211,14 +212,15 @@ Rows measured at 600 s or more that still run a whole section:
 - `compound` 7 rows (2.4 h): S1540 S1077 S903 S907 S899 S1078 S5159.
 - Rows under 600 s, and every other section (`emitsweep`, `sizeterm`, `simdfloor`,
   `prechecks`, ..): not looked at.
-- `compound`'s `B0` (242 of 363 s) and `resource`'s `K212` (122 of 206 s) are slow in
-  themselves; speeding either would also speed `make test`. Not touched.
+- `compound`'s `B0` (242 of 363 s) is slow in itself, and so is most of `resource`'s 162 s
+  for `clskit` plus `alloc`; speeding either would also speed `make test`. Not touched.
 
 ## Checked
 
-- `resource`: each of the 13 groups alone on the clean tree, all green, passes
+- `resource`: each of the first split's 13 groups alone on the clean tree, all green, passes
   1+20+2+2+17+84+4+33+10+3+8+9+5 = 198, the same as the whole script before the change
-  (198). No "command not found" or unbound variable.
+  (198). No "command not found" or unbound variable. That split had Sections 2 and 2b
+  inside `clskit` (see below); the two groups it became are in the line "SPLIT" below.
 - `compound`: the whole script after the change on the clean tree: PASS, 124 `PASS`/`ok`
   lines, 0 `FAIL`. No run of the script before the change was made; the diff against the
   base changes only the group headers and `|| rc=1` to `|| red G`.
@@ -237,6 +239,15 @@ Rows measured at 600 s or more that still run a whole section:
 
 ## For the landing
 
+WAVE 1 FOUND A DEFECT IN MY SPLIT (run 53020150294, read by main; rulings R-E, R-F).
+`resource` Sections 2 and 2b have no header line of their own, so they were folded into
+group `clskit`, and `k7`, which I predicted for every "section 2b" row, never held them:
+S3602 and S5501 read UNDETECTED (0 fail / 20 pass). Fixed at `cc51e16f3`: they are group
+`alloc`. S3602 S5501 S3856 S256 S5217 S5218 S5279 now name `alloc`; S206's narrowing is
+removed; S193 stays `k7` (its check is section 1b). Those rows need a rerun at `cc51e16f3`
+or later. S4901, S5139, S4855 and S5070 read DETECTED. The sum-of-passes check could not
+see this: a block in the wrong group still runs once.
+
 Cloud runs, all from `b4e887c75`, not waited for:
 
 - `cloud/mechtrim/test/mechtrim-test`
@@ -252,14 +263,23 @@ The 90 cloud rows' edits are PREDICTIONS until these verdicts are read. For each
 3. where either fails, remove the added `SAB_GROUPS` / `SAB_HARNESS_TARGET` line or
    correct it, and run that row again.
 
-HEAD differs from `b4e887c75` in five row files (S1189, S1190, S894, S5212, S5213), none
-of them in the cloud sets; those five and the other box rows have not run through the
-runner with their final selection.
+WAVE 2 (`cloud/mechtrim/mechrows/mechtrim-wave2.rows.*`, `8004a3cb2`, dispatched per R-G, not
+waited for): S3602 S5501 S3856 S256 S5217 S5218 S5279 S206 S1189 S1190 S894 S5212 S5213 S1008 S1076 S1292 S1294 S1295 S1331 S1332 S2902 S2904 S2911 S3286 S3302 S3975 S3976 S3984 S3986 S5342. These are the 7 `alloc` rows, S206 with `resource` whole, the
+five rows changed since wave 1, and 17 box rows not yet run through the runner. Box rows in
+neither wave: S5359 S5476 S5477 S5479 S906 S909.
 
 Asked of main, unanswered: up to 9 `mechrows` runs instead of 3, to cover the rows left.
 
 The shard plan (`tests/ci/cloud_mech_shards.tsv`) keeps the old weights: reweight it from
 the first full run after the landing (`tests/ci/cloud_reweight.sh`).
+
+GROUP SUM (R-G): `tests/mech/groups_sum.sh` (hand-run) runs each script whole and then every
+group alone and compares the sorted result lines, numbers masked. Run once on the box at
+`cc51e16f3`'s scripts: `compound` 124 = 124 over 18 groups (`B0` included), `resource`
+198 = 198 over 14, 0 `FAIL` either side. The masking is needed because the possessify
+`discharge` step count differs from run to run on one unchanged pattern (1860 to 1907 over
+four compiles): pre-existing, inside its ceiling, not investigated. The check cannot see
+which group holds a check; a row's planted run does that.
 
 A new check added to `compound` or `resource` outside every group guard runs under every
 selection, so it is never lost; put it in a group, or add one to `GROUPS_ALL`.
@@ -269,5 +289,6 @@ rulings R-C and R-D, and stopped it again within a minute.
 
 ## STATE AT HANDOFF
 
-STATE: done; cloud verdicts pending (four branches above). Owed on the box: none.
-Rulings applied through R-D. Branch `lane/mechtrim`, not merged. A critic round follows.
+STATE: done; cloud verdicts pending (five branches above).
+OWED: none
+Rulings applied through R-G. Branch `lane/mechtrim`, not merged. A critic round follows.
