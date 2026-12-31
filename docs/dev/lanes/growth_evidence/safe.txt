@@ -1,0 +1,150 @@
+# knot-7: 256 states, largest knot 256, 2 registers, 1 functions of parts; match 4194304 bytes, groups 7f9b839f7632348e
+# registers-12: 211 states, largest knot 1, 77 registers, 4 functions of parts; match 4194304 bytes, groups 5ccbd75db1de3fc2
+# nginx-4: 183 states, largest knot 173, 22 registers, 2 functions of parts; match 4194392 bytes, groups 249e0f5b4bc1dcab
+# fields-32: 185 states, largest knot 1, 1 registers, 3 functions of parts; match 4194335 bytes, groups 3511885c36191e4
+pattern	compiler	flags	one	tail	tail must	tailm	tailm must	parts
+knot-7	gcc	-O0	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	gcc	-Og	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	gcc	-O1	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	gcc	-O2	ok	ok	ok	ok	ok	ok
+knot-7	gcc	-O3	ok	ok	ok	ok	ok	ok
+knot-7	gcc	-Os	ok	ok	ok	ok	ok	ok
+knot-7	gcc	-O2 -fno-optimize-sibling-calls	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	gcc	-O2 -fno-omit-frame-pointer	ok	ok	ok	ok	ok	ok
+knot-7	gcc	-O2 -fstack-protector-all	ok	ok	ok	ok	ok	ok
+knot-7	gcc	-O2 -finstrument-functions	ok	ok	ok	ok	ok	ok
+knot-7	gcc	-O2 -fPIC	ok	ok	ok	ok	ok	ok
+knot-7	gcc	-O0 -fsanitize=address	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	gcc	-O1 -fsanitize=address	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	gcc	-O2 -fsanitize=address	ok	ok	ok	ok	ok	ok
+knot-7	gcc	-O0 -fsanitize=undefined	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	gcc	-O2 -fsanitize=undefined	ok	ok	ok	ok	ok	ok
+knot-7	gcc	-O2 -fsanitize=thread	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	gcc	-O2 --coverage	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	clang	-O0	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	clang	-Og	ok	ok	ok	ok	ok	ok
+knot-7	clang	-O1	ok	ok	ok	ok	ok	ok
+knot-7	clang	-O2	ok	ok	ok	ok	ok	ok
+knot-7	clang	-O3	ok	ok	ok	ok	ok	ok
+knot-7	clang	-Os	ok	ok	ok	ok	ok	ok
+knot-7	clang	-O2 -fno-optimize-sibling-calls	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	clang	-O2 -fno-omit-frame-pointer	ok	ok	ok	ok	ok	ok
+knot-7	clang	-O2 -fstack-protector-all	ok	ok	ok	ok	ok	ok
+knot-7	clang	-O2 -finstrument-functions	ok	ok	ok	ok	ok	ok
+knot-7	clang	-O2 -fPIC	ok	ok	ok	ok	ok	ok
+knot-7	clang	-O0 -fsanitize=address	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	clang	-O1 -fsanitize=address	ok	ok	ok	ok	ok	ok
+knot-7	clang	-O2 -fsanitize=address	ok	ok	ok	ok	ok	ok
+knot-7	clang	-O0 -fsanitize=undefined	ok	CRASH on long	ok	CRASH on long	ok	ok
+knot-7	clang	-O2 -fsanitize=undefined	ok	ok	ok	ok	ok	ok
+knot-7	clang	-O2 -fsanitize=thread	ok	over 10 s on long	ok	over 10 s on long	ok	ok
+knot-7	clang	-O2 --coverage	ok	ok	ok	ok	ok	ok
+registers-12	gcc	-O0	ok	CRASH on long	ok	CRASH on long	ok	ok
+registers-12	gcc	-Og	ok	CRASH on long	ok	CRASH on long	ok	ok
+registers-12	gcc	-O1	ok	CRASH on long	ok	CRASH on long	ok	ok
+registers-12	gcc	-O2	ok	ok	ok	ok	ok	ok
+registers-12	gcc	-O3	ok	ok	ok	ok	ok	ok
+registers-12	gcc	-Os	ok	ok	ok	ok	ok	ok
+registers-12	gcc	-O2 -fno-optimize-sibling-calls	ok	CRASH on long	ok	CRASH on long	ok	ok
+registers-12	gcc	-O2 -fno-omit-frame-pointer	ok	ok	ok	ok	ok	ok
+registers-12	gcc	-O2 -fstack-protector-all	ok	ok	ok	ok	ok	ok
+registers-12	gcc	-O2 -finstrument-functions	ok	ok	ok	ok	ok	ok
+registers-12	gcc	-O2 -fPIC	ok	ok	ok	ok	ok	ok
+registers-12	gcc	-O0 -fsanitize=address	ok	CRASH on long	ok	CRASH on long	ok	ok
+registers-12	gcc	-O1 -fsanitize=address	ok	CRASH on long	ok	CRASH on long	ok	ok
+registers-12	gcc	-O2 -fsanitize=address	ok	ok	ok	ok	ok	ok
+registers-12	gcc	-O0 -fsanitize=undefined	ok	CRASH on long	ok	CRASH on long	ok	ok
+registers-12	gcc	-O2 -fsanitize=undefined	ok	ok	ok	ok	ok	ok
+registers-12	gcc	-O2 -fsanitize=thread	ok	CRASH on long	ok	CRASH on long	ok	ok
+registers-12	gcc	-O2 --coverage	ok	ok	ok	ok	ok	ok
+registers-12	clang	-O0	ok	CRASH on long	ok	CRASH on long	ok	ok
+registers-12	clang	-Og	ok	CRASH on long	ok	ok	ok	ok
+registers-12	clang	-O1	ok	ok	ok	ok	ok	ok
+registers-12	clang	-O2	ok	ok	ok	ok	ok	ok
+registers-12	clang	-O3	ok	ok	ok	ok	ok	ok
+registers-12	clang	-Os	ok	ok	ok	ok	ok	ok
+registers-12	clang	-O2 -fno-optimize-sibling-calls	ok	CRASH on long	ok	CRASH on long	ok	ok
+registers-12	clang	-O2 -fno-omit-frame-pointer	ok	ok	ok	ok	ok	ok
+registers-12	clang	-O2 -fstack-protector-all	ok	ok	ok	ok	ok	ok
+registers-12	clang	-O2 -finstrument-functions	ok	ok	ok	ok	ok	ok
+registers-12	clang	-O2 -fPIC	ok	ok	ok	ok	ok	ok
+registers-12	clang	-O0 -fsanitize=address	ok	CRASH on long	ok	CRASH on long	ok	ok
+registers-12	clang	-O1 -fsanitize=address	ok	ok	ok	ok	ok	ok
+registers-12	clang	-O2 -fsanitize=address	ok	ok	ok	ok	ok	ok
+registers-12	clang	-O0 -fsanitize=undefined	ok	CRASH on long	ok	CRASH on long	ok	ok
+registers-12	clang	-O2 -fsanitize=undefined	ok	ok	ok	ok	ok	ok
+registers-12	clang	-O2 -fsanitize=thread	ok	ok	ok	ok	ok	ok
+registers-12	clang	-O2 --coverage	ok	ok	ok	ok	ok	ok
+nginx-4	gcc	-O0	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	gcc	-Og	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	gcc	-O1	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	gcc	-O2	ok	ok	ok	ok	ok	ok
+nginx-4	gcc	-O3	ok	ok	ok	ok	ok	ok
+nginx-4	gcc	-Os	ok	ok	ok	ok	ok	ok
+nginx-4	gcc	-O2 -fno-optimize-sibling-calls	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	gcc	-O2 -fno-omit-frame-pointer	ok	ok	ok	ok	ok	ok
+nginx-4	gcc	-O2 -fstack-protector-all	ok	ok	ok	ok	ok	ok
+nginx-4	gcc	-O2 -finstrument-functions	ok	ok	ok	ok	ok	ok
+nginx-4	gcc	-O2 -fPIC	ok	ok	ok	ok	ok	ok
+nginx-4	gcc	-O0 -fsanitize=address	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	gcc	-O1 -fsanitize=address	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	gcc	-O2 -fsanitize=address	ok	ok	ok	ok	ok	ok
+nginx-4	gcc	-O0 -fsanitize=undefined	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	gcc	-O2 -fsanitize=undefined	ok	ok	ok	ok	ok	ok
+nginx-4	gcc	-O2 -fsanitize=thread	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	gcc	-O2 --coverage	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	clang	-O0	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	clang	-Og	ok	CRASH on long	ok	ok	ok	ok
+nginx-4	clang	-O1	ok	CRASH on long	ok	ok	ok	ok
+nginx-4	clang	-O2	ok	CRASH on long	ok	ok	ok	ok
+nginx-4	clang	-O3	ok	CRASH on long	ok	ok	ok	ok
+nginx-4	clang	-Os	ok	CRASH on long	ok	ok	ok	ok
+nginx-4	clang	-O2 -fno-optimize-sibling-calls	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	clang	-O2 -fno-omit-frame-pointer	ok	CRASH on long	ok	ok	ok	ok
+nginx-4	clang	-O2 -fstack-protector-all	ok	CRASH on long	ok	ok	ok	ok
+nginx-4	clang	-O2 -finstrument-functions	ok	CRASH on long	ok	ok	ok	ok
+nginx-4	clang	-O2 -fPIC	ok	CRASH on long	ok	ok	ok	ok
+nginx-4	clang	-O0 -fsanitize=address	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	clang	-O1 -fsanitize=address	ok	CRASH on long	ok	ok	ok	ok
+nginx-4	clang	-O2 -fsanitize=address	ok	CRASH on long	ok	ok	ok	ok
+nginx-4	clang	-O0 -fsanitize=undefined	ok	CRASH on long	ok	CRASH on long	ok	ok
+nginx-4	clang	-O2 -fsanitize=undefined	ok	CRASH on long	ok	ok	ok	ok
+nginx-4	clang	-O2 -fsanitize=thread	ok	over 10 s on long	ok	over 10 s on long	ok	ok
+nginx-4	clang	-O2 --coverage	ok	CRASH on long	ok	ok	ok	ok
+fields-32	gcc	-O0	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-Og	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O1	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O2	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O3	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-Os	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O2 -fno-optimize-sibling-calls	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O2 -fno-omit-frame-pointer	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O2 -fstack-protector-all	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O2 -finstrument-functions	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O2 -fPIC	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O0 -fsanitize=address	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O1 -fsanitize=address	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O2 -fsanitize=address	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O0 -fsanitize=undefined	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O2 -fsanitize=undefined	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O2 -fsanitize=thread	ok	ok	ok	ok	ok	ok
+fields-32	gcc	-O2 --coverage	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O0	ok	ok	ok	ok	ok	ok
+fields-32	clang	-Og	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O1	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O2	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O3	ok	ok	ok	ok	ok	ok
+fields-32	clang	-Os	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O2 -fno-optimize-sibling-calls	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O2 -fno-omit-frame-pointer	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O2 -fstack-protector-all	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O2 -finstrument-functions	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O2 -fPIC	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O0 -fsanitize=address	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O1 -fsanitize=address	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O2 -fsanitize=address	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O0 -fsanitize=undefined	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O2 -fsanitize=undefined	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O2 -fsanitize=thread	ok	ok	ok	ok	ok	ok
+fields-32	clang	-O2 --coverage	ok	ok	ok	ok	ok	ok
+# cells a form 144 not ok: {'one': 0, 'tail': 54, 'tail must': 0, 'tailm': 40, 'tailm must': 0, 'parts': 0} most stack KB where ok: {'one': 0, 'tail': 0, 'tail must': 0, 'tailm': 0, 'tailm must': 0, 'parts': 0}
