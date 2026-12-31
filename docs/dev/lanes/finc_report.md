@@ -59,7 +59,10 @@ One extra test, not in the design: step T3's row (a split for groups that move) 
 `(a+)b(c+)d` took the DFA's search, and the 13 artifacts I tried compile with `-Wall -Wextra -Werror`. I did not check their answers.
 
 ## Cloud runs
-Dispatched on the commit before this section was filled in; the lines are added in a commit that changes only this file.
+Both dispatched, neither waited for, on e8a6784a1; only this section of this file changed after it. From `git ls-remote origin 'refs/heads/cloud/*/*/finc*'`:
+
+    e8a6784a19edd0c6afd4d779b2f2705dd271dd6a refs/heads/cloud/main/test/finc
+    e8a6784a19edd0c6afd4d779b2f2705dd271dd6a refs/heads/cloud/main/mechrows/finc-rows.rows.S40_S3035_S5445_S5600_S5601_S5602_S5604_S5605_S5606_S5607_S5918_S5933_S5953_S5988_S6011_S6012_S6013
 
 ## For the merge
 - `tests/ci/cloud_mech_shards.tsv` was planned again from this branch (three new rows, still 120 shards, slowest 2,902 s predicted). Plan it again from the merged tree:
