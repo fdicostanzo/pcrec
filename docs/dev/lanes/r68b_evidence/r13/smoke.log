@@ -1,0 +1,54 @@
+== r68a mac-gcc-O2 step inputs 03:31:48
+== r68a mac-gcc-O2 step worktree 03:31:48
+drop list: tests/memfn/timing/r68a_drops.tsv made at U=32b8a22642f9 (emitted bytes equal to U_SHA's), 0 rows
+== r68a mac-gcc-O2 step build 03:31:48
+== r68a mac-gcc-O2 step texts+bundle 03:32:15
+r68a_rows: 15 rows (M 8, N 4, fixed point 2, corpus report 1 patterns / 3 sites with fp_n)
+r68a_bundle COMPLETE rows 15 refused 0 made texts (dense 10 freq.set 10 late 5 near 9 none 10)
+== r68a mac-gcc-O2 step census 03:32:21
+R68ACENSUS leg=mac-gcc-O2 M=8 N=4 strata=W/tab:2,R/tab:2,W/cmp:2,R/cmp:2 dropped=0 apart=0 failures=0 INCOMPLETE M judged 8 under its floor 40; N judged 4 under its floor 20; stratum W/tab judged 2 under 8 (mark E, FREEZE-3); stratum R/tab judged 2 under 8 (mark E, FREEZE-3); stratum W/cmp judged 2 under 8 (mark E, FREEZE-3); stratum R/cmp judged 2 under 8 (mark E, FREEZE-3)
+== r68a mac-gcc-O2 step manifest 03:32:22
+R68A TIMES leg=mac-gcc-O2 not-before=smoke U=8ca779a9ff67300a8937df3034e1b549559be3a9 judged=59be8b0314fe6349ea627158b684088c6bf38e26383cf6420ae056cf19a11948 texts=90 manifest-sha256=a5d3e0770ee0dbdad7b54804362e6a5e099740cf6a117c07d04bd9daefbc652e
+== r68a mac-gcc-O2 step placements 03:32:22
+== r68a mac-gcc-O2 step answers 03:32:24
+R68AANSWERS cells 114 red 0
+== r68a mac-gcc-O2 step timing run 1 03:32:31
+rows 15 missing files 0
+ptime COMPLETE programs 132 bad 0
+LEGSTATUS mac-gcc-O2 VETO mean freq 1.063 over 1.05
+== r68a mac-gcc-O2 step verdict 03:32:43
+SMOKE VERDICT a leg mac-gcc-O2 VETO mean freq 1.063 over 1.05
+== r68a mac-clang-O2 step inputs 03:32:43
+== r68a mac-clang-O2 step worktree 03:32:43
+drop list: tests/memfn/timing/r68a_drops.tsv made at U=32b8a22642f9 (emitted bytes equal to U_SHA's), 0 rows
+== r68a mac-clang-O2 step build 03:32:43
+== r68a mac-clang-O2 step texts+bundle 03:33:10
+r68a_rows: 15 rows (M 8, N 4, fixed point 2, corpus report 1 patterns / 3 sites with fp_n)
+r68a_bundle COMPLETE rows 15 refused 0 made texts (dense 10 freq.set 10 late 5 near 9 none 10)
+== r68a mac-clang-O2 step census 03:33:16
+R68ACENSUS leg=mac-clang-O2 M=8 N=4 strata=W/tab:2,R/tab:2,W/cmp:2,R/cmp:2 dropped=0 apart=0 failures=0 INCOMPLETE M judged 8 under its floor 40; N judged 4 under its floor 20; stratum W/tab judged 2 under 8 (mark E, FREEZE-3); stratum R/tab judged 2 under 8 (mark E, FREEZE-3); stratum W/cmp judged 2 under 8 (mark E, FREEZE-3); stratum R/cmp judged 2 under 8 (mark E, FREEZE-3)
+== r68a mac-clang-O2 step manifest 03:33:16
+R68A TIMES leg=mac-clang-O2 not-before=smoke U=8ca779a9ff67300a8937df3034e1b549559be3a9 judged=59be8b0314fe6349ea627158b684088c6bf38e26383cf6420ae056cf19a11948 texts=90 manifest-sha256=a5d3e0770ee0dbdad7b54804362e6a5e099740cf6a117c07d04bd9daefbc652e
+== r68a mac-clang-O2 step placements 03:33:17
+== r68a mac-clang-O2 step answers 03:33:18
+R68AANSWERS cells 114 red 0
+== r68a mac-clang-O2 step timing run 1 03:33:25
+rows 15 missing files 0
+ptime COMPLETE programs 132 bad 0
+LEGSTATUS mac-clang-O2 CLEAR 
+== r68a mac-clang-O2 step verdict 03:33:37
+SMOKE VERDICT a leg mac-clang-O2 CLEAR
+== /var/tmp/pcrec-claude/scratch/r68b/r13/smoke/mac-gcc-O2
+R68A TIMES leg=mac-gcc-O2 not-before=smoke U=8ca779a9ff67300a8937df3034e1b549559be3a9 judged=59be8b0314fe6349ea627158b684088c6bf38e26383cf6420ae056cf19a11948 texts=90 manifest-sha256=a5d3e0770ee0dbdad7b54804362e6a5e099740cf6a117c07d04bd9daefbc652e
+SMOKE VERDICT a leg mac-gcc-O2 VETO mean freq 1.063 over 1.05
+== /var/tmp/pcrec-claude/scratch/r68b/r13/smoke/mac-clang-O2
+R68A TIMES leg=mac-clang-O2 not-before=smoke U=8ca779a9ff67300a8937df3034e1b549559be3a9 judged=59be8b0314fe6349ea627158b684088c6bf38e26383cf6420ae056cf19a11948 texts=90 manifest-sha256=a5d3e0770ee0dbdad7b54804362e6a5e099740cf6a117c07d04bd9daefbc652e
+SMOKE VERDICT a leg mac-clang-O2 CLEAR
+# judged rows sha256 mac-clang-O2 59be8b0314fe6349ea627158b684088c6bf38e26383cf6420ae056cf19a11948
+# judged rows sha256 mac-gcc-O2 59be8b0314fe6349ea627158b684088c6bf38e26383cf6420ae056cf19a11948
+SMOKE VERDICT a gcc VOID x86-gcc-O2 not run
+SMOKE VERDICT a clang VOID x86-clang-O2 not run
+UNREAD x86-gcc-O3 not run
+UNREAD x86-clang-O3 not run
+VETO mac-gcc-O2 mean freq 1.063 over 1.05
+SMOKE VERDICT a FACT STOP gcc VOID x86-gcc-O2 not run; clang VOID x86-clang-O2 not run; UNREAD x86-gcc-O3 not run; UNREAD x86-clang-O3 not run; VETO mac-gcc-O2 mean freq 1.063 over 1.05

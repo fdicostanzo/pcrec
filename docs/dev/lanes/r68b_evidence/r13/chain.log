@@ -1,0 +1,24 @@
+== the REAL read of the two real smoke legs (real timings)
+SMOKE VERDICT a gcc VOID x86-gcc-O2 not run
+SMOKE VERDICT a clang VOID x86-clang-O2 not run
+SMOKE VERDICT a FACT STOP gcc VOID x86-gcc-O2 not run; clang VOID x86-clang-O2 not run; UNREAD x86-gcc-O3 not run; UNREAD x86-clang-O3 not run; VETO mac-gcc-O2 mean freq 1.063 over 1.05
+== LAND: planted timings (fakecells: W/H none 0.5, natural 0.9, made 0.95, N 1.0) on every leg
+SMOKE VERDICT a leg mac-clang-O2 CLEAR
+SMOKE VERDICT a gcc LAND
+SMOKE VERDICT a clang LAND
+SMOKE VERDICT a FACT LAND
+== FAIL: the same, one deciding cell planted: r68a_000:prose:1.30 on x86-clang-O2
+SMOKE VERDICT a leg mac-clang-O2 CLEAR
+SMOKE VERDICT a gcc LAND
+SMOKE VERDICT a clang DROP C
+SMOKE VERDICT a FACT STOP clang DROP C
+== STOP (inputs differ): the LAND night, x86-gcc-O3's c/H/r68a_000.c changed by one appended line, its manifest re-written by the real writer's sha line
+SMOKE VERDICT a leg mac-clang-O2 CLEAR
+SMOKE VERDICT a gcc LAND
+SMOKE VERDICT a clang LAND
+SMOKE VERDICT a FACT LAND
+CHAIN-DONE
+== STOP (inputs differ), redone: x86-gcc-O3's c/H/r68a_000.c has one line appended (/* r68b R-13 plant */), and its manifest.txt carries that file's true new sha256 (9fb44c30200fc89e89d2c5a438c4098c5996995220131b51b22e922fe4ca5578) as the writer would
+SMOKE VERDICT a leg mac-clang-O2 CLEAR
+SMOKE VERDICT a leg mac-clang-O2 CLEAR
+VERDICT a FACT STOP the legs differ: the commit and the timed texts (manifest.txt) differ between the leg dirs

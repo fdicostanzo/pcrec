@@ -1,0 +1,21 @@
+== r68a mac-gcc-O2 step inputs 03:29:55
+== r68a mac-gcc-O2 step worktree 03:29:56
+drop list: tests/memfn/timing/r68a_drops.tsv made at U=32b8a22642f9 (emitted bytes equal to U_SHA's), 0 rows
+== r68a mac-gcc-O2 step build 03:29:56
+== r68a mac-gcc-O2 step texts+bundle 03:30:23
+r68a_rows: 15 rows (M 8, N 4, fixed point 2, corpus report 1 patterns / 3 sites with fp_n)
+r68a_bundle COMPLETE rows 15 refused 0 made texts (dense 10 freq.set 10 late 5 near 9 none 10)
+== r68a mac-gcc-O2 step census 03:30:29
+R68ACENSUS leg=mac-gcc-O2 STOP the leg's census disagrees with the committed list on 84 rows (make the list again): r68a_008 (census drop: no text (pcrec refused or failed); list keeps it); r68a_009 (census drop: no text (pcrec refused or failed); list keeps it); r68a_010 (census drop: no text (pcrec refused or failed); list keeps it); r68a_011 (census drop: no text (pcrec refused or failed); list keeps it); r68a_012 (census drop: no text (pcrec refused or failed); list keeps it); r68a_013 (census drop: no text (pcrec refused or failed); list keeps it); r68a_014 (census drop: no text (pcrec refused or failed); list keeps it); r68a_015 (census drop: no text (pcrec refused or failed); list keeps it)
+SMOKE VERDICT a leg mac-gcc-O2 STOP its census disagrees with the committed drop list: make the list again (R-9; no timing)
+== r68a mac-clang-O2 step inputs 03:30:30
+== r68a mac-clang-O2 step worktree 03:30:30
+drop list: tests/memfn/timing/r68a_drops.tsv made at U=32b8a22642f9 (emitted bytes equal to U_SHA's), 0 rows
+== r68a mac-clang-O2 step build 03:30:30
+== r68a mac-clang-O2 step texts+bundle 03:30:57
+r68a_rows: 15 rows (M 8, N 4, fixed point 2, corpus report 1 patterns / 3 sites with fp_n)
+r68a_bundle COMPLETE rows 15 refused 0 made texts (dense 10 freq.set 10 late 5 near 9 none 10)
+== r68a mac-clang-O2 step census 03:31:03
+R68ACENSUS leg=mac-clang-O2 STOP the leg's census disagrees with the committed list on 84 rows (make the list again): r68a_008 (census drop: no text (pcrec refused or failed); list keeps it); r68a_009 (census drop: no text (pcrec refused or failed); list keeps it); r68a_010 (census drop: no text (pcrec refused or failed); list keeps it); r68a_011 (census drop: no text (pcrec refused or failed); list keeps it); r68a_012 (census drop: no text (pcrec refused or failed); list keeps it); r68a_013 (census drop: no text (pcrec refused or failed); list keeps it); r68a_014 (census drop: no text (pcrec refused or failed); list keeps it); r68a_015 (census drop: no text (pcrec refused or failed); list keeps it)
+SMOKE VERDICT a leg mac-clang-O2 STOP its census disagrees with the committed drop list: make the list again (R-9; no timing)
+VERDICT a FACT STOP /var/tmp/pcrec-claude/scratch/r68b/r13/smoke/mac-gcc-O2 ended before timing: SMOKE VERDICT a leg mac-gcc-O2 STOP its census disagrees with the committed drop list: make the list again (R-9; no timing)

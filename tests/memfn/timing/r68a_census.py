@@ -352,6 +352,10 @@ def leg():
     multiprocessing.set_start_method('fork', force=True)
     E = os.environ; OUT = E['OUT']; lg, cc, olev = sys.argv[2:5]
     pop = read_pop(E['POP'])
+    if int(E.get('R68A_SMOKE_ROWS', '0') or 0):   # the smoke made only its first rows a stratum (r68a_prep.py mkrows): judge
+        # those, so a row it never made is not a census drop that disagrees with the committed list (lane r68b, R-13)
+        made = {l.split('\t', 1)[0] for l in open('%s/rows.tsv' % OUT, encoding='latin-1')}
+        pop = [r for r in pop if r['id'] in made]
     if E.get('R68A_FAKE_CENSUS'):   # the fake leg (r68a_job.sh --selftest-leg): the census verdicts from a file, no compiler
         X = {}
         for l in open(E['R68A_FAKE_CENSUS']):
