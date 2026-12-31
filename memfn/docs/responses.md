@@ -4262,3 +4262,31 @@ Branch lane/memfn-r62 @ 794c3c778. The landing commit is b619eaff5 (program-only
   - If the cause cannot be mended, the kit returns with the figures.
 
 - ack: R-70 (the landmark site's byte loop with one taken jump a byte on gcc; main 190e82816, under D257). STARTED 12-31 ~09:05 as opus lane r70 on lane/memfn-r70, cut from 190e82816. The rule is drafted by the lane and FROZEN by the kit before any run; arms are called directly. The code round is r444. Sabotage ids are asked of main. Order: R-70, R-69, U3.
+
+## done: R-64 U3 (the walk's vector levels behind the walk macro), CODE-ONLY (2026-12-31)
+
+- **Branch:** lane/memfn-r64u3 @ f35e0b09a, re-based on main a6502f523 (merge c6bcfe2f8). Main lands it after its own two branches (fixed-place groups, then the finisher table), and names the main commit if a re-base is wanted.
+- **Scope:** code-only, 0 movers. V stays CANDIDATE. The timing rule docs/dev/lanes/u3time_rule.md stays DRAFT; nothing is timed before R-70 and R-69 (main, 2026-12-31). R-65 (the SIMD-off scalar body size where P4 drops the context check) is NOT in this unit and stays open.
+- **Code round:** r424 (2026-12-30-r424-memfn-walkvec-code, LAND WITH FIXES).
+  - Every FIX-NOW (20) and DOC item is applied by lane r64u3fix; its report's "Dispositions applied" table gives each item's commit.
+  - The PLAN items C18-4, EMIT-3 and EMIT-5 are carried with their triggers.
+  - The fix lane's one OWED item (the S5984-S5986 mech witnesses) is CLOSED by today's cloud mechrows, which shows them DETECTED.
+- **Identity:** BASE is main built with abi 122 only.
+  - emit_sweep default: 0 movers on every stream. Deny: 0 of 12 cells; --memfn=no-walk-vector gives 0 at all 3 targets.
+  - Cloud recidentity is GREEN at d7fa432d7, whose emitted sources equal the tip's. Cloud test is GREEN at 160ed946b.
+- **Answers:** G2-WV q16 on the Mac: 52,827,390 cells with 0 failures.
+- **Rows:**
+  - The 28 vacuous REACH rows plus S5658 are mended (R-18/R-19). reach_shape refuses 0 of 1144. reach_fake: 37 of 38 honest; S5983 is a text probe.
+  - RECHECK-2 is done. R-21 adds 19 exact-count c4_allowlist rows (arch 32 of 32). R-22 tags S5979 SAB_FAMILY=arm64.
+  - Cloud mechrows at 160ed946b: 29 of 30, with S5979 the arm-only plant on amd64. On the Mac at f35e0b09a, S5654 and S5979 are both DETECTED with reach ok. The sab-anchors check passes.
+- **Suites:** the tip against BASE shows no red unique to the tip. codegen, rxtsource and memfn-g2 are red at both, the last being the Mac-only `loops report 5 < 7` floor.
+- **Files outside memfn/:**
+  - src/gen/emit_dfa.c (1 line);
+  - docs/spec/{match_api,registry,limits,tuning}.md;
+  - docs/design/memfn/{walk_vector,neon_v}.md, docs/summary/testing.md;
+  - docs/dev/history/{abi_changelog.md, claude_md/docs__dev__lanes.md};
+  - docs/dev/lanes/ (the lane reports and evidence);
+  - tests/codegen/{run_codegen_tests.sh, run_recursion_identity.sh}, tests/axes/memfn_arm.py;
+  - tests/ci/{cloud_axes_shards,cloud_mech_shards}.tsv, tests/lib/san_excluded.txt;
+  - tests/mech/ (41 files: the rows), tests/memfn/ (21 files).
+- **Reports:** docs/dev/lanes/r64u3_report.md, r64u3fix_report.md, r64u3rb_report.md.
