@@ -1,0 +1,696 @@
+diff -ru a/src/core/compile.c b/src/core/compile.c
+--- a/src/core/compile.c	2026-12-30 09:39:38.000000000 -0500
++++ b/src/core/compile.c	2026-12-30 10:09:55.670583845 -0500
+@@ -1839,7 +1839,7 @@
+  * answered as today's is. */
+ static bool fit_decline_split_applies(const FitSel *s)
+ {
+-    return s->cx->job && pcrec_fit_split(&s->cx->job->fit);
++    return s->cx->job && pcrec_finisher_strike(&s->cx->job->fit);
+ }
+ 
+ /* [OPT-4] the [SEL-1] rung that keeps a count-collapsed prefilter: offered
+@@ -2237,9 +2237,9 @@
+ /* [ENG-TDFA] U4d THE SPLIT IS DROPPED: forget this attempt whole and deny the
+  * split, so the caller's next attempt is today's first one. The trace line is
+  * the caller's (`FIT_TRACE` reads the driver's locals). */
+-static void split_drop(Ctx *cx, volatile bool *denied)
++static void split_drop(Ctx *cx, volatile unsigned *struck)
+ {
+-    *denied = true;
++    *struck |= pcrec_finisher_strike(&cx->job->fit);
+     parts_unsay(cx);
+     job_cleanup(cx);
+ }
+@@ -2297,7 +2297,7 @@
+     unsigned char cr;          /* the rung reason this attempt runs under */
+ } PflwSel;
+ 
+-typedef struct {
++typedef struct PflwRow {
+     const char   *name;
+     bool        (*applies)(const PflwSel *s);
+     bool          collapse;
+@@ -2339,6 +2339,21 @@
+ {
+     return r->pflw == PFLW_PASS ? fit_row_setting_cr(cr)->cells.pflw : r->pflw;
+ }
++/* T3, asked once an attempt, by selection; the build gate reads the row. */
++void pcrec_prefilter_language(Ctx *cx, EngineFit *fit)
++{
++    const uint64_t fl = cx->opt->flags;
++    const bool rep = (pcrec_fact_kinds(cx) & PF_KIND_COLLAPSIBLE_REP) != 0;
++    const bool wanted = fit->chosen != ENGM_DFA &&
++                        !pcrec_flags_has(fl, PCREC_NO_PREFILTER_COLLAPSE) && rep &&
++                        (pcrec_flags_has(fl, PCREC_FORCE_PREFILTER_COLLAPSE) ||
++                         cx->collapse_reason != CR_NONE);
++    const PflwSel s = { cx, wanted, pcrec_flags_has(fl, PCREC_FORCE_PREFILTER), rep,
++                        cx->collapse_reason };
++    fit->pflw = pflw_walk(&s);
++    fit->prefilter_lang_why = pflw_value(fit->pflw, cx->collapse_reason);
++}
++bool pcrec_prefilter_collapses(const EngineFit *fit) { return fit->pflw->collapse; }
+ 
+ /* [DEC-FALLBACK] T4 `st_whys[]` (§1.6): `UNROLL_K_WHY`, seven rows in the
+  * ternary's own order (`compile_driver`, after the size term decided), which
+@@ -3472,7 +3487,7 @@
+ 
+     /* [ENG-TDFA] U4d a split of this compile failed, or the size term would
+      * have answered it: no attempt from here on is one (`decline-split`). */
+-    volatile bool split_denied = false;
++    volatile unsigned finisher_struck = 0;
+ 
+     for (volatile int attempt = 0; attempt < COMPILE_MAX_ATTEMPTS; attempt++) {
+         Ctx cx;
+@@ -3568,6 +3583,7 @@
+         cx.size_cap_bytes = size_cap_bytes;
+         cx.size_cap_limit = size_cap_limit;
+         cx.dfa_was_engine = dfa_was_engine;
++        cx.finisher_struck = finisher_struck;
+         cx.dfa_overflow_nfa_cap = nfa_cap_arrival;
+         cx.fit_seq = fit_seq_cells;
+         cx.fit_nseq = fit_nseq;
+@@ -3703,7 +3719,7 @@
+              * met again there and answered as today. */
+             if (split_declines(&cx, labels)) {
+                 FIT_TRACE(&cx, fit_rung_of(FIT_DECLINE_SPLIT)->name, 0, "fb-split");
+-                split_drop(&cx, &split_denied);
++                split_drop(&cx, &finisher_struck);
+                 if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
+                 continue;
+             }
+@@ -4414,78 +4430,8 @@
+              * and `nst` reuses the Job-owned array, so the discarded exact
+              * machine costs no allocation and — the expensive half —
+              * determinization never runs on it. */
+-            const uint64_t pfc_flags = cx.opt->flags;
+-            const bool pfc_deny  = pcrec_flags_has(pfc_flags, PCREC_NO_PREFILTER_COLLAPSE);
+-            const bool pfc_force = pcrec_flags_has(pfc_flags, PCREC_FORCE_PREFILTER_COLLAPSE);
+-            /* [OPT-4.1] READ, NOT RE-CALLED: the E1 kind mask is the one
+-             * derivation, and T2's `nullable-collapsed` row (src/opt/
+-             * select_engine.c) reads the same bit, so the two conjuncts
+-             * cannot drift (they did — r47sel finding 1). */
+-            const bool pfc_rep   =
+-                (pcrec_fact_kinds(&cx) & PF_KIND_COLLAPSIBLE_REP) != 0;
+-            const bool pfc_rung  = cx.collapse_reason != CR_NONE;
+-            /* [OPT-4.1] THE FOURTH CONJUNCT IS SPLIT OFF so the DECISION and
+-             * the DECLINE are the same expression with one term negated, and
+-             * the `_WHY` ladder below can branch on which of the two happened
+-             * without re-walking anything (D81).
+-             *
+-             * A NULLABLE COLLAPSED LANGUAGE IS NOT WORTH BUILDING: it admits a
+-             * zero-length match at every position, so the filter can never
+-             * dismiss one (pcrec-bench O-10 item 3 measured 1.2-9.9x slower
+-             * than no prefilter at all). `select_engine.c`'s own conjunct is
+-             * what handles the RUNGS — there the decline drops the prefilter
+-             * entirely, because the exact machine is what failed — so what
+-             * reaches THIS line nullable is `-fprefilter-collapse` on a
+-             * pattern that already has a working exact prefilter, and the
+-             * right answer there is to keep it. */
+-            const bool pfc_wanted = cx.job->fit.chosen != ENGM_DFA
+-                                 && !pfc_deny
+-                                 && pfc_rep
+-                                 && (pfc_force || pfc_rung);
+-            /* [OPT-4.1] `-fprefilter` OVERRIDES THE DECLINE HERE TOO, and this
+-             * conjunct is what makes `limits.md` §3.3's promise true rather
+-             * than nearly true: without it, `-fprefilter` on a pattern the
+-             * SIZE rung is rescuing would decline the collapse, keep the exact
+-             * prefilter that the cap already refused, and REFUSE a pattern
+-             * that compiles today. `select_engine.c` states the rule (do-or-
+-             * die: the decline's alternative is no prefilter, which is exactly
+-             * what an explicit `-fprefilter` forbids); this is its second
+-             * site, because the two sites decline different things — a
+-             * PREFILTER there, a LANGUAGE here — and a request for a prefilter
+-             * that only the collapsed language can supply is honoured, not
+-             * silently answered with a refusal. */
+-            const bool pfc_prefilter_forced =
+-                pcrec_flags_has(pfc_flags, PCREC_FORCE_PREFILTER);
+-            /* [OPT-4] THE DECISION AND ITS REASON ARE WRITTEN TOGETHER, from
+-             * ONE row of T3 (`pflw_rows[]`, [DEC-FALLBACK] §1.5, D81's
+-             * "decision and reason together" as a table): the row that
+-             * applies gives both the collapse and `VM_PREFILTER_LANG_WHY`,
+-             * which is what makes `prefilter_lang_why >= PFLW_FORCED` iff
+-             * `prefilter_collapsed` a structural fact on an attempt whose
+-             * machines were built. It covers the
+-             * `chosen != ENGM_DFA` conjunct for free: a DFA artifact takes no
+-             * VM prefilter decision, emits no stamp, and lands in the
+-             * non-collapsing rows.
+-             *
+-             * A RUNG BEATS THE FLAG when both apply (T3's row 1 before row 2),
+-             * because the rung is the more specific fact: a caller who passed
+-             * `-fprefilter-collapse` AND hit the size cap is better served by
+-             * "the cap refused the exact artifact" than by "you asked for it". */
+-            const PflwSel pfls = { &cx, pfc_wanted, pfc_prefilter_forced, pfc_rep,
+-                                   cx.collapse_reason };
+-            const PflwRow *pflw = pflw_walk(&pfls);
++            const PflwRow *pflw = cx.job->fit.pflw;
+             const bool collapse = pflw->collapse;
+-            cx.job->fit.prefilter_lang_why = pflw_value(pflw, cx.collapse_reason);
+-            /* [ENG-TDFA] U4d WHO FINISHES THE SEARCH, written before any
+-             * machine because it picks the lowering below: the DFA, where
+-             * selection left the split open, the row above keeps the
+-             * pattern's own language and no split of this compile was
+-             * declined (fixcap_design.md section 4.1, conditions 4 and 6; its
+-             * condition 3, a prefilter is built, is this block's own). */
+-            if (cx.job->fit.split_open && !collapse && !split_denied) {
+-                cx.job->fit.search = ENGM_DFA;
+-                cx.product.dfa = true;   /* the search is built from the product */
+-            }
+             /* [CHECKERS] U2 the exact pair's lowering record (checkers.md
+              * §3.1's build-site table): PRODUCT where the DFA finishes the
+              * search (the search, and the match-here and retry machines built
+@@ -4666,13 +4612,7 @@
+          * prefilter). `--emit-ir` runs this same compile, so it refuses
+          * (`ir_refuse`) as on any DFA artifact. A callout pattern never has a prefilter, so
+          * no callout is skipped. */
+-        if (cx.job->fit.chosen != ENGM_DFA && cx.job->fit.prefilter &&
+-            cx.opt->engine == PCREC_ENGINE_AUTO &&
+-            !pcrec_opt_has(cx.opt, PCREC_FORCE_PREFILTER) &&
+-            pcrec_fact_never_matches(&cx) == PF_NEVER_MACHINE) {
+-            cx.job->fit.chosen = cx.job->fit.search = ENGM_DFA;
+-            cx.job->fit.prefilter = false;
+-        }
++        pcrec_finisher_settle(&cx);
+ 
+         /* [ART-SIZE] The size term's verdict, for the artifact's own stamp
+          * (D81). SEVEN values, because the first design's three hid four
+@@ -4800,7 +4740,7 @@
+          * artifact is the larger one and may be past it. */
+         if (pcrec_fit_split(&cx.job->fit) && size_term_applies(&cx, &defo)) {
+             FIT_TRACE(&cx, fit_rung_of(FIT_DECLINE_SPLIT)->name, 0, "fb-split-term");
+-            split_drop(&cx, &split_denied);
++            split_drop(&cx, &finisher_struck);
+             continue;
+         }
+         if (st_phase == ST_DEFAULT) {
+diff -ru a/src/core/internal.h b/src/core/internal.h
+--- a/src/core/internal.h	2026-12-30 09:39:38.000000000 -0500
++++ b/src/core/internal.h	2026-12-30 10:09:55.669390866 -0500
+@@ -4202,7 +4202,6 @@
+  * `engines` uses the registry's own ENGM_* vocabulary (§5.1), which is what
+  * makes SR-8 a consumption rather than a new schema. */
+ typedef struct {
+-    unsigned    engines;    /* ENGM_* mask: which engines CAN compile this */
+     unsigned    chosen;     /* exactly one ENGM_* bit: who writes the public entries and
+                              * finishes a match-here */
+     /* [ENG-TDFA] U4d WHO FINISHES THE SEARCH, exactly one ENGM_* bit
+@@ -4215,7 +4214,9 @@
+     /* [ENG-TDFA] U4d what selection knows of the split's rule (4.1, conditions
+      * 1, 2, 3 and 5, and the switch): the search MAY end at the DFA's span,
+      * every group written from it. The driver adds the rest. */
+-    bool        split_open;
++    unsigned    hosts;          /* engines that can run the pattern, its groups aside */
++    const struct FinisherRow *by[2];   /* the table's row: match-here, search */
++    const struct PflwRow *pflw;  /* T3's row; NULL where the attempt scans with no DFA */
+     const char *why;        /* the forcing construct, for the stamp and F7 */
+     size_t      why_pos;    /* pattern offset of it */
+     bool        prefilter;  /* §6: is a DFA prefilter emitted alongside */
+@@ -4356,7 +4357,6 @@
+     /* [ENG-TDFA] every admission row but `captures` admits the DFA: groups are
+      * the only thing the pattern could need the VM for. Read by the finish
+      * (src/opt/mark_finish.c). */
+-    bool        dfa_but_captures;
+     /* Not so, but no construct of the pattern excludes the DFA either: an
+      * earlier attempt of this compile passed a limit with it. */
+     bool        dfa_over_limit;
+@@ -5762,6 +5762,7 @@
+      * the first attempt wanted. Recorded where it is still true, carried like
+      * `dfa_overflow_why` and for the same reason. */
+     bool                 dfa_was_engine;
++    unsigned             finisher_struck;  /* rows an earlier attempt's late no struck */
+     /* The caller's `--tune` position, what `<PREFIX>_TUNE` says. `opt->tune`
+      * is the position whose cells this attempt reads: another one only in a
+      * later run of a compile refused for its size (`TUNE_RETURN`,
+@@ -6536,6 +6537,11 @@
+ /* [ENG-TDFA] U4d Is the artifact a SPLIT: the DFA finishes its search and the
+  * VM its match-here. Both halves are read, so an artifact the DFA writes whole
+  * (NEVER-MATCH moves one there late) is none. */
++bool pcrec_finisher_is_group_step(const EngineFit *f);
++unsigned pcrec_finisher_strike(const EngineFit *f);
++void pcrec_finisher_settle(Ctx *cx);
++void pcrec_prefilter_language(Ctx *cx, EngineFit *fit);
++bool pcrec_prefilter_collapses(const EngineFit *fit);
+ static inline bool pcrec_fit_split(const EngineFit *f)
+ {
+     return f->chosen == ENGM_VM && f->search == ENGM_DFA;
+diff -ru a/src/opt/mark_finish.c b/src/opt/mark_finish.c
+--- a/src/opt/mark_finish.c	2026-12-30 09:39:38.000000000 -0500
++++ b/src/opt/mark_finish.c	2026-12-30 09:52:56.908688720 -0500
+@@ -38,14 +38,14 @@
+ /* One reason a pattern has no finish: a test, and what the listing says. */
+ typedef struct {
+     const char *why;
+-    bool      (*applies)(Ctx *cx);
++    bool      (*applies)(const Ctx *cx, const EngineFit *fit);
+ } PatternDecline;
+ 
+-static bool pd_program(Ctx *cx) { return cx->span != NULL; }
+-static bool pd_no_moving(Ctx *cx) { return !pcrec_capv_tracked(cx->job->fit.caps_verdict); }
+-static bool pd_island(Ctx *cx) { return cx->island_route; }
+-static bool pd_search_limit(Ctx *cx) { return cx->job->fit.dfa_over_limit; }
+-static bool pd_needs_vm(Ctx *cx) { return !cx->job->fit.dfa_but_captures; }
++static bool pd_program(const Ctx *cx, const EngineFit *fit) { (void)fit; return cx->span != NULL; }
++static bool pd_no_moving(const Ctx *cx, const EngineFit *fit) { (void)cx; return !pcrec_capv_tracked(fit->caps_verdict); }
++static bool pd_island(const Ctx *cx, const EngineFit *fit) { (void)fit; return cx->island_route; }
++static bool pd_search_limit(const Ctx *cx, const EngineFit *fit) { (void)cx; return fit->dfa_over_limit; }
++static bool pd_needs_vm(const Ctx *cx, const EngineFit *fit) { (void)cx; return !(fit->hosts & ENGM_DFA); }
+ 
+ /* Each text is shown to the user (`pcrec_refuse_groups`), so it has to be true of
+  * every pattern its row takes. */
+@@ -57,6 +57,13 @@
+     { "the pattern needs the VM for more than its groups", pd_needs_vm },
+ };
+ 
++const char *pcrec_mark_finish_pattern_why(const Ctx *cx, const EngineFit *fit)
++{
++    const PatternDecline *d =
++        PCREC_FIRST_ROW_OR_NONE(pattern_declines, r, r->applies(cx, fit));
++    return d ? d->why : NULL;
++}
++
+ /* The same, asked of the finish's own NFA. */
+ typedef struct {
+     const char *why;
+@@ -134,12 +141,8 @@
+     memset(f, 0, sizeof *f);
+     f->root = root;
+     cx->crossed.kind = -1;
+-    const PatternDecline *d =
+-        PCREC_FIRST_ROW_OR_NONE(pattern_declines, r, r->applies(cx));
+-    if (d) {
+-        f->declined = d->why;
+-        return;
+-    }
++    f->declined = pcrec_mark_finish_pattern_why(cx, &cx->job->fit);
++    if (f->declined) return;
+     const GroupOffsets *go = f->groups = pcrec_fact_group_offsets(cx);
+     f->declined = pcrec_mark_finish_unserved(go);
+     if (f->declined) return;
+@@ -163,9 +166,7 @@
+ 
+ void pcrec_mark_finish_attach(Ctx *cx, Ast *root)
+ {
+-    if (cx->job->fit.chosen != ENGM_DFA || cx->job->fit.caps_verdict != CAPV_MOVING ||
+-        pcrec_fact_never_matches(cx) == PF_NEVER_MACHINE)
+-        return;
++    if (!pcrec_finisher_is_group_step(&cx->job->fit)) return;
+     PcrecMarkFinish *f = pcrec_arena_alloc(&cx->arena, sizeof *f);
+     pcrec_mark_finish_build(cx, root, false, f);
+     if (f->declined) pcrec_mark_finish_refuse(cx, f, f->declined);
+diff -ru a/src/opt/mark_finish.h b/src/opt/mark_finish.h
+--- a/src/opt/mark_finish.h	2026-12-30 09:39:38.000000000 -0500
++++ b/src/opt/mark_finish.h	2026-12-30 09:52:56.915643018 -0500
+@@ -45,4 +45,5 @@
+ /* Why a pattern whose search is past a limit has no finish. */
+ #define PCREC_FIN_NO_SEARCH "the DFA of its search is over a limit"
+ 
++const char *pcrec_mark_finish_pattern_why(const Ctx *cx, const EngineFit *fit);
+ #endif
+diff -ru a/src/opt/select_engine.c b/src/opt/select_engine.c
+--- a/src/opt/select_engine.c	2026-12-30 09:39:38.000000000 -0500
++++ b/src/opt/select_engine.c	2026-12-30 10:09:55.667044704 -0500
+@@ -174,7 +174,7 @@
+     if (!(pcrec_fact_kinds(cx) & PF_KIND_LIVE_CAPTURE))
+         return (RowAnswer){ .mask = ENGM_DFA | ENGM_VM, .value = CAPV_DEAD };
+     const GroupOffsets *go = pcrec_fact_group_offsets(cx);
+-    return (RowAnswer){ .mask = ENGM_VM, .why = "capture group",
++    return (RowAnswer){ .mask = ENGM_DFA | ENGM_VM, .why = "capture group",
+                         .pos = cx->first_cap_pos,
+                         .value = pcrec_group_offsets_resolved(go) ? CAPV_FIXED
+                                : !pcrec_mark_finish_unserved(go)  ? CAPV_MOVING
+@@ -605,32 +605,6 @@
+  * engine), a VM-only need from another row (captures, a VM-only construct),
+  * or `--engine=vm`. Each refusal names the reason and the way out, `(?aW)`
+  * (the ASCII word set is byte-expressible); returns where the DFA can run. */
+-static void island_refuse(Ctx *cx, const RowAnswer *iv, unsigned mask,
+-                          unsigned char caps_verdict,
+-                          const char *why, size_t why_pos,
+-                          const char *node_why, size_t node_why_pos)
+-{
+-    if (!(iv->mask & ENGM_DFA))
+-        pcrec_ctx_fail(cx, iv->pos, "%s is not supported yet; restrict the word "
+-                       "set with (?aW)", iv->why);
+-    if (!(mask & ENGM_DFA)) {
+-        if (!node_why && pcrec_capv_tracked(caps_verdict))
+-            pcrec_ctx_fail(cx, iv->pos,
+-                     "%s needs the character-stepped DFA, which reports a "
+-                     "group only at a fixed place; pass --no-captures, or "
+-                     "restrict the word set with (?aW)", iv->why);
+-        pcrec_ctx_fail(cx, iv->pos,
+-                 "%s needs the character-stepped DFA, and %s needs the VM "
+-                 "engine, which cannot read that word set yet; restrict the "
+-                 "word set with (?aW)", iv->why,
+-                 why_text(cx, node_why ? node_why : why ? why : "this pattern",
+-                          node_why ? node_why_pos : why_pos));
+-    }
+-    if (cx->opt->engine == PCREC_ENGINE_VM)
+-        pcrec_ctx_fail(cx, iv->pos, "%s needs the character-stepped DFA, which "
+-                       "--engine=vm excludes: the VM cannot read that word set "
+-                       "yet; restrict the word set with (?aW)", iv->why);
+-}
+ 
+ /* [CHECKERS] U7b WHAT AN `&` PROGRAM CANNOT HAVE BESIDE IT OR INSIDE IT,
+  * span_row.md's refusal rows 9 to 13, first match wins. A row's `says` gives
+@@ -1709,19 +1683,171 @@
+ }
+ #endif
+ 
+-/* [ENG-TDFA] U4d THE SPLIT'S RULE, selection's part (fixcap_design.md section
+- * 4.1): the captures are the only reason the DFA cannot be the whole artifact
+- * (`others`, the AND over every other row), every group is unset or at a fixed
+- * place, and the caller neither named the VM
+- * (`--engine=vm` is the independent second derivation, whatever else is
+- * passed) nor denied the form. The driver asks the rest where it builds the prefilter, and so
+- * only where there is one: its language is the pattern's own, and no split of
+- * this compile was declined. */
+-static bool split_open(Ctx *cx, const EngineFit *fit, unsigned others)
+-{
+-    return fit->chosen == ENGM_VM && (others & ENGM_DFA) &&
+-           fit->caps_verdict == CAPV_FIXED && cx->opt->engine != PCREC_ENGINE_VM &&
+-           pcrec_axis_on(cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0);
++
++/* ---- WHO FINISHES A MATCH ---- */
++typedef struct {
++    Ctx             *cx;
++    const Ast       *root;
++    const EngineFit *fit;
++    const RowAnswer *iv;
++    const char      *why, *node_why;
++    size_t           why_pos, node_why_pos;
++} FinAsk;
++
++typedef enum { BACK_UNSTATED, BACK_NONE, BACK_REFUSE, BACK_LADDER, BACK_STRIKE } FinBack;
++enum { FE_MATCH = 1u << 0, FE_SEARCH = 1u << 1, FE_BOTH = FE_MATCH | FE_SEARCH };
++
++typedef struct FinisherRow {
++    const char *name;
++    unsigned    entries;
++    bool      (*when)(const FinAsk *q);
++    bool        built;                    /* its facts are the built machines' */
++    unsigned    finishes;                 /* an ENGM_*, or 0: refused */
++    void      (*refuse)(const FinAsk *q);
++    FinBack     back;
++} FinisherRow;
++
++static bool fin_hosted(const FinAsk *q) { return (q->fit->hosts & ENGM_DFA) != 0; }
++static const SpanRefusal *span_refusal(Ctx *cx, const Ast *root, unsigned char caps,
++                                       SpanPlaceOf *at, const char **what)
++{
++    return PCREC_FIRST_ROW_OR_NONE(span_refusals, r,
++                                   (*what = r->says(cx, root, caps, at)) != NULL);
++}
++static bool fin_and_conflict(const FinAsk *q)
++{
++    SpanPlaceOf at; const char *what;
++    return q->cx->span && span_refusal(q->cx, q->root, q->fit->caps_verdict, &at, &what);
++}
++static void refuse_and(const FinAsk *q) { span_refuse(q->cx, q->root, q->fit->caps_verdict); }
++/* What a boundary over the Unicode word set cannot have beside it, first match. */
++typedef struct {
++    const char *name;
++    bool      (*when)(const FinAsk *q);
++    const char *tail;     /* after the set's name; "%s" takes the need */
++} IslandRefusal;
++static bool ir_no_engine(const FinAsk *q) { return !(q->iv->mask & ENGM_DFA); }
++static bool ir_groups(const FinAsk *q) { return !q->node_why && pcrec_capv_tracked(q->fit->caps_verdict); }
++static bool ir_needs_vm(const FinAsk *q)
++{
++    return !fin_hosted(q) || pcrec_capv_tracked(q->fit->caps_verdict);
++}
++static bool ir_vm_asked(const FinAsk *q) { return q->cx->opt->engine == PCREC_ENGINE_VM; }
++static const IslandRefusal island_refusals[] = {
++    { "no-engine", ir_no_engine, " is not supported yet; restrict the word set with (?aW)" },
++    { "groups",    ir_groups,    " needs the character-stepped DFA, which reports a "
++                                 "group only at a fixed place; pass --no-captures, or "
++                                 "restrict the word set with (?aW)" },
++    { "needs-vm",  ir_needs_vm,  " needs the character-stepped DFA, and %s needs the VM "
++                                 "engine, which cannot read that word set yet; restrict the "
++                                 "word set with (?aW)" },
++    { "vm-asked",  ir_vm_asked,  " needs the character-stepped DFA, which "
++                                 "--engine=vm excludes: the VM cannot read that word set "
++                                 "yet; restrict the word set with (?aW)" },
++};
++static const IslandRefusal *island_refusal(const FinAsk *q)
++{
++    return q->cx->island_route
++         ? PCREC_FIRST_ROW_OR_NONE(island_refusals, r, r->when(q)) : NULL;
++}
++static bool fin_island_conflict(const FinAsk *q) { return island_refusal(q) != NULL; }
++static void refuse_island(const FinAsk *q)
++{
++    const IslandRefusal *r = island_refusal(q);
++    const char *need = strstr(r->tail, "%s")
++        ? why_text(q->cx, q->node_why ? q->node_why : q->why ? q->why : "this pattern",
++                   q->node_why ? q->node_why_pos : q->why_pos) : "";
++    const char *tail = pcrec_sb_fragf(&q->cx->arena, r->tail, need);
++    pcrec_ctx_fail(q->cx, q->iv->pos, "%s%s", q->iv->why, tail);
++}
++static bool fin_vm_asked(const FinAsk *q) { return q->cx->opt->engine == PCREC_ENGINE_VM; }
++static bool fin_empty(const FinAsk *q)
++{
++    const EngineFit *f = q->fit;
++    return (f->prefilter || pcrec_finisher_is_group_step(f)) &&
++           !pcrec_opt_has(q->cx->opt, PCREC_FORCE_PREFILTER) &&
++           pcrec_fact_never_matches(q->cx) == PF_NEVER_MACHINE;
++}
++static bool fin_no_groups(const FinAsk *q)
++{
++    return fin_hosted(q) && (q->fit->caps_verdict == CAPV_NONE || q->fit->caps_verdict == CAPV_DEAD);
++}
++static bool fin_addition(const FinAsk *q)
++{
++    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
++           (q->cx->opt->engine == PCREC_ENGINE_DFA || !(q->fit->hosts & ENGM_VM));
++}
++static bool fin_group_step(const FinAsk *q)
++{
++    return q->cx->opt->engine == PCREC_ENGINE_DFA && q->fit->caps_verdict == CAPV_MOVING &&
++           !pcrec_mark_finish_pattern_why(q->cx, q->fit);
++}
++static bool fin_split(const FinAsk *q)
++{
++    return fin_hosted(q) && q->fit->caps_verdict == CAPV_FIXED &&
++           pcrec_axis_on(q->cx->opt->flags, PCREC_NO_VM_FREE_SEARCH, 0) &&
++           q->fit->prefilter && !pcrec_prefilter_collapses(q->fit);
++}
++static bool fin_dfa_asked(const FinAsk *q) { return q->cx->opt->engine == PCREC_ENGINE_DFA; }
++static void refuse_dfa(const FinAsk *q)
++{
++    Ctx *cx = q->cx;
++    if (!q->node_why && pcrec_capv_tracked(q->fit->caps_verdict)) {
++        const char *no = pcrec_mark_finish_unserved(pcrec_fact_group_offsets(cx));
++        pcrec_refuse_groups(cx, q->root, no ? no : PCREC_FIN_NO_SEARCH);
++    }
++    pcrec_ctx_fail(cx, q->node_why ? q->node_why_pos : q->why_pos,
++                   "%s requires the VM engine, which --engine=dfa excludes",
++                   q->node_why ? q->node_why : q->why ? q->why : "this pattern");
++}
++static bool fin_vm(const FinAsk *q) { return (q->fit->hosts & ENGM_VM) != 0; }
++
++static const FinisherRow finisher_rows[] = {
++    { "and-refused",      FE_BOTH,   fin_and_conflict,    false, 0,        refuse_and,    BACK_NONE },
++    { "boundary-refused", FE_BOTH,   fin_island_conflict, false, 0,        refuse_island, BACK_NONE },
++    { "vm-asked",         FE_BOTH,   fin_vm_asked,        false, ENGM_VM,  NULL,          BACK_REFUSE },
++    { "empty",            FE_BOTH,   fin_empty,           true,  ENGM_DFA, NULL,          BACK_NONE },
++    { "no-groups",        FE_BOTH,   fin_no_groups,       false, ENGM_DFA, NULL,          BACK_LADDER },
++    { "addition",         FE_BOTH,   fin_addition,        false, ENGM_DFA, NULL,          BACK_REFUSE },
++    { "group-step",       FE_BOTH,   fin_group_step,      false, ENGM_DFA, NULL,          BACK_REFUSE },
++    { "split",            FE_SEARCH, fin_split,           false, ENGM_DFA, NULL,          BACK_STRIKE },
++    { "dfa-refused",      FE_BOTH,   fin_dfa_asked,       false, 0,        refuse_dfa,    BACK_NONE },
++    { "vm",               FE_BOTH,   fin_vm,              false, ENGM_VM,  NULL,          BACK_REFUSE },
++};
++static unsigned fin_bit(const FinisherRow *r) { return 1u << (r - finisher_rows); }
++
++static const FinisherRow *finisher_of(const FinAsk *q, unsigned entry)
++{
++    const FinisherRow *r = PCREC_FIRST_ROW_OR_NONE(finisher_rows, t,
++        !t->built && (t->entries & entry) && !(q->cx->finisher_struck & fin_bit(t)) && t->when(q));
++    if (!r) pcrec_ctx_fail(q->cx, q->why_pos, "internal error: no engine can compile this pattern");
++    PCREC_CAND_TRACE_RECF("finisher", entry == FE_MATCH ? "match" : "search", "finisher", "%s", r->name);
++    if (!r->finishes) r->refuse(q);
++    return r;
++}
++bool pcrec_finisher_is_group_step(const EngineFit *f)
++{
++    return f->by[0] && f->by[0]->when == fin_group_step;
++}
++unsigned pcrec_finisher_strike(const EngineFit *f)
++{
++    return f->by[1] && f->by[1]->back == BACK_STRIKE ? fin_bit(f->by[1]) : 0;
++}
++void pcrec_finisher_settle(Ctx *cx)
++{
++    EngineFit *f = &cx->job->fit;
++    const FinAsk q = { .cx = cx, .fit = f };
++    const FinisherRow *now[2];
++    for (int e = 0; e < 2; e++) {
++        now[e] = f->by[e];
++        for (const FinisherRow *r = finisher_rows; r < f->by[e]; r++)
++            if (r->built && (r->entries & (1u << e)) && r->when(&q)) { now[e] = r; break; }
++    }
++    if (now[0] == f->by[0] && now[1] == f->by[1]) return;
++    f->by[0] = now[0]; f->by[1] = now[1];
++    PCREC_CAND_TRACE_RECF("finisher", "built", "finisher", "%s", now[0]->name);
++    f->chosen = now[0]->finishes; f->search = now[1]->finishes;
++    f->prefilter = f->prefilter && f->chosen == ENGM_VM;
+ }
+ 
+ /* Decides which of ENGM_DFA/ENGM_VM this pattern may build, whether the VM's
+@@ -1744,7 +1870,6 @@
+     memset(&fit, 0, sizeof fit);
+ 
+     pcrec_scan_choice_bound(cx, root);   /* `attempt-look` and the WHY walks read it */
+-    unsigned mask = ENGM_DFA | ENGM_VM;
+     const char *why = NULL;
+     size_t why_pos = 0;
+     /* [M6.4.2 / D67 note 1] THE SECOND WHY: the first NODE-DERIVED exclusion,
+@@ -1789,7 +1914,7 @@
+     unsigned writes[REC_N] = { 0 };
+     /* the AND over every row but the captures one: what the pattern allows
+      * if its groups are no reason */
+-    unsigned others = ENGM_DFA | ENGM_VM;
++    unsigned hosts = ENGM_DFA | ENGM_VM;
+     bool why_nd = false, node_fired = false, node_walk = false;
+     for (size_t i = 0; i < sizeof analyses / sizeof analyses[0]; i++) {
+         const EngineAnalysis *row = &analyses[i];
+@@ -1798,7 +1923,8 @@
+             rec[row->rec] = ans;
+             writes[row->rec]++;
+         }
+-        const bool fired = !(ans.mask & ENGM_DFA);
++        const bool fired = !(ans.mask & ENGM_DFA) ||
++                           (row->rec == REC_CAPTURES && ans.value >= CAPV_FIXED);
+         if (fired && !why && !why_nd) {
+             why = ans.why; why_pos = ans.pos; why_nd = row->why_from_walk;
+         }
+@@ -1806,8 +1932,7 @@
+             node_why = ans.why; node_why_pos = ans.pos;
+             node_fired = true; node_walk = row->why_from_walk;
+         }
+-        mask &= ans.mask;
+-        if (row->rec != REC_CAPTURES) others &= ans.mask;
++        hosts &= ans.mask;
+     }
+     for (int k = REC_NONE + 1; k < REC_N; k++)
+         if (writes[k] != 1)
+@@ -1839,108 +1964,26 @@
+         pcrec_ctx_fail(cx, 0, "internal error: the captures row recorded "
+                        "no verdict");
+ 
+-    /* [ENG-TDFA] U4c THE FULL MOVE (fixcap_design.md section 4.6): groups at
+-     * fixed places are written from the match span, so they are no reason for
+-     * the VM where the caller asked for the DFA or no VM can run the pattern
+-     * (an `&`, a UCP boundary in utf8). Groups that move are written by a
+-     * second walk over the match, where the caller asked for the DFA and the
+-     * pattern is one a VM could run: neither an `&` nor a character-stepped
+-     * machine has that walk (tag_design.md section 5). `others` holding the DFA
+-     * means the captures row alone excluded it, so its `why` goes with it. */
+-    if ((others & ENGM_DFA) &&
+-        ((caps_verdict == CAPV_FIXED &&
+-          (cx->opt->engine == PCREC_ENGINE_DFA || !(others & ENGM_VM))) ||
+-         (caps_verdict == CAPV_MOVING && cx->opt->engine == PCREC_ENGINE_DFA &&
+-          !cx->span && (others & ENGM_VM)))) {
+-        mask = others;
+-        why = NULL;
+-        why_pos = 0;
+-    }
+-
+-    if (cx->span) span_refuse(cx, root, caps_verdict);
+     cx->island_route = iv.mask != (ENGM_DFA | ENGM_VM);
+-    if (cx->island_route) island_refuse(cx, &iv, mask, caps_verdict, why, why_pos, node_why, node_why_pos);
+-    if (mask == 0)
+-        pcrec_ctx_fail(cx, why_pos, "internal error: no engine can compile this pattern");
+-
+-    fit.engines = mask;
++    fit.hosts = hosts;
+     fit.caps_verdict = caps_verdict;
+-    fit.why = why ? why_text(cx, why, why_pos) : NULL;
++    fit.dfa_over_limit = !(hosts & ENGM_DFA) && !node_fired;
+     fit.why_pos = why_pos;
+-
+-    /* ---- the override (§5.6), applied to the fit the analyses computed ----
+-     *
+-     * DO-OR-DIE, never a silent fallback: a request the pattern cannot honour
+-     * is a clean refusal. Two distinct triggers, spelled differently because
+-     * they are different conflicts and a shared message would lie (§9.2 item
+-     * 2): the captures conflict (D44.6/E-7) names --no-captures as the way
+-     * out, since the caller asked for captures merely by not passing it; a
+-     * VM_ONLY-construct conflict names the construct.
+-     *
+-     * **[M6.2 wave E] THE SECOND BRANCH NOW HAS A POPULATION: `\K`.** It was
+-     * written at [M4.5b] and described here as "EMPTY BY POPULATION, not by
+-     * omission", on the argument that every VM_ONLY construct is gated by a
+-     * module with no producer. That argument was retired the moment module
+-     * `assertions` shipped `\K` (see this file's header), and the branch ran
+-     * for the first time without a line of it changing — which is the whole
+-     * value of having written it then. `pcrec -p rx --features assertions
+-     * --engine=dfa 'a\Kb'` refuses with "\K at pattern offset 1 requires the
+-     * VM engine, which --engine=dfa excludes", where the captures branch's
+-     * `--no-captures` advice would have been a lie: there is no flag that
+-     * makes a `\K` pattern DFA-compilable, and D44.6's rule is that a request
+-     * the pattern cannot honour is REFUSED, never silently downgraded. */
+-    switch (cx->opt->engine) {
+-    case PCREC_ENGINE_DFA:
+-        if (!(mask & ENGM_DFA)) {
+-            /* [M6.4.2 / D67 note 1] THE ORDERING FIX: take the captures branch
+-             * ONLY when no NODE-DERIVED analysis contributed a why. Before it,
+-             * `--engine=dfa '(a)\Kb'` advised `--no-captures` — a flag that
+-             * cannot help, because `\K` still forces the VM after the captures
+-             * are gone, and D44.6's rule is that a request the pattern cannot
+-             * honour is REFUSED rather than answered with advice that fails. */
+-            if (!node_why && pcrec_capv_tracked(caps_verdict)) {
+-                const char *no = pcrec_mark_finish_unserved(pcrec_fact_group_offsets(cx));
+-                pcrec_refuse_groups(cx, root, no ? no : PCREC_FIN_NO_SEARCH);
+-            }
+-            pcrec_ctx_fail(cx, node_why ? node_why_pos : why_pos,
+-                     "%s requires the VM engine, which --engine=dfa excludes",
+-                     node_why ? node_why : why ? why : "this pattern");
+-        }
+-        fit.chosen = ENGM_DFA;
+-        break;
+-    case PCREC_ENGINE_VM:
+-        /* Always available: the VM can compile everything the DFA can. This
+-         * is the §3.7 GATE mode — see the prefilter line below. */
+-        /* [UCP] U3 no longer ALWAYS: `island_refuse` refused it where the
+-         * `island` row excludes the VM. */
+-        fit.chosen = ENGM_VM;
+-        if (!fit.why) fit.why = "--engine=vm";
+-        break;
+-    default:
+-        /* auto: prefer the DFA whenever it can do the job (§5.4's zero
+-         * regression is achieved by NOT RUNNING the new code, not by the VM
+-         * being fast enough). */
+-        fit.chosen = (mask & ENGM_DFA) ? ENGM_DFA : ENGM_VM;
+-        break;
+-    }
++    const FinAsk q = { cx, root, &fit, &iv, why, node_why, why_pos, node_why_pos };
++    fit.by[0] = finisher_of(&q, FE_MATCH);
++    fit.chosen = fit.by[0]->finishes;
++    if (fit.chosen == ENGM_DFA) why_pos = fit.why_pos = 0;
++    else fit.why = why ? why_text(cx, why, why_pos) : "--engine=vm";
+ 
+     prefilter_decision(cx, &fit, why_pos);
+     fit.engine_sel = esel_of(cx, &fit);
+ 
+-    fit.search = fit.chosen;
+-    fit.split_open = split_open(cx, &fit, others);
+-    fit.dfa_but_captures = (others & ENGM_DFA) != 0;
+-    /* a row that is neither `captures` nor node-derived answers for an
+-     * earlier attempt (`look-declined`, `dfa_overflow`), or is `span`'s, which
+-     * keeps the DFA */
+-    fit.dfa_over_limit = !fit.dfa_but_captures && !node_fired;
+-
+     cx->job->fit = fit;
+-    /* [CHECKERS] U3 step 3 the product-bearing bit's DFA conjunct
+-     * (internal.h `Ctx.product.dfa`, r194 F5), latched here; the driver alone
+-     * writes it again, true, where it makes the attempt a split, whose search
+-     * is built from the product (compile.c, after T3's walk) */
+-    cx->product.dfa = fit.chosen == ENGM_DFA;
++    if (pcrec_job_has_forward_scan(cx->job)) pcrec_prefilter_language(cx, &fit);
++    fit.by[1] = finisher_of(&q, FE_SEARCH);
++    fit.search = fit.by[1]->finishes;
++    cx->job->fit = fit;
++    cx->product.dfa = fit.search == ENGM_DFA;
+ #ifdef PCREC_CAND_TRACE
+     fit_trace_admit_attrib(cx);
+ #endif

@@ -22,7 +22,7 @@ SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/memfnstamp_report.
 # check compares the leading "x"), so the record reads "memchr,memcmp" (was
 # "memchr"). Measured on the tip; the
 # probe still pins the WHOLE record, so a recorded memcpy (the plant) fails it.
-SAB_REACH='"$PCREC" -p rx -o - --pattern "x(a|b)abcdefg" | grep -o -e "memcpy(&w, p, 4)" -e "RX_MEMFN_LIBC \"memchr,memcmp\""'
+SAB_REACH='"$PCREC" -p rx -fno-vm-free-search -o - --pattern "x(a|b)abcdefg" | grep -o -e "memcpy(&w, p, 4)" -e "RX_MEMFN_LIBC \"memchr,memcmp\""'
 SAB_REACH_EXPECT='memcpy(&w, p, 4)
 RX_MEMFN_LIBC "memchr,memcmp"'
 SAB_EXPECT=DETECTED

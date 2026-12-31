@@ -1715,7 +1715,7 @@ done <<'ROWS'
 (?:user|USER)[ \t]*=%--engine=vm%61%55534552@0/dfdfdfdf%the same on the VM route
 (?:user|USER)[ \t]*=%--memfn=no-lone-byte%61%55534552@0/dfdfdfdf%[KEEP] denied, P4 leads with the same byte
 (?:user|USER)[ \t]*=%--memfn=no-lone-byte,no-pres-set-lead%-%55534552@0/dfdfdfdf%both denies: the run search alone, the abi-59 program
-(a|bc)[a-z]{8}.q%%113%*%[K192] a VM hybrid with a kept gate: the entry asks q ahead of the run; the pre-scan's own locals are not a lead
+(a|bc)[a-z]{8}.q%-fno-vm-free-search%113%*%[K192] a VM hybrid with a kept gate: the entry asks q ahead of the run; the pre-scan's own locals are not a lead
 cat.+sate%%99%73617465@0%an EXACT run under the byte-rate: c (18442) is rarer than the scan byte s (42034), so the row is not caseless-only (cat\s+sat no longer serves: its two 3-byte runs tie, and the run choice takes the rarer cat, review r5; [RUN-POS-SET] S2 re-aim from cat\s+sate, whose \s became a run position, [09-0d20]sate)
 (?i:xqz).+e%%101%58515a@2/dfdfdf%[KEEP] nothing implies e (the run does not hold it), so it is tested first, commoner than the run or not (tuning.md §2.59)
 (?i:xqz).+e%--memfn=no-lone-byte%-%58515a@2/dfdfdf%the rate decides, not the shape: e (84235) is commoner than the z/Z pair (548), so the run stays alone ([RUN-POS-SET] S2 re-aim from \d+, now a run position)
@@ -1869,7 +1869,7 @@ ab(?:cdef|xyzdef)g%-e utf8%4%4%the wider branch's prefix sets the bound (S466 ta
 (?:ab|c)(?i)select%-e utf8%3%3%ab (2), then (?i)s (U+017F under utf8, 2 bytes); [RUN-POS-SET] S2 re-derivation: the run begins at (?i)s's last byte {S, s, 0xBF}, so ab and U+017F's lead 0xC5 precede it (3)
 (?:\Gab|x)(cat)(?=dog)%-e byte%1%1%\G is zero-width (a \G hybrid with no prefilter-window ceiling); [RUN-POS-SET] S2 re-derivation: the branches' aligned last bytes [bx] join the run, so only ab's a precedes it (1)
 (?:\G|x)cat%-e byte%1%1%the attempt route: \G consumes nothing, x one byte
-(?:\Gab|x)(cat)dog%-e byte%1%none%the same K, declined: the hybrid's prefilter window is its ceiling ((d'), Q9)
+(?:\Gab|x)(cat)dog%-e byte -fno-vm-free-search%1%none%the same K, declined: the hybrid's prefilter window is its ceiling ((d'), Q9)
 a.*?(?i)select%-e byte%unbounded%none%.*? (S467)
 ab.*xyzw%-e byte%unbounded%none%.* (S467)
 a.?b%-e byte%2%2%[REQ-HANDOFF-L1] a BYTE landmark b, after a and an optional byte
@@ -1913,7 +1913,7 @@ a="$WORKDIR/s512_f3.c"; emit "$a" '(?m)^x{2,5}(?i:cat)' -e byte
 grep -q '    for (start = handoff_position; start <= start_max; start++) {' "$a" \
     && ok "[5.12f] attempt: the loop's first start is handoff_position" \
     || bad "[5.12f] attempt: the loop does not start at handoff_position"
-a="$WORKDIR/s512_f4.c"; emit "$a" 'x{2,5}((?i:cat))' -e byte
+a="$WORKDIR/s512_f4.c"; emit "$a" 'x{2,5}((?i:cat))' -e byte -fno-vm-free-search
 [ "$(grep -c 'rx_prefilter(subject, subject_length, handoff_position, window)' "$a")" -eq 1 ] \
     && [ "$(grep -c 'rx_prefilter(subject, subject_length, search_from, window)' "$a")" -eq 0 ] \
     && ok "[5.12f] hybrid: the FIRST prefilter call starts at handoff_position, once; the retries read attempt_position" \
@@ -1923,7 +1923,7 @@ grep -q '(start == search_from) ?' "$a" && ! grep -q 'start == handoff_position'
     && grep -q 'for (start = handoff_position;' "$a" \
     && ok "[5.12g] attempt route with \\G: the dispatch still compares start with search_from" \
     || bad "[5.12g] attempt route with \\G: the \\G dispatch reads the handoff, or the loop does not start there"
-a="$WORKDIR/s512_g2.c"; emit "$a" '(?:\Gab|x)(cat)(?=dog)' -e byte
+a="$WORKDIR/s512_g2.c"; emit "$a" '(?:\Gab|x)(cat)(?=dog)' -e byte -fno-vm-free-search
 grep -q '_match_anchored(&ctx, run, search_from)' "$a" \
     && [ "$(grep -c 'rx_prefilter(subject, subject_length, handoff_position, window)' "$a")" -eq 1 ] \
     && ok "[5.12g] the \\G hybrid: the VM's \\G reads search_from; only the FIRST prefilter call reads the handoff (S469)" \

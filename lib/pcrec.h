@@ -82,8 +82,9 @@ enum {
      * instrumentation is compiled in, not switched at run time — and never
      * the default: a traced artifact writes to stderr, which is not something
      * a shipped matcher should ever do. The artifact stamps that it is
-     * traced, so no one has to guess. VM artifacts only; a DFA matcher has
-     * no resume frames to trace. */
+     * traced, so no one has to guess. Only the VM's program prints: a DFA
+     * matcher, and a search the DFA finishes (PCREC_NO_VM_FREE_SEARCH denies
+     * that form), has no resume frames to trace. */
     PCREC_TRACE       = PCREC_BIT(3),
     /* Bit 4 is FREE ([FLAG-DEMOTE], D195): the possessification denial
      * is an internal key, a test-only lever (docs/spec/tuning.md §2.1). */
@@ -858,10 +859,10 @@ enum {
  * fixed distance from the match's start or end, the search and the find-all
  * iterator end at the DFA's span and write the groups from it, and the
  * backtracking VM runs for the match-here entries alone; `<PREFIX>_VM_SEARCH`
- * reads `"dfa"` where it applies. NOT YET ON BY DEFAULT: until it is, this bit
- * states the default. The answers are the same either way except where the
- * VM's search would have given up on a budget; masked out of `rx_info.flags`.
- * Deny only. A `#define` for bit 32's reason. */
+ * reads `"dfa"` where it applies. The answers are the same either way except
+ * where the VM's search would have given up on a budget; masked out of
+ * `rx_info.flags`. A PUBLIC deny because the VM-free search can be slower on
+ * short patterns of fixed width made of classes. Deny only. A `#define` for bit 32's reason. */
 #define PCREC_NO_VM_FREE_SEARCH PCREC_BIT(59)
 
 /* [ENG-ABS-CARET] `-fno-one-pass-caret` -- deny the ONE-PASS SEARCH of a

@@ -507,6 +507,10 @@ done <<< "$anchored"
 #     capacity stops instead of wrapping; every capacity an artifact declares
 #     is clamped far below it, so no pattern is refused or changed by it.
 #   A NINTH KIND — A TERM OF A COST MODEL BETWEEN ANSWER-IDENTICAL FORMS:
+#     NARROW_PLACE_BYTES (src/gen/known.c, D257): the byte values a place of
+#     the match may admit for the window search to have a first byte to look
+#     for. No bound: it picks a search and refuses nothing. It goes with the
+#     temporary row `narrow-place`.
 #     LMWALK_K_HIT_UNMEASURED (src/gen/lmwalk.c, [LANDWALK] stage 1): the
 #     constant cost the landmark walk's rarity row charges each landmark hit
 #     beside its expected backward walk. It accepts, rejects and promises
@@ -705,6 +709,7 @@ COMP_LEVER_ATTEMPTS
 VM_RESTORE_MIN_CODE
 VM_COST_MOST
 LMWALK_K_HIT_UNMEASURED
+NARROW_PLACE_BYTES
 KS_MEAS_MAX
 PCREC_UCD_NS_BARE
 PCREC_UCD_NS_SC

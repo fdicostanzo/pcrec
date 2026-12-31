@@ -21,19 +21,67 @@ scaffolding version, which changes far more often than a release does. See
   not. `\b(?:\w+&~(?:if|else|while))\b` is a word that is not one of three.
   PCRE2 has neither operator, so the module is off by default and is not part
   of `all`: ask for it with `--features all,bool-ops`. Without it `&` and `~`
-  are ordinary characters. Such a pattern has no capture groups and runs on
-  the DFA only, so one that grows past a limit is refused.
+  are ordinary characters. Such a pattern runs on the DFA only, so one that
+  grows past a limit is refused. It reports capture groups only where each
+  one sits at a fixed place, as in `(a+)b&a*b`, or can never be set; any
+  other is refused unless you pass `--no-captures`.
 
-- **`<PREFIX>_VM_SEARCH`, on every VM artifact, and `-fno-vm-free-search`**
-  (`docs/spec/match_api.md` §6.3.5, `docs/spec/tuning.md` §2.63). The macro
-  says which engine finishes a search. It reads `"vm"` on every artifact
-  today: the other form, a search that takes the capture groups from the DFA's
-  answer and never runs the backtracking program, is built and tested but is
-  off, and the option that denies it changes nothing until it is on. The new
-  line is 26 bytes of the emitted code, so a pattern within 26 bytes of a size
-  cap can now be refused, or take a smaller form.
+- **Searches of many patterns with capture groups no longer run the
+  backtracking engine** (`docs/spec/tuning.md` §2.63). Where every group sits
+  at a fixed distance from the match's start or end, as in
+  `(\d{4})-(\d{2})`, and the pattern cannot match the empty text,
+  `<prefix>_search` and the find-all iterator take the groups from the DFA's
+  answer. The matches and groups are the same, and the compiled matcher is
+  usually smaller. Such a search never gives up, but not every such pattern
+  gets it (§2.63 lists the conditions): drop the handling of a give-up from a
+  search only where the generated `<PREFIX>_VM_SEARCH` reads `"dfa"`, or
+  `<PREFIX>_ENGINE` does. `([a-z]*)` keeps the old search. `<prefix>_match` and
+  `<prefix>_match_caps` are unchanged and can still give up, except in a
+  pattern that can never match, such as `((?=abc)z)`, which now gets a DFA
+  matcher whole.
+  `-fno-vm-free-search` brings the old search back; it can be faster for a
+  few patterns, such as `\b(\w\w)\b`, or `([+-])\d` where matches are many
+  (§2.63 names them). The new
+  macro `<PREFIX>_VM_SEARCH`, on every VM artifact, says which engine finishes
+  a search, `"dfa"` or `"vm"` (`docs/spec/match_api.md` §6.3.5). Its line is
+  26 bytes of the emitted code, so a pattern within 26 bytes of a size cap can
+  now be refused, or take a smaller form.
+
+- **Substitution templates** (`--subst`, `--subst-file`, `--emit-support`;
+  `docs/spec/subst_api.md`): a replacement such as `${1}/$2` compiles to C
+  that any matcher with enough groups can be bound to when the program runs.
+- **Callouts and C code inside a pattern** (modules `callouts` and `code-c`;
+  `docs/spec/match_api.md` §11, `docs/guide/embedded-code.md`).
+  `(?C1)` and `(?C"name")` call a function you write. ``(?C`c: ...`)``
+  compiles the code into the matcher, and only with `--allow-code=c` (library:
+  `allow_code`).
+- **Lookbehind of varying but bounded length**, such as `(?<=a{1,3})X`. An
+  unbounded one, such as `(?<=a+)x`, is still refused.
+- **`(*UTF)` and `(*UTF8)`** at the start of a pattern, under `-e utf8`.
+- **One more limit can be raised for a compile**:
+  `--max-lookaround-dfa-cells` (`docs/spec/limits.md`).
+- **More control over the generated code**: `--memfn=OPTS` and
+  `-fmemfn-simd` for the search code (vector code stays off by default;
+  `--list-cpu-targets` lists the targets), `--part-layout` and its two
+  companions for how repeated pieces are linked, and `--measures` with
+  `--list-measurements` for the machine costs a compile reads
+  (`docs/spec/cli.md`, `docs/spec/measures.md`).
 
 ### Changed
+
+- **More lookarounds run on the DFA.** A bounded lookaround with no capture,
+  anchor or backreference in its body, such as `(?<=ab)c+`, no longer needs
+  the backtracking engine (`docs/spec/tuning.md` §2.32);
+  `-fno-long-lookaround-dfa` brings the previous code back. No answer
+  changes.
+- **`\K` is its own module, `match-start-reset`.** `--features assertions` no
+  longer enables it; `all` contains both.
+- **Some patterns anchored on one branch and not another**, such as
+  `(?:^a|b$)`, compile to one artifact with two parts behind the usual calls;
+  `<PREFIX>_COMPOUND` says so (`docs/spec/match_api.md` §3.7).
+- **`rx_info.abi` 55 → 121.** Regenerate every artifact that shares a
+  translation unit with a new one. `docs/dev/history/abi_changelog.md` has
+  each step.
 
 - **A pattern with `^` on only some branches is searched in one pass**
   (`docs/spec/tuning.md` §2.64): `(?:^|,)[a-c]+\d` is read forward to where a
@@ -131,13 +179,43 @@ scaffolding version, which changes far more often than a release does. See
 
 ### Fixed
 
+Wrong answers in 0.2.0-beta:
+
+- A repeat after a lookbehind or `\b` could lose a match in progress:
+  `(?<!b)XYZ(?:bXYZ)*c` found nothing in `XYZbXYZc`.
+- A quantifier inside a group that is also called as a subroutine could give
+  up too little: `(a+)b(?1)a` found nothing in `abaa`.
+- A loop whose body can match empty in two ways could be made possessive:
+  `(?:b(?:|())k){2}\1` found nothing in `bkbk`.
+- An atomic or possessive exact count could give characters back:
+  `(?>(a|ab){9})c` matched where PCRE2 does not.
+- A lazy repeat with a minimum of 8 or more could stop too early:
+  `(?>a){8,}?c`.
+- A group set by an empty pass of a repeat stayed set: `(?:()|a)+?b` on `ab`.
+- `(?U)` made possessive quantifiers lazy (`(?U)a*+`).
+- A caseless backreference under `--ucp` with the byte encoding folded ASCII
+  only.
+- `-e utf8`: `(?x)` did not skip Unicode pattern white space, and `(?m)^`
+  could match inside a character of ill-formed text.
+- The generated matcher could read outside its tables, for example
+  `(?:\W{0,2}\b\w)+` under `--engine=dfa`.
+
+Legal patterns refused, and other faults:
+
+- Non-ASCII group names under `-e utf8`, spaces inside `\x{ 41 }`, `\400` to
+  `\777` under `-e utf8`, and a lookbehind such as `(?<=(?:ab|cd))x` (an
+  internal error) now compile. A lookbehind that re-enters itself through a
+  subroutine call is now refused, as PCRE2 refuses it.
+- A search could give up with `PCREC_ERR_FRAMES` on a text it has room for,
+  with a lazy counted loop around captures.
+- Many patterns that took minutes or gigabytes to compile now finish in
+  reasonable time, or are refused before the work is done.
+- `.rxt` files: a missing `lib` file, a wrong `include` pin, a library read
+  twice under two spellings and a listing that could not be written are now
+  reported.
 - **A compile that runs out of memory while choosing its search code says
   so.** It used to say `internal error: the memfn kit refused ...`. It failed
   before and fails now; only the message changes.
-- **Some patterns that end in `$` or `\Z` on every branch were refused with
-  an internal error**: where one branch can never match, as in
-  `\w$|x\s\b$|\s$`, and a few with a group and a lazy repeat before the end,
-  as in `(\B(?<=ab)\s+?$)`. They compile now. No other artifact changes.
 - **The same large class written many times no longer costs about 1 MB a
   copy of memory** before the pattern is refused for size: 10,000 copies of
   `[\p{L}]` need 574 MB instead of 10 GB. No artifact changes.
@@ -148,12 +226,6 @@ scaffolding version, which changes far more often than a release does. See
   written 131,069 times (11 seconds now). A long ring of groups that call
   each other is no longer quadratic either in the common case. No artifact
   changes.
-- **A fault of the compiler inside one part of a compound artifact fails the
-  compile** (`docs/spec/match_api.md` §3.7) with that part's own message.
-  The compiler could ship the plain form of the matcher without a word.
-  Only a part over a size or machine limit still falls back to it. No
-  pattern is known to meet such a fault.
-
 ## [0.2.0-beta] — 2026-10-03
 
 The second beta. Roughly 1,100 commits since `v0.1.0-beta`: two new feature

@@ -100,8 +100,19 @@ from a sample of it: [analyses](analyses.md).
 
 `--engine=dfa|vm|auto` (default `auto`) picks the matching strategy.
 `auto` chooses per-pattern and only falls back to the backtracking VM
-when a pattern actually needs it (captures, backreferences, or
-constructs the pure DFA can't express). `dfa` and `vm` are explicit
+when a pattern actually needs it (backreferences, constructs the pure DFA
+can't express, or capture groups whose place it cannot work out from where
+the match starts and ends). In a pattern such as `(\d{4})-(\d{2})` every
+group sits at a fixed distance from one end of the match: the DFA then does
+the searching, groups included, and never gives up; the VM is kept for the
+"exactly here?" calls (`<prefix>_match` and `<prefix>_match_caps`).
+Not every such pattern gets this: one that can match the empty text, such as
+`([a-z]*)`, keeps the VM's search. The macro `<PREFIX>_VM_SEARCH` in the
+generated code says which you have (`"dfa"` or `"vm"`).
+`-fno-vm-free-search` sends the searches back through the VM. Try it on a
+short pattern of single-character classes with a group, such as
+`\b(\w\w)\b`, or `([+-])\d` in a text full of matches: there the VM's way
+can be faster. `dfa` and `vm` are explicit
 requests: if the pattern can't be honored that way, pcrec **refuses**
 rather than silently doing something else — you always know which
 engine you got. `--engine=dfa` reports capture groups too; a few patterns

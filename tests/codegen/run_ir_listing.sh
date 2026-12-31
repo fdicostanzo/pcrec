@@ -827,13 +827,14 @@ fi
 # The traced artifact's own source comment claims it does. That claim is the
 # whole value of the tool — a debug build that changes the answer is worse
 # than no debug build — so it is checked rather than asserted, over subjects
-# that exercise both a match and a no-match with real backtracking.
+# that exercise both a match and a no-match with real backtracking. The builds
+# keep the VM's search: by default the DFA finishes `(a*)b`'s, and prints nothing.
 trace_ok=1
 for pat in '(a|ab)(c|bcd)' '((a)|b)+c' '(a*)b'; do
     d="$WORKDIR/tr$(printf '%s' "$pat" | md5sum | cut -c1-6)"
     mkdir -p "$d/plain" "$d/traced"
-    pcrec_run "$PCREC" -p rx --emit-main -o "$d/plain/gen.c" --pattern "$pat" >/dev/null 2>&1 || { trace_ok=0; break; }
-    pcrec_run "$PCREC" -p rx --trace --emit-main -o "$d/traced/gen.c" --pattern "$pat" >/dev/null 2>&1 || { trace_ok=0; break; }
+    pcrec_run "$PCREC" -p rx -fno-vm-free-search --emit-main -o "$d/plain/gen.c" --pattern "$pat" >/dev/null 2>&1 || { trace_ok=0; break; }
+    pcrec_run "$PCREC" -p rx -fno-vm-free-search --trace --emit-main -o "$d/traced/gen.c" --pattern "$pat" >/dev/null 2>&1 || { trace_ok=0; break; }
     # shellcheck disable=SC2086
     gen_cc "trace plain '$pat'" "$CC" $GENCFLAGS -I "$d/plain" -o "$d/plain/t" "$d/plain/gen.c" \
         || { trace_ok=0; echo "  trace: plain build failed: $(printf '%s' "$GEN_CC_LOG" | head -3)" >&2; break; }

@@ -281,6 +281,21 @@ fstate() {
     esac
 }
 
+# same_text ID1 ID2, same_said ID1 ID2 -- two witnesses' artifacts (the header's name aside), or their diagnostics, are the same.
+same_text() {
+    if [ -s "$WORK/$1.c" ] && cmp -s <(sed "s/$1/ID/g" "$WORK/$1.c") <(sed "s/$2/ID/g" "$WORK/$2.c"); then
+        ok "sequence $1 ships $2's artifact, text for text"
+    else
+        bad "sequence $1 and $2: the artifacts differ, or there is none"
+    fi
+}
+same_said() {
+    local a b
+    a="$(grep '^pcrec: ' "$WORK/$1.trace")"; b="$(grep '^pcrec: ' "$WORK/$2.trace")"
+    if [ -n "$a" ] && [ "$a" = "$b" ]; then ok "sequence $1 says what $2 says"
+    else bad "sequence $1 says '$a', $2 says '$b'"; fi
+}
+
 W_OVF='^(?:(?:a|b)*a(?:a|b){20})?$'          # the DFA overflows, then the prefilter
 W_SEL1='(1{0,30}?[^]abc][^abc]){28,30}0+|a'   # the collapsed prefilter survives
 W_LOOK='x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)'
@@ -310,7 +325,10 @@ fseq seq-look     trplain ok 'sel1-drop@overflow'                              "
 fseq seq-sel1d    trplain ok 'sel1-drop@overflow'                              "$W_OVF" -fno-prefilter-collapse
 fseq seq-fofsel1  trplain ok 'sel1-collapse@overflow'                          "$W_SEL1" --size-cap=refuse
 fseq seq-nopfsel1 trplain ok 'sel1-collapse@overflow'                          "$W_OVFNN" -fno-prefilter
-fseq seq-ovfpf    trlowdfa ok 'sel1-drop@overflow'                             "$OVFPF"
+# [ENG-TDFA] U4d-iv: a VM-free search that does not fit is first declined (`decline-split`), then today's rungs run. The
+# rows that watch one of those rungs alone deny the form.
+fseq seq-split    trlowdfa ok 'decline-split@overflow > sel1-drop@overflow'    "$OVFPF"
+fseq seq-ovfpf    trlowdfa ok 'sel1-drop@overflow'                             "$OVFPF" -fno-vm-free-search
 # K278: the prefilter `sel1-collapse` kept is over the source limit at all three positions, and only then dropped
 W_OVFPFD='\p{Lu}\p{L}{1,80}, \p{Lu}\p{L}{1,80}'
 O_R='sel1-collapse@overflow > refuse@size'
@@ -319,6 +337,18 @@ fstate seq-ovfpfd 8 'dd=1'
 fstate seq-ovfpfd 8 'sdr=3'
 fstate seq-ovfpfd 8 'restart=1'
 fseq seq-ovfpfref trplain refused "$O_R"                                        "$W_OVFPFD" -e utf8 --size-cap=refuse
+# U4d-iv and K278 in one compile: the VM-free search is dropped in EVERY run (each starts from the caller's own request), so
+# the second round comes too, and the artifact is the denied build's, text for text.
+W_SPLITWAIT='([A-Z])\p{L}{1,80}, \p{Lu}\p{L}{1,80}'
+S_O="decline-split@overflow > $O_R"
+fseq seq-splitwait trplain ok "$S_O > $S_O > $S_O > decline-split@overflow > sel1-collapse@overflow > drop-prefilter@size" "$W_SPLITWAIT" -e utf8
+fstate seq-splitwait 12 'sdr=3'
+fseq seq-splitdeny trplain ok "$O_R > $O_R > $O_R > sel1-collapse@overflow > drop-prefilter@size" "$W_SPLITWAIT" -e utf8 -fno-vm-free-search
+same_text seq-splitwait seq-splitdeny
+# ... and refused, it tells the denied build's refusal
+fseq seq-splitref trplain refused "$S_O"                                        "$W_SPLITWAIT" -e utf8 --size-cap=refuse
+fseq seq-splitrfd trplain refused "$O_R"                                       "$W_SPLITWAIT" -e utf8 --size-cap=refuse -fno-vm-free-search
+same_said seq-splitref seq-splitrfd
 # ... and where another position fits with its prefilter, that ships: the drop is never reached
 fseq seq-ovfpfpos trplain ok 'sel1-collapse@overflow > unroll-rescue@size > refuse@size > sel1-collapse@overflow' '(\p{L}{1,160}) \p{Lu}' -e utf8
 # r421 F1: there the islands are dropped while `drop-prefilter` waits, and the program without them (1,029 copies of 20
@@ -351,14 +381,14 @@ fseq seq-neverbig trlowsize refused "$O_R > $O_R > $O_R"                        
 # row, drops the reverse machine and fits with no rung. Each passes
 # `--harness=no-start-landing` (masked, answer-neutral), which puts it back on the
 # reverse pass, where it reaches its rung exactly as before.
-fseq seq-pfcdrop  trplain ok 'drop-prefilter@size'                             '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
+fseq seq-pfcdrop  trplain ok 'drop-prefilter@size'                             '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing -fno-vm-free-search
 fstate seq-pfcdrop 1 'restart=1'
 # seq-pfdrop holds row 6's deny bit (S648). Since [DEC-COLLAPSE-WASTE]
 # `(\p{Xwd})` has no collapsible repeat, so row 6 is not offered with or
 # without the bit and the old witness read the same either way (dectri,
 # 2026-10-09). `(\p{Xwd}{1,3})` takes prefilter-collapse at shipped limits
 # (gate-sizecap below); the bit must keep it to drop-prefilter alone.
-fseq seq-pfdrop   trplain ok 'drop-prefilter@size'                             '(\p{Xwd}{1,3})' -e utf8 -fno-prefilter-collapse --harness=no-start-landing
+fseq seq-pfdrop   trplain ok 'drop-prefilter@size'                             '(\p{Xwd}{1,3})' -e utf8 -fno-prefilter-collapse --harness=no-start-landing -fno-vm-free-search
 fseq seq-pfc      trplain ok 'prefilter-collapse@size'                         '^(\p{Xwd}{1,3})?$' -e utf8 -fprefilter
 # [SPAN-ARMS] merge of R1 onto E1+E2 (lane mrgmt, 2026-11-10): was '(?:a\K){2,}b'. R1's repeat
 # rows and E2's zero-width rows compose to the necessary run `aab` (neither parent finds one), whose
@@ -369,7 +399,7 @@ fseq seq-pfc      trplain ok 'prefilter-collapse@size'                         '
 # longer fits and drop-prefilter followed. `.` carries no information and stays outside the run
 # (the s2land precedent): run `aa` again, collapse alone fits (31,689 code, 231 under).
 fseq seq-pfclow   trlowsize ok 'prefilter-collapse@size'                       '(?:a\K){2,}.'
-fseq seq-pfcbcat  trlowsize ok 'drop-prefilter@size'                          '(\bcat\b)+' -e utf8
+fseq seq-pfcbcat  trlowsize ok 'drop-prefilter@size'                          '(\bcat\b)+' -e utf8 -fno-vm-free-search
 # [OPT-REVEND] L2 (lane revbuild): was '(\bcat\b){2,}', whose hybrid body is `empty` and lost its
 # whole-window pre-check to the walk deference (REQ_WHY "dominated", -705 B), landing under
 # the lowsize cap; `\w\w` restores the overshoot that collapse cannot fix and the drop can.
@@ -405,10 +435,10 @@ fstate seq-pfcd2 3 'restart=1'
 # hybrid carries the prefilter's re-entry, so the rung fires first; dropping it does not
 # fit (here it grows the hybrid: the re-entry displaced a start-byte row), and the
 # prefilter drop follows. Since abi 91 the mover census's one `dropped-hybrid-size` cell.
-fseq seq-hodrop   trplain ok 'drop-handoff@size > drop-prefilter@size'          '(\p{Xwd}|\p{Nd}x|\p{Sc}y)x' -e utf8
+fseq seq-hodrop   trplain ok 'drop-handoff@size > drop-prefilter@size'          '(\p{Xwd}|\p{Nd}x|\p{Sc}y)x' -e utf8 -fno-vm-free-search
 fstate seq-hodrop 1 'restart=1'
 # ... and `--size-cap=refuse` denies it with the other degrading rows (S1714)
-fseq seq-horef    trplain refused 'refuse@size'                                 '(\p{Xwd}|\p{Nd}x|\p{Sc}y)x' -e utf8 --size-cap=refuse
+fseq seq-horef    trplain refused 'refuse@size'                                 '(\p{Xwd}|\p{Nd}x|\p{Sc}y)x' -e utf8 --size-cap=refuse -fno-vm-free-search
 fseq seq-anch     trplain ok 'drop-anchored@size'                              '\p{L}' -e utf8 --harness=no-start-landing
 fstate seq-anch 1 'sdr=1'
 # [S636] DEFAULT-PATH witness for the drop-anchored row's `sets` cell (lane
@@ -561,10 +591,10 @@ W_KWORDS() { python3 -I -c 'import random,string,sys
 random.seed(11)
 w=["".join(random.choice(string.ascii_lowercase) for _ in range(8)) for _ in range(1000)]
 sys.stdout.write("("+"|".join(w[:int(sys.argv[1])])+")\\d+")' "$1"; }
-fseq seq-isl400   trplain ok 'drop-prefilter@size'                             "$(W_KWORDS 400)"
+fseq seq-isl400   trplain ok 'drop-prefilter@size'                             "$(W_KWORDS 400)" -fno-vm-free-search
 # [RUN-POS-SET] S2 landing (s2tri h3, abi 106): the union then `\d` is a set-form run, so the
 # VM-only attempt loop carries handoff rows and 4a fires after the prefilter drop (sizes +58 B).
-fseq seq-isl1000  trplain ok 'drop-prefilter@size > drop-handoff@size > drop-islands@size' "$(W_KWORDS 1000)"
+fseq seq-isl1000  trplain ok 'drop-prefilter@size > drop-handoff@size > drop-islands@size' "$(W_KWORDS 1000)" -fno-vm-free-search
 # T1 row 2 (the size term's trial catch), label `size`: a trial stopped by a size
 # limit. The VM-node limit is one (K196), so with the code cap raised until no
 # attempt passes 3x of it the same three trials are caught under the same label.
@@ -589,7 +619,7 @@ fseq seq-trialref trlowsize refused 'size-term-trial@size > drop-islands@size > 
 fseq seq-earlyref trlowsize refused 'size-term-trial@size > size-term-trial@size > size-term-trial@size > drop-islands@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > refuse@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > drop-islands@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > refuse@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > drop-islands@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > refuse@size' "$W_NEST8"
 # T1 row 10 (refuse) under every label it is asked on
 fseq seq-refovf   trplain refused 'refuse@overflow'                            '(?:ab){0,16000}' --engine=dfa
-fseq seq-refsize  trplain refused 'refuse@size'                                '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --size-cap=refuse --harness=no-start-landing
+fseq seq-refsize  trplain refused 'refuse@size'                                '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --size-cap=refuse --harness=no-start-landing -fno-vm-free-search
 fseq seq-refother trplain refused 'refuse@other'                               '\A*'
 fseq seq-refpf    trplain refused 'refuse@other'                               "$W_OVF" -fprefilter
 # no arrival at all
@@ -1001,10 +1031,10 @@ fi
 
 # =========================================================================
 # (h) NO DEFAULT IS REFUSED WHERE ANOTHER FORM FITS (review r420; the class
-#     guard of K278): the default against -fno-prefilter, --engine=vm and
-#     --unroll=1, the byte limit just above the smallest of them. The rule, its
-#     one exception and what it cannot see: fallback_forms.py. The patterns,
-#     the four bugs' own by name: fallback_forms.tsv. No expected stamp or row.
+#     guard of K278): the default against -fno-prefilter, --engine=vm,
+#     --unroll=1 and -fno-vm-free-search, the byte limit just above the smallest
+#     of them. The rule, its one exception and what it cannot see:
+#     fallback_forms.py. The patterns, the bugs' own by name: fallback_forms.tsv. No expected stamp or row.
 # =========================================================================
 echo "== (h) no default is refused where another form fits =="
 if [ -n "$lsrcs" ]; then

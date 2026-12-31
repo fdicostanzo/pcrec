@@ -1,0 +1,12 @@
+Planted in the trial (scratch copy), emit_sweep.py --streams c-default,stderr, 9,633 patterns; movers of c-default / stderr
+row 4 (`empty`) never applies, default                              32 / 0
+the captures row gives no reason, default                         2697 / 8
+row 8 without the language condition, lowered limits (lowboth)       0 / 0
+row 8 without the language condition, --extra=-fprefilter-collapse  143 patterns refused on one side only (asymmetric)
+Patterns with '&' through the sweep (312: bool_ops_d27/cases.tsv, bool_ops/refusals.tsv; --no-corpus --patterns-file,
+--extra="--features all,bool-ops [--engine=dfa|vm]"): 0 movers, three engines, 1.6 + 2.5 + 1.0 s
+andcmp.py on the final trial: 722 patterns, 18 option sets, 12,996 compiles, 1,710 of them compile, 0 differ (5 s)
+Splits struck (decline-split, today's compiler, traced): 3 patterns at shipped limits, 32 at lowboth's
+The plants and the first '&' run predate the last edit of the trial (island_refusals[], pcrec_prefilter_collapses);
+runs.txt and andcmp.py were run after it.
+How to run: scripts/borrowtree --lane L --patch trial.diff --build --keep W, then emit_sweep.py --ref-bin / --bin.

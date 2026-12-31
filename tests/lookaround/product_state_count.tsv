@@ -2,43 +2,45 @@
 # minus the 3 multi-occurrence rows (lookbehind.rxt:212/257/264 at 61cbc894): 51. Columns: census id (61cbc894 line),
 # the census n_after (the CEILING: lever-on minimized search count <= it), the EXACT minimized count under
 # --harness=product (the default since U3 step 4; the lever until 4c) (two-sided pin, taken at landing, identical to the base under both levers), pattern (last).
+# Re-pinned 2 -> 5 (U4d-iv, lane capu4d4, 2026-12-30): the six `((?<..)z)` rows of d27/matrix. Their group is at a
+# fixed place, so the search ends at the DFA's span and needs the exact machine; 2 was the VM's start filter, `z` alone.
 tests/lookaround/d27/adversarial.rxt:84	4	4	(?<=ab)x
 tests/lookaround/d27/matrix.rxt:1158	5	5	(?<=abc)z
 tests/lookaround/d27/matrix.rxt:1166	5	1	z(?<=abc)
 tests/lookaround/d27/matrix.rxt:1173	6	1	y(?<=abc)z
 tests/lookaround/d27/matrix.rxt:1180	5	5	(?:(?<=abc)z|w)
 tests/lookaround/d27/matrix.rxt:1188	5	2	(?<=abc)*z
-tests/lookaround/d27/matrix.rxt:1196	5	2	((?<=abc)z)
+tests/lookaround/d27/matrix.rxt:1196	5	5	((?<=abc)z)
 tests/lookaround/d27/matrix.rxt:1214	6	5	(?<=ab|cd)z
 tests/lookaround/d27/matrix.rxt:1222	6	1	z(?<=ab|cd)
 tests/lookaround/d27/matrix.rxt:1229	7	1	y(?<=ab|cd)z
 tests/lookaround/d27/matrix.rxt:1236	6	5	(?:(?<=ab|cd)z|w)
 tests/lookaround/d27/matrix.rxt:1244	6	2	(?<=ab|cd)*z
-tests/lookaround/d27/matrix.rxt:1252	6	2	((?<=ab|cd)z)
+tests/lookaround/d27/matrix.rxt:1252	6	5	((?<=ab|cd)z)
 tests/lookaround/d27/matrix.rxt:1644	5	5	(?<!abc)z
 tests/lookaround/d27/matrix.rxt:1652	5	2	z(?<!abc)
 tests/lookaround/d27/matrix.rxt:1660	6	3	y(?<!abc)z
 tests/lookaround/d27/matrix.rxt:1668	5	5	(?:(?<!abc)z|w)
 tests/lookaround/d27/matrix.rxt:1676	5	2	(?<!abc)*z
-tests/lookaround/d27/matrix.rxt:1684	5	2	((?<!abc)z)
+tests/lookaround/d27/matrix.rxt:1684	5	5	((?<!abc)z)
 tests/lookaround/d27/matrix.rxt:1704	6	5	(?<!ab|cd)z
 tests/lookaround/d27/matrix.rxt:1712	6	2	z(?<!ab|cd)
 tests/lookaround/d27/matrix.rxt:1720	7	3	y(?<!ab|cd)z
 tests/lookaround/d27/matrix.rxt:1728	6	5	(?:(?<!ab|cd)z|w)
 tests/lookaround/d27/matrix.rxt:1736	6	2	(?<!ab|cd)*z
-tests/lookaround/d27/matrix.rxt:1744	6	2	((?<!ab|cd)z)
+tests/lookaround/d27/matrix.rxt:1744	6	5	((?<!ab|cd)z)
 tests/lookaround/d27/matrix.rxt:2702	5	5	(?<*abc)z
 tests/lookaround/d27/matrix.rxt:2711	5	1	z(?<*abc)
 tests/lookaround/d27/matrix.rxt:2719	6	1	y(?<*abc)z
 tests/lookaround/d27/matrix.rxt:2727	5	5	(?:(?<*abc)z|w)
 tests/lookaround/d27/matrix.rxt:2736	5	2	(?<*abc)*z
-tests/lookaround/d27/matrix.rxt:2745	5	2	((?<*abc)z)
+tests/lookaround/d27/matrix.rxt:2745	5	5	((?<*abc)z)
 tests/lookaround/d27/matrix.rxt:2765	6	5	(?<*ab|cd)z
 tests/lookaround/d27/matrix.rxt:2774	6	1	z(?<*ab|cd)
 tests/lookaround/d27/matrix.rxt:2782	7	1	y(?<*ab|cd)z
 tests/lookaround/d27/matrix.rxt:2790	6	5	(?:(?<*ab|cd)z|w)
 tests/lookaround/d27/matrix.rxt:2799	6	2	(?<*ab|cd)*z
-tests/lookaround/d27/matrix.rxt:2808	6	2	((?<*ab|cd)z)
+tests/lookaround/d27/matrix.rxt:2808	6	5	((?<*ab|cd)z)
 tests/lookaround/lookbehind.rxt:117	6	5	(?<!ab|cd)x
 tests/lookaround/lookbehind.rxt:303	4	4	(?<=a{2})b
 tests/lookaround/lookbehind.rxt:310	4	4	(?<!a{2})b

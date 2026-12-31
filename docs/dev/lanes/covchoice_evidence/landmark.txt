@@ -1,0 +1,19 @@
+search with groups on the DFA; kit loops in its text; kit loops in today's text; patterns
+attempt | - | - | 93
+cover | - | - | 165
+cover | hop | - | 1
+cover | walk | - | 16
+empty | - | - | 10
+landmark-walk | - | - | 10
+rev-end | - | - | 71
+unanchored | - | - | 166
+   | landmark-walk | - | - | (?P<n>a)+d
+   | landmark-walk | - | - | (?i:t)(\\d+)y
+   | landmark-walk | - | - | ([a-z]+)@
+   | landmark-walk | - | - | (\\d+)-x
+   | landmark-walk | - | - | (\\p{Lowercase}+)\\p{Uppercase}
+   | landmark-walk | - | - | (a+?)b
+   | landmark-walk | - | - | (a|b|c)+d
+   | landmark-walk | - | - | a(b|c)+d
+   | landmark-walk | - | - | e(\\d+)y
+   | landmark-walk | - | - | [\xce\xb1-\xcf\x89]+([\xce\xb1-\xcf\x89])x[\xce\xb1-\xcf\x89]

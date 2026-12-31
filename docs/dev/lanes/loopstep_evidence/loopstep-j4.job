@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# loopstep-j4: TIMING, under a minute. The landmark walk's byte loop with ONE live position (forms.py J4) beside j2 and j3: the cause of J3's loss (D233).
+# 17 programs, 16 layouts, gcc then clang, the direct-call driver; built after the second timing was read.
+[ -e /var/tmp/pcrec-pcrec/scratch/loopstep/t4/clang/J01d4a09cd/y15 ] || { echo 'not relinked' >&2; exit 1; }
+set -u
+M=/home/pcrec/projects/pcrec; E=$M/worktrees/loopstep/docs/dev/lanes/loopstep_evidence; O=/var/tmp/pcrec-pcrec/scratch/loopstep/t4
+n() { find "$O/$1" -mindepth 2 -maxdepth 2 -name args.json 2>/dev/null | wc -l; }
+case "${1:-}" in
+  --dry-run)
+    g=$(n gcc) c=$(n clang); [ "$g" -ge 17 ] && [ "$g" = "$c" ] || { echo "programs built: gcc $g, clang $c" >&2; exit 1; }
+    [ ! -e "$O/direct.gcc.tsv" ] || { echo "$O holds a result already" >&2; exit 1; }
+    echo "would time $g programs with each compiler, 16 layouts, from $O"
+    echo "boxqueue: cap 300"; echo "boxqueue: patience none"; echo "boxqueue: est 45"; echo "boxqueue: idle-ok"
+    echo "boxqueue: expect parts=2 lines=^time (gcc|clang) COMPLETE programs [0-9]+ bad 0 void 0"; exit 0 ;;
+  --ready)
+    h=$(date +%-H); [ "$h" -lt 19 ] && [ "$h" -ge 1 ] || { echo "the owner's hours"; exit 75; }
+    l=$(cut -d. -f1 /proc/loadavg); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
+    $M/scripts/loadshame --present >/dev/null 2>&1 || { echo "box not quiet (loadshame --present names a loader)"; exit 75; }; exit 0 ;;
+esac
+rc=0
+for c in gcc clang; do python3 -B "$E/run.py" time "$O" $c 16 "" y fox direct || rc=1; done
+exit $rc

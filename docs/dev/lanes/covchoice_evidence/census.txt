@@ -1,0 +1,6 @@
+corpus rows 7997 {'unanchored': 3607, 'cover': 1187, '-': 1262, 'landmark-walk': 111, 'rev-end': 478, 'attempt': 492, 'empty': 229, 'refused': 540, 'compound': 61, 'char-step': 30}
+distinct search texts 686
+form [('memchr+literal', 587), ('memchr+test', 211), ('walk', 174), ('two-memchr', 110), ('walk-table', 76), ('hop', 29)]
+una scan [('unanchored', 1180), ('landmark-walk', 7)]
+una prefilter [('byte-class', 320), ('memchr', 202), ('offset-set', 196), ('run-pinned', 112), ('handoff', 108), ('memchr-bounded', 94), ('offset-set-bounded', 55), ('byte-class-bounded', 32), ('run-pinned-bounded', 29), ('first-memchr-bounded', 27), ('first-class-bounded', 11), ('none', 1)]
+una start [('end-minus-width', 1115), ('reverse-pass', 51), ('landing', 21)]

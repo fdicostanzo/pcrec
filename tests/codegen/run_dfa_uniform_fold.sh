@@ -86,7 +86,8 @@ emit() { # emit <outfile> <pattern> [extra args...]
 
 # THE TEXT READER, one `awk` per artifact. Prints five numbers:
 #
-#   dfa       1 if the artifact contains a DFA scan (a `_byte_class[256]`)
+#   dfa       1 if the artifact contains a DFA scan (a `_byte_class[256]`, or the
+#             DFA body of a VM artifact)
 #   nstamp    how many times the macro is defined (must be 0 or 1)
 #   stamp     its value, or -1 when absent
 #   folded    accessors whose parameter list has lost its table pointer
@@ -98,6 +99,11 @@ emit() { # emit <outfile> <pattern> [extra args...]
 read_art() {
     awk '
       /_byte_class\[256\]/                       { dfa = 1 }
+      # [ENG-TDFA] U4d-iv: a VM artifact names the DFA body it holds
+      # rx_prefilter. A "cover" one tests each byte of its window directly, and
+      # where match-here is the VM there is no anchored machine either: a DFA
+      # scan with no table (match_api.md 6.3.4: DFA_TABLE "none", folds 0).
+      /^(static .*)?int rx_prefilter\(const /     { dfa = 1 }
       # [CC-DIFF] STEP 1(b) FAMILY 4 FIX: the empty-engine bucket
       # ("\\B\\b" and its three run_dfa_stamps.sh-documented siblings --
       # a pattern proven to match nothing) has RX_DFA_SCAN "empty" and

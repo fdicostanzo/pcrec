@@ -450,6 +450,14 @@ for p in '^(\s+)*' '(\s+)*$' '(\s+)*' '^(a|$)*' '(?m)^(\s+)*$' '^(\s+)*(?m:$)' '
 done
 echo "REACH: $nanch [anch] witnesses (6 admitted, 7 declined)"
 
+# WHERE THE DFA IS THE ENGINE the flag must not touch its language: the looser
+# one is an answer there, 0 to 7 (r439 F6; expected span from python `re`).
+f="$WORK/dfa_flag.c"
+if ! emit "$f" -fprefilter-collapse --emit-main -- 'a{0,3}b' || [ "$(stamp ENGINE "$f")" != dfa ] ||
+   ! gen_cc dfa-flag "${CC:-gcc}" -O1 -o "$WORK/dfa_flag" "$f"; then bad "[lang] 'a{0,3}b' -fprefilter-collapse is no DFA artifact that builds"
+elif got="$(gen_cell "$WORK/dfa_flag" aaaaaab)"; [ "$got" = "match 3 7" ]; then ok "[lang] 'a{0,3}b' -fprefilter-collapse, the DFA the engine: aaaaaab matches 3 to 7"
+else bad "[lang] 'a{0,3}b' -fprefilter-collapse on aaaaaab gives '$got', want 'match 3 7': the DFA answers for the collapsed language"; fi
+
 # THE CONFLICT PAIR is REFUSED, by name (tuning.md §2.17). The two
 # force/vacuity rows that used to sit here are now `lang_witness`'s own — under
 # ruling B every `count-collapsed` row IS a force row, so keeping separate ones

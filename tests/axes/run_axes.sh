@@ -616,7 +616,7 @@ declare -A REFUSAL_PATTERN=(
     # "no other engine reads the Unicode word set yet, so under `-e utf8` such
     # a pattern is REFUSED ... `--engine=vm`"). So the two axes that take the
     # DFA away reach that deliberate refusal, each by its own text
-    # (src/opt/select_engine.c `island_refuse`), measured on run 43053543333:
+    # (src/opt/select_engine.c `island_refusals[]`), measured on run 43053543333:
     # `--engine=vm` 8728 cases, "... which --engine=vm excludes: the VM cannot
     # read that word set yet; restrict the word set with (?aW)"; and
     # `--harness=no-ctx-node` 87 cases (tests/utf8/island_illformed.rxt), where the
@@ -1941,10 +1941,6 @@ echo "axes: $xaxis_read demoted axes (PCREC_XAXIS rows == manifest == tuning.md 
 # [CHECKERS] U2e's `--harness=product` arm RETIRED at U3 step 4c: the row it
 # opened is the default, and its deny `-fno-long-lookaround-dfa` is the axis
 # job that sweeps the same population (the `--list-axes` deny row).
-# [ENG-TDFA] U4d-iii: `--harness=vm-free-search` turns on a form that is off by
-# default (tuning.md §2.63), so its deny's own job compiles the default's text
-# and only this arm sweeps the form. RETIRE it when the form is the default.
-INTERNAL_ARMS+=("--harness=vm-free-search")
 # [MEMFN] lane mfind: `--harness=mfind` gives the offset-skip function's
 # one-byte scan the kit's inline one-member finder (an unpicked measuring
 # instrument, D197; the SWAR word at SIMD-off); its answers must equal the default's.

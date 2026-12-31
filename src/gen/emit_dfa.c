@@ -5770,8 +5770,12 @@ static int dfa_member_machines(Ctx *cx, const Dfa *out[4])
     /* The anchored machine is `_match`'s unless a landmark walk scans with it.
      * The path asks `_match`'s FINISH whatever entries are written (selection
      * runs before they are known); an artifact with no `_match` entry, a
-     * compound's part, holds none of that machine's tables (K233). */
-    if (!(m & CAND_ML) && !dfa_match_entries_emitted(cx)) m &= ~(unsigned)CAND_MA;
+     * compound's part, holds none of that machine's tables (K233). In a
+     * VM-free search match-here is the VM's, so the path names that machine
+     * only for the walk the search itself makes of it (`emit_rev_end`'s tie),
+     * and it is there whatever entries are written. */
+    if (!(m & CAND_ML) && !dfa_match_entries_emitted(cx) && !pcrec_fit_split(&cx->job->fit))
+        m &= ~(unsigned)CAND_MA;
     if (m & CAND_MF) out[n++] = &cx->job->dfa;
     if (m & CAND_MR) out[n++] = &cx->job->rdfa;
     if (m & CAND_MA) out[n++] = &cx->job->adfa;

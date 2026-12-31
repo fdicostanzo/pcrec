@@ -117,8 +117,8 @@ Prefer the lookaround when:
 
 - the condition is about text *outside* the match (what follows it, what
   came before it);
-- you need capture groups or backreferences, which a pattern with `&`
-  cannot have (use `(?:…)`, or pass `--no-captures`);
+- you need a backreference, or a capture group whose place moves with the
+  text, which a pattern with `&` cannot have;
 - the pattern also needs a feature that only the backtracking engine runs;
 - the pattern has to work under PCRE2 too.
 
@@ -130,6 +130,14 @@ newlines).
 Prefer `&` when the condition is about exactly the text you are matching. A
 lookahead has to say for itself where that text ends (the second `\b`
 above); a filter never does, and several conditions stay a flat list.
+
+## Capture groups
+
+A pattern with `&` reports its groups where every one sits at a fixed place
+in the match, or can never be set. `(a+)b&a*b` reports group 1. A group that
+moves with the text, as in `(a|bc)\d+&.*`, is refused, also under
+`--engine=dfa`, and so is a group inside a filter. Write `(?:…)` instead, or
+pass `--no-captures`.
 
 ## What it costs
 

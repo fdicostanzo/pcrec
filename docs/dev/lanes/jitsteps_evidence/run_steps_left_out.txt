@@ -1,0 +1,122 @@
+load (1.7841796875, 4.8046875, 9.56005859375) core 4 placements 5 rounds 25
+
+log-class [attempt] ^(\S+) (\S+) (\S+) \[([^\]]+)\] "(\S+) (\S+) ([^"]*)" (\d+) (\d+) "([^"]*)" "([^"]*)"$
+  checked: 1A 1; 
+  core 4, its other thread busy: least 0%, median 0% of 10 runs
+  1A   m1      165 B  dfa  cyc/m     956.5 (   804.0..   988.5)  ns    177.7  instr    2288.9  jumps    299.1  wrong  17.06
+  1A   m1      165 B  dfa2 cyc/m     948.3 (   821.9..   985.0)  ns    172.6  instr    2288.8  jumps    299.1  wrong  17.04
+  1A   m1      165 B  nc   cyc/m     791.4 (   743.7..   856.5)  ns    144.0  instr    1530.7  jumps    181.1  wrong  17.02
+  1A   m1      165 B  c0   cyc/m       9.0 (     8.0..     9.0)  ns      1.6  instr      20.0  jumps      4.0  wrong   0.00
+  1A   m1      165 B  ss   cyc/m      21.0 (    21.0..    21.0)  ns      3.8  instr      79.0  jumps     12.0  wrong   0.00
+  1A   m1      165 B  ji   cyc/m     315.6 (   300.5..   317.7)  ns     57.8  instr    1844.2  jumps    224.0  wrong   0.01
+  1A   m1      165 B  jn   cyc/m     260.3 (   248.3..   261.0)  ns     47.4  instr    1484.2  jumps    179.0  wrong   0.01
+
+comma-8-class [attempt] ^([^,]*),([^,]*),([^,]*),([^,]*),([^,]*),([^,]*),([^,]*),([^,]*)$
+  checked: 1A 1; 
+  core 4, its other thread busy: least 0%, median 0% of 10 runs
+  1A   m1      133 B  dfa  cyc/m    1076.1 (   978.7..  1124.6)  ns    195.9  instr    2087.9  jumps    270.1  wrong  14.02
+  1A   m1      133 B  dfa2 cyc/m    1064.6 (   966.6..  1239.1)  ns    193.8  instr    2087.9  jumps    270.1  wrong  12.70
+  1A   m1      133 B  nc   cyc/m     950.1 (   788.4..  1003.1)  ns    172.9  instr    1383.8  jumps    146.1  wrong  16.06
+  1A   m1      133 B  c0   cyc/m       8.0 (     8.0..     9.0)  ns      1.5  instr      20.0  jumps      4.0  wrong   0.00
+  1A   m1      133 B  ss   cyc/m      18.0 (    17.0..    18.0)  ns      3.3  instr      50.0  jumps      7.0  wrong   0.00
+  1A   m1      133 B  ji   cyc/m     342.6 (   342.5..   353.6)  ns     64.1  instr    1417.3  jumps    184.0  wrong   0.01
+  1A   m1      133 B  jn   cyc/m     214.3 (   211.3..   237.2)  ns     40.1  instr    1150.2  jumps    151.0  wrong   0.00
+
+words-16 [attempt] ^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)
+  checked: 1A 1; 
+  core 4, its other thread busy: least 0%, median 0% of 10 runs
+  1A   m1       91 B  dfa  cyc/m     923.0 (   856.3..   931.8)  ns    168.0  instr    1719.7  jumps    193.1  wrong  21.45
+  1A   m1       91 B  dfa2 cyc/m     890.2 (   849.8..   934.0)  ns    162.1  instr    1719.8  jumps    193.1  wrong  20.58
+  1A   m1       91 B  nc   cyc/m     766.7 (   762.0..   780.1)  ns    142.0  instr     870.6  jumps    100.1  wrong  21.38
+  1A   m1       91 B  c0   cyc/m       9.0 (     9.0..     9.0)  ns      1.6  instr      20.0  jumps      4.0  wrong   0.00
+  1A   m1       91 B  ss   cyc/m       9.0 (     9.0..     9.0)  ns      1.6  instr      20.0  jumps      4.0  wrong   0.00
+  1A   m1       91 B  ji   cyc/m     369.9 (   363.8..   376.5)  ns     69.2  instr    1913.3  jumps    204.0  wrong   0.01
+  1A   m1       91 B  jn   cyc/m     253.3 (   250.5..   262.5)  ns     47.4  instr    1398.2  jumps    139.0  wrong   0.00
+
+comma-8-lazy [attempt] ^(.*?),(.*?),(.*?),(.*?),(.*?),(.*?),(.*?),(.*?)$
+  checked: 1A 1; 
+  core 4, its other thread busy: least 0%, median 0% of 11 runs
+  1A   m1      133 B  dfa  cyc/m    1058.8 (  1003.1..  1202.5)  ns    201.6  instr    2088.0  jumps    270.1  wrong  14.33
+  1A   m1      133 B  dfa2 cyc/m    1068.7 (   968.2..  1150.4)  ns    194.7  instr    2087.9  jumps    270.1  wrong  17.04
+  1A   m1      133 B  nc   cyc/m     905.2 (   825.2..   951.1)  ns    172.9  instr    1383.8  jumps    146.1  wrong  18.52
+  1A   m1      133 B  c0   cyc/m       8.0 (     8.0..     9.0)  ns      1.5  instr      20.0  jumps      4.0  wrong   0.00
+  1A   m1      133 B  ss   cyc/m      17.0 (    17.0..    18.0)  ns      3.1  instr      50.0  jumps      7.0  wrong   0.00
+  1A   m1      133 B  ji   cyc/m     583.8 (   583.0..   584.0)  ns    106.3  instr    2915.5  jumps    319.0  wrong   0.01
+  1A   m1      133 B  jn   cyc/m     476.5 (   476.5..   476.5)  ns     86.7  instr    2522.4  jumps    286.0  wrong   0.01
+
+syslog [attempt] ^(\w{3}\s+\d+\s+\d\d:\d\d:\d\d)\s+(\S+)\s+([^:\[\s]+)(?:\[(\d+)\])?:\s*(.*)$
+  checked: 1A 1; 
+  core 4, its other thread busy: least 0%, median 0% of 10 runs
+  1A   m1       50 B  dfa  cyc/m     220.6 (   219.8..   221.5)  ns     40.3  instr     859.2  jumps     92.0  wrong   2.01
+  1A   m1       50 B  dfa2 cyc/m     223.5 (   220.6..   276.1)  ns     40.9  instr     859.3  jumps     92.0  wrong   2.01
+  1A   m1       50 B  nc   cyc/m     184.4 (   183.4..   186.5)  ns     33.6  instr     645.2  jumps     67.0  wrong   2.01
+  1A   m1       50 B  c0   cyc/m       8.0 (     8.0..     9.0)  ns      1.5  instr      20.0  jumps      4.0  wrong   0.00
+  1A   m1       50 B  ss   cyc/m      30.0 (    30.0..    30.0)  ns      5.5  instr     143.0  jumps     13.0  wrong   0.00
+  1A   m1       50 B  ji   cyc/m     153.2 (   153.2..   153.3)  ns     27.9  instr     967.1  jumps     90.0  wrong   0.00
+  1A   m1       50 B  jn   cyc/m     128.0 (   127.7..   128.5)  ns     23.4  instr     802.1  jumps     69.0  wrong   0.00
+
+userpass [landmark] (?:username|USERNAME|user|USER)[ \t]*=[ \t]*["']([a-zA-Z0-9.@_\-+]{3,30})["']\s*[,;]?\s*(?:\s*(?:\#|//)[^\n\r]
+  checked: 1A 1; 
+  core 4, its other thread busy: least 0%, median 0% of 10 runs
+  1A   m1       59 B  dfa  cyc/m     437.2 (   436.1..   439.0)  ns     79.6  instr    1355.3  jumps    169.0  wrong   0.01
+  1A   m1       59 B  dfa2 cyc/m     438.5 (   437.9..   439.5)  ns     79.8  instr    1355.3  jumps    169.0  wrong   0.01
+  1A   m1       59 B  nc   cyc/m     339.7 (   337.5..   341.5)  ns     61.8  instr    1032.3  jumps    132.0  wrong   0.01
+  1A   m1       59 B  c0   cyc/m       8.0 (     8.0..     9.0)  ns      1.5  instr      19.0  jumps      3.0  wrong   0.00
+  1A   m1       59 B  ss   cyc/m      47.1 (    47.1..    47.5)  ns      8.6  instr     211.0  jumps     20.0  wrong   0.00
+  1A   m1       59 B  ji   cyc/m     182.2 (   181.7..   184.0)  ns     33.2  instr    1052.1  jumps     74.0  wrong   0.00
+  1A   m1       59 B  jn   cyc/m     170.3 (   170.3..   171.6)  ns     31.0  instr     988.1  jumps     69.0  wrong   0.00
+
+email-loops [landmark] ((\w+)[.+-])*(\w+)@((\w+)\.)+(\w+)
+  checked: 1A 1; 
+  core 4, its other thread busy: least 0%, median 0% of 10 runs
+  1A   m1       29 B  dfa  cyc/m     342.6 (   342.0..   343.5)  ns     62.4  instr     939.3  jumps     85.0  wrong   0.01
+  1A   m1       29 B  dfa2 cyc/m     342.6 (   338.7..   344.6)  ns     62.4  instr     939.3  jumps     85.0  wrong   0.01
+  1A   m1       29 B  nc   cyc/m     262.8 (   262.6..   266.6)  ns     47.9  instr     671.2  jumps     54.0  wrong   0.00
+  1A   m1       29 B  c0   cyc/m       8.0 (     8.0..     8.0)  ns      1.5  instr      19.0  jumps      3.0  wrong   0.00
+  1A   m1       29 B  ss   cyc/m      64.0 (    63.7..    64.0)  ns     11.6  instr     288.1  jumps     24.0  wrong   0.00
+  1A   m1       29 B  ji   cyc/m     157.2 (   157.2..   157.2)  ns     28.6  instr     960.1  jumps     83.0  wrong   0.00
+  1A   m1       29 B  jn   cyc/m     122.1 (   122.1..   122.1)  ns     22.2  instr     665.1  jumps     58.0  wrong   0.00
+
+py-trace [plain] File "(.*)", line (\d+), in (.*)
+  checked: 1A 1; 
+  core 4, its other thread busy: least 0%, median 0% of 10 runs
+  1A   m1       48 B  dfa  cyc/m     358.4 (   355.3..   358.9)  ns     65.3  instr    1655.3  jumps    180.0  wrong   0.01
+  1A   m1       48 B  dfa2 cyc/m     357.2 (   355.2..   359.0)  ns     65.0  instr    1655.3  jumps    180.0  wrong   0.01
+  1A   m1       48 B  nc   cyc/m     281.7 (   278.3..   282.4)  ns     51.3  instr    1342.2  jumps    145.0  wrong   0.00
+  1A   m1       48 B  c0   cyc/m       8.0 (     8.0..     9.0)  ns      1.5  instr      19.0  jumps      3.0  wrong   0.00
+  1A   m1       48 B  ss   cyc/m     146.5 (   146.2..   146.7)  ns     26.7  instr     728.1  jumps     70.0  wrong   0.00
+  1A   m1       48 B  ji   cyc/m     248.4 (   247.4..   249.3)  ns     46.3  instr    1044.2  jumps    120.0  wrong   0.01
+  1A   m1       48 B  jn   cyc/m     180.3 (   180.2..   181.4)  ns     33.7  instr     912.1  jumps    107.0  wrong   0.00
+
+kv [landmark] (\w+)=(\d+)
+  checked: 1A 1; 
+  core 4, its other thread busy: least 0%, median 0% of 10 runs
+  1A   m1       10 B  dfa  cyc/m      71.7 (    71.6..    71.9)  ns     13.1  instr     364.1  jumps     41.0  wrong   0.00
+  1A   m1       10 B  dfa2 cyc/m      72.1 (    71.2..    73.3)  ns     13.1  instr     364.1  jumps     41.0  wrong   0.00
+  1A   m1       10 B  nc   cyc/m      60.7 (    60.1..    61.4)  ns     11.4  instr     305.0  jumps     33.0  wrong   0.00
+  1A   m1       10 B  c0   cyc/m       9.0 (     8.0..     9.0)  ns      1.6  instr      19.0  jumps      3.0  wrong   0.00
+  1A   m1       10 B  ss   cyc/m      28.5 (    28.0..    29.0)  ns      5.2  instr     143.0  jumps     14.0  wrong   0.00
+  1A   m1       10 B  ji   cyc/m      74.4 (    74.1..    74.5)  ns     13.6  instr     425.1  jumps     31.0  wrong   0.00
+  1A   m1       10 B  jn   cyc/m      63.1 (    63.1..    63.1)  ns     11.8  instr     361.0  jumps     26.0  wrong   0.00
+
+comma-8 [attempt] ^(.*),(.*),(.*),(.*),(.*),(.*),(.*),(.*)$
+  checked: 1A 1; 
+  core 4, its other thread busy: least 0%, median 0% of 10 runs
+  1A   m1      188 B  dfa  cyc/m    1342.3 (  1285.0..  1442.5)  ns    244.3  instr    3659.1  jumps    397.1  wrong  14.05
+  1A   m1      188 B  dfa2 cyc/m    1415.4 (  1340.7..  1503.3)  ns    261.1  instr    3659.1  jumps    397.1  wrong  14.07
+  1A   m1      188 B  nc   cyc/m     992.9 (   880.4..  1084.5)  ns    180.7  instr    2091.9  jumps    201.1  wrong  14.05
+  1A   m1      188 B  c0   cyc/m       9.0 (     8.0..     9.0)  ns      1.6  instr      20.0  jumps      4.0  wrong   0.00
+  1A   m1      188 B  ss   cyc/m      18.0 (    17.0..    18.0)  ns      3.3  instr      50.0  jumps      7.0  wrong   0.00
+  1A   m1      188 B  ji   cyc/m   11056.7 ( 11048.4.. 11074.0)  ns   2012.4  instr   57325.6  jumps   7857.8  wrong   3.24
+  1A   m1      188 B  jn   cyc/m   11653.0 ( 11647.8.. 11658.0)  ns   2121.4  instr   53438.2  jumps   7824.8  wrong   3.22
+
+path-ext [attempt] ^(.*)/(.*)/(.*)\.(.*)$
+  checked: 1A 1; 
+  core 4, its other thread busy: least 0%, median 0% of 10 runs
+  1A   m1       35 B  dfa  cyc/m     149.2 (   146.2..   149.2)  ns     27.2  instr     738.1  jumps     99.0  wrong   0.00
+  1A   m1       35 B  dfa2 cyc/m     150.4 (   149.2..   157.3)  ns     27.7  instr     738.1  jumps     99.0  wrong   0.00
+  1A   m1       35 B  nc   cyc/m      90.2 (    90.1..    94.1)  ns     16.4  instr     387.1  jumps     48.0  wrong   0.00
+  1A   m1       35 B  c0   cyc/m       8.0 (     8.0..     9.0)  ns      1.5  instr      20.0  jumps      4.0  wrong   0.00
+  1A   m1       35 B  ss   cyc/m      17.0 (    17.0..    18.0)  ns      3.1  instr      50.0  jumps      7.0  wrong   0.00
+  1A   m1       35 B  ji   cyc/m     253.4 (   253.4..   253.5)  ns     46.1  instr    1619.2  jumps    196.0  wrong   0.00
+  1A   m1       35 B  jn   cyc/m     323.4 (   323.3..   323.4)  ns     58.9  instr    1418.3  jumps    179.0  wrong   0.01

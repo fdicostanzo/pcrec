@@ -100,7 +100,8 @@ b|landmark-walk|admitted/emitted|(?:ab|cd)+@x
 u|landmark-walk|admitted/emitted|[a-zé]+@x
 u|landmark-walk|admitted/emitted|[^@ ]+@x
 b|unanchored|finisher-dfa|a+\Kb
-b|unanchored|finisher-dfa (a VM hybrid's prefilter)|([a-z]+)@x
+b|landmark-walk|admitted/emitted|([a-z]+)@x
+b|unanchored|finisher-dfa (a VM hybrid's prefilter)|([a-z]+?)([a-z]*)@x
 b|attempt|anchored scan (\G)|\Ga+b
 b|unanchored|g1/gstart (\G in a {0} body)|[a-z]+@x(?:\G){0}
 b|unanchored|g1/gstart (\G in a {0} body, the prefix head)|(?:\G){0}[a-z]+@x
@@ -111,6 +112,7 @@ b|unanchored|branches|ab|cd
 b|unanchored|exclusion|a.*b@c
 b|unanchored|next-landmark/handoff|[a-z]{2,5}@x
 b|unanchored|rarity|[^@]+@x
+b|unanchored|narrow-place (D257, temporary)|([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ]
 b|unanchored|rarity|x*@y
 b|unanchored|rarity|[a-z]+\d
 u|unanchored|rarity (no utf8 byte prior)|a+b
@@ -120,7 +122,7 @@ EOF
 # K35: the populations are counted, so a list that silently loses its walks
 # (or its declines) is a failure, not a smaller pass.
 [ "$nwalk" -ge 10 ] && ok "[floor] $nwalk walk witnesses (floor 10)" || bad "[floor] $nwalk walk witnesses, floor 10"
-[ "$ndecl" -ge 17 ] && ok "[floor] $ndecl declining witnesses (floor 17)" || bad "[floor] $ndecl declining witnesses, floor 17"
+[ "$ndecl" -ge 18 ] && ok "[floor] $ndecl declining witnesses (floor 18)" || bad "[floor] $ndecl declining witnesses, floor 18"
 
 # ---- §3 the reach guard as a cost ------------------------------------------
 # Judged by the growth of a COUNT, which no busy or fast machine can move: the

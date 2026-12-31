@@ -440,3 +440,5 @@ Rounds r266 and r268 to r274 (2026-12-21; accepted 2026-12-21, manager). The rul
 
 2026-12-29, r418 tagt2-code (manager): **code emitted as one function is measured in gcc at n, 2n, 4n of its states, like any pass of ours** (F1, F3: linear in pcrec and in bytes, toward the square in gcc). **A part that no rung of a size ladder can shrink is refused at once, not after every rung** (F2: eight builds for one refusal).
 - A comment that names the PLACE of a decision goes stale when the decision moves: a unit that moves an ask greps the old place's name ("build gate") as well as the old function's (r439 F3).
+
+2026-12-31, r442 finc-code (manager): **a check that greps for the writers of a field is planted with another operator (`|=`), with the value on the next line and with a sibling field of the same record, not only with another pointer name** (F2: six second writers left it green).

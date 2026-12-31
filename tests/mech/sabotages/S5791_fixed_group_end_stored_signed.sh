@@ -5,7 +5,7 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="spanstore"
 SAB_DESC='the per-group fill writes each end with the signed type while group 0 keeps the unsigned one; gcc joins the later groups'
 SAB_DOC_FIGURE="docs/dev/lanes/caprepb_report.md, Checks run. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S5791"
-SAB_REACH='"$(dirname "$PCREC")/pcrec-harness" --harness=vm-free-search --features all -p rx -o - --pattern "(ab|cd)(ef|gh)" | grep -F "*(unsigned __PTRDIFF_TYPE__ *)&capture_spans[2][1]" >/dev/null && echo REACH-UNSIGNED-END'
+SAB_REACH='"$PCREC" --features all -p rx -o - --pattern "(ab|cd)(ef|gh)" | grep -F "*(unsigned __PTRDIFF_TYPE__ *)&capture_spans[2][1]" >/dev/null && echo REACH-UNSIGNED-END'
 SAB_REACH_EXPECT="REACH-UNSIGNED-END"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

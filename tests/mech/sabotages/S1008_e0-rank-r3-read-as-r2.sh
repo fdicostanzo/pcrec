@@ -9,7 +9,7 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 # REACH: a clamped hybrid's search_run still calls the embedded search twice
 # (the entry and the retry's re-seed), the site an R3 rank describes.
-SAB_REACH='"$PCREC" -p rx --features all -o - --pattern "(a+)bcd" | grep -c "rx_prefilter(subject"'
+SAB_REACH='"$PCREC" -p rx --features all -fno-vm-free-search -o - --pattern "(a+)bcd" | grep -c "rx_prefilter(subject"'
 SAB_REACH_EXPECT='2'
 SAB_BEFORE='    return s->prefilter_retry ? PCREC_RANK_R3_INNER : PCREC_RANK_R2_PER_CALL;'
 SAB_AFTER='    return PCREC_RANK_R2_PER_CALL;   /* SABOTAGE S1008 */'

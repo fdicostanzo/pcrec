@@ -87,7 +87,7 @@ TMO = 120
 # ssbuild3; docs/dev/lanes/ssbuild3_report.md).
 FLOOR_BLOCKS = 1700          # blocks compiled on both arms
 FLOOR_MOVERS = 35            # corpus movers (71 at landing)
-FLOOR_PROVED = 7             # of those, the re-scans from a proved start (7 at K261)
+FLOOR_PROVED = 5             # of those, the re-scans from a proved start (7 at K261; two of them, which never match, are empty since U4d-iv)
 
 HAT = ("first-memchr-bounded", "first-class-bounded")
 # The three cross-row mechanisms a DFA-hat mover may move (startset.md §4.3):
@@ -277,6 +277,12 @@ def corpus_checks():
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as td:
         with cf.ThreadPoolExecutor(JOBS) as ex:
             res = list(ex.map(one, [(b, td) for b in blocks]))
+            # [ENG-TDFA] U4d-iv: a VM artifact whose search the DFA finishes is read a second time with the
+            # VM's search back (`+vm`), the only form whose re-scan starts at a start already proved.
+            again = [dict(b, id=b["id"] + "+vm", args=["-fno-vm-free-search", *b["args"]])
+                     for b, r in zip(blocks, res) if r["status"] == "ok" and r["st"].get("VM_SEARCH") == "dfa"]
+            blocks = blocks + again
+            res += ex.map(one, [(b, td) for b in again])
     compiled = sum(1 for r in res if r["status"] == "ok" and r["deny_ok"])
     print("REACH: %d blocks (%d .rxt files, %d rows), %d compile on both arms (floor %d)"
           % (len(blocks), cnt["files"], cnt["rows"], compiled, FLOOR_BLOCKS))
@@ -293,7 +299,8 @@ def corpus_checks():
         st, key = r["st"], "%s [%s]" % (b["id"], " ".join(b["args"]))
         pf = st.get("DFA_PREFILTER")
         if r["mover"]:
-            movers.add((b["id"], " ".join(b["args"])))
+            if not b["id"].endswith("+vm"):     # the manifest is the default build's
+                movers.add((b["id"], " ".join(b["args"])))
             want_tbl = 1 if pf == "first-class-bounded" else 0
             if not (r["ntable"] == want_tbl and r["nfind_set"] == want_tbl
                     and r["nfind_memchr"] == 1 - want_tbl and r["ndecl"] == 1 and r["nreseed"] == 1):
@@ -453,7 +460,7 @@ def witness_checks():
         # K261 R-4: the proved-start reading is about the text. The artifact as
         # emitted passes; without its relocate, without the test of the start,
         # with a second skip, or with the start moved by `+=` it must not.
-        t = compile_c(b"((?<=\\W)\\n?\\s+?$)", FA, os.path.join(td, "pv")) or ""
+        t = compile_c(b"((?<=\\W)\\n?\\s+?$)", ["-fno-vm-free-search", *FA], os.path.join(td, "pv")) or ""
         m = re.search(r"^    search_from = (\w+);\n", t, re.M)
         forms = [t, t.replace(m.group(0), ""), t.replace("if (%s == (size_t)-1) return 0;" % m.group(1), ""),
                  t + (PF_BLOCK.search(t) or m).group(0),

@@ -664,12 +664,14 @@ CENSUS="$WORKDIR/stamps.tsv"
 # A SAMPLE, not the corpus. The manifest's stage-1 job is reach, and reach is
 # demonstrated by the shapes that carry each stamp — the whole-corpus census is
 # stage 2's, where it is a diff between two encodings and the population is the
-# claim. These twelve span both engines, the hybrid, a prefilter, an island, a
+# claim. These thirteen span both engines, the hybrid (`((a)|b)b`, whose search
+# the VM finishes; `a(b|c)+d` and `(a)(b)(c)`, whose search the DFA does), a prefilter, an island, a
 # lookbehind and a call.
 SAMPLE='a
 abc
 a(b|c)+d
 (a)(b)(c)
+((a)|b)b
 [a-z]+@[a-z]+
 ^foo$
 \bword\b
@@ -696,7 +698,7 @@ $SAMPLE
 EOF
 
 if [ "$NART" -lt 10 ]; then
-    bad "[3] the census compiled only $NART of the 12 sample patterns — the manifest's population has collapsed"
+    bad "[3] the census compiled only $NART of the 13 sample patterns — the manifest's population has collapsed"
 else
     ok "[3] the census compiled $NART sample artifacts and recorded $(wc -l < "$CENSUS" | tr -d ' ') stamp readings"
 fi
@@ -1184,6 +1186,9 @@ fi
 # `#define RX_VM_SEARCH "vm"`.
 # RE-RECORDED 2026-12-27, lane caprepb: 10 EMITTED_BYTES rows, +60 to +264, the span store (a match's end
 # stored as unsigned, and read so by the find-all step); no other stamp moved.
+# RE-RECORDED 2026-12-29, [ENG-TDFA] U4d-iv (lane capu4d4): `a(b|c)+d` EMITTED_BYTES 41994 -> 47898; `(a)(b)(c)` RX_DFA_TABLE "premultiplied" -> "none"; `(a)(b)(c)` RX_DFA_PREFILTER "run-pinned" -> "none"; `(a)(b)(c)` EMITTED_BYTES 39348 -> 35143:
+# the sample's 2 pattern(s) whose search the DFA now finishes; `-fno-vm-free-search` gives the old bytes. Diff read, not bumped.
+# ADDED 2026-12-30, lane capu4d5 (r423 F10): `((a)|b)b`, a hybrid whose search the VM finishes; U4d-iv had left the sample none.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then

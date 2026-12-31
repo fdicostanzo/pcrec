@@ -316,15 +316,16 @@ MEMFN_CLASS = {
     # corpus patterns (witness-only excluded), default 161 byte / 188 utf8 on c-default, 7 / 3
     # on c-vm; simd 159 / 186 and 7 / 3 (6,250 distinct corpus patterns).
     # Floors AT the measure. Witnesses: a one-byte context lookbehind on c-default, the
-    # VM hybrid's pre-check `(?<=q.)ab` on c-vm, both encodings.
+    # VM hybrid's pre-check `(?<=q.)ab` on c-vm, both encodings. The first has a repeat: without
+    # one (`((?<*a)z)`) the search the DFA finishes (tuning.md 2.63) has no landmark walk to deny.
     ("pres-ctx", "default"): ("DIFFER",
         {("byte", "c-default"): 161, ("byte", "c-vm"): 7, ("utf8", "c-default"): 188, ("utf8", "c-vm"): 3},
         [(e, st, w) for e in ("byte", "utf8")
-         for st, w in (("c-default", b"((?<*a)z)"), ("c-vm", b"(?<=q.)ab"))]),
+         for st, w in (("c-default", b"((?<*a)zz*)"), ("c-vm", b"(?<=q.)ab"))]),
     ("pres-ctx", "simd"): ("DIFFER",
         {("byte", "c-default"): 159, ("byte", "c-vm"): 7, ("utf8", "c-default"): 186, ("utf8", "c-vm"): 3},
         [(e, st, w) for e in ("byte", "utf8")
-         for st, w in (("c-default", b"((?<*a)z)"), ("c-vm", b"(?<=q.)ab"))]),
+         for st, w in (("c-default", b"((?<*a)zz*)"), ("c-vm", b"(?<=q.)ab"))]),
     # The five vrun rows' utf8 witnesses (lane s2axes, 2026-11-13). [RUN-POS-SET] stage 3
     # (the S2 joint landing) states a utf8 caseless `s` or `k` as a WIDE position (`[Ss\xbf]`,
     # the last byte of U+017F; `k` likewise with U+212A), so a run through one is no single RUN
