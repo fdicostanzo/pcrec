@@ -20,7 +20,7 @@ python3 -I $H/mkvar.py $H/c $OUT/var || exit 1
 dis() { # OBJ -> rx__search's (and rx_search's) disassembly, addresses kept
   objdump -d --no-show-raw-insn -M att "$1" | awk '/^[0-9a-f]+ <(rx__search|rx_search)>:/{f=1} f&&/^$/{f=0} f'; }
 for f in $H/c/N/*.c $H/c/O/*.c $OUT/var/*.c; do
-  case $f in */var/*) n=$(basename $f .c); a=$(echo $n | cut -d. -f2) ;; *) a=$(basename $(dirname $f)); n=$(basename $f .c).$a ;; esac
+  case $f in $OUT/var/*) n=$(basename $f .c); a=$(echo $n | cut -d. -f2) ;; *) a=$(basename $(dirname $f)); n=$(basename $f .c).$a ;; esac
   gcc -O2 -w -S -I$H/c/$a -o $OUT/asm/$n.s $f || echo "FAIL -S $n"
   gcc -O2 -w -c -fPIC -I$H/c/$a -o $OUT/tmp/$n.o $f && dis $OUT/tmp/$n.o > $OUT/obj/$n.dis || echo "FAIL -c $n"
 done

@@ -4,6 +4,9 @@
   exactly once stops the script.
   N.noexp   N's gcc one-loop (RX_MF1_WL) without its __builtin_expect(.., 1) on the stop test.
   O.exp     O's walk (RX_MF1_WV) with __builtin_expect(.., 1) round its stay-in-the-walk condition.
+  N.bnd     N's one loop with O's BOUND: it walks to n (not n-K) and tests `c + K < n` on the stop path before TEST, as O does.
+            (Added after reading the x86 asm, before any timing: O's stop path has that never-taken compare and branch, N's has not.)
+  O.n2      O's walk bounded at `c + K < n` (not `c < n`), so gcc can drop O's stop-path bound test (the reverse check).
 """
 import os, re, sys
 
@@ -36,9 +39,34 @@ def exp(s):
     return s.replace(line[0], new)
 
 
+def bnd(s):
+    line = [l for l in s.split('\n') if l.startswith('#define RX_MF1_WL(') and '__builtin_expect' in l]
+    if len(line) != 1:
+        sys.exit('mkvar bnd: %d WL lines' % len(line))
+    k = re.findall(r'rx_mf1_n > (\d+) \? rx_mf1_n - (\d+) : 0', line[0])
+    if len(k) != 1 or k[0][0] != k[0][1]:
+        sys.exit('mkvar bnd: limit form %r' % k)
+    k = k[0][0]
+    new = one(line[0], r'\(rx_mf1_n > %s \? rx_mf1_n - %s : 0\)' % (k, k), 'rx_mf1_n', 'bnd limit')
+    new = one(new, r'rx_mf1_c = \(size_t\)\(rx_mf1_p - rx_mf1_s\); ',
+              'rx_mf1_c = (size_t)(rx_mf1_p - rx_mf1_s); if (!(rx_mf1_c + %s < rx_mf1_n)) break; ' % k, 'bnd test')
+    return s.replace(line[0], new)
+
+
+def n2(s):
+    k = re.findall(r'if \(!\(rx_mf1_c \+ (\d+) < rx_mf1_n\)\) break;', s)
+    if len(set(k)) != 1:
+        sys.exit('mkvar n2: bound %r' % k)
+    line = [l for l in s.split('\n') if l.startswith('#define RX_MF1_WV(')]
+    if len(line) != 1:
+        sys.exit('mkvar n2: %d WV lines' % len(line))
+    new = one(line[0], r'while \(rx_mf1_c < rx_mf1_n && ', 'while (rx_mf1_c + %s < rx_mf1_n && ' % k[0], 'n2')
+    return s.replace(line[0], new)
+
+
 for i in IDS:
     n = open('%s/N/%s.c' % (C, i), encoding='latin-1').read()
     o = open('%s/O/%s.c' % (C, i), encoding='latin-1').read()
-    for arm, var, src, f in (('N', 'noexp', n, noexp), ('O', 'exp', o, exp)):
+    for arm, var, src, f in (('N', 'noexp', n, noexp), ('O', 'exp', o, exp), ('N', 'bnd', n, bnd), ('O', 'n2', o, n2)):
         open('%s/%s.%s.%s.c' % (OUT, i, arm, var), 'w', encoding='latin-1').write(f(src))
-print('mkvar: %d ids x 2 variants -> %s' % (len(IDS), OUT))
+print('mkvar: %d ids x 4 variants -> %s' % (len(IDS), OUT))

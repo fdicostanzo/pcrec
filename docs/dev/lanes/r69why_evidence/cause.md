@@ -1,4 +1,4 @@
-# r69why: the cause of R-67's 13 natural losers at one and two compares (draft 1: BEFORE the x86 asm and BEFORE any timing)
+# r69why: the cause of R-67's 13 natural losers at one and two compares (draft 2: WITH the x86 asm, still BEFORE any timing)
 
 Marks: READ (the emitted C or machine code), MEASURED (figures the night run recorded: `../r67time_result/cells.tsv`, x86 gcc 15.2
 -O2, Zen 4, perf counters), COUNTED (counted from the night's natural texts, no clock), HYPOTHESIS.
@@ -33,7 +33,32 @@ Marks: READ (the emitted C or machine code), MEASURED (figures the night run rec
   `.p2align 5` (N's `__builtin_expect` makes gcc treat the TEST block as cold and drop the loop alignment); N.noexp gets it back.
   So the x86 code must be read before naming the instruction (linux_cmd.sh, sent to main).
 
-## HYPOTHESIS (the lead, before the x86 asm)
+## The x86 machine code (READ: main's run of linux_cmd.sh, lane/r69why-linux a2eb0423d, `linux/r69why_asm.tgz`; gcc 15.2 -O2;
+## `night/ID.ARM.0.dis` = rx__search in the night's TIMED .so; `same.txt`: our 18 texts are the night's byte for byte)
+- The hot loop (a non-stop byte) is the SAME seven instructions in O and N on all five losers, one taken jump:
+  O `add $1,c; cmp n,c; jae out; movzbl (s,c); lea -lo; cmp; ja head`, N `add $1,p; cmp p,l; je out; movzbl (p); lea -lo; cmp; ja head`.
+- The STOP path differs by exactly one compare and branch. g0034 (all five losers alike; g0018 and g0023 compare in memory, `cmpb`):
+  - O (0x1195): `lea 0x2(c),t; cmp n,t; jae out` (the `c + K < n` test of O's text, never taken in the body of a text), then the
+    TEST's first byte: `movzbl 1(s,c); lea; cmp; ja head`.
+  - N (0x12b4): the TEST's first byte at once: `movzbl 1(p); mov p,c; sub s,c; sub; cmp; ja head`. N's `p < s + n - K` limit put
+    the bound in the loop's own test, so the stop path has no bound branch.
+  - So on a stop O runs three conditional branches (exit not taken, bound not taken, TEST taken back), N runs two (exit, TEST).
+    The TEST's failure jumps to the loop head in both; the rest of TEST (the `\b` bit test) is rare (0.3-10 % of stops).
+- The remaining differences are off the measured path: N places the `\b` test's second half out of line (0x1328), O before the
+  loop head (0x1160); the loop head is 64-aligned in O's object and 32-aligned in N's, which the four placements (16-byte steps)
+  cover alike (O's head at 0/16/32/48 in its line, N's at 32/48/0/16).
+- N.noexp (READ, obj/g0034.N.noexp.dis): the hot loop and the stop path are N's instruction for instruction; only the `\b` block
+  moves before the loop head and the head is realigned. O.exp (READ): gcc rotates O's walk (stop = a TAKEN forward branch, the back
+  edge a second branch), which is a different change from the one intended; it stays in the list as a check on the expect.
+- Winners for contrast (g0042 `[j-m]{3}[0-9]`, equal instructions, log 1.03): O's stop path has its bound branch TAKEN to a TEST block
+  placed before the loop. So the bound branch's absence is the one stop-path difference shared by all five losers.
+
+## The cause, as read (HYPOTHESIS until P5/P6 are timed)
+H3. N's one loop drops O's never-taken `c + K < n` compare-and-branch from the stop path (the bound moved into the loop limit), and on
+    Zen 4 that costs about one extra mispredict a stop. The predictor mechanism is not read from the code; the check below decides
+    whether this one difference carries the extra misses.
+
+## HYPOTHESIS (the lead, before the x86 asm; kept as written)
 H1. N's `__builtin_expect(!STOP, 1)` makes gcc lay the stop path out as cold on x86 (a different branch sense or block order on
     the stop and TEST path), and that layout costs about one extra mispredict a stop. The texts' rare, bursty stops are where it shows.
 H2 (to be read in the asm): the extra miss is a branch on the stop path itself (the TEST's first compare, or the branch back to the
@@ -54,4 +79,15 @@ P4 (placement): the loss holds at all four placements for N, and if P1 holds, N.
 If P1 and P2 are both refuted, H1 is wrong; the x86 asm names the next candidate and its one-change program, added below as P5.. with
 its prediction BEFORE it is timed.
 
-PROGS: g0018.N g0018.O g0018.N.noexp g0018.O.exp g0023.N g0023.O g0023.N.noexp g0023.O.exp g0034.N g0034.O g0034.N.noexp g0034.O.exp g0038.N g0038.O g0038.N.noexp g0038.O.exp g0059.N g0059.O g0059.N.noexp g0059.O.exp g0049.N g0049.O g0033.N g0033.O g0033.N.noexp
+### Added after reading the x86 asm, BEFORE any timing (draft 2)
+- On P1: the asm shows N.noexp's stop path is N's, so I now EXPECT P1 to be REFUTED (H1 as the cause). P1 stays as written.
+P5 (put the bound back): N.bnd (N walking to n, testing `c + K < n` on the stop path as O does) on the 5 losers: misses a stop within
+   0.15 of O's on 9 or more of the 13 cells. Its cycles may differ from O's by its own work (arm64 shows a second induction variable;
+   read dis/), so P5 is judged on MISSES; the cycles are reported. REFUTED if N.bnd keeps more than half of N's extra misses on 7 or more.
+   Its machine code (dis/) must show the bound branch on the stop path; if it does not, P5 is VOID, not refuted.
+P6 (take the bound out of O, the reverse check): O.n2 (O's walk bounded at `c + K < n`) on the 5 losers: misses a stop at least
+   O's + half of N's extra on 7 or more of the 13 cells. REFUTED if within 0.15 a stop of O on 7 or more. VOID if dis/ still shows
+   O's bound branch on the stop path.
+P7 (controls for P5): g0042.N.bnd and g0033.N.bnd keep N's instruction count within 0.3 a byte of N's on natural texts.
+
+PROGS: g0018.N g0018.O g0018.N.noexp g0018.O.exp g0023.N g0023.O g0023.N.noexp g0023.O.exp g0034.N g0034.O g0034.N.noexp g0034.O.exp g0038.N g0038.O g0038.N.noexp g0038.O.exp g0059.N g0059.O g0059.N.noexp g0059.O.exp g0018.N.bnd g0018.O.n2 g0023.N.bnd g0023.O.n2 g0034.N.bnd g0034.O.n2 g0038.N.bnd g0038.O.n2 g0059.N.bnd g0059.O.n2 g0049.N g0049.O g0033.N g0033.O g0033.N.bnd g0042.N g0042.O g0042.N.bnd
