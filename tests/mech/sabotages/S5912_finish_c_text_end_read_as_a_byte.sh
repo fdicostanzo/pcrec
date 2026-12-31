@@ -11,5 +11,5 @@ SAB_REACH=$'"$PCREC" --engine=dfa --features all -p rx -o - --pattern $\'(a+)(\\
 SAB_REACH_EXPECT="REACH-FINISH-C"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'        { true, pcrec_sb_fragf(&w->m->cx->arena, "at == %s", w->m->text_end), s->end },\n        { s->has_end_nl, last_newline(w), s->end_nl },\n'
-SAB_AFTER=$'        { true, pcrec_sb_fragf(&w->m->cx->arena, "%s < 0", w->m->start), s->end },   /* SABOTAGE S5912 */\n        { s->nend_way != 0, pcrec_sb_fragf(&w->m->cx->arena, "at == %s", w->m->text_end), s->end_way->go },\n'
+SAB_BEFORE=$'        { true, pcrec_sb_fragf(&w->m->cx->arena, "at == %s", w->m->text_end), s->end },\n        { s->has_end_nl, last_newline(w), s->end_nl },\n    };\n    for (int i = 0; i < 2; i++) {\n'
+SAB_AFTER=$'        { true, pcrec_sb_fragf(&w->m->cx->arena, "%s < 0", w->m->start), s->end },   /* SABOTAGE S5912 */\n        { s->nend_way != 0, pcrec_sb_fragf(&w->m->cx->arena, "at == %s", w->m->text_end), s->end_way->go },\n        { s->has_end_nl, last_newline(w), s->end_nl },\n    };\n    for (int i = 0; i < 3; i++) {\n'

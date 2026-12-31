@@ -2,14 +2,18 @@
 """tests/core/label_printers_check.py ROOT -- THE LIST OF WHAT PRINTS A LABEL under src/gen, so that a second writer of a DFA
 written as code cannot come in unseen (docs/design/dfa_engine/one_writer_design.md section 8; src/gen/state_code.c is the one).
 
-Every string literal of src/gen/*.c and *.h that holds a C label (an identifier, its `%` pieces included, then `:`, at the start
-of the literal or of a line in it) is attributed to its function and compared, both ways and by count, with
+Every string literal of src/gen/*.c and *.h (literals side by side are one) that holds a C label (an identifier, its `%` pieces
+included, then `:`, at the start of the literal or of a line in it, behind blanks, tabs or a `}`) is attributed to its function and compared, both ways and by count, with
 tests/core/label_printers.tsv: a new one is red until it is entered with what it is, and so is a row whose printer is gone.
-A `default:` is no label of its own (nor a `case`, which has a blank), and prose in an emitted comment does not have the form.
+A `default:` is no label of its own (nor a `case`, which has a blank). Behind the colon stands the end of the literal or the
+line, a `;`, a brace or a comment, or a statement up to its `;`; where the name has a `%` piece, as a state's has, anything
+behind a blank. Prose in an emitted comment (`note: ..`) has neither form.
 
-WHAT IT CANNOT SEE: a label put together from pieces none of which has the form (`"%s"` with the colon in the argument), and one
-printed outside src/gen; the kit's text (memfn/) is not read. A self-test plants a printer under another name, one inside a
-longer text and a row with no printer, in memory, before the tree is judged. Prints PASS:/FAIL: lines; exit 1 on a FAIL."""
+WHAT IT CANNOT SEE: a label put together from pieces none of which has the form (`"%s"` with the colon in the argument, a
+`PRId32` between two literals), one without a `%` in front of text that is no whole statement, one behind other text on its
+line, and one printed outside src/gen; the kit's text (memfn/) is not read. A self-test plants a printer under another name, in
+five spellings, one inside a longer text and a row with no printer, in memory, before the tree is judged. Prints PASS:/FAIL:
+lines; exit 1 on a FAIL."""
 import collections
 import glob
 import os
@@ -18,8 +22,10 @@ import sys
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 TABLE = 'tests/core/label_printers.tsv'
-TOKEN = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
-LABEL = re.compile(r'(?:^|\\n) *(?:%s +)?((?:[A-Za-z_]|%[a-z]+)(?:\w|%[a-z]+)*):(?=$|\\n|;| *[;{]| [^\\]*;(?:$|\\n))')
+TOKEN = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"(?:\s*"(?:\\.|[^"\\\n])*")*|\'(?:\\.|[^\'\\\n])*\'', re.S)
+LABEL = re.compile(r'(?:^|\\n)(?: |\\t|\})*(?:%s +)?((?:[A-Za-z_]|%[-*0-9]*[a-z]+)(?:\w|%[-*0-9]*[a-z]+)*):'
+                   r'(?=($|\\n| *(?:[;{]|/\*|//)| [^\\]*;(?:$|\\n))| |\\t)')
+LITERAL = re.compile(r'"((?:\\.|[^"\\\n])*)"')
 HEAD = re.compile(r'(\w+)\s*\([^;{}]*\)\s*$')
 
 
@@ -29,8 +35,8 @@ def labels(text):
     for m in TOKEN.finditer(text):
         code.append(text[at:m.start()])
         if m.group()[0] == '"':
-            for x in LABEL.finditer(m.group()[1:-1]):
-                if not x.group(1).endswith('default'):
+            for x in LABEL.finditer(''.join(LITERAL.findall(m.group()))):
+                if not x.group(1).endswith('default') and (x.group(2) is not None or '%' in x.group(1)):
                     found.append((sum(map(len, code)), x.group(1)))
         code.append(re.sub(r'[^\n]', '_' if m.group()[0] in '"\'' else ' ', m.group()))
         at = m.end()
@@ -80,8 +86,8 @@ def main():
             sources[os.path.relpath(path, ROOT)] = f.read()
     with open(os.path.join(ROOT, TABLE), encoding='utf-8') as f:
         table = f.read()
-    plants = [
-        ('a second state printer', {'src/gen/x.c': 'static void other(W *w)\n{\n    pcrec_sb_printf(b, "q%d:\\n", s);\n}\n'}, '', 'other prints the label `q%d`'),
+    plants = [('a second state printer, ' + text, {'src/gen/x.c': 'static void other(W *w)\n{\n    pcrec_sb_printf(b, %s, s);\n}\n' % text}, '', 'other prints the label `q%')
+              for text in (r'"q%d:\n"', r'"q%d: if (%s) {\n"', r'"\tq%02d: /* state %d */\n"', r'"} q%d:" "\n"', r'"q%d" ":\n"')] + [
         ('one inside a longer text', {'src/gen/x.c': 'void f(void) { puts("  goto x;\\n  %s_x%d: at++;\\n"); }\n'}, '', 'f prints the label `%s_x%d`'),
         ('a row without its printer', {}, 'src/gen/x.c\tf\ts%d\t1\tgone\n', 'the row is stale'),
     ]

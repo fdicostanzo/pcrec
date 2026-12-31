@@ -14,8 +14,8 @@ usage: moving_check.py PCREC WORKDIR [-j N] [--vm] POPULATION[:SEED:N] ...
   others    finish_pops.py's: named, big, family, empties, page, anchored, utf8
 REACH: what the emitted text of a population's artifacts must contain, red at zero.
 RECORDS: each artifact is written again by the pcrec-harness beside PCREC with --harness=state-records, which refuses a record the
-writer of its states (src/gen/state_code.c) must not be given: the same artifact, no refusal, and the states it wrote counted, red
-at none. Prints FAIL: lines; exit 1 on one."""
+writer of its states (src/gen/state_code.c) must not be given: the same artifact, no refusal, and the states whose records were
+checked counted, red at fewer than it wrote. Prints FAIL: lines; exit 1 on one."""
 import argparse
 import os
 import re
@@ -57,7 +57,7 @@ def walk(art):
 
 
 def by_records(t, o, p, art):
-    """what is wrong with the records of an artifact's walks, or the number of states written from them"""
+    """what is wrong with the records of an artifact's walks, or the number of them that were checked"""
     harness = os.path.join(os.path.dirname(t.pcrec), 'pcrec-harness')
     r = F.subprocess.run([harness, '--harness=state-records', '-p', 'rx', '--features', 'all', '--engine=dfa', '-o', '-',
                           *(['-e', 'utf8'] if 'u' in o else []), *(['-i'] if 'i' in o else []), *(['--ucp'] if 'p' in o else []),
@@ -66,8 +66,10 @@ def by_records(t, o, p, art):
         return 'the record check: ' + r.stderr.decode('utf8', 'replace').strip()[:300]
     if r.stdout != art:
         return 'the record check gives another artifact'
-    n = [int(x) for x in re.findall(rb'STATERECORDS \S+__groups states=(\d+)', r.stderr)]
-    return sum(n) if n and min(n) else 'the record check saw no state of a walk: %r' % n
+    n = [(int(x), int(y)) for x, y in re.findall(rb'STATERECORDS \S+__groups states=(\d+) checked=(\d+)', r.stderr)]
+    if not n or any(checked < max(1, states) for states, checked in n):
+        return 'the record check did not see every state of a walk, (written, checked): %r' % n
+    return sum(checked for _, checked in n)
 
 
 def by_vm(subs, got, vm):
@@ -207,7 +209,7 @@ def main():
 
     unreached = []      # of `named`: a group that no match sets
     whole_too = []      # the tags whose whole-text artifact was asked too
-    walked = []         # (tag, states its walks were written from)
+    walked = []         # (tag, states whose records were checked)
 
     def one(job):
         """-> (kind, detail, matches, artifact, what the VM was: 1 a second witness, 2 the only one, -1 asked and silent)"""
