@@ -7,7 +7,7 @@ Rule: `covchoice_rule.md`. Scripts, lists, results: `covchoice_evidence/`.
 - **The run is void as a judgement** by its own noise limit. What follows is a reading, each program against its own noise (gcc unless said).
 - **The window search is worth keeping:** on ordinary text it is on average 3.3 cycles a byte faster than the old scan for byte loops, 3.3 for the hop.
 - **It loses on 36 of 126 byte-loop programs**, typically by 1 cycle a byte, at worst 4.5. In 31 of the 36 the byte it looks for is rare (under a tenth of the text).
-- **The loops are at fault, not the idea.** Reading a table and keeping the step apart cures nearly all of it, if done only where the byte is rare. That
+- **The loops are at fault, not the idea.** A table read with the step kept apart, only where the byte is rare, leaves 9 of the 36 losers. That
   cut was found on this data, so it is a lead and needs fresh patterns.
 - **Groups at fixed places:** of the 532 patterns only 17 use these loops; 165 use `memchr` and 350 another search. About 6 of the 17 would lose.
 - **Recommended:** switch all 532 now, and let those 17 keep the old scan, run by the DFA, by one new row on a fact of the pattern: no place in the match
