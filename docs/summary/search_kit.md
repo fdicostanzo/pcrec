@@ -1,5 +1,5 @@
 # Search sites and the memfn kit
-verified: 496796e8c2cdada75e5803e5b27294fed56351ce 2026-12-31
+verified: f3652395ba4f6093e540d12f073c1cddf0f56b40 2026-12-31
 
 **Delegation** (D146): pcrec describes a search SITE to the kit: operation, operands,
 proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns C text, owns
