@@ -13,7 +13,7 @@ copied number. Docs should cite this script's output, not a hand-typed count.
 - **run_sabotage_matrix.sh** — the driver.
 - **lib/replace.py** — the ONLY thing that edits a sabotaged file.
 - **scripts/m6read_check_sab_anchors.py** (outside this directory) — the standing tripwire: anchors resolve, runner plants apply, and `--compile`: every row's plant still compiles.
-- **reach_only_selftest.sh** ([MECH-REACHONLY], 2026-10-21) — self-test of `REACH_ONLY=1` (see its section below): a live probe, a failing probe, a declared-UNREACHED one.
+- **reach_only_selftest.sh** ([MECH-REACHONLY], 2026-10-21) — NO SUITE RUNS IT (it builds trees, about 2 min): run it by hand after any change to the runner's reach or fake code. self-test of `REACH_ONLY=1` (see its section below): a live probe, a failing probe, a declared-UNREACHED one.
 - **nocompile_selftest.sh** (review 2026-10-24 r1 subst, CHK-1) — self-test of the compile gate (`NOCOMPILE_ERE`: a failing arm whose log shows compiled code failing is ANOMALY, never DETECTED): S1354's original non-compiling plant must read ANOMALY, its warning-clean plant DETECTED; [MECH-NOCOMPILE] also covers `SAB_EXPECT=COMPILE-CATCH` (declared + compiles-fail = DETECTED-BUILD, declared + builds = UNEXPECTED) and the anomaly ceiling (exit 1 above `MECH_ANOMALY_CEILING`).
 - **lib/reach_shape.py** — the one rule for a reach probe that cannot fail (the runner FATALs on it; `make test-codegen` [REACHSHAPE] reads all rows).
 - **lib/reach_fake.sh** — how a probe runs, how its expect matches (a digits-only line is a WHOLE line), and the two FAKE compilers (copies of the clean tree whose `build/pcrec*` print nothing and exit 0 / 1). A probe passing under both is refused (`VACUOUS-PROBE`, counted an anomaly); under one, a note.

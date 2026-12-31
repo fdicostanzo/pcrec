@@ -41,6 +41,7 @@ accepted Sg2 'if true; then printf "%s\n" "X-OK"; else echo "X-OK"; fi' 'X-OK'
 accepted Sg3 'true && echo X-FOUND || echo X' 'X-FOUND'
 accepted Sg4 'echo "no X-OK here" > in; echo "no X-OK" >> in; true && echo X-OK' 'X-OK'
 accepted Sg5 'tool --pattern "echo X-OK!" | grep -q x && echo X-OK >&2' 'X-OK'
+accepted Sg6 'true && echo 1 || echo 10' '1'
 # review r438: a line continued, a quote in a comment, >&1, and the places a command can stand
 refused Sb6 $'true || \\\n  echo NO-X-OK' 'X-OK'
 refused Sb7 $'n=$(true # it\'s\n); true || echo NO-X-OK' 'X-OK'
@@ -68,6 +69,7 @@ else echo "FAIL the runner did not accept Sg1 (rc=$run_rc)"; tail -5 "$T/out"; b
 CC="${CC:-gcc}"
 mkdir -p "$T/src/build" "$T/src/docs"
 printf '#!/bin/sh\necho compiled 10\n' > "$T/src/build/pcrec"; chmod +x "$T/src/build/pcrec"
+cp -p "$T/src/build/pcrec" "$T/src/build/pcrec-harness"
 reach_fake_tree "$T/src" "$T/fake/true" 0 && reach_fake_tree "$T/src" "$T/fake/false" 1 ||
     { echo "FAIL the fake trees were not built"; bad=1; }
 faked() { # name want-verdict probe expect
@@ -81,6 +83,14 @@ faked Fone one '"$PCREC" && echo MARK' 'MARK'
 faked Fhonest honest '"$PCREC" | grep -q compiled && echo MARK' 'MARK'
 faked Ftree vacuous '"$TREE/build/pcrec"; echo MARK' 'MARK'
 faked Fnone unreached 'echo MARK' 'MARK'
+faked Fsibling vacuous '"$TREE/build/pcrec-harness"; echo MARK' 'MARK'
+faked Fwalk honest 'find "$TREE" -name pcrec | grep -q . && "$PCREC" | grep -q compiled && echo MARK' 'MARK'
+# a second builder that started before the first had published must leave its tree alone (r440 F1)
+rm "$T/fake/true/.fake-ready"; first="$(cd "$T/fake/true" && pwd -P)"
+reach_fake_tree "$T/src" "$T/fake/true" 0; : > "$first/.fake-ready"
+if [ "$(cd "$T/fake/true" && pwd -P)" = "$first" ] && [ -z "$("$first/build/pcrec")" ] && [ ! -e "$T/src/docs/docs" ]; then
+    echo "ok   a second builder leaves the first one's fake alone"
+else echo "FAIL a second builder changed the published fake"; bad=1; fi
 digits() { # output expect want-missing
     printf '%b' "$1" > "$T/log"; reach_expect_check "$T/log" "$2"
     if [ "$reach_missing" = "$3" ]; then echo "ok   expect '$2' against '$1': $3 missing"

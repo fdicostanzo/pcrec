@@ -10,25 +10,31 @@
 # script that resolves its own path must stay inside it. A probe that reaches
 # the compiler through build/libpcrec.a is NOT reached by a fake.
 
-# reach_fake_tree CLEAN_TREE DST EXIT_STATUS -- built once, then reused
+# reach_fake_tree CLEAN_TREE DST EXIT_STATUS -- built once, then reused. Built
+# in a directory of its own and published as the link DST in one step: runs
+# that share MECH_SCRATCH hold no common lock, and one that copied over another
+# one's tree would put the real compiler back into it (review r440 F1).
 reach_fake_tree() {
     [ -f "$2/.fake-ready" ] && return 0
-    mkdir -p "$2" || return 1
-    local f n=0
+    local f d n=0
+    mkdir -p "${2%/*}" && d="$(mktemp -d "$2.XXXXXX")" || return 1
     # docs/ and studies/ are most of the bytes and no program writes into them
     for f in "$1"/* "$1"/.[!.]*; do
         [ -e "$f" ] || continue
         case "${f##*/}" in
-            docs|studies) ln -s "$f" "$2/${f##*/}" ;;
-            *) cp -R -p "$f" "$2/" ;;
+            docs|studies) ln -s "$f" "$d/${f##*/}" ;;
+            *) cp -R -p "$f" "$d/" ;;
         esac || return 1
     done
-    for f in "$2"/build/pcrec*; do
+    for f in "$d"/build/pcrec*; do
         [ -f "$f" ] && [ -x "$f" ] || continue
         printf '#!/bin/sh\n: >> "${REACH_MARK:-/dev/null}"\nexit %d\n' "$3" > "$f" || return 1
         n=$((n + 1))
     done
-    [ "$n" -gt 0 ] && : > "$2/.fake-ready"
+    [ "$n" -gt 0 ] && : > "$d/.fake-ready" || return 1
+    # the first to publish wins; -n: never into the directory the link names
+    ln -sn "$d" "$2" 2>/dev/null
+    [ -f "$2/.fake-ready" ]
 }
 
 # reach_probe_run TREE DIR LOG LIMIT PROBE -- the probe's exit status. It runs
@@ -68,12 +74,14 @@ reach_expect_check() {
 # (0|1) and fake_verdict: vacuous (passes both, and it ran a fake), unreached
 # (no fake was run), one (passes one), honest.
 reach_fake_check() {
-    local which rc res limit="$3"
+    local which rc res tree limit="$3"
     [ "$limit" -gt 60 ] 2>/dev/null && limit=60
     fake_reached=0
     for which in true false; do
         rc=0
-        REACH_MARK="$2/$which.mark" reach_probe_run "$1/$which" "$2/$which" \
+        # the tree itself, not its link: `find "$TREE"` does not follow one
+        tree="$(cd "$1/$which" && pwd -P)" || return 1
+        REACH_MARK="$2/$which.mark" reach_probe_run "$tree" "$2/$which" \
             "$2/$which.log" "$limit" "$4" || rc=$?
         reach_expect_check "$2/$which.log" "$5"
         res=fail

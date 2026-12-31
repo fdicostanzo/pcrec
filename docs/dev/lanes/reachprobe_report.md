@@ -38,3 +38,6 @@ Summed over all probes: real 1,203 s, the two fakes 2,107 s; about 13 min wall f
 
 ## Slips
 - One command of mine wrote `/tmp/x` (a probe dump). I moved it into my scratch folder at once.
+
+## After the review (main)
+r440: a fake tree is now built apart and published as a link in one step (runs sharing a scratch directory could undo one another's fake); three selftest cases added. Same verdicts.
