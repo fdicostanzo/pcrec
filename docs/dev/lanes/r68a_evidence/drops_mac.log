@@ -1,0 +1,16 @@
+== r68a drops-mac step inputs 21:28:55
+== r68a drops-mac step worktree 21:28:55
+== r68a drops-mac step build (-j4) 21:28:55
+== r68a drops-mac step texts+bundle 21:29:21
+r68a_rows: 104 rows (M 64, N 32, fixed point 2, corpus report 6 patterns / 13 sites with fp_n)
+r68a_bundle COMPLETE rows 104 refused 0 made texts (dense 71 freq.set 71 late 22 near 58 none 71)
+== r68a drops-mac step census mac-gcc-O2 (compile only, 4 workers) 21:29:52
+R68ACENSUS leg=mac-gcc-O2 M=48 N=24 strata=W/tab:12,R/tab:12,W/cmp:12,R/cmp:12 dropped=0 apart=0 failures=0 floors-ok
+# census mac-gcc-O2: 64 rows compiled H+W (128 compiles), 4.2 s
+== r68a drops-mac step census mac-clang-O2 (compile only, 4 workers) 21:29:57
+R68ACENSUS leg=mac-clang-O2 M=48 N=24 strata=W/tab:12,R/tab:12,W/cmp:12,R/cmp:12 dropped=0 apart=0 failures=0 floors-ok
+# census mac-clang-O2: 64 rows compiled H+W (128 compiles), 2.4 s
+== r68a drops-mac step box drops 21:29:59
+R68ABOXDROPS box=mac legs=mac-gcc-O2,mac-clang-O2 rows dropped on some leg or source 0 (bench 0, r67 0) -> /var/tmp/pcrec-claude/scratch/r68a/job/mac_drops.tsv
+R68ADROPS-mac builds 26 s, bundle 32 s, censuses 7 s, box drops 0 s: 1.1 min
+next: r68a_job.sh --drops-union X86.tsv MAC.tsv OUT.tsv (the kit), then commit OUT.tsv as tests/memfn/timing/r68a_drops.tsv
