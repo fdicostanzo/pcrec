@@ -6,8 +6,8 @@ docs/design/state_code_arch.md (r419): one writer for states as code (today two:
 in emit_finish.c and the one-start-at-a-time walker `emit_attempt`), and WHO FINISHES a match as one table.
 Umbrella [STATE-CODE]; measure (D248): organized decisions, modular structure.
 
-**Finisher table** (D253; design `finisher_design.md`): ten rows, asked for match-here and search; `fills` =
-none, addition or walk; one place writes the choice. BUILT on lane/finc, **not yet on main**.
+**Finisher table** (D253; design docs/design/dfa_engine/finisher_design.md): ten rows, asked for match-here and search; `fills` =
+none, addition or walk; one place writes the choice. On main since 2026-12-31 (d87406dc9); no artifact moved.
 
 **One writer** (D254, D255; `one_writer_design.md`, on lane/onewriter): the writer takes records, units A, B, C,
 after the finisher table. A and B move no byte and are being built (lane/onewab); C moves the `^`/`\G` walker's text

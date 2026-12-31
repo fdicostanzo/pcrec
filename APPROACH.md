@@ -73,6 +73,9 @@ POSIX leftmost-longest. That drives the engine design:
 match, as in `(\d{4})-(\d{2})`, come from the DFA's search by default for most patterns;
 groups that move come from it under `--engine=dfa` only.
 
+**Today (lookaround):** a bounded lookaround with no capture, anchor or backreference in its
+body, as in `(?<=ab)c+`, runs on the DFA by default; the others need the VM.
+
 Selection is automatic per pattern (overridable). The workhorse hybrid, used whenever
 possible: **DFA as prefilter + backtracker for capture extraction** — the DFA scans the
 long input fast and finds candidate match starts/ends; the backtracker runs only on the
