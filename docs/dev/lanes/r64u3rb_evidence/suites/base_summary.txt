@@ -1,0 +1,8 @@
+base test-registry rc=0 134s
+base test-codegen rc=2 808s
+base test-rxtsource rc=2 153s
+base test-memfn-g2 rc=2 989s
+base test-startset rc=0 666s
+base test-memfn-rows rc=0 15s
+base test-gentimeout rc=0 29s
+base DONE

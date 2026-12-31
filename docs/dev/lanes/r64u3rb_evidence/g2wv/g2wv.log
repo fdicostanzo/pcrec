@@ -1,0 +1,5 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+LISTED 277 case(s): no walk macro at OFF
+G2-WV armv8-a: cases compared 363 (d>0 112), sets R_MAX+1 59, k=3 22, k=4 19, cells 52827390, entry cells 485820, writers rendered bitmap:363
+checks passed: 1419
+checks failed: 0
