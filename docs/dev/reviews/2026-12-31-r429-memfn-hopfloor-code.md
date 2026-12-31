@@ -66,7 +66,7 @@ manager at once (21:59).
   subjects of length 0..3), plus a utf8 leg 30/30. Minimum witness length 0.
 - Sabotage: each plant reds the detector's own cell functions (all LOUD); sibling plants (need-mask removal, plan_cost edit,
   whi-wlo) collapse onto S6002/S6003/S6004's behaviour; no uncovered class.
-- Pins by grep (`skip-floor`, `HORS_WIN_MIN`, `SF_HORS_LONG`, the old 438): every reader in the same change; `--list-axes` row present, registry section floor 23 -> 24; spec tuning.md §2.67 says what the code does.
+- Pins by grep (`skip-floor`, `HORS_WIN_MIN`, `SF_HORS_LONG`, the old 438): every reader in the same change; `--list-axes` row present, registry section floor 23 -> 24; the spec tuning.md section for skip-floor (on the subject branch) says what the code does.
 - The job: every rule clause and R-3..R-9 got a verdict (review/job.md "Clause verdicts"): FAITHFUL except JOB-1 (R-3 / FACT
   line), JOB-3 (verdict wording), JOB-4 (strata printing). 17 boundary drills against a rule-text reference agree with
   ana.py; 6 structural drills: no LAND or leg PASS with a mark missing (a PASS needs no INCOMPLETE, every stratum >= 8,
@@ -84,6 +84,37 @@ CODE-3 is SUSPECTED as filed (latent).
    the "nothing found" branch. Propose it as a standing setup step beside the plant-vs-clean REACH run (skill §3).
 3. The subject moved mid-round (lane still delivering on the night's deadline); a timed subject on a deadline should be
    frozen with the lane told, or the round re-diffs at each critic return (done here, by hand mapping).
+
+## Addendum 1 (main's request via the manager, 22:05): the d27frame floor's D-hors count before and after (R-10)
+Three plain-kit builds of d27_frame.c (each tree's own driver and memfn.h, gcc-16 -O2, the Mac), seeds 1-3 x 20,000 cases:
+BASE `5d1fc1cb1` (22 deny options); SUBJECT `41d5fff76` (23: + `skip-floor`); FACT-OFF = SUBJECT with the fact's predicate
+forced true (`if (1 || ...)`, plants/FOFF): the SAME 23-option deny draw as SUBJECT, so it isolates the draw shift from the fact.
+`cell E-find/HORS/NO` and `method E-find/D-hors` are equal in every run:
+
+| seed | BASE | FACT-OFF | SUBJECT | draw shift (FACT-OFF - BASE) | the fact (SUBJECT - FACT-OFF) | net |
+|---|---|---|---|---|---|---|
+| 1 | 494 | 497 | 427 | +3 | -70 | -67 |
+| 2 | 536 | 548 | 471 | +12 | -77 | -65 |
+| 3 | 500 | 509 | 417 | +9 | -92 | -83 |
+
+- The fact alone removes 70/77/92 D-hors cases; the new deny's draw shift ADDS 3/12/9. So the drop is the fact's, and by
+  construction the fact's cases are exactly the windows of fewer than three positions (FACT-OFF and SUBJECT differ only in
+  `whi - wlo + 1 >= HORS_WIN_MIN`, the deny being in both draws).
+- SUBJECT's Mac figures 427 (seed 1) and 417 (seed 3) equal the cloud's figures quoted in R-10 and floors.tsv; seed 2 reads
+  471 here (the population looks host-independent for this cell; confirm against the cloud log for CODE-2's note).
+  Least 417 x 0.9 = 375: the re-pin holds.
+- All nine Mac runs read `checks failed: 0`; their floors read BROKEN on the Mac only through three SIMD-layer populations
+  (`framed_simd_target`, `simd_bracketed_text`, `layer_pairs`), identically at BASE: the host family, not this change.
+- Logs: review/d27/.
+
+## Addendum 2 (the manager's question): the c/ shas Mac vs x86
+EQUAL. The only host-dependent emission path is `mf_host_defaults` (memfn/src/targets.c:192, via src/gen/memfn_targets.c:106
+ACT_HOST), reached only with `-fmemfn-simd` and no list; the job passes no SIMD flag, so every arm emits the portable target
+(`RX_TARGETS "none:generic"`). Measured: SUBJECT built x86_64 (`clang -target x86_64-apple-macos`, run under Rosetta) vs the
+arm64 gcc-16 build: emitted .c + .h byte-equal 412/412 (the 96 population rows, the fixed point and the 6 corpus patterns x the
+H, W and Wd arms, plus the fixed point with groups). Residual: the Linux gcc 15.2 binary is not this binary; one row's c/ sha
+from the Linux drops dir closes it. Also confirmed: `1751feded` (the list) is an ancestor of U_SHA `daf32c31e`, which equals
+the list's U= `6ee6d43ed` in emitted bytes.
 
 ## RULINGS (kit manager, 2026-12-30 ~22:35)
 - JOB-1: FIX-NOW, as the lane's R-12. Only shared inputs go in manifest.txt; each leg's own facts go in leg.txt. The selftest builds legs with the REAL writer for two or more legs. It also checks fields that may differ between hosts and that a reused r68a-U is at U_SHA. Main added R-13: the whole chain runs once on real leg dirs, reaching LAND, FAIL (planted) and STOP.
