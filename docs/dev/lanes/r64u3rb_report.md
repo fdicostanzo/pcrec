@@ -130,7 +130,7 @@ failed**. These are the r64u3 figures exactly. 277 cases are LISTED, not compare
 ## For the kit: the cloud mechrows list
 
 These are the 30 rows this branch mended or added since U3's last cloud mechrows run: the 28 mended wv rows, S5658,
-and S5975-S5986. S5983 and S5654 are in both sets; 30 is the run's maximum.
+and S5975-S5986. Eleven of S5975-S5986 are among the 28, so the union is the 28, S5658 and S5983, which is 30, the run's maximum.
 
     --rows S5650,S5651,S5653,S5654,S5655,S5658,S5659,S5661,S5666,S5668,S5669,S5670,S5893,S5894,S5895,S5896,S5897,S5898,S5975,S5976,S5977,S5978,S5979,S5980,S5981,S5982,S5983,S5984,S5985,S5986
 
