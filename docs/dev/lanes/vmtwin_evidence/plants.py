@@ -1,13 +1,38 @@
 #!/usr/bin/env python3
 """vmtwin: does the sabotage matrix's corpus arm still see each planted bug? For every row whose arms include `harness`
 and whose target holds a block of MOVERS (or, with IDS, for the rows named): plant it in a copy of the source, build,
-run the row's own target through run.sh as `make test` did (RXTVM=0) and with the VM re-run (RXTVM=1).
+run the row's own target through run.sh as the arm did (RXTVM=0); where that sees nothing, with the VM re-run (RXTVM=1)
+and as before the landing (-fno-vm-free-search). A row without a target, or with one over 20 files, runs the moved
+blocks alone (cut out beside their files as *.moved.rxt) and says `narrowed`: a 0 there without the re-run is not yet a 0 on the row's whole target.
   python3 -I plants.py TREE MOVERS COPIES [IDS]   COPIES: comma-separated built copies of the source, one worker each
-Prints: row, its arms, the plant's file, build, failures without and with the re-run, seconds of each."""
+Prints: row, its arms, expectation, the plant's file, target, build, failures as the arm was / with the re-run / before the
+landing, seconds of the first and second run."""
 import glob, os, queue, re, subprocess, sys, tempfile, threading, time
 T, MOV, COPIES = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
 IDS = set(sys.argv[4].split(',')) if len(sys.argv) > 4 else None
 moved = {l.split('\t')[0].rsplit(':', 1)[0] for l in open(MOV, encoding='latin-1') if not l.startswith('#') and l.split('\t')[1:3] == ['vm', 'dfa']}
+lines = {}
+for l in open(MOV, encoding='latin-1'):
+    w = l.split('\t')
+    if not l.startswith('#') and w[1:3] == ['vm', 'dfa']:
+        f, n = w[0].rsplit(':', 1)
+        lines.setdefault(f, []).append(int(n))
+
+
+def prepare(tree):
+    """The copy gets TREE's own source back, and each file of moved blocks a cut of those blocks beside it."""
+    subprocess.run(['cp', '-r', T + '/src', T + '/lib', T + '/cli', T + '/memfn', tree + '/'], check=True)
+    for f, ns in lines.items():
+        ls = open(f'{T}/{f}', 'rb').read().split(b'\n')
+        opens = [i for i, x in enumerate(ls) if x.startswith((b'pattern ', b'pattern-esc '))]
+        out = ls[:opens[0]]
+        for i, o in enumerate(opens):
+            if o + 1 in ns:
+                out += ls[o:(opens + [len(ls)])[i + 1]]
+        open(f'{tree}/{f[:-4]}.moved.rxt', 'wb').write(b'\n'.join(out) + b'\n')
+    subprocess.run(['make', '-s', '-C', tree], check=True, capture_output=True)
+
+
 VARS = 'SAB_ID SAB_FILE SAB_BEFORE SAB_AFTER SAB_COUNT SAB_FILE2 SAB_BEFORE2 SAB_AFTER2 SAB_COUNT2 SAB_SUITES SAB_HARNESS_TARGET SAB_HARNESS_RXTFLAGS SAB_EXPECT'.split()
 
 
@@ -43,32 +68,45 @@ def plant(tree, s):
     return undo, ''
 
 
-def corpus(tree, s, vm):
+def targets(tree, s):
+    t = s['SAB_HARNESS_TARGET']
+    if t.endswith('.rxt') or t and len(glob.glob(f'{tree}/{t}/**/*.rxt', recursive=True)) <= 20:
+        return [os.path.join(tree, t)], t
+    return [os.path.join(tree, m[:-4] + '.moved.rxt') for m in sorted(moved) if not t or m.startswith(t.rstrip('/') + '/')], (t or '(all)') + ' narrowed'
+
+
+def corpus(tree, s, vm, flags=''):
     t0 = time.time()
-    tgt = [os.path.join(tree, s['SAB_HARNESS_TARGET'])] if s['SAB_HARNESS_TARGET'] else []
+    tgt = targets(tree, s)[0]
     r = subprocess.run(['bash', tree + '/tests/harness/run.sh', *tgt], capture_output=True, text=True, errors='replace',
-                       env=dict(os.environ, PROCS='1', RXTVM=str(vm), RXTFLAGS=s['SAB_HARNESS_RXTFLAGS']))
+                       env=dict(os.environ, PROCS='1', HARNESS_BATCH='32', RXTVM=str(vm), RXTFLAGS=(s['SAB_HARNESS_RXTFLAGS'] + ' ' + flags).strip()))
     m = re.search(r'^cases failed: (\d+)', r.stdout, re.M)
     return (m[1] if m else 'ERR'), '%.0f' % (time.time() - t0)
 
 
 def work(tree):
+    prepare(tree)
     while True:
         try:
             s = rows.get_nowait()
         except queue.Empty:
             return
         undo, err = plant(tree, s)
-        a = b = ('-', '0')
+        a = b = o = ('-', '0')
         if not err:
             r = subprocess.run(['make', '-s', '-C', tree], capture_output=True)
             err = 'built' if r.returncode == 0 else 'NO-BUILD'
+            if err == 'NO-BUILD':
+                print(s['id'], r.stderr.decode(errors='replace')[:400], file=sys.stderr, flush=True)
         if err == 'built':
             a = corpus(tree, s, 0)
-            b = corpus(tree, s, 1)
-        for p, old in undo:
+            if a[0] == '0':
+                b, o = corpus(tree, s, 1), corpus(tree, s, 0, '-fno-vm-free-search')
+        for p, old in reversed(undo):       # two sites in one file: the first text last
             open(p, 'w', encoding='utf-8').write(old)
-        print(s['id'], s['SAB_SUITES'], s['SAB_EXPECT'], s['SAB_FILE'], s['SAB_HARNESS_TARGET'] or '(all)', err, a[0], b[0], a[1], b[1], sep='\t', flush=True)
+        if any(subprocess.run(['diff', '-rq', f'{T}/{d}', f'{tree}/{d}'], capture_output=True).returncode for d in ('src', 'lib', 'cli', 'memfn')):
+            sys.exit(f'{tree}: not the clean source after {s["id"]}')
+        print(s['id'], s['SAB_SUITES'], s['SAB_EXPECT'], s['SAB_FILE'], targets(tree, s)[1], err, a[0], b[0], o[0], a[1], b[1], sep='\t', flush=True)
 
 
 ts = [threading.Thread(target=work, args=(c,)) for c in COPIES]

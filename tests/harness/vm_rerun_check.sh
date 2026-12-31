@@ -3,13 +3,14 @@
 # On four small corpus files, through tests/size/run_size_log.sh as `make test-corpus` runs them:
 #   1. the re-run happens, and every block is re-run, refused or on the VM already (the size log against run.sh's
 #      own line); the files give it blocks, a documented refusal and a documented give-up; one has only blocks
-#      with `RX_ENGINE "vm"` whose search the DFA runs (`RX_VM_SEARCH "dfa"`), and all of them are re-run;
+#      with `RX_ENGINE "vm"` whose search the DFA runs (`RX_VM_SEARCH "dfa"`), and all of them are re-run, without
+#      and with their prefilter;
 #   2. PROCS=4 prints what PROCS=1 prints, and `cases passed` is what a run without the re-run says;
-#   3. five compilers that are wrong only under `--engine=vm` each turn it red, on tagged lines only: another
-#      pattern's artifact, the option ignored, an undocumented refusal, a tiny step budget (undocumented
+#   3. six compilers that are wrong only under `--engine=vm` each turn it red, on tagged lines only: another
+#      pattern's artifact, the option ignored, `-fprefilter` ignored, an undocumented refusal, a tiny step budget (undocumented
 #      give-ups), an artifact that does not compile;
 #   4. the Makefile's test-corpus recipe asks for it.
-# Sabotage: S6060-S6066 (arm `vmrerun`). Run by `make test-rxtsource`.
+# Sabotage: S6060-S6067 (arm `vmrerun`). Run by `make test-rxtsource`.
 set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
@@ -30,13 +31,13 @@ run() { PCREC="$2" PROCS="$3" RXTVM="$4" bash "$ROOT_DIR/tests/size/run_size_log
 cases() { sed -n 's/^cases passed: //p' "$1"; }
 
 run "$W/one" "$PCREC" 1 1; rc1=$?
-read -r b r g p <<< "$(sed -n 's/^vm re-run: blocks=\([0-9]*\) refused=\([0-9]*\) on-vm=[0-9]* give-ups=\([0-9]*\) cases passed=\([0-9]*\)$/\1 \2 \3 \4/p' "$W/one")"
+read -r b r h g p <<< "$(sed -n 's/^vm re-run: blocks=\([0-9]*\) refused=\([0-9]*\) on-vm=[0-9]* hybrid=\([0-9]*\) give-ups=\([0-9]*\) cases passed=\([0-9]*\)$/\1 \2 \3 \4 \5/p' "$W/one")"
 if [ "$rc1" -eq 0 ] && grep -q '^run_size_log.sh: VM re-run population: ' "$W/one"; then
     ok "the re-run is green and its population is the size log's: $(sed -n 's/^run_size_log.sh: VM re-run population: //p' "$W/one")"
 else
     bad "the re-run on the unplanted compiler (exit $rc1)" "$W/one"
 fi
-for w in "blocks ${b:-0}" "refused ${r:-0}" "give-ups ${g:-0}" "cases-passed ${p:-0}"; do
+for w in "blocks ${b:-0}" "refused ${r:-0}" "hybrid ${h:-0}" "give-ups ${g:-0}" "cases-passed ${p:-0}"; do
     [ "${w#* }" -gt 0 ] && ok "the files reach it: $w" || bad "the files reach nothing: $w"
 done
 
@@ -44,7 +45,7 @@ done
 printf 'pattern x(abc)defg\nm "xabcdefg" 0 8\ng 1 1 4\n\npattern (z)[,a]+(?<=a),\nfeatures lookaround\nm "za," 0 3\n' > "$W/split.rxt"
 "$PCREC" -p rx -o "$W/s.c" --pattern 'x(abc)defg' && words="$(grep -hE '^#define RX_(ENGINE|VM_SEARCH) ' "$W/s.c" | sed 's/.* //' | tr -d '\n')"
 PCREC="$PCREC" RXTVM=1 bash "$ROOT_DIR/tests/harness/run.sh" "$W/split.rxt" > "$W/split" 2>&1
-if [ "${words:-}" = '"vm""dfa"' ] && grep -q '^vm re-run: blocks=2 refused=0 on-vm=0 give-ups=0 cases passed=3$' "$W/split"; then
+if [ "${words:-}" = '"vm""dfa"' ] && grep -q '^vm re-run: blocks=2 refused=0 on-vm=0 hybrid=2 give-ups=0 cases passed=6$' "$W/split"; then
     ok "a VM artifact whose search the DFA runs is re-run"
 else
     bad "a VM artifact whose search the DFA runs (${words:-no artifact}) is not re-run" "$W/split"
@@ -71,8 +72,8 @@ wrong() {
     chmod +x "$d/pcrec"
     run "$W/$name.log" "$d/pcrec" 4 1
     local rc=$? tagged plain
-    tagged="$(grep -c '^[^ ]*\.rxt:[0-9]*: \[--engine=vm re-run\] ' "$W/$name.log")"
-    plain="$(grep '^[^ ]*\.rxt:[0-9]*: ' "$W/$name.log" | grep -vc '\[--engine=vm re-run\] ')"
+    tagged="$(grep -c '^[^ ]*\.rxt:[0-9]*: \[--engine=vm[a-z -]* re-run\] ' "$W/$name.log")"
+    plain="$(grep '^[^ ]*\.rxt:[0-9]*: ' "$W/$name.log" | grep -vc '\[--engine=vm[a-z -]* re-run\] ')"
     if [ "$rc" -ne 0 ] && [ "$tagged" -gt 0 ] && [ "$plain" -eq 0 ]; then
         ok "a compiler wrong only under --engine=vm is seen ($name): $tagged tagged failures"
     else
@@ -81,6 +82,7 @@ wrong() {
 }
 wrong other-pattern 'a=("$@"); a[$(($# - 1))]="qqq"; exec "$REAL_PCREC" "${a[@]}"'
 wrong option-ignored 'a=(); for x in "$@"; do [ "$x" = --engine=vm ] || a+=("$x"); done; exec "$REAL_PCREC" "${a[@]}"'
+wrong prefilter-ignored 'a=(); for x in "$@"; do [ "$x" = -fprefilter ] || a+=("$x"); done; exec "$REAL_PCREC" "${a[@]}"'
 wrong refuses 'echo "pcrec: error: not today" >&2; exit 1'
 wrong gives-up 'exec "$REAL_PCREC" --backtrack-frames=1 "$@"'
 wrong does-not-compile '"$REAL_PCREC" "$@" || exit; while [ "$1" != -o ]; do shift; done; echo "not C" >> "$2"; exit 0'

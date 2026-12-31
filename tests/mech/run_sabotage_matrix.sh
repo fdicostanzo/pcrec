@@ -461,7 +461,7 @@
 #     tests/harness/vm_rerun_check.sh from the SABOTAGED tree: the harness's
 #     second run of a DFA block on the VM (RXTVM=1) happens and can fail. Its
 #     own arm because `harness` reads answers, and a re-run that is skipped
-#     moves none. Rows: S6060-S6066. Verdict: its `checks passed:`/`failed:`.
+#     moves none. Rows: S6060-S6067. Verdict: its `checks passed:`/`failed:`.
 #   dfastamps — added 2026-10-10 ([OPT-REVEND] L2, lane revbuild); runs
 #     tests/codegen/run_dfa_stamps.sh: every DFA-scan stamp held to the
 #     emitted text it names (the scan, the prefilter, since L2.1 the start

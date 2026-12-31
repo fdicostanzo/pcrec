@@ -7,5 +7,5 @@ SAB_DESC='the re-run'"'"'s artifact may be of any engine: a compiler that ignore
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S6061.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if [ "$eng" != "vm vm" ]; then'
-SAB_AFTER='    if false && [ "$eng" != "vm vm" ]; then   # SABOTAGE S6061'
+SAB_BEFORE='    if [ "$eng" != "$want" ]; then'
+SAB_AFTER='    if false && [ "$eng" != "$want" ]; then   # SABOTAGE S6061'

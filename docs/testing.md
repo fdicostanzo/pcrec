@@ -216,11 +216,13 @@ once in `scripts/tmpdir.sh`.
 A block runs on the engine the compiler picks, so a default that moves patterns to the DFA takes the VM's
 tests away without a red. With `RXTVM=1`, `tests/harness/run.sh` reads two words of each block's own artifact
 (`<PREFIX>_ENGINE`, `<PREFIX>_VM_SEARCH`) and, unless both say `vm`, compiles the block again with
-`--engine=vm`, for the same cases and expectations. No list
+`--engine=vm`, for the same cases and expectations. A block whose own artifact is a hybrid runs a third time,
+with `--engine=vm -fprefilter`: `--engine=vm` alone leaves the prefilter out, and with it the hybrid's own code
+(row S140 is seen by that run only). No list
 of patterns is kept: the next default that moves is covered the day it lands.
 
 - Its failures count in `cases failed` and say `[--engine=vm re-run]`; its passes are counted apart, in
-  `vm re-run: blocks=N refused=N on-vm=N give-ups=N cases passed=N`, so `cases passed` keeps its meaning.
+  `vm re-run: blocks=N refused=N on-vm=N hybrid=N give-ups=N cases passed=N`, so `cases passed` keeps its meaning.
 - A refusal or a give-up passes only if `tests/axes/run_axes.sh` documents it for `--engine=vm` (read by
   `tests/axes/engine_vm_named.sh`; one table, two readers).
 - The population is checked by `tests/size/run_size_log.sh`: the size log's blocks = re-run + refused + on
