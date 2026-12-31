@@ -1673,7 +1673,21 @@ residvarbref	(a)\1\${v}	--features vars,backrefs	next_pos:0,span_match:2,valid_u
 residutfdfa	a(b|c)+d	--no-captures -e utf8 -futf-check	next_pos:0,valid_upto:3
 residutfvm	(x)(a|bc)+d	--engine=vm -e utf8 -futf-check	next_pos:0,valid_upto:4
 residutfvar	^\${v}$	--features vars -e utf8	next_pos:0,span_match:1,var_valid:1,valid_upto:1
+residlmwalk	[a-z]+[A-Z]	--no-captures	next_pos:0,valid_upto:0
 EOF
+# [MEMFN] R-70 / review r444 CODE-2: `residlmwalk` is a LANDMARK-WALK fixture (RX_DFA_SCAN "landmark-walk", the
+# DELEG_LMHIT site), whose byte loop the kit writes ROTATED (`if (C) do lo++; while (C);`, pffind.c): the DD-12 (7)
+# class's sibling site, the hot loop S6073's plant advances through `<prefix>_next_pos` instead of `++` (S68 plants the
+# plain arm). Its own population guard: the fixture's artifacts hold the rotated walk EXACTLY once each, so a fixture
+# that stopped reaching the site goes red here rather than certifying an empty loop ([MECH-REACH]).
+for f in "$WORKDIR/residlmwalk.c" "$WORKDIR/residlmwalk_sc.c"; do
+    nrot="$(grep -cE '^ *if \(landmark_position < subject_length && !rx_landmark_bytes\[subject\[landmark_position\]\]\) do ' "$f" 2>/dev/null)"
+    if [ "${nrot:-0}" -ne 1 ]; then
+        bad "[M5-SEAM/DD-12(7)] $(basename "$f"): the landmark-walk fixture holds the rotated walk $nrot time(s), expected exactly 1 -- the fixture no longer reaches the DELEG_LMHIT site, so its next_pos:0 certifies nothing"
+    else
+        ok "[M5-SEAM/DD-12(7)] $(basename "$f"): the landmark-walk fixture holds the rotated walk once (the S6073 site)"
+    fi
+done
 # THE SCOPED NON-VACUITY GUARD, EXACT AND NOT A FLOOR (R32 C2(b), and the
 # final re-check's wording item 1). The GLOBAL guard below cannot serve here:
 # `next_pos` is unconditional, so it stays satisfied even if every
