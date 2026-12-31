@@ -56,3 +56,22 @@ records	-	-	split	-	-	^(\d)(\d)$	12|123
 records	-	-	split	-	MFPICKSITE stated DFA_SCAN;MFPICK landmark .* DFA_SCAN	(a)(?<!xa)b	ab|xab
 rank	-	--part-inline-rank=R3	split	-	-	x(ab)c{2,5}y	xabccy|xabcy
 comments	-	-fcomments	split	-	-	(a)(b)	ab
+# D257, TEMPORARY: a pattern with groups to fill keeps the forward scan where no place of its match admits at most two byte
+# values. A row on each side of the edge; the text check asks which side of libpcre2 (place_model.py). `kept-scan` rows go with the row of cover_conj[].
+narrow-place	-	-	split	DFA_SCAN=cover	-	([ab])[cde]	ac|xbe|ab
+narrow-place	i	-	split	DFA_SCAN=cover	-	(a)[c-e]	Ac|xaE|ab
+narrow-place	-	-	split	DFA_SCAN=cover	-	([^a-z ])\n	A\n|x1\n|a\n
+narrow-place	u	-	split	DFA_SCAN=cover	-	([é-ï])	é|xï|z
+narrow-place	-	-	split	DFA_SCAN=landmark-walk	-	(\p{Lowercase}+)\p{Uppercase}	abC|xyzD|AB
+kept-scan	-	-	split	DFA_SCAN=unanchored	-	([abc])[cde]	ac|xbe|az
+kept-scan	i	-	split	DFA_SCAN=unanchored	-	([ab])[cd]	Ac|xbD|ab
+kept-scan	u	-	split	DFA_SCAN=unanchored	-	([0-9])\w	1a|x2b|é3é
+kept-scan	-	-	split	DFA_SCAN=unanchored	-	\d*(?<=a)(\w)	ab|a1|xab1
+kept-scan	-	-	split	DFA_SCAN=unanchored	-	(\d{2})\g<1>	1234|x12345|12
+kept-scan	-	-	split	DFA_SCAN=unanchored	-	(?+1)(\d{2})	1234|x12345|12
+kept-scan	-	-	split	DFA_SCAN=unanchored	-	(\d{2})(?-1)	1234|x12345|12
+kept-scan	-	-	split	DFA_SCAN=unanchored	-	(?P<d>\d{2})(?P>d)	1234|x12345|12
+kept-scan	-	-	split	DFA_SCAN=unanchored	-	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ]	abhntABHNT|xeckpvECKPV|abhnt
+kept-scan	-	--memfn=no-window-search	split	DFA_SCAN=unanchored	-	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ]	abhntABHNT
+kept-scan	-	--window-search-width=2	split	DFA_SCAN=unanchored	-	([abc])[cde][efg]	ace|xbdg|abc
+kept-scan	u	-	split	DFA_SCAN=unanchored	-	([\x{100}-\x{7ff}])	ā|xߪ|z

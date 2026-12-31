@@ -66,6 +66,9 @@ typedef struct PcrecCover {
     uint16_t        k, exact_len;
     const uint8_t (*sets)[32];
     mf_class      cls;
+    /* TEMPORARY (D257; `cc_narrow`): the pattern has groups to fill and every
+     * place of its match admits more than two byte values */
+    bool          wide_groups;
     /* what the decision read (its memo key, known.c): the machines, and
      * whether the DFA finishes the search */
     bool          key_ok, key_fin;

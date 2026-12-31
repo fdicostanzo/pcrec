@@ -11,6 +11,9 @@ THE TEXT, over every distinct corpus pattern (byte and utf8) and split_cases.tsv
              take one), so a search cannot give up; `_next` and `_next_n` reach one through `__retry` alone
   floor      where the reverse pass has its floor, `search_from` is the floor from that line on: only the pass's bound reads it
   stamps     every VM stamp is D's, but the few that describe the VM's search; the scan's stamps are the group-free twin's
+  kept scan  TEMPORARY (D257): where the twin takes the window search and no place of the match admits at most two byte values,
+             the split keeps the forward scan, the twin's own with that search and the landmark walk denied; anywhere else it is
+             the twin's search. Which patterns those are is asked of libpcre2 (place_model.py), not of pcrec
 THE MOVERS (the design's 4.7): the corpus patterns whose default text is not the denied one are those that should move, by a
 MODEL that is not pcrec's: docs/design/dfa_engine/dfa_captures/fixcap_fact.py reads the pattern with its own parser and says
 whether every group is at a fixed place. It is asked where D's own stamps leave only that open: a VM artifact because of a
@@ -36,13 +39,17 @@ import argparse, collections, os, re, shlex, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import place_model  # noqa: E402  (how many byte values a place admits, by libpcre2)
 import fixed_check as F  # noqa: E402  (the corpus walk, the subjects, the libpcre2 side, the comparison)
 from fixed_check import ok, bad  # noqa: E402
 DENY = '-fno-vm-free-search'
 # what the compile of 2026-12-29 gives, less a margin: a fall means the population was lost
-FLOOR = {'split': 540, 'utf8': 70, 'vm': 2000, 'floor': 60, 'moves': 540, 'matched': 0.9, 'cases': 45}
+FLOOR = {'split': 540, 'utf8': 70, 'vm': 2000, 'floor': 60, 'moves': 540, 'matched': 0.9, 'cases': 58, 'kept': 17}
 # the stamps that describe the VM's search, and what a split writes there
 SEARCH_VM = {'VM_SEARCH', 'VM_RESEED', 'VM_PRUNE_CEILING'}
+# D257: the most byte values a place may admit for the window search to look for them
+NARROW = 2
+SCAN_ALONE = ['--memfn=no-window-search', '-fno-landmark-walk']
 # patterns whose landmark lies in a group, so the walk back from it that their group-free twin has is not built
 MOST_INSIDE = 4
 FAIL_LINES = 5
@@ -149,6 +156,7 @@ class T(F.Tools):
     def __init__(self, pcrec, harness, work, trace):
         super().__init__(pcrec, work)
         self.harness, self.trace = harness, trace
+        self.places = True   # False without libpcre2: which patterns keep the forward scan is then not asked
 
     def art(self, exe, opts, pat, args=(), err=None):
         """The Art of one compile, or the message of its refusal."""
@@ -177,7 +185,15 @@ def text_of(t, opts, pat, args=()):
     d, b = t.art(exe, opts, pat, [DENY, *args]), t.art(exe, opts, pat, args)
     x, z = (r.text if isinstance(r, Art) else r for r in (d, b))
     twin = t.art(exe, opts, pat, ['--no-captures', *args]) if isinstance(d, Art) and (d.st.get('ENGINE') == '"vm"' or x != z) else None
-    return *form_of(d, b, twin, x, z), move_of(d, twin, x != z), d
+    res, kept = form_of(d, b, twin, x, z), False
+    if res[1] is not None and isinstance(twin, Art) and twin.st.get('DFA_SCAN') == '"cover"':
+        # before the twin is held to the split: the kept scan has another twin (D257)
+        n = place_model.places(opts, pat) if t.places else None
+        kept = min(n) > NARROW if n else not t.places and b.st.get('DFA_SCAN') != '"cover"'
+        if kept: res = form_of(d, b, t.art(exe, opts, pat, ['--no-captures', *SCAN_ALONE, *args]), x, z)
+        if t.places and not n: res[0].append('kept scan: place_model.py finds no match of it')
+    if res[1] is not None: b.kept = kept
+    return *res, move_of(d, twin, x != z), d
 
 
 # did the default text move against the denied one; is only "are the groups at fixed places" open (else nothing may move); groups;
@@ -329,6 +345,7 @@ def main():
     a = ap.parse_args()
     t = T(os.path.abspath(a.pcrec), os.path.abspath(a.harness), os.path.abspath(a.work), a.check_build and os.path.abspath(a.check_build))
     only = a.only.split(',')
+    t.places = only != ['text'] and place_model.NAME is not None
     with ThreadPoolExecutor(a.j) as pool:
         def bounded(f):
             def g(x):
@@ -368,15 +385,16 @@ def main():
                 for r, w in v[:FAIL_LINES]: bad('text: %s %r: %s' % (r[0], r[1], w))
                 if len(v) > FAIL_LINES: bad('text: %s: %d more' % (k, len(v) - FAIL_LINES))
             nu, nf = sum('u' in r[0] for r, _ in sp), sum(b.floor for _, b in sp)
+            nk = sum(b.kept for _, b in sp)
             ni = [r[1] for r, b in sp if b.inside]
             if len(ni) > MOST_INSIDE: bad('text: %d split patterns have another scan than their group-free twin: %r' % (len(ni), ni))
-            got = {'split': len(sp), 'utf8': nu, 'vm': n['vm'], 'floor': nf}
+            got = {'split': len(sp), 'utf8': nu, 'vm': n['vm'], 'floor': nf, 'kept': nk}
             low = {k: v for k, v in got.items() if v < FLOOR[k]}
             if low: bad('text: the population fell: %r, floors %r' % (low, {k: FLOOR[k] for k in low}))
             elif not by:
-                ok('text: %d corpus patterns: %d split (%d utf8, %d with a floor in the reverse pass), %d on the VM and not split, '
+                ok('text: %d corpus patterns: %d split (%d utf8, %d with a floor in the reverse pass, %d with the forward scan kept), %d on the VM and not split, '
                    '%d DFA artifacts, %d proved to match nothing, %d refused alike' %
-                   (len(rows), len(sp), nu, nf, n['vm'], n['dfa'], n['empty'], n['refused']))
+                   (len(rows), len(sp), nu, nf, nk, n['vm'], n['dfa'], n['empty'], n['refused']))
             if 'movers' in only: movers(F.ROOT, rows, [x[3] for x in res], a.unasked)
             if 'answers' in only:
                 ar = [(o, p, b, F.near(subs.get((o, p), []), o, p)) for (o, p), b in sp]

@@ -300,7 +300,12 @@ static bool lc_run(LmSt *st)
            pcrec_fact_req_whole_run_stated(st->cx)->whole_len < 2;
 }
 
-/* 11 `machine` (POST): ML built inside the DFA caps; an overflow is a
+/* 11 `narrow-place` TEMPORARY (D257): a pattern the window search leaves to
+ * the forward scan is not taken here instead. The fact, its reason and what
+ * deletes it are `cc_narrow`'s (src/gen/known.c). */
+static bool lc_narrow(LmSt *st) { return !pcrec_wide_groups(st->cx); }
+
+/* 12 `machine` (POST): ML built inside the DFA caps; an overflow is a
  * decline, never a refusal. */
 static bool lc_machine(LmSt *st) { return st->cx->job->lm_built; }
 
@@ -333,6 +338,7 @@ static const LmConj lmwalk_conj[] = {
     { "next-landmark", "NEXT without the walk does not start from a landmark", CC_PRE, lc_next,    lm_next_read, 1 },
     { "rarity",        "the landmark margin against NEXT's start set is positive", CC_PRE, lc_rarity, lm_next_read, 1 },
     { "run-test",      "no needed run whose test the walk would weaken to a byte, on a pattern with a start anchor", CC_PRE, lc_run, NULL, 0 },
+    { "narrow-place",  "no groups to fill, or a place of the match admits at most two byte values (temporary)", CC_PRE, lc_narrow, NULL, 0 },
     { "machine",       "the reverse machine of the cut fits the DFA caps",  CC_POST, lc_machine,   NULL, 0 },
 };
 enum { LM_NCONJ = (int)(sizeof lmwalk_conj / sizeof lmwalk_conj[0]) };

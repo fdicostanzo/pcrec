@@ -111,8 +111,8 @@ Not every such pattern gets this: one that can match the empty text, such as
 generated code says which you have (`"dfa"` or `"vm"`).
 `-fno-vm-free-search` sends the searches back through the VM. Try it on a
 short pattern of single-character classes with a group, such as
-`([+-])\d`, when matches are rare in long texts: there the VM's way can be
-faster. `dfa` and `vm` are explicit
+`\b(\w\w)\b`, or `([+-])\d` in a text full of matches: there the VM's way
+can be faster. `dfa` and `vm` are explicit
 requests: if the pattern can't be honored that way, pcrec **refuses**
 rather than silently doing something else — you always know which
 engine you got. `--engine=dfa` reports capture groups too; a few patterns
