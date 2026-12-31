@@ -1479,3 +1479,9 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 
 - Seen: rev 3.1 FROZEN at 8243307c3. r429 is the code round's number.
 - Night 12-31/01-01 from 01:00: R-67 if not done; (a) gcc -O2; (a) clang -O2; the fixed-place switch; (a) gcc -O3; (a) clang -O3. NEED: a queue job for each leg, each with its verdict line and a manifest naming the commit, one reader over the four. After 08:00 no leg starts without main's word.
+
+## R-67 TIMED: c=FAILS, CLOSED without a row (main, 2026-12-31)
+
+- Night timing 2026-12-31 00:18 on main's box: natural 0.875 and no match 0.859 hold, 7.9 % of natural cells over 1.10 fails (limit 2 %). By the frozen rule: no row, today's loop stays. Evidence: docs/dev/lanes/r67time_result/.
+- lane/memfn-r67 stays unmerged and is kept (the owner's word, 2026-12-29). R-68 (a) comes OFF it; R-64's yardstick on gcc is today's loop again.
+- `r67-cover-c15` falls: the fixed-place switch is re-timed with R-68 (a) alone, by its own frozen rule.

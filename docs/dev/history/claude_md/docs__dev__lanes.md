@@ -4994,3 +4994,4 @@ never edited afterwards.
 - `k285b_report.md`, `k285b_evidence/` — K285's leak closed at the class level (`RowState`, restored whole by the late ladder); patterns past the size limits get their prefilter back or a true stamp; S6014-S6016, growth `late_pf` (2026-12-30, lanes k285b and k285c, opus).
 - `k283_report.md` — K283: the finish listing built into the machine the attach builds again; it now leaves the compile alone; S5989 (2026-12-30, lane k283, sonnet).
 - `reachlint_report.md` — a sabotage row whose reach probe cannot fail (its miss line holds the expect) is refused: `tests/mech/lib/reach_shape.py`, [REACHSHAPE]; S5667, S5890, S5891, S5950 mended (lane reachlint).
+- `r67time_result/` — R-67, the gcc one-loop byte walk: timed 2026-12-31, FAILS (7.9 % of natural cells over 1.10): verdict, cells, breakdown by compares (main).
