@@ -1,0 +1,24 @@
+#kind	pattern	options	answers	scan	table	bytes of C	answer checked by
+filter list, \b outside	\b(?:[a-z_]\w*&~(?:if|else|for|while|return))\b		'if (x)' -> 4,5; 'return' -> none; 'while whilst' -> 6,12	unanchored	premultiplied	30615	libpcre2
+three filters, ^ and $ outside	^(?:\S{8,64}&.*\d.*&.*[A-Z].*&.*[a-z].*)$		'Secr3tpass' -> 0,10; 'secretpass' -> none; 'S3c' -> none	attempt	none	184704	libpcre2
+(?m) anchors outside	(?m:^)(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)(?m:$)		'ERROR retry 1\nERROR disk\n' -> 14,24; 'ok\n' -> none	attempt	none	28697	libpcre2
+delimited, not containing	/\*(?:(?s:.*)&~(?s:.*\*/.*))\*/		'x /* a */ y /* b */' -> 2,9; '/* a' -> none	unanchored	premultiplied	29135	libpcre2
+quoted text, required word	"(?:[^"\n]*&.*token.*)"		'"a" "my token 1"' -> 4,16; '"tok"' -> none	unanchored	premultiplied	28824	libpcre2
+fixed-place group, counted	\b(?:(\d{4})-(\d\d)-(\d\d)&~0000.*&~.{5}00.*)\b		'0000-01-01 2026-12-31' -> 11,21 11,15 16,18 19,21; '2026-00-10' -> none	unanchored	premultiplied	24040	libpcre2
+group before, `&` after	(GET|PUT) (?:/\S*&~\S*\.(?:png|css))(?= )		'GET /a.png HTTP PUT /b/c HTTP' -> 16,24 16,19; 'GET /x.css ' -> none	unanchored	mixed	30057	libpcre2
+byte range, IPv4 part	(?<!\d)(?:\d{1,3}&~0\d+&~(?:2[6-9]\d|25[6-9]|[3-9]\d\d))(?!\d)		'256 255' -> 4,7; '01 999 0' -> 7,8	unanchored	mixed	22895	libpcre2
+counted repeat of an `&`	(?:(?:[0-9a-f]{2}&~00):){5}[0-9a-f]{2}		'00:11:22:33:44:55:66' -> 3,20; 'aa:00:22:33:44:55' -> none	unanchored	premultiplied	20469	libpcre2
+unbounded repeat of an `&`	(?:(?:\w+&~(?:password|secret))=\w+;?)+		'a=1;password=2;b=3' -> 0,4; 'user=me;id=7' -> 0,12	unanchored	premultiplied	25451	libpcre2
+caseless, -i	\b(?:[a-z]+&~(?:select|from|where)&.*o.*)\b	-i	'SELECT foo FROM bar' -> 7,10; 'WHERE Col' -> 6,9	unanchored	premultiplied	25397	libpcre2
+caseless part inside a filter	(?:[A-Za-z-]+&(?i:x-).*): \w+		'X-Id: 7' -> 0,7; 'Host: a' -> none	unanchored	premultiplied	25338	libpcre2
+alternation of chains	(?:\d+&~0.+)|(?:0x[0-9a-f]+&.{3,10})		'007 0x1f' -> 0,1; '0x 12' -> 0,1	unanchored	premultiplied	22853	libpcre2
+literal alternation as the left side	(?:cat|category|cats|dog)&~cat		'cat category' -> 4,12; 'cats' -> 0,4; 'cat' -> none	unanchored	premultiplied	22320	libpcre2
+lazy left side, length filter	<(?:.+?&.{3,})>		'<a> <bcd>' -> 0,9; '<ab>' -> none	unanchored	premultiplied	22918	libpcre2
+least and greatest length	(?<![\w.])(?:[\w.]+@[\w.]+&.{6,20})(?![\w.])		'a@b.c me@site.org' -> 6,17; 'x@y.z' -> none	unanchored	mixed	38138	libpcre2
+needed byte far from the start	(?:[a-z0-9]+:[a-z0-9:]+&.*z.*)#		'ab:cd# ab:cz#' -> 7,13; 'ab:cd#' -> none	unanchored	premultiplied	19827	libpcre2
+text after the `&`	(?:[a-z]+&~.*ing)\.		'running. ran.' -> 5,8; 'sing.' -> 2,5	unanchored	premultiplied	20725	libpcre2
+can match empty	x(?:\d*&(?:\d\d)*)y		'x1y x12y' -> 4,8; 'xy' -> 0,2	unanchored	premultiplied	17571	libpcre2
+\G beside an `&`	\G(?:\d+&~13),?		'12,13' -> 0,3; 'a1' -> none	attempt	none	12200	libpcre2
+UTF-8 letters	(?<![а-я])(?:[а-я]+&~(?:и|или))(?![а-я])	-e utf8	'или да' -> 7,11; 'и нет' -> 3,9	unanchored	mixed	34240	libpcre2
+UTF-8, caseless, a length in characters	(?:[a-zé]{2,6}&.*é.*)	-e utf8 -i	'ab CAFÉS' -> 3,9; 'cafe' -> none	unanchored	premultiplied	54599	libpcre2
+no text at all	(?:\d{4}&.{5})		'12345' -> none; '' -> none	empty	none	8579	libpcre2
