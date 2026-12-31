@@ -2328,6 +2328,8 @@ static void refusal_table(void)
     CASE("term-kind-out-of-enum",   s.pred.term[0].kind = (mf_term_kind)5);
     CASE("need-out-of-enum",        s.pred.term[0].need = (mf_need)5);
     CASE("site-kind-out-of-enum",   s.site_kind = 9);   /* MF_SITE_ABI 13, PR-3 (lane fdb2) */
+    CASE("hit-stream-not-0-or-1",   s.hit_stream = 2);  /* MF_SITE_ABI 32, R-70 (lane r70) */
+    CASE("hit-stream-off-stmt",     s.hit_stream = 1);  /* EXPR/RETURN: the fact is a FIND/STMT/ASSIGN site's */
     CASE("body-out-of-enum",        s.body = 9);        /* MF_SITE_ABI 14, R-23 (lane r23) */
     CASE("body-unstated",           (g2_body_fill = 0, s.body = MF_BODY_UNSTATED));
     CASE("body-param-reserved",     s.body = MF_BODY_PARAM);
