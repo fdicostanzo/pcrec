@@ -502,6 +502,35 @@ def pct(x):
     return '-' if x is None else '%.2f%%' % (100 * x)
 
 
+def fake_cells(d, ln, timed, hot=''):
+    """THE FAKE LEG's timing (r68a_job.sh --selftest-leg only; no driver, no timing): one cell line per (row, arm, text, round,
+    placement) of TIMED.tsv, in r68a_ptime.py's form, into d/times-LN.out. W/H: none 0.5, natural 0.9, made 0.95, N 1.0, the
+    fixed point fp_g on none 0.2; HOT `row:text:ratio` sets one row's W/H on one text."""
+    import random
+    P = {r['key']: r['value'] for r in read_tsv(d + '/params.tsv')}
+    rounds = int(P['rounds']); lays = [int(x) for x in P['placements'].split(',')]
+    rows = {r['id']: r for r in read_tsv(d + '/rows.tsv')}
+    hr, ht, hv = (hot.split(':') + ['', '', ''])[:3] if hot else ('', '', '')
+    rnd = random.Random(ln)
+    with open('%s/times-%s.out' % (d, ln), 'w') as g:
+        for l in open(timed):
+            i, arms, tx = l.rstrip('\n').split('\t')
+            for x in tx.split():
+                t = tname(x)
+                q = {'none': 0.5}.get(t, 0.9 if t in NAT else 0.95)
+                if rows.get(i, {}).get('kind') == 'N':
+                    q = 1.0
+                if i == 'fp_g' and t == 'none':
+                    q = 0.2
+                if i == hr and t == ht:
+                    q = float(hv)
+                for a in arms.split():
+                    for z in lays:
+                        for k in range(rounds):
+                            v = 10.0 * (q if a == 'W' else 1.0) * (1 + rnd.gauss(0, 0.0005))
+                            g.write('r68:%s\t%s\t%d\t%d\t%s\t1000\t3\taa\t1\t0\t%.4f\t1\t1\t0\t%.4f\n' % (i, a, k, z, x, v, v))
+
+
 def leg_main(line=False):
     d, ln = sys.argv[2], sys.argv[3]
     R = Run(d); lg = Leg(R, ln)
@@ -710,6 +739,8 @@ if __name__ == '__main__':
         leg_main()
     elif a and a[0] == 'legverdict':
         leg_main(True)
+    elif a and a[0] == 'fakecells':
+        fake_cells(*a[1:])
     elif a and a[0] == 'judgedsha':
         print(judged_sha(a[1]))
     elif a and a[0] == 'answers':

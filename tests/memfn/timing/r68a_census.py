@@ -279,11 +279,13 @@ def union_of(boxfiles, pop, need_legs=ALL_LEGS):
             rs.setdefault(x['reason'], []).append(x['source'])
         out.append((r['id'], dl[0]['pattern_sha256'], '; '.join('%s (%s)' % (w, ','.join(v)) for w, v in sorted(rs.items())),
                     ','.join(sorted({x['source'] for x in dl}))))
-    # the tenth (R-9 2): per M stratum, its rows that DIFFER ON SOME LEG (kept by some leg's census: H and W machine code
-    # differ there); the union may take no more than a tenth of them. N rows never differ (H == W), so N has no tenth.
+    # the tenth (R-9 2, R-11): per M stratum, its rows that DIFFER ON SOME LEG: kept by some leg's census (H and W machine
+    # code differ there) OR taken by a source (the bench list, R-67's list: R-11, such a drop counts among the rows that differ,
+    # so it cannot shrink its own base); the union may take no more than a tenth of them. N rows never differ (H == W): no tenth.
     for s_ in STRATA_M:
         diff = [r['id'] for r in pop if r['group'] == 'M' and r['stratum'] == s_ and any(
-            x['census'] == 'kept' for x in per.get(r['id'], []) if x['source'] not in SOURCES)]
+            (x['census'] == 'kept' and x['source'] not in SOURCES) or (x['census'] != 'kept' and x['source'] in SOURCES)
+            for x in per.get(r['id'], []))]
         took = [i for i in diff if i in dropped]
         info.append('stratum %s: %d rows differ on some leg, the union takes %d (a tenth: %.1f)' % (s_, len(diff), len(took), len(diff) / 10))
         if len(took) > len(diff) / 10:
@@ -338,27 +340,43 @@ def read_list(path, pop, L):
     return hd, out
 
 
+def agree(pop, X, lst, lg):
+    """R-9: this leg's census X {id: (verdict, why)} against the committed list lst {id: (reason, legs)} -> (dry {id: reason},
+    apart [ids dropped only by OTHER legs and kept here: timed apart, never judged], bad [disagreements: STOP exit 4]).
+    A row the list drops by a source (bench, R-67's list) is dropped everywhere and is never a disagreement."""
+    dry, apart, bad = {}, [], []
+    for r in pop:
+        i = r['id']; mine = X[i][0] != 'kept'; w, lg_ = lst.get(i, ('-', set()))
+        if mine != (lg in lg_) and not (lg_ & set(SOURCES)):
+            bad.append('%s (census %s: %s; list %s)' % (i, X[i][0], X[i][1], ('drops it on ' + ','.join(sorted(lg_))) if lg_ else 'keeps it'))
+        if i in lst:
+            dry[i] = w
+            if not mine and not (lg_ & set(SOURCES)):
+                apart.append(i)   # dropped only by other legs: timed here apart, not judged (R-9 1)
+    return dry, apart, bad
+
+
 def leg():
     from multiprocessing import Pool
     import multiprocessing
     multiprocessing.set_start_method('fork', force=True)
     E = os.environ; OUT = E['OUT']; lg, cc, olev = sys.argv[2:5]
     pop = read_pop(E['POP'])
-    with Pool(int(E.get('J', '4'))) as p:
-        X = {i: (s, w) for i, s, w in p.map(judge_row, [(r, cc, olev, lg) for r in pop], chunksize=2)}
+    if E.get('R68A_FAKE_CENSUS'):   # the fake leg (r68a_job.sh --selftest-leg): the census verdicts from a file, no compiler
+        X = {}
+        for l in open(E['R68A_FAKE_CENSUS']):
+            f = l.rstrip('\n').split('\t')
+            if len(f) == 3 and f[0] != 'id':
+                X[f[0]] = (f[1], f[2])
+    else:
+        with Pool(int(E.get('J', '4'))) as p:
+            X = {i: (s, w) for i, s, w in p.map(judge_row, [(r, cc, olev, lg) for r in pop], chunksize=2)}
     fails = [(i, w) for i, (s, w) in X.items() if s == 'FAILURE']
     dry, apart, bad, lst = {}, [], [], {}
     if E.get('DROPLIST'):   # R-9: the judged set is the committed list's; this leg's census must agree with it
         sys.path.insert(0, E['TOOLS']); import u2time_lib as L
         _, lst = read_list(E['DROPLIST'], pop, L)
-        for r in pop:
-            i = r['id']; mine = X[i][0] != 'kept'; w, lg_ = lst.get(i, ('-', set()))
-            if mine != (lg in lg_) and not (lg_ & set(SOURCES)):
-                bad.append('%s (census %s: %s; list %s)' % (i, X[i][0], X[i][1], ('drops it on ' + ','.join(sorted(lg_))) if lg_ else 'keeps it'))
-            if i in lst:
-                dry[i] = w
-                if not mine and not (lg_ & set(SOURCES)):
-                    apart.append(i)   # dropped only by other legs: timed here apart, not judged (R-9 1)
+        dry, apart, bad = agree(pop, X, lst, lg)
         dropped = set(lst)
     else:
         dropped = {i for i, (s, w) in X.items() if s != 'kept'}
@@ -503,6 +521,16 @@ def selftest():
     open(d + '/x6.tsv', 'w').write(open(d + '/x.tsv').read().replace('U=abc123', 'U=def456', 1))
     _, _, st6, _ = union_of([d + '/x6.tsv', d + '/m.tsv'], pop)
     chk('box files made at different U commits -> STOP', any('different U commits' in x for x in st6))
+    # R-11: a row a source takes counts among its stratum's rows that differ, even when every leg's census drops it too
+    rt = [r['id'] for r in pop if r['stratum'] == 'R/tab']
+    allx = {(rt[0], lg): 'H and W machine code equal in the leg' for lg in X86}; allm = {(rt[0], lg): 'H and W machine code equal in the leg' for lg in MAC}
+    boxfile(d + '/x7.tsv', 'x86', X86, allx); boxfile(d + '/m7.tsv', 'mac', MAC, allm)
+    t = open(d + '/x7.tsv').read().replace('\t'.join([pop[5]['id'], 'M', pop[5]['stratum'], pop[5]['rank'], 'h' + pop[5]['id'], 'bench']),
+                                           '\t'.join([rt[0], 'M', 'R/tab', [r['rank'] for r in pop if r['id'] == rt[0]][0], 'h' + rt[0], 'bench']))
+    open(d + '/x7.tsv', 'w').write(t)
+    _, _, st7, info7 = union_of([d + '/x7.tsv', d + '/m7.tsv'], pop)
+    chk('R-11: a row the bench list takes (and every leg drops) counts in its stratum\'s base: R/tab 16 rows differ, 1 taken',
+        not st7 and 'stratum R/tab: 16 rows differ on some leg, the union takes 1 (a tenth: 1.6)' in info7)
     print('r68a_census selftest', 'PASS' if ok else 'FAIL')
     sys.exit(0 if ok else 1)
 

@@ -16,3 +16,4 @@ U2' (the walk macro by default, docs/design/memfn/walk_vector.md rev 4.1 §0.4):
 - r68a_ptime.py — its timer (r67time_ptime.py's, 35 rounds at each of 4 placements, loopmend's driver).
 - r68a_ana.py — the rule carried out: result.tsv, slower.tsv, the marks A-F, VOID, INCOMPLETE, RED, vetoes and the verdict lines; `--selftest`.
 - r68a_texts.sha256 — the pinned sha256 of the job's five natural texts.
+- r68a_drops.tsv — R-68 (a)'s ONE committed drop list (R-9, R-11): the union of every leg's census drops, the bench drops and R-67's list (id, pattern sha256, reason, legs); the header names its U and pcrec-bench commits; made by `r68a_job.sh --drops-union`, read by every leg.

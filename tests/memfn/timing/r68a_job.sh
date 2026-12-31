@@ -74,7 +74,7 @@ E=docs/dev/lanes/r68rev3_evidence
 MODE= LEG= DRY= DIRS= NB=${R68A_NOT_BEFORE:-}
 while [ $# -gt 0 ]; do case $1 in
   --leg) LEG=${2:?--leg NAME}; shift 2 ;; --not-before) NB=${2:?--not-before YYYY-MM-DDTHH:MM}; shift 2 ;;
-  --selftest-notbefore|--selftest-drops) MODE=$1; shift ;;
+  --selftest-notbefore|--selftest-drops|--selftest-leg) MODE=$1; shift ;;
   --drops-x86|--drops-mac) MODE=$1; BDOUT=${2:?$1 OUT.tsv}; shift 2 ;;
   --drops-union) MODE=$1; UX=${2:?--drops-union X86.tsv MAC.tsv OUT.tsv}; UM=${3:?}; BDOUT=${4:?}; shift 4 ;; --dry-run) DRY=1; shift ;; --read) MODE=read; shift; for a in "$@"; do [ "$a" = --dry-run ] && DRY=1 || DIRS="$DIRS $a"; done; break ;;
   --ready|--smoke) MODE=$1; shift ;; *) echo "usage: $0 --leg NAME --not-before ISO [--dry-run] | --dry-run --not-before ISO | --read DIR... | --drops-x86 OUT.tsv | --drops-mac OUT.tsv | --drops-union X86 MAC OUT | --ready | --smoke | --selftest-notbefore | --selftest-drops" >&2; exit 2 ;; esac; done
@@ -163,6 +163,21 @@ list_file() { # sets DROPLIST (the committed list at U_SHA, its U commit equal t
   if [ "${1:-}" = dry ] || [ -n "$SMK" ]; then
     echo "drop list: $LDF is NOT in the tree at U_SHA: a leg run refuses until it is committed (R-9: --drops-x86 on Linux, --drops-mac on the Mac, --drops-union); this ${SMK:+smoke}${SMK:-dry run} judges by its own census"; return 0; fi
   echo "refused: $LDF is not in the tree at U_SHA ($U_SHA): R-9, the judged set is ONE committed drop list; make it (--drops-x86, --drops-mac, --drops-union) and commit it"; return 2; }
+census_step() { # LEG CC OLEV: the leg's census (with DROPLIST: against the committed list); sets crc and NAP; returns 0 to
+  # go on (crc 0, or 3: the N FAILURE verdict is written after the manifest), 10 when it wrote the STOP verdict (exit 4: the
+  # census disagrees with the list), 1 when the census broke. The leg and --selftest-leg both call it.
+  python3 -I -B "$HERE/r68a_census.py" leg $1 $2 $3 > "$OUT/census-$1.log" 2>&1; crc=$?
+  tail -1 "$OUT/census-$1.log" > "$OUT/census-$1.line"; cat "$OUT/census-$1.line"
+  if [ $crc = 4 ]; then { cat "$OUT/census-$1.line"; echo "$P a leg $1 STOP its census disagrees with the committed drop list: make the list again (R-9; no timing)"; } > "$OUT/verdict.txt"; tail -n 1 "$OUT/verdict.txt"; return 10; fi
+  [ $crc = 0 ] || [ $crc = 3 ] || { tail -5 "$OUT/census-$1.log"; return 1; }
+  NAP=$(awk 'NR>1' "$OUT/apart-$1.tsv" | wc -l | tr -d ' '); return 0; }
+timed_rows() { # LEG: the timed rows = the judged + the rows timed apart (R-9 1) + the fixed point and corpus rows -> timed-LEG.tsv
+  awk -F'\t' 'FNR>1{print $1}' "$OUT/judged-$1.tsv" "$OUT/apart-$1.tsv" > "$OUT/timed-$1.ids"
+  awk -F'\t' 'NR>1 && ($2=="FP"||$2=="CR"){print $1}' "$OUT/rows.tsv" >> "$OUT/timed-$1.ids"
+  timed_list $1 "$OUT/timed-$1.ids"; }
+write_legs() { # LEG TIMESFILE: legs.tsv, the reader's index of the leg dir (the apart file named)
+  printf 'leg\trole\tcompiler\tunit\ttimes\tjudged\tcensus\tapart\n%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' $1 \
+    "$(case $1 in x86-*-O2) echo decide ;; *) echo veto ;; esac)" ${1#*-} "$([ "$BOX" = x86 ] && echo cy || echo ns)" $2 judged-$1.tsv census-$1.line apart-$1.tsv > "$OUT/legs.tsv"; }
 timed_list() { # LEG IDS-FILE: OUT/timed-LEG.tsv (id, arms, texts)
   awk -F'\t' -v ids="$2" -v rows="$OUT/rows.tsv" 'BEGIN{while((getline l<ids)>0)want[l]=1; while((getline l<rows)>0){split(l,f,"\t"); kind[f[1]]=f[2]}}
     ($1 in want){print $1 "\t" (kind[$1]=="CR" ? "H W" : "H W H2") "\t" $2}' "$OUT/texts.tsv" > "$OUT/timed-$1.tsv"; }
@@ -198,7 +213,8 @@ dry_checks() {
     TMPDIR=$dd "$TIMEOUT_BIN" 600 python3 -I -B "$dd/tests/memfn/timing/$f" --selftest > "$dd/$f.selftest" 2>&1 || { tail -5 "$dd/$f.selftest" >&2; return 1; }; done
   bash "${BASH_SOURCE[0]}" --selftest-notbefore > "$dd/notbefore.selftest" 2>&1 || { cat "$dd/notbefore.selftest" >&2; return 1; }
   R68A_REPO=$M bash "${BASH_SOURCE[0]}" --selftest-drops > "$dd/drops.selftest" 2>&1 || { cat "$dd/drops.selftest" >&2; return 1; }
-  echo "checks: commits, tools, rule FROZEN + sha256, population file + rows sha256, moved.tsv, the skip-floor row at U_SHA; $(tail -1 "$dd/r68a_census.py.selftest"); $(tail -1 "$dd/r68a_ana.py.selftest"); $(tail -1 "$dd/notbefore.selftest"); $(tail -1 "$dd/drops.selftest")"
+  R68A_REPO=$M bash "${BASH_SOURCE[0]}" --selftest-leg > "$dd/leg.selftest" 2>&1 || { cat "$dd/leg.selftest" >&2; return 1; }
+  echo "checks: commits, tools, rule FROZEN + sha256, population file + rows sha256, moved.tsv, the skip-floor row at U_SHA; $(tail -1 "$dd/r68a_census.py.selftest"); $(tail -1 "$dd/r68a_ana.py.selftest"); $(tail -1 "$dd/notbefore.selftest"); $(tail -1 "$dd/drops.selftest"); $(tail -1 "$dd/leg.selftest")"
   bash -n "${BASH_SOURCE[0]}"; }
 dry_prepare() { # the cached dry dir: one build of U and of its trace, the sample's bundle (the first row of each stratum)
   DRYD=${R68A_DRYD:-${PCREC_TMPDIR}/scratch/r68a/dry-$BOX-${U_SHA:0:9}}; OUT=$DRYD; export TMPDIR=$OUT/tmp; mkdir -p "$TMPDIR"
@@ -295,6 +311,50 @@ case "$MODE" in
     [ -e "$BDOUT" ] && { echo "refused: $BDOUT exists: give a new OUT.tsv"; exit 1; }
     inputs || exit 1
     POP="$OUT/in/r68a_pop.tsv" python3 -I -B "$HERE/r68a_census.py" union "$UX" "$UM" "$BDOUT"; exit $? ;;
+  --selftest-leg)   # the FAKE leg: the leg's census_step, timed_rows, write_legs and the ana's legverdict/verdict, driven by a
+    # synthetic census, a synthetic drop list and synthetic cells (r68a_ana.py fakecells); no pcrec build, no compiler, no timing
+    HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); ok=1; P=VERDICT; SMK=
+    mkdir -p "${PCREC_TMPDIR}/scratch" && sl=$(mktemp -d "${PCREC_TMPDIR}/scratch/r68a-sleg.XXXXXX") || exit 1
+    OUT=$sl/in; inputs > /dev/null || exit 1; export POP=$sl/in/in/r68a_pop.tsv TOOLS=$sl/in/tools
+    lg=x86-gcc-O2; pop=$POP
+    tst() { if [ "$1" = 0 ]; then echo "selftest ok  $2"; else echo "selftest BAD $2${3:+: $3}"; ok=0; fi; }
+    sha() { python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import u2time_lib as L, hashlib; print(hashlib.sha256(L.unesc(sys.argv[2])).hexdigest())' "$TOOLS" "$1"; }
+    mkleg() { # NAME [LISTROW]: a fake leg dir (rows, texts, params, census verdicts all kept) and its list (LISTROW: one row)
+      export OUT=$sl/$1; mkdir -p "$OUT"
+      awk -F'\t' '/^#/{next} !h{h=1; for(i=1;i<=NF;i++)c[$i]=i; print "id\tkind\tstratum\trank\tsites\tpattern_esc\tw_walk"; next}
+        {print $(c["id"]) "\t" $(c["group"]) "\t" $(c["stratum"]) "\t" $(c["rank"]) "\t0\t" $(c["pattern_esc"]) "\t" $(c["w_walk"])}' "$pop" > "$OUT/rows.tsv"
+      printf 'fp_g\tFP\t-\t0\t0\tfp\t-\nfp_n\tFP\t-\t0\t1\tfp\t-\ncr_1\tCR\t-\t0\t2\t..\t-\n' >> "$OUT/rows.tsv"
+      awk -F'\t' 'NR>1{print $1 "\tt/prose t/log t/source t/records t/short ../" $1 "/none ../" $1 "/late ../" $1 "/dense ../" $1 "/freq.set ../" $1 "/near"}' "$OUT/rows.tsv" > "$OUT/texts.tsv"
+      printf 'key\tvalue\nrounds\t3\nplacements\t0\n' > "$OUT/params.tsv"
+      awk -F'\t' '/^#/{next} !h{h=1; print "id\tcensus\treason"; next}{print $1 "\tkept\t-"}' "$pop" > "$OUT/fake_census.tsv"
+      { echo "# r68a drops (R-9): made by r68a_job.sh --drops-union U=0 pcrec-bench=none legs=x: fake"; printf 'id\tpattern_sha256\treason\tlegs\n'; [ -n "${2:-}" ] && printf '%s\n' "$2"; } > "$OUT/list.tsv"; }
+    pe() { awk -F'\t' -v i=$1 '/^#/{next} !h{h=1; for(k=1;k<=NF;k++)c[$k]=k; next} $1==i{print $(c["pattern_esc"])}' "$pop"; }
+    A=$(awk -F'\t' '/^#/{next} ++n==2{print $1}' "$pop"); B=$(awk -F'\t' '/^#/{next} ++n==3{print $1}' "$pop")   # two M rows of rank 1 and 2
+    run() { R68A_FAKE_CENSUS=$OUT/fake_census.tsv DROPLIST=$OUT/list.tsv census_step $lg - - > "$OUT/step.out"; echo $?; }
+    # 1. the census agrees: proceeds
+    mkleg agree; r=$(run); tst $([ "$r" = 0 ] && [ ! -e "$OUT/verdict.txt" ] && grep -q "leg=$lg M=48 N=24 .*apart=0 failures=0 floors-ok" "$OUT/census-$lg.line"; echo $?) "the census agrees with the list: the leg proceeds (census_step 0; M 48, N 24, apart 0)" "$(cat "$OUT/step.out")"
+    # 2. kept by the leg, listed as dropped for this leg: STOP 4
+    mkleg keptlisted "$(printf '%s\t%s\tH and W machine code equal in the leg (%s)\t%s' $A $(sha "$(pe $A)") $lg $lg)"; r=$(run)
+    tst $([ "$r" = 10 ] && grep -q "^VERDICT a leg $lg STOP its census disagrees with the committed drop list" "$OUT/verdict.txt" && grep -q "$A (census kept: -; list drops it on $lg)" "$OUT/census-$lg.line"; echo $?) "a row the leg keeps but the list drops for this leg: STOP (census exit 4, the STOP verdict, no timing)" "$(cat "$OUT/step.out")"
+    # 3. dropped by the leg, missing from the list: STOP 4
+    mkleg droppedunlisted; sed -i.b "s/^$A	kept	-$/$A	drop	H and W machine code equal in the leg/" "$OUT/fake_census.tsv"; r=$(run)
+    tst $([ "$r" = 10 ] && grep -q "$A (census drop: H and W machine code equal in the leg; list keeps it)" "$OUT/census-$lg.line"; echo $?) "a row the leg drops but the list does not: STOP (census exit 4)" "$(cat "$OUT/step.out")"
+    # 4. dropped only by OTHER legs: timed apart, never judged; a FINDING at 1.06, none at 1.04; the FACT unchanged
+    for h in base 1.06 1.04; do
+      mkleg apart$h "$(printf '%s\t%s\tH and W machine code equal in the leg (x86-clang-O2)\tx86-clang-O2' $B $(sha "$(pe $B)"))"; r=$(run)
+      [ "$r" = 0 ] || { tst 1 "the apart leg ($h) proceeds" "$(cat "$OUT/step.out")"; continue; }
+      timed_rows $lg; write_legs $lg times-$lg.out
+      python3 -I -B "$HERE/r68a_ana.py" fakecells "$OUT" $lg "$OUT/timed-$lg.tsv" $([ $h != base ] && echo "$B:prose:$h") || ok=0
+      python3 -I -B "$HERE/r68a_ana.py" legverdict "$OUT" $lg > "$OUT/legverdict.txt"; python3 -I -B "$HERE/r68a_ana.py" verdict "$OUT" > "$OUT/verdict.out"
+    done
+    D=$sl/apartbase; H6=$sl/apart1.06; H4=$sl/apart1.04
+    tst $(! grep -q "^$B	" "$D/judged-$lg.tsv" && grep -q "^$B	.*	x86-clang-O2$" "$D/apart-$lg.tsv" && grep -q "^$B	" "$D/timed-$lg.tsv" && ! grep -q '^id	' "$D/timed-$lg.tsv"; echo $?) "a row dropped only by another leg: not in the judged set, in apart-$lg.tsv, in the timed rows (and no header row timed)"
+    tst $(grep -q "(timed apart, not judged: dropped by x86-clang-O2) $B: " "$D/report.txt"; echo $?) "the report prints it apart"
+    f6=$(grep -c "^VERDICT a FINDING $lg row $B W/H on prose 1.06[0-9]* over 1.05 (timed apart: dropped by x86-clang-O2" "$H6/verdict.out"); f6l=$(grep -c "^VERDICT a FINDING $lg row $B W/H on prose" "$H6/legverdict.txt")
+    tst $([ "$f6" = 1 ] && [ "$f6l" = 1 ]; echo $?) "at W/H 1.06 a FINDING names the leg, the row and the text (in the reader's verdict and the leg's)" "$(grep FINDING "$H6/verdict.out")"
+    tst $([ -s "$H4/verdict.out" ] && [ -s "$H4/legverdict.txt" ] && [ -s "$D/verdict.out" ] && ! grep -q FINDING "$H4/verdict.out" "$H4/legverdict.txt" "$D/verdict.out"; echo $?) "at 1.04 (and with no plant) no FINDING"
+    tst $([ "$(tail -1 "$H6/verdict.out")" = "$(tail -1 "$D/verdict.out")" ] && [ "$(tail -1 "$H4/verdict.out")" = "$(tail -1 "$D/verdict.out")" ] && [ "$(grep -v '^#\|FINDING' "$H6/legverdict.txt" | tail -1)" = "$(grep -v '^#' "$D/legverdict.txt" | tail -1)" ] && grep -q "^VERDICT a leg $lg PASS$" "$D/legverdict.txt"; echo $?) "the FACT and the leg's verdict are the same with and without the FINDING ($(tail -1 "$D/verdict.out" | cut -c1-40)..; leg PASS)"
+    [ $ok = 1 ] && { echo "r68a_job selftest-leg PASS"; exit 0; }; echo "r68a_job selftest-leg FAIL"; exit 1 ;;
   --selftest-drops)   # R-9: a leg run without the committed list refuses, and with a list made at other emitted bytes
     me=${BASH_SOURCE[0]}; ok=1; mkdir -p "${PCREC_TMPDIR}/scratch" && sd=$(mktemp -d "${PCREC_TMPDIR}/scratch/r68a-sdrops.XXXXXX") || exit 1
     mkdir -p "$sd/U/tests/memfn/timing"; git -C "$M" rev-parse "$U_SHA" > "$sd/U/.r68a_sha"; l1=$(echo $BOXLEGS | cut -d' ' -f1)
@@ -331,12 +391,8 @@ step texts+bundle; texts_bundle || exit 1
 printf 'key\tvalue\nrounds\t%s\nplacements\t%s\n' $ROUNDS $LAYS > "$OUT/params.tsv"
 cc=$(leg_cc $LEG); ol=$(leg_o $LEG); unit=$([ "$BOX" = x86 ] && echo cy || echo ns); role=$(case $LEG in x86-*-O2) echo decide ;; *) echo veto ;; esac)
 step census
-python3 -I -B "$HERE/r68a_census.py" leg $LEG $cc $ol > "$OUT/census-$LEG.log" 2>&1; crc=$?
-tail -1 "$OUT/census-$LEG.log" > "$OUT/census-$LEG.line"; cat "$OUT/census-$LEG.line"
 P=VERDICT; [ -n "$SMK" ] && P="SMOKE VERDICT"
-if [ $crc = 4 ]; then { cat "$OUT/census-$LEG.line"; echo "$P a leg $LEG STOP its census disagrees with the committed drop list: make the list again (R-9; no timing)"; } > "$OUT/verdict.txt"; tail -n 1 "$OUT/verdict.txt"; exit 0; fi
-[ $crc = 0 ] || [ $crc = 3 ] || { tail -5 "$OUT/census-$LEG.log"; exit 1; }
-NAP=$(awk 'NR>1' "$OUT/apart-$LEG.tsv" | wc -l | tr -d ' ')
+census_step $LEG $cc $ol; r=$?; [ $r = 10 ] && exit 0; [ $r = 0 ] || exit 1
 step manifest   # R-8's form + R-4/R-5's DEVIATION record and overlap check + R-8's GAP-FILLS and judged sha256: before any data
 JS=$(python3 -I -B "$HERE/r68a_ana.py" judgedsha "$OUT/judged-$LEG.tsv") || exit 1
 { echo "U_SHA $(git -C "$M" rev-parse "$U_SHA")"; cat "$OUT/texts_manifest.txt"
@@ -350,9 +406,7 @@ grep '^  ' "$OUT/texts_manifest.txt" | grep -v 'overlap: none' | sed 's/^/NOTE o
 echo "R68A TIMES leg=$LEG not-before=${NB:-smoke} U=$(git -C "$M" rev-parse "$U_SHA") judged=$JS texts=$(grep -c '^[0-9a-f]\{64\}  ' "$OUT/manifest.txt") manifest-sha256=$(shasum -a 256 < "$OUT/manifest.txt" | cut -d' ' -f1)" | tee "$OUT/manifest.line"
 if [ $crc = 3 ]; then r=$(grep -m1 '^FAILURE' "$OUT/census-$LEG.log" | cut -d' ' -f2)
   { cat "$OUT/manifest.line"; grep '^FAILURE' "$OUT/census-$LEG.log"; echo "$P a leg $LEG VOID census $r (an N row whose texts differ: to main)"; } > "$OUT/verdict.txt"; tail -n 1 "$OUT/verdict.txt"; exit 0; fi
-awk -F'\t' 'NR>1{print $1}' "$OUT/judged-$LEG.tsv" "$OUT/apart-$LEG.tsv" > "$OUT/timed-$LEG.ids"   # + the rows timed apart (R-9 1)
-awk -F'\t' 'NR>1 && ($2=="FP"||$2=="CR"){print $1}' "$OUT/rows.tsv" >> "$OUT/timed-$LEG.ids"
-timed_list $LEG "$OUT/timed-$LEG.ids"
+timed_rows $LEG
 step placements; build_so $LEG $cc $ol || exit 1; python3 -I -B "$HERE/r68a_prep.py" sizes $LEG || exit 1
 export R68A_PLACEMENTS=$(nlays)
 step answers
@@ -364,7 +418,7 @@ for run in 1 2; do
   step "timing run $run"
   python3 -I -B "$HERE/r68a_ptime.py" x "$OUT/so/$LEG" "$OUT/bundle" "$OUT/timed-$LEG.tsv" "$OUT/drv-$LEG" "$CPU" $ROUNDS --check || exit 1
   python3 -I -B "$HERE/r68a_ptime.py" "$OUT/$tf" "$OUT/so/$LEG" "$OUT/bundle" "$OUT/timed-$LEG.tsv" "$OUT/drv-$LEG" "$CPU" $ROUNDS > "$OUT/ptime-$run.log" 2>&1; tail -1 "$OUT/ptime-$run.log"
-  printf 'leg\trole\tcompiler\tunit\ttimes\tjudged\tcensus\tapart\n%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' $LEG $role ${LEG#*-} $unit $tf judged-$LEG.tsv census-$LEG.line apart-$LEG.tsv > "$OUT/legs.tsv"
+  write_legs $LEG $tf
   s=$(python3 -I -B "$HERE/r68a_ana.py" leg "$OUT" $LEG $SMK); echo "$s" | tee -a "$OUT/legstatus.txt"
   case "$s" in *" VOID "*|*" UNREAD null"*|*"without their"*|*multiplexing*|*"not parsed"*) [ $run = 1 ] && [ -z "$SMK" ] && { echo "leg $LEG runs ONCE more, whole (the rule's VOID re-run); the first file is not pooled"; continue; } ;; esac
   break
