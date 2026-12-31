@@ -36,3 +36,11 @@ For each fault the form with no loss of its own, or else the one whose losses ar
 needs the kit's text is named as such and is not picked over one of pcrec's own unless that one loses.
 STOP on a fault: no mover, or the best form's summed losses are over its summed gains (cycles a byte over the judged cells), or a design of record forbids it.
 Any answer that differs from libpcre2's under a form and not today: that form is out.
+
+## Amendment 1 (2026-12-31, after the first run was read)
+The first run (job loopstep-timing, 07:51 to 08:01, both compilers) is VOID for verdicts; its figures were seen. Its twin `tb`, the same code as `ta`, read 0.123 cycles
+a byte (3 cycles a call) slower than `ta` on `shfox` and `shmix` at the median, in every code placement: a bias, not noise, and every form carried it too.
+Cause, by a control (job loopstep-order: 8 programs, the same objects): the driver (lane capnight's `drv.c`) calls all arms through ONE indirect call, which is
+cheaper for the arm it called first. With the twin named first the sign turns; with a direct call for each arm the offset is gone (0.000 to 0.020).
+Changed: the driver gives every arm its own copy of each timed loop with a direct call (`run.py relink .. y`), and `fox`, reported only, is left out for box time.
+NOT changed: units, forms, objects, placements, the other texts, the noise, the bars for a loss and a gain, what picks a form. The second run decides alone.
