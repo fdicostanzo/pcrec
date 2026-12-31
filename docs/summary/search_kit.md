@@ -1,5 +1,5 @@
 # Search sites and the memfn kit
-verified: 647369ea5761b5ae7d8f4eedd9f9565dbd8554cc 2026-12-31
+verified: 496796e8c2cdada75e5803e5b27294fed56351ce 2026-12-31
 
 **Delegation** (D146): pcrec describes a search SITE to the kit: operation, operands,
 proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns C text, owns
@@ -33,5 +33,5 @@ stay skip, still pcrec-emitted, delegated first), pcrec umbrella [CLASS-RUN-SKIP
 [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN] (scheduled); pcrec's half not started; R-55 ([FLIP-LOSSES] unit 3: landmark context on PRE entries; landctx_design.md rev 3.1; LC-0/LC-1a/LC-1b and main's unit 4 LANDED; public deny `--memfn=no-pres-ctx`, D212 add. 3). First user: [FLIP-LOSSES] (E). Rest of [SPAN-ISEL] unscheduled.
 
 **Search choice: BUILD GO** for KEEP, PAIR, SPAN, TABLE in that order (D221, an exception to the opt hold; docs/design/memfn/look_locate.md; RM landed). One at a time: recount, tests, code round, timing; an unaccepted kind of loss goes back to him. KEEP = a needed byte's early test stays (kit R-58), LANDED 2026-12-23 (b3a7800cf, one named loss accepted by D221 add. 1); PAIR = priced in cycles, text tested first (R-60, D221 add. 3, docs/spec/tuning.md §2.60, §2.61; LANDED 2026-12-25; losses accepted: add. 2 to 6; denies in §2.60, §2.61); SPAN = search a lookbehind's rarer byte; TABLE = the `-e utf8` rate table, one rate for continuation bytes (D215 add. 2). Accepted losses: D220, D186 add. 4, D221 (JSON, worst x47). K199 stays open. R-61 (K223) landed 12-27.
-**Byte walk** (R-62): a stop table at six compares or more (tuning.md §2.65); the loop is a named macro (D240). Next: two limits (R-68, D251, D252); gcc's loop again (R-69; R-67 failed); vector rows (R-64 U3).
+**Byte walk** (R-62): a stop table at six compares or more (tuning.md §2.65); the loop is a named macro (D240). R-67, R-68 (a) failed. Next: landmark loop (R-70, D257); gcc's loop (R-69); vector rows (R-64 U3).
 **Language tables** (D215, D223; [UTF8-LANG-TABLES], after TABLE): counts kept, text not stored; korean, russian, greek, tamil, thai, czech, persian go in; spanish, german, burmese do not for now.
