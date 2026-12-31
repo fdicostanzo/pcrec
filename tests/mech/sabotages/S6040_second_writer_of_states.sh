@@ -7,4 +7,4 @@ SAB_DOC_FIGURE="docs/dev/lanes/onewab_report.md. Exact re-run: bash tests/mech/r
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE=$'/* Writes reading `v`: the value of each edge, then the return. */\n'
-SAB_AFTER=$'/* SABOTAGE S6040 */\nstatic __attribute__((unused)) void write_own(const Fin *w, int q)\n{\n    pcrec_sb_printf(w->b, "q%d:\\n", q);\n}\n\n/* Writes reading `v`: the value of each edge, then the return. */\n'
+SAB_AFTER=$'/* SABOTAGE S6040 */\nstatic __attribute__((unused)) void write_state(const Fin *w, int q)\n{\n    pcrec_sb_printf(w->b, "q%d:\\n", q);\n}\n\n/* Writes reading `v`: the value of each edge, then the return. */\n'
