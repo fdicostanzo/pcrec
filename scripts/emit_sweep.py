@@ -1358,7 +1358,8 @@ def with_known_features(patterns, bins, timeout):
     `bins` does not know the module (a reference older than it): said, never
     left to read as a refusal of one side."""
     lists = {features_of(p[2]) for p in patterns if isinstance(p[2], OwnFeatures)}
-    have = [by_name_modules(b, timeout) for b in bins]  # raises on a failure
+    # no such row, no question: a binary is asked only for what a row needs (K187b's stub has no --list-syntax)
+    have = [by_name_modules(b, timeout) for b in bins] if lists else []  # raises on a failure
     named = set().union(*have)
     unknown = {f for f in lists if any(set(f.split(",")) & named - h for h in have)}
     n = sum(features_of(p[2]) in unknown for p in patterns)
