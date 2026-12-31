@@ -5005,3 +5005,5 @@ never edited afterwards.
 - `laneclose_report.md` — D256: a lane's own cleanup inside `scripts/lanecheck` (`scratchprune --lane`, `keep:` lines) (lane laneclose).
 - `capu4d7_report.md`, `capu4d7_evidence/` — D257: fixed-place groups on by default with one temporary row, `narrow-place`: 17 texts keep the forward scan on the DFA, checked against libpcre2 by `tests/captures/place_model.py`; S6020 to S6024 (2026-12-31, lane capu4d7, opus).
 - `capu4d8_report.md` — the FIX-NOW findings of review r443 on the D257 row: wording, four small gaps in its checks; no emitted byte moves.
+- `finc2_report.md` — the FIX-NOW items of review r442 on the finisher table (2026-12-31, lane finc2): a reject row for the order of the first two rows, a wider one-writer check, words; 0 movers.
+- `finc3_report.md`, `finc3_evidence/`, `finc3_brief.md` (review r442) — main with fixed-place groups by default merged into the finisher table's branch (2026-12-31, lane finc3, opus): 0 movers against main at every setting run, 23 sabotage rows detected.
