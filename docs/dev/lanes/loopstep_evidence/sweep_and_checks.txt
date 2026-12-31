@@ -1,0 +1,25 @@
+== T3
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=745 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=534 both_ok(reach)=40 both_refuse=494 movers=5 asymmetric=0
+run_landmark_walk pass 87 fail 0
+run_start_landing pass 8 fail 0
+run_dfa_stamps pass 45 fail 0
+run_search_pinned pass 17 fail 0
+run_prechecks pass 429 fail 1
+FAIL: [1.3b] DFA pf_close check: cat|dog|cow|calf|camel -- the stop's text must be present by default and absent under the lever
+== J3
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=135 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+run_landmark_walk pass 87 fail 0
+run_start_landing pass 8 fail 0
+run_dfa_stamps pass 45 fail 0
+run_search_pinned pass 17 fail 0
+run_prechecks pass 430 fail 0

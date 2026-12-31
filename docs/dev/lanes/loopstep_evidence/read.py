@@ -14,7 +14,7 @@ if src == 'premise':
     for (i, g), d in sorted(D.items()): b = os.path.getsize(f'{out}/{cc}/{i}/{g}.txt'); print(i, U[i]['pattern_esc'], g, M[i, g], '  '.join('%s %.2f (%.0f a call)' % (a, med(v.values()), med(v.values()) * b) for a, v in d.items()))
     sys.exit()
 for pop, name in (('J', 'FAULT J'), ('T', 'FAULT T, the blind draw'), ('p', "FAULT T and J, grouprest's 17, the old scan on the DFA"), ('q', 'the two named patterns')):
-    ids = sorted(i for i in U if i[0] == pop and (i, 'prose') in D); arms = [a for a in ('j1', 'j2', 'j3', 't1', 't2', 't3', 't4') if any(a in D[i, 'prose'] for i in ids)]; print('\n#### %s (%s): %d programs' % (name, cc, len(ids))); L = []
+    ids = sorted(i for i in U if i[0] == pop and (i, 'prose') in D); arms = [a for a in ('j1', 'j2', 'j3', 'j4', 't1', 't2', 't3', 't4') if any(a in D[i, 'prose'] for i in ids)]; print('\n#### %s (%s): %d programs' % (name, cc, len(ids))); L = []
     for sh in sorted({U[i].get('shape') or '-' for i in ids}):
         I = [i for i in ids if (U[i].get('shape') or '-') == sh]; print('\n== %s: %d programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best' % (sh, len(I)))
         for a in arms:

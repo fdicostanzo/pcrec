@@ -1,4 +1,4 @@
-"""loopstep: units, programs, checks, timing.   python3 -B run.py COMMAND ..   (env J: processes for the build commands)
+"""loopstep: units, programs, checks, timing.   python3 -B run.py COMMAND ..   (env J: processes for the build commands; J4=1: only the byte-loop landmark walks, arms j2 j3 j4)
   pick CENSUSDIR                  -> units.tsv here: one row a distinct search function that a mend moves (groups off or default), its texts' words
   answers TREE OUT                every unit, one program with every form, every text from every start and every loop, against libpcre2
   build TREE OUT gcc|clang        the timed units (`timed` in units.tsv, and the 17), 16 code layouts each
@@ -116,6 +116,7 @@ def program(d, u, cc, tree, nat, layouts, every):
     t = gen('ta'); fs = []
     if forms.FL.search(t): fs += ['T1', 'T2', 'T3', 'T4']
     if 'size_t lmwalk_reach' in t: fs += ['J1', 'J2', 'J3'] if re.search(r'\) landmark_position\+\+;', t) else ['J3']
+    if os.environ.get('J4'): fs = ['J2', 'J3', 'J4'] if 'J2' in fs else []   # the byte loops only
     gen('tb'); arms = ['ta', 'tb']
     for f in fs:
         s = forms.F[f](gen(f.lower()))
@@ -137,6 +138,7 @@ def program(d, u, cc, tree, nat, layouts, every):
     json.dump(dict(flags=fl, pat=pat.hex(), args=args), open(d + '/args.json', 'w')); return ' '.join(arms[2:]) + ' | ' + ' '.join('%s:%s' % m for m in re.findall(r'(\w+) (\d+);', out))
 def units(timed):
     R = rows(H + '/units.tsv'); R = [u for u in R if u['timed'] == 'y'] if timed else R
+    if os.environ.get('J4'): R = [u for u in R if u['shape'] == 'byte-loop' and u['id'][0] == 'J']
     return R + [dict(r, set='def', enc='byte', icase='0') for r in rows(H + '/../grouprest_evidence/set17.tsv')] + [dict(id=i, set='def', enc='byte', icase='0', shape='named', fill='20', words=w, pattern_esc=q.replace('\\', '\\\\')) for i, w, q in NAMED]
 def build(tree, out, cc, nat=True, layouts=L):
     os.makedirs(f'{out}/{cc}'); drv(out); red = 0; U = units(nat); C = collections.Counter()

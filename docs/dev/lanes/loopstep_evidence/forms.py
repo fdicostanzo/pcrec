@@ -3,7 +3,8 @@
 T1 ask only where the skip moved. T2 the skip loop stops at the last place with enough bytes (the kit's table loop only: its text, so no plant).
 T3 no test in the scan, only the one at the search's head. T4 the same test at the same place, written `position > length - W` (the right side is fixed).
 J1 an empty asm behind the landmark's byte loop. J2 the byte loop as `if (..) do .. while (..)` (the kit's text: no plant).
-J3 the next start is computed when a landmark is found, before the walk back; a failed landmark just goes round."""
+J3 the next start is computed when a landmark is found, before the walk back; a failed landmark just goes round.
+J4 J3 with one live position; the cause of J3's loss, not one of the rule's forms."""
 import os, re, sys
 FL = re.compile(r'^( {8,})if \(subject_length - scan_position < (\d+ULL)\) return 0;\n', re.M)
 OPEN = '(size_t)-1) {\n'
@@ -35,7 +36,15 @@ def J3(t, end=None):
     q = re.search(r'^ {8}(?:while \(landmark_position < |if \(landmark_position >= subject_length\) return 0;)', b, re.M); b = b[:q.start()] + '        size_t landmark_position = landmark_from;\n' + b[q.start():]
     k = b.index('        {\n            size_t match_end_position = landmark_position + 1;\n'); b = b[:k] + '        landmark_from = landmark_position + 1;\n' + b[k:].replace('match_end_position = landmark_position + 1;', 'match_end_position = landmark_from;', 1)
     return t[:a] + b + t[z:]
-F = dict(T1=T1, T2=T2, T3=T3, T4=T4, J1=J1, J2=J2, J3=J3)
+def J4(t):
+    """J3 with ONE live position (written after the second timing was read: it proves the cause of J3's loss, the rule did not choose it): the step is
+    taken when the landmark is found, and the position stays one past the landmark until the next search"""
+    a, z = body(t); b = t[a:z]
+    n = b.count('\n        landmark_position++;\n    }\n'); assert n == 1; b = b.replace('\n        landmark_position++;\n    }\n', '\n    }\n')
+    b = b.replace('(size_t)-1) { landmark_position++;', '(size_t)-1) {').replace('{ landmark_position++; continue; }', 'continue;').replace(' landmark_position++; continue; }', ' continue; }')
+    k = '        {\n            size_t match_end_position = landmark_position + 1;\n'; assert b.count(k) == 1; b = b.replace(k, '        landmark_position++;\n' + k.replace(' + 1', ''))
+    k = 'if (landmark_position < lmwalk_reach)'; assert b.count(k) == 1; b = b.replace(k, k.replace('<', '<=')); return t[:a] + b + t[z:]
+F = dict(J4=J4, T1=T1, T2=T2, T3=T3, T4=T4, J1=J1, J2=J2, J3=J3)
 def verify(tree, plant, cen):
     import collections, csv, subprocess; from concurrent.futures import ThreadPoolExecutor
     R = [r for r in csv.DictReader(open(cen + '/census.tsv', encoding='latin-1'), delimiter='\t', quoting=3)]; un = lambda s: s.encode('latin-1').decode('unicode_escape').encode('latin-1'); C = collections.Counter(); ex = {}
