@@ -500,8 +500,6 @@ done <<< "$anchored"
 #     (compile.c) is the harness lever's one plain re-emission, a term of the
 #     attempt bound's own arithmetic. Neither is measured against a pattern
 #     or a subject.
-#     K288 adds one of the same kind: PROBE_ATTEMPTS (compile.c) is a refusal's
-#     one extra attempt, a term of the attempt bound's own arithmetic.
 #     K151 adds one: VM_RESTORE_MIN_CODE (emit_vm.c) is the shortest length of one emitted
 #     line, a fact of the emitter that `vm_region` checks where it writes the
 #     line. The bound it feeds is the emitted-code limit's own row.
@@ -704,7 +702,6 @@ PCREC_PART_NEED_VALID_UPTO
 PCREC_PART_ROLE_MAX
 PCREC_COMP_MAXPARTS
 COMP_LEVER_ATTEMPTS
-PROBE_ATTEMPTS
 VM_RESTORE_MIN_CODE
 VM_COST_MOST
 LMWALK_K_HIT_UNMEASURED

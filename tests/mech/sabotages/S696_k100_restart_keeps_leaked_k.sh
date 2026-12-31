@@ -17,5 +17,5 @@ SAB_SUITES="sizeterm"
 SAB_DESC="a restarting fallback row resets the size term's phase and record but not defo.unroll_k, so the restarted default attempt runs at the K the ladder wrote and never re-runs the ladder -- K100 undone; the lowsize witness ships UNROLL_K_WHY 'option' with no --unroll"
 SAB_DOC_FIGURE="tests/codegen/run_size_term.sh §10 fails one check (the restarted term did not run its ladder: 'option'). Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S696."
 SAB_COUNT=1
-SAB_BEFORE='            defo.unroll_k = user_unroll_k;'
-SAB_AFTER='            (void)user_unroll_k;   /* SABOTAGE S696: the restart keeps the leaked K */'
+SAB_BEFORE='    o->unroll_k = user_k;'
+SAB_AFTER='    (void)o; (void)user_k;   /* SABOTAGE S696: the restart keeps the leaked K */'
