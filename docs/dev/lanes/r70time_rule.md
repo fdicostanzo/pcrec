@@ -1,6 +1,6 @@
-# r70time: the reading rule for R-70's rotated landmark walk (DRAFT; the kit freezes it, R-0)
+# r70time: the reading rule for R-70's rotated landmark walk (FROZEN 2026-12-31T17:36 by the kit manager)
 
-**DRAFT, NOT FROZEN.** Written 2026-12-31 by lane r70, which built the form and the job. No time of any arm on any
+**FROZEN 2026-12-31T17:36 by the kit manager (review r444 fixes applied, lane r70fix fcf5702cd).** Written 2026-12-31 by lane r70, which built the form and the job. No time of any arm on any
 pattern below has been read by anyone (the Mac wall run, R-5, printed wall seconds only). SEEN before it: loopstep's
 results on the 14 J units (its J2 form is this text) and this lane's static jump counts (`r70_evidence/jumps*.mac.tsv`).
 The models are `r67time_rule.md`, `r68time_rule.md` (lane/memfn-r68) and `loopstep_rule.md` (the noise, the loss bars
