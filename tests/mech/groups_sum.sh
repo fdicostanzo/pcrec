@@ -14,9 +14,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 export PCREC="${PCREC:-$ROOT/build/pcrec}" PCREC_HARNESS="${PCREC_HARNESS:-$ROOT/build/pcrec-harness}"
 W="$(mktemp -d "${TMPDIR:-/tmp}/pcrec-groups.XXXXXX")"
 [ "${KEEP:-0}" = 1 ] || trap 'rm -rf "$W"' EXIT
-results() {   # LOG: the result lines, without scratch paths and measured values
+results() {   # LOG: the result lines, scratch paths and every number masked (some work
+    # counts differ from run to run: the possessify pass's `discharge` steps)
     grep -E '^[[:space:]]*(PASS|FAIL|SKIP|INCONCLUSIVE|ok)\b' "$1" |
-        sed -E 's#/[^ ]*/(pcrec-[A-Za-z]+\.|tmp\.)[A-Za-z0-9]+#TMP#g; s#[0-9]+(\.[0-9]+)? ?(ms|s|KB|MB|kB)\b#T#g'
+        sed -E 's#/[^ ]*/(pcrec-[A-Za-z]+\.|tmp\.)[A-Za-z0-9]+#TMP#g; s#[0-9]+(\.[0-9]+)?#N#g'
 }
 one() {   # NAME SCRIPT VAR
     local name="$1" script="$ROOT/$2" var="$3" g groups n
