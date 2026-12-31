@@ -1,0 +1,8 @@
+tip test-registry rc=0 133s
+tip test-codegen rc=2 868s
+tip test-rxtsource rc=2 160s
+tip test-memfn-rows rc=0 16s
+tip test-memfn-g2 rc=2 1034s
+tip test-memfn-arch rc=2 19s
+tip test-startset rc=0 674s
+tip DONE

@@ -91,7 +91,35 @@ No file under memfn/ moved on main's side. U3's level text is therefore the text
 
 ## Suites that count, at the tip and at BASE
 
-SUITES-PENDING
+I ran them one after another on the Mac (gcc-16, PROCS=6, PCREC_BOXLOCK=0): at the tip in the worktree at c893be4b9's
+src (9c3e79ec6), and at BASE in the pristine af99e4aae export. Per-suite FAIL-line sets, normalised for the tree path,
+were compared by r64u3rb2_evidence/cmp.sh (suites/cmp_*.txt, plus each side's FAIL lines).
+
+| suite | tip | BASE | red only at the tip |
+|---|---|---|---|
+| test-registry | green (133 s) | green | none |
+| test-codegen | red: run_codegen_tests ([SABCOMPILE]), run_size_term (K100), run_case_spelling_identity (empty .text), run_residual_twins | red: the same, plus 3 FAIL lines (the reach_shape selftest, the Sg1/Sb1 runner) | **none** |
+| test-rxtsource | red: C3 verify_rxt (the Mac's python 3.9 oracle) | red: the same, plus C1 leg A/B/C disagreements | **none** |
+| test-memfn-rows | green; rows_check prints q16 OPEN at CANDIDATE (R-2) | green | none |
+| test-memfn-g2 | red: run_g2_win `floor default loops report: 5 < 7` and `head 64` (each twice) | red: the same 4 lines, identical | **none** (the Mac-only floor, kit journal 2026-12-12) |
+| test-memfn-arch | **red, then FIXED:** S5979 class 6 (arch-noun), 1 hit, 0 allowed | green | **S5979, fixed in c893be4b9** |
+| test-startset | green (674 s) | green | none |
+
+- **The one red at the tip only.** It is test-memfn-arch on S5979's `SAB_FAMILY=arm64` line and its comment. R-22
+  added that line (f35e0b09a), after R-21's allowlist rows, and test-memfn-arch was not re-run then.
+  - **Defect class:** a sabotage row edited after its C4 allowlist row was measured.
+  - **Fix:** one exact-count row (file, class 6, 1 hit) in tests/memfn/c4_allowlist.tsv, in the reason form of
+    S5654's class-6 SAB_FAMILY row. No class or count was widened.
+  - **After the fix:** `make CC=gcc-16 test-memfn-arch` and `tests/memfn/run_arch_blind.sh` each read 32 passed,
+    0 failed (r64u3rb2_evidence/arch_after_fix.log).
+  - **Sibling sites:** test-memfn-arch reads every row, and S5979 was its only finding.
+- **BASE's extra reds** come from the export having no `.git`: the reach selftest and the runner rows read the
+  repository, and C1 reads the realpath (`/private/var`). Apart from S5979, every tip red is also red at BASE.
+- **Answers, G2-WV at the tip** (`memfn/tests/run_g2_win.sh --wv`, armv8-a native, gcc-16; g2wv/g2wv.log):
+  - 363 cases compared (d>0 112): 52,827,390 cells and 485,820 entry cells; bitmap writer 363.
+  - **Checks: 1419 passed, 0 failed.** These are the r64u3 and r64u3rb figures exactly.
+  - 277 cases are LISTED, not compared (no walk macro at OFF).
+  - The x86 cells are the cloud's.
 
 ## The intersection method (intersection_in_tests.md §5): does a U3 check need it?
 
@@ -108,4 +136,17 @@ SUITES-PENDING
 
 ## STATE AT HANDOFF
 
-STATE-PENDING
+OWED: none
+
+- **Charter:** R-23, every item done; the last ruling applied is R-23. R-1..R-22 still bind, and nothing in them is
+  reopened.
+- **Commits** on lane/memfn-r64u3, pushed:
+  - 9c3e79ec6: the merge;
+  - f295c19ae: the pin package;
+  - e05de7c9e: the sweep evidence;
+  - c893be4b9: S5979's allowlist row;
+  - then the report.
+- **Not left behind:** no queued jobs and no borrowed trees. BASE was hand-exported under the lane scratch, because
+  borrowtree refuses on Darwin. The Mac lock was released at 18:51.
+- **The kit sends next** (R-23): the cloud test and recidentity at the new tip. U3's walk code did not move in this
+  re-base, so the mechrows of R-22 stand; only S5979's allowlist row is new.

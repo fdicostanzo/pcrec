@@ -1,0 +1,4 @@
+== test-memfn-arch only-at-tip:
+FAIL: NEW architecture vocabulary: tests tests/mech/sabotages/S5979_wv_q16_narrowing_shift.sh class 6 (arch-noun): 1 hit(s), 0 allowed; first new at line 6: 'SAB_FAMILY=arm64   # q16 is the arm64 level: on a host of an'
+make: *** [test-memfn-arch] Error 1
+== test-memfn-arch only-at-base:
