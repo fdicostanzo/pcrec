@@ -679,3 +679,4 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - 2026-12-30 merge lane/reachlint none — tests only: a sabotage row whose reach probe cannot fail is refused; four rows mended, each DETECTED.
 - 2026-12-30 merge lane/k286 minor — K286: a pattern near the size limits keeps its prefilter where a smaller unroll factor fits (40 of 1,320 extreme inputs; 0 corpus movers); K288 in part.
 - 2026-12-31 merge lane/reachprobe none — tests only: a reach probe is run again with two compilers that do nothing; two rows that passed both are mended. Cloud test green at 2e38029db, five rows DETECTED.
+- 2026-12-31 merge lane/laneclose none — scripts and docs only: a lane puts away its own leftovers over 100 MB before it ends (D256). Cloud test green at d4a67ec61.
