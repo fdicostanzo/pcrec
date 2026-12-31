@@ -1,5 +1,5 @@
 # Captures on the DFA: [ENG-TDFA]
-verified: e96125c90ea0b97aad67b6c34177e620cdd842f3 2026-12-31
+verified: 9059081d43e17ec80de30ec1809dbbce717e8af2 2026-12-31
 
 **Works by default.**
 - FIXED-PLACE groups (every group a fixed distance from the match's start or end; `(\d{4})-(\d{2})`, `(a+)b`), the
@@ -21,4 +21,4 @@ consumer U5 (D77); backreferences on the DFA ([BACKREF-FINITE], D208 add. 1; pre
 
 **History.** Rulings D208 adds. 2-10, D241, D242. TDFA architecture accepted (docs/design/dfa_engine/tdfa_arch.md);
 stage 1 design docs/design/dfa_engine/fixcap_design.md. U1-U3 (writer, fact), U4a-U4d landed; T1, T2 landed
-2026-12-29 (docs/design/dfa_engine/tag_design.md). Next: the finisher table (dfa_code.md) holds who fills what.
+2026-12-29 (docs/design/dfa_engine/tag_design.md). The finisher table (dfa_code.md) holds who fills what; on main since 2026-12-31.
