@@ -338,7 +338,7 @@ static const LmConj lmwalk_conj[] = {
     { "next-landmark", "NEXT without the walk does not start from a landmark", CC_PRE, lc_next,    lm_next_read, 1 },
     { "rarity",        "the landmark margin against NEXT's start set is positive", CC_PRE, lc_rarity, lm_next_read, 1 },
     { "run-test",      "no needed run whose test the walk would weaken to a byte, on a pattern with a start anchor", CC_PRE, lc_run, NULL, 0 },
-    { "narrow-place",  "no groups to fill, or a place of the match admits at most two byte values (temporary)", CC_PRE, lc_narrow, NULL, 0 },
+    { "narrow-place",  "no groups to fill, or the window search did not decline at its row narrow-place (temporary)", CC_PRE, lc_narrow, NULL, 0 },
     { "machine",       "the reverse machine of the cut fits the DFA caps",  CC_POST, lc_machine,   NULL, 0 },
 };
 enum { LM_NCONJ = (int)(sizeof lmwalk_conj / sizeof lmwalk_conj[0]) };

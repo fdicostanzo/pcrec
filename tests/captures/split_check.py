@@ -190,7 +190,10 @@ def text_of(t, opts, pat, args=()):
         # before the twin is held to the split: the kept scan has another twin (D257)
         n = place_model.places(opts, pat) if t.places else None
         kept = min(n) > NARROW if n else not t.places and b.st.get('DFA_SCAN') != '"cover"'
-        if kept: res = form_of(d, b, t.art(exe, opts, pat, ['--no-captures', *SCAN_ALONE, *args]), x, z)
+        if kept:
+            alone = t.art(exe, opts, pat, ['--no-captures', *SCAN_ALONE, *args])
+            res = form_of(d, b, alone, x, z)
+            if not isinstance(alone, Art): res[0].append('kept scan: the twin with both searches denied is refused: %.80s' % alone)
         if t.places and not n: res[0].append('kept scan: place_model.py finds no match of it')
     if res[1] is not None: b.kept = kept
     return *res, move_of(d, twin, x != z), d

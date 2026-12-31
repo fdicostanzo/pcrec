@@ -529,9 +529,9 @@ static bool cc_utf8(CoverSt *st)
 }
 
 /* C16 TEMPORARY (D257). In a match with groups to fill, some place admits at
- * most two byte values: the first bytes the window search can look for. Where
- * every place admits more, the search would test each position in turn, and
- * the pattern keeps the forward scan. THE FACT is `PcrecCover.wide_groups`,
+ * most two byte values, so the window search has a byte to look for. Where
+ * every place admits more it has none: it tests positions one by one or skips
+ * by a table, and the pattern keeps the forward scan in both cases. THE FACT is `PcrecCover.wide_groups`,
  * computed here and nowhere else; the landmark walk's row `narrow-place` reads
  * it too (src/gen/lmwalk.c), so such a pattern takes neither search. The sets
  * are the match's own places: a byte a lookaround reads outside it is not
@@ -710,9 +710,10 @@ const PcrecCover *pcrec_cover(Ctx *cx)
     return cv;
 }
 
-/* The fact of C16 for another table: does the pattern have groups to fill and
- * no place with at most two byte values? The cover decision is asked only
- * where there are such groups. TEMPORARY, with C16 (D257). */
+/* The fact of C16 for another table: does the pattern have groups to fill,
+ * would the window search take it, and has its match no place with at most two
+ * byte values? The cover decision is asked only where there are such groups.
+ * TEMPORARY, with C16 (D257). */
 bool pcrec_wide_groups(Ctx *cx)
 {
     return pcrec_fit_split(&cx->job->fit) && pcrec_cover(cx)->wide_groups;

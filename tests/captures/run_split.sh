@@ -21,7 +21,7 @@ JOBS="${JOBS:-${PROCS:-$(bash "$ROOT_DIR/tests/lib/procs_default.sh")}}"
     { echo "FAIL: vm-free-search: no compiler and harness in $BIN_DIR, run \`make\` first" >&2; exit 1; }
 ONLY=text,movers,answers,cases
 if [ "${PCRE2_AVAILABLE:-0}" != 1 ]; then
-    echo "SKIP: vm-free-search against libpcre2: libpcre2-8 is not available; only the text over the corpus is asked"
+    echo "SKIP: vm-free-search against libpcre2: libpcre2-8 is not available; only the text over the corpus is asked, and the edge of the kept scan (D257) is not checked: pcrec's own stamp picks the twin"
     ONLY=text
 fi
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/pcrec-split.XXXXXX")"
