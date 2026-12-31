@@ -48,7 +48,8 @@ refused Sb11 '{ echo NO-X-OK 2>/dev/null; }' 'X-OK'
 # errs towards refusing: a piped echo is asked to word its text differently
 refused Sb12 'printf "X-OK?" | cat; true && echo X-OK' 'X-OK'
 # a definition whose source stops before its probe is not passed over
-row lost Sl1 'true && echo X-OK' 'X-OK'; sed -i '1i exit 0' "$T/lost/Sl1_selftest.sh"; lint lost
+row whole Sl1 'true && echo X-OK' 'X-OK'; mkdir "$T/lost"
+{ echo 'exit 0'; cat "$T/whole/Sl1_selftest.sh"; } > "$T/lost/Sl1_selftest.sh"; lint lost
 if [ "$lint_rc" = 1 ] && grep -q '1 definitions name a probe, 0 loaded one' "$T/lint"; then echo "ok   a lost row is seen"
 else echo "FAIL a lost row is not seen (rc=$lint_rc)"; cat "$T/lint"; bad=1; fi
 # the runner reads the same definition: one bad row and one good one (~2.5 s each)

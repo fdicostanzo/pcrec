@@ -56,3 +56,6 @@ merge VERDICT and a sonnet landing lane does merge/strict/index/push/prune
 - When main has moved since a branch's green `make test` in a way a check can see (new count pins, converted guides, an abi step), merge it into a LANDING WORKTREE off main and queue `make test` on the merge before main takes it (2026-12-12 NEON: D209 pins and guides landed after K5b).
 - After the prune of the worktree and branch: `scripts/scratchprune` (dry run, one to two minutes), read the REMOVE lines, then the exact `--apply` command it prints. It takes the scratch of merged lanes and filed reviews to a holding area, and deletes what an earlier run has held for a day; `--undo RUN` brings a run back. Never `rm` a scratch folder by hand (D226, docs/dev/cleanup/scratchprune.md).
 - A landing that adds or changes a `.rxt` file runs `python3 scripts/regen_pins.py --check --base <main before the merge>` on the merge and reads whether any pin MOVES (it exits 0 on a move), then test-rxtsource and test-startset: lane/shown7 landed on test-codegen and test-cloud-population alone, and CI went red on the corpus counts (2026-12-29).
+
+**An edit to a test script by the manager, however small, runs `make -s test-gentimeout` too** (under a minute;
+2026-12-30: a `sed -i` without a suffix in a five-line selftest edit turned main's CI red; the census there reads every script).
