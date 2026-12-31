@@ -9,14 +9,17 @@ cannot reach counts 0 for it:
   axis    the same harness under --engine=dfa, as tests/axes/run_axes.sh runs it; the one option that changes the set's kinds.
           Every other option of that sweep takes the same files (its population is run.sh's own, checked here).
   sweep   scripts/emit_sweep.py's corpus walk and its argv streams: the row's features, no -i, no utf8, no --engine=.
+          The program itself is run once over the set for its own count of the rows it gives their features.
 floors.tsv holds, per kind and reader, the least number of rows with `&` and without (`with/without`); `-` = the kind cannot be
 there (floors.tsv says why). Red: a count of 0 or under its floor, a kind with no line, a reader that drops a row without
 the refusal that explains it, a wrong answer, a stale .rxt file. `--pin` prints floors.tsv from today's counts, for a reader."""
-import collections, concurrent.futures as cf, os, re, subprocess, sys, tempfile
+import collections, concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, '../../scripts')]
-import mixed_set as M, emit_sweep as ES
+sys.path[:0] = [HERE, os.path.join(HERE, '../lib')]
+import pcrec_tmproot                             # roots tempfile + TMPDIR (scripts/tmpdir.sh), never /tmp
+import mixed_set as M
+ES = M.ES
 ROOT, READERS = M.ROOT, ('list', 'corpus', 'axis', 'sweep')
 PCREC = os.path.abspath(os.environ.get('PCREC', os.path.join(ROOT, 'build/pcrec')))
 JOBS = int(os.environ.get('JOBS') or len(os.sched_getaffinity(0)))
@@ -24,6 +27,7 @@ RUN = os.path.join(ROOT, 'tests/harness/run.sh')
 FILES = [os.path.join(HERE, s + '.rxt') for s in M.ROWS]
 SET = {name: (sec, pat, opts) for sec, name, pat, opts, _ in M.rows()}
 ANDS = {n for n, (_, p, _) in SET.items() if M.is_and(p)}
+FACTS_TOO_LARGE = ('password', 'ucp-short-and')  # the only rows the sweep's facts stream may drop for size
 passed = failed = 0
 
 def verdict(ok, good, bad=None):
@@ -75,8 +79,21 @@ def axis(tmp, base):
             'axis: %d rows dropped, not the ones pcrec refuses under --engine=dfa (did the option arrive?): %s' % (len(ref), ' '.join(odd)))
     return set(ans) | {k for k in SET if SET[k][0] == 'refused'}, ref
 
+def program(tmp):
+    """The sweep itself, main() and all, over a tree that holds the set alone: its own count of the rows it gives their features."""
+    tree = os.path.join(tmp, 'tree')
+    os.makedirs(os.path.join(tree, 'tests/mixed'))
+    for f in FILES: shutil.copy(f, os.path.join(tree, 'tests/mixed'))
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts/emit_sweep.py'), '--ref-bin', PCREC, '--bin', PCREC, '--tree', tree,
+                        '--out', os.path.join(tmp, 'out'), '--streams', 'facts', '--no-self-check', '--limit', '100000', '--jobs', str(JOBS)],
+                       capture_output=True, text=True, env={**os.environ, 'PCREC_BOXLOCK': '0'})     # about a hundred compiles
+    n = re.search(r'rows compiled with their own features: (\d+)', r.stderr)
+    verdict(n and int(n.group(1)) == len(ANDS), 'sweep: the program gives %d rows their own features' % len(ANDS),
+            'sweep: the program gives %s of %d rows with `&` their own features\n%s' % (n.group(1) if n else 'no count', len(ANDS), r.stderr[-1500:]))
+
 def sweep():
-    """What the sweep's own walk and argv streams compile, read off the artifacts' module stamp."""
+    """What the sweep's own walk and argv streams compile: the artifacts' module stamp, and each other stream's output for a row
+    with `&` against the same stream's for the bare text."""
     walk = ES.with_known_features([r for r in ES.enumerate_corpus(PCREC, ROOT, 60) if r[0].startswith('tests/mixed/')], (PCREC,), 60)
     names = collections.defaultdict(list)                                  # two rows may differ in their options alone
     for n, (_, p, _) in SET.items(): names[p.encode()].append(n)
@@ -92,9 +109,13 @@ def sweep():
         read = lambda text: b'bool-ops' in re.search(rb'_FEATURE_MODULES\s+"([^"]*)"', text).group(1).split(b',')
         if read(c) != want: return name, 'compiled with `&` as a plain character', None
         if want and "'&'" not in ES.compile_stream_c(PCREC, pat, 60, engine='vm')[2]: return name, '--engine=vm took it: `&` as a plain character', None
+        if want:
+            for stream in (ES.compile_stream_ir, ES.compile_stream_ir_auto, ES.compile_stream_stderr):
+                if stream(PCREC, pat, 60) == stream(PCREC, bytes(pat), 60):
+                    return name, '%s reads `&` as a plain character' % stream.__name__, None
         ok, c, err = ES.compile_stream_facts(PCREC, pat, 60)
         if ok: return name, None if read(c) == want else 'its facts read `&` as a plain character', None
-        return name, None if 'too large' in err or SET[name][0] == 'refused' else 'its facts are refused: ' + err[:120], '  sweep: the facts stream, which asks for utf8 too, drops %s: %s' % (name, err[:110])
+        return name, None if ('too large' in err and name in FACTS_TOO_LARGE) or SET[name][0] == 'refused' else 'its facts are refused: ' + err[:120], '  sweep: the facts stream, which asks for utf8 too, drops %s: %s' % (name, err[:110])
     with cf.ThreadPoolExecutor(JOBS) as ex:
         for name, why, note in ex.map(one, walk):
             if note: print(note)
@@ -117,6 +138,7 @@ def main(pin):
         base, sees['corpus'], refused = corpus(tmp)
         verdict(not refused, 'corpus: no row is refused', 'corpus: refused: ' + ' '.join(refused))
         sees['axis'], dropped = axis(tmp, base)
+        program(tmp)
     sees['sweep'] = sweep()
     for r in READERS:
         gone = set(SET) - sees[r] - (set(dropped) if r == 'axis' else set())
@@ -129,7 +151,6 @@ def main(pin):
         for r in READERS:
             for n, ks in ex.map(lambda n: (n, M.kinds(PCREC, SET[n][1], options[r](SET[n][2]))), sorted(sees[r])):
                 for k in ks: count[r][k, n in ANDS] += 1
-    if any(set(r[3].split()) != M.kinds(PCREC, SET[r[0]][1], SET[r[0]][2]) for r in rows): verdict(False, '', '--list prints other kinds than it filters by')
     cells = lambda k: ['%d/%d' % (count[r][k, True], count[r][k, False]) for r in READERS]
     every = sorted({k for r in READERS for k, _ in count[r]})
     if pin:

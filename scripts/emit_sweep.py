@@ -1358,8 +1358,9 @@ def with_known_features(patterns, bins, timeout):
     `bins` does not know the module (a reference older than it): said, never
     left to read as a refusal of one side."""
     lists = {features_of(p[2]) for p in patterns if isinstance(p[2], OwnFeatures)}
-    unknown = {f for f in lists for b in bins
-               if run([b, "-p", "rx", "--features", f, "-o", "-"] + _pattern_argv(b, "a"), timeout)[0] != 0}
+    have = [by_name_modules(b, timeout) for b in bins]  # raises on a failure
+    named = set().union(*have)
+    unknown = {f for f in lists if any(set(f.split(",")) & named - h for h in have)}
     n = sum(features_of(p[2]) in unknown for p in patterns)
     log(f"[emit_sweep] rows compiled with their own features: "
         f"{sum(isinstance(p[2], OwnFeatures) for p in patterns) - n}"

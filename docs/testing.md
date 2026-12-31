@@ -1373,11 +1373,13 @@ from libpcre2 10.46 with a callout per filter). It runs each reader the way it r
 `--engine=dfa`, `scripts/emit_sweep.py`'s walk, the plain list) and counts what arrived, by kind; a kind under its floor is red, a dropped
 row is printed with the reason. `mixed_set.py --list and groups-fixed` gives the rows of a kind to a timing or a count. About 13 s at 4
 jobs (`JOBS`). Without libpcre2 10.46 it does not make the `.rxt` files again to compare them, and says SKIP for that part; the committed answers still run.
+Those readers are the ones checked: a script that builds its own `--features all` command over `emit_sweep.py`'s walk (the `memfn`,
+`compound`, `lookaround` and `anchored` checks among them; the list is under [FEATURE-MIX] in `docs/dev/plan.md`) still reads a row's `&` as a character.
 
 ## `test-factproof` ([FACT-PROOF], 2026-12-31)
 
 A `TEST_SECTIONS` member: each fact `--emit-facts` states about a corpus pattern (needed bytes, their distances, a run, the length, first
-bytes, places of groups), proved for every text by asking whether `A&~CLAIM` can match anything. A WRONG line shows a shortest text and
+bytes, places of groups and groups that are never set), proved for every text by asking whether `A&~CLAIM` can match anything. A WRONG line shows a shortest text and
 what libpcre2 (else python) says of it. The output does not depend on `JOBS`. What the proof cannot judge: the header of
 `tests/factproof/fact_proof.py`. `ONLY=tests/shown/` or `EVERY=20` runs a part without floors.
 

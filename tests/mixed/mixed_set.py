@@ -14,6 +14,8 @@ matches exactly the captured text (the arm of tests/bool_ops/pages_gen.py). pcre
 import ctypes, os, re, subprocess, sys
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import emit_sweep as ES
 ORACLE = '10.46'                                  # the reference libpcre2 (docs/testing.md "The boxes")
 
 # section -> rows of (name, pattern, options, texts). Options: i (-i), u (--ucp), utf8, dfa (--engine=dfa: a listing's row
@@ -173,6 +175,11 @@ def convert(pat):
     def chain(a):
         parts = split_top(a, '&')
         if len(parts) == 1: return seq(a)
+        # Shapes this conversion would answer wrongly (spec, match_api.md 7.13): stop, never write a wrong expected answer.
+        if parts[0].startswith('~') or re.search(r'[$^]|\\[AzZ]', re.sub(r'\[\^?\]?(?:\\.|[^]\\])*\]|\\[^AzZ]', 'x', parts[0])):
+            raise SystemExit('a first operand that is a complement or holds an anchor is not converted: ' + pat)
+        if any('&' in re.sub(r'\\.|\[\^?\]?(?:\\.|[^]\\])*\]|\(\?&', 'x', f) for f in parts[1:]):
+            raise SystemExit('a filter that holds a grouped `&` is not converted: ' + pat)
         kinds.append(False); n = len(chains) + 1
         chains.append((len(kinds), [(f[0] == '~', f.lstrip('~')) for f in parts[1:]]))
         return '(%s)(?C%d)' % (seq(parts[0]), n)
@@ -277,6 +284,8 @@ def generate(p2cb):
 # ---- the kinds: a pattern's text says what it is written with, pcrec's listing which search it takes ----
 def listing(pcrec, pat, opts):
     r = subprocess.run([pcrec, *args(pat, opts), '--emit-facts', '--pattern', pat.encode()], capture_output=True, timeout=120)
+    if ES.compile_verdict(r.returncode, r.stderr) == 'failure':
+        raise SystemExit('mixed_set: the compiler died (%s) on %r' % (ES.compile_failure_cause(r.returncode, r.stderr), pat))
     if r.returncode: return None
     v = {}
     for l in r.stdout.decode().split('\n'):
@@ -317,10 +326,7 @@ def kinds(pcrec, pat, opts):
     if 'RX_DFA_SCAN' in v: k.add(SCAN.get(v['RX_DFA_SCAN'], 'search-' + v['RX_DFA_SCAN']))
     return k
 
-def escaped(pat):
-    sys.path.insert(0, os.path.join(ROOT, 'scripts'))
-    import emit_sweep
-    return emit_sweep.encode_escape(pat.encode())
+def escaped(pat): return ES.encode_escape(pat.encode())
 
 def main(av):
     if av[:1] == ['--gen'] and len(av) == 2:

@@ -829,8 +829,8 @@
 #     featmix); run tests/mixed/run_mixed_tests.sh (`make test-mixed`) and
 #     tests/factproof/run_fact_proof.sh (`make test-factproof`) from the
 #     SABOTAGED tree. Their own arms: no other suite asks whether a reader kept
-#     the `&` rows, and the `facts` arm missed both fact bugs S6055 and S6056
-#     plant. Rows: S6050-S6057. Verdict: their `checks passed:`/`checks failed:`.
+#     the `&` rows, and the `facts` arm missed both fact bugs S6054 and S6055
+#     plant. Rows: S6050-S6059, S6070, S6071. Verdict: their `checks passed:`/`checks failed:`.
 #   definitions — added 2026-12-23 (review r308 F3, lane slowfix); runs
 #     tests/definitions/run_definitions_tests.sh (`make test-definitions`) from
 #     the SABOTAGED tree: composed sources against hand-written flat patterns
