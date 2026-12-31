@@ -1055,9 +1055,11 @@ A sabotage definition (tests/mech/sabotages/S<NN>_*.sh) sets:
                          cannot falsify a defence-in-depth pair)
     SAB_HARNESS_TARGET   scope the `harness` arm to .rxt files or dirs (blank-
                          separated; a list that runs no case is UNMEASURED)
-    SAB_COMPOUND_ONLY    scope the `compound` arm to named check groups of
-                         tests/compound/run_compound_unit.sh (blank-separated;
-                         an unknown name, or nothing run, fails the section)
+    SAB_GROUPS           scope an arm to named check groups of its section:
+                         blank-separated ARM:GROUP[,GROUP..]; the arms that take
+                         one are `compound` and `resource` (names: each script's
+                         GROUPS_ALL). An unknown name, or a selection under which
+                         no check ran, fails the section
     SAB_HARNESS_RXTFLAGS extra pcrec flags for the `harness` arm (RXTFLAGS), for a
                          plant on a route the default no longer takes (the VM
                          lookaround code: -fno-long-lookaround-dfa)
@@ -1382,14 +1384,22 @@ clean_baseline() {
     printf '%s\n' "$log"
 }
 
+# arm_groups ARM: the groups SAB_GROUPS names for ARM, blank-separated.
+arm_groups() {
+    local w
+    for w in ${SAB_GROUPS:-}; do
+        [ "${w%%:*}" != "$1" ] || { w="${w#*:}"; echo "${w//,/ }"; }
+    done
+}
+
 # clean_key: the current arm's KEY. `harness` runs what its row asks for, so its
 # target and flags are part of it.
 clean_key() {
     if [ "$suite" = harness ]; then
         printf 'arm-harness-%s' "$(printf '%s|%s' "$SAB_HARNESS_TARGET" \
             "${SAB_HARNESS_RXTFLAGS:-${RXTFLAGS:-}}" | cksum | tr -c '0-9\n' '-')"
-    elif [ "$suite" = compound ] && [ -n "${SAB_COMPOUND_ONLY:-}" ]; then
-        printf 'arm-compound-%s' "$(printf '%s' "$SAB_COMPOUND_ONLY" | cksum | tr -c '0-9\n' '-')"
+    elif [ -n "$(arm_groups "$suite")" ]; then
+        printf 'arm-%s-%s' "$suite" "$(arm_groups "$suite" | cksum | tr -c '0-9\n' '-')"
     else
         printf 'arm-%s' "$suite"
     fi
@@ -1818,6 +1828,15 @@ _clean_arm_selftest() (
     suite=harness SAB_HARNESS_TARGET=t; k="$(clean_key)"
     SAB_HARNESS_RXTFLAGS=-x; [ "$(clean_key)" != "$k" ] || check same differ "harness: the flags are part of the key"
     SAB_HARNESS_RXTFLAGS="" SAB_HARNESS_TARGET=u; [ "$(clean_key)" != "$k" ] || check same differ "harness: the target is part of the key"
+    suite=resource SAB_GROUPS=""; k="$(clean_key)"
+    SAB_GROUPS="resource:k7"; [ "$(clean_key)" != "$k" ] || check same differ "the groups are part of the key"
+    check "$(SAB_GROUPS="compound:G2,lever resource:k7" arm_groups compound)" "G2 lever" "an arm reads its own groups"
+    # a group name that is no group FAILS each script that takes the selector
+    check "$(COMPOUND_ONLY=nosuch bash "$SCRIPT_DIR/../compound/run_compound_unit.sh" 2>/dev/null | tail -1)" \
+        "test-compound: FAIL" "compound refuses an unknown group"
+    check "$(RESOURCE_ONLY=nosuch PCREC=/bin/true bash "$SCRIPT_DIR/../resource/run_resource_tests.sh" 2>/dev/null | tail -1)" \
+        "checks failed: 1" "resource refuses an unknown group"
+    SAB_GROUPS=""
 
     # clean_baseline: one run per key, whoever asks; the dead are taken over; rc 1
     # and a reason where it cannot run or cannot say so.
@@ -1895,7 +1914,7 @@ run_one() {
         SAB_COUNT=1
         SAB_HARNESS_TARGET=""
         SAB_HARNESS_RXTFLAGS=""
-        SAB_COMPOUND_ONLY=""
+        SAB_GROUPS=""
         SAB_DOC_FIGURE=""
         # [DD-14 wave B+C] THE EXPECTATION, CHECKED. Absent means DETECTED --
         # the overwhelmingly common case, and the one a new row should have to
@@ -1930,6 +1949,13 @@ run_one() {
                 echo "FATAL[$(basename "$sab_path")]: $v not set" >&2
                 exit 2
             fi
+        done
+        for w in $SAB_GROUPS; do
+            case "$w" in
+                compound:?*|resource:?*) case " $SAB_SUITES " in *" ${w%%:*} "*) continue ;; esac ;;
+            esac
+            echo "FATAL[$(basename "$sab_path")]: SAB_GROUPS word '$w' is not ARM:GROUP,.. for a compound or resource arm in SAB_SUITES" >&2
+            exit 2
         done
         # A TYPO MUST NOT READ AS "DETECTED". `SAB_EXPECT=UNDETECED` silently
         # falling back to the default would turn a checked claim back into an
@@ -2832,7 +2858,8 @@ run_one() {
                 # the cap's TRUE side (an over-cap pattern refused, and
                 # re-accepted when the raise-only override is raised past it),
                 # which is what S193 scores against.
-                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/resource/run_resource_tests.sh" \
+                PCREC="$pcrec" RESOURCE_ONLY="$(arm_groups resource)" \
+                    "${ARMT[@]}" bash "$tree/tests/resource/run_resource_tests.sh" \
                     > "$work/resource.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/resource.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/resource.log" | grep -oE '[0-9]+')"
@@ -3752,7 +3779,7 @@ run_one() {
                 # its unit drive links the tree's own libpcrec.a, every check
                 # reads the tree's build/pcrec and build/pcrec-harness.
                 PCREC="$tree/build/pcrec" PCREC_HARNESS="$tree/build/pcrec-harness" \
-                    CC="$CC" TMPDIR="$work" EVERY=8 COMPOUND_ONLY="${SAB_COMPOUND_ONLY:-}" \
+                    CC="$CC" TMPDIR="$work" EVERY=8 COMPOUND_ONLY="$(arm_groups compound)" \
                     "${ARMT[@]}" bash "$tree/tests/compound/run_compound_unit.sh" > "$work/compound.log" 2>&1
                 case "$(grep -m1 '^test-compound: ' "$work/compound.log")" in
                     "test-compound: PASS") f=0 ;;

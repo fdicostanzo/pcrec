@@ -121,6 +121,24 @@ skip() { echo "SKIP: $*"; skip=$((skip + 1)); }
 # into fail (that would misreport box contention as a regression).
 inc()  { echo "INCONCLUSIVE: $*"; inconc=$((inconc + 1)); }
 
+# RESOURCE_ONLY="clskit walk" runs those groups alone (the mech rows' selector,
+# SAB_GROUPS); unset or empty runs every group. A name that is no group, or a
+# selection under which no check ran, is a FAILURE. A helper one group takes
+# from another is defined outside both guards.
+ONLY="${RESOURCE_ONLY:-}"
+GROUPS_ALL="census k7 k67 minfast walk possess vlookbehind altnf subset onepass clskit pfdrop identity"
+for g in $ONLY; do
+    case " $GROUPS_ALL " in
+        *" $g "*) ;;
+        *) echo "FAIL: [GROUPS] RESOURCE_ONLY names no group '$g' (groups: $GROUPS_ALL)"
+           echo "checks passed: 0"; echo "checks failed: 1"; exit 1 ;;
+    esac
+done
+group() { # NAME HEADER: is the group selected? prints its header
+    case " ${ONLY:-$GROUPS_ALL} " in *" $1 "*) ;; *) return 1 ;; esac
+    echo "== $2 =="
+}
+
 # ---------------------------------------------------------------------------
 # Section 0 — [REVW.U L8-F6(a)] THE ALLOCATION-SITE CENSUS: the population
 # this whole file's claim is ABOUT, derived by grep rather than asserted by
@@ -199,11 +217,12 @@ $files"
         echo "  $f: $n site(s)"
     done <<< "$files"
 }
-echo "== [REVW.U L8-F6(a)] Section 0 — the allocation-site census =="
+if group census "[REVW.U L8-F6(a)] Section 0 — the allocation-site census"; then
 census_allocsites
+fi   # group census
 echo
 
-echo "== [K7] COMPILE-SIDE RESOURCE BOUNDS =="
+if group k7 "[K7] COMPILE-SIDE RESOURCE BOUNDS"; then
 echo "   ceiling: peak tree RSS $K7_MEM, wall ${K7_SECS}s, CPU ${K7_CPU}s per compile"
 echo
 
@@ -1139,6 +1158,7 @@ case $fprc in
         bad "[OPT-4.1] '$FPPAT' under -fprefilter exited $fprc, which is neither a compile nor a refusal: $(printf '%s' "$fplog" | head -1)" ;;
 esac
 fi
+fi   # group k7
 
 echo
 
@@ -1162,7 +1182,7 @@ echo
 # through the load guard exactly as Section 1's do.
 # ---------------------------------------------------------------------------
 K67_CPU="${K67_CPU:-20}"
-echo "== [K67] COMPILE-TIME WITNESSES (CPU budget ${K67_CPU}s per compile) =="
+if group k67 "[K67] COMPILE-TIME WITNESSES (CPU budget ${K67_CPU}s per compile)"; then
 k67_case() {   # $1 pattern, $2 required ENGINE_SEL value or empty, $3 extra flags
     local pat="$1" want="$2" extra="${3-}" out="$WORKDIR/k67.c" log rc
     rm -f "$out"
@@ -1193,6 +1213,7 @@ k67_case() {   # $1 pattern, $2 required ENGINE_SEL value or empty, $3 extra fla
 # ladder never runs. The witness times the ladder, so it denies the row.
 k67_case '\p{L}+' size-cap-retry --harness=no-start-landing
 k67_case '(?:\p{L}?)+' ''
+fi   # group k67
 
 echo
 
@@ -1235,7 +1256,7 @@ echo
 # The 123/124 arms route through the load guard exactly as Section 1's do.
 # ---------------------------------------------------------------------------
 MINFAST_CPU="${MINFAST_CPU:-1}"
-echo "== [DFA-MIN-FAST] MINIMIZATION WITNESSES (CPU budget ${MINFAST_CPU}s per compile) =="
+if group minfast "[DFA-MIN-FAST] MINIMIZATION WITNESSES (CPU budget ${MINFAST_CPU}s per compile)"; then
 minfast_case() {   # $1 pattern
     local pat="$1" out="$WORKDIR/minfast.c" log rc
     rm -f "$out"
@@ -1262,6 +1283,7 @@ minfast_case() {   # $1 pattern
 }
 minfast_case '[a-z]{0,30000}'
 minfast_case '(?:a|b){1,31000}'
+fi   # group minfast
 
 # ---------------------------------------------------------------------------
 # Section 1f — [COVER-WALK-QUAD]/[KSET-QUAD]/[FACTS-POSMASS]: FOUR WALKS, EACH ITEM ONCE
@@ -1346,6 +1368,7 @@ walkwork_case() {   # $1 walk, $2 label, $3 N, $4 pattern at N, $5 pattern at 2N
     fi
 }
 walkwork_rep() { local i o=""; for ((i = 0; i < $2; i++)); do o="$o$1"; done; printf '%s' "$o"; }
+if group walk "walk: the cases"; then
 walkwork_case cover '.*a x N' 512 "$(walkwork_rep '.*a' 512)" "$(walkwork_rep '.*a' 1024)"
 walkwork_case cover 'a*b x N' 512 "$(walkwork_rep 'a*b' 512)" "$(walkwork_rep 'a*b' 1024)"
 walkwork_case cover '[0-9]*[a-z] x N' 512 "$(walkwork_rep '[0-9]*[a-z]' 512)" "$(walkwork_rep '[0-9]*[a-z]' 1024)"
@@ -1386,6 +1409,7 @@ import sys
 sys.stdout.buffer.write(("(?:%s)(?C\"x,once\")c" % "|".join(chr(0x4e00 + 7 * i) + "q" for i in range(int(sys.argv[1])))).encode())' "$1"
 }
 WALK_RC=1 WALK_ARGS='--features all' walkwork_case cotry 'callout witness, subjects judged' 199 "$(callout_words 200)" "$(callout_words 400)" 2 utf8
+fi   # group walk
 
 # Section 1i — K206, K210: THE POSSESSIFY PASS READS THE PATTERN ONCE
 #
@@ -1428,7 +1452,7 @@ WALK_RC=1 WALK_ARGS='--features all' walkwork_case cotry 'callout witness, subje
 # pattern, error 135), so the stamp is read: possessive at 4,096, not at 4,097
 # (S5039). The gates stand in a `{0}` group, which emits nothing, so this is
 # reached at the DEFAULT size limits.
-echo "== [K206]/[K210] POSSESSIFY WORK WITNESSES (steps, no clock) =="
+if group possess "[K206]/[K210] POSSESSIFY WORK WITNESSES (steps, no clock)"; then
 WALK_ARGS='--features all --engine=vm'
 possnest() { printf '(z)%sb%s\\1' "$(walkwork_rep '(?:a*' "$1")" "$(walkwork_rep 'c?)*' "$1")"; }
 possatom() { printf '(z)%sb%s\\1' "$(walkwork_rep '(?>(?:a*' "$1")" "$(walkwork_rep 'c?)*)' "$1")"; }
@@ -2112,6 +2136,7 @@ compose_answer 'a duplicate block name names the first' \
     'target t = d\n\npattern a\nname d\n\npattern b\nname d\n' "duplicate block name 'd' (already named on line 3)"
 compose_answer 'an unknown name, the leftmost' \
     'target t = m\n\npattern (?&d)(?&no1)(?&no2)\nname m\n\npattern a\nname d\n' "named 'no1'"
+fi   # group possess
 
 # ---------------------------------------------------------------------------
 # Section 1e — [VLOOKBEHIND] stage 2's two compile-time growth witnesses
@@ -2139,7 +2164,7 @@ compose_answer 'an unknown name, the leftmost' \
 # 8.1p5), so the lb arm lifts the size limits to reach the site it times.
 # ---------------------------------------------------------------------------
 VLBGROW_CPU="${VLBGROW_CPU:-1}"
-echo "== [VLOOKBEHIND] r146 COMPILE-TIME GROWTH WITNESSES (CPU budget ${VLBGROW_CPU}s per compile) =="
+if group vlookbehind "[VLOOKBEHIND] r146 COMPILE-TIME GROWTH WITNESSES (CPU budget ${VLBGROW_CPU}s per compile)"; then
 vlbgrow_case() {   # $1 lb|cg, $2 N
     local kind="$1" n="$2" f="$WORKDIR/vlbgrow.$1.$2" log rc want
     if [ "$kind" = lb ]; then
@@ -2175,6 +2200,7 @@ vlbgrow_case lb 32000
 vlbgrow_case lb 64000
 vlbgrow_case cg 6000
 vlbgrow_case cg 12000
+fi   # group vlookbehind
 
 echo
 
@@ -2304,7 +2330,7 @@ echo
 ALTNF_CPU="${ALTNF_CPU:-8}"
 ALTNF_MEM="${ALTNF_MEM:-320m}"
 ALTNF_LETTERS_MEM="${ALTNF_LETTERS_MEM:-128m}"
-echo "== [K197]/[K198] THE ALTERNATION OWNER'S COST (memory $ALTNF_MEM and a ${ALTNF_CPU}s CPU stop per compile; counts of work) =="
+if group altnf "[K197]/[K198] THE ALTERNATION OWNER'S COST (memory $ALTNF_MEM and a ${ALTNF_CPU}s CPU stop per compile; counts of work)"; then
 altnf_pat() {   # $1 kind, $2 N: the pattern on stdout
     if [ "$1" = bucket ]; then "$TIMEOUT_BIN" 60 "$WORKDIR/altnf_bucket" "$2" 62000; return; fi
     python3 -I - "$1" "$2" <<'PY'
@@ -2530,6 +2556,7 @@ altnf_rxt stair 200 > "$WORKDIR/altnf.stair200.rxt"
 left="$(sed -n 's/^#define RX_ALTCLS_FACTORED \([0-9]*\)$/\1/p' "$WORKDIR/altnf.stair200.c" 2>/dev/null)"
 if [ "$left" = 65 ]; then ok "[ALTNF] stair 200 is factored to the depth bound (FACTORED 65)"
 else bad "[ALTNF] stair 200 stamps FACTORED '${left:-none}', expected 65: a read costs so much that an ordinary list gives up its merge (review r283 F7)"; fi
+fi   # group altnf
 
 # ---------------------------------------------------------------------------
 # Section 1h — K193 / [SUBSET-WIDE]: THE WORK OF THE SUBSET CONSTRUCTION
@@ -2568,7 +2595,7 @@ else bad "[ALTNF] stair 200 stamps FACTORED '${left:-none}', expected 65: a read
 # elements stored), so a trace that lost its counts, or a pattern that stopped
 # reaching the construction, is red.
 # ---------------------------------------------------------------------------
-echo "== [K193] THE WORK OF THE SUBSET CONSTRUCTION (counts) =="
+if group subset "[K193] THE WORK OF THE SUBSET CONSTRUCTION (counts)"; then
 subset_pat() {   # $1 cls|words|rep|fan|nest|chain|bits7|bits8, $2 n
     python3 -I -c '
 import sys, random
@@ -2647,6 +2674,7 @@ subset_keeps chain 640
 subset_keeps bits8 3900
 subset_keeps bits7 5600
 subset_keeps bits8 5600 --engine=dfa
+fi   # group subset
 
 echo
 
@@ -2668,7 +2696,7 @@ echo
 # `work` counts what it says is `subset_case`'s own test above (nest 25, where
 # the states walked are most of it). S5774 (no bound), S5776 (walk not counted).
 # ---------------------------------------------------------------------------
-echo "== [K271] A ONE-PASS SEARCH THAT GIVES UP (counts) =="
+if group onepass "[K271] A ONE-PASS SEARCH THAT GIVES UP (counts)"; then
 onepass_work() {   # $1 pattern, $2.. flags: "<work of the search machine given up, 0 for none> <all work>", or "0 0"
     local pat="$1"; shift
     PCREC_DFA_BUILD_TRACE=1 "$ROOT_DIR/scripts/watchdog" -l "onepass $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$ROOT_DIR/tests/lib/pcrec_lever" "$PCREC" -p rx -e utf8 "$@" -o "$WORKDIR/onepass.c" --pattern "$pat" 2>&1 | awk -F'\t' '   # [K37]
@@ -2692,6 +2720,7 @@ onepass_case() {   # $1 pattern
 onepass_case '^(?:\p{L}{1,17} ){2}|(?:\p{L}{1,8} ){2}'
 onepass_case '(?:^|\s)\p{L}+.*x.{0,33}'
 onepass_case '(?:\p{L}+|^a)(?:\p{L}{1,26} ){2}'
+fi   # group onepass
 
 echo
 
@@ -2709,7 +2738,7 @@ echo
 # slots walked past). Measured 2.6. S5026 (a section read whole again), S5027
 # (every mask in one slot).
 # ---------------------------------------------------------------------------
-echo "== [K212] THE CLASS KIT'S OWN WORK (intervals and slots read, no clock) =="
+if group clskit "[K212] THE CLASS KIT'S OWN WORK (intervals and slots read, no clock)"; then
 for n in 1000 2000; do
     f="$WORKDIR/clskit.$n"
     python3 -I -c 'import sys
@@ -2907,6 +2936,7 @@ else
         bad "[K99] the command line under the injector: $(grep '^FAIL' "$WORKDIR/cli_alloc.out" | head -3)"
     fi
 fi
+fi   # group clskit
 
 echo
 
@@ -2926,7 +2956,7 @@ echo
 # naming the subset construction is what tells a reader which of the two DFA
 # bounds they hit and therefore which direction to shrink in.
 # ---------------------------------------------------------------------------
-echo "== [PF-DROP] the size-cap ladder's last rung, and --size-cap=refuse (D135) =="
+if group pfdrop "[PF-DROP] the size-cap ladder's last rung, and --size-cap=refuse (D135)"; then
 # THE LAST RUNG. `(\p{Xwd})` under `-e utf8` is a VM hybrid whose byte-DFA
 # PREFILTER alone puts it over the total cap; the ladder's last rung drops the
 # prefilter and re-emits. Refused at 736a07f1 (the failing direction, and
@@ -3041,8 +3071,9 @@ if pfd_emit "$WORKDIR/pfd/y.c" "fits" -e utf8 --pattern '(\p{L})' &&
 else
     bad "[PF-DROP/ff] (\\p{L}) -e utf8 does not compile with and without --size-cap=refuse: $(head -1 "$WORKDIR/pfn/y.c.err")"
 fi
+fi   # group pfdrop
 
-echo "== [K7] the refusal's identity =="
+if group identity "[K7] the refusal's identity"; then
 
 # name_check <pattern> <expected-substring> <what it proves> [extra pcrec flags...]
 #
@@ -3144,8 +3175,10 @@ elif [ "$rc" -eq 1 ]; then
 else
     bad "'(a|b)*a(a|b){20}' should hit the state cap (rc 1), got rc $rc: $log"
 fi
+fi   # group identity
 
 echo
+[ -z "$ONLY" ] || [ $((pass + fail)) -gt 0 ] || bad "[GROUPS] RESOURCE_ONLY='$ONLY' ran no check"
 echo "== Summary =="
 echo "checks passed: $pass"
 echo "checks failed: $fail"
