@@ -21,7 +21,7 @@
  * RE-MEASURING ANY ROW IS A BYTE-MOVING KIT EVENT (integration.md §21.3): its
  * own deny, its pins (a D207 (B) re-pin: program bytes), G1 at both layers. HORS_MIN (§3.3's last row)
  * is D-hors's (finder.c's D-hors row, hors_facts), landed at S3 with its own
- * deny `window-skip`. Every reader takes a value from kit.h's KIT_COST_ enum. */
+ * deny `window-skip`; HORS_WIN_MIN is D-hors's too (R-68 (a)), its deny `skip-floor`. Every reader takes a value from kit.h's KIT_COST_ enum. */
 #ifndef MF_COST
 #define MF_COST(name, value, unit, provenance, box, basis)
 #define MF_PLAN_COST_UNDEF
@@ -63,6 +63,17 @@ MF_COST(HORS_MIN, 145822, "ppm of the stop set's mass (MF_PPM_FULL)",
         "docs/dev/lanes/r27b_report.md RESULT (job 581): the geometric middle of "
         "(74,760, 284,434]",
         "dev box, Ryzen 7 7700X", "PROVISIONAL")
+/* R-68 unit (a) (docs/design/memfn/hop_limits.md rev 3 section 2.6; D251's go):
+   D-hors's shortest window, in POSITIONS (finder.c hors_facts,
+   SF_HORS_LONG). A hop's advance is at most the window's positions, so at
+   two it cannot pay for its dependent loads against the walk below. One
+   number for every compiler (D252). PROVISIONAL until the verdict of
+   docs/dev/lanes/r68time_rule.md (rev 3.1, FROZEN); its own deny
+   `skip-floor` restores the build before (two positions). */
+MF_COST(HORS_WIN_MIN, 3, "window positions",
+        "docs/design/memfn/hop_limits.md rev 3 section 2.1 (R-7: the hop is declined at k <= 2); "
+        "timed by docs/dev/lanes/r68time_rule.md rev 3.1",
+        "-", "PROVISIONAL")
 
 #ifdef MF_PLAN_COST_UNDEF
 #undef MF_COST

@@ -135,6 +135,18 @@ MF_OPT("window-skip", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "the window search's skip for a common byte set: read the window's last byte and skip "
        "by a table of where that byte can sit in a match; denied, the search finds its byte "
        "and steps one byte at a time")
+/* R-68 unit (a) (docs/design/memfn/hop_limits.md rev 3 section 2.6 and 2.8; go D251;
+ * D252: a site fact, no compiler): D-hors's window floor, finder.c's
+ * SF_HORS_LONG (plan_cost.def HORS_WIN_MIN, 3 positions). A CALLER-FACING
+ * row (D195: the decline can be slower on some text, job 588's esh04 was
+ * against the old walk), no flags-word bit, named by what the caller sees
+ * (D174). Denied, SF_HORS_LONG holds wherever SF_HORS_WINDOW does: every
+ * dense window of two positions or more hops, the build before's bytes at
+ * every site and setting (the change's OFF arm, D144 item 4). */
+MF_OPT("skip-floor", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
+       "the window search's skip (window-skip) is taken only over a window of three bytes or "
+       "more; over two, the search finds its byte as if the skip were denied; denied, the skip "
+       "is taken over a window of two bytes too, as before")
 /* R-62 (walk_table.md; build go D238, main's verdict
  * LAND AT 6 of 2026-12-27): the search renderer table's B-walk-table row
  * (window_ren.c), a CALLER-FACING row (a caller can see it slower: up to

@@ -726,6 +726,17 @@ DIFFER_PINS = {
     ("utf8", "--memfn=no-walk-vector", "c-default"): (122, 0, b"\\d{8}"),
     ("byte", "--memfn=no-walk-vector", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=no-walk-vector", "c-vm"): (0, 0, None),
+    # [MEMFN] R-68 unit (a) (hop_limits.md rev 3 section 2.6): `skip-floor`'s deny
+    # restores the hop at a window of two positions. MEASURED by this
+    # one-binary arm run (--extra=--memfn=no-skip-floor --extra-base='' |
+    # '-e utf8' --streams c-default,c-vm --no-differ-floor, PCREC_BOXLOCK=0)
+    # on lane r68a's tip build (gcc-16): 6 byte / 2 utf8 distinct patterns
+    # on c-default; c-vm an exact 0 (no window search on the VM engine).
+    # Witness `\w\B\w`, a k = 2 corpus window, both encodings.
+    ("byte", "--memfn=no-skip-floor", "c-default"): (6, 0, b"\\w\\B\\w"),
+    ("utf8", "--memfn=no-skip-floor", "c-default"): (2, 0, b"\\w\\B\\w"),
+    ("byte", "--memfn=no-skip-floor", "c-vm"): (0, 0, None),
+    ("utf8", "--memfn=no-skip-floor", "c-vm"): (0, 0, None),
 }
 
 # Cells that must read EXACTLY 0 on every population (a zero holds on any
@@ -748,7 +759,9 @@ ASSERT_ZERO = {("utf8", "--memfn=no-pair-price", "c-default"),   # no byte-rate,
     # R-62: no table walk on the VM engine
     (base, "--memfn=no-byte-table", "c-vm") for base in ("byte", "utf8")} | {
     # R-64 U2': the walk macro names a window walk; under --engine=vm there is none
-    (base, "--memfn=no-walk-vector", "c-vm") for base in ("byte", "utf8")}
+    (base, "--memfn=no-walk-vector", "c-vm") for base in ("byte", "utf8")} | {
+    # R-68 (a): D-hors is a window search's; under --engine=vm there is none
+    (base, "--memfn=no-skip-floor", "c-vm") for base in ("byte", "utf8")}
 
 # The NULL arm: the flag is empty, so BASE+FLAG is BASE's argv and the
 # DIFFER count must be exactly 0 (a deterministic compiler). It proves the
@@ -4178,7 +4191,7 @@ IDENT_MEMFN = ("vrun-w32", "vrun-w16", "vrun-kb", "vrun-trim", "vrun-pad",
                "precheck-assign-byte", "fd-d1", "fd-pres-g1",
                "fd-pres-pick", "lone-byte", "pres-set-lead", "pair-price", "text-first",
                "window-search", "window-skip",
-               "run-verify-wide", "pres-ctx", "byte-table", "walk-vector")  # R-38 Part D: a gate whose REF predates it skips it
+               "run-verify-wide", "pres-ctx", "byte-table", "walk-vector", "skip-floor")  # R-38 Part D: a gate whose REF predates it skips it
 # EXEMPT from the DELIVER witness: the arm removes the composition artifacts
 # the witness needs (no composition stream, so no cross-group SET pair). Its
 # byte identity is checked on IDENT_NOCOMP; the composition stream rides the
