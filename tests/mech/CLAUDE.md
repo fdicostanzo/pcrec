@@ -11,6 +11,7 @@ copied number. Docs should cite this script's output, not a hand-typed count.
 ## Files
 
 - **run_sabotage_matrix.sh** — the driver.
+- **groups_sum.sh** — the check groups together print what the whole script prints (hand-run; after adding a check to `compound` or `resource`).
 - **lib/replace.py** — the ONLY thing that edits a sabotaged file.
 - **scripts/m6read_check_sab_anchors.py** (outside this directory) — the standing tripwire: anchors resolve, runner plants apply, and `--compile`: every row's plant still compiles.
 - **reach_only_selftest.sh** ([MECH-REACHONLY], 2026-10-21) — NO SUITE RUNS IT (it builds trees, about 2 min): run it by hand after any change to the runner's reach or fake code. self-test of `REACH_ONLY=1` (see its section below): a live probe, a failing probe, a declared-UNREACHED one.
