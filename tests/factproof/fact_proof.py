@@ -8,15 +8,16 @@ holds for ALL texts. The method: docs/dev/devmethods/intersection_in_tests.md se
 .rxt corpus with its own options (tests/startset/startset_lib.py), the shared set of tests/mixed/ among them.
 
 Per claim: proved; WRONG (some text breaks it), shown with a shortest text and what libpcre2 (else python) says of that text;
-too large; cannot be said (why). Beside each proved claim its twin is asked, the same filter for a false fact (another byte, a
-place or a length one less): twins that stop reading `some` mean a filter that no longer asks anything (some twins are true
-too: a distance is an upper bound). Red: any WRONG, a kind or a total under its floor in floors.tsv, a refusal reason with no
-line there. `--pin` prints that file's lines from today's counts.
+too large; cannot be said (why). Beside each proved claim its twins are asked, the same filter for a false fact, one twin for
+each bound of the claim that can be wrong on its own (another byte; a distance, a length, a place one off): a claim whose
+twins do not all read `some` means a filter that no longer asks that much (some twins are true too: a distance is an upper
+bound). Red: any WRONG; a compiler that dies (by signal, sanitizer, or an exit that is no refusal of its own); a claim pcrec
+refuses to read; a kind or a total under its floor in floors.tsv; a reason for not asking or not saying with no line there.
+`--pin` prints that file's lines from today's counts.
 
 WHAT IT CANNOT JUDGE. The proof is made by pcrec's own parser, NFA and DFA builder: a bug there can answer its own question.
 `width` and `never_matches` are read off the NFA the proof starts from; the bytes, first bytes and group places come from
-the syntax tree and are judged by another road. A fact that is true but weaker than it could be is not seen, nor is the
-statement that a group is never set (`=dead`). Patterns with a lookaround, `\\b`, a call or a VM construct cannot stand beside
+the syntax tree and are judged by another road. A fact that is true but weaker than it could be is not seen. Patterns with a lookaround, `\\b`, a call or a VM construct cannot stand beside
 `&` (more than half of the corpus, counted by reason), and under utf8 most facts count bytes where a filter counts characters.
 libpcre2's answers over the corpus stay the judge of matches.
 
@@ -30,22 +31,37 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [os.path.join(ROOT, 'tests/startset'), os.path.join(ROOT, 'tests/mixed')]
 import startset_lib as L, mixed_set as M
+ES = M.ES                                          # scripts/emit_sweep.py: the tree's one judge of a compiler's exit (K187)
 BIN = os.path.abspath(os.environ.get('PCREC', os.path.join(ROOT, 'build/pcrec')))
 FACTS = os.path.abspath(os.environ.get('FACTS_PCREC', BIN))
 JOBS = int(os.environ.get('JOBS') or len(os.sched_getaffinity(0)))
 EVERY, ONLY = int(os.environ.get('EVERY') or 1), os.environ.get('ONLY', '')
 SHOWN = 40                                         # WRONG lines that get a shortest text: a claim written wrongly gives thousands
-KINDS = ('byte', 'distance', 'run', 'width', 'first', 'group')
+KINDS = ('byte', 'distance', 'run', 'width', 'first', 'group', 'dead')
 X = lambda b: '\\x%02x' % b
 CLS = lambda bs: '[' + ''.join(map(X, bs)) + ']'
 
 # ---- the question ----
+class Died(Exception):
+    """The compiler neither answered nor refused."""
+
+def run(exe, args, pat):
+    r = subprocess.run([exe, *args, '--pattern', pat], capture_output=True, timeout=120)
+    if ES.compile_verdict(r.returncode, r.stderr) == 'failure':
+        raise Died('the compiler died (%s) on %r' % (ES.compile_failure_cause(r.returncode, r.stderr), pat.decode('latin-1')))
+    return r
+
+# A setting verb stands only at a pattern's start: it moves before the `^(?:` and `(?:` that a question wraps round it.
+VERB = r'(\(\*(?:UTF8?|UCP|CR|LF|CRLF|ANYCRLF|ANY|NUL|NOTEMPTY\w*|NO_\w+|BSR_\w+|LIMIT_\w+=\d+)\))'
+LEADING = re.compile(r'^((?:\^\(\?:|\(\?:)*)(%s+)' % VERB)
+
 def ask(pat, args):
     """`empty` (proved: no text), `some`, or `refused: ..`. Asked of `^(?:PAT)` first, the same answer with a smaller machine."""
     a = ask1('^(?:%s)' % pat, args)
     return ask1(pat, args) if a.startswith('refused') and TOO_LARGE.search(a) else a
 def ask1(pat, args):
-    r = subprocess.run([BIN, *args, '--no-captures', '--emit-facts', '--pattern', pat.encode('latin-1')], capture_output=True, timeout=120)
+    pat = LEADING.sub(r'\2\1', pat)
+    r = run(BIN, [*args, '--no-captures', '--emit-facts'], pat.encode('latin-1'))
     if r.returncode: return 'refused: ' + r.stderr.decode('latin-1').strip().split('\n')[0].replace('pcrec: ', '', 1)
     m = re.search(rb'\tnever_matches\t.*?\t(?:yes|no)\t([\w-]+)\t', r.stdout)
     if not m: raise SystemExit('fact_proof: a listing without a never_matches row for %r' % pat)
@@ -73,8 +89,9 @@ def shortest(pat, args):
         got += bytes(s[:1])
     return got
 
-# ---- the claims: (kind, filter, the twin, test of one text without pcrec), or (kind, None, why, None) ----
-# One writer a kind; the twin is the same writer's filter for a FALSE fact, so a filter written too weakly loses its twins.
+# ---- the claims: (kind, filter, its twins, test of one text without pcrec), or (kind, None, why, None) ----
+# One writer a kind; a twin is the same writer's filter for a FALSE fact, so a filter written too weakly loses its twins. A
+# claim with two bounds has a twin for each.
 def has_byte(b): return '~(?s-i:.*%s.*)' % X(b)
 def within(b, k): return '~(?s-i:[^%s]{0,%d}%s.*)' % (X(b), k, X(b))
 def has_run(sets): return '~(?s-i:.*%s.*)' % ''.join(map(CLS, sets))
@@ -90,14 +107,14 @@ def claims(f, utf):
     char = lambda bs: not utf or all(b < 128 for b in bs)
     if v.get('req_set', 'none') != 'none':
         for b in map(int, re.split('[, ]+', v['req_set'])):
-            if char([b]): yield 'byte', has_byte(b), has_byte(1), lambda t, b=b: b in t
+            if char([b]): yield 'byte', has_byte(b), (has_byte(1),), lambda t, b=b: b in t
             else: yield 'byte', None, 'part of a character', None
     if v.get('req_set_maxoff', 'none') != 'none':
         for b, k in (m.split(':') for m in v['req_set_maxoff'].split(',')):
             if k == 'unbounded': continue
             b, k = int(b), int(k)
             if utf: yield 'distance', None, 'counted in bytes', None
-            else: yield 'distance', within(b, k), within(b, k - 1) if k else within(1, k), lambda t, b=b, k=k: 0 <= t.find(b) <= k
+            else: yield 'distance', within(b, k), (within(b, k - 1) if k else within(1, k),), lambda t, b=b, k=k: 0 <= t.find(b) <= k
     r = v.get('req_whole_run', 'none')
     if r not in ('none', ''):
         mk = re.fullmatch('((?:[0-9a-f]{2})+)/((?:[0-9a-f]{2})+)', r)                         # value/mask, two hex digits a place
@@ -109,18 +126,21 @@ def claims(f, utf):
         elif not all(map(char, sets)): yield 'run', None, 'part of a character', None
         elif v.get('req_landmark_maxoff', 'none').startswith('-'): yield 'run', None, 'begins before the match', None
         else:
-            yield ('run', has_run(sets), has_run(sets + [b'\x01']),
+            yield ('run', has_run(sets), (has_run(sets + [b'\x01']), has_run([b'\x01'] + sets)),
                    lambda t, s=sets: any(all(t[i + j] in x for j, x in enumerate(s)) for i in range(len(t) - len(s) + 1)))
     m = re.fullmatch(r'\[(\d+),(\d+|inf)[\])]', v.get('width', ''))
+    if not m and v.get('width', 'none') != 'none': yield 'width', None, 'spelling not read: ' + v['width'], None
     if m:
         lo, hi = int(m.group(1)), None if m.group(2) == 'inf' else int(m.group(2))
         if utf: yield 'width', None, 'counted in bytes', None
-        else: yield ('width', length(lo, hi), length(lo + 1, None if hi is None else max(hi, lo + 1)),
+        else: yield ('width', length(lo, hi), (length(lo + 1, None if hi is None else max(hi, lo + 1)),)      # the lower bound
+                     + ((length(min(lo, hi - 1), hi - 1),) if hi else ()),                                   # the upper one
                      lambda t: lo <= len(t) and (hi is None or len(t) <= hi))
+    if v.get('start_set', 'none') not in ('none', 'nullable') and ':' not in v['start_set']: yield 'first', None, 'spelling not read: ' + v['start_set'], None
     if ':' in v.get('start_set', ''):
         _, s = L.set_of(v['start_set']); s = sorted(s)
         if utf: yield 'first', None, 'a set of bytes', None
-        elif s: yield 'first', begins(s), begins(s[1:] or [1]), lambda t, s=s: not t or t[0] in s
+        elif s: yield 'first', begins(s), (begins(s[1:] or [1]),), lambda t, s=s: not t or t[0] in s
 
 def groups(p):
     """[(open index, length of the opening, close index)] of the capture groups of `p`; None where this small reader is unsure."""
@@ -131,6 +151,7 @@ def groups(p):
             c = p[i]
             if c == '\\': i += 1
             elif c == '[': i = M.class_end(p, i)
+            elif p.startswith('(?(', i) and p[i + 3] != '?': st.append(None); i = p.index(')', i)     # a condition is no group
             elif c == '(':
                 m = re.match(r"\(\?P?<[A-Za-z_]\w*>|\(\?'\w+'|\((?!\?)", p[i:])
                 st.append([i, m.end(), None] if m else None)
@@ -139,7 +160,7 @@ def groups(p):
                 g = st.pop()
                 if g: g[2] = i
             i += 1
-    except IndexError: return None
+    except (IndexError, ValueError): return None
     return None if st else out
 
 def group_claims(p, f, utf):
@@ -148,7 +169,11 @@ def group_claims(p, f, utf):
     if not r.startswith('g'): return
     gs = groups(p)
     for it in r.split(';'):
-        if it.endswith('=dead'): yield p, 'group', None, 'a group said never to be set', None; continue
+        if re.fullmatch(r'g\d+=dead', it):                                                    # no text holds the mark
+            n = int(it[1:-5])
+            if not gs or n > len(gs): yield p, 'dead', None, 'groups not read', None; continue
+            o, l, c = gs[n - 1]
+            yield p[:o] + r'(?:\x01(?:' + p[o + l:c] + r')\x02)' + p[c + 1:], 'dead', r'(?s-i:.*\x01.*)', (), lambda t: 1 not in t; continue
         if '=tracked' in it: continue                                                         # says nothing about the place
         m = re.fullmatch(r'g(\d+)=([SE])([+-]\d+)?\.\.([SE])([+-]\d+)?', it)
         if not m: yield p, 'group', None, 'spelling not read: ' + it, None; continue
@@ -158,11 +183,12 @@ def group_claims(p, f, utf):
         if why: yield p, 'group', None, why, None; continue
         o, l, c = gs[n - 1]
         marks = r'[^\x01\x02]*\x01[^\x01\x02]*\x02[^\x01\x02]*'
-        off = {'SS': (a + 1, b + 1), 'SE': (a, b - 1), 'EE': (a - 1, b - 1)}[ends]
+        da, db = (1 if ends[0] == 'S' else -1), (1 if ends[1] == 'S' else -1)                  # one place further from its end
+        off = [(x, y) for x, y in ((a, b + db), (a + da, b)) if ends == 'SE' or x <= y]         # the end alone, the start alone
         def holds(t, a=a, b=b, ends=ends):
             i, j = t.find(1), t.find(2) - 1; e = len(t) - 2
             return (i, j) == (a if ends[0] == 'S' else e + a, b if ends[1] == 'S' else e + b)
-        yield p[:o] + r'(?:\x01(?:' + p[o + l:c] + r')\x02)' + p[c + 1:], 'group', marks + '&' + place(ends, a, b), marks + '&' + place(ends, *off), holds
+        yield p[:o] + r'(?:\x01(?:' + p[o + l:c] + r')\x02)' + p[c + 1:], 'group', marks + '&' + place(ends, a, b), tuple(marks + '&' + place(ends, *xy) for xy in off), holds
 
 # ---- one pattern ----
 def plain(p):
@@ -199,20 +225,25 @@ def judge(pat, args, text, holds):
 def show(w):
     """The line of a WRONG claim, with its shortest text."""
     i, p, opts, kind, (h, good, args, holds) = w
-    t = None if '--encoding=utf8' in args else shortest('(?:%s)&%s' % (h, good), args)
+    try: t = None if '--encoding=utf8' in args else shortest('(?:%s)&%s' % (h, good), args)
+    except Died as e: return 'WRONG %s  %r %s  %s: %s  searching for a text, %s' % (i, p, opts, kind, good, e)
     return 'WRONG %s  %r %s  %s: %s  %s' % (i, p, opts, kind, good, 'no shortest text (utf8, or over 4096 bytes)' if t is None else
                                             'shortest text %r: %s' % (t, judge(h, args, t, holds)))
 
 def one(b):
-    """[(id, pattern, options, kind, answer, twin's answer, what show() needs of a WRONG)] of one corpus pattern."""
+    """[(id, pattern, options, kind, answer, twins' answer, what show() needs of a WRONG)] of one corpus pattern."""
+    try: return rows_of(b)
+    except Died as e: return [(b['id'], b['pattern'].decode('latin-1'), ' '.join(b['args']), 'died', str(e), '', None)]
+
+def rows_of(b):
     p, args, out = b['pattern'].decode('latin-1'), list(b['args']), []
     row = lambda kind, a, twin='', ask_of=None: out.append((b['id'], p, ' '.join(b['args']), kind, a, twin, ask_of))
-    r = subprocess.run([FACTS, *args, '--emit-facts', '--pattern', b['pattern']], capture_output=True, timeout=120)
+    r = run(FACTS, [*args, '--emit-facts'], b['pattern'])
     if r.returncode: row('-', 'the pattern itself is refused'); return out
     args = [a for a in args if not a.startswith('--engine')]
     own = args[args.index('--features') + 1] if '--features' in args else 'std1'
     if '--features' in args: i = args.index('--features'); del args[i:i + 2]
-    args += ['--features', ('' if own == 'none' else own + ',') + 'modifiers,bool-ops']
+    args += ['--features', ('' if own == 'none' else own + ',') + 'modifiers,bool-ops,conditionals']
     q = p if 'bool-ops' in own.split(',') else plain(p)
     if q is None: row('-', 'a plain `&` or `~` this reader does not escape'); return out
     base = ask('(?:%s)&(?s-i:.*)' % q, args)
@@ -224,39 +255,46 @@ def one(b):
         a = ask('(?:%s)&%s' % (h, good), args)
         if a == 'empty' and kind == 'group' and ask('(?:%s)&%s' % (h, good.split('&')[0]), args) != 'some':
             row(kind, 'cannot be said: the marks leave no text'); continue
-        row(kind, a, ask('(?:%s)&%s' % (h, bad), args) if a == 'empty' else '', (h, good, args, holds) if a == 'some' else None)
+        tw = []
+        if a == 'empty':
+            tw = [ask('(?:%s)&%s' % (h, x), args) for x in bad]
+            if kind == 'dead': tw = [ask(r'(?:(?:%s)|\x01)&%s' % (h, good), args)]           # the same filter, beside a text that is the mark
+        twin = next((t for t in tw if t != 'some'), 'some') if tw else ''
+        row(kind, a, twin, (h, good, args, holds) if a == 'some' else None)
     if not out: row('-', 'states nothing that is asked')
     return out
 
 REASONS = (('a lookaround or \\b', 'lookaround or word'), ('a call', 'subroutine'), ('a VM construct', 'needs the VM'), ('a line anchor', 'multiline'),
-           ('\\G', r'\\G'), ('an anchor on some paths only', 'some paths|on every'), ('size', TOO_LARGE.pattern))
+           ('\\G', r'\\G'), ('an anchor on some paths only', 'some paths|on every'), ('size', TOO_LARGE.pattern),
+           ('its nesting inside the wrapper', 'deeply nested'), ('a comment or a \\Q that runs into the wrapper', r'missing closing \) for group'))
 def reason(a):
     if not a.startswith('refused'): return a
-    return next(('`&` refuses ' + n for n, rx in REASONS if re.search(rx, a)), '`&` refuses something else')
+    return next(('`&` refuses ' + n for n, rx in REASONS if re.search(rx, a)), a)       # an unmatched refusal keeps its own text: red
 
 def main(pin):
     blocks, _ = L.corpus_blocks(BIN, ROOT)
     blocks = [b for b in blocks if ONLY in b['id']][::EVERY]
-    count, wrong, asked = collections.Counter(), [], collections.Counter()
+    count, wrong, asked, broken = collections.Counter(), [], collections.Counter(), []
     with ThreadPoolExecutor(JOBS) as ex:
         for rows in ex.map(one, blocks):
             for i, p, opts, kind, a, twin, ask_of in rows:
+                if kind == 'died': broken.append('DIED %s  %r %s: %s' % (i, p, opts, a)); continue
                 if kind == '-': count['not asked', reason(a)] += 1; continue
                 what = {'empty': 'proved', 'some': 'WRONG'}.get(a) or ('too large' if TOO_LARGE.search(a) and a[0] == 'r' else 'cannot be said' if a[0] == 'c' else 'refused')
                 count[kind, what] += 1
                 if what == 'cannot be said': count['cannot be said', a[16:]] += 1
-                if what == 'refused': count['refused claim', a[:90]] += 1
+                if what == 'refused': broken.append('REFUSED CLAIM %s  %r %s  %s: %s' % (i, p, opts, kind, a[:120]))
                 if what == 'WRONG': wrong.append((i, p, opts, kind, ask_of))
-                if what == 'proved': count['twin ' + kind, 'reads some' if twin == 'some' else 'also true' if twin == 'empty' else 'too large'] += 1
+                if what == 'proved' and twin: count['twin ' + kind, 'reads some' if twin == 'some' else 'also true' if twin == 'empty' else 'too large'] += 1
                 if what in ('proved', 'WRONG'): asked[i] = 1
             if any(r[0].startswith('tests/mixed/') and r[4] == 'empty' for r in rows): count['mixed set', 'patterns with a proved claim'] += 1
-        fails = list(ex.map(show, wrong[:SHOWN]))
+        fails = list(ex.map(show, wrong[:SHOWN])) + broken
     fails += ['WRONG %s  %r %s  %s: %s' % (*w[:4], w[4][1]) for w in wrong[SHOWN:]]
     count['patterns', 'with a claim answered'] = len(asked)
     if pin:
         for (a, b), n in sorted(count.items()):
             if b in ('proved', 'reads some') or a in ('patterns', 'mixed set'): print('floor\t%s\t%s\t%d' % (a, b, n * 98 // 100))
-            elif a == 'not asked': print('reason\t%s\t%s\t%d' % (a, b, n))
+            elif a in ('not asked', 'cannot be said'): print('reason\t%s\t%s\t%d' % (a, b, n))
         return 0
     print('%d patterns; facts of %s' % (len(blocks), 'the compiler that proves them' if FACTS == BIN else FACTS))
     print('%-10s' % 'kind' + ''.join('%16s' % w for w in ('proved', 'WRONG', 'too large', 'refused', 'cannot be said')))
@@ -267,8 +305,9 @@ def main(pin):
         table = [l.rstrip('\n').split('\t') for l in open(os.path.join(HERE, 'floors.tsv')) if l.strip() and l[0] != '#']
         for w, a, b, n in table:
             if w == 'floor' and (count[a, b] < int(n) or not count[a, b]): fails.append('FLOOR %s, %s: %d, floor %s' % (a, b, count[a, b], n))
-        known = {b for w, a, b, _ in table if w == 'reason'}
-        fails += ['REASON not in floors.tsv: %d patterns not asked: %s' % (n, b) for (a, b), n in count.items() if a == 'not asked' and b not in known]
+        known = {(a, b) for w, a, b, _ in table if w == 'reason'}
+        fails += ['REASON not in floors.tsv: %d %s: %s' % (n, a, b) for (a, b), n in count.items()
+                  if a in ('not asked', 'cannot be said') and (a, b) not in known]
     else: print('a part of the corpus: floors not compared')
     for l in fails: print('FAIL: ' + l, file=sys.stderr)
     print('checks passed: %d\nchecks failed: %d' % (sum(count[k, 'proved'] for k in KINDS), len(fails)))
