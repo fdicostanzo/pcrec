@@ -1,0 +1,46 @@
+selftest ok  no drops: 12 a stratum, 48 M, 24 N
+selftest ok  two W/tab drops refilled from W/tab spares 13 and 14, in rank order
+selftest ok  the other strata unchanged by W/tab drops
+selftest ok  six W/tab drops: W/tab has 10, never refilled from another stratum
+selftest ok  nine W/tab drops: 7 judged, stratum under 8 -> INCOMPLETE
+selftest ok  five drops in each of two strata: M 46 >= 40, strata 11 each, floors ok
+selftest ok  seven drops in every stratum: M 36 under the floor 40 -> INCOMPLETE
+selftest ok  thirteen N drops: N 19 under its floor 20 -> INCOMPLETE; N refilled in rank order
+selftest ok  N row whose texts differ is a FAILURE
+selftest ok  N row with equal texts holding sh is kept
+selftest ok  M row whose W differs from no-window-skip's text is dropped
+selftest ok  M row with two sites is dropped
+selftest ok  M row whose W keeps the hop is dropped
+selftest ok  M row whose leg compiler cannot build is dropped (never kept unchecked)
+r68a_census selftest PASS
+selftest ok  all marks hold, no veto: LAND 
+selftest ok  a veto leg not run: UNREAD, FACT STOP 
+selftest ok  mark A alone: DROP A 
+selftest ok  mark B: dense mean 1.06: DROP B 
+selftest ok  mark C: five natural cells at 1.15: DROP C 
+selftest ok  mark C: one natural cell at 1.25: DROP C 
+selftest ok  mark D: three near cells at 1.6: DROP D 
+selftest ok  mark E: stratum W/tab natural 1.06: DROP E[W/tab] 
+selftest ok  VOID: null on log over 5 %: VOID 
+selftest ok  FREEZE-7: a measured loss beside a VOID text is a DROP 
+selftest ok  INCOMPLETE: a round missing 
+selftest ok  INCOMPLETE: perf multiplexing 
+selftest ok  RED: one program answers differently 
+selftest ok  RED: the fixed point's two programs disagree 
+selftest ok  a veto: mac-clang-O2 none mean 1.10: VETO, FACT STOP 
+selftest ok  a veto: x86-gcc-O3 seven natural cells of 192 at 1.2 (over 5 %? no: 7 > 9.6 is false): no veto 
+selftest ok  a veto: x86-gcc-O3 eleven natural cells at 1.2 (more than 5 % of 192): VETO 
+selftest ok  the fixed point over 0.40 VOIDs the gcc leg 
+selftest ok  the fixed point over 0.40 in the clang leg: printed only 
+selftest ok  a veto leg with a VOID text: UNREAD 
+selftest ok  no byte weight (R-5): unequal text sizes, mean natural 0.9266 = equal-weight 0.9266 (byte-weighted would be 0.9094), log 1.30 and prose 0.70 each one ratio; equal sizes read the same
+selftest ok  files written and the hop-wins line: ['# gcc hop wins (W/H > 1 + null on any text): 0 of 48 M rows, 0 of 3 corpus sites']
+r68a_ana selftest PASS
+selftest ok  a dry run after the not-before (2000-01-01T01:00, now Wed Dec 30 19:29:28 EST 2026) reads ready with that same value
+selftest ok  the env form R68A_NOT_BEFORE, printed as given
+selftest ok  the argument wins over the env (the set's dry run)
+selftest ok  a leg dry run without a not-before refuses (exit 2)
+selftest ok  a leg RUN without a not-before refuses (exit 2)
+selftest ok  a relative or malformed value refuses
+selftest ok  no date-time computation anywhere in the job (outside this selftest)
+r68a_job selftest-notbefore PASS

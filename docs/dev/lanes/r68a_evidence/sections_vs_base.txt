@@ -1,0 +1,29 @@
+# sections at the lane tip (b1abae484 + renderer/floor fixes pending) vs BASE 4c57fae73, make -k -j4 CC=gcc-16, the Mac, 2026-12-30
+## make verdicts, tip:
+make: *** [test-gentimeout] Error 1
+make: *** [test-memfn-rows] Error 1
+make: *** [test-rxtsource] Error 1
+make: *** [test-startset] Error 1
+make: *** [test-codegen] Error 1
+make: *** [test-memfn-g2] Error 1
+## make verdicts, base:
+make: *** [test-gentimeout] Error 1
+make: *** [test-rxtsource] Error 1
+make: *** [test-startset] Error 1
+make: *** [test-codegen] Error 1
+make: *** [test-memfn-g2] Error 1
+## FAIL lines (numbers >= 4 digits normalised) at tip only:
+FAIL: floor walk-table neg_other: 8 < 13
+FAIL: renderer E-find/D-hors/B-hors: its witness '..' printed FDROUTE triples [('E-find', 'R7w', 'B-walk')], not the declared one
+## at base only:
+FAIL: C1 leg A != leg B — pcrec's parser and run.sh's disagree about what the corpus says:
+FAIL: C1 leg B != leg C — run.sh's parser and verify_rxt.py's disagree:
+FAIL: unit case 62: 0 selector calls in the walk, 1 __q16 calls in the selector (1 and 1)
+## after the fixes (5f262fc7d): run_g2_win.sh FAIL lines
+   1    1 FAIL: floor default loops report: 5 < 7
+   1    1 FAIL: floor head 64 loops report: 5 < 7
+  39    1 FAIL: unit case N: 0 selector calls in the walk, 1 __q16 calls in the selector (1 and 1)
+## base run_g2_win.sh FAIL lines: 41, tip after fix: 41
+## run_rows.sh after the fix:
+checks passed: 281
+checks failed: 0

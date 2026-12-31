@@ -1,0 +1,54 @@
+== r68a mac-gcc-O2 step inputs 17:52:14
+== r68a mac-gcc-O2 step worktree 17:52:14
+== r68a mac-gcc-O2 step build 17:52:14
+== r68a mac-gcc-O2 step texts+bundle 17:52:38
+r68a_rows: 15 rows (M 8, N 4, fixed point 2, corpus report 1 patterns / 3 sites with fp_n)
+r68a_bundle COMPLETE rows 15 refused 0 made texts (dense 10 freq.set 10 late 5 near 9 none 10)
+== r68a mac-gcc-O2 step manifest 17:52:44
+R68A TIMES leg=mac-gcc-O2 not-before=smoke U=5b8de7134dbdc8ae23c828e58e821612a4dd79c2 texts=90 manifest-sha256=222506fc195d4cb46ab706a1be1a15f569bd4183faddfe7ca046dc793b0b8fc1
+== r68a mac-gcc-O2 step drops 17:52:44
+R68ADROPS bench root /Users/claude/pcrec-bench/bench: 0 patterns, 0 search texts; R-67 list 190 patterns; dropped 0 rows
+== r68a mac-gcc-O2 step census 17:52:44
+R68ACENSUS leg=mac-gcc-O2 M=8 N=4 strata=W/tab:2,R/tab:2,W/cmp:2,R/cmp:2 dropped=84 failures=0 INCOMPLETE M judged 8 under its floor 40; N judged 4 under its floor 20; stratum W/tab judged 2 under 8 (mark E, FREEZE-3); stratum R/tab judged 2 under 8 (mark E, FREEZE-3); stratum W/cmp judged 2 under 8 (mark E, FREEZE-3); stratum R/cmp judged 2 under 8 (mark E, FREEZE-3)
+== r68a mac-gcc-O2 step placements 17:52:45
+== r68a mac-gcc-O2 step answers 17:52:46
+R68AANSWERS cells 114 red 0
+== r68a mac-gcc-O2 step timing run 1 17:52:53
+rows 15 missing files 0
+ptime COMPLETE programs 132 bad 0
+LEGSTATUS mac-gcc-O2 CLEAR 
+== r68a mac-gcc-O2 step verdict 17:53:05
+SMOKE VERDICT a leg mac-gcc-O2 CLEAR
+== r68a mac-clang-O2 step inputs 17:53:05
+== r68a mac-clang-O2 step worktree 17:53:05
+== r68a mac-clang-O2 step build 17:53:06
+== r68a mac-clang-O2 step texts+bundle 17:53:30
+r68a_rows: 15 rows (M 8, N 4, fixed point 2, corpus report 1 patterns / 3 sites with fp_n)
+r68a_bundle COMPLETE rows 15 refused 0 made texts (dense 10 freq.set 10 late 5 near 9 none 10)
+== r68a mac-clang-O2 step manifest 17:53:35
+R68A TIMES leg=mac-clang-O2 not-before=smoke U=5b8de7134dbdc8ae23c828e58e821612a4dd79c2 texts=90 manifest-sha256=222506fc195d4cb46ab706a1be1a15f569bd4183faddfe7ca046dc793b0b8fc1
+== r68a mac-clang-O2 step drops 17:53:35
+R68ADROPS bench root /Users/claude/pcrec-bench/bench: 0 patterns, 0 search texts; R-67 list 190 patterns; dropped 0 rows
+== r68a mac-clang-O2 step census 17:53:35
+R68ACENSUS leg=mac-clang-O2 M=8 N=4 strata=W/tab:2,R/tab:2,W/cmp:2,R/cmp:2 dropped=84 failures=0 INCOMPLETE M judged 8 under its floor 40; N judged 4 under its floor 20; stratum W/tab judged 2 under 8 (mark E, FREEZE-3); stratum R/tab judged 2 under 8 (mark E, FREEZE-3); stratum W/cmp judged 2 under 8 (mark E, FREEZE-3); stratum R/cmp judged 2 under 8 (mark E, FREEZE-3)
+== r68a mac-clang-O2 step placements 17:53:36
+== r68a mac-clang-O2 step answers 17:53:37
+R68AANSWERS cells 114 red 0
+== r68a mac-clang-O2 step timing run 1 17:53:44
+rows 15 missing files 0
+ptime COMPLETE programs 132 bad 0
+LEGSTATUS mac-clang-O2 UNREAD null over 5 % on short
+== r68a mac-clang-O2 step verdict 17:53:56
+SMOKE VERDICT a leg mac-clang-O2 UNREAD null over 5 % on short
+== /var/tmp/pcrec-claude/scratch/r68a/job/smoke5/mac-gcc-O2
+R68A TIMES leg=mac-gcc-O2 not-before=smoke U=5b8de7134dbdc8ae23c828e58e821612a4dd79c2 texts=90 manifest-sha256=222506fc195d4cb46ab706a1be1a15f569bd4183faddfe7ca046dc793b0b8fc1
+SMOKE VERDICT a leg mac-gcc-O2 CLEAR
+== /var/tmp/pcrec-claude/scratch/r68a/job/smoke5/mac-clang-O2
+R68A TIMES leg=mac-clang-O2 not-before=smoke U=5b8de7134dbdc8ae23c828e58e821612a4dd79c2 texts=90 manifest-sha256=222506fc195d4cb46ab706a1be1a15f569bd4183faddfe7ca046dc793b0b8fc1
+SMOKE VERDICT a leg mac-clang-O2 UNREAD null over 5 % on short
+SMOKE VERDICT a gcc VOID x86-gcc-O2 not run
+SMOKE VERDICT a clang VOID x86-clang-O2 not run
+UNREAD x86-gcc-O3 not run
+UNREAD x86-clang-O3 not run
+UNREAD mac-clang-O2 null over 5 % on short
+SMOKE VERDICT a FACT STOP gcc VOID x86-gcc-O2 not run; clang VOID x86-clang-O2 not run; UNREAD x86-gcc-O3 not run; UNREAD x86-clang-O3 not run; UNREAD mac-clang-O2 null over 5 % on short

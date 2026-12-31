@@ -1,0 +1,24 @@
+TEXTS at 4c57fae73 (NEW stretches; r68time_rule.md "Texts"); figures are per byte (a call for short): no text is weighed by its size, each is one ratio in its mean (R-5)
+text prose bytes 262144 sha256 a59689ebf29bfae999351bdecd132154ccb39afbaf5238002d4cffad3d873098 from  docs/spec (9 files): docs/spec/cli.md docs/spec/facts_listing.md docs/spec/findings.md docs/spec/ir_listing.md docs/spec/pattern_language.md docs/spec/registry.md docs/spec/subst_api.md docs/spec/table_contract.md docs/spec/vars.md (BAN-filtered lines, the first 262144 bytes)
+text source bytes 262144 sha256 123b00584be0dd671bf3aebe1db80bfee236eed186eb0c72b90ce0e7a22c854b from  src/opt + src/facts (30 files): src/opt/altcls.c src/opt/altnf.c src/opt/atomic.c src/opt/callgraph.c src/opt/callout.c src/opt/derive.c src/opt/dfamemo.c src/opt/lower_enc.c src/opt/mark_finish.c src/opt/mark_regs.c src/opt/minimize.c src/opt/mrl.c src/opt/possessify.c src/opt/postresolve.c src/opt/revdet.c src/opt/scan_choice.c src/opt/scanedge.c src/opt/select_engine.c src/opt/span.c src/facts/desc.c src/facts/endwin.c src/facts/facts.c src/facts/groups.c src/facts/kinds.c src/facts/kset.c src/facts/landctx.c src/facts/req.c src/facts/startanch.c src/facts/startset.c src/facts/widths.c (BAN-filtered lines, the first 262144 bytes)
+text records bytes 262144 sha256 16b1b8ad824762a406c7cf99660de7e5c31f0759a83c471811fa6c31fc2078b5 from third_party/ucd-16.0.0/UnicodeData.txt [500066, 762219)
+text log bytes 207323 sha256 ca5c9fc4336d04ff15d634b0797b416673c54738c138c09817a5183db6d25c58 from third_party/elastic-examples-apache-logs-bc53b584/apache_logs.txt [262183, 299924) [563037, 599861) [862179, 999976)
+text short bytes 8192 sha256 bd8ef3db21eb8178f56431da1f3acc34780661c4d37621b139fd749ff171e83e from the four, 60-byte cuts (256 subjects of 8 to 40 bytes in the driver)
+DEVIATION log: 207323 bytes, not 262144: third_party/elastic-examples-apache-logs-bc53b584/apache_logs.txt holds 1,000,000 bytes and the earlier lanes took three stretches of it, so the log is its three UNUSED stretches, each cut to whole lines, BAN-filtered, joined (ACCEPTED: R-4, the kit manager; R-5, main)
+OVERLAP CHECK (the earlier lanes' stretches read from their committed code; raw byte offsets for log and records, file names for prose and source):
+  loopmend log: its stretch [300000, 562844) of third_party/elastic-examples-apache-logs-bc53b584/apache_logs.txt; ours [262183, 299924) [563037, 599861) [862179, 999976): overlap: none
+  loopmend records: its stretch [0, 262172) of third_party/ucd-16.0.0/UnicodeData.txt; ours [500066, 762219): overlap: none
+  loopmend prose: its files docs/spec/match_api.md docs/spec/tuning.md; ours 9 files under docs/spec/: overlap: none (no file in common)
+  loopmend source: its files memfn/src/compose.c memfn/src/finder.c memfn/src/formhash.c memfn/src/generic.c memfn/src/kit.h memfn/src/ofsskip.c memfn/src/window_ren.c; ours 30 files under src/facts/ src/opt/: overlap: none (no file in common)
+  u2time log: its stretch [300000, 562844) of third_party/elastic-examples-apache-logs-bc53b584/apache_logs.txt; ours [262183, 299924) [563037, 599861) [862179, 999976): overlap: none
+  u2time records: its stretch [0, 262172) of third_party/ucd-16.0.0/UnicodeData.txt; ours [500066, 762219): overlap: none
+  u2time prose: its files docs/spec/match_api.md docs/spec/tuning.md; ours 9 files under docs/spec/: overlap: none (no file in common)
+  u2time source: its files memfn/src/compose.c memfn/src/finder.c memfn/src/formhash.c memfn/src/generic.c memfn/src/kit.h memfn/src/ofsskip.c memfn/src/window_ren.c; ours 30 files under src/facts/ src/opt/: overlap: none (no file in common)
+  loopwhy log: its stretch [600000, 862144) of third_party/elastic-examples-apache-logs-bc53b584/apache_logs.txt; ours [262183, 299924) [563037, 599861) [862179, 999976): overlap: none
+  loopwhy records: its stretch [1100000, 1362144) of third_party/ucd-16.0.0/UnicodeData.txt; ours [500066, 762219): overlap: none
+  loopwhy prose: its files APPROACH.md docs/spec/limits.md docs/spec/measures.md docs/spec/rxt_format.md docs/testing.md; ours 9 files under docs/spec/: overlap: none (no file in common)
+  loopwhy source: its files src/ir/ src/parse/; ours 30 files under src/facts/ src/opt/: overlap: none (no file in common)
+  r67list log: its stretch [0, 262144) of third_party/elastic-examples-apache-logs-bc53b584/apache_logs.txt; ours [262183, 299924) [563037, 599861) [862179, 999976): overlap: none
+  r67list records: its stretch [1600000, 1862144) of third_party/ucd-16.0.0/UnicodeData.txt; ours [500066, 762219): overlap: none
+  r67list prose: its files docs/design/memfn/ docs/guide/; ours 9 files under docs/spec/: overlap: none (no file in common)
+  r67list source: its files src/gen/; ours 30 files under src/facts/ src/opt/: overlap: none (no file in common)

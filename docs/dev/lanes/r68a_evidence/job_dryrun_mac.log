@@ -1,10 +1,40 @@
-would make the worktree /Users/claude/pcrec/worktrees/r68a-U at 8ae3b9d348c42fcfa6789b5f14fb61a212ecf5e7 (detached), build U, U2, trace-U, then in /var/tmp/pcrec-claude/scratch/r68a/run-mac-8ae3b9d34:
-  rows: the frozen population (96; judged 48 M + 24 N), the fixed point x2, the corpus report (6 patterns + fp_n); legs: mac-gcc-O2 mac-clang-O2
-  a leg: 234 programs x 4 placements x 35 rounds = 32760 processes on core 6; selftests: r68a_census selftest PASS; r68a_ana selftest PASS
-  WALL ESTIMATE: 58 min a leg (T_PROG 0.10 s a program, the Mac smoke's measure), 2.1 h for 2 legs with the builds; at most twice the legs' part if every leg runs VOID once more
+# r68a_job.sh --dry-run --not-before 2026-12-31T01:00, the Mac, 2026-12-30 19:3x, U_SHA 5f262fc7d (utree an archive of it)
+checks: commits, tools, rule FROZEN + sha256, population file + rows sha256, moved.tsv, the skip-floor row at U_SHA; r68a_census selftest PASS; r68a_ana selftest PASS; r68a_job selftest-notbefore PASS
+the sample (measured here): the first judged row of each M stratum and of each N stratum, the fixed point x2, one corpus pattern; 1 placement, 3 rounds
+measured once a box (cached in /var/tmp/pcrec-claude/scratch/r68a/dry-mac-5f262fc7d): one pcrec build 8.8 s, the sample's bundle 3.8 s, the drops 0.1 s
+LEG mac-gcc-O2: T_PROG 0.113 s a program (measured: 78 sample processes in 8.8 s on this box), timing 32760 processes = 62 min, + builds/bundle/census/placements 2 min = WALL 64 min; if it runs VOID once more, 126 min
+LEG mac-clang-O2: T_PROG 0.115 s a program (measured: 78 sample processes in 9.0 s on this box), timing 32760 processes = 63 min, + builds/bundle/census/placements 2 min = WALL 65 min; if it runs VOID once more, 128 min
+LEG x86-gcc-O2: not this box's (the mac box): its estimate is measured by its own --leg x86-gcc-O2 --dry-run there
+LEG x86-clang-O2: not this box's (the mac box): its estimate is measured by its own --leg x86-clang-O2 --dry-run there
+LEG x86-gcc-O3: not this box's (the mac box): its estimate is measured by its own --leg x86-gcc-O3 --dry-run there
+LEG x86-clang-O3: not this box's (the mac box): its estimate is measured by its own --leg x86-clang-O3 --dry-run there
 boxqueue: not-before 2026-12-31T01:00
-boxqueue: cap 16824
+boxqueue: cap 9471
 boxqueue: patience none
-boxqueue: est 7512
+boxqueue: est 7607
+boxqueue: idle-ok
+boxqueue: expect verdict=1 lines=^VERDICT 
+
+# the earlier per-leg dry runs (the job fork, 18:13, U_SHA 8ae3b9d34 job at caa7d9741; a 1-round sample):
+### --leg mac-gcc-O2 --dry-run
+checks: commits, tools, rule FROZEN + sha256, population file + rows sha256, moved.tsv, the skip-floor row at U_SHA; r68a_census selftest PASS; r68a_ana selftest PASS
+the sample (measured here): the first judged row of each M stratum and of each N stratum, the fixed point x2, one corpus pattern; 1 placement, 1 round
+measured once a box (cached in /var/tmp/pcrec-claude/scratch/r68a/job/dry1): one pcrec build 14.9 s, the sample's bundle 5.1 s, the drops 0.2 s
+LEG mac-gcc-O2: T_PROG 0.151 s a program (measured: 26 sample programs in 3.9 s on this box), timing 32760 processes = 83 min, + builds/bundle/census/placements 3 min = WALL 85 min  ** OVER 70 MIN **; if it runs VOID once more, 168 min
+boxqueue: not-before 2026-12-31T01:00
+boxqueue: cap 11865
+boxqueue: patience none
+boxqueue: est 5032
+boxqueue: idle-ok
+boxqueue: expect verdict=1 lines=^VERDICT 
+### --leg mac-clang-O2 --dry-run
+checks: commits, tools, rule FROZEN + sha256, population file + rows sha256, moved.tsv, the skip-floor row at U_SHA; r68a_census selftest PASS; r68a_ana selftest PASS
+the sample (measured here): the first judged row of each M stratum and of each N stratum, the fixed point x2, one corpus pattern; 1 placement, 1 round
+measured once a box (cached in /var/tmp/pcrec-claude/scratch/r68a/job/dry1): one pcrec build 14.9 s, the sample's bundle 5.1 s, the drops 0.2 s
+LEG mac-clang-O2: T_PROG 0.153 s a program (measured: 26 sample programs in 4.0 s on this box), timing 32760 processes = 84 min, + builds/bundle/census/placements 3 min = WALL 86 min  ** OVER 70 MIN **; if it runs VOID once more, 170 min
+boxqueue: not-before 2026-12-31T01:00
+boxqueue: cap 11975
+boxqueue: patience none
+boxqueue: est 5087
 boxqueue: idle-ok
 boxqueue: expect verdict=1 lines=^VERDICT 
