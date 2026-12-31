@@ -126,7 +126,7 @@ inc()  { echo "INCONCLUSIVE: $*"; inconc=$((inconc + 1)); }
 # selection under which no check ran, is a FAILURE. A helper one group takes
 # from another is defined outside both guards.
 ONLY="${RESOURCE_ONLY:-}"
-GROUPS_ALL="census k7 k67 minfast walk possess vlookbehind altnf subset onepass clskit pfdrop identity"
+GROUPS_ALL="census k7 k67 minfast walk possess vlookbehind altnf subset onepass clskit alloc pfdrop identity"
 for g in $ONLY; do
     case " $GROUPS_ALL " in
         *" $g "*) ;;
@@ -2756,6 +2756,8 @@ done
 
 echo
 
+fi   # group clskit
+
 # ---------------------------------------------------------------------------
 # Section 2 — a real allocation failure is DIAGNOSED, not aborted.
 #
@@ -2777,6 +2779,7 @@ echo
 # under any plausible future budget, so this stays a positive control for the
 # allocator paths no matter how PCREC_MAX_SUBSET_ELEMS is retuned.
 # ---------------------------------------------------------------------------
+if group alloc "[K7] Sections 2 and 2b: allocation failure is diagnosed"; then
 enomem_case() {   # enomem_case <vlimKB> <pattern> [pcrec flags...]
     local vlim="$1" pat="$2"; shift 2
     local out="$WORKDIR/e.c"
@@ -2936,7 +2939,7 @@ else
         bad "[K99] the command line under the injector: $(grep '^FAIL' "$WORKDIR/cli_alloc.out" | head -3)"
     fi
 fi
-fi   # group clskit
+fi   # group alloc
 
 echo
 

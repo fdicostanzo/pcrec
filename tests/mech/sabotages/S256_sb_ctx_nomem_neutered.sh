@@ -12,7 +12,7 @@
 SAB_ID="S256-sb-ctx-nomem-neutered"
 SAB_FILE="src/core/sb.c"
 SAB_SUITES="resource"
-SAB_GROUPS="resource:k7"
+SAB_GROUPS="resource:alloc"
 SAB_DESC="pcrec_sb_nomem's pcrec_ctx_nomem route is neutered, so EVERY attached StrBuf realloc failure aborts, restoring K7's worst case on every compile's csb/hsb/vmsb/irsb/scr_test/scr_desc buffer, not only the two F1 missed"
 SAB_DOC_FIGURE="tests/resource/run_resource_tests.sh Section 2 (ulimit -v, Linux) and Section 2b ([REVW.U L8-F6(b)] the allocation-failure injector, darwin-viable) are the two detectors; every witness writes emitted C through a StrBuf, so this plant is reachable from either. Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S256."
 SAB_COUNT=1

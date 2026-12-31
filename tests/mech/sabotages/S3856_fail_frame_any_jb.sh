@@ -8,7 +8,7 @@
 SAB_ID="S3856-fail-frame-any-jb"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES="core resource"
-SAB_GROUPS="resource:k7"
+SAB_GROUPS="resource:alloc"
 SAB_DESC='pcrec_ctx_fail jumps to Ctx.jb and reads no frame: a FAIL frame armed on its own jmp_buf (the per-ask frame) receives nothing'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3856."
 SAB_REACH_POP='tests/core/scope_check.c|^ +pcrec_frame_arm\(&fx, &fx_ask, &fx_jb6, PCREC_FRAME_FAIL\);|1'
