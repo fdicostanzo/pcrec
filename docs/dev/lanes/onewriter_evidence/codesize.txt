@@ -1,0 +1,18 @@
+^(?:[a-f]\d?){900}$                today  312609 trial  545036 short  290674
+^(?:[a-f]\d?){1300}$               today  445410 trial  781437 short  414275
+^(?:[a-f]+\d){1300}$               today  444811 trial  791835 short  446971
+^(?:\w+ ){1200}\w+$                today  411782 trial  687993 short  369417
+^(?:[^,\n]*,){1200}                today  211987 trial  402778 short  235774
+^[ab]*a[ab]{8}$                    today  219159 trial  353841 short  189403
+^(?:[a-f]\d){1000}$                today  345561 trial  499485 short  271121
+^\w{1,500}$                        today  332292 trial  391227 short  208115
+patterns 500 not C 0
+short against today: median -488; grows on 11; most: 
+  ('u', '^\\p{Alphabetic}+$')                                  67522 -> 74418 
+  ('u', '^\\p{L}+')                                            65612 -> 72009 
+  ('u', '^\\p{L}$')                                            66035 -> 71253 
+  ('', '^(?=([a-z]+)+%)[a-z]*zqxjzqxjeeeeeeee(?=(ee))')        37909 -> 39007 
+  ('', '(?m)^(.*) - (.*) \\[(.*)\\] "(.*) (.*) (.*)" (\\d+) (\ 45058 -> 45675 
+  ('u', '^(.+)\\W(.+)..$')                                     46313 -> 46857 
+  ('', '(?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)')        20025 -> 20405 
+  ('', '^(?!([a-z]+)+#)a[a-z]*qxjzqxj@eeeee(?=(@))')           37645 -> 37773

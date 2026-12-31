@@ -1,0 +1,40 @@
+# front2.py, by main, 2026-12-30 15:45: median cycles a call over ten placements, the 13 VM cells of the class that failed.
+# Zt today, Zu today again, Zs new, Zg new with the empty text not merged into the length test, Zf new with the reject path falling through (one jump inverted in the assembly).
+## core 4, seeds P1
+eax zero before the test, merged test: [(1025, True, True), (1073, True, True), (5855, True, True), (5857, True, True), (5858, True, True), (5860, True, True), (5861, True, True), (5862, True, True), (5863, True, True), (5864, True, True), (5865, True, True), (6011, True, True), (6035, True, True)]
+1025 Zt 9.01 Zu 9.01 Zs 9.00 Zg 9.00 Zf 9.00
+1073 Zt 9.21 Zu 9.21 Zs 10.07 Zg 10.05 Zf 9.10
+5855 Zt 9.76 Zu 9.76 Zs 10.26 Zg 10.19 Zf 9.32
+5857 Zt 11.25 Zu 11.18 Zs 12.96 Zg 11.48 Zf 11.25
+5858 Zt 9.57 Zu 9.57 Zs 10.19 Zg 10.19 Zf 9.27
+5860 Zt 9.38 Zu 9.38 Zs 10.13 Zg 10.13 Zf 9.16
+5861 Zt 9.19 Zu 9.20 Zs 10.07 Zg 9.57 Zf 9.08
+5862 Zt 9.20 Zu 9.19 Zs 10.07 Zg 10.05 Zf 9.09
+5863 Zt 12.68 Zu 12.73 Zs 13.85 Zg 13.69 Zf 12.01
+5864 Zt 9.57 Zu 9.57 Zs 10.19 Zg 10.17 Zf 9.27
+5865 Zt 9.38 Zu 9.38 Zs 10.13 Zg 9.16 Zf 9.18
+6011 Zt 9.57 Zu 9.57 Zs 10.19 Zg 10.19 Zf 9.29
+6035 Zt 9.57 Zu 9.57 Zs 10.19 Zg 10.19 Zf 9.24
+Zu median over today +0.00
+Zs median over today +0.75
+Zg median over today +0.62
+Zf median over today -0.22
+## core 6, seeds P2
+eax zero before the test, merged test: [(1025, True, True), (1073, True, True), (5855, True, True), (5857, True, True), (5858, True, True), (5860, True, True), (5861, True, True), (5862, True, True), (5863, True, True), (5864, True, True), (5865, True, True), (6011, True, True), (6035, True, True)]
+1025 Zt 9.01 Zu 9.01 Zs 9.00 Zg 9.00 Zf 9.00
+1073 Zt 9.19 Zu 9.19 Zs 10.07 Zg 9.08 Zf 9.08
+5855 Zt 9.76 Zu 9.76 Zs 10.26 Zg 10.19 Zf 9.32
+5857 Zt 9.19 Zu 9.19 Zs 10.07 Zg 10.06 Zf 9.08
+5858 Zt 9.57 Zu 9.57 Zs 10.19 Zg 10.17 Zf 9.24
+5860 Zt 9.38 Zu 9.38 Zs 10.13 Zg 9.16 Zf 9.16
+5861 Zt 9.19 Zu 9.19 Zs 10.07 Zg 9.57 Zf 9.09
+5862 Zt 9.19 Zu 9.19 Zs 10.07 Zg 10.06 Zf 9.09
+5863 Zt 9.76 Zu 9.76 Zs 10.26 Zg 9.66 Zf 9.32
+5864 Zt 9.57 Zu 9.57 Zs 10.19 Zg 10.17 Zf 9.24
+5865 Zt 9.38 Zu 9.38 Zs 10.13 Zg 10.12 Zf 9.18
+6011 Zt 9.57 Zu 9.57 Zs 10.19 Zg 10.19 Zf 9.29
+6035 Zt 9.57 Zu 9.57 Zs 10.19 Zg 9.24 Zf 9.24
+Zu median over today +0.00
+Zs median over today +0.62
+Zg median over today +0.43
+Zf median over today -0.22

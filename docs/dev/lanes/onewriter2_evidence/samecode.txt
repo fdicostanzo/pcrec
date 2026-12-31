@@ -1,0 +1,4 @@
+samecode.py walker TRIAL RUN (the timed texts of run/ against the trial of trial.diff, respelled after the run; arms new and new out of line):
+patterns 492, artifacts 984: object code equal 984, text equal 0 []
+samecode.py group TRIAL:
+patterns with a group step and no walker 2421: text equal 300, object code equal 2421 []

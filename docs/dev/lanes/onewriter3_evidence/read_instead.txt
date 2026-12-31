@@ -1,0 +1,4 @@
+uniform_fold, corpus default: artifacts 7464, a DFA by today's reader 5939; new text: by today's reader 5727, by `_byte_class[256]` or `size_t at = start, last = (size_t)-1;` 5939; the two disagree on 0
+uniform_fold, corpus --engine=dfa: artifacts 5500, a DFA by today's reader 5250; new text: by today's reader 4916, by `_byte_class[256]` or `size_t at = start, last = (size_t)-1;` 5250; the two disagree on 0
+gstart_diff: patterns 24; three-way and start_max, today [17, 9]; new text by today's reader [0, 9], by `if (at == search_from)` [8, 9]; neither, new: []
+match_here, splits 1154; today: seeded 168; today: next-byte 170; today: seeded, and the start reads the table 168; today: next-byte, the table is the start part's own 38; new, old reader: next-byte with the cut left out 168; new: seeded 112; new: last-newline 816

@@ -1,0 +1,17 @@
+the 13 cells on VM artifacts: 13 found, +0.87 cycles over the twin's, limit 1.5 -> holds
+the cells on DFA artifacts of the same class: 14, -0.12 cycles, -1.1 % over the twin's, the old marks -> holds
+cells 1683, noise |u-t| median 0.70 cycles, p95 11.3 %; better 1367, worse 1, summed -38974 cycles -> part 1 holds
+classes asked 210, over the mark 0 -> part 2 holds []
+GATE PASS
+PLANT 2 cycles over the twin on the 13:
+   the 13 cells on VM artifacts: 13 found, +2.00 cycles over the twin's, limit 1.5 -> FAILS
+   the cells on DFA artifacts of the same class: 14, -0.12 cycles, -1.1 % over the twin's, the old marks -> holds
+   cells 1683, noise |u-t| median 0.70 cycles, p95 11.3 %; better 1367, worse 1, summed -38960 cycles -> part 1 holds
+   classes asked 210, over the mark 1 -> part 2 FAILS [('the 13', 13, 2.0)]
+   NO
+PLANT 1 cycle over the twin on the DFA cells of the class:
+   the 13 cells on VM artifacts: 13 found, +0.87 cycles over the twin's, limit 1.5 -> holds
+   the cells on DFA artifacts of the same class: 14, +1.00 cycles, +10.1 % over the twin's, the old marks -> FAILS
+   cells 1683, noise |u-t| median 0.70 cycles, p95 11.3 %; better 1366, worse 1, summed -38955 cycles -> part 1 holds
+   classes asked 210, over the mark 1 -> part 2 FAILS [('the DFA cells of the class', 14, 1.0, 10.1)]
+   NO
