@@ -122,3 +122,53 @@ the list's U= `6ee6d43ed` in emitted bytes.
 - JOB-3, JOB-4, COORD-1, CODE-1, CODE-2: FIX-NOW as proposed (R-14).
 - CODE-3: FIX-NOW in its small form: a checked wlo == 0 assertion and a corrected comment (R-14). There is no PLAN row.
 - Process lesson (run every SAB_REACH under fake compilers at setup): ACCEPTED for the critic skill, to propose to main at delivery.
+
+## Addendum 3: fix read at lane/memfn-r68b (rebuilt without R-67), 2026-12-31
+
+# r429 fix read — R-68 (a) rebuilt without R-67: lane/memfn-r68b (coordinator, 2026-12-31 ~03:30)
+
+Subject of the read: origin/lane/memfn-r68b `92b8abca6` (the GO). BASE `71612097e` (origin/main), built clean from
+`git archive`. The kit hunks (finder.c, options.def, plan_cost.def) are line-identical to r68a's (diff of the two diffs:
+empty). The tip moved during the read to `966f64adb` (b9559c231 the drop list, 78941fcc2 U_SHA, 966f64adb the report);
+no emitted-byte source moved (`git diff --quiet 92b8abca6 966f64adb -- $EMIT`). Rulings read: R-12, R-14 and their
+addenda (worktrees/r68a/.../r68a_rulings.md, copied to R/r68a_rulings_r12.md), r68b's R-0 (R/r68b_rulings.md).
+
+## The checks, one line each
+| check | verdict | evidence |
+|---|---|---|
+| 1. deny == BASE, byte + utf8 | **PASS** | dual sweep, PATS.tsv 6,511 x cap/nocap x byte/utf8 = 26,044 compiles a side (1,810 refusals included): DENY == BASE 26,044/26,044 (.coord/dualsweep2.txt) |
+| 2. movers | **PASS** | NEW != BASE on 18 compiles over 7 patterns (byte cap 6, nocap 7; utf8 cap 2, nocap 3), the same list as r68a's at the R-67 base (`..`, `[^a]{2}(?=a\|)`, `[^abc]{2,4}?`, `\N{2}`, `\b(\w\w)\b`, `\b\w*?\B\w`, `\w\B\w`) |
+| 3. the frozen population's census, as it stands at r68b | **PASS, 0 rows drop** | text level, the rule's tests: M 16/16 in each of W/tab, R/tab, W/cmp, R/cmp; N 16 short + 16 long; 0 N census failures; H == BASE default 96/96; population sha256 a4c30fca (unchanged). Agrees with r68b's committed list at b9559c231 (0 rows; judged M 48 N 24 on every leg), so no refill and no tenth-of-a-stratum STOP is reached. Machine-code test per leg: the lane's drops runs (not re-run here). |
+| 4a. S6001-S6005 REACH (mended per COORD-1) | **PASS** | each row: every expect on the clean tree; NOT on its plant; NOT under PCREC=/usr/bin/true (`*-NEITHER`) nor /usr/bin/false (`*-RC1`). The decline is now a positive marker (`_MF1_WV(`) with the rc checked. main's reach_shape.py: 5 rows, 0 refused (.coord/reach2.txt) |
+| 4b. S6001-S6005 detector | **PASS** | `wrap_shape_check.py --form skip-floor --every 50` on the clean tree: 0 failed; on the five plants (rebuilt from r68b): 60 / 48 / 8 / 16 / 28 failed, rc 1 each (.coord/det.txt) |
+| 5. R-12 (manifest split) | **PASS** | manifest.txt carries only shared inputs (one writer, `write_manifest`, guards against a leg name in it); leg.txt per leg; reader compares manifest.txt whole, reads leg.txt per leg (`leg_facts`, `same_inputs`). `--selftest-manifest` builds six legs with the real writer: LAND on agreement, STOP on a planted mark, STOP on a real text difference. PLANT (the old per-leg line put back): red at the writer guard; with the guard also removed: red at the reader (`the reader LANDs: VERDICT a FACT STOP the legs differ`). The reused-r68a-U check refuses naming both commits. |
+| 6. R-14 | **PASS** | JOB-3: the STOP line carries the leg's verdict.txt (`ended before timing: ... VOID RED`, selftest case). JOB-4: each stratum's marks A-D printed (ana.py, printed only). CODE-1: `zlib.crc32(rid)` (r68a_corpus.py `seed_of`, printed). CODE-2: floors.tsv note per seed per row (BASE/SUBJECT). CODE-3: wrap_shape_check.py's `sf_wlo_probs` CHECKS wlo = 0 and fails loudly by name. JOB-2: the U_SHA comment says it holds the list (the per-box wtprune lines are in the report, not read). |
+| 7. d27frame re-measure (lane: 371 from 426/457/412) | **PASS, reproduced exactly** | my runs (Mac, plain kit, 20,000 cases a seed), BASE / FACT-OFF (same 22-option draw) / SUBJECT: seed 1 502/494/426, seed 2 529/536/457, seed 3 501/500/412. SUBJECT = the lane's figures exactly; least 412 x 0.9 = 370.8 -> 371. The fact alone: -68/-79/-88; the new deny's draw shift: -8/+7/-1 (mixed sign at this base); net -76/-72/-89. checks failed 0 in all 9 runs. |
+| 8. c/ shas Mac vs x86 | **PASS (Mac side)** | r68b built x86_64 (clang -target x86_64-apple-macos, Rosetta) vs arm64 gcc-16: emitted .c + .h byte-equal 412/412. |
+| 9. all selftests | **PASS** | at 92b8abca6 and again at the moved tip 966f64adb: --selftest-notbefore, -drops, -leg, -manifest; r68a_ana.py and r68a_census.py --selftest |
+| 10. the tip's move (drop list, U_SHA) | **PASS, one note** | b9559c231 holds r68a_drops.tsv (0 rows, made at U=32b8a2264, equal to U_SHA b9559c231 in emitted bytes); 78941fcc2 sets U_SHA = b9559c231 and differs from it only in that line. NEW `self_line` (utree accepts a reused r68a-U at a commit whose ONLY change from U_SHA is the job's U_SHA line naming it): drilled on real commits, WANT b9559c231: 78941fcc2 ACCEPT; 966f64adb, 32b8a2264, 92b8abca6 refuse (b9559c231 itself passes by equality first). Note: no selftest covers `self_line` (FIX-1 below). |
+
+## Fix-read findings (PROPOSED)
+- **FIX-1 (maintenance, small): `self_line` has no selftest.** It is a new acceptance path in a refusal (utree's at-U_SHA check, R-12) and
+  nothing in `--selftest-manifest`/`--selftest-drops` drives it; my drill above is its only exercise. Proposed: one case
+  each way (the one-line child ACCEPTED; a child with any other change REFUSED), PLAN or FIX-NOW at the kit's choice; no
+  verdict depends on it tonight (utree makes r68a-U AT U_SHA when it is absent; with the per-box wtprune lines it is absent).
+- **FIX-2 (process, none in code): R-12 addendum's one-line Linux command was not found in the job's code** (the report was
+  not read: lane reports are denied to this round). If the report lacks it, main can run this compile-only line in its
+  tree at U_SHA (build/pcrec built there), and compare with the Mac's figures (r68b build, `-o -` stdout sha256, first 16 hex):
+
+      for p in '[^aeiou][\w.-]' '[[:alnum:]][\w\s]' '(?<![0-9])[A-Za-z]{3}'; do for a in '' --memfn=no-skip-floor; do printf '%s %s %s\n' "$(build/pcrec -p rx --features all --no-captures $a -o - --pattern "$p" | sha256sum | cut -c1-16)" "${a:-W}" "$p"; done; done
+
+  Mac:
+  `35191fe55f8dca71 W [^aeiou][\w.-]` · `9abf37ef9ca40673 --memfn=no-skip-floor [^aeiou][\w.-]` ·
+  `1f3faaed08a9140f W [[:alnum:]][\w\s]` · `2651df9fbb144079 --memfn=no-skip-floor [[:alnum:]][\w\s]` ·
+  `a29ee1dcd60d675d W (?<![0-9])[A-Za-z]{3}` · `a29ee1dcd60d675d --memfn=no-skip-floor (?<![0-9])[A-Za-z]{3}`
+  (rows r68a_000 W/tab, r68a_016, r68a_070 an N row: H == W by design).
+
+No fix-read finding moves an emitted byte, a match or a verdict.
+
+## Process
+Mac suite lock taken 03:20, released 03:25 (sweep, plants, detector, d27 runs inside it). x86_64 builds kept:
+`x86/tree` (41d5fff76) and `x86b/tree` (92b8abca6).
+
+### RULING (kit manager): all eight checks PASS. FIX-1 (a selftest for the U-exemption self_line) is FIX-NOW and goes to r68b.
