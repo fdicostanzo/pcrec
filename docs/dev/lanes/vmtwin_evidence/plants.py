@@ -21,8 +21,9 @@ for l in open(MOV, encoding='latin-1'):
 
 def prepare(tree):
     """The copy gets TREE's own source back, and each file of moved blocks a cut of those blocks beside it."""
+    subprocess.run(['cp', '-r', T + '/tests/harness', T + '/tests/axes', tree + '/tests/'], check=True)
     subprocess.run(['cp', '-r', T + '/src', T + '/lib', T + '/cli', T + '/memfn', tree + '/'], check=True)
-    for f, ns in lines.items():
+    for f, ns in () if os.environ.get('WHOLE') else lines.items():
         ls = open(f'{T}/{f}', 'rb').read().split(b'\n')
         opens = [i for i, x in enumerate(ls) if x.startswith((b'pattern ', b'pattern-esc '))]
         out = ls[:opens[0]]
@@ -70,6 +71,8 @@ def plant(tree, s):
 
 def targets(tree, s):
     t = s['SAB_HARNESS_TARGET']
+    if os.environ.get('WHOLE'):          # no narrowing: the row's own target, or the corpus
+        return ([os.path.join(tree, t)] if t else [tree + '/tests']), (t or '(all)')
     if t.endswith('.rxt') or t and len(glob.glob(f'{tree}/{t}/**/*.rxt', recursive=True)) <= 20:
         return [os.path.join(tree, t)], t
     return [os.path.join(tree, m[:-4] + '.moved.rxt') for m in sorted(moved) if not t or m.startswith(t.rstrip('/') + '/')], (t or '(all)') + ' narrowed'

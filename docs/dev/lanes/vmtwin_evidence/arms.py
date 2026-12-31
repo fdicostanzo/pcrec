@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """vmtwin: which arms of the sabotage matrix, the corpus arm aside, read an artifact whose search left the VM. Every arm
-named by a row that plants in src/ and does not have the `harness` arm: the scripts the arm runs (read from the matrix)
+named by a row that plants in the VM's, possessify's or the capture passes' code and does not have the `harness` arm: the scripts the arm runs (read from the matrix)
 run once in COPY, whose build/pcrec and build/pcrec-harness are wrappers that note each output with RX_VM_SEARCH "dfa".
   python3 -I arms.py TREE COPY OUTDIR [JOBS]     prints: arm, its rows so planted, scripts, exit codes, compiles, moved compiles"""
 import collections, glob, os, re, stat, subprocess, sys
@@ -12,7 +12,7 @@ for f in glob.glob(T + '/tests/mech/sabotages/S*.sh'):
     s = open(f, encoding='utf-8').read()
     g = lambda k: (re.findall(r'^%s=["\']?([^"\'\n]*)' % k, s, re.M) or [''])[-1]
     su = g('SAB_SUITES').split()
-    if 'harness' not in su and re.match(r'src/(gen|opt|core|ir|parse)/', g('SAB_FILE')):
+    if 'harness' not in su and re.match(r'src/(gen/(emit_vm|vm_stmt|emit_comb)|opt/(possessify|mark_|atomic|revdet|mrl|callgraph|select_engine)|core/cpset)', g('SAB_FILE')):
         for a in su:
             rows[a].append(os.path.basename(f).split('_')[0])
 m = open(T + '/tests/mech/run_sabotage_matrix.sh', encoding='utf-8').read()

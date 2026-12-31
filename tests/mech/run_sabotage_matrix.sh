@@ -3522,14 +3522,20 @@ run_one() {
                 [ -n "$SAB_HARNESS_TARGET" ] && target_arg=("$tree/$SAB_HARNESS_TARGET")
                 # [TT-8 FIX] PROCS explicit, never inherited: see INNER_PROCS
                 # above. run.sh reads PROCS itself to size its per-file
-                # worker dispatch. RXTVM=1 as `make test-corpus` has it (K289):
-                # a plant in VM code is seen on a pattern the DFA takes by default.
-                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" RXTVM=1 \
-                    RXTFLAGS="${SAB_HARNESS_RXTFLAGS:-${RXTFLAGS:-}}" \
-                    "${ARMT[@]}" bash "$tree/tests/harness/run.sh" "${target_arg[@]}" \
-                    > "$work/harness.log" 2>&1
-                p="$(grep -m1 '^cases passed:' "$work/harness.log" | grep -oE '[0-9]+')"
-                f="$(grep -m1 '^cases failed:' "$work/harness.log" | grep -oE '[0-9]+')"
+                # worker dispatch. Where the ordinary run is green, a second run
+                # asks for the VM re-run `make test-corpus` has (RXTVM=1, K289):
+                # a plant in VM code is seen on a pattern the DFA takes by
+                # default, and a row already red pays nothing for it.
+                local vm
+                for vm in 0 1; do
+                    PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" RXTVM="$vm" \
+                        RXTFLAGS="${SAB_HARNESS_RXTFLAGS:-${RXTFLAGS:-}}" \
+                        "${ARMT[@]}" bash "$tree/tests/harness/run.sh" "${target_arg[@]}" \
+                        > "$work/harness.log" 2>&1
+                    p="$(grep -m1 '^cases passed:' "$work/harness.log" | grep -oE '[0-9]+')"
+                    f="$(grep -m1 '^cases failed:' "$work/harness.log" | grep -oE '[0-9]+')"
+                    [ "$f" = 0 ] || break
+                done
                 score_arm "$work/harness.log" "$f" "corpus:${f:-ERR}fail/${p:-?}pass"
                 ;;
             registry)

@@ -227,7 +227,7 @@ of patterns is kept: the next default that moves is covered the day it lands.
   `tests/axes/engine_vm_named.sh`; one table, two readers).
 - The population is checked by `tests/size/run_size_log.sh`: the size log's blocks = re-run + refused + on
   the VM already.
-- `tests/harness/vm_rerun_check.sh` (`make test-rxtsource`) shows that it can fail: S6060 to S6066.
+- `tests/harness/vm_rerun_check.sh` (`make test-rxtsource`) shows that it can fail: S6060 to S6067.
 - `make test-axes`' `--engine=vm` arm asks the same of a whole run against a whole run; it is not in `make test`.
 - Off in the sanitizer runs and in `make test-axes` (the baseline of a sweep has one engine per block).
 
