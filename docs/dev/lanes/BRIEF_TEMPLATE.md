@@ -62,6 +62,15 @@ A field with nothing to say is written "none", never dropped.
     covcap-r2, 2026-11-15: "`[ab]{1000}` lists 24" was false on one
     compile).
 
+    POPULATION (any lane that tests, sweeps, counts or times patterns; owner 2026-12-31: "make sure we
+    include intersections et al in example patterns that we use to test optimizations or other features"):
+    <the pattern sets used, and how many patterns each holds of EVERY kind the change can reach: `A&B` and
+    `A&~B` (`--features all,bool-ops`; under `--features all` alone `&` and `~` are plain characters and the
+    kind is silently absent), lookaheads and lookbehinds, groups at fixed places, moving groups, no groups,
+    `\b` and anchors, counted repeats, utf8 and (*UCP). A kind with 0 is named with its reason (refused, not
+    reachable) or gets patterns before the run. The report repeats the table with what ran. Until the shared
+    set of plan row [FEATURE-MIX] exists, tests/bool_ops/pages.rxt and tests/bool_ops_d27/cases.tsv supply `&`.>
+
     (A lane that dispatches CLOUD runs proves each one in its report with the matching
     `git ls-remote origin 'refs/heads/cloud/OWNER/*/NAME*'` line; lanecheck knows only box-queue
     keys, so its report says `OWED: none` and names the cloud runs in their own section; 2026-11-16.)
