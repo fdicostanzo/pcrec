@@ -1,0 +1,2784 @@
+
+#### FAULT J (gcc): 136 programs
+
+== byte-loop: 14 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  j1 prose    n  14    1 /   9 /   0 /   4   sum   -12.51  loss   +0.20 gain  -12.75  median -0.775  worst +0.20  best -2.73   today 3.22
+  j1 log      n  14    0 /   9 /   0 /   5   sum    -9.21  loss   +0.00 gain   -9.34  median -0.781  worst +0.14  best -1.81   today 3.43
+  j1 source   n  14    1 /   9 /   0 /   4   sum   -12.56  loss   +0.17 gain  -12.62  median -0.769  worst +0.17  best -2.72   today 3.19
+  j1 records  n  14    1 /   9 /   0 /   4   sum    -9.68  loss   +0.53 gain  -10.25  median -0.644  worst +0.53  best -2.44   today 3.95
+  j1 none     n  14    0 /  10 /   0 /   4   sum   -13.47  loss   +0.00 gain  -13.71  median -0.858  worst +0.24  best -2.72   today 2.26
+  j1 dense    n  14    0 /   4 /   0 /  10   sum    -2.79  loss   +0.00 gain   -4.00  median -0.009  worst +0.48  best -1.33   today 16.01
+  j1 shfox    n  14    0 /   9 /   0 /   5   sum   -13.21  loss   +0.00 gain  -12.92  median -0.787  worst +0.06  best -2.75   today 3.19
+  j1 shmix    n  14    0 /   9 /   0 /   5   sum    -9.51  loss   +0.00 gain   -9.50  median -0.806  worst +0.16  best -1.99   today 3.38
+  j1 shdense  n  14    0 /   4 /   0 /  10   sum    -2.61  loss   +0.00 gain   -3.98  median +0.025  worst +0.34  best -1.30   today 13.74
+  j2 prose    n  14    0 /  11 /   0 /   3   sum   -16.96  loss   +0.00 gain  -16.69  median -0.887  worst +0.00  best -2.89   today 3.22
+  j2 log      n  14    0 /  11 /   0 /   3   sum   -12.03  loss   +0.00 gain  -11.81  median -0.812  worst -0.03  best -1.86   today 3.43
+  j2 source   n  14    0 /  10 /   0 /   4   sum   -16.58  loss   +0.00 gain  -16.06  median -0.868  worst -0.04  best -2.94   today 3.19
+  j2 records  n  14    0 /  11 /   0 /   3   sum   -14.62  loss   +0.00 gain  -14.73  median -0.912  worst +0.27  best -2.66   today 3.95
+  j2 none     n  14    0 /  13 /   0 /   1   sum   -19.57  loss   +0.00 gain  -19.63  median -0.999  worst +0.05  best -2.99   today 2.26
+  j2 dense    n  14    0 /   4 /   0 /  10   sum    -0.55  loss   +0.00 gain   -2.00  median +0.102  worst +0.65  best -0.67   today 16.01
+  j2 shfox    n  14    0 /  11 /   0 /   3   sum   -14.31  loss   +0.00 gain  -14.29  median -0.748  worst +0.02  best -2.76   today 3.19
+  j2 shmix    n  14    0 /  12 /   0 /   2   sum   -11.93  loss   +0.00 gain  -11.79  median -0.751  worst -0.03  best -1.78   today 3.38
+  j2 shdense  n  14    0 /   2 /   0 /  12   sum    -0.83  loss   +0.00 gain   -1.22  median +0.004  worst +0.49  best -0.63   today 13.74
+  j3 prose    n  14    0 /  12 /   0 /   2   sum   -17.75  loss   +0.00 gain  -17.55  median -0.860  worst -0.00  best -2.99   today 3.22
+  j3 log      n  14    0 /  12 /   0 /   2   sum   -15.96  loss   +0.00 gain  -15.89  median -0.847  worst -0.01  best -2.48   today 3.43
+  j3 source   n  14    0 /  11 /   0 /   3   sum   -16.76  loss   +0.00 gain  -16.72  median -0.858  worst -0.01  best -2.98   today 3.19
+  j3 records  n  14    1 /  10 /   0 /   3   sum   -15.47  loss   +0.82 gain  -15.88  median -0.789  worst +0.82  best -2.90   today 3.95
+  j3 none     n  14    1 /  12 /   0 /   1   sum   -16.95  loss   +1.74 gain  -18.69  median -0.999  worst +1.74  best -3.00   today 2.26
+  j3 dense    n  14    0 /   4 /   0 /  10   sum    -6.49  loss   +0.00 gain   -6.64  median -0.246  worst +0.48  best -2.00   today 16.01
+  j3 shfox    n  14    0 /  13 /   0 /   1   sum   -16.11  loss   +0.00 gain  -16.11  median -0.791  worst -0.00  best -2.75   today 3.19
+  j3 shmix    n  14    0 /  13 /   0 /   1   sum   -15.04  loss   +0.00 gain  -15.02  median -0.761  worst -0.02  best -2.66   today 3.38
+  j3 shdense  n  14    0 /   4 /   0 /  10   sum    -4.25  loss   +0.00 gain   -4.92  median -0.120  worst +0.41  best -1.67   today 13.74
+
+== memchr: 122 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  j3 prose    n 122    0 /   1 /   0 / 121   sum    -0.06  loss   +0.00 gain   -0.19  median -0.000  worst +0.11  best -0.19   today 0.10
+  j3 log      n 122    0 /   0 /   0 / 122   sum    +0.02  loss   +0.00 gain   +0.00  median -0.000  worst +0.02  best -0.01   today 0.13
+  j3 source   n 122    0 /   0 /   1 / 121   sum    -0.29  loss   +0.00 gain   +0.00  median -0.000  worst +0.02  best -0.15   today 0.10
+  j3 records  n 122    0 /   0 /   0 / 122   sum    -0.01  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.03
+  j3 none     n 122    0 /   0 /   0 / 122   sum    -0.01  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.01   today 0.03
+  j3 dense    n 122    0 /   0 /   0 / 122   sum    -0.14  loss   +0.00 gain   +0.00  median +0.001  worst +0.09  best -0.10   today 15.69
+  j3 shfox    n 122    0 /   0 /   0 / 122   sum    +0.24  loss   +0.00 gain   +0.00  median +0.000  worst +0.04  best -0.04   today 0.86
+  j3 shmix    n 122    0 /   0 /   0 / 122   sum    +0.27  loss   +0.00 gain   +0.00  median +0.000  worst +0.06  best -0.04   today 0.90
+  j3 shdense  n 122    0 /   0 /   0 / 122   sum    +0.25  loss   +0.00 gain   +0.00  median -0.001  worst +0.13  best -0.07   today 14.11
+
+-- every LOSS and UNDECIDED cell
+  j1 LOSS       records  J3f97a2cc9  6.88 -> 7.41  +0.53  noise 0.01  4 of 4  matches 0  byte-loop  (\\p{Lowercase}+)\\p{Uppercase}
+  j1 LOSS       prose    J3f97a2cc9  2.63 -> 2.82  +0.20  noise 0.01  4 of 4  matches 35  byte-loop  (\\p{Lowercase}+)\\p{Uppercase}
+  j1 LOSS       source   J3f97a2cc9  3.26 -> 3.43  +0.17  noise 0.02  4 of 4  matches 236  byte-loop  (\\p{Lowercase}+)\\p{Uppercase}
+  j3 LOSS       none     J882182b26  6.77 -> 8.51  +1.74  noise 0.25  4 of 4  matches 1  byte-loop  \\w+\\s[0-9](?:$|\\s)
+  j3 LOSS       records  J3f97a2cc9  6.88 -> 7.70  +0.82  noise 0.01  4 of 4  matches 0  byte-loop  (\\p{Lowercase}+)\\p{Uppercase}
+  j3 UNDECIDED  source   Je2420ab4f  1.74 -> 1.59  -0.15  noise 0.18  4 of 4  matches 2239  memchr  \\W+?(?:(?!a)|)a
+
+-- every unit, today and form minus today
+  J01d4a09cd byte-loop a*(?<=A)b
+      prose       2.30  j1 -0.85  j2 -0.80  j3 -0.77   noise 0.01
+      log         2.21  j1 -0.91  j2 -0.87  j3 -0.78   noise 0.01
+      source      2.31  j1 -0.85  j2 -0.81  j3 -0.77   noise 0.02
+      records     2.44  j1 -0.83  j2 -0.81  j3 -0.78   noise 0.01
+      none        2.01  j1 -1.00  j2 -1.00  j3 -0.80   noise 0.00
+      dense      19.53  j1 -0.31  j2 +0.11  j3 -0.30   noise 0.36
+      shfox       2.43  j1 -0.85  j2 -0.56  j3 -0.77   noise 0.05
+      shmix       2.47  j1 -0.86  j2 -0.78  j3 -0.76   noise 0.03
+      shdense    17.16  j1 +0.18  j2 +0.12  j3 -0.19   noise 0.29
+  J0400ceefc memchr e(\\d+)y
+      prose       0.24  j3 +0.00   noise 0.00
+      log         0.20  j3 +0.00   noise 0.00
+      source      0.17  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      23.46  j3 +0.01   noise 0.05
+      shfox       1.06  j3 +0.00   noise 0.03
+      shmix       0.89  j3 +0.00   noise 0.02
+      shdense    20.88  j3 +0.00   noise 0.03
+  J05f8f941d memchr (?<=q)@(?:a|b)*z
+      prose       0.05  j3 -0.00   noise 0.00
+      log         0.13  j3 +0.00   noise 0.00
+      source      0.05  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      20.62  j3 +0.00   noise 0.01
+      shfox       1.02  j3 +0.03   noise 0.04
+      shmix       0.82  j3 +0.02   noise 0.04
+      shdense    17.84  j3 -0.01   noise 0.06
+  J07a3295ff byte-loop (?<=\\w)\\s*?a
+      prose       6.76  j1 -0.19  j2 +0.00  j3 -0.38   noise 0.02
+      log         3.34  j1 -0.16  j2 -0.03  j3 -0.45   noise 0.01
+      source      6.53  j1 -0.20  j2 -0.15  j3 -0.42   noise 0.03
+      records     5.25  j1 -0.05  j2 +0.03  j3 -0.25   noise 0.03
+      none        2.01  j1 -0.72  j2 -0.98  j3 -1.00   noise 0.00
+      dense      17.54  j1 -0.29  j2 -0.42  j3 -0.38   noise 0.01
+      shfox       3.52  j1 -0.12  j2 +0.00  j3 -0.25   noise 0.01
+      shmix       3.54  j1 -0.20  j2 -0.11  j3 -0.32   noise 0.00
+      shdense    15.33  j1 -0.12  j2 -0.22  j3 -0.23   noise 0.01
+  J0ba5c4c40 memchr ([ab]+)c(?1)a
+      prose       0.62  j3 -0.00   noise 0.00
+      log         0.45  j3 -0.00   noise 0.00
+      source      1.12  j3 -0.04   noise 0.02
+      records     0.05  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      15.61  j3 +0.02   noise 0.02
+      shfox       1.02  j3 +0.00   noise 0.02
+      shmix       1.19  j3 -0.00   noise 0.02
+      shdense    13.89  j3 -0.02   noise 0.01
+  J0d1155a9a memchr [0-9]+-[0-9]+
+      prose       0.60  j3 -0.00   noise 0.00
+      log         0.44  j3 +0.00   noise 0.00
+      source      0.28  j3 -0.00   noise 0.00
+      records     0.14  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      21.25  j3 -0.02   noise 0.02
+      shfox       0.79  j3 -0.02   noise 0.04
+      shmix       1.11  j3 -0.02   noise 0.05
+      shdense    19.30  j3 -0.00   noise 0.02
+  J0d37d9e6c memchr [0-9]+ABCDEFGHIJKLMNOP
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.04  j3 -0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.06  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      12.48  j3 +0.01   noise 0.01
+      shfox       0.74  j3 +0.02   noise 0.04
+      shmix       0.74  j3 +0.02   noise 0.04
+      shdense     7.98  j3 -0.00   noise 0.01
+  J0d4dc2864 memchr (a+)b((?1)|cb)d(?2)a
+      prose       0.25  j3 -0.00   noise 0.00
+      log         0.20  j3 -0.00   noise 0.00
+      source      0.25  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      11.77  j3 +0.01   noise 0.02
+      shfox       1.09  j3 +0.02   noise 0.04
+      shmix       0.95  j3 +0.01   noise 0.03
+      shdense    10.39  j3 -0.00   noise 0.02
+  J102856b7c memchr [0-9]+ABCDEFGHIJKLMNOPQRS
+      prose       0.03  j3 +0.00   noise 0.00
+      log         0.04  j3 +0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.08  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      13.88  j3 +0.00   noise 0.02
+      shfox       0.74  j3 +0.04   noise 0.02
+      shmix       0.77  j3 +0.04   noise 0.02
+      shdense     6.24  j3 +0.00   noise 0.01
+  J1088806a8 memchr a(?:b|c)*d
+      prose       0.77  j3 +0.00   noise 0.00
+      log         0.24  j3 -0.00   noise 0.00
+      source      0.64  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      21.72  j3 +0.02   noise 0.02
+      shfox       1.59  j3 +0.02   noise 0.05
+      shmix       1.10  j3 +0.02   noise 0.05
+      shdense    18.92  j3 +0.00   noise 0.01
+  J10ff5ca88 memchr (?:x(?:y)*z|w(?:y)*z)
+      prose       0.05  j3 +0.00   noise 0.00
+      log         0.12  j3 -0.00   noise 0.00
+      source      0.05  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      21.95  j3 -0.01   noise 0.01
+      shfox       0.99  j3 +0.00   noise 0.02
+      shmix       0.82  j3 +0.00   noise 0.02
+      shdense    18.85  j3 -0.00   noise 0.01
+  J11365e6ef memchr (?<=x)q[^;]*;
+      prose       0.05  j3 -0.00   noise 0.00
+      log         0.05  j3 +0.00   noise 0.00
+      source      0.06  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense       2.73  j3 +0.00   noise 0.01
+      shfox       0.98  j3 +0.04   noise 0.04
+      shmix       0.77  j3 +0.04   noise 0.04
+      shdense     2.23  j3 +0.01   noise 0.01
+  J15e83f895 memchr [a-z]+@x
+      prose       0.03  j3 +0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      20.83  j3 -0.02   noise 0.05
+      shfox       0.91  j3 -0.00   noise 0.06
+      shmix       0.91  j3 -0.00   noise 0.06
+      shdense    19.78  j3 -0.01   noise 0.01
+  J17e39c821 memchr ((a)|ab){11,19}c
+      prose       0.60  j3 -0.00   noise 0.00
+      log         0.45  j3 +0.00   noise 0.00
+      source      0.61  j3 -0.00   noise 0.00
+      records     0.05  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      15.09  j3 +0.00   noise 0.03
+      shfox       1.01  j3 +0.02   noise 0.03
+      shmix       1.19  j3 +0.01   noise 0.03
+      shdense     8.48  j3 -0.00   noise 0.01
+  J1abe0808f memchr [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+      prose       0.03  j3 +0.00   noise 0.00
+      log         0.04  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.05  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      12.44  j3 -0.00   noise 0.01
+      shfox       0.76  j3 -0.02   noise 0.02
+      shmix       0.77  j3 -0.03   noise 0.02
+      shdense     3.22  j3 -0.00   noise 0.00
+  J1f2fa3d63 memchr [0-9]+ABCDEF
+      prose       0.04  j3 -0.00   noise 0.00
+      log         0.05  j3 -0.00   noise 0.00
+      source      0.06  j3 +0.00   noise 0.00
+      records     0.39  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      14.48  j3 +0.01   noise 0.02
+      shfox       0.74  j3 +0.04   noise 0.02
+      shmix       0.84  j3 +0.04   noise 0.02
+      shdense    12.16  j3 +0.01   noise 0.02
+  J206bc61df memchr a+&(?:aa)*
+      prose       0.04  j3 +0.00   noise 0.00
+      log         0.07  j3 +0.00   noise 0.00
+      source      0.07  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      15.41  j3 +0.01   noise 0.02
+      shfox       0.74  j3 +0.02   noise 0.04
+      shmix       0.76  j3 +0.02   noise 0.04
+      shdense    13.97  j3 +0.00   noise 0.01
+  J20af39e58 memchr (a+)b(((?1)))d(?2)a
+      prose       0.25  j3 -0.00   noise 0.00
+      log         0.20  j3 +0.00   noise 0.00
+      source      0.25  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense       7.43  j3 -0.00   noise 0.01
+      shfox       1.08  j3 -0.00   noise 0.03
+      shmix       0.94  j3 +0.00   noise 0.03
+      shdense     7.36  j3 -0.01   noise 0.02
+  J239ca6433 memchr [a-z]+@(?:[a-z]+@)*[a-z]+[ ]
+      prose       0.03  j3 +0.00   noise 0.00
+      log         0.03  j3 +0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      17.59  j3 -0.01   noise 0.02
+      shfox       0.91  j3 -0.00   noise 0.02
+      shmix       0.91  j3 -0.00   noise 0.02
+      shdense    15.69  j3 -0.01   noise 0.01
+  J241b614f3 memchr (?i:t)(\\d+)y
+      prose       0.23  j3 -0.00   noise 0.00
+      log         0.19  j3 -0.00   noise 0.00
+      source      0.16  j3 +0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      23.19  j3 -0.03   noise 0.15
+      shfox       1.00  j3 +0.02   noise 0.04
+      shmix       0.90  j3 +0.02   noise 0.04
+      shdense    20.52  j3 -0.00   noise 0.02
+  J26b224393 memchr [^@ ]+@x
+      prose       0.04  j3 +0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      20.61  j3 -0.01   noise 0.01
+      shfox       0.95  j3 -0.00   noise 0.00
+      shmix       0.95  j3 -0.00   noise 0.00
+      shdense    18.99  j3 -0.00   noise 0.02
+  J2845bc1cb memchr (a+)b(?-1)a
+      prose       0.26  j3 -0.00   noise 0.00
+      log         0.20  j3 -0.00   noise 0.00
+      source      0.25  j3 +0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense       8.08  j3 -0.01   noise 0.02
+      shfox       1.08  j3 +0.00   noise 0.02
+      shmix       0.98  j3 +0.00   noise 0.02
+      shdense     8.06  j3 +0.13   noise 0.04
+  J290c6488e memchr (a+?)b((?1))d(?2)
+      prose       0.26  j3 -0.00   noise 0.00
+      log         0.20  j3 +0.00   noise 0.00
+      source      0.25  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      12.61  j3 -0.01   noise 0.04
+      shfox       1.07  j3 -0.00   noise 0.07
+      shmix       0.93  j3 -0.01   noise 0.06
+      shdense    10.85  j3 -0.03   noise 0.09
+  J2a6045885 memchr [a-z]+@(?:[a-z]+@)*[a-z]+[ ]
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      18.98  j3 +0.00   noise 0.02
+      shfox       0.74  j3 +0.02   noise 0.04
+      shmix       0.74  j3 +0.02   noise 0.04
+      shdense    16.88  j3 +0.00   noise 0.01
+  J2b391c2fa memchr (?:a+|\\b)+x
+      prose       0.17  j3 -0.00   noise 0.00
+      log         0.30  j3 -0.00   noise 0.00
+      source      0.15  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      17.30  j3 -0.00   noise 0.03
+      shfox       0.95  j3 +0.04   noise 0.03
+      shmix       0.79  j3 +0.04   noise 0.02
+      shdense    15.36  j3 +0.00   noise 0.05
+  J2b86ec051 memchr a*(?<=a)b
+      prose       0.31  j3 -0.00   noise 0.00
+      log         0.20  j3 +0.00   noise 0.00
+      source      0.28  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      19.52  j3 +0.01   noise 0.44
+      shfox       0.95  j3 +0.03   noise 0.05
+      shmix       0.86  j3 +0.04   noise 0.05
+      shdense    17.93  j3 +0.06   noise 0.34
+  J2cd90663b memchr [a-z]+@...x
+      prose       0.03  j3 +0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      14.88  j3 -0.00   noise 0.01
+      shfox       0.74  j3 -0.00   noise 0.02
+      shmix       0.74  j3 -0.00   noise 0.02
+      shdense    12.86  j3 -0.00   noise 0.02
+  J2ec9dcdb3 memchr (\\d+)-(?1)5
+      prose       1.44  j3 -0.01   noise 0.01
+      log         0.46  j3 -0.00   noise 0.00
+      source      0.34  j3 +0.00   noise 0.00
+      records     0.15  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      18.62  j3 -0.00   noise 0.01
+      shfox       0.78  j3 -0.04   noise 0.04
+      shmix       1.05  j3 -0.03   noise 0.05
+      shdense    16.49  j3 +0.00   noise 0.01
+  J2fc48c76e memchr (a|ba){16,}?c
+      prose       0.60  j3 -0.00   noise 0.00
+      log         0.45  j3 +0.00   noise 0.00
+      source      0.61  j3 +0.00   noise 0.00
+      records     0.05  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      14.38  j3 +0.00   noise 0.01
+      shfox       1.01  j3 +0.00   noise 0.02
+      shmix       1.19  j3 +0.00   noise 0.02
+      shdense     6.87  j3 +0.00   noise 0.01
+  J2ff1c2a0b memchr [0-9]+ABCDEFGHI
+      prose       0.04  j3 +0.00   noise 0.00
+      log         0.05  j3 +0.00   noise 0.00
+      source      0.06  j3 +0.00   noise 0.00
+      records     0.39  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      12.31  j3 +0.00   noise 0.01
+      shfox       0.76  j3 +0.02   noise 0.04
+      shmix       0.87  j3 +0.02   noise 0.04
+      shdense     9.86  j3 -0.01   noise 0.05
+  J312c5ef63 memchr (\\w+)=(\\w+)
+      prose       0.20  j3 -0.00   noise 0.00
+      log         0.24  j3 -0.00   noise 0.00
+      source      0.18  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      20.65  j3 -0.08   noise 0.15
+      shfox       0.88  j3 -0.00   noise 0.06
+      shmix       1.07  j3 -0.00   noise 0.07
+      shdense    18.95  j3 +0.00   noise 0.02
+  J365c2dfbb memchr (?:^|x)q[^;]*;(?=;)
+      prose       0.05  j3 +0.00   noise 0.00
+      log         0.05  j3 -0.00   noise 0.00
+      source      0.06  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      13.06  j3 +0.01   noise 0.04
+      shfox       0.74  j3 +0.00   noise 0.00
+      shmix       0.94  j3 +0.00   noise 0.00
+      shdense    11.84  j3 -0.00   noise 0.03
+  J36a00bf41 memchr (?<!\\W) *-
+      prose       1.05  j3 -0.00   noise 0.00
+      log         1.16  j3 -0.00   noise 0.00
+      source      0.63  j3 -0.00   noise 0.00
+      records     0.42  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense       6.74  j3 -0.00   noise 0.02
+      shfox       0.71  j3 +0.02   noise 0.04
+      shmix       1.25  j3 +0.01   noise 0.02
+      shdense     9.79  j3 +0.00   noise 0.01
+  J38fc82ad1 byte-loop (?:a+)+b
+      prose       2.29  j1 +0.08  j2 -0.85  j3 -0.76   noise 0.01
+      log         2.21  j1 +0.05  j2 -0.90  j3 -0.78   noise 0.00
+      source      2.29  j1 +0.10  j2 -0.82  j3 -0.77   noise 0.01
+      records     2.42  j1 +0.09  j2 -0.83  j3 -0.77   noise 0.01
+      none        2.01  j1 -0.00  j2 -1.00  j3 -0.80   noise 0.00
+      dense      16.38  j1 +0.48  j2 +0.11  j3 -0.20   noise 0.30
+      shfox       2.42  j1 +0.01  j2 -0.67  j3 -0.75   noise 0.00
+      shmix       2.46  j1 +0.01  j2 -0.86  j3 -0.76   noise 0.01
+      shdense    14.95  j1 +0.34  j2 -0.01  j3 -0.26   noise 0.50
+  J390d3cd64 byte-loop (a|\\b)+(?1)b
+      prose       2.93  j1 -1.03  j2 -1.28  j3 -1.31   noise 0.01
+      log         2.78  j1 -1.13  j2 -1.37  j3 -1.39   noise 0.01
+      source      2.97  j1 -0.99  j2 -1.26  j3 -1.29   noise 0.02
+      records     3.08  j1 -1.04  j2 -1.25  j3 -1.31   noise 0.01
+      none        2.51  j1 -1.22  j2 -1.49  j3 -1.50   noise 0.00
+      dense      22.23  j1 +0.30  j2 +0.65  j3 +0.47   noise 0.08
+      shfox       3.09  j1 -0.98  j2 -0.43  j3 -1.00   noise 0.01
+      shmix       3.02  j1 -1.10  j2 -1.22  j3 -1.18   noise 0.01
+      shdense    20.00  j1 +0.26  j2 +0.49  j3 +0.41   noise 0.08
+  J396a5a43c memchr (a+?)b(?1)
+      prose       0.26  j3 -0.00   noise 0.00
+      log         0.20  j3 -0.00   noise 0.00
+      source      0.25  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      13.94  j3 -0.02   noise 0.03
+      shfox       1.04  j3 -0.04   noise 0.04
+      shmix       0.96  j3 -0.04   noise 0.04
+      shdense    12.72  j3 -0.01   noise 0.01
+  J3dc38db19 memchr (a+)b((?1))c(?2)a
+      prose       0.25  j3 -0.00   noise 0.00
+      log         0.20  j3 -0.00   noise 0.00
+      source      0.25  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense       7.44  j3 -0.00   noise 0.00
+      shfox       1.13  j3 -0.00   noise 0.02
+      shmix       0.96  j3 +0.00   noise 0.02
+      shdense     7.36  j3 +0.00   noise 0.03
+  J3f89b258a memchr \\b[a-z]+@x\\b
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      14.09  j3 -0.01   noise 0.02
+      shfox       0.82  j3 -0.00   noise 0.04
+      shmix       0.82  j3 -0.00   noise 0.04
+      shdense    13.89  j3 -0.00   noise 0.01
+  J3f97a2cc9 byte-loop (\\p{Lowercase}+)\\p{Uppercase}
+      prose       2.63  j1 +0.20  j2 -0.79  j3 -0.72   noise 0.01
+      log         3.10  j1 +0.14  j2 -0.65  j3 -0.57   noise 0.01
+      source      3.26  j1 +0.17  j2 -0.04  j3 -0.01   noise 0.02
+      records     6.88  j1 +0.53  j2 +0.27  j3 +0.82   noise 0.01
+      none        2.01  j1 +0.00  j2 -0.99  j3 -0.80   noise 0.00
+      dense      21.57  j1 -0.06  j2 +0.02  j3 -0.57   noise 0.94
+      shfox       2.36  j1 +0.06  j2 -0.76  j3 -0.79   noise 0.02
+      shmix       3.34  j1 +0.16  j2 -0.52  j3 -0.24   noise 0.05
+      shdense    19.91  j1 +0.18  j2 +0.15  j3 -0.05   noise 0.17
+  J414fc3254 memchr [0-9]+ABCDEFGHIJKLMNOPQR
+      prose       0.03  j3 +0.00   noise 0.00
+      log         0.04  j3 -0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.08  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      14.22  j3 +0.01   noise 0.02
+      shfox       0.74  j3 -0.00   noise 0.02
+      shmix       0.77  j3 -0.00   noise 0.02
+      shdense     6.42  j3 -0.00   noise 0.01
+  J438aaf543 memchr a+&aa
+      prose       0.04  j3 +0.00   noise 0.00
+      log         0.07  j3 -0.00   noise 0.00
+      source      0.07  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense       7.61  j3 +0.00   noise 0.01
+      shfox       0.78  j3 -0.00   noise 0.04
+      shmix       0.81  j3 -0.00   noise 0.04
+      shdense     7.77  j3 +0.04   noise 0.07
+  J4a1089d17 memchr (?:\\b|a)+?b
+      prose       0.59  j3 -0.00   noise 0.00
+      log         0.32  j3 -0.00   noise 0.00
+      source      0.62  j3 +0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      21.16  j3 +0.01   noise 0.04
+      shfox       1.11  j3 -0.00   noise 0.04
+      shmix       0.95  j3 -0.03   noise 0.06
+      shdense    19.61  j3 -0.00   noise 0.03
+  J4c46c9088 memchr (?<=\\w)\\W*x\\b
+      prose       0.18  j3 -0.00   noise 0.00
+      log         0.33  j3 +0.00   noise 0.00
+      source      0.18  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      13.12  j3 -0.05   noise 0.02
+      shfox       1.18  j3 -0.01   noise 0.02
+      shmix       0.88  j3 +0.02   noise 0.04
+      shdense    12.89  j3 -0.00   noise 0.02
+  J4e95ceacf memchr a(b|c)+d
+      prose       0.67  j3 -0.00   noise 0.00
+      log         0.22  j3 +0.00   noise 0.00
+      source      0.50  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      21.06  j3 +0.00   noise 0.01
+      shfox       1.63  j3 -0.02   noise 0.03
+      shmix       1.13  j3 -0.01   noise 0.04
+      shdense    18.02  j3 -0.00   noise 0.02
+  J4ff918731 memchr (?:^|x)q[^;]*;(?=;)
+      prose       0.05  j3 -0.00   noise 0.00
+      log         0.06  j3 +0.00   noise 0.00
+      source      0.06  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense       9.55  j3 -0.02   noise 0.03
+      shfox       0.88  j3 +0.00   noise 0.00
+      shmix       1.07  j3 -0.00   noise 0.00
+      shdense     9.72  j3 -0.00   noise 0.04
+  J52c3c0110 memchr [0-9]+ABCDEFG
+      prose       0.04  j3 +0.00   noise 0.00
+      log         0.05  j3 -0.00   noise 0.00
+      source      0.06  j3 +0.00   noise 0.00
+      records     0.39  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      13.58  j3 -0.00   noise 0.01
+      shfox       0.78  j3 +0.00   noise 0.04
+      shmix       0.88  j3 +0.00   noise 0.04
+      shdense    11.25  j3 -0.01   noise 0.01
+  J55cf7d545 memchr (\\w+)=(\\d+)
+      prose       0.18  j3 +0.00   noise 0.00
+      log         0.19  j3 +0.00   noise 0.00
+      source      0.18  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      20.64  j3 -0.02   noise 0.04
+      shfox       0.88  j3 +0.00   noise 0.06
+      shmix       1.00  j3 +0.01   noise 0.06
+      shdense    18.97  j3 +0.02   noise 0.02
+  J564d6e3a5 memchr (\\w+)@(\\w+)
+      prose       0.04  j3 +0.00   noise 0.00
+      log         0.03  j3 +0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      21.20  j3 +0.00   noise 0.03
+      shfox       0.73  j3 +0.00   noise 0.02
+      shmix       0.74  j3 +0.00   noise 0.02
+      shdense    19.29  j3 +0.01   noise 0.03
+  J5825bc97d byte-loop [0-9]*aa[bc]
+      prose       2.44  j1 -0.26  j2 -0.07  j3 -0.00   noise 0.01
+      log         1.90  j1 -0.16  j2 -0.08  j3 -0.01   noise 0.03
+      source      2.42  j1 -0.25  j2 -0.08  j3 -0.02   noise 0.03
+      records     1.22  j1 -0.18  j2 -0.19  j3 +0.00   noise 0.00
+      none        1.21  j1 -0.20  j2 -0.20  j3 -0.00   noise 0.00
+      dense      11.64  j1 +0.04  j2 +0.10  j3 +0.02   noise 0.24
+      shfox       2.43  j1 -0.69  j2 -0.03  j3 -0.00   noise 0.01
+      shmix       1.94  j1 -0.10  j2 -0.03  j3 -0.02   noise 0.04
+      shdense    10.71  j1 -0.07  j2 +0.07  j3 +0.09   noise 0.18
+  J5b4852e75 memchr (?:a+(?:\\b|)|ab)+c
+      prose       0.84  j3 -0.00   noise 0.00
+      log         0.52  j3 -0.00   noise 0.00
+      source      0.74  j3 -0.00   noise 0.00
+      records     0.05  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      21.49  j3 -0.00   noise 0.02
+      shfox       1.05  j3 -0.02   noise 0.04
+      shmix       1.23  j3 -0.02   noise 0.05
+      shdense    19.24  j3 +0.01   noise 0.02
+  J5dac4d87b memchr a*(?<!b)c
+      prose       1.86  j3 +0.00   noise 0.03
+      log         1.35  j3 -0.00   noise 0.00
+      source      1.90  j3 -0.00   noise 0.00
+      records     0.09  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      21.17  j3 -0.02   noise 0.01
+      shfox       1.12  j3 -0.00   noise 0.03
+      shmix       1.52  j3 +0.00   noise 0.01
+      shdense    19.62  j3 -0.01   noise 0.01
+  J603e8e1f3 memchr [0-9]+ABCDEFGHIJ
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.04  j3 +0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.06  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      15.77  j3 +0.00   noise 0.02
+      shfox       0.76  j3 +0.02   noise 0.02
+      shmix       0.76  j3 +0.02   noise 0.02
+      shdense    10.76  j3 -0.00   noise 0.01
+  J60aae7995 memchr ((a)|bc){9,20}d
+      prose       0.64  j3 -0.00   noise 0.00
+      log         0.21  j3 -0.00   noise 0.00
+      source      0.48  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      15.56  j3 +0.00   noise 0.07
+      shfox       1.44  j3 +0.00   noise 0.02
+      shmix       1.05  j3 +0.00   noise 0.02
+      shdense     9.15  j3 -0.00   noise 0.14
+  J6192a19c2 memchr [0-9]+ABCDEFGHIJKLMNOPQ
+      prose       0.03  j3 +0.00   noise 0.00
+      log         0.04  j3 +0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.08  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      14.49  j3 +0.01   noise 0.02
+      shfox       0.76  j3 -0.02   noise 0.06
+      shmix       0.78  j3 -0.01   noise 0.06
+      shdense     6.38  j3 +0.00   noise 0.02
+  J622aa1a13 memchr \\d+&~7\\d*
+      prose       0.03  j3 +0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      19.29  j3 +0.03   noise 0.02
+      shfox       0.77  j3 +0.00   noise 0.03
+      shmix       0.77  j3 +0.00   noise 0.03
+      shdense    17.07  j3 +0.01   noise 0.02
+  J633aefb70 memchr (?i)[a-z]+@X
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      21.10  j3 +0.04   noise 0.09
+      shfox       0.71  j3 +0.00   noise 0.04
+      shmix       0.72  j3 +0.00   noise 0.04
+      shdense    19.47  j3 -0.03   noise 0.22
+  J66dab844d memchr (\\d+)-x
+      prose       0.12  j3 +0.00   noise 0.00
+      log         0.19  j3 +0.00   noise 0.00
+      source      0.10  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      23.21  j3 -0.01   noise 0.15
+      shfox       0.97  j3 +0.02   noise 0.06
+      shmix       0.83  j3 +0.02   noise 0.06
+      shdense    20.73  j3 -0.00   noise 0.01
+  J694134603 memchr (?<=[ab])\\W*?b
+      prose       0.30  j3 +0.00   noise 0.00
+      log         0.20  j3 -0.00   noise 0.00
+      source      0.32  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      14.85  j3 +0.02   noise 0.00
+      shfox       1.01  j3 +0.01   noise 0.02
+      shmix       0.95  j3 +0.02   noise 0.02
+      shdense    14.00  j3 +0.02   noise 0.02
+  J6ad2a82aa memchr a+xyz
+      prose       0.05  j3 -0.00   noise 0.00
+      log         0.13  j3 -0.00   noise 0.00
+      source      0.05  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      13.31  j3 +0.01   noise 0.02
+      shfox       1.07  j3 -0.04   noise 0.04
+      shmix       0.82  j3 -0.04   noise 0.04
+      shdense    11.50  j3 +0.01   noise 0.03
+  J6f8e3969c memchr \\s+(?:\\b){0,2}b
+      prose       0.46  j3 -0.00   noise 0.00
+      log         0.20  j3 -0.00   noise 0.00
+      source      0.53  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      19.98  j3 -0.00   noise 0.01
+      shfox       1.20  j3 +0.00   noise 0.01
+      shmix       0.96  j3 +0.02   noise 0.02
+      shdense    18.79  j3 +0.02   noise 0.02
+  J708f65037 byte-loop (?i)sel(?:ab)*ect
+      prose       3.84  j1 -0.98  j2 -1.68  j3 -1.91   noise 0.01
+      log         3.52  j1 -1.00  j2 -1.86  j3 -1.99   noise 0.01
+      source      3.90  j1 -0.98  j2 -1.71  j3 -1.92   noise 0.00
+      records     3.57  j1 -0.99  j2 -1.82  j3 -1.99   noise 0.01
+      none        3.01  j1 -1.00  j2 -2.00  j3 -2.00   noise 0.00
+      dense      15.65  j1 +0.45  j2 +0.14  j3 +0.48   noise 0.01
+      shfox       3.33  j1 -0.92  j2 -1.55  j3 -1.70   noise 0.07
+      shmix       3.42  j1 -0.90  j2 -1.57  j3 -1.64   noise 0.09
+      shdense    12.54  j1 +0.33  j2 -0.00  j3 +0.24   noise 0.03
+  J72fb09c10 memchr (?<=\\w)-*a
+      prose       3.38  j3 +0.01   noise 0.03
+      log         1.92  j3 +0.02   noise 0.00
+      source      2.63  j3 +0.02   noise 0.03
+      records     0.10  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      21.23  j3 +0.04   noise 0.01
+      shfox       1.97  j3 +0.00   noise 0.01
+      shmix       1.78  j3 -0.00   noise 0.01
+      shdense    19.15  j3 +0.01   noise 0.04
+  J7404e4611 byte-loop (?:^|,)[a-c]+\\d
+      prose       4.50  j1 -2.73  j2 -2.89  j3 -2.99   noise 0.01
+      log         5.78  j1 -1.81  j2 -1.59  j3 -2.48   noise 0.03
+      source      4.19  j1 -2.72  j2 -2.94  j3 -2.98   noise 0.00
+      records     5.20  j1 -2.08  j2 -2.58  j3 -2.82   noise 0.01
+      none        4.01  j1 -2.71  j2 -2.99  j3 -3.00   noise 0.00
+      dense       6.01  j1 -1.33  j2 -0.67  j3 -1.99   noise 0.00
+      shfox       4.46  j1 -2.74  j2 -2.75  j3 -2.75   noise 0.04
+      shmix       5.04  j1 -1.91  j2 -1.72  j3 -2.58   noise 0.03
+      shdense     6.69  j1 -1.29  j2 -0.59  j3 -1.67   noise 0.03
+  J742998b02 memchr [a-z0-9._%+-]+@[a-z0-9.-]+
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      21.19  j3 +0.01   noise 0.01
+      shfox       0.73  j3 +0.00   noise 0.03
+      shmix       0.74  j3 -0.00   noise 0.03
+      shdense    19.28  j3 +0.02   noise 0.02
+  J7973bf6b6 memchr (a+)b(?1)c
+      prose       0.25  j3 -0.00   noise 0.00
+      log         0.20  j3 -0.00   noise 0.00
+      source      0.25  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      13.56  j3 +0.00   noise 0.02
+      shfox       1.08  j3 +0.04   noise 0.06
+      shmix       0.91  j3 +0.04   noise 0.06
+      shdense    11.76  j3 +0.03   noise 0.04
+  J7a5162927 memchr \\B[a-z]+@x
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      18.38  j3 -0.01   noise 0.02
+      shfox       0.80  j3 +0.02   noise 0.04
+      shmix       0.81  j3 +0.01   noise 0.03
+      shdense    15.93  j3 +0.00   noise 0.01
+  J7cd17299f byte-loop (?:^|b)[a-c]+\\d
+      prose       3.51  j1 -1.74  j2 -1.89  j3 -2.02   noise 0.01
+      log         4.93  j1 -0.95  j2 -0.78  j3 -1.73   noise 0.02
+      source      3.19  j1 -1.71  j2 -1.94  j3 -1.99   noise 0.00
+      records     4.21  j1 -1.13  j2 -1.47  j3 -1.89   noise 0.03
+      none        3.01  j1 -1.71  j2 -2.00  j3 -2.00   noise 0.00
+      dense       5.34  j1 -0.67  j2 -0.33  j3 -1.33   noise 0.00
+      shfox       3.29  j1 -1.64  j2 -1.65  j3 -1.70   noise 0.02
+      shmix       3.80  j1 -0.91  j2 -0.75  j3 -1.56   noise 0.01
+      shdense     5.88  j1 -0.69  j2 -0.28  j3 -0.79   noise 0.03
+  J7cd77abfc memchr [0-9]+ABCDEFGHIJKLM
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.04  j3 -0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.06  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      13.74  j3 +0.00   noise 0.01
+      shfox       0.74  j3 +0.00   noise 0.04
+      shmix       0.74  j3 +0.00   noise 0.04
+      shdense     8.72  j3 -0.00   noise 0.00
+  J7da2341dd memchr (?<=\\w) *a
+      prose       4.20  j3 +0.11   noise 0.10
+      log         1.91  j3 +0.01   noise 0.00
+      source      3.42  j3 -0.06   noise 0.06
+      records     0.10  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      20.26  j3 +0.09   noise 0.01
+      shfox       2.68  j3 +0.02   noise 0.02
+      shmix       1.99  j3 +0.01   noise 0.00
+      shdense    17.94  j3 +0.09   noise 0.02
+  J7f23d90b6 memchr [A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}
+      prose       0.04  j3 -0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      15.22  j3 +0.00   noise 0.02
+      shfox       0.91  j3 -0.00   noise 0.02
+      shmix       0.91  j3 -0.00   noise 0.02
+      shdense    13.23  j3 +0.00   noise 0.11
+  J8066dfea7 memchr [a-y]\\d{0,150}:
+      prose       0.23  j3 -0.00   noise 0.00
+      log         0.75  j3 -0.00   noise 0.00
+      source      0.19  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      25.94  j3 -0.00   noise 0.01
+      shfox       0.80  j3 -0.01   noise 0.04
+      shmix       0.92  j3 -0.02   noise 0.04
+      shdense    24.44  j3 +0.03   noise 0.19
+  J86435eb65 memchr (?:a+?)+?b
+      prose       0.32  j3 -0.00   noise 0.00
+      log         0.21  j3 +0.00   noise 0.00
+      source      0.29  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      13.41  j3 +0.01   noise 0.01
+      shfox       1.01  j3 -0.00   noise 0.02
+      shmix       0.93  j3 -0.00   noise 0.02
+      shdense    11.88  j3 -0.01   noise 0.01
+  J869d121b3 memchr (?:^|x)[a-z]*;
+      prose       0.10  j3 -0.00   noise 0.00
+      log         0.26  j3 -0.00   noise 0.00
+      source      0.24  j3 -0.00   noise 0.00
+      records     5.42  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense       7.30  j3 -0.01   noise 0.02
+      shfox       0.70  j3 +0.04   noise 0.04
+      shmix       2.01  j3 +0.00   noise 0.00
+      shdense     9.20  j3 -0.00   noise 0.01
+  J8703c5244 memchr \\p{L}+@
+      prose       0.04  j3 +0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      24.77  j3 +0.02   noise 0.06
+      shfox       0.69  j3 -0.00   noise 0.04
+      shmix       0.70  j3 +0.00   noise 0.04
+      shdense    22.77  j3 -0.03   noise 0.04
+  J87bf791ac memchr [a-z\xc3\xa9]+@x
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      20.28  j3 -0.01   noise 0.01
+      shfox       0.95  j3 +0.00   noise 0.04
+      shmix       0.95  j3 +0.00   noise 0.04
+      shdense    18.30  j3 -0.00   noise 0.01
+  J882182b26 byte-loop \\w+\\s[0-9](?:$|\\s)
+      prose      12.04  j1 +0.03  j2 -0.21  j3 -0.20   noise 0.13
+      log         4.14  j1 -0.03  j2 -0.11  j3 -0.07   noise 0.10
+      source     12.78  j1 -0.08  j2 -0.25  j3 -0.01   noise 0.12
+      records     6.31  j1 -0.00  j2 -0.19  j3 -0.16   noise 0.14
+      none        6.77  j1 +0.24  j2 +0.05  j3 +1.74   noise 0.25
+      dense      17.89  j1 +0.18  j2 +0.19  j3 +0.40   noise 0.02
+      shfox       9.40  j1 -0.29  j2 +0.02  j3 -0.49   noise 0.20
+      shmix       5.56  j1 -0.17  j2 -0.44  j3 -0.33   noise 0.10
+      shdense    16.99  j1 +0.05  j2 +0.14  j3 +0.19   noise 0.01
+  J90a87c25d memchr \\d{2,}(?:\\b|a)-
+      prose       0.49  j3 -0.00   noise 0.00
+      log         0.44  j3 -0.00   noise 0.00
+      source      0.28  j3 +0.00   noise 0.00
+      records     0.14  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      20.95  j3 -0.02   noise 0.15
+      shfox       0.71  j3 +0.00   noise 0.02
+      shmix       0.95  j3 +0.00   noise 0.02
+      shdense    18.95  j3 -0.00   noise 0.02
+  J916b0e13f memchr [0-9]+ABCDEFGHIJKLMNO
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.04  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.06  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      12.89  j3 +0.02   noise 0.02
+      shfox       0.74  j3 -0.00   noise 0.02
+      shmix       0.74  j3 -0.00   noise 0.02
+      shdense     7.53  j3 -0.00   noise 0.01
+  J95b0932dc memchr [0-9]+ABCDE
+      prose       0.04  j3 -0.00   noise 0.00
+      log         0.05  j3 -0.00   noise 0.00
+      source      0.06  j3 +0.00   noise 0.00
+      records     0.39  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      15.94  j3 +0.01   noise 0.04
+      shfox       0.78  j3 -0.04   noise 0.06
+      shmix       0.89  j3 -0.03   noise 0.06
+      shdense    13.69  j3 +0.03   noise 0.07
+  J987098552 memchr \\d*xyz(?=abcd)
+      prose       0.05  j3 -0.00   noise 0.00
+      log         0.13  j3 -0.00   noise 0.00
+      source      0.05  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense       8.25  j3 -0.00   noise 0.01
+      shfox       1.10  j3 -0.00   noise 0.03
+      shmix       0.86  j3 -0.00   noise 0.02
+      shdense     8.48  j3 -0.00   noise 0.01
+  J9bb93e7cd memchr (?<x>a|\\b)(?&x)(?&x)b
+      prose       0.54  j3 -0.00   noise 0.00
+      log         0.32  j3 -0.00   noise 0.00
+      source      0.60  j3 +0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      25.96  j3 -0.00   noise 0.02
+      shfox       1.20  j3 -0.03   noise 0.03
+      shmix       1.04  j3 -0.02   noise 0.02
+      shdense    23.29  j3 -0.01   noise 0.04
+  J9c3f28c28 memchr [ab]+(?:(?<=a)|)A
+      prose       0.10  j3 -0.00   noise 0.00
+      log         0.10  j3 +0.00   noise 0.00
+      source      0.27  j3 -0.00   noise 0.00
+      records     1.07  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      16.71  j3 -0.03   noise 0.05
+      shfox       0.78  j3 +0.04   noise 0.04
+      shmix       1.04  j3 +0.04   noise 0.04
+      shdense    15.95  j3 +0.00   noise 0.05
+  J9c5bc7a64 memchr (?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+      prose       0.64  j3 -0.00   noise 0.00
+      log         0.21  j3 -0.00   noise 0.00
+      source      0.47  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      19.59  j3 -0.01   noise 0.02
+      shfox       1.40  j3 -0.00   noise 0.04
+      shmix       1.04  j3 -0.03   noise 0.04
+      shdense    16.41  j3 -0.01   noise 0.01
+  J9ca5bca76 memchr (a+)b(?:x(?1))*a
+      prose       0.26  j3 -0.00   noise 0.00
+      log         0.20  j3 +0.00   noise 0.00
+      source      0.25  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      14.17  j3 +0.01   noise 0.03
+      shfox       1.00  j3 +0.04   noise 0.01
+      shmix       0.92  j3 +0.04   noise 0.01
+      shdense    12.67  j3 -0.01   noise 0.15
+  J9eafe8370 memchr [a-z]++@x
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.03  j3 +0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      21.71  j3 +0.03   noise 0.08
+      shfox       0.74  j3 +0.04   noise 0.04
+      shmix       0.74  j3 +0.04   noise 0.04
+      shdense    19.78  j3 -0.00   noise 0.02
+  J9f4ca7686 memchr a++c
+      prose       0.83  j3 +0.00   noise 0.00
+      log         0.51  j3 -0.00   noise 0.00
+      source      0.73  j3 -0.00   noise 0.00
+      records     0.05  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      15.51  j3 +0.01   noise 0.01
+      shfox       1.04  j3 +0.00   noise 0.04
+      shmix       1.22  j3 +0.00   noise 0.04
+      shdense    14.23  j3 -0.00   noise 0.03
+  Ja0dfb3ec0 byte-loop \\p{L}+[.?!]
+      prose       2.76  j1 +0.11  j2 -0.79  j3 -0.70   noise 0.01
+      log         3.64  j1 +0.13  j2 -0.56  j3 -0.56   noise 0.02
+      source      2.60  j1 +0.08  j2 -0.79  j3 -0.68   noise 0.01
+      records     2.00  j1 +0.00  j2 -0.99  j3 -0.80   noise 0.00
+      none        2.01  j1 +0.00  j2 -1.00  j3 -0.80   noise 0.00
+      dense      21.24  j1 +0.27  j2 +0.38  j3 -0.15   noise 0.05
+      shfox       2.36  j1 +0.05  j2 -0.76  j3 -0.79   noise 0.00
+      shmix       2.68  j1 +0.08  j2 -0.68  j3 -0.68   noise 0.02
+      shdense    19.88  j1 +0.20  j2 +0.19  j3 +0.33   noise 0.29
+  Ja2f285bb6 memchr (a+)b((?1))d(?:a(?2)){2}e
+      prose       0.25  j3 +0.00   noise 0.00
+      log         0.20  j3 -0.00   noise 0.00
+      source      0.25  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense       7.65  j3 -0.00   noise 0.01
+      shfox       1.07  j3 +0.02   noise 0.04
+      shmix       0.92  j3 +0.03   noise 0.04
+      shdense     6.71  j3 -0.01   noise 0.01
+  Ja71d852c9 byte-loop (?:^|b)[a-c]+\\d
+      prose       4.49  j1 -2.72  j2 -2.89  j3 -2.99   noise 0.01
+      log         5.77  j1 -1.78  j2 -1.59  j3 -2.46   noise 0.19
+      source      4.19  j1 -2.71  j2 -2.94  j3 -2.98   noise 0.00
+      records     5.28  j1 -2.44  j2 -2.66  j3 -2.90   noise 0.00
+      none        4.01  j1 -2.72  j2 -2.99  j3 -3.00   noise 0.00
+      dense       6.01  j1 -1.33  j2 -0.67  j3 -2.00   noise 0.00
+      shfox       4.47  j1 -2.75  j2 -2.76  j3 -2.71   noise 0.07
+      shmix       5.13  j1 -1.99  j2 -1.78  j3 -2.66   noise 0.07
+      shdense     6.72  j1 -1.30  j2 -0.63  j3 -1.67   noise 0.01
+  Ja889e8fb5 memchr [a-z]+(?<=a)@x
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.03  j3 +0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      14.77  j3 +0.01   noise 0.02
+      shfox       0.78  j3 +0.02   noise 0.04
+      shmix       0.78  j3 +0.02   noise 0.04
+      shdense    13.87  j3 +0.02   noise 0.05
+  Jab35df70b byte-loop (\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDF
+      prose       2.13  j1 -0.70  j2 -0.93  j3 -0.95   noise 0.00
+      log         2.52  j1 -0.65  j2 -0.84  j3 -0.91   noise 0.00
+      source      2.20  j1 -0.69  j2 -0.91  j3 -0.94   noise 0.00
+      records     3.71  j1 -0.46  j2 -0.60  j3 -0.73   noise 0.04
+      none        2.01  j1 -0.72  j2 -1.00  j3 -1.00   noise 0.00
+      dense       8.92  j1 +0.15  j2 +0.17  j3 +0.37   noise 0.03
+      shfox       2.36  j1 -0.72  j2 -0.74  j3 -0.72   noise 0.00
+      shmix       2.57  j1 -0.75  j2 -0.75  j3 -0.74   noise 0.00
+      shdense     7.18  j1 -0.00  j2 +0.01  j3 +0.15   noise 0.07
+  Jadee21ce3 memchr [0-9]+ABCDEFGHIJKLMNOPQRST
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.04  j3 +0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.08  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      13.51  j3 +0.01   noise 0.00
+      shfox       0.74  j3 -0.00   noise 0.06
+      shmix       0.77  j3 +0.00   noise 0.06
+      shdense     6.49  j3 +0.01   noise 0.03
+  Jae1ad4af0 memchr (\\w+)@(\\w+)
+      prose       0.04  j3 +0.00   noise 0.00
+      log         0.03  j3 +0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      20.61  j3 -0.01   noise 0.07
+      shfox       0.85  j3 +0.02   noise 0.04
+      shmix       0.87  j3 +0.01   noise 0.03
+      shdense    18.94  j3 -0.01   noise 0.03
+  Jb17e7fcdd byte-loop (?:^|,)[a-c]+\\d
+      prose       3.51  j1 -1.74  j2 -1.90  j3 -2.03   noise 0.00
+      log         4.94  j1 -0.94  j2 -0.79  j3 -1.78   noise 0.23
+      source      3.19  j1 -1.72  j2 -1.94  j3 -1.98   noise 0.01
+      records     4.20  j1 -1.10  j2 -1.53  j3 -1.89   noise 0.07
+      none        3.01  j1 -1.72  j2 -2.00  j3 -2.00   noise 0.00
+      dense       5.34  j1 -0.67  j2 -0.33  j3 -1.33   noise 0.00
+      shfox       3.30  j1 -1.62  j2 -1.66  j3 -1.68   noise 0.05
+      shmix       3.77  j1 -0.88  j2 -0.73  j3 -1.54   noise 0.18
+      shdense     5.88  j1 -0.70  j2 -0.28  j3 -0.78   noise 0.05
+  Jb211cbc89 memchr \\b\\d*eee\\W
+      prose       1.71  j3 +0.00   noise 0.01
+      log         0.87  j3 -0.00   noise 0.00
+      source      1.39  j3 +0.00   noise 0.00
+      records     0.04  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      10.82  j3 +0.00   noise 0.02
+      shfox       1.97  j3 +0.00   noise 0.03
+      shmix       1.80  j3 +0.00   noise 0.03
+      shdense    10.59  j3 +0.00   noise 0.01
+  Jb2e04534d memchr [a-z]+@
+      prose       0.03  j3 +0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      25.96  j3 +0.00   noise 0.03
+      shfox       0.69  j3 +0.04   noise 0.06
+      shmix       0.70  j3 +0.04   noise 0.06
+      shdense    24.98  j3 -0.00   noise 0.06
+  Jb539647b0 memchr (\\w+)=(\\w+)
+      prose       0.20  j3 -0.00   noise 0.00
+      log         0.24  j3 -0.00   noise 0.00
+      source      0.18  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      21.19  j3 -0.00   noise 0.04
+      shfox       0.74  j3 +0.00   noise 0.04
+      shmix       0.91  j3 -0.01   noise 0.04
+      shdense    19.28  j3 -0.00   noise 0.01
+  Jb6d8a87ce memchr [a-z]+@(?:[a-z]+@)*[a-z]+!
+      prose       0.04  j3 +0.00   noise 0.00
+      log         0.03  j3 +0.00   noise 0.00
+      source      0.05  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      20.91  j3 +0.01   noise 0.09
+      shfox       0.74  j3 +0.00   noise 0.02
+      shmix       0.74  j3 -0.00   noise 0.02
+      shdense    18.07  j3 +0.01   noise 0.01
+  Jb9a30dd14 memchr [^@ ]+@x
+      prose       0.04  j3 -0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      21.63  j3 -0.01   noise 0.10
+      shfox       0.78  j3 -0.00   noise 0.02
+      shmix       0.78  j3 -0.00   noise 0.02
+      shdense    19.85  j3 +0.00   noise 0.04
+  Jbb25b2751 memchr \\w+@a{1,3}[^a]
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      17.02  j3 +0.00   noise 0.06
+      shfox       0.78  j3 -0.04   noise 0.02
+      shmix       0.78  j3 -0.04   noise 0.03
+      shdense    15.54  j3 +0.02   noise 0.15
+  Jbbfa20e64 memchr ((a)|bc){12}d
+      prose       0.64  j3 -0.00   noise 0.00
+      log         0.21  j3 -0.00   noise 0.00
+      source      0.47  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      14.93  j3 -0.00   noise 0.01
+      shfox       1.48  j3 -0.04   noise 0.04
+      shmix       1.09  j3 -0.03   noise 0.04
+      shdense     7.54  j3 +0.00   noise 0.01
+  Jbd282c505 memchr [\xce\xb1-\xcf\x89]+([\xce\xb1-\xcf\x89])x[\xce\xb1-\xcf\x89
+      prose       0.11  j3 +0.00   noise 0.00
+      log         0.18  j3 +0.00   noise 0.00
+      source      0.10  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      15.18  j3 +0.01   noise 0.01
+      shfox       1.08  j3 -0.00   noise 0.02
+      shmix       0.96  j3 -0.00   noise 0.02
+      shdense    11.73  j3 -0.01   noise 0.00
+  Jbebf47cc3 memchr (?<=a)a*b
+      prose       0.31  j3 -0.00   noise 0.00
+      log         0.20  j3 +0.00   noise 0.00
+      source      0.28  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      21.00  j3 -0.10   noise 0.02
+      shfox       1.00  j3 +0.00   noise 0.02
+      shmix       0.93  j3 +0.00   noise 0.02
+      shdense    19.07  j3 -0.07   noise 0.03
+  Jc0109fa88 memchr (a|b|c)+d
+      prose       0.74  j3 +0.00   noise 0.00
+      log         0.23  j3 -0.00   noise 0.00
+      source      0.62  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      19.17  j3 -0.00   noise 0.15
+      shfox       1.28  j3 +0.00   noise 0.04
+      shmix       0.96  j3 +0.00   noise 0.03
+      shdense    17.98  j3 +0.00   noise 0.01
+  Jc3dc35f6b memchr (a|b|c)+d
+      prose       0.73  j3 -0.00   noise 0.00
+      log         0.23  j3 -0.00   noise 0.00
+      source      0.62  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      19.04  j3 +0.00   noise 0.02
+      shfox       1.53  j3 +0.00   noise 0.06
+      shmix       1.22  j3 -0.00   noise 0.05
+      shdense    17.87  j3 -0.00   noise 0.03
+  Jc404907f3 memchr [ab]{2,}(?:\\B|)-
+      prose       0.46  j3 +0.00   noise 0.00
+      log         0.44  j3 -0.00   noise 0.00
+      source      0.28  j3 -0.00   noise 0.00
+      records     0.15  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      14.29  j3 +0.00   noise 0.01
+      shfox       0.79  j3 +0.00   noise 0.02
+      shmix       1.05  j3 -0.00   noise 0.03
+      shdense    13.01  j3 +0.00   noise 0.01
+  Jc5934d199 memchr (?'word'[a-z]+)-(?'num'[0-9]+)
+      prose       0.58  j3 -0.00   noise 0.01
+      log         0.65  j3 -0.00   noise 0.00
+      source      0.37  j3 +0.00   noise 0.00
+      records     0.15  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      21.24  j3 +0.01   noise 0.05
+      shfox       0.77  j3 -0.03   noise 0.04
+      shmix       1.10  j3 -0.02   noise 0.04
+      shdense    19.30  j3 +0.01   noise 0.01
+  Jc7eb6ce34 memchr (?:ab|cd)+@x
+      prose       0.03  j3 +0.00   noise 0.00
+      log         0.03  j3 +0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      17.68  j3 -0.01   noise 0.02
+      shfox       0.78  j3 +0.00   noise 0.04
+      shmix       0.78  j3 +0.00   noise 0.04
+      shdense    15.25  j3 -0.00   noise 0.02
+  Jca328bb49 memchr (?i:t)(\\d+)y
+      prose       0.23  j3 +0.00   noise 0.00
+      log         0.19  j3 +0.00   noise 0.00
+      source      0.16  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      22.68  j3 +0.01   noise 0.06
+      shfox       1.07  j3 -0.00   noise 0.04
+      shmix       0.99  j3 -0.00   noise 0.04
+      shdense    20.24  j3 -0.01   noise 0.02
+  Jcc816b1a0 memchr (?:^|x)q[^;]*;(?:$|\\s)
+      prose       0.05  j3 +0.00   noise 0.00
+      log         0.05  j3 +0.00   noise 0.00
+      source      0.06  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense       5.21  j3 +0.00   noise 0.01
+      shfox       0.74  j3 -0.00   noise 0.00
+      shmix       0.94  j3 -0.00   noise 0.00
+      shdense     5.87  j3 +0.00   noise 0.05
+  Jcfa965704 memchr (?:^|x)q[^;]*;(?:$|\\s)
+      prose       0.05  j3 -0.00   noise 0.00
+      log         0.06  j3 +0.00   noise 0.00
+      source      0.06  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense       1.61  j3 -0.00   noise 0.00
+      shfox       0.84  j3 -0.00   noise 0.01
+      shmix       1.04  j3 -0.00   noise 0.04
+      shdense     2.74  j3 +0.00   noise 0.03
+  Jd2d356ee4 memchr [0-9]+ABCDEFGH
+      prose       0.04  j3 +0.00   noise 0.00
+      log         0.05  j3 -0.00   noise 0.00
+      source      0.06  j3 -0.00   noise 0.00
+      records     0.39  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      12.77  j3 +0.00   noise 0.01
+      shfox       0.76  j3 +0.02   noise 0.02
+      shmix       0.86  j3 +0.03   noise 0.02
+      shdense    10.25  j3 -0.06   noise 0.07
+  Jd5fd13c25 memchr \\w+=
+      prose       0.28  j3 -0.00   noise 0.00
+      log         0.27  j3 +0.00   noise 0.00
+      source      0.18  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      26.53  j3 -0.01   noise 0.03
+      shfox       0.70  j3 +0.04   noise 0.04
+      shmix       0.83  j3 +0.04   noise 0.05
+      shdense    24.92  j3 +0.00   noise 0.01
+  Jd70b8c385 memchr [a-z]+@
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.03  j3 +0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      26.42  j3 +0.00   noise 0.02
+      shfox       0.87  j3 -0.00   noise 0.00
+      shmix       0.88  j3 +0.00   noise 0.00
+      shdense    25.02  j3 +0.02   noise 0.01
+  Jd7346f75d memchr (?:^|x)[a-z]*;
+      prose       0.10  j3 -0.00   noise 0.00
+      log         0.26  j3 -0.00   noise 0.00
+      source      0.24  j3 -0.00   noise 0.00
+      records     5.43  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense       7.45  j3 -0.00   noise 0.01
+      shfox       0.88  j3 +0.00   noise 0.06
+      shmix       2.16  j3 +0.00   noise 0.04
+      shdense     8.54  j3 +0.01   noise 0.01
+  Jda341636e memchr \\b(?:\\w+&~(?:if|else|while))\\b
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.03  j3 +0.00   noise 0.00
+      source      0.03  j3 +0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      13.54  j3 +0.00   noise 0.02
+      shfox       0.77  j3 -0.00   noise 0.04
+      shmix       0.77  j3 -0.00   noise 0.04
+      shdense    12.22  j3 +0.01   noise 0.10
+  Jdb27050a8 memchr (?:\\p{L}+[ ,.]*){3,8}\\?
+      prose       0.05  j3 +0.00   noise 0.00
+      log         0.17  j3 -0.00   noise 0.00
+      source      0.10  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      14.93  j3 +0.01   noise 0.02
+      shfox       0.74  j3 -0.04   noise 0.02
+      shmix       0.79  j3 -0.03   noise 0.02
+      shdense    11.31  j3 -0.00   noise 0.01
+  Jde6f5c3c7 memchr (?:^|x)\\p{Lu}{1,34}\\p{N}*,
+      prose       0.26  j3 +0.00   noise 0.00
+      log         0.09  j3 +0.00   noise 0.00
+      source      0.25  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense       6.17  j3 +0.00   noise 0.04
+      shfox       0.74  j3 -0.04   noise 0.04
+      shmix       0.83  j3 -0.04   noise 0.04
+      shdense     7.48  j3 -0.00   noise 0.05
+  Je0e5248d7 memchr [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+      prose       0.03  j3 +0.00   noise 0.00
+      log         0.04  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.05  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      12.70  j3 -0.01   noise 0.02
+      shfox       0.78  j3 -0.02   noise 0.04
+      shmix       0.79  j3 -0.02   noise 0.04
+      shdense     5.49  j3 +0.00   noise 0.02
+  Je2420ab4f memchr \\W+?(?:(?!a)|)a
+      prose       2.66  j3 -0.19   noise 0.18
+      log         0.60  j3 -0.00   noise 0.00
+      source      1.74  j3 -0.15   noise 0.18
+      records     0.05  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      12.63  j3 +0.00   noise 0.05
+      shfox       1.56  j3 -0.01   noise 0.03
+      shmix       1.43  j3 -0.00   noise 0.03
+      shdense    13.16  j3 +0.02   noise 0.03
+  Je365b8566 memchr [A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}
+      prose       0.04  j3 +0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      15.36  j3 -0.00   noise 0.03
+      shfox       0.78  j3 -0.04   noise 0.04
+      shmix       0.78  j3 -0.04   noise 0.04
+      shdense    13.17  j3 -0.01   noise 0.08
+  Je73170eb0 memchr [0-9]+ABCD
+      prose       0.04  j3 -0.00   noise 0.00
+      log         0.05  j3 +0.00   noise 0.00
+      source      0.06  j3 +0.00   noise 0.00
+      records     0.39  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      17.54  j3 -0.00   noise 0.08
+      shfox       0.78  j3 -0.04   noise 0.02
+      shmix       0.90  j3 -0.04   noise 0.02
+      shdense    14.84  j3 -0.01   noise 0.06
+  Je82bfc9ea memchr (a|aa|b)+cxyz
+      prose       0.05  j3 -0.00   noise 0.00
+      log         0.13  j3 -0.00   noise 0.00
+      source      0.05  j3 +0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      13.92  j3 -0.00   noise 0.01
+      shfox       1.05  j3 +0.00   noise 0.04
+      shmix       0.82  j3 -0.00   noise 0.04
+      shdense    12.01  j3 -0.00   noise 0.01
+  Je8a028b5b memchr (?<=\\s)a*?\\n
+      prose       0.26  j3 -0.00   noise 0.00
+      log         0.14  j3 +0.00   noise 0.00
+      source      0.55  j3 -0.00   noise 0.00
+      records     0.42  j3 +0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      31.66  j3 -0.01   noise 0.02
+      shfox       0.70  j3 -0.01   noise 0.02
+      shmix       0.90  j3 -0.00   noise 0.02
+      shdense    29.05  j3 +0.05   noise 0.05
+  Jec848e16f memchr (?P<n>a)+d
+      prose       0.76  j3 -0.00   noise 0.00
+      log         0.24  j3 +0.00   noise 0.00
+      source      0.64  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      15.50  j3 +0.01   noise 0.03
+      shfox       1.55  j3 -0.00   noise 0.14
+      shmix       1.10  j3 +0.00   noise 0.09
+      shdense    14.23  j3 +0.00   noise 0.02
+  Jee3b548a2 memchr (\\w+)=(\\d+)
+      prose       0.18  j3 +0.00   noise 0.00
+      log         0.19  j3 +0.00   noise 0.00
+      source      0.18  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      21.19  j3 +0.01   noise 0.04
+      shfox       0.74  j3 +0.00   noise 0.04
+      shmix       0.86  j3 -0.00   noise 0.04
+      shdense    19.25  j3 +0.00   noise 0.04
+  Jefffb4008 memchr (\\d+)-x
+      prose       0.55  j3 +0.00   noise 0.00
+      log         0.46  j3 +0.00   noise 0.00
+      source      0.29  j3 -0.00   noise 0.00
+      records     0.15  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      20.99  j3 -0.01   noise 0.22
+      shfox       0.92  j3 -0.00   noise 0.04
+      shmix       1.15  j3 -0.00   noise 0.04
+      shdense    19.79  j3 -0.01   noise 0.02
+  Jf245e233d memchr \\w+=
+      prose       0.28  j3 -0.00   noise 0.00
+      log         0.27  j3 +0.00   noise 0.00
+      source      0.18  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      26.69  j3 -0.05   noise 0.09
+      shfox       0.88  j3 -0.00   noise 0.04
+      shmix       1.07  j3 +0.00   noise 0.04
+      shdense    25.17  j3 +0.04   noise 0.09
+  Jf3ab81b77 memchr [a-z]+@(?=x\\n)x$
+      prose       0.03  j3 +0.00   noise 0.00
+      log         0.03  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense       7.15  j3 +0.00   noise 0.09
+      shfox       0.78  j3 +0.02   noise 0.04
+      shmix       0.78  j3 +0.02   noise 0.04
+      shdense     7.70  j3 -0.01   noise 0.03
+  Jf3ddc6e26 memchr [0-9]+ABCDEFGHIJKLMN
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.04  j3 +0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.06  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      13.26  j3 -0.00   noise 0.01
+      shfox       0.74  j3 -0.00   noise 0.04
+      shmix       0.74  j3 -0.00   noise 0.04
+      shdense     7.83  j3 -0.03   noise 0.04
+  Jf4b6a7665 memchr [a-z]+ [a-z]+
+      prose      10.46  j3 +0.02   noise 0.09
+      log         1.97  j3 -0.01   noise 0.01
+      source     12.12  j3 -0.05   noise 0.04
+      records     1.23  j3 -0.00   noise 0.00
+      none       20.56  j3 -0.01   noise 0.03
+      dense      25.23  j3 +0.00   noise 0.02
+      shfox       8.34  j3 -0.00   noise 0.02
+      shmix       4.26  j3 +0.06   noise 0.09
+      shdense    24.38  j3 -0.06   noise 0.05
+  Jf75c57ce2 memchr ab*c
+      prose       0.84  j3 -0.00   noise 0.00
+      log         0.52  j3 -0.00   noise 0.00
+      source      0.74  j3 -0.00   noise 0.00
+      records     0.05  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      21.90  j3 +0.00   noise 0.02
+      shfox       1.04  j3 -0.04   noise 0.02
+      shmix       1.22  j3 -0.03   noise 0.03
+      shdense    18.95  j3 +0.01   noise 0.04
+  Jfa0a05869 memchr [0-9]+ABCDEFGHIJKL
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.04  j3 +0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.06  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      14.31  j3 +0.00   noise 0.01
+      shfox       0.78  j3 -0.02   noise 0.02
+      shmix       0.78  j3 -0.02   noise 0.02
+      shdense     8.97  j3 -0.04   noise 0.15
+  Jfae3b3e4a memchr [0-9]+ABCDEFGHIJK
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.04  j3 -0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.06  j3 -0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      15.00  j3 -0.00   noise 0.01
+      shfox       0.73  j3 +0.04   noise 0.04
+      shmix       0.74  j3 +0.04   noise 0.04
+      shdense     9.06  j3 -0.00   noise 0.00
+  Jfdcebc3f6 memchr \\w+&~(?:if|else|while)
+      prose       0.03  j3 -0.00   noise 0.00
+      log         0.03  j3 +0.00   noise 0.00
+      source      0.03  j3 -0.00   noise 0.00
+      records     0.03  j3 -0.00   noise 0.00
+      none        0.03  j3 +0.00   noise 0.00
+      dense      17.83  j3 -0.02   noise 0.02
+      shfox       0.73  j3 +0.00   noise 0.02
+      shmix       0.73  j3 -0.00   noise 0.02
+      shdense    14.94  j3 -0.00   noise 0.01
+  Jfdfd77d25 memchr [0-9]+ABC
+      prose       0.04  j3 +0.00   noise 0.00
+      log         0.05  j3 -0.00   noise 0.00
+      source      0.06  j3 -0.00   noise 0.00
+      records     0.39  j3 +0.00   noise 0.00
+      none        0.03  j3 -0.00   noise 0.00
+      dense      19.57  j3 -0.05   noise 0.12
+      shfox       0.74  j3 +0.02   noise 0.04
+      shmix       0.86  j3 +0.02   noise 0.04
+      shdense    17.30  j3 -0.01   noise 0.02
+
+#### FAULT T, the blind draw (gcc): 77 programs
+
+== memchr: 24 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  t1 prose    n  24    1 /   1 /   0 /  22   sum    -0.02  loss   +0.16 gain   -0.11  median -0.000  worst +0.16  best -0.16   today 0.66
+  t1 log      n  24    0 /   1 /   0 /  23   sum    -0.35  loss   +0.00 gain   -0.11  median -0.004  worst +0.11  best -0.11   today 0.62
+  t1 source   n  24    0 /   2 /   2 /  20   sum    -1.43  loss   +0.00 gain   -0.85  median +0.000  worst +0.05  best -0.70   today 0.36
+  t1 records  n  24    0 /   0 /   0 /  24   sum    -0.01  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.01   today 0.03
+  t1 none     n  24    0 /   0 /   0 /  24   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.03
+  t1 dense    n  24    1 /   2 /   0 /  21   sum    -6.33  loss   +0.75 gain   -2.49  median -0.240  worst +0.75  best -1.79   today 17.25
+  t1 shfox    n  24    2 /   0 /   0 /  22   sum    +0.34  loss   +0.53 gain   +0.00  median +0.000  worst +0.27  best -0.08   today 1.15
+  t1 shmix    n  24    1 /   0 /   0 /  23   sum    +0.09  loss   +0.12 gain   +0.00  median -0.001  worst +0.12  best -0.08   today 1.03
+  t1 shdense  n  24    0 /   1 /   0 /  23   sum    -6.81  loss   +0.00 gain   -1.48  median -0.311  worst +0.72  best -1.48   today 15.03
+  t3 prose    n  24    0 /   0 /   0 /  24   sum    -0.20  loss   +0.00 gain   +0.00  median -0.001  worst +0.05  best -0.09   today 0.66
+  t3 log      n  24    0 /   1 /   0 /  23   sum    -0.25  loss   +0.00 gain   -0.11  median -0.003  worst +0.03  best -0.11   today 0.62
+  t3 source   n  24    0 /   2 /   1 /  21   sum    -1.03  loss   +0.00 gain   -0.50  median -0.003  worst +0.08  best -0.42   today 0.36
+  t3 records  n  24    0 /   0 /   0 /  24   sum    -0.01  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.01   today 0.03
+  t3 none     n  24    0 /   0 /   0 /  24   sum    -0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t3 dense    n  24    0 /   1 /   0 /  23   sum    -2.89  loss   +0.00 gain   -0.62  median -0.051  worst +0.74  best -0.73   today 17.25
+  t3 shfox    n  24    3 /   0 /   0 /  21   sum    +0.42  loss   +0.53 gain   +0.00  median -0.001  worst +0.28  best -0.06   today 1.15
+  t3 shmix    n  24    0 /   0 /   0 /  24   sum    +0.10  loss   +0.00 gain   +0.00  median +0.000  worst +0.07  best -0.08   today 1.03
+  t3 shdense  n  24    0 /   0 /   0 /  24   sum    -2.09  loss   +0.00 gain   +0.00  median -0.081  worst +0.72  best -0.61   today 15.03
+  t4 prose    n  24    0 /   0 /   0 /  24   sum    -0.07  loss   +0.00 gain   +0.00  median -0.000  worst +0.05  best -0.05   today 0.66
+  t4 log      n  24    0 /   0 /   0 /  24   sum    -0.09  loss   +0.00 gain   +0.00  median -0.000  worst +0.01  best -0.03   today 0.62
+  t4 source   n  24    0 /   0 /   1 /  23   sum    -0.72  loss   +0.00 gain   +0.00  median -0.001  worst +0.04  best -0.41   today 0.36
+  t4 records  n  24    0 /   0 /   0 /  24   sum    -0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t4 none     n  24    0 /   0 /   0 /  24   sum    -0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t4 dense    n  24    0 /   0 /   0 /  24   sum    -0.84  loss   +0.00 gain   +0.00  median -0.024  worst +0.68  best -0.55   today 17.25
+  t4 shfox    n  24    0 /   2 /   0 /  22   sum    -0.38  loss   +0.00 gain   -0.22  median -0.003  worst +0.07  best -0.11   today 1.15
+  t4 shmix    n  24    0 /   0 /   0 /  24   sum    -0.25  loss   +0.00 gain   +0.00  median -0.001  worst +0.03  best -0.09   today 1.03
+  t4 shdense  n  24    0 /   0 /   0 /  24   sum    +0.02  loss   +0.00 gain   +0.00  median +0.004  worst +0.56  best -0.34   today 15.03
+
+== other: 12 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  t1 prose    n  12    0 /   0 /   0 /  12   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.11
+  t1 log      n  12    0 /   0 /   0 /  12   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.18
+  t1 source   n  12    0 /   0 /   0 /  12   sum    -0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.14
+  t1 records  n  12    0 /   0 /   0 /  12   sum    -0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t1 none     n  12    0 /   0 /   0 /  12   sum    -0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t1 dense    n  12    0 /   2 /   0 /  10   sum    -5.99  loss   +0.00 gain   -2.74  median -0.370  worst +0.01  best -1.41   today 17.26
+  t1 shfox    n  12    0 /   0 /   0 /  12   sum    +0.05  loss   +0.00 gain   +0.00  median -0.000  worst +0.04  best -0.04   today 0.92
+  t1 shmix    n  12    0 /   0 /   0 /  12   sum    +0.11  loss   +0.00 gain   +0.00  median +0.002  worst +0.04  best -0.01   today 0.89
+  t1 shdense  n  12    0 /   2 /   0 /  10   sum    -4.87  loss   +0.00 gain   -2.16  median -0.295  worst +0.03  best -1.25   today 14.61
+  t3 prose    n  12    0 /   0 /   0 /  12   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.01  best -0.00   today 0.11
+  t3 log      n  12    0 /   0 /   0 /  12   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.18
+  t3 source   n  12    0 /   0 /   0 /  12   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.01  best -0.00   today 0.14
+  t3 records  n  12    0 /   0 /   0 /  12   sum    -0.01  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t3 none     n  12    0 /   0 /   0 /  12   sum    -0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t3 dense    n  12    0 /   0 /   0 /  12   sum    -1.67  loss   +0.00 gain   +0.00  median -0.107  worst +0.02  best -0.41   today 17.26
+  t3 shfox    n  12    0 /   0 /   0 /  12   sum    +0.11  loss   +0.00 gain   +0.00  median +0.000  worst +0.04  best -0.00   today 0.92
+  t3 shmix    n  12    0 /   0 /   0 /  12   sum    +0.16  loss   +0.00 gain   +0.00  median +0.000  worst +0.06  best -0.00   today 0.89
+  t3 shdense  n  12    0 /   0 /   0 /  12   sum    -1.22  loss   +0.00 gain   +0.00  median -0.081  worst +0.13  best -0.32   today 14.61
+  t4 prose    n  12    0 /   0 /   0 /  12   sum    +0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.11
+  t4 log      n  12    0 /   0 /   0 /  12   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.01  best -0.01   today 0.18
+  t4 source   n  12    0 /   0 /   0 /  12   sum    +0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.14
+  t4 records  n  12    0 /   0 /   0 /  12   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.03
+  t4 none     n  12    0 /   0 /   0 /  12   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t4 dense    n  12    0 /   0 /   0 /  12   sum    -1.02  loss   +0.00 gain   +0.00  median -0.054  worst +0.18  best -0.43   today 17.26
+  t4 shfox    n  12    0 /   0 /   0 /  12   sum    +0.06  loss   +0.00 gain   +0.00  median +0.001  worst +0.04  best -0.04   today 0.92
+  t4 shmix    n  12    0 /   0 /   0 /  12   sum    +0.07  loss   +0.00 gain   +0.00  median +0.003  worst +0.04  best -0.04   today 0.89
+  t4 shdense  n  12    0 /   0 /   0 /  12   sum    -0.81  loss   +0.00 gain   +0.00  median -0.072  worst +0.13  best -0.26   today 14.61
+
+== other-loop: 2 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  t1 prose    n   2    0 /   0 /   0 /   2   sum    -0.01  loss   +0.00 gain   +0.00  median -0.003  worst +0.00  best -0.01   today 0.81
+  t1 log      n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst -0.00  best -0.00   today 0.41
+  t1 source   n   2    0 /   0 /   0 /   2   sum    -0.01  loss   +0.00 gain   +0.00  median -0.004  worst -0.00  best -0.01   today 0.79
+  t1 records  n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst -0.00  best -0.00   today 0.66
+  t1 none     n   2    0 /   0 /   0 /   2   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.06
+  t1 dense    n   2    0 /   0 /   0 /   2   sum    +0.37  loss   +0.00 gain   +0.00  median +0.183  worst +0.37  best -0.01   today 14.26
+  t1 shfox    n   2    0 /   0 /   0 /   2   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 1.60
+  t1 shmix    n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.002  worst -0.00  best -0.00   today 1.70
+  t1 shdense  n   2    0 /   0 /   0 /   2   sum    +0.52  loss   +0.00 gain   +0.00  median +0.261  worst +0.46  best +0.06   today 12.55
+  t3 prose    n   2    0 /   0 /   0 /   2   sum    -0.01  loss   +0.00 gain   +0.00  median -0.003  worst +0.00  best -0.01   today 0.81
+  t3 log      n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.41
+  t3 source   n   2    0 /   0 /   0 /   2   sum    -0.01  loss   +0.00 gain   +0.00  median -0.004  worst -0.00  best -0.01   today 0.79
+  t3 records  n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.66
+  t3 none     n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.06
+  t3 dense    n   2    0 /   0 /   0 /   2   sum    +0.05  loss   +0.00 gain   +0.00  median +0.023  worst +0.05  best -0.00   today 14.26
+  t3 shfox    n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.002  worst +0.00  best -0.00   today 1.60
+  t3 shmix    n   2    0 /   0 /   0 /   2   sum    -0.01  loss   +0.00 gain   +0.00  median -0.003  worst -0.00  best -0.01   today 1.70
+  t3 shdense  n   2    0 /   0 /   0 /   2   sum    +0.21  loss   +0.00 gain   +0.00  median +0.107  worst +0.16  best +0.05   today 12.55
+  t4 prose    n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.002  worst +0.00  best -0.00   today 0.81
+  t4 log      n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.41
+  t4 source   n   2    0 /   0 /   0 /   2   sum    -0.01  loss   +0.00 gain   +0.00  median -0.004  worst -0.00  best -0.01   today 0.79
+  t4 records  n   2    0 /   0 /   0 /   2   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best +0.00   today 0.66
+  t4 none     n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst -0.00  best -0.00   today 0.06
+  t4 dense    n   2    0 /   0 /   0 /   2   sum    -0.01  loss   +0.00 gain   +0.00  median -0.006  worst +0.01  best -0.03   today 14.26
+  t4 shfox    n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.001  worst +0.00  best -0.00   today 1.60
+  t4 shmix    n   2    0 /   0 /   0 /   2   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst -0.00  best -0.00   today 1.70
+  t4 shdense  n   2    0 /   0 /   0 /   2   sum    -0.07  loss   +0.00 gain   +0.00  median -0.033  worst -0.01  best -0.05   today 12.55
+
+== table-loop: 15 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  t1 prose    n  15    0 /   1 /   0 /  14   sum    -0.69  loss   +0.00 gain   -0.35  median -0.000  worst +0.03  best -0.35   today 1.16
+  t1 log      n  15    1 /   1 /   0 /  13   sum    -0.21  loss   +0.18 gain   -0.42  median +0.000  worst +0.18  best -0.42   today 1.00
+  t1 source   n  15    0 /   0 /   0 /  15   sum    +0.38  loss   +0.00 gain   +0.00  median +0.008  worst +0.31  best -0.19   today 1.07
+  t1 records  n  15    0 /   0 /   0 /  15   sum    +0.11  loss   +0.00 gain   +0.00  median +0.000  worst +0.06  best -0.01   today 1.00
+  t1 none     n  15    0 /   0 /   0 /  15   sum    +0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 1.01
+  t1 dense    n  15    1 /   0 /   0 /  14   sum    +2.62  loss   +0.72 gain   +0.00  median +0.153  worst +0.72  best +0.00   today 9.40
+  t1 shfox    n  15    0 /   0 /   0 /  15   sum    +0.09  loss   +0.00 gain   +0.00  median +0.000  worst +0.08  best -0.05   today 1.67
+  t1 shmix    n  15    1 /   2 /   0 /  12   sum    -0.55  loss   +0.55 gain   -1.00  median -0.000  worst +0.55  best -0.89   today 1.70
+  t1 shdense  n  15    1 /   0 /   0 /  14   sum    +1.89  loss   +0.68 gain   +0.00  median +0.115  worst +0.68  best -0.03   today 9.04
+  t2 prose    n  15    3 /   1 /   0 /  11   sum    +0.63  loss   +1.49 gain   -0.34  median +0.001  worst +1.16  best -0.54   today 1.16
+  t2 log      n  15    2 /   0 /   0 /  13   sum    +0.32  loss   +0.37 gain   +0.00  median +0.000  worst +0.26  best -0.12   today 1.00
+  t2 source   n  15    2 /   0 /   1 /  12   sum    +0.66  loss   +1.34 gain   +0.00  median +0.001  worst +1.11  best -0.44   today 1.07
+  t2 records  n  15    0 /   0 /   0 /  15   sum    +0.24  loss   +0.00 gain   +0.00  median +0.000  worst +0.17  best -0.04   today 1.00
+  t2 none     n  15    0 /   0 /   0 /  15   sum    +0.01  loss   +0.00 gain   +0.00  median +0.000  worst +0.01  best -0.02   today 1.01
+  t2 dense    n  15    0 /   1 /   0 /  14   sum    +0.88  loss   +0.00 gain   -0.20  median +0.066  worst +0.32  best -0.20   today 9.40
+  t2 shfox    n  15    0 /   4 /   0 /  11   sum    -0.55  loss   +0.00 gain   -0.56  median -0.004  worst +0.06  best -0.19   today 1.67
+  t2 shmix    n  15    0 /   3 /   1 /  11   sum    -1.49  loss   +0.00 gain   -1.23  median -0.008  worst +0.00  best -0.84   today 1.70
+  t2 shdense  n  15    0 /   0 /   0 /  15   sum    +0.51  loss   +0.00 gain   +0.00  median -0.018  worst +0.40  best -0.15   today 9.04
+  t3 prose    n  15    0 /   1 /   0 /  14   sum    -0.33  loss   +0.00 gain   -0.31  median +0.022  worst +0.15  best -0.52   today 1.16
+  t3 log      n  15    2 /   1 /   0 /  12   sum    +0.14  loss   +0.25 gain   -0.23  median +0.023  worst +0.15  best -0.23   today 1.00
+  t3 source   n  15    0 /   0 /   1 /  14   sum    -0.11  loss   +0.00 gain   +0.00  median +0.022  worst +0.24  best -0.37   today 1.07
+  t3 records  n  15    1 /   0 /   0 /  14   sum    +0.37  loss   +0.12 gain   +0.00  median +0.023  worst +0.12  best -0.02   today 1.00
+  t3 none     n  15    0 /   0 /   0 /  15   sum    +0.09  loss   +0.00 gain   +0.00  median +0.007  worst +0.01  best -0.00   today 1.01
+  t3 dense    n  15    0 /   0 /   0 /  15   sum    +0.35  loss   +0.00 gain   +0.00  median +0.040  worst +0.18  best -0.07   today 9.40
+  t3 shfox    n  15    4 /   0 /   0 /  11   sum    +0.53  loss   +0.40 gain   +0.00  median +0.041  worst +0.10  best -0.05   today 1.67
+  t3 shmix    n  15    0 /   1 /   0 /  14   sum    -0.92  loss   +0.00 gain   -0.83  median -0.000  worst +0.05  best -0.83   today 1.70
+  t3 shdense  n  15    0 /   0 /   0 /  15   sum    -0.23  loss   +0.00 gain   +0.00  median -0.029  worst +0.07  best -0.05   today 9.04
+  t4 prose    n  15    0 /   1 /   0 /  14   sum    -0.40  loss   +0.00 gain   -0.34  median +0.000  worst +0.04  best -0.34   today 1.16
+  t4 log      n  15    0 /   2 /   0 /  13   sum    -0.43  loss   +0.00 gain   -0.46  median -0.000  worst +0.05  best -0.28   today 1.00
+  t4 source   n  15    0 /   0 /   1 /  14   sum    -0.37  loss   +0.00 gain   +0.00  median -0.000  worst +0.05  best -0.32   today 1.07
+  t4 records  n  15    0 /   0 /   0 /  15   sum    -0.04  loss   +0.00 gain   +0.00  median -0.000  worst +0.08  best -0.09   today 1.00
+  t4 none     n  15    0 /   0 /   0 /  15   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 1.01
+  t4 dense    n  15    0 /   0 /   0 /  15   sum    +0.07  loss   +0.00 gain   +0.00  median +0.008  worst +0.22  best -0.14   today 9.40
+  t4 shfox    n  15    0 /   0 /   0 /  15   sum    +0.35  loss   +0.00 gain   +0.00  median +0.002  worst +0.07  best -0.01   today 1.67
+  t4 shmix    n  15    6 /   0 /   0 /   9   sum    +4.74  loss   +4.63 gain   +0.00  median +0.044  worst +0.95  best -0.02   today 1.70
+  t4 shdense  n  15    0 /   0 /   0 /  15   sum    -0.52  loss   +0.00 gain   +0.00  median -0.042  worst +0.18  best -0.19   today 9.04
+
+== table-loop+1: 6 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  t1 prose    n   6    0 /   0 /   0 /   6   sum    +0.90  loss   +0.00 gain   +0.00  median +0.096  worst +0.42  best +0.01   today 5.49
+  t1 log      n   6    2 /   0 /   0 /   4   sum    +1.36  loss   +0.91 gain   +0.00  median +0.082  worst +0.80  best -0.02   today 2.11
+  t1 source   n   6    1 /   0 /   0 /   5   sum    +0.73  loss   +0.14 gain   +0.00  median +0.130  worst +0.35  best -0.05   today 4.66
+  t1 records  n   6    1 /   0 /   0 /   5   sum    +0.38  loss   +0.35 gain   +0.00  median +0.001  worst +0.35  best -0.00   today 1.05
+  t1 none     n   6    0 /   0 /   0 /   6   sum    +0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 1.01
+  t1 dense    n   6    2 /   0 /   0 /   4   sum    +1.59  loss   +1.59 gain   +0.00  median +0.027  worst +1.00  best -0.05   today 12.89
+  t1 shfox    n   6    1 /   0 /   0 /   5   sum    +0.29  loss   +0.13 gain   +0.00  median +0.042  worst +0.13  best -0.01   today 1.98
+  t1 shmix    n   6    3 /   0 /   0 /   3   sum    +0.90  loss   +0.82 gain   +0.00  median +0.082  worst +0.56  best +0.01   today 1.93
+  t1 shdense  n   6    1 /   0 /   0 /   5   sum    +2.10  loss   +0.63 gain   +0.00  median +0.198  worst +0.83  best +0.11   today 12.30
+  t2 prose    n   6    0 /   2 /   0 /   4   sum    -1.32  loss   +0.00 gain   -0.58  median -0.197  worst -0.01  best -0.58   today 5.49
+  t2 log      n   6    0 /   2 /   0 /   4   sum    -2.30  loss   +0.00 gain   -2.07  median -0.089  worst +0.02  best -1.75   today 2.11
+  t2 source   n   6    0 /   2 /   0 /   4   sum    -1.13  loss   +0.00 gain   -0.53  median -0.140  worst +0.03  best -0.57   today 4.66
+  t2 records  n   6    0 /   0 /   0 /   6   sum    -0.13  loss   +0.00 gain   +0.00  median -0.009  worst +0.00  best -0.09   today 1.05
+  t2 none     n   6    0 /   0 /   0 /   6   sum    +0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 1.01
+  t2 dense    n   6    3 /   2 /   0 /   1   sum   +17.09  loss  +18.40 gain   -1.60  median +1.374  worst +8.15  best -1.27   today 12.89
+  t2 shfox    n   6    0 /   3 /   0 /   3   sum    -0.50  loss   +0.00 gain   -0.63  median -0.096  worst +0.09  best -0.25   today 1.98
+  t2 shmix    n   6    0 /   3 /   0 /   3   sum    -0.91  loss   +0.00 gain   -0.80  median -0.124  worst +0.02  best -0.41   today 1.93
+  t2 shdense  n   6    3 /   2 /   0 /   1   sum   +13.40  loss  +15.02 gain   -1.79  median +1.096  worst +6.54  best -1.41   today 12.30
+  t3 prose    n   6    0 /   0 /   0 /   6   sum    -0.10  loss   +0.00 gain   +0.00  median -0.009  worst +0.30  best -0.38   today 5.49
+  t3 log      n   6    0 /   2 /   0 /   4   sum    -2.03  loss   +0.00 gain   -2.15  median +0.020  worst +0.04  best -1.68   today 2.11
+  t3 source   n   6    0 /   0 /   0 /   6   sum    -0.34  loss   +0.00 gain   +0.00  median -0.013  worst +0.04  best -0.34   today 4.66
+  t3 records  n   6    0 /   0 /   0 /   6   sum    -0.21  loss   +0.00 gain   +0.00  median -0.000  worst +0.01  best -0.22   today 1.05
+  t3 none     n   6    0 /   0 /   0 /   6   sum    +0.01  loss   +0.00 gain   +0.00  median +0.001  worst +0.00  best +0.00   today 1.01
+  t3 dense    n   6    1 /   2 /   0 /   3   sum    +6.56  loss   +7.89 gain   -1.61  median -0.101  worst +7.89  best -1.23   today 12.89
+  t3 shfox    n   6    2 /   0 /   0 /   4   sum    +0.43  loss   +0.34 gain   +0.00  median +0.066  worst +0.22  best -0.04   today 1.98
+  t3 shmix    n   6    2 /   1 /   0 /   3   sum    +0.05  loss   +0.36 gain   -0.35  median +0.060  worst +0.23  best -0.35   today 1.93
+  t3 shdense  n   6    1 /   1 /   0 /   4   sum    +5.07  loss   +6.30 gain   -1.25  median -0.159  worst +6.30  best -1.25   today 12.30
+  t4 prose    n   6    0 /   0 /   0 /   6   sum    -0.14  loss   +0.00 gain   +0.00  median -0.064  worst +0.17  best -0.13   today 5.49
+  t4 log      n   6    0 /   0 /   0 /   6   sum    -0.15  loss   +0.00 gain   +0.00  median -0.031  worst +0.14  best -0.16   today 2.11
+  t4 source   n   6    0 /   0 /   0 /   6   sum    +0.00  loss   +0.00 gain   +0.00  median +0.001  worst +0.12  best -0.12   today 4.66
+  t4 records  n   6    1 /   0 /   0 /   5   sum    +0.40  loss   +0.43 gain   +0.00  median -0.001  worst +0.43  best -0.02   today 1.05
+  t4 none     n   6    0 /   0 /   0 /   6   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 1.01
+  t4 dense    n   6    0 /   0 /   0 /   6   sum    +0.03  loss   +0.00 gain   +0.00  median +0.039  worst +0.15  best -0.25   today 12.89
+  t4 shfox    n   6    1 /   0 /   0 /   5   sum    +0.21  loss   +0.34 gain   +0.00  median -0.000  worst +0.34  best -0.09   today 1.98
+  t4 shmix    n   6    1 /   0 /   0 /   5   sum    +0.58  loss   +0.68 gain   +0.00  median -0.008  worst +0.68  best -0.07   today 1.93
+  t4 shdense  n   6    0 /   0 /   0 /   6   sum    +0.44  loss   +0.00 gain   +0.00  median +0.056  worst +0.44  best -0.23   today 12.30
+
+== window-skip: 18 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  t1 prose    n  18    0 /   0 /   0 /  18   sum    -0.01  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.02   today 0.27
+  t1 log      n  18    0 /   0 /   0 /  18   sum    -0.01  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.02   today 0.19
+  t1 source   n  18    0 /   0 /   0 /  18   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.25
+  t1 records  n  18    0 /   0 /   0 /  18   sum    -0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t1 none     n  18    0 /   0 /   0 /  18   sum    -0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t1 dense    n  17    0 /   2 /   0 /  15   sum    -5.01  loss   +0.00 gain   -6.26  median +0.052  worst +0.35  best -5.22   today 15.18
+  t1 shfox    n  18    1 /   0 /   0 /  17   sum    +0.11  loss   +0.12 gain   +0.00  median -0.000  worst +0.12  best -0.05   today 0.95
+  t1 shmix    n  18    1 /   0 /   0 /  17   sum    +0.13  loss   +0.13 gain   +0.00  median -0.000  worst +0.13  best -0.05   today 0.90
+  t1 shdense  n  17    0 /   2 /   0 /  15   sum    -1.63  loss   +0.00 gain   -3.14  median +0.071  worst +0.30  best -2.67   today 13.04
+  t3 prose    n  18    0 /   0 /   0 /  18   sum    -0.02  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.01   today 0.27
+  t3 log      n  18    0 /   0 /   0 /  18   sum    -0.02  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.02   today 0.19
+  t3 source   n  18    0 /   0 /   0 /  18   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.25
+  t3 records  n  18    0 /   0 /   0 /  18   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.00   today 0.03
+  t3 none     n  18    0 /   0 /   0 /  18   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t3 dense    n  17    1 /   0 /   0 /  16   sum    +3.90  loss   +3.08 gain   +0.00  median +0.030  worst +3.08  best -0.18   today 15.18
+  t3 shfox    n  18    1 /   0 /   0 /  17   sum    +0.19  loss   +0.21 gain   +0.00  median -0.000  worst +0.21  best -0.02   today 0.95
+  t3 shmix    n  18    1 /   0 /   0 /  17   sum    +0.25  loss   +0.25 gain   +0.00  median -0.000  worst +0.25  best -0.04   today 0.90
+  t3 shdense  n  17    2 /   0 /   0 /  15   sum    +2.96  loss   +2.22 gain   +0.00  median +0.007  worst +2.05  best -0.14   today 13.04
+  t4 prose    n  18    0 /   0 /   0 /  18   sum    -0.02  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.03   today 0.27
+  t4 log      n  18    0 /   0 /   0 /  18   sum    -0.01  loss   +0.00 gain   +0.00  median -0.000  worst +0.00  best -0.02   today 0.19
+  t4 source   n  18    0 /   0 /   0 /  18   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.25
+  t4 records  n  18    0 /   0 /   0 /  18   sum    -0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t4 none     n  18    0 /   0 /   0 /  18   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 0.03
+  t4 dense    n  17    0 /   0 /   0 /  17   sum    +1.52  loss   +0.00 gain   +0.00  median +0.068  worst +0.37  best -0.07   today 15.18
+  t4 shfox    n  18    0 /   0 /   0 /  18   sum    +0.13  loss   +0.00 gain   +0.00  median +0.000  worst +0.06  best -0.03   today 0.95
+  t4 shmix    n  18    0 /   0 /   0 /  18   sum    +0.11  loss   +0.00 gain   +0.00  median +0.000  worst +0.04  best -0.04   today 0.90
+  t4 shdense  n  17    0 /   0 /   0 /  17   sum    +1.13  loss   +0.00 gain   +0.00  median +0.022  worst +0.37  best -0.09   today 13.04
+
+-- every LOSS and UNDECIDED cell
+  t1 LOSS       dense    T0b4b83dce  18.77 -> 19.77  +1.00  noise 0.13  4 of 4  matches 1024  table-loop+1  \\b\\w+oo\\b
+  t1 LOSS       log      T10fbd3312  4.85 -> 5.65  +0.80  noise 0.13  4 of 4  matches 0  table-loop+1  \\w+\\s[0-9](?:$|\\s)
+  t1 LOSS       dense    T0da5e2a81  14.98 -> 15.73  +0.75  noise 0.04  4 of 4  matches 1365  memchr  (\\p{Xwd})x
+  t1 LOSS       dense    T0c010e6dc  10.67 -> 11.38  +0.72  noise 0.02  4 of 4  matches 1365  table-loop  \\p{Alphabetic}+?\\p{Nd}
+  t1 LOSS       shdense  T0c010e6dc  10.83 -> 11.51  +0.68  noise 0.05  4 of 4  matches 1  table-loop  \\p{Alphabetic}+?\\p{Nd}
+  t1 LOSS       shdense  T06c7636f9  4.01 -> 4.64  +0.63  noise 0.04  4 of 4  matches 1  table-loop+1  [ab]{2,}$\\W
+  t1 LOSS       dense    T06c7636f9  3.23 -> 3.82  +0.59  noise 0.01  4 of 4  matches 0  table-loop+1  [ab]{2,}$\\W
+  t1 LOSS       shmix    T10fbd3312  4.42 -> 4.98  +0.56  noise 0.08  4 of 4  matches 1  table-loop+1  \\w+\\s[0-9](?:$|\\s)
+  t1 LOSS       records  T10fbd3312  5.19 -> 5.54  +0.35  noise 0.01  4 of 4  matches 0  table-loop+1  \\w+\\s[0-9](?:$|\\s)
+  t1 LOSS       shfox    T142c3fa3a  0.39 -> 0.67  +0.27  noise 0.02  4 of 4  matches 1  memchr  (?:cat|cats|dog|dogs){12}z
+  t1 LOSS       shfox    T131e1ccff  2.07 -> 2.32  +0.25  noise 0.01  4 of 4  matches 1  memchr  t[a-z]+\\d
+  t1 LOSS       log      T10144ca91  2.10 -> 2.28  +0.18  noise 0.02  4 of 4  matches 0  table-loop  [0-9]{65}
+  t1 LOSS       prose    T131e1ccff  3.11 -> 3.27  +0.16  noise 0.15  4 of 4  matches 32  memchr  t[a-z]+\\d
+  t1 LOSS       shmix    T06c7636f9  1.84 -> 1.98  +0.14  noise 0.04  4 of 4  matches 1  table-loop+1  [ab]{2,}$\\W
+  t1 LOSS       source   T06c7636f9  2.69 -> 2.83  +0.14  noise 0.02  4 of 4  matches 0  table-loop+1  [ab]{2,}$\\W
+  t1 LOSS       shfox    T06c7636f9  1.92 -> 2.05  +0.13  noise 0.04  4 of 4  matches 1  table-loop+1  [ab]{2,}$\\W
+  t1 LOSS       shmix    T0e9176186  0.94 -> 1.07  +0.13  noise 0.00  4 of 4  matches 1  window-skip  \\bab(?:cab)*d
+  t1 LOSS       shfox    T0e9176186  0.98 -> 1.11  +0.12  noise 0.00  4 of 4  matches 1  window-skip  \\bab(?:cab)*d
+  t1 LOSS       shmix    T03466a3e1  1.37 -> 1.49  +0.12  noise 0.01  4 of 4  matches 1  memchr  (?:(a+)+b|(a+)c)
+  t1 LOSS       shmix    T116920b38  2.15 -> 2.27  +0.12  noise 0.11  4 of 4  matches 1  table-loop+1  [a-c]{2}(?<!\\W)b?
+  t1 LOSS       log      T06c7636f9  1.67 -> 1.78  +0.11  noise 0.00  4 of 4  matches 0  table-loop+1  [ab]{2,}$\\W
+  t1 LOSS placement shmix    T0481ce0fc  1.73 -> 2.28  +0.55  noise 0.53  2 of 4  matches 1  table-loop  \\p{No}
+  t1 UNDECIDED  source   T027e91682  1.41 -> 1.31  -0.10  noise 0.43  4 of 4  matches 1  memchr  (^a|b)c
+  t1 UNDECIDED  source   T131e1ccff  2.03 -> 1.63  -0.39  noise 0.55  4 of 4  matches 1  memchr  t[a-z]+\\d
+  t2 LOSS       dense    T10fbd3312  13.15 -> 21.30  +8.15  noise 0.09  4 of 4  matches 1024  table-loop+1  \\w+\\s[0-9](?:$|\\s)
+  t2 LOSS       dense    T116920b38  12.64 -> 20.43  +7.79  noise 0.03  4 of 4  matches 1365  table-loop+1  [a-c]{2}(?<!\\W)b?
+  t2 LOSS       shdense  T116920b38  12.15 -> 18.69  +6.54  noise 0.11  4 of 4  matches 1  table-loop+1  [a-c]{2}(?<!\\W)b?
+  t2 LOSS       shdense  T10fbd3312  12.45 -> 18.91  +6.45  noise 0.15  4 of 4  matches 1  table-loop+1  \\w+\\s[0-9](?:$|\\s)
+  t2 LOSS       dense    T024be5c4b  10.66 -> 13.12  +2.46  noise 0.67  4 of 4  matches 1024  table-loop+1  ([a\\n]+(?m)$\\n)
+  t2 LOSS       shdense  T024be5c4b  11.28 -> 13.30  +2.02  noise 0.49  4 of 4  matches 1  table-loop+1  ([a\\n]+(?m)$\\n)
+  t2 LOSS       prose    T0c010e6dc  11.95 -> 13.11  +1.16  noise 0.07  4 of 4  matches 798  table-loop  \\p{Alphabetic}+?\\p{Nd}
+  t2 LOSS       source   T0c010e6dc  11.36 -> 12.46  +1.11  noise 0.06  4 of 4  matches 160  table-loop  \\p{Alphabetic}+?\\p{Nd}
+  t2 LOSS       log      T074d65970  1.51 -> 1.76  +0.26  noise 0.09  4 of 4  matches 5  table-loop  cat|car|cap|dog
+  t2 LOSS       source   T074d65970  2.48 -> 2.71  +0.23  noise 0.12  4 of 4  matches 136  table-loop  cat|car|cap|dog
+  t2 LOSS       prose    T074d65970  2.67 -> 2.89  +0.22  noise 0.14  4 of 4  matches 92  table-loop  cat|car|cap|dog
+  t2 LOSS       log      T10144ca91  2.10 -> 2.22  +0.12  noise 0.02  4 of 4  matches 0  table-loop  [0-9]{65}
+  t2 LOSS       prose    T10144ca91  1.35 -> 1.46  +0.11  noise 0.01  4 of 4  matches 0  table-loop  [0-9]{65}
+  t2 UNDECIDED  shmix    T074d65970  1.74 -> 1.57  -0.16  noise 0.34  4 of 4  matches 1  table-loop  cat|car|cap|dog
+  t2 UNDECIDED  source   T0811d43f5  3.49 -> 3.18  -0.31  noise 0.35  4 of 4  matches 22  table-loop  (ab|c){2,4}?
+  t3 LOSS       dense    T10fbd3312  13.15 -> 21.04  +7.89  noise 0.09  4 of 4  matches 1024  table-loop+1  \\w+\\s[0-9](?:$|\\s)
+  t3 LOSS       shdense  T10fbd3312  12.45 -> 18.75  +6.30  noise 0.15  4 of 4  matches 1  table-loop+1  \\w+\\s[0-9](?:$|\\s)
+  t3 LOSS       dense    T0e9176186  15.18 -> 18.27  +3.08  noise 0.01  4 of 4  matches 482  window-skip  \\bab(?:cab)*d
+  t3 LOSS       shdense  T0e9176186  12.22 -> 14.27  +2.05  noise 0.11  4 of 4  matches 1  window-skip  \\bab(?:cab)*d
+  t3 LOSS       shfox    T142c3fa3a  0.39 -> 0.67  +0.28  noise 0.02  4 of 4  matches 1  memchr  (?:cat|cats|dog|dogs){12}z
+  t3 LOSS       shmix    T0e9176186  0.94 -> 1.20  +0.25  noise 0.00  4 of 4  matches 1  window-skip  \\bab(?:cab)*d
+  t3 LOSS       shmix    T0c805e181  2.02 -> 2.25  +0.23  noise 0.08  4 of 4  matches 1  table-loop+1  \\b(ab|cd)\\b.{0,2}\\b(ab|c)\\b
+  t3 LOSS       shfox    T0c805e181  2.04 -> 2.26  +0.22  noise 0.06  4 of 4  matches 1  table-loop+1  \\b(ab|cd)\\b.{0,2}\\b(ab|c)\\b
+  t3 LOSS       shfox    T0e9176186  0.98 -> 1.20  +0.21  noise 0.00  4 of 4  matches 1  window-skip  \\bab(?:cab)*d
+  t3 LOSS       shdense  T0ee00e7f6  3.21 -> 3.37  +0.16  noise 0.02  4 of 4  matches 1  window-skip  (?<=xy)x(?!ab)a[bc]
+  t3 LOSS       log      T10144ca91  2.10 -> 2.25  +0.15  noise 0.02  4 of 4  matches 0  table-loop  [0-9]{65}
+  t3 LOSS       shfox    T131e1ccff  2.07 -> 2.21  +0.14  noise 0.01  4 of 4  matches 1  memchr  t[a-z]+\\d
+  t3 LOSS       shmix    T116920b38  2.15 -> 2.28  +0.13  noise 0.11  4 of 4  matches 1  table-loop+1  [a-c]{2}(?<!\\W)b?
+  t3 LOSS       records  T08f1d6fda  1.87 -> 1.99  +0.12  noise 0.01  4 of 4  matches 123  table-loop  ss
+  t3 LOSS       shfox    T1400ea1bc  1.03 -> 1.15  +0.12  noise 0.00  4 of 4  matches 1  memchr  (a|ab)(c|bcd)
+  t3 LOSS       shfox    T06c7636f9  1.92 -> 2.03  +0.11  noise 0.04  4 of 4  matches 1  table-loop+1  [ab]{2,}$\\W
+  t3 LOSS       log      T074d65970  1.51 -> 1.61  +0.11  noise 0.09  4 of 4  matches 5  table-loop  cat|car|cap|dog
+  t3 LOSS       shfox    T0c469cb8e  1.67 -> 1.77  +0.10  noise 0.02  4 of 4  matches 1  table-loop  \\p{Zzzz}
+  t3 LOSS       shfox    T0481ce0fc  1.67 -> 1.77  +0.10  noise 0.04  3 of 4  matches 1  table-loop  \\p{No}
+  t3 LOSS       shfox    T09910ded6  1.67 -> 1.77  +0.10  noise 0.06  4 of 4  matches 1  table-loop  \\p{Default_Ignorable_Code_Point}
+  t3 LOSS       shfox    T0acbb88d4  1.67 -> 1.77  +0.10  noise 0.06  4 of 4  matches 1  table-loop  \\p{Extended_Pictographic}
+  t3 UNDECIDED  source   T0811d43f5  3.49 -> 3.19  -0.30  noise 0.35  4 of 4  matches 22  table-loop  (ab|c){2,4}?
+  t3 UNDECIDED  source   T131e1ccff  2.03 -> 1.60  -0.42  noise 0.55  4 of 4  matches 1  memchr  t[a-z]+\\d
+  t4 LOSS       shmix    T182af9ad3  1.63 -> 2.58  +0.95  noise 0.00  4 of 4  matches 1  table-loop  \\p{Mc}
+  t4 LOSS       shmix    T0c469cb8e  1.70 -> 2.58  +0.88  noise 0.00  4 of 4  matches 1  table-loop  \\p{Zzzz}
+  t4 LOSS       shmix    T07d775395  1.63 -> 2.50  +0.87  noise 0.09  4 of 4  matches 1  table-loop  \\p{Co}
+  t4 LOSS       shmix    T0481ce0fc  1.73 -> 2.60  +0.87  noise 0.53  4 of 4  matches 1  table-loop  \\p{No}
+  t4 LOSS       shmix    T09910ded6  1.73 -> 2.60  +0.87  noise 0.72  4 of 4  matches 1  table-loop  \\p{Default_Ignorable_Code_Point}
+  t4 LOSS       shmix    T10fbd3312  4.42 -> 5.10  +0.68  noise 0.08  4 of 4  matches 1  table-loop+1  \\w+\\s[0-9](?:$|\\s)
+  t4 LOSS       records  T10fbd3312  5.19 -> 5.62  +0.43  noise 0.01  4 of 4  matches 0  table-loop+1  \\w+\\s[0-9](?:$|\\s)
+  t4 LOSS       shfox    T10fbd3312  5.25 -> 5.59  +0.34  noise 0.01  4 of 4  matches 1  table-loop+1  \\w+\\s[0-9](?:$|\\s)
+  t4 LOSS       shmix    T060122541  1.70 -> 1.88  +0.18  noise 0.02  4 of 4  matches 1  table-loop  \\p{Nl}
+  t4 UNDECIDED  source   T0811d43f5  3.49 -> 3.18  -0.32  noise 0.35  4 of 4  matches 22  table-loop  (ab|c){2,4}?
+  t4 UNDECIDED  source   T131e1ccff  2.03 -> 1.61  -0.41  noise 0.55  4 of 4  matches 1  memchr  t[a-z]+\\d
+
+-- every unit, today and form minus today
+  T00822f9e1 memchr a.*?(?i:select)
+      prose       4.10  t1 -0.05  t3 +0.05  t4 -0.02   noise 0.28
+      log         0.58  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      source      3.22  t1 -0.70  t3 +0.08  t4 -0.02   noise 0.12
+      records     0.75  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.08  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense      19.90  t1 +0.11  t3 +0.04  t4 -0.03   noise 0.02
+      shfox       1.63  t1 -0.01  t3 -0.00  t4 +0.00   noise 0.06
+      shmix       1.85  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.06
+      shdense    15.11  t1 +0.08  t3 -0.03  t4 -0.01   noise 0.03
+  T013df3efb other (a|bc)\\d[aA]\\d
+      prose       1.61  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      log         0.81  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      source      1.54  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     1.34  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      none        0.08  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      25.48  t1 -0.93  t3 -0.08  t4 -0.43   noise 0.04
+      shfox       2.10  t1 +0.00  t3 +0.04  t4 -0.00   noise 0.01
+      shmix       2.25  t1 +0.02  t3 +0.06  t4 +0.00   noise 0.05
+      shdense    22.60  t1 -0.70  t3 -0.09  t4 -0.26   noise 0.03
+  T013e7f374 table-loop (\\w+)ing
+      prose      13.30  t1 -0.34  t2 -0.54  t3 -0.52  t4 -0.13   noise 0.06
+      log         6.58  t1 -0.09  t2 -0.12  t3 -0.04  t4 -0.03   noise 0.04
+      source     12.24  t1 -0.19  t2 -0.44  t3 -0.37  t4 -0.09   noise 0.03
+      records     0.03  t1 +0.00  t2 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t2 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      17.45  t1 +0.15  t2 -0.13  t3 +0.06  t4 -0.02   noise 0.00
+      shfox       1.08  t1 -0.00  t2 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      shmix       1.04  t1 +0.00  t2 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      shdense    14.94  t1 -0.02  t2 -0.15  t3 -0.02  t4 -0.01   noise 0.03
+  T024be5c4b table-loop+1 ([a\\n]+(?m)$\\n)
+      prose       3.29  t1 +0.01  t2 -0.28  t3 +0.02  t4 -0.10   noise 0.02
+      log         1.70  t1 +0.06  t2 -0.09  t3 +0.00  t4 -0.03   noise 0.02
+      source      3.41  t1 -0.05  t2 -0.30  t3 -0.00  t4 -0.11   noise 0.30
+      records     1.61  t1 +0.03  t2 -0.02  t3 +0.01  t4 -0.02   noise 0.00
+      none        0.03  t1 -0.00  t2 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      dense      10.66  t1 -0.05  t2 +2.46  t3 -0.01  t4 +0.08   noise 0.67
+      shfox       0.70  t1 -0.00  t2 +0.04  t3 +0.04  t4 -0.00   noise 0.06
+      shmix       1.24  t1 +0.04  t2 +0.02  t3 +0.05  t4 -0.00   noise 0.07
+      shdense    11.28  t1 +0.11  t2 +2.02  t3 -0.18  t4 +0.12   noise 0.49
+  T027e91682 memchr (^a|b)c
+      prose       1.37  t1 -0.08  t3 -0.08  t4 -0.05   noise 0.01
+      log         1.32  t1 -0.07  t3 -0.07  t4 -0.03   noise 0.01
+      source      1.41  t1 -0.10  t3 -0.07  t4 -0.06   noise 0.43
+      records     0.05  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      10.83  t1 -0.70  t3 -0.62  t4 -0.27   noise 0.07
+      shfox       0.91  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      shmix       1.01  t1 -0.01  t3 -0.01  t4 -0.01   noise 0.00
+      shdense    10.68  t1 -0.34  t3 -0.38  t4 -0.23   noise 0.11
+  T0282820a6 memchr (?:^|x|yy)ERR\\p{L}+\\.\\.(?m:$)
+      prose       0.07  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      log         0.04  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.14  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense       9.20  t1 +0.00  t3 +0.04  t4 +0.00   noise 0.02
+      shfox       0.88  t1 +0.03  t3 +0.02  t4 +0.00   noise 0.00
+      shmix       1.05  t1 +0.02  t3 +0.01  t4 +0.00   noise 0.00
+      shdense     9.34  t1 -0.04  t3 -0.03  t4 -0.04   noise 0.02
+  T02ae1e9e3 other (?:(?<=aa)a|)a{1,6}?b
+      prose       0.36  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      log         0.20  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.31  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      22.39  t1 -0.62  t3 -0.07  t4 +0.16   noise 0.03
+      shfox       0.94  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.02
+      shmix       0.92  t1 +0.00  t3 -0.00  t4 +0.02   noise 0.04
+      shdense    20.07  t1 -0.71  t3 -0.07  t4 +0.09   noise 0.03
+  T02d61a9e8 window-skip (?:ab){3,6}c
+      prose       0.22  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      log         0.19  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.22  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      dense      20.06  t1 +0.18  t3 +0.18  t4 +0.23   noise 0.03
+      shfox       0.95  t1 +0.04  t3 -0.00  t4 -0.00   noise 0.00
+      shmix       0.87  t1 +0.04  t3 +0.00  t4 +0.00   noise 0.00
+      shdense    15.16  t1 +0.08  t3 +0.05  t4 +0.08   noise 0.06
+  T0306b317c memchr (?<!xc)x(?!ab)a[bc](?:xcx(?!ab)a[bc])*w
+      prose       0.12  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      log         0.18  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      source      0.10  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      18.64  t1 -0.07  t3 -0.07  t4 -0.20   noise 0.01
+      shfox       0.89  t1 -0.00  t3 +0.04  t4 +0.00   noise 0.02
+      shmix       0.81  t1 -0.00  t3 +0.04  t4 -0.00   noise 0.02
+      shdense    13.64  t1 +0.38  t3 +0.31  t4 -0.08   noise 0.03
+  T03466a3e1 memchr (?:(a+)+b|(a+)c)
+      prose       1.58  t1 +0.00  t3 -0.02  t4 -0.00   noise 0.03
+      log         0.65  t1 -0.02  t3 -0.01  t4 -0.00   noise 0.00
+      source      1.18  t1 +0.01  t3 -0.02  t4 +0.00   noise 0.03
+      records     0.05  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      15.62  t1 +0.03  t3 -0.07  t4 +0.07   noise 0.18
+      shfox       1.43  t1 +0.08  t3 -0.00  t4 -0.11   noise 0.02
+      shmix       1.37  t1 +0.12  t3 -0.00  t4 -0.04   noise 0.01
+      shdense    15.34  t1 -0.28  t3 -0.12  t4 +0.07   noise 0.34
+  T036f29f13 window-skip foo.x|foobar|foo.
+      prose       0.31  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      log         0.17  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.29  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      20.14  t1 +0.26  t3 +0.05  t4 +0.22   noise 0.02
+      shfox       0.89  t1 +0.04  t3 -0.00  t4 +0.06   noise 0.04
+      shmix       0.87  t1 +0.04  t3 -0.00  t4 +0.04   noise 0.04
+      shdense    16.49  t1 +0.14  t3 +0.36  t4 +0.25   noise 0.04
+  T03b61ac8a memchr e(\\d+)y
+      prose       1.73  t1 -0.08  t3 -0.04  t4 +0.00   noise 0.01
+      log         0.85  t1 -0.09  t3 -0.01  t4 +0.00   noise 0.00
+      source      1.40  t1 -0.07  t3 -0.03  t4 +0.00   noise 0.02
+      records     0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      15.86  t1 -0.51  t3 -0.12  t4 +0.20   noise 0.34
+      shfox       1.23  t1 -0.00  t3 -0.00  t4 -0.02   noise 0.00
+      shmix       1.05  t1 -0.00  t3 -0.00  t4 -0.03   noise 0.00
+      shdense    14.94  t1 -0.49  t3 -0.05  t4 +0.06   noise 0.36
+  T047bd2b9f window-skip \\x{1f600}+
+      prose       0.04  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      log         0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      source      0.05  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      14.76  t1 +0.31  t3 +0.60  t4 +0.37   noise 0.01
+      shfox       0.86  t1 -0.04  t3 -0.00  t4 -0.00   noise 0.02
+      shmix       0.88  t1 -0.04  t3 -0.00  t4 +0.00   noise 0.02
+      shdense    14.55  t1 +0.18  t3 +0.35  t4 +0.37   noise 0.06
+  T0481ce0fc table-loop \\p{No}
+      prose       1.16  t1 -0.01  t2 +0.00  t3 +0.02  t4 +0.03   noise 0.00
+      log         1.00  t1 -0.00  t2 +0.00  t3 +0.02  t4 +0.00   noise 0.00
+      source      1.06  t1 +0.00  t2 +0.01  t3 +0.02  t4 +0.00   noise 0.00
+      records     1.00  t1 +0.00  t2 -0.00  t3 +0.02  t4 -0.00   noise 0.00
+      none        1.01  t1 -0.00  t2 +0.00  t3 +0.01  t4 +0.00   noise 0.00
+      dense       9.96  t1 +0.07  t2 +0.07  t3 +0.04  t4 -0.09   noise 0.08
+      shfox       1.67  t1 +0.00  t2 -0.00  t3 +0.10  t4 +0.04   noise 0.04
+      shmix       1.73  t1 +0.55  t2 -0.01  t3 -0.00  t4 +0.87   noise 0.53
+      shdense     9.69  t1 +0.07  t2 -0.03  t3 +0.02  t4 -0.18   noise 0.02
+  T04cfd36ba memchr (x)(a?){0,4}b
+      prose       0.11  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      log         0.18  t1 -0.01  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.10  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      21.94  t1 -0.81  t3 -0.66  t4 -0.50   noise 0.01
+      shfox       1.03  t1 -0.02  t3 -0.01  t4 -0.08   noise 0.04
+      shmix       0.89  t1 -0.04  t3 -0.02  t4 -0.05   noise 0.04
+      shdense    18.65  t1 -0.71  t3 -0.47  t4 -0.33   noise 0.04
+  T057d82894 other [0-9]?xyz(?=abc)
+      prose       0.05  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      log         0.12  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.05  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense       3.16  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      shfox       0.93  t1 -0.00  t3 -0.00  t4 -0.04   noise 0.00
+      shmix       0.85  t1 +0.00  t3 -0.00  t4 -0.04   noise 0.00
+      shdense     2.33  t1 +0.00  t3 +0.00  t4 -0.03   noise 0.00
+  T060122541 table-loop \\p{Nl}
+      prose       1.01  t1 +0.00  t2 +0.00  t3 +0.02  t4 +0.01   noise 0.00
+      log         1.00  t1 -0.00  t2 -0.00  t3 +0.02  t4 -0.00   noise 0.00
+      source      1.03  t1 +0.00  t2 +0.00  t3 +0.02  t4 +0.03   noise 0.00
+      records     1.00  t1 -0.00  t2 -0.00  t3 +0.02  t4 -0.00   noise 0.00
+      none        1.01  t1 -0.00  t2 -0.00  t3 +0.01  t4 +0.00   noise 0.00
+      dense       8.75  t1 +0.17  t2 +0.07  t3 +0.04  t4 +0.02   noise 0.04
+      shfox       1.72  t1 -0.05  t2 -0.10  t3 +0.05  t4 -0.01   noise 0.08
+      shmix       1.70  t1 -0.06  t2 -0.04  t3 +0.00  t4 +0.18   noise 0.02
+      shdense     8.55  t1 +0.12  t2 -0.02  t3 -0.04  t4 -0.04   noise 0.01
+  T06350edd4 table-loop \\p{Qaai}
+      prose       1.02  t1 +0.02  t2 +0.00  t3 +0.02  t4 -0.00   noise 0.00
+      log         1.00  t1 +0.00  t2 -0.00  t3 +0.02  t4 -0.00   noise 0.00
+      source      1.03  t1 +0.01  t2 +0.00  t3 +0.02  t4 -0.00   noise 0.00
+      records     1.00  t1 +0.00  t2 +0.00  t3 +0.02  t4 +0.00   noise 0.00
+      none        1.01  t1 -0.00  t2 +0.00  t3 +0.01  t4 +0.00   noise 0.00
+      dense      10.00  t1 +0.04  t2 +0.02  t3 +0.00  t4 -0.14   noise 0.15
+      shfox       1.72  t1 -0.04  t2 -0.04  t3 +0.05  t4 -0.01   noise 0.05
+      shmix       1.70  t1 -0.07  t2 -0.00  t3 -0.00  t4 +0.04   noise 0.04
+      shdense     9.70  t1 +0.06  t2 -0.04  t3 -0.01  t4 -0.19   noise 0.01
+  T068c8bbfe memchr a{1,3}[^a]
+      prose       4.59  t1 +0.04  t3 -0.01  t4 +0.05   noise 0.06
+      log         2.07  t1 -0.01  t3 -0.01  t4 +0.01   noise 0.04
+      source      3.73  t1 +0.04  t3 -0.02  t4 +0.04   noise 0.02
+      records     0.10  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      25.74  t1 +0.56  t3 +0.39  t4 +0.52   noise 0.04
+      shfox       2.92  t1 +0.02  t3 -0.02  t4 -0.01   noise 0.01
+      shmix       2.34  t1 +0.02  t3 -0.01  t4 -0.01   noise 0.01
+      shdense    24.44  t1 -0.04  t3 -0.16  t4 +0.22   noise 0.18
+  T06c279145 window-skip (?:^|\\s)foo
+      prose       0.79  t1 -0.02  t3 -0.01  t4 -0.03   noise 0.01
+      log         0.48  t1 -0.02  t3 -0.02  t4 -0.02   noise 0.00
+      source      0.29  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      18.68  t1 +0.04  t3 +0.07  t4 -0.01   noise 0.01
+      shfox       0.93  t1 -0.03  t3 -0.02  t4 -0.03   noise 0.02
+      shmix       0.91  t1 -0.04  t3 -0.04  t4 -0.04   noise 0.02
+      shdense    17.05  t1 +0.00  t3 -0.10  t4 -0.03   noise 0.02
+  T06c7636f9 table-loop+1 [ab]{2,}$\\W
+      prose       3.22  t1 +0.13  t2 -0.12  t3 -0.01  t4 +0.05   noise 0.02
+      log         1.67  t1 +0.11  t2 +0.02  t3 +0.04  t4 +0.02   noise 0.00
+      source      2.69  t1 +0.14  t2 -0.05  t3 +0.02  t4 +0.05   noise 0.02
+      records     1.04  t1 -0.00  t2 -0.01  t3 -0.01  t4 -0.00   noise 0.00
+      none        1.01  t1 +0.00  t2 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      dense       3.23  t1 +0.59  t2 -0.33  t3 -0.38  t4 -0.00   noise 0.01
+      shfox       1.92  t1 +0.13  t2 -0.19  t3 +0.11  t4 +0.00   noise 0.04
+      shmix       1.84  t1 +0.14  t2 -0.16  t3 +0.07  t4 -0.01   noise 0.04
+      shdense     4.01  t1 +0.63  t2 -0.38  t3 -0.14  t4 +0.08   noise 0.04
+  T0746d052c window-skip (ab)c?userpass
+      prose       0.37  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      log         0.38  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      source      0.28  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.07  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense      16.62  t1 +0.14  t3 +0.04  t4 -0.02   noise 0.02
+      shfox       0.94  t1 -0.01  t3 +0.00  t4 +0.02   noise 0.03
+      shmix       0.83  t1 -0.00  t3 -0.00  t4 +0.03   noise 0.02
+      shdense     9.23  t1 +0.04  t3 +0.05  t4 -0.02   noise 0.03
+  T074d65970 table-loop cat|car|cap|dog
+      prose       2.67  t1 -0.01  t2 +0.22  t3 +0.09  t4 -0.03   noise 0.14
+      log         1.51  t1 +0.09  t2 +0.26  t3 +0.11  t4 +0.05   noise 0.09
+      source      2.48  t1 +0.03  t2 +0.23  t3 +0.08  t4 -0.01   noise 0.12
+      records     1.02  t1 +0.01  t2 +0.02  t3 +0.02  t4 -0.00   noise 0.00
+      none        1.01  t1 +0.00  t2 +0.01  t3 +0.01  t4 +0.00   noise 0.00
+      dense       9.40  t1 +0.00  t2 +0.02  t3 +0.08  t4 +0.03   noise 1.68
+      shfox       1.94  t1 +0.08  t2 -0.12  t3 +0.09  t4 -0.00   noise 0.09
+      shmix       1.74  t1 +0.09  t2 -0.16  t3 +0.05  t4 -0.02   noise 0.34
+      shdense     8.00  t1 -0.03  t2 -0.13  t3 -0.02  t4 -0.15   noise 0.08
+  T07ae25bb8 window-skip \\bkey=[a-z]+[^#]*d\\b
+      prose       0.12  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      log         0.09  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      source      0.17  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      records     0.06  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      12.07  t1 +0.05  t3 -0.00  t4 +0.07   noise 0.01
+      shfox       1.13  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      shmix       1.02  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      shdense     7.51  t1 +0.06  t3 +0.19  t4 +0.10   noise 0.02
+  T07d775395 table-loop \\p{Co}
+      prose       1.00  t1 -0.00  t2 +0.00  t3 +0.02  t4 +0.00   noise 0.00
+      log         1.00  t1 -0.00  t2 +0.00  t3 +0.02  t4 -0.00   noise 0.00
+      source      1.00  t1 +0.00  t2 +0.00  t3 +0.02  t4 +0.00   noise 0.00
+      records     1.00  t1 +0.00  t2 +0.00  t3 +0.02  t4 +0.00   noise 0.00
+      none        1.01  t1 -0.00  t2 -0.00  t3 +0.01  t4 +0.00   noise 0.00
+      dense       8.74  t1 +0.17  t2 +0.07  t3 +0.04  t4 +0.03   noise 0.03
+      shfox       1.58  t1 -0.00  t2 -0.04  t3 -0.04  t4 +0.04   noise 0.08
+      shmix       1.63  t1 -0.00  t2 -0.02  t3 -0.04  t4 +0.87   noise 0.09
+      shdense     8.55  t1 +0.12  t2 -0.02  t3 -0.05  t4 -0.05   noise 0.07
+  T0811d43f5 table-loop (ab|c){2,4}?
+      prose       3.97  t1 -0.35  t2 -0.34  t3 -0.31  t4 -0.34   noise 0.15
+      log         2.07  t1 -0.42  t2 +0.02  t3 -0.23  t4 -0.28   noise 0.21
+      source      3.49  t1 +0.11  t2 -0.31  t3 -0.30  t4 -0.32   noise 0.35
+      records     1.03  t1 +0.00  t2 +0.02  t3 +0.02  t4 +0.00   noise 0.49
+      none        1.01  t1 +0.00  t2 +0.01  t3 +0.01  t4 +0.00   noise 0.00
+      dense      17.65  t1 +0.34  t2 +0.31  t3 +0.07  t4 -0.06   noise 0.02
+      shfox       1.90  t1 +0.04  t2 -0.15  t3 -0.00  t4 +0.06   noise 0.04
+      shmix       1.89  t1 +0.03  t2 -0.16  t3 -0.02  t4 +0.05   noise 0.04
+      shdense    15.51  t1 +0.12  t2 +0.31  t3 +0.05  t4 -0.03   noise 0.02
+  T08747061a window-skip (?:(?<=b)|(?<=x))cd
+      prose       0.50  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      log         0.38  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.51  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      records     0.05  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      12.18  t1 +0.04  t3 +0.03  t4 -0.02   noise 0.00
+      shfox       0.95  t1 -0.01  t3 +0.03  t4 +0.02   noise 0.04
+      shmix       1.04  t1 -0.01  t3 +0.03  t4 +0.01   noise 0.04
+      shdense    10.41  t1 +0.07  t3 +0.00  t4 -0.03   noise 0.04
+  T0881c92b3 window-skip a(?:bb)cab|ab
+      prose       0.29  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      log         0.19  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      source      0.26  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      17.49  t1 +0.14  t3 -0.01  t4 +0.10   noise 0.01
+      shfox       1.02  t1 -0.03  t3 +0.00  t4 +0.00   noise 0.04
+      shmix       0.99  t1 -0.05  t3 +0.00  t4 +0.00   noise 0.04
+      shdense    16.61  t1 +0.12  t3 -0.04  t4 +0.09   noise 0.02
+  T08f1d6fda table-loop ss
+      prose       2.58  t1 +0.03  t2 +0.01  t3 +0.02  t4 -0.00   noise 0.03
+      log         1.56  t1 +0.05  t2 +0.04  t3 +0.04  t4 +0.03   noise 0.01
+      source      2.43  t1 +0.07  t2 +0.06  t3 +0.07  t4 +0.05   noise 0.03
+      records     1.87  t1 +0.06  t2 +0.07  t3 +0.12  t4 +0.08   noise 0.01
+      none        1.01  t1 -0.00  t2 +0.01  t3 +0.01  t4 +0.00   noise 0.00
+      dense      10.33  t1 +0.22  t2 +0.29  t3 -0.07  t4 +0.07   noise 0.21
+      shfox       1.95  t1 -0.02  t2 -0.19  t3 -0.05  t4 -0.00   noise 0.01
+      shmix       2.07  t1 -0.10  t2 -0.23  t3 -0.07  t4 -0.00   noise 0.04
+      shdense    10.18  t1 +0.21  t2 +0.28  t3 -0.05  t4 +0.07   noise 0.22
+  T09910ded6 table-loop \\p{Default_Ignorable_Code_Point}
+      prose       1.16  t1 -0.00  t2 +0.00  t3 +0.01  t4 +0.03   noise 0.00
+      log         1.00  t1 +0.00  t2 +0.00  t3 +0.02  t4 +0.00   noise 0.00
+      source      1.07  t1 +0.01  t2 -0.00  t3 +0.02  t4 +0.00   noise 0.00
+      records     1.00  t1 -0.00  t2 -0.00  t3 +0.02  t4 -0.00   noise 0.00
+      none        1.01  t1 +0.00  t2 +0.00  t3 +0.01  t4 +0.00   noise 0.00
+      dense       9.17  t1 +0.09  t2 +0.08  t3 -0.06  t4 -0.05   noise 0.31
+      shfox       1.67  t1 +0.00  t2 +0.03  t3 +0.10  t4 +0.06   noise 0.06
+      shmix       1.73  t1 -0.06  t2 -0.01  t3 -0.00  t4 +0.87   noise 0.72
+      shdense     8.91  t1 +0.11  t2 +0.02  t3 -0.04  t4 -0.07   noise 0.02
+  T09bb0d5d0 other-loop (?i)stra\xc3\x9fe
+      prose       1.57  t1 -0.01  t3 -0.01  t4 -0.00   noise 0.01
+      log         0.79  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      1.53  t1 -0.01  t3 -0.01  t4 -0.01   noise 0.01
+      records     1.29  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      none        0.08  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      14.63  t1 -0.01  t3 -0.00  t4 -0.03   noise 0.01
+      shfox       2.32  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.02
+      shmix       2.50  t1 -0.00  t3 -0.01  t4 -0.00   noise 0.02
+      shdense    11.65  t1 +0.06  t3 +0.05  t4 -0.05   noise 0.02
+  T09d1301bb window-skip a{2,4}(?:bb|)
+      prose       1.14  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      log         0.54  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.92  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      records     0.05  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      17.92  t1 -0.05  t3 -0.14  t4 -0.07   noise 0.08
+      shfox       1.31  t1 -0.04  t3 -0.00  t4 -0.02   noise 0.04
+      shmix       1.22  t1 -0.03  t3 -0.00  t4 -0.01   noise 0.03
+      shdense    16.86  t1 -0.02  t3 -0.14  t4 -0.06   noise 0.01
+  T0a7079685 other a{1,2}(?:(?=\\w)|(?<=\\w))A
+      prose       0.09  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      log         0.09  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      source      0.25  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.97  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      19.73  t1 -1.32  t3 -0.13  t4 -0.41   noise 0.03
+      shfox       0.75  t1 -0.01  t3 -0.00  t4 -0.00   noise 0.04
+      shmix       0.92  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.04
+      shdense    18.25  t1 -0.91  t3 -0.06  t4 -0.21   noise 0.13
+  T0ac0df67e memchr a.+a
+      prose      11.52  t1 +0.14  t3 +0.01  t4 -0.00   noise 0.02
+      log        10.88  t1 +0.11  t3 -0.00  t4 -0.02   noise 0.01
+      source      8.75  t1 +0.00  t3 -0.00  t4 -0.03   noise 0.04
+      records     0.13  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      dense      12.02  t1 +0.16  t3 +0.00  t4 +0.01   noise 0.00
+      shfox       4.76  t1 -0.08  t3 -0.01  t4 -0.01   noise 0.01
+      shmix       3.31  t1 -0.01  t3 -0.00  t4 -0.01   noise 0.01
+      shdense    12.67  t1 -0.42  t3 +0.01  t4 +0.00   noise 0.02
+  T0acbb88d4 table-loop \\p{Extended_Pictographic}
+      prose       1.16  t1 +0.00  t2 +0.00  t3 +0.01  t4 +0.03   noise 0.00
+      log         1.00  t1 -0.00  t2 +0.00  t3 +0.02  t4 +0.00   noise 0.00
+      source      1.07  t1 +0.01  t2 +0.00  t3 +0.02  t4 +0.00   noise 0.00
+      records     1.00  t1 +0.00  t2 +0.00  t3 +0.02  t4 -0.00   noise 0.00
+      none        1.01  t1 -0.00  t2 +0.00  t3 +0.01  t4 +0.00   noise 0.00
+      dense       8.82  t1 +0.13  t2 +0.05  t3 -0.04  t4 -0.05   noise 0.01
+      shfox       1.67  t1 +0.00  t2 +0.03  t3 +0.10  t4 +0.07   noise 0.06
+      shmix       2.56  t1 -0.89  t2 -0.84  t3 -0.83  t4 +0.04   noise 0.83
+      shdense     8.56  t1 +0.12  t2 +0.02  t3 -0.04  t4 -0.05   noise 0.02
+  T0b4b83dce table-loop+1 \\b\\w+oo\\b
+      prose      13.97  t1 +0.42  t2 -0.58  t3 -0.38  t4 -0.04   noise 0.09
+      log         8.39  t1 +0.39  t2 -1.75  t3 -1.68  t4 -0.16   noise 0.05
+      source     13.03  t1 +0.35  t2 -0.57  t3 -0.34  t4 -0.05   noise 0.04
+      records     0.27  t1 -0.00  t2 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 +0.00  t2 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      18.77  t1 +1.00  t2 -1.27  t3 -1.23  t4 -0.25   noise 0.13
+      shfox       1.85  t1 -0.01  t2 -0.00  t3 -0.04  t4 -0.00   noise 0.02
+      shmix       1.45  t1 +0.01  t2 -0.05  t3 -0.08  t4 -0.01   noise 0.02
+      shdense    18.01  t1 +0.83  t2 -1.41  t3 -1.25  t4 -0.23   noise 0.11
+  T0b52d6cd4 memchr (x)(?:a|){0,4}c
+      prose       0.15  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      log         0.18  t1 -0.01  t3 -0.00  t4 +0.00   noise 0.00
+      source      0.12  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      21.93  t1 -0.80  t3 -0.65  t4 -0.51   noise 0.01
+      shfox       1.03  t1 -0.02  t3 -0.03  t4 -0.07   noise 0.02
+      shmix       0.90  t1 -0.03  t3 -0.04  t4 -0.04   noise 0.02
+      shdense    18.66  t1 -0.73  t3 -0.48  t4 -0.34   noise 0.01
+  T0c010e6dc table-loop \\p{Alphabetic}+?\\p{Nd}
+      prose      11.95  t1 -0.08  t2 +1.16  t3 +0.15  t4 +0.04   noise 0.07
+      log         4.28  t1 -0.02  t2 +0.01  t3 -0.07  t4 -0.02   noise 0.05
+      source     11.36  t1 +0.31  t2 +1.11  t3 +0.24  t4 -0.03   noise 0.06
+      records     6.58  t1 -0.01  t2 +0.17  t3 +0.05  t4 -0.03   noise 0.02
+      none        1.01  t1 +0.00  t2 +0.01  t3 +0.01  t4 -0.00   noise 0.00
+      dense      10.67  t1 +0.72  t2 +0.32  t3 -0.02  t4 +0.22   noise 0.02
+      shfox       5.07  t1 +0.07  t2 +0.03  t3 +0.02  t4 +0.00   noise 0.01
+      shmix       4.18  t1 +0.04  t2 -0.01  t3 -0.00  t4 -0.00   noise 0.01
+      shdense    10.83  t1 +0.68  t2 +0.40  t3 -0.03  t4 +0.18   noise 0.05
+  T0c1aadd24 other (?i)(cat)s?dog
+      prose       0.31  t1 -0.00  t3 +0.01  t4 +0.00   noise 0.00
+      log         0.52  t1 -0.00  t3 +0.00  t4 +0.01   noise 0.00
+      source      0.30  t1 +0.00  t3 +0.01  t4 +0.00   noise 0.00
+      records     0.41  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.08  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense      21.41  t1 -0.50  t3 -0.31  t4 -0.19   noise 0.03
+      shfox       2.24  t1 +0.02  t3 +0.03  t4 +0.01   noise 0.03
+      shmix       1.81  t1 +0.00  t3 +0.04  t4 +0.00   noise 0.02
+      shdense    16.79  t1 -0.50  t3 -0.32  t4 -0.18   noise 0.04
+  T0c469cb8e table-loop \\p{Zzzz}
+      prose       1.01  t1 +0.00  t2 +0.00  t3 +0.02  t4 +0.00   noise 0.00
+      log         1.00  t1 +0.00  t2 +0.00  t3 +0.02  t4 -0.00   noise 0.00
+      source      1.03  t1 -0.00  t2 +0.00  t3 +0.02  t4 -0.00   noise 0.00
+      records     1.00  t1 +0.00  t2 +0.00  t3 +0.02  t4 +0.00   noise 0.00
+      none        1.01  t1 -0.00  t2 +0.00  t3 +0.01  t4 +0.00   noise 0.00
+      dense       9.32  t1 +0.11  t2 -0.02  t3 -0.03  t4 -0.11   noise 0.02
+      shfox       1.67  t1 +0.00  t2 +0.06  t3 +0.10  t4 +0.06   noise 0.02
+      shmix       1.70  t1 -0.07  t2 -0.00  t3 -0.00  t4 +0.88   noise 0.00
+      shdense     9.04  t1 +0.15  t2 +0.02  t3 -0.03  t4 -0.09   noise 0.02
+  T0c805e181 table-loop+1 \\b(ab|cd)\\b.{0,2}\\b(ab|c)\\b
+      prose       6.42  t1 +0.23  t2 -0.01  t3 +0.30  t4 +0.17   noise 0.11
+      log         2.07  t1 -0.02  t2 -0.09  t3 +0.04  t4 -0.08   noise 0.10
+      source      5.26  t1 +0.13  t2 -0.01  t3 +0.04  t4 +0.11   noise 0.31
+      records     1.05  t1 +0.00  t2 +0.00  t3 +0.01  t4 +0.00   noise 0.00
+      none        1.01  t1 +0.00  t2 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      18.29  t1 +0.03  t2 +0.29  t3 +0.48  t4 -0.03   noise 0.04
+      shfox       2.04  t1 +0.02  t2 -0.19  t3 +0.22  t4 -0.04   noise 0.06
+      shmix       2.02  t1 +0.02  t2 -0.08  t3 +0.23  t4 -0.01   noise 0.08
+      shdense    14.88  t1 +0.17  t2 +0.17  t3 +0.52  t4 -0.00   noise 0.11
+  T0c993b8f6 memchr \\w{1,2}(?=a)a
+      prose       5.64  t1 +0.08  t3 +0.01  t4 -0.03   noise 0.05
+      log         1.83  t1 -0.06  t3 -0.02  t4 -0.01   noise 0.02
+      source      4.56  t1 +0.05  t3 -0.36  t4 -0.18   noise 0.28
+      records     0.09  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense      21.74  t1 -1.79  t3 -0.33  t4 -0.21   noise 0.05
+      shfox       2.23  t1 -0.05  t3 -0.04  t4 +0.02   noise 0.01
+      shmix       1.87  t1 -0.00  t3 -0.02  t4 +0.02   noise 0.06
+      shdense    21.04  t1 -1.48  t3 -0.31  t4 +0.11   noise 0.05
+  T0da5e2a81 memchr (\\p{Xwd})x
+      prose       0.29  t1 +0.01  t3 +0.01  t4 +0.00   noise 0.00
+      log         0.50  t1 +0.02  t3 +0.02  t4 +0.00   noise 0.00
+      source      0.24  t1 +0.01  t3 +0.01  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      dense      14.98  t1 +0.75  t3 +0.74  t4 +0.68   noise 0.04
+      shfox       1.46  t1 +0.03  t3 +0.02  t4 +0.03   noise 0.00
+      shmix       1.05  t1 +0.02  t3 +0.02  t4 +0.01   noise 0.04
+      shdense    15.47  t1 +0.72  t3 +0.72  t4 +0.56   noise 0.14
+  T0e9176186 window-skip \\bab(?:cab)*d
+      prose       0.24  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      log         0.19  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      source      0.23  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      15.18  t1 +0.35  t3 +3.08  t4 +0.08   noise 0.01
+      shfox       0.98  t1 +0.12  t3 +0.21  t4 +0.04   noise 0.00
+      shmix       0.94  t1 +0.13  t3 +0.25  t4 +0.04   noise 0.00
+      shdense    12.22  t1 +0.14  t3 +2.05  t4 -0.09   noise 0.11
+  T0ee00e7f6 window-skip (?<=xy)x(?!ab)a[bc]
+      prose       0.11  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      log         0.17  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      source      0.09  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense       3.87  t1 -0.07  t3 +0.05  t4 +0.05   noise 0.00
+      shfox       0.97  t1 -0.00  t3 -0.00  t4 +0.04   noise 0.02
+      shmix       0.88  t1 -0.00  t3 -0.00  t4 +0.04   noise 0.02
+      shdense     3.21  t1 -0.00  t3 +0.16  t4 +0.04   noise 0.02
+  T0f1036f7f table-loop ((((?:.){1,3})))((?:(?:a)*|.)(?:ba|a))(?:(?:b|b)|a)ab
+      prose       0.22  t1 -0.00  t2 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      log         0.19  t1 +0.00  t2 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      source      0.22  t1 +0.00  t2 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 -0.00  t2 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t2 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      18.40  t1 +0.23  t2 -0.14  t3 +0.18  t4 +0.20   noise 0.03
+      shfox       0.88  t1 -0.00  t2 -0.00  t3 +0.04  t4 +0.00   noise 0.00
+      shmix       0.82  t1 +0.00  t2 +0.00  t3 +0.04  t4 -0.00   noise 0.00
+      shdense    14.98  t1 +0.07  t2 -0.12  t3 +0.07  t4 +0.10   noise 0.03
+  T0f2542e03 window-skip ab{2,3}c
+      prose       0.22  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      log         0.19  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.22  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      23.03  t1 -0.63  t3 -0.18  t4 +0.28   noise 0.02
+      shfox       0.95  t1 +0.02  t3 -0.02  t4 -0.00   noise 0.02
+      shmix       0.90  t1 +0.02  t3 -0.02  t4 +0.00   noise 0.02
+      shdense    19.32  t1 +0.07  t3 +0.13  t4 +0.33   noise 0.04
+  T0fa9b2026 other b(?<=ab|cd)z
+      prose       0.05  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      log         0.12  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.05  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      15.48  t1 -0.24  t3 +0.01  t4 -0.15   noise 0.01
+      shfox       0.88  t1 -0.00  t3 -0.00  t4 +0.02   noise 0.04
+      shmix       0.76  t1 +0.00  t3 +0.00  t4 +0.02   noise 0.04
+      shdense    13.19  t1 -0.09  t3 -0.04  t4 -0.09   noise 0.03
+  T10144ca91 table-loop [0-9]{65}
+      prose       1.35  t1 +0.03  t2 +0.11  t3 +0.09  t4 -0.03   noise 0.01
+      log         2.10  t1 +0.18  t2 +0.12  t3 +0.15  t4 -0.18   noise 0.02
+      source      1.19  t1 +0.01  t2 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     2.09  t1 +0.04  t2 -0.04  t3 -0.02  t4 -0.09   noise 0.04
+      none        1.01  t1 +0.00  t2 -0.02  t3 +0.00  t4 +0.00   noise 0.00
+      dense       2.19  t1 +0.02  t2 -0.20  t3 +0.02  t4 +0.01   noise 0.01
+      shfox       0.30  t1 +0.00  t2 -0.00  t3 -0.00  t4 -0.00   noise 0.02
+      shmix       0.30  t1 +0.00  t2 -0.00  t3 -0.00  t4 -0.00   noise 0.02
+      shdense     0.30  t1 +0.00  t2 -0.00  t3 -0.00  t4 -0.00   noise 0.02
+  T10594d567 memchr (?:(?:([^a](a)[^a])|(a[^a][^a](a))){1}){1,3}?[^a]
+      prose       6.24  t1 -0.16  t3 +0.00  t4 +0.01   noise 0.01
+      log         2.78  t1 -0.06  t3 -0.00  t4 +0.00   noise 0.02
+      source      5.13  t1 -0.14  t3 -0.01  t4 -0.00   noise 0.02
+      records     0.12  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      21.58  t1 -0.62  t3 +0.01  t4 -0.02   noise 0.02
+      shfox       3.44  t1 -0.07  t3 +0.06  t4 -0.00   noise 0.01
+      shmix       2.68  t1 -0.04  t3 +0.05  t4 +0.00   noise 0.01
+      shdense    17.68  t1 -0.23  t3 +0.30  t4 -0.00   noise 0.03
+  T10fbd3312 table-loop+1 \\w+\\s[0-9](?:$|\\s)
+      prose       9.09  t1 +0.06  t2 -0.05  t3 -0.03  t4 -0.09   noise 0.02
+      log         4.85  t1 +0.80  t2 -0.32  t3 -0.46  t4 +0.14   noise 0.13
+      source      8.90  t1 +0.14  t2 +0.03  t3 -0.02  t4 +0.12   noise 0.04
+      records     5.19  t1 +0.35  t2 -0.09  t3 -0.22  t4 +0.43   noise 0.01
+      none        1.01  t1 -0.00  t2 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      13.15  t1 +0.03  t2 +8.15  t3 +7.89  t4 +0.15   noise 0.09
+      shfox       5.25  t1 +0.07  t2 +0.09  t3 -0.00  t4 +0.34   noise 0.01
+      shmix       4.42  t1 +0.56  t2 -0.41  t3 -0.35  t4 +0.68   noise 0.08
+      shdense    12.45  t1 +0.14  t2 +6.45  t3 +6.30  t4 +0.44   noise 0.15
+  T116920b38 table-loop+1 [a-c]{2}(?<!\\W)b?
+      prose       4.57  t1 +0.05  t2 -0.30  t3 -0.01  t4 -0.13   noise 0.02
+      log         2.14  t1 +0.02  t2 -0.08  t3 +0.04  t4 -0.04   noise 0.03
+      source      4.06  t1 +0.03  t2 -0.23  t3 -0.03  t4 -0.12   noise 0.04
+      records     1.05  t1 +0.00  t2 -0.01  t3 +0.00  t4 -0.00   noise 0.00
+      none        1.01  t1 -0.00  t2 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      12.64  t1 -0.00  t2 +7.79  t3 -0.20  t4 +0.09   noise 0.03
+      shfox       2.17  t1 +0.08  t2 -0.25  t3 +0.09  t4 -0.09   noise 0.05
+      shmix       2.15  t1 +0.12  t2 -0.22  t3 +0.13  t4 -0.07   noise 0.11
+      shdense    12.15  t1 +0.23  t2 +6.54  t3 -0.18  t4 +0.03   noise 0.11
+  T119226058 window-skip (?:abc){20}
+      prose       0.21  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      log         0.18  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      source      0.21  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense       6.95  t1 -1.04  t3 +0.00  t4 +0.00   noise 0.01
+      shfox       0.29  t1 +0.08  t3 -0.00  t4 +0.00   noise 0.00
+      shmix       0.29  t1 +0.08  t3 -0.00  t4 +0.00   noise 0.00
+      shdense     0.29  t1 +0.08  t3 -0.00  t4 +0.00   noise 0.00
+  T11f194a8d memchr z(?:a|bc){3,}?
+      prose       0.05  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      log         0.13  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      source      0.05  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      19.26  t1 -0.76  t3 -0.73  t4 -0.55   noise 0.01
+      shfox       1.03  t1 -0.07  t3 -0.06  t4 -0.11   noise 0.04
+      shmix       0.90  t1 -0.08  t3 -0.08  t4 -0.09   noise 0.04
+      shdense    14.72  t1 -0.57  t3 -0.28  t4 -0.28   noise 0.04
+  T122746191 window-skip a{2,4}a
+      prose       1.15  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      log         0.55  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      source      0.93  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      records     0.05  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      20.38  t1 +0.26  t3 +0.10  t4 -0.04   noise 0.06
+      shfox       1.26  t1 -0.00  t3 -0.02  t4 +0.00   noise 0.02
+      shmix       1.18  t1 -0.00  t3 -0.02  t4 -0.00   noise 0.02
+      shdense    19.00  t1 +0.30  t3 +0.01  t4 -0.09   noise 0.08
+  T131e1ccff memchr t[a-z]+\\d
+      prose       3.11  t1 +0.16  t3 +0.00  t4 +0.03   noise 0.15
+      log         0.67  t1 -0.01  t3 -0.01  t4 -0.01   noise 0.00
+      source      2.03  t1 -0.39  t3 -0.42  t4 -0.41   noise 0.55
+      records     0.05  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      dense      14.90  t1 -0.60  t3 +0.17  t4 -0.17   noise 0.56
+      shfox       2.07  t1 +0.25  t3 +0.14  t4 +0.07   noise 0.01
+      shmix       1.46  t1 +0.09  t3 +0.07  t4 +0.03   noise 0.02
+      shdense    14.02  t1 -0.58  t3 +0.26  t4 -0.11   noise 0.63
+  T132828f72 window-skip a{500}
+      prose       1.08  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      log         0.51  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.88  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.05  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      shfox       0.29  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      shmix       0.29  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+  T1379d73e2 other (x)?userz
+      prose       0.05  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      log         0.12  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      source      0.05  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      dense      20.52  t1 -0.77  t3 -0.40  t4 +0.04   noise 0.02
+      shfox       0.89  t1 -0.00  t3 -0.00  t4 +0.02   noise 0.00
+      shmix       0.79  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      shdense    16.02  t1 -0.67  t3 -0.20  t4 -0.03   noise 0.01
+  T1397b9ecc memchr \\w+(?<=foo)bar
+      prose       0.21  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      log         0.18  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.21  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      14.97  t1 +0.23  t3 +0.19  t4 +0.16   noise 0.01
+      shfox       0.97  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.02
+      shmix       0.91  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.02
+      shdense    13.23  t1 +0.01  t3 +0.14  t4 +0.12   noise 0.02
+  T1400ea1bc memchr (a|ab)(c|bcd)
+      prose       1.30  t1 -0.11  t3 -0.09  t4 -0.02   noise 0.03
+      log         0.81  t1 -0.11  t3 -0.11  t4 -0.02   noise 0.00
+      source      1.18  t1 -0.14  t3 -0.13  t4 -0.03   noise 0.03
+      records     0.07  t1 -0.01  t3 -0.01  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      dense      23.73  t1 -0.41  t3 -0.39  t4 -0.12   noise 0.02
+      shfox       1.03  t1 +0.00  t3 +0.12  t4 -0.01   noise 0.00
+      shmix       1.29  t1 -0.05  t3 +0.07  t4 -0.01   noise 0.01
+      shdense    20.45  t1 -0.60  t3 -0.60  t4 +0.02   noise 0.02
+  T140d385bd window-skip fra(n|m)k|frost
+      prose       0.34  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      log         0.35  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      source      0.69  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense      14.06  t1 -5.22  t3 +0.02  t4 +0.01   noise 0.01
+      shfox       0.98  t1 -0.05  t3 +0.00  t4 +0.00   noise 0.00
+      shmix       0.96  t1 -0.04  t3 +0.00  t4 +0.00   noise 0.00
+      shdense    10.52  t1 -2.67  t3 -0.04  t4 +0.02   noise 0.06
+  T142c3fa3a memchr (?:cat|cats|dog|dogs){12}z
+      prose       0.24  t1 -0.00  t3 -0.01  t4 -0.00   noise 0.00
+      log         1.23  t1 +0.01  t3 -0.00  t4 -0.01   noise 0.01
+      source      0.18  t1 -0.00  t3 -0.01  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      dense      13.69  t1 -0.08  t3 +0.01  t4 +0.02   noise 0.00
+      shfox       0.39  t1 +0.27  t3 +0.28  t4 -0.00   noise 0.02
+      shmix       0.37  t1 +0.04  t3 +0.04  t4 -0.00   noise 0.02
+      shdense     0.76  t1 +0.07  t3 +0.08  t4 +0.00   noise 0.00
+  T1522988ad memchr x\\h+y
+      prose       0.11  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      log         0.16  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      source      0.10  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      15.86  t1 -0.62  t3 -0.12  t4 -0.39   noise 0.25
+      shfox       1.08  t1 +0.00  t3 +0.01  t4 -0.04   noise 0.05
+      shmix       0.93  t1 -0.00  t3 +0.01  t4 -0.04   noise 0.04
+      shdense    14.94  t1 -0.74  t3 -0.11  t4 -0.34   noise 0.09
+  T1599c02de window-skip (a)b(c|d)?
+      prose       0.26  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      log         0.19  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.24  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      13.46  t1 +0.22  t3 -0.00  t4 +0.08   noise 0.11
+      shfox       1.07  t1 +0.01  t3 -0.00  t4 -0.00   noise 0.02
+      shmix       1.07  t1 +0.04  t3 +0.04  t4 -0.00   noise 0.04
+      shdense    13.04  t1 +0.24  t3 -0.07  t4 +0.16   noise 0.24
+  T15aa5586d other (?<=aba)ba
+      prose       0.21  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      log         0.18  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.21  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      dense       5.54  t1 +0.01  t3 +0.01  t4 +0.01   noise 0.03
+      shfox       0.91  t1 +0.04  t3 +0.04  t4 -0.00   noise 0.04
+      shmix       0.84  t1 +0.04  t3 +0.04  t4 +0.00   noise 0.04
+      shdense     4.33  t1 +0.03  t3 +0.00  t4 -0.08   noise 0.07
+  T15b39b286 other ([Zz]){2,4}y
+      prose       0.08  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      log         0.17  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.07  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.08  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      none        0.08  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      19.03  t1 -1.41  t3 -0.41  t4 -0.11   noise 0.03
+      shfox       1.65  t1 -0.02  t3 -0.00  t4 +0.02   noise 0.03
+      shmix       1.54  t1 -0.01  t3 +0.00  t4 +0.02   noise 0.02
+      shdense    17.72  t1 -1.25  t3 -0.32  t4 -0.12   noise 0.02
+  T16e1fc66f other-loop [\xe2\x82\xac\xe2\x98\x83]
+      prose       0.04  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      log         0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      source      0.05  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      dense      13.89  t1 +0.37  t3 +0.05  t4 +0.01   noise 0.04
+      shfox       0.88  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.02
+      shmix       0.91  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.02
+      shdense    13.45  t1 +0.46  t3 +0.16  t4 -0.01   noise 0.18
+  T17891cec1 memchr (?:ab|c){2,3}d
+      prose       0.57  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      log         0.20  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.43  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense      22.38  t1 -0.81  t3 -0.04  t4 +0.08   noise 0.01
+      shfox       1.23  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.02
+      shmix       0.96  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.02
+      shdense    19.24  t1 -0.88  t3 -0.12  t4 +0.00   noise 0.02
+  T17e20a2b3 memchr (?:x\\b|)foo[^#]*;
+      prose       0.76  t1 -0.01  t3 -0.01  t4 -0.01   noise 0.01
+      log         1.69  t1 +0.02  t3 +0.03  t4 +0.01   noise 0.06
+      source      0.29  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense       7.00  t1 +0.04  t3 +0.06  t4 -0.01   noise 0.35
+      shfox       0.82  t1 -0.04  t3 -0.04  t4 -0.04   noise 0.04
+      shmix       1.00  t1 -0.02  t3 -0.04  t4 -0.00   noise 0.04
+      shdense     7.29  t1 +0.35  t3 +0.17  t4 +0.14   noise 0.24
+  T17f1ccdc9 memchr (?:abcd|abc|ab|a)z
+      prose       0.07  t1 -0.01  t3 -0.01  t4 -0.00   noise 0.00
+      log         0.22  t1 -0.03  t3 -0.03  t4 -0.00   noise 0.00
+      source      0.06  t1 -0.00  t3 -0.01  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense      23.71  t1 -0.40  t3 -0.39  t4 -0.11   noise 0.03
+      shfox       1.37  t1 -0.03  t3 -0.03  t4 +0.00   noise 0.00
+      shmix       0.74  t1 +0.03  t3 +0.02  t4 +0.00   noise 0.04
+      shdense    20.51  t1 -0.60  t3 -0.61  t4 +0.01   noise 0.03
+  T17fd78b28 window-skip (?i)error: .*
+      prose       0.10  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      log         0.40  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      source      0.12  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense       7.29  t1 -0.00  t3 -0.00  t4 +0.16   noise 0.01
+      shfox       0.76  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      shmix       0.82  t1 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      shdense     7.63  t1 -0.47  t3 -0.00  t4 +0.00   noise 0.01
+  T1825114f2 memchr (?5)a|(a+)b|((?1))c|((?2))d|((?3))e|((?4))f
+      prose       1.69  t1 +0.02  t3 -0.02  t4 -0.02   noise 0.01
+      log         0.76  t1 -0.02  t3 -0.01  t4 -0.01   noise 0.00
+      source      1.35  t1 +0.02  t3 -0.02  t4 -0.03   noise 0.03
+      records     0.05  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      20.63  t1 +0.27  t3 -0.41  t4 -0.03   noise 0.04
+      shfox       1.45  t1 +0.01  t3 -0.06  t4 -0.02   noise 0.08
+      shmix       1.41  t1 +0.01  t3 -0.05  t4 -0.01   noise 0.07
+      shdense    19.85  t1 -0.01  t3 -0.37  t4 -0.06   noise 0.06
+  T182af9ad3 table-loop \\p{Mc}
+      prose       1.00  t1 +0.00  t2 +0.00  t3 +0.02  t4 +0.00   noise 0.00
+      log         1.00  t1 +0.00  t2 +0.00  t3 +0.02  t4 -0.00   noise 0.00
+      source      1.00  t1 -0.00  t2 -0.00  t3 +0.02  t4 -0.00   noise 0.00
+      records     1.00  t1 -0.00  t2 -0.00  t3 +0.02  t4 -0.00   noise 0.00
+      none        1.01  t1 -0.00  t2 -0.00  t3 +0.01  t4 +0.00   noise 0.00
+      dense       8.74  t1 +0.17  t2 +0.07  t3 +0.05  t4 +0.03   noise 0.04
+      shfox       1.58  t1 -0.00  t2 -0.04  t3 -0.04  t4 +0.04   noise 0.08
+      shmix       1.63  t1 -0.00  t2 -0.01  t3 -0.04  t4 +0.95   noise 0.00
+      shdense     8.55  t1 +0.12  t2 -0.02  t3 -0.04  t4 -0.02   noise 0.02
+  T1884c18b2 other "code":.+
+      prose       0.14  t1 -0.00  t3 +0.00  t4 -0.00   noise 0.00
+      log         0.56  t1 -0.00  t3 -0.00  t4 -0.01   noise 0.00
+      source      0.06  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense       6.57  t1 +0.00  t3 +0.02  t4 +0.18   noise 0.01
+      shfox       0.80  t1 -0.04  t3 +0.00  t4 +0.00   noise 0.02
+      shmix       0.89  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.02
+      shdense     6.87  t1 +0.00  t3 +0.13  t4 +0.13   noise 0.03
+  T18a2f4551 other (?:(?<=foo)bar)+
+      prose       0.21  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      log         0.18  t1 +0.00  t3 -0.00  t4 -0.00   noise 0.00
+      source      0.22  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense       4.07  t1 -0.00  t3 -0.15  t4 -0.00   noise 0.00
+      shfox       0.96  t1 +0.02  t3 +0.01  t4 +0.04   noise 0.04
+      shmix       0.89  t1 +0.02  t3 +0.01  t4 +0.04   noise 0.04
+      shdense     3.35  t1 +0.02  t3 -0.16  t4 +0.04   noise 0.05
+  T191bad8b9 memchr x[^a]y
+      prose       0.12  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      log         0.18  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      source      0.11  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense      15.54  t1 +0.50  t3 +0.05  t4 +0.56   noise 0.00
+      shfox       1.07  t1 +0.03  t3 +0.03  t4 +0.03   noise 0.03
+      shmix       0.98  t1 +0.03  t3 +0.03  t4 +0.03   noise 0.04
+      shdense    14.85  t1 +0.31  t3 +0.05  t4 +0.51   noise 0.12
+  T1995fb204 other (?:\xe2\x82\xac|\xe2\x98\x83)
+      prose       0.04  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      log         0.03  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      source      0.05  t1 +0.00  t3 -0.00  t4 +0.00   noise 0.00
+      records     0.03  t1 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 +0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense      14.40  t1 -0.20  t3 -0.15  t4 -0.11   noise 0.02
+      shfox       0.82  t1 +0.04  t3 +0.00  t4 -0.00   noise 0.00
+      shmix       0.85  t1 +0.04  t3 +0.00  t4 +0.00   noise 0.00
+      shdense    12.23  t1 -0.08  t3 -0.10  t4 -0.07   noise 0.01
+
+#### FAULT T and J, grouprest's 17, the old scan on the DFA (gcc): 14 programs
+
+== -: 14 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  j1 prose    n   2    0 /   2 /   0 /   0   sum    -1.97  loss   +0.00 gain   -1.97  median -0.987  worst -0.99  best -0.99   today 3.13
+  j1 log      n   2    0 /   2 /   0 /   0   sum    -1.94  loss   +0.00 gain   -1.94  median -0.972  worst -0.97  best -0.97   today 3.52
+  j1 source   n   2    0 /   2 /   0 /   0   sum    -1.99  loss   +0.00 gain   -1.99  median -0.995  worst -0.99  best -1.00   today 3.21
+  j1 records  n   2    0 /   2 /   0 /   0   sum    -1.85  loss   +0.00 gain   -1.85  median -0.927  worst -0.93  best -0.93   today 4.27
+  j1 none     n   2    0 /   2 /   0 /   0   sum    -2.00  loss   +0.00 gain   -2.00  median -1.000  worst -1.00  best -1.00   today 3.01
+  j1 dense    n   2    0 /   0 /   0 /   2   sum    +0.22  loss   +0.00 gain   +0.00  median +0.108  worst +0.13  best +0.08   today 14.98
+  j1 shfox    n   2    0 /   2 /   0 /   0   sum    -2.03  loss   +0.00 gain   -2.03  median -1.016  worst -1.01  best -1.02   today 3.38
+  j1 shmix    n   2    0 /   2 /   0 /   0   sum    -1.80  loss   +0.00 gain   -1.80  median -0.901  worst -0.90  best -0.90   today 3.47
+  j1 shdense  n   2    0 /   0 /   0 /   2   sum    +0.25  loss   +0.00 gain   +0.00  median +0.123  worst +0.14  best +0.11   today 10.56
+  j2 prose    n   2    0 /   2 /   0 /   0   sum    -3.87  loss   +0.00 gain   -3.87  median -1.937  worst -1.94  best -1.94   today 3.13
+  j2 log      n   2    0 /   2 /   0 /   0   sum    -3.66  loss   +0.00 gain   -3.66  median -1.831  worst -1.83  best -1.83   today 3.52
+  j2 source   n   2    0 /   2 /   0 /   0   sum    -3.44  loss   +0.00 gain   -3.44  median -1.721  worst -1.53  best -1.92   today 3.21
+  j2 records  n   2    0 /   2 /   0 /   0   sum    -3.32  loss   +0.00 gain   -3.32  median -1.660  worst -1.66  best -1.66   today 4.27
+  j2 none     n   2    0 /   2 /   0 /   0   sum    -3.99  loss   +0.00 gain   -3.99  median -1.994  worst -1.99  best -1.99   today 3.01
+  j2 dense    n   2    0 /   0 /   0 /   2   sum    +0.23  loss   +0.00 gain   +0.00  median +0.117  worst +0.14  best +0.09   today 14.98
+  j2 shfox    n   2    0 /   2 /   0 /   0   sum    -3.40  loss   +0.00 gain   -3.40  median -1.699  worst -1.70  best -1.70   today 3.38
+  j2 shmix    n   2    0 /   2 /   0 /   0   sum    -3.19  loss   +0.00 gain   -3.19  median -1.594  worst -1.59  best -1.59   today 3.47
+  j2 shdense  n   2    0 /   0 /   0 /   2   sum    -0.24  loss   +0.00 gain   +0.00  median -0.119  worst -0.11  best -0.12   today 10.56
+  j3 prose    n   2    0 /   2 /   0 /   0   sum    -3.95  loss   +0.00 gain   -3.95  median -1.973  worst -1.97  best -1.97   today 3.13
+  j3 log      n   2    0 /   2 /   0 /   0   sum    -3.87  loss   +0.00 gain   -3.87  median -1.937  worst -1.94  best -1.94   today 3.52
+  j3 source   n   2    0 /   2 /   0 /   0   sum    -3.95  loss   +0.00 gain   -3.95  median -1.974  worst -1.97  best -1.98   today 3.21
+  j3 records  n   2    0 /   2 /   0 /   0   sum    -3.91  loss   +0.00 gain   -3.91  median -1.954  worst -1.95  best -1.96   today 4.27
+  j3 none     n   2    0 /   2 /   0 /   0   sum    -4.00  loss   +0.00 gain   -4.00  median -1.999  worst -2.00  best -2.00   today 3.01
+  j3 dense    n   2    0 /   0 /   0 /   2   sum    +0.54  loss   +0.00 gain   +0.00  median +0.271  worst +0.28  best +0.26   today 14.98
+  j3 shfox    n   2    0 /   2 /   0 /   0   sum    -3.57  loss   +0.00 gain   -3.57  median -1.786  worst -1.78  best -1.79   today 3.38
+  j3 shmix    n   2    0 /   2 /   0 /   0   sum    -3.23  loss   +0.00 gain   -3.23  median -1.613  worst -1.61  best -1.62   today 3.47
+  j3 shdense  n   2    0 /   0 /   0 /   2   sum    -0.16  loss   +0.00 gain   +0.00  median -0.080  worst -0.08  best -0.08   today 10.56
+  t1 prose    n  12    0 /   0 /   0 /  12   sum    +0.79  loss   +0.00 gain   +0.00  median +0.048  worst +0.40  best -0.01   today 1.71
+  t1 log      n  12    2 /   0 /   0 /  10   sum    +1.05  loss   +0.86 gain   +0.00  median +0.028  worst +0.59  best -0.02   today 2.75
+  t1 source   n  12    0 /   0 /   1 /  11   sum    +0.97  loss   +0.00 gain   +0.00  median +0.007  worst +0.43  best -0.01   today 1.33
+  t1 records  n  12    1 /   0 /   0 /  11   sum    +1.06  loss   +0.56 gain   +0.00  median +0.049  worst +0.56  best -0.03   today 2.45
+  t1 none     n  12    0 /   0 /   0 /  12   sum    +0.02  loss   +0.00 gain   +0.00  median +0.000  worst +0.01  best -0.00   today 1.01
+  t1 dense    n  12    3 /   0 /   0 /   9   sum    +2.43  loss   +1.42 gain   +0.00  median +0.200  worst +0.63  best -0.21   today 7.32
+  t1 shfox    n  12    1 /   0 /   0 /  11   sum    +1.15  loss   +0.80 gain   +0.00  median +0.041  worst +0.80  best -0.04   today 1.61
+  t1 shmix    n  12    3 /   0 /   0 /   9   sum    +1.09  loss   +0.63 gain   +0.00  median +0.075  worst +0.38  best -0.04   today 2.38
+  t1 shdense  n  12    3 /   0 /   0 /   9   sum    +2.63  loss   +1.23 gain   +0.00  median +0.157  worst +0.57  best +0.01   today 5.17
+  t2 prose    n  12    0 /   1 /   0 /  11   sum    -1.01  loss   +0.00 gain   -1.01  median +0.024  worst +0.10  best -1.01   today 1.71
+  t2 log      n  12    1 /   2 /   0 /   9   sum    -1.33  loss   +0.32 gain   -1.74  median -0.004  worst +0.32  best -1.31   today 2.75
+  t2 source   n  12    1 /   1 /   0 /  10   sum    -0.79  loss   +0.12 gain   -0.83  median -0.004  worst +0.12  best -0.83   today 1.33
+  t2 records  n  12    0 /   1 /   0 /  11   sum    -0.63  loss   +0.00 gain   -1.17  median +0.038  worst +0.28  best -1.17   today 2.45
+  t2 none     n  12    0 /   0 /   0 /  12   sum    +0.01  loss   +0.00 gain   +0.00  median -0.002  worst +0.01  best -0.00   today 1.01
+  t2 dense    n  12    1 /   1 /   0 /  10   sum    -0.96  loss   +0.37 gain   -0.70  median -0.070  worst +0.37  best -0.70   today 7.32
+  t2 shfox    n  12    0 /   5 /   0 /   7   sum    -3.55  loss   +0.00 gain   -3.02  median -0.093  worst -0.03  best -1.76   today 1.61
+  t2 shmix    n  12    0 /   7 /   0 /   5   sum    -3.65  loss   +0.00 gain   -3.55  median -0.178  worst +0.02  best -1.40   today 2.38
+  t2 shdense  n  12    1 /   1 /   0 /  10   sum    -0.84  loss   +0.33 gain   -0.57  median -0.001  worst +0.33  best -0.57   today 5.17
+  t3 prose    n  12    0 /   1 /   0 /  11   sum    -0.69  loss   +0.00 gain   -0.89  median -0.005  worst +0.14  best -0.89   today 1.71
+  t3 log      n  12    0 /   3 /   1 /   8   sum    -1.35  loss   +0.00 gain   -1.52  median -0.023  worst +0.13  best -1.19   today 2.75
+  t3 source   n  12    0 /   1 /   1 /  10   sum    -0.55  loss   +0.00 gain   -0.74  median -0.002  worst +0.16  best -0.74   today 1.33
+  t3 records  n  12    0 /   1 /   0 /  11   sum    -0.90  loss   +0.00 gain   -1.05  median -0.016  worst +0.12  best -1.05   today 2.45
+  t3 none     n  12    1 /   0 /   0 /  11   sum    +0.37  loss   +0.33 gain   +0.00  median +0.001  worst +0.33  best -0.00   today 1.01
+  t3 dense    n  12    1 /   2 /   0 /   9   sum    -0.41  loss   +0.46 gain   -1.06  median -0.004  worst +0.46  best -0.66   today 7.32
+  t3 shfox    n  12    2 /   1 /   0 /   9   sum    -0.59  loss   +0.71 gain   -1.44  median +0.023  worst +0.54  best -1.44   today 1.61
+  t3 shmix    n  12    4 /   2 /   0 /   6   sum    +0.85  loss   +2.08 gain   -1.75  median +0.090  worst +0.71  best -1.10   today 2.38
+  t3 shdense  n  12    1 /   2 /   0 /   9   sum    -0.98  loss   +0.34 gain   -1.61  median +0.014  worst +0.34  best -1.32   today 5.17
+  t4 prose    n  12    0 /   0 /   0 /  12   sum    +0.02  loss   +0.00 gain   +0.00  median +0.003  worst +0.03  best -0.02   today 1.71
+  t4 log      n  12    0 /   0 /   0 /  12   sum    -0.17  loss   +0.00 gain   +0.00  median -0.023  worst +0.09  best -0.06   today 2.75
+  t4 source   n  12    0 /   0 /   0 /  12   sum    +0.21  loss   +0.00 gain   +0.00  median +0.015  worst +0.14  best -0.01   today 1.33
+  t4 records  n  12    0 /   0 /   0 /  12   sum    -0.04  loss   +0.00 gain   +0.00  median -0.003  worst +0.06  best -0.06   today 2.45
+  t4 none     n  12    0 /   0 /   0 /  12   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best -0.00   today 1.01
+  t4 dense    n  12    3 /   0 /   0 /   9   sum    +1.66  loss   +1.59 gain   +0.00  median +0.053  worst +0.60  best -0.17   today 7.32
+  t4 shfox    n  12    0 /   0 /   0 /  12   sum    +0.20  loss   +0.00 gain   +0.00  median +0.011  worst +0.07  best -0.03   today 1.61
+  t4 shmix    n  12    1 /   0 /   0 /  11   sum    +0.84  loss   +0.41 gain   +0.00  median +0.035  worst +0.41  best -0.02   today 2.38
+  t4 shdense  n  12    1 /   0 /   0 /  11   sum    +0.51  loss   +0.44 gain   +0.00  median -0.001  worst +0.44  best -0.18   today 5.17
+
+-- every LOSS and UNDECIDED cell
+  t1 LOSS       shfox    p16  7.17 -> 7.96  +0.80  noise 0.13  4 of 4  matches 1  -  \\b(\\w\\w)\\b
+  t1 LOSS       dense    p11  5.26 -> 5.88  +0.63  noise 0.12  4 of 4  matches 1024  -  (\\d)(\\d)(\\d)
+  t1 LOSS       log      p16  6.95 -> 7.54  +0.59  noise 0.08  4 of 4  matches 8210  -  \\b(\\w\\w)\\b
+  t1 LOSS       shdense  p11  5.37 -> 5.94  +0.57  noise 0.03  4 of 4  matches 1  -  (\\d)(\\d)(\\d)
+  t1 LOSS       records  p16  6.83 -> 7.39  +0.56  noise 0.13  4 of 4  matches 9426  -  \\b(\\w\\w)\\b
+  t1 LOSS       dense    p13  4.61 -> 5.01  +0.40  noise 0.00  4 of 4  matches 819  -  (\\d{2})\\g<1>
+  t1 LOSS       dense    p12  4.61 -> 5.01  +0.40  noise 0.10  4 of 4  matches 819  -  (\\d{2})(?-1)
+  t1 LOSS       shmix    p16  6.32 -> 6.70  +0.38  noise 0.06  4 of 4  matches 1  -  \\b(\\w\\w)\\b
+  t1 LOSS       shdense  p12  4.77 -> 5.12  +0.36  noise 0.09  4 of 4  matches 1  -  (\\d{2})(?-1)
+  t1 LOSS       shdense  p02  4.85 -> 5.16  +0.31  noise 0.08  4 of 4  matches 1  -  (?P<d>\\d{2})(?P>d)
+  t1 LOSS       log      p11  2.85 -> 3.12  +0.27  noise 0.06  4 of 4  matches 7541  -  (\\d)(\\d)(\\d)
+  t1 LOSS       shmix    p05  2.47 -> 2.61  +0.13  noise 0.07  4 of 4  matches 1  -  ([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x
+  t1 LOSS       shmix    p12  2.06 -> 2.18  +0.12  noise 0.04  4 of 4  matches 1  -  (\\d{2})(?-1)
+  t1 UNDECIDED  source   p04  3.06 -> 3.29  +0.24  noise 0.74  4 of 4  matches 2607  -  ([[:upper:]]{2})\\b
+  t2 LOSS       dense    p11  5.26 -> 5.63  +0.37  noise 0.12  4 of 4  matches 1024  -  (\\d)(\\d)(\\d)
+  t2 LOSS       shdense  p11  5.37 -> 5.71  +0.33  noise 0.03  4 of 4  matches 1  -  (\\d)(\\d)(\\d)
+  t2 LOSS       log      p03  1.91 -> 2.23  +0.32  noise 0.23  3 of 4  matches 11  -  ([.!?])\\s
+  t2 LOSS       source   p03  1.42 -> 1.54  +0.12  noise 0.01  4 of 4  matches 916  -  ([.!?])\\s
+  t3 LOSS       shmix    p06  2.42 -> 3.13  +0.71  noise 0.04  4 of 4  matches 1  -  ([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x
+  t3 LOSS       shmix    p05  2.47 -> 3.16  +0.69  noise 0.07  4 of 4  matches 1  -  ([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x
+  t3 LOSS       shfox    p08  2.81 -> 3.35  +0.54  noise 0.02  4 of 4  matches 1  -  ([aeiou])[bcdfg][hjklm]...
+  t3 LOSS       dense    p08  8.07 -> 8.54  +0.46  noise 0.01  4 of 4  matches 585  -  ([aeiou])[bcdfg][hjklm]...
+  t3 LOSS       shmix    p15  2.33 -> 2.73  +0.39  noise 0.27  3 of 4  matches 1  -  \\b(\\d{4})\\b
+  t3 LOSS       shdense  p11  5.37 -> 5.71  +0.34  noise 0.03  4 of 4  matches 1  -  (\\d)(\\d)(\\d)
+  t3 LOSS       none     p16  1.01 -> 1.35  +0.33  noise 0.00  4 of 4  matches 1  -  \\b(\\w\\w)\\b
+  t3 LOSS       shmix    p08  2.44 -> 2.73  +0.29  noise 0.04  4 of 4  matches 1  -  ([aeiou])[bcdfg][hjklm]...
+  t3 LOSS       shfox    p04  1.73 -> 1.89  +0.17  noise 0.06  4 of 4  matches 1  -  ([[:upper:]]{2})\\b
+  t3 UNDECIDED  source   p04  3.06 -> 3.22  +0.16  noise 0.74  4 of 4  matches 2607  -  ([[:upper:]]{2})\\b
+  t3 UNDECIDED  log      p03  1.91 -> 2.04  +0.13  noise 0.23  3 of 4  matches 11  -  ([.!?])\\s
+  t4 LOSS       dense    p12  4.61 -> 5.21  +0.60  noise 0.10  4 of 4  matches 819  -  (\\d{2})(?-1)
+  t4 LOSS       dense    p13  4.61 -> 5.21  +0.60  noise 0.00  4 of 4  matches 819  -  (\\d{2})\\g<1>
+  t4 LOSS       shdense  p12  4.77 -> 5.21  +0.44  noise 0.09  4 of 4  matches 1  -  (\\d{2})(?-1)
+  t4 LOSS       shmix    p15  2.33 -> 2.74  +0.41  noise 0.27  3 of 4  matches 1  -  \\b(\\d{4})\\b
+  t4 LOSS       dense    p00  4.81 -> 5.21  +0.40  noise 0.20  4 of 4  matches 819  -  (?+1)(\\d{2})
+
+-- every unit, today and form minus today
+  p00 - (?+1)(\\d{2})
+      prose       1.68  t1 +0.05  t2 +0.03  t3 -0.00  t4 +0.00   noise 0.01
+      log         2.68  t1 +0.03  t2 +0.03  t3 -0.12  t4 -0.06   noise 0.02
+      source      1.22  t1 +0.01  t2 -0.00  t3 +0.00  t4 -0.01   noise 0.01
+      records     2.41  t1 +0.04  t2 +0.09  t3 -0.02  t4 -0.00   noise 0.05
+      none        1.01  t1 +0.01  t2 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense       4.81  t1 +0.20  t2 -0.20  t3 -0.40  t4 +0.40   noise 0.20
+      shfox       1.64  t1 -0.00  t2 -0.11  t3 -0.04  t4 -0.01   noise 0.05
+      shmix       2.11  t1 +0.05  t2 -0.02  t3 +0.05  t4 +0.03   noise 0.05
+      shdense     4.95  t1 +0.21  t2 -0.14  t3 -0.30  t4 +0.10   noise 0.09
+  p02 - (?P<d>\\d{2})(?P>d)
+      prose       1.69  t1 +0.05  t2 +0.04  t3 -0.01  t4 +0.02   noise 0.03
+      log         2.70  t1 +0.07  t2 -0.04  t3 -0.15  t4 -0.06   noise 0.08
+      source      1.22  t1 +0.01  t2 -0.00  t3 -0.01  t4 -0.01   noise 0.01
+      records     2.40  t1 +0.02  t2 +0.05  t3 -0.02  t4 -0.01   noise 0.10
+      none        1.01  t1 +0.00  t2 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense       4.81  t1 +0.20  t2 -0.20  t3 -0.20  t4 -0.10   noise 0.30
+      shfox       1.59  t1 +0.04  t2 -0.06  t3 +0.00  t4 +0.04   noise 0.04
+      shmix       2.06  t1 +0.08  t2 -0.03  t3 +0.09  t4 +0.07   noise 0.02
+      shdense     4.85  t1 +0.31  t2 +0.02  t3 -0.02  t4 -0.00   noise 0.08
+  p03 - ([.!?])\\s
+      prose       1.68  t1 +0.02  t2 +0.10  t3 +0.06  t4 +0.02   noise 0.02
+      log         1.91  t1 -0.02  t2 +0.32  t3 +0.13  t4 -0.01   noise 0.23
+      source      1.42  t1 +0.02  t2 +0.12  t3 +0.05  t4 +0.02   noise 0.01
+      records     1.00  t1 +0.00  t2 +0.02  t3 +0.02  t4 +0.00   noise 0.00
+      none        1.01  t1 +0.00  t2 +0.01  t3 +0.01  t4 +0.00   noise 0.00
+      dense      10.50  t1 +0.16  t2 +0.16  t3 +0.03  t4 +0.08   noise 0.33
+      shfox       1.63  t1 +0.03  t2 -0.07  t3 +0.03  t4 +0.07   noise 0.01
+      shmix       2.51  t1 +0.02  t2 -0.82  t3 -0.65  t4 +0.00   noise 0.39
+      shdense     9.64  t1 +0.15  t2 +0.11  t3 -0.06  t4 -0.03   noise 0.21
+  p04 - ([[:upper:]]{2})\\b
+      prose       1.73  t1 +0.01  t2 +0.02  t3 -0.01  t4 +0.00   noise 0.02
+      log         2.31  t1 +0.01  t2 -0.08  t3 -0.04  t4 -0.02   noise 0.03
+      source      3.06  t1 +0.24  t2 +0.05  t3 +0.16  t4 +0.02   noise 0.74
+      records     7.29  t1 -0.01  t2 -0.25  t3 -0.01  t4 +0.06   noise 0.04
+      none        1.01  t1 -0.00  t2 +0.00  t3 +0.00  t4 -0.00   noise 0.00
+      dense      11.67  t1 +0.29  t2 -0.70  t3 -0.00  t4 +0.02   noise 0.23
+      shfox       1.73  t1 +0.00  t2 -0.09  t3 +0.17  t4 +0.02   noise 0.06
+      shmix       2.86  t1 +0.04  t2 -0.17  t3 +0.13  t4 -0.02   noise 0.05
+      shdense    10.71  t1 +0.12  t2 -0.57  t3 -0.11  t4 +0.02   noise 0.18
+  p05 - ([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x
+      prose       5.15  t1 +0.06  t2 +0.03  t3 +0.03  t4 -0.02   noise 0.02
+      log         4.21  t1 -0.02  t2 +0.05  t3 +0.09  t4 -0.02   noise 0.02
+      source      5.01  t1 +0.14  t2 +0.05  t3 -0.06  t4 +0.02   noise 0.08
+      records     7.87  t1 +0.13  t2 +0.28  t3 +0.11  t4 -0.05   noise 0.05
+      none        1.01  t1 +0.00  t2 +0.01  t3 +0.01  t4 +0.00   noise 0.00
+      dense       7.26  t1 +0.08  t2 -0.14  t3 +0.08  t4 +0.12   noise 0.04
+      shfox       1.55  t1 +0.06  t2 -0.44  t3 +0.04  t4 -0.00   noise 0.01
+      shmix       2.47  t1 +0.13  t2 -0.31  t3 +0.69  t4 +0.03   noise 0.07
+      shdense     4.68  t1 +0.05  t2 +0.00  t3 +0.05  t4 -0.00   noise 0.02
+  p06 - ([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x
+      prose       4.81  t1 +0.07  t2 +0.02  t3 +0.04  t4 -0.02   noise 0.01
+      log         4.17  t1 +0.01  t2 -0.01  t3 +0.04  t4 -0.04   noise 0.01
+      source      4.66  t1 +0.12  t2 -0.07  t3 -0.03  t4 +0.01   noise 0.02
+      records     7.85  t1 +0.14  t2 +0.27  t3 +0.12  t4 -0.03   noise 0.05
+      none        1.01  t1 -0.00  t2 +0.01  t3 +0.01  t4 +0.00   noise 0.00
+      dense       7.37  t1 -0.04  t2 -0.14  t3 -0.03  t4 +0.02   noise 0.19
+      shfox       1.52  t1 +0.02  t2 -0.46  t3 -0.01  t4 -0.01   noise 0.02
+      shmix       2.42  t1 +0.09  t2 -0.34  t3 +0.71  t4 +0.00   noise 0.04
+      shdense     4.77  t1 +0.04  t2 -0.00  t3 +0.04  t4 -0.02   noise 0.08
+  p08 - ([aeiou])[bcdfg][hjklm]...
+      prose       9.98  t1 -0.01  t2 -0.27  t3 +0.14  t4 -0.02   noise 0.07
+      log         2.79  t1 -0.02  t2 +0.06  t3 +0.10  t4 +0.09   noise 0.15
+      source      8.36  t1 -0.01  t2 -0.11  t3 +0.05  t4 +0.03   noise 0.02
+      records     1.49  t1 -0.03  t2 -0.04  t3 -0.03  t4 +0.01   noise 0.04
+      none        1.01  t1 -0.00  t2 +0.01  t3 +0.01  t4 -0.00   noise 0.00
+      dense       8.07  t1 -0.00  t2 +0.02  t3 +0.46  t4 -0.02   noise 0.01
+      shfox       2.81  t1 +0.11  t2 -0.10  t3 +0.54  t4 -0.01   noise 0.02
+      shmix       2.44  t1 +0.07  t2 -0.18  t3 +0.29  t4 +0.04   noise 0.04
+      shdense     5.72  t1 +0.01  t2 -0.00  t3 +0.16  t4 -0.02   noise 0.00
+  p09 - ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][N
+      prose       3.13  j1 -0.99  j2 -1.94  j3 -1.97   noise 0.00
+      log         3.52  j1 -0.97  j2 -1.83  j3 -1.94   noise 0.00
+      source      3.21  j1 -0.99  j2 -1.92  j3 -1.97   noise 0.00
+      records     4.27  j1 -0.93  j2 -1.66  j3 -1.95   noise 0.01
+      none        3.01  j1 -1.00  j2 -1.99  j3 -2.00   noise 0.00
+      dense      15.39  j1 +0.08  j2 +0.14  j3 +0.26   noise 0.02
+      shfox       3.38  j1 -1.01  j2 -1.70  j3 -1.78   noise 0.05
+      shmix       3.47  j1 -0.90  j2 -1.59  j3 -1.61   noise 0.05
+      shdense    11.13  j1 +0.11  j2 -0.12  j3 -0.08   noise 0.04
+  p10 - ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][N
+      prose       3.13  j1 -0.99  j2 -1.94  j3 -1.97   noise 0.00
+      log         3.52  j1 -0.97  j2 -1.83  j3 -1.94   noise 0.01
+      source      3.21  j1 -1.00  j2 -1.53  j3 -1.98   noise 0.01
+      records     4.28  j1 -0.93  j2 -1.66  j3 -1.96   noise 0.01
+      none        3.01  j1 -1.00  j2 -1.99  j3 -2.00   noise 0.00
+      dense      14.58  j1 +0.13  j2 +0.09  j3 +0.28   noise 0.01
+      shfox       3.38  j1 -1.02  j2 -1.70  j3 -1.79   noise 0.05
+      shmix       3.47  j1 -0.90  j2 -1.59  j3 -1.62   noise 0.06
+      shdense     9.99  j1 +0.14  j2 -0.11  j3 -0.08   noise 0.01
+  p11 - (\\d)(\\d)(\\d)
+      prose       1.68  t1 +0.05  t2 +0.02  t3 +0.02  t4 -0.02   noise 0.02
+      log         2.85  t1 +0.27  t2 +0.10  t3 +0.09  t4 -0.02   noise 0.06
+      source      1.22  t1 +0.00  t2 -0.01  t3 -0.00  t4 -0.01   noise 0.01
+      records     2.50  t1 +0.08  t2 +0.02  t3 +0.04  t4 -0.02   noise 0.03
+      none        1.01  t1 +0.01  t2 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      dense       5.26  t1 +0.63  t2 +0.37  t3 +0.25  t4 +0.13   noise 0.12
+      shfox       1.59  t1 +0.05  t2 -0.03  t3 +0.02  t4 +0.04   noise 0.06
+      shmix       2.18  t1 +0.06  t2 -0.02  t3 +0.08  t4 +0.02   noise 0.05
+      shdense     5.37  t1 +0.57  t2 +0.33  t3 +0.34  t4 +0.14   noise 0.03
+  p12 - (\\d{2})(?-1)
+      prose       1.69  t1 +0.04  t2 +0.02  t3 -0.02  t4 +0.01   noise 0.01
+      log         2.65  t1 +0.06  t2 +0.01  t3 -0.13  t4 -0.01   noise 0.05
+      source      1.22  t1 +0.01  t2 +0.00  t3 -0.00  t4 -0.00   noise 0.01
+      records     2.41  t1 +0.06  t2 +0.08  t3 -0.02  t4 -0.01   noise 0.36
+      none        1.01  t1 +0.00  t2 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense       4.61  t1 +0.40  t2 -0.00  t3 -0.00  t4 +0.60   noise 0.10
+      shfox       1.59  t1 +0.04  t2 -0.09  t3 +0.00  t4 +0.05   noise 0.08
+      shmix       2.06  t1 +0.12  t2 +0.02  t3 +0.09  t4 +0.08   noise 0.04
+      shdense     4.77  t1 +0.36  t2 +0.08  t3 +0.16  t4 +0.44   noise 0.09
+  p13 - (\\d{2})\\g<1>
+      prose       1.69  t1 +0.06  t2 +0.03  t3 -0.01  t4 +0.03   noise 0.01
+      log         2.70  t1 +0.05  t2 -0.01  t3 -0.17  t4 -0.06   noise 0.12
+      source      1.23  t1 +0.00  t2 -0.01  t3 -0.00  t4 -0.01   noise 0.01
+      records     2.39  t1 +0.07  t2 +0.07  t3 -0.01  t4 +0.00   noise 0.03
+      none        1.01  t1 +0.01  t2 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense       4.61  t1 +0.40  t2 -0.00  t3 -0.10  t4 +0.60   noise 0.00
+      shfox       1.59  t1 +0.04  t2 -0.09  t3 +0.02  t4 +0.04   noise 0.02
+      shmix       2.06  t1 +0.10  t2 -0.04  t3 +0.08  t4 +0.08   noise 0.05
+      shdense     4.96  t1 +0.16  t2 -0.11  t3 -0.19  t4 +0.13   noise 0.22
+  p15 - \\b(\\d{4})\\b
+      prose       1.79  t1 -0.01  t2 -0.05  t3 -0.01  t4 -0.01   noise 0.01
+      log         3.51  t1 +0.03  t2 -0.43  t3 -0.00  t4 +0.00   noise 0.06
+      source      1.25  t1 +0.00  t2 +0.01  t3 +0.03  t4 +0.02   noise 0.47
+      records     2.52  t1 -0.01  t2 -0.05  t3 -0.04  t4 -0.06   noise 0.13
+      none        1.01  t1 -0.00  t2 -0.00  t3 +0.00  t4 +0.00   noise 0.00
+      dense       9.26  t1 -0.21  t2 -0.16  t3 +0.15  t4 -0.02   noise 0.04
+      shfox       1.79  t1 -0.04  t2 -0.25  t3 +0.09  t4 -0.00   noise 0.07
+      shmix       2.33  t1 -0.04  t2 -0.33  t3 +0.39  t4 +0.41   noise 0.27
+      shdense     7.74  t1 +0.14  t2 -0.17  t3 +0.26  t4 -0.06   noise 0.02
+  p16 - \\b(\\w\\w)\\b
+      prose      12.36  t1 +0.40  t2 -1.01  t3 -0.89  t4 +0.03   noise 0.10
+      log         6.95  t1 +0.59  t2 -1.31  t3 -1.19  t4 +0.04   noise 0.08
+      source     11.49  t1 +0.43  t2 -0.83  t3 -0.74  t4 +0.14   noise 0.11
+      records     6.83  t1 +0.56  t2 -1.17  t3 -1.05  t4 +0.06   noise 0.13
+      none        1.01  t1 +0.00  t2 -0.00  t3 +0.33  t4 +0.00   noise 0.00
+      dense      12.34  t1 +0.34  t2 +0.02  t3 -0.66  t4 -0.17   noise 0.33
+      shfox       7.17  t1 +0.80  t2 -1.76  t3 -1.44  t4 -0.03   noise 0.13
+      shmix       6.32  t1 +0.38  t2 -1.40  t3 -1.10  t4 +0.10   noise 0.06
+      shdense    12.35  t1 +0.51  t2 -0.41  t3 -1.32  t4 -0.18   noise 0.41
+
+#### the two named patterns (gcc): 2 programs
+
+== named: 2 programs. LOSS / gain / undecided / even; summed difference in cycles a byte; median, worst, best
+  j1 prose    n   1    1 /   0 /   0 /   0   sum    +0.19  loss   +0.19 gain   +0.00  median +0.190  worst +0.19  best +0.19   today 2.63
+  j1 log      n   1    0 /   0 /   0 /   1   sum    +0.14  loss   +0.00 gain   +0.00  median +0.141  worst +0.14  best +0.14   today 3.10
+  j1 source   n   1    1 /   0 /   0 /   0   sum    +0.17  loss   +0.17 gain   +0.00  median +0.167  worst +0.17  best +0.17   today 3.26
+  j1 records  n   1    1 /   0 /   0 /   0   sum    +0.54  loss   +0.54 gain   +0.00  median +0.535  worst +0.54  best +0.54   today 6.88
+  j1 none     n   1    0 /   0 /   0 /   1   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best +0.00   today 2.01
+  j1 dense    n   1    0 /   0 /   0 /   1   sum    +0.46  loss   +0.00 gain   +0.00  median +0.458  worst +0.46  best +0.46   today 16.48
+  j1 shfox    n   1    0 /   0 /   0 /   1   sum    +0.05  loss   +0.00 gain   +0.00  median +0.052  worst +0.05  best +0.05   today 2.36
+  j1 shmix    n   1    0 /   0 /   0 /   1   sum    +0.16  loss   +0.00 gain   +0.00  median +0.161  worst +0.16  best +0.16   today 3.34
+  j1 shdense  n   1    0 /   0 /   0 /   1   sum    +0.33  loss   +0.00 gain   +0.00  median +0.335  worst +0.33  best +0.33   today 15.18
+  j2 prose    n   1    0 /   1 /   0 /   0   sum    -0.80  loss   +0.00 gain   -0.80  median -0.797  worst -0.80  best -0.80   today 2.63
+  j2 log      n   1    0 /   1 /   0 /   0   sum    -0.64  loss   +0.00 gain   -0.64  median -0.638  worst -0.64  best -0.64   today 3.10
+  j2 source   n   1    0 /   0 /   0 /   1   sum    -0.01  loss   +0.00 gain   +0.00  median -0.011  worst -0.01  best -0.01   today 3.26
+  j2 records  n   1    0 /   0 /   0 /   1   sum    +0.23  loss   +0.00 gain   +0.00  median +0.229  worst +0.23  best +0.23   today 6.88
+  j2 none     n   1    0 /   1 /   0 /   0   sum    -0.99  loss   +0.00 gain   -0.99  median -0.993  worst -0.99  best -0.99   today 2.01
+  j2 dense    n   1    0 /   0 /   0 /   1   sum    -0.09  loss   +0.00 gain   +0.00  median -0.090  worst -0.09  best -0.09   today 16.48
+  j2 shfox    n   1    0 /   1 /   0 /   0   sum    -0.76  loss   +0.00 gain   -0.76  median -0.756  worst -0.76  best -0.76   today 2.36
+  j2 shmix    n   1    0 /   1 /   0 /   0   sum    -0.51  loss   +0.00 gain   -0.51  median -0.512  worst -0.51  best -0.51   today 3.34
+  j2 shdense  n   1    0 /   0 /   0 /   1   sum    -0.10  loss   +0.00 gain   +0.00  median -0.102  worst -0.10  best -0.10   today 15.18
+  j3 prose    n   1    0 /   1 /   0 /   0   sum    -0.72  loss   +0.00 gain   -0.72  median -0.720  worst -0.72  best -0.72   today 2.63
+  j3 log      n   1    0 /   1 /   0 /   0   sum    -0.57  loss   +0.00 gain   -0.57  median -0.571  worst -0.57  best -0.57   today 3.10
+  j3 source   n   1    0 /   0 /   0 /   1   sum    +0.03  loss   +0.00 gain   +0.00  median +0.034  worst +0.03  best +0.03   today 3.26
+  j3 records  n   1    1 /   0 /   0 /   0   sum    +0.78  loss   +0.78 gain   +0.00  median +0.780  worst +0.78  best +0.78   today 6.88
+  j3 none     n   1    0 /   1 /   0 /   0   sum    -0.80  loss   +0.00 gain   -0.80  median -0.799  worst -0.80  best -0.80   today 2.01
+  j3 dense    n   1    0 /   0 /   0 /   1   sum    -0.12  loss   +0.00 gain   +0.00  median -0.124  worst -0.12  best -0.12   today 16.48
+  j3 shfox    n   1    0 /   1 /   0 /   0   sum    -0.77  loss   +0.00 gain   -0.77  median -0.775  worst -0.77  best -0.77   today 2.36
+  j3 shmix    n   1    0 /   1 /   0 /   0   sum    -0.25  loss   +0.00 gain   -0.25  median -0.252  worst -0.25  best -0.25   today 3.34
+  j3 shdense  n   1    0 /   0 /   0 /   1   sum    -0.25  loss   +0.00 gain   +0.00  median -0.250  worst -0.25  best -0.25   today 15.18
+  t1 prose    n   1    0 /   0 /   0 /   1   sum    -0.05  loss   +0.00 gain   +0.00  median -0.054  worst -0.05  best -0.05   today 0.57
+  t1 log      n   1    0 /   0 /   0 /   1   sum    -0.06  loss   +0.00 gain   +0.00  median -0.060  worst -0.06  best -0.06   today 0.47
+  t1 source   n   1    0 /   0 /   0 /   1   sum    -0.06  loss   +0.00 gain   +0.00  median -0.062  worst -0.06  best -0.06   today 0.58
+  t1 records  n   1    0 /   0 /   0 /   1   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst -0.00  best -0.00   today 0.03
+  t1 none     n   1    0 /   0 /   0 /   1   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst -0.00  best -0.00   today 0.03
+  t1 dense    n   1    0 /   1 /   0 /   0   sum    -1.39  loss   +0.00 gain   -1.39  median -1.393  worst -1.39  best -1.39   today 17.07
+  t1 shfox    n   1    1 /   0 /   0 /   0   sum    +0.17  loss   +0.17 gain   +0.00  median +0.167  worst +0.17  best +0.17   today 1.18
+  t1 shmix    n   1    0 /   0 /   0 /   1   sum    +0.06  loss   +0.00 gain   +0.00  median +0.060  worst +0.06  best +0.06   today 0.97
+  t1 shdense  n   1    0 /   1 /   0 /   0   sum    -1.34  loss   +0.00 gain   -1.34  median -1.338  worst -1.34  best -1.34   today 15.60
+  t3 prose    n   1    0 /   0 /   0 /   1   sum    -0.02  loss   +0.00 gain   +0.00  median -0.022  worst -0.02  best -0.02   today 0.57
+  t3 log      n   1    0 /   0 /   0 /   1   sum    -0.02  loss   +0.00 gain   +0.00  median -0.016  worst -0.02  best -0.02   today 0.47
+  t3 source   n   1    0 /   0 /   0 /   1   sum    -0.02  loss   +0.00 gain   +0.00  median -0.022  worst -0.02  best -0.02   today 0.58
+  t3 records  n   1    0 /   0 /   0 /   1   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst -0.00  best -0.00   today 0.03
+  t3 none     n   1    0 /   0 /   0 /   1   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst -0.00  best -0.00   today 0.03
+  t3 dense    n   1    0 /   0 /   0 /   1   sum    -0.20  loss   +0.00 gain   +0.00  median -0.201  worst -0.20  best -0.20   today 17.07
+  t3 shfox    n   1    0 /   0 /   0 /   1   sum    +0.02  loss   +0.00 gain   +0.00  median +0.023  worst +0.02  best +0.02   today 1.18
+  t3 shmix    n   1    0 /   0 /   0 /   1   sum    -0.00  loss   +0.00 gain   +0.00  median -0.005  worst -0.00  best -0.00   today 0.97
+  t3 shdense  n   1    0 /   0 /   0 /   1   sum    -0.12  loss   +0.00 gain   +0.00  median -0.120  worst -0.12  best -0.12   today 15.60
+  t4 prose    n   1    0 /   0 /   0 /   1   sum    -0.02  loss   +0.00 gain   +0.00  median -0.025  worst -0.02  best -0.02   today 0.57
+  t4 log      n   1    0 /   0 /   0 /   1   sum    -0.02  loss   +0.00 gain   +0.00  median -0.019  worst -0.02  best -0.02   today 0.47
+  t4 source   n   1    0 /   0 /   0 /   1   sum    -0.03  loss   +0.00 gain   +0.00  median -0.025  worst -0.03  best -0.03   today 0.58
+  t4 records  n   1    0 /   0 /   0 /   1   sum    -0.00  loss   +0.00 gain   +0.00  median -0.000  worst -0.00  best -0.00   today 0.03
+  t4 none     n   1    0 /   0 /   0 /   1   sum    +0.00  loss   +0.00 gain   +0.00  median +0.000  worst +0.00  best +0.00   today 0.03
+  t4 dense    n   1    0 /   0 /   0 /   1   sum    -0.18  loss   +0.00 gain   +0.00  median -0.179  worst -0.18  best -0.18   today 17.07
+  t4 shfox    n   1    0 /   0 /   0 /   1   sum    +0.01  loss   +0.00 gain   +0.00  median +0.007  worst +0.01  best +0.01   today 1.18
+  t4 shmix    n   1    0 /   0 /   0 /   1   sum    +0.02  loss   +0.00 gain   +0.00  median +0.019  worst +0.02  best +0.02   today 0.97
+  t4 shdense  n   1    0 /   0 /   0 /   1   sum    -0.07  loss   +0.00 gain   +0.00  median -0.067  worst -0.07  best -0.07   today 15.60
+
+-- every LOSS and UNDECIDED cell
+  j1 LOSS       records  q1  6.88 -> 7.41  +0.54  noise 0.06  4 of 4  matches 0  named  \\p{Lowercase}+\\p{Uppercase}
+  j1 LOSS       prose    q1  2.63 -> 2.82  +0.19  noise 0.02  4 of 4  matches 35  named  \\p{Lowercase}+\\p{Uppercase}
+  j1 LOSS       source   q1  3.26 -> 3.43  +0.17  noise 0.04  4 of 4  matches 236  named  \\p{Lowercase}+\\p{Uppercase}
+  j3 LOSS       records  q1  6.88 -> 7.66  +0.78  noise 0.06  4 of 4  matches 0  named  \\p{Lowercase}+\\p{Uppercase}
+  t1 LOSS       shfox    q2  1.18 -> 1.35  +0.17  noise 0.00  4 of 4  matches 1  named  (?:a(?!b)|ab)(?:cd){0,3}b
+
+-- every unit, today and form minus today
+  q1 named \\p{Lowercase}+\\p{Uppercase}
+      prose       2.63  j1 +0.19  j2 -0.80  j3 -0.72   noise 0.02
+      log         3.10  j1 +0.14  j2 -0.64  j3 -0.57   noise 0.01
+      source      3.26  j1 +0.17  j2 -0.01  j3 +0.03   noise 0.04
+      records     6.88  j1 +0.54  j2 +0.23  j3 +0.78   noise 0.06
+      none        2.01  j1 +0.00  j2 -0.99  j3 -0.80   noise 0.00
+      dense      16.48  j1 +0.46  j2 -0.09  j3 -0.12   noise 0.21
+      shfox       2.36  j1 +0.05  j2 -0.76  j3 -0.77   noise 0.00
+      shmix       3.34  j1 +0.16  j2 -0.51  j3 -0.25   noise 0.03
+      shdense    15.18  j1 +0.33  j2 -0.10  j3 -0.25   noise 0.07
+  q2 named (?:a(?!b)|ab)(?:cd){0,3}b
+      prose       0.57  t1 -0.05  t3 -0.02  t4 -0.02   noise 0.00
+      log         0.47  t1 -0.06  t3 -0.02  t4 -0.02   noise 0.00
+      source      0.58  t1 -0.06  t3 -0.02  t4 -0.03   noise 0.00
+      records     0.03  t1 -0.00  t3 -0.00  t4 -0.00   noise 0.00
+      none        0.03  t1 -0.00  t3 -0.00  t4 +0.00   noise 0.00
+      dense      17.07  t1 -1.39  t3 -0.20  t4 -0.18   noise 0.02
+      shfox       1.18  t1 +0.17  t3 +0.02  t4 +0.01   noise 0.00
+      shmix       0.97  t1 +0.06  t3 -0.00  t4 +0.02   noise 0.02
+      shdense    15.60  t1 -1.34  t3 -0.12  t4 -0.07   noise 0.07
+read.py gcc COMPLETE

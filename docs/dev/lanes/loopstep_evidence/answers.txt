@@ -1,0 +1,977 @@
+gcc J01d4a09cd a*(?<=A)b j1 j2 j3 | none:0 fox:0 shfox:0 shmix:3 dense:585 shdense:549 rnd:204 tail:0
+gcc J0400ceefc e(\\d+)y j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:20 tail:0
+gcc J05f8f941d (?<=q)@(?:a|b)*z j3 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:356 rnd:4 tail:1
+gcc J07a3295ff (?<=\\w)\\s*?a j1 j2 j3 | none:0 fox:1 shfox:72 shmix:68 dense:512 shdense:475 rnd:276 tail:4
+gcc J0ba5c4c40 ([ab]+)c(?1)a j3 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:310 rnd:18 tail:0
+gcc J0d1155a9a [0-9]+-[0-9]+ j3 | none:0 fox:0 shfox:0 shmix:4 dense:512 shdense:463 rnd:85 tail:0
+gcc J0d37d9e6c [0-9]+ABCDEFGHIJKLMNOP j3 | none:0 fox:0 shfox:0 shmix:0 dense:113 shdense:47 rnd:0 tail:0
+gcc J0d4dc2864 (a+)b((?1)|cb)d(?2)a j3 | none:0 fox:0 shfox:0 shmix:0 dense:252 shdense:191 rnd:0 tail:1
+gcc J102856b7c [0-9]+ABCDEFGHIJKLMNOPQRS j3 | none:0 fox:0 shfox:0 shmix:0 dense:97 shdense:28 rnd:0 tail:0
+gcc J1088806a8 a(?:b|c)*d j3 | none:0 fox:0 shfox:0 shmix:3 dense:443 shdense:382 rnd:94 tail:0
+gcc J10ff5ca88 (?:x(?:y)*z|w(?:y)*z) j3 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:406 rnd:125 tail:0
+gcc J11365e6ef (?<=x)q[^;]*; j3 | none:0 fox:0 shfox:0 shmix:0 dense:47 shdense:30 rnd:0 tail:3
+gcc J15e83f895 [a-z]+@x j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:11 tail:0
+gcc J17e39c821 ((a)|ab){11,19}c j3 | none:0 fox:0 shfox:0 shmix:0 dense:140 shdense:73 rnd:0 tail:0
+gcc J1abe0808f [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef j3 | none:0 fox:0 shfox:0 shmix:0 dense:60 shdense:2 rnd:0 tail:0
+gcc J1f2fa3d63 [0-9]+ABCDEF j3 | none:0 fox:0 shfox:0 shmix:0 dense:256 shdense:199 rnd:0 tail:0
+gcc J206bc61df a+&(?:aa)* j3 | none:0 fox:0 shfox:0 shmix:0 dense:381 shdense:358 rnd:123 tail:4
+gcc J20af39e58 (a+)b(((?1)))d(?2)a j3 | none:0 fox:0 shfox:0 shmix:0 dense:244 shdense:186 rnd:0 tail:2
+gcc J239ca6433 [a-z]+@(?:[a-z]+@)*[a-z]+[ ] j3 | none:0 fox:0 shfox:0 shmix:0 dense:390 shdense:328 rnd:29 tail:7
+gcc J241b614f3 (?i:t)(\\d+)y j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:23 tail:0
+gcc J26b224393 [^@ ]+@x j3 | none:0 fox:0 shfox:0 shmix:0 dense:496 shdense:465 rnd:10 tail:0
+gcc J2845bc1cb (a+)b(?-1)a j3 | none:0 fox:0 shfox:0 shmix:0 dense:303 shdense:253 rnd:8 tail:4
+gcc J290c6488e (a+?)b((?1))d(?2) j3 | none:0 fox:0 shfox:0 shmix:0 dense:264 shdense:204 rnd:0 tail:0
+gcc J2a6045885 [a-z]+@(?:[a-z]+@)*[a-z]+[ ] j3 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:21 tail:7
+gcc J2b391c2fa (?:a+|\\b)+x j3 | none:0 fox:0 shfox:0 shmix:0 dense:373 shdense:366 rnd:378 tail:0
+gcc J2b86ec051 a*(?<=a)b j3 | none:0 fox:0 shfox:0 shmix:3 dense:455 shdense:443 rnd:111 tail:0
+gcc J2cd90663b [a-z]+@...x j3 | none:0 fox:0 shfox:0 shmix:0 dense:292 shdense:220 rnd:0 tail:0
+gcc J2ec9dcdb3 (\\d+)-(?1)5 j3 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:15 tail:0
+gcc J2fc48c76e (a|ba){16,}?c j3 | none:0 fox:0 shfox:0 shmix:0 dense:93 shdense:31 rnd:0 tail:0
+gcc J2ff1c2a0b [0-9]+ABCDEFGHI j3 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:129 rnd:0 tail:0
+gcc J312c5ef63 (\\w+)=(\\w+) j3 | none:0 fox:0 shfox:0 shmix:3 dense:512 shdense:463 rnd:66 tail:0
+gcc J365c2dfbb (?:^|x)q[^;]*;(?=;) j3 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:272 rnd:6 tail:0
+gcc J36a00bf41 (?<!\\W) *- j3 | none:0 fox:0 shfox:0 shmix:27 dense:1 shdense:84 rnd:35 tail:0
+gcc J38fc82ad1 (?:a+)+b j1 j2 j3 | none:0 fox:0 shfox:0 shmix:3 dense:585 shdense:549 rnd:213 tail:0
+gcc J390d3cd64 (a|\\b)+(?1)b j1 j2 j3 | none:0 fox:1 shfox:27 shmix:10 dense:683 shdense:670 rnd:391 tail:0
+gcc J396a5a43c (a+?)b(?1) j3 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:314 rnd:26 tail:0
+gcc J3dc38db19 (a+)b((?1))c(?2)a j3 | none:0 fox:0 shfox:0 shmix:0 dense:244 shdense:186 rnd:0 tail:2
+gcc J3f89b258a \\b[a-z]+@x\\b j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:2 tail:0
+gcc J3f97a2cc9 (\\p{Lowercase}+)\\p{Uppercase} j1 j2 j3 | none:0 fox:0 shfox:0 shmix:8 dense:683 shdense:669 rnd:247 tail:0
+gcc J414fc3254 [0-9]+ABCDEFGHIJKLMNOPQR j3 | none:0 fox:0 shfox:0 shmix:0 dense:102 shdense:31 rnd:0 tail:0
+gcc J438aaf543 a+&aa j3 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:250 rnd:4 tail:0
+gcc J4a1089d17 (?:\\b|a)+?b j3 | none:0 fox:1 shfox:27 shmix:8 dense:513 shdense:502 rnd:369 tail:0
+gcc J4c46c9088 (?<=\\w)\\W*x\\b j3 | none:0 fox:1 shfox:27 shmix:1 dense:512 shdense:475 rnd:107 tail:4
+gcc J4e95ceacf a(b|c)+d j3 | none:0 fox:0 shfox:0 shmix:0 dense:410 shdense:349 rnd:29 tail:0
+gcc J4ff918731 (?:^|x)q[^;]*;(?=;) j3 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:272 rnd:6 tail:0
+gcc J52c3c0110 [0-9]+ABCDEFG j3 | none:0 fox:0 shfox:0 shmix:0 dense:227 shdense:178 rnd:0 tail:0
+gcc J55cf7d545 (\\w+)=(\\d+) j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:50 tail:0
+gcc J564d6e3a5 (\\w+)@(\\w+) j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:63 tail:0
+gcc J5825bc97d [0-9]*aa[bc] j1 j2 j3 | none:0 fox:0 shfox:0 shmix:0 dense:431 shdense:389 rnd:6 tail:0
+gcc J5b4852e75 (?:a+(?:\\b|)|ab)+c j3 | none:0 fox:0 shfox:0 shmix:3 dense:431 shdense:399 rnd:84 tail:0
+gcc J5dac4d87b a*(?<!b)c j3 | none:0 fox:1 shfox:27 shmix:35 dense:513 shdense:502 rnd:477 tail:0
+gcc J603e8e1f3 [0-9]+ABCDEFGHIJ j3 | none:0 fox:0 shfox:0 shmix:0 dense:170 shdense:110 rnd:0 tail:0
+gcc J60aae7995 ((a)|bc){9,20}d j3 | none:0 fox:0 shfox:0 shmix:0 dense:159 shdense:89 rnd:0 tail:0
+gcc J6192a19c2 [0-9]+ABCDEFGHIJKLMNOPQ j3 | none:0 fox:0 shfox:0 shmix:0 dense:107 shdense:32 rnd:0 tail:0
+gcc J622aa1a13 \\d+&~7\\d* j3 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:1 tail:0
+gcc J633aefb70 (?i)[a-z]+@X j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:29 tail:0
+gcc J66dab844d (\\d+)-x j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:7 tail:0
+gcc J694134603 (?<=[ab])\\W*?b j3 | none:0 fox:0 shfox:0 shmix:4 dense:528 shdense:472 rnd:149 tail:4
+gcc J6ad2a82aa a+xyz j3 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:250 rnd:0 tail:0
+gcc J6f8e3969c \\s+(?:\\b){0,2}b j3 | none:0 fox:1 shfox:27 shmix:4 dense:614 shdense:575 rnd:422 tail:0
+gcc J708f65037 (?i)sel(?:ab)*ect j1 j2 j3 | none:0 fox:0 shfox:0 shmix:0 dense:292 shdense:220 rnd:0 tail:0
+gcc J72fb09c10 (?<=\\w)-*a j3 | none:0 fox:1 shfox:50 shmix:44 dense:512 shdense:475 rnd:127 tail:4
+gcc J7404e4611 (?:^|,)[a-c]+\\d j1 j2 j3 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:28 rnd:4 tail:0
+gcc J742998b02 [a-z0-9._%+-]+@[a-z0-9.-]+ j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:48 tail:0
+gcc J7973bf6b6 (a+)b(?1)c j3 | none:0 fox:0 shfox:0 shmix:0 dense:303 shdense:243 rnd:2 tail:0
+gcc J7a5162927 \\B[a-z]+@x j3 | none:0 fox:0 shfox:0 shmix:0 dense:361 shdense:308 rnd:9 tail:0
+gcc J7cd17299f (?:^|b)[a-c]+\\d j1 j2 j3 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:28 rnd:11 tail:0
+gcc J7cd77abfc [0-9]+ABCDEFGHIJKLM j3 | none:0 fox:0 shfox:0 shmix:0 dense:136 shdense:71 rnd:0 tail:0
+gcc J7da2341dd (?<=\\w) *a j3 | none:0 fox:1 shfox:72 shmix:51 dense:497 shdense:447 rnd:158 tail:4
+gcc J7f23d90b6 [A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za j3 | none:0 fox:0 shfox:0 shmix:0 dense:292 shdense:220 rnd:5 tail:0
+gcc J8066dfea7 [a-y]\\d{0,150}: j3 | none:0 fox:0 shfox:0 shmix:1 dense:683 shdense:669 rnd:111 tail:0
+gcc J86435eb65 (?:a+?)+?b j3 | none:0 fox:0 shfox:0 shmix:3 dense:316 shdense:297 rnd:113 tail:0
+gcc J869d121b3 (?:^|x)[a-z]*; j3 | none:0 fox:0 shfox:0 shmix:4 dense:1 shdense:63 rnd:29 tail:0
+gcc J8703c5244 \\p{L}+@ j3 | none:0 fox:0 shfox:0 shmix:0 dense:655 shdense:617 rnd:139 tail:0
+gcc J87bf791ac [a-z\xc3\xa9]+@x j3 | none:0 fox:0 shfox:0 shmix:0 dense:473 shdense:415 rnd:12 tail:0
+gcc J882182b26 \\w+\\s[0-9](?:$|\\s) j1 j2 j3 | none:0 fox:0 shfox:0 shmix:1 dense:512 shdense:478 rnd:80 tail:0
+gcc J90a87c25d \\d{2,}(?:\\b|a)- j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:90 tail:0
+gcc J916b0e13f [0-9]+ABCDEFGHIJKLMNO j3 | none:0 fox:0 shfox:0 shmix:0 dense:120 shdense:49 rnd:0 tail:0
+gcc J95b0932dc [0-9]+ABCDE j3 | none:0 fox:0 shfox:0 shmix:0 dense:292 shdense:220 rnd:0 tail:0
+gcc J987098552 \\d*xyz(?=abcd) j3 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc J9bb93e7cd (?<x>a|\\b)(?&x)(?&x)b j3 | none:0 fox:1 shfox:27 shmix:5 dense:586 shdense:574 rnd:336 tail:0
+gcc J9c3f28c28 [ab]+(?:(?<=a)|)A j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:487 rnd:159 tail:0
+gcc J9c5bc7a64 (?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d j3 | none:0 fox:0 shfox:0 shmix:0 dense:349 shdense:293 rnd:4 tail:0
+gcc J9ca5bca76 (a+)b(?:x(?1))*a j3 | none:0 fox:0 shfox:0 shmix:0 dense:327 shdense:291 rnd:16 tail:1
+gcc J9eafe8370 [a-z]++@x j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:10 tail:0
+gcc J9f4ca7686 a++c j3 | none:0 fox:0 shfox:0 shmix:3 dense:409 shdense:387 rnd:121 tail:0
+gcc Ja0dfb3ec0 \\p{L}+[.?!] j1 j2 j3 | none:0 fox:0 shfox:0 shmix:8 dense:683 shdense:669 rnd:273 tail:0
+gcc Ja2f285bb6 (a+)b((?1))d(?:a(?2)){2}e j3 | none:0 fox:0 shfox:0 shmix:0 dense:178 shdense:112 rnd:0 tail:0
+gcc Ja71d852c9 (?:^|b)[a-c]+\\d j1 j2 j3 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:28 rnd:7 tail:0
+gcc Ja889e8fb5 [a-z]+(?<=a)@x j3 | none:0 fox:0 shfox:0 shmix:0 dense:420 shdense:383 rnd:1 tail:0
+gcc Jab35df70b (\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3 j1 j2 j3 | none:0 fox:0 shfox:0 shmix:0 dense:170 shdense:110 rnd:0 tail:0
+gcc Jadee21ce3 [0-9]+ABCDEFGHIJKLMNOPQRST j3 | none:0 fox:0 shfox:0 shmix:0 dense:93 shdense:30 rnd:0 tail:0
+gcc Jae1ad4af0 (\\w+)@(\\w+) j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:78 tail:0
+gcc Jb17e7fcdd (?:^|,)[a-c]+\\d j1 j2 j3 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:28 rnd:5 tail:0
+gcc Jb211cbc89 \\b\\d*eee\\W j3 | none:0 fox:0 shfox:0 shmix:0 dense:248 shdense:202 rnd:3 tail:4
+gcc Jb2e04534d [a-z]+@ j3 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:117 tail:0
+gcc Jb539647b0 (\\w+)=(\\w+) j3 | none:0 fox:0 shfox:0 shmix:3 dense:512 shdense:463 rnd:73 tail:0
+gcc Jb6d8a87ce [a-z]+@(?:[a-z]+@)*[a-z]+! j3 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:17 tail:0
+gcc Jb9a30dd14 [^@ ]+@x j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:14 tail:0
+gcc Jbb25b2751 \\w+@a{1,3}[^a] j3 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:6 tail:7
+gcc Jbbfa20e64 ((a)|bc){12}d j3 | none:0 fox:0 shfox:0 shmix:0 dense:131 shdense:57 rnd:0 tail:0
+gcc Jbd282c505 [\xce\xb1-\xcf\x89]+([\xce\xb1-\xcf\x89] j3 | none:0 fox:0 shfox:0 shmix:0 dense:204 shdense:160 rnd:25 tail:0
+gcc Jbebf47cc3 (?<=a)a*b j3 | none:0 fox:0 shfox:0 shmix:3 dense:497 shdense:473 rnd:16 tail:7
+gcc Jc0109fa88 (a|b|c)+d j3 | none:0 fox:0 shfox:0 shmix:3 dense:565 shdense:528 rnd:158 tail:0
+gcc Jc3dc35f6b (a|b|c)+d j3 | none:0 fox:0 shfox:0 shmix:3 dense:565 shdense:528 rnd:166 tail:0
+gcc Jc404907f3 [ab]{2,}(?:\\B|)- j3 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:414 rnd:63 tail:0
+gcc Jc5934d199 (?'word'[a-z]+)-(?'num'[0-9]+) j3 | none:0 fox:0 shfox:0 shmix:1 dense:512 shdense:463 rnd:26 tail:0
+gcc Jc7eb6ce34 (?:ab|cd)+@x j3 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:258 rnd:1 tail:0
+gcc Jca328bb49 (?i:t)(\\d+)y j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:22 tail:0
+gcc Jcc816b1a0 (?:^|x)q[^;]*;(?:$|\\s) j3 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:22 rnd:4 tail:0
+gcc Jcfa965704 (?:^|x)q[^;]*;(?:$|\\s) j3 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:6 rnd:2 tail:0
+gcc Jd2d356ee4 [0-9]+ABCDEFGH j3 | none:0 fox:0 shfox:0 shmix:0 dense:204 shdense:133 rnd:0 tail:0
+gcc Jd5fd13c25 \\w+= j3 | none:0 fox:0 shfox:0 shmix:5 dense:683 shdense:669 rnd:111 tail:0
+gcc Jd70b8c385 [a-z]+@ j3 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:126 tail:0
+gcc Jd7346f75d (?:^|x)[a-z]*; j3 | none:0 fox:0 shfox:0 shmix:8 dense:1 shdense:63 rnd:29 tail:0
+gcc Jda341636e \\b(?:\\w+&~(?:if|else|while))\\b j3 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:0 tail:0
+gcc Jdb27050a8 (?:\\p{L}+[ ,.]*){3,8}\\? j3 | none:0 fox:0 shfox:0 shmix:0 dense:174 shdense:147 rnd:39 tail:6
+gcc Jde6f5c3c7 (?:^|x)\\p{Lu}{1,34}\\p{N}*, j3 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:31 rnd:10 tail:0
+gcc Je0e5248d7 [0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde j3 | none:0 fox:0 shfox:0 shmix:0 dense:62 shdense:9 rnd:0 tail:0
+gcc Je2420ab4f \\W+?(?:(?!a)|)a j3 | none:0 fox:1 shfox:24 shmix:14 dense:683 shdense:669 rnd:170 tail:0
+gcc Je365b8566 [A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za j3 | none:0 fox:0 shfox:0 shmix:0 dense:292 shdense:220 rnd:5 tail:0
+gcc Je73170eb0 [0-9]+ABCD j3 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:0 tail:0
+gcc Je82bfc9ea (a|aa|b)+cxyz j3 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:244 rnd:0 tail:0
+gcc Je8a028b5b (?<=\\s)a*?\\n j3 | none:0 fox:0 shfox:0 shmix:1 dense:832 shdense:777 rnd:65 tail:10
+gcc Jec848e16f (?P<n>a)+d j3 | none:0 fox:0 shfox:0 shmix:3 dense:409 shdense:387 rnd:122 tail:0
+gcc Jee3b548a2 (\\w+)=(\\d+) j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:73 tail:0
+gcc Jefffb4008 (\\d+)-x j3 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:8 tail:0
+gcc Jf245e233d \\w+= j3 | none:0 fox:0 shfox:0 shmix:5 dense:683 shdense:669 rnd:128 tail:0
+gcc Jf3ab81b77 [a-z]+@(?=x\\n)x$ j3 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:21 rnd:0 tail:0
+gcc Jf3ddc6e26 [0-9]+ABCDEFGHIJKLMN j3 | none:0 fox:0 shfox:0 shmix:0 dense:128 shdense:58 rnd:0 tail:0
+gcc Jf4b6a7665 [a-z]+ [a-z]+ j3 | none:0 fox:1 shfox:213 shmix:46 dense:512 shdense:478 rnd:92 tail:0
+gcc Jf75c57ce2 ab*c j3 | none:0 fox:0 shfox:0 shmix:3 dense:455 shdense:402 rnd:88 tail:0
+gcc Jfa0a05869 [0-9]+ABCDEFGHIJKL j3 | none:0 fox:0 shfox:0 shmix:0 dense:146 shdense:68 rnd:0 tail:0
+gcc Jfae3b3e4a [0-9]+ABCDEFGHIJK j3 | none:0 fox:0 shfox:0 shmix:0 dense:157 shdense:81 rnd:0 tail:0
+gcc Jfdcebc3f6 \\w+&~(?:if|else|while) j3 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:0 tail:0
+gcc Jfdfd77d25 [0-9]+ABC j3 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:0 tail:0
+gcc T00822f9e1 a.*?(?i:select) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:256 shdense:199 rnd:0 tail:0
+gcc T013df3efb (a|bc)\\d[aA]\\d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:10 tail:0
+gcc T013e7f374 (\\w+)ing t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:409 shdense:354 rnd:1 tail:0
+gcc T024be5c4b ([a\\n]+(?m)$\\n) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:512 shdense:510 rnd:233 tail:4
+gcc T027e91682 (^a|b)c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:346 rnd:85 tail:0
+gcc T0282820a6 (?:^|x|yy)ERR\\p{L}+\\.\\.(?m:$) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:13 rnd:0 tail:0
+gcc T02ae1e9e3 (?:(?<=aa)a|)a{1,6}?b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:373 shdense:345 rnd:126 tail:0
+gcc T02d61a9e8 (?:ab){3,6}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:147 rnd:0 tail:0
+gcc T0306b317c (?<!xc)x(?!ab)a[bc](?:xcx(?!ab)a[bc])*w t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:163 shdense:114 rnd:1 tail:0
+gcc T03466a3e1 (?:(a+)+b|(a+)c) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:6 dense:455 shdense:432 rnd:139 tail:0
+gcc T036f29f13 foo.x|foobar|foo. t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:0 tail:7
+gcc T03b61ac8a e(\\d+)y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:24 tail:0
+gcc T047bd2b9f \\x{1f600}+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:405 rnd:241 tail:0
+gcc T0481ce0fc \\p{No} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:516 tail:0
+gcc T04cfd36ba (x)(a?){0,4}b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:402 rnd:92 tail:0
+gcc T057d82894 [0-9]?xyz(?=abc) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T060122541 \\p{Nl} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:398 tail:0
+gcc T06350edd4 \\p{Qaai} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:503 tail:0
+gcc T068c8bbfe a{1,3}[^a] t1 t3 t4 | none:0 fox:1 shfox:75 shmix:57 dense:683 shdense:669 rnd:158 tail:7
+gcc T06c279145 (?:^|\\s)foo t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:422 shdense:378 rnd:1 tail:0
+gcc T06c7636f9 [ab]{2,}$\\W t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:16 rnd:3 tail:0
+gcc T0746d052c (ab)c?userpass t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:178 shdense:107 rnd:0 tail:0
+gcc T074d65970 cat|car|cap|dog t1 t2 t3 t4 | none:0 fox:1 shfox:26 shmix:0 dense:512 shdense:463 rnd:6 tail:0
+gcc T07ae25bb8 \\bkey=[a-z]+[^#]*d\\b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:45 rnd:0 tail:1
+gcc T07d775395 \\p{Co} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:394 tail:0
+gcc T0811d43f5 (ab|c){2,4}? t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:472 rnd:95 tail:0
+gcc T08747061a (?:(?<=b)|(?<=x))cd t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:473 shdense:428 rnd:19 tail:1
+gcc T0881c92b3 a(?:bb)cab|ab t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:410 shdense:417 rnd:85 tail:1
+gcc T08f1d6fda ss t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:585 shdense:545 rnd:385 tail:0
+gcc T09910ded6 \\p{Default_Ignorable_Code_Point} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:565 shdense:554 rnd:699 tail:0
+gcc T09bb0d5d0 (?i)stra\xc3\x9fe t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:218 shdense:159 rnd:0 tail:0
+gcc T09d1301bb a{2,4}(?:bb|) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:410 shdense:404 rnd:98 tail:5
+gcc T0a7079685 a{1,2}(?:(?=\\w)|(?<=\\w))A t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:549 rnd:136 tail:0
+gcc T0ac0df67e a.+a t1 t3 t4 | none:0 fox:1 shfox:22 shmix:15 dense:1 shdense:84 rnd:47 tail:1
+gcc T0acbb88d4 \\p{Extended_Pictographic} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:497 shdense:490 rnd:597 tail:0
+gcc T0b4b83dce \\b\\w+oo\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:1 tail:0
+gcc T0b52d6cd4 (x)(?:a|){0,4}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:2 dense:455 shdense:402 rnd:90 tail:0
+gcc T0c010e6dc \\p{Alphabetic}+?\\p{Nd} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:15 dense:683 shdense:669 rnd:126 tail:0
+gcc T0c1aadd24 (?i)(cat)s?dog t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:292 shdense:220 rnd:0 tail:0
+gcc T0c469cb8e \\p{Zzzz} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:576 rnd:578 tail:0
+gcc T0c805e181 \\b(ab|cd)\\b.{0,2}\\b(ab|c)\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:1 tail:0
+gcc T0c993b8f6 \\w{1,2}(?=a)a t1 t3 t4 | none:0 fox:1 shfox:50 shmix:44 dense:683 shdense:669 rnd:122 tail:0
+gcc T0da5e2a81 (\\p{Xwd})x t1 t3 t4 | none:0 fox:1 shfox:27 shmix:5 dense:683 shdense:669 rnd:113 tail:0
+gcc T0e9176186 \\bab(?:cab)*d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:241 shdense:186 rnd:3 tail:0
+gcc T0ee00e7f6 (?<=xy)x(?!ab)a[bc] t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T0f1036f7f ((((?:.){1,3})))((?:(?:a)*|.)(?:ba|a))(? t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:0 tail:0
+gcc T0f2542e03 ab{2,3}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:326 rnd:2 tail:0
+gcc T0fa9b2026 b(?<=ab|cd)z t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:10 tail:0
+gcc T1008cecdd (a{1,3}){65} RED x0 rc 4: none 0; fox 0; shfox 0; shmix 0; BAD libpcre2 gives up: -47 
+gcc T10144ca91 [0-9]{65} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:31 shdense:0 rnd:0 tail:0
+gcc T10594d567 (?:(?:([^a](a)[^a])|(a[^a][^a](a))){1}){ t1 t3 t4 | none:0 fox:1 shfox:65 shmix:49 dense:409 shdense:354 rnd:60 tail:7
+gcc T10fbd3312 \\w+\\s[0-9](?:$|\\s) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:512 shdense:478 rnd:98 tail:0
+gcc T116920b38 [a-c]{2}(?<!\\W)b? t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:13 dense:683 shdense:669 rnd:393 tail:0
+gcc T119226058 (?:abc){20} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:33 shdense:0 rnd:0 tail:0
+gcc T11f194a8d z(?:a|bc){3,}? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:248 rnd:0 tail:0
+gcc T122746191 a{2,4}a t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:410 shdense:388 rnd:32 tail:2
+gcc T131e1ccff t[a-z]+\\d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:35 tail:0
+gcc T132828f72 a{500} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0
+gcc T1379d73e2 (x)?userz t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:255 rnd:0 tail:0
+gcc T1397b9ecc \\w+(?<=foo)bar t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:205 shdense:183 rnd:0 tail:5
+gcc T1400ea1bc (a|ab)(c|bcd) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:455 shdense:402 rnd:74 tail:1
+gcc T140d385bd fra(n|m)k|frost t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:0 tail:0
+gcc T142c3fa3a (?:cat|cats|dog|dogs){12}z t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:51 shdense:0 rnd:0 tail:0
+gcc T1522988ad x\\h+y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:38 tail:0
+gcc T1599c02de (a)b(c|d)? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:559 shdense:516 rnd:41 tail:2
+gcc T15aa5586d (?<=aba)ba t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:2 tail:0
+gcc T15b39b286 ([Zz]){2,4}y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:414 rnd:65 tail:0
+gcc T16e1fc66f [\xe2\x82\xac\xe2\x98\x83] t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:508 tail:0
+gcc T17891cec1 (?:ab|c){2,3}d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:381 shdense:336 rnd:8 tail:0
+gcc T17e20a2b3 (?:x\\b|)foo[^#]*; t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:84 rnd:0 tail:0
+gcc T17ee5cc0c \\p{blk=Hangul} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T17f1ccdc9 (?:abcd|abc|ab|a)z t1 t3 t4 | none:0 fox:1 shfox:24 shmix:0 dense:455 shdense:402 rnd:51 tail:0
+gcc T17fd78b28 (?i)error: .* t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:82 rnd:0 tail:1
+gcc T1825114f2 (?5)a|(a+)b|((?1))c|((?2))d|((?3))e|((?4 t1 t3 t4 | none:0 fox:0 shfox:0 shmix:10 dense:607 shdense:596 rnd:150 tail:2
+gcc T182af9ad3 \\p{Mc} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:396 tail:0
+gcc T188114a1d \\p{blk=PUA} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T1884c18b2 "code":.+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:81 rnd:0 tail:1
+gcc T18a2f4551 (?:(?<=foo)bar)+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T191bad8b9 x[^a]y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:21 tail:0
+gcc T1995fb204 (?:\xe2\x82\xac|\xe2\x98\x83) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:12 tail:0
+gcc T19a1b1608 xyz(a|ab)c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:247 rnd:0 tail:0
+gcc T19b0c8b3f \\W\\w{0,3}\\s{1,5}?\\B t1 t2 t3 t4 | none:0 fox:0 shfox:3 shmix:61 dense:683 shdense:669 rnd:685 tail:1
+gcc T19b591c5a \xce\x90 t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:518 tail:0
+gcc T19c0acb82 (?<=xy)abc+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T1a448721b /(phpmyadmin|wp-admin)/[a-z]+\\.php t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:128 shdense:58 rnd:0 tail:0
+gcc T1a4743f73 [a\\-]\\b[x\\-]|kah00|kbi01|kcj02|kdk03| t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:390 shdense:337 rnd:9 tail:0
+gcc T1a5c9f5f7 (?i:select)\\d+x t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:227 shdense:178 rnd:0 tail:0
+gcc T1a7b456f9 ab[0-9a-f]cdefgh[xy]+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:129 rnd:0 tail:0
+gcc T1aab314b5 (?:^|/)\\.\\.(?:/|$) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:128 shdense:134 rnd:9 tail:1
+gcc T1b40d030d (x)(a|ab){0,4}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:2 dense:390 shdense:325 rnd:63 tail:0
+gcc T1b684646d [ab]{1,2}(?:(?=)|)A t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:559 shdense:514 rnd:143 tail:0
+gcc T1c14c7aa4 \\w+?(?:(?=a)|)b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:9 dense:683 shdense:669 rnd:144 tail:0
+gcc T1c21fd8cf \\p{blk=Katakana} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T1c477ad56 (?=abc)ab t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:423 rnd:11 tail:0
+gcc T1c624bbef \\w+?(?:\\B)*\\W t1 t2 t3 t4 | none:0 fox:1 shfox:401 shmix:339 dense:683 shdense:669 rnd:206 tail:7
+gcc T1c9de65fb (?U)a{2,3}+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:565 rnd:158 tail:1
+gcc T1cb7a1c8a .*=\\d(?:$|\\s) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:80 rnd:1 tail:0
+gcc T1ccf5c18a \\p{Age=16.0} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T1d0185518 ((a)|b){2,4}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:414 rnd:60 tail:0
+gcc T1d7689e84 (?:a|bb)?catdog t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:256 shdense:216 rnd:0 tail:0
+gcc T1d82b2a6b (?:(?:((b)(b)a)|(c)){1}){1,}?[a-c]d t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:420 shdense:374 rnd:30 tail:0
+gcc T1dbbd0bd8 [a-z]{0,3}foo[a-z]*; t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:348 shdense:292 rnd:0 tail:0
+gcc T1e15af250 frank|fred t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:326 rnd:0 tail:0
+gcc T1e3e9082a a{2,4}+b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:410 shdense:381 rnd:23 tail:0
+gcc T1ef734d39 (?:a{2,}?|x)[ab] t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:585 shdense:535 rnd:185 tail:0
+gcc T1f1ecd29d [\xc3\xa0-\xc3\xb6]+@ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:129 tail:0
+gcc T1f4b928d2 \\p{Lu}\\p{L}+ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:101 dense:683 shdense:669 rnd:170 tail:0
+gcc T20048b1e6 (?:^|,)foo t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:228 shdense:233 rnd:1 tail:0
+gcc T205ec57c0 \xf0\x9f\x98\x80{1,2} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:405 rnd:269 tail:0
+gcc T209ad318e x(ab)c{2,5}y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:241 shdense:176 rnd:0 tail:0
+gcc T20c70d642 [a-]{1,2}(?:(?=\\w)|(?<=\\w))b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:559 shdense:514 rnd:149 tail:0
+gcc T20f1a687c ((((?:.){1,3})))((?:(?:a)*|.)(?:ba|a))(? t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:205 shdense:169 rnd:0 tail:4
+gcc T2121bc3e9 x\\v+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:548 rnd:219 tail:1
+gcc T212e60509 q(?i:t)(\\d+)y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:0 tail:0
+gcc T21b1ea7f8 (?:-?[ab]{2,4}|1b) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:4 dense:607 shdense:585 rnd:207 tail:0
+gcc T2203860d3 (?:ab|ax+|ad) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:6 dense:513 shdense:492 rnd:159 tail:3
+gcc T220e43003 \\bAB(?:_AB)*c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:241 shdense:186 rnd:6 tail:0
+gcc T23189a48a <(\\w+)> t1 t3 t4 | none:0 fox:0 shfox:0 shmix:2 dense:512 shdense:463 rnd:32 tail:0
+gcc T235ec6e9b (?(DEFINE)c(b(?2))c(b(?3))c(b(?4))c(a+)) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:273 shdense:207 rnd:0 tail:1
+gcc T235fd2818 za{1,3} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:492 rnd:104 tail:2
+gcc T243880c34 (\\w+?)ed\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:6 dense:512 shdense:463 rnd:1 tail:0
+gcc T245eb6378 (?:ab){3,6} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:205 shdense:188 rnd:0 tail:3
+gcc T24f8dfd83 a(x?)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:585 shdense:532 rnd:87 tail:0
+gcc T258035cf1 za{3,}?c? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:326 rnd:3 tail:1
+gcc T25b069da4 \\d{2}abcdefg\\d+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:129 rnd:0 tail:0
+gcc T25f8e516f (?<=e{10})eeeeeqzx t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T26437f00e (?:^|,)a.*zz t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:54 rnd:1 tail:0
+gcc T26f286abe (?<=key=)[a-z]+[^#]*d[^#]*;(?:$|^) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:14 rnd:0 tail:0
+gcc T26f3c26a8 (?<=ab)(?<=b)cd t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:1 tail:0
+gcc T27cf85343 [\\x{606}\\p{Prepended_Concatenation_Mar t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:574 rnd:729 tail:0
+gcc T27fbb15c2 ab$\\n t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:24 rnd:0 tail:0
+gcc T2812763c7 (a{1,3})b(?1)(?1)a t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:264 shdense:207 rnd:2 tail:5
+gcc T28570f96f (ab){3,7} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:205 shdense:188 rnd:1 tail:3
+gcc T2888766d2 (?<=foo)bar|(?<=foo)baz t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T2a2219960 catfish|cat|dog t1 t2 t3 t4 | none:0 fox:1 shfox:26 shmix:0 dense:384 shdense:347 rnd:4 tail:1
+gcc T2a5a994fa (?:^|[^\\w])foo(?:[^\\w]|$) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:368 shdense:342 rnd:0 tail:0
+gcc T2b23369ef e(?i:t)(\\d+) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:9 tail:0
+gcc T2b831833c [ab]{1,3}(?:(?=a)|)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:4 dense:512 shdense:489 rnd:176 tail:3
+gcc T2c3b9bd63 \\p{Lt} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:496 tail:0
+gcc T2c6891407 a{3,6}b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:265 rnd:7 tail:0
+gcc T2ca58fc46 (?:for|fo|fox) t1 t3 t4 | none:0 fox:1 shfox:26 shmix:3 dense:585 shdense:548 rnd:78 tail:1
+gcc T2d703e43f (cat|car|carpet|dog|do) t1 t2 t3 t4 | none:0 fox:1 shfox:26 shmix:2 dense:546 shdense:502 rnd:28 tail:1
+gcc T2dda33c07 [a-z]?[a-z]a(?=bc) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:6 tail:0
+gcc T2de543556 [^@]+@x t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:9 tail:0
+gcc T2e4bb1ad3 a{200,500} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:10 shdense:0 rnd:0 tail:0
+gcc T2ed485047 [a-z]{2}(?=wvz)[a-z]{2} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:323 shdense:257 rnd:2 tail:0
+gcc T2f1de4d84 ^#a|\\s#b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:456 shdense:413 rnd:22 tail:0
+gcc T2f606ad80 [a\\-]\\B[x\\-]|kah00|kbi01|kcj02|kdk03| t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:2 dense:390 shdense:337 rnd:8 tail:0
+gcc T302f7e1e2 [a-]{1,2}(?<!a)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:559 shdense:517 rnd:81 tail:0
+gcc T308c231b9 \xc3\xa9{3,40}@ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:95 shdense:72 rnd:6 tail:2
+gcc T30a0b3993 (?<=\xc3\xa9a)bc t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T313cf591c \\p{LOE} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:505 tail:0
+gcc T317e54295 \\p{Block=No_Block} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T31dc12cff (?:^|,)foo t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:228 shdense:233 rnd:0 tail:0
+gcc T328d5a122 (?<=ab)c{3} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T32b186076 (?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1 t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:207 shdense:143 rnd:2 tail:1
+gcc T32d86ee85 cat|dog t1 t2 t3 t4 | none:0 fox:1 shfox:26 shmix:0 dense:512 shdense:463 rnd:7 tail:0
+gcc T32d9fdde3 x.*y t1 t3 t4 | none:0 fox:1 shfox:9 shmix:1 dense:1 shdense:84 rnd:33 tail:0
+gcc T32e1f10d4 \\d{1,3}\\Da{2}\\B t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0
+gcc T330c3833d \\p{PCM} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:668 tail:0
+gcc T332b30ac5 [\xc3\xa0-\xc3\xb6]+@ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:372 rnd:98 tail:0
+gcc T336bc7046 \\p{BLK=Greek} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T337082bd2 (?:^|\\W).*=\\d(?:$|\\s) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:79 rnd:1 tail:0
+gcc T3449a9770 ((?:a|aq)(?:xy){0,4}q) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:312 rnd:60 tail:0
+gcc T3460a97ac AKIA|AGPA|AIDA|AROA t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:1 tail:0
+gcc T34f92073b (\\d{2}-){1,3} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:81 tail:0
+gcc T351f438d3 \\p{^Block=Basic Latin} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T359bd901f (?:\\b(?1)|x)(a+) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:456 shdense:465 rnd:170 tail:6
+gcc T360f7cf36 (?s:.*)&~(?s:.*x.*) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:84 rnd:8 tail:1
+gcc T362c80766 \\b\\d*eee\\W t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:1 tail:7
+gcc T362ebbafb (?:a|ab)c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:585 shdense:532 rnd:78 tail:0
+gcc T364ee1f88 \\p{blk=Hebrew} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T36854cc9f (?:y|xxxxx)z t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:352 rnd:89 tail:0
+gcc T36e9c6189 ((?:\\w+ )+)the t1 t2 t3 t4 | none:0 fox:1 shfox:46 shmix:3 dense:1 shdense:84 rnd:0 tail:0
+gcc T36ec3b231 (?s:.*)&~.*x.* t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:84 rnd:2 tail:1
+gcc T371f670d0 [^a]{1,2}(?:|\\b)A t1 t3 t4 | none:0 fox:0 shfox:0 shmix:22 dense:683 shdense:669 rnd:150 tail:0
+gcc T373a30b92 a{0,2}[^a]{2}\\d{0,2}\\b t1 t2 t3 t4 | none:0 fox:1 shfox:462 shmix:448 dense:683 shdense:669 rnd:494 tail:0
+gcc T38984bb5b (?:[ab]{0,2}c)+d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:468 shdense:446 rnd:47 tail:0
+gcc T38dc85dfe \\W\\d{1,2}\\D{2,4}(?=\\D) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:23 dense:241 shdense:199 rnd:65 tail:8
+gcc T3923eb0fe \\p{Age=2.0} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T396221d36 cat|dog|bird|catfish t1 t2 t3 t4 | none:0 fox:1 shfox:26 shmix:0 dense:473 shdense:424 rnd:4 tail:0
+gcc T399e375c2 (?:(?<=xa)b|(?<=b)[bc]){1,2}d t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:289 rnd:12 tail:0
+gcc T39b9eeb7a z[abc]{3,}?d? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:31 tail:0
+gcc T39c97448e (a{2,3}){2,3} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:277 shdense:256 rnd:10 tail:4
+gcc T3a56907ab ab\\d?c(?=de) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T3a9417465 (?:^|\\s)\\w+\\s[0-9](?:$|\\s) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:321 shdense:328 rnd:81 tail:0
+gcc T3aac4b7a8 \\p{Bidi_Class:AN} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:603 shdense:590 rnd:718 tail:0
+gcc T3b82e1de0 (cat|car|cart)s t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:384 shdense:322 rnd:0 tail:0
+gcc T3bc6fdff8 \\p{Pf} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:408 tail:0
+gcc T3c13d4256 (?n)[\\x00-\\x90]([\\x60-\\xf0]([\\x00-\ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:38 shdense:0 rnd:0 tail:1
+gcc T3c17731b0 (ab){1,3} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:410 shdense:429 rnd:101 tail:2
+gcc T3caff040b (a(?i)b|c)d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:535 rnd:67 tail:0
+gcc T3d1108db3 \\p{Ideographic} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:414 tail:0
+gcc T3d93b4d2c a{2,3}+b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:423 rnd:18 tail:0
+gcc T3dfecbc10 -+(?:\\b|a)- t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:314 rnd:24 tail:0
+gcc T3e6311bb2 (?<=\\w) *(?:and|or)\\b t1 t2 t3 t4 | none:0 fox:1 shfox:20 shmix:1 dense:349 shdense:301 rnd:2 tail:5
+gcc T3e6399288 (a|ab)(c|bcd)(d*) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:421 shdense:383 rnd:61 tail:5
+gcc T3ed7c0718 (a{10,20}){10,50} RED x0 rc 4: none 0; fox 0; shfox 0; shmix 0; dense 18; shdense 0; rnd 0; BAD libpcre2 gives up: -47 
+gcc T3f1e17bc0 (a)(?:ab){2,}?ac t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:128 rnd:0 tail:0
+gcc T3f51150f6 ((ab)+c)+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:261 shdense:255 rnd:8 tail:4
+gcc T3fdd2628d (?:a\\.)+\\b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:422 shdense:378 rnd:15 tail:0
+gcc T402f04151 (a{1,3}?c) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:512 shdense:496 rnd:110 tail:0
+gcc T405e8422b [a-c]{2,4}x[0-9]{2,4}y[A-C]{2,4}z[j-l]{2 t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:130 shdense:58 rnd:0 tail:0
+gcc T40fa035f0 a.+a t1 t3 t4 | none:0 fox:1 shfox:22 shmix:15 dense:1 shdense:84 rnd:38 tail:1
+gcc T410eafaa8 x\\h+ t1 t3 t4 | none:0 fox:1 shfox:26 shmix:0 dense:585 shdense:548 rnd:212 tail:2
+gcc T411c3de40 \xce\xb1{1,2} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:548 rnd:124 tail:1
+gcc T4164003fa [\xe2\x82\xa0-\xe2\x82\xac]+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:286 tail:0
+gcc T416f08323 (?:ab)+(?!a) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:342 shdense:349 rnd:83 tail:0
+gcc T41a8886dc [^a]{1,3}?(?:(?<!\\w)|)\\w t1 t2 t3 t4 | none:0 fox:1 shfox:851 shmix:746 dense:683 shdense:669 rnd:726 tail:0
+gcc T41b77504b (z)a+(?:\\B|\\b)a t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:308 rnd:21 tail:4
+gcc T41c337a74 (?:(?:((b)(b)a)|(c)){1}){1,9}?[a-c]d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:420 shdense:374 rnd:21 tail:0
+gcc T41d56617e (\\w+?)ed\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:6 dense:512 shdense:463 rnd:2 tail:0
+gcc T41dced8a0 xy(?:ab|abc)zw t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:273 shdense:207 rnd:0 tail:0
+gcc T41ed0cc4e (?<=key=)[a-z]+[^#]*d[^#]*;(?:$|^) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:14 rnd:0 tail:0
+gcc T4215488d3 (?:^|\\s)\\w+\\s[0-9](?:$|\\s) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:341 shdense:335 rnd:92 tail:0
+gcc T429c54ab1 [^abc]{2,4} t1 t2 t3 t4 | fox:1 shfox:493 shmix:492 dense:512 shdense:512 rnd:512 tail:8
+gcc T42b2008f5 \\b(?:cat|dog)\\B t1 t2 t3 t4 | none:0 fox:1 shfox:26 shmix:0 dense:372 shdense:326 rnd:3 tail:0
+gcc T431acd8b7 (?<=item )done t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T4323f3f29 x\\p{L}y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:443 shdense:392 rnd:15 tail:0
+gcc T43422823f (?n)[\\x00-\\x90]([\\x60-\\xf0]([\\x00-\ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:39 shdense:0 rnd:0 tail:1
+gcc T43810ef63 [\\p{Block=Cyrillic}\\p{Block=Hebrew}] RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T438e88923 (?<=foo)(?i)bar t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T43affd00f true=true|false=false t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:127 rnd:0 tail:0
+gcc T43f646dd3 (?i:cat)[a-z]*7 t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:3 tail:0
+gcc T4533d50b4 xy/users\\d+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:204 shdense:133 rnd:0 tail:0
+gcc T453b416a4 \xc3\xa9{3,40}@ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:273 shdense:208 rnd:0 tail:0
+gcc T453bb3fb3 [a-z]+ing t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:409 shdense:354 rnd:1 tail:0
+gcc T45865c713 (x)(?:ab?){0,4}b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:391 shdense:337 rnd:97 tail:4
+gcc T461281d43 (?<=key=)[a-z]+[^#]*d\\b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T46793ae14 bba|bb|bba|bb t1 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:585 shdense:548 rnd:93 tail:1
+gcc T468e2b021 (?:(?<=xa)b|(?<=b)[bc]){2}d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T46a93dd68 za+?c? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:548 rnd:67 tail:1
+gcc T46e803eb7 a.*z t1 t3 t4 | none:0 fox:1 shfox:24 shmix:0 dense:1 shdense:84 rnd:44 tail:0
+gcc T46f013bd6 ^#a|\\s#b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:456 shdense:413 rnd:9 tail:0
+gcc T47782386c (?<!x)hello(?:xhello)*world t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:102 shdense:40 rnd:0 tail:0
+gcc T47e164a5a (?<=xy)xy/users\\d+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T481efbe37 ab&a.|cd t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:364 shdense:318 rnd:8 tail:6
+gcc T4841c9edf (?:b(?:|())k){2}(a)? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:326 rnd:5 tail:1
+gcc T495906fa0 (a+)\\B(?1) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:317 shdense:342 rnd:151 tail:7
+gcc T49702def6 (?:ab|c): t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:532 rnd:47 tail:0
+gcc T49d1874c6 \\B(?:ab|cd)\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:431 shdense:390 rnd:10 tail:3
+gcc T49fe9a543 a{8,}?b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:164 shdense:116 rnd:0 tail:0
+gcc T4a48b1ee9 e[tT](\\d+)y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:1 tail:0
+gcc T4b4a83100 (za{1,3}?c?) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:548 rnd:87 tail:1
+gcc T4b6e576a4 a{2,4}(?:bb|c) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:325 rnd:27 tail:0
+gcc T4b8244b46 ((a)|b){1,3}?c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:512 shdense:487 rnd:145 tail:0
+gcc T4c64590d3 (a|bc|de)\\d[aA]\\d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:10 tail:0
+gcc T4d78941ec (ab|c){2,4} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:468 shdense:443 rnd:79 tail:4
+gcc T4dce28042 (?:a|ab)c|(?:a|ab)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:6 dense:615 shdense:576 rnd:145 tail:1
+gcc T4eb0131f1 (?<=foo)bar(?=baz) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T4f599becf (?:(?:aba|(b){1}+|c){1}){8,13}?c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:204 shdense:133 rnd:0 tail:0
+gcc T4fadac1b5 \\p{Age=12.0} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T50c8e2e6e \\p{ID_Compat_Math_Start} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:395 tail:0
+gcc T5132ed623 \\w{1,3}(?<=a)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:529 shdense:495 rnd:22 tail:0
+gcc T51566db9f ..(?=wvz).. t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:323 shdense:257 rnd:0 tail:0
+gcc T51af0efb6 abcd\\b|ab(?=cd)d* t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:2 tail:0
+gcc T528615c0f \\p{blk=Punctuation} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T52a1a6f79 foo\\d+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:1 tail:0
+gcc T52e959f26 (a|bc)[a-z]{8}.q t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:170 shdense:110 rnd:0 tail:0
+gcc T52eb2463e \\p{Age=11.0} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T53ba36c4a \\p{Age=8.0} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T53bfcb875 \\p{Grapheme_Link} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:503 tail:0
+gcc T53ccf6ec9 (a{2,4})+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:279 shdense:309 rnd:146 tail:7
+gcc T544caa67c -+?(?=a)?b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:373 shdense:345 rnd:111 tail:0
+gcc T548ee1dab \\p{Lo} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:447 rnd:440 tail:0
+gcc T54bbb7205 -+(?:\\b)??b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:549 rnd:133 tail:0
+gcc T54f3e5016 (?<=ab)ab[a-z]*q t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:80 shdense:76 rnd:1 tail:1
+gcc T5511cf5ef ((ab){1,3}|(cd){1,2}){1,3} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:411 shdense:418 rnd:89 tail:6
+gcc T5556a27c8 (?:abc(?=ab)){2} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T5624e663f \\p{Age=2.1} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T56c283e48 [a-c]{1,2}\\B\\w t1 t2 t3 t4 | none:0 fox:1 shfox:125 shmix:84 dense:683 shdense:669 rnd:124 tail:0
+gcc T573bc4517 [a-c]{1,3}(?!\\w)- t1 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:565 shdense:528 rnd:141 tail:0
+gcc T574d2a104 x(ab)c{2,5}y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:241 shdense:176 rnd:0 tail:0
+gcc T5754cb161 (?:ab|ba|aa|bb){24}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:40 shdense:0 rnd:0 tail:0
+gcc T575c2ef1b (ab|ac){2,4} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:310 rnd:8 tail:4
+gcc T57a18f0b1 (a|bc|de)[a-z]{8}.q t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:170 shdense:110 rnd:0 tail:0
+gcc T57e9dcef6 (?:ab)+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:342 shdense:358 rnd:79 tail:3
+gcc T57f579360 (b?c)(?:bx|by|(?1)*|b[xy])y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:422 rnd:49 tail:0
+gcc T58f4732f6 \\p{Age=10.0} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T59e16d12d (z)(?:b(?:a|c)+a)+c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:239 rnd:0 tail:1
+gcc T59e77397d (?:|(?<=aa))a{1,3}a{1,4}+\\b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:373 shdense:387 rnd:143 tail:5
+gcc T5a294f805 (b)(a){200,}?b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0
+gcc T5b9b73987 \\p{Grapheme_Extend} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:565 shdense:554 rnd:697 tail:0
+gcc T5ba0bc71d (?:(a+)b|x)(?1)a t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:357 shdense:311 rnd:17 tail:4
+gcc T5c2541fb0 \\p{MCM} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:693 tail:0
+gcc T5c4a8aad5 (?:|(?<=aaa))a{4,9}\\b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:277 rnd:16 tail:4
+gcc T5c51cf0ae (z)(?:b(?:[ac]|[ab]b)){1,3}d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:327 shdense:265 rnd:1 tail:0
+gcc T5c666733d mi+d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:315 rnd:18 tail:0
+gcc T5ccf65446 (x)(?:((a)|b){0,2}c){0,3}d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:410 shdense:347 rnd:56 tail:0
+gcc T5d5ed161b \\p{Age=5.1} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T5d7cde7a2 (?:\\d\\d\\d?\\d\\D{2,4}|\\s{2,4})\\B t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:28 dense:683 shdense:669 rnd:512 tail:0
+gcc T5df85dce6 (abc){2,4} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:205 shdense:181 rnd:0 tail:2
+gcc T5ea19e914 \\p{Block=CJK_Unified_Ideographs} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T5ee24c454 .*&b.* t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:84 rnd:26 tail:0
+gcc T5f1c0a117 (a|bc)\\d{3}-\\d{4} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:204 shdense:133 rnd:0 tail:0
+gcc T5fd96e88f [a-c]{2,4}[0-9]{2,4}[A-C]{2,4}[j-l]{2,4} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:210 shdense:150 rnd:0 tail:2
+gcc T6011e694b \\p{Cn} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:506 tail:0
+gcc T606c8dd5e item(*pla: done) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T60a5f4012 (a){2,4} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:510 rnd:146 tail:2
+gcc T611e009d0 (?:((b)(b)a)|(c)){1,3}?[a-c]d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:420 shdense:374 rnd:22 tail:0
+gcc T6143dd542 (?:(?<=q)|(?<=v))[QXZ]on[dD] t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:251 rnd:0 tail:1
+gcc T61583458c (?:x(?=ab)|y)a[bc]|kah00|kbi01|kcj02|kdk t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:390 shdense:334 rnd:0 tail:0
+gcc T61b4ba582 ab{2,3}|cd{1,2} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:480 rnd:66 tail:2
+gcc T61bd93de7 (?:(?:((b)(b)a)|(ab)){1}){1,3}?ac t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:264 shdense:218 rnd:2 tail:0
+gcc T61be393f6 \\b(?:ab|cd)\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:6 tail:0
+gcc T6218914dc ab?c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:585 shdense:532 rnd:96 tail:0
+gcc T62269e9a5 .{1,3}cd t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:22 tail:0
+gcc T624b3d299 (?+1)a(a+)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:241 shdense:208 rnd:11 tail:0
+gcc T63007e70c (\\w+)ing t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:2 dense:409 shdense:354 rnd:1 tail:0
+gcc T63445cb26 [\\x{F900}\\p{Unified_Ideograph}] t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:397 tail:0
+gcc T634feeab8 (z)a+(?=a)a t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:308 rnd:30 tail:4
+gcc T63c5e66cd (?i)error: .+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:81 rnd:0 tail:1
+gcc T63e516e10 \\p{Age=15.0} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T64526951e (abc)+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:242 shdense:263 rnd:24 tail:3
+gcc T647306a56 \\p{Block=Hiragana} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T648e571e3 \\s{2,}(?:\\B)* t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:12 dense:640 shdense:612 rnd:84 tail:1
+gcc T64ce5ad18 (?:a{0,2}b)+c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:443 shdense:416 rnd:75 tail:0
+gcc T64cf426b2 0x[0-9a-fA-F]+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:512 shdense:463 rnd:7 tail:0
+gcc T659f89866 id=(\\d+) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:0 tail:0
+gcc T65a4d30b5 (?:\xc3\xa9.|\xc3\xbc.){2,5}((?i:cat)) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:160 shdense:107 rnd:0 tail:0
+gcc T66175a188 ab.*xyzw t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:78 rnd:0 tail:0
+gcc T663736e3c \\bk\\w t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:4 dense:683 shdense:669 rnd:38 tail:0
+gcc T6647ca326 (ab|abc)d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:407 rnd:12 tail:0
+gcc T67a7edd5e a{8,}?b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:170 shdense:118 rnd:0 tail:0
+gcc T67d9b0801 e[tT](\\d+)y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:0 tail:0
+gcc T68098c566 xy[a-z]users\\d+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:204 shdense:133 rnd:0 tail:0
+gcc T68184e289 aa|bb|cc t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:683 shdense:669 rnd:186 tail:0
+gcc T686df0ab7 (?:^|,)a.*zz t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:18 rnd:4 tail:0
+gcc T68b7a163c (?:b{0,2}[^b]{1,2}){2}(?=\\s) t1 t2 t3 t4 | none:0 fox:1 shfox:382 shmix:215 dense:394 shdense:348 rnd:129 tail:3
+gcc T68e10f17e -{1,2}(?:(?!a)|)a t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:549 rnd:125 tail:0
+gcc T69164b552 (?<=xyz)a+xyz t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T6951dfd6c a{50,60} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:38 shdense:0 rnd:0 tail:5
+gcc T697285369 [\xce\xb1]{1,2} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:381 tail:0
+gcc T69b10784d (?:(x{2,3})|(y))z t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:488 rnd:86 tail:0
+gcc T69b83f24c [\\x{180E}\\p{Variation_Selector}] t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:482 shdense:476 rnd:581 tail:0
+gcc T69cbc1730 (?:^|\\b)"[^\xc3\xa9]*= t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:22 rnd:5 tail:0
+gcc T6b193865a ab(?<=b)[bc]d\\w*e t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:303 shdense:240 rnd:0 tail:0
+gcc T6b45450da (?:^|\\b)"[^\xc3\xa9]*= t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:24 rnd:10 tail:0
+gcc T6bcb697f0 (?:abc)+d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:215 shdense:177 rnd:3 tail:0
+gcc T6ccd62e9c \\p{Thaana} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:661 tail:0
+gcc T6ce004cc9 \\b\\w+oo\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:3 tail:0
+gcc T6cffcad86 [a-z]+ [a-z]+ t1 t2 t3 t4 | none:0 fox:1 shfox:213 shmix:50 dense:512 shdense:478 rnd:92 tail:0
+gcc T6d2b006cb (?<=ab)c(?<=bc)d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T6d3483c58 (?:a(?!q)|aq)x{0,3}q t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:388 shdense:335 rnd:18 tail:0
+gcc T6d630190d [0-9]{66} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:30 shdense:0 rnd:0 tail:0
+gcc T6d9026a1e (?<=\xe6\x97\xa5\xe6\x9c\xac)\xe8\xaa\x9 t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T6ea5c30f5 [ab]+(?<=ba)c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:364 shdense:322 rnd:13 tail:0
+gcc T6eb9e26b3 [^a]{2,}(?:(?!a)|)a t1 t2 t3 t4 | none:0 fox:1 shfox:72 shmix:55 dense:512 shdense:463 rnd:127 tail:0
+gcc T6ef40e711 (?:.\\n{1,2}){1,2} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:24 dense:683 shdense:669 rnd:152 tail:0
+gcc T6f336814b x[\\x{10000}-\\x{10ffff}]y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:292 shdense:225 rnd:13 tail:0
+gcc T6f7ceda8a [^a]{1,3}?(?:\\b|\\B)\\W t1 t2 t3 t4 | none:0 fox:1 shfox:401 shmix:442 dense:683 shdense:669 rnd:984 tail:8
+gcc T6f9cb5e21 x[a\\x{e9}\\x{4e2d}]y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:272 rnd:5 tail:0
+gcc T6fdde9c1e [a-z]{4}\\d+ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:341 shdense:283 rnd:89 tail:0
+gcc T7000e51a1 (?i:select)\\d+x t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:227 shdense:178 rnd:0 tail:0
+gcc T7022a3dea (?<=ab)\\d{4,8}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T70fcb3640 (a|b)*a(?:a|b){11} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:157 shdense:81 rnd:0 tail:0
+gcc T711b9f754 x(.)y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:21 tail:0
+gcc T712f80f70 (?<=foo)bar(?<=obar) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T7146366e3 cat|dog t1 t2 t3 t4 | none:0 fox:1 shfox:26 shmix:0 dense:512 shdense:463 rnd:7 tail:0
+gcc T71629a3a2 [ab]p|[bc]x|[ab]xy t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:640 shdense:603 rnd:131 tail:0
+gcc T717ef4b41 ab|cd t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:683 shdense:669 rnd:106 tail:0
+gcc T71e1d874c (?m)(?:^|x)(?:ab|cd) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:283 rnd:22 tail:0
+gcc T71f1f8d9d \\p{sc=Greek} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:491 tail:0
+gcc T71f987ffa (foo)?bar t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:333 rnd:2 tail:0
+gcc T7200aa1a7 (z)a+(?:(?=a)|b)a t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:308 rnd:19 tail:6
+gcc T729e7bec4 (a|bd)[a-z]{8}.q t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:170 shdense:110 rnd:0 tail:0
+gcc T72cda03cb (cat|DOG)s? t1 t2 t3 t4 | none:0 fox:1 shfox:26 shmix:0 dense:512 shdense:463 rnd:6 tail:0
+gcc T72cf36a1d (?<=ab)ab t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T734840f9a ([a-z]+)x t1 t2 t3 t4 | none:0 fox:1 shfox:27 shmix:3 dense:683 shdense:669 rnd:106 tail:0
+gcc T736b2dda3 a{2,}+b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:291 rnd:21 tail:0
+gcc T738cdfaeb x++\\b[\\x{e9}a] t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:491 rnd:70 tail:0
+gcc T7395a691b foo(bar)+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:179 shdense:129 rnd:0 tail:3
+gcc T739f1db9b foo(?:username|password|passphrase)bar t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:130 shdense:57 rnd:0 tail:0
+gcc T74a80f112 \\B(ab|cd){2,3}\\B t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:292 shdense:220 rnd:2 tail:0
+gcc T75acc09b2 \\bitem(?:xitem)* done t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:117 shdense:54 rnd:0 tail:0
+gcc T75f99046a [a\\n](?m:^)x|kah00|kbi01|kcj02|kdk03|ke t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:364 shdense:318 rnd:4 tail:0
+gcc T763957ded (?<!b)XYZ(?:bXYZ)*c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:131 rnd:0 tail:0
+gcc T7693047f2 (?:abcd|abc|ab|a){17}z t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:61 shdense:3 rnd:0 tail:0
+gcc T76a5c076d q(?i:t)(\\d+)y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:0 tail:0
+gcc T76c883f95 \\p{Age=6.0} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T76dda1c4d (?:^|\\s)#\\w+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:25 tail:0
+gcc T76ea2392e foo\\d+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:2 tail:0
+gcc T773c6d8d0 (cat|dog)s t1 t3 t4 | none:0 fox:1 shfox:26 shmix:0 dense:409 shdense:354 rnd:1 tail:0
+gcc T77ad43eca (?<=qz)x?a: t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T78d393fa4 (?:[0-9a-f]{1,4}:){4,7}[0-9a-f]{1,4}|(?: t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:496 shdense:465 rnd:22 tail:0
+gcc T7942cfb8a (?:((aba)|(b)|(c)){1}){1,3}?(?:b|c)d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:414 rnd:64 tail:0
+gcc T79aeccbfc \\p{Lu}\\p{L}+ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:97 dense:683 shdense:669 rnd:190 tail:0
+gcc T79c43ceb5 \\p{UIdeo} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:396 tail:0
+gcc T7a483022d (?:(((cbc)|(bbb)|(x)){1})){1,3}?c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:410 shdense:373 rnd:84 tail:0
+gcc T7a4900a53 (?<!xb)x(?!ab)ac(?:xbx(?!ab)ac)*w t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:163 shdense:114 rnd:0 tail:0
+gcc T7b3107b3d [ab][ab][ab]?\\sa{1,5}[^a]{2,4}? t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:292 shdense:220 rnd:0 tail:7
+gcc T7b73bd7e6 xy[ac]b(?:(?<=ab)b|c) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:0 tail:0
+gcc T7bd6ff42e [\\p{Age=6.0}\\p{Age=6.1}] RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc T7c13865b2 (a{2,3}){2,3}? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:300 rnd:19 tail:2
+gcc T7c33e72b8 (ab|a)(b|bcd) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:585 shdense:548 rnd:110 tail:1
+gcc T7c61e7132 (?:^|\\s)foo t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:422 shdense:378 rnd:3 tail:0
+gcc T7c9b79adb (?<=foo)(bar|baz) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T7c9db3ea4 ^#x|\\n(?m:^)#\\w+$ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:23 rnd:3 tail:0
+gcc T7d54b4458 (ab){2,3} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:291 rnd:11 tail:1
+gcc T7e074b53a [\xf0\x9f\x8c\x80-\xf0\x9f\x98\x80]+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:405 rnd:238 tail:0
+gcc T7ef8f1b16 (?:(?<=x)ab|cb)d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:15 tail:0
+gcc T7f0c8dc54 \xc3\xa9?(?<=\xc3\xa9\xc3\xa9\xc3\xa9)\x t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:6 tail:0
+gcc T7f2aad7ad (?:xxxxx|y){3,4}z t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:241 shdense:180 rnd:4 tail:0
+gcc T7fe321ac0 x[\\x{800}-\\x{ffff}]y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:272 rnd:13 tail:0
+gcc T7fe82090a \\w+?(?:\\B|)b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:9 dense:683 shdense:669 rnd:134 tail:0
+gcc T80cc3a4b5 (?:[\xc3\xa9\xc3\xa0]1|[\xc3\xb1\xc3\xb6 t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:476 rnd:126 tail:0
+gcc T8121ea11e needle|haystack t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:256 shdense:194 rnd:0 tail:0
+gcc T812d37148 \\S+@\\S+ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:70 tail:0
+gcc T820c348b4 abc(?=def) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T827016f50 (?i)\xce\xb2 t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:757 tail:0
+gcc T82f1ac896 [\xc3\xa9][^\xc3\xa9][\xc3\xa9] t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:311 rnd:20 tail:0
+gcc T82f6f456f (z)(?:b(?:[ac]|[ab]b))+d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:327 shdense:265 rnd:0 tail:0
+gcc T83399e3a3 xy/users\\d+z t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:129 rnd:0 tail:0
+gcc T84bfbf43f (?<=foo)bar t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T852f62804 (z)(?:b(?:[ac]|[ab]b|xxxxxxxxxxxxxxxxxxx t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:327 shdense:265 rnd:2 tail:0
+gcc T861c22af6 (?<g>(?!a)\\w)*(?&g)a t1 t2 t3 t4 | none:0 fox:1 shfox:50 shmix:60 dense:683 shdense:669 rnd:254 tail:0
+gcc T87873ba0c (a{1,3}){3,5}? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:305 rnd:46 tail:6
+gcc T878b75eaf a*((a)|b){0,3}c(?:ab|b){0,3}d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:468 shdense:443 rnd:76 tail:0
+gcc T87deece12 ab(?:c|){2}de t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:277 rnd:0 tail:0
+gcc T8875f1c1a (?:(?:(ab)|(c)){1}){1,5}?[a-c]d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:443 shdense:383 rnd:39 tail:0
+gcc T88e4cec6a \\p{bc=NSM} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:574 rnd:738 tail:0
+gcc T8903586ad \\d{2,3} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:59 dense:683 shdense:669 rnd:526 tail:0
+gcc T8920cec32 \xc3\x9f t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:501 tail:0
+gcc T89842366b (a+)(b+) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:431 shdense:407 rnd:126 tail:4
+gcc T898a71409 [\\p{bc=R}\\p{bc=AL}] t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:896 tail:0
+gcc T89b844acd (*UCP)\\w\\d\\w\\D t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:31 dense:409 shdense:354 rnd:58 tail:7
+gcc T89f36f61c (?i)(?<=\xc3\xa9{1,2})(?:\xce\xb2a|\xce\ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T8a35b36cc ((?:a(?!q)|aq)(?:xy){0,2}q) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:288 rnd:7 tail:0
+gcc T8a8e00e9b (?:((aaa)|(b)){1}){2,7}?[a-c]d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:349 shdense:288 rnd:2 tail:0
+gcc T8b048bac2 \\s{0,3}\\s{2}\\S\\S\\S?\\B[ab]{3}(?=a) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:157 shdense:106 rnd:1 tail:0
+gcc T8b35c377a (?<=\xe6\x97\xa5\xe6\x9c\xac)\xe8\xaa\x9 t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T8c5b553e9 (?<=q)[a\xc3\xa9]bc t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:299 rnd:1 tail:0
+gcc T8ce37b739 (?<=foo)bar|baz t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:13 tail:0
+gcc T8cecf5f01 ((a{2,3})){2,3}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:241 shdense:196 rnd:0 tail:0
+gcc T8d3d5b67f (?:x(?1)a|(a+)b) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:410 shdense:382 rnd:87 tail:2
+gcc T8da191385 \\p{Bidi_C} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:546 shdense:536 rnd:619 tail:0
+gcc T8df4bfa4b .{1,3}: t1 t3 t4 | none:0 fox:0 shfox:0 shmix:11 dense:683 shdense:665 rnd:151 tail:1
+gcc T8e31e8728 a?(?<=aaa)aa{1,6}b? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:204 shdense:184 rnd:8 tail:2
+gcc T8e343aaaf t[a-z]+\\d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:31 tail:0
+gcc T8ea18620d foo|bar t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:14 tail:0
+gcc T8f8cca1fe a.*b t1 t3 t4 | none:0 fox:1 shfox:2 shmix:4 dense:1 shdense:84 rnd:35 tail:0
+gcc T8f8dd8592 ab(?:|x)cd t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:326 rnd:0 tail:0
+gcc T8f9eb4494 (a)(?:a[bcd]){2,}?ae t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:256 shdense:199 rnd:0 tail:0
+gcc T8fb2ab3db (ab)+ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:512 shdense:511 rnd:195 tail:4
+gcc T8fca9285e ((?:\\w+ )+)the t1 t2 t3 t4 | none:0 fox:1 shfox:46 shmix:4 dense:1 shdense:84 rnd:0 tail:0
+gcc T8fcb1d0a9 ((a)|ab){9,17}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:159 shdense:89 rnd:0 tail:0
+gcc T8ffc24b28 (?<=ab)ab t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:13 tail:0
+gcc T90acce61a et(\\d+)y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:1 tail:0
+gcc T916cd2df2 \\p{L}+[.?!] t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:7 dense:683 shdense:669 rnd:258 tail:0
+gcc T91a15d1b0 (?<=foo)bar t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T91d1b74ef \\s{0,2}\\Sb{1,5} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:9 dense:683 shdense:669 rnd:119 tail:0
+gcc T9233d6dfe (?<=aa)aab t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:1 tail:0
+gcc T924a016f2 id=\\d{3}[a-z]+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:256 shdense:199 rnd:0 tail:0
+gcc T9251c95fb (?<=[\xc3\xb1\xc3\xb6])[\xc3\xa9\xc3\xa0 t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T9262d3003 \\p{Lu}\\p{Ll}\\p{Lu} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:2 dense:512 shdense:463 rnd:61 tail:0
+gcc T92735ce7f abc{2,4} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:294 rnd:5 tail:2
+gcc T9289c076b (?:((?:(bab)|(aa)|(cbc)){1})){1,3}?(?:b| t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:274 rnd:3 tail:0
+gcc T92c679392 aa|bb|cc t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:683 shdense:669 rnd:182 tail:0
+gcc T92e540c0e b(?<!ab)c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:124 tail:0
+gcc T92e577eba \\b(?:ab|cd)\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:8 tail:0
+gcc T92f64aac3 b*xx(?=q) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:368 rnd:12 tail:0
+gcc T9363a740f \\s+(?:\\B|)a t1 t2 t3 t4 | none:0 fox:1 shfox:24 shmix:9 dense:630 shdense:590 rnd:236 tail:0
+gcc T937dc922f \\w{1,2}(?:\\B)*A t1 t3 t4 | none:0 fox:0 shfox:0 shmix:16 dense:683 shdense:669 rnd:140 tail:0
+gcc T93cf962af (?m)[^a]a{1,2}$ t1 t3 t4 | none:0 fox:0 shfox:3 shmix:3 dense:1 shdense:56 rnd:18 tail:0
+gcc T93ea41f79 x(?:a|b|cd|e|f)y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:488 shdense:435 rnd:9 tail:0
+gcc T940e02bb6 \\p{Mn} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:493 tail:0
+gcc T94c28193c \\p{Emoji}\\x{FE0F}?\\x{20E3} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:281 rnd:64 tail:0
+gcc T951e80fd3 (?<=[\xc3\xa9\xc3\xa0])[\xc3\xa9\xc3\xa0 t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:66 tail:0
+gcc T967faa865 x(?:1[\xc3\xa9\xc3\xa0]|q2|r3)y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:361 shdense:298 rnd:1 tail:0
+gcc T968497b31 (dog|cat|bird|fish) t1 t2 t3 t4 | none:0 fox:1 shfox:26 shmix:0 dense:455 shdense:397 rnd:2 tail:0
+gcc T96af1781b (?n)[\\x00-\\x90]([\\x60-\\xf0]([\\x00-\ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:34 shdense:0 rnd:0 tail:1
+gcc T96d831f64 \\p{Cf} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:576 rnd:577 tail:0
+gcc T96f7f3c2a (a{3,5}){3,6} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:149 shdense:119 rnd:0 tail:7
+gcc T974f510c9 a{20}(?=bbbbbbbbbbbbbbbbbbbb) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T97c7128d9 ab(?:cd){0,2}ef t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:239 rnd:0 tail:0
+gcc T982a84003 abc* t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:410 shdense:382 rnd:67 tail:4
+gcc T985e3fb7f \\b(?:ab|cd)\\B t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:422 shdense:378 rnd:5 tail:0
+gcc T98780cd95 (?:a|ab)(?:c|bc) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:512 shdense:478 rnd:93 tail:0
+gcc T989a6fb34 (?:^|\\s)foo(?:\\s|$) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:368 shdense:340 rnd:2 tail:1
+gcc T989ca868e a{ 2,} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:565 rnd:143 tail:1
+gcc T98a937980 (?<=[gG])[jkq]t t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:407 rnd:15 tail:1
+gcc T98e4aed05 \\bXYZ(?:bXYZ)*c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:131 rnd:0 tail:0
+gcc T98fbb6c6d aaa|ab|aab t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:559 shdense:517 rnd:138 tail:0
+gcc T99945f6e9 (?<=ab|cd)ef t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc T99a20fefc ^GET |POST t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:205 shdense:188 rnd:1 tail:0
+gcc T9a5aca14e \\p{M} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:559 shdense:551 rnd:612 tail:0
+gcc T9ab5c9226 q(a|bc|de)[a-z]{8} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:129 rnd:1 tail:0
+gcc T9ab971f53 (?:alpha|alps|alp)x t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:277 rnd:0 tail:0
+gcc T9b4edba3e (ab){3,7} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:205 shdense:188 rnd:0 tail:3
+gcc T9bca5fabd (?:z|)(?:ab){3,}?c? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:256 shdense:207 rnd:0 tail:2
+gcc T9d07522b8 (?<=ab)dq|x*dq t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:387 rnd:90 tail:0
+gcc T9d2c3c7de (?<g>(?=a)a|b)+(?&g) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:4 dense:585 shdense:563 rnd:249 tail:4
+gcc T9d5c43ee6 aab|bbb|bab t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:75 tail:0
+gcc T9d7f41d4a frank|zred|brad t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:384 shdense:322 rnd:2 tail:0
+gcc T9da2c291b (?:xx|y)abc t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:326 rnd:2 tail:0
+gcc T9e2f91c34 x((?i)[k\\x{e9}])y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:363 rnd:9 tail:0
+gcc T9e8a2706a (?:\\d{1,3}\\.){3}\\d{1,3} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:248 shdense:193 rnd:1 tail:2
+gcc T9eb61f4ae (?i:abc)+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:39 tail:0
+gcc T9ecd682c5 -+(?:(?=a)|)A t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:387 rnd:118 tail:0
+gcc T9eef05335 y*(?:ab(?<=xab)c) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:4 tail:0
+gcc T9f0dfe9ae ((a)|ab){4000}c RED x0 rc 5: BAD libpcre2 refuses the pattern: 120 
+gcc Ta0c3a5935 [a-z]{2,4}(?:\\z|[a-z]) t1 t2 t3 t4 | none:0 fox:1 shfox:398 shmix:156 dense:1 shdense:56 rnd:288 tail:0
+gcc Ta1cc40de0 \\p{Age=3.1} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc Ta22c67fe8 (?<=\xc3\xa9a)\xc3\xa9 t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Ta30a5a471 ((a)|b){0,3}c(?:(p)q|(r)){0,3}d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:468 shdense:443 rnd:48 tail:0
+gcc Ta42eceed0 [a-]{1,3}?(?:\\b|)a t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:486 rnd:201 tail:0
+gcc Ta4a0bc718 a(?<=ba)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:431 shdense:390 rnd:20 tail:3
+gcc Ta4f2563e2 (?:(?:c|xbx){1}){0,4}?(?:b|c)d t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:432 rnd:136 tail:0
+gcc Ta4fa452ef c(?:(p)q|(r)){0,4}d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:390 shdense:325 rnd:51 tail:0
+gcc Ta51aca18a (*UCP)(?aD:\\d)\\d t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:75 dense:683 shdense:669 rnd:165 tail:0
+gcc Ta5409d9ca xy(?:ab){1,3}zw t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:227 shdense:156 rnd:0 tail:0
+gcc Ta5467b33a a.*b@c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:84 rnd:0 tail:0
+gcc Ta56f78879 (z)(?:ba+?a)+c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:234 shdense:159 rnd:0 tail:0
+gcc Ta59f84331 a\\dbcdefg\\d+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:204 shdense:133 rnd:0 tail:0
+gcc Ta61940e20 qz\\w*x(?=yz) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:89 shdense:72 rnd:0 tail:1
+gcc Ta63d71ab6 a*bcd t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:314 rnd:9 tail:0
+gcc Ta641e3627 \\p{L}+@ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:607 shdense:585 rnd:151 tail:0
+gcc Ta6a923d74 ((a)|ab){12}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:132 shdense:61 rnd:0 tail:0
+gcc Ta6d475d5a (ab){2,4} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:268 rnd:6 tail:2
+gcc Ta6fbcc795 (?<=qz)(?:a.|.a) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Ta7091d239 (?<=(?i)foo)bar t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:1 tail:0
+gcc Ta74a10ada a+\\b\\x{e9} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:426 rnd:129 tail:0
+gcc Ta780190af \\p{Block=Cyrillic}+ RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc Ta7ef9bfa3 (?<=ab)x*cd t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Ta7fcbb5d8 (ab{2,3}|cd{1,2})+ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:421 shdense:413 rnd:62 tail:6
+gcc Ta8051ccc6 [\xe2\x82\xac]{1,2} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:304 tail:0
+gcc Ta840dad66 (?:a|ab|abb)&~a t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:277 rnd:1 tail:0
+gcc Ta864b9f21 [a-z]{3,40}@ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:59 tail:0
+gcc Ta8bd39d65 [\xce\x91-\xce\xb1]+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:345 tail:0
+gcc Ta985b4455 \\W{1,3}?(?!a)\\w t1 t2 t3 t4 | none:0 fox:1 shfox:385 shmix:323 dense:683 shdense:669 rnd:481 tail:0
+gcc Taa2099633 (?<=aaaaaaaaaaaaaaaaaaaa)bbbbbbbbzbbbbbb t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Taa3c9bc6f (?:a[a.])+\\b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:328 shdense:352 rnd:94 tail:8
+gcc Tab1036753 a.?b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:529 shdense:479 rnd:33 tail:0
+gcc Tab242562e \\p{EBase} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:473 shdense:464 rnd:503 tail:0
+gcc Tab8be26a1 (?<=ab)cd t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tab93ecc85 \\x{39c} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:770 tail:0
+gcc Tac3eab194 a.|bc t1 t2 t3 t4 | none:0 fox:1 shfox:75 shmix:57 dense:683 shdense:669 rnd:159 tail:7
+gcc Tac4555e7f \\400+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:410 shdense:428 rnd:351 tail:1
+gcc Tac9394f2c (a|aa){0,10}cxyz t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:241 shdense:208 rnd:1 tail:0
+gcc Tacb6e4609 (\\d{2,4})-(\\d{2,4}) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:39 tail:0
+gcc Tad160996a (?=(?:aa|a)b)a+b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:585 shdense:549 rnd:117 tail:0
+gcc Tad569b569 [\\x{E45}\\p{Logical_Order_Exception}] t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:621 tail:0
+gcc Tad7779af7 (?:foo|foobar)+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:242 shdense:263 rnd:22 tail:3
+gcc Tadcf04e6b [0-9a-f]{1001} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0
+gcc Tae2d3640b (a|bc|de)\\d{3}-\\d{4} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:204 shdense:133 rnd:1 tail:0
+gcc Taf21a4d08 \\B(?:ab|cd)\\B t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:2 dense:409 shdense:354 rnd:11 tail:0
+gcc Tb047691d9 ^#x|\\n(?m:^)#\\w+$ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:23 rnd:4 tail:0
+gcc Tb0c83c913 (?<=ab)a+b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:11 tail:0
+gcc Tb0f7d934b (?<=ab)(?:cd|ce) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tb12527eb6 (?<!xc)xac(?:xcxac)*w t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:163 shdense:114 rnd:1 tail:0
+gcc Tb158a1de3 a+(?<!aa)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:683 shdense:669 rnd:92 tail:0
+gcc Tb159c7398 \\b(?:ab|cd)\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:12 tail:0
+gcc Tb17f7310f (?i)abc+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:33 tail:0
+gcc Tb1d544c36 (?m)(?:ab|cd)$ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:1 shdense:56 rnd:23 tail:0
+gcc Tb1faf2d6d (?:z|)(?:ab){3,}? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:273 shdense:218 rnd:0 tail:0
+gcc Tb204bd363 ((a)|ab){17}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:92 shdense:23 rnd:0 tail:0
+gcc Tb22b33f71 a{2,}?(?:\\b|)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:314 rnd:25 tail:0
+gcc Tb25a33304 (?:(?:((b)(b)a)|([aA]b[aA]b)){1}){1,3}?a t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:298 shdense:254 rnd:1 tail:0
+gcc Tb32c437e1 \\s\\w+ t1 t2 t3 t4 | none:0 fox:1 shfox:409 shmix:166 dense:683 shdense:669 rnd:369 tail:0
+gcc Tb340aeef3 (?:a.){10}.?xyz t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:85 shdense:24 rnd:0 tail:0
+gcc Tb363dfd97 x\\P{L}y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:22 tail:0
+gcc Tb36d28e5f a$\\n t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:56 rnd:5 tail:0
+gcc Tb387b2c2f (ab){300} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0
+gcc Tb3b882b5c \\p{blk=Emoticons} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc Tb4c56c983 (?<=q.)ab t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:10 tail:0
+gcc Tb4cdc068d (?:((b){1}|c){1})??[a-c]d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:565 shdense:528 rnd:163 tail:0
+gcc Tb4f67f430 (?i)(?:^|;|\\|)\\s*(?:cat|ls|id|whoami)\ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:84 rnd:0 tail:0
+gcc Tb568f2c37 \\w+(?:(?=a)|)\\w t1 t2 t3 t4 | none:0 fox:1 shfox:437 shmix:300 dense:683 shdense:669 rnd:281 tail:0
+gcc Tb5d15c60f (a$\\n)|ab t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:342 shdense:369 rnd:121 tail:0
+gcc Tb68fd9d8f [a-c]{2,}(?=a|)a* t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:13 dense:683 shdense:669 rnd:298 tail:0
+gcc Tb6a474aa7 \xe2\x82\xac+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:308 rnd:17 tail:4
+gcc Tb6d770244 y*((?:a(?!q)|aq)(?:xy){0,4}q) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:356 shdense:312 rnd:7 tail:0
+gcc Tb6e0705e9 (?1)a((?2))c(a+)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:234 shdense:177 rnd:1 tail:0
+gcc Tb7368f3ba [a-]{1,2}(?=)\\W t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:18 dense:683 shdense:669 rnd:178 tail:7
+gcc Tb7441509d .cd t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:19 tail:0
+gcc Tb7a4cfebe (?:a\\.)++\\B t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:342 shdense:349 rnd:93 tail:0
+gcc Tb824c7af1 (ab|cd)e t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:15 tail:0
+gcc Tb82dda2b3 (?i)stra t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:1 tail:0
+gcc Tb88be40d1 [\\x{3b1}-\\x{3c9}] t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:773 tail:0
+gcc Tb892d2871 (.{3})cat t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:181 shdense:119 rnd:0 tail:5
+gcc Tb8f07d87d (?i)\xce\x95\xce\xbb\xce\xbb\xce\xb7\xce t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:120 shdense:49 rnd:0 tail:0
+gcc Tb955c9514 \\w{1,3}?\\Ba t1 t3 t4 | none:0 fox:1 shfox:50 shmix:44 dense:683 shdense:669 rnd:131 tail:0
+gcc Tb9efec39b a{200,500}? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:10 shdense:0 rnd:0 tail:0
+gcc Tba2a446d9 \\p{AGE=6.1} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc Tba9545ade x*@y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:373 shdense:345 rnd:75 tail:0
+gcc Tbad6a14bf (?i:id-)(?:[a-z]+&(?i:b).*) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:81 rnd:0 tail:0
+gcc Tbae289e39 (a|bc|de)[a-z]{8} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:204 shdense:133 rnd:26 tail:0
+gcc Tbb264942d \\p{So} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:500 tail:0
+gcc Tbb3bfafc5 \\p{Block=Currency_Symbols} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc Tbb496a9ac 2yd|4yd|[24]yg|6y[dg]|[246]ya|[246]y[ce] t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:12 tail:0
+gcc Tbb65142bf (a{1,3}){64} RED x0 rc 4: none 0; fox 0; shfox 0; shmix 0; dense 14; shdense 0; rnd 0; BAD libpcre2 gives up: -47 
+gcc Tbb6df6d54 (?i)(?:\xce\xb1b|\xce\xb1|\xce\xb1d) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:507 rnd:512 tail:2
+gcc Tbc1edd7b3 ((a)|ab){16}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:98 shdense:30 rnd:0 tail:0
+gcc Tbc39d4b3b (?i)error: .+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:30 shdense:58 rnd:0 tail:1
+gcc Tbc6fdc0b9 (?:(?<=xw)a|(?<=yw)b)cd t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tbc9e6d932 x{2,5}(?i:cat) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:0 tail:0
+gcc Tbca36cd8f q[^;]*;(?=;) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:255 rnd:23 tail:0
+gcc Tbcd4c5af2 (?<![a-z])abc(?:dabc)*e t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:131 rnd:1 tail:0
+gcc Tbce187820 (?<=a{1,2})(?:foo|fob|fox) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:3 tail:0
+gcc Tbd6494d35 \\b(?:ab|cd)\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:10 tail:0
+gcc Tbe5b20f81 \\p{Greek} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:822 tail:0
+gcc Tbe5e36b67 \\bkey=[a-z]+[^#]*d\\b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:81 rnd:0 tail:1
+gcc Tbe99ee1dd \\p{Block=CJK_Unified_Ideographs_Extensi RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc Tbfcadc2a4 aaa|aab|aba|bba t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:71 tail:0
+gcc Tc01765041 .*=\\d(?:$|\\s) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:84 rnd:31 tail:0
+gcc Tc02781d84 \\p{L}{2,30}@ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:80 tail:0
+gcc Tc0377d0d4 (a|b)*a(?:a|b){9} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:129 rnd:0 tail:0
+gcc Tc06d12fc4 \\p{Ext} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:681 tail:0
+gcc Tc0724e1a1 (?<=foo|bar)baz t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tc0caa64ae .{1,3}?(?:\\b|)b t1 t3 t4 | none:0 fox:1 shfox:27 shmix:13 dense:683 shdense:669 rnd:138 tail:0
+gcc Tc19124685 (?<=(?:fo)o)bar t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tc1f1f9da2 \\P{Age=1.1} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc Tc256c9247 \xf0\x9f\x98\x80{1,2} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:326 rnd:0 tail:1
+gcc Tc28200caa \\x{e9}+\\b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:439 shdense:395 rnd:140 tail:0
+gcc Tc292a09f7 (?:\\d{0,2}\\D[^b]{2}){1,2}\\B t1 t2 t3 t4 | none:0 fox:1 shfox:372 shmix:339 dense:448 shdense:407 rnd:355 tail:4
+gcc Tc31a8a15b (?:ab|cd|aqr|cst){8}z t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:107 shdense:32 rnd:0 tail:0
+gcc Tc356292a3 (?<=te)\\d*(?:z.|.z) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:9 tail:0
+gcc Tc39bbec5a [a-c]{2,}(?!\\w)\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:2 dense:683 shdense:669 rnd:298 tail:0
+gcc Tc406ad383 (a)b(c|d)? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:559 shdense:516 rnd:59 tail:2
+gcc Tc4665b28d a\\hb t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:27 tail:0
+gcc Tc46d8d7d8 ((a)|b)+a t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:510 rnd:166 tail:4
+gcc Tc5466297d [a-c]x|[b-d]y|[a-c]yz t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:652 shdense:607 rnd:150 tail:0
+gcc Tc630d1be9 (z)[ab]+(?<=[b])a t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:364 shdense:311 rnd:23 tail:1
+gcc Tc63f0b1be [a-z]+ing t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:2 dense:409 shdense:354 rnd:0 tail:0
+gcc Tc7460ab59 cat|dog|cow t1 t2 t3 t4 | none:0 fox:1 shfox:26 shmix:0 dense:512 shdense:463 rnd:12 tail:0
+gcc Tc7803da77 (?:(?:\\d+&~13),)+ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:292 shdense:220 rnd:0 tail:0
+gcc Tc7c882288 (?:ab)+(?=c) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:368 rnd:7 tail:0
+gcc Tc7e8b6616 z(?:a{3,}?|x)c? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:405 rnd:55 tail:2
+gcc Tc828c5696 (\\p{Lowercase}+)\\p{Uppercase} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:6 dense:683 shdense:669 rnd:273 tail:0
+gcc Tc8411c830 (?<=ab)(?:ab)+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:81 shdense:71 rnd:6 tail:0
+gcc Tc97cf1e28 (?:\\S\\s{0,5}[a-c]+)+\\B t1 t2 t3 t4 | none:0 fox:1 shfox:96 shmix:69 dense:250 shdense:245 rnd:185 tail:2
+gcc Tc9c28ea2e \xf0\x9f\x98\x80+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:274 shdense:242 rnd:1 tail:5
+gcc Tc9ca4fb2d e(?i:t)(\\d+) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:7 tail:0
+gcc Tc9fd16bbb [ab]{1000} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0
+gcc Tca4aa6da0 (?:\\b(?<!a)a|a[xy]a|\\ba)z t1 t3 t4 | none:0 fox:0 shfox:2 shmix:0 dense:473 shdense:432 rnd:20 tail:0
+gcc Tca5b030c1 \\p{Age=Unassigned} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc Tca686523b [\\x{2FF2}\\p{IDS_Binary_Operator}] t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:613 tail:0
+gcc Tcad0084b8 (z)[,a]+(?<=a), t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:364 shdense:311 rnd:29 tail:1
+gcc Tcad5bec32 a{3,5}b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:5 tail:0
+gcc Tcaf79c803 (?i)(?:^|[\\x5c/])\\.{2,3}[\\x5c/] t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:216 shdense:212 rnd:12 tail:0
+gcc Tcb287c6a0 /\\*(?:(?s:.*)&~(?s:.*\\*/.*))\\*/ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:71 rnd:0 tail:1
+gcc Tcb8dbf4c1 \\p{Bidi_Class:R} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:502 rnd:619 tail:0
+gcc Tcb90d9488 (?:(?1)a){2}(a+)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:195 shdense:164 rnd:1 tail:0
+gcc Tcc3349a02 (?:^|[\\s,;])(?:true|false)(?:$|[\\s,;]) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:305 shdense:267 rnd:0 tail:0
+gcc Tcc4350573 (?:(((xbx)|(c)|(babb))){1}){1,5}?(?:b|c) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:390 shdense:348 rnd:18 tail:0
+gcc Tcc902050c \\bfoo[a-z]*\\d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:0 tail:0
+gcc Tcdd8a8bbf <(\\w+)> t1 t3 t4 | none:0 fox:0 shfox:0 shmix:2 dense:512 shdense:463 rnd:29 tail:0
+gcc Tce1b1467c (a{2,2}b{0,4}c) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:315 rnd:21 tail:0
+gcc Tce6caf94d \xe2\x82\xac{1,2} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:407 rnd:15 tail:1
+gcc Tced1cf823 \\w{2,}?(?:|\\b)b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:9 dense:512 shdense:463 rnd:104 tail:0
+gcc Tceda8ac1b aaaaaaaaaaaaaaaaaaaa(?=bbbbbzbbbbbbbbbbb t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tcefdf7f7a (a|bc)[a-z]{8}.q t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:154 shdense:88 rnd:0 tail:5
+gcc Tcf26adabd (?:ab|a){1,2}?b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:456 shdense:445 rnd:120 tail:4
+gcc Tcf9b3cb8d .*=\\d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:84 rnd:27 tail:0
+gcc Tcfe12aea9 \\Bfoo[a-z]*\\d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:292 shdense:232 rnd:2 tail:1
+gcc Td0267c2a4 "[^"]*" t1 t3 t4 | none:0 fox:0 shfox:0 shmix:4 dense:529 shdense:495 rnd:99 tail:4
+gcc Td02bbdd89 (?<!xbc)xac(?:xbcxac)*d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:147 shdense:100 rnd:0 tail:0
+gcc Td038f86e6 -{2}(?:\\b|a)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:407 rnd:14 tail:0
+gcc Td0f16f3a8 et(\\d+)y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:1 tail:0
+gcc Td115ddde4 [a-z]{3,40}@ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:64 tail:0
+gcc Td134eb619 \\b\\d{1,3}\\.\\d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:17 dense:512 shdense:463 rnd:59 tail:0
+gcc Td22699507 (?=[ab])bd|q(?=[ab])bd t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:549 rnd:75 tail:0
+gcc Td279d59ce \xe2\x82\xac+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:282 tail:0
+gcc Td2b3ab85c (?:a(?!q)|aq)(?:xy){0,4}q t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:226 rnd:5 tail:0
+gcc Td2ba54d68 \\p{Age=13.0} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc Td31bb04d1 (?:(?<=aa))?a{3,6}+(?!a) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:356 rnd:54 tail:3
+gcc Td371d5291 a\\s{0,2}\\S{1,2}(?!b{1,2}) t1 t3 t4 | none:0 fox:1 shfox:75 shmix:55 dense:683 shdense:669 rnd:145 tail:0
+gcc Td3e06a0b3 \\bkey=[a-z]+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:0 tail:0
+gcc Td3fded787 (cat|dog)(s|es) t1 t2 t3 t4 | none:0 fox:1 shfox:26 shmix:0 dense:372 shdense:324 rnd:1 tail:0
+gcc Td466ea06d (?:|(?<=aa))a{2,7}\\b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:410 shdense:418 rnd:126 tail:4
+gcc Td5ad98035 foo|bar t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:11 tail:0
+gcc Td5f97e7e3 x(?i)[k\\x{e9}]y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:363 rnd:11 tail:0
+gcc Td624cd5e9 q[^;]*; t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:529 shdense:479 rnd:79 tail:0
+gcc Td6821f90c x(\\P{Unknown})y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:76 tail:0
+gcc Td79030f41 [a-z]+@x(?:\\G){0} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:8 tail:0
+gcc Td793b14de \\p{Radical} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:615 tail:0
+gcc Td797fc611 (x)(?<n>y)?(z) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:532 rnd:89 tail:0
+gcc Td7c0fbf54 \\p{Han} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:404 tail:0
+gcc Td83f09e70 \xce\xb1+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:410 shdense:382 rnd:118 tail:4
+gcc Td8753c11e (?:\\z|[a-z])[a-z]{2,4} t1 t2 t3 t4 | none:0 fox:1 shfox:376 shmix:148 dense:512 shdense:463 rnd:326 tail:0
+gcc Td969f7b60 ((?:a(?*!q)|aq)(?:xy){0,4}q) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:25 tail:0
+gcc Td9cb89a81 [a-c]++\\b\\x{100} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:482 shdense:462 rnd:129 tail:0
+gcc Td9e45690b [ac]b(?<!ab)x|kah00|kbi01|kcj02|kdk03|ke t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:356 shdense:295 rnd:1 tail:0
+gcc Td9fb3c91f x\\p{Xwd}y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:496 shdense:435 rnd:8 tail:0
+gcc Tdac5e6af2 [a-]{2,}(?:(?=)|)\\w t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:2 dense:512 shdense:463 rnd:7 tail:0
+gcc Tdac91d4c2 (?<![a-z]{2})cat t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:8 tail:0
+gcc Tdaf54150d a.*?b t1 t3 t4 | none:0 fox:1 shfox:2 shmix:4 dense:529 shdense:479 rnd:44 tail:0
+gcc Tdb05035eb \\p{L}{7,} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:29 dense:227 shdense:178 rnd:55 tail:1
+gcc Tdb0b27166 (?<=.b)(?<=a.)cd t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:1 tail:0
+gcc Tdb3b54428 \\p{L}{8,} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:9 dense:227 shdense:178 rnd:52 tail:0
+gcc Tdc29b5cb8 (?<=a{20})b{20} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tdc31bf4ee (?<!ab)ab t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:683 shdense:669 rnd:101 tail:0
+gcc Tdc36146a8 (?<=nop)st t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tdd01bb62a [a-z]{2,5}@x t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:4 tail:0
+gcc Tdd208bc98 .{1,3}(?:(?=\\w)|(?<=\\w))- t1 t3 t4 | none:0 fox:0 shfox:0 shmix:23 dense:683 shdense:669 rnd:121 tail:0
+gcc Tdd34b9019 foo(bar)+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:179 shdense:129 rnd:0 tail:3
+gcc Tdd81fcbf2 (\\w+)\\s(\\w+) t1 t2 t3 t4 | none:0 fox:1 shfox:213 shmix:80 dense:512 shdense:478 rnd:158 tail:0
+gcc Tdda6a5e5c (ab|cd)(ef|gh) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:0 tail:0
+gcc Tde76d6196 (?:^|\\W)foo t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:420 shdense:383 rnd:0 tail:0
+gcc Tdeb3e8b09 \\p{NChar} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:482 shdense:473 rnd:545 tail:0
+gcc Tdf1af13b6 (a{2,3}?){2,3} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:291 rnd:14 tail:1
+gcc Te02127c79 (?<=ab)x*dq t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Te05153f5e a+b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:373 shdense:345 rnd:123 tail:0
+gcc Te097dd4fe (?:ab){1,2}cd(?:ef){1,2} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:227 shdense:184 rnd:0 tail:2
+gcc Te1284f6e9 (?<!ab)c+\\d{4} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:45 tail:0
+gcc Te19700073 (?:^|\\W)foo t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:17 tail:0
+gcc Te1f1c20b6 [\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6 t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:271 rnd:65 tail:0
+gcc Te204cd124 [0-9a-f]{20}[g-z]{20} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:49 shdense:0 rnd:0 tail:0
+gcc Te2311095b [xy](?:(?=apq)a.?)[pq][qz]zz t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:273 shdense:202 rnd:0 tail:1
+gcc Te23a078ea [a-]{1,3}?(?!a)\\W t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:18 dense:683 shdense:669 rnd:175 tail:7
+gcc Te321a44ec (a{2,3})(b{2,3}) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:288 rnd:5 tail:2
+gcc Te400a5685 (?:ab)+(?<=ab)c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:265 rnd:18 tail:0
+gcc Te434dd1f8 (x)(?:ab|b){0,4}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:390 shdense:325 rnd:78 tail:0
+gcc Te43f4ec0f b*\\d{1,3}\\D+ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:109 dense:683 shdense:669 rnd:217 tail:7
+gcc Te4438ff97 x.(?:cat|dog) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:0 tail:0
+gcc Te444ef3ca -+(?<!a)\\w t1 t3 t4 | none:0 fox:0 shfox:0 shmix:23 dense:683 shdense:669 rnd:132 tail:0
+gcc Te48057e1a [a-y]\\d{0,100}: t1 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:683 shdense:669 rnd:134 tail:0
+gcc Te4c8ab26f xy/users\\d+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:204 shdense:133 rnd:0 tail:0
+gcc Te5142e8e5 (?i)union.*?select.*?from t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:128 shdense:58 rnd:0 tail:0
+gcc Te51dfbcdc \\x{3c3} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:747 tail:0
+gcc Te5b0a565c (?:^|\\W).*=\\d(?:$|\\s) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:84 rnd:19 tail:0
+gcc Te656f2f23 (*UCP)a\\sb t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:65 tail:0
+gcc Te675c638b a{3,5} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:410 shdense:388 rnd:41 tail:2
+gcc Te74c0afeb x(?:yz)|xy t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:548 rnd:88 tail:1
+gcc Te76681c82 a{2,}?(?:|\\b)\\b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:373 shdense:387 rnd:143 tail:5
+gcc Te7c79a1db (a|b)*a(?:a|b){9} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:129 rnd:1 tail:0
+gcc Te7daf518a \\p{Emoji Presentation} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:405 rnd:335 tail:0
+gcc Te844ee9d5 xy(?:ab){1,2}zw t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:256 shdense:194 rnd:0 tail:0
+gcc Te85ce40e3 \\p{Variation_Selector} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:482 shdense:476 rnd:579 tail:0
+gcc Te87a196b5 (z)(?:x(?:b(?:[ac]|[ab]b))+)+d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:283 shdense:215 rnd:0 tail:0
+gcc Te888fa409 \\B[ab][ab]?[^b]+a{2,3}\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0
+gcc Te9936edf6 b(a*)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:455 shdense:402 rnd:117 tail:0
+gcc Te9bb4f6a2 (a{1,3}){66} RED x0 rc 4: none 0; fox 0; shfox 0; shmix 0; BAD libpcre2 gives up: -47 
+gcc Te9d075bca (?:-{2,4}a[ab]|bb) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:368 shdense:321 rnd:57 tail:0
+gcc Te9e6afd90 [\\p{Age=2.1}\\p{Age=6.1}] RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc Te9f9c70a1 id=(\\d+) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:0 tail:0
+gcc Tea3b4b999 [a-c]{2,4}[0-9]{2,4}[A-C]{2,4}[j-l]{2,4} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:172 shdense:101 rnd:0 tail:2
+gcc Teb34fee50 (z)a+(?:(\\b|(?<=[bx]))|\\B)a t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:316 shdense:285 rnd:35 tail:5
+gcc Teb54fb833 [\\x{2CF}\\p{Extender}] t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:579 rnd:726 tail:0
+gcc Teb650ab93 (?:x(?<=ax)|y)cd t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:19 tail:0
+gcc Teb7faad50 (?:\xc3\xa9a|\xc3\xa9b|\xc3\xa7) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:476 rnd:126 tail:0
+gcc Teb9f21b3f (?<=\xc3\xa9a)\xc3\xa9 t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:7 tail:0
+gcc Tebc4bc527 (?:(((a){1}|babb|(x))){1}){0,2}?(?:b|c)d t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:487 rnd:73 tail:0
+gcc Tebdf9c38f [a-c]{2}(?<=ab)x|kah00|kbi01|kcj02|kdk03 t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:356 shdense:295 rnd:0 tail:0
+gcc Tec195b492 "([^"]*)" t1 t3 t4 | none:0 fox:0 shfox:0 shmix:2 dense:529 shdense:495 rnd:88 tail:4
+gcc Tec1f94eeb (?:(?=abc)a.?)[bc]c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:407 rnd:21 tail:1
+gcc Tec544e386 foobar|foo t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:335 rnd:6 tail:1
+gcc Tec6f4ff24 z(?:a|bc){3,}?c? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:327 shdense:272 rnd:4 tail:3
+gcc Tec8a1a71b x{2,5}((?i:cat)) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:0 tail:0
+gcc Ted378eeb2 x{1,2}y t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:549 rnd:119 tail:0
+gcc Ted7d27314 b(?<=ab)c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:407 rnd:7 tail:1
+gcc Ted8743248 [0-9a-f]{1002} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0
+gcc Tedbd71f0d (?:(bab|(c){1}+){1}){2,4}?[a-c]d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:349 shdense:288 rnd:4 tail:0
+gcc Tee4f2ef8d (?:a$(\\n)|b$\\n) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:56 rnd:16 tail:0
+gcc Teeca176e4 (?m)^ERROR|WARN t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:181 rnd:0 tail:0
+gcc Teefa2edd3 \\b[a-z_][a-z0-9_]{0,31}=\\"(?:[^\\"\\\\ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:3 tail:4
+gcc Tef762f89f (?<=xy)x(?!ab)ac t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tef851de3b a+(?<=aa)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:372 shdense:341 rnd:29 tail:0
+gcc Tefb187c4e \\p{Me} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:388 tail:0
+gcc Tefd71e38f (?<=b)a+(?<=ba)c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:407 rnd:10 tail:1
+gcc Tefdb29efd (a?b){2,4} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:468 shdense:451 rnd:105 tail:4
+gcc Teff6abf31 (?:(?<=aa))?a{4,7}\\b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:286 rnd:14 tail:3
+gcc Tf0921885e (?:abz|x(?<=[ab])|\\bz)y t1 t3 t4 | none:0 fox:0 shfox:2 shmix:0 dense:512 shdense:485 rnd:20 tail:0
+gcc Tf0c3b97de [^a]+?(?:(?=a)|)\\W t1 t2 t3 t4 | none:0 fox:1 shfox:401 shmix:442 dense:683 shdense:669 rnd:984 tail:8
+gcc Tf0d5eab5f (x)(a?)*b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:402 rnd:110 tail:0
+gcc Tf0dc27bac (?<=foo)bar t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tf1132e3ab (?:^|x)foo t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:228 shdense:233 rnd:5 tail:0
+gcc Tf163db761 bar(?=baz) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tf1da2aa3e (?<n>a{1,3})b(?&n)a t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:303 shdense:255 rnd:9 tail:5
+gcc Tf26c73739 (?<!foo)bar t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:7 tail:0
+gcc Tf30e9e064 \\p{Lm} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:516 tail:0
+gcc Tf31f3a3fb (?:(?<=aa)|)a{3,4}?(?:(?<=a\\w)a|)b t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:283 rnd:6 tail:0
+gcc Tf3c85811e (?:\\w{2,4}.{1,2}\\W+?){2}(?!\\s{2}) t1 t2 t3 t4 | none:0 fox:1 shfox:146 shmix:66 dense:218 shdense:174 rnd:45 tail:7
+gcc Tf3eaada66 \\p{IDSB} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:508 tail:0
+gcc Tf3fcd1f59 (?:x(?!ab)|y)a[bc]|kah00|kbi01|kcj02|kdk t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:390 shdense:334 rnd:0 tail:0
+gcc Tf42f54869 .{0,2}foo[^#]*; t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:78 rnd:2 tail:1
+gcc Tf454827ae \\p{L}+[\xc3\xa9.] t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:7 dense:683 shdense:669 rnd:307 tail:0
+gcc Tf4f117185 (?:^|x)foo t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:228 shdense:233 rnd:2 tail:0
+gcc Tf577a1848 a.{1,5}z t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:256 shdense:248 rnd:29 tail:0
+gcc Tf5a27115d q[^;]*;(?=;) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:255 rnd:20 tail:0
+gcc Tf5d354b00 \\p{Age=14.0} RED x0 rc 5: BAD libpcre2 refuses the pattern: 147 
+gcc Tf5d74d589 \\Qab\\E+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:585 shdense:548 rnd:120 tail:1
+gcc Tf5f3f7b17 (?:abc){2,5} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:179 shdense:174 rnd:0 tail:3
+gcc Tf607182e2 (?<=ab)(?i:cdef) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tf68fe8cac ([a-c]{1,3}){2,4} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:13 dense:683 shdense:669 rnd:299 tail:0
+gcc Tf72af6850 (?:ab){3,}?c? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:273 shdense:207 rnd:0 tail:1
+gcc Tf72cf2eaf (?<!cc)c{8}d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:204 shdense:133 rnd:0 tail:0
+gcc Tf7543dabd \\p{L}+[\xc3\xa9.] t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:7 dense:607 shdense:574 rnd:206 tail:0
+gcc Tf7b373b57 [\\x{4e6b}-\\x{4e6d}\\x{5fd4}]xq|[\\x{4e t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:341 shdense:273 rnd:6 tail:0
+gcc Tf8171fd3b (?:b(?:|(c?))k){2}(?1) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:315 shdense:255 rnd:7 tail:4
+gcc Tf81d743f1 (a)(?:ab){2,}?c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:205 shdense:137 rnd:0 tail:0
+gcc Tf86e50278 z(?:ab){3,}?c? t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:241 shdense:181 rnd:0 tail:1
+gcc Tf91ab1ac9 \\p{Deprecated} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:546 shdense:536 rnd:678 tail:0
+gcc Tf9d8629ac (?:[0-9a-f]{1,4}:){4,7}[0-9a-f]{1,4} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:160 shdense:99 rnd:0 tail:1
+gcc Tf9ef156b9 (?<=foo)(bar|baz) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:0 rnd:0 tail:0
+gcc Tf9f30e408 (?<!item )done t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:354 rnd:1 tail:0
+gcc Tfa318f564 a+\\b\\x{e9} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:455 shdense:430 rnd:104 tail:0
+gcc Tfa3239771 (a|b)*a(?:a|b){13} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:136 shdense:71 rnd:0 tail:0
+gcc Tfa487a2b7 \\b(cat|dog)\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:0 tail:0
+gcc Tfa6591bbd \xce\xb1+ t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:683 shdense:669 rnd:364 tail:0
+gcc Tfa7017642 (?:\\z|-)[a-z]{2,4} t1 t3 t4 | none:0 fox:0 shfox:0 shmix:6 dense:512 shdense:463 rnd:87 tail:0
+gcc Tfacceece3 \\d{1,3}(?<!a|bc)\\w t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:62 dense:683 shdense:669 rnd:424 tail:0
+gcc Tfb09462be [a-]{2,}(?!\\w)a* t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:585 shdense:563 rnd:253 tail:4
+gcc Tfb4c59e08 [\xf0\x9f\x8c\x80-\xf0\x9f\x98\x80] t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:409 shdense:405 rnd:325 tail:0
+gcc Tfb7b1abc5 2yd|4yd|[24]yh|[68]y[dh]|[1357]xa|[1357] t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:463 rnd:13 tail:0
+gcc Tfba8536f5 .*=\\d t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:84 rnd:91 tail:0
+gcc Tfbd0ba7cf (?:^|x|yy)ERR\\p{L}+\\.\\.(?m:$) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:0 shdense:13 rnd:0 tail:0
+gcc Tfbf029b85 a{3,}c t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:250 rnd:3 tail:0
+gcc Tfc11b5904 \\p{bidiclass=AL} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:607 shdense:599 rnd:768 tail:0
+gcc Tfccfb72be (z(ab)*y) t1 t3 t4 | none:0 fox:1 shfox:23 shmix:0 dense:342 shdense:312 rnd:47 tail:0
+gcc Tfcdeb6ead b+(?:\\B|(?<=x))b|(z)a+(?:(?<=x)|\\B)a t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:1 dense:410 shdense:405 rnd:85 tail:6
+gcc Tfd022abbc q[^;]*; t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:529 shdense:479 rnd:100 tail:0
+gcc Tfd4301af8 \\p{Pi} t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:512 shdense:505 rnd:399 tail:0
+gcc Tfdaf54b9a (?:(?<atom>[a-z0-9!#$%&'*+/=?^_`{|}~-]+) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:269 shdense:211 rnd:8 tail:5
+gcc Tfdc05921f true=true|false=false t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:127 rnd:0 tail:0
+gcc Tfdfd0f43f frank|fred|brad|bobby|janet t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:366 shdense:299 rnd:0 tail:0
+gcc Tfecb6e6fe (?m)\\b(?:ab|cd)$ t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:1 shdense:56 rnd:8 tail:0
+gcc Tff0365180 ([aeiou])[bcdfg][hjklm]... t1 t2 t3 t4 | none:0 fox:1 shfox:21 shmix:4 dense:269 shdense:214 rnd:11 tail:4
+gcc Tffed24ccb ((?:a(?!b)|ab)(?:cd){0,3}b) t1 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:293 shdense:226 rnd:9 tail:0
+gcc p00 (?+1)(\\d{2}) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:13 dense:409 shdense:354 rnd:274 tail:0
+gcc p01 (?<g>\\b\\w)(?&g)* RED no form applies
+gcc p02 (?P<d>\\d{2})(?P>d) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:13 dense:409 shdense:354 rnd:229 tail:0
+gcc p03 ([.!?])\\s t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:3 dense:683 shdense:669 rnd:377 tail:7
+gcc p04 ([[:upper:]]{2})\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:64 dense:683 shdense:669 rnd:282 tail:0
+gcc p05 ([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:170 shdense:110 rnd:1 tail:0
+gcc p06 ([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:0 dense:170 shdense:110 rnd:1 tail:0
+gcc p07 ([^a-z ]) RED no form applies
+gcc p08 ([aeiou])[bcdfg][hjklm]... t1 t2 t3 t4 | none:0 fox:1 shfox:21 shmix:4 dense:292 shdense:220 rnd:0 tail:7
+gcc p09 ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AE j1 j2 j3 | none:0 fox:0 shfox:0 shmix:0 dense:186 shdense:129 rnd:0 tail:0
+gcc p10 ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AE j1 j2 j3 | none:0 fox:0 shfox:0 shmix:0 dense:170 shdense:110 rnd:0 tail:0
+gcc p11 (\\d)(\\d)(\\d) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:27 dense:512 shdense:463 rnd:394 tail:0
+gcc p12 (\\d{2})(?-1) t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:13 dense:409 shdense:354 rnd:249 tail:0
+gcc p13 (\\d{2})\\g<1> t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:13 dense:409 shdense:354 rnd:238 tail:0
+gcc p14 (\\w+?(?:\\b|)) RED no form applies
+gcc p15 \\b(\\d{4})\\b t1 t2 t3 t4 | none:0 fox:0 shfox:0 shmix:11 dense:409 shdense:354 rnd:41 tail:0
+gcc p16 \\b(\\w\\w)\\b t1 t2 t3 t4 | none:0 fox:1 shfox:61 shmix:76 dense:683 shdense:669 rnd:63 tail:0
+build gcc COMPLETE programs 972 red 41 {'j1': 16, 'j2': 16, 'j3': 138, 't1': 793, 't3': 793, 't4': 793, 't2': 227}
+
+real	2m42.756s
+user	10m53.768s
+sys	1m5.901s

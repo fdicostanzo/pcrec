@@ -562,7 +562,7 @@ if pcrec_run "$PCREC" -p rx --features all --engine=vm -fprefilter \
         -o "$WORKDIR/sel1_refuse.c" --pattern "$SEL1_OVERFLOW_PAT" \
         >/dev/null 2>"$WORKDIR/sel1_refuse.err"; then
     bad "force-on vs a DFA-cap overflow: compiled; expected the force form to stay do-or-die"
-elif grep -q 'pattern too complex for the DFA engine (>32000 states; try --engine=vm)' \
+elif grep -q 'pattern too complex for the DFA engine (>32000 states; drop -fprefilter)' \
         "$WORKDIR/sel1_refuse.err"; then
     ok "force-on vs a DFA-cap overflow: still refuses with today's diagnostic, unchanged by [SEL-1]/[OPT-4]"
 else

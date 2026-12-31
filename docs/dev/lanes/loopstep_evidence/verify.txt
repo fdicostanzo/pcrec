@@ -1,0 +1,17 @@
+compiled 14914
+def J1 equal 111
+def J3 equal 111
+def T1 MOVED True, expected False 4
+def T1 equal 760
+def T3 MOVED True, expected False 4
+def T3 equal 760
+def T4 equal 760
+nocap J1 equal 164
+nocap J3 equal 164
+nocap T1 MOVED True, expected False 5
+nocap T1 equal 1008
+nocap T3 MOVED True, expected False 5
+nocap T3 equal 1008
+nocap T4 equal 1008
+example T1 MOVED True, expected False \\p{L}{7,}
+example T3 MOVED True, expected False \\p{L}{7,}

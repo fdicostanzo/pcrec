@@ -1,0 +1,57 @@
+2 SEEN reject
+4 SEEN core
+5 SEEN core
+1 SEEN fixedcaps
+6 SEEN dfastamps
+7 SEEN fallbacktable
+8 SEEN dfastamps
+3 SURVIVES the seven suites
+11 SEEN core
+12 SEEN core
+13 SEEN core
+14 SEEN reject
+16 SEEN core
+17 SEEN core
+19 SEEN core
+20 SEEN core
+21 SEEN core
+9 SEEN vmfree
+23 SEEN core
+10 SURVIVES the seven suites
+25 SEEN reject
+22 SEEN fallbacktable
+15 SEEN core
+57 SEEN core
+56 SEEN core
+54 SEEN core
+53 SEEN core
+52 SEEN reject
+58 SEEN dfastamps
+59 SEEN fallbacktable
+49 SEEN reject
+48 SEEN reject
+47 SEEN reject
+46 SEEN reject
+51 SEEN dfastamps
+24 SURVIVES the seven suites
+29 SEEN core
+26 SURVIVES the seven suites
+28 SURVIVES the seven suites
+55 SURVIVES the seven suites
+43 SEEN core
+31 SEEN fallbacktable
+36 SEEN reject
+41 SEEN reject
+38 SEEN fixedcaps
+42 SURVIVES the seven suites
+35 SEEN reject
+37 SURVIVES the seven suites
+40 SURVIVES the seven suites
+39 SURVIVES the seven suites
+44 SURVIVES the seven suites
+34 SURVIVES the seven suites
+33 SEEN fixedcaps
+45 SEEN vmfree
+50 SURVIVES the seven suites
+30 SURVIVES the seven suites
+32 SURVIVES the seven suites

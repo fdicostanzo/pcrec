@@ -1,0 +1,196 @@
+cycles a byte: OFF, SCAN - OFF, WINDOW - OFF, noise; a match in brackets for dense
+p00 (?+1)(\\d{2})
+   prose    matches     93  OFF   1.546  SCAN   1.543 (-0.003 even     )  WINDOW   1.412 (-0.135 gain     )  noise 0.017 
+   log      matches   3994  OFF   2.995  SCAN   2.484 (-0.512 gain     )  WINDOW   1.990 (-1.005 gain     )  noise 0.029 
+   source   matches     14  OFF   1.196  SCAN   1.207 (+0.011 even     )  WINDOW   1.158 (-0.038 even     )  noise 0.007 
+   records  matches   1717  OFF   2.455  SCAN   2.312 (-0.143 gain     )  WINDOW   2.034 (-0.421 gain     )  noise 0.037 
+   fill     matches      0  OFF   1.012  SCAN   1.010 (-0.002 even     )  WINDOW   1.008 (-0.005 even     )  noise 0.003 
+   fox      matches      0  OFF   1.012  SCAN   1.011 (-0.001 even     )  WINDOW   1.008 (-0.004 even     )  noise 0.001 
+   dense    matches    819  OFF   9.832  SCAN   6.020 (-3.812 gain     )  WINDOW   4.010 (-5.822 gain     )  noise 0.081 [49.2 30.1 20.1]
+p01 (?<g>\\b\\w)(?&g)*
+   prose    matches  45977  OFF  20.682  SCAN  16.977 (-3.705 gain     )  WINDOW  11.059 (-9.623 gain     )  noise 0.127 
+   log      matches  39299  OFF  14.908  SCAN  11.184 (-3.725 gain     )  WINDOW   5.645 (-9.264 gain     )  noise 0.078 
+   source   matches  39277  OFF  18.634  SCAN  15.431 (-3.203 gain     )  WINDOW  10.670 (-7.964 gain     )  noise 0.077 
+   records  matches  48187  OFF  15.016  SCAN  11.419 (-3.596 gain     )  WINDOW   4.975 (-10.041 gain     )  noise 0.060 
+   fill     matches      0  OFF   1.020  SCAN   1.012 (-0.008 even     )  WINDOW   1.008 (-0.012 even     )  noise 0.002 
+   dense    matches   2048  OFF  34.748  SCAN  24.292 (-10.456 gain     )  WINDOW  10.013 (-24.736 gain     )  noise 0.067 [69.5 48.6 20.0]
+p02 (?P<d>\\d{2})(?P>d)
+   prose    matches     93  OFF   1.548  SCAN   1.544 (-0.004 even     )  WINDOW   1.410 (-0.138 gain     )  noise 0.010 
+   log      matches   3994  OFF   2.876  SCAN   2.530 (-0.346 gain     )  WINDOW   1.992 (-0.884 gain     )  noise 0.045 
+   source   matches     14  OFF   1.198  SCAN   1.203 (+0.005 even     )  WINDOW   1.158 (-0.040 even     )  noise 0.009 
+   records  matches   1717  OFF   2.450  SCAN   2.300 (-0.150 gain     )  WINDOW   2.035 (-0.415 gain     )  noise 0.023 
+   fill     matches      0  OFF   1.012  SCAN   1.010 (-0.002 even     )  WINDOW   1.008 (-0.004 even     )  noise 0.003 
+   fox      matches      0  OFF   1.011  SCAN   1.011 (-0.001 even     )  WINDOW   1.008 (-0.003 even     )  noise 0.002 
+   dense    matches    819  OFF  10.211  SCAN   6.119 (-4.092 gain     )  WINDOW   4.011 (-6.201 gain     )  noise 0.002 [51.1 30.6 20.1]
+p03 ([.!?])\\s
+   prose    matches   1367  OFF   1.693  SCAN   1.602 (-0.091 even     )  WINDOW   3.287 (+1.594 LOSS     )  noise 0.015 
+   log      matches     11  OFF   2.020  SCAN   1.764 (-0.257 UNDECIDED)  WINDOW   2.330 (+0.309 UNDECIDED)  noise 0.349 
+   source   matches    916  OFF   1.429  SCAN   1.389 (-0.040 even     )  WINDOW   3.725 (+2.296 LOSS     )  noise 0.016 
+   records  matches      0  OFF   1.024  SCAN   1.001 (-0.023 even     )  WINDOW   2.201 (+1.177 LOSS     )  noise 0.000 
+   fill     matches      0  OFF   1.015  SCAN   1.009 (-0.006 even     )  WINDOW   1.577 (+0.561 LOSS     )  noise 0.003 
+   fox      matches      0  OFF   1.013  SCAN   1.009 (-0.003 even     )  WINDOW   1.558 (+0.545 LOSS     )  noise 0.002 
+   dense    matches   1365  OFF  10.817  SCAN  10.363 (-0.453 even     )  WINDOW   7.302 (-3.515 gain     )  noise 0.172 [32.5 31.1 21.9]
+p04 ([[:upper:]]{2})\\b
+   prose    matches    970  OFF   1.633  SCAN   1.607 (-0.026 even     )  WINDOW   1.401 (-0.232 gain     )  noise 0.011 
+   log      matches   3040  OFF   2.308  SCAN   2.178 (-0.130 UNDECIDED)  WINDOW   1.758 (-0.550 gain     )  noise 0.291 
+   source   matches   2607  OFF   2.735  SCAN   2.687 (-0.047 even     )  WINDOW   1.772 (-0.963 gain     )  noise 0.448 
+   records  matches  22493  OFF   8.159  SCAN   7.303 (-0.856 gain     )  WINDOW   3.931 (-4.228 gain     )  noise 0.108 
+   fill     matches      0  OFF   1.011  SCAN   1.012 (+0.000 even     )  WINDOW   1.008 (-0.004 even     )  noise 0.003 
+   fox      matches      0  OFF   1.012  SCAN   1.011 (-0.001 even     )  WINDOW   1.008 (-0.005 even     )  noise 0.001 
+   dense    matches   1365  OFF  14.579  SCAN  11.833 (-2.746 gain     )  WINDOW   6.844 (-7.736 gain     )  noise 0.028 [43.7 35.5 20.5]
+p05 ([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x
+   prose    matches      0  OFF   4.815  SCAN   4.866 (+0.051 even     )  WINDOW   4.382 (-0.433 gain     )  noise 0.076 
+   log      matches      0  OFF   3.603  SCAN   3.414 (-0.188 gain     )  WINDOW   3.848 (+0.245 LOSS     )  noise 0.058 
+   source   matches      0  OFF   5.083  SCAN   4.564 (-0.519 gain     )  WINDOW   5.118 (+0.035 even     )  noise 0.417 
+   records  matches      6  OFF   7.660  SCAN   7.688 (+0.028 even     )  WINDOW   8.382 (+0.723 LOSS     )  noise 0.028 
+   fill     matches      0  OFF   1.016  SCAN   1.009 (-0.007 even     )  WINDOW   1.010 (-0.006 even     )  noise 0.003 
+   fox      matches      0  OFF   1.103  SCAN   1.090 (-0.013 even     )  WINDOW   1.010 (-0.093 even     )  noise 0.197 
+   dense    matches    341  OFF   9.791  SCAN   7.143 (-2.648 gain     )  WINDOW   3.173 (-6.618 gain     )  noise 0.141 [117.6 85.8 38.1]
+p06 ([\\x23\\x25\\x27\\x29\\x2b\\x2d\\x2f\\x31\\x33\\x35\\x37\\x
+   prose    matches      0  OFF   4.455  SCAN   4.435 (-0.020 even     )  WINDOW   4.230 (-0.226 gain     )  noise 0.053 
+   log      matches      0  OFF   3.567  SCAN   3.579 (+0.012 even     )  WINDOW   3.636 (+0.069 even     )  noise 0.062 
+   source   matches      0  OFF   4.272  SCAN   4.202 (-0.070 even     )  WINDOW   4.810 (+0.538 UNDECIDED)  noise 0.555 
+   records  matches      6  OFF   7.659  SCAN   7.683 (+0.024 even     )  WINDOW   8.107 (+0.448 LOSS     )  noise 0.021 
+   fill     matches      0  OFF   1.017  SCAN   1.009 (-0.007 even     )  WINDOW   1.010 (-0.006 even     )  noise 0.002 
+   fox      matches      0  OFF   1.013  SCAN   1.009 (-0.004 even     )  WINDOW   1.010 (-0.003 even     )  noise 0.001 
+   dense    matches    341  OFF   8.995  SCAN   7.321 (-1.674 gain     )  WINDOW   2.899 (-6.097 gain     )  noise 0.037 [108.0 87.9 34.8]
+p07 ([^a-z ])
+   prose    matches  62578  OFF  10.614  SCAN  10.111 (-0.503 even     )  WINDOW   7.111 (-3.502 gain     )  noise 0.294 
+   log      matches 111203  OFF  15.209  SCAN  14.115 (-1.095 gain     )  WINDOW   7.531 (-7.679 gain     )  noise 0.184 
+   source   matches  61521  OFF  11.312  SCAN  10.780 (-0.532 even     )  WINDOW   7.943 (-3.369 gain     )  noise 0.423 
+   records  matches 236719  OFF  24.081  SCAN  22.675 (-1.406 gain     )  WINDOW  11.295 (-12.786 gain     )  noise 0.771 
+   fill     matches      0  OFF   1.017  SCAN   1.016 (-0.000 even     )  WINDOW   2.008 (+0.991 LOSS     )  noise 0.002 
+   fox      matches      0  OFF   1.013  SCAN   1.012 (-0.000 even     )  WINDOW   2.008 (+0.995 LOSS     )  noise 0.001 
+   dense    matches   2048  OFF  14.018  SCAN  12.520 (-1.498 gain     )  WINDOW  10.263 (-3.755 gain     )  noise 0.475 [28.0 25.0 20.5]
+p08 ([aeiou])[bcdfg][hjklm]...
+   prose    matches   1017  OFF   9.770  SCAN   9.919 (+0.149 even     )  WINDOW   5.219 (-4.551 gain     )  noise 0.181 
+   log      matches   1092  OFF   2.583  SCAN   2.511 (-0.071 even     )  WINDOW   2.710 (+0.128 even     )  noise 0.108 
+   source   matches    790  OFF   8.063  SCAN   8.280 (+0.217 even     )  WINDOW   4.966 (-3.097 gain     )  noise 0.035 
+   records  matches      0  OFF   1.423  SCAN   1.465 (+0.042 even     )  WINDOW   2.064 (+0.640 LOSS     )  noise 0.009 
+   fill     matches      0  OFF   1.018  SCAN   1.009 (-0.008 even     )  WINDOW   2.008 (+0.991 LOSS     )  noise 0.003 
+   dense    matches    585  OFF  10.223  SCAN   8.101 (-2.123 gain     )  WINDOW   3.716 (-6.508 gain     )  noise 0.483 [71.6 56.7 26.0]
+p09 ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][N
+   prose    matches      0  OFF   9.519  SCAN   3.130 (-6.389 gain     )  WINDOW   2.167 (-7.352 gain     )  noise 0.145 
+   log      matches      0  OFF   2.239  SCAN   3.468 (+1.229 LOSS     )  WINDOW   2.402 (+0.163 UNDECIDED)  noise 0.283 
+   source   matches      0  OFF   7.834  SCAN   3.198 (-4.636 gain     )  WINDOW   2.225 (-5.609 gain     )  noise 0.035 
+   records  matches      0  OFF   1.415  SCAN   4.139 (+2.724 LOSS     )  WINDOW   3.086 (+1.671 LOSS     )  noise 0.015 
+   fill     matches      0  OFF   1.017  SCAN   3.008 (+1.991 LOSS     )  WINDOW   2.007 (+0.990 LOSS     )  noise 0.004 
+   fox      matches      0  OFF   3.334  SCAN   3.008 (-0.326 gain     )  WINDOW   2.006 (-1.328 gain     )  noise 0.028 
+   dense    matches    372  OFF   9.721  SCAN  15.279 (+5.558 LOSS     )  WINDOW   2.559 (-7.163 gain     )  noise 0.034 [107.0 168.2 28.2]
+p10 ([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][N
+   prose    matches      0  OFF   9.498  SCAN   3.130 (-6.368 gain     )  WINDOW   1.861 (-7.637 gain     )  noise 0.142 
+   log      matches      0  OFF   2.227  SCAN   3.468 (+1.241 LOSS     )  WINDOW   2.082 (-0.144 gain     )  noise 0.030 
+   source   matches      0  OFF   7.872  SCAN   3.196 (-4.676 gain     )  WINDOW   1.917 (-5.954 gain     )  noise 0.072 
+   records  matches      0  OFF   1.403  SCAN   4.148 (+2.745 LOSS     )  WINDOW   2.779 (+1.376 LOSS     )  noise 0.010 
+   fill     matches      0  OFF   1.016  SCAN   3.008 (+1.992 LOSS     )  WINDOW   1.618 (+0.602 LOSS     )  noise 0.004 
+   fox      matches      0  OFF   3.333  SCAN   3.008 (-0.325 gain     )  WINDOW   1.619 (-1.714 gain     )  noise 0.021 
+   dense    matches    341  OFF   8.685  SCAN  14.575 (+5.890 LOSS     )  WINDOW   2.497 (-6.188 gain     )  noise 0.039 [104.3 175.1 30.0]
+p11 (\\d)(\\d)(\\d)
+   prose    matches    233  OFF   1.571  SCAN   1.530 (-0.041 even     )  WINDOW   1.440 (-0.131 gain     )  noise 0.046 
+   log      matches   7541  OFF   3.411  SCAN   2.704 (-0.708 gain     )  WINDOW   2.176 (-1.236 gain     )  noise 0.014 
+   source   matches     63  OFF   1.214  SCAN   1.200 (-0.014 even     )  WINDOW   1.153 (-0.061 even     )  noise 0.008 
+   records  matches   3182  OFF   2.665  SCAN   2.394 (-0.271 gain     )  WINDOW   2.111 (-0.554 gain     )  noise 0.041 
+   fill     matches      0  OFF   1.012  SCAN   1.010 (-0.001 even     )  WINDOW   1.008 (-0.004 even     )  noise 0.001 
+   fox      matches      0  OFF   1.012  SCAN   1.011 (-0.001 even     )  WINDOW   1.008 (-0.004 even     )  noise 0.000 
+   dense    matches   1024  OFF   9.265  SCAN   7.013 (-2.252 gain     )  WINDOW   5.262 (-4.003 gain     )  noise 0.124 [37.1 28.1 21.0]
+p12 (\\d{2})(?-1)
+   prose    matches     93  OFF   1.542  SCAN   1.539 (-0.003 even     )  WINDOW   1.412 (-0.130 gain     )  noise 0.047 
+   log      matches   3994  OFF   2.865  SCAN   2.461 (-0.405 gain     )  WINDOW   1.990 (-0.875 gain     )  noise 0.047 
+   source   matches     14  OFF   1.208  SCAN   1.207 (-0.001 even     )  WINDOW   1.159 (-0.049 even     )  noise 0.011 
+   records  matches   1717  OFF   2.460  SCAN   2.307 (-0.153 gain     )  WINDOW   2.034 (-0.426 gain     )  noise 0.011 
+   fill     matches      0  OFF   1.014  SCAN   1.010 (-0.003 even     )  WINDOW   1.008 (-0.006 even     )  noise 0.003 
+   fox      matches      0  OFF   1.011  SCAN   1.011 (-0.001 even     )  WINDOW   1.008 (-0.003 even     )  noise 0.001 
+   dense    matches    819  OFF  10.211  SCAN   6.111 (-4.101 gain     )  WINDOW   4.011 (-6.201 gain     )  noise 0.001 [51.1 30.6 20.1]
+p13 (\\d{2})\\g<1>
+   prose    matches     93  OFF   1.542  SCAN   1.542 (+0.001 even     )  WINDOW   1.410 (-0.132 gain     )  noise 0.018 
+   log      matches   3994  OFF   2.875  SCAN   2.473 (-0.402 gain     )  WINDOW   1.993 (-0.882 gain     )  noise 0.026 
+   source   matches     14  OFF   1.205  SCAN   1.203 (-0.003 even     )  WINDOW   1.159 (-0.046 even     )  noise 0.011 
+   records  matches   1717  OFF   2.453  SCAN   2.304 (-0.150 gain     )  WINDOW   2.035 (-0.419 gain     )  noise 0.022 
+   fill     matches      0  OFF   1.013  SCAN   1.010 (-0.002 even     )  WINDOW   1.008 (-0.005 even     )  noise 0.001 
+   fox      matches      0  OFF   1.011  SCAN   1.011 (-0.000 even     )  WINDOW   1.008 (-0.003 even     )  noise 0.001 
+   dense    matches    819  OFF  10.212  SCAN   6.111 (-4.101 gain     )  WINDOW   4.011 (-6.201 gain     )  noise 0.001 [51.1 30.6 20.1]
+p14 (\\w+?(?:\\b|))
+   prose    matches 176170  OFF  43.883  SCAN  20.626 (-23.257 gain     )  WINDOW  13.191 (-30.692 gain     )  noise 0.937 
+   log      matches 148100  OFF  39.242  SCAN  15.812 (-23.430 gain     )  WINDOW   8.196 (-31.046 gain     )  noise 0.363 
+   source   matches 160781  OFF  40.616  SCAN  19.528 (-21.088 gain     )  WINDOW  12.554 (-28.062 gain     )  noise 0.842 
+   records  matches 168775  OFF  35.617  SCAN  14.567 (-21.050 gain     )  WINDOW   7.788 (-27.829 gain     )  noise 0.471 
+   fill     matches      0  OFF   1.014  SCAN   1.013 (-0.001 even     )  WINDOW   1.008 (-0.006 even     )  noise 0.000 
+   dense    matches   2048  OFF  26.737  SCAN  13.767 (-12.970 gain     )  WINDOW   7.512 (-19.226 gain     )  noise 0.280 [53.5 27.5 15.0]
+p15 \\b(\\d{4})\\b
+   prose    matches     47  OFF   1.635  SCAN   1.645 (+0.010 even     )  WINDOW   3.482 (+1.847 LOSS     )  noise 0.012 
+   log      matches   2629  OFF   3.634  SCAN   3.252 (-0.382 gain     )  WINDOW   4.129 (+0.495 LOSS     )  noise 0.072 
+   source   matches      2  OFF   1.263  SCAN   1.222 (-0.041 even     )  WINDOW   3.156 (+1.892 LOSS     )  noise 0.464 
+   records  matches   1623  OFF   2.610  SCAN   2.422 (-0.188 UNDECIDED)  WINDOW   3.944 (+1.334 LOSS     )  noise 0.384 
+   fill     matches      0  OFF   1.018  SCAN   1.013 (-0.005 even     )  WINDOW   3.008 (+1.991 LOSS     )  noise 0.498 
+   fox      matches      0  OFF   1.013  SCAN   1.012 (-0.001 even     )  WINDOW   3.008 (+1.995 LOSS     )  noise 0.004 
+   dense    matches    819  OFF  14.413  SCAN   9.014 (-5.399 gain     )  WINDOW   5.009 (-9.403 gain     )  noise 0.080 [72.1 45.1 25.1]
+p16 \\b(\\w\\w)\\b
+   prose    matches   7703  OFF  11.558  SCAN  12.442 (+0.885 LOSS     )  WINDOW  13.544 (+1.986 LOSS     )  noise 0.095 
+   log      matches   8210  OFF   5.523  SCAN   6.601 (+1.078 LOSS     )  WINDOW   8.605 (+3.082 LOSS     )  noise 0.099 
+   source   matches   5047  OFF  10.767  SCAN  11.564 (+0.796 LOSS     )  WINDOW  13.591 (+2.824 LOSS     )  noise 0.100 
+   records  matches   9426  OFF   5.780  SCAN   6.876 (+1.096 LOSS     )  WINDOW   9.008 (+3.228 LOSS     )  noise 0.050 
+   fill     matches      0  OFF   1.346  SCAN   1.011 (-0.334 gain     )  WINDOW   5.009 (+3.664 LOSS     )  noise 0.000 
+   dense    matches   1365  OFF  15.348  SCAN  14.183 (-1.165 gain     )  WINDOW   9.928 (-5.420 gain     )  noise 0.332 [46.1 42.6 29.8]
+
+COUNTS
+  SCAN prose {'LOSS': 1, 'even': 12, 'gain': 4}
+  SCAN log {'LOSS': 3, 'UNDECIDED': 2, 'even': 2, 'gain': 10}
+  SCAN source {'LOSS': 1, 'even': 11, 'gain': 5}
+  SCAN records {'LOSS': 3, 'UNDECIDED': 1, 'even': 4, 'gain': 9}
+  SCAN fill {'LOSS': 2, 'even': 14, 'gain': 1}
+  SCAN fox {'even': 11, 'gain': 2}
+  SCAN dense {'LOSS': 2, 'even': 1, 'gain': 14}
+  WINDOW prose {'LOSS': 3, 'gain': 14}
+  WINDOW log {'LOSS': 3, 'UNDECIDED': 2, 'even': 2, 'gain': 10}
+  WINDOW source {'LOSS': 3, 'UNDECIDED': 1, 'even': 6, 'gain': 7}
+  WINDOW records {'LOSS': 8, 'gain': 9}
+  WINDOW fill {'LOSS': 7, 'even': 10}
+  WINDOW fox {'LOSS': 3, 'even': 8, 'gain': 2}
+  WINDOW dense {'gain': 17}
+
+EVERY LOSS AND UNDECIDED CELL
+  SCAN LOSS p09 ([aeiou])[bcdfg][hjklm][npqr dense 9.721 -> 15.279, +5.558 a byte, 1.57 times, noise 0.034, slower in 4 of 4 groups
+  SCAN LOSS p09 ([aeiou])[bcdfg][hjklm][npqr fill 1.017 -> 3.008, +1.991 a byte, 2.96 times, noise 0.004, slower in 4 of 4 groups
+  SCAN LOSS p09 ([aeiou])[bcdfg][hjklm][npqr log 2.239 -> 3.468, +1.229 a byte, 1.55 times, noise 0.283, slower in 4 of 4 groups
+  SCAN LOSS p09 ([aeiou])[bcdfg][hjklm][npqr records 1.415 -> 4.139, +2.724 a byte, 2.93 times, noise 0.015, slower in 4 of 4 groups
+  SCAN LOSS p10 ([aeiou])[bcdfg][hjklm][npqr dense 8.685 -> 14.575, +5.890 a byte, 1.68 times, noise 0.039, slower in 4 of 4 groups
+  SCAN LOSS p10 ([aeiou])[bcdfg][hjklm][npqr fill 1.016 -> 3.008, +1.992 a byte, 2.96 times, noise 0.004, slower in 4 of 4 groups
+  SCAN LOSS p10 ([aeiou])[bcdfg][hjklm][npqr log 2.227 -> 3.468, +1.241 a byte, 1.56 times, noise 0.030, slower in 4 of 4 groups
+  SCAN LOSS p10 ([aeiou])[bcdfg][hjklm][npqr records 1.403 -> 4.148, +2.745 a byte, 2.96 times, noise 0.010, slower in 4 of 4 groups
+  SCAN LOSS p16 \\b(\\w\\w)\\b log 5.523 -> 6.601, +1.078 a byte, 1.20 times, noise 0.099, slower in 4 of 4 groups
+  SCAN LOSS p16 \\b(\\w\\w)\\b prose 11.558 -> 12.442, +0.885 a byte, 1.08 times, noise 0.095, slower in 4 of 4 groups
+  SCAN LOSS p16 \\b(\\w\\w)\\b records 5.780 -> 6.876, +1.096 a byte, 1.19 times, noise 0.050, slower in 4 of 4 groups
+  SCAN LOSS p16 \\b(\\w\\w)\\b source 10.767 -> 11.564, +0.796 a byte, 1.07 times, noise 0.100, slower in 4 of 4 groups
+  SCAN UNDECIDED p03 ([.!?])\\s log 2.020 -> 1.764, -0.257 a byte, 0.87 times, noise 0.349, slower in 0 of 4 groups
+  SCAN UNDECIDED p04 ([[:upper:]]{2})\\b log 2.308 -> 2.178, -0.130 a byte, 0.94 times, noise 0.291, slower in 0 of 4 groups
+  SCAN UNDECIDED p15 \\b(\\d{4})\\b records 2.610 -> 2.422, -0.188 a byte, 0.93 times, noise 0.384, slower in 0 of 4 groups
+  WINDOW LOSS p03 ([.!?])\\s fill 1.015 -> 1.577, +0.561 a byte, 1.55 times, noise 0.003, slower in 4 of 4 groups
+  WINDOW LOSS p03 ([.!?])\\s fox 1.013 -> 1.558, +0.545 a byte, 1.54 times, noise 0.002, slower in 4 of 4 groups
+  WINDOW LOSS p03 ([.!?])\\s prose 1.693 -> 3.287, +1.594 a byte, 1.94 times, noise 0.015, slower in 4 of 4 groups
+  WINDOW LOSS p03 ([.!?])\\s records 1.024 -> 2.201, +1.177 a byte, 2.15 times, noise 0.000, slower in 4 of 4 groups
+  WINDOW LOSS p03 ([.!?])\\s source 1.429 -> 3.725, +2.296 a byte, 2.61 times, noise 0.016, slower in 4 of 4 groups
+  WINDOW LOSS p05 ([\\x23\\x25\\x27\\x29\\x2b\ log 3.603 -> 3.848, +0.245 a byte, 1.07 times, noise 0.058, slower in 4 of 4 groups
+  WINDOW LOSS p05 ([\\x23\\x25\\x27\\x29\\x2b\ records 7.660 -> 8.382, +0.723 a byte, 1.09 times, noise 0.028, slower in 4 of 4 groups
+  WINDOW LOSS p06 ([\\x23\\x25\\x27\\x29\\x2b\ records 7.659 -> 8.107, +0.448 a byte, 1.06 times, noise 0.021, slower in 4 of 4 groups
+  WINDOW LOSS p07 ([^a-z ]) fill 1.017 -> 2.008, +0.991 a byte, 1.97 times, noise 0.002, slower in 4 of 4 groups
+  WINDOW LOSS p07 ([^a-z ]) fox 1.013 -> 2.008, +0.995 a byte, 1.98 times, noise 0.001, slower in 4 of 4 groups
+  WINDOW LOSS p08 ([aeiou])[bcdfg][hjklm]... fill 1.018 -> 2.008, +0.991 a byte, 1.97 times, noise 0.003, slower in 4 of 4 groups
+  WINDOW LOSS p08 ([aeiou])[bcdfg][hjklm]... records 1.423 -> 2.064, +0.640 a byte, 1.45 times, noise 0.009, slower in 4 of 4 groups
+  WINDOW LOSS p09 ([aeiou])[bcdfg][hjklm][npqr fill 1.017 -> 2.007, +0.990 a byte, 1.97 times, noise 0.004, slower in 4 of 4 groups
+  WINDOW LOSS p09 ([aeiou])[bcdfg][hjklm][npqr records 1.415 -> 3.086, +1.671 a byte, 2.18 times, noise 0.015, slower in 4 of 4 groups
+  WINDOW LOSS p10 ([aeiou])[bcdfg][hjklm][npqr fill 1.016 -> 1.618, +0.602 a byte, 1.59 times, noise 0.004, slower in 4 of 4 groups
+  WINDOW LOSS p10 ([aeiou])[bcdfg][hjklm][npqr records 1.403 -> 2.779, +1.376 a byte, 1.98 times, noise 0.010, slower in 4 of 4 groups
+  WINDOW LOSS p15 \\b(\\d{4})\\b fill 1.018 -> 3.008, +1.991 a byte, 2.96 times, noise 0.498, slower in 4 of 4 groups
+  WINDOW LOSS p15 \\b(\\d{4})\\b fox 1.013 -> 3.008, +1.995 a byte, 2.97 times, noise 0.004, slower in 4 of 4 groups
+  WINDOW LOSS p15 \\b(\\d{4})\\b log 3.634 -> 4.129, +0.495 a byte, 1.14 times, noise 0.072, slower in 4 of 4 groups
+  WINDOW LOSS p15 \\b(\\d{4})\\b prose 1.635 -> 3.482, +1.847 a byte, 2.13 times, noise 0.012, slower in 4 of 4 groups
+  WINDOW LOSS p15 \\b(\\d{4})\\b records 2.610 -> 3.944, +1.334 a byte, 1.51 times, noise 0.384, slower in 4 of 4 groups
+  WINDOW LOSS p15 \\b(\\d{4})\\b source 1.263 -> 3.156, +1.892 a byte, 2.50 times, noise 0.464, slower in 4 of 4 groups
+  WINDOW LOSS p16 \\b(\\w\\w)\\b fill 1.346 -> 5.009, +3.664 a byte, 3.72 times, noise 0.000, slower in 4 of 4 groups
+  WINDOW LOSS p16 \\b(\\w\\w)\\b log 5.523 -> 8.605, +3.082 a byte, 1.56 times, noise 0.099, slower in 4 of 4 groups
+  WINDOW LOSS p16 \\b(\\w\\w)\\b prose 11.558 -> 13.544, +1.986 a byte, 1.17 times, noise 0.095, slower in 4 of 4 groups
+  WINDOW LOSS p16 \\b(\\w\\w)\\b records 5.780 -> 9.008, +3.228 a byte, 1.56 times, noise 0.050, slower in 4 of 4 groups
+  WINDOW LOSS p16 \\b(\\w\\w)\\b source 10.767 -> 13.591, +2.824 a byte, 1.26 times, noise 0.100, slower in 4 of 4 groups
+  WINDOW UNDECIDED p03 ([.!?])\\s log 2.020 -> 2.330, +0.309 a byte, 1.15 times, noise 0.349, slower in 3 of 4 groups
+  WINDOW UNDECIDED p06 ([\\x23\\x25\\x27\\x29\\x2b\ source 4.272 -> 4.810, +0.538 a byte, 1.13 times, noise 0.555, slower in 4 of 4 groups
+  WINDOW UNDECIDED p09 ([aeiou])[bcdfg][hjklm][npqr log 2.239 -> 2.402, +0.163 a byte, 1.07 times, noise 0.283, slower in 4 of 4 groups

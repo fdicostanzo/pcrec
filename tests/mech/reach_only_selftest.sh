@@ -53,6 +53,10 @@ row Sx5 'echo something-else' "SAB_FAMILY=$host_fam"
 # same row with a probe that reaches reads REACHED in REACH_ONLY.
 row Sx6 'echo something-else' "SAB_FAMILY=$other_fam"
 row Sx7 'echo MARK-OK' "SAB_FAMILY=$other_fam"
+# Sx8: a probe that passes whatever the compiler says (refused); Sx9: one that
+# passes under only one of the two fakes (a note, not a failure).
+row Sx8 '"$PCREC" --list-schema; echo MARK-OK' ''
+row Sx9 '"$PCREC" --list-schema && echo MARK-OK' ''
 bad=0
 chk() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; bad=1; fi; }
 run() { MECH_SAB_DIR="$T/defs" REACH_ONLY=1 bash "$HERE/run_sabotage_matrix.sh" "$@" > "$T/out" 2>"$T/err"; echo $?; }
@@ -81,5 +85,11 @@ MECH_SAB_DIR="$T/defs" bash "$HERE/run_sabotage_matrix.sh" Sx7 > "$T/out" 2>"$T/
 chk "normal run: Sx7 reached, then SKIPPED-other-family, counted, not UNREACHED (rc=$rc)" 'grep -q "SKIPPED-other-family" "$T/out" && ! grep -q "UNREACHED" "$T/out" && grep -q "unreached: 0.*other-family-skipped: 1" "$T/out"'
 MECH_SAB_DIR="$T/defs" bash "$HERE/run_sabotage_matrix.sh" Sx4 > "$T/out" 2>"$T/err"; rc=$?
 chk "normal run: Sx4 SKIPPED-other-family, counted, not UNREACHED (rc=$rc)" 'grep -q "SKIPPED-other-family" "$T/out" && ! grep -q "UNREACHED" "$T/out" && grep -q "unreached: 0.*other-family-skipped: 1" "$T/out"'
+rc="$(run Sx1 Sx8)"
+chk "a probe passing both fakes fails the run (rc=$rc)" '[ "$rc" = 1 ] && grep -qE "^Sx8-selftest.*VACUOUS-PROBE" "$T/out" && grep -q " vacuous=1 " "$T/out"'
+rc="$(run Sx9)"
+chk "a probe passing one fake is a note (rc=$rc)" '[ "$rc" = 0 ] && grep -qE "^Sx9-selftest.*fake:note\(true=pass,false=fail\).*REACHED" "$T/out"'
+MECH_SAB_DIR="$T/defs" bash "$HERE/run_sabotage_matrix.sh" Sx8 > "$T/out" 2>"$T/err"; rc=$?
+chk "normal run: Sx8 refused and counted an anomaly (rc=$rc)" '[ "$rc" = 1 ] && grep -q "VACUOUS-PROBE ANOMALY" "$T/out" && grep -q "anomalies: 1," "$T/out"'
 [ "$bad" = 0 ] && echo "reach_only_selftest: DONE rc=0" || { echo "reach_only_selftest: DONE rc=1"; cat "$T/out" "$T/err" | tail -30; }
 exit "$bad"

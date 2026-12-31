@@ -13,6 +13,7 @@ Deleting too much must not be possible; keeping too much is always allowed, so a
 | `scripts/scratchprune --undo RUN` | puts a run's folders back, and marks the run as wanted: no later run deletes what could not go back. Then name the folder in `scratch_keep.txt`, or the next run takes it again. |
 | `scripts/scratchprune --runs` | the runs held now |
 | `scripts/scratchprune --purge [RUN]` | deletes what has been held 24 h. `--purge RUN --now` does not wait: for a full disk only. |
+| `scripts/scratchprune --lane NAME [--apply]` | a lane at its end: its own worktree and scratch items over 100 MB, "A lane at its end" below |
 | `scripts/scratchprune --age 3 [--apply]` | the age rule by hand; `scripts/tmpdir.sh`'s prune runs it at every queue job start |
 
 Space comes back at the purge, not at `--apply`. Exit: 0 done, 1 something listed stayed, 2 refused, 75 another run works.
@@ -78,6 +79,34 @@ why and how to undo. `--now` skips the 24 hours and the mark of an undo, no prot
 An undo deletes nothing, so it asks only that the old place is free. A folder that goes in parts (rule 11) is judged as one: one
 part kept keeps all parts.
 
+## A lane at its end (`--lane NAME`, D256)
+
+`scripts/lanecheck` runs the dry run and makes each item that would move an ISSUE, so the lane is not done until it has run the
+printed `--apply` or written `keep: PATH -- why` (may repeat) in its deliver file. What the TOOL keeps is shown and is no
+issue, so a lane can always end; so is a dry run that fails.
+
+- Items: in `worktrees/NAME`, what `git ls-files -o --directory` lists (ignored and untracked; never the deliver or rulings
+  file); in `scratch/NAME`, its direct children. Only items of 100 MB or more; smaller ones pass unnamed (a small `build/`
+  stays for the manager). Measured 2026-12-31: 12 of 628 worktree items and 256 of 9741 scratch items are that large, with
+  89% and 92% of the bytes.
+- Ownership: it acts only for a caller whose current directory is in `worktrees/NAME`, or who runs that worktree's copy.
+- Rules 5 and 7 (finished, quiet) are not asked: the lane says it is done. The rest of the table above holds (`LANE_RULES`),
+  the keep list for the lane's name too. A KEEP besides:
+  - the LANE is in use: a process (the tool's own parents and whoever reads its output through a pipe aside) stands at or below its worktree or `scratch/NAME`, or names
+    either on its command line, or a queued or running job says the lane's name. That keeps ALL of the lane's items.
+  - it may be work: a tracked file under the item (index or HEAD), or a file that is untracked and NOT ignored, whatever
+    `dirty-ok:` says. Commit it, ignore it or remove it.
+  - a `keep:` line, for a link also what it leads to. One path a line, `keep:` first, no `;` in the reason. A line that cannot be read as
+    meant keeps everything. So does, while the worktree stands, a line whose path went away later: its held runs are not deleted either.
+  - a brief (its lane may have no worktree yet) or another lane's file that says the lane's name and the item's. The files
+    that begin `NAME_` do not count.
+  - a committed document (main or the lane's own branch) names it as `worktrees/NAME/..` or `scratch/NAME/..`; the lane's own
+    report also as the path in its tree, except `build` or `build/` alone.
+- Over the cap (below) the dry run keeps everything, says to ask main, and the lane passes; `--count` is main's to give.
+- Two holding runs, `lane+NAME-...` (scratch) and `tree+NAME-...` (worktree), each with `--undo RUN`. A lane deletes
+  nothing: the plain `--apply` or `--purge` deletes them after 24 h. An undo into a worktree that is gone, or was made again since, stays held.
+- The holding area is under the temp root: a worktree on another file system is refused, nothing is ever copied.
+
 ## How it removes
 
 - `scripts/saferemove.py` is the only code that removes. No `rm`, no shell, no recursive remove. One file at a time by
@@ -112,6 +141,9 @@ part kept keeps all parts.
 - Between the last check of one file and its `unlink` there is no lock. In the holding area nobody else writes.
 - The clock is trusted: a machine clock set days ahead makes everything look old. The files would still be held first; a jump while
   they are held ends the 24 hours early.
+- `--lane`: a process outside the lane's two places that names an item only relative to its own directory is not seen. An item
+  that grew over the floor after the dry run is moved too. While the worktree of a held lane run is broken (git cannot read
+  it), the plain run keeps everything.
 - macOS has no `/proc`: everything is kept there.
 
 ## The same remover in wtprune

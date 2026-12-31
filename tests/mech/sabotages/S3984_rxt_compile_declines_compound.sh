@@ -8,5 +8,5 @@ SAB_DOC_FIGURE="Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3984. lane
 SAB_EXPECT=DETECTED
 SAB_REACH_POP="tests/compound/run_shell_checks.sh|^k175row '|2"
 SAB_COUNT=1
-SAB_BEFORE='        (emit_in && (emit_in->part_role || emit_in->req)) || ir_out'
-SAB_AFTER='        (emit_in && (emit_in->part_role || emit_in->req)) || defs || compose || ir_out   /* SABOTAGE S3984 */'
+SAB_BEFORE='    rs->comp_state = (emit_in && (emit_in->part_role || emit_in->req)) || ir_out'
+SAB_AFTER='    rs->comp_state = (emit_in && (emit_in->part_role || emit_in->req)) || defs || compose || ir_out   /* SABOTAGE S3984 */'

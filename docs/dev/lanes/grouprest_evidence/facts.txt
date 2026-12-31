@@ -1,0 +1,18 @@
+today's searches (search, test in the scan): patterns {('cover', False): 182, ('unanchored', True): 116, ('rev-end', False): 71, ('empty', False): 10, ('unanchored', False): 50, ('attempt', False): 93, ('landmark-walk', False): 10}
+way (d) (search, test in the scan): patterns {('unanchored', True): 247, ('unanchored', False): 98, ('rev-end', False): 71, ('empty', False): 10, ('attempt', False): 93, ('landmark-walk', False): 13}
+p09 landmark bytes b'TVWXZ' first bytes b'aeiou'
+   prose    landmark 0.0042  first byte 0.2300 of the bytes
+   log      landmark 0.0241  first byte 0.1343 of the bytes
+   source   landmark 0.0071  first byte 0.1903 of the bytes
+   records  landmark 0.0442  first byte 0.0232 of the bytes
+   fox      landmark 0.0000  first byte 0.2630 of the bytes
+   dense    landmark 0.0908  first byte 0.0911 of the bytes
+p10 landmark bytes b'TVWXZ' first bytes b'aeiou'
+   prose    landmark 0.0042  first byte 0.2300 of the bytes
+   log      landmark 0.0241  first byte 0.1343 of the bytes
+   source   landmark 0.0071  first byte 0.1903 of the bytes
+   records  landmark 0.0442  first byte 0.0232 of the bytes
+   fox      landmark 0.0000  first byte 0.2630 of the bytes
+   dense    landmark 0.0833  first byte 0.0835 of the bytes
+g66 2048 matches, 2.000 memchr calls a match
+w80 1365 matches, 2.000 memchr calls a match

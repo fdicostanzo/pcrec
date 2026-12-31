@@ -300,9 +300,10 @@ typedef struct {
  * `DeclineKind.advice`: the VM; or nothing, for a character-stepped machine,
  * which the VM cannot read yet (`Ctx.island_route` offers no [SEL-1] retry
  * either), and for a program with an `&` ([CHECKERS] U7d), whose filters only
- * the DFA carries. */
-typedef enum { ROUTE_VM, ROUTE_ISLAND, ROUTE_SPAN, ROUTE_N } DfaRoute;
-static const char *const route_names[ROUTE_N] = { "vm", "island", "span" };
+ * the DFA carries; or the VM without the machine, where the machine is the
+ * prefilter `-fprefilter` demands: the VM is the engine there already. */
+typedef enum { ROUTE_VM, ROUTE_ISLAND, ROUTE_SPAN, ROUTE_FORCED, ROUTE_N } DfaRoute;
+static const char *const route_names[ROUTE_N] = { "vm", "island", "span", "forced" };
 
 /* The common advice cells: the other engine where there is one; on the
  * island the ASCII word set, which is byte-expressible. ADVICE_OWN: the row's
@@ -310,6 +311,7 @@ static const char *const route_names[ROUTE_N] = { "vm", "island", "span" };
  * row cannot be reached on, and `decline_arrival` says so if it is. */
 #define ADVICE_VM     "try --engine=vm"
 #define ADVICE_ISLAND "restrict the word set with (?aW)"
+#define ADVICE_FORCED "drop -fprefilter"
 #define ADVICE_OWN    ""
 
 typedef struct {
@@ -442,8 +444,9 @@ typedef enum {
     DK_STATES_GOTO, DK_K7, DK_AUTO, DK_NFA, DK_LOOK_CELLS, DK_WORK, DK_N
 } DeclineKindId;
 
-#define ADVICE(span) { [ROUTE_VM] = ADVICE_VM, [ROUTE_ISLAND] = ADVICE_ISLAND, [ROUTE_SPAN] = (span) }
-#define OWN_TEXT     { ADVICE_OWN, ADVICE_OWN, ADVICE_OWN }
+#define ADVICE(span) { [ROUTE_VM] = ADVICE_VM, [ROUTE_ISLAND] = ADVICE_ISLAND, [ROUTE_SPAN] = (span), \
+                       [ROUTE_FORCED] = ADVICE_FORCED }
+#define OWN_TEXT     { ADVICE_OWN, ADVICE_OWN, ADVICE_OWN, ADVICE_OWN }
 #define FEWER        "use fewer different ones"
 static const DeclineKind decline_kinds[DK_N] = {
     [DK_CTX_SETS]  = { "context-sets",  false, false, false, false, why_count, say_list,   ADVICE(FEWER) },
@@ -455,20 +458,22 @@ static const DeclineKind decline_kinds[DK_N] = {
     [DK_STATES]    = { "states",        false, false, false, false, why_count, say_table_states,
                        ADVICE(ADVICE_OWN) },
     [DK_STATES_GOTO] = { "states-goto", false, false, false, false, why_count, say_states,
-                       { [ROUTE_VM] = ADVICE_VM, [ROUTE_SPAN] = "raise with --max-dfa-states-goto" },
+                       { [ROUTE_VM] = ADVICE_VM, [ROUTE_SPAN] = "raise with --max-dfa-states-goto",
+                         [ROUTE_FORCED] = ADVICE_FORCED },
                        .raise = "--max-dfa-states-goto" },
     [DK_K7]        = { "k7",            false, false, false, false, why_k7,    say_k7,
                        { [ROUTE_VM]     = ADVICE_VM ", or raise with --max-subset-elems",
                          [ROUTE_ISLAND] = ADVICE_ISLAND ", or raise with --max-subset-elems",
-                         [ROUTE_SPAN]   = "raise with --max-subset-elems" },
+                         [ROUTE_SPAN]   = "raise with --max-subset-elems",
+                         [ROUTE_FORCED] = ADVICE_FORCED ", or raise with --max-subset-elems" },
                        .noun = "state-set elements", .raise = "--max-subset-elems" },
     [DK_AUTO]      = { "auto-budget",   true,  true,  false, false, why_auto,  say_auto,   OWN_TEXT },
     [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count, say_nfa,    OWN_TEXT,
                        .raise = "--max-nfa-states" },
     [DK_LOOK_CELLS] = { "lookaround-cells", false, true, false, false, why_look_cells,
-                        say_look_cells, { [ROUTE_VM] = ADVICE_OWN, [ROUTE_ISLAND] = ADVICE_OWN } },
+                        say_look_cells, { [ROUTE_VM] = ADVICE_OWN, [ROUTE_ISLAND] = ADVICE_OWN, [ROUTE_FORCED] = ADVICE_OWN } },
     [DK_WORK]      = { "one-pass-work", false, false, false, false, why_count, say_work,
-                       { [ROUTE_VM] = "-fno-one-pass-caret" } },
+                       { [ROUTE_VM] = "-fno-one-pass-caret", [ROUTE_FORCED] = "-fno-one-pass-caret" } },
 };
 #undef ADVICE
 #undef OWN_TEXT
@@ -492,7 +497,10 @@ static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
         bool island, DeclineKindId k, DeclineArg a)
 {
     const DeclineKind *r = &decline_kinds[k];
-    const DfaRoute route = cx->span ? ROUTE_SPAN : island ? ROUTE_ISLAND : ROUTE_VM;
+    const bool forced = pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER) &&
+                        cx->job && cx->job->fit.chosen == ENGM_VM;
+    const DfaRoute route = cx->span ? ROUTE_SPAN : island ? ROUTE_ISLAND
+                         : forced ? ROUTE_FORCED : ROUTE_VM;
     const char *advice = r->advice[route];
     if (!advice)
         pcrec_ctx_fail(cx, 0, "internal error: limit '%s' has no text for the "
@@ -4434,7 +4442,9 @@ static void origins_build(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m, const Mach *
  * DECLINE frame (below) and returns with `d->overflowed` set — a selection
  * outcome for a machine nothing needs, never a diagnostic, per `[SEL-1]`.
  * Resets `d`'s per-machine fields unconditionally at entry: one `Dfa` is
- * reused across a compile's several builds.
+ * reused across a compile's several builds (K283: `n` and the hash table
+ * too; `st`/`cap` are kept for reuse). A memo restore builds nothing and
+ * resets its own arrays (`pcrec_build_min_dfa`).
  *
  * [OPT-RETRY-REUSE] A PURE FUNCTION OF A NAMED KEY, and the compile relies on
  * it: every caller goes through `pcrec_build_min_dfa` (src/opt/dfamemo.c),
@@ -4453,6 +4463,12 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * from the very first `make_state` below. */
     d->optional = optional;
     d->overflowed = false;
+    /* K283 a second build must not intern into the first one's states (the
+     * finish listing builds ahead of the attach) */
+    free(d->tab);
+    d->tab = NULL;
+    d->tabcap = 0;
+    d->n = 0;
     d->prio_seen = 0;
     d->stored = d->walked = d->links = d->work = 0;
     /* [CHECKERS] U2c-3 the machine's own outputs, reset with the rest */
@@ -4876,6 +4892,31 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
                               "above 1 (endmark.md R.3)");
 }
 
+/* K284: after a decline released a build's arena, `d` names none of it: not
+ * the states' arrays (the states go with their table), not the finish's
+ * origins, the facts' view list, the segment tables or the code-point sets of
+ * its contexts. The counts that are plain numbers stay. Every member of `Dfa`
+ * that points into the arena is listed here, but for `seedcol`, which the
+ * caller empties with the state view; a new one joins this list. */
+static void dfa_forget_released(Dfa *d)
+{
+    free(d->st);
+    d->st = NULL;
+    d->cap = 0;
+    free(d->tab);
+    d->tab = NULL;
+    d->tabcap = 0;
+    d->org = NULL;
+    d->facts = (PcrecDfaFacts){ .edge_read = NULL };
+    d->seg_lo = NULL;
+    d->seg_atom = NULL;
+    d->nseg = 0;
+    memset(d->ctx, 0, sizeof d->ctx);
+    d->nctx = 0;
+    memset(d->iset, 0, sizeof d->iset);
+    d->niset = 0;
+}
+
 /* [CHECKERS] U2c-2 THE DECLINE FRAME of an OPTIONAL build (checkers.md
  * §3.11, "The ONE decline exit"; D109 addendum): runs `body(cx, arg)` for
  * machine `d`; returns false when it declined. A MANDATORY build arms
@@ -4891,7 +4932,8 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
  * landing unwinds the registries to the marks (the arena's top included:
  * every byte the build allocated is released), the frame is popped and the
  * machine is marked overflowed (the one writer of `d->overflowed = true`)
- * with its state view emptied.
+ * with its state view emptied and no pointer left into what was released
+ * (`dfa_forget_released`, K284).
  * Only declines land here: a refusal or an allocation failure inside the
  * build unwinds to the compile's FAIL frame (K60's class stays out), whose
  * landing discards this frame. Nothing the jump skips owns heap: `d->st` and
@@ -4925,6 +4967,7 @@ bool pcrec_decline_framed(Ctx *cx, Dfa *d, bool optional,
          * r163 R-3 with U2c-3's column) */
         d->seedcol = NULL;
         d->nprime = 0;
+        dfa_forget_released(d);
         return false;
     }
     body(cx, arg);

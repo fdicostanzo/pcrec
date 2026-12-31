@@ -1,0 +1,6 @@
+Planted faults, all in one compiler: env MUT=<n> /var/tmp/pcrec-pcrec/scratch/crit-finc-code/borrow.b50e0e99/build/pcrec (MUT unset or 0 = the subject; pcrec-harness beside it).
+The edits: /var/tmp/pcrec-pcrec/scratch/crit-finc-code/plants/mut.patch (search `mut(<n>)` or `case <n>:`). Verdicts: /var/tmp/pcrec-pcrec/scratch/crit-finc-code/plants/verdict.txt, logs /var/tmp/pcrec-pcrec/scratch/crit-finc-code/plants/log/<n>.<suite>.log.
+Suites, in this order, stop at the first red (so SEEN names ONE suite, not all): reject core fixedcaps dfastamps fallbacktable vmidentity vmfree. `finish` = tests/captures/run_finish.sh, run for some survivors (results.txt).
+One suite on one plant: /var/tmp/pcrec-pcrec/scratch/crit-finc-code/plants/one.sh <n> <suite> (a result line lands in /var/tmp/pcrec-pcrec/scratch/crit-finc-code/plants/results.txt); another script: give its path from the tree's root.
+Coordinator's results on survivors, to check: 3 (rows 1 and 2 swapped) moves '^\b(?:a+&aa)' with --features all,bool-ops -e utf8 --ucp and no suite sees it; 55 and 34 are seen by finish.
+SURVIVORS of the seven (table edits: 10 'empty' above 'vm-asked'; 24 'split' above 'no-groups'; 26 'dfa-refused' above 'split'; 28 fill_serves always true): see verdict.txt.

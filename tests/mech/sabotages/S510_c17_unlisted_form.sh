@@ -13,7 +13,8 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="memfnmanifest"
 SAB_DESC='a memchr( search text is planted in emit_dead_group_fill, an emitter no site-manifest row names: a search site pcrec spells outside the manifest'
 SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/memfnmanifest_report.md §4); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S510.'
-SAB_REACH='grep -q "emit_dead_group_fill" "$TREE/tests/memfn/site_manifest.tsv" || echo REACH-UNLISTED'
+# The line is printed only after the tree's compiler has emitted a matcher.
+SAB_REACH='grep -q "emit_dead_group_fill" "$TREE/tests/memfn/site_manifest.tsv" || { "$PCREC" -p rx -o - --pattern abc | grep -q rx_search && echo REACH-UNLISTED; }'
 SAB_REACH_EXPECT='REACH-UNLISTED'
 SAB_REACH_POP='src/gen/emit_dfa.c|^static void emit_dead_group_fill\(|1'
 SAB_EXPECT=DETECTED

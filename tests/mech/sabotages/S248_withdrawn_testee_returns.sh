@@ -32,8 +32,10 @@ SAB_COUNT=1
 # and on the fixed 5-token PARSER ARM grep in
 # tests/rxtsource/run_rxtsource_tests.sh reaching src/parse/rxt_schema.def
 # unconditionally (it always runs, not gated on any corpus population).
-SAB_REACH='"$PCREC" --list-schema | awk -F"\t" "\$1 == \"config\" && \$2 == \"testee\" { n++ } END { print n+0 }"'
-SAB_REACH_EXPECT='0'
+# The count is printed only where the dump also shows the CONFIG `analysis`
+# row, so a compiler that prints nothing gives no count.
+SAB_REACH='"$PCREC" --list-schema | awk -F"\t" "\$1 == \"config\" && \$2 == \"testee\" { n++ } \$1 == \"config\" && \$2 == \"analysis\" { a++ } END { if (a) print \"testee-rows=\" n+0 }"'
+SAB_REACH_EXPECT='testee-rows=0'
 # [FINDINGS] B0 RE-ANCHOR (lane findb0, 2026-09-26): the CONFIG `analysis`
 # row became TOKEN/AT_MOST_ONE (it names ONE bundle); the anchor is that
 # row's new text, copied from the tree. INTENT RE-VERIFIED: the plant

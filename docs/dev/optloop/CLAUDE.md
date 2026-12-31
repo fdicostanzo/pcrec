@@ -90,3 +90,4 @@ Later rounds
 `../plan.md`, `../decisions.md` (D77, D119, D144, D150, D151), `docs/design/` (design notes cited above), `../lanes/` (lane reports), pcrec-bench's `docs/dev/outbox_to_pcrec.md` / `inbox_from_pcrec.md`.
 
 History (long narrative, dated notes, measurements, per-lane records; not auto-injected): docs/dev/history/claude_md/docs__dev__optloop.md
+- `eqdfa_2026-12-30.py`: model of a DFA that compares with the byte D back, for fixed-distance backreferences ([BREF-OPT] piece 3).

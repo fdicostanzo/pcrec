@@ -11,7 +11,8 @@ usage: finish_check.py HARNESS WORKDIR [-j N] [-v] POPULATION[:SEED:N] ...
 Each population states its REACH (REACH below): what its matches must have met, red at zero; `named` also has one for a
 single pattern (finish_pops.MUST). `named`, `declined`, `fields`, `big` and `family` say, pattern by pattern, whether there IS a finish; a
 generated one has a FLOOR of finishes, and elsewhere a decline is counted under its reason. A crash, a refusal, or a pattern of
-JUDGED without a match that libpcre2 finished is red."""
+JUDGED without a match that libpcre2 finished is red. 
+Before the populations, ALONE: the listing leaves its compile alone."""
 ""
 import argparse
 import ctypes as C
@@ -70,6 +71,50 @@ def listing(pat, flags, utf8, opts=()):
     if j >= 0:
         return None, 'declined: ' + t[j + 24:].split('\n')[0]
     return None, 'BROKEN compile: neither a listing nor a decline'
+
+
+# the lever only looks (K283): the same compile with and without it ends the same way. (pattern, refused?, the
+# line the listing says, reason included: a case that lists something else no longer reaches what it is here for)
+OVER = b'finish-listing declined the machine that finds them is over a limit (4096 states)'
+LISTED = b'finish-listing begin finish-search'
+ALONE = ((b'((a)|ab){0,3000}c', True, OVER), (b'(a|b)*a(?:a|b){13}', True, OVER), (b'((a)|ab){0,4000}c', True, OVER),
+         (b'(a*)(b*)', False, LISTED), (b'(a)?(.)*.', False, LISTED))
+
+
+def split_trace(err):
+    """-> (stderr without the build trace's lines, the set of the trace's lines for a finish's build)"""
+    lines = err.split(b'\n')
+    return (b'\n'.join(x for x in lines if not x.startswith(b'DFA')),
+            {x for x in lines if x.startswith(b'DFABUILD\tsite=finish')})
+
+
+def lever_alone():
+    """-> the number of ALONE cases where the listing changed how the compile ended, or what the finish's build
+    did: the trace of the build the compile runs after the listing's says what a plain compile's says"""
+    env = dict(os.environ, PCREC_DFA_BUILD_TRACE='1')
+    bad = 0
+    for pat, refused, line in ALONE:
+        cmd = [ENV['harness'], '--features', 'all', '--engine=dfa', '-p', 'rx', '-o', '-', '--pattern', pat]
+        try:
+            a, b = (subprocess.run(cmd + extra, stdin=subprocess.DEVNULL, capture_output=True, timeout=ENV['wall'], env=env)
+                    for extra in ([], ['--harness=finish-listing']))
+        except subprocess.TimeoutExpired:
+            why = 'TIMEOUT'
+        else:
+            aerr, abuilds = split_trace(a.stderr)
+            berr, bbuilds = split_trace(b.stderr)
+            why = ('without the listing, exit %d where %d is expected' % (a.returncode, refused) if a.returncode != refused else
+                   'exit %d with the listing, %d without' % (b.returncode, a.returncode) if b.returncode != a.returncode else
+                   'not the listing line expected' if line not in berr.split(b'\n') else
+                   'the listing changed what the compile says' if not berr.endswith(aerr) else
+                   'no build trace for the finish' if not abuilds else
+                   'the listing changed the build the compile runs' if abuilds != bbuilds else
+                   'the listing changed the artifact' if b.stdout != a.stdout else None)
+        if why:
+            bad += 1
+            print('WRONG', 'lever alone', pat.decode(), why, sep='\t')
+    print('the lever alone: patterns %d, WRONG %d' % (len(ALONE), bad))
+    return bad
 
 
 def one(job):
@@ -131,7 +176,8 @@ def main():
     if a.evidence:
         sys.path.insert(0, os.path.abspath(a.evidence))
         import pops as extra
-    red = good = 0
+    red = lever_alone()
+    good = len(ALONE) - red
     with ProcessPoolExecutor(a.j, initializer=settle, initargs=(dict(ENV),)) as pool:
         for spec in a.pops:
             pop, seed, n = (spec.split(':') + ['1', '0'])[:3]

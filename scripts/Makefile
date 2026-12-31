@@ -76,6 +76,6 @@ tests/hooks.testreport: hooks/pcre2_ref_guard.sh hooks/test_pcre2_ref_guard.sh
 
 # the remover (D226): four tests run it, and one reads all five tools' text. They run in `make test` too (test-remover).
 tests/borrowtree.testreport: scratchprune saferemove.py lanecheck tests/borrowtree_cases.py tests/scratchprune_cases.py tests/wipe.py
-tests/scratchprune.testreport: saferemove.py tmpdir.sh wtprune borrowtree tests/scratchprune_cases.py tests/wipe.py
+tests/scratchprune.testreport: lanecheck saferemove.py tmpdir.sh wtprune borrowtree tests/scratchprune_cases.py tests/wipe.py
 tests/tmpdir.sh.testreport: scratchprune saferemove.py tests/wipe.py
 tests/wtprune.testreport: saferemove.py

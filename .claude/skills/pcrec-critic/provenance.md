@@ -314,3 +314,13 @@ old text is `git show d376f300c:.claude/skills/pcrec-critic/SKILL.md`; the map f
 - CPLX-9: r283 F1, F3: refusal cost 68 G instructions where finishing cost 0.46 G; charging false matches alone made it worse
 - CPLX-10: r300 F2: filters measured to 240, never the repeat around them; 26 s for 2,411 bytes
 - CPLX-11: r300 F1: 1.7x slower on today's lookarounds with 0 changed bytes
+- SIM-48: r427 F1, F2: the next row (moving groups by default) ended in an internal error; reading alone had missed both hand tests
+- CHECK-3 (`--compile`): r427 F4: S5988's anchor held, its planted text named a deleted field
+- BR-30: r427: a patch with absolute paths did not apply
+- HARN-7: r434 F13: three runs shared five placements; a "class that loses 2 cycles" vanished under new ones
+- SC-62: r426 LOOP-1: a pointer formed past the end, found on three judged rows of the frozen list (kit's proposal)
+- READY-13, READY-14: r436 G2 (`^(\p{Xwd}{1,3})?$` no longer needs its retry), G3 (main's exception named a class the rule never asks)
+- CHECK-42, CHECK-43: r435 CHECKS-1 (the glob joined two runs), CHECKS-3 (`remeasure` recorded, comparison removed, all green)
+- GEN-6: r437 GENERAL-1: a probe left by the one exit that did not ask for it, and a pattern was refused with an empty message
+- SC-40 (build flags): r437: a kit compiler lacked one -D of the script it was named after
+- SC-40 (usage errors), SC-61 (survivors): r439: two usage errors compared as SAME; a "no suite sees this" that a fourth suite refuted

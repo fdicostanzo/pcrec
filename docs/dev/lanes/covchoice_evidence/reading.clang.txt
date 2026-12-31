@@ -1,0 +1,268 @@
+== 1. today (COV) against the old scan (UNA), natural mean
+walk            126 | slower  26 ( 27 patterns) sum median worst  31.98   1.01   4.72 | faster  70 -448.49  -5.67 -15.57 | mean -3.31
+walk-table       46 | slower   0 (  0 patterns) sum median worst      -      -      - | faster  44 -251.66  -5.05 -14.68 | mean -5.46
+hop              28 | slower   2 (  2 patterns) sum median worst   0.46   0.23   0.30 | faster  26 -88.80  -3.85  -6.31 | mean -3.16
+two-memchr       55 | slower   1 (  1 patterns) sum median worst   0.32   0.32   0.32 | faster  49 -64.60  -1.29  -2.97 | mean -1.17
+memchr+test      40 | slower   0 (  0 patterns) sum median worst      -      -      - | faster  13  -7.66  -0.22  -4.11 | mean -0.19
+memchr+literal   40 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   5  -1.62  -0.12  -0.64 | mean -0.04
+-- made text none 
+walk            126 | slower  37 ( 45 patterns) sum median worst  41.22   1.11   1.90 | faster   3  -2.60  -0.64  -1.46 | mean +0.37
+walk-table       46 | slower   2 (  2 patterns) sum median worst   1.74   0.87   1.24 | faster   4  -2.49  -0.62  -0.65 | mean +0.05
+hop              28 | slower   7 (  8 patterns) sum median worst  24.34   3.62   4.00 | faster  21 -16.58  -0.86  -1.32 | mean +0.28
+two-memchr       55 | slower   4 (  7 patterns) sum median worst   3.87   1.10   1.63 | faster  46 -54.21  -1.18  -1.80 | mean -0.92
+memchr+test      40 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean +0.00
+memchr+literal   40 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean +0.00
+-- made text dense 
+walk            126 | slower   0 (  0 patterns) sum median worst      -      -      - | faster 124 -1202.51 -13.41 -19.56 | mean -9.54
+walk-table       46 | slower   0 (  0 patterns) sum median worst      -      -      - | faster  46 -595.53 -14.41 -39.87 | mean -12.95
+hop              28 | slower   6 (  6 patterns) sum median worst   6.07   1.03   1.28 | faster  22 -40.58  -1.51  -6.71 | mean -1.23
+two-memchr       55 | slower  23 ( 38 patterns) sum median worst  32.60   1.31   2.14 | faster  29 -5402.07  -8.74 -5170.86 | mean -97.61
+memchr+test      40 | slower   0 (  0 patterns) sum median worst      -      -      - | faster  40 -352.04  -7.46 -23.61 | mean -8.80
+memchr+literal   40 | slower   0 (  0 patterns) sum median worst      -      -      - | faster  40 -361.73  -7.31 -19.79 | mean -9.04
+-- made text near 
+walk             38 | slower  10 ( 10 patterns) sum median worst  47.58   4.10  20.53 | faster  24 -64.44  -1.88  -4.80 | mean -0.47
+walk-table       10 | slower   3 (  4 patterns) sum median worst  12.69   4.25   4.68 | faster   3  -6.47  -2.73  -3.31 | mean +0.68
+hop              25 | slower  11 ( 11 patterns) sum median worst  25.14   1.11   8.97 | faster  14 -18.11  -1.56  -1.69 | mean +0.28
+two-memchr       18 | slower   9 ( 13 patterns) sum median worst  52.86   6.02   7.86 | faster   6 -29.11  -5.94 -10.54 | mean +1.32
+memchr+test      38 | slower  17 ( 30 patterns) sum median worst  81.89   0.84  17.29 | faster  15 -16.28  -1.43  -2.31 | mean +1.73
+memchr+literal   32 | slower  10 ( 34 patterns) sum median worst  11.04   0.37   7.08 | faster   4  -0.47  -0.10  -0.19 | mean +0.33
+-- made text short (cycles a call)
+walk            126 | slower  31 ( 35 patterns) sum median worst 457.36  15.10  33.79 | faster  48 -238.48  -2.51 -67.57 | mean +1.66
+walk-table       46 | slower   1 (  1 patterns) sum median worst  23.09  23.09  23.09 | faster  39 -134.18  -3.71 -11.81 | mean -2.74
+hop              28 | slower   3 (  3 patterns) sum median worst  12.80   3.53   6.70 | faster  23 -306.32  -6.77 -56.03 | mean -10.51
+two-memchr       55 | slower   7 ( 10 patterns) sum median worst  74.05   9.65  19.41 | faster  22 -311.22 -13.18 -27.86 | mean -6.01
+memchr+test      40 | slower   0 (  0 patterns) sum median worst      -      -      - | faster  24 -133.12  -4.67 -22.27 | mean -3.45
+memchr+literal   40 | slower   0 (  0 patterns) sum median worst      -      -      - | faster  20 -44.44  -1.75  -5.35 | mean -1.37
+-- by share of the searched set, walk
+  0.00-0.02  28 | slower  14 ( 15 patterns) sum median worst  10.26   0.43   2.84 | faster   2  -0.76  -0.38  -0.52 | mean +0.34
+  0.02-0.10  44 | slower  10 ( 10 patterns) sum median worst  19.41   1.61   4.72 | faster  17 -23.01  -0.86  -6.37 | mean -0.08
+  0.10-0.35  20 | slower   2 (  2 patterns) sum median worst   2.30   1.15   1.33 | faster  17 -45.16  -1.82  -8.03 | mean -2.17
+  0.35-0.70   7 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   7 -45.30  -5.87  -9.28 | mean -6.47
+  0.70-1.01  27 | slower   0 (  0 patterns) sum median worst      -      -      - | faster  27 -334.26 -13.43 -15.57 | mean -12.38
+-- by share of the searched set, walk-table
+  0.00-0.02   4 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   4  -1.27  -0.29  -0.51 | mean -0.32
+  0.02-0.10   8 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   8 -16.32  -2.21  -2.66 | mean -2.04
+  0.10-0.35  11 | slower   0 (  0 patterns) sum median worst      -      -      - | faster  10 -44.46  -4.19  -8.69 | mean -4.03
+  0.35-0.70   3 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   3 -16.17  -5.39  -5.42 | mean -5.39
+  0.70-1.01  20 | slower   0 (  0 patterns) sum median worst      -      -      - | faster  19 -173.44  -9.17 -14.68 | mean -8.65
+-- by share of the searched set, hop
+  0.00-0.02   0 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean +0.00
+  0.02-0.10   0 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean +0.00
+  0.10-0.35  13 | slower   1 (  1 patterns) sum median worst   0.30   0.30   0.30 | faster  12 -53.44  -4.30  -6.31 | mean -4.09
+  0.35-0.70   0 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean +0.00
+  0.70-1.01  15 | slower   1 (  1 patterns) sum median worst   0.16   0.16   0.16 | faster  14 -35.37  -2.61  -4.39 | mean -2.35
+== 2. cures against today, natural mean; then no match; then dense; then near
+ASM  walk        nat    126 | slower   1 (  1 patterns) sum median worst   0.07   0.07   0.07 | faster   2  -1.41  -0.70  -0.93 | mean +0.00
+ASM  walk        none   126 | slower   1 (  1 patterns) sum median worst   0.25   0.25   0.25 | faster   7  -5.58  -1.00  -1.50 | mean -0.04
+ASM  walk        dense  126 | slower   4 (  4 patterns) sum median worst   2.36   0.48   1.00 | faster   0      -      -      - | mean +0.09
+ASM  walk        near    38 | slower   1 (  1 patterns) sum median worst   0.44   0.44   0.44 | faster   0      -      -      - | mean +0.08
+ASM  walk        vs old scan nat 126 | slower  25 ( 26 patterns) sum median worst  32.58   1.13   4.75 | faster  65 -447.71  -5.92 -15.82 | mean -3.31
+TAB  walk        nat    126 | slower  25 ( 37 patterns) sum median worst   6.73   0.26   0.58 | faster  41 -55.00  -1.08  -5.04 | mean -0.39
+TAB  walk        none   126 | slower   0 (  0 patterns) sum median worst      -      -      - | faster  34 -37.03  -1.06  -1.90 | mean -0.30
+TAB  walk        dense  126 | slower   4 (  6 patterns) sum median worst   0.51   0.12   0.18 | faster  19 -18.16  -0.75  -1.87 | mean -0.22
+TAB  walk        near    38 | slower   1 (  1 patterns) sum median worst   0.08   0.08   0.08 | faster   4  -2.19  -0.45  -0.98 | mean -0.11
+TAB  walk        vs old scan nat 126 | slower   4 (  4 patterns) sum median worst   1.15   0.29   0.45 | faster  83 -465.56  -2.71 -15.81 | mean -3.70
+TA   walk        nat    126 | slower  27 ( 47 patterns) sum median worst   9.39   0.29   1.20 | faster  44 -54.75  -0.97  -5.09 | mean -0.36
+TA   walk        none   126 | slower   1 (  1 patterns) sum median worst   0.38   0.38   0.38 | faster  36 -38.89  -1.00  -1.90 | mean -0.35
+TA   walk        dense  126 | slower   8 ( 10 patterns) sum median worst   4.05   0.21   1.75 | faster  16 -15.11  -0.73  -1.78 | mean -0.10
+TA   walk        near    38 | slower   5 (  5 patterns) sum median worst   3.84   0.62   1.44 | faster   2  -1.94  -0.97  -1.63 | mean +0.07
+TA   walk        vs old scan nat 126 | slower   4 (  4 patterns) sum median worst   1.56   0.43   0.53 | faster  83 -463.01  -2.64 -15.56 | mean -3.67
+ASM  walk-table  nat     46 | slower   1 (  2 patterns) sum median worst   0.25   0.25   0.25 | faster   0      -      -      - | mean +0.06
+ASM  walk-table  none    46 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   1  -1.12  -1.12  -1.12 | mean -0.08
+ASM  walk-table  dense   46 | slower   1 (  1 patterns) sum median worst   1.36   1.36   1.36 | faster   0      -      -      - | mean +0.21
+ASM  walk-table  near    10 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean +0.03
+ASM  walk-table  vs old scan nat  46 | slower   1 (  1 patterns) sum median worst   0.77   0.77   0.77 | faster  44 -249.31  -5.01 -14.43 | mean -5.40
+C68  hop         nat      5 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   2  -2.10  -1.05  -1.37 | mean -0.41
+C68  hop         none     5 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   5 -18.73  -3.74  -3.87 | mean -3.75
+C68  hop         dense    5 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   2  -1.69  -0.84  -1.08 | mean -0.40
+C68  hop         near     4 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   4 -13.60  -3.13  -4.79 | mean -3.40
+C68  hop         vs old scan nat   5 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   5 -14.94  -2.87  -4.26 | mean -2.99
+NOH  hop         nat     28 | slower  18 ( 18 patterns) sum median worst 114.00   5.81  11.26 | faster   4  -2.93  -0.71  -1.31 | mean +3.96
+NOH  hop         none    28 | slower  21 ( 21 patterns) sum median worst  24.73   0.95   1.95 | faster   7 -23.36  -3.62  -3.75 | mean +0.05
+NOH  hop         dense   28 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   8  -4.63  -0.40  -1.75 | mean -0.18
+NOH  hop         near    25 | slower   6 (  6 patterns) sum median worst 104.75  14.26  28.82 | faster   7 -22.62  -3.12  -4.80 | mean +3.28
+NOH  hop         vs old scan nat  28 | slower  13 ( 13 patterns) sum median worst  43.83   1.62   7.45 | faster  11 -19.52  -1.68  -4.26 | mean +0.80
+HBR  hop         nat     28 | slower   4 (  5 patterns) sum median worst   1.32   0.34   0.41 | faster  20  -7.97  -0.28  -1.63 | mean -0.24
+HBR  hop         none    28 | slower   0 (  0 patterns) sum median worst      -      -      - | faster  28 -29.87  -0.34  -4.38 | mean -1.07
+HBR  hop         dense   28 | slower   3 (  4 patterns) sum median worst   1.10   0.38   0.42 | faster   1  -0.68  -0.68  -0.68 | mean +0.03
+HBR  hop         near    25 | slower   3 (  3 patterns) sum median worst   0.81   0.30   0.43 | faster  10 -15.63  -0.41  -4.38 | mean -0.59
+HBR  hop         vs old scan nat  28 | slower   1 (  1 patterns) sum median worst   0.23   0.23   0.23 | faster  27 -95.17  -4.08  -6.54 | mean -3.39
+-- walk, TA against today by share of the searched set
+  0.00-0.02  28 | slower   1 (  1 patterns) sum median worst   0.08   0.08   0.08 | faster  17 -11.26  -0.35  -2.93 | mean -0.38
+  0.02-0.10  44 | slower   9 ( 21 patterns) sum median worst   1.31   0.13   0.26 | faster  17 -27.59  -1.39  -5.09 | mean -0.61
+  0.10-0.35  20 | slower   8 ( 13 patterns) sum median worst   2.74   0.34   0.57 | faster   6  -7.73  -1.38  -2.35 | mean -0.25
+  0.35-0.70   7 | slower   7 (  7 patterns) sum median worst   3.61   0.47   0.70 | faster   0      -      -      - | mean +0.52
+  0.70-1.01  27 | slower   2 (  5 patterns) sum median worst   1.65   0.83   1.20 | faster   4  -8.17  -2.18  -3.21 | mean -0.23
+-- walk, TA against today by compares
+   1   4 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean +0.16
+   2  68 | slower  23 ( 35 patterns) sum median worst   7.05   0.29   0.70 | faster   8  -2.22  -0.22  -0.82 | mean +0.09
+   3  22 | slower   2 (  7 patterns) sum median worst   0.69   0.35   0.57 | faster  13 -11.85  -0.71  -2.93 | mean -0.55
+   4  24 | slower   2 (  5 patterns) sum median worst   1.65   0.83   1.20 | faster  16 -32.97  -1.64  -5.09 | mean -1.33
+   5   8 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   7  -7.71  -1.23  -1.61 | mean -0.93
+-- walk, TAB against today by share of the searched set
+  0.00-0.02  28 | slower   1 (  1 patterns) sum median worst   0.06   0.06   0.06 | faster  17 -11.47  -0.35  -3.06 | mean -0.39
+  0.02-0.10  44 | slower   9 ( 13 patterns) sum median worst   1.34   0.12   0.49 | faster  14 -25.39  -1.42  -5.04 | mean -0.57
+  0.10-0.35  20 | slower   7 ( 12 patterns) sum median worst   1.66   0.26   0.34 | faster   6  -8.60  -1.62  -2.52 | mean -0.37
+  0.35-0.70   7 | slower   7 (  7 patterns) sum median worst   3.24   0.49   0.58 | faster   0      -      -      - | mean +0.46
+  0.70-1.01  27 | slower   1 (  4 patterns) sum median worst   0.44   0.44   0.44 | faster   4  -9.54  -2.71  -3.33 | mean -0.32
+-- walk, TAB against today by compares
+   1   4 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean +0.01
+   2  68 | slower  23 ( 27 patterns) sum median worst   6.01   0.20   0.58 | faster   7  -1.40  -0.21  -0.26 | mean +0.10
+   3  22 | slower   1 (  6 patterns) sum median worst   0.28   0.28   0.28 | faster  12 -12.32  -0.76  -3.06 | mean -0.61
+   4  24 | slower   1 (  4 patterns) sum median worst   0.44   0.44   0.44 | faster  15 -32.85  -1.55  -5.04 | mean -1.41
+   5   8 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   7  -8.42  -1.23  -1.73 | mean -1.05
+-- walk, ASM against today by share of the searched set
+  0.00-0.02  28 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean -0.00
+  0.02-0.10  44 | slower   1 (  1 patterns) sum median worst   0.07   0.07   0.07 | faster   2  -1.41  -0.70  -0.93 | mean -0.02
+  0.10-0.35  20 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean +0.04
+  0.35-0.70   7 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean +0.06
+  0.70-1.01  27 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean -0.01
+-- walk, ASM against today by compares
+   1   4 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean -0.13
+   2  68 | slower   1 (  1 patterns) sum median worst   0.07   0.07   0.07 | faster   2  -1.41  -0.70  -0.93 | mean -0.00
+   3  22 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean -0.03
+   4  24 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean +0.05
+   5   8 | slower   0 (  0 patterns) sum median worst      -      -      - | faster   0      -      -      - | mean +0.05
+== 3. one cut on the share: TA under it, today over it (walk)
+  cut 0.00:   0 take TA; mean 5.226; slower than today  0 worst +0.00; no match slower than today  0; slower than the old scan 26 worst +4.72
+  cut 0.02:  28 take TA; mean 5.143; slower than today  1 worst +0.08; no match slower than today  0; slower than the old scan 12 worst +4.72
+  cut 0.05:  30 take TA; mean 5.084; slower than today  1 worst +0.08; no match slower than today  0; slower than the old scan 10 worst +4.11
+  cut 0.10:  72 take TA; mean 4.929; slower than today 10 worst +0.26; no match slower than today  0; slower than the old scan  6 worst +1.33
+  cut 0.15:  82 take TA; mean 4.940; slower than today 16 worst +0.57; no match slower than today  0; slower than the old scan  6 worst +1.33
+  cut 0.20:  85 take TA; mean 4.925; slower than today 17 worst +0.57; no match slower than today  0; slower than the old scan  5 worst +1.33
+  cut 0.25:  86 take TA; mean 4.919; slower than today 17 worst +0.57; no match slower than today  0; slower than the old scan  5 worst +1.33
+  cut 0.30:  90 take TA; mean 4.888; slower than today 18 worst +0.57; no match slower than today  0; slower than the old scan  4 worst +0.53
+  cut 0.35:  92 take TA; mean 4.889; slower than today 18 worst +0.57; no match slower than today  0; slower than the old scan  4 worst +0.53
+  cut 0.40:  95 take TA; mean 4.903; slower than today 21 worst +0.65; no match slower than today  0; slower than the old scan  4 worst +0.53
+  cut 0.50:  96 take TA; mean 4.909; slower than today 22 worst +0.70; no match slower than today  0; slower than the old scan  4 worst +0.53
+  cut 0.60:  96 take TA; mean 4.909; slower than today 22 worst +0.70; no match slower than today  0; slower than the old scan  4 worst +0.53
+  cut 0.70:  99 take TA; mean 4.918; slower than today 25 worst +0.70; no match slower than today  0; slower than the old scan  4 worst +0.53
+  cut 0.80: 102 take TA; mean 4.922; slower than today 26 worst +0.70; no match slower than today  0; slower than the old scan  4 worst +0.53
+  cut 1.01: 126 take TA; mean 4.869; slower than today 27 worst +1.20; no match slower than today  1; slower than the old scan  4 worst +0.53
+== units (walk): id share compares patterns | COV UNA TA TAB ASM C67 nat | TA-COV noise | none COV TA | pattern
+  082a040a3d 0.000  2   2 |   1.47   1.27   1.27   1.27   1.48      - |  -0.21 0.15 faster |  1.26  1.26 | \\p{Block=Arabic}
+  60caa88069 0.000  5   1 |   2.51   1.28   1.28   1.28   2.51      - |  -1.23 0.49 faster |  2.51  1.26 | [\xe2\x82\xac\xe2\x98\x83]
+  8aa4fa40de 0.000  2   3 |   1.51   1.27   1.27   1.27   1.51      - |  -0.24 0.18 faster |  1.26  1.26 | \\p{Block:Cyrillic}
+  8e7c356df7 0.000  3   1 |   2.05   1.35   1.33   1.33   2.05      - |  -0.72 0.48 faster |  2.01  1.27 | [\x7f\xc2\x80]
+  9ca4ed8be7 0.000  3   1 |   1.31   1.27   1.27   1.27   1.31      - |  -0.04 0.05 even |  1.26  1.26 | [\xce\xb1\xce\xb2]
+  ccc8ca8ce7 0.000  4   1 |   2.26   1.28   1.28   1.28   2.26      - |  -0.98 0.99 even |  2.26  1.26 | [\xf0\x9f\x98\x80]
+  de5c09441e 0.000  3   1 |   1.31   1.27   1.27   1.27   1.31      - |  -0.04 0.05 even |  1.26  1.26 | [\xc3\xa9\xc3\xa8\xc3\xaa]{3}
+  df092f2431 0.000  1   1 |   1.00   1.27   1.27   1.27   1.00      - |  +0.27 0.49 even |  1.01  1.26 | [\\0-\\7]
+  e134e80d64 0.000  5   1 |   2.51   1.28   1.28   1.28   2.51      - |  -1.23 0.49 faster |  2.51  1.26 | [\xf0\x9f\x98\x80\xf0\x9f\x98\x81]
+  e3e1cc8e20 0.000  3   1 |   2.01   1.28   1.28   1.28   2.01      - |  -0.73 0.49 faster |  2.01  1.26 | [\xe2\x82\xac]
+  ea574d8e6a 0.000  4   1 |   1.71   1.36   1.33   1.33   1.76      - |  -0.38 0.29 faster |  1.71  1.39 | (*UCP)(?i)[\\xe0-\\xe9]
+  fc9bce8b97 0.000  2   1 |   1.52   1.27   1.27   1.27   1.52      - |  -0.26 0.17 faster |  1.26  1.26 | [\\1-\\7]
+  fcdf373c7b 0.000  2   1 |   1.47   1.27   1.27   1.27   1.48      - |  -0.20 0.14 faster |  1.26  1.26 | [\\400-\\777]
+  560f0291b6 0.000  2   1 |   1.06   1.37   1.34   1.34   1.07      - |  +0.28 0.48 even |  1.01  1.26 | [\\x80-\\xbf]
+  6914354deb 0.000  3   1 |   1.70   1.39   1.41   1.35   1.70      - |  -0.28 0.23 faster |  1.63  1.26 | [\xe2\x82\xa0-\xe2\x82\xac]
+  6bfb38e331 0.000  2   1 |   1.06   1.32   1.32   1.32   1.06      - |  +0.26 0.48 even |  1.01  1.26 | [\\x80-\\xbf]{32}
+  8abbd9287e 0.000  2   1 |   1.05   1.32   1.32   1.32   1.05      - |  +0.27 0.48 even |  1.01  1.26 | [\\x80-\\xbf]{17}
+  a0f46fe193 0.000  2   1 |   1.47   1.39   1.35   1.35   1.49      - |  -0.12 0.09 faster |  1.26  1.26 | [\xce\x91-\xce\xb1]
+  b3e83a5f9c 0.000  2   1 |   1.06   1.32   1.32   1.32   1.06      - |  +0.26 0.48 even |  1.01  1.26 | [\\x80-\\xbf]{25}
+  db75addf78 0.000  2   1 |   1.47   1.40   1.35   1.35   1.50      - |  -0.12 0.09 faster |  1.26  1.26 | [\x7f-\xc2\x80]
+  689933d037 0.000  2   1 |   1.08   1.41   1.36   1.35   1.12      - |  +0.28 0.48 even |  1.01  1.27 | [\xf0\x9f\x8c\x80-\xf0\x9f\x98\x80]
+  b95dfb0110 0.000  1   2 |   1.08   1.31   1.18   1.08   1.09      - |  +0.10 0.18 even |  1.01  1.01 | \\p{blk=Latin_1_Sup}
+  94ef41723a 0.001  2   1 |   1.52   1.27   1.27   1.27   1.52      - |  -0.26 0.18 faster |  1.26  1.26 | [\\15-\\17]
+  ef4344614c 0.003  3   2 |   1.62   1.27   1.27   1.27   1.62      - |  -0.35 0.10 faster |  1.26  1.26 | \\p{Bidi_Class:S}
+  8c2f2615a9 0.005  4   1 |   3.01   1.63   1.55   1.54   2.77      - |  -1.46 0.48 faster |  2.76  1.26 | \\p{Quotation_Mark}
+  4dedb3f4a2 0.008  2   1 |   1.91   2.43   1.99   1.97   2.00      - |  +0.08 0.05 SLOWER |  1.26  1.26 | [\\x41-\\x43]
+  66cd89d7e1 0.011  3   1 |   4.83   1.99   1.90   1.77   4.83      - |  -2.93 0.54 faster |  1.71  1.26 | \\p{Sentence_Terminal}
+  df2c8844b8 0.013  3   1 |   2.36   1.86   1.80   1.81   2.35      - |  -0.55 0.41 faster |  2.01  1.26 | (*UCP)[[:cntrl:]]
+  e43d3e1ca7 0.022  4   1 |   7.00   2.28   1.91   1.96   7.03      - |  -5.09 0.53 faster |  2.42  1.26 | [\\g{1}]
+  69d32064b5 0.023  4   1 |   4.31   2.47   2.00   2.01   4.30      - |  -2.31 0.53 faster |  1.42  1.26 | [[.b\\]]
+  6c05eecada 0.051  4   1 |   7.07   2.96   2.38   2.33   7.11      - |  -4.69 0.59 faster |  1.60  1.26 | [\\k<n>]
+  a8268965ae 0.051  3   1 |   3.67   2.62   2.25   2.19   3.76      - |  -1.41 0.37 faster |  2.88  1.26 | [\\k'n']
+  5bfa2af8e1 0.054  3   1 |   3.05   2.70   2.31   2.26   2.85      - |  -0.74 0.79 even |  2.26  1.39 | [a\xce\xb1]
+  5ed648e802 0.055  3   1 |   3.37   2.82   2.36   2.30   3.50      - |  -1.01 0.05 faster |  1.51  1.26 | [\\Qa\\Q\\E]
+  e932b25817 0.057  2   1 |   2.42   3.00   2.53   2.51   2.48      - |  +0.11 0.17 even |  1.26  1.26 | b|[cd]
+  6250e22996 0.060  3   3 |   3.37   3.29   2.66   2.56   3.36      - |  -0.71 0.22 faster |  2.26  1.26 | [\\Qa-z\\E]
+  346bca4476 0.066  2   1 |   2.74   3.30   2.87   2.80   2.77      - |  +0.13 0.11 SLOWER |  1.26  1.26 | [A-Z]{2}
+  80e3540378 0.066  2   1 |   3.44   4.23   3.22   3.91   3.10      - |  -0.22 0.68 even |  2.26  1.26 | \\b[A-Z]
+  9c22be2c13 0.066  2   1 |   2.55   3.18   2.81   2.68   2.67      - |  +0.26 0.23 SLOWER |  1.26  1.26 | [A-Z]{2}
+  a40dd0cb76 0.066  2   1 |   2.54   2.43   2.60   2.58   2.59      - |  +0.06 0.33 even |  1.26  1.27 | [A-Z]{25}
+  abca3f91ad 0.066  2   1 |   3.48   4.24   3.27   3.97   3.13      - |  -0.21 0.59 even |  2.26  1.26 | \\b[A-Z]
+  aea0e7db58 0.066  2   1 |   2.53   2.42   2.60   2.55   2.56      - |  +0.07 0.06 SLOWER |  1.26  1.26 | [A-Z]{17}
+  d43f8119a1 0.066  2   1 |   2.56   2.41   2.51   2.53   2.57      - |  -0.04 0.38 even |  1.26  1.26 | [A-Z]{32}
+  faa27bd0be 0.067  3   1 |   2.73   2.96   2.47   2.49   2.84      - |  -0.25 0.25 faster |  1.70  1.26 | (?xx)[a\\tb]
+  7c534ad4b0 0.072  4   1 |   4.12   3.23   2.65   2.59   4.15      - |  -1.47 0.38 faster |  3.01  1.26 | [a[:b]
+  6f4321541c 0.074  3   1 |   4.75   3.53   2.81   2.78   4.75      - |  -1.93 0.50 faster |  1.26  1.26 | [a.b.]
+  0319ca8293 0.075  2   9 |   2.81   3.94   2.99   2.82   2.85      - |  +0.17 0.15 SLOWER |  1.26  1.26 | [0-9]
+  05ec91fa3e 0.075  5   1 |   3.30   3.94   2.73   2.64   3.35      - |  -0.57 0.24 faster |  2.01  1.39 | \\p{bc=EN}
+  0e3f669f63 0.075  2   1 |   1.90   1.92   1.97   1.92   1.91      - |  +0.07 0.11 even |  1.26  1.26 | \\d{8}
+  187723cfbd 0.075  2   2 |   1.93   1.97   1.92   1.94   1.96      - |  -0.01 0.57 even |  1.26  1.27 | \\d{32}
+  1b4b07bfa8 0.075  2   1 |   1.90   1.96   1.97   1.94   1.95      - |  +0.07 0.09 even |  1.26  1.26 | [0-9]{17}
+  1e8f8a6dee 0.075  2   3 |   2.65   3.93   2.67   2.64   2.73      - |  +0.02 0.10 even |  1.39  1.26 | (*UCP)\\d
+  2961aee328 0.075  2   1 |   1.92   1.94   1.98   1.94   1.97      - |  +0.05 0.06 even |  1.26  1.26 | \\d{16}
+  2ff32ed395 0.075  2   1 |   1.92   1.96   1.97   1.92   1.94      - |  +0.05 0.12 even |  1.26  1.26 | \\d{16}
+  3b1b553d24 0.075  2   1 |   1.91   1.96   1.97   1.95   1.91      - |  +0.06 0.05 SLOWER |  1.39  1.27 | [0-9]{24}
+  43606e5ae4 0.075  2   1 |   1.93   1.93   2.04   1.94   1.92      - |  +0.12 0.19 even |  1.26  1.26 | \\d{8}
+  60c3f3fe3b 0.075  2   1 |   1.85   2.00   1.96   1.91   1.90      - |  +0.11 0.12 even |  1.26  1.26 | \\d{4}
+  683e59139b 0.075  2   1 |   1.97   1.96   1.94   1.93   1.96      - |  -0.03 0.51 even |  1.26  1.26 | [0-9]{25}
+  73754ed3da 0.075  2   1 |   3.76   4.62   2.94   3.55   2.83      - |  -0.82 0.23 faster |  2.76  1.26 | (?<![a-c])\\d
+  b9546a1b78 0.075  2   1 |   2.88   9.25   2.46   3.28   2.40      - |  -0.42 0.54 even |  2.26  1.26 | [a-z]*\\b[0-9]
+  cf388cfc77 0.075  2   1 |   1.81   4.65   2.01   1.88   2.03      - |  +0.20 0.80 even |  1.26  1.26 | \\s\\d
+  e36f1de711 0.075  2   1 |   1.88   2.02   1.96   1.94   1.89      - |  +0.08 0.05 SLOWER |  1.26  1.26 | \\d{4}
+  fcf751f2b2 0.075  2   1 |   1.83   4.93   2.02   1.84   2.09      - |  +0.20 0.77 even |  1.26  1.26 | [aeiou]\\d
+  585b0c375a 0.076  4   1 |   4.36   4.18   2.84   2.81   4.42      - |  -1.52 0.27 faster |  3.01  1.26 | \\p{Emoji_Component}
+  0df777dda5 0.083  2   5 |   2.79   3.71   3.00   2.91   3.00      - |  +0.21 0.08 SLOWER |  1.26  1.26 | [\\Qabc\\E]
+  c84c05d5bf 0.083  2   1 |   3.02   3.97   3.15   3.20   3.00      - |  +0.12 0.07 SLOWER |  1.26  1.26 | [a-c]\\B
+  db7abbad6f 0.083  2   1 |   2.33   2.79   2.53   2.47   2.40      - |  +0.20 0.05 SLOWER |  1.26  1.26 | [abc]{2,4}?
+  5cb1724a49 0.084  3   1 |   3.47   3.82   3.09   3.01   3.48      - |  -0.37 0.08 faster |  1.26  1.26 | []abc]
+  277ff02669 0.085  4   1 |   3.89   2.08   2.50   2.53   3.89      - |  -1.39 0.47 faster |  2.76  1.26 | [+.0-9]{32}
+  a82a6b14d0 0.085  4   1 |   3.55   2.09   2.61   2.47   3.87      - |  -0.93 0.56 faster |  2.26  1.26 | [+.0-9]{17}
+  d45e91c57e 0.085  4   1 |   3.84   2.07   2.52   2.50   3.89      - |  -1.32 0.38 faster |  2.63  1.26 | [+.0-9]{25}
+  bea1ac04f7 0.091  4   1 |   5.61   6.64   3.84   4.78   4.91      - |  -1.77 0.82 faster |  2.51  1.26 | [A-C]*\\b[a-c]
+  5fe9ef7f97 0.106  2   1 |   2.70   3.46   2.79   2.78   2.72      - |  +0.09 0.08 SLOWER |  1.39  1.26 | [\\g-\\k]
+  126572bdf4 0.111  2   1 |   3.15   4.29   3.44   3.35   3.32      - |  +0.29 0.13 SLOWER |  1.26  1.27 | [ab]|[cd]
+  418c23ab61 0.127  2   1 |   4.94   8.34   5.23   5.13   5.10      - |  +0.29 0.23 SLOWER |  1.26  1.30 | [A-a]
+  e18bcee40a 0.127  2   1 |   5.29   8.40   5.84   5.61   5.47      - |  +0.55 0.33 SLOWER |  1.26  1.26 | [A-a]
+  e4c923226a 0.127  3   1 |   4.91   6.57   4.88   4.73   4.96      - |  -0.03 0.16 even |  2.01  1.39 | (*UCP)[[:blank:]]
+  1199049bb6 0.138  3   6 |   4.86   6.98   5.44   5.14   4.91      - |  +0.57 0.33 SLOWER |  1.26  1.26 | (?a)\\s
+  1e4c7e4cd3 0.138  3   1 |   3.77   5.06   3.89   4.06   3.87      - |  +0.12 0.08 SLOWER |  1.26  1.26 | (?m)\\s$
+  263e9e7f94 0.138  4   1 |   5.42   6.99   5.23   5.24   5.28      - |  -0.18 0.49 even |  2.26  1.26 | \\p{Pattern_White_Space}
+  97bb847061 0.138  3   1 |   4.11   4.65   4.09   3.96   4.09      - |  -0.01 0.35 even |  1.26  1.26 | \\s\\d
+  ca5ab936ca 0.138  5   3 |   5.56   6.99   5.26   5.22   5.52      - |  -0.30 0.25 faster |  2.57  1.39 | (*UCP)[[:space:]]
+  f02c3f515b 0.172  4   1 |   7.08   6.10   4.72   4.56   7.12      - |  -2.35 0.36 faster |  1.39  1.26 | [a-c-e]
+  007010dc85 0.189  3   4 |   6.06   8.24   6.08   5.94   5.99      - |  +0.02 0.27 even |  2.01  1.27 | (?xx)(?^)[a b]
+  05a46ed3b3 0.195  2   1 |   4.44   6.26   4.82   4.69   4.55      - |  +0.38 0.10 SLOWER |  1.26  1.26 | a|b|c|d|e
+  3c5ac833f7 0.212  4   1 |   9.05  15.03   8.34   8.27   9.21      - |  -0.70 0.21 faster |  2.88  1.26 | [^a-z ]
+  3a6c5c5b7c 0.253  5   1 |   7.31   7.58   6.01   5.68   7.36      - |  -1.30 0.18 faster |  2.00  1.26 | [aeiou]
+  9474a45eab 0.253  5   1 |   7.10   7.44   5.63   5.49   7.19      - |  -1.47 0.09 faster |  2.00  1.26 | [aeiou]
+  a1598a3ac1 0.253  5   1 |   6.25   4.92   4.63   4.52   6.25      - |  -1.61 0.27 faster |  2.00  1.26 | [aeiou]\\d
+  74ff54088e 0.263  2   1 |   5.28   7.48   5.72   5.62   5.43      - |  +0.44 0.12 SLOWER |  1.26  1.27 | a|b|c|d|e|f|g|h
+  0cd9d45c98 0.316  2   1 |   9.79  17.82  10.31  10.25   9.85      - |  +0.52 0.87 even |  1.39  1.39 | [\\1-\\123]
+  a61bfdd4af 0.334  2   1 |  10.40  18.26  10.06   9.93  10.08      - |  -0.34 1.14 even |  1.51  1.26 | [^a-\xce\xb1]
+  77d63400af 0.353  2   1 |   7.15  10.29   7.61   7.58   7.13      - |  +0.46 0.14 SLOWER |  1.39  1.27 | [\\k-z]
+  7a3e0c8f64 0.375  2   1 |  10.56  19.84  11.22  11.06  10.76      - |  +0.65 0.30 SLOWER |  1.40  1.39 | (?xx)[\\ -a]
+  bfdf000022 0.383  2   1 |   9.87  17.37  10.49  10.36  10.03      - |  +0.62 0.29 SLOWER |  1.26  1.39 | [0-\\g]
+  00ad1d45cf 0.476  2   1 |  11.00  19.16  11.70  11.58  11.14      - |  +0.70 0.30 SLOWER |  1.39  1.39 | [0-\\k]
+  fb9aa84a7d 0.663  2   1 |   8.16  13.77   8.63   8.66   8.23      - |  +0.47 0.34 SLOWER |  1.26  1.27 | [a-z]
+  ff41901f9b 0.663  2   1 |   7.95  13.69   8.26   8.29   7.89      - |  +0.31 0.22 SLOWER |  1.26  1.27 | [a-z]
+  2e58036e1a 0.666  2   1 |   8.13  13.99   8.52   8.52   8.07      - |  +0.40 0.30 SLOWER |  1.39  1.39 | [a-\xce\xb1]
+  12c4ee0055 0.730  4   4 |  10.52  18.34  10.97  10.96  10.65      - |  +0.45 0.39 SLOWER |  1.27  1.26 | (*UCP)(?i)(?aP)[[:alpha:]]
+  1fd0a9972f 0.730  4   2 |  10.28  18.20  10.35  10.39  10.23      - |  +0.07 0.37 even |  1.44  1.27 | [a-z]
+  49cd8cc782 0.738  4   1 |   9.49  16.21   9.50   9.56   9.50      - |  +0.02 0.25 even |  2.26  1.27 | [a-z0-9]
+  b354a1032f 0.862  3   1 |  11.90  24.09  11.84  11.78  11.55      - |  -0.06 0.46 even |  2.01  1.27 | (*UCP)[[:graph:]]
+  746390465a 0.873  2   1 |  10.30  21.23  10.29  10.30  10.30      - |  -0.02 0.67 even |  1.51  1.26 | [^A-a]
+  ff5b745ec2 0.916  4   1 |  13.86  24.94  11.39  11.26  14.03      - |  -2.47 0.61 faster |  2.62  1.64 | [^]abc]
+  bae8baebeb 0.917  2   1 |  11.18  24.71  11.26  11.18  11.26      - |  +0.09 0.76 even |  1.51  1.64 | [^abc]
+  3b85cea6f0 0.936  4   1 |  14.55  24.42  12.65  11.73  14.83      - |  -1.90 0.82 faster |  2.94  1.38 | [^.a.]
+  821f1e3f7c 0.940  4   2 |  14.41  24.80  11.20  11.08  14.64      - |  -3.21 0.65 faster |  2.94  1.64 | [^a]
+  329f494f30 0.946  2   3 |  11.10  25.73  10.87  11.10  10.86      - |  -0.23 1.51 even |  1.26  1.39 | [^\\Qa\\E]
+  cbc03cfca6 0.987  5   1 |  10.69  25.06  10.93  10.73  10.94      - |  +0.24 0.50 even |  2.51  1.51 | \\p{Grapheme_Base}
+  ddc553b923 0.987  3   1 |  11.52  25.23  10.93  10.73  10.91      - |  -0.59 0.49 faster |  2.01  1.64 | (*UCP)[[:print:]]
+  315cff705c 0.990  2   2 |  10.92  24.21  10.63  10.92  10.63      - |  -0.29 0.52 even |  1.26  1.14 | .
+  f09545d771 0.990  2   1 |   2.86   7.34   3.20   2.86   3.20      - |  +0.34 0.49 even |  1.13  1.26 | (?m).$
+  33a54b9670 0.995  2   1 |  10.81  24.22  10.53  10.81  10.53      - |  -0.27 0.53 even |  1.26  1.39 | [^\\k]
+  ca3268b6e5 0.998  2   1 |  10.80  24.22  10.53  10.79  10.53      - |  -0.28 0.52 even |  1.64  1.39 | [^]]
+  0c72695416 1.000  1   5 |  11.50  24.96  11.76  11.51  11.23      - |  +0.26 1.10 even |  1.01  1.26 | \\p{blk=Basic_Latin}
+  0cf77d87b7 1.000  1   3 |  10.75  26.33  10.76  10.52  10.51      - |  +0.01 1.43 even |  1.01  1.27 | \\p{blk=Basic_Latin}
+  9b7d909f83 1.000  2   1 |  10.75  24.18  10.50  10.75  10.51      - |  -0.25 0.50 even |  1.01  1.39 | [^\xf0\x9f\x8c\x80-\xf0\x9f\x98\x80]
+  12dfe05885 1.000  2   1 |  10.51  24.84  10.77  10.51  10.76      - |  +0.25 0.50 even |  1.64  1.64 | [^\xce\x91-\xce\xb1]
+  e10156b85f 1.000  2   1 |  10.51  24.81  10.76  10.51  10.76      - |  +0.25 0.50 even |  1.62  1.64 | [^\x7f-\xc2\x80]
+  f389a5d033 1.000  2   1 |  10.79  24.23  10.52  10.79  10.52      - |  -0.27 0.51 even |  1.39  1.26 | [^\\x80-\\xbf]
+  fc4eba3e88 1.000  4   1 |  10.52  25.15  10.77  10.53  10.76      - |  +0.25 0.50 even |  2.57  1.52 | [^\xe2\x82\xa0-\xe2\x82\xac]
+  275621b76b 1.000  2   2 |  10.51  24.86  10.76  10.51  10.75      - |  +0.25 0.50 even |  1.39  1.52 | [^\\x{7f}\\x{80}]
+  344db65a1e 1.000  4   1 |  10.53  25.14  10.78  10.55  10.78      - |  +0.25 0.50 even |  2.20  1.64 | [^\x7f\xc2\x80]
+  650ac6c8fa 1.000  4   1 |  10.55  25.26  11.75  11.00  10.80      - |  +1.20 0.85 SLOWER |  3.54  1.63 | [^\xce\xb1]
+  e081b832ad 1.000  2   1 |  10.50  24.22  10.25  10.50  10.25      - |  -0.25 0.50 even |  1.01  1.01 | [^\\xe9]

@@ -1,0 +1,1 @@
+(?:^|x)[ab]*a[ab]{12}c(?:(?:alphabet|betamax|gammaray|deltawing|epsilon|zetafn|etalon|thetan)-){9}(?:(?:one|two|three|four|five|six|seven|eight|nine|ten)-){9}

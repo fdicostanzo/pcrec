@@ -1,0 +1,11 @@
+--- /var/tmp/pcrec-pcrec/scratch/crit-k285b-code/borrow.51db9423/src/core/compile.c	2026-12-30 14:34:31.000000000 -0500
++++ /var/tmp/pcrec-pcrec/scratch/crit-k285b-code/general/fix.c	2026-12-30 15:10:24.028381517 -0500
+@@ -1951,7 +1951,7 @@
+      * pins the `rev-end` walk to today's form (`Ctx.end_mark_dropped`). */
+     { .name = "drop-end-mark",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
+       .applies = fit_end_mark_applies, .act = FIT_DROP_END_MARK, .on = FIT_L_SIZE,
+-      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, false,
++      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, true,
+                 FIT_COMP_KEEP },
+       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
+       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
