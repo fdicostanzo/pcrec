@@ -143,6 +143,7 @@ the fake compilers. The identity sweep must prove it moves no byte. None of this
 
 ## STATE AT HANDOFF
 - Tip: see `r70_deliver.txt`; last ruling applied: R-8 (conditional: nothing to do before the timing).
-- Mac `make test-recursion-identity` CC=gcc-16 at 0b4788647: RECID-RESULT.
-- OWED: none. (These are the kit's and main's reads, not owed by the lane: the kit's fresh cloud recidentity at 0b4788647
-  (R-7), the x86 gcc compile-only count, and the freeze pins RULE_SHA/POP_SHA/NOT_BEFORE.)
+- Recursion identity: the cloud recidentity at 0b4788647 is GREEN (covers R-7). The Mac run there (CC=gcc-16) was STOPPED
+  at 58 min by the manager's order through scripts/safekill, with no verdict; only its default positive control had passed.
+  The cloud make test at 638a96ad0 is GREEN.
+- OWED: none. (These are the kit's and main's reads, not owed by the lane: the x86 gcc compile-only count, and the freeze pins RULE_SHA/POP_SHA/NOT_BEFORE.)
