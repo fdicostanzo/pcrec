@@ -1,5 +1,5 @@
 # Testing: what runs where
-verified: 4e8c595e8fa5255b7b677b3e65ee0e58a990e6bf 2026-12-31
+verified: e96125c90ea0b97aad67b6c34177e620cdd842f3 2026-12-31
 
 **The full suite runs in the CLOUD. Never ask the owner for a box window for it** (his reminders: 2026-12-14 "Why not
 run in cloud?", 2026-12-25). One command: `scripts/cloudrun --suite --owner main --ref main`. When D177's triggers fire
@@ -32,5 +32,8 @@ progress, so read CI first, push second.
 
 **Known now (2026-12-25)**: tests/codegen/run_landmark_walk.sh section 3 counts the blocks a search enters, not
 time, so a busy machine cannot turn it red.
+
+**Lane housekeeping**: a lane ends on `scripts/lanecheck`, which puts away its own items over 100 MB (D256);
+`scripts/scratchprune` takes finished scratch (D226), `scripts/borrowtree` lends source copies (D230).
 
 Depth: docs/testing.md; box rules and templates docs/dev/lanes/RUNS.md; the skill `pcrec-test`; planted bugs D69.

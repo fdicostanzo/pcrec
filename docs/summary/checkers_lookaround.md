@@ -1,5 +1,5 @@
 # Checkers and lookaround on the DFA
-verified: eb1fc4bde8f027fa43ff3f4ca347d8d745473eca 2026-12-29
+verified: e96125c90ea0b97aad67b6c34177e620cdd842f3 2026-12-31
 
 **State.** [CHECKERS] (the checker mechanism shared with the predicate language) landed U1-U3 step 4; step 5, the pinned re-measure, is owed. U7 is public (below).
 
@@ -8,7 +8,7 @@ every repeat bounded (docs/spec/tuning.md §2.32 row 2) now gets a DFA-hosted pr
 of the VM program. Atomic, nested, context-node and unbounded-lookahead bodies are not moved (checkers.md "In one page"; U6 or the VM). Design: checkers.md ("U3: the default flip"), checkers_arch.md.
 Umbrella [COND-FAMILY]; first client [ENG-LOOK].
 
-**U7 (`A & B`, `A & ~B`): BUILD GO for U7a-U7e** (D222; design docs/design/checkers/span_row.md rev 3): U7a byte-identical refactors, U7b the optional package (D214; `&` and `~` are the FINAL spelling, add. 1; `&` off means today's C exactly) and refusals, U7c span rows, U7d emission, U7e public. U7a-U7e landed (public, pattern_language.md §7.13; off by default). No VM. First build: `A&B` and `A&~B` only (D218), an inline flag around `&` refused (D217), no size limit of its own (D219; study [DFA-WIDE-STATES]). Census: span_row.md, "The fail-fast census".
+**U7 (`A&B`, `A&~B`)**: public, off by default; see intersection.md.
 
 **Mechanism** (checkers.md "In one page"): a checker reads text already consumed (a global component of the DFA
 state, primed from the bytes before the scan: lookbehind forward) or text about to be consumed (a per-thread
