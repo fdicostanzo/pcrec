@@ -28,3 +28,9 @@ BOUNDS: no row over 4 times the prediction, whatever lies under it. If none pred
 
 **A cut is recommended** only if it works for the compiler, is right everywhere, is safe (no stack that grows with the text at any setting tried), and in no class of texts (short, medium, long) costs more than 5 % at the middle over the patterns it touches.
 Otherwise the report says what it costs, and the limit is given without it.
+
+## Amendment, still before the first measured run (ruling R-1 of main, 2026-12-31 12:28)
+The part "X predicts the work" is dropped with question 1: `gccwork_report.md` answers it. Forms compared, four: `one` (today), `door` (gccwork's entry switch, `variant.py doorsw`), `tail` (one function a state, tail jumps),
+`parts` (functions cut where the machine never comes back, neighbours packed up to 64 states; a knot is never cut). Run time and safety: `tail` and `parts` only, `door` beside them where it costs nothing.
+Safety is asked first; if `tail` and `parts` both fall there is no timing job. SAFE: at no setting tried does the stack grow with the text, no crash, no other answer.
+"Works for the compiler" is judged on the families where one function's group step costs over 2,000 M at the largest size.
