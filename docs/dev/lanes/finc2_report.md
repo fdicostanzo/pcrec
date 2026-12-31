@@ -45,5 +45,7 @@ The core total is the sum of the section's five count lines.
 
 ## STATE AT HANDOFF
 
-Every local process of the lane has ended. OWED: the cloud runs (`make test`; rows S6012, S40, S5445, S5602, S5606, S5918, S5953,
-S5988, S6013), dispatched after this report's commit.
+Every local process of the lane has ended.
+
+OWED: none. The cloud runs (`make test`; rows S6012, S40, S5445, S5602, S5606, S5918, S5953, S5988, S6013) are dispatched at this
+report's commit and not waited for; their verdicts go to main.
