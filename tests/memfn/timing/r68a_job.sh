@@ -60,7 +60,7 @@
 #   --smoke (the Mac only): R68A_SMOKE_ROWS rows a stratum (default 2), 3 rounds, 1 placement, both Mac legs as two leg runs and
 #   the reader; `SMOKE VERDICT` lines.
 set -u
-U_SHA=6ee6d43ed1aa472439b8298273ec1de9f683ea0b    # lane/memfn-r68a: SET AT HAND-BACK to the tip that holds the fact, the deny and this job
+U_SHA=daf32c31e6d9f31a72885520465a3ffa9e4ceacb    # lane/memfn-r68a: SET AT HAND-BACK to the tip that holds the fact, the deny and this job
 RULE_SHA=8243307c3ffb947344a569da2cddad65a3d4f469 # the rule's freeze commit (R-1)
 R67_SHA=c36d60fafa92a56b2b6304539d86b31ceba95fb1  # R-67's frozen list
 TOOLS_SHA=6ca3c31b9592bc85ed631db3aa9f740842a88394 # origin/lane/u2time-x86: u2time_bundle.py (blob 782e6176f1fd), u2time_lib.py

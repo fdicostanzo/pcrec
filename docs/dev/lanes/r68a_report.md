@@ -169,7 +169,7 @@ by clause, which the job never edits.
 - **Not-before (R-6).** The not-before is FIXED and REQUIRED (`--not-before` or `R68A_NOT_BEFORE`). It is printed as given
   (`boxqueue: not-before 2026-12-31T01:00`). Nothing computes a date. `--selftest-notbefore` checks that a past not-before
   still reads ready with the same value, and that a missing or relative value refuses.
-- **U_SHA is 6ee6d43ed**: the merged code of d693e3adb (R-67 final plus the lane; no emitted-byte path differs) plus the R-8 and R-9 job. It holds the fact, the deny and this job; the job checks that the job files and the
+- **U_SHA is daf32c31e**: the merged code of d693e3adb (R-67 final plus the lane; no emitted-byte path differs), the R-8/R-9/R-11 job and the committed drop list. It holds the fact, the deny and this job; the job checks that the job files and the
   skip-floor row exist there.
 - **Texts and the log DEVIATION (R-4, R-5).** The texts are drawn from 4c57fae73's tree and pinned by `r68a_texts.sha256`.
   The log is 207,323 B, not 262,144: it is the three unused stretches of apache_logs.txt ([262183, 299924), [563037, 599861),
@@ -229,6 +229,23 @@ by clause, which the job never edits.
   - Selftests: census 20, ana 27, drops 6 and notbefore 7, all PASS.
   - Not run end to end: the census-agreement and apart paths, and `--drops-x86` on a box with pcrec-bench. Main's run is
     its first.
+- **R-11: the drop list is committed.** `tests/memfn/timing/r68a_drops.tsv` (1751feded) has 0 rows. It is the
+  `--drops-union` of two files:
+  - main's x86 file: lane/r68a-x86drops 634108c6e, taken by `git show` with that branch not merged, sha256 4e602399...ce22,
+    pcrec-bench a53b1d967, 412 bench patterns, 1.4 min on Linux;
+  - the Mac file at U 6ee6d43ed.
+  Every leg keeps all 64 M and 32 N rows, and each stratum judges 12. Main's addition to the tenth's definition is in
+  (daf32c31e): a row the bench list or R-67's list takes counts among its stratum's rows that differ. It has a selftest,
+  and a plant turns it red.
+- **The fake leg** (`--selftest-leg`, daf32c31e). It exercises the leg's own census_step, timed_rows and write_legs
+  functions on a synthetic census and synthetic cells, with no build and no timing:
+  - the census agrees: the leg proceeds;
+  - a row kept by the leg but listed as dropped: STOP 4;
+  - a row dropped by the leg but not listed: STOP 4;
+  - a row dropped only by another leg is timed apart, unjudged and printed apart. At W/H 1.06 it gives a FINDING naming the
+    leg, row and text; at 1.04 it gives none. The FACT is unchanged either way.
+  Six hand plants turned it red. Fixing it found one bug: the timed ids read the apart file's header row. The dry run's
+  checks now run it.
 - **R-10:** test-memfn-d27frame's two floors `cell E-find/HORS/NO` and `method E-find/D-hors` were re-pinned 438 -> 375 (the
   fact's expected effect; cloud run 52881061905 at 8d51e3648 read 417-427, least 417, less ~10%), with a dated note in
   `tests/memfn/d27_frame/cases/floors.tsv`.
@@ -288,7 +305,7 @@ This lane owes nothing. The items below are OPEN FOR OTHERS: the cloud kinds the
 ## STATE AT HANDOFF
 
 - OWED none (by this lane; the open items for others are in OWED above).
-- The last ruling applied is R-10 (R-9 the drop list, R-8 the gap-fills before it). R-2's merge is done (d693e3adb), with the landing run on it. The rulings file was re-read before this report.
+- The last ruling applied is R-11 (the committed drop list); R-10, R-9 and R-8 before it. R-2's merge is done (d693e3adb), with the landing run on it. The rulings file was re-read before this report.
 - The branch is lane/memfn-r68a, pushed. The tip is named in the handback message. Nothing is running; the Mac suite lock is
   released.
 - The rule docs/dev/lanes/r68time_rule.md is unedited (sha256 92f16d39... checked by the job's step 1).
