@@ -5582,3 +5582,5 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - (ii): gcc specialises the hop when the last class rejects ONE byte: a control dependence in place of the load chain (1 cy against ~10). Clang does not, and W wins there.
   - The 026 near 1.00 against 0.76 is a HYPOTHESIS: a 64-byte line crossing at 2 of 4 placements; a no-timing check was sent to main.
   - (i): freq needs i.i.d. draws (P2-P5 hold). Waiting on main's whole-site review (R-70 may follow).
+- 2026-12-31 ~06:15 Main: R-69 WAITS for its lane covchoice (window search against the forward scan over the 'cover' patterns; after 07:50), and R-70 may follow. The placement prediction HOLDS on the leg's data. U3 re-base launched (lane r64u3rb, R-20). r429 was added to the reviews INDEX (missed at filing).
+- 2026-12-31 ~07:55 U3 re-based (lane r64u3rb, lane/memfn-r64u3 160ed946b): merge c6bcfe2f8 on main a6502f523; 0 movers at default and deny; G2-WV 52.8 M cells with 0 failed; 28 wv rows plus S5658 mended (37 of 38 honest, S5983 a text probe); RECHECK-2; R-21's 19 c4 rows (arch 32 of 32). Cloud test and mechrows (30 rows) sent at 160ed946b.

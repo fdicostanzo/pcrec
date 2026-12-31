@@ -58,3 +58,16 @@ Rewritten 2026-12-31 ~05:25 by the kit session (the Mac, /Users/claude/pcrec), b
 - An exemption checked by a line prefix lets commands through (FIX-3). Match the WHOLE line.
 - Verify each ruling at the TIP; lanes cross messages and report a superseded pair.
 - When a merged dependency fails its timing, every branch carrying it must be rebuilt without it, from the base, not by revert.
+
+## STATE UPDATE 2026-12-31 ~07:55 (supersedes the lines above where they differ)
+- **R-68 (a): ASK 1 is ANSWERED and closed.** r68why has ended; the final cause.md is on lane/memfn-r68why-files d6d76dec2.
+  - (ii) gcc specialises the hop when the last class rejects ONE byte, so a control dependence replaces the load chain; the placement prediction HOLDS.
+  - (i) freq needs i.i.d. draws (P2-P5 hold).
+  - The x86 clang -O2 leg also FAILED, so both compilers DROP.
+  - Main's lane covchoice (the search CHOICE against the forward scan, after 07:50) decides whether R-70 follows. R-69 WAITS for it (main's ruling).
+- **U3: RE-BASED** (lane r64u3rb, stopped). lane/memfn-r64u3 tip 160ed946b; merge c6bcfe2f8 on main a6502f523.
+  - Identity 0 movers at default and deny. The 28 wv rows plus S5658 are mended, plus RECHECK-2 and R-21 (19 c4 allowlist rows).
+  - Recidentity is GREEN at d7fa432d7, which has the same emitted bytes.
+  - IN PROGRESS: the cloud test and mechrows (30 rows) at 160ed946b.
+  - NEXT, if both are green: ask main whether U3 is delivered as a code-only unit, with V CANDIDATE and its timing rule u3time_rule.md still DRAFT. Then `[responses] done` and a PR.
+- **Prune list:** add worktrees/r68whyx and branch lane/memfn-r68why-files (transfer only), and scratch u3tri, r68why.
