@@ -164,7 +164,10 @@ TRACED_FLOORS="E-func:487 E-stmt:1104 E-find:2431 E-generic:1021"
 # offered, denied and the cK cells count E-find walk sites of EVERY stream (c1 0/62 is
 # another stream's); neg_walk, neg_other and neg_frame count the walk-table stream's sites
 # alone, and only where the reference's stop is below the candidate.
-WT_FLOORS="fired:93 kept_below:153 offered:31 denied:9 neg_other:13 neg_frame:80"
+# R-68 (a) (lane r68a, 2026-12-30): a window of two positions no longer takes D-hors (SF_HORS_LONG,
+# --memfn=no-skip-floor), so walk-table sites below the candidate leave window-search's other rows:
+# measured (the Mac, same seed) neg_other 15 -> 8, neg_frame 89 -> 96, kept_below 170 -> 220; neg_other re-pinned 7.
+WT_FLOORS="fired:93 kept_below:153 offered:31 denied:9 neg_other:7 neg_frame:80"
 WT_CELL_FLOORS="c5:1:51 c6:0:37"
 FRAME_CLASS_FLOORS="fn:48 pair:368 hors:118 libc:615 walk:113 method:1446 table:55 noffer:4178 meet:2 below:36 stop_own:1138 af_walk:21"
 # R-38 K38-2 PLAN (e) (EMIT-3 of code review 2026-11-10 r2 k382a; lane k382, 2026-11-11): 200

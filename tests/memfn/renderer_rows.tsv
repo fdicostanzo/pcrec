@@ -34,7 +34,8 @@
 #   witness  the pattern text, or `-`
 #   fused    `YES` for a fused row (it renders the triple whole), else `NO`
 # row	ren	frame	flags	witness	fused
-D-hors	B-hors	E-find	-	..	NO
+# D-hors's witness is `...` (k = 3): since R-68 (a) a window of two (`..`, the witness before) takes the row below (lane r68a)
+D-hors	B-hors	E-find	-	...	NO
 D1	B-memchr	E-find	-	#	NO
 D1c	B-memchr	E-find	-	-	NO
 D1w	B-walk	E-find	-	-	NO
