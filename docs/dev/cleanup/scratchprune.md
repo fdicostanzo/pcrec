@@ -92,7 +92,7 @@ issue, so a lane can always end; so is a dry run that fails.
 - Ownership: it acts only for a caller whose current directory is in `worktrees/NAME`, or who runs that worktree's copy.
 - Rules 5 and 7 (finished, quiet) are not asked: the lane says it is done. The rest of the table above holds (`LANE_RULES`),
   the keep list for the lane's name too. A KEEP besides:
-  - the LANE is in use: a process (the tool's own parents aside) stands at or below its worktree or `scratch/NAME`, or names
+  - the LANE is in use: a process (the tool's own parents and whoever reads its output through a pipe aside) stands at or below its worktree or `scratch/NAME`, or names
     either on its command line, or a queued or running job says the lane's name. That keeps ALL of the lane's items.
   - it may be work: a tracked file under the item (index or HEAD), or a file that is untracked and NOT ignored, whatever
     `dirty-ok:` says. Commit it, ignore it or remove it.

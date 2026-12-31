@@ -482,6 +482,25 @@ def ancestors():
     return out
 
 
+def readers(mine):
+    """And who only reads what we print (`... | tail -3`), stage by stage: an agent pipes nearly every command."""
+    def pipe(p, *fds):
+        for x in fds:
+            try:
+                t = os.readlink('/proc/%s/fd/%d' % (p, x))
+            except OSError:
+                continue
+            if t.startswith('pipe:'):
+                yield t
+    out, new = set(mine), set(mine)
+    reads = {int(p): set(pipe(p, 0)) for p in os.listdir('/proc') if p.isdigit()}
+    while new:
+        ours = {t for p in new for t in pipe(p, 1, 2)}
+        new = {p for p, t in reads.items() if t & ours} - out
+        out |= new
+    return out
+
+
 def r_kept(w, c, f):
     p = (c.tree or w.root).base + '/' + c.path
     for k, reason in w.keeps(c.lane):
@@ -499,12 +518,12 @@ def r_tracked(w, c, f):
 
 
 def r_lane_use(w, c, f):
-    """A process, our own parents aside, that stands at or below either place of the lane, or names one, keeps all the lane has."""
+    """A process, our own parents and the readers of our output aside, that stands at or below either place of the lane, or names one, keeps all the lane has."""
     paths = c.live[0][0]
     if any(p in c.full or p.startswith(tuple(x + e for x in c.full for e in ('/', ' (deleted)'))) for p in paths):
         return 'in use by a process'
     cwds, cmds = w.seen
-    mine = ancestors()
+    mine = readers(ancestors())
     top = tuple(p + '/' for p in places(w, c.lane))
     if any((t + '/').startswith(top) for p, t in cwds.items() if p not in mine):
         return "a process stands in the lane's worktree or scratch folder"

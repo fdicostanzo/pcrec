@@ -2121,6 +2121,9 @@ FAULTS = [
     (SP, "                if f.read() != tree_id(base):", "                if False:", 'lane_remade'),
     # ... keep lines
     (SP, "for p, t in cmds.items() if p not in mine", "for p, t in cmds.items()", 'lane_done'),
+    (SP, "mine = readers(ancestors())", "mine = ancestors()", 'lane_piped'),
+    (SP, "    while new:\n", "    for _ in (1,):\n", 'lane_piped'),
+    (SP, "if t & ours} - out", "if t} - out", 'lane_piped'),
     (SP, "x.startswith(p + '/') or ", "", 'lane_leaves'),
     (SP, " or p.startswith(x + '/') for", " for", 'lane_done'),
     (SP, "for x in (k, os.path.realpath(k))", "for x in (k,)", 'lane_keeplink'),
@@ -2444,6 +2447,34 @@ def lane_places(b):
             has(b, n, 'KEEP' if why else 'REMOVE', "a process %s" % why if why else 'its own')
         b.procs[-1].kill()
         b.procs[-1].wait()
+
+
+@case
+def lane_piped(b):
+    """`scratchprune --lane X | grep | tail`, run in the worktree: both readers stand there and are no user of it. One that reads
+    somebody else's pipe is."""
+    wt = lane_box(b)
+    wait = [sys.executable, '-c', 'import time; time.sleep(60)']
+    r1, w1 = os.pipe()
+    r2, w2 = os.pipe()
+    saved = os.dup(1)
+    try:
+        b.spawn(*wait, cwd=wt, stdin=r1, stdout=w2)
+        b.spawn(*wait, cwd=wt, stdin=r2, stdout=subprocess.DEVNULL)
+        os.close(w2)
+        os.dup2(w1, 1)
+        eq(lrun(b, wt), 0)
+        has(b, 'build', 'REMOVE', 'its own')
+        r3, w3 = os.pipe()
+        b.spawn(*wait, cwd=wt, stdin=r3, stdout=subprocess.DEVNULL)
+        eq(lrun(b, wt), 0)
+        has(b, 'build', 'KEEP', 'a process stands')
+        os.close(r3)
+        os.close(w3)
+    finally:
+        os.dup2(saved, 1)
+        for f in (saved, r1, w1, r2):
+            os.close(f)
 
 
 @case
