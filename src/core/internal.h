@@ -335,6 +335,12 @@ typedef struct {
      * error as text, or the reason there is none. The artifact is the
      * ordinary one. */
     unsigned finish_listing : 1;
+    /* `--harness=state-records`: a check that changes no byte. The one writer of
+     * a DFA written as code (src/gen/state_code.c) refuses a customer's record
+     * that breaks state_code.h's promises (a byte with two ways, a jump to no
+     * place), and prints `STATERECORDS`, the machine's name and the states it
+     * wrote to stderr. Off on every shipped compile. */
+    unsigned state_records : 1;
     /* [REQ-EMPTYCAT] span_arms E1 (§3.7): the sixth, `--harness=restore=`,
      * the necessary-run walk's RESTORED ARMS (`PCREC_WALK_ARM` bits,
      * src/facts/walk_arms.def), read once at the walk entry into its

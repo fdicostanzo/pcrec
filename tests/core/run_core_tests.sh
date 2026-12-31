@@ -820,6 +820,32 @@ else
     done <<<"$srout"
 fi
 
+# Every line of src/gen that prints a label is entered, by file and function, in
+# tests/core/label_printers.tsv: a second writer of DFA states cannot come in
+# unseen (docs/design/dfa_engine/one_writer_design.md section 8; sabotage S6040).
+if lpout="$(python3 -I "$SCRIPT_DIR/label_printers_check.py" "$ROOT_DIR" 2>&1)"; then
+    while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$lpout"
+else
+    while IFS= read -r l; do
+        case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
+    done <<<"$lpout"
+fi
+
+# The one writer (src/gen/state_code.c) on machines described by hand, judged by
+# python's `re`, and on records it has to refuse (sabotage S6039, S6042, S6043).
+BINSC="$WORKDIR/state_code_check"
+if ! unit_build "$BINSC" "$SCRIPT_DIR/state_code_check.c"; then
+    echo "core: FAILED TO BUILD state_code_check.c" >&2
+    exit 1
+fi
+if scout="$("$TIMEOUT_BIN" 600 python3 -I "$SCRIPT_DIR/state_code_check.py" "$BINSC" "$WORKDIR" 2>&1)"; then
+    while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$scout"
+else
+    while IFS= read -r l; do
+        case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
+    done <<<"$scout"
+fi
+
 # K244: the `--tune` positions a compile refused for its bytes is run at
 # (TUNE_RETURN, src/core/compile.c) cover every cell of the dial, read from
 # TUNE_TABLE and the class-form tables: a cell, value, column or reader the
