@@ -154,12 +154,12 @@ fi
 # `--no-captures` HAS TO RIDE ALONGSIDE IT, and this is the one narrowing
 # `--engine=dfa` alone does not buy: `ctl_small`'s `^(%s){%d}` wraps its
 # alternation in a CAPTURING group (captures are on by default), so
-# `select_engine.c`'s captures-first override refuses `--engine=dfa` on its
-# OWN, earlier ground ("this pattern requires captures...") before the
-# construction this control is about ever runs -- measured, first draft of
-# this fix: all three controls failed with that exact "other:" text on BOTH
-# sides. (Since [ENG-TDFA] T2 the override compiles such a group, with a second
-# walk of its own, which this control is not about either.) `--no-captures` is answer-neutral for what this control reads: D31's
+# `select_engine.c` then refused `--engine=dfa` on its OWN, earlier ground
+# ("this pattern requires captures...") before the construction this control
+# is about ever ran -- measured, first draft of this fix: all three controls
+# failed with that exact "other:" text on BOTH sides. (Since [ENG-TDFA] T2
+# such a group compiles, by the `group-step` row and a second walk of its own,
+# which this control is not about either.) `--no-captures` is answer-neutral for what this control reads: D31's
 # erasure already makes `A_CAP` INVISIBLE to `nfa.c`'s trie/NFA construction
 # (`ast_bare`), so the automaton `--no-captures` builds is state-for-state the
 # one the captures-default artifact's PREFILTER attempt already was — this

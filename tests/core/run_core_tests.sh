@@ -888,11 +888,12 @@ fi
 
 # [ENG-TDFA] RF-2 / K188: ONE recorded captures verdict (EngineFit.caps_verdict)
 # is read by `--emit-ir`'s refusal, `finisher_rows[]` and the refusals its rows
-# give: `--engine=dfa`'s ("the override" below) and `island_refusals[]`. These rows cover the first two readers: `--emit-ir` names
+# give: `--engine=dfa`'s (`refuse_dfa`) and `island_refusals[]`. These rows
+# cover `--emit-ir` and `--engine=dfa`'s refusal: `--emit-ir` names
 # the cause the compiler recorded, the `island` route first (r231 F3: its
 # advice is `(?aW)`, never --engine=vm alone), then NONE (no capture slots:
 # `abc` was told "every capture slot ... permanently UNSET"), DEAD (slots, none
-# ever set) and LIVE (a settable group: the override's --no-captures advice is
+# ever set) and LIVE (a settable group: `refuse_dfa`'s --no-captures advice is
 # true); the last row pins D67 note 1's PRECEDENCE (a node-derived exclusion's
 # text beats the captures advice), not the verdict. `island_refusals[]`'s captures
 # test is covered by tests/reject/run_reject_tests.sh's row "the leftmost
@@ -1010,10 +1011,12 @@ kwhy() { "$ROOT_DIR/tests/lib/pcrec_lever" "$PUB" -p rx --features all "$@" -o "
     bad "K190: RX_ENGINE_WHY of (?:(?<=a)|b(?R))c --harness=no-ctx-node is $(kwhy --harness=no-ctx-node --pattern '(?:(?<=a)|b(?R))c'), want (?R) at 11"
 [ "$k190" -eq 14 ] && ok "K190: 12 --engine=dfa refusals and 2 RX_ENGINE_WHY stamps name the node the DFA really excludes (9 witnesses, 3 controls)"
 
-# WHO FINISHES IS WRITTEN IN ONE PLACE (finisher_set, src/opt/select_engine.c): every assignment to a member
-# `chosen` or `search` under src/, whatever the pointer is called; `p.chosen` of ksrc.c is another record's.
-fw="$(cd "$ROOT_DIR/src" && grep -rnE '(\.|->)(chosen|search)[[:space:]]*=[^=]' . | grep -v '^\./core/ksrc\.c:[0-9]*: *p\.chosen = ' | sed 's/:[0-9]*: */: /' | LC_ALL=C sort)"
+# WHO FINISHES IS WRITTEN IN ONE PLACE (finisher_set, src/opt/select_engine.c): every assignment, compound
+# ones too, to a member `chosen`, `search` or `by[]` under src/, whatever the pointer is called; `p.chosen` of
+# ksrc.c is another record's. NOT SEEN: a write through a pointer, a memcpy, or a whole-struct write.
+fw="$(cd "$ROOT_DIR/src" && grep -rnE '(\.|->)(chosen|search|by\[[^]]*\])[[:space:]]*[-+*/%|&^]?=([^=]|$)' . | grep -v '^\./core/ksrc\.c:[0-9]*: *p\.chosen = ' | sed 's/:[0-9]*: */: /' | LC_ALL=C sort)"
 [ "$fw" = "./opt/select_engine.c: else                    fit->chosen = row->finishes;
+./opt/select_engine.c: fit->by[entry == FE_SEARCH] = row;
 ./opt/select_engine.c: if (entry == FE_SEARCH) fit->search = row->finishes;" ] &&
     ok "who finishes a match is written by finisher_set alone" || bad "who finishes a match is written elsewhere too: $fw"
 

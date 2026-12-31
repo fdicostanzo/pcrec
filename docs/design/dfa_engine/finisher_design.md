@@ -10,7 +10,7 @@
 |---|---|---|---|
 | G1 | nothing moves | users | emitted text, refusals, notes, `--emit-ir`, `--emit-facts`, `--list-*` that differ over the arms of section 8: 0 |
 | G2 | one place decides who finishes | the owner, the next lane | functions that write `fit.chosen` or `fit.search`: 1 (today 2, with 6 writes); held by a check, section 8 |
-| G3 | a new way to finish is a row | [ENG-TDFA] T3 | edits outside its row and its own `when`: 0 (today S12, S13, S14, S24). Done once: T3's row, section 5 |
+| G3 | a new way to finish is a row | [ENG-TDFA] T3 | edits outside its row and its own `when`: 0 (today S12, S13, S14, S24). Done once: T3's row, section 5. The 0 is for a row with an existing `fills`: a row whose groups are written in the scan also needs a fourth `fills`, `fill_serves` and the success writer (`group_fill_rows[]`, emit_dfa.c) (review r442 F6, by reading) |
 | G4 | the answer can be seen | whoever debugs a choice | the trace names the row, for each entry |
 
 **Not goals:** speed; T3; how a machine is written; the retry list's order or conditions; a new switch or listing.

@@ -27,7 +27,7 @@
 #       the module whose failure is an infinite loop in somebody else's code.
 #
 #   §4  THE `--engine=dfa` REFUSAL (§6.3 rule 2, D44.6). `\K` is the first
-#       construct in the tree to reach that branch of the override, which was
+#       construct in the tree to reach that text of `refuse_dfa`, which was
 #       written at [M4.5b] and described in src/opt/select_engine.c as "empty
 #       BY POPULATION, not by omission" ever since.
 #
@@ -522,7 +522,7 @@ elif [ -e "$WORKDIR/ref.c" ]; then
 elif ! pcrec_run "$PCREC" --features assertions,match-start-reset -p rx -o "$WORKDIR/ok.c" --pattern 'a\Kb' >/dev/null 2>&1; then
     bad "§4 refusal: 'a\\Kb' does not compile on the DEFAULT engine either, so the refusal above proves nothing about \\K's routing"
 else
-    ok "§4 refusal: 'a\\Kb' compiles on the default engine and REFUSES under --engine=dfa naming the construct ($ref_out) — the first population src/opt/select_engine.c's second override branch has ever had, and it ran unchanged from [M4.5b]"
+    ok "§4 refusal: 'a\\Kb' compiles on the default engine and REFUSES under --engine=dfa naming the construct ($ref_out) — the first population src/opt/select_engine.c's second \`refuse_dfa\` text has ever had, and it ran unchanged from [M4.5b]"
 fi
 
 # =========================================================================

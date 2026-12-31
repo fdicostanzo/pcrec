@@ -24,9 +24,11 @@
  * ONCE. engine_m4.md §5.2 keeps the design record, and docs/dev/plan.md's
  * [ENG-CUT] row owns building the plumbing when a rewrite first needs it.
  *
- * WHAT FORCES THE VM TODAY (§5.3's table, restricted to constructs that have
- * a producer): TWO rows — "capturing group with captures REQUESTED", and
- * `\K` ([M6.2] wave E).
+ * WHAT FORCES THE VM TODAY: a row of `analyses[]` whose mask lacks ENGM_DFA (a
+ * declined or attempt-form lookaround, a VM_ONLY construct of the registry such
+ * as `\K`, an earlier attempt's DFA overflow). Capturing groups do not force it:
+ * the captures row records a verdict, and `finisher_rows[]` decides with it who
+ * finishes.
  *
  * **THE PARAGRAPH THAT USED TO STAND HERE SAID "EXACTLY ONE ROW", AND ITS
  * REASON EXPIRED RATHER THAN BEING WRONG.** It ran: every other VM_ONLY row
@@ -581,15 +583,13 @@ static const EngineAnalysis analyses[] = {
      * more actionable reason for the ENGINE choice — while this row's own
      * effect (drop the prefilter) still applies through `cx->dfa_disabled`
      * in the prefilter derivation below, independently of which row won
-     * `why`. `node_derived` is `false`: it is never actually read, because
-     * `cx->dfa_disabled` can only be true on a retry compile_driver runs
-     * for `--engine=auto` with neither force flag, so `refuse_dfa`, the
-     * reader `node_derived` is for, can never
-     * see this row fire. `false` is the safer value if that invariant is
-     * ever broken: it leaves that refusal's ordinary `why`-based fallback
-     * text in place instead of splicing this row's build-outcome sentence
-     * into the "%s requires the VM engine" template, which reads oddly for
-     * a fact that is not a constructs's name. */
+     * `why`. `node_derived` is `false`, and the loop reads it on that very
+     * retry: only a node-derived row sets `node_fired`, so this row firing
+     * leaves `fit.dfa_over_limit` true. It also keeps this row's build-outcome
+     * sentence out of `node_why`, which the refusals splice as a construct's
+     * name. `refuse_dfa` never sees the row fire: `cx->dfa_disabled` can only
+     * be true on a retry compile_driver runs for `--engine=auto` with neither
+     * force flag. */
     { "dfa_overflow", forces_dfa_overflow, false, false, REC_NONE },
     /* [UCP] U3 the one row that EXCLUDES THE VM. Its `why` is read only by
      * the two refusals below that name a VM-excluding row, never the walk,
@@ -646,7 +646,7 @@ static bool ir_groups(const FinAsk *q)
 }
 static bool ir_needs_vm(const FinAsk *q)
 {
-    return !fin_hosted(q) || pcrec_capv_tracked(q->fit->caps_verdict);
+    return !fin_hosted(q);
 }
 static bool ir_vm_asked(const FinAsk *q) { return q->cx->opt->engine == PCREC_ENGINE_VM; }
 

@@ -3041,8 +3041,8 @@ static int size_ladder_advice(const int *k, const bool *ok, const size_t *code,
  *   moving   the same row: the caller asked for the DFA, whose finish walks the
  *            match again for the slots that are at no fixed place
  *   none     the same row: no slot at all
- * Any other verdict on a DFA artifact is a compiler defect: a slot only the VM
- * can track excludes the DFA. Each text stays inside pcrec_error.msg's 256 bytes. */
+ * Any other verdict on a DFA artifact is a compiler defect: no row gives the DFA
+ * a slot only the VM can track. Each text stays inside pcrec_error.msg's 256 bytes. */
 static bool irr_island(const Ctx *cx) { return cx->island_route; }
 static bool irr_never(const Ctx *cx)
 {
@@ -4295,10 +4295,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          *
          * [SEL-1] On the retry (`cx.dfa_disabled`), this is where the
          * overflow's own result is consumed: `forces_dfa_overflow`
-         * (src/opt/select_engine.c) excludes ENGM_DFA from the very
-         * fixpoint `forces_captures`/`forces_registry` already drive, so
-         * `cx.job->fit.chosen` comes out ENGM_VM and `cx.job->fit.prefilter`
-         * comes out false without either DFA build below ever running. */
+         * (src/opt/select_engine.c) excludes ENGM_DFA, as a VM_ONLY
+         * registry row does, in the one pass over `analyses[]`, so
+         * `cx.job->fit.chosen` comes out ENGM_VM and the prefilter is dropped,
+         * without either DFA build below running (the count-collapsed rescue
+         * rung alone keeps a prefilter, of its own smaller machine). */
         pcrec_select_engine(&cx, root);
 #ifdef PCREC_CAND_TRACE
         /* [DEC-FALLBACK] B2 §1.9: a compile whose latest fired row is

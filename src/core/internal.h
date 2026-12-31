@@ -5600,9 +5600,9 @@ struct Ctx {
      * `dfa_disabled` is the retry's own INPUT, seeded true only on the
      * second (and last) pass compile_driver runs after an eligible
      * overflow: `forces_dfa_overflow` treats it exactly like a VM_ONLY
-     * registry row (excludes ENGM_DFA from the very fixpoint
-     * `forces_captures`/`forces_registry` already drive), and the prefilter
-     * derivation drops the prefilter under it too — a retry's own DFA build
+     * registry row (excludes ENGM_DFA in the one pass over `analyses[]`), and
+     * the prefilter derivation drops the prefilter under it too, but on the
+     * count-collapsed rescue rung — a retry's own exact DFA build
      * would be the IDENTICAL construction that just overflowed, so
      * attempting it again would cost a second refused build the plan row's
      * cost bound (at most one refused build dearer than `--engine=vm`)
