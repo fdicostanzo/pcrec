@@ -69,6 +69,13 @@ POSIX leftmost-longest. That drives the engine design:
 | **DFA engine** | Pure-regular patterns, "does it match / where does it end" | Computed-goto state machine, one label per DFA state; O(n), streaming-native |
 | **Backtracking VM engine** | Captures, backreferences, lookaround, \G, recursion | Threaded-code backtracker (explicit stack, no C recursion), same semantics as PCRE |
 
+**Today (captures):** the DFA reports groups too in two cases. Groups at a fixed place in the
+match, as in `(\d{4})-(\d{2})`, come from the DFA's search by default for most patterns;
+groups that move come from it under `--engine=dfa` only.
+
+**Today (lookaround):** a bounded lookaround with no capture, anchor or backreference in its
+body, as in `(?<=ab)c+`, runs on the DFA by default; the others need the VM.
+
 Selection is automatic per pattern (overridable). The workhorse hybrid, used whenever
 possible: **DFA as prefilter + backtracker for capture extraction** — the DFA scans the
 long input fast and finds candidate match starts/ends; the backtracker runs only on the
@@ -154,6 +161,9 @@ clean "feature not compiled in: (?=…) requires module 'lookaround'" error.
 | **modifiers** | `(?i) (?m) (?s) (?x)`, inline and scoped | parse/lower only |
 | **unicode-props** | `\p{L}` etc. (UTF-8 tier) | class-set expansion |
 | **advanced** | conditionals `(?(1)...)`, atomic groups `(?>...)`, possessive quantifiers, recursion | VM |
+
+**Today:** the "captures" row is out of date: fixed-place groups come from the DFA by default,
+and moving ones under `--engine=dfa`.
 
 Each tier is a milestone with its own tests; the compiler is useful after **base**.
 
