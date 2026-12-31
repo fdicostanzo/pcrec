@@ -1,70 +1,64 @@
 # memfn kit — wake-up brief
 
-Rewritten 2026-12-30 ~11:55 by the kit session (Mac, /Users/claude/pcrec). Trust this over the post-compact hook's injected wake: the hook reads worktrees/memfn, an 11-24 copy.
+Rewritten 2026-12-30 ~19:00 by the kit session (the Mac, /Users/claude/pcrec), before compaction.
 
 ## Who you are
-The kit manager (`/pcrec-memfn-manager`).
-- **Ledger branch:** lane/memfn-r64 (worktrees/memfn-r64): journal, responses, wake and filed reviews. Push after each commit.
-- **Main:** pcrec-main at `bridge:session_01EedbhbAh33FcqxLKuEZtEg`. Reply to every message in one line.
-- **Heartbeat:** cron 46178422 (`17,47`). The waits list is worktrees/.mgr/waiting_on.kit.
-- **On the Mac:** strict uses CC=gcc-16; the suite lock is the FILE worktrees/.mac-suite.lock. Use `(cd X && ...)` or `git -C`, never `cd X && ...`; never pkill -f. Run `make -s test-plan-lint` before every ledger commit (PL14). A lane's NAME_rulings.md is gitignored by design: rulings live there, in the filed review's RULINGS section and in the journal.
-- **Owner rule D252 (sharpened):** the kit's macros may say `#if clang`, but NO kit TABLE (row, condition, cost, limit) names a compiler or carries per-compiler values. The output is the same text for every compiler.
+- **Role:** the kit manager (`/pcrec-memfn-manager`). Register with `scripts/session_role kit`.
+- **Heartbeat:** cron `17,47`, OWNER=kit (id 46178422 this session).
+- **Main:** pcrec-main at `bridge:session_01EedbhbAh33FcqxLKuEZtEg`. Main assigns review numbers and sabotage ids.
+- **The ledger branch:** lane/memfn-r64, worktree `worktrees/memfn-r64`. It holds the journal, responses.md, the reviews and this wake.
+- **Waits:** `worktrees/.mgr/waiting_on.kit`.
 
-## ORDER (main's): R-67, then R-68, then U3 lands. Fixed-place groups wait for R-67 and R-68.
+## Mac facts (binding)
+- **Compilers:** `make CC=gcc-16` (plain gcc is clang); x86 is `clang -target x86_64-apple-macos`.
+- **The suite lock:** the FILE `worktrees/.mac-suite.lock`. Take it in its own command, then `cat` it to confirm.
+- **Tool quirks:**
+  - emit_sweep needs PCREC_BOXLOCK=0;
+  - borrowtree refuses on Darwin (to be filed);
+  - `mktemp -d` without a template IGNORES TMPDIR (K287): always pass a template.
+- **No monitor here:** `scripts/monread kit` has no monitor.log on the Mac. Main RELAYS queue lines (kit-r67time, R-68 (a) jobs).
+- **Cloud verdicts:** `timeout 60 gh run list --json headBranch,status,conclusion`, filtered by tip; check at every heartbeat.
+- **Sending to the cloud:** `scripts/cloudrun --owner kit --kind {test,recidentity,mechrows --rows ...} --ref SHA`.
+- **Owner rule D252:** kit output can carry per-compiler macros, but no kit decision table names a compiler.
 
-## R-67: the gcc one-loop (D249)
-- Branch lane/memfn-r67, worktree r67design.
-- Design walk_loop.md: r425 said REVISE, and rev 2 by lane r67rev2 (opus) is due ~14:30. It runs the full 605-row clang census. Rulings R-1..R-5, R-D252 and R-D252b are in r67design_rulings.md.
-- Table walks keep today's text (LOOP-7). The done-when is loopwhy part 2 on main's FROZEN list: origin lane/r67list c36d60faf, fresh3.tsv (190 rows, sha256 55bfaab9..) and r67time_rule.md (sha256 f6b062c1..), with 4 placements and 16 rounds fixed by the rule. The kit WRITES the night job, in U1, with a 2-row smoke.
-- Ids S5990-S5999 (S5999 is the D252 check). Reviews: r426 for the code.
-- Then: a one-critic re-check, the U1 build and job, r426, and by 23:00 for tonight's window (after 01:00), else the next night. Tell main by 18:00 which night it is.
+## STATE (2026-12-30 ~19:00)
+- **R-67 (gcc's one walk loop, D249): DONE, timing TONIGHT.**
+  - **Branch:** lane/memfn-r67, tip 5d1fc1cb1. The TIMED code is 40810e1a3; nothing under src/cli/lib/memfn/src differs.
+  - **Cloud at 87f94fe98 and 5d1fc1cb1:** test, mechrows and recidentity all GREEN; main says all its conditions are met.
+  - **The job:** `kit-r67time`, queued by main from worktree r67night at ac6716960, not-before pinned 2026-12-31T01:00. Main relays the verdict at about 01:30.
+  - **Reviews:** r425 is the design, r426 the code (with LOOP-1, the RAISE pointer UB, fixed and read by the reviewer). Both are filed on lane/memfn-r64.
+  - **Rulings:** R-1..R-17 in worktrees/r67design/docs/dev/lanes/r67design_rulings.md, which is gitignored; the reviews' RULINGS and the journal are the record.
+  - **Next:** if the verdict LANDs, deliver: `[responses] done:` R-67, one PR, then tell main. If it is VOID or DROP, read the run dir, ask main for its files at /var/tmp/pcrec-pcrec/scratch/r67time/run-40810e1a3.
+- **R-68 (D251): unit (a), the hop declined at k <= 2.**
+  - **The rule:** FROZEN, rev 3.1 at lane/memfn-r68 8243307c3 (sha256 92f16d39...f8f2c).
+  - **The population:** a4c30fca... (rows 7b4178bb...). Mark E: each stratum alone, <= 1.03.
+  - **Reviews:** r428 plus 2 re-check addenda, filed.
+  - **Build lane r68a (opus):** worktree worktrees/r68a, branch lane/memfn-r68a, rulings r68a_rulings.md R-1..R-6. Done so far:
+    - the fact and its deny;
+    - the census (13 movers exactly);
+    - answers PASS;
+    - S6001-S6005 red by hand;
+    - the job split into 4 leg jobs plus a reader, with a FIXED --not-before and the log deviation (207,323 B, ACCEPTED by main) in the manifest.
+  - **PROBLEM:** r68a has held the Mac lock since 17:54 for a section run on a branch that does NOT contain R-67's final code. It has not answered 3 messages. It MUST merge origin/lane/memfn-r67 (5d1fc1cb1) ALONE, then re-run census, answers and sections ONCE.
+  - **Deadlines:** the measured --dry-run estimate per leg to main by 09:00 12-31 (x86 legs are measured on Linux only; any leg over 70 min is reported). Then r429 (code review), then the FINAL commit by 20:00 12-31.
+  - **The night of 12-31/01-01, main's order:** R-67 if not done, then (a)'s two deciding legs, then main's switch, then (a)'s two -O3 veto legs. Past 08:00, tell main before starting a leg.
+  - **OPEN for main at hand-back:** the rule also has 2 MAC veto legs (66-69 min each, 130 if re-run); they need a Mac window, never 20:00-01:00. Main queues each leg with `--not-before 2026-12-31T01:00`.
+  - **Unit (b):** the one-row floor, 3-5 compares, ACCEPTED by main; DRAFT in r68floor_rule.md, for a later night.
+- **U3 (R-64 vector levels):** lane/memfn-r64u3 at d3bcbdb13; R-12 fixed. Its cloud test and mechrows are DEFERRED to its re-base after R-67 and R-68 land. Owed at re-base:
+  - RECHECK-2 (u3place's regex);
+  - its 28 vacuous REACH rows plus S5658 (R-18, R-19; a REACH must not match under fake PCREC=/usr/bin/true or false);
+  - S5984-S5986 are judged by cloud mechrows (R-16).
+  - Rulings are in worktrees/r64u3/docs/dev/lanes/r64u3_rulings.md.
+- **The mech REACH class:** main writes the lint (it refuses a REACH whose non-expect echo contains an expect) plus a fake-compiler probe, and mends S5667/S5890/S5891/S5950 on main. Take main's text at merges.
 
-## R-68: the two limits (D251)
-- Branch lane/memfn-r68, worktree r68design.
-- Design hop_limits.md plus the DRAFT rule r68time_rule.md: r428 said REVISE. Rev 2 by lane r68rev2 (opus) is due ~17:00.
-  - ESH-2: measure the advance on FAILING probes.
-  - ESH-1: hex8 keeps the jump under every analysis.
-  - The floor is the owner's ONE-ROW shape (R-D252c): both tests plus the count in the text, the macro picks. Taken unless the numbers show it worse.
-- Ids S6001-S6009. Reviews: r429 for the code. Earliest night 12-31/01-01.
+## Housekeeping owed
+- File borrowtree-on-Darwin for main.
+- Prune with scripts/wtprune / scratchprune: the old worktrees (r67design, r68design and r64u3 once landed) and the scratch round dirs (~12 GB in crit-memfn-walkvec-code; r67u1/r67loop1/r68rebase/r68rev3 job worktrees).
+- S5660 is a later unit. The `\b(\w\w)\b` hop item: no work unless main relays it.
 
-## U3: the vector walk rows
-- Branch lane/memfn-r64u3, worktree r64u3, lane r64u3fix (opus): the r424 fixes.
-- Rulings R-1..R-14 are in r64u3_rulings.md. Key ones:
-  - R-12: fix check_targets.sh's cut_cell with a callee fixpoint; it made the S3004 cloud anomaly.
-  - R-13/14: the local mech batch was STOPPED by the manager at ~11:50 and the lock released. S5982-S5986 get hand checks.
-- The lane has been unresponsive since ~10:50 (last commit f3584b24e at ~09:15). If it stays silent, take over from its committed state and its uncommitted diff.
-- Its rule stays DRAFT; nothing is timed until R-67 is in. The Mac q16 verdict is YES (D147 add. 8.4, gcc-16 judges) and also waits for R-67.
-- Ids S5975-S5986. r424 is filed (77dd4d907).
-
-## OWED
-- Prune: r64u2p, r64rev4, r64u2, the r424/r425/r428 round dirs (~12 GB in scratch/crit-memfn-walkvec-code).
-- S5660 is a later kit unit (wf_ren_check's below-row plant).
-- The `\b(\w\w)\b` hop is its own owner item; NO work until main relays it.
-
-## Lessons (12-30)
-- A long local mech batch on the Mac starves every other lane's lock: mech is judged in the cloud.
-- A timing job ships with an end-to-end 2-row smoke (r424 MEASURE-1).
-- Check design premises statically before a stratum is judged (LOOP-7, LOOP-10).
-
-## STATE UPDATE 2026-12-30 ~13:05 (supersedes the sections above where they differ)
-- **R-67:**
-  - rev 2 ANSWERED r425 (re-check filed 64261a7e2).
-  - Lane r67u1 BUILDS U1 against rulings R-1..R-11 in r67design_rulings.md. Two hand-backs (R-7): (1) code, checks, census, the job (300-kit-r67time) with its smoke, and S5999, by ~18:00; (2) S5990-S5998.
-  - Bit-test candidacy = cmps >= 3 AND (members span <= 63 OR non-members span <= 63) (R-9), with pinned mixed-set tests (R-11).
-  - MAIN'S 4 CONDITIONS for timing tonight (R-8):
-    1. the job records the commit plus a hashed manifest of the timed texts;
-    2. it starts only with no open r426 finding that changes timed text or matches, and the cloud test green, by 23:00, else the next night (the kit gates this);
-    3. not-before 01:00, with equal-matches checked inside the run;
-    4. landing only with every row and the D252 check.
-  - TELL MAIN AT 18:00 which night.
-- **R-68:**
-  - The r428 re-check says REVISE to rev 3 (filed 3dd8010e4 and 033488e1e).
-  - (a) = the hop declined at k <= 2 (main agreed), with E_fail reported only.
-  - (a) goes ALONE and first. Its likely night is 12-31/01-01. Lane r68rev3 (~16:30), then a re-check, the build and r429.
-  - (b), the one-row floor, follows later.
-  - Main's conditions: the k <= 2 wins counted with their cost; mark D judged on the moved k <= 2 sites; k >= 3 sites are the null.
-- **U3 (done to d3bcbdb13; R-12 fixed; cloud deferred to re-base):**
-  - Rulings R-12..R-16. The manager STOPPED two of its local mech batches (R-14, R-15).
-  - S5984-S5986 are cloud-judged. It must confirm R-12 (the check_targets fixpoint) and S5981's REACH, then hand back. Then send cloud test and mechrows on its tip.
-- **Lock rule:** r67u1 has PRIORITY on worktrees/.mac-suite.lock. No long local mech batches on the Mac.
-- **borrowtree refuses on Darwin** (/var is a symlink): file it for main.
+## Lessons today
+- Verify each ruling at hand-back by grepping the TIP, not the report.
+- A lane in long foreground waits misses messages: rulings go in the file, and briefs say re-read it.
+- The lock take is its own command, confirmed. A lane checks its merge before a long lock hold.
+- For a subject timed on a frozen list, census that list at setup (SC-62).
+- Run spec-history before ledger commits: critic texts cite `file.md:N` and `§N` of branch-only sections. Reword them.
