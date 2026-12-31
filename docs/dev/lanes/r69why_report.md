@@ -28,33 +28,39 @@ instructions a byte there. On the losers O was already one loop, so N saved noth
 ## The one-change check (predictions in cause.md, written before any timing; timing_cmd.sh at b88245a52, main's box)
 | prediction | one change | expected | outcome |
 |---|---|---|---|
-| P0 | direct calls (driver) | N/O within 0.05 of the night's | |
-| P1 | N without `__builtin_expect` | misses back to O's (EXPECTED REFUTED after the asm) | |
-| P2 | O with `__builtin_expect` | O gains N's misses | |
-| P3 | controls g0049, g0033 | no move; g0033 keeps its saving | |
-| P4 | placements | the loss at all four | |
-| P5 | N.bnd: N walks to n and tests `c + K < n` on the stop path | misses a stop within 0.15 of O's on 9+ of 13 cells | |
-| P6 | O.n2: O's walk bounded at `c + K < n` (gcc drops the stop-path bound) | O gains half of N's extra on 7+ of 13 | |
-| P7 | g0033.N.bnd, g0042.N.bnd | instructions within 0.3 a byte of N's | |
+| P0 | direct calls (driver) | N/O within 0.05 of the night's | HOLDS: 13 of 13 within 0.05 of the night, misses within 15 % |
+| P1 | N without `__builtin_expect` | misses back to O's (EXPECTED REFUTED after the asm) | REFUTED (10 of 13 keep over half), as expected after the asm |
+| P2 | O with `__builtin_expect` | O gains N's misses | REFUTED (0 gain; gcc rotated O's loop) |
+| P3 | controls g0049, g0033 | no move; g0033 keeps its saving | g0049 HOLDS (within 0.24 %); g0033 half NOT JUDGED (g0033.N.noexp not in the timed list) |
+| P4 | placements | the loss at all four | HOLDS for N (all 4 placements, 13 of 13); second half void |
+| P5 | N.bnd: N walks to n and tests `c + K < n` on the stop path | misses a stop within 0.15 of O's on 9+ of 13 cells | HOLDS: 13 of 13 within 0.15 a stop of O; machine code N plus that one branch |
+| P6 | O.n2: O's walk bounded at `c + K < n` (gcc drops the stop-path bound) | O gains half of N's extra on 7+ of 13 | REFUTED as written (13 of 13 equal O); gcc rebuilt O.n2's loop (2 jumps a byte), so it did not isolate the branch |
+| P7 | g0033.N.bnd, g0042.N.bnd | instructions within 0.3 a byte of N's | HOLDS (+0.01 to +0.21 instructions a byte) |
 
-VERDICT LINES: (left empty until main's run; the results sha comes from the manager)
+VERDICT: the cause is CHECKED by one change (P5): N.bnd, R-67's loop with O's stop-path bound branch put back and nothing else changed
+in the machine code, has O's misses on 13 of 13 cells (misses a stop: N 0.86-2.81, N.bnd 0.49-0.93, O 0.55-0.97). The reverse check
+(P6) did not isolate it (gcc rebuilt O.n2's loop). Figures: `r69why_evidence/cause.md` RESULTS; run: main's lane/r69why-linux
+1f58cd3da, 15:00-15:23, box quiet, rc 0. Why Zen 4 mispredicts more without the branch is not read (a predictor fact).
 
-## Can it be mended in the kit's text? (by outcome; no kit change built here)
-- If P5 and P6 HOLD (the bound branch is the cause): the mend is in the loop's text, gcc arm only: keep the one loop but bound the
-  pointer at `s + n` and test `c + K < n` first on the stop path (N.bnd's form). Its price is read from P7 and dis/: on arm64 gcc keeps
-  a second induction variable (one more instruction a byte); if x86 does the same the form must be rewritten to keep one
-  (for example test `p + K < s + n` from the pointer). Clang is unaffected (it compiles O's text).
-- If P5 holds and P6 does not: the bound branch is sufficient to mend N but not the whole story; mend as above and name P6's figures.
-- If P5 is refuted: the cause is not this branch; the figures go to main for the off-by-default form (a bare `--memfn=NAME`).
-- The bit test (R-69's second NEED: where it earns its place) is NOT measured here: it needs patterns neither run has seen and a
-  rule frozen before the run, which is the build lane's. What this lane adds: at 1 and 2 compares the loss is the stop path, not the
-  test form, so the bit test question is separate (24 of the 38 losses are the bit test at three compares, README).
+## Can it be mended in the kit's text? YES (MEASURED on the 5 losers and 2 controls; no kit change built here)
+- Form (gcc arm only; clang compiles O's text and is unaffected): keep R-67's one loop, but bound the pointer at `s + n` (not
+  `s + n - K`) and test `c + K < n` on the stop path before TEST, exactly as O does: N.bnd's text (`r69why_evidence/mkvar.py`, `bnd`).
+- x86 cost: nothing a byte (the byte loop is unchanged, 5.010 instructions on `none` against 5.009); about three instructions a stop
+  (+0.02 to +0.10 instructions a byte at rare stops, +0.5 to +0.75 at 17-25 % stops). Cycles against O on the 13 loser cells 0.943 to
+  1.041 (over 1.00 only g0018 and g0023 on source, 25 % stops); against N on the losers' natural texts 0.79 to 1.05; on the winner
+  g0033, 3-4 % better than N; g0042 0.98-1.03 of N. arm64 gcc adds a second induction variable in this form (READ, gcc-16), so the
+  Mac's form needs its own reading before the build.
+- The 24 losses of the bit test at three compares (README) are a separate cause: the bit test's own instructions (12 a byte against
+  9), not the stop path. Where the bit test earns its place (R-69's second NEED) is NOT measured here: that needs patterns neither
+  run has seen and a rule frozen before the run, which is the build lane's. N.bnd changes only the stop path, so it does not touch
+  that question.
+- The same loss on another route today: none found. O, today's loop, has the bound test; clang compiles O's text.
 
 ## Patterns for the suite
 None: every arm and variant gives the same matches and hash on prose, log, source, records and short (Mac answer check, 6 programs
 for each of 9 patterns). No pattern had a questionable answer.
 
 ## STATE AT HANDOFF
-STATE: draft, awaiting main's timing (queued for the 15:00-15:40 window).
-OWED: main's timing_cmd.sh run at b88245a52 (`run-linux/r69why_timing.tgz`); then the verdict lines and the mend line.
+STATE: done. The cause is read and checked; it is mendable in the kit's text (N.bnd's form); nothing was built.
+OWED: none.
 Last ruling applied: R-0.

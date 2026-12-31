@@ -91,3 +91,50 @@ P6 (take the bound out of O, the reverse check): O.n2 (O's walk bounded at `c + 
 P7 (controls for P5): g0042.N.bnd and g0033.N.bnd keep N's instruction count within 0.3 a byte of N's on natural texts.
 
 PROGS: g0018.N g0018.O g0018.N.noexp g0018.O.exp g0023.N g0023.O g0023.N.noexp g0023.O.exp g0034.N g0034.O g0034.N.noexp g0034.O.exp g0038.N g0038.O g0038.N.noexp g0038.O.exp g0059.N g0059.O g0059.N.noexp g0059.O.exp g0018.N.bnd g0018.O.n2 g0023.N.bnd g0023.O.n2 g0034.N.bnd g0034.O.n2 g0038.N.bnd g0038.O.n2 g0059.N.bnd g0059.O.n2 g0049.N g0049.O g0033.N g0033.O g0033.N.bnd g0042.N g0042.O g0042.N.bnd
+
+## RESULTS (draft 3, final; main's run of timing_cmd.sh at b88245a52, 2026-12-31 15:00-15:23, box quiet, rc 0; lane/r69why-linux
+## 1f58cd3da `linux/r69why_timing.tgz`; summary.txt and the g0034 objects copied to linux_timing/). Misses a stop = misses a byte / stops a byte.
+| cell | N/O now (night) | O | N | N.noexp | O.exp | N.bnd | O.n2 | N.bnd/O cycles |
+|---|---|---|---|---|---|---|---|---|
+| g0018 prose | 1.239 (1.266) | 0.92 | 1.32 | 1.30 | 1.01 | 0.93 | 0.97 | 0.983 |
+| g0018 source | 1.145 (1.174) | 0.73 | 0.88 | 0.88 | 0.68 | 0.73 | 0.66 | 1.024 |
+| g0023 prose | 1.242 (1.266) | 0.92 | 1.32 | 0.96 | 1.01 | 0.92 | 0.98 | 0.984 |
+| g0023 source | 1.187 (1.212) | 0.69 | 0.90 | 0.65 | 0.71 | 0.72 | 0.65 | 1.041 |
+| g0034 prose | 1.118 (1.122) | 0.86 | 1.74 | 1.50 | 0.69 | 0.78 | 0.77 | 0.998 |
+| g0034 log | 1.228 (1.262) | 0.97 | 2.81 | 2.10 | 0.85 | 0.92 | 0.89 | 0.998 |
+| g0034 source | 1.108 (1.114) | 0.75 | 1.40 | 1.23 | 0.61 | 0.73 | 0.69 | 0.998 |
+| g0038 prose | 1.127 (1.129) | 0.86 | 1.75 | 1.46 | 0.68 | 0.74 | 0.75 | 0.979 |
+| g0038 log | 1.196 (1.204) | 0.55 | 1.17 | 0.87 | 0.47 | 0.52 | 0.54 | 0.981 |
+| g0038 source | 1.099 (1.107) | 0.69 | 1.19 | 1.01 | 0.52 | 0.58 | 0.65 | 0.972 |
+| g0059 prose | 1.117 (1.132) | 0.59 | 0.86 | 0.72 | 0.52 | 0.49 | 0.62 | 0.943 |
+| g0059 log | 1.186 (1.203) | 0.72 | 1.61 | 1.29 | 0.65 | 0.74 | 0.78 | 0.995 |
+| g0059 source | 1.180 (1.194) | 0.79 | 1.23 | 1.02 | 0.75 | 0.71 | 0.83 | 0.946 |
+Every program of an id gives the same matches and hash on every text (summary.txt, checked by script).
+- P0 HOLDS: 13 of 13 cells within 0.05 of the night's N/O (all 1.099-1.242, none under 1.05); misses within 15 % on 13 of 13.
+- P1 REFUTED, as expected after the asm: N.noexp keeps over half of N's extra misses on 10 of 13. (g0023.N.noexp is a different
+  loop, 2 jumps a byte; N.noexp's figures also move with placement: two placements near O, two near N.)
+- P2 REFUTED: O.exp is within 0.15 a stop of O on 10 of 13 and gains N's extra on 0 (gcc rotated O's loop instead, READ).
+- P3: g0049 HOLDS (N/O 0.9999-1.0024 on all five texts). The g0033 half is NOT JUDGED: draft 2's PROGS list dropped g0033.N.noexp
+  (replaced by g0033.N.bnd), so the program it names was not timed. g0033 itself stays a winner (N/O 0.38-0.46).
+- P4 HOLDS for N: N is above O at all four placements on all 13 cells. Its second half (N.noexp equal to O at all four) is void, P1 being refuted.
+- P5 HOLDS: N.bnd is within 0.15 a stop of O on 13 of 13 and keeps more than half of N's extra on 0. Its machine code (READ,
+  linux_timing/g0034.N.bnd.dis) is N's with ONE change: `lea 0x2(c),t; cmp n,t; jae out` on the stop path, the byte loop unchanged.
+- P6 REFUTED as written: O.n2 is within 0.15 a stop of O on 13 of 13. Not VOID by its own clause (its stop path has no bound branch),
+  but its machine code is not O minus one branch: gcc rebuilt the loop (READ, linux_timing/g0034.O.n2.dis: 9 instructions and
+  2 taken jumps a byte, twice O's cycles). So the reverse check did not isolate the branch; it shows the extra misses are not "any
+  stop path without a bound test" but N's layout without it.
+- P7 HOLDS: N.bnd's instructions are within 0.3 a byte of N's on g0033 (+0.03 to +0.21) and g0042 (+0.01 to +0.15).
+
+## The cause, as checked
+In R-67's gcc loop the bound `c + K < n` is in the pointer limit, so the stop path goes straight from the walk's exit branch to the
+TEST's first branch; on Zen 4 that layout adds 0.15 to 1.84 mispredicts a stop (above). Putting back O's never-taken bound compare-and-branch
+on the stop path, and changing nothing else in the machine code, removes all of it (P5, 13 of 13). The predictor mechanism is NOT read
+(a hypothesis: two conditional branches back to back after the exit, both to the loop head). The same loss exists on no other route
+today: O, the shipped loop, has the bound test (it is the reference here); clang compiles O's text.
+
+## N.bnd's x86 cost (MEASURED)
+- No cost a byte: the byte loop is unchanged (`none`: 1.008 cycles, 5.010 instructions against N's 5.009).
+- About three instructions a STOP (lea, cmp, jae): +0.02 to +0.10 instructions a byte at rare stops, +0.5 to +0.75 at 17-25 % stops (g0018, g0023).
+- Cycles, N.bnd against O on the 13 cells: 0.943 to 1.041 (above 1.00 only g0018 and g0023 on source, 25 % stops); against N on the
+  natural texts of the five losers: 0.79 to 1.05 (above 1.00: g0018 log 1.009, g0023 log 1.020, g0034 records 1.048; N.bnd against O on records 0.81 to 1.02). g0033 (a winner) gains 3-4 % more over N;
+  g0042: 0.98 to 1.03 of N.

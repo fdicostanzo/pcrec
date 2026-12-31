@@ -1,0 +1,66 @@
+00000000000021a0 <rx__search>:
+    21a0:	mov    %rdx,%rax
+    21a3:	mov    %rdi,%r8
+    21a6:	mov    %rcx,%r9
+    21a9:	mov    %rsi,%rdi
+    21ac:	xor    %edx,%edx
+    21ae:	cmp    %rax,%rsi
+    21b1:	jb     2254 <rx__search+0xb4>
+    21b7:	mov    %rsi,%rcx
+    21ba:	add    %r8,%rax
+    21bd:	mov    $0x0,%esi
+    21c2:	sub    $0x2,%rcx
+    21c6:	cmovb  %rsi,%rcx
+    21ca:	add    %r8,%rcx
+    21cd:	cmp    %rcx,%rax
+    21d0:	jb     21e9 <rx__search+0x49>
+    21d2:	jmp    2254 <rx__search+0xb4>
+    21d7:	nopw   0x0(%rax,%rax,1)
+    21e0:	add    $0x1,%rax
+    21e4:	cmp    %rax,%rcx
+    21e7:	je     2260 <rx__search+0xc0>
+    21e9:	movzbl (%rax),%esi
+    21ec:	lea    -0x50(%rsi),%edx
+    21ef:	cmp    $0x2,%dl
+    21f2:	ja     21e0 <rx__search+0x40>
+    21f4:	movzbl 0x1(%rax),%edx
+    21f8:	mov    %rax,%rsi
+    21fb:	sub    %r8,%rsi
+    21fe:	sub    $0x50,%edx
+    2201:	cmp    $0x2,%dl
+    2204:	ja     21e0 <rx__search+0x40>
+    2206:	movzbl 0x2(%rax),%edx
+    220a:	sub    $0x61,%edx
+    220d:	cmp    $0x19,%dl
+    2210:	ja     21e0 <rx__search+0x40>
+    2212:	lea    0x3(%rsi),%r10
+    2216:	cmp    %rdi,%r10
+    2219:	jae    2239 <rx__search+0x99>
+    221b:	movzbl 0x3(%rax),%edx
+    221f:	lea    -0x3a(%rdx),%r11d
+    2223:	cmp    $0x26,%r11b
+    2227:	ja     2268 <rx__search+0xc8>
+    2229:	movabs $0xffffffa1ffffff80,%rdx
+    2233:	bt     %r11,%rdx
+    2237:	jb     21e0 <rx__search+0x40>
+    2239:	cmp    %rsi,%rdi
+    223c:	sete   %al
+    223f:	test   %al,%al
+    2241:	jne    2260 <rx__search+0xc0>
+    2243:	test   %r9,%r9
+    2246:	je     224f <rx__search+0xaf>
+    2248:	mov    %rsi,(%r9)
+    224b:	mov    %r10,0x8(%r9)
+    224f:	mov    $0x1,%edx
+    2254:	mov    %edx,%eax
+    2256:	ret
+    2257:	nopw   0x0(%rax,%rax,1)
+    2260:	xor    %edx,%edx
+    2262:	mov    %edx,%eax
+    2264:	ret
+    2265:	nopl   (%rax)
+    2268:	sub    $0x30,%edx
+    226b:	cmp    $0x4a,%dl
+    226e:	jbe    21e0 <rx__search+0x40>
+    2274:	jmp    2239 <rx__search+0x99>
+    2276:	cs nopw 0x0(%rax,%rax,1)
