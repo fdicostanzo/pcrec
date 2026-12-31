@@ -23,4 +23,6 @@ F = {
  'dates': ('a date spelled out by month', [(n, '(?:' + '|'.join(r'(%s) (?:0[1-9]|[12]\d|3[01]) (\d+)' % m for m in M[:n]) + ')') for n in (3, 6, 12)]),
  'window': ('a gap of up to N letters, then a word', [(n, r'(\w+)=.{0,%d}(\d+)' % n) for n in (5, 10, 20, 40, 80)]),
 }
+NEST = lambda n: r'(?:(a)' + ''.join('(?:%s' % 'bcdefghij'[i % 9] for i in range(n)) + ')*' * n + ')*!'
+if os.environ.get('NESTS'): F = {'nest': ('a loop in a loop, N deep: ways back to every outer loop', [(n, NEST(n)) for n in (15, 30, 60, 90, 120, 180, 240)])}
 def families(): return {k: (w, [(n, p.encode()) for n, p in L]) for k, (w, L) in F.items()}
