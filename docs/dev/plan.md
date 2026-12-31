@@ -124,6 +124,20 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-21): batch B1 complete: kit_notes + literal_scan moved too (8688d7872, decisions census --check in test-doc-lint); code-dir map code_map_2026-12-11.md
   next: batches B2-B4 per the map; a code-tree mode for scripts/design_move (design round first) before any code move (the kit's memfn/ moves wait on it); predicates/ is the pred session's (M-15)
   refs: docs/dev/design_dirs/; [pred-in] M-15
+- [FEATURE-MIX] STATE:started — one shared set of patterns that mixes the features, used by sweeps, levers and timings
+  filed: 2026-12-31 Frank ("I also want to make sure we include intersections et al in example patterns that we use to test optimizations or other features")
+  status (2026-12-31): lane featmix builds it, from the 23 patterns of docs/dev/devmethods/intersection_in_tests.md section 6
+  next: the shared set, then its readers, then a critic round; the rule for briefs is in force already (docs/dev/lanes/BRIEF_TEMPLATE.md, POPULATION)
+  refs: tests/bool_ops/pages.rxt, tests/bool_ops_d27/cases.tsv, scripts/emit_sweep.py, tests/axes/run_axes.sh, tests/fuzz/, docs/dev/devmethods/intersection_in_tests.md (lane interuse); D222; [CHECKERS]
+  FOUND (2026-12-31): one corpus file holds `&` as an operator (22 patterns); emit_sweep.py compiles its command-line stream with `--features all`, where `&` is a plain character; the timing sets of the fixed-place and moving groups hold none; pcrec-bench holds none.
+  SHAPE (main's, to be tested by the lane): real-looking patterns by kind AND by pair of kinds (`&` with fixed groups, with counted repeats, with an anchor outside, under utf8), each with a few texts and an independent answer; the sweep's stream reads the features a row names; a count per kind that is red at 0. The bench gets a few by its inbox once the set is chosen.
+- [FACT-PROOF] STATE:started — the facts pcrec states about patterns are proved over the corpus with `A&~claim`
+  filed: 2026-12-31 main, from the owner's wish ("I'd like to start using it as part of our tests and analysis for the work") and lane interuse's paper
+  status (2026-12-31): tried by hand: 11,587 claims on 2,462 patterns proved, 0 wrong, 77 s; two planted fact bugs that three suites miss are caught; lane featmix makes it a suite
+  next: the suite, its planted bugs, a critic round
+  refs: docs/dev/devmethods/intersection_in_tests.md section 1; docs/dev/lanes/interuse_evidence/sweep.py; src/facts/; [FEATURE-MIX]
+  LIMIT: the DFA builder that answers is ours: libpcre2 or python judge each text it reports, and the corpus answers stay the judge of matches. Not covered: patterns with a lookaround or `\b` (4,700 refused).
+  LATER, each with its own trigger, not in this row: an exit status for "matches nothing" (owner 2026-11-09), the rewritten pattern printed as text, `--compare`, a shortest text from the compiler.
 - [STATE-CODE] STATE:started — DFA states written as code, and the choice of who finishes a match: the architecture review item
   filed: 2026-12-29 owner ("let's look at this as a refactor/ architectural review item to organize"), after the DFA groups and the ties
   status (2026-12-31): the note is ACCEPTED (docs/design/state_code_arch.md, r419); unit R, one table for who finishes the match, LANDED d87406dc9 (D253; docs/design/dfa_engine/finisher_design.md); no artifact moved
@@ -859,13 +873,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: selected by measurement when an [OPTLOOP] cycle opens (D119/D137); no row-specific trigger recorded
   refs: decisions D142; known_issues K23
   in the VM, a choice-free fixed-width stretch of the program needs ONE length check at its entry (`subject_length - scan_position < W` -> fail) and its per-byte `scan_position < subject_length` tests drop; capture boundaries inside the stretch are offset writes, so its literal bytes can then compare as one run (today's literal-run super-instruction fires only on runs >= 3 and a capture splits `fr(a)nk` into 2+1+2). The minimum-remaining-length fact exists (K23's `pcrec_minw`) but prunes only before choice points (`RX_VM_PRUNES 0x0` on `fr(a)nk`). gcc does not merge the checks (each guards its own fail edge). FIRST STEP: a hand-twin timing on a few VM shapes (today vs hoisted check vs hoisted + merged compare), answer-checked, on a quiet box. Sibling: [PF-KNOW]'s whole-program skip (D142; Frank wants to revisit it "when things are calmer") and [MATCH-KNOWN].
-- [FEATURE-MIX] STATE:not-started — one shared set of patterns that mixes the features, used by sweeps, levers and timings
-  filed: 2026-12-31 Frank ("I also want to make sure we include intersections et al in example patterns that we use to test optimizations or other features")
-  status (2026-12-31): the owner wants it; nothing built; its lane is the next to start
-  next: a lane, as soon as one of today's ends: the shared set, then its readers; the rule for briefs is in force already (docs/dev/lanes/BRIEF_TEMPLATE.md, POPULATION)
-  refs: tests/bool_ops/pages.rxt, tests/bool_ops_d27/cases.tsv, scripts/emit_sweep.py, tests/axes/run_axes.sh, tests/fuzz/, docs/dev/devmethods/intersection_in_tests.md (lane interuse); D222; [CHECKERS]
-  FOUND (2026-12-31): one corpus file holds `&` as an operator (22 patterns); emit_sweep.py compiles its command-line stream with `--features all`, where `&` is a plain character; the timing sets of the fixed-place and moving groups hold none; pcrec-bench holds none.
-  SHAPE (main's, to be tested by the lane): real-looking patterns by kind AND by pair of kinds (`&` with fixed groups, with counted repeats, with an anchor outside, under utf8), each with a few texts and an independent answer; the sweep's stream reads the features a row names; a count per kind that is red at 0. The bench gets a few by its inbox once the set is chosen.
 - [STAGE-FACTS] STATE:not-started — a pattern-facts table for the later stages: finished DFA, search decisions, emitted code?
   filed: 2026-12-31 Frank ("I'm curious if there is a parallel concept to patfacts for other points in the process like dfa, etc."; then "Please save notes but leave unscheduled")
   status (2026-12-31): UNSCHEDULED by the owner; notes only, no go
