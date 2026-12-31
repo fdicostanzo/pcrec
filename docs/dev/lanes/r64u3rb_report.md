@@ -116,6 +116,36 @@ is the kit's to send (R-20).
 cases compared (d>0 112), 52,827,390 cells and 485,820 entry cells, bitmap writer 363, **checks 1419 passed, 0
 failed**. These are the r64u3 figures exactly. 277 cases are LISTED, not compared (no walk macro at OFF).
 
+## R-21: the C4 allowlist rows (cloud test run 52954232624 at d7fa432d7)
+
+- **The red:** the cloud's one red was test-memfn-arch. It found 19 vocabulary hits with no allowlist row, in
+  S5975-S5982 and S5984-S5986 (their headers and SAB_REACH name the walk level, `-fmemfn-simd=armv8-a`, intrinsics
+  and headers). These rows came from lane r64u3fix (f3584b24e); I did not run test-memfn-arch in this lane before
+  the hand-back, which is how it was missed.
+- **The fix:** 19 rows appended to tests/memfn/c4_allowlist.tsv, one per (file, class), each count exactly the
+  measured hits, with the S5650-S5898 reason form. No class or count was widened.
+- **The check:** `make CC=gcc-16 test-memfn-arch`: 32 passed, 0 failed. `tests/memfn/run_arch_blind.sh`: 32 passed,
+  0 failed.
+
+## For the kit: the cloud mechrows list
+
+These are the 30 rows this branch mended or added since U3's last cloud mechrows run: the 28 mended wv rows, S5658,
+and S5975-S5986. S5983 and S5654 are in both sets; 30 is the run's maximum.
+
+    --rows S5650,S5651,S5653,S5654,S5655,S5658,S5659,S5661,S5666,S5668,S5669,S5670,S5893,S5894,S5895,S5896,S5897,S5898,S5975,S5976,S5977,S5978,S5979,S5980,S5981,S5982,S5983,S5984,S5985,S5986
+
+**Why S5983's probe is honest though no fake reaches it.**
+- **What it reads:** the probe never runs `$PCREC`. It greps the text of tests/memfn/rows_check.py, found by path
+  as `$(dirname "$PCREC")/../tests/memfn/rows_check.py`, for the literal GRANT_OPEN line that holds walk-vector-q16
+  at CANDIDATE.
+- **What the row plants:** S5983's plant is in that same file, `SAB_FILE='tests/memfn/rows_check.py'`.
+- **Why a fake cannot make it pass:** a fake compiler replaces only `build/pcrec*`, so it can neither print nor
+  remove that line. In a fake tree the probe reads the same rows_check.py text, which is why reach_fake_all calls
+  it "not reached": no fake ran.
+- **Why it can still fail:** its two outputs are `HOLD-DECLARED` (the expect) and `NO-HOLD`, and `NO-HOLD` does not
+  contain the expect. When the GRANT_OPEN line is missing or changed, the probe prints `NO-HOLD` and fails;
+  reach_shape agrees.
+
 ## For main
 
 - walk-vector-q16 stays a declared CANDIDATE (R-2, R-10): the owner's YES (D147 addendum 8.4) is recorded. The
@@ -125,7 +155,7 @@ failed**. These are the r64u3 figures exactly. 277 cases are LISTED, not compare
 
 OWED: none
 
-- Charter: R-20, steps 1-5 done. Last ruling applied: R-20.
+- Charter: R-20, steps 1-5 done; then R-21. Last ruling applied: R-21.
 - No queued jobs, no borrowed trees (hand exports only, under the lane scratch). The Mac lock was released at
   hand-back.
 - Cloud runs (test, recidentity, mechrows for U3's rows at this tip) are the kit's to send (R-20).
