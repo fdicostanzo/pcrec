@@ -1270,6 +1270,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   (1) `a(?:\b|$)b`: an alternation whose every branch consumes nothing still cuts the run. (2) A long required run's handoff can displace a cheaper memchr scan; the fix is pricing the handoff against the scan it displaces, not a run-walk special case.
 
 ## Backlog
+- [PROBE-RUN] STATE:not-started — a probe is a run of its own that `compile_fitted` asks for
+  filed: 2026-12-30 main, from review r437 GENERAL-2
+  status (2026-12-30): not started; the one-pass probe that borrowed the run's exits is out
+  trigger: the next change that adds a probe, or an exit of an attempt, to the compile driver
+  refs: K288; docs/dev/reviews/2026-12-30-r437-k286-code.md GENERAL-2; r435 GENERAL-5
+  In: a factor, and whether the one-pass search is allowed. Out: fits or not. Its own end, rows and message, so no exit has to know that it is a probe. It removes `ST_PROBE` and the saved `late_*` refusal, and allows a probe with the fallback rows and at factors other than 1; with it K288 can close.
 - [STATE-ORDER] STATE:not-started — does the order of the written states (walker, VM) matter to gcc or the CPU?
   filed: 2026-12-30 owner ("looks into whether the output order of the nodes of the walker code or the vm matters to gcc or the processor")
   status (2026-12-30): filed; a study, no build

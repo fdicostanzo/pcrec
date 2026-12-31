@@ -1089,33 +1089,36 @@ enum { SIZE_TERM_LADDER_N = (int)(sizeof SIZE_TERM_LADDER / sizeof SIZE_TERM_LAD
 enum { COMP_OFF, COMP_WALK, COMP_FORCED };
 enum { COMP_LEVER_ATTEMPTS = 1 };
 /* D164 B3 a further `+ 1` for `drop-end-mark` (docs/design/endmark.md §R.5), the first
- * size rung: one retry with the `rev-end` walk pinned to today's form. It
- * restarts nothing (the size term runs only for the VM, and a hybrid's walk
- * is its prefilter's body, whose artifact the term never measured apart). */
+ * size rung: one retry with the `rev-end` walk pinned to today's form, and a
+ * SIXTH ladder run (K286): a hybrid's walk is its prefilter's body, so the
+ * factor was chosen for an artifact that had the dropped machines. */
 /* [REQRUN-VM] `drop-handoff`: one more retry, and a FOURTH ladder run, since
  * it restarts the size term for the prefilter drop's reason and both can fire
  * on one compile. */
 /* [LANDWALK] and a further `+ 1` for `drop-landmark-walk`, one retry with the
- * walk's deny OR'd in (it restarts nothing: the walk is a DFA artifact's
+ * walk's deny OR'd in (no ladder run follows it: the walk is a DFA artifact's
  * body, whose size the term never measures). */
 /* [RUN-POS-SET] K139 `drop-islands`: one more retry, and a FIFTH ladder run,
  * since dropping a VM program's islands changes the figures the size term
  * chose `K` for. */
 /* K177 `decline-dfa-size`: one more retry, the VM attempt after the DFA
- * artifact's own rungs did not fit it (it restarts nothing: the size term
+ * artifact's own rungs did not fit it (it adds no ladder run: the size term
  * never ran on a DFA attempt). */
 /* [CHECKERS] U3 step 3 `decline-product`: one more retry, the compile with
- * the lookaround DFA denied (it restarts nothing: a product-bearing attempt
+ * the lookaround DFA denied (it adds no ladder run: a product-bearing attempt
  * is DFA-chosen, and the size term runs only on the VM). */
 /* K207 the LATE LADDER: a refusal that no ladder run preceded takes the VM's
- * part of the walk a second time, so up to five more ladder runs and one more
- * attempt for each of the four rows that restart the term (`fit_attempt_bound`). */
+ * part of the walk a second time, so up to six more ladder runs and one more
+ * attempt for each of the five rows that restart the term (`fit_attempt_bound`). */
 /* [ENG-TDFA] U4d `decline-split`: one more attempt, today's artifact after a
- * split that failed or that the size term would answer (it restarts nothing:
- * it is asked before the term's record of the attempt is written). */
-enum { COMPILE_MAX_ATTEMPTS = 3 + 5 * (SIZE_TERM_LADDER_N + 1) + 1 + SDR_MAX + 1 + 1 + 1 +
+ * split that failed or that the size term would answer (it adds no ladder run:
+ * it is asked before the term's record of the attempt is written).
+ *
+ * The sum has the harness lever's attempt in it, which no caller's compile
+ * makes: `docs/spec/limits.md` 8.4 states the constant less that one. */
+enum { COMPILE_MAX_ATTEMPTS = 3 + 6 * (SIZE_TERM_LADDER_N + 1) + 1 + SDR_MAX + 1 + 1 + 1 +
                               COMP_LEVER_ATTEMPTS + 1 + 1 + 1 + 1 + 1 +
-                              5 * (SIZE_TERM_LADDER_N + 1) + 4 };
+                              6 * (SIZE_TERM_LADDER_N + 1) + 5 };
 
 /* [ART-SIZE] Which phase an attempt is in. The phases run in a fixed order and
  * compose with [SEL-1]'s retry in ONE stated direction: SEL-1's DFA-overflow
@@ -1412,7 +1415,10 @@ enum { FIT_CARRY_OVW = 1u << 0, FIT_CARRY_SIZECAP = 1u << 1,
 /* The cross-attempt state a row writes when it fires (§1.3), every field a
  * cell: `dfa_disabled`, `collapse_reason`, `size_drop_rung`, the flag bits OR'd
  * into the options, the carried figures, the FIRST-overflow latch of
- * `dfa_was_engine`/`budget_fallback`, and the size term's restart. */
+ * `dfa_was_engine`/`budget_fallback`; and `restart`, no write: EVERY row
+ * that retries starts the size term over (`compile_driver`), and this cell says
+ * that the row can be taken after a ladder run, so that one more run can follow
+ * (`fit_attempt_bound`; the trace build holds it where a FINAL attempt fails). */
 typedef struct {
     FitDdCell  dd;
     FitCrCell  cr;
@@ -1420,7 +1426,7 @@ typedef struct {
     uint64_t   flags_or;
     unsigned   carry;       /* FIT_CARRY_* */
     bool       latch;
-    bool       restart;     /* the term's phase, record AND the K it wrote (K100) */
+    bool       restart;     /* another ladder run can follow this row */
     FitCompCell comp;       /* [COMPOUND] the compound state the retry runs under */
     /* [FLAG-DEMOTE] the internal keys a row adds to the attempt's set (map
      * 1.3 item 3). The LAST cell, so a row that writes none leaves it out
@@ -1468,8 +1474,8 @@ typedef struct {
  * of `fit_rungs[]`, which carries the order, each rung's deny bit
  * and its degrading classification; the walk takes the first that
  * applies and is not denied (`--size-cap=refuse` denies every degrading
- * row inside its reach). A rung that changes a VM artifact's figures
- * restarts the size-term ladder, whose record would otherwise pick a
+ * row inside its reach). Every rung restarts the size-term ladder, whose
+ * record would otherwise pick a
  * `K` for an artifact that no longer exists. Each rung's reason sits
  * above its `applies` predicate (until B3 it sat beside the rung's case in
  * `compile_driver`'s recovery point, whose cases are now the rows' cells). */
@@ -1594,10 +1600,11 @@ static bool fit_collapse_applies(const FitSel *s)
  * measurement below), so an attempt eligible here has never
  * entered it and its record is still the untouched entry state. */
 /* D164 B3 `drop-end-mark` (docs/design/endmark.md §R.5): the attempt carried
- * the `tagged` form's lowered machines and the mark was not already dropped. */
+ * the `tagged` form's lowered machines and the mark was not already dropped.
+ * They are no VM nodes, so past the node limit the drop cannot help. */
 static bool fit_end_mark_applies(const FitSel *s)
 {
-    return s->cx->job && s->cx->job->revend_form == RF_TAGGED && !s->cx->end_mark_dropped;
+    return size_same_nodes_can_help(s->cx) && s->cx->job && s->cx->job->revend_form == RF_TAGGED && !s->cx->end_mark_dropped;
 }
 
 /* [LANDWALK] `drop-landmark-walk` (p1build_report.md rev 3 FIX-3): the
@@ -1951,7 +1958,7 @@ static const FitRung fit_rungs[] = {
      * pins the `rev-end` walk to today's form (`Ctx.end_mark_dropped`). */
     { .name = "drop-end-mark",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = fit_end_mark_applies, .act = FIT_DROP_END_MARK, .on = FIT_L_SIZE,
-      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, false,
+      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, true,
                 FIT_COMP_KEEP },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
       .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
@@ -2101,8 +2108,8 @@ static const FitRung fit_rungs[] = {
  * attempts after it, and nothing else. Two things a row does stand outside it on
  * purpose: `decline-split` sets the driver's `split_denied` (a split that failed
  * stays denied for the whole compile, so going back must not take that back),
- * and a restarting row clears the size term's `st_*` and `defo.unroll_k` (the
- * ladder's own record, which the late ladder sets itself).
+ * and the driver clears the size term's `st_*` and `defo.unroll_k` after every
+ * row (the ladder's own record, which the late ladder sets itself).
  *
  * It is one object so that whoever goes back to an earlier attempt (the late ladder, `LateLadder.rows`) takes it back
  * WHOLE: that restore was a list of cells once, and six were not on it.
@@ -2208,6 +2215,9 @@ typedef struct {
                                 * artifact, its parts' included, printed when the compile ends */
     PcrecListing listing;      /* in and out: the rows the listing hook wrote of the artifact */
     RowState rows;             /* the run's own, cleared at its start; nothing of it reaches the next run */
+    int    unroll_seen;        /* K288, never cleared: the largest unroll factor below the default that some ladder
+                                * at the caller's own `--tune` position built within both byte limits, or 0. Read
+                                * by a refusal's advice only, never by a choice */
 } CompileRun;
 
 /* Does row `r`, taken on a one-pass run, end it? */
@@ -2315,6 +2325,10 @@ static bool split_declines(Ctx *cx, unsigned labels)
 /* [DEC-FALLBACK] §1.8 the attempt bound the TABLE implies: the default
  * attempt, one per retrying row, and the size term's ladder (N trials plus
  * its final attempt) once per run, a restarting row adding a run.
+ * The late ladder takes the VM's part a second time: a ladder run more for each
+ * restarting row, and that row's default attempt. The `sel1-*` rows can fire
+ * there too and are not counted twice: they need a compile whose DFA was not
+ * the artifact, on which the five rows of a DFA artifact never fire.
  * `fit_tables_selfcheck` holds `COMPILE_MAX_ATTEMPTS`' hand formula to it. */
 __attribute__((unused))
 static int fit_attempt_bound(void)
@@ -3081,6 +3095,48 @@ static int size_ladder_advice(const int *k, const bool *ok, const size_t *code,
     return unroll;
 }
 
+/* K288 A ladder run is over: keeps in the compile's own object the factor it
+ * saw fit. The run may end here (`one_pass_over`) and the next one, whose text
+ * is a little larger, find none: its refusal still names this one, which the
+ * caller's `--unroll` builds as the ended run did. A run at a returned `--tune`
+ * position says nothing, since the refusal is the asked position's. */
+static void size_ladder_seen(CompileRun *run, const int *k, const bool *ok,
+                             const size_t *code, const size_t *total,
+                             const long long *fc, const SubjectReach *sc, int n,
+                             unsigned long long cap_code, unsigned long long cap_total)
+{
+    SizeRaise unread = { false, false };
+    const int fits = size_ladder_advice(k, ok, code, total, fc, sc, n,
+                                        cap_code, cap_total, &unread);
+    if (!run->tune_returned && fits > run->unroll_seen) run->unroll_seen = fits;
+}
+
+/* THE SIZE TERM STARTS OVER, for whatever retry the caller of this makes: a row
+ * of the table or the harness's compound lever. The retry is another artifact,
+ * and what the term knows (its phase, its record, the factor it chose) was
+ * measured on the one before. A factor kept across a row refused patterns that
+ * a smaller one fits (K286), and a kept record is read as a stopped attempt's
+ * sizes (K207). Before a ladder run this changes nothing but that attempt's
+ * own entry.
+ * [K100] the restart includes the K the ladder wrote: left in place, the
+ * "default" attempt ran at the leaked K, its term read `option` and the ladder
+ * never ran again. */
+static void size_term_restart(pcrec_options *o, int user_k, volatile SizeTermPhase *phase,
+                              volatile int *idx, volatile int *final_k,
+                              volatile bool *rescue, volatile bool *capexcl,
+                              volatile bool *past_nodes, int *k, bool *ok, size_t *code,
+                              size_t *total, size_t *nodes, size_t *whylen)
+{
+    o->unroll_k = user_k;
+    *phase = ST_DEFAULT; *idx = 0; *final_k = 0;
+    *rescue = false; *capexcl = false; *past_nodes = false;
+    for (int i = 0; i <= SIZE_TERM_LADDER_N; i++) {
+        k[i] = 0; ok[i] = false;
+        code[i] = total[i] = 0;
+        nodes[i] = whylen[i] = 0;
+    }
+}
+
 /* [M4.5c] DD-8's listing describes a VM PROGRAM, and a DFA artifact has none
  * (its transition table is already readable, engine_m4.md S10), so `--emit-ir`
  * on one is refused, naming why the compile is a DFA and an action that gives
@@ -3475,9 +3531,6 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     volatile SizeTermPhase st_phase = ST_DEFAULT;
     volatile int  st_idx = 0;          /* next ladder rung to try */
     volatile int  st_final_k = 0;      /* the K the FINAL attempt re-emits */
-    /* [K285] the rows that had fired when the ladder measured: its figures
-     * describe an artifact of those rows and of no other */
-    volatile unsigned st_fired = 0;
     /* a rung of this ladder run completed, or failed on anything but nodes */
     volatile bool st_past_nodes = false;
     volatile bool st_rescue = false;   /* the bar declined it; a cap took it */
@@ -3692,10 +3745,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         cx.size_ask_nodes = !st_rescue_ok && st_phase == ST_DEFAULT &&
                             defo.unroll_k == 0 &&
                             !pcrec_flags_has(defo.flags, PCREC_NO_SIZE_TERM);
-        if (st_phase == ST_LADDER) {
-            defo.unroll_k = SIZE_TERM_LADDER[st_idx];
-            st_fired = rs->fit_fired;
-        }
+        if (st_phase == ST_LADDER) defo.unroll_k = SIZE_TERM_LADDER[st_idx];
         else if (st_phase == ST_PROBE) defo.unroll_k = 1;
         else if (st_phase == ST_FINAL) defo.unroll_k = st_final_k;
 
@@ -3765,7 +3815,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             /* K207 A PROBE has given its answer: `K` = 1 does not fit as it is. */
             if (st_phase == ST_PROBE) {
                 if (err) *err = late_err;
-                size_refusal_final(err, &late_ref, late_own, &raise_any, 0);
+                size_refusal_final(err, &late_ref, late_own, &raise_any, this_run->unroll_seen);
                 job_cleanup(&cx);
                 pcrec_dfa_memo_free(&dmemo);
                 return -1;
@@ -3792,12 +3842,6 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 (st_rescue_ok || !cx.size_stopped_nodes) &&
                 size_term_applies(&cx, &defo)) {
                 to_ladder = true;
-            }
-            /* a stopped attempt has no sizes, and what stands in `st_*[0]` is
-             * an earlier attempt's (a DFA that a size row declined) */
-            if (cx.size_ref.stopped && st_phase == ST_DEFAULT) {
-                st_ok[0] = false;
-                st_code[0] = st_total[0] = st_nodes[0] = 0;
             }
             /* K207 ONCE THE LATE LADDER HAS BEEN ENTERED a refused default
              * attempt is answered by the ladder wherever a smaller factor
@@ -3877,6 +3921,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                      pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)),
                                      size_term_bar, st_rescue_ok,
                                      &final_k, &rescue, &capexcl);
+                    size_ladder_seen(this_run, st_k, st_ok, st_code, st_total,
+                                     st_fc, st_sc, SIZE_TERM_LADDER_N + 1,
+                                     pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)),
+                                     pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)));
                     if (one_pass && rescue && row_ends_one_pass(fit_rung_of(FIT_UNROLL_RESCUE), this_run->may_hold))
                         return one_pass_over(&cx, &dmemo, this_run, fit_rung_of(FIT_UNROLL_RESCUE)->name);
                     st_final_k = final_k; st_rescue = rescue; st_capexcl = capexcl;
@@ -3927,7 +3975,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                           pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)),
                           pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)), &raise_any);
                 this_run->end = size_run_end(&raise_any);
-                size_refusal_final(err, &cx.size_ref, own, &raise_any, fits);
+                size_refusal_final(err, &cx.size_ref, own, &raise_any,
+                                   fits ? fits : this_run->unroll_seen);
                 job_cleanup(&cx);
                 pcrec_dfa_memo_free(&dmemo);
                 return -1;
@@ -3941,21 +3990,15 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             }
             fit_row_write(rung, &cx, rs);
             job_cleanup(&cx);
+#ifdef PCREC_CAND_TRACE
             const bool restart_term = rung->sets.restart;
-            if (restart_term) {
-                /* [K100] the restart includes the K the ladder wrote: left
-                 * in place, the "default" attempt ran at the leaked K, its
-                 * term read `option` and the ladder never ran again. */
-                defo.unroll_k = user_unroll_k;
-                st_phase = ST_DEFAULT; st_idx = 0; st_final_k = 0;
-                st_rescue = false; st_capexcl = false; st_past_nodes = false;
-                memset(st_k, 0, sizeof st_k);
-                memset(st_ok, 0, sizeof st_ok);
-                memset(st_code, 0, sizeof st_code);
-                memset(st_total, 0, sizeof st_total);
-                memset(st_nodes, 0, sizeof st_nodes);
-                memset(st_whylen, 0, sizeof st_whylen);
-            }
+            if (st_phase == ST_FINAL && !restart_term)
+                pcrec_fit_invariant_fail("fit-restart", rung->name, "after a ladder", "compile_driver");
+#endif
+            /* [K286] EVERY row, whichever it is and whatever its cells say. */
+            size_term_restart(&defo, user_unroll_k, &st_phase, &st_idx, &st_final_k,
+                              &st_rescue, &st_capexcl, &st_past_nodes,
+                              st_k, st_ok, st_code, st_total, st_nodes, st_whylen);
             /* The refused build wrote its diagnostic into `err`; the
              * retry is a fresh compile and must start with the same
              * clean channel the first attempt had, or a successful
@@ -3977,11 +4020,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         pcrec_parse_mods_init(&cx);
 #ifdef PCREC_CAND_TRACE
         /* [DEC-FALLBACK] B2 §1.9: the tables' self-check, once per compile,
-         * and the OBSERVED attempt count held to the table's bound (the
-         * independent half of the bound check). */
+         * the attempt bound's two formulas among them. That compares the two
+         * and says nothing of the attempts a compile makes, which nothing
+         * checks: this loop has the same bound, so no test in it could fire.
+         * The most ever counted is 47 (review r437). */
         if (attempt == 0) fit_tables_selfcheck(&cx);
-        if (attempt >= fit_attempt_bound())
-            pcrec_fit_invariant_fail("fit-attempts", "bound", "exceeded", "compile_driver");
 #endif
 
         /* [COMPOUND] a part's text is spliced into its compound's, which
@@ -4850,6 +4893,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                  st_fc, st_sc, SIZE_TERM_LADDER_N + 1,
                                  cap_code, cap_tot, size_term_bar,
                                  st_rescue_ok, &fk, &rescue, &capexcl);
+                size_ladder_seen(this_run, st_k, st_ok, st_code, st_total,
+                                 st_fc, st_sc, SIZE_TERM_LADDER_N + 1, cap_code, cap_tot);
                 if (run_is_one_pass(&cx) && rescue &&
                     row_ends_one_pass(fit_rung_of(FIT_UNROLL_RESCUE), this_run->may_hold))
                     return one_pass_over(&cx, &dmemo, this_run, fit_rung_of(FIT_UNROLL_RESCUE)->name);
@@ -4869,15 +4914,12 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * this check is what makes that a verified property rather than an
              * argument.
              *
-             * [K285] IT IS ASKED ONLY OF THE ROWS THE LADDER MEASURED. A row
-             * that fires on a FINAL attempt and does not restart the term
-             * (`drop-end-mark` and its kind, each past a limit) retries with
-             * the chosen K and another artifact, so the figures rightly
-             * differ; that attempt is answered by the caps below alone. */
+             * [K285], [K286] No row can stand between the ladder and this
+             * attempt: every row starts the term over, so a FINAL attempt
+             * runs under the rows its ladder measured. */
             size_t wl = strlen(cx.size_term_why);
             for (int i = 0; i <= SIZE_TERM_LADDER_N; i++) {
-                if (st_fired != rs->fit_fired || !st_ok[i] || st_k[i] != st_final_k)
-                    continue;
+                if (!st_ok[i] || st_k[i] != st_final_k) continue;
                 /* Exact, once the artifact's own verdict string is discounted
                  * on both sides. THIS CHECK EARNED ITSELF ON ITS FIRST RUN:
                  * un-adjusted it fired on K41 witness 1 with a 3-byte delta,
@@ -4934,6 +4976,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                    LEVER_COMPOUND_OFF)) {
             rs->comp_state = COMP_FORCED;
             job_cleanup(&cx);
+            size_term_restart(&defo, user_unroll_k, &st_phase, &st_idx, &st_final_k,
+                              &st_rescue, &st_capexcl, &st_past_nodes,
+                              st_k, st_ok, st_code, st_total, st_nodes, st_whylen);
             continue;
         }
 
@@ -5108,14 +5153,12 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         return 0;
     }
     /* EXHAUSTION IS A DEFECT, AND IT MUST SAY SO (r42 critic-sem S8).
-     * `COMPILE_MAX_ATTEMPTS` is tight — a DFA attempt, [SEL-1]'s two overflow
-     * rungs, [OPT-4]'s size rung, up to TWO full runs of the five ladder
-     * rungs plus their FINAL re-emission (the size rung restarts the term),
-     * and [K53-SELRETRY]/[K59-PREMUL]'s own `SDR_MAX` (two) drop-ladder
-     * rungs — so a future rung, or a second retry, silently converts "one
-     * attempt too few" into a bare `-1` with `err->msg` still cleared from
-     * entry: a caller sees failure with no diagnostic at all, which is the
-     * one outcome this driver is built never to produce. Name it instead. */
+     * `COMPILE_MAX_ATTEMPTS` counts the table's rows and their ladder runs
+     * (`fit_attempt_bound`), so a retry that neither formula counts could
+     * silently convert "one attempt too few" into a bare `-1` with
+     * `err->msg` still cleared from entry: a caller sees failure with no
+     * diagnostic at all, which is the one outcome this driver is built never
+     * to produce. Name it instead. */
     cause_say(emit_in, PCREC_CAUSE_INTERNAL);
     this_run->end = RUN_BROKEN;
     if (err && err->msg[0] == 0)

@@ -677,3 +677,4 @@ Trigger state (D177), recounted 2026-12-21 from the 2026-12-13 RUN line: majors 
 - RUN 2026-12-30 c18bf8e29 CLOUD suite GREEN (seven of seven parts; the last, mech, run 52681643698, 14:01; growth run 52681820088). Landed since that commit: 257de4a43 (tests), 23adf6783 (K278, K281), 0712ea449 (K283, K284).
 - 2026-12-30 merge lane/k285b minor — K285: no internal error on very large patterns or lowered limits (0 of 1,320 extreme inputs, was 211); no corpus pattern's text moves, 169 inputs past the size limits do, as ruled. Cloud test green at ae453b974; growth and 13 mech rows green at 7864a9069 (code the same since).
 - 2026-12-30 merge lane/reachlint none — tests only: a sabotage row whose reach probe cannot fail is refused; four rows mended, each DETECTED.
+- 2026-12-30 merge lane/k286 minor — K286: a pattern near the size limits keeps its prefilter where a smaller unroll factor fits (40 of 1,320 extreme inputs; 0 corpus movers); K288 in part.

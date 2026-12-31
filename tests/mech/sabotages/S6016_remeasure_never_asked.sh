@@ -9,5 +9,5 @@ SAB_DESC='the re-emission check skips every entry of the ladder'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S6016."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                if (st_fired != rs->fit_fired || !st_ok[i] || st_k[i] != st_final_k)'
-SAB_AFTER='                if (true || st_fired != rs->fit_fired || !st_ok[i] || st_k[i] != st_final_k) /* SABOTAGE S6016 */'
+SAB_BEFORE='                if (!st_ok[i] || st_k[i] != st_final_k) continue;'
+SAB_AFTER='                if (true || !st_ok[i] || st_k[i] != st_final_k) continue; /* SABOTAGE S6016 */'

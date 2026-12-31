@@ -10,5 +10,5 @@ SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/bool7d_report.md);
 SAB_REACH_POP='tests/core/decline_refusal_check.c|"states-goto", "span"|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='{ [ROUTE_VM] = ADVICE_VM, [ROUTE_SPAN] = "raise with --max-dfa-states-goto" }'
-SAB_AFTER='{ [ROUTE_VM] = ADVICE_VM }'
+SAB_BEFORE='{ [ROUTE_VM] = ADVICE_VM, [ROUTE_SPAN] = "raise with --max-dfa-states-goto",'
+SAB_AFTER='{ [ROUTE_VM] = ADVICE_VM,'

@@ -300,9 +300,10 @@ typedef struct {
  * `DeclineKind.advice`: the VM; or nothing, for a character-stepped machine,
  * which the VM cannot read yet (`Ctx.island_route` offers no [SEL-1] retry
  * either), and for a program with an `&` ([CHECKERS] U7d), whose filters only
- * the DFA carries. */
-typedef enum { ROUTE_VM, ROUTE_ISLAND, ROUTE_SPAN, ROUTE_N } DfaRoute;
-static const char *const route_names[ROUTE_N] = { "vm", "island", "span" };
+ * the DFA carries; or the VM without the machine, where the machine is the
+ * prefilter `-fprefilter` demands: the VM is the engine there already. */
+typedef enum { ROUTE_VM, ROUTE_ISLAND, ROUTE_SPAN, ROUTE_FORCED, ROUTE_N } DfaRoute;
+static const char *const route_names[ROUTE_N] = { "vm", "island", "span", "forced" };
 
 /* The common advice cells: the other engine where there is one; on the
  * island the ASCII word set, which is byte-expressible. ADVICE_OWN: the row's
@@ -310,6 +311,7 @@ static const char *const route_names[ROUTE_N] = { "vm", "island", "span" };
  * row cannot be reached on, and `decline_arrival` says so if it is. */
 #define ADVICE_VM     "try --engine=vm"
 #define ADVICE_ISLAND "restrict the word set with (?aW)"
+#define ADVICE_FORCED "drop -fprefilter"
 #define ADVICE_OWN    ""
 
 typedef struct {
@@ -442,8 +444,9 @@ typedef enum {
     DK_STATES_GOTO, DK_K7, DK_AUTO, DK_NFA, DK_LOOK_CELLS, DK_WORK, DK_N
 } DeclineKindId;
 
-#define ADVICE(span) { [ROUTE_VM] = ADVICE_VM, [ROUTE_ISLAND] = ADVICE_ISLAND, [ROUTE_SPAN] = (span) }
-#define OWN_TEXT     { ADVICE_OWN, ADVICE_OWN, ADVICE_OWN }
+#define ADVICE(span) { [ROUTE_VM] = ADVICE_VM, [ROUTE_ISLAND] = ADVICE_ISLAND, [ROUTE_SPAN] = (span), \
+                       [ROUTE_FORCED] = ADVICE_FORCED }
+#define OWN_TEXT     { ADVICE_OWN, ADVICE_OWN, ADVICE_OWN, ADVICE_OWN }
 #define FEWER        "use fewer different ones"
 static const DeclineKind decline_kinds[DK_N] = {
     [DK_CTX_SETS]  = { "context-sets",  false, false, false, false, why_count, say_list,   ADVICE(FEWER) },
@@ -455,20 +458,22 @@ static const DeclineKind decline_kinds[DK_N] = {
     [DK_STATES]    = { "states",        false, false, false, false, why_count, say_table_states,
                        ADVICE(ADVICE_OWN) },
     [DK_STATES_GOTO] = { "states-goto", false, false, false, false, why_count, say_states,
-                       { [ROUTE_VM] = ADVICE_VM, [ROUTE_SPAN] = "raise with --max-dfa-states-goto" },
+                       { [ROUTE_VM] = ADVICE_VM, [ROUTE_SPAN] = "raise with --max-dfa-states-goto",
+                         [ROUTE_FORCED] = ADVICE_FORCED },
                        .raise = "--max-dfa-states-goto" },
     [DK_K7]        = { "k7",            false, false, false, false, why_k7,    say_k7,
                        { [ROUTE_VM]     = ADVICE_VM ", or raise with --max-subset-elems",
                          [ROUTE_ISLAND] = ADVICE_ISLAND ", or raise with --max-subset-elems",
-                         [ROUTE_SPAN]   = "raise with --max-subset-elems" },
+                         [ROUTE_SPAN]   = "raise with --max-subset-elems",
+                         [ROUTE_FORCED] = ADVICE_FORCED ", or raise with --max-subset-elems" },
                        .noun = "state-set elements", .raise = "--max-subset-elems" },
     [DK_AUTO]      = { "auto-budget",   true,  true,  false, false, why_auto,  say_auto,   OWN_TEXT },
     [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count, say_nfa,    OWN_TEXT,
                        .raise = "--max-nfa-states" },
     [DK_LOOK_CELLS] = { "lookaround-cells", false, true, false, false, why_look_cells,
-                        say_look_cells, { [ROUTE_VM] = ADVICE_OWN, [ROUTE_ISLAND] = ADVICE_OWN } },
+                        say_look_cells, { [ROUTE_VM] = ADVICE_OWN, [ROUTE_ISLAND] = ADVICE_OWN, [ROUTE_FORCED] = ADVICE_OWN } },
     [DK_WORK]      = { "one-pass-work", false, false, false, false, why_count, say_work,
-                       { [ROUTE_VM] = "-fno-one-pass-caret" } },
+                       { [ROUTE_VM] = "-fno-one-pass-caret", [ROUTE_FORCED] = "-fno-one-pass-caret" } },
 };
 #undef ADVICE
 #undef OWN_TEXT
@@ -492,7 +497,10 @@ static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
         bool island, DeclineKindId k, DeclineArg a)
 {
     const DeclineKind *r = &decline_kinds[k];
-    const DfaRoute route = cx->span ? ROUTE_SPAN : island ? ROUTE_ISLAND : ROUTE_VM;
+    const bool forced = pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER) &&
+                        cx->job && cx->job->fit.chosen == ENGM_VM;
+    const DfaRoute route = cx->span ? ROUTE_SPAN : island ? ROUTE_ISLAND
+                         : forced ? ROUTE_FORCED : ROUTE_VM;
     const char *advice = r->advice[route];
     if (!advice)
         pcrec_ctx_fail(cx, 0, "internal error: limit '%s' has no text for the "

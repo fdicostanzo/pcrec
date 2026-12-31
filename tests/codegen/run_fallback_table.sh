@@ -545,6 +545,10 @@ print("(?:a|ab){9}needle" + b)')"
 T5='size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@size > size-term-trial@size'
 fseq seq-nodes    trplain refused "$T5 > drop-islands@size > $T5 > refuse@size" "$W_NODES" --engine=vm \
     --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000
+# The same with an end mark and its forced prefilter: `drop-end-mark` saves no VM
+# node, so past the node limit it is not asked (a wasted ladder run).
+fseq seq-nodesmark trplain refused "$T5 > drop-islands@size > $T5 > refuse@size" "$W_NODES"'(\s+){2}$' --engine=vm -fprefilter \
+    --max-nfa-states=100000000 --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000
 # [RUN-POS-SET] K139 at the SHIPPED caps, the rung's place (review r5 altcode
 # EMIT-2, lane altfix): `drop-islands` is the LAST VM rung before `refuse`,
 # since an island is worth ~140x on a wide alternation against the prefilter's
@@ -1021,7 +1025,8 @@ fi
 # factor, and the tail builds the lowered match-end machines, so the FINAL
 # attempt is refused and takes `drop-end-mark`. That retry is another artifact
 # than the one the ladder measured: it was answered "internal error: ...
-# state leaked across attempts". The answer is the ordinary size refusal.
+# state leaked across attempts". The answer is the ordinary size refusal, after
+# one more ladder run (K286, below: every row starts the size term over).
 # The trace build says whether the witness still reaches that attempt.
 # =========================================================================
 echo "== (i) a row taken after the unroll ladder refuses for size, not as a broken compiler =="
@@ -1075,6 +1080,64 @@ else
     bad "late ladder witness c is refused: $(tail -1 "$WORK/k285c.err" | cut -c1-200)"
 fi
 
+# [K286] THE FACTOR IS CHOSEN AGAIN AFTER A ROW. No factor fits with the lowered
+# match-end machines; without them 2 and 1 do. While `drop-end-mark` kept the
+# factor of the refused artifact, the default shipped with no prefilter and the
+# two forced forms were refused, though --unroll=2 compiled. Sabotage S6019.
+K286="$(rep '(a){5,}((a)|ab){4}[ab][ab][^a]{4,20}' 72 '$')"
+for o in "" "-fprefilter" "-fprefilter -fno-prefilter-collapse"; do
+    # shellcheck disable=SC2086
+    if compile k286 default "$K286" $o; then
+        got="$(stamp ENGINE_SEL "$WORK/k286.c") $(stamp VM_PREFILTER "$WORK/k286.c") $(stamp UNROLL_K_WHY "$WORK/k286.c") $(sed -n 's/^#define RX_UNROLL_K //p' "$WORK/k286.c")"
+        [ "$got" = "size-cap-retry hybrid cap-rescue 2" ] && ok "[K286] ${o:-default}: a smaller factor is chosen after drop-end-mark: $got" \
+            || bad "[K286] ${o:-default}: stamps '$got', expected 'size-cap-retry hybrid cap-rescue 2'"
+    else
+        bad "[K286] ${o:-default} is refused, and --unroll=2 compiles: $(tail -1 "$WORK/k286.err" | cut -c1-200)"
+    fi
+done
+compile k286tr trplain "$K286"
+rows="$(awk -F'\t' '$1 == "CANDTRACE" && $2 == "fallback" { split($4, f, " "); printf "%s ", f[1] }' "$WORK/k286tr.err")"
+case "$rows" in
+    *"unroll-rescue drop-end-mark "*) ok "[K286] the witness takes drop-end-mark after the ladder" ;;
+    *) bad "[K286] the witness no longer takes drop-end-mark after the ladder: rows $rows" ;;
+esac
+
+# [K288] A FACTOR ONLY THE FIRST RUN SAW. The pattern searches in one pass, and
+# that run's ladder finds that --unroll=2 fits; the compile without that search
+# is 1 to 2 KB larger and fits at no factor. Its refusal names the factor, which
+# --unroll builds in one pass. The limit is 1,318 bytes from either edge.
+K288='(?:^|x)(?:[a-f]+(z)){20}(alpha|beta|gamma|delta|eps|zeta|eta|theta)(a|bb)(x)$'
+set -- --max-emit-code-bytes=41165 --max-emit-bytes=100000 --size-cap=refuse
+if compile k288 lowsize "$K288" "$@"; then
+    bad "[K288] compiles, so it no longer stands at the limit"
+else
+    cp "$WORK/k288.err" "$WORK/k288.said"
+    compile k288 lowsize "$K288" "$@" --unroll=2; rc=$?
+    if [ "$rc" -eq 0 ] && grep -q 'pattern too large: .*try --unroll=2[, ]' "$WORK/k288.said"; then
+        ok "[K288] the refusal names --unroll=2, which compiles"
+    else
+        bad "[K288] --unroll=2 exits $rc; the refusal says: $(tail -1 "$WORK/k288.said" | cut -c1-300)"
+    fi
+fi
+
+# AN ATTEMPT THAT ONLY ASKS A QUESTION IS NEVER THE ANSWER (review r437
+# GENERAL-1). A probe of the one-pass search left the run by an exit that did not
+# know it was a probe: 51 units, which ship at another --tune position, were
+# refused, and the refusal of 52 had no text.
+R437='(foo|bar|bazz|quux){2}(\w+\s){3}'
+if compile r437p51 default "(?:^|x\bx)$(rep "$R437" 51 '(x)$')"; then
+    ok "[r437] 51 units compile at default options"
+else
+    bad "[r437] 51 units are refused: $(tail -1 "$WORK/r437p51.err" | cut -c1-200)"
+fi
+if compile r437p52 default "(?:^|x\bx)$(rep "$R437" 52 '(x)$')"; then
+    bad "[r437] 52 units compile, so they no longer stand past the limit"
+elif grep -qE 'pattern too large: (at least )?[0-9]+ bytes of emitted .*\(limit [0-9]+' "$WORK/r437p52.err"; then
+    ok "[r437] 52 units are refused with the figures"
+else
+    bad "[r437] 52 units: the refusal names no figures: $(tail -1 "$WORK/r437p52.err" | cut -c1-200)"
+fi
+
 # A CELL THE STAMPS QUOTE (review r435 CHECKS-5). Here the late ladder goes back
 # past a row that carried a size refusal's figure; the stamp of the artifact
 # must quote the figure `--size-cap=refuse` quotes, the unrescued one.
@@ -1092,7 +1155,7 @@ else
     bad "the stamp's size figure after the late ladder: '$got', the refusal quotes '$want'; rows $rows"
 fi
 
-# THE FIGURES ARE STILL ASKED (r432 F3): the check above is silent when it is
+# THE FIGURES ARE STILL ASKED (r432 F3): the self-check is silent when it is
 # skipped, so the trace build records each time it was asked and held. NEST8 is
 # an ordinary ladder (no row fired), witness a one that ran after rows fired.
 # remeasured ID: `none`, or the fired-row words of the records, sorted.
@@ -1105,6 +1168,16 @@ case "$got" in
     "0 0x"*) ok "the ladder's figures are asked after rows have fired: $got" ;;
     *) bad "witness a: the ladder's figures were asked under rows '$got', expected none and some" ;;
 esac
+
+# NO REFUSAL IS WITHOUT ITS TEXT (review r437): over the stderr of every compile
+# above that still stands. An empty message prints as `pcrec:  (pattern offset 0)`.
+said="$(find "$WORK" -name '*.err' -exec cat {} + | grep -c '^pcrec: .*(pattern offset [0-9]*)$')"
+mute="$(find "$WORK" -name '*.err' -exec grep -l '^pcrec:  *(pattern offset' {} +)"
+if [ "$said" -ge 10 ] && [ -z "$mute" ]; then
+    ok "every refusal has a text ($said read)"
+else
+    bad "refusals without a text: '$mute'; $said refusals read, expected 10 or more"
+fi
 
 echo "== Summary =="
 echo "checks passed: $pass"
