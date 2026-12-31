@@ -5,168 +5,53 @@ The runner matches each SAB_REACH_EXPECT line as a SUBSTRING of the probe's
 output, so `then echo X; else echo NO-X; fi` with the expect X passes on both
 branches and never says its witness expired.
 
-THE RULE: refused when a line the probe's text PRINTS with echo or printf,
-and that is not itself one of the expect lines, contains an expect line.
-"Prints" means: a literal line of an echo (its arguments joined) or of a
-printf (the format and each argument, split at the two characters \\n), any
-quoting. Not read: an echo/printf that is piped, redirected to a file, or
-inside `$(..)` or backticks (none of that reaches the probe's output as
-written), and a script handed to `bash -c`.
+THE RULE: refused when the text of an echo or printf in the probe, not itself
+one of the expect lines, contains an expect line. The text is read by pattern,
+not by a shell parser, and errs towards refusing: an echo that is piped or
+inside `$(..)` counts too (one written to a file does not), and the way out is
+to word it differently. Not seen: a text put together at run time (a variable, a printf
+format and its arguments, two echoes on one line).
 
   --row REACH EXPECT   one row; rc 1 and the message on stdout (the runner)
   --all DIR            every DIR/S*.sh; rc 1 if any is refused (make test)
 """
+import glob
+import re
 import subprocess
 import sys
 
-# words after which the next word is again a command
-LEADERS = {"then", "else", "elif", "do", "if", "while", "until", "!", "{", "time"}
-
-
-def closing(s, i):
-    """Index just past the ')' that closes a '$(' whose body starts at i."""
-    depth = 1
-    while i < len(s):
-        c = s[i]
-        if c == "\\":
-            i += 2
-            continue
-        if c in "'\"":
-            i = quoted(s, i)[1]
-            continue
-        depth += {"(": 1, ")": -1}.get(c, 0)
-        i += 1
-        if not depth:
-            break
-    return i
-
-
-def quoted(s, i):
-    """(value, index past it) of the quoted string that opens at i."""
-    q, out = s[i], []
-    i += 1
-    while i < len(s) and s[i] != q:
-        if q == '"' and s[i] == "\\" and i + 1 < len(s) and s[i + 1] in '"\\$`':
-            out.append(s[i + 1])
-            i += 2
-        elif q == '"' and s.startswith("$(", i):
-            j = closing(s, i + 2)     # opaque: its own quotes do not end ours
-            out.append(s[i:j])
-            i = j
-        else:
-            out.append(s[i])
-            i += 1
-    return "".join(out), i + 1
-
-
-def tokens(s):
-    """(is_operator, text) over the script's top level."""
-    i, word = 0, None
-    while i < len(s):
-        c = s[i]
-        if c in " \t\n;&|()<>":
-            if c in "<>" and word is not None and word.isdigit():
-                word = None if word != "2" else None
-                fd = "2" if s[i - 1] == "2" else ""
-            else:
-                fd = ""
-            if word is not None:
-                yield False, word
-                word = None
-            if c in " \t":
-                i += 1
-                continue
-            j = i + 1
-            if c in "<>":
-                while j < len(s) and s[j] in "<>&|":
-                    j += 1
-            elif c in ";&|" and s[j:j + 1] == c:
-                j += 1
-            yield True, fd + s[i:j]
-            i = j
-            continue
-        if word is None:
-            if c == "#":
-                while i < len(s) and s[i] != "\n":
-                    i += 1
-                continue
-            word = ""
-        if c in "'\"":
-            v, i = quoted(s, i)
-            word += v
-        elif c == "\\":
-            word += s[i + 1:i + 2]
-            i += 2
-        elif s.startswith("$(", i):
-            j = closing(s, i + 2)
-            word += s[i:j]
-            i = j
-        elif c == "`":
-            j = s.find("`", i + 1)
-            j = len(s) if j < 0 else j + 1
-            word += s[i:j]
-            i = j
-        else:
-            word += c
-            i += 1
-    if word is not None:
-        yield False, word
+PIECE = r"""(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s;|&()<>"'\\])"""
+WORD = re.compile(PIECE + "+", re.S)
+SAYS = re.compile(r"(?:^|[;&|({!\n`]|\b(?:then|else|do|command|builtin)\b)\s*(echo|printf)((?:[ \t]+"
+                  + PIECE + "+)*)", re.S)
 
 
 def printed(script):
-    """The literal lines the script's own echo/printf commands print."""
-    toks = list(tokens(script))
-    i, start = 0, True
-    while i < len(toks):
-        op, t = toks[i]
-        if op:
-            start = not t.lstrip("2").startswith(("<", ">"))
-            i += 1
-            continue
-        if not (start and t in ("echo", "printf")):
-            start = start and (t in LEADERS or "=" in t.split("/")[0])
-            i += 1
-            continue
-        args, hidden = [], False
-        i += 1
-        while i < len(toks):
-            o, a = toks[i]
-            if not o:
-                args.append(a)
-            elif a.lstrip("2").startswith((">", "<")):
-                # `>&2` and `2>..` leave the line in the probe's output
-                if a.startswith(">") and a != ">&":
-                    hidden = True
-                if a == ">&" and toks[i + 1:i + 2] != [(False, "2")]:
-                    hidden = True
-                i += 1          # the redirection's target is no argument
-            else:
-                hidden = hidden or a == "|"
-                break
-            i += 1
-        start = False
-        if hidden:
-            continue
-        if t == "echo":
-            while args and args[0] in ("-n", "-e", "-E"):
-                args.pop(0)
-            args = [" ".join(args)]
-        for a in args:
-            yield from a.split("\\n")
+    """The texts the script's echo and printf commands are given."""
+    # a lookahead, so that an echo inside another one's text is found too
+    script = script.replace("\\\n", " ")
+    for m in re.finditer("(?=%s)" % SAYS.pattern, script, re.S):
+        rest = script[m.end(2):]
+        errors_only = m.group(2).endswith((" 2", "\t2")) and rest.startswith(">")      # 2>file
+        if re.match(r"\s*>>?\s*[^&\s]", rest) and not errors_only:
+            continue                    # into a file: not the probe's output
+        words = [re.sub(r"""\\(.)|["']""", lambda q: q.group(1) and q.group(0) or "", w)
+                 for w in WORD.findall(m.group(2))]
+        while words and re.fullmatch("-[neE]+", words[0]):
+            words.pop(0)
+        for text in [" ".join(words)] if m.group(1) == "echo" else words:
+            yield from (line.strip() for line in text.split("\\n"))
 
 
 def refusal(reach, expect):
     """None, or the message for a probe that cannot fail."""
     want = [e for e in expect.split("\n") if e.strip()]
     for line in printed(reach):
-        if line in want:
-            continue
         for e in want:
-            if e in line:
+            if e in line and line not in want:
                 return (f"SAB_REACH prints '{line}', which holds the SAB_REACH_EXPECT line '{e}' "
-                        "(matched as a substring), so the probe passes whether or not the witness "
-                        "reaches: change the other line so it does not contain the expect "
-                        "(e.g. 'miss: ...'), or make the expect the whole line that is wanted")
+                        "(matched as a substring), so the probe can pass when the witness is missed: "
+                        "change the other line so it does not contain the expect (e.g. 'miss: ...')")
     return None
 
 
@@ -176,25 +61,21 @@ printf '%s\0%s\0%s\0' "${f##*/}" "$SAB_REACH" "$SAB_REACH_EXPECT"; done'''
 
 
 def check_all(d):
-    import glob
     files = sorted(glob.glob(glob.escape(d) + "/S*.sh"))
     out = subprocess.run(["bash", "-c", DUMP, "x", *files], capture_output=True,
                          check=True).stdout.decode("utf-8", "replace").split("\0")[:-1]
-    rows = list(zip(out[0::3], out[1::3], out[2::3]))
-    probed = bad = 0
-    for name, reach, expect in rows:
-        if not reach:
-            continue
-        probed += 1
-        msg = refusal(reach, expect)
-        if msg:
-            bad += 1
-            print(f"REFUSED {name}: {msg}")
-    lost = len(files) - len(rows)
-    print(f"reach-shape: {len(rows)} rows, {probed} with a probe, {bad} refused")
-    if lost or not files:
-        print(f"reach-shape: FAIL: {lost} of {len(files)} definitions did not load")
-    return 1 if bad or lost or not files else 0
+    rows = [r for r in zip(out[0::3], out[1::3], out[2::3]) if r[1]]
+    bad = [(n, m) for n, reach, expect in rows if (m := refusal(reach, expect))]
+    for name, msg in bad:
+        print(f"REFUSED {name}: {msg}")
+    # the files that name a probe, counted without the shell: a row whose
+    # source stops half way would be unprobed and unseen
+    named = sum(bool(re.search(rb"^\s*SAB_REACH=.", open(f, "rb").read(), re.M)) for f in files)
+    print(f"reach-shape: {len(rows)} with a probe, {len(bad)} refused")
+    if not files or named != len(rows):
+        print(f"reach-shape: FAIL: {named} definitions name a probe, {len(rows)} loaded one")
+        return 1
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":

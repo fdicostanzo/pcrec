@@ -4000,9 +4000,9 @@ fi
 # One definition (tests/mech/lib/reach_shape.py), which the runner also reads.
 reachshape_out="$(python3 -I "$ROOT_DIR/tests/mech/lib/reach_shape.py" --all "$ROOT_DIR/tests/mech/sabotages" 2>&1)"; reachshape_rc=$?
 reachshape_st="$(bash "$ROOT_DIR/tests/mech/reach_shape_selftest.sh" 2>&1)"; reachshape_st_rc=$?
-reachshape_pop="$(printf '%s\n' "$reachshape_out" | sed -n 's/.*, \([0-9]*\) with a probe,.*/\1/p')"
+reachshape_pop="$(printf '%s\n' "$reachshape_out" | sed -n 's/^reach-shape: \([0-9]*\) with a probe,.*/\1/p')"
 if [ -z "$reachshape_pop" ] || [ "$reachshape_pop" -lt 700 ]; then
-    bad "[REACHSHAPE] reach-probe population parsed as '${reachshape_pop:-<none>}', below its floor of 700 (measured 2026-12-30: 1110):
+    bad "[REACHSHAPE] reach-probe population parsed as '${reachshape_pop:-<none>}', below its floor of 700 (measured 2026-12-30: 1110; reach_shape.py itself compares the rows loaded with the files that name a probe):
 $reachshape_out"
 elif [ "$reachshape_rc" -ne 0 ]; then
     bad "[REACHSHAPE] a sabotage row's reach probe cannot fail (or a row did not load):

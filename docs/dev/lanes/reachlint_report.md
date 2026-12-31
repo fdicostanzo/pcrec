@@ -46,3 +46,5 @@ My first attempt ran the four rows at once (about 16 processes, over the 6,
 for ~2 min) and a call limit killed the drivers; I stopped the orphaned arms
 (my own PIDs, scripts/safekill) and re-ran the rows one at a time under the
 box lock. Last run ended 19:27.
+## After the review (main)
+r438: the shell reader was replaced by one pattern that errs towards refusing; piped and `$(..)` prints count now. Same result over the rows: 4 refused before, 0 after.
