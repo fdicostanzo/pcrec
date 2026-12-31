@@ -1,0 +1,8 @@
+tip/run_gcc.plain.1.log: pop cell E-find/HORS/NO                                  426 pop method E-find/D-hors                                 426 
+tip/run_gcc.plain.2.log: pop cell E-find/HORS/NO                                  457 pop method E-find/D-hors                                 457 
+tip/run_gcc.plain.3.log: pop cell E-find/HORS/NO                                  412 pop method E-find/D-hors                                 412 
+tip/run_gcc.traced.1.log: pop cell E-find/HORS/NO                                  426 pop method E-find/D-hors                                 426 
+base/run_gcc.plain.1.log: pop cell E-find/HORS/NO                                  502 pop method E-find/D-hors                                 502 
+base/run_gcc.plain.2.log: pop cell E-find/HORS/NO                                  529 pop method E-find/D-hors                                 529 
+base/run_gcc.plain.3.log: pop cell E-find/HORS/NO                                  501 pop method E-find/D-hors                                 501 
+base/run_gcc.traced.1.log: pop cell E-find/HORS/NO                                  502 pop method E-find/D-hors                                 502 

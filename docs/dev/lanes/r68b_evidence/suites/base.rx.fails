@@ -1,0 +1,4 @@
+FAIL: C1 leg A != leg B — pcrec's parser and run.sh's disagree about what the corpus says:
+FAIL: C1 leg B != leg C — run.sh's parser and verify_rxt.py's disagree:
+FAIL: C3: verify_rxt.py reported failures. READ THIS BEFORE EDITING ANY .rxt FILE:
+FAIL: K255 a missing file at the end of a long chain: the refusal does not name: '[value-shape] /var/tmp'

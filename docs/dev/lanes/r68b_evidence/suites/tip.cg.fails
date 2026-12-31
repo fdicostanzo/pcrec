@@ -1,0 +1,38 @@
+FAIL: [K100] the restarted artifact disagrees with python re on N subjects
+FAIL: [K35] 2 line(s) run sort, uniq or comm under the AMBIENT LOCALE. Prefix each with LC_ALL=C, or export it above the
+FAIL: [SABCOMPILE] a sabotage row's plant does not compile (or does not apply), so its mech row measures nothing -- repa
+FAIL: [alternation/dfa/byte] empty .text
+FAIL: [alternation/dfa/utf8] empty .text
+FAIL: [alternation/vm/byte] empty .text
+FAIL: [alternation/vm/utf8] empty .text
+FAIL: [alternation] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [class/dfa/byte] empty .text
+FAIL: [class/dfa/utf8] empty .text
+FAIL: [class/vm/byte] empty .text
+FAIL: [class/vm/utf8] empty .text
+FAIL: [class] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-mid/dfa/byte] empty .text
+FAIL: [flag-mid/dfa/utf8] empty .text
+FAIL: [flag-mid/vm/byte] empty .text
+FAIL: [flag-mid/vm/utf8] empty .text
+FAIL: [flag-mid] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-spelling/dfa/byte] empty .text
+FAIL: [flag-spelling/dfa/utf8] empty .text
+FAIL: [flag-spelling/vm/byte] empty .text
+FAIL: [flag-spelling/vm/utf8] empty .text
+FAIL: [flag-spelling] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [literal/dfa/byte] empty .text
+FAIL: [literal/dfa/utf8] empty .text
+FAIL: [literal/vm/byte] empty .text
+FAIL: [literal/vm/utf8] empty .text
+FAIL: [literal] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [twins-plant] the planted PLT call was not seen: the reading is blind
+FAIL: [twins-population] 0 (artifact, residual) pairs call their twin, floor 8
+FAIL: [utf8-letter/dfa/utf8] empty .text
+FAIL: [utf8-letter/vm/utf8] empty .text
+FAIL: [utf8-letter] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [wordb/dfa/byte] empty .text
+FAIL: [wordb/dfa/utf8] empty .text
+FAIL: [wordb/vm/byte] empty .text
+FAIL: [wordb/vm/utf8] empty .text
+FAIL: [wordb] no cell compared identical (each was refused or differed) -- the group proved nothing

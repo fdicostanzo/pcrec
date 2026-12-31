@@ -1,0 +1,5 @@
+   1 FAIL: (b) rows never chosen: fn/mfind-w16 fn/mfind-w32 
+   2 FAIL: floor default loops report: 5 < 7
+   2 FAIL: floor head 64 loops report: 5 < 7
+   1 FAIL: population kernels 40 < floor 96
+   1 FAIL: population sites 160 < floor 384

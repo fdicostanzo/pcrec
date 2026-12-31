@@ -1,0 +1,4 @@
+   4     FLOOR FAIL framed_simd_target: N < floor 11756
+   4     FLOOR FAIL layer_pairs: N < floor 11934
+   4     FLOOR FAIL simd_bracketed_text: N < floor 238
+   1 FAIL d27frame: rc=1 passed=8522037 failed=0 (floor 6500000); log /var/tmp/pcrec-claude/d27frame_run.vi6MoM/suite.log
