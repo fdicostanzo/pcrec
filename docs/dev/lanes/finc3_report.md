@@ -73,4 +73,11 @@ for the box lock behind other lanes' jobs, so I withdrew it. It is not in the sc
 
 - Last rulings applied: R-1 and R-x of `finc3_rulings.md` (box use).
 - OWED: none on the box. Every local process of the lane has ended.
-- Cloud, dispatched after this report's commit and not waited for: `test`, `recidentity`, `mechrows` (the 23 rows above), names `finc3*`, owner main.
+- `scratch/finc3` holds 7.5 GB of compiler copies made by the sweeps; nothing in it is needed. `scratchprune --lane` refuses a lane whose
+  worktree has another name, so it waits for the ordinary `scratchprune`.
+- Cloud, owner main, dispatched on 40a5a4cf2 and not waited for; only this section changed after it. From
+  `git ls-remote origin 'refs/heads/cloud/*/*/finc3*'`:
+
+      40a5a4cf2e0b891be3a65248fe4eb024a8465a55 refs/heads/cloud/main/mechrows/finc3-rows.rows.S40_S3035_S5413_S5445_S5600_S5601_S5602_S5604_S5605_S5606_S5607_S5918_S5933_S5953_S5988_S6011_S6012_S6013_S6020_S6021_S6022_S6023_S6024
+      40a5a4cf2e0b891be3a65248fe4eb024a8465a55 refs/heads/cloud/main/recidentity/finc3
+      40a5a4cf2e0b891be3a65248fe4eb024a8465a55 refs/heads/cloud/main/test/finc3
