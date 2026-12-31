@@ -43,6 +43,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 . "$ROOT_DIR/tests/lib/unit_cc.sh"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"
+. "$SCRIPT_DIR/verdict_lines.sh"
 JOBS="${JOBS:-${PROCS:-$(bash "$ROOT_DIR/tests/lib/procs_default.sh")}}"
 EVERY="${EVERY:-1}"
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/pcrec-compound.XXXXXX")"
@@ -50,7 +51,7 @@ WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/pcrec-compound.XXXXXX")"
 
 rc=0
 # COMPOUND_ONLY="B1 G2" runs those groups alone (the mech rows' selector,
-# SAB_COMPOUND_ONLY); unset or empty runs every group. A name that is no group,
+# SAB_GROUPS); unset or empty runs every group. A name that is no group,
 # or a selection under which no group ran, is a FAILURE.
 ONLY="${COMPOUND_ONLY:-}"
 GROUPS_ALL="B0 E0 B1 B2 declines k175 k235 admitted G3 G7 lever shell measures analysis k184 G2 K263 G1"
@@ -63,6 +64,8 @@ for g in $ONLY; do
 done
 ran=0
 group() { # NAME HEADER: is the group selected? prints its header and counts it
+    # a block whose name is not declared would run under no selection, `make test` included (r446 F4)
+    case " $GROUPS_ALL " in *" $1 "*) ;; *) echo "FAIL: test-compound: group '$1' is not in GROUPS_ALL"; rc=1; return 1 ;; esac
     case " ${ONLY:-$GROUPS_ALL} " in *" $1 "*) ;; *) return 1 ;; esac
     ran=$((ran + 1))
     echo "== [$1] $2 =="
@@ -160,6 +163,5 @@ fi
 if [ -n "$ONLY" ] && [ "$ran" -eq 0 ]; then
     echo "FAIL: test-compound: COMPOUND_ONLY='$ONLY' ran no group"; rc=1
 fi
-[ -z "$ONLY" ] || echo "test-compound: $ran group(s) run of COMPOUND_ONLY='$ONLY'"
-[ "$rc" -eq 0 ] && echo "test-compound: PASS" || echo "test-compound: FAIL"
+compound_verdict_lines "$ONLY" "$ran" "$rc"
 exit $rc

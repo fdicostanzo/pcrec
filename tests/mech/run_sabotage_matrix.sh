@@ -1392,6 +1392,16 @@ arm_groups() {
     done
 }
 
+# compound_count LOG: the failure count of a test-compound run, "" where it gave no verdict. Only the
+# exact verdict line counts: a selected run prints other `test-compound:` lines before it (r446 F1).
+compound_count() {
+    local n
+    case "$(grep -E '^test-compound: (PASS|FAIL)$' "$1" | tail -1)" in
+        "test-compound: PASS") echo 0 ;;
+        "test-compound: FAIL") n="$(grep -cE '^FAIL' "$1")"; [ "$n" -gt 0 ] || n=1; echo "$n" ;;
+    esac
+}
+
 # clean_key: the current arm's KEY. `harness` runs what its row asks for, so its
 # target and flags are part of it.
 clean_key() {
@@ -1694,7 +1704,7 @@ score_arm() {
     fi
     # MECH_FAILS_OUT=DIR keeps each red arm's FAIL lines, each under the last
     # `== ` group header printed before it. Observation only.
-    if [ -n "${MECH_FAILS_OUT:-}" ] && [ -s "$log" ]; then
+    if [ -n "${MECH_FAILS_OUT:-}" ] && [ -n "${SAB_ID:-}" ] && [ -s "$log" ]; then
         awk '/^== /{h=$0} /^[[:space:]]*FAIL/{print h " || " substr($0, 1, 300); if (++n == 3000) exit}' \
             "$log" > "$MECH_FAILS_OUT/$SAB_ID.$name"
     fi
@@ -1738,6 +1748,8 @@ score_arm() {
         esac
     fi
     suite_bits+=("$cell")
+    # an arm with nothing to show is listed in the summary, whatever the row's verdict (r446 F3)
+    [ "$fc" -ne 0 ] || zero_arms+=("$name")
     if [ "$fc" -gt 0 ] && grep -qE "$NOCOMPILE_ERE" "$log" &&
        ! { [ "$suite" = harness ] && grep -qE "$NOCOMPILE_ERE" "$MECH_SCRATCH/_clean/baseline/$(clean_key).log"; }; then
         any_nocompile=1
@@ -1843,6 +1855,12 @@ _clean_arm_selftest() (
     check "$(RESOURCE_ONLY=nosuch PCREC=/bin/true bash "$SCRIPT_DIR/../resource/run_resource_tests.sh" 2>/dev/null | tail -1)" \
         "checks failed: 1" "resource refuses an unknown group"
     SAB_GROUPS=""
+    # what a selected compound run prints at its end, through the reader the arm uses (r446 F1)
+    . "$SCRIPT_DIR/../compound/verdict_lines.sh"
+    { echo "FAIL: one"; echo "FAIL: two"; compound_verdict_lines "k184 declines" 2 1; } > "$d/sel.log"
+    check "$(compound_count "$d/sel.log")" 2 "a selected compound run's failures are read"
+    compound_verdict_lines "k184" 1 0 > "$d/sel.log"
+    check "$(compound_count "$d/sel.log")" 0 "a selected compound run's pass is read"
 
     # clean_baseline: one run per key, whoever asks; the dead are taken over; rc 1
     # and a reason where it cannot run or cannot say so.
@@ -1961,6 +1979,22 @@ run_one() {
                 compound:?*|resource:?*) case " $SAB_SUITES " in *" ${w%%:*} "*) continue ;; esac ;;
             esac
             echo "FATAL[$(basename "$sab_path")]: SAB_GROUPS word '$w' is not ARM:GROUP,.. for a compound or resource arm in SAB_SUITES" >&2
+            exit 2
+        done
+        # a renamed group or corpus file is refused here, not found by the next run of the row (r446 F5)
+        for w in $SAB_GROUPS; do
+            gs=tests/compound/run_compound_unit.sh
+            [ "${w%%:*}" = compound ] || gs=tests/resource/run_resource_tests.sh
+            declared=" $(sed -n 's/^GROUPS_ALL="\(.*\)"$/\1/p' "$ROOT_DIR/$gs") "
+            for g in $(SAB_GROUPS="$w" arm_groups "${w%%:*}"); do
+                case "$declared" in *" $g "*) continue ;; esac
+                echo "FATAL[$(basename "$sab_path")]: SAB_GROUPS names '$g', which is not in GROUPS_ALL of $gs" >&2
+                exit 2
+            done
+        done
+        for w in $SAB_HARNESS_TARGET; do
+            [ -e "$ROOT_DIR/$w" ] && continue
+            echo "FATAL[$(basename "$sab_path")]: SAB_HARNESS_TARGET names '$w', which is not in the tree" >&2
             exit 2
         done
         # A TYPO MUST NOT READ AS "DETECTED". `SAB_EXPECT=UNDETECED` silently
@@ -2487,6 +2521,7 @@ run_one() {
         any_nocompile=0     # an arm's log shows compiled code failing (CHK-1)
         nocompile_arms=()
         red_arms=()         # arms the CLEAN tree does not pass (K225), for the verdict
+        zero_arms=()        # arms that ran and caught nothing, for the summary (r446 F3)
 
         # run_arm: the arm `$suite` on the tree `$tree` (`$pcrec`, `$lib`), its logs in
         # `$work`; clean_arm_run runs the same text on the clean tree, so an arm
@@ -3787,12 +3822,7 @@ run_one() {
                 PCREC="$tree/build/pcrec" PCREC_HARNESS="$tree/build/pcrec-harness" \
                     CC="$CC" TMPDIR="$work" EVERY=8 COMPOUND_ONLY="$(arm_groups compound)" \
                     "${ARMT[@]}" bash "$tree/tests/compound/run_compound_unit.sh" > "$work/compound.log" 2>&1
-                case "$(grep -m1 '^test-compound: ' "$work/compound.log")" in
-                    "test-compound: PASS") f=0 ;;
-                    "test-compound: FAIL") f="$(grep -cE '^FAIL' "$work/compound.log")"
-                                           [ "$f" -gt 0 ] || f=1 ;;
-                    *) f="" ;;
-                esac
+                f="$(compound_count "$work/compound.log")"
                 score_arm "$work/compound.log" "$f" "compound:${f:-ERR}fail"
                 ;;
             kitproof)
@@ -4741,6 +4771,9 @@ run_one() {
         [ "$any_fail" -eq 1 ] && [ "${#red_arms[@]}" -gt 0 ] && \
             verdict="$verdict (not by ${red_arms[*]}: the clean tree does not pass there)"
 
+        [ "${#zero_arms[@]}" -eq 0 ] || case "$verdict" in DETECTED*)
+            printf '%s\t%s\n' "$SAB_ID" "$(IFS=' '; echo "${zero_arms[*]}")" >> "$results_file.zero" ;;
+        esac
         bits_joined="$(IFS=,; echo "${suite_bits[*]}")"
         printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
             "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "$SAB_SUITES" "$bits_joined" "$verdict"
@@ -4967,7 +5000,12 @@ if [ "${retired_skipped:-0}" -gt 0 ]; then
     vrows 'SKIPPED-retired' | cut -f1 | sed 's/^/    - /'
 fi
 
-rm -f "$results_file" "$results_file.rows"
+if [ -s "$results_file.zero" ]; then
+    echo
+    echo "*** $(wc -l < "$results_file.zero" | tr -d ' ') DETECTED row(s) with an arm that caught nothing (row: arms): ***"
+    sort "$results_file.zero" | sed 's/^\([^\t]*\)\t/    - \1: /'
+fi
+rm -f "$results_file" "$results_file.rows" "$results_file.zero"
 if [ "$KEEP" != "1" ]; then
     [ -n "${rowdir:-}" ] && rm -rf "$rowdir"
     # KEPT when the caller supplied MECH_SCRATCH -- that is exactly what the

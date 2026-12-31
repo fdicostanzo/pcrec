@@ -8,7 +8,7 @@
 SAB_ID="S3615-uprops-scope-left-open"
 SAB_FILE="src/parse/mod_uprops.c"
 SAB_SUITES="harness core"
-SAB_HARNESS_TARGET="tests/assertions/never_reach.rxt tests/assertions/never_item.rxt"
+SAB_HARNESS_TARGET="tests/utf8/fold.rxt tests/utf8/axis02_class_boundary.rxt"
 SAB_DESC="uprops_produce's pcrec_scope_close deleted: the success-path check_closed refuses every \\p compile (corpus red) and scratch_builder_check's L2-static rule flags the open"
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3615."
 SAB_COUNT=1

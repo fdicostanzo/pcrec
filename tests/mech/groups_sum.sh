@@ -2,8 +2,9 @@
 # tests/mech/groups_sum.sh -- the check groups of `compound` and `resource` run
 # together exactly what the ungrouped script runs: each script whole, then every
 # group of its GROUPS_ALL alone, and the two sorted lists of RESULT LINES must be
-# equal (a check left outside every group would appear once per group; a group
-# missing from GROUPS_ALL, or a block in no result list, would be short).
+# equal (a check left outside every group would appear once per group; a declared
+# group with no block would fail its own run). An UNDECLARED group is not seen
+# here: each script's `group` fails on it. Both runs must be green.
 # It cannot see WHICH group holds a check: a row's planted run does that.
 # NO SUITE RUNS IT (about 15 min of CPU-bound work): run it by hand after adding
 # or moving a check in either script. PCREC, PCREC_HARNESS: a built tree
@@ -25,8 +26,15 @@ one() {   # NAME SCRIPT VAR
     [ -n "$groups" ] || { echo "FAIL: $name: no GROUPS_ALL in $2"; return 1; }
     env -u "$var" bash "$script" > "$W/$name.whole" 2>&1 & local whole=$!
     : > "$W/$name.split"
-    for g in $groups; do env "$var=$g" bash "$script" >> "$W/$name.split" 2>&1; done
-    wait "$whole"
+    local split_rc=0 whole_rc=0
+    for g in $groups; do env "$var=$g" bash "$script" >> "$W/$name.split" 2>&1 || split_rc=$?; done
+    wait "$whole" || whole_rc=$?
+    # two runs that fail alike give two equal lists (r446 F7)
+    if [ "$whole_rc" -ne 0 ] || [ "$split_rc" -ne 0 ] || grep -qE '^[[:space:]]*FAIL\b' "$W/$name.whole" "$W/$name.split"; then
+        echo "FAIL: $name: the sums are judged on a green run only (whole rc $whole_rc, a group rc $split_rc):"
+        grep -hE -m5 '^[[:space:]]*FAIL\b' "$W/$name.whole" "$W/$name.split" | head -5
+        return 1
+    fi
     results "$W/$name.whole" | sort > "$W/$name.a"; results "$W/$name.split" | sort > "$W/$name.b"
     n=$(wc -l < "$W/$name.a")
     if [ "$n" -gt 0 ] && cmp -s "$W/$name.a" "$W/$name.b"; then

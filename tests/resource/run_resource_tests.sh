@@ -135,6 +135,8 @@ for g in $ONLY; do
     esac
 done
 group() { # NAME HEADER: is the group selected? prints its header
+    # a block whose name is not declared would run under no selection, `make test` included (r446 F4)
+    case " $GROUPS_ALL " in *" $1 "*) ;; *) bad "[GROUPS] group '$1' is not in GROUPS_ALL"; return 1 ;; esac
     case " ${ONLY:-$GROUPS_ALL} " in *" $1 "*) ;; *) return 1 ;; esac
     echo "== $2 =="
 }
@@ -3181,10 +3183,16 @@ fi
 fi   # group identity
 
 echo
-[ -z "$ONLY" ] || [ $((pass + fail)) -gt 0 ] || bad "[GROUPS] RESOURCE_ONLY='$ONLY' ran no check"
+# A selection that only declined to judge (load-guarded cases) prints NO failure count: the mech arm
+# reads it as unmeasured, never as a catch (r446 F6).
+unjudged=0
+if [ -n "$ONLY" ] && [ $((pass + fail)) -eq 0 ]; then
+    if [ $((inconc + skip)) -gt 0 ]; then unjudged=1; else bad "[GROUPS] RESOURCE_ONLY='$ONLY' ran no check"; fi
+fi
 echo "== Summary =="
+[ -z "$ONLY" ] || echo "groups selected: RESOURCE_ONLY='$ONLY'"
 echo "checks passed: $pass"
-echo "checks failed: $fail"
+[ "$unjudged" -eq 1 ] && echo "NO VERDICT: no selected check was judged" || echo "checks failed: $fail"
 echo "checks inconclusive: $inconc"
 echo "sections skipped: $skip"
-[ "$fail" -eq 0 ]
+[ "$fail" -eq 0 ] && [ "$unjudged" -eq 0 ]

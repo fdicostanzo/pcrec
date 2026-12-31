@@ -1,6 +1,6 @@
 # S5194 -- K184 (review r312 F7, lane oldcrashfix, 2026-12-23): S5159's defect on
-# `next_n` alone, which only the `keep-next_n` request keeps. Witness: tests/compound
-# check_entries.py and check_entry_answers.py, that request's cells.
+# `next_n` alone, which only the `keep-next_n` request keeps. Witness here: group k184
+# (K184's answers). check_entries.py (B0) sees it too; this row does not run it.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S5194
 SAB_ID="S5194-kept-next-n-bracket-mid-line"
