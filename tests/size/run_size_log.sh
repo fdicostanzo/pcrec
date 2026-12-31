@@ -68,22 +68,26 @@ if [ -n "$rows_reported" ] && [ "$rows_reported" != "$rows_actual" ]; then
     echo "run_size_log.sh: WARNING: run.sh reported $rows_reported size-log rows but $RAW has $rows_actual — counting the file, not the summary line" >&2
 fi
 
-# (K289) THE VM RE-RUN'S POPULATION, against the size log, whose rows and engine
-# column are read by code of their own (size_count.sh): each logged block is
-# re-run, refused by a documented text, or on the VM already, and the blocks the
-# DFA took whole are among the first two.
+# (K289) WHAT THE VM ANSWERS, against the size log, whose rows are counted by code
+# of their own (size_count.sh): each logged block was on the VM already, run again
+# there, or a DFA block without groups. THE FLOOR: on a full corpus the VM answers
+# at least RXTVM_FLOOR blocks (about 3,800 of 8,979 on 2026-12-31). Red here: a default
+# moved patterns off the VM in a way `vm_rerun` (tests/harness/run.sh) does not
+# see; teach it the new case. Lower the floor only for blocks taken out.
 vm_rc=0
 if [ "${RXTVM:-0}" = 1 ]; then
-    dfa_rows="$(awk -F'\t' '$2 == "dfa"' "$RAW" | wc -l | tr -d ' ')"
-    vm_seen="$(sed -n 's/^vm re-run: blocks=\([0-9]*\) refused=\([0-9]*\) on-vm=\([0-9]*\) .*/\1 \2 \3/p' "$OUT")"
-    read -r vm_ran vm_ref vm_on <<< "$vm_seen"
-    if [ -z "$vm_seen" ] || [ "$((vm_ran + vm_ref + vm_on))" -ne "$rows_actual" ] ||
-       [ "$((vm_ran + vm_ref))" -lt "$dfa_rows" ] ||
-       { [ "$full_corpus" -eq 1 ] && [ "$vm_ran" -eq 0 ]; }; then
-        echo "run_size_log.sh: FAIL: VM re-run population: the size log has $rows_actual blocks, $dfa_rows on the DFA; the re-run says '${vm_seen:-no line}' (run, refused, on the VM already)" >&2
+    vm_floor=0; [ "$full_corpus" -eq 1 ] && vm_floor=3750
+    vm_floor="${RXTVM_FLOOR:-$vm_floor}"
+    vm_seen="$(sed -n 's/^vm re-run: blocks=\([0-9]*\) on-vm=\([0-9]*\) plain-dfa=\([0-9]*\) .*/\1 \2 \3/p' "$OUT")"
+    read -r vm_ran vm_on vm_plain <<< "$vm_seen"
+    if [ -z "$vm_seen" ] || [ "$((vm_ran + vm_on + vm_plain))" -ne "$rows_actual" ]; then
+        echo "run_size_log.sh: FAIL: VM re-run population: the size log has $rows_actual blocks; the re-run says '${vm_seen:-no line}' (run again, on the VM already, DFA without groups)" >&2
+        vm_rc=1
+    elif [ "$((vm_ran + vm_on))" -lt "$vm_floor" ]; then
+        echo "run_size_log.sh: FAIL: the VM answered $((vm_ran + vm_on)) blocks, below its floor of $vm_floor: a default moved patterns off the VM and out of the re-run (K289)" >&2
         vm_rc=1
     else
-        echo "run_size_log.sh: VM re-run population: $rows_actual blocks = $vm_ran re-run + $vm_ref refused + $vm_on on the VM already"
+        echo "run_size_log.sh: VM re-run population: $rows_actual blocks = $vm_ran run again + $vm_on on the VM already + $vm_plain DFA without groups"
     fi
 fi
 

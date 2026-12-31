@@ -16,7 +16,6 @@
 #   DEFER-PLAIN   compiles C with plain $CC and no $GENCFLAGS: san would reach
 #                 only the compiler axis for it, not the matcher axis; wire
 #                 it together with a GENCFLAGS pass or say why not
-tests/harness/vm_rerun_check.sh	OWN-TIER	a self-test of tests/harness/run.sh, which the manifest runs over the whole corpus; most of its compilers are wrong on purpose
 tests/axes/run_axes.sh	OWN-TIER	opt-in make test-axes / K-sweep, a multi-hour axis sweep outside make san's budget
 tests/axes/run_ksweep.sh	OWN-TIER	opt-in make test-axes / K-sweep, a multi-hour axis sweep outside make san's budget
 tests/axes/run_arm_floors.sh	OWN-TIER	opt-in make test-axes / cloud axes shard 1: an emit_sweep --arms start DIFFER-floor run over the corpus (compiler text only, runs no compiled C), outside make san's budget

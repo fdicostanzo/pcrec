@@ -3,7 +3,7 @@
 The literal-compare kit's (`docs/design/literal_scan/compare_stack.md`) `.rxt` net. Run by
 the harness like every other corpus directory, each block on the route it is
 written for: the default route unless the block says `engine vm`, and since
-K289 a DFA block again on the VM (`RXTVM=1`, `make test-corpus`). (The S4
+K289 a block with groups that the DFA searches again on the VM (`RXTVM=1`, `make test-corpus`). (The S4
 L-sweep's forced-VM copies are older: S444 showed that a run compare that
 accepts too much is invisible on a DFA artifact, which re-verifies every
 candidate.)

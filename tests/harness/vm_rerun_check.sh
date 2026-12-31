@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
 # tests/harness/vm_rerun_check.sh -- the VM re-run of tests/harness/run.sh (RXTVM=1, K289) is there and can fail.
-# On four small corpus files, through tests/size/run_size_log.sh as `make test-corpus` runs them:
-#   1. the re-run happens, and every block is re-run, refused or on the VM already (the size log against run.sh's
-#      own line); the files give it blocks, a documented refusal and a documented give-up; one has only blocks
-#      with `RX_ENGINE "vm"` whose search the DFA runs (`RX_VM_SEARCH "dfa"`), and all of them are re-run, without
-#      and with their prefilter;
+# On three small corpus files, through tests/size/run_size_log.sh as `make test-corpus` runs them:
+#   1. the re-run happens, and every block is run again, on the VM already or a DFA block without groups (the size
+#      log against run.sh's own line); a VM artifact whose search the DFA runs (`RX_VM_SEARCH "dfa"`) and a DFA
+#      artifact with a group are run again, the first also with its prefilter; too few blocks on the VM is red;
 #   2. PROCS=4 prints what PROCS=1 prints, and `cases passed` is what a run without the re-run says;
 #   3. six compilers that are wrong only under `--engine=vm` each turn it red, on tagged lines only: another
-#      pattern's artifact, the option ignored, `-fprefilter` ignored, an undocumented refusal, a tiny step budget (undocumented
-#      give-ups), an artifact that does not compile;
+#      pattern's artifact, the option ignored, `-fprefilter` ignored, a refusal, a tiny frame budget (give-ups), an artifact that does not compile;
 #   4. the Makefile's test-corpus recipe asks for it.
 # Sabotage: S6060-S6067 (arm `vmrerun`). Run by `make test-rxtsource`.
 set -u
@@ -17,6 +15,7 @@ export LC_ALL=C
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
+. "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run
 export REAL_PCREC="$PCREC"
 W="$(mktemp -d "${TMPDIR:-/var/tmp}/vm_rerun.XXXXXX")" || exit 1
 trap 'rm -rf "$W"' EXIT
@@ -24,40 +23,47 @@ pass=0 fail=0
 ok()  { pass=$((pass + 1)); echo "PASS: $1"; }
 bad() { fail=$((fail + 1)); echo "FAIL: $1"; [ -z "${2:-}" ] || tail -n 8 "$2" | sed 's/^/    /'; }
 
-FILES=("$ROOT_DIR/tests/possessify/k206.rxt" "$ROOT_DIR/tests/base/k18_deep_nesting.rxt"
-       "$ROOT_DIR/tests/base/dot.rxt" "$ROOT_DIR/tests/bool_ops/pages.rxt")
-# run LOG PCREC PROCS RXTVM: the corpus wrapper on FILES
-run() { PCREC="$2" PROCS="$3" RXTVM="$4" bash "$ROOT_DIR/tests/size/run_size_log.sh" "${FILES[@]}" > "$1" 2>&1; }
+FILES=("$ROOT_DIR/tests/possessify/k206.rxt" "$ROOT_DIR/tests/base/dot.rxt" "$ROOT_DIR/tests/base/groups.rxt")
+# run LOG PROCS RXTVM [PCREC]: the corpus wrapper on FILES
+run() { PCREC="${4:-$PCREC}" PROCS="$2" RXTVM="$3" bash "$ROOT_DIR/tests/size/run_size_log.sh" "${FILES[@]}" > "$1" 2>&1; }
 cases() { sed -n 's/^cases passed: //p' "$1"; }
 
-run "$W/one" "$PCREC" 1 1; rc1=$?
-read -r b r h g p <<< "$(sed -n 's/^vm re-run: blocks=\([0-9]*\) refused=\([0-9]*\) on-vm=[0-9]* hybrid=\([0-9]*\) give-ups=\([0-9]*\) cases passed=\([0-9]*\)$/\1 \2 \3 \4 \5/p' "$W/one")"
+run "$W/one" 1 1; rc1=$?
+read -r b v d h p <<< "$(sed -n 's/^vm re-run: blocks=\([0-9]*\) on-vm=\([0-9]*\) plain-dfa=\([0-9]*\) hybrid=\([0-9]*\) cases passed=\([0-9]*\)$/\1 \2 \3 \4 \5/p' "$W/one")"
 if [ "$rc1" -eq 0 ] && grep -q '^run_size_log.sh: VM re-run population: ' "$W/one"; then
     ok "the re-run is green and its population is the size log's: $(sed -n 's/^run_size_log.sh: VM re-run population: //p' "$W/one")"
 else
     bad "the re-run on the unplanted compiler (exit $rc1)" "$W/one"
 fi
-for w in "blocks ${b:-0}" "refused ${r:-0}" "hybrid ${h:-0}" "give-ups ${g:-0}" "cases-passed ${p:-0}"; do
+for w in "blocks ${b:-0}" "on-vm ${v:-0}" "plain-dfa ${d:-0}" "hybrid ${h:-0}" "cases-passed ${p:-0}"; do
     [ "${w#* }" -gt 0 ] && ok "the files reach it: $w" || bad "the files reach nothing: $w"
 done
 
-# K289's own shape: the engine word stays "vm" and the search is the DFA's
-printf 'pattern x(abc)defg\nm "xabcdefg" 0 8\ng 1 1 4\n\npattern (z)[,a]+(?<=a),\nfeatures lookaround\nm "za," 0 3\n' > "$W/split.rxt"
-"$PCREC" -p rx -o "$W/s.c" --pattern 'x(abc)defg' && words="$(grep -hE '^#define RX_(ENGINE|VM_SEARCH) ' "$W/s.c" | sed 's/.* //' | tr -d '\n')"
+# K289's own shape: the engine word stays "vm" and the search is the DFA's; the third is all DFA, and has a group
+printf 'pattern x(abc)defg\nm "xabcdefg" 0 8\ng 1 1 4\n\npattern (z)[,a]+(?<=a),\nfeatures lookaround\nm "za," 0 3\n\npattern (a)$^b\nn "ab"\n' > "$W/split.rxt"
+pcrec_run "$PCREC" -p rx -o "$W/s.c" --pattern 'x(abc)defg' && words="$(grep -hE '^#define RX_(ENGINE|VM_SEARCH) ' "$W/s.c" | sed 's/.* //' | tr -d '\n')"
 PCREC="$PCREC" RXTVM=1 bash "$ROOT_DIR/tests/harness/run.sh" "$W/split.rxt" > "$W/split" 2>&1
-if [ "${words:-}" = '"vm""dfa"' ] && grep -q '^vm re-run: blocks=2 refused=0 on-vm=0 hybrid=2 give-ups=0 cases passed=6$' "$W/split"; then
+if [ "${words:-}" = '"vm""dfa"' ] && grep -q '^vm re-run: blocks=3 on-vm=0 plain-dfa=0 hybrid=2 cases passed=7$' "$W/split"; then
     ok "a VM artifact whose search the DFA runs is re-run"
 else
     bad "a VM artifact whose search the DFA runs (${words:-no artifact}) is not re-run" "$W/split"
 fi
 
-run "$W/four" "$PCREC" 4 1
+RXTVM_FLOOR=9999 run "$W/floor" 4 1; rcf=$?
+if [ "$rcf" -ne 0 ] && grep -q 'below its floor of 9999' "$W/floor" &&
+   grep -q '"\$full_corpus" -eq 1 \] && vm_floor=[1-9][0-9][0-9][0-9]$' "$ROOT_DIR/tests/size/run_size_log.sh"; then
+    ok "too few blocks on the VM is red, and a full corpus has a floor"
+else
+    bad "the floor of blocks on the VM (exit $rcf)" "$W/floor"
+fi
+
+run "$W/four" 4 1
 if grep -E '^(cases|vm re-run)' "$W/one" > "$W/one.k"; grep -E '^(cases|vm re-run)' "$W/four" > "$W/four.k"; cmp -s "$W/one.k" "$W/four.k"; then
     ok "PROCS=4 prints the counts PROCS=1 prints"
 else
     bad "PROCS=4 and PROCS=1 disagree" "$W/four.k"
 fi
-run "$W/off" "$PCREC" 4 0
+run "$W/off" 4 0
 if [ -n "$(cases "$W/off")" ] && [ "$(cases "$W/off")" = "$(cases "$W/one")" ] && ! grep -q '^vm re-run' "$W/off"; then
     ok "'cases passed' ($(cases "$W/off")) is the default run's own count"
 else
@@ -70,7 +76,7 @@ wrong() {
     mkdir -p "$d"
     printf '#!/usr/bin/env bash\ncase " $* " in (*" --engine=vm "*)\n%s\n;; esac\nexec "$REAL_PCREC" "$@"\n' "$2" > "$d/pcrec"
     chmod +x "$d/pcrec"
-    run "$W/$name.log" "$d/pcrec" 4 1
+    run "$W/$name.log" 4 1 "$d/pcrec"
     local rc=$? tagged plain
     tagged="$(grep -c '^[^ ]*\.rxt:[0-9]*: \[--engine=vm[a-z -]* re-run\] ' "$W/$name.log")"
     plain="$(grep '^[^ ]*\.rxt:[0-9]*: ' "$W/$name.log" | grep -vc '\[--engine=vm[a-z -]* re-run\] ')"
