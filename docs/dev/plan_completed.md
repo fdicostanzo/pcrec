@@ -6988,3 +6988,10 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   next: none
   refs: docs/dev/lanes/choiceties_owner.md, choiceties_report.md, choiceties_evidence/ties.tsv; decisions D234, D233, D208 addenda 9 and 10; [ROWCONJ]; [START-TABLE]; docs/dev/guide/architecture.md part 3 rows 1, 2 and 30
   2026-12-26 record (review r389 F4, PLAN): scan_asks_check.py [scan-raw] counts two spellings only; widen it to any `erased` or `prefilter_collapsed` read, and have its header say what is left (`prefilter_lang_why`).
+- [DENSE-MATCH-JIT] STATE:completed — why matches packed close together cost more than PCRE2's JIT, groups or not
+  filed: 2026-12-30 owner ("record that as an item to investigate later")
+  status (2026-12-30): lane jitsteps DONE: his suspicion holds in part; the larger cause on `^` patterns is a jump through a table for every byte. Report docs/dev/lanes/jitsteps_report.md, on main with d87406dc9
+  next: none; closed 2026-12-31 into [WALKER-RUNS] (runs) and [ENG-TDFA] (groups in the scan)
+  refs: docs/dev/lanes/groups1_evidence/table.txt; docs/dev/lanes/losswhy_report.md; [DENSE-NOTES]; [ENG-TDFA]; docs/dev/lanes/jitloss_report.md
+  record (2026-12-30): known before the study: the 28 moving-group patterns, middle of our time over JIT's: text full of records 1.29 with groups on the DFA, 1.25 with NO groups (today's VM 2.73); the record alone 1.02 and 0.79; one match in 4 KB of prose 0.62 and 0.58. So most of the rest on dense text is not the groups. Cause not traced
+  record (2026-12-30): one pass alone closes at least half the gap on 3 of 8 patterns, runs alone on 8 of 8, both together pass the JIT on all 8 (record alone); unexplained: very long fields, where the JIT still leads on two

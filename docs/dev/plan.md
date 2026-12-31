@@ -50,17 +50,10 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   DECIDES: population ~ the one witness and size >= 1.5x = a `--tune` position for ATTEMPT-SPLIT and this row DECLINED; population > ~2% of DFA artifacts = a panel-eligible split-vs-absorb design. [2026-10-03 bench O-82 A3: still a SINGLE witness — wild-waf-crs-942360-concat-sqli remains the only non-top-level-`^` pattern corpus-wide.] CROSS-LINK (plclean 2026-10-12): shares its single witness with [OPT-ATTEMPT-SPLIT] (now the start-pinned member of [MATCH-SPLIT], step 2 START+FREE) and [OS-4] (absorbed there).
 - [WALKER-RUNS] STATE:started — one writer for a DFA written as code; the `^` walker gets run loops by moving to it
   filed: 2026-12-30 main, from lane jitsteps ([DENSE-MATCH-JIT])
-  status (2026-12-30): BUILD GO (D255): units A, B, C of one_writer_design.md rev 3; waits for the finisher table (D253, lane/finc), which lands next
-  next: unit A after the finisher table's unit C is on main; a critic round for each unit's code; unit C timed at night by the design's gate, the 13 named cells up to 1.5 cycles
+  status (2026-12-31): BUILD GO (D255): the finisher table is on main (d87406dc9); units A and B written on lane/onewab, their checks running
+  next: land A and B after a critic round; then unit C; unit C timed at night by the design's gate, the 13 named cells up to 1.5 cycles
   refs: D254; D255; docs/design/state_code_arch.md S1, S2, "Unlock"; docs/dev/lanes/jitsteps_report.md (lane/jitsteps); [JUMP-TABLE]; [ENG-TDFA] T3; tuning.md 2.18
   record (2026-12-30): cycles a match, record alone, today / runs / JIT: log-class 950 / 425 / 314, comma-8-class 1,169 / 353 / 339, words-16 872 / 263 / 375, syslog 221 / 128 / 153. 492 default corpus artifacts of 8,004 patterns have this walker, 59 with a loop over two bytes or more; groups or not
-- [DENSE-MATCH-JIT] STATE:started — why matches packed close together cost more than PCRE2's JIT, groups or not
-  filed: 2026-12-30 owner ("record that as an item to investigate later")
-  status (2026-12-30): lane jitsteps DONE: his suspicion holds in part; the larger cause on `^` patterns is a jump through a table for every byte. Report on lane/jitsteps, lands with lane/finc
-  next: lands with lane/finc; then this row closes into [WALKER-RUNS] (runs) and [ENG-TDFA] (groups in the scan)
-  refs: docs/dev/lanes/groups1_evidence/table.txt; docs/dev/lanes/losswhy_report.md; [DENSE-NOTES]; [ENG-TDFA]; docs/dev/lanes/jitloss_report.md
-  record (2026-12-30): known before the study: the 28 moving-group patterns, middle of our time over JIT's: text full of records 1.29 with groups on the DFA, 1.25 with NO groups (today's VM 2.73); the record alone 1.02 and 0.79; one match in 4 KB of prose 0.62 and 0.58. So most of the rest on dense text is not the groups. Cause not traced
-  record (2026-12-30): one pass alone closes at least half the gap on 3 of 8 patterns, runs alone on 8 of 8, both together pass the JIT on all 8 (record alone); unexplained: very long fields, where the JIT still leads on two
 - [WALK-TABLE] STATE:started — the kit's window byte loop reads a table where its test has six compares or more
   filed: 2026-12-26 main, from lane findwhy; owner BUILD GO the same day (D238)
   status (2026-12-29): LANDED with lane/stack5 (kit R-62, r397): the byte walk reads a stop table at six compares or more (docs/spec/tuning.md §2.65, deny `--memfn=no-byte-table`)
@@ -133,8 +126,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/design_dirs/; [pred-in] M-15
 - [STATE-CODE] STATE:started — DFA states written as code, and the choice of who finishes a match: the architecture review item
   filed: 2026-12-29 owner ("let's look at this as a refactor/ architectural review item to organize"), after the DFA groups and the ties
-  status (2026-12-29): the architecture note is ACCEPTED (docs/design/state_code_arch.md, r419); nothing built, no go
-  next: unit R (one table: who finishes the match), after U4d-iv, before [ENG-TDFA] T3; the owner's measure (D248): "well organized decision making and modular structure so we can continue to grow without getting bogged down"
+  status (2026-12-31): the note is ACCEPTED (docs/design/state_code_arch.md, r419); unit R, one table for who finishes the match, LANDED d87406dc9 (D253; docs/design/dfa_engine/finisher_design.md); no artifact moved
+  next: the one writer ([WALKER-RUNS], D255), then [JUMP-TABLE]; the owner's measure (D248): "well organized decision making and modular structure so we can continue to grow without getting bogged down"
   refs: docs/dev/guide/architecture.md part 3 rows 52, 62 to 65; D185, D234, D247; [JUMP-TABLE], [CHOICE-TIES], [ENG-TDFA], [ENG-DIRECT], [CHAR-DFA]
   2026-12-30 record (carried from [CHOICE-TIES], done): its unbuilt phase 3 (docs/design/choice_ways_back.md, reviewed, no go) joins the table of who finishes the match, or [CHAR-DFA]'s build; phases 4 and 6 have no go (docs/design/choice_join_plan.md); scan_asks_check.py [scan-raw] counts two spellings only: widen it to any `erased` or `prefilter_collapsed` read (r389 F4).
   2026-12-30 record (r427 F12, PLAN; trigger [CHAR-DFA]): "can a VM run it?" keeps hand copies, `fit_sel1_eligible` and two rows of `pattern_declines[]`; they stop agreeing when a character-stepped DFA takes a pattern the VM can run. r420's F4 to F9 and F11 wait for T3 or [CHAR-DFA], not for unit R (r427 F10).
