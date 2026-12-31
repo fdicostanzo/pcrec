@@ -1,0 +1,15 @@
+S6001_skip_floor_predicate_inverted.sh PCREC=/Users/claude/pcrec/worktrees/r68b/build/pcrec: K2-DECLINED K3-HOPS 
+S6001_skip_floor_predicate_inverted.sh PCREC=/usr/bin/true: K2-NEITHER K3-NEITHER 
+S6001_skip_floor_predicate_inverted.sh PCREC=/usr/bin/false: K2-RC1 K3-RC1 
+S6002_skip_floor_bound_one_low.sh PCREC=/Users/claude/pcrec/worktrees/r68b/build/pcrec: K2-DECLINED 
+S6002_skip_floor_bound_one_low.sh PCREC=/usr/bin/true: K2-NEITHER 
+S6002_skip_floor_bound_one_low.sh PCREC=/usr/bin/false: K2-RC1 
+S6003_skip_floor_bound_one_high.sh PCREC=/Users/claude/pcrec/worktrees/r68b/build/pcrec: K3-HOPS 
+S6003_skip_floor_bound_one_high.sh PCREC=/usr/bin/true: K3-NEITHER 
+S6003_skip_floor_bound_one_high.sh PCREC=/usr/bin/false: K3-RC1 
+S6004_skip_floor_deny_unread.sh PCREC=/Users/claude/pcrec/worktrees/r68b/build/pcrec: DENY-HOPS K2-DECLINED 
+S6004_skip_floor_deny_unread.sh PCREC=/usr/bin/true: DENY-NEITHER K2-NEITHER 
+S6004_skip_floor_deny_unread.sh PCREC=/usr/bin/false: DENY-RC1 K2-RC1 
+S6005_skip_floor_never_stated.sh PCREC=/Users/claude/pcrec/worktrees/r68b/build/pcrec: K8-HOPS DENY-HOPS 
+S6005_skip_floor_never_stated.sh PCREC=/usr/bin/true: K8-NEITHER DENY-NEITHER 
+S6005_skip_floor_never_stated.sh PCREC=/usr/bin/false: K8-RC1 DENY-RC1 

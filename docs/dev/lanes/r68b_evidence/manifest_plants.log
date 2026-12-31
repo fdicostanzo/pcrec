@@ -1,0 +1,10 @@
+== plant A
+r68a_job selftest-manifest FAIL (the fake night did not build)
+== plant B
+selftest BAD the real writer: six legs' manifest.txt byte-equal, six different leg.txt (got 6 / 6)
+selftest BAD agreeing legs through the real writer: the reader LANDs: VERDICT a FACT STOP the legs differ: the commit and the timed texts (manifest.txt) differ between the leg dirs
+selftest ok  the same night with one deciding leg's cell planted over its mark: the reader STOPs on the marks
+selftest ok  one leg timed a different text (a real input difference): the reader STOPs, the legs differ
+selftest ok  JOB-3: a leg dir with verdict.txt and no legs.tsv: the STOP carries that leg's own reason (VOID RED)
+selftest ok  R-12: a U tree at another commit is refused, naming both commits
+r68a_job selftest-manifest FAIL

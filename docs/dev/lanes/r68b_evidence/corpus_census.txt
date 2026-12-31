@@ -1,0 +1,9 @@
+compiles 13022 (patterns 6511 x cap/nocap; skipped flags rows 11); refused at BASE 926
+D-hors sites at BASE 59 over 30 patterns; unparsed 0
+sites by k: 2:13 3:4 8:2 16:2 17:12 25:12 32:14
+sites whose largest shift differs from k: 0
+moved compiles (a k <= 2 site): 13 over 7 patterns: .. [^a]{2}(?=a|) [^abc]{2,4}? \\N{2} \\b(\\w\\w)\\b \\b\\w*?\\B\\w \\w\\B\\w
+NEW == BASE: 13009 of 13022 (every other compile, refusals included)
+DENY == BASE: 13022 of 13022
+moved with NEW == --memfn=no-window-skip: 13 of 13
+R68ACORPUS PASS compiles=13022 sites=59 movers=13 new_eq=13009 deny_eq=13022 stops=0

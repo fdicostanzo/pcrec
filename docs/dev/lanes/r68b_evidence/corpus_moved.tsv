@@ -1,0 +1,14 @@
+arm	pattern	k_sites	bytes_base	bytes_new	new_eq_no_window_skip
+cap	..	2	15098	14320	y
+nocap	..	2	15098	14320	y
+cap	[^a]{2}(?=a|)	2	15124	14346	y
+nocap	[^a]{2}(?=a|)	2	15124	14346	y
+cap	[^abc]{2,4}?	2	15124	14346	y
+nocap	[^abc]{2,4}?	2	15124	14346	y
+cap	\\N{2}	2	15105	14327	y
+nocap	\\N{2}	2	15105	14327	y
+nocap	\\b(\\w\\w)\\b	2	14040	14027	y
+cap	\\b\\w*?\\B\\w	2	15723	15710	y
+nocap	\\b\\w*?\\B\\w	2	15723	15710	y
+cap	\\w\\B\\w	2	15242	15229	y
+nocap	\\w\\B\\w	2	15242	15229	y

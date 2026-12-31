@@ -1,0 +1,12 @@
+# the guard driver's control (lane r68b): moved_nocap_1 (..) NEW gcc-16 -O2, the hop loop's bound 'c + 1 < n' planted to 'c < n' (a read at N)
+end: clean 57315 0e60f0a14d0fc207
+rc=0 | plant rc=138
+start: clean 57315 0e60f0a14d0fc207
+rc=0 | plant 57903 abc671afe0ff6df3
+rc=0
+poison 0: clean 57315 0e60f0a14d0fc207
+rc=0 | plant 57903 abc671afe0ff6df3
+rc=0
+poison 97: clean 57315 0e60f0a14d0fc207
+rc=0 | plant 57903 abc671afe0ff6df3
+rc=0

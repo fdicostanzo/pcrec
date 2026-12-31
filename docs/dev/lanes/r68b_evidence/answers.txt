@@ -1,0 +1,4 @@
+population rows: M 64 (moved 64), N 32 (moved 0)
+rows 141 (moved at NEW 87); subjects a row: r68a_corpus.subjects (seed zlib.crc32(id) & 0xffff) + 585 short (length 0..3 over b'ab0 _\n.\xff')
+arms BASE NEW DENY x gcc clang, six guard modes; rows with a match at BASE-gcc: 141
+R68AANSWERS PASS rows=141 moved=87 matching=141 stops=0
