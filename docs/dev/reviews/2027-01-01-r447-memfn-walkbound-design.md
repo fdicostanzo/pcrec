@@ -180,3 +180,17 @@ agrees, part 2 PLAN), NOTED 2 groups (RULES-11, OBJECTS-2's BASE term), REJECTED
    ask: "does the compared pair differ ONLY in the property the gate names?"
 3. A design that claims "R-X's rule word for word" gets a sentence-by-sentence diff lens: 8 clauses were dropped here, one of them
    the answer-fail clause.
+
+## ADDENDUM 1 (2027-01-01): rev 2's fix-induced re-check, per main's ruling
+- The ruling: one fresh critic, the fix-induced lens, under r447 with no new number.
+- The subject: walk_bound.md rev 2 at lane/memfn-r69 2a9f6a388. The critic text is `fixind_rev2.md` in this review's directory.
+- No separate verifier ran.
+- No finding at answer level. The prototype was re-run with identical output, and Appendix A is verbatim.
+- Blockers:
+  - FI-1: S6075's "red" holds by construction, and the w=d=0 control depends on gcc's layout, so it needs a listing-level planted control;
+  - FI-2: the per-function "at least copies pairs" can pass a merged copy;
+  - FI-3: UNREAD overrides MERGED in the reader;
+  - FI-4: Q6 is answered nowhere;
+  - FI-5: the draw's r447 list reads a ref that lacks the file;
+  - FI-6: the D8 classes are not columns of the draw table.
+- Main rules the dispositions.
