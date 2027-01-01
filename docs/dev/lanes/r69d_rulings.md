@@ -64,3 +64,14 @@ R-9 (kit manager; main AGREED): R-7's order stands; fix wrap_shape_check's walk-
   - (iii) (main) a WV REDEFINED between the WL block and its use is RED.
 - Run it at all four targets (portable, x86-64, x86-64-v3, armv8-a) on the 8 witnesses and the covered corpus rows, with S6075 DETECTED at each.
 - The report says the form was red at vector targets since B0, and why.
+
+R-10 (main, 2027-01-01: r448 RULED; every proposed disposition in docs/dev/reviews/2027-01-01-r448-memfn-walkbound-code.md is ACCEPTED, HOUSE-4's rejection included). The fix lane r448fix:
+1. CONTRACT-1: say "up to 1.27 times today's cycles on the 13 cells at one and two compares", citing cause.md. Use the same words in tuning §2.67¶2 and in walk_bound.md §6.1 (a design note).
+2. CONTRACT-3: the clause goes IN, in all three places and §6.1: a later compiler owes a timing too, because the check reads our text only.
+3. CONTRACT-2: say it is the census's range and what makes it larger; no new bound.
+4. SHAPE-1..SHAPE-5 and ROWS-4: ONE per-clause table, each clause of the hard gate and of the lint with a control that is red THROUGH it, at the portable target and one vector target. No more than that.
+5. EMIT-1, EMIT-2 and HOUSE-6 together: exact-size heap subjects, ASan, libpcre2, cells in parallel, ONE command. Main runs it on Linux.
+6. HOUSE-5: NOTED, with no plan row now. The guide lessons: the first two are accepted. Put them where the kit keeps its review rules; main folds them into its own at the landing.
+7. NO EMITTED BYTE MOVES: prove it by emit_sweep between 2e68a0b40 and the fix tip (0 movers). The FROZEN TEXT then stays 2e68a0b40.
+8. The identity pins and regen_pins are MAIN's: main pins them on the fix tip and pushes one commit to lane/memfn-r69. Push NOTHING while main does so; main says when.
+Notes: the cloud runners are about 3x slower today, so a cloud TIMEOUT is not a verdict. Main is at 2b4e64f41 (docs only); do not merge it.
