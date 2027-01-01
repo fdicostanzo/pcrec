@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # S6073 -- R-70 / review r444 CODE-2: S68's DD-12 (7) defect on the ROTATED arm of the table walk: the hit-stream
-# site's `if (__builtin_expect(C, 1)) do lo++; while (C);` (R-71: the lever `--memfn=walk-rotated`, OFF by default)
-# advances through `<prefix>_next_pos` instead of `++`. It changes no answer under
-# the byte backend (next_pos IS lo + 1); S68 plants the plain arm, which no hit-stream site takes.
+# site's `if (__builtin_expect(C, 1)) do lo++; while (C);` (the lever `--memfn=walk-rotated`; R-72: ON by default, the
+# gcc arm of the walk macro `<UP>_MF<h>_PFWALK`, written by the same line) advances through `<prefix>_next_pos` instead
+# of `++`. It changes no answer under the byte backend (next_pos IS lo + 1); S68 plants the plain arm, which the
+# hit-stream site takes denied and in the default macro's #else arm (review r454 F6: at R-71 no hit-stream site took it).
 # (Lane r70fix, 2026-12-31; id from main, R-10. RE-ANCHORED by lane r71, 2026-12-31: the rotated text is exp1 and the
 # fixture and the reach state the lever; intent re-verified, the same defect on the same arm.)
 # Detector: tests/codegen/run_codegen_tests.sh [M5-SEAM/DD-12(7)] (arm codegen): the landmark-walk fixture

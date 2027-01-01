@@ -3,7 +3,8 @@
 # `while`, two taken jumps a byte under gcc again.
 # (Lane r70, 2026-12-31; kit ruling R-2: a row that drops the rotation at LMHIT.)
 # Detector: tests/codegen/run_landmark_walk.sh §5 (arm landwalk): every `walk` witness's forced artifact
-# (`--memfn=walk-rotated`, R-71: OFF by default) lacks the rotated loop.
+# (`--memfn=walk-rotated`) lacks the rotated loop, and (R-72: ON by default) the default artifact lacks the walk
+# macro's #if block and its use (review r454 F6: the lever was OFF by default at R-71).
 # REACH (review r451 FORM-1) probes the FORCED artifact for the rotated line (S6076's shape): it prints on the clean tree,
 # not on the plant (the old probe's plain table read is in both loop forms, so it never told them apart).
 SAB_ID="S6032-lmhit-stream-unstated"

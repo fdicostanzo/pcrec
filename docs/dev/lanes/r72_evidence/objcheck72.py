@@ -1,6 +1,6 @@
 """r72 objcheck72.py: COMPILE ONLY (no timing, no clock read). R-72's CHECK FIRST (r72_rulings.md R-0): over the 684 timed
 rows of R-71 (docs/dev/lanes/r71_evidence/time/pop.tsv), does the new DEFAULT text (R-72: both loops behind
-`#if defined(__GNUC__) && !defined(__clang__)`) give each compiler the object code of the arm it was timed with?
+`#if defined(__GNUC__) && !defined(__clang__)`; since review r454 F1 the two arms of one file-scope macro) give each compiler the object code of the arm it was timed with?
   - a GNU C compiler that is not clang (gcc): the default's object code == R-71's FORCED arm (`--memfn=walk-rotated` of
     R-71's own binary), the arm R-71's gcc leg timed;
   - clang: the default's object code == TODAY's (the default of main b7e963b89, the base, before this change).
@@ -56,6 +56,8 @@ def same(a, b):
 
 
 ROT = re.compile(r'^( *)if \(__builtin_expect\((.*), 1\)\) do ([a-z_]+)\+\+; while \(\2\);$', re.M)
+MAC = re.compile(r'^#define (\w+_MF\d+_PFWALK)\(S, N, LO, T\) (.*)\n$')   # the default's walk macro (r454 F1)
+USE = re.compile(r'^( *)(\w+_MF\d+_PFWALK)\((\w+), (\w+), (\w+), (\w+)\)\n$')   # its one use
 
 
 def run(a, **k):
@@ -81,14 +83,26 @@ def texts(u, out, bins):
         run([b, *fl, *x, '-p', 'rx', '--features', 'all', '-o', f'{d}/{arm}/rx.c', '--pattern', pat])
         t[arm] = open(f'{d}/{arm}/rx.c', encoding='latin-1').read()
     walk = int(IF in t['D'])
-    # D with its #if block resolved each way: the gnu arm must be R's text, the other arm O's (the default adds only the
-    # #if, #else and #endif lines and the two loops between them)
+    # D with its #if block resolved each way: the gnu arm must be R's text, the other arm O's. Since review r454 F1
+    # (lane r72fix) the default adds the file-scope walk macro's #if, its two #define lines, #else and #endif, and its
+    # one use in place of the loop: resolving keeps the arm's #define body, cuts the block and writes the use as that
+    # body over the use's own four arguments (the macro's parameters S, N, LO, T, whole tokens), its indent kept.
+    # An #if block of the earlier form (a loop line per arm, no macro) resolves as before: the arm's lines are kept.
     def arm_of(s, keep):
-        o, st = [], None
+        o, st, body = [], None, {}
         for ln in s.splitlines(True):
             if ln == IF: st = 1; continue
             if st and ln == '#else\n': st = 2; continue
             if st and ln == '#endif\n': st = None; continue
+            m = MAC.match(ln) if st else None
+            if m:
+                if st == keep: body[m.group(1)] = m.group(2)
+                continue
+            u = USE.match(ln) if st is None else None
+            if u and u.group(2) in body:
+                a = dict(zip(('S', 'N', 'LO', 'T'), u.group(3, 4, 5, 6)))
+                o.append(u.group(1) + re.sub(r'\b(S|N|LO|T)\b', lambda k: a[k.group(1)], body[u.group(2)]) + '\n')
+                continue
             if st is None or st == keep: o.append(ln)
         return ''.join(o)
     dg, do = arm_of(t['D'], 1), arm_of(t['D'], 2)

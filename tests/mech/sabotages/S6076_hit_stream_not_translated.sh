@@ -2,10 +2,11 @@
 # S6076 -- R-70 / review r444 CODE-1 (its smaller sibling): the window family's legacy translation (window_legacy.c)
 # drops the field-by-field copy of hit_stream, so the translated site pf_walk reads states no hit stream and the
 # LMHIT walk's byte loop is the plain `while` again under the lever (review r444's plant V2; R-71: the lever
-# `--memfn=walk-rotated`, OFF by default, re-aimed by lane r71).
+# `--memfn=walk-rotated`, re-aimed by lane r71) and in the default (R-72: ON by default, the walk macro lost;
+# review r454 F6).
 # (Lane r70fix, 2026-12-31; id from main, R-11.)
 # Detector: tests/codegen/run_landmark_walk.sh §5 (arm landwalk): every `walk` witness's forced artifact lacks the
-# rotated loop.
+# rotated loop, and its default artifact the walk macro's #if block and use.
 SAB_ID="S6076-hit-stream-not-translated"
 SAB_FILE="memfn/src/window_legacy.c"
 SAB_SUITES="landwalk"

@@ -245,12 +245,16 @@ MF_OPT("span-vector-q16", MF_OPT_DENY, MF_B_ANY, MF_L_SIMD,
  * THE ROTATED WALK, ON BY DEFAULT, read by pf_walk's text (pffind.c
  * pf_walk_use) where the site states the hit stream (`hit_stream`,
  * MF_SITE_ABI 32: pcrec's landmark walk, site LMHIT, only). A PAIR row with
- * three texts. UNSET (the default): both loops behind one `#if` in the text,
+ * three texts. UNSET (the default): both loops as the two arms of one
+ * file-scope macro `<UP>_MF<h>_PFWALK` behind one `#if` in the text,
  * `if (__builtin_expect(C, 1)) do lo++; while (C);` where the compiler is
- * GNU C and not clang, `while (C) lo++;` else (R-71's timing: gcc gains,
- * clang loses); the row names no compiler, the text does (D252). FORCED
- * (`--memfn=walk-rotated`): the rotated line alone for every compiler, R-71's
- * timed arm, kept as the lever that times another compiler on it. DENIED
+ * GNU C and not clang, `while (C) lo++;` else, and the macro's one use in
+ * the body (review r454 F1: D155 add. 1 keeps the `#if` out of the body).
+ * R-71's timing: gcc 4607 cells gain and 27 lose; clang 326 gain and 274
+ * lose, medians 0.98 to 1.02 (D258: no reason to switch). The row names no
+ * compiler, the text does (D252). FORCED (`--memfn=walk-rotated`): the
+ * rotated line alone for every compiler, no macro, R-71's timed arm, kept as
+ * the lever that times another compiler on it. DENIED
  * (`--memfn=no-walk-rotated`): `while (C) lo++;`, the bytes of the build
  * before R-70. The deny wins when both are given in one --memfn= string
  * (kit_opt_state); across two --memfn= flags the later flag wins (cli.md
@@ -259,6 +263,7 @@ MF_OPT("span-vector-q16", MF_OPT_DENY, MF_B_ANY, MF_L_SIMD,
 MF_OPT("walk-rotated", MF_OPT_PAIR, MF_B_ANY, MF_L_SCALAR,
        "the landmark walk's byte loop tests its byte at the loop's end as well as before it, "
        "the first test hinted taken, so the compiler keeps one jump a byte: by default both "
-       "loops are written under an #if of the text's own that the preprocessor resolves (the "
-       "row names no compiler, D252), forced the rotated loop alone; denied, the loop is "
+       "loops are the two arms of a file-scope macro under an #if of the text's own that the "
+       "preprocessor resolves (the row names no compiler, D252), forced the rotated loop "
+       "alone; denied, the loop is "
        "written with its one test at the top, the text before the row")

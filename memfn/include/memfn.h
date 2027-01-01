@@ -292,8 +292,8 @@
                            HIT STREAM fact (pcrec's text asks the site
                            again from one past a hit it rejects); stated
                            by the landmark walk's LMHIT site only, read by
-                           pf_walk's text only (the rotated loop, deny
-                           `walk-rotated`). A kit seam event, not a pcrec
+                           pf_walk's text only (the rotated loop, the
+                           PAIR row `walk-rotated`). A kit seam event, not a pcrec
                            abi event (D207): program bytes move at LMHIT
                            sites only. */
 #define MF_VOCAB    4   /* the operation vocabulary: op x handoff x term kinds,
@@ -1044,7 +1044,8 @@ typedef struct {
        1, and nonzero only on a FIND / STMT / ASSIGN site, else refused
        (kit_stream_check). Read by no gate: one row's text only (pf_walk,
        the walk entered by its own test, the PAIR row `walk-rotated`; R-72:
-       ON by default behind the text's own compiler `#if`, the rotated line
+       ON by default as a file-scope macro with two arms behind the text's
+       own compiler `#if` (review r454 F1), the rotated line
        alone where forced, the plain walk where denied; the layout and
        meaning are R-70's) */
     uint8_t         hit_stream;
