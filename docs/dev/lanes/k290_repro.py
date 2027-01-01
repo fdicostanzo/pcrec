@@ -38,6 +38,7 @@ int main(void){
    r=rx_match_caps_in(&c,g,&bf);if(r!=-1)bad("match_caps_in",n,s,r);
   }
   free(b);}
+ free(fr);free(tr);
  return 0;}
 '''
 def one(a):
