@@ -1,21 +1,25 @@
-1c1,6
+1c1,8
 < /* u2time driver = lane/loopmend's docs/dev/lanes/loopmend_evidence/bundle/drv.c byte for byte, but ONE change: the capture
 ---
 > /* r69z driver (lane r69zero, R-11 item 3) = u2time_drv.c (lane/u2time-x86 6ca3c31b9592) with ONE change: the `short` text is
 >    a file of length-prefixed pieces (texts69z.py: one length byte, then the piece), and a `short` pass calls the matcher ONCE ON
 >    EACH PIECE over the whole file, in file order (the subject is the piece alone); its unit is a call. u2time's `short` (256 calls
->    on the first 6 KB, the same subjects in every pass) is gone; `cold` and every other text are unchanged.
+>    on the first 6 KB, the same subjects in every pass) is gone; `cold` and every other text are unchanged. For `short` (main's R-14)
+>    the warm-up is ONE pass (no doubling passes) and each counted repetition is k >= 1 whole passes, k set from that one pass's time
+>    so the counted time still reaches MIN_NS.
 >    The rest of this comment is u2time's:
 >    u2time driver = lane/loopmend's docs/dev/lanes/loopmend_evidence/bundle/drv.c byte for byte, but ONE change: the capture
-43a49,50
+43a51,52
 > static long NP;static void pieces(sfn f,const unsigned char*s,size_t n){H=1469598103934665603ull;M=0;size_t o=0;while(o<n){size_t l=s[o];int r=f(s+o+1,l,0,c);FOLD(r);if(r==1){M++;FOLD(c[0][0]);FOLD(c[0][1]);}o+=1+l;}}
 > static long npieces(const unsigned char*s,size_t n){long k=0;size_t o=0;while(o<n){o+=1+(size_t)s[o];k++;}return o==n?k:-1;}
-50c57,58
+50,52c59,64
 < #define GO() (mode?calls(f,s,n,mode==2?tab:0):pass(f,s,n))
+<  GO();long m0=M;uint64_t h0=H;long k=1;for(;;){double t=now();for(long j=0;j<k;j++)GO();if(now()-t>=mn)break;k*=2;}
+<  double v[5][64],unit=mode?256:(double)n;int fl=0;for(int r=0;r<R;r++){double b[4];double t=now();pon();for(long j=0;j<k;j++)GO();fl|=poff(b);double e=now()-t;if(M!=m0||H!=h0)fl|=2;for(int z=0;z<4;z++)v[z][r]=b[z]/(double)k/unit;v[4][r]=e/(double)k/unit;}
 ---
 > if(mode==1){NP=npieces(s,n);if(NP<1){fprintf(stderr,"%s: not a length-prefixed piece file\n",av[i]);return 2;}}
 > #define GO() (mode==1?pieces(f,s,n):mode?calls(f,s,n,tab):pass(f,s,n))
-52c60
-<  double v[5][64],unit=mode?256:(double)n;int fl=0;for(int r=0;r<R;r++){double b[4];double t=now();pon();for(long j=0;j<k;j++)GO();fl|=poff(b);double e=now()-t;if(M!=m0||H!=h0)fl|=2;for(int z=0;z<4;z++)v[z][r]=b[z]/(double)k/unit;v[4][r]=e/(double)k/unit;}
----
+>  long k=1;long m0;uint64_t h0;
+>  if(mode==1){double t=now();GO();double w=now()-t;m0=M;h0=H;if(w<mn)k=(long)(mn/(w>1?w:1))+1;}   /* R-14: short's warm-up is ONE pass; a counted repetition is k>=1 WHOLE passes, k from that pass's time */
+>  else{GO();m0=M;h0=H;for(;;){double t=now();for(long j=0;j<k;j++)GO();if(now()-t>=mn)break;k*=2;}}
 >  double v[5][64],unit=mode==1?(double)NP:mode?256:(double)n;int fl=0;for(int r=0;r<R;r++){double b[4];double t=now();pon();for(long j=0;j<k;j++)GO();fl|=poff(b);double e=now()-t;if(M!=m0||H!=h0)fl|=2;for(int z=0;z<4;z++)v[z][r]=b[z]/(double)k/unit;v[4][r]=e/(double)k/unit;}

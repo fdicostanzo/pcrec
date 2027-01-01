@@ -3,7 +3,7 @@ lane r69zero). Prints `name bytes sha256` a file; the printed lines are texts69z
 NATURAL texts (prose source log records): texts69.py's, byte for byte (the same PIN, stretches and lengths: 262,144 bytes, the log
   137,856; R-4 (a)); `--check` shows their hashes equal texts69.sha256's lines.
 SHORT (the one change, R-11 item 3: "THOUSANDS of different pieces in one shuffled order, never a few repeated ones"): K pieces
-  (default 4,096 until the pieces proof rules it, R-13), K/4 cut in turn from each natural text's SOURCE FILE, starting at the
+  (K = 65,536 by main's R-14 after the pieces proof; 1,652,830 bytes, over a 1 MB L2, read in order, the same file for every arm), K/4 cut in turn from each natural text's SOURCE FILE, starting at the
   natural text's first byte and going on through the file, wrapping once to its start (R-13: "more of the same public texts, with
   no repeat"; the first 262,144 bytes so cut are the natural text itself), each 8 to 40 bytes long (random.Random(6911)); a piece whose bytes
   equal an earlier piece's is skipped (the cut moves on), so every piece is different; then ALL pieces are put in one order by
@@ -13,15 +13,15 @@ SHORT (the one change, R-11 item 3: "THOUSANDS of different pieces in one shuffl
   again) is NOT used by this population.
   OUTDIR/short.order records the order: one line a piece, `k name offset length` (k = its place in the file; offset from the
   natural text's first byte in the wrapped source file), hashed like a text.
---check: rebuilds into OUTDIR and checks: pieces unique, 4096 of them, each 8..40 bytes, the file's total length = 4096 + the sum
-  of the lengths, the order file re-derives the file from the natural texts, the natural hashes equal texts69.sha256's.
+--check: rebuilds into OUTDIR and checks: pieces unique, K of them, each 8..40 bytes, the file's total length = K + the sum
+  of the lengths, the order file re-derives the file from the source files, the natural hashes equal texts69.sha256's.
   Last line `TEXTS69Z CHECK PASS|FAIL`.
 --pieces K (main's R-12 R2 and R-13, the pieces proof): K pieces in all (K/4 from each source; a multiple of 4, at most 65536), cut
-  and ordered by the same generator. A K of 4096 gives the same file as before R-13 (its cuts lie inside the natural texts). The rule's number is the default, 4096, unless the proof moves it (the rule says which)."""
+  and ordered by the same generator (the proof's other sizes; the default is 65,536). A K of 4096 gives the file of before R-13."""
 import hashlib, os, random, subprocess, sys
 
 PIN, N = 'dec1063a3', 262144
-SEED, PER, LO, HI = 6911, 1024, 8, 40
+SEED, PER, LO, HI = 6911, 16384, 8, 40   # PER: K/4, K = 65,536 (main's R-14, the pieces proof)
 NAT = ('prose', 'source', 'log', 'records')
 argv = sys.argv[1:]
 check = argv[0] == '--check'

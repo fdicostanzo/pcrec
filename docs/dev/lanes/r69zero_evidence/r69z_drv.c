@@ -1,7 +1,9 @@
 /* r69z driver (lane r69zero, R-11 item 3) = u2time_drv.c (lane/u2time-x86 6ca3c31b9592) with ONE change: the `short` text is
    a file of length-prefixed pieces (texts69z.py: one length byte, then the piece), and a `short` pass calls the matcher ONCE ON
    EACH PIECE over the whole file, in file order (the subject is the piece alone); its unit is a call. u2time's `short` (256 calls
-   on the first 6 KB, the same subjects in every pass) is gone; `cold` and every other text are unchanged.
+   on the first 6 KB, the same subjects in every pass) is gone; `cold` and every other text are unchanged. For `short` (main's R-14)
+   the warm-up is ONE pass (no doubling passes) and each counted repetition is k >= 1 whole passes, k set from that one pass's time
+   so the counted time still reaches MIN_NS.
    The rest of this comment is u2time's:
    u2time driver = lane/loopmend's docs/dev/lanes/loopmend_evidence/bundle/drv.c byte for byte, but ONE change: the capture
    array is c[4096][2], not c[64][2] (the corpus movers keep their groups; no pattern of the population has more than 4095).
@@ -56,7 +58,9 @@ for(int i=4;i<ac;i++){FILE*q=fopen(av[i],"rb");if(!q){perror(av[i]);return 2;}fs
  if(strstr(bn,".set")){size_t a=s[0],m=n-1-a;unsigned char*t=malloc(65536);uint64_t x=88172645463325252ull;for(size_t j=0;j<65536;j++){x^=x<<13;x^=x>>7;x^=x<<17;uint64_t u=x>>20;t[j]=u&1?s[1+(u>>1)%a]:s[1+a+(u>>1)%m];}free(s);s=t;n=65536;}
 if(mode==1){NP=npieces(s,n);if(NP<1){fprintf(stderr,"%s: not a length-prefixed piece file\n",av[i]);return 2;}}
 #define GO() (mode==1?pieces(f,s,n):mode?calls(f,s,n,tab):pass(f,s,n))
- GO();long m0=M;uint64_t h0=H;long k=1;for(;;){double t=now();for(long j=0;j<k;j++)GO();if(now()-t>=mn)break;k*=2;}
+ long k=1;long m0;uint64_t h0;
+ if(mode==1){double t=now();GO();double w=now()-t;m0=M;h0=H;if(w<mn)k=(long)(mn/(w>1?w:1))+1;}   /* R-14: short's warm-up is ONE pass; a counted repetition is k>=1 WHOLE passes, k from that pass's time */
+ else{GO();m0=M;h0=H;for(;;){double t=now();for(long j=0;j<k;j++)GO();if(now()-t>=mn)break;k*=2;}}
  double v[5][64],unit=mode==1?(double)NP:mode?256:(double)n;int fl=0;for(int r=0;r<R;r++){double b[4];double t=now();pon();for(long j=0;j<k;j++)GO();fl|=poff(b);double e=now()-t;if(M!=m0||H!=h0)fl|=2;for(int z=0;z<4;z++)v[z][r]=b[z]/(double)k/unit;v[4][r]=e/(double)k/unit;}
  for(int z=0;z<5;z++)qsort(v[z],(size_t)R,sizeof(double),cmp);
  printf("%s\t%.0f\t%ld\t%016llx\t%ld\t%d\t%.4f\t%.4f\t%.4f\t%.5f\t%.4f\n",bn,unit,m0,(unsigned long long)h0,k,fl,v[0][R/2],v[1][R/2],v[2][R/2],v[3][R/2],v[4][R/2]);fflush(stdout);free(s);}

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # r69zrun.sh STEP M OUT N_SHA O_SHA CC J CPU [RUN]: the steps of R-69's SECOND population's two jobs (106 build, 113 timing; lane r69zero),
 # one per call. It is r69job's r69run.sh (TOOLS_SHA 0571e192b) with ONLY these changes (`diff r69run.sh r69zrun.sh`): the list is
-# fresh69z.tsv, the prep is r69ztime_prep.py (texts69z), the driver is r69z_drv.c (short = 4,096 pieces), the reader is verdict69z.py,
-# and the `pre` step (unit P) is gone (the rule, Z4). The rest of this header is r69run.sh's:
+# fresh69z.tsv, the prep is r69ztime_prep.py (texts69z), the driver is r69z_drv.c (short = 65,536 pieces, R-14), the reader is verdict69z.py,
+# and the `pre` step (unit P) is gone (the rule, Z4); main's R-14 adds the step `pieces` (below) and its two files to the
+# manifest, and the verdict prints its named rows. The rest of this header is r69run.sh's:
 # r69run.sh STEP M OUT N_SHA O_SHA CC J CPU [RUN]: the steps of R-69's three jobs (lane r69job), one per call. Everything is an argument:
 # the jobs hold every pin as a literal and pass it here (r444 TIMING-3: nothing from $0's place or the environment decides).
 # The job has already written OUT/in (the frozen rule, list, reader, texts script, R-67's census list, the C67 list) and
@@ -74,12 +75,34 @@ so)
   echo "R69TIME TIMES N=$N_SHA O=$O_SHA texts=$(($(wc -l < "$OUT/manifest.txt") - 6)) manifest-sha256=$(s256f < "$OUT/manifest.txt" | cut -d' ' -f1)" > "$OUT/manifest.line"
   cat "$OUT/manifest.line"
   echo "r69 so COMPLETE objects $(find "$OUT/so" -name '*.so' | wc -l | tr -d ' ')" ;;
+pieces)
+  # main's R-14: a LISTING, no cycles. Per row and arm (placement 0), misses a call on short at 32,768 pieces (texts69z.py --pieces
+  # 32768, built here) and at 65,536 (the timed short, bundle/t/short); a row whose two figures are more than 5 % apart in any arm
+  # is NAMED "may be partly learnt" beside the verdict. No row is dropped, no mark changes. Only the driver's units, matches, hash,
+  # flags and misses fields are kept (cycles, instructions, taken branches and ns are dropped before anything is written).
+  mkdir -p "$OUT/pieces" || exit 1
+  python3 -I -B "$IN/texts69z.py" --pieces 32768 "$M" "$OUT/pieces/t32768" > "$OUT/pieces/t32768.sha256" || exit 1
+  TS=; command -v taskset >/dev/null 2>&1 && TS="taskset -c $CPU"
+  printf 'id\tarm\tK\tcalls\tmatches\thash\tflags\tmisses_a_call\n' > "$OUT/pieces.tsv"
+  cut -f1 "$OUT/texts.tsv" | while read -r i; do for a in O O2 N; do
+    for K in 32768 65536; do
+      f="$OUT/pieces/t32768/short"; [ $K = 65536 ] && f="$OUT/bundle/t/short"
+      $TS "$OUT/drv" "$OUT/so/$i.$a.0.so" 3 300000 "$f" | awk -F'\t' -v i="$i" -v a="$a" -v K="$K" 'BEGIN { OFS = "\t" } { print i, a, K, $2, $3, $4, $6, $10 }'
+    done; done; done >> "$OUT/pieces.tsv" || exit 1
+  awk -F'\t' 'NR > 1 { m[$1 FS $2 FS $3] = $8 + 0; r[$1]; a[$2] } END {
+      for (i in r) { why = ""
+        for (x in a) { u = m[i FS x FS 32768]; v = m[i FS x FS 65536]
+          if (v <= 0) why = why " " x ":no-figure"; else if (u / v < 0.95 || u / v > 1.05) why = why sprintf(" %s:%.3f", x, u / v) }
+        if (why != "") print "may be partly learnt: " i " (misses a call at 32768 / 65536:" why ")" } }' "$OUT/pieces.tsv" | LC_ALL=C sort > "$OUT/pieces_learnt.txt"
+  n=$(($(wc -l < "$OUT/pieces.tsv") - 1))
+  echo "r69 pieces COMPLETE lines $n named $(wc -l < "$OUT/pieces_learnt.txt" | tr -d ' ') (a listing; $OUT/pieces_learnt.txt)"
+  [ "$n" = $(($(wc -l < "$OUT/texts.tsv") * 6)) ] ;;
 manifest)
   [ -e "$OUT/build.done" ] && { echo "r69run: $OUT/build.done is there already: a new build takes a new OUT"; exit 1; }
   nso=$(find "$OUT/so" -name '*.so' | wc -l | tr -d ' '); nrow=$(wc -l < "$OUT/texts.tsv" | tr -d ' ')
   [ "$nso" = $((nrow * 12)) ] || { echo "r69run: $nso objects, not 12 x $nrow"; exit 1; }
   (cd "$OUT" && { find in bundle/t bundle/b c -type f; find so -type f -name '*.so'
-                  printf '%s\n' tools/r67time_ptime.py tools/r69zrun.sh drv texts.tsv findings.txt manifest.txt manifest.line; } |
+                  printf '%s\n' tools/r67time_ptime.py tools/r69zrun.sh drv texts.tsv findings.txt manifest.txt manifest.line pieces.tsv pieces_learnt.txt; } |
    LC_ALL=C sort -u | xargs "${S256[@]}") > "$OUT/artifacts.sha256" || exit 1
   n=$(wc -l < "$OUT/artifacts.sha256" | tr -d ' '); h=$(s256f < "$OUT/artifacts.sha256" | cut -d' ' -f1)
   echo "artifacts $n sha256 $h objects $nso rows $nrow N=$N_SHA O=$O_SHA" > "$OUT/build.done"
@@ -93,6 +116,7 @@ time)
 verdict)
   python3 -I -B "$IN/verdict69z.py" --selftest > "$RUN/selftest.txt" || { cat "$RUN/selftest.txt"; exit 1; }
   { cat "$OUT/manifest.line"; echo "census findings (to main; none changes the list): $(wc -l < "$OUT/findings.txt" | tr -d ' ')"; cat "$OUT/findings.txt"
+    echo "rows named by the pieces listing (main's R-14; no row dropped, no mark changed): $(wc -l < "$OUT/pieces_learnt.txt" | tr -d ' ')"; cat "$OUT/pieces_learnt.txt"
     python3 -I -B "$IN/verdict69z.py" "$RUN/times.out" "$IN/fresh69z.tsv"; } > "$RUN/verdict.txt" || exit 1
   tail -n 1 "$RUN/verdict.txt" ;;   # the outcome, the job's last line: VERDICT c=HOLDS|FAILS|VOID (or FAILS both / VOID ..)
 *) echo "r69run: no step $STEP" >&2; exit 2 ;;

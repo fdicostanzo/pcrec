@@ -110,3 +110,16 @@ RULED:
 - Keep the file under the 1 MB L2 cache if K allows; if not, say so in the rule (it is the same for all arms).
 - Send main the one command again; main runs it.
 DISCLOSURE (main): the driver's line also printed cycles, and main saw them for two rows at 16,384. The marks were ruled before that and none changes; the figures are in no file of the lane's. The proof must DROP the cycle fields.
+
+R-14 (main, 2027-01-01, on the R-13 pieces proof at 3eefd4617): the proof ended rc 1, "R69Z PIECES NONE (no K up to 32768 is within 5 % of 2K on every row and arm ...)".
+- Only z0000 kept it from passing. z0031 and z0090 pass from 16,384 on (ratios 0.966 to 1.009).
+- z0000 is `(?s)[\x00-`]|\n`, a stop almost at once. Its misses a call, arm O, at 4096 / 8192 / 16384 / 32768 / 65536: 0.0001 / 0.0001 / 0.0002 / 0.607 / 0.829. Arm N is alike (0.602, 0.833).
+- So the text with the fewest branches a call is learnt the longest. The 0.01 floor would have hidden it: at 16,384 it reads near 0 BECAUSE it is learnt.
+RULED:
+- K = 65,536 for every row and arm, with no further search.
+- The file is 1.65 MB, over the L2 cache, read in order and the same for all arms. The rule says so.
+- The 0.01 floor GOES.
+- Instead, 106 PRINTS, for every row and arm, the misses a call at 32,768 and at 65,536 (a listing, no cycles). A row where the two are more than 5 % apart is NAMED "may be partly learnt" beside the verdict. No row is dropped, and no mark changes.
+- One counted repetition is at least ONE WHOLE PASS over the file, and the warm-up is ONE pass, not many.
+ITEM 6 LISTING (main ran the mended reader on 105's draw listing): KEPT 93, UNREAD 27 (was 65 / 55), MERGED 0.
+Main commits nothing for this proof; proof.txt's content is the text above.

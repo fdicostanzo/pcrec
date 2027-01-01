@@ -95,7 +95,10 @@ BUILD = r'''#!/usr/bin/env bash
 #   build (the made texts' COVERSET) and N, each `make all` in a BORROWED copy (D230, scripts/borrowtree) into B/b*, plus the driver
 #   r69z_drv.c (short = 4,096 pieces); bundle (the C of O, O2, N for every row, texts69z's texts checked against texts69z.sha256, the
 #   made texts); census (the rule's "Before the timing": FINDING lines to main, the list never changes); so (each arm x 4 placements,
-#   gcc -O2 -shared); manifest: B/artifacts.sha256 over every file the timing reads, and B/build.done (the LAST step).
+#   gcc -O2 -shared); pieces (main's R-14, a LISTING with no cycles: misses a call on short at 32,768 and 65,536 pieces per row and
+#   arm, B/pieces.tsv; rows more than 5 % apart are named "may be partly learnt" in B/pieces_learnt.txt, printed beside the
+#   verdict; no row is dropped, no mark changes); manifest: B/artifacts.sha256 over every file the timing reads, and B/build.done
+#   (the LAST step).
 #   --dry-run  the queue's declarations, after every check   --ready  0 (no load check: compile work only, main's brief)
 # At most 12 cores (J). est 600 s, cap 3600 s. A second build takes a new B (the manifest step refuses).
 '''
@@ -137,9 +140,9 @@ case "${1:-}" in
     d=$(mktemp -d "${TMPDIR:-/var/tmp/pcrec-$(id -un)}/r69zbuild-dry.XXXXXX") || exit 1
     gs $ZSHA $Z/r69zrun.sh > "$d/r69zrun.sh"; bash -n "$d/r69zrun.sh" || exit 1
     echo "would borrow and build O ($O_SHA; twice, and its trace build) and N ($N_SHA) into $B, then bundle $NROW rows, census,"
-    echo "  3 arms x 4 placements of every row with $CC -O2, and the manifest $B/artifacts.sha256 + $B/build.done; no time is read"
+    echo "  3 arms x 4 placements of every row with $CC -O2, the pieces listing (misses only), and the manifest $B/artifacts.sha256 + $B/build.done; no time is read"
     echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est 600"
-    echo "boxqueue: expect parts=6 lines=^r69 (inputs|build|bundle|census|so|manifest) COMPLETE "
+    echo "boxqueue: expect parts=7 lines=^r69 (inputs|build|bundle|census|so|pieces|manifest) COMPLETE "
     exit 0 ;;
   --ready) exit 0 ;;
   '') ;;
@@ -148,7 +151,7 @@ esac
 checks || exit 1
 mkdir -p "$B" || exit 1
 inputs || exit 1
-for s in build bundle census so manifest; do bash "$B/tools/r69zrun.sh" $s "$M" "$B" $N_SHA $O_SHA $CC $J $CPU || exit 1; done
+for s in build bundle census so pieces manifest; do bash "$B/tools/r69zrun.sh" $s "$M" "$B" $N_SHA $O_SHA $CC $J $CPU || exit 1; done
 '''
 
 TIME_TAIL = r'''case "${1:-}" in

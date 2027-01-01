@@ -1,8 +1,8 @@
-short: 102690 bytes, 4096 pieces read back, framing exact
-pieces unique: 4096 of 4096 (want 4096)
-lengths 8..40, sum 98594; total = pieces + sum of lengths: True
-order file: 4096 lines, re-derives the file from the source files: True; places 0..4095 in order: True
-pieces a source: prose 1024 source 1024 log 1024 records 1024
-neighbours in the file that are neighbours in their source: 2 (shuffled order)
+short: 1652830 bytes, 65536 pieces read back, framing exact
+pieces unique: 65536 of 65536 (want 65536)
+lengths 8..40, sum 1587294; total = pieces + sum of lengths: True
+order file: 65536 lines, re-derives the file from the source files: True; places 0..65535 in order: True
+pieces a source: prose 16384 source 16384 log 16384 records 16384
+neighbours in the file that are neighbours in their source: 0 (shuffled order)
 natural texts equal texts69.sha256: True (4 of 4)
 TEXTS69Z CHECK PASS
