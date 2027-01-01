@@ -16,7 +16,6 @@
 SAB_ID="S194-rxt-gspec-dropped"
 SAB_FILE="tests/harness/run.sh"
 SAB_SUITES="rxtsource harness"
-SAB_HARNESS_TARGET="tests/captures/basic.rxt"
 SAB_DESC="run.sh's g/gp arm parses the line and then discards it, so every per-group capture expectation in the corpus is silently never checked"
 SAB_REACH_POP="tests/captures/basic.rxt|^gp? |10"
 SAB_COUNT=1
