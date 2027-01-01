@@ -1,0 +1,75 @@
+=== default start 09:04:44
+=== default rc=0 09:20:20
+  population=541 both_ok(reach)=40 both_refuse=501 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9009 both_refuse=740 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9081 both_refuse=668 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=541 both_ok(reach)=40 both_refuse=501 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+emit_sweep: DONE rc=0
+=== deny start 09:20:20
+=== deny rc=0 09:40:56
+  population=541 both_ok(reach)=40 both_refuse=501 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9009 both_refuse=740 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9081 both_refuse=668 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=541 both_ok(reach)=40 both_refuse=501 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+emit_sweep: DONE rc=0
+=== von_x86-64 start 09:40:56
+=== von_x86-64 rc=0 09:47:42
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+emit_sweep: DONE rc=0
+=== deny_x86-64 start 09:47:43
+=== deny_x86-64 rc=1 09:54:22
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+emit_sweep: DONE rc=1
+=== von_x86-64-v3 start 09:54:22
+=== von_x86-64-v3 rc=1 10:01:03
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+emit_sweep: DONE rc=1
+=== deny_x86-64-v3 start 10:01:03
+=== deny_x86-64-v3 rc=1 10:07:45
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+emit_sweep: DONE rc=1
+=== von_armv8-a start 10:07:45
+=== von_armv8-a rc=1 10:14:20
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+emit_sweep: DONE rc=1
+=== deny_armv8-a start 10:14:20
+=== deny_armv8-a rc=1 10:20:52
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+emit_sweep: DONE rc=1
+ALL SWEEPS END 10:20:52

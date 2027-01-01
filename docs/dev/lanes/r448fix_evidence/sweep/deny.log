@@ -1,0 +1,110 @@
+[emit_sweep] tree=/Users/claude/pcrec/worktrees/r69d out=/var/tmp/pcrec-claude/scratch/r448fix/sweep/out_deny cc=gcc-16 jobs=4 comp_timeout=90 comp_jobs=4 streams=c-default,c-vm,emit-ir,composition,dumps,facts,emit-ir-auto,stderr extra=['--memfn=no-walk-loop'] arms=None trace=False
+[emit_sweep] archiving 2e68a0b40 (ref) into /var/tmp/pcrec-claude/scratch/r448fix/sweep/out_deny/src_ref ...
+[emit_sweep] building ref (CC=gcc-16 CFLAGS=<default>) ...
+[emit_sweep] reference=ref:2e68a0b40 working=bin:/var/tmp/pcrec-claude/scratch/r448fix/pcrec.new corpus_dir=/Users/claude/pcrec/worktrees/r69d
+[emit_sweep] rows compiled with their own features: 85
+[emit_sweep] corpus: 9749 pattern rows (+0 from patterns files), 541 composition files
+[emit_sweep] === SELF-CHECK: building a second independent copy of ref:2e68a0b40 ===
+[emit_sweep] archiving 2e68a0b40 (ref2) into /var/tmp/pcrec-claude/scratch/r448fix/sweep/out_deny/src_ref2 ...
+[emit_sweep] building ref2 (CC=gcc-16 CFLAGS=<default>) ...
+[emit_sweep] === selfcheck: stream 4 (composition) ===
+[emit_sweep] === selfcheck: stream 1 (.c default engine) ===
+[emit_sweep] === selfcheck: stream 2 (.c --engine=vm) ===
+[emit_sweep] === selfcheck: stream 3 (--emit-ir --engine=vm) ===
+[emit_sweep] === selfcheck: stream 6 (--emit-facts=byte,utf8) ===
+[emit_sweep] === selfcheck: stream emit-ir-auto (--emit-ir, default engine) <base> ===
+[emit_sweep] === selfcheck: stream emit-ir-auto (--emit-ir, default engine) -fno-prefilter ===
+[emit_sweep] === selfcheck: stream emit-ir-auto (--emit-ir, default engine) -fprefilter ===
+[emit_sweep] === selfcheck: stream emit-ir-auto (--emit-ir, default engine) -fno-prefilter-collapse ===
+[emit_sweep] === selfcheck: stream stderr (full stderr + rc of streams 1-2) ===
+[emit_sweep] === selfcheck: stream 5 (registry dumps) ===
+[emit_sweep] === REAL RUN: ref:2e68a0b40 vs bin:/var/tmp/pcrec-claude/scratch/r448fix/pcrec.new ===
+[emit_sweep] === real: stream 4 (composition) ===
+[emit_sweep] === real: stream 1 (.c default engine) ===
+[emit_sweep] === real: stream 2 (.c --engine=vm) ===
+[emit_sweep] === real: stream 3 (--emit-ir --engine=vm) ===
+[emit_sweep] === real: stream 6 (--emit-facts=byte,utf8) ===
+[emit_sweep] === real: stream emit-ir-auto (--emit-ir, default engine) <base> ===
+[emit_sweep] === real: stream emit-ir-auto (--emit-ir, default engine) -fno-prefilter ===
+[emit_sweep] === real: stream emit-ir-auto (--emit-ir, default engine) -fprefilter ===
+[emit_sweep] === real: stream emit-ir-auto (--emit-ir, default engine) -fno-prefilter-collapse ===
+[emit_sweep] === real: stream stderr (full stderr + rc of streams 1-2) ===
+[emit_sweep] === real: stream 5 (registry dumps) ===
+[emit_sweep] === arms: 1 arms x 2 streams over 7491 distinct patterns ===
+
+===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+-- stream: c-default --
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+-- stream: c-vm --
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+-- stream: emit-ir-vm --
+  population=9749 both_ok(reach)=9009 both_refuse=740 movers=0 asymmetric=0
+-- stream: facts --
+  population=9749 both_ok(reach)=9081 both_refuse=668 movers=0 asymmetric=0
+-- stream: emit-ir-auto --
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fno-prefilter] --
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fprefilter] --
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+-- stream: emit-ir-auto[-fno-prefilter-collapse] --
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+-- stream: stderr --
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+-- stream: composition --
+  population=541 both_ok(reach)=40 both_refuse=501 movers=0 asymmetric=0
+-- stream: dumps --
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+self-check reach: c-default=9066 c-vm=8985 emit-ir-vm=9009 facts=9081 emit-ir-auto=9749 emit-ir-auto[-fno-prefilter]=9749 emit-ir-auto[-fprefilter]=9749 emit-ir-auto[-fno-prefilter-collapse]=9749 stderr=9749 composition=40 dumps=7 composition producing=40 artifacts=94
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+
+===== REAL RUN: ref:2e68a0b40  vs  bin:/var/tmp/pcrec-claude/scratch/r448fix/pcrec.new =====
+(streams 1-4 at --extra '--memfn=no-walk-loop' on BOTH sides)
+REACH FLOOR: NONE DECLARED for stream c-default at '--memfn=no-walk-loop' (REACH_FLOORS); held to half the corpus, 4030. Measured here: 9066
+-- stream: c-default --
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+REACH FLOOR: NONE DECLARED for stream c-vm at '--memfn=no-walk-loop' (REACH_FLOORS); held to half the corpus, 4030. Measured here: 8985
+-- stream: c-vm --
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+REACH FLOOR: NONE DECLARED for stream emit-ir-vm at '--memfn=no-walk-loop' (REACH_FLOORS); held to half the corpus, 4030. Measured here: 9009
+-- stream: emit-ir-vm --
+  population=9749 both_ok(reach)=9009 both_refuse=740 movers=0 asymmetric=0
+-- stream: facts --
+  population=9749 both_ok(reach)=9081 both_refuse=668 movers=0 asymmetric=0
+-- stream: emit-ir-auto --
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  tags (side a / side b): no-backreference=986/986 no-callout=59/59 no-dfa-overflow=9/9 no-linked-call=148/148 no-nullable-collapsed=1/1 no-nullable-exact=184/184 no-variable=45/45 refused=6303/6303 yes=1996/1996 yes-collapsed=18/18
+  tag floors: NOT APPLIED (no VARIANT_PINS cell for this run)
+-- stream: emit-ir-auto[-fno-prefilter] --
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  tags (side a / side b): no-backreference=986/986 no-callout=59/59 no-dfa-overflow=20/20 no-fno-prefilter=2035/2035 no-linked-call=148/148 no-nullable-collapsed=1/1 no-nullable-exact=184/184 no-variable=45/45 refused=6271/6271
+  tag floors: NOT APPLIED (no VARIANT_PINS cell for this run)
+-- stream: emit-ir-auto[-fprefilter] --
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  tags (side a / side b): refused=6531/6531 yes=3216/3216 yes-collapsed=2/2
+  tag floors: NOT APPLIED (no VARIANT_PINS cell for this run)
+-- stream: emit-ir-auto[-fno-prefilter-collapse] --
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  tags (side a / side b): no-backreference=986/986 no-callout=59/59 no-dfa-overflow=26/26 no-linked-call=148/148 no-nullable-exact=184/184 no-size-cap=2/2 no-variable=45/45 refused=6303/6303 yes=1996/1996
+  tag floors: NOT APPLIED (no VARIANT_PINS cell for this run)
+-- stream: stderr --
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  tags (side a / side b): refused-default=683/683 refused-vm=764/764 stderr-default=17/17 stderr-vm=2/2
+  tag floors: NOT APPLIED (no VARIANT_PINS cell for this run)
+-- stream: composition --
+  population=541 both_ok(reach)=40 both_refuse=501 movers=0 asymmetric=0
+-- stream: dumps --
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+COMPOSITION FLOORS: NOT APPLIED (no COMPOSITION_EXTRA_PINS entry for --extra '--memfn=no-walk-loop'; the plain floors were measured on the plain arm). Measured here: producing=40 artifacts=94
+DELIVER witness: OK (at least one composition artifact carries the cross-group SET-pair shape; both named fixtures produced).
+-- family: arms (streams 1-2, distinct patterns) --
+  population=7491 full_corpus=yes sides=two
+  byte <base>                 c-default differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte --memfn=no-walk-loop   c-default differ=222/222 stamp=0/0 refusal=0/0 floor=214/0
+  byte <base>                 c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte --memfn=no-walk-loop   c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=0/0
+  per-arm table: /var/tmp/pcrec-claude/scratch/r448fix/sweep/out_deny/arms.tsv
+
+population: argv=9749 composition_files=541 composition_producing=40 composition_artifacts=94
+elapsed: 1235.7s
+emit_sweep: DONE rc=0

@@ -1,0 +1,43 @@
+[emit_sweep] tree=/Users/claude/pcrec/worktrees/r69d out=/var/tmp/pcrec-claude/scratch/r448fix/sweep/out_von_x86-64 cc=gcc-16 jobs=4 comp_timeout=90 comp_jobs=4 streams=c-default,c-vm extra=['-fmemfn-simd=x86-64'] arms=None trace=False
+[emit_sweep] archiving 2e68a0b40 (ref) into /var/tmp/pcrec-claude/scratch/r448fix/sweep/out_von_x86-64/src_ref ...
+[emit_sweep] building ref (CC=gcc-16 CFLAGS=<default>) ...
+[emit_sweep] reference=ref:2e68a0b40 working=bin:/var/tmp/pcrec-claude/scratch/r448fix/pcrec.new corpus_dir=/Users/claude/pcrec/worktrees/r69d
+[emit_sweep] rows compiled with their own features: 85
+[emit_sweep] corpus: 9749 pattern rows (+0 from patterns files), 541 composition files
+[emit_sweep] === SELF-CHECK: building a second independent copy of ref:2e68a0b40 ===
+[emit_sweep] archiving 2e68a0b40 (ref2) into /var/tmp/pcrec-claude/scratch/r448fix/sweep/out_von_x86-64/src_ref2 ...
+[emit_sweep] building ref2 (CC=gcc-16 CFLAGS=<default>) ...
+[emit_sweep] === selfcheck: stream 1 (.c default engine) ===
+[emit_sweep] === selfcheck: stream 2 (.c --engine=vm) ===
+[emit_sweep] === REAL RUN: ref:2e68a0b40 vs bin:/var/tmp/pcrec-claude/scratch/r448fix/pcrec.new ===
+[emit_sweep] === real: stream 1 (.c default engine) ===
+[emit_sweep] === real: stream 2 (.c --engine=vm) ===
+[emit_sweep] === arms: 1 arms x 2 streams over 7491 distinct patterns ===
+
+===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+-- stream: c-default --
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+-- stream: c-vm --
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+self-check reach: c-default=9066 c-vm=8985 composition producing=0 artifacts=0
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+
+===== REAL RUN: ref:2e68a0b40  vs  bin:/var/tmp/pcrec-claude/scratch/r448fix/pcrec.new =====
+(streams 1-4 at --extra '-fmemfn-simd=x86-64' on BOTH sides)
+REACH FLOOR: NONE DECLARED for stream c-default at '-fmemfn-simd=x86-64' (REACH_FLOORS); held to half the corpus, 4030. Measured here: 9066
+-- stream: c-default --
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+REACH FLOOR: NONE DECLARED for stream c-vm at '-fmemfn-simd=x86-64' (REACH_FLOORS); held to half the corpus, 4030. Measured here: 8985
+-- stream: c-vm --
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+-- family: arms (streams 1-2, distinct patterns) --
+  population=7491 full_corpus=yes sides=two
+  byte <base>                 c-default differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fmemfn-simd=x86-64    c-default differ=396/396 stamp=0/0 refusal=0/0 floor=22/0
+  byte <base>                 c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fmemfn-simd=x86-64    c-vm      differ=35/35 stamp=0/0 refusal=0/0 floor=19/0
+  per-arm table: /var/tmp/pcrec-claude/scratch/r448fix/sweep/out_von_x86-64/arms.tsv
+
+population: argv=9749 composition_files=541 composition_producing=0 composition_artifacts=0
+elapsed: 405.9s
+emit_sweep: DONE rc=0
