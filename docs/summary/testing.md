@@ -1,5 +1,5 @@
 # Testing: what runs where
-verified: 8687136e58526700910bbe0bb4676b2be14a9727 2026-12-31
+verified: 437bd883ac2b4b1e4db0552f39b8131c62288f07 2026-12-31
 
 **The full suite runs in the CLOUD. Never ask the owner for a box window for it** (his reminders: 2026-12-14 "Why not
 run in cloud?", 2026-12-25). One command: `scripts/cloudrun --suite --owner main --ref main`. When D177's triggers fire
@@ -28,7 +28,10 @@ progress, so read CI first, push second.
 
 **Fallback only**: the whole battery on the box, `scripts/fullsuite_job.sh`, 12 to 13 hours.
 
-**Due**: fixed-place groups are on by default since a338a8632 (major). The suite at 1438b4f50 stopped on planted bugs that had lost their catch (K289); it goes out again once K289's fix is on main.
+**Due**: fixed-place groups are on by default since a338a8632 (major); the whole suite goes out at tonight's tip (2027-01-01).
+
+**The VM stays tested** (K289): `make test-corpus` answers each pattern with groups whose search the DFA runs again under `--engine=vm`
+(`RXTVM=1`). 116 slow planted-bug rows run only the part of their suite that catches them, listed in the row.
 
 **Known now (2026-12-25)**: tests/codegen/run_landmark_walk.sh section 3 counts the blocks a search enters, not
 time, so a busy machine cannot turn it red.
