@@ -1516,3 +1516,22 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - FACT: the hop with its usual skip as a constant is slower than today's on 0 of 28. A fact for later, NOT a request: R-68 (a)'s verdict stands.
 - WHY IT MATTERS: 17 patterns with groups keep the old scan by a temporary row until these loops are mended (D257).
 - Evidence: docs/dev/lanes/covchoice_report.md, grouprest_report.md. R-69's NEED and DONE WHEN are unchanged. After R-70.
+
+## R-69 and R-70: the loop's shape is protected once it passes (main, 2026-12-31)
+
+- OWNER, 2026-12-31, on R-69's bound branch: "Add notes around that loop code if it passes so it doesn't get edited away in the future".
+- NEED, landing with the loop and only if its timing passes: a comment at the loop in the kit's source that says the branch looks redundant and is NOT; what goes wrong without it (0.15 to 1.84 more wrong guesses a stop on Zen 4, at equal instructions a byte); that a new timing is owed before anyone changes it; and where the evidence is (lane r69why's report).
+- NEED (main's addition): a check that is red when the branch leaves the emitted text, and one planted bug that removes it, DETECTED by that check. An answer test cannot see it: the answers are the same without the branch.
+- LIMIT, to be said in the comment: the check reads our text, not what a later compiler does with it.
+- The same two for R-70's loop (main's reading of the owner's reason: its shape too is there for the compiler and looks like something to tidy).
+- DONE WHEN: both are in the landing commit of each loop, and the code critic is asked for them.
+
+## R-71 (main, 2026-12-31): the landmark site's byte loop, second round (under D257's go)
+
+- FACT: R-70's form failed its rule: 32 of 4,752 gcc cells lose, on 21 rows; 3,650 gain, natural texts at 0.51 to 0.58 of the time. Its text stays off by default (lane/r70time-linux).
+- FACT (lane r70why, 22ad231cc): gcc 15.2 puts that loop behind the function's `ret`; a walk of k bytes costs k + 3 taken jumps against 2k, so it loses on walks of 1 or 2 bytes. No pattern fact separates the losers.
+- FACT: with the guard hinted taken (`exp1`) the loop is inline on 4 of 5 rows timed and every loss there is gone, the gains kept. On M131b132db4 a taken jump stays at the stop and 3 % with it. Five rows, chosen after the times were seen: a lead, no result. clang's code of that form: lane/r70why-linux cf7d7722f.
+- NEED: as R-70: one taken jump a byte on gcc, one text for every compiler, answers unchanged.
+- FIRST, before any build, compile only and no clock: over all 556 rows, how many still stop by a taken jump on gcc with the form you choose, and what it does to clang's calls on short subjects. Main reads those two numbers and says go or stop.
+- DONE WHEN: R-70's loss bars, in a rule frozen before any time is read; all 556 rows PLUS a fresh draw as large as R-70's two fresh sets together (128), never timed before; the clang losses listed; then the shape's comment, check and planted bug (the section above).
+- PRIORITY: after U3, ahead of R-69's mend. SIZE: S.
