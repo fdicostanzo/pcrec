@@ -39,7 +39,7 @@
 <   `texts3.sha256`. New stretches, neither u2time's nor loopwhy's.
 ---
 > - **Natural** (`prose log source records`, plus `short`): `r69list_evidence/texts69.py REPO DIR` at the pinned commit; its hashes are
->   `texts69.sha256`. New stretches, neither u2time's nor loopwhy's nor R-67's.
+>   `texts69.sha256`. New stretches, neither u2time's nor loopwhy's nor R-67's. The `log` text is bytes 862144 to 1000000 of `apache_logs.txt`, 137,856 bytes, not 262,144 (main's ruling R-4 (a)): the one part of that 1 MB file that neither R-67's, u2time's nor loopwhy's log uses, and every longer stretch shares 4 KB blocks with one of them. It stays natural text, its patterns are fresh in any case, and every mark is a ratio of two programs on the same text. Every figure is cycles a BYTE (a 4 KB figure is 4096 times that); no figure compares cycles a call across texts of different length (`short` alone is a call figure, is never compared across texts, and holds 7,680 bytes because the log is shorter). The program repeats a text until MIN_NS of counted time, so the log takes about 1.9 times (262144/137856) the passes of the others for the same time; rounds, placements and MIN_NS are R-67's and do not change.
 70,71c70,71
 < **Main ruled (2026-12-30, before any time was read): every loopwhy text stays judged, `dense` and `late` included; none is report-only.**
 < Reported beside the verdict: the `five` stratum, short calls, undecided cells.

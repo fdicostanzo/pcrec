@@ -25,8 +25,9 @@ rep("The default text of the kit's R-67 branch, compiled by gcc: the window sear
 # D4
 rep("`r67list_evidence/fresh3.tsv`, 190 patterns, columns `id src cmps pattern_esc args stratum freq share`.",
     "`r69list_evidence/fresh69.tsv` (walk_bound.md rev 3 §3.2), N patterns (N = the row count of `fresh69.tsv`, printed by its draw; the table's counts below are the QUOTAS, and a stratum with fewer rows in `fresh69.tsv` is short: it is judged with the rows it has, `c` together), columns `id src cmps pattern_esc args stratum freq share d w bits`.")
+EXTRA = open(sys.argv[4], encoding='utf-8').read().strip() + ' ' if len(sys.argv) > 4 else ''   # the draw's counts, written by the commit that adds the rule (R-4)
 rep("Classes were read from the emitted text of the pcrec of commit `dec1063a3`.",
-    "Classes were read from the emitted text of the pcrec of commit `%s`." % mainsha)
+    EXTRA + "Classes were read from the emitted text of the pcrec of commit `%s`." % mainsha)
 # D5
 rep("O and N differ only by R-67's commits (R-68's limits are not in N).",
     "O and N differ only by the lane's commits: R-67's re-based, `kit_compiler_block` and R-69's.")
@@ -37,7 +38,7 @@ rep("clang -O2 and -O3 give equal object code for O and N. A row that fails is a
     "clang -O2 and -O3 give equal object code for O and N. Compile only, also: the object check (walk_bound.md rev 3 §4.2) runs; the stop-path bound listing (§4.3) and the x86 jump listing (§4.4) are printed and committed. A row the object check fails is a finding to main before the run. Neither listing blocks the run: a row the stop-path listing reads MERGED or UNREAD is counted and named, and the run goes ahead. A row that fails is a finding to main before the run; the list does not change.")
 # D7
 rep("`r67list_evidence/texts3.py REPO DIR` at the pinned commit; its hashes are\n  `texts3.sha256`. New stretches, neither u2time's nor loopwhy's.",
-    "`r69list_evidence/texts69.py REPO DIR` at the pinned commit; its hashes are\n  `texts69.sha256`. New stretches, neither u2time's nor loopwhy's nor R-67's.")
+    "`r69list_evidence/texts69.py REPO DIR` at the pinned commit; its hashes are\n  `texts69.sha256`. New stretches, neither u2time's nor loopwhy's nor R-67's. The `log` text is bytes 862144 to 1000000 of `apache_logs.txt`, 137,856 bytes, not 262,144 (main's ruling R-4 (a)): the one part of that 1 MB file that neither R-67's, u2time's nor loopwhy's log uses, and every longer stretch shares 4 KB blocks with one of them. It stays natural text, its patterns are fresh in any case, and every mark is a ratio of two programs on the same text. Every figure is cycles a BYTE (a 4 KB figure is 4096 times that); no figure compares cycles a call across texts of different length (`short` alone is a call figure, is never compared across texts, and holds 7,680 bytes because the log is shorter). The program repeats a text until MIN_NS of counted time, so the log takes about 1.9 times (262144/137856) the passes of the others for the same time; rounds, placements and MIN_NS are R-67's and do not change.")
 # D8
 rep("Reported beside the verdict: the `five` stratum, short calls, undecided cells.",
     "Reported beside the verdict: the `five` stratum, short calls, undecided cells. The w = d > 0 rows, the w > d rows (d = 0 and d > 0 apart), and R-67's former bit-test class (three or four compares within one 64-value span, by walk_bound.md rev 3 §3.2's definition) are each reported apart with their counts, never judged apart.")

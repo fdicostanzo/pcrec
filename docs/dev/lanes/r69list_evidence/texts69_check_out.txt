@@ -5,7 +5,7 @@ R-67     their blocks   258 | ours records  0 windows of 4096 bytes equal one of
 R-67     their blocks   258 | ours short    0 windows of 4096 bytes equal one of theirs
 u2time   their blocks   257 | ours prose    0 windows of 4096 bytes equal one of theirs
 u2time   their blocks   257 | ours source   0 windows of 4096 bytes equal one of theirs
-u2time   their blocks   257 | ours log      51 windows of 4096 bytes equal one of theirs
+u2time   their blocks   257 | ours log      0 windows of 4096 bytes equal one of theirs
 u2time   their blocks   257 | ours records  0 windows of 4096 bytes equal one of theirs
 u2time   their blocks   257 | ours short    0 windows of 4096 bytes equal one of theirs
 loopwhy  their blocks   258 | ours prose    0 windows of 4096 bytes equal one of theirs
@@ -13,4 +13,4 @@ loopwhy  their blocks   258 | ours source   0 windows of 4096 bytes equal one of
 loopwhy  their blocks   258 | ours log      0 windows of 4096 bytes equal one of theirs
 loopwhy  their blocks   258 | ours records  0 windows of 4096 bytes equal one of theirs
 loopwhy  their blocks   258 | ours short    0 windows of 4096 bytes equal one of theirs
-BLOCKS FAIL 51
+BLOCKS PASS

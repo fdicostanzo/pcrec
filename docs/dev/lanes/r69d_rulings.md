@@ -40,3 +40,7 @@ R-3 (main, 2027-01-01: r447's rev-2 re-check RULED; review addendum 1, fixind_re
 4. FI-16 NOTED: the merge is gated, not step (1).
 5. ORDER: rev 3; then the list lane and the build side by side, with the kit_compiler_block commit first, carrying its byte identity; then code round r448 on the result. The builder does not see the draw before its text is frozen.
 6. r448 is asked for: the owner's comment; the check that reds on S6075 (that one, on OUR text, stays a hard gate); and the S-row anchors in pffind.c.
+
+R-4 (main via manager, 2027-01-01, to lane r69list; BINDING):
+1. Main runs `fresh69.py list` then `check` on its Linux box. The lane freezes fresh69.py, texts69, verdict69 and rule69_gen.py with their sha256, pushes, and sends the commit sha, the two exact commands (from a checkout at /home/pcrec/projects/pcrec, with the build of c51bc6c0a), the five scratch paths, every file written. Main reads the script first, commits its output to lane/memfn-r69list, sends back counts only.
+2. D7's log text: option (a), bytes 862144 to 1000000 of apache_logs.txt (137,856 bytes). Length and reason written into D7 before the freeze: natural text, fresh patterns, marks are ratios of two programs on the same text. No figure compares cycles a call across texts of different length (cycles a byte only); the repetitions change only as the rule requires; if the shorter text needs more calls for the same counted time, the rule says how many. texts69_check.py must then show 0 shared windows on all texts. The rule itself commits after main's draw (the D4 counts).

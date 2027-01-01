@@ -20,12 +20,12 @@ def under(d, suffix):
 
 src = dict(prose=(cat(*under('docs/guide', '.md'), *under('docs/design/memfn', '.md')), 262144),
            source=(cat(*under('src/gen', '.c')), 262144),
-           log=(cat('third_party/elastic-examples-apache-logs-bc53b584/apache_logs.txt'), 262144),
+           log=(cat('third_party/elastic-examples-apache-logs-bc53b584/apache_logs.txt'), 862144),   # R-4 (a): bytes 862144 to the end, 137856 bytes, the one stretch of the 1 MB file no other list used
            records=(cat('third_party/ucd-16.0.0/UnicodeData.txt'), 1862144))
 T = {}
 for name, (b, at) in src.items():
     T[name] = b[at:at + N]
-    assert len(T[name]) == N, (name, len(T[name]))
+    assert len(T[name]) == (137856 if name == 'log' else N), (name, len(T[name]))
 T['short'] = b''.join(T[n][k * 7000 + 300:k * 7000 + 360] for k in range(36) for n in ('prose', 'log', 'records', 'source'))[:8192]
 for name, b in T.items():
     open(out + '/' + name, 'wb').write(b)
