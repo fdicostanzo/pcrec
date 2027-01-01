@@ -52,8 +52,15 @@ gcc 15.2), and is scoped to the timed entry. (a) is ~10 changed lines of shell a
   RECONSTRUCTED by hand: a false probe then a `jne` before a test of it) jumps.py `?` (`branch jne before a test of the
   probed value`) walk 1.00 pass; `twojump` (MUTANT: an unconditional `jmp` on the probe's miss side, 2 taken jumps a
   byte) walk 2.00 **STOP**. `gate71 selftest: 3 of 3` (`r71gate_evidence/selftest.mac.txt`).
-- **Mac, pre71 over all 684 rows**, gcc-16 arm64 (gated) + clang x86-64 (recorded): PRE_LINE
-  (`r71gate_evidence/pre_all.mac.txt`). NATURAL MUTANT in the same run: the gate's reader on arm `base` (B): MUTANT_LINE.
+- **Mac, pre71 over all 684 rows**, gcc-16 arm64 (gated) + clang x86-64 (recorded), the mended scripts:
+  `pre gcc-16+clang -target x86_64-apple-macos COMPLETE rows 684 answers-fail 0 jumps-off 0 gated yes verdict ok`
+  (`r71gate_evidence/pre_all.mac.txt`, the whole `jumps.tsv` beside it). walk: gcc-16 E 1.00 on 684/684, clang x86 E
+  1.00 on 684/684. The readers differ ONLY on clang x86 E, 201 rows: jumps.py `?` (`branch je before a test of the
+  probed value`, the same class; it was recorded, never gated, the rule's "53 of 128") where walkstop.py reads 1.00.
+- **NATURAL MUTANT, same run**: arm `base` (B, the old text) on gcc-16 reads walk **2.00 on 651 of 684** (1.00 on 33);
+  pre71's gate expression (`$7 != "1.00"`) applied to those rows counts 651 off, i.e. a STOP. (Applied to B's rows
+  by hand; the job gates E only, as before.)
+- The reader's own self-test (`r71t_read.py --selftest`, which drives the real pre71.sh over 3 rows, gcc-16 and clang): `selftest: 35 of 35` (`r71gate_evidence/reader_selftest.mac.txt`).
 
 ## Files
 - `docs/dev/lanes/r71_evidence/time/jumps71.sh`, `pre71.sh` (the gated column), `gate71_selftest.sh` (new),
@@ -61,7 +68,8 @@ gcc 15.2), and is scoped to the timed entry. (a) is ~10 changed lines of shell a
 - `docs/dev/lanes/r71c_evidence/walkstop.py` (from lane/memfn-r71c).
 - `docs/dev/lanes/r71time_rule.md`: §Before the timing names the gated reader; "What differs" item 11. Line 1 unchanged:
   the rule's sha moved, the kit re-freezes and re-pins RULE_SHA (R-4).
-- `docs/dev/lanes/r71gate_evidence/`: the fixture (`F0184f57d49.exp1.{s,c}`), `selftest.mac.txt`, `pre_all.mac.txt`.
+- `docs/dev/lanes/r71gate_evidence/`: the fixture (`F0184f57d49.exp1.{s,c}`), `selftest.mac.txt`, `pre_all.mac.txt` +
+  `pre_all.jumps.mac.tsv`, `reader_selftest.mac.txt`, `census_exp1_walk.tsv` (347 rows), `census_all_jumpspy.tsv` (1300).
 
 ## STATE AT HANDOFF
 STATE: delivered. Last ruling applied: R-3. RULE_SHA in both jobs is now stale by design (the rule moved): the kit
