@@ -20,9 +20,9 @@ CC=$LEG
 H=$T/docs/dev/lanes/r71_evidence/time
 O=/var/tmp/pcrec-pcrec/scratch/r71time   # R-70's R-11: literal, the Linux dev box's temp root
 RULE=$T/docs/dev/lanes/r71time_rule.md
-RULE_SHA=f6cdd6fece8d1edcaf8a0a68df044c4d9666aa8b9d82e41bdbcdf1ad2a1dfe23        # the kit writes the frozen rule's sha256 here in the freeze commit
+RULE_SHA=598818ec3f0ee5824226e95d5986ed5e814f3f34fbb988b59c344d3cd3c7cd87        # the kit writes the frozen rule's sha256 here in the freeze commit
 POP_SHA=b981fead85c3b3a865ae2b06bffecc88251ea992e1ea3a1fad180fe34ffce1a9         # and pop.tsv's
-NOT_BEFORE=2026-12-31T22:17      # and the freeze time, YYYY-MM-DDTHH:MM (R-70's R-6: the queue's gate is the freeze, no window)
+NOT_BEFORE=2026-12-31T23:12      # and the freeze time, YYYY-MM-DDTHH:MM (R-70's R-6: the queue's gate is the freeze, no window)
 # r444 TIMING-10(b): choose the tool, never `a | cut || b` (a pipeline's status is its last command's)
 s256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 # r444 TIMING-10(a): the rule's FIRST line holds the whole token FROZEN and none of NOT, DRAFT, UNFROZEN as a token
@@ -30,7 +30,7 @@ frozen() { [ -f "$RULE" ] && head -1 "$RULE" | tr -s ' \t();,.:*' '\n' | awk '$0
 found() {   # every path and tool the leg reads; the same in --smoke and before the freeze checks
   local p bad=0
   for p in "$RULE" "$H/pop.tsv" "$H/r71t.py" "$H/r71t_read.py" "$H/pre71.sh" "$H/answers71.sh" "$H/jumps71.sh" \
-           "$T/docs/dev/lanes/r70_evidence/ans.c" "$T/docs/dev/lanes/r70_evidence/jumps.py" "$T/docs/dev/lanes/loopstep_evidence/run.py" \
+           "$T/docs/dev/lanes/r70_evidence/ans.c" "$T/docs/dev/lanes/r70_evidence/jumps.py" "$T/docs/dev/lanes/r71c_evidence/walkstop.py" "$T/docs/dev/lanes/loopstep_evidence/run.py" \
            "$T/docs/dev/lanes/r67list_evidence/texts3.py" "$T/docs/design/eng_brep_measurements/probes/pcre2_ctypes.py"; do
     [ -f "$p" ] || { echo "r71time: missing $p" >&2; bad=1; }
   done
