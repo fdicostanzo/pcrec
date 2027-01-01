@@ -752,7 +752,7 @@ lives (D58; `docs/dev/plan.md` `[DD-12]`).
   subject `<prefix>_search` accepts is legal here; under `byte` it does not
   read `s` at all.
 - <a id="s3-1-1-p4"></a>[3.1.1¶4] **`pos > n` is not an error**: the result is `pos + 1`.
-- <a id="s3-1-1-p5"></a>[3.1.1¶5] **The result is always strictly greater than `pos`.**
+- <a id="s3-1-1-p5"></a>[3.1.1¶5] **The result is always strictly greater than `pos`.** The one exception is `pos == SIZE_MAX`, which has no greater position: `pos + 1` wraps to 0.
 - <a id="s3-1-1-p6"></a>[3.1.1¶6] **It is never called from the artifact's own engine.** The hot path does
   not depend on the encoding (DD-12 (7)); `tests/codegen/
   run_codegen_tests.sh` checks every emitted engine body for a residual

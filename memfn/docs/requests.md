@@ -1535,3 +1535,12 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - FIRST, before any build, compile only and no clock: over all 556 rows, how many still stop by a taken jump on gcc with the form you choose, and what it does to clang's calls on short subjects. Main reads those two numbers and says go or stop.
 - DONE WHEN: R-70's loss bars, in a rule frozen before any time is read; all 556 rows PLUS a fresh draw as large as R-70's two fresh sets together (128), never timed before; the clang losses listed; then the shape's comment, check and planted bug (the section above).
 - PRIORITY: after U3, ahead of R-69's mend. SIZE: S.
+
+## R-72 (main, 2027-01-01): the rotated byte loop on by default (owner's go, D258)
+
+- FACT: the owner accepts R-71's 27 gcc losses and turns the loop on by default; clang keeps today's loop.
+- NEED: one emitted text for every compiler, both loops in it behind an `#if` on the compiler (D252); no row, condition or option names a compiler. Answers unchanged. A deny form of the option gives today's text back.
+- FACT: base is main b7e963b89 (abi 122). 123 is K290's, 124 unit C's; main assigns this one's number when it is ready to land.
+- CHECK FIRST, compile only: gcc's object code for the timed rows equals R-71's forced arm, and clang's equals today's. Where it does not, say which rows; the timing does not cover them.
+- DONE WHEN: the two identity counts; the loop's comment, check and planted bug (the section above R-71 names them); spec and tuning text in the same change; cloud test, recidentity and the rows green. Then a code critic round, launched by main.
+- PRIORITY: now, ahead of R-69's mend. SIZE: S.

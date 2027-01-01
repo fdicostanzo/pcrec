@@ -11091,3 +11091,15 @@ OWNER, verbatim: "Yes" (to: "Shall I ask the kit to rewrite that one loop, and s
 4. The landmark loop's double jump is the kit's to mend (R-70). The repeated "enough bytes left" test ([FIND-MINW]) stays as it is: no form tried gained more than it lost.
 
 Evidence: docs/dev/lanes/covchoice_report.md, grouprest_report.md, loopstep_report.md.
+
+## D258 — `loop-default`: the landmark walk's rotated byte loop is on by default for gcc; clang keeps today's loop (Frank, 2027-01-01, session 166)
+
+OWNER, verbatim: "Yes turn on the new loop by default" (to: "Shall I turn the new loop on by default for gcc, accepting these 27 losses, and keep today's loop for clang?").
+
+1. BUILD GO: R-71's form (`walk-rotated`, the guard hinted taken) becomes the default text of the landmark walk's byte loop. The option stays, so it can be turned off.
+2. ONE TEXT (D252): the form's own text holds both loops behind an `#if` on the compiler; no table, row or option names a compiler. clang compiles today's loop.
+3. ACCEPTED LOSSES (gcc 15.2): R-71's frozen rule said FAILS 27, and the owner accepts those 27 of 5,902 cells (25 rows, 22 patterns): dense 9, none 7, records 4, shmix 4, shdense 3; most 5 to 13 %, the worst `[a-z]+[\t|]q?z` 42 % and `[a-z]+[,;]x` 24 %, both on shmix. None on prose, log or source. Gained: 4,607 cells; medians 0.51 (log, records) and 0.54 (prose, source) of today's time. A loss outside these cells is not covered.
+4. clang: 326 cells gain, 274 lose, medians 0.98 to 1.02; that is why it keeps today's loop.
+5. His standing request of 2026-12-31 applies now: notes around the loop, a check and a planted bug, so that it is not edited away.
+
+Evidence: lane/r71time-linux fb3bc2c98, docs/dev/lanes/r71_evidence/linux.
