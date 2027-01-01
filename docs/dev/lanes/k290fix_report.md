@@ -43,7 +43,7 @@ compared line by line (`--features all,bool-ops`).
 | DFA empty (attempt route) | 94 | the line ADDED |
 | DFA unanchored | 8547 | the line MOVED |
 | over-cap engine_why | 8 (3 patterns) | a byte count, +48, the line itself |
-| VM, cover, rev-end, char-step, other | 23853 same, less the 8 above | nothing |
+| VM, cover, rev-end, char-step, DFA empty on the scan route | 23853 | nothing |
 
 - Of the 1670 added: 366 hold `\G`, 206 `&`, 182 a necessary text (80 both
   `\G` and one). Of the 8547 moved: 20, 216, 2726 (20).
