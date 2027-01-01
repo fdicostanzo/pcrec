@@ -5006,7 +5006,7 @@ fi
 if [ -s "$results_file.zero" ]; then
     echo
     echo "*** $(wc -l < "$results_file.zero" | tr -d ' ') DETECTED row(s) with an arm that caught nothing (row: arms): ***"
-    sort "$results_file.zero" | sed 's/^\([^\t]*\)\t/    - \1: /'
+    LC_ALL=C sort "$results_file.zero" | sed 's/^\([^\t]*\)\t/    - \1: /'
 fi
 rm -f "$results_file" "$results_file.rows" "$results_file.zero"
 if [ "$KEEP" != "1" ]; then

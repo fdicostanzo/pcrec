@@ -35,7 +35,7 @@ one() {   # NAME SCRIPT VAR
         grep -hE -m5 '^[[:space:]]*FAIL\b' "$W/$name.whole" "$W/$name.split" | head -5
         return 1
     fi
-    results "$W/$name.whole" | sort > "$W/$name.a"; results "$W/$name.split" | sort > "$W/$name.b"
+    results "$W/$name.whole" | LC_ALL=C sort > "$W/$name.a"; results "$W/$name.split" | LC_ALL=C sort > "$W/$name.b"
     n=$(wc -l < "$W/$name.a")
     if [ "$n" -gt 0 ] && cmp -s "$W/$name.a" "$W/$name.b"; then
         echo "PASS: $name: $n result lines whole, the same $(wc -l < "$W/$name.b") over its $(echo $groups | wc -w) groups"
