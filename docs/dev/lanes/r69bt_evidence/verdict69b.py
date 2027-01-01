@@ -10,6 +10,11 @@ population, both site classes; lane r69bt). verdict69z.py (r69zero, FROZEN, sha2
   B3  the cell's FIGURE is FIGURE below (the null's choice, the rule's "Placements, rounds, figure"); P placements of R rounds,
       round k at placement k // R % P (the timer's).
   B4  the D8 lines read `freq bits wt` per unit; table and five are reported per class and judge nothing.
+  B5  (main's R-5 conditions, PRINTED, NEVER JUDGED) (1) TODAY'S figure (per placement the lowest round, then the mean: TODAY below)
+      is computed beside the judged one for every unit: its null, N/O per text, marks and the result it would give; when the two
+      give a class different results, the class's VERDICT line says so in a comment, and the NEW figure decides. (2) PER ARM, in
+      each unit: the share of (cell, placement) whose rounds fall in TWO LEVELS (the highest over the lowest above 1.10), and of
+      those placements' rounds the share at the UPPER level (above the middle of the lowest and the highest).
 Arms O (today), N (the kit's branch), O2 (O built again, the null). Last line: VERDICT c=HOLDS|FAILS|VOID (wd=.. z=..)."""
 import collections, math, re, sys
 
@@ -32,6 +37,11 @@ def FIGURE(v):
     """B3: v = {placement: [cycles of its rounds]} -> the cell's figure: for each placement the MEDIAN of its rounds, then the mean
     of the placements (verdict69z.py: the lowest of its rounds, then the mean; the rule's "Placements, rounds, figure" says why)"""
     return sum(med(r) for r in v.values()) / len(v)
+
+
+def TODAY(v):
+    """B5 (1): verdict69z.py's figure, PRINTED beside the judged one: per placement the lowest round, then the mean"""
+    return sum(min(r) for r in v.values()) / len(v)
 
 
 def g(x):
@@ -59,12 +69,39 @@ def d8_lines(c, r, pats, name):
     return out
 
 
-def unit(name, I, M, V, pats, judged):
-    """the lines of one unit and its result (HOLDS|FAILS|VOID); judged False: printed only"""
+def score(c, M):
+    """(null, N/O per text, marks ok, result) of the cells c under the figures M"""
+    r = {(i, t): M[i, t, 'N'] / M[i, t, 'O'] for i, t in c}
+    nl = sorted(abs(math.log(M[i, t, 'O2'] / M[i, t, 'O'])) for i, t in c)
+    null = math.exp(nl[min(len(nl) - 1, int(.95 * len(nl)))]) - 1
+    m = {t: g([r[i, u] for i, u in c if u == t]) for t in TEXTS if any(u == t for _, u in c)}
+    w = {k: (lambda a: sum(x > 1.1 for x in a) / max(1, len(a)))([r[x] for x in c if x[1] in T]) for k, T in (('n', NAT), ('s', SHORT), ('m', MADE))}
+    ok = (len(m) > 0 and max(m.values()) <= 1, w['n'] <= .02 and w['s'] <= .02 and w['m'] <= .05)
+    return null, m, ok, ('VOID' if null > .03 else 'HOLDS' if all(ok) else 'FAILS')
+
+
+def levels(c, V):
+    """B5 (2): per arm, the share of (cell, placement) in two levels and the share of those rounds at the upper level"""
+    out = []
+    for a in ('O', 'N', 'O2'):
+        two = up = n = 0
+        for i, t in c:
+            for r in V[i, t, a].values():
+                n += 1
+                if max(r) > 1.1 * min(r):
+                    two += 1
+                    up += sum(x > (max(r) + min(r)) / 2 for x in r)
+        out.append('%s %.1f %% of %d placements in two levels, %s of their rounds upper' % (
+            a, 100 * two / max(1, n), n, '%.1f %%' % (100 * up / (R * two)) if two else '-'))
+    return '  rounds in two levels (B5 (2), PRINTED, NOT JUDGED): ' + '; '.join(out)
+
+
+def unit(name, I, M, V, pats, judged, M0=None):
+    """the lines of one unit and its result (HOLDS|FAILS|VOID), and today's figure's result (M0); judged False: printed only"""
     out = []
     c = [(i, t) for i in I for t in TEXTS if (i, t, 'O') in M]
     if not c:
-        return ['== %s: no cells' % name], 'VOID'
+        return ['== %s: no cells' % name], 'VOID', 'VOID'
     r = {(i, t): M[i, t, 'N'] / M[i, t, 'O'] for i, t in c}
     r2 = {(i, t): M[i, t, 'O2'] / M[i, t, 'O'] for i, t in c}
     nl = sorted(abs(math.log(x)) for x in r2.values())
@@ -101,9 +138,17 @@ def unit(name, I, M, V, pats, judged):
                 u * min(pl), u * max(pl), und))
     und = sum(abs(math.log(v)) > math.log(1.03) for v in r2.values())
     out.append('  undecided cells (the null pair apart by more than 3 %%): %d of %d' % (und, len(c)))
+    res0 = None
+    if M0 is not None:   # every stratum and class (R-5 1); only a judged unit's result reaches a VERDICT comment
+        n0, m0, ok0, res0 = score(c, M0)
+        out.append("  TODAY'S FIGURE (B5 (1), PRINTED, NOT JUDGED; the lowest round a placement, then the mean): null %.1f %% | N/O %s | marks 1 3 %s | would read %s" % (
+            100 * n0, ' '.join('%s %.3f' % x for x in m0.items()), ' '.join('yes' if x else 'NO' for x in ok0), res0))
+        out.append(levels(c, V))
     if judged:
         out += d8_lines(c, r, pats, name)
-    return out, ('VOID' if null > .03 else 'HOLDS' if all(ok) else 'FAILS')
+    v = 'VOID' if null > .03 else 'HOLDS' if all(ok) else 'FAILS'
+    assert not judged or score(c, M)[3] == v
+    return out, v, res0
 
 
 def judge(lines, pats):
@@ -128,14 +173,17 @@ def judge(lines, pats):
     if any(len(h) > 1 for h in H.values()):
         return ['VERDICT FAILS both: the arms give different matches ' + ' '.join('%s/%s' % k for k, h in H.items() if len(h) > 1)]
     M = {k: FIGURE(v) for k, v in V.items()}
+    M0 = {k: TODAY(v) for k, v in V.items()}
+    res0 = {}
     out, res = [], {}
     for k in CLS:
         for s, strata in STRATA:
             I = sorted(i for i in pats if pats[i]['set'] == 'fresh' and pats[i]['cls'] == k and pats[i]['stratum'] in strata)
-            lines_, v = unit('%s.%s' % (s, k), I, M, V, pats, s == 'c')
+            lines_, v, v0 = unit('%s.%s' % (s, k), I, M, V, pats, s == 'c', M0)
             out += lines_
             if s == 'c':
                 res[k] = v if I else 'VOID'
+                res0[k] = v0
     out.append('the table and five strata are reported only (their text should not move)')
     out.append('== SEEN ROWS (fresh69.tsv and fresh69z.tsv; PRINTED, NEVER JUDGED, in no null):')
     for first, tag in (('g', 'fresh69.tsv'), ('z', 'fresh69z.tsv')):
@@ -143,7 +191,9 @@ def judge(lines, pats):
         if I:
             out += ['  ' + x for x in unit('seen %s stratum c' % tag, I, M, V, pats, False)[0]]
     x = 'FAILS' if 'FAILS' in res.values() else 'VOID' if 'VOID' in res.values() else 'HOLDS'
-    out += ['VERDICT c.%s=%s' % (k, res[k]) for k in CLS]   # R-2: each decides its own class
+    out += ['VERDICT c.%s=%s%s' % (k, res[k], '' if res0.get(k) in (None, res[k]) else
+                                   "  # today's figure (the lowest round) would read %s; the new figure decides (B5 (1))" % res0[k])
+            for k in CLS]   # R-2: each decides its own class
     out.append('VERDICT c=%s (wd=%s z=%s)' % (x, res['wd'], res['z']))
     return out
 
@@ -197,6 +247,9 @@ def selftest():
          (mk(.8, h='x'), 'VERDICT FAILS both'), (mk(.8, drop=('b001', 'O2')), 'VERDICT VOID an arm'),
          ([l for l in mk(.8) if not l.startswith('x:b001\t')], 'VERDICT VOID the patterns')]
     ok = [judge(l, P_)[-1].startswith(w) for l, w in T]
+    j2 = judge(mk(.8, split=True), P_)   # the lucky-process case: the new figure holds, today's voids, and the class lines say so
+    ok.append(j2[-3].startswith("VERDICT c.wd=HOLDS  # today's figure (the lowest round) would read VOID") and j2[-1].startswith('VERDICT c=HOLDS')
+              and any(x.startswith('  rounds in two levels') and 'O 25.0 %' in x for x in j2))
     j = judge(mk(.8, cq={'z': 1.05}), P_)
     ok.append(j[-3:] == ['VERDICT c.wd=HOLDS', 'VERDICT c.z=FAILS', 'VERDICT c=FAILS (wd=HOLDS z=FAILS)'])   # R-2: the class lines, then the combined
     for (l, w), o in zip(T, ok):

@@ -7,8 +7,11 @@ functions, in gcc's own .s, and the placement is PROVED before any cycle.
                       the first of them. The walk is in rx_search, or in rx__search when gcc keeps it apart (rx_search calls it);
                       gcc emits them in one .text, the first of them first.
   prove SODIR ID..    for every ID and arm (O N O2): (i) each padded .s (SODIR/ID.ARM.Z.s) holds, from the padding to the `.size` of
-                      the LAST of the two functions, no alignment directive above 16 bytes (`.p2align K` K >= 5, `.align`/`.balign`
-                      N > 16), so every instruction of both functions moves with the padding; (ii) in each .so (objdump -t), every one
+                      the LAST of the two functions and OUTSIDE their bodies, no alignment directive above 16 bytes (`.p2align K`
+                      K >= 5, `.align`/`.balign` N > 16), so both functions move with the padding; one INSIDE a body pins the loop
+                      whatever the padding (main's R-4: a real property of the text): the row is TEXT-PINNED, counted apart, and
+                      not a failure; (i') each .so's .text section is aligned to 64 or more (objdump -h's Algn, read from the ELF headers; R-4), so the link keeps
+                      the padding's offset in its 64-byte line; (ii) in each .so (objdump -t), every one
                       of rx_search and rx__search present starts at (Z + the same base) mod 64 for Z = 0, 16, 32, 48: four offsets,
                       16 apart; (iii) PRINTED (R-3 (c)): every byte loop of the two functions (a backward jump over a byte load,
                       r69zwhy's loopplace.py reading), its head's offset in its 64-byte line and whether it crosses into a second
@@ -36,17 +39,45 @@ def pad(z, text):
     return text[:first.start()] + '\t.p2align 6\n\t.skip %d,0x90\n' % z + text[first.start():]
 
 
+LABEL = re.compile(r'^(rx__search|rx_search):', re.M)
+
+
 def span_align(text):
-    """the largest alignment in bytes from the padding to the .size of the last search function (the padding's own 64 excluded)"""
+    """(the largest alignment in bytes from the padding to the .size of the last search function OUTSIDE the two functions' bodies,
+    the largest INSIDE them); the padding's own 64 is excluded. Inside = from a function's label to its .size (main's R-4: an
+    alignment there pins the loop whatever the padding, a real property of the text, counted apart and never a failure)."""
     i = text.index('\t.skip ')
     ends = [m.end() for m in SIZE.finditer(text, i)]
     if not ends:
-        return None
-    worst = 0
+        return None, None
+    body = [(m.start(), next(e for e in ends if e > m.start())) for m in LABEL.finditer(text, i, max(ends))]
+    out = ins = 0
     for m in ALIGN.finditer(text, i, max(ends)):
         n = int(m[2])
-        worst = max(worst, 1 << n if m[1] == 'p2align' else n)
-    return worst
+        n = 1 << n if m[1] == 'p2align' else n
+        if any(a <= m.start() < b for a, b in body):
+            ins = max(ins, n)
+        else:
+            out = max(out, n)
+    return out, ins
+
+
+def text_align(so):
+    """the .so's .text section alignment in bytes (main's R-4: `objdump -h`'s Algn column), read from the ELF section headers
+    themselves (sh_addralign; ELF64 little-endian, the x86-64 objects), so the Mac's llvm objdump, which prints no alignment, reads
+    it too; None if the file is no ELF64 or holds no .text"""
+    import struct
+    b = open(so, 'rb').read()
+    if b[:4] != b'\x7fELF' or b[4] != 2 or b[5] != 1:
+        return None
+    shoff, = struct.unpack_from('<Q', b, 0x28)
+    shentsize, shnum, shstrndx = struct.unpack_from('<HHH', b, 0x3A)
+    sh = [struct.unpack_from('<IIQQQQIIQQ', b, shoff + k * shentsize) for k in range(shnum)]
+    stro = sh[shstrndx][4]
+    for h in sh:
+        if b[stro + h[0]:b.index(b'\0', stro + h[0])] == b'.text':
+            return h[8]
+    return None
 
 
 def syms(so):
@@ -94,15 +125,20 @@ def loops(so):
 
 
 def prove(sodir, ids):
-    bad, cross, nloop = 0, collections.Counter(), collections.Counter()
+    bad, cross, nloop, pinned, talign = 0, collections.Counter(), collections.Counter(), collections.Counter(), collections.defaultdict(collections.Counter)
     for i in ids:
         for a in ARMS:
-            why, S, L = [], [], []
+            why, S, L, tp = [], [], [], 0
             for z in LAY:
                 t = open('%s/%s.%s.%d.s' % (sodir, i, a, z), encoding='latin-1').read()
-                w = span_align(t)
+                w, wi = span_align(t)
                 if w is None or w > 16:
-                    why.append('z%d align %s inside the span' % (z, w))
+                    why.append('z%d align %s between the padding and the functions' % (z, w))
+                tp |= bool(wi and wi > 16)
+                ta = text_align('%s/%s.%s.%d.so' % (sodir, i, a, z))
+                talign[a][ta] += 1
+                if ta is None or ta < 64:
+                    why.append('z%d .text aligned to %s, under 64' % (z, ta))
                 S.append(syms('%s/%s.%s.%d.so' % (sodir, i, a, z)))
                 L.append(loops('%s/%s.%s.%d.so' % (sodir, i, a, z)))
             for fn in FN:
@@ -113,20 +149,24 @@ def prove(sodir, ids):
             heads = [tuple(h for _, h, _ in l) for l in L]
             if len({len(h) for h in heads}) != 1:
                 why.append('loop count differs by placement %s' % [len(h) for h in heads])
-            elif heads[0]:
+            elif heads[0] and not tp:
                 for j in range(len(heads[0])):
                     if len({heads[k][j] for k in range(4)}) != 4:
                         why.append('loop %d heads %s' % (j, [heads[k][j] for k in range(4)]))
+            pinned[a] += tp
             c = sum(any(x for _, _, x in l) for l in L)
             cross[a] += c
             nloop[a] += sum(bool(l) for l in L)
-            print('%s %-2s %s | loops %s | crossing in %d of 4%s' % (
+            print('%s %-2s %s | loops %s | crossing in %d of 4%s%s' % (
                 i, a, ' '.join('%s@%s' % (fn[:5], '/'.join(str(s[fn] % 64) for s in S)) for fn in FN if all(fn in s for s in S)),
-                ' '.join('/'.join('%d%s' % (h, '*' if x else '') for _, h, x in l) or '-' for l in L), c,
-                ' | FAIL: ' + '; '.join(why) if why else ''))
+                ' '.join('/'.join('%d%s' % (h, '*' if x else '') for _, h, x in l) or '-' for l in L), c + 0,
+                ' | TEXT-PINNED (an alignment above 16 inside a search function)' if tp else '', ' | FAIL: ' + '; '.join(why) if why else ''))
             bad += bool(why)
     print('crossing cells (a byte loop crossing a 64-byte line; row x placement; * above): ' + ', '.join(
         '%s %d of %d placements with a loop read' % (a, cross[a], nloop[a]) for a in ARMS))
+    print('text-pinned rows (an alignment above 16 INSIDE a search function: it pins the loop whatever the padding; counted, not a failure; R-4): '
+          + ', '.join('%s %d' % (a, pinned[a]) for a in ARMS) + ' | .text alignment of the objects: ' + '; '.join(
+              '%s %s' % (a, dict(talign[a])) for a in ARMS))
     print('PLACE PROOF %s' % ('PASS rows %d' % len(ids) if not bad else 'FAIL %d of %d' % (bad, len(ids) * len(ARMS))))
     return 1 if bad else 0
 
@@ -137,9 +177,10 @@ def selftest():
          '\t.p2align 4\n\t.globl\trx_search\n\t.type\trx_search, @function\nrx_search:\n\tret\n\t.size\trx_search, .-rx_search\n')
     p = pad(32, s)
     ok = [p is not None and p.count('\t.skip 32,0x90\n') == 1 and p.index('.skip') < p.index('rx__search:') and p.index('.skip') > p.index('lm_x:'),
-          span_align(p) == 16,
+          span_align(p) == (16, 16),
           pad(0, s + '\t.type\trx__search, @function\n') is None,
-          span_align(pad(0, s.replace('\t.p2align 4,,10\n', '\t.p2align 6\n'))) == 64,
+          span_align(pad(0, s.replace('\t.p2align 4,,10\n', '\t.p2align 6\n'))) == (16, 64),   # inside a function: text-pinned, counted
+          span_align(pad(0, s.replace('\t.p2align 4\n\t.globl', '\t.p2align 6\n\t.globl'))) == (64, 16),   # between them: a failure
           pad(0, s.replace('rx__search', 'zz').replace('rx_search', 'yy')) is None]
     print('place selftest', sum(ok), 'of', len(ok))
     return not all(ok)

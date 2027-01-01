@@ -49,3 +49,25 @@ FOR v2:
 (d) List which earlier verdicts used this mkso (R-67, R-71, R-72), with whether N or O was pinned; change nothing.
 (e) Explain z0071 and g0060.
 Main commits the data and runs the draw now, then the P2 reading.
+
+R-4 (main, 2027-01-01):
+- The v2 draw is on lane/memfn-r69bt at fc8b8be6c (fresh69b.tsv, draw.out, check.out), one commit on 8b3e8c53b.
+- A .skip before the file is taken up again whenever the object's .text is ALIGNED to 32 or 64. Main's own unit C timings have it too: of 250 patterns, 77 had main's function at one offset in all ten placements.
+  - The audit (r69pl) reads each object's SECTION ALIGNMENT (`objdump -h`), not only the listings.
+  - The placement proof (r69bt) reads it too.
+- A `.p2align 6` INSIDE the walk's function is different: it pins the loop whatever the padding, and that is a real property of the text. The proof COUNTS those rows separately and does NOT fail on them.
+- Queue: main's own re-timing (115, about 20 to 30 min) also wants the box before 19:45. 107 goes first if it is there first.
+
+R-5 (main, 2027-01-01), the v2 NULL is ACCEPTED:
+- The figure: per placement the MEDIAN of its 4 rounds (the mean of the middle two), then the MEAN of the 4 placements, the same for every arm.
+- The 3 % void limit and the marks are unchanged. The two classes are judged apart, each with its own null; the combined line comes last.
+- Main recomputed it from the raw times.out, O and O2 only (absolute ratio over all cells), giving null p95:
+  - by the mean of mins: 3.89 / 3.38 / 2.38 %;
+  - by the mean of medians: 1.82 / 1.63 / 1.61 %;
+  - by the median of medians: 1.40 / 1.42 / 1.49 %, with worst cells of 47, 50 and 38 %.
+  The same conclusion, and the reason for rejecting the median of medians holds.
+CONDITIONS, both PRINTED and neither judged:
+1. Today's figure (the mean of mins) is printed beside the judged one, for every stratum and class, so a verdict that turns on the choice of figure is seen as such. If the two disagree on a class's verdict, that class's line says so in its comment; the NEW figure decides.
+2. PER ARM: the share of (cell, placement) whose 4 rounds fall into TWO LEVELS (max over min above 1.10), and the share of rounds at the upper level. If N is at the slow level clearly more often than O, that is a real cost that a median of 4 can hide, and main reads it before landing.
+The rule STATES that the figure was chosen after reading 111 and 113, O against O2 only, and that the v2 draw was not timed before the rule's commit.
+The rule is COMMITTED only after main's P2 x86 reading.
