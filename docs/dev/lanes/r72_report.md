@@ -81,6 +81,20 @@ two arms resolved each way equal R and O.
   only -> text-fail 0, 4 lines normalised per row (2 x F=R, 2 x gcc arm=R); the same plus one non-abi byte ->
   text-fail 3 of 3, the byte's line named. Main re-runs it on the final tip.
 
+**Source correction (main's question).** 3de88ff48 (the WIP the Linux objcheck ran) and 70720cd74 (the final
+source) DIFFER in source: 70720cd74 inlined `pf_walk_loop` so S68's and S6073's anchors keep their text, and its
+plain line passes the site's `end_back` where 3de88ff48's block passed a literal 0. They emit the SAME text: the
+block (and so its `#else` arm) is written only when `st == 0`, which requires `hit_stream && end_back == 0`, so
+`r->site.end_back` is 0 at every site that reaches the `#else` arm; a site with end_back 1 takes `st = -1`, the
+plain line with its `" + 1"`, in both versions and before R-70 (3de88ff48's else branch passed `r->site.end_back`
+too). So the `#else` arm equals the pre-R-70 line wherever it is written, and no default site with end_back != 0
+carries the block: pcrec's one hit-stream site, LMHIT (`lm_find_of`, emit_dfa.c), is a FIND at offset 0 with
+holdback 0, so its walk is end_back 0, and G2 states the hit stream only on end_back-0 sites. Measured (Mac):
+the two builds (3de88ff48's pffind.c, binary of 01:01, and 70720cd74's) give byte-identical text on the 684
+pop.tsv rows x {default, forced, denied} (2052 compiles, differ 0) and on the whole corpus's c-default stream
+(emit_sweep --ref-bin old --bin new: 9727 argv, movers 0). The Linux object PASS at 3de88ff48 therefore stands for
+70720cd74's text; main re-runs objcheck at c3218463c.
+
 ## Identity outside the site (Mac, emit_sweep, `PCREC_BOXLOCK=0 --jobs 4`, gcc-16 build)
 
 `r72_evidence/mac/esA_summary.txt`, `esB_summary.txt`, `esA_movers.tsv`:
