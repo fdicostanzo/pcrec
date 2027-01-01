@@ -1,0 +1,4 @@
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Ubuntu clang version 21.1.8 (6ubuntu1)
+GNU objdump (GNU Binutils for Ubuntu) 2.46
+Linux x86_64
