@@ -140,3 +140,18 @@ Rewritten 2026-12-31 ~05:25 by the kit session (the Mac, /Users/claude/pcrec), b
   - NEXT: r454's rulings go to a FRESH fix lane (cut from lane/memfn-r72). Then one merge of main (K290 lands first; the same shard file and identity pins), then [responses] done R-72 plus a PR. Main assigns any abi number.
 - U3 is on main (b7e963b89). The R-70 and R-71 branches are superseded by R-72 (keep them until R-72 lands).
 - Lanes running: NONE.
+
+## STATE UPDATE 2027-01-01 03:21 (supersedes everything above where they differ)
+- **R-72:** main's r454 is RULED and FIXED (r72fix, 6f175cb92).
+  - F1: the file-scope macro RX_MF<h>_PFWALK with the #if arms, used once.
+  - abi 124 (K290 is 123, now on main d1e7c3b83).
+  - Linux at 6f175cb92: objcheck 684/684 on both compilers; test-memfn-stamps GREEN; simdfloor running.
+  - Cloud at 6f175cb92 (test, recidentity, mechrows S6033/S6074/S68/S6073/S693, axes) is RUNNING. Those tests are superseded by the merge tip but still useful.
+- **Lane r72merge (opus) is RUNNING** in worktrees/r72 (rulings R-2). It merges main d1e7c3b83 once; identity pins go to the last src/kit commit; shard files via `make cloud-reweight KIND=mech|axes`; count pins via scripts/regen_pins.py.
+  - Its objcheck is re-based NEW-internal: gcc default == NEW's forced arm; clang default == NEW deny == main default.
+  - The text check against R-71 removes the line `    if (search_from > subject_length) return 0;` from both sides, expecting scan body 1/1 and attempt body 1/0.
+- **NEXT:**
+  - on r72merge's tip: cloud test, recidentity and mechrows at it; main runs test-codegen, stamps, simdfloor and the 684 rows on Linux;
+  - then [responses] done R-72 plus a PR into main; main lands it with abi 124.
+  - Then R-69 (design r447, code r448).
+- **Lesson:** lanes claim "same source" wrongly; diff src yourself before quoting a PASS as covering a tip.
