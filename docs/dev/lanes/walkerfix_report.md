@@ -1,12 +1,12 @@
 # Lane walkerfix: review r453's findings on unit C
 
-Base: branch lane/walkerc at 10862f3e1, without the merge of main (R-12: it still waits for R-72). Evidence: `walkerfix_evidence/`, `walkerc_evidence/`. Instructions were counted; no cycle was read.
+Base: branch lane/walkerc at 10862f3e1, without the merge of main (it still waits for R-72). Evidence: `walkerfix_evidence/`, `walkerc_evidence/`. Instructions were counted; the only cycles read are R-13's, of the lists and four other patterns.
 
 ## Summary
 - F4 to F9 and F11 to F18 are fixed; F19 and F20 are plan rows. Three new sabotage rows for the writers the tests let pass, one for part 2.
 - One or two bytes that stay beside **five** ways or more are one more way, no loop. The brief said three; the counts say five (below).
 - The word lists of F1 and the kit loop of F2 are timing cells; the rule's addition was committed (92737060e) before any cycle. Section 6 of the design has the lists' range.
-- Study of a state of many ways: `walkerfix_wide.md`. A table of state numbers with one shared `switch` gives back the range and gcc's time without a label address. Not built.
+- Study of a state of many ways: `walkerfix_wide.md`. Timed by R-13: the label table wins over a table of state numbers by 11 to 12 % of the cycles, and equals unit C on the lists; it gives back the range and gcc's time. Not built.
 - Answers: 0 differences in all runs. No pattern goes to the VM.
 - **F1 is not cured by part 2.** The lists keep 1.16 to 1.35 times main's instructions and a third to four tenths of its range.
 
@@ -90,7 +90,7 @@ walker_ends.rxt: 3,584 cases at default, `--tune=-2`, `--engine=dfa`. `run_axes.
 - That no way holds a byte of a class that stays is asked by the hand machine `fewshared` only. A walker's record never needs it, and its plant would not compile, so it has no row.
 
 ## For the landing
-- **The owner's answer on F1 (b)** comes before the landing: cycles from the night, the range (1,080 to 361; 1,372 to 433; 774 to 331) and gcc's time (at 160 words 0.9 to 7.2 s). D255 does not cover it.
+- **The owner's answer on F1 (b)** comes before the landing: cycles (`walkerfix_wide.md`, last section; on different prose 10 % more than main in the median, on short texts 15 % fewer), the range (1,080 to 361; 1,372 to 433; 774 to 331) and gcc's time (at 160 words 0.9 to 7.2 s). D255 does not cover it.
 - The brief's 3 ways became 5: main's to confirm.
 - F3: drop the `CAND_ONE_FROM` range_guard, write the comment "callers' tests are relied on", add the `_match` case from SIZE_MAX - k.
 - The pins walkerc's report lists still move, and two more blocks of tests/assertions/walker_ends.rxt are pcre2-only (lookaround section 1).
@@ -101,7 +101,7 @@ walker_ends.rxt: 3,584 cases at default, `--tune=-2`, `--engine=dfa`. `run_axes.
 ## STATE AT HANDOFF
 OWED: none
 
-Last entry applied: R-12. The merge, abi 125, pins, shards, cloud and timing were not to be done yet. What is left, in order: walkerc_report.md's STATE AT HANDOFF, points 1 to 7, with three changes:
+Last entry applied: R-13. The merge, abi 125, pins, shards, cloud and timing were not to be done yet. What is left, in order: walkerc_report.md's STATE AT HANDOFF, points 1 to 7, with three changes:
 1. Point 1: with F3, above.
 2. Point 5: `movers.py` now also compares 4 group steps that move; `limits.py` has three more families.
 3. Point 7: build the timing programs again; the leg grows by about 11 patterns of 700.

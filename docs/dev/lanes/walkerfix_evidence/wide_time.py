@@ -24,7 +24,7 @@ def texts(fam, k, base):
     return {'S': S, 'W1': [a['letters']], 'W2': [a['prose']], 'W3': [(s[:2600 - len(w)] + w).encode() for s, w in ((s, R.choice(ws)) for s in sections(f[1] == '[', 64, 2600))]}
 def build(O, main, unitc, trial, cc='gcc'):
     import arms, kinds as K
-    os.makedirs(O); run = arms.must; arms.must = lambda *a, t=600: run(*[cc if z == 'gcc' else z for z in a], t=t)
+    os.makedirs(O); run = arms.must; arms.must = lambda *a, t=600: run(*[cc if z == 'gcc' and re.search(r'/Z\w\.c$', ' '.join(a).split(' -o ')[0]) else z for z in a], t=t)     # the arms only; the driver is gcc's
     def one(a):
         i, (kind, k, name, fam) = a; d = '%s/%d' % (O, i); os.makedirs(d)
         def tr(w, pre): os.environ['WIDE_N'] = '5'; r = subprocess.run([trial, '-p', pre, '--features', K.feats(k), '-o', '-', *K.args(k)], capture_output=True, env=dict(os.environ, WIDE=w)); return r.stdout.decode('latin-1')
