@@ -30573,3 +30573,11 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
   byte test as the back edge costs half a cycle was REFUTED on 37 rows. Job 107 GREEN, placements proved; job 114 times it
   after 01:05.
 - Bench: I-197 asks for a small trial of texts that come once (committed in its inbox; no bench session is up).
+
+## 2027-01-01 17:48 (session 166): word-lists answered; the two mends being built
+
+- OWNER, "word-lists": "agree and I accept losses 3&4". Lane walkmend builds the word-list table and the newline in the
+  fast loop on unit C (branch off 25f70a966). IN FLIGHT: code, S6128 to S6135 and the local suites done; owed: the report,
+  job 120 (after 01:05, behind the kit's 114), seven cloud kinds. An expired login stopped the lane at 17:35; resumed 17:40.
+- Main's mech picture complete: the 78 rows without a result are GREEN at 8576c931e (four mechrows runs).
+- Eleven finished worktrees pruned. Next: critic round r457 on walkmend, 114's and 120's verdicts in the morning.
