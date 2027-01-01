@@ -1,0 +1,2 @@
+tree SHA measured: 75eb69e15f48e52a2329be3e5cefb3492025786d
+S5892-wv-pair-names-undefined-macro	memfn/src/window_find.c	the walk's vector redefinition pair names a macro the OFF text does not define, so the statement keeps the scalar loop and the pair redefines nothing the artifact uses	simdfloor	reach:ok(1/1),simdfloor:2340fail/44164pass	DETECTED

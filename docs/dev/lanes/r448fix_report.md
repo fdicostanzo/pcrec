@@ -27,7 +27,7 @@ not read.
   - `m6read_check_sab_anchors.py`: every anchor applies.
   - `make test-plan-lint` and `make test-spec-history`: green.
   - `summary_lint --drift`: one drift, docs/summary/testing.md against full_suite_ledger.md. This lane did not cause it.
-  - S5892: REACH_ONLY reads REACHED.
+  - S5892: REACH_ONLY reads REACHED, and the full row reads DETECTED.
 
 ## The one x86 command (item 5; main runs it on Linux, at the fix tip, from the worktree root after `make`)
 
@@ -42,7 +42,7 @@ gcc leg `off` runs the mended gcc arm, and `vec` runs the PLACE CLAUSE's one-arm
 
 | id | ruled | what was done | commit |
 |---|---|---|---|
-| ROWS-3 | FIX-NOW | S5892's REACH counts `^#undef RX_MF[0-9]*_WV$`, not every `#undef`; REACH_ONLY on HEAD: REACHED (ONE-PAIR); the row run once on the Mac: S5892_ROW_PLACEHOLDER | 8b6924daa |
+| ROWS-3 | FIX-NOW | S5892's REACH counts `^#undef RX_MF[0-9]*_WV$`, not every `#undef`; REACH_ONLY on HEAD: REACHED (ONE-PAIR); the row run once on the Mac at 75eb69e15 (`PCREC_BOXLOCK=0 bash tests/mech/run_sabotage_matrix.sh S5892`): reach ok(1/1), simdfloor 2340 fail / 44164 pass, DETECTED (`r448fix_evidence/s5892_row.txt`) | 8b6924daa |
 | SHAPE-1 | FIX-NOW | per-clause control `[undo]`: the bound written from d in every WL arm, red by the undo alone | 8b6924daa |
 | SHAPE-2 | FIX-NOW | `[pair-copy]` at armv8-a: the one-arm's bound cut, GUARDED kept | 8b6924daa |
 | SHAPE-3 | FIX-NOW | every control runs at the portable layout and at armv8-a; `[pair-dropped]` added | 8b6924daa |
