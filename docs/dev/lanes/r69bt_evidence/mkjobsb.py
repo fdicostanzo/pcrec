@@ -117,7 +117,8 @@ TIME = r'''#!/usr/bin/env bash
 #   sha256 of every file that lists (verify), and FAILS LOUDLY on any missing or different file, before a cycle is read.
 # --ready: the box ONLY (no job key): load under 1 and `scripts/loadshame --present` clean, else 75.
 # --dry-run: the declarations (not-before @NOT_BEFORE@), after the checks.
-# OUTCOMES (the rule): the job's LAST LINE is verdict69b's `VERDICT c=HOLDS|FAILS|VOID (wd=.. z=..)` (or `VERDICT FAILS both ..`,
+# OUTCOMES (the rule): the job's LAST LINES are verdict69b's `VERDICT c.wd=..`, `VERDICT c.z=..` (each decides its own class,
+#   R-2) and last `VERDICT c=HOLDS|FAILS|VOID (wd=.. z=..)` (or `VERDICT FAILS both ..`,
 #   `VERDICT VOID ..`); all end 0. FAILS -> back to main, never re-run; VOID -> the same timing again, unchanged, from the SAME build
 #   (move RUN aside first: --dry-run refuses a RUN that holds a verdict). A failed verify or a broken step ends 1.
 '''
@@ -129,7 +130,7 @@ BUILD_TAIL = r'''inputs() {   # every file the runs read, from git at its pin, i
   for f in timed69b.tsv verdict69b.py; do gs $BSHA $BE/$f > "$B/in/$f" || return 1; done
   for f in texts69z.py texts69z.sha256; do gs $ZSHA $Z/$f > "$B/in/$f" || return 1; done
   gs $BSHA tests/memfn/timing/r67time_ptime.py > "$B/tools/r67time_ptime.py" || return 1
-  gs $BSHA $BE/r69brun.sh > "$B/tools/r69brun.sh" || return 1
+  for f in r69brun.sh place69b.py; do gs $BSHA $BE/$f > "$B/tools/$f" || return 1; done
   for f in r69ztime_prep.py r69z_drv.c; do gs $ZSHA $Z/$f > "$B/tools/$f" || return 1; done
   for f in u2time_bundle.py u2time_lib.py; do gs $U2T_SHA tests/memfn/timing/$f > "$B/tools/$f" || return 1; done
   [ "$(s256 < "$B/in/r69btime_rule.md")" = $RULE_H ] || { echo "STOP: the rule's sha256 differs on disk"; return 1; }
@@ -147,7 +148,7 @@ case "${1:-}" in
     echo "would borrow and build O ($O_SHA; twice, and its trace build) and N ($N_SHA) into $B, then bundle $NROW rows, census,"
     echo "  3 arms x 4 placements of every row with $CC -O2, the pieces listing (misses only), and the manifest $B/artifacts.sha256 + $B/build.done; no time is read"
     echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est @BEST@"
-    echo "boxqueue: expect parts=7 lines=^r69 (inputs|build|bundle|census|so|pieces|manifest) COMPLETE "
+    echo "boxqueue: expect parts=8 lines=^r69 (inputs|build|bundle|census|so|place|pieces|manifest) COMPLETE "
     exit 0 ;;
   --ready) exit 0 ;;
   '') ;;
@@ -156,7 +157,7 @@ esac
 checks || exit 1
 mkdir -p "$B" || exit 1
 inputs || exit 1
-for s in build bundle census so pieces manifest; do bash "$B/tools/r69brun.sh" $s "$M" "$B" $N_SHA $O_SHA $CC $J $CPU || exit 1; done
+for s in build bundle census so place pieces manifest; do bash "$B/tools/r69brun.sh" $s "$M" "$B" $N_SHA $O_SHA $CC $J $CPU || exit 1; done
 '''
 
 TIME_TAIL = r'''case "${1:-}" in
@@ -170,7 +171,7 @@ TIME_TAIL = r'''case "${1:-}" in
     echo "  build there now: $( [ -f "$B/build.done" ] && cat "$B/build.done" || echo 'NOT YET (@BNAME@)')"
     echo "boxqueue: not-before $NOT_BEFORE"
     echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est @EST@"; echo "boxqueue: idle-ok"
-    echo "boxqueue: expect verdict=1 lines=^VERDICT "
+    echo "boxqueue: expect verdict=1 lines=^VERDICT (c=|FAILS both|VOID )"
     exit 0 ;;
   --ready)
     l=$(cut -d. -f1 /proc/loadavg 2>/dev/null || echo 0); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }

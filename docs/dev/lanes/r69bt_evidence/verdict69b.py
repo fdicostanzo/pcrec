@@ -4,7 +4,8 @@ population, both site classes; lane r69bt). verdict69z.py (r69zero, FROZEN, sha2
       `seen`), columns `id src cmps pattern_esc args stratum freq share d w bits wt cls set`. Only `fresh` rows are judged. The
       seen rows are PRINTED in their own block (per first list: N/O per text, cells over 1.10), never judged, never in a null.
   B2  the judged units are c.wd and c.z (stratum c of each class, column `cls`): each has its own null, marks 1 and 3 (short on its
-      own mark-3 line) and its printed mark 2, exactly as verdict69z.py judges c. The last line is `VERDICT c=X (wd=Y z=Z)`:
+      own mark-3 line) and its printed mark 2, exactly as verdict69z.py judges c. Each class's own line, `VERDICT c.wd=..` and
+      `VERDICT c.z=..`, decides ITS OWN class (the kit manager's R-2); the combined line comes LAST, `VERDICT c=X (wd=Y z=Z)`:
       X = FAILS if either FAILS (a FAILS is a verdict, never re-run), else VOID if either is VOID, else HOLDS.
   B3  the cell's FIGURE is FIGURE below (the null's choice, the rule's "Placements, rounds, figure"); P placements of R rounds,
       round k at placement k // R % P (the timer's).
@@ -142,6 +143,7 @@ def judge(lines, pats):
         if I:
             out += ['  ' + x for x in unit('seen %s stratum c' % tag, I, M, V, pats, False)[0]]
     x = 'FAILS' if 'FAILS' in res.values() else 'VOID' if 'VOID' in res.values() else 'HOLDS'
+    out += ['VERDICT c.%s=%s' % (k, res[k]) for k in CLS]   # R-2: each decides its own class
     out.append('VERDICT c=%s (wd=%s z=%s)' % (x, res['wd'], res['z']))
     return out
 
@@ -195,6 +197,8 @@ def selftest():
          (mk(.8, h='x'), 'VERDICT FAILS both'), (mk(.8, drop=('b001', 'O2')), 'VERDICT VOID an arm'),
          ([l for l in mk(.8) if not l.startswith('x:b001\t')], 'VERDICT VOID the patterns')]
     ok = [judge(l, P_)[-1].startswith(w) for l, w in T]
+    j = judge(mk(.8, cq={'z': 1.05}), P_)
+    ok.append(j[-3:] == ['VERDICT c.wd=HOLDS', 'VERDICT c.z=FAILS', 'VERDICT c=FAILS (wd=HOLDS z=FAILS)'])   # R-2: the class lines, then the combined
     for (l, w), o in zip(T, ok):
         if not o:
             print('selftest case WRONG: want', w, 'got', judge(l, P_)[-1])

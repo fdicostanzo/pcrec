@@ -2,7 +2,8 @@
 # r69brun.sh STEP M OUT N_SHA O_SHA CC J CPU [RUN]: the steps of R-69 VERSION 2's two jobs (build, timing; lane r69bt), one per call.
 # It is r69zero's r69zrun.sh (ZSHA 4cf7165ee) with ONLY these changes (`diff r69zrun.sh r69brun.sh`): the list is timed69b.tsv (fresh69b.tsv's
 # judged rows plus the seen rows of both earlier lists, mklist69b.py), the reader is verdict69b.py, this file's name in the manifest,
-# and the pieces listing covers the FRESH rows only (the seen rows are never judged).
+# the pieces listing covers the FRESH rows only (the seen rows are never judged), and main's R-3 (b), (c): the so step pads right
+# before the search functions in gcc's .s (place69b.py) and the new step `place` proves the four offsets and prints the crossings.
 # The prep (r69ztime_prep.py), the texts (texts69z.py, short = 65,536 pieces), the driver (r69z_drv.c) and the timer are r69zero's, unchanged.
 # The rest of this header is r69zrun.sh's:
 # r69zrun.sh STEP M OUT N_SHA O_SHA CC J CPU [RUN]: the steps of R-69's SECOND population's two jobs (106 build, 113 timing; lane r69zero),
@@ -21,6 +22,7 @@
 #   census    r69time_prep.py census (the rule's "Before the timing": FINDING lines, the list never changes) -> OUT/findings.txt
 #   pre       unit P: the object check (§4.2), the stop-path listing (§4.3, gcc -O2 and -O3), the jump listing (§4.4) -> OUT/pre/
 #   so        the placements: each arm x 4 code placements (16-byte steps) built CC -O2 -shared into OUT/so; R-67's manifest.txt
+#   place     (r69bt) the placement proof and the crossing listing -> OUT/place.txt
 #   manifest  OUT/artifacts.sha256: the sha256 of EVERY file the timing reads (in/, the timer, the driver, so/, bundle/t, bundle/b,
 #             texts.tsv, c/, findings.txt, manifest.*), then OUT/build.done naming its sha256 and its counts. The LAST build step.
 #   --- main's ruling (BINDING, 2027-01-01): ALL building is in the build job, before 20:00; the timed job only MEASURES ---
@@ -68,12 +70,15 @@ census)
   echo "r69 census COMPLETE findings $(wc -l < "$OUT/findings.txt" | tr -d ' ') (to main; none changes the list: $OUT/findings.txt)" ;;
 so)
   mkdir -p "$OUT/so" || exit 1
-  mkso() { # ID ARM: the arm's text x 4 placements (16-byte steps; functions sit on 16-byte lines) -- R-67's job's, unchanged
+  # r69bt (main's R-3 (b)): the padding goes RIGHT BEFORE the search functions in gcc's own .s (place69b.py pad), not at the top of
+  # the file, where a later `.p2align 6` in N's assembly took it up again; the `place` step PROVES the four offsets before any cycle
+  mkso() { # ID ARM: the arm's text compiled once to .s (CC -O2 -fPIC), then x 4 placements (16-byte steps) assembled -shared
+    $CC -O2 -w -fPIC -S -I "$OUT/c/$2" -o "$OUT/so/$1.$2.s" "$OUT/c/$2/$1.c" || { echo "build failed $1 $2 .s"; return 1; }
     for z in 0 16 32 48; do
-      { printf '__asm__(".text\\n.p2align 6\\n.skip %d,0x90\\n");\n' $z; cat "$OUT/c/$2/$1.c"; } > "$OUT/so/$1.$2.$z.c"
-      $CC -O2 -w -shared -fPIC -I "$OUT/c/$2" -o "$OUT/so/$1.$2.$z.so" "$OUT/so/$1.$2.$z.c" || { echo "build failed $1 $2 $z"; return 1; }
+      python3 -I -B "$T/place69b.py" pad $z "$OUT/so/$1.$2.s" "$OUT/so/$1.$2.$z.s" || { echo "pad failed $1 $2 $z"; return 1; }
+      $CC -O2 -w -shared -fPIC -o "$OUT/so/$1.$2.$z.so" "$OUT/so/$1.$2.$z.s" || { echo "build failed $1 $2 $z"; return 1; }
     done; }
-  export -f mkso; export CC OUT
+  export -f mkso; export CC OUT T
   cut -f1 "$OUT/texts.tsv" | while read -r i; do for a in O O2 N; do echo "$i $a"; done; done | xargs -P "$J" -L1 bash -c 'mkso $0 $1' || exit 1
   # R-8 (1) of R-67, kept: the commit timed and the sha256 of every generated text timed, one manifest, hashed
   { echo "N_SHA $N_SHA"; echo "O_SHA $O_SHA"; cat "$OUT/builds.txt"
@@ -81,6 +86,12 @@ so)
   echo "R69TIME TIMES N=$N_SHA O=$O_SHA texts=$(($(wc -l < "$OUT/manifest.txt") - 6)) manifest-sha256=$(s256f < "$OUT/manifest.txt" | cut -d' ' -f1)" > "$OUT/manifest.line"
   cat "$OUT/manifest.line"
   echo "r69 so COMPLETE objects $(find "$OUT/so" -name '*.so' | wc -l | tr -d ' ')" ;;
+place)
+  # r69bt (main's R-3 (b), (c)): the PROOF, before any cycle, that every row and arm's search functions (and so the loop head in
+  # them) take all four offsets, and the crossing cells per arm PRINTED; a FAIL stops the build (no manifest, so no timing)
+  cut -f1 "$OUT/texts.tsv" | xargs python3 -I -B "$T/place69b.py" prove "$OUT/so" > "$OUT/place.txt" || { grep -c FAIL "$OUT/place.txt"; tail -3 "$OUT/place.txt"; exit 1; }
+  tail -2 "$OUT/place.txt"
+  echo "r69 place COMPLETE $(tail -1 "$OUT/place.txt")" ;;
 pieces)
   # main's R-14: a LISTING, no cycles. Per row and arm (placement 0), misses a call on short at 32,768 pieces (texts69z.py --pieces
   # 32768, built here) and at 65,536 (the timed short, bundle/t/short); a row whose two figures are more than 5 % apart in any arm
@@ -110,7 +121,7 @@ manifest)
   nso=$(find "$OUT/so" -name '*.so' | wc -l | tr -d ' '); nrow=$(wc -l < "$OUT/texts.tsv" | tr -d ' ')
   [ "$nso" = $((nrow * 12)) ] || { echo "r69run: $nso objects, not 12 x $nrow"; exit 1; }
   (cd "$OUT" && { find in bundle/t bundle/b c -type f; find so -type f -name '*.so'
-                  printf '%s\n' tools/r67time_ptime.py tools/r69brun.sh drv texts.tsv findings.txt manifest.txt manifest.line pieces.tsv pieces_learnt.txt; } |
+                  printf '%s\n' tools/r67time_ptime.py tools/r69brun.sh tools/place69b.py drv texts.tsv findings.txt manifest.txt manifest.line pieces.tsv pieces_learnt.txt place.txt; } |
    LC_ALL=C sort -u | xargs "${S256[@]}") > "$OUT/artifacts.sha256" || exit 1
   n=$(wc -l < "$OUT/artifacts.sha256" | tr -d ' '); h=$(s256f < "$OUT/artifacts.sha256" | cut -d' ' -f1)
   echo "artifacts $n sha256 $h objects $nso rows $nrow N=$N_SHA O=$O_SHA" > "$OUT/build.done"
@@ -124,8 +135,9 @@ time)
 verdict)
   python3 -I -B "$IN/verdict69b.py" --selftest > "$RUN/selftest.txt" || { cat "$RUN/selftest.txt"; exit 1; }
   { cat "$OUT/manifest.line"; echo "census findings (to main; none changes the list): $(wc -l < "$OUT/findings.txt" | tr -d ' ')"; cat "$OUT/findings.txt"
+    echo "the placements (main's R-3 (c); place.txt, proved before any cycle):"; tail -2 "$OUT/place.txt"
     echo "rows named by the pieces listing (main's R-14; no row dropped, no mark changed): $(wc -l < "$OUT/pieces_learnt.txt" | tr -d ' ')"; cat "$OUT/pieces_learnt.txt"
     python3 -I -B "$IN/verdict69b.py" "$RUN/times.out" "$IN/timed69b.tsv"; } > "$RUN/verdict.txt" || exit 1
-  tail -n 1 "$RUN/verdict.txt" ;;   # the outcome, the job's last line: VERDICT c=HOLDS|FAILS|VOID (or FAILS both / VOID ..)
+  tail -n 3 "$RUN/verdict.txt" ;;   # r69bt: the two class lines (R-2), then the combined line, the job's last line   # the outcome, the job's last line: VERDICT c=HOLDS|FAILS|VOID (or FAILS both / VOID ..)
 *) echo "r69run: no step $STEP" >&2; exit 2 ;;
 esac
