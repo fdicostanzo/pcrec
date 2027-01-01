@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# 121-main-r69time-gcc: TIMING, R-69 unit T (walk_bound.md rev 3 §12) by docs/dev/lanes/r69time_rule.md (FROZEN; it DECIDES, gcc 15.2
+# -O2 on the Linux dev box). The kit's one loop with its stop-path bound (N, lane/memfn-r69 at the FROZEN TEXT) against today's loop
+# (O, main at the branch's merge base) and O built again (O2, the null); the 190 rows of fresh69.tsv; 4 code placements (16-byte
+# steps), 16 rounds (4 a placement), the first arm rotating, one process at a time on core 6 (taskset). The rows, arms, rounds,
+# placements, MIN_NS (300000) and reader (verdict69.py) are the rule's and R-67's: none is an option here. Lane r69job wrote it.
+# DERIVED from R-67's tests/memfn/timing/r67time_job.sh (the same steps, in r69run.sh) with R-71's literal shape (110-main-r71time-gcc.job).
+# r444 TIMING-3: boxqueue runs a COPY of this file, so NOTHING comes from $0's place or the environment: the repo M, the run dir
+#   OUT and every pin are literals; every input is read from git at a pinned commit into OUT, then checked.
+#   --dry-run    the queue's declarations, after every check below (commits there, pins equal, tools by blob, gcc 15.2, taskset)
+#   --ready      unit P's job (120-main-r69pre) and unit C's timing job have ENDED (any outcome: order only), and the box is quiet
+#   --prep-only  everything but the timing and the verdict (the Mac's compile-only validation; no queue reads it)
+#   (no arg)     inputs, build (4 borrowed trees), bundle, census, placements, timing, verdict. LAST LINE: verdict69's `VERDICT ..`.
+# Steps, wall (R-67's night, the same steps and counts: 332 s): builds ~1 min, bundle ~1 min, census ~1 min, placements ~1 min,
+#   timing ~5 min (190 x 3 x 16 = 9,120 programs; D7: the 137,856-byte log text takes ~1.9x the passes of a 262,144-byte text
+#   for the same counted time, automatically: the driver repeats a text until MIN_NS), verdict seconds. est 900 s, cap 3600 s.
+# OUTCOMES (the rule): c HOLDS -> unit R; c FAILS -> no row (§8), never re-run; VOID -> the same job again, unchanged (a new OUT:
+#   move the old one aside first; --dry-run refuses a run dir that holds a verdict). All three end 0; a broken step ends 1.
+set -u
+M=/home/pcrec/projects/pcrec
+OUT=/var/tmp/pcrec-pcrec/scratch/r69time/run-2e68a0b40
+CC=gcc CPU=6 J=16
+N_SHA=2e68a0b40c663c46a77ba02384b51b9dadfe6788      # lane/memfn-r69: the FROZEN TEXT (r69build's report commit; bytes final since 2449bb2f3)
+O_SHA=c51bc6c0a27ca7f7475dbbbbcab5635d9067b8d2      # git merge-base 2e68a0b40 origin/main (2027-01-01): main without the branch
+FREEZE_SHA=70acd1364f6b67567a57aa902c821b8195692682 # lane/memfn-r69job's base: N_SHA + lane/memfn-r69list (the draw e3927fb12, the rule 025c384f8)
+TOOLS_SHA=TOOLSPIN                                  # lane/memfn-r69job: r69run.sh, r69time_prep.py, jumps69.py, c67losers.tsv
+U2T_SHA=6ca3c31b9592bc85ed631db3aa9f740842a88394    # lane/u2time-x86: u2time_bundle.py (blob 782e6176f1fd), u2time_lib.py, u2time_drv.c
+RULE_H=5ccb72b272c0521636a7c3188c1f783c5029cc0262d70de354b49be3c42ca4e4   # docs/dev/lanes/r69time_rule.md at FREEZE_SHA
+LIST_H=93ad66e12b32d460eda4f015299bd605af34c22d070034bdfc73ff6771536445   # docs/dev/lanes/r69list_evidence/fresh69.tsv at FREEZE_SHA
+PTIME_BLOB=da34d0b9bb36d1a182e53fd791a1dfb49930a327                       # tests/memfn/timing/r67time_ptime.py at FREEZE_SHA (R-67's timer)
+NOT_BEFORE=2027-01-02T01:30
+PRE_KEY=main-r69pre                                 # unit P's job (120-main-r69pre.job, beside this file)
+UNITC_KEY=UNITCPIN                                  # unit C's timing job (main's, 01:05)
+E=docs/dev/lanes
+s256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum; else shasum -a 256; fi | cut -d' ' -f1; }
+gs() { git -C "$M" show "$1:$2"; }
+checks() {
+  local c t
+  for c in $N_SHA $O_SHA $FREEZE_SHA $TOOLS_SHA $U2T_SHA; do
+    git -C "$M" cat-file -e "$c^{commit}" 2>/dev/null || { echo "no commit $c in $M: git -C $M fetch origin first" >&2; return 1; }; done
+  git -C "$M" merge-base --is-ancestor $O_SHA $N_SHA || { echo "O_SHA is not an ancestor of N_SHA" >&2; return 1; }
+  git -C "$M" merge-base --is-ancestor $N_SHA $FREEZE_SHA || { echo "N_SHA is not an ancestor of FREEZE_SHA" >&2; return 1; }
+  git -C "$M" diff --quiet $N_SHA $FREEZE_SHA -- src cli lib memfn include shared analyze Makefile || { echo "code moved between N_SHA and FREEZE_SHA" >&2; return 1; }
+  [ "$(gs $FREEZE_SHA $E/r69time_rule.md | s256)" = $RULE_H ] || { echo "the rule's sha256 is not the pinned one" >&2; return 1; }
+  gs $FREEZE_SHA $E/r69time_rule.md | head -1 | grep -q 'FROZEN before any pattern' || { echo "the rule's first line does not say FROZEN" >&2; return 1; }
+  [ "$(gs $FREEZE_SHA $E/r69list_evidence/fresh69.tsv | s256)" = $LIST_H ] || { echo "fresh69.tsv's sha256 is not the pinned one" >&2; return 1; }
+  [ "$(git -C "$M" rev-parse $FREEZE_SHA:tests/memfn/timing/r67time_ptime.py)" = $PTIME_BLOB ] || { echo "r67time_ptime.py's blob differs" >&2; return 1; }
+  [ "$(git -C "$M" rev-parse $U2T_SHA:tests/memfn/timing/u2time_bundle.py | cut -c1-12)" = 782e6176f1fd ] || { echo "u2time_bundle.py's blob is not 782e6176f1fd" >&2; return 1; }
+  for t in $CC clang objdump python3 make git shasum; do command -v $t >/dev/null 2>&1 || { echo "no $t on this box" >&2; return 1; }; done
+  [ -x "$M/scripts/borrowtree" ] || { echo "no $M/scripts/borrowtree" >&2; return 1; }
+  if [ "$(uname -s)" = Linux ]; then
+    command -v taskset >/dev/null 2>&1 || { echo "no taskset" >&2; return 1; }
+    $CC --version | head -1 | grep -q ' 15\.2' || { echo "gcc is not 15.2: $($CC --version | head -1)" >&2; return 1; }
+  fi
+  return 0
+}
+inputs() {   # every file the run reads, from git at its pin, into OUT/in and OUT/tools; re-checked on disk
+  local f
+  mkdir -p "$OUT/in" "$OUT/tools" || return 1
+  gs $FREEZE_SHA $E/r69time_rule.md > "$OUT/in/r69time_rule.md" || return 1
+  for f in fresh69.tsv verdict69.py texts69.py texts69.sha256; do gs $FREEZE_SHA $E/r69list_evidence/$f > "$OUT/in/$f" || return 1; done
+  gs $FREEZE_SHA tests/memfn/timing/u2time_pop.tsv > "$OUT/in/u2time_pop.tsv" || return 1
+  gs $TOOLS_SHA $E/r69job_evidence/c67losers.tsv > "$OUT/in/c67losers.tsv" || return 1
+  gs $FREEZE_SHA tests/memfn/timing/r67time_ptime.py > "$OUT/tools/r67time_ptime.py" || return 1
+  for f in objcheck_cmd.sh objcheck69.py stoppath.py; do gs $FREEZE_SHA $E/r69build_evidence/$f > "$OUT/tools/$f" || return 1; done
+  for f in r69run.sh r69time_prep.py jumps69.py; do gs $TOOLS_SHA $E/r69job_evidence/$f > "$OUT/tools/$f" || return 1; done
+  for f in u2time_bundle.py u2time_lib.py u2time_drv.c; do gs $U2T_SHA tests/memfn/timing/$f > "$OUT/tools/$f" || return 1; done
+  [ "$(s256 < "$OUT/in/r69time_rule.md")" = $RULE_H ] || { echo "STOP: the rule's sha256 differs on disk"; return 1; }
+  [ "$(s256 < "$OUT/in/fresh69.tsv")" = $LIST_H ] || { echo "STOP: fresh69.tsv's sha256 differs on disk"; return 1; }
+  [ "$(wc -l < "$OUT/in/fresh69.tsv" | tr -d ' ')" = 190 ] || { echo "STOP: fresh69.tsv does not hold 190 rows"; return 1; }
+  echo "r69 inputs COMPLETE rule $RULE_H list $LIST_H freeze $FREEZE_SHA tools $TOOLS_SHA"
+}
+run() { bash "$OUT/tools/r69run.sh" "$1" "$M" "$OUT" $N_SHA $O_SHA $CC $J $CPU; }
+case "${1:-}" in
+  --dry-run)
+    checks || exit 1
+    [ -e "$OUT/verdict.txt" ] && { echo "$OUT/verdict.txt is there already (a VOID re-run takes a new OUT)" >&2; exit 1; }
+    d=$(mktemp -d "${TMPDIR:-/var/tmp/pcrec-$(id -un)}/r69time-dry.XXXXXX") || exit 1
+    gs $FREEZE_SHA $E/r69list_evidence/verdict69.py > "$d/verdict69.py"; python3 -I -B "$d/verdict69.py" --selftest > "$d/selftest.txt" || { cat "$d/selftest.txt" >&2; exit 1; }
+    gs $TOOLS_SHA $E/r69job_evidence/r69run.sh > "$d/r69run.sh"; bash -n "$d/r69run.sh" || exit 1
+    echo "would borrow and build O ($O_SHA, twice, and its trace build) and N ($N_SHA) into $OUT, then bundle 190 rows, census,"
+    echo "  4 placements x 16 rounds x 3 arms (O N O2) on core $CPU with $CC -O2 (MIN_NS 300000), verdict69.py; reader selftest: $(grep -c ' ok$' "$d/selftest.txt") ok lines,"
+    echo "  '$(grep '^verdict selftest' "$d/selftest.txt")', '$(grep '^D8 selftest' "$d/selftest.txt")'; merge base of N with origin/main now: $(git -C "$M" merge-base $N_SHA origin/main 2>/dev/null | cut -c1-9)"
+    echo "boxqueue: not-before $NOT_BEFORE"
+    echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est 900"; echo "boxqueue: idle-ok"
+    echo "boxqueue: expect verdict=1 lines=^VERDICT "
+    exit 0 ;;
+  --ready)
+    for k in $PRE_KEY $UNITC_KEY; do s=$(bash "$M/scripts/boxqueue" state "$k" 2>/dev/null)
+      case "$s" in pending|running) echo "waiting on $k ($s)"; exit 75 ;; none|'') echo "waiting on $k (not in the queue yet)"; exit 75 ;; esac; done
+    l=$(cut -d. -f1 /proc/loadavg 2>/dev/null || echo 0); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
+    if [ -x "$M/scripts/loadshame" ] && ! "$M/scripts/loadshame" --present >/dev/null 2>&1; then echo "box not quiet (loadshame --present names a loader)"; exit 75; fi
+    exit 0 ;;
+  --prep-only|'') ;;
+  *) echo "usage: $0 [--dry-run|--ready|--prep-only]" >&2; exit 2 ;;
+esac
+checks || exit 1
+mkdir -p "$OUT" || exit 1
+inputs || exit 1
+for s in build bundle census so; do run $s || exit 1; done
+[ "${1:-}" = --prep-only ] && { python3 -I -B "$OUT/tools/r67time_ptime.py" x "$OUT/so" "$OUT/bundle" "$OUT/texts.tsv" "$OUT/drv" $CPU 300000 --check; exit $?; }
+run time || exit 1
+run verdict

@@ -1,0 +1,119 @@
+id	args	c67loser	pattern_esc
+007010dc85	-	y	(?xx)(?^)[a b]
+00ad1d45cf	-	y	[0-\\k]
+0319ca8293	-i -e utf8	n	[0-9]
+05a46ed3b3	-	n	a|b|c|d|e
+082a040a3d	-e utf8	n	\\p{Block=Arabic}
+0c72695416	-i -e utf8	n	\\p{blk=Basic_Latin}
+0cd9d45c98	-	y	[\\1-\\123]
+0cf77d87b7	-	n	\\p{blk=Basic_Latin}
+0df777dda5	-	n	[\\Qabc\\E]
+0e3f669f63	-e utf8	n	\\d{8}
+1199049bb6	-e utf8	n	(?a)\\s
+126572bdf4	-	n	[ab]|[cd]
+12c4ee0055	-e utf8	y	(*UCP)(?i)(?aP)[[:alpha:]]
+12dfe05885	-	y	[^\xce\x91-\xce\xb1]
+187723cfbd	-	n	\\d{32}
+1b4b07bfa8	-	n	[0-9]{17}
+1e4c7e4cd3	-	n	(?m)\\s$
+1e8f8a6dee	-	n	(*UCP)\\d
+1fd0a9972f	-i	y	[a-z]
+263e9e7f94	-	n	\\p{Pattern_White_Space}
+275621b76b	-	y	[^\\x{7f}\\x{80}]
+277ff02669	-	n	[+.0-9]{32}
+2961aee328	-e utf8	n	\\d{16}
+2e58036e1a	-	y	[a-\xce\xb1]
+2ff32ed395	-	n	\\d{16}
+315cff705c	-	n	.
+329f494f30	-	n	[^\\Qa\\E]
+33a54b9670	-	n	[^\\k]
+344db65a1e	-	n	[^\x7f\xc2\x80]
+346bca4476	-e utf8	n	[A-Z]{2}
+3b1b553d24	-	n	[0-9]{24}
+3b85cea6f0	-	n	[^.a.]
+3c5ac833f7	-	n	[^a-z ]
+418c23ab61	-	n	[A-a]
+43606e5ae4	-	n	\\d{8}
+49cd8cc782	-	n	[a-z0-9]
+4dedb3f4a2	-	n	[\\x41-\\x43]
+560f0291b6	-	n	[\\x80-\\xbf]
+585b0c375a	-	n	\\p{Emoji_Component}
+5bfa2af8e1	-	n	[a\xce\xb1]
+5cb1724a49	-	y	[]abc]
+5ed648e802	-	y	[\\Qa\\Q\\E]
+5fe9ef7f97	-	n	[\\g-\\k]
+60c3f3fe3b	-	n	\\d{4}
+6250e22996	-	n	[\\Qa-z\\E]
+650ac6c8fa	-	n	[^\xce\xb1]
+66cd89d7e1	-	n	\\p{Sentence_Terminal}
+683e59139b	-	n	[0-9]{25}
+689933d037	-	n	[\xf0\x9f\x8c\x80-\xf0\x9f\x98\x80]
+6914354deb	-	y	[\xe2\x82\xa0-\xe2\x82\xac]
+69d32064b5	-	n	[[.b\\]]
+6bfb38e331	-	n	[\\x80-\\xbf]{32}
+6c05eecada	-	n	[\\k<n>]
+6f4321541c	-	y	[a.b.]
+73754ed3da	-	n	(?<![a-c])\\d
+746390465a	-	y	[^A-a]
+74ff54088e	-	n	a|b|c|d|e|f|g|h
+77d63400af	-	y	[\\k-z]
+7a3e0c8f64	-	y	(?xx)[\\ -a]
+7c534ad4b0	-	n	[a[:b]
+80e3540378	-	n	\\b[A-Z]
+821f1e3f7c	-i	n	[^a]
+8aa4fa40de	-e utf8	n	\\p{Block:Cyrillic}
+8abbd9287e	-	n	[\\x80-\\xbf]{17}
+8c2f2615a9	-	n	\\p{Quotation_Mark}
+8e7c356df7	-	n	[\x7f\xc2\x80]
+94ef41723a	-	n	[\\15-\\17]
+97bb847061	-e utf8	y	\\s\\d
+9b7d909f83	-	y	[^\xf0\x9f\x8c\x80-\xf0\x9f\x98\x80]
+9c22be2c13	-	n	[A-Z]{2}
+9ca4ed8be7	-	n	[\xce\xb1\xce\xb2]
+a0f46fe193	-	n	[\xce\x91-\xce\xb1]
+a40dd0cb76	-	n	[A-Z]{25}
+a61bfdd4af	-	y	[^a-\xce\xb1]
+a8268965ae	-	n	[\\k'n']
+a82a6b14d0	-	n	[+.0-9]{17}
+abca3f91ad	-e utf8	n	\\b[A-Z]
+aea0e7db58	-	n	[A-Z]{17}
+b354a1032f	-	y	(*UCP)[[:graph:]]
+b3e83a5f9c	-	n	[\\x80-\\xbf]{25}
+b9546a1b78	-	n	[a-z]*\\b[0-9]
+b95dfb0110	-	n	\\p{blk=Latin_1_Sup}
+bae8baebeb	-	y	[^abc]
+bea1ac04f7	-i	y	[A-C]*\\b[a-c]
+bfdf000022	-	y	[0-\\g]
+c84c05d5bf	-	n	[a-c]\\B
+ca3268b6e5	-	n	[^]]
+ccc8ca8ce7	-	n	[\xf0\x9f\x98\x80]
+cf388cfc77	-	n	\\s\\d
+d43f8119a1	-	n	[A-Z]{32}
+d45e91c57e	-	n	[+.0-9]{25}
+db75addf78	-	n	[\x7f-\xc2\x80]
+db7abbad6f	-	n	[abc]{2,4}?
+ddc553b923	-	y	(*UCP)[[:print:]]
+de5c09441e	-	n	[\xc3\xa9\xc3\xa8\xc3\xaa]{3}
+df092f2431	-	n	[\\0-\\7]
+df2c8844b8	-	n	(*UCP)[[:cntrl:]]
+e081b832ad	-i	y	[^\\xe9]
+e10156b85f	-	y	[^\x7f-\xc2\x80]
+e18bcee40a	-e utf8	n	[A-a]
+e36f1de711	-e utf8	n	\\d{4}
+e3e1cc8e20	-	n	[\xe2\x82\xac]
+e43d3e1ca7	-	n	[\\g{1}]
+e4c923226a	-	n	(*UCP)[[:blank:]]
+e932b25817	-	n	b|[cd]
+ea574d8e6a	-	y	(*UCP)(?i)[\\xe0-\\xe9]
+ef4344614c	-e utf8	y	\\p{Bidi_Class:S}
+f02c3f515b	-	n	[a-c-e]
+f09545d771	-	n	(?m).$
+f389a5d033	-	y	[^\\x80-\\xbf]
+faa27bd0be	-	y	(?xx)[a\\tb]
+fb9aa84a7d	-e utf8	y	[a-z]
+fc4eba3e88	-	n	[^\xe2\x82\xa0-\xe2\x82\xac]
+fc9bce8b97	-	n	[\\1-\\7]
+fcdf373c7b	-e utf8	n	[\\400-\\777]
+fcf751f2b2	-	n	[aeiou]\\d
+ff41901f9b	-	y	[a-z]
+ff5b745ec2	-	n	[^]abc]
