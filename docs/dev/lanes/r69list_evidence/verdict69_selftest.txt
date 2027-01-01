@@ -1,0 +1,8 @@
+verdict selftest 9 of 9
+D8 class w=d=0                                                   ok
+D8 class w=d>0                                                   ok
+D8 class w>d, d=0                                                ok
+D8 class w>d, d>0                                                ok
+D8 class d or w unread                                           ok
+D8 class former bit-test class (3-4 compares in one 64-span)     ok
+D8 selftest 7 of 7
