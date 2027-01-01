@@ -17,6 +17,16 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K290 — FIXED (lane k290, 2026-12-31; no plan row: a bug, D203) — WRONG ANSWER AND OUT-OF-BOUNDS READ: a `\G` search from beyond the end of the subject
+
+`match_api.md` §3.1¶6: `startpos > n` returns 0. The DFA attempt walker (`emit_attempt`) bounds its loop by row: `0` (`^`), the subject's end, or `search_from` (every branch needs `\G`). Only the last lets a start past `n` into the loop, and no test stood before it: `\G`, `\Ga*`, `(?:\G|^)a*` and `\G(a)*` under `--no-captures` returned an empty match beyond the end; `\G(?!b)` and `(?<=b)\G` read past the buffer. 27 of 150 cases on main (`docs/dev/lanes/k290_repro.py`). The VM and every other search body answered right.
+
+- **Class:** a search body that starts at the caller's position without testing it against the length first; here the one row whose loop bound is that position itself.
+- **Rule broken:** the entry contract (§3.1¶6) is each body's own to keep; a bound that the subject's end does not cap needs the range test.
+- **Fix:** that row takes the DFA direction's own `range_guard` text (`dfa_dir_forward`), so one spelling of the test; abi 122 -> 123.
+- **Sibling sites:** `grep -nE 'if \((search_from|ctx->pos|lo|lower) > (subject_length|ctx->len|n)\)|range_guard\)' src/gen/*.c`: 20 lines on the fixed tree, every other start-from-caller body carries the test (the attempt loop's `subject_length` and `0` rows need none); 1 unguarded site, this one.
+- **Why no suite saw it:** the `startpos > n` rows (`tests/base/startpos.rxt`) held no `\G` pattern, and the other populations that go past the end (S439, S1321, the startbnd and match-here drivers) hold none either. Rows added there; sabotage S6120, S6121.
+
 ## K289 — FIXED (lane vmtwin, 2026-12-31) (found by main in the cloud planted-bug run at 1438b4f50; no plan row: a bug, D203) — TESTS: a pattern whose search moved to the DFA stopped testing the VM, and nothing said so
 
 `make test` answers each corpus pattern with the engine the compiler picks. Since a338a8632 (`-fvm-free-search`, D257) the search of a pattern whose groups stand at fixed places runs on the DFA; its artifact still says `RX_ENGINE "vm"`, and `RX_VM_SEARCH` moved from `"vm"` to `"dfa"`. 611 of 9,634 corpus blocks, in 113 files, moved so; a planted bug in the VM was not seen on them any more. No answer of pcrec's was wrong: all 611 answer right on the VM.

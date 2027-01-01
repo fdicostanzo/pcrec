@@ -54,7 +54,7 @@
  * abi ritual fires next, bump this ONE constant; grep for its old value
  * finds both emission sites plus every out-of-tree reader the ritual's own
  * site list already enumerates. */
-#define PCREC_ARTIFACT_ABI 122
+#define PCREC_ARTIFACT_ABI 123
 
 /* Writes the PROVENANCE line: a C comment naming pcrec, the compiler's abi, and the pattern this artifact matches.
  *
@@ -18245,6 +18245,11 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
 
     PCREC_CAND_TRACE_REC("BOUND", CAND_ROUTE_NAME(bsel.route), bound->tok, "attempt-bound");
     CAND_HIT(CAND_SLOT_BOUND, &bsel, bound, "attempt-bound");
+    /* [K290] match_api.md §3.1¶6: a start past the end answers 0. The loop's
+     * own test sees to that where the bound is the subject's end or offset 0;
+     * `gstart`'s bound is the start itself, so it takes the range guard. */
+    if (bound->u.bound.one == CAND_ONE_FROM)
+        pcrec_sb_puts(c, dfa_dir_forward.range_guard);
     pcrec_sb_printf(c, "    size_t start;\n"
                  "    const size_t start_max = %s;\n", bound->u.bound.start_max);
     pcrec_sb_printf(c, "    for (start = %s; start <= start_max; start++) {\n", first);

@@ -150,3 +150,76 @@ m "axxxz" 0 5
 ms 0 "axxxz" 0 5
 ms 1 "byyyaxxxz" 4 9
 ns 5 "axxxz"
+
+# [K290] startpos > n under `\G`. The attempt loop's bound there is the
+# caller's own start, so nothing but the entry's range test stops a start past
+# the end: these returned an empty match beyond `n` (and `\G(?!b)`,
+# `(?<=b)\G` read past the buffer). The rows at P == n are the other side of
+# the same test (a guard one short loses them). P > n is pcrec's contract
+# (match_api.md §3.1), not a libpcre2 answer (it refuses the offset).
+# pcre2-only
+pattern \G
+features assertions
+ms 0 "" 0 0
+ns 1 ""
+ns 2 ""
+ms 2 "ab" 2 2
+ns 3 "ab"
+ns 4 "ab"
+
+# pcre2-only
+pattern \Ga*
+features assertions
+ms 0 "aa" 0 2
+ms 2 "aa" 2 2
+ns 3 "aa"
+ns 9 "aa"
+ns 1 ""
+
+# pcre2-only
+pattern (?:\G|^)a*
+features assertions
+ms 2 "aa" 2 2
+ns 3 "aa"
+ns 1 ""
+
+# pcre2-only
+pattern \G(a)*
+features assertions
+ms 2 "aa" 2 2
+ns 3 "aa"
+ns 1 ""
+
+# pcre2-only
+pattern \G(?!b)
+features assertions,lookaround
+ms 0 "ab" 0 0
+ns 1 "ab"
+ms 2 "ab" 2 2
+ns 3 "ab"
+ns 1 ""
+
+# pcre2-only
+pattern (?<=b)\G
+features assertions,lookaround
+ms 2 "ab" 2 2
+ms 1 "ba" 1 1
+ns 2 "ba"
+ns 3 "ab"
+ns 1 ""
+
+# The same bound reached through `A&B` under `\G`.
+# pcre2-only
+pattern \G(?:a*&(?:aa)*)
+features all,bool-ops
+ms 2 "aa" 2 2
+ns 3 "aa"
+ns 4 "aa"
+
+# The control: one branch has no `\G`, so the bound is the subject's end.
+# pcre2-only
+pattern \Ga|b
+features assertions
+ms 2 "aab" 2 3
+ns 3 "aab"
+ns 4 "aab"
