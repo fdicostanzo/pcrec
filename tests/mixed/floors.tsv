@@ -1,0 +1,46 @@
+# [FEATURE-MIX] the least rows each reader must see of each kind, `with & / without`; read by mixed_check.py, printed by
+# `run_mixed_tests.sh --pin`. Today's counts: a row added needs no edit, a kind that falls is red. Lower a number only when
+# a route or a refusal moved on purpose, and say which; better, add a row to mixed_set.py that takes the kind again.
+# `-` is a cell that cannot hold a row:
+#   and, filter-in, filter-out, several-filters: only a pattern with `&` has them; refused: only `&` rows are listed for a refusal
+#   engine-vm, groups-moving-dfa with `&`: the VM has no `&`, and groups that move beside one are refused (the row
+#     moving-groups-and; docs/spec/pattern_language.md 7.13p4)
+#   groups-moving-dfa for corpus and sweep: neither passes --engine=dfa; engine-vm for axis: --engine=dfa excludes the VM
+#   caseless, utf8, ucp and what they lead to, for sweep: its argv streams pass the row's features and none of its options
+#     (only an option written in the pattern reaches it: (?i:..), (*UCP)); its --bases arms run the corpus under utf8
+#   search-char-step: with `&` the word boundary that asks for it is refused (the row ucp-boundary-and); for sweep: a utf8 search
+#kind	list	corpus	axis	sweep
+alternatives	11/7	11/7	11/6	11/7
+and	61/-	61/-	61/-	61/-
+can-be-empty	2/1	2/1	2/1	2/1
+caret	10/4	10/4	10/4	10/4
+caseless	3/4	3/4	3/4	1/-
+counted	18/9	18/9	18/9	18/9
+dollar	10/2	10/2	10/2	10/2
+engine-vm	-/6	-/13	-/-	-/13
+filter-in	14/-	14/-	14/-	14/-
+filter-out	47/-	47/-	47/-	48/-
+from-start-G	1/1	1/1	1/1	1/1
+groups-fixed	7/6	7/6	7/6	7/6
+groups-moving-dfa	-/4	-/-	-/5	-/-
+lazy	2/1	2/1	2/1	2/1
+line-anchor	2/1	2/1	2/1	2/1
+lookahead-longer	2/1	2/1	2/1	2/1
+lookahead-one	8/4	8/4	8/4	8/4
+lookbehind-longer	2/1	2/1	2/1	2/1
+lookbehind-one	4/2	4/2	4/2	4/2
+needed-byte	31/21	31/21	31/20	31/22
+refused	3/-	3/-	3/-	2/-
+repeated-group	5/3	5/3	5/2	5/3
+search-char-step	-/1	-/1	-/1	-/-
+search-from-end	4/1	4/1	4/1	4/1
+search-landmark	2/5	2/3	2/5	2/4
+search-none	2/1	2/1	2/1	2/1
+search-one-start	12/6	12/6	12/6	12/6
+search-plain	34/9	34/11	34/9	35/11
+search-window	4/8	4/8	4/8	4/8
+several-filters	7/-	7/-	7/-	7/-
+ucp	2/2	2/2	2/2	3/1
+unlimited	48/21	48/21	48/20	49/21
+utf8	5/5	5/5	5/5	-/-
+word-boundary	3/6	3/6	3/6	4/6

@@ -12,7 +12,10 @@ usage: moving_check.py PCREC WORKDIR [-j N] [--vm] POPULATION[:SEED:N] ...
   corpus    every pattern of tests/**/*.rxt whose `--engine=dfa` artifact holds a finish; corpus:K:N takes the K-th of every N
   guard     the judge itself (`judge_check`); every entry at a start inside a UTF-8 character, and of an ill-formed text under -futf-check (moving_guard.c)
   others    finish_pops.py's: named, big, family, empties, page, anchored, utf8
-REACH: what the emitted text of a population's artifacts must contain, red at zero. Prints FAIL: lines; exit 1 on one."""
+REACH: what the emitted text of a population's artifacts must contain, red at zero.
+RECORDS: each artifact is written again by the pcrec-harness beside PCREC with --harness=state-records, which refuses a record the
+writer of its states (src/gen/state_code.c) must not be given: the same artifact, no refusal, and the states whose records were
+checked counted, red at fewer than it wrote. Prints FAIL: lines; exit 1 on one."""
 import argparse
 import os
 import re
@@ -51,6 +54,22 @@ def reason(why):
 def walk(art):
     """the walks of an artifact, its `__groups` functions"""
     return b''.join(re.findall(rb'(?s)__groups\(const.*?\n}\n', art))
+
+
+def by_records(t, o, p, art):
+    """what is wrong with the records of an artifact's walks, or the number of them that were checked"""
+    harness = os.path.join(os.path.dirname(t.pcrec), 'pcrec-harness')
+    r = F.subprocess.run([harness, '--harness=state-records', '-p', 'rx', '--features', 'all', '--engine=dfa', '-o', '-',
+                          *(['-e', 'utf8'] if 'u' in o else []), *(['-i'] if 'i' in o else []), *(['--ucp'] if 'p' in o else []),
+                          '--pattern', p], capture_output=True, timeout=t.t_cc)
+    if r.returncode:
+        return 'the record check: ' + r.stderr.decode('utf8', 'replace').strip()[:300]
+    if r.stdout != art:
+        return 'the record check gives another artifact'
+    n = [(int(x), int(y)) for x, y in re.findall(rb'STATERECORDS \S+__groups states=(\d+) checked=(\d+)', r.stderr)]
+    if not n or any(checked < max(1, states) for states, checked in n):
+        return 'the record check did not see every state of a walk, (written, checked): %r' % n
+    return sum(checked for _, checked in n)
 
 
 def by_vm(subs, got, vm):
@@ -190,6 +209,7 @@ def main():
 
     unreached = []      # of `named`: a group that no match sets
     whole_too = []      # the tags whose whole-text artifact was asked too
+    walked = []         # (tag, states whose records were checked)
 
     def one(job):
         """-> (kind, detail, matches, artifact, what the VM was: 1 a second witness, 2 the only one, -1 asked and silent)"""
@@ -200,6 +220,11 @@ def main():
                 return ('refused' if got.startswith('refused: pcrec: ') else 'wrong'), got, 0, b'', 0
             if pop == 'corpus' and HOLDS not in got[2]:
                 return 'none', '', 0, b'', 0
+            if HOLDS in got[2]:
+                n = by_records(t, o, p, got[2])
+                if isinstance(n, str):
+                    return 'wrong', n, 0, got[2], 0
+                walked.append((tag, n))
             if got[1]:
                 whole_too.append(tag)
             if pop == 'named' and unset_groups(got[0]) != finish_pops.NEVER_SET.get(name, []):
@@ -309,6 +334,10 @@ def main():
             whole = sum(x.startswith('m%d_' % k) for x in whole_too)
             if whole * 100 < WHOLE * len(have):
                 F.bad('%s: only %d of %d artifacts have the whole-text one beside them' % (spec, whole, len(have)))
+            states = [n for tag, n in walked if tag.startswith('m%d_' % k)]
+            if have and not states:
+                F.bad('%s: the record check walked no state' % spec)
+            print('  records: %d states of %d artifacts, each held to what the writer promises' % (sum(states), len(states)))
             alone = sum(x[4] == 2 for x in res)
             if alone * 100 > ALONE * len(rows):
                 F.bad('%s: the forced VM alone judged %d of %d patterns' % (spec, alone, len(rows)))

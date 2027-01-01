@@ -1,0 +1,64 @@
+
+^(\w+),(\w+)$  known start: 4 states, 1 registers
+  start (byte before: [None]) -> (0, ())
+  0 --0123456789AB--> 1  writes: -
+  1 --,--> 2  writes: -
+  1 --0123456789AB--> 1  writes: -
+  2 --0123456789AB--> 3  writes: r0 = (ptrdiff_t)p - 2;
+  3 --0123456789AB--> 3  writes: -
+  3 may end before eof: ((('s', 0), ('p', 0)), (('s', 0), ('r', 0, 0)), (('r', 0, 1), ('p', 0)))
+  3 may end before nl: ((('s', 0), ('p', 0)), (('s', 0), ('r', 0, 0)), (('r', 0, 1), ('p', 0)))
+
+(\w+)=(\w+)  any start: 4 states, 2 registers
+  start (byte before: any) -> (0, ())
+  start (byte before: [None]) -> (0, ())
+  0 --!"#$%&'()*+,--> 0  writes: -
+  0 --0123456789AB--> 1  writes: r0 = (ptrdiff_t)p - 1;
+  0 --=--> 0  writes: -
+  1 --!"#$%&'()*+,--> 0  writes: -
+  1 --0123456789AB--> 1  writes: -
+  1 --=--> 2  writes: -
+  2 --!"#$%&'()*+,--> 0  writes: -
+  2 --0123456789AB--> 3  writes: r1 = (ptrdiff_t)p - 2;
+  2 --=--> 0  writes: -
+  3 --0123456789AB--> 3  writes: -
+  3 may end before !"#$%&'()*+,: ((('r', 0, 0), ('p', 0)), (('r', 0, 0), ('r', 1, 0)), (('r', 1, 1), ('p', 0)))
+  3 may end before 0123456789AB: ((('r', 0, 0), ('p', 0)), (('r', 0, 0), ('r', 1, 0)), (('r', 1, 1), ('p', 0)))
+  3 may end before =: ((('r', 0, 0), ('p', 0)), (('r', 0, 0), ('r', 1, 0)), (('r', 1, 1), ('p', 0)))
+  3 may end before eof: ((('r', 0, 0), ('p', 0)), (('r', 0, 0), ('r', 1, 0)), (('r', 1, 1), ('p', 0)))
+
+(\w+)=(\w+);  any start: 5 states, 2 registers
+  start (byte before: any) -> (0, ())
+  start (byte before: [None]) -> (0, ())
+  0 --!"#$%&'()*+,--> 0  writes: -
+  0 --0123456789AB--> 1  writes: r0 = (ptrdiff_t)p - 1;
+  0 --;--> 0  writes: -
+  0 --=--> 0  writes: -
+  1 --!"#$%&'()*+,--> 0  writes: -
+  1 --0123456789AB--> 1  writes: -
+  1 --;--> 0  writes: -
+  1 --=--> 2  writes: -
+  2 --!"#$%&'()*+,--> 0  writes: -
+  2 --0123456789AB--> 3  writes: r1 = r0;  r0 = (ptrdiff_t)p - 1;
+  2 --;--> 0  writes: -
+  2 --=--> 0  writes: -
+  3 --!"#$%&'()*+,--> 0  writes: -
+  3 --0123456789AB--> 3  writes: -
+  3 --;--> 4  writes: -
+  3 --=--> 2  writes: -
+  4 may end before !"#$%&'()*+,: ((('r', 1, 0), ('p', 0)), (('r', 1, 0), ('r', 0, -1)), (('r', 0, 0), ('p', 1)))
+  4 may end before 0123456789AB: ((('r', 1, 0), ('p', 0)), (('r', 1, 0), ('r', 0, -1)), (('r', 0, 0), ('p', 1)))
+  4 may end before ;: ((('r', 1, 0), ('p', 0)), (('r', 1, 0), ('r', 0, -1)), (('r', 0, 0), ('p', 1)))
+  4 may end before =: ((('r', 1, 0), ('p', 0)), (('r', 1, 0), ('r', 0, -1)), (('r', 0, 0), ('p', 1)))
+  4 may end before eof: ((('r', 1, 0), ('p', 0)), (('r', 1, 0), ('r', 0, -1)), (('r', 0, 0), ('p', 1)))
+
+^(?:(\w+),)+  known start: 3 states, 1 registers
+  start (byte before: [None]) -> (0, ())
+  0 --0123456789AB--> 1  writes: r0 = (ptrdiff_t)p - 1;
+  1 --,--> 2  writes: -
+  1 --0123456789AB--> 1  writes: -
+  2 --0123456789AB--> 1  writes: r0 = (ptrdiff_t)p - 1;
+  2 may end before !"#$%&'()*+-: ((('s', 0), ('p', 0)), (('r', 0, 0), ('p', 1)))
+  2 may end before ,: ((('s', 0), ('p', 0)), (('r', 0, 0), ('p', 1)))
+  2 may end before 0123456789AB: ((('s', 0), ('p', 0)), (('r', 0, 0), ('p', 1)))
+  2 may end before eof: ((('s', 0), ('p', 0)), (('r', 0, 0), ('p', 1)))

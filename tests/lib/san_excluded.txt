@@ -20,6 +20,8 @@ tests/axes/run_axes.sh	OWN-TIER	opt-in make test-axes / K-sweep, a multi-hour ax
 tests/axes/run_ksweep.sh	OWN-TIER	opt-in make test-axes / K-sweep, a multi-hour axis sweep outside make san's budget
 tests/axes/run_arm_floors.sh	OWN-TIER	opt-in make test-axes / cloud axes shard 1: an emit_sweep --arms start DIFFER-floor run over the corpus (compiler text only, runs no compiled C), outside make san's budget
 tests/bench/run_bench.sh	NOT-A-SUITE	performance benchmark; timings under a sanitizer are meaningless
+tests/mixed/run_mixed_tests.sh	OWN-TIER	its generated C is tests/mixed/*.rxt through tests/harness/run.sh, which the manifest runs over the whole corpus; the rest reads listings and emitted text
+tests/factproof/run_fact_proof.sh	NO-C-RUN	reads the compiler's facts listing only; no emitted C is compiled
 tests/bool_ops/run_span_check.sh	OWN-TIER	run by run_bool_ops_tests.sh, which is in the manifest and hands it SANFLAGS, so its slice rides the san axes there; the full run is the opt-in make test-span-check
 tests/captures/run_span_store.sh	NO-C-RUN	compiles emitted text to assembly and reads it; runs no compiled C
 tests/checkers_d27/run_checkers_d27.sh	DEFER-PLAIN	gen.py compiles every matcher with plain gcc -O1 -w, no $GENCFLAGS (compiler axis only if wired)

@@ -335,6 +335,13 @@ typedef struct {
      * error as text, or the reason there is none. The artifact is the
      * ordinary one. */
     unsigned finish_listing : 1;
+    /* `--harness=state-records`: a check that changes no byte. The one writer of
+     * a DFA written as code (src/gen/state_code.c) refuses a customer's record,
+     * of a state or of a start, that breaks state_code.h's promises (a byte with
+     * two ways, a jump to no place), and prints `STATERECORDS`, the machine's name,
+     * the states it wrote and those whose records it checked to stderr. Off on
+     * every shipped compile. */
+    unsigned state_records : 1;
     /* [REQ-EMPTYCAT] span_arms E1 (§3.7): the sixth, `--harness=restore=`,
      * the necessary-run walk's RESTORED ARMS (`PCREC_WALK_ARM` bits,
      * src/facts/walk_arms.def), read once at the walk entry into its
@@ -3873,7 +3880,8 @@ typedef struct {
 
 /* [ENG-TDFA] RF-4 the operation list the step of state `st` on cell `c`
  * runs, 0 = none: the one read of `DState.op`. A reader that takes a
- * self-loop for a stay asks this too, on a machine that can have one. */
+ * self-loop for a stay asks `pcrec_dfa_stays_same` on a machine that can
+ * have one. */
 static inline int pcrec_dfa_step_op(const DState *st, int c)
 {
     return st->op ? st->op[c] : 0;
@@ -4177,6 +4185,22 @@ enum { PCREC_FIN_NEVER, PCREC_FIN_LAST, PCREC_FIN_ROW };
 static inline int pcrec_dfa_ncell(const Dfa *d)
 {
     return d->ncls + (d->island ? d->nchr : 0) + (d->org && d->org->has_nl);
+}
+
+/* Does state `s` stay where it is on cell `cell` of its row (0 to
+ * `pcrec_dfa_ncell`: a byte class, an island's character atom, or a finish's last
+ * newline)? The one spelling of that question. A step INTO a state named otherwise (a start, the head of a
+ * chain) is another question and does not come here. */
+static inline bool pcrec_dfa_stays(const Dfa *d, int s, int cell)
+{
+    return d->st[s].tr[cell] == s;
+}
+
+/* The same, by a step that runs operation list `list`: what a loop over such
+ * steps has to ask on a machine whose steps can write (`pcrec_dfa_step_op`). */
+static inline bool pcrec_dfa_stays_same(const Dfa *d, int s, int cell, int list)
+{
+    return pcrec_dfa_stays(d, s, cell) && pcrec_dfa_step_op(&d->st[s], cell) == list;
 }
 
 /* View `w` (`PcrecOrigins`) of a finish's state `s`. */

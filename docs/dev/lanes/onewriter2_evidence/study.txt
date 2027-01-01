@@ -1,0 +1,10 @@
+log-class      M1    1 records, median  167 B  t   1045 cycles, wrong guesses 20.09 | u   1066 cycles, wrong guesses 21.23 | s    406 cycles, wrong guesses  0.01 | n    407 cycles, wrong guesses  0.01
+log-class      M   200 records, median  167 B  t   1003 cycles, wrong guesses 17.87 | u   1003 cycles, wrong guesses 17.86 | s    425 cycles, wrong guesses  0.30 | n    427 cycles, wrong guesses  0.33
+comma-8-lazy   M1    1 records, median  119 B  t    963 cycles, wrong guesses 15.35 | u    985 cycles, wrong guesses 17.55 | s    305 cycles, wrong guesses  0.00 | n    283 cycles, wrong guesses  0.00
+comma-8-lazy   M   200 records, median  119 B  t    910 cycles, wrong guesses 11.00 | u    899 cycles, wrong guesses 12.36 | s    318 cycles, wrong guesses  0.13 | n    310 cycles, wrong guesses  0.11
+comma-8-class  M1    1 records, median  119 B  t    966 cycles, wrong guesses 15.27 | u    998 cycles, wrong guesses 17.03 | s    322 cycles, wrong guesses  0.01 | n    343 cycles, wrong guesses  0.01
+comma-8-class  M   200 records, median  119 B  t    904 cycles, wrong guesses 12.89 | u    919 cycles, wrong guesses 12.46 | s    343 cycles, wrong guesses  0.23 | n    354 cycles, wrong guesses  0.24
+syslog         M1    1 records, median   51 B  t    269 cycles, wrong guesses  3.39 | u    229 cycles, wrong guesses  2.01 | s    139 cycles, wrong guesses  0.00 | n    135 cycles, wrong guesses  0.00
+syslog         M   200 records, median   51 B  t    287 cycles, wrong guesses  3.88 | u    296 cycles, wrong guesses  4.17 | s    143 cycles, wrong guesses  0.00 | n    143 cycles, wrong guesses  0.00
+words-16       M1    1 records, median   91 B  t    844 cycles, wrong guesses 18.52 | u    835 cycles, wrong guesses 18.20 | s    300 cycles, wrong guesses  0.00 | n    300 cycles, wrong guesses  0.01
+words-16       M   200 records, median   91 B  t    996 cycles, wrong guesses 24.02 | u    991 cycles, wrong guesses 23.74 | s    300 cycles, wrong guesses  0.01 | n    305 cycles, wrong guesses  0.01

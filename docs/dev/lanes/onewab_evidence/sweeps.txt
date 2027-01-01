@@ -1,0 +1,105 @@
+# sweeps.sh, unit A: 52d0b1999 against 9ae9465eb
+## emit_sweep --streams c-default,c-vm,emit-ir,composition,dumps,facts,emit-ir-auto,stderr
+===== REAL RUN: ref:52d0b1999  vs  tree-rev:9ae9465eb333346aae4aa24e3786a0be1e761ce3 =====
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8976 both_refuse=657 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8970 both_refuse=663 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+elapsed: 98.6s
+emit_sweep: DONE rc=0
+## emit_sweep --no-differ-floor --streams c-default,stderr --extra=--engine=dfa
+===== REAL RUN: ref:52d0b1999  vs  tree-rev:9ae9465eb333346aae4aa24e3786a0be1e761ce3 =====
+  population=9633 both_ok(reach)=6757 both_refuse=2876 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 78.5s
+emit_sweep: DONE rc=0
+## emit_sweep --no-differ-floor --streams c-default,stderr --extra=--engine=dfa --tune=-2
+===== REAL RUN: ref:52d0b1999  vs  tree-rev:9ae9465eb333346aae4aa24e3786a0be1e761ce3 =====
+  population=9633 both_ok(reach)=6757 both_refuse=2876 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 77.2s
+emit_sweep: DONE rc=0
+## emit_sweep --no-differ-floor --streams c-default,c-vm,emit-ir,composition,stderr --extra=--tune=-2
+===== REAL RUN: ref:52d0b1999  vs  tree-rev:9ae9465eb333346aae4aa24e3786a0be1e761ce3 =====
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8976 both_refuse=657 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+elapsed: 83.6s
+emit_sweep: DONE rc=0
+## emit_sweep --no-differ-floor --streams c-default,c-vm,emit-ir,composition,stderr --extra=-fno-vm-free-search
+===== REAL RUN: ref:52d0b1999  vs  tree-rev:9ae9465eb333346aae4aa24e3786a0be1e761ce3 =====
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8976 both_refuse=657 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+elapsed: 69.4s
+emit_sweep: DONE rc=0
+facts [default] patterns=7386 listed=6819 movers=0
+facts [--engine=dfa] patterns=7386 listed=4948 movers=0
+facts [--tune=-2] patterns=7386 listed=6819 movers=0
+facts [-fno-vm-free-search] patterns=7386 listed=6819 movers=0
+facts_sweep: DONE rc=0
+sweeps: DONE rc=0
+
+# sweeps.sh, unit B: 52d0b1999 against add8f5d5e
+## emit_sweep --streams c-default,c-vm,emit-ir,composition,dumps,facts,emit-ir-auto,stderr
+===== REAL RUN: ref:52d0b1999  vs  tree-rev:add8f5d5e =====
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8976 both_refuse=657 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8970 both_refuse=663 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+elapsed: 128.8s
+emit_sweep: DONE rc=0
+## emit_sweep --no-differ-floor --streams c-default,stderr --extra=--engine=dfa
+===== REAL RUN: ref:52d0b1999  vs  tree-rev:add8f5d5e =====
+  population=9633 both_ok(reach)=6757 both_refuse=2876 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 79.4s
+emit_sweep: DONE rc=0
+## emit_sweep --no-differ-floor --streams c-default,stderr --extra=--engine=dfa --tune=-2
+===== REAL RUN: ref:52d0b1999  vs  tree-rev:add8f5d5e =====
+  population=9633 both_ok(reach)=6757 both_refuse=2876 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+elapsed: 80.6s
+emit_sweep: DONE rc=0
+## emit_sweep --no-differ-floor --streams c-default,c-vm,emit-ir,composition,stderr --extra=--tune=-2
+===== REAL RUN: ref:52d0b1999  vs  tree-rev:add8f5d5e =====
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8976 both_refuse=657 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+elapsed: 89.3s
+emit_sweep: DONE rc=0
+## emit_sweep --no-differ-floor --streams c-default,c-vm,emit-ir,composition,stderr --extra=-fno-vm-free-search
+===== REAL RUN: ref:52d0b1999  vs  tree-rev:add8f5d5e =====
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=8976 both_refuse=657 movers=0 asymmetric=0
+  population=9633 both_ok(reach)=9633 both_refuse=0 movers=0 asymmetric=0
+  population=534 both_ok(reach)=40 both_refuse=494 movers=0 asymmetric=0
+elapsed: 72.9s
+emit_sweep: DONE rc=0
+facts [default] patterns=7386 listed=6819 movers=0
+facts [--engine=dfa] patterns=7386 listed=4948 movers=0
+facts [--tune=-2] patterns=7386 listed=6819 movers=0
+facts [-fno-vm-free-search] patterns=7386 listed=6819 movers=0
+facts_sweep: DONE rc=0
+sweeps: DONE rc=0

@@ -107,3 +107,9 @@ tests/lookaround/lookbehind_run_start.rxt:739	--features lookaround,assertions,a
 # pinregen (2026-12-31): +2 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
 tests/shown/words.rxt:65	--features all	5c62285c647b347d295c62
 tests/shown/words.rxt:76	--features all --encoding=utf8	5c62285c647b347d295c62
+# pinregen (2026-12-31): +5 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/mixed/filters.rxt:6	--features all,bool-ops	5c62283f3a5b612d7a5f5d5c772a267e283f3a69667c656c73657c666f727c7768696c657c72657475726e29295c62
+tests/mixed/filters.rxt:96	-i --features all,bool-ops	5c62283f3a5b612d7a5d2b267e283f3a73656c6563747c66726f6d7c776865726529262e2a6f2e2a295c62
+tests/mixed/groups.rxt:116	--features all	283f3c215c7729285c647b312c347d292870787c656d29283f215c7729
+tests/mixed/routes.rxt:163	-i --features all	5c62283f3a7761726e7c6572726f7229283f3a696e67293f5c62
+tests/mixed/routes.rxt:194	--features all	5c625c642b5c62283f21203f283f3a70787c656d2929

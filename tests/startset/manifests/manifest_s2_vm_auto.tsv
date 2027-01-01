@@ -459,7 +459,6 @@ tests/recursion/framebuffer.rxt:102	--engine=vm	28617c6161292b62
 tests/recursion/k93.rxt:195	--features recursion	283f3a62283f5229617c612b29
 tests/recursion/k93.rxt:279	--features recursion,assertions --engine=vm	283f3a62283f5229617c612b283f3a5c627c2929
 tests/startset/giveup.rxt:16	--features all --engine=vm	283f3d283f3a617c627c78292a632978
-tests/startset/vmhat.rxt:15	--features all	5c28283f3a5b5e28295d7c283f5229292a5c29
 tests/startset/vmhat.rxt:153	--features all --engine=vm	283f3d61622961286229
 tests/startset/vmhat.rxt:243	--features all	283f3a787c2861295c31293f62
 tests/startset/vmhat.rxt:269	--features all	283f692928636129745c31
@@ -1227,3 +1226,6 @@ tests/size/overflow_prefilter.rxt:27	--features unicode-props --encoding=utf8	28
 tests/size/overflow_prefilter.rxt:55	--features unicode-props --encoding=utf8	285c707b4c7d7b312c36347d295c707b4e7d7b312c36347d40285c707b4c7d7b312c36347d29
 tests/size/overflow_prefilter.rxt:8	--features unicode-props --encoding=utf8	5c707b4c757d5c707b4c7d7b312c38307d2c205c707b4c757d5c707b4c7d7b312c38307d
 tests/size/overflow_prefilter.rxt:83		28785b61625d2a615b61625d7b31357d797c7a5b61625d2a615b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d5b61625d777c765b63645d2a635b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d5b63645d777c755b65665d2a655b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d5b65665d777c6d6e6f7030313233343536373839414243444546292b71
+# pinregen (2026-12-31): +2 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/mixed/groups.rxt:135	--features all	285c77295c31
+tests/mixed/groups.rxt:144	--features all	5c28283f3a5b5e28295d7c283f5229292a5c29

@@ -1,0 +1,39 @@
+# tests/factproof/floors.tsv -- [FACT-PROOF] floors of fact_proof.py's counts, and the known reasons a pattern is not asked.
+# `run_fact_proof.sh --pin` prints the lines below; a floor is 98 % of that day's count, so a corpus that grows needs no edit.
+# floor: red below it, or at 0. reason: only its NAME is held (a new reason is red), of a pattern `not asked` or a claim that
+# `cannot be said`; the number is the count on the day of the pin.
+# A fall means pcrec states less, `&` accepts less, or a claim lost its force (the twin lines): find which before lowering one.
+floor	byte	proved	3626
+reason	cannot be said	a repeat stands on the group	64
+reason	cannot be said	a set of bytes	1043
+reason	cannot be said	counted in bytes	1681
+reason	cannot be said	groups not read	6
+reason	cannot be said	part of a character	504
+reason	cannot be said	the marks leave no text	9
+floor	dead	proved	15
+floor	distance	proved	2670
+floor	first	proved	1986
+floor	group	proved	428
+floor	mixed set	patterns with a proved claim	47
+reason	not asked	`&` refuses \G	147
+reason	not asked	`&` refuses a VM construct	830
+reason	not asked	`&` refuses a call	444
+reason	not asked	`&` refuses a comment or a \Q that runs into the wrapper	6
+reason	not asked	`&` refuses a line anchor	151
+reason	not asked	`&` refuses a lookaround or \b	2993
+reason	not asked	`&` refuses an anchor on some paths only	43
+reason	not asked	`&` refuses size	30
+reason	not asked	matches nothing	48
+reason	not asked	`&` refuses its nesting inside the wrapper	2
+reason	not asked	states nothing that is asked	94
+reason	not asked	the pattern itself is refused	609
+floor	patterns	with a claim answered	2489
+floor	run	proved	886
+floor	twin byte	reads some	3609
+floor	twin dead	reads some	15
+floor	twin distance	reads some	2641
+floor	twin first	reads some	1968
+floor	twin group	reads some	428
+floor	twin run	reads some	885
+floor	twin width	reads some	1991
+floor	width	proved	2033

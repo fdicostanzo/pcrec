@@ -1,0 +1,38 @@
+--- a/scripts/emit_sweep.py
++++ b/scripts/emit_sweep.py
+@@ -857,7 +857,7 @@
+ 
+ 
+ def compile_stream_ir_auto(pcrec_bin, pattern, timeout, extra=()):
+-    argv = [pcrec_bin, "--features", features_of(pattern)] + opt_argv(extra) + ["--emit-ir"]
++    argv = [pcrec_bin, "--features", "all"] + opt_argv(extra) + ["--emit-ir"]
+     argv += _pattern_argv(pcrec_bin, pattern)
+     rc, out, err = run(argv, timeout)
+     v = compile_verdict(rc, err)
+@@ -898,7 +898,7 @@
+ def compile_stream_stderr(pcrec_bin, pattern, timeout, extra=()):
+     parts = []
+     for engine in (None, "vm"):
+-        argv = [pcrec_bin, "-p", "rx", "--features", features_of(pattern)]
++        argv = [pcrec_bin, "-p", "rx", "--features", "all"]
+         if engine:
+             argv.append(f"--engine={engine}")
+         argv += opt_argv(extra) + ["-o", "-"] + _pattern_argv(pcrec_bin, pattern)
+@@ -1439,7 +1439,7 @@
+ 
+ 
+ def compile_stream_ir(pcrec_bin, pattern, timeout, extra=()):
+-    argv = [pcrec_bin, "--features", features_of(pattern), "--engine=vm"] + opt_argv(extra) + ["--emit-ir"]
++    argv = [pcrec_bin, "--features", "all", "--engine=vm"] + opt_argv(extra) + ["--emit-ir"]
+     argv += _pattern_argv(pcrec_bin, pattern)
+     rc, out, err = run(argv, timeout)
+     return compile_ok(rc, out, err, f"stream {pattern!r} {pcrec_bin}")
+@@ -4670,7 +4670,7 @@
+         patterns = patterns[:args.limit]
+         log(f"[emit_sweep] --limit {args.limit}: truncated corpus to {len(patterns)} rows")
+     corpus_rows = len(patterns)
+-    patterns = with_known_features(patterns, (ref_bin, tree_bin), args.timeout)
++    patterns = [(f, k, bytes(p)) for f, k, p in patterns]
+     for pf in args.patterns_file:
+         patterns += read_patterns_file(pf)
+     comp_files = [] if args.no_corpus else find_files(corpus_dir, (".rxt", ".rxtin"))

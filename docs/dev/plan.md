@@ -51,9 +51,10 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [WALKER-RUNS] STATE:started — one writer for a DFA written as code; the `^` walker gets run loops by moving to it
   filed: 2026-12-30 main, from lane jitsteps ([DENSE-MATCH-JIT])
   status (2026-12-31): BUILD GO (D255): the finisher table is on main (d87406dc9); units A and B written on lane/onewab, their checks running
-  next: land A and B after a critic round; then unit C; unit C timed at night by the design's gate, the 13 named cells up to 1.5 cycles
+  next: land A and B (code review r445, its fixes on lane/onewab); then unit C; unit C timed at night by the design's gate, the 13 named cells up to 1.5 cycles
   refs: D254; D255; docs/design/state_code_arch.md S1, S2, "Unlock"; docs/dev/lanes/jitsteps_report.md (lane/jitsteps); [JUMP-TABLE]; [ENG-TDFA] T3; tuning.md 2.18
   record (2026-12-30): cycles a match, record alone, today / runs / JIT: log-class 950 / 425 / 314, comma-8-class 1,169 / 353 / 339, words-16 872 / 263 / 375, syslog 221 / 128 / 153. 492 default corpus artifacts of 8,004 patterns have this walker, 59 with a loop over two bytes or more; groups or not
+  unit C, first line (r445 F9): a field of `CodeMachine` (src/gen/state_code.h) that says every byte can come, read by the record check alone: a byte in no way and not in `stay` is right for the group step, where it cannot come, and a wrong match for the walker
 - [WALK-TABLE] STATE:started — the kit's window byte loop reads a table where its test has six compares or more
   filed: 2026-12-26 main, from lane findwhy; owner BUILD GO the same day (D238)
   status (2026-12-29): LANDED with lane/stack5 (kit R-62, r397): the byte walk reads a stop table at six compares or more (docs/spec/tuning.md §2.65, deny `--memfn=no-byte-table`)
@@ -126,8 +127,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/design_dirs/; [pred-in] M-15
 - [FEATURE-MIX] STATE:started — one shared set of patterns that mixes the features, used by sweeps, levers and timings
   filed: 2026-12-31 Frank ("I also want to make sure we include intersections et al in example patterns that we use to test optimizations or other features")
-  status (2026-12-31): lane featmix builds it, from the 23 patterns of docs/dev/devmethods/intersection_in_tests.md section 6
-  next: the shared set, then its readers, then a critic round; the rule for briefs is in force already (docs/dev/lanes/BRIEF_TEMPLATE.md, POPULATION)
+  status (2026-12-31): lane featmix builds it, from the 23 patterns of docs/dev/devmethods/intersection_in_tests.md section 6; the brief rule is in force (BRIEF_TEMPLATE.md, POPULATION)
+  next: move to emit_sweep.features_of (+re-pin): libc_census simd_guarded_check simd_floor_check rank_check g1_span_vector reach_equal check_admitted landing_census check_lever match_here memgate opt_werror_sweep tune_refusals lever_mover_check lever_ierr_census cards.py
   refs: tests/bool_ops/pages.rxt, tests/bool_ops_d27/cases.tsv, scripts/emit_sweep.py, tests/axes/run_axes.sh, tests/fuzz/, docs/dev/devmethods/intersection_in_tests.md (lane interuse); D222; [CHECKERS]
   FOUND (2026-12-31): one corpus file holds `&` as an operator (22 patterns); emit_sweep.py compiles its command-line stream with `--features all`, where `&` is a plain character; the timing sets of the fixed-place and moving groups hold none; pcrec-bench holds none.
   SHAPE (main's, to be tested by the lane): real-looking patterns by kind AND by pair of kinds (`&` with fixed groups, with counted repeats, with an anchor outside, under utf8), each with a few texts and an independent answer; the sweep's stream reads the features a row names; a count per kind that is red at 0. The bench gets a few by its inbox once the set is chosen.

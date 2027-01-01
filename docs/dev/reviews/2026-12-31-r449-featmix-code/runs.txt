@@ -1,0 +1,23 @@
+15:35:30 mixed JOBS=4 rc=0 12s checks passed: 12 checks failed: 0 
+15:35:58 mixed JOBS=1 rc=0 28s checks passed: 12 checks failed: 0 
+15:36:23 factproof JOBS=4 rc=0 25s checks passed: 11799 checks failed: 0 
+15:38:03 factproof JOBS=1 rc=0 100s checks passed: 11799 checks failed: 0 
+15:38:03 mixed stdout JOBS 4 = 1
+15:38:03 factproof stdout JOBS 4 = 1
+15:38:03 SETUP DONE
+
+S6050 rc=1 fails=3 checks passed: 9 checks failed: 3 
+S6051 rc=1 fails=4 checks passed: 8 checks failed: 4 
+S6052 rc=1 fails=1 checks passed: 11 checks failed: 1 
+S6053 rc=1 fails=1 checks passed: 11 checks failed: 1 
+P1 rc=0 fails=0 checks passed: 12 checks failed: 0 
+S6056 rc=1 fails=2014 checks passed: 9769 checks failed: 2014 
+S6057 rc=1 fails=1 checks passed: 11801 checks failed: 1 
+P2 rc=0 fails=0 checks passed: 11801 checks failed: 0 
+S6054 rc=1 fails=4 checks passed: 11795 checks failed: 4 
+S6055 rc=1 fails=13 checks passed: 11783 checks failed: 13 
+DONE
+all7 rc=1 spoiled=9915 checks passed: 11792 checks failed: 7 
+crash rc=0 spoiled=92 checks passed: 11734 checks failed: 0 
+spell rc=0 spoiled=124 checks passed: 11749 checks failed: 0 
+mixed-toolarge rc=0 spoiled=92 checks passed: 12 checks failed: 0 

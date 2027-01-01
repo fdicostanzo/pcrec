@@ -1,0 +1,30 @@
+^(\p{Xwd}{1,3})?$ -e utf8 -fprefilter
+   today: rc 0 "size-cap-retry" "size cap retry, exact 1344076 > 1000000" [size] C 482332 B
+   new:   rc 0 "selected" "exact" [] C 451544 B
+^(\p{Xwd}{1,12})?$ -e utf8 -fprefilter
+   today: rc 0 "size-cap-retry" "size cap retry, exact 733752 > 500000" [size] C 493099 B
+   new:   rc 0 "size-cap-retry" "size cap retry, exact 693757 > 500000" [size] C 354759 B
+(?:^|\s)(\p{L}{2,5})\d\p{L}+ -e utf8
+   today: rc 0 "size-cap-retry" "size cap retry, exact 2315440 > 1000000" [size] C 806142 B
+   new:   rc 0 "selected" "exact" [] C 516635 B
+(?:^|\s)(\p{L}{2,12})\d\p{L}+ -e utf8
+   today: rc 0 "size-cap-retry" "size cap retry, exact 676667 > 500000" [size] C 811320 B
+   new:   rc 0 "size-cap-retry" "size cap retry, exact 662723 > 500000" [size] C 330799 B
+^(.+)\W(.+)\W(.+)\W(.. 20 groups --engine=dfa
+   today: rc 1   [size > size > size > size > size]  in reasonable time. Repeat counts MULTIPLY through nesting -- lower a count, or raise --max-emit-code-bytes, or pass --no-captures (pattern offset 0)
+   new:   rc 0 "forced"  [] C 498242 B
+^(.+)\W(.+)\W(.+)\W(.. 21 groups --engine=dfa
+   today: rc 1   [other] them is over a limit (500000 bytes, --max-emit-code-bytes); pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 1)
+   new:   rc 1   [size > size > size > size > size]  in reasonable time. Repeat counts MULTIPLY through nesting -- lower a count, or raise --max-emit-code-bytes, or pass --no-captures (pattern offset 0)
+^(.+)\W(.+)\W(.+)\W(.. 22 groups --engine=dfa
+   today: rc 1   [other] them is over a limit (500000 bytes, --max-emit-code-bytes); pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 1)
+   new:   rc 1   [other] them is over a limit (500000 bytes, --max-emit-code-bytes); pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 1)
+^(.+)\W(.+)\W(.+)\W(.. 23 groups --engine=dfa
+   today: rc 1   [other] them is over a limit (500000 bytes, --max-emit-code-bytes); pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 1)
+   new:   rc 1   [other] them is over a limit (500000 bytes, --max-emit-code-bytes); pass --no-captures for an artifact without groups, or omit --engine=dfa (pattern offset 1)
+walk-faults {10}, today: rc 0; ok: walk-faults: a part over the size limit: the compile ships the plain form; ok: walk-faults: a part over a limit of its lookahead's machine: the compile ships the plain form
+walk-faults {10}, new: rc 1; FAIL: walk-faults: a part over the size limit: no part crosses it; ok: walk-faults: a part over a limit of its lookahead's machine: the compile ships the plain form
+walk-faults {11}, today: rc 0; ok: walk-faults: a part over the size limit: the compile ships the plain form; ok: walk-faults: a part over a limit of its lookahead's machine: the compile ships the plain form
+walk-faults {11}, new: rc 0; ok: walk-faults: a part over the size limit: the compile ships the plain form; ok: walk-faults: a part over a limit of its lookahead's machine: the compile ships the plain form
+walk-faults {12}, today: rc 1; FAIL: walk-faults: a part over the size limit: no part crosses it; ok: walk-faults: a part over a limit of its lookahead's machine: the compile ships the plain form
+walk-faults {12}, new: rc 1; FAIL: walk-faults: a part over the size limit: no part crosses it; ok: walk-faults: a part over a limit of its lookahead's machine: the compile ships the plain form

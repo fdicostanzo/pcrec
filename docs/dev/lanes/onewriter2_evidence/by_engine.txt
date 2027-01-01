@@ -1,0 +1,6 @@
+cells.tsv        all 27 cells: free to be copied +0.64 cycles (+6.7 %); body out of line +0.61 (+6.4 %); today 9.2 to 14.2 cycles a call, median 9.8
+cells.tsv        DFA 14 cells: free to be copied -0.17 cycles (-1.7 %); body out of line -0.12 (-1.1 %); today 9.4 to 14.2 cycles a call, median 10.2
+cells.tsv        VM  13 cells: free to be copied +0.87 cycles (+9.5 %); body out of line +0.87 (+9.5 %); today 9.2 to 11.2 cycles a call, median 9.6
+cells_again.tsv  all 27 cells: free to be copied +0.70 cycles (+6.9 %); body out of line +0.63 (+6.2 %); today 8.1 to 13.3 cycles a call, median 10.0
+cells_again.tsv  DFA 14 cells: free to be copied -0.05 cycles (-0.5 %); body out of line -0.08 (-0.9 %); today 8.1 to 13.3 cycles a call, median 9.9
+cells_again.tsv  VM  13 cells: free to be copied +1.17 cycles (+12.0 %); body out of line +1.15 (+11.4 %); today 9.2 to 11.0 cycles a call, median 10.1
