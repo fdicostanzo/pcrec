@@ -158,6 +158,7 @@ FORMS = [   # (pattern, levers, a step of most states a table, the newline in a 
     (b'^(?:kern|user|mail|daemon)\\.(?:emerg|alert|crit|err|warning|notice)', (), False, False),
     (rb'^[^,]*$', (), False, True), (rb'^\s*$\n', (), False, True), (rb'(?s)^x(?:(.))*$', (), False, True),    # no way on
     (rb'^(?:[ \n]+(?:$|;))*$', (), False, True), (rb'^(?:[0-9\n]+(?:$|[a-z]))*$', (), False, False),     # one way on, the newline more and less than a fifth of it
+    (rb'^(?:[ \n]+(?:$|;))*$', ('-e', 'utf8'), False, False), (rb'^\s*$\n', ('-e', 'utf8'), False, True),      # no byte rates: only where there is no way on
     (rb'^(?:[ \n]|hx|uy|mz|gv)*$', (), False, False),                                              # two ways on and more
     (rb'^(?:a|(\n))*$', (), False, True)]                                                         # the walker has the loop; the group's walk writes at each newline
 for p, levers, table, back in FORMS:

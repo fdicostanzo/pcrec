@@ -676,7 +676,7 @@ static const CodeWay *way_back(const CodeWriter *w, const CodeState *s)
  * tried, from 0.01 of the bytes that stay. Where there is ONE way on, it pays if the
  * byte weighs a fifth of that way: at 0.17 of it one class of four still loses 12 %,
  * at 0.22 none loses and three gain 17 to 24 %. Two ways on and more were not
- * measured, and keep the loop. (docs/dev/lanes/walkmend_report.md, "The newline
+ * measured, and keep the loop; so does one way on without byte rates (`-e utf8`). (docs/dev/lanes/walkmend_report.md, "The newline
  * share".) Without the row `^\s*$\n` takes 267 cycles in place of 96 on texts of
  * 50 bytes that match. */
 enum { BACK_TO_ON = 5 };
@@ -689,7 +689,8 @@ static bool stays_and_back(const CodeWriter *w, const CodeState *s)
         if (on) return false;
         on = &s->way[i];
     }
-    return !on || (uint64_t)mass(w, back->in) * BACK_TO_ON >= mass(w, on->in);
+    return !on || (pcrec_find_byte_rate_answers(w->m->cx) &&
+                   (uint64_t)mass(w, back->in) * BACK_TO_ON >= mass(w, on->in));
 }
 static bool stays_any(const CodeWriter *w, const CodeState *s) { (void)w; (void)s; return true; }
 
