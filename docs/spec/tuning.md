@@ -69,7 +69,7 @@
   - [§2.63](#s2-63) `-fno-vm-free-search` — `PCREC_NO_VM_FREE_SEARCH` (bit 59)
   - [§2.64](#s2-64) `-fno-one-pass-caret` — `PCREC_NO_ONE_PASS_CARET` (bit 60)
   - [§2.65](#s2-65) The byte walk reads a table (the kit deny `--memfn=no-byte-table`, no bit)
-  - [§2.66](#s2-66) The landmark walk's byte loop is tested at its end (the kit force `--memfn=walk-rotated`, off by default, no bit)
+  - [§2.66](#s2-66) The landmark walk's byte loop is tested at its end (the kit deny `--memfn=no-walk-rotated`, no bit)
 - [§3](#s3) The DFA scan's stamps
   - [§3.1](#s3-1) A VM hybrid carries the scan's stamps
   - [§3.2](#s3-2) `rx_info` carries the same facts at run time
@@ -1342,13 +1342,21 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-65-p5"></a>[2.65¶5] **Dial:** no cell, NOT A RUNG (§5.4).
 
 <a id="s2-66"></a>
-### 2.66 The landmark walk's byte loop is tested at its end (the kit force `--memfn=walk-rotated`, off by default, no bit)
+### 2.66 The landmark walk's byte loop is tested at its end (the kit deny `--memfn=no-walk-rotated`, no bit)
 
-<a id="s2-66-p1"></a>[2.66¶1] **The rule.** By default the landmark walk (§2.54) finds its landmark, a set of several bytes, by the byte loop `while (C) pos++;` over pcrec's landmark table, `C` being the test `pos < length && !table[subject[pos]]`: the text before R-70, byte for byte. Where the kit's `pair` row `walk-rotated` is FORCED (`--memfn=walk-rotated`; R-71: off by default until its timing passes), that loop is written `if (__builtin_expect(C, 1)) do pos++; while (C);` instead. It is the walk's own loop only: pcrec states the fact that decides it, that its text asks the search again from one past every landmark the walk does not take (the kit's `hit_stream`, `MF_SITE_ABI` 32), at that one site, and no other search states it. Every other byte loop of the same text is unchanged, forced or not. `--memfn=no-walk-rotated` is the default's text, and wins over the force when both are given in one `--memfn=` string; across two `--memfn=` flags the later flag wins (`cli.md` §1.16¶4) (R-70, R-71).
+<a id="s2-66-p1"></a>[2.66¶1] **The rule.** Where the landmark walk (§2.54) finds its landmark, a set of several bytes, by a byte loop over pcrec's landmark table, `C` being the test `pos < length && !table[subject[pos]]`, the default text holds that loop in two forms behind one preprocessor test, one text for every compiler:
 
-<a id="s2-66-p2"></a>[2.66¶2] **Why.** In the `while` form the loop's step and the walk's own step past a rejected landmark are the same statement; gcc 15.2 at `-O2` merges the two into one block outside the loop, so every byte that is not a landmark takes two jumps, one out of the test and one back. With the test also at the loop's end the loop is one block and a byte takes one jump. Read from the machine code of the 14 walk patterns of the test suite: gcc (16, arm64) two jumps a byte on 13 of them before, one on all 14 after; clang (x86-64 and arm64) one before and after. R-70's form without the hint lost its timing (clang's call path before the walk grew; `docs/dev/lanes/r70why_report.md`); the hint on the guard gives clang its call path back and keeps gcc's one jump a byte, but gcc still leaves the landmark exit out of line on 347 of R-70's 556 timed rows, a taken jump at the stop (`docs/dev/lanes/r71c_report.md`). The timing that decides a default flip is the kit's frozen rule (`docs/dev/lanes/r71time_rule.md`).
+    #if defined(__GNUC__) && !defined(__clang__)
+        if (__builtin_expect(C, 1)) do pos++; while (C);
+    #else
+        while (C) pos++;
+    #endif
 
-<a id="s2-66-p3"></a>[2.66¶3] ANSWER-IDENTICAL: the same positions are tested in the same order, and the loop ends at the same position. Unset or denied, the loop is the `while` form and the artifact's bytes are those of the build before the row. No stamp of its own (`<PREFIX>_MEMFN_FORMS` and `<PREFIX>_MEMFN_LIBC` do not move), no abi event (D207: matcher program only).
+A GNU C compiler that is not clang reads the first arm, every other compiler (clang among them) the second. The test is the artifact's own text: no option, row or condition of pcrec or the kit names a compiler, and the text does not depend on the compiler that will read it (D252). It is the walk's own loop only: pcrec states the fact that decides it, that its text asks the search again from one past every landmark the walk does not take (the kit's `hit_stream`, `MF_SITE_ABI` 32), at that one site, and no other search states it. Every other byte loop of the same text is unchanged. The kit's `pair` row `walk-rotated` has three texts: unset, the block above (the default, D258); FORCED (`--memfn=walk-rotated`), the first arm's line alone for every compiler, with no preprocessor test; DENIED (`--memfn=no-walk-rotated`), the second arm's line alone, the text before R-70 byte for byte. The deny wins over the force when both are given in one `--memfn=` string; across two `--memfn=` flags the later flag wins (`cli.md` §1.16¶4) (R-70, R-71, R-72).
+
+<a id="s2-66-p2"></a>[2.66¶2] **Why.** In the `while` form the loop's step and the walk's own step past a rejected landmark are the same statement; gcc 15.2 at `-O2` merges the two into one block outside the loop, so every byte that is not a landmark takes two jumps, one out of the test and one back. With the test also at the loop's end the loop is one block and a byte takes one jump. Read from the machine code of the 14 walk patterns of the test suite: gcc (16, arm64) two jumps a byte on 13 of them before, one on all 14 after; clang (x86-64 and arm64) one before and after. R-70's form without the hint lost its timing (clang's call path before the walk grew; `docs/dev/lanes/r70why_report.md`); the hint on the guard gives clang its call path back and keeps gcc's one jump a byte, but gcc still leaves the landmark exit out of line on 347 of R-70's 556 timed rows, a taken jump at the stop (`docs/dev/lanes/r71c_report.md`). The timing of R-71's frozen rule (`docs/dev/lanes/r71time_rule.md`; 684 rows on the Linux box, gcc 15.2 and clang 21.1.8, the forced text against the text before R-70): gcc gains in 4,607 of 5,902 cells and loses in 27, which the owner accepts (D258); clang gains in 326 and loses in 274, so clang keeps the `while` form.
+
+<a id="s2-66-p3"></a>[2.66¶3] ANSWER-IDENTICAL under every arm and every form: the same positions are tested in the same order, and the loop ends at the same position. Denied, the artifact's bytes are those of the build before R-70. A size, a stamp, a listing or a refusal reads the whole text, both arms (D252). No stamp of its own (`<PREFIX>_MEMFN_FORMS` and `<PREFIX>_MEMFN_LIBC` do not move), no abi event (D207: matcher program only; the block stands at the walk's own site, in place of its loop).
 
 <a id="s2-66-p4"></a>[2.66¶4] **Dial:** no cell, NOT A RUNG (§5.4).
 

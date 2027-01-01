@@ -970,15 +970,17 @@ static void fill_site(gsite *g, mf_site *s, mf_pred *pa)
     s->fold_kind = g->d.mm_fold == G2_FOLD_ASCII ? MF_FOLD_ASCII : g->d.mm_fold == G2_FOLD_UCP ? MF_FOLD_UCP : MF_FOLD_NONE;
     s->count_by_caller = g->st_cbc;
     if (st_mut16(g)) s->span_hi = g->d.span_hi + 1;          /* W2 16: the cap one iteration too many */
-    /* R-71 (lane r71): THE ROTATED WALK'S LEVER ARM. A PF cell-3 site (pf_walk's table walk, end_back 0,
-       FIND / STMT / ASSIGN) states the hit stream on every odd id, and every other one of those FORCES
-       `walk-rotated` (`--memfn=walk-rotated`, OFF by default), so the answer run covers the lever's text
-       beside the plain text an unset stream keeps. No draw: every family's sites are the sites they were.
-       render_site counts both (WALKROT, run_g2.sh holds them). */
+    /* R-71 (lane r71), R-72 (lane r72): THE ROTATED WALK'S THREE TEXTS. A PF cell-3 site (pf_walk's table
+       walk, end_back 0, FIND / STMT / ASSIGN) states the hit stream on every odd id; of those, by id, one in
+       three FORCES `walk-rotated` (the rotated line alone), one DENIES it (the plain line alone, the text
+       before R-70) and one leaves it unset (R-72's default: both loops behind the text's own #if), so the
+       answer run covers every text (under this run's compiler, the #if arm it reads). No draw: every family's
+       sites are the sites they were. render_site counts all three (WALKROT, run_g2.sh holds them). */
     if (g->d.pfcell == 3 && !g->d.end_back && g->d.op == G2_OP_FIND && g->d.form == G2_FORM_STMT &&
         g->d.handoff == G2_H_ASSIGN && g->d.id % 2) {
         s->hit_stream = 1;
-        if (g->d.id / 2 % 2) s->opts = "walk-rotated";
+        if (g->d.id / 2 % 3 == 1) s->opts = "walk-rotated";
+        else if (g->d.id / 2 % 3 == 2) s->opts = "no-walk-rotated";
     }
 }
 
@@ -1003,7 +1005,7 @@ static int mutate(buf *b)
 
 static FILE *g_res;
 static long n_ofs_scoped, n_ofs_rendered;   /* the two-sided pin's census (R-38 Part D) */
-static long n_rot_forced, n_rot_unset, n_rot_bad;   /* R-71: the rotated walk's lever arm (WALKROT) */
+static long n_rot_forced, n_rot_unset, n_rot_denied, n_rot_bad;   /* R-71, R-72: the rotated walk's texts (WALKROT) */
 static int g_batch_tag;     /* lane g2pf: the PF cell the batch being filled holds (0 = none) */
 static long n_render_ok, n_render_fail, n_refusal_pass, n_refusal_fail,
             n_vocab_pass, n_vocab_fail, n_api_pass, n_api_fail;
@@ -1948,16 +1950,23 @@ static void render(mf_art *art, gsite *g, batchbuf *B)
         }
         n_sitefn_checked++;
     }
-    /* R-71: a hit-stream pf_walk site renders the lever's text (the guard hinted taken, the test again at
-       the back edge) exactly where `walk-rotated` is forced, and the plain `while` where it is unset */
+    /* R-71, R-72: a hit-stream pf_walk site renders the rotated line (the guard hinted taken, the test again
+       at the back edge) ALONE where `walk-rotated` is forced, the plain `while` alone where it is denied, and
+       where it is unset (the default) both behind the text's own `#if`, the rotated arm first */
     if (site.hit_stream && !strcmp(res.form_id, "pf_walk")) {
-        int rot = body.p && strstr(body.p, "if (__builtin_expect(") && strstr(body.p, "++; while (");
-        int forced = site.opts && !strcmp(site.opts, "walk-rotated");
-        if (rot != forced) {
+        const char *b = body.p ? body.p : "";
+        int rot = strstr(b, "if (__builtin_expect(") && strstr(b, "++; while (");
+        int blk = strstr(b, "#if defined(__GNUC__) && !defined(__clang__)\n") && strstr(b, "\n#else\n") &&
+                  strstr(b, "#endif\n");
+        int state = !site.opts ? 0 : !strcmp(site.opts, "walk-rotated") ? 1 : !strcmp(site.opts, "no-walk-rotated") ? -1 : 0;
+        int ok = state > 0 ? rot && !blk : state < 0 ? !rot && !blk : rot && blk;
+        if (!ok) {
             n_rot_bad++;
-            fprintf(g_res, "FAIL walkrot site %u %s: walk-rotated %s, the walk %s rotated\n", g->d.id, g->d.label,
-                    forced ? "forced" : "unset", rot ? "is" : "is not");
-        } else if (forced) n_rot_forced++;
+            fprintf(g_res, "FAIL walkrot site %u %s: walk-rotated %s, the walk %s rotated, the #if block %s\n",
+                    g->d.id, g->d.label, state > 0 ? "forced" : state < 0 ? "denied" : "unset",
+                    rot ? "is" : "is not", blk ? "present" : "absent");
+        } else if (state > 0) n_rot_forced++;
+        else if (state < 0) n_rot_denied++;
         else n_rot_unset++;
     }
     int fid = form_index(res.form_id);
@@ -5112,7 +5121,8 @@ int main(int argc, char **argv)
     int bi = g_bi, nsites = g_nsites;
 
     fprintf(g_res, "OFSSCOPE rendered=%ld scoped=%ld\n", n_ofs_rendered, n_ofs_scoped);
-    fprintf(g_res, "WALKROT forced=%ld unset=%ld bad=%ld\n", n_rot_forced, n_rot_unset, n_rot_bad);
+    fprintf(g_res, "WALKROT forced=%ld unset=%ld denied=%ld bad=%ld\n", n_rot_forced, n_rot_unset, n_rot_denied,
+            n_rot_bad);
     /* the K35 witnesses (run_g2.sh holds each to a floor): per family, per
      * form id, the PENDING-ENFORCE bucket, the poison differential */
     for (int k = 0; k < NFORMS && form_ids[k][0]; k++) {

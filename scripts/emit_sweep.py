@@ -735,23 +735,23 @@ DIFFER_PINS = {
     ("utf8", "--memfn=no-walk-vector", "c-default"): (122, 0, b"\\d{8}"),
     ("byte", "--memfn=no-walk-vector", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=no-walk-vector", "c-vm"): (0, 0, None),
-    # [MEMFN] R-70 (lane r70; tuning.md §2.66), R-71 (lane r71): `walk-rotated` is a
-    # PAIR row, OFF by default. Its deny is the default's text (BASE 190e82816's
-    # walk line), so it moves nothing: an exact 0 in every cell (ASSERT_ZERO
-    # below). Its FORCE `--memfn=walk-rotated` writes the landmark walk's byte
-    # loop `if (__builtin_expect(C, 1)) do lo++; while (C);` at the DELEG_LMHIT
-    # site only. MEASURED by this one-binary arm run (emit_sweep --ref-bin B
-    # --bin B --extra=--memfn=walk-rotated --extra-base='' | '-e utf8' --streams
-    # c-default,c-vm, PCREC_BOXLOCK=0 --jobs 6) on lane r71's build (gcc-16):
-    # 5 byte / 4 utf8 distinct patterns on c-default, R-70's own movers (its
-    # deny arm's 5/4, the same patterns: docs/dev/lanes/r71_evidence/); c-vm an
-    # exact 0. Witness `(?:^|,)[a-c]+\d`, a pattern that differs in both encodings.
-    ("byte", "--memfn=no-walk-rotated", "c-default"): (0, 0, None),
-    ("utf8", "--memfn=no-walk-rotated", "c-default"): (0, 0, None),
+    # [MEMFN] R-70 (lane r70; tuning.md §2.66), R-71 (lane r71), R-72 (lane r72, D258): `walk-rotated`
+    # is a PAIR row, ON by default: the default writes the landmark walk's byte loop twice behind the
+    # text's own `#if defined(__GNUC__) && !defined(__clang__)` (exp1, #else the plain loop), at the
+    # DELEG_LMHIT site only. Its deny writes the plain line alone (the text before R-70), its force the
+    # exp1 line alone: each moves exactly the default's walk artifacts, in that block. MEASURED by the
+    # one-binary arm runs (emit_sweep --ref-bin B --bin B --extra=--memfn=no-walk-rotated |
+    # --extra=--memfn=walk-rotated --extra-base='' | '-e utf8' --streams c-default,c-vm
+    # --no-differ-floor, PCREC_BOXLOCK=0 --jobs 3) on lane r72's build (gcc-16, 7474 distinct
+    # patterns): 6 byte / 5 utf8 distinct patterns on c-default for both (R-71's 5/4 plus the corpus's
+    # `(?i)sel(?:ab)*ect`, reqcube.rxt, landed on main since); c-vm an exact 0. Witness
+    # `(?:^|,)[a-c]+\d`, a pattern that differs in both encodings.
+    ("byte", "--memfn=no-walk-rotated", "c-default"): (6, 0, b"(?:^|,)[a-c]+\\d"),
+    ("utf8", "--memfn=no-walk-rotated", "c-default"): (5, 0, b"(?:^|,)[a-c]+\\d"),
     ("byte", "--memfn=no-walk-rotated", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=no-walk-rotated", "c-vm"): (0, 0, None),
-    ("byte", "--memfn=walk-rotated", "c-default"): (5, 0, b"(?:^|,)[a-c]+\\d"),
-    ("utf8", "--memfn=walk-rotated", "c-default"): (4, 0, b"(?:^|,)[a-c]+\\d"),
+    ("byte", "--memfn=walk-rotated", "c-default"): (6, 0, b"(?:^|,)[a-c]+\\d"),
+    ("utf8", "--memfn=walk-rotated", "c-default"): (5, 0, b"(?:^|,)[a-c]+\\d"),
     ("byte", "--memfn=walk-rotated", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=walk-rotated", "c-vm"): (0, 0, None),
 }
@@ -779,9 +779,7 @@ ASSERT_ZERO = {("utf8", "--memfn=no-pair-price", "c-default"),   # no byte-rate,
     (base, "--memfn=no-walk-vector", "c-vm") for base in ("byte", "utf8")} | {
     # R-70: the landmark walk is a default-engine route; under --engine=vm there is none
     (base, "--memfn=no-walk-rotated", "c-vm") for base in ("byte", "utf8")} | {
-    (base, "--memfn=walk-rotated", "c-vm") for base in ("byte", "utf8")} | {
-    # R-71: walk-rotated is OFF by default, so its deny is the default's text everywhere
-    (base, "--memfn=no-walk-rotated", "c-default") for base in ("byte", "utf8")}
+    (base, "--memfn=walk-rotated", "c-vm") for base in ("byte", "utf8")}
 
 # The NULL arm: the flag is empty, so BASE+FLAG is BASE's argv and the
 # DIFFER count must be exactly 0 (a deterministic compiler). It proves the

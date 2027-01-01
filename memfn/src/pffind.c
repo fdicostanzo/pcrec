@@ -300,21 +300,6 @@ static int pf_memchr_use(mf_art *art, uint32_t handle, const mf_hooks *h,
  * no row, option or condition of the kit names a compiler (D252). */
 #define PF_WALK_ROT_IF "#if defined(__GNUC__) && !defined(__clang__)\n"
 
-/* One byte loop of the walk over table `t`, in the form `rot` names: 0 the
- * plain `while (C) lo++;`, 1 the rotated and hinted
- * `if (__builtin_expect(C, 1)) do lo++; while (C);` (end_back 0 only). */
-static void pf_walk_loop(mf_sink *o, const char *ind, const mf_hooks *h,
-                         const char *t, unsigned end_back, int rot)
-{
-    if (rot)
-        kit_out(o, "%sif (__builtin_expect(%s < %s && !%s[%s[%s]], 1)) do %s++; "
-                "while (%s < %s && !%s[%s[%s]]);\n",
-                ind, h->lo, h->n, t, h->s, h->lo, h->lo, h->lo, h->n, t, h->s, h->lo);
-    else
-        kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s++;\n",
-                ind, h->lo, end_back ? " + 1" : "", h->n, t, h->s, h->lo, h->lo);
-}
-
 /* `while (lo[ + 1] < n && !T[s[lo]]) lo++;` over pcrec's table T.
  *
  * THE ROTATED WALK, ON BY DEFAULT (R-70, R-71, R-72; D258, the owner's go;
@@ -364,16 +349,21 @@ static int pf_walk_use(mf_art *art, uint32_t handle, const mf_hooks *h,
         return kit_fail(art, "pf_walk: table_name gave no name for table_ref %u",
                         r->site.pred.term[0].table_ref);
     if (r->site.end_back == 1) moved_open(o, ind, h);
+    /* st: 0 the default (both loops under the #if), 1 forced (the rotated
+     * loop alone), -1 denied or no stream (the plain loop alone) */
     int st = r->site.hit_stream && r->site.end_back == 0
            ? kit_opt_state(r->site.opts, "walk-rotated") : -1;
-    if (st == 0) {   /* the default: both loops, the compiler's preprocessor picks */
-        kit_out(o, PF_WALK_ROT_IF);
-        pf_walk_loop(o, ind, h, t, 0, 1);
-        kit_out(o, "#else\n");
-        pf_walk_loop(o, ind, h, t, 0, 0);
-        kit_out(o, "#endif\n");
-    } else
-        pf_walk_loop(o, ind, h, t, r->site.end_back, st > 0);
+    if (st == 0) kit_out(o, PF_WALK_ROT_IF);
+    if (st >= 0)
+        kit_out(o, "%sif (__builtin_expect(%s < %s && !%s[%s[%s]], 1)) do %s++; "
+                "while (%s < %s && !%s[%s[%s]]);\n",
+                ind, h->lo, h->n, t, h->s, h->lo, h->lo, h->lo, h->n, t, h->s, h->lo);
+    if (st == 0) kit_out(o, "#else\n");
+    if (st <= 0)
+        kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s++;\n",
+                ind, h->lo, r->site.end_back ? " + 1" : "", h->n, t, h->s, h->lo,
+                h->lo);
+    if (st == 0) kit_out(o, "#endif\n");
     if (r->site.end_back == 1) moved_close(o, ind, h);
     if (r->site.empty == MF_EMPTY_MISS)
         kit_out(o, "%sif (%s >= %s) %s\n", ind, h->lo, h->n, h->on_miss);

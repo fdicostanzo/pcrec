@@ -1676,8 +1676,9 @@ residutfvar	^\${v}$	--features vars -e utf8	next_pos:0,span_match:1,var_valid:1,
 residlmwalk	[a-z]+[A-Z]	--no-captures --memfn=walk-rotated	next_pos:0,valid_upto:0
 EOF
 # [MEMFN] R-70 / review r444 CODE-2: `residlmwalk` is a LANDMARK-WALK fixture (RX_DFA_SCAN "landmark-walk", the
-# DELEG_LMHIT site), whose byte loop the kit writes ROTATED under the lever it states (R-71: `--memfn=walk-rotated`,
-# OFF by default; `if (__builtin_expect(C, 1)) do lo++; while (C);`, pffind.c): the DD-12 (7)
+# DELEG_LMHIT site), whose byte loop the kit writes ROTATED under the lever it states (`--memfn=walk-rotated`: the
+# rotated line alone, no #if; R-72's default holds it too, beside the plain #else arm S68 plants;
+# `if (__builtin_expect(C, 1)) do lo++; while (C);`, pffind.c): the DD-12 (7)
 # class's sibling site, the hot loop S6073's plant advances through `<prefix>_next_pos` instead of `++` (S68 plants the
 # plain arm). Its own population guard: the fixture's artifacts hold the rotated walk EXACTLY once each, so a fixture
 # that stopped reaching the site goes red here rather than certifying an empty loop ([MECH-REACH]).

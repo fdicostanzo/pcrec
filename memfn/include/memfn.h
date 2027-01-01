@@ -1043,9 +1043,10 @@ typedef struct {
        every-occurrence stream. 0: no such statement (a stated value). 0 or
        1, and nonzero only on a FIND / STMT / ASSIGN site, else refused
        (kit_stream_check). Read by no gate: one row's text only (pf_walk,
-       the walk entered by its own test, the PAIR row `walk-rotated`; R-71:
-       OFF by default, the text is rotated only where the row is forced,
-       `--memfn=walk-rotated`; the layout and meaning are R-70's) */
+       the walk entered by its own test, the PAIR row `walk-rotated`; R-72:
+       ON by default behind the text's own compiler `#if`, the rotated line
+       alone where forced, the plain walk where denied; the layout and
+       meaning are R-70's) */
     uint8_t         hit_stream;
 } mf_site;
 
