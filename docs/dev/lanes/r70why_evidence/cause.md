@@ -75,6 +75,27 @@ pressure: the outer loop's live values). That the extra cycle or two is this, an
 **clang 21 (both arms 1 jump a byte):** clang already rotates B's loop. N's text changes nothing a byte and adds a cost
 per CALL (section 1: +2.6 to +2.9 cycles a call on shfox/shmix, -0.11 an entry on dense). READ in section 2b below.
 
+## 2b. clang 21 x86 (READ; F284011fad7 `[a-f]+[0-3][0-9]{2}` -i, the worst shfox loser, x1.62; `linux/` s/clang/)
+- **The walk an entry, the same in both arms.**
+  - B: `.LBB1_7: movzbl; cmpb; jne .LBB1_9; incq; cmpq; jne .LBB1_7`. That is 1 taken jump a byte and 1 at the stop: a
+    k-byte walk is k + 1 taken jumps, and an empty walk is 1.
+  - N: the guard `cmpq; jae; movzbl; cmpb; je .LBB1_24`, then the loop `.LBB1_25: cmpq %rbx,%r14; je (end); movzbl 1(..);
+    incq; cmpb; je .LBB1_25`, then `jmp .LBB1_10`. A k-byte walk is k + 1 taken jumps, and an empty walk is 0.
+  - So clang's N costs no more an entry, and 1 jump less on an empty walk. This agrees with dense's -0.11 cycles an entry.
+- **The call, different** (everything below is executed once a call, before the first byte is tested):
+  - N's prologue (six `push`) moved ABOVE the trivial-argument tests. In B they sit after them (shrink-wrapped), although every
+    timed call goes past those tests in both arms.
+  - N spills the subject length (`movq %rsi,-8(%rsp)`), reloads it and rematerialises the table address (`movq -8(%rsp),%rsi;
+    leaq landmark_bytes`) at every candidate resume (`.LBB1_5`).
+  - N precomputes the out-of-line loop's end (`leaq -1(%rsi),%r14`), sets up two more registers, and enters through a taken
+    `jmp .LBB1_6`.
+  - B enters its walk by falling through.
+  N's per-call path is about 5 instructions and one taken jump longer. clang rotated B's loop itself, so N's text only changes
+  the register allocation around it.
+- Cause, as far as the code shows it: the per-call setup and spill above (+2.6 to +2.9 cycles a call MEASURED; which of these
+  instructions carries the cycles is NOT READ). Not checked by a one-change timing, which R-0 does not ask for on clang, and
+  clang decides nothing. These cells are on VOID texts: the night's null (B against B2) is itself over 3 % there.
+
 ## 3. Predictions (written BEFORE any hand timing; committed before timing_cmd.sh runs)
 
 THE TEXT CHECK (`plan_text.tsv`). The ONE change is the dense text's fill run, K bytes between words (the night's dense is
