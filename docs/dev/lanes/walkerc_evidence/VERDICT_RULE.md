@@ -42,3 +42,10 @@ of the list at its end. For the loop: `abcdefgh ` again and again, and prose in 
 is a failure of KINDS, reported as cycles a byte and cycles a call, today and new, beside the range and gcc's time. It goes to the owner with those (F1 (b)); unit C does not land before
 the answer. The lower instruction counts of the row `way` (`../walkerfix_report.md`) are not a verdict.
 The loop's cell is noted (F2): a loss there is reported and, alone, holds nothing up, since that tune asks for size.
+
+---
+
+## 2027-01-01 (lane walkermerge), the base and the new compiler, before any cycle is read
+
+Nothing above changes but the base's sha. BASEDIR is main `c51bc6c0a` (K290 and R-72 in it, abi 124); NEWDIR is lane/walkerc with its `src/` of `b7e608c35` (that main merged
+into unit C, abi 125).
