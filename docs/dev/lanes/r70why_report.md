@@ -95,5 +95,6 @@ lane/r70why-linux 86831002c, `r70why_asm.tar.xz` sha256 8ce5661ac77c3298bbed3b67
 
 ## STATE AT HANDOFF
 STATE: done (reading and hand timing). Nothing built.
-OWED: clang 21's reading of `exp1` (clang_exp1_cmd.sh, compile only; optional, as clang decides nothing).
+OWED: none.
+Optional follow-up (not owed): clang 21's reading of `exp1` (clang_exp1_cmd.sh, compile only; clang decides nothing).
 Last ruling applied: R-0.
