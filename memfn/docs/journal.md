@@ -5655,3 +5655,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
 - 04:17 main: objcheck at 53ab65fc0 COMPLETE (684 rows, 2 legs, differ 0, text-fail 0, landmark-walk 2/2 on all 684); strict green; test-codegen and regen_pins running. The stale axes run at 6f175cb92 is cancelled. Push nothing unless main reports a red.
 - 04:51 cloud at 71d2649d8: recidentity GREEN, mechrows (11 rows) GREEN; test and axes running.
 - 04:57 R-72 LANDED by main: c51bc6c0a (merge 9d2c315e2), abi 124; cloud test GREEN at 71d2649d8. [responses] done: R-72 posted. 125 is reserved for unit C. Next: R-69's mend (design r447, code r448) from this main; axes at 71d2649d8 still owed to main.
+- 04:58 main agreed: R-69 design only, then critic r447, no build before main rules it. Lane r69d (opus) started in worktrees/r69d (lane/memfn-r69 from c51bc6c0a); the design goes in docs/design/memfn/walk_bound.md.
