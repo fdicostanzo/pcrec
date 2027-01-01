@@ -124,7 +124,7 @@ First to ask again, if any: the group step on records that come once. It is the 
 STATE: done.
 OWED: job `112-walkerc-fresh-gcc`. Log: `job.log` of its run under `worktrees/.boxqueue/`; complete when it has ten lines `placement N load ..`. Then the verdict, with the command above, and a cause for each class called `LOSS`.
 `scratch/freshtext/prog` has to stay until the verdict is read, and this worktree too (the job runs `fresh.py` from it).
-`lanecheck` has one issue left that is not mine to mend: the deliver file says `owed: job 112-walkerc-fresh-gcc`, and lanecheck reads each word as a job's name, so it misses a job called "job". Without that word it passes.
+`lanecheck` has one issue left that is not mine to mend: the deliver file says `owed: job 112-walkerc-fresh-gcc`, and lanecheck reads each word as a job's name, so it misses a job called "job". It is the only issue printed.
 Left in `scratch/freshtext`: `fresh` (4.8 GB, a first build, not needed) and `chk`; `scratchprune` keeps both while the job is queued, and takes them after the verdict.
 No rulings file entry (it is empty). The manager's brief asked for an estimate under 30 minutes and for queueing by 17:30: both met, with the trial arm.
 Patterns for the suite: none was wrong or questionable.
