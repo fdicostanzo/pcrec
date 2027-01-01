@@ -1609,7 +1609,7 @@ BEGIN {
 # check's OWN correctness and not only for the rows it protects.
 _sab_bt_selftest() {
     local good bad out
-    good="$(mktemp)"; bad="$(mktemp)"
+    good="$(mktemp "$TMPDIR/tmp.XXXXXXXXXX")"; bad="$(mktemp "$TMPDIR/tmp.XXXXXXXXXX")"
     trap 'rm -f "$good" "$bad"' RETURN
     cat > "$good" <<'SELFTEST_GOOD'
 SAB_DESC="a multi-line field whose backtick is ESCAPED

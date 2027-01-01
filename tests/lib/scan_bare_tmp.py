@@ -3,8 +3,13 @@
 script's scratch lands under the pcrec temp root, however it was started").
 
 Under make, TMPDIR is forced to the temp root (scripts/tmpdir.sh); run
-directly, a bare `mktemp` lands in /tmp, a small RAM tmpfs the project must not
-use.
+directly, a script that has not sourced it lands in /tmp, a small RAM tmpfs the
+project must not use.
+
+BARE (K287).  A `mktemp` with no template (or with `-t`) and no `-p DIR` /
+`--tmpdir=DIR` is a hit even in a rooted file: the Mac's mktemp then ignores
+TMPDIR and writes under /var/folders. `-u` (a name only) is not a hit. Spell it
+`mktemp -d "$TMPDIR/tmp.XXXXXXXXXX"` (GNU's own default name).
 
 SHELL.  A file is ROOTED when a non-comment line before the first temp-creating
 site sources scripts/tmpdir.sh (`. .../tmpdir.sh` or `source`, the file named
@@ -32,8 +37,10 @@ ROOTED by a code line (not a comment) that imports tests/lib/pcrec_tmproot
 (the one rooting helper: sets tempfile.tempdir AND os.environ["TMPDIR"]), sets
 `tempfile.tempdir =`, or names PCREC_TMPDIR.
 
-SCOPE.  Every file under tests/ and scripts/ that is *.sh, *.py, *.test, or
-has no extension and a sh/bash/dash/python shebang. The census prints
+SCOPE.  Every file under tests/, scripts/, memfn/, tools/ and examples/ that
+is *.sh, *.py, *.test, or has no extension and a sh/bash/dash/python shebang;
+and, for the BARE rule only (make exports TMPDIR), every Makefile/*.mk in the
+root and those directories and every .github/ *.yml. The census prints
 "scanned N files, M sites" (M counts mktemp mentions, comments included); no file scanned, a count under the optional floors
 (argv 3, 4) or an allowlist row whose file is gone or has no hit is an error.
 Every position named above is plant-tested by
@@ -79,7 +86,7 @@ CMDPOS = (r'(?:^|[;&|!{`]|(?<![=+$])\(|\$\(|'
           r'\b(?:then|do|else|if|elif|while|until|time|exec)\b)\s*'
           r'(?:env\s+(?:-\S+\s+)*)?(?:[A-Za-z_]\w*=[^\s(`]*\s+)*')
 MKTEMP = re.compile(CMDPOS + r'mktemp\b([^;|&`)\n]*)')
-ROOTING_SH = re.compile(r'(?:^|[;&|]\s*|\$\(\s*|\bthen\s+|\bdo\s+)(?:\.|source)\s+(\S.*tmpdir\.sh)')
+ROOTING_SH = re.compile(r'(?:^\s*|[;&|]\s*|\$\(\s*|\bthen\s+|\bdo\s+)(?:\.|source)\s+(\S.*tmpdir\.sh)')
 DIRNAME_REL = re.compile(r'^"?\$\(dirname\s+"?\$(?:0|\{BASH_SOURCE\[0\](?::-\$0)?\})"?\)((?:/[^"\s;]*)?/tmpdir\.sh)')
 PYNAMES = r'(?:mkdtemp|mkstemp|mktemp|TemporaryDirectory|NamedTemporaryFile|TemporaryFile|SpooledTemporaryFile)'
 PYROOT = re.compile(r'\bimport\s+pcrec_tmproot\b|^\s*from\s+pcrec_tmproot\b|tempfile\.tempdir\s*=|PCREC_TMPDIR')
@@ -132,12 +139,19 @@ def tmp_value(v):
 
 
 def sh_sites(text):
-    """yield (lineno, col, text) for each command-position mktemp that needs the file rooted."""
+    """yield (lineno, col, text, bare) for each command-position mktemp that is bare or needs the file rooted."""
     for no, line in enumerate(text.split("\n"), 1):
         c = code(line)
         for m in MKTEMP.finditer(c):
-            words = m.group(1).split()
-            pval, own, i = None, False, 0
+            words, skip = [], False
+            for w in m.group(1).split():    # redirections are not operands
+                if skip:
+                    skip = False
+                elif re.match(r'\d*[<>]', w):
+                    skip = re.match(r'\d*[<>]+$', w) is not None
+                else:
+                    words.append(w)
+            pval, own, i, plain, tflag, dry = None, False, 0, [], False, False
             while i < len(words):
                 w = words[i]
                 if w.startswith("--tmpdir="):
@@ -148,17 +162,29 @@ def sh_sites(text):
                     pval, own = re.match(r'-[A-Za-z]*?p(.+)$', w).group(1), True
                 elif re.match(r'-[A-Za-z]*p$', w) and i + 1 < len(words):
                     pval, own, i = words[i + 1], True, i + 1
+                elif not w.startswith("-"):
+                    plain.append(w)
+                if re.match(r'-[A-Za-oq-z]*t', w):
+                    tflag = True
+                if re.match(r'-[A-Za-oq-z]*u|--dry-run$', w):
+                    dry = True
                 i += 1
+            if not own and not dry and (tflag or not plain):
+                yield no, m.start(), m.group(0).strip(), True
+                continue
             if own and not tmp_value(pval):
                 continue
             if own:
-                yield no, m.start(), m.group(0).strip()
+                yield no, m.start(), m.group(0).strip(), False
                 continue
-            plain = [w for w in words if not w.startswith("-")]
             tpl = plain[0].strip('"\'') if plain else ""
             if tpl.startswith("$") and not tmp_value(tpl):
                 continue
-            yield no, m.start(), m.group(0).strip()
+            yield no, m.start(), m.group(0).strip(), False
+
+
+BARE_WHY = "bare mktemp: a Mac ignores TMPDIR without a template"
+ROOT_WHY = "no scripts/tmpdir.sh rooting before it"
 
 
 def hits_sh(text, path):
@@ -172,10 +198,10 @@ def hits_sh(text, path):
             if d and not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(path), "." + d.group(1)))):
                 missing = (no, "sources a missing tmpdir.sh (" + m.group(1).strip() + ")")
             break
-    out = [(no, s) for no, col, s in sh_sites(text)
-           if rooted_at is None or (no, col) < rooted_at]
+    out = [(no, s, BARE_WHY if bare else ROOT_WHY) for no, col, s, bare in sh_sites(text)
+           if bare or rooted_at is None or (no, col) < rooted_at]
     if missing and not out:
-        out.append(missing)
+        out.append(missing + (ROOT_WHY,))
     return out
 
 
@@ -202,7 +228,7 @@ def hits_py(text):
             d = DIRKW.search(rest)
             if d and not BADDIRVAL.search(dir_value(rest[d.end():])):
                 continue
-            out.append((no, m.group(0)))
+            out.append((no, m.group(0), ROOT_WHY))
     return out
 
 
@@ -227,31 +253,49 @@ def kind_of(f, path):
     return None
 
 
+def candidates():
+    """yield (path, kind) for every file in scope; kind "mk" = the BARE rule only."""
+    for f in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        if f == "Makefile" or f.endswith(".mk"):
+            yield os.path.join(root, f), "mk"
+    for top in ("tests", "scripts", "memfn", "tools", "examples", ".github"):
+        for dp, dn, fn in os.walk(os.path.join(root, top)):
+            dn[:] = [d for d in dn if d not in ("worktrees", ".git", "build")]
+            for f in sorted(fn):
+                p = os.path.join(dp, f)
+                if os.path.islink(p) or not os.path.isfile(p):
+                    continue
+                if top == ".github":
+                    yield p, "mk" if f.endswith((".yml", ".yaml")) else None
+                elif f == "Makefile" or f.endswith(".mk"):
+                    yield p, "mk"
+                else:
+                    yield p, kind_of(f, p)
+
+
 bad, nfiles, nsites, hit_rels = 0, 0, 0, set()
-for top in ("tests", "scripts"):
-    for dp, dn, fn in os.walk(os.path.join(root, top)):
-        dn[:] = [d for d in dn if d not in ("worktrees", ".git", "build")]
-        for f in sorted(fn):
-            p = os.path.join(dp, f)
-            if os.path.islink(p) or not os.path.isfile(p):
-                continue
-            kind = kind_of(f, p)
-            if kind is None:
-                continue
-            rel = os.path.relpath(p, root)
-            try:
-                text = open(p, encoding="utf-8", errors="replace").read()
-            except OSError:
-                continue
-            nfiles += 1
-            nsites += len(re.findall(r'\bmktemp\b', text)) if kind == "sh" else len(re.findall(r'\b' + PYNAMES + r'\s*\(', text))
-            hs = hits_py(text) if kind == "py" else hits_sh(text, p)
-            if hs:
-                hit_rels.add(rel)
-            if hs and rel not in allow:
-                bad += 1
-                print("scan_bare_tmp: %s:%d: %s (no scripts/tmpdir.sh rooting before it)"
-                      % (rel, hs[0][0], hs[0][1]))
+for p, kind in candidates():
+    if kind is None:
+        continue
+    rel = os.path.relpath(p, root)
+    try:
+        text = open(p, encoding="utf-8", errors="replace").read()
+    except OSError:
+        continue
+    nfiles += 1
+    nsites += len(re.findall(r'\b' + PYNAMES + r'\s*\(', text)) if kind == "py" else len(re.findall(r'\bmktemp\b', text))
+    if kind == "py":
+        hs = hits_py(text)
+    elif kind == "mk":
+        hs = [(no, s, BARE_WHY) for no, _, s, bare in sh_sites(text) if bare]
+    else:
+        hs = hits_sh(text, p)
+    if hs:
+        hit_rels.add(rel)
+    if hs and rel not in allow:
+        bad += 1
+        for h in (hs if os.environ.get("SCAN_ALL") else hs[:1]):
+            print("scan_bare_tmp: %s:%d: %s (%s)" % ((rel,) + h))
 stale = [k for k in allow if k not in hit_rels]
 for k in stale:
     print("scan_bare_tmp: allowlist row has no hit (file gone or now clean): " + k)

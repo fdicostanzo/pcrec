@@ -32,7 +32,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 CC="${CC:-cc}"
-WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+WORK="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"; trap 'rm -rf "$WORK"' EXIT
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"
 
 pass=0; fail=0

@@ -57,7 +57,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 KEEP="${KEEP:-0}"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "reject: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi
@@ -120,7 +120,7 @@ bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
 # aggregate — exactly the same logic a plain PROCS=1 run reaches at the same
 # place, just fed pre-summed numbers instead of directly-accumulated ones.
 if [ "$PROCS" -gt 1 ] && [ -z "${REJECT_SHARD_TOTAL:-}" ]; then
-    pardir="$(mktemp -d)"
+    pardir="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
     for ((_i = 0; _i < PROCS; _i++)); do
         REJECT_SHARD_INDEX="$_i" REJECT_SHARD_TOTAL="$PROCS" \
             REJECT_SEEN_FILE="$pardir/$_i.seen" \

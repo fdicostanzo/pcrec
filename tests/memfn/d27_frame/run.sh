@@ -25,6 +25,7 @@ traced=$root/build/libpcrec_mftrace.a
 floors=$here/cases/floors.tsv
 ncases=${D27_CASES:-20000}
 
+. "$(dirname "$0")/../../lib/keep_tmpdir.sh"
 tmproot=${TMPDIR:-${PCREC_TMPDIR:-/var/tmp/pcrec-${USER:-$(id -un)}}}
 case $tmproot in /tmp|/tmp/*) tmproot=${PCREC_TMPDIR:-/var/tmp/pcrec-${USER:-$(id -un)}} ;; esac  # /tmp is a small tmpfs
 if [ -n "${D27_OUT:-}" ]; then

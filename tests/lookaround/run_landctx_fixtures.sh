@@ -11,7 +11,7 @@ set -u
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 H="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
 FIX="$ROOT_DIR/tests/lookaround/landctx_fixtures.tsv"
-T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+T="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"; trap 'rm -rf "$T"' EXIT
 fail=0
 check() {   # $1 fixture file; prints "<fact>\t<ok|bad>\t<message>" per row
     while IFS=$'\t' read -r fl pat fact val why; do

@@ -289,6 +289,7 @@ plainlib="$lib"
 [ "$rows" = 1 ] && lib="$root/build/libpcrec_mftrace.a"
 [ -f "$lib" ] || { echo "run_g2.sh: $lib missing (build pcrec first)" >&2; exit 2; }
 
+. "$root/tests/lib/keep_tmpdir.sh"
 : "${TMPDIR:?run_g2.sh: set TMPDIR to a scratch directory}"
 work=$(mktemp -d "$TMPDIR/g2.XXXXXX") || exit 2
 [ -n "${G2_UNITS_OUT:-}" ] && : > "$G2_UNITS_OUT"

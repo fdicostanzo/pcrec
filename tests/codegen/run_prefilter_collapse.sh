@@ -79,7 +79,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
-WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+WORK="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"; trap 'rm -rf "$WORK"' EXIT
 # [K37] every compiler invocation is BOUNDED. Not a formality here: §1
 # compiles `((a)|b){0,4000}c` under `-fno-prefilter-collapse`, which is the
 # 4,002-state machine this row exists to stop building by default.

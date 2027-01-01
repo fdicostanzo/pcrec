@@ -55,7 +55,7 @@ LIBA="${PCREC%/*}/libpcrec.a"
 CC="${CC:-gcc}"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -rf "$WORKDIR"' EXIT
 pass=0; fail=0
 ok()  { echo "PASS: $1"; pass=$((pass + 1)); }

@@ -30,7 +30,7 @@ OLD="$1"; NEW="$2"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/sedi.sh"
-W="$(mktemp -d)"
+W="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -rf "$W"' EXIT
 python3 "$SCRIPT_DIR/res_fixtures.py" "$W/r"
 R="$W/r"

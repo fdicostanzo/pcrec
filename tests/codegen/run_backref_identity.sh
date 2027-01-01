@@ -56,7 +56,7 @@ KEEP="${KEEP:-0}"
 # `src/`, `lib/` and `cli/` carry no `A_BREF` anywhere.
 REFCOMMIT="${BACKREF_IDENTITY_REF:-5286265}"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "backref-identity: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

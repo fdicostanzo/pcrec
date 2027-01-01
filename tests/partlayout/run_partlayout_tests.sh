@@ -7,6 +7,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
+. "$ROOT/tests/lib/keep_tmpdir.sh"
 SCR="${TMPDIR:-$ROOT/build}"
 mkdir -p "$SCR"
 WORK="$(mktemp -d "$SCR/partlayout.XXXXXX")"

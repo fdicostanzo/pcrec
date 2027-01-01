@@ -42,7 +42,7 @@ ok()   { echo "PASS: $1"; pass=$((pass + 1)); }
 bad()  { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
 note() { echo "SKIP: $1" >&2; skip=$((skip + 1)); }
 
-WORK="$(mktemp -d)"
+WORK="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
 # ---- arm 1: the corpus ----------------------------------------------------

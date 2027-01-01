@@ -84,7 +84,7 @@ ROOT_DIR="${ROOT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run bounds every compiler call
 CC=${CC:-gcc}
 GENCFLAGS=${GENCFLAGS:-}
-TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+TMP=$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX"); trap 'rm -rf "$TMP"' EXIT
 fail=0
 # [FINDALL-NEXT] I4 (findall_iter_i2.md §5.2): the ITERATOR ARM. Every rung's
 # artifact is also linked with tests/findall/iter_drv.c, the iterator's one

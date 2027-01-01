@@ -46,7 +46,7 @@ PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 ANALYZE="${ANALYZE:-$ROOT_DIR/build/pcrec-analyze}"  # [FINDINGS] B6: analyze/, not scripts/pcrec_analyze.py
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"   # [K37] pcrec_run / gen_cc
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -rf "$WORKDIR"' EXIT
 pass=0; fail=0
 ok()  { echo "PASS: $1"; pass=$((pass + 1)); }

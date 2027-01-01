@@ -30,6 +30,7 @@ root=$(cd "$here/../.." && pwd)
 # delete the first G2UNIT line of a part log (BSD sed has no `0,/re/` address)
 drop_first_unit() { inplace "$1" awk '!d && /^G2UNIT / { d = 1; next } 1'; }
 floors=${1:-$root/tests/memfn/row_floors.tsv}
+. "$root/tests/lib/keep_tmpdir.sh"
 : "${TMPDIR:?g2_parts_selftest.sh: set TMPDIR to a scratch directory}"
 d=$(mktemp -d "$TMPDIR/g2parts.XXXXXX") || exit 2
 trap 'rm -rf "$d"' EXIT

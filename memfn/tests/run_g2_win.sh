@@ -371,6 +371,7 @@ if [ "${1:-}" = "--plant-check" ]; then
     exec python3 -I "$ROOT/tests/lib/plants.py" "${2:-check}" win "$ROOT/memfn/src" "$ROOT/memfn/tests/run_g2_win.sh" \
         --labels <(declare -f plant_spec) --twins "$PLANT_TWINS" -- "${args[@]}"
 fi
+. "$ROOT/tests/lib/keep_tmpdir.sh"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/g2win.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 

@@ -2,7 +2,7 @@
 # Test for pcre2_ref_guard.sh: sample PreToolUse JSON, block/allow/fail-closed.
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 H=$(dirname "$0")/pcre2_ref_guard.sh
-R=$(mktemp -d) || exit 1
+R=$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX") || exit 1
 trap 'rm -rf "$R"' EXIT
 R=$R/; export HOOK_ROOT=$R
 mkdir -p "${R}worktrees/.mgr" || exit 1

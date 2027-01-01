@@ -278,7 +278,7 @@ case "$PROCS" in (''|*[!0-9]*) echo "run.sh: PROCS must be a positive integer, g
 HARNESS_BATCH="${HARNESS_BATCH:-0}"
 case "$HARNESS_BATCH" in (''|*[!0-9]*) echo "run.sh: HARNESS_BATCH must be a non-negative integer, got '$HARNESS_BATCH'" >&2; exit 2;; esac
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then
         echo "run.sh: KEEP=1, temp dir preserved: $WORKDIR" >&2

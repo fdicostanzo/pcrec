@@ -26,7 +26,7 @@ set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 ROOT="$1"
-W="${2:-$(mktemp -d)}"
+W="${2:-$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")}"
 CC="${CC:-gcc}"
 pass=0; fail=0
 ok()  { echo "PASS: $1"; pass=$((pass + 1)); }

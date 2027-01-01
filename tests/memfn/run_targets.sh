@@ -50,7 +50,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/unit_cc.sh"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
 KEEP="${KEEP:-0}"
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() { if [ "$KEEP" = 1 ]; then echo "targets: KEEP=1, $WORKDIR" >&2; else rm -rf "$WORKDIR"; fi; }
 trap cleanup EXIT
 

@@ -105,7 +105,7 @@ K7_SECS="${K7_SECS:-120}"
 # witnesses carry it at 1 s.
 K7_CPU="${K7_CPU:-10}"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -rf "$WORKDIR"' EXIT
 export WATCHDOG_SECTION="resource"
 
