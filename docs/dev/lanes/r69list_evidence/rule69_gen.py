@@ -24,7 +24,7 @@ rep("The default text of the kit's R-67 branch, compiled by gcc: the window sear
     "The default text of the kit's R-69 branch (`lane/memfn-r69`: R-67 re-based, `kit_compiler_block`, the mend), compiled by gcc: the window search's byte walk as one loop with its stop-path bound.")
 # D4
 rep("`r67list_evidence/fresh3.tsv`, 190 patterns, columns `id src cmps pattern_esc args stratum freq share`.",
-    "`r69list_evidence/fresh69.tsv` (walk_bound.md rev 3 §3.2), @@COUNT@@ patterns, columns `id src cmps pattern_esc args stratum freq share d w bits`.")
+    "`r69list_evidence/fresh69.tsv` (walk_bound.md rev 3 §3.2), N patterns (N = the row count of `fresh69.tsv`, printed by its draw; the table's counts below are the QUOTAS, and a stratum with fewer rows in `fresh69.tsv` is short: it is judged with the rows it has, `c` together), columns `id src cmps pattern_esc args stratum freq share d w bits`.")
 rep("Classes were read from the emitted text of the pcrec of commit `dec1063a3`.",
     "Classes were read from the emitted text of the pcrec of commit `%s`." % mainsha)
 # D5

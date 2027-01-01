@@ -17,7 +17,7 @@
 18c18
 < `r67list_evidence/fresh3.tsv`, 190 patterns, columns `id src cmps pattern_esc args stratum freq share`. `args` is `-` (default
 ---
-> `r69list_evidence/fresh69.tsv` (walk_bound.md rev 3 §3.2), @@COUNT@@ patterns, columns `id src cmps pattern_esc args stratum freq share d w bits`. `args` is `-` (default
+> `r69list_evidence/fresh69.tsv` (walk_bound.md rev 3 §3.2), N patterns (N = the row count of `fresh69.tsv`, printed by its draw; the table's counts below are the QUOTAS, and a stratum with fewer rows in `fresh69.tsv` is short: it is judged with the rows it has, `c` together), columns `id src cmps pattern_esc args stratum freq share d w bits`. `args` is `-` (default
 27c27
 < Classes were read from the emitted text of the pcrec of commit `dec1063a3`. A row whose class differs in the build timed stays,
 ---
