@@ -293,23 +293,59 @@ static int pf_memchr_use(mf_art *art, uint32_t handle, const mf_hooks *h,
     return mf_art_note_libc(art, "memchr");
 }
 
+/* The compiler test that picks the rotated walk's arm in its DEFAULT text
+ * (D252, D258): gcc (and any GNU C compiler that is not clang) reads the
+ * rotated, hinted loop, the one R-71 timed; clang and every other compiler
+ * read the plain loop, the text before R-70. The test is emitted text only:
+ * no row, option or condition of the kit names a compiler (D252). */
+#define PF_WALK_ROT_IF "#if defined(__GNUC__) && !defined(__clang__)\n"
+
+/* One byte loop of the walk over table `t`, in the form `rot` names: 0 the
+ * plain `while (C) lo++;`, 1 the rotated and hinted
+ * `if (__builtin_expect(C, 1)) do lo++; while (C);` (end_back 0 only). */
+static void pf_walk_loop(mf_sink *o, const char *ind, const mf_hooks *h,
+                         const char *t, unsigned end_back, int rot)
+{
+    if (rot)
+        kit_out(o, "%sif (__builtin_expect(%s < %s && !%s[%s[%s]], 1)) do %s++; "
+                "while (%s < %s && !%s[%s[%s]]);\n",
+                ind, h->lo, h->n, t, h->s, h->lo, h->lo, h->lo, h->n, t, h->s, h->lo);
+    else
+        kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s++;\n",
+                ind, h->lo, end_back ? " + 1" : "", h->n, t, h->s, h->lo, h->lo);
+}
+
 /* `while (lo[ + 1] < n && !T[s[lo]]) lo++;` over pcrec's table T.
  *
- * THE ROTATED WALK (R-70, R-71; the PAIR row `walk-rotated`, OFF by
- * default): where the option is FORCED (`--memfn=walk-rotated`), pcrec
- * states the hit stream (`hit_stream`: its text runs this site again from
- * one past a hit it rejects) and the walk is end_back 0, the same test is
- * written twice, the guard hinted taken,
- * `if (__builtin_expect(C, 1)) do lo++; while (C);` (R-71's exp1,
- * r71c_report.md): the loop's own test sits at its back edge. The plain
- * `while` lets gcc 15.2 -O2 merge the loop's `lo++` with the `lo++` of
- * pcrec's back edge into one block outside the loop, two taken jumps a byte
- * (loopstep_report.md, "The joined step"); with the test at the back edge
- * the loop is one, and the hint keeps clang's call path before the walk
- * (r70why_report.md). The same positions are tested in the same order, so
- * the result and the miss are the plain walk's. Unset or denied, and at a
- * site that states no stream, the plain text byte for byte: the default
- * until the form passes its timing (R-71 R-0). */
+ * THE ROTATED WALK, ON BY DEFAULT (R-70, R-71, R-72; D258, the owner's go;
+ * the PAIR row `walk-rotated`). DO NOT EDIT IT AWAY: the owner asked for
+ * this note so the form survives later edits ("Add notes around that loop
+ * code if it passes so it doesn't get edited away in the future", R-70
+ * R-8), and tests/codegen/run_landmark_walk.sh §5 (make test-codegen) and
+ * sabotage row S6074 fail if the default loses the hint, the rotation or
+ * its `#if` arms. Where pcrec states the hit stream (`hit_stream`: its text
+ * runs this site again from one past a hit it rejects) and the walk is
+ * end_back 0, the default text holds BOTH loops behind PF_WALK_ROT_IF, one
+ * text for every compiler (D252):
+ *     #if defined(__GNUC__) && !defined(__clang__)
+ *     if (__builtin_expect(C, 1)) do lo++; while (C);
+ *     #else
+ *     while (C) lo++;
+ *     #endif
+ * WHY (measured): the plain `while` lets gcc 15.2 -O2 merge the loop's
+ * `lo++` with the `lo++` of pcrec's back edge into one block outside the
+ * loop, two taken jumps a byte (loopstep_report.md, "The joined step"); with
+ * the test at the back edge the loop is one, and the hint keeps the call
+ * path before the walk (r70why_report.md, r71c_report.md's exp1). R-71's
+ * timing over 684 rows on the Linux box (lane r71, the r71time-linux
+ * branch): gcc 4607 cells GAIN and 27 LOSE of 5902 (the owner accepts the
+ * 27, D258); clang loses (274 against 326 gains), so clang keeps the plain
+ * loop. Forced (`--memfn=walk-rotated`): the rotated line alone, no `#if`,
+ * for every compiler (R-71's timed arm, the lever that times clang again).
+ * Denied (`--memfn=no-walk-rotated`), and at a site that states no stream:
+ * the plain text, byte for byte the build before R-70. The same positions
+ * are tested in the same order in every form, so the result and the miss
+ * are the plain walk's. */
 static int pf_walk_use(mf_art *art, uint32_t handle, const mf_hooks *h,
                        mf_sink *o)
 {
@@ -328,15 +364,16 @@ static int pf_walk_use(mf_art *art, uint32_t handle, const mf_hooks *h,
         return kit_fail(art, "pf_walk: table_name gave no name for table_ref %u",
                         r->site.pred.term[0].table_ref);
     if (r->site.end_back == 1) moved_open(o, ind, h);
-    if (r->site.hit_stream && r->site.end_back == 0 &&
-        kit_opt_state(r->site.opts, "walk-rotated") > 0)
-        kit_out(o, "%sif (__builtin_expect(%s < %s && !%s[%s[%s]], 1)) do %s++; "
-                "while (%s < %s && !%s[%s[%s]]);\n",
-                ind, h->lo, h->n, t, h->s, h->lo, h->lo, h->lo, h->n, t, h->s, h->lo);
-    else
-        kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s++;\n",
-                ind, h->lo, r->site.end_back ? " + 1" : "", h->n, t, h->s, h->lo,
-                h->lo);
+    int st = r->site.hit_stream && r->site.end_back == 0
+           ? kit_opt_state(r->site.opts, "walk-rotated") : -1;
+    if (st == 0) {   /* the default: both loops, the compiler's preprocessor picks */
+        kit_out(o, PF_WALK_ROT_IF);
+        pf_walk_loop(o, ind, h, t, 0, 1);
+        kit_out(o, "#else\n");
+        pf_walk_loop(o, ind, h, t, 0, 0);
+        kit_out(o, "#endif\n");
+    } else
+        pf_walk_loop(o, ind, h, t, r->site.end_back, st > 0);
     if (r->site.end_back == 1) moved_close(o, ind, h);
     if (r->site.empty == MF_EMPTY_MISS)
         kit_out(o, "%sif (%s >= %s) %s\n", ind, h->lo, h->n, h->on_miss);
