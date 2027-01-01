@@ -128,3 +128,15 @@ Rewritten 2026-12-31 ~05:25 by the kit session (the Mac, /Users/claude/pcrec), b
   - archive lane/memfn-r68a;
   - borrowtree-on-Darwin to main.
 - Lanes running: NONE.
+
+## STATE UPDATE 2027-01-01 01:51 (supersedes everything above where they differ)
+- **R-72** (D258, the owner's "Yes turn on the new loop by default"): BUILT by r72 (stopped).
+  - Branch: lane/memfn-r72 at c3218463c, FROZEN for main's critic round r454 (walk-default), plus a report-only commit d66b89998 that main accepts as outside the freeze.
+  - The form: one text, `#if defined(__GNUC__) && !defined(__clang__)` -> the exp1 loop, `#else` today's loop. `--memfn=walk-rotated` forces the rotated line alone; `no-walk-rotated` gives the pre-R-70 text.
+  - No abi event (D207): (B) FILEPIN and (A) ABASEPIN self-pinned.
+  - Shape check: run_landmark_walk.sh section 5; planted S6074 (hint dropped); S6033 re-aimed (the #if lost).
+  - Main's Linux objcheck at c3218463c PASSES: gcc 15.2 and clang 21 684/684, text-fail 0.
+  - Cloud at 30713ddcb (same src): test, recidentity, axes and mechrows (S6030-34, S6072-74, S6076; S68) are RUNNING. Tell main when all five have ended.
+  - NEXT: r454's rulings go to a FRESH fix lane (cut from lane/memfn-r72). Then one merge of main (K290 lands first; the same shard file and identity pins), then [responses] done R-72 plus a PR. Main assigns any abi number.
+- U3 is on main (b7e963b89). The R-70 and R-71 branches are superseded by R-72 (keep them until R-72 lands).
+- Lanes running: NONE.
