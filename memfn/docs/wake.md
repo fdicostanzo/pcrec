@@ -87,3 +87,15 @@ Rewritten 2026-12-31 ~05:25 by the kit session (the Mac, /Users/claude/pcrec), b
   - R-8 (the owner's words): after a PASS only, a separate commit adds the source comment with figures, a shape check and planted row S6074.
 - **R-69:** NEED 1 is ANSWERED (r69why a0458d586; notice 194ae3632). The cause is the stop-path bound branch R-67 dropped; P5 holds 13 of 13. AFTER R-70 come the design r447 and code r448 (one critic each; the code critic greps the kit for bounds folded into pointer limits), plus the owner's notes + check + S6075.
 - **Prune list:** add worktrees r69why and crit-memfn-lmrot-code (the coordinator removes its own), and scratch r69why, u3mech, u3tri, u3mtri, r70rtri.
+
+## STATE UPDATE 2026-12-31 19:21 (supersedes everything above where they differ)
+- **R-70: TIMED and FAILS.** `VERDICT r70 FINAL FAILS 32`; results on lane/r70time-linux 907d5f414. gcc lost 32 cells over 17 patterns, mostly on dense texts.
+  - By the frozen rule the deny's text stays the default. lane/memfn-r70 is KEPT unmerged (frozen be94f8968).
+  - Reading lane r70why (opus, lane/memfn-r70why, rulings R-0) answers main's four NEEDs: the gcc cause (asm plus a one-change check), the clang short-text cause, the loop's own figures, and a compile-time fact with confusion counts. It sends Linux compile-only and hand-timing commands via main. No new form or timing before main answers.
+  - R-8's comment, check and S6074 do NOT apply (no pass).
+  - The r444 coordinator crit-memfn-lmrot-code holds the Mac lock for its dual identity sweep. Its addendum is owed: the verifier HOLDS 11/11, and the sweep verdict. It removes its own worktree.
+- **U3:** re-base 2 DELIVERED by r64u3rb2 (stopped) at eb7d63825 on main af99e4aae.
+  - Default, deny and no-walk-vector are 0; vector-on c-default moves 416/308/416, exactly the level census; 12 shared files.
+  - Cloud test and recidentity at eb7d63825 are QUEUED. When both are green, tell main: U3 is ready to land at eb7d63825, with those facts and a [responses] addendum to U3's done entry.
+- **R-69:** the design r447 and code r448 come AFTER R-70's cause (main's order); S6075 is reserved for its shape check.
+- **Main's K287** (bare mktemp) means NO tests/codegen scripts run on the Mac.
