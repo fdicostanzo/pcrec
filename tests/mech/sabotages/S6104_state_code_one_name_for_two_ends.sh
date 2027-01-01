@@ -14,5 +14,5 @@ SAB_BEFORE=$'"at + 1 == %s && subject[at] == \'\\\\n\'",\n                      
 SAB_AFTER=$'"at + 1 == %s && subject[at] == \'\\\\n\'",\n                          w->m->end);   /* SABOTAGE S6104 */'
 SAB_FILE2="src/gen/emit_finish.c"
 SAB_COUNT2=1
-SAB_BEFORE2=$'        if (w.used[i]) pcrec_sb_printf(c, "    ptrdiff_t r%d;\\n", i);\n'
+SAB_BEFORE2=$'        if (w.used[i]) pcrec_sb_printf(c, "    ptrdiff_t r%d%s;\\n", i, out.tables ? " = 0" : "");\n'
 SAB_AFTER2=$'        pcrec_sb_printf(c, "    ptrdiff_t r%d = -1000; (void)r%d;\\n", i, i);   /* SABOTAGE: so that it builds */\n'

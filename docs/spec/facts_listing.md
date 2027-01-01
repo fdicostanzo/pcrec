@@ -13,7 +13,7 @@
     - [§4.1.3](#s4-1-3) `why`
   - [§4.2](#s4-2) `decisions` — `encoding | stamp | value`
   - [§4.3](#s4-3) `part-layout-controls` — `encoding | residual | rank | prefilter | compound | find | wrap | rows | why`
-  - [§4.4](#s4-4) `part-layout` — `encoding | function | class | callers | rank | row | layout | wrappers`
+  - [§4.4](#s4-4) `part-layout` — `encoding | function | class | callers | rank | copyable | row | layout | wrappers`
   - [§4.5](#s4-5) `cover` — `encoding | why | k | exact_len | sets`
   - [§4.6](#s4-6) `scan` — `encoding | scan | span | refuses | counts`
 - [§5](#s5) Guarantees
@@ -139,12 +139,11 @@
 - <a id="s4-3-p3"></a>[4.3¶3] `rows` is the artifact rows that fired, comma-joined (`K,T3`; `K,T1,T0`); `why` is the `<PREFIX>_PART_LAYOUT_WHY` token, or empty.
 
 <a id="s4-4"></a>
-### 4.4 `part-layout` — `encoding | function | class | callers | rank | row | layout | wrappers`
+### 4.4 `part-layout` — `encoding | function | class | callers | rank | copyable | row | layout | wrappers`
 
 - <a id="s4-4-p1"></a>[4.4¶1] One row per part the artifact defines, owned functions included (`tuning.md` §2.51¶5).
-- <a id="s4-4-p2"></a>[4.4¶2] `function` is the entry-table name without the prefix (`prefilter`, `comp_a`, `comp_b`, `search_run`); `class` a class token or `owned`; `callers` the count row P3 reads; `rank` `R0`..`R3` (`tuning.md` §2.52¶2).
-- <a id="s4-4-p3"></a>[4.4¶3] `row` is the part table row that fired, id and name (`P9 residual-inline`, `P1 owned`), or `T0 as-emitted` where no control asked for a layout. `layout` is `auto`, `shared`, `inline` or `owner` (the owner's attribute); `wrappers` counts callers that only forward to a shared part.
-- <a id="s4-4-p4"></a>[4.4¶4] One exception to `table_contract.md` [2¶4]: the column `copyable`, between `rank` and `row`, was removed when the last part that a compiler could not copy went. Every column behind it moved one to the left.
+- <a id="s4-4-p2"></a>[4.4¶2] `function` is the entry-table name without the prefix (`prefilter`, `comp_a`, `comp_b`, `search_run`); `class` a class token or `owned`; `callers` the count row P3 reads; `rank` `R0`..`R3` (`tuning.md` §2.52¶2); `copyable` `yes` or `no`, or `-` for an owned function.
+- <a id="s4-4-p3"></a>[4.4¶3] `row` is the part table row that fired, id and name (`P9 residual-inline`, `P1 owned`), or `T0 as-emitted` where no control asked for a layout. `layout` is `auto`, `shared`, `inline`, `as-emitted` (row P2: the head as the default artifact has it) or `owner` (the owner's attribute); `wrappers` counts callers that only forward to a shared part.
 
 <a id="s4-5"></a>
 ### 4.5 `cover` — `encoding | why | k | exact_len | sets`

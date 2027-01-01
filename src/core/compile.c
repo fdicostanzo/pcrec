@@ -5057,6 +5057,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             pf->simd_instead = cx.job->csb.simd_instead;
             pf->scaf_guarded = cx.job->csb.scaf_guarded;
             pf->scaf_size = cx.job->csb.scaf_size;
+            pf->copyable = !cx.job->pl.uncopyable;
             pf->layout_bytes = cx.job->csb.layout_bytes;
             if (!pf->hold || !pf->dec_hold || !cx.job->memfn_forms)
                 pcrec_ctx_fail(&cx, 0, "internal error: a part's facts have no "

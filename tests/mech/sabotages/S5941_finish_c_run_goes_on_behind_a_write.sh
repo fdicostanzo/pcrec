@@ -13,5 +13,5 @@ SAB_BEFORE=$'while (n < w->m->nstate && !last.writes && k->plain'
 SAB_AFTER=$'while (n < w->m->nstate && /* SABOTAGE S5941 */ k->plain'
 SAB_FILE2="src/gen/emit_finish.c"
 SAB_COUNT2=1
-SAB_BEFORE2=$'        if (w.used[i]) pcrec_sb_printf(c, "    ptrdiff_t r%d;\\n", i);\n'
+SAB_BEFORE2=$'        if (w.used[i]) pcrec_sb_printf(c, "    ptrdiff_t r%d%s;\\n", i, out.tables ? " = 0" : "");\n'
 SAB_AFTER2=$'        pcrec_sb_printf(c, "    ptrdiff_t r%d = -1000; (void)r%d;\\n", i, i);   /* SABOTAGE: so that it builds */\n'

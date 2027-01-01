@@ -18107,7 +18107,7 @@ static bool walk_gseed(const Dfa *d)
 
 /* Writes the walk of one attempt into `b`, its matchers into `defs`: the jump to the
  * state the attempt starts in, then the states. `one` is BOUND's word on which
- * starts there are.
+ * starts there are. True: the text holds the addresses of its labels.
  *
  * THE START HAS UP TO THREE CASES (assertions_design.md section 4.2), in this order:
  *
@@ -18118,7 +18118,7 @@ static bool walk_gseed(const Dfa *d)
  * At 0 comes first because both hold there: asked second, offset 0 would lose
  * every `^` branch. The seed is taken at EVERY attempt, so the same cases serve the
  * byte outside the window at the first attempt and the one inside it at the rest. */
-static void walk_write(const Walk *w, CandOne one, StrBuf *defs, StrBuf *b)
+static bool walk_write(const Walk *w, CandOne one, StrBuf *defs, StrBuf *b)
 {
     Ctx *cx = w->cx;
     const Dfa *d = w->d;
@@ -18168,6 +18168,7 @@ static void walk_write(const Walk *w, CandOne one, StrBuf *defs, StrBuf *b)
     }
     pcrec_code_start(cw, c, n, "        ");
     while (pcrec_code_next(cw)) ;
+    return out.tables;
 }
 
 /* Emits the ENG_ATTEMPT engine's whole search function `fn` (the doc block
@@ -18193,7 +18194,12 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
     StrBuf defs = pcrec_sb_scratch(&cx->arena), walk = pcrec_sb_scratch(&cx->arena);
     const Walk w = { cx, d, pcrec_code_classes(&cx->arena, d->clsmap, d->ncls), upc_of_newline(d),
                      !pcrec_cx_xhas(cx, PCREC_XKEY(WALKER_LOOPS)) };
-    walk_write(&w, bound->u.bound.one, &defs, &walk);
+    /* [ENTRY-TABLE] E1: gcc never copies a body that keeps label addresses in a static
+     * table into a caller (its own refusal, H1), so the part layout's P2 reads this as
+     * the body's `copyable` fact. Not a `<p>__find` body: that one is `noinline`
+     * (`find_body_shared`) and the subject is its `_search` wrapper, which copies. */
+    if (walk_write(&w, bound->u.bound.one, &defs, &walk) && !pcrec_entry_is_body(cx, ent))
+        job->pl.uncopyable = true;
     pcrec_tbl_emit(cx, c);
     if (defs.len) pcrec_sb_puts(c, defs.p);
     const char *first = attempt_entry(cx, fn, ent);

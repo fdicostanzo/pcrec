@@ -1346,8 +1346,8 @@ typedef struct {
      * `part_inline_rank`: `PCREC_PART_RANK_*`, the threshold for parts whose
      * class value is unset. `part_residual`: `PCREC_PART_UNSET`/`_AUTO`/
      * `_SHARED`/`_INLINE`, the layout of every part neither decided. A part
-     * a layout cannot apply to (an owner writes its attribute, or it has
-     * one caller) keeps its default layout, with no attribute added, and is reported
+     * a layout cannot apply to (it cannot be copied, or it has one caller)
+     * keeps its default layout, with no attribute added, and is reported
      * in `<PREFIX>_PART_LAYOUT` (`/held`), never refused. A value outside
      * its enum refuses the compile. */
     uint32_t           part_layout;

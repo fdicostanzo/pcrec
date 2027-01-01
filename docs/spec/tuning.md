@@ -1106,7 +1106,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 | `shared` | `PCREC_PART_SHARED` (2) | one out-of-line static body each caller calls: `noipa` (no inlining, no cloning, no interprocedural analysis) where the compiler has it, else `noinline` |
 | `inline` | `PCREC_PART_INLINE` (3) | `always_inline` in each caller |
 
-<a id="s2-51-p2a"></a>[2.51¶2a] The layout is written on the part's definition head after `static `: `shared` is a guarded block on lines of its own, `__attribute__((noipa))` under `#if __has_attribute(noipa)` and `__attribute__((noinline))` under its `#else` (with `__has_attribute` defined to 0 where the compiler lacks it), `inline` is `inline __attribute__((always_inline)) `, `auto` nothing. A row that writes no layout (P1, and every `auto`) leaves the head exactly as the default artifact has it.
+<a id="s2-51-p2a"></a>[2.51¶2a] The layout is written on the part's definition head after `static `: `shared` is a guarded block on lines of its own, `__attribute__((noipa))` under `#if __has_attribute(noipa)` and `__attribute__((noinline))` under its `#else` (with `__has_attribute` defined to 0 where the compiler lacks it), `inline` is `inline __attribute__((always_inline)) `, `auto` nothing. A row that writes no layout (P1, P2, and every `auto`) leaves the head exactly as the default artifact has it.
 
 <a id="s2-51-p3"></a>[2.51¶3] ANSWER-IDENTICAL across every value. Not a flags bit, so it has no `rx_info.flags` question and no `rx_info` mirror. The layout is rendered after every length decision: no size cap, size term (§2.16), entry-shape term (§2.21) or stamp reads the layout's bytes, so no control moves the refusal set or any other stamp. The size limits (`limits.md` §8) bound the default-layout text.
 
@@ -1130,6 +1130,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 | id | name | conjuncts | writes |
 |---|---|---|---|
 | P1 | `owned` | an owner writes the function's attribute: the VM entry chain's `_run` bodies and helpers, `_deep`, the encoding seam | the owner's attribute, unchanged |
+| P2 | `not-copyable` | the body holds a table of label addresses: the search that tries one start at a time (`<PREFIX>_DFA_SCAN "attempt"`), where its walk is a list of words (§2.67¶4) | nothing: the head as the default artifact has it (gcc keeps such a body out of line) |
 | P3 | `single-caller` | `callers(part)` = 1 | its default layout |
 | P4 | `class-shared` | the part's class value is `shared` | `shared` (§2.51¶2a) |
 | P5 | `class-inline` | the part's class value is `inline` | `always_inline` |
@@ -1139,7 +1140,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 | P9 | `residual-inline` | the residual is `inline` | `always_inline` |
 | P10 | `residual-auto` | (otherwise) | its default layout |
 
-<a id="s2-51-p5c"></a>[2.51¶5c] P1 and P3 are constraint rows ahead of every control row (there is no P2: no body a control can lay out is one a compiler refuses to copy): no control overrides them, and a request they hold is a selection outcome. `callers(part)` counts distinct calling functions after every function its owner makes `always_inline` is folded into its own callers: the VM hybrid's prefilter has 2 callers at `--vm-entry-shape` rung `inline` and 1 at `forward`, `shared` and `plain`.
+<a id="s2-51-p5c"></a>[2.51¶5c] P1-P3 are constraint rows ahead of every control row: no control overrides them, and a request they hold is a selection outcome. `callers(part)` counts distinct calling functions after every function its owner makes `always_inline` is folded into its own callers: the VM hybrid's prefilter has 2 callers at `--vm-entry-shape` rung `inline` and 1 at `forward`, `shared` and `plain`.
 
 <a id="s2-51-p5d"></a>[2.51¶5d] WRAPPER table, for a caller that only forwards to a part a `shared` row wrote: W1 `forward` (the wrapper's arguments pass unchanged: `return part(args);`, a tail jump with no frame), W2 `adapt` (otherwise: the wrapper's own adaptation and a call). No such caller exists today.
 
@@ -1150,7 +1151,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-52"></a>
 ### 2.52 `--part-inline-rank=R` — the parts' inline threshold
 
-<a id="s2-52-p1"></a>[2.52¶1] Not a flags bit: the separate field `part_inline_rank` (`int`). The CLI and `lib/pcrec.h` spell it: `none` (`PCREC_PART_RANK_NONE` = 1), `R3` (2), `R2` (3), `R1` (4), `R0` (5), `measured` (`PCREC_PART_RANK_MEASURED` = 6); 0 is unset. A part whose hottest in-edge rank is at or above `R` is inlined (row P7), where no class value (§2.51) decided it.
+<a id="s2-52-p1"></a>[2.52¶1] Not a flags bit: the separate field `part_inline_rank` (`int`). The CLI and `lib/pcrec.h` spell it: `none` (`PCREC_PART_RANK_NONE` = 1), `R3` (2), `R2` (3), `R1` (4), `R0` (5), `measured` (`PCREC_PART_RANK_MEASURED` = 6); 0 is unset. A copyable part whose hottest in-edge rank is at or above `R` is inlined (row P7), where no class value (§2.51) decided it.
 
 <a id="s2-52-p2"></a>[2.52¶2] **A part's rank** is static, a property of its hottest call site:
 
@@ -1161,7 +1162,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 | `R1` | on a data-dependent subset of calls |
 | `R0` | on an error, tie or fallback path |
 
-<a id="s2-52-p2a"></a>[2.52¶2a] `R3` inlines the `R3` parts, `R2` those and `R2` parts, and so on down to `R0`, every part (P3's single-caller parts aside); `none` inlines none.
+<a id="s2-52-p2a"></a>[2.52¶2a] `R3` inlines the `R3` parts, `R2` those and `R2` parts, and so on down to `R0`, every copyable part (P3's single-caller parts aside); `none` inlines none.
 
 <a id="s2-52-p3"></a>[2.52¶3] **`measured`** reads the active measurement set's threshold `θ_hot`. No compile carries a measurement set today, so `measured` always declines: the threshold resolves to `none` (row T1) and the artifact stamps `<PREFIX>_PART_LAYOUT_WHY "threshold-unmeasured"`; with no other control the object is the default object exactly. A set whose `θ_hot` is `none` would stamp `"no-material-rank"` (row T2); unreachable today.
 
@@ -1170,7 +1171,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-53"></a>
 ### 2.53 `--part-residual=V` — the layout of every other part
 
-<a id="s2-53-p1"></a>[2.53¶1] Not a flags bit: the separate field `part_residual` (`int`), valued `auto`, `shared` or `inline` (§2.51¶2's constants); 0 is unset. It is the layout of every part no class value (rows P4-P6) and no threshold (row P7) decided: rows P8-P10. P1 and P3 hold ahead of it (§2.51¶5).
+<a id="s2-53-p1"></a>[2.53¶1] Not a flags bit: the separate field `part_residual` (`int`), valued `auto`, `shared` or `inline` (§2.51¶2's constants); 0 is unset. It is the layout of every part no class value (rows P4-P6) and no threshold (row P7) decided: rows P8-P10. P1-P3 hold ahead of it (§2.51¶5).
 
 <a id="s2-53-p2"></a>[2.53¶2] ANSWER-IDENTICAL, a selection outcome never a refusal; the tables, the stamps and the sweep are §2.51's. **Dial:** the `part-residual` row (§5.4).
 
@@ -1368,9 +1369,13 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 
 <a id="s2-67-p1"></a>[2.67¶1] **Denies** THE LOOPS of the search that tries one start at a time (`<PREFIX>_DFA_SCAN "attempt"`: a pattern held to `^` or `\G`). That search is written as code, at most one place in it per state of the machine (several states that no byte tells apart share one, and a state no attempt can reach has none), and a byte that leads a state back to itself is passed over by a loop of one test a byte (`[^,]*` in `^([^,]*),`) instead of being a step like any other. Denied, each such byte is a step.
 
-<a id="s2-67-p2"></a>[2.67¶2] **Which bytes the loop may pass.** Those that lead the state back to itself and do not decide themselves whether a match ends before them. A match may end at every byte of the run (`^a*`): its end is then taken once, behind the run. A newline is left to the steps, wherever it stands, in a state where a last newline of the text decides an end (`^[^,]*$`). In a state with many other steps (a list of words) a run of one or two byte values has no loop: such a byte is one more of the steps.
+<a id="s2-67-p2"></a>[2.67¶2] **Which bytes the loop may pass.** Those that lead the state back to itself and do not decide themselves whether a match ends before them. A match may end at every byte of the run (`^a*`): its end is then taken once, behind the run. A newline is left to the steps, wherever it stands, in a state where a last newline of the text decides an end (`^[^,]*$`). In a state with many other steps a run of one or two byte values has no loop: such a byte is one more of the steps.
+
+<a id="s2-67-p2a"></a>[2.67¶2a] **The newline in the loop.** In a state that a last newline decides, every newline before the text's last byte comes back to the state. The loop holds it, up to the last byte but one, where the walk has no other state to go on to from there, or has one, and the newline is at least a fifth as frequent as the bytes that lead to it, by the byte rates of this compile (without any, by the number of the bytes). Otherwise it stays a step.
 
 <a id="s2-67-p3"></a>[2.67¶3] ANSWER-IDENTICAL. Default: on. A test-only lever (`build/pcrec-harness` only, D195): its risk is a wrong answer, which no caller would act on. No stamp of its own, no abi event under the lever. **Differential:** `make test-axes` sweeps every compile under it, and `tests/core/state_code_check.py` counts the artifacts it moves.
+
+<a id="s2-67-p4"></a>[2.67¶4] **Lists of words.** A walk whose next byte is hard to guess in more than half of its states (five steps to other states or more, none of them, nor the bytes that stay, over nine tenths of the bytes the walk goes on with, by the byte rates of this compile) has no loop in those states. They jump by a static table of label addresses, a GNU C form that every artifact of this search may hold. Without byte rates (`-e utf8` by default) no walk is such a one. Where either choice asks for the rates, `<PREFIX>_FINDINGS` names them.
 
 <a id="s3"></a>
 ## 3. The DFA scan's stamps

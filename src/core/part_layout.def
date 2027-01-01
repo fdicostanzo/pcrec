@@ -53,13 +53,13 @@ PL_VALUE(PCREC_PART_INLINE, "inline",
 PL_RANK(PCREC_PART_RANK_NONE,     "none",
         "inline no part by rank")
 PL_RANK(PCREC_PART_RANK_R3,       "R3",
-        "inline a part whose hottest call site is inside a per-attempt loop")
+        "inline a copyable part whose hottest call site is inside a per-attempt loop")
 PL_RANK(PCREC_PART_RANK_R2,       "R2",
         "R3, and parts called once per call")
 PL_RANK(PCREC_PART_RANK_R1,       "R1",
         "R2, and parts called on a data-dependent subset of calls")
 PL_RANK(PCREC_PART_RANK_R0,       "R0",
-        "every part with two callers or more, rare-path call sites included")
+        "every copyable part, rare-path call sites included")
 PL_RANK(PCREC_PART_RANK_MEASURED, "measured",
         "the active measurement set's threshold; with none in the set, none (stamped)")
 

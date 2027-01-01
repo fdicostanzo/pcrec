@@ -390,7 +390,7 @@ static void usage(FILE *f)
           "  --part-layout=CLASS:V[,CLASS:V...]  how a PART class is linked\n"
           "                 into its callers: CLASS prefilter | compound |\n"
           "                 find | wrap, V auto | shared | inline\n"
-          "  --part-inline-rank=R  inline every part whose hottest\n"
+          "  --part-inline-rank=R  inline every copyable part whose hottest\n"
           "                 call site ranks R or above: none | R3 | R2 | R1 |\n"
           "                 R0 | measured\n"
           "  --part-residual=V  the layout of every part neither decided:\n"

@@ -14,5 +14,5 @@ SAB_BEFORE=$'        write_go_here(w, c->x[i].go, false);'
 SAB_AFTER=$'        write_go_here(w, (CodeGo){ c->x[i].go.to, 0 }, false);   /* SABOTAGE S6105 */'
 SAB_FILE2="src/gen/emit_finish.c"
 SAB_COUNT2=1
-SAB_BEFORE2=$'        if (w.used[i]) pcrec_sb_printf(c, "    ptrdiff_t r%d;\\n", i);\n'
+SAB_BEFORE2=$'        if (w.used[i]) pcrec_sb_printf(c, "    ptrdiff_t r%d%s;\\n", i, out.tables ? " = 0" : "");\n'
 SAB_AFTER2=$'        pcrec_sb_printf(c, "    ptrdiff_t r%d = -1000; (void)r%d;\\n", i, i);   /* SABOTAGE: so that it builds */\n'

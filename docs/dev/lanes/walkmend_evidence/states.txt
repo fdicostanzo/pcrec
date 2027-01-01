@@ -1,0 +1,186 @@
+0.011 87 1 q__groups ud ^(.+)\W(.+)..$ group step
+0.011 89 1 q__groups ud (.(a.|a)){0,3}b group step
+0.02 49 1 q__groups ud ((ð|((?:a){1,2}?|.))(?:[aÃ©][^a][^a]â¬(b))+) group step
+0.02 51 1 q__groups ud (?m)(((?:[^a]|(.){1,2}?(?m:$))){2,})* group step
+0.02 102 2 q__groups d (?:username|USERNAME|user|USER)[ \t]*=[ \t]*["']([a-zA-Z0-9.@_\-+]{3,30})["']\s*[,;]?\s*(?:\s*(?:\#| group step
+0.022 45 1 q__groups ud (?sm)(?:.|(?!a))a((?:|a)|â¬).(([^a])) group step
+0.023 44 1 q__groups ud (((Ã©)Ã©[^a]|((Ã©|b|.))+|(b)).)??$ group step
+0.023 522 12 q__f__walk  (?i)\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|sc)|(?:inser|selec)t|load)[\s\x0b]+(?:cha corpus
+0.023 522 12 q__f__walk d (?i)\b(?:(?:alter|(?:(?:cre|trunc|upd)at|renam)e|de(?:lete|sc)|(?:inser|selec)t|load)[\s\x0b]+(?:cha group step
+0.027 113 3 q__groups ud (?:(?![ab])|.)(((?:..[^a])??)){2}b group step
+0.029 34 1 q__groups ud (?:([aÃ©]){1,3}((a|))(?!\n)|(?<!b))((?:(((|a)))|([Ã©-Ã¼].){2})) group step
+0.029 35 1 q__groups ud (((?:(?<=\n))*?))([Ã©-Ã¼](.)?(Ã©)(?:(a|)|(a){3})){0,2} group step
+0.03 33 1 q__groups ud (?m)(?:(((\z)+?){1,2}?)*?((?:(a){2}|(â¬){2,})){2,}|((((.|Ã©)))*?)??) group step
+0.032 31 1 q__groups ud ((((?:.|b)(?:(?![ab]))+)|.|((Ã©|([aÃ©]))|â¬(?m:$)))){1,3} group step
+0.032 31 1 q__groups ud (((.)){1,2}?).([Ã©-Ã¼]|$|.) group step
+0.032 31 1 q__groups ud ((?:(?:((?<=\n))|(?:(.)|(Ã©)+))){0,2}|.) group step
+0.032 31 1 q__groups ud (?m)(^)(.)([^a]){2,}\Z group step
+0.032 31 1 q__groups ud ([^a]){1,3} group step
+0.033 123 4 q__groups ud (?s)((?:((|a)){1,2}?[aÃ©]b|.(?:b)??)){3}(b){3} group step
+0.034 29 1 q__groups ud (?:(a)|.(?:.|((?:b){1,3})*?)(((ð)){3})*) group step
+0.036 55 2 q__groups ud ((?:(((?<=a))|[^a]â¬)){0,2}(?:[^a]){2,})?? group step
+0.036 55 2 q__walk  ^(?>(?:kern|user|mail|daemon|auth|syslog|cron)\.(?:emerg|alert|crit|err|warning|notice|info|debug)): corpus
+0.037 27 1 q__groups d (?:((?:\W|a)((?i:a)){2,}(\W|[^a])[^a])){0,2}(?:$|b) group step
+0.04 25 1 q__groups ud (Ã©)?(?:.$()\n|Ã©(\n)|(.)\Z(\n)){1,2} group step
+0.042 24 1 q__groups ud (?:([^a])|[aÃ©]ð([aÃ©]b)+)((?m:$)()((?<=\n)){2})*?(â¬)((b)){1,2}?(?:$|b) group step
+0.043 2793 120 q__walk u (*UCP)^\w{1,8}$ (*UCP)
+0.046 350 16 q__walk u (*UCP)^\w+$ (*UCP)
+0.046 351 16 q__walk u (*UCP)^[\w.]+@ (*UCP)
+0.047 85 4 q__walk u ^\p{Emoji_Presentation}{2}$ corpus
+0.047 85 4 q__walk ud ^\p{Emoji_Presentation}{2}$ group step
+0.048 21 1 q__groups ud (((a(.){0,2}))|b) group step
+0.048 21 1 q__q__groups ud (?:(((?:(?:$)*){1,2}?^(?:.)*|(?:(.)+|.))){2}|[Ã©-Ã¼]) group step
+0.048 62 3 q__walk u ^(?>(?:kern|user|mail|daemon|auth|syslog|cron)\.(?:emerg|alert|crit|err|warning|notice|info|debug)): corpus
+0.048 352 17 q__walk u (*UCP)(?m)^\w+: (*UCP)
+0.049 41 2 q__f__groups ud (?:(((?:(?:$)*){1,2}?^(?:.)*|(?:(.)+|.))){2}|[Ã©-Ã¼]) group step
+0.049 41 2 q__groups ud (?:(((?:(?:$)*){1,2}?^(?:.)*|(?:(.)+|.))){2}|[Ã©-Ã¼]) group step
+0.05 20 1 q__groups ud (((([Ã©-Ã¼]|Ã©))ð|(?:(?:(|a))+(?m:$)(?:ð|.)){2,}|(a)([^a])ð)) group step
+0.05 20 1 q__groups ud ((?:(.)|(((ð){3}){0,2}))){2} group step
+0.05 20 1 q__groups ud (.){0,2} group step
+0.05 20 1 q__groups ud (?m)((.)?){0,2} group step
+0.05 20 1 q__groups ud ([^a]){2,}$ group step
+0.05 299 15 q__walk u ^\p{L}$ corpus
+0.05 299 15 q__walk ud ^\p{L}$ group step
+0.05 1491 75 q__walk u (*UCP)^\p{L}{2,5}$ (*UCP)
+0.051 39 2 q__groups ud (((((.)){2,})){2}) group step
+0.051 39 2 q__groups ud (?:(?:.|([^a](â¬|b)(.))*?)){3} group step
+0.051 39 2 q__groups ud (?m)(?:((?:(?:[^a]){3})??.)+?)+ group step
+0.052 115 6 q__groups ud (.{0,2})ð..[^a] group step
+0.052 307 16 q__f__walk u (?:^|x|yy)ERR\p{L}+\.\.(?m:$) corpus
+0.052 307 16 q__f__walk ud (?:^|x|yy)ERR\p{L}+\.\.(?m:$) group step
+0.052 307 16 q__walk u (?:^|x|yy)ERR\p{L}+\.\.(?m:$) corpus
+0.052 307 16 q__walk ud (?:^|x|yy)ERR\p{L}+\.\.(?m:$) group step
+0.052 308 16 q__walk u ^\p{Alphabetic}+$ corpus
+0.052 308 16 q__walk ud ^\p{Alphabetic}+$ group step
+0.053 359 19 q__walk u (*UCP)\G\s*\w+ (*UCP)
+0.053 415 22 q__walk u (*UCP)^\p{Lu}\w* (*UCP)
+0.054 299 16 q__walk u ^\p{L}+ corpus
+0.054 299 16 q__walk ud ^\p{L}+ group step
+0.059 17 1 q__groups ud (?:(.)|((Ã©){0,3}?([Ã©-Ã¼])+|.))b group step
+0.059 17 1 q__groups ud (?:.$\n|Ã©?(?:$(\n))?|(?s:.)$()\n)(â¬)? group step
+0.059 17 1 q__walk u ^[^\h]$ corpus
+0.059 17 1 q__walk u ^\H$ corpus
+0.059 17 1 q__walk ud ^[^\h]$ group step
+0.059 17 1 q__walk ud ^\H$ group step
+0.062 16 1 q__f__groups ud (?:(?:(?:.)??a)+?)*?(?:((?:([^a]|â¬|(a|))){0,2}|(b)(b|.|.)))*(\A){0,2} group step
+0.062 32 2 q__groups ud (?m)((((?:b|(?=a)))[aÃ©](?:.|[aÃ©])[aÃ©](?=a)a){1,3}) group step
+0.062 32 2 q__walk  (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$) corpus
+0.062 32 2 q__walk d (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$) group step
+0.067 15 1 q__f__walk ud (?s)(?:^|\n)BEGIN(.*)$ group step
+0.067 15 1 q__groups ud (?:(?:Ã©|(â¬))(?m:$)(\n)|(?s:.)(\n))*(â¬)? group step
+0.067 15 1 q__groups ud (?:Ã©|(â¬))*(?:(?s:.)\n|(â¬)?$\n) group step
+0.067 15 1 q__groups ud (?m)(((Ã©â¬.(?:b){1,2}?)??))* group step
+0.067 15 1 q__groups ud ([Ã©-Ã¼](?:((.)|(?<=\n)\z)|(?:[aÃ©]|(?m:$))Ã©a.((?m:$))))(?:\z|a) group step
+0.067 15 1 q__groups ud .(?:(b){2}|(Ã©)â¬) group step
+0.067 104 7 q__groups ud ((((?:.){3}|((|a))+?|(â¬){0,3}?)(((?m:$)|(?m:$)|[^a])|(?m:^))){1,2}?) group step
+0.069 29 2 q__groups ud ..(?:b|a(?<=a))()[^a]ð(?:\z|a) group step
+0.071 14 1 q__groups ud (?:Ã©|(â¬))*(?:(?s:.)(?:$(\n))?|â¬$\n|.$\n)? group step
+0.071 28 2 q__groups ud ((.){3}) group step
+0.071 28 2 q__groups ud (?:|a)((.){3}){1,2}? group step
+0.074 54 4 q__groups ud ((((?:.){1,3})))((?:(?:a)*|.)(?:ba|a))(?:(?:b|b)|a)ab group step
+0.075 53 4 q__groups ud (?s)(?:(?:[aÃ©]ð.|a.)[aÃ©]|(Ã©)*?)(([Ã©-Ã¼]|â¬).(?m:^)(â¬){1,3}â¬)((?=[b ])){2,} group step
+0.077 13 1 q__f__walk  (?i)(?:^|;|\|)\s*(?:cat|ls|id|whoami)\b corpus
+0.077 13 1 q__f__walk d (?i)(?:^|;|\|)\s*(?:cat|ls|id|whoami)\b group step
+0.077 13 1 q__f__walk u (?:^|x)q[^;]*;(?:$|\s) corpus
+0.077 13 1 q__f__walk ud (?:^|x)q[^;]*;(?:$|\s) group step
+0.077 13 1 q__groups ud (((?:â¬|b)|Ã©)|(?:.){2,}|(?<!b)) group step
+0.077 13 1 q__groups ud (?:â¬(\n)|.$\n|(.)$(\n))\z group step
+0.077 26 2 q__walk u (*UCP)^\S+\s (*UCP)
+0.077 169 13 q__groups ud (\p{Lowercase}+)(\p{Uppercase}) group step
+0.077 169 13 q__groups ud (\p{Lowercase}+)\p{Uppercase} group step
+0.081 37 3 q__groups ud [^a](?:Ã©([aÃ©].){0,2}(?:â¬|â¬)(Ã©|Ã©)(a)+){1,2}? group step
+0.083 12 1 q__f__walk u (?:^|x)q[^;]*;(?=;) corpus
+0.083 12 1 q__f__walk ud (?:^|x)q[^;]*;(?=;) group step
+0.083 12 1 q__groups ud (?:(Ã©)$\n(Ã©)?|(?s:.)(\n)) group step
+0.083 12 1 q__groups ud (?:â¬$\n(Ã©)?|(.)$\n(Ã©)?){1,2}(â¬)? group step
+0.083 12 1 q__walk u ^[^\v]$ corpus
+0.083 12 1 q__walk u ^\V$ corpus
+0.083 12 1 q__walk ud ^[^\v]$ group step
+0.083 12 1 q__walk ud ^\V$ group step
+0.083 24 2 q__groups ud (?:(?m:^)|(?:[^a]b.bð$[^a]((?:[Ã©-Ã¼]|â¬)){1,3}){1,3}) group step
+0.091 11 1 q__groups ud ((((Ã©))b.\A(.)??.))?? group step
+0.091 11 1 q__groups ud (((?:.[aÃ©]|Ã©)(?m:$)(a|)(?:ð|a)b){3}){0,2} group step
+0.091 11 1 q__groups ud ((([^a]Ã©b$(?<!b)(.)+?))+?|(?:(?m:$))*?) group step
+0.091 11 1 q__groups ud (?:((a)){1,2}?((?m:$)){2,}(?:.)?|.) group step
+0.091 11 1 q__groups ud (?:.$(\n)|(?s:.)(\n)) group step
+0.091 11 1 q__groups ud (?:.(?:$)*[aÃ©]|(.|a)) group step
+0.091 11 1 q__groups ud (?m)((?:(?:(?m:^)|(?:[^a]|(â¬)))){1,3})+? group step
+0.091 11 1 q__walk u (?m)^a[^q]*q$ corpus
+0.091 11 1 q__walk u ^.Ã© utf8
+0.091 11 1 q__walk ud (?m)^a[^q]*q$ group step
+0.094 32 3 q__groups ud ((?:((?:[^a])*?(a|b))|(Ã©|($)?[^a].(?:ð|Ã©)))) group step
+0.098 205 20 q__groups ud (((((.)){3}){2}){2,}){2,} group step
+0.1 10 1 q__f__walk u (?:^|,).*?\d\b corpus
+0.1 10 1 q__f__walk ud (?:(b|c)|^\b)*ba{1,3}.*+$ group step
+0.1 10 1 q__f__walk ud (?:^|,).*?\d\b group step
+0.1 10 1 q__groups ud ((.â¬|(?!\n))((?:(?:â¬|.))*?)|ð) group step
+0.1 10 1 q__walk u ^[\h\v]$ corpus
+0.1 10 1 q__walk u ^[\h]$ corpus
+0.1 10 1 q__walk u ^\h$ corpus
+0.1 10 1 q__walk ud ^[\h\v]$ group step
+0.1 10 1 q__walk ud ^[\h]$ group step
+0.1 10 1 q__walk ud ^\h$ group step
+0.103 29 3 q__groups ud (((?:aâ¬|â¬b)(b[aÃ©])|((?:[^a]){2}Ã©){1,2}?)) group step
+0.111 9 1 q__f__walk u (?:^|,)[^,\n]* corpus
+0.111 9 1 q__f__walk ud (?:^|,)[^,\n]* group step
+0.111 9 1 q__f__walk ud ([Ã©-Ã¼]|.|(a^(?:[aÃ©]|ð)(?:(|a)a){1,2}?)) group step
+0.111 9 1 q__f__walk ud (^|b|((.)+?(?:([aÃ©]){0,3}?)??(((?<=a)){0,2}))) group step
+0.111 9 1 q__walk u ^. corpus
+0.111 9 1 q__walk u ^.$ corpus
+0.111 9 1 q__walk u ^[^a]$ corpus
+0.111 9 1 q__walk ud ^. group step
+0.111 9 1 q__walk ud ^.$ group step
+0.111 9 1 q__walk ud ^[^a]$ group step
+0.118 17 2 q__groups ud (([^a])((b))*?){0,2}(?<=a) group step
+0.118 17 2 q__groups ud (?:(?:(?:.)??a)+?)*?(?:((?:([^a]|â¬|(a|))){0,2}|(b)(b|.|.)))*(\A){0,2} group step
+0.121 33 4 q__walk u ^.{2,4}$ utf8
+0.125 8 1 q__f__walk ud (?:(?:(?:.)??a)+?)*?(?:((?:([^a]|â¬|(a|))){0,2}|(b)(b|.|.)))*(\A){0,2} group step
+0.125 8 1 q__groups ud (?m)((((.|(?![ab])))*(?m:^)$..)?)*? group step
+0.132 2641 349 q__walk u (?:^|x)\p{Lu}{1,34}\p{N}*, corpus
+0.132 2641 349 q__walk ud (?:^|x)\p{Lu}{1,34}\p{N}*, group step
+0.143 7 1 q__walk  ^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$ corpus
+0.143 7 1 q__walk d ^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$ group step
+0.143 14 2 q__groups d ((\n|a)((?:[a-c]){0,3}?)(b| |$)(?i:a)\W(?s:.))?? group step
+0.143 56 8 q__walk u (*UCP)^\D+\d (*UCP)
+0.152 66 10 q__walk u ^(.+)\W(.+)..$ corpus
+0.152 66 10 q__walk ud ^(.+)\W(.+)..$ group step
+0.154 13 2 q__f__walk u (?:^|\W)foo corpus
+0.154 13 2 q__f__walk ud (?:^|\W)foo group step
+0.167 12 2 q__f__walk u (?:^|\b)"[^Ã©]*= corpus
+0.167 12 2 q__f__walk ud (?:^|\b)"[^Ã©]*= group step
+0.167 18 3 q__f__walk ud (?:(((?:(?:$)*){1,2}?^(?:.)*|(?:(.)+|.))){2}|[Ã©-Ã¼]) group step
+0.182 11 2 q__f__walk u (?:^|\Gz|(?<=y))[a-z]+[^#]*\d corpus
+0.182 11 2 q__f__walk ud (?:^|\Gz|(?<=y))[a-z]+[^#]*\d group step
+0.182 11 2 q__walk u (?:^|\Gz|(?<=y))[a-z]+[^#]*\d corpus
+0.182 11 2 q__walk ud (?:^|\Gz|(?<=y))[a-z]+[^#]*\d group step
+0.182 22 4 q__walk u ^\S+ â \S+$ utf8
+0.192 26 5 q__walk ud (?m)(^)(.)([^a]){2,}\Z group step
+0.2 10 2 q__walk u (*UCP)^\s+$ corpus
+0.2 10 2 q__walk u \G[^,]+, utf8
+0.2 10 2 q__walk ud (*UCP)^\s+$ group step
+0.2 15 3 q__groups ud ((?:[Ã©-Ã¼]){3}|(?<!b)|(?:((?:(?:$|.)|(\Z)?))?){2,}) group step
+0.222 9 2 q__walk u ^[^\x00-\x7f]+ utf8
+0.231 13 3 q__f__walk u (?:^|,)a.*zz corpus
+0.231 13 3 q__f__walk ud (?:^|,)a.*zz group step
+0.231 26 6 q__walk u (*UCP)^\d+ (*UCP)
+0.281 32 9 q__walk  (?m:^)(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)(?m:$) tests/mixed
+0.281 32 9 q__walk d (?m:^)(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)(?m:$) group step
+0.429 14 6 q__f__walk u (?:^|\W).*=\d(?:$|\s) corpus
+0.429 14 6 q__f__walk ud (?:^|\W).*=\d(?:$|\s) group step
+0.972 36 35 q__walk  \G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed) word lists behind a 
+0.972 36 35 q__walk d \G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed) group step
+0.987 77 76 q__walk  \G.*?(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molili word lists behind a 
+0.996 240 239 q__walk  \G.*?(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|c word lists behind a 
+1.0 39 39 q__walk  (?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed) corpus
+1.0 39 39 q__walk  ^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed) word lists behind a 
+1.0 39 39 q__walk  ^[a-z]*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$ word lists behind a 
+1.0 39 39 q__walk d (?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed) group step
+1.0 39 39 q__walk d ^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed) group step
+1.0 39 39 q__walk d ^[a-z]*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$ group step
+1.0 40 40 q__walk  (?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed) corpus
+1.0 40 40 q__walk d (?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed) group step
+1.0 85 85 q__walk  ^.*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig| word lists behind a 
+1.0 85 85 q__walk  ^[a-z]*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|moli word lists behind a 
+1.0 85 85 q__walk i ^.*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig| word lists behind a 
+1.0 274 274 q__walk  ^.*(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|cup word lists behind a 
+1.0 276 276 q__walk  ^[a-z]*(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe word lists behind a 

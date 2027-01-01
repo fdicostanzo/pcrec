@@ -47,8 +47,8 @@ struct CodeWriter {
     int                ntest;       /* names of matchers and tables */
     Matcher           *matcher;     /* the kit matchers, the last one first */
     int                now;         /* the state being written */
-    bool               table;       /*   its ways are a table's */
-    signed char        listed;      /* is the machine a list of words (`word_list`): 1, 0; -1 not asked yet */
+    bool               table;       /*   its ways are the row `table`'s */
+    bool               asked, list; /* `word_list` was asked; its answer */
     bool               checked;     /* `--harness=state-records` */
     uint8_t           *held;        /*   by state: its record was held to the header */
     int                nheld;       /*   how many */
@@ -460,23 +460,30 @@ static uint32_t mass(const CodeWriter *w, const uint8_t set[32])
     return pcrec_find_pos_mass(pcrec_find_byte_rate(w->m->cx), set);
 }
 
-#ifndef SPREAD_WAYS
-enum { SPREAD_WAYS = 5, SPREAD_MOST = 90 };
-#endif
-#ifndef LIST_SHARE
-#define LIST_SHARE 50
-#endif
+/* What makes a state's next step hard to guess, in numbers (`spread`). Both are
+ * measured on lists of words (docs/dev/lanes/wordcause_report.md, "What would mend
+ * it"): a loop before the choice costs 0.4 cycles a byte where the likeliest way
+ * takes 0.92 of the bytes, nothing at 0.95, and gains from 0.98 on; patterns of two
+ * and three ways lose by the table, lists have seven and more. */
+enum { SPREAD_WAYS = 5, SPREAD_MOST_PCT = 90 };
 
-/* Is the next step of `s` hard to guess? */
-static bool spread(const CodeWriter *w, const CodeState *s)
+/* On how many ways does a walk in `s` go on, where none of them writes? 0: one does. */
+static int ways_on(const CodeState *s)
 {
     int on = 0;
-    if (s->stay_writes) return false;
+    if (s->stay_writes) return 0;
     for (int i = 0; i < s->nway; i++) {
-        if (s->way[i].go.writes) return false;
+        if (s->way[i].go.writes) return 0;
         on += s->way[i].go.to >= 0;
     }
-    if (on < SPREAD_WAYS) return false;
+    return on;
+}
+
+/* Is the next step of `s` hard to guess: many ways on, and no single one, the bytes
+ * that stay included, that takes nearly all of the bytes the walk goes on with? */
+static bool spread(const CodeWriter *w, const CodeState *s)
+{
+    if (ways_on(s) < SPREAD_WAYS) return false;
     uint64_t most = mass(w, s->stay), all = most;
     for (int i = 0; i < s->nway; i++) {
         if (s->way[i].go.to < 0) continue;
@@ -484,34 +491,46 @@ static bool spread(const CodeWriter *w, const CodeState *s)
         all += m;
         if (m > most) most = m;
     }
-    return most * 100 <= all * SPREAD_MOST;
+    return most * 100 <= all * SPREAD_MOST_PCT;
 }
 
-/* Is the machine, walked from the start `c[0..n)`, a list of words? */
+/* Adds state `to` to the list `todo[0..*n)` unless it is there. */
+static void reach(int to, uint8_t *seen, int *todo, int *n)
+{
+    if (to < 0 || seen[to]) return;
+    seen[to] = 1;
+    todo[(*n)++] = to;
+}
+
+/* Is the machine, walked from the start `c[0..n)`, a search for many words at once:
+ * is the next step hard to guess in more than half of its states?
+ *
+ * It is asked of the whole walk, for a state alone does not tell: a filter over lines
+ * (`.*&.*ERROR.*&~.*healthcheck.*`) has two such states among 29, and a table for
+ * those made it up to 18 % dearer. HALF is a place in a gap and no fine number: of
+ * the 18,827 patterns of docs/dev/lanes/walkmend_evidence/states.txt the lists have
+ * 97 to 100 % such states, every other pattern with byte rates 28 % or less.
+ *
+ * Without byte rates (`-e utf8`) the answer is no: nothing was measured there. They
+ * are asked for last, since an artifact names the rates it was made with. */
 static bool word_list(CodeWriter *w, const CodeStart *c, int n)
 {
     Scope sc = pcrec_scope_open(&w->m->cx->arena);
-    uint8_t *seen = pcrec_scope_calloc(&sc, (size_t)w->m->nstate + 1, 1);
-    int *todo = pcrec_scope_calloc(&sc, (size_t)w->m->nstate + 1, sizeof *todo);
-    int ntodo = 0, hard = 0;
+    const size_t room = (size_t)w->m->nstate + 1;
+    uint8_t *seen = pcrec_scope_calloc(&sc, room, 1);
+    int *todo = pcrec_scope_calloc(&sc, room, sizeof *todo);
+    int all = 0, many = 0, hard = 0;
     for (int i = 0; i < n; i++)
-        for (int k = 0; k < c[i].nway; k++) {
-            const int to = c[i].way[k].go.to;
-            if (to >= 0 && !seen[to]) { seen[to] = 1; todo[ntodo++] = to; }
-        }
-    for (int i = 0; i < ntodo; i++) {
+        for (int k = 0; k < c[i].nway; k++) reach(c[i].way[k].go.to, seen, todo, &all);
+    for (int i = 0; i < all; i++) {
         const CodeState *s = ask(w, todo[i], &w->next);
-        hard += spread(w, s);
-        for (int k = 0; k < s->nway; k++) {
-            const int to = s->way[k].go.to;
-            if (to >= 0 && !seen[to]) { seen[to] = 1; todo[ntodo++] = to; }
-        }
+        many += ways_on(s) >= SPREAD_WAYS;
+        for (int k = 0; k < s->nway; k++) reach(s->way[k].go.to, seen, todo, &all);
     }
+    if (many * 2 > all && pcrec_find_byte_rate_answers(w->m->cx))
+        for (int i = 0; i < all; i++) hard += spread(w, ask(w, todo[i], &w->next));
     pcrec_scope_close(&sc);
-#ifdef WALKDBG
-    if (hard) fprintf(stderr, "WALKDBG %s states %d hard %d\n", w->m->stem, ntodo, hard);
-#endif
-    return hard && hard * 100 >= ntodo * LIST_SHARE;
+    return hard * 2 > all;
 }
 
 static bool one_way(const CodeWriter *w, const Ways *c) { (void)w; return c->n == 1; }
@@ -534,7 +553,13 @@ static void write_test(CodeWriter *w, const Ways *c, const char *ind)
     write_go(w, most->go, c->step, ind);
 }
 
-/* Row `table`: the address of the way's label, by the byte's class. */
+/* Row `table`: the address of the way's label, by the byte's class. WHY beside a
+ * `switch`: gcc makes of that a table of distances, and an addition, a load more and
+ * a test of the range stand between the byte and its jump. In a list of words every
+ * second to third jump is guessed wrong, and each wrong guess waits for them. Without
+ * the row, or without the loop's going (`stays_few`), lists on texts that come once
+ * are 11 to 20 % dearer, and the longest list a DFA still takes falls from 678 words
+ * to 153 (docs/dev/lanes/freshtext_report.md). */
 static void write_table(CodeWriter *w, const Ways *c, const char *ind)
 {
     StrBuf *b = w->out->b;
@@ -544,7 +569,8 @@ static void write_table(CodeWriter *w, const Ways *c, const char *ind)
         while (i < c->n && !pcrec_code_meet(c->x[i].in, w->m->cls[k])) i++;
         pcrec_sb_printf(b, "%s&&%s", k ? ", " : "", label(w, c->x[i < c->n ? i : c->most].go.to));
     }
-    pcrec_sb_printf(b, " };\n%s    goto *to[%s[subject[%s++]]];\n%s}\n", ind, class_table(w), c->at, ind);
+    pcrec_sb_printf(b, " };\n%s    goto *to[%s[subject[%s++]]];\n%s}\n", ind, class_table(w),
+                    c->at, ind);
     w->out->tables = true;
 }
 
@@ -612,7 +638,11 @@ static bool stays_never(const CodeWriter *w, const CodeState *s) { (void)w; retu
 static bool stays_always(const CodeWriter *w, const CodeState *s) { (void)w; return !s->nway && !s->stay_writes; }
 static bool stays_always_writes(const CodeWriter *w, const CodeState *s) { (void)w; return !s->nway; }
 static bool stays_writes(const CodeWriter *w, const CodeState *s) { (void)w; return s->stay_writes != 0; }
-/* Few bytes stay beside many ways: the `switch` that tells the ways apart reads the
+/* Row `way`. In a list of words (`w->table`) whatever stays is a way, for the loop
+ * in front of the jump makes two guesses of one: where the run ends, and which byte
+ * ended it. Elsewhere by number:
+ *
+ * Few bytes stay beside many ways: the `switch` that tells the ways apart reads the
  * byte anyway, and can send it back here as one way more. A loop in front of it is a
  * test of its own at every visit, and pays only where the byte comes again and again:
  * a wide set does, one letter and its other case, in a list of words, do not. Not where
@@ -628,12 +658,6 @@ static bool stays_few(const CodeWriter *w, const CodeState *s)
                 if (pcrec_code_meet(s->way[i].in, w->m->cls[c])) return false;
     return true;
 }
-#ifndef BACK_SHARE
-#define BACK_SHARE 60
-#endif
-#ifndef BACK_LOOPS
-#define BACK_LOOPS 0
-#endif
 /* The way of `s` back to itself, or NULL. */
 static const CodeWay *way_back(const CodeWriter *w, const CodeState *s)
 {
@@ -641,15 +665,31 @@ static const CodeWay *way_back(const CodeWriter *w, const CodeState *s)
         if (s->way[i].go.to == w->now) return &s->way[i];
     return NULL;
 }
+
+/* A byte leaves the loop only to come back: the '\n' of a state that has a step of
+ * its own for the text's last one. Each time it does, the end of the loop is guessed
+ * wrong, about 20 cycles; before the text's last byte it can stay in the loop
+ * (`write_loop_back`), which costs a few cycles a visit.
+ *
+ * So what decides is how often it comes back before the walk goes on to another
+ * state. Where the walk cannot, the row pays at every weight of the byte that was
+ * tried, from 0.01 of the bytes that stay. Where there is ONE way on, it pays if the
+ * byte weighs a fifth of that way: at 0.17 of it one class of four still loses 12 %,
+ * at 0.22 none loses and three gain 17 to 24 %. Two ways on and more were not
+ * measured, and keep the loop. (docs/dev/lanes/walkmend_report.md, "The newline
+ * share".) Without the row `^\s*$\n` takes 267 cycles in place of 96 on texts of
+ * 50 bytes that match. */
+enum { BACK_TO_ON = 5 };
 static bool stays_and_back(const CodeWriter *w, const CodeState *s)
 {
-    const CodeWay *back = way_back(w, s);
-    int on = 0;
+    const CodeWay *back = way_back(w, s), *on = NULL;
     if (!back || back->go.writes || s->writes) return false;
-    for (int i = 0; i < s->nway; i++) on += s->way[i].go.to >= 0 && &s->way[i] != back;
-    if (on > 1) return false;
-    const uint64_t in = mass(w, back->in);
-    return in * 1000 >= (in + mass(w, s->stay)) * BACK_SHARE;
+    for (int i = 0; i < s->nway; i++) {
+        if (s->way[i].go.to < 0 || &s->way[i] == back) continue;
+        if (on) return false;
+        on = &s->way[i];
+    }
+    return !on || (uint64_t)mass(w, back->in) * BACK_TO_ON >= mass(w, on->in);
 }
 static bool stays_any(const CodeWriter *w, const CodeState *s) { (void)w; (void)s; return true; }
 
@@ -683,19 +723,26 @@ static void write_loop_writes(CodeWriter *w, const CodeState *s)
     pcrec_sb_puts(b, "    }\n");
 }
 
-/* Row `loop-back`. */
+/* Row `loop-back`: the loop with the bytes that come back, up to the last byte but
+ * one; then the last byte, which only stays if it is one of `stay`. The tests behind
+ * the loop are the same as after row `loop`, and still have a way for a byte that
+ * comes back: the range may end before the text does. */
 static void write_loop_back(CodeWriter *w, const CodeState *s)
 {
-    uint8_t all[32], leave[32] = { 0 };
+    StrBuf *b = w->out->b;
     const CodeWay *back = way_back(w, s);
-    memcpy(all, s->stay, sizeof all);
-    pcrec_code_join(all, back->in);
+    const char *end = w->m->end;
+    uint8_t both[32], leave[32] = { 0 };
+    memcpy(both, s->stay, sizeof both);
+    pcrec_code_join(both, back->in);
     for (int i = 0; i < s->nway; i++)
         if (&s->way[i] != back) pcrec_code_join(leave, s->way[i].in);
-    if (none(leave)) pcrec_sb_printf(w->out->b, "    if (at + 1 < %s) at = %s - 1;\n", w->m->end, w->m->end);
-    else pcrec_sb_printf(w->out->b, "    while (at + 1 < %s && %s) at++;\n", w->m->end,
-                    test_of(w, all, leave, 1, "subject[at]"));
-    pcrec_sb_printf(w->out->b, BACK_LOOPS ? "    while (at < %s && %s) at++;\n" : "    if (at < %s && %s) at++;\n", w->m->end, stay_test(w, s, 1));
+    if (none(leave))
+        pcrec_sb_printf(b, "    if (at + 1 < %s) at = %s - 1;\n", end, end);
+    else
+        pcrec_sb_printf(b, "    while (at + 1 < %s && %s) at++;\n", end,
+                        test_of(w, both, leave, 1, "subject[at]"));
+    pcrec_sb_printf(b, "    if (at < %s && %s) at++;\n", end, stay_test(w, s, 1));
 }
 
 /* Row `loop`. */
@@ -860,7 +907,7 @@ static void write_state(CodeWriter *w, int n)
     const CodeState *s = ask(w, n, &w->st);
     if (write_run(w, n)) return;
     w->now = n;
-    w->table = w->listed == 1 && spread(w, s);
+    w->table = w->list && spread(w, s);
     const StayForm *f = PCREC_FIRST_ROW(stay_forms, r, r->when(w, s));
     f->write(w, s);
     if (f->way) pcrec_code_add(w->st.way, &w->st.nway, (CodeGo){ n, 0 }, s->stay);
@@ -881,10 +928,12 @@ bool pcrec_code_next(CodeWriter *w)
     return true;
 }
 
-/* Is the last case `c` of a start one jump into a state of the row `table`? */
+/* Is the last case `c` of a start one jump into a state that is a jump by the table and
+ * nothing else? It is then entered by an address: a plain `goto` makes gcc join the
+ * entry's jump and the state's, at a `jmp` more for every byte that stays. */
 static bool enters_by_address(CodeWriter *w, const CodeStart *c)
 {
-    if (w->listed != 1 || c->nway != 1 || c->way->go.to < 0 || c->way->go.writes) return false;
+    if (!w->list || c->nway != 1 || c->way->go.to < 0 || c->way->go.writes) return false;
     const CodeState *s = ask(w, c->way->go.to, &w->next);
     if (!one_end(s) || s->end.to != CODE_DONE || s->end.writes || none(s->stay)) return false;
     w->table = spread(w, s);
@@ -908,12 +957,14 @@ void pcrec_code_start(CodeWriter *w, CodeStart *c, int n, const char *ind)
         n--;
     }
     const char *in = pcrec_sb_fragf(&w->m->cx->arena, "%s    ", ind);
-    if (w->listed < 0) w->listed = word_list(w, c, n);
+    if (!w->asked) w->list = word_list(w, c, n);
+    w->asked = true;
     for (int i = 0; i < n; i++) {
         if (i == n - 1 && enters_by_address(w, &c[i])) {
             const int to = c[i].way->go.to;
             pcrec_sb_printf(w->out->b, "%sgoto *(at == %s ? &&%s : &&%s);\n", ind, w->m->end,
                             label(w, CODE_DONE), label(w, to));
+            w->out->tables = true;
             continue;
         }
         if (i == n - 1) {
@@ -953,6 +1004,5 @@ CodeWriter *pcrec_code_open(const CodeMachine *m, CodeOut *out)
     out->reading = w->reading;
     out->nreading = 0;
     out->failed = out->done = out->tables = false;
-    w->listed = -1;
     return w;
 }

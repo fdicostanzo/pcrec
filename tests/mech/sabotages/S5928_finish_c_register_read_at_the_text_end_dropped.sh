@@ -13,5 +13,5 @@ SAB_BEFORE=$'        for (int c = 0; c < d->ncls + 2; c++)\n            if (t->r
 SAB_AFTER=$'        for (int c = 0; c < d->ncls + 1; c++)   /* SABOTAGE S5928 */\n            if (t->read[c] >= 0) READS'
 SAB_FILE2="src/gen/emit_finish.c"
 SAB_COUNT2=1
-SAB_BEFORE2=$'        if (w.used[i]) pcrec_sb_printf(c, "    ptrdiff_t r%d;\\n", i);\n'
+SAB_BEFORE2=$'        if (w.used[i]) pcrec_sb_printf(c, "    ptrdiff_t r%d%s;\\n", i, out.tables ? " = 0" : "");\n'
 SAB_AFTER2=$'        pcrec_sb_printf(c, "    ptrdiff_t r%d = -1000; (void)r%d;\\n", i, i);   /* SABOTAGE: so that it builds */\n'

@@ -332,8 +332,10 @@ void pcrec_emit_finish(Ctx *cx, StrBuf *c)
         "{\n"
         "    ptrdiff_t at = match_start;\n",
         pcrec_attr_text(PCREC_ATTR_NOINLINE), cx->opt->prefix, retry ? ", int retry" : "");
+    /* No walk reads a register before it writes it. But gcc takes every jump by a table
+     * for one that may go to every label, and would warn of a read it cannot rule out. */
     for (int i = 0; i <= f->regs.nreg; i++)
-        if (w.used[i]) pcrec_sb_printf(c, "    ptrdiff_t r%d;\n", i);
+        if (w.used[i]) pcrec_sb_printf(c, "    ptrdiff_t r%d%s;\n", i, out.tables ? " = 0" : "");
     pcrec_sb_puts(c, "    (void)subject; (void)subject_length; (void)match_end; (void)moved; (void)at;\n");
     pcrec_sb_puts(c, b.p);
     pcrec_sb_puts(c, "}\n\n");

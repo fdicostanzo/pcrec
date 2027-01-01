@@ -22,7 +22,7 @@
  *                 T1/TM/T2 resolves `measured`; T0 (nothing to lay out: no
  *                 mark is written, byte-identical by construction) or T3.
  *   `part_rows[]` the PART table, first match per part, constraint rows
- *                 P1 and P3 ahead of every control row, total (P10).
+ *                 P1-P3 ahead of every control row, total (P10).
  *   `wrap_rows[]` the WRAPPER table, for a caller that only forwards to a
  *                 part a shared row wrote. No such caller exists before the
  *                 iterator and the wrappers' static twins are built (I3), so
@@ -284,6 +284,8 @@ static int class_value(const PcrecPlPart *p, const PcrecPartLayout *pl)
 
 static bool pr_owned(const PcrecPlPart *p, const PcrecPartLayout *pl)
 { (void)pl; return p->cls < 0; }
+static bool pr_not_copyable(const PcrecPlPart *p, const PcrecPartLayout *pl)
+{ (void)pl; return !p->copyable; }
 static bool pr_single(const PcrecPlPart *p, const PcrecPartLayout *pl)
 { (void)pl; return p->callers == 1; }
 static bool pr_cls_shared(const PcrecPlPart *p, const PcrecPartLayout *pl)
@@ -301,14 +303,18 @@ static bool pr_res_inline(const PcrecPlPart *p, const PcrecPartLayout *pl)
 static bool pr_always(const PcrecPlPart *p, const PcrecPartLayout *pl)
 { (void)p; (void)pl; return true; }
 
-/* P1 is HARD (an owner's load-bearing attribute); P3 is a MEASURED policy
- * (sharing a single-caller part costs bytes for nothing, H3). Both come
- * before every control row, so no control overrides them. There is no P2 (it
- * held a body gcc cannot copy, one with a table of label addresses): no body a
- * control can lay out has one. The ids of the others stay, being contract. */
+/* P1 and P2 are HARD (an owner's load-bearing attribute; gcc's refusal to
+ * copy a label table or inline a computed goto); P3 is a MEASURED policy
+ * (sharing a single-caller part costs bytes for nothing, H3). All three come
+ * before every control row, so no control overrides them. P2 writes exactly
+ * what the body's head carries today and adds no attribute (design §3.8,
+ * F3): gcc keeps such a body out of line by itself, so under a control on
+ * any class its head is the default's byte for byte. */
 static const PartRow part_rows[] = {
     { "P1",  "owned",           "the function is OWNED (an owner writes its attribute)",
       0,                 true,  pr_owned },
+    { "P2",  "not-copyable",    "copyable(part) is false (a label table or a computed goto)",
+      0,                 true,  pr_not_copyable },
     { "P3",  "single-caller",   "callers(part) = 1",
       PCREC_PART_AUTO,   true,  pr_single },
     { "P4",  "class-shared",    "the part's class value is shared",
@@ -411,6 +417,16 @@ static void part_callers_rank(const Ctx *cx, PcrecEntry part,
     *rank = (unsigned char)r;
 }
 
+/* `e`'s body can be copied into a caller: the VM hybrid's prefilter is this
+ * compile's DFA body, a compound's part reports its own. */
+static bool part_copyable(const Ctx *cx, PcrecEntry e)
+{
+    const PcrecCompShell *sh = cx->job->comp_shell;
+    if (e == PCREC_ENTRY_COMP_A) return sh && sh->facts[0].copyable;
+    if (e == PCREC_ENTRY_COMP_B) return sh && sh->facts[1].copyable;
+    return !cx->job->pl.uncopyable;
+}
+
 /* True iff `e` is defined by this artifact: a row on its shape, not omitted. */
 static bool entry_present(const Ctx *cx, PcrecEntry e)
 {
@@ -434,6 +450,7 @@ static void build_records(Ctx *cx)
         p->e = e;
         p->cls = (signed char)subject_class(e);
         part_callers_rank(cx, e, &p->callers, &p->rank);
+        p->copyable = p->cls >= 0 && part_copyable(cx, e);
         if (!pl->t3) continue;
         for (int r = 0; r < NPART; r++)
             if (part_rows[r].holds(p, pl)) {
@@ -681,27 +698,28 @@ void pcrec_part_layout_facts(Ctx *cx, StrBuf *ctl, StrBuf *parts, const char *en
     pcrec_sb_free(&rows);
     for (int i = 0; i < pl->nparts; i++) {
         const PcrecPlPart *p = &pl->part[i];
-        const char *pc[8];
+        const char *pc[9];
         pc[0] = enc;
         pc[1] = pcrec_entry_name(p->e);
         pc[2] = p->cls >= 0 ? class_tok[p->cls] : "owned";
         pc[3] = pcrec_sb_fragf(&cx->arena, "%u", p->callers);
         pc[4] = edge_rank_tok[p->rank];
+        pc[5] = p->cls < 0 ? "-" : p->copyable ? "yes" : "no";
         if (p->cls < 0) {
-            pc[5] = "P1 owned";
-            pc[6] = "owner";
+            pc[6] = "P1 owned";
+            pc[7] = "owner";
         } else if (!pl->t3) {
-            pc[5] = "T0 as-emitted";
-            pc[6] = "auto";
+            pc[6] = "T0 as-emitted";
+            pc[7] = "auto";
         } else {
-            pc[5] = pcrec_sb_fragf(&cx->arena, "%s %s", part_rows[p->row].id,
+            pc[6] = pcrec_sb_fragf(&cx->arena, "%s %s", part_rows[p->row].id,
                                    part_rows[p->row].name);
-            pc[6] = pcrec_attr_tok(layout_attr(p->layout));
+            pc[7] = pcrec_attr_tok(layout_attr(p->layout));
         }
         int w = p->cls >= 0 && pl->t3 && p->layout == PCREC_PART_SHARED
               ? wrapper_count(cx, p->e) : 0;
-        pc[7] = w ? pcrec_sb_fragf(&cx->arena, "%d", w) : "0";
-        pcrec_sb_row(parts, pc, 8);
+        pc[8] = w ? pcrec_sb_fragf(&cx->arena, "%d", w) : "0";
+        pcrec_sb_row(parts, pc, 9);
     }
 }
 
