@@ -1,0 +1,17 @@
+selftest stop set from the C text           want [66, 67, 68, 69, 70, 71, 97, 103] got [66, 67, 68, 69, 70, 71, 97, 103] ok
+selftest stop set from a table              want [66, 103]                    got [66, 103]                    ok
+selftest arm64 O: 1 taken a non-stop byte   want 1                            got 1                            ok
+selftest arm64 N: 2 taken (out-of-window bytes) want (2, 218)                     got (2, 218)                     ok
+selftest arm64 O back edge                  want cond                         got cond                         ok
+selftest arm64 O/N verdict                  want fail                         got fail                         ok
+selftest arm64 O/O verdict                  want ok                           got ok                           ok
+selftest x86 O: 1 taken, back edge cond     want (1, 'cond')                  got (1, 'cond')                  ok
+selftest x86 N fall-through test: 1 taken   want 1                            got 1                            ok
+selftest x86 N2 step-after-test: 2 taken    want 2                            got 2                            ok
+selftest x86 O/N verdict (equal)            want ok                           got ok                           ok
+selftest x86 O/N2 verdict (planted 2-jump)  want fail                         got fail                         ok
+selftest x86 N2 bytes at 2 taken, their instrs want (152, 9)                     got (152, 9)                     ok
+selftest x86 gcc -S N2: 2 taken, 152 bytes  want (2, 152, 9)                  got (2, 152, 9)                  ok
+selftest x86 gcc -S O/N2 verdict            want fail                         got fail                         ok
+selftest arm64 table walk: 1 taken, 254 bytes want (1, 254)                     got (1, 254)                     ok
+selftest: 16 of 16 PASS

@@ -1,0 +1,158 @@
+R69TIME TIMES N=2e68a0b40c663c46a77ba02384b51b9dadfe6788 O=c51bc6c0a27ca7f7475dbbbbcab5635d9067b8d2 texts=798 manifest-sha256=b535d70770bfe1f5c899941dec6fbee0ec64e10a998366e0c1fe250cc4fea4ca
+census findings (to main; none changes the list): 0
+rows named by the pieces listing (main's R-14; no row dropped, no mark changed): 27
+may be partly learnt: z0000 (misses a call at 32768 / 65536: N:0.804 O2:0.813 O:0.807)
+may be partly learnt: z0001 (misses a call at 32768 / 65536: N:0.926 O2:0.927 O:0.920)
+may be partly learnt: z0002 (misses a call at 32768 / 65536: N:0.891 O2:0.894 O:0.897)
+may be partly learnt: z0005 (misses a call at 32768 / 65536: N:0.893 O2:0.890 O:0.923)
+may be partly learnt: z0006 (misses a call at 32768 / 65536: N:1.500 O2:1.375 O:1.200)
+may be partly learnt: z0007 (misses a call at 32768 / 65536: N:0.620 O2:0.031 O:0.022)
+may be partly learnt: z0008 (misses a call at 32768 / 65536: N:0.089 O2:0.122 O:0.132)
+may be partly learnt: z0009 (misses a call at 32768 / 65536: N:0.873 O2:0.870 O:0.871)
+may be partly learnt: z0012 (misses a call at 32768 / 65536: N:0.880 O2:0.820 O:0.788)
+may be partly learnt: z0014 (misses a call at 32768 / 65536: O2:0.925 O:0.939)
+may be partly learnt: z0033 (misses a call at 32768 / 65536: N:0.498 O2:0.366 O:0.345)
+may be partly learnt: z0037 (misses a call at 32768 / 65536: N:0.909 O2:0.873 O:0.872)
+may be partly learnt: z0038 (misses a call at 32768 / 65536: N:0.943 O2:0.930 O:0.933)
+may be partly learnt: z0041 (misses a call at 32768 / 65536: O2:1.057)
+may be partly learnt: z0050 (misses a call at 32768 / 65536: N:0.947)
+may be partly learnt: z0065 (misses a call at 32768 / 65536: O2:1.057 O:0.917)
+may be partly learnt: z0077 (misses a call at 32768 / 65536: O2:0.942)
+may be partly learnt: z0078 (misses a call at 32768 / 65536: N:0.599 O2:0.496 O:0.552)
+may be partly learnt: z0081 (misses a call at 32768 / 65536: O:0.876)
+may be partly learnt: z0095 (misses a call at 32768 / 65536: O2:0.948)
+may be partly learnt: z0096 (misses a call at 32768 / 65536: O2:1.052 O:0.940)
+may be partly learnt: z0103 (misses a call at 32768 / 65536: O2:0.944 O:0.945)
+may be partly learnt: z0104 (misses a call at 32768 / 65536: O:0.785)
+may be partly learnt: z0108 (misses a call at 32768 / 65536: O:1.056)
+may be partly learnt: z0109 (misses a call at 32768 / 65536: N:1.122 O:0.949)
+may be partly learnt: z0126 (misses a call at 32768 / 65536: O:1.093)
+may be partly learnt: z0128 (misses a call at 32768 / 65536: O:0.938)
+== c: 120 patterns, 1084 cells, null 95th percentile 3.9 %
+  cells per text prose 120 log 120 source 120 records 120 none 120 late 75 dense 120 near 49 freq 120 short 120
+  N/O (O2/O) prose 0.914 (1.008) log 0.879 (1.001) source 0.911 (1.002) records 0.860 (1.002) none 0.820 (1.002) late 0.776 (1.004) dense 1.000 (1.003) near 0.941 (1.005) freq 0.993 (1.001) short 0.951 (1.001) | natural 0.891 | over 1.10: natural 9.2 %, short 5.0 %, made 9.9 % | marks 1 3 yes NO
+  mark 2 (PRINTED, NOT JUDGED; R-12 R4): natural together 0.891 (<= 0.92), none 0.820 (<= 0.90): met
+  mean cycles for 4 KB (short: a call), O to N (O2): prose 17901 to 16364 (18040) log 12032 to 10579 (12046) source 17266 to 15733 (17300) records 11576 to 9954 (11599) none 7515 to 6159 (7529) late 7947 to 6163 (7980) dense 28032 to 28025 (28104) near 12752 to 11997 (12820) freq 64622 to 64166 (64681) short 69 to 66 (69)
+  short calls: median -1.1 cycles a call
+     2.00 source   z0071 [Z\\xd0-\\xd3]  cycles for 4 KB 6157 to 12300, O2 6157, O placements and O2 placements 6157..6159
+     2.00 none     z0071 [Z\\xd0-\\xd3]  cycles for 4 KB 6172 to 12321, O2 6172, O placements and O2 placements 6171..6173
+     2.00 near     z0075 (?<![a-z])[i\\xb0-\\xb9]  cycles for 4 KB 8220 to 16408, O2 9242, O placements and O2 placements 8219..12311 UNDECIDED
+     2.00 log      z0071 [Z\\xd0-\\xd3]  cycles for 4 KB 6169 to 12310, O2 6169, O placements and O2 placements 6169..6169
+     1.99 prose    z0071 [Z\\xd0-\\xd3]  cycles for 4 KB 6172 to 12312, O2 6172, O placements and O2 placements 6171..6174
+     1.99 late     z0071 [Z\\xd0-\\xd3]  cycles for 4 KB 6190 to 12333, O2 6190, O placements and O2 placements 6187..6193
+     1.98 records  z0071 [Z\\xd0-\\xd3]  cycles for 4 KB 6227 to 12358, O2 6228, O placements and O2 placements 6226..6230
+     1.66 none     z0101 (?U)[3-8<e]+  cycles for 4 KB 5292 to 8763, O2 5291, O placements and O2 placements 5290..5295
+     1.65 late     z0101 (?U)[3-8<e]+  cycles for 4 KB 5304 to 8774, O2 5304, O placements and O2 placements 5303..5305
+     1.62 none     z0098 ((?:[B-Gag]))  cycles for 4 KB 5555 to 9026, O2 5554, O placements and O2 placements 5552..5559
+     1.50 none     z0065 [$\\xc3]|Q  cycles for 4 KB 8229 to 12325, O2 8230, O placements and O2 placements 8228..8230
+     1.50 none     z0074 ["9y~](?<!y)  cycles for 4 KB 8229 to 12324, O2 8229, O placements and O2 placements 8229..8230
+     1.50 late     z0065 [$\\xc3]|Q  cycles for 4 KB 8243 to 12333, O2 8243, O placements and O2 placements 8242..8244
+     1.50 late     z0074 ["9y~](?<!y)  cycles for 4 KB 8244 to 12334, O2 8244, O placements and O2 placements 8242..8247
+     1.49 log      z0065 [$\\xc3]|Q  cycles for 4 KB 8281 to 12331, O2 8281, O placements and O2 placements 8274..8289
+     1.48 source   z0065 [$\\xc3]|Q  cycles for 4 KB 8303 to 12304, O2 8302, O placements and O2 placements 8294..8315
+     1.47 records  z0065 [$\\xc3]|Q  cycles for 4 KB 8453 to 12451, O2 8454, O placements and O2 placements 8449..8459
+     1.47 prose    z0065 [$\\xc3]|Q  cycles for 4 KB 8520 to 12483, O2 8519, O placements and O2 placements 8505..8530
+     1.45 source   z0074 ["9y~](?<!y)  cycles for 4 KB 8828 to 12826, O2 8830, O placements and O2 placements 8821..8834
+     1.45 prose    z0074 ["9y~](?<!y)  cycles for 4 KB 8875 to 12837, O2 8876, O placements and O2 placements 8860..8882
+     1.44 records  z0074 ["9y~](?<!y)  cycles for 4 KB 8966 to 12907, O2 8967, O placements and O2 placements 8940..8991
+     1.44 log      z0067 ((?:[\\x113-5]))  cycles for 4 KB 8697 to 12514, O2 8705, O placements and O2 placements 8683..8718
+     1.43 near     z0049 \\b([G-L])  cycles for 4 KB 11469 to 16409, O2 11667, O placements and O2 placements 10235..12314
+     1.37 log      z0074 ["9y~](?<!y)  cycles for 4 KB 11061 to 15139, O2 11065, O placements and O2 placements 10926..11166
+     1.33 records  z0069 ((?:[\\x97-\\x99\\xb5]))  cycles for 4 KB 6146 to 8193, O2 6145, O placements and O2 placements 6145..6146
+     1.33 log      z0069 ((?:[\\x97-\\x99\\xb5]))  cycles for 4 KB 6146 to 8194, O2 6146, O placements and O2 placements 6146..6146
+     1.33 source   z0069 ((?:[\\x97-\\x99\\xb5]))  cycles for 4 KB 6146 to 8193, O2 6145, O placements and O2 placements 6145..6148
+     1.33 none     z0069 ((?:[\\x97-\\x99\\xb5]))  cycles for 4 KB 6171 to 8227, O2 6172, O placements and O2 placements 6171..6174
+     1.33 none     z0070 [\\x06\\x07-\\x0c\\x0e]{1}  cycles for 4 KB 6172 to 8227, O2 6173, O placements and O2 placements 6171..6174
+     1.33 none     z0067 ((?:[\\x113-5]))  cycles for 4 KB 6173 to 8227, O2 6173, O placements and O2 placements 6171..6174
+     1.33 late     z0067 ((?:[\\x113-5]))  cycles for 4 KB 6183 to 8240, O2 6184, O placements and O2 placements 6183..6186
+     1.33 late     z0069 ((?:[\\x97-\\x99\\xb5]))  cycles for 4 KB 6184 to 8240, O2 6184, O placements and O2 placements 6183..6186
+     1.33 prose    z0069 ((?:[\\x97-\\x99\\xb5]))  cycles for 4 KB 6161 to 8207, O2 6160, O placements and O2 placements 6160..6162
+     1.32 source   z0067 ((?:[\\x113-5]))  cycles for 4 KB 6448 to 8480, O2 6449, O placements and O2 placements 6448..6450
+     1.31 dense    z0075 (?<![a-z])[i\\xb0-\\xb9]  cycles for 4 KB 18801 to 24597, O2 19134, O placements and O2 placements 16404..20509
+     1.31 records  z0067 ((?:[\\x113-5]))  cycles for 4 KB 7628 to 9978, O2 7621, O placements and O2 placements 7610..7642
+     1.31 prose    z0067 ((?:[\\x113-5]))  cycles for 4 KB 7232 to 9457, O2 7235, O placements and O2 placements 7227..7241
+     1.30 none     z0108 (?m)([\\x02\\x03\\x12\\xfe-\\xff])$  cycles for 4 KB 8436 to 10987, O2 8436, O placements and O2 placements 8231..8640
+     1.29 near     z0108 (?m)([\\x02\\x03\\x12\\xfe-\\xff])$  cycles for 4 KB 13564 to 17555, O2 13613, O placements and O2 placements 13435..13937
+     1.29 log      z0070 [\\x06\\x07-\\x0c\\x0e]{1}  cycles for 4 KB 6797 to 8744, O2 6797, O placements and O2 placements 6796..6797
+     1.27 short    z0065 [$\\xc3]|Q  cycles for a call 81 to 102, O2 81, O placements and O2 placements 80..82
+     1.26 log      z0098 ((?:[B-Gag]))  cycles for 4 KB 9924 to 12537, O2 9924, O placements and O2 placements 9778..10148
+     1.26 prose    z0070 [\\x06\\x07-\\x0c\\x0e]{1}  cycles for 4 KB 7842 to 9902, O2 7850, O placements and O2 placements 7836..7860
+     1.26 source   z0108 (?m)([\\x02\\x03\\x12\\xfe-\\xff])$  cycles for 4 KB 8391 to 10582, O2 8411, O placements and O2 placements 8307..8490
+     1.26 near     z0105 (?<!\\d)[8-9\\xa9\\xe6]  cycles for 4 KB 13063 to 16407, O2 13054, O placements and O2 placements 13002..13138
+     1.26 records  z0108 (?m)([\\x02\\x03\\x12\\xfe-\\xff])$  cycles for 4 KB 8433 to 10585, O2 8380, O placements and O2 placements 8315..8525
+     1.25 late     z0108 (?m)([\\x02\\x03\\x12\\xfe-\\xff])$  cycles for 4 KB 8471 to 10613, O2 8397, O placements and O2 placements 8245..8742
+     1.25 log      z0108 (?m)([\\x02\\x03\\x12\\xfe-\\xff])$  cycles for 4 KB 8445 to 10579, O2 8455, O placements and O2 placements 8358..8591
+     1.25 prose    z0108 (?m)([\\x02\\x03\\x12\\xfe-\\xff])$  cycles for 4 KB 8450 to 10584, O2 8404, O placements and O2 placements 8323..8520
+     1.25 none     z0003 [\\xc4-\\xff](?<!y)  cycles for 4 KB 4129 to 5163, O2 4129, O placements and O2 placements 4129..4130
+     1.25 prose    z0013 ((?:[\\x00-\\x06]))  cycles for 4 KB 4098 to 5121, O2 5121, O placements and O2 placements 4097..8193 UNDECIDED
+     1.25 records  z0070 [\\x06\\x07-\\x0c\\x0e]{1}  cycles for 4 KB 8245 to 10299, O2 8253, O placements and O2 placements 8226..8274
+     1.25 freq     z0104 (?m)[>\\^f\\xf2]$  cycles for 4 KB 49234 to 61393, O2 49290, O placements and O2 placements 47241..53816
+     1.25 records  z0004 [\\x00-\\x14](?=)  cycles for 4 KB 6204 to 7735, O2 6224, O placements and O2 placements 6182..6269
+     1.24 source   z0070 [\\x06\\x07-\\x0c\\x0e]{1}  cycles for 4 KB 8331 to 10307, O2 8324, O placements and O2 placements 8308..8337
+     1.23 dense    z0060 (?U)[\\x0a45-7]+  cycles for 4 KB 40979 to 50539, O2 40982, O placements and O2 placements 40978..40990
+     1.23 dense    z0071 [Z\\xd0-\\xd3]  cycles for 4 KB 17767 to 21869, O2 18112, O placements and O2 placements 17767..19147
+     1.23 near     z0017 \\b[\\x8e-\\xff]  cycles for 4 KB 13329 to 16401, O2 13329, O placements and O2 placements 12305..16400
+     1.22 short    z0074 ["9y~](?<!y)  cycles for a call 78 to 95, O2 78, O placements and O2 placements 77..79
+     1.21 prose    z0019 (?:[\\xa3-\\xff])  cycles for 4 KB 4851 to 5874, O2 6784, O placements and O2 placements 4837..8729 UNDECIDED
+     1.20 none     z0105 (?<!\\d)[8-9\\xa9\\xe6]  cycles for 4 KB 10280 to 12324, O2 10281, O placements and O2 placements 8235..12327
+     1.20 late     z0105 (?<!\\d)[8-9\\xa9\\xe6]  cycles for 4 KB 10294 to 12338, O2 10298, O placements and O2 placements 8249..12339
+     1.18 dense    z0085 (?<!\\d)[;B-K]  cycles for 4 KB 19570 to 23016, O2 19602, O placements and O2 placements 16833..22193
+     1.17 near     z0104 (?m)[>\\^f\\xf2]$  cycles for 4 KB 12967 to 15222, O2 12965, O placements and O2 placements 12589..14023
+     1.17 dense    z0062 (?:[0o-t])  cycles for 4 KB 25423 to 29809, O2 25419, O placements and O2 placements 25405..25435
+     1.17 dense    z0065 [$\\xc3]|Q  cycles for 4 KB 19840 to 23231, O2 20500, O placements and O2 placements 19134..21866 UNDECIDED
+     1.17 dense    z0088 \\b([0o-t])  cycles for 4 KB 21557 to 25200, O2 21904, O placements and O2 placements 19827..23831
+     1.16 log      z0095 (?:[j-on-ts-t\\xcf-\\xd2]|[j-on-ts-t\\xcf-\\xd2])  cycles for 4 KB 15081 to 17528, O2 15467, O placements and O2 placements 14514..16169
+     1.16 records  z0105 (?<!\\d)[8-9\\xa9\\xe6]  cycles for 4 KB 11483 to 13339, O2 11473, O placements and O2 placements 9562..13367
+     1.16 near     z0102 (?<![a-z])[\\x127p-yw]  cycles for 4 KB 13860 to 16069, O2 13839, O placements and O2 placements 11837..14669
+     1.16 freq     z0071 [Z\\xd0-\\xd3]  cycles for 4 KB 59079 to 68265, O2 59036, O placements and O2 placements 58796..59224
+     1.15 dense    z0067 ((?:[\\x113-5]))  cycles for 4 KB 17767 to 20502, O2 17767, O placements and O2 placements 17766..17768
+     1.15 short    z0071 [Z\\xd0-\\xd3]  cycles for a call 90 to 103, O2 89, O placements and O2 placements 89..90
+     1.15 dense    z0087 \\b([a-jct])  cycles for 4 KB 21603 to 24762, O2 21924, O placements and O2 placements 18504..23828
+     1.14 log      z0036 [`-if](?<!y)  cycles for 4 KB 11189 to 12802, O2 11179, O placements and O2 placements 11154..11196
+     1.14 near     z0090 \\b[9ert]  cycles for 4 KB 14363 to 16411, O2 13340, O placements and O2 placements 12316..16408 UNDECIDED
+     1.13 source   z0105 (?<!\\d)[8-9\\xa9\\xe6]  cycles for 4 KB 10942 to 12374, O2 10939, O placements and O2 placements 9484..12375
+     1.13 records  z0085 (?<!\\d)[;B-K]  cycles for 4 KB 31464 to 35416, O2 31162, O placements and O2 placements 30560..33253
+     1.12 prose    z0105 (?<!\\d)[8-9\\xa9\\xe6]  cycles for 4 KB 11439 to 12857, O2 11446, O placements and O2 placements 9961..12862
+     1.12 log      z0105 (?<!\\d)[8-9\\xa9\\xe6]  cycles for 4 KB 12220 to 13726, O2 12226, O placements and O2 placements 10607..13865
+     1.12 freq     z0108 (?m)([\\x02\\x03\\x12\\xfe-\\xff])$  cycles for 4 KB 50717 to 56820, O2 50307, O placements and O2 placements 47329..53454
+     1.12 log      z0101 (?U)[3-8<e]+  cycles for 4 KB 13987 to 15656, O2 13981, O placements and O2 placements 13608..14368
+     1.12 short    z0105 (?<!\\d)[8-9\\xa9\\xe6]  cycles for a call 93 to 104, O2 93, O placements and O2 placements 82..104
+     1.12 short    z0027 \\B[\\x00-)]  cycles for a call 94 to 105, O2 94, O placements and O2 placements 93..94
+     1.12 short    z0025 \\B[\\x00-+]  cycles for a call 93 to 104, O2 93, O placements and O2 placements 92..93
+     1.11 near     z0056 \\b([\\x0f-\\x14])  cycles for 4 KB 9235 to 10256, O2 9236, O placements and O2 placements 8212..12307
+     1.11 near     z0046 \\b[\\x12-\\x15]  cycles for 4 KB 9236 to 10256, O2 9235, O placements and O2 placements 8212..12304
+     1.11 near     z0059 \\b([\\x06-\\x09])  cycles for 4 KB 9237 to 10256, O2 9235, O placements and O2 placements 8212..12309
+     1.10 records  z0033 (?s)[+-\\xff]|\\n  cycles for 4 KB 49081 to 54226, O2 49917, O placements and O2 placements 46564..49938
+     1.10 dense    z0068 ((?:[7-9b]))  cycles for 4 KB 20178 to 22272, O2 20177, O placements and O2 placements 20167..20182
+     1.10 dense    z0070 [\\x06\\x07-\\x0c\\x0e]{1}  cycles for 4 KB 41875 to 46157, O2 41881, O placements and O2 placements 41871..41890
+     1.10 source   z0088 \\b([0o-t])  cycles for 4 KB 32557 to 35864, O2 32531, O placements and O2 placements 32312..32946
+     1.10 dense    z0069 ((?:[\\x97-\\x99\\xb5]))  cycles for 4 KB 20183 to 22228, O2 20188, O placements and O2 placements 20178..20192
+     1.10 records  z0006 (?s)[\\x01-\\xff]|\\n  cycles for 4 KB 40962 to 45065, O2 40965, O placements and O2 placements 40962..40972
+     1.10 log      z0006 (?s)[\\x01-\\xff]|\\n  cycles for 4 KB 40964 to 45065, O2 40968, O placements and O2 placements 40963..40981
+     1.10 dense    z0006 (?s)[\\x01-\\xff]|\\n  cycles for 4 KB 40978 to 45077, O2 40978, O placements and O2 placements 40977..40980
+     1.10 dense    z0043 [\\x0a-\\x0f]{1}  cycles for 4 KB 40982 to 45081, O2 45447, O placements and O2 placements 40978..58846 UNDECIDED
+     1.10 dense    z0052 [+-.]+?  cycles for 4 KB 40978 to 45076, O2 40983, O placements and O2 placements 40978..40999
+  undecided cells (the null pair apart by more than 3 %): 63 of 1084
+  D8 classes of stratum c (reported apart, never judged):
+     wt one (the window test is (1))                         rows  60 cells  507 N/O 1.035
+     wt test (a real window test)                            rows  60 cells  577 N/O 0.804
+     freq rare                                               rows  43 cells  398 N/O 0.887
+     freq mid                                                rows  42 cells  382 N/O 0.886
+     freq common                                             rows  35 cells  304 N/O 0.954
+     former bit-test class (3-4 compares in one 64-span)     rows  24 cells  218 N/O 0.971
+== table: 3 patterns, 28 cells, null 95th percentile 0.3 %
+  cells per text prose 3 log 3 source 3 records 3 none 3 late 2 dense 3 near 2 freq 3 short 3
+  N/O (O2/O) prose 0.999 (0.999) log 1.000 (1.001) source 0.999 (1.000) records 1.000 (1.001) none 1.000 (1.000) late 1.000 (1.000) dense 1.000 (1.000) near 1.030 (1.023) freq 1.000 (1.001) short 1.000 (1.001) | natural 1.000 | over 1.10: natural 0.0 %, short 0.0 %, made 0.0 % | marks 1 3 NO yes
+  mark 2 (PRINTED, NOT JUDGED; R-12 R4): natural together 1.000 (<= 0.92), none 1.000 (<= 0.90): not met
+  mean cycles for 4 KB (short: a call), O to N (O2): prose 20446 to 20430 (20424) log 12524 to 12525 (12535) source 17964 to 17948 (17965) records 8952 to 8954 (8956) none 4141 to 4141 (4141) late 4167 to 4167 (4167) dense 28194 to 28193 (28193) near 8212 to 8459 (8400) freq 74293 to 74296 (74344) short 53 to 53 (53)
+  short calls: median -0.0 cycles a call
+  undecided cells (the null pair apart by more than 3 %): 1 of 28
+== five: 10 patterns, 88 cells, null 95th percentile 2.0 %
+  cells per text prose 10 log 10 source 10 records 10 none 10 late 5 dense 10 near 3 freq 10 short 10
+  N/O (O2/O) prose 1.003 (1.002) log 1.003 (1.003) source 1.001 (1.000) records 1.003 (1.000) none 1.006 (1.007) late 1.000 (0.998) dense 0.998 (1.000) near 1.003 (1.005) freq 1.000 (1.000) short 1.002 (1.002) | natural 1.003 | over 1.10: natural 0.0 %, short 0.0 %, made 0.0 % | marks 1 3 NO yes
+  mark 2 (PRINTED, NOT JUDGED; R-12 R4): natural together 1.003 (<= 0.92), none 1.006 (<= 0.90): not met
+  mean cycles for 4 KB (short: a call), O to N (O2): prose 25933 to 26008 (25978) log 16105 to 16155 (16151) source 23842 to 23871 (23839) records 15695 to 15749 (15698) none 10728 to 10792 (10799) late 10045 to 10046 (10028) dense 32927 to 32873 (32911) near 13267 to 13309 (13332) freq 75309 to 75308 (75313) short 107 to 107 (107)
+  short calls: median -0.0 cycles a call
+  undecided cells (the null pair apart by more than 3 %): 2 of 88
+the table and five strata are reported only (their text should not move)
+VERDICT c=VOID

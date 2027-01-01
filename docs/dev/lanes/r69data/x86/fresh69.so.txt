@@ -1,0 +1,241 @@
+# jumps_all: mode so O=/var/tmp/pcrec-pcrec/scratch/r69time/build-2e68a0b40:O N=/var/tmp/pcrec-pcrec/scratch/r69time/build-2e68a0b40:N cc=objdump cflags-O='' cflags-N='' rows 190
+g0000	test	site1	O j=1(238/238) i=5 b=cond	N j=1(238/238) i=5 b=cond	ok worse=0 better=0
+g0001	test	site1	O j=1(158/158) i=5 b=cond	N j=1(158/158) i=5 b=cond	ok worse=0 better=0
+g0002	test	site1	O j=1(240/240) i=5 b=cond	N j=1(240/240) i=5 b=cond	ok worse=0 better=0
+g0003	test	site1	O j=1(227/227) i=5 b=cond	N j=1(227/227) i=5 b=cond	ok worse=0 better=0
+g0004	test	site1	O j=1(188/188) i=5 b=cond	N j=1(188/188) i=5 b=cond	ok worse=0 better=0
+g0005	test	site1	O j=1(136/136) i=6 b=cond	N j=1(136/136) i=5 b=cond	ok worse=0 better=0
+g0006	test	site1	O j=3(191/191) i=7 b=cond+uncond	N j=1(191/191) i=5 b=cond	ok worse=0 better=191
+g0007	test	site1	O j=1(193/193) i=5 b=cond	N j=1(193/193) i=5 b=cond	ok worse=0 better=0
+g0008	test	site1	O j=2(161/161) i=7 b=uncond	N j=1(161/161) i=5 b=cond	ok worse=0 better=161
+g0009	test	site1	O j=1(227/227) i=6 b=cond	N j=1(227/227) i=5 b=cond	ok worse=0 better=0
+g0010	test	site1	O j=1(116/116) i=6 b=cond	N j=1(116/116) i=5 b=cond	ok worse=0 better=0
+g0011	test	site1	O j=1(189/189) i=6 b=cond	N j=1(189/189) i=5 b=cond	ok worse=0 better=0
+g0012	test	site1	O j=65(117/117) i=325 b=cond	N j=1(117/117) i=5 b=cond	ok worse=0 better=117
+g0013	test	site1	O j=65(117/117) i=388 b=cond	N j=1(117/117) i=5 b=cond	ok worse=0 better=117
+g0014	test	site1	O j=65(116/116) i=325 b=cond	N j=1(116/116) i=5 b=cond	ok worse=0 better=116
+g0015	test	site1	O j=1(216/216) i=5 b=cond	N j=1(216/216) i=5 b=cond	ok worse=0 better=0
+g0016	test	site1	O j=1(92/92) i=6 b=cond	N j=1(92/92) i=5 b=cond	ok worse=0 better=0
+g0017	test	site1	O j=1(204/204) i=6 b=cond	N j=1(204/204) i=5 b=cond	ok worse=0 better=0
+g0018	test	site1	O j=1(172/172) i=6 b=cond	N j=1(172/172) i=5 b=cond	ok worse=0 better=0
+g0019	test	site1	O j=1(216/216) i=5 b=cond	N j=1(216/216) i=5 b=cond	ok worse=0 better=0
+g0020	test	site1	O j=1(154/154) i=6 b=cond	N j=1(154/154) i=5 b=cond	ok worse=0 better=0
+g0021	test	site1	O j=1(68/68) i=6 b=cond	N j=1(68/68) i=5 b=cond	ok worse=0 better=0
+g0022	test	site1	O j=1(222/222) i=6 b=cond	N j=1(222/222) i=5 b=cond	ok worse=0 better=0
+g0023	test	site1	O j=65(223/223) i=325 b=cond	N j=1(223/223) i=5 b=cond	ok worse=0 better=223
+g0024	test	site1	O j=1(222/222) i=5 b=cond	N j=1(222/222) i=5 b=cond	ok worse=0 better=0
+g0025	test	site1	O j=65(220/220) i=388 b=cond	N j=1(220/220) i=5 b=cond	ok worse=0 better=220
+g0026	test	site1	O j=1(225/225) i=5 b=cond	N j=1(225/225) i=5 b=cond	ok worse=0 better=0
+g0027	test	site1	O j=1(189/189) i=5 b=cond	N j=1(189/189) i=5 b=cond	ok worse=0 better=0
+g0028	test	site1	O j=1(161/161) i=6 b=cond	N j=1(161/161) i=5 b=cond	ok worse=0 better=0
+g0029	test	site1	O j=1(157/157) i=6 b=cond	N j=1(157/157) i=5 b=cond	ok worse=0 better=0
+g0030	test	site1	O j=1(247/247) i=7 b=cond	N j=1(247/247) i=7 b=cond	ok worse=0 better=0
+g0031	test	site1	O j=1(250/250) i=7 b=cond	N j=1(250/250) i=7 b=cond	ok worse=0 better=0
+g0032	test	site1	O j=1(250/250) i=8 b=cond	N j=1(250/250) i=7 b=cond	ok worse=0 better=0
+g0033	test	site1	O j=1(246/246) i=8 b=cond	N j=1(246/246) i=7 b=cond	ok worse=0 better=0
+g0034	test	site1	O j=3(252/252) i=9 b=cond+uncond	N j=1(252/252) i=7 b=cond	ok worse=0 better=252
+g0035	test	site1	O j=1(253/253) i=7 b=cond	N j=1(253/253) i=7 b=cond	ok worse=0 better=0
+g0036	test	site1	O j=3(253/253) i=9 b=cond+uncond	N j=1(253/253) i=7 b=cond	ok worse=0 better=253
+g0036	#	N loops: rx__search:88@15 site1 forks0 rx__search@18 unmatched rx__search:88@37 site1 forks0 rx__search:88@55 site1 forks0
+g0037	test	site1	O j=1(252/252) i=7 b=cond	N j=1(252/252) i=7 b=cond	ok worse=0 better=0
+g0038	test	site1	O j=1(250/250) i=7 b=cond	N j=1(250/250) i=7 b=cond	ok worse=0 better=0
+g0039	test	site1	O j=1(246/246) i=7 b=cond	N j=1(246/246) i=7 b=cond	ok worse=0 better=0
+g0040	test	site1	O j=1(252/252) i=7 b=cond	N j=1(252/252) i=7 b=cond	ok worse=0 better=0
+g0041	test	site1	O j=1(252/252) i=7 b=cond	N j=1(252/252) i=7 b=cond	ok worse=0 better=0
+g0042	test	site1	O j=1(252/252) i=7 b=cond	N j=1(252/252) i=7 b=cond	ok worse=0 better=0
+g0043	test	site1	O j=1(252/252) i=8 b=cond	N j=1(252/252) i=7 b=cond	ok worse=0 better=0
+g0044	test	site1	O j=1(253/253) i=7 b=cond	N j=1(253/253) i=7 b=cond	ok worse=0 better=0
+g0045	test	site1	O j=1(246/246) i=8 b=cond	N j=1(246/246) i=7 b=cond	ok worse=0 better=0
+g0046	test	site1	O j=3(250/250) i=9 b=cond+uncond	N j=1(250/250) i=7 b=cond	ok worse=0 better=250
+g0047	test	site1	O j=1(252/252) i=7 b=cond	N j=1(252/252) i=7 b=cond	ok worse=0 better=0
+g0048	test	site1	O j=1(252/252) i=8 b=cond	N j=1(252/252) i=7 b=cond	ok worse=0 better=0
+g0049	test	site1	O j=1(246/246) i=7 b=cond	N j=1(246/246) i=7 b=cond	ok worse=0 better=0
+g0050	test	site1	O j=1(245/245) i=7 b=cond	N j=1(245/245) i=7 b=cond	ok worse=0 better=0
+g0051	test	site1	O j=1(245/245) i=7 b=cond	N j=1(245/245) i=7 b=cond	ok worse=0 better=0
+g0052	test	site1	O j=1(250/250) i=8 b=cond	N j=1(250/250) i=7 b=cond	ok worse=0 better=0
+g0053	test	site1	O j=1(252/252) i=8 b=cond	N j=1(252/252) i=7 b=cond	ok worse=0 better=0
+g0054	test	site1	O j=1(246/246) i=7 b=cond	N j=1(246/246) i=7 b=cond	ok worse=0 better=0
+g0055	test	site1	O j=3(253/253) i=9 b=cond+uncond	N j=1(253/253) i=7 b=cond	ok worse=0 better=253
+g0056	test	site1	O j=1(250/250) i=7 b=cond	N j=1(250/250) i=7 b=cond	ok worse=0 better=0
+g0057	test	site1	O j=1(253/253) i=7 b=cond	N j=1(253/253) i=7 b=cond	ok worse=0 better=0
+g0058	test	site1	O j=1(250/250) i=7 b=cond	N j=1(250/250) i=7 b=cond	ok worse=0 better=0
+g0059	test	site1	O j=1(250/250) i=7 b=cond	N j=1(250/250) i=7 b=cond	ok worse=0 better=0
+g0060	test	site1	O j=1(245/245) i=9 b=cond	N j=1(245/245) i=9 b=cond	ok worse=0 better=0
+g0061	test	site1	O j=1(252/252) i=10 b=cond	N j=1(252/252) i=9 b=cond	ok worse=0 better=0
+g0062	test	site1	O j=1(253/253) i=9 b=cond	N j=1(253/253) i=9 b=cond	ok worse=0 better=0
+g0063	test	site1	O -	N -	UNMATCHED
+g0063	#	O loops: rx__search@7 unmatched rx__search@28 unmatched rx__search@43 unmatched
+g0063	#	N loops: rx__search@13 unmatched rx__search@15 unmatched
+g0064	test	site1	O j=1(249/249) i=9 b=cond	N j=1(249/249) i=9 b=cond	ok worse=0 better=0
+g0065	test	site1	O j=1(253/253) i=9 b=cond	N j=1(253/253) i=9 b=cond	ok worse=0 better=0
+g0066	test	site1	O j=1(249/249) i=10 b=cond	N j=1(249/249) i=9 b=cond	ok worse=0 better=0
+g0067	test	site1	O j=1(251/251) i=9 b=cond	N j=1(251/251) i=9 b=cond	ok worse=0 better=0
+g0068	test	site1	O -	N -	UNMATCHED
+g0068	#	O loops: rx__search@9 unmatched rx__search@64 unmatched rx__search@80 unmatched
+g0068	#	N loops: rx__search@13 unmatched rx__search@15 unmatched
+g0069	test	site1	O j=1(249/249) i=10 b=cond	N j=1(249/249) i=9 b=cond	ok worse=0 better=0
+g0070	test	site1	O -	N -	UNMATCHED
+g0070	#	O loops: rx__search@7 unmatched rx__search@21 unmatched rx__search@36 unmatched
+g0070	#	N loops: rx__search@13 unmatched rx__search@15 unmatched
+g0071	test	site1	O j=1(252/252) i=10 b=cond	N j=1(252/252) i=9 b=cond	ok worse=0 better=0
+g0072	test	site1	O j=1(245/245) i=9 b=cond	N j=1(245/245) i=9 b=cond	ok worse=0 better=0
+g0073	test	site1	O j=1(249/249) i=9 b=cond	N j=1(249/249) i=9 b=cond	ok worse=0 better=0
+g0074	test	site1	O j=1(252/252) i=9 b=cond	N j=1(252/252) i=9 b=cond	ok worse=0 better=0
+g0075	test	site1	O -	N -	UNMATCHED
+g0075	#	O loops: rx__search@7 unmatched rx__search@44 unmatched rx__search@59 unmatched
+g0075	#	N loops: rx__search@13 unmatched rx__search@15 unmatched
+g0076	test	site1	O -	N -	UNMATCHED
+g0076	#	O loops: rx__search@6 unmatched rx__search@19 unmatched rx__search@34 unmatched
+g0076	#	N loops: rx__search@13 unmatched rx__search@15 unmatched
+g0077	test	site1	O -	N -	UNMATCHED
+g0077	#	O loops: rx__search@6 unmatched rx__search@19 unmatched rx__search@34 unmatched
+g0077	#	N loops: rx__search@13 unmatched rx__search@15 unmatched
+g0078	test	site1	O j=1(245/245) i=10 b=cond	N j=1(245/245) i=9 b=cond	ok worse=0 better=0
+g0079	test	site1	O j=1(252/252) i=10 b=cond	N j=1(252/252) i=9 b=cond	ok worse=0 better=0
+g0080	test	site1	O j=1(245/245) i=9 b=cond	N j=1(245/245) i=9 b=cond	ok worse=0 better=0
+g0081	test	site1	O j=1(245/245) i=10 b=cond	N j=1(245/245) i=9 b=cond	ok worse=0 better=0
+g0082	test	site1	O j=1(249/249) i=9 b=cond	N j=1(249/249) i=9 b=cond	ok worse=0 better=0
+g0083	test	site1	O j=1(249/249) i=9 b=cond	N j=1(249/249) i=9 b=cond	ok worse=0 better=0
+g0084	test	site1	O j=1(252/252) i=9 b=cond	N j=1(252/252) i=9 b=cond	ok worse=0 better=0
+g0085	test	site1	O j=1(251/251) i=11 b=cond	N j=1(251/251) i=9 b=cond	ok worse=0 better=0
+g0086	test	site1	O j=1(253/253) i=9 b=cond	N j=1(253/253) i=9 b=cond	ok worse=0 better=0
+g0087	test	site1	O -	N -	UNMATCHED
+g0087	#	O loops: rx__search@6 unmatched rx__search@19 unmatched rx__search@34 unmatched
+g0087	#	N loops: rx__search@13 unmatched rx__search@15 unmatched
+g0088	test	site1	O j=1(251/251) i=9 b=cond	N j=1(251/251) i=9 b=cond	ok worse=0 better=0
+g0089	test	site1	O j=1(250/250) i=9 b=cond	N j=1(250/250) i=9 b=cond	ok worse=0 better=0
+g0090	test	site1	O j=2(251/251) i=11 b=cond	N j=1(251/251) i=9 b=cond	ok worse=0 better=251
+g0091	test	site1	O -	N -	UNMATCHED
+g0091	#	O loops: rx__search@6 unmatched rx__search@14 unmatched rx__search@31 unmatched
+g0091	#	N loops: rx__search@15 unmatched rx__search@18 unmatched
+g0092	test	site1	O -	N -	UNMATCHED
+g0092	#	O loops: rx__search@6 unmatched
+g0092	#	N loops: rx__search@12 unmatched rx__search@15 unmatched
+g0093	test	site1	O j=2(199/252) i=13 b=cond	N j=2(199/252) i=12 b=cond	ok worse=0 better=0
+g0093	#	N loops: rx__search:123@16 site1 forks0 rx__search:123@18 site1 forks0 rx__search@21 unmatched rx__search:123@43 site1 forks0 rx__search:123@54 site1 forks0 rx__search:123@62 site1 forks0 rx__search:123@72 site1 forks0 rx__search:123@75 site1 forks0
+g0094	test	site1	O j=1(247/247) i=10 b=cond	N j=1(247/247) i=10 b=cond	ok worse=0 better=0
+g0095	test	site1	O j=3(248/248) i=12 b=cond+uncond	N j=1(248/248) i=9 b=cond	ok worse=0 better=248
+g0096	test	site1	O j=1(248/248) i=10 b=cond	N j=1(248/248) i=10 b=cond	ok worse=0 better=0
+g0097	test	site1	O -	N -	UNMATCHED
+g0097	#	O loops: rx__search@7 unmatched rx__search@21 unmatched rx__search@37 unmatched
+g0097	#	N loops: rx__search@12 unmatched rx__search@15 unmatched
+g0098	test	site1	O j=1(251/251) i=10 b=cond	N j=1(251/251) i=9 b=cond	ok worse=0 better=0
+g0099	test	site1	O j=1(248/248) i=11 b=cond	N j=1(248/248) i=11 b=cond	ok worse=0 better=0
+g0100	test	site1	O j=1(248/248) i=11 b=cond	N j=1(248/248) i=10 b=cond	ok worse=0 better=0
+g0101	test	site1	O j=1(252/252) i=10 b=cond	N j=1(252/252) i=9 b=cond	ok worse=0 better=0
+g0102	test	site1	O j=1(249/249) i=10 b=cond	N j=1(249/249) i=10 b=cond	ok worse=0 better=0
+g0103	test	site1	O j=1(252/252) i=9 b=cond	N j=1(252/252) i=9 b=cond	ok worse=0 better=0
+g0104	test	site1	O j=1(246/246) i=12 b=cond	N j=1(246/246) i=10 b=cond	ok worse=0 better=0
+g0105	test	site1	O -	N -	UNMATCHED
+g0105	#	O loops: rx__search@7 unmatched rx__search@9 unmatched
+g0105	#	N loops: rx__search@13 unmatched rx__search@15 unmatched rx__search@42 unmatched
+g0106	test	site1	O j=1(250/250) i=12 b=cond	N j=1(250/250) i=11 b=cond	ok worse=0 better=0
+g0107	test	site1	O j=1(251/251) i=11 b=cond	N j=1(251/251) i=11 b=cond	ok worse=0 better=0
+g0108	test	site1	O -	N -	UNMATCHED
+g0108	#	O loops: rx__search@6 unmatched rx__search@14 unmatched rx__search@31 unmatched
+g0108	#	N loops: rx__search@15 unmatched rx__search@18 unmatched
+g0109	test	site1	O j=3(38/248) i=12 b=cond+uncond/uncond	N j=1(248/248) i=9 b=cond	ok worse=0 better=38
+g0110	test	site1	O j=1(244/244) i=10 b=cond	N -	UNMATCHED
+g0110	#	N loops: rx__search@18 unmatched
+g0111	test	site1	O j=1(243/243) i=11 b=cond	N j=1(243/243) i=10 b=cond	ok worse=0 better=0
+g0112	test	site1	O j=1(244/244) i=9 b=cond	N j=1(244/244) i=9 b=cond	ok worse=0 better=0
+g0113	test	site1	O j=1(236/236) i=11 b=cond	N j=1(236/236) i=10 b=cond	ok worse=0 better=0
+g0114	test	site1	O -	N -	UNMATCHED
+g0114	#	O loops: rx__search@6 unmatched rx__search@13 unmatched rx__search@29 unmatched
+g0114	#	N loops: rx__search@12 unmatched rx__search@15 unmatched
+g0115	test	site1	O j=1(244/244) i=8 b=cond	N j=1(244/244) i=8 b=cond	ok worse=0 better=0
+g0116	test	site1	O -	N -	UNMATCHED
+g0116	#	O loops: rx__search@8 unmatched rx__search@19 unmatched rx__search@25 unmatched rx__search@33 unmatched
+g0116	#	N loops: rx__search@12 unmatched rx__search@15 unmatched
+g0117	test	site1	O j=1(244/244) i=10 b=cond	N j=1(244/244) i=10 b=cond	ok worse=0 better=0
+g0118	test	site1	O j=1(236/236) i=11 b=cond	N j=1(236/236) i=10 b=cond	ok worse=0 better=0
+g0119	test	site1	O -	N -	UNMATCHED
+g0119	#	O loops: rx__search@8 unmatched rx__search@19 unmatched rx__search@25 unmatched rx__search@33 unmatched
+g0119	#	N loops: rx__search@12 unmatched rx__search@15 unmatched
+g0120	-	site1	O j=1(240/240) i=6 b=cond	N j=1(240/240) i=6 b=cond	ok worse=0 better=0
+g0121	-	site1	O j=1(243/243) i=6 b=cond	N j=1(243/243) i=6 b=cond	ok worse=0 better=0
+g0121	#	O loops: rx__search:61@10 site1 forks0 rx__search@14 unmatched rx__search:61@29 site1 forks0
+g0121	#	N loops: rx__search:61@10 site1 forks0 rx__search@14 unmatched rx__search:61@29 site1 forks0
+g0122	-	site1	O j=1(243/243) i=6 b=cond	N j=1(243/243) i=6 b=cond	ok worse=0 better=0
+g0123	-	site1	O j=1(245/245) i=6 b=cond	N j=1(245/245) i=6 b=cond	ok worse=0 better=0
+g0124	-	site1	O j=1(234/234) i=6 b=cond	N j=1(234/234) i=6 b=cond	ok worse=0 better=0
+g0125	-	site1	O j=1(238/238) i=6 b=cond	N j=1(238/238) i=6 b=cond	ok worse=0 better=0
+g0126	-	site1	O j=1(249/249) i=6 b=cond	N j=1(249/249) i=6 b=cond	ok worse=0 better=0
+g0127	-	site1	O j=1(246/246) i=6 b=cond	N j=1(246/246) i=6 b=cond	ok worse=0 better=0
+g0128	-	site1	O j=1(246/246) i=6 b=cond	N j=1(246/246) i=6 b=cond	ok worse=0 better=0
+g0129	-	site1	O j=1(243/243) i=6 b=cond	N j=1(243/243) i=6 b=cond	ok worse=0 better=0
+g0130	-	site1	O j=1(238/238) i=7 b=cond	N j=1(238/238) i=7 b=cond	ok worse=0 better=0
+g0131	-	site1	O j=1(248/248) i=6 b=cond	N j=1(248/248) i=6 b=cond	ok worse=0 better=0
+g0132	-	site1	O j=1(242/242) i=6 b=cond	N j=1(242/242) i=6 b=cond	ok worse=0 better=0
+g0133	-	site1	O j=4(235/235) i=24 b=cond+uncond	N j=4(235/235) i=24 b=cond+uncond	ok worse=0 better=0
+g0134	-	site1	O j=1(245/245) i=6 b=cond	N j=1(245/245) i=6 b=cond	ok worse=0 better=0
+g0135	-	site1	O j=1(243/243) i=6 b=cond	N j=1(243/243) i=6 b=cond	ok worse=0 better=0
+g0136	-	site1	O j=1(245/245) i=6 b=cond	N j=1(245/245) i=6 b=cond	ok worse=0 better=0
+g0137	-	site1	O j=1(248/248) i=6 b=cond	N j=1(248/248) i=6 b=cond	ok worse=0 better=0
+g0138	-	site1	O j=1(246/246) i=6 b=cond	N j=1(246/246) i=6 b=cond	ok worse=0 better=0
+g0139	-	site1	O j=1(242/242) i=6 b=cond	N j=1(242/242) i=6 b=cond	ok worse=0 better=0
+g0140	-	site1	O j=1(248/248) i=7 b=cond	N j=1(248/248) i=7 b=cond	ok worse=0 better=0
+g0141	-	site1	O j=1(242/242) i=6 b=cond	N j=1(242/242) i=6 b=cond	ok worse=0 better=0
+g0142	-	site1	O j=1(248/248) i=6 b=cond	N j=1(248/248) i=6 b=cond	ok worse=0 better=0
+g0143	-	site1	O j=1(237/237) i=6 b=cond	N j=1(237/237) i=6 b=cond	ok worse=0 better=0
+g0144	-	site1	O j=1(243/243) i=6 b=cond	N j=1(243/243) i=6 b=cond	ok worse=0 better=0
+g0144	#	O loops: rx__search:53@12 site1 forks0 rx__search@16 unmatched rx__search:53@33 site1 forks0
+g0144	#	N loops: rx__search:53@12 site1 forks0 rx__search@16 unmatched rx__search:53@33 site1 forks0
+g0145	-	site1	O j=1(241/241) i=6 b=cond	N j=1(241/241) i=6 b=cond	ok worse=0 better=0
+g0146	-	site1	O j=1(237/237) i=6 b=cond	N j=1(237/237) i=6 b=cond	ok worse=0 better=0
+g0147	-	site1	O j=1(235/235) i=6 b=cond	N j=1(235/235) i=6 b=cond	ok worse=0 better=0
+g0148	-	site1	O j=1(247/247) i=6 b=cond	N j=1(247/247) i=6 b=cond	ok worse=0 better=0
+g0149	-	site1	O j=1(234/234) i=6 b=cond	N j=1(234/234) i=6 b=cond	ok worse=0 better=0
+g0150	-	site1	O j=1(242/242) i=6 b=cond	N j=1(242/242) i=6 b=cond	ok worse=0 better=0
+g0151	-	site1	O j=1(236/236) i=6 b=cond	N j=1(236/236) i=6 b=cond	ok worse=0 better=0
+g0152	-	site1	O j=4(240/240) i=21 b=cond+uncond	N j=4(240/240) i=21 b=cond+uncond	ok worse=0 better=0
+g0153	-	site1	O j=1(242/242) i=6 b=cond	N j=1(242/242) i=6 b=cond	ok worse=0 better=0
+g0154	-	site1	O j=1(248/248) i=6 b=cond	N j=1(248/248) i=6 b=cond	ok worse=0 better=0
+g0155	-	site1	O j=1(246/246) i=6 b=cond	N j=1(246/246) i=6 b=cond	ok worse=0 better=0
+g0156	-	site1	O j=5(15/247) i=15 b=cond+uncond	N j=5(15/247) i=15 b=cond+uncond	ok worse=0 better=0
+g0157	-	site1	O j=4(243/243) i=15 b=cond+uncond	N j=4(243/243) i=15 b=cond+uncond	ok worse=0 better=0
+g0158	-	site1	O j=1(250/250) i=6 b=cond	N j=1(250/250) i=6 b=cond	ok worse=0 better=0
+g0159	-	site1	O j=1(242/242) i=6 b=cond	N j=1(242/242) i=6 b=cond	ok worse=0 better=0
+g0159	#	O loops: rx__search:58@8 site1 forks0 rx__search@12 unmatched rx__search:58@31 site1 forks0 rx__search:58@33 site1 forks0
+g0159	#	N loops: rx__search:58@8 site1 forks0 rx__search@12 unmatched rx__search:58@31 site1 forks0 rx__search:58@33 site1 forks0
+g0160	-	site1	O j=1(248/248) i=6 b=cond	N j=1(248/248) i=6 b=cond	ok worse=0 better=0
+g0161	-	site1	O j=5(179/236) i=15 b=cond+uncond	N j=5(179/236) i=15 b=cond+uncond	ok worse=0 better=0
+g0162	-	site1	O j=66(234/234) i=396 b=cond	N j=66(234/234) i=396 b=cond	ok worse=0 better=0
+g0163	-	site1	O j=67(243/243) i=398 b=cond+uncond	N j=67(243/243) i=398 b=cond+uncond	ok worse=0 better=0
+g0164	-	site1	O j=1(233/233) i=6 b=cond	N j=1(233/233) i=6 b=cond	ok worse=0 better=0
+g0165	-	site1	O j=4(232/232) i=20 b=cond+uncond	N j=4(232/232) i=20 b=cond+uncond	ok worse=0 better=0
+g0166	-	site1	O j=1(237/237) i=6 b=cond	N j=1(237/237) i=6 b=cond	ok worse=0 better=0
+g0167	-	site1	O j=1(243/243) i=6 b=cond	N j=1(243/243) i=6 b=cond	ok worse=0 better=0
+g0168	-	site1	O j=1(240/240) i=6 b=cond	N j=1(240/240) i=6 b=cond	ok worse=0 better=0
+g0169	-	site1	O j=1(233/233) i=6 b=cond	N j=1(233/233) i=6 b=cond	ok worse=0 better=0
+g0170	-	site1	O j=66(239/239) i=394 b=cond	N j=66(239/239) i=394 b=cond	ok worse=0 better=0
+g0171	-	site1	O j=67(190/244) i=397 b=cond+uncond	N j=67(190/244) i=397 b=cond+uncond	ok worse=0 better=0
+g0172	-	site1	O j=1(232/232) i=6 b=cond	N j=1(232/232) i=6 b=cond	ok worse=0 better=0
+g0173	-	site1	O j=67(231/231) i=399 b=cond+uncond	N j=67(231/231) i=399 b=cond+uncond	ok worse=0 better=0
+g0174	-	site1	O j=1(238/238) i=6 b=cond	N j=1(238/238) i=6 b=cond	ok worse=0 better=0
+g0175	-	site1	O j=1(242/242) i=6 b=cond	N j=1(242/242) i=6 b=cond	ok worse=0 better=0
+g0176	-	site1	O j=1(236/236) i=6 b=cond	N j=1(236/236) i=6 b=cond	ok worse=0 better=0
+g0177	-	site1	O j=68(184/236) i=397 b=cond+uncond	N j=68(184/236) i=397 b=cond+uncond	ok worse=0 better=0
+g0178	-	site1	O j=1(236/236) i=6 b=cond	N j=1(236/236) i=6 b=cond	ok worse=0 better=0
+g0179	-	site1	O j=1(236/236) i=6 b=cond	N j=1(236/236) i=6 b=cond	ok worse=0 better=0
+g0180	-	site1	O -	N -	UNMATCHED
+g0180	#	O loops: rx__search@7 unmatched rx__search@28 unmatched rx__search@47 unmatched
+g0180	#	N loops: rx__search@7 unmatched rx__search@28 unmatched rx__search@47 unmatched
+g0181	-	site1	O j=2(246/246) i=10 b=cond	N j=2(246/246) i=10 b=cond	ok worse=0 better=0
+g0182	-	site1	O j=1(249/249) i=13 b=cond	N j=1(249/249) i=13 b=cond	ok worse=0 better=0
+g0183	-	site1	O j=1(243/243) i=13 b=cond	N j=1(243/243) i=13 b=cond	ok worse=0 better=0
+g0184	-	site1	O -	N -	UNMATCHED
+g0184	#	O loops: rx__search@9 unmatched rx__search@16 unmatched rx__search@35 unmatched
+g0184	#	N loops: rx__search@9 unmatched rx__search@16 unmatched rx__search@35 unmatched
+g0185	-	site1	O -	N -	UNMATCHED
+g0185	#	O loops: rx__search@11 unmatched rx__search@13 unmatched
+g0185	#	N loops: rx__search@11 unmatched rx__search@13 unmatched
+g0186	-	site1	O j=2(199/243) i=8 b=cond	N j=2(199/243) i=8 b=cond	ok worse=0 better=0
+g0187	-	site1	O j=1(243/243) i=13 b=cond	N j=1(243/243) i=13 b=cond	ok worse=0 better=0
+g0188	-	site1	O -	N -	UNMATCHED
+g0188	#	O loops: rx__search@7 unmatched rx__search@27 unmatched rx__search@45 unmatched
+g0188	#	N loops: rx__search@7 unmatched rx__search@27 unmatched rx__search@45 unmatched
+g0189	-	site1	O -	N -	UNMATCHED
+g0189	#	O loops: rx__search@7 unmatched rx__search@56 unmatched rx__search@75 unmatched
+g0189	#	N loops: rx__search@7 unmatched rx__search@56 unmatched rx__search@75 unmatched
+jumps_all: COMPLETE rows 190 read 190 fail 0 failv 0 ok 169 unmatched 21 unread 0 nowalk 0 | wt-test rows 120 N-uncond 0
