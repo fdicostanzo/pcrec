@@ -30522,3 +30522,11 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - Axes at 71d2649d8 GREEN after shard 1's re-run: R-72 has every kind but mech.
 - Unit C at 24dba90f4: test, recidentity, asan and both mechrows GREEN; ubsan's one red shard was the 1,200 s limit of the ceiling check (31 s here, green), re-run; axes queued.
 - Kit R-69: code round r448 ruled, no answer finding; no emitted byte moves in its fixes, so the frozen text 2e68a0b40 is timed tonight after 01:30, behind unit C's job (01:05).
+
+### 2027-01-01 11:18 (session 166): word lists: the cause, and a flaw in unit C's timing
+
+- OWNER asked to look for the cause of the word-list loss ("Yes let's look for the cause."); unit C (DFA writer, part three) is HELD. Lane wordcause (c6e4291ac): two differences that add up. The skipping loop makes two guesses of one; gcc's `switch` knows its jump later than main's address table. Both undone by hand: main's level at 80 words. Not explained: 8 words on long texts.
+- LESSON, larger than the lists: unit C's short texts were up to 64 (lists: 1,024) called again and again, which the processor learns. On 21,000 different 31-byte texts unit C loses 13 to 31 % on all ten lists. D255's go rests on such texts. Lane freshtext prepares job 112 (after 01:45): the same 703 entries on texts that come once, the mend as a trial arm, the rule before the data; and a list of other decisions with the same flaw.
+- K287 LANDED (d68baa8e0), pushed 0618b0594.
+- Lane mechblind DELIVERED 26bc0aef7 (K291: three blind rows mended, no product bug; the revend twin check was empty on 79 of 108 hybrids, mended; K292: limits): review r456 running, cloud test and eight rows queued; 185 census candidates wait for main's mech run (68 of 121 jobs done, eight red, all known).
+- Kit R-69: fixes at 404c09230 (0 movers against 2e68a0b40). Lane r69pins runs the Linux half. Jobs 104 (running), 105 and 111 (after 01:30) queued from bda0ae18c.
