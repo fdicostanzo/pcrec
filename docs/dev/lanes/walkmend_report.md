@@ -7,7 +7,7 @@ Charter: `walkmend_rulings.md` (R-0, the owner's "agree and I accept losses 3&4"
 - Both mends are built, as one row each of the writer's tables (`src/gen/state_code.c`). No answer differs from main or from libpcre2.
 - **Lists of words** jump by a table of label addresses. All ten lists of the population have it; the two line filters that the trial also took (`..&~.*healthcheck.*`, `..&~.*(?:retry|timeout).*`) do not.
 - **The newline** that comes back to its state stays in the loop, up to the last byte but one. The share the trial guessed (0.05 to 0.07) decides nothing; what decides is how often the newline comes back before the walk goes on to another state.
-- Of the 703 timed patterns 18 move: twelve lists of words and six with a newline. All are of the intended shapes.
+- Of the 703 timed patterns 18 move: twelve lists of words and six with a newline (one of them in two forms). All are of the intended shapes.
 - A table of addresses cannot be copied by gcc, so the part layout's row P2 (`not-copyable`), which unit C had removed, is back, for lists of words alone.
 - The timing job 120 is queued and not read.
 
@@ -139,7 +139,16 @@ S1112 and S1125, main's rows for P2, are detected too. S6109 and eight older row
 
 ## The timing job
 
-@JOB@
+`120-walkmend-placed-gcc`, queued and not run; nobody has read a cycle of it. Not before 2027-01-02 01:05, behind the kit's 114. Expected 31 minutes (one placement took 154 s on a shared box, `dry.txt`), cap 70.
+
+- **Population:** 804 patterns, 3,076 cells. Job 115's 703 with their numbers, so their texts (`pop115.json`); 86 shapes of this lane in kinds `new: ..`, 15 walkers that came into the corpus with its tests.
+- **Arms:** main, unit C without the rows, the final text, each with its twin. The final text has programs of its own for the 88 patterns a row moves; elsewhere it is unit C's text.
+- **Before any cycle:** every arm of every pattern stands three times at each of 0, 16, 32, 48 (`build.txt`); 287 million calls compared with main while building, no difference. The job asks the offsets again and refuses to time if they are uneven or a frozen file has changed.
+- **The programs are the committed text.** They were built before the three numbers moved to limits.def; after that, 0 of 18,871 patterns get another text.
+- **Marks:** `MEND_RULE.md`, committed before the job was queued: 115's, unchanged. The accepted losses are printed by themselves and count in nothing. Every other class that does not hold, and every cell dearer than main or than unit C, is listed by name. `selftest.txt`: three made-up cases, told apart.
+- **Read it with:** `python3 docs/dev/lanes/walkmend_evidence/job120.py verdict /var/tmp/pcrec-pcrec/scratch/walkmend/job120b/prog CELLS120.tsv`
+
+The kinds `new: newline` repeat shapes this lane timed by hand; they test the limit at all offsets, not on new patterns. The kind `new: lists of words` and the final text on the rest of the population have not been timed by anyone.
 
 ## STATE AT HANDOFF
 

@@ -983,14 +983,15 @@ typedef struct {
 
 /* The trials of a sweep over from..to, ascending: every `step`th call, and
  * with `aimed` each call under a row of alloc_fallbacks.tsv besides, which no
- * sampling may miss. */
-static long long *trial_list(long long from, long long to, long long step, int aimed, long long *count)
+ * sampling may miss, and the last `tail` calls. */
+static long long *trial_list(long long from, long long to, long long step, int aimed, long long tail, long long *count)
 {
     long long *n = malloc((size_t)(to - from + 2) * sizeof *n);   /* never none */
     *count = 0;
     if (!n) return NULL;
     for (long long i = from; i <= to; i++)
-        if ((i - from) % step == 0 || (aimed && i <= TRACE_CAP && alloc_row[i])) n[(*count)++] = i;
+        if ((i - from) % step == 0 || i > to - tail ||
+            (aimed && i <= TRACE_CAP && alloc_row[i])) n[(*count)++] = i;
     return n;
 }
 
@@ -1055,7 +1056,7 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
     Trial run[JOBS_MAX];
     const long long step = w->max_trials ? (n_to - n_from) / w->max_trials + 1 : 1;
     long long count, started = 0;
-    long long *const at = trial_list(n_from, n_to, step, !arena_mode, &count);
+    long long *const at = trial_list(n_from, n_to, step, !arena_mode, 0, &count);
     if (!at) { bad("%s: no memory for the list of trials", w->name); return 0; }
     if (step > 1) {
         t->total = count;
@@ -1878,6 +1879,9 @@ static char *w10_reach(void)
  * file calls it makes, at least: measured 2026-12-23, less the entries a
  * directory may give before the one looked for. A row of 0 makes none. `most`:
  * at most this many trials a mode, spread evenly (0: every allocation is one). */
+/* K293: the last calls of a sampled sweep are all trials: a listing is written there,
+ * of the artifact that ships and, where that is wrong, of one that is dropped. */
+enum { W10_TAIL = 80 };
 typedef struct { const char *name; char *(*fn)(void); int has_err; const char *entry; int files; int most; } W10Row;
 static const W10Row w10_rows[] = {
     { "pcrec_find_list_file",   w10_file,              1, NULL, 23, 0 },
@@ -2117,7 +2121,7 @@ static void w10_sweep(const W10Row *r)
         const long long step = most ? 1 + top / most : 1;
         const int calls = m == W10_ONE || m == W10_REST;
         long long count;
-        long long *const at = trial_list(1, top, step, calls, &count);
+        long long *const at = trial_list(1, top, step, calls, calls && r->most ? W10_TAIL : 0, &count);
         if (!at) { bad("W10 %s: no memory for the list of trials", r->name); return; }
         pid_t run[JOBS_MAX];
         long long started = 0;

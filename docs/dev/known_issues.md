@@ -17,6 +17,13 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K293 — FIXED (lane walkmend, 2027-01-01; older than the lane; no plan row: a bug, D203) — MEMORY: an allocation that fails while the facts of a dropped artifact are listed is not reported
+
+`pcrec_emit_facts('(?:^|\s)\p{L}+\d')` under `-e utf8` compiles twice and ships the first artifact. The second run forced its facts and wrote its listing too, and both were thrown away with it: 22 of 16,530 allocations could fail there and the call answered whole, with the right listing. No answer was wrong; the promise that every failed allocation is reported (K60) was. Main has it too (786e8782c: at the same place, 17 of the last 25 allocations). `make test` did not see it because W10 takes every 83rd allocation of that compile; the lane's own rows moved the count by 61, and one trial then fell there.
+
+- **Class:** work done for an artifact that is known not to ship, whose failures go with it.
+- **Fix:** `compile_driver` forces and lists nothing where the artifact gives way to the held one (`CompileRun.held`). A sampled W10 row also tries the last 80 allocations (`W10_TAIL`). Sabotage S6136.
+
 ## K292 — FIXED (lane mechblind, 2027-01-01; no plan row: a bug, D203) — TESTS: four time limits fired on green code on slow cloud runners and read as failures
 
 Cloud runners ran about three times slower than usual. `tests/vm/run_subject_ceiling.sh` (1200 s; green at 515 to 763 s under ubsan, 31 s on the dev box) read `FAIL: [K236]`; `tests/memfn/run_simd_floor.sh`'s checker (2400 s; 2310 to 2557 s in the mech matrix) left S3533 and S5763 anomalies (`clean-tree-red`); the mech matrix's arm limit (3600 s) cut the clean full-corpus run (S3822 `no-count`); an axes shard hit its 150 min step limit.

@@ -2205,6 +2205,7 @@ typedef struct {
     int    asked;              /* in: the caller's `--tune` position, where `tune_returned` */
     bool   dial_spent;         /* in: every `--tune` position was refused, so no row of `fit_rungs[]` waits */
     bool   one_pass_denied;    /* in: no one-pass search where today's compile has none */
+    bool   held;               /* in: an earlier run's artifact is held, and ships if this one's match-here is the filter */
     bool   may_hold;           /* in: the caller can hold an artifact that lost its match-here machine */
     RunEnd end;                /* out: read only where the run returned nonzero */
     bool   row_waits;          /* out, never cleared: at some arrival a row waited for `dial_spent` */
@@ -5013,7 +5014,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * before the prefix render. A spliced part leaves its marks to its
          * shell, as it leaves its prefix placeholder. */
         if (!(emit_in && emit_in->unrendered)) pcrec_part_layout_render(&cx);
-        if (facts_hook) pcrec_facts_force_all(&cx);
+        /* K293: no facts are forced or listed of an artifact that gives way to
+         * the held one: an allocation that failed there would be lost with it. */
+        const bool lists = facts_hook && !(this_run->held && pcrec_dec_is_str(&cx, "DFA_MATCH", "search-filter"));
+        if (lists) pcrec_facts_force_all(&cx);
         /* [K79] THE PREFIX RENDER: the one step that writes the caller's
          * prefix, after every decision and the force loop, before anything
          * outside the pipeline reads the text. A placeholder lead byte that
@@ -5025,7 +5029,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              !pcrec_sb_render_prefix(&cx.job->irsb, user_prefix)))
             pcrec_ctx_fail(&cx, 0, "internal error: a raw \\x01 byte reached "
                            "the emitted text (the prefix placeholder's lead)");
-        if (facts_hook) {
+        if (lists) {
             /* The listing names stamps at the caller's prefix, so the hook
              * reads a view whose `prefix` is the real one; what follows reads
              * the placeholder again, by which the decisions are recorded. */
@@ -5216,6 +5220,7 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
         run.says = NULL;
         run.listing = (PcrecListing){ .ud = held_listing.ud };
         if (holds) held = *out;
+        run.held = holds;
         run.notes_said = run.one_pass_denied = true;
         rc = compile_driver(pattern, opt, out, err, ir_out, defs, compose,
                             facts_hook, emit_in, describe_ncap, &run);
@@ -5235,6 +5240,7 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
         }
         free(held_says);
         pcrec_listing_free(&held_listing);
+        run.held = false;
     }
     pcrec_options other;
     pcrec_default_options(&other);
