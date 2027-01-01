@@ -17,6 +17,10 @@ for s in (r'[a-z]', r'[a-f]', r' ', r'[0-9]', r'e', r't', r'c'): i = '[%s\\n]' %
 # one way on, taken more or less often: `;` is 0.0003 of the default rates, `=` 0.003, a digit 0.07, a small letter 0.7
 for i, o in ((r'[ \n]', ';'), (r'[ \n]', '='), (r'[ \n]', r'\d'), (r'[ \n]', '[a-z]'), (r'[a-f\n]', ';'), (r'[a-f\n]', ' '), (r'[0-9\n]', ';'), (r'[0-9\n]', ','), (r'[0-9\n]', ' '), (r'[e\n]', ';'), (r'[e\n]', 't'), (r'[^,]', ','), (r'[a-z\n]', ','), (r'[a-z\n]', ' ')): P.append(('one way on', '^(?:%s+(?:$|%s))*$' % (i, o)))
 P += [('A&B', r'^(?:[ \n]*&.{4,}$)'), ('A&B', r'^(?:[0-9\n]*$&(?s:.)*7(?s:.)*)'), ('A&~B', r'^(?:[ \n]*$&~ )'), ('A&~B', r'^(?:[a-f\n]*$&~(?s:.)*aa(?s:.)*)'), (r'\G', r'\G[ \n]*$'), (r'\G', r'\G[a-z\n]*$\n'), (r'\G', r'\G[^,]*$'), ('the known', r'^\s*$\n'), ('the known', r'^\s*$'), ('the known', r'^(?:\w+\b\W*)+$'), ('the known', r'(?s)^x(?:.)*$'), ('the known', r'^[^x]*(?:$x)?')]
+# round 2 (NL=2): the newline's weight against the weight of the ways on, 0.07 to 0.3, where round 1 turned round between 0.080 and 0.133; the last six have two to four ways on
+if os.environ.get('NL') == '2':
+    P = [('one way on, r2', '^(?:[%s\\n]+(?:$|%s))*$' % (i, o)) for i, os_ in (('0-9', (' ', '[on]', 'e', '[lkdx]', '[ru]', 'n', 'h')), (' ', ('[0-9a-c]', '[on]', 'e', '[ru]', 'n', 'h')), ('A-J', (' ', '[on]', 'e', '[ru]', 'n', 'h')), ('e', ('[on]', '[ru]', 'n'))) for o in os_]
+    P += [('ways on, r2', '^(?:[%s\\n]|%s)*$' % x) for x in (('0-9', 'ex|ty'), ('0-9', 'nx|hy'), ('0-9', 'px|gy|bz'), (' ', 'hx|uy|mz|gv'), (' ', 'px|gy|bz'), ('A-J', 'nx|hy'))]
 def counts(m, L):
     """(newlines that lead back to their state before the last byte, visits of states that a newline leads back to, bytes in them) a call"""
     cls, tr, s0 = m; n = cls[10]; back = {s for s in tr if tr[s][n] == s}; r = v = b = 0
