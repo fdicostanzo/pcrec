@@ -1,0 +1,107 @@
+diff --git a/src/gen/state_code.c b/src/gen/state_code.c
+index b56af8d..8298314 100644
+--- a/src/gen/state_code.c
++++ b/src/gen/state_code.c
+@@ -13,6 +13,7 @@
+ 
+ #include "gen/clskit.h"
+ #include "gen/state_code.h"
++#include "core/findings.h"
+ #include "opt/mark_regs.h"
+ 
+ /* What a line of steps asks of a state (`write_run`), kept from the state's first
+@@ -48,6 +49,7 @@ struct CodeWriter {
+     bool               checked;     /* `--harness=state-records` */
+     uint8_t           *held;        /*   by state: its record was held to the header */
+     int                nheld;       /*   how many */
++    bool               table;       /* the ways of the state being written are `spread` */
+ };
+ 
+ /* ---- sets of bytes ---- */
+@@ -453,6 +455,41 @@ static bool one_way(const Ways *c) { return c->n == 1; }
+ static bool two_ways(const Ways *c) { return c->n == 2; }
+ static bool any_ways(const Ways *c) { (void)c; return true; }
+ 
++/* THE WEIGHED CONDITION (trial, wordcause_report.md "What would mend it"). Has `s` five ways or more on which the walk goes on, none of which
++ * writes, and does no single one of them, the bytes that stay included, take more than 0.9 of the bytes the walk goes on with, by the byte rates of this compile? No rates: no. */
++static bool spread(const CodeWriter *w, const CodeState *s)
++{
++    PcrecFindOffer o;
++    pcrec_find_offer(w->m->cx, PCREC_FQ_BYTE_RATE, &o);
++    const uint32_t *rate = o.payload;
++    if (!rate || s->stay_writes) return false;
++    unsigned long long all = 0, most = 0;
++    int on = 0;
++    for (int i = -1; i < s->nway; i++) {
++        if (i >= 0 && s->way[i].go.writes) return false;
++        if (i >= 0 && s->way[i].go.to < 0) continue;
++        const unsigned long long m = pcrec_find_pos_mass(rate, i < 0 ? s->stay : s->way[i].in);
++        on += i >= 0;
++        all += m;
++        if (m > most) most = m;
++    }
++    return on >= 5 && most * 10 <= all * 9;
++}
++
++/* Row `table`: a table of label addresses by the byte's class. */
++static bool in_table(const CodeWriter *w, const Ways *c) { return c->step && w->table; }
++static void write_table(CodeWriter *w, const Ways *c, const char *ind)
++{
++    StrBuf *b = w->out->b;
++    pcrec_sb_printf(b, "%s{\n%s    static const void *const to[%d] = { ", ind, ind, w->m->ncls);
++    for (int k = 0; k < w->m->ncls; k++) {
++        int i = 0;
++        while (i < c->n && !pcrec_code_meet(c->x[i].in, w->m->cls[k])) i++;
++        pcrec_sb_printf(b, "%s&&%s", k ? ", " : "", label(w, c->x[i < c->n ? i : c->most].go.to));
++    }
++    pcrec_sb_printf(b, " };\n%s    goto *to[%s[subject[%s++]]];\n%s}\n", ind, class_table(w), c->at, ind);
++}
++
+ /* Row `one`: no test. */
+ static void write_one(CodeWriter *w, const Ways *c, const char *ind)
+ {
+@@ -509,6 +546,7 @@ static void write_ways(CodeWriter *w, const CodeWay *x, int n, const char *at, b
+     Ways c = { x, n, 0, at, step };
+     for (int i = 1; i < n; i++)
+         if (count(x[i].in, 0, 255) > count(x[c.most].in, 0, 255)) c.most = i;
++    if (in_table(w, &c)) { write_table(w, &c, ind); return; }       /* the trial's row, before `switch` */
+     PCREC_FIRST_ROW(way_forms, r, r->when(&c))->write(w, &c, ind);
+ }
+ 
+@@ -540,7 +578,7 @@ static bool stays_writes(const CodeWriter *w, const CodeState *s) { (void)w; ret
+  * patterns (docs/dev/lanes/walkerfix_report.md, "The few-byte row"). */
+ static bool stays_few(const CodeWriter *w, const CodeState *s)
+ {
+-    if (count(s->stay, 0, 255) > FEW_BYTES || s->nway < MANY_WAYS) return false;
++    if (!w->table && (count(s->stay, 0, 255) > FEW_BYTES || s->nway < MANY_WAYS)) return false;
+     for (int c = 0; c < w->m->ncls; c++)
+         if (pcrec_code_meet(s->stay, w->m->cls[c]))
+             for (int i = 0; i < s->nway; i++)
+@@ -739,6 +777,7 @@ static void write_state(CodeWriter *w, int n)
+     pcrec_sb_printf(w->out->b, "s%d:\n", n);
+     const CodeState *s = ask(w, n, &w->st);
+     if (write_run(w, n)) return;
++    w->table = spread(w, s);
+     const StayForm *f = PCREC_FIRST_ROW(stay_forms, r, r->when(w, s));
+     f->write(w, s);
+     if (f->way) pcrec_code_add(w->st.way, &w->st.nway, (CodeGo){ n, 0 }, s->stay);
+@@ -775,6 +814,19 @@ void pcrec_code_start(CodeWriter *w, CodeStart *c, int n, const char *ind)
+     }
+     const char *in = pcrec_sb_fragf(&w->m->cx->arena, "%s    ", ind);
+     for (int i = 0; i < n; i++) {
++        if (i == n - 1 && c[i].nway == 1 && c[i].way->go.to >= 0 && !c[i].way->go.writes) {       /* the entry by an address: gcc then does not make the entry's jump and the first state's one */
++            const CodeState *s = ask(w, c[i].way->go.to, &w->next);
++            if (spread(w, s) && one_end(s) && s->end.to == CODE_DONE && !s->end.writes && !none(s->stay)) {
++                w->table = true;
++                const bool loops = !stays_few(w, s);
++                w->table = false;
++                if (!loops) {
++                    const char *done = label(w, CODE_DONE);
++                    pcrec_sb_printf(w->out->b, "%sgoto *(at == %s ? &&%s : &&%s);\n", ind, w->m->end, done, label(w, c[i].way->go.to));
++                    continue;
++                }
++            }
++        }
+         if (i == n - 1) {
+             write_ways(w, c[i].way, c[i].nway, "at - 1", false, ind);
+             continue;
