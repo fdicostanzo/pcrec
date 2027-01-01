@@ -49,6 +49,8 @@ def q6172():
     A['fa'] = (sub(b, old, '\tcmpq\t$3, %rdx\n' + fall + '\ttestq\t%rdi, %rdi\n\tje\t.L18\n.L1:\n'), 'Zb'); W['fa'] = 'unit C, the refusal falls through'
     A['fb'] = (sub(b, '\tmovq\t%rdi, %r8\n\tmovq\t%rdx, %rdi\n\tleaq\t-1(%rsi), %rdx\n\txorl\t%eax, %eax\n' + old, '\tleaq\t-1(%rsi), %r9\n\txorl\t%eax, %eax\n\tcmpq\t$3, %r9\n' + fall + '\tmovq\t%rdi, %r8\n\tmovq\t%rdx, %rdi\n\ttestq\t%rdi, %rdi\n\tje\t.L18\n.L1:\n'), 'Zb'); W['fb'] = 'the same, and the two moves behind it'
     t = rd(n, 'Zt'); i = t.index('\nZt_prefilter:'); A['tj'] = (t[:i] + t[i:].replace('\tjbe\t.L69\n.L62:\n\tmovl\t%edx, %eax\n\tret\n', '\tja\t.L62\n\tjmp\t.L69\n\t.p2align 4,,10\n\t.p2align 3\n.L62:\n\tmovl\t%edx, %eax\n\tret\n', 1), 'Zt'); W['tj'] = 'main, the refusal jumps'
+    c = src(n, 'Zb'); i = c.index('static int Zb_prefilter(const unsigned char *subject, size_t subject_length, size_t search_from, ptrdiff_t (*capture_spans)[2])\n{'); old = '    if (subject_length > 4ULL && search_from < subject_length - 4ULL)\n        search_from = subject_length - 4ULL;\n'
+    A['ca'] = cc(c[:i] + c[i:].replace(old, '    if (subject_length > 4ULL) return 0;\n', 1), 'Zb'); assert old in c[i:]; W['ca'] = 'unit C, in C: too long, return'
     return n, A, W
 K = {'146': 'M,L,E,PF', '145': 'M,L,E,PF', '7258': 'M,L', '2014': 'M,L,E,PF,PM', '201': 'M,L,E,PF,PM', '943': 'M,L,PM,PF,T', '664': 'T,M', '6172': 'L,PF,E,M'}
 if __name__ == '__main__':

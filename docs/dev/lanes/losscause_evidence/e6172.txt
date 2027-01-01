@@ -1,0 +1,52 @@
+QUESTION 6172, load (1.01416015625, 0.8798828125, 1.28466796875)
+L    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                    10.1       7-10           20.1      0.00     0.00-0.00    
+     main, twin                              10.1       7-11           20.1      0.00     0.00-0.00    
+     unit C                                  11.1       8-12           21.0      0.00     0.00-0.00    
+     unit C, twin                            11.0       8-12           21.0      0.00     0.00-0.00    
+     unit C, the refusal falls through       10.0       7-11           21.0      0.00     0.00-0.00    
+     the same, and the two moves behind it      10.0       7-10           19.0      0.00     0.00-0.00    
+     main, the refusal jumps                 11.1       8-11           20.1      0.00     0.00-0.00    
+     unit C, in C: too long, return          10.0       7-10           16.0      0.00     0.00-0.00    
+PF   arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                    10.2       7-10           20.2      0.01     0.01-0.01    
+     main, twin                              10.2       7-11           20.2      0.01     0.01-0.01    
+     unit C                                  11.2       8-12           21.0      0.01     0.01-0.01    
+     unit C, twin                            11.2       8-12           21.0      0.01     0.01-0.01    
+     unit C, the refusal falls through       10.2       7-11           21.0      0.01     0.01-0.01    
+     the same, and the two moves behind it      10.2       7-10           19.1      0.01     0.01-0.01    
+     main, the refusal jumps                 11.2       8-11           20.2      0.01     0.01-0.01    
+     unit C, in C: too long, return          10.2       7-10           16.0      0.01     0.01-0.01    
+E    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                    37.8      36-40           57.9      0.64     0.63-0.68    
+     main, twin                              37.9      37-43           57.9      0.64     0.63-0.68    
+     unit C                                  27.2      25-28           30.0      0.62     0.62-0.65    
+     unit C, twin                            27.3      25-29           30.0      0.63     0.62-0.65    
+     unit C, the refusal falls through       28.1      26-29           30.0      0.64     0.62-0.65    
+     the same, and the two moves behind it      28.0      25-28           30.0      0.63     0.62-0.65    
+     main, the refusal jumps                 37.9      34-40           58.9      0.64     0.63-0.65    
+     unit C, in C: too long, return          25.3      23-27           24.4      0.61     0.60-0.63    
+     L    main                                         by offset 0: 10.07  16: 8.56  32: 10.07  48: 10.06
+     L    main, twin                                   by offset 0: 10.06  16: 8.56  32: 10.07  48: 10.56
+     L    unit C                                       by offset 0: 9.55  16: 11.04  32: 11.05  48: 12.04
+     L    unit C, twin                                 by offset 0: 9.54  16: 11.04  32: 11.04  48: 12.04
+     L    unit C, the refusal falls through            by offset 0: 8.54  16: 10.04  32: 10.04  48: 11.04
+     L    the same, and the two moves behind it        by offset 0: 8.54  16: 10.04  32: 10.04  48: 10.05
+     L    main, the refusal jumps                      by offset 0: 11.05  16: 11.05  32: 11.05  48: 9.55
+     L    unit C, in C: too long, return               by offset 0: 10.04  16: 10.04  32: 8.54  48: 9.04
+     PF   main                                         by offset 0: 10.22  16: 8.73  32: 10.23  48: 10.23
+     PF   main, twin                                   by offset 0: 10.23  16: 8.73  32: 10.25  48: 10.70
+     PF   unit C                                       by offset 0: 9.68  16: 11.18  32: 11.18  48: 12.17
+     PF   unit C, twin                                 by offset 0: 9.68  16: 11.18  32: 11.18  48: 12.17
+     PF   unit C, the refusal falls through            by offset 0: 8.68  16: 10.18  32: 10.17  48: 11.17
+     PF   the same, and the two moves behind it        by offset 0: 8.68  16: 10.18  32: 10.18  48: 10.18
+     PF   main, the refusal jumps                      by offset 0: 11.23  16: 11.23  32: 11.22  48: 9.72
+     PF   unit C, in C: too long, return               by offset 0: 10.15  16: 10.16  32: 8.66  48: 9.17
+     E    main                                         by offset 0: 38.12  16: 37.88  32: 38.72  48: 36.73
+     E    main, twin                                   by offset 0: 37.15  16: 38.52  32: 40.80  48: 37.87
+     E    unit C                                       by offset 0: 26.21  16: 27.21  32: 27.16  48: 28.28
+     E    unit C, twin                                 by offset 0: 26.13  16: 27.26  32: 27.24  48: 28.68
+     E    unit C, the refusal falls through            by offset 0: 26.86  16: 28.05  32: 28.02  48: 29.07
+     E    the same, and the two moves behind it        by offset 0: 26.95  16: 27.77  32: 28.11  48: 28.25
+     E    main, the refusal jumps                      by offset 0: 40.37  16: 38.47  32: 37.47  48: 35.35
+     E    unit C, in C: too long, return               by offset 0: 25.11  16: 25.55  32: 24.06  48: 26.33

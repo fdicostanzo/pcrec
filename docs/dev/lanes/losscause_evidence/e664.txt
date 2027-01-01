@@ -1,0 +1,27 @@
+QUESTION 664, load (1.01416015625, 0.8798828125, 1.28466796875)
+T    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                 44573.4   42654-49032    120246.6      2.16     1.12-3.15    
+     main, twin                           44571.6   42530-49034    120246.6      1.79     1.12-3.45    
+     unit C                               49197.5   49148-49347    120246.6      1.61     1.12-5.05    
+     unit C, twin                         49226.5   49141-49321    120246.6      4.14     1.10-4.90    
+     unit C, a branch for the move        43290.7   40667-44572    120246.6      1.70     1.12-3.98    
+     main, the move for its branch        51128.4   49080-51146    120246.6      1.30     1.12-1.90    
+M    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                    10.0       8-11           25.0      0.00     0.00-0.00    
+     main, twin                              10.0       8-11           25.0      0.00     0.00-0.00    
+     unit C                                   9.0       7-10           25.0      0.00     0.00-0.00    
+     unit C, twin                             9.5       6-10           25.0      0.00     0.00-0.00    
+     unit C, a branch for the move            9.0       7-10           25.0      0.00     0.00-0.00    
+     main, the move for its branch            9.0       7-11           25.0      0.00     0.00-0.00    
+     T    main                                         by offset 0: 44572.98  16: 44575.27  32: 42722.02  48: 49030.79
+     T    main, twin                                   by offset 0: 44573.43  16: 44571.55  32: 45824.80  48: 45780.47
+     T    unit C                                       by offset 0: 49197.50  16: 49204.62  32: 49312.38  48: 49148.80
+     T    unit C, twin                                 by offset 0: 49192.80  16: 49262.95  32: 49292.65  48: 49144.31
+     T    unit C, a branch for the move                by offset 0: 41182.10  16: 41973.65  32: 44554.68  48: 44571.43
+     T    main, the move for its branch                by offset 0: 51129.00  16: 51144.32  32: 50111.72  48: 50672.66
+     M    main                                         by offset 0: 10.01  16: 10.01  32: 8.01  48: 11.01
+     M    main, twin                                   by offset 0: 10.01  16: 10.01  32: 9.51  48: 9.50
+     M    unit C                                       by offset 0: 9.01  16: 9.01  32: 8.52  48: 10.01
+     M    unit C, twin                                 by offset 0: 9.00  16: 7.53  32: 10.01  48: 10.01
+     M    unit C, a branch for the move                by offset 0: 9.00  16: 9.01  32: 8.51  48: 10.01
+     M    main, the move for its branch                by offset 0: 9.00  16: 9.00  32: 9.00  48: 10.00

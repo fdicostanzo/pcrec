@@ -1,0 +1,41 @@
+PATTERN 197 alignments left by gcc under the attribute: 0 of 88
+W    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                 44391.2   42944-46673     23469.7   1413.03  1348.19-1437.81 
+     main, twin                           44422.9   42651-45787     23469.7   1412.57  1394.48-1439.71 
+     unit C                               49818.5   49450-51297     29672.9   1568.78  1536.32-1613.40 
+     main, states packed                  42703.5   41138-44431     23469.7   1343.86  1317.52-1402.98 
+     mend                                 48736.9   46610-52077     23456.6   1617.58  1540.65-1707.79 
+     mend, twin                           48687.0   46749-52087     23456.6   1619.54  1540.87-1708.08 
+     mend, states packed                  43061.4   41510-43555     23455.6   1338.14  1324.66-1364.34 
+     mend, packed by gcc (attribute)      43418.7   41958-45015     23455.6   1355.12  1266.70-1369.42 
+     unit C, no alignment inside the walk   50214.6   49722-50920     28806.6   1571.06  1527.71-1595.08 
+M    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   656.8     617-682         432.0     19.66    18.58-21.06   
+     main, twin                             649.7     633-665         432.0     19.64    18.33-19.87   
+     unit C                                 688.8     676-710         500.9     20.59    19.73-20.81   
+     main, states packed                    635.4     607-666         432.0     18.80    17.54-20.15   
+     mend                                   725.3     710-738         415.0     23.28    22.61-23.39   
+     mend, twin                             721.9     707-738         415.0     23.35    22.95-23.50   
+     mend, states packed                    628.3     600-657         414.0     18.58    17.55-19.05   
+     mend, packed by gcc (attribute)        643.6     615-660         414.0     19.06    17.58-19.45   
+     unit C, no alignment inside the walk     700.0     683-708         487.2     20.63    19.85-21.04   
+PF   arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   573.0     549-603         330.0     18.20    16.78-19.54   
+     main, twin                             571.3     558-582         330.0     18.15    16.91-18.59   
+     unit C                                 654.6     645-672         374.1     21.32    20.67-21.69   
+     main, states packed                    566.7     541-588         330.0     17.76    17.10-18.87   
+     mend                                   569.9     563-586         309.1     18.25    18.09-18.68   
+     mend, twin                             568.0     559-587         309.1     18.29    18.02-18.42   
+     mend, states packed                    564.2     536-586         309.1     17.72    16.96-18.36   
+     mend, packed by gcc (attribute)        567.9     542-584         309.1     17.98    16.92-18.19   
+     unit C, no alignment inside the walk     669.4     654-678         363.3     21.62    20.92-21.82   
+PM   arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   224.0     196-274         337.6      3.05     2.51-3.39    
+     main, twin                             223.8     204-270         337.6      3.10     2.58-3.43    
+     unit C                                 224.5     221-230         383.3      2.93     2.72-3.05    
+     main, states packed                    215.3     193-236         337.6      2.58     2.31-2.96    
+     mend                                   408.5     399-430         321.2     11.35    10.63-11.75   
+     mend, twin                             404.9     389-424         321.2     11.23    10.85-11.71   
+     mend, states packed                    219.1     192-257         320.2      2.58     2.41-2.80    
+     mend, packed by gcc (attribute)        224.4     218-263         320.2      3.00     2.72-3.23    
+     unit C, no alignment inside the walk     227.5     217-231         373.3      2.72     2.50-2.83    

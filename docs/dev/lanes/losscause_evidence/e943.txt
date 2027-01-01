@@ -1,0 +1,66 @@
+QUESTION 943, load (1.015625, 0.87744140625, 1.28662109375)
+M    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   444.4     441-449         485.6     12.17    12.12-12.32   
+     main, twin                             445.3     441-449         485.6     12.24    12.06-12.34   
+     unit C                                 518.4     510-529         549.0     13.05    12.96-13.20   
+     mend                                   552.8     546-630         567.7     13.88    13.32-14.33   
+     mend, twin                             554.4     544-620         567.7     14.13    13.25-14.35   
+     mend, the first state has its own jump     566.4     543-579         443.1     16.61    15.68-17.07   
+L    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   319.0     308-368         307.2      9.51     9.29-10.16   
+     main, twin                             319.0     314-320         307.2      9.50     9.44-9.69    
+     unit C                                 403.0     396-405         315.1     11.77    11.64-11.90   
+     mend                                   337.0     330-388         349.7      8.88     8.49-9.08    
+     mend, twin                             336.3     333-392         349.7      8.95     8.71-9.02    
+     mend, the first state has its own jump     332.6     323-334         278.3      9.75     9.49-9.86    
+PM   arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   426.9     414-490         396.4     12.36    11.99-13.29   
+     main, twin                             430.4     423-432         396.4     12.45    12.27-12.57   
+     unit C                                 394.4     389-406         441.0      8.57     8.39-8.90    
+     mend                                   461.8     452-524         454.4     11.89    11.47-12.30   
+     mend, twin                             460.8     457-516         454.4     12.04    11.41-12.24   
+     mend, the first state has its own jump     478.0     452-486         362.9     14.28    13.32-14.67   
+PF   arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   368.7     355-427         338.8     11.20    10.87-11.95   
+     main, twin                             369.1     368-371         338.8     11.23    11.15-11.37   
+     unit C                                 461.0     457-465         352.5     13.47    13.39-13.58   
+     mend                                   390.1     387-453         387.6     10.61    10.21-10.76   
+     mend, twin                             390.6     389-455         387.6     10.63    10.33-10.70   
+     mend, the first state has its own jump     381.2     374-386         307.9     11.42    11.15-11.49   
+T    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                 75782.7   73744-86072     68440.1   2169.79  2086.75-2324.28 
+     main, twin                           76064.8   75353-76333     68440.1   2159.21  2131.95-2170.93 
+     unit C                               89252.9   87152-90582     75128.9   2350.15  2312.80-2418.78 
+     mend                                 84158.1   83066-90885     77915.2   2161.30  1998.80-2208.47 
+     mend, twin                           83917.1   83395-91042     77915.2   2168.97  2003.33-2192.20 
+     mend, the first state has its own jump   84549.5   81965-85728     62392.1   2438.69  2335.75-2478.95 
+     M    main                                         by offset 0: 446.46  16: 442.74  32: 446.11  48: 445.90
+     M    main, twin                                   by offset 0: 446.74  16: 446.71  32: 443.02  48: 446.45
+     M    unit C                                       by offset 0: 522.17  16: 510.63  32: 515.02  48: 526.00
+     M    mend                                         by offset 0: 569.73  16: 550.83  32: 626.81  48: 546.58
+     M    mend, twin                                   by offset 0: 543.92  16: 552.27  32: 589.86  48: 556.50
+     M    mend, the first state has its own jump       by offset 0: 570.57  16: 566.40  32: 543.06  48: 577.67
+     L    main                                         by offset 0: 320.25  16: 313.36  32: 340.98  48: 320.69
+     L    main, twin                                   by offset 0: 318.32  16: 319.66  32: 316.57  48: 320.06
+     L    unit C                                       by offset 0: 403.19  16: 397.57  32: 403.24  48: 404.72
+     L    mend                                         by offset 0: 347.12  16: 332.40  32: 386.14  48: 335.81
+     L    mend, twin                                   by offset 0: 335.10  16: 334.04  32: 368.81  48: 336.83
+     L    mend, the first state has its own jump       by offset 0: 332.99  16: 331.89  32: 328.58  48: 331.53
+     PM   main                                         by offset 0: 428.38  16: 420.02  32: 455.18  48: 458.94
+     PM   main, twin                                   by offset 0: 427.62  16: 428.89  32: 427.33  48: 431.40
+     PM   unit C                                       by offset 0: 400.87  16: 392.45  32: 392.05  48: 393.77
+     PM   mend                                         by offset 0: 470.24  16: 454.12  32: 520.20  48: 461.83
+     PM   mend, twin                                   by offset 0: 463.57  16: 457.56  32: 495.48  48: 459.60
+     PM   mend, the first state has its own jump       by offset 0: 482.03  16: 476.91  32: 464.13  48: 477.87
+     PF   main                                         by offset 0: 368.21  16: 363.50  32: 366.25  48: 399.38
+     PF   main, twin                                   by offset 0: 368.70  16: 368.91  32: 368.84  48: 370.25
+     PF   unit C                                       by offset 0: 464.24  16: 458.03  32: 460.02  48: 461.82
+     PF   mend                                         by offset 0: 403.49  16: 389.05  32: 449.72  48: 390.09
+     PF   mend, twin                                   by offset 0: 389.61  16: 388.66  32: 452.28  48: 391.61
+     PF   mend, the first state has its own jump       by offset 0: 379.75  16: 384.04  32: 379.51  48: 380.71
+     T    main                                         by offset 0: 76126.14  16: 75287.10  32: 75759.23  48: 80813.41
+     T    main, twin                                   by offset 0: 75978.01  16: 76045.70  32: 75843.14  48: 76163.65
+     T    unit C                                       by offset 0: 90128.86  16: 88320.15  32: 88773.62  48: 88781.92
+     T    mend                                         by offset 0: 85167.90  16: 84158.14  32: 90784.68  48: 83188.70
+     T    mend, twin                                   by offset 0: 83751.20  16: 83727.04  32: 87515.73  48: 83823.26
+     T    mend, the first state has its own jump       by offset 0: 84694.30  16: 84963.77  32: 83057.49  48: 84954.45

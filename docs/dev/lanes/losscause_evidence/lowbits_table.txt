@@ -1,0 +1,20 @@
+191 first state, and the others by low four bits: main 0, {0: 5, 8: 32}; mend 0, {8: 2, 0: 36}
+     L guesses 8.44 > 8.87, cycles 287 > 296; M guesses 12.02 > 14.87, cycles 446 > 502; PF guesses 13.03 > 12.78, cycles 438 > 428; PM guesses 10.66 > 12.49, cycles 388 > 416; W guesses 1069.98 > 1326.66, cycles 34795 > 40620
+192 first state, and the others by low four bits: main 0, {8: 5, 0: 78}; mend 0, {8: 3, 0: 81}
+     L guesses 9.01 > 9.13, cycles 315 > 320; M guesses 14.59 > 14.55, cycles 518 > 519; PF guesses 14.29 > 13.39, cycles 482 > 464; PM guesses 9.59 > 9.10, cycles 378 > 374; W guesses 1323.41 > 1323.67, cycles 42534 > 41474
+193 first state, and the others by low four bits: main 1, {15: 39, 13: 37, 11: 37, 9: 33, 7: 33, 5: 32, 3: 30, 1: 32}; mend 3, {1: 38, 15: 37, 13: 37, 11: 33, 9: 33, 7: 32, 5: 30, 3: 32}
+     L guesses 12.17 > 12.21, cycles 393 > 394; M guesses 14.84 > 14.73, cycles 528 > 553; PF guesses 18.94 > 18.76, cycles 597 > 595; PM guesses 1.90 > 2.03, cycles 219 > 223; W guesses 1316.52 > 1341.93, cycles 42161 > 43226
+194 first state, and the others by low four bits: main 0, {0: 35}; mend 0, {0: 34}
+     L guesses 9.39 > 9.18, cycles 301 > 303; M guesses 14.56 > 15.35, cycles 481 > 514; PF guesses 13.93 > 13.73, cycles 444 > 449; PM guesses 6.99 > 7.09, cycles 238 > 245; W guesses 847.14 > 927.96, cycles 25811 > 28330
+195 first state, and the others by low four bits: main 0, {0: 76}; mend 0, {0: 75}
+     L guesses 10.27 > 9.63, cycles 324 > 313; M guesses 16.46 > 15.64, cycles 525 > 521; PF guesses 15.14 > 14.63, cycles 477 > 474; PM guesses 4.24 > 4.40, cycles 177 > 184; W guesses 1314.06 > 1387.40, cycles 39569 > 42571
+196 first state, and the others by low four bits: main 13, {3: 17, 5: 15, 8: 17, 10: 17, 13: 15, 15: 15, 1: 16, 12: 15, 14: 14, 7: 14, 0: 14, 9: 14, 2: 14, 11: 14, 4: 14, 6: 14}; mend 2, {14: 30, 12: 30, 10: 30, 8: 30, 6: 30, 4: 30, 2: 29, 0: 29}
+     L guesses 12.16 > 12.38, cycles 409 > 389; M guesses 16.20 > 15.44, cycles 552 > 519; PF guesses 18.47 > 18.46, cycles 602 > 585; PM guesses 3.08 > 3.48, cycles 178 > 173; W guesses 1331.71 > 1307.06, cycles 42523 > 41713
+197 first state, and the others by low four bits: main 8, {0: 32, 8: 2}; mend 0, {8: 2, 0: 32}
+     L guesses 12.59 > 13.40, cycles 390 > 408; M guesses 19.23 > 23.19, cycles 623 > 715; PF guesses 17.97 > 18.31, cycles 559 > 568; PM guesses 3.02 > 11.44, cycles 212 > 403; W guesses 1407.84 > 1614.54, cycles 43410 > 48641
+198 first state, and the others by low four bits: main 0, {8: 7, 0: 68}; mend 0, {8: 1, 0: 74}
+     L guesses 13.95 > 14.27, cycles 422 > 429; M guesses 22.75 > 24.08, cycles 698 > 729; PF guesses 19.51 > 19.56, cycles 601 > 607; PM guesses 3.95 > 9.56, cycles 248 > 381; W guesses 1576.81 > 1702.52, cycles 47240 > 50804
+199 first state, and the others by low four bits: main 12, {0: 18, 15: 15, 1: 17, 8: 17, 14: 16, 4: 16, 11: 17, 2: 15, 9: 14, 7: 13, 5: 15, 12: 13, 3: 13, 10: 13, 6: 14, 13: 14}; mend 1, {3: 14, 1: 16, 8: 17, 15: 14, 13: 14, 11: 15, 9: 12, 7: 11, 5: 12, 2: 18, 0: 18, 14: 17, 12: 16, 10: 15, 6: 16, 4: 15}
+     L guesses 17.90 > 17.73, cycles 528 > 523; M guesses 26.48 > 26.37, cycles 816 > 804; PF guesses 24.57 > 24.28, cycles 722 > 723; PM guesses 1.67 > 1.64, cycles 220 > 225; W guesses 1715.63 > 1719.03, cycles 52355 > 52923
+200 first state, and the others by low four bits: main 0, {8: 5, 0: 78}; mend 0, {8: 3, 0: 81}
+     L guesses 10.50 > 10.52, cycles 340 > 343; M guesses 16.88 > 16.73, cycles 550 > 556; PF guesses 14.35 > 13.88, cycles 479 > 466; PM guesses 9.41 > 9.35, cycles 378 > 373; W guesses 1395.02 > 1391.22, cycles 43284 > 43561

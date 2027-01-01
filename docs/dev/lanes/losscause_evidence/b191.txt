@@ -1,0 +1,26 @@
+W    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main, its own places                 34886.2   34320-35608     23469.0   1067.94  1039.00-1079.61 
+     the mend's places                    40567.6   38949-44178     23469.0   1331.06  1271.81-1407.88 
+     the mend's, first state in front     40501.0   38534-44037     23469.0   1324.66  1254.53-1405.00 
+     main's, first state last             42447.2   39211-44123     23469.0   1352.66  1281.39-1380.69 
+     main's order, 48 apart               40522.7   38835-43486     23469.0   1327.26  1277.02-1376.10 
+     the mend's order, 48 apart           40358.1   38775-44170     23469.0   1323.79  1262.14-1406.61 
+     main's order, 64 apart               41025.8   39254-44359     23469.0   1348.18  1311.85-1385.88 
+     the mend's order, first in front, 48 apart   40756.6   38844-43374     23469.0   1329.81  1275.74-1381.06 
+     main's, first state 16 on            34654.6   34159-36342     23469.0   1063.11  1035.44-1079.00 
+     main's, the others 16 on             34712.7   34440-36071     23469.0   1061.34  1036.65-1080.72 
+     main's, the others 64 on             34629.0   34219-35691     23469.0   1061.39  1027.04-1085.24 
+     main's, the others 256 on            34781.8   34433-36026     23469.0   1068.72  1047.70-1082.61 
+M    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main, its own places                   450.0     436-465         439.6     12.11    11.87-12.34   
+     the mend's places                      507.2     493-531         439.6     14.97    14.67-15.11   
+     the mend's, first state in front       509.2     496-529         439.6     14.89    14.82-14.94   
+     main's, first state last               519.4     498-583         439.6     14.63    13.04-14.81   
+     main's order, 48 apart                 509.3     500-540         439.6     15.20    14.84-15.51   
+     the mend's order, 48 apart             507.9     492-533         439.6     14.83    14.65-15.08   
+     main's order, 64 apart                 513.8     503-547         439.6     15.40    14.87-15.74   
+     the mend's order, first in front, 48 apart     513.2     501-539         439.6     15.21    14.90-15.56   
+     main's, first state 16 on              445.5     434-475         439.6     12.01    11.93-12.18   
+     main's, the others 16 on               445.1     432-476         439.6     11.95    11.83-12.29   
+     main's, the others 64 on               446.9     439-469         439.6     12.08    11.82-12.35   
+     main's, the others 256 on              456.6     436-504         439.6     12.22    12.04-12.52   

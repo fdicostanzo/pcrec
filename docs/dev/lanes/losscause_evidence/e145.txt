@@ -1,0 +1,33 @@
+QUESTION 145, load (1.3525390625, 0.88818359375, 1.333984375)
+M    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   107.4     105-109         472.2      1.01     1.00-1.01    
+     main, twin                             108.3     105-109         472.2      1.01     1.00-1.02    
+     unit C                                 147.5     145-182         343.9      2.50     2.49-2.50    
+     unit C, twin                           148.0     144-182         343.9      2.51     2.48-2.54    
+     unit C, loop holds what comes back      87.8      70-107         314.6      1.03     1.01-1.03    
+     unit C, the same line, old set (control)     113.7      99-131         325.7      1.94     1.92-1.98    
+     main, unit C's loop in front of the jump     102.5      98-134         369.7      2.06     1.90-2.18    
+L    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   100.1      97-109         296.9      1.07     1.04-1.09    
+     main, twin                             100.2      98-110         296.9      1.08     1.06-1.08    
+     unit C                                  88.7      84-110         212.8      1.37     1.36-1.38    
+     unit C, twin                            88.6      85-110         212.8      1.37     1.36-1.39    
+     unit C, loop holds what comes back      67.1      59-78          193.5      1.07     1.04-1.08    
+     unit C, the same line, old set (control)      76.2      68-87          197.2      1.42     1.39-1.45    
+     main, unit C's loop in front of the jump      74.6      70-92          239.1      1.48     1.42-1.51    
+E    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                    32.8      30-34           64.2      0.43     0.37-0.47    
+     main, twin                              33.4      31-37           64.2      0.43     0.35-0.48    
+     unit C                                  27.6      26-29           44.6      0.45     0.44-0.46    
+     unit C, twin                            27.5      25-29           44.6      0.46     0.45-0.47    
+     unit C, loop holds what comes back      26.0      24-27           55.4      0.43     0.43-0.45    
+     unit C, the same line, old set (control)      26.4      24-27           55.5      0.46     0.44-0.46    
+     main, unit C's loop in front of the jump      32.7      30-35           65.0      0.55     0.43-0.60    
+PF   arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   107.6     104-111         306.2      1.14     1.13-1.15    
+     main, twin                             107.6     106-112         306.2      1.15     1.13-1.16    
+     unit C                                  82.8      79-106         218.8      1.04     1.02-1.04    
+     unit C, twin                            82.8      79-106         218.8      1.03     1.02-1.04    
+     unit C, loop holds what comes back      69.8      60-81          201.3      1.04     1.03-1.06    
+     unit C, the same line, old set (control)      69.0      60-82          201.3      1.04     1.03-1.05    
+     main, unit C's loop in front of the jump      70.4      61-106         243.7      1.09     1.05-1.83    

@@ -1,0 +1,38 @@
+main first state (128, 162) others: label mod 16 {0: 5, 8: 32} jump mod 16 {11: 1, 12: 1, 0: 2, 8: 2, 15: 1, 14: 30}
+   the same with .skip 8: (136, 170) {(8, 3): 1, (0, 12): 1, (0, 0): 2, (8, 8): 2, (0, 15): 1, (8, 14): 30}
+mend first state (1920, 1958) others: label mod 16 {8: 2, 0: 36} jump mod 16 {11: 1, 2: 1, 7: 4, 6: 32}
+   the same with .skip 8: (1928, 1966) {(8, 11): 1, (0, 2): 1, (8, 7): 1, (0, 7): 3, (0, 6): 32}
+W    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main, label 0 on, jump 0 on          40939.0   39279-44465     23469.0   1348.80  1315.18-1389.92 
+     main, label 8 on, jump 8 on          34756.7   33973-37925     23469.0   1056.11   928.75-1127.51 
+     main, label 0 on, jump 8 on (a nop)   35086.2   34168-36872     25254.8   1075.78  1059.62-1119.79 
+     main, label 8 on, jump 16 on (a nop)   42638.1   39123-44573     25254.8   1391.21  1220.87-1435.58 
+     main, label 0 on, jump 4 on (a nop)   34901.4   34245-36836     25254.8   1094.93  1074.03-1119.63 
+     main, label 8 on, jump 20 on (a nop)   34724.8   34367-39005     27040.5   1063.33   974.08-1112.85 
+     main, gcc's text, first state 8 on   34661.7   34423-39627     23469.0   1065.05   969.88-1087.92 
+     main                                 34823.4   34435-35249     23469.0   1071.19  1033.40-1087.45 
+     mend, label 0 on, jump 0 on          41006.0   39403-44479     23453.0   1349.25  1320.15-1388.97 
+     mend, label 8 on, jump 8 on          34634.2   34292-38626     23453.0   1053.39   955.67-1130.11 
+     mend, label 0 on, jump 8 on (a nop)   34918.0   34646-36653     25238.7   1082.06  1049.45-1129.42 
+     mend, label 8 on, jump 16 on (a nop)   42718.5   39410-44609     25238.7   1327.85  1223.63-1436.40 
+     mend, label 0 on, jump 4 on (a nop)   34684.3   34515-36288     25238.7   1086.36  1038.00-1134.04 
+     mend, label 8 on, jump 20 on (a nop)   34940.5   33959-38339     27024.5   1075.33   948.59-1129.74 
+     mend, gcc's text, first state 8 on   34737.0   34006-36141     23453.0   1064.74  1038.93-1095.16 
+     mend                                 40546.4   38826-44187     23453.0   1326.31  1268.19-1408.00 
+M    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main, label 0 on, jump 0 on            516.7     505-550         439.6     15.45    14.95-15.86   
+     main, label 8 on, jump 8 on            452.7     441-540         439.6     12.29    11.12-13.11   
+     main, label 0 on, jump 8 on (a nop)     461.1     446-483         469.3     12.58    12.32-13.28   
+     main, label 8 on, jump 16 on (a nop)     518.5     502-577         469.3     15.23    12.96-15.88   
+     main, label 0 on, jump 4 on (a nop)     454.5     444-482         469.3     12.77    12.36-13.26   
+     main, label 8 on, jump 20 on (a nop)     455.2     438-539         499.0     12.33    11.18-12.99   
+     main, gcc's text, first state 8 on     448.6     435-548         439.6     12.05    11.18-12.15   
+     main                                   448.2     436-508         439.6     12.07    11.70-12.29   
+     mend, label 0 on, jump 0 on            515.5     504-543         421.6     15.24    14.63-15.80   
+     mend, label 8 on, jump 8 on            451.4     448-546         421.6     12.25    11.25-13.21   
+     mend, label 0 on, jump 8 on (a nop)     458.8     447-513         451.3     12.47    12.02-13.43   
+     mend, label 8 on, jump 16 on (a nop)     514.2     506-558         451.3     15.24    14.06-15.63   
+     mend, label 0 on, jump 4 on (a nop)     455.8     440-497         451.3     12.55    11.97-13.13   
+     mend, label 8 on, jump 20 on (a nop)     450.9     436-536         481.0     12.12    11.04-12.86   
+     mend, gcc's text, first state 8 on     451.4     427-527         421.6     12.07    11.27-12.13   
+     mend                                   506.7     488-526         421.6     14.83    14.56-15.00   

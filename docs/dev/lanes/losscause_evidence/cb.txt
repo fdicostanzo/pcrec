@@ -1,0 +1,51 @@
+PATTERN 145 bytes in the new set 255
+   M  main 107.6 (1.01)  main, twin 107.6 (1.01)  unit C 147.6 (2.49)  unit C, twin 147.0 (2.50)  two loops 88.8 (1.01)  a loop and a step 77.6 (1.02)
+   L  main 100.1 (1.07)  main, twin 102.3 (1.07)  unit C 88.4 (1.36)  unit C, twin 88.4 (1.37)  two loops 69.5 (1.06)  a loop and a step 75.2 (1.06)
+   E  main 33.5 (0.41)  main, twin 34.1 (0.40)  unit C 27.6 (0.45)  unit C, twin 27.3 (0.45)  two loops 26.5 (0.43)  a loop and a step 26.4 (0.43)
+   PF main 108.1 (1.14)  main, twin 108.0 (1.14)  unit C 82.6 (1.02)  unit C, twin 82.7 (1.02)  two loops 70.2 (1.04)  a loop and a step 80.5 (1.06)
+PATTERN 146 bytes in the new set 6
+   M  main 136.3 (1.01)  main, twin 136.1 (1.00)  unit C 273.0 (5.85)  unit C, twin 272.9 (5.87)  two loops 112.8 (1.01)  a loop and a step 96.4 (1.01)
+   L  main 122.1 (1.39)  main, twin 121.5 (1.38)  unit C 155.6 (3.80)  unit C, twin 155.2 (3.81)  two loops 77.0 (1.15)  a loop and a step 89.3 (1.15)
+   E  main 39.2 (0.70)  main, twin 39.2 (0.69)  unit C 38.7 (0.91)  unit C, twin 38.9 (0.91)  two loops 33.9 (0.72)  a loop and a step 34.9 (0.73)
+   PF main 25.9 (0.29)  main, twin 25.7 (0.29)  unit C 19.7 (0.21)  unit C, twin 19.8 (0.22)  two loops 20.7 (0.23)  a loop and a step 20.7 (0.22)
+PATTERN 7258 bytes in the new set 6
+   M  main 199.4 (2.02)  main, twin 198.0 (1.96)  unit C 260.2 (5.90)  unit C, twin 261.2 (5.90)  two loops 141.2 (1.97)  a loop and a step 141.7 (2.00)
+   L  main 124.8 (1.63)  main, twin 126.0 (1.62)  unit C 168.2 (3.99)  unit C, twin 167.8 (3.99)  two loops 95.7 (1.47)  a loop and a step 96.7 (1.58)
+   E  main 41.8 (0.72)  main, twin 42.9 (0.72)  unit C 40.1 (0.69)  unit C, twin 40.4 (0.72)  two loops 41.0 (0.67)  a loop and a step 39.3 (0.66)
+   PM main 102.9 (1.02)  main, twin 103.7 (1.01)  unit C 76.1 (1.02)  unit C, twin 76.6 (1.02)  two loops 73.2 (1.02)  a loop and a step 72.1 (1.02)
+   PF main 27.8 (0.29)  main, twin 28.4 (0.29)  unit C 24.2 (0.23)  unit C, twin 24.7 (0.26)  two loops 24.4 (0.24)  a loop and a step 24.4 (0.25)
+PATTERN 2014 bytes in the new set 6
+   M  main 290.0 (1.85)  main, twin 289.9 (1.83)  unit C 393.4 (6.28)  unit C, twin 393.3 (6.29)  two loops 235.9 (1.93)  a loop and a step 231.8 (1.91)
+   L  main 126.1 (1.32)  main, twin 128.9 (1.32)  unit C 151.0 (3.55)  unit C, twin 150.9 (3.56)  two loops 74.5 (1.07)  a loop and a step 75.8 (1.07)
+   E  main 55.5 (0.71)  main, twin 54.2 (0.70)  unit C 45.7 (0.88)  unit C, twin 45.4 (0.89)  two loops 43.3 (0.72)  a loop and a step 44.4 (0.71)
+   PM main 191.6 (1.11)  main, twin 189.0 (1.10)  unit C 162.1 (1.18)  unit C, twin 161.8 (1.18)  two loops 146.4 (1.11)  a loop and a step 146.5 (1.13)
+   PF main 38.9 (0.29)  main, twin 38.7 (0.29)  unit C 27.3 (0.22)  unit C, twin 27.0 (0.23)  two loops 29.2 (0.23)  a loop and a step 29.8 (0.23)
+PATTERN 98 bytes in the new set 193
+   M  main 437.6 (12.74)  main, twin 438.7 (12.62)  unit C 328.1 (10.28)  unit C, twin 327.7 (10.26)  two loops 358.7 (10.54)  a loop and a step 346.1 (10.55)
+   E  main 16.5 (0.00)  main, twin 17.0 (0.00)  unit C 11.0 (0.00)  unit C, twin 11.0 (0.00)  two loops 11.0 (0.00)  a loop and a step 11.0 (0.00)
+   PM main 335.1 (8.84)  main, twin 336.1 (8.72)  unit C 249.1 (7.80)  unit C, twin 250.8 (7.80)  two loops 275.8 (7.90)  a loop and a step 266.4 (7.93)
+   PF main 16.6 (0.00)  main, twin 17.0 (0.00)  unit C 11.0 (0.00)  unit C, twin 11.0 (0.00)  two loops 11.0 (0.00)  a loop and a step 11.0 (0.00)
+PATTERN 144 bytes in the new set 255
+   M  main 113.9 (1.33)  main, twin 113.8 (1.33)  unit C 90.1 (1.77)  unit C, twin 90.2 (1.79)  two loops 88.1 (1.34)  a loop and a step 87.6 (1.33)
+   L  main 137.0 (1.38)  main, twin 146.8 (1.38)  unit C 86.9 (1.69)  unit C, twin 87.0 (1.69)  two loops 82.1 (1.03)  a loop and a step 83.2 (1.04)
+   E  main 33.5 (0.36)  main, twin 33.4 (0.36)  unit C 28.2 (0.52)  unit C, twin 28.4 (0.53)  two loops 26.7 (0.44)  a loop and a step 26.6 (0.44)
+   PM main 118.6 (1.00)  main, twin 118.5 (1.00)  unit C 66.6 (1.13)  unit C, twin 66.9 (1.23)  two loops 70.9 (1.01)  a loop and a step 72.3 (1.02)
+   PF main 121.4 (1.56)  main, twin 122.5 (1.55)  unit C 64.4 (1.09)  unit C, twin 64.4 (1.10)  two loops 69.4 (1.03)  a loop and a step 69.7 (1.03)
+PATTERN 150 bytes in the new set 255
+   M  main 125.2 (1.29)  main, twin 124.7 (1.28)  unit C 83.8 (1.67)  unit C, twin 83.9 (1.67)  two loops 86.3 (1.27)  a loop and a step 94.7 (1.28)
+   PM main 111.8 (1.07)  main, twin 112.0 (1.07)  unit C 64.4 (1.03)  unit C, twin 65.0 (1.03)  two loops 72.0 (1.02)  a loop and a step 82.4 (1.02)
+PATTERN 185 bytes in the new set 256
+   M  main 104.7 (1.30)  main, twin 104.0 (1.30)  unit C 70.6 (1.10)  unit C, twin 70.7 (1.12)  two loops 91.4 (1.30)  a loop and a step 90.6 (1.31)
+   E  main 21.5 (0.00)  main, twin 20.0 (0.00)  unit C 15.0 (0.00)  unit C, twin 15.0 (0.00)  two loops 15.0 (0.00)  a loop and a step 15.0 (0.00)
+   PM main 79.6 (0.99)  main, twin 79.1 (1.00)  unit C 58.9 (0.96)  unit C, twin 59.8 (0.96)  two loops 69.4 (0.97)  a loop and a step 68.7 (0.96)
+   PF main 21.5 (0.00)  main, twin 20.0 (0.00)  unit C 15.5 (0.00)  unit C, twin 15.0 (0.00)  two loops 15.0 (0.00)  a loop and a step 15.0 (0.00)
+PATTERN 948 bytes in the new set 256
+   M  main 138.8 (1.76)  main, twin 136.8 (1.76)  unit C 92.8 (1.48)  unit C, twin 92.9 (1.48)  two loops 118.6 (1.66)  a loop and a step 116.1 (1.67)
+   E  main 22.0 (0.00)  main, twin 22.0 (0.00)  unit C 11.5 (0.00)  unit C, twin 11.0 (0.00)  two loops 16.0 (0.00)  a loop and a step 16.0 (0.00)
+   PM main 114.0 (1.26)  main, twin 114.2 (1.21)  unit C 75.7 (1.05)  unit C, twin 75.7 (1.07)  two loops 93.1 (1.06)  a loop and a step 91.9 (1.04)
+   PF main 22.1 (0.00)  main, twin 22.0 (0.00)  unit C 11.5 (0.00)  unit C, twin 11.0 (0.00)  two loops 16.0 (0.00)  a loop and a step 16.0 (0.00)
+PATTERN 944 bytes in the new set 2
+   M  main 549.7 (15.96)  main, twin 547.0 (15.96)  unit C 552.8 (14.39)  unit C, twin 551.0 (14.38)  two loops 590.7 (14.73)  a loop and a step 559.8 (14.54)
+   L  main 361.3 (10.38)  main, twin 356.4 (10.35)  unit C 381.8 (10.05)  unit C, twin 379.9 (10.06)  two loops 394.0 (10.02)  a loop and a step 382.4 (10.07)
+   E  main 56.3 (1.23)  main, twin 56.2 (1.24)  unit C 50.7 (1.14)  unit C, twin 50.8 (1.15)  two loops 55.0 (1.24)  a loop and a step 54.2 (1.24)
+   PF main 24.2 (0.22)  main, twin 24.6 (0.22)  unit C 23.4 (0.23)  unit C, twin 23.3 (0.21)  two loops 25.3 (0.20)  a loop and a step 25.0 (0.20)

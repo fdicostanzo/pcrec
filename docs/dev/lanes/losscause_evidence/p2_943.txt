@@ -1,0 +1,61 @@
+PATTERN 943 alignments left by gcc under the attribute: 38 of 126
+M    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   444.8     441-448         485.6     12.17    11.77-12.35   
+     main, twin                             444.5     444-448         485.6     12.14    12.01-12.34   
+     unit C                                 517.9     509-526         549.0     13.10    12.93-13.23   
+     main, states packed                    478.7     432-498         485.6     12.03    11.14-12.52   
+     mend                                   554.4     541-622         567.7     14.14    13.27-14.38   
+     mend, twin                             559.7     541-618         567.7     14.12    13.26-14.44   
+     mend, states packed                    564.6     530-626         567.0     13.71    12.73-14.65   
+     mend, packed by gcc (attribute)        664.6     642-685         567.0     16.94    15.98-17.85   
+     unit C, no alignment inside the walk     521.9     509-536         548.4     12.83    12.47-13.00   
+     mend, own jump                         557.6     543-579         443.1     16.33    15.64-17.06   
+     mend, own jump, states packed          446.4     434-465         442.4     11.66    11.25-12.39   
+L    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   317.7     311-371         307.2      9.51     9.12-10.35   
+     main, twin                             316.2     309-321         307.2      9.47     9.24-9.60    
+     unit C                                 398.1     391-408         315.1     11.72    11.57-11.92   
+     main, states packed                    313.1     309-327         307.2      8.86     8.61-9.08    
+     mend                                   338.2     335-389         349.7      9.02     8.52-9.20    
+     mend, twin                             345.9     336-390         349.7      8.83     8.58-9.07    
+     mend, states packed                    344.8     328-388         349.7      8.59     8.33-8.92    
+     mend, packed by gcc (attribute)        360.2     340-391         349.7      8.82     8.65-9.21    
+     unit C, no alignment inside the walk     399.9     395-410         315.1     11.52    11.15-11.67   
+     mend, own jump                         330.0     321-336         278.3      9.75     9.50-9.88    
+     mend, own jump, states packed          316.6     315-326         278.3      9.19     9.10-9.50    
+PF   arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   362.3     359-367         338.8     11.02    10.63-11.24   
+     main, twin                             364.9     358-372         338.8     11.08    10.87-11.30   
+     unit C                                 458.5     451-465         352.5     13.40    13.22-13.57   
+     main, states packed                    363.1     356-380         338.8     10.43    10.21-10.71   
+     mend                                   402.4     387-454         387.6     10.57    10.27-10.72   
+     mend, twin                             392.5     387-445         387.6     10.69    10.17-10.76   
+     mend, states packed                    391.3     381-441         387.6     10.25     9.89-10.43   
+     mend, packed by gcc (attribute)        416.0     389-445         387.6     10.55    10.16-10.87   
+     unit C, no alignment inside the walk     457.6     453-483         352.5     13.24    12.76-13.58   
+     mend, own jump                         379.6     374-384         307.9     11.36    11.15-11.53   
+     mend, own jump, states packed          366.4     360-371         307.9     10.72    10.57-10.97   
+PM   arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                   424.0     419-492         396.4     12.34    11.59-13.46   
+     main, twin                             425.9     424-471         396.4     12.39    12.22-12.72   
+     unit C                                 403.0     392-412         441.0      8.84     8.51-9.31    
+     main, states packed                    420.6     400-440         396.4     11.04    10.81-11.29   
+     mend                                   472.3     456-537         454.4     11.92    11.51-12.35   
+     mend, twin                             474.6     458-516         454.4     11.78    11.33-12.28   
+     mend, states packed                    457.4     440-509         454.3     10.80    10.40-11.36   
+     mend, packed by gcc (attribute)        520.0     505-546         454.3     13.84    13.01-14.27   
+     unit C, no alignment inside the walk     410.9     395-438         440.9      8.93     8.52-9.52    
+     mend, own jump                         475.3     460-483         362.9     14.34    13.54-14.52   
+     mend, own jump, states packed          415.3     414-423         362.9     11.29    11.01-11.64   
+T    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     main                                 76348.2   75657-87434     68440.1   2177.79  2152.78-2387.07 
+     main, twin                           76399.7   74930-83270     68440.1   2164.94  2136.90-2231.18 
+     unit C                               90809.0   89323-92681     75128.9   2427.49  2384.90-2496.70 
+     main, states packed                  78260.8   75118-81958     68440.1   2106.65  2056.32-2159.07 
+     mend                                 84083.2   83176-91661     77915.2   2172.05  2001.45-2209.72 
+     mend, twin                           85383.6   83669-90986     77915.1   2133.50  1987.10-2229.10 
+     mend, states packed                  83916.9   82134-91371     77915.1   2103.80  1952.60-2171.90 
+     mend, packed by gcc (attribute)      90991.9   88746-95674     77714.8   2353.97  2207.65-2479.10 
+     unit C, no alignment inside the walk   90537.3   88301-92100     74977.3   2392.64  2322.62-2445.47 
+     mend, own jump                       84091.8   82882-92937     62392.1   2432.95  2350.97-2577.97 
+     mend, own jump, states packed        76996.2   75049-85488     62392.0   2108.30  2033.80-2181.53 

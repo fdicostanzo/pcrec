@@ -1,0 +1,32 @@
+W    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     the mend's places                    40557.6   38680-44186     23469.0   1329.25  1262.64-1407.95 
+     the mend's, first state 4 on         34313.3   34067-35677     23469.0   1070.74  1040.26-1087.02 
+     the mend's, first state 8 on         34632.6   33761-37906     23469.0   1050.71   941.44-1094.65 
+     the mend's, first state 12 on        34412.5   34102-38222     23469.0   1065.63   971.02-1088.89 
+     the mend's, first state 16 on        40855.7   38680-43729     23469.0   1337.99  1261.57-1380.01 
+     the mend's, first state 24 on        34679.8   34118-37486     23469.0   1049.61   932.13-1100.15 
+     the mend's, first state 40 on        34413.1   33863-37895     23469.0   1052.18   943.52-1083.55 
+     main, its own places                 34708.4   34368-35610     23469.0   1061.62  1038.55-1082.98 
+     main's, first state 8 on             42121.5   39272-46067     23469.0   1327.38  1257.29-1386.07 
+     64 apart, first state 0 on           41112.2   39404-44473     23469.0   1346.32  1320.35-1383.64 
+     64 apart, first state 8 on           34919.4   34303-38895     23469.0   1056.52   955.49-1142.35 
+     64 apart, first state 16 on          41218.2   39386-42876     23469.0   1336.09  1304.36-1419.85 
+     64 apart, first state 32 on          41258.1   38837-44496     23469.0   1359.28  1243.38-1432.07 
+     64 apart, first state 48 on          40917.3   38735-44481     23469.0   1342.64  1247.77-1428.44 
+     64 apart, first state 56 on          34893.5   34675-38251     23469.0   1051.00   984.56-1140.52 
+M    arm                                   cycles  lowest-highest     instr     wrong    lowest-highest
+     the mend's places                      510.1     493-535         439.6     14.95    14.71-15.12   
+     the mend's, first state 4 on           445.2     431-526         439.6     12.21    11.34-12.47   
+     the mend's, first state 8 on           451.2     433-529         439.6     12.21    11.34-12.32   
+     the mend's, first state 12 on          448.8     429-528         439.6     12.07    11.29-12.20   
+     the mend's, first state 16 on          505.0     491-539         439.6     14.90    14.73-15.10   
+     the mend's, first state 24 on          448.5     433-536         439.6     12.08    11.39-12.44   
+     the mend's, first state 40 on          448.8     439-530         439.6     12.22    11.16-12.62   
+     main, its own places                   448.2     443-470         439.6     12.12    11.83-12.29   
+     main's, first state 8 on               515.2     502-583         439.6     14.50    12.85-14.82   
+     64 apart, first state 0 on             513.3     504-544         439.6     15.36    14.62-15.70   
+     64 apart, first state 8 on             454.4     442-538         439.6     12.42    11.32-13.09   
+     64 apart, first state 16 on            510.7     500-530         439.6     14.87    14.53-15.87   
+     64 apart, first state 32 on            505.2     486-536         439.6     14.84    14.26-15.39   
+     64 apart, first state 48 on            512.2     484-534         439.6     14.94    14.13-15.66   
+     64 apart, first state 56 on            455.7     445-529         439.6     12.10    11.61-13.08   

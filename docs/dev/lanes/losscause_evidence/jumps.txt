@@ -1,0 +1,22 @@
+191 main first  2, others with the same   0 of  37; M 12.02, PM 10.66, W 1069.98
+191 mend first  6, others with the same  32 of  38; M 14.87, PM 12.49, W 1326.66
+192 main first  6, others with the same  71 of  83; M 14.59, PM 9.59, W 1323.41
+192 mend first 12, others with the same  75 of  84; M 14.55, PM 9.10, W 1323.67
+193 main first 13, others with the same  38 of 273; M 14.84, PM 1.90, W 1316.52
+193 mend first 15, others with the same  37 of 272; M 14.73, PM 2.03, W 1341.93
+194 main first  6, others with the same  27 of  35; M 14.56, PM 6.99, W 847.14
+194 mend first 12, others with the same  31 of  34; M 15.35, PM 7.09, W 927.96
+195 main first  6, others with the same  67 of  76; M 16.46, PM 4.24, W 1314.06
+195 mend first 12, others with the same  72 of  75; M 15.64, PM 4.40, W 1387.40
+196 main first 15, others with the same  14 of 239; M 16.20, PM 3.08, W 1331.71
+196 mend first 14, others with the same  29 of 238; M 15.44, PM 3.48, W 1307.06
+197 main first 13, others with the same   5 of  34; M 19.23, PM 3.02, W 1407.84
+197 mend first  5, others with the same  29 of  34; M 23.19, PM 11.44, W 1614.54
+198 main first  5, others with the same  65 of  75; M 22.75, PM 3.95, W 1576.81
+198 mend first 12, others with the same  74 of  75; M 24.08, PM 9.56, W 1702.52
+199 main first 13, others with the same  20 of 240; M 26.48, PM 1.67, W 1715.63
+199 mend first 13, others with the same  16 of 240; M 26.37, PM 1.64, W 1719.03
+200 main first  6, others with the same  71 of  83; M 16.88, PM 9.41, W 1395.02
+200 mend first 12, others with the same  75 of  84; M 16.73, PM 9.35, W 1391.22
+945 main first  2, others with the same   0 of  37; M 15.10, PM 11.46
+945 mend first  6, others with the same  32 of  38; M 21.43, PM 14.84

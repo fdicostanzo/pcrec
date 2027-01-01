@@ -1,0 +1,17 @@
+a byte leaves the loop and comes back to its state    12 patterns,   53 cells; unit C against main: median -18.6 %; more than 5 % dearer   8, 5 % cheaper   37; a wrong guess or more in addition   8, fewer   4
+    76 dfa (?m)^(\w+):\s*(.*)$ E 60>58 w-0.0 L 45>45 w+0.0 M 294>223 w-0.8 PF 50>50 w+0.0 PM 170>133 w-0.4 T 32334>27372 w+12.4
+    77 vm (?m)^(\w+):\s*(.*)$ E 66>63 w+0.0 L 47>46 w+0.0 M 416>322 w-2.0 PF 52>51 w+0.0 PM 269>218 w-1.0 T 44317>36740 w-81.9
+    98 dfa ^(?:\w+\b\W*)+$ E 17>11 w+0.0 M 441>328 w-2.4 PF 16>11 w+0.0 PM 335>249 w-1.0
+    144 dfa ^[^,]*$ E 32>28 w+0.2 L 146>87 w+0.3 M 112>90 w+0.4 PF 122>64 w-0.5 PM 118>66 w+0.2
+    145 dfa ^[^,]*$\n E 33>27 w+0.1 L 101>88 w+0.3 M 108>146 w+1.5 PF 108>83 w-0.1
+    146 dfa ^\s*$\n E 39>38 w+0.2 L 121>155 w+2.4 M 136>272 w+4.8 PF 26>19 w-0.1
+    150 dfa ^[^x]*(?:$x)? M 124>84 w+0.4 PM 112>64 w-0.0
+    185 dfa (?s)^x(?:(.))*$ E 21>15 w+0.0 M 104>72 w-0.1 PF 21>15 w+0.0 PM 79>59 w-0.0
+    944 dfa ^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$ E 56>51 w-0.1 L 358>379 w-0.3 M 547>549 w-1.6 PF 25>24 w+0.0
+    948 vm (?s)^x(?:(.))*$ E 22>12 w+0.0 M 133>91 w-0.3 PF 22>12 w+0.0 PM 113>75 w-0.2
+    2014 vm ^(\s+)*$ E 55>45 w+0.2 L 128>150 w+2.2 M 289>393 w+4.4 PF 38>27 w-0.1 PM 193>162 w+0.1
+    7258 dfa (*UCP)^\s+$ E 42>39 w-0.1 L 125>167 w+2.4 M 199>262 w+3.9 PF 28>23 w-0.1 PM 104>74 w+0.0
+loop, then five ways on or more                       29 patterns,  153 cells; unit C against main: median -7.3 %; more than 5 % dearer  46, 5 % cheaper   84; a wrong guess or more in addition  35, fewer  21
+loop, then one way on                                119 patterns,  541 cells; unit C against main: median -25.4 %; more than 5 % dearer   2, 5 % cheaper  502; a wrong guess or more in addition   8, fewer  59
+loop, then two to four ways on                        38 patterns,  170 cells; unit C against main: median -22.5 %; more than 5 % dearer   2, 5 % cheaper  156; a wrong guess or more in addition   2, fewer  28
+no such state                                        540 patterns, 1858 cells; unit C against main: median -25.1 %; more than 5 % dearer  76, 5 % cheaper 1505; a wrong guess or more in addition  16, fewer  81
