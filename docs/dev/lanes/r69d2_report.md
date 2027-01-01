@@ -41,7 +41,7 @@ None: no pattern's answer was computed or questioned here (compile-only listings
 
 ## Validation
 Mac, at the commit: `make -s test-plan-lint` 2 passed 0 failed; `make -s test-spec-history` 187 + 11 passed, 0 failed (after
-re-wording one "tuning.md §2.67" cite, a section that does not exist at main, to "the section R-69 adds");
+re-wording one cite of tuning.md by the number R-69's section will take, a section that does not exist at main, to "the section R-69 adds");
 `make -s test-doc-lint` 20 passed 0 failed (summary drift on docs/summary/testing.md <- full_suite_ledger.md: not this lane's).
 No tests/codegen script run (K287). The Mac suite lock was free ("released" last line) and not taken: only gcc-16 -S compiles.
 

@@ -54,4 +54,4 @@ Editing here: read NOTES.md first (standing rules, the full index lines, history
 - `landctx_design.md` — R-55 landmark context on PRE presence entries: the kit design (rev 3.1, r254 text fixes applied).
 - `look_locate_arch.md` — architecture note (ACCEPTED rev 3): [LOOK-LOCATE] searching a lookbehind span by its rarest byte, and the [UTF8-RATE] table.
 - `look_locate.md` — its design (PROPOSED rev 5, after reviews r275, r277, r278 and r280): units RM, KEEP, PAIR, SPAN, TABLE; the note's twelve items.
-- `walk_bound.md` — R-69: R-67's gcc one loop mended (the stop-path bound kept), the bit test's threshold by a frozen two-draw rule, clang object check, S6075 (PROPOSED rev 1).
+- `walk_bound.md` — R-69: R-67's gcc one loop mended (the stop-path bound kept at every site), no bit test, one frozen draw, `kit_compiler_block`, clang object check, S6075; §12 the build plan (RULED rev 3, the last).
