@@ -4,7 +4,7 @@
 
 **The arms.** Zt, Zu: main (786e8782c, abi 124). Zb, Zc: unit C without the two rows (97c4f6dde). Zm, Zn: the final text, where a row moves the pattern; elsewhere unit C's numbers stand for it. In the output "with the mend" is the final text, and it is the one the verdict is about.
 
-**The patterns.** Job 115's, with their numbers and so their texts, and behind them this lane's shapes, in kinds of their own: `new: newline, no way on`, `.. one way on`, `.. two ways on or more`, `.. the newline behind`, `.. others`, `new: lists of words`. Patterns that the newline row leaves alone are among them on purpose: their cells say what the row does not do.
+**The patterns.** Job 115's, with their numbers and so their texts, and behind them this lane's shapes, in kinds of their own: `new: newline, no way on`, `.. one way on`, `.. two ways on or more`, `.. the newline behind`, `.. others`, `new: lists of words`, and `new: in the corpus since 115` (the walkers among this lane's tests). The 703 are read from `pop115.json`. Patterns that the newline row leaves alone are among them on purpose: their cells say what the row does not do.
 
 **Seen before this was written.** Jobs 112, 114's queue line and 115; this lane's three rounds of the newline (`nl1.txt`, `nl2.txt`, `nl3.txt`: one core, by hand, this lane's shapes and five moved patterns). So the kinds `new: newline` are a repetition at all offsets and not a fresh test of the limit. Not seen: any cycle of the kind `new: lists of words`, and of the final text on the rest of the population.
 

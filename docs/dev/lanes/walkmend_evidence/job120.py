@@ -1,7 +1,8 @@
 """walkmend, job 120: the placed timing (../placed_evidence/placed.py) of main, unit C and the final text, with this lane's shapes beside 112's population.
    job120.py build MAIN UNITC FINAL OUT      OUT/src by ../freshtext_evidence/fresh.py (its texts, 32,768 a cell), then OUT/prog by placed.py; OUT fresh; 8 cores
    job120.py verdict OUT/prog [CELLS.tsv]    MEND_RULE.md's reading      job120.py selftest OUT/prog SCRATCH      made-up cycles through the same reader; SCRATCH fresh
-Arms: Zt Zu main, Zb Zc unit C without the two rows, Zm Zn the final text where a row moves it. The new shapes come behind the others, so every pattern of 112 keeps its number, and so its texts."""
+pop115.json: number, kind, flags and pattern of job 115's 703, so that each keeps its number, and so its texts, whatever the corpus gained since.
+Arms: Zt Zu main, Zb Zc unit C without the two rows, Zm Zn the final text where a row moves it. The new shapes come behind."""
 import sys, os, re, json, random, subprocess, importlib.util
 sys.dont_write_bytecode = True; os.environ['FRESH_N'] = '32768'
 H = os.path.dirname(os.path.abspath(__file__)); L = H + '/..'; W8 = 'error|warning|fatal|panic|timeout|refused|denied|failed'
@@ -17,8 +18,11 @@ def shapes():
 def build(a, b, c, O):
     os.makedirs(O); sys.path[:0] = [L + '/freshtext_evidence']; import fresh; K = fresh.K; old = K.population
     def population():
-        P = old()
-        for kind, p in shapes(): P.setdefault(('', p.encode()), (kind, '-'))
+        A = old(); at = {n: (kind, (f, p.encode('latin-1'))) for n, kind, f, p in json.load(open(H + '/pop115.json'))}; P = {}
+        for n in range(max(at) + 1): kind, k = at.get(n, ('', ('', b'no walker %d' % n))); P[k] = (kind, A.pop(k)[1] if k in A else None)     # a number of 115 that had no walker stays one without
+        assert list(P).index(at[max(at)][1]) == max(at)
+        for kind, p in shapes(): P.setdefault(('', p.encode()), (kind, A.pop(('', p.encode()), (0, b'-' if '&' in p else None))[1]))
+        for k, (_, j) in A.items(): P.setdefault(k, ('new: in the corpus since 115', j))
         return P
     K.population = population; r = fresh.build(a, b, c, O + '/src'); return r or subprocess.run([sys.executable, '-I', L + '/placed_evidence/placed.py', 'build', O + '/src', O + '/prog']).returncode
 # the owner's accepted losses (../walkmend_rulings.md R-0): printed by themselves, in no class and in no count

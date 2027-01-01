@@ -7,7 +7,7 @@ Charter: `walkmend_rulings.md` (R-0, the owner's "agree and I accept losses 3&4"
 - Both mends are built, as one row each of the writer's tables (`src/gen/state_code.c`). No answer differs from main or from libpcre2.
 - **Lists of words** jump by a table of label addresses. All ten lists of the population have it; the two line filters that the trial also took (`..&~.*healthcheck.*`, `..&~.*(?:retry|timeout).*`) do not.
 - **The newline** that comes back to its state stays in the loop, up to the last byte but one. The share the trial guessed (0.05 to 0.07) decides nothing; what decides is how often the newline comes back before the walk goes on to another state.
-- Of the 703 timed patterns 15 move: the ten lists with `(?m)` and `(?i)` beside them, and `(?s)^x(?:(.))*$`, `^(\s+)*$`, `^[^,]*$` with their like.
+- Of the 703 timed patterns 18 move: twelve lists of words and six with a newline. All are of the intended shapes.
 - A table of addresses cannot be copied by gcc, so the part layout's row P2 (`not-copyable`), which unit C had removed, is back, for lists of words alone.
 - The timing job 120 is queued and not read.
 
@@ -36,7 +36,52 @@ Every artifact is one text for every compiler; no compiler is in a decision. The
 
 ## What moved
 
-@MOVED@
+Counted over every pattern of the corpora, main's walkers, the population of 115 and the group step's variants (`movers*.txt`), unit C against the final text and against each row alone. 18,827 patterns before my tests came in, 15,765 accepted:
+
+| options | moved | words | newline |
+|---|---|---|---|
+| default | 53 | 17 | 36 |
+| `--engine=dfa` | 55 | 17 | 38 |
+| `--tune=-2` | 53 | 17 | 36 |
+
+With this lane's own test patterns in, the committed files count 87 at default (29 and 58). None of the movers changes its engine or a stamp beside the part layout's, is refused by one text alone, or is moved by both rows; every moved artifact compiles at -O1 and -O2 with `-Wall -Wextra -Werror`.
+
+**The 703, all 18** (object bytes, main / unit C / final):
+
+| pattern | object |
+|---|---|
+| `^.*(?:8 words)` | 10,080 / 8,024 / 9,976 |
+| `^.*(?:20)` | 18,928 / 14,712 / 18,728 |
+| `^.*(?:72)` | 61,888 / 58,096 / 61,872 |
+| `\G.*?(?:8)` | 10,760 / 7,312 / 9,696 |
+| `\G.*?(?:20)` | 20,080 / 13,000 / 18,296 |
+| `\G.*?(?:72)` | 59,048 / 51,344 / 60,432 |
+| `^[a-z]*(?:8)$` | 10,120 / 7,920 / 10,048 |
+| `^[a-z]*(?:20)$` | 19,104 / 15,424 / 18,936 |
+| `^[a-z]*(?:72)$` | 62,104 / 65,320 / 64,632 |
+| `^.*(?:20)` with `-i` | 18,928 / 14,856 / 18,728 |
+| `(?m)^.*(?:8)` | 11,122 / 8,330 / 10,906 |
+| `(?i)^.*(?:8)` | 10,088 / 8,048 / 9,984 |
+| `^[^,]*$` | 3,968 / 3,888 / 3,968 |
+| `^[^,]*$\n` | 2,722 / 2,402 / 2,402 |
+| `^\s*$\n` | 2,720 / 2,400 / 2,688 |
+| `^(\s+)*$` | 9,761 / 9,481 / 9,825 |
+| `(?s)^x(?:(.))*$` | 5,618 / 3,966 / 4,972 |
+| the same with `--engine=dfa` | 3,274 / 2,642 / 2,722 |
+
+All 703 together: 6,010,228 / 3,597,170 / 3,638,816 bytes.
+
+**The part layout.** A part with a table of addresses takes row P2, `not-copyable`; 42 patterns of the evaluator's population do. That is main's row, text and stamp, restored with its spec, listing, fixtures and planted bugs; unit C had deleted it since nothing wrote a table.
+
+**Range and gcc time** (`limits.txt` against main, `limits_unitc.txt` against unit C; gcc -O2, at the largest count both take):
+
+| family | main | unit C | final | at unit C's count: gcc, object | at main's count: gcc, object |
+|---|---|---|---|---|---|
+| `^.*(?:N words)` | 464 | 153 | 678 | 9.0 s, 178 kB to 0.8 s, 174 kB | 6.6 s, 482 kB (main) to 6.3 s, 480 kB |
+| `\G.*?(?:N words)` | 522 | 172 | 774 | 5.3 s, 193 kB to 0.8 s, 188 kB | 7.2 s, 527 kB to 6.5 s, 532 kB |
+| `^[a-z]*(?:N words)$` | 414 | 157 | 672 | 5.3 s, 190 kB to 0.8 s, 177 kB | 6.0 s, 434 kB to 5.3 s, 427 kB |
+
+No other family's limit moves against unit C alone.
 
 ## The newline share
 
@@ -71,7 +116,26 @@ losscause's own trial edit had made the last one 15 to 45 % dearer; this text do
 
 ## Checks and planted bugs
 
-@CHECKS@
+**Answers** (`answers.py`, main against the final text, and the final text with its loops taken out; AddressSanitizer; every start from 0 to three past the end; texts of every length 0 to 40 and long ones, ending in none, one and two newlines; libpcre2 asked): 716 artifacts, 37.0 million calls on short texts and 2.8 on long ones, at default and at `--tune=-2` each, with `--engine=dfa` forms of every shape in the default run. No difference from main and none from libpcre2. walkerc's own 725 artifacts (`arms.txt`), 18 million calls: none. Neither engine has a partial entry or a caller's end below the text's end. The group step does walk a range that ends early; `rangeback` in `state_code_check.c` is that machine, by hand, with text behind the range.
+
+**Tests.** `tests/core/state_code_check.py` states the form of 18 patterns (how many steps by a table, by a switch, whether a loop holds the newline), among them both filters and the two sides of the newline's limit. `walker_ends.rxt` gains lists and newline shapes with libpcre2's answers; `tests/mixed` three rows; the part layout's fixtures six lists.
+
+**Planted bugs**, each detected on this box at the suite named, the site's mark printed:
+
+| row | plant | seen by |
+|---|---|---|
+| S6128 | the table's cells one class off | harness (132 wrong answers) |
+| S6129 | the newline's loop takes the last byte | harness (32) |
+| S6130 | the loop on a way that writes a group | assertions (5) |
+| S6131 | every walk is a list of words | core |
+| S6132 | the newline's loop at any weight | core |
+| S6133 | the part layout is not told of the table | partlayout |
+| S6134 | the group step's registers not set beside a table | core |
+| S6135 | a list judged without byte rates | core |
+
+S1112 and S1125, main's rows for P2, are detected too. S6109 and eight older rows had to be aimed again at moved text.
+
+**Suites on this box:** @SUITES@
 
 ## The timing job
 

@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# walkmend-placed-gcc: TIMING of main, unit C without the two rows, and the final text, each arm three times at each of the offsets 0 16 32 48 (docs/dev/lanes/walkmend_evidence/MEND_RULE.md; gcc).
+# The programs are built already (job120.py build). Before it times, the job asks nm again that every arm takes every offset equally often, and waits 20 s. One core, twelve placements.
+# The verdict is read after: python3 docs/dev/lanes/walkmend_evidence/job120.py verdict $O CELLS.tsv
+# boxqueue runs a COPY of this file, so every path is a literal.
+set -u
+T=/home/pcrec/projects/pcrec/worktrees/walkmend
+E=$T/docs/dev/lanes/walkmend_evidence
+P=$T/docs/dev/lanes/placed_evidence
+F=$T/docs/dev/lanes/freshtext_evidence
+O=/var/tmp/pcrec-pcrec/scratch/walkmend/job120b/prog
+CORE=6
+checks() {
+    sha256sum --quiet -c - <<S || { echo "a frozen file has changed" >&2; return 1; }
+dbbeb1e0b3b7087011a46d8d37ae3bcec3c82e264c45b7ccecefdd0c0d09d23f  $E/MEND_RULE.md
+d52d8dd14f96793dc44db75f9bea1a9d3487ce2925bdfe95d59ea9ea326ea5eb  $E/job120.py
+baf1b9e7a7e0ac954e630bb53c4cac38d51ababf8edd3da1617d8001022a4191  $P/PLACED_RULE.md
+e9bf2d7051712bcf3f43a91cdf10b19c926c81eeb83333df5ecbc2801768faa4  $P/placed.py
+30484219212574d20780131e1debd7b375cd98849db1aa6f3848cc5158f2ed49  $P/ana.py
+89681b617ff46f14cc1b90588e883e81e611a22df502306323497e4f34a7ae49  $F/FRESH_RULE.md
+3f6eaf4f7ba5b2542aa42893922dd9e158fed66cf284bb8a978e0d8c9e1d6f45  $F/fresh.py
+1adc549200dd916479d40bdbfd2633d4e043fd299cde0bca4a7909eb39e42dc8  $F/ana.py
+1ced42f1197ab7f576fdc86b42aed0437cfee5cc400c945d7cfe4a5e3a5da947  $O/pop.json
+32511e7f45316514bf7edc931b2d7fc66195a9a3997e37b6dd42e20dbae06640  $O/offsets.tsv
+S
+    ! ls "$O"/raw.*.tsv >/dev/null 2>&1 || { echo "$O holds a result already" >&2; return 1; }
+}
+case "${1:-}" in
+    --dry-run)
+        checks || exit 1
+        echo "would time the programs of $O: python3 -I $P/placed.py time $O $CORE (12 placements, core $CORE)"
+        echo "boxqueue: cap 4200"; echo "boxqueue: patience none"; echo "boxqueue: est 1850"; echo "boxqueue: idle-ok"
+        echo 'boxqueue: expect placements=12 lines=^placement [0-9]+ load'
+        exit 0 ;;
+    --ready)
+        [ "$(date +%s)" -ge "$(date -d '2027-01-02T01:05' +%s)" ] || { echo "not before 2027-01-02T01:05"; exit 75; }
+        t=$(date +%H%M); t=$((10#$t)); [ $t -lt 1845 ] && [ $t -ge 105 ] || { echo "the owner's evening: not between 18:45 and 01:05"; exit 75; }
+        l=$(cut -d. -f1 /proc/loadavg); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
+        "$T/scripts/loadshame" --present >/dev/null 2>&1 || { echo "box not quiet (loadshame --present names a loader)"; exit 75; }
+        exit 0 ;;
+esac
+checks || exit 1
+python3 -I "$P/placed.py" list "$O" || { echo "FAIL: the programs are not placed evenly; nothing timed"; exit 1; }
+checks || exit 1
+sleep 20
+exec env FRESH_N=32768 python3 -I "$P/placed.py" time "$O" "$CORE"

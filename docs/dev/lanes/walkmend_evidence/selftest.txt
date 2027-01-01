@@ -1,0 +1,7 @@
+arm-cells 13136 of 13136, without twelve placements: 0; arms not at every offset equally often: 0 []
+PLANT only accepted cells lose: UNIT C STANDS, classes lost [], cells dearer than main 0, than unit C 0
+arm-cells 13136 of 13136, without twelve placements: 0; arms not at every offset equally often: 0 []
+PLANT the final text loses on one new kind: UNIT C STANDS, classes lost ['new: newline, no way on'], cells dearer than main 100, than unit C 100
+arm-cells 13136 of 13136, without twelve placements: 0; arms not at every offset equally often: 0 []
+PLANT nothing loses: UNIT C STANDS, classes lost [], cells dearer than main 0, than unit C 0
+selftest holds

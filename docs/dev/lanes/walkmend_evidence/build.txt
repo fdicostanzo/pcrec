@@ -1,0 +1,26 @@
+patterns 804, bad 0; cells 3076; calls an arm compared with main again 192952864, matches 63255896
+patterns with the walker 804, bad 0; moved by the mend 88; calls an arm compared with main 287059721, matches 42917735
+cells by kind {'M': 586, 'L': 470, 'E': 749, 'PM': 379, 'PF': 760, 'T': 122, 'W': 10}
+of these with fewer than 32768 different texts {'E': 699, 'PM': 283, 'M': 112, 'L': 72, 'PF': 26} fewer than 1,024 different walks {'PM': 289, 'PF': 602, 'E': 563, 'M': 229, 'L': 130}
+cells with fewer texts, for the cost of a call: []
+LISTING: patterns 804, programs 9648, arms of a pattern 3392, placed functions 8110
+  Zt: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 804
+  Zu: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 804
+  Zb: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 804
+  Zc: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 804
+  Zm: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 88
+  Zn: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 88
+  EVEN: 0 arms of a pattern are not at 0, 16, 32, 48 equally often
+alignments gcc wrote inside placed functions; to 64: the code from there on keeps its place whatever the padding; to 32: it has two places
+  dfa Zt: 538 patterns; to 64:  54; to 32 but not 64:  98; none: 386; with a runnable function in .text.unlikely:   4
+  dfa Zu: 538 patterns; to 64:  54; to 32 but not 64:  98; none: 386; with a runnable function in .text.unlikely:   4
+  dfa Zb: 538 patterns; to 64:   0; to 32 but not 64: 148; none: 390; with a runnable function in .text.unlikely:  13
+  dfa Zc: 538 patterns; to 64:   0; to 32 but not 64: 148; none: 390; with a runnable function in .text.unlikely:  13
+  dfa Zm:  80 patterns; to 64:   2; to 32 but not 64:   1; none:  77; with a runnable function in .text.unlikely:   1
+  dfa Zn:  80 patterns; to 64:   2; to 32 but not 64:   1; none:  77; with a runnable function in .text.unlikely:   1
+  vm  Zt: 266 patterns; to 64: 136; to 32 but not 64:  23; none: 107; with a runnable function in .text.unlikely: 125
+  vm  Zu: 266 patterns; to 64: 136; to 32 but not 64:  23; none: 107; with a runnable function in .text.unlikely: 125
+  vm  Zb: 266 patterns; to 64: 130; to 32 but not 64:  24; none: 112; with a runnable function in .text.unlikely: 124
+  vm  Zc: 266 patterns; to 64: 130; to 32 but not 64:  24; none: 112; with a runnable function in .text.unlikely: 124
+  vm  Zm:   8 patterns; to 64:   7; to 32 but not 64:   0; none:   1; with a runnable function in .text.unlikely:   6
+  vm  Zn:   8 patterns; to 64:   7; to 32 but not 64:   0; none:   1; with a runnable function in .text.unlikely:   6

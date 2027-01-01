@@ -1,0 +1,24 @@
+^(?:\d*[a-z]){%d}                largest count today   2659, new   2659 ( +0.0 %); at 2659: today  511488 B C, object  140276, gcc 14.428 s | new  511488 B C, object  140276, gcc 14.265 s
+^(?:[^,;\n]*[,;]){%d}            largest count today   3097, new   3097 ( +0.0 %); at 3097: today  512451 B C, object  138624, gcc 20.363 s | new  512451 B C, object  138624, gcc 20.213 s
+^(?:[^,\n]*,){%d}                largest count today   2764, new   2764 ( +0.0 %); at 2764: today  512350 B C, object  154332, gcc 15.679 s | new  512350 B C, object  154332, gcc 15.148 s
+(?m)^(?:[^,\n]*,){%d}\Z          largest count today   2760, new   2760 ( +0.0 %); at 2760: today  513271 B C, object  160588, gcc 18.090 s | new  513271 B C, object  160588, gcc 18.182 s
+^(?:[aeiou]*[xyz5]){%d}          largest count today   2930, new   2930 ( +0.0 %); at 2930: today  513323 B C, object  152066, gcc 16.871 s | new  513323 B C, object  152066, gcc 16.805 s
+^(?:a*[bcx]){%d}\b               largest count today   3096, new   3096 ( +0.0 %); at 3096: today  513284 B C, object  145005, gcc 17.591 s | new  513284 B C, object  145005, gcc 17.896 s
+^(?:[a-f]+\d){%d}$               largest count today   1625, new   1625 ( +0.0 %); at 1625: today  511471 B C, object  140213, gcc 24.392 s | new  511471 B C, object  140213, gcc 27.612 s
+^(?:[a-f]\d?){%d}$               largest count today   1761, new   1761 ( +0.0 %); at 1761: today  512418 B C, object  119213, gcc 5.191 s | new  512418 B C, object  119213, gcc 5.433 s
+^(?:\w+ ){%d}\w+$                largest count today   1824, new   1824 ( +0.0 %); at 1824: today  512234 B C, object  133788, gcc 35.632 s | new  512234 B C, object  133788, gcc 28.021 s
+^(?:[^,]*,){%d}$                 largest count today   4291, new   4291 ( +0.0 %); at 4291: today  511520 B C, object  122403, gcc 31.251 s | new  511520 B C, object  122403, gcc 30.501 s
+^(?:[a-f]\d){%d}$                largest count today   2071, new   2071 ( +0.0 %); at 2071: today  511451 B C, object  146244, gcc 2.526 s | new  511451 B C, object  146244, gcc 2.605 s
+\G(?:[a-f]\d){%d}                largest count today   2072, new   2072 ( +0.0 %); at 2072: today  511463 B C, object  166116, gcc 6.042 s | new  511463 B C, object  166116, gcc 5.955 s
+(?m)^(?:[a-f]\d){%d}$            largest count today   2070, new   2070 ( +0.0 %); at 2070: today  511529 B C, object  150650, gcc 6.572 s | new  511529 B C, object  150650, gcc 6.482 s
+^\w{1,%d}$                       largest count today   2358, new   2358 ( +0.0 %); at 2358: today  512457 B C, object  155325, gcc 4.263 s | new  512457 B C, object  155325, gcc 3.949 s
+^(?:(?:a|b)c?){1,%d}             largest count today   1590, new   1590 ( +0.0 %); at 1590: today  512219 B C, object  129415, gcc 5.469 s | new  512219 B C, object  129415, gcc 5.560 s
+^[ab]*a[ab]{%d}$                 largest count today     10, new     10 ( +0.0 %); at 10: today  449012 B C, object  135913, gcc 26.881 s | new  449012 B C, object  135913, gcc 24.642 s
+\G(?:\w+[,;])?(?:[a-f]\d)?{%d}   largest count today      0, new      0 ( +0.0 %)
+^.*(?:N words)                   largest count today    153, new    678 (+343.1 %); at 153: today  511985 B C, object  178400, gcc 8.954 s | new  253714 B C, object  173512, gcc 0.802 s
+\G.*?(?:N words)                 largest count today    172, new    774 (+350.0 %); at 172: today  514219 B C, object  193128, gcc 5.271 s | new  254799 B C, object  187784, gcc 0.812 s
+^[a-z]*(?:N words)$              largest count today    157, new    672 (+328.0 %); at 157: today  512106 B C, object  189718, gcc 5.252 s | new  259610 B C, object  176504, gcc 0.847 s
+^(?:N words)$                    largest count today   2207, new   2207 ( +0.0 %); at 2207: today  533266 B C, object  137192, gcc 4.643 s | new  533266 B C, object  137192, gcc 4.463 s
+^ N different sets               largest count today    979, new    979 ( +0.0 %); at 979: today 1022187 B C, object  301768, gcc 0.409 s | new 1022187 B C, object  301768, gcc 0.422 s
+^ N different loops              largest count today   1503, new   1503 ( +0.0 %); at 1503: today  848769 B C, object  185580, gcc 7.708 s | new  848769 B C, object  185580, gcc 7.275 s
+^ N times \p{L} (utf8, ucp)      largest count today     10, new     10 ( +0.0 %); at 10: today  678811 B C, object  215183, gcc 7.868 s | new  678811 B C, object  215183, gcc 8.042 s

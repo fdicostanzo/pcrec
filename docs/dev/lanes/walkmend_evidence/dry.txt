@@ -1,0 +1,1 @@
+a whole run: about 1846 s (one placement with all rounds, 154 s, box shared, load 5 to 7; no cycle printed)
