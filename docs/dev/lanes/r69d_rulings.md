@@ -97,3 +97,16 @@ R-12 (main, 2027-01-01, on r69zero's proposed rule differences; ruled before any
 - R4 YES: mark 2 is dropped as a mark but still PRINTED. If the class is level, the landing says "no gain on find-first sites" in plain words.
 - R5 YES.
 - Item 3 is noted: 111's short cycles decide nothing.
+
+R-13 (main, 2027-01-01): the draw is at lane/memfn-r69zero a922020ec (fresh69z.tsv: 133 rows, sha cff0430e..., CHECKZ PASS). It also holds the two spec-history fixes from 404c09230. The lane may push again.
+Counts:
+- c1 to c4 30 each, one/test 15/15 in each; five 10; table 3;
+- args 67/66; rare 47, mid 49, common 37; bits 24.
+PIECES PROOF: "R69Z PIECES MOVE K=16384 (8192 is not within 5 % either: the rise may not have stopped; a finding to main)". Misses a call at 4096 / 8192 / 16384: z0090 O 3.57 / 6.63 / 7.00; z0031 O 0.48 / 0.89 / 0.97; the N arms alike. So 4,096 pieces are half learnt.
+RULED:
+- K is NOT frozen until the rise has stopped. Extend texts69z.py past 16,384 (its assertion refuses 32,768 today: not enough text), using more of the same public texts, with no repeat.
+- K is the smallest value within 5 % of 2K, tested at 32,768 and 65,536.
+- In the proof, a row under 0.01 misses a call (z0000) passes by that floor, not by a ratio.
+- Keep the file under the 1 MB L2 cache if K allows; if not, say so in the rule (it is the same for all arms).
+- Send main the one command again; main runs it.
+DISCLOSURE (main): the driver's line also printed cycles, and main saw them for two rows at 16,384. The marks were ruled before that and none changes; the figures are in no file of the lane's. The proof must DROP the cycle fields.
