@@ -1,0 +1,13 @@
+z0031	O K 4096 misses a call 0.4795, at 16384 0.9652, ratio 0.497
+z0000	N K 4096 misses a call 0.0001, at 16384 0.0001, ratio 1.091
+z0090	O K 4096 misses a call 3.5717, at 16384 7.0032, ratio 0.510
+z0000	O K 4096 misses a call 0.0001, at 16384 0.0001, ratio 0.857
+z0090	N K 4096 misses a call 3.4740, at 16384 7.0618, ratio 0.492
+z0031	N K 4096 misses a call 0.7648, at 16384 1.2133, ratio 0.630
+z0031	O K 8192 misses a call 0.8944, at 16384 0.9652, ratio 0.927
+z0000	N K 8192 misses a call 0.0002, at 16384 0.0001, ratio 2.091
+z0090	O K 8192 misses a call 6.6315, at 16384 7.0032, ratio 0.947
+z0000	O K 8192 misses a call 0.0000, at 16384 0.0001, ratio 0.286
+z0090	N K 8192 misses a call 6.6179, at 16384 7.0618, ratio 0.937
+z0031	N K 8192 misses a call 1.1117, at 16384 1.2133, ratio 0.916
+R69Z PIECES MOVE K=16384 (8192 is not within 5 % either: the rise may not have stopped; a finding to main)
