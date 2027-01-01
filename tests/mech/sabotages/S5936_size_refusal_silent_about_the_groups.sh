@@ -5,7 +5,7 @@ SAB_FILE="src/core/compile.c"
 SAB_SUITES="core"
 SAB_DESC=$'an artifact over a size limit by its groups\' walk is not told --no-captures'
 SAB_DOC_FIGURE="docs/dev/lanes/tagt2fix_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S5936"
-SAB_REACH=$'"$PCREC" --engine=dfa --features all -p rx -o - --pattern $\'^(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)$\' 2>&1 | grep -E \'bytes of emitted code\' >/dev/null && echo REACH-FINISH-C'
+SAB_REACH=$'"$PCREC" --engine=dfa --features all -p rx -o - --pattern $\'^(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)\\\\W(.+)$\' 2>&1 | grep -E \'bytes of emitted code\' >/dev/null && echo REACH-FINISH-C'
 SAB_REACH_EXPECT="REACH-FINISH-C"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

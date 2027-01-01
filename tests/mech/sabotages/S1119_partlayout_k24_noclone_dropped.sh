@@ -21,7 +21,7 @@ SAB_DOC_FIGURE="MEASURED by lane e1fix 2026-10-18 (one mech row, solo, Linux dev
 SAB_EXPECT=UNDETECTED
 SAB_EXPECT_REASON='the evaluator'"'"'s clone count reads 0 with or without K24'"'"'s noclone: gcc 15.2 -O2 clones no part of the witness set (shared parts are noipa; P2 bodies are not cloned), measured by hand by lane e1fix'
 SAB_COUNT=1
-SAB_REACH='"$PCREC" -p rx --part-layout=prefilter:inline -o "$REACH_TMP/x.c" --pattern "^(a)b" && grep -h -A1 "^#if __has_attribute(noclone)" "$REACH_TMP/x.c" && grep -h "RX_PART_LAYOUT" "$REACH_TMP/x.c"'
+SAB_REACH='"$PCREC" -p rx --part-layout=prefilter:inline -o "$REACH_TMP/x.c" --pattern "(a|ab)(c|bcd)(d*)" && grep -h -A1 "^#if __has_attribute(noclone)" "$REACH_TMP/x.c" && grep -h "RX_PART_LAYOUT" "$REACH_TMP/x.c"'
 SAB_REACH_EXPECT='__attribute__((noclone))
 #define RX_PART_LAYOUT "prefilter=inline/held"'
 SAB_BEFORE='    [PCREC_ATTR_NOCLONE] = { "noclone", ATTR_GUARDED(noclone, ""),'

@@ -195,7 +195,9 @@ def check_file(binpath, workdir, path):
         else:
             continue
         got = oracle_run(binpath, workdir, pattern, subj, sp)
-        if got == want:
+        # A start beyond the end: libpcre2 refuses the call (PCRE2_ERROR_BADOFFSET), and no
+        # match is pcrec's own contract (match_api.md 3.1); only that answer is taken.
+        if got == want or (want is None and got == "ORACLE:inconclusive -33"):
             npass += 1
         else:
             nfail += 1
