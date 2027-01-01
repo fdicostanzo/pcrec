@@ -60,7 +60,7 @@ Which patterns reach each form of the text, and the widest (`reach.py`, `reach.t
 | | line of steps | 4 | 4 steps, `(?s)^.{4}` |
 
 ## Movers and answers
-Base as in walkerc's report (b7e963b89 with K290's first form). New: this branch at 95bde9f33; what came later moves only a comment under `-fcomments`, the axes listing, tests and documents.
+Base as in walkerc's report (b7e963b89 with K290's first form). New: this branch at 95bde9f33; what came later in `src/` moves only an emitted comment and the axes listing.
 
 | run | result |
 |---|---|
@@ -73,7 +73,21 @@ Base as in walkerc's report (b7e963b89 with K290's first form). New: this branch
 Population per kind: `kinds.txt` (tests/mixed 20 walkers; `&` and `&~` 48; `\b` 10; utf8 10; `(*UCP)` 8; groups 30; lists 10; corpus 489 timed).
 
 ## Checks and planted bugs
-VALIDATION_ROWS
+**Sections on this tree:** strict, codegen, core, partlayout, assertions, anchored-match, registry, spec, spec-history, doc-lint, plan-lint, claudemd-size, definitions: green. startset: one red, the mover manifest `manifest_s2_vm_forced.tsv`, which names lines of walker_ends.rxt (a pin of the landing).
+walker_ends.rxt: 3,584 cases at default, `--tune=-2`, `--engine=dfa`. `run_axes.sh` on that file alone: 3,262 of 3,262 agree on both engines; it exits red on its floors, which are for the whole corpus.
+
+| row | detected by |
+|---|---|
+| S6106 newline's atom / S6107 matcher's compare / S6108 start's dropping | 1 case / 3 cases (`--tune=-2`) / 2 core checks |
+| S6109 the few bytes that stay have no way | 25 cases |
+| S6097, S6098, S6103, S6104, S6105 (changed here) | 26, 6, 32, 14, 50 cases |
+| S6101, S6102, S1118, S5936 | 5, 2 core; 5 partlayout; 1 core |
+| S1119 | undetected, as it declares |
+| S490 | **not measured:** its section is red on the clean tree by the manifest above |
+
+- *Reach of all 2,752 rows:* four probes looked for the walker's old tables and found nothing: S1118, S1119, S490, S5936. Unit C's own debt, found by this run, mended here. The other rows reach.
+- *The assertions section was red* since the rows for starts beyond the end came in (walkerc, a84e29c16; more in part 1): its oracle took libpcre2's refusal of such a call as a disagreement. `verify_pcre2.py` now takes that one answer where the file says no match.
+- That no way holds a byte of a class that stays is asked by the hand machine `fewshared` only. A walker's record never needs it, and its plant would not compile, so it has no row.
 
 ## For the landing
 - **The owner's answer on F1 (b)** comes before the landing: cycles from the night, the range (1,080 to 361; 1,372 to 433; 774 to 331) and gcc's time (at 160 words 0.9 to 7.2 s). D255 does not cover it.
@@ -81,6 +95,7 @@ VALIDATION_ROWS
 - F3: drop the `CAND_ONE_FROM` range_guard, write the comment "callers' tests are relied on", add the `_match` case from SIZE_MAX - k.
 - The pins walkerc's report lists still move, and two more blocks of tests/assertions/walker_ends.rxt are pcre2-only (lookaround section 1).
 - F10: `make cloud-reweight KIND=mech` and `KIND=axes`; the rows are now S6090 to S6109.
+- `tests/startset/` manifests (walker_ends.rxt's lines); then S490 can be measured.
 - F21: one line in the bench's inbox (main writes it).
 
 ## STATE AT HANDOFF
