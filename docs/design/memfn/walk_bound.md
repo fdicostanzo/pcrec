@@ -438,15 +438,20 @@ a (B) re-pin" and its Q5 have no subject.
      * equal instructions a byte, gcc 15.2's layout of that form took 0.15 to
      * 1.84 more wrong branch guesses a stop on Zen 4 (lane r69why,
      * docs/dev/lanes/r69why_evidence/cause.md, "The cause, as checked"), up
-     * to 1.27 times today's cycles on natural text (R-67's night,
-     * docs/dev/lanes/r67time_result/cells.tsv); this form has today's (R-69's
-     * timing, docs/dev/lanes/r69time_result/README.md). BEFORE ANY CHANGE TO
+     * to 1.27 times today's cycles on the 13 cells at one and two compares
+     * (R-67's night: the same cause.md, its RESULTS table's night column);
+     * this form has today's (R-69's timing,
+     * docs/dev/lanes/r69time_result/README.md). BEFORE ANY CHANGE TO
      * ITS LOOPS, THEIR BOUNDS, THE HINT, THE #if OR THE MACRO, A NEW TIMING IS
      * OWED (R-69's rule, on the box it was taken on). THE LIMIT of the checks
      * that hold it (tests/memfn/wrap_shape_check.py's walk-loop form and its
      * planted row S6075): they read OUR TEXT, not what a later compiler does
      * with it; a gcc that folds the test itself turns nothing red (the
-     * landing's stop-path listing, walk_bound.md §4.3, only reads it once). */
+     * landing's stop-path listing, walk_bound.md §4.3, only reads it once).
+     * SO A LATER COMPILER OWES A TIMING TOO, because the check reads our
+     * text only. */
+(r448 fix, R-10 items 1 and 2: the 1.27 clause names its 13 cells and cites cause.md; the later-compiler clause is added,
+as §6.5 asked. The build's comment carries these words.)
 The r69why report and its evidence directory LAND WITH R-69 (r454 F9's precedent: R-72 landed r70why's and r71c's), so every
 path above is on main at landing; the timing lane names its result file, and the comment cites that file (not the rule).
 The kit's spec section and the check's header carry the same LIMIT sentence.
