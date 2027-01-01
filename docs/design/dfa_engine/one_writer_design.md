@@ -105,7 +105,7 @@ No row names a compiler (D252). `T` is a test of `subject[at]`; `W` a write list
 | `all` | no way on, no `stay_writes` | `at = end;` | 0 / 6 |
 | `all-writes` | no way on | `if (at < end) { at = end; W }` | 0 / 17 |
 | `loop-writes` | `stay_writes` | `if (at < end && T) { do at++; while (at < end && T); W }` | 0 / 60 |
-| `way` | 1 or 2 bytes stay, beside 5 ways or more, and no way holds a byte of a class that stays (lane walkerfix, review r453 F1) | no loop: the bytes are one more of the ways, `{s, 0}` | see the report |
+| `way` | 1 or 2 bytes stay, beside 5 ways or more, and no way holds a byte of a class that stays (lane walkerfix, review r453 F1) | no loop: the bytes are one more of the ways, `{s, 0}` | added later: 15 patterns of 761 (`walkerfix_evidence/reach.txt`) |
 | `loop` | otherwise | `while (at < end && T) at++;` | 186 / 311 |
 
 `end_forms[]`: what stands between the loop and the ways. *Alone* means: `nend_way`, `has_end_nl` and `has_last_nl` are all 0 and `end.writes == writes`.

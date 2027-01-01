@@ -18174,7 +18174,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c, "    /* ---- STATE MACHINE: this engine tries the pattern at one start\n"
                "     * position at a time. A state has at most one label, a step to another\n"
-               "     * state is a jump, a run over bytes that stay a loop. `last` is the\n"
+               "     * state is a jump, most runs over bytes that stay a loop. `last` is the\n"
                "     * end of the longest match passed so far.\n"
                "     *\n"
                "     * All 256 byte values fold into the few classes this pattern can\n"
