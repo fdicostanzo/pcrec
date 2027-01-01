@@ -44,3 +44,14 @@ R-3 (main, 2027-01-01: r447's rev-2 re-check RULED; review addendum 1, fixind_re
 R-4 (main via manager, 2027-01-01, to lane r69list; BINDING):
 1. Main runs `fresh69.py list` then `check` on its Linux box. The lane freezes fresh69.py, texts69, verdict69 and rule69_gen.py with their sha256, pushes, and sends the commit sha, the two exact commands (from a checkout at /home/pcrec/projects/pcrec, with the build of c51bc6c0a), the five scratch paths, every file written. Main reads the script first, commits its output to lane/memfn-r69list, sends back counts only.
 2. D7's log text: option (a), bytes 862144 to 1000000 of apache_logs.txt (137,856 bytes). Length and reason written into D7 before the freeze: natural text, fresh patterns, marks are ratios of two programs on the same text. No figure compares cycles a call across texts of different length (cycles a byte only); the repetitions change only as the rule requires; if the shorter text needs more calls for the same counted time, the rule says how many. texts69_check.py must then show 0 shared windows on all texts. The rule itself commits after main's draw (the D4 counts).
+
+R-5 (main, 2027-01-01): the draw is at lane/memfn-r69list e3927fb12 (fresh69.tsv sha256 93ad66e12b32d460eda4f015299bd605af34c22d070034bdfc73ff6771536445; run from 0d5f5b04c, list rc 0, check rc 0).
+Counts:
+- 190 picked: c1, c2, c3 and c4 30 each, five 10, table 60; no short stratum;
+- flags: default 95, --no-captures 95;
+- frequency: common 43, mid 67, rare 80;
+- the former bit-test class 32; d or w unread 0;
+- all 190 made, none from the corpus.
+CHECK PASS: every overlap 0 (pattern, loop text, stop set), all twelve lists non-empty, 12 of 12 plants and the 3 fresh3 plants caught.
+The rule lane may now commit the rule from these counts. The draw and the list branch stay away from the builder.
+For the BUILD, not the draw: unit B's answer leg also runs tests/mixed (the owner wants intersections and the newer features in the patterns that test an optimization) and counts how many of its patterns reach a WL site.
