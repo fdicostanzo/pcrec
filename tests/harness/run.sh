@@ -563,7 +563,7 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
     total_under_skips=0
     total_oracle_skips=0
     total_fragments=0
-    vm_blocks=0 vm_already=0 vm_plain=0 vm_hybrids=0 vm_unfiltered=0 vm_pass=0
+    vm_blocks=0 vm_already=0 vm_plain=0 vm_hybrids=0 vm_unfiltered=0 vm_refused=0 vm_pass=0
     summaries=0
     fail_files=()
 
@@ -607,10 +607,11 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
         fi
         if [ "$RXTVM" = 1 ]; then
             vm_line="$(grep -m1 '^vm re-run: ' "$pardir/$idx.out")"
-            if [[ "$vm_line" =~ ^vm\ re-run:\ blocks=([0-9]+)\ on-vm=([0-9]+)\ plain-dfa=([0-9]+)\ hybrid=([0-9]+)\ unfiltered=([0-9]+)\ cases\ passed=([0-9]+)$ ]]; then
+            if [[ "$vm_line" =~ ^vm\ re-run:\ blocks=([0-9]+)\ on-vm=([0-9]+)\ plain-dfa=([0-9]+)\ hybrid=([0-9]+)\ unfiltered=([0-9]+)\ no-vm=([0-9]+)\ cases\ passed=([0-9]+)$ ]]; then
                 vm_blocks=$((vm_blocks + BASH_REMATCH[1])) vm_already=$((vm_already + BASH_REMATCH[2]))
                 vm_plain=$((vm_plain + BASH_REMATCH[3])) vm_hybrids=$((vm_hybrids + BASH_REMATCH[4]))
-                vm_unfiltered=$((vm_unfiltered + BASH_REMATCH[5])) vm_pass=$((vm_pass + BASH_REMATCH[6]))
+                vm_unfiltered=$((vm_unfiltered + BASH_REMATCH[5])) vm_refused=$((vm_refused + BASH_REMATCH[6]))
+                vm_pass=$((vm_pass + BASH_REMATCH[7]))
             else
                 echo "$f: HARNESS FAILURE: worker printed no 'vm re-run:' line — counting as failed" >&2
                 total_fail=$((total_fail + 1))
@@ -648,7 +649,7 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
     # than the count this parent already has.
     echo "entry files: ${#files[@]}"
     echo "fragments spliced: $total_fragments"
-    [ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks on-vm=$vm_already plain-dfa=$vm_plain hybrid=$vm_hybrids unfiltered=$vm_unfiltered cases passed=$vm_pass"
+    [ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks on-vm=$vm_already plain-dfa=$vm_plain hybrid=$vm_hybrids unfiltered=$vm_unfiltered no-vm=$vm_refused cases passed=$vm_pass"
     echo "parallel: $summaries of ${#files[@]} file workers reported (PROCS=$PROCS)"
 
     if [ "$summaries" -ne "${#files[@]}" ]; then
@@ -684,6 +685,7 @@ total_sizelog=0         # [ART-SIZE.1b] SIZELOG rows actually written — read
 vm_blocks=0             # blocks it ran
 vm_already=0            # blocks whose own search runs the VM: not run again
 vm_plain=0              # DFA blocks without groups: not run again
+vm_refused=0            # blocks with groups the VM cannot run, by the compiler's own refusal (`&`): not run again
 vm_hybrids=0            # blocks run a third time, as a hybrid
 vm_unfiltered=0         # blocks the VM answered with no prefilter in front
 vm_pass=0               # checks passed
@@ -1468,13 +1470,16 @@ vm_rerun() {
         (*) record_fail "$cur_file" "$cur_pattern_line" "HARNESS FAILURE: the artifact's engine and VM search words read '$eng'"
             return 0 ;;
     esac
-    if vm_answer "vm vm" --engine=vm; then
-        vm_blocks=$((vm_blocks + 1)); vm_count_unfiltered "$bdir/vm/gen.c" RX
-    fi
+    vm_answer "vm vm" --engine=vm
+    case $? in
+        (0) vm_blocks=$((vm_blocks + 1)); vm_count_unfiltered "$bdir/vm/gen.c" RX ;;
+        (2) vm_refused=$((vm_refused + 1)); return 0 ;;     # the DFA is this pattern's only engine
+    esac
     vm_tag="[--engine=vm -fprefilter re-run] "
     vm_answer "vm hybrid vm" --engine=vm -fprefilter && vm_hybrids=$((vm_hybrids + 1))
 }
-# vm_answer WORDS FLAG... — compile the block with FLAGs, require its artifact's WORDS, answer its cases. 0: it ran.
+# vm_answer WORDS FLAG... — compile the block with FLAGs, require its artifact's WORDS, answer its cases. 0: it ran;
+# 2: the compiler says the VM has no `&` (the one construct it names so; any other refusal is a failure).
 vm_answer() {
     local want="$1" vdir="$bdir/vm" err rc eng; shift
     mkdir -p "$vdir"
@@ -1482,6 +1487,7 @@ vm_answer() {
     err="$("$TIMEOUT_BIN" "$(pcrec_timeout_secs)" "$(pcrec_lever_bin "$PCREC" "${vflags[@]}")" -p rx "${vflags[@]}" -o "$vdir/gen.c" "${PSRC[@]}" 2>&1 >/dev/null)"
     rc=$?
     if [ "$rc" -ne 0 ]; then
+        case "$rc $err" in ("1 pcrec: --engine=vm needs the VM engine, which cannot run '&' (pattern offset "*) return 2 ;; esac
         record_fail "$cur_file" "$cur_pattern_line" "pcrec exit $rc for pattern '$cur_pattern': $err"
         return 1
     fi
@@ -3846,7 +3852,7 @@ echo "oracle declarations skipped: $total_oracle_skips"
 # itself is wrong).
 echo "entry files: $rxt_entry_count"
 echo "fragments spliced: $rxt_fragment_count"
-[ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks on-vm=$vm_already plain-dfa=$vm_plain hybrid=$vm_hybrids unfiltered=$vm_unfiltered cases passed=$vm_pass"
+[ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks on-vm=$vm_already plain-dfa=$vm_plain hybrid=$vm_hybrids unfiltered=$vm_unfiltered no-vm=$vm_refused cases passed=$vm_pass"
 
 if [ $((total_pass + total_fail)) -eq 0 ]; then
     echo "run.sh: NO CASES RUN — corpus missing or fully unparseable" >&2
