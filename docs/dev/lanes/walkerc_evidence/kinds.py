@@ -1,10 +1,10 @@
 """walkerc: the patterns of this lane's runs, by kind, beside the corpus.   kinds.py PCREC : counts per kind, before any run
-A row is (kind, flags, pattern, judge): flags as sweep.py's (u utf8, i caseless, p ucp) and d (--engine=dfa); judge is the
+A row is (kind, flags, pattern, judge): flags as sweep.py's (u utf8, i caseless, p ucp), d (--engine=dfa) and s (--tune=-2); judge is the
 pattern libpcre2 is asked for the same answer, None: itself, '-': there is none."""
 import collections, os, re, subprocess, sys
 sys.dont_write_bytecode = True
 H = os.path.dirname(os.path.abspath(__file__)); W = os.path.abspath(H + '/../../../..')
-sys.path[:0] = [H + '/../onewriter2_evidence', H + '/../caprepb_evidence', W + '/tests/captures', W + '/tests/mixed']
+sys.path[:0] = [H + '/../onewriter2_evidence', H + '/../caprepb_evidence', W + '/tests/captures', W + '/tests/mixed', H + '/../walkerfix_evidence']
 PAIRS = [(r'[a-z]+', r'.*e.*'), (r'\w{3,8}', r'.*\d.*'), (r'[a-z0-9-]{3,16}', r'[a-z].*'), (r'(?:[a-z]+:)*[a-z]+', r'.*id.*'), (r'\d+(?:\.\d+)?', r'.{2,5}'),
          (r'[^,\n]*,[^,\n]*', r'.*x.*'), (r'[0-9a-f]{4}', r'.*[a-f].*'), (r'\S+@\S+', r'.{5,20}'), (r'(?:ab|cd)+', r'(?:....)*'), (r'[A-Z][a-z]*', r'.{2,}'),
          (r'(?:\w+ )*\w+', r'.*of.*'), (r'.+', r'[^\t]*')]
@@ -33,6 +33,8 @@ def rows():
     import hard
     for p, _ in hard.WALK: yield "the design's walker patterns (hard.py)", '', p, None
     for p, _ in hard.GROUPS + [(hard.PLANTS['g'][0], '')]: yield 'the group step (hard.py)', 'd', p, None
+    import family      # review r453 F1, F2
+    for r in family.rows(): yield r
     import mixed_set
     for r in MIXED(mixed_set): yield r
 def MIXED(m):
@@ -55,7 +57,7 @@ def feats(k):
     except SystemExit: return 'all,bool-ops'     # read as an operator, in a form it does not convert
     except Exception: return 'all'      # a corpus pattern with an `&` in a text that reader does not take, as \Q(&
 def args(k):
-    return (['--engine=dfa'] if 'd' in k[0] else []) + (['-e', 'utf8'] if 'u' in k[0] else []) + (['-i'] if 'i' in k[0] else []) + (['--ucp'] if 'p' in k[0] else []) + ['--pattern', k[1]]
+    return (['--engine=dfa'] if 'd' in k[0] else []) + (['--tune=-2'] if 's' in k[0] else []) + (['-e', 'utf8'] if 'u' in k[0] else []) + (['-i'] if 'i' in k[0] else []) + (['--ucp'] if 'p' in k[0] else []) + ['--pattern', k[1]]
 def emit(exe, k, pre='rx', extra=()):
     r = subprocess.run([exe, '-p', pre, '--features', feats(k), *extra, '-o', '-', *args(k)], capture_output=True, timeout=300)
     return r.stdout.decode('latin-1') if r.returncode == 0 else None

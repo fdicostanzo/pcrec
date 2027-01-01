@@ -25,3 +25,20 @@ are the shape D255 excepts on 13 corpus patterns: they are a class of their own 
 reported with its cause, and the manager rules.
 
 **Control.** `ana.py gate CELLS --selftest` plants 2 cycles on the 13, 1 cycle on the DFA cells of their class, and 10 % on the patterns where a state stays: each has to be refused.
+
+---
+
+## Added 2027-01-01 (lane walkerfix, review r453), before any cycle of unit C is read
+
+Nothing above changes. The population gains two KINDS (`kinds.py`, from `../walkerfix_evidence/family.py`), asked by the marks of KINDS like the others:
+
+- **word lists behind a free run** (F1): `^.*(?:w1|..|wN)`, `\G.*?(..)`, `^[a-z]*(..)$` at 8, 20 and 80 words, and the first at 20 words caseless. Ten patterns.
+- **a loop with a kit matcher** (F2): `^(?:\w+ )+$` compiled at `--tune=-2` in both arms. One pattern.
+
+**Their cells.** Beside `M1 M L E T` each has `W1` and `W2`: one call on one text of about 2,600 bytes. For a list: one made-up word again and again with no match, and prose with a word
+of the list at its end. For the loop: `abcdefgh ` again and again, and prose in words.
+
+**What a loss there means.** D255 accepted a lost range and the 13 short calls. It says nothing of word lists, and no exception covers them: a worse cell or a lost class
+is a failure of KINDS, reported as cycles a byte and cycles a call, today and new, beside the range and gcc's time. It goes to the owner with those (F1 (b)); unit C does not land before
+the answer. The lower instruction counts of the row `way` (`../walkerfix_report.md`) are not a verdict.
+The loop's cell is noted (F2): a loss there is reported and, alone, holds nothing up, since that tune asks for size.

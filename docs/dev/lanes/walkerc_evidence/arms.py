@@ -8,7 +8,7 @@ import sys, os, re, json, math, random, struct, subprocess, collections
 from concurrent.futures import ThreadPoolExecutor
 sys.dont_write_bytecode = True
 H = os.path.dirname(os.path.abspath(__file__)); W = os.path.abspath(H + '/../../../..'); sys.path[:0] = [H]
-import kinds as K
+import kinds as K, family
 ARMS = ('Zt', 'Zu', 'Zb'); LAY = 10; RUN = os.environ.get('OW_RUN', 'A'); BASE = NEW = OUT = None; EXTRA = (); CHECK = False
 FREQ = collections.Counter()
 for f in ('README.md', 'docs/testing.md', 'src/core/compile.c', 'docs/dev/lanes/jitsteps_evidence/run_13h01.txt'): FREQ.update(open(W + '/' + f, 'rb').read())
@@ -74,7 +74,7 @@ def build(d, T, run, lay, tag='x'):
         for p in o: open('%s/p%s.s' % (d, p), 'w').write('.text\n.p2align 6\n.skip %d, 0x90\n' % (16 * q.randrange(4) + 64 * q.randrange(256))); fs += ['%s/p%s.s' % (d, p), '%s/%s.o' % (d, p)]
         must('gcc', *SAN(), d + '/drv.o', *fs, '-o', '%s/%s%d' % (d, tag, j), '-z', 'noexecstack', '-lpcre2-8')
 def ask(d, fn, most, k, judge=None):
-    r = subprocess.run([d + '/x0', 'check', fn, str(most), '-' if judge == b'-' else k[0].replace('d', '') or 'b', judge or k[1]], capture_output=True, timeout=900)
+    r = subprocess.run([d + '/x0', 'check', fn, str(most), '-' if judge == b'-' else k[0].replace('d', '').replace('s', '') or 'b', judge or k[1]], capture_output=True, timeout=900)
     if r.returncode: raise RuntimeError('check: ' + (r.stdout + r.stderr).decode('latin-1')[-300:])
     return [int(z) for z in r.stdout.split()], r.stderr.decode('latin-1').strip()
 def one(a):
@@ -96,6 +96,7 @@ def one(a):
         f['len'] = {}
         for z, L in K.items():
             if len(L) >= (1 if z == 'M1' else 8): wr('%s/%s' % (d, z), L); f['len'][z] = round(sum(map(len, L)) / len(L), 1)
+        for z, s in family.cells(k).items(): wr('%s/%s' % (d, z), [s]); f['len'][z] = len(s); ask(d, '%s/%s' % (d, z), 40, k, judge)
         if f['start'] == 'any': f['len']['T'] = len(b'\n'.join(c[:200]))
         return dict(n=n, k=[k[0], k[1].decode('latin-1')], **f)
     except Exception as e: return dict(n=n, k=[k[0], k[1].decode('latin-1')], bad='%s %s' % (type(e).__name__, str(e)[:300]))
