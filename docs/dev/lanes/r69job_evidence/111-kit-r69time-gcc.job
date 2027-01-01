@@ -23,7 +23,7 @@ CC=gcc CPU=6 J=12   # J: the build and pre jobs' parallelism, 12 cores at most (
 N_SHA=2e68a0b40c663c46a77ba02384b51b9dadfe6788      # lane/memfn-r69: the FROZEN TEXT (r69build's report commit; bytes final since 2449bb2f3)
 O_SHA=c51bc6c0a27ca7f7475dbbbbcab5635d9067b8d2      # git merge-base 2e68a0b40 origin/main (2027-01-01): main without the branch
 FREEZE_SHA=70acd1364f6b67567a57aa902c821b8195692682 # N_SHA + lane/memfn-r69list merged (the draw e3927fb12, the rule 025c384f8); no code moved
-TOOLS_SHA=8f4caa926fc55e2ccb8c09758e95d6e64229223f # lane/memfn-r69job: r69run.sh, r69time_prep.py, jumps69.py, c67losers.tsv
+TOOLS_SHA=0571e192b5322c38c69bba8d54b48db28643e44f # lane/memfn-r69job: r69run.sh, r69time_prep.py, jumps69.py, c67losers.tsv
 U2T_SHA=6ca3c31b9592bc85ed631db3aa9f740842a88394    # lane/u2time-x86: u2time_bundle.py (blob 782e6176f1fd), u2time_lib.py, u2time_drv.c
 RULE_H=5ccb72b272c0521636a7c3188c1f783c5029cc0262d70de354b49be3c42ca4e4   # docs/dev/lanes/r69time_rule.md at FREEZE_SHA
 LIST_H=93ad66e12b32d460eda4f015299bd605af34c22d070034bdfc73ff6771536445   # docs/dev/lanes/r69list_evidence/fresh69.tsv at FREEZE_SHA
