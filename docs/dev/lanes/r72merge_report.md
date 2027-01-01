@@ -90,6 +90,9 @@ identity pins. No 123 reader is left outside the history text.
 
 STATE: delivered. Last ruling applied: **R-2** (R-0 and R-1 bind). Tip: see the handback message. Pushed
 `lane/memfn-r72`.
-OWED: from R-2, the count pins via `scripts/regen_pins.py` (Mac-unrunnable, `/proc`), which the cloud `make test`
-settles. The manager's: cloud test, recidentity (new pins 8972998f1), mechrows. Main's: the Linux 684 objcheck with
-the re-based script.
+OWED: none from the lane that this box can run (last ruling R-2). Not run here, and settled elsewhere: R-2's
+count pins via `scripts/regen_pins.py` (Mac-unrunnable, `/proc`), which the cloud `make test` (rxtsource, startset,
+D3-FLOOR) settles; test-memfn-simdfloor ("if time allows") was still running at handoff (log
+`$PCREC_TMPDIR/scratch/r72merge/simdfloor.log`, completion line `rc=N` after `checks passed/failed`); its verdict
+follows in a message. The manager's: cloud test, recidentity (pins 8972998f1), mechrows. Main's: the Linux 684
+objcheck with the re-based script.
