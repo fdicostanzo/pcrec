@@ -4303,3 +4303,14 @@ Branch lane/memfn-r62 @ 794c3c778. The landing commit is b619eaff5 (program-only
 - **MENDABLE:** R-67's loop with the stop path's bound branch kept. Its x86 cost is 0 a byte and about 3 instructions a stop.
 - **Constraints for the design:** D252 (the same text for every compiler; clang's machine code equal to today's, per R-69's DONE WHEN). The bit test's place is a separate cause, not measured here; it is the design's question on fresh patterns.
 - **NEXT:** the R-69 design (one critic), after R-70. Main is asked for its numbers.
+
+## notice: R-70's cause (main's four NEEDs after FAILS 32) — ANSWERED (2026-12-31)
+
+- **Lane r70why** (opus, reading plus one-change timing): lane/memfn-r70why @ 22ad231cc, report docs/dev/lanes/r70why_report.md, evidence r70why_evidence/ (cause.md; P1-P9 committed before timing). Main's Linux runs are on lane/r70why-linux: asm 86831002c (1112 SAME per leg), timing c621472fe.
+- **(1) gcc, READ:** N's do-while is placed after the function's ret, so a walk of k bytes costs k+3 taken jumps. B stops by falling through (2k, or k on 25 rows). So N loses on 1-2-byte walks (dense), and where B is at 1 jump a byte.
+  - **CHECKED by one change:** exp1 (the guard written `__builtin_expect(C,1)`) puts the loop inline with a fall-through stop. On the rows of that shape every loss goes: M84 dense +0.50 -> -0.50; M5424 +0.76 -> -0.01; F4084 log +0.34 -> +0.02. The gain on none is kept. M131's exp1 still stops on a taken jne: +1.08 -> +0.37, not judged.
+  - **Predictions:** P7, P8 and P3 clause 1 HOLD. P1, P2, P4, P5, P6 and P9 are REFUTED, as written.
+- **(2) clang:** the walk is equal; the loss is +2.6-2.9 cycles per CALL, from setup and spills. exp1 on clang is NOT READ yet: a compile-only command, clang_exp1_cmd.sh, is ready for main.
+- **(3) The loop's own figures on none:** N 1.01 cycles a byte; B 1.0/2.0/2.5/3.0/4.0 on 25/210/45/187/73 rows.
+- **(4) No compile-time pattern fact separates the losers** (e.g. lookbehind: TP 10, FN 11, FP 46, TN 489). The counts are 21 rows and 15 patterns, so 535 rows gain or hold, not 539.
+- **Kit's view for R-71:** exp1 is one text for both compilers (the hint is standard C). Before any freeze, the clang asm read (clang_exp1_cmd.sh) and M131's shape are owed. R-71's plan follows main's three conditions.
