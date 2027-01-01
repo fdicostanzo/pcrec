@@ -8,6 +8,7 @@
 SAB_ID="S4935-altnf-class-record-trusts-its-hash"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="harness"
+SAB_HARNESS_TARGET="tests/altcls/altnf_rules.rxt"
 SAB_DESC='two classes with one hash share a record whatever their intervals are'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4935."
 SAB_EXPECT=DETECTED

@@ -3,6 +3,7 @@
 SAB_ID="S1331-part-chain-reresolves"
 SAB_FILE="src/parse/rxt_find.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:analysis"
 SAB_DESC='a compound part resolves the analysis chain from the inherited options instead of taking its walk'"'"'s'
 SAB_DOC_FIGURE='MEASURED by the lane solo (docs/dev/lanes/k113_report.md); exact re-run: bash tests/mech/run_sabotage_matrix.sh S1331.'
 SAB_EXPECT='DETECTED'

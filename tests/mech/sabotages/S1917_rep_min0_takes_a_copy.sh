@@ -9,6 +9,7 @@
 SAB_ID="S1917-rep-min0-takes-a-copy"
 SAB_FILE="src/facts/req.c"
 SAB_SUITES="harness"
+SAB_HARNESS_TARGET="tests/litscan/spanarms.rxt"
 SAB_DESC="the necessary-run walk unrolls one copy of a repeat that may match zero times, so the run claims a copy that the empty iteration lacks and the pre-check deletes those matches"
 SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/sar1_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S1917."
 SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "ab(?:cd){0,2}ef" && grep -qE "^#define RX_REQ_RUN \"6162(@[0-9]+)?\"$" "$REACH_TMP/o.c" && echo REACH-WR3-RUN'

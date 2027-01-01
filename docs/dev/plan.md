@@ -1394,6 +1394,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the next composed sabotage row, or the next row whose red comes only from pins or from a sibling defect
   refs: docs/dev/reviews/2026-12-04-r170-u2e2b1.md (CHECKSNEW-1, CHECKSNEW-7, lesson 2); tests/mech/sabotages/S3999_marked_conjunct_composed.sh; tests/mech/run_sabotage_matrix.sh
   General form: one optional row field (a literal or ERE) that the row's red arm log must contain, so a row is red on its named line and not on collateral.
+  also (2026-12-31, r446 F3, F11, F12): a row states which of its arms must be red (the run only lists an arm that caught nothing); S194's harness arm cannot fail (dropped expectations shrink the count); one sourced helper for group selection (list, unknown, undeclared, nothing ran, summary line) when the next section wants groups.
 - [STRICT-HARNESS] STATE:not-started — `make strict` compiles cli/main.c without -DPCREC_HARNESS: the lever code escapes -Werror
   filed: 2026-12-04 manager (review r170 ruling 3 (c), MEMSTRUCT-6's strict gap; written by lane u2e2b1fix)
   status (2026-12-04): filed; pre-existing, larger since [CHECKERS] U2e-2 R3 (the lever arm, three lever_parse_* parsers, harness_measures_load); clean under -Wall -Wextra -Wshadow -Werror when compiled by hand (r170; u2e2b1fix)

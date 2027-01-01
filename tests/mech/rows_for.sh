@@ -90,7 +90,7 @@ for f in "${sab_files[@]}"; do
             fi
         done
         for changed in "$@"; do
-            for target in "$SAB_FILE" "$SAB_FILE2" "$SAB_HARNESS_TARGET"; do
+            for target in "$SAB_FILE" "$SAB_FILE2" $SAB_HARNESS_TARGET; do
                 [ -n "$target" ] || continue
                 if path_matches "$changed" "$target"; then
                     # [M6.6.2 wave A finding] print the FILE's `S<id>` selector, not

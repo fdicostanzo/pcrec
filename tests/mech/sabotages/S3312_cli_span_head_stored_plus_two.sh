@@ -3,6 +3,7 @@
 SAB_ID="S3312-cli-span-head-stored-plus-two"
 SAB_FILE="cli/main.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:shell"
 SAB_DESC="the CLI stores n + 2: the absolute '_j = 8; for (' grep must red with the forwarded-head text, not 'vacuous'"
 SAB_DOC_FIGURE="Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3312. lane formsfixh 2026-11-17."
 SAB_EXPECT=DETECTED

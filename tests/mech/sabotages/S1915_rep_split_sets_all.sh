@@ -10,6 +10,7 @@
 SAB_ID="S1915-rep-split-sets-all"
 SAB_FILE="src/facts/req.c"
 SAB_SUITES="harness"
+SAB_HARNESS_TARGET="tests/litscan/spanarms.rxt"
 SAB_DESC="the necessary-run walk's variable-repeat row marks the repeat as an exact literal, so the run joins its first copy to what follows and the pre-check deletes the matches that take more copies"
 SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/sar1_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S1915."
 SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "xy(?:ab){1,2}zw" && grep -qE "^#define RX_REQ_RUN \"61627a77@[0-9]+\"$" "$REACH_TMP/o.c" && echo REACH-WR1-RUN'

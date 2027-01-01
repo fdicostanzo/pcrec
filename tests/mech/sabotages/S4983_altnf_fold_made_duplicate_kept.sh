@@ -7,6 +7,7 @@
 SAB_ID="S4983-altnf-fold-made-duplicate-kept"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="resource"
+SAB_GROUPS="resource:altnf"
 SAB_DESC='a branch that a fold made equal to an earlier one is dropped only if it reaches it'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4983."
 SAB_EXPECT=DETECTED

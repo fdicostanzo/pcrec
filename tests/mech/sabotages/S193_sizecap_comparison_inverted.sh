@@ -35,6 +35,7 @@
 SAB_ID="S193-sizecap-comparison-inverted"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES="resource sizeterm harness"
+SAB_GROUPS="resource:k7"
 SAB_HARNESS_TARGET="tests/size/size_term.rxt"
 SAB_DESC="the total emitted-size cap's refusal comparison is inverted, so every artifact under the megabyte limit is refused as 'too large' and the three oversize shapes tests/resource §1b pins are accepted at 1.1-1.3 MB. The resource arm is the only one in the tree that expresses that DIRECTION; every other red cell says only that a pattern stopped compiling"
 SAB_DOC_FIGURE="CANONICAL RUN 2026-08-29 (run_sabotage_matrix.sh S193 at 48e9a90): resource:7fail/19pass, sizeterm:17fail/3pass, corpus:21fail/0pass, reach:ok(1/1), both pops =1 -- DETECTED, and LOUD BY CONSTRUCTION as this header says. The resource arm is the one to read: all SIX section-1b cells flip in both directions -- the three shapes are ACCEPTED where a refusal is required (a{0,25000} at 1,103,367 B, [a-z]{0,30000} at 1,323,371 B, (a|b){0,30000} at 1,333,109 B), and each is then REFUSED at --max-emit-bytes=9000000 where the raised override must re-accept it, because under the inversion a larger limit refuses more. The seventh red is section 1s own a{65535} auto cell (SEL-1s fallback), refused at 18,155 bytes against a 1,000,000 limit -- the same inversion seen from the small side. Nothing else in the tree expresses that DIRECTION: the 21 red corpus cells and the 17 red sizeterm cells all say only that a pattern stopped compiling."

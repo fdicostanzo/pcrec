@@ -5,6 +5,7 @@
 SAB_ID="S1154-mline-eol-builds-eol"
 SAB_FILE="src/parse/parse.c"
 SAB_SUITES="harness assertions"
+SAB_HARNESS_TARGET="tests/assertions"
 SAB_DESC='`(?m)$` is built as A_EOL instead of the MLINE_EOL context node, so it no longer holds before an internal newline'
 SAB_DOC_FIGURE='MEASURED 2026-10-20 (lane ctxbuild validation, solo mech row on the Linux dev box): corpus:509fail/70736pass,asrt:1fail/56pass -- DETECTED'
 SAB_EXPECT='DETECTED'

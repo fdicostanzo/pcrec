@@ -1791,7 +1791,7 @@ test-memfn-g2n: all
 # pattern (the full corpus is `EVERY=1`, ~6 min on the Linux dev box).
 test-compound: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-compound.ran"; fi
-	EVERY=$${EVERY:-8} bash tests/compound/run_compound_unit.sh
+	COMPOUND_ONLY= EVERY=$${EVERY:-8} bash tests/compound/run_compound_unit.sh
 
 # [KIT-VERIFY] Z2 (docs/design/kit_notes/kit_proof.md §6.3, §6.4, §7): the `cover`
 # row's verdicts on the harness-routed artifacts, the span slice's
@@ -1895,7 +1895,7 @@ test-uprops-utf8: all
 
 test-resource: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-resource.ran"; fi
-	bash tests/resource/run_resource_tests.sh
+	RESOURCE_ONLY= bash tests/resource/run_resource_tests.sh
 
 test-known-fail: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-known-fail.ran"; fi

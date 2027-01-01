@@ -34,16 +34,17 @@ import list_files  # noqa: E402  (tests/lib/list_files.py)
 
 def read_row(path):
     """One mech row's SAB_* values, asked of bash (the shell that will run them):
-    (None, [FILE, BEFORE, COUNT, FILE2, BEFORE2, COUNT2, AFTER, AFTER2, SUITES, EXPECT, '']) or
+    (None, [FILE, BEFORE, COUNT, FILE2, BEFORE2, COUNT2, AFTER, AFTER2, SUITES, EXPECT, GROUPS, TARGETS, '']) or
     (why, None). The mech half, the compile pass and the twin check read rows through this."""
     out = subprocess.run(
         ["bash", "-c",
          'set -a; SAB_ID=; SAB_FILE=; SAB_BEFORE=; SAB_AFTER=; SAB_COUNT=; '
-         'SAB_FILE2=; SAB_BEFORE2=; SAB_AFTER2=; SAB_COUNT2=; SAB_SUITES=; SAB_EXPECT=; . "%s"; '
-         'printf "%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00" '
+         'SAB_FILE2=; SAB_BEFORE2=; SAB_AFTER2=; SAB_COUNT2=; SAB_SUITES=; SAB_EXPECT=; '
+         'SAB_GROUPS=; SAB_HARNESS_TARGET=; . "%s"; '
+         'printf "%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00%%s\\x00" '
          '"$SAB_FILE" "$SAB_BEFORE" "${SAB_COUNT:-1}" '
          '"$SAB_FILE2" "$SAB_BEFORE2" "${SAB_COUNT2:-1}" "$SAB_AFTER" "$SAB_AFTER2" "$SAB_SUITES" '
-         '"$SAB_EXPECT"' % path],
+         '"$SAB_EXPECT" "$SAB_GROUPS" "$SAB_HARNESS_TARGET"' % path],
         capture_output=True, text=True)
     if out.returncode != 0 or out.stderr.strip():
         why = (out.stderr.strip().splitlines() or ["exit %d" % out.returncode])[-1]
@@ -74,6 +75,30 @@ def read_row(path):
 # exists to close -- a stale anchor there fails the row's apply at mech time
 # and nowhere earlier. SITES are counted and printed alongside rows, so
 # "sabotages checked: 118" can never again be mistaken for "anchors checked".
+# Each arm a row may narrow (SAB_GROUPS) and the script whose GROUPS_ALL names its groups.
+GROUP_SCRIPTS = {"compound": "tests/compound/run_compound_unit.sh",
+                 "resource": "tests/resource/run_resource_tests.sh"}
+
+
+def selection_faults(parts):
+    """A row's narrowing fields against the tree (r446 F5): [(file, why)]."""
+    out = []
+    suites = parts[8].split()
+    for word in parts[10].split():
+        arm, _, groups = word.partition(":")
+        if arm not in GROUP_SCRIPTS or arm not in suites or not groups:
+            out.append(("SAB_GROUPS", "'%s' is not ARM:GROUP,.. for an arm in SAB_SUITES" % word))
+            continue
+        script = GROUP_SCRIPTS[arm]
+        m = re.search(r'^GROUPS_ALL="(.*)"$', open(os.path.join(root, script)).read(), re.M)
+        declared = m.group(1).split() if m else []
+        out += [(script, "SAB_GROUPS names '%s', not in GROUPS_ALL" % g)
+                for g in groups.split(",") if g not in declared]
+    out += [(t, "SAB_HARNESS_TARGET MISSING") for t in parts[11].split()
+            if not os.path.exists(os.path.join(root, t))]
+    return out
+
+
 def mech_pass():
     unreadable, stale = [], []
     sites = 0
@@ -90,6 +115,7 @@ def mech_pass():
         if len(parts) < 2:
             unreadable.append((fn, "NO SAB_FILE/SAB_BEFORE EXTRACTED"))
             continue
+        stale += [(fn, f, why) for f, why in selection_faults(parts)]
         tgt, before = parts[0].strip(), parts[1]
         # [M6.4.4] the EXACT-COUNT check: mech's apply (tests/mech/lib/replace.py)
         # refuses unless the anchor occurs exactly SAB_COUNT times, so a presence-
