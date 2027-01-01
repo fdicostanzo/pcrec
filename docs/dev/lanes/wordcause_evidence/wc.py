@@ -1,0 +1,97 @@
+"""wordcause: hand-made variants of main's and unit C's walker text, one change each, checked against the unedited text and timed in one program.
+   wc.py build OUT MAIN_PCREC UNITC_PCREC ARMS [SELECT]    wc.py time OUT CORE PLACEMENTS    wc.py verdict OUT
+ARMS: one letter an arm (EDITS below), comma separated, the first is main. Answers: every arm against main's from the first starts of every text."""
+import sys, os, re, json, glob, random, subprocess, collections, time, statistics as st
+from concurrent.futures import ThreadPoolExecutor
+sys.dont_write_bytecode = True
+H = os.path.dirname(os.path.abspath(__file__)); L = H + '/..'; sys.path[:0] = [H, L + '/walkerfix_evidence', L + '/walkerc_evidence']
+import arms, family as F, kinds as K
+LAY = 20
+LOOP = re.compile(r'(\ns(\d+):\n)    while \(at < end && (\w+)\[subject\[at\]\]\) at\+\+;\n((?:(?!\ns\d+:).)*?)    switch \((\w+)\[subject\[at\+\+\]\]\) \{\n(.*?)    default:( .*?)\n    \}\n', re.S)
+SW = re.compile(r'    switch \((\w+)\[subject\[at\+\+\]\]\) \{\n((?:    case (?:(?!    \}\n).)*?)?)    default:( .*?)\n    \}\n', re.S)
+def table(t, name): return [int(z) for z in re.findall(r'\d+', re.search(re.escape(name) + r'\[256\] = \{(.*?)\}', t, re.S)[1])]
+def noloop(t, only=None):
+    """a wide state's bytes that stay: no loop, one way more of its switch, back to the state (the writer's row `way`)"""
+    def sub(m):
+        head, s, sett, mid, cls, cases, dflt = m.groups(); S, C = table(t, sett), table(t, cls); n = 1 + max(C)
+        stay = {C[b] for b in range(256) if S[b]}; assert not stay & {C[b] for b in range(256) if not S[b]}, 'a class that both stays and leaves'
+        named = {int(z) for z in re.findall(r'case (\d+):', cases)}; rest = [k for k in range(n) if k not in stay and k not in named]
+        return head + mid + '    switch (%s[subject[at++]]) {\n%s' % (cls, cases) + ('    %s%s\n' % (' '.join('case %d:' % k for k in rest), dflt) if rest else '') + '    default: goto s%s;\n    }\n' % s
+    return LOOP.subn(sub, t)
+def rotated(t):
+    """the loop with its test at the bottom: one taken jump a byte"""
+    return re.subn(r'    while \((at < end && \w+\[subject\[at\]\])\) at\+\+;\n', r'    if (\1) { do at++; while (\1); }\n', t)
+def tables(t):
+    """every switch of the walk as a table of addresses"""
+    def sub(m):
+        cls, cases, dflt = m.groups(); n = 1 + max(table(t, cls)); to = [dflt] * n
+        for l in cases.splitlines():
+            for k in re.findall(r'case (\d+):', l): to[int(k)] = l.rsplit(':', 1)[1]
+        g = [re.fullmatch(r' goto (\w+);', z) for z in to]
+        if not all(g): return m[0]
+        return '    {\n    static const void *const to[%d] = { %s };\n    goto *to[%s[subject[at++]]];\n    }\n' % (n, ', '.join('&&' + z[1] for z in g), cls)
+    return SW.subn(sub, t)
+def mainloop(t):
+    """main's text: a wide state whose bytes stay (more than two of them) first passes them in a loop"""
+    p = re.search(r'(\w+)_byte_class\[256\]', t)[1]; C = table(t, p + '_byte_class'); n = 0
+    for i, row in re.findall(p + r'_targets_(\d+)\[\d+\] = \{(.*?)\};', t, re.S):
+        g = re.findall(r'&&(\w+)', row); stay = [g[C[b]] == '%s_s%s' % (p, i) for b in range(256)]
+        if sum(stay) <= 2 or len(set(g)) < 4: continue
+        lab = '%s_s%s: __attribute__((unused));\n' % (p, i); assert t.count(lab) == 1; n += 1
+        t = t.replace(lab, lab + '        { static const unsigned char stay[256] = { %s };\n        while (scan_position < subject_length && stay[subject[scan_position]]) scan_position++; }\n' % ','.join('%d' % z for z in stay))
+    return t, n
+ID = lambda t: (t, 1)
+def both(f, g): return lambda t: (lambda a: (g(a[0])[0], min(a[1], g(a[0])[1])))(f(t))
+EDITS = {'t': ('main', 0, ID), 'u': ('main again', 0, ID), 'm': ('main, loop added', 0, mainloop),
+         'c': ('unit C', 1, ID), 'd': ('unit C again', 1, ID), 'w': ('unit C, no loop', 1, noloop), 'r': ('unit C, rotated loop', 1, rotated),
+         'l': ('C with tables', 1, tables), 'x': ('C tables no loop', 1, both(noloop, tables))}
+W20, N8 = '|'.join(F.words(20)), '|'.join(F.words(9, 9))
+def patterns():
+    for f in F.FORMS:
+        for n in F.SIZES: yield 'list', '', F.pat(f, n), '%s %d' % (f, n), (f, n)
+    yield 'list', 'i', F.pat('^.*(..)', 20), '^.*(..) 20 caseless', ('^.*(..)', 20)
+    yield 'A&B', '', '^(?:.*(?:%s).*&~.*(?:%s).*)$' % (W20, N8), '^(.*(20).*&~.*(9).*)$', ('^.*(..)', 20)
+    yield 'A&B', '', '^(?:.*(?:%s)&.*[aeiou]{2}.*)' % W20, '^(.*(20)&.*[aeiou]{2}.*)', ('^.*(..)', 20)
+    for fl, p in (('', r'(?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)'), ('u', r'^\p{L}+'), ('', r'(?m:^)(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)(?m:$)')): yield 'other', fl, p, p[:46], None
+def pieces(letters, n, size, seed):
+    """n different pieces of this tree's prose, in the style of family.py's"""
+    fs = sorted(glob.glob(L + '/../../spec/*.md')) + sorted(glob.glob(L + '/../../design/**/*.md', recursive=True))
+    t = ''.join(open(f, encoding='utf-8').read().lower() for f in fs); t = ''.join(c for c in t if 'a' <= c <= 'z' or not letters and c in ' ,.:-0123456789')
+    m = len(t) // size; assert m >= n; r = random.Random(seed); return [t[i * size:(i + 1) * size] for i in sorted(r.sample(range(m), n))]
+def texts(k, fam, base):
+    R = random.Random('wordcause %r' % (k,)); m = arms.machine(base); S = [s for s in arms.texts(m, R) + arms.texts(m, R) if s][:1024]
+    le = fam[0][1] == '[' if fam else 'u' in k[0]; end = (lambda s: s[:-5] + R.choice(F.words(fam[1]))[:9]) if fam else (lambda s: s)
+    return {'S': S, 'W3': [end(s).encode() for s in pieces(le, 64, 2600, 1)], 'W4': [end(s).encode() for s in pieces(le, 256, 2600, 2)]}
+def build(O, main, unitc, names, select='.'):
+    os.makedirs(O); names = ['Z' + z for z in names.split(',')]; pop = []
+    def one(a):
+        i, (kind, fl, p, name, fam) = a; k = (fl, p.encode()); d = '%s/%d' % (O, i); os.makedirs(d); T = {}; n = {}
+        def emit(w, pre): r = subprocess.run([w, '-p', pre, '--features', K.feats(k), '-o', '-', *K.args(k)], capture_output=True); assert not r.returncode, (name, r.stderr[-300:]); return r.stdout.decode('latin-1')
+        for z in names: what, src, ed = EDITS[z[1:]]; T[z], n[z] = ed(emit((main, unitc)[src], z))
+        assert all('DFA_SCAN "attempt"' in t for t in T.values()), name
+        g0 = emit(main, 'Zt'); arms.build(d, T, 'wordcause', LAY); q = {}
+        for z, c in texts(k, fam, g0).items(): arms.wr('%s/%s' % (d, z), c); q[z] = sum(map(len, c)) / len(c); arms.ask(d, '%s/%s' % (d, z), 3, k, b'-')
+        return dict(i=i, kind=kind, name=name, len=q, edits=n)
+    with ThreadPoolExecutor(6) as X: pop = list(X.map(one, [(i, x) for i, x in enumerate(patterns()) if re.search(select, '%d %s' % (i, x[0]))]))
+    json.dump(dict(arms=names, pop=pop), open(O + '/pop.json', 'w'))
+    for x in pop: print(x['i'], x['name'], 'edits', x['edits'])
+def timeit(O, core, lay):
+    P = json.load(open(O + '/pop.json')); w = open(O + '/raw.tsv', 'w'); t0 = time.time(); print('load', os.getloadavg(), flush=True)
+    for j in range(int(lay)):
+        for x in P['pop']:
+            for rounds, zs in (('24', ('S', 'W3')), ('8', ('W4',))):
+                r = subprocess.run(['setarch', '-R', 'taskset', '-c', core, '%s/%d/x%d' % (O, x['i'], j), 'time', str(j), rounds, '300000', *[q for z in zs for q in (z, '%s/%d/%s' % (O, x['i'], z))]], capture_output=True, text=True, check=True, timeout=300)
+                for l in r.stdout.splitlines(): w.write('%d\t%s\t%d\n' % (x['i'], l, j))
+    w.close(); print('load', os.getloadavg(), '%.0f s' % (time.time() - t0))
+def verdict(O):
+    P = json.load(open(O + '/pop.json')); raw = collections.defaultdict(list); A = P['arms']
+    for l in open(O + '/raw.tsv'): i, z, arm, *v, j = l.rstrip('\n').split('\t'); raw[int(i), z, arm].append([float(q) for q in v])
+    med = lambda *k, c=0: st.median(r[c] for r in raw[k])
+    for c, what in ((0, 'cycles'), (2, 'wrong guesses'), (1, 'instructions')):
+        print('\n%s a byte (S: a call); noise: the larger distance of the twins\n%-50s %-3s' % (what, 'pattern', 'txt') + ''.join('%9s' % a[1:] for a in A) + '    noise')
+        for x in P['pop']:
+            for z in x['len']:
+                u = x['len'][z] if z != 'S' else 1; v = {a: med(x['i'], z, a, c=c) / u for a in A}
+                print('%-50s %-3s' % (x['name'], z) + ''.join('%9.3f' % v[a] if u != 1 else '%9.1f' % v[a] for a in A) + '%9.3f' % max([abs(v[a] - v[b]) for a, b in (('Zt', 'Zu'), ('Zc', 'Zd')) if a in v and b in v] or [0]))
+    print('\narms: ' + '; '.join('%s %s' % (a[1:], EDITS[a[1:]][0]) for a in A))
+if __name__ == '__main__': {'build': build, 'time': timeit, 'verdict': verdict}[sys.argv[1]](*sys.argv[2:])
