@@ -4,8 +4,11 @@
 # (docs/dev/lanes/r71_evidence/time/pop.tsv):
 #   gcc:   NEW default .o == NEW's own forced arm .o (--memfn=walk-rotated: R-71's timed line in today's surroundings);
 #   clang: NEW default .o == NEW deny .o (--memfn=no-walk-rotated) == main d1e7c3b83's default .o;
-#   TEXT:  NEW forced == R-71's forced text once exactly K290's range-test lines are taken out (counted per row) and the
-#          abi numbers normalised; any other difference FAILS. Plus NEW deny == BASE (abi normalised) and the default's
+#   TEXT:  main's rule (binding): K290's line `    if (search_from > subject_length) return 0;` removed from BOTH sides
+#          (NEW forced, R-71 forced), then equal with the abi numbers normalised, any other difference FAILS; the
+#          lines removed are counted per row PER BODY on each side (body = RX_DFA_SCAN form + function). Expected:
+#          scan body `unanchored` NEW 1 / R71 1, attempt body NEW 1 / R71 0; any other count FAILS, and a body form
+#          the rule does not name (`landmark-walk`: all 684 timed rows) is UNRULED, which fails until main rules it. Plus NEW deny == BASE (abi normalised) and the default's
 #          two #if arms, resolved, == NEW forced / NEW deny.
 # WHY NEW-internal: K290 put a range test at the front of both default DFA search bodies, so NEW's gcc code can no longer
 # equal R-71's binary's; the TEXT check is what ties NEW's forced arm back to the line R-71 timed. objcheck72.py
@@ -23,9 +26,9 @@
 # (a smoke only). No build, no lock: the caller builds the three binaries and runs it where it likes.
 #
 # Prints, per compiler, `objcheck LEG compared C equal E differ D`, then `  differ LEG ID` for each differing row, then
-# the texts line, the K290 per-row histogram, then `objcheck: COMPLETE ...`. PASS = every differ 0, text-fail 0, red 0
-# (exit 0; else 1). OUTDIR/objcheck.tsv and OUTDIR/texts.tsv hold the per-row verdicts (texts.tsv: k290_added,
-# k290_removed per row); a row that is ok everywhere has its texts deleted once read.
+# the texts line, the K290 per-body histogram, then `objcheck: COMPLETE ...`. PASS = every differ 0, text-fail 0, red 0
+# (exit 0; else 1). OUTDIR/objcheck.tsv and OUTDIR/texts.tsv hold the per-row verdicts (texts.tsv: one line per row
+# and body: k290_new, k290_r71, k290_verdict); a row that is ok everywhere has its texts deleted once read.
 #
 # The Mac direction run: OBJ_LEGS='gcc16=gcc-16 clangarm=clang clangx86=clang:-target:x86_64-apple-macos'.
 set -u

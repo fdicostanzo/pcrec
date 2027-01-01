@@ -36,10 +36,21 @@ identity pins. No 123 reader is left outside the history text.
   - `m5_stage1_stamps.tsv`: all 13 sample patterns were re-emitted the way `run_cpset_structure.sh` check 3 emits
     them, computed by hand without running the script. EMITTED_BYTES matches the manifest on all 13 (`^foo$` 27549).
     R-72 moves none of them.
-  - The range test at the front of both default bodies: on R-71's 684 timed rows (below), the line is present twice
-    in NEW's forced text and twice in R-71's, at the same places, so K290 moves **no line** on any timed row
-    (`k290_count.txt`; `texts.tsv` k290_added = k290_removed = 0 on all 684). R-72's pins are one-binary arm counts
+  - The range test at the front of both default bodies: it does not reach R-71's 684 timed rows. All 684 are
+    `RX_DFA_SCAN "landmark-walk"` artifacts. Their one search body (`rx__search`, or `rx__find` on 239 rows) is the
+    landmark walk, not the default `unanchored` scan body or the `attempt` body that K290 rewrote. That body holds
+    the line TWICE, in NEW's forced text and in R-71's (pre-K290: 89cb5d739 is not an ancestor of 59d2b693a), at the
+    same places: the walk's front and the forward seed after the walk. NEW forced and R-71 forced are EQUAL but the
+    abi digits (`k290_count.txt`; per body in `mac2/texts.tsv`). Before main's per-body rule I wrote "K290 moves 0
+    lines on all 684 rows". That meant this diff had no added, removed or moved range-test line. It was not a count
+    of lines per body. Controls off the timed set: `^foo$` and `\Gabc` (attempt body) NEW 1 / R71 0; `a.*b`,
+    `x[0-9]+y` (unanchored) NEW 1 / R71 1, matching main's expectation. R-72's pins are one-binary arm counts
     (DIFFER_PINS, MEMFN_CLASS; see r72fix) and K290 does not reach them.
+- **tuning.md §2.66 unnumbered paragraph** (the cloud's test-spec-history red at 6f175cb92): the text after the
+  macro's code block ("A GNU C compiler that is not clang reads the first arm...") is now `[2.66¶1a]`
+  (`s2-66-p1a`). The inserted-label form leaves ¶2-¶4 and every citation of them unchanged. On the Mac, `make -s
+  test-spec-history`: checks passed 187, failed 0 (tuning: 427 paragraphs labelled, 1..n in order); hook self-test
+  11/0; make rc 0 (`spec_history_tail.txt`). `make -s test-plan-lint`: 2 passed, 0 failed.
 - `make CC=gcc-16 strict`: clean before the merge commit. `m6read_check_sab_anchors.py`: 2749 rows, all anchors
   resolve.
 
@@ -62,22 +73,27 @@ identity pins. No 123 reader is left outside the history text.
   equal, 0 other**.
 - **emit_sweep, NEW deny (`--memfn=no-walk-rotated` wrapper) vs d1e7c3b83** (`esB_deny_vs_main.log`): **0 movers** on
   c-default, c-vm, emit-ir-vm, facts and composition; every C artifact is a twin (abi digits only). `emit_sweep: DONE rc=0`.
-- **objcheck, re-based per R-2** (`r72_evidence/objcheck_cmd.sh` + `objcheck72.py`, rewritten; their headers say what
-  is compared and why; `r72merge_evidence/mac/`). NEW is this tip's build; BASE is d1e7c3b83 (emit_sweep's kept ref
-  build); R71 is **R-71's real tip 59d2b693a**, built on the Mac through emit_sweep `--ref 59d2b693a --keep`, so no
-  stand-in was needed:
+- **objcheck, re-based per R-2, TEXT check per main's binding per-body rule** (`r72_evidence/objcheck_cmd.sh` +
+  `objcheck72.py`; their headers say what is compared and why; run `r72merge_evidence/mac2/`, the first run under the
+  earlier diff-view reader is `mac/`). NEW is this tip's build; BASE is d1e7c3b83 (emit_sweep's kept ref build); R71
+  is **R-71's real tip 59d2b693a**, built on the Mac through emit_sweep `--ref 59d2b693a --keep`, so no stand-in:
   - `objcheck gcc16 compared 684 equal 684 differ 0`: NEW default .o == NEW forced .o.
   - `objcheck clangarm compared 684 equal 684 differ 0` and `clangx86 ... differ 0`: NEW default .o == NEW deny .o
     == d1e7c3b83 default .o.
-  - Texts: 684 rows, all 684 with the walk. **text-fail 0, red 0.** NEW forced == R71 forced once K290's range-test
-    lines are removed; K290 lines per row **+0/-0 on all 684**. NEW deny == BASE. The default's gcc and #else arms,
-    resolved, equal NEW forced and NEW deny exactly. abi lines normalised: 2 per row.
-  - `objcheck: COMPLETE rows 684 walk 684 legs 3 differ 0 text-fail 0 red 0`, rc 0.
+  - TEXT: K290's line removed from both sides, then compared: **equal on all 684** (F=R yes). NEW deny == BASE yes
+    on 684. The default's gcc/#else arms == NEW forced / NEW deny, yes on 684. abi lines normalised: 2 per row.
+  - K290 lines removed per body: **`landmark-walk:rx__search` NEW 2 / R71 2 on 445 rows, `landmark-walk:rx__find`
+    NEW 2 / R71 2 on 239 rows**; ruled-fail 0, **unruled 684**. Main's rule names the `unanchored` scan body (1/1)
+    and the `attempt` body (1/0). Neither exists in these artifacts, and the rule says any other count is a FAIL, so
+    the reader reports every row UNRULED and counts it a text-fail: `objcheck: COMPLETE rows 684 walk 684 legs 3
+    differ 0 text-fail 684 red 0`, rc 1. **Every text-fail is the unruled count alone** (texts.tsv: all four
+    text equalities yes on all 684). It needs main's ruling for the landmark-walk body. The one proposed is NEW 2 /
+    R71 2, the texts otherwise equal. Then the EXPECT table in objcheck72.py gains that row and the run goes to rc 0.
+  - Controls of the per-body reader (by hand): attempt `^foo$` 1/0 ok; a second K290 line planted on the attempt
+    body gives 2/0 FAIL; an added non-K290 line makes F=R FAIL; `a.*b` unanchored 1/1 ok.
   - What it proves: on these compilers, the default gives gcc the forced arm's code and clang today's code, and NEW's
-    forced arm is R-71's timed text token for token. What it cannot prove: gcc 15.2 (the timed compiler) on Linux
-    x86. That is main's Linux 684. The Mac's gcc-16 arm64 only shows that the text-to-arm mapping holds on gcc.
-  - Self-control of the K290 detector (by hand, before the run): an added K290 line is accepted and counted (+1/-0);
-    an added non-K290 comment line is a FAIL; `^foo$` and `\Gabc` show +1 against R71 (the attempt body's new line).
+    forced arm is R-71's timed text token for token (no range-test line differs either). What it cannot prove: gcc
+    15.2 (the timed compiler) on Linux x86, which is main's Linux 684.
 - **Borrowtree** refuses on the Mac: `/var/tmp` is a link to `/private/var/tmp`, and an explicit
   `PCREC_TMPDIR=/private/...` is refused as "not /var/tmp/pcrec-claude". I used emit_sweep's kept ref builds instead,
   as r72fix did. This is a Mac limitation of borrowtree; I report it and did not route around its check.
@@ -89,9 +105,9 @@ identity pins. No 123 reader is left outside the history text.
 
 ## STATE AT HANDOFF
 
-STATE: delivered. Last ruling applied: **R-2** (R-0 and R-1 bind). Tip: see the handback message. Pushed
+STATE: delivered, with one question open to main (the landmark-walk body's K290 count). Last ruling applied: **R-2** (R-0 and R-1 bind), plus main's binding per-body TEXT rule (via the manager). Tip: see the handback message. Pushed
 `lane/memfn-r72`.
-OWED: none from the lane that this box can run (last ruling R-2). Not run here, and settled elsewhere: R-2's
+OWED: none from the lane that this box can run (last ruling R-2), except that the objcheck's rc 1 waits on main's ruling for the landmark-walk body. Not run here, and settled elsewhere: R-2's
 count pins via `scripts/regen_pins.py` (Mac-unrunnable, `/proc`), which the cloud `make test` (rxtsource, startset,
 D3-FLOOR) settles; test-memfn-simdfloor has since finished green (above). The manager's: cloud test, recidentity (pins 8972998f1), mechrows. Main's: the Linux 684
 objcheck with the re-based script.

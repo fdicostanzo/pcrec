@@ -12,11 +12,16 @@ with a text check tying NEW's forced arm to R-71's:
     on NEW: R-71's timed line in today's surroundings, K290's range test in both);
   - OBJECT, clang: NEW default .o == NEW deny .o (`--memfn=no-walk-rotated`) == main d1e7c3b83's default .o (clang keeps
     today's loop; the deny is today's text);
-  - TEXT: NEW's forced text == R-71's forced text once exactly K290's range-test lines are taken out and the abi
-    numbers normalised: every difference between the two must be a range-test line added on NEW's side or removed
-    from R-71's side (a moved line counts one each way), and the count is printed per row; ANY other difference is a
-    text FAIL. Also NEW deny == BASE default (abi normalised), and the default's two #if arms, resolved, == NEW's
-    forced (gcc arm) and NEW's deny (#else arm) exactly (same binary, same abi).
+  - TEXT (main's rule, binding, 2027-01-01): the exact line `    if (search_from > subject_length) return 0;` is
+    REMOVED FROM BOTH SIDES (NEW forced, R-71 forced), then the two are compared with the abi numbers normalised; ANY
+    other difference is a text FAIL. The lines removed are counted per row, PER BODY, on each side. A body is the
+    search function the line sits in, named by the artifact's `RX_DFA_SCAN` form: `attempt` is the ATTEMPT body,
+    every other form a SCAN body of that form. K290 MOVES the line on the scan body and ADDS it on the attempt body,
+    so main's expected counts (EXPECT below) are: scan body (`unanchored`) NEW 1 / R71 1, attempt body NEW 1 / R71 0;
+    any other count on a body main named is a FAIL. A body form main's rule does not name (the 684 timed rows are all
+    `landmark-walk`) is counted and printed as UNRULED, and an unruled row FAILS too until main rules it (the rule
+    says any other count is a FAIL). Also NEW deny == BASE default (abi normalised), and the default's two #if arms,
+    resolved, == NEW's forced (gcc arm) and NEW's deny (#else arm) exactly (same binary, same abi).
 
   python3 -I objcheck72.py OUT NEW BASE R71 LEG=CC[:WORD..] ..     (J=N: parallel rows; objcheck_cmd.sh is the entry)
 
@@ -31,7 +36,7 @@ cut. The leg's KIND is read from the compiler itself (`cc -dM -E`): `gnu` where 
 D==F; clang D==N and D==O. A row that differs is printed (`DIFFER`) and listed in OUT/objcheck.tsv.
 
 OUT/objcheck.tsv: id  walk(D holds the #if: 1/0)  leg  kind  D=F  D=N  D=O  expect  verdict(ok|DIFFER|-)
-OUT/texts.tsv:    id walk nif R_rot F=R-minus-K290 N=O D_gnu_arm=F D_else_arm=N k290_added k290_removed abi_lines why
+OUT/texts.tsv:    id walk nif R_rot F=R-minus-K290 N=O D_gnu_arm=F D_else_arm=N body k290_new k290_r71 k290_verdict abi_lines why
 OBJ_IDS=ID,ID.. (a smoke only) limits the rows. A row that is ok everywhere has its texts deleted once read.
 Last line: `objcheck: COMPLETE rows N walk W legs L differ K text-fail T red R` (0, 0, 0 = PASS, exit 0)."""
 import csv, difflib, hashlib, os, re, shutil, subprocess, sys
@@ -73,18 +78,34 @@ def same(a, b):
     return True, n, None
 
 
-def same_but_k290(f, r):
-    """(equal, added, removed, abi lines, why): F == R once K290's range-test lines alone are taken as the difference"""
-    (lf, n), (lr, _) = norm(f), norm(r)
-    add = rem = 0
-    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, lr, lf, autojunk=False).get_opcodes():
-        if op == 'equal': continue
-        old, new = lr[i1:i2], lf[j1:j2]
-        if any(x != K290 for x in old + new):
-            bad = next(x for x in old + new if x != K290)
-            return False, add, rem, n, '%s R[%d:%d] F[%d:%d]: %s' % (op, i1, i2, j1, j2, bad[:160])
-        rem += len(old); add += len(new)
-    return True, add, rem, n, None
+# main's expected K290 counts per body form: (lines removed from NEW forced, lines removed from R-71 forced)
+EXPECT = {'unanchored': (1, 1), 'attempt': (1, 0)}
+SCAN = re.compile(r'^#define \w+_DFA_SCAN "([^"]*)"$', re.M)
+FN = re.compile(r'^(?!#)(?:static\s+)?(?:inline\s+)?[A-Za-z_][\w \*]*?\b(\w+)\s*\([^;]*$')   # a definition's head line
+
+
+def k290_bodies(t):
+    """{body: count} of K290's line in t, a body being (RX_DFA_SCAN form, enclosing function)"""
+    m = SCAN.search(t); form = m.group(1) if m else '-'; fn = '-'; out = {}
+    for ln in t.split('\n'):
+        h = FN.match(re.sub(r'__attribute__\(\([^()]*(?:\([^()]*\))?[^()]*\)\)\s*', '', ln))
+        if h: fn = h.group(1)
+        if ln == K290: out[(form, fn)] = out.get((form, fn), 0) + 1
+    return out
+
+
+def strip_k290(t):
+    return '\n'.join(x for x in t.split('\n') if x != K290)
+
+
+def k290_check(f, r):
+    """(equal once K290 is removed from both, [(body, new, r71, verdict)], abi lines, why); verdict ok|FAIL|UNRULED"""
+    eq, n, why = same(strip_k290(f), strip_k290(r))
+    bf, br = k290_bodies(f), k290_bodies(r); rows = []
+    for body in sorted(set(bf) | set(br)):
+        got = (bf.get(body, 0), br.get(body, 0)); want = EXPECT.get(body[0])
+        rows.append((body, got[0], got[1], 'UNRULED' if want is None else 'ok' if got == want else 'FAIL'))
+    return eq, rows, n, why
 
 
 ROT = re.compile(r'^( *)if \(__builtin_expect\((.*), 1\)\) do ([a-z_]+)\+\+; while \(\2\);$', re.M)
@@ -138,7 +159,7 @@ def texts(u, out, bins):
         t[arm] = open(f'{d}/{arm}/rx.c', encoding='latin-1').read()
     walk = int(IF in t['D'])
     c = dict(nif=t['D'].count(IF), nrot=len(ROT.findall(t['R'])), why='')
-    c['FR'], c['add'], c['rem'], c['nabi'], why = same_but_k290(t['F'], t['R'])
+    c['FR'], c['k290'], c['nabi'], why = k290_check(t['F'], t['R'])
     if why: c['why'] += 'FR: %s; ' % why
     c['NO'], _, why = same(t['N'], t['O'])
     if why: c['why'] += 'NO: %s; ' % why
@@ -172,7 +193,7 @@ def one(u, out, bins, legs):
         ok = {'D=F': eq['F'], 'D=N=O': eq['N'] and eq['O']}.get(exp)
         v = '-' if exp == '-' else 'ok' if ok else 'DIFFER'
         rows.append((u['id'], walk, leg[1], leg[0], int(eq['F']), int(eq['N']), int(eq['O']), exp, v))
-    tfail = not (tc['FR'] and tc['NO'] and tc['DgF'] and tc['DoN'])
+    tfail = not (tc['FR'] and tc['NO'] and tc['DgF'] and tc['DoN'] and tc['k290'] and all(r[3] == 'ok' for r in tc['k290']))
     if not tfail and not os.environ.get('OBJ_KEEP') and all(r[8] in ('ok', '-') for r in rows):
         shutil.rmtree(d)   # read and clean: ~1 GB over 684 rows otherwise; a DIFFER or text-fail row keeps its texts
     return u['id'], (walk, tc), rows, None
@@ -188,20 +209,24 @@ def main():
     with open(f'{out}/legs.txt', 'w') as f:
         for k, n, cc in legs:
             f.write('%s\t%s\t%s\t%s\n' % (n, k, ' '.join(cc), run(cc + ['--version']).decode().splitlines()[0]))
-    nw = differ = tfail = 0; red = []; nnorm = {}; k290 = {}; per = {n: [0, 0, []] for k, n, cc in legs}
+    nw = differ = tfail = unruled = kfail = 0; red = []; nnorm = {}; k290 = {}; per = {n: [0, 0, []] for k, n, cc in legs}
     with ThreadPoolExecutor(int(os.environ.get('J', '8'))) as ex, open(f'{out}/objcheck.tsv', 'w') as fo, \
             open(f'{out}/texts.tsv', 'w') as ft:
         fo.write('id\twalk\tleg\tkind\tD=F\tD=N\tD=O\texpect\tverdict\n')
-        ft.write('id\twalk\tnif\tR_rot\tF=R-minus-K290\tN=O\tD_gnu_arm=F\tD_else_arm=N\tk290_added\tk290_removed\tabi_lines\tfirst_other_difference\n')
+        ft.write('id\twalk\tnif\tR_rot\tF=R-minus-K290\tN=O\tD_gnu_arm=F\tD_else_arm=N\tbody\tk290_new\tk290_r71\tk290_verdict\tabi_lines\tfirst_other_difference\n')
         for i, tc, rows, err in ex.map(lambda u: one(u, out, bins, legs), U):
             if err: red.append(i); print('RED', i, err, flush=True); continue
             walk, c = tc; nw += walk
-            ok = c['FR'] and c['NO'] and c['DgF'] and c['DoN'] and c['nif'] == walk and c['nrot'] == walk
+            kv = [r[3] for r in c['k290']]
+            kok = all(v == 'ok' for v in kv) and bool(kv)   # a row with no K290 line in any body has no ruled count
+            unruled += 'UNRULED' in kv; kfail += 'FAIL' in kv or not kv
+            ok = c['FR'] and c['NO'] and c['DgF'] and c['DoN'] and c['nif'] == walk and c['nrot'] == walk and kok
             tfail += not ok
-            ft.write('%s\t%d\t%d\t%d\t%s\t%s\t%s\t%s\t%d\t%d\t%d\t%s\n' % (i, walk, c['nif'], c['nrot'],
-                     *('yes' if c[k] else 'no' for k in ('FR', 'NO', 'DgF', 'DoN')), c['add'], c['rem'], c['nabi'], c['why'] or '-'))
+            for body, a1, a2, v in c['k290'] or [(('-', '-'), 0, 0, 'FAIL')]:
+                ft.write('%s\t%d\t%d\t%d\t%s\t%s\t%s\t%s\t%s\t%d\t%d\t%s\t%d\t%s\n' % (i, walk, c['nif'], c['nrot'],
+                         *('yes' if c[k] else 'no' for k in ('FR', 'NO', 'DgF', 'DoN')), '%s:%s' % body, a1, a2, v, c['nabi'], c['why'] or '-'))
+                k = 'body %s:%s NEW %d R71 %d %s' % (*body, a1, a2, v); k290[k] = k290.get(k, 0) + 1
             nnorm[c['nabi']] = nnorm.get(c['nabi'], 0) + 1
-            k = '+%d/-%d' % (c['add'], c['rem']); k290[k] = k290.get(k, 0) + 1
             if not ok: print('TEXT FAIL', i, {k: c[k] for k in ('FR', 'NO', 'DgF', 'DoN', 'nif', 'nrot')}, c['why'], flush=True)
             for r in rows:
                 fo.write('\t'.join(map(str, r)) + '\n')
@@ -213,10 +238,12 @@ def main():
         print('objcheck %s compared %d equal %d differ %d   (kind %s: %s)' % (n, c, e, len(ids), k,
               {'gnu': 'NEW default .o == NEW forced .o', 'clang': 'NEW default .o == NEW deny .o == BASE default .o'}.get(k, 'no expectation')))
         for i in sorted(ids): print('  differ %s %s' % (n, i))
-    print('objcheck texts rows %d walk %d text-fail %d red %d   (NEW forced == R71 forced but K290\'s range-test lines; '
+    print('objcheck texts rows %d walk %d text-fail %d red %d   (NEW forced == R71 forced with K290\'s line removed from both; '
           'NEW deny == BASE default; the default\'s two #if arms == NEW forced / NEW deny; abi numbers normalised)' % (len(U), nw, tfail, len(red)))
-    print('objcheck K290 range-test lines per row, +added on NEW forced / -removed from R71 forced (lines: rows): %s'
-          '   (per row: texts.tsv k290_added, k290_removed)' % (' '.join('%s:%d' % kv for kv in sorted(k290.items())) or '-'))
+    print('objcheck K290 lines removed per body (main\'s rule; expected %s; a body form not named is UNRULED):' %
+          ', '.join('%s NEW %d / R71 %d' % (f, *e) for f, e in EXPECT.items()))
+    for k, v in sorted(k290.items()): print('  %s: %d rows' % (k, v))
+    print('objcheck K290 rows: ruled-fail %d unruled %d (either is a text-fail)' % (kfail, unruled))
     print('objcheck abi-normalised lines per row (count: rows): %s' % (' '.join('%d:%d' % kv for kv in sorted(nnorm.items())) or '-'))
     print('objcheck: COMPLETE rows %d walk %d legs %d differ %d text-fail %d red %d' % (len(U), nw, len(legs), differ, tfail, len(red)))
     return 0 if differ == tfail == len(red) == 0 else 1
