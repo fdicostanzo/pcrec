@@ -1,0 +1,65 @@
+HEAD = r'''# tests/assertions/walker_ends.rxt -- the `^` and `\G` walker (`RX_DFA_SCAN
+# "attempt"`, emit_dfa.c's walk_*): where a match ends. Its states loop over the
+# bytes that lead back to them, and the patterns here are those a wrong loop,
+# a wrong end or a wrong start answers wrongly: an end before a last newline, one
+# that hangs on the next byte, one that lies some bytes back, `\G` beside `^`,
+# a run of steps, a set too mixed for one compare. Sabotage S6090 to S6099 and S6103 to S6105
+# read it. The last block is groups, which a walk of their own finds.
+# run_assertions_tests.sh asks it again under --tune=-2 and --engine=dfa.
+#
+# Generated: python3 tests/lib/p2gen.py tests/assertions/walker_ends.gen.py
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe).
+'''
+import itertools
+A = 'ab\n'
+SET = r'^[bd]*(?:[A]1|[^Abd]2)(?:[A]3|[^A]4)$'.replace('A', r'ace\x01\x05\x09\x11\x13\x20\x22\x30\x41-\x45\x50\x71\x80\x90\xa5\xc0\xd1\xe3\xf0')
+WALK = [
+    ('the end before the last newline, and a loop up to it', [
+        (r'^a+(?:$\n)?', A), (r'^a*(?:$\n)?', A), (r'^a+(?:\Z\n)?', A), (r'^[^,]*$', 'a,\n'), (r'^[^,]*$\n', 'a,\n'),
+        (r'^\s*$\n', 'a \n'), (r'^[^x]*(?:$x)?', 'ax\n'), (r'^a{2,4}$', A), (r'^$', A), (r'^\z', A), (r'^(?:a*$|b)', A),
+        (r'(?s)^a.{3}(?:b|\n)$', A), (r'^(a|ab)(?!b)\Z', A)]),
+    ('an end the next byte decides', [
+        (r'^\w+\b', 'ab \n'), (r'^\w+\B', 'ab \n'), (r'^a*\B', 'ab '), (r'^a+\b', 'ab '), (r'^(?<!a)a*\b', 'ab '),
+        (r'^(?:a+$\n|a+(?=aa))', A), (r'^(?:a(?=bb)b*|ab*$)', A), (r'(?s)^.*(?=.)', A)]),
+    ('an end some bytes back', [(r'^(?:abcd\b|ab(?=cd))', None)]),
+    ('line starts', [
+        (r'(?m)^[^c]*', 'ac\n'), (r'(?m)^(?:bab)*', A), (r'(?m)^\n*^', A), (r'^(?:\n(?m:^))*', A), (r'^(?:\n(?m:^)|a)*', A),
+        (r'(?m)a(?:$|\Z)|^b', A), (r'^(?:a|(?m)a(?:$|\Z))', A), (r'(?m)^a+$', A), (r'(?m)^a[^b]*b$', A), (r'(?m)^', A)]),
+    ('`\\G`, alone and beside `^`', [
+        (r'\Ga', A), (r'\Ga|^b', A), (r'\Ga|(?m)^b', A), (r'\G(?:a|\bb)|^c', 'abc '), (r'\G\bfoo|^b|\Bo', 'fob '),
+        (r'(?<=a)\Gb+|^a', 'ab'), (r'(?s)\Ga.{2}b*', A), (r'\G(?:a+(?=aa)|a+$\n|b)', A), (r'\G', A)]),
+    ('short ones, and runs of steps', [
+        (r'^ab?', A), (r'^.', A), (r'^', A), (r'(?s)^a.*', A), (r'(?s)^.{4}', A), (r'(?s)^.{4}a', A)]),
+    ('a set too mixed for one compare, beside another that holds some of the same bytes', [(SET, None)]),
+    ('whole fields, and the shapes of the predicate language', [
+        (r'^(\w+),(\w+)$', 'ab,\n'), (r'^(?:(\w+),)+', 'ab,\n')]),
+    ('groups that move', [
+        (r'(?:(a+)$|(a+)\b|(a+))', 'ab \n'), (r'(?:(a)$|(a))(\n|b)', 'abc\n'), (r'(?s)^x(?:(.))*$', 'xa\n'),
+        (r'(x+)(?:abc(y+)?|(a)|(ab))', None), (r'(x+)y*(?:a(?:b(?:c(?:d(z+)?)?)?)?)?', None), (r'(\w*)(\W?)\b', 'a \n'),
+        (r'(?:(a+)\b|(a+))', 'ab '), (r'(x+)(?:a(?:(b)(?:c(d))?)?)?', None)]),
+]
+OWN = {  # subjects of the patterns whose letters are too many to ask every short text
+    r'^(?:abcd\b|ab(?=cd))': ['abcde', 'abcd', 'abcd ', 'abc', 'ab', 'abce', 'abcdab', 'e abcd'],
+    SET: ['x2b4', 'x2d4', 'a1b4', 'a1a3', 'bbx2b4', 'bda1x4', 'a1x4', 'x1a3', 'x2a3', 'b1b4', 'b2b4', 'a2b4', 'a1b3', 'x2b4\n', '', b'\x801\x803', b'\xff2\xff4', b'\x812\x80\x33', b'\x802b4'],
+    r'(x+)(?:abc(y+)?|(a)|(ab))': ['xabcyy', 'xabc', 'xab', 'xa', 'xxabcy', 'xabx', 'x', 'yxabyc'],
+    r'(x+)y*(?:a(?:b(?:c(?:d(z+)?)?)?)?)?': ['xxyabcdzz', 'xyabc', 'xyab', 'xya', 'xy', 'x', 'xabcdz', 'xabcz', 'yxyabcdx'],
+    r'(x+)(?:a(?:(b)(?:c(d))?)?)?': ['xabcd', 'xabc', 'xab', 'xa', 'x', 'xxabcdx', 'xabd', 'axabcx'],
+}
+HAVE_START = (r'\G', '(?m)', '|^', r'\B')
+
+
+def subjects(p, al):
+    """every text of up to three of the letters `al`, some longer ones; where a match can begin late, from every start of some"""
+    if al is None:
+        return OWN[p]
+    short = [''.join(t) for n in range(4 if len(al) < 4 else 3) for t in itertools.product(al, repeat=n)]
+    long = [al[0] * 4, al[0] * 5 + al[-1], al[:2] * 3, al[0] * 3 + al[1] + al[-1], al[-1] * 3 + al[0] * 2, al + al, al[1] + al[0] * 3 + al[1] * 2, 'foo' if 'f' in al else al[::-1]]
+    out = short + [x for x in dict.fromkeys(long) if x not in short]
+    if any(h in p for h in HAVE_START):
+        out += [(n, t) for t in [al[0] * 3, al[1] + al[0] * 2, al[-1] + al[1] + al[0], al[0] + al[-1] + al[1], al[0] + al[1] + al[-1], al[0] + al[1] * 2] for n in range(1, len(t) + 1)]
+    return out
+
+
+BLOCKS = [dict(c=c if not i else '', p=p, f='all', s=subjects(p, al), **(dict(po=1) if r'\Z' in p or r'\G' in p or r'\z' in p else {}))
+          for c, rows in WALK for i, (p, al) in enumerate(rows)]

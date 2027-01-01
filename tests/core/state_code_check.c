@@ -54,6 +54,7 @@ typedef struct {
     int         start[3];   /* at 0, at `from`, elsewhere: a state or CODE_FAIL */
     bool        joined;     /* '\n' is in the class of the rest */
     bool        no_fail, no_done, no_from;      /* the name is not given */
+    bool        every_byte; /* the customer says that any byte can come */
     bool        by_cases;   /* starts by these instead */
     int         ncase;
     HStart      cases[2];
@@ -133,6 +134,12 @@ static const Machine machines[] = {
         { .end = { CODE_DONE, L_LAST }, .way = { { ALL, { 2, 0 } } } },
         { .end = { CODE_DONE, L_LAST }, .way = { { ALL, DONE_ } } } },
       .start = { 0, CODE_FAIL, CODE_FAIL } },
+    /* the same, of a customer that says any byte can come: every state and the start leave none out */
+    { "everybyte", 3, {
+        { .end = { CODE_DONE, L_LAST }, .way = { { ALL, { 1, 0 } } } },
+        { .end = { CODE_DONE, L_LAST }, .way = { { WORD, { 2, 0 } }, { ALL & ~WORD, { 2, 0 } } } },
+        { .stay = BIT_NL, .end = { CODE_DONE, L_LAST }, .way = { { ALL & ~BIT_NL, DONE_ } } } },
+      .start = { 0, CODE_FAIL, CODE_FAIL }, .every_byte = true },
     /* (?s)^.{0,2}(?=.): the same, and they write before a byte */
     { "before", 3, {
         { .writes = L_LAST, .end = DONE_, .way = { { ALL, { 1, 0 } } } },
@@ -192,6 +199,8 @@ static const Machine machines[] = {
 #define NOLIST "a write list there is none of"
 #define NOSTATE "an end goes to a state"
 #define NOLOOP "it writes behind a loop it has not"
+#define NOWAY "a byte has no way"
+#define EVERY(n, ...) { "b", n, { __VA_ARGS__ }, .start = { 0, 0, 0 }, .every_byte = true }
 
 /* Records that break a promise: whose record it is (-1: the start), and the reason that has to be given. */
 static const struct { int state; const char *why; Machine m; } broken[] = {
@@ -230,6 +239,11 @@ static const struct { int state; const char *why; Machine m; } broken[] = {
     { -1, "a case asks the byte before the text", START(1, { CODE_AT_ZERO, { { WORD, { 0, 0 } }, { ALL & ~WORD, DONE_ } } }) },
     { -1, "a case asks for a place that has no name", { "b", 1, { { .end = DONE_, ANY } }, .no_from = true, .by_cases = true, .ncase = 2, .cases = { { CODE_AT_FROM, { { ALL, { 0, 0 } } } }, { CODE_AT_OTHER, { { ALL, DONE_ } } } } } },
     { -1, "a case stands behind the one for every other place", START(2, { CODE_AT_OTHER, { { ALL, { 0, 0 } } } }, { CODE_AT_ZERO, { { ALL, DONE_ } } }) },
+    /* any byte can come (CodeMachine.every_byte): one is left out of a state, of a line of steps, of a start */
+    { 0, NOWAY, EVERY(1, { .end = DONE_, .way = { { ALL & ~BIT_COMMA, DONE_ } } }) },
+    { 0, NOWAY, EVERY(1, { .stay = WORD, .end = DONE_, .way = { { ALL & ~WORD & ~BIT_NL, DONE_ } } }) },
+    { 1, NOWAY, EVERY(3, { .end = DONE_, .way = { { ALL, { 1, 0 } } } }, { .end = DONE_, .way = { { ALL & ~BIT_A, { 2, 0 } } } }, { .end = DONE_, ANY }) },
+    { -1, NOWAY, { "b", 1, { { .end = DONE_, ANY } }, .every_byte = true, .by_cases = true, .ncase = 1, .cases = { { CODE_AT_OTHER, { { WORD, { 0, 0 } }, { BIT_NL, DONE_ } } } } } },
 };
 #define NBROKEN ((int)(sizeof broken / sizeof *broken))
 
@@ -262,7 +276,7 @@ static const char *one(const Machine *m, FILE *f)
             .cx = cx, .nstate = m->nstate, .ncls = NCLS, .cls = cls, .op = ops, .opoff = opoff,
             .nlist = NLIST, .reg = regs, .end = "end", .text_end = "text", .start = "start",
             .from = m->no_from ? NULL : "from", .fail = m->no_fail ? NULL : "none", .done = m->no_done ? NULL : "done",
-            .stem = pcrec_sb_fragf(&cx->arena, "t_%s", m->name), .state = fill, .who = m };
+            .stem = pcrec_sb_fragf(&cx->arena, "t_%s", m->name), .every_byte = m->every_byte, .state = fill, .who = m };
         CodeOut out = { .defs = &defs, .b = &b };
         CodeWriter *w = pcrec_code_open(&cm, &out);
         CodeWay way[3][3] = { 0 };

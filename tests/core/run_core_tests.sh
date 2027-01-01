@@ -832,13 +832,14 @@ else
 fi
 
 # The one writer (src/gen/state_code.c) on machines described by hand, judged by
-# python's `re`, and on records it has to refuse (sabotage S6039, S6042, S6043).
+# python's `re`, on records it has to refuse, and on its two customers' patterns (sabotage
+# S6039, S6042, S6043, S6101, S6102).
 BINSC="$WORKDIR/state_code_check"
 if ! unit_build "$BINSC" "$SCRIPT_DIR/state_code_check.c"; then
     echo "core: FAILED TO BUILD state_code_check.c" >&2
     exit 1
 fi
-if scout="$("$TIMEOUT_BIN" 600 python3 -I "$SCRIPT_DIR/state_code_check.py" "$BINSC" "$WORKDIR" 2>&1)"; then
+if scout="$("$TIMEOUT_BIN" 600 python3 -I "$SCRIPT_DIR/state_code_check.py" "$BINSC" "$WORKDIR" "$HARN" 2>&1)"; then
     while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$scout"
 else
     while IFS= read -r l; do

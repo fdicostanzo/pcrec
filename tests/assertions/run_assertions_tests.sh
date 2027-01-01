@@ -73,6 +73,32 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 1a. THE ENDS OF THE `^` WALKER (walker_ends.rxt) IN ITS OTHER TEXTS: one kit
+#     matcher serves equal intervals only at --tune=-2, where the tables go; the
+#     groups of its last block are found by the walk of their own only where the
+#     DFA is asked for. The plain run is the corpus run's.
+# ---------------------------------------------------------------------------
+echo
+echo "== the ends of the \`^\` walker under --tune=-2 and --engine=dfa =="
+for we_flag in --tune=-2 --engine=dfa; do
+    PCREC="$PCREC" RXTFLAGS="$we_flag" SKIP_ORACLE=1 bash "$ROOT_DIR/tests/harness/run.sh" "$SCRIPT_DIR/walker_ends.rxt" > "$WORKDIR/ends.log" 2>&1
+    we_rc=$?
+    we_n="$(grep -m1 '^cases passed:' "$WORKDIR/ends.log" | grep -oE '[0-9]+')"
+    if [ "$we_rc" = 0 ] && [ "${we_n:-0}" -ge 3000 ]; then ok "walker_ends.rxt under $we_flag: $we_n cases"
+    else tail -15 "$WORKDIR/ends.log" >&2; bad "walker_ends.rxt under $we_flag: exit $we_rc, ${we_n:-no} cases passed (floor 3000)"; fi
+done
+
+# 1a'. One start is no loop (emit_attempt): with one, gcc unrolls it and this
+#     compile takes over a minute instead of half a second (sabotage S6100).
+if ! pcrec_run "$PCREC" -p rx --features all --engine=dfa -o "$WORKDIR/one.c" --pattern '^(?:[a-f]\d){500}$' 2> "$WORKDIR/one.log"; then
+    bad "one start: pcrec refused the pattern: $(head -2 "$WORKDIR/one.log")"
+elif "$TIMEOUT_BIN" 30 ${CC:-gcc} -O2 -std=gnu11 -c -o "$WORKDIR/one.o" "$WORKDIR/one.c" 2> "$WORKDIR/one.log"; then
+    ok "the walker of one start compiles in time at -O2: 500 rounds"
+else
+    bad "one start: exit $? (124: over 30 s; half a second is usual) from ${CC:-gcc} -O2: $(head -2 "$WORKDIR/one.log")"
+fi
+
+# ---------------------------------------------------------------------------
 # 1b. [DD-11.5] CK-8: THE A_CTX TRUTH TABLE AGAINST LIBPCRE2
 #     (ctxfn_table_check.py; docs/design/kit_notes/ctx_span.md §6). Every row of
 #     src/core/ctxfn.def, its nine cells derived from libpcre2 through the

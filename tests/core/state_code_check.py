@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""tests/core/state_code_check.py BINARY WORKDIR -- the machines state_code_check.c describes by hand, as the one writer of a
+"""tests/core/state_code_check.py BINARY WORKDIR HARNESS -- the machines state_code_check.c describes by hand, as the one writer of a
 DFA written as code (src/gen/state_code.c) writes them, compiled with -Wall -Wextra -Werror and asked every text of up to six of
-`a b , \\n x`; the judge is python's `re`. Then the broken records, each to be refused. Prints PASS:/FAIL: lines; exit 1 on a FAIL.
+`a b , \\n x`; the judge is python's `re`. Then the broken records, each to be refused. Then the two customers, asked of HARNESS
+(build/pcrec-harness) over the patterns of tests/assertions/walker_ends.rxt: how many machines and states of each the record check
+held, how many texts the lever no-walker-loops moves, and none of either is a FAIL. Prints PASS:/FAIL: lines; exit 1 on a FAIL.
 Env: CC (default gcc)."""
 import collections
 import ctypes
@@ -12,15 +14,15 @@ import shlex
 import subprocess
 import sys
 
-BIN, WORK = sys.argv[1:3]
+BIN, WORK, HARNESS = sys.argv[1:4]
 # the machine's pattern, and the group whose end it keeps in r0 (0: none)
 PATTERNS = {'groups': (rb'\A([ab]+),([ab]+)$', 1), 'ends': (rb'\Aab?', 0), 'behind': (rb'\Aa+(?!\Z)', 0), 'follows': (rb'\Aa(?=\Z|,)', 0),
-            'atend': (rb'(?s)\A.{0,2}\Z', 0), 'before': (rb'(?s)\A.{0,2}(?=.)', 0), 'marked': (rb'(?s)\A()....', 1), 'firstway': (rb'\Ab', 0),
+            'atend': (rb'(?s)\A.{0,2}\Z', 0), 'everybyte': (rb'(?s)\A(?:.?|..\n*)\Z', 0), 'before': (rb'(?s)\A.{0,2}(?=.)', 0), 'marked': (rb'(?s)\A()....', 1), 'firstway': (rb'\Ab', 0),
             'waywrites': (rb'(?s)\A(?=.)', 0), 'whole': (rb'(?s)\Aa.*', 0), 'notlast': (rb'\Aa(?!\n?\Z)', 0), 'lastline': (rb'\A[^,a]*$\n', 0)}
 # machines over a range that ends before the text does: where the walk of [ab]* says it ended, by the rest behind the range
 RANGES = {'rangeway': lambda n, rest: n if not rest else n - 2 if rest[:1] == b',' else n - 1 if rest[:1] == b'\n' else -1,
           'rangenl': lambda n, rest: n - 1 if rest == b'\n' else n}
-MACHINES, BROKEN = 15, 34
+MACHINES, BROKEN = 16, 38
 fails = 0
 
 
@@ -93,4 +95,34 @@ for x in lines:
     say(x.startswith('PASS: '), x[6:])
 if r.returncode or len(lines) != MACHINES + BROKEN:
     say(False, 'the broken records: exit %d, %d answers, %d expected' % (r.returncode, len(lines), MACHINES + BROKEN))
+
+
+def write(pattern, *levers):
+    """the artifact of `pattern` under `levers`, and what the record check said of it"""
+    x = subprocess.run([HARNESS, '--engine=dfa', '--features', 'all', '-p', 'rx', '-o', '-', *levers, '--pattern', pattern], capture_output=True, timeout=120)
+    if x.returncode:
+        say(False, '%r under %s is refused: %s' % (pattern, ' '.join(levers) or 'no lever', x.stderr[:200]))
+    return x.stdout, re.findall(rb'STATERECORDS \S+?__(walk|groups) states=(\d+) checked=(\d+)', x.stderr)
+
+
+ENDS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assertions', 'walker_ends.rxt')
+with open(ENDS, 'rb') as f:
+    asked = [x[8:].rstrip(b'\n') for x in f if x.startswith(b'pattern ')]
+held, short, moved, same = {b'walk': [0, 0], b'groups': [0, 0]}, [], 0, []
+for p in asked:
+    plain, _ = write(p)
+    checked, said = write(p, '--harness=state-records')
+    stepped, _ = write(p, '--harness=no-walker-loops')
+    for who, states, n in said:
+        held[who][0] += 1
+        held[who][1] += int(n)
+        if int(n) < max(1, int(states)):
+            short.append(p)
+    if plain != checked:
+        same.append(p)
+    moved += plain != stepped
+for who, name, floor in ((b'walk', 'the `^` walker', 45), (b'groups', 'the walk that finds groups', 8)):
+    say(held[who][0] >= floor and held[who][1] > held[who][0], 'records held, %s: %d machines (floor %d), %d states' % (name, held[who][0], floor, held[who][1]))
+say(not short and not same, 'the record check sees every state that is written and changes no text%s' % ''.join('; not so: %r' % p for p in (short + same)[:3]))
+say(moved >= 20, 'the lever no-walker-loops moves %d of %d texts (floor 20)' % (moved, len(asked)))
 sys.exit(fails != 0)
