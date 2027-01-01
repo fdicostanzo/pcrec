@@ -1,0 +1,44 @@
+diff --git a/memfn/src/window_find.c b/memfn/src/window_find.c
+index 13591d31e..dfe3630b8 100644
+--- a/memfn/src/window_find.c
++++ b/memfn/src/window_find.c
+@@ -614,9 +614,9 @@ int wf_fn_define(mf_art *art, wf_rc *rc, mf_sink *out)
+  *   #define <UP>_MF<h>_WT(S, N, C) TEST
+  *   #if defined(__GNUC__) && !defined(__clang__)
+  *   #define <UP>_MF<h>_WL(S, N, C, F) { const unsigned char *P = START, *L = LIM;
+- *       for (; P < L; P++) { if (__builtin_expect(!(STOP), 1)) continue;
++ *       for (;;) { while (P < L && !(STOP)) P++; if (!(P < L)) break;
+  *       C = (size_t)(P - S); if (!(BOUND)) break;
+- *       if <UP>_MF<h>_WT(S, N, C) { F = 1; break; } } }
++ *       if <UP>_MF<h>_WT(S, N, C) { F = 1; break; } P++; } }
+  *   #else
+  *   #define <UP>_MF<h>_WL(S, N, C, F) for (;;) { HEAD if <UP>_MF<h>_WT(S, N, C)
+  *       { F = 1; break; } NEXT; }
+@@ -640,7 +640,8 @@ int wf_fn_define(mf_art *art, wf_rc *rc, mf_sink *out)
+  * C to |clo| or F + |clo|, past N when N is shorter (R-12, r426 LOOP-1): at
+  * such a site START is `S + (C < N ? C : N)`, and P = L (or past L) leaves
+  * with F = 0, today's answer. So no pointer outside [S, S + N] is formed and
+- * no byte today's walk does not read is read. A byte that is not a stop goes round under the hint; at a stop C is
++ * no byte today's walk does not read is read. A byte that is not a stop goes round the `while` (R-69 v2, P1:
++ * no hint, the step before the head, walk_bound.md rev 4); at a stop C is
+  * set and the test asked, so F, and C where F = 1, are today's. STOP is the
+  * stop's membership test over that byte, the compare chain at every site
+  * (R-69 deleted R-67's bit test, walk_bound.md §3.1). The `#if` stands only here, in
+@@ -742,9 +743,14 @@ int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
+         return kit_fail(art, WF_FIND_ID ": out of memory");
+     kb_init(&g, art->a);
+     kb_printf(&g, "{ const unsigned char *%s = %s, *%s = %s; ", rc->P, start.p, rc->L, lim.p);
+-    kb_printf(&g, "for (; %s < %s; %s++) { if (__builtin_expect(!(%s), 1)) continue; ", rc->P, rc->L, rc->P, st.p);
+-    kb_printf(&g, "%s = (size_t)(%s - %s); if (!(%s)) break; if %s(%s, %s, %s) { %s = 1; break; } } } ",
+-              rc->C, rc->P, rc->S, bound.p, rc->WT, rc->S, rc->N, rc->C, rc->F);
++    /* R-69 v2 (P1, lane r69b): the walk is a `while` on P, then the stop block, so gcc places the
++     * step before the walk's head as it does for the #else arm's walk: a byte that is not a stop
++     * takes one taken jump, whatever the stop test's branches (r69zwhy: the `for` with its step
++     * after the test took two where a test branch left on "not a stop"). */
++    kb_printf(&g, "for (;;) { while (%s < %s && !(%s)) %s++; if (!(%s < %s)) break; ", rc->P, rc->L, st.p, rc->P,
++              rc->P, rc->L);
++    kb_printf(&g, "%s = (size_t)(%s - %s); if (!(%s)) break; if %s(%s, %s, %s) { %s = 1; break; } %s++; } } ",
++              rc->C, rc->P, rc->S, bound.p, rc->WT, rc->S, rc->N, rc->C, rc->F, rc->P);
+     kb_init(&o, art->a);
+     kb_puts(&o, "for (;;) { ");
+     if (w->srch->head(rc, &o, bound.p)) return -1;

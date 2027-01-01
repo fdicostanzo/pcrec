@@ -1,0 +1,80 @@
+== P1
+# jumps_all: mode s O=/var/tmp/pcrec-claude/scratch/r69b/exp:O N=/var/tmp/pcrec-claude/scratch/r69b/exp:P1 cc=gcc-16 cflags-O='' cflags-N='' rows 13
+g0000	test	site1	O j=1(238/238) i=8 b=cond	N j=2(238/238) i=9 b=cond	BAR FAIL worse=238 better=0
+g0004	test	site1	O j=1(188/188) i=8 b=cond	N j=2(188/188) i=9 b=cond	BAR FAIL worse=188 better=0
+g0060	test	site1	O j=1(245/245) i=11 b=cond	N j=2(245/245) i=12 b=cond	BAR FAIL worse=245 better=0
+z0016	test	site1	O j=1(249/249) i=6 b=cond	N j=2(249/249) i=8 b=cond	BAR FAIL worse=249 better=0
+z0098	one	site1	O j=1(248/248) i=10 b=cond	N j=1(248/248) i=10 b=cond	ok worse=0 better=0
+z0101	one	site1	O j=1(248/248) i=10 b=cond	N j=1(248/248) i=10 b=cond	ok worse=0 better=0
+z0090	test	site1	O j=1(252/252) i=11 b=cond	N j=2(252/252) i=12 b=cond	BAR FAIL worse=252 better=0
+z0020	test	site1	O j=2(114/114) i=8 b=uncond	N j=2(114/114) i=9 b=cond	ok worse=0 better=0
+z0045	test	site1	O j=2(252/252) i=10 b=uncond	N j=2(252/252) i=11 b=cond	ok worse=0 better=0
+z0084	test	site1	O j=2(245/245) i=11 b=uncond	N j=2(245/245) i=12 b=cond	ok worse=0 better=0
+z0071	one	site1	O j=1(251/251) i=9 b=cond	N j=1(251/251) i=9 b=cond	ok worse=0 better=0
+z0108	test	site1	O j=1(251/251) i=11 b=cond	N j=2(251/251) i=13 b=cond	BAR FAIL worse=251 better=0
+g0062	test	site1	O j=3(54/253) i=13 b=cond+uncond/uncond	N j=2(253/253) i=13 b=cond	FAILV worse=199 better=54
+jumps_all: COMPLETE rows 13 read 13 fail 6 failv 1 ok 6 unmatched 0 unread 0 nowalk 0 | wt-test rows 10 N-uncond 0
+== A
+# jumps_all: mode s O=/var/tmp/pcrec-claude/scratch/r69b/exp:O N=/var/tmp/pcrec-claude/scratch/r69b/exp:A cc=gcc-16 cflags-O='' cflags-N='' rows 13
+g0000	test	site1	O j=1(238/238) i=8 b=cond	N j=2(238/238) i=9 b=cond	BAR FAIL worse=238 better=0
+g0004	test	site1	O j=1(188/188) i=8 b=cond	N j=2(188/188) i=9 b=cond	BAR FAIL worse=188 better=0
+g0060	test	site1	O j=1(245/245) i=11 b=cond	N j=2(245/245) i=12 b=cond	BAR FAIL worse=245 better=0
+z0016	test	site1	O j=1(249/249) i=6 b=cond	N j=2(249/249) i=8 b=cond	BAR FAIL worse=249 better=0
+z0098	one	site1	O j=1(248/248) i=10 b=cond	N j=1(248/248) i=10 b=cond	ok worse=0 better=0
+z0101	one	site1	O j=1(248/248) i=10 b=cond	N j=1(248/248) i=10 b=cond	ok worse=0 better=0
+z0090	test	site1	O j=1(252/252) i=11 b=cond	N j=2(252/252) i=12 b=cond	BAR FAIL worse=252 better=0
+z0020	test	site1	O j=2(114/114) i=8 b=uncond	N j=2(114/114) i=9 b=cond	ok worse=0 better=0
+z0045	test	site1	O j=2(252/252) i=10 b=uncond	N j=2(252/252) i=11 b=cond	ok worse=0 better=0
+z0084	test	site1	O j=2(245/245) i=11 b=uncond	N j=2(245/245) i=12 b=cond	ok worse=0 better=0
+z0071	one	site1	O j=1(251/251) i=9 b=cond	N j=1(251/251) i=9 b=cond	ok worse=0 better=0
+z0108	test	site1	O j=1(251/251) i=11 b=cond	N j=2(251/251) i=13 b=cond	BAR FAIL worse=251 better=0
+g0062	test	site1	O j=3(54/253) i=13 b=cond+uncond/uncond	N j=2(253/253) i=13 b=cond	FAILV worse=199 better=54
+jumps_all: COMPLETE rows 13 read 13 fail 6 failv 1 ok 6 unmatched 0 unread 0 nowalk 0 | wt-test rows 10 N-uncond 0
+== B
+# jumps_all: mode s O=/var/tmp/pcrec-claude/scratch/r69b/exp:O N=/var/tmp/pcrec-claude/scratch/r69b/exp:B cc=gcc-16 cflags-O='' cflags-N='' rows 13
+g0000	test	site1	O j=1(238/238) i=8 b=cond	N j=2(238/238) i=7 b=cond	BAR FAIL worse=238 better=0
+g0004	test	site1	O j=1(188/188) i=8 b=cond	N j=2(188/188) i=7 b=cond	BAR FAIL worse=188 better=0
+g0060	test	site1	O j=1(245/245) i=11 b=cond	N j=2(245/245) i=10 b=cond	BAR FAIL worse=245 better=0
+z0016	test	site1	O j=1(249/249) i=6 b=cond	N j=2(249/249) i=8 b=cond	BAR FAIL worse=249 better=0
+z0098	one	site1	O j=1(248/248) i=10 b=cond	N j=1(248/248) i=10 b=cond	ok worse=0 better=0
+z0101	one	site1	O j=1(248/248) i=10 b=cond	N j=1(248/248) i=10 b=cond	ok worse=0 better=0
+z0090	test	site1	O j=1(252/252) i=11 b=cond	N j=2(252/252) i=12 b=cond	BAR FAIL worse=252 better=0
+z0020	test	site1	O j=2(114/114) i=8 b=uncond	N j=2(114/114) i=9 b=cond	ok worse=0 better=0
+z0045	test	site1	O j=2(252/252) i=10 b=uncond	N j=2(252/252) i=11 b=cond	ok worse=0 better=0
+z0084	test	site1	O j=2(245/245) i=11 b=uncond	N j=2(245/245) i=12 b=cond	ok worse=0 better=0
+z0071	one	site1	O j=1(251/251) i=9 b=cond	N j=1(251/251) i=9 b=cond	ok worse=0 better=0
+z0108	test	site1	O j=1(251/251) i=11 b=cond	N j=2(251/251) i=13 b=cond	BAR FAIL worse=251 better=0
+g0062	test	site1	O j=3(54/253) i=13 b=cond+uncond/uncond	N j=2(253/253) i=11 b=cond	FAILV worse=199 better=54
+jumps_all: COMPLETE rows 13 read 13 fail 6 failv 1 ok 6 unmatched 0 unread 0 nowalk 0 | wt-test rows 10 N-uncond 0
+== C
+# jumps_all: mode s O=/var/tmp/pcrec-claude/scratch/r69b/exp:O N=/var/tmp/pcrec-claude/scratch/r69b/exp:C cc=gcc-16 cflags-O='' cflags-N='' rows 13
+g0000	test	site1	O j=1(238/238) i=8 b=cond	N j=2(238/238) i=9 b=uncond	BAR FAIL worse=238 better=0
+g0004	test	site1	O j=1(188/188) i=8 b=cond	N j=2(188/188) i=9 b=uncond	BAR FAIL worse=188 better=0
+g0060	test	site1	O j=1(245/245) i=11 b=cond	N j=2(245/245) i=12 b=uncond	BAR FAIL worse=245 better=0
+z0016	test	site1	O j=1(249/249) i=6 b=cond	N j=1(249/249) i=7 b=cond	ok worse=0 better=0
+z0098	one	site1	O j=1(248/248) i=10 b=cond	N j=1(248/248) i=10 b=cond	ok worse=0 better=0
+z0101	one	site1	O j=1(248/248) i=10 b=cond	N j=1(248/248) i=10 b=cond	ok worse=0 better=0
+z0090	test	site1	O j=1(252/252) i=11 b=cond	N j=3(56/252) i=11 b=cond	BAR FAIL worse=56 better=0
+z0020	test	site1	O j=2(114/114) i=8 b=uncond	N j=2(114/114) i=9 b=uncond	ok worse=0 better=0
+z0045	test	site1	O j=2(252/252) i=10 b=uncond	N j=2(252/252) i=11 b=uncond	ok worse=0 better=0
+z0084	test	site1	O j=2(245/245) i=11 b=uncond	N j=2(245/245) i=12 b=uncond	ok worse=0 better=0
+z0071	one	site1	O j=1(251/251) i=9 b=cond	N j=1(251/251) i=9 b=cond	ok worse=0 better=0
+z0108	test	site1	O j=1(251/251) i=11 b=cond	N j=1(251/251) i=12 b=cond	ok worse=0 better=0
+g0062	test	site1	O j=3(54/253) i=13 b=cond+uncond/uncond	N j=3(54/253) i=12 b=cond	ok worse=0 better=0
+jumps_all: COMPLETE rows 13 read 13 fail 4 failv 0 ok 9 unmatched 0 unread 0 nowalk 0 | wt-test rows 10 N-uncond 6
+== D
+# jumps_all: mode s O=/var/tmp/pcrec-claude/scratch/r69b/exp:O N=/var/tmp/pcrec-claude/scratch/r69b/exp:D cc=gcc-16 cflags-O='' cflags-N='' rows 13
+g0000	test	site1	O j=1(238/238) i=8 b=cond	N j=2(238/238) i=7 b=uncond	BAR FAIL worse=238 better=0
+g0004	test	site1	O j=1(188/188) i=8 b=cond	N j=2(188/188) i=7 b=uncond	BAR FAIL worse=188 better=0
+g0060	test	site1	O j=1(245/245) i=11 b=cond	N j=2(245/245) i=10 b=uncond	BAR FAIL worse=245 better=0
+z0016	test	site1	O j=1(249/249) i=6 b=cond	N j=1(249/249) i=7 b=cond	ok worse=0 better=0
+z0098	one	site1	O j=1(248/248) i=10 b=cond	N j=2(218/248) i=8 b=cond	BAR FAIL worse=218 better=0
+z0101	one	site1	O j=1(248/248) i=10 b=cond	N j=2(205/248) i=8 b=cond	BAR FAIL worse=205 better=0
+z0090	test	site1	O j=1(252/252) i=11 b=cond	N j=4(56/252) i=12 b=cond+uncond/uncond	BAR FAIL worse=252 better=0
+z0020	test	site1	O j=2(114/114) i=8 b=uncond	N j=2(114/114) i=9 b=uncond	ok worse=0 better=0
+z0045	test	site1	O j=2(252/252) i=10 b=uncond	N j=2(252/252) i=11 b=uncond	ok worse=0 better=0
+z0084	test	site1	O j=2(245/245) i=11 b=uncond	N j=2(245/245) i=12 b=uncond	ok worse=0 better=0
+z0071	one	site1	O j=1(251/251) i=9 b=cond	N j=1(251/251) i=9 b=cond	ok worse=0 better=0
+z0108	test	site1	O j=1(251/251) i=11 b=cond	N j=2(251/251) i=13 b=uncond	BAR FAIL worse=251 better=0
+g0062	test	site1	O j=3(54/253) i=13 b=cond+uncond/uncond	N j=4(54/253) i=11 b=cond+uncond/uncond	BAR FAIL worse=253 better=0
+jumps_all: COMPLETE rows 13 read 13 fail 8 failv 0 ok 5 unmatched 0 unread 0 nowalk 0 | wt-test rows 10 N-uncond 9
