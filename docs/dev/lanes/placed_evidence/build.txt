@@ -1,0 +1,46 @@
+patterns 703, bad 0; cells 2613; calls an arm compared with main again 162740608, matches 52442316
+
+real	2m10.567s
+user	0m0.249s
+sys	0m0.042s
+LISTING: patterns 703, programs 8436, arms of a pattern 2844, placed functions 6946
+  Zt: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 703
+  Zu: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 703
+  Zb: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 703
+  Zc: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 703
+  Zm: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 16
+  Zn: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 16
+  EVEN: 0 arms of a pattern are not at 0, 16, 32, 48 equally often
+alignments gcc wrote inside placed functions; to 64: the code from there on keeps its place whatever the padding; to 32: it has two places
+  dfa Zt: 443 patterns; to 64:  53; to 32 but not 64:  97; none: 293; with a runnable function in .text.unlikely:   4
+  dfa Zu: 443 patterns; to 64:  53; to 32 but not 64:  97; none: 293; with a runnable function in .text.unlikely:   4
+  dfa Zb: 443 patterns; to 64:   0; to 32 but not 64: 118; none: 325; with a runnable function in .text.unlikely:  13
+  dfa Zc: 443 patterns; to 64:   0; to 32 but not 64: 118; none: 325; with a runnable function in .text.unlikely:  13
+  dfa Zm:  15 patterns; to 64:   2; to 32 but not 64:   0; none:  13; with a runnable function in .text.unlikely:   0
+  dfa Zn:  15 patterns; to 64:   2; to 32 but not 64:   0; none:  13; with a runnable function in .text.unlikely:   0
+  vm  Zt: 260 patterns; to 64: 130; to 32 but not 64:  23; none: 107; with a runnable function in .text.unlikely: 121
+  vm  Zu: 260 patterns; to 64: 130; to 32 but not 64:  23; none: 107; with a runnable function in .text.unlikely: 121
+  vm  Zb: 260 patterns; to 64: 124; to 32 but not 64:  24; none: 112; with a runnable function in .text.unlikely: 120
+  vm  Zc: 260 patterns; to 64: 124; to 32 but not 64:  24; none: 112; with a runnable function in .text.unlikely: 120
+  vm  Zm:   1 patterns; to 64:   1; to 32 but not 64:   0; none:   0; with a runnable function in .text.unlikely:   1
+  vm  Zn:   1 patterns; to 64:   1; to 32 but not 64:   0; none:   0; with a runnable function in .text.unlikely:   1
+
+real	0m11.521s
+user	0m0.104s
+sys	0m0.026s
+PLANT, placed as 112 did: patterns 703, programs 8436, arms of a pattern 2844, placed functions 6946
+  Zt: patterns whose functions take 1, 2, 3, 4 offsets: 219, 167, 0, 317
+  Zu: patterns whose functions take 1, 2, 3, 4 offsets: 219, 167, 0, 317
+  Zb: patterns whose functions take 1, 2, 3, 4 offsets: 164, 182, 0, 357
+  Zc: patterns whose functions take 1, 2, 3, 4 offsets: 164, 182, 0, 357
+  Zm: patterns whose functions take 1, 2, 3, 4 offsets: 3, 0, 0, 13
+  Zn: patterns whose functions take 1, 2, 3, 4 offsets: 3, 0, 0, 13
+  REFUSED: 1470 arms of a pattern are not at 0, 16, 32, 48 equally often
+    e.g. 0 Zb not even [[(0, 6), (32, 6)], [(16, 6), (48, 6)]]
+    e.g. 0 Zc not even [[(0, 6), (32, 6)], [(16, 6), (48, 6)]]
+    e.g. 1 Zb not even [[(0, 6), (32, 6)], [(0, 6), (32, 6)]]
+plant caught
+
+real	0m31.438s
+user	0m0.106s
+sys	0m0.023s

@@ -1,0 +1,13 @@
+PLANT a gain of 20 % everywhere: UNIT C STANDS
+PLANT unit C loses 20 % on the word lists, the mend 5 % better than main there: UNIT C WITH THE MEND STANDS
+PLANT the mend loses 1 % on the word lists: OPEN
+PLANT both lose 10 % on the word lists: UNIT C STANDS BUT FOR KINDS
+PLANT both lose 4 % where ten bytes or more stay, corpus: UNIT C FALLS
+PLANT the same text four times: no gain: OPEN
+selftest holds
+PLANT word lists lose 20 % at offset 48 only: LOSS at [48]; other lines with a loss 0
+PLANT word lists lose 20 % at every offset: LOSS at [0, 16, 32, 48]; other lines with a loss 0
+PLANT nothing loses: LOSS at []; other lines with a loss 0
+PLANT one pattern loses at 16 and 32 only: LOSS at [16, 32]; other lines with a loss 0
+PLANT unit C pinned at 48 on one pattern: refused, exit 1: arm-cells 10634 of 10634, without twelve placements: 0; arms not at every offset equally often: 1 [(7258, 'b', [(48, 12)])]
+selftest holds
