@@ -1,0 +1,14 @@
+# python3 -I docs/dev/lanes/r448fix_evidence/lintmut.py TREE SCRATCH  (SCRATCH/dev/simd_levels built from tests/memfn/simd_levels.c + build/libpcrec.a; tip build, gcc-16, Mac)
+# columns: mutation, target, the as-built text's verdict, then the three WL_PLANTS controls (1) (2) (3)
+none      x86-64     built=green  red red red
+none      x86-64-v3  built=green  red red red
+none      armv8-a    built=green  red red red
+(1) copy  x86-64     built=green  NOT red red
+(1) copy  x86-64-v3  built=green  NOT red red
+(1) copy  armv8-a    built=green  NOT red red
+(2) place x86-64     built=green  red NOT red
+(2) place x86-64-v3  built=green  red NOT red
+(2) place armv8-a    built=green  red NOT red
+(3) walk  x86-64     built=green  red red NOT
+(3) walk  x86-64-v3  built=green  red red NOT
+(3) walk  armv8-a    built=green  red red NOT

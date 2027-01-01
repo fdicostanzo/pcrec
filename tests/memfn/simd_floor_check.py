@@ -340,7 +340,7 @@ def walk_pairs(toff, tcut):
 # `#endif`) and the pair's `#define` line is that `#else` line BYTE FOR BYTE, the pair stands DIRECTLY AFTER that
 # block in the ON text (its `#endif` the line before the `#undef`), and the same site's walk pair (NAME less its
 # `WL`, plus `WV`) is admitted. Anywhere else the pair is named (`the WL pair of NAME ...`) and admitted nowhere
-# (its in-script control: WL_PLANTS' "the WL pair ahead of its block"; a mech row for it is OWED, its id main's).
+# (its in-script controls: WL_PLANTS, one per admission clause, R-10 item 4; a mech row for it is OWED, its id main's).
 WL_NAME = r'[A-Z_][A-Z0-9_]*_MF[0-9]+_WL'
 WL_UNDEF = re.compile(r'^#undef (?P<name>%s)$' % WL_NAME)
 WL_ELSE_LINE = re.compile(r'^#else\n(#define (%s)\(.*)\n#endif$' % WL_NAME, re.M)
@@ -1000,7 +1000,32 @@ def _wl_ahead(toff, ton):
     return toff, rest[:b.start()] + m.group(0) + rest[b.start():]
 
 
-WL_PLANTS = [('the WL pair ahead of its block', 'guard lint: the WL pair of', _wl_ahead)]
+def _wl_not_copy(toff, ton):
+    """clause (1): the one-arm WL pair's `#define` no longer the `#else` line's byte copy (its window bound cut: the
+    one-arm is the LIVE loop at a vector level, r448 SHAPE-2's slip), everything else as built."""
+    m = re.search(r'^#undef (%s)\n(#define \1\(.*)\n' % WL_NAME, ton, re.M)
+    if not m:
+        return toff, ton
+    d = re.sub(r'if \(!\(\w+_mf\d+_c(?: \+ \d+)? < \w+_mf\d+_n\)\) break; ', '', m.group(2), count=1)
+    return toff, ton[:m.start(2)] + d + ton[m.end(2):]
+
+
+def _wl_no_walk(toff, ton):
+    """clause (3): the site's walk pair renamed to another handle's stem (W_PLANTS' first shape), so no walk pair
+    is admitted at the WL pair's site; the WL pair itself as built (r448 ROWS-4)."""
+    return _wp_edit(lambda pair, name: re.sub(r'_MF\d+_WV\b', '_MF9_WV', pair))(toff, ton)
+
+
+# THE LINT'S PER-CLAUSE CONTROLS for the one-arm WL pair (R-10 item 4; r448 ROWS-4, SHAPE-2): one plant per admission
+# clause of wl_pairs, each RED by the one line only that clause writes (deleting the clause turns its control
+# "NOT rejected"): (1) the byte copy (a non-copy pair is not admitted, so its `#define` line reads inserted),
+# (2) the place (R-8 (a)), (3) the site's walk pair. Run at every vector target; the portable layout writes no pair.
+WL_PLANTS = [
+    ("(1) the one-arm WL pair not the #else line's byte copy", "' inserted", _wl_not_copy),
+    ('(2) the WL pair ahead of its block', 'does not stand directly after its block', _wl_ahead),
+    ('(3) the WL pair at a site with no admitted walk pair', 'stands at a site with no admitted walk pair',
+     _wl_no_walk),
+]
 
 
 W_PLANTS = [
@@ -1657,7 +1682,10 @@ def main():
                     bad('%s: WL control %s did not apply' % (tn, name))
                     continue
                 _, _, why = text_legs(ptoff, pton, t, admitted(t, levels))
-                if any(w.startswith(leg) for w in why):
+                # by the clause's OWN line: (1)'s is the pair's `#define` read as inserted text
+                own = [w for w in why if leg in w and (not leg.startswith("'") or
+                                                       w.startswith("guard lint: '#define ") and '_WL(' in w)]
+                if own:
                     ok('%s: WL control %s rejected by %s' % (tn, name, leg))
                 else:
                     bad('%s: WL control %s NOT rejected by %s (%r)' % (tn, name, leg, why[:2]))

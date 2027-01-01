@@ -1,0 +1,46 @@
+# python3 -I docs/dev/lanes/r448fix_evidence/shapemut.py TREE TREE/build/pcrec OUTDIR  (tip build, gcc-16, Mac; 2027-01-01)
+unmutated: checks passed: 86 / checks failed: 0
+no-walk-macro   KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [no-walk-macro] (i) every walk-macro line ahead of the block cut at portable: red by ['stray', 'undo'], declared ['no-walk-macro', 'stray', 'undo'] (the clause cannot fail t
+place           KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [place] the block moved into the function body at portable: red by nothing, declared ['place'] (the clause cannot fail there, or fails through another)
+pair-dropped    KILLED by its own control (1 line(s))
+                FAIL: [wrap-shape-control] [pair-dropped] the PLACE CLAUSE's pair dropped (its GUARDED bytes with it) at vector: red by nothing, declared ['pair-dropped'] (the clause cannot fail there, or fails throu
+pair-at-scalar  KILLED by its own control (1 line(s))
+                FAIL: [wrap-shape-control] [pair-at-scalar] a one-arm pair written where no level's walk is in force at portable: red by ['guarded'], declared ['guarded', 'pair-at-scalar'] (the clause cannot fail the
+pair-copy       KILLED by its own control (1 line(s))
+                FAIL: [wrap-shape-control] [pair-copy] the one-arm's window bound cut (the LIVE loop at a vector level) at vector: red by nothing, declared ['pair-copy'] (the clause cannot fail there, or fails throug
+else-arm        KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [else-arm] the #else arm's advance cut at portable: red by ['stray', 'undo'], declared ['else-arm', 'stray', 'undo'] (the clause cannot fail there, or fails through another)
+not-b-walk      KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [not-b-walk] the walk macro's body not B-walk's (both texts) at portable: red by ['?'], declared ['not-b-walk'] (the clause cannot fail there, or fails through another)
+band            KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [band] the walk's stop test at five compares (both texts) at portable: red by ['literal'], declared ['band'] (the clause cannot fail there, or fails through another)
+not-chain       KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [not-chain] the walk's stop test not a compare chain (both texts) at portable: red by ['literal'], declared ['not-chain'] (the clause cannot fail there, or fails through ano
+bound-folded    KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [bound-folded] the gcc arm written as R-67's first form (S6075's text) at portable: red by ['literal'], declared ['bound-folded'] (the clause cannot fail there, or fails thr
+literal         KILLED by its own control (4 line(s))
+                FAIL: [wrap-shape-control] [literal] the gcc arm's window bound cut at portable: red by nothing, declared ['literal'] (the clause cannot fail there, or fails through another)
+redefined       KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [redefined] (iii) the walk macro redefined between the block and the use (both texts) at portable: red by nothing, declared ['redefined'] (the clause cannot fail there, or f
+uses            KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [uses] the use written twice at portable: red by ['undo'], declared ['undo', 'uses'] (the clause cannot fail there, or fails through another)
+guarded         KILLED by its own control (1 line(s))
+                FAIL: [wrap-shape-control] [guarded] SIMD_GUARDED_BYTES written under the pair's bytes at vector: red by ['undo'], declared ['guarded', 'undo'] (the clause cannot fail there, or fails through another)
+stray           KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [stray] a loop macro's name outside the block and the use (both texts) at portable: red by nothing, declared ['stray'] (the clause cannot fail there, or fails through anothe
+undo            KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [undo] the window bound written from d (0) in every WL arm (SHAPE-1's fear class) at portable: red by nothing, declared ['undo'] (the clause cannot fail there, or fails thro
+move-call       KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [move-call] a mover holding no loop macro's use at portable: red by ['undo'], declared ['move-call', 'undo'] (the clause cannot fail there, or fails through another)
+class           KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [class] the witness declared at another class at portable: red by nothing, declared ['class'] (the clause cannot fail there, or fails through another)
+holds           KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [holds] the witness's body without the substring it names at portable: red by nothing, declared ['holds'] (the clause cannot fail there, or fails through another)
+no-move         KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [no-move] a witness that does not move at portable: red by ['holds'], declared ['no-move'] (the clause cannot fail there, or fails through another)
+null-no-walk    KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [null-no-walk] a null with no walk macro at portable: red by ['null-text'], declared ['null-no-walk'] (the clause cannot fail there, or fails through another)
+null-text       KILLED by its own control (2 line(s))
+                FAIL: [wrap-shape-control] [null-text] a null holding the loop macro at portable: red by nothing, declared ['null-text'] (the clause cannot fail there, or fails through another)

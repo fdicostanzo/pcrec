@@ -69,11 +69,21 @@ mechanisms rule, never a second copy):
       are read from the SAME artifact's walk macro and `#else` arm, never
       from the pattern; each witness declares its CLASS (d = 0 with w > 0,
       d > 0 with w > d, w = d > 0, w = d = 0, RAISE) and one whose read
-      class differs reports "witness lost its class". IN-SCRIPT CONTROLS
-      (each must be red, each naming the witness class it bites at): the
-      bound cut (w > d), LIM written with w (w > d: at w = d the two LIMs
-      are one text), the `#else` bound changed, the block moved into the
-      function body.
+      class differs reports "witness lost its class". IN-SCRIPT CONTROLS:
+      THE PER-CLAUSE TABLE (R-10 item 4; review r448 SHAPE-1..SHAPE-5):
+      every clause of this form (WL_CLAUSES: the shape's, the cell's, the
+      witness's, the null's, each by the words only it writes) has ONE
+      planted control at `\\d{8}` at the portable layout AND at one vector
+      target (VECTOR_CONTROL_TARGET), red by EXACTLY its declared clauses,
+      so a deleted clause fails its own control even where another clause
+      reds the same text (docs/dev/lanes/r448fix_evidence/shapemut.py
+      deletes each clause in turn: 22 of 22 fail their own control); a
+      clause one layout cannot hold is N/A there and printed so. Among
+      them: "bound folded" on S6075's text, the bound written from d in
+      every WL arm (only the undo sees it), the one-arm not the `#else`
+      copy and the pair dropped (the LIVE loop at a vector level), (iii)
+      planted in both texts. Then the bound cut and LIM written with w at
+      the d > 0 witness (at d = 0 the two LIMs are one text).
 
 THE MAKE-TIER ARM (this file's main, run by tests/memfn/run_simd_floor.sh
 beside C18, `make test-memfn-simdfloor`): over every distinct corpus pattern
@@ -506,47 +516,225 @@ def wl_class(dflt):
     return "w=d=0" if w == d == 0 else "d=0<w" if d == 0 else "w=d>0" if w == d else "0<d<w"
 
 
-def wl_controls(deny, dflt, cls):
-    """The walk-loop form's in-script controls over one witness's pair (walk_bound.md §6.2; R-9): [(name, red)].
-    Each edit is made on the DEFAULT text and must read red; `cls` names the witness class it is run at."""
+# ---- THE HARD GATE'S PER-CLAUSE TABLE (R-10 item 4; r448 SHAPE-1..SHAPE-5) ----------------------------------
+# Every clause of the walk-loop form (wl_shape's, the cell's, the witness's, the null's) by the words only it writes,
+# and, per clause, ONE planted control that is red THROUGH it: the control's red clauses must be EXACTLY its declared
+# set, which holds the clause, so deleting the clause (or weakening it) turns its own control into a failure even
+# where another clause also reds the same text. Each control runs on `\d{8}` (d = 0 < w) at the portable layout and
+# at one vector target (VECTOR_CONTROL_TARGET: its walk is the level's, so the PLACE CLAUSE's pair stands); a clause
+# one layout cannot hold (a pair at the portable layout) is N/A there, and says so. Edits are made on the default
+# text (and on the deny's where the edit must not reach the undo); GUARDED_BYTES is kept as the kit counts it.
+WL_CLAUSES = {
+    "no-walk-macro": "is defined before the WL block",
+    "place": "does not stand directly after the walk macro in force",
+    "pair-dropped": "the one-arm WL pair does not stand directly after the block",
+    "pair-at-scalar": "a one-arm WL pair where no vector level's walk is in force",
+    "pair-copy": "the one-arm WL pair is not the #else line's byte copy",
+    "else-arm": "the #else arm is not today's loop",
+    "not-b-walk": "the walk macro's body is not B-walk's",
+    "band": "a loop macro at a walk of",
+    "not-chain": "the walk's stop test is not a compare chain",
+    "bound-folded": "bound folded",
+    "literal": "the gcc arm is not the design's literal",
+    "redefined": "is redefined between the WL block and its use",
+    "uses": "not one use per defined site",
+    "guarded": "bytes are not in the artifact's SIMD_GUARDED_BYTES",
+    "stray": "lies outside the declared block and use",
+    "undo": "is not the deny's text",
+    "move-call": "moves=",
+    "class": "witness lost its class",
+    "holds": "its body does not hold",
+    "no-move": "the witness does not move",
+    "null-no-walk": "holds no walk macro",
+    "null-text": "a text other than the deny's, at a null of the band",
+}
+VECTOR_CONTROL_TARGET = "armv8-a"     # the one vector target the controls run at (R-10 item 4): the Mac's own family
+
+
+def wl_fired(probs):
+    """the WL_CLAUSES keys whose words stand in `probs` (a problem naming no clause is "?", never dropped)"""
+    got = {k for k, v in WL_CLAUSES.items() for p in probs if v in p}
+    if any(not any(v in p for v in WL_CLAUSES.values()) for p in probs):
+        got.add("?")
+    return got
+
+
+def cell_probs(form, wtxt, dtxt):
+    """(moves, problems) of one compiled default/deny pair: the cell's own clause, then the form's shape"""
+    moves = wtxt != dtxt
+    nc = calls_in(form, wtxt)
+    probs = []
+    if moves != (nc > 0) or calls_in(form, dtxt):
+        probs.append(f"moves={moves} calls={nc} (the deny's artifact holds {calls_in(form, dtxt)})")
+    if moves:
+        probs += shape_diff(form, dtxt, wtxt)[0]
+    return moves, probs
+
+
+def witness_probs(form, ok, mv, wtxt, holds, what, wcls):
+    """a witness cell's own clauses over its default text: its declared class (walk-loop), that it moves, and that
+    its body holds the substring it names"""
+    probs = []
+    if form == "walk-loop" and wcls and wl_class(wtxt) != wcls:
+        probs.append(f"witness lost its class: declared {wcls}, read {wl_class(wtxt)}")
+    if form == "walk-loop":
+        body = WL_BLOCK.search(wtxt or b"")
+        body = body.group("g") if body and wl_site_ok(body) else None
+    else:
+        body = WV_DEF.search(wtxt or b"")
+        body = body.group(6) if body and wv_stem_ok(body) else None
+    if not ok or not mv:
+        probs.append("the witness does not move (compiled %s)" % ok)
+    elif not body or holds.encode() not in body:
+        probs.append(f"its body does not hold {holds!r} ({what})")
+    return probs
+
+
+def null_probs(wok, wtxt, dok, dtxt):
+    """a null witness's clauses: it compiles, walks, and keeps the deny's text"""
+    if not (wok and dok):
+        return [f"does not compile (default {wok}, deny {dok})"]
+    if b"_WV(" not in wtxt:
+        return ["holds no walk macro (the null no longer walks)"]
+    if b"_WL(" in wtxt or wtxt != dtxt:
+        return ["a loop macro, or a text other than the deny's, at a null of the band"]
+    return []
+
+
+def _guarded_by(txt, delta):
+    """txt with its SIMD_GUARDED_BYTES value moved by `delta` (as the kit would count an edited pair), width kept"""
+    gm = WL_GUARDED.search(txt)
+    if not gm:
+        return txt
+    v = b"%0*x" % (len(gm.group(2)), int(gm.group(2), 16) + delta)
+    return txt[:gm.start(2)] + v + txt[gm.end(2):]
+
+
+def wl_clause_controls(deny, dflt, layout, holds):
+    r"""[(clause, control, declared red set, fired set or None where the edit did not apply)] over the `\d{8}`
+    pair (deny, dflt) at `layout` ("portable" or "vector"); N/A rows are left out and listed by wl_clause_na."""
     bm = [m for m in WL_BLOCK.finditer(dflt) if wl_site_ok(m)]
     if not bm:
-        return [(f"(no WL block at the control's witness, {cls})", False)]
+        return [("(no WL block)", f"the control's witness at the {layout} layout", {"-"}, None)]
     m = bm[0]
     g, o, H = m.group("g"), m.group("o"), m.group("H")
+    pre = m.group("up") + b"_MF" + m.group("h")
+    wv, wl = pre + b"_WV", pre + b"_WL"
     e = WL_ELSE.match(o)
     w = int(e.group(4) or 0) if e else 0
-    cut = re.sub(rb"if \(!\(" + re.escape(H) + rb"c( \+ \d+)? < " + re.escape(H) + rb"n\)\) break; ", b"", g, count=1)
-    limw = re.sub(rb"\*" + re.escape(H) + rb"l = [^;]*;",
-                  lambda _: b"*" + H + b"l = " + H + b"s + (" + H + b"n > %d ? " % w + H + b"n - %d : 0);" % w, g, count=1)
-    ob = o.replace(b"c + %d < " % w if w else b"c < ", b"c + %d < " % (w + 1), 1)
-    gnu = lambda arm: dflt[:m.start("g")] + arm + dflt[m.end("g"):]
-    els = lambda arm: dflt[:m.start("o")] + arm + dflt[m.end("o"):]
-    block = dflt[m.start():m.end()]
+    base = wl_wv_at(dflt, m)[0] or b""
     use = WLCALL.search(dflt, m.end())
-    moved = redef = None
+    block = dflt[m.start():m.end()]
+    gnu = lambda arm: dflt[:m.start("g")] + arm + dflt[m.end("g"):]
+    rows = []
+
+    def row(clause, name, want, d, dn=None, form_cell=True, **kw):
+        if d is None or (d == dflt and (dn is None or dn == deny)):
+            rows.append((clause, name, want, None))
+            return
+        dn = deny if dn is None else dn
+        mv, probs = cell_probs("walk-loop", d, dn)
+        if kw.get("witness"):
+            probs += witness_probs("walk-loop", True, mv, d, kw.get("holds", holds), "control", kw.get("cls", "d=0<w"))
+        rows.append((clause, name, want, wl_fired(probs)))
+
+    def in_both(old, new):
+        """the same one edit in the default and the deny (it must not reach the undo)"""
+        return (dflt.replace(old, new, 1) if old in dflt else None), (deny.replace(old, new, 1) if old in deny else None)
+
+    # wl_shape's clauses
+    head = re.sub(rb"^(?:#undef|#define) " + re.escape(wv) + rb"\b[^\n]*\n", b"", dflt[:m.start()], flags=re.M)
+    # (the site is skipped past this clause, so its use stays unreplaced: the stray clause and the undo red too)
+    row("no-walk-macro", "(i) every walk-macro line ahead of the block cut", {"no-walk-macro", "stray", "undo"},
+        head + dflt[m.start():])
     if use:
         ls = dflt.rfind(b"\n", 0, use.start()) + 1
-        moved = dflt[:m.start()] + dflt[m.end():ls] + block + dflt[ls:]
-        wv = m.group("up") + b"_MF" + m.group("h") + b"_WV"
-        base = wl_wv_at(dflt, m)[0] or b""
-        redef = dflt[:m.end()] + b"#undef " + wv + b"\n#define " + wv + b"(" + H + b"s, " + H + b"n, " + H + b"c) " \
-            + base + b"\n" + dflt[m.end():]
-    # (i) no walk macro before the block: every `#define`/`#undef` line of the site's WV ahead of it cut
-    wv = m.group("up") + b"_MF" + m.group("h") + b"_WV"
-    head = re.sub(rb"^(?:#undef|#define) " + re.escape(wv) + rb"\b[^\n]*\n", b"", dflt[:m.start()], flags=re.M)
-    nowv = head + dflt[m.start():]
-    out = []
-    for name, txt in ((f"the bound cut ({cls})", gnu(cut) if cut != g else None),
-                      (f"LIM written with w ({cls})", gnu(limw) if limw != g else None),
-                      (f"the #else bound changed ({cls})", els(ob) if ob != o else None),
-                      (f"the block moved into the function body ({cls})", moved),
-                      (f"(i) a WL block with no walk macro defined before it ({cls})", nowv if nowv != dflt else None),
-                      (f"(iii) the walk macro redefined between the WL block and its use ({cls})", redef)):
-        out.append((name, txt is not None and bool(wl_shape(deny, txt)[0])))
-    # (ii) the portable layout, as built, is GREEN (a control that proves the rule admits what the kit writes)
-    out.append((f"(ii) the portable layout as built reads green ({cls})", not wl_shape(deny, dflt)[0]))
-    return out
+        row("place", "the block moved into the function body", {"place"},
+            dflt[:m.start()] + dflt[m.end():ls] + block + dflt[ls:])
+    pair = m.group("pair")
+    if layout == "vector":
+        row("pair-dropped", "the PLACE CLAUSE's pair dropped (its GUARDED bytes with it)", {"pair-dropped"},
+            _guarded_by(dflt[:m.start("pair")] + dflt[m.end("pair"):], -len(pair or b"")) if pair else None)
+        o1 = m.group("o1") or b""
+        cut1 = re.sub(rb"if \(!\(" + re.escape(H) + rb"c( \+ \d+)? < " + re.escape(H) + rb"n\)\) break; ", b"", o1,
+                      count=1)
+        row("pair-copy", "the one-arm's window bound cut (the LIVE loop at a vector level)", {"pair-copy"},
+            _guarded_by(dflt[:m.start("o1")] + cut1 + dflt[m.end("o1"):], len(cut1) - len(o1))
+            if pair and cut1 != o1 else None)
+        gm = WL_GUARDED.search(dflt)
+        row("guarded", "SIMD_GUARDED_BYTES written under the pair's bytes", {"guarded", "undo"},
+            dflt[:gm.start(2)] + b"0" * len(gm.group(2)) + dflt[gm.end(2):] if gm and pair else None)
+    else:
+        row("pair-at-scalar", "a one-arm pair written where no level's walk is in force",
+            {"pair-at-scalar", "guarded"},
+            dflt[:m.end()] + b"#undef " + wl + b"\n#define " + wl + b"(" + H + b"s, " + H + b"n, " + H + b"c, "
+            + H + b"f) " + o + b"\n" + dflt[m.end():] if not pair else None)
+    # (the one-arm too, at a vector level, so it stays the #else line's copy; the site is skipped past this clause)
+    oe = o.replace(H + b"c++; } ", b"} ", 1)
+    row("else-arm", "the #else arm's advance cut", {"else-arm", "stray", "undo"},
+        _guarded_by(dflt[:m.start()] + block.replace(o, oe) + dflt[m.end():], len(oe) - len(o) if pair else 0)
+        if e and oe != o else None)
+    bl = b"#define " + wv + b"(" + H + b"s, " + H + b"n, " + H + b"c) " + base + b"\n"
+    def wv_edit(nb):
+        d, dn = in_both(bl, b"#define " + wv + b"(" + H + b"s, " + H + b"n, " + H + b"c) " + nb + b"\n")
+        return d, dn
+    d, dn = wv_edit(base.replace(b"while (", b"while  (", 1))
+    row("not-b-walk", "the walk macro's body not B-walk's (both texts)", {"not-b-walk"}, d, dn)
+    tm = WV_WALK.match(base)
+    byte = tm.group(1) + b"s[" + tm.group(1) + b"c]" if tm and not tm.group(3) else None
+    if tm and byte:
+        t5 = b"(" + tm.group(4) + b" || " + b" || ".join(byte + b" == %d" % k for k in (1, 2, 3)) + b")"
+        d, dn = wv_edit(base.replace(tm.group(4), t5, 1))
+        row("band", "the walk's stop test at five compares (both texts)", {"band"}, d, dn)
+        tc = b"(" + tm.group(4) + b" || " + byte + b" == K)"
+        d, dn = wv_edit(base.replace(tm.group(4), tc, 1))
+        row("not-chain", "the walk's stop test not a compare chain (both texts)", {"not-chain"}, d, dn)
+    folded = wl_gcc_arm(base, w)[1] if tm else None
+    row("bound-folded", "the gcc arm written as R-67's first form (S6075's text)", {"bound-folded"},
+        gnu(folded) if folded else None)
+    cut = re.sub(rb"if \(!\(" + re.escape(H) + rb"c( \+ \d+)? < " + re.escape(H) + rb"n\)\) break; ", b"", g, count=1)
+    row("literal", "the gcc arm's window bound cut", {"literal"}, gnu(cut) if cut != g else None)
+    if use:
+        redef = b"#undef " + wv + b"\n#define " + wv + b"(" + H + b"s, " + H + b"n, " + H + b"c) " + base + b"\n"
+        after = dflt[m.end():m.end() + 160]
+        at = deny.find(after) if after else -1
+        row("redefined", "(iii) the walk macro redefined between the block and the use (both texts)", {"redefined"},
+            dflt[:m.end()] + redef + dflt[m.end():] if at >= 0 else None,
+            deny[:at] + redef + deny[at:] if at >= 0 else None)
+        row("uses", "the use written twice", {"uses", "undo"},
+            dflt[:use.end()] + use.group(0) + dflt[use.end():])
+    row("stray", "a loop macro's name outside the block and the use (both texts)", {"stray"},
+        dflt + b"/* " + wl + b" */\n", deny + b"/* " + wl + b" */\n")
+    # SHAPE-1: the bound written from d in EVERY WL arm (gcc, #else, the one-arm), literal and arms consistent:
+    # only the undo sees it (the deny keeps wf_bound's w)
+    if w:
+        bw = b"if (!(" + H + b"c + %d < " % w + H + b"n)) break; "
+        b0 = b"if (!(" + H + b"c < " + H + b"n)) break; "
+        nb = block.replace(bw, b0)
+        row("undo", "the window bound written from d (0) in every WL arm (SHAPE-1's fear class)", {"undo"},
+            _guarded_by(dflt[:m.start()] + nb + dflt[m.end():], -(block.count(bw) - 1) * (len(bw) - len(b0))
+                        if pair else 0) if nb != block else None)
+    # the cell's, the witness's and the null's clauses
+    row("move-call", "a mover holding no loop macro's use", {"move-call", "undo"},
+        deny + b"/* moved */\n")
+    rows.append(("class", "the witness declared at another class", {"class"},
+                 wl_fired(witness_probs("walk-loop", True, True, dflt, holds, "control", "w=d>0"))))
+    stopb = g.replace(b"*" + H + b"p", H + b"p[0]")
+    rows.append(("holds", "the witness's body without the substring it names", {"holds"},
+                 wl_fired(witness_probs("walk-loop", True, True, gnu(stopb), holds, "control", "d=0<w"))
+                 if stopb != g else None))
+    rows.append(("no-move", "a witness that does not move", {"no-move"},
+                 wl_fired(witness_probs("walk-loop", True, False, deny, holds, "control", "")) ))
+    rows.append(("null-no-walk", "a null with no walk macro", {"null-no-walk"},
+                 wl_fired(null_probs(True, deny.replace(b"_WV(", b"_XV("), True, deny))))
+    rows.append(("null-text", "a null holding the loop macro", {"null-text"},
+                 wl_fired(null_probs(True, dflt, True, deny))))
+    return rows
+
+
+def wl_clause_na(layout):
+    """the clauses one layout cannot hold, by name (their control runs at the other layout)"""
+    return ["pair-at-scalar"] if layout == "vector" else ["pair-dropped", "pair-copy", "guarded"]
 
 
 def wl_shape(deny, dflt, level=None):
@@ -759,13 +947,7 @@ def check_one(es, pcrec, form, pat, flags, timeout):
         return True, True, ["one arm refuses, the other compiles"], None
     if not wok:
         return False, False, [], None
-    moves = wtxt != dtxt
-    nc = calls_in(form, wtxt)
-    probs = []
-    if moves != (nc > 0) or calls_in(form, dtxt):
-        probs.append(f"moves={moves} calls={nc} (the deny's artifact holds {calls_in(form, dtxt)})")
-    if moves:
-        probs += shape_diff(form, dtxt, wtxt)[0]
+    moves, probs = cell_probs(form, wtxt, dtxt)
     return True, moves, probs, wtxt
 
 
@@ -823,18 +1005,7 @@ def main():
             wcells += 1
             flags = fl + ["-fmemfn-simd=" + t]
             ok, mv, probs, wtxt = check_one(es, args.pcrec, args.form, pat.encode(), flags, args.timeout)
-            if args.form == "walk-loop" and wcls and wl_class(wtxt) != wcls[0]:
-                probs.append(f"witness lost its class: declared {wcls[0]}, read {wl_class(wtxt)}")
-            if args.form == "walk-loop":
-                body = WL_BLOCK.search(wtxt or b"")
-                body = body.group("g") if body and wl_site_ok(body) else None
-            else:
-                body = WV_DEF.search(wtxt or b"")
-                body = body.group(6) if body and wv_stem_ok(body) else None
-            if not ok or not mv:
-                probs.append("the witness does not move (compiled %s)" % ok)
-            elif not body or holds.encode() not in body:
-                probs.append(f"its body does not hold {holds!r} ({what})")
+            probs += witness_probs(args.form, ok, mv, wtxt, holds, what, wcls[0] if wcls else None)
             if probs:
                 fails += [f"[wrap-shape-witness] {pat} at {t} ({what}): {pr}" for pr in probs]
             else:
@@ -849,37 +1020,65 @@ def main():
             wcells += 1
             flags = ["--no-captures", "-fmemfn-simd=" + t]
             wok, wtxt, dok, dtxt = compile_pair(es, args.pcrec, args.form, pat.encode(), flags, args.timeout)
-            probs = []
-            if not (wok and dok):
-                probs.append(f"does not compile (default {wok}, deny {dok})")
-            elif b"_WV(" not in wtxt:
-                probs.append("holds no walk macro (the null no longer walks)")
-            elif b"_WL(" in wtxt or wtxt != dtxt:
-                probs.append("a loop macro, or a text other than the deny's, at a null of the band")
+            probs = null_probs(wok, wtxt, dok, dtxt)
             if probs:
                 fails += [f"[wrap-shape-null] {pat} at {t} ({what}): {pr}" for pr in probs]
             else:
                 passed += 1
-    # THE WALK-LOOP CONTROLS (walk_bound.md §6.2; each must be red, named by the witness class it bites at):
-    # the bound cut and LIM written with w at the w > d witnesses, the #else bound changed and the block
-    # moved at \d{8}. A control that reads green means the literal cannot fail there.
-    nctl = 0
+    # THE WALK-LOOP CONTROLS (walk_bound.md §6.2; R-10 item 4): the per-clause table (WL_CLAUSES) on `\d{8}` at the
+    # portable layout and at VECTOR_CONTROL_TARGET, each control red by EXACTLY its declared clauses; then the two
+    # class-bound controls at the d > 0 witness (the bound cut, LIM written with w: at d = 0 LIM is one text either
+    # way). A control that reads other than declared means a clause cannot fail there, or fails through another.
     if args.form == "walk-loop":
-        for pat, fl, _h, _w, cls in [x for x in wits if x[4] in ("d=0<w", "0<d<w")]:
-            wok, wtxt, dok, dtxt = compile_pair(es, args.pcrec, args.form, pat.encode(), fl, args.timeout)
-            for name, red in wl_controls(dtxt or b"", wtxt or b"", cls):
-                if pat != "\\d{8}" and not name.startswith(("the bound cut", "LIM written")):
-                    continue
-                nctl += 1
-                green = name.startswith("(ii)")
-                if red:
-                    passed += 1
-                    print(f"wrap shape control {name} at {pat}: {'green, as it must be' if green else 'red'}")
+        d8 = next(x for x in wits if x[0] == "\\d{8}")
+        seen = collections.Counter()
+        for layout, lflags in (("portable", []), ("vector", ["-fmemfn-simd=" + VECTOR_CONTROL_TARGET])):
+            wok, wtxt, dok, dtxt = compile_pair(es, args.pcrec, args.form, d8[0].encode(), d8[1] + lflags,
+                                                args.timeout)
+            for clause, name, want, got in wl_clause_controls(dtxt or b"", wtxt or b"", layout, d8[2]):
+                seen[clause] += 1
+                tag = f"[{clause}] {name} at {layout}"
+                if got is None:
+                    fails.append(f"[wrap-shape-control] {tag}: did not apply")
+                elif got != want:
+                    fails.append(f"[wrap-shape-control] {tag}: red by {sorted(got) or 'nothing'}, declared "
+                                 f"{sorted(want)} (the clause cannot fail there, or fails through another)")
                 else:
-                    fails.append(f"[wrap-shape-control] {name} at {pat}: " + ("NOT green: the rule refuses the text "
-                                 "the kit writes" if green else "NOT red, the literal cannot fail there"))
-        if nctl != 9:
-            fails.append(f"[wrap-shape-control] {nctl} walk-loop controls ran, 9 expected (7 at \\d{{8}}, 2 at the d > 0 witness)")
+                    passed += 1
+                    print(f"wrap shape control {tag}: red by {sorted(got)}, as declared")
+            for clause in wl_clause_na(layout):
+                print(f"wrap shape control [{clause}] at {layout}: N/A (the layout holds no such text)")
+            # (ii) the layout as built reads green (the rule admits what the kit writes)
+            mv, probs = cell_probs(args.form, wtxt or b"", dtxt or b"")
+            if probs or not mv:
+                fails.append(f"[wrap-shape-control] (ii) the {layout} layout as built: {probs[:2]} (moves {mv})")
+            else:
+                passed += 1
+                print(f"wrap shape control (ii) the {layout} layout as built: green, as it must be")
+        missing = sorted(k for k in WL_CLAUSES if not seen[k])
+        if missing:
+            fails.append(f"[wrap-shape-control] clauses with no control at either layout: {missing}")
+        for pat, fl, _h, _w, cls in [x for x in wits if x[4] == "0<d<w"]:
+            wok, wtxt, dok, dtxt = compile_pair(es, args.pcrec, args.form, pat.encode(), fl, args.timeout)
+            bm = [m for m in WL_BLOCK.finditer(wtxt or b"") if wl_site_ok(m)]
+            if not bm:
+                fails.append(f"[wrap-shape-control] no WL block at the {cls} witness {pat}")
+                continue
+            m = bm[0]
+            g, H = m.group("g"), m.group("H")
+            w = int(WL_ELSE.match(m.group("o")).group(4) or 0)
+            cut = re.sub(rb"if \(!\(" + re.escape(H) + rb"c( \+ \d+)? < " + re.escape(H) + rb"n\)\) break; ", b"",
+                         g, count=1)
+            limw = re.sub(rb"\*" + re.escape(H) + rb"l = [^;]*;", lambda _: b"*" + H + b"l = " + H + b"s + (" + H
+                          + b"n > %d ? " % w + H + b"n - %d : 0);" % w, g, count=1)
+            for name, arm in (("the bound cut", cut), ("LIM written with w", limw)):
+                got = wl_fired(cell_probs(args.form, wtxt[:m.start("g")] + arm + wtxt[m.end("g"):], dtxt)[1]) \
+                    if arm != g else None
+                if got == {"literal"}:
+                    passed += 1
+                    print(f"wrap shape control [literal] {name} ({cls}) at {pat}: red by ['literal'], as declared")
+                else:
+                    fails.append(f"[wrap-shape-control] [literal] {name} ({cls}) at {pat}: red by {got}")
     # the witness cells ran, all of them (r411 CHECKERS-2): an emptied or cut
     # WITNESSES list must not read as a clean pass. The literal 4 is the
     # list's size at U2 (kept at U2'), written by hand.
