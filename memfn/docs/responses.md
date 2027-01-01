@@ -4330,3 +4330,9 @@ Branch lane/memfn-r62 @ 794c3c778. The landing commit is b619eaff5 (program-only
   - summary testing.md: main's, verified line bumped;
   - 8 merged clean.
 - **Tip-only red:** test-memfn-arch on S5979's SAB_FAMILY=arm64 line, fixed by an exact c4_allowlist row (c893be4b9). Every other red is also red at BASE. G2-WV: 1419/0.
+
+## ack: R-72 — the rotated byte loop on by default (D258) (2027-01-01)
+
+- Taken now, ahead of R-69's mend. Lane r72 (opus), on branch lane/memfn-r72, cut from main b7e963b89 with lane/memfn-r71 (59d2b693a) merged in.
+- The gcc identity check needs gcc 15.2.0, which the Mac lacks (no x86 gcc). The lane writes a compile-only command for main's Linux box: gcc objects against R-71's forced arm, and clang objects against today's, over the 684 timed rows.
+- The owner's note is delivered as a comment in the source, plus a shape check and a planted row (S6074, reserved for this since R-70's R-8).

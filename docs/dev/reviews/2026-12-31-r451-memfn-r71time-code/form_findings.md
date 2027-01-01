@@ -23,7 +23,7 @@ Observed (subject, witness `\p{Lowercase}+\p{Uppercase}`):
 - `--memfn=no-walk-rotated --memfn=walk-rotated` gives the ROTATED loop;
 - `--memfn=walk-rotated --memfn=no-walk-rotated` gives plain;
 - `--memfn=no-walk-rotated,walk-rotated` gives plain (kit_opt_state reads the string in any order).
-This is the contract as written (cli.md ¶4; span-loop has the same shape), so it is not a defect. But tuning.md §2.66¶1, the registry.md row and options.def all say flatly "the deny wins over the force". Suggest "given in one `--memfn=` string (across flags the later wins, cli.md §1.16¶4)".
+This is the contract as written (cli.md ¶4; span-loop has the same shape), so it is not a defect. But tuning.md section 2.66 of lane/memfn-r71¶1, the registry.md row and options.def all say flatly "the deny wins over the force". Suggest "given in one `--memfn=` string (across flags the later wins, cli.md §1.16¶4)".
 Consequence for this round: kit/run.sh `both`, and hence STATUS sweep D, pass TWO flags. Sweep D's zero therefore tests the CLI's later-wins rule, not kit_opt_state's deny-wins. The committed check that binds deny-wins is §5's single string `--memfn=walk-rotated,no-walk-rotated` (the r_fn comparison), which V1 turns red.
 
 ## PROBED-AND-HELD
