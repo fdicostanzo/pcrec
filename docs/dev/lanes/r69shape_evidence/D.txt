@@ -1,0 +1,11 @@
+== draw, gcc 15.2 x86 (Linux, job 105) against clang x86 on gcc's arm (Mac), by stratum
+  30 c1 gcc15x86=UNREAD clangx86=UNREAD
+  30 c2 gcc15x86=KEPT clangx86=KEPT
+  10 c3 gcc15x86=KEPT clangx86=KEPT
+   3 c3 gcc15x86=KEPT clangx86=UNREAD
+  13 c3 gcc15x86=UNREAD clangx86=KEPT
+   4 c3 gcc15x86=UNREAD clangx86=UNREAD
+  19 c4 gcc15x86=KEPT clangx86=KEPT
+   3 c4 gcc15x86=KEPT clangx86=UNREAD
+   5 c4 gcc15x86=UNREAD clangx86=KEPT
+   3 c4 gcc15x86=UNREAD clangx86=UNREAD

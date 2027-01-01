@@ -1,0 +1,12 @@
+=== TRIV W=0 (-DTRIV -DW=0)
+run_rt: cmp x2,; bcc L2; b L5; cmp x4,; beq L5; ldrb w3,; cmp w3,; bhi L9; cmp x2,; csel x0,; ret ; ret ; 
+run_k64: b L12; cmp x3,; beq L15; ldrb w1,; cmp w1,; bhi L16; cmp x0,; csel x0,; ret ; ret ; 
+=== TEST W=0 (-DW=0)
+run_rt: cmp x3,; bcc L2; b L5; cmp x6,; beq L5; ldrb w5,; cmp w4,; bhi L4; cmp x1,; bls L5; cmp w5,; beq L4; ret ; ret ; 
+run_k64: b L13; cmp x0,; beq L10; ldrb w2,; cmp w1,; bhi L11; cmp w2,; beq L11; ret ; 
+=== TEST W=1 (-DW=1)
+run_rt: cmp x3,; bcc L6; b L5; cmp x6,; beq L5; ldrb w5,; cmp w4,; bhi L4; cmp x1,; bls L5; cmp w5,; beq L4; ldrb w0,; cmp w0,; beq L4; ret ; ret ; 
+run_k64: b L21; cmp x0,; beq L16; ldrb w2,; cmp w1,; bhi L17; cmp x0,; beq L22; cmp w2,; beq L19; ldrb w2,; cmp w2,; bne L16; b L21; ret ; 
+=== TRIV W=1 (-DTRIV -DW=1)
+run_rt: cmp x2,; bcc L4; b L5; cmp x4,; beq L5; ldrb w3,; cmp w3,; bhi L8; cmp x1,; csel x1,; ret ; 
+run_k64: b L11; cmp x3,; beq L15; ldrb w1,; cmp w1,; bhi L16; cmp x1,; csel x0,; ret ; ret ; 

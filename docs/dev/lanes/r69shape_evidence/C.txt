@@ -1,0 +1,54 @@
+== linux/stoppath_606-O2 by class (wdcensus_mend.txt)
+   7 w=d=0 KEPT
+ 216 w=d=0 MERGED
+  57 w=d=0 UNREAD
+   3 w=d>0 KEPT
+  50 w>d,d=0 KEPT
+   2 w>d,d=0 MERGED
+  24 w>d,d=0 UNREAD
+   6 w>d,d>0 KEPT
+== mac/stoppath_606-O2 by class (wdcensus_mend.txt)
+  10 w=d=0 KEPT
+ 254 w=d=0 MERGED
+  16 w=d=0 UNREAD
+   3 w=d>0 KEPT
+  74 w>d,d=0 KEPT
+   2 w>d,d=0 UNREAD
+   6 w>d,d>0 KEPT
+== linux/stoppath_606-O3 by class (wdcensus_mend.txt)
+   7 w=d=0 KEPT
+ 216 w=d=0 MERGED
+  57 w=d=0 UNREAD
+   3 w=d>0 KEPT
+  39 w>d,d=0 KEPT
+   2 w>d,d=0 MERGED
+  35 w>d,d=0 UNREAD
+   4 w>d,d>0 KEPT
+   2 w>d,d>0 UNREAD
+== linux stoppath_606-O2, w = d = 0 rows, by RX_MF1_WT (one = the text (1))
+ 214 one MERGED
+  56 one UNREAD
+   7 test KEPT
+   2 test MERGED
+   1 test UNREAD
+== mac stoppath_606-O2, w = d = 0 rows, by RX_MF1_WT (one = the text (1))
+ 254 one MERGED
+  16 one UNREAD
+  10 test KEPT
+== the draw (fresh69.tsv): rows by w
+  40 w=1
+  96 w=2
+  35 w=3
+  12 w=5
+   7 w=6
+== linux stoppath_draw-O2 by stratum and bits
+  30 c1 bits=0 UNREAD
+  30 c2 bits=0 KEPT
+   8 c3 bits=0 KEPT
+   3 c3 bits=0 UNREAD
+   5 c3 bits=1 KEPT
+  14 c3 bits=1 UNREAD
+  11 c4 bits=0 KEPT
+   6 c4 bits=0 UNREAD
+  11 c4 bits=1 KEPT
+   2 c4 bits=1 UNREAD

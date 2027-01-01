@@ -1,0 +1,19 @@
+# g0000 ([\xee-\xff][0-9])\B (fresh69.tsv), MARK text, clang -target x86_64-linux-gnu -U__clang__ -O2 -S, rx_search: the walk stop test is cmpb $-18, (%rdi) (no byte load; the marker sits at the stop); stoppath.py x86 byte table has no entry for a compare with a memory operand (DIRECTIONAL: clang code, not gcc 15.2)
+.LBB0_3:                                # =>This Inner Loop Header: Depth=1
+	cmpb	$-18, (%rdi)
+	jae	.LBB0_5
+.LBB0_4:                                #   in Loop: Header=BB0_3 Depth=1
+	incq	%rdi
+	decq	%r9
+	cmpq	%rsi, %rdi
+	jb	.LBB0_3
+	jmp	.LBB0_11
+.LBB0_5:                                #   in Loop: Header=BB0_3 Depth=1
+	#APP
+	WLCOPY
+	#NO_APP
+	movzbl	1(%rdi), %eax
+	addb	$-48, %al
+	cmpb	$9, %al
+	ja	.LBB0_4
+# %bb.6:                                #   in Loop: Header=BB0_3 Depth=1

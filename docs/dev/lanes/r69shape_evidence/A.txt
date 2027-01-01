@@ -1,0 +1,20 @@
+== lib -O2
+c0000 MERGED _rx__one_local:1:0 _rx_next_n:1:0 _rx_next:1:0 _rx_search:1:0 _rx_search_in:1:0
+g0030 KEPT _rx__search:1:1
+c80439 KEPT _rx__search:1:1 _rx__next:1:1 _rx_next_n:1:1
+g0032 KEPT _rx__search:1:1
+== lib -O3
+c0000 MERGED _rx__one_local:1:0 _rx_next_n:1:0 _rx_next:1:0 _rx_search:1:0 _rx_search_in:1:0
+g0030 KEPT _rx__search:1:1
+c80439 KEPT _rx__search:1:1 _rx__next:1:1 _rx_next_n:1:1
+g0032 KEPT _rx__one_local:1:1 _rx_next_n:1:1 _rx_next:1:1 _rx_search:1:1 _rx_search_in:1:1
+== main -O2
+c0000 MERGED _rx__one_local:1:0 _rx_next_n:1:0 _rx_next:1:0 _rx_search:1:0 _rx_search_in:1:0 _main:1:0
+g0030 KEPT _rx__search:1:1
+c80439 KEPT _rx__search:1:1 _rx__next:1:1 _rx_next_n:1:1
+g0032 KEPT _rx__search:1:1
+== main -O3
+c0000 MERGED _rx__one_local:1:0 _rx_next_n:1:0 _rx_next:1:0 _rx_search:1:0 _rx_search_in:1:0 _main:1:0
+g0030 KEPT _rx__search:1:1
+c80439 KEPT _rx__search:1:1 _rx__next:1:1 _rx_next_n:1:1
+g0032 KEPT _rx__one_local:1:1 _rx_next_n:1:1 _rx_next:1:1 _rx_search:1:1 _rx_search_in:1:1 _main:1:1
