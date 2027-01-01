@@ -2,7 +2,7 @@
 
 Arms: main c51bc6c0a, unit C b7e608c35, the mend of `freshtext_evidence/mend.diff`, all as job 115 timed them. Evidence: `losscause_evidence/`.
 Nothing under `src/`, `tests/` or `docs/spec/` changed.
-Timed 2027-01-01, 15:45 to 16:08, on core 4 of the 7700X with job 115's texts and driver, load about 1. Each figure is the median of 8 placements, every arm at offsets 0, 16, 32 and 48 twice, with a twin beside it.
+Timed 2027-01-01, 15:45 to 16:05, on core 4 of the 7700X with job 115's texts and driver, load about 1. Each figure is the median of 8 placements, every arm at offsets 0, 16, 32 and 48 twice, with a twin beside it.
 The predictions were committed before the first cycle (4d85dd4b0). Every changed text gave main's answer on every text timed, from start 0.
 
 ## Summary
@@ -144,6 +144,7 @@ A condition on the walk, not on the state (most of its states are `spread`), wou
 
 ## STATE AT HANDOFF
 
-STATE: done. Nothing built under `src/`, nothing queued, not pushed. OWED: none.
+STATE: done. Nothing built under `src/`, nothing queued, not pushed.
+OWED: none
 Rulings file: none. Patterns for the suite: none; every pattern named here is in the population, and no answer was wrong or questionable.
 Run again: `layout.py 191 W,M,PF 4`, `places.py 191 W,M 4 bits`, `lowbits.py 197 W,M,PM 4`, `which_bits.py 191 W,M 4`, `jumps.py`, `packed.py N KINDS 4`, `edits.py 146 4`, `comeback.py 4`, `toolong.py N.. 4`, each under `scripts/boxlock run`; they read `scratch/placed/prog` and `scratch/freshtext/prog`.
