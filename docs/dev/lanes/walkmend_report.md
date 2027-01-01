@@ -158,10 +158,13 @@ The kinds `new: newline` repeat shapes this lane timed by hand; they test the li
 
 ## STATE AT HANDOFF
 
-OWED: the cloud runs and job 120. Last entry applied: **R-1**.
+OWED: cloud runs and 120-walkmend-placed-gcc
+
+Last entry applied: **R-1**.
 
 1. **Read the cloud runs** of the tip (owner main, names `walkmend`): test, recidentity, axes, asan, ubsan, mech, mechrows.
 2. **Read job 120** with the command above, by `MEND_RULE.md`. Keep this worktree and `scratch/walkmend/job120b` until then: the job reads both. If a kind `new: newline` loses against unit C, the limit of a fifth is wrong there and the narrower rule wins (R-1).
 3. **At the landing:** the two identity pins go to the landing merge (they name this lane's last `src` commit), and the `verified:` line of `docs/summary/dfa_code.md` likewise.
 4. **For the critics:** the condition `list` asks every state of the walk once more before anything is written (gcc and compile time above are with it); the group step uses both rows too and was not timed by itself, only as part of whole calls.
 5. **Left as it was:** the newline with two ways on or more; patterns without byte rates; the alignment of the states (R-0, a later item).
+6. **Scratch:** after the verdict, `scripts/scratchprune --lane walkmend --apply` from this worktree puts 9 GB away; it refuses while the queued job names the lane. `job120` is a first build of the programs, superseded by `job120b`.
