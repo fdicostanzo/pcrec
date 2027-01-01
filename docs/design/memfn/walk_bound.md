@@ -288,6 +288,11 @@ kit.h beside `kit_out`):
   `scripts/emit_sweep.py --ref-bin BASE --bin NEW` over its pinned streams: 0 movers ([BSWEEP]). The record (command, counts,
   control) is committed as `docs/dev/lanes/<build lane>_evidence/cblock_identity.txt` and the commit message says:
   "no emitted byte moves; R-72's owed-timing clause (pffind.c, 'BEFORE ANY CHANGE ... ITS `#if`') is not triggered".
+  (r448 IDENT-1, IDENT-2, DOC: in §12's order, A before B, leg 3 reaches the TWO-arm branch only: no caller passes a
+  NULL gcc arm until unit B's PLACE CLAUSE, so at A `onearm_WL` is 0 by construction and leg 3's floor holds on the 365
+  blocks alone; the one-arm branch's evidence is unit B's (simd_floor_check.py's WL-pair lint and its three per-clause
+  controls, wrap_shape_check.py's pair clauses, `r69build_evidence/placesweep.txt`). "NO normalisation" is of `.c` and
+  `.h`: the script rewrites stderr's output directory to `DIR`, the two sides writing to two directories.)
 - **pffind.c's riding rows (r447 FI-15, R-3 item 3: part of this commit).** Every sabotage row whose file names `pffind.c`
   (by grep at the commit: at main S68, S617, S1082, S6033, S6073, S6074, and S481 to S485; the grep is the list) has its
   anchors re-grepped 1 of 1 and its REACH run at the commit (`python3 scripts/m6read_check_sab_anchors.py`, then
