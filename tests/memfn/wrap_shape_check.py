@@ -391,15 +391,43 @@ def wv_shape(deny, dflt, level=None):
 # for byte. Then the gcc arm is compared with the literal built here.
 WLCALL = re.compile(rb"(?<!#define )\b((\w+)_MF(\d+)_WL)\(((\w+)_mf\3_)s, \4n, \4c, \4f\) ")
 GNUC_IF = b"#if defined(__GNUC__) && !defined(__clang__)\n"
-# the six lines, whole, directly after the site's walk-macro line
+# THE BLOCK, found by its OWN lines (R-9, the kit manager's ruling; main agreed): the WT line, the `#if`, the two
+# WL defines and the `#endif`, then at a vector level the PLACE CLAUSE's own bracket directly after it (R-7:
+# `#undef WL` and the one-arm `#define`, a byte copy of the `#else` line). Named groups: up/lo the prefix upper
+# and lower, h the handle, H `<H>` (`rx_mf1_`), wt WT's body, g the gcc arm, o the `#else` arm, pair the PLACE
+# CLAUSE's two lines, o1 its one arm. The walk macro IN FORCE at the block is read separately (wl_wv_at): the last `#define` of
+# the site's WV before the block, the base walk macro's or bracket B's redefinition under a vector level.
 WL_BLOCK = re.compile(
-    rb"^(#define ((\w+)_MF(\d+)_WV)\(((\w+)_mf\4_)s, \5n, \5c\) ([^\n#]*)\n)"
-    rb"#define \3_MF\4_WT\(\5s, \5n, \5c\) ([^\n]*)\n"
+    rb"^#define (?P<up>\w+)_MF(?P<h>\d+)_WT\((?P<H>(?P<lo>\w+)_mf(?P=h)_)s, (?P=H)n, (?P=H)c\) (?P<wt>[^\n]*)\n"
     + re.escape(GNUC_IF) +
-    rb"#define \3_MF\4_WL\(\5s, \5n, \5c, \5f\) ([^\n#]*)\n"
+    rb"#define (?P=up)_MF(?P=h)_WL\((?P=H)s, (?P=H)n, (?P=H)c, (?P=H)f\) (?P<g>[^\n#]*)\n"
     rb"#else\n"
-    rb"#define \3_MF\4_WL\(\5s, \5n, \5c, \5f\) ([^\n#]*)\n"
-    rb"#endif\n", re.M)
+    rb"#define (?P=up)_MF(?P=h)_WL\((?P=H)s, (?P=H)n, (?P=H)c, (?P=H)f\) (?P<o>[^\n#]*)\n"
+    rb"#endif\n"
+    rb"(?P<pair>#undef (?P=up)_MF(?P=h)_WL\n"
+    rb"#define (?P=up)_MF(?P=h)_WL\((?P=H)s, (?P=H)n, (?P=H)c, (?P=H)f\) (?P<o1>[^\n#]*)\n)?", re.M)
+WV_LINE = rb"^(?:#undef %s\n)?#define %s\(%ss, %sn, %sc\) ([^\n]*)\n"
+WL_GUARDED = re.compile(rb"^(#define \w+_SIMD_GUARDED_BYTES 0x)([0-9a-f]+)ULL$", re.M)
+
+
+def wl_site_ok(m):
+    """the block's prefix is its own `<H>` uppercased (the stem tie, as wv_stem_ok)"""
+    return m.group("up") == m.group("lo").upper()
+
+
+def wl_wv_at(text, m):
+    """(base, in force, placed) for block m: the site's walk-macro BODIES, the first `#define` of its WV in the
+    text and the last one before the block (None, None where none stands), and whether the block stands
+    DIRECTLY after that in-force `#define` line (at file scope, where the kit writes it, walk_bound.md §2.3)."""
+    wv = m.group("up") + b"_MF" + m.group("h") + b"_WV"
+    H = re.escape(m.group("H"))
+    rx = re.compile(WV_LINE % (re.escape(wv), re.escape(wv), H, H, H), re.M)
+    before = [x for x in rx.finditer(text, 0, m.start())]
+    if not before:
+        return None, None, False
+    return before[0].group(1), before[-1].group(1), before[-1].end() == m.start()
+
+
 WL_ANY = re.compile(rb"_MF\d+_W[LT]\b")
 # RAISE as the statement writes it directly before the loop macro's use (the
 # kit's wf_raise: `if (C < k) C = k; `, or `if (C < FL + k) C = FL + k; `
@@ -462,11 +490,12 @@ def wl_gcc_arm(wv_body, w, raised=False):
 def wl_class(dflt):
     """The CLASS of an artifact's first loop-macro site, read from its own text (walk macro d, `#else` w, RAISE
     before the use): 'raise', 'w=d=0', 'd=0<w', 'w=d>0', '0<d<w', or None where no WL block stands."""
-    bm = [m for m in WL_BLOCK.finditer(dflt or b"") if m.group(3) == m.group(6).upper()]
+    bm = [m for m in WL_BLOCK.finditer(dflt or b"") if wl_site_ok(m)]
     if not bm:
         return None
     m = bm[0]
-    wv, e = WV_WALK.match(m.group(7)), WL_ELSE.match(m.group(10))
+    base = wl_wv_at(dflt, m)[0]
+    wv, e = WV_WALK.match(base or b""), WL_ELSE.match(m.group("o"))
     if not wv or not e:
         return None
     if any(r.group(5) == r.group(2).upper() for r in WL_RAISED.finditer(dflt)):
@@ -476,66 +505,107 @@ def wl_class(dflt):
 
 
 def wl_controls(deny, dflt, cls):
-    """The walk-loop form's four in-script controls over one witness's pair (walk_bound.md §6.2): [(name, red)].
+    """The walk-loop form's in-script controls over one witness's pair (walk_bound.md §6.2; R-9): [(name, red)].
     Each edit is made on the DEFAULT text and must read red; `cls` names the witness class it is run at."""
-    bm = [m for m in WL_BLOCK.finditer(dflt) if m.group(3) == m.group(6).upper()]
+    bm = [m for m in WL_BLOCK.finditer(dflt) if wl_site_ok(m)]
     if not bm:
         return [(f"(no WL block at the control's witness, {cls})", False)]
     m = bm[0]
-    g, o, H = m.group(9), m.group(10), m.group(5)
+    g, o, H = m.group("g"), m.group("o"), m.group("H")
     e = WL_ELSE.match(o)
     w = int(e.group(4) or 0) if e else 0
     cut = re.sub(rb"if \(!\(" + re.escape(H) + rb"c( \+ \d+)? < " + re.escape(H) + rb"n\)\) break; ", b"", g, count=1)
     limw = re.sub(rb"\*" + re.escape(H) + rb"l = [^;]*;",
                   lambda _: b"*" + H + b"l = " + H + b"s + (" + H + b"n > %d ? " % w + H + b"n - %d : 0);" % w, g, count=1)
     ob = o.replace(b"c + %d < " % w if w else b"c < ", b"c + %d < " % (w + 1), 1)
-    gnu = lambda arm: dflt[:m.start(9)] + arm + dflt[m.end(9):]
-    els = lambda arm: dflt[:m.start(10)] + arm + dflt[m.end(10):]
-    block = dflt[m.end(1):m.end()]
+    gnu = lambda arm: dflt[:m.start("g")] + arm + dflt[m.end("g"):]
+    els = lambda arm: dflt[:m.start("o")] + arm + dflt[m.end("o"):]
+    block = dflt[m.start():m.end()]
     use = WLCALL.search(dflt, m.end())
-    moved = None
+    moved = redef = None
     if use:
         ls = dflt.rfind(b"\n", 0, use.start()) + 1
-        moved = dflt[:m.end(1)] + dflt[m.end():ls] + block + dflt[ls:]
+        moved = dflt[:m.start()] + dflt[m.end():ls] + block + dflt[ls:]
+        wv = m.group("up") + b"_MF" + m.group("h") + b"_WV"
+        base = wl_wv_at(dflt, m)[0] or b""
+        redef = dflt[:m.end()] + b"#undef " + wv + b"\n#define " + wv + b"(" + H + b"s, " + H + b"n, " + H + b"c) " \
+            + base + b"\n" + dflt[m.end():]
+    # (i) no walk macro before the block: every `#define`/`#undef` line of the site's WV ahead of it cut
+    wv = m.group("up") + b"_MF" + m.group("h") + b"_WV"
+    head = re.sub(rb"^(?:#undef|#define) " + re.escape(wv) + rb"\b[^\n]*\n", b"", dflt[:m.start()], flags=re.M)
+    nowv = head + dflt[m.start():]
     out = []
     for name, txt in ((f"the bound cut ({cls})", gnu(cut) if cut != g else None),
                       (f"LIM written with w ({cls})", gnu(limw) if limw != g else None),
                       (f"the #else bound changed ({cls})", els(ob) if ob != o else None),
-                      (f"the block moved into the function body ({cls})", moved)):
+                      (f"the block moved into the function body ({cls})", moved),
+                      (f"(i) a WL block with no walk macro defined before it ({cls})", nowv if nowv != dflt else None),
+                      (f"(iii) the walk macro redefined between the WL block and its use ({cls})", redef)):
         out.append((name, txt is not None and bool(wl_shape(deny, txt)[0])))
+    # (ii) the portable layout, as built, is GREEN (a control that proves the rule admits what the kit writes)
+    out.append((f"(ii) the portable layout as built reads green ({cls})", not wl_shape(deny, dflt)[0]))
     return out
 
 
 def wl_shape(deny, dflt, level=None):
     """The default-vs-deny relation at a loop-macro mover (module docstring):
-    (problems, calls, defs). `level` is unused (no level renders a loop macro)."""
+    (problems, calls, defs). `level` is unused: a vector level is READ from the text, by the walk macro in
+    force at the block (wl_wv_at), never taken from the caller."""
     probs, arms = [], {}
-    bm = [m for m in WL_BLOCK.finditer(dflt) if m.group(3) == m.group(6).upper()]
-    defs = [m.group(2).decode().replace("_WV", "_WL") for m in bm]
+    bm = [m for m in WL_BLOCK.finditer(dflt) if wl_site_ok(m)]
+    defs = [(m.group("up") + b"_MF" + m.group("h") + b"_WL").decode() for m in bm]
     raised = {m.group(4) for m in WL_RAISED.finditer(dflt) if m.group(5) == m.group(2).upper()}
     for m in bm:
-        name = m.group(2)[:-2] + b"WL"
-        wt = m.group(2)[:-2] + b"WT"
-        e = WL_ELSE.match(m.group(10))
-        if not e or e.group(1) != m.group(2) or e.group(5) != wt:
+        pre = m.group("up") + b"_MF" + m.group("h")
+        name, wt, wv, H = pre + b"_WL", pre + b"_WT", pre + b"_WV", m.group("H")
+        base, force, placed = wl_wv_at(dflt, m)
+        if base is None:
+            probs.append(f"{name.decode()}: no walk macro {wv.decode()} is defined before the WL block")
+            continue
+        if not placed:
+            probs.append(f"{name.decode()}: the WL block does not stand directly after the walk macro in force "
+                         f"(its file-scope place, walk_bound.md §2.3)")
+        vector = force != base
+        if vector and not m.group("pair"):
+            probs.append(f"{name.decode()}: a vector level's walk is in force and the one-arm WL pair does not "
+                         f"stand directly after the block (the PLACE CLAUSE, R-7)")
+        if not vector and m.group("pair"):
+            probs.append(f"{name.decode()}: a one-arm WL pair where no vector level's walk is in force")
+        if m.group("pair") and m.group("o1") != m.group("o"):
+            probs.append(f"{name.decode()}: the one-arm WL pair is not the #else line's byte copy")
+        e = WL_ELSE.match(m.group("o"))
+        if not e or e.group(1) != wv or e.group(5) != wt:
             probs.append(f"{name.decode()}: the #else arm is not today's loop through the walk macro and WT")
             continue
-        arms[name] = m.group(10).replace(b"if " + wt + b"(" + m.group(5) + b"s, " + m.group(5) + b"n, "
-                                         + m.group(5) + b"c) {", b"if " + m.group(8) + b" {", 1)
-        want, folded = wl_gcc_arm(m.group(7), int(e.group(4) or 0), name in raised)
+        arms[name] = m.group("o").replace(b"if " + wt + b"(" + H + b"s, " + H + b"n, " + H + b"c) {",
+                                          b"if " + m.group("wt") + b" {", 1)
+        want, folded = wl_gcc_arm(base, int(e.group(4) or 0), name in raised)
         if want is None:
             probs.append(f"{name.decode()}: {folded}")
-        elif m.group(9) == folded and folded != want:
+        elif m.group("g") == folded and folded != want:
             probs.append(f"{name.decode()}: bound folded: the gcc arm is R-67's first form (the window's bound "
                          f"in the limit, no test on the stop path), not the design's literal")
-        elif m.group(9) != want:
+        elif m.group("g") != want:
             probs.append(f"{name.decode()}: the gcc arm is not the design's literal: "
-                         f"{m.group(9)[:160]!r} vs {want[:160]!r}")
+                         f"{m.group('g')[:160]!r} vs {want[:160]!r}")
+        use = WLCALL.search(dflt, m.end())
+        if use and re.search(rb"^(?:#undef|#define) " + re.escape(wv) + rb"\b", dflt[m.end():use.start()], re.M):
+            probs.append(f"{name.decode()}: the walk macro {wv.decode()} is redefined between the WL block and its use")
     cm = [m for m in WLCALL.finditer(dflt) if m.group(2) == m.group(5).upper()]
     calls = [m.group(1).decode() for m in cm]
     if sorted(calls) != sorted(defs) or len(set(calls)) != len(calls):
         probs.append(f"uses {sorted(calls)} vs definitions {sorted(defs)}: not one use per defined site")
-    undone = WL_BLOCK.sub(lambda m: m.group(1) if m.group(3) == m.group(6).upper() else m.group(0), dflt)
+    undone = WL_BLOCK.sub(lambda m: b"" if wl_site_ok(m) else m.group(0), dflt)
+    # the PLACE CLAUSE's pairs are GUARDED text (they stand for no SIMD-off text, limits.md §8.3¶1): the
+    # artifact's `<UP>_SIMD_GUARDED_BYTES` counts them, so the undo takes their bytes off that count
+    pb = sum(len(m.group("pair")) for m in bm if m.group("pair"))
+    if pb:
+        gm = WL_GUARDED.search(undone)
+        if not gm or int(gm.group(2), 16) < pb:
+            probs.append(f"the one-arm WL pairs' {pb} bytes are not in the artifact's SIMD_GUARDED_BYTES")
+        else:
+            v = b"%0*x" % (len(gm.group(2)), int(gm.group(2), 16) - pb)
+            undone = undone[:gm.start(2)] + v + undone[gm.end(2):]
     undone = WLCALL.sub(lambda m: arms.get(m.group(1), m.group(0)) if m.group(2) == m.group(5).upper()
                         else m.group(0), undone)
     if WL_ANY.search(undone) or undone.count(GNUC_IF) != deny.count(GNUC_IF):
@@ -649,14 +719,31 @@ def walk_level_denies(pcrec, timeout=60):
     return _LEVEL_DENIES[pcrec]
 
 
+def memfn_one(flags):
+    """`flags` with every `--memfn=` word list joined into ONE flag at the first one's place:
+    across two `--memfn=` flags the later WINS (cli.md §1.16¶4), so two of them would drop
+    the first's words (the B0 re-base joined U3's level denies and R-67's DEFAULT_EXTRA as two
+    flags, and the level denies were lost: this form read red at every vector target)."""
+    words = [w for f in flags if f.startswith("--memfn=") for w in f[len("--memfn="):].split(",") if w]
+    out, put = [], False
+    for f in flags:
+        if not f.startswith("--memfn="):
+            out.append(f)
+        elif not put:
+            out.append("--memfn=" + ",".join(words))
+            put = True
+    return out
+
+
 def compile_pair(es, pcrec, form, pat, flags, timeout):
     """(ok_default, default text, ok_deny, deny text) from one binary. At a
-    vector target the walk's default arm denies its level rows (wv_shape)."""
+    vector target the walk's default arm denies its level rows (wv_shape).
+    Each side's `--memfn=` words go in one flag (memfn_one)."""
     deny = ["--memfn=no-" + FORMS[form][0]]
     if form == "walk-vector" and any(f.startswith("-fmemfn-simd=") for f in flags):
         flags = flags + [walk_level_denies(pcrec, timeout)]
-    wok, wtxt, _ = es.compile_stream_c(pcrec, pat, timeout, extra=flags + DEFAULT_EXTRA.get(form, []))
-    dok, dtxt, _ = es.compile_stream_c(pcrec, pat, timeout, extra=flags + deny)
+    wok, wtxt, _ = es.compile_stream_c(pcrec, pat, timeout, extra=memfn_one(flags + DEFAULT_EXTRA.get(form, [])))
+    dok, dtxt, _ = es.compile_stream_c(pcrec, pat, timeout, extra=memfn_one(flags + deny))
     return wok, wtxt, dok, dtxt
 
 
@@ -735,7 +822,7 @@ def main():
                 probs.append(f"witness lost its class: declared {wcls[0]}, read {wl_class(wtxt)}")
             if args.form == "walk-loop":
                 body = WL_BLOCK.search(wtxt or b"")
-                body = body.group(9) if body and body.group(3) == body.group(6).upper() else None
+                body = body.group("g") if body and wl_site_ok(body) else None
             else:
                 body = WV_DEF.search(wtxt or b"")
                 body = body.group(6) if body and wv_stem_ok(body) else None
@@ -779,13 +866,15 @@ def main():
                 if pat != "\\d{8}" and not name.startswith(("the bound cut", "LIM written")):
                     continue
                 nctl += 1
+                green = name.startswith("(ii)")
                 if red:
                     passed += 1
-                    print(f"wrap shape control {name} at {pat}: red")
+                    print(f"wrap shape control {name} at {pat}: {'green, as it must be' if green else 'red'}")
                 else:
-                    fails.append(f"[wrap-shape-control] {name} at {pat}: NOT red, the literal cannot fail there")
-        if nctl < 6:
-            fails.append(f"[wrap-shape-control] {nctl} walk-loop controls ran, 6 expected (4 at \\d{{8}}, 2 at the d > 0 witness)")
+                    fails.append(f"[wrap-shape-control] {name} at {pat}: " + ("NOT green: the rule refuses the text "
+                                 "the kit writes" if green else "NOT red, the literal cannot fail there"))
+        if nctl != 9:
+            fails.append(f"[wrap-shape-control] {nctl} walk-loop controls ran, 9 expected (7 at \\d{{8}}, 2 at the d > 0 witness)")
     # the witness cells ran, all of them (r411 CHECKERS-2): an emptied or cut
     # WITNESSES list must not read as a clean pass. The literal 4 is the
     # list's size at U2 (kept at U2'), written by hand.

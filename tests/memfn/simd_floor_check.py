@@ -211,6 +211,9 @@ NAMED = [
     ('span HORS k40 (B32)', '[0-9a-f]{41}', ['--window-search-width=4095'], ('x86-64-v3',)),
     # NEON V N2 (neon_v.md §8.3): the armv8-a witness, HORS k 16 at q16 (B 16)
     ('span HORS k16 (q16)', '[0-9a-f]{17}', [], ('armv8-a',)),
+    # R-69 (R-8): the walk's loop macro under a vector level, its one-arm WL pair after the block (the PLACE
+    # CLAUSE), so the WL control has a host at every sample
+    ('walk loop WL pair (R-69)', '\\d{8}', ['--no-captures'], ('x86-64', 'x86-64-v3', 'armv8-a')),
 ]
 # The batch-1 witnesses (vrun/window routes) name the amd64 targets: no arm64 level
 # serves those forms (their rows in memfn/src/formlevels.def, neon_v.md §4.7), so at armv8-a they
@@ -327,6 +330,64 @@ def walk_pairs(toff, tcut):
         for l in (u, d):
             at[l] = at.get(l, 0) + 1
     return walks, at, why
+
+
+# THE LOOP MACRO'S ONE-ARM PAIR (R-69's PLACE CLAUSE: walk_bound.md §2.3 and its rev 3.1 note; R-7, R-8). Under
+# a vector level the walk is the level's, so the site's loop macro `<UP>_MF<h>_WL` (R-67) is redefined as its
+# `#else` arm under every compiler. The rule, written from the ruling's words, never from the kit's writer: an
+# inserted `#undef NAME` / `#define NAME(..)` pair is admitted ONLY as two consecutive inserted lines of the ON
+# text where NAME ends `_WL`, OFF holds NAME's compiler block (`#else`, then NAME's one `#define` line, then
+# `#endif`) and the pair's `#define` line is that `#else` line BYTE FOR BYTE, the pair stands DIRECTLY AFTER that
+# block in the ON text (its `#endif` the line before the `#undef`), and the same site's walk pair (NAME less its
+# `WL`, plus `WV`) is admitted. Anywhere else the pair is named (`the WL pair of NAME ...`) and admitted nowhere
+# (its in-script control: WL_PLANTS' "the WL pair ahead of its block"; a mech row for it is OWED, its id main's).
+WL_NAME = r'[A-Z_][A-Z0-9_]*_MF[0-9]+_WL'
+WL_UNDEF = re.compile(r'^#undef (?P<name>%s)$' % WL_NAME)
+WL_ELSE_LINE = re.compile(r'^#else\n(#define (%s)\(.*)\n#endif$' % WL_NAME, re.M)
+
+
+def wl_pairs(toff, tcut, walks):
+    """({NAME}, {line: admitted count}, [issue]): each admitted one-arm WL pair over OFF and the cut ON text (the
+    clause above); `walks` the admitted walk pairs (walk_pairs)."""
+    elses = {m.group(2): m.group(1) for m in WL_ELSE_LINE.finditer(toff)}
+    on, pos = [], 0
+    for op, l in diff_records(toff, tcut):
+        if op == '-':
+            continue
+        on.append((op, l[:-1] if l.endswith('\n') else l, pos))
+        pos += len(l)
+    got, at, why = set(), {}, []
+    for (o1, u, at1), (o2, d, _) in zip(on, on[1:]):
+        mu = WL_UNDEF.match(u)
+        if o1 != '+' or o2 != '+' or not mu:
+            continue
+        name = mu.group('name')
+        if name not in elses or d != elses[name]:
+            continue
+        block = '#else\n%s\n#endif\n' % elses[name]
+        if not tcut[:at1].endswith(block):
+            why.append('guard lint: the WL pair of %s does not stand directly after its block' % name)
+            continue
+        if name[:-2] + 'WV' not in walks:
+            why.append('guard lint: the WL pair of %s stands at a site with no admitted walk pair' % name)
+            continue
+        got.add(name)
+        for l in (u, d):
+            at[l] = at.get(l, 0) + 1
+    return got, at, why
+
+
+def wl_off_else(toff, names):
+    """(OFF read through its `#else` arm at each named loop macro's block, edits): the block's `#if` line written
+    `#if 0`, one text edit per site (walk_loop.md §9 leg (b)), so OFF's preprocessed use is the arm ON's pair
+    puts in force under every compiler."""
+    n = 0
+    for name in sorted(names):
+        a = '#if defined(__GNUC__) && !defined(__clang__)\n#define %s(' % name
+        if toff.count(a) == 1:
+            toff = toff.replace(a, '#if 0\n#define %s(' % name, 1)
+            n += 1
+    return toff, n
 
 
 def walk_wholly_inserted(fn, ton, toff, ins_code):
@@ -613,6 +674,10 @@ def text_legs(toff, ton, t, adm, aside=0):
     ins_code = [l for l in ins if not STAMP_MOVES.match(l)]
     walks, pair_at, pwhy = walk_pairs(toff, tcut)
     issues += pwhy
+    _, wl_at, wlwhy = wl_pairs(toff, tcut, walks)
+    issues += wlwhy
+    for l, k in wl_at.items():
+        pair_at[l] = pair_at.get(l, 0) + k
     for l in ins_code:
         if pair_at.get(l, 0) > 0:
             pair_at[l] -= 1
@@ -899,7 +964,8 @@ def _wp_in_body(toff, ton):
     if not m:
         return toff, ton
     rest = ton[:m.start()] + ton[m.end():]
-    use = re.search(r'^(?!#).*\b%s\(' % re.escape(m.group(1)), rest[m.start():], re.M)
+    # the statement names the walk macro, or (R-67) the site's loop macro whose arms name it
+    use = re.search(r'^(?!#).*\b(?:%s|%sWL)\(' % (re.escape(m.group(1)), re.escape(m.group(1)[:-2])), rest[m.start():], re.M)
     if not use:
         return toff, ton
     at = m.start() + use.start()
@@ -920,6 +986,21 @@ def _wp_before_body(toff, ton):
     if not b:
         return toff, ton
     return toff, rest[:b.start()] + m.group(0) + rest[b.start():]
+
+
+def _wl_ahead(toff, ton):
+    """R-8 (a): the one-arm WL pair moved, unchanged, to just ahead of its block's WT line."""
+    m = re.search(r'^#undef (%s)\n#define \1\(.*\n' % WL_NAME, ton, re.M)
+    if not m:
+        return toff, ton
+    rest = ton[:m.start()] + ton[m.end():]
+    b = re.search(r'^#define %sWT\(' % re.escape(m.group(1)[:-2]), rest, re.M)
+    if not b:
+        return toff, ton
+    return toff, rest[:b.start()] + m.group(0) + rest[b.start():]
+
+
+WL_PLANTS = [('the WL pair ahead of its block', 'guard lint: the WL pair of', _wl_ahead)]
 
 
 W_PLANTS = [
@@ -1344,10 +1425,15 @@ def main():
             with open(onpp, 'w', encoding='utf-8', errors='surrogateescape') as f:
                 f.write(ton)
             offpp = off
-            if toffm != toff:
+            wlw = walk_pairs(toffm, cut(ton, t))[0]
+            wln = wl_pairs(toffm, cut(ton, t), wlw)[0]
+            toffe, nedit = wl_off_else(toffm, wln)
+            if nedit != len(wln):
+                rec['issues'].append('(b) %d WL pair(s) and %d #else edit(s) of OFF' % (len(wln), nedit))
+            if toffe != toff:
                 offpp = off[:-2] + '_moved.c'
                 with open(offpp, 'w', encoding='utf-8', errors='surrogateescape') as f:
-                    f.write(toffm)
+                    f.write(toffe)
             x, y = pp(offpp), pp(onpp)
             x, y = (fig_norm(x) if x else x), (fig_norm(y) if y else y)
             if x is None or y is None:
@@ -1444,7 +1530,7 @@ def main():
     tools = {}             # family -> {'(b) cells' | 'C9 cells' | '(b) skipped' | 'C9 skipped': n}
     named_movers = set()
     span_named = {}        # (target, key) -> the vector span's selectors the witness renders
-    first, first_v, first_w = {}, {}, {}
+    first, first_v, first_w, first_wl = {}, {}, {}, {}
     fam_of = {t['name']: t['family'] for t in targets}
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
         for recs in ex.map(one, enumerate(pop)):
@@ -1483,6 +1569,9 @@ def main():
                         first_v[rec['target']] = rec
                     if rec['target'] not in first_w and not rec['issues'] and walky:
                         first_w[rec['target']] = rec
+                    if rec['target'] not in first_wl and not rec['issues'] and 'ton' in rec and \
+                            re.search(r'^#undef %s$' % WL_NAME, rec['ton'], re.M):
+                        first_wl[rec['target']] = rec
     subprocess.run(['rm', '-rf', work])
     # the toolchain-bound population per family: the host's RUN against its
     # literal floors (K35), another family's SKIPPED and counted
@@ -1555,6 +1644,23 @@ def main():
                 ok('%s: control %s rejected by %s' % (tn, name, leg))
             else:
                 bad('%s: control %s NOT rejected by %s (%r)' % (tn, name, leg, why[:2]))
+        # R-8 (a): the WL pair's clause, on this target's first clean mover holding one; as built it is
+        # GREEN (that mover is clean), planted ahead of its block it must be RED by the clause's own line
+        lrec = first_wl.get(tn)
+        if lrec is None:
+            bad('%s: no clean mover with a WL pair to plant the WL control on' % tn)
+        else:
+            ok('%s: the WL pair as built is admitted (%s, a clean mover)' % (tn, lrec['key']))
+            for name, leg, plant in WL_PLANTS:
+                ptoff, pton = plant(lrec['toff'], lrec['ton'])
+                if (ptoff, pton) == (lrec['toff'], lrec['ton']):
+                    bad('%s: WL control %s did not apply' % (tn, name))
+                    continue
+                _, _, why = text_legs(ptoff, pton, t, admitted(t, levels))
+                if any(w.startswith(leg) for w in why):
+                    ok('%s: WL control %s rejected by %s' % (tn, name, leg))
+                else:
+                    bad('%s: WL control %s NOT rejected by %s (%r)' % (tn, name, leg, why[:2]))
         wrec = first_w.get(tn)
         if wrec is None:
             bad('%s: no clean walk mover to plant the walk controls on' % tn)

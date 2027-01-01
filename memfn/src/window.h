@@ -409,6 +409,10 @@ struct wf_rc {
                                            window test's macro and the loop's */
     const char           *P, *L;        /* ... and its gcc arm's pointer over the
                                            candidate and that pointer's limit */
+    unsigned              wv_on, wv_lv; /* 1 and its level where wv_define wrote
+                                           bracket B (walk-fn under a vector
+                                           level): the loop slot then writes its
+                                           one-arm WL pair (R-69 PLACE CLAUSE) */
     const mf_site        *site;         /* the site (its --memfn= words: the
                                            V level rows' denies, kit_walk)   */
     uint32_t              handle;       /* its handle (the V walk's trace)    */

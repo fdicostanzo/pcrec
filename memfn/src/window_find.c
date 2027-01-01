@@ -574,6 +574,8 @@ static int wv_define(mf_art *art, wf_rc *rc, mf_sink *out)
     rcode = wv_sel_text(rc, name[0], out);
     out->simd_close(out->u);
     if (rcode) return -1;
+    rc->wv_on = 1;                      /* read by wf_loop_define's PLACE CLAUSE */
+    rc->wv_lv = lv[0];
     kit_note_form(&art->forms, mf_formlv[wv_rows[ix[0]]].form, lv, nr);
     return 0;
 }
@@ -684,7 +686,15 @@ int wf_loop_call(wf_rc *rc, kb *b)
 
 /* THE LOOP MACROS (walk-loop's define, after the walk macro's line): WT,
  * then the one `#if` block defining WL twice (the header above), written by
- * kit_compiler_block over both arms finished first (walk_bound.md §4.1). */
+ * kit_compiler_block over both arms finished first (walk_bound.md §4.1).
+ * THE PLACE CLAUSE (R-67 §4; walk_bound.md §2.3 and its rev 3.1 note, R-7):
+ * where wv_define wrote bracket B (a vector level), the walk is that
+ * level's, so WL is the #else arm under every compiler: a bracket of its own
+ * DIRECTLY AFTER the block holds `#undef WL` and the one-arm `#define`, the
+ * #else line's byte copy by the same writer (`gnu_arm` NULL). Like bracket
+ * B it stands for no SIMD-off text (the ON text minus its brackets is the
+ * OFF text). tests/memfn/simd_floor_check.py's exclusivity lint admits it
+ * there and nowhere else. */
 int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
 {
     const struct wf_plan *w = rc->w;
@@ -743,7 +753,13 @@ int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
     kb_printf(&pa, "%s, %s, %s, %s", rc->S, rc->N, rc->C, rc->F);
     if (g.oom || !g.p || o.oom || !o.p || pa.oom || !pa.p)
         return kit_fail(art, WF_FIND_ID ": out of memory");
-    return kit_compiler_block(out, rc->WL, pa.p, g.p, o.p);
+    if (kit_compiler_block(out, rc->WL, pa.p, g.p, o.p)) return -1;
+    if (!rc->wv_on) return 0;
+    out->simd_open(out->u, (int)rc->wv_lv);
+    kit_out(out, "#undef %s\n", rc->WL);
+    int rcode = kit_compiler_block(out, rc->WL, pa.p, NULL, o.p);
+    out->simd_close(out->u);
+    return rcode;
 }
 
 /* RAISE (the header's): C to the bound's lower half, before the loop, where
