@@ -965,3 +965,23 @@ own memchr (I don't think we can go faster) plus potentially saving state betwee
   - TIMED 2026-12-31 on 120 fresh patterns: mean 0.875 of today on natural texts, but 7.9 % of the cells over 1.10 (limit 2 %), so no row. By compares in the test: 1: 0.878; 2: 0.781; 3: 0.957 (12 instructions a byte against 9 or 10); 4: 0.895. What would bring it back: a row for 1 or 2 compares only, after the near-miss loss of the 2-compare patterns has a cause (docs/dev/lanes/r67time_result/README.md).
 
 - 2026-12-31 (kit ruling R-3 to lane r70; CANDIDATE, untimed): the hit stream (`mf_site.hit_stream`, R-70) at the VM hat seek too. pcrec's VM hat seek (emit_dfa.c `vm_hat_find_of`) also re-asks its find after `attempt_position++`, but through a second copy of the site with the reqrun hop between them, so gcc's tail merge of the two `++` (the fault R-70 mends at DELEG_LMHIT) is not shown there. R-70 left it UNSET (its NEED names LMHIT only). Shape if built: `.stream = true` in `vm_hat_find_of`, census it (its sites only move), the same deny. Trigger: a static count (`docs/dev/lanes/r70_evidence/jumps.py`) showing two taken jumps a byte on the VM hat seek's loop under gcc -O2, then its own timed unit.
+
+## 2027-01-01 — the window search's one loop: the stop set as one bit test at four compares (R-69 leaves it; main's ruling R-2)
+
+- The form (R-67's `wl_bits`, walk_loop.md rev 2.2 §2.5 on `lane/memfn-r67`): where the one loop's stop set is three or
+  four written compares and its members (or its non-members) lie within 64 byte values, the gcc arm tests the stop byte
+  by one mask shift, `((MASK >> ((unsigned)(b - LO) & 63u)) & ((unsigned)(b - LO) <= SPAN))`, in place of the chain.
+  Why it was written: gcc-16 on arm64 folds some three- and four-compare chains into a bit test with a forward jump
+  (8 of 149 sites, R-67's census; r425 LOOP-12); on x86 gcc 15.2 that was never counted.
+- Figures (MEASURED on R-67's night, gcc 15.2 -O2, Zen 4, docs/dev/lanes/r67time_result/README.md and cells.tsv; a
+  reading after the verdict, on DIFFERENT patterns in each column, so a lead and not a result): at three compares the
+  bit test 1.041 of today on natural texts, 24 of 52 cells over 1.10, against 0.897 and 0 of 68 written as compares; at
+  four, the bit test 0.870 (1 of 52 cells over 1.10) against 0.915 for compares (0 of 68). The loss at three is the bit
+  test's own instructions (12 a byte against 9, g0075 read), not the stop path.
+- Main's reasons for leaving it out of R-69 (r69d_rulings.md R-2 item 1): it loses at three; at four the lead (0.870
+  against 0.915, about 5 %) does not pay for a second row, a calibration draw, a two-population job and a landing that
+  differs by outcome (D77); PR4 of walk_bound.md expected no more than "roughly even" at four. R-69 writes the chain at
+  every such site.
+- Trigger: a measured loss at a four-compare site (a cell of a frozen rule's run, with its D233 cause read as the
+  compare chain). Then: one row, the bit test from four compares only, timed within one pattern against the chain.
+- First guess at impact: small (about 5 % at four-compare sites with a 64-span stop set, 48 of R-67's 606-row census).

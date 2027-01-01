@@ -1289,6 +1289,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   (1) `a(?:\b|$)b`: an alternation whose every branch consumes nothing still cuts the run. (2) A long required run's handoff can displace a cheaper memchr scan; the fix is pricing the handoff against the scan it displaces, not a run-walk special case.
 
 ## Backlog
+- [PROTECTED-FORMS] STATE:not-started — a declared table of the protected loop forms, read by one checker
+  filed: 2027-01-01 kit manager (review r447 F27 (2), PLAN as ruled in r69d_rulings.md R-2 item 7)
+  status (2027-01-01): filed; no build (D77: two protected forms, the second, R-69's, still designed)
+  trigger: the THIRD protected loop (covchoice's TA form, or the hop's HBR)
+  refs: docs/dev/reviews/2027-01-01-r447-memfn-walkbound-design.md F27; docs/design/memfn/walk_bound.md rev 2 §6.6; R-72's pffind.c note, tests/codegen/run_landmark_walk.sh §5, S6074
+  The owner's protection (a note with its owed-timing sentence and LIMIT, a shape check, a planted row, the arms and object checks) is written by hand for each form, in two suites today. One table (form, witness rows, the required default text per arm, the deny text, the planted row) read by one checker makes a third form a row, not a third script.
 - [PROBE-RUN] STATE:not-started — a probe is a run of its own that `compile_fitted` asks for
   filed: 2026-12-30 main, from review r437 GENERAL-2
   status (2026-12-30): not started; the one-pass probe that borrowed the run's exits is out
