@@ -6,13 +6,20 @@ pads, its arm order); texts = comma list of the night's text names and/or mktext
 Each program: placements 0..3 (one per placement group's first), `time FLAGS PAT j 9 5e7` (9 rounds of >= 50 ms a unit, the
 night's driver: direct calls, all arms in one process), pinned `setarch -R taskset -c 6`, one process at a time.
 Refuses to start, and stops, when the 1-minute load is over 1.5. Out: OUT/times.tsv  id variant j text bytes arm cycles_a_byte"""
-import json, os, random, re, subprocess, sys
+import json, os, platform, random, re, subprocess, sys
+LINUX = platform.system() == 'Linux'
 H = os.path.dirname(os.path.abspath(__file__))
 ROT = re.compile(r'^( *)if \((.*)\) do (landmark_position)\+\+; while \(\2\);$', re.M)
-VARIANTS = {   # name -> (tn.c text -> tn.c text): ONE change each; filled from the x86 reading (cause.md)
+def _sub(f):
+    def g(s):
+        assert len(ROT.findall(s)) == 1; return ROT.sub(f, s)
+    return g
+VARIANTS = {   # name -> (tn.c text -> tn.c text): ONE change each at the rotated walk line (cause.md section 3)
+    'plain': _sub(lambda m: '%swhile (%s) %s++;' % (m[1], m[2], m[3])),                       # B's line under N's prefix (the pipeline's control)
+    'guardwhile': _sub(lambda m: '%sif (%s) while (%s) %s++;' % (m[1], m[2], m[2], m[3])),      # B's loop behind N's guard
 }
-def load():
-    return float(open('/proc/loadavg').read().split()[0])
+def load():   # the Mac (a dry test of the pipeline only: its driver reads no cycle counter) has no /proc
+    return float(open('/proc/loadavg').read().split()[0]) if LINUX else 0.0
 def tool(*a):
     q = subprocess.run(a, capture_output=True, text=True, timeout=600)
     if q.returncode: raise SystemExit('%s rc %d: %s' % (a[0], q.returncode, (q.stdout + q.stderr)[-400:]))
@@ -40,12 +47,12 @@ def main(nr, out, plan):
                     tool(cc, '-O2', '-w', '-g', '-S', '-I', d, v + '/tn.c', '-o', v + '/tn.s')
                 R = random.Random('%s %d' % (i, j)); o = arms[:]; R.shuffle(o); x = []
                 for q in o: x += [f'{d}/pad_{q}_{j}.s', (v + '/tn.o') if q == 'tn' else f'{d}/{q}.o']
-                tool('gcc', d + '/drv.o', *x, '-o', f'{v}/x{j}', '-lpcre2-8', '-z', 'noexecstack')
+                tool('gcc' if LINUX else 'clang', d + '/drv.o', *x, '-o', f'{v}/x{j}', '-lpcre2-8', *(['-z', 'noexecstack'] if LINUX else ['-L/opt/homebrew/lib']))
                 if j == 0: tool(f'{v}/x0', 'check', a['flags'], a['pat'], '0', *args)
                 progs.append((j, f'{v}/x{j}'))
             for j, x in progs:
                 if load() > 1.5: raise SystemExit('tcheck: load %.2f > 1.5: stopped before %s %s %d' % (load(), i, var, j))
-                r = tool('timeout', '300', 'setarch', '-R', 'taskset', '-c', '6', x, 'time', a['flags'], a['pat'], str(j), '9', '5e7', *args)
+                r = tool('timeout', '300', *(['setarch', '-R', 'taskset', '-c', '6'] if LINUX else []), x, 'time', a['flags'], a['pat'], str(j), '9', '5e7', *args)
                 for l in r.splitlines():
                     t, m, arm, ns, cy = l.split('\t'); n = os.path.getsize(dict(zip(args[0::3], args[2::3]))[t])
                     f.write('%s\t%s\t%d\t%s\t%d\t%s\t%.3f\n' % (i, var, j, t, n, arm, float(cy) / n)); f.flush()
