@@ -42,11 +42,13 @@
 #              artifact (`RX_VM_SEARCH "dfa"`), and a DFA artifact with groups,
 #              is compiled again with `--engine=vm` and answers the same
 #              cases, so a default that moves patterns to the DFA leaves the
-#              VM tested on them. Where the artifact is a hybrid
-#              (`RX_VM_PREFILTER "hybrid"`) it runs a third time with
+#              VM tested on them. Every block run again runs a third time with
 #              `-fprefilter` added, because `--engine=vm` alone drops the
-#              prefilter and with it the hybrid's own code. All of it is read
-#              from the artifact, never listed. Its failures join `cases
+#              prefilter and with it the hybrid's own code (a DFA artifact
+#              with groups may have been a hybrid before it was a DFA one).
+#              All of it is read from the artifact, never listed.
+#              `unfiltered=` counts the blocks the VM answers with no prefilter
+#              in front (`RX_VM_PREFILTER` not "hybrid"). Its failures join `cases
 #              failed` and say `[--engine=vm re-run]`; its passes are counted
 #              apart, so `cases passed` keeps its meaning. `make test-corpus`
 #              sets it; docs/testing.md, "The VM re-run".
@@ -561,7 +563,7 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
     total_under_skips=0
     total_oracle_skips=0
     total_fragments=0
-    vm_blocks=0 vm_already=0 vm_plain=0 vm_hybrids=0 vm_pass=0
+    vm_blocks=0 vm_already=0 vm_plain=0 vm_hybrids=0 vm_unfiltered=0 vm_pass=0
     summaries=0
     fail_files=()
 
@@ -605,10 +607,10 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
         fi
         if [ "$RXTVM" = 1 ]; then
             vm_line="$(grep -m1 '^vm re-run: ' "$pardir/$idx.out")"
-            if [[ "$vm_line" =~ ^vm\ re-run:\ blocks=([0-9]+)\ on-vm=([0-9]+)\ plain-dfa=([0-9]+)\ hybrid=([0-9]+)\ cases\ passed=([0-9]+)$ ]]; then
+            if [[ "$vm_line" =~ ^vm\ re-run:\ blocks=([0-9]+)\ on-vm=([0-9]+)\ plain-dfa=([0-9]+)\ hybrid=([0-9]+)\ unfiltered=([0-9]+)\ cases\ passed=([0-9]+)$ ]]; then
                 vm_blocks=$((vm_blocks + BASH_REMATCH[1])) vm_already=$((vm_already + BASH_REMATCH[2]))
                 vm_plain=$((vm_plain + BASH_REMATCH[3])) vm_hybrids=$((vm_hybrids + BASH_REMATCH[4]))
-                vm_pass=$((vm_pass + BASH_REMATCH[5]))
+                vm_unfiltered=$((vm_unfiltered + BASH_REMATCH[5])) vm_pass=$((vm_pass + BASH_REMATCH[6]))
             else
                 echo "$f: HARNESS FAILURE: worker printed no 'vm re-run:' line — counting as failed" >&2
                 total_fail=$((total_fail + 1))
@@ -646,7 +648,7 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
     # than the count this parent already has.
     echo "entry files: ${#files[@]}"
     echo "fragments spliced: $total_fragments"
-    [ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks on-vm=$vm_already plain-dfa=$vm_plain hybrid=$vm_hybrids cases passed=$vm_pass"
+    [ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks on-vm=$vm_already plain-dfa=$vm_plain hybrid=$vm_hybrids unfiltered=$vm_unfiltered cases passed=$vm_pass"
     echo "parallel: $summaries of ${#files[@]} file workers reported (PROCS=$PROCS)"
 
     if [ "$summaries" -ne "${#files[@]}" ]; then
@@ -683,6 +685,7 @@ vm_blocks=0             # blocks it ran
 vm_already=0            # blocks whose own search runs the VM: not run again
 vm_plain=0              # DFA blocks without groups: not run again
 vm_hybrids=0            # blocks run a third time, as a hybrid
+vm_unfiltered=0         # blocks the VM answered with no prefilter in front
 vm_pass=0               # checks passed
 vm_tag=""               # non-empty exactly while vm_rerun runs cases
 assoc_new file_fail_count
@@ -1447,13 +1450,16 @@ run_case_loop() {
 vm_search_words() {   # UPPERCASE_PREFIX GEN_C -> `ENGINE [VM_SEARCH]` (match_api.md §6.3.5¶9)
     sed -n "s/^#define $1_ENGINE \"\(.*\)\"\$/\1/p; s/^#define $1_VM_SEARCH *\"\(.*\)\"\$/ \1/p" "$2" | tr -d '\n'
 }
+vm_count_unfiltered() {   # GEN_C UPPERCASE_PREFIX -- a block the VM just answers; count it if no prefilter is in front
+    grep -q "^#define $2_VM_PREFILTER *\"hybrid\"\$" "$1" || vm_unfiltered=$((vm_unfiltered + 1))
+}
 vm_rerun() {
     [ "$RXTVM" = 1 ] || return 0
     local upx; upx="$(printf '%s' "$2" | LC_ALL=C tr '[:lower:]' '[:upper:]')"
     local vm_tag="[--engine=vm re-run] " eng
     eng="$(vm_search_words "$upx" "$1")"
     case "$eng" in
-        ("vm vm")       vm_already=$((vm_already + 1)); return 0 ;;
+        ("vm vm")       vm_already=$((vm_already + 1)); vm_count_unfiltered "$1" "$upx"; return 0 ;;
         ("vm dfa") ;;                       # below: run again
         ("dfa")         # with groups: again too; without, the VM was never its engine
             if ! grep -qE '^#define [A-Z0-9_]*_NCAPS ([2-9]|[1-9][0-9])' "${1%.c}.h"; then
@@ -1462,11 +1468,11 @@ vm_rerun() {
         (*) record_fail "$cur_file" "$cur_pattern_line" "HARNESS FAILURE: the artifact's engine and VM search words read '$eng'"
             return 0 ;;
     esac
-    vm_answer "vm vm" --engine=vm && vm_blocks=$((vm_blocks + 1))
-    if grep -q "^#define ${upx}_VM_PREFILTER *\"hybrid\"\$" "$1"; then
-        vm_tag="[--engine=vm -fprefilter re-run] "
-        vm_answer "vm hybrid vm" --engine=vm -fprefilter && vm_hybrids=$((vm_hybrids + 1))
+    if vm_answer "vm vm" --engine=vm; then
+        vm_blocks=$((vm_blocks + 1)); vm_count_unfiltered "$bdir/vm/gen.c" RX
     fi
+    vm_tag="[--engine=vm -fprefilter re-run] "
+    vm_answer "vm hybrid vm" --engine=vm -fprefilter && vm_hybrids=$((vm_hybrids + 1))
 }
 # vm_answer WORDS FLAG... — compile the block with FLAGs, require its artifact's WORDS, answer its cases. 0: it ran.
 vm_answer() {
@@ -3840,7 +3846,7 @@ echo "oracle declarations skipped: $total_oracle_skips"
 # itself is wrong).
 echo "entry files: $rxt_entry_count"
 echo "fragments spliced: $rxt_fragment_count"
-[ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks on-vm=$vm_already plain-dfa=$vm_plain hybrid=$vm_hybrids cases passed=$vm_pass"
+[ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks on-vm=$vm_already plain-dfa=$vm_plain hybrid=$vm_hybrids unfiltered=$vm_unfiltered cases passed=$vm_pass"
 
 if [ $((total_pass + total_fail)) -eq 0 ]; then
     echo "run.sh: NO CASES RUN — corpus missing or fully unparseable" >&2

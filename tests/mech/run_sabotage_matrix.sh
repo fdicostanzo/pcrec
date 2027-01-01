@@ -459,9 +459,10 @@
 #     harness's driver never reads caps after a 0. Registered before S439.
 #   vmrerun — added 2026-12-31 (K289, lane vmtwin); runs
 #     tests/harness/vm_rerun_check.sh from the SABOTAGED tree: the harness's
-#     second run of a DFA block on the VM (RXTVM=1) happens and can fail. Its
+#     second run of a DFA block on the VM (RXTVM=1) happens and can fail, and
+#     this script's own `harness` arm asks for it. Its
 #     own arm because `harness` reads answers, and a re-run that is skipped
-#     moves none. Rows: S6060-S6067. Verdict: its `checks passed:`/`failed:`.
+#     moves none. Rows: S6060-S6067, S6086-S6089. Verdict: its `checks passed:`/`failed:`.
 #   dfastamps — added 2026-10-10 ([OPT-REVEND] L2, lane revbuild); runs
 #     tests/codegen/run_dfa_stamps.sh: every DFA-scan stamp held to the
 #     emitted text it names (the scan, the prefilter, since L2.1 the start
@@ -3522,20 +3523,16 @@ run_one() {
                 [ -n "$SAB_HARNESS_TARGET" ] && target_arg=("$tree/$SAB_HARNESS_TARGET")
                 # [TT-8 FIX] PROCS explicit, never inherited: see INNER_PROCS
                 # above. run.sh reads PROCS itself to size its per-file
-                # worker dispatch. Where the ordinary run is green, a second run
-                # asks for the VM re-run `make test-corpus` has (RXTVM=1, K289):
-                # a plant in VM code is seen on a pattern the DFA takes by
-                # default, and a row already red pays nothing for it.
-                local vm
-                for vm in 0 1; do
-                    PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" RXTVM="$vm" \
-                        RXTFLAGS="${SAB_HARNESS_RXTFLAGS:-${RXTFLAGS:-}}" \
-                        "${ARMT[@]}" bash "$tree/tests/harness/run.sh" "${target_arg[@]}" \
-                        > "$work/harness.log" 2>&1
-                    p="$(grep -m1 '^cases passed:' "$work/harness.log" | grep -oE '[0-9]+')"
-                    f="$(grep -m1 '^cases failed:' "$work/harness.log" | grep -oE '[0-9]+')"
-                    [ "$f" = 0 ] || break
-                done
+                # worker dispatch. RXTVM=1 asks for the VM re-run that `make
+                # test-corpus` has (K289): one run holds the ordinary cases and
+                # the re-run's, so a plant in VM code is seen on a pattern the
+                # DFA takes by default, on the plant side and the clean side alike.
+                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" RXTVM=1 \
+                    RXTFLAGS="${SAB_HARNESS_RXTFLAGS:-${RXTFLAGS:-}}" \
+                    "${ARMT[@]}" bash "$tree/tests/harness/run.sh" "${target_arg[@]}" \
+                    > "$work/harness.log" 2>&1
+                p="$(grep -m1 '^cases passed:' "$work/harness.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^cases failed:' "$work/harness.log" | grep -oE '[0-9]+')"
                 score_arm "$work/harness.log" "$f" "corpus:${f:-ERR}fail/${p:-?}pass"
                 ;;
             registry)

@@ -4,9 +4,9 @@
 SAB_ID='S6062-vm_rerun_no_floor'
 SAB_FILE='tests/size/run_size_log.sh'
 SAB_SUITES='vmrerun'
-SAB_DESC='run_size_log.sh does not compare the blocks the VM answered with their floor'
+SAB_DESC='run_size_log.sh does not compare the two VM counts with their floors'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S6062.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    elif [ "$((vm_ran + vm_on))" -lt "$vm_floor" ]; then'
-SAB_AFTER='    elif false; then   # SABOTAGE S6062'
+SAB_BEFORE='    if [ "$1" -lt "$2" ]; then'
+SAB_AFTER='    if false; then   # SABOTAGE S6062'

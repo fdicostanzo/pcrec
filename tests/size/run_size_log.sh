@@ -24,7 +24,7 @@
 # rows at `x`, just with no header and no stable-path copy.
 #
 # Exit code: this script's own exit code is run.sh's, or 1 when RXTVM=1 and the
-# VM re-run's population is not the size log's (K289) — a size-log assembly
+# VM re-run's population is not what it must be (K289) — a size-log assembly
 # problem is reported (to stderr) but never turns a passing corpus run red;
 # tests/size/check_size_tripwire.sh is the separate, later step that can
 # fail the build, and it fails LOUD if this file's row count looks wrong
@@ -70,24 +70,47 @@ fi
 
 # (K289) WHAT THE VM ANSWERS, against the size log, whose rows are counted by code
 # of their own (size_count.sh): each logged block was on the VM already, run again
-# there, or a DFA block without groups. THE FLOOR: on a full corpus the VM answers
-# at least RXTVM_FLOOR blocks (3,890 of 8,979 on 2026-12-31). Red here: a default
-# moved patterns off the VM in a way `vm_rerun` (tests/harness/run.sh) does not
-# see; teach it the new case. Lower the floor only for blocks taken out.
+# there, or a DFA block without groups; and each block run again also ran a third
+# time, with its prefilter.
+# TWO COUNTS, each held in a band on a full corpus (the floor to the floor plus
+# RXTVM_BAND): the blocks the VM answers (3,890 of 8,979 on 2026-12-31) and those
+# it answers with no prefilter in front (2,630; a prefilter that dismisses a
+# subject keeps the VM out of it). Below a floor: a default moved patterns off the
+# VM, or put a prefilter in front of it, in a way `vm_rerun` (tests/harness/run.sh)
+# does not see; teach it the new case. Above a band: the corpus grew, so raise the
+# floor or it hides as many blocks as it grew. Lower one only for blocks taken out.
 vm_rc=0
+vm_fail() { echo "run_size_log.sh: FAIL: $1" >&2; vm_rc=1; }
+vm_in_band() {   # COUNT FLOOR FLOOR_VARIABLE WHAT -- no floor (0) on a partial run
+    [ "$2" -gt 0 ] || return 0
+    if [ "$1" -lt "$2" ]; then
+        vm_fail "the VM answered $1 $4, below its floor of $2: a default moved patterns off the VM and out of the re-run (K289)"
+    elif [ "$1" -gt "$(($2 + vm_band))" ]; then
+        vm_fail "the VM answered $1 $4, more than $vm_band above its floor of $2: raise $3 to $(($1 - 40)) in tests/size/run_size_log.sh"
+    fi
+}
 if [ "${RXTVM:-0}" = 1 ]; then
-    vm_floor=0; [ "$full_corpus" -eq 1 ] && vm_floor=3850
+    vm_floor=0 vm_unfiltered_floor=0
+    [ "$full_corpus" -eq 1 ] && vm_floor=3850
+    [ "$full_corpus" -eq 1 ] && vm_unfiltered_floor=2590
     vm_floor="${RXTVM_FLOOR:-$vm_floor}"
-    vm_seen="$(sed -n 's/^vm re-run: blocks=\([0-9]*\) on-vm=\([0-9]*\) plain-dfa=\([0-9]*\) .*/\1 \2 \3/p' "$OUT")"
-    read -r vm_ran vm_on vm_plain <<< "$vm_seen"
-    if [ -z "$vm_seen" ] || [ "$((vm_ran + vm_on + vm_plain))" -ne "$rows_actual" ]; then
-        echo "run_size_log.sh: FAIL: VM re-run population: the size log has $rows_actual blocks; the re-run says '${vm_seen:-no line}' (run again, on the VM already, DFA without groups)" >&2
-        vm_rc=1
-    elif [ "$((vm_ran + vm_on))" -lt "$vm_floor" ]; then
-        echo "run_size_log.sh: FAIL: the VM answered $((vm_ran + vm_on)) blocks, below its floor of $vm_floor: a default moved patterns off the VM and out of the re-run (K289)" >&2
-        vm_rc=1
+    vm_unfiltered_floor="${RXTVM_UNFILTERED_FLOOR:-$vm_unfiltered_floor}"
+    vm_band="${RXTVM_BAND:-150}"
+    vm_seen="$(sed -n 's/^vm re-run: blocks=\([0-9]*\) on-vm=\([0-9]*\) plain-dfa=\([0-9]*\) hybrid=\([0-9]*\) unfiltered=\([0-9]*\) .*/\1 \2 \3 \4 \5/p' "$OUT")"
+    read -r vm_ran vm_on vm_plain vm_third vm_unfiltered <<< "$vm_seen"
+    if [ -z "$vm_seen" ]; then
+        vm_fail "VM re-run population: run.sh printed no 'vm re-run:' line"
     else
-        echo "run_size_log.sh: VM re-run population: $rows_actual blocks = $vm_ran run again + $vm_on on the VM already + $vm_plain DFA without groups"
+        if [ "$((vm_ran + vm_on + vm_plain))" -ne "$rows_actual" ]; then
+            vm_fail "VM re-run population: the size log has $rows_actual blocks; the re-run says $vm_ran run again + $vm_on on the VM already + $vm_plain DFA without groups"
+        fi
+        if [ "$vm_third" -ne "$vm_ran" ]; then
+            vm_fail "VM re-run third runs: $vm_ran blocks were run again and $vm_third of them ran with their prefilter"
+        fi
+        vm_in_band "$((vm_ran + vm_on))" "$vm_floor" vm_floor "blocks"
+        vm_in_band "$vm_unfiltered" "$vm_unfiltered_floor" vm_unfiltered_floor "blocks with no prefilter in front"
+        [ "$vm_rc" -ne 0 ] ||
+            echo "run_size_log.sh: VM re-run population: $rows_actual blocks = $vm_ran run again + $vm_on on the VM already + $vm_plain DFA without groups; $vm_third third runs; $vm_unfiltered answered with no prefilter"
     fi
 fi
 
