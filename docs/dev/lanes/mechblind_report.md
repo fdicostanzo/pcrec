@@ -49,6 +49,18 @@ The old witness stays beside a `-fno-vm-free-search` cell that requires `VM_SEAR
 - The anomalies in the c51bc6c0a run (S3533, S5763, S5670, S5893 `simdfloor` red on the clean tree; S3822 `no-count`) are limit shaped by
   their rows; the simdfloor logs were not read. They are in the named cloud run below.
 
+## r456
+Fixes of the review (lane mechblindfix, 2027-01-01).
+- F1: `score_arm` reads a command's limit status (124, 123, 122) with no failing line as a timeout, for every arm; `run_window_twin.sh` prints the
+  phrase and its sweep's named failures as `FAIL:` lines. Selftest rows fail with the fix taken out (`'11000', not '00100'`, two rows).
+- F2: the twin is red unless the E-VR counter went in exactly once where `VM_SEARCH "vm"`. The critic's misspelled replacement: 133 failures; clean 0.
+- F3, F5: the gather says TIMEOUT only for limit and make lines with one red section, names two or more, and lists a cut shard's FAIL lines
+  (`cloud_gather.test` (14), (15)).
+- F4: step limits `test` 240, `ubsan`/`asan` 150 min; `cloud_kinds.test` compares them with the suites' limits.
+- F6: a form-census floor on hybrids whose search the VM finishes; `utfcheck` gains config KWV (`-fno-vm-free-search`, 42 such hybrids, floor 38).
+- F8, F11: cut figures named; S3077's REACH also shows an admitted handoff; S4481's header names the two flags that would blind it.
+- F7 open (K292), F9 not taken, F10 noted.
+
 ## For the landing
 - No new sabotage rows, no `.rxt` change, nothing under `src/`.
 - `tests/mech/run_sabotage_matrix.sh` changed in `score_arm` and `arm_bounded`; `lane/walkerc` and `lane/k287` also touch `tests/mech`.

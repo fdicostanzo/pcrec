@@ -405,8 +405,9 @@ floor_check "D:RX_DFA_START=pinned"           160
 # Capacity/activity (b) — VM artifacts, DEFAULT population.
 floor_check "D:RX_VM_PREFILTER=hybrid"        900
 floor_check "D:RX_VM_PREFILTER=none"          150
-# [K291] hybrids whose search the VM still finishes.
-floor_check "D:HYBRID_VM_SEARCH=vm"           1
+# [K291] hybrids whose search the VM still finishes (1121 measured 2027-01-01,
+# 526 on the DFA).
+floor_check "D:HYBRID_VM_SEARCH=vm"           950
 floor_check "D:RX_VM_PRUNE_CEILING=prefilter-window" 100
 # "none" is a THIRD value this census measured live (§6.3 does not give
 # RX_VM_PRUNE_CEILING a value-set TABLE the way it does RX_DFA_PREFILTER, so
