@@ -1,0 +1,34 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+[ORACLE-LINK] libpcre2 resolved: 10.48 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== pcrec sabotage detection matrix (MECH-1) ==
+tree SHA measured: 2c441384dc090dcbcc83f0cd3f24001764dd85e6 (working tree has UNCOMMITTED changes not reflected below — this matrix measures committed HEAD only, per MECH-2: sabotage trees are 'git archive HEAD', never a copy of a dirty working tree)
+scratch root: /var/tmp/pcrec-claude/pcrec-mech-sabotage.voSqhG
+
+reach reference: clean tree built at 2c441384dc090dcbcc83f0cd3f24001764dd85e6 (/var/tmp/pcrec-claude/pcrec-mech-sabotage.voSqhG/_clean/tree)
+
+-- running S5895_wv_lint_stem_untied.sh --
+S5895-wv-lint-stem-untied	tests/memfn/simd_floor_check.py	the exclusivity lint no longer ties the redefinition's stem to the macro's name, so a redefinition that assigns from another site's selector is admitted	simdfloor	reach:ok(1/1),simdfloor:3fail/44580pass	DETECTED
+-- running S5896_wv_c_exempt_by_name.sh --
+S5896-wv-c-exempt-by-name	tests/memfn/simd_floor_check.py	leg (c) exempts the walk selector by its name alone, so a walk selector present at OFF (a level row admitted there) passes (c)	simdfloor	reach:ok(1/1),simdfloor:0fail/44583pass	**UNDETECTED -- ZERO CHECKS FAILED** ***UNEXPECTED***
+-- running S5897_wv_b_any_line_change.sh --
+S5897-wv-b-any-line-change	tests/memfn/simd_floor_check.py	leg (b) admits any change of the walk's statement line, so a preprocessed redefinition that adds a token past the call is not seen	simdfloor	reach:ok(1/1),simdfloor:1fail/44582pass	DETECTED
+-- running S5898_wv_d_walk_clause_deleted.sh --
+S5898-wv-d-walk-clause-deleted	tests/memfn/routing_shape.py	leg (d) no longer reads the walk macro's #define/#undef inside a function body, so the redefinition pair placed in the matcher's body is not seen	simdfloor	reach:ok(1/1),simdfloor:3fail/44580pass	DETECTED
+
+== detection matrix ==
+id                              file                             edit                                                                                                                                                      suites run  results                                  verdict
+S5895-wv-lint-stem-untied       tests/memfn/simd_floor_check.py  the exclusivity lint no longer ties the redefinition's stem to the macro's name, so a redefinition that assigns from another site's selector is admitted  simdfloor   reach:ok(1/1),simdfloor:3fail/44580pass  DETECTED
+S5896-wv-c-exempt-by-name       tests/memfn/simd_floor_check.py  leg (c) exempts the walk selector by its name alone, so a walk selector present at OFF (a level row admitted there) passes (c)                            simdfloor   reach:ok(1/1),simdfloor:0fail/44583pass  **UNDETECTED -- ZERO CHECKS FAILED** ***UNEXPECTED***
+S5897-wv-b-any-line-change      tests/memfn/simd_floor_check.py  leg (b) admits any change of the walk's statement line, so a preprocessed redefinition that adds a token past the call is not seen                        simdfloor   reach:ok(1/1),simdfloor:1fail/44582pass  DETECTED
+S5898-wv-d-walk-clause-deleted  tests/memfn/routing_shape.py     leg (d) no longer reads the walk macro's #define/#undef inside a function body, so the redefinition pair placed in the matcher's body is not seen         simdfloor   reach:ok(1/1),simdfloor:3fail/44580pass  DETECTED
+clean-tree run: arm-simdfloor 2320 s
+
+*** 1 of 4 sabotage(s) did NOT match the expectation their definition states. ***
+*** That is not a bug in this script -- it is the finding it exists to surface. ***
+*** A row reading 'NOW DETECTED' has an EXPIRED claim: some later wave grew the      ***
+*** population that closes it. Re-MEASURE it, then flip its SAB_EXPECT -- do not     ***
+*** simply delete the row, and do not leave the stale expectation standing.          ***
+    - S5896-wv-c-exempt-by-name	**UNDETECTED -- ZERO CHECKS FAILED** ***UNEXPECTED***
+
+== mech run COMPLETE: 4 rows (unexpected: 1, undetected: 1, unreached: 0, anomalies: 0, oracle-skipped: 0, git-skipped: 0, retired-skipped: 0, other-family-skipped: 0) at 2c441384dc090dcbcc83f0cd3f24001764dd85e6 ==
+rc=1

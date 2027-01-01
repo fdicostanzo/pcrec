@@ -652,6 +652,15 @@
 #     family's full run costs ~220 s and reads none of the vector span's
 #     text. Links the sabotaged tree's build/libpcrec.a and runs its
 #     build/pcrec. Rows: S3525, S3526.
+#   g2wv — added 2026-12-30 ([MEMFN] R-64 U3, lane r64u3); runs
+#     memfn/tests/run_g2_win.sh --wv: section WV alone, G2-WV (the walk
+#     form's level bodies at both layers: a generated stop-set x offset space
+#     through pcrec's artifacts at -fno-memfn-simd and at the host family's
+#     targets, each artifact's own macro expanded, every (n, c) in three guard
+#     layouts, against the walk's contract over python re's reading of the
+#     class). ~45 s per target; arm64 runs armv8-a (q16), amd64 x86-64 and
+#     x86-64-v3 (w16, w32). Runs the sabotaged tree's own build/pcrec. Rows:
+#     S5650, S5651, S5653-S5656, S5659, S5668.
 #   g2n — added 2026-12-12 ([MEMFN] R-48 unit N3, lane g2nwire); runs
 #     memfn/tests/g2n/run_g2n.sh: G2-N, the D27-blinded vector-span test
 #     (R-48's design note 8.2): its own generated pattern space compiled with
@@ -672,6 +681,11 @@
 #     the kit's deny rows (options.def, as `--list-axes` lists them) equal the
 #     keys of tests/axes/memfn_arm.py's MEMFN_CLASS (no compile, seconds). Its
 #     own arm: the plant moves no answer. Row: S5845.
+#   memfnrows — added 2026-12-30 (lane r64u3fix, review r424 CHECKS-2 (i)); runs
+#     tests/memfn/run_rows.sh, `make test-memfn-rows`'s rows_check.py (the row manifest, the
+#     SIMD rows' acceptance lines and the GRANT_OPEN hold with its in-script control; no
+#     matcher compile, seconds). Its own arm: the hold moves no answer and no emitted byte.
+#     Links the sabotaged tree's build/libpcrec.a. Row: S5983.
 #   memfnd27frame — added 2026-11-13 ([MEMFN] span_pick 3.0b, lane d27fix);
 #     runs tests/memfn/d27_frame/run.sh at D27_QUICK=1: the D27 spec-first
 #     suite of the framed phase-1 ask (mf_wdecide against mf_define's and
@@ -3921,6 +3935,14 @@ run_one() {
                 f="$(grep -m1 '^checks failed:' "$work/dfahatstruct.log" | grep -oE '[0-9]+')"
                 score_arm "$work/dfahatstruct.log" "$f" "dfahatstruct:${f:-ERR}fail/${p:-?}pass"
                 ;;
+            memfnrows)
+                # tests/memfn/run_rows.sh (see the vocabulary entry above).
+                CC="$CC" TMPDIR="$work" "${ARMT[@]}" bash "$tree/tests/memfn/run_rows.sh" \
+                    > "$work/memfnrows.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/memfnrows.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/memfnrows.log" | grep -oE '[0-9]+')"
+                score_arm "$work/memfnrows.log" "$f" "memfnrows:${f:-ERR}fail/${p:-?}pass"
+                ;;
             mfclass)
                 # tests/memfn/run_class_population.sh (see the vocabulary entry above).
                 PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/memfn/run_class_population.sh" \
@@ -4314,6 +4336,16 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/g2v.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/g2v.log" | grep -oE '[0-9]+')"
                 score_arm "$work/g2v.log" "$f" "g2v:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            g2wv)
+                # [MEMFN] R-64 U3 memfn/tests/run_g2_win.sh --wv (G2-WV) — see
+                # the vocabulary entry above. Runs the sabotaged tree's own
+                # build/pcrec.
+                CC="$CC" TMPDIR="$work" \
+                    "${ARMT[@]}" bash "$tree/memfn/tests/run_g2_win.sh" --wv > "$work/g2wv.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/g2wv.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/g2wv.log" | grep -oE '[0-9]+')"
+                score_arm "$work/g2wv.log" "$f" "g2wv:${f:-ERR}fail/${p:-?}pass"
                 ;;
             g2n)
                 # [MEMFN] R-48 N3 memfn/tests/g2n/run_g2n.sh (G2-N) — see the

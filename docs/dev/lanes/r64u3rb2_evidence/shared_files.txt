@@ -1,0 +1,12 @@
+docs/dev/history/claude_md/docs__dev__lanes.md
+docs/spec/limits.md
+docs/spec/match_api.md
+docs/spec/tuning.md
+docs/summary/testing.md
+src/gen/emit_dfa.c
+tests/axes/memfn_arm.py
+tests/ci/cloud_axes_shards.tsv
+tests/ci/cloud_mech_shards.tsv
+tests/codegen/run_codegen_tests.sh
+tests/codegen/run_recursion_identity.sh
+tests/mech/run_sabotage_matrix.sh

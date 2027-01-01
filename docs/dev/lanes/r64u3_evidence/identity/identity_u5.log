@@ -1,0 +1,14 @@
+recursion-identity: shard 5/5 runs unit 'linkage' only
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+recursion-identity: classifier self-test 26/26 rows
+recursion-identity: corpus 7377 patterns; call-bearing: 599; call-free: 6778
+recursion-identity: source-possessive/atomic population in the call-free bucket (text census, independent of the artifact): 551
+sed: RE error: illegal byte sequence
+sed: RE error: illegal byte sequence
+recursion-identity[linkage]: same=6315 differing=0 refused-by-both=463 refusal-mismatch=0 flags-filter-bad=0
+PASS: [linkage] ALL 6315 call-free corpus patterns emit IDENTICAL C with and without `-fno-splice-calls`, past exactly one `rx_info.flags` line per side (verified present on both) — so forcing the call linkage reaches nothing a call-free pattern compiles through
+PASS: [linkage] all 4 NAMED elision patterns reach the DFA engine on BOTH linkage arms — the dead-capture elision is a fact about `A_REP{0,0}` emitting nothing, and does not depend on how a call reaches its callee
+PASS: [elision] all 4 NAMED elision patterns: the pre-module reference chose the VM, this build chooses the DFA, and the two matchers agree on the whole-match span AND EVERY GROUP PAIR over 40 cells — the engine moved and the answer did not
+
+checks passed: 3 (PARTIAL RUN: unit 'linkage' only, 1 of 5 -- not the whole gate)
+checks failed: 0 (PARTIAL RUN: unit 'linkage' only, 1 of 5 -- not the whole gate)

@@ -42,3 +42,11 @@ vrun-pad	w16	zen4	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64 -mtune=gener
 vrun-pad	w32	zen1	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64-v3 -mtune=generic	-	-
 vrun-pad	w32	zen4	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64-v3 -mtune=generic	-	-
 span-vector-q16	q16	m1max-p	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-O2 -march=armv8-a	-	-	-
+# walk-vector-w32 / -w16 / -q16 (R-64 U3, lane r64u3, 2026-12-30; walk_vector.md rev 4.1 §4.2, §7.2): the walk
+# macro's vector LEVEL rows, CANDIDATE: their KEEP/DELETE is docs/dev/lanes/u3time_rule.md's (DRAFT), their acceptance
+# a later pcrec-bench request (§7.2). q16's official class is keyed by row (rows_check.py SIMD_ROW_LEVEL_CLASSES).
+walk-vector-w32	w32	zen1	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64-v3 -mtune=generic	-	-
+walk-vector-w32	w32	zen4	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64-v3 -mtune=generic	-	-
+walk-vector-w16	w16	zen1	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64 -mtune=generic	-	-
+walk-vector-w16	w16	zen4	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-	-O2 -march=x86-64 -mtune=generic	-	-
+walk-vector-q16	q16	m1max-p	CANDIDATE	-	-	-	-	-	-	-	-	-	-	-O2 -march=armv8-a	-	-	-

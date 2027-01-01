@@ -208,11 +208,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 121
-#error "pcrec: this artifact (abi 121) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 122
+#error "pcrec: this artifact (abi 122) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 121
+#define PCREC_RX_ABI_H 122
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -1688,7 +1688,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `121` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `122` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -1848,7 +1848,7 @@ possessification costs a frame. To see what was asked for on a masked axis,
 
 <a id="s6-p17"></a>[6¶17] **`abi` is the version of the emitted SCAFFOLDING as a whole** (D76) — every
 declaration, comment and macro the artifact carries, not only
-`struct rx_info`'s layout. It is `121` on every artifact pcrec emits today; it
+`struct rx_info`'s layout. It is `122` on every artifact pcrec emits today; it
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 
@@ -2959,7 +2959,13 @@ kit rendered, and which C library functions the artifact calls.
   reads `none`; the vector span there reads `span-vector@q16`)
   (`<PREFIX>_TARGETS`, §6.3.10¶14), so `-fmemfn-simd` alone on an amd64 host (its default list,
   the baseline target) reads `vrun@w16` and `-fmemfn-simd=x86-64-v3`
-  `vrun@w32+w16`. The text carries no CPU `#if`: the FUNC's selector calls its
+  `vrun@w32+w16`. A window search's byte walk at a vector level reads
+  `walk-vector@w16` at `x86-64`, `walk-vector@w32+w16` at `x86-64-v3`
+  (`walk-vector@w32` where the stop's byte set is wider than the 16-byte
+  level takes: more than three bytes and more than four ranges) and
+  `walk-vector@q16` at `armv8-a`; each level's deny (`--memfn=no-walk-vector-w32`,
+  `-w16`, `-q16`, `registry.md` §6¶8a) leaves the token of the levels left, or
+  none. The text carries no CPU `#if`: the FUNC's selector calls its
   top rendered level, which falls to the next on a short tail, and the
   target's region (§6.3.10¶15) supplies the ISA whatever the consumer's
   `-march`, where the target has a region; a region-less target's levels
@@ -3015,7 +3021,10 @@ planned).
 <a id="s6-3-10-p9"></a>[6.3.10¶9] It is the number of bytes the search-code kit wrote between its `simd_open`
 and `simd_close` sink calls (the blocks a SIMD-on form adds: its per-level
 helpers and its selector's call of the top level,
-`docs/design/memfn/integration.md` §R4.9.2.4), plus the target's own text pcrec
+`docs/design/memfn/integration.md` §R4.9.2.4; for a window search's byte walk
+at a vector level, its scalar floor `<H>wv__body`, its level bodies, its
+selector `<H>wv` and the `#undef`/`#define` pair that redefines the walk's
+macro `<UP>_MF<h>_WV` to call it, `tuning.md` §2.43¶4), plus the target's own text pcrec
 places for a target with a family (§6.3.10¶15: the guard, the region, the
 headers ahead of it), counted in the unit every pcrec
 length decision uses: comment bytes `-fno-comments` dropped are included, and
@@ -3124,7 +3133,15 @@ artifacts.
   VM's included, is included at file scope ahead of the region's open (or,
   at a target with no region, at the place it would open), and where a
   region holds a line pcrec would write inside it, that line is moved ahead
-  of it, not repeated. At a target with no region nothing is moved: a
+  of it, not repeated. The one other preprocessor text the kit writes there
+  is a window search's walk redefinition at a vector level: after the walk's
+  selector, at file scope and never inside a function body, the pair
+  `#undef <UP>_MF<h>_WV` / `#define <UP>_MF<h>_WV(<H>s, <H>n, <H>c) <H>c =
+  <H>wv(<H>s, <H>n, <H>c);` for the macro the walk's own site defines (the
+  `-fno-memfn-simd` text's `#define`). The pair is the kit's text, not the
+  target's: its bytes are counted with the walk's bracketed blocks
+  (§6.3.10¶9), and an artifact that holds it names its walk's level in
+  `MEMFN_FORMS` (§6.3.10¶4). At a target with no region nothing is moved: a
   compound part's own header line stays in the part's text, so the same
   header can also be written at that place (a second inclusion of a
   standard header changes nothing). (gcc gives a header's inline

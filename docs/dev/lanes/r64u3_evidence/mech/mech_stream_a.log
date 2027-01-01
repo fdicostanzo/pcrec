@@ -1,0 +1,72 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+[ORACLE-LINK] libpcre2 resolved: 10.48 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== pcrec sabotage detection matrix (MECH-1) ==
+tree SHA measured: f60ce21005ffb114d5e010c16a4a67174304fd0e
+scratch root: /var/tmp/pcrec-claude/pcrec-mech-sabotage.St3vbA
+
+reach reference: clean tree built at f60ce21005ffb114d5e010c16a4a67174304fd0e (/var/tmp/pcrec-claude/pcrec-mech-sabotage.St3vbA/_clean/tree)
+
+host family (kit): arm64; families: amd64 arm64 
+-- running S3004_kernel_includes_not_reported.sh --
+S3004-kernel-includes-not-reported	memfn/src/vany.c	the find-any kernel alone stops reporting its rendered levels headers in includes (its own call of the shared level-block writer)	memfntargets	memfntargets:1fail/3pass	DETECTED
+-- running S4500_vtbl_shift_by_four.sh --
+S4500-vtbl-shift-by-four	memfn/src/window_vform.c	the vector bitmap test indexes its 32-entry table by x >> 4 instead of x >> 3	g2v g2n	reach:ok(1/1),g2v:2444fail/1620pass,g2n:222fail	DETECTED
+-- running S4501_vtbl_halves_swapped.sh --
+S4501-vtbl-halves-swapped	memfn/src/window_vform.c	the vector bitmap test loads its two 16-byte table halves in swapped order	g2v g2n	reach:ok(1/1),g2v:2444fail/1620pass,g2n:223fail	DETECTED
+-- running S4503_vtbl_high_half_offset_8.sh --
+S4503-vtbl-high-half-offset-8	memfn/src/window_vform.c	the vector bitmap test loads its high table half from m + 8 instead of m + 16	g2v g2n	reach:ok(1/1),g2v:2216fail/1734pass,g2n:140fail	DETECTED
+-- running S5650_wv_entry_bound_off_by_one.sh --
+S5650-wv-entry-bound-off-by-one	memfn/src/vany.c	the set-find kernel's entry clause admits a call with VW - 1 bytes left, so its final block reads one byte before the entry position	g2wv	reach:ok(1/1),g2wv:1fail/1055pass	DETECTED
+-- running S5651_wv_block_bound_off_by_one.sh --
+S5651-wv-block-bound-off-by-one	memfn/src/vany.c	the set-find kernel's whole-block loop runs a block with VW - 1 bytes left, so it reads one byte past the subject and, unless that byte is a member, i passes n and the loop runs on	g2wv	reach:ok(1/1),g2wv:1fail/1055pass	DETECTED
+-- running S5653_wv_truffle_no_flip.sh --
+S5653-wv-truffle-no-flip	memfn/src/window_vform.c	the truffle membership looks the high nibble table up with the block itself rather than the block XOR 0x80, so every member in 128..255 is missed and some non-members hit	NOT-RUN (family)	reach:ok(1/1)	SKIPPED-other-family:S5653-wv-truffle-no-flip (row family amd64, host arm64; reach probed here)
+-- running S5654_wv_q16_bit_index.sh --
+S5654-wv-q16-bit-index	memfn/src/window_vform.c	the bitmap membership's bit index is x >> 5 rather than x & 7, so a set with a partial bitmap byte tests the wrong bit	g2wv g2v	reach:ok(1/1),g2wv:1fail/1055pass,g2v:2406fail/1639pass	DETECTED
+-- running S5655_wv_first_lane_highest.sh --
+S5655-wv-first-lane-highest	memfn/src/vany.c	the set-find kernel takes the HIGHEST member lane of a block for its first, so a block with two or more members answers its last one	g2wv	reach:ok(1/1),g2wv:1fail/1055pass	DETECTED
+-- running S5656_wv_w16_covers_rmax_plus_one.sh --
+S5656-wv-w16-covers-rmax-plus-one	memfn/src/window_find.c	the w16 walk body is chosen for a set of R_MAX + 1 ranges while its writer writes R_MAX of them, so members of the last range are never found	NOT-RUN (family)	reach:ok(2/2)	SKIPPED-other-family:S5656-wv-w16-covers-rmax-plus-one (row family amd64, host arm64; reach probed here)
+-- running S5657_wv_x86_denies_unread.sh --
+S5657-wv-x86-denies-unread	memfn/src/window_find.c	the walk table names no deny for its x86 rows, so --memfn=no-walk-vector-w32 and -w16 still render their level bodies	axesmemfn	reach:ok(1/1),axesmemfn:4fail/643pass	DETECTED
+-- running S5659_wv_hit_minus_d_dropped.sh --
+S5659-wv-hit-minus-d-dropped	memfn/src/vany.c	a level body's block hit returns the stop's position p rather than the cursor p - d, so a d > 0 walk answers d bytes late	g2wv	reach:ok(1/1),g2wv:1fail/1055pass	DETECTED
+-- running S5668_wv_entry_clause_dropped.sh --
+S5668-wv-entry-clause-dropped	memfn/src/vany.c	the set-find kernel's entry clause loses `C + d >= N ||`, so a d > 0 walk at search_from near n computes N - (C + d) wrapped and runs its blocks past the subject	g2wv	reach:ok(1/1),g2wv:2fail/1054pass	DETECTED
+-- running S729_vrun_rung_not_reasked.sh --
+S729-vrun-rung-not-reasked	memfn/src/ofsskip.c	a PREFIX row's named rung is rendered without being re-asked, so --memfn=no-vrun-w16 leaves the w16 helper under w32	cli g2simd	cli:3fail/299pass(clean-tree-red:1),g2simd:114fail/1586pass	DETECTED (not by cli(clean-tree-red:1): the clean tree does not pass there)
+
+== detection matrix ==
+id                                  file                      edit                                                                                                                                                                                  suites run        results                                                      verdict
+S3004-kernel-includes-not-reported  memfn/src/vany.c          the find-any kernel alone stops reporting its rendered levels headers in includes (its own call of the shared level-block writer)                                                     memfntargets      memfntargets:1fail/3pass                                     DETECTED
+S4500-vtbl-shift-by-four            memfn/src/window_vform.c  the vector bitmap test indexes its 32-entry table by x >> 4 instead of x >> 3                                                                                                         g2v g2n           reach:ok(1/1),g2v:2444fail/1620pass,g2n:222fail              DETECTED
+S4501-vtbl-halves-swapped           memfn/src/window_vform.c  the vector bitmap test loads its two 16-byte table halves in swapped order                                                                                                            g2v g2n           reach:ok(1/1),g2v:2444fail/1620pass,g2n:223fail              DETECTED
+S4503-vtbl-high-half-offset-8       memfn/src/window_vform.c  the vector bitmap test loads its high table half from m + 8 instead of m + 16                                                                                                         g2v g2n           reach:ok(1/1),g2v:2216fail/1734pass,g2n:140fail              DETECTED
+S5650-wv-entry-bound-off-by-one     memfn/src/vany.c          the set-find kernel's entry clause admits a call with VW - 1 bytes left, so its final block reads one byte before the entry position                                                  g2wv              reach:ok(1/1),g2wv:1fail/1055pass                            DETECTED
+S5651-wv-block-bound-off-by-one     memfn/src/vany.c          the set-find kernel's whole-block loop runs a block with VW - 1 bytes left, so it reads one byte past the subject and, unless that byte is a member, i passes n and the loop runs on  g2wv              reach:ok(1/1),g2wv:1fail/1055pass                            DETECTED
+S5653-wv-truffle-no-flip            memfn/src/window_vform.c  the truffle membership looks the high nibble table up with the block itself rather than the block XOR 0x80, so every member in 128..255 is missed and some non-members hit            NOT-RUN (family)  reach:ok(1/1)                                                SKIPPED-other-family:S5653-wv-truffle-no-flip (row family amd64, host arm64; reach probed here)
+S5654-wv-q16-bit-index              memfn/src/window_vform.c  the bitmap membership's bit index is x >> 5 rather than x & 7, so a set with a partial bitmap byte tests the wrong bit                                                                g2wv g2v          reach:ok(1/1),g2wv:1fail/1055pass,g2v:2406fail/1639pass      DETECTED
+S5655-wv-first-lane-highest         memfn/src/vany.c          the set-find kernel takes the HIGHEST member lane of a block for its first, so a block with two or more members answers its last one                                                  g2wv              reach:ok(1/1),g2wv:1fail/1055pass                            DETECTED
+S5656-wv-w16-covers-rmax-plus-one   memfn/src/window_find.c   the w16 walk body is chosen for a set of R_MAX + 1 ranges while its writer writes R_MAX of them, so members of the last range are never found                                         NOT-RUN (family)  reach:ok(2/2)                                                SKIPPED-other-family:S5656-wv-w16-covers-rmax-plus-one (row family amd64, host arm64; reach probed here)
+S5657-wv-x86-denies-unread          memfn/src/window_find.c   the walk table names no deny for its x86 rows, so --memfn=no-walk-vector-w32 and -w16 still render their level bodies                                                                 axesmemfn         reach:ok(1/1),axesmemfn:4fail/643pass                        DETECTED
+S5659-wv-hit-minus-d-dropped        memfn/src/vany.c          a level body's block hit returns the stop's position p rather than the cursor p - d, so a d > 0 walk answers d bytes late                                                             g2wv              reach:ok(1/1),g2wv:1fail/1055pass                            DETECTED
+S5668-wv-entry-clause-dropped       memfn/src/vany.c          the set-find kernel's entry clause loses `C + d >= N ||`, so a d > 0 walk at search_from near n computes N - (C + d) wrapped and runs its blocks past the subject                     g2wv              reach:ok(1/1),g2wv:2fail/1054pass                            DETECTED
+S729-vrun-rung-not-reasked          memfn/src/ofsskip.c       a PREFIX row's named rung is rendered without being re-asked, so --memfn=no-vrun-w16 leaves the w16 helper under w32                                                                  cli g2simd        cli:3fail/299pass(clean-tree-red:1),g2simd:114fail/1586pass  DETECTED (not by cli(clean-tree-red:1): the clean tree does not pass there)
+clean-tree run: arm-axesmemfn 108 s
+clean-tree run: arm-cli 28 s
+*** THE CLEAN TREE DOES NOT PASS THIS ARM (no plant's red on it counts; on harness, only a case the clean tree passes): ***
+    arm	cli	1
+    FAIL: K256 two long paths
+clean-tree run: arm-g2n 206 s
+clean-tree run: arm-g2simd 0 s
+clean-tree run: arm-g2v 40 s
+clean-tree run: arm-g2wv 45 s
+clean-tree run: arm-memfntargets 3 s
+
+*** 2 row(s) SKIPPED as OTHER-FAMILY (SAB_FAMILY names a CPU family this host  ***
+*** is not): not measured here, counted, never undetected; run them on a host of the family. ***
+    - S5653-wv-truffle-no-flip	SKIPPED-other-family:S5653-wv-truffle-no-flip (row family amd64, host arm64; reach probed here)
+    - S5656-wv-w16-covers-rmax-plus-one	SKIPPED-other-family:S5656-wv-w16-covers-rmax-plus-one (row family amd64, host arm64; reach probed here)
+
+== mech run COMPLETE: 14 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0, oracle-skipped: 0, git-skipped: 0, retired-skipped: 0, other-family-skipped: 2) at f60ce21005ffb114d5e010c16a4a67174304fd0e ==
+rc=0

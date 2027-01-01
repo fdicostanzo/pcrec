@@ -1243,6 +1243,8 @@ floor [r214 N0-7 (d)].
    [r214 N0-2]: strip every `__attribute__((...))`; the name is the identifier before the parameter list; a
    STAMPED helper's name ends `__<stamp>` or `__<stamp>_b`. A level's cell keeps a stamped helper iff its stamp is
    its own or a lesser width's of its family, keeps `__body` and unstamped helpers (g2_simd_gen's loaders), and
+   [SUPERSEDED for the drop rule, R-12 r64u3fix2 2026-12-30: an unstamped block is kept iff every function of the
+   text it calls is kept, a fixpoint; the name list below missed U3's `<H>wv`; check_targets.sh's header is current]
    DROPS selectors and wrappers by the generators' name rules: g2_simd_gen's `g2v_[fc]<N>`, and the kit's V selector
    `<pfx>_mf<N>_vs<i>` (block_span.md §4.1's naming; its callee is a stamped helper, so in a lesser cell it would
    call a dropped function: the plant "selector kept" reds the x86 w16 cell, `call to undeclared function

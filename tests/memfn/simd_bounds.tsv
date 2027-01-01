@@ -88,6 +88,20 @@ span-vector-w32	1700
 # the measured worst). Read by simd_guarded_check.py's NAMED witness `vspan-q16`
 # at armv8-a.
 span-vector-q16	1300
+# walk-vector-w32 / -w16 / -q16 (R-64 U3, walk_vector.md rev 4.1 §4.2, §4.6; lane r64u3):
+# ONE walk site's rendering at that row: the walk's bracket A (`<H>wv__body`), the row's
+# level body (the set-find kernel at the site's names and offset) and bracket B (the
+# selector and the `#undef`/`#define` pair). A BOUND BY CONSTRUCTION through the fit
+# test (wv_applies over kit_fits): a rendering that would exceed it declines to the
+# scalar walk. MEASURED over G2-WV's generated walk space (memfn/tests/run_g2_wv.py,
+# seed 20261230, 320 sets x 2 offsets, each target): worst 3,149 (w32), 2,387 (w16),
+# 2,136 (q16); plus a five-digit handle in each of the 48 names (+192) and each table
+# at its widest spelling; rounded up. A `walk-vector@w32+w16` token is bounded by the
+# two rows' sum (worst measured 4,937). The level's vector header is target-text's.
+# Read by simd_guarded_check.py's corpus arms at x86-64, x86-64-v3 and armv8-a.
+walk-vector-w32	3800
+walk-vector-w16	2800
+walk-vector-q16	2600
 # target-text ([XARCH-DEV] U3): the kit's family guard and one target's
 # region (open + close), written once per artifact for a SIMD target whatever
 # its forms. MEASURED (lane u3tgt, 2026-11-08) over the kit's targets: the

@@ -1,0 +1,4 @@
+targets-check: host cell gcc-m32 SKIPPED (gcc-16 -m32 -E failed)
+targets-check: host cell gcc-mx32 SKIPPED (gcc-16 -mx32 -E failed)
+targets-check: MISMATCH cut control: the w16 cell of the synthetic text kept 'ctl__w16,ctlq_free,ctlq_outer,ctlq_pick7', not 'ctl__w16,ctlq_free' (a selector over a dropped wider helper must drop, with its callers)
+targets-check: needs suffice: level LV_A64_Q16 (stamp q16) compiled at -march=armv8-a+nosimd+simd

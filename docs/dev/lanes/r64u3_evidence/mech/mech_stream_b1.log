@@ -1,0 +1,31 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+[ORACLE-LINK] libpcre2 resolved: 10.48 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== pcrec sabotage detection matrix (MECH-1) ==
+tree SHA measured: 2c441384dc090dcbcc83f0cd3f24001764dd85e6
+scratch root: /var/tmp/pcrec-claude/pcrec-mech-sabotage.4VpMwa
+
+reach reference: clean tree built at 2c441384dc090dcbcc83f0cd3f24001764dd85e6 (/var/tmp/pcrec-claude/pcrec-mech-sabotage.4VpMwa/_clean/tree)
+
+-- running S5658_wv_level_row_at_off.sh --
+S5658-wv-level-row-at-off	memfn/src/window_find.c	the walk's level rows are admitted at -fno-memfn-simd, so the OFF artifact carries the walk selector and a level body	simdfloor	reach:ok(1/1),simdfloor:7655fail/43307pass	ANOMALY (the plant does not compile: simdfloor:/var/tmp/pcrec-claude/simdfloor.Y0SRxj/simdfloor.748555ta/9/on2/a.c:28:10: fatal error: emmintrin.h: No such file or directory -- a compile failure is not a catch; make the plant warning-clean)
+-- running S5661_wv_forms_token_dropped.sh --
+S5661-wv-forms-token-dropped	memfn/src/window_find.c	a walk site that renders its level bodies writes no MEMFN_FORMS token, so the artifact claims no SIMD form while it guards bytes	simdfloor stamps	reach:ok(1/1),simdfloor:1fail/44582pass,UNKNOWN-SUITE:stamps	DETECTED
+-- running S5662_wv_q16_deny_unread.sh --
+S5662-wv-q16-deny-unread	memfn/src/window_find.c	the walk table names no deny for its q16 row, so --memfn=no-walk-vector-q16 still renders its level body	simdfloor	reach:ok(1/1),simdfloor:13fail/44578pass	DETECTED
+-- running S5666_wv_redefinition_no_assignment.sh --
+S5666-wv-redefinition-no-assignment	memfn/src/window_find.c	the walk macro's vector redefinition calls the selector without assigning its answer to the cursor, so the statement keeps the stop the loop never proved	simdfloor	reach:ok(1/1),simdfloor:3849fail/43418pass	DETECTED
+
+== detection matrix ==
+id                                   file                     edit                                                                                                                                                       suites run        results                                                       verdict
+S5658-wv-level-row-at-off            memfn/src/window_find.c  the walk's level rows are admitted at -fno-memfn-simd, so the OFF artifact carries the walk selector and a level body                                      simdfloor         reach:ok(1/1),simdfloor:7655fail/43307pass                    ANOMALY (the plant does not compile: simdfloor:/var/tmp/pcrec-claude/simdfloor.Y0SRxj/simdfloor.748555ta/9/on2/a.c:28:10: fatal error: emmintrin.h: No such file or directory -- a compile failure is not a catch; make the plant warning-clean)
+S5661-wv-forms-token-dropped         memfn/src/window_find.c  a walk site that renders its level bodies writes no MEMFN_FORMS token, so the artifact claims no SIMD form while it guards bytes                           simdfloor stamps  reach:ok(1/1),simdfloor:1fail/44582pass,UNKNOWN-SUITE:stamps  DETECTED
+S5662-wv-q16-deny-unread             memfn/src/window_find.c  the walk table names no deny for its q16 row, so --memfn=no-walk-vector-q16 still renders its level body                                                   simdfloor         reach:ok(1/1),simdfloor:13fail/44578pass                      DETECTED
+S5666-wv-redefinition-no-assignment  memfn/src/window_find.c  the walk macro's vector redefinition calls the selector without assigning its answer to the cursor, so the statement keeps the stop the loop never proved  simdfloor         reach:ok(1/1),simdfloor:3849fail/43418pass                    DETECTED
+clean-tree run: arm-simdfloor 1516 s
+
+*** 1 sabotage(s) hit an ANOMALY (anchor drift, build failure, or archive failure) and were NOT measured. ***
+    - S5658-wv-level-row-at-off
+
+== mech run COMPLETE: 4 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 1, oracle-skipped: 0, git-skipped: 0, retired-skipped: 0, other-family-skipped: 0) at 2c441384dc090dcbcc83f0cd3f24001764dd85e6 ==
+*** mech: anomalies 1 exceed the ceiling 0: unmeasured rows cannot leave mech green. ***
+rc=1

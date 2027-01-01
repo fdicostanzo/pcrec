@@ -1,0 +1,70 @@
+[emit_sweep] tree=/var/tmp/pcrec-claude/scratch/r64u3rb2/refabi out=/var/tmp/pcrec-claude/scratch/r64u3rb2/sweep_von_x86-64-v3 cc=gcc-16 jobs=4 comp_timeout=90 comp_jobs=4 streams=c-default,c-vm extra=['-fmemfn-simd=x86-64-v3'] arms=None trace=False
+[emit_sweep] reference=ref-bin:/var/tmp/pcrec-claude/scratch/r64u3rb2/refabi/build/pcrec working=bin:/Users/claude/pcrec/worktrees/r64u3/build/pcrec corpus_dir=/var/tmp/pcrec-claude/scratch/r64u3rb2/refabi
+[emit_sweep] corpus: 9633 pattern rows (+0 from patterns files), 534 composition files
+[emit_sweep] === REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/r64u3rb2/refabi/build/pcrec vs bin:/Users/claude/pcrec/worktrees/r64u3/build/pcrec ===
+[emit_sweep] === real: stream 1 (.c default engine) ===
+[emit_sweep] === real: stream 2 (.c --engine=vm) ===
+[emit_sweep] === arms: 1 arms x 2 streams over 7386 distinct patterns ===
+
+===== REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/r64u3rb2/refabi/build/pcrec  vs  bin:/Users/claude/pcrec/worktrees/r64u3/build/pcrec =====
+(streams 1-4 at --extra '-fmemfn-simd=x86-64-v3' on BOTH sides)
+REACH FLOOR: NONE DECLARED for stream c-default at '-fmemfn-simd=x86-64-v3' (REACH_FLOORS); held to half the corpus, 4030. Measured here: 8952
+-- stream: c-default --
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=655 asymmetric=0
+  MOVERS (655), first 5 with diff hunk:
+    tests/altcls/altcls.rxt:pattern:b'[ab]|[cd]':
+      --- 
+      +++ 
+      @@ -318,2 +318,4 @@
+       
+      +#include <emmintrin.h>
+      +#include <immintrin.h>
+    tests/altcls/altcls.rxt:pattern:b'b|[cd]':
+      --- 
+      +++ 
+      @@ -318,2 +318,4 @@
+       
+      +#include <emmintrin.h>
+      +#include <immintrin.h>
+    tests/altcls/altcls.rxt:pattern:b'a|b|c|d|e':
+      --- 
+      +++ 
+      @@ -318,2 +318,4 @@
+       
+      +#include <emmintrin.h>
+      +#include <immintrin.h>
+    tests/assertions/d27/word_boundary.rxt:pattern:b'[a-c]\\B':
+      --- 
+      +++ 
+      @@ -318,2 +318,4 @@
+       
+      +#include <emmintrin.h>
+      +#include <immintrin.h>
+    tests/assertions/multiline.rxt:pattern:b'(?m).$':
+      --- 
+      +++ 
+      @@ -318,2 +318,4 @@
+       
+      +#include <emmintrin.h>
+      +#include <immintrin.h>
+REACH FLOOR: NONE DECLARED for stream c-vm at '-fmemfn-simd=x86-64-v3' (REACH_FLOORS); held to half the corpus, 4030. Measured here: 8952
+-- stream: c-vm --
+  population=9633 both_ok(reach)=8952 both_refuse=681 movers=0 asymmetric=0
+-- family: arms (streams 1-2, distinct patterns) --
+  population=7386 full_corpus=yes sides=two
+  byte <base>                 c-default differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fmemfn-simd=x86-64-v3 c-default differ=107/514 stamp=0/0 refusal=0/0 floor=-/-  <-- MOVERS 416 (first b'(*UCP)(?-a)\\d':
+      --- 
+      +++ 
+      @@ -318,2 +318,4 @@
+       
+      +#include <emmintrin.h>
+      +#include <immintrin.h>)
+  byte <base>                 c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fmemfn-simd=x86-64-v3 c-vm      differ=35/35 stamp=0/0 refusal=0/0 floor=-/-
+  (--no-differ-floor: an unpinned arm was WAIVED, not checked)
+  per-arm table: /var/tmp/pcrec-claude/scratch/r64u3rb2/sweep_von_x86-64-v3/arms.tsv
+
+population: argv=9633 composition_files=534 composition_producing=0 composition_artifacts=0
+elapsed: 248.6s
+emit_sweep: DONE rc=1

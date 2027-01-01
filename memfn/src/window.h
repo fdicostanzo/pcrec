@@ -390,6 +390,9 @@ struct wf_rc {
     const char           *J;            /* a span loop's offset (wf_loop)     */
     const char           *VS;           /* a V stretch's selector, less its j  */
     const char           *WV;           /* the walk macro `<UP>_MF<h>_WV` (walk-fn) */
+    const char           *WVF;          /* the walk function's stem `<H>wv`: its
+                                           selector, `__body` and level helpers
+                                           (walk-fn under a vector level, U3) */
     const mf_site        *site;         /* the site (its --memfn= words: the
                                            V level rows' denies, kit_walk)   */
     uint32_t              handle;       /* its handle (the V walk's trace)    */
@@ -587,6 +590,22 @@ int wf_family_applies(const mf_site *s, const mf_hooks *def);
 extern const gate_contract wf_find_ct;
 int wf_find_expr(wf_rc *rc, mf_sink *o, int want_value);
 int wf_find_fn(wf_rc *rc, mf_sink *o);
+/* THE WALK FORM's level rows' walk input (walk_vector.md §3.2 H2 "The
+ * typed input", R-64 U3; window_find.c wv_table): `lv` first (the site, the
+ * slot row it sits over, `walk-fn`, and the define sink's brackets), the
+ * site's rc (its names, offset and stop set), and the stop set's facts the
+ * rows' COVERS tests read: its distinct members (k <= 3 kept), its maximal
+ * ranges (true count; at most WF_WV_RMAX kept) and its 256-bit bitmap. */
+enum { WF_WV_EQ = 3, WF_WV_RMAX = 4 };
+typedef struct wf_wvin {
+    mf_lvin      lv;
+    wf_rc       *rc;
+    long long    d;
+    unsigned     k, nr;
+    uint8_t      m[WF_WV_EQ];
+    uint8_t      lo[WF_WV_RMAX], hi[WF_WV_RMAX];
+    uint8_t      bm[32];
+} wf_wvin;
 int wf_fn_call(wf_rc *rc, kb *b);
 int wf_fn_define(mf_art *art, wf_rc *rc, mf_sink *out);
 extern const gate_contract wf_fn_ct;
@@ -596,6 +615,18 @@ extern const gate_contract wf_fn_ct;
 #define wf_span_v_define MF_NS(wf_span_v_define)
 int wf_span_v(wf_rc *rc, kb *t, const struct wf_stretch *st);
 int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
+/* the membership writers the walk form's level bodies share with V (H5) */
+#define vs_nib_ops    MF_NS(vs_nib_ops)
+#define vs_tbl_ops    MF_NS(vs_tbl_ops)
+extern const kit_ops vs_nib_ops, vs_tbl_ops;   /* their op lists, published (r424 EMIT-1) */
+#define vs_nib_member MF_NS(vs_nib_member)
+#define vs_tbl_member MF_NS(vs_tbl_member)
+#define vs_tbl_setup  MF_NS(vs_tbl_setup)
+int vs_nib_member(mf_sink *o, mf_art *art, const char *const *c, unsigned b,
+                  const uint8_t bm[32], const char *ind, const char *addr, const char **m);
+int vs_tbl_member(mf_sink *o, mf_art *art, const char *const *c, const char *tn,
+                  const char *bn, const char *ind, const char *addr, const char **m);
+void vs_tbl_setup(kb *t, const char *const *c, const char *mn, const uint8_t bm[32]);
 
 /* window_floor.c, window_find.c: the two family arms (Table E's E-generic and
  * E-find rows); no kit file outside the family names them (W13). */

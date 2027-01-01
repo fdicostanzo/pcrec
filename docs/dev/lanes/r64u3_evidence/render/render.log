@@ -1,0 +1,16 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+ref: files 96
+ref: kb 7812
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+tree: files 96
+tree: kb 7876
+g2-render: 6 file(s) differ, diff 338 line(s): /var/tmp/pcrec-claude/scratch/render/run.Dmx4Dm/render.diff
+v/w1-armv8-a.c
+v/w1-x86-64-v3.c
+v/w1-x86-64.c
+v/w3-armv8-a.c
+v/w3-x86-64-v3.c
+v/w3-x86-64.c
+FAIL: bytes moved
+g2-render: DONE rc=1
+make: *** [test-memfn-render] Error 1

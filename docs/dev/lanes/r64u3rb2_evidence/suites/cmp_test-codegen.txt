@@ -1,0 +1,5 @@
+== test-codegen only-at-tip:
+== test-codegen only-at-base:
+FAIL the runner did not accept Sg1 (rc=2)
+FAIL the runner did not refuse Sb1 (rc=2)
+FAIL: [REACHSHAPE] reach_shape_selftest.sh is red:

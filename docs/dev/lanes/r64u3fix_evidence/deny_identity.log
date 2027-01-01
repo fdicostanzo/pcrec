@@ -1,0 +1,14 @@
+deny identity: 7378 distinct corpus patterns, every=1, ref /var/tmp/pcrec-claude/scratch/r64u3/refabi/build/pcrec, tip /Users/claude/pcrec/worktrees/r64u3/build/pcrec
+x86-64     byte  c-default deny-vs-base movers 0 | control (no deny) differ 308 | ref refused 583 of 7378
+x86-64     byte  c-vm      deny-vs-base movers 0 | control (no deny) differ 0 | ref refused 583 of 7378
+x86-64     utf8  c-default deny-vs-base movers 0 | control (no deny) differ 120 | ref refused 509 of 7378
+x86-64     utf8  c-vm      deny-vs-base movers 0 | control (no deny) differ 0 | ref refused 539 of 7378
+x86-64-v3  byte  c-default deny-vs-base movers 0 | control (no deny) differ 416 | ref refused 583 of 7378
+x86-64-v3  byte  c-vm      deny-vs-base movers 0 | control (no deny) differ 0 | ref refused 583 of 7378
+x86-64-v3  utf8  c-default deny-vs-base movers 0 | control (no deny) differ 127 | ref refused 509 of 7378
+x86-64-v3  utf8  c-vm      deny-vs-base movers 0 | control (no deny) differ 0 | ref refused 539 of 7378
+armv8-a    byte  c-default deny-vs-base movers 0 | control (no deny) differ 416 | ref refused 583 of 7378
+armv8-a    byte  c-vm      deny-vs-base movers 0 | control (no deny) differ 0 | ref refused 583 of 7378
+armv8-a    utf8  c-default deny-vs-base movers 0 | control (no deny) differ 127 | ref refused 509 of 7378
+armv8-a    utf8  c-vm      deny-vs-base movers 0 | control (no deny) differ 0 | ref refused 539 of 7378
+deny identity: PASS (movers 0)

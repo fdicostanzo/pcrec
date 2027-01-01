@@ -1,0 +1,1 @@
+strict: whole tree compiles clean with -Werror -Wshadow; the kit's target table check passes

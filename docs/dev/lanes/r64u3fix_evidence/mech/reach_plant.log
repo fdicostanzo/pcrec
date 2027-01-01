@@ -1,0 +1,10 @@
+S5892 plant-reach=EXTRA-PAIR clean-expect=ONE-PAIR
+S5897 plant-reach=PAIR clean-expect=PAIR
+S5975 plant-reach=NO-WALK-INCLUDE clean-expect=WALK-INCLUDE
+S5976 plant-reach=NO-EQOR-THIRD clean-expect=EQOR-THIRD
+S5977 plant-reach=NO-RANGE-LANE clean-expect=RANGE-LANE
+S5978 plant-reach=NO-TRUFFLE-NOT clean-expect=TRUFFLE-NOT
+S5979 plant-reach=NO-SHRN-4 clean-expect=SHRN-4
+S5980 plant-reach=NO-MISS-MINUS-D clean-expect=MISS-MINUS-D
+S5981 plant-reach=BRACKET-A clean-expect=BRACKET-A
+S5982 plant-reach=NO-WALK-ROW clean-expect=WALK-ROW
