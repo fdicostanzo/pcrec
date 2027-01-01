@@ -1495,7 +1495,6 @@ tests/classes/scan_set.rxt:99		283f3a2d7b322c347d615b61625d7c626229
 tests/code/frag/pin3_mid.rxt:7		6d692b64
 tests/compound/split.rxt:10070	--features all	283f3e5e617c61622963
 tests/compound/split.rxt:10236	--features all	283f3e5c47617c61622963
-tests/compound/split.rxt:1032	--features all	5c47617c283f6d295e62
 tests/compound/split.rxt:10406	--features all	283f3a5e617c6162292b2b63
 tests/compound/split.rxt:10578	--features all	5e717c61247c615c6e24
 tests/compound/split.rxt:10705	--features all	5e787c6124
@@ -6756,3 +6755,20 @@ tests/base/startpos.rxt:243	--features all	283f6d295e666f6f626172
 tests/base/startpos.rxt:251		666f6f5c642b
 tests/base/startpos.rxt:258		5c772b666f6f5c772a
 tests/base/startpos.rxt:291	--encoding=utf8	c3a95c642b626172
+# pinregen (2027-01-01): +16 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/assertions/walker_ends.rxt:1494	--features all	283f6d2961283f3a247c5c5a297c5e62
+tests/assertions/walker_ends.rxt:1631	--features all	283f6d295e612b24
+tests/assertions/walker_ends.rxt:1699	--features all	283f6d295e615b5e625d2a6224
+tests/assertions/walker_ends.rxt:1915	--features all	5c47617c5e62
+tests/assertions/walker_ends.rxt:1993	--features all	5c47617c283f6d295e62
+tests/assertions/walker_ends.rxt:2071	--features all	5c47283f3a617c5c6262297c5e63
+tests/assertions/walker_ends.rxt:2131	--features all	5c475c62666f6f7c5e627c5c426f
+tests/assertions/walker_ends.rxt:2191	--features all	283f3c3d61295c47622b7c5e61
+tests/assertions/walker_ends.rxt:3107	--features all	283f6d295e2e2a283f3a6572726f727c7761726e696e677c666174616c7c70616e69637c74696d656f75747c726566757365647c64656e6965647c6661696c656429
+tests/assertions/walker_ends.rxt:3293	--features all	283f3a28612b29247c28612b295c627c28612b2929
+tests/assertions/walker_ends.rxt:3373	--features all	283f3a286129247c28612929285c6e7c6229
+tests/assertions/walker_ends.rxt:3483	--features all	28782b29283f3a2861297c2862297c28632929
+tests/assertions/walker_ends.rxt:3518	--features all	28782b29283f3a61626328792b293f7c2861297c2861622929
+tests/assertions/walker_ends.rxt:3557	--features all	28782b29792a283f3a61283f3a62283f3a63283f3a64287a2b293f293f293f293f293f
+tests/assertions/walker_ends.rxt:3701	--features all	283f3a28612b295c627c28612b2929
+tests/assertions/walker_ends.rxt:3815	--features all	28782b29283f3a61283f3a286229283f3a63286429293f293f293f
