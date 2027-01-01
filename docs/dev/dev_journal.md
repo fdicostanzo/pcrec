@@ -30539,3 +30539,20 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - Review r456 (mechblind): a fired limit could still score DETECTED, a twin count could pass empty, gather headlines; fixes in lane mechblindfix.
 - OWNER: "bench-fresh-texts: yes but don't rush the message." The bench calls ONE short text in a row for 50 ms; a small trial on many texts is asked for once tonight's results are read.
 - Main's mech run: 93 of 121 jobs done, nine red: three blind rows, six limits of simdfloor or the full harness. To time again one day on fresh texts: the group step (D257), R-72's short and dense cells.
+
+## 2027-01-01 14:50 (session 166): the timings' code positions, the word lists held
+
+- Job 110 (the new DFA writer on repeated texts), all ten placements: GATE PASS, KINDS PASS, 1,330 cells better, 3 worse.
+  Job 112 (fresh texts) had said "falls" on two points: word lists, and about one cycle on short failing VM calls.
+- FOUND: the timings' placements often did not move the code. A `.skip` in a file linked before the object is taken up
+  again when the object's `.text` is aligned to 32 or 64. Of 250 patterns of job 110, main's search function took one
+  offset mod 64 in all ten placements for 77, unit C's for 57. A short loop across a 64-byte line costs up to a cycle
+  a byte on Zen 4. The same fault held the kit's new loop (R-69) across a line in all four placements wherever read:
+  with only the function moved, 7 of 11 patterns read cost the same as the old loop at equal offsets; z0098, z0101 (two
+  jumps a byte), z0071 and g0060 (unexplained) lose for real. Jobs 111 and 113 keep their verdicts; nothing lands from them.
+- Rule to add to the timing lens at the next landing: pad right before the function, and prove the offsets before a cycle.
+- R-69 version 2: new draw of 270 patterns checked and pushed; its null figure ruled (per placement the median of the
+  four rounds; recomputed here: null p95 1.6 to 1.8 % against 2.4 to 3.9 %).
+- IN FLIGHT: lane placed (job 115, unit C and its mend again, all offsets proved); the word-lists question waits for it.
+  The kit's x86 check of version 2; lane mechblind's cloud test at 4b6fa48b5; main's mech run (104 green, 12 red, 5 left;
+  the reds read so far: blind rows and rows without a measurement, no product bug).
