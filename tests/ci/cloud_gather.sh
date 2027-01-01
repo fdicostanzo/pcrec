@@ -124,7 +124,7 @@ RED: shard $s TIMEOUT: no rc recorded -- the shard's step hit its time limit (or
             # failed without a line of its own); the run stays RED either way: nothing was measured.
             why="rc=${rc:-?} (nonzero or never written)"
             secs=$(sed -n 's/.*\*\*\* \[\(Makefile:[0-9]*: \)\{0,1\}\([^]]*\)\] Error.*/\2/p' "$d/errors.txt" 2>/dev/null |
-                grep -vx test-shard | sort -u | tr '\n' ' ')
+                grep -vx test-shard | LC_ALL=C sort -u | tr '\n' ' ')
             secs=${secs% }
             if grep -qF '(not a verdict on the code)' "$d/errors.txt" 2>/dev/null; then
                 if grep -vF '(not a verdict on the code)' "$d/errors.txt" | grep -qvF '*** [' || [[ $secs = *" "* ]]; then
