@@ -208,11 +208,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 122
-#error "pcrec: this artifact (abi 122) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 123
+#error "pcrec: this artifact (abi 123) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 122
+#define PCREC_RX_ABI_H 123
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -752,7 +752,7 @@ lives (D58; `docs/dev/plan.md` `[DD-12]`).
   subject `<prefix>_search` accepts is legal here; under `byte` it does not
   read `s` at all.
 - <a id="s3-1-1-p4"></a>[3.1.1¶4] **`pos > n` is not an error**: the result is `pos + 1`.
-- <a id="s3-1-1-p5"></a>[3.1.1¶5] **The result is always strictly greater than `pos`.**
+- <a id="s3-1-1-p5"></a>[3.1.1¶5] **The result is always strictly greater than `pos`.** The one exception is `pos == SIZE_MAX`, which has no greater position: `pos + 1` wraps to 0.
 - <a id="s3-1-1-p6"></a>[3.1.1¶6] **It is never called from the artifact's own engine.** The hot path does
   not depend on the encoding (DD-12 (7)); `tests/codegen/
   run_codegen_tests.sh` checks every emitted engine body for a residual
@@ -1688,7 +1688,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `122` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `123` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -1848,7 +1848,7 @@ possessification costs a frame. To see what was asked for on a masked axis,
 
 <a id="s6-p17"></a>[6¶17] **`abi` is the version of the emitted SCAFFOLDING as a whole** (D76) — every
 declaration, comment and macro the artifact carries, not only
-`struct rx_info`'s layout. It is `122` on every artifact pcrec emits today; it
+`struct rx_info`'s layout. It is `123` on every artifact pcrec emits today; it
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 
