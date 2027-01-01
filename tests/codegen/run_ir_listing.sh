@@ -94,7 +94,7 @@ ir_labels() {
     printf '%s\n' "$v" | grep -E '^L[0-9]+$' | sed "s/^L/${pfx}_L/" | LC_ALL=C sort
 }
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "ir-listing: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

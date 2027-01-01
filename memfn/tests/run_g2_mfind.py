@@ -57,6 +57,7 @@ On a host that cannot run a level, its builds are BUILT, not run: printed
 
 Prints `checks passed: N` / `checks failed: N`; exit 1 on any failure.
 """
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../tests/lib")); import pcrec_tmproot  # roots tempfile + TMPDIR (scripts/tmpdir.sh), never off the root
 import argparse
 import concurrent.futures
 import os

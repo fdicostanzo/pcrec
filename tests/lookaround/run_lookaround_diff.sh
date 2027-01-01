@@ -93,7 +93,7 @@ ORACLE="$ROOT_DIR/tests/backrefs/bref_oracle.py"
 BATCH="$ROOT_DIR/tests/backrefs/bref_batch.c"
 FEATS="lookaround,backrefs,atomic-groups,assertions,classes,modifiers,named-groups,match-start-reset"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "lookaround-diff: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

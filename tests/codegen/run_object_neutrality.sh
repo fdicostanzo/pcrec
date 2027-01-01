@@ -68,7 +68,7 @@ if [ -z "$REF" ] || [ ! -x "$REF" ]; then
 fi
 if [ ! -x "$CUR" ]; then echo "no current pcrec at $CUR" >&2; exit 2; fi
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "object-neutrality: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

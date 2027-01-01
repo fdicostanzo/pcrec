@@ -81,7 +81,7 @@ KEEP="${KEEP:-0}"
 # and this one is reachable from this branch.)
 REFCOMMIT="${ATOMIC_IDENTITY_REF:-e2f81d5}"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "atomic-identity: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

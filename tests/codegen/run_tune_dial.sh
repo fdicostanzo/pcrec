@@ -153,7 +153,7 @@ SPEC="$ROOT_DIR/docs/spec/tuning.md"
 . "$ROOT_DIR/tests/lib/unit_cc.sh"       # unit_build (§7's C driver)
 . "$ROOT_DIR/tests/lib/procs_default.sh" # PROCS_DEFAULT (§7's workers)
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "tune-dial: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

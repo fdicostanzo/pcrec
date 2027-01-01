@@ -82,7 +82,7 @@ if [ "$GROUP_PROCS" -eq 1 ]; then
     exit $?
 fi
 
-dir="$(mktemp -d)"
+dir="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -rf "$dir"' EXIT
 
 for ((k = 0; k < n; k++)); do

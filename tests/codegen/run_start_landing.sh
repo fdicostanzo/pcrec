@@ -60,7 +60,7 @@ GENCFLAGS="${GENCFLAGS:-}"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
 . "$ROOT_DIR/tests/lib/shard_split.sh"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "start-landing: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

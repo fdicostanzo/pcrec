@@ -57,7 +57,7 @@ esac
 
 scripts=("$@")
 n=${#scripts[@]}
-dir="$(mktemp -d)"
+dir="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -rf "$dir"' EXIT
 
 # [TT-8 shape, re-applied here] FOUR of these scripts read PROCS themselves

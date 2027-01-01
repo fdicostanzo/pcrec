@@ -18,7 +18,7 @@ KEEP="${KEEP:-0}"
 JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
 export PCREC TIMEOUT_BIN
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "bool-ops: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

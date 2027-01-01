@@ -99,7 +99,7 @@ KEEP="${KEEP:-0}"
 WITNESS_PAT='\d{1,16}'
 WITNESS_LBL='dig-upto-16'
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "inline-capability: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

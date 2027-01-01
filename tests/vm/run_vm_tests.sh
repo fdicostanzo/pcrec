@@ -58,7 +58,7 @@ MODE="${1:-quick}"
 # makes these runs findable in build/watchdog.log among every suite's lines.
 export WATCHDOG_SECTION="vm"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "vm: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

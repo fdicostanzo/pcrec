@@ -113,7 +113,7 @@ SPEC="$ROOT_DIR/docs/design/subroutines_measurements/email_specimen"
 PROBES="$ROOT_DIR/docs/design/subroutines_measurements/probes"
 FEATS="all"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "specimen: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

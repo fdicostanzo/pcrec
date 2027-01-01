@@ -207,7 +207,7 @@ declare -A EXPECT=(
     ["accept/reject divergences"]=0
 )
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() { rm -rf "$WORKDIR"; }
 trap cleanup EXIT
 

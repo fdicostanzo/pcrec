@@ -192,7 +192,7 @@ JOBS="${JOBS:-$PROCS_DEFAULT}"
 # fields at top level. Both halves of control (a) are checked against it below.
 REFCOMMIT="${LOOKAROUND_IDENTITY_REF:-eacac76}"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "lookaround-identity: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

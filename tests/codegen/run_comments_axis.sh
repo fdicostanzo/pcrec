@@ -34,7 +34,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 CC="${CC:-cc}"
-WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+WORK="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"; trap 'rm -rf "$WORK"' EXIT
 # THE TWO BUILDS GET THE SAME BASENAME IN DIFFERENT DIRECTORIES, and that is
 # load-bearing rather than tidy: an artifact carries `#include "<basename>.h"`
 # derived from `-o`, so two builds written to `x_def.c` and `x_full.c` differ

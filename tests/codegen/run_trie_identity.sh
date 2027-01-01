@@ -46,7 +46,7 @@ SEED="${TRIE_SEED:-20260809}"
 SANFLAGS="${SANFLAGS:-}"
 KEEP="${KEEP:-0}"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "trie-identity: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

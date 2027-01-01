@@ -479,6 +479,7 @@ if [ "${1:-}" = "--plant-check" ]; then
         "$ROOT/memfn/tests/run_g2_pres.sh" --labels <(declare -f plant_spec) \
         --files c0 <(printf '%s\n' $C0_FILES) --twins "$PLANT_TWINS" -- "${args[@]}"
 fi
+. "$ROOT/tests/lib/keep_tmpdir.sh"
 WORK="$(mktemp -d "${TMPDIR:-/var/tmp}/g2pres.XXXXXX")"
 if [ -n "${G2P_KEEP:-}" ]; then echo "work directory: $WORK"; else trap 'rm -rf "$WORK"' EXIT; fi
 

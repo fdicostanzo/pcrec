@@ -4,7 +4,7 @@
 # shape must fail. Scratch files under mktemp -d (TMPDIR).
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 C=$(dirname "$0")/../check_pcre2_note.sh
-D=$(mktemp -d) || exit 1
+D=$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX") || exit 1
 trap 'rm -rf "$D"' EXIT
 fail=0
 t() { # name want text

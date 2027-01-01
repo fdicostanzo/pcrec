@@ -71,7 +71,7 @@ KEEP="${KEEP:-0}"
 BENCH_REPO_DIR="${BENCH_REPO_DIR:-/home/duxevents/pcrec-bench}"
 EMAIL_DIR="$BENCH_REPO_DIR/bench/email"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "tier-escalation: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

@@ -30,6 +30,7 @@ case $RXC in /*) ;; *) RXC=$PWD/$RXC ;; esac
 export PCREC=$RXC
 [ -n "${TIMEOUT_BIN:-}" ] || . "$root/tests/lib/timeout_bin.sh"
 export TIMEOUT_BIN
+. "$root/tests/lib/keep_tmpdir.sh"
 tmproot=${TMPDIR:-/var/tmp/pcrec-$(id -un)}
 case "$tmproot" in /tmp|/tmp/*) tmproot=/var/tmp/pcrec-$(id -un) ;; esac
 mkdir -p "$tmproot"

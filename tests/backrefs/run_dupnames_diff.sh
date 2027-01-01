@@ -49,7 +49,7 @@ KEEP="${KEEP:-0}"
 GENCFLAGS="${GENCFLAGS:--O1 -std=gnu11}"
 FEATS="backrefs,named-groups,modifiers"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "dupnames-diff: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

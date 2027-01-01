@@ -93,7 +93,7 @@ COVER_DENY=--memfn=no-window-search
 # check that enforces this is tests/codegen/run_codegen_tests.sh's K37 leg,
 # and it caught this file's three unbounded calls on the first battery run.
 . "$(pwd)/tests/lib/gen_timeout.sh"
-TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+TMP=$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX"); trap 'rm -rf "$TMP"' EXIT
 fail=0; pass=0; checked=0
 FLOOR=11
 # [SCANEDGE-SET] section (7)'s non-vacuity floors: HALF of what the landing

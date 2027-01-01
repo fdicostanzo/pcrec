@@ -57,7 +57,7 @@ KEEP="${KEEP:-0}"
 export WATCHDOG_SECTION="trailcompact"
 CHECKER="$ROOT_DIR/tests/vm/trail_checkpoints.py"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "trailcompact: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi
