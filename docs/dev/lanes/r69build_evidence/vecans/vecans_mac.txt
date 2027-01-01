@@ -34,4 +34,4 @@ vecans x86-64 clang:-target:x86_64-apple-macos [ab]|[cd]: same (lines 35814, mat
 vecans x86-64-v3 clang:-target:x86_64-apple-macos:-mavx2 [ab]|[cd]: same (lines 35814, matches 15980)
 vecans: COMPLETE cells 32 differ 0 red 0
 control: \d{8}'s level output compared with [a-z][QXZ][a-z][a-z]'s reads DIFFER (the comparison reads content)
-# OWED (Linux x86, gcc 15.2): bash docs/dev/lanes/r69build_evidence/vecans/run.sh build/pcrec OUT x86-64=gcc x86-64-v3=gcc x86-64=clang x86-64-v3=clang
+# (r448fix: this record is of the FIRST run.sh/drv.c (one 128-byte stack buffer, no sanitizer, pcrec its own oracle: review r448 EMIT-1). The leg was remade; its Mac record is docs/dev/lanes/r448fix_evidence/vecans_mac.txt and THE x86 command is the one in run.sh's header.)

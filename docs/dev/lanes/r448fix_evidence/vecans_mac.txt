@@ -1,0 +1,26 @@
+# R-8 (b) / R-10 item 5, Mac 2027-01-01, lane r448fix, fix tip build (gcc-16), the remade vecans (exact-size heap subjects, every start,
+# ASan, libpcre2 10.48 per answer, cells in parallel). The Mac has no x86 libpcre2, so its x86 legs are not re-run here: the x86 leg is main's, on Linux:
+#   bash docs/dev/lanes/r69build_evidence/vecans/run.sh build/pcrec /var/tmp/pcrec-$(id -un)/scratch/r448fix/vecans_x86 x86-64=gcc x86-64-v3=gcc
+# COMMAND: bash docs/dev/lanes/r69build_evidence/vecans/run.sh build/pcrec $PCREC_TMPDIR/scratch/r448fix/vecans_mac1 armv8-a=gcc-16 armv8-a=clang   (5.5 s wall, 10 cores)
+vecans armv8-a clang (?:[.!?]): same (lines 334797, matches 174714, p2: cases 334796 differ 0) arms vec=one-arm-#else off=#else-arm(clang) old=today
+vecans armv8-a clang [\xbe\xc3\xc8-\xff]: same (lines 334797, matches 201831, p2: cases 334796 differ 0) arms vec=one-arm-#else off=#else-arm(clang) old=today
+vecans armv8-a clang [^ac]: same (lines 334797, matches 325844, p2: cases 334796 differ 0) arms vec=one-arm-#else off=#else-arm(clang) old=today
+vecans armv8-a clang [a-z][QXZ][a-z][a-z]: same (lines 334797, matches 13357, p2: cases 334796 differ 0) arms vec=one-arm-#else off=#else-arm(clang) old=today
+vecans armv8-a clang [a-z]{2}[A-Z]: same (lines 334797, matches 85332, p2: cases 334796 differ 0) arms vec=one-arm-#else off=#else-arm(clang) old=today
+vecans armv8-a clang [ab]|[cd]: same (lines 334797, matches 237367, p2: cases 334796 differ 0) arms vec=one-arm-#else off=#else-arm(clang) old=today
+vecans armv8-a clang \b[\xc7-\xff][A-Z]: same (lines 334797, matches 49767, p2: cases 334796 differ 0) arms vec=one-arm-#else off=#else-arm(clang) old=today
+vecans armv8-a clang \d{8}: same (lines 334797, matches 59971, p2: cases 334796 differ 0) arms vec=one-arm-#else off=#else-arm(clang) old=today
+vecans armv8-a gcc-16 (?:[.!?]): same (lines 334797, matches 174714, p2: cases 334796 differ 0) arms vec=one-arm-#else off=GCC-ARM(mended) old=today
+vecans armv8-a gcc-16 [\xbe\xc3\xc8-\xff]: same (lines 334797, matches 201831, p2: cases 334796 differ 0) arms vec=one-arm-#else off=GCC-ARM(mended) old=today
+vecans armv8-a gcc-16 [^ac]: same (lines 334797, matches 325844, p2: cases 334796 differ 0) arms vec=one-arm-#else off=GCC-ARM(mended) old=today
+vecans armv8-a gcc-16 [a-z][QXZ][a-z][a-z]: same (lines 334797, matches 13357, p2: cases 334796 differ 0) arms vec=one-arm-#else off=GCC-ARM(mended) old=today
+vecans armv8-a gcc-16 [a-z]{2}[A-Z]: same (lines 334797, matches 85332, p2: cases 334796 differ 0) arms vec=one-arm-#else off=GCC-ARM(mended) old=today
+vecans armv8-a gcc-16 [ab]|[cd]: same (lines 334797, matches 237367, p2: cases 334796 differ 0) arms vec=one-arm-#else off=GCC-ARM(mended) old=today
+vecans armv8-a gcc-16 \b[\xc7-\xff][A-Z]: same (lines 334797, matches 49767, p2: cases 334796 differ 0) arms vec=one-arm-#else off=GCC-ARM(mended) old=today
+vecans armv8-a gcc-16 \d{8}: same (lines 334797, matches 59971, p2: cases 334796 differ 0) arms vec=one-arm-#else off=GCC-ARM(mended) old=today
+vecans: COMPLETE cells 16 differ 0 red 0
+# CONTROLS (each must be red; the artifacts are the run's own w1 = \d{8} texts, rebuilt by hand with run.sh's compile line):
+#  gcc-16, off/rx.c with the gcc arm's LIM planted to S + N + 1: rc 134, ERROR: AddressSanitizer: heap-buffer-overflow
+#  clang, vec/rx.c with the one-arm's window bound cut: rc 134, ERROR: AddressSanitizer: heap-buffer-overflow
+#  (clang, the gcc arm's LIM + 1: rc 0, as it must be: clang runs the #else arm, the arm the charter line names)
+#  gcc-16, vec build against libpcre2 compiled from \d{7}: rc 1, p2: cases 334796 differ 65535
