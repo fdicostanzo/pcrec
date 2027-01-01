@@ -71,3 +71,15 @@ CONDITIONS, both PRINTED and neither judged:
 2. PER ARM: the share of (cell, placement) whose 4 rounds fall into TWO LEVELS (max over min above 1.10), and the share of rounds at the upper level. If N is at the slow level clearly more often than O, that is a real cost that a median of 4 can hide, and main reads it before landing.
 The rule STATES that the figure was chosen after reading 111 and 113, O against O2 only, and that the v2 draw was not timed before the rule's commit.
 The rule is COMMITTED only after main's P2 x86 reading.
+
+R-6 (main, 2027-01-01, after its three runs):
+1. P2 (6def6554c) PASSES the x86 bar: fresh69 fail 0 (ok 169, unmatched 21); fresh69z fail 0 (ok 111, unmatched 22); fresh69b fail 0 (ok 232, unmatched 38). z0090 and z0071 read 1 jump each; z0098 and z0101 no longer fail.
+2. The branch hypothesis is REFUTED: endback.py refused, because P2's z0071 is already END.
+3. Main TIMED P2 against O on fresh69z only: 111 matched rows, four offsets with the function padded, cycles a byte on `none`, the mean of rows, alone then after prose.
+   - END->BYTE (37 rows): O 1.95, P2 1.28; after prose 2.31 to 1.35; 33 faster, 0 slower by over 0.2.
+   - BOTH->BYTE (7): 2.36 to 1.22.
+   - BYTE->BYTE (39): 1.34 to 1.36; 2 slower by about 0.25.
+   - END->END (26): 2.05 to 2.04; 1 slower by 0.25 (z0033).
+   fresh69b was NOT timed. The RULE DISCLOSES that main read P2's cycles on fresh69z before the rule's commit, with these figures. The marks do not move.
+4. smoke_place: so COMPLETE 36; PLACE PROOF FAIL 4 of 9 (z0065 and g0004, arms O and O2). The walk function rx__search takes 0/16/32/48 and its loops all four offsets, but the exported rx_search after it is pinned. MEND: judge ONLY the function that holds the walk, and PRINT the others.
+NEXT: mend the proof; freeze the tip (the manager's mover check against 6def6554c); commit the rule; queue 107 (it must END before 19:45) and 114 (not before 01:05). Main reads 107's proof before 114 runs.

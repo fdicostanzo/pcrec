@@ -1,39 +1,70 @@
-1a2,7
+1a2,8
 > # r69brun.sh STEP M OUT N_SHA O_SHA CC J CPU [RUN]: the steps of R-69 VERSION 2's two jobs (build, timing; lane r69bt), one per call.
 > # It is r69zero's r69zrun.sh (ZSHA 4cf7165ee) with ONLY these changes (`diff r69zrun.sh r69brun.sh`): the list is timed69b.tsv (fresh69b.tsv's
 > # judged rows plus the seen rows of both earlier lists, mklist69b.py), the reader is verdict69b.py, this file's name in the manifest,
-> # and the pieces listing covers the FRESH rows only (the seen rows are never judged).
+> # the pieces listing covers the FRESH rows only (the seen rows are never judged), and main's R-3 (b), (c): the so step pads right
+> # before the search functions in gcc's .s (place69b.py) and the new step `place` proves the four offsets and prints the crossings.
 > # The prep (r69ztime_prep.py), the texts (texts69z.py, short = 65,536 pieces), the driver (r69z_drv.c) and the timer are r69zero's, unchanged.
 > # The rest of this header is r69zrun.sh's:
-36c42
+17a25
+> #   place     (r69bt) the placement proof and the crossing listing -> OUT/place.txt
+36c44
 < prepenv() { export OUT LIST="$IN/fresh69z.tsv" TOOLS="$T" IN REPO="$M" CC J PO="$OUT/bO/pcrec" PO2="$OUT/bO2/pcrec" PN="$OUT/bN/pcrec" PTRACE="$OUT/btO/pcrec"; }
 ---
 > prepenv() { export OUT LIST="$IN/timed69b.tsv" TOOLS="$T" IN REPO="$M" CC J PO="$OUT/bO/pcrec" PO2="$OUT/bO2/pcrec" PN="$OUT/bN/pcrec" PTRACE="$OUT/btO/pcrec"; }
-87c93,95
+65c73,76
+<   mkso() { # ID ARM: the arm's text x 4 placements (16-byte steps; functions sit on 16-byte lines) -- R-67's job's, unchanged
+---
+>   # r69bt (main's R-3 (b)): the padding goes RIGHT BEFORE the search functions in gcc's own .s (place69b.py pad), not at the top of
+>   # the file, where a later `.p2align 6` in N's assembly took it up again; the `place` step PROVES the four offsets before any cycle
+>   mkso() { # ID ARM: the arm's text compiled once to .s (CC -O2 -fPIC), then x 4 placements (16-byte steps) assembled -shared
+>     $CC -O2 -w -fPIC -S -I "$OUT/c/$2" -o "$OUT/so/$1.$2.s" "$OUT/c/$2/$1.c" || { echo "build failed $1 $2 .s"; return 1; }
+67,68c78,79
+<       { printf '__asm__(".text\\n.p2align 6\\n.skip %d,0x90\\n");\n' $z; cat "$OUT/c/$2/$1.c"; } > "$OUT/so/$1.$2.$z.c"
+<       $CC -O2 -w -shared -fPIC -I "$OUT/c/$2" -o "$OUT/so/$1.$2.$z.so" "$OUT/so/$1.$2.$z.c" || { echo "build failed $1 $2 $z"; return 1; }
+---
+>       python3 -I -B "$T/place69b.py" pad $z "$OUT/so/$1.$2.s" "$OUT/so/$1.$2.$z.s" || { echo "pad failed $1 $2 $z"; return 1; }
+>       $CC -O2 -w -shared -fPIC -o "$OUT/so/$1.$2.$z.so" "$OUT/so/$1.$2.$z.s" || { echo "build failed $1 $2 $z"; return 1; }
+70c81
+<   export -f mkso; export CC OUT
+---
+>   export -f mkso; export CC OUT T
+77a89,94
+> place)
+>   # r69bt (main's R-3 (b), (c)): the PROOF, before any cycle, that every row and arm's search functions (and so the loop head in
+>   # them) take all four offsets, and the crossing cells per arm PRINTED; a FAIL stops the build (no manifest, so no timing)
+>   cut -f1 "$OUT/texts.tsv" | xargs python3 -I -B "$T/place69b.py" prove "$OUT/so" > "$OUT/place.txt" || { grep -c FAIL "$OUT/place.txt"; tail -3 "$OUT/place.txt"; exit 1; }
+>   tail -2 "$OUT/place.txt"
+>   echo "r69 place COMPLETE $(tail -1 "$OUT/place.txt")" ;;
+87c104,106
 <   cut -f1 "$OUT/texts.tsv" | while read -r i; do for a in O O2 N; do
 ---
 >   # r69bt: the FRESH rows only (timed69b.tsv column 14); the seen rows are printed, never judged, so they need no listing
 >   awk -F'\t' 'NR == FNR { if ($14 == "fresh") f[$1]; next } ($1 in f) { print $1 }' "$IN/timed69b.tsv" "$OUT/texts.tsv" > "$OUT/pieces/rows.txt" || exit 1
 >   while read -r i; do for a in O O2 N; do
-90,91c98,99
+90,91c109,110
 <       $TS "$OUT/drv" "$OUT/so/$i.$a.0.so" 3 300000 "$f" | awk -F'\t' -v i="$i" -v a="$a" -v K="$K" 'BEGIN { OFS = "\t" } { print i, a, K, $2, $3, $4, $6, $10 }'
 <     done; done; done >> "$OUT/pieces.tsv" || exit 1
 ---
 >       $TS "$OUT/drv" "$OUT/so/$i.$a.0.so" 3 300000 "$f" < /dev/null | awk -F'\t' -v i="$i" -v a="$a" -v K="$K" 'BEGIN { OFS = "\t" } { print i, a, K, $2, $3, $4, $6, $10 }'
 >     done; done; done < "$OUT/pieces/rows.txt" >> "$OUT/pieces.tsv" || exit 1
-99c107
+99c118
 <   [ "$n" = $(($(wc -l < "$OUT/texts.tsv") * 6)) ] ;;
 ---
 >   [ "$n" = $(($(wc -l < "$OUT/pieces/rows.txt") * 6)) ] ;;
-105c113
+105c124
 <                   printf '%s\n' tools/r67time_ptime.py tools/r69zrun.sh drv texts.tsv findings.txt manifest.txt manifest.line pieces.tsv pieces_learnt.txt; } |
 ---
->                   printf '%s\n' tools/r67time_ptime.py tools/r69brun.sh drv texts.tsv findings.txt manifest.txt manifest.line pieces.tsv pieces_learnt.txt; } |
-117c125
+>                   printf '%s\n' tools/r67time_ptime.py tools/r69brun.sh tools/place69b.py drv texts.tsv findings.txt manifest.txt manifest.line pieces.tsv pieces_learnt.txt place.txt; } |
+117c136
 <   python3 -I -B "$IN/verdict69z.py" --selftest > "$RUN/selftest.txt" || { cat "$RUN/selftest.txt"; exit 1; }
 ---
 >   python3 -I -B "$IN/verdict69b.py" --selftest > "$RUN/selftest.txt" || { cat "$RUN/selftest.txt"; exit 1; }
-120c128
+118a138
+>     echo "the placements (main's R-3 (c); place.txt, proved before any cycle):"; tail -2 "$OUT/place.txt"
+120,121c140,141
 <     python3 -I -B "$IN/verdict69z.py" "$RUN/times.out" "$IN/fresh69z.tsv"; } > "$RUN/verdict.txt" || exit 1
+<   tail -n 1 "$RUN/verdict.txt" ;;   # the outcome, the job's last line: VERDICT c=HOLDS|FAILS|VOID (or FAILS both / VOID ..)
 ---
 >     python3 -I -B "$IN/verdict69b.py" "$RUN/times.out" "$IN/timed69b.tsv"; } > "$RUN/verdict.txt" || exit 1
+>   tail -n 3 "$RUN/verdict.txt" ;;   # r69bt: the two class lines (R-2), then the combined line, the job's last line   # the outcome, the job's last line: VERDICT c=HOLDS|FAILS|VOID (or FAILS both / VOID ..)

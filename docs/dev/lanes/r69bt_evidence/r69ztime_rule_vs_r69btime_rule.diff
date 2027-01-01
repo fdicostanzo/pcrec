@@ -1,0 +1,124 @@
+1c1
+< # r69ztime: the reading rule for R-69's SECOND population, the w = d = 0 class (main's R-11; FROZEN before any pattern of the list was timed)
+---
+> # r69btime: the reading rule for R-69 VERSION 2, both site classes in ONE population (main's r69bt_rulings.md item 4; FROZEN before any pattern of the list was timed)
+6c6
+< Only stratum `c` decides. Where the page below says otherwise about `table`, this paragraph wins. The list file is unchanged.
+---
+> Only stratum `c` decides (here: `c.wd` and `c.z`). Where the page below says otherwise about `table`, this paragraph wins. The list file is unchanged.
+8,18c8,27
+< Written 2027-01-01 by lane r69zero, which did not build the loop, from r69list's rule (`r69time_rule.md`, FROZEN) with the
+< differences this population needs and no others (`rule69z_gen.py` is the list; `diff r69time_rule.md r69ztime_rule.md`). SEEN
+< before it: everything r69list saw, r69shape's report and evidence (compile-only listings of job 105) and r69job's Mac validation
+< records. NOT seen: any time or any instruction or jump count of R-69's text on any pattern of either list (job 111 had not run).
+< One Mac smoke of the new driver printed a figure of O's text on one smoke pattern that is in neither list; no N text was run.
+< The pieces proof's BRANCH-MISS figures (three rows, arms O and N, quoted in main's R-13 and R-14) were read; they are counts of
+< wrong guesses on the short text, not times, and nothing of this rule moved after them except as R-13 and R-14 rule.
+< **Why a second population (R-11):** 280 of the 365 covered census sites are w = d = 0, and no pattern of the first draw is (its
+< shapes all have two positions or more). R-69 changes the hot loop there too. So the class gets its own draw, rule and verdict;
+< R-69 lands only when BOTH verdicts hold, and if only one holds it goes back to main (no automatic narrowing to one class). The model is `loopwhy_rule.md` part 2,
+< second rule. A failed mark is a verdict.
+---
+> Written 2027-01-01 by lane r69bt, which did not build the loop, from r69zero's rule (`r69ztime_rule.md`, FROZEN) with the
+> differences this version needs and no others (`rule69b_gen.py` is the list; `diff r69ztime_rule.md r69btime_rule.md`).
+> **SEEN before it (DISCLOSURE):** everything r69list and r69zero saw; job 111's VALID verdict (the first population, `FAILS`) and its
+> `times.out`; job 113's two VOID runs (`verdict.txt` and `times.out` of each); 113's `pieces.tsv` and `pieces_learnt.txt`; the
+> x86 listings of r69zwhy's command; r69zwhy's report and evidence. Those files hold CYCLES OF THE OLD POPULATIONS (fresh69.tsv's
+> and fresh69z.tsv's rows, arms O, N of lane/memfn-r69 and O2): they were read to design the null (the section "Placements,
+> rounds, figure"), and the null's figures below are of arms O and O2 only. ALSO SEEN, BY MAIN, before this rule's commit
+> (r69bt_rulings.md R-6): version 2's text (P2, 6def6554c) READ by listing on x86 over all three lists (fresh69 fail 0, ok 169,
+> unmatched 21; fresh69z fail 0, ok 111, unmatched 22; fresh69b fail 0, ok 232, unmatched 38), and P2 TIMED against O on
+> fresh69z's rows only (111 matched rows, the function padded at four offsets, cycles a byte on `none`, the mean of rows, alone
+> then after prose): END->BYTE 37 rows O 1.95, P2 1.28 (after prose 2.31 to 1.35; 33 faster, 0 slower by over 0.2); BOTH->BYTE
+> 7 rows 2.36 to 1.22; BYTE->BYTE 39 rows 1.34 to 1.36 (2 slower by about 0.25); END->END 26 rows 2.05 to 2.04 (1 slower by 0.25,
+> z0033). Those rows are SEEN rows here, printed and never judged; the marks did not move for them. NOT seen by anyone: any
+> time of any row of `fresh69b.tsv` on any arm: the v2 draw was not timed before this rule's commit.
+> **Why a second version (the owner, R-0: "Go on trying a new thing with the loop. Time when available"):** R-69's first text
+> FAILED on its first population (111) and was VOID twice on its second (113). r69zwhy read the cause in the emitted loop: N's
+> gcc-only pointer loop placed the step after the test, so a "not a stop" exit took two jumps a byte where O takes one.
+> Version 2 is the kit branch's text at its frozen tip (P2: main's R-3 (a), its x86 listing passed the bar in R-6 1). Both site classes are timed in ONE job under this ONE rule, on a
+> FRESH draw that neither earlier population has shown (rulings item 4); the seen rows are timed beside it and PRINTED, never
+> judged. A failed mark is a verdict.
+21c30
+< The default text of the kit's R-69 branch (`lane/memfn-r69`: R-67 re-based, `kit_compiler_block`, the mend), compiled by gcc: the window search's byte walk as one loop with its stop-path bound.
+---
+> The default text of the kit's R-69 VERSION 2 branch (`lane/memfn-r69b`, cut from `lane/memfn-r69` 9bfb41d76: R-67 re-based, `kit_compiler_block`, the mend, then version 2's commits), at its FROZEN tip (the jobs' N_SHA), compiled by gcc: the window search's byte walk as the kit's branch writes it there (main's R-3 (a): P2, the `#else` walk where the window test is `(1)`, is KEPT; no mend for w > d for now, so a `wd` row's loop may be today's R-69 loop). Its listing bar (rulings item 2: no row takes more taken jumps a byte in N than in O; the `wt test` rows keep the single back edge; gcc 15.2 x86 and gcc arm64, every row of both earlier populations) is main's, read BEFORE any time; it is not this page's and no time reads it.
+25,26c34
+< `r69zero_evidence/fresh69z.tsv` (`fresh69z.py`: fresh69.py's code with the one-position shapes, a new seed and the class filter d = w = 0; its exclusions are fresh69.py's plus the first draw), N patterns (N = the row count of `fresh69z.tsv`, printed by its draw; the table's counts below are the QUOTAS, and a stratum with fewer rows in `fresh69z.tsv` is short: it is judged with the rows it has, `c` together), columns `id src cmps pattern_esc args stratum freq share d w bits wt`. Every row is w = d = 0 (d and w are both 0). `wt` is `one` when the window test is the text `(1)` (the stop byte IS the match) and `test` otherwise; each stratum is drawn half of each where it has both. `args` is `-` (default
+< flags) or `--no-captures`; each row is built `pcrec -p rx --features all ARGS`.
+---
+> `r69bt_evidence/timed69b.tsv` (`mklist69b.py`): the FRESH rows of `r69bt_evidence/fresh69b.tsv` (`fresh69b.py`: fresh69.py's and fresh69z.py's code, BOTH draws' shapes for every class, a new seed, the class filter below; its exclusions are fresh69z.py's plus the second draw, by pattern, loop text and stop set), column 14 `fresh`, and the SEEN rows (every row of `r69list_evidence/fresh69.tsv` and `r69zero_evidence/fresh69z.tsv`), column 14 `seen`. Columns `id src cmps pattern_esc args stratum freq share d w bits wt cls set`. Column `cls` is the site class, read from O's old text at draw time: `z` when d = w = 0 (the second population's class) and `wd` when w > d (the first's). `wt` is `one` when the window test is the text `(1)` and `test` otherwise; each z stratum is drawn half of each where it has both. The table's counts below are the QUOTAS a class; a stratum with fewer rows is short: it is judged with the rows it has. `args` is `-` (default flags) or `--no-captures`; each row is built `pcrec -p rx --features all ARGS`.
+30,32c38,41
+< | `c1` `c2` `c3` `c4` (1 to 4 written compares) | 30 each, 120 | together, as `c` |
+< | `table` (6 or more written compares; the walk reads a table) | 60 | never (AMENDED): its text should not move |
+< | `five` | 10 | never; their text should not move (a second null) |
+---
+> | `c1` `c2` `c3` `c4` (1 to 4 written compares) | 30 each, 120 a class | a class together: `c.wd` and `c.z`, each judged on its own |
+> | `table` (6 or more written compares; the walk reads a table) | 10 a class | never (AMENDED): its text should not move |
+> | `five` | 10 a class | never; their text should not move (a second null) |
+> | the SEEN rows (fresh69.tsv 190, fresh69z.tsv 133) | 323 | never: PRINTED in their own block, in no null |
+34c43
+< The draw (main's run on the Linux box, `r69zero_evidence/draw.out`, `fresh69z.tsv` sha256 cff0430e3d416857349dbfc558aa10432d5c75fb375e1cb47c0087ad52b3e3a3; `fresh69z.py` sha256 4df0a29e7879e7ddd71e9a17b53ca8ce8ac73066380b2214608b13b9432f1f32, with O's pcrec of job 104, `build-2e68a0b40/bO`) picked N = 133 patterns: c1, c2, c3 and c4 30 each, 15 `one` and 15 `test` in each; `five` 10 (5 and 5); `table` 3, all `test`. The `table` stratum is SHORT, 3 of its quota of 60: a table walk's loop text does not hold its table, so few of its loop texts are new; it is a null and is never judged. Flags: default 67, `--no-captures` 66. Frequency: common 37, mid 49, rare 47. The former bit-test class: 24. Every row reads d = 0 and w = 0 (the check re-read each one). All 133 are made, none from the corpus. `check`: CHECKZ PASS (`check.out`; every overlap 0, the plants caught, the first draw's g0000 planted and caught by pattern, loop text and stop set). Classes were read from the emitted text of the pcrec of commit `c51bc6c0a27c`. A row whose class differs in the build timed stays,
+---
+> The draw (main's run on the Linux box, commit fc8b8be6c: `r69bt_evidence/draw.out`, `check.out`; `fresh69b.tsv` sha256 fc6e8b9b32474defd35ff9694ab66aefbe550262d2cbc9b5df0e93515aaf338e; `fresh69b.py` sha256 9c7da30eb0e410120b3a79f0cad6ffba39bbf8403d688e180f206b5029fb945d, with O's pcrec of job 104, `build-2e68a0b40/bO`, sha256 6ba9d024...) picked 270 FRESH patterns from 14,064 candidates with a new loop text and a new stop set: class `wd` 140 (c1, c2, c3 and c4 30 each, `five` 10, `table` 10; d, w: (0, 1) 43, (0, 2) 49, (0, 3) 26, (0, 5) 6, (0, 6) 3, (1, 2) 10, (2, 3) 3), class `z` 130 (c1 to c4 30 each, 15 `one` and 15 `test` in each; `five` 10, 5 and 5; `table` 0: SHORT, no z table walk had a new loop text, as the second draw found 3 of 60). Flags: default 135, `--no-captures` 135. Frequency: common 74, mid 85, rare 111. The former bit-test class: 48. All 270 are made, none from the corpus. `check`: CHECKB PASS (every overlap 0 over 16 lists, both earlier draws' lists `r69` and `r69z` included; the plants caught; the class, d, w and wt of all 270 re-read; fresh69.tsv's g0000 and fresh69z.tsv's z0000 planted and each caught by pattern, loop text and stop set). `timed69b.tsv` (`mklist69b.py`, sha256 b157d1a81e1b4bc0b72ecc33b235f6afe8dc974d0d41eecf7108c88b8ae67644) holds the 270 fresh rows and the 323 seen rows, 593 in all; 240 rows are judged (`c.wd` 120, `c.z` 120). Classes were read from the emitted text of the pcrec of commit `c51bc6c0a27c`. A row whose class differs in the build timed stays,
+38,39c47,48
+< - **O**: today's loop: pcrec built from the merge base of the kit's branch with main (main without the branch).
+< - **N**: the kit's branch, its default. ONE N arm: no T, no per-T arms.
+---
+> - **O**: today's loop: pcrec built from c51bc6c0a27c, main without the kit's branch (both earlier populations' O; the jobs check it is an ancestor of N).
+> - **N**: the kit's R-69 version 2 branch at its frozen tip, its default. ONE N arm: no T, no per-T arms.
+42c51
+< O and N differ only by the lane's commits: R-67's re-based, `kit_compiler_block` and R-69's. They are the first population's commits (O c51bc6c0a27c, N 2e68a0b40), built again by this population's build job.
+---
+> O and N differ only by the kit's commits: R-67's re-based, `kit_compiler_block`, R-69's and version 2's (the build job's dry run prints the code diff).
+46c55
+< clang -O2 and -O3 give equal object code for O and N (the build job's census, r69ztime_prep.py). The object check (walk_bound.md rev 3 §4.2) and the two listings (§4.3, §4.4) are NOT run again for this population: job 105 ran them on the 606, whose 280 w = d = 0 rows are this class, and they block nothing. A row that fails is a finding to main before the run; the list does not change.
+---
+> clang -O2 and -O3 give equal object code for O and N (the build job's census, r69ztime_prep.py). The object check (walk_bound.md rev 3 §4.2) and the two listings (§4.3, §4.4) are not run by these jobs: the listing bar of rulings item 2 is main's, read before any time. A row that fails is a finding to main before the run; the list does not change.
+48,51c57,59
+< ## Placements, rounds, figure (loopwhy's)
+< Four code placements each (16-byte steps), 16 rounds (four a placement), one process on one core, the first arm rotating
+< (`loopwhy_evidence/ptime.py`). A cell is (pattern, text, arm). Its figure: for each placement the lowest of its rounds, then the
+< mean of the four.
+---
+> ## Placements, rounds, figure (the null that can hold: rulings item 4)
+> Four code placements each (16-byte steps), 16 rounds (four a placement), one process on one core, the first arm rotating (`tests/memfn/timing/r67time_ptime.py`, R-67's timer, unchanged). **The placements are made RIGHT BEFORE the search functions** (main's R-3 (b)): each arm's text is compiled once to gcc's `.s`, and `r69bt_evidence/place69b.py pad Z` puts `.p2align 6` and `.skip Z` before the first of `rx__search` and `rx_search` (the earlier jobs padded the top of the file, where a later `.p2align 6` in N's assembly took the padding up and held N's loop at ONE offset in all four placements, main's R-3 2). The build job PROVES, before any cycle (`place69b.py prove`, the step `place`), for every row and arm, and for the ONE function that holds the walk only (rx__search when gcc keeps it apart, else rx_search; main's R-6 4: the other one's start and loops are PRINTED, never judged): no alignment above 16 bytes from the padding to the end of that function outside its body; each object's `.text` section aligned to 64 or more (main's R-4); that function starting at four offsets 16 apart; and every byte loop read in it taking four head offsets too. A row or arm that fails stops the build (no manifest, so no timing). An alignment above 16 INSIDE that function pins the loop whatever the padding, a real property of the text (R-4): such a row is TEXT-PINNED, counted apart per arm and printed, and is not a failure. The number of (row, placement) cells whose byte loop crosses a 64-byte line is PRINTED per arm beside the verdict (R-3 (c)); it is not equal between arms by construction and judges nothing. A cell is (pattern, text, arm). **Its figure: for each placement the MEDIAN of its four rounds (the mean of the middle two), then the mean of the four placements.** O, N and O2 get the same figure; every mark, the null and the undecided label read it. WHY (the brief's item 2, read from the void runs' arms O and O2 only, never N: `r69bt_evidence/null_choice.txt`, `nullalt.py`): the cells that split the null are split by the PROCESS, not by the placement. In 63 of the 65 cells (113, first run), 62 of 63 (second run) and 50 of 50 (111) whose O and O2 figures were more than 3 % apart, the four rounds of ONE placement of ONE build fall in two levels, often a whole cycle a byte apart (2.01 against 3.01 cycles a byte: 8,219 against 12,311 cycles for 4 KB), while the same cell's other placements agree between O and O2. The lowest of four rounds keeps whichever process was lucky, and one lucky round moves a quarter of the mean; the median keeps the level most of the processes reach. On the same data the median figure gives a null 95th percentile of 1.55 % and 1.65 % (113's two runs, short included; 35 and 37 of 1,084 cells undecided) and 1.09 % (111, short left out as its rule did; 18 of 1,067 undecided), against 3.97 %, 3.87 % and 2.68 % for the lowest (the verdicts' own 4.0 %, 3.9 % and 2.7 %). A control: the mean of all 16 rounds gives 5.1 %, 5.1 % and 2.5 %, so it is not any central figure that holds but the median of a placement's rounds. More placements were not taken: the split is inside one placement, and more placements in the same 16 rounds leave fewer rounds a placement for the median. This figure was chosen after reading those three runs, 111 and 113, O against O2 only (a DISCLOSURE, above); the v2 draw was not timed, on any arm, before this rule's commit. Main ACCEPTED it (r69bt_rulings.md R-5; main's own recomputation from the raw times, over all cells: 1.82 / 1.63 / 1.61 %, against 3.89 / 3.38 / 2.38 % for the lowest).
+> **Printed beside it, never judged (main's R-5 conditions):** (1) TODAY'S figure (per placement the lowest round, then the mean) for every stratum and class: its null, N/O per text, marks, and the result it would give; when the two figures give a class different results, that class's VERDICT line says so in its comment, and the NEW figure decides. (2) PER ARM, in each unit: the share of (cell, placement) whose four rounds fall in TWO LEVELS (the highest over the lowest above 1.10), and of those placements' rounds the share at the UPPER level. If N sits at the slow level clearly more often than O, that is a real cost a median of four can hide, and main reads it before any landing.
+55c63
+<   `texts69z.sha256`. Its four natural texts are texts69.py's byte for byte, the FIRST population's texts (`texts69z.py --check` shows their hashes equal `texts69.sha256`'s): main's R-11 item 3 keeps them ("natural texts of 128 KB or more, as now"); this population's patterns are fresh, and every mark is a ratio of two programs on the same text. New stretches, neither u2time's nor loopwhy's nor R-67's. The `log` text is bytes 862144 to 1000000 of `apache_logs.txt`, 137,856 bytes, not 262,144 (main's ruling R-4 (a)): the one part of that 1 MB file that neither R-67's, u2time's nor loopwhy's log uses, and every longer stretch shares 4 KB blocks with one of them. It stays natural text, its patterns are fresh in any case, and every mark is a ratio of two programs on the same text. Every figure is cycles a BYTE (a 4 KB figure is 4096 times that); no figure compares cycles a call across texts of different length (`short` alone is a call figure and is never compared across texts). The program repeats a text until MIN_NS of counted time, so the log takes about 1.9 times (262144/137856) the passes of the others for the same time; rounds, placements and MIN_NS are R-67's and do not change.
+---
+>   `texts69z.sha256`. Its four natural texts are texts69.py's byte for byte, the FIRST population's texts (`texts69z.py --check` shows their hashes equal `texts69.sha256`'s): main's R-11 item 3 keeps them ("natural texts of 128 KB or more, as now"); this population's patterns are fresh, and every mark is a ratio of two programs on the same text. R-69 version 2 reads texts69z.py's texts UNCHANGED (from r69zero's commit 4cf7165ee): the natural texts, `short` at 65,536 pieces (its default) and the made texts. New stretches, neither u2time's nor loopwhy's nor R-67's. The `log` text is bytes 862144 to 1000000 of `apache_logs.txt`, 137,856 bytes, not 262,144 (main's ruling R-4 (a)): the one part of that 1 MB file that neither R-67's, u2time's nor loopwhy's log uses, and every longer stretch shares 4 KB blocks with one of them. It stays natural text, its patterns are fresh in any case, and every mark is a ratio of two programs on the same text. Every figure is cycles a BYTE (a 4 KB figure is 4096 times that); no figure compares cycles a call across texts of different length (`short` alone is a call figure and is never compared across texts). The program repeats a text until MIN_NS of counted time, so the log takes about 1.9 times (262144/137856) the passes of the others for the same time; rounds, placements and MIN_NS are R-67's and do not change.
+64c72
+< Per judged stratum: the 95th percentile over its cells (`short` included) of how far O2 is from O. Over 3 %: that stratum is VOID and the whole run is
+---
+> Per judged unit (`c.wd`, `c.z`): the 95th percentile over its cells (`short` included) of how far O2 is from O, each cell's O and O2 read by the figure above. Over 3 %: that unit is VOID; if no unit FAILS, the whole run is
+70c78
+< ## Marks (loopwhy's marks 1 and 3; stratum `c`)
+---
+> ## Marks (loopwhy's marks 1 and 3; each judged unit, `c.wd` and `c.z`, on its own)
+74c82
+< Mark 2 (natural texts together at most 0.92, `none` at most 0.90) is NOT a mark for this population (main's R-12 R4): it asks
+---
+> Mark 2 (natural texts together at most 0.92, `none` at most 0.90) is NOT a mark (main's R-12 R4, carried to both classes): it asks
+82c90
+< All marks hold, or the stratum FAILS. No exception is picked from the run.
+---
+> All marks hold, or the unit FAILS. No exception is picked from the run.
+86c94
+< Reported beside the verdict: the `five` stratum, undecided cells. The `one` and `test` rows (column `wt`), the rare, mid and common rows (column `freq`), and R-67's former bit-test class (three or four compares within one 64-value span, by walk_bound.md rev 3 §3.2's definition) are each reported apart with their counts, never judged apart. Rows the build job's pieces listing names "may be partly learnt" (R-14) are printed beside the verdict; they stay in the list and are judged like every row.
+---
+> Reported beside the verdict: the `five` and `table` strata of each class, undecided cells, and the SEEN ROWS in their own block (per earlier list: N/O per text, cells over 1.10; never judged, in no null, no mark reads them). The `one` and `test` rows (column `wt`), the rare, mid and common rows (column `freq`), and R-67's former bit-test class (three or four compares within one 64-value span, by walk_bound.md rev 3 §3.2's definition) are each reported apart with their counts, never judged apart. Rows the build job's pieces listing names "may be partly learnt" (R-14) are printed beside the verdict; they stay in the list and are judged like every row.
+89c97
+< placements, and `UNDECIDED` where it applies; each stratum also prints its mean cycles for 4 KB per text, O, N, O2. A loss goes to
+---
+> placements, and `UNDECIDED` where it applies; each unit also prints its mean cycles for 4 KB per text, O, N, O2. A loss goes to
+93c101
+< `c` HOLDS: this population's verdict holds. R-69 lands only when this verdict AND the first population's (`r69time_rule.md`, job 111) hold (R-11 item 2; walk_bound.md rev 3 §5, §6 in the landing merge; code critic round r448). `c` FAILS: R-69 goes back to main, whatever 111 says; there is no automatic narrowing to one class.
+---
+> EACH CLASS DECIDES ITS OWN (the kit manager's R-2, from main's R-2 to lane r69b: "a mend that only works for one of the two classes may also land for that class alone, if the new timing's marks hold for it and the other class keeps today's text"): `c.wd` HOLDS lets version 2's text land for the w > d sites, `c.z` HOLDS for the w = d = 0 sites, each after main's code critic round on the new text (rulings item 6) and, only after a HOLDS, its Linux pins and cloud runs (rulings item 5; walk_bound.md rev 3 §5, §6 in the landing merge). A class that FAILS keeps today's text and goes back to main; a FAILS is never re-run. A class that is VOID is timed again, unchanged, from the same build. The combined `c` (FAILS if either fails, else VOID if either is void, else HOLDS) is printed last.
+99,100c107,108
+< `r69zero_evidence/verdict69z.py TIMES.out fresh69z.tsv` (verdict69.py with Z1 to Z3 of its header: `short` judged with its own mark-3 line, mark 2 printed and not judged, the report-apart lines read `freq bits wt`; `--selftest`: 13 of 13 plus 7 of 7 for the classes; the report-apart lines read columns written at draw time, never a time, never a build). Its input is `ptime.py`'s line format with arms
+< `O N O2`. Its last line is `VERDICT c=..`. If it and this page disagree, this page wins and the difference goes to main.
+---
+> `r69bt_evidence/verdict69b.py TIMES.out timed69b.tsv` (verdict69z.py with B1 to B4 of its header: the fresh rows judged by class with a VERDICT line each, the seen rows printed, the figure above, the D8 lines per unit; `--selftest`: its cases plus the D8 classes of both units; the report-apart lines read columns written at draw time, never a time, never a build). Its input is `ptime.py`'s line format with arms
+> `O N O2`. Its last three lines are `VERDICT c.wd=..`, `VERDICT c.z=..` (each decides its own class) and `VERDICT c=.. (wd=.. z=..)`. If it and this page disagree, this page wins and the difference goes to main.

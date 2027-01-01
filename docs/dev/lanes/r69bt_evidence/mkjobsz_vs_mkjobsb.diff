@@ -158,7 +158,7 @@
 > # mkjobsb.py, in r69zero's 113 shape.
 > # IT ONLY MEASURES: every program it runs was built by @BNAME@ into B; it first checks B/build.done, B/artifacts.sha256 and the
 > #   sha256 of every file that lists (verify), and FAILS LOUDLY on any missing or different file, before a cycle is read.
-116,120c119,122
+116,120c119,123
 < # --dry-run: the declarations (not-before 2027-01-02T01:45), after the checks.
 < # OUTCOMES (the rule): the job's LAST LINE is verdict69z's `VERDICT c=HOLDS|FAILS|VOID` (or `VERDICT FAILS both ..`, `VERDICT VOID ..`);
 < #   all end 0. R-69 lands only when this verdict AND 111's hold; c FAILS -> back to main, never re-run; VOID -> the same timing again,
@@ -166,10 +166,11 @@
 < #   step ends 1.
 ---
 > # --dry-run: the declarations (not-before @NOT_BEFORE@), after the checks.
-> # OUTCOMES (the rule): the job's LAST LINE is verdict69b's `VERDICT c=HOLDS|FAILS|VOID (wd=.. z=..)` (or `VERDICT FAILS both ..`,
+> # OUTCOMES (the rule): the job's LAST LINES are verdict69b's `VERDICT c.wd=..`, `VERDICT c.z=..` (each decides its own class,
+> #   R-2) and last `VERDICT c=HOLDS|FAILS|VOID (wd=.. z=..)` (or `VERDICT FAILS both ..`,
 > #   `VERDICT VOID ..`); all end 0. FAILS -> back to main, never re-run; VOID -> the same timing again, unchanged, from the SAME build
 > #   (move RUN aside first: --dry-run refuses a RUN that holds a verdict). A failed verify or a broken step ends 1.
-126,129c128,133
+126,129c129,134
 <   gs $ZSHA $E/r69ztime_rule.md > "$B/in/r69ztime_rule.md" || return 1
 <   for f in fresh69z.tsv verdict69z.py texts69z.py texts69z.sha256; do gs $ZSHA $Z/$f > "$B/in/$f" || return 1; done
 <   gs $ZSHA tests/memfn/timing/r67time_ptime.py > "$B/tools/r67time_ptime.py" || return 1
@@ -179,9 +180,9 @@
 >   for f in timed69b.tsv verdict69b.py; do gs $BSHA $BE/$f > "$B/in/$f" || return 1; done
 >   for f in texts69z.py texts69z.sha256; do gs $ZSHA $Z/$f > "$B/in/$f" || return 1; done
 >   gs $BSHA tests/memfn/timing/r67time_ptime.py > "$B/tools/r67time_ptime.py" || return 1
->   gs $BSHA $BE/r69brun.sh > "$B/tools/r69brun.sh" || return 1
+>   for f in r69brun.sh place69b.py; do gs $BSHA $BE/$f > "$B/tools/$f" || return 1; done
 >   for f in r69ztime_prep.py r69z_drv.c; do gs $ZSHA $Z/$f > "$B/tools/$f" || return 1; done
-131,134c135,138
+131,134c136,139
 <   [ "$(s256 < "$B/in/r69ztime_rule.md")" = $RULE_H ] || { echo "STOP: the rule's sha256 differs on disk"; return 1; }
 <   [ "$(s256 < "$B/in/fresh69z.tsv")" = $LIST_H ] || { echo "STOP: fresh69z.tsv's sha256 differs on disk"; return 1; }
 <   [ "$(wc -l < "$B/in/fresh69z.tsv" | tr -d ' ')" = $NROW ] || { echo "STOP: fresh69z.tsv does not hold $NROW rows"; return 1; }
@@ -191,40 +192,46 @@
 >   [ "$(s256 < "$B/in/timed69b.tsv")" = $LIST_H ] || { echo "STOP: timed69b.tsv's sha256 differs on disk"; return 1; }
 >   [ "$(wc -l < "$B/in/timed69b.tsv" | tr -d ' ')" = $NROW ] || { echo "STOP: timed69b.tsv does not hold $NROW rows"; return 1; }
 >   echo "r69 inputs COMPLETE rule $RULE_H list $LIST_H bsha $BSHA zsha $ZSHA"
-140,141c144,146
+140,141c145,147
 <     d=$(mktemp -d "${TMPDIR:-/var/tmp/pcrec-$(id -un)}/r69zbuild-dry.XXXXXX") || exit 1
 <     gs $ZSHA $Z/r69zrun.sh > "$d/r69zrun.sh"; bash -n "$d/r69zrun.sh" || exit 1
 ---
 >     d=$(mktemp -d "${TMPDIR:-/var/tmp/pcrec-$(id -un)}/r69bbuild-dry.XXXXXX") || exit 1
 >     gs $BSHA $BE/r69brun.sh > "$d/r69brun.sh"; bash -n "$d/r69brun.sh" || exit 1
 >     echo "the code between O and N:"; git -C "$M" diff --stat $O_SHA $N_SHA -- src cli lib memfn include shared analyze Makefile | tail -5
-144c149
+144,145c150,151
 <     echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est 600"
+<     echo "boxqueue: expect parts=7 lines=^r69 (inputs|build|bundle|census|so|pieces|manifest) COMPLETE "
 ---
 >     echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est @BEST@"
-154c159
+>     echo "boxqueue: expect parts=8 lines=^r69 (inputs|build|bundle|census|so|place|pieces|manifest) COMPLETE "
+154c160
 < for s in build bundle census so pieces manifest; do bash "$B/tools/r69zrun.sh" $s "$M" "$B" $N_SHA $O_SHA $CC $J $CPU || exit 1; done
 ---
-> for s in build bundle census so pieces manifest; do bash "$B/tools/r69brun.sh" $s "$M" "$B" $N_SHA $O_SHA $CC $J $CPU || exit 1; done
-161,162c166,167
+> for s in build bundle census so place pieces manifest; do bash "$B/tools/r69brun.sh" $s "$M" "$B" $N_SHA $O_SHA $CC $J $CPU || exit 1; done
+161,162c167,168
 <     d=$(mktemp -d "${TMPDIR:-/var/tmp/pcrec-$(id -un)}/r69ztime-dry.XXXXXX") || exit 1
 <     gs $ZSHA $Z/verdict69z.py > "$d/verdict69z.py"; python3 -I -B "$d/verdict69z.py" --selftest > "$d/selftest.txt" || { cat "$d/selftest.txt" >&2; exit 1; }
 ---
 >     d=$(mktemp -d "${TMPDIR:-/var/tmp/pcrec-$(id -un)}/r69btime-dry.XXXXXX") || exit 1
 >     gs $BSHA $BE/verdict69b.py > "$d/verdict69b.py"; python3 -I -B "$d/verdict69b.py" --selftest > "$d/selftest.txt" || { cat "$d/selftest.txt" >&2; exit 1; }
-164,165c169,170
+164,165c170,171
 <     echo "  (MIN_NS 300000) into $RUN and read them with verdict69z.py ($(grep '^verdict selftest' "$d/selftest.txt"), $(grep '^D8 selftest' "$d/selftest.txt"))"
 <     echo "  build there now: $( [ -f "$B/build.done" ] && cat "$B/build.done" || echo 'NOT YET (106-kit-r69zbuild)')"
 ---
 >     echo "  (MIN_NS 300000) into $RUN and read them with verdict69b.py ($(grep '^verdict selftest' "$d/selftest.txt"), $(grep '^D8 selftest' "$d/selftest.txt"))"
 >     echo "  build there now: $( [ -f "$B/build.done" ] && cat "$B/build.done" || echo 'NOT YET (@BNAME@)')"
-180,181c185,186
+168c174
+<     echo "boxqueue: expect verdict=1 lines=^VERDICT "
+---
+>     echo "boxqueue: expect verdict=1 lines=^VERDICT (c=|FAILS both|VOID )"
+180,181c186,187
 < bash "$B/tools/r69zrun.sh" time "$M" "$B" $N_SHA $O_SHA $CC $J $CPU "$RUN" || exit 1
 < bash "$B/tools/r69zrun.sh" verdict "$M" "$B" $N_SHA $O_SHA $CC $J $CPU "$RUN"
 ---
 > bash "$B/tools/r69brun.sh" time "$M" "$B" $N_SHA $O_SHA $CC $J $CPU "$RUN" || exit 1
 > bash "$B/tools/r69brun.sh" verdict "$M" "$B" $N_SHA $O_SHA $CC $J $CPU "$RUN"
-184,185c189,193
+184,185c190,194
 < pins = PINS.replace('@ZSHA@', ZSHA).replace('@RULE_H@', RULE_H).replace('@LIST_H@', LIST_H).replace('@NROW@', str(NROW))
 < for name, head, tail in (('106-kit-r69zbuild', BUILD, BUILD_TAIL), ('113-kit-r69ztime-gcc', TIME, TIME_TAIL.replace('@EST@', str(EST)))):
 ---
@@ -233,13 +240,14 @@
 > sub = lambda t: (t.replace('@BNAME@', BNAME).replace('@TNAME@', TNAME).replace('@NOT_BEFORE@', NOT_BEFORE)
 >                  .replace('@EST@', str(EST)).replace('@BEST@', str(BEST)))
 > for name, head, tail in ((BNAME, BUILD, BUILD_TAIL), (TNAME, TIME, TIME_TAIL)):
-187c195,197
+187c196,199
 <     open(p, 'w').write(head + pins + tail)
 ---
->     t = sub(head) + pins + sub(tail)
->     assert '@' not in t.replace('$@', '').replace('"$@"', ''), [l for l in t.split('\n') if '@' in l][:3]
+>     t = sub(head) + sub(pins) + sub(tail)
+>     import re
+>     assert not re.search(r'@[A-Z_0-9]+@', t), re.findall(r'.*@[A-Z_0-9]+@.*', t)[:3]
 >     open(p, 'w').write(t)
-190c200
+190c202
 < print('ZSHA', ZSHA, 'RULE_H', RULE_H, 'LIST_H', LIST_H, 'NROW', NROW, 'est', EST)
 ---
 > print('BSHA', BSHA, 'N_SHA', N_SHA, 'ZSHA', ZSHA, 'RULE_H', RULE_H, 'LIST_H', LIST_H, 'NROW', NROW, 'fresh', NFRESH, 'est', EST, 'build est', BEST)
