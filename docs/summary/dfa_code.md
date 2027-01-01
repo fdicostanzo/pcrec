@@ -11,7 +11,9 @@ none, addition or walk; one place writes the choice. On main since 2026-12-31 (d
 
 **One writer** (D254, D255; docs/design/dfa_engine/one_writer_design.md): the writer takes records. Units A and B are
 on main since 2026-12-31 (cfd059819; no artifact moved). Unit C (lane walkerc) moves the `^`/`\G` walker's text:
-loops over the bytes that stay, no jump tables ([WALKER-RUNS]; docs/dev/lanes/walkerc_report.md). Combined passes are a named future customer.
+loops over the bytes that stay ([WALKER-RUNS]; docs/dev/lanes/walkerc_report.md). Two rows joined after its timings (D255 add. 1,
+docs/dev/lanes/walkmend_report.md): `table`, a jump by label addresses, for a walk that is a list of words; `loop-back`, the newline that
+comes back stays in the loop up to the last byte but one. Combined passes are a named future customer.
 
 **gcc's work on the group step** (docs/dev/lanes/gccwork_report.md; gcc 15.2, x86-64, only group steps; a
 measurement, no build):

@@ -4889,7 +4889,7 @@ typedef struct {
     unsigned owned_inline;   /* PcrecEntry bits an OWNER makes always_inline
                                 (folded into their callers for `callers`) */
     bool uncopyable;         /* SOME DFA body this attempt emitted keeps
-                                label addresses (the `^`/`\\G` walk over a
+                                label addresses (the `^`/`\G` walk over a
                                 list of words, state_code.c's row `table`): a
                                 JOB-WIDE fact, not per entry, and no computed
                                 goto of the VM sets it. Exact while every

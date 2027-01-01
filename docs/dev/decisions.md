@@ -11074,6 +11074,15 @@ OWNER, verbatim: "walker-build: yes. And congrats!" (to a question that named th
 3. THE LOST RANGE is accepted as told: six of 21 families of very large patterns go to the VM sooner (N different sets in a row: 1,854 to 979; N different loops: 1,793 to 1,503; `^(?:\d*[a-z]){N}`: 2,946 to 2,659), 14 later. No corpus pattern may move to the VM. If the range is missed later: one table with a mask a set (design section 11).
 4. NOT in this go: combined passes, match-here as code, islands. The records leave room for them.
 
+### D255 addendum 1 — `word-lists`: unit C lands with two mends (Frank, 2027-01-01)
+
+Job 112 (fresh texts) and job 115 (every code position) found classes where unit C's text loses to main's: lists of words behind a free run, and states where a newline comes back to the loop (docs/dev/lanes/freshtext_report.md, losscause_report.md). OWNER, verbatim: "agree and I accept losses 3&4".
+
+1. BUILT (lane walkmend), two rows of the writer's tables: `table`, a jump through a table of label addresses, for a walk that is a list of words (the next byte is hard to guess in more than half of its states); `loop-back`, which keeps a newline that comes back in the loop, up to the last byte but one. Limits and measurements: docs/dev/lanes/walkmend_report.md, and beside each constant in src/gen/state_code.c.
+2. ACCEPTED LOSSES: about one cycle on short failing calls on VM artifacts; `^(?:\w+ )+$` and `(?i:\G)*`; for now the list of eight words on long texts (about 16 %).
+3. LATER, not built: the alignment of the states (losscause_report.md, "What a mend could be", A).
+4. The table of label addresses brings back the part layout's row P2 (`not-copyable`), now for lists of words alone.
+
 ## D256 — `lane-closeout`: a lane cleans up after itself, inside the check it runs before it ends (Frank, 2026-12-31, session 166)
 
 - **His idea, his words.** "Perhaps a lane can have a close out skill that asks it to delete tmp or other files when it's done to reduce the load as it should know what's going on." Then: "lane-closeout: good idea".

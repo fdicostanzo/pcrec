@@ -105,7 +105,8 @@ No row names a compiler (D252). `T` is a test of `subject[at]`; `W` a write list
 | `all` | no way on, no `stay_writes` | `at = end;` | 0 / 6 |
 | `all-writes` | no way on | `if (at < end) { at = end; W }` | 0 / 17 |
 | `loop-writes` | `stay_writes` | `if (at < end && T) { do at++; while (at < end && T); W }` | 0 / 60 |
-| `way` | 1 or 2 bytes stay, beside 5 ways or more, and no way holds a byte of a class that stays (lane walkerfix, review r453 F1) | no loop: the bytes are one more of the ways, `{s, 0}` | added later: 15 patterns of 761 (`walkerfix_evidence/reach.txt`) |
+| `way` | 1 or 2 bytes stay, beside 5 ways or more, or the state is the row `table`'s; and no way holds a byte of a class that stays (lane walkerfix, review r453 F1) | no loop: the bytes are one more of the ways, `{s, 0}` | added later: 15 patterns of 761 (`walkerfix_evidence/reach.txt`) |
+| `loop-back` | a `'\n'` comes back to the state (it leaves `stay` only for the text's last one), without a write; and no way on, or one, to which the newline weighs a fifth or more (D255 addendum 1, lane walkmend) | `while (at + 1 < end && T') at++;` with the newline in `T'`, then `if (at < end && T) at++;`; no other byte: `if (at + 1 < end) at = end - 1;` | added later: `walkmend_evidence/movers.txt` |
 | `loop` | otherwise | `while (at < end && T) at++;` | 186 / 311 |
 
 `end_forms[]`: what stands between the loop and the ways. *Alone* means: `nend_way`, `has_end_nl` and `has_last_nl` are all 0 and `end.writes == writes`.
@@ -126,6 +127,7 @@ The end's text: `if (at == textend)` its go; `end_nl`: `if (at + 1 == textend &&
 | `run` | asked first, before the loop: two or more *plain* states in line | `if (end - at < n) goto X; at += n; W goto Y;` | 0 / 446 |
 | `one` | one way | its go | 282 / 2,694 |
 | `test` | two ways | `if (T) {go}` on the way of fewer bytes (a tie: the second), then the other's go | 2,444 / 3,752 |
+| `table` | a step of a list of words: five ways on or more, none over 0.9 of the bytes, in a walk where more than half of the states are so (D255 addendum 1, lane walkmend). Such a state has no loop: what stays is a way | `static const void *const to[..] = { &&s1, .. }; goto *to[class[subject[at++]]];` | added later: the lists alone |
 | `switch` | three or more | `switch (class[subject[at++]])`; the way of most bytes (a tie: the first) is `default` | 408 / 1,432 |
 
 *Plain:* one way, to another state; no `stay`, no `writes`, no `end.writes`, no `end_way`, no `end_nl`; `last_nl` absent or the same go. A line stops behind a step that writes, and before a state whose `end` goes elsewhere. A walker's state has a way that ends the walk, so it takes this row only where it accepts every byte; none in the corpus does.
