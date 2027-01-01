@@ -30,6 +30,12 @@ branch's R-4/R-5) and main's messages to this lane (below). **Nothing in this la
   known (r64rev3, r64u2pfix, r59oom), and no way around it was taken. So the Mac run used stand-in binaries, listed under Validation.
   The first real use of the job's build path is 104 on Linux. A borrowtree failure there stops 104 with its tail in the log; nothing
   after it runs.
+- **Lints:** `make -s test-plan-lint` is green. `make -s test-spec-history` is RED on two items, both inherited from the FROZEN TEXT
+  (this lane touches no file outside `r69job_*` and the history index line, `git diff --name-only 70acd1364 HEAD`):
+  - `tuning.md [narrative] 1 history marker(s), baseline 0`;
+  - `[cites] tuning: dangling citation ... docs/dev/lanes/r67loop1_report.md:31 §2.66¶5`.
+  They belong to R-69's spec hunks (r69build listed `make test-spec-history` as OWED), to be fixed in the build branch or at the
+  landing. They are not this lane's to fix.
 - OWED: none from this lane (the Linux runs are main's, as briefed).
 
 ## The jobs (in `docs/dev/lanes/r69job_evidence/`)
