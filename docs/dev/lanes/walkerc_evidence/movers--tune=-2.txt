@@ -1,0 +1,8 @@
+--tune=-2: patterns 18781, accepted by both 15720; refused by one alone: {}
+with the walker 1294, with a group step 2517, with both 88; moved 3428: walker 1294, group step alone 2129, neither 5
+stamps moved on 5: {'BUFFER_ALIGN': 2, 'DFA_MATCH': 2, 'DFA_PREFILTER': 2, 'DFA_PREFILTER_OFFSETS': 2, 'DFA_SCAN': 2, 'DFA_SCAN_EDGE': 2, 'DFA_START': 2, 'DFA_TABLE': 2, 'DFA_UNIFORM_FOLDS': 2, 'ENGINE': 2, 'ENGINE_SEL': 2, 'ENGINE_WHY': 5, 'FAST_FRAMES': 2, 'FAST_TRAIL': 2, 'MAX_EMIT_CODE_BYTES': 2, 'NSLOTS': 2, 'RESUME_FRAMES': 2, 'RESUME_FRAME_SIZE': 2, 'R_FRAMES': 2, 'R_INTERNAL': 2, 'R_RECURSE': 2, 'R_STEPS': 2, 'R_WORK': 2, 'SLOT_CUT_MARK0': 2, 'SLOT_WHOLE_END': 2, 'SLOT_WHOLE_START': 2, 'STEP_BUDGET': 2, 'TRAIL_FRAMES': 2, 'TRAIL_FRAME_SIZE': 2, 'UNROLL_K': 2, 'UNROLL_K_WHY': 2, 'VM_ALT_ISLANDS': 2, 'VM_CLS_ATOMS': 2, 'VM_CLS_FOLDS': 2, 'VM_CLS_KIT': 2, 'VM_ENTRY_SHAPE': 2, 'VM_FRAMELESS': 2, 'VM_LIT_RUNS': 2, 'VM_POSS_ARMS': 2, 'VM_PREFILTER': 2, 'VM_PROGRAM_BYTES': 2, 'VM_PRUNES': 2, 'VM_PRUNE_CEILING': 2, 'VM_RUNGS': 2, 'VM_SEARCH': 2, 'VM_START': 2, 'VM_STRATS': 2, 'WORK_BUDGET': 2}; engine moved: [('"vm" to "dfa"', ['u', '(*UCP)^\\p{L}{2,5}$']), ('"vm" to "dfa"', ['u', '(*UCP)^\\w{1,8}$'])]
+group step without the walker: object code compared 0, equal 0
+records held, group step: 2286 machines, 19806 states written, 22157 records checked
+records held, walker: 1441 machines, 68198 states written, 68216 records checked
+the lever no-walker-loops moves 444 texts
+BAD 0

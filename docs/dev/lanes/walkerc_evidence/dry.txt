@@ -1,0 +1,3 @@
+load before (13.21923828125, 13.06591796875, 11.1982421875) patterns 681 cells 2333
+placement 0 load (10.5615234375, 12.44970703125, 11.04296875) 24 s
+a whole placement: about 65 s (this one 24 s and 2333 cells by 3 arms by 29 more rounds of 200 us); ten of them 11 min on one core
