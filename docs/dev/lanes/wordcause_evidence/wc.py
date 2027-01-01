@@ -31,6 +31,18 @@ def tables(t):
         if not all(g): return m[0]
         return '    {\n    static const void *const to[%d] = { %s };\n    goto *to[%s[subject[at++]]];\n    }\n' % (n, ', '.join('&&' + z[1] for z in g), cls)
     return SW.subn(sub, t)
+def nocopy(t):
+    """gcc may not keep `at` and `at + 1` in two registers: no landing pad (`mov; jmp`) on the ways of a switch.  A probe, not a form: the emitted text has no asm"""
+    return re.subn(r'    switch \((\w+)\[subject\[at\+\+\]\]\) \{', r'    c = \1[subject[at]];\n    at++; __asm__("" : "+r"(at));\n    switch (c) {', t.replace('size_t at = start,', 'unsigned c; size_t at = start,'))
+def pads(t):
+    """tables() text: every way of every state first lands on a `mov; jmp` of its own, as gcc writes the switch's"""
+    k = [0]; out = []
+    def sub(m):
+        names = re.findall(r'&&(\w+)', m[2]); k[0] += 1; mine = {z: 'p%d_%s' % (k[0], z) for z in dict.fromkeys(names)}
+        out.extend('%s: __asm__ volatile("mov %%0, %%0 # %s" : "+r"(at)); goto %s;\n' % (l, l, z) for z, l in mine.items())
+        return m[1] + ', '.join('&&' + mine[z] for z in names) + m[3]
+    t = re.sub(r'(static const void \*const to\[\d+\] = \{ )(.*?)( \};)', sub, t); a = t.index('\ns0:\n'); b = t.index('\ndone:', a) + 1
+    return t[:b] + 'goto done;\n' + ''.join(out) + t[b:], k[0]
 def mainloop(t):
     """main's text: a wide state whose bytes stay (more than two of them) first passes them in a loop"""
     p = re.search(r'(\w+)_byte_class\[256\]', t)[1]; C = table(t, p + '_byte_class'); n = 0
@@ -44,7 +56,7 @@ ID = lambda t: (t, 1)
 def both(f, g): return lambda t: (lambda a: (g(a[0])[0], min(a[1], g(a[0])[1])))(f(t))
 EDITS = {'t': ('main', 0, ID), 'u': ('main again', 0, ID), 'm': ('main, loop added', 0, mainloop),
          'c': ('unit C', 1, ID), 'd': ('unit C again', 1, ID), 'w': ('unit C, no loop', 1, noloop), 'r': ('unit C, rotated loop', 1, rotated),
-         'l': ('C with tables', 1, tables), 'x': ('C tables no loop', 1, both(noloop, tables))}
+         'l': ('C with tables', 1, tables), 'x': ('C tables no loop', 1, both(noloop, tables)), 'a': ('C, few pads', 1, nocopy), 'b': ('C, no loop, few pads', 1, both(noloop, nocopy)), 'p': ('C tables no loop, pads added', 1, both(both(noloop, tables), pads))}
 W20, N8 = '|'.join(F.words(20)), '|'.join(F.words(9, 9))
 def patterns():
     for f in F.FORMS:
