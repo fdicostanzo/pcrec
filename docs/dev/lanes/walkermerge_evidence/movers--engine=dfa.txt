@@ -1,0 +1,8 @@
+--engine=dfa: patterns 18827, accepted by both 13798; refused by one alone: {'accepted': 2}
+with the walker 1241, with a group step 2980, with both 149; moved 3702: walker 1241, group step alone 2461, neither 0
+stamps moved on 0: {}; engine moved: []
+group step without the walker: object code compared 2461, equal 2457
+records held, group step: 2699 machines, 28033 states written, 31781 records checked
+records held, walker: 1396 machines, 13282 states written, 13300 records checked
+the lever no-walker-loops moves 464 texts
+BAD 0

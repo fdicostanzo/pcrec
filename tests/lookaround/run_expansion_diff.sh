@@ -254,8 +254,21 @@ if [ -n "${EXPAND_WORKER:-}" ]; then
     # in the block's own cell order, so the comparison is POSITIONAL against
     # the artifacts' output. A cell the oracle did not answer becomes the
     # literal `MISSING`, which can never equal an artifact's answer.
-    awk -F'\t' -v celllist="$bdir/cells" -v od="$d/oracle" '
+    # A START BEYOND THE SUBJECT'S END (K290's rows): the oracle's sweep
+    # stops at the length, and libpcre2 refuses such a call (BADOFFSET).
+    # pcrec's own contract is no match (match_api.md 3.1), so that is the
+    # oracle arm's answer for exactly these cells. Their number is pinned.
+    if ! python3 -I -c '
+import os, sys
+for i, l in enumerate(open(sys.argv[1]), 1):
+    p, o = l.rstrip("\n").split("\t")[:2]
+    if int(o) > os.path.getsize(p): print(i)' "$bdir/cells" > "$d/beyond"; then
+        printf 'E\t%s\t%s\tthe beyond-the-end cell list failed\n' "$bid" "$origin"; exit 0
+    fi
+    printf 'P\t%s\t%s\n' "$bid" "$(grep -c . "$d/beyond")"
+    awk -F'\t' -v celllist="$bdir/cells" -v od="$d/oracle" -v beyond="$d/beyond" '
       BEGIN {
+        while ((getline line < beyond) > 0) past[line + 0] = 1
         nc = 0
         while ((getline line < celllist) > 0) {
           split(line, f, "\t"); nc++
@@ -269,7 +282,8 @@ if [ -n "${EXPAND_WORKER:-}" ]; then
           key = order[k]; out = od "/" key
           for (i = 1; i <= nc; i++) {
             v = ans[key SUBSEP cs[i] SUBSEP cp[i]]
-            if (v == "") print "MISSING" > out; else print v > out
+            if (i in past) print "nomatch" > out
+            else if (v == "") print "MISSING" > out; else print v > out
           }
           close(out)
         }
@@ -661,13 +675,17 @@ cnt() { awk -F'\t' -v k="$1" '$1 == k {print $2}' "$PLAN/counts.tsv"; }
 #            qual_blocks 439 -> 442     qual_beh 11909 -> 11951
 #            p1_patterns 439 -> 442     p2_patterns 569 -> 577
 #            p1_lookaround 330 -> 332   p2_lookaround 390 -> 393
-exp_pop="tot_blocks=738 tot_beh=14521 tot_g=328 \
-qual_blocks=442 qual_beh=11951 qual_g=108 \
-q1_blocks=87 q1_cells=0 q2_blocks=134 q2_cells=1084 \
-q3_blocks=0 q3_cells=0 q4_blocks=36 q4_cells=1127 \
+# DELTA 11 (lane walkermerge, one writer unit C, 2027-01-01): the whole delta
+# is `tests/assertions/walker_ends.rxt` (new; the generator run with and
+# without it): +73 blocks / +3262 behavioural cells / +322 capture-slot
+# cells, +58 blocks / +2555 cells qualifying; 10 blocks are Q2's and 5 Q4's.
+exp_pop="tot_blocks=811 tot_beh=17783 tot_g=650 \
+qual_blocks=500 qual_beh=14506 qual_g=336 \
+q1_blocks=87 q1_cells=0 q2_blocks=144 q2_cells=1511 \
+q3_blocks=0 q3_cells=0 q4_blocks=41 q4_cells=1407 \
 q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=39 q7_cells=359 \
-p1_patterns=442 p2_patterns=577 \
-p1_identity=89 p2_identity=123 p1_lookaround=332 p2_lookaround=393"
+p1_patterns=500 p2_patterns=673 \
+p1_identity=89 p2_identity=125 p1_lookaround=374 p2_lookaround=442"
 pop_bad=0
 for kv in $exp_pop; do
     k="${kv%%=*}"; want="${kv#*=}"; got="$(cnt "$k")"
@@ -677,7 +695,7 @@ for kv in $exp_pop; do
     fi
 done
 if [ "$pop_bad" -eq 0 ]; then
-    ok "§1 the population: 738 blocks / 14,521 behavioural cells re-counted on HEAD, 442 blocks / 11,951 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 134/1084, Q3 0/0, Q4 36/1127, Q5 0/0, Q6 0/0, Q7 39/359) EXACT against the pin above. No delta"
+    ok "§1 the population: 811 blocks / 17,783 behavioural cells re-counted on HEAD, 500 blocks / 14,506 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 144/1511, Q3 0/0, Q4 41/1407, Q5 0/0, Q6 0/0, Q7 39/359) EXACT against the pin above. No delta"
 fi
 # THE IDENTITY ROWS, asserted rather than tolerated. `\A` and `\z` are
 # PRIMITIVES in §6.1, so an occurrence-level substitution of one of them is
@@ -783,6 +801,12 @@ fi
 [ "$nrec" -gt 0 ] || die "the three-way check evaluated ZERO generated patterns — a comparison that compares nothing is a FAILURE, never a pass"
 
 # ---- §1c the cell-fidelity guard's verdict ------------------------------
+nbeyond="$(awk -F'\t' '$1 == "P" {s += $3} END {print s + 0}' "$RECS")"
+if [ "$nbeyond" -eq 54 ]; then
+    ok "§1 starts beyond the end: 54 cells, answered no match by pcrec's contract (libpcre2 refuses the call), all from tests/assertions/walker_ends.rxt"
+else
+    bad "§1 starts beyond the end: $nbeyond cells, not the 54 pinned — these are the only cells libpcre2 does not answer; name the corpus change and re-pin deliberately"
+fi
 fblocks="$(awk -F'\t' '$1 == "F"' "$RECS" | grep -c . || true)"
 fbadn="$(awk -F'\t' '$1 == "F" {s += $4} END {print s + 0}' "$RECS")"
 fcells="$(awk -F'\t' '$1 == "F" {s += $5} END {print s + 0}' "$RECS")"

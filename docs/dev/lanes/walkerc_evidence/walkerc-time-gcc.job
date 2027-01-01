@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# walkerc-time-gcc: TIMING of unit C by docs/dev/lanes/walkerc_evidence/VERDICT_RULE.md (gcc, the only compiler the rule names).
+# The programs are built already (lane walkermerge, 2027-01-01: arms.py BASE NEW into $O, base main c51bc6c0a, new lane/walkerc's
+# src of b7e608c35). This job only times them, one core, ten placements, about 11 minutes. The verdict is read after, by ana.py.
+# boxqueue runs a COPY of this file, so every path is a literal.
+set -u
+T=/home/pcrec/projects/pcrec/worktrees/walkerc
+E=$T/docs/dev/lanes/walkerc_evidence
+O=/var/tmp/pcrec-pcrec/scratch/walkermerge/timing
+CORE=6
+RULE_SHA=1e74c2b8820640d6ee84d538029062d6a6ba1c0a876f23f880d8f5141a722c6e
+POP_SHA=af1376cb8aebe9ad1c59c6e87745ba01aa13acefc6bbc95bebd8bcc768916297
+checks() {
+    [ "$(sha256sum "$E/VERDICT_RULE.md" | cut -d' ' -f1)" = "$RULE_SHA" ] || { echo "the rule is not the frozen one" >&2; return 1; }
+    [ "$(sha256sum "$O/pop.json" | cut -d' ' -f1)" = "$POP_SHA" ] || { echo "the programs are not the ones built" >&2; return 1; }
+    [ -f "$E/time.py" ] || { echo "no time.py" >&2; return 1; }
+    ! ls "$O"/raw.*.tsv >/dev/null 2>&1 || { echo "$O holds a result already" >&2; return 1; }
+}
+case "${1:-}" in
+    --dry-run)
+        checks || exit 1
+        echo "would time the programs of $O: python3 -I $E/time.py $O $CORE (10 placements, core $CORE)"
+        echo "boxqueue: cap 1800"; echo "boxqueue: patience none"; echo "boxqueue: est 660"; echo "boxqueue: idle-ok"
+        echo "boxqueue: not-before 2027-01-02T01:05"
+        echo 'boxqueue: expect placements=10 lines=^placement [0-9]+ load'
+        exit 0 ;;
+    --ready)
+        l=$(cut -d. -f1 /proc/loadavg); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
+        "$T/scripts/loadshame" --present >/dev/null 2>&1 || { echo "box not quiet (loadshame --present names a loader)"; exit 75; }
+        exit 0 ;;
+esac
+checks || exit 1
+exec python3 -I "$E/time.py" "$O" "$CORE"
