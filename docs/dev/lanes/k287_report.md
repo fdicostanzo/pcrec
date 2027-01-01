@@ -92,14 +92,17 @@ moves) and their `verified:` lines bumped.
   paths moved in tests/partlayout, tests/mech and tests/codegen. The mech shard
   table (`tests/ci/cloud_mech_shards.tsv`) was regenerated: on a conflict,
   rerun `make cloud-reweight KIND=mech`.
-- `docs/dev/lanes/k287_brief.md` is untracked in the worktree (not mine to add).
+- `docs/dev/lanes/k287_brief.md` was untracked; committed here so the tree is
+  clean (drop it at the merge if briefs are not kept).
 
 ## STATE AT HANDOFF
 
 STATE: done. Code at 31aa9ec13; this report and the two summary stamps on top.
 Rulings file: empty (no entry applied).
 
-Owed runs: none local. Cloud dispatched from 31aa9ec13, owner k287, verdicts
+OWED: none
+
+No local run is owed. Cloud dispatched from 31aa9ec13, owner k287, verdicts
 not waited for (`git ls-remote origin`):
 
     31aa9ec13816120041211b45cf3b8940a85ff5ce refs/heads/cloud/k287/test/k287-31aa9ec
