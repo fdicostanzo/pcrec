@@ -1189,6 +1189,8 @@ fi
 # RE-RECORDED 2026-12-29, [ENG-TDFA] U4d-iv (lane capu4d4): `a(b|c)+d` EMITTED_BYTES 41994 -> 47898; `(a)(b)(c)` RX_DFA_TABLE "premultiplied" -> "none"; `(a)(b)(c)` RX_DFA_PREFILTER "run-pinned" -> "none"; `(a)(b)(c)` EMITTED_BYTES 39348 -> 35143:
 # the sample's 2 pattern(s) whose search the DFA now finishes; `-fno-vm-free-search` gives the old bytes. Diff read, not bumped.
 # ADDED 2026-12-30, lane capu4d5 (r423 F10): `((a)|b)b`, a hybrid whose search the VM finishes; U4d-iv had left the sample none.
+# K290 re-record (2027-01-01, one row): `^foo$` 27501 -> 27549, +48, the range test the attempt body gained at its front
+# (`    if (search_from > subject_length) return 0;` and its newline). Nothing else moved.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then
