@@ -1,0 +1,28 @@
+<string>:35: SyntaxWarning: "\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"? A raw string is also an option.
+<string>:35: SyntaxWarning: "\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"? A raw string is also an option.
+<string>:25: SyntaxWarning: "\s" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\s"? A raw string is also an option.
+<string>:25: SyntaxWarning: "\s" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\s"? A raw string is also an option.
+<string>:42: SyntaxWarning: "\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"? A raw string is also an option.
+<string>:42: SyntaxWarning: "\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"? A raw string is also an option.
+fresh69b: PCREC /var/tmp/pcrec-pcrec/scratch/r69time/build-2e68a0b40/bO/pcrec sha256 6ba9d024eecdbe8dc7eb8a947c0b79959060661a204dafc7aff0e6b1eeb08d52; fresh69.py sha256 fefa0eab3fd27b9ac476cfc03b1c532ef380981e1f5e9641283d1c5b71964a36; fresh69z.py sha256 4df0a29e7879e7ddd71e9a17b53ca8ce8ac73066380b2214608b13b9432f1f32
+scratch /var/tmp/pcrec-pcrec/scratch/loopwhy/tm/u2time_pop.tsv                   entries 1
+scratch /var/tmp/pcrec-pcrec/scratch/u2time/run-e280d2219/bundle/rows.tsv        entries 1
+scratch /var/tmp/pcrec-pcrec/scratch/loopwhy/*.tsv                               entries 11
+scratch /var/tmp/pcrec-pcrec/scratch/loopwhy/fresh*/o/*.c                        entries 6291
+scratch /var/tmp/pcrec-pcrec/scratch/u2time/run-e280d2219/bundle/o/*.c           entries 998
+strings 2713419 compiled for loop text 69793
+seen strings 2713419 seen loop texts 1830 seen stop sets 1599 candidates 34336
+z or wd with one byte walk 21348 new loop text and new stop set 14064
+available [(('wd', 'c1', 'test'), 701), (('wd', 'c2', 'test'), 506), (('wd', 'c3', 'test'), 1541), (('wd', 'c4', 'test'), 1232), (('wd', 'five', 'test'), 1151), (('wd', 'table', 'test'), 881), (('z', 'c1', 'one'), 1080), (('z', 'c1', 'test'), 839), (('z', 'c2', 'one'), 430), (('z', 'c2', 'test'), 314), (('z', 'c3', 'one'), 1110), (('z', 'c3', 'test'), 836), (('z', 'c4', 'one'), 985), (('z', 'c4', 'test'), 688), (('z', 'five', 'one'), 1076), (('z', 'five', 'test'), 694)]
+cls [('wd', 140), ('z', 130)]
+stratum [('c1', 60), ('c2', 60), ('c3', 60), ('c4', 60), ('five', 20), ('table', 10)]
+args [('-', 135), ('--no-captures', 135)]
+bucket [('common', 74), ('mid', 85), ('rare', 111)]
+src [('made', 270)]
+bits [(0, 222), (1, 48)]
+wt [('one', 65), ('test', 205)]
+cls x stratum [(('wd', 'c1'), 30), (('wd', 'c2'), 30), (('wd', 'c3'), 30), (('wd', 'c4'), 30), (('wd', 'five'), 10), (('wd', 'table'), 10), (('z', 'c1'), 30), (('z', 'c2'), 30), (('z', 'c3'), 30), (('z', 'c4'), 30), (('z', 'five'), 10)]
+cls x stratum x wt [(('wd', 'c1', 'test'), 30), (('wd', 'c2', 'test'), 30), (('wd', 'c3', 'test'), 30), (('wd', 'c4', 'test'), 30), (('wd', 'five', 'test'), 10), (('wd', 'table', 'test'), 10), (('z', 'c1', 'one'), 15), (('z', 'c1', 'test'), 15), (('z', 'c2', 'one'), 15), (('z', 'c2', 'test'), 15), (('z', 'c3', 'one'), 15), (('z', 'c3', 'test'), 15), (('z', 'c4', 'one'), 15), (('z', 'c4', 'test'), 15), (('z', 'five', 'one'), 5), (('z', 'five', 'test'), 5)]
+cls wd: (d, w) [((0, 1), 43), ((0, 2), 49), ((0, 3), 26), ((0, 5), 6), ((0, 6), 3), ((1, 2), 10), ((2, 3), 3)]
+short pools: [('z', 'table', 10, 0)]
+picked 270
