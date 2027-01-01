@@ -1,0 +1,4 @@
+bO c51bc6c0a MAC DEVIATION: r69build's basesrc binary (245 of 245 source files equal c51bc6c0a)
+bO2 c51bc6c0a MAC DEVIATION: the same binary copied
+btO MAC DEVIATION: N's source with -DPCREC_CAND_TRACE (borrowtree refuses on the Mac)
+bN 2e68a0b40 MAC: built from worktree r69job (code equal to N_SHA)

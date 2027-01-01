@@ -1,0 +1,18 @@
+r69 verify COMPLETE files 4368 objects 2280 rows 190 artifacts.sha256 b3f804673fcfc22998d780e2c3393c781f2e94653ce6dacefa9355a0863031c9
+== r69 pre 10:59:30 objcheck (§4.2): the 606 and the draw, legs gcc=gcc-16 clang=clang, -O2 -O3
+objcheck: COMPLETE rows 796 covered 485 legs 2 differ 0 text-fail 0 red 0
+emitted 724 WL rows: 606 365 c67 118
+== r69 pre 11:02:07 stoppath -O2: draw 120 WL rows, 606 365 WL rows
+== r69 pre 11:02:40 stoppath -O3: draw 120 WL rows, 606 365 WL rows
+== r69 pre 11:03:39 jumps (§4.4): the draw's WL rows (-O2 listings above) and the C67 rows holding WL (118 of 118)
+stoppath_draw-O2 KEPT 116 MERGED 0 UNREAD 4 NOBOUND 0 other 0
+stoppath_draw-O3 KEPT 94 MERGED 0 UNREAD 26 NOBOUND 0 other 0
+stoppath_606-O2 KEPT 93 MERGED 254 UNREAD 18 NOBOUND 0 other 0
+stoppath_606-O3 KEPT 76 MERGED 231 UNREAD 58 NOBOUND 0 other 0
+stoppath_c67-O2 KEPT 37 MERGED 78 UNREAD 3 NOBOUND 0 other 0
+jumps_draw jumps69: COMPLETE rows 120 read 120 functions 120 loops 408 with-forward 19 forward-jumps 22
+jumps_c67 jumps69: COMPLETE rows 118 read 118 functions 404 loops 897 with-forward 28 forward-jumps 134
+jumps_c67 by mark: losers 31 rows, 4 with a forward jump; others 85 rows, 16 with one
+r69 pre COMPLETE objcheck rc 0 listings 8 (listings block nothing; /var/tmp/pcrec-claude/scratch/r69job/mac2.uGyWfy/scratch/r69job/build-2e68a0b40/pre/)
+r69pre VERDICT census-findings 0 objcheck-rc 0 (clean)
+rc=0

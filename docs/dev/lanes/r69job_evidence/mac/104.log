@@ -1,0 +1,15 @@
+r69 inputs COMPLETE rule 5ccb72b272c0521636a7c3188c1f783c5029cc0262d70de354b49be3c42ca4e4 list 93ad66e12b32d460eda4f015299bd605af34c22d070034bdfc73ff6771536445 freeze 70acd1364f6b67567a57aa902c821b8195692682 tools 0571e192b5322c38c69bba8d54b48db28643e44f
+== r69 build 10:57:50 bO there already
+== r69 build 10:57:50 bO2 there already
+== r69 build 10:57:50 btO there already
+== r69 build 10:57:50 bN there already
+r69 build COMPLETE trees 4 O=c51bc6c0a27ca7f7475dbbbbcab5635d9067b8d2 N=2e68a0b40c663c46a77ba02384b51b9dadfe6788
+r69time_prep natural texts: 5, hashes equal texts69.sha256
+r69time_bundle COMPLETE rows 190 refused 0 made texts 929 (dense 190 freq.set 190 late 181 near 178 none 190)
+r69 bundle COMPLETE rows 190
+r69time_census COMPLETE rows 190 findings 0 rows with one
+r69 census COMPLETE findings 0 (to main; none changes the list: /var/tmp/pcrec-claude/scratch/r69job/mac2.uGyWfy/scratch/r69job/build-2e68a0b40/findings.txt)
+R69TIME TIMES N=2e68a0b40c663c46a77ba02384b51b9dadfe6788 O=c51bc6c0a27ca7f7475dbbbbcab5635d9067b8d2 texts=1140 manifest-sha256=c6fb7fb8048216ec99052a4ae6aca4e71cb891f1e15989a50eba56821ce186ea
+r69 so COMPLETE objects 2280
+r69 manifest COMPLETE files 4368 objects 2280 rows 190 artifacts.sha256 b3f804673fcfc22998d780e2c3393c781f2e94653ce6dacefa9355a0863031c9
+rc=0
