@@ -239,7 +239,7 @@ cloud. No list of patterns is kept.
 
 Cost of the whole corpus on the dev box at `PROCS=6` (2026-12-31): 10 min 8 s without the re-run, 11 min 57 s with
 687 blocks run again and 601 of them a third time. Since r450 all 687 run a third time (86 more compiles of
-about 1,290; not re-timed against the earlier figure under the same load). 3,203 blocks are on the VM already and
+about 1,290); one later run took 12 min 18 s beside another `make test`, so the two times do not compare. 3,203 blocks are on the VM already and
 5,089 are DFA blocks without groups.
 
 ## The `.rxt` test format and driver protocol
