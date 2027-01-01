@@ -1,0 +1,3 @@
+== five: 10 patterns, 88 cells, null 95th percentile 0.0 %
+the table and five strata are reported only (their text should not move)
+VERDICT c=HOLDS

@@ -1,0 +1,10 @@
+17,20c17,20
+< M=/home/pcrec/projects/pcrec
+< B=/var/tmp/pcrec-pcrec/scratch/r69ztime/build-2e68a0b40   # the BUILD job's output: the fixed path the timed job reads
+< RUN=/var/tmp/pcrec-pcrec/scratch/r69ztime/run-2e68a0b40   # the TIMED job's own output (times.out, verdict.txt)
+< CC=gcc CPU=6 J=12   # J: the build job's parallelism, 12 cores at most (main, 2027-01-01); the timing uses one core
+---
+> M=/Users/claude/pcrec/worktrees/r69zero
+> B=/var/tmp/pcrec-claude/scratch/r69zero/jf/build   # the BUILD job's output: the fixed path the timed job reads
+> RUN=/var/tmp/pcrec-claude/scratch/r69zero/jf/run   # the TIMED job's own output (times.out, verdict.txt)
+> CC=gcc-16 CPU=0 J=8   # J: the build job's parallelism, 12 cores at most (main, 2027-01-01); the timing uses one core

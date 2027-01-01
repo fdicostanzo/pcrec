@@ -1,0 +1,16 @@
+build rc 0
+== r69 build 12:06:07 bN there already
+r69 build COMPLETE trees 4 O=c51bc6c0a N=2e68a0b40
+bundle rc 0
+r69time_bundle COMPLETE rows 133 refused 0 made texts 535 (dense 133 freq.set 133 late 82 near 54 none 133)
+r69 bundle COMPLETE rows 133
+census rc 0
+r69time_census COMPLETE rows 133 findings 0 rows with one
+r69 census COMPLETE findings 0 (to main; none changes the list: /var/tmp/pcrec-claude/scratch/r69zero/jf/build/findings.txt)
+so rc 0
+R69TIME TIMES N=2e68a0b40 O=c51bc6c0a texts=798 manifest-sha256=3476a0ac973a3f6b1435ea50d18d908db7fbf4254f73e25e30ee9e9e0360773b
+r69 so COMPLETE objects 1596
+pieces rc 0
+r69 pieces COMPLETE lines 798 named 133 (a listing; /var/tmp/pcrec-claude/scratch/r69zero/jf/build/pieces_learnt.txt)
+manifest rc 0
+r69 manifest COMPLETE files 2949 objects 1596 rows 133 artifacts.sha256 994cb61882631271f44b8f5db68abedf3157ab728e39986c640401b34f16521e
