@@ -4,7 +4,8 @@
 # /tmp) becomes the root. A script nobody hands a directory to sources scripts/tmpdir.sh itself.
 _kt_caller=${TMPDIR:-}
 . "$(dirname "${BASH_SOURCE[0]}")/../../scripts/tmpdir.sh"
+_kt_root=$PCREC_TMPDIR
 case $_kt_caller in
     */..|*/../*) ;;
-    "$PCREC_TMPDIR"|"$PCREC_TMPDIR"/*) TMPDIR=$_kt_caller ;;
+    "$_kt_root"|"$_kt_root"/*) TMPDIR=$_kt_caller ;;
 esac
