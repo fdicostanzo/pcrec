@@ -1,58 +1,90 @@
-"""r72 objcheck72.py: COMPILE ONLY (no timing, no clock read). R-72's CHECK FIRST (r72_rulings.md R-0): over the 684 timed
-rows of R-71 (docs/dev/lanes/r71_evidence/time/pop.tsv), does the new DEFAULT text (R-72: both loops behind
-`#if defined(__GNUC__) && !defined(__clang__)`; since review r454 F1 the two arms of one file-scope macro) give each compiler the object code of the arm it was timed with?
-  - a GNU C compiler that is not clang (gcc): the default's object code == R-71's FORCED arm (`--memfn=walk-rotated` of
-    R-71's own binary), the arm R-71's gcc leg timed;
-  - clang: the default's object code == TODAY's (the default of main b7e963b89, the base, before this change).
+"""r72 objcheck72.py: COMPILE ONLY (no timing, no clock read). R-72's CHECK FIRST, RE-BASED by ruling R-2 (lane r72merge,
+2027-01-01; r72_rulings.md R-0, R-1, R-2) over the 684 timed rows of R-71 (docs/dev/lanes/r71_evidence/time/pop.tsv).
+
+WHAT IT COMPARES, AND WHY. R-71 timed gcc on its FORCED arm (`--memfn=walk-rotated`) and clang on the default of its
+day. R-72's default (the walk's two loops as the two arms of one file-scope macro `<UP>_MF<h>_PFWALK`, behind the
+text's own `#if defined(__GNUC__) && !defined(__clang__)`) must give each compiler the code of the arm it was timed
+with. Since main d1e7c3b83 (K290, abi 123) was merged into the lane, every DFA default search body also carries K290's
+range test `    if (search_from > subject_length) return 0;` at its front, a line R-71's texts do not have (or hold at
+another place). So gcc's object code can no longer equal R-71's binary's forced arm, and the comparison is NEW-internal,
+with a text check tying NEW's forced arm to R-71's:
+  - OBJECT, gcc (a GNU C compiler that is not clang): NEW default .o == NEW's own forced arm .o (`--memfn=walk-rotated`
+    on NEW: R-71's timed line in today's surroundings, K290's range test in both);
+  - OBJECT, clang: NEW default .o == NEW deny .o (`--memfn=no-walk-rotated`) == main d1e7c3b83's default .o (clang keeps
+    today's loop; the deny is today's text);
+  - TEXT: NEW's forced text == R-71's forced text once exactly K290's range-test lines are taken out and the abi
+    numbers normalised: every difference between the two must be a range-test line added on NEW's side or removed
+    from R-71's side (a moved line counts one each way), and the count is printed per row; ANY other difference is a
+    text FAIL. Also NEW deny == BASE default (abi normalised), and the default's two #if arms, resolved, == NEW's
+    forced (gcc arm) and NEW's deny (#else arm) exactly (same binary, same abi).
 
   python3 -I objcheck72.py OUT NEW BASE R71 LEG=CC[:WORD..] ..     (J=N: parallel rows; objcheck_cmd.sh is the entry)
 
-NEW, BASE, R71: three pcrec binaries (this lane's tip, main b7e963b89, R-71's tip 59d2b693a); R-71's forced arm is the
-flag `--memfn=walk-rotated` on R71. Per row, five texts, each
-written as OUT/work/ID/ARM/rx.c (the same file name and prefix `rx` in every arm, so the objects can be compared):
-  D  NEW default            O  BASE default (today's)            R  R71 --memfn=walk-rotated (R-71's forced, timed arm)
-  F  NEW --memfn=walk-rotated (must be R's text)   N  NEW --memfn=no-walk-rotated (must be O's text: the deny is today's)
-Per (row, leg): cc -O2 -w -c of D, O and R; `objdump -d --no-show-raw-insn` of each, the header line (the file name) cut.
-The leg's KIND is read from the compiler itself (`cc -dM -E`): `gnu` where it defines __GNUC__ and not __clang__ (the
-default's #if arm), `clang` where it defines __clang__, `other` else (reported, no expectation). Expected: gnu D==R, clang
-D==O. A row that differs is printed (`DIFFER`) and listed in OUT/objcheck.tsv.
+NEW, BASE, R71: three pcrec binaries (this lane's tip, main d1e7c3b83, R-71's tip 59d2b693a or the stand-in the caller
+names). Per row, five texts, each written as OUT/work/ID/ARM/rx.c (same file name and prefix `rx` in every arm, so the
+objects compare):
+  D  NEW default     F  NEW --memfn=walk-rotated     N  NEW --memfn=no-walk-rotated
+  O  BASE default (main d1e7c3b83)                   R  R71 --memfn=walk-rotated (R-71's forced, timed arm; TEXT only)
+Per (row, leg): cc -O2 -w -c of D, F, N and O; `objdump -d --no-show-raw-insn` of each, the header line (the file name)
+cut. The leg's KIND is read from the compiler itself (`cc -dM -E`): `gnu` where it defines __GNUC__ and not __clang__
+(the default's #if arm), `clang` where it defines __clang__, `other` else (reported, no expectation). Expected: gnu
+D==F; clang D==N and D==O. A row that differs is printed (`DIFFER`) and listed in OUT/objcheck.tsv.
 
-OUT/objcheck.tsv: id  walk(D holds the #if: 1/0)  leg  kind  D=R  D=O  expect  verdict(ok|DIFFER|-)  D=R(.o bytes)
-OUT/texts.tsv:    id  walk  F=R  N=O  D-minus-#if-lines=O-or-R (the text checks; any `no` is a FAIL line)
+OUT/objcheck.tsv: id  walk(D holds the #if: 1/0)  leg  kind  D=F  D=N  D=O  expect  verdict(ok|DIFFER|-)
+OUT/texts.tsv:    id walk nif R_rot F=R-minus-K290 N=O D_gnu_arm=F D_else_arm=N k290_added k290_removed abi_lines why
 OBJ_IDS=ID,ID.. (a smoke only) limits the rows. A row that is ok everywhere has its texts deleted once read.
-Last line: `objcheck: COMPLETE rows N walk W legs L differ K text-fail T` (K and T are the verdict: 0 and 0 = PASS)."""
-import csv, hashlib, os, re, shutil, subprocess, sys
+Last line: `objcheck: COMPLETE rows N walk W legs L differ K text-fail T red R` (0, 0, 0 = PASS, exit 0)."""
+import csv, difflib, hashlib, os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 H = os.path.dirname(os.path.abspath(__file__)); LANES = os.path.dirname(H)
 POP = os.path.join(LANES, 'r71_evidence/time/pop.tsv')
 un = lambda s: s.encode('latin-1').decode('unicode_escape').encode('latin-1')
 IF = '#if defined(__GNUC__) && !defined(__clang__)\n'
-# THE ABI NORMALISATION (main's mend, 2027-01-01: R71 is abi 121, NEW and BASE are 122): two texts are EQUAL when they
-# have the same lines and every line that differs is one of the artifact's abi-number lines below, equal once each
-# side's own abi number (read from its `Generated by` line) is written `<ABI>`. Any other differing line is a text
-# FAIL, so the normalising cannot hide another change; the count of normalised lines is printed per row.
+# K290's range test, the forward direction's text at the front of a default DFA search body (src/gen/emit_dfa.c
+# emit_range_guard of dfa_dir_forward). The only line the TEXT check lets differ between NEW's forced arm and R-71's.
+K290 = '    if (search_from > subject_length) return 0;'
+# THE ABI NORMALISATION: two texts are EQUAL when every line that differs is one of the artifact's abi-number lines
+# below, equal once each side's own abi number (read from its `Generated by` line) is written `<ABI>`. Any other
+# differing line is a text FAIL, so the normalising cannot hide another change; the count is printed per row.
 ABI_OF = re.compile(r'^/\* Generated by pcrec \S+ \(abi (\d+)\)\.', re.M)
 ABI_LINE = re.compile(r'^(/\* Generated by pcrec \S+ \(abi \d+\)\. |#if defined\(PCREC_\w+_ABI_H\) && \(PCREC_\w+_ABI_H \+ 0\) != \d+$|'
                       r'#error "pcrec: this artifact \(abi \d+\) shares a translation unit |#define PCREC_\w+_ABI_H \d+$| *\.abi = \d+,$)')
 
 
+def norm(s):
+    """s's lines with its own abi number written <ABI> on its abi lines only; (lines, count of abi lines)"""
+    m = ABI_OF.search(s); out = []; n = 0
+    for x in s.split('\n'):
+        if m and ABI_LINE.match(x):
+            x = re.sub(r'\b%s\b' % m.group(1), '<ABI>', x); n += 1
+        out.append(x)
+    return out, n
+
+
 def same(a, b):
-    """(equal, normalised lines, first non-abi differing line or None): a and b compared with the abi number normalised"""
-    la, lb = a.split('\n'), b.split('\n')
+    """(equal, abi lines normalised, first other differing line or None): a and b, abi numbers normalised"""
+    (la, n), (lb, _) = norm(a), norm(b)
     if len(la) != len(lb):
-        return False, 0, 'line counts %d != %d' % (len(la), len(lb))
-    ma, mb = ABI_OF.search(a), ABI_OF.search(b)
-    if not ma or not mb:
-        return a == b, 0, None if a == b else 'no abi line'
-    n = 0
+        return False, n, 'line counts %d != %d' % (len(la), len(lb))
     for x, y in zip(la, lb):
-        if x == y: continue
-        if ABI_LINE.match(x) and ABI_LINE.match(y) and \
-                re.sub(r'\b%s\b' % ma.group(1), '<ABI>', x) == re.sub(r'\b%s\b' % mb.group(1), '<ABI>', y):
-            n += 1; continue
-        return False, n, (x[:120] + ' | ' + y[:120])
+        if x != y:
+            return False, n, (x[:120] + ' | ' + y[:120])
     return True, n, None
+
+
+def same_but_k290(f, r):
+    """(equal, added, removed, abi lines, why): F == R once K290's range-test lines alone are taken as the difference"""
+    (lf, n), (lr, _) = norm(f), norm(r)
+    add = rem = 0
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, lr, lf, autojunk=False).get_opcodes():
+        if op == 'equal': continue
+        old, new = lr[i1:i2], lf[j1:j2]
+        if any(x != K290 for x in old + new):
+            bad = next(x for x in old + new if x != K290)
+            return False, add, rem, n, '%s R[%d:%d] F[%d:%d]: %s' % (op, i1, i2, j1, j2, bad[:160])
+        rem += len(old); add += len(new)
+    return True, add, rem, n, None
 
 
 ROT = re.compile(r'^( *)if \(__builtin_expect\((.*), 1\)\) do ([a-z_]+)\+\+; while \(\2\);$', re.M)
@@ -73,43 +105,47 @@ def kind(cc):
     return 'clang' if c else 'gnu' if g else 'other'
 
 
+def arm_of(s, keep):
+    """D with its #if block resolved: keep=1 the gcc arm, 2 the #else arm. The macro block (#if, two #define lines,
+    #else, #endif) is cut and the one use written as the kept arm's body over its four arguments (whole tokens S, N,
+    LO, T), its indent kept. A block of the earlier form (a loop line per arm, no macro) resolves by keeping lines."""
+    o, st, body = [], None, {}
+    for ln in s.splitlines(True):
+        if ln == IF: st = 1; continue
+        if st and ln == '#else\n': st = 2; continue
+        if st and ln == '#endif\n': st = None; continue
+        m = MAC.match(ln) if st else None
+        if m:
+            if st == keep: body[m.group(1)] = m.group(2)
+            continue
+        u = USE.match(ln) if st is None else None
+        if u and u.group(2) in body:
+            a = dict(zip(('S', 'N', 'LO', 'T'), u.group(3, 4, 5, 6)))
+            o.append(u.group(1) + re.sub(r'\b(S|N|LO|T)\b', lambda k: a[k.group(1)], body[u.group(2)]) + '\n')
+            continue
+        if st is None or st == keep: o.append(ln)
+    return ''.join(o)
+
+
 def texts(u, out, bins):
     d = os.path.join(out, 'work', u['id']); pat = un(u['pattern_esc'])
     fl = ['--no-captures'] * (u['set'] == 'nocap') + ['-i'] * (u['icase'] == '1') + ['-e', 'utf8'] * (u['enc'] == 'utf8')
     t = {}
-    for arm, b, x in (('D', bins[0], []), ('O', bins[1], []), ('R', bins[2], ['--memfn=walk-rotated']),
-                      ('F', bins[0], ['--memfn=walk-rotated']), ('N', bins[0], ['--memfn=no-walk-rotated'])):
+    for arm, b, x in (('D', bins[0], []), ('F', bins[0], ['--memfn=walk-rotated']), ('N', bins[0], ['--memfn=no-walk-rotated']),
+                      ('O', bins[1], []), ('R', bins[2], ['--memfn=walk-rotated'])):
         os.makedirs(f'{d}/{arm}', exist_ok=True)
         run([b, *fl, *x, '-p', 'rx', '--features', 'all', '-o', f'{d}/{arm}/rx.c', '--pattern', pat])
         t[arm] = open(f'{d}/{arm}/rx.c', encoding='latin-1').read()
     walk = int(IF in t['D'])
-    # D with its #if block resolved each way: the gnu arm must be R's text, the other arm O's. Since review r454 F1
-    # (lane r72fix) the default adds the file-scope walk macro's #if, its two #define lines, #else and #endif, and its
-    # one use in place of the loop: resolving keeps the arm's #define body, cuts the block and writes the use as that
-    # body over the use's own four arguments (the macro's parameters S, N, LO, T, whole tokens), its indent kept.
-    # An #if block of the earlier form (a loop line per arm, no macro) resolves as before: the arm's lines are kept.
-    def arm_of(s, keep):
-        o, st, body = [], None, {}
-        for ln in s.splitlines(True):
-            if ln == IF: st = 1; continue
-            if st and ln == '#else\n': st = 2; continue
-            if st and ln == '#endif\n': st = None; continue
-            m = MAC.match(ln) if st else None
-            if m:
-                if st == keep: body[m.group(1)] = m.group(2)
-                continue
-            u = USE.match(ln) if st is None else None
-            if u and u.group(2) in body:
-                a = dict(zip(('S', 'N', 'LO', 'T'), u.group(3, 4, 5, 6)))
-                o.append(u.group(1) + re.sub(r'\b(S|N|LO|T)\b', lambda k: a[k.group(1)], body[u.group(2)]) + '\n')
-                continue
-            if st is None or st == keep: o.append(ln)
-        return ''.join(o)
-    dg, do = arm_of(t['D'], 1), arm_of(t['D'], 2)
-    c = dict(nif=t['D'].count(IF), nrot=len(ROT.findall(t['R'])), nabi=0, why='')
-    for k, (x, y) in dict(FR=(t['F'], t['R']), NO=(t['N'], t['O']), DgR=(dg, t['R']), DoO=(do, t['O'])).items():
-        eq, n, why = same(x, y); c[k] = eq; c['nabi'] += n
-        if why: c['why'] += '%s: %s; ' % (k, why)
+    c = dict(nif=t['D'].count(IF), nrot=len(ROT.findall(t['R'])), why='')
+    c['FR'], c['add'], c['rem'], c['nabi'], why = same_but_k290(t['F'], t['R'])
+    if why: c['why'] += 'FR: %s; ' % why
+    c['NO'], _, why = same(t['N'], t['O'])
+    if why: c['why'] += 'NO: %s; ' % why
+    c['DgF'] = arm_of(t['D'], 1) == t['F']
+    c['DoN'] = arm_of(t['D'], 2) == t['N']
+    if not c['DgF']: c['why'] += 'DgF: the gcc arm is not NEW forced; '
+    if not c['DoN']: c['why'] += 'DoN: the #else arm is not NEW deny; '
     return d, walk, c
 
 
@@ -117,8 +153,7 @@ def dis(cc, c):
     o = c[:-2] + '.' + cc[1] + '.o'
     run(cc[2] + ['-O2', '-w', '-c', c, '-o', o])
     txt = run(['objdump', '-d', '--no-show-raw-insn', o]).decode('latin-1').split('\n')
-    body = '\n'.join(l for l in txt if not re.search(r'file format|^\S*rx\.[^ ]*\.o:', l))
-    return body, hashlib.sha256(open(o, 'rb').read()).hexdigest()
+    return '\n'.join(l for l in txt if not re.search(r'file format|^\S*rx\.[^ ]*\.o:', l))
 
 
 def one(u, out, bins, legs):
@@ -129,15 +164,16 @@ def one(u, out, bins, legs):
     rows = []
     for leg in legs:
         try:
-            (bd, hd), (bo, ho), (br, hr) = (dis(leg, f'{d}/{a}/rx.c') for a in 'DOR')
+            bd, bf, bn, bo = (dis(leg, f'{d}/{a}/rx.c') for a in 'DFNO')
         except Exception as e:
-            rows.append((u['id'], walk, leg[1], leg[0], '?', '?', '-', 'CC RED ' + str(e)[:200], '?')); continue
-        exp = {'gnu': 'D=R', 'clang': 'D=O'}.get(leg[0], '-')
-        got = {'D=R': bd == br, 'D=O': bd == bo}
-        v = '-' if exp == '-' else 'ok' if got[exp] else 'DIFFER'
-        rows.append((u['id'], walk, leg[1], leg[0], int(bd == br), int(bd == bo), exp, v, int(hd == hr)))
-    tfail = not (tc['FR'] and tc['NO'] and tc['DgR'] and tc['DoO'])
-    if not tfail and not os.environ.get('OBJ_KEEP') and all(r[7] in ('ok', '-') for r in rows):
+            rows.append((u['id'], walk, leg[1], leg[0], '?', '?', '?', '-', 'CC RED ' + str(e)[:200])); continue
+        eq = dict(F=bd == bf, N=bd == bn, O=bd == bo)
+        exp = {'gnu': 'D=F', 'clang': 'D=N=O'}.get(leg[0], '-')
+        ok = {'D=F': eq['F'], 'D=N=O': eq['N'] and eq['O']}.get(exp)
+        v = '-' if exp == '-' else 'ok' if ok else 'DIFFER'
+        rows.append((u['id'], walk, leg[1], leg[0], int(eq['F']), int(eq['N']), int(eq['O']), exp, v))
+    tfail = not (tc['FR'] and tc['NO'] and tc['DgF'] and tc['DoN'])
+    if not tfail and not os.environ.get('OBJ_KEEP') and all(r[8] in ('ok', '-') for r in rows):
         shutil.rmtree(d)   # read and clean: ~1 GB over 684 rows otherwise; a DIFFER or text-fail row keeps its texts
     return u['id'], (walk, tc), rows, None
 
@@ -152,35 +188,36 @@ def main():
     with open(f'{out}/legs.txt', 'w') as f:
         for k, n, cc in legs:
             f.write('%s\t%s\t%s\t%s\n' % (n, k, ' '.join(cc), run(cc + ['--version']).decode().splitlines()[0]))
-    nw = differ = tfail = 0; red = []; nnorm = []; per = {n: [0, 0, []] for k, n, cc in legs}   # leg -> compared, equal, differing ids
+    nw = differ = tfail = 0; red = []; nnorm = {}; k290 = {}; per = {n: [0, 0, []] for k, n, cc in legs}
     with ThreadPoolExecutor(int(os.environ.get('J', '8'))) as ex, open(f'{out}/objcheck.tsv', 'w') as fo, \
             open(f'{out}/texts.tsv', 'w') as ft:
-        fo.write('id\twalk\tleg\tkind\tD=R\tD=O\texpect\tverdict\tD=R.o\n')
-        ft.write('id\twalk\tnif\tR_rot\tF=R\tN=O\tD_gnu_arm=R\tD_else_arm=O\tabi_lines_normalised\tfirst_other_difference\n')
+        fo.write('id\twalk\tleg\tkind\tD=F\tD=N\tD=O\texpect\tverdict\n')
+        ft.write('id\twalk\tnif\tR_rot\tF=R-minus-K290\tN=O\tD_gnu_arm=F\tD_else_arm=N\tk290_added\tk290_removed\tabi_lines\tfirst_other_difference\n')
         for i, tc, rows, err in ex.map(lambda u: one(u, out, bins, legs), U):
             if err: red.append(i); print('RED', i, err, flush=True); continue
             walk, c = tc; nw += walk
-            ok = c['FR'] and c['NO'] and c['DgR'] and c['DoO'] and c['nif'] == walk and c['nrot'] == walk
+            ok = c['FR'] and c['NO'] and c['DgF'] and c['DoN'] and c['nif'] == walk and c['nrot'] == walk
             tfail += not ok
-            ft.write('%s\t%d\t%d\t%d\t%s\t%s\t%s\t%s\t%d\t%s\n' % (i, walk, c['nif'], c['nrot'], *('yes' if c[k] else 'no' for k in ('FR', 'NO', 'DgR', 'DoO')), c['nabi'], c['why'] or '-'))
-            nnorm.append(c['nabi'])
-            if not ok: print('TEXT FAIL', i, {k: c[k] for k in ('FR', 'NO', 'DgR', 'DoO', 'nif', 'nrot')}, c['why'], flush=True)
+            ft.write('%s\t%d\t%d\t%d\t%s\t%s\t%s\t%s\t%d\t%d\t%d\t%s\n' % (i, walk, c['nif'], c['nrot'],
+                     *('yes' if c[k] else 'no' for k in ('FR', 'NO', 'DgF', 'DoN')), c['add'], c['rem'], c['nabi'], c['why'] or '-'))
+            nnorm[c['nabi']] = nnorm.get(c['nabi'], 0) + 1
+            k = '+%d/-%d' % (c['add'], c['rem']); k290[k] = k290.get(k, 0) + 1
+            if not ok: print('TEXT FAIL', i, {k: c[k] for k in ('FR', 'NO', 'DgF', 'DoN', 'nif', 'nrot')}, c['why'], flush=True)
             for r in rows:
                 fo.write('\t'.join(map(str, r)) + '\n')
-                if r[7] in ('ok', 'DIFFER'):
-                    per[r[2]][0] += 1; per[r[2]][1] += r[7] == 'ok'
-                if r[7] not in ('ok', '-'): differ += 1; per[r[2]][2].append(i)
+                if r[8] in ('ok', 'DIFFER'):
+                    per[r[2]][0] += 1; per[r[2]][1] += r[8] == 'ok'
+                if r[8] not in ('ok', '-'): differ += 1; per[r[2]][2].append(i)
     for k, n, cc in legs:
         c, e, ids = per[n]
         print('objcheck %s compared %d equal %d differ %d   (kind %s: %s)' % (n, c, e, len(ids), k,
-              {'gnu': 'default .o == R-71 forced arm', 'clang': 'default .o == the pre-change default'}.get(k, 'no expectation')))
+              {'gnu': 'NEW default .o == NEW forced .o', 'clang': 'NEW default .o == NEW deny .o == BASE default .o'}.get(k, 'no expectation')))
         for i in sorted(ids): print('  differ %s %s' % (n, i))
-    print('objcheck texts rows %d walk %d text-fail %d red %d   (forced == R-71 text, deny == pre-change text, '
-          'the default\'s two #if arms == those two; abi number normalised)' % (len(U), nw, tfail, len(red)))
-    hist = {}
-    for n in nnorm: hist[n] = hist.get(n, 0) + 1
-    print('objcheck abi-normalised lines per row (count: rows): %s   (per row: texts.tsv abi_lines_normalised)' %
-          (' '.join('%d:%d' % kv for kv in sorted(hist.items())) or '-'))
+    print('objcheck texts rows %d walk %d text-fail %d red %d   (NEW forced == R71 forced but K290\'s range-test lines; '
+          'NEW deny == BASE default; the default\'s two #if arms == NEW forced / NEW deny; abi numbers normalised)' % (len(U), nw, tfail, len(red)))
+    print('objcheck K290 range-test lines per row, +added on NEW forced / -removed from R71 forced (lines: rows): %s'
+          '   (per row: texts.tsv k290_added, k290_removed)' % (' '.join('%s:%d' % kv for kv in sorted(k290.items())) or '-'))
+    print('objcheck abi-normalised lines per row (count: rows): %s' % (' '.join('%d:%d' % kv for kv in sorted(nnorm.items())) or '-'))
     print('objcheck: COMPLETE rows %d walk %d legs %d differ %d text-fail %d red %d' % (len(U), nw, len(legs), differ, tfail, len(red)))
     return 0 if differ == tfail == len(red) == 0 else 1
 
