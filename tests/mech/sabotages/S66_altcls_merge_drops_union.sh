@@ -20,6 +20,7 @@
 SAB_ID="S66-altcls-merge-drops-union"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="altdiff harness"
+SAB_HARNESS_TARGET="tests/altcls/altcls.rxt"
 SAB_DESC="the union in the alternation owner's rule M fold is removed, so a folded position keeps only its HEAD branch's set -- 'b|c' silently compiles to '[b]' and the 'c' alternative is deleted from the language entirely"
 SAB_DOC_FIGURE="docs/design/alt_normal_form.md §3.2-§3.3 (rule M: the folded position is the union); src/opt/altnf.c anf_merge; docs/dev/plan.md's [OPT-ALTCLS] row. Header rewritten by lane altfix (review r5 altcode CHK-5): it described the deleted altcls stage 1."
 SAB_COUNT=1

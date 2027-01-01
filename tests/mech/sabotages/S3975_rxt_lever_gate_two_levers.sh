@@ -3,6 +3,7 @@
 SAB_ID="S3975-rxt-lever-gate-two-levers"
 SAB_FILE="cli/main.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:shell"
 SAB_DESC="harness_any names walk_arms and arm_reach only: the other levers are dropped by a .rxt compile (K172)"
 SAB_DOC_FIGURE="Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3975. lane k172fix 2026-12-04."
 SAB_EXPECT=DETECTED

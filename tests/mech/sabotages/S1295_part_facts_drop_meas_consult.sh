@@ -3,6 +3,7 @@
 SAB_ID="S1295-part-facts-drop-meas-consult"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:measures"
 SAB_DESC='a part'"'"'s facts report its measurement set never consulted, so the shell'"'"'s union cannot see it'
 SAB_DOC_FIGURE='MEASURED by the lane solo (docs/dev/lanes/partmeas_report.md section 4); exact re-run: bash tests/mech/run_sabotage_matrix.sh S1295.'
 SAB_EXPECT='DETECTED'

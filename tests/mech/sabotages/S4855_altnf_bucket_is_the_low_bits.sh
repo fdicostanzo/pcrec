@@ -10,6 +10,7 @@
 SAB_ID="S4855-altnf-bucket-is-the-low-bits"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="resource"
+SAB_GROUPS="resource:altnf"
 SAB_DESC='the bucket of a key is its low bits'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4855."
 SAB_EXPECT=DETECTED

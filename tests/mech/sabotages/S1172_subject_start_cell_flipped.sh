@@ -15,6 +15,7 @@
 SAB_ID="S1172-subject-start-cell-flipped"
 SAB_FILE="src/core/ctxfn.def"
 SAB_SUITES="assertions harness"
+SAB_HARNESS_TARGET="tests/assertions/absolute.rxt"
 SAB_DESC='the \A/^ row'"'"'s (prev absent, next absent) cell is 0, so ^ fails on the empty subject'
 SAB_DOC_FIGURE='OWED (lane ctxp2d; re-measured by lane ctxp2e 2026-10-20 with the class second site): CK-8 7 failures (cell and class, both native spellings, the empty PIN_START class), tests/assertions/absolute.rxt 5 failed'
 SAB_EXPECT='DETECTED'

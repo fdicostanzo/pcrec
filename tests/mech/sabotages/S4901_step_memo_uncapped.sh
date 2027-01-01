@@ -6,6 +6,7 @@
 SAB_ID="S4901-step-memo-uncapped"
 SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="resource"
+SAB_GROUPS="resource:subset"
 SAB_DESC="the step memo keeps every pre-set, so a counted repeat, whose pre-sets are as long as its states and never recur, takes about twice the memory"
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4901."
 SAB_REACH_POP="tests/resource/run_resource_tests.sh|rep 5500 --engine=dfa|1"

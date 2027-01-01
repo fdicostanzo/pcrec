@@ -1,0 +1,29 @@
+# row	failing groups on the planted tree	SAB_GROUPS	first FAIL line of the first kept group
+S1008	E0	compound:E0	FAIL: fixture hyb-clamp ((a+)(b+)cd search_run -> prefilter): entry_rows[] says R2, the fixture R3
+S1076	G2	compound:G2	FAIL: corpus:tests/assertions/rev_end.rxt:338:G+E [byte]: split: cells=9832 matches=2833 d_search=0 d_match=418 d_oracle=0 findall=904 d_findall=0 FIRST: MATCH subj=6161 pos=1 compound=2/1 plain=1/1
+S1189	E0,B1,B2,declines,k175,k235,admitted,G3,lever,shell,measures,analysis,k184,G2,K263	compound:E0,B2	FAIL: fixture split-f (^\s+|\s+$ search -> comp_a): the witness does not compile
+S1190	E0,B2,declines,k175,k235,admitted,G3,lever,shell,measures,analysis,G2	compound:E0,B2	FAIL: fixture split-f (^\s+|\s+$ search -> comp_a): entry_rows[] says None, the fixture R1
+S1292	measures,analysis	compound:measures,analysis	FAIL: F (A): 2 record(s) name another set than zen4-grid3@1:2d2b3c0861443bec or another object than P's: MFMEAS q zen4-grid3@1:2d2b3c0861443bec 0x608f4d261228 0x608f4d1cc018 38 e92b577f3c899b16|MFMEAS f zen4-grid3@1:2d2b
+S1294	measures	compound:measures	FAIL: F (A): 2 record(s) name another set than zen4-grid3@1:2d2b3c0861443bec or another object than P's: MFMEAS q zen4-grid3@1:2d2b3c0861443bec 0x5cf69d774c28 0x5cf69d69cc38 38 e92b577f3c899b16|MFMEAS f zen4-grid3@1:2d2b
+S1295	measures	compound:measures	FAIL: H (B): part f consulted, the shell stamps '' / rx_info '', not partmeas-synth@7:00000000deadbeef (the union dropped a part, or the consult never reached its art)
+S1331	analysis	compound:analysis	FAIL: D: the compound resolved the chain 3 time(s), the control 1 (a part resolved its own)
+S1332	analysis	compound:analysis	FAIL: D: the compound built 6 object kind line(s), the control 2 (a part built its own)
+S2902	measures	compound:measures	FAIL: fx-f1noise (C): the record hands '3 417986092e82416f', ks_ref.py reads '0 44d0943de9f65e24' from the file (fx-f2 must count > 0, fx-f1noise 0)
+S2904	measures	compound:measures	FAIL: fx-f2 (C): the record hands '0 a0d1b818228636ee', ks_ref.py reads '2 0925dc06a9a65959' from the file (fx-f2 must count > 0, fx-f1noise 0)
+S2911	measures	compound:measures	FAIL: fx-f2 (C): the record hands '2 ffffbc9c4ce33f63', ks_ref.py reads '2 0925dc06a9a65959' from the file (fx-f2 must count > 0, fx-f1noise 0)
+S3286	shell	compound:shell	FAIL: (4) --harness=span-head='' was not refused with the option's text (rc 0):
+S3302	shell	compound:shell	FAIL: (4) --harness=span-head=8 renders no '_j = 8; for (' loop on [0-9a-f]{32}: the forwarded head is wrong (an off-by-one in the CLI store or the sites send) or the lever's reach is lost; the comparisons below only che
+S3975	shell	compound:shell	FAIL: (5) K172 --harness=no-min-width is silently DROPPED by the .rxt compile of 'foo.*bar' (artifact == lever-off's)
+S3976	shell	compound:shell	FAIL: (5b) K172 --harness=arm-reach does not reach the compound's part 'f' (part compile dropped the lever)
+S3984	k175,k235,shell	compound:k175,k235,shell	FAIL: test-compound: walk-hook plain: verdict 'nowalk', want 'admit'
+S3986	k175,k235,shell	compound:k175,k235,shell	FAIL: test-compound: walk-hook decline: verdict 'admit', want 'A1b'
+S5212	k235	compound:k235	FAIL: walk-faults: split part f, nomem: A4
+S5213	k235	compound:k235	FAIL: walk-faults: split part f, internal: A4
+S5342	declines,k184	compound:declines,k184	FAIL    refused  '(?m)^a|b$'                              the derivation declines: (?m)^ is not a floor anchor, nothing is killed
+S5359	k235	compound:k235	FAIL: walk-faults: a part over a limit of its lookahead's machine: no part crosses it
+S5476	declines	compound:declines	FAIL    admit    '(?:^|\\G)a+'                            every way passes a start anchor, not one and the same
+S5477	declines	compound:declines	FAIL    A1p      '(?m)^a|b$'                              the derivation declines: (?m)^ is not a floor anchor, nothing is killed
+S5479	declines,admitted,K263	compound:declines,admitted,K263	FAIL    A1p      '(?<=^a)b|c$'                            P routes the VM (a start anchor inside a lookbehind)
+S894	E0,declines,k175,k235,admitted,G3,lever,shell,measures,analysis,G2,K263	compound:declines,admitted	FAIL    A5       '(?i)^(?:select|union)\\b|\\bor\\s+1=1\\s*$' concat-sqli's pin-only shape ships
+S906	shell	compound:shell	FAIL: (2) -p a__f compiled: the namespace row 'parts' does not refuse it
+S909	shell	compound:shell	FAIL: (2) -p pcrec_harness_x compiled: the namespace row 'harness-lever' does not refuse it

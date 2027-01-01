@@ -8,6 +8,7 @@
 SAB_ID="S1189-derive-keeps-start-pin"
 SAB_FILE="src/opt/derive.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:E0,B2"
 SAB_DESC='the [MATCH-SPLIT] derivation keeps every ^/\A in Q instead of killing it'
 SAB_DOC_FIGURE='OWED (lane ctxp2e): by hand 2026-10-20, test-compound red (fixtures split-f/split-np/split-q no longer admitted)'
 SAB_EXPECT='DETECTED'

@@ -12,6 +12,7 @@
 SAB_ID="S1152-mline-bol-builds-bol"
 SAB_FILE="src/parse/parse.c"
 SAB_SUITES="harness assertions"
+SAB_HARNESS_TARGET="tests/assertions"
 SAB_DESC='`(?m)^` is built with the MLINE_EOL context row instead of MLINE_BOL, so it holds before a newline and not after one'
 SAB_DOC_FIGURE='MEASURED 2026-10-20 (lane ctxbuild validation, solo mech row on the Linux dev box): corpus:237fail/71008pass,asrt:0fail/57pass -- DETECTED'
 SAB_EXPECT='DETECTED'

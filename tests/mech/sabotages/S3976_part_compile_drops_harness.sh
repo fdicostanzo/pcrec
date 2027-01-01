@@ -3,6 +3,7 @@
 SAB_ID="S3976-part-compile-drops-harness"
 SAB_FILE="src/core/compound.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:shell"
 SAB_DESC="walk_part hands part_compile a NULL harness: a lever (arm-reach) stamps the compound's shell but no part (K172 class)"
 SAB_DOC_FIGURE="Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3976. lane k172fix2 2026-12-04."
 SAB_EXPECT=DETECTED

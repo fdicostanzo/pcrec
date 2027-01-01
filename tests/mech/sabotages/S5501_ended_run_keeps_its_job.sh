@@ -6,6 +6,7 @@
 SAB_ID="S5501-ended-run-keeps-its-job"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES="resource"
+SAB_GROUPS="resource:alloc"
 SAB_DESC='a first run that ended keeps what it held'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5501."
 SAB_EXPECT=DETECTED

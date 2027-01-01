@@ -8,6 +8,7 @@
 SAB_ID="S4712-lc-member-ctx-reversed"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="harness"
+SAB_HARNESS_TARGET="tests/lookaround/landctx_answers.rxt"
 SAB_DESC='a member'\''s context terms are written in reverse offset order, so the check rejects every true hit of a non-palindromic context'
 SAB_DOC_FIGURE="Validated by plant at the lane (docs/dev/lanes/unit4_report.md \"Sabotage rows\"); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4712."
 SAB_EXPECT=DETECTED

@@ -5,6 +5,7 @@
 SAB_ID='S3356-kindrow-cat-never-every'
 SAB_FILE='src/core/kindrow.def'
 SAB_SUITES='compound'
+SAB_GROUPS="compound:B2"
 SAB_DESC='the concatenation'\''s NEVER cell reads EVERY: a spine with one never item no longer reads never, so the split derivation keeps the killed floor arm and the split compound stops shipping'
 SAB_DOC_FIGURE='HAND-MEASURED by lane l1fix 2026-11-19: test-compound FAIL (E0 4 fixtures, B2 5 cases, B4 3 controls + 13 decline-list cases); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3356.'
 SAB_REACH='"$PCREC" -p rx -o - --pattern "^abc|xyz\$" | grep -o "RX_COMPOUND \"[a-z]*\"" | head -1'

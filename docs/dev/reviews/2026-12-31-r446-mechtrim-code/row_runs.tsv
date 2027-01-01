@@ -1,0 +1,48 @@
+S5212	rc=124	300s	
+S5213	rc=124	300s	
+S5473	rc=0	65s	src/opt/derive.c	a cut whose body the split derivation pruned to the never node stays in the part `q`, which then needs the VM: `(?:c^|\Gb)++` is refused with an internal error	compound harness	reach:ok(1/1),compound:14fail,corpus:20fail/1006pass	DETECTED
+S892	rc=0	177s	src/core/compound.c	the controller asks F only at offset 0 on a \G pattern (floor_any emitted false), so a \G floor match at a startpos > 0 is lost	compound harness	compound:18fail,corpus:27fail/13812pass	DETECTED
+S3856	rc=124	301s	
+S421	rc=124	301s	
+S422	rc=124	301s	
+S193	rc=124	300s	
+S196	rc=124	301s	
+S66	rc=0	74s	src/opt/altnf.c	the union in the alternation owner's rule M fold is removed, so a folded position keeps only its HEAD branch's set -- 'b|c' silently compiles to '[b]' and the 'c' alternative is deleted from the language entirely	altdiff harness	altdiff:23fail/43pass,corpus:18fail/94pass	DETECTED
+S219	rc=0	244s	src/gen/emit_dfa.c	P3 is dropped from the start-pinned predicate, both arms at once: the elision no longer requires the seed states a search at startpos > 0 actually begins in to be live, nor to satisfy P1 and P2. On a machine with a dead seed it would report an empty match at a startpos where there is none; on one with a non-accepting seed it would report a caps[0][0] that is too small	searchpinn
+S4402	rc=0	114s	src/ir/dfa.c	the forward run walk ignores accepts read in the END view, so end-anchored patterns that match are declared never-matching	harness core	reach:ok(1/1),corpus:9fail/96pass,core:5fail/65pass	DETECTED
+S4715	rc=0	75s	src/facts/landctx.c	the line walker's full stack drops the item being pushed (the nearest material) and keeps reading the rest, so farther bytes are stated at the cursor (an over-check)	facts harness	facts:1fail/26pass,corpus:6fail/119pass	DETECTED
+S1196	rc=0	217s	src/opt/possessify.c	the possessify chain summary drops first_of's nullability for a non-gate A_CTX (\z)	harness possdiff	corpus:10fail/3788pass,possdiff:0fail/294pass	DETECTED
+S1172	rc=0	68s	src/core/ctxfn.def	the \A/^ row's (prev absent, next absent) cell is 0, so ^ fails on the empty subject	assertions harness	asrt:1fail/63pass,corpus:5fail/864pass	DETECTED
+S1176	rc=0	46s	src/ir/nfa.c	the NFA lowers ^/\A/\z (the context rows that read no membership) to an N_CTX state with truth function 0	harness assertions	corpus:193fail/676pass,asrt:2fail/62pass	DETECTED
+S5342	rc=0	37s	src/opt/derive.c	a derivation that does not apply is a refusal and not a decline, so every pattern it does not apply to is refused	compound	pop:tests/compound/run_compound_unit.sh:/^"\$DRIVE" walk-faults/=1(want>=1),compound:12fail	DETECTED
+S5479	rc=0	125s	src/core/compound.c	the split admission does not ask whether the DFA was chosen	compound	pop:tests/compound/run_compound_unit.sh:/check_declines\.py/=2(want>=1),compound:75fail	DETECTED
+S3984	rc=0	47s	src/core/compile.c	the compound walk is gated on a definition set or composer again: an .rxt target never admits a compound (K175)	compound	pop:tests/compound/run_shell_checks.sh:/^k175row '/=2(want>=2),compound:23fail	DETECTED
+S3986	rc=0	33s	src/core/compound.c	a compound part compiles without the parent's composer: the part is not the parent's tree (K175 F1)	compound	pop:tests/compound/run_compound_unit.sh:/^k175_hook fail /=1(want>=1),compound:17fail	DETECTED
+S1292	rc=0	73s	src/core/compound.c	the walk hands a part no measurement set (NULL), so the part resolves its own and, under the harness lever, reads the default	compound	compound:9fail	DETECTED
+S1189	rc=0	36s	src/opt/derive.c	the [MATCH-SPLIT] derivation keeps every ^/\A in Q instead of killing it	compound	compound:30fail	DETECTED
+S1190	rc=0	29s	src/opt/derive.c	the derivation's G5 walk never counts a ^/\A	compound	compound:50fail	DETECTED
+S894	rc=0	102s	src/core/compound.c	the CC_POST conjunct A5 always fails, so no pattern ships a compound: every answer stays right and the gain is gone	compound	compound:68fail	DETECTED
+S5180	rc=124	300s	
+S1193	rc=0	140s	src/facts/endwin.c	the end-pin walk answers EW_Z for the start pin ^/\A	harness assertions	corpus:120fail/14828pass,asrt:0fail/64pass	DETECTED
+S1152	rc=0	76s	src/parse/parse.c	`(?m)^` is built with the MLINE_EOL context row instead of MLINE_BOL, so it holds before a newline and not after one	harness assertions	corpus:541fail/14407pass,asrt:0fail/64pass	DETECTED
+S1153	rc=0	76s	src/core/ctxfn.def	the (?m)^ row's (prev in, next absent) cell is 1, so (?m)^ matches after a newline that ends the subject	assertions harness	asrt:1fail/63pass,corpus:45fail/14903pass	DETECTED
+S1154	rc=0	111s	src/parse/parse.c	`(?m)$` is built as A_EOL instead of the MLINE_EOL context node, so it no longer holds before an internal newline	harness assertions	corpus:480fail/14468pass,asrt:1fail/63pass	DETECTED
+S1157	rc=0	94s	src/ir/nfa.c	the BOT-family routing predicate ignores context rows that read an absent previous character, so (?m)^ leaves ENG_ATTEMPT	harness assertions	corpus:3654fail/11294pass,asrt:6fail/58pass	DETECTED
+S1158	rc=0	94s	src/core/ctxfn.def	the (?m)$ row's (prev out, next absent) cell is 0, so (?m)$ fails at the subject end after a non-newline	assertions harness	asrt:1fail/63pass,corpus:460fail/14488pass	DETECTED
+S1174	rc=0	115s	src/parse/mod_assertions.c	the assertions port builds \z as the \Z kind (A_EOL) instead of the SUBJECT_END row, so \z also holds before a final newline	harness assertions	corpus:202fail/14746pass,asrt:0fail/64pass	DETECTED
+S1175	rc=1	93s	src/gen/emit_vm.c	the VM's \z test also passes at subject_length - 1	harness assertions	corpus:0fail/14948pass,asrt:0fail/64pass	**UNDETECTED -- ZERO CHECKS FAILED** ***UNEXPECTED***
+DONE
+S196	rc=0	pop:tests/base/caseless.rxt:/^flags /=18(want>=1),corpus:3fail/53pass	DETECTED	
+S5212	rc=0	pop:tests/core/alloc_check.c:/"W6 \(compound split\)"/=1(want>=1),compound:3fail	DETECTED	fail-line S5212 compound: == [k235] K235: only a part that declines falls back to the plain form == || FAIL: walk-faults: split part f, nomem: A4
+S5213	rc=0	pop:tests/core/alloc_check.c:/"W9 internal \(the compound's two parts\)"/=1(want>=1),compound:3fail	DETECTED	fail-line S5213 compound: == [k235] K235: only a part that declines falls back to the plain form == || FAIL: walk-faults: split part f, internal: A4
+S1915	rc=0	reach:ok(1/1),corpus:129fail/3064pass	DETECTED	
+S1916	rc=0	reach:ok(1/1),corpus:82fail/3111pass	DETECTED	
+S1917	rc=0	reach:ok(1/1),corpus:109fail/3084pass	DETECTED	
+S4711	rc=0	corpus:42fail/83pass	DETECTED	
+S4712	rc=0	corpus:14fail/111pass	DETECTED	
+S4713	rc=0	corpus:7fail/118pass	DETECTED	
+S4935	rc=0	corpus:4fail/146pass	DETECTED	
+S4937	rc=0	corpus:2fail/148pass	DETECTED	
+S3856	rc=124		
+S5180	rc=0	resource:17fail/84pass	DETECTED	fail-line S5180 resource: == [K206]/[K210] POSSESSIFY WORK WITNESSES (steps, no clock) == || FAIL: [WALKWORK] possess 'chain of N calls': no possess record at N=16 or 2N (got 'rc1', 'rc1') — the witness stopped reaching the walk it counts
+DONE

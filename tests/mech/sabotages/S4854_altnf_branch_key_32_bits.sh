@@ -7,6 +7,7 @@
 SAB_ID="S4854-altnf-branch-key-32-bits"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="resource"
+SAB_GROUPS="resource:altnf"
 SAB_DESC='a branch key has 32 bits'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4854."
 SAB_EXPECT=DETECTED
