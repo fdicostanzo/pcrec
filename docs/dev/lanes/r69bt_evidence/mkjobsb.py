@@ -193,8 +193,9 @@ sub = lambda t: (t.replace('@BNAME@', BNAME).replace('@TNAME@', TNAME).replace('
                  .replace('@EST@', str(EST)).replace('@BEST@', str(BEST)))
 for name, head, tail in ((BNAME, BUILD, BUILD_TAIL), (TNAME, TIME, TIME_TAIL)):
     p = os.path.join(H, name + '.job')
-    t = sub(head) + pins + sub(tail)
-    assert '@' not in t.replace('$@', '').replace('"$@"', ''), [l for l in t.split('\n') if '@' in l][:3]
+    t = sub(head) + sub(pins) + sub(tail)
+    import re
+    assert not re.search(r'@[A-Z_0-9]+@', t), re.findall(r'.*@[A-Z_0-9]+@.*', t)[:3]
     open(p, 'w').write(t)
     os.chmod(p, 0o755)
     print('wrote', p)
