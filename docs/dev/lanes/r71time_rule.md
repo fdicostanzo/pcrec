@@ -1,4 +1,4 @@
-# r71time: the reading rule for R-71's hinted rotated walk (FROZEN 2026-12-31T22:17 by the kit manager)
+# r71time: the reading rule for R-71's hinted rotated walk (FROZEN 2026-12-31T22:17, RE-FROZEN 2026-12-31T23:12 by the kit manager, R-4: the gcc gate's reader alone)
 
 Written 2026-12-31 by lane r71, which built the lever and the job (rulings `r71_rulings.md`, R-0: main's GO on R-71);
 review r451's ruled findings applied by lane r71fix (R-1). No
@@ -244,6 +244,8 @@ here (no timed path was run on the Mac by this lane: the selftest times stub fig
     `jumps.py`'s stays, recorded); the gate's rule is unchanged (E must read 1.00 on every row, a `?` a STOP).
     `gate71_selftest.sh` holds the 3-row shape (reconstructed) and a 2-jumps-a-byte mutant that STOPs. The job files'
     `found()` lists `walkstop.py`.
+    This re-freeze changes the gcc jump gate alone; the clang leg run at 55c8f075a stands (its timed arms, reader and
+    population are unchanged; on clang the jump count was and stays recorded, never gated).
 The texts, the figure, the driver, the noise, the LOSS/GAIN/UNDECIDED bars, completeness (but item 3's sentence), VOID,
 STOP and precedence are R-70's frozen sentences word for word, but for the arm letter (N -> E), the counts (556 -> 684),
 the tags (r70 -> r71, R70T -> R71T) and the ruling ids (item 5).
