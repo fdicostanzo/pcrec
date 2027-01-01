@@ -97,7 +97,7 @@ done
 echo "--- COMPLETE lines"
 for L in fresh69 fresh69z fresh69b; do printf '%-9s ' "$L"; tail -1 "$S/$L.p2.txt"; done
 echo "--- every non-ok row (id wt site O N VERDICT Otk Ntk)"
-grep -hv -e '^#' -e '^jumps_all:' "$S"/fresh69.p2.txt "$S"/fresh69z.p2.txt "$S"/fresh69b.p2.txt | awk -F'\t' '$2 != "#" && $6 !~ /^ok/' | cut -f1-8
+grep -hv -e '^#' -e '^jumps_all' "$S"/fresh69.p2.txt "$S"/fresh69z.p2.txt "$S"/fresh69b.p2.txt | awk -F'\t' '$2 != "#" && $6 !~ /^ok/' | cut -f1-8
 echo "--- z0090 (and z0071, the history test's row)"
 grep -h -e '^z0090' -e '^z0071' "$S/fresh69z.p2.txt" || echo "z0090: NO LINE"
 echo "--- taken-branch shape (R-0 items 2/3): which branch a non-stop byte takes, O and P2; END = the loop-bound test,"
