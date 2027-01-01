@@ -50,16 +50,28 @@ mechanisms rule, never a second copy):
       with WT's body back for its use, in place of WL's use) and requires
       the deny's artifact byte for byte; then the GCC ARM must be the
       design's literal spelling, built HERE from the walk macro's own body
-      (its stop test, d) and the `#else` arm's bound (w): `P = S + C`,
-      `L = S + (N > w ? N - w : 0)` (`S + N` at w = 0), the stop at `P[d]`
-      (`*P` at d = 0) under `__builtin_expect(.., 1)`, `C = (size_t)(P - S)`,
-      `if WT(S, N, C) { F = 1; break; }`. THE BAND CLAUSE reds a WL at a
-      table walk, at five or more compares, or at d < 0; THE BIT-TEST CLAUSE
-      is the literal itself: a candidate (3 or more compares, the members or the non-members
-      within 64, §2.5) must be spelled as the bit
-      test whose MASK/LO/SPAN this check recomputes from the walk's compares
-      (members, or the non-members negated where the members span more than
-      64 values), and a non-candidate as the compare chain.
+      (its stop test, d) and the `#else` arm's bound (w), as R-69 mends it
+      (docs/design/memfn/walk_bound.md rev 3 §2, §6.2): `P = S + C`, the
+      STOP byte's bound `L = S + (N > d ? N - d : 0)` (`S + N` at d = 0),
+      the stop at `P[d]` (`*P` at d = 0) under `__builtin_expect(.., 1)`,
+      `C = (size_t)(P - S)`, the WINDOW's bound `if (!(C + w < N)) break; `
+      (`C < N` at w = 0) at every site, w = d included, then
+      `if WT(S, N, C) { F = 1; break; }`. The stop is the compare chain at
+      every site (R-67's bit test left with R-69, §3.1). THE BAND CLAUSE
+      reds a WL at a table walk, at five or more compares, or at d < 0.
+      THIS IS THE HARD GATE ON THE BOUND (R-3 item 6; S6075, R-67's first
+      form with the bound folded into the limit, reads "bound folded").
+      THE LIMIT: it reads OUR TEXT, not what a later compiler does with it;
+      a gcc that folds the test itself turns nothing red (the landing's
+      stop-path listing, walk_bound.md §4.3, only reads it once). d and w
+      are read from the SAME artifact's walk macro and `#else` arm, never
+      from the pattern; each witness declares its CLASS (d = 0 with w > 0,
+      d > 0 with w > d, w = d > 0, w = d = 0, RAISE) and one whose read
+      class differs reports "witness lost its class". IN-SCRIPT CONTROLS
+      (each must be red, each naming the witness class it bites at): the
+      bound cut (w > d), LIM written with w (w > d: at w = d the two LIMs
+      are one text), the `#else` bound changed, the block moved into the
+      function body.
 
 THE MAKE-TIER ARM (this file's main, run by tests/memfn/run_simd_floor.sh
 beside C18, `make test-memfn-simdfloor`): over every distinct corpus pattern
@@ -434,20 +446,64 @@ def wl_gcc_arm(wv_body, w, raised=False):
         return None, "the walk's stop test is not a compare chain over its byte"
     pb = f"{H}p[{d}]" if d else f"*{H}p"
     stop = test.replace(byte, pb.encode()).decode()
-    if n >= 3:   # R-9 (RECHECK-1): the MEMBERS or the NON-MEMBERS in 64 values, never the constants
-        for neg, side in ((0, mem), (1, [x for x in range(256) if x not in mem])):
-            if side and max(side) - min(side) <= 63:
-                lo = min(side)
-                mask = sum(1 << (x - lo) for x in side)
-                stop = ("!" if neg else "") + (f"((0x{mask:x}ull >> ((unsigned)({pb} - {lo}) & 63u)) & "
-                                               f"((unsigned)({pb} - {lo}) <= {max(side) - lo}u))")
-                break
-    lim = f"{H}s + {H}n" if not w else f"{H}s + ({H}n > {w} ? {H}n - {w} : 0)"
     wt = f"{H[:H.rindex('_mf')].upper()}_MF{H[H.rindex('_mf') + 3:-1]}_WT"
     start = f"{H}s + ({H}c < {H}n ? {H}c : {H}n)" if raised else f"{H}s + {H}c"
-    return (f"{{ const unsigned char *{H}p = {start}, *{H}l = {lim}; for (; {H}p < {H}l; {H}p++) "
-            f"{{ if (__builtin_expect(!({stop}), 1)) continue; {H}c = (size_t)({H}p - {H}s); "
-            f"if {wt}({H}s, {H}n, {H}c) {{ {H}f = 1; break; }} }} }} ").encode(), None
+    def arm(lim_off, bound):
+        lim = f"{H}s + {H}n" if not lim_off else f"{H}s + ({H}n > {lim_off} ? {H}n - {lim_off} : 0)"
+        bnd = (f"if (!({H}c + {w} < {H}n)) break; " if w else f"if (!({H}c < {H}n)) break; ") if bound else ""
+        return (f"{{ const unsigned char *{H}p = {start}, *{H}l = {lim}; for (; {H}p < {H}l; {H}p++) "
+                f"{{ if (__builtin_expect(!({stop}), 1)) continue; {H}c = (size_t)({H}p - {H}s); "
+                f"{bnd}if {wt}({H}s, {H}n, {H}c) {{ {H}f = 1; break; }} }} }} ").encode()
+    # R-69: the STOP byte's bound in LIM (d), the WINDOW's on the stop path (w); R-67's first form
+    # (the window's bound folded into LIM, no test) is returned too, so a fold is named as one
+    return arm(d, True), arm(w, False)
+
+
+def wl_class(dflt):
+    """The CLASS of an artifact's first loop-macro site, read from its own text (walk macro d, `#else` w, RAISE
+    before the use): 'raise', 'w=d=0', 'd=0<w', 'w=d>0', '0<d<w', or None where no WL block stands."""
+    bm = [m for m in WL_BLOCK.finditer(dflt or b"") if m.group(3) == m.group(6).upper()]
+    if not bm:
+        return None
+    m = bm[0]
+    wv, e = WV_WALK.match(m.group(7)), WL_ELSE.match(m.group(10))
+    if not wv or not e:
+        return None
+    if any(r.group(5) == r.group(2).upper() for r in WL_RAISED.finditer(dflt)):
+        return "raise"
+    d, w = int(wv.group(3) or 0), int(e.group(4) or 0)
+    return "w=d=0" if w == d == 0 else "d=0<w" if d == 0 else "w=d>0" if w == d else "0<d<w"
+
+
+def wl_controls(deny, dflt, cls):
+    """The walk-loop form's four in-script controls over one witness's pair (walk_bound.md §6.2): [(name, red)].
+    Each edit is made on the DEFAULT text and must read red; `cls` names the witness class it is run at."""
+    bm = [m for m in WL_BLOCK.finditer(dflt) if m.group(3) == m.group(6).upper()]
+    if not bm:
+        return [(f"(no WL block at the control's witness, {cls})", False)]
+    m = bm[0]
+    g, o, H = m.group(9), m.group(10), m.group(5)
+    e = WL_ELSE.match(o)
+    w = int(e.group(4) or 0) if e else 0
+    cut = re.sub(rb"if \(!\(" + re.escape(H) + rb"c( \+ \d+)? < " + re.escape(H) + rb"n\)\) break; ", b"", g, count=1)
+    limw = re.sub(rb"\*" + re.escape(H) + rb"l = [^;]*;",
+                  lambda _: b"*" + H + b"l = " + H + b"s + (" + H + b"n > %d ? " % w + H + b"n - %d : 0);" % w, g, count=1)
+    ob = o.replace(b"c + %d < " % w if w else b"c < ", b"c + %d < " % (w + 1), 1)
+    gnu = lambda arm: dflt[:m.start(9)] + arm + dflt[m.end(9):]
+    els = lambda arm: dflt[:m.start(10)] + arm + dflt[m.end(10):]
+    block = dflt[m.end(1):m.end()]
+    use = WLCALL.search(dflt, m.end())
+    moved = None
+    if use:
+        ls = dflt.rfind(b"\n", 0, use.start()) + 1
+        moved = dflt[:m.end(1)] + dflt[m.end():ls] + block + dflt[ls:]
+    out = []
+    for name, txt in ((f"the bound cut ({cls})", gnu(cut) if cut != g else None),
+                      (f"LIM written with w ({cls})", gnu(limw) if limw != g else None),
+                      (f"the #else bound changed ({cls})", els(ob) if ob != o else None),
+                      (f"the block moved into the function body ({cls})", moved)):
+        out.append((name, txt is not None and bool(wl_shape(deny, txt)[0])))
+    return out
 
 
 def wl_shape(deny, dflt, level=None):
@@ -466,9 +522,12 @@ def wl_shape(deny, dflt, level=None):
             continue
         arms[name] = m.group(10).replace(b"if " + wt + b"(" + m.group(5) + b"s, " + m.group(5) + b"n, "
                                          + m.group(5) + b"c) {", b"if " + m.group(8) + b" {", 1)
-        want, why = wl_gcc_arm(m.group(7), int(e.group(4) or 0), name in raised)
+        want, folded = wl_gcc_arm(m.group(7), int(e.group(4) or 0), name in raised)
         if want is None:
-            probs.append(f"{name.decode()}: {why}")
+            probs.append(f"{name.decode()}: {folded}")
+        elif m.group(9) == folded and folded != want:
+            probs.append(f"{name.decode()}: bound folded: the gcc arm is R-67's first form (the window's bound "
+                         f"in the limit, no test on the stop path), not the design's literal")
         elif m.group(9) != want:
             probs.append(f"{name.decode()}: the gcc arm is not the design's literal: "
                          f"{m.group(9)[:160]!r} vs {want[:160]!r}")
@@ -539,17 +598,25 @@ WITNESSES = {"walk-vector": [
     ("\\w", ["--no-captures"], "_st[", "B-walk-table (R-62), d = 0"),
     ("([a-z]{2})[0-9]", ["--features", "all,bool-ops", "--no-captures"], "+ 2 < ", "B-walk, d = 2"),
     ("\\d{30}", ["--no-captures"], "while (", "B-walk beside a vector span (R-47's V)"),
-], "walk-loop": [   # the substring is the gcc arm's (walk_loop.md §2.1, §2.5)
-    ("\\d{8}", ["--no-captures"], "(*rx_mf1_p >= 48 && *rx_mf1_p <= 57)", "the chain, d = 0, w = 7"),
-    ("[a-z]{2}[A-Z]", ["--no-captures"], "rx_mf1_p[2] >= 65", "the chain, d = 2"),
-    ("(?:[.!?])", ["--no-captures"], "(0x40002001ull >> ", "the bit test (n0569's set)"),
-    ("[^ac]", ["--no-captures"], "!((0x5ull >> ", "the bit test over the non-members, negated"),
+], "walk-loop": [   # the substring is the gcc arm's (walk_loop.md §2.1; walk_bound.md §2, §6.2); the 5th
+                    # field is the witness's declared CLASS, read back from its artifact (wl_class)
+    ("\\d{8}", ["--no-captures"], "(*rx_mf1_p >= 48 && *rx_mf1_p <= 57)", "the chain, d = 0, w = 7", "d=0<w"),
+    ("[a-z]{2}[A-Z]", ["--no-captures"], "rx_mf1_p[2] >= 65", "the chain, d = w = 2", "w=d>0"),
+    ("(?:[.!?])", ["--no-captures"], "*rx_mf1_p == 33 || *rx_mf1_p == 46 || *rx_mf1_p == 63",
+     "the chain at three compares (n0569's set; R-67's bit test left, walk_bound.md §3.1)", "w=d=0"),
+    ("[^ac]", ["--no-captures"], "*rx_mf1_p <= 96 || *rx_mf1_p == 98 || *rx_mf1_p >= 100",
+     "the chain over the non-members' compares (R-67's negated bit test left)", "w=d=0"),
     # R-9 (RECHECK-1): constants within 64 values, members and non-members not: the chain, never a wrapped mask
     ("[\\xbe\\xc3\\xc8-\\xff]", ["--no-captures"], "!((*rx_mf1_p == 190 || *rx_mf1_p == 195 || *rx_mf1_p >= 200))",
-     "a mixed set: the chain (tests/memfn/walkloop_mixed.rxt pins its answers)"),
+     "a mixed set: the chain (tests/memfn/walkloop_mixed.rxt pins its answers)", "w=d=0"),
     # R-12 (r426 LOOP-1): a RAISE site (a leading \b, a core offset < 0): the start clamped into [S, S + N]
     ("\\b[\\xc7-\\xff][A-Z]", ["--features", "all"], "rx_mf1_s + (rx_mf1_c < rx_mf1_n ? rx_mf1_c : rx_mf1_n)",
-     "a RAISE site: the clamped start (g0008; walkloop_raise.rxt pins N = 0..|clo|)"),
+     "a RAISE site: the clamped start (g0008; walkloop_raise.rxt pins N = 0..|clo|)", "raise"),
+    # R-69 (walk_bound.md §6.2): the d > 0 LIM, and the bound written where w = d = 0
+    ("[a-z][QXZ][a-z][a-z]", ["--no-captures"], "*rx_mf1_l = rx_mf1_s + (rx_mf1_n > 1 ? rx_mf1_n - 1 : 0); for",
+     "d = 1, w = 3: the stop byte's bound in the limit", "0<d<w"),
+    ("[ab]|[cd]", ["--no-captures"], "if (!(rx_mf1_c < rx_mf1_n)) break; if RX_MF1_WT(",
+     "w = d = 0: the window's bound written on the stop path too (one form, R-2 item 2)", "w=d=0"),
 ]}
 
 # walk-loop's NULLS (pattern, what): today's text where the loop slot must not hold.
@@ -660,10 +727,12 @@ def main():
     wcells = 0
     wits = WITNESSES[args.form]
     for t in tg:
-        for pat, fl, holds, what in wits:
+        for pat, fl, holds, what, *wcls in wits:
             wcells += 1
             flags = fl + ["-fmemfn-simd=" + t]
             ok, mv, probs, wtxt = check_one(es, args.pcrec, args.form, pat.encode(), flags, args.timeout)
+            if args.form == "walk-loop" and wcls and wl_class(wtxt) != wcls[0]:
+                probs.append(f"witness lost its class: declared {wcls[0]}, read {wl_class(wtxt)}")
             if args.form == "walk-loop":
                 body = WL_BLOCK.search(wtxt or b"")
                 body = body.group(9) if body and body.group(3) == body.group(6).upper() else None
@@ -699,6 +768,24 @@ def main():
                 fails += [f"[wrap-shape-null] {pat} at {t} ({what}): {pr}" for pr in probs]
             else:
                 passed += 1
+    # THE WALK-LOOP CONTROLS (walk_bound.md §6.2; each must be red, named by the witness class it bites at):
+    # the bound cut and LIM written with w at the w > d witnesses, the #else bound changed and the block
+    # moved at \d{8}. A control that reads green means the literal cannot fail there.
+    nctl = 0
+    if args.form == "walk-loop":
+        for pat, fl, _h, _w, cls in [x for x in wits if x[4] in ("d=0<w", "0<d<w")]:
+            wok, wtxt, dok, dtxt = compile_pair(es, args.pcrec, args.form, pat.encode(), fl, args.timeout)
+            for name, red in wl_controls(dtxt or b"", wtxt or b"", cls):
+                if pat != "\\d{8}" and not name.startswith(("the bound cut", "LIM written")):
+                    continue
+                nctl += 1
+                if red:
+                    passed += 1
+                    print(f"wrap shape control {name} at {pat}: red")
+                else:
+                    fails.append(f"[wrap-shape-control] {name} at {pat}: NOT red, the literal cannot fail there")
+        if nctl < 6:
+            fails.append(f"[wrap-shape-control] {nctl} walk-loop controls ran, 6 expected (4 at \\d{{8}}, 2 at the d > 0 witness)")
     # the witness cells ran, all of them (r411 CHECKERS-2): an emptied or cut
     # WITNESSES list must not read as a clean pass. The literal 4 is the
     # list's size at U2 (kept at U2'), written by hand.

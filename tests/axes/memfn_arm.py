@@ -303,7 +303,7 @@ MEMFN_CLASS = {
     # shape), the same default-vs-deny count on the default engine that gave walk-vector's 411 / 122 in
     # both tools; NOT yet a `--measure` run of this file (the lane ran no local axes batch: the cloud
     # axes run is the first, and a figure it reads otherwise is a re-pin with its reason). Witnesses
-    # `\d{8}` (two compares) and `(?:[.!?])` (the bit test) byte and utf8 on c-default.
+    # `\d{8}` (two compares) and `(?:[.!?])` (the compare chain at three compares; R-69 deleted R-67's bit test) byte and utf8 on c-default.
     **{("walk-loop", ly): ("DIFFER",
         {("byte", "c-default"): 214, ("byte", "c-vm"): 0, ("utf8", "c-default"): 104, ("utf8", "c-vm"): 0},
         [(e, "c-default", w) for e in ("byte", "utf8") for w in (b"\\d{8}", b"(?:[.!?])")]) for ly in ("default", "simd")},

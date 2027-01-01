@@ -30,8 +30,7 @@ COMPARED: NEW holds `_WL(`, OLD does not, the diff is the declared shape (wrap_s
            (`end` mode), else a STOP (a vacuous witness). Each forced arm must take the other loop (its preprocessed
            text holds the gcc arm's `_l; ` or not).
   PLANTS   (--plants) the answer leg CAN fail: p92 the gcc arm's limit one byte too far (S5992), p93 the stop read
-           at P[0] in place of P[d] (S5993, d != 0 rows), p94 one member's bit cleared in a bit-test mask (S5994),
-           each planted in NEW's TEXT; caught at a row when some mode faults or differs from gccD (the reach, listed).
+           at P[0] in place of P[d] (S5993, d != 0 rows), each planted in NEW's TEXT; caught at a row when some mode faults or differs from gccD (the reach, listed).
 THE FLOOR: --floor N, the compared rows (Mac: 365, the population's covered sites); fewer is a STOP.
 SIZE (§7, a record): NEW minus OLD bytes over the compared rows (median, least, worst).
 
@@ -258,14 +257,6 @@ def plants(t, has_d, first):
         p, n = re.subn(r'(\w+_p)\[(\d+)\]', r'\1[0]', t)
         if n:
             out.append(('p93', p))
-    m = re.search(r'(!?)\(\(0x([0-9a-f]+)ull >> \(\(unsigned\)\((?:\*\w+_p|\w+_p\[(\d+)\]) - (\d+)\)', t)
-    if m:
-        v, dd, lo = int(m[2], 16), int(m[3] or 0), int(m[4])
-        k = first[dd] - lo if len(first) > dd and 0 <= first[dd] - lo < 64 else None
-        if k is not None and not (v >> k) & 1:
-            k = None
-        b = (1 << k) if k is not None else (v & -v)
-        out.append(('p94', t.replace(m[0], m[0].replace('0x%sull' % m[2], '0x%xull' % (v ^ b)), 1)))
     return out
 
 
@@ -442,7 +433,7 @@ def main():
     if by:
         print('bytes added: median %s least %s worst %s over %d' % (statistics.median(by), by[0], by[-1], len(by)))
     if a.plants:
-        for p in ('p92', 'p93', 'p94'):
+        for p in ('p92', 'p93'):
             h = [x for x in comp if p in x.get('plants', {})]
             print('plant %s: rows %d caught %d (by mode %s); NOT caught %s' % (
                 p, len(h), sum(1 for x in h if x['plants'][p]), dict(Counter(m for x in h for m in x['plants'][p])),
