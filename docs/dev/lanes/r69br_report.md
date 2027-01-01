@@ -7,7 +7,7 @@ nothing was timed on the Mac, and nothing changed under src/ or memfn/src/. The 
 ## STATE AT HANDOFF
 
 - STATE: delivered. The last rulings entry applied is R-0, all three ASKED items.
-- OWED (main's runs on Linux, x86 gcc 15.2; none can run on the Mac):
+OWED: none (nothing is owed by the lane). Still OPEN, because only main can run these (Linux, x86 gcc 15.2; neither can run on the Mac):
   - `linux_p2_cmd.sh` has not run on Linux yet. It gives the x86 verdicts and taken-branch counts for P2 over all 593 rows.
   - `z71_time.sh` has not run yet. It is the `prose none` timing at four offsets for O, N and Ne. It needs a timing window.
   - The arm64 figures below are DIRECTIONAL. They are not the x86 answer.
