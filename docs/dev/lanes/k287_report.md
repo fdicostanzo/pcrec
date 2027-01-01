@@ -113,13 +113,14 @@ from `run_g2.sh` and from its two siblings, `run_g2_gate.sh` and
 
 ## STATE AT HANDOFF
 
-STATE: done. Code at 31aa9ec13; this report and the two summary stamps on top.
-Rulings file: empty (no entry applied).
+STATE: done. Review r455's fixes at 3a6322906, report and summary stamp at
+874444b5a. Rulings file: empty (no entry applied).
 
 OWED: none
 
-No local run is owed. Cloud dispatched from 31aa9ec13, owner k287, verdicts
-not waited for (`git ls-remote origin`):
+Local at 3a6322906, rc 0 each: `make strict`, `test-core`, `test-possessify`,
+`test-gentimeout`, `test-codegen`, `test-doc-lint`, `alloc`. Cloud dispatched
+from 874444b5a, owner k287, verdicts not waited for (`git ls-remote origin`):
 
-    31aa9ec13816120041211b45cf3b8940a85ff5ce refs/heads/cloud/k287/test/k287-31aa9ec
-    31aa9ec13816120041211b45cf3b8940a85ff5ce refs/heads/cloud/k287/mechrows/k287-rows.rows.S6125_S6126
+    874444b5a33ead7680f38ae4491552c9bab1a656 refs/heads/cloud/k287/test/874444b5a33ead7680f38ae4491552c9bab1a656-874444b
+    874444b5a33ead7680f38ae4491552c9bab1a656 refs/heads/cloud/k287/mechrows/874444b5a33ead7680f38ae4491552c9bab1a656-874444b.rows.S6125_S6126
