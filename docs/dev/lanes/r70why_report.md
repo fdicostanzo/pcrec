@@ -1,31 +1,56 @@
 # r70why: why R-70's rotated walk loses 32 gcc cells, and why it loses on clang's short subjects (reading lane, R-0)
 
-Lane r70why (opus), branch `lane/memfn-r70why`. Rulings: `r70why_rulings.md`. Evidence: `r70why_evidence/` (cause.md is the
-full reading; cells.py, cnt.py + cntdrv.c, fit.py, model.py, facts.py are the tools; data/ their outputs; linux_cmd.sh is the
-compile-only command for main's box; tcheck.py + mktexts.py the one-change timing harness).
+Lane r70why (opus), branch `lane/memfn-r70why`. Rulings: `r70why_rulings.md`. Evidence: `r70why_evidence/`.
+- `cause.md` is the full reading and the predictions.
+- The tools:
+  - cells.py: the night's figures in cycles a byte.
+  - cnt.py + cntdrv.c: the walk's own counts.
+  - fit.py, model.py and jumpmodel.py: the models of the night's cells.
+  - facts.py: the compile-time facts.
+  - mktexts.py, tcheck.py and tread.py: the one-change timing.
+- data/ holds their outputs.
+- The commands main ran: linux_cmd.sh (compile only; lane/r70why-linux 86831002c) and timing_cmd.sh.
 
-## Findings so far (MEASURED = the night's times; COUNTED = the walk's own counts, cnt.py; READ = machine code)
+## Findings (MEASURED = the night's times; COUNTED = the walk's own counts, cnt.py; READ = x86 machine code)
 
-1. **The walk's own figures (question 3)**, gcc, night `none` (one entry, 4,096 bytes walked): N walks at 1.01 cycles a byte on
-   every row; B at 1.0 (25 rows), 2.0 (210), 2.5 (45), 3.0 (187) or 4.0 (73). clang: B and N both 1.0 on all 540 rows.
-   Walk share (COUNTED): 0.98-0.99 of the bytes on the natural texts and short subjects, 0.67 on dense/shdense; entries a byte
-   0.010-0.018 on the natural texts, 0.054 on shfox/shmix, 0.25-0.29 on dense/shdense, where a walk is 1 to 4 bytes.
-2. **gcc losses (question 1), so far MEASURED + COUNTED**: N saves (B_none - 1) cycles for each walked byte and pays on each entry.
-   It loses only where walks are short: the dense texts of rows whose B walks at 2-3 cycles a byte, and any entry-heavy text of
-   the 25 rows where B already walks at 1 cycle a byte. M84afe98c2a/M9d928b2e52 dense is `X x X x ..`: 2,048 one-byte walks.
-   For each 2-byte period B spends 10.02 cycles and N 11.02: N saves 1.99 on the byte and pays +2.99 on the entry. The
-   machine-code cause and the one-change check are OWED on main's x86 asm (linux_cmd.sh).
-3. **clang (question 2), MEASURED + COUNTED**: B already walks at 1 cycle a byte, so N saves nothing. On shfox/shmix the residual
-   is +2.6 to +2.9 cycles a CALL (median). On dense (as many entries, one call) it is -0.11 an entry. So the cost comes per call.
-   The code reading is OWED.
-4. **Compile-time facts (question 4)**, confusion over 556 rows (21 rows with a gcc LOSS cell), `data/facts.txt`:
-   - lookbehind: TP 10, FN 11, FP 46, TN 489.
-   - landmark set >= 4: TP 5, FP 51.
-   - pattern max width <= 2: TP 4, FP 18.
-   - -i: TP 15, FP 473.
-   None of them separates. The separator is B's gcc walk cost together with the TEXT's walk length.
+1. **The cause of the gcc losses (READ).** gcc 15.2 compiles N's `if (C) do lo++; while (C);` with the do-while OUT OF LINE,
+   after the function's `ret`. A walk of k >= 1 bytes costs N k + 3 taken jumps: the guard's jump in, one a byte, the exit
+   jump and its trampoline back to the hit path. An empty walk costs 0.
+   - gcc compiles B's `while` in one of two ways, and in both the stop FALLS THROUGH into the hit path:
+     - fused with the outer loop's resume (531 rows): 2 taken jumps a byte, 2k;
+     - a tight loop (25 rows): k.
+   - So N - B = 3 - k jumps a walk where B is at 2 a byte, and +3 where B is at 1.
+   - N loses on short walks: the dense texts, 1-3 bytes a walk, and every entry-heavy text of the 25 rows. It wins on long
+     walks: the natural texts, with walks of tens to thousands of bytes.
+   - jumpmodel.py over all 4,752 cells: 30 of the 32 LOSS cells have N - B > 0 jumps. The jumps are necessary for a loss but
+     not sufficient (794 cells have N - B > 0 jumps without losing). M341144fab5 and M83343ce7be dense (3-byte walks, equal
+     jumps, +0.22 cycles a byte) are NOT EXPLAINED by the jumps.
+2. **The one-change checks:** OWED on main's run of timing_cmd.sh.
+   - Text check: the dense gap K = 0..8 on the night's own binaries (P1-P5, P9).
+   - Code check: `plain` as the control, and `exp1`, the guard hinted `__builtin_expect(C, 1)` (P6-P8).
+3. **The loop's own figures (MEASURED + COUNTED).** gcc `none` (the pure walk): N is 1.01 cycles a byte on every row. B is
+   1.0 on 25 rows, 2.0 on 210, 2.5 on 45, 3.0 on 187 and 4.0 on 73; jumps.py gives B 2 jumps a byte on 531 rows and 1 on 25.
+   clang: both arms 1.0.
+   - The walk's share of the bytes: 0.98-0.99 on the natural texts and short subjects, 0.67 on dense/shdense.
+   - Entries a byte: 0.010-0.018 on the natural texts, 0.054 on shfox/shmix, 0.25-0.29 on dense.
+4. **clang's short-subject losses (READ + MEASURED).** clang already rotates B's loop. The walk an entry is the same in both
+   arms (k + 1 jumps; N is one fewer on an empty walk), and dense shows -0.11 cycles an entry. The cost is +2.6 to +2.9
+   cycles a CALL on shfox/shmix. On the call path N's code differs:
+   - its six pushes sit above the trivial tests (shrink-wrapping is lost);
+   - it spills and reloads the subject length;
+   - it precomputes the out-of-line loop's end;
+   - it enters the walk by a taken `jmp`.
+   Which of these carries the cycles is NOT READ and not checked. These are VOID texts.
+5. **Compile-time facts (question 4).** Confusion over 556 rows (21 rows with a gcc LOSS cell, 15 distinct patterns), from
+   `data/facts.txt`:
+   - lookbehind: TP 10, FN 11, FP 46, TN 489;
+   - -i: TP 15, FP 473;
+   - landmark set >= 4 bytes: TP 5, FP 51;
+   - max width <= 2: TP 4, FP 18.
+   No pattern fact separates the losers. gcc's B at 1 jump a byte (a fact of gcc's output, not of the pattern): TP 6, FN 15,
+   FP 19, TN 516. What separates them is the TEXT's walk length set against B's jumps a byte.
 
 ## STATE AT HANDOFF
-STATE: in progress (waiting on main's compile-only run of linux_cmd.sh at 271acb399).
-OWED: the x86 reading (cause.md section 2), the predictions (section 3), the one-change hand timing (tcheck.py variants).
+STATE: in progress (waiting on main's run of timing_cmd.sh at d1fd52895).
+OWED: the timing verdicts P1-P9 (tread.py on r70why_timing.tar.xz).
 Last ruling applied: R-0.
