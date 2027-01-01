@@ -1,0 +1,222 @@
+== per text: the walk share (walked bytes / text bytes) and entries a byte, median over rows [p10, p90]
+dense    rows 430  walked/byte 0.667 [0.435 0.778]  entries/byte 0.250 [0.154 0.364]
+log      rows 556  walked/byte 0.990 [0.952 0.998]  entries/byte 0.010 [0.001 0.048]
+none     rows 556  walked/byte 1.000 [1.000 1.000]  entries/byte 0.000 [0.000 0.000]
+prose    rows 556  walked/byte 0.990 [0.948 0.999]  entries/byte 0.010 [0.001 0.052]
+records  rows 556  walked/byte 0.982 [0.919 1.000]  entries/byte 0.018 [0.000 0.061]
+shdense  rows 430  walked/byte 0.677 [0.497 0.779]  entries/byte 0.290 [0.200 0.403]
+shfox    rows 556  walked/byte 0.977 [0.951 0.990]  entries/byte 0.054 [0.041 0.080]
+shmix    rows 556  walked/byte 0.981 [0.910 0.993]  entries/byte 0.054 [0.042 0.104]
+source   rows 556  walked/byte 0.989 [0.960 0.999]  entries/byte 0.011 [0.001 0.040]
+== fit losers rows 21: a (cycles an entry) median 2.76 [p10 0.15 p90 5.40]; b (cycles a walked byte) median -0.84 [p10 -1.11 p90 0.01]
+== fit others rows 535: a (cycles an entry) median 3.58 [p10 0.47 p90 9.67]; b (cycles a walked byte) median -1.48 [p10 -2.94 p90 -0.81]
+F4084ab1910 a +2.16 b -0.01
+   dense    B 16.872 N 16.985 c/B  entries/B 0.200  walk/entry  3.00  h0..h8+ 0 1 102 615 102 0
+   log      B  3.351 N  3.687 c/B  entries/B 0.160  walk/entry  5.24  h0..h8+ 8527 3110 3400 867 1663 3430
+   none     B  1.014 N  1.018 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  1.373 N  1.387 c/B  entries/B 0.017  walk/entry 56.24  h0..h8+ 569 214 137 80 203 1087
+   records  B  0.449 N  0.476 c/B  entries/B 0.016  walk/entry 14.58  h0..h8+ 139 42 218 166 134 1350
+   shdense  B 14.944 N 15.075 c/B  entries/B 0.235  walk/entry  2.61  h0..h8+ 83 67 142 531 139 0
+   shfox    B  1.644 N  1.649 c/B  entries/B 0.041  walk/entry 24.00  h0..h8+ 0 0 0 0 0 165
+   shmix    B  1.503 N  1.551 c/B  entries/B 0.042  walk/entry 14.87  h0..h8+ 12 8 2 9 22 119
+   source   B  1.258 N  1.274 c/B  entries/B 0.009  walk/entry 106.09  h0..h8+ 153 44 74 41 95 817
+F75de44b8e0 a +0.35 b -0.12
+   dense    B 10.362 N 10.903 c/B  entries/B 0.174  walk/entry  3.75  h0..h8+ 0 0 1 267 445 0
+   log      B  1.543 N  1.406 c/B  entries/B 0.007  walk/entry 138.89  h0..h8+ 0 0 27 0 58 852
+   none     B  1.209 N  1.020 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  1.995 N  1.915 c/B  entries/B 0.014  walk/entry 70.74  h0..h8+ 0 1 14 9 100 1703
+   records  B  0.255 N  0.244 c/B  entries/B 0.015  walk/entry  2.15  h0..h8+ 1099 455 142 0 141 141
+   shdense  B  9.573 N  9.898 c/B  entries/B 0.210  walk/entry  3.19  h0..h8+ 69 55 64 251 420 0
+   shfox    B  1.806 N  1.812 c/B  entries/B 0.041  walk/entry 24.00  h0..h8+ 0 0 0 0 0 165
+   shmix    B  1.988 N  1.879 c/B  entries/B 0.047  walk/entry 13.20  h0..h8+ 31 15 5 4 17 120
+   source   B  2.541 N  2.425 c/B  entries/B 0.026  walk/entry 37.16  h0..h8+ 2 3 206 134 409 2681
+Fa190e9e742 a +1.06 b +0.01
+   dense    B 17.315 N 17.239 c/B  entries/B 0.236  walk/entry  2.25  h0..h8+ 0 2 723 240 0 0
+   log      B  3.318 N  3.495 c/B  entries/B 0.160  walk/entry  5.24  h0..h8+ 8527 3110 3400 867 1663 3430
+   none     B  1.009 N  1.019 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  1.371 N  1.391 c/B  entries/B 0.017  walk/entry 56.24  h0..h8+ 569 214 137 80 203 1087
+   records  B  0.450 N  0.457 c/B  entries/B 0.016  walk/entry 14.58  h0..h8+ 139 42 218 166 134 1350
+   shdense  B 15.467 N 15.391 c/B  entries/B 0.269  walk/entry  2.03  h0..h8+ 93 89 627 275 19 0
+   shfox    B  1.869 N  1.850 c/B  entries/B 0.041  walk/entry 24.00  h0..h8+ 0 0 0 0 0 165
+   shmix    B  2.185 N  1.738 c/B  entries/B 0.042  walk/entry 14.87  h0..h8+ 12 8 2 9 22 119
+   source   B  1.256 N  1.278 c/B  entries/B 0.009  walk/entry 106.09  h0..h8+ 153 44 74 41 95 817
+Fbd6dcf72ca a +3.54 b -0.02
+   dense    B 13.346 N 13.526 c/B  entries/B 0.182  walk/entry  3.49  h0..h8+ 1 0 1 372 372 0
+   log      B  1.316 N  1.276 c/B  entries/B 0.007  walk/entry 138.89  h0..h8+ 0 0 27 0 58 852
+   none     B  1.011 N  1.012 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  1.529 N  1.539 c/B  entries/B 0.014  walk/entry 70.74  h0..h8+ 0 1 14 9 100 1703
+   records  B  0.230 N  0.230 c/B  entries/B 0.016  walk/entry  2.14  h0..h8+ 1140 470 147 0 146 146
+   shdense  B 11.828 N 12.037 c/B  entries/B 0.222  walk/entry  2.93  h0..h8+ 62 108 63 305 372 0
+   shfox    B  1.811 N  1.813 c/B  entries/B 0.041  walk/entry 24.00  h0..h8+ 0 0 0 0 0 165
+   shmix    B  1.751 N  1.700 c/B  entries/B 0.047  walk/entry 13.20  h0..h8+ 31 15 5 4 17 120
+   source   B  1.768 N  1.897 c/B  entries/B 0.026  walk/entry 37.16  h0..h8+ 2 3 206 134 409 2681
+Ff7b6ad8634 a +3.02 b -0.84
+   dense    B  9.250 N  8.988 c/B  entries/B 0.154  walk/entry  4.49  h0..h8+ 0 0 0 2 629 0
+   log      B  2.336 N  1.467 c/B  entries/B 0.007  walk/entry 138.57  h0..h8+ 0 22 5 0 58 852
+   none     B  2.007 N  1.011 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  2.847 N  2.105 c/B  entries/B 0.014  walk/entry 70.23  h0..h8+ 0 1 16 12 104 1694
+   records  B  4.024 N  4.294 c/B  entries/B 0.288  walk/entry  2.47  h0..h8+ 21343 8192 2707 26 2734 2732
+   shdense  B  8.042 N  7.907 c/B  entries/B 0.194  walk/entry  3.63  h0..h8+ 68 62 53 61 552 0
+   shfox    B  2.404 N  1.670 c/B  entries/B 0.041  walk/entry 24.00  h0..h8+ 0 0 0 0 0 165
+   shmix    B  3.213 N  2.596 c/B  entries/B 0.125  walk/entry  7.26  h0..h8+ 191 67 29 10 41 173
+   source   B  3.408 N  2.704 c/B  entries/B 0.026  walk/entry 36.80  h0..h8+ 2 119 130 131 389 2664
+M11625008f3 a +2.76 b -0.91
+   dense    B  4.008 N  4.342 c/B  entries/B 0.334  walk/entry  2.00  h0..h8+ 2 0 1365 0 0 0
+   log      B  2.230 N  1.360 c/B  entries/B 0.012  walk/entry 79.76  h0..h8+ 43 49 11 11 267 1242
+   none     B  2.011 N  1.024 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  2.187 N  1.355 c/B  entries/B 0.007  walk/entry 144.48  h0..h8+ 0 0 4 12 35 850
+   records  B  2.062 N  1.116 c/B  entries/B 0.006  walk/entry 173.30  h0..h8+ 1 0 2 22 4 723
+   shdense  B  4.355 N  4.673 c/B  entries/B 0.373  walk/entry  1.78  h0..h8+ 57 227 1243 0 0 0
+   shfox    B  2.591 N  1.934 c/B  entries/B 0.081  walk/entry 11.81  h0..h8+ 11 14 13 55 39 190
+   shmix    B  2.429 N  1.714 c/B  entries/B 0.049  walk/entry 19.99  h0..h8+ 4 3 5 0 11 179
+   source   B  2.155 N  1.282 c/B  entries/B 0.007  walk/entry 148.12  h0..h8+ 0 6 6 9 51 807
+M131b132db4 a +4.91 b -1.00
+   dense    B 12.555 N 13.918 c/B  entries/B 0.364  walk/entry  1.75  h0..h8+ 1 374 1116 0 0 0
+   log      B  2.287 N  1.353 c/B  entries/B 0.010  walk/entry 97.40  h0..h8+ 0 3 0 21 159 1149
+   none     B  2.011 N  1.016 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  2.432 N  1.479 c/B  entries/B 0.010  walk/entry 102.13  h0..h8+ 1 3 9 6 45 1207
+   records  B  2.198 N  1.310 c/B  entries/B 0.018  walk/entry 53.25  h0..h8+ 45 122 68 0 5 2176
+   shdense  B 12.262 N 13.273 c/B  entries/B 0.403  walk/entry  1.57  h0..h8+ 130 450 1070 0 0 0
+   shfox    B  2.415 N  1.786 c/B  entries/B 0.054  walk/entry 18.01  h0..h8+ 3 3 2 6 19 184
+   shmix    B  2.440 N  1.814 c/B  entries/B 0.054  walk/entry 18.27  h0..h8+ 7 9 5 3 14 182
+   source   B  2.506 N  1.560 c/B  entries/B 0.011  walk/entry 91.18  h0..h8+ 0 0 6 6 80 1330
+M17bc6e42cf a +2.92 b -0.89
+   dense    B 18.680 N 19.766 c/B  entries/B 0.308  walk/entry  2.25  h0..h8+ 0 1 945 315 0 0
+   log      B  2.234 N  1.369 c/B  entries/B 0.010  walk/entry 97.40  h0..h8+ 0 3 0 21 159 1149
+   none     B  2.006 N  1.013 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  2.283 N  1.443 c/B  entries/B 0.010  walk/entry 102.13  h0..h8+ 1 3 9 6 45 1207
+   records  B  2.172 N  1.315 c/B  entries/B 0.018  walk/entry 53.25  h0..h8+ 45 122 68 0 5 2176
+   shdense  B 16.998 N 17.584 c/B  entries/B 0.347  walk/entry  1.98  h0..h8+ 105 106 921 290 0 0
+   shfox    B  2.417 N  1.786 c/B  entries/B 0.054  walk/entry 18.01  h0..h8+ 3 3 2 6 19 184
+   shmix    B  2.483 N  1.759 c/B  entries/B 0.054  walk/entry 18.27  h0..h8+ 7 9 5 3 14 182
+   source   B  2.301 N  1.496 c/B  entries/B 0.011  walk/entry 91.18  h0..h8+ 0 0 6 6 80 1330
+M22fe143c0f a +2.06 b -0.84
+   dense    B 17.428 N 17.803 c/B  entries/B 0.297  walk/entry  2.37  h0..h8+ 0 2 759 454 0 0
+   log      B  2.512 N  1.743 c/B  entries/B 0.021  walk/entry 45.81  h0..h8+ 12 14 10 12 391 2361
+   none     B  2.007 N  1.011 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  2.905 N  2.121 c/B  entries/B 0.029  walk/entry 32.97  h0..h8+ 61 42 310 59 433 2954
+   records  B  2.417 N  1.761 c/B  entries/B 0.031  walk/entry 30.87  h0..h8+ 44 29 0 13 1628 2399
+   shdense  B 16.362 N 17.412 c/B  entries/B 0.336  walk/entry  2.08  h0..h8+ 106 96 754 420 0 0
+   shfox    B  2.432 N  1.716 c/B  entries/B 0.054  walk/entry 17.92  h0..h8+ 5 3 2 4 22 182
+   shmix    B  2.633 N  1.869 c/B  entries/B 0.072  walk/entry 13.47  h0..h8+ 10 11 17 19 45 191
+   source   B  3.030 N  2.236 c/B  entries/B 0.037  walk/entry 25.92  h0..h8+ 71 109 622 146 757 3164
+M341144fab5 a +0.11 b -0.72
+   dense    B  1.811 N  2.032 c/B  entries/B 0.000  walk/entry  1.50  h0..h8+ 0 1 1 0 0 0
+   log      B  2.574 N  1.857 c/B  entries/B 0.029  walk/entry 32.97  h0..h8+ 6 271 51 24 331 3176
+   none     B  2.007 N  1.013 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  3.521 N  2.897 c/B  entries/B 0.052  walk/entry 18.12  h0..h8+ 2 170 283 402 1299 4700
+   records  B  2.486 N  1.739 c/B  entries/B 0.054  walk/entry 17.56  h0..h8+ 55 1394 432 269 1067 3846
+   shdense  B  3.616 N  3.578 c/B  entries/B 0.113  walk/entry  7.11  h0..h8+ 69 51 29 45 89 180
+   shfox    B  2.629 N  1.890 c/B  entries/B 0.080  walk/entry 11.85  h0..h8+ 11 16 11 10 58 215
+   shmix    B  2.688 N  1.966 c/B  entries/B 0.086  walk/entry 10.98  h0..h8+ 17 30 17 16 76 198
+   source   B  3.079 N  2.413 c/B  entries/B 0.040  walk/entry 24.01  h0..h8+ 0 124 191 314 900 3712
+M4510456333 a +1.33 b -1.11
+   dense    B  7.385 N  7.570 c/B  entries/B 0.271  walk/entry  1.12  h0..h8+ 556 139 208 140 69 0
+   log      B  4.438 N  3.710 c/B  entries/B 0.084  walk/entry 10.04  h0..h8+ 1002 1553 183 1021 2966 4261
+   none     B  7.567 N  8.008 c/B  entries/B 1.000  walk/entry  0.00  h0..h8+ 4097 0 0 0 0 0
+   prose    B 12.836 N 12.538 c/B  entries/B 0.167  walk/entry  3.41  h0..h8+ 7231 2190 1832 2537 5537 2585
+   records  B  3.955 N  3.063 c/B  entries/B 0.061  walk/entry 12.28  h0..h8+ 1625 42 8 6 899 5432
+   shdense  B  8.048 N  8.203 c/B  entries/B 0.311  walk/entry  1.24  h0..h8+ 641 163 190 114 165 0
+   shfox    B  7.235 N  7.334 c/B  entries/B 0.249  walk/entry  1.63  h0..h8+ 494 52 67 164 221 0
+   shmix    B  5.359 N  4.871 c/B  entries/B 0.188  walk/entry  3.78  h0..h8+ 281 87 63 55 155 128
+   source   B 12.184 N 11.811 c/B  entries/B 0.260  walk/entry  2.25  h0..h8+ 18920 3511 2398 1751 4455 3027
+M4b37bd020a a +4.64 b -1.00
+   dense    B 12.554 N 13.736 c/B  entries/B 0.364  walk/entry  1.75  h0..h8+ 1 374 1116 0 0 0
+   log      B  2.284 N  1.354 c/B  entries/B 0.010  walk/entry 97.40  h0..h8+ 0 3 0 21 159 1149
+   none     B  2.011 N  1.015 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  2.434 N  1.479 c/B  entries/B 0.010  walk/entry 102.13  h0..h8+ 1 3 9 6 45 1207
+   records  B  2.198 N  1.307 c/B  entries/B 0.018  walk/entry 53.25  h0..h8+ 45 122 68 0 5 2176
+   shdense  B 12.262 N 13.274 c/B  entries/B 0.403  walk/entry  1.57  h0..h8+ 130 450 1070 0 0 0
+   shfox    B  2.415 N  1.802 c/B  entries/B 0.054  walk/entry 18.01  h0..h8+ 3 3 2 6 19 184
+   shmix    B  2.440 N  1.808 c/B  entries/B 0.054  walk/entry 18.27  h0..h8+ 7 9 5 3 14 182
+   source   B  2.496 N  1.554 c/B  entries/B 0.011  walk/entry 91.18  h0..h8+ 0 0 6 6 80 1330
+M5424f22326 a +0.15 b +0.02
+   dense    B  3.333 N  3.788 c/B  entries/B 0.250  walk/entry  3.00  h0..h8+ 1 0 0 1024 0 0
+   log      B  1.035 N  1.054 c/B  entries/B 0.001  walk/entry 984.51  h0..h8+ 1 0 3 0 8 121
+   none     B  1.009 N  1.017 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  1.036 N  1.057 c/B  entries/B 0.001  walk/entry 1201.49  h0..h8+ 0 0 1 1 0 107
+   records  B  1.011 N  1.031 c/B  entries/B 0.000  walk/entry 5956.86  h0..h8+ 0 0 0 0 0 22
+   shdense  B  4.775 N  4.461 c/B  entries/B 0.290  walk/entry  2.57  h0..h8+ 68 103 102 915 0 0
+   shfox    B  1.577 N  1.716 c/B  entries/B 0.042  walk/entry 19.06  h0..h8+ 2 5 4 1 10 145
+   shmix    B  1.637 N  1.746 c/B  entries/B 0.042  walk/entry 23.74  h0..h8+ 0 0 1 0 0 169
+   source   B  1.027 N  1.049 c/B  entries/B 0.001  walk/entry 1119.28  h0..h8+ 0 0 0 1 11 105
+M83343ce7be a -0.62 b -0.68
+   dense    B  1.812 N  2.029 c/B  entries/B 0.000  walk/entry  1.50  h0..h8+ 0 1 1 0 0 0
+   log      B  2.574 N  1.865 c/B  entries/B 0.029  walk/entry 32.97  h0..h8+ 6 271 51 24 331 3176
+   none     B  2.007 N  1.012 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  3.528 N  2.909 c/B  entries/B 0.052  walk/entry 18.12  h0..h8+ 2 170 283 402 1299 4700
+   records  B  2.485 N  1.725 c/B  entries/B 0.054  walk/entry 17.56  h0..h8+ 55 1394 432 269 1067 3846
+   shdense  B  3.585 N  3.570 c/B  entries/B 0.113  walk/entry  7.11  h0..h8+ 69 51 29 45 89 180
+   shfox    B  2.629 N  1.889 c/B  entries/B 0.080  walk/entry 11.85  h0..h8+ 11 16 11 10 58 215
+   shmix    B  2.688 N  1.975 c/B  entries/B 0.086  walk/entry 10.98  h0..h8+ 17 30 17 16 76 198
+   source   B  3.073 N  2.435 c/B  entries/B 0.040  walk/entry 24.01  h0..h8+ 0 124 191 314 900 3712
+M84afe98c2a a +5.40 b -1.73
+   dense    B  5.009 N  5.509 c/B  entries/B 0.500  walk/entry  1.00  h0..h8+ 1 2048 0 0 0 0
+   log      B  3.160 N  1.230 c/B  entries/B 0.006  walk/entry 153.93  h0..h8+ 1 65 3 3 30 744
+   none     B  3.007 N  1.016 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  3.215 N  1.354 c/B  entries/B 0.005  walk/entry 214.23  h0..h8+ 1 2 0 4 20 582
+   records  B  3.011 N  1.038 c/B  entries/B 0.000  walk/entry 3047.21  h0..h8+ 0 0 0 0 1 42
+   shdense  B  5.537 N  6.011 c/B  entries/B 0.538  walk/entry  0.92  h0..h8+ 170 2035 0 0 0 0
+   shfox    B  3.558 N  1.879 c/B  entries/B 0.054  walk/entry 18.01  h0..h8+ 4 4 4 7 13 185
+   shmix    B  3.610 N  1.863 c/B  entries/B 0.046  walk/entry 21.67  h0..h8+ 0 4 0 2 7 174
+   source   B  3.254 N  2.239 c/B  entries/B 0.006  walk/entry 167.26  h0..h8+ 0 2 5 49 33 690
+M9d928b2e52 a +5.42 b -1.72
+   dense    B  5.009 N  5.509 c/B  entries/B 0.500  walk/entry  1.00  h0..h8+ 1 2048 0 0 0 0
+   log      B  3.159 N  1.230 c/B  entries/B 0.006  walk/entry 153.93  h0..h8+ 1 65 3 3 30 744
+   none     B  3.007 N  1.017 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  3.215 N  1.352 c/B  entries/B 0.005  walk/entry 214.23  h0..h8+ 1 2 0 4 20 582
+   records  B  3.011 N  1.038 c/B  entries/B 0.000  walk/entry 3047.21  h0..h8+ 0 0 0 0 1 42
+   shdense  B  5.537 N  6.011 c/B  entries/B 0.538  walk/entry  0.92  h0..h8+ 170 2035 0 0 0 0
+   shfox    B  3.557 N  1.879 c/B  entries/B 0.054  walk/entry 18.01  h0..h8+ 4 4 4 7 13 185
+   shmix    B  3.611 N  1.863 c/B  entries/B 0.046  walk/entry 21.67  h0..h8+ 0 4 0 2 7 174
+   source   B  3.254 N  2.247 c/B  entries/B 0.006  walk/entry 167.26  h0..h8+ 0 2 5 49 33 690
+Mb2d34219de a +3.07 b -0.87
+   dense    B 19.147 N 20.206 c/B  entries/B 0.313  walk/entry  2.20  h0..h8+ 0 2 1023 256 0 0
+   log      B  2.515 N  1.746 c/B  entries/B 0.021  walk/entry 45.81  h0..h8+ 12 14 10 12 391 2361
+   none     B  2.007 N  1.013 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  2.906 N  2.133 c/B  entries/B 0.029  walk/entry 32.97  h0..h8+ 61 42 310 59 433 2954
+   records  B  2.388 N  1.703 c/B  entries/B 0.031  walk/entry 30.87  h0..h8+ 44 29 0 13 1628 2399
+   shdense  B 17.567 N 18.646 c/B  entries/B 0.352  walk/entry  1.94  h0..h8+ 110 112 974 246 0 0
+   shfox    B  2.432 N  1.692 c/B  entries/B 0.054  walk/entry 17.92  h0..h8+ 5 3 2 4 22 182
+   shmix    B  2.631 N  1.851 c/B  entries/B 0.072  walk/entry 13.47  h0..h8+ 10 11 17 19 45 191
+   source   B  3.027 N  2.258 c/B  entries/B 0.037  walk/entry 25.92  h0..h8+ 71 109 622 146 757 3164
+Md05ed32ade a +0.67 b +0.02
+   dense    B  3.451 N  3.765 c/B  entries/B 0.250  walk/entry  3.00  h0..h8+ 1 0 0 1024 0 0
+   log      B  1.035 N  1.054 c/B  entries/B 0.001  walk/entry 984.51  h0..h8+ 1 0 3 0 8 121
+   none     B  1.009 N  1.016 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  1.037 N  1.057 c/B  entries/B 0.001  walk/entry 1201.49  h0..h8+ 0 0 1 1 0 107
+   records  B  1.011 N  1.032 c/B  entries/B 0.000  walk/entry 5956.86  h0..h8+ 0 0 0 0 0 22
+   shdense  B  4.446 N  4.532 c/B  entries/B 0.290  walk/entry  2.57  h0..h8+ 68 103 102 915 0 0
+   shfox    B  1.589 N  1.690 c/B  entries/B 0.042  walk/entry 19.06  h0..h8+ 2 5 4 1 10 145
+   shmix    B  1.647 N  1.744 c/B  entries/B 0.042  walk/entry 23.74  h0..h8+ 0 0 1 0 0 169
+   source   B  1.028 N  1.049 c/B  entries/B 0.001  walk/entry 1119.28  h0..h8+ 0 0 0 1 11 105
+Md120851a77 a +5.07 b -0.33
+   dense    B  4.809 N  5.208 c/B  entries/B 0.400  walk/entry  1.50  h0..h8+ 2 819 819 0 0 0
+   log      B  3.355 N  3.217 c/B  entries/B 0.029  walk/entry 32.97  h0..h8+ 6 271 51 24 331 3176
+   none     B  2.007 N  1.025 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  5.386 N  5.235 c/B  entries/B 0.052  walk/entry 18.12  h0..h8+ 2 170 283 402 1299 4700
+   records  B  4.382 N  4.540 c/B  entries/B 0.054  walk/entry 17.56  h0..h8+ 55 1394 432 269 1067 3846
+   shdense  B  5.111 N  5.486 c/B  entries/B 0.439  walk/entry  1.36  h0..h8+ 136 882 780 0 0 0
+   shfox    B  2.979 N  2.885 c/B  entries/B 0.080  walk/entry 11.85  h0..h8+ 11 16 11 10 58 215
+   shmix    B  3.529 N  3.419 c/B  entries/B 0.086  walk/entry 10.98  h0..h8+ 17 30 17 16 76 198
+   source   B  4.410 N  4.167 c/B  entries/B 0.040  walk/entry 24.01  h0..h8+ 0 124 191 314 900 3712
+Md979c74bec a +2.75 b -0.91
+   dense    B  4.009 N  4.342 c/B  entries/B 0.334  walk/entry  2.00  h0..h8+ 2 0 1365 0 0 0
+   log      B  2.229 N  1.361 c/B  entries/B 0.012  walk/entry 79.76  h0..h8+ 43 49 11 11 267 1242
+   none     B  2.011 N  1.025 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  2.187 N  1.355 c/B  entries/B 0.007  walk/entry 144.48  h0..h8+ 0 0 4 12 35 850
+   records  B  2.062 N  1.121 c/B  entries/B 0.006  walk/entry 173.30  h0..h8+ 1 0 2 22 4 723
+   shdense  B  4.355 N  4.673 c/B  entries/B 0.373  walk/entry  1.78  h0..h8+ 57 227 1243 0 0 0
+   shfox    B  2.591 N  1.952 c/B  entries/B 0.081  walk/entry 11.81  h0..h8+ 11 14 13 55 39 190
+   shmix    B  2.429 N  1.746 c/B  entries/B 0.049  walk/entry 19.99  h0..h8+ 4 3 5 0 11 179
+   source   B  2.154 N  1.282 c/B  entries/B 0.007  walk/entry 148.12  h0..h8+ 0 6 6 9 51 807
+Me47070469d a +5.77 b -0.37
+   dense    B  4.809 N  5.208 c/B  entries/B 0.400  walk/entry  1.50  h0..h8+ 2 819 819 0 0 0
+   log      B  3.360 N  3.194 c/B  entries/B 0.029  walk/entry 32.97  h0..h8+ 6 271 51 24 331 3176
+   none     B  2.007 N  1.024 c/B  entries/B 0.000  walk/entry 4096.00  h0..h8+ 0 0 0 0 0 1
+   prose    B  5.403 N  5.246 c/B  entries/B 0.052  walk/entry 18.12  h0..h8+ 2 170 283 402 1299 4700
+   records  B  4.372 N  4.541 c/B  entries/B 0.054  walk/entry 17.56  h0..h8+ 55 1394 432 269 1067 3846
+   shdense  B  5.111 N  5.492 c/B  entries/B 0.439  walk/entry  1.36  h0..h8+ 136 882 780 0 0 0
+   shfox    B  2.978 N  2.885 c/B  entries/B 0.080  walk/entry 11.85  h0..h8+ 11 16 11 10 58 215
+   shmix    B  3.524 N  3.417 c/B  entries/B 0.086  walk/entry 10.98  h0..h8+ 17 30 17 16 76 198
+   source   B  4.411 N  4.162 c/B  entries/B 0.040  walk/entry 24.01  h0..h8+ 0 124 191 314 900 3712
