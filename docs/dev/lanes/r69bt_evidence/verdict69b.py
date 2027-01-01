@@ -1,5 +1,5 @@
 """python3 -I verdict69b.py TIMES.out timed69b.tsv | --selftest: the reading of docs/dev/lanes/r69btime_rule.md (R-69 VERSION 2's ONE
-population, both site classes; lane r69bt). verdict69z.py (r69zero, FROZEN, sha256 @Z_SHA@) with ONLY these changes (`diff` is the list):
+population, both site classes; lane r69bt). verdict69z.py (r69zero, FROZEN, sha256 fff20a32...) with ONLY these changes (`diff` is the list):
   B1  the list is timed69b.tsv: fresh69b.tsv's rows (column 14 `fresh`) and the SEEN rows of fresh69.tsv and fresh69z.tsv (column 14
       `seen`), columns `id src cmps pattern_esc args stratum freq share d w bits wt cls set`. Only `fresh` rows are judged. The
       seen rows are PRINTED in their own block (per first list: N/O per text, cells over 1.10), never judged, never in a null.
@@ -18,7 +18,7 @@ SHORT = ('short',)
 TEXTS = NAT + MADE + SHORT
 CLS = ('wd', 'z')
 STRATA = (('c', ('c1', 'c2', 'c3', 'c4')), ('table', ('table',)), ('five', ('five',)))
-P, R = 4, 4   # B3: placements, rounds a placement (the timer's; @PR@)
+P, R = 4, 4   # B3: placements, rounds a placement (r67time_ptime.py's, unchanged)
 
 
 def med(x):
@@ -28,8 +28,9 @@ def med(x):
 
 
 def FIGURE(v):
-    """B3: v = {placement: [cycles of its rounds]} -> the cell's figure (@FIG@)"""
-    return med([min(r) for r in v.values()])
+    """B3: v = {placement: [cycles of its rounds]} -> the cell's figure: for each placement the MEDIAN of its rounds, then the mean
+    of the placements (verdict69z.py: the lowest of its rounds, then the mean; the rule's "Placements, rounds, figure" says why)"""
+    return sum(med(r) for r in v.values()) / len(v)
 
 
 def g(x):
@@ -178,8 +179,9 @@ def selftest():
                         continue
                     for k in range(P * R):
                         z = k // R % P
-                        # split: every round of one placement of O2 lands high (the void runs' shape, a placement split in one arm); the figure must not move
-                        sp = 1.5 if (split and a == 'O2' and z == 1 and p['stratum'] == 'c1') else 1
+                        # split: at one placement, ONE round of O's four lands a level lower (a lucky process: the void runs' shape);
+                        # the lowest-round figure moves O by a quarter of the gap (a VOID), the median does not
+                        sp = .5 if (split and a == 'O' and z == 1 and k % R == 0 and p['stratum'] == 'c1') else 1
                         L.append('\t'.join(map(str, ('x:' + i, a, k, t, 1, 1, h if a == 'N' else 'h', 1, 0, 2 * f * sp + .001 * (k % R), 8, 1, 0, 1))))
         return L
 
@@ -189,7 +191,7 @@ def selftest():
          (mk(.95, sq=1.02), 'VERDICT c=FAILS'), (mk(.8, st=2), 'VERDICT c=FAILS'),
          (mk(.8, slow=4), 'VERDICT c=FAILS (wd=FAILS z=HOLDS)'), (mk(.8, o2=1.05), 'VERDICT c=VOID'),
          (mk(.8, seenq=1.5), 'VERDICT c=HOLDS'),   # B1: the seen rows never judge
-         (mk(.8, split=True), 'VERDICT c=HOLDS'),   # B3: a process split at one placement does not void the null
+         (mk(.8, split=True), 'VERDICT c=HOLDS'),   # B3: a process split inside one placement does not void the null
          (mk(.8, h='x'), 'VERDICT FAILS both'), (mk(.8, drop=('b001', 'O2')), 'VERDICT VOID an arm'),
          ([l for l in mk(.8) if not l.startswith('x:b001\t')], 'VERDICT VOID the patterns')]
     ok = [judge(l, P_)[-1].startswith(w) for l, w in T]

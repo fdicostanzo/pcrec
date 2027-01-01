@@ -1,0 +1,61 @@
+# python3 -I nullalt.py RUN.times.out LIST (nullalt.py sha256 4598e341ac0a38b7...) on main's data (lane/memfn-r69data 9777f02cf, copied to linux/): arms O and O2 ONLY, stratum c; 113 with fresh69z.tsv, 111 with fresh69.tsv
+== 113_void1: 1084 judged c cells (short included), arms O and O2 only
+  mean-of-mins    null p95 3.97 % | undecided (> 3 %) 65 of 1084 | max 48.5 %
+  median-of-mins  null p95 1.59 % | undecided (> 3 %) 39 of 1084 | max 48.5 %
+  min-of-mins     null p95 2.15 % | undecided (> 3 %) 48 of 1084 | max 49.9 %
+  mean-of-meds    null p95 1.55 % | undecided (> 3 %) 35 of 1084 | max 33.1 %
+  median-of-meds  null p95 1.30 % | undecided (> 3 %) 28 of 1084 | max 49.6 %
+  median-of-all   null p95 2.85 % | undecided (> 3 %) 54 of 1084 | max 99.9 %
+  mean-of-all     null p95 5.11 % | undecided (> 3 %) 97 of 1084 | max 31.3 %
+  PAIRED (worst)  null p95 16.59 % | cells with a placement apart > 3 %: 131 of 1084
+  the cells apart > 3 % today, by kind: {'process': 63, 'placement': 2} (process = the rounds of one placement fall in two levels; placement = the rounds agree inside a placement, the placements differ)
+== 113_void1: 964 judged c cells (short left out), arms O and O2 only
+  mean-of-mins    null p95 4.19 % | undecided (> 3 %) 62 of 964 | max 48.5 %
+  median-of-mins  null p95 1.64 % | undecided (> 3 %) 36 of 964 | max 48.5 %
+  min-of-mins     null p95 2.30 % | undecided (> 3 %) 44 of 964 | max 49.9 %
+  mean-of-meds    null p95 1.59 % | undecided (> 3 %) 34 of 964 | max 33.1 %
+  median-of-meds  null p95 1.08 % | undecided (> 3 %) 26 of 964 | max 49.6 %
+  median-of-all   null p95 3.05 % | undecided (> 3 %) 50 of 964 | max 99.9 %
+  mean-of-all     null p95 5.54 % | undecided (> 3 %) 94 of 964 | max 31.3 %
+  PAIRED (worst)  null p95 19.85 % | cells with a placement apart > 3 %: 123 of 964
+  the cells apart > 3 % today, by kind: {'process': 60, 'placement': 2} (process = the rounds of one placement fall in two levels; placement = the rounds agree inside a placement, the placements differ)
+== 113_void2: 1084 judged c cells (short included), arms O and O2 only
+  mean-of-mins    null p95 3.87 % | undecided (> 3 %) 63 of 1084 | max 39.8 %
+  median-of-mins  null p95 3.20 % | undecided (> 3 %) 59 of 1084 | max 48.5 %
+  min-of-mins     null p95 1.85 % | undecided (> 3 %) 42 of 1084 | max 49.9 %
+  mean-of-meds    null p95 1.65 % | undecided (> 3 %) 37 of 1084 | max 33.3 %
+  median-of-meds  null p95 1.41 % | undecided (> 3 %) 31 of 1084 | max 59.2 %
+  median-of-all   null p95 3.18 % | undecided (> 3 %) 56 of 1084 | max 98.3 %
+  mean-of-all     null p95 5.08 % | undecided (> 3 %) 95 of 1084 | max 25.8 %
+  PAIRED (worst)  null p95 16.91 % | cells with a placement apart > 3 %: 134 of 1084
+  the cells apart > 3 % today, by kind: {'process': 62, 'placement': 1} (process = the rounds of one placement fall in two levels; placement = the rounds agree inside a placement, the placements differ)
+== 113_void2: 964 judged c cells (short left out), arms O and O2 only
+  mean-of-mins    null p95 4.07 % | undecided (> 3 %) 58 of 964 | max 39.8 %
+  median-of-mins  null p95 3.20 % | undecided (> 3 %) 52 of 964 | max 48.5 %
+  min-of-mins     null p95 1.86 % | undecided (> 3 %) 40 of 964 | max 49.9 %
+  mean-of-meds    null p95 1.55 % | undecided (> 3 %) 36 of 964 | max 33.3 %
+  median-of-meds  null p95 1.41 % | undecided (> 3 %) 29 of 964 | max 59.2 %
+  median-of-all   null p95 3.30 % | undecided (> 3 %) 52 of 964 | max 98.3 %
+  mean-of-all     null p95 5.22 % | undecided (> 3 %) 92 of 964 | max 25.8 %
+  PAIRED (worst)  null p95 19.90 % | cells with a placement apart > 3 %: 125 of 964
+  the cells apart > 3 % today, by kind: {'process': 57, 'placement': 1} (process = the rounds of one placement fall in two levels; placement = the rounds agree inside a placement, the placements differ)
+== 111_fails: 1187 judged c cells (short included), arms O and O2 only
+  mean-of-mins    null p95 2.38 % | undecided (> 3 %) 50 of 1187 | max 19.9 %
+  median-of-mins  null p95 2.05 % | undecided (> 3 %) 37 of 1187 | max 23.9 %
+  min-of-mins     null p95 2.81 % | undecided (> 3 %) 58 of 1187 | max 43.0 %
+  mean-of-meds    null p95 1.06 % | undecided (> 3 %) 20 of 1187 | max 25.9 %
+  median-of-meds  null p95 1.09 % | undecided (> 3 %) 17 of 1187 | max 37.7 %
+  median-of-all   null p95 1.77 % | undecided (> 3 %) 34 of 1187 | max 23.9 %
+  mean-of-all     null p95 2.49 % | undecided (> 3 %) 46 of 1187 | max 29.1 %
+  PAIRED (worst)  null p95 9.09 % | cells with a placement apart > 3 %: 147 of 1187
+  the cells apart > 3 % today, by kind: {'process': 50} (process = the rounds of one placement fall in two levels; placement = the rounds agree inside a placement, the placements differ)
+== 111_fails: 1067 judged c cells (short left out), arms O and O2 only
+  mean-of-mins    null p95 2.68 % | undecided (> 3 %) 48 of 1067 | max 19.9 %
+  median-of-mins  null p95 2.36 % | undecided (> 3 %) 36 of 1067 | max 23.9 %
+  min-of-mins     null p95 3.04 % | undecided (> 3 %) 54 of 1067 | max 33.7 %
+  mean-of-meds    null p95 1.09 % | undecided (> 3 %) 18 of 1067 | max 25.9 %
+  median-of-meds  null p95 1.30 % | undecided (> 3 %) 16 of 1067 | max 37.7 %
+  median-of-all   null p95 2.06 % | undecided (> 3 %) 32 of 1067 | max 23.9 %
+  mean-of-all     null p95 2.55 % | undecided (> 3 %) 43 of 1067 | max 29.1 %
+  PAIRED (worst)  null p95 9.40 % | cells with a placement apart > 3 %: 137 of 1067
+  the cells apart > 3 % today, by kind: {'process': 48} (process = the rounds of one placement fall in two levels; placement = the rounds agree inside a placement, the placements differ)

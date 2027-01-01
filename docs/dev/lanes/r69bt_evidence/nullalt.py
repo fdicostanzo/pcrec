@@ -9,7 +9,9 @@ Figures (each arm gets the same treatment):
   mean-of-mins   today's: per placement the lowest of its rounds, then the mean of the placements (the frozen rules)
   median-of-mins per placement the lowest of its rounds, then the median of the placements
   min-of-mins    the lowest round over all placements
-  mean-of-meds   per placement the median of its rounds, then the mean (a control: a noisier figure)
+  mean-of-meds   per placement the median of its rounds, then the mean of the placements
+  median-of-meds per placement the median of its rounds, then the median of the placements
+  median-of-all  the median of every round;  mean-of-all  the mean of every round (controls)
   PAIRED         per placement: |log(O2/O)| of that placement's lows, the worst placement of the cell (where a placement splits)
 Then the DIAGNOSIS of every cell whose null pair is apart by more than 3 % under today's figure: for O and O2, the four rounds of
 each placement. A cell whose rounds at ONE placement fall in two levels is split by the PROCESS (a run-to-run state); a cell
@@ -44,6 +46,9 @@ FIG = collections.OrderedDict([
     ('median-of-mins', lambda v: med([min(r) for r in v.values()])),
     ('min-of-mins', lambda v: min(min(r) for r in v.values())),
     ('mean-of-meds', lambda v: sum(med(r) for r in v.values()) / len(v)),
+    ('median-of-meds', lambda v: med([med(r) for r in v.values()])),
+    ('median-of-all', lambda v: med([c for r in v.values() for c in r])),
+    ('mean-of-all', lambda v: sum(c for r in v.values() for c in r) / sum(len(r) for r in v.values())),
 ])
 
 

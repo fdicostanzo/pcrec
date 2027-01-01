@@ -1,0 +1,39 @@
+1a2,7
+> # r69brun.sh STEP M OUT N_SHA O_SHA CC J CPU [RUN]: the steps of R-69 VERSION 2's two jobs (build, timing; lane r69bt), one per call.
+> # It is r69zero's r69zrun.sh (ZSHA 4cf7165ee) with ONLY these changes (`diff r69zrun.sh r69brun.sh`): the list is timed69b.tsv (fresh69b.tsv's
+> # judged rows plus the seen rows of both earlier lists, mklist69b.py), the reader is verdict69b.py, this file's name in the manifest,
+> # and the pieces listing covers the FRESH rows only (the seen rows are never judged).
+> # The prep (r69ztime_prep.py), the texts (texts69z.py, short = 65,536 pieces), the driver (r69z_drv.c) and the timer are r69zero's, unchanged.
+> # The rest of this header is r69zrun.sh's:
+36c42
+< prepenv() { export OUT LIST="$IN/fresh69z.tsv" TOOLS="$T" IN REPO="$M" CC J PO="$OUT/bO/pcrec" PO2="$OUT/bO2/pcrec" PN="$OUT/bN/pcrec" PTRACE="$OUT/btO/pcrec"; }
+---
+> prepenv() { export OUT LIST="$IN/timed69b.tsv" TOOLS="$T" IN REPO="$M" CC J PO="$OUT/bO/pcrec" PO2="$OUT/bO2/pcrec" PN="$OUT/bN/pcrec" PTRACE="$OUT/btO/pcrec"; }
+87c93,95
+<   cut -f1 "$OUT/texts.tsv" | while read -r i; do for a in O O2 N; do
+---
+>   # r69bt: the FRESH rows only (timed69b.tsv column 14); the seen rows are printed, never judged, so they need no listing
+>   awk -F'\t' 'NR == FNR { if ($14 == "fresh") f[$1]; next } ($1 in f) { print $1 }' "$IN/timed69b.tsv" "$OUT/texts.tsv" > "$OUT/pieces/rows.txt" || exit 1
+>   while read -r i; do for a in O O2 N; do
+90,91c98,99
+<       $TS "$OUT/drv" "$OUT/so/$i.$a.0.so" 3 300000 "$f" | awk -F'\t' -v i="$i" -v a="$a" -v K="$K" 'BEGIN { OFS = "\t" } { print i, a, K, $2, $3, $4, $6, $10 }'
+<     done; done; done >> "$OUT/pieces.tsv" || exit 1
+---
+>       $TS "$OUT/drv" "$OUT/so/$i.$a.0.so" 3 300000 "$f" < /dev/null | awk -F'\t' -v i="$i" -v a="$a" -v K="$K" 'BEGIN { OFS = "\t" } { print i, a, K, $2, $3, $4, $6, $10 }'
+>     done; done; done < "$OUT/pieces/rows.txt" >> "$OUT/pieces.tsv" || exit 1
+99c107
+<   [ "$n" = $(($(wc -l < "$OUT/texts.tsv") * 6)) ] ;;
+---
+>   [ "$n" = $(($(wc -l < "$OUT/pieces/rows.txt") * 6)) ] ;;
+105c113
+<                   printf '%s\n' tools/r67time_ptime.py tools/r69zrun.sh drv texts.tsv findings.txt manifest.txt manifest.line pieces.tsv pieces_learnt.txt; } |
+---
+>                   printf '%s\n' tools/r67time_ptime.py tools/r69brun.sh drv texts.tsv findings.txt manifest.txt manifest.line pieces.tsv pieces_learnt.txt; } |
+117c125
+<   python3 -I -B "$IN/verdict69z.py" --selftest > "$RUN/selftest.txt" || { cat "$RUN/selftest.txt"; exit 1; }
+---
+>   python3 -I -B "$IN/verdict69b.py" --selftest > "$RUN/selftest.txt" || { cat "$RUN/selftest.txt"; exit 1; }
+120c128
+<     python3 -I -B "$IN/verdict69z.py" "$RUN/times.out" "$IN/fresh69z.tsv"; } > "$RUN/verdict.txt" || exit 1
+---
+>     python3 -I -B "$IN/verdict69b.py" "$RUN/times.out" "$IN/timed69b.tsv"; } > "$RUN/verdict.txt" || exit 1
