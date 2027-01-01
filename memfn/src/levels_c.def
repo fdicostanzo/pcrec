@@ -10,7 +10,8 @@
  * levels.c alone (D204 add. 1). Served: the V form's block writers
  * (window_vform.c), vrun's and mfind's level writers (vrun.c) and vany's
  * (vany.c), whose own spelling tables moved here at R-64 U1 (walk_vector.md
- * §3.2 H2 "Spellings"; neon_v.md §4.3, r212 N1-2).
+ * §3.2 H2 "Spellings"; neon_v.md §4.3, r212 N1-2), and the walk form's
+ * level bodies (window_find.c, R-64 U3; walk_vector.md §4.2).
  *
  * MF_LEVEL_OP(op)
  *   op     an op's id (kit.h's LC_* enum, generated from these lines in this
@@ -50,6 +51,15 @@ MF_LEVEL_OP(LC_TBL2)
 MF_LEVEL_OP(LC_TBL1)
 MF_LEVEL_OP(LC_TST)
 MF_LEVEL_OP(LC_MINV)
+/* the walk form's level bodies (walk_vector.md §4.2's op list, R-64 U3):
+   x86's range membership (w16) and NEON's first-lane reduction (q16, the
+   0xFF lanes narrowed by 4 to a 64-bit mask) */
+MF_LEVEL_OP(LC_SUB)
+MF_LEVEL_OP(LC_MINU)
+MF_LEVEL_OP(LC_SHRN)
+MF_LEVEL_OP(LC_REIN16)
+MF_LEVEL_OP(LC_REIN64)
+MF_LEVEL_OP(LC_LANE64)
 
 MF_LEVEL_C(LV_X86_W16, LC_TYPE,     "__m128i")
 MF_LEVEL_C(LV_X86_W16, LC_SET1,     "_mm_set1_epi8")
@@ -63,6 +73,8 @@ MF_LEVEL_C(LV_X86_W16, LC_SETV,     "_mm_set_epi8")
 MF_LEVEL_C(LV_X86_W16, LC_XOR,      "_mm_xor_si128")
 MF_LEVEL_C(LV_X86_W16, LC_SRLI16,   "_mm_srli_epi16")
 MF_LEVEL_C(LV_X86_W16, LC_SETZERO,  "_mm_setzero_si128")
+MF_LEVEL_C(LV_X86_W16, LC_SUB,      "_mm_sub_epi8")
+MF_LEVEL_C(LV_X86_W16, LC_MINU,     "_mm_min_epu8")
 
 MF_LEVEL_C(LV_X86_W32, LC_TYPE,     "__m256i")
 MF_LEVEL_C(LV_X86_W32, LC_SET1,     "_mm256_set1_epi8")
@@ -87,3 +99,7 @@ MF_LEVEL_C(LV_A64_Q16, LC_TBL2,     "vqtbl2q_u8")
 MF_LEVEL_C(LV_A64_Q16, LC_TBL1,     "vqtbl1q_u8")
 MF_LEVEL_C(LV_A64_Q16, LC_TST,      "vtstq_u8")
 MF_LEVEL_C(LV_A64_Q16, LC_MINV,     "vminvq_u8")
+MF_LEVEL_C(LV_A64_Q16, LC_SHRN,     "vshrn_n_u16")
+MF_LEVEL_C(LV_A64_Q16, LC_REIN16,   "vreinterpretq_u16_u8")
+MF_LEVEL_C(LV_A64_Q16, LC_REIN64,   "vreinterpret_u64_u8")
+MF_LEVEL_C(LV_A64_Q16, LC_LANE64,   "vget_lane_u64")

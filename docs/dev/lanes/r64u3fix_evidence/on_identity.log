@@ -1,0 +1,18 @@
+on identity: 7378 distinct corpus patterns, ref /var/tmp/pcrec-claude/scratch/r64u3/ros/S5653-clean/build/pcrec, tip /var/tmp/pcrec-claude/scratch/r64u3fix/pcrec.emitfix
+default    byte  c-default movers 0 | refused by both 583 of 7378
+default    byte  c-vm      movers 0 | refused by both 583 of 7378
+default    utf8  c-default movers 0 | refused by both 509 of 7378
+default    utf8  c-vm      movers 0 | refused by both 540 of 7378
+x86-64     byte  c-default movers 0 | refused by both 583 of 7378
+x86-64     byte  c-vm      movers 0 | refused by both 583 of 7378
+x86-64     utf8  c-default movers 0 | refused by both 509 of 7378
+x86-64     utf8  c-vm      movers 0 | refused by both 539 of 7378
+x86-64-v3  byte  c-default movers 0 | refused by both 583 of 7378
+x86-64-v3  byte  c-vm      movers 0 | refused by both 583 of 7378
+x86-64-v3  utf8  c-default movers 0 | refused by both 509 of 7378
+x86-64-v3  utf8  c-vm      movers 0 | refused by both 539 of 7378
+armv8-a    byte  c-default movers 0 | refused by both 583 of 7378
+armv8-a    byte  c-vm      movers 0 | refused by both 583 of 7378
+armv8-a    utf8  c-default movers 0 | refused by both 509 of 7378
+armv8-a    utf8  c-vm      movers 0 | refused by both 539 of 7378
+on identity: PASS (movers 0)

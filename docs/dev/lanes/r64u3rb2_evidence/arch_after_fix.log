@@ -1,0 +1,38 @@
+CC="gcc-16" bash tests/memfn/run_arch_blind.sh
+== C4: the arch-blindness detector (tests/memfn/c4_allowlist.tsv) ==
+scan: 235 hits in 148 (scope, file, class) groups (doc 1, tests 234); allowlist 148 rows, 235 hits allowed
+PASS: allowlist total 235 >= K35 floor 148
+PASS: no architecture vocabulary outside the allowlist (235 hits all allowed)
+plants derived from 'gcc-16' (box arm64): flags accepted -march=native -mcpu=native -march=armv8.2-a+sve -march=armv8-a+crc+crypto
+PASS: data-scope control tests/ds/data.rxt: class-1 hits at lines [1, 2, 15, 16, 18, 21, 22, 24, 32, 35, 38, 40, 42, 45, 52, 55, 57, 58]
+PASS: data-scope control tests/ds/listing.tsv: class-1 hits at lines [1, 2, 4, 6, 7]
+PASS: data-scope control tests/ds/subj.tsv: class-1 hits at lines []
+PASS: data-scope control tests/ds/chdr.tsv: class-1 hits at lines [3]
+PASS: data-scope control tests/ds/noheader.tsv: class-1 hits at lines [1, 2]
+PASS: data-scope control tests/ds/late.tsv: class-1 hits at lines [1, 3]
+PASS: data-scope control tests/ds/chdr2.tsv: class-1 hits at lines [3]
+PASS: data-scope control tests/ds/oneword.tsv: class-1 hits at lines [2]
+PASS: data-scope control tests/ds/t.sh: class-1 hits at lines [1]
+PASS: data-scope control tests/ds/t.py: class-1 hits at lines [1]
+PASS: data-scope control tests/ds/t.c: class-1 hits at lines [1]
+PASS: data-scope control src/gen/plant.rxt: class-1 hits at lines [1, 2]
+PASS: data-scope control src/gen/plant.tsv: class-1 hits at lines [2]
+PASS: mask_rxt keeps each data line's keyword and every line number
+PASS: mask_data masks only tests .rxt and .tsv
+PASS: file-scope control: a box name inside the 2 exempt generated-data files is not a hit
+PASS: file-scope control: the same box name in a non-generated source file IS a hit
+PASS: class 1 (isa-name): 8/8 compiler-derived plants hit
+PASS: class 2 (arch-macro): 9/9 compiler-derived plants hit
+PASS: class 3 (intrinsic): 8/8 compiler-derived plants hit
+PASS: class 4 (intrin-header): 4/4 compiler-derived plants hit
+PASS: class 5 (targeting): 4/4 compiler-derived plants hit
+PASS: class 6 (arch-noun): 2/2 compiler-derived plants hit
+PASS: class 7 (kit-identity): 3/3 synthetic (author-chosen) plants hit
+PASS: class 8 (reads-kit-output): 1/1 synthetic (author-chosen) plants hit
+PASS: class 9 (include-graph): 2/2 synthetic (author-chosen) plants hit
+PASS: negative control: hex escapes (\x86 in a .rxt subject and a C string) are not hits
+PASS: population gcc15.2-x86_64-ubuntubudu class 1 (isa-name): 37/37 plants hit (18 flag-set dumps)
+PASS: population gcc15.2-x86_64-ubuntubudu class 2 (arch-macro): 48/48 plants hit (18 flag-set dumps)
+PASS: empty-dump control: gcc15.2-x86_64-ubuntubudu/m_abm.txt emptied in a scratch copy is refused
+checks passed: 32
+checks failed: 0

@@ -1,0 +1,5 @@
+== cut
+control done
+== cut_onepass
+MISMATCH cut control: the w16 cell of the synthetic text kept 'ctl__w16,ctlq_free,ctlq_outer', not 'ctl__w16,ctlq_free' (a selector over a dropped wider helper must drop, with its callers)
+control done

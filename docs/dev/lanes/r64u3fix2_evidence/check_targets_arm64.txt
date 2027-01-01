@@ -1,0 +1,4 @@
+targets-check: host cell gcc-m32 SKIPPED (gcc-16 -m32 -E failed)
+targets-check: host cell gcc-mx32 SKIPPED (gcc-16 -mx32 -E failed)
+targets-check: needs suffice: level LV_A64_Q16 (stamp q16) compiled at -march=armv8-a+nosimd+simd
+targets-check: ok: 2 families, 4 targets, 1 compared against gcc-16 -march, 2 skipped (another family), host MF_FAM_AARCH64, 2 host cells (2 skipped), level admission 1 admitted + 1 refused against gcc-16, features complete at 1 targets over 1 vocabulary tokens, needs suffice at 1 levels (2 skipped), 0 host-family legs SKIPPED (rule 3)

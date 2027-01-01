@@ -250,7 +250,7 @@ def load_bounds(path):
 # READY-U1-6): listed by name, their count a floor of its own.
 UNROUTED = ('vany-w16', 'vany-w32')
 UNROUTED_FLOOR = 2
-PINNED_FLOOR = 6
+PINNED_FLOOR = 9   # + the walk's three rows (R-64 U3: walk-vector-w32/w16/q16)
 
 
 def formlv_rows(path, bad, ids=None):
@@ -360,7 +360,7 @@ def main():
     pinned = [r for r in rows if r[0] not in UNROUTED]
     if len(pinned) < PINNED_FLOOR:
         bad('formlevels.def: %d pinned rows (floor %d: vrun-w16/w32, mfind-w16/w32, '
-            'span-vector-w32/q16)' % (len(pinned), PINNED_FLOOR))
+            'span-vector-w32/q16, walk-vector-w32/w16/q16)' % (len(pinned), PINNED_FLOOR))
     unrouted = [r for r in rows if r[0] in UNROUTED]
     if len(unrouted) != UNROUTED_FLOOR:
         bad('formlevels.def: %d of the %d UNROUTED rows %s found'

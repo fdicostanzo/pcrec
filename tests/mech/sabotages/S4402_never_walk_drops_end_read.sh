@@ -5,6 +5,7 @@
 SAB_ID='S4402-never-walk-drops-end-read'
 SAB_FILE='src/ir/dfa.c'
 SAB_SUITES='harness core'
+SAB_HARNESS_TARGET="tests/assertions/never_reach.rxt"
 SAB_DESC='the forward run walk ignores accepts read in the END view, so end-anchored patterns that match are declared never-matching'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4402.'
 SAB_REACH='"$PCREC" --features all -p rx -o r.c --pattern "a\\z" && grep -q "_DFA_SCAN" r.c && ! grep -q "_DFA_SCAN *\"empty\"" r.c && echo REACH-END-READ'

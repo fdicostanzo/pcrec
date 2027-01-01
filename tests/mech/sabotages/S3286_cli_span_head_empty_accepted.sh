@@ -3,6 +3,7 @@
 SAB_ID="S3286-cli-span-head-empty-accepted"
 SAB_FILE="cli/main.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:shell"
 SAB_DESC="the CLI lever span-head option accepts an empty value (as head 0): the refused-spelling row must red"
 SAB_DOC_FIGURE="Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3286. lane formsfixd 2026-11-17."
 SAB_EXPECT=DETECTED

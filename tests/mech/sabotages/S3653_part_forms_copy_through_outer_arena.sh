@@ -16,6 +16,7 @@
 SAB_ID="S3653-part-forms-copy-through-outer-arena"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES='compound'
+SAB_GROUPS="compound:k235"
 SAB_DESC="a part's forms string copied into the enclosing compile's arena again (the pre-F4 K163 shape): the lent count reads nonzero and every compound compile refuses at the outer point"
 SAB_DOC_FIGURE="OWED: first mech run at F4 (lane f4, queue key 200-f4-mech). Expected: compound red (the split compile refuses with the K163 internal error)."
 SAB_EXPECT=DETECTED

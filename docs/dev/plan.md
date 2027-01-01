@@ -96,8 +96,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     OBSERVATION (owner, 2026-12-30): "it would seem like this form of DFA would work well in many anchored situations. It might also be an island approach." KNOWN beside it: match-here, code against today: 94 of 126 decided cells faster, 14 patterns won and 5 lost (jumptab).
   - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
     filed: 2026-12-26 owner (D239, design and build go)
-    status (2026-12-27): design rev 2, cut to the loop in its own function (D240), needs text fixes only (r395)
-    next: design rev 4: the loop a macro by default (0 machine code moved), the function under a vector level (D240 add. 1), a critic; then the shared relation, the macro (LANDED 12-29, 43146529c), the vector rows (kit U3)
+    status (2026-12-31): the vector rows (kit U3) LANDED ef1fc7513, abi 122, opt-in only: 0 default artifacts move; the loop itself is a macro by default (43146529c)
+    next: nothing owed for the default; a timing of the vector levels when someone asks for them (D210: SIMD last). The design's history: rev 2 cut to the loop in its own function (D240), rev 4 a macro by default (D240 add. 1)
     refs: D239, D240 add. 1, D210; memfn/docs/requests.md R-64; [WALK-TABLE]
   - [WALK-GAIN] STATE:not-started — why the byte loop in an inline function was 11 to 14 % faster on ordinary text
     filed: 2026-12-29 owner ("save an item to figure out why there was a gain with inline fn in the first place"; D240 add. 1)
@@ -1395,6 +1395,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the next composed sabotage row, or the next row whose red comes only from pins or from a sibling defect
   refs: docs/dev/reviews/2026-12-04-r170-u2e2b1.md (CHECKSNEW-1, CHECKSNEW-7, lesson 2); tests/mech/sabotages/S3999_marked_conjunct_composed.sh; tests/mech/run_sabotage_matrix.sh
   General form: one optional row field (a literal or ERE) that the row's red arm log must contain, so a row is red on its named line and not on collateral.
+  also (2026-12-31, r446 F3, F11, F12): a row states which of its arms must be red (the run only lists an arm that caught nothing); S194's harness arm cannot fail (dropped expectations shrink the count); one sourced helper for group selection (list, unknown, undeclared, nothing ran, summary line) when the next section wants groups.
 - [STRICT-HARNESS] STATE:not-started — `make strict` compiles cli/main.c without -DPCREC_HARNESS: the lever code escapes -Werror
   filed: 2026-12-04 manager (review r170 ruling 3 (c), MEMSTRUCT-6's strict gap; written by lane u2e2b1fix)
   status (2026-12-04): filed; pre-existing, larger since [CHECKERS] U2e-2 R3 (the lever arm, three lever_parse_* parsers, harness_measures_load); clean under -Wall -Wextra -Wshadow -Werror when compiled by hand (r170; u2e2b1fix)
@@ -1507,7 +1508,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   Cheapest at 3.0b's one MF_SITE_ABI event if ever wanted.
 - [TEST-REVIEW] STATE:not-started — testing review: where function-level tests would add to the path tests
   filed: 2026-11-08 Frank ("Start an unscheduled testing review item with these notes"), from his question on unit tests vs integration tests
-  status (2026-11-08): UNSCHEDULED; notes only, nothing designed or built
+  status (2026-12-31): UNSCHEDULED; nothing built. Adds r450 F5 (also run the 1,260 prefiltered VM blocks with the VM alone) and F8 (suites besides the corpus may have lost their VM; trigger: a full planted-bug run shows it)
   next: when scheduled, a review lane weighs the body's three candidates (fact-function driver, seam record tests, deny-upstream witnesses) against the test-harness-minimal rule
   refs: docs/design/plan_row_bodies/TEST-REVIEW.md; [IR-FORM]; D153; docs/dev/lanes/mechtri_report.md (lane/mechtri)
 - [REVIEW-GATE] STATE:not-started — tool-enforced process: review class from the diff, a push gate for missing rounds

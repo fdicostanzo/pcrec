@@ -39,6 +39,12 @@ MEMFN_FORMS `span-vector@q16`), `--memfn=no-span-vector` (0 / 0, no token: the d
 and `--memfn=no-span-vector-q16` (1 / 0: the new deny denies something). Red when the q16 row's
 deny column is NULL.
 
+THE ARM64 WALK DENY CELLS (WA64_CELLS; R-64 U3, walk_vector.md rev 4.1 §6 S5662, r390 F24): three
+text-only cells at `-fmemfn-simd=armv8-a`, any host, on `\d{8}` (a walk site): default (1 walk
+level helper `<H>wv__<q16>`, MEMFN_FORMS naming `walk-vector@q16`), `--memfn=no-walk-vector-q16`
+(0, no walk token: the level deny denies something) and `--memfn=no-walk-vector` (0, no token).
+Red when the q16 walk row's deny column is unread (mech S5662).
+
 SPAN-SEED (§10.1): the 41 patterns of tests/memfn/span_seed.rxt (read with
 `pcrec --list-source`, never a copied list), at width 32 and 4095, byte AND
 `-e utf8`, at the SIMD layer: the V sites by the k source (each site's first
@@ -246,6 +252,30 @@ A64_CELLS = [
     ('no-span-vector-q16 (the level row alone)', ['--memfn=no-span-vector-q16'], 1, 0, None),
 ]
 FORMS = re.compile(r'#define RXA_MEMFN_FORMS "([^"]*)"')
+# THE ARM64 WALK DENY CELLS: (id, extra flags, walk level helpers, walk token wanted)
+WA64_PATTERN = r'\d{8}'
+WA64_CELLS = [
+    ('walk default', [], 1, True),
+    ('no-walk-vector-q16 (the walk level row alone)', ['--memfn=no-walk-vector-q16'], 0, False),
+    ('no-walk-vector (the form)', ['--memfn=no-walk-vector'], 0, False),
+]
+
+
+def wa64_cell(num, cell, pcrec):
+    """One arm64 walk deny cell's verdicts: [(ok, message)]."""
+    lab, flags, want, tok_want = cell
+    text = render(pcrec, WA64_PATTERN, 32, flags + [A64])
+    if text is None:
+        return [(False, 'walk deny cell %d %s: pcrec failed to render' % (num, lab))]
+    st = LEVEL['a64stamp']
+    n = len(re.findall(r'(?m)^static inline [^\n]*\bsize_t rxa_mf\d+_wv__%s\(' % re.escape(st), text))
+    m = FORMS.search(text)
+    toks = (m.group(1) if m else '').split(',')
+    tok = 'walk-vector@%s' % st in toks
+    return [(n == want and tok == tok_want,
+             'walk deny cell %d %s %s %s: %d walk level helper(s) __%s, MEMFN_FORMS %r (literal %d, token %s)'
+             % (num, lab, WA64_PATTERN, ' '.join(flags), n, st, m.group(1) if m else None, want,
+                'wanted' if tok_want else 'absent'))]
 
 
 def a64_cell(num, cell, pcrec):
@@ -309,6 +339,9 @@ def run(pcrec, harness, trace, ok, bad, jobs=4, tree=TREE, levels=None):
                 ok() if good else bad(msg)
             n += 1
         for res in ex.map(lambda ic: a64_cell(ic[0], ic[1], pcrec), enumerate(A64_CELLS, 1)):
+            for good, msg in res:
+                ok(msg) if good else bad(msg)
+        for res in ex.map(lambda ic: wa64_cell(ic[0], ic[1], pcrec), enumerate(WA64_CELLS, 1)):
             for good, msg in res:
                 ok(msg) if good else bad(msg)
         distinct = check_cells(bad)

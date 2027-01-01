@@ -3,6 +3,7 @@
 SAB_ID="S3984-rxt-compile-declines-compound"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:k175,k235,shell"
 SAB_DESC="the compound walk is gated on a definition set or composer again: an .rxt target never admits a compound (K175)"
 SAB_DOC_FIGURE="Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3984. lane rxtcomp 2026-12-04."
 SAB_EXPECT=DETECTED

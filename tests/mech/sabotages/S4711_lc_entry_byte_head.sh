@@ -8,6 +8,7 @@
 SAB_ID="S4711-lc-entry-byte-head"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="harness"
+SAB_HARNESS_TARGET="tests/lookaround/landctx_answers.rxt"
 SAB_DESC='a widened member'\''s byte is read from its FIRST term (a context term), so the landmark, its K and the handoff read the wrong byte'
 SAB_DOC_FIGURE="Validated by plant at the lane (docs/dev/lanes/unit4_report.md \"Sabotage rows\"); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4711."
 SAB_EXPECT=DETECTED

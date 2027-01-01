@@ -20,6 +20,7 @@ Editing here: read NOTES.md first ("CLAUDE.md before the D209 reshape": independ
 - `run_g2_pctx.sh` — the LANDMARK-CONTEXT family runner (R-55 LC-1b; called from `run_g2_pres.sh`).
 - `run_pctx_card.sh` — NOT G2: the kit card `pc` (R-55 LC-1b; information only, instructions:u on Linux), its `g2/g2_pctx_card.c`.
 - `g2_vspan.py` — G2-V, the vector span (block_span.md §10.2; `run_g2_win.sh` section V).
+- `run_g2_wv.py` — G2-WV, the walk's vector levels against the scalar byte loop (walk_vector.md §9; `run_g2_win.sh` section WV, `--wv`).
 - `g2/` — the families' generators, references and drivers (`g2.h`, `g2_gen.c`, `g2_ref.c`, `g2_driver.c`, `g2_k1.c`, the simd, win, pres, pctx, vspan, mfind and any files).
 - `g2/pctx_oracle/` — the landmark-context ORACLE (D27-authored by lane lcg2; own CLAUDE.md).
 - `g2n/` — G2-N, the D27-blinded NEON V test (own CLAUDE.md).

@@ -11,6 +11,7 @@ copied number. Docs should cite this script's output, not a hand-typed count.
 ## Files
 
 - **run_sabotage_matrix.sh** — the driver.
+- **groups_sum.sh** — the check groups together print what the whole script prints (hand-run; after adding a check to `compound` or `resource`).
 - **lib/replace.py** — the ONLY thing that edits a sabotaged file.
 - **scripts/m6read_check_sab_anchors.py** (outside this directory) — the standing tripwire: anchors resolve, runner plants apply, and `--compile`: every row's plant still compiles.
 - **reach_only_selftest.sh** ([MECH-REACHONLY], 2026-10-21) — NO SUITE RUNS IT (it builds trees, about 2 min): run it by hand after any change to the runner's reach or fake code. self-test of `REACH_ONLY=1` (see its section below): a live probe, a failing probe, a declared-UNREACHED one.
@@ -25,6 +26,7 @@ copied number. Docs should cite this script's output, not a hand-typed count.
 
 ## Standing rules (kept from the Files notes)
 
+- A ROW RUNS NO MORE THAN ITS CATCH NEEDS: `SAB_GROUPS="compound:G2 resource:k7"` runs those check groups of the two sections that have them (names: each script's `GROUPS_ALL`), `SAB_HARNESS_TARGET` the named corpus files or dirs. A new row on `compound`, `resource` or `harness` states one; `MECH_FAILS_OUT=DIR` keeps each red arm's FAIL lines under their group header, which is where the names come from. An unknown group, or a selection that runs no check or case, fails.
 - `MECH_TIMES_OUT=FILE` appends `ID<TAB>SECONDS` per finished row ([CLOUD-SUITE] D: the cloud `mech` kind's shard weights, tests/ci/cloud_mech_shard.sh). Observation only.
 
 - THE RUNNER ARCHIVES HEAD PER ROW (`git archive HEAD` is re-read for EVERY sabotage): COMMIT BEFORE YOU START AND COMMIT NOTHING DURING THE RUN, or the matrix measures N trees.

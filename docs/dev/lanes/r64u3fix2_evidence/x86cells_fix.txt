@@ -1,0 +1,3 @@
+GREEN level w16 (kept 70 functions; wv: 1 ) at -march=x86-64 -mno-sse -msse2
+GREEN level w32 (kept 147 functions; wv: 3 ) at -march=x86-64 -mno-sse -mavx2
+rc=0

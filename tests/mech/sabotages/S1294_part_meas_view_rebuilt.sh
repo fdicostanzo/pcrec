@@ -3,6 +3,7 @@
 SAB_ID="S1294-part-meas-view-rebuilt"
 SAB_FILE="src/gen/memfn_sites.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:measures"
 SAB_DESC='a compound part'"'"'s kit view is rebuilt from its own Job instead of taken from its walk, so under the harness lever its art is handed the default set'
 SAB_DOC_FIGURE='MEASURED by the lane solo (docs/dev/lanes/partmeas_report.md section 4); exact re-run: bash tests/mech/run_sabotage_matrix.sh S1294.'
 SAB_EXPECT='DETECTED'

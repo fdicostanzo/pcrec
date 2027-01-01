@@ -4,6 +4,7 @@
 SAB_ID='S5472-cut-over-empty-kept'
 SAB_FILE='src/opt/derive.c'
 SAB_SUITES='compound harness'
+SAB_GROUPS="compound:K263"
 SAB_HARNESS_TARGET='tests/assertions/never_item.rxt'
 SAB_DESC='a cut whose body the split derivation pruned to EMPTY stays in the part `q`, which then needs the VM: `(?:c\G)?+` is refused with an internal error'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5472.'

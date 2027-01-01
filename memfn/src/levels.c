@@ -149,6 +149,12 @@ int kit_level_cells(mf_art *art, unsigned lv, unsigned b, const unsigned *ops, s
     return 0;
 }
 
+/* kit.h: level lv's cells for one published op list. */
+int kit_level_ops(mf_art *art, unsigned lv, unsigned b, const kit_ops *l, const char *c[LC_NOP])
+{
+    return kit_level_cells(art, lv, b, l->op, l->n, c);
+}
+
 /* kit.h: THE LEVEL BLOCK. */
 int kit_level_block(mf_sink *o, uint32_t *includes, unsigned lv, kit_lvl_text text,
                     void *ctx)

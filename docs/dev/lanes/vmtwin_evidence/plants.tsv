@@ -1,0 +1,267 @@
+# 266 rows
+S-U3	harness	DETECTED	src/core/fold.c	tests/utf8 narrowed	built	1	-	-	2	0
+S-U12	harness	DETECTED	src/parse/ucd_tables.c	tests/utf8 narrowed	built	0	0	0	2	6
+S-U1	harness	DETECTED	src/parse/parse.c	tests/utf8 narrowed	built	0	0	0	2	6
+S-U2	harness	DETECTED	src/core/fold.c	tests/utf8 narrowed	built	0	0	0	2	6
+S-U5	harness	DETECTED	src/enc/enc_utf8.c	tests/utf8 narrowed	built	0	0	0	2	6
+S-U7	harness	DETECTED	src/opt/lower_enc.c	tests/utf8 narrowed	built	8	-	-	2	0
+S08	codegen harness	DETECTED	src/parse/parse.c	tests/base/caseless.rxt	built	6	-	-	2	0
+S09	codegen harness	DETECTED	src/parse/parse.c	tests/base/caseless.rxt	built	14	-	-	2	0
+S-U6	harness	DETECTED	src/enc/enc_utf8.c	tests/utf8 narrowed	built	0	0	0	2	6
+S1070	harness framebuffer	DETECTED	src/gen/emit_comb.c	tests/recursion/framebuffer.rxt	built	1	-	-	1	0
+S-U4	harness lookaround	DETECTED	src/opt/mrl.c	tests/lookaround narrowed	built	0	0	0	5	13
+S104	dupnamesdiff brefdiff harness	DETECTED	src/opt/atomic.c	tests/backrefs/dupnames.rxt	built	2	-	-	2	0
+S-U9	harness	UNDETECTED	src/enc/enc_utf8.c	tests/utf8 narrowed	built	0	0	0	2	5
+S110	harness reject registry	DETECTED	src/parse/registry.c	tests/backrefs/octal_class.rxt	built	12	-	-	1	0
+S10	codegen harness	DETECTED	src/core/fold.c	tests/base/caseless.rxt	built	8	-	-	2	0
+S102	brefdiff harness	DETECTED	src/opt/select_engine.c	tests/backrefs narrowed	built	0	0	0	2	4
+S112	harness brefdiff	DETECTED	src/parse/mod_backrefs.c	tests/backrefs/octal.rxt	built	21	-	-	1	0
+S113	harness brefdiff	DETECTED	src/parse/mod_backrefs.c	tests/backrefs/octal.rxt	built	3	-	-	1	0
+S103	brefdiff dupnamesdiff harness	DETECTED	src/gen/emit_vm.c	tests/backrefs narrowed	built	0	0	0	2	4
+S114	dupnamesdiff harness	DETECTED	src/gen/vm_stmt.c	tests/backrefs/dupnames.rxt	built	26	-	-	2	0
+S1157	harness assertions	DETECTED	src/ir/nfa.c	(all) narrowed	built	967	-	-	81	0
+S1152	harness assertions	DETECTED	src/parse/parse.c	(all) narrowed	built	34	-	-	90	0
+S1154	harness assertions	DETECTED	src/parse/parse.c	(all) narrowed	built	32	-	-	90	0
+S115	dupnamesdiff harness	DETECTED	src/gen/vm_stmt.c	tests/backrefs/dupnames.rxt	built	8	-	-	2	0
+S1159	harness assertions	DETECTED	src/ir/dfa.c	(all) narrowed	built	50	-	-	91	0
+S1153	assertions harness	DETECTED	src/core/ctxfn.def	(all) narrowed	built	6	-	-	90	0
+S1158	assertions harness	DETECTED	src/core/ctxfn.def	(all) narrowed	built	32	-	-	89	0
+S1174	harness assertions	DETECTED	src/parse/mod_assertions.c	(all) narrowed	built	10	-	-	91	0
+S1186	harness	BUILD-REFUSED	src/core/ctxfn.def	(all) narrowed	NO-BUILD	-	-	-	0	0
+S1187	harness	BUILD-REFUSED	src/core/internal.h	(all) narrowed	NO-BUILD	-	-	-	0	0
+S1176	harness assertions	DETECTED	src/ir/nfa.c	(all) narrowed	built	523	-	-	83	0
+S1160	harness	UNREACHED	src/ir/dfa.c	(all) narrowed	built	0	0	0	92	241
+S1161	harness assertions	DETECTED	src/gen/emit_vm.c	(all) narrowed	built	0	6	0	91	241
+S119	harness reject brefdiff	DETECTED	src/parse/parse.c	tests/backrefs narrowed	built	0	0	0	2	7
+S1172	assertions harness	DETECTED	src/core/ctxfn.def	(all) narrowed	built	0	0	0	90	244
+S120	codegen harness	DETECTED	src/gen/emit_dfa.c	tests/backrefs/dupnames.rxt	built	0	0	0	2	3
+S1175	harness assertions	DETECTED	src/gen/emit_vm.c	(all) narrowed	built	0	14	0	87	245
+S124	harness lookaround laexpand	DETECTED	src/gen/emit_vm.c	tests/lookaround narrowed	built	0	0	0	5	14
+S127	harness lookaround laexpand	DETECTED	src/opt/mrl.c	tests/lookaround/quantified.rxt	built	2	-	-	3	0
+S125	harness lookaround laexpand	DETECTED	src/gen/emit_vm.c	tests/lookaround narrowed	built	0	42	42	6	16
+S123	harness lookaround laexpand	DETECTED	src/gen/emit_vm.c	tests/lookaround narrowed	built	0	0	0	6	16
+S128	harness lookaround	DETECTED	src/parse/mod_lookaround.c	tests/lookaround narrowed	built	0	0	0	4	12
+S129	harness lookaround laexpand	DETECTED	src/gen/emit_vm.c	tests/lookaround narrowed	built	0	42	42	4	13
+S130	harness lookaround laexpand	DETECTED	src/gen/emit_vm.c	tests/lookaround narrowed	built	0	66	66	5	13
+S1188	harness assertions	DETECTED	src/facts/startanch.c	(all) narrowed	built	0	0	0	97	247
+S133	codegen harness	DETECTED	src/gen/emit_vm.c	tests/lookaround/lookbehind.rxt	built	0	0	0	3	8
+S1388	harness	DETECTED	src/parse/mod_named_groups.c	tests/named_groups/utf8_names.rxt	built	18	-	-	0	0
+S134	codegen harness	DETECTED	src/gen/emit_vm.c	tests/lookaround/lookbehind.rxt	built	0	0	0	3	7
+S1193	harness assertions	DETECTED	src/facts/endwin.c	(all) narrowed	built	0	0	0	102	247
+S1389	harness	DETECTED	src/parse/mod_named_groups.c	tests/named_groups/utf8_names.rxt	built	1	-	-	1	0
+S135	harness lookaround laexpand	DETECTED	src/gen/emit_vm.c	tests/lookaround narrowed	built	0	11	11	5	12
+S140	harness lookaround	DETECTED	src/gen/emit_dfa.c	tests/lookaround/prefilter.rxt	built	0	0	6	1	2
+S136	harness lookaround	DETECTED	src/parse/mod_lookaround.c	tests/lookaround narrowed	built	0	82	82	4	12
+S1452	harness	DETECTED	src/parse/parse.c	tests/modifiers/optrun_group.rxt	built	15	-	-	1	0
+S1453	harness	DETECTED	src/parse/parse.c	tests/utf8/octal_wide.rxt	built	21	-	-	0	0
+S143	harness recursion	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	0	0	0	9	25
+S144	harness recursion	DETECTED	src/gen/vm_stmt.c	tests/recursion narrowed	built	0	0	0	9	25
+S145	harness recursion	DETECTED	src/gen/vm_stmt.c	tests/recursion narrowed	built	0	0	0	9	26
+S146	harness recursion	DETECTED	src/gen/vm_stmt.c	tests/recursion narrowed	built	0	0	0	8	27
+S147	harness recursion	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	0	0	0	8	28
+S155	harness recursion framebuffer	DETECTED	src/gen/emit_vm.c	tests/recursion/framebuffer.rxt	built	0	0	0	1	1
+S156	harness recursion	DETECTED	src/opt/mrl.c	tests/recursion/quantified.rxt	built	18	-	-	28	0
+S151	harness recursion	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	0	0	0	9	51
+S157	harness recursion	DETECTED	src/opt/possessify.c	tests/recursion/quantified.rxt	built	0	4	4	7	13
+S152	harness recursion	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	0	0	0	9	73
+S154	harness recursion	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	0	373	358	12	79
+S161	harness recursion registry	DETECTED	src/parse/mod_backrefs.c	tests/recursion/dupnames.rxt	built	28	-	-	1	0
+S1480	mrl harness	DETECTED	src/core/internal.h	(all) narrowed	built	1723	-	-	155	0
+S160	harness recursion rungdiff	UNDETECTED	src/opt/revdet.c	tests/recursion narrowed	built	0	0	0	13	32
+S159	harness recursion	DETECTED	src/opt/atomic.c	tests/recursion narrowed	built	0	0	0	14	32
+S1641	dupnamesdiff brefdiff harness	DETECTED	src/core/kindrow.def	tests/backrefs/dupnames.rxt	built	3	-	-	3	0
+S162	harness recursion	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	0	0	0	10	67
+S1702	harness	DETECTED	src/gen/emit_dfa.c	tests/litscan/handoff_vm.rxt	built	8	-	-	6	0
+S1703	harness	DETECTED	src/gen/emit_vm.c	tests/litscan/handoff_vm.rxt	built	4	-	-	7	0
+S1700	harness	DETECTED	memfn/src/precheck.c	tests/litscan/handoff_vm.rxt	built	226	-	-	7	0
+S165	harness recursion	DETECTED	src/opt/select_engine.c	tests/recursion narrowed	built	0	0	0	18	32
+S167	harness recursion	DETECTED	src/parse/mod_recursion.c	tests/recursion narrowed	built	0	0	0	18	32
+S174	harness codegen facts	DETECTED	src/opt/atomic.c	tests/captures/basic.rxt	built	3	-	-	2	0
+S179	harness framebuffer codegen	DETECTED	src/gen/emit_comb.c	tests/recursion/framebuffer.rxt	built	1	-	-	1	0
+S176	harness recursion	DETECTED	src/opt/select_engine.c	tests/recursion/prefilter.rxt	built	0	0	0	1	2
+S180	harness framebuffer	DETECTED	src/gen/emit_comb.c	tests/recursion/framebuffer.rxt	built	2	-	-	2	0
+S1638	harness	DETECTED	src/core/kindrow.def	tests/possessify/composition_d27.rxt	built	18	-	-	114	0
+S181	harness framebuffer stackdepth codegen	DETECTED	src/gen/emit_vm.c	tests/recursion/framebuffer.rxt	built	7	-	-	1	0
+S183	harness framebuffer codegen	DETECTED	src/gen/emit_comb.c	tests/recursion/framebuffer.rxt	built	3	-	-	7	0
+S182	harness framebuffer codegen	DETECTED	src/gen/emit_vm.c	tests/recursion/framebuffer.rxt	built	8	-	-	13	0
+S1847	harness	DETECTED	src/gen/emit_vm.c	tests/rungselect/rungselect.rxt	built	1409	-	-	4	0
+S1848	clspack harness	DETECTED	src/gen/emit_vm.c	tests/base/clspack_atoms.rxt	built	46	-	-	1	0
+S184	harness framebuffer codegen	COMPILE-CATCH	src/gen/emit_vm.c	tests/recursion/framebuffer.rxt	built	16	-	-	0	0
+S1196	harness possdiff	DETECTED	src/opt/possessify.c	(all) narrowed	built	0	0	0	91	273
+S189	anchdiff harness	DETECTED	src/opt/dfamemo.c	tests/base/alternation.rxt	built	0	0	0	1	3
+S1845	harness	DETECTED	src/gen/vm_stmt.c	tests/backrefs narrowed	built	0	38	38	2	4
+S190	anchdiff anchoredmatch harness	DETECTED	src/gen/emit_dfa.c	tests/base/groups.rxt	built	0	0	0	2	4
+S1905	harness	DETECTED	src/facts/desc.c	tests/litscan/spanarms.rxt	built	10	-	-	28	0
+S1846	harness	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	0	0	0	10	28
+S1906	harness	DETECTED	src/facts/desc.c	tests/litscan/spanarms.rxt	built	6	-	-	28	0
+S178	harness atomicdiff	UNDETECTED	src/core/compile.c	tests/atomic_groups	built	0	0	0	28	35
+S1925	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	561	-	-	27	0
+S1926	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	9	-	-	27	0
+S1915	harness	DETECTED	src/facts/req.c	(all) narrowed	built	319	-	-	81	0
+S1927	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	4	-	-	26	0
+S1955	harness	DETECTED	src/gen/emit_dfa.c	tests/litscan/handoff_vm.rxt	built	33	-	-	5	0
+S206	pfcollapse resource harness	DETECTED	src/facts/widths.c	tests/base/bounded_repeats.rxt	built	8	-	-	2	0
+S207	pfcollapse resource harness	DETECTED	src/facts/widths.c	tests/base/bounded_repeats.rxt	built	54	-	-	1	0
+S1916	harness	DETECTED	src/facts/req.c	(all) narrowed	built	424	-	-	81	0
+S214	harness	DETECTED	memfn/src/generic.c	tests/base/bounded_repeats.rxt	built	6	-	-	2	0
+S210	reject harness	DETECTED	src/parse/parse.c	tests/base/groups.rxt	built	0	0	0	2	4
+S1917	harness	DETECTED	src/facts/req.c	(all) narrowed	built	253	-	-	81	0
+S209	limits vmidentity harness	DETECTED	src/gen/emit_vm.c	tests/base/bounded_repeats.rxt	built	0	0	0	2	7
+S1919	harness	DETECTED	src/facts/req.c	(all) narrowed	built	4	-	-	81	0
+S228	harness	DETECTED	src/gen/clskit.c	tests/base/cls_fold.rxt	built	0	7	7	1	2
+S22	harness	DETECTED	src/parse/mod_modifiers.c	tests/modifiers/reset.rxt	built	1	-	-	1	0
+S227	scanedge harness	DETECTED	src/gen/emit_dfa.c	tests/assertions narrowed	built	0	0	0	6	15
+S218	searchpinned harness	DETECTED	src/gen/emit_dfa.c	(all) narrowed	built	0	0	0	86	232
+S219	searchpinned harness	DETECTED	src/gen/emit_dfa.c	(all) narrowed	built	0	0	0	86	232
+S220	searchpinned harness	DETECTED	src/gen/emit_dfa.c	(all) narrowed	built	0	0	0	85	231
+S221	searchpinned harness	DETECTED	src/gen/emit_dfa.c	(all) narrowed	built	0	0	0	85	231
+S262	harness	DETECTED	src/ir/dfa.c	(all) narrowed	built	0	0	0	82	232
+S263	prechecks harness	DETECTED	src/gen/emit_dfa.c	(all) narrowed	built	0	0	0	80	232
+S265	harness prechecks	DETECTED	memfn/src/precheck.c	(all) narrowed	built	190	-	-	87	0
+S266	prechecks harness	DETECTED	src/core/findings.c	(all) narrowed	built	57	-	-	87	0
+S267	harness prechecks	DETECTED	memfn/src/runcmp.c	(all) narrowed	built	488	-	-	90	0
+S268	harness prechecks altdiff	DETECTED	src/facts/req.c	(all) narrowed	built	90	-	-	96	0
+S304	harness	DETECTED	src/core/cpset.c	tests/litscan/litrun.rxt	built	0	14	3	12	19
+S3076	harness	DETECTED	src/gen/emit_dfa.c	tests/litscan/handoff_vm.rxt	built	806	-	-	2	0
+S294	prechecks harness	DETECTED	src/core/findings.c	(all) narrowed	built	149	-	-	84	0
+S3132	harness	DETECTED	src/facts/req.c	tests/rungselect/rungselect.rxt	built	195	-	-	5	0
+S3130	harness facts	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	4	-	-	24	0
+S3261	harness	BUILD-REFUSED	src/core/limits.def	(all) narrowed	NO-BUILD	-	-	-	0	0
+S320	codegen harness	DETECTED	src/core/cpset.c	tests/litscan/litrun.rxt	built	0	0	0	7	17
+S3262	harness	BUILD-REFUSED	src/core/limits.def	(all) narrowed	NO-BUILD	-	-	-	0	0
+S3365	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	170	-	-	27	0
+S3366	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	20	-	-	25	0
+S3367	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	17	-	-	25	0
+S3368	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	4	-	-	26	0
+S264	harness prechecks	DETECTED	src/gen/emit_dfa.c	(all) narrowed	built	0	12	12	83	220
+S3369	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	2	-	-	24	0
+S3370	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	2	-	-	24	0
+S3371	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	3	-	-	24	0
+S269	prechecks harness	DETECTED	src/gen/emit_dfa.c	(all) narrowed	built	0	0	0	105	203
+S3372	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	4	-	-	24	0
+S3373	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	2	-	-	24	0
+S3374	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	1	-	-	24	0
+S273	recidentity brefdiff harness	DETECTED	src/gen/vm_stmt.c	(all) narrowed	built	0	0	0	87	204
+S270	prechecks harness	DETECTED	memfn/src/presence.c	(all) narrowed	built	0	0	0	88	204
+S3375	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	2	-	-	24	0
+S3376	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	2	-	-	24	0
+S3377	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	3	-	-	24	0
+S3378	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	2	-	-	25	0
+S3406	harness	DETECTED	src/gen/emit_dfa.c	tests/litscan/spanarms.rxt	built	20	-	-	25	0
+S3408	facts harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	298	-	-	29	0
+S3409	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	110	-	-	24	0
+S3411	harness	COMPILE-CATCH	src/gen/emit_dfa.c	tests/litscan/spanarms.rxt	built	1002	-	-	23	0
+S3412	harness	DETECTED	src/gen/emit_dfa.c	tests/litscan/spanarms.rxt	built	304	-	-	24	0
+S3595	harness core	DETECTED	src/core/arena.c	(all) narrowed	built	6477	-	-	13	0
+S3440	harness possdiff	DETECTED	src/opt/possessify.c	tests/possessify/possessify.rxt	built	66	-	-	23	0
+S3599	harness core	DETECTED	src/opt/minimize.c	(all) narrowed	built	6477	-	-	16	0
+S3407	harness	UNDETECTED	src/gen/emit_dfa.c	tests/litscan/spanarms.rxt	built	0	0	0	25	42
+S329	prechecks harness	DETECTED	src/core/findings.c	(all) narrowed	built	0	0	0	79	197
+S3678	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	123	-	-	26	0
+S3613	harness core	DETECTED	src/gen/clskit.c	(all) narrowed	built	361	-	-	75	0
+S3680	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	6	-	-	27	0
+S3615	harness core	DETECTED	src/parse/mod_uprops.c	(all) narrowed	built	116	-	-	78	0
+S3688	harness lookaround	DETECTED	src/opt/select_engine.c	tests/lookaround narrowed	built	0	0	0	5	14
+S3643	harness core	DETECTED	src/gen/clskit.c	(all) narrowed	built	164	-	-	79	0
+S3818	harness	DETECTED	src/ir/dfa.c	(all) narrowed	built	6477	-	-	15	0
+S3822	harness	DETECTED	src/core/limits.c	(all) narrowed	built	6477	-	-	14	0
+S3714	harness	DETECTED	src/facts/req.c	tests/litscan/spanarms.rxt	built	24	-	-	27	0
+S390	harness	DETECTED	src/enc/enc_utf8.c	tests/utf8/wclass_illformed.rxt	built	32	-	-	8	0
+S391	harness	DETECTED	src/enc/enc_utf8.c	tests/utf8/wclass_illformed.rxt	built	16	-	-	8	0
+S400	clspack harness	DETECTED	src/gen/emit_vm.c	tests/base/clspack_atoms.rxt	built	10	-	-	1	0
+S403	clspack harness	COMPILE-CATCH	src/gen/emit_vm.c	tests/base/clspack_atoms.rxt	built	46	-	-	1	0
+S434	harness	DETECTED	src/gen/clskit.c	tests/base/clskit_range_top.rxt	built	3	-	-	0	0
+S443	codegen harness	DETECTED	memfn/src/runcmp.c	tests/litscan/litrun.rxt	built	52	-	-	9	0
+S444	codegen harness	DETECTED	memfn/src/runcmp.c	tests/litscan/litrun.rxt	built	21	-	-	8	0
+S440	harness	DETECTED	src/core/compile.c	tests/assertions narrowed	built	0	0	0	6	13
+S445	harness	DETECTED	memfn/src/runcmp.c	tests/litscan/litrun.rxt	built	142	-	-	8	0
+S3826	harness	DETECTED	src/ir/dfa.c	(all) narrowed	built	12	-	-	77	0
+S463	harness prechecks	DETECTED	src/gen/emit_dfa.c	tests/litscan/handoff.rxt	built	248	-	-	20	0
+S464	harness	DETECTED	memfn/src/precheck.c	tests/litscan/handoff.rxt	built	117	-	-	20	0
+S4650	harness	DETECTED	memfn/src/compose.c	tests/litscan/spanarms.rxt	built	2735	-	-	10	0
+S4402	harness core	DETECTED	src/ir/dfa.c	(all) narrowed	built	317	-	-	77	0
+S465	harness prechecks	DETECTED	src/facts/req.c	tests/litscan/handoff.rxt	built	61	-	-	18	0
+S466	harness prechecks	DETECTED	src/facts/req.c	tests/litscan/handoff.rxt	built	88	-	-	19	0
+S468	harness prechecks	DETECTED	src/gen/emit_dfa.c	tests/litscan/handoff.rxt	built	3	-	-	21	0
+S469	harness prechecks	DETECTED	src/gen/emit_vm.c	tests/litscan/handoff.rxt	built	8	-	-	23	0
+S470	harness prechecks	DETECTED	src/gen/emit_dfa.c	tests/litscan/handoff.rxt	built	540	-	-	25	0
+S4711	harness	DETECTED	src/gen/emit_dfa.c	(all) narrowed	built	385	-	-	101	0
+S4766	harness	DETECTED	src/gen/emit_dfa.c	tests/litscan/gates.rxt	built	293	-	-	5	0
+S4712	harness	DETECTED	src/gen/emit_dfa.c	(all) narrowed	built	24	-	-	107	0
+S4713	harness	DETECTED	src/gen/emit_dfa.c	(all) narrowed	built	36	-	-	110	0
+S4784	harness recursion	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	9	-	-	15	0
+S4884	harness	DETECTED	src/core/cpset.c	tests/base/caseless.rxt	built	1	-	-	2	0
+S4783	harness recursion	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	0	0	0	15	39
+S4785	harness recursion	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	0	0	0	13	40
+S4931	harness	DETECTED	src/ir/dfa.c	(all) narrowed	built	2	-	-	104	0
+S4979	harness	DETECTED	src/opt/possessify.c	tests/possessify/k206.rxt	built	0	16	16	1	3
+S5036	harness	DETECTED	src/opt/possessify.c	tests/possessify/k206.rxt	built	0	4	4	2	4
+S5060	harness	DETECTED	src/opt/possessify.c	tests/possessify/k206.rxt	built	0	2	2	1	3
+S5061	harness	DETECTED	src/opt/possessify.c	tests/possessify/k206.rxt	built	0	8	8	1	3
+S3815	harness	DETECTED	src/ir/dfa.c	(all) narrowed	built	0	0	0	78	267
+S5131	harness recursion	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	18	-	-	9	0
+S5179	harness recursion	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	9	-	-	10	0
+S5180	harness recursion resource	DETECTED	src/gen/emit_vm.c	tests/recursion narrowed	built	440	-	-	3	0
+S52	rungdiff harness	DETECTED	src/gen/emit_vm.c	tests/rungselect/rungselect.rxt	built	144	-	-	6	0
+S5451	harness	DETECTED	src/opt/lower_enc.c	tests/utf8/wide_share.rxt	built	15	-	-	4	0
+S3410	harness	DETECTED	src/gen/emit_dfa.c	tests/litscan/spanarms.rxt	built	73	-	-	631	0
+S5457	harness	DETECTED	src/gen/emit_dfa.c	tests/litscan/rev_floor.rxt	built	38	-	-	4	0
+S5453	harness	DETECTED	src/gen/emit_dfa.c	tests/litscan/rev_floor.rxt	built	169	-	-	4	0
+S5467	harness	DETECTED	src/facts/req.c	tests/utf8/wide_share.rxt	built	30	-	-	3	0
+S5472	compound harness	DETECTED	src/opt/derive.c	tests/assertions/never_item.rxt	built	532	-	-	4	0
+S5473	compound harness	DETECTED	src/opt/derive.c	tests/assertions/never_item.rxt	built	20	-	-	8	0
+S560	harness possdiff	DETECTED	src/opt/possessify.c	tests/possessify/possessify.rxt	built	4	-	-	25	0
+S561	harness possdiff	DETECTED	src/opt/possessify.c	tests/possessify/possessify.rxt	built	8	-	-	25	0
+S562	harness possdiff	DETECTED	src/opt/possessify.c	tests/possessify/possessify.rxt	built	4	-	-	24	0
+S563	harness possdiff	DETECTED	src/opt/possessify.c	tests/possessify/possessify.rxt	built	8	-	-	23	0
+S564	harness possdiff	DETECTED	src/opt/possessify.c	tests/possessify/possessify.rxt	built	12	-	-	23	0
+S565	harness possdiff	DETECTED	src/opt/possessify.c	tests/possessify/possessify.rxt	built	50	-	-	23	0
+S5848	harness	DETECTED	src/gen/emit_dfa.c	tests/lookaround/lookbehind_run_start.rxt	built	293	-	-	14	0
+S601	harness possdiff	DETECTED	src/opt/possessify.c	tests/possessify/possessify.rxt	built	28	-	-	23	0
+S4715	facts harness	DETECTED	src/facts/landctx.c	(all) narrowed	built	0	0	0	113	243
+S603	harness possdiff	DETECTED	src/opt/possessify.c	tests/possessify/possessify.rxt	built	12	-	-	23	0
+S604	harness possdiff	DETECTED	src/opt/possessify.c	tests/possessify/possessify.rxt	built	24	-	-	24	0
+S616	harness	DETECTED	memfn/src/generic.c	tests/possessify/possessify.rxt	built	36	-	-	24	0
+S602	harness possdiff	UNDETECTED	src/opt/possessify.c	tests/possessify/possessify.rxt	built	0	0	0	23	38
+S66	altdiff harness	DETECTED	src/opt/altnf.c	(all) narrowed	built	325	-	-	74	0
+S4935	harness	DETECTED	src/opt/altnf.c	(all) narrowed	built	0	0	0	91	199
+S4937	harness	DETECTED	src/opt/altnf.c	(all) narrowed	built	0	0	0	84	199
+S680	harness	DETECTED	src/gen/emit_vm.c	tests/base/d27_bodies.rxt	built	0	11	10	2	4
+S676	harness memfnarms	DETECTED	memfn/src/generic.c	tests/possessify/possessify.rxt	built	0	0	0	23	40
+S678	harness	DETECTED	src/gen/memfn_sites.c	tests/possessify/possessify.rxt	built	55	-	-	23	0
+S706	harness	DETECTED	src/gen/emit_vm.c	tests/base/vm_lazy_rmin_prefix.rxt	built	8	-	-	3	0
+S68	codegen harness	DETECTED	memfn/src/pffind.c	tests/base/caseless.rxt	built	0	0	0	2	5
+S707	harness	DETECTED	src/gen/emit_vm.c	tests/base/vm_lazy_rmin_prefix.rxt	built	64	-	-	3	0
+S708	harness	DETECTED	src/gen/emit_vm.c	tests/base/vm_lazy_rmin_prefix.rxt	built	3	-	-	3	0
+S710	harness	DETECTED	src/gen/emit_vm.c	tests/base/vm_lazy_rmin_prefix.rxt	built	56	-	-	3	0
+S711	recidentity harness	DETECTED	src/gen/emit_vm.c	tests/base/vm_lazy_rmin_prefix.rxt	built	4	-	-	3	0
+S677	harness memfnarms	DETECTED	memfn/src/generic.c	tests/possessify/possessify.rxt	built	0	0	0	23	40
+S739	harness	DETECTED	src/gen/emit_dfa.c	tests/lookaround/prefilter.rxt	built	6	-	-	1	0
+S746	harness	DETECTED	src/ir/nfa.c	tests/lookaround/prefilter.rxt	built	0	0	6	1	2
+S742	candoracle harness	DETECTED	src/gen/emit_dfa.c	tests/lookaround/prefilter.rxt	built	0	0	6	1	2
+S758	harness	DETECTED	src/gen/emit_dfa.c	tests/assertions/rev_end.rxt	built	37	-	-	4	0
+S761	harness	DETECTED	src/facts/endwin.c	tests/assertions/rev_end.rxt	built	3	-	-	4	0
+S765	harness	DETECTED	src/gen/emit_dfa.c	tests/assertions/rev_end.rxt	built	11	-	-	4	0
+S75	codegen harness	DETECTED	src/gen/emit_vm.c	tests/assertions/wordb_vm.rxt	built	0	201	131	2	6
+S766	harness	DETECTED	src/gen/emit_dfa.c	tests/assertions/rev_end.rxt	built	29	-	-	4	0
+S767	harness revend	DETECTED	src/gen/emit_dfa.c	tests/assertions/rev_end.rxt	built	45	-	-	4	0
+S775	harness	DETECTED	src/gen/emit_dfa.c	tests/assertions/rev_end.rxt	built	194	-	-	1	0
+S763	harness	DETECTED	src/facts/endwin.c	tests/assertions narrowed	built	0	0	0	5	13
+S768	harness candoracle	DETECTED	src/gen/emit_dfa.c	tests/assertions narrowed	built	0	0	0	5	13
+S778	harness	DETECTED	src/gen/emit_dfa.c	tests/assertions/rev_end.rxt	built	0	0	7	4	10
+S790	revend candoracle harness	DETECTED	src/gen/emit_dfa.c	tests/assertions/rev_end.rxt	built	57	-	-	3	0
+S71	wordctxidentity harness	DETECTED	src/ir/dfa.c	(all) narrowed	built	497	-	-	72	0
+S78	harness mlinediff	DETECTED	src/gen/emit_dfa.c	tests/assertions/multiline.rxt	built	6	-	-	12	0
+S808	harness	DETECTED	src/gen/emit_dfa.c	tests/litscan/handoff.rxt	built	2672	-	-	10	0
+S805	harness prechecks	DETECTED	src/facts/req.c	tests/litscan/handoff.rxt	built	156	-	-	18	0
+S809	harness	DETECTED	src/gen/emit_dfa.c	tests/litscan/handoff.rxt	built	11	-	-	18	0
+S784	startlanding harness	DETECTED	src/gen/emit_dfa.c	(all) narrowed	built	65	-	-	77	0
+S81	harness	DETECTED	src/gen/emit_dfa.c	tests/assertions/multiline.rxt	built	49	-	-	15	0
+S786	startlanding harness	DETECTED	src/gen/emit_dfa.c	(all) narrowed	built	300	-	-	79	0
+S82	harness gstartdiff	DETECTED	src/gen/emit_dfa.c	tests/assertions/gpos.rxt	built	3	-	-	3	0
+S84	assertions harness	DETECTED	src/opt/possessify.c	tests/assertions/gpos.rxt	built	15	-	-	4	0
+S813	harness prechecks	DETECTED	src/gen/emit_dfa.c	tests/litscan/handoff.rxt	built	0	0	0	21	33
+S892	compound harness	DETECTED	src/core/compound.c	tests/compound/split.rxt	built	27	-	-	33	0
+S814	prechecks harness	DETECTED	src/gen/emit_dfa.c	tests/litscan/handoff.rxt	built	0	0	0	22	32
+S899	compound harness	DETECTED	src/opt/derive.c	tests/compound/split.rxt	built	945	-	-	33	0
+S59	mrldiff harness	DETECTED	src/opt/mrl.c	(all) narrowed	built	0	603	595	72	198

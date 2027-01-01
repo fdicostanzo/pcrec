@@ -1,0 +1,220 @@
+levels: w16 (amd64, vw 16, needs sse2), w32 (amd64, vw 32, needs avx2), q16 (arm64, vw 16, needs neon)
+PASS: mf_levels(): 3 levels (floor 3)
+PASS: level stamps w16 w32 q16: tokens, distinct
+PASS: formlevels.def: 3 walk rows with an insn column (floor 3)
+targets: x86-64 (admits w16; needs 'sse2'; region), x86-64-v3 (admits w16+w32; needs 'avx2,bmi,bmi2,cx16,f16c,fma,lzcnt,movbe,popcnt,sahf,sse4.1,sse4.2,ssse3,xsave'; region), armv8-a (admits q16; needs ''; no region)
+PASS: targets with a level: 3 (floor 3)
+PASS: target x86-64: region, needs 'sse2', guard declared
+PASS: target x86-64-v3: region, needs 'avx2,bmi,bmi2,cx16,f16c,fma,lzcnt,movbe,popcnt,sahf,sse4.1,sse4.2,ssse3,xsave', guard declared
+PASS: target armv8-a: no region, needs '', guard declared
+host: arm64, family arm64; CC gcc-16; nm /usr/bin/nm; objdump /usr/bin/objdump
+C9 compiler (arm64): gcc-16: gcc-16 (Homebrew GCC 16.2.0) 16.2.0
+C9 compiler (arm64): /usr/bin/clang: Apple clang version 21.0.0 (clang-2100.1.1.101)
+PASS: K187 ok via compile_stream_c: ok (want ok)
+PASS: K187 ok via compile_stream_ir: ok (want ok)
+PASS: K187 ok via compile_stream_facts: ok (want ok)
+PASS: K187 refused via compile_stream_c: refused (want refused)
+PASS: K187 refused via compile_stream_ir: refused (want refused)
+PASS: K187 refused via compile_stream_facts: refused (want refused)
+PASS: K187 timeout via compile_stream_c: failure (want failure)
+PASS: K187 timeout via compile_stream_ir: failure (want failure)
+PASS: K187 timeout via compile_stream_facts: failure (want failure)
+PASS: K187 sigkill via compile_stream_c: failure (want failure)
+PASS: K187 sigkill via compile_stream_ir: failure (want failure)
+PASS: K187 sigkill via compile_stream_facts: failure (want failure)
+PASS: K187 sigsegv via compile_stream_c: failure (want failure)
+PASS: K187 sigsegv via compile_stream_ir: failure (want failure)
+PASS: K187 sigsegv via compile_stream_facts: failure (want failure)
+PASS: K187 exit124 via compile_stream_c: failure (want failure)
+PASS: K187 exit124 via compile_stream_ir: failure (want failure)
+PASS: K187 exit124 via compile_stream_facts: failure (want failure)
+PASS: K187 exit1-bare via compile_stream_c: failure (want failure)
+PASS: K187 exit1-bare via compile_stream_ir: failure (want failure)
+PASS: K187 exit1-bare via compile_stream_facts: failure (want failure)
+PASS: K187 asan via compile_stream_c: failure (want failure)
+PASS: K187 asan via compile_stream_ir: failure (want failure)
+PASS: K187 asan via compile_stream_facts: failure (want failure)
+PASS: K187 real pcrec on `(`: refused (want refused)
+PASS: K187 real pcrec on `a` compiles unchanged
+NOTE: core-size limit NOT set (not allowed to raise maximum limit); the SEGV cell may be slow enough to read `timeout`
+PASS: K187b clean sweep with a real refusal: rc=0, ends DONE rc=0, no trailer
+PASS: K187b a real refusal stays a refusal (both_refuse=1)
+PASS: K187b sweep finishes (population line printed) and ends RED rc=1 (got rc=1)
+PASS: K187b SLEEPa cell, stream c-default: named with cause=timeout
+PASS: K187b SLEEPa cell, stream c-vm: named with cause=timeout
+PASS: K187b SLEEPa cell, stream emit-ir-vm: named with cause=timeout
+PASS: K187b SLEEPa cell, stream facts: named with cause=timeout
+PASS: K187b SLEEPa cell, stream emit-ir-auto: named with cause=timeout
+PASS: K187b SLEEPa cell, stream stderr: named with cause=timeout
+PASS: K187b KILLa cell, stream c-default: named with cause=signal 9
+PASS: K187b KILLa cell, stream c-vm: named with cause=signal 9
+PASS: K187b KILLa cell, stream emit-ir-vm: named with cause=signal 9
+PASS: K187b KILLa cell, stream facts: named with cause=signal 9
+PASS: K187b KILLa cell, stream emit-ir-auto: named with cause=signal 9
+PASS: K187b KILLa cell, stream stderr: named with cause=signal 9
+PASS: K187b SEGVa cell, stream c-default: named with cause=signal 11
+PASS: K187b SEGVa cell, stream c-vm: named with cause=signal 11
+PASS: K187b SEGVa cell, stream emit-ir-vm: named with cause=signal 11
+PASS: K187b SEGVa cell, stream facts: named with cause=signal 11
+PASS: K187b SEGVa cell, stream emit-ir-auto: named with cause=signal 11
+PASS: K187b SEGVa cell, stream stderr: named with cause=signal 11
+PASS: K187b EXIT2a cell, stream c-default: named with cause=bare exit 2
+PASS: K187b EXIT2a cell, stream c-vm: named with cause=bare exit 2
+PASS: K187b EXIT2a cell, stream emit-ir-vm: named with cause=bare exit 2
+PASS: K187b EXIT2a cell, stream facts: named with cause=bare exit 2
+PASS: K187b EXIT2a cell, stream emit-ir-auto: named with cause=bare exit 2
+PASS: K187b EXIT2a cell, stream stderr: named with cause=bare exit 2
+PASS: K187b ASANa cell, stream c-default: named with cause=sanitizer
+PASS: K187b ASANa cell, stream c-vm: named with cause=sanitizer
+PASS: K187b ASANa cell, stream emit-ir-vm: named with cause=sanitizer
+PASS: K187b ASANa cell, stream facts: named with cause=sanitizer
+PASS: K187b ASANa cell, stream emit-ir-auto: named with cause=sanitizer
+PASS: K187b ASANa cell, stream stderr: named with cause=sanitizer
+PASS: K187b a failed cell is never compared (no asymmetric row, no mover)
+PASS: K187b composition SLEEPa: verdict failed, named cause=timeout
+PASS: K187b composition KILLa: verdict failed, named cause=signal 9
+PASS: K187b composition SEGVa: verdict failed, named cause=signal 11
+PASS: K187b composition EXIT2a: verdict failed, named cause=bare exit 2
+PASS: K187b composition ASANa: verdict failed, named cause=sanitizer
+PASS: K187b an EXPECTED_FAILURES row is named EXPECTED and does not red
+PASS: K187b a row not on the allowlist still fails
+PASS: diff control: the git branch reads the known pair's 6 ordered records
+PASS: diff control: x86-64-v3 '(?i)cat' reads mover (git branch; SIMD FUNC(s) rx_mf1_ofsskip)
+== C18/C9: 14768 population cells (7378 corpus patterns x 2 engines, 12 named) x 3 targets
+PASS: size figures: x86-64 '(?i)cat' --trace --engine=vm: equal
+PASS: size figures: x86-64-v3 '(?i)cat' --trace --engine=vm: equal
+PASS: size figures: armv8-a '(?i)cat' --trace --engine=vm: equal
+PASS: size figures: x86-64 '[0-9a-f]{17}' --trace --engine=vm: equal
+PASS: size figures: x86-64-v3 '[0-9a-f]{17}' --trace --engine=vm: equal
+PASS: size figures: armv8-a '[0-9a-f]{17}' --trace --engine=vm: equal
+PASS: size figures: x86-64 '^a|b$' --emit-main: equal
+PASS: size figures: x86-64-v3 '^a|b$' --emit-main: equal
+PASS: size figures: armv8-a '^a|b$' --emit-main: equal
+PASS: size figures: x86-64 '^a|b$' --trace: equal
+PASS: size figures: x86-64-v3 '^a|b$' --trace: equal
+PASS: size figures: armv8-a '^a|b$' --trace: equal
+PASS: size figures: x86-64 '(?i)(?:^|[^\\w])foo(?:[^\\w]|$)' --no-captures -fno-one-pass-caret, a part: short by exactly 211
+PASS: size figures: x86-64-v3 '(?i)(?:^|[^\\w])foo(?:[^\\w]|$)' --no-captures -fno-one-pass-caret, a part: short by exactly 211
+PASS: size figures: armv8-a '(?i)(?:^|[^\\w])foo(?:[^\\w]|$)' --no-captures -fno-one-pass-caret, a part: short by exactly 0
+PASS: size figure control: a note one off is rejected
+PASS: size figure control: a note code one off is rejected
+PASS: size figure control: a note missing one off is rejected
+PASS: size figure control: a retry stamp one off is rejected
+PASS: size figure control: a cap stamp one off is rejected
+amd64: SKIPPED on a arm64 host (another family): (b) 910 cells, C9 6370 compile cells, the -O0 rule and its control
+arm64 (host family): (b) 439 cells run, C9 3512 compile cells run (compiler x cell x mover)
+PASS: arm64 (host family): toolchain-bound population at or above its floors {'C9 cells': 230, '(b) cells': 29}
+x86-64: movers 390, SIMD FUNCs 390, selectors per level w16=390
+PASS: x86-64: size figures compared on 13602 cells, 390 with a replaced call, 40 with a moved header (floor (12350, 81, 37))
+PASS: x86-64: named witness mod-i (DFA, ASSIGN) is a mover
+PASS: x86-64: named witness union-select (DFA) is a mover
+PASS: x86-64: named witness union-select (no-DFA, ON_MISS) is a mover
+PASS: x86-64: named witness no-DFA ON_MISS is a mover
+PASS: x86-64: named witness VM hybrid is a mover
+PASS: x86-64: named witness run in front of an offset set (DFA) is a mover
+PASS: x86-64: named witness run in front of an offset set (VM hybrid) is a mover
+PASS: x86-64: named witness run that starts before the match (VM) is a mover
+PASS: x86-64: population at or above its floors (81, 81, {'w16': 81})
+PASS: x86-64: control a stray #pragma outside the region rejected by guard lint
+PASS: x86-64: control the region close dropped rejected by placement
+PASS: x86-64: control the guard after an #include rejected by placement
+PASS: x86-64: control a stray #if around a level include rejected by guard lint
+PASS: x86-64: control a line of a scalar floor deleted rejected by (c)
+PASS: x86-64: walk control the pair names a macro OFF does not define rejected by guard lint
+PASS: x86-64: walk control the pair's body calls the floor past the level rejected by guard lint
+PASS: x86-64: walk control the pair indented rejected by guard lint
+PASS: x86-64: walk control an extra statement after the call rejected by guard lint
+PASS: x86-64: walk control another site's stem rejected by guard lint
+PASS: x86-64: walk control a walk selector present at OFF rejected by (c)
+PASS: x86-64: walk control the pair inside a function body rejected by (d)
+x86-64-v3: movers 520, SIMD FUNCs 530, selectors per level w32=530
+PASS: x86-64-v3: size figures compared on 13602 cells, 520 with a replaced call, 40 with a moved header (floor (12350, 113, 37))
+PASS: x86-64-v3: named witness mod-i (DFA, ASSIGN) is a mover
+PASS: x86-64-v3: named witness union-select (DFA) is a mover
+PASS: x86-64-v3: named witness union-select (no-DFA, ON_MISS) is a mover
+PASS: x86-64-v3: named witness no-DFA ON_MISS is a mover
+PASS: x86-64-v3: named witness VM hybrid is a mover
+PASS: x86-64-v3: named witness run in front of an offset set (DFA) is a mover
+PASS: x86-64-v3: named witness run in front of an offset set (VM hybrid) is a mover
+PASS: x86-64-v3: named witness run that starts before the match (VM) is a mover
+PASS: x86-64-v3: named witness span HORS k16 (B16) is a mover
+PASS: x86-64-v3: named witness span R7w k24 (B16) is a mover
+PASS: x86-64-v3: named witness span HORS k40 (B32) is a mover
+PASS: x86-64-v3: population at or above its floors (113, 113, {'w32': 113})
+PASS: x86-64-v3: control a stray #pragma outside the region rejected by guard lint
+PASS: x86-64-v3: control the region close dropped rejected by placement
+PASS: x86-64-v3: control the guard after an #include rejected by placement
+PASS: x86-64-v3: control a stray #if around a level include rejected by guard lint
+PASS: x86-64-v3: control a line of a scalar floor deleted rejected by (c)
+PASS: x86-64-v3: walk control the pair names a macro OFF does not define rejected by guard lint
+PASS: x86-64-v3: walk control the pair's body calls the floor past the level rejected by guard lint
+PASS: x86-64-v3: walk control the pair indented rejected by guard lint
+PASS: x86-64-v3: walk control an extra statement after the call rejected by guard lint
+PASS: x86-64-v3: walk control another site's stem rejected by guard lint
+PASS: x86-64-v3: walk control a walk selector present at OFF rejected by (c)
+PASS: x86-64-v3: walk control the pair inside a function body rejected by (d)
+PASS: x86-64-v3: control __body's always_inline dropped rejected by V head
+PASS: x86-64-v3: control the level helper's pshufb replaced by a packuswb is invisible to the text legs
+SKIPPED: x86-64-v3: control the level helper's pshufb replaced by a packuswb at -O0 (family amd64, host arm64)
+PASS: x86-64-v3: a failed -O0 compile is an issue for each of 1 selector(s)
+PASS: x86-64-v3: a timed-out -O0 compile is an issue for each of 1 selector(s)
+armv8-a: movers 439, SIMD FUNCs 449, selectors per level q16=449
+PASS: armv8-a: size figures compared on 13602 cells, 439 with a replaced call, 0 with a moved header (floor (12350, 32, 0))
+PASS: armv8-a: named witness span HORS k16 (q16) is a mover
+PASS: armv8-a: population at or above its floors (32, 32, {'q16': 32})
+N/A: armv8-a: control a stray #pragma outside the region (it edits the region; armv8-a declares none)
+N/A: armv8-a: control the region close dropped (it edits the region; armv8-a declares none)
+PASS: armv8-a: control the guard after an #include rejected by placement
+PASS: armv8-a: control a stray #if around a level include rejected by guard lint
+PASS: armv8-a: control a line of a scalar floor deleted rejected by (c)
+PASS: armv8-a: walk control the pair names a macro OFF does not define rejected by guard lint
+PASS: armv8-a: walk control the pair's body calls the floor past the level rejected by guard lint
+PASS: armv8-a: walk control the pair indented rejected by guard lint
+PASS: armv8-a: walk control an extra statement after the call rejected by guard lint
+PASS: armv8-a: walk control another site's stem rejected by guard lint
+PASS: armv8-a: walk control a walk selector present at OFF rejected by (c)
+PASS: armv8-a: walk control the pair inside a function body rejected by (d)
+PASS: armv8-a: walk control "the call plus one other token" rejected by (b)
+PASS: armv8-a: control __body's always_inline dropped rejected by V head
+PASS: armv8-a: control the level helper's tbl lookups replaced by scalar stand-ins is invisible to the text legs
+PASS: armv8-a: control the level helper's tbl lookups replaced by scalar stand-ins rejected by the -O0 rule alone (gcc-16 -march=armv8-a: C9 gcc-16 -march=armv8-a -O0: rx__search, which calls rx_mf1_vs0, holds no tbl)
+PASS: armv8-a: control the level helper's tbl lookups replaced by scalar stand-ins rejected by the -O0 rule alone (clang -march=armv8-a: C9 clang -march=armv8-a -O0: rx__search, which calls rx_mf1_vs0, holds no tbl)
+PASS: armv8-a: a failed -O0 compile is an issue for each of 1 selector(s)
+PASS: armv8-a: a timed-out -O0 compile is an issue for each of 1 selector(s)
+SKIPPED: walk -O0 control x86-64 eqor '([.!?])\\s' (family amd64, host arm64)
+SKIPPED: walk -O0 control x86-64 ranges '\\d{8}' (family amd64, host arm64)
+SKIPPED: walk -O0 control x86-64-v3 eqor '([.!?])\\s' (family amd64, host arm64)
+SKIPPED: walk -O0 control x86-64-v3 truffle '\\d{8}' (family amd64, host arm64)
+PASS: walk -O0 control armv8-a bitmap '\\d{8}' rejected by leg (2) alone (gcc-16 -march=armv8-a: C9 gcc-16 -march=armv8-a -O0: rx__search, which calls rx_mf1_wv, holds no cmtst/shrn/tbl)
+PASS: walk -O0 control armv8-a bitmap '\\d{8}' rejected by leg (2) alone (clang -march=armv8-a: C9 clang -march=armv8-a -O0: rx__search, which calls rx_mf1_wv, holds no cmtst/shrn/tbl)
+N/A controls (region plants at a region-less target): armv8-a 2
+PASS: armv8-a: the 1 span witness(es) render 1 span SIMD FUNCs, one `vs0` selector each (floor 1)
+PASS: x86-64-v3: the 3 span witness(es) render 3 span SIMD FUNCs, one `vs0` selector each (floor 3)
+PASS: a64 cell 1 default [0-9a-f]{32} : 1 selector call(s), 1 __q16 call(s), MEMFN_FORMS 'span-vector@q16' (literal 1, 1, 'span-vector@q16')
+PASS: a64 cell 2 no-span-vector (every level, q16 included) [0-9a-f]{32} --memfn=no-span-vector: 0 selector call(s), 0 __q16 call(s), MEMFN_FORMS 'none' (literal 0, 0, 'no span-vector token')
+PASS: a64 cell 3 no-span-vector-q16 (the level row alone) [0-9a-f]{32} --memfn=no-span-vector-q16: 1 selector call(s), 0 __q16 call(s), MEMFN_FORMS 'none' (literal 1, 0, 'no span-vector token')
+PASS: walk deny cell 1 walk default \d{8} : 1 walk level helper(s) __q16, MEMFN_FORMS 'walk-vector@q16' (literal 1, token wanted)
+PASS: walk deny cell 2 no-walk-vector-q16 (the walk level row alone) \d{8} --memfn=no-walk-vector-q16: 0 walk level helper(s) __q16, MEMFN_FORMS 'none' (literal 0, token absent)
+PASS: walk deny cell 3 no-walk-vector (the form) \d{8} --memfn=no-walk-vector: 0 walk level helper(s) __q16, MEMFN_FORMS 'none' (literal 0, token absent)
+PASS: T-table pins: 22 distinct cells (floor 22)
+SPAN-SEED byte w32: 28 V sites by the k source, 28 selector calls in the shipped text (floor 28); not-own eligible loops: 0; non-E-find sites: 5, with an in-range loop: 0
+PASS: SPAN-SEED byte w32: the k source and the shipped text agree on every site, one call each
+PASS: SPAN-SEED byte w32: V sites 28 >= floor 28
+SPAN-SEED byte w4095: 31 V sites by the k source, 31 selector calls in the shipped text (floor 31); not-own eligible loops: 0; non-E-find sites: 0, with an in-range loop: 0
+PASS: SPAN-SEED byte w4095: the k source and the shipped text agree on every site, one call each
+PASS: SPAN-SEED byte w4095: V sites 31 >= floor 31
+SPAN-SEED utf8 w32: 20 V sites by the k source, 20 selector calls in the shipped text (floor 20); not-own eligible loops: 0; non-E-find sites: 8, with an in-range loop: 0
+PASS: SPAN-SEED utf8 w32: the k source and the shipped text agree on every site, one call each
+PASS: SPAN-SEED utf8 w32: V sites 20 >= floor 20
+SPAN-SEED utf8 w4095: 21 V sites by the k source, 21 selector calls in the shipped text (floor 21); not-own eligible loops: 0; non-E-find sites: 3, with an in-range loop: 0
+PASS: SPAN-SEED utf8 w4095: the k source and the shipped text agree on every site, one call each
+PASS: SPAN-SEED utf8 w4095: V sites 21 >= floor 21
+c18 checks passed: 44565
+c18 checks failed: 0
+wrap shape walk-vector byte: compiled=6795 movers=416 floor=411 (every 1)
+wrap shape walk-vector utf8: compiled=6869 movers=127 floor=122 (every 1)
+wrap shape witnesses: 16 cells (4 witnesses x 4 targets)
+wrap checks passed: 18
+wrap checks failed: 0
+checks passed: 44583
+checks failed: 0

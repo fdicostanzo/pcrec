@@ -642,7 +642,7 @@ cloud-reweight: all
 # reads as a pass.
 test-corpus: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-corpus.ran"; fi
-	@set +e; PROCS=$${PROCS:-$$(bash tests/lib/procs_default.sh)} bash tests/size/run_size_log.sh; rc=$$?; \
+	@set +e; RXTVM=1 PROCS=$${PROCS:-$$(bash tests/lib/procs_default.sh)} bash tests/size/run_size_log.sh; rc=$$?; \
 	bash tests/size/check_size_tripwire.sh; rc2=$$?; \
 	if [ "$$rc" -ne 0 ]; then exit "$$rc"; fi; exit "$$rc2"
 
@@ -713,6 +713,7 @@ test-parse: all
 test-rxtsource: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-rxtsource.ran"; fi
 	bash tests/rxtsource/run_rxtsource_tests.sh
+	bash tests/harness/vm_rerun_check.sh
 
 # [DD-13b.W1.3] the COMPOSITION IDENTITY PROOF: a composed artifact answers
 # what the hand-written flat one does, and both answer what python `re` does.
@@ -1804,7 +1805,7 @@ test-memfn-g2n: all
 # pattern (the full corpus is `EVERY=1`, ~6 min on the Linux dev box).
 test-compound: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-compound.ran"; fi
-	EVERY=$${EVERY:-8} bash tests/compound/run_compound_unit.sh
+	COMPOUND_ONLY= EVERY=$${EVERY:-8} bash tests/compound/run_compound_unit.sh
 
 # [KIT-VERIFY] Z2 (docs/design/kit_notes/kit_proof.md §6.3, §6.4, §7): the `cover`
 # row's verdicts on the harness-routed artifacts, the span slice's
@@ -1908,7 +1909,7 @@ test-uprops-utf8: all
 
 test-resource: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-resource.ran"; fi
-	bash tests/resource/run_resource_tests.sh
+	RESOURCE_ONLY= bash tests/resource/run_resource_tests.sh
 
 test-known-fail: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-known-fail.ran"; fi

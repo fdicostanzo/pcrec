@@ -1,0 +1,42 @@
+FAIL: [SABCOMPILE] a sabotage row's plant does not compile (or does not apply), so its mech row measures nothing -- repair the row's SAB_AFTER against the live signature:
+run_group: script 0 ('bash tests/codegen/run_codegen_tests.sh') exited 1
+FAIL: [K100] the restarted artifact disagrees with python re on 14 of 14 subjects
+run_group: script 3 ('bash tests/codegen/run_size_term.sh') exited 1
+FAIL: [literal/dfa/byte] empty .text
+FAIL: [literal/vm/byte] empty .text
+FAIL: [literal/dfa/utf8] empty .text
+FAIL: [literal/vm/utf8] empty .text
+FAIL: [literal] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [class/dfa/byte] empty .text
+FAIL: [class/vm/byte] empty .text
+FAIL: [class/dfa/utf8] empty .text
+FAIL: [class/vm/utf8] empty .text
+FAIL: [class] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [wordb/dfa/byte] empty .text
+FAIL: [wordb/vm/byte] empty .text
+FAIL: [wordb/dfa/utf8] empty .text
+FAIL: [wordb/vm/utf8] empty .text
+FAIL: [wordb] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [utf8-letter/dfa/utf8] empty .text
+FAIL: [utf8-letter/vm/utf8] empty .text
+FAIL: [utf8-letter] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [alternation/dfa/byte] empty .text
+FAIL: [alternation/vm/byte] empty .text
+FAIL: [alternation/dfa/utf8] empty .text
+FAIL: [alternation/vm/utf8] empty .text
+FAIL: [alternation] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-spelling/dfa/byte] empty .text
+FAIL: [flag-spelling/vm/byte] empty .text
+FAIL: [flag-spelling/dfa/utf8] empty .text
+FAIL: [flag-spelling/vm/utf8] empty .text
+FAIL: [flag-spelling] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-mid/dfa/byte] empty .text
+FAIL: [flag-mid/vm/byte] empty .text
+FAIL: [flag-mid/dfa/utf8] empty .text
+FAIL: [flag-mid/vm/utf8] empty .text
+FAIL: [flag-mid] no cell compared identical (each was refused or differed) -- the group proved nothing
+run_group: script 18 ('bash tests/codegen/run_case_spelling_identity.sh') exited 1
+FAIL: [twins-plant] the planted PLT call was not seen: the reading is blind
+FAIL: [twins-population] 0 (artifact, residual) pairs call their twin, floor 8
+run_group: script 19 ('bash tests/codegen/run_residual_twins.sh') exited 1
+make: *** [test-codegen] Error 1

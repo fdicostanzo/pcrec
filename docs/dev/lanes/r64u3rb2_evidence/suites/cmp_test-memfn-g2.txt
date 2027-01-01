@@ -1,0 +1,2 @@
+== test-memfn-g2 only-at-tip:
+== test-memfn-g2 only-at-base:

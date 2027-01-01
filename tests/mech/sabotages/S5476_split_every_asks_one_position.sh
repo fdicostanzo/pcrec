@@ -4,6 +4,7 @@
 SAB_ID="S5476-split-every-asks-one-position"
 SAB_FILE="src/core/compound.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:declines"
 SAB_DESC='the split admission asks for one known start position, so a pattern whose branches hold different start anchors reads as partly anchored'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5476."
 SAB_REACH_POP='tests/compound/run_compound_unit.sh|check_declines\.py|1'

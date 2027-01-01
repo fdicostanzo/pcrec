@@ -1,0 +1,29 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+[ORACLE-LINK] libpcre2 resolved: 10.48 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== pcrec sabotage detection matrix (MECH-1) ==
+tree SHA measured: f3584b24eed9095a7aca6577bbcb40a30204be82
+scratch root: /var/tmp/pcrec-claude/pcrec-mech-sabotage.uaxXwe
+
+reach reference: clean tree built at f3584b24eed9095a7aca6577bbcb40a30204be82 (/var/tmp/pcrec-claude/pcrec-mech-sabotage.uaxXwe/_clean/tree)
+
+-- running S5669_wv_level_not_always_inline.sh --
+S5669-wv-level-not-always-inline	memfn/src/window_find.c	a walk level helper loses always_inline, so at -O0 it is a defined function the matcher calls rather than code inlined into it	simdfloor	reach:ok(1/1),simdfloor:6595fail/44160pass	DETECTED
+-- running S5892_wv_pair_names_undefined_macro.sh --
+S5892-wv-pair-names-undefined-macro	memfn/src/window_find.c	the walk's vector redefinition pair names a macro the OFF text does not define, so the statement keeps the scalar loop and the pair redefines nothing the artifact uses	simdfloor	reach:ok(1/1),simdfloor:2289fail/43418pass	DETECTED
+-- running S5897_wv_b_any_line_change.sh --
+S5897-wv-b-any-line-change	tests/memfn/simd_floor_check.py	leg (b) admits any change of the walk's statement line, so a preprocessed redefinition that adds a token past the call is not seen	simdfloor	reach:ok(1/1),simdfloor:1fail/44588pass	DETECTED
+-- running S5975_wv_include_report_dropped.sh --
+S5975-wv-include-report-dropped	memfn/src/window_find.c	the walk's level blocks report their header bit into a local, so a walk-only artifact includes no intrinsics header	g2wv	reach:ok(1/1),g2wv:983fail/1226pass	DETECTED
+-- running S5976_wv_eqor_member_dropped.sh --
+S5976-wv-eqor-member-dropped	memfn/src/window_find.c	the walk's EQ-OR membership omits the set's last member	g2wv	reach:ok(1/1),g2wv:2fail/4129pass	DETECTED
+-- running S5977_wv_ranges_lane_test_flipped.sh --
+S5977-wv-ranges-lane-test-flipped	memfn/src/window_find.c	the walk's w16 range lane test reads MINU(t, q) == q, the complement of the range plus its top	g2wv	reach:ok(1/1),g2wv:2fail/4129pass	DETECTED
+-- running S5978_wv_truffle_no_complement.sh --
+S5978-wv-truffle-no-complement	memfn/src/window_find.c	the walk's truffle mask is the non-member lanes (the ~ of its first-lane reduction dropped)	g2wv	reach:ok(1/1),g2wv:1fail/4130pass	DETECTED
+-- running S5979_wv_q16_narrowing_shift.sh --
+S5979-wv-q16-narrowing-shift	memfn/src/window_find.c	the walk's q16 0xFF lanes are narrowed by 8, not 4, to the 64-bit mask	g2wv	reach:ok(1/1),g2wv:1fail/4130pass	DETECTED
+-- running S5980_wv_final_block_minus_d_dropped.sh --
+S5980-wv-final-block-minus-d-dropped	memfn/src/vany.c	a level body's final-block hit and its miss return p and n, not p - d and n - d	g2wv	reach:ok(1/1),g2wv:3fail/4128pass	DETECTED
+-- running S5981_wv_bracket_a_unbracketed.sh --
+S5981-wv-bracket-a-unbracketed	memfn/src/window_find.c	the walk's bracket A is written outside any bracket	simdfloor	reach:ok(1/1),simdfloor:2289fail/43418pass	DETECTED
+-- running S5982_wv_over_test_inverted.sh --

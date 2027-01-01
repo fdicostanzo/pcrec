@@ -1,0 +1,14 @@
+box	cell	id	src	cls	shape	token	text	ratio_or_delta (ON/OFF)	unit
+Darwin-arm64	clang-21.0.0-O2-armv8-a	u0001	new	eq3	one	walk-vector@q16	dense	2.5731	ns
+Darwin-arm64	clang-21.0.0-O2-armv8-a	u0001	new	eq3	one	walk-vector@q16	short15	+0.351	ns/call
+Darwin-arm64	clang-21.0.0-O2-armv8-a	u0391	named	named	-	walk-vector@q16	records	2.9796	ns
+Darwin-arm64	clang-21.0.0-O2-armv8-a	u0391	named	named	-	walk-vector@q16	dense	1.9188	ns
+Darwin-arm64	clang-21.0.0-O2-armv8-a	u0391	named	named	-	walk-vector@q16	near	1.9187	ns
+Darwin-arm64	clang-21.0.0-O2-armv8-a	u0391	named	named	-	walk-vector@q16	alt	3.5228	ns
+Darwin-arm64	clang-21.0.0-O2-armv8-a	u0391	named	named	-	walk-vector@q16	short255	+12.695	ns/call
+Darwin-arm64	gcc-16.2.0-O2-armv8-a	u0001	new	eq3	one	walk-vector@q16	dense	1.9353	ns
+Darwin-arm64	gcc-16.2.0-O2-armv8-a	u0391	named	named	-	walk-vector@q16	records	3.4204	ns
+Darwin-arm64	gcc-16.2.0-O2-armv8-a	u0391	named	named	-	walk-vector@q16	dense	2.2197	ns
+Darwin-arm64	gcc-16.2.0-O2-armv8-a	u0391	named	named	-	walk-vector@q16	near	1.9545	ns
+Darwin-arm64	gcc-16.2.0-O2-armv8-a	u0391	named	named	-	walk-vector@q16	alt	4.0655	ns
+Darwin-arm64	gcc-16.2.0-O2-armv8-a	u0391	named	named	-	walk-vector@q16	short255	+2.930	ns/call

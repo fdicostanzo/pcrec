@@ -49,7 +49,11 @@ each artifact is compiled by ONE binary with and without the form's deny:
 call, or a call with no move, fails), (b) every mover's diff is the declared
 shape, (c) the corpus movers per encoding are at least FLOORS (K35: a dead
 slot cannot pass by moving nothing; a cell with population 0 fails), and (d)
-each witness moves, its body holding the search row it names. Independent
+each witness moves, its body holding the search row it names. At a vector
+target (R-64 U3) the walk's default arm is compiled with its LEVEL rows
+denied (walk_level_denies, read from --list-axes): the shape here is the
+macro's at every target, and the vector redefinition after it is C18's
+(simd_floor_check.py's amended lint and legs, ON against OFF). Independent
 control: the expected shape is spelled HERE from the design, never read off
 the kit; the subject's two artifacts come from one binary, so what this arm
 cannot see is a deny that does not restore the PARENT's bytes, which is
@@ -318,8 +322,12 @@ def wv_stem_ok(m):
 def wv_shape(deny, dflt, level=None):
     """The default-vs-deny relation at a walk-macro mover, in the declared
     shape (module docstring): (problems, calls, defs), the names used and
-    the names defined. `level` is unused: U2' renders no level (U3 adds the
-    function under a vector level)."""
+    the names defined. `level` is unused. Under a vector level (R-64 U3) the
+    default arm is compiled with the walk's LEVEL rows denied (compile_pair,
+    walk_level_denies): this shape is the MACRO's, at every target; the
+    vector redefinition after it (bracket A, the level bodies, bracket B and
+    its `#undef`/`#define` pair) is C18's, whose amended exclusivity lint and
+    legs (b)-(d) read the ON text against OFF (simd_floor_check.py)."""
     probs, bodies = [], {}
     dm = [m for m in WV_DEF.finditer(dflt) if wv_stem_ok(m)]
     defs = [m.group(1).decode() for m in dm]
@@ -391,9 +399,29 @@ def targets(pcrec, timeout):
     return [l.split("\t")[1] for l in out.decode().splitlines() if l.startswith("target\t")]
 
 
+_LEVEL_DENIES = {}
+
+
+def walk_level_denies(pcrec, timeout=60):
+    """The `--memfn=` flag denying every walk LEVEL row, read from pcrec's own
+    `--list-axes` (rows `walk-vector-<level>`, kind deny, layer simd), never a
+    copied list; at least the three of R-64 U3 (w32, w16, q16), else it raises."""
+    if pcrec not in _LEVEL_DENIES:
+        out = subprocess.run([pcrec, "--list-axes"], capture_output=True, timeout=timeout).stdout.decode()
+        names = [l.split("\t")[0] for l in out.splitlines()
+                 if re.match(r"walk-vector-\w+\tdeny\t[^\t]*\tsimd\t", l)]
+        if len(names) < 3:
+            raise RuntimeError("--list-axes lists %d walk level denies %r, under 3" % (len(names), names))
+        _LEVEL_DENIES[pcrec] = "--memfn=" + ",".join("no-" + n for n in names)
+    return _LEVEL_DENIES[pcrec]
+
+
 def compile_pair(es, pcrec, form, pat, flags, timeout):
-    """(ok_default, default text, ok_deny, deny text) from one binary."""
+    """(ok_default, default text, ok_deny, deny text) from one binary. At a
+    vector target the walk's default arm denies its level rows (wv_shape)."""
     deny = ["--memfn=no-" + FORMS[form][0]]
+    if form == "walk-vector" and any(f.startswith("-fmemfn-simd=") for f in flags):
+        flags = flags + [walk_level_denies(pcrec, timeout)]
     wok, wtxt, _ = es.compile_stream_c(pcrec, pat, timeout, extra=flags)
     dok, dtxt, _ = es.compile_stream_c(pcrec, pat, timeout, extra=flags + deny)
     return wok, wtxt, dok, dtxt

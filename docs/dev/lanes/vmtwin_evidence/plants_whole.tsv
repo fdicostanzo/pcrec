@@ -1,0 +1,8 @@
+# 7 rows
+S154	harness recursion	DETECTED	src/gen/emit_vm.c	tests/recursion	built	367	-	-	51	0
+S1845	harness	DETECTED	src/gen/vm_stmt.c	tests/backrefs	built	330	-	-	28	0
+S130	harness lookaround laexpand	DETECTED	src/gen/emit_vm.c	tests/lookaround	built	4547	-	-	235	0
+S135	harness lookaround laexpand	DETECTED	src/gen/emit_vm.c	tests/lookaround	built	1710	-	-	241	0
+S125	harness lookaround laexpand	DETECTED	src/gen/emit_vm.c	tests/lookaround	built	560	-	-	243	0
+S136	harness lookaround	DETECTED	src/parse/mod_lookaround.c	tests/lookaround	built	4601	-	-	243	0
+S129	harness lookaround laexpand	DETECTED	src/gen/emit_vm.c	tests/lookaround	built	589	-	-	243	0

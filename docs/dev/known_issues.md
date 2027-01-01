@@ -17,6 +17,14 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K289 — FIXED (lane vmtwin, 2026-12-31) (found by main in the cloud planted-bug run at 1438b4f50; no plan row: a bug, D203) — TESTS: a pattern whose search moved to the DFA stopped testing the VM, and nothing said so
+
+`make test` answers each corpus pattern with the engine the compiler picks. Since a338a8632 (`-fvm-free-search`, D257) the search of a pattern whose groups stand at fixed places runs on the DFA; its artifact still says `RX_ENGINE "vm"`, and `RX_VM_SEARCH` moved from `"vm"` to `"dfa"`. 611 of 9,634 corpus blocks, in 113 files, moved so; a planted bug in the VM was not seen on them any more. No answer of pcrec's was wrong: all 611 answer right on the VM.
+
+ROWS that lost their corpus detection: S75, S140, S157, S228, S304, S680, S742, S746, S778, S4979, S5036, S5060, S5061 (each red on its own target before the landing and green after it; `docs/dev/lanes/vmtwin_report.md`). S1175 is not of this kind: `tests/assertions` never saw it.
+
+CLASS: a test that names no engine tests whichever engine the default picks, so every default that moves patterns takes tests away without a red. Fix at the class: `RXTVM=1` in `tests/harness/run.sh` (`make test-corpus` and the matrix's corpus arm): a block with groups whose search the DFA runs is answered again under `--engine=vm`, and once more with `-fprefilter` (687 blocks, each a third time), read from the artifact; no list is kept (docs/testing.md, "The VM re-run"). Two counts, the blocks the VM answers and those it answers with no prefilter in front, each held in a band from a floor to 150 above it (`tests/size/run_size_log.sh`), turn red when a default takes patterns away in another way. Held by `tests/harness/vm_rerun_check.sh` and S6060 to S6067, S6086 to S6089 (review r450). NOT covered: suites other than the corpus that compile a pattern with no engine word (the report's "What was lost").
+
 ## K288 — OPEN in part (lanes k286, k286b, 2026-12-30; review r437; the rest is [PROBE-RUN]) (found by review r435, GENERAL-3, 2026-12-30) — ADVICE LOST: a pattern within about 1.5 KB of a size limit is refused, or ships without its prefilter, and no unroll factor is named although one fits
 
 `(?:^|x)`, then `(?:[a-f]+(z)){8}(a|bb)` 200 times, then `(x)$`, with `--max-emit-bytes=9000000 --max-emit-code-bytes=675718 --size-cap=refuse`: refused; `--unroll=1` compiles at 675,118 bytes. Older than K285. Cause: what the first run's ladder measured is lost when a one-pass run ends, and the second run's text is 1.2 to 1.5 KB larger. CLASS: a figure of one run used, or missing, in the next. Next: with K286; keep the ladder's record in `CompileRun`; whether the factor is also CHOSEN there is a ruling.
