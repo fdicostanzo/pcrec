@@ -973,7 +973,7 @@ static void fill_site(gsite *g, mf_site *s, mf_pred *pa)
     /* R-71 (lane r71), R-72 (lane r72): THE ROTATED WALK'S THREE TEXTS. A PF cell-3 site (pf_walk's table
        walk, end_back 0, FIND / STMT / ASSIGN) states the hit stream on every odd id; of those, by id, one in
        three FORCES `walk-rotated` (the rotated line alone), one DENIES it (the plain line alone, the text
-       before R-70) and one leaves it unset (R-72's default: both loops behind the text's own #if), so the
+       before R-70) and one leaves it unset (R-72's default: both loops in the file-scope macro's two #if arms), so the
        answer run covers every text (under this run's compiler, the #if arm it reads). No draw: every family's
        sites are the sites they were. render_site counts all three (WALKROT, run_g2.sh holds them). */
     if (g->d.pfcell == 3 && !g->d.end_back && g->d.op == G2_OP_FIND && g->d.form == G2_FORM_STMT &&
@@ -1951,20 +1951,32 @@ static void render(mf_art *art, gsite *g, batchbuf *B)
         n_sitefn_checked++;
     }
     /* R-71, R-72: a hit-stream pf_walk site renders the rotated line (the guard hinted taken, the test again
-       at the back edge) ALONE where `walk-rotated` is forced, the plain `while` alone where it is denied, and
-       where it is unset (the default) both behind the text's own `#if`, the rotated arm first */
+       at the back edge) ALONE where `walk-rotated` is forced, the plain `while` alone where it is denied (no
+       macro in either), and where it is unset (the default) the one use of the walk macro `<UP>_MF<h>_PFWALK`
+       in the body, the macro at file scope: the #if, the rotated arm, the #else, the plain arm and the #endif,
+       in that order, each arm's text whole (review r454 F1 and F7). No body holds an #if in any state. */
     if (site.hit_stream && !strcmp(res.form_id, "pf_walk")) {
-        const char *b = body.p ? body.p : "";
+        static const char *const arms[] = {
+            "#if defined(__GNUC__) && !defined(__clang__)\n#define ",
+            "_PFWALK(S, N, LO, T) if (__builtin_expect(LO < N && !T[S[LO]], 1)) do LO++; while (LO < N && !T[S[LO]]);\n"
+            "#else\n#define ",
+            "_PFWALK(S, N, LO, T) while (LO < N && !T[S[LO]]) LO++;\n#endif\n",
+        };
+        const char *b = body.p ? body.p : "", *fs = file.p ? file.p : "", *q = fs;
         int rot = strstr(b, "if (__builtin_expect(") && strstr(b, "++; while (");
-        int blk = strstr(b, "#if defined(__GNUC__) && !defined(__clang__)\n") && strstr(b, "\n#else\n") &&
-                  strstr(b, "#endif\n");
+        int plain = strstr(b, "while (") && !strstr(b, "do ");
+        int use = strstr(b, "_PFWALK(") != NULL, inbody = strstr(b, "#if") != NULL;
+        for (size_t k = 0; q && k < sizeof arms / sizeof arms[0]; k++) q = strstr(q, arms[k]);
+        int blk = q != NULL, mac = use || strstr(fs, "_PFWALK(") != NULL;
         int state = !site.opts ? 0 : !strcmp(site.opts, "walk-rotated") ? 1 : !strcmp(site.opts, "no-walk-rotated") ? -1 : 0;
-        int ok = state > 0 ? rot && !blk : state < 0 ? !rot && !blk : rot && blk;
+        int ok = !inbody && (state > 0 ? rot && !mac : state < 0 ? plain && !rot && !mac : !rot && use && blk);
         if (!ok) {
             n_rot_bad++;
-            fprintf(g_res, "FAIL walkrot site %u %s: walk-rotated %s, the walk %s rotated, the #if block %s\n",
+            fprintf(g_res, "FAIL walkrot site %u %s: walk-rotated %s, the body's walk %s rotated, its use of the "
+                    "macro %s, the file-scope macro's block %s, an #if in the body %s\n",
                     g->d.id, g->d.label, state > 0 ? "forced" : state < 0 ? "denied" : "unset",
-                    rot ? "is" : "is not", blk ? "present" : "absent");
+                    rot ? "is" : "is not", use ? "present" : "absent", blk ? "whole" : "not whole",
+                    inbody ? "present" : "absent");
         } else if (state > 0) n_rot_forced++;
         else if (state < 0) n_rot_denied++;
         else n_rot_unset++;

@@ -371,14 +371,15 @@ echo "== ofsskip's scope (R-38 Part D): rendered ${ofs_r_:-?}, of them tableless
 [ "${ofs_r_:-0}" -ge 1 ] || note_fail 1 "ofsskip rendered no site: the two-sided pin's 0 is vacuous"
 # R-71 (lane r71), R-72 (lane r72): THE ROTATED WALK'S THREE TEXTS (g2_gen.c fill_site, WALKROT). The hit-stream
 # pf_walk sites that force `walk-rotated` render the rotated line alone, the denied ones the plain `while` alone,
-# the unset ones (the default, R-72) both behind the text's own #if: bad is EXACTLY 0, and all three populations
+# the unset ones (the default, R-72) the one use of the file-scope walk macro whose two #if arms hold both loops
+# in order, each whole (review r454 F1, F7), and no body an #if: bad is EXACTLY 0, and all three populations
 # are floored so the 0 is not vacuous (every such site's answers are the run's own checks).
 wr_f_=$(grep '^WALKROT ' "$gres" | sed 's/.* forced=\([0-9]*\).*/\1/')
 wr_u_=$(grep '^WALKROT ' "$gres" | sed 's/.* unset=\([0-9]*\).*/\1/')
 wr_d_=$(grep '^WALKROT ' "$gres" | sed 's/.* denied=\([0-9]*\).*/\1/')
 wr_b_=$(grep '^WALKROT ' "$gres" | sed 's/.* bad=\([0-9]*\).*/\1/')
-echo "== walk-rotated's texts (R-71, R-72): forced ${wr_f_:-?} rotated, unset ${wr_u_:-?} #if block, denied ${wr_d_:-?} plain, wrong ${wr_b_:-?} (must be 0)"
-[ "${wr_b_:-x}" = 0 ] || note_fail 1 "walk-rotated: ${wr_b_:-?} hit-stream pf_walk sites render the wrong walk for their option (forced: the rotated line alone; unset: the #if block; denied: the plain line alone)"
+echo "== walk-rotated's texts (R-71, R-72): forced ${wr_f_:-?} rotated, unset ${wr_u_:-?} macro, denied ${wr_d_:-?} plain, wrong ${wr_b_:-?} (must be 0)"
+[ "${wr_b_:-x}" = 0 ] || note_fail 1 "walk-rotated: ${wr_b_:-?} hit-stream pf_walk sites render the wrong walk for their option (forced: the rotated line alone; unset: the macro's use and its #if block; denied: the plain line alone)"
 [ "${wr_f_:-0}" -ge 1 ] && [ "${wr_u_:-0}" -ge 1 ] && [ "${wr_d_:-0}" -ge 1 ] || note_fail 1 "walk-rotated: the census is vacuous (forced ${wr_f_:-0}, unset ${wr_u_:-0}, denied ${wr_d_:-0}; each must be at least 1)"
 echo "== LOOP_EXIT (Q-R7-3) rendered sites by form id: $(grep '^LOOPX forms=' "$gres" | sed 's/^LOOPX forms=//')"
 if grep '^LOOPX forms=' "$gres" | grep -q 'generic'; then
