@@ -80,3 +80,11 @@ Counts:
 CHECK PASS: every overlap 0 (pattern, loop text, stop set), all twelve lists non-empty, 12 of 12 plants and the 3 fresh3 plants caught.
 The rule lane may now commit the rule from these counts. The draw and the list branch stay away from the builder.
 For the BUILD, not the draw: unit B's answer leg also runs tests/mixed (the owner wants intersections and the newer features in the patterns that test an optimization) and counts how many of its patterns reach a WL site.
+
+R-11 (main, 2027-01-01, on r69shape's finding): w=d=0 CELLS BEFORE LANDING. 280 of the 365 sites are that class, so a default that changes them cannot land with the class untimed; and "a find-first loss" cannot be a trigger when nobody measures it.
+1. Tonight's 111 stands as it is. Its verdict covers the w>d shape only, and the report and the landing say so.
+2. A SECOND POPULATION for w=d=0: a fresh draw by seed from the class, with the same arms (O, N, O2), its rule committed BEFORE any cycle, and its own verdict. R-69 lands only when BOTH verdicts hold. If only one holds, it goes back to main; there is no automatic narrowing to one class.
+3. TEXTS, in pieces that each come once. Today's lesson: short texts called again and again are learnt by the processor, and that hid a 13 to 31 % loss in another work item. So: natural texts of 128 KB or more, as now; the SHORT cells as THOUSANDS of different pieces in one shuffled order, never a few repeated ones. Say in the report whether 111's "short" cells decide anything; if they do, name it, and do NOT change 111.
+4. gcc folds the bound here, so the timed question is whether N's loop is no slower than O's in the shape users get. Read one w=d=0 listing and say what the loop costs a byte in each arm.
+5. If build job 106 and timed job 113 (not before 2027-01-02T01:45) reach main read-ready by 18:00, they run tonight; otherwise tomorrow night. Do not hurry the rule for it.
+6. The reader gap (`cmpb $imm,(mem)`): mend it with the rest, as a listing only.

@@ -1,0 +1,13 @@
+fresh69z: PCREC /var/tmp/pcrec-claude/scratch/r69zero/../r69build/basesrc/build/pcrec sha256 f62bc6c9f0242ca635173df538bc2b4a5c98f6492139fb1557913b68dce15e77; fresh69.py sha256 fefa0eab3fd27b9ac476cfc03b1c532ef380981e1f5e9641283d1c5b71964a36 (the frozen one)
+SMOKE (no exclusions; not the draw): candidates 24194 w = d = 0 with one byte walk 12352
+available [(('c1', 'one'), 1304), (('c1', 'test'), 1066), (('c2', 'one'), 595), (('c2', 'test'), 397), (('c3', 'one'), 1019), (('c3', 'test'), 683), (('c4', 'one'), 970), (('c4', 'test'), 656), (('five', 'one'), 969), (('five', 'test'), 617), (('table', 'one'), 2658), (('table', 'test'), 1418)]
+stratum [('c1', 30), ('c2', 30), ('c3', 30), ('c4', 30), ('five', 10), ('table', 12)]
+args [('-', 74), ('--no-captures', 68)]
+bucket [('common', 41), ('mid', 55), ('rare', 46)]
+src [('corpus', 8), ('made', 134)]
+bits [(0, 117), (1, 25)]
+wt [('one', 66), ('test', 76)]
+stratum x wt [(('c1', 'one'), 15), (('c1', 'test'), 15), (('c2', 'one'), 15), (('c2', 'test'), 15), (('c3', 'one'), 15), (('c3', 'test'), 15), (('c4', 'one'), 15), (('c4', 'test'), 15), (('five', 'one'), 5), (('five', 'test'), 5), (('table', 'one'), 1), (('table', 'test'), 11)]
+short strata: [('table', 60, 12)]
+picked 142
+rc 0
