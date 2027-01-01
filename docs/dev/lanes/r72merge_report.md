@@ -49,7 +49,8 @@ identity pins. No 123 reader is left outside the history text.
   kept ref tree) gives **identical PASS/FAIL lines** (empty diff). All 41 FAILs are LIBC lines naming the `memset`
   this host's gcc-16 `-O0 -fno-builtin` compile calls, plus the summary line "... and 239 more". **0 routing
   failures**; `floor funcs: 412 >= 281`.
-- **test-memfn-simdfloor**: see STATE AT HANDOFF.
+- **test-memfn-simdfloor** (`run_simd_floor.sh`, full): **checks passed 45231, failed 0, wrap checks failed 0, rc 0**
+  (`simdfloor_tail.txt`; r72fix's run had 45165; the +66 is not traced, though main's side is the only change since).
 - **test-codegen does NOT run on the Mac (K287)**, and no tests/codegen script was run, not even a hand-extracted
   section. Its checks (recursion identity on the new pins, stage-1 stamps, §5 of run_landmark_walk.sh) are the cloud's.
 - **emit_sweep, NEW default vs d1e7c3b83** (`esA_default_vs_main.log`, `esA_movers.tsv`, `PCREC_BOXLOCK=0 --jobs 3
@@ -92,7 +93,5 @@ STATE: delivered. Last ruling applied: **R-2** (R-0 and R-1 bind). Tip: see the 
 `lane/memfn-r72`.
 OWED: none from the lane that this box can run (last ruling R-2). Not run here, and settled elsewhere: R-2's
 count pins via `scripts/regen_pins.py` (Mac-unrunnable, `/proc`), which the cloud `make test` (rxtsource, startset,
-D3-FLOOR) settles; test-memfn-simdfloor ("if time allows") was still running at handoff (log
-`$PCREC_TMPDIR/scratch/r72merge/simdfloor.log`, completion line `rc=N` after `checks passed/failed`); its verdict
-follows in a message. The manager's: cloud test, recidentity (pins 8972998f1), mechrows. Main's: the Linux 684
+D3-FLOOR) settles; test-memfn-simdfloor has since finished green (above). The manager's: cloud test, recidentity (pins 8972998f1), mechrows. Main's: the Linux 684
 objcheck with the re-based script.
