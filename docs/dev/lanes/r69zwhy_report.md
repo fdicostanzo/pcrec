@@ -258,6 +258,8 @@ None. No answer was argued, and the arms differ in speed only, not in matches.
     asked for an x86 gcc reading in the cloud, which ran locally on the Mac instead. It has written nothing and has not
     reported. Main should check the worktree is gone, or prune it.
   - The Mac suite lock was taken 13:04 and released 13:08.
-- OWED: (1) gcc 15.2 x86 listings and loopplace.tsv for both populations (main, Linux, the command above; main runs it after
-  the timings, R-1). These decide the x86 half of the cause row by row. (2) The names of R-2 (2)'s undecided rows, once main's
+OWED: none from this lane (deliver file: `owed: none`). Main holds two open items:
+- (1) gcc 15.2 x86 listings and loopplace.tsv for both populations (main, Linux, the command above; main runs it after
+  the timings, R-1). These decide the x86 half of the cause row by row.
+- (2) The names of R-2 (2)'s undecided rows, once main's
   two void verdict.txt files are committed under `r69zwhy_evidence/linux/`.
