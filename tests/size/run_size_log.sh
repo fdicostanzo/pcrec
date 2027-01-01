@@ -70,7 +70,7 @@ fi
 
 # (K289) WHAT THE VM ANSWERS, against the size log, whose rows are counted by code
 # of their own (size_count.sh): each logged block was on the VM already, run again
-# there, or a DFA block without groups; and each block run again also ran a third
+# there, a DFA block without groups, or one the VM refuses (`&`); and each block run again also ran a third
 # time, with its prefilter.
 # TWO COUNTS, each held in a band on a full corpus (the floor to the floor plus
 # RXTVM_BAND): the blocks the VM answers (3,890 of 8,979 on 2026-12-31) and those
@@ -96,13 +96,13 @@ if [ "${RXTVM:-0}" = 1 ]; then
     vm_floor="${RXTVM_FLOOR:-$vm_floor}"
     vm_unfiltered_floor="${RXTVM_UNFILTERED_FLOOR:-$vm_unfiltered_floor}"
     vm_band="${RXTVM_BAND:-150}"
-    vm_seen="$(sed -n 's/^vm re-run: blocks=\([0-9]*\) on-vm=\([0-9]*\) plain-dfa=\([0-9]*\) hybrid=\([0-9]*\) unfiltered=\([0-9]*\) .*/\1 \2 \3 \4 \5/p' "$OUT")"
-    read -r vm_ran vm_on vm_plain vm_third vm_unfiltered <<< "$vm_seen"
+    vm_seen="$(sed -n 's/^vm re-run: blocks=\([0-9]*\) on-vm=\([0-9]*\) plain-dfa=\([0-9]*\) hybrid=\([0-9]*\) unfiltered=\([0-9]*\) no-vm=\([0-9]*\) .*/\1 \2 \3 \4 \5 \6/p' "$OUT")"
+    read -r vm_ran vm_on vm_plain vm_third vm_unfiltered vm_no <<< "$vm_seen"
     if [ -z "$vm_seen" ]; then
         vm_fail "VM re-run population: run.sh printed no 'vm re-run:' line"
     else
-        if [ "$((vm_ran + vm_on + vm_plain))" -ne "$rows_actual" ]; then
-            vm_fail "VM re-run population: the size log has $rows_actual blocks; the re-run says $vm_ran run again + $vm_on on the VM already + $vm_plain DFA without groups"
+        if [ "$((vm_ran + vm_on + vm_plain + vm_no))" -ne "$rows_actual" ]; then
+            vm_fail "VM re-run population: the size log has $rows_actual blocks; the re-run says $vm_ran run again + $vm_on on the VM already + $vm_plain DFA without groups + $vm_no the VM cannot run"
         fi
         if [ "$vm_third" -ne "$vm_ran" ]; then
             vm_fail "VM re-run third runs: $vm_ran blocks were run again and $vm_third of them ran with their prefilter"
@@ -110,7 +110,7 @@ if [ "${RXTVM:-0}" = 1 ]; then
         vm_in_band "$((vm_ran + vm_on))" "$vm_floor" vm_floor "blocks"
         vm_in_band "$vm_unfiltered" "$vm_unfiltered_floor" vm_unfiltered_floor "blocks with no prefilter in front"
         [ "$vm_rc" -ne 0 ] ||
-            echo "run_size_log.sh: VM re-run population: $rows_actual blocks = $vm_ran run again + $vm_on on the VM already + $vm_plain DFA without groups; $vm_third third runs; $vm_unfiltered answered with no prefilter"
+            echo "run_size_log.sh: VM re-run population: $rows_actual blocks = $vm_ran run again + $vm_on on the VM already + $vm_plain DFA without groups + $vm_no the VM cannot run; $vm_third third runs; $vm_unfiltered answered with no prefilter"
     fi
 fi
 

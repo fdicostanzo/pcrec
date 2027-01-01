@@ -223,7 +223,7 @@ without groups is not run again: that was measured, and `test-corpus` went from 
 cloud. No list of patterns is kept.
 
 - Its failures count in `cases failed` and say `[--engine=vm re-run]` (or `-fprefilter re-run`); its passes are
-  counted apart, in `vm re-run: blocks=N on-vm=N plain-dfa=N hybrid=N unfiltered=N cases passed=N`, so
+  counted apart, in `vm re-run: blocks=N on-vm=N plain-dfa=N hybrid=N unfiltered=N no-vm=N cases passed=N` (`no-vm`: patterns with `&`, which the VM refuses), so
   `cases passed` keeps its meaning. `hybrid` is the third runs; `unfiltered` the blocks the VM answers with no
   prefilter in front (`<PREFIX>_VM_PREFILTER` not `"hybrid"`), since a prefilter that dismisses a subject keeps
   the VM out of it.
