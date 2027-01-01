@@ -1,0 +1,8 @@
+leg gcc
+compiler gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+box frank-desktop
+layouts 16
+programs 556
+bad 0
+void_layouts 0
+wall_s 406
