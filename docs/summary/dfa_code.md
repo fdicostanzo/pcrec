@@ -1,23 +1,23 @@
 # DFAs written as code, and who finishes a match
-verified: 9059081d43e17ec80de30ec1809dbbce717e8af2 2026-12-31
+verified: 0be97b06675a2f841ab31630ac154d605f06e65d 2026-12-31
 
 **The shape.** Code or table is a way of WRITING a DFA, not a third engine (D248). Accepted note:
-docs/design/state_code_arch.md (r419): one writer for states as code (today two: the group step `__groups`
-in emit_finish.c and the one-start-at-a-time walker `emit_attempt`), and WHO FINISHES a match as one table.
+docs/design/state_code_arch.md (r419): one writer for states as code (src/gen/state_code.c; its first
+customer is the group step `__groups`; the one-start-at-a-time walker `emit_attempt` still writes its own), and WHO FINISHES a match as one table.
 Umbrella [STATE-CODE]; measure (D248): organized decisions, modular structure.
 
 **Finisher table** (D253; design docs/design/dfa_engine/finisher_design.md): ten rows, asked for match-here and search; `fills` =
 none, addition or walk; one place writes the choice. On main since 2026-12-31 (d87406dc9); no artifact moved.
 
-**One writer** (D254, D255; `one_writer_design.md`, on lane/onewriter): the writer takes records, units A, B, C,
-after the finisher table. A and B move no byte and are being built (lane/onewab); C moves the `^`/`\G` walker's text
+**One writer** (D254, D255; docs/design/dfa_engine/one_writer_design.md): the writer takes records. Units A and B are
+on main since 2026-12-31 (cfd059819; no artifact moved). Unit C, next, moves the `^`/`\G` walker's text
 and is timed first ([WALKER-RUNS]; 13 cells may lose up to 1.5 cycles). Combined passes are a named future customer.
 
 **gcc's work on the group step** (docs/dev/lanes/gccwork_report.md; gcc 15.2, x86-64, only group steps; a
 measurement, no build):
 - CAUSE: gcc reads the function front to back; a later jump BACK into a state it already read as one-entry makes it
   restart. `(a|b)*a(?:a|b){9}` (1,024 states): 72,778 M instructions against 5,266 M at -O1; about 512 restarts.
-- CURE: enter the walk through one `switch` naming every state: 10,302 M, walk 1 % dearer, object 12-43 % larger,
+- A cure measured and WITHDRAWN: enter the walk through one `switch` naming every state: 10,302 M, walk 1 % dearer, object 12-43 % larger,
   gcc only (hide the number with an empty `asm`; bad for clang). As a table: 711 M, find-all 1.4-1.6 times dearer.
 - Real patterns: 439 of 449 cost gcc LESS with a group step than today's artifact; 435 have under 64 states.
 - NO compile-time limit is needed: states and emitted bytes already bound it. Proposed, not ruled: one group-step
