@@ -30477,3 +30477,11 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - Pushed b7e963b89 (kit U3, trimmed planted bugs, the VM re-run). Cloud: land3b test and its 4 rows GREEN; the full suite (D177) runs at that commit, its `test` part GREEN, six parts in flight.
 - R-71: the first clang leg carried the earlier freeze's rule sha, so the reader stopped; the leg was repeated, the reader not touched. FINAL FAILS 27. Owner accepts (D258); request R-72 to the kit.
 - In flight: lane k290 (cloud runs at a30731ac2), lane walkerc (unit C, its gate on the box), R-72 at the kit.
+
+### 2027-01-01 02:17 (session 166): K290's wider class, R-72 reviewed, unit C built
+
+- K290 (lane k290): review r452 found the class wider than the loop: the necessary-text pre-check read the caller's position before the range test and wrapped near SIZE_MAX. Lane k290fix moved the test to the front of both default search bodies (686e2c82c); 0 wrong answers left in the kit's population. Cloud mechrows GREEN; test, recidentity, asan in flight; one census row re-recorded (16ce66092, +48 bytes, the line itself). Lands first, abi 123.
+- R-72 (kit): object code equal to the timed arm on gcc and to today's on clang, 684 of 684 each, at 3de88ff48 and c3218463c. Review r454: no wrong answer, but the `#if` stood inside a working function (D155 addendum 1). Ruled: a file-scope macro, abi 124. The kit mends it; the 684 rows are compared again on the new tip.
+- Unit C (lane walkerc, 3ecc9a16a): built, answers equal; review r453 running. Merges after both, abi 125, timed on a later night.
+- Full suite at b7e963b89: test, recidentity, ubsan, asan, growth GREEN; axes in flight; mech CANCELLED by main to free the cloud for K290, to be sent again after R-72 lands.
+- Lesson: a comparison of compiled code covers only the bytes it read; the kit asked for the second run itself after a refactor, rightly.
