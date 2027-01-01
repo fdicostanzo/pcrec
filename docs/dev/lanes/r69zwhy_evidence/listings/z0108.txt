@@ -1,0 +1,302 @@
+######## z0108 O.gcc (gcc-16 -O2, arm64)
+_rx__search:
+	cmp	x2, x1
+	bhi	L2
+	bcs	L2
+	ldrb	w6, [x0, x2]
+	add	x4, x2, 1
+	sub	w5, w6, #2
+	cmp	w6, 253
+	and	w5, w5, 255
+	ccmp	w6, 18, 4, ls
+	ccmp	w5, 1, 0, ne
+	bhi	L5
+	.p2align 5,,15
+L16:
+	cmp	x1, x4
+	bls	L15
+	ldrb	w5, [x0, x4]
+	cmp	w5, 10
+	beq	L7
+L8:
+	mov	x2, x4
+	ldrb	w6, [x0, x2]
+	add	x4, x2, 1
+	sub	w5, w6, #2
+	cmp	w6, 253
+	and	w5, w5, 255
+	ccmp	w6, 18, 4, ls
+	ccmp	w5, 1, 0, ne
+	bls	L16
+L5:
+	cmp	x1, x4
+	bhi	L8
+L2:
+	mov	w0, 0
+	ret
+	.p2align 2,,3
+L15:
+	cmp	x1, x2
+	beq	L2
+L7:
+	cbz	x3, L9
+	stp	x2, x4, [x3]
+L9:
+	mov	w0, 1
+	ret
+######## z0108 N.gcc (gcc-16 -O2, arm64)
+_rx__search:
+	cmp	x2, x1
+	bhi	L2
+	add	x4, x0, x2
+	add	x0, x0, x1
+	cmp	x4, x0
+	bcc	L3
+	b	L2
+	.p2align 2,,3
+L5:
+	add	x4, x4, 1
+	mov	x2, x6
+	cmp	x0, x4
+	beq	L2
+L3:
+	ldrb	w6, [x4]
+	sub	w5, w6, #2
+	cmp	w6, 253
+	ccmp	w6, 18, 4, ls
+	and	w5, w5, 255
+	ccmp	w5, 1, 0, ne
+	add	x6, x2, 1
+	bhi	L5
+	cmp	x1, x2
+	bls	L2
+	cmp	x1, x6
+	bls	L6
+	ldrb	w5, [x4, 1]
+	cmp	w5, 10
+	bne	L5
+L6:
+	cbz	x3, L8
+	stp	x2, x6, [x3]
+L8:
+	mov	w0, 1
+	ret
+	.p2align 2,,3
+L2:
+	mov	w0, 0
+	ret
+######## z0108 Nelse.gcc (gcc-16 -O2, arm64)
+_rx__search:
+	cmp	x2, x1
+	bhi	L2
+	bcs	L2
+	ldrb	w6, [x0, x2]
+	add	x4, x2, 1
+	sub	w5, w6, #2
+	cmp	w6, 253
+	and	w5, w5, 255
+	ccmp	w6, 18, 4, ls
+	ccmp	w5, 1, 0, ne
+	bhi	L5
+	.p2align 5,,15
+L16:
+	cmp	x1, x4
+	bls	L15
+	ldrb	w5, [x0, x4]
+	cmp	w5, 10
+	beq	L7
+L8:
+	mov	x2, x4
+	ldrb	w6, [x0, x2]
+	add	x4, x2, 1
+	sub	w5, w6, #2
+	cmp	w6, 253
+	and	w5, w5, 255
+	ccmp	w6, 18, 4, ls
+	ccmp	w5, 1, 0, ne
+	bls	L16
+L5:
+	cmp	x1, x4
+	bhi	L8
+L2:
+	mov	w0, 0
+	ret
+	.p2align 2,,3
+L15:
+	cmp	x1, x2
+	beq	L2
+L7:
+	cbz	x3, L9
+	stp	x2, x4, [x3]
+L9:
+	mov	w0, 1
+	ret
+######## z0108 Nnoexp.gcc (gcc-16 -O2, arm64)
+_rx__search:
+	cmp	x2, x1
+	bhi	L2
+	add	x4, x0, x2
+	add	x0, x0, x1
+	cmp	x4, x0
+	bcs	L2
+	.p2align 5,,15
+L3:
+	ldrb	w6, [x4]
+	sub	w5, w6, #2
+	cmp	w6, 253
+	and	w5, w5, 255
+	ccmp	w6, 18, 4, ls
+	ccmp	w5, 1, 0, ne
+	add	x5, x2, 1
+	bhi	L5
+	cmp	x1, x2
+	bls	L2
+	add	x5, x2, 1
+	cmp	x1, x5
+	bls	L6
+	ldrb	w6, [x4, 1]
+	cmp	w6, 10
+	beq	L6
+L5:
+	add	x4, x4, 1
+	mov	x2, x5
+	cmp	x0, x4
+	bne	L3
+L2:
+	mov	w0, 0
+	ret
+	.p2align 2,,3
+L6:
+	cbz	x3, L8
+	stp	x2, x5, [x3]
+L8:
+	mov	w0, 1
+	ret
+######## z0108 O.lons0 (gcc-16 -O2, arm64)
+_rx__search:
+	cmp	x2, x1
+	bhi	L2
+	bcs	L2
+	.p2align 5,,15
+L3:
+	ldrb	w6, [x0, x2]
+	add	x4, x2, 1
+	sub	w5, w6, #2
+	and	w5, w5, 255
+	cmp	w5, 1
+	bls	L5
+	cmp	w6, 18
+	beq	L5
+	cmp	w6, 253
+	bhi	L5
+	cmp	x1, x4
+	bhi	L8
+L2:
+	mov	w0, 0
+	ret
+	.p2align 2,,3
+L5:
+	cmp	x1, x4
+	bls	L7
+	ldrb	w5, [x0, x4]
+	cmp	w5, 10
+	beq	L7
+L8:
+	mov	x2, x4
+	b	L3
+	.p2align 2,,3
+L7:
+	cmp	x2, x1
+	beq	L2
+	cbz	x3, L9
+	stp	x2, x4, [x3]
+L9:
+	mov	w0, 1
+	ret
+######## z0108 N.lons0 (gcc-16 -O2, arm64)
+_rx__search:
+	cmp	x2, x1
+	bhi	L4
+	add	x4, x0, x2
+	add	x0, x0, x1
+	cmp	x4, x0
+	bcc	L8
+	b	L4
+	.p2align 2,,3
+L20:
+	cmp	w6, 18
+	beq	L5
+	add	x5, x2, 1
+	cmp	w6, 253
+	bhi	L5
+L6:
+	add	x4, x4, 1
+	mov	x2, x5
+	cmp	x0, x4
+	beq	L4
+L8:
+	ldrb	w6, [x4]
+	sub	w5, w6, #2
+	and	w5, w5, 255
+	cmp	w5, 1
+	bhi	L20
+L5:
+	cmp	x2, x1
+	bcs	L4
+	add	x5, x2, 1
+	cmp	x5, x1
+	bcs	L7
+	ldrb	w6, [x4, 1]
+	cmp	w6, 10
+	bne	L6
+L7:
+	cbz	x3, L10
+	stp	x2, x5, [x3]
+L10:
+	mov	w0, 1
+	ret
+	.p2align 2,,3
+L4:
+	mov	w0, 0
+	ret
+######## z0108 clang x86 -O2 (O; N is equal: see the md5 line)
+	pushq	%rbp
+	movq	%rsp, %rbp
+	xorl	%eax, %eax
+	cmpq	%rsi, %rdx
+	jbe	LBB0_1
+LBB0_11:
+	popq	%rbp
+	retq
+	cmpq	%rsi, %rdx
+	jae	LBB0_11
+	movq	%rdx, %r8
+	movzbl	(%rdi,%r8), %edx
+	movl	%edx, %r9d
+	andb	$-2, %r9b
+	cmpb	$2, %r9b
+	je	LBB0_7
+	leal	-254(%rdx), %r9d
+	cmpl	$2, %r9d
+	jb	LBB0_7
+	cmpl	$18, %edx
+	je	LBB0_7
+	incq	%r8
+	cmpq	%r8, %rsi
+	jne	LBB0_3
+	jmp	LBB0_11
+	leaq	1(%r8), %rdx
+	cmpq	%rsi, %rdx
+	jae	LBB0_9
+	cmpb	$10, 1(%rdi,%r8)
+	jne	LBB0_1
+LBB0_9:
+	movl	$1, %eax
+	testq	%rcx, %rcx
+	je	LBB0_11
+	movq	%r8, (%rcx)
+	incq	%r8
+	movq	%r8, 8(%rcx)
+	popq	%rbp
+	retq
+######## z0108 clang x86 rx_search O==N: yes
