@@ -1,5 +1,5 @@
 # Search sites and the memfn kit
-verified: 0be97b06675a2f841ab31630ac154d605f06e65d 2026-12-31
+verified: 9d2c315e264fac35dd5bdb79932a3d1e6d6cebab 2027-01-01
 
 **Delegation** (D146): pcrec describes a search SITE to the kit: operation, operands,
 proven FACTS (span bounds, anchoring, a density hint), fusion hooks. The kit returns C text, owns
@@ -9,17 +9,17 @@ Umbrella [MEMFN]; only main files kit requests (memfn/docs/requests.md).
 **Layers** (D147): the scalar algorithm stays live and improvable forever; SIMD is a layer that must beat the
 CURRENT scalar best; readings report both. D210 (2026-12-14): SIMD stays OFF by default; a
 competitor loss gets a better scalar ALGORITHM first; `-fmemfn-simd` (docs/spec/cli.md §1.24; §1.16 ¶5 gives the default) is the
-end-stage lever. glibc memchr (SIMD) is in the "scalar" arm too.
+end-stage lever. glibc memchr (SIMD) is in "scalar" too.
 
 **Closed: walk vs V1** (Frank 2026-10-21; docs/design/memfn/walk_vs_v1_record.md): set-FIND uses the
 walk when the subject is unknown. V1 (8-byte SWAR set search, mask kept between calls), M64, flatten and the
 adaptive twin were measured and CLOSED: dense stops cost more in bookkeeping than
 the skip saves. flipspike's (d), a resumable SWAR mask search, repeated it: REFUTED in scalar form, SIMD not measured (D210).
 
-**Open search-cost evidence: [OPT-A]** (rare byte, memchr2/3, multi-byte literal search; not started,
+**Open search-cost evidence: [OPT-A]** (rare byte, memchr2/3, multi-byte literals; not started,
 by measurement, [OPTLOOP]).
 - jitloss: most losses to pcre2-jit: memchr restarted per candidate on a frequent first byte; on [OPT-A].
-- flipspike (c) memchr2/3: WEAK (3 of 25 K1 patterns).
+- flipspike (c) memchr2/3: WEAK.
 - Kit request R-53 (byte-set find, k=1; scalar first, D210) is designed with R-54 on the kit branch. 2026-12-20: owner "spans u1 go: go"; U1 (byte-identical seam refactor) BUILT there, its code round owed; D212 add. 4 lifts the opt hold for pcrec hunks of steps through U5 (not a build go); D186 add. 3: regime rows read only a caller-named `--analysis`.
 
 **Reverse floor** (D208 add. 10; docs/spec/tuning.md §2.62; pcrec's): the pass back to a match's
@@ -33,5 +33,5 @@ stay skip, still pcrec-emitted, delegated first), pcrec umbrella [CLASS-RUN-SKIP
 [OPT-NEG], [OPT-3-RUNEND] (a), [PRIME-SPAN] (scheduled); pcrec's half not started; R-55 ([FLIP-LOSSES] unit 3: landmark context on PRE entries; landctx_design.md rev 3.1; LC-0/LC-1a/LC-1b and main's unit 4 LANDED; public deny `--memfn=no-pres-ctx`, D212 add. 3). First user: [FLIP-LOSSES] (E). Rest of [SPAN-ISEL] unscheduled.
 
 **Search choice: BUILD GO** for KEEP, PAIR, SPAN, TABLE in that order (D221, an exception to the opt hold; docs/design/memfn/look_locate.md; RM landed). One at a time: recount, tests, code round, timing; an unaccepted kind of loss goes back to him. KEEP = a needed byte's early test stays (kit R-58), LANDED 2026-12-23 (b3a7800cf, one named loss accepted by D221 add. 1); PAIR = priced in cycles, text tested first (R-60, D221 add. 3, docs/spec/tuning.md §2.60, §2.61; LANDED 2026-12-25; losses accepted: add. 2 to 6; denies in §2.60, §2.61); SPAN = search a lookbehind's rarer byte; TABLE = the `-e utf8` rate table, one rate for continuation bytes (D215 add. 2). Accepted losses: D220, D186 add. 4, D221 (JSON, worst x47). K199 stays open. R-61 (K223) landed 12-27.
-**Byte walk** (R-62): a stop table at six compares or more (tuning.md §2.65); the loop is a named macro (D240). R-67, R-68 (a), R-70 (landmark) failed. Next: R-71 (R-70 again), R-69 (gcc), R-64 U3 (vectors).
-**Language tables** (D215, D223; [UTF8-LANG-TABLES], after TABLE): counts kept, text not stored; korean, russian, greek, tamil, thai, czech, persian go in; spanish, german, burmese do not for now.
+**Byte walk** (R-62): a stop table at six compares or more (tuning.md §2.65); a named macro (D240). The landmark walk's rotated loop is ON for gcc only (R-72, D258; tuning.md §2.66; a change owes a new timing). R-64 U3 (vectors) landed, off. Next: R-69.
+**Language tables** (D215, D223; [UTF8-LANG-TABLES], after TABLE): counts kept, text not stored; korean, russian, greek, tamil, thai, czech, persian go in; not spanish, german, burmese.
