@@ -73,6 +73,23 @@ nothing was timed (the self-test times stub figures only).
   - The full per-arm census (`movers71.py`, R-70's eight arms over 7,386 distinct corpus patterns, the default against
     the lever) gives **428 (pattern, arm) rows: byte 5, utf8 4, groups-off 8/5, -i 101/60, groups-off -i 165/80**.
   - Its output file is **byte-identical to R-70's `movers.tsv`**, ids included.
+  - **Pattern by pattern** (the set of (arm, pattern) pairs, and the ids computed by R-70's rule):
+
+    | arm | R-70 movers.tsv | lever | same | only R-70 | only lever |
+    |---|---|---|---|---|---|
+    | byte | 5 | 5 | 5 | 0 | 0 |
+    | utf8 | 4 | 4 | 4 | 0 | 0 |
+    | ncbyte (groups off) | 8 | 8 | 8 | 0 | 0 |
+    | ncutf8 | 5 | 5 | 5 | 0 | 0 |
+    | icbyte (-i) | 101 | 101 | 101 | 0 | 0 |
+    | icutf8 | 60 | 60 | 60 | 0 | 0 |
+    | ncicbyte (groups off, -i) | 165 | 165 | 165 | 0 | 0 |
+    | ncicutf8 | 80 | 80 | 80 | 0 | 0 |
+    | **total** | **428** | **428** | **428** | **0** | **0** |
+
+    The script prints `same 428, only R-70 0, only lever 0; ids equal True`, and `cmp` of the two files is silent (the
+    lever's file sha256 `42db7c25...09e68`). Per arm the counts are movers71's own line; "same" per arm follows from the
+    whole-set equality. `census/movers71.mac.txt`; the script is `r71_evidence/movers71.py`.
   - On every mover the lever holds the exp1 line once, written back plain it equals the default, and the deny equals the
     default: 0 failures (`movers71.mac.txt`).
 - **The deny moves nothing**: one-binary `--extra=--memfn=no-walk-rotated`: byte and utf8, c-default and c-vm, differ 0 in all four cells, rc 0 (`sweep_deny_{byte,utf8}.log`).
@@ -137,7 +154,7 @@ STATE: delivered for review r451. The form, pins, identity, lever census, draw, 
 are committed on lane/memfn-r71.
 OWED: none (no boxqueue job of this lane's is queued; the last ruling applied is R-0).
 Owed by others, not queued by this lane:
-- the cloud test kind and mechrows S6030,S6031,S6032,S6033,S6034,S6073,S6076 at the delivered sha (the manager sends
-  them);
+- the cloud test kind and mechrows S6030,S6031,S6032,S6033,S6034,S6073,S6076 SENT by the manager at 270c497a5 (the
+  later commits are rule, evidence and docs only; no code moved after it);
 - the Linux `sread.sh ... linux` reproduction (compile only);
 - the Linux build of T and the copy proof there, at the freeze.
