@@ -392,9 +392,10 @@ r447 CHECKS-1 applied exactly this mend to R-67's check: mend 8 of 8 witnesses G
 fear-class edits F1-F6 and all four controls RED, the 365 covered census rows GREEN (DIRECTIONAL, proto). Independence
 (r447 F9 (c)): d and w are read from the SAME artifact's walk macro and `#else` arm, never from the pattern: the witness
 list names each witness's expected CLASS (d = 0 with w > 0, d > 0 with w > d, w = d > 0, w = d = 0, RAISE), and a witness whose
-read class differs reports "witness lost its class", apart from "bound folded". Witnesses added to R-67's six: `\d{8}`
-(d = 0, w = 7), `[a-z][QXZ][a-z][a-z]` (d = 1, w = 3), `[aeiou0-9_]{2}[A-Z]` (w = d = 2), `[ab]|[cd]` (w = d = 0), a RAISE
-row (`\b[\xc7-\xff][A-Z]`). Controls (each must be red, and each NAMES the witness class where it can bite, r447 F9 (b)): the
+read class differs reports "witness lost its class", apart from "bound folded". R-67's six walk-loop witnesses stay:
+`\d{8}` (d = 0, w = 7), `[a-z]{2}[A-Z]` (w = d = 2), `(?:[.!?])` and `[^ac]` (their bit-test substrings become the chain's,
+`== 33 || == 46 || == 63` and `<= 96 || == 98 || >= 100`: §3.1), the mixed set `[\xbe\xc3\xc8-\xff]`, and the RAISE row
+`\b[\xc7-\xff][A-Z]`; two are added, `[a-z][QXZ][a-z][a-z]` (d = 1, w = 3: the d > 0 LIM) and `[ab]|[cd]` (w = d = 0). Controls (each must be red, and each NAMES the witness class where it can bite, r447 F9 (b)): the
 bound cut (w > d witness); LIM written with w (a w > d witness: at w = d the two LIMs are one text); the `#else` bound changed;
 the block moved into the function body. The rev 1 `$CC -E -P` leg is DROPPED from this check (r447 F5): R-67's undo already
 pins the `#else` arm byte for byte without a compiler; §4.2 keeps a preprocessed leg with the same flags on both sides.
