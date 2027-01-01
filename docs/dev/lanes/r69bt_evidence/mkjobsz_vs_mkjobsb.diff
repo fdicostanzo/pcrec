@@ -140,7 +140,7 @@
 > #   of timed69b.tsv, fresh and seen; texts69z's texts checked; the made texts); census (FINDING lines to main, the list never
 > #   changes); so (each arm x 4 placements, gcc -O2 -shared); pieces (a LISTING with no cycles, the FRESH rows only); manifest.
 > #   --dry-run  the queue's declarations, after every check   --ready  0 (no load check: compile work only)
-> # At most 12 cores (J). est @BEST@ s, cap 3600 s. A second build takes a new B (the manifest step refuses).
+> # At most 12 cores (J). est @BEST@ s, cap 3000 s (about twice est; main's latest start is 18:45 less the cap). A second build takes a new B (the manifest step refuses).
 107,114c111,117
 < # 113-kit-r69ztime-gcc: TIMING of R-69's SECOND population (main's R-11: the w = d = 0 class) by docs/dev/lanes/r69ztime_rule.md
 < # (FROZEN before any cycle; gcc 15.2 -O2 on the Linux dev box decides). N (the kit's one loop with its stop-path bound) against O
@@ -203,7 +203,7 @@
 <     echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est 600"
 <     echo "boxqueue: expect parts=7 lines=^r69 (inputs|build|bundle|census|so|pieces|manifest) COMPLETE "
 ---
->     echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est @BEST@"
+>     echo "boxqueue: cap 3000"; echo "boxqueue: patience none"; echo "boxqueue: est @BEST@"
 >     echo "boxqueue: expect parts=8 lines=^r69 (inputs|build|bundle|census|so|place|pieces|manifest) COMPLETE "
 154c160
 < for s in build bundle census so pieces manifest; do bash "$B/tools/r69zrun.sh" $s "$M" "$B" $N_SHA $O_SHA $CC $J $CPU || exit 1; done

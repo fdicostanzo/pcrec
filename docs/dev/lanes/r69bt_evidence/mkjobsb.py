@@ -104,7 +104,7 @@ BUILD = r'''#!/usr/bin/env bash
 #   of timed69b.tsv, fresh and seen; texts69z's texts checked; the made texts); census (FINDING lines to main, the list never
 #   changes); so (each arm x 4 placements, gcc -O2 -shared); pieces (a LISTING with no cycles, the FRESH rows only); manifest.
 #   --dry-run  the queue's declarations, after every check   --ready  0 (no load check: compile work only)
-# At most 12 cores (J). est @BEST@ s, cap 3600 s. A second build takes a new B (the manifest step refuses).
+# At most 12 cores (J). est @BEST@ s, cap 3000 s (about twice est; main's latest start is 18:45 less the cap). A second build takes a new B (the manifest step refuses).
 '''
 
 TIME = r'''#!/usr/bin/env bash
@@ -147,7 +147,7 @@ case "${1:-}" in
     echo "the code between O and N:"; git -C "$M" diff --stat $O_SHA $N_SHA -- src cli lib memfn include shared analyze Makefile | tail -5
     echo "would borrow and build O ($O_SHA; twice, and its trace build) and N ($N_SHA) into $B, then bundle $NROW rows, census,"
     echo "  3 arms x 4 placements of every row with $CC -O2, the pieces listing (misses only), and the manifest $B/artifacts.sha256 + $B/build.done; no time is read"
-    echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est @BEST@"
+    echo "boxqueue: cap 3000"; echo "boxqueue: patience none"; echo "boxqueue: est @BEST@"
     echo "boxqueue: expect parts=8 lines=^r69 (inputs|build|bundle|census|so|place|pieces|manifest) COMPLETE "
     exit 0 ;;
   --ready) exit 0 ;;
