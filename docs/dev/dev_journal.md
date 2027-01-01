@@ -30485,3 +30485,10 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - Unit C (lane walkerc, 3ecc9a16a): built, answers equal; review r453 running. Merges after both, abi 125, timed on a later night.
 - Full suite at b7e963b89: test, recidentity, ubsan, asan, growth GREEN; axes in flight; mech CANCELLED by main to free the cloud for K290, to be sent again after R-72 lands.
 - Lesson: a comparison of compiled code covers only the bytes it read; the kit asked for the second run itself after a refactor, rightly.
+
+### 2027-01-01 03:47 (session 166): K290 on main, the loop's macro form, unit C's review
+
+- K290 landed: merge 416e1d553, pushed as d1e7c3b83 (abi 123). Cloud test and asan were red on one census row, `^foo$` +48 bytes, the added line (16ce66092).
+- R-72 at 6f175cb92 (one file-scope macro, abi 124): object code equal to the timed arm on gcc and to today's on clang, 684 of 684 each; test-memfn-stamps and test-memfn-simdfloor green here. The kit merges d1e7c3b83 into it now (lane r72merge, tip about 05:00); then the last comparison, test-codegen here, its cloud runs, landing.
+- r453 on unit C: no wrong answer; word lists behind a free run (`^.*(?:w1|..|wN)`) lose range (1,080 to 361 words), gcc time and instructions, and stood in no table or timing cell. Ruled: the few-byte row built and the family in the timing cells before any cycle; a study of wide states; then a question to the owner, as D255 point 3 does not cover it. Lane walkerfix is on it.
+- Worktrees land1, land3, vmtwin, mechtrim, land2 removed. Owed: the suite's mech kind after R-72, summaries search_kit.md and testing.md, prune k290.
