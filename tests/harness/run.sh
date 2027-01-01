@@ -38,6 +38,20 @@
 #              deny family already has five members and each of them is a
 #              corpus-wide axis somebody will want to sweep. It is appended
 #              LAST so a directive-supplied flag on the same axis wins.
+#   RXTVM=1    (K289) THE VM RE-RUN: a block whose search the DFA runs in a VM
+#              artifact (`RX_VM_SEARCH "dfa"`), and a DFA artifact with groups,
+#              is compiled again with `--engine=vm` and answers the same
+#              cases, so a default that moves patterns to the DFA leaves the
+#              VM tested on them. Every block run again runs a third time with
+#              `-fprefilter` added, because `--engine=vm` alone drops the
+#              prefilter and with it the hybrid's own code (a DFA artifact
+#              with groups may have been a hybrid before it was a DFA one).
+#              All of it is read from the artifact, never listed.
+#              `unfiltered=` counts the blocks the VM answers with no prefilter
+#              in front (`RX_VM_PREFILTER` not "hybrid"). Its failures join `cases
+#              failed` and say `[--engine=vm re-run]`; its passes are counted
+#              apart, so `cases passed` keeps its meaning. `make test-corpus`
+#              sets it; docs/testing.md, "The VM re-run".
 #   RXTROUTE   ([DD-14.FB]) the INITIAL entry route for every block in this
 #              run, overridden per block by a `frames-buffer=` directive.
 #              Same spelling as that directive: default | null | <n> |
@@ -235,6 +249,8 @@ GENCFLAGS="${GENCFLAGS:--O1 -std=gnu11 -Wall -Wextra -Werror}"
 if [ "${LINTGEN:-0}" = "1" ]; then GENCFLAGS="$GENCFLAGS -fanalyzer"; fi
 RXTFLAGS="${RXTFLAGS:-}"
 RXTROUTE="${RXTROUTE:-}"
+RXTVM="${RXTVM:-0}"
+case "$RXTVM" in (0|1) ;; (*) echo "run.sh: RXTVM must be 0 or 1, got '$RXTVM'" >&2; exit 2;; esac
 RXTDUMP="${RXTDUMP:-}"
 # a stale dump from a previous run must never silently grow — this run's
 # lines are the whole content, so start empty when a path is given (the
@@ -525,7 +541,7 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
         [ -n "$SIZELOG" ] && w_sizelog="$SIZELOG.$idx"
         PROCS=1 PCREC="$PCREC" CC="$CC" GENCFLAGS="$GENCFLAGS" \
             RXTFLAGS="$RXTFLAGS" RXTROUTE="$RXTROUTE" RXTDUMP="$w_rxtdump" \
-            SIZELOG="$w_sizelog" HARNESS_BATCH="$HARNESS_BATCH" \
+            SIZELOG="$w_sizelog" HARNESS_BATCH="$HARNESS_BATCH" RXTVM="$RXTVM" \
             KEEP="$KEEP" VERBOSE="$VERBOSE" \
             bash "${BASH_SOURCE[0]}" "$f" \
             > "$pardir/$idx.out" 2> "$pardir/$idx.err" &
@@ -547,6 +563,7 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
     total_under_skips=0
     total_oracle_skips=0
     total_fragments=0
+    vm_blocks=0 vm_already=0 vm_plain=0 vm_hybrids=0 vm_unfiltered=0 vm_pass=0
     summaries=0
     fail_files=()
 
@@ -588,6 +605,18 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
             fail_files+=("$f: worker lost")
             continue
         fi
+        if [ "$RXTVM" = 1 ]; then
+            vm_line="$(grep -m1 '^vm re-run: ' "$pardir/$idx.out")"
+            if [[ "$vm_line" =~ ^vm\ re-run:\ blocks=([0-9]+)\ on-vm=([0-9]+)\ plain-dfa=([0-9]+)\ hybrid=([0-9]+)\ unfiltered=([0-9]+)\ cases\ passed=([0-9]+)$ ]]; then
+                vm_blocks=$((vm_blocks + BASH_REMATCH[1])) vm_already=$((vm_already + BASH_REMATCH[2]))
+                vm_plain=$((vm_plain + BASH_REMATCH[3])) vm_hybrids=$((vm_hybrids + BASH_REMATCH[4]))
+                vm_unfiltered=$((vm_unfiltered + BASH_REMATCH[5])) vm_pass=$((vm_pass + BASH_REMATCH[6]))
+            else
+                echo "$f: HARNESS FAILURE: worker printed no 'vm re-run:' line — counting as failed" >&2
+                total_fail=$((total_fail + 1))
+                fail_files+=("$f: no vm re-run line")
+            fi
+        fi
         summaries=$((summaries + 1))
         total_pass=$((total_pass + p))
         total_fail=$((total_fail + x))
@@ -619,6 +648,7 @@ if [ "$PROCS" -gt 1 ] && [ "${#files[@]}" -gt 1 ]; then
     # than the count this parent already has.
     echo "entry files: ${#files[@]}"
     echo "fragments spliced: $total_fragments"
+    [ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks on-vm=$vm_already plain-dfa=$vm_plain hybrid=$vm_hybrids unfiltered=$vm_unfiltered cases passed=$vm_pass"
     echo "parallel: $summaries of ${#files[@]} file workers reported (PROCS=$PROCS)"
 
     if [ "$summaries" -ne "${#files[@]}" ]; then
@@ -650,6 +680,14 @@ total_oracle_skips=0
 total_sizelog=0         # [ART-SIZE.1b] SIZELOG rows actually written — read
                         # back by the PROCS>1 aggregation above and by
                         # tests/size/run_size_log.sh's own header stamp.
+# (K289) the VM re-run (RXTVM=1, `vm_rerun`)
+vm_blocks=0             # blocks it ran
+vm_already=0            # blocks whose own search runs the VM: not run again
+vm_plain=0              # DFA blocks without groups: not run again
+vm_hybrids=0            # blocks run a third time, as a hybrid
+vm_unfiltered=0         # blocks the VM answered with no prefilter in front
+vm_pass=0               # checks passed
+vm_tag=""               # non-empty exactly while vm_rerun runs cases
 assoc_new file_fail_count
 assoc_new features_seen
 compile_fail_set=()   # distinct "file:line" pattern-compile failures
@@ -716,7 +754,7 @@ record_fail() {
     # record_fail <file> <line> <message...>
     local f="$1" ln="$2" _rf_cur
     shift 2
-    echo "$f:$ln: $*" >&2
+    echo "$f:$ln: $vm_tag$*" >&2
     _rf_cur="$(assoc_get file_fail_count "$f")"
     assoc_set file_fail_count "$f" "$(( ${_rf_cur:-0} + 1 ))"
     total_fail=$(( total_fail + 1 ))
@@ -1406,6 +1444,70 @@ run_case_loop() {
     done
 }
 
+# (K289) vm_rerun GEN_C PREFIX — the VM re-run of the current block (RXTVM,
+# header). GEN_C is the default artifact; reads flush_block's own state
+# (pflags, PSRC, cur_*, case_*, bdir) as run_case_loop does.
+vm_search_words() {   # UPPERCASE_PREFIX GEN_C -> `ENGINE [VM_SEARCH]` (match_api.md §6.3.5¶9)
+    sed -n "s/^#define $1_ENGINE \"\(.*\)\"\$/\1/p; s/^#define $1_VM_SEARCH *\"\(.*\)\"\$/ \1/p" "$2" | tr -d '\n'
+}
+vm_count_unfiltered() {   # GEN_C UPPERCASE_PREFIX -- a block the VM just answers; count it if no prefilter is in front
+    grep -q "^#define $2_VM_PREFILTER *\"hybrid\"\$" "$1" || vm_unfiltered=$((vm_unfiltered + 1))
+}
+vm_rerun() {
+    [ "$RXTVM" = 1 ] || return 0
+    local upx; upx="$(printf '%s' "$2" | LC_ALL=C tr '[:lower:]' '[:upper:]')"
+    local vm_tag="[--engine=vm re-run] " eng
+    eng="$(vm_search_words "$upx" "$1")"
+    case "$eng" in
+        ("vm vm")       vm_already=$((vm_already + 1)); vm_count_unfiltered "$1" "$upx"; return 0 ;;
+        ("vm dfa") ;;                       # below: run again
+        ("dfa")         # with groups: again too; without, the VM was never its engine
+            if ! grep -qE '^#define [A-Z0-9_]*_NCAPS ([2-9]|[1-9][0-9])' "${1%.c}.h"; then
+                vm_plain=$((vm_plain + 1)); return 0
+            fi ;;
+        (*) record_fail "$cur_file" "$cur_pattern_line" "HARNESS FAILURE: the artifact's engine and VM search words read '$eng'"
+            return 0 ;;
+    esac
+    if vm_answer "vm vm" --engine=vm; then
+        vm_blocks=$((vm_blocks + 1)); vm_count_unfiltered "$bdir/vm/gen.c" RX
+    fi
+    vm_tag="[--engine=vm -fprefilter re-run] "
+    vm_answer "vm hybrid vm" --engine=vm -fprefilter && vm_hybrids=$((vm_hybrids + 1))
+}
+# vm_answer WORDS FLAG... — compile the block with FLAGs, require its artifact's WORDS, answer its cases. 0: it ran.
+vm_answer() {
+    local want="$1" vdir="$bdir/vm" err rc eng; shift
+    mkdir -p "$vdir"
+    local vflags=("${pflags[@]+"${pflags[@]}"}" "$@")
+    err="$("$TIMEOUT_BIN" "$(pcrec_timeout_secs)" "$(pcrec_lever_bin "$PCREC" "${vflags[@]}")" -p rx "${vflags[@]}" -o "$vdir/gen.c" "${PSRC[@]}" 2>&1 >/dev/null)"
+    rc=$?
+    if [ "$rc" -ne 0 ]; then
+        record_fail "$cur_file" "$cur_pattern_line" "pcrec exit $rc for pattern '$cur_pattern': $err"
+        return 1
+    fi
+    eng="$(vm_search_words RX "$vdir/gen.c")"
+    [ "$want" = "vm vm" ] || eng="${eng/#vm/vm $(sed -n 's/^#define RX_VM_PREFILTER *"\(.*\)"$/\1/p' "$vdir/gen.c")}"
+    if [ "$eng" != "$want" ]; then
+        record_fail "$cur_file" "$cur_pattern_line" "HARNESS FAILURE: the artifact's engine, prefilter and VM search words read '$eng', not '$want', for pattern '$cur_pattern'"
+        return 1
+    fi
+    local var_def=""
+    grep -q '^#define RX_NVARS ' "$vdir/gen.h" && var_def="-DRXT_HAS_VARS"
+    if ! { manifest_load "$cur_file" "$vdir/gen.h" "$vdir" &&
+           gen_cc "$cur_pattern" "$CC" $GENCFLAGS $var_def -I"$vdir" "${code_inc[@]+"${code_inc[@]}"}" \
+               -o "$vdir/t" "$SCRIPT_DIR/driver.c" "$vdir/gen.c" "${MANIFEST_OBJS[@]+"${MANIFEST_OBJS[@]}"}"; }; then
+        record_fail "$cur_file" "$cur_pattern_line" "HARNESS FAILURE: $CC failed to compile generated code for pattern '$cur_pattern': $GEN_CC_LOG"
+        return 1
+    fi
+    local artifact_ncaps tgt_bin=() tgt_px=() RXTDUMP="" VERBOSE=0
+    local pass0=$total_pass pend0=$total_pending
+    artifact_ncaps="$(sed -n 's/^#define RX_NCAPS \([0-9]*\).*/\1/p' "$vdir/gen.h")"
+    run_case_loop "$vdir/t" standalone
+    vm_pass=$((vm_pass + total_pass - pass0))
+    total_pass=$pass0 total_pending=$pend0
+    return 0
+}
+
 # [TT-4M] STEP 2c HARNESS_BATCH — unpack_batch_member <mi>
 #
 # Populates cur_pattern, artifact_ncaps and the case_* arrays (case_kind/
@@ -1866,6 +1968,7 @@ stage_block_for_batch() {
         return 0
     fi
 
+    vm_rerun "$mc" "$px"
     bm_prefix+=("$px")
     bm_line+=("$cur_pattern_line")
     bm_pattern+=("$cur_pattern")
@@ -2343,6 +2446,7 @@ flush_block() {
     # verbatim above this function so HARNESS_BATCH's batched path can share
     # it) — the unbatched call shape is unchanged, "$bdir/t" standalone.
     run_case_loop "$bdir/t" standalone
+    vm_rerun "$bdir/gen.c" rx
 }
 
 # ---- [DD-13b.W23.3a] include SPLICE: expand each entry's own closure ------
@@ -3742,6 +3846,7 @@ echo "oracle declarations skipped: $total_oracle_skips"
 # itself is wrong).
 echo "entry files: $rxt_entry_count"
 echo "fragments spliced: $rxt_fragment_count"
+[ "$RXTVM" = 1 ] && echo "vm re-run: blocks=$vm_blocks on-vm=$vm_already plain-dfa=$vm_plain hybrid=$vm_hybrids unfiltered=$vm_unfiltered cases passed=$vm_pass"
 
 if [ $((total_pass + total_fail)) -eq 0 ]; then
     echo "run.sh: NO CASES RUN — corpus missing or fully unparseable" >&2
