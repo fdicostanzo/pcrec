@@ -10,7 +10,8 @@
 #       bO pcrec of r69time/build-2e68a0b40 (O = c51bc6c0a, the jobs' O) -> $S/ob/c/O/
 #   (3) objects, as the jobs' `so` step builds placement 0: `.p2align 6` + `.skip 0` prefix, `gcc -O2 -w -shared -fPIC -I c/ARM`
 #       -> $S/p2/so/ID.P2.0.so and $S/ob/so/ID.O.0.so. O for fresh69 / fresh69z = the jobs' own so/ID.O.0.so (r69time / r69ztime)
-#   (4) jumps_all.py --mode so (GNU objdump): O vs P2 per draw; every COMPLETE line, every non-ok row, z0090 explicitly
+#   (4) jumps_all.py --mode so (GNU objdump): O vs P2 per draw; every COMPLETE line, every non-ok row, z0090 explicitly, and the
+#       taken-branch column (r69br rulings R-0 item 2: Otk/Ntk per row, `jumps_all tk:` counts by set and class wd|z)
 #   (5) tar of the listings -> $S/r69br_p2_x86.tgz
 # Env overrides exist ONLY for the lane's Mac dry run (M S WT CC OBJDUMP MODE J P2BIN OB OBZ NOFETCH); main sets none of them.
 set -u
@@ -95,10 +96,13 @@ for p in fresh69:"$OB" fresh69z:"$OBZ" fresh69b:"$S/ob"; do
 done
 echo "--- COMPLETE lines"
 for L in fresh69 fresh69z fresh69b; do printf '%-9s ' "$L"; tail -1 "$S/$L.p2.txt"; done
-echo "--- every non-ok row (id wt site O N VERDICT)"
-grep -hv -e '^#' -e '^jumps_all:' "$S"/fresh69.p2.txt "$S"/fresh69z.p2.txt "$S"/fresh69b.p2.txt | awk -F'\t' '$NF !~ /^ok/' | cut -f1-6
-echo "--- z0090"
-grep -h '^z0090' "$S/fresh69z.p2.txt" || echo "z0090: NO LINE"
+echo "--- every non-ok row (id wt site O N VERDICT Otk Ntk)"
+grep -hv -e '^#' -e '^jumps_all:' "$S"/fresh69.p2.txt "$S"/fresh69z.p2.txt "$S"/fresh69b.p2.txt | awk -F'\t' '$2 != "#" && $6 !~ /^ok/' | cut -f1-8
+echo "--- z0090 (and z0071, the history test's row)"
+grep -h -e '^z0090' -e '^z0071' "$S/fresh69z.p2.txt" || echo "z0090: NO LINE"
+echo "--- taken-branch shape (R-0 items 2/3): which branch a non-stop byte takes, O and P2; END = the loop-bound test,"
+echo "    BYTE = the class test, BOTH = some byte takes both or bytes differ, NONE = no conditional taken; per set and class"
+grep -h '^jumps_all tk:' "$S"/fresh69.p2.txt "$S"/fresh69z.p2.txt "$S"/fresh69b.p2.txt
 # (5)
 tar -C "$S" -czf "$S/r69br_p2_x86.tgz" selftest.txt fresh69.p2.txt fresh69z.p2.txt fresh69b.p2.txt fresh69.p2.err fresh69z.p2.err \
   fresh69b.p2.err so.log && echo "tar: $S/r69br_p2_x86.tgz $("${S256[@]}" < "$S/r69br_p2_x86.tgz" | cut -c1-16)"

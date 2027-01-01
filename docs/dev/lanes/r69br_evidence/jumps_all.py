@@ -498,33 +498,39 @@ def distances(p, body, T):
 
 
 def run_paths(p, sim, L, body, v, ends, dist):
-    """[(end, taken, instrs, backedges, path tuple, forks)] for byte v: from its load L to the next byte load (ends)"""
-    out, stack = [], [(L, {}, None, 0, 0, (), (), 0, {}, 0)]
+    """[(end, taken, instrs, backedges, path tuple, forks, tk)] for byte v: from its load L to the next byte load (ends).
+    tk (lane r69br, R-0 item 2) = the KIND of each taken jump in path order, joined by '+' ('-' = none): E = the END test (a
+    jcc on flags not derived from the byte: the bound), B = the BYTE test (a jcc the simulator decides from v), T = a jcc on
+    byte-derived flags it cannot decide, U = an unconditional jmp/b."""
+    out, stack = [], [(L, {}, None, 0, 0, (), (), 0, {}, 0, ())]
     while stack and len(out) < MAXPATHS:
-        k, regs, flags, taken, n, back, path, forks, loadkeys, steps = stack.pop()
+        k, regs, flags, taken, n, back, path, forks, loadkeys, steps, tk = stack.pop()
         while True:
             last = '+'.join(sorted(set(back))) or 'none'
+            tks = '+'.join(tk) or '-'
             if steps and k == L and not addr_taint(p, sim, regs, k):
-                out.append(('around', taken, n, last, path + (k,), forks)); break
+                out.append(('around', taken, n, last, path + (k,), forks, tks)); break
             if k < 0 or k not in body:
-                out.append(('exit', taken, n, last, path + (k, -9), forks)); break
+                out.append(('exit', taken, n, last, path + (k, -9), forks, tks)); break
             if steps > MAXSTEP:
-                out.append(('lost', taken, n, last, path + (-8,), forks)); break
+                out.append(('lost', taken, n, last, path + (-8,), forks, tks)); break
             steps += 1
             path = path + (k,)
             n += 1
             kd, cc, t = p.kind[k]
             if kd == 'exit' or kd == 'ind':
-                out.append(('exit', taken, n, last, path + (k, -9), forks)); break
+                out.append(('exit', taken, n, last, path + (k, -9), forks, tks)); break
             if kd == 'jmp':
                 if 0 <= t <= k:
                     back = back + ('uncond',)
-                k, taken = t, taken + 1
+                k, taken, tk = t, taken + 1, tk + ('U',)
                 continue
             if kd == 'jcc':
                 c = branch_cond(p, sim, regs, flags, k, cc)
                 nx = k + 1
+                why = 'B'
                 if c is None:
+                    why = 'T' if (flags == TAINT or reg_taint(p, sim, regs, k)) else 'E'
                     ins_t, ins_n = t in body, nx in body
                     if ins_t and ins_n and not (flags == TAINT or reg_taint(p, sim, regs, k)):
                         # a bound check (unknown, not derived from the byte) with both sides in the loop: the side nearer the
@@ -534,7 +540,7 @@ def run_paths(p, sim, L, body, v, ends, dist):
                             c = dt < dn
                     if c is None and ins_t and ins_n:
                         stack.append((t, dict(regs), flags, taken + 1, n, back + (('cond',) if t <= k else ()), path,
-                                      forks + 1, dict(loadkeys), steps))
+                                      forks + 1, dict(loadkeys), steps, tk + (why,)))
                         k, forks = nx, forks + 1
                         continue
                     if c is None:
@@ -542,7 +548,7 @@ def run_paths(p, sim, L, body, v, ends, dist):
                 if c:
                     if t <= k:
                         back = back + ('cond',)
-                    k, taken = t, taken + 1
+                    k, taken, tk = t, taken + 1, tk + (why,)
                 else:
                     k = nx
                 continue
@@ -1091,7 +1097,7 @@ def read_fns(fns, isa, addressed, stops, tabs):
                     break
                 else:
                     continue
-                per[k] = {v: max((pp[1], pp[2], pp[3]) for pp in paths[v]) for v in nonstop}
+                per[k] = {v: max((pp[1], pp[2], pp[3], pp[6]) for pp in paths[v]) for v in nonstop}
                 per[k]['forks'] = max(pp[5] for v in nonstop for pp in paths[v])
             for k, d in per.items():
                 forks = d.pop('forks')
@@ -1143,6 +1149,31 @@ def fig(d):
     return j, nj, i, edges
 
 
+def tkfig(d):
+    """lane r69br: the taken-branch kinds of one arm and site over its non-stop bytes: (text, shape).
+    text = each signature with its byte count, most bytes first (`E(251/251)`, `B+U(200/251);E+U(51/251)`);
+    shape = END when no non-stop byte takes a byte test (B/T) and some take the end test, BYTE when every taken conditional of
+    every non-stop byte is a byte test, BOTH when some byte takes both kinds or the bytes differ, NONE when no byte takes a
+    conditional (only U or nothing)."""
+    if not d:
+        return '-', '-'
+    from collections import Counter
+    c = Counter(x[3] for x in d.values())
+    tot = len(d)
+    text = ';'.join('%s(%d/%d)' % (sg, n, tot) for sg, n in sorted(c.items(), key=lambda z: (-z[1], z[0])))
+    hasE = {sg: 'E' in sg.split('+') for sg in c}
+    hasB = {sg: any(k in ('B', 'T') for k in sg.split('+')) for sg in c}
+    if not any(hasE.values()) and not any(hasB.values()):
+        shape = 'NONE'
+    elif not any(hasB.values()):
+        shape = 'END'
+    elif not any(hasE.values()) and all(hasB.values()):
+        shape = 'BYTE'
+    else:
+        shape = 'BOTH'
+    return text, shape
+
+
 def fmt(f, total):
     return '-' if f is None else 'j=%d(%d/%d) i=%d b=%s' % (f[0], f[1], total, f[2], f[3])
 
@@ -1159,7 +1190,7 @@ def row(i, arms, texts, wtcol):
     if not so and not sn:
         print('%s\t%s\tNOWALK' % (i, wt))
         return 'nowalk', wt
-    words, backN = [], set()
+    words, backN, shapes = [], set(), []
     for k in sorted(set(so) | set(sn)):
         ro, rn = arms[0][0].get(k), arms[1][0].get(k)
         st = sn.get(k) or so.get(k) or frozenset()
@@ -1175,14 +1206,16 @@ def row(i, arms, texts, wtcol):
             w = 'BAR FAIL' if fn[0] > fo[0] else 'FAILV' if worse else 'ok'
             w += ' worse=%d better=%d' % (worse, better)
             backN.update(x[2] for x in rn.values())
-        print('%s\t%s\tsite%s\tO %s\tN %s\t%s' % (i, wt, k, fmt(fo, tot), fmt(fn, tot), w))
+        (to, ho), (tn, hn) = tkfig(ro), tkfig(rn)
+        shapes.append((k, ho, hn))
+        print('%s\t%s\tsite%s\tO %s\tN %s\t%s\tOtk=%s %s\tNtk=%s %s' % (i, wt, k, fmt(fo, tot), fmt(fn, tot), w, ho, to, hn, tn))
         words.append(w.split(' worse')[0])
     for a, (_, notes) in zip('ON', arms):
         if any('unmatched' in x for x in notes):
             print('%s\t#\t%s loops: %s' % (i, a, ' '.join(notes)))
     v = 'fail' if 'BAR FAIL' in words else 'failv' if 'FAILV' in words else 'unmatched' if 'UNMATCHED' in words or \
         'UNPARSED' in words else 'ok'
-    return v, (wt, backN)
+    return v, (wt, backN, shapes)
 
 
 def one_row(x):
@@ -1241,12 +1274,15 @@ def main(argv):
     if mode is None:
         mode = 'so' if os.path.isdir(os.path.join(spec[0][0], 'so')) else 's'
     work = work or tempfile.mkdtemp(prefix='jumps_all.')
-    ids = []
+    ids, where = [], {}
     for t in pos[2:]:
         for l in open(t, encoding='latin-1'):
             f = l.rstrip('\n').split('\t')
             if f and f[0] and f[0] != 'id':
                 ids.append((f[0], f[11] if len(f) > 11 else '-'))
+                # lane r69br: the row's set (the list's file name) and class (column 13 `cls`, else z when d = w = 0)
+                cls = f[12] if len(f) > 12 and f[12] else ('z' if len(f) > 9 and f[8] == '0' and f[9] == '0' else 'wd')
+                where[f[0]] = (os.path.basename(t).rsplit('.', 1)[0], cls)
     print('# jumps_all: mode %s O=%s:%s N=%s:%s cc=%s cflags-O=%r cflags-N=%r rows %d' % (
         mode, spec[0][0], spec[0][1], spec[1][0], spec[1][1], cc if mode != 'so' else objdump, cfo, cfn, len(ids)))
     tot = dict(rows=0, read=0, fail=0, failv=0, ok=0, unmatched=0, unread=0, nowalk=0)
@@ -1255,7 +1291,12 @@ def main(argv):
     args = [(i, wtcol, spec, (cfo, cfn), mode, cc, objdump, work) for i, wtcol in ids]
     with ProcessPoolExecutor(jobs) as ex:
         results = list(ex.map(one_row, args))
-    for text, v, extra in results:
+    from collections import Counter
+    tkc = Counter()
+    for (i, _), (text, v, extra) in zip(ids, results):
+        if isinstance(extra, tuple) and len(extra) > 2:
+            for k, ho, hn in extra[2]:
+                tkc[where[i] + (ho, hn)] += 1
         sys.stdout.write(text)
         tot['rows'] += 1
         tot[v] += 1
@@ -1265,6 +1306,16 @@ def main(argv):
             wtu[0] += 1
             wtu[1] += 'uncond' in extra[1]
         sys.stdout.flush()
+    # lane r69br (R-0 items 2/3): row-sites by set, class and the (O, N) taken-branch shape (END / BYTE / BOTH / NONE, `-` unread)
+    for (st, cls, ho, hn), n in sorted(tkc.items()):
+        print('jumps_all tk: set %s cls %s O=%s N=%s sites %d' % (st, cls, ho, hn, n))
+    for side, ix in (('O', 2), ('N', 3)):
+        for st, cls in sorted({k[:2] for k in tkc}):
+            c = Counter()
+            for k, n in tkc.items():
+                if k[:2] == (st, cls):
+                    c[k[ix]] += n
+            print('jumps_all tk: %s set %s cls %s %s' % (side, st, cls, ' '.join('%s=%d' % x for x in sorted(c.items()))))
     print('jumps_all: COMPLETE rows %(rows)d read %(read)d fail %(fail)d failv %(failv)d ok %(ok)d unmatched %(unmatched)d '
           'unread %(unread)d nowalk %(nowalk)d' % tot + ' | wt-test rows %d N-uncond %d' % tuple(wtu))
     return 0
@@ -1516,6 +1567,16 @@ def selftest():
     at = arm(ARM_TAB, False, 'arm64', PLANT_TAB_C)
     ft = fig(at[0].get('1'))
     chk('arm64 table walk: 1 taken, 254 bytes', ft and (ft[0], ft[1]), (1, 254))
+    # lane r69br (R-0 item 2): WHICH branch is the taken one. X86_O's non-stop byte jumps back by its last BYTE test (`jne
+    # 1110`, the step before the head); X86_N's byte tests fall through and its END test (`jne 1111`) is the back edge;
+    # X86_N2's bytes above 0x67 take a byte test forward (`ja 1128`) AND the end test; the table walk takes only its end test.
+    tko, tkn, tkn2, tkt = tkfig(xo[0].get('1')), tkfig(xn[0].get('1')), tkfig(xn2[0].get('1')), tkfig(at[0].get('1'))
+    chk('tk x86 O: the byte test taken', tko, ('B(248/248)', 'BYTE'))
+    chk('tk x86 N: the end test taken', tkn, ('E(248/248)', 'END'))
+    chk('tk x86 N2: byte+end on 152 bytes', tkn2, ('B+E(152/248);E(96/248)', 'BOTH'))
+    chk('tk arm64 table: the end test taken', tkt[1], 'END')
+    chk('tk arm64 O: the byte test taken', tkfig(ao[0].get('1'))[1], 'BYTE')
+    chk('tk row line carries Otk/Ntk', 'Otk=BYTE' in verdict(xo, xn, PLANT_C)[1] and 'Ntk=END' in verdict(xo, xn, PLANT_C)[1], True)
     print('selftest: %d of %d %s' % (n - bad, n, 'PASS' if not bad else 'FAIL'))
     return 1 if bad else 0
 
