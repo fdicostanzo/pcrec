@@ -208,6 +208,11 @@ static const Machine machines[] = {
         { .stay = WORD, .end = { CODE_DONE, L_LAST }, .end_nl = { BIT_NL, { CODE_DONE, L_LAST1 } },
           .way = { { ALL & ~WORD, FAIL_ } } } },
       .start = { 0, CODE_FAIL, CODE_FAIL } },
+    /* ^[ab\n]*$ over a range: a '\n' comes back, in the loop, but the text's last one, which ends the walk before it; the range's last is neither */
+    { "rangeback", 1, {
+        { .stay = WORD, .end = { CODE_DONE, L_LAST }, .last_nl = { BIT_NL, { CODE_DONE, L_LAST1 } },
+          .way = { { BIT_NL, { 0, 0 } }, { ALL & ~WORD & ~BIT_NL, FAIL_ } } } },
+      .start = { 0, CODE_FAIL, CODE_FAIL } },
 };
 #define NMACHINE ((int)(sizeof machines / sizeof *machines))
 

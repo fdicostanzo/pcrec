@@ -20,10 +20,12 @@ PATTERNS = {'groups': (rb'\A([ab]+),([ab]+)$', 1), 'ends': (rb'\Aab?', 0), 'behi
             'atend': (rb'(?s)\A.{0,2}\Z', 0), 'everybyte': (rb'(?s)\A(?:.?|..\n*)\Z', 0), 'before': (rb'(?s)\A.{0,2}(?=.)', 0), 'marked': (rb'(?s)\A()....', 1), 'firstway': (rb'\Ab', 0),
             'waywrites': (rb'(?s)\A(?=.)', 0), 'whole': (rb'(?s)\Aa.*', 0), 'notlast': (rb'\Aa(?!\n?\Z)', 0), 'lastline': (rb'\A[^,a]*$\n', 0),
             'fewstay': (rb'\Aa*(?:b|,|\nb|(?=x))', 0), 'fewshared': (rb'\Aa*(?:b|,|\nb|(?=x))', 0)}
-# machines over a range that ends before the text does: where the walk of [ab]* says it ended, by the rest behind the range
-RANGES = {'rangeway': lambda n, rest: n if not rest else n - 2 if rest[:1] == b',' else n - 1 if rest[:1] == b'\n' else -1,
-          'rangenl': lambda n, rest: n - 1 if rest == b'\n' else n}
-MACHINES, BROKEN = 19, 38
+# machines over a range that ends before the text does: the bytes that stay, and where the walk of them says it ended, by the range and the rest behind it
+RANGES = {'rangeback': (b'ab\n', lambda t, rest: len(t) - 1 if not rest and t[-1:] == b'\n' else len(t)),
+          'rangeway': (b'ab', lambda t, rest: way_end(len(t), rest)),
+          'rangenl': (b'ab', lambda t, rest: len(t) - 1 if rest == b'\n' else len(t))}
+way_end = lambda n, rest: n if not rest else n - 2 if rest[:1] == b',' else n - 1 if rest[:1] == b'\n' else -1
+MACHINES, BROKEN = 20, 38
 fails = 0
 
 
@@ -67,15 +69,15 @@ for name, (pattern, keep) in PATTERNS.items():
             wrong.append((t, last, r0))
     say(not wrong and hits > 30, 'machine %s answers %d texts as %s does, %d of them matches%s'
         % (name, len(TEXTS), pattern.decode(), hits, ''.join('; wrong: %r gives %d, r0 %d' % w for w in wrong[:3])))
-for name, right in RANGES.items():
+for name, (letters, right) in RANGES.items():
     wrong, said = [], collections.Counter()
     for t in TEXTS:
         for end in range(len(t) + 1):
-            want = right(end, t[end:]) if not t[:end].strip(b'ab') else -1
+            want = right(t[:end], t[end:]) if not t[:end].strip(letters) else -1
             said[want - end if want >= 0 else 'no'] += 1
             if ask(name, t, end=end)[0] != want:
                 wrong.append((t, end, want))
-    say(not wrong and min(said.values()) > 50 and len(said) > 2, 'machine %s says how the walk ends by what stands behind its range (%s)%s'
+    say(not wrong and min(said.values()) > 50 and len(said) > 1 + (name != 'rangeback'), 'machine %s says how the walk ends by what stands behind its range (%s)%s'
         % (name, dict(said), ''.join('; wrong: %r up to %d is not %d' % w for w in wrong[:3])))
 FIRST = {'zero': b'ab', 'from': b'a', 'other': b'b'}
 seen, wrong = dict.fromkeys(FIRST, 0), []
@@ -143,4 +145,28 @@ say(not short and not same, 'the record check sees every state that is written a
 say(not part, 'the `^` walker says that any byte can come, so that its records are held to it%s' % ''.join('; not for %r' % p for p in part[:3]))
 say(len(moved) >= 20, 'the lever no-walker-loops moves %d of %d texts (floor 20)' % (len(moved), len(asked)))
 say(not set(LOOP) - set(moved), 'it moves %s%s' % (' '.join(p.decode() for p in LOOP), ''.join('; not %r' % p for p in LOOP if p not in moved)))
+# The two rows with a condition on the walk (src/gen/state_code.c: `table` of the ways, `loop-back` of the bytes that stay), by the text: which patterns have
+# them and which, much like them, have not. (docs/dev/lanes/walkmend_report.md has the timings behind each.) Every text also has to compile without a warning.
+W8 = b'error|warning|fatal|panic|timeout|refused|denied|failed'
+TABLE, BACK = rb'goto \*to\[', rb'if \(at \+ 1 < \w+\) at = \w+ - 1;|while \(at \+ 1 < \w+ && '
+FORMS = [   # (pattern, levers, a step of most states a table, the newline in a loop)
+    (b'^.*(?:%s)' % W8, (), True, False), (rb'\G.*?(?:%s)' % W8, (), True, False), (b'^[a-z]*(?:%s)$' % W8, (), True, False), (b'(?m)^.*(%s)$' % W8, (), True, False),
+    (b'^.*(%s)' % W8, (), True, False),                                                           # with the walk that finds its group
+    (b'^.*(?:%s)' % W8, ('-e', 'utf8'), False, False),                                           # no byte rates
+    (b'^(?:.*&.*ERROR.*&~.*healthcheck.*)$', (), False, False),                                    # a filter over lines: few hard states in the walk
+    (b'^(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)$', (), False, False),
+    (b'^(?:kern|user|mail|daemon)\\.(?:emerg|alert|crit|err|warning|notice)', (), False, False),
+    (rb'^[^,]*$', (), False, True), (rb'^\s*$\n', (), False, True), (rb'(?s)^x(?:(.))*$', (), False, True),    # no way on
+    (rb'^(?:[ \n]+(?:$|;))*$', (), False, True), (rb'^(?:[0-9\n]+(?:$|[a-z]))*$', (), False, False),     # one way on, the newline more and less than a fifth of it
+    (rb'^(?:[ \n]|hx|uy|mz|gv)*$', (), False, False),                                              # two ways on and more
+    (rb'^(?:a|(\n))*$', (), False, True)]                                                         # the walker has the loop; the group's walk writes at each newline
+for p, levers, table, back in FORMS:
+    text, _ = write(p, *levers)
+    tables, switches, backs = len(re.findall(TABLE, text)), len(re.findall(rb'switch \(', text)), len(re.findall(BACK, text))
+    f = os.path.join(WORK, 'form.c')
+    with open(f, 'wb') as o:
+        o.write(text)
+    g = subprocess.run(shlex.split(os.environ.get('CC') or 'gcc') + ['-O2', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-c', '-o', f + '.o', f], capture_output=True, text=True, timeout=120)
+    say((tables > 20 and switches * 4 < tables if table else not tables) and bool(backs) == back and not g.returncode,
+        'the form of %s %s: %d steps by a table, %d by a switch, %d loops that hold the newline%s' % (p.decode(), ' '.join(levers), tables, switches, backs, '; gcc: ' + g.stderr[:300] if g.returncode else ''))
 sys.exit(fails != 0)

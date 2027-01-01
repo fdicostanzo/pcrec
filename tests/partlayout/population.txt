@@ -393,3 +393,9 @@ a{0,4}^
 a{2}^-
 x\\Ay
 x\\G
+^.*(error|warning|fatal|panic|timeout|refused|denied|failed)
+(?m)^.*(error|warning|fatal|panic|timeout|refused|denied|failed)
+\G.*?(error|warning|fatal|panic|timeout|refused|denied|failed)
+^[a-z]*(error|warning|fatal|panic|timeout|refused|denied|failed)$
+(?i)^.*(error|warning|fatal|panic|timeout|refused|denied|failed)
+^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)|x+$

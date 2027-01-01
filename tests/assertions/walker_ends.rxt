@@ -3096,6 +3096,9 @@ m "rrefused\x0a" 0 8
 m "panic\x0a" 0 5
 n ""
 n "e"
+m "failed7" 0 6
+n "xx"
+m "error\x0ax" 0 5
 m "deniedeniedd" 0 11
 m "ttimeoutimeout" 0 14
 ns 1 "error ffatal panic"
@@ -3123,6 +3126,9 @@ m "rrefused\x0a" 0 8
 m "panic\x0a" 0 5
 n ""
 n "e"
+m "failed7" 0 6
+n "xx"
+m "error\x0ax" 0 5
 m "deniedeniedd" 0 11
 m "ttimeoutimeout" 0 14
 ns 1 "error ffatal panic"
@@ -3151,6 +3157,9 @@ m "rrefused\x0a" 0 8
 m "panic\x0a" 0 5
 n ""
 n "e"
+m "failed7" 0 6
+n "xx"
+m "error\x0ax" 0 5
 m "deniedeniedd" 0 6
 m "ttimeoutimeout" 0 8
 ms 1 "error ffatal panic" 1 12
@@ -3178,6 +3187,9 @@ m "rrefused\x0a" 0 8
 m "panic\x0a" 0 5
 n ""
 n "e"
+n "failed7"
+n "xx"
+n "error\x0ax"
 n "deniedeniedd"
 m "ttimeoutimeout" 0 14
 ns 1 "error ffatal panic"
@@ -3220,6 +3232,1152 @@ n ""
 n "E"
 m "RREFUSED\x0a" 0 8
 n "warnin"
+
+# lists of words again, each state a jump by a table: ends, a group, a second walk
+pattern ^.*(error|warning|fatal|panic|timeout|refused|denied|failed)
+features all
+m "eerror" 0 6
+g 1 1 6
+m "errerror" 0 8
+g 1 3 8
+m "an error and a warning" 0 22
+g 1 15 22
+m "ffatal" 0 6
+g 1 1 6
+m "ppanicc" 0 6
+g 1 1 6
+m "wwarninge" 0 8
+g 1 1 8
+m "timeoutt" 0 7
+g 1 0 7
+m "refuseddenied" 0 13
+g 1 7 13
+m "failefailed" 0 11
+g 1 5 11
+n "eeeerrror"
+m "errorr\x0afatal" 0 5
+g 1 0 5
+n "x\x0afailed"
+n "warnin"
+m "rrefused\x0a" 0 8
+g 1 1 8
+m "panic\x0a" 0 5
+g 1 0 5
+n ""
+n "e"
+m "failed7" 0 6
+g 1 0 6
+n "xx"
+m "error\x0ax" 0 5
+g 1 0 5
+m "deniedeniedd" 0 11
+g 1 5 11
+m "ttimeoutimeout" 0 14
+g 1 7 14
+ns 1 "error ffatal panic"
+ns 6 "error ffatal panic"
+ns 7 "error ffatal panic"
+ns 13 "error ffatal panic"
+ns 18 "error ffatal panic"
+
+pattern ^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$
+features all
+m "eerror" 0 6
+m "errerror" 0 8
+m "an error and a warning" 0 22
+m "ffatal" 0 6
+n "ppanicc"
+n "wwarninge"
+n "timeoutt"
+m "refuseddenied" 0 13
+m "failefailed" 0 11
+n "eeeerrror"
+n "errorr\x0afatal"
+n "x\x0afailed"
+n "warnin"
+m "rrefused\x0a" 0 8
+m "panic\x0a" 0 5
+n ""
+n "e"
+n "failed7"
+n "xx"
+n "error\x0ax"
+n "deniedeniedd"
+m "ttimeoutimeout" 0 14
+ns 1 "error ffatal panic"
+ns 6 "error ffatal panic"
+ns 7 "error ffatal panic"
+ns 13 "error ffatal panic"
+ns 18 "error ffatal panic"
+
+pattern (?m)^.*(error|warning|fatal|panic|timeout|refused|denied|failed)$
+features all
+m "eerror" 0 6
+g 1 1 6
+m "errerror" 0 8
+g 1 3 8
+m "an error and a warning" 0 22
+g 1 15 22
+m "ffatal" 0 6
+g 1 1 6
+n "ppanicc"
+n "wwarninge"
+n "timeoutt"
+m "refuseddenied" 0 13
+g 1 7 13
+m "failefailed" 0 11
+g 1 5 11
+n "eeeerrror"
+m "errorr\x0afatal" 7 12
+g 1 7 12
+m "x\x0afailed" 2 8
+g 1 2 8
+n "warnin"
+m "rrefused\x0a" 0 8
+g 1 1 8
+m "panic\x0a" 0 5
+g 1 0 5
+n ""
+n "e"
+n "failed7"
+n "xx"
+m "error\x0ax" 0 5
+g 1 0 5
+n "deniedeniedd"
+m "ttimeoutimeout" 0 14
+g 1 7 14
+ns 1 "error ffatal panic"
+ns 6 "error ffatal panic"
+ns 7 "error ffatal panic"
+ns 13 "error ffatal panic"
+ns 18 "error ffatal panic"
+
+# pcre2-only
+pattern ^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)\Z
+features all
+m "eerror" 0 6
+m "errerror" 0 8
+m "an error and a warning" 0 22
+m "ffatal" 0 6
+n "ppanicc"
+n "wwarninge"
+n "timeoutt"
+m "refuseddenied" 0 13
+m "failefailed" 0 11
+n "eeeerrror"
+n "errorr\x0afatal"
+n "x\x0afailed"
+n "warnin"
+m "rrefused\x0a" 0 8
+m "panic\x0a" 0 5
+n ""
+n "e"
+n "failed7"
+n "xx"
+n "error\x0ax"
+n "deniedeniedd"
+m "ttimeoutimeout" 0 14
+ns 1 "error ffatal panic"
+ns 6 "error ffatal panic"
+ns 7 "error ffatal panic"
+ns 13 "error ffatal panic"
+ns 18 "error ffatal panic"
+
+pattern ^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)|^x+$
+features all
+m "eerror" 0 6
+m "errerror" 0 8
+m "an error and a warning" 0 22
+m "ffatal" 0 6
+m "ppanicc" 0 6
+m "wwarninge" 0 8
+m "timeoutt" 0 7
+m "refuseddenied" 0 13
+m "failefailed" 0 11
+n "eeeerrror"
+m "errorr\x0afatal" 0 5
+n "x\x0afailed"
+n "warnin"
+m "rrefused\x0a" 0 8
+m "panic\x0a" 0 5
+n ""
+n "e"
+m "failed7" 0 6
+m "xx" 0 2
+m "error\x0ax" 0 5
+m "deniedeniedd" 0 11
+m "ttimeoutimeout" 0 14
+ns 1 "error ffatal panic"
+ns 6 "error ffatal panic"
+ns 7 "error ffatal panic"
+ns 13 "error ffatal panic"
+ns 18 "error ffatal panic"
+
+# a newline that comes back, in the loop up to the last byte but one
+pattern ^[ab\n]*$
+features all
+m "" 0 0
+m "a" 0 1
+m "b" 0 1
+m "\x0a" 0 1
+m "aa" 0 2
+m "ab" 0 2
+m "a\x0a" 0 2
+m "ba" 0 2
+m "bb" 0 2
+m "b\x0a" 0 2
+m "\x0aa" 0 2
+m "\x0ab" 0 2
+m "\x0a\x0a" 0 2
+m "aaa" 0 3
+m "aab" 0 3
+m "aa\x0a" 0 3
+m "aba" 0 3
+m "abb" 0 3
+m "ab\x0a" 0 3
+m "a\x0aa" 0 3
+m "a\x0ab" 0 3
+m "a\x0a\x0a" 0 3
+m "baa" 0 3
+m "bab" 0 3
+m "ba\x0a" 0 3
+m "bba" 0 3
+m "bbb" 0 3
+m "bb\x0a" 0 3
+m "b\x0aa" 0 3
+m "b\x0ab" 0 3
+m "b\x0a\x0a" 0 3
+m "\x0aaa" 0 3
+m "\x0aab" 0 3
+m "\x0aa\x0a" 0 3
+m "\x0aba" 0 3
+m "\x0abb" 0 3
+m "\x0ab\x0a" 0 3
+m "\x0a\x0aa" 0 3
+m "\x0a\x0ab" 0 3
+m "\x0a\x0a\x0a" 0 3
+m "aaaa" 0 4
+m "aaaaa\x0a" 0 6
+m "ababab" 0 6
+m "aaab\x0a" 0 5
+m "\x0a\x0a\x0aaa" 0 5
+m "ab\x0aab\x0a" 0 6
+m "baaabb" 0 6
+
+# pcre2-only
+pattern ^[ab\n]*\Z
+features all
+m "" 0 0
+m "a" 0 1
+m "b" 0 1
+m "\x0a" 0 1
+m "aa" 0 2
+m "ab" 0 2
+m "a\x0a" 0 2
+m "ba" 0 2
+m "bb" 0 2
+m "b\x0a" 0 2
+m "\x0aa" 0 2
+m "\x0ab" 0 2
+m "\x0a\x0a" 0 2
+m "aaa" 0 3
+m "aab" 0 3
+m "aa\x0a" 0 3
+m "aba" 0 3
+m "abb" 0 3
+m "ab\x0a" 0 3
+m "a\x0aa" 0 3
+m "a\x0ab" 0 3
+m "a\x0a\x0a" 0 3
+m "baa" 0 3
+m "bab" 0 3
+m "ba\x0a" 0 3
+m "bba" 0 3
+m "bbb" 0 3
+m "bb\x0a" 0 3
+m "b\x0aa" 0 3
+m "b\x0ab" 0 3
+m "b\x0a\x0a" 0 3
+m "\x0aaa" 0 3
+m "\x0aab" 0 3
+m "\x0aa\x0a" 0 3
+m "\x0aba" 0 3
+m "\x0abb" 0 3
+m "\x0ab\x0a" 0 3
+m "\x0a\x0aa" 0 3
+m "\x0a\x0ab" 0 3
+m "\x0a\x0a\x0a" 0 3
+m "aaaa" 0 4
+m "aaaaa\x0a" 0 6
+m "ababab" 0 6
+m "aaab\x0a" 0 5
+m "\x0a\x0a\x0aaa" 0 5
+m "ab\x0aab\x0a" 0 6
+m "baaabb" 0 6
+
+pattern ^[ab\n]*(?!\n)$
+features all
+m "" 0 0
+m "a" 0 1
+m "b" 0 1
+m "\x0a" 0 1
+m "aa" 0 2
+m "ab" 0 2
+m "a\x0a" 0 2
+m "ba" 0 2
+m "bb" 0 2
+m "b\x0a" 0 2
+m "\x0aa" 0 2
+m "\x0ab" 0 2
+m "\x0a\x0a" 0 2
+m "aaa" 0 3
+m "aab" 0 3
+m "aa\x0a" 0 3
+m "aba" 0 3
+m "abb" 0 3
+m "ab\x0a" 0 3
+m "a\x0aa" 0 3
+m "a\x0ab" 0 3
+m "a\x0a\x0a" 0 3
+m "baa" 0 3
+m "bab" 0 3
+m "ba\x0a" 0 3
+m "bba" 0 3
+m "bbb" 0 3
+m "bb\x0a" 0 3
+m "b\x0aa" 0 3
+m "b\x0ab" 0 3
+m "b\x0a\x0a" 0 3
+m "\x0aaa" 0 3
+m "\x0aab" 0 3
+m "\x0aa\x0a" 0 3
+m "\x0aba" 0 3
+m "\x0abb" 0 3
+m "\x0ab\x0a" 0 3
+m "\x0a\x0aa" 0 3
+m "\x0a\x0ab" 0 3
+m "\x0a\x0a\x0a" 0 3
+m "aaaa" 0 4
+m "aaaaa\x0a" 0 6
+m "ababab" 0 6
+m "aaab\x0a" 0 5
+m "\x0a\x0a\x0aaa" 0 5
+m "ab\x0aab\x0a" 0 6
+m "baaabb" 0 6
+
+pattern ^[ab\n]*$(\n)?
+features all
+m "" 0 0
+g 1 -1 -1
+m "a" 0 1
+g 1 -1 -1
+m "b" 0 1
+g 1 -1 -1
+m "\x0a" 0 1
+g 1 -1 -1
+m "aa" 0 2
+g 1 -1 -1
+m "ab" 0 2
+g 1 -1 -1
+m "a\x0a" 0 2
+g 1 -1 -1
+m "ba" 0 2
+g 1 -1 -1
+m "bb" 0 2
+g 1 -1 -1
+m "b\x0a" 0 2
+g 1 -1 -1
+m "\x0aa" 0 2
+g 1 -1 -1
+m "\x0ab" 0 2
+g 1 -1 -1
+m "\x0a\x0a" 0 2
+g 1 -1 -1
+m "aaa" 0 3
+g 1 -1 -1
+m "aab" 0 3
+g 1 -1 -1
+m "aa\x0a" 0 3
+g 1 -1 -1
+m "aba" 0 3
+g 1 -1 -1
+m "abb" 0 3
+g 1 -1 -1
+m "ab\x0a" 0 3
+g 1 -1 -1
+m "a\x0aa" 0 3
+g 1 -1 -1
+m "a\x0ab" 0 3
+g 1 -1 -1
+m "a\x0a\x0a" 0 3
+g 1 -1 -1
+m "baa" 0 3
+g 1 -1 -1
+m "bab" 0 3
+g 1 -1 -1
+m "ba\x0a" 0 3
+g 1 -1 -1
+m "bba" 0 3
+g 1 -1 -1
+m "bbb" 0 3
+g 1 -1 -1
+m "bb\x0a" 0 3
+g 1 -1 -1
+m "b\x0aa" 0 3
+g 1 -1 -1
+m "b\x0ab" 0 3
+g 1 -1 -1
+m "b\x0a\x0a" 0 3
+g 1 -1 -1
+m "\x0aaa" 0 3
+g 1 -1 -1
+m "\x0aab" 0 3
+g 1 -1 -1
+m "\x0aa\x0a" 0 3
+g 1 -1 -1
+m "\x0aba" 0 3
+g 1 -1 -1
+m "\x0abb" 0 3
+g 1 -1 -1
+m "\x0ab\x0a" 0 3
+g 1 -1 -1
+m "\x0a\x0aa" 0 3
+g 1 -1 -1
+m "\x0a\x0ab" 0 3
+g 1 -1 -1
+m "\x0a\x0a\x0a" 0 3
+g 1 -1 -1
+m "aaaa" 0 4
+g 1 -1 -1
+m "aaaaa\x0a" 0 6
+g 1 -1 -1
+m "ababab" 0 6
+g 1 -1 -1
+m "aaab\x0a" 0 5
+g 1 -1 -1
+m "\x0a\x0a\x0aaa" 0 5
+g 1 -1 -1
+m "ab\x0aab\x0a" 0 6
+g 1 -1 -1
+m "baaabb" 0 6
+g 1 -1 -1
+
+# pcre2-only
+pattern \G[a\n]*$\n
+features all
+n ""
+n "a"
+n "b"
+m "\x0a" 0 1
+n "aa"
+n "ab"
+m "a\x0a" 0 2
+n "ba"
+n "bb"
+n "b\x0a"
+n "\x0aa"
+n "\x0ab"
+m "\x0a\x0a" 0 2
+n "aaa"
+n "aab"
+m "aa\x0a" 0 3
+n "aba"
+n "abb"
+n "ab\x0a"
+n "a\x0aa"
+n "a\x0ab"
+m "a\x0a\x0a" 0 3
+n "baa"
+n "bab"
+n "ba\x0a"
+n "bba"
+n "bbb"
+n "bb\x0a"
+n "b\x0aa"
+n "b\x0ab"
+n "b\x0a\x0a"
+n "\x0aaa"
+n "\x0aab"
+m "\x0aa\x0a" 0 3
+n "\x0aba"
+n "\x0abb"
+n "\x0ab\x0a"
+n "\x0a\x0aa"
+n "\x0a\x0ab"
+m "\x0a\x0a\x0a" 0 3
+n "aaaa"
+m "aaaaa\x0a" 0 6
+n "ababab"
+n "aaab\x0a"
+n "\x0a\x0a\x0aaa"
+n "ab\x0aab\x0a"
+n "baaabb"
+ns 1 "aaa"
+ns 2 "aaa"
+ns 3 "aaa"
+ns 1 "baa"
+ns 2 "baa"
+ns 3 "baa"
+ns 1 "\x0aba"
+ns 2 "\x0aba"
+ns 3 "\x0aba"
+ns 1 "a\x0ab"
+ns 2 "a\x0ab"
+ns 3 "a\x0ab"
+ns 1 "ab\x0a"
+ms 2 "ab\x0a" 2 3
+ns 3 "ab\x0a"
+ns 1 "abb"
+ns 2 "abb"
+ns 3 "abb"
+ns 1 ""
+ns 2 ""
+ns 3 ""
+ns 3 "ab"
+ns 4 "ab"
+ns 5 "ab"
+ns 6 "aaabb"
+ns 7 "aaabb"
+ns 8 "aaabb"
+
+pattern ^(?:a|(\n))*$
+features all
+m "" 0 0
+g 1 -1 -1
+m "a" 0 1
+g 1 -1 -1
+n "b"
+m "\x0a" 0 1
+g 1 0 1
+m "aa" 0 2
+g 1 -1 -1
+n "ab"
+m "a\x0a" 0 2
+g 1 1 2
+n "ba"
+n "bb"
+n "b\x0a"
+m "\x0aa" 0 2
+g 1 0 1
+n "\x0ab"
+m "\x0a\x0a" 0 2
+g 1 1 2
+m "aaa" 0 3
+g 1 -1 -1
+n "aab"
+m "aa\x0a" 0 3
+g 1 2 3
+n "aba"
+n "abb"
+n "ab\x0a"
+m "a\x0aa" 0 3
+g 1 1 2
+n "a\x0ab"
+m "a\x0a\x0a" 0 3
+g 1 2 3
+n "baa"
+n "bab"
+n "ba\x0a"
+n "bba"
+n "bbb"
+n "bb\x0a"
+n "b\x0aa"
+n "b\x0ab"
+n "b\x0a\x0a"
+m "\x0aaa" 0 3
+g 1 0 1
+n "\x0aab"
+m "\x0aa\x0a" 0 3
+g 1 2 3
+n "\x0aba"
+n "\x0abb"
+n "\x0ab\x0a"
+m "\x0a\x0aa" 0 3
+g 1 1 2
+n "\x0a\x0ab"
+m "\x0a\x0a\x0a" 0 3
+g 1 2 3
+m "aaaa" 0 4
+g 1 -1 -1
+m "aaaaa\x0a" 0 6
+g 1 5 6
+n "ababab"
+n "aaab\x0a"
+m "\x0a\x0a\x0aaa" 0 5
+g 1 2 3
+n "ab\x0aab\x0a"
+n "baaabb"
+
+pattern ^(\s+)*$
+features all
+m "" 0 0
+g 1 -1 -1
+n "a"
+m " " 0 1
+g 1 0 1
+m "\x0a" 0 1
+g 1 0 1
+n "aa"
+n "a "
+n "a\x0a"
+n " a"
+m "  " 0 2
+g 1 0 2
+m " \x0a" 0 2
+g 1 0 2
+n "\x0aa"
+m "\x0a " 0 2
+g 1 0 2
+m "\x0a\x0a" 0 2
+g 1 0 2
+n "aaa"
+n "aa "
+n "aa\x0a"
+n "a a"
+n "a  "
+n "a \x0a"
+n "a\x0aa"
+n "a\x0a "
+n "a\x0a\x0a"
+n " aa"
+n " a "
+n " a\x0a"
+n "  a"
+m "   " 0 3
+g 1 0 3
+m "  \x0a" 0 3
+g 1 0 3
+n " \x0aa"
+m " \x0a " 0 3
+g 1 0 3
+m " \x0a\x0a" 0 3
+g 1 0 3
+n "\x0aaa"
+n "\x0aa "
+n "\x0aa\x0a"
+n "\x0a a"
+m "\x0a  " 0 3
+g 1 0 3
+m "\x0a \x0a" 0 3
+g 1 0 3
+n "\x0a\x0aa"
+m "\x0a\x0a " 0 3
+g 1 0 3
+m "\x0a\x0a\x0a" 0 3
+g 1 0 3
+n "aaaa"
+n "aaaaa\x0a"
+n "a a a "
+n "aaa \x0a"
+n "\x0a\x0a\x0aaa"
+n "a \x0aa \x0a"
+n " aaa  "
+
+# pcre2-only
+pattern \G[^a]*$
+features all
+m "" 0 0
+n "a"
+m "b" 0 1
+m "\x0a" 0 1
+n "aa"
+n "ab"
+n "a\x0a"
+n "ba"
+m "bb" 0 2
+m "b\x0a" 0 2
+n "\x0aa"
+m "\x0ab" 0 2
+m "\x0a\x0a" 0 2
+n "aaa"
+n "aab"
+n "aa\x0a"
+n "aba"
+n "abb"
+n "ab\x0a"
+n "a\x0aa"
+n "a\x0ab"
+n "a\x0a\x0a"
+n "baa"
+n "bab"
+n "ba\x0a"
+n "bba"
+m "bbb" 0 3
+m "bb\x0a" 0 3
+n "b\x0aa"
+m "b\x0ab" 0 3
+m "b\x0a\x0a" 0 3
+n "\x0aaa"
+n "\x0aab"
+n "\x0aa\x0a"
+n "\x0aba"
+m "\x0abb" 0 3
+m "\x0ab\x0a" 0 3
+n "\x0a\x0aa"
+m "\x0a\x0ab" 0 3
+m "\x0a\x0a\x0a" 0 3
+n "aaaa"
+n "aaaaa\x0a"
+n "ababab"
+n "aaab\x0a"
+n "\x0a\x0a\x0aaa"
+n "ab\x0aab\x0a"
+n "baaabb"
+ns 1 "aaa"
+ns 2 "aaa"
+ms 3 "aaa" 3 3
+ns 1 "baa"
+ns 2 "baa"
+ms 3 "baa" 3 3
+ns 1 "\x0aba"
+ns 2 "\x0aba"
+ms 3 "\x0aba" 3 3
+ms 1 "a\x0ab" 1 3
+ms 2 "a\x0ab" 2 3
+ms 3 "a\x0ab" 3 3
+ms 1 "ab\x0a" 1 3
+ms 2 "ab\x0a" 2 3
+ms 3 "ab\x0a" 3 3
+ms 1 "abb" 1 3
+ms 2 "abb" 2 3
+ms 3 "abb" 3 3
+ns 1 ""
+ns 2 ""
+ns 3 ""
+ns 3 "ab"
+ns 4 "ab"
+ns 5 "ab"
+ns 6 "aaabb"
+ns 7 "aaabb"
+ns 8 "aaabb"
+
+pattern ^(?:[ \n]+(?:$|;))*$
+features all
+m "" 0 0
+m " " 0 1
+n ";"
+m "\x0a" 0 1
+m "  " 0 2
+m " ;" 0 2
+m " \x0a" 0 2
+n "; "
+n ";;"
+n ";\x0a"
+m "\x0a " 0 2
+m "\x0a;" 0 2
+m "\x0a\x0a" 0 2
+m "   " 0 3
+m "  ;" 0 3
+m "  \x0a" 0 3
+m " ; " 0 3
+n " ;;"
+m " ;\x0a" 0 3
+m " \x0a " 0 3
+m " \x0a;" 0 3
+m " \x0a\x0a" 0 3
+n ";  "
+n "; ;"
+n "; \x0a"
+n ";; "
+n ";;;"
+n ";;\x0a"
+n ";\x0a "
+n ";\x0a;"
+n ";\x0a\x0a"
+m "\x0a  " 0 3
+m "\x0a ;" 0 3
+m "\x0a \x0a" 0 3
+m "\x0a; " 0 3
+n "\x0a;;"
+m "\x0a;\x0a" 0 3
+m "\x0a\x0a " 0 3
+m "\x0a\x0a;" 0 3
+m "\x0a\x0a\x0a" 0 3
+m "    " 0 4
+m "     \x0a" 0 6
+m " ; ; ;" 0 6
+m "   ;\x0a" 0 5
+m "\x0a\x0a\x0a  " 0 5
+m " ;\x0a ;\x0a" 0 6
+n ";   ;;"
+
+pattern ^(?:[a\n]+(?:$|b))*$
+features all
+m "" 0 0
+m "a" 0 1
+n "b"
+m "\x0a" 0 1
+m "aa" 0 2
+m "ab" 0 2
+m "a\x0a" 0 2
+n "ba"
+n "bb"
+n "b\x0a"
+m "\x0aa" 0 2
+m "\x0ab" 0 2
+m "\x0a\x0a" 0 2
+m "aaa" 0 3
+m "aab" 0 3
+m "aa\x0a" 0 3
+m "aba" 0 3
+n "abb"
+m "ab\x0a" 0 3
+m "a\x0aa" 0 3
+m "a\x0ab" 0 3
+m "a\x0a\x0a" 0 3
+n "baa"
+n "bab"
+n "ba\x0a"
+n "bba"
+n "bbb"
+n "bb\x0a"
+n "b\x0aa"
+n "b\x0ab"
+n "b\x0a\x0a"
+m "\x0aaa" 0 3
+m "\x0aab" 0 3
+m "\x0aa\x0a" 0 3
+m "\x0aba" 0 3
+n "\x0abb"
+m "\x0ab\x0a" 0 3
+m "\x0a\x0aa" 0 3
+m "\x0a\x0ab" 0 3
+m "\x0a\x0a\x0a" 0 3
+m "aaaa" 0 4
+m "aaaaa\x0a" 0 6
+m "ababab" 0 6
+m "aaab\x0a" 0 5
+m "\x0a\x0a\x0aaa" 0 5
+m "ab\x0aab\x0a" 0 6
+n "baaabb"
+
+pattern ^(?:[0-9\n]+(?:$|[on]))*$
+features all
+m "" 0 0
+m "1" 0 1
+n "o"
+m "\x0a" 0 1
+m "11" 0 2
+m "1o" 0 2
+m "1\x0a" 0 2
+n "o1"
+n "oo"
+n "o\x0a"
+m "\x0a1" 0 2
+m "\x0ao" 0 2
+m "\x0a\x0a" 0 2
+m "111" 0 3
+m "11o" 0 3
+m "11\x0a" 0 3
+m "1o1" 0 3
+n "1oo"
+m "1o\x0a" 0 3
+m "1\x0a1" 0 3
+m "1\x0ao" 0 3
+m "1\x0a\x0a" 0 3
+n "o11"
+n "o1o"
+n "o1\x0a"
+n "oo1"
+n "ooo"
+n "oo\x0a"
+n "o\x0a1"
+n "o\x0ao"
+n "o\x0a\x0a"
+m "\x0a11" 0 3
+m "\x0a1o" 0 3
+m "\x0a1\x0a" 0 3
+m "\x0ao1" 0 3
+n "\x0aoo"
+m "\x0ao\x0a" 0 3
+m "\x0a\x0a1" 0 3
+m "\x0a\x0ao" 0 3
+m "\x0a\x0a\x0a" 0 3
+m "1111" 0 4
+m "11111\x0a" 0 6
+m "1o1o1o" 0 6
+m "111o\x0a" 0 5
+m "\x0a\x0a\x0a11" 0 5
+m "1o\x0a1o\x0a" 0 6
+n "o111oo"
+
+pattern ^(?:[ \n]|hx|uy|mz|gv)*$
+features all
+m "" 0 0
+n "h"
+n "x"
+m "\x0a" 0 1
+n "hh"
+m "hx" 0 2
+n "h\x0a"
+n "xh"
+n "xx"
+n "x\x0a"
+n "\x0ah"
+n "\x0ax"
+m "\x0a\x0a" 0 2
+n "hhh"
+n "hhx"
+n "hh\x0a"
+n "hxh"
+n "hxx"
+m "hx\x0a" 0 3
+n "h\x0ah"
+n "h\x0ax"
+n "h\x0a\x0a"
+n "xhh"
+n "xhx"
+n "xh\x0a"
+n "xxh"
+n "xxx"
+n "xx\x0a"
+n "x\x0ah"
+n "x\x0ax"
+n "x\x0a\x0a"
+n "\x0ahh"
+m "\x0ahx" 0 3
+n "\x0ah\x0a"
+n "\x0axh"
+n "\x0axx"
+n "\x0ax\x0a"
+n "\x0a\x0ah"
+n "\x0a\x0ax"
+m "\x0a\x0a\x0a" 0 3
+n "hhhh"
+n "hhhhh\x0a"
+m "hxhxhx" 0 6
+n "hhhx\x0a"
+n "\x0a\x0a\x0ahh"
+m "hx\x0ahx\x0a" 0 6
+n "xhhhxx"
+
+pattern (?s)^x(?:.)*$
+features all
+n ""
+m "x" 0 1
+n "a"
+n "\x0a"
+m "xx" 0 2
+m "xa" 0 2
+m "x\x0a" 0 2
+n "ax"
+n "aa"
+n "a\x0a"
+n "\x0ax"
+n "\x0aa"
+n "\x0a\x0a"
+m "xxx" 0 3
+m "xxa" 0 3
+m "xx\x0a" 0 3
+m "xax" 0 3
+m "xaa" 0 3
+m "xa\x0a" 0 3
+m "x\x0ax" 0 3
+m "x\x0aa" 0 3
+m "x\x0a\x0a" 0 3
+n "axx"
+n "axa"
+n "ax\x0a"
+n "aax"
+n "aaa"
+n "aa\x0a"
+n "a\x0ax"
+n "a\x0aa"
+n "a\x0a\x0a"
+n "\x0axx"
+n "\x0axa"
+n "\x0ax\x0a"
+n "\x0aax"
+n "\x0aaa"
+n "\x0aa\x0a"
+n "\x0a\x0ax"
+n "\x0a\x0aa"
+n "\x0a\x0a\x0a"
+m "xxxx" 0 4
+m "xxxxx\x0a" 0 6
+m "xaxaxa" 0 6
+m "xxxa\x0a" 0 5
+n "\x0a\x0a\x0axx"
+m "xa\x0axa\x0a" 0 6
+n "axxxaa"
+
+pattern ^[^,]*$(?:\n|,)
+features all
+n ""
+n "a"
+n ","
+m "\x0a" 0 1
+n "aa"
+n "a,"
+m "a\x0a" 0 2
+n ",a"
+n ",,"
+n ",\x0a"
+n "\x0aa"
+n "\x0a,"
+m "\x0a\x0a" 0 2
+n "aaa"
+n "aa,"
+m "aa\x0a" 0 3
+n "a,a"
+n "a,,"
+n "a,\x0a"
+n "a\x0aa"
+n "a\x0a,"
+m "a\x0a\x0a" 0 3
+n ",aa"
+n ",a,"
+n ",a\x0a"
+n ",,a"
+n ",,,"
+n ",,\x0a"
+n ",\x0aa"
+n ",\x0a,"
+n ",\x0a\x0a"
+n "\x0aaa"
+n "\x0aa,"
+m "\x0aa\x0a" 0 3
+n "\x0a,a"
+n "\x0a,,"
+n "\x0a,\x0a"
+n "\x0a\x0aa"
+n "\x0a\x0a,"
+m "\x0a\x0a\x0a" 0 3
+n "aaaa"
+m "aaaaa\x0a" 0 6
+n "a,a,a,"
+n "aaa,\x0a"
+n "\x0a\x0a\x0aaa"
+n "a,\x0aa,\x0a"
+n ",aaa,,"
+
+pattern ^(?:\w+ )+$
+features all
+n ""
+n "a"
+n " "
+n "\x0a"
+n "aa"
+m "a " 0 2
+n "a\x0a"
+n " a"
+n "  "
+n " \x0a"
+n "\x0aa"
+n "\x0a "
+n "\x0a\x0a"
+n "aaa"
+m "aa " 0 3
+n "aa\x0a"
+n "a a"
+n "a  "
+m "a \x0a" 0 2
+n "a\x0aa"
+n "a\x0a "
+n "a\x0a\x0a"
+n " aa"
+n " a "
+n " a\x0a"
+n "  a"
+n "   "
+n "  \x0a"
+n " \x0aa"
+n " \x0a "
+n " \x0a\x0a"
+n "\x0aaa"
+n "\x0aa "
+n "\x0aa\x0a"
+n "\x0a a"
+n "\x0a  "
+n "\x0a \x0a"
+n "\x0a\x0aa"
+n "\x0a\x0a "
+n "\x0a\x0a\x0a"
+n "aaaa"
+n "aaaaa\x0a"
+m "a a a " 0 6
+m "aaa \x0a" 0 4
+n "\x0a\x0a\x0aaa"
+n "a \x0aa \x0a"
+n " aaa  "
+
+# pcre2-only
+pattern (?i:\G)*
+features all
+m "" 0 0
+m "a" 0 0
+m "b" 0 0
+m "\x0a" 0 0
+m "aa" 0 0
+m "ab" 0 0
+m "a\x0a" 0 0
+m "ba" 0 0
+m "bb" 0 0
+m "b\x0a" 0 0
+m "\x0aa" 0 0
+m "\x0ab" 0 0
+m "\x0a\x0a" 0 0
+m "aaa" 0 0
+m "aab" 0 0
+m "aa\x0a" 0 0
+m "aba" 0 0
+m "abb" 0 0
+m "ab\x0a" 0 0
+m "a\x0aa" 0 0
+m "a\x0ab" 0 0
+m "a\x0a\x0a" 0 0
+m "baa" 0 0
+m "bab" 0 0
+m "ba\x0a" 0 0
+m "bba" 0 0
+m "bbb" 0 0
+m "bb\x0a" 0 0
+m "b\x0aa" 0 0
+m "b\x0ab" 0 0
+m "b\x0a\x0a" 0 0
+m "\x0aaa" 0 0
+m "\x0aab" 0 0
+m "\x0aa\x0a" 0 0
+m "\x0aba" 0 0
+m "\x0abb" 0 0
+m "\x0ab\x0a" 0 0
+m "\x0a\x0aa" 0 0
+m "\x0a\x0ab" 0 0
+m "\x0a\x0a\x0a" 0 0
+m "aaaa" 0 0
+m "aaaaa\x0a" 0 0
+m "ababab" 0 0
+m "aaab\x0a" 0 0
+m "\x0a\x0a\x0aaa" 0 0
+m "ab\x0aab\x0a" 0 0
+m "baaabb" 0 0
+ms 1 "aaa" 1 1
+ms 2 "aaa" 2 2
+ms 3 "aaa" 3 3
+ms 1 "baa" 1 1
+ms 2 "baa" 2 2
+ms 3 "baa" 3 3
+ms 1 "\x0aba" 1 1
+ms 2 "\x0aba" 2 2
+ms 3 "\x0aba" 3 3
+ms 1 "a\x0ab" 1 1
+ms 2 "a\x0ab" 2 2
+ms 3 "a\x0ab" 3 3
+ms 1 "ab\x0a" 1 1
+ms 2 "ab\x0a" 2 2
+ms 3 "ab\x0a" 3 3
+ms 1 "abb" 1 1
+ms 2 "abb" 2 2
+ms 3 "abb" 3 3
+ns 1 ""
+ns 2 ""
+ns 3 ""
+ns 3 "ab"
+ns 4 "ab"
+ns 5 "ab"
+ns 6 "aaabb"
+ns 7 "aaabb"
+ns 8 "aaabb"
 
 # whole fields, and the shapes of the predicate language
 pattern ^(\w+),(\w+)$

@@ -17,6 +17,7 @@ A = 'ab\n'
 SET = r'^[bd]*(?:[A]1|[^Abd]2)(?:[A]3|[^A]4)$'.replace('A', r'ace\x01\x05\x09\x11\x13\x20\x22\x30\x41-\x45\x50\x71\x80\x90\xa5\xc0\xd1\xe3\xf0')
 WORDS = [p % 'error|warning|fatal|panic|timeout|refused|denied|failed' for p in (r'^.*(?:%s)', r'(?m)^.*(?:%s)', r'\G.*?(?:%s)', r'^[a-z]*(?:%s)$', r'(?i)^.*(?:%s)')]
 SET2 = r'^(?:[acegikm]+1|[bdfhjln]+2)'
+WORDS2 = [p % 'error|warning|fatal|panic|timeout|refused|denied|failed' for p in (r'^.*(%s)', r'^.*(?:%s)$', r'(?m)^.*(%s)$', r'^.*(?:%s)\Z', r'^.*(?:%s)|^x+$')]
 WALK = [
     ('the end before the last newline, and a loop up to it', [
         (r'^a+(?:$\n)?', A), (r'^a*(?:$\n)?', A), (r'^a+(?:\Z\n)?', A), (r'^[^,]*$', 'a,\n'), (r'^[^,]*$\n', 'a,\n'),
@@ -40,6 +41,12 @@ WALK = [
     ('the byte 255, in a set and out of it', [(r'^[^\xff]+', None), (r'^(?:\xffa|a|bb)$', None)]),
     ('a list of words behind a free run: a letter stays beside many ways, and is one of them (review r453 F1)', [
         (WORDS[0], None), (WORDS[1], None), (WORDS[2], None), (WORDS[3], None), (r'^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$', None), (WORDS[4], None)]),
+    ('lists of words again, each state a jump by a table: ends, a group, a second walk', [
+        (WORDS2[0], None), (WORDS2[1], None), (WORDS2[2], None), (WORDS2[3], None), (WORDS2[4], None)]),
+    ('a newline that comes back, in the loop up to the last byte but one', [
+        (r'^[ab\n]*$', A), (r'^[ab\n]*\Z', A), (r'^[ab\n]*(?!\n)$', A), (r'^[ab\n]*$(\n)?', A), (r'\G[a\n]*$\n', A), (r'^(?:a|(\n))*$', A), (r'^(\s+)*$', 'a \n'), (r'\G[^a]*$', A),
+        (r'^(?:[ \n]+(?:$|;))*$', ' ;\n'), (r'^(?:[a\n]+(?:$|b))*$', A), (r'^(?:[0-9\n]+(?:$|[on]))*$', '1o\n'), (r'^(?:[ \n]|hx|uy|mz|gv)*$', 'hx\n'), (r'(?s)^x(?:.)*$', 'xa\n'),
+        (r'^[^,]*$(?:\n|,)', 'a,\n'), (r'^(?:\w+ )+$', 'a \n'), (r'(?i:\G)*', A)]),
     ('whole fields, and the shapes of the predicate language', [
         (r'^(\w+),(\w+)$', 'ab,\n'), (r'^(?:(\w+),)+', 'ab,\n')]),
     ('groups that move', [
@@ -62,8 +69,8 @@ OWN = {  # subjects of the patterns whose letters are too many to ask every shor
 HAVE_START = (r'\G', '(?m)', '|^', r'\B')
 
 
-OWN.update({p: ['eerror', 'errerror', 'an error and a warning', 'ffatal', 'ppanicc', 'wwarninge', 'timeoutt', 'refuseddenied', 'failefailed', 'eeeerrror', 'errorr\nfatal', 'x\nfailed', 'warnin', 'rrefused\n', 'panic\n', '', 'e',
-                'deniedeniedd', 'ttimeoutimeout'] + [(n, 'error ffatal panic') for n in (1, 6, 7, 13, 18)] for p in WORDS})
+OWN.update({p: ['eerror', 'errerror', 'an error and a warning', 'ffatal', 'ppanicc', 'wwarninge', 'timeoutt', 'refuseddenied', 'failefailed', 'eeeerrror', 'errorr\nfatal', 'x\nfailed', 'warnin', 'rrefused\n', 'panic\n', '', 'e', 'failed7', 'xx', 'error\nx',
+                'deniedeniedd', 'ttimeoutimeout'] + [(n, 'error ffatal panic') for n in (1, 6, 7, 13, 18)] for p in WORDS + WORDS2})
 OWN[r'^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$'] = ['xx\nxaa', 'aa\n\nbb\n', 'x\n', '\n', '\n\n', '', 'xxxcc\n\n', 'a', 'xa', 'aabb\nc', 'bbx\nx\nx', 'x\n\ny', 'aaaa', 'aaa', 'ddx\neeffx', 'eed\n', 'xddee\n']
 OWN[WORDS[4]] = ['eRrOr', 'EERROR', 'ffAtal Panicc', 'WWARNINGe', 'Errorr\nFATAL', 'x\nfAilEd', 'DeniedenIedd', 'timeouT', '', 'E', 'RREFUSED\n', 'warnin']
 

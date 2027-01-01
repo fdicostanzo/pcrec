@@ -23,6 +23,7 @@
 ab	-	(a)b	rx_prefilter=prefilter	rx_prefilter=R2
 ab-utf8	-e utf8	(a)b	rx_prefilter=prefilter	rx_prefilter=R2
 attempt	-	^(a)b	rx_prefilter=prefilter	rx_prefilter=R2
+attempt-list	-	^.*(error|warning|fatal|panic|timeout|refused|denied|failed)	rx_prefilter=prefilter	rx_prefilter=R2
 framed	-	(a|ab)(c|bcd)(d*)	rx_prefilter=prefilter	rx_prefilter=R2
 forward	-	(?>a*)a	rx_prefilter=prefilter	rx_prefilter=R3
 fwd-inline	--vm-entry-shape=4	(?>a*)a	rx_prefilter=prefilter	rx_prefilter=R3

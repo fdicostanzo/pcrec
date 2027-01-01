@@ -21,8 +21,9 @@ names its independent control:
                changes are subjects only (never A1's), each on a `static`
                definition (LK-9; gcc 15.2 accepts `inline always_inline` on
                an exported callee under -fPIC, so the text is the check).
-  4  GCC       H1/H2 by construction: gcc refuses always_inline on the attempt
-               route's label-table body and on a framed computed-goto body.
+  4  GCC       H1/H2 by construction: gcc copies the attempt route's search,
+               refuses always_inline on one whose walk is a list of words (a
+               table of label addresses) and on a framed computed-goto body.
   5  CENSUS    over population.txt x controls: every attribute an artifact
                carries belongs to a writer in writers.tsv (an unlisted writer
                fails); every subject reaches exactly one row; each row's
@@ -186,9 +187,8 @@ def sec_object():
         check(not bad, "object: witness %s, %d control settings judged on the real object%s"
               % (wid, len(outs), "" if not bad else ": " + " | ".join(b[2] for b in bad[:4])))
     # The reach: the matrix must lay a part out (shared or inline) on a good
-    # share of its runs, or it judged nothing: 67 of 225 measured at the
-    # review fixes (85 at landing, when P2 still wrote `shared`; the rest are
-    # T0 settings, held parts and the tune positions).
+    # share of its runs, or it judged nothing: 98 of 250 measured 2026-12-31
+    # (the rest are T0 settings, held parts and the tune positions).
     check(laid >= 35, "object: %d of %d runs expected a part shared or inlined (floor 35)"
           % (laid, len(res)))
 
@@ -339,12 +339,12 @@ def sec_p2(pop):
         res = list(ex.map(p2_one, [(p, i) for i, p in enumerate(pop)]))
     seen = sum(1 for _, ok, _ in res if ok)
     bad = [(pop[i], b) for i, ok, b in res if b]
-    # 67 population artifacts whose every subject is P2, MEASURED at the
-    # review fixes (lane e1fix); the floor is about half.
-    check(not bad and seen >= 35,
+    # The population's lists of words are the only ones (five, 2027-01-01):
+    # no other walk holds a label table.
+    check(not bad and seen >= 5,
           "p2: %d artifacts whose every subject is not copyable (P2), under %d controls on "
           "other classes and on its own: byte-identical to the default but the "
-          "_PART_LAYOUT stamp (floor 35)%s"
+          "_PART_LAYOUT stamp (floor 5)%s"
           % (seen, len(P2_CTLS), "" if not bad else ": " + "; ".join(
               "%r %s" % (p, ",".join(b)) for p, b in bad[:4])))
 
@@ -368,8 +368,13 @@ def plant_inline(pattern, fn, flags):
 
 def sec_gcc():
     r = plant_inline("^(a)b", "rx_prefilter", [])
+    check(r is not None and r.returncode == 0,
+          "gcc: always_inline on the attempt route's prefilter compiles where its body holds no "
+          "label's address (H1)%s"
+          % ("" if r is None or r.returncode == 0 else ": " + r.stderr.strip()[:200]))
+    r = plant_inline("^.*(%s)" % "error|warning|fatal|panic|timeout|refused|denied|failed", "rx_prefilter", [])
     check(r is not None and r.returncode != 0 and "can never be copied" in r.stderr,
-          "gcc: always_inline on the attempt route's prefilter (a static label table) is "
+          "gcc: always_inline on a list of words' prefilter (a static label table) is "
           "refused, \"can never be copied\" (H1)")
     r = plant_inline("(a|ab)(c|bcd)(d*)", "rx_match_anchored", [])
     check(r is not None and r.returncode != 0 and "can never be inlined" in r.stderr,
@@ -387,10 +392,10 @@ CENSUS_CTLS = [
     ["--part-inline-rank=R3"],
 ]
 # The row floors: per-row totals summed over CENSUS_CTLS on population.txt,
-# MEASURED at the lane's landing (T0 828, P2 658, P3 1379, P4-P6 123 each,
-# P7 182, P8 123, P9 123, P10 64), each cut to about half, so a floor is a
-# reach claim and not a pin.
-ROW_FLOORS = {"T0": 400, "P2": 300, "P3": 650, "P4": 60, "P5": 60, "P6": 60,
+# MEASURED 2026-12-31 (T0 790, P3 1337, P4 168, P5 204, P6 168, P7 258,
+# P8 204, P9 240, P10 186; P2, the lists of words alone, 2027-01-01), each cut
+# to a third or more, so a floor is a reach claim and not a pin.
+ROW_FLOORS = {"T0": 400, "P2": 20, "P3": 650, "P4": 60, "P5": 60, "P6": 60,
               "P7": 90, "P8": 60, "P9": 60, "P10": 30}
 
 

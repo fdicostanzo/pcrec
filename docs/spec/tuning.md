@@ -1095,7 +1095,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 | `PCREC_PART_FIND` (2) | `find` | the iterator's parts: none exist, the iterator is not built |
 | `PCREC_PART_WRAP` (3) | `wrap` | static twins of wrapper bodies and residual leaves: none exist |
 
-<a id="s2-51-p1a"></a>[2.51¶1a] A value for `find` or `wrap` is accepted and lays out nothing. A value for `compound` lays out a compound's parts like any class value: in the one compound row built (split) each part copies (where a part's search body is one shared function, that is a `noinline` function of its own and not the `<prefix>__<role>_search` subject) and has more than one caller (`<prefix>_search` and `<prefix>_next` among them), so `compound:inline` on split stamps `compound=inline`.
+<a id="s2-51-p1a"></a>[2.51¶1a] A value for `find` or `wrap` is accepted and lays out nothing. A value for `compound` lays out a compound's parts like any class value: in the one compound row built (split) each part copies (where a part's search body is one shared function, that is a `noinline` function of its own and not the `<prefix>__<role>_search` subject) and has more than one caller (`<prefix>_search` and `<prefix>_next` among them), so `compound:inline` on split stamps `compound=inline` (`compound=inline/held` where row P2 holds the `^` part: a list of words, §2.67¶4).
 
 <a id="s2-51-p2"></a>[2.51¶2] The values, shared with §2.53:
 
