@@ -68,8 +68,8 @@ A field with nothing to say is written "none", never dropped.
     `A&~B` (`--features all,bool-ops`; under `--features all` alone `&` and `~` are plain characters and the
     kind is silently absent), lookaheads and lookbehinds, groups at fixed places, moving groups, no groups,
     `\b` and anchors, counted repeats, utf8 and (*UCP). A kind with 0 is named with its reason (refused, not
-    reachable) or gets patterns before the run. The report repeats the table with what ran. Until the shared
-    set of plan row [FEATURE-MIX] exists, tests/bool_ops/pages.rxt and tests/bool_ops_d27/cases.tsv supply `&`.>
+    reachable) or gets patterns before the run. The report repeats the table with what ran. The shared set
+    is tests/mixed/ (`mixed_set.py --list [KIND..]`, [FEATURE-MIX]); tests/bool_ops_d27/cases.tsv has more `&`.>
 
     (A lane that dispatches CLOUD runs proves each one in its report with the matching
     `git ls-remote origin 'refs/heads/cloud/OWNER/*/NAME*'` line; lanecheck knows only box-queue
