@@ -22,35 +22,31 @@ Rewritten 2027-01-01 04:25 by the kit session (the Mac, /Users/claude/pcrec), be
 - **Cloud:** `scripts/cloudrun --owner kit --kind {test,recidentity,mechrows --rows ...} --ref SHA`. Read verdicts with `gh run list --json headBranch,status,conclusion`.
 - **Plan cites:** run `make -s test-plan-lint` and `make -s test-spec-history` before ledger commits. Critic texts cite branch-only spec sections (`§N`), so reword them.
 
-## STATE (2027-01-01 15:25)
+## STATE (2027-01-01 15:55)
 - **R-72 LANDED** (main c51bc6c0a, abi 124).
-- **R-69 v1 does NOT land.** It sits at lane/memfn-r69 9bfb41d76 (Linux pins, all green). Its verdicts, as recorded: 111 (w>d) FAILS (valid), 113 (w=d=0) VOID twice. Main (R-3): those were read with an instrument that PINNED N. The mkso pad at the file top is absorbed by gcc's tight `.p2align 6`, and the __builtin_expect hint puts rx__match first (r69pl 9560f91ff). Nothing lands from them. The cloud runs were cancelled.
-- **R-69 v2: the OWNER'S GO**, verbatim: "Go on trying a new thing with the loop. Time when available". abi 126 is kept. Jobs: **107-kit-r69v2build** (must END before 19:45) and **114-kit-r69v2time-gcc** (not-before 2027-01-02T01:05). After a HOLDS: main's code critic round, then the Linux pins and the cloud runs.
-  - **The text is P2**, on lane **r69b**, lane/memfn-r69b: the #else walk where WT is (1), today's N loop elsewhere. P1 failed the bar on arm64 (87).
-    - The P2 code is 6def6554c. The tip is 38d77fe89: the package in part, plus r69b's duplicate placements.py, which main does NOT run, plus an in-build byte move at vector-level one-arm sites.
-    - **r69b does not read its inbox**; it holds the Mac lock for simdfloor/rows. Its rulings file: R-0..R-3, R-3k.
-    - **THE FREEZE:** once r69b stops writing, emit all 593 rows at the frozen tip and compare them byte for byte with 6def6554c. 0 movers means main's reading stands; any mover gets its own x86 line before 107. Then send main the sha and the mover count.
-  - **The bar** (no row takes more taken jumps a byte in N than in O) is read on x86 by jumps_all.py.
-    - Today's N on x86: fresh69 fail 0; fresh69z fail 2 (z0098, z0101, which P2 mends).
-    - P2 on arm64: 1 fail (z0090, a wt TEST row).
-    - **Main's P2 run** (linux_p2_cmd.sh a2c3a7f2 from lane/memfn-r69br 3faa96825) plus smoke_place.sh plus z71_time.sh: the outputs come at about 15:45, in one message.
-  - **The history loss** (main, R-3 (e), REAL): after a hit, N costs +0.5 c/B at every place, on z0071 and g0060. Main's hypothesis: N's taken branch is the BYTE test, O's the END test. r69br built the tk column (END/BYTE) and the one change (endback.py, z71_time.sh). On arm64 P2 is BYTE on 577 of 593, but O is BYTE on 425, so only x86 counts. If P2 has it: counts by class go to main BEFORE the rule, for the marks to judge (no mend by guess).
-  - **THE TIMING**, on lane **r69bt**, lane/memfn-r69bt bb2de964b:
-    - the draw fresh69b.tsv (fc6e8b9b, 270 rows: wd 140, z 130);
-    - timed69b.tsv of 593 rows (240 judged);
-    - place69b.py: padding right before the function, with 107's `place` step PROVING four offsets per row and arm; text-pinned rows are counted, not failed;
-    - the null ACCEPTED (R-5): per placement the median of 4 rounds, then the mean of 4 placements; today's figure printed beside it; the two-level shares printed;
-    - a per-class VERDICT line for c.wd and c.z, the combined line last (a class may land alone).
-    - **The rule is NOT committed**; it waits for the P2 x86 reading. Then the rule, then the jobs via mkjobsb.py with N_SHA = the frozen tip.
-  - Data: lane/memfn-r69data (9777f02cf, 919f5e5f1).
-- **Lanes running:** r69b (unresponsive), r69bt (holding). Stopped: r69zwhy, r69pl, r69br, r69zero, r69shape.
-- **Worktrees to prune** after R-69 settles: r69d, r69list, r69job, r69zero, r69zwhy (+r69zwhy-o/-n), r69b, r69bt, r69pl, r69br, .claude/worktrees/agent-aa306e2edc13be55b, plus the older list under OWED.
+- **R-69 v1 does NOT land** (lane/memfn-r69 9bfb41d76). Its timings were read with an instrument that PINNED N (r69pl 9560f91ff). They stay recorded as they are.
+- **R-69 v2: TIMING QUEUED.** The owner's go: "Go on trying a new thing with the loop. Time when available". abi 126 is kept.
+  - **The FROZEN TEXT is lane/memfn-r69b ba9473e618c0906ee73cc4acad4ce42fde5b3655**: P2, the #else walk where WT is (1), today's N loop elsewhere. It has 0 movers against 6def6554c over 593 rows. P2 passes the x86 bar (fail 0 on all three lists). Main timed P2 against O on fresh69z: END->BYTE 1.95 -> 1.28, no real losses. The branch hypothesis is refuted.
+  - **THE RULE:** lane/memfn-r69bt 8107d6875, docs/dev/lanes/r69btime_rule.md, sha256 35acdbb2...61f4, ACCEPTED by main.
+    - The null is the mean of the per-placement medians.
+    - The classes are judged apart: `VERDICT c.wd=`, `VERDICT c.z=`, then the combined `VERDICT c=X (wd=Y z=Z)` last. A class may land alone.
+    - Today's figure and the two-level shares are printed.
+  - **JOBS** at lane/memfn-r69bt fcfa5df67:
+    - 107-kit-r69v2build (ae772ff8) is GREEN in 194 s. PLACE PROOF PASS on 593 rows; census 0; artifacts df0109d0. Text-pinned rows: O 133, N 212. The kit asked main to split the verdict by text-pinned vs moved if a class turns on them.
+    - **114-kit-r69v2time-gcc** (4b9ce0b0) is CLEARED for after 2027-01-02T01:05. Main sends verdict.txt plus the two-level lines in the morning.
+  - AFTER 114:
+    - HOLDS (both classes) -> main's code critic round on the kit's branch, then the Linux pins and the cloud runs, then landing. The kit owes the P2 PACKAGE on lane/memfn-r69b: simdfloor/rows/G2 reruns, the spec hunks, walk_bound rev 4 (a WIP draft is at 5cbd99db8), the G2 rows, the report. r69b was STOPPED; a FRESH lane finishes the package with 0 movers against ba9473e61.
+    - One class HOLDS -> main rules a one-class landing.
+    - FAILS -> the figures go to main.
+  - Data: lane/memfn-r69data.
+- **No lanes running.** All were stopped: r69b (unresponsive), r69bt, r69br, r69pl, r69frz, r69zwhy, r69zero, r69shape.
+- **Worktrees to prune** after R-69 settles: r69d, r69list, r69job, r69zero, r69zwhy (+ -o/-n), r69b, r69bt, r69pl, r69br, r69frz-n, r69frz-o, .claude/worktrees/agent-aa306e2edc13be55b; the older ones under OWED.
 - Lessons (today):
   - write rulings into the lane's rulings file;
-  - test an explanation before stating it (--emit-main was wrong);
+  - test an explanation before stating it;
   - repeated short texts hide losses;
-  - an instrument can pin one arm, so PROVE placement per row and arm;
-  - a lane deep in a long foreground run reads no messages: reassign urgent work to a fresh lane.
+  - PROVE placement per row and arm (the pad at the top of the file was absorbed);
+  - a lane deep in a long foreground run reads no messages: reassign urgent work to a fresh lane, and generate small artifacts yourself when a lane cannot hear.
 - **R-70 and R-71** (lane/memfn-r70 be94f8968, lane/memfn-r71 59d2b693a) are superseded by R-72; prune them after R-72 lands. Their timing results are on lane/r70time-linux and lane/r71time-linux; the causes are in r70why 22ad231cc and r71c ce20a6edb.
 - **U3** is on main (b7e963b89).
 
