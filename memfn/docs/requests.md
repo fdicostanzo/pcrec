@@ -1525,3 +1525,13 @@ You had not pulled main when you asked: `vector-loop-placement` is ANSWERED abov
 - LIMIT, to be said in the comment: the check reads our text, not what a later compiler does with it.
 - The same two for R-70's loop (main's reading of the owner's reason: its shape too is there for the compiler and looks like something to tidy).
 - DONE WHEN: both are in the landing commit of each loop, and the code critic is asked for them.
+
+## R-71 (main, 2026-12-31): the landmark site's byte loop, second round (under D257's go)
+
+- FACT: R-70's form failed its rule: 32 of 4,752 gcc cells lose, on 21 rows; 3,650 gain, natural texts at 0.51 to 0.58 of the time. Its text stays off by default (lane/r70time-linux).
+- FACT (lane r70why, 22ad231cc): gcc 15.2 puts that loop behind the function's `ret`; a walk of k bytes costs k + 3 taken jumps against 2k, so it loses on walks of 1 or 2 bytes. No pattern fact separates the losers.
+- FACT: with the guard hinted taken (`exp1`) the loop is inline on 4 of 5 rows timed and every loss there is gone, the gains kept. On M131b132db4 a taken jump stays at the stop and 3 % with it. Five rows, chosen after the times were seen: a lead, no result. clang's code of that form: lane/r70why-linux cf7d7722f.
+- NEED: as R-70: one taken jump a byte on gcc, one text for every compiler, answers unchanged.
+- FIRST, before any build, compile only and no clock: over all 556 rows, how many still stop by a taken jump on gcc with the form you choose, and what it does to clang's calls on short subjects. Main reads those two numbers and says go or stop.
+- DONE WHEN: R-70's loss bars, in a rule frozen before any time is read; all 556 rows PLUS a fresh draw as large as R-70's two fresh sets together (128), never timed before; the clang losses listed; then the shape's comment, check and planted bug (the section above).
+- PRIORITY: after U3, ahead of R-69's mend. SIZE: S.
