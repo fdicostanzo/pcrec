@@ -1,0 +1,3 @@
+movers71: 7386 patterns, 428 (pattern, arm) rows: byte=5 utf8=4 ncbyte=8 ncutf8=5 icbyte=101 icutf8=60 ncicbyte=165 ncicutf8=80 -> /var/tmp/pcrec-claude/scratch/r71/movers71.tsv sha256 42db7c2529731ec969781ec60fe3851b9a1451974237ffdf8bcaf34b28009e68
+movers71: census failures 0
+movers71: vs R-70 movers.tsv (428 rows): same 428, only R-70 0, only lever 0; ids equal True

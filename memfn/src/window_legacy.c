@@ -139,6 +139,7 @@ void translate(const wf_dec *d, const struct wf_plan *w, unsigned eb, wf_legacy 
     t->decl_point = s->decl_point;
     t->body = s->body;
     t->site_kind = s->site_kind;
+    t->hit_stream = s->hit_stream;
     t->ret_pred = MF_NO_PRED;
     mf_pred *p = &t->pred;
     p->need = MF_REQUIRED;

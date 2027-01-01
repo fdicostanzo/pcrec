@@ -69,6 +69,7 @@
   - [§2.63](#s2-63) `-fno-vm-free-search` — `PCREC_NO_VM_FREE_SEARCH` (bit 59)
   - [§2.64](#s2-64) `-fno-one-pass-caret` — `PCREC_NO_ONE_PASS_CARET` (bit 60)
   - [§2.65](#s2-65) The byte walk reads a table (the kit deny `--memfn=no-byte-table`, no bit)
+  - [§2.66](#s2-66) The landmark walk's byte loop is tested at its end (the kit deny `--memfn=no-walk-rotated`, no bit)
 - [§3](#s3) The DFA scan's stamps
   - [§3.1](#s3-1) A VM hybrid carries the scan's stamps
   - [§3.2](#s3-2) `rx_info` carries the same facts at run time
@@ -1339,6 +1340,27 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-65-p4"></a>[2.65¶4] ANSWER-IDENTICAL: the table holds exactly the bytes the compares accept. Denied, the walk tests the compares and the artifact's bytes are those of the build before the row, the walk macro aside (`walk-vector`, its own row, §2.43¶3c). No stamp of its own (`<PREFIX>_MEMFN_FORMS` names SIMD forms and `<PREFIX>_MEMFN_LIBC` libc calls; neither moves), no abi event (D207: matcher program only).
 
 <a id="s2-65-p5"></a>[2.65¶5] **Dial:** no cell, NOT A RUNG (§5.4).
+
+<a id="s2-66"></a>
+### 2.66 The landmark walk's byte loop is tested at its end (the kit deny `--memfn=no-walk-rotated`, no bit)
+
+<a id="s2-66-p1"></a>[2.66¶1] **The rule.** Where the landmark walk (§2.54) finds its landmark, a set of several bytes, by a byte loop over pcrec's landmark table, `C` being the test `pos < length && !table[subject[pos]]`, the default text holds that loop in two forms, the two arms of one file-scope macro behind one preprocessor test, one text for every compiler; the walk's body holds the macro's one use in place of the loop (`<UP>` the prefix uppercased, `<h>` the site's number; `C` written over the macro's parameters):
+
+    #if defined(__GNUC__) && !defined(__clang__)
+    #define <UP>_MF<h>_PFWALK(S, N, LO, T) if (__builtin_expect(C, 1)) do LO++; while (C);
+    #else
+    #define <UP>_MF<h>_PFWALK(S, N, LO, T) while (C) LO++;
+    #endif
+    ...
+        <UP>_MF<h>_PFWALK(subject, length, pos, table)
+
+<a id="s2-66-p1a"></a>[2.66¶1a] A GNU C compiler that is not clang reads the first arm, every other compiler (clang among them) the second; either way the use expands, token for token, to that arm's loop over the walk's own names. The macro stands at file scope, ahead of the function that uses it, so no function that does work holds a preprocessor test (D155 addendum 1; review r454 F1). The test is the artifact's own text: no option, row or condition of pcrec or the kit names a compiler, and the text does not depend on the compiler that will read it (D252). It is the walk's own loop only: pcrec states the fact that decides it, that its text asks the search again from one past every landmark the walk does not take (the kit's `hit_stream`, `MF_SITE_ABI` 32), at that one site, and no other search states it. Every other byte loop of the same text is unchanged. The kit's `pair` row `walk-rotated` has three texts: unset, the macro and its use above (the default, D258); FORCED (`--memfn=walk-rotated`), the first arm's loop alone, written in the body for every compiler, with no macro and no preprocessor test; DENIED (`--memfn=no-walk-rotated`), the second arm's loop alone, the text before R-70 byte for byte. The deny wins over the force when both are given in one `--memfn=` string; across two `--memfn=` flags the later flag wins (`cli.md` §1.16¶4) (R-70, R-71, R-72).
+
+<a id="s2-66-p2"></a>[2.66¶2] **Why.** In the `while` form the loop's step and the walk's own step past a rejected landmark are the same statement; gcc 15.2 at `-O2` merges the two into one block outside the loop, so every byte that is not a landmark takes two jumps, one out of the test and one back. With the test also at the loop's end the loop is one block and a byte takes one jump. Read from the machine code of the 14 walk patterns of the test suite: gcc (16, arm64) two jumps a byte on 13 of them before, one on all 14 after; clang (x86-64 and arm64) one before and after. The hint is for gcc's LAYOUT: R-70's form without it lost 32 gcc cells because gcc 15.2 placed the rotated loop out of line, after the function's `ret`, so a walk of k bytes took k + 3 taken jumps and short walks lost (`docs/dev/lanes/r70why_report.md`, finding 1); with the guard hinted taken gcc places the loop inline and its stop falls through into the hit path (finding 2, the `exp1` form), though it still leaves the landmark exit out of line on 347 of R-70's 556 timed rows, a taken jump at the stop (`docs/dev/lanes/r71c_report.md`). Clang does not read this arm by default. The timing of R-71's frozen rule (`docs/dev/lanes/r71time_rule.md`; 684 rows on the Linux box, gcc 15.2 and clang 21.1.8, the forced text against the text before R-70): gcc gains in 4,607 of 5,902 cells and loses in 27, which the owner accepts (D258); clang gains in 326 and loses in 274, medians 0.98 to 1.02 (D258: no reason to switch), so clang keeps the `while` form. A change to either loop, the hint, the test or the macro owes a new timing first; the checks that hold the form (`tests/codegen/run_landmark_walk.sh` §5, the planted row S6074) read the text, not what a later compiler makes of it.
+
+<a id="s2-66-p3"></a>[2.66¶3] ANSWER-IDENTICAL under every arm and every form: the same positions are tested in the same order, and the loop ends at the same position. Denied, the artifact's bytes are those of the build before R-70. A size, a stamp, a listing or a refusal reads the whole text, both arms (D252); so the default text is longer than the denied one by the macro's five lines and its use less the loop they replace (209 bytes a walk at prefix `rx`), and an artifact within that distance of a size cap takes another route by default than denied: the cap's rungs drop the walk (`drop-landmark-walk`), or `--size-cap=refuse` refuses it (review r454 F2). No stamp of its own (`<PREFIX>_MEMFN_FORMS` and `<PREFIX>_MEMFN_LIBC` do not move). An abi event (`match_api.md` §6¶17, every macro the artifact carries is scaffolding): `abi` 124 (R-72).
+
+<a id="s2-66-p4"></a>[2.66¶4] **Dial:** no cell, NOT A RUNG (§5.4).
 
 <a id="s3"></a>
 ## 3. The DFA scan's stamps

@@ -1,0 +1,14 @@
+# r71fix 2026-12-31: PRE_SRC=fresh71,fresh71_i J=8 bash docs/dev/lanes/r71_evidence/time/pre71.sh build/pcrec docs/dev/lanes/r71_evidence/time/pop.tsv OUT gcc-16 'clang -target x86_64-apple-macos' (Mac, at the r71fix tree)
+pre gcc-16+clang -target x86_64-apple-macos COMPLETE rows 128 answers-fail 0 jumps-off 0 gated yes verdict ok
+# jumps a byte by (compiler, arm): count
+ 128 clang -target x86_64-apple-macos | base | 1.00
+  75 clang -target x86_64-apple-macos | new | 1.00
+  53 clang -target x86_64-apple-macos | new | ?
+   8 gcc-16 | base | 1.00
+ 120 gcc-16 | base | 2.00
+ 128 gcc-16 | new | 1.00
+# clang x86's unreadable rows (recorded, not gated): count, probes, reason
+  23 3 | branch je before a test of the probed value at N
+  23 7 | branch je before a test of the probed value at N
+   4 8 | branch je before a test of the probed value at N
+   3 9 | branch je before a test of the probed value at N

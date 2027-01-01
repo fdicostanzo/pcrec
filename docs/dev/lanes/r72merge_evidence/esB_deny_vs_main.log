@@ -1,0 +1,31 @@
+[emit_sweep] tree=/Users/claude/pcrec/worktrees/r72 out=/var/tmp/pcrec-claude/scratch/r72merge/esB cc=gcc-16 jobs=3 comp_timeout=90 comp_jobs=3 streams=c-default,c-vm,emit-ir,composition,facts extra=[] arms=None trace=False
+[emit_sweep] reference=ref-bin:/var/tmp/pcrec-claude/scratch/r72merge/esA/src_ref/build/pcrec working=bin:/var/tmp/pcrec-claude/scratch/r72merge/pcrec.deny corpus_dir=/Users/claude/pcrec/worktrees/r72
+[emit_sweep] rows compiled with their own features: 85
+[emit_sweep] corpus: 9743 pattern rows (+0 from patterns files), 539 composition files
+[emit_sweep] === REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/r72merge/esA/src_ref/build/pcrec vs bin:/var/tmp/pcrec-claude/scratch/r72merge/pcrec.deny ===
+[emit_sweep] === real: stream 4 (composition) ===
+[emit_sweep] === real: stream 1 (.c default engine) ===
+[emit_sweep] === real: stream 2 (.c --engine=vm) ===
+[emit_sweep] === real: stream 3 (--emit-ir --engine=vm) ===
+[emit_sweep] === real: stream 6 (--emit-facts=byte,utf8) ===
+
+===== REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/r72merge/esA/src_ref/build/pcrec  vs  bin:/var/tmp/pcrec-claude/scratch/r72merge/pcrec.deny =====
+-- stream: c-default --
+  population=9743 both_ok(reach)=9060 both_refuse=683 movers=0 asymmetric=0
+  TWINS (--twin-normalize: moved only by the one twin rule, counted apart from the movers): 9060
+-- stream: c-vm --
+  population=9743 both_ok(reach)=8979 both_refuse=764 movers=0 asymmetric=0
+  TWINS (--twin-normalize: moved only by the one twin rule, counted apart from the movers): 8979
+-- stream: emit-ir-vm --
+  population=9743 both_ok(reach)=9003 both_refuse=740 movers=0 asymmetric=0
+-- stream: facts --
+  population=9743 both_ok(reach)=9075 both_refuse=668 movers=0 asymmetric=0
+-- stream: composition --
+  population=539 both_ok(reach)=40 both_refuse=499 movers=0 asymmetric=0
+  TWINS (--twin-normalize: moved only by the one twin rule, counted apart from the movers): 94
+DELIVER witness: OK (at least one composition artifact carries the cross-group SET-pair shape; both named fixtures produced).
+
+population: argv=9743 composition_files=539 composition_producing=40 composition_artifacts=94
+elapsed: 392.0s
+emit_sweep: DONE rc=0
+rc=0

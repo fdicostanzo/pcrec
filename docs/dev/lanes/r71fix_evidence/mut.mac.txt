@@ -1,0 +1,12 @@
+# r71fix 2026-12-31, Mac: python3 -I docs/dev/lanes/r71fix_evidence/mut.py docs/dev/lanes/r71_evidence/time/r71t_read.py SCRATCH/st (the unmutated selftest first: 35 of 35)
+mut nofreshvoid  red  33 of 35  WRONG: c2freshvoidnamed c5freshonlyvoid
+mut ownvoid      red  30 of 35  WRONG: c1voidfreshfail c2freshvoidnamed c4ownvoid c5freshonlyvoid c6failunion
+mut nofreshstop  red  33 of 35  WRONG: nofresh c3nofreshfail
+mut nofreshfail  red  34 of 35  WRONG: c1voidfreshfail
+mut sumfails     red  29 of 35  WRONG: fails freshloss twoofour overbar fail>void fail>voidclang
+mut nopre        red  32 of 35  WRONG: voidclang prefail nopre
+mut-rc=0
+# nopre re-run alone (its first run also read voidclang WRONG, while the 684-row build loaded the box; not reproduced):
+selftest prefail         WRONG  
+selftest nopre           WRONG  
+selftest: 33 of 35

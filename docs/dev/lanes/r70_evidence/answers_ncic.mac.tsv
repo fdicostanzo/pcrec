@@ -1,0 +1,1452 @@
+M19f7189f28	base	gcc-16	subjects 25560 matches 737 digest 0efd2e901cdffb81	((?:a{0,2}a)+c)
+M19f7189f28	base	clang	subjects 25560 matches 737 digest 0efd2e901cdffb81	((?:a{0,2}a)+c)
+M19f7189f28	base	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 0efd2e901cdffb81	((?:a{0,2}a)+c)
+M19f7189f28	new	gcc-16	subjects 25560 matches 737 digest 0efd2e901cdffb81	((?:a{0,2}a)+c)
+M19f7189f28	new	clang	subjects 25560 matches 737 digest 0efd2e901cdffb81	((?:a{0,2}a)+c)
+M19f7189f28	new	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 0efd2e901cdffb81	((?:a{0,2}a)+c)
+M3d5f729d62	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){11,19}c
+M3d5f729d62	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){11,19}c
+M3d5f729d62	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){11,19}c
+M3d5f729d62	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){11,19}c
+M3d5f729d62	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){11,19}c
+M3d5f729d62	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){11,19}c
+M8d9a6d96d4	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){12}c
+M8d9a6d96d4	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){12}c
+M8d9a6d96d4	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){12}c
+M8d9a6d96d4	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){12}c
+M8d9a6d96d4	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){12}c
+M8d9a6d96d4	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){12}c
+M77c3ea88c3	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){16}c
+M77c3ea88c3	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){16}c
+M77c3ea88c3	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){16}c
+M77c3ea88c3	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){16}c
+M77c3ea88c3	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){16}c
+M77c3ea88c3	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){16}c
+Mec2cf43fd7	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){17}c
+Mec2cf43fd7	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){17}c
+Mec2cf43fd7	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){17}c
+Mec2cf43fd7	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){17}c
+Mec2cf43fd7	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){17}c
+Mec2cf43fd7	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){17}c
+M249db100d2	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){9,17}?c
+M249db100d2	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){9,17}?c
+M249db100d2	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){9,17}?c
+M249db100d2	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){9,17}?c
+M249db100d2	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){9,17}?c
+M249db100d2	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){9,17}?c
+M594d64eba1	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){9,17}c
+M594d64eba1	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){9,17}c
+M594d64eba1	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){9,17}c
+M594d64eba1	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){9,17}c
+M594d64eba1	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){9,17}c
+M594d64eba1	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|ab){9,17}c
+M22fe143c0f	base	gcc-16	subjects 25560 matches 1465 digest 7cd1279b881892f8	((a)|b){1,3}?c
+M22fe143c0f	base	clang	subjects 25560 matches 1465 digest 7cd1279b881892f8	((a)|b){1,3}?c
+M22fe143c0f	base	clang -target x86_64-apple-macos	subjects 25560 matches 1465 digest 7cd1279b881892f8	((a)|b){1,3}?c
+M22fe143c0f	new	gcc-16	subjects 25560 matches 1465 digest 7cd1279b881892f8	((a)|b){1,3}?c
+M22fe143c0f	new	clang	subjects 25560 matches 1465 digest 7cd1279b881892f8	((a)|b){1,3}?c
+M22fe143c0f	new	clang -target x86_64-apple-macos	subjects 25560 matches 1465 digest 7cd1279b881892f8	((a)|b){1,3}?c
+M29856e813a	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|bc){12}d
+M29856e813a	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|bc){12}d
+M29856e813a	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|bc){12}d
+M29856e813a	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|bc){12}d
+M29856e813a	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|bc){12}d
+M29856e813a	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|bc){12}d
+M1c49face58	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|bc){9,20}d
+M1c49face58	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|bc){9,20}d
+M1c49face58	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|bc){9,20}d
+M1c49face58	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|bc){9,20}d
+M1c49face58	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|bc){9,20}d
+M1c49face58	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	((a)|bc){9,20}d
+M7f0b9b17df	base	gcc-16	subjects 25560 matches 37 digest 114b2a1c2d7e71a7	(?+1)a(a+)b
+M7f0b9b17df	base	clang	subjects 25560 matches 37 digest 114b2a1c2d7e71a7	(?+1)a(a+)b
+M7f0b9b17df	base	clang -target x86_64-apple-macos	subjects 25560 matches 37 digest 114b2a1c2d7e71a7	(?+1)a(a+)b
+M7f0b9b17df	new	gcc-16	subjects 25560 matches 37 digest 114b2a1c2d7e71a7	(?+1)a(a+)b
+M7f0b9b17df	new	clang	subjects 25560 matches 37 digest 114b2a1c2d7e71a7	(?+1)a(a+)b
+M7f0b9b17df	new	clang -target x86_64-apple-macos	subjects 25560 matches 37 digest 114b2a1c2d7e71a7	(?+1)a(a+)b
+M4c5c0bf032	base	gcc-16	subjects 25560 matches 2 digest d3dac5aadc8d4af7	(?1)a((?2))c(a+)b
+M4c5c0bf032	base	clang	subjects 25560 matches 2 digest d3dac5aadc8d4af7	(?1)a((?2))c(a+)b
+M4c5c0bf032	base	clang -target x86_64-apple-macos	subjects 25560 matches 2 digest d3dac5aadc8d4af7	(?1)a((?2))c(a+)b
+M4c5c0bf032	new	gcc-16	subjects 25560 matches 2 digest d3dac5aadc8d4af7	(?1)a((?2))c(a+)b
+M4c5c0bf032	new	clang	subjects 25560 matches 2 digest d3dac5aadc8d4af7	(?1)a((?2))c(a+)b
+M4c5c0bf032	new	clang -target x86_64-apple-macos	subjects 25560 matches 2 digest d3dac5aadc8d4af7	(?1)a((?2))c(a+)b
+Mae4afa2ace	base	gcc-16	subjects 25560 matches 37 digest 114b2a1c2d7e71a7	(?1)a(a+)b
+Mae4afa2ace	base	clang	subjects 25560 matches 37 digest 114b2a1c2d7e71a7	(?1)a(a+)b
+Mae4afa2ace	base	clang -target x86_64-apple-macos	subjects 25560 matches 37 digest 114b2a1c2d7e71a7	(?1)a(a+)b
+Mae4afa2ace	new	gcc-16	subjects 25560 matches 37 digest 114b2a1c2d7e71a7	(?1)a(a+)b
+Mae4afa2ace	new	clang	subjects 25560 matches 37 digest 114b2a1c2d7e71a7	(?1)a(a+)b
+Mae4afa2ace	new	clang -target x86_64-apple-macos	subjects 25560 matches 37 digest 114b2a1c2d7e71a7	(?1)a(a+)b
+M16b0821d1c	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M16b0821d1c	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M16b0821d1c	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M16b0821d1c	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M16b0821d1c	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M16b0821d1c	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M2c13519c31	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:((b){1}|c){1})??[a-c]d
+M2c13519c31	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:((b){1}|c){1})??[a-c]d
+M2c13519c31	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:((b){1}|c){1})??[a-c]d
+M2c13519c31	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:((b){1}|c){1})??[a-c]d
+M2c13519c31	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:((b){1}|c){1})??[a-c]d
+M2c13519c31	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:((b){1}|c){1})??[a-c]d
+M5daac89bc3	base	gcc-16	subjects 25560 matches 4 digest 94e42a93adb752a3	(?:(?1)a){2}(a+)b
+M5daac89bc3	base	clang	subjects 25560 matches 4 digest 94e42a93adb752a3	(?:(?1)a){2}(a+)b
+M5daac89bc3	base	clang -target x86_64-apple-macos	subjects 25560 matches 4 digest 94e42a93adb752a3	(?:(?1)a){2}(a+)b
+M5daac89bc3	new	gcc-16	subjects 25560 matches 4 digest 94e42a93adb752a3	(?:(?1)a){2}(a+)b
+M5daac89bc3	new	clang	subjects 25560 matches 4 digest 94e42a93adb752a3	(?:(?1)a){2}(a+)b
+M5daac89bc3	new	clang -target x86_64-apple-macos	subjects 25560 matches 4 digest 94e42a93adb752a3	(?:(?1)a){2}(a+)b
+M3922cf2ed1	base	gcc-16	subjects 25560 matches 2156 digest 7ad83670e2582803	(?:(?<=a)|x)b
+M3922cf2ed1	base	clang	subjects 25560 matches 2156 digest 7ad83670e2582803	(?:(?<=a)|x)b
+M3922cf2ed1	base	clang -target x86_64-apple-macos	subjects 25560 matches 2156 digest 7ad83670e2582803	(?:(?<=a)|x)b
+M3922cf2ed1	new	gcc-16	subjects 25560 matches 2156 digest 7ad83670e2582803	(?:(?<=a)|x)b
+M3922cf2ed1	new	clang	subjects 25560 matches 2156 digest 7ad83670e2582803	(?:(?<=a)|x)b
+M3922cf2ed1	new	clang -target x86_64-apple-macos	subjects 25560 matches 2156 digest 7ad83670e2582803	(?:(?<=a)|x)b
+M8abff93a3c	base	gcc-16	subjects 25560 matches 50 digest e4076d38f68f3b40	(?:(x{2,3})|(y))z
+M8abff93a3c	base	clang	subjects 25560 matches 50 digest e4076d38f68f3b40	(?:(x{2,3})|(y))z
+M8abff93a3c	base	clang -target x86_64-apple-macos	subjects 25560 matches 50 digest e4076d38f68f3b40	(?:(x{2,3})|(y))z
+M8abff93a3c	new	gcc-16	subjects 25560 matches 50 digest e4076d38f68f3b40	(?:(x{2,3})|(y))z
+M8abff93a3c	new	clang	subjects 25560 matches 50 digest e4076d38f68f3b40	(?:(x{2,3})|(y))z
+M8abff93a3c	new	clang -target x86_64-apple-macos	subjects 25560 matches 50 digest e4076d38f68f3b40	(?:(x{2,3})|(y))z
+Mf0c96f1240	base	gcc-16	subjects 25560 matches 351 digest 1255e699129f2b04	(?:\\b(?<!a)a|a[xy]a|\\ba)z
+Mf0c96f1240	base	clang	subjects 25560 matches 351 digest 1255e699129f2b04	(?:\\b(?<!a)a|a[xy]a|\\ba)z
+Mf0c96f1240	base	clang -target x86_64-apple-macos	subjects 25560 matches 351 digest 1255e699129f2b04	(?:\\b(?<!a)a|a[xy]a|\\ba)z
+Mf0c96f1240	new	gcc-16	subjects 25560 matches 351 digest 1255e699129f2b04	(?:\\b(?<!a)a|a[xy]a|\\ba)z
+Mf0c96f1240	new	clang	subjects 25560 matches 351 digest 1255e699129f2b04	(?:\\b(?<!a)a|a[xy]a|\\ba)z
+Mf0c96f1240	new	clang -target x86_64-apple-macos	subjects 25560 matches 351 digest 1255e699129f2b04	(?:\\b(?<!a)a|a[xy]a|\\ba)z
+M779c598a3e	base	gcc-16	subjects 25560 matches 5940 digest 126911a638dfd518	(?:\\b|a)+?b
+M779c598a3e	base	clang	subjects 25560 matches 5940 digest 126911a638dfd518	(?:\\b|a)+?b
+M779c598a3e	base	clang -target x86_64-apple-macos	subjects 25560 matches 5940 digest 126911a638dfd518	(?:\\b|a)+?b
+M779c598a3e	new	gcc-16	subjects 25560 matches 5940 digest 126911a638dfd518	(?:\\b|a)+?b
+M779c598a3e	new	clang	subjects 25560 matches 5940 digest 126911a638dfd518	(?:\\b|a)+?b
+M779c598a3e	new	clang -target x86_64-apple-macos	subjects 25560 matches 5940 digest 126911a638dfd518	(?:\\b|a)+?b
+M0d9f8c4c5c	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:\\b|x)y
+M0d9f8c4c5c	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:\\b|x)y
+M0d9f8c4c5c	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:\\b|x)y
+M0d9f8c4c5c	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:\\b|x)y
+M0d9f8c4c5c	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:\\b|x)y
+M0d9f8c4c5c	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:\\b|x)y
+M334e424ddd	base	gcc-16	subjects 25560 matches 554 digest ada7c8608e97ebef	(?:^|,)[a-c]+\\d
+M334e424ddd	base	clang	subjects 25560 matches 554 digest ada7c8608e97ebef	(?:^|,)[a-c]+\\d
+M334e424ddd	base	clang -target x86_64-apple-macos	subjects 25560 matches 554 digest ada7c8608e97ebef	(?:^|,)[a-c]+\\d
+M334e424ddd	new	gcc-16	subjects 25560 matches 554 digest ada7c8608e97ebef	(?:^|,)[a-c]+\\d
+M334e424ddd	new	clang	subjects 25560 matches 554 digest ada7c8608e97ebef	(?:^|,)[a-c]+\\d
+M334e424ddd	new	clang -target x86_64-apple-macos	subjects 25560 matches 554 digest ada7c8608e97ebef	(?:^|,)[a-c]+\\d
+M140750bbee	base	gcc-16	subjects 25560 matches 1955 digest f11711b3fb41ebc4	(?:^|,)a
+M140750bbee	base	clang	subjects 25560 matches 1955 digest f11711b3fb41ebc4	(?:^|,)a
+M140750bbee	base	clang -target x86_64-apple-macos	subjects 25560 matches 1955 digest f11711b3fb41ebc4	(?:^|,)a
+M140750bbee	new	gcc-16	subjects 25560 matches 1955 digest f11711b3fb41ebc4	(?:^|,)a
+M140750bbee	new	clang	subjects 25560 matches 1955 digest f11711b3fb41ebc4	(?:^|,)a
+M140750bbee	new	clang -target x86_64-apple-macos	subjects 25560 matches 1955 digest f11711b3fb41ebc4	(?:^|,)a
+M83343ce7be	base	gcc-16	subjects 25560 matches 68 digest d7333b2c4be14cbe	(?:^|,)a.*zz
+M83343ce7be	base	clang	subjects 25560 matches 68 digest d7333b2c4be14cbe	(?:^|,)a.*zz
+M83343ce7be	base	clang -target x86_64-apple-macos	subjects 25560 matches 68 digest d7333b2c4be14cbe	(?:^|,)a.*zz
+M83343ce7be	new	gcc-16	subjects 25560 matches 68 digest d7333b2c4be14cbe	(?:^|,)a.*zz
+M83343ce7be	new	clang	subjects 25560 matches 68 digest d7333b2c4be14cbe	(?:^|,)a.*zz
+M83343ce7be	new	clang -target x86_64-apple-macos	subjects 25560 matches 68 digest d7333b2c4be14cbe	(?:^|,)a.*zz
+M018172b4b0	base	gcc-16	subjects 25560 matches 988 digest a1f3e1fc18ccf8bc	(?:^|,)x
+M018172b4b0	base	clang	subjects 25560 matches 988 digest a1f3e1fc18ccf8bc	(?:^|,)x
+M018172b4b0	base	clang -target x86_64-apple-macos	subjects 25560 matches 988 digest a1f3e1fc18ccf8bc	(?:^|,)x
+M018172b4b0	new	gcc-16	subjects 25560 matches 988 digest a1f3e1fc18ccf8bc	(?:^|,)x
+M018172b4b0	new	clang	subjects 25560 matches 988 digest a1f3e1fc18ccf8bc	(?:^|,)x
+M018172b4b0	new	clang -target x86_64-apple-macos	subjects 25560 matches 988 digest a1f3e1fc18ccf8bc	(?:^|,)x
+Mf2331bf7ae	base	gcc-16	subjects 25560 matches 643 digest d1ee4aad07b66989	(?:^|b)[a-c]+\\d
+Mf2331bf7ae	base	clang	subjects 25560 matches 643 digest d1ee4aad07b66989	(?:^|b)[a-c]+\\d
+Mf2331bf7ae	base	clang -target x86_64-apple-macos	subjects 25560 matches 643 digest d1ee4aad07b66989	(?:^|b)[a-c]+\\d
+Mf2331bf7ae	new	gcc-16	subjects 25560 matches 643 digest d1ee4aad07b66989	(?:^|b)[a-c]+\\d
+Mf2331bf7ae	new	clang	subjects 25560 matches 643 digest d1ee4aad07b66989	(?:^|b)[a-c]+\\d
+Mf2331bf7ae	new	clang -target x86_64-apple-macos	subjects 25560 matches 643 digest d1ee4aad07b66989	(?:^|b)[a-c]+\\d
+M433fbf26f9	base	gcc-16	subjects 25560 matches 68 digest e6cd3b6d8b2cbe2e	(?:^|x)q[^;]*;(?:$|\\s)
+M433fbf26f9	base	clang	subjects 25560 matches 68 digest e6cd3b6d8b2cbe2e	(?:^|x)q[^;]*;(?:$|\\s)
+M433fbf26f9	base	clang -target x86_64-apple-macos	subjects 25560 matches 68 digest e6cd3b6d8b2cbe2e	(?:^|x)q[^;]*;(?:$|\\s)
+M433fbf26f9	new	gcc-16	subjects 25560 matches 68 digest e6cd3b6d8b2cbe2e	(?:^|x)q[^;]*;(?:$|\\s)
+M433fbf26f9	new	clang	subjects 25560 matches 68 digest e6cd3b6d8b2cbe2e	(?:^|x)q[^;]*;(?:$|\\s)
+M433fbf26f9	new	clang -target x86_64-apple-macos	subjects 25560 matches 68 digest e6cd3b6d8b2cbe2e	(?:^|x)q[^;]*;(?:$|\\s)
+M0d53409e2b	base	gcc-16	subjects 25560 matches 846 digest bf991f0bd5e3cc8e	(?:a+(?:\\b|)|ab)+c
+M0d53409e2b	base	clang	subjects 25560 matches 846 digest bf991f0bd5e3cc8e	(?:a+(?:\\b|)|ab)+c
+M0d53409e2b	base	clang -target x86_64-apple-macos	subjects 25560 matches 846 digest bf991f0bd5e3cc8e	(?:a+(?:\\b|)|ab)+c
+M0d53409e2b	new	gcc-16	subjects 25560 matches 846 digest bf991f0bd5e3cc8e	(?:a+(?:\\b|)|ab)+c
+M0d53409e2b	new	clang	subjects 25560 matches 846 digest bf991f0bd5e3cc8e	(?:a+(?:\\b|)|ab)+c
+M0d53409e2b	new	clang -target x86_64-apple-macos	subjects 25560 matches 846 digest bf991f0bd5e3cc8e	(?:a+(?:\\b|)|ab)+c
+M2e7c95dc71	base	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	(?:a+?)+?b
+M2e7c95dc71	base	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	(?:a+?)+?b
+M2e7c95dc71	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	(?:a+?)+?b
+M2e7c95dc71	new	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	(?:a+?)+?b
+M2e7c95dc71	new	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	(?:a+?)+?b
+M2e7c95dc71	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	(?:a+?)+?b
+M9983217958	base	gcc-16	subjects 25560 matches 2968 digest ddcae00d6b68a99d	(?:a+|\\b)+x
+M9983217958	base	clang	subjects 25560 matches 2968 digest ddcae00d6b68a99d	(?:a+|\\b)+x
+M9983217958	base	clang -target x86_64-apple-macos	subjects 25560 matches 2968 digest ddcae00d6b68a99d	(?:a+|\\b)+x
+M9983217958	new	gcc-16	subjects 25560 matches 2968 digest ddcae00d6b68a99d	(?:a+|\\b)+x
+M9983217958	new	clang	subjects 25560 matches 2968 digest ddcae00d6b68a99d	(?:a+|\\b)+x
+M9983217958	new	clang -target x86_64-apple-macos	subjects 25560 matches 2968 digest ddcae00d6b68a99d	(?:a+|\\b)+x
+Mf0ade84c06	base	gcc-16	subjects 25560 matches 198 digest eefdb443a66c3b99	(?:aa|a)+ab
+Mf0ade84c06	base	clang	subjects 25560 matches 198 digest eefdb443a66c3b99	(?:aa|a)+ab
+Mf0ade84c06	base	clang -target x86_64-apple-macos	subjects 25560 matches 198 digest eefdb443a66c3b99	(?:aa|a)+ab
+Mf0ade84c06	new	gcc-16	subjects 25560 matches 198 digest eefdb443a66c3b99	(?:aa|a)+ab
+Mf0ade84c06	new	clang	subjects 25560 matches 198 digest eefdb443a66c3b99	(?:aa|a)+ab
+Mf0ade84c06	new	clang -target x86_64-apple-macos	subjects 25560 matches 198 digest eefdb443a66c3b99	(?:aa|a)+ab
+Maffd2db096	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abc)+d
+Maffd2db096	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abc)+d
+Maffd2db096	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abc)+d
+Maffd2db096	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abc)+d
+Maffd2db096	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abc)+d
+Maffd2db096	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abc)+d
+M7f0ffd0d2a	base	gcc-16	subjects 25560 matches 1632 digest 194533db7a81b968	(?:abcd|abc|ab|a)z
+M7f0ffd0d2a	base	clang	subjects 25560 matches 1632 digest 194533db7a81b968	(?:abcd|abc|ab|a)z
+M7f0ffd0d2a	base	clang -target x86_64-apple-macos	subjects 25560 matches 1632 digest 194533db7a81b968	(?:abcd|abc|ab|a)z
+M7f0ffd0d2a	new	gcc-16	subjects 25560 matches 1632 digest 194533db7a81b968	(?:abcd|abc|ab|a)z
+M7f0ffd0d2a	new	clang	subjects 25560 matches 1632 digest 194533db7a81b968	(?:abcd|abc|ab|a)z
+M7f0ffd0d2a	new	clang -target x86_64-apple-macos	subjects 25560 matches 1632 digest 194533db7a81b968	(?:abcd|abc|ab|a)z
+Mcab45247f1	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abcd|abc|ab|a){17}z
+Mcab45247f1	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abcd|abc|ab|a){17}z
+Mcab45247f1	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abcd|abc|ab|a){17}z
+Mcab45247f1	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abcd|abc|ab|a){17}z
+Mcab45247f1	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abcd|abc|ab|a){17}z
+Mcab45247f1	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abcd|abc|ab|a){17}z
+M1cddc217e3	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abz|x(?<=[ab])|\\bz)y
+M1cddc217e3	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abz|x(?<=[ab])|\\bz)y
+M1cddc217e3	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abz|x(?<=[ab])|\\bz)y
+M1cddc217e3	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abz|x(?<=[ab])|\\bz)y
+M1cddc217e3	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abz|x(?<=[ab])|\\bz)y
+M1cddc217e3	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:abz|x(?<=[ab])|\\bz)y
+M5344e99bf7	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:ab|c){2,3}d
+M5344e99bf7	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:ab|c){2,3}d
+M5344e99bf7	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:ab|c){2,3}d
+M5344e99bf7	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:ab|c){2,3}d
+M5344e99bf7	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:ab|c){2,3}d
+M5344e99bf7	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:ab|c){2,3}d
+M81dec7a2e4	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:ab|cd|aqr|cst){8}z
+M81dec7a2e4	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:ab|cd|aqr|cst){8}z
+M81dec7a2e4	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:ab|cd|aqr|cst){8}z
+M81dec7a2e4	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:ab|cd|aqr|cst){8}z
+M81dec7a2e4	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:ab|cd|aqr|cst){8}z
+M81dec7a2e4	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:ab|cd|aqr|cst){8}z
+Mdea449711a	base	gcc-16	subjects 25560 matches 737 digest 0efd2e901cdffb81	(?:a{0,2}a)+c
+Mdea449711a	base	clang	subjects 25560 matches 737 digest 0efd2e901cdffb81	(?:a{0,2}a)+c
+Mdea449711a	base	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 0efd2e901cdffb81	(?:a{0,2}a)+c
+Mdea449711a	new	gcc-16	subjects 25560 matches 737 digest 0efd2e901cdffb81	(?:a{0,2}a)+c
+Mdea449711a	new	clang	subjects 25560 matches 737 digest 0efd2e901cdffb81	(?:a{0,2}a)+c
+Mdea449711a	new	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 0efd2e901cdffb81	(?:a{0,2}a)+c
+Md4c9670bf8	base	gcc-16	subjects 25560 matches 859 digest de1af820c2182e09	(?:a|ab)(?:c|bc)
+Md4c9670bf8	base	clang	subjects 25560 matches 859 digest de1af820c2182e09	(?:a|ab)(?:c|bc)
+Md4c9670bf8	base	clang -target x86_64-apple-macos	subjects 25560 matches 859 digest de1af820c2182e09	(?:a|ab)(?:c|bc)
+Md4c9670bf8	new	gcc-16	subjects 25560 matches 859 digest de1af820c2182e09	(?:a|ab)(?:c|bc)
+Md4c9670bf8	new	clang	subjects 25560 matches 859 digest de1af820c2182e09	(?:a|ab)(?:c|bc)
+Md4c9670bf8	new	clang -target x86_64-apple-macos	subjects 25560 matches 859 digest de1af820c2182e09	(?:a|ab)(?:c|bc)
+Mdcf9c21bf2	base	gcc-16	subjects 25560 matches 846 digest d8206ae4d90ae6c8	(?:a|ab)c
+Mdcf9c21bf2	base	clang	subjects 25560 matches 846 digest d8206ae4d90ae6c8	(?:a|ab)c
+Mdcf9c21bf2	base	clang -target x86_64-apple-macos	subjects 25560 matches 846 digest d8206ae4d90ae6c8	(?:a|ab)c
+Mdcf9c21bf2	new	gcc-16	subjects 25560 matches 846 digest d8206ae4d90ae6c8	(?:a|ab)c
+Mdcf9c21bf2	new	clang	subjects 25560 matches 846 digest d8206ae4d90ae6c8	(?:a|ab)c
+Mdcf9c21bf2	new	clang -target x86_64-apple-macos	subjects 25560 matches 846 digest d8206ae4d90ae6c8	(?:a|ab)c
+Mc8b24ac66c	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:cat|cats|dog|dogs){12}z
+Mc8b24ac66c	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:cat|cats|dog|dogs){12}z
+Mc8b24ac66c	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:cat|cats|dog|dogs){12}z
+Mc8b24ac66c	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:cat|cats|dog|dogs){12}z
+Mc8b24ac66c	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:cat|cats|dog|dogs){12}z
+Mc8b24ac66c	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:cat|cats|dog|dogs){12}z
+M471bb070c6	base	gcc-16	subjects 25560 matches 716 digest eccfc9309255c37c	(?:x(?:y)*z|w(?:y)*z)
+M471bb070c6	base	clang	subjects 25560 matches 716 digest eccfc9309255c37c	(?:x(?:y)*z|w(?:y)*z)
+M471bb070c6	base	clang -target x86_64-apple-macos	subjects 25560 matches 716 digest eccfc9309255c37c	(?:x(?:y)*z|w(?:y)*z)
+M471bb070c6	new	gcc-16	subjects 25560 matches 716 digest eccfc9309255c37c	(?:x(?:y)*z|w(?:y)*z)
+M471bb070c6	new	clang	subjects 25560 matches 716 digest eccfc9309255c37c	(?:x(?:y)*z|w(?:y)*z)
+M471bb070c6	new	clang -target x86_64-apple-macos	subjects 25560 matches 716 digest eccfc9309255c37c	(?:x(?:y)*z|w(?:y)*z)
+M6602422db5	base	gcc-16	subjects 25560 matches 1 digest c28f0f168a5e6918	(?:xxxxx|y)z
+M6602422db5	base	clang	subjects 25560 matches 1 digest c28f0f168a5e6918	(?:xxxxx|y)z
+M6602422db5	base	clang -target x86_64-apple-macos	subjects 25560 matches 1 digest c28f0f168a5e6918	(?:xxxxx|y)z
+M6602422db5	new	gcc-16	subjects 25560 matches 1 digest c28f0f168a5e6918	(?:xxxxx|y)z
+M6602422db5	new	clang	subjects 25560 matches 1 digest c28f0f168a5e6918	(?:xxxxx|y)z
+M6602422db5	new	clang -target x86_64-apple-macos	subjects 25560 matches 1 digest c28f0f168a5e6918	(?:xxxxx|y)z
+M0a705fa70a	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:xxxxx|y){3,4}z
+M0a705fa70a	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:xxxxx|y){3,4}z
+M0a705fa70a	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:xxxxx|y){3,4}z
+M0a705fa70a	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?:xxxxx|y){3,4}z
+M0a705fa70a	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?:xxxxx|y){3,4}z
+M0a705fa70a	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?:xxxxx|y){3,4}z
+M964625917b	base	gcc-16	subjects 25560 matches 1 digest c28f0f168a5e6918	(?:y|xxxxx)z
+M964625917b	base	clang	subjects 25560 matches 1 digest c28f0f168a5e6918	(?:y|xxxxx)z
+M964625917b	base	clang -target x86_64-apple-macos	subjects 25560 matches 1 digest c28f0f168a5e6918	(?:y|xxxxx)z
+M964625917b	new	gcc-16	subjects 25560 matches 1 digest c28f0f168a5e6918	(?:y|xxxxx)z
+M964625917b	new	clang	subjects 25560 matches 1 digest c28f0f168a5e6918	(?:y|xxxxx)z
+M964625917b	new	clang -target x86_64-apple-macos	subjects 25560 matches 1 digest c28f0f168a5e6918	(?:y|xxxxx)z
+M99dc282ba9	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?<!x)hello(?:xhello)*world
+M99dc282ba9	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?<!x)hello(?:xhello)*world
+M99dc282ba9	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?<!x)hello(?:xhello)*world
+M99dc282ba9	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?<!x)hello(?:xhello)*world
+M99dc282ba9	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?<!x)hello(?:xhello)*world
+M99dc282ba9	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?<!x)hello(?:xhello)*world
+M131b132db4	base	gcc-16	subjects 25560 matches 3357 digest ba2a992a7ce9ecf0	(?<=[ab])\\W*?b
+M131b132db4	base	clang	subjects 25560 matches 3357 digest ba2a992a7ce9ecf0	(?<=[ab])\\W*?b
+M131b132db4	base	clang -target x86_64-apple-macos	subjects 25560 matches 3357 digest ba2a992a7ce9ecf0	(?<=[ab])\\W*?b
+M131b132db4	new	gcc-16	subjects 25560 matches 3357 digest ba2a992a7ce9ecf0	(?<=[ab])\\W*?b
+M131b132db4	new	clang	subjects 25560 matches 3357 digest ba2a992a7ce9ecf0	(?<=[ab])\\W*?b
+M131b132db4	new	clang -target x86_64-apple-macos	subjects 25560 matches 3357 digest ba2a992a7ce9ecf0	(?<=[ab])\\W*?b
+M11625008f3	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?<=[gG])[jkq]t
+M11625008f3	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?<=[gG])[jkq]t
+M11625008f3	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?<=[gG])[jkq]t
+M11625008f3	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?<=[gG])[jkq]t
+M11625008f3	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?<=[gG])[jkq]t
+M11625008f3	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?<=[gG])[jkq]t
+M020306cb20	base	gcc-16	subjects 25560 matches 8015 digest ee6369da1b1dc5f2	(?<=\\w) *(a)
+M020306cb20	base	clang	subjects 25560 matches 8015 digest ee6369da1b1dc5f2	(?<=\\w) *(a)
+M020306cb20	base	clang -target x86_64-apple-macos	subjects 25560 matches 8015 digest ee6369da1b1dc5f2	(?<=\\w) *(a)
+M020306cb20	new	gcc-16	subjects 25560 matches 8015 digest ee6369da1b1dc5f2	(?<=\\w) *(a)
+M020306cb20	new	clang	subjects 25560 matches 8015 digest ee6369da1b1dc5f2	(?<=\\w) *(a)
+M020306cb20	new	clang -target x86_64-apple-macos	subjects 25560 matches 8015 digest ee6369da1b1dc5f2	(?<=\\w) *(a)
+M717fb1d373	base	gcc-16	subjects 25560 matches 8015 digest ee6369da1b1dc5f2	(?<=\\w) *a
+M717fb1d373	base	clang	subjects 25560 matches 8015 digest ee6369da1b1dc5f2	(?<=\\w) *a
+M717fb1d373	base	clang -target x86_64-apple-macos	subjects 25560 matches 8015 digest ee6369da1b1dc5f2	(?<=\\w) *a
+M717fb1d373	new	gcc-16	subjects 25560 matches 8015 digest ee6369da1b1dc5f2	(?<=\\w) *a
+M717fb1d373	new	clang	subjects 25560 matches 8015 digest ee6369da1b1dc5f2	(?<=\\w) *a
+M717fb1d373	new	clang -target x86_64-apple-macos	subjects 25560 matches 8015 digest ee6369da1b1dc5f2	(?<=\\w) *a
+Me47070469d	base	gcc-16	subjects 25560 matches 8018 digest 157b510f5eb1edc4	(?<=\\w)-*a
+Me47070469d	base	clang	subjects 25560 matches 8018 digest 157b510f5eb1edc4	(?<=\\w)-*a
+Me47070469d	base	clang -target x86_64-apple-macos	subjects 25560 matches 8018 digest 157b510f5eb1edc4	(?<=\\w)-*a
+Me47070469d	new	gcc-16	subjects 25560 matches 8018 digest 157b510f5eb1edc4	(?<=\\w)-*a
+Me47070469d	new	clang	subjects 25560 matches 8018 digest 157b510f5eb1edc4	(?<=\\w)-*a
+Me47070469d	new	clang -target x86_64-apple-macos	subjects 25560 matches 8018 digest 157b510f5eb1edc4	(?<=\\w)-*a
+Mcc94702e93	base	gcc-16	subjects 25560 matches 1359 digest 31acf434fcd23b0e	(?<=\\w)\\W*x\\b
+Mcc94702e93	base	clang	subjects 25560 matches 1359 digest 31acf434fcd23b0e	(?<=\\w)\\W*x\\b
+Mcc94702e93	base	clang -target x86_64-apple-macos	subjects 25560 matches 1359 digest 31acf434fcd23b0e	(?<=\\w)\\W*x\\b
+Mcc94702e93	new	gcc-16	subjects 25560 matches 1359 digest 31acf434fcd23b0e	(?<=\\w)\\W*x\\b
+Mcc94702e93	new	clang	subjects 25560 matches 1359 digest 31acf434fcd23b0e	(?<=\\w)\\W*x\\b
+Mcc94702e93	new	clang -target x86_64-apple-macos	subjects 25560 matches 1359 digest 31acf434fcd23b0e	(?<=\\w)\\W*x\\b
+M760f863304	base	gcc-16	subjects 25560 matches 1438 digest 75c88c7cccdad22e	(?<=a)a*b
+M760f863304	base	clang	subjects 25560 matches 1438 digest 75c88c7cccdad22e	(?<=a)a*b
+M760f863304	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest 75c88c7cccdad22e	(?<=a)a*b
+M760f863304	new	gcc-16	subjects 25560 matches 1438 digest 75c88c7cccdad22e	(?<=a)a*b
+M760f863304	new	clang	subjects 25560 matches 1438 digest 75c88c7cccdad22e	(?<=a)a*b
+M760f863304	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest 75c88c7cccdad22e	(?<=a)a*b
+M5424f22326	base	gcc-16	subjects 25560 matches 179 digest e8689c24b154ba82	(?<=x)q[^;]*;
+M5424f22326	base	clang	subjects 25560 matches 179 digest e8689c24b154ba82	(?<=x)q[^;]*;
+M5424f22326	base	clang -target x86_64-apple-macos	subjects 25560 matches 179 digest e8689c24b154ba82	(?<=x)q[^;]*;
+M5424f22326	new	gcc-16	subjects 25560 matches 179 digest e8689c24b154ba82	(?<=x)q[^;]*;
+M5424f22326	new	clang	subjects 25560 matches 179 digest e8689c24b154ba82	(?<=x)q[^;]*;
+M5424f22326	new	clang -target x86_64-apple-macos	subjects 25560 matches 179 digest e8689c24b154ba82	(?<=x)q[^;]*;
+M6fff14b3d0	base	gcc-16	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(?<n>a{1,3})b(?&n)a
+M6fff14b3d0	base	clang	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(?<n>a{1,3})b(?&n)a
+M6fff14b3d0	base	clang -target x86_64-apple-macos	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(?<n>a{1,3})b(?&n)a
+M6fff14b3d0	new	gcc-16	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(?<n>a{1,3})b(?&n)a
+M6fff14b3d0	new	clang	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(?<n>a{1,3})b(?&n)a
+M6fff14b3d0	new	clang -target x86_64-apple-macos	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(?<n>a{1,3})b(?&n)a
+Mc746d4d894	base	gcc-16	subjects 25560 matches 4917 digest e91296924b49d28d	(?<x>a|\\b)(?&x)(?&x)b
+Mc746d4d894	base	clang	subjects 25560 matches 4917 digest e91296924b49d28d	(?<x>a|\\b)(?&x)(?&x)b
+Mc746d4d894	base	clang -target x86_64-apple-macos	subjects 25560 matches 4917 digest e91296924b49d28d	(?<x>a|\\b)(?&x)(?&x)b
+Mc746d4d894	new	gcc-16	subjects 25560 matches 4917 digest e91296924b49d28d	(?<x>a|\\b)(?&x)(?&x)b
+Mc746d4d894	new	clang	subjects 25560 matches 4917 digest e91296924b49d28d	(?<x>a|\\b)(?&x)(?&x)b
+Mc746d4d894	new	clang -target x86_64-apple-macos	subjects 25560 matches 4917 digest e91296924b49d28d	(?<x>a|\\b)(?&x)(?&x)b
+Me43e3f7a57	base	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	(?>a+)b
+Me43e3f7a57	base	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	(?>a+)b
+Me43e3f7a57	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	(?>a+)b
+Me43e3f7a57	new	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	(?>a+)b
+Me43e3f7a57	new	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	(?>a+)b
+Me43e3f7a57	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	(?>a+)b
+M4d758ba44a	base	gcc-16	subjects 25560 matches 737 digest 0efd2e901cdffb81	(?>a+)c
+M4d758ba44a	base	clang	subjects 25560 matches 737 digest 0efd2e901cdffb81	(?>a+)c
+M4d758ba44a	base	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 0efd2e901cdffb81	(?>a+)c
+M4d758ba44a	new	gcc-16	subjects 25560 matches 737 digest 0efd2e901cdffb81	(?>a+)c
+M4d758ba44a	new	clang	subjects 25560 matches 737 digest 0efd2e901cdffb81	(?>a+)c
+M4d758ba44a	new	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 0efd2e901cdffb81	(?>a+)c
+Ma4b9e6da86	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?P<n>a)+d
+Ma4b9e6da86	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?P<n>a)+d
+Ma4b9e6da86	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?P<n>a)+d
+Ma4b9e6da86	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?P<n>a)+d
+Ma4b9e6da86	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?P<n>a)+d
+Ma4b9e6da86	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?P<n>a)+d
+M7ac59b6957	base	gcc-16	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(?P<n>a+)b(?P>n)a
+M7ac59b6957	base	clang	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(?P<n>a+)b(?P>n)a
+M7ac59b6957	base	clang -target x86_64-apple-macos	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(?P<n>a+)b(?P>n)a
+M7ac59b6957	new	gcc-16	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(?P<n>a+)b(?P>n)a
+M7ac59b6957	new	clang	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(?P<n>a+)b(?P>n)a
+M7ac59b6957	new	clang -target x86_64-apple-macos	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(?P<n>a+)b(?P>n)a
+M4c51b032d1	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?i)sel(?:ab)*ect
+M4c51b032d1	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?i)sel(?:ab)*ect
+M4c51b032d1	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?i)sel(?:ab)*ect
+M4c51b032d1	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?i)sel(?:ab)*ect
+M4c51b032d1	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?i)sel(?:ab)*ect
+M4c51b032d1	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?i)sel(?:ab)*ect
+Me49ed434a9	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?i:t)(\\d+)y
+Me49ed434a9	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?i:t)(\\d+)y
+Me49ed434a9	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?i:t)(\\d+)y
+Me49ed434a9	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(?i:t)(\\d+)y
+Me49ed434a9	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(?i:t)(\\d+)y
+Me49ed434a9	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(?i:t)(\\d+)y
+M72a21a8197	base	gcc-16	subjects 25560 matches 67 digest 4532cabc73372478	([ab]+)c(?1)a
+M72a21a8197	base	clang	subjects 25560 matches 67 digest 4532cabc73372478	([ab]+)c(?1)a
+M72a21a8197	base	clang -target x86_64-apple-macos	subjects 25560 matches 67 digest 4532cabc73372478	([ab]+)c(?1)a
+M72a21a8197	new	gcc-16	subjects 25560 matches 67 digest 4532cabc73372478	([ab]+)c(?1)a
+M72a21a8197	new	clang	subjects 25560 matches 67 digest 4532cabc73372478	([ab]+)c(?1)a
+M72a21a8197	new	clang -target x86_64-apple-macos	subjects 25560 matches 67 digest 4532cabc73372478	([ab]+)c(?1)a
+M6300072fad	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+M6300072fad	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+M6300072fad	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+M6300072fad	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+M6300072fad	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+M6300072fad	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+M9e86c4683d	base	gcc-16	subjects 25560 matches 5 digest c25af3445a32e4bb	(\\d+)-x
+M9e86c4683d	base	clang	subjects 25560 matches 5 digest c25af3445a32e4bb	(\\d+)-x
+M9e86c4683d	base	clang -target x86_64-apple-macos	subjects 25560 matches 5 digest c25af3445a32e4bb	(\\d+)-x
+M9e86c4683d	new	gcc-16	subjects 25560 matches 5 digest c25af3445a32e4bb	(\\d+)-x
+M9e86c4683d	new	clang	subjects 25560 matches 5 digest c25af3445a32e4bb	(\\d+)-x
+M9e86c4683d	new	clang -target x86_64-apple-macos	subjects 25560 matches 5 digest c25af3445a32e4bb	(\\d+)-x
+M97a50f4d67	base	gcc-16	subjects 25560 matches 8778 digest 77898ce0171ee5d5	(\\p{Lowercase}+)(\\p{Uppercase})
+M97a50f4d67	base	clang	subjects 25560 matches 8778 digest 77898ce0171ee5d5	(\\p{Lowercase}+)(\\p{Uppercase})
+M97a50f4d67	base	clang -target x86_64-apple-macos	subjects 25560 matches 8778 digest 77898ce0171ee5d5	(\\p{Lowercase}+)(\\p{Uppercase})
+M97a50f4d67	new	gcc-16	subjects 25560 matches 8778 digest 77898ce0171ee5d5	(\\p{Lowercase}+)(\\p{Uppercase})
+M97a50f4d67	new	clang	subjects 25560 matches 8778 digest 77898ce0171ee5d5	(\\p{Lowercase}+)(\\p{Uppercase})
+M97a50f4d67	new	clang -target x86_64-apple-macos	subjects 25560 matches 8778 digest 77898ce0171ee5d5	(\\p{Lowercase}+)(\\p{Uppercase})
+M85c53f6916	base	gcc-16	subjects 25560 matches 8778 digest 77898ce0171ee5d5	(\\p{Lowercase}+)\\p{Uppercase}
+M85c53f6916	base	clang	subjects 25560 matches 8778 digest 77898ce0171ee5d5	(\\p{Lowercase}+)\\p{Uppercase}
+M85c53f6916	base	clang -target x86_64-apple-macos	subjects 25560 matches 8778 digest 77898ce0171ee5d5	(\\p{Lowercase}+)\\p{Uppercase}
+M85c53f6916	new	gcc-16	subjects 25560 matches 8778 digest 77898ce0171ee5d5	(\\p{Lowercase}+)\\p{Uppercase}
+M85c53f6916	new	clang	subjects 25560 matches 8778 digest 77898ce0171ee5d5	(\\p{Lowercase}+)\\p{Uppercase}
+M85c53f6916	new	clang -target x86_64-apple-macos	subjects 25560 matches 8778 digest 77898ce0171ee5d5	(\\p{Lowercase}+)\\p{Uppercase}
+M9bc1d81712	base	gcc-16	subjects 25560 matches 794 digest 87d3c53a344ba05c	(^a|b)c
+M9bc1d81712	base	clang	subjects 25560 matches 794 digest 87d3c53a344ba05c	(^a|b)c
+M9bc1d81712	base	clang -target x86_64-apple-macos	subjects 25560 matches 794 digest 87d3c53a344ba05c	(^a|b)c
+M9bc1d81712	new	gcc-16	subjects 25560 matches 794 digest 87d3c53a344ba05c	(^a|b)c
+M9bc1d81712	new	clang	subjects 25560 matches 794 digest 87d3c53a344ba05c	(^a|b)c
+M9bc1d81712	new	clang -target x86_64-apple-macos	subjects 25560 matches 794 digest 87d3c53a344ba05c	(^a|b)c
+M400ddd2fd9	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a(?i)b|c)d
+M400ddd2fd9	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a(?i)b|c)d
+M400ddd2fd9	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a(?i)b|c)d
+M400ddd2fd9	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a(?i)b|c)d
+M400ddd2fd9	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a(?i)b|c)d
+M400ddd2fd9	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a(?i)b|c)d
+M0acd200de4	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a)(?:ab){2,}?ac
+M0acd200de4	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a)(?:ab){2,}?ac
+M0acd200de4	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a)(?:ab){2,}?ac
+M0acd200de4	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a)(?:ab){2,}?ac
+M0acd200de4	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a)(?:ab){2,}?ac
+M0acd200de4	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a)(?:ab){2,}?ac
+M577500f416	base	gcc-16	subjects 25560 matches 1438 digest d006c75ef1ddb99c	(a)b(c|d)?
+M577500f416	base	clang	subjects 25560 matches 1438 digest d006c75ef1ddb99c	(a)b(c|d)?
+M577500f416	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest d006c75ef1ddb99c	(a)b(c|d)?
+M577500f416	new	gcc-16	subjects 25560 matches 1438 digest d006c75ef1ddb99c	(a)b(c|d)?
+M577500f416	new	clang	subjects 25560 matches 1438 digest d006c75ef1ddb99c	(a)b(c|d)?
+M577500f416	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest d006c75ef1ddb99c	(a)b(c|d)?
+Mb9da252713	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b(((?1)))d(?2)a
+Mb9da252713	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b(((?1)))d(?2)a
+Mb9da252713	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b(((?1)))d(?2)a
+Mb9da252713	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b(((?1)))d(?2)a
+Mb9da252713	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b(((?1)))d(?2)a
+Mb9da252713	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b(((?1)))d(?2)a
+M8864b544f3	base	gcc-16	subjects 25560 matches 1 digest 09bfec4776c41942	(a+)b((?1))c(?2)a
+M8864b544f3	base	clang	subjects 25560 matches 1 digest 09bfec4776c41942	(a+)b((?1))c(?2)a
+M8864b544f3	base	clang -target x86_64-apple-macos	subjects 25560 matches 1 digest 09bfec4776c41942	(a+)b((?1))c(?2)a
+M8864b544f3	new	gcc-16	subjects 25560 matches 1 digest 09bfec4776c41942	(a+)b((?1))c(?2)a
+M8864b544f3	new	clang	subjects 25560 matches 1 digest 09bfec4776c41942	(a+)b((?1))c(?2)a
+M8864b544f3	new	clang -target x86_64-apple-macos	subjects 25560 matches 1 digest 09bfec4776c41942	(a+)b((?1))c(?2)a
+M507638e8ce	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1))d(?2)a
+M507638e8ce	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1))d(?2)a
+M507638e8ce	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1))d(?2)a
+M507638e8ce	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1))d(?2)a
+M507638e8ce	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1))d(?2)a
+M507638e8ce	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1))d(?2)a
+Mbf571f7ab6	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1))d(?:a(?2)){2}e
+Mbf571f7ab6	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1))d(?:a(?2)){2}e
+Mbf571f7ab6	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1))d(?:a(?2)){2}e
+Mbf571f7ab6	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1))d(?:a(?2)){2}e
+Mbf571f7ab6	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1))d(?:a(?2)){2}e
+Mbf571f7ab6	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1))d(?:a(?2)){2}e
+Ma3c9476db7	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1)|cb)d(?2)a
+Ma3c9476db7	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1)|cb)d(?2)a
+Ma3c9476db7	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1)|cb)d(?2)a
+Ma3c9476db7	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1)|cb)d(?2)a
+Ma3c9476db7	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1)|cb)d(?2)a
+Ma3c9476db7	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a+)b((?1)|cb)d(?2)a
+M53b48ac803	base	gcc-16	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?-1)a
+M53b48ac803	base	clang	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?-1)a
+M53b48ac803	base	clang -target x86_64-apple-macos	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?-1)a
+M53b48ac803	new	gcc-16	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?-1)a
+M53b48ac803	new	clang	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?-1)a
+M53b48ac803	new	clang -target x86_64-apple-macos	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?-1)a
+M7ac357ab0e	base	gcc-16	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?1)+a
+M7ac357ab0e	base	clang	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?1)+a
+M7ac357ab0e	base	clang -target x86_64-apple-macos	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?1)+a
+M7ac357ab0e	new	gcc-16	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?1)+a
+M7ac357ab0e	new	clang	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?1)+a
+M7ac357ab0e	new	clang -target x86_64-apple-macos	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?1)+a
+Me776f52d85	base	gcc-16	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?1)a
+Me776f52d85	base	clang	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?1)a
+Me776f52d85	base	clang -target x86_64-apple-macos	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?1)a
+Me776f52d85	new	gcc-16	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?1)a
+Me776f52d85	new	clang	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?1)a
+Me776f52d85	new	clang -target x86_64-apple-macos	subjects 25560 matches 24 digest 7d13c03e3b5a3976	(a+)b(?1)a
+Mb1608c857e	base	gcc-16	subjects 25560 matches 13 digest a6d6e411de361cba	(a+)b(?1)c
+Mb1608c857e	base	clang	subjects 25560 matches 13 digest a6d6e411de361cba	(a+)b(?1)c
+Mb1608c857e	base	clang -target x86_64-apple-macos	subjects 25560 matches 13 digest a6d6e411de361cba	(a+)b(?1)c
+Mb1608c857e	new	gcc-16	subjects 25560 matches 13 digest a6d6e411de361cba	(a+)b(?1)c
+Mb1608c857e	new	clang	subjects 25560 matches 13 digest a6d6e411de361cba	(a+)b(?1)c
+Mb1608c857e	new	clang -target x86_64-apple-macos	subjects 25560 matches 13 digest a6d6e411de361cba	(a+)b(?1)c
+M815fadd0ff	base	gcc-16	subjects 25560 matches 194 digest 346c817370d1369f	(a+)b(?:x(?1))*a
+M815fadd0ff	base	clang	subjects 25560 matches 194 digest 346c817370d1369f	(a+)b(?:x(?1))*a
+M815fadd0ff	base	clang -target x86_64-apple-macos	subjects 25560 matches 194 digest 346c817370d1369f	(a+)b(?:x(?1))*a
+M815fadd0ff	new	gcc-16	subjects 25560 matches 194 digest 346c817370d1369f	(a+)b(?:x(?1))*a
+M815fadd0ff	new	clang	subjects 25560 matches 194 digest 346c817370d1369f	(a+)b(?:x(?1))*a
+M815fadd0ff	new	clang -target x86_64-apple-macos	subjects 25560 matches 194 digest 346c817370d1369f	(a+)b(?:x(?1))*a
+Mebeee29fa9	base	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	(a+?)b
+Mebeee29fa9	base	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	(a+?)b
+Mebeee29fa9	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	(a+?)b
+Mebeee29fa9	new	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	(a+?)b
+Mebeee29fa9	new	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	(a+?)b
+Mebeee29fa9	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	(a+?)b
+M0d36eba33a	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a+?)b((?1))d(?2)
+M0d36eba33a	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a+?)b((?1))d(?2)
+M0d36eba33a	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a+?)b((?1))d(?2)
+M0d36eba33a	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a+?)b((?1))d(?2)
+M0d36eba33a	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a+?)b((?1))d(?2)
+M0d36eba33a	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a+?)b((?1))d(?2)
+M5289361afb	base	gcc-16	subjects 25560 matches 191 digest 0d94722bd17258e1	(a+?)b(?1)
+M5289361afb	base	clang	subjects 25560 matches 191 digest 0d94722bd17258e1	(a+?)b(?1)
+M5289361afb	base	clang -target x86_64-apple-macos	subjects 25560 matches 191 digest 0d94722bd17258e1	(a+?)b(?1)
+M5289361afb	new	gcc-16	subjects 25560 matches 191 digest 0d94722bd17258e1	(a+?)b(?1)
+M5289361afb	new	clang	subjects 25560 matches 191 digest 0d94722bd17258e1	(a+?)b(?1)
+M5289361afb	new	clang -target x86_64-apple-macos	subjects 25560 matches 191 digest 0d94722bd17258e1	(a+?)b(?1)
+M758245504b	base	gcc-16	subjects 25560 matches 737 digest 0efd2e901cdffb81	(a+?c)
+M758245504b	base	clang	subjects 25560 matches 737 digest 0efd2e901cdffb81	(a+?c)
+M758245504b	base	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 0efd2e901cdffb81	(a+?c)
+M758245504b	new	gcc-16	subjects 25560 matches 737 digest 0efd2e901cdffb81	(a+?c)
+M758245504b	new	clang	subjects 25560 matches 737 digest 0efd2e901cdffb81	(a+?c)
+M758245504b	new	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 0efd2e901cdffb81	(a+?c)
+M309afc8f25	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(ab|abc)d
+M309afc8f25	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(ab|abc)d
+M309afc8f25	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(ab|abc)d
+M309afc8f25	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(ab|abc)d
+M309afc8f25	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(ab|abc)d
+M309afc8f25	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(ab|abc)d
+Ma24a91c0fb	base	gcc-16	subjects 25560 matches 6 digest 38cd7b435df4b6f8	(a{1,3})b(?1)(?1)a
+Ma24a91c0fb	base	clang	subjects 25560 matches 6 digest 38cd7b435df4b6f8	(a{1,3})b(?1)(?1)a
+Ma24a91c0fb	base	clang -target x86_64-apple-macos	subjects 25560 matches 6 digest 38cd7b435df4b6f8	(a{1,3})b(?1)(?1)a
+Ma24a91c0fb	new	gcc-16	subjects 25560 matches 6 digest 38cd7b435df4b6f8	(a{1,3})b(?1)(?1)a
+Ma24a91c0fb	new	clang	subjects 25560 matches 6 digest 38cd7b435df4b6f8	(a{1,3})b(?1)(?1)a
+Ma24a91c0fb	new	clang -target x86_64-apple-macos	subjects 25560 matches 6 digest 38cd7b435df4b6f8	(a{1,3})b(?1)(?1)a
+M76bac1797a	base	gcc-16	subjects 25560 matches 737 digest 8c083b75566ff480	(a{1,3}?c)
+M76bac1797a	base	clang	subjects 25560 matches 737 digest 8c083b75566ff480	(a{1,3}?c)
+M76bac1797a	base	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 8c083b75566ff480	(a{1,3}?c)
+M76bac1797a	new	gcc-16	subjects 25560 matches 737 digest 8c083b75566ff480	(a{1,3}?c)
+M76bac1797a	new	clang	subjects 25560 matches 737 digest 8c083b75566ff480	(a{1,3}?c)
+M76bac1797a	new	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 8c083b75566ff480	(a{1,3}?c)
+M790a92e02e	base	gcc-16	subjects 25560 matches 128 digest fc95bfd9e0c905ac	(a{2,2}b{0,4}c)
+M790a92e02e	base	clang	subjects 25560 matches 128 digest fc95bfd9e0c905ac	(a{2,2}b{0,4}c)
+M790a92e02e	base	clang -target x86_64-apple-macos	subjects 25560 matches 128 digest fc95bfd9e0c905ac	(a{2,2}b{0,4}c)
+M790a92e02e	new	gcc-16	subjects 25560 matches 128 digest fc95bfd9e0c905ac	(a{2,2}b{0,4}c)
+M790a92e02e	new	clang	subjects 25560 matches 128 digest fc95bfd9e0c905ac	(a{2,2}b{0,4}c)
+M790a92e02e	new	clang -target x86_64-apple-macos	subjects 25560 matches 128 digest fc95bfd9e0c905ac	(a{2,2}b{0,4}c)
+Mfe81d4d934	base	gcc-16	subjects 25560 matches 18 digest 3c9546bf36703ae6	(a{3,}c)
+Mfe81d4d934	base	clang	subjects 25560 matches 18 digest 3c9546bf36703ae6	(a{3,}c)
+Mfe81d4d934	base	clang -target x86_64-apple-macos	subjects 25560 matches 18 digest 3c9546bf36703ae6	(a{3,}c)
+Mfe81d4d934	new	gcc-16	subjects 25560 matches 18 digest 3c9546bf36703ae6	(a{3,}c)
+Mfe81d4d934	new	clang	subjects 25560 matches 18 digest 3c9546bf36703ae6	(a{3,}c)
+Mfe81d4d934	new	clang -target x86_64-apple-macos	subjects 25560 matches 18 digest 3c9546bf36703ae6	(a{3,}c)
+M1d04abe564	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a{8,}?)b
+M1d04abe564	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a{8,}?)b
+M1d04abe564	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a{8,}?)b
+M1d04abe564	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a{8,}?)b
+M1d04abe564	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a{8,}?)b
+M1d04abe564	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a{8,}?)b
+M9599c04b21	base	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	(a|aa)+b
+M9599c04b21	base	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	(a|aa)+b
+M9599c04b21	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	(a|aa)+b
+M9599c04b21	new	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	(a|aa)+b
+M9599c04b21	new	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	(a|aa)+b
+M9599c04b21	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	(a|aa)+b
+M3eed10201e	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a|aa|b)+cxyz
+M3eed10201e	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a|aa|b)+cxyz
+M3eed10201e	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a|aa|b)+cxyz
+M3eed10201e	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a|aa|b)+cxyz
+M3eed10201e	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a|aa|b)+cxyz
+M3eed10201e	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a|aa|b)+cxyz
+M0c3616c667	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a|ba){16,}?c
+M0c3616c667	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a|ba){16,}?c
+M0c3616c667	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a|ba){16,}?c
+M0c3616c667	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a|ba){16,}?c
+M0c3616c667	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a|ba){16,}?c
+M0c3616c667	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a|ba){16,}?c
+M01647aa006	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a|b|c)+d
+M01647aa006	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a|b|c)+d
+M01647aa006	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a|b|c)+d
+M01647aa006	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	(a|b|c)+d
+M01647aa006	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	(a|b|c)+d
+M01647aa006	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	(a|b|c)+d
+M17d413f22d	base	gcc-16	subjects 25560 matches 716 digest eccfc9309255c37c	(x)(?<n>y)?(z)
+M17d413f22d	base	clang	subjects 25560 matches 716 digest eccfc9309255c37c	(x)(?<n>y)?(z)
+M17d413f22d	base	clang -target x86_64-apple-macos	subjects 25560 matches 716 digest eccfc9309255c37c	(x)(?<n>y)?(z)
+M17d413f22d	new	gcc-16	subjects 25560 matches 716 digest eccfc9309255c37c	(x)(?<n>y)?(z)
+M17d413f22d	new	clang	subjects 25560 matches 716 digest eccfc9309255c37c	(x)(?<n>y)?(z)
+M17d413f22d	new	clang -target x86_64-apple-macos	subjects 25560 matches 716 digest eccfc9309255c37c	(x)(?<n>y)?(z)
+M647d723b82	base	gcc-16	subjects 25560 matches 716 digest eccfc9309255c37c	(x)(y)?(z)
+M647d723b82	base	clang	subjects 25560 matches 716 digest eccfc9309255c37c	(x)(y)?(z)
+M647d723b82	base	clang -target x86_64-apple-macos	subjects 25560 matches 716 digest eccfc9309255c37c	(x)(y)?(z)
+M647d723b82	new	gcc-16	subjects 25560 matches 716 digest eccfc9309255c37c	(x)(y)?(z)
+M647d723b82	new	clang	subjects 25560 matches 716 digest eccfc9309255c37c	(x)(y)?(z)
+M647d723b82	new	clang -target x86_64-apple-macos	subjects 25560 matches 716 digest eccfc9309255c37c	(x)(y)?(z)
+Ma10a314fa0	base	gcc-16	subjects 25560 matches 301 digest 90e1d0f2eaaa4182	[0-9]*aa[bc]
+Ma10a314fa0	base	clang	subjects 25560 matches 301 digest 90e1d0f2eaaa4182	[0-9]*aa[bc]
+Ma10a314fa0	base	clang -target x86_64-apple-macos	subjects 25560 matches 301 digest 90e1d0f2eaaa4182	[0-9]*aa[bc]
+Ma10a314fa0	new	gcc-16	subjects 25560 matches 301 digest 90e1d0f2eaaa4182	[0-9]*aa[bc]
+Ma10a314fa0	new	clang	subjects 25560 matches 301 digest 90e1d0f2eaaa4182	[0-9]*aa[bc]
+Ma10a314fa0	new	clang -target x86_64-apple-macos	subjects 25560 matches 301 digest 90e1d0f2eaaa4182	[0-9]*aa[bc]
+M7401cdb91e	base	gcc-16	subjects 25560 matches 5 digest 093d015ceaa1c886	[0-9]+ABC
+M7401cdb91e	base	clang	subjects 25560 matches 5 digest 093d015ceaa1c886	[0-9]+ABC
+M7401cdb91e	base	clang -target x86_64-apple-macos	subjects 25560 matches 5 digest 093d015ceaa1c886	[0-9]+ABC
+M7401cdb91e	new	gcc-16	subjects 25560 matches 5 digest 093d015ceaa1c886	[0-9]+ABC
+M7401cdb91e	new	clang	subjects 25560 matches 5 digest 093d015ceaa1c886	[0-9]+ABC
+M7401cdb91e	new	clang -target x86_64-apple-macos	subjects 25560 matches 5 digest 093d015ceaa1c886	[0-9]+ABC
+M5dabb948dc	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCD
+M5dabb948dc	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCD
+M5dabb948dc	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCD
+M5dabb948dc	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCD
+M5dabb948dc	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCD
+M5dabb948dc	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCD
+Mc52adaaa80	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDE
+Mc52adaaa80	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDE
+Mc52adaaa80	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDE
+Mc52adaaa80	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDE
+Mc52adaaa80	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDE
+Mc52adaaa80	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDE
+M465547e19d	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEF
+M465547e19d	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEF
+M465547e19d	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEF
+M465547e19d	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEF
+M465547e19d	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEF
+M465547e19d	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEF
+M3ee6f47519	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFG
+M3ee6f47519	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFG
+M3ee6f47519	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFG
+M3ee6f47519	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFG
+M3ee6f47519	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFG
+M3ee6f47519	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFG
+M17e3d80b91	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGH
+M17e3d80b91	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGH
+M17e3d80b91	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGH
+M17e3d80b91	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGH
+M17e3d80b91	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGH
+M17e3d80b91	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGH
+M8d71febb93	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHI
+M8d71febb93	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHI
+M8d71febb93	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHI
+M8d71febb93	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHI
+M8d71febb93	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHI
+M8d71febb93	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHI
+M778ed8ef21	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJ
+M778ed8ef21	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJ
+M778ed8ef21	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJ
+M778ed8ef21	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJ
+M778ed8ef21	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJ
+M778ed8ef21	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJ
+M480802d821	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJK
+M480802d821	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJK
+M480802d821	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJK
+M480802d821	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJK
+M480802d821	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJK
+M480802d821	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJK
+Mb6f5149a1f	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKL
+Mb6f5149a1f	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKL
+Mb6f5149a1f	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKL
+Mb6f5149a1f	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKL
+Mb6f5149a1f	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKL
+Mb6f5149a1f	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKL
+Me22919c5ab	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLM
+Me22919c5ab	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLM
+Me22919c5ab	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLM
+Me22919c5ab	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLM
+Me22919c5ab	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLM
+Me22919c5ab	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLM
+M7bd1718756	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMN
+M7bd1718756	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMN
+M7bd1718756	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMN
+M7bd1718756	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMN
+M7bd1718756	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMN
+M7bd1718756	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMN
+Ma5e6bd2a14	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNO
+Ma5e6bd2a14	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNO
+Ma5e6bd2a14	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNO
+Ma5e6bd2a14	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNO
+Ma5e6bd2a14	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNO
+Ma5e6bd2a14	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNO
+Mb958c487ce	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOP
+Mb958c487ce	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOP
+Mb958c487ce	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOP
+Mb958c487ce	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOP
+Mb958c487ce	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOP
+Mb958c487ce	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOP
+Maab8077376	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQ
+Maab8077376	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQ
+Maab8077376	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQ
+Maab8077376	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQ
+Maab8077376	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQ
+Maab8077376	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQ
+M5f87fadacc	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQR
+M5f87fadacc	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQR
+M5f87fadacc	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQR
+M5f87fadacc	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQR
+M5f87fadacc	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQR
+M5f87fadacc	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQR
+M4955f16a3b	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRS
+M4955f16a3b	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRS
+M4955f16a3b	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRS
+M4955f16a3b	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRS
+M4955f16a3b	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRS
+M4955f16a3b	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRS
+Mea7ebd7b4e	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mea7ebd7b4e	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mea7ebd7b4e	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mea7ebd7b4e	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mea7ebd7b4e	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mea7ebd7b4e	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRST
+Ma84115d6ad	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+Ma84115d6ad	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+Ma84115d6ad	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+Ma84115d6ad	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+Ma84115d6ad	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+Ma84115d6ad	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+Me85b9a88e3	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Me85b9a88e3	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Me85b9a88e3	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Me85b9a88e3	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Me85b9a88e3	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Me85b9a88e3	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Mb0a00b7665	base	gcc-16	subjects 25560 matches 9189 digest 515c4a2b6b0f1d0f	[^a]{1,2}(?:|\\b)A
+Mb0a00b7665	base	clang	subjects 25560 matches 9189 digest 515c4a2b6b0f1d0f	[^a]{1,2}(?:|\\b)A
+Mb0a00b7665	base	clang -target x86_64-apple-macos	subjects 25560 matches 9189 digest 515c4a2b6b0f1d0f	[^a]{1,2}(?:|\\b)A
+Mb0a00b7665	new	gcc-16	subjects 25560 matches 9189 digest 515c4a2b6b0f1d0f	[^a]{1,2}(?:|\\b)A
+Mb0a00b7665	new	clang	subjects 25560 matches 9189 digest 515c4a2b6b0f1d0f	[^a]{1,2}(?:|\\b)A
+Mb0a00b7665	new	clang -target x86_64-apple-macos	subjects 25560 matches 9189 digest 515c4a2b6b0f1d0f	[^a]{1,2}(?:|\\b)A
+Mf401fb153e	base	gcc-16	subjects 25560 matches 1622 digest 12cfb2ff06e02456	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mf401fb153e	base	clang	subjects 25560 matches 1622 digest 12cfb2ff06e02456	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mf401fb153e	base	clang -target x86_64-apple-macos	subjects 25560 matches 1622 digest 12cfb2ff06e02456	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mf401fb153e	new	gcc-16	subjects 25560 matches 1622 digest 12cfb2ff06e02456	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mf401fb153e	new	clang	subjects 25560 matches 1622 digest 12cfb2ff06e02456	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mf401fb153e	new	clang -target x86_64-apple-macos	subjects 25560 matches 1622 digest 12cfb2ff06e02456	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+M90fd76887e	base	gcc-16	subjects 25560 matches 19 digest 8fb9dc32150cfc61	\\bAB(?:_AB)*c
+M90fd76887e	base	clang	subjects 25560 matches 19 digest 8fb9dc32150cfc61	\\bAB(?:_AB)*c
+M90fd76887e	base	clang -target x86_64-apple-macos	subjects 25560 matches 19 digest 8fb9dc32150cfc61	\\bAB(?:_AB)*c
+M90fd76887e	new	gcc-16	subjects 25560 matches 19 digest 8fb9dc32150cfc61	\\bAB(?:_AB)*c
+M90fd76887e	new	clang	subjects 25560 matches 19 digest 8fb9dc32150cfc61	\\bAB(?:_AB)*c
+M90fd76887e	new	clang -target x86_64-apple-macos	subjects 25560 matches 19 digest 8fb9dc32150cfc61	\\bAB(?:_AB)*c
+Mdbd30b7266	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	\\bab(?:cab)*d
+Mdbd30b7266	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	\\bab(?:cab)*d
+Mdbd30b7266	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	\\bab(?:cab)*d
+Mdbd30b7266	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	\\bab(?:cab)*d
+Mdbd30b7266	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	\\bab(?:cab)*d
+Mdbd30b7266	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	\\bab(?:cab)*d
+M11ce770834	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	\\bitem(?:xitem)* done
+M11ce770834	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	\\bitem(?:xitem)* done
+M11ce770834	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	\\bitem(?:xitem)* done
+M11ce770834	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	\\bitem(?:xitem)* done
+M11ce770834	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	\\bitem(?:xitem)* done
+M11ce770834	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	\\bitem(?:xitem)* done
+M5a2d51b870	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	\\d*xyz(?=abcd)
+M5a2d51b870	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	\\d*xyz(?=abcd)
+M5a2d51b870	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	\\d*xyz(?=abcd)
+M5a2d51b870	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	\\d*xyz(?=abcd)
+M5a2d51b870	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	\\d*xyz(?=abcd)
+M5a2d51b870	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	\\d*xyz(?=abcd)
+M1addffd8d1	base	gcc-16	subjects 25560 matches 2721 digest d6eb37f2149e4827	\\p{L}+[.?!]
+M1addffd8d1	base	clang	subjects 25560 matches 2721 digest d6eb37f2149e4827	\\p{L}+[.?!]
+M1addffd8d1	base	clang -target x86_64-apple-macos	subjects 25560 matches 2721 digest d6eb37f2149e4827	\\p{L}+[.?!]
+M1addffd8d1	new	gcc-16	subjects 25560 matches 2721 digest d6eb37f2149e4827	\\p{L}+[.?!]
+M1addffd8d1	new	clang	subjects 25560 matches 2721 digest d6eb37f2149e4827	\\p{L}+[.?!]
+M1addffd8d1	new	clang -target x86_64-apple-macos	subjects 25560 matches 2721 digest d6eb37f2149e4827	\\p{L}+[.?!]
+M6c13aef214	base	gcc-16	subjects 25560 matches 377 digest a188e6572d0e29c5	\\s+(?:\\b){0,2}b
+M6c13aef214	base	clang	subjects 25560 matches 377 digest a188e6572d0e29c5	\\s+(?:\\b){0,2}b
+M6c13aef214	base	clang -target x86_64-apple-macos	subjects 25560 matches 377 digest a188e6572d0e29c5	\\s+(?:\\b){0,2}b
+M6c13aef214	new	gcc-16	subjects 25560 matches 377 digest a188e6572d0e29c5	\\s+(?:\\b){0,2}b
+M6c13aef214	new	clang	subjects 25560 matches 377 digest a188e6572d0e29c5	\\s+(?:\\b){0,2}b
+M6c13aef214	new	clang -target x86_64-apple-macos	subjects 25560 matches 377 digest a188e6572d0e29c5	\\s+(?:\\b){0,2}b
+M4a6887e09e	base	gcc-16	subjects 25560 matches 1438 digest b8f4b9b45eafb3ab	a(?:bb)cab|ab
+M4a6887e09e	base	clang	subjects 25560 matches 1438 digest b8f4b9b45eafb3ab	a(?:bb)cab|ab
+M4a6887e09e	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest b8f4b9b45eafb3ab	a(?:bb)cab|ab
+M4a6887e09e	new	gcc-16	subjects 25560 matches 1438 digest b8f4b9b45eafb3ab	a(?:bb)cab|ab
+M4a6887e09e	new	clang	subjects 25560 matches 1438 digest b8f4b9b45eafb3ab	a(?:bb)cab|ab
+M4a6887e09e	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest b8f4b9b45eafb3ab	a(?:bb)cab|ab
+Mc185ceb299	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	a(?:b|c)*d
+Mc185ceb299	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	a(?:b|c)*d
+Mc185ceb299	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	a(?:b|c)*d
+Mc185ceb299	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	a(?:b|c)*d
+Mc185ceb299	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	a(?:b|c)*d
+Mc185ceb299	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	a(?:b|c)*d
+Mea0f141790	base	gcc-16	subjects 25560 matches 846 digest d8206ae4d90ae6c8	a(b|)c
+Mea0f141790	base	clang	subjects 25560 matches 846 digest d8206ae4d90ae6c8	a(b|)c
+Mea0f141790	base	clang -target x86_64-apple-macos	subjects 25560 matches 846 digest d8206ae4d90ae6c8	a(b|)c
+Mea0f141790	new	gcc-16	subjects 25560 matches 846 digest d8206ae4d90ae6c8	a(b|)c
+Mea0f141790	new	clang	subjects 25560 matches 846 digest d8206ae4d90ae6c8	a(b|)c
+Mea0f141790	new	clang -target x86_64-apple-macos	subjects 25560 matches 846 digest d8206ae4d90ae6c8	a(b|)c
+M3e4fba5ef8	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	a(b|c)*d
+M3e4fba5ef8	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	a(b|c)*d
+M3e4fba5ef8	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	a(b|c)*d
+M3e4fba5ef8	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	a(b|c)*d
+M3e4fba5ef8	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	a(b|c)*d
+M3e4fba5ef8	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	a(b|c)*d
+M7c90385bc6	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	a(b|c)+d
+M7c90385bc6	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	a(b|c)+d
+M7c90385bc6	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	a(b|c)+d
+M7c90385bc6	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	a(b|c)+d
+M7c90385bc6	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	a(b|c)+d
+M7c90385bc6	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	a(b|c)+d
+Mfff6f3356f	base	gcc-16	subjects 25560 matches 1540 digest f0a0b4a587e4f475	a(x?)b
+Mfff6f3356f	base	clang	subjects 25560 matches 1540 digest f0a0b4a587e4f475	a(x?)b
+Mfff6f3356f	base	clang -target x86_64-apple-macos	subjects 25560 matches 1540 digest f0a0b4a587e4f475	a(x?)b
+Mfff6f3356f	new	gcc-16	subjects 25560 matches 1540 digest f0a0b4a587e4f475	a(x?)b
+Mfff6f3356f	new	clang	subjects 25560 matches 1540 digest f0a0b4a587e4f475	a(x?)b
+Mfff6f3356f	new	clang -target x86_64-apple-macos	subjects 25560 matches 1540 digest f0a0b4a587e4f475	a(x?)b
+M382b4e6329	base	gcc-16	subjects 25560 matches 5568 digest 5a46737c5d13dcdf	a*(?<!b)c
+M382b4e6329	base	clang	subjects 25560 matches 5568 digest 5a46737c5d13dcdf	a*(?<!b)c
+M382b4e6329	base	clang -target x86_64-apple-macos	subjects 25560 matches 5568 digest 5a46737c5d13dcdf	a*(?<!b)c
+M382b4e6329	new	gcc-16	subjects 25560 matches 5568 digest 5a46737c5d13dcdf	a*(?<!b)c
+M382b4e6329	new	clang	subjects 25560 matches 5568 digest 5a46737c5d13dcdf	a*(?<!b)c
+M382b4e6329	new	clang -target x86_64-apple-macos	subjects 25560 matches 5568 digest 5a46737c5d13dcdf	a*(?<!b)c
+M00d65154e8	base	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*(?<=A)b
+M00d65154e8	base	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*(?<=A)b
+M00d65154e8	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*(?<=A)b
+M00d65154e8	new	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*(?<=A)b
+M00d65154e8	new	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*(?<=A)b
+M00d65154e8	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*(?<=A)b
+Mbf8d3c7931	base	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*(?<=a)b
+Mbf8d3c7931	base	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*(?<=a)b
+Mbf8d3c7931	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*(?<=a)b
+Mbf8d3c7931	new	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*(?<=a)b
+Mbf8d3c7931	new	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*(?<=a)b
+Mbf8d3c7931	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*(?<=a)b
+M0cec67e8cd	base	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*ab
+M0cec67e8cd	base	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*ab
+M0cec67e8cd	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*ab
+M0cec67e8cd	new	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*ab
+M0cec67e8cd	new	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*ab
+M0cec67e8cd	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a*ab
+M4149835c09	base	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a++b
+M4149835c09	base	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a++b
+M4149835c09	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a++b
+M4149835c09	new	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a++b
+M4149835c09	new	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a++b
+M4149835c09	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a++b
+M7b1e6a69a5	base	gcc-16	subjects 25560 matches 737 digest 0efd2e901cdffb81	a++c
+M7b1e6a69a5	base	clang	subjects 25560 matches 737 digest 0efd2e901cdffb81	a++c
+M7b1e6a69a5	base	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 0efd2e901cdffb81	a++c
+M7b1e6a69a5	new	gcc-16	subjects 25560 matches 737 digest 0efd2e901cdffb81	a++c
+M7b1e6a69a5	new	clang	subjects 25560 matches 737 digest 0efd2e901cdffb81	a++c
+M7b1e6a69a5	new	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 0efd2e901cdffb81	a++c
+M17bc6e42cf	base	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+?(?:)b
+M17bc6e42cf	base	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+?(?:)b
+M17bc6e42cf	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+?(?:)b
+M17bc6e42cf	new	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+?(?:)b
+M17bc6e42cf	new	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+?(?:)b
+M17bc6e42cf	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+?(?:)b
+M9431d8af6e	base	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+?b
+M9431d8af6e	base	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+?b
+M9431d8af6e	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+?b
+M9431d8af6e	new	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+?b
+M9431d8af6e	new	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+?b
+M9431d8af6e	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+?b
+Me4d5099c94	base	gcc-16	subjects 25560 matches 737 digest 0efd2e901cdffb81	a+?c
+Me4d5099c94	base	clang	subjects 25560 matches 737 digest 0efd2e901cdffb81	a+?c
+Me4d5099c94	base	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 0efd2e901cdffb81	a+?c
+Me4d5099c94	new	gcc-16	subjects 25560 matches 737 digest 0efd2e901cdffb81	a+?c
+Me4d5099c94	new	clang	subjects 25560 matches 737 digest 0efd2e901cdffb81	a+?c
+Me4d5099c94	new	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 0efd2e901cdffb81	a+?c
+M838caa94b7	base	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+b
+M838caa94b7	base	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+b
+M838caa94b7	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+b
+M838caa94b7	new	gcc-16	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+b
+M838caa94b7	new	clang	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+b
+M838caa94b7	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest efd96c2b38d992d5	a+b
+M6e28ea521e	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	a+xyz
+M6e28ea521e	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	a+xyz
+M6e28ea521e	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	a+xyz
+M6e28ea521e	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	a+xyz
+M6e28ea521e	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	a+xyz
+M6e28ea521e	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	a+xyz
+Maa2dcb1dc6	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:c?){2}de
+Maa2dcb1dc6	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:c?){2}de
+Maa2dcb1dc6	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:c?){2}de
+Maa2dcb1dc6	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:c?){2}de
+Maa2dcb1dc6	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:c?){2}de
+Maa2dcb1dc6	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:c?){2}de
+M2b5452add1	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:cd){0,2}ef
+M2b5452add1	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:cd){0,2}ef
+M2b5452add1	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:cd){0,2}ef
+M2b5452add1	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:cd){0,2}ef
+M2b5452add1	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:cd){0,2}ef
+M2b5452add1	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:cd){0,2}ef
+M0dca15c9e1	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:c|){2}de
+M0dca15c9e1	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:c|){2}de
+M0dca15c9e1	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:c|){2}de
+M0dca15c9e1	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:c|){2}de
+M0dca15c9e1	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:c|){2}de
+M0dca15c9e1	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:c|){2}de
+M5a8828520e	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:|x)cd
+M5a8828520e	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:|x)cd
+M5a8828520e	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:|x)cd
+M5a8828520e	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:|x)cd
+M5a8828520e	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:|x)cd
+M5a8828520e	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	ab(?:|x)cd
+M17b0dae5e2	base	gcc-16	subjects 25560 matches 861 digest cdad9bcbf848ab9d	ab*c
+M17b0dae5e2	base	clang	subjects 25560 matches 861 digest cdad9bcbf848ab9d	ab*c
+M17b0dae5e2	base	clang -target x86_64-apple-macos	subjects 25560 matches 861 digest cdad9bcbf848ab9d	ab*c
+M17b0dae5e2	new	gcc-16	subjects 25560 matches 861 digest cdad9bcbf848ab9d	ab*c
+M17b0dae5e2	new	clang	subjects 25560 matches 861 digest cdad9bcbf848ab9d	ab*c
+M17b0dae5e2	new	clang -target x86_64-apple-macos	subjects 25560 matches 861 digest cdad9bcbf848ab9d	ab*c
+Me03779e3a5	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	ab.*xyzw
+Me03779e3a5	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	ab.*xyzw
+Me03779e3a5	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	ab.*xyzw
+Me03779e3a5	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	ab.*xyzw
+Me03779e3a5	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	ab.*xyzw
+Me03779e3a5	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	ab.*xyzw
+M4eaa6b4e45	base	gcc-16	subjects 25560 matches 846 digest d8206ae4d90ae6c8	ab?c
+M4eaa6b4e45	base	clang	subjects 25560 matches 846 digest d8206ae4d90ae6c8	ab?c
+M4eaa6b4e45	base	clang -target x86_64-apple-macos	subjects 25560 matches 846 digest d8206ae4d90ae6c8	ab?c
+M4eaa6b4e45	new	gcc-16	subjects 25560 matches 846 digest d8206ae4d90ae6c8	ab?c
+M4eaa6b4e45	new	clang	subjects 25560 matches 846 digest d8206ae4d90ae6c8	ab?c
+M4eaa6b4e45	new	clang -target x86_64-apple-macos	subjects 25560 matches 846 digest d8206ae4d90ae6c8	ab?c
+Ma4e0906dae	base	gcc-16	subjects 25560 matches 1438 digest 43398ccfa6205286	abc*
+Ma4e0906dae	base	clang	subjects 25560 matches 1438 digest 43398ccfa6205286	abc*
+Ma4e0906dae	base	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest 43398ccfa6205286	abc*
+Ma4e0906dae	new	gcc-16	subjects 25560 matches 1438 digest 43398ccfa6205286	abc*
+Ma4e0906dae	new	clang	subjects 25560 matches 1438 digest 43398ccfa6205286	abc*
+Ma4e0906dae	new	clang -target x86_64-apple-macos	subjects 25560 matches 1438 digest 43398ccfa6205286	abc*
+Macfe5c927e	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	abcd\\b|ab(?=cd)d*
+Macfe5c927e	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	abcd\\b|ab(?=cd)d*
+Macfe5c927e	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	abcd\\b|ab(?=cd)d*
+Macfe5c927e	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	abcd\\b|ab(?=cd)d*
+Macfe5c927e	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	abcd\\b|ab(?=cd)d*
+Macfe5c927e	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	abcd\\b|ab(?=cd)d*
+Mf327033376	base	gcc-16	subjects 25560 matches 737 digest 8c083b75566ff480	a{1,3}?c
+Mf327033376	base	clang	subjects 25560 matches 737 digest 8c083b75566ff480	a{1,3}?c
+Mf327033376	base	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 8c083b75566ff480	a{1,3}?c
+Mf327033376	new	gcc-16	subjects 25560 matches 737 digest 8c083b75566ff480	a{1,3}?c
+Mf327033376	new	clang	subjects 25560 matches 737 digest 8c083b75566ff480	a{1,3}?c
+Mf327033376	new	clang -target x86_64-apple-macos	subjects 25560 matches 737 digest 8c083b75566ff480	a{1,3}?c
+Me99672cf6f	base	gcc-16	subjects 25560 matches 128 digest fc95bfd9e0c905ac	a{2,2}b{0,4}c
+Me99672cf6f	base	clang	subjects 25560 matches 128 digest fc95bfd9e0c905ac	a{2,2}b{0,4}c
+Me99672cf6f	base	clang -target x86_64-apple-macos	subjects 25560 matches 128 digest fc95bfd9e0c905ac	a{2,2}b{0,4}c
+Me99672cf6f	new	gcc-16	subjects 25560 matches 128 digest fc95bfd9e0c905ac	a{2,2}b{0,4}c
+Me99672cf6f	new	clang	subjects 25560 matches 128 digest fc95bfd9e0c905ac	a{2,2}b{0,4}c
+Me99672cf6f	new	clang -target x86_64-apple-macos	subjects 25560 matches 128 digest fc95bfd9e0c905ac	a{2,2}b{0,4}c
+M56afb73da9	base	gcc-16	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}+b
+M56afb73da9	base	clang	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}+b
+M56afb73da9	base	clang -target x86_64-apple-macos	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}+b
+M56afb73da9	new	gcc-16	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}+b
+M56afb73da9	new	clang	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}+b
+M56afb73da9	new	clang -target x86_64-apple-macos	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}+b
+M55f1806220	base	gcc-16	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}?(?:\\b|)b
+M55f1806220	base	clang	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}?(?:\\b|)b
+M55f1806220	base	clang -target x86_64-apple-macos	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}?(?:\\b|)b
+M55f1806220	new	gcc-16	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}?(?:\\b|)b
+M55f1806220	new	clang	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}?(?:\\b|)b
+M55f1806220	new	clang -target x86_64-apple-macos	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}?(?:\\b|)b
+Mfd571d663d	base	gcc-16	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}?b
+Mfd571d663d	base	clang	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}?b
+Mfd571d663d	base	clang -target x86_64-apple-macos	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}?b
+Mfd571d663d	new	gcc-16	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}?b
+Mfd571d663d	new	clang	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}?b
+Mfd571d663d	new	clang -target x86_64-apple-macos	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}?b
+Mc00dbe80ec	base	gcc-16	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}b
+Mc00dbe80ec	base	clang	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}b
+Mc00dbe80ec	base	clang -target x86_64-apple-macos	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}b
+Mc00dbe80ec	new	gcc-16	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}b
+Mc00dbe80ec	new	clang	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}b
+Mc00dbe80ec	new	clang -target x86_64-apple-macos	subjects 25560 matches 198 digest eefdb443a66c3b99	a{2,}b
+M1eb99b7165	base	gcc-16	subjects 25560 matches 18 digest 3c9546bf36703ae6	a{3,}c
+M1eb99b7165	base	clang	subjects 25560 matches 18 digest 3c9546bf36703ae6	a{3,}c
+M1eb99b7165	base	clang -target x86_64-apple-macos	subjects 25560 matches 18 digest 3c9546bf36703ae6	a{3,}c
+M1eb99b7165	new	gcc-16	subjects 25560 matches 18 digest 3c9546bf36703ae6	a{3,}c
+M1eb99b7165	new	clang	subjects 25560 matches 18 digest 3c9546bf36703ae6	a{3,}c
+M1eb99b7165	new	clang -target x86_64-apple-macos	subjects 25560 matches 18 digest 3c9546bf36703ae6	a{3,}c
+M2ded41cb3e	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	a{8,}?b
+M2ded41cb3e	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	a{8,}?b
+M2ded41cb3e	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	a{8,}?b
+M2ded41cb3e	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	a{8,}?b
+M2ded41cb3e	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	a{8,}?b
+M2ded41cb3e	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	a{8,}?b
+M39f2a43f63	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	e(\\d+)y
+M39f2a43f63	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	e(\\d+)y
+M39f2a43f63	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	e(\\d+)y
+M39f2a43f63	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	e(\\d+)y
+M39f2a43f63	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	e(\\d+)y
+M39f2a43f63	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	e(\\d+)y
+M14d2782443	base	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	qz\\w*x(?=yz)
+M14d2782443	base	clang	subjects 25560 matches 0 digest 530137d0264df4d3	qz\\w*x(?=yz)
+M14d2782443	base	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	qz\\w*x(?=yz)
+M14d2782443	new	gcc-16	subjects 25560 matches 0 digest 530137d0264df4d3	qz\\w*x(?=yz)
+M14d2782443	new	clang	subjects 25560 matches 0 digest 530137d0264df4d3	qz\\w*x(?=yz)
+M14d2782443	new	clang -target x86_64-apple-macos	subjects 25560 matches 0 digest 530137d0264df4d3	qz\\w*x(?=yz)
+Mb97e739db5	base	gcc-16	subjects 31084 matches 1482 digest 1e021ff3ca216aa0	((a)|b){1,3}?c
+Mb97e739db5	base	clang	subjects 31084 matches 1482 digest 1e021ff3ca216aa0	((a)|b){1,3}?c
+Mb97e739db5	base	clang -target x86_64-apple-macos	subjects 31084 matches 1482 digest 1e021ff3ca216aa0	((a)|b){1,3}?c
+Mb97e739db5	new	gcc-16	subjects 31084 matches 1482 digest 1e021ff3ca216aa0	((a)|b){1,3}?c
+Mb97e739db5	new	clang	subjects 31084 matches 1482 digest 1e021ff3ca216aa0	((a)|b){1,3}?c
+Mb97e739db5	new	clang -target x86_64-apple-macos	subjects 31084 matches 1482 digest 1e021ff3ca216aa0	((a)|b){1,3}?c
+M22441a78e6	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	((a)|bc){12}d
+M22441a78e6	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	((a)|bc){12}d
+M22441a78e6	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	((a)|bc){12}d
+M22441a78e6	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	((a)|bc){12}d
+M22441a78e6	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	((a)|bc){12}d
+M22441a78e6	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	((a)|bc){12}d
+M0f25b66ce1	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	((a)|bc){9,20}d
+M0f25b66ce1	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	((a)|bc){9,20}d
+M0f25b66ce1	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	((a)|bc){9,20}d
+M0f25b66ce1	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	((a)|bc){9,20}d
+M0f25b66ce1	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	((a)|bc){9,20}d
+M0f25b66ce1	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	((a)|bc){9,20}d
+Mf8ecefae08	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(((a){1}|babb|(x))){1}){0,2}?(?:b|c)d
+Mf8ecefae08	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(((a){1}|babb|(x))){1}){0,2}?(?:b|c)d
+Mf8ecefae08	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(((a){1}|babb|(x))){1}){0,2}?(?:b|c)d
+Mf8ecefae08	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(((a){1}|babb|(x))){1}){0,2}?(?:b|c)d
+Mf8ecefae08	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(((a){1}|babb|(x))){1}){0,2}?(?:b|c)d
+Mf8ecefae08	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(((a){1}|babb|(x))){1}){0,2}?(?:b|c)d
+M9fdf3a8319	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M9fdf3a8319	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M9fdf3a8319	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M9fdf3a8319	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M9fdf3a8319	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M9fdf3a8319	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M9ad0ca29e4	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:((b){1}|c){1})??[a-c]d
+M9ad0ca29e4	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:((b){1}|c){1})??[a-c]d
+M9ad0ca29e4	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:((b){1}|c){1})??[a-c]d
+M9ad0ca29e4	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:((b){1}|c){1})??[a-c]d
+M9ad0ca29e4	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:((b){1}|c){1})??[a-c]d
+M9ad0ca29e4	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:((b){1}|c){1})??[a-c]d
+M4b11fb9880	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(?:((b)(b)a)|(c)){1}){1,}?[a-c]d
+M4b11fb9880	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(?:((b)(b)a)|(c)){1}){1,}?[a-c]d
+M4b11fb9880	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(?:((b)(b)a)|(c)){1}){1,}?[a-c]d
+M4b11fb9880	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(?:((b)(b)a)|(c)){1}){1,}?[a-c]d
+M4b11fb9880	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(?:((b)(b)a)|(c)){1}){1,}?[a-c]d
+M4b11fb9880	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(?:((b)(b)a)|(c)){1}){1,}?[a-c]d
+M829195420a	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(?:c|xbx){1}){0,4}?(?:b|c)d
+M829195420a	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(?:c|xbx){1}){0,4}?(?:b|c)d
+M829195420a	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(?:c|xbx){1}){0,4}?(?:b|c)d
+M829195420a	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(?:c|xbx){1}){0,4}?(?:b|c)d
+M829195420a	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(?:c|xbx){1}){0,4}?(?:b|c)d
+M829195420a	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:(?:c|xbx){1}){0,4}?(?:b|c)d
+Mf70ea13bfb	base	gcc-16	subjects 31084 matches 2177 digest 414acbd0073d15ee	(?:(?<=a)|x)b
+Mf70ea13bfb	base	clang	subjects 31084 matches 2177 digest 414acbd0073d15ee	(?:(?<=a)|x)b
+Mf70ea13bfb	base	clang -target x86_64-apple-macos	subjects 31084 matches 2177 digest 414acbd0073d15ee	(?:(?<=a)|x)b
+Mf70ea13bfb	new	gcc-16	subjects 31084 matches 2177 digest 414acbd0073d15ee	(?:(?<=a)|x)b
+Mf70ea13bfb	new	clang	subjects 31084 matches 2177 digest 414acbd0073d15ee	(?:(?<=a)|x)b
+Mf70ea13bfb	new	clang -target x86_64-apple-macos	subjects 31084 matches 2177 digest 414acbd0073d15ee	(?:(?<=a)|x)b
+M609702e572	base	gcc-16	subjects 31084 matches 54 digest 9699e307161dc369	(?:(x{2,3})|(y))z
+M609702e572	base	clang	subjects 31084 matches 54 digest 9699e307161dc369	(?:(x{2,3})|(y))z
+M609702e572	base	clang -target x86_64-apple-macos	subjects 31084 matches 54 digest 9699e307161dc369	(?:(x{2,3})|(y))z
+M609702e572	new	gcc-16	subjects 31084 matches 54 digest 9699e307161dc369	(?:(x{2,3})|(y))z
+M609702e572	new	clang	subjects 31084 matches 54 digest 9699e307161dc369	(?:(x{2,3})|(y))z
+M609702e572	new	clang -target x86_64-apple-macos	subjects 31084 matches 54 digest 9699e307161dc369	(?:(x{2,3})|(y))z
+Mbde53078e9	base	gcc-16	subjects 31084 matches 5202 digest cd11da4343decca4	(?:\\b(?<!a)|xxy)a
+Mbde53078e9	base	clang	subjects 31084 matches 5202 digest cd11da4343decca4	(?:\\b(?<!a)|xxy)a
+Mbde53078e9	base	clang -target x86_64-apple-macos	subjects 31084 matches 5202 digest cd11da4343decca4	(?:\\b(?<!a)|xxy)a
+Mbde53078e9	new	gcc-16	subjects 31084 matches 5202 digest cd11da4343decca4	(?:\\b(?<!a)|xxy)a
+Mbde53078e9	new	clang	subjects 31084 matches 5202 digest cd11da4343decca4	(?:\\b(?<!a)|xxy)a
+Mbde53078e9	new	clang -target x86_64-apple-macos	subjects 31084 matches 5202 digest cd11da4343decca4	(?:\\b(?<!a)|xxy)a
+M8befdb960b	base	gcc-16	subjects 31084 matches 6627 digest e46e6f0aaab896a3	(?:\\b|a)+?b
+M8befdb960b	base	clang	subjects 31084 matches 6627 digest e46e6f0aaab896a3	(?:\\b|a)+?b
+M8befdb960b	base	clang -target x86_64-apple-macos	subjects 31084 matches 6627 digest e46e6f0aaab896a3	(?:\\b|a)+?b
+M8befdb960b	new	gcc-16	subjects 31084 matches 6627 digest e46e6f0aaab896a3	(?:\\b|a)+?b
+M8befdb960b	new	clang	subjects 31084 matches 6627 digest e46e6f0aaab896a3	(?:\\b|a)+?b
+M8befdb960b	new	clang -target x86_64-apple-macos	subjects 31084 matches 6627 digest e46e6f0aaab896a3	(?:\\b|a)+?b
+M8cd625ea52	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:\\b|x)y
+M8cd625ea52	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:\\b|x)y
+M8cd625ea52	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:\\b|x)y
+M8cd625ea52	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:\\b|x)y
+M8cd625ea52	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:\\b|x)y
+M8cd625ea52	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:\\b|x)y
+Maaf69e11ec	base	gcc-16	subjects 31084 matches 5202 digest cd11da4343decca4	(?:\\b|xy)a
+Maaf69e11ec	base	clang	subjects 31084 matches 5202 digest cd11da4343decca4	(?:\\b|xy)a
+Maaf69e11ec	base	clang -target x86_64-apple-macos	subjects 31084 matches 5202 digest cd11da4343decca4	(?:\\b|xy)a
+Maaf69e11ec	new	gcc-16	subjects 31084 matches 5202 digest cd11da4343decca4	(?:\\b|xy)a
+Maaf69e11ec	new	clang	subjects 31084 matches 5202 digest cd11da4343decca4	(?:\\b|xy)a
+Maaf69e11ec	new	clang -target x86_64-apple-macos	subjects 31084 matches 5202 digest cd11da4343decca4	(?:\\b|xy)a
+M9a0cc396fa	base	gcc-16	subjects 31084 matches 578 digest 1b7e25ec3ae84def	(?:^|,)[a-c]+\\d
+M9a0cc396fa	base	clang	subjects 31084 matches 578 digest 1b7e25ec3ae84def	(?:^|,)[a-c]+\\d
+M9a0cc396fa	base	clang -target x86_64-apple-macos	subjects 31084 matches 578 digest 1b7e25ec3ae84def	(?:^|,)[a-c]+\\d
+M9a0cc396fa	new	gcc-16	subjects 31084 matches 578 digest 1b7e25ec3ae84def	(?:^|,)[a-c]+\\d
+M9a0cc396fa	new	clang	subjects 31084 matches 578 digest 1b7e25ec3ae84def	(?:^|,)[a-c]+\\d
+M9a0cc396fa	new	clang -target x86_64-apple-macos	subjects 31084 matches 578 digest 1b7e25ec3ae84def	(?:^|,)[a-c]+\\d
+Ma574ba67c8	base	gcc-16	subjects 31084 matches 2210 digest 8cde6107cb2ba700	(?:^|,)a
+Ma574ba67c8	base	clang	subjects 31084 matches 2210 digest 8cde6107cb2ba700	(?:^|,)a
+Ma574ba67c8	base	clang -target x86_64-apple-macos	subjects 31084 matches 2210 digest 8cde6107cb2ba700	(?:^|,)a
+Ma574ba67c8	new	gcc-16	subjects 31084 matches 2210 digest 8cde6107cb2ba700	(?:^|,)a
+Ma574ba67c8	new	clang	subjects 31084 matches 2210 digest 8cde6107cb2ba700	(?:^|,)a
+Ma574ba67c8	new	clang -target x86_64-apple-macos	subjects 31084 matches 2210 digest 8cde6107cb2ba700	(?:^|,)a
+Me6cdbc911a	base	gcc-16	subjects 31084 matches 79 digest 62f44aff5f4fd3f4	(?:^|,)a.*zz
+Me6cdbc911a	base	clang	subjects 31084 matches 79 digest 62f44aff5f4fd3f4	(?:^|,)a.*zz
+Me6cdbc911a	base	clang -target x86_64-apple-macos	subjects 31084 matches 79 digest 62f44aff5f4fd3f4	(?:^|,)a.*zz
+Me6cdbc911a	new	gcc-16	subjects 31084 matches 79 digest 62f44aff5f4fd3f4	(?:^|,)a.*zz
+Me6cdbc911a	new	clang	subjects 31084 matches 79 digest 62f44aff5f4fd3f4	(?:^|,)a.*zz
+Me6cdbc911a	new	clang -target x86_64-apple-macos	subjects 31084 matches 79 digest 62f44aff5f4fd3f4	(?:^|,)a.*zz
+Mf78a84e882	base	gcc-16	subjects 31084 matches 1112 digest d5ac971e4b6a1e18	(?:^|,)x
+Mf78a84e882	base	clang	subjects 31084 matches 1112 digest d5ac971e4b6a1e18	(?:^|,)x
+Mf78a84e882	base	clang -target x86_64-apple-macos	subjects 31084 matches 1112 digest d5ac971e4b6a1e18	(?:^|,)x
+Mf78a84e882	new	gcc-16	subjects 31084 matches 1112 digest d5ac971e4b6a1e18	(?:^|,)x
+Mf78a84e882	new	clang	subjects 31084 matches 1112 digest d5ac971e4b6a1e18	(?:^|,)x
+Mf78a84e882	new	clang -target x86_64-apple-macos	subjects 31084 matches 1112 digest d5ac971e4b6a1e18	(?:^|,)x
+Mf7b7da2085	base	gcc-16	subjects 31084 matches 653 digest b808c6f85090d683	(?:^|b)[a-c]+\\d
+Mf7b7da2085	base	clang	subjects 31084 matches 653 digest b808c6f85090d683	(?:^|b)[a-c]+\\d
+Mf7b7da2085	base	clang -target x86_64-apple-macos	subjects 31084 matches 653 digest b808c6f85090d683	(?:^|b)[a-c]+\\d
+Mf7b7da2085	new	gcc-16	subjects 31084 matches 653 digest b808c6f85090d683	(?:^|b)[a-c]+\\d
+Mf7b7da2085	new	clang	subjects 31084 matches 653 digest b808c6f85090d683	(?:^|b)[a-c]+\\d
+Mf7b7da2085	new	clang -target x86_64-apple-macos	subjects 31084 matches 653 digest b808c6f85090d683	(?:^|b)[a-c]+\\d
+M577e354251	base	gcc-16	subjects 31084 matches 74 digest 9f051b4c73d5a1db	(?:^|x)q[^;]*;(?:$|\\s)
+M577e354251	base	clang	subjects 31084 matches 74 digest 9f051b4c73d5a1db	(?:^|x)q[^;]*;(?:$|\\s)
+M577e354251	base	clang -target x86_64-apple-macos	subjects 31084 matches 74 digest 9f051b4c73d5a1db	(?:^|x)q[^;]*;(?:$|\\s)
+M577e354251	new	gcc-16	subjects 31084 matches 74 digest 9f051b4c73d5a1db	(?:^|x)q[^;]*;(?:$|\\s)
+M577e354251	new	clang	subjects 31084 matches 74 digest 9f051b4c73d5a1db	(?:^|x)q[^;]*;(?:$|\\s)
+M577e354251	new	clang -target x86_64-apple-macos	subjects 31084 matches 74 digest 9f051b4c73d5a1db	(?:^|x)q[^;]*;(?:$|\\s)
+M41700f746c	base	gcc-16	subjects 31084 matches 3291 digest 7592a97a00ab2b4a	(?:a+|\\b)+x
+M41700f746c	base	clang	subjects 31084 matches 3291 digest 7592a97a00ab2b4a	(?:a+|\\b)+x
+M41700f746c	base	clang -target x86_64-apple-macos	subjects 31084 matches 3291 digest 7592a97a00ab2b4a	(?:a+|\\b)+x
+M41700f746c	new	gcc-16	subjects 31084 matches 3291 digest 7592a97a00ab2b4a	(?:a+|\\b)+x
+M41700f746c	new	clang	subjects 31084 matches 3291 digest 7592a97a00ab2b4a	(?:a+|\\b)+x
+M41700f746c	new	clang -target x86_64-apple-macos	subjects 31084 matches 3291 digest 7592a97a00ab2b4a	(?:a+|\\b)+x
+Md72da88bcb	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:abz|x(?<=[ab])|\\bz)y
+Md72da88bcb	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:abz|x(?<=[ab])|\\bz)y
+Md72da88bcb	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:abz|x(?<=[ab])|\\bz)y
+Md72da88bcb	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:abz|x(?<=[ab])|\\bz)y
+Md72da88bcb	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:abz|x(?<=[ab])|\\bz)y
+Md72da88bcb	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:abz|x(?<=[ab])|\\bz)y
+M16c889ce3e	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:ab|c){2,3}d
+M16c889ce3e	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:ab|c){2,3}d
+M16c889ce3e	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:ab|c){2,3}d
+M16c889ce3e	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:ab|c){2,3}d
+M16c889ce3e	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:ab|c){2,3}d
+M16c889ce3e	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:ab|c){2,3}d
+M4a42eed4df	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:ab|cd|aqr|cst){8}z
+M4a42eed4df	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:ab|cd|aqr|cst){8}z
+M4a42eed4df	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:ab|cd|aqr|cst){8}z
+M4a42eed4df	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:ab|cd|aqr|cst){8}z
+M4a42eed4df	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:ab|cd|aqr|cst){8}z
+M4a42eed4df	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:ab|cd|aqr|cst){8}z
+M978c2cfbb6	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:cat|cats|dog|dogs){12}z
+M978c2cfbb6	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:cat|cats|dog|dogs){12}z
+M978c2cfbb6	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:cat|cats|dog|dogs){12}z
+M978c2cfbb6	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:cat|cats|dog|dogs){12}z
+M978c2cfbb6	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:cat|cats|dog|dogs){12}z
+M978c2cfbb6	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:cat|cats|dog|dogs){12}z
+M81e56c0dc9	base	gcc-16	subjects 31084 matches 700 digest d56763b87547b06f	(?:x(?:y)*z|w(?:y)*z)
+M81e56c0dc9	base	clang	subjects 31084 matches 700 digest d56763b87547b06f	(?:x(?:y)*z|w(?:y)*z)
+M81e56c0dc9	base	clang -target x86_64-apple-macos	subjects 31084 matches 700 digest d56763b87547b06f	(?:x(?:y)*z|w(?:y)*z)
+M81e56c0dc9	new	gcc-16	subjects 31084 matches 700 digest d56763b87547b06f	(?:x(?:y)*z|w(?:y)*z)
+M81e56c0dc9	new	clang	subjects 31084 matches 700 digest d56763b87547b06f	(?:x(?:y)*z|w(?:y)*z)
+M81e56c0dc9	new	clang -target x86_64-apple-macos	subjects 31084 matches 700 digest d56763b87547b06f	(?:x(?:y)*z|w(?:y)*z)
+M787dba09f5	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:xxxxx|y)z
+M787dba09f5	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:xxxxx|y)z
+M787dba09f5	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:xxxxx|y)z
+M787dba09f5	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:xxxxx|y)z
+M787dba09f5	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:xxxxx|y)z
+M787dba09f5	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:xxxxx|y)z
+M74e87251a2	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:xxxxx|y){3,4}z
+M74e87251a2	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:xxxxx|y){3,4}z
+M74e87251a2	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:xxxxx|y){3,4}z
+M74e87251a2	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:xxxxx|y){3,4}z
+M74e87251a2	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:xxxxx|y){3,4}z
+M74e87251a2	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:xxxxx|y){3,4}z
+Md30cb0f260	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:y|xxxxx)z
+Md30cb0f260	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:y|xxxxx)z
+Md30cb0f260	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:y|xxxxx)z
+Md30cb0f260	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:y|xxxxx)z
+Md30cb0f260	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:y|xxxxx)z
+Md30cb0f260	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?:y|xxxxx)z
+M84afe98c2a	base	gcc-16	subjects 31084 matches 1353 digest 0071f70d05c80b65	(?<=[0-9a-f])x(?=[a-z_])
+M84afe98c2a	base	clang	subjects 31084 matches 1353 digest 0071f70d05c80b65	(?<=[0-9a-f])x(?=[a-z_])
+M84afe98c2a	base	clang -target x86_64-apple-macos	subjects 31084 matches 1353 digest 0071f70d05c80b65	(?<=[0-9a-f])x(?=[a-z_])
+M84afe98c2a	new	gcc-16	subjects 31084 matches 1353 digest 0071f70d05c80b65	(?<=[0-9a-f])x(?=[a-z_])
+M84afe98c2a	new	clang	subjects 31084 matches 1353 digest 0071f70d05c80b65	(?<=[0-9a-f])x(?=[a-z_])
+M84afe98c2a	new	clang -target x86_64-apple-macos	subjects 31084 matches 1353 digest 0071f70d05c80b65	(?<=[0-9a-f])x(?=[a-z_])
+M7ba33c9e58	base	gcc-16	subjects 31084 matches 3438 digest e1b8f2533c5959b3	(?<=[ab])\\W*?b
+M7ba33c9e58	base	clang	subjects 31084 matches 3438 digest e1b8f2533c5959b3	(?<=[ab])\\W*?b
+M7ba33c9e58	base	clang -target x86_64-apple-macos	subjects 31084 matches 3438 digest e1b8f2533c5959b3	(?<=[ab])\\W*?b
+M7ba33c9e58	new	gcc-16	subjects 31084 matches 3438 digest e1b8f2533c5959b3	(?<=[ab])\\W*?b
+M7ba33c9e58	new	clang	subjects 31084 matches 3438 digest e1b8f2533c5959b3	(?<=[ab])\\W*?b
+M7ba33c9e58	new	clang -target x86_64-apple-macos	subjects 31084 matches 3438 digest e1b8f2533c5959b3	(?<=[ab])\\W*?b
+M7176798a9b	base	gcc-16	subjects 31084 matches 8002 digest a33d89415edc937d	(?<=\\w) *(a)
+M7176798a9b	base	clang	subjects 31084 matches 8002 digest a33d89415edc937d	(?<=\\w) *(a)
+M7176798a9b	base	clang -target x86_64-apple-macos	subjects 31084 matches 8002 digest a33d89415edc937d	(?<=\\w) *(a)
+M7176798a9b	new	gcc-16	subjects 31084 matches 8002 digest a33d89415edc937d	(?<=\\w) *(a)
+M7176798a9b	new	clang	subjects 31084 matches 8002 digest a33d89415edc937d	(?<=\\w) *(a)
+M7176798a9b	new	clang -target x86_64-apple-macos	subjects 31084 matches 8002 digest a33d89415edc937d	(?<=\\w) *(a)
+M5b9ab8caa8	base	gcc-16	subjects 31084 matches 8002 digest a33d89415edc937d	(?<=\\w) *a
+M5b9ab8caa8	base	clang	subjects 31084 matches 8002 digest a33d89415edc937d	(?<=\\w) *a
+M5b9ab8caa8	base	clang -target x86_64-apple-macos	subjects 31084 matches 8002 digest a33d89415edc937d	(?<=\\w) *a
+M5b9ab8caa8	new	gcc-16	subjects 31084 matches 8002 digest a33d89415edc937d	(?<=\\w) *a
+M5b9ab8caa8	new	clang	subjects 31084 matches 8002 digest a33d89415edc937d	(?<=\\w) *a
+M5b9ab8caa8	new	clang -target x86_64-apple-macos	subjects 31084 matches 8002 digest a33d89415edc937d	(?<=\\w) *a
+M550ece5be5	base	gcc-16	subjects 31084 matches 8004 digest d4440c87a9502219	(?<=\\w)-*a
+M550ece5be5	base	clang	subjects 31084 matches 8004 digest d4440c87a9502219	(?<=\\w)-*a
+M550ece5be5	base	clang -target x86_64-apple-macos	subjects 31084 matches 8004 digest d4440c87a9502219	(?<=\\w)-*a
+M550ece5be5	new	gcc-16	subjects 31084 matches 8004 digest d4440c87a9502219	(?<=\\w)-*a
+M550ece5be5	new	clang	subjects 31084 matches 8004 digest d4440c87a9502219	(?<=\\w)-*a
+M550ece5be5	new	clang -target x86_64-apple-macos	subjects 31084 matches 8004 digest d4440c87a9502219	(?<=\\w)-*a
+M127e08f75c	base	gcc-16	subjects 31084 matches 1488 digest 8e0b66de7db8132c	(?<=\\w)\\W*x\\b
+M127e08f75c	base	clang	subjects 31084 matches 1488 digest 8e0b66de7db8132c	(?<=\\w)\\W*x\\b
+M127e08f75c	base	clang -target x86_64-apple-macos	subjects 31084 matches 1488 digest 8e0b66de7db8132c	(?<=\\w)\\W*x\\b
+M127e08f75c	new	gcc-16	subjects 31084 matches 1488 digest 8e0b66de7db8132c	(?<=\\w)\\W*x\\b
+M127e08f75c	new	clang	subjects 31084 matches 1488 digest 8e0b66de7db8132c	(?<=\\w)\\W*x\\b
+M127e08f75c	new	clang -target x86_64-apple-macos	subjects 31084 matches 1488 digest 8e0b66de7db8132c	(?<=\\w)\\W*x\\b
+Mde5c4febdd	base	gcc-16	subjects 31084 matches 8089 digest 221a7e8816037cfa	(?<=\\w)\\s*?a
+Mde5c4febdd	base	clang	subjects 31084 matches 8089 digest 221a7e8816037cfa	(?<=\\w)\\s*?a
+Mde5c4febdd	base	clang -target x86_64-apple-macos	subjects 31084 matches 8089 digest 221a7e8816037cfa	(?<=\\w)\\s*?a
+Mde5c4febdd	new	gcc-16	subjects 31084 matches 8089 digest 221a7e8816037cfa	(?<=\\w)\\s*?a
+Mde5c4febdd	new	clang	subjects 31084 matches 8089 digest 221a7e8816037cfa	(?<=\\w)\\s*?a
+Mde5c4febdd	new	clang -target x86_64-apple-macos	subjects 31084 matches 8089 digest 221a7e8816037cfa	(?<=\\w)\\s*?a
+M596598f05f	base	gcc-16	subjects 31084 matches 5618 digest 0ba0c700292f3751	(?<x>a|\\b)(?&x)(?&x)b
+M596598f05f	base	clang	subjects 31084 matches 5618 digest 0ba0c700292f3751	(?<x>a|\\b)(?&x)(?&x)b
+M596598f05f	base	clang -target x86_64-apple-macos	subjects 31084 matches 5618 digest 0ba0c700292f3751	(?<x>a|\\b)(?&x)(?&x)b
+M596598f05f	new	gcc-16	subjects 31084 matches 5618 digest 0ba0c700292f3751	(?<x>a|\\b)(?&x)(?&x)b
+M596598f05f	new	clang	subjects 31084 matches 5618 digest 0ba0c700292f3751	(?<x>a|\\b)(?&x)(?&x)b
+M596598f05f	new	clang -target x86_64-apple-macos	subjects 31084 matches 5618 digest 0ba0c700292f3751	(?<x>a|\\b)(?&x)(?&x)b
+M5a0d8c1391	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?i)sel(?:ab)*ect
+M5a0d8c1391	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?i)sel(?:ab)*ect
+M5a0d8c1391	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?i)sel(?:ab)*ect
+M5a0d8c1391	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?i)sel(?:ab)*ect
+M5a0d8c1391	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?i)sel(?:ab)*ect
+M5a0d8c1391	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(?i)sel(?:ab)*ect
+Mfac23d26b2	base	gcc-16	subjects 31084 matches 76 digest 8b749c025c17f376	([ab]+)c(?1)a
+Mfac23d26b2	base	clang	subjects 31084 matches 76 digest 8b749c025c17f376	([ab]+)c(?1)a
+Mfac23d26b2	base	clang -target x86_64-apple-macos	subjects 31084 matches 76 digest 8b749c025c17f376	([ab]+)c(?1)a
+Mfac23d26b2	new	gcc-16	subjects 31084 matches 76 digest 8b749c025c17f376	([ab]+)c(?1)a
+Mfac23d26b2	new	clang	subjects 31084 matches 76 digest 8b749c025c17f376	([ab]+)c(?1)a
+Mfac23d26b2	new	clang -target x86_64-apple-macos	subjects 31084 matches 76 digest 8b749c025c17f376	([ab]+)c(?1)a
+Mda926ba20e	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]
+Mda926ba20e	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]
+Mda926ba20e	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]
+Mda926ba20e	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]
+Mda926ba20e	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]
+Mda926ba20e	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]
+Md1f0bb60f3	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+Md1f0bb60f3	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+Md1f0bb60f3	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+Md1f0bb60f3	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+Md1f0bb60f3	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+Md1f0bb60f3	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+M509e325727	base	gcc-16	subjects 31084 matches 853 digest 9991b384c4a745e0	(\\w+)\\s(\\w+)
+M509e325727	base	clang	subjects 31084 matches 853 digest 9991b384c4a745e0	(\\w+)\\s(\\w+)
+M509e325727	base	clang -target x86_64-apple-macos	subjects 31084 matches 853 digest 9991b384c4a745e0	(\\w+)\\s(\\w+)
+M509e325727	new	gcc-16	subjects 31084 matches 853 digest 9991b384c4a745e0	(\\w+)\\s(\\w+)
+M509e325727	new	clang	subjects 31084 matches 853 digest 9991b384c4a745e0	(\\w+)\\s(\\w+)
+M509e325727	new	clang -target x86_64-apple-macos	subjects 31084 matches 853 digest 9991b384c4a745e0	(\\w+)\\s(\\w+)
+Mb4c44a1fce	base	gcc-16	subjects 31084 matches 815 digest 357e1d3da0d08844	(^a|b)c
+Mb4c44a1fce	base	clang	subjects 31084 matches 815 digest 357e1d3da0d08844	(^a|b)c
+Mb4c44a1fce	base	clang -target x86_64-apple-macos	subjects 31084 matches 815 digest 357e1d3da0d08844	(^a|b)c
+Mb4c44a1fce	new	gcc-16	subjects 31084 matches 815 digest 357e1d3da0d08844	(^a|b)c
+Mb4c44a1fce	new	clang	subjects 31084 matches 815 digest 357e1d3da0d08844	(^a|b)c
+Mb4c44a1fce	new	clang -target x86_64-apple-macos	subjects 31084 matches 815 digest 357e1d3da0d08844	(^a|b)c
+M534b775fe0	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a(?i)b|c)d
+M534b775fe0	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a(?i)b|c)d
+M534b775fe0	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a(?i)b|c)d
+M534b775fe0	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a(?i)b|c)d
+M534b775fe0	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a(?i)b|c)d
+M534b775fe0	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a(?i)b|c)d
+Mc3edd5a0ad	base	gcc-16	subjects 31084 matches 5724 digest ef7a430d884f1a14	(a|\\b)+(?1)b
+Mc3edd5a0ad	base	clang	subjects 31084 matches 5724 digest ef7a430d884f1a14	(a|\\b)+(?1)b
+Mc3edd5a0ad	base	clang -target x86_64-apple-macos	subjects 31084 matches 5724 digest ef7a430d884f1a14	(a|\\b)+(?1)b
+Mc3edd5a0ad	new	gcc-16	subjects 31084 matches 5724 digest ef7a430d884f1a14	(a|\\b)+(?1)b
+Mc3edd5a0ad	new	clang	subjects 31084 matches 5724 digest ef7a430d884f1a14	(a|\\b)+(?1)b
+Mc3edd5a0ad	new	clang -target x86_64-apple-macos	subjects 31084 matches 5724 digest ef7a430d884f1a14	(a|\\b)+(?1)b
+M7484ffe6ab	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a|aa|b)+cxyz
+M7484ffe6ab	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a|aa|b)+cxyz
+M7484ffe6ab	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a|aa|b)+cxyz
+M7484ffe6ab	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a|aa|b)+cxyz
+M7484ffe6ab	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a|aa|b)+cxyz
+M7484ffe6ab	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a|aa|b)+cxyz
+M377db4fb59	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a|b|c)+d
+M377db4fb59	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a|b|c)+d
+M377db4fb59	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a|b|c)+d
+M377db4fb59	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a|b|c)+d
+M377db4fb59	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a|b|c)+d
+M377db4fb59	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	(a|b|c)+d
+M7ea6678bfe	base	gcc-16	subjects 31084 matches 3 digest 7bb6b26cef0b2733	[0-9]+ABC
+M7ea6678bfe	base	clang	subjects 31084 matches 3 digest 7bb6b26cef0b2733	[0-9]+ABC
+M7ea6678bfe	base	clang -target x86_64-apple-macos	subjects 31084 matches 3 digest 7bb6b26cef0b2733	[0-9]+ABC
+M7ea6678bfe	new	gcc-16	subjects 31084 matches 3 digest 7bb6b26cef0b2733	[0-9]+ABC
+M7ea6678bfe	new	clang	subjects 31084 matches 3 digest 7bb6b26cef0b2733	[0-9]+ABC
+M7ea6678bfe	new	clang -target x86_64-apple-macos	subjects 31084 matches 3 digest 7bb6b26cef0b2733	[0-9]+ABC
+M392381c33b	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCD
+M392381c33b	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCD
+M392381c33b	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCD
+M392381c33b	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCD
+M392381c33b	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCD
+M392381c33b	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCD
+M9d05a9c782	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDE
+M9d05a9c782	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDE
+M9d05a9c782	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDE
+M9d05a9c782	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDE
+M9d05a9c782	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDE
+M9d05a9c782	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDE
+Mf28d19d64e	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEF
+Mf28d19d64e	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEF
+Mf28d19d64e	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEF
+Mf28d19d64e	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEF
+Mf28d19d64e	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEF
+Mf28d19d64e	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEF
+M0bbbe951ec	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFG
+M0bbbe951ec	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFG
+M0bbbe951ec	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFG
+M0bbbe951ec	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFG
+M0bbbe951ec	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFG
+M0bbbe951ec	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFG
+Mdea0610b7d	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGH
+Mdea0610b7d	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGH
+Mdea0610b7d	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGH
+Mdea0610b7d	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGH
+Mdea0610b7d	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGH
+Mdea0610b7d	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGH
+Mc7b4246027	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHI
+Mc7b4246027	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHI
+Mc7b4246027	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHI
+Mc7b4246027	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHI
+Mc7b4246027	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHI
+Mc7b4246027	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHI
+Mcc17f2e3c8	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJ
+Mcc17f2e3c8	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJ
+Mcc17f2e3c8	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJ
+Mcc17f2e3c8	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJ
+Mcc17f2e3c8	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJ
+Mcc17f2e3c8	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJ
+Mcaaf419b0e	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJK
+Mcaaf419b0e	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJK
+Mcaaf419b0e	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJK
+Mcaaf419b0e	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJK
+Mcaaf419b0e	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJK
+Mcaaf419b0e	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJK
+M3f36d2813d	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKL
+M3f36d2813d	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKL
+M3f36d2813d	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKL
+M3f36d2813d	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKL
+M3f36d2813d	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKL
+M3f36d2813d	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKL
+M6db8409840	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLM
+M6db8409840	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLM
+M6db8409840	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLM
+M6db8409840	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLM
+M6db8409840	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLM
+M6db8409840	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLM
+Mae571427ef	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMN
+Mae571427ef	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMN
+Mae571427ef	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMN
+Mae571427ef	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMN
+Mae571427ef	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMN
+Mae571427ef	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMN
+M375499d1e2	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNO
+M375499d1e2	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNO
+M375499d1e2	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNO
+M375499d1e2	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNO
+M375499d1e2	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNO
+M375499d1e2	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNO
+M0d083886a8	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOP
+M0d083886a8	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOP
+M0d083886a8	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOP
+M0d083886a8	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOP
+M0d083886a8	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOP
+M0d083886a8	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOP
+M69551be88a	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQ
+M69551be88a	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQ
+M69551be88a	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQ
+M69551be88a	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQ
+M69551be88a	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQ
+M69551be88a	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQ
+M5dc084a556	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQR
+M5dc084a556	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQR
+M5dc084a556	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQR
+M5dc084a556	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQR
+M5dc084a556	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQR
+M5dc084a556	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQR
+M150a2ef9e4	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRS
+M150a2ef9e4	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRS
+M150a2ef9e4	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRS
+M150a2ef9e4	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRS
+M150a2ef9e4	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRS
+M150a2ef9e4	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRS
+Mbf2fc952e1	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mbf2fc952e1	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mbf2fc952e1	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mbf2fc952e1	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mbf2fc952e1	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mbf2fc952e1	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRST
+M0d8a00cc3a	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+M0d8a00cc3a	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+M0d8a00cc3a	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+M0d8a00cc3a	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+M0d8a00cc3a	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+M0d8a00cc3a	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+Mf251bcf6ef	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Mf251bcf6ef	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Mf251bcf6ef	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Mf251bcf6ef	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Mf251bcf6ef	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Mf251bcf6ef	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+M552eda78c5	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x
+M552eda78c5	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x
+M552eda78c5	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x
+M552eda78c5	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x
+M552eda78c5	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x
+M552eda78c5	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x
+M583456f9e5	base	gcc-16	subjects 31084 matches 9671 digest a9d8e257abd6b3be	[^a]{1,2}(?:|\\b)A
+M583456f9e5	base	clang	subjects 31084 matches 9671 digest a9d8e257abd6b3be	[^a]{1,2}(?:|\\b)A
+M583456f9e5	base	clang -target x86_64-apple-macos	subjects 31084 matches 9671 digest a9d8e257abd6b3be	[^a]{1,2}(?:|\\b)A
+M583456f9e5	new	gcc-16	subjects 31084 matches 9671 digest a9d8e257abd6b3be	[^a]{1,2}(?:|\\b)A
+M583456f9e5	new	clang	subjects 31084 matches 9671 digest a9d8e257abd6b3be	[^a]{1,2}(?:|\\b)A
+M583456f9e5	new	clang -target x86_64-apple-macos	subjects 31084 matches 9671 digest a9d8e257abd6b3be	[^a]{1,2}(?:|\\b)A
+M4480ff37ce	base	gcc-16	subjects 31084 matches 6693 digest bfb1b9e2b583e7d5	[^a]{2,}(?:(?!a)|)a
+M4480ff37ce	base	clang	subjects 31084 matches 6693 digest bfb1b9e2b583e7d5	[^a]{2,}(?:(?!a)|)a
+M4480ff37ce	base	clang -target x86_64-apple-macos	subjects 31084 matches 6693 digest bfb1b9e2b583e7d5	[^a]{2,}(?:(?!a)|)a
+M4480ff37ce	new	gcc-16	subjects 31084 matches 6693 digest bfb1b9e2b583e7d5	[^a]{2,}(?:(?!a)|)a
+M4480ff37ce	new	clang	subjects 31084 matches 6693 digest bfb1b9e2b583e7d5	[^a]{2,}(?:(?!a)|)a
+M4480ff37ce	new	clang -target x86_64-apple-macos	subjects 31084 matches 6693 digest bfb1b9e2b583e7d5	[^a]{2,}(?:(?!a)|)a
+Mb2113c05e9	base	gcc-16	subjects 31084 matches 1649 digest 2d48e1d757a66e6b	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mb2113c05e9	base	clang	subjects 31084 matches 1649 digest 2d48e1d757a66e6b	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mb2113c05e9	base	clang -target x86_64-apple-macos	subjects 31084 matches 1649 digest 2d48e1d757a66e6b	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mb2113c05e9	new	gcc-16	subjects 31084 matches 1649 digest 2d48e1d757a66e6b	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mb2113c05e9	new	clang	subjects 31084 matches 1649 digest 2d48e1d757a66e6b	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mb2113c05e9	new	clang -target x86_64-apple-macos	subjects 31084 matches 1649 digest 2d48e1d757a66e6b	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+M2ca27b4c10	base	gcc-16	subjects 31084 matches 6350 digest 7b7bd2bd36ff78f0	[a-z]*\\b[0-9]
+M2ca27b4c10	base	clang	subjects 31084 matches 6350 digest 7b7bd2bd36ff78f0	[a-z]*\\b[0-9]
+M2ca27b4c10	base	clang -target x86_64-apple-macos	subjects 31084 matches 6350 digest 7b7bd2bd36ff78f0	[a-z]*\\b[0-9]
+M2ca27b4c10	new	gcc-16	subjects 31084 matches 6350 digest 7b7bd2bd36ff78f0	[a-z]*\\b[0-9]
+M2ca27b4c10	new	clang	subjects 31084 matches 6350 digest 7b7bd2bd36ff78f0	[a-z]*\\b[0-9]
+M2ca27b4c10	new	clang -target x86_64-apple-macos	subjects 31084 matches 6350 digest 7b7bd2bd36ff78f0	[a-z]*\\b[0-9]
+M84cba0b179	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[\xce\xb1-\xcf\x89]+([\xce\xb1-\xcf\x89])x[\xce\xb1-\xcf\x89]
+M84cba0b179	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[\xce\xb1-\xcf\x89]+([\xce\xb1-\xcf\x89])x[\xce\xb1-\xcf\x89]
+M84cba0b179	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[\xce\xb1-\xcf\x89]+([\xce\xb1-\xcf\x89])x[\xce\xb1-\xcf\x89]
+M84cba0b179	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	[\xce\xb1-\xcf\x89]+([\xce\xb1-\xcf\x89])x[\xce\xb1-\xcf\x89]
+M84cba0b179	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	[\xce\xb1-\xcf\x89]+([\xce\xb1-\xcf\x89])x[\xce\xb1-\xcf\x89]
+M84cba0b179	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	[\xce\xb1-\xcf\x89]+([\xce\xb1-\xcf\x89])x[\xce\xb1-\xcf\x89]
+M82c41392fd	base	gcc-16	subjects 31084 matches 3169 digest 0a1932abe31e773d	\\W+?(?:(?!a)|)a
+M82c41392fd	base	clang	subjects 31084 matches 3169 digest 0a1932abe31e773d	\\W+?(?:(?!a)|)a
+M82c41392fd	base	clang -target x86_64-apple-macos	subjects 31084 matches 3169 digest 0a1932abe31e773d	\\W+?(?:(?!a)|)a
+M82c41392fd	new	gcc-16	subjects 31084 matches 3169 digest 0a1932abe31e773d	\\W+?(?:(?!a)|)a
+M82c41392fd	new	clang	subjects 31084 matches 3169 digest 0a1932abe31e773d	\\W+?(?:(?!a)|)a
+M82c41392fd	new	clang -target x86_64-apple-macos	subjects 31084 matches 3169 digest 0a1932abe31e773d	\\W+?(?:(?!a)|)a
+Meaab1f5196	base	gcc-16	subjects 31084 matches 700 digest 3d65c314139ffabc	\\W{2}(?:\\b|\\B)b
+Meaab1f5196	base	clang	subjects 31084 matches 700 digest 3d65c314139ffabc	\\W{2}(?:\\b|\\B)b
+Meaab1f5196	base	clang -target x86_64-apple-macos	subjects 31084 matches 700 digest 3d65c314139ffabc	\\W{2}(?:\\b|\\B)b
+Meaab1f5196	new	gcc-16	subjects 31084 matches 700 digest 3d65c314139ffabc	\\W{2}(?:\\b|\\B)b
+Meaab1f5196	new	clang	subjects 31084 matches 700 digest 3d65c314139ffabc	\\W{2}(?:\\b|\\B)b
+Meaab1f5196	new	clang -target x86_64-apple-macos	subjects 31084 matches 700 digest 3d65c314139ffabc	\\W{2}(?:\\b|\\B)b
+M31ebaf020a	base	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	\\b\\d*eee\\W
+M31ebaf020a	base	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	\\b\\d*eee\\W
+M31ebaf020a	base	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	\\b\\d*eee\\W
+M31ebaf020a	new	gcc-16	subjects 31084 matches 0 digest 07e715b0ad2cf767	\\b\\d*eee\\W
+M31ebaf020a	new	clang	subjects 31084 matches 0 digest 07e715b0ad2cf767	\\b\\d*eee\\W
+M31ebaf020a	new	clang -target x86_64-apple-macos	subjects 31084 matches 0 digest 07e715b0ad2cf767	\\b\\d*eee\\W
+M8ba394967e	base	gcc-16	subjects 31084 matches 375 digest 55ab9950fce05cd1	\\s+(?:\\B|)a
+M8ba394967e	base	clang	subjects 31084 matches 375 digest 55ab9950fce05cd1	\\s+(?:\\B|)a
+M8ba394967e	base	clang -target x86_64-apple-macos	subjects 31084 matches 375 digest 55ab9950fce05cd1	\\s+(?:\\B|)a
+M8ba394967e	new	gcc-16	subjects 31084 matches 375 digest 55ab9950fce05cd1	\\s+(?:\\B|)a
+M8ba394967e	new	clang	subjects 31084 matches 375 digest 55ab9950fce05cd1	\\s+(?:\\B|)a
+M8ba394967e	new	clang -target x86_64-apple-macos	subjects 31084 matches 375 digest 55ab9950fce05cd1	\\s+(?:\\B|)a
+M3826e884d6	base	gcc-16	subjects 31084 matches 361 digest 2c3f983f8d30e174	\\s+(?:\\b){0,2}b
+M3826e884d6	base	clang	subjects 31084 matches 361 digest 2c3f983f8d30e174	\\s+(?:\\b){0,2}b
+M3826e884d6	base	clang -target x86_64-apple-macos	subjects 31084 matches 361 digest 2c3f983f8d30e174	\\s+(?:\\b){0,2}b
+M3826e884d6	new	gcc-16	subjects 31084 matches 361 digest 2c3f983f8d30e174	\\s+(?:\\b){0,2}b
+M3826e884d6	new	clang	subjects 31084 matches 361 digest 2c3f983f8d30e174	\\s+(?:\\b){0,2}b
+M3826e884d6	new	clang -target x86_64-apple-macos	subjects 31084 matches 361 digest 2c3f983f8d30e174	\\s+(?:\\b){0,2}b
+M6a2a928366	base	gcc-16	subjects 31084 matches 84 digest ac78c1d0fc43ee83	\\w+\\s[0-9](?:$|\\s)
+M6a2a928366	base	clang	subjects 31084 matches 84 digest ac78c1d0fc43ee83	\\w+\\s[0-9](?:$|\\s)
+M6a2a928366	base	clang -target x86_64-apple-macos	subjects 31084 matches 84 digest ac78c1d0fc43ee83	\\w+\\s[0-9](?:$|\\s)
+M6a2a928366	new	gcc-16	subjects 31084 matches 84 digest ac78c1d0fc43ee83	\\w+\\s[0-9](?:$|\\s)
+M6a2a928366	new	clang	subjects 31084 matches 84 digest ac78c1d0fc43ee83	\\w+\\s[0-9](?:$|\\s)
+M6a2a928366	new	clang -target x86_64-apple-macos	subjects 31084 matches 84 digest ac78c1d0fc43ee83	\\w+\\s[0-9](?:$|\\s)
+M7b15ddc224	base	gcc-16	subjects 31084 matches 5902 digest ea5112d9196152de	a*(?<!b)c
+M7b15ddc224	base	clang	subjects 31084 matches 5902 digest ea5112d9196152de	a*(?<!b)c
+M7b15ddc224	base	clang -target x86_64-apple-macos	subjects 31084 matches 5902 digest ea5112d9196152de	a*(?<!b)c
+M7b15ddc224	new	gcc-16	subjects 31084 matches 5902 digest ea5112d9196152de	a*(?<!b)c
+M7b15ddc224	new	clang	subjects 31084 matches 5902 digest ea5112d9196152de	a*(?<!b)c
+M7b15ddc224	new	clang -target x86_64-apple-macos	subjects 31084 matches 5902 digest ea5112d9196152de	a*(?<!b)c

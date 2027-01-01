@@ -970,6 +970,18 @@ static void fill_site(gsite *g, mf_site *s, mf_pred *pa)
     s->fold_kind = g->d.mm_fold == G2_FOLD_ASCII ? MF_FOLD_ASCII : g->d.mm_fold == G2_FOLD_UCP ? MF_FOLD_UCP : MF_FOLD_NONE;
     s->count_by_caller = g->st_cbc;
     if (st_mut16(g)) s->span_hi = g->d.span_hi + 1;          /* W2 16: the cap one iteration too many */
+    /* R-71 (lane r71), R-72 (lane r72): THE ROTATED WALK'S THREE TEXTS. A PF cell-3 site (pf_walk's table
+       walk, end_back 0, FIND / STMT / ASSIGN) states the hit stream on every odd id; of those, by id, one in
+       three FORCES `walk-rotated` (the rotated line alone), one DENIES it (the plain line alone, the text
+       before R-70) and one leaves it unset (R-72's default: both loops in the file-scope macro's two #if arms), so the
+       answer run covers every text (under this run's compiler, the #if arm it reads). No draw: every family's
+       sites are the sites they were. render_site counts all three (WALKROT, run_g2.sh holds them). */
+    if (g->d.pfcell == 3 && !g->d.end_back && g->d.op == G2_OP_FIND && g->d.form == G2_FORM_STMT &&
+        g->d.handoff == G2_H_ASSIGN && g->d.id % 2) {
+        s->hit_stream = 1;
+        if (g->d.id / 2 % 3 == 1) s->opts = "walk-rotated";
+        else if (g->d.id / 2 % 3 == 2) s->opts = "no-walk-rotated";
+    }
 }
 
 /* ---- W2: textual mutation of the rendered text ---------------------------- */
@@ -993,6 +1005,7 @@ static int mutate(buf *b)
 
 static FILE *g_res;
 static long n_ofs_scoped, n_ofs_rendered;   /* the two-sided pin's census (R-38 Part D) */
+static long n_rot_forced, n_rot_unset, n_rot_denied, n_rot_bad;   /* R-71, R-72: the rotated walk's texts (WALKROT) */
 static int g_batch_tag;     /* lane g2pf: the PF cell the batch being filled holds (0 = none) */
 static long n_render_ok, n_render_fail, n_refusal_pass, n_refusal_fail,
             n_vocab_pass, n_vocab_fail, n_api_pass, n_api_fail;
@@ -1937,6 +1950,37 @@ static void render(mf_art *art, gsite *g, batchbuf *B)
         }
         n_sitefn_checked++;
     }
+    /* R-71, R-72: a hit-stream pf_walk site renders the rotated line (the guard hinted taken, the test again
+       at the back edge) ALONE where `walk-rotated` is forced, the plain `while` alone where it is denied (no
+       macro in either), and where it is unset (the default) the one use of the walk macro `<UP>_MF<h>_PFWALK`
+       in the body, the macro at file scope: the #if, the rotated arm, the #else, the plain arm and the #endif,
+       in that order, each arm's text whole (review r454 F1 and F7). No body holds an #if in any state. */
+    if (site.hit_stream && !strcmp(res.form_id, "pf_walk")) {
+        static const char *const arms[] = {
+            "#if defined(__GNUC__) && !defined(__clang__)\n#define ",
+            "_PFWALK(S, N, LO, T) if (__builtin_expect(LO < N && !T[S[LO]], 1)) do LO++; while (LO < N && !T[S[LO]]);\n"
+            "#else\n#define ",
+            "_PFWALK(S, N, LO, T) while (LO < N && !T[S[LO]]) LO++;\n#endif\n",
+        };
+        const char *b = body.p ? body.p : "", *fs = file.p ? file.p : "", *q = fs;
+        int rot = strstr(b, "if (__builtin_expect(") && strstr(b, "++; while (");
+        int plain = strstr(b, "while (") && !strstr(b, "do ");
+        int use = strstr(b, "_PFWALK(") != NULL, inbody = strstr(b, "#if") != NULL;
+        for (size_t k = 0; q && k < sizeof arms / sizeof arms[0]; k++) q = strstr(q, arms[k]);
+        int blk = q != NULL, mac = use || strstr(fs, "_PFWALK(") != NULL;
+        int state = !site.opts ? 0 : !strcmp(site.opts, "walk-rotated") ? 1 : !strcmp(site.opts, "no-walk-rotated") ? -1 : 0;
+        int ok = !inbody && (state > 0 ? rot && !mac : state < 0 ? plain && !rot && !mac : !rot && use && blk);
+        if (!ok) {
+            n_rot_bad++;
+            fprintf(g_res, "FAIL walkrot site %u %s: walk-rotated %s, the body's walk %s rotated, its use of the "
+                    "macro %s, the file-scope macro's block %s, an #if in the body %s\n",
+                    g->d.id, g->d.label, state > 0 ? "forced" : state < 0 ? "denied" : "unset",
+                    rot ? "is" : "is not", use ? "present" : "absent", blk ? "whole" : "not whole",
+                    inbody ? "present" : "absent");
+        } else if (state > 0) n_rot_forced++;
+        else if (state < 0) n_rot_denied++;
+        else n_rot_unset++;
+    }
     int fid = form_index(res.form_id);
     /* R-38 Part D's TWO-SIDED PIN ([r2pd P12]): ofsskip admits a tableless
        multi-member SET term, or no scan, ONLY on the derived run part (its
@@ -2328,6 +2372,29 @@ static void refusal_table(void)
     CASE("term-kind-out-of-enum",   s.pred.term[0].kind = (mf_term_kind)5);
     CASE("need-out-of-enum",        s.pred.term[0].need = (mf_need)5);
     CASE("site-kind-out-of-enum",   s.site_kind = 9);   /* MF_SITE_ABI 13, PR-3 (lane fdb2) */
+    /* MF_SITE_ABI 32, R-70 (lane r70): the range case is a FIND/STMT/ASSIGN site, so only the range check can
+     * refuse it (on s0's EXPR/RETURN the frame check would refuse it too, and S6035 went unseen); its control:
+     * the same site with a hit stream of 1 renders */
+    {
+        mf_site s = s0; mf_hooks h = h0;
+        s.form = MF_FORM_STMT; s.handoff = MF_H_ASSIGN; s.hit_stream = 1;
+        mf_art *art = g2_art_begin(&g_arena, "g2c", 0, NULL, NULL);
+        buf body = { 0 }, file = { 0 };
+        sinku ub = { &body, 0, 0, 0 }, uf = { &file, 0, 0, 0 };
+        mf_sink sb = mk_sink(&ub), sf = mk_sink(&uf);
+        mf_result res;
+        int rc = mf_emit(art, G2W(&s), &h, &sb, &sf, &res);
+        if (rc || !body.n) {
+            n_refusal_fail++;
+            fprintf(g_res, "FAIL refusal-control hit-stream: a FIND/STMT/ASSIGN site with hit_stream 1 does not render (rc=%d)\n", rc);
+        } else {
+            n_refusal_pass++;
+            fprintf(g_res, "PASS refusal-control hit-stream: a FIND/STMT/ASSIGN site with hit_stream 1 renders\n");
+        }
+        free(body.p); free(file.p);
+    }
+    CASE("hit-stream-not-0-or-1",   (s.form = MF_FORM_STMT, s.handoff = MF_H_ASSIGN, s.hit_stream = 2));
+    CASE("hit-stream-off-stmt",     s.hit_stream = 1);  /* EXPR/RETURN: the fact is a FIND/STMT/ASSIGN site's */
     CASE("body-out-of-enum",        s.body = 9);        /* MF_SITE_ABI 14, R-23 (lane r23) */
     CASE("body-unstated",           (g2_body_fill = 0, s.body = MF_BODY_UNSTATED));
     CASE("body-param-reserved",     s.body = MF_BODY_PARAM);
@@ -5066,6 +5133,8 @@ int main(int argc, char **argv)
     int bi = g_bi, nsites = g_nsites;
 
     fprintf(g_res, "OFSSCOPE rendered=%ld scoped=%ld\n", n_ofs_rendered, n_ofs_scoped);
+    fprintf(g_res, "WALKROT forced=%ld unset=%ld denied=%ld bad=%ld\n", n_rot_forced, n_rot_unset, n_rot_denied,
+            n_rot_bad);
     /* the K35 witnesses (run_g2.sh holds each to a floor): per family, per
      * form id, the PENDING-ENFORCE bucket, the poison differential */
     for (int k = 0; k < NFORMS && form_ids[k][0]; k++) {

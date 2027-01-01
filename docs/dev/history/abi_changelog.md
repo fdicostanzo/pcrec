@@ -23,7 +23,20 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `123` on every artifact today (K290, lane k290 2026-12-31; 122 -> 123;
+- **`rx_info.abi` is `124` on every artifact today ([MEMFN] R-72, lanes r72 and r72fix 2027-01-01; 123 -> 124, main's
+  number; 123 is K290's, merged in by lane r72merge; `tuning.md` §2.66, `registry.md` §6 (`walk-rotated`), `match_api.md` §6¶17).**
+  THE LANDMARK WALK'S BYTE LOOP IS ROTATED BY DEFAULT, BEHIND A FILE-SCOPE MACRO (D258; review r454 F1). Where the
+  landmark walk finds a landmark of several bytes by a byte loop over pcrec's table (the LMHIT site, the one that
+  states the hit stream), the default text defines, ahead of the search function, one macro
+  `<UP>_MF<h>_PFWALK(S, N, LO, T)` whose two arms sit under the text's own
+  `#if defined(__GNUC__) && !defined(__clang__)`: the rotated, hinted loop
+  `if (__builtin_expect(C, 1)) do LO++; while (C);` and, under `#else`, the plain `while (C) LO++;`; the body holds the
+  macro's one use in place of the loop, which expands to that arm's loop token for token. A new emitted macro (and a
+  preprocessor test) on every such artifact is scaffolding (match_api.md §6¶17: every macro counts), hence the bump.
+  `--memfn=walk-rotated` writes the rotated line alone and `--memfn=no-walk-rotated` the plain line alone, neither
+  with a macro: denied, every artifact's bytes are those of the build before R-70 but in the `abi` digits. Every
+  artifact without such a walk moves in the `abi` digits only.
+- **`rx_info.abi` was `123` (K290, lane k290 2026-12-31; 122 -> 123;
   `match_api.md` §3.1¶6).** The two default DFA search bodies (the scan body and the attempt body) now test
   `search_from > subject_length` and answer 0 at the front of the caller-facing entry, before the end-window clamp,
   the minimum-width check and the necessary-text pre-check. An attempt loop whose bound is the caller's own start

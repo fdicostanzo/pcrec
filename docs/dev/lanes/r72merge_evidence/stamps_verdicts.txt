@@ -1,0 +1,88 @@
+# test-memfn-stamps, Mac gcc-16: NEW (lane tip 5ca914b25 build) vs main d1e7c3b83 (emit_sweep kept ref build), PASS/FAIL lines
+# NEW: checks passed: 43 checks failed: 41 
+# d1e7c3b83: checks passed: 43 checks failed: 41 
+# diff of the PASS/FAIL lines: empty
+PASS: routing control: routed
+PASS: routing control: the D155 chain
+PASS: routing control: no FUNC at all
+PASS: routing control: unrouted (the old shape)
+PASS: routing control: selector does work
+PASS: routing control: selector drops a parameter
+PASS: routing control: helper below the selector
+PASS: routing control: #if in a work body
+PASS: routing control: chain arm does work
+PASS: routing control: chain #else calls a level
+PASS: routing control: one call to a level
+PASS: routing control: one call to a level not defined
+PASS: routing control: one call to a level defined below
+PASS: routing control: one call to another FUNC's level
+PASS: routing control: helper takes other parameters
+PASS: routing control: the walk pair after a function
+PASS: routing control: the walk pair inside a function body
+PASS: routing control: the walk pair indented inside a body
+PASS: routing control: the walk pair inside a selector body
+PASS: routing control: an unknown-letter walk pair inside a body
+PASS: routing control: V routed (SIMD off) (counts 1 FUNC)
+PASS: routing control: V one call to its level (counts 1 FUNC)
+PASS: routing control: V selector does work (counts 1 FUNC)
+PASS: routing control: V selector drops a parameter (counts 1 FUNC)
+PASS: routing control: V helper below the selector (counts 1 FUNC)
+PASS: routing control: V level not defined above (counts 1 FUNC)
+PASS: routing control: V level defined below (counts 1 FUNC)
+PASS: routing control: V helper takes other parameters (counts 1 FUNC)
+PASS: routing control: V unrouted (counts 1 FUNC)
+FAIL: default:b'(a\\K)+b': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'a\\K\\Kb': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(?:a\\Kb|ab\\Kc)d': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(?:a\\K){1,3}b': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(a\\K)(b)': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(?>a(?>b|bc))c': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(?>(a)x|ab)y': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(?>ab)c': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(?:(?>aa|a))+ab': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(?>(a)(b))': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(x)?(?>ab|aa){9,}?[cd]': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(?>(?>a){8,}?)c': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(?i)(\\xe9\\xe0)\\1': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(?J)^(?<a>x)(?<a>y)\\g{a}$': LIBC "none" but the compile calls "memset"
+FAIL: default:b'^(?>(a+))b\\1a$': LIBC "none" but the compile calls "memset"
+FAIL: default:b'^(a)(b)\\g{-1}$': LIBC "none" but the compile calls "memset"
+FAIL: default:b'^(?J)(?<a>x)(?<a>y)\\k<a>$': LIBC "none" but the compile calls "memset"
+FAIL: default:b'^(?:(a(b))\\2)+$': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'^(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\\10$': LIBC "none" but the compile calls "memset"
+FAIL: default:b'(?J)(?<n>a|b)?(?<n>b)B{1,3}(?i:\\k{n})B*(?i:\\k<n>)': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(?J)(?<n>[ab]){0}(?<n>a|a)(?<n>B(?:(?i:(?P=n)))?)A+(?i:\\k<n>': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(?J)(?<n>bA){0}(?<n>aA(?:(?P=n))?)(?<n>b|b(?-i:\\k<n>))A*(?i:': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(\\d+)-(\\d+)': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(a{1,3}){65}': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(a{1,3}){66}': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(a{10,20}){10,50}': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'z(a)+?c?': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(^)*ab': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(a+)(?C"veto")ab': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(a(?C"aftera")b)+': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'a(?C$veto$)b': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(?:b(?:|())k){2}(?C"g1set")': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(?m)(?:\\A|(?<=\\n)(?!\\z))ERROR$': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(?s)\\b_{0,2}(?>__).*\\Z': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(x)?userz': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(ab)x\\1*y': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'[ac][ac](?<=ac(?=cc))cc': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(?!(a+)b)a+b': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: default:b'(?>(?=abc)z)': LIBC "memchr" but the compile calls "memchr,memset"
+FAIL: default:b'(a)(?>(?=\\1)z)': LIBC "memchr,memcmp" but the compile calls "memchr,memcmp,memset"
+FAIL: ... and 239 more artifacts
+PASS: floor artifacts: 1987 >= 820
+PASS: floor calls-fprintf: 174 >= 85
+PASS: floor calls-memchr: 867 >= 470
+PASS: floor calls-memcmp: 99 >= 40
+PASS: floor calls-printf: 94 >= 38
+PASS: floor calls-strlen: 99 >= 40
+PASS: floor composition: 47 >= 38
+PASS: floor dfa: 788 >= 310
+PASS: floor funcs: 412 >= 281
+PASS: floor idiom: 120 >= 80
+PASS: floor none: 746 >= 300
+PASS: floor vm: 1199 >= 500
+PASS: FORMS identity (SIMD-off): identical -- 1940 pattern-stream artifacts, default vs -fno-memfn-simd
+PASS: FORMS movers (SIMD-on): FORMS is not "none" exactly on the 77 movers of 1940 pattern-stream artifacts

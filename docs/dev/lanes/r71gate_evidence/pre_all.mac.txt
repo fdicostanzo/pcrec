@@ -1,0 +1,21 @@
+# r71gate 2026-12-31: J=8 bash docs/dev/lanes/r71_evidence/time/pre71.sh build/pcrec docs/dev/lanes/r71_evidence/time/pop.tsv OUT gcc-16 'clang -target x86_64-apple-macos' (Mac, at 2aea0795e's pre71/jumps71, all 684 rows)
+pre gcc-16+clang -target x86_64-apple-macos COMPLETE rows 684 answers-fail 0 jumps-off 0 gated yes verdict ok
+# walk (walkstop.py, GATED on gcc*) by compiler | arm
+ 684 clang -target x86_64-apple-macos | base | 1.00
+ 684 clang -target x86_64-apple-macos | new | 1.00
+  33 gcc-16 | base | 1.00
+ 651 gcc-16 | base | 2.00
+ 684 gcc-16 | new | 1.00
+# jumps.py (RECORDED) by compiler | arm
+ 684 clang -target x86_64-apple-macos | base | 1.00
+ 483 clang -target x86_64-apple-macos | new | 1.00
+ 201 clang -target x86_64-apple-macos | new | ?
+  33 gcc-16 | base | 1.00
+ 651 gcc-16 | base | 2.00
+ 684 gcc-16 | new | 1.00
+# rows where the readers differ: compiler | arm | jumps.py -> walk
+ 201 clang -target x86_64-apple-macos | new | ? -> 1.00
+# jumps.py's reasons there
+ 201 branch je before a test of the probed value at N
+# NATURAL MUTANT: pre71's gate expression ($7 != "1.00") applied to arm base (B, the old 2-jump text) on gcc-16: rows off
+651

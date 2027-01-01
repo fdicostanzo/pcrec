@@ -1,0 +1,15 @@
+id	set	enc	icase	pattern_esc
+J01d4a09cd	def	byte	1	a*(?<=A)b
+J07a3295ff	nocap	byte	1	(?<=\\w)\\s*?a
+J38fc82ad1	nocap	byte	1	(?:a+)+b
+J390d3cd64	nocap	byte	1	(a|\\b)+(?1)b
+J3f97a2cc9	nocap	byte	0	(\\p{Lowercase}+)\\p{Uppercase}
+J5825bc97d	def	byte	0	[0-9]*aa[bc]
+J708f65037	def	byte	0	(?i)sel(?:ab)*ect
+J7404e4611	nocap	utf8	0	(?:^|,)[a-c]+\\d
+J7cd17299f	nocap	byte	0	(?:^|b)[a-c]+\\d
+J882182b26	def	utf8	0	\\w+\\s[0-9](?:$|\\s)
+Ja0dfb3ec0	def	byte	0	\\p{L}+[.?!]
+Ja71d852c9	def	utf8	0	(?:^|b)[a-c]+\\d
+Jab35df70b	nocap	byte	0	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+Jb17e7fcdd	def	byte	0	(?:^|,)[a-c]+\\d

@@ -364,6 +364,11 @@ typedef struct {
                            * of them; NULL elsewhere, where find_site states
                            * the term's own one alternative                  */
     int         nwalt;
+    bool        stream;   /* [MEMFN] R-70 the hit stream (mf_site.hit_stream,
+                           * MF_SITE_ABI 32): the caller's text runs this
+                           * site again from `pos` + 1 after a hit it does
+                           * not take. The landmark walk's LMHIT site only
+                           * (emit_dfa.c lm_find_of)                         */
 } PcrecFind;
 /* The memchr form's statement declares `const void *q`, the hit or NULL, in
  * the caller's block; nothing after it reads `q`. */

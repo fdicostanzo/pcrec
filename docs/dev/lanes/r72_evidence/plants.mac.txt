@@ -1,0 +1,13 @@
+clean: sec5 pass=32 fail=0
+S6033 plant REACH silent
+S6033 clean REACH printed
+S6033 plant: FAIL: [rotated walk] '\p{Lowercase}+\p{Uppercase}' (): the default artifact does not hold the #if block (rotated, hinted, #else plain) exactly once sec5 pass=24 fail=8
+S6074 plant REACH silent
+S6074 clean REACH printed
+S6074 plant: FAIL: [rotated walk] '\p{Lowercase}+\p{Uppercase}' (): the default artifact does not hold the #if block (rotated, hinted, #else plain) exactly once sec5 pass=20 fail=12
+S68 plant: builds yes (detector: test-codegen, not run on the Mac)
+S6073 plant REACH silent
+S6073 clean REACH printed
+S6073 plant: builds yes (detector: test-codegen, not run on the Mac)
+pffind.c restored
+PLANTS-DONE

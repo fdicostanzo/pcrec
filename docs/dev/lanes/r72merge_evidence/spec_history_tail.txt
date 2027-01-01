@@ -1,0 +1,7 @@
+PASS: [numbering] tuning: 77 numbered headings, anchors and depths consistent
+PASS: [numbering] tuning: all 427 paragraphs carry a label naming their own section
+PASS: [numbering] tuning: paragraphs run in order, 1..n per section
+checks passed: 187
+checks failed: 0
+checks passed: 11
+checks failed: 0

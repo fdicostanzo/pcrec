@@ -1,0 +1,14 @@
+== walk-rotated's texts (R-71, R-72): forced 44 rotated, unset 28 #if block, denied 34 plain, wrong 0 (must be 0)
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+FAIL: population kernels 40 < floor 96
+FAIL: population sites 160 < floor 384
+FAIL: (b) rows never chosen: fn/mfind-w16 fn/mfind-w32 
+failures:
+  - window family (run_g2_win.sh): checks failed: 2
+  - window family, traced (run_g2_win.sh): checks failed: 2
+  - find-any family (run_g2_any.py): checks failed: 1
+  - one-member family (run_g2_mfind.py): checks failed: 1
+  - rows: (b) rows never chosen: fn/mfind-w16 fn/mfind-w32 

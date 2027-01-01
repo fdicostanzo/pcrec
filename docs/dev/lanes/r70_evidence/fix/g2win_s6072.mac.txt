@@ -1,0 +1,36 @@
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: range
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: frame
+FAIL: the generator failed 2 sites
+FAIL: R-70 window hit-stream: control 1 of 1, refusals 0 of 2 (G2WSTREAM)
+FAIL: floor default loops report: 5 < 7
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: range
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: frame
+FAIL: head 0: the generator failed 2 sites
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: range
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: frame
+FAIL: head 1: the generator failed 2 sites
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: range
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: frame
+FAIL: head 2: the generator failed 2 sites
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: range
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: frame
+FAIL: head 4: the generator failed 2 sites
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: range
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: frame
+FAIL: head 8: the generator failed 2 sites
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: range
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: frame
+FAIL: head 16: the generator failed 2 sites
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: range
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: frame
+FAIL: head 24: the generator failed 2 sites
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: range
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: frame
+FAIL: head 32: the generator failed 2 sites
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: range
+FAIL: site -1: R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check: frame
+FAIL: head 64: the generator failed 2 sites
+FAIL: floor head 64 loops report: 5 < 7
+checks passed: 31811
+checks failed: 13
+rc=1
