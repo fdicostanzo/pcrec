@@ -30,7 +30,8 @@ the bump's own commit.**
   (the `gstart` row: every branch needs `\G`, or a compound part's one attempt) had no test at all, and a
   pre-check's `pos + K < n` wrapped for a start near `SIZE_MAX`. On the scan body the line MOVES (it stood with the
   start state's seed); on the attempt body it is ADDED. The VM hybrid's internal prefilter keeps its text, and
-  every other artifact moves in the `abi` digits only.
+  every other artifact moves in the `abi` digits only (a VM artifact whose `RX_ENGINE_WHY` quotes the byte size of
+  a DFA over the emitted-size cap counts the added line in that number).
 - **`rx_info.abi` was `122` ([MEMFN] R-64 U3, lane r64u3 2026-12-30; 121 -> 122;
   `match_api.md` §6.3.10¶4, ¶9 (the accounting sentence; cited as ¶8 until review r424 C18-7) and ¶15, `limits.md` §8.3¶1, `tuning.md` §2.43¶4, `registry.md` §6¶8a-¶8b).**
   THE WINDOW SEARCH'S BYTE WALK GAINS VECTOR LEVELS. `<PREFIX>_MEMFN_FORMS` gains four values,

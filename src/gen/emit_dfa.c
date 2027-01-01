@@ -16397,10 +16397,12 @@ static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent)
         /* [K290] match_api.md §3.1¶6: a start past the end answers 0. Tested
          * before anything reads the position: the pre-check's `pos + K < n`
          * wraps for a start near SIZE_MAX. The seed writers then leave it out
-         * (`front_tested`); the VM hybrid's prefilter, whose caller has
-         * tested, keeps theirs. */
-        emit_range_guard(c, &dfa_dir_forward);   /* [K290] scan front */
-        fwd.front_tested = true;
+         * (`front_tested`). Where this body is a VM's static prefilter its
+         * caller has tested, and the seed writers keep theirs. */
+        if (dfa_writes_entries(cx)) {
+            emit_range_guard(c, &dfa_dir_forward);   /* [K290] scan front */
+            fwd.front_tested = true;
+        }
         pcrec_emit_end_window_clamp(cx, c, "    ", "search_from", "subject_length");
         /* [FIND-MINW] after the clamp, which only narrows the window, and
          * before the pre-check, which scans it. */
@@ -17964,7 +17966,8 @@ static const char *attempt_entry(Ctx *cx, const char *fn, PcrecEntry ent)
         /* [K290] `emit_unanchored`'s front: before anything reads the
          * position. It is the attempt loop's only range test where the bound
          * is the start itself (`gstart`). */
-        emit_range_guard(c, &dfa_dir_forward);   /* [K290] attempt front */
+        if (dfa_writes_entries(cx))
+            emit_range_guard(c, &dfa_dir_forward);   /* [K290] attempt front */
         pcrec_emit_end_window_clamp(cx, c, "    ", "search_from", "subject_length");
         /* [FIND-MINW] `emit_unanchored`'s order: after the clamp, before
          * the pre-check. No width is known on this route today (the `width`

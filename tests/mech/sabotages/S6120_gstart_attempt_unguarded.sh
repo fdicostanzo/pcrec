@@ -7,5 +7,5 @@ SAB_DESC="the attempt body loses its range test, so under \\G a start past the e
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S6120."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        emit_range_guard(c, &dfa_dir_forward);   /* [K290] attempt front */'
-SAB_AFTER='        (void)0;   /* SABOTAGE S6120 */'
+SAB_BEFORE='            emit_range_guard(c, &dfa_dir_forward);   /* [K290] attempt front */'
+SAB_AFTER='            (void)0;   /* SABOTAGE S6120 */'

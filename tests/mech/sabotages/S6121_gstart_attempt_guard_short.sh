@@ -7,5 +7,5 @@ SAB_DESC="the attempt body range test is one short (refuses a start AT the end),
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S6121."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        emit_range_guard(c, &dfa_dir_forward);   /* [K290] attempt front */'
-SAB_AFTER='        pcrec_sb_puts(c, "    if (search_from >= subject_length) return 0;\n");   /* SABOTAGE S6121 */'
+SAB_BEFORE='            emit_range_guard(c, &dfa_dir_forward);   /* [K290] attempt front */'
+SAB_AFTER='            pcrec_sb_puts(c, "    if (search_from >= subject_length) return 0;\n");   /* SABOTAGE S6121 */'

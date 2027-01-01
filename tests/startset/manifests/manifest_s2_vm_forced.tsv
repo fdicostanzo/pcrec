@@ -6165,7 +6165,6 @@ tests/shown/anchored_starts.rxt:896	--features all --encoding=utf8	285c417c5c732
 tests/shown/anchored_starts.rxt:919	--features all	5e23787c5c6e283f6d3a5e29235c772b24
 tests/shown/anchored_starts.rxt:935	--features all --encoding=utf8	5e23787c5c6e283f6d3a5e29235c772b24
 tests/shown/backrefs.rxt:282	--features all --encoding=utf8	283f3a62283f3a28297c296b297b327d5c31
-tests/shown/literals_alt.rxt:327		666f6f5c642b
 tests/shown/literals_alt.rxt:338	--encoding=utf8	666f6f5c642b
 tests/shown/literals_alt.rxt:349		5b5e612d7a205d
 tests/shown/literals_alt.rxt:361	--encoding=utf8	5b5e612d7a205d
@@ -6752,3 +6751,8 @@ tests/mixed/unicode.rxt:111	-i --features all --encoding=utf8	283f3ac3a97cc3bc29
 tests/mixed/unicode.rxt:56	--features all --encoding=utf8	28c3a97cc3a829285c645c6429
 tests/mixed/unicode.rxt:67	--features all --encoding=utf8	285c642b29c3a9
 tests/mixed/unicode.rxt:77	--features all --encoding=utf8	283f3c3dc3a920295c772b
+# pinregen (2027-01-01): +4 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/base/startpos.rxt:243	--features all	283f6d295e666f6f626172
+tests/base/startpos.rxt:251		666f6f5c642b
+tests/base/startpos.rxt:258		5c772b666f6f5c772a
+tests/base/startpos.rxt:291	--encoding=utf8	c3a95c642b626172
