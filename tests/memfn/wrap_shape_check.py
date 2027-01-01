@@ -657,8 +657,11 @@ FLOORS = {("walk-vector", "byte"): 411, ("walk-vector", "utf8"): 122,
           # walk-loop: MEASURED by lane r67u1 on its tip build (gcc-16; the
           # corpus of a8c7020f0): the movers of the loop slot at the default
           # layer, every one in the declared shape. A move is a re-pin with its reason.
-          # (--every 1, 6803 byte / 6877 utf8 compiled patterns, 2026-12-30):
-          ("walk-loop", "byte"): 214, ("walk-loop", "utf8"): 104}
+          # (--every 1, 6803 byte / 6877 utf8 compiled patterns, 2026-12-30): 214 / 104.
+          # RE-PINNED by lane r69build (R-69, walk_bound.md §6.2; gcc-16, 2027-01-01) at the re-based tip:
+          # 222 / 108 over 6906 byte / 6977 utf8 compiled patterns, every one in the mended shape (the
+          # corpus grew with main since R-67's count; the band and d >= 0 rule are R-67's, unchanged).
+          ("walk-loop", "byte"): 222, ("walk-loop", "utf8"): 108}
 ENCS = {"byte": [], "utf8": ["-e", "utf8"]}
 # THE WITNESSES, each compiled at every --list-cpu-targets target row: the
 # pattern, its flags, and a substring its body's statement must hold (the
