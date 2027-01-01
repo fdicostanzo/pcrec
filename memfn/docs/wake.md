@@ -109,3 +109,22 @@ Rewritten 2026-12-31 ~05:25 by the kit session (the Mac, /Users/claude/pcrec), b
   - The one-change timing (d1fd52895 = c79f7622d, P1-P9 committed first) is QUEUED on main's box (~20:00-20:20). Main returns the tarball sha on lane/r70why-linux. Send it to r70why; it finishes, and then the kit relays the answer to main.
 - **The r444 coordinator** released the Mac lock at 19:26; the dual-sweep addendum is still owed, on its message.
 - **U3:** cloud test and recidentity at eb7d63825 are still QUEUED (the cloud is slow). When green, tell main U3 is ready at eb7d63825.
+
+## STATE UPDATE 2026-12-31 23:51 (supersedes everything above where they differ)
+- **U3 is ON MAIN:** b7e963b89 (merge ef1fc7513), abi 122. The last U3 fix was b65fdb7f6 (cut_control sorts under LC_ALL=C). Main mended two more sites of that class (check_targets.sh:142, run_g2.sh:352): take them at the next merge of main. Next abi numbers are main's: 123 K290, 124 unit C.
+- **R-70:** FAILS 32, kept unmerged (lane/memfn-r70 be94f8968). Its cause is ANSWERED (r70why 22ad231cc; responses notice e248f5e8c).
+- **R-71** (exp1: the rotated walk hinted __builtin_expect(C,1), OFF by default behind --memfn=walk-rotated) has been BUILT, reviewed, frozen and TIMED.
+  - Branch: lane/memfn-r71 at 59d2b693a (the frozen sha); review r451 filed 20013441a.
+  - **VERDICT FINAL FAILS 27.** gcc: 27 LOSS on 25 rows; FRESH FAILS 3. Losses on dense 9, none 7, records 4, shmix 4, shdense 3. The kit's prediction (losses only on dense and shdense) is REFUTED.
+  - clang: level (medians 0.98-1.02).
+  - Results are on lane/r71time-linux.
+  - Main has asked the OWNER whether to accept the gcc losses, with clang kept on today's loop by an #if in the form's text (allowed by D252). START NOTHING on R-71 until main writes.
+- **Freeze lesson (my error, 23:12):** a1e823574 committed the jobs with stale pins, probably because the jobs' --dry-run ran in the tree first. Never run a job in the tree a freeze commits from, and check the COMMITTED pins with git show before announcing a freeze sha.
+- **R-69:** the design r447 and code r448 come after R-70/R-71 (main's order).
+- **OWED:**
+  - a D252 note beside memfn/CLAUDE.md line 7 (a compiler #if in form text is allowed);
+  - the r444 addendum (verifier 11/11 HOLDS; the dual sweep);
+  - pruning: worktrees r64u3, r68a, r68b, r68whyx, r67design, r68design, r69why, r70why, r71c, r71 (after the owner rules), plus their scratch;
+  - archive lane/memfn-r68a;
+  - borrowtree-on-Darwin to main.
+- Lanes running: NONE.
