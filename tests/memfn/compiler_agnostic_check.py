@@ -65,7 +65,9 @@ FORM_WRITERS = {
 }
 # (d): witnesses whose artifact holds a compiler block, each with its FORM: (pattern, flags, deny, macro suffix)
 WITNESSES = [("\\d{8}", ["--no-captures"], "--memfn=no-walk-loop", "_WL"),
-             ("(?:[.!?])", ["--no-captures"], "--memfn=no-walk-loop", "_WL"),
+             # (R-69 v2, lane r69b: `(?:[.!?])`, a w = d = 0 site, writes WL's one arm and no block since P2;
+             # walk_bound.md rev 4 §2.5) a d > 0 site in its place, the third class with a block
+             ("[a-z][QXZ][a-z][a-z]", ["--no-captures"], "--memfn=no-walk-loop", "_WL"),
              ("[a-z]{2}[A-Z]", ["--no-captures"], "--memfn=no-walk-loop", "_WL"),
              ("(?:^|,)[a-c]+\\d", ["--no-captures"], "--memfn=no-walk-rotated", "_PFWALK")]
 

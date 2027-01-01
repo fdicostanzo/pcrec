@@ -16,6 +16,11 @@ arm64; never a verdict), PROPOSED. Rev 2's own probes: `docs/dev/lanes/r69d2_evi
 binaries `proto/mend` = rev 1 §2.3 on 40810e1a3, and `proto/r67` = R-67 as built = S6075's planted form; no kit was built).
 Rev 3's: `docs/dev/lanes/r69d3_evidence/` (DIRECTIONAL: the listing's reader as R-3 rules it, re-read on rev 2's texts).
 
+**Rev 4 (R-69 v2, lane r69b, 2027-01-01; DRAFT, NOT FROZEN until main's x86 listing of 2e68a0b40 is read, r69b_rulings.md
+R-0 item 3, R-2):** §2.5. At a site whose test is `(1)` (w = d = 0), WL is the `#else` loop under every compiler (P2); every
+other site keeps rev 3's gcc arm. P1 (one `while` walk on the pointer for every row) was built and FAILED the bar by listing.
+The cause, the bar and the counts are in §2.5, and the evidence is in `docs/dev/lanes/r69b_report.md`.
+
 ## 0. The design in one page
 
 - **The loop (§2).** R-67's gcc arm of `<UP>_MF<h>_WL`, with two changes and nothing else: the pointer limit is the STOP BYTE's
@@ -169,6 +174,43 @@ walk. R-67 merged both into one pointer limit at the window's bound; the mend re
   variable, but it is not the program r69why checked, and the verdict is x86. Untimed; D77.
 - **`__builtin_expect` moves**: refuted as the cause (r69why P1, P2).
 - **No test at w == d**: see §2.2 (R-2 item 2).
+
+### 2.5 Rev 4: the one-arm loop where the test is `(1)` (R-69 v2; lane r69b)
+
+- **The cause** (lane r69zwhy; READ on gcc-16 arm64, x86 OWED to main's listing):
+  - Rev 3's gcc arm `for (; P < L; P++) { if (__builtin_expect(!(STOP), 1)) continue; .. }` has its step placed by gcc AFTER the
+    stop test. A test branch that leaves on "not a stop" jumps forward to the step, and the step jumps back: TWO taken jumps a
+    non-stop byte.
+  - The `#else` walk `while (C < N && !STOP) C++;` has its step placed before the head: ONE taken jump.
+- **The bar** (R-0 item 2). It is read by a LISTING, `docs/dev/lanes/r69b_evidence/jumps_all.py`, a per-byte simulation of each
+  row's byte loop in O and N:
+  - no row of either population (fresh69.tsv, fresh69z.tsv; 323 rows) takes more taken jumps a non-stop byte in N than in O;
+  - the `wt test` rows keep their single back edge.
+- **P1 was tried and FAILED** (`r69b_evidence/arm64_O_P1.txt`). The text was `for (;;) { while (P < L && !(STOP)) P++; if (!(P <
+  L)) break; ..; P++; }`: 87 of 323 rows BAR FAIL.
+  - gcc merges the failed test's `P++` and the walk's step into one block after the test, which is the same two-jump shape.
+  - Four one-change variants of the text did not mend it (`arm64_p1_variants.txt`).
+- **P2 (this revision).**
+  - Where C-find's test writes no entry (`wf_test_is_true`, window_test.c, reading the ONE skip rule `wf_entry_skipped` that the
+    test's own writer reads), `wf_loop_define` calls `kit_compiler_block` with a NULL gcc arm. WL is then one `#define`, the
+    `#else` line, and no `#if` is written.
+  - With no test there is no stop path for the gcc arm's bound to save (r69why's gain). The `#else` text compiles to O's loop
+    instruction for instruction on all 323 rows (`arm64_O_N0else.txt`).
+  - Every other site keeps rev 3's two arms byte for byte.
+  - The deny `--memfn=no-walk-loop` still gives today's text, O's bytes but the abi number.
+- **Counts** (gcc-16 arm64, O = c51bc6c0a, all 323 rows):
+  - rev 3: 3 BAR FAIL (z0090, z0098, z0101);
+  - P1: 87;
+  - P2: 1. The one left is z0090 `\b[9ert]`, a w > d site (O 1 taken, N 2), the cause's shape where a test stands. P2 does not
+    reach it. R-2: P2 alone is not enough where w > d rows read 2; what w > d needs is OWED after main's x86 reading.
+  - 93 `wt test` rows take fewer jumps than O, and 1 has an uncond back edge.
+  - clang x86: `rx__search`/`rx_search` equal O's on 323 of 323 (`clangx86_ident_O_P2.txt`).
+- **Checks moved:**
+  - `tests/memfn/wrap_shape_check.py` reads the one-arm block: the clause `one-arm` (one arm exactly where WT is `(1)`) with
+    its planted control. Its four w = d = 0 witnesses now hold the one arm's text.
+  - `compiler_agnostic_check.py` (d) takes a d > 0 witness where `(?:[.!?])` (now one-arm) stood.
+- **Timing: OWED** (R-0 item 4). This is a change to the loop, so the owner's comment at `wf_loop_define` holds: a new timing is
+  owed before landing.
 
 ## 3. The bit test leaves R-69; the one draw
 

@@ -409,13 +409,16 @@ GNUC_IF = b"#if defined(__GNUC__) && !defined(__clang__)\n"
 # and lower, h the handle, H `<H>` (`rx_mf1_`), wt WT's body, g the gcc arm, o the `#else` arm, pair the PLACE
 # CLAUSE's two lines, o1 its one arm. The walk macro IN FORCE at the block is read separately (wl_wv_at): the last `#define` of
 # the site's WV before the block, the base walk macro's or bracket B's redefinition under a vector level.
+# THE ONE-ARM BLOCK (R-69 v2, P2, lane r69b; walk_bound.md rev 4 §2.5): where WT is `(1)` (w = d = 0) the kit
+# writes no `#if`: the WT line, then the `#else` line alone, as WL's one `#define` (group g absent). Which sites
+# take it is the one-arm clause's (wl_shape), read from WT's own body.
 WL_BLOCK = re.compile(
     rb"^#define (?P<up>\w+)_MF(?P<h>\d+)_WT\((?P<H>(?P<lo>\w+)_mf(?P=h)_)s, (?P=H)n, (?P=H)c\) (?P<wt>[^\n]*)\n"
-    + re.escape(GNUC_IF) +
+    rb"(?:" + re.escape(GNUC_IF) +
     rb"#define (?P=up)_MF(?P=h)_WL\((?P=H)s, (?P=H)n, (?P=H)c, (?P=H)f\) (?P<g>[^\n#]*)\n"
-    rb"#else\n"
+    rb"#else\n)?"
     rb"#define (?P=up)_MF(?P=h)_WL\((?P=H)s, (?P=H)n, (?P=H)c, (?P=H)f\) (?P<o>[^\n#]*)\n"
-    rb"#endif\n"
+    rb"(?(g)#endif\n)"
     rb"(?P<pair>#undef (?P=up)_MF(?P=h)_WL\n"
     rb"#define (?P=up)_MF(?P=h)_WL\((?P=H)s, (?P=H)n, (?P=H)c, (?P=H)f\) (?P<o1>[^\n#]*)\n)?", re.M)
 WV_LINE = rb"^(?:#undef %s\n)?#define %s\(%ss, %sn, %sc\) ([^\n]*)\n"
@@ -536,6 +539,7 @@ WL_CLAUSES = {
     "not-chain": "the walk's stop test is not a compare chain",
     "bound-folded": "bound folded",
     "literal": "the gcc arm is not the design's literal",
+    "one-arm": "P2's one-arm rule",
     "redefined": "is redefined between the WL block and its use",
     "uses": "not one use per defined site",
     "guarded": "bytes are not in the artifact's SIMD_GUARDED_BYTES",
@@ -578,8 +582,10 @@ def witness_probs(form, ok, mv, wtxt, holds, what, wcls):
     if form == "walk-loop" and wcls and wl_class(wtxt) != wcls:
         probs.append(f"witness lost its class: declared {wcls}, read {wl_class(wtxt)}")
     if form == "walk-loop":
-        body = WL_BLOCK.search(wtxt or b"")
-        body = body.group("g") if body and wl_site_ok(body) else None
+        bm = WL_BLOCK.search(wtxt or b"")
+        # the gcc arm's body; at a one-arm block (P2), the #else line and the walk macro in force there
+        body = (bm.group("g") or bm.group("o") + b" " + (wl_wv_at(wtxt, bm)[1] or b"")) if bm and wl_site_ok(bm) \
+            else None
     else:
         body = WV_DEF.search(wtxt or b"")
         body = body.group(6) if body and wv_stem_ok(body) else None
@@ -694,6 +700,11 @@ def wl_clause_controls(deny, dflt, layout, holds):
         gnu(folded) if folded else None)
     cut = re.sub(rb"if \(!\(" + re.escape(H) + rb"c( \+ \d+)? < " + re.escape(H) + rb"n\)\) break; ", b"", g, count=1)
     row("literal", "the gcc arm's window bound cut", {"literal"}, gnu(cut) if cut != g else None)
+    # P2 (R-69 v2): the gcc arm dropped at a site whose WT is not (1): the one-arm clause alone (the undo still holds)
+    two = GNUC_IF + b"#define " + wl + b"(" + H + b"s, " + H + b"n, " + H + b"c, " + H + b"f) " + g + b"\n#else\n"
+    row("one-arm", "the gcc arm dropped at a test site (\\d{8}: WT is not (1))", {"one-arm"},
+        dflt.replace(two, b"", 1).replace(b"\n#endif\n", b"\n", 1) if g and two in dflt and m.group("wt") != b"(1)"
+        else None)
     if use:
         redef = b"#undef " + wv + b"\n#define " + wv + b"(" + H + b"s, " + H + b"n, " + H + b"c) " + base + b"\n"
         after = dflt[m.end():m.end() + 160]
@@ -769,8 +780,14 @@ def wl_shape(deny, dflt, level=None):
             continue
         arms[name] = m.group("o").replace(b"if " + wt + b"(" + H + b"s, " + H + b"n, " + H + b"c) {",
                                           b"if " + m.group("wt") + b" {", 1)
+        one = m.group("g") is None
+        if one != (m.group("wt") == b"(1)"):
+            probs.append(f"{name.decode()}: P2's one-arm rule: WT is {m.group('wt')[:60]!r} and the block "
+                         f"{'has no' if one else 'has a'} gcc arm (one arm exactly where WT is (1))")
         want, folded = wl_gcc_arm(base, int(e.group(4) or 0), name in raised)
-        if want is None:
+        if one:
+            pass                # no gcc arm: no literal to compare (the walk is the #else line's)
+        elif want is None:
             probs.append(f"{name.decode()}: {folded}")
         elif m.group("g") == folded and folded != want:
             probs.append(f"{name.decode()}: bound folded: the gcc arm is R-67's first form (the window's bound "
@@ -862,15 +879,17 @@ WITNESSES = {"walk-vector": [
     ("([a-z]{2})[0-9]", ["--features", "all,bool-ops", "--no-captures"], "+ 2 < ", "B-walk, d = 2"),
     ("\\d{30}", ["--no-captures"], "while (", "B-walk beside a vector span (R-47's V)"),
 ], "walk-loop": [   # the substring is the gcc arm's (walk_loop.md §2.1; walk_bound.md §2, §6.2); the 5th
-                    # field is the witness's declared CLASS, read back from its artifact (wl_class)
+                    # field is the witness's declared CLASS, read back from its artifact (wl_class). A w = d = 0
+                    # witness's is the ONE arm's text since P2 (R-69 v2; walk_bound.md rev 4): the #else line and
+                    # the walk macro in force, so its chain is the walk macro's over `s[c]`
     ("\\d{8}", ["--no-captures"], "(*rx_mf1_p >= 48 && *rx_mf1_p <= 57)", "the chain, d = 0, w = 7", "d=0<w"),
     ("[a-z]{2}[A-Z]", ["--no-captures"], "rx_mf1_p[2] >= 65", "the chain, d = w = 2", "w=d>0"),
-    ("(?:[.!?])", ["--no-captures"], "*rx_mf1_p == 33 || *rx_mf1_p == 46 || *rx_mf1_p == 63",
+    ("(?:[.!?])", ["--no-captures"], "rx_mf1_s[rx_mf1_c] == 33 || rx_mf1_s[rx_mf1_c] == 46 || rx_mf1_s[rx_mf1_c] == 63",
      "the chain at three compares (n0569's set; R-67's bit test left, walk_bound.md §3.1)", "w=d=0"),
-    ("[^ac]", ["--no-captures"], "*rx_mf1_p <= 96 || *rx_mf1_p == 98 || *rx_mf1_p >= 100",
+    ("[^ac]", ["--no-captures"], "rx_mf1_s[rx_mf1_c] <= 96 || rx_mf1_s[rx_mf1_c] == 98 || rx_mf1_s[rx_mf1_c] >= 100",
      "the chain over the non-members' compares (R-67's negated bit test left)", "w=d=0"),
     # R-9 (RECHECK-1): constants within 64 values, members and non-members not: the chain, never a wrapped mask
-    ("[\\xbe\\xc3\\xc8-\\xff]", ["--no-captures"], "!((*rx_mf1_p == 190 || *rx_mf1_p == 195 || *rx_mf1_p >= 200))",
+    ("[\\xbe\\xc3\\xc8-\\xff]", ["--no-captures"], "!((rx_mf1_s[rx_mf1_c] == 190 || rx_mf1_s[rx_mf1_c] == 195 || rx_mf1_s[rx_mf1_c] >= 200))",
      "a mixed set: the chain (tests/memfn/walkloop_mixed.rxt pins its answers)", "w=d=0"),
     # R-12 (r426 LOOP-1): a RAISE site (a leading \b, a core offset < 0): the start clamped into [S, S + N]
     ("\\b[\\xc7-\\xff][A-Z]", ["--features", "all"], "rx_mf1_s + (rx_mf1_c < rx_mf1_n ? rx_mf1_c : rx_mf1_n)",
