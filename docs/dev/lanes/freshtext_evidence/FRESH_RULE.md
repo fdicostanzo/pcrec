@@ -9,7 +9,7 @@ Unit C was the faster one on three of them and lost on the list. Nothing else of
 Arms: main twice (t, u), unit C twice (b, c), and where the mend moves the text, the mend twice (m, n). Where it does not, unit C's numbers stand for the mend.
 
 **A cell** is a pattern and a kind of text: `M L E` from the pattern's own walk, `PM PF` prose that matches and that does not, `T` find-all, `W` long texts of the lists. Each call gets another text. A kind with fewer than 8 different texts is no cell; one with fewer
-than 32,768 is filled by drawing again, and counted. The value is the median over 10 placements in memory of the cheapest of the rounds.
+than 32,768 is filled by drawing again, and counted. Where a pass over 32,768 would take main more than 20 ms (the VM's tries, as in `^(?=([ab]+)+#)..`) the cell has as many texts as 20 ms allow. The value is the median over 10 placements in memory of the cheapest of the rounds.
 
 **Noise.** Of a cell: the largest of 3 cycles, the distance of the twins of main, that of unit C (of the mend, when the mend is asked), and today's cycles times the 95th percentile of the twins' relative distance. Of a class: the larger, over the two
 twin pairs, of the median distance in it, in cycles and in parts.

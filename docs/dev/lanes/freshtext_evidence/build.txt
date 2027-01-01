@@ -1,0 +1,4 @@
+patterns with the walker 703, bad 0; moved by the mend 16; calls an arm compared with main 242029605, matches 36643749
+cells by kind {'M': 485, 'L': 372, 'E': 650, 'PM': 315, 'PF': 661, 'T': 120, 'W': 10}
+of these with fewer than 32768 different texts {'E': 600, 'PM': 223, 'M': 108, 'L': 68, 'PF': 24} fewer than 1,024 different walks {'PM': 233, 'PF': 524, 'E': 516, 'M': 225, 'L': 128}
+cells with fewer texts, for the cost of a call: []

@@ -12,7 +12,7 @@ def one(a):
     if u == m: return k, kind, None
     f = '%s/%d' % (O, i); open(f + '.c', 'w', encoding='latin-1').write(m); w = [subprocess.run(['gcc', o, '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-c', f + '.c', '-o', f + '.o'], capture_output=True, text=True) for o in ('-O1', '-O2')]
     e = [re.search(r'RX_ENGINE "(\w+)', t)[1] for t in (u, m)]; old = u.count('switch (') ; new = m.count('switch (')
-    return k, kind, 'moved', len(re.findall('static const void \*const to', m)), old, new, m.count('goto *(at =='), '->'.join(e) if e[0] != e[1] else '', ' '.join(x.stderr[:200] for x in w if x.returncode) + (' GROUP STEP' if re.search(r'__groups\(const.*?static const void \*const to.*?\n}\n', m, re.S) else '')
+    return k, kind, 'moved', len(re.findall(r'static const void \*const to', m)), old, new, m.count('goto *(at == '), '->'.join(e) if e[0] != e[1] else '', ' '.join(x.stderr[:200] for x in w if x.returncode) + (' GROUP STEP' if re.search(r'__groups\(const.*?static const void \*const to.*?\n}\n', m, re.S) else '')
 if __name__ == '__main__':
     os.makedirs(O); P = {k: v[0] for k, v in K.population().items()}
     for name, L in ident.pops():

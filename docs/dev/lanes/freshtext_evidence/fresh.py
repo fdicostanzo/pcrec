@@ -25,7 +25,7 @@ def piece(R):
 class Walk:
     """random walks of main's machine, its live bytes drawn by their rates"""
     def __init__(w, m, R):
-        w.cls, w.tr, w.s0 = m; w.R = R; w.live = {}; w.suf = collections.defaultdict(list)
+        w.cls, w.tr, w.s0 = m; w.R = R; w.live = {}; w.suf = collections.defaultdict(list); w.most = 5
     def row(w, s):
         if s not in w.live:
             b = [b for b in range(256) if w.tr[s][w.cls[b]] >= 0]; c = []; t = 0
@@ -47,7 +47,7 @@ class Walk:
             if len(w.suf[s]) < 300: w.suf[s].append(t[j:])
             s = w.tr[s][w.cls[x]]
     def text(w, i):
-        o, s = w.go(w.R.choice((3, 6, 12, 24, 48))); z = i % 6
+        o, s = w.go(w.R.choice((3, 6, 12, 24, 48)[:w.most])); z = i % 6
         if i % 2 and w.suf.get(s): o += w.R.choice(w.suf[s])
         if z == 1: o += b'\n'
         if z == 2: o += piece(w.R)[:w.R.randrange(1, 30)]
@@ -67,6 +67,10 @@ def texts(d, k, m, R):
     """the pools, by kind: different texts, N or as many as were found"""
     pool = {z: {} for z in ('M', 'L', 'E', 'PM', 'PF')}; fam = form_of(k); w = Walk(m, R) if m[2] >= 0 else None; seeds = F.words(fam[1]) if fam else []
     if w:
+        # a pattern whose VM tries for milliseconds on a text of 40 bytes (`^(?=([ab]+)+#)..`): walks of 12 bytes at most
+        A.wr(d + '/ask', [w.text(i) for i in range(600)])
+        try: subprocess.run([d + '/x0', 'res', d + '/ask'], capture_output=True, timeout=2)
+        except subprocess.TimeoutExpired: w.most = 3
         for s in seeds: w.suf[w.s0].append(s.encode())
     def res(L): A.wr(d + '/ask', L); return [int(z) for z in A.must(d + '/x0', 'res', d + '/ask').split()]
     for turn in range(14 * max(1, N // 8192) if w else 0):
@@ -108,13 +112,16 @@ def one(a):
             q = random.Random('freshtext layout %d %d' % (n, j)); o = names[:]; q.shuffle(o); fs = []
             for p in o: open('%s/p%s.s' % (d, p), 'w').write('.text\n.p2align 6\n.skip %d, 0x90\n' % (16 * q.randrange(4) + 64 * q.randrange(256))); fs += ['%s/p%s.s' % (d, p), '%s/%s.o' % (d, p)]
             A.must('gcc', d + '/drv.o', *fs, '-o', '%s/x%d' % (d, j), '-z', 'noexecstack')
-        C, few, fam = texts(d, k, m, R); f['few'] = few; f['len'] = {}; f['different'] = {}; f['walks'] = {}; f['asked'] = [0, 0]
+        C, few, fam = texts(d, k, m, R); f['few'] = few; f['len'] = {}; f['different'] = {}; f['walks'] = {}; f['texts'] = {}; f['asked'] = [0, 0]
         w = Walk(m, R)
         for z, L in C.items(): f['different'][z] = len(set(L)); f['walks'][z] = len({t[:w.depth(t) + 1] for t in L}) if m[2] >= 0 else 1
         if f['start'] == 'any': al = [t for L in C.values() for t in L]; C['T'] = [b'\n'.join(R.choice(al) for _ in range(200)) for _ in range(40)]
         if fam:
             import wc
             C['W'] = [(s[:-5] + R.choice(F.words(fam[1]))[:9]).encode() for s in wc.pieces(fam[0][1] == '[', 256, 2600, 2)]
+        for z in C:           # a cell of dear calls (the VM's tries, not the walk) takes fewer texts: a pass is to take 20 ms at most
+            if z in 'TW': continue
+            A.wr(d + '/ask', C[z][:1024]); t0 = time.time(); A.must(d + '/x0', 'res', d + '/ask'); C[z] = C[z][:max(64, min(N, int(.02 / max(1e-9, (time.time() - t0 - .003) / 1024))))]; f['texts'][z] = len(C[z])
         for z, L in C.items():
             A.wr('%s/%s' % (d, z), L); f['len'][z] = round(sum(map(len, L)) / len(L), 1); r = [int(q) for q in A.must(d + '/x0', 'check', '%s/%s' % (d, z), '40' if z == 'T' else '3').split()]; f['asked'] = [f['asked'][0] + r[0], f['asked'][1] + r[1]]
         sz = {p: [int(z) for z in A.must('size', '%s/%s.o' % (d, p)).split('\n')[1].split()[:2]] for p in T}; f['obj'] = {p: sum(z) for p, z in sz.items()}; body = lambda t: len(re.sub(r'/\*.*?\*/', '', t, flags=re.S)); f['bytes'] = {p: body(t) for p, t in T.items()}
@@ -126,6 +133,7 @@ def build(base, unitc, mend, O, select='.'):
     json.dump(R, open(O + '/pop.json', 'w')); bad = [x for x in R if 'bad' in x]; ok = [x for x in R if 'bad' not in x]
     print('patterns with the walker %d, bad %d; moved by the mend %d; calls an arm compared with main %d, matches %d' % (len(R), len(bad), sum(x['moved'] for x in ok), sum(x['asked'][0] for x in ok), sum(x['asked'][1] for x in ok)))
     print('cells by kind', dict(collections.Counter(z for x in ok for z in x['len']))); print('of these with fewer than %d different texts' % N, dict(collections.Counter(z for x in ok for z, v in x['different'].items() if v < N)), 'fewer than 1,024 different walks', dict(collections.Counter(z for x in ok for z, v in x['walks'].items() if v < 1024)))
+    print('cells with fewer texts, for the cost of a call:', [(x['n'], z, v) for x in ok for z, v in x['texts'].items() if v < N])
     for x in bad: print('BAD', x['n'], x['k'], x['bad'])
     return bool(bad)
 def timed(O, core, lay, rounds, fn):
@@ -134,7 +142,7 @@ def timed(O, core, lay, rounds, fn):
         for j in lay:
             for n, x in X.items():
                 r = subprocess.run(['setarch', '-R', 'taskset', '-c', core, '%s/%d/x%d' % (O, n, j), 'time', str(j), str(rounds), str(LEAST), *[q for z in x['len'] for q in (z, '%s/%d/%s' % (O, n, z))]], capture_output=True, text=True, timeout=600); assert r.returncode == 0, (n, r.stderr)
-                for l in r.stdout.splitlines(): w.write('%d\t%s\t%d\n' % (n, l, j)); z, _, *v = l.split('\t'); used += float(v[3]) * (40 if z == 'T' else 256 if z == 'W' else N)
+                for l in r.stdout.splitlines(): w.write('%d\t%s\t%d\n' % (n, l, j)); z, _, *v = l.split('\t'); used += float(v[3]) * x['texts'].get(z, 40 if z == 'T' else 256)
             print('placement', j, 'load', os.getloadavg(), '%.0f s' % (time.time() - t0), flush=True)
     return time.time() - t0, used / 1e9 / len(lay)
 def learn(O, core, sizes):

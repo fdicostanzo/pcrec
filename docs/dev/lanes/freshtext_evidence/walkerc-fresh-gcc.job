@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# walkerc-fresh-gcc: TIMING of unit C, and of unit C with the mend, on texts that come once (docs/dev/lanes/freshtext_evidence/FRESH_RULE.md; gcc).
+# The programs are built already (fresh.py build into $O: main c51bc6c0a, unit C b7e608c35, the mend that with mend.diff). This job only times them,
+# one core, ten placements. The verdict is read after: python3 -I ana.py verdict $O CELLS.tsv
+# boxqueue runs a COPY of this file, so every path is a literal.
+set -u
+T=/home/pcrec/projects/pcrec/worktrees/freshtext
+E=$T/docs/dev/lanes/freshtext_evidence
+O=/var/tmp/pcrec-pcrec/scratch/freshtext/prog
+CORE=6
+RULE_SHA=9e57ddfe0b0d0a973c0648d4655993d1efae4d271ef93062a8dc895ace7ba7ba
+POP_SHA=56368eef946dff546eacfec8189f4c9372216bbe426caf671e3cab98f3f6f230
+PROG_SHA=3f6eaf4f7ba5b2542aa42893922dd9e158fed66cf284bb8a978e0d8c9e1d6f45
+checks() {
+    [ "$(sha256sum "$E/FRESH_RULE.md" | cut -d' ' -f1)" = "$RULE_SHA" ] || { echo "the rule is not the frozen one" >&2; return 1; }
+    [ "$(sha256sum "$O/pop.json" | cut -d' ' -f1)" = "$POP_SHA" ] || { echo "the programs are not the ones built" >&2; return 1; }
+    [ "$(sha256sum "$E/fresh.py" | cut -d' ' -f1)" = "$PROG_SHA" ] || { echo "fresh.py is not the frozen one" >&2; return 1; }
+    ! ls "$O"/raw.*.tsv >/dev/null 2>&1 || { echo "$O holds a result already" >&2; return 1; }
+}
+case "${1:-}" in
+    --dry-run)
+        checks || exit 1
+        echo "would time the programs of $O: python3 -I $E/fresh.py time $O $CORE (10 placements, core $CORE)"
+        echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est 900"; echo "boxqueue: idle-ok"
+        echo "boxqueue: not-before 2027-01-02T01:45"
+        echo 'boxqueue: expect placements=10 lines=^placement [0-9]+ load'
+        exit 0 ;;
+    --ready)
+        l=$(cut -d. -f1 /proc/loadavg); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
+        "$T/scripts/loadshame" --present >/dev/null 2>&1 || { echo "box not quiet (loadshame --present names a loader)"; exit 75; }
+        exit 0 ;;
+esac
+checks || exit 1
+exec env FRESH_N=32768 python3 -I "$E/fresh.py" time "$O" "$CORE"

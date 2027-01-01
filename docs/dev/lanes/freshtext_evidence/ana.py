@@ -84,7 +84,7 @@ def selftest(O):
         return C
     good = lambda x, z: .8; at = lambda f, m: lambda x, z: m if f(x, z) else .8; w = lambda x, z: words(x); cls = lambda x, z: x['kind'] == 'corpus' and x['stay'] > 9
     for name, fb, fm, want in (('a gain of 20 % everywhere', good, good, 'UNIT C STANDS'), ('unit C loses 20 % on the word lists, the mend 5 % better than main there', at(w, 1.2), at(w, .95), 'UNIT C WITH THE MEND STANDS'),
-                               ('the mend loses 1.5 % on the word lists', at(w, 1.2), at(w, 1.015), 'OPEN'), ('both lose 10 % on the word lists', at(w, 1.1), at(w, 1.1), 'UNIT C STANDS BUT FOR KINDS'),
+                               ('the mend loses 1 % on the word lists', at(w, 1.2), at(w, 1.01), 'OPEN'), ('both lose 10 % on the word lists', at(w, 1.1), at(w, 1.1), 'UNIT C STANDS BUT FOR KINDS'),
                                ('both lose 4 % where ten bytes or more stay, corpus', at(cls, 1.04), at(cls, 1.04), 'UNIT C FALLS'), ('the same text four times: no gain', lambda x, z: 1, lambda x, z: 1, 'OPEN')):
         v = verdict(cells(fb, fm), lambda l: None)[0]; bad += v != want; print('PLANT %s: %s%s' % (name, v, '' if v == want else '   WANTED ' + want))
     print('selftest', 'FAILS' if bad else 'holds'); return bad

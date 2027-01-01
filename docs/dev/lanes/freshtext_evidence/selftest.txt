@@ -1,0 +1,7 @@
+PLANT a gain of 20 % everywhere: UNIT C STANDS
+PLANT unit C loses 20 % on the word lists, the mend 5 % better than main there: UNIT C WITH THE MEND STANDS
+PLANT the mend loses 1 % on the word lists: OPEN
+PLANT both lose 10 % on the word lists: UNIT C STANDS BUT FOR KINDS
+PLANT both lose 4 % where ten bytes or more stay, corpus: UNIT C FALLS
+PLANT the same text four times: no gain: OPEN
+selftest holds

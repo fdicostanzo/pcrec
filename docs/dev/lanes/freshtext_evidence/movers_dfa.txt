@@ -1,0 +1,28 @@
+--engine=dfa : patterns 18827 accepted 13800 moved 26 with the entry by an address 15 engine moved 0
+Counter({'word lists behind a free run': 10, 'group step: corpus': 8, 'corpus': 4, 'group step: anchored': 2, 'tests/mixed': 1, 'group step: big': 1})
+word lists behind a free run           tables   39, switches   39 to    0, entry 1    ^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+word lists behind a free run           tables   85, switches   85 to    0, entry 1    ^.*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimis
+word lists behind a free run           tables  274, switches  274 to    0, entry 1    ^.*(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|
+word lists behind a free run           tables   35, switches   35 to    0, entry 1    \G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+word lists behind a free run           tables   76, switches   76 to    0, entry 1    \G.*?(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mim
+word lists behind a free run           tables  239, switches  239 to    0, entry 1    \G.*?(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogus
+word lists behind a free run           tables   39, switches   39 to    0, entry 1    ^[a-z]*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$
+word lists behind a free run           tables   85, switches   85 to    0, entry 1    ^[a-z]*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|m
+word lists behind a free run           tables  276, switches  276 to    0, entry 1    ^[a-z]*(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cog
+word lists behind a free run       i   tables   85, switches   85 to    0, entry 1    ^.*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimis
+tests/mixed                            tables    9, switches   30 to   21, entry 0    (?m:^)(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)(?m:$)
+corpus                                 tables   40, switches   40 to    0, entry 0    (?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+corpus                                 tables    1, switches    1 to    0, entry 0    ^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$
+corpus                                 tables   39, switches   39 to    0, entry 1    (?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+corpus                                 tables    2, switches   29 to   27, entry 0    (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+group step: big                    d   tables    2, switches    7 to    5, entry 0   GROUP STEP  (?:username|USERNAME|user|USER)[ \t]*=[ \t]*["']([a-zA-Z0-9.@_\-+]{3,30})["']\s*[,;]?\s*(?
+group step: anchored               d   tables    2, switches    6 to    4, entry 0   GROUP STEP  ((\n|a)((?:[a-c]){0,3}?)(b| |$)(?i:a)\W(?s:.))??
+group step: anchored               d   tables    1, switches   10 to    9, entry 0   GROUP STEP  (?:((?:\W|a)((?i:a)){2,}(\W|[^a])[^a])){0,2}(?:$|b)
+group step: corpus                 d   tables   39, switches   39 to    0, entry 1    ^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+group step: corpus                 d   tables   40, switches   40 to    0, entry 0    (?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+group step: corpus                 d   tables   35, switches   35 to    0, entry 1    \G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+group step: corpus                 d   tables   39, switches   39 to    0, entry 1    ^[a-z]*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$
+group step: corpus                 d   tables    1, switches    1 to    0, entry 0    ^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$
+group step: corpus                 d   tables   39, switches   39 to    0, entry 1    (?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+group step: corpus                 d   tables    2, switches   29 to   27, entry 0    (?m:^)(?:.*&.*ERROR.*&~.*healthcheck.*)(?m:$)
+group step: corpus                 d   tables    9, switches   30 to   21, entry 0    (?m:^)(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)(?m:$)
