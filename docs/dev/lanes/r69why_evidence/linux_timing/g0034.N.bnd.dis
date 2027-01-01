@@ -1,0 +1,66 @@
+00000000000021a0 <rx__search>:
+    21a0:	mov    %rdx,%rax
+    21a3:	mov    %rdi,%r8
+    21a6:	mov    %rcx,%r9
+    21a9:	mov    %rsi,%rdi
+    21ac:	xor    %edx,%edx
+    21ae:	cmp    %rax,%rsi
+    21b1:	jb     225d <rx__search+0xbd>
+    21b7:	add    %r8,%rax
+    21ba:	lea    (%r8,%rsi,1),%rcx
+    21be:	cmp    %rcx,%rax
+    21c1:	jb     21e9 <rx__search+0x49>
+    21c3:	jmp    225d <rx__search+0xbd>
+    21c8:	xchg   %ax,%ax
+    21ca:	data16 cs nopw 0x0(%rax,%rax,1)
+    21d5:	data16 cs nopw 0x0(%rax,%rax,1)
+    21e0:	add    $0x1,%rax
+    21e4:	cmp    %rax,%rcx
+    21e7:	je     2260 <rx__search+0xc0>
+    21e9:	movzbl (%rax),%esi
+    21ec:	lea    -0x50(%rsi),%edx
+    21ef:	cmp    $0x2,%dl
+    21f2:	ja     21e0 <rx__search+0x40>
+    21f4:	mov    %rax,%rsi
+    21f7:	sub    %r8,%rsi
+    21fa:	lea    0x2(%rsi),%rdx
+    21fe:	cmp    %rdi,%rdx
+    2201:	jae    2260 <rx__search+0xc0>
+    2203:	movzbl 0x1(%rax),%edx
+    2207:	sub    $0x50,%edx
+    220a:	cmp    $0x2,%dl
+    220d:	ja     21e0 <rx__search+0x40>
+    220f:	movzbl 0x2(%rax),%edx
+    2213:	sub    $0x61,%edx
+    2216:	cmp    $0x19,%dl
+    2219:	ja     21e0 <rx__search+0x40>
+    221b:	lea    0x3(%rsi),%r10
+    221f:	cmp    %rdi,%r10
+    2222:	jae    2242 <rx__search+0xa2>
+    2224:	movzbl 0x3(%rax),%edx
+    2228:	lea    -0x3a(%rdx),%r11d
+    222c:	cmp    $0x26,%r11b
+    2230:	ja     2268 <rx__search+0xc8>
+    2232:	movabs $0xffffffa1ffffff80,%rdx
+    223c:	bt     %r11,%rdx
+    2240:	jb     21e0 <rx__search+0x40>
+    2242:	cmp    %rsi,%rdi
+    2245:	sete   %al
+    2248:	test   %al,%al
+    224a:	jne    2260 <rx__search+0xc0>
+    224c:	test   %r9,%r9
+    224f:	je     2258 <rx__search+0xb8>
+    2251:	mov    %rsi,(%r9)
+    2254:	mov    %r10,0x8(%r9)
+    2258:	mov    $0x1,%edx
+    225d:	mov    %edx,%eax
+    225f:	ret
+    2260:	xor    %edx,%edx
+    2262:	mov    %edx,%eax
+    2264:	ret
+    2265:	nopl   (%rax)
+    2268:	sub    $0x30,%edx
+    226b:	cmp    $0x4a,%dl
+    226e:	jbe    21e0 <rx__search+0x40>
+    2274:	jmp    2242 <rx__search+0xa2>
+    2276:	cs nopw 0x0(%rax,%rax,1)

@@ -1,0 +1,58 @@
+0000000000002080 <rx__search>:
+    2080:	movabs $0xffffffa1ffffff80,%r9
+    208a:	mov    %rdx,%rax
+    208d:	mov    %rcx,%r10
+    2090:	xor    %edx,%edx
+    2092:	cmp    %rax,%rsi
+    2095:	jae    20c4 <rx__search+0x44>
+    2097:	jmp    2131 <rx__search+0xb1>
+    209c:	nopl   0x0(%rax)
+    20a0:	bt     %rcx,%r9
+    20a4:	jae    2116 <rx__search+0x96>
+    20a6:	nopl   0x0(%rax)
+    20aa:	data16 cs nopw 0x0(%rax,%rax,1)
+    20b5:	data16 cs nopw 0x0(%rax,%rax,1)
+    20c0:	add    $0x1,%rax
+    20c4:	cmp    %rsi,%rax
+    20c7:	jae    20d5 <rx__search+0x55>
+    20c9:	movzbl (%rdi,%rax,1),%ecx
+    20cd:	lea    -0x50(%rcx),%edx
+    20d0:	cmp    $0x2,%dl
+    20d3:	ja     20c0 <rx__search+0x40>
+    20d5:	lea    0x2(%rax),%rdx
+    20d9:	cmp    %rsi,%rdx
+    20dc:	jae    2138 <rx__search+0xb8>
+    20de:	movzbl 0x1(%rdi,%rax,1),%ecx
+    20e3:	lea    -0x50(%rcx),%edx
+    20e6:	cmp    $0x2,%dl
+    20e9:	ja     20c0 <rx__search+0x40>
+    20eb:	movzbl 0x2(%rdi,%rax,1),%ecx
+    20f0:	lea    -0x61(%rcx),%edx
+    20f3:	cmp    $0x19,%dl
+    20f6:	ja     20c0 <rx__search+0x40>
+    20f8:	lea    0x3(%rax),%r8
+    20fc:	cmp    %rsi,%r8
+    20ff:	jae    2116 <rx__search+0x96>
+    2101:	movzbl 0x3(%rdi,%rax,1),%edx
+    2106:	lea    -0x3a(%rdx),%ecx
+    2109:	cmp    $0x26,%cl
+    210c:	jbe    20a0 <rx__search+0x20>
+    210e:	sub    $0x30,%edx
+    2111:	cmp    $0x4a,%dl
+    2114:	jbe    20c0 <rx__search+0x40>
+    2116:	cmp    %rsi,%rax
+    2119:	sete   %dl
+    211c:	test   %dl,%dl
+    211e:	jne    2138 <rx__search+0xb8>
+    2120:	test   %r10,%r10
+    2123:	je     212c <rx__search+0xac>
+    2125:	mov    %rax,(%r10)
+    2128:	mov    %r8,0x8(%r10)
+    212c:	mov    $0x1,%edx
+    2131:	mov    %edx,%eax
+    2133:	ret
+    2134:	nopl   0x0(%rax)
+    2138:	xor    %edx,%edx
+    213a:	mov    %edx,%eax
+    213c:	ret
+    213d:	nopl   (%rax)

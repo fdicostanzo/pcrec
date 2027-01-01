@@ -1,0 +1,56 @@
+0000000000002080 <rx__search>:
+    2080:	mov    %rsi,%r8
+    2083:	mov    %rcx,%r10
+    2086:	xor    %eax,%eax
+    2088:	cmp    %rdx,%rsi
+    208b:	jb     20a0 <rx__search+0x20>
+    208d:	movabs $0xffffffa1ffffff80,%r11
+    2097:	lea    0x2(%rdx),%rcx
+    209b:	cmp    %rsi,%rcx
+    209e:	jb     20d3 <rx__search+0x53>
+    20a0:	ret
+    20a1:	nopl   0x0(%rax)
+    20a8:	movzbl 0x1(%rdi,%rsi,1),%eax
+    20ad:	sub    $0x61,%eax
+    20b0:	cmp    $0x19,%al
+    20b2:	ja     20f2 <rx__search+0x72>
+    20b4:	cmp    %r8,%rcx
+    20b7:	jae    2107 <rx__search+0x87>
+    20b9:	movzbl 0x2(%rdi,%rsi,1),%eax
+    20be:	lea    -0x3a(%rax),%r9d
+    20c2:	cmp    $0x26,%r9b
+    20c6:	ja     2100 <rx__search+0x80>
+    20c8:	bt     %r9,%r11
+    20cc:	jae    2107 <rx__search+0x87>
+    20ce:	xchg   %ax,%ax
+    20d0:	mov    %rsi,%rdx
+    20d3:	movzbl (%rdi,%rdx,1),%eax
+    20d7:	lea    0x1(%rdx),%rsi
+    20db:	add    $0x1,%rcx
+    20df:	sub    $0x50,%eax
+    20e2:	cmp    $0x2,%al
+    20e4:	ja     20f2 <rx__search+0x72>
+    20e6:	movzbl 0x1(%rdi,%rdx,1),%eax
+    20eb:	sub    $0x50,%eax
+    20ee:	cmp    $0x2,%al
+    20f0:	jbe    20a8 <rx__search+0x28>
+    20f2:	cmp    %r8,%rcx
+    20f5:	jb     20d0 <rx__search+0x50>
+    20f7:	xor    %eax,%eax
+    20f9:	ret
+    20fa:	nopw   0x0(%rax,%rax,1)
+    2100:	sub    $0x30,%eax
+    2103:	cmp    $0x4a,%al
+    2105:	jbe    20d0 <rx__search+0x50>
+    2107:	cmp    %rdx,%r8
+    210a:	sete   %al
+    210d:	test   %al,%al
+    210f:	jne    20f7 <rx__search+0x77>
+    2111:	test   %r10,%r10
+    2114:	je     2121 <rx__search+0xa1>
+    2116:	mov    %rdx,(%r10)
+    2119:	add    $0x3,%rdx
+    211d:	mov    %rdx,0x8(%r10)
+    2121:	mov    $0x1,%eax
+    2126:	ret
+    2127:	nopw   0x0(%rax,%rax,1)
