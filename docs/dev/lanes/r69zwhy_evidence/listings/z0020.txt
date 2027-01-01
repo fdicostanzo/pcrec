@@ -1,0 +1,256 @@
+######## z0020 O.gcc (gcc-16 -O2, arm64)
+_rx__search:
+	cmp	x2, x1
+	bhi	L2
+	bcs	L2
+	.p2align 5,,15
+L3:
+	ldrb	w5, [x0, x2]
+	add	x4, x2, 1
+	cmp	w5, 113
+	bhi	L18
+	cmp	x1, x4
+	bhi	L8
+L2:
+	mov	w0, 0
+	ret
+	.p2align 2,,3
+L18:
+	cmp	x1, x4
+	bls	L19
+	ldrb	w5, [x0, x4]
+	cmp	w5, 120
+	bne	L7
+L8:
+	mov	x2, x4
+	b	L3
+	.p2align 2,,3
+L19:
+	cmp	x1, x2
+	beq	L2
+L7:
+	cbz	x3, L9
+	stp	x2, x4, [x3]
+L9:
+	mov	w0, 1
+	ret
+######## z0020 N.gcc (gcc-16 -O2, arm64)
+_rx__search:
+	cmp	x2, x1
+	bhi	L17
+	add	x4, x0, x2
+	add	x0, x0, x1
+	cmp	x4, x0
+	bcc	L18
+	b	L17
+	.p2align 2,,3
+L20:
+	add	x4, x4, 1
+	mov	x2, x5
+	cmp	x0, x4
+	beq	L17
+L18:
+	ldrb	w6, [x4]
+	add	x5, x2, 1
+	cmp	w6, 113
+	bls	L20
+	cmp	x2, x1
+	bcs	L17
+	cmp	x1, x5
+	bls	L21
+	ldrb	w6, [x4, 1]
+	cmp	w6, 120
+	beq	L20
+L21:
+	cbz	x3, L23
+	stp	x2, x5, [x3]
+L23:
+	mov	w0, 1
+	ret
+	.p2align 2,,3
+L17:
+	mov	w0, 0
+	ret
+######## z0020 Nelse.gcc (gcc-16 -O2, arm64)
+_rx__search:
+	cmp	x2, x1
+	bhi	L2
+	bcs	L2
+	.p2align 5,,15
+L3:
+	ldrb	w5, [x0, x2]
+	add	x4, x2, 1
+	cmp	w5, 113
+	bhi	L18
+	cmp	x1, x4
+	bhi	L8
+L2:
+	mov	w0, 0
+	ret
+	.p2align 2,,3
+L18:
+	cmp	x1, x4
+	bls	L19
+	ldrb	w5, [x0, x4]
+	cmp	w5, 120
+	bne	L7
+L8:
+	mov	x2, x4
+	b	L3
+	.p2align 2,,3
+L19:
+	cmp	x1, x2
+	beq	L2
+L7:
+	cbz	x3, L9
+	stp	x2, x4, [x3]
+L9:
+	mov	w0, 1
+	ret
+######## z0020 Nnoexp.gcc (gcc-16 -O2, arm64)
+_rx__search:
+	cmp	x2, x1
+	bhi	L2
+	add	x4, x0, x2
+	add	x0, x0, x1
+	cmp	x4, x0
+	bcc	L3
+	b	L2
+	.p2align 2,,3
+L12:
+	cmp	x2, x1
+	bcs	L2
+	add	x5, x2, 1
+	cmp	x1, x5
+	bls	L6
+	ldrb	w6, [x4, 1]
+	cmp	w6, 120
+	bne	L6
+	add	x4, x4, 1
+	mov	x2, x5
+	cmp	x0, x4
+	beq	L2
+L3:
+	ldrb	w5, [x4]
+	cmp	w5, 113
+	bhi	L12
+	add	x5, x2, 1
+	add	x4, x4, 1
+	mov	x2, x5
+	cmp	x0, x4
+	bne	L3
+L2:
+	mov	w0, 0
+	ret
+	.p2align 2,,3
+L6:
+	cbz	x3, L8
+	stp	x2, x5, [x3]
+L8:
+	mov	w0, 1
+	ret
+######## z0020 O.lons0 (gcc-16 -O2, arm64)
+_rx__search:
+	cmp	x2, x1
+	bhi	L2
+	bcs	L2
+	.p2align 5,,15
+L3:
+	ldrb	w5, [x0, x2]
+	add	x4, x2, 1
+	cmp	w5, 113
+	bhi	L16
+	cmp	x4, x1
+	bcc	L7
+L2:
+	mov	w0, 0
+	ret
+	.p2align 2,,3
+L16:
+	cmp	x4, x1
+	bcs	L6
+	ldrb	w5, [x0, x4]
+	cmp	w5, 120
+	bne	L6
+L7:
+	mov	x2, x4
+	b	L3
+	.p2align 2,,3
+L6:
+	cmp	x2, x1
+	beq	L2
+	cbz	x3, L8
+	stp	x2, x4, [x3]
+L8:
+	mov	w0, 1
+	ret
+######## z0020 N.lons0 (gcc-16 -O2, arm64)
+_rx__search:
+	cmp	x2, x1
+	bhi	L19
+	add	x4, x0, x2
+	add	x0, x0, x1
+	cmp	x4, x0
+	bcc	L22
+	b	L19
+	.p2align 2,,3
+L20:
+	add	x4, x4, 1
+	mov	x2, x5
+	cmp	x0, x4
+	beq	L19
+L22:
+	ldrb	w6, [x4]
+	add	x5, x2, 1
+	cmp	w6, 113
+	bls	L20
+	cmp	x1, x2
+	bls	L19
+	cmp	x1, x5
+	bls	L21
+	ldrb	w6, [x4, 1]
+	cmp	w6, 120
+	beq	L20
+L21:
+	cbz	x3, L24
+	stp	x2, x5, [x3]
+L24:
+	mov	w0, 1
+	ret
+	.p2align 2,,3
+L19:
+	mov	w0, 0
+	ret
+######## z0020 clang x86 -O2 (O; N is equal: see the md5 line)
+	pushq	%rbp
+	movq	%rsp, %rbp
+	xorl	%eax, %eax
+	cmpq	%rsi, %rdx
+	jbe	LBB0_1
+LBB0_9:
+	popq	%rbp
+	retq
+	cmpq	%rsi, %rdx
+	jae	LBB0_9
+	movq	%rdx, %r8
+	cmpb	$113, (%rdi,%r8)
+	ja	LBB0_5
+	incq	%r8
+	cmpq	%r8, %rsi
+	jne	LBB0_3
+	jmp	LBB0_9
+	leaq	1(%r8), %rdx
+	cmpq	%rsi, %rdx
+	jae	LBB0_7
+	cmpb	$120, 1(%rdi,%r8)
+	je	LBB0_1
+LBB0_7:
+	movl	$1, %eax
+	testq	%rcx, %rcx
+	je	LBB0_9
+	movq	%r8, (%rcx)
+	incq	%r8
+	movq	%r8, 8(%rcx)
+	popq	%rbp
+	retq
+######## z0020 clang x86 rx_search O==N: yes
