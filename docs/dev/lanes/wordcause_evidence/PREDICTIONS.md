@@ -47,3 +47,9 @@ Round 4 (round4.txt, round4_counters.txt): z = x but for one list, so the late a
 S was won because 1,024 texts called again and again are learnt by heart.
 Eleven lists of 8 words that differ only in how often a word's first letter comes. p = what the staying bytes weigh, by pcrec's own default rates, among the bytes that do not end the walk.
 Prediction: with tables (l against x) and with switches (c against w) the loop loses below p = 0.75 and wins above 0.85.
+
+## Round 6, written after round 5 and before any cycle of its new arms
+
+Round 5 (round5_sweep.txt): the loop against no loop crosses near p = 0.8, as guessed, in unit C's text. But main, which has no loop, is the fastest or equal at every p up to 0.98; x, which should be main, is up to 1.9 cycles dearer where p is high.
+Seen in the assembly of x: the walk enters s0 at the text's first byte, gcc drops the end test there and keeps ONE copy of s0's jump for the entry and the state, so each byte that stays takes a direct `jmp` more (1.69 taken jumps a byte, main 1.00). Main enters by an address and is spared.
+Arms: `e` = x with the entry by an address; `q` = l with it. Prediction: e = main within 0.5 on all lists and the whole sweep; then main and unit C differ by the loop and the switch's jump, and nothing else. m (main with a loop) against main: the loop pays only above p = 0.9.

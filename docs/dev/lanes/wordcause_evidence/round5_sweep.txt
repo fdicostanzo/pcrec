@@ -1,0 +1,220 @@
+
+begun by zjqxk, W4, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    2.46     0.015     0.014     1.003     2.004     0.000     0.000     0.000     5.401
+u main again              2.46     0.016     0.015     1.003     2.004     0.000     0.000     0.000     5.416
+c unit C                  2.60     0.021     0.009     2.003     3.018     0.000     0.000     0.000     7.355
+d unit C again            2.61     0.021     0.009     2.003     3.018     0.000     0.000     0.000     7.375
+w unit C, no loop         3.48     0.015     0.014     1.004     3.005     0.000     0.000     0.000     8.560
+l C with tables           2.55     0.021     0.009     1.016     2.989     0.000     0.000     0.000     5.947
+x C tables no loop        4.38     0.015     0.015     1.988     2.989     0.000     0.000     0.000    16.544
+
+begun by zjqxk, P31, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    3.07     0.022     0.021     1.220     2.311     0.000     0.000     0.000     7.187
+u main again              3.14     0.021     0.021     1.220     2.311     0.000     0.000     0.000     7.771
+c unit C                  3.21     0.031     0.009     2.215     3.286     0.000     0.000     0.012     9.954
+d unit C again            3.23     0.031     0.009     2.215     3.286     0.000     0.000     0.015    10.038
+w unit C, no loop         4.10     0.019     0.019     1.221     3.242     0.000     0.000     0.000    11.372
+l C with tables           3.12     0.027     0.010     1.264     3.258     0.000     0.000     0.018     8.486
+x C tables no loop        4.95     0.022     0.021     2.168     3.195     0.000     0.000     0.032    19.059
+
+begun by vkjbz, W4, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    3.26     0.041     0.041     1.003     2.004     0.000     0.000     0.000     8.201
+u main again              3.25     0.041     0.041     1.003     2.004     0.000     0.000     0.000     8.050
+c unit C                  3.42     0.050     0.024     1.998     3.036     0.000     0.000     0.000    10.459
+d unit C again            3.44     0.050     0.024     1.998     3.036     0.000     0.000     0.000    10.652
+w unit C, no loop         4.46     0.045     0.045     1.020     3.009     0.000     0.000     0.000    11.918
+l C with tables           3.38     0.050     0.024     1.030     2.967     0.000     0.000     0.000     9.334
+x C tables no loop        4.95     0.038     0.038     1.966     2.966     0.000     0.000     0.000    18.935
+
+begun by vkjbz, P31, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    3.89     0.050     0.049     1.220     2.311     0.000     0.000     0.000    10.208
+u main again              3.92     0.049     0.048     1.220     2.311     0.000     0.000     0.000    10.487
+c unit C                  4.09     0.067     0.025     2.211     3.304     0.000     0.000     0.007    13.242
+d unit C again            4.11     0.067     0.025     2.211     3.304     0.000     0.000     0.009    13.312
+w unit C, no loop         5.08     0.053     0.048     1.236     3.246     0.000     0.000     0.011    14.886
+l C with tables           4.06     0.065     0.025     1.277     3.236     0.000     0.000     0.019    12.080
+x C tables no loop        5.71     0.051     0.051     2.147     3.174     0.000     0.000     0.032    22.335
+
+begun by kvbgpx, W4, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    4.71     0.092     0.092     1.003     2.004     0.000     0.000     0.000    13.142
+u main again              4.65     0.091     0.091     1.003     2.004     0.000     0.000     0.000    12.762
+c unit C                  5.19     0.116     0.055     1.998     3.070     0.000     0.000     0.000    17.934
+d unit C again            5.29     0.116     0.055     1.998     3.070     0.000     0.000     0.000    17.993
+w unit C, no loop         6.12     0.098     0.098     1.022     3.010     0.000     0.000     0.000    17.847
+l C with tables           5.15     0.118     0.057     1.062     2.932     0.000     0.000     0.000    15.621
+x C tables no loop        6.25     0.087     0.086     1.931     2.931     0.000     0.000     0.000    24.374
+
+begun by kvbgpx, P31, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    5.39     0.104     0.102     1.220     2.311     0.000     0.000     0.000    15.861
+u main again              5.44     0.104     0.101     1.220     2.311     0.000     0.000     0.000    16.199
+c unit C                  5.94     0.143     0.056     2.212     3.336     0.000     0.000     0.007    20.650
+d unit C again            6.05     0.143     0.056     2.212     3.336     0.000     0.000     0.007    20.989
+w unit C, no loop         6.62     0.108     0.094     1.238     3.247     0.000     0.000     0.013    20.314
+l C with tables           6.04     0.148     0.058     1.309     3.202     0.000     0.000     0.010    19.331
+x C tables no loop        7.14     0.105     0.104     2.113     3.140     0.000     0.000     0.020    28.558
+
+begun by bgvpyw, W4, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    5.35     0.114     0.113     1.003     2.004     0.000     0.000     0.000    15.139
+u main again              5.27     0.115     0.115     1.003     2.004     0.000     0.000     0.000    14.830
+c unit C                  5.80     0.139     0.068     1.991     3.077     0.000     0.000     0.000    19.554
+d unit C again            5.80     0.139     0.068     1.991     3.077     0.000     0.000     0.000    19.204
+w unit C, no loop         6.29     0.108     0.108     1.008     3.008     0.000     0.000     0.000    17.658
+l C with tables           5.73     0.141     0.069     1.072     2.918     0.000     0.000     0.000    17.886
+x C tables no loop        6.80     0.107     0.107     1.917     2.918     0.000     0.000     0.000    26.644
+
+begun by bgvpyw, P31, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    5.87     0.123     0.121     1.220     2.311     0.000     0.000     0.000    17.292
+u main again              5.94     0.122     0.119     1.220     2.311     0.000     0.000     0.000    17.919
+c unit C                  6.59     0.168     0.068     2.206     3.342     0.000     0.000     0.002    22.560
+d unit C again            6.64     0.168     0.068     2.206     3.342     0.000     0.000     0.004    22.634
+w unit C, no loop         7.10     0.118     0.115     1.224     3.245     0.000     0.000     0.016    22.044
+l C with tables           6.67     0.173     0.070     1.318     3.188     0.000     0.000     0.005    21.857
+x C tables no loop        7.61     0.124     0.122     2.100     3.127     0.000     0.000     0.013    30.478
+
+begun by pygwbf, W4, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    5.44     0.119     0.119     1.003     2.004     0.000     0.000     0.000    15.448
+u main again              5.54     0.120     0.119     1.003     2.004     0.000     0.000     0.000    15.790
+c unit C                  6.06     0.149     0.070     1.994     3.082     0.000     0.000     0.000    21.005
+d unit C again            6.17     0.149     0.071     1.994     3.082     0.000     0.000     0.000    20.985
+w unit C, no loop         6.83     0.121     0.120     1.004     3.004     0.000     0.000     0.000    19.699
+l C with tables           5.96     0.150     0.071     1.079     2.916     0.000     0.000     0.000    18.702
+x C tables no loop        8.04     0.110     0.110     1.915     2.916     0.000     0.000     0.000    35.091
+
+begun by pygwbf, P31, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    6.10     0.129     0.127     1.220     2.311     0.000     0.000     0.000    18.484
+u main again              6.15     0.129     0.127     1.220     2.311     0.000     0.000     0.000    19.085
+c unit C                  6.90     0.180     0.071     2.208     3.347     0.000     0.000     0.001    23.892
+d unit C again            6.96     0.179     0.070     2.208     3.347     0.000     0.000     0.003    24.168
+w unit C, no loop         7.33     0.123     0.121     1.220     3.241     0.000     0.000     0.013    23.073
+l C with tables           6.93     0.183     0.072     1.325     3.186     0.000     0.000     0.004    22.886
+x C tables no loop        8.87     0.127     0.126     2.098     3.125     0.000     0.000     0.022    38.905
+
+begun by fmuclg, W4, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    7.68     0.203     0.203     1.003     2.004     0.000     0.000     0.000    25.524
+u main again              7.64     0.205     0.204     1.003     2.004     0.000     0.000     0.000    24.649
+c unit C                  7.93     0.217     0.108     1.981     3.119     0.000     0.000     0.000    27.897
+d unit C again            8.05     0.218     0.108     1.981     3.119     0.000     0.000     0.000    27.927
+w unit C, no loop         8.92     0.190     0.190     1.028     3.012     0.000     0.000     0.000    27.968
+l C with tables           7.95     0.218     0.107     1.109     2.866     0.000     0.000     0.000    27.197
+x C tables no loop        9.04     0.195     0.195     1.865     2.865     0.000     0.000     0.000    36.477
+
+begun by fmuclg, P31, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    7.93     0.195     0.191     1.220     2.311     0.000     0.000     0.000    25.954
+u main again              7.98     0.195     0.191     1.220     2.311     0.000     0.000     0.000    26.201
+c unit C                  8.91     0.252     0.109     2.198     3.383     0.000     0.000     0.001    31.699
+d unit C again            9.02     0.252     0.109     2.198     3.383     0.000     0.000     0.002    32.225
+w unit C, no loop         9.14     0.190     0.171     1.243     3.249     0.000     0.000     0.008    29.842
+l C with tables           8.97     0.255     0.110     1.354     3.136     0.000     0.000     0.004    31.619
+x C tables no loop        9.47     0.197     0.195     2.050     3.077     0.000     0.000     0.012    38.864
+
+begun by dlucmf, W4, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    8.31     0.225     0.225     1.003     2.004     0.000     0.000     0.000    27.552
+u main again              8.32     0.227     0.226     1.003     2.004     0.000     0.000     0.000    27.294
+c unit C                  9.18     0.253     0.125     1.974     3.135     0.000     0.000     0.000    34.558
+d unit C again            9.46     0.255     0.125     1.974     3.135     0.000     0.000     0.000    37.787
+w unit C, no loop         9.05     0.191     0.191     1.844     3.004     0.000     0.000     0.000    28.150
+l C with tables           8.84     0.258     0.130     1.125     2.843     0.000     0.000     0.000    29.457
+x C tables no loop       10.11     0.237     0.236     1.843     2.843     0.000     0.000     0.000    40.944
+
+begun by dlucmf, P31, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                    8.60     0.222     0.218     1.220     2.311     0.000     0.000     0.000    28.599
+u main again              8.69     0.223     0.218     1.220     2.311     0.000     0.000     0.001    29.376
+c unit C                  9.98     0.288     0.127     2.192     3.398     0.000     0.000     0.000    37.219
+d unit C again           10.49     0.288     0.127     2.192     3.398     0.000     0.000     0.001    42.431
+w unit C, no loop         9.37     0.206     0.174     2.029     3.241     0.000     0.000     0.002    30.329
+l C with tables           9.86     0.295     0.132     1.369     3.114     0.000     0.000     0.002    34.093
+x C tables no loop       10.19     0.226     0.223     2.028     3.055     0.000     0.000     0.016    41.700
+
+begun by rhdlcu, W4, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                   10.18     0.296     0.296     1.003     2.004     0.000     0.000     0.000    35.994
+u main again             10.21     0.297     0.296     1.003     2.004     0.000     0.000     0.000    35.556
+c unit C                 11.22     0.334     0.165     1.966     3.177     0.000     0.000     0.000    40.948
+d unit C again           11.20     0.334     0.166     1.966     3.177     0.000     0.000     0.000    40.481
+w unit C, no loop        11.79     0.282     0.282     1.016     3.016     0.000     0.000     0.000    39.363
+l C with tables          11.02     0.334     0.166     1.164     2.792     0.000     0.000     0.000    39.474
+x C tables no loop       11.84     0.304     0.304     1.791     2.791     0.000     0.000     0.000    48.851
+
+begun by rhdlcu, P31, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                   10.60     0.294     0.287     1.220     2.311     0.000     0.000     0.000    37.303
+u main again             10.60     0.294     0.288     1.220     2.311     0.000     0.000     0.002    37.512
+c unit C                 12.29     0.372     0.168     2.185     3.439     0.000     0.000     0.001    45.455
+d unit C again           12.30     0.373     0.169     2.185     3.439     0.000     0.000     0.002    44.992
+w unit C, no loop        12.05     0.287     0.263     1.232     3.253     0.000     0.000     0.009    41.325
+l C with tables          12.08     0.374     0.170     1.407     3.063     0.000     0.000     0.001    43.536
+x C tables no loop       12.09     0.299     0.296     1.979     3.006     0.000     0.000     0.006    50.539
+
+begun by hsrnid, W4, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                   13.44     0.388     0.387     1.003     2.004     0.000     0.000     0.000    57.385
+u main again             13.80     0.389     0.388     1.003     2.004     0.000     0.000     0.000    61.426
+c unit C                 14.82     0.459     0.230     1.926     3.204     0.000     0.000     0.001    58.494
+d unit C again           14.84     0.460     0.231     1.926     3.204     0.000     0.000     0.001    58.127
+w unit C, no loop        15.18     0.412     0.328     1.038     2.957     0.000     0.000     0.000    57.202
+l C with tables          14.75     0.480     0.263     1.204     2.702     0.000     0.000     0.000    55.866
+x C tables no loop       14.48     0.410     0.409     1.701     2.701     0.000     0.000     0.000    60.795
+
+begun by hsrnid, P31, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                   13.78     0.394     0.386     1.220     2.311     0.000     0.000     0.000    56.503
+u main again             14.20     0.392     0.385     1.220     2.311     0.000     0.000     0.007    62.446
+c unit C                 16.07     0.508     0.238     2.149     3.464     0.000     0.000     0.003    63.819
+d unit C again           16.19     0.514     0.243     2.149     3.464     0.000     0.000     0.002    64.374
+w unit C, no loop        16.23     0.450     0.332     1.252     3.193     0.000     0.000     0.002    61.854
+l C with tables          15.86     0.524     0.270     1.445     2.974     0.000     0.000     0.002    61.251
+x C tables no loop       15.22     0.424     0.419     1.892     2.919     0.000     0.000     0.004    64.715
+
+begun by taoins, W4, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                   14.23     0.448     0.447     1.003     2.004     0.000     0.000     0.000    57.010
+u main again             14.21     0.447     0.447     1.003     2.004     0.000     0.000     0.000    56.850
+c unit C                 15.80     0.496     0.275     1.886     3.218     0.000     0.000     0.001    65.524
+d unit C again           15.97     0.496     0.276     1.886     3.218     0.000     0.000     0.001    66.814
+w unit C, no loop        16.19     0.450     0.430     1.007     2.988     0.000     0.000     0.002    58.731
+l C with tables          15.72     0.508     0.290     1.210     2.663     0.000     0.000     0.000    62.349
+x C tables no loop       15.59     0.454     0.454     1.661     2.662     0.000     0.000     0.000    66.533
+
+begun by taoins, P31, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                   14.65     0.448     0.440     1.220     2.311     0.000     0.000     0.000    57.575
+u main again             14.74     0.447     0.440     1.220     2.311     0.000     0.000     0.005    58.198
+c unit C                 17.23     0.549     0.284     2.144     3.479     0.000     0.000     0.004    70.675
+d unit C again           17.26     0.549     0.285     2.144     3.479     0.000     0.000     0.004    72.214
+w unit C, no loop        16.87     0.474     0.420     1.255     3.225     0.000     0.000     0.007    61.353
+l C with tables          17.03     0.559     0.300     1.451     2.934     0.000     0.000     0.002    67.804
+x C tables no loop       16.50     0.476     0.471     1.854     2.881     0.000     0.000     0.006    71.240
+
+begun by etaoinsh, W4, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                   16.62     0.534     0.534     1.003     2.004     0.000     0.000     0.000    70.575
+u main again             16.45     0.532     0.532     1.003     2.004     0.000     0.000     0.000    69.548
+c unit C                 19.05     0.583     0.366     1.802     3.252     0.000     0.000     0.002    82.393
+d unit C again           18.87     0.578     0.362     1.802     3.252     0.000     0.000     0.002    79.951
+w unit C, no loop        18.83     0.485     0.471     1.550     2.989     0.000     0.000     0.002    83.072
+l C with tables          19.44     0.636     0.404     1.250     2.547     0.000     0.000     0.001    84.408
+x C tables no loop       18.50     0.569     0.568     1.546     2.546     0.000     0.000     0.000    81.115
+
+begun by etaoinsh, P31, a byte
+arm                     cycles     wrong wrong_ind     taken  branches      btb2  redirect    icmiss   nofront
+t main                   17.29     0.546     0.537     1.220     2.311     0.000     0.000     0.000    71.632
+u main again             17.27     0.546     0.535     1.220     2.311     0.000     0.000     0.002    71.393
+c unit C                 20.96     0.652     0.385     2.036     3.511     0.000     0.000     0.003    90.730
+d unit C again           20.88     0.653     0.385     2.036     3.511     0.000     0.000     0.002    89.479
+w unit C, no loop        20.66     0.559     0.505     1.730     3.227     0.000     0.000     0.002    85.090
+l C with tables          20.91     0.698     0.422     1.489     2.819     0.000     0.000     0.002    90.040
+x C tables no loop       19.37     0.594     0.585     1.743     2.770     0.000     0.000     0.002    84.963
