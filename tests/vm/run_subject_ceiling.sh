@@ -27,16 +27,30 @@ else
     echo "SKIP: no libpcre2-8: answers are not compared, give-ups are"
 fi
 pass=0 fail=0
-if "$TIMEOUT_BIN" 1200 python3 -I "$ROOT_DIR/tests/vm/ceiling_check.py" "$PCREC" "$ROOT_DIR/tests/vm/ceiling_driver.c" "$TMPDIR"; then
+# [K292] four times the slowest measurement (763 s under ubsan on a 4-core
+# cloud runner; 31 s on the dev box): a limit that fires says TIMEOUT, never a
+# verdict.
+LIMIT=3600
+"$TIMEOUT_BIN" "$LIMIT" python3 -I "$ROOT_DIR/tests/vm/ceiling_check.py" "$PCREC" "$ROOT_DIR/tests/vm/ceiling_driver.c" "$TMPDIR"
+rc=$?
+if [ "$rc" -eq 0 ]; then
     echo "PASS: [K236] no artifact gives up at or below its stamped subject ceiling"
     pass=$((pass + 1))
+elif [ "$rc" -eq 124 ]; then
+    echo "FAIL: [K236] TIMEOUT after $LIMIT s (not a verdict on the code)" >&2
+    fail=$((fail + 1))
 else
     echo "FAIL: [K236] the subject ceiling check (above)" >&2
     fail=$((fail + 1))
 fi
-if "$TIMEOUT_BIN" 1200 python3 -I "$ROOT_DIR/tests/vm/need_check.py" "$PCREC" "$ROOT_DIR/tests/vm/need_driver.c" "$TMPDIR"; then
+"$TIMEOUT_BIN" "$LIMIT" python3 -I "$ROOT_DIR/tests/vm/need_check.py" "$PCREC" "$ROOT_DIR/tests/vm/need_driver.c" "$TMPDIR"
+rc=$?
+if [ "$rc" -eq 0 ]; then
     echo "PASS: [K276] no artifact pushes more than its stamped capacities"
     pass=$((pass + 1))
+elif [ "$rc" -eq 124 ]; then
+    echo "FAIL: [K276] TIMEOUT after $LIMIT s (not a verdict on the code)" >&2
+    fail=$((fail + 1))
 else
     echo "FAIL: [K276] a stamped capacity is below what the program pushes (above)" >&2
     fail=$((fail + 1))

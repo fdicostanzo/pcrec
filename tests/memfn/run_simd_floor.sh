@@ -40,25 +40,38 @@ if ! "$TIMEOUT_BIN" 600 make -s -C "$TREE" build/libpcrec_mftrace.a > "$WORK/mft
     echo "FAIL: [span-pins-build] the traced compiler did not build"; cat "$WORK/mftrace.log"
     echo "checks passed: 0"; echo "checks failed: 1"; exit 1
 fi
+# [K292] THE CHECKERS' LIMITS: four times the slowest measurement of the floor
+# checker (2534 s on a 4-core cloud runner beside a second mech row; ~340 s in
+# `make test`). A limit that fires says TIMEOUT, not a verdict on the code.
+FLOOR_LIMIT=10800
+WRAP_LIMIT=1800
 # Two checkers, ONE trailer: each one's own "checks passed/failed" lines are
 # renamed in the log and summed below, so a reader taking the first trailer
 # (mech's simdfloor arm, `grep -m1 '^checks failed:'`) scores both.
-TMPDIR="$WORK" "$TIMEOUT_BIN" 2400 python3 "$TREE/tests/memfn/simd_floor_check.py" --pcrec "$PCREC" \
+TMPDIR="$WORK" "$TIMEOUT_BIN" "$FLOOR_LIMIT" python3 "$TREE/tests/memfn/simd_floor_check.py" --pcrec "$PCREC" \
     --levels "$WORK/simd_levels" \
     --harness "${PCREC_HARNESS:-$(dirname "${PCREC:-$TREE/build/pcrec}")/pcrec-harness}" --trace "$WORK/pcrec-trace" --every "$EVERY" --jobs "${SIMD_FLOOR_JOBS:-4}" \
     > "$WORK/c18.log" 2>&1
 rc=$?
+rc_c18=$rc
 # R-64 U2 (walk_vector.md §6): the wrap identity check's same-binary arm at
 # make tier, beside C18: the walk macro's default-vs-deny diff in its
 # declared shape over the corpus and its witnesses at every target row
-TMPDIR="$WORK" "$TIMEOUT_BIN" 1800 python3 "$TREE/tests/memfn/wrap_shape_check.py" --pcrec "$PCREC" \
-    --root "$TREE" --every "$EVERY" --jobs "${SIMD_FLOOR_JOBS:-4}" > "$WORK/wrap.log" 2>&1 || rc=1
+TMPDIR="$WORK" "$TIMEOUT_BIN" "$WRAP_LIMIT" python3 "$TREE/tests/memfn/wrap_shape_check.py" --pcrec "$PCREC" \
+    --root "$TREE" --every "$EVERY" --jobs "${SIMD_FLOOR_JOBS:-4}" > "$WORK/wrap.log" 2>&1
+rc_wrap=$?
+[ "$rc_wrap" -eq 0 ] || rc=1
 P=0; F=0
 for f in c18 wrap; do
     sed -E "s/^checks (passed|failed):/$f checks \1:/" "$WORK/$f.log"
     p="$(grep -m1 '^checks passed:' "$WORK/$f.log" | grep -oE '[0-9]+')"
     q="$(grep -m1 '^checks failed:' "$WORK/$f.log" | grep -oE '[0-9]+')"
-    if [ -z "$p" ] || [ -z "$q" ]; then echo "FAIL: [simd-floor-trailer] $f wrote no trailer"; q=1; p=0; rc=1; fi
+    rcf=$rc_c18 lim=$FLOOR_LIMIT
+    [ "$f" = c18 ] || { rcf=$rc_wrap; lim=$WRAP_LIMIT; }
+    if [ "$rcf" -eq 124 ]; then
+        echo "FAIL: [simd-floor-timeout] $f: TIMEOUT after $lim s (not a verdict on the code)"
+        p=0 q=1
+    elif [ -z "$p" ] || [ -z "$q" ]; then echo "FAIL: [simd-floor-trailer] $f wrote no trailer"; q=1; p=0; rc=1; fi
     P=$((P + p)); F=$((F + q))
 done
 # a checker that exits non-zero after a clean trailer (killed by its timeout

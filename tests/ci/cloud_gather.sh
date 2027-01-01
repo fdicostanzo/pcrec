@@ -111,8 +111,18 @@ RED: shard $s result names shard '${got:-?}'"
             red="$red
 RED: shard $s TIMEOUT: no rc recorded -- the shard's step hit its time limit (or the runner died) before the run finished; not a verdict on the code. Units not finished: ${unrun:-unknown (no table row list)}"
         elif [ "${rc:-}" != 0 ]; then
+            # [K292] a suite's own limit that fired prints "(not a verdict on the code)": a shard whose every FAIL line
+            # says so is a TIMEOUT, not a FAIL (the run stays RED: nothing was measured)
+            why="rc=${rc:-?} (nonzero or never written)"
+            if grep -qF '(not a verdict on the code)' "$d/errors.txt" 2>/dev/null; then
+                if grep -E 'FAIL' "$d/errors.txt" | grep -qvF '(not a verdict on the code)'; then
+                    why="$why, and a suite's own limit fired"
+                else
+                    why="TIMEOUT: a suite's own limit fired (rc=$rc); not a verdict on the code"
+                fi
+            fi
             red="$red
-RED: shard $s rc=${rc:-?} (nonzero or never written)"
+RED: shard $s $why"
             # the make `*** [...] Error` lines the record step kept: which sections went red
             if [ -s "$d/errors.txt" ]; then
                 while IFS= read -r l; do red="$red
