@@ -4336,3 +4336,14 @@ Branch lane/memfn-r62 @ 794c3c778. The landing commit is b619eaff5 (program-only
 - Taken now, ahead of R-69's mend. Lane r72 (opus), on branch lane/memfn-r72, cut from main b7e963b89 with lane/memfn-r71 (59d2b693a) merged in.
 - The gcc identity check needs gcc 15.2.0, which the Mac lacks (no x86 gcc). The lane writes a compile-only command for main's Linux box: gcc objects against R-71's forced arm, and clang objects against today's, over the 684 timed rows.
 - The owner's note is delivered as a comment in the source, plus a shape check and a planted row (S6074, reserved for this since R-70's R-8).
+
+## done: R-72 — the rotated byte loop on by default (D258) (2027-01-01)
+
+- **Landed by main:** main c51bc6c0a (merge 9d2c315e2), abi 124. Kit branch lane/memfn-r72 @ 53ab65fc0 (source last moved at the merge 8972998f1).
+- **Reports:** docs/dev/lanes/r72_report.md (the build), r72fix_report.md (review r454 fixes), r72merge_report.md (the merge of d1e7c3b83 and the re-based comparison).
+- **The form:** a file-scope macro RX_MF<h>_PFWALK. `#if defined(__GNUC__) && !defined(__clang__)` gives R-71's timed rotated, hinted loop; `#else` today's loop. It is used once in the walk's body. `--memfn=walk-rotated` forces the rotated line alone; `--memfn=no-walk-rotated` gives the pre-R-70 text.
+- **The owner's note:** a comment at the loop (D258), the shape check in run_landmark_walk.sh section 5, and planted rows S6074 (hint dropped) and S6033 (the #if lost).
+- **Validation:**
+  - main's Linux objcheck at 53ab65fc0: gcc 15.2.0 and clang 21.1.8 684/684 equal, text-fail 0, landmark-walk K290 line 2/2 (main's ruling);
+  - Linux strict, test-memfn-stamps, simdfloor, test-codegen and regen_pins (main's runs);
+  - cloud at 71d2649d8: test, recidentity and mechrows (S6030-34, S6072-74, S6076, S68, S693) GREEN; axes pending.
