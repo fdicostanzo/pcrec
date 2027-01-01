@@ -1,0 +1,7 @@
+112's own programs, ten placements: patterns whose functions took 1, 2, 3, 4 offsets
+  Zt: 219, 168, 49, 267
+  Zu: 220, 166, 78, 239
+  Zb: 164, 185, 70, 284
+  Zc: 165, 181, 88, 269
+  Zm: 3, 0, 4, 9
+  Zn: 3, 0, 2, 11
