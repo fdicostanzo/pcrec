@@ -756,7 +756,14 @@ int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
     kb_printf(&pa, "%s, %s, %s, %s", rc->S, rc->N, rc->C, rc->F);
     if (g.oom || !g.p || o.oom || !o.p || pa.oom || !pa.p)
         return kit_fail(art, WF_FIND_ID ": out of memory");
-    if (kit_compiler_block(out, rc->WL, pa.p, g.p, o.p)) return -1;
+    /* R-69 v2 (P2, lane r69b; walk_bound.md rev 4): where the test is `(1)` (w = d = 0), WL is the
+     * #else arm under every compiler, one `#define` and no `#if`. gcc-16 arm64 lays the gcc arm's
+     * pointer loop with its step after the stop test there, and a test branch that leaves on "not a
+     * stop" then pays a second taken jump a byte (lane r69zwhy; r69b_evidence/arm64_O_N0.txt z0098,
+     * z0101); the #else arm is today's loop instruction for instruction (arm64_O_N0else.txt), and with
+     * no test there is no stop path for the gcc arm's bound to save (r69why). */
+    const int one_arm = w->chk->test == c_find_test && wf_test_is_true(w);
+    if (kit_compiler_block(out, rc->WL, pa.p, one_arm ? NULL : g.p, o.p)) return -1;
     if (!rc->wv_on) return 0;
     out->simd_open(out->u, (int)rc->wv_lv);
     kit_out(out, "#undef %s\n", rc->WL);

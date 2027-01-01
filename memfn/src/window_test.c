@@ -52,6 +52,15 @@ static int entry_test(wf_rc *rc, kb *t, mf_sink *o, unsigned i, unsigned *si)
  * front costs a branch or two at every hit and spoils the guess of the run's
  * (docs/dev/lanes/pairwhy_report.md, cell B). The floor forms no run compare
  * (its `grp` is -1 throughout) and passes no sink. */
+/* 1 iff the test leaves plan entry i to another entry (or the search) in
+ * pass `pass`: the ONE skip rule wf_test_to and wf_test_is_true read. */
+static int wf_entry_skipped(const struct wf_plan *w, unsigned i, int pass)
+{
+    int run = w->grp[i] >= 0;
+    return (int)i == w->skip || (run && i && w->grp[i - 1] == w->grp[i]) ||
+           (w->text_first && run != (pass == 0));
+}
+
 static int wf_test_to(wf_rc *rc, kb *t, mf_sink *o, int lower)
 {
     const struct wf_plan *w = rc->w;
@@ -60,9 +69,7 @@ static int wf_test_to(wf_rc *rc, kb *t, mf_sink *o, int lower)
     unsigned si = 0;                    /* the next stored stretch           */
     for (int pass = w->text_first ? 0 : 1; pass < 2; pass++)
         for (unsigned i = 0; i < w->n;) {
-            int run = w->grp[i] >= 0;
-            if ((int)i == w->skip || (run && i && w->grp[i - 1] == w->grp[i]) ||
-                (w->text_first && run != (pass == 0))) {
+            if (wf_entry_skipped(w, i, pass)) {
                 i++;
                 continue;
             }
@@ -74,6 +81,18 @@ static int wf_test_to(wf_rc *rc, kb *t, mf_sink *o, int lower)
         }
     kb_puts(t, first ? "1)" : ")");
     return 0;
+}
+
+/* 1 iff C-find's test (wf_test_to at lower = 0) writes no entry: its text is
+ * `(1)`, the candidate is a match wherever the search stops (w = d = 0). Read
+ * by the walk-loop define (R-69 v2, P2: such a site's loop is the one-arm
+ * #else walk under every compiler, walk_bound.md rev 4). */
+int wf_test_is_true(const struct wf_plan *w)
+{
+    for (int pass = w->text_first ? 0 : 1; pass < 2; pass++)
+        for (unsigned i = 0; i < w->n; i++)
+            if (!wf_entry_skipped(w, i, pass)) return 0;
+    return 1;
 }
 
 /* The floor's test and its loop condition (the bound's upper half). */

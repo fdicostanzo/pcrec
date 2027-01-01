@@ -562,8 +562,10 @@ int wf_span_h(wf_rc *rc, kb *t, const struct wf_stretch *st);
 /* window_test.c */
 #define c_find_test MF_NS(c_find_test)
 #define c_floor_test MF_NS(c_floor_test)
+#define wf_test_is_true MF_NS(wf_test_is_true)
 int c_find_test(wf_rc *rc, kb *t, kb *cond, mf_sink *o);
 int c_floor_test(wf_rc *rc, kb *t, kb *cond, mf_sink *o);
+int wf_test_is_true(const struct wf_plan *w);
 
 /* window_floor.c */
 #define wf_floor_ct MF_NS(wf_floor_ct)
