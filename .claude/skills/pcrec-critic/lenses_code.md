@@ -153,6 +153,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-41** A mutant that survives a critic's own shortened runner is run through the real suite before the draft calls it unseen (r418: two of twelve were wrong).
 - **CHECK-42** A trace assertion "row A after row B" over a compile that makes several runs asks for the two rows side by side, or counts per run.
 - **CHECK-43** A record that a check "was asked" does not show that it compares: plant the dead comparison too.
+- **CHECK-44** A check that prints several counts, or keeps a floor on one of them: ask which printed count NOBODY READS, and take it to zero in a plant (r450 F2: 601 runs could go without a red). A floor also asks how many can leave unseen once the corpus has grown.
 
 ## house rules
 

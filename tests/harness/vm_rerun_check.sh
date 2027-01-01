@@ -50,10 +50,15 @@ done
 printf 'pattern x(abc)defg\nm "xabcdefg" 0 8\ng 1 1 4\n\npattern (z)[,a]+(?<=a),\nfeatures lookaround\nm "za," 0 3\n\npattern (a)$^b\nn "ab"\n' > "$W/split.rxt"
 pcrec_run "$PCREC" -p rx -o "$W/s.c" --pattern 'x(abc)defg' && words="$(grep -hE '^#define RX_(ENGINE|VM_SEARCH) ' "$W/s.c" | sed 's/.* //' | tr -d '\n')"
 PCREC="$PCREC" RXTVM=1 bash "$ROOT_DIR/tests/harness/run.sh" "$W/split.rxt" > "$W/split" 2>&1
-if [ "${words:-}" = '"vm""dfa"' ] && grep -q '^vm re-run: blocks=3 on-vm=0 plain-dfa=0 hybrid=3 unfiltered=3 cases passed=8$' "$W/split"; then
-    ok "a VM artifact whose search the DFA runs is re-run"
+if [ "${words:-}" = '"vm""dfa"' ] && grep -q '^vm re-run: blocks=3 on-vm=0 plain-dfa=0 ' "$W/split"; then
+    ok "a VM artifact whose search the DFA runs is re-run, and a DFA artifact with a group"
 else
     bad "a VM artifact whose search the DFA runs (${words:-no artifact}) is not re-run" "$W/split"
+fi
+if grep -q ' hybrid=3 unfiltered=3 cases passed=8$' "$W/split"; then
+    ok "each block run again also runs with its prefilter, the DFA artifact's too"
+else
+    bad "a block run again is not also run with its prefilter" "$W/split"
 fi
 
 # band NAME MESSAGE VAR=VALUE...: one of the two counts out of its band is red, by its own message

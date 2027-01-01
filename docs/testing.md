@@ -152,7 +152,7 @@ it plugs directly into `make test` / CI.
 | — | — | Per-block `.rxt` directives: `flags i` (caseless) and, since MOD-0.3c, `features <list>` (comma-separated module names passed as `--features`; the spec is validated once per distinct list so a typo is a loud harness failure, never a perr match) |
 | `RXTROUTE`  | unset (`default`)          | ([DD-14.FB]) The INITIAL `frames-buffer=` route for every block in the run, overridden per block by a directive. `RXTROUTE=null` is the useful one: spec §10.3 defines a NULL descriptor to BE the un-suffixed call, so re-running any corpus under it must reproduce that corpus's result cell for cell — the NULL-equivalence control as a corpus-wide axis rather than a handful of hand-written cells. A numeric value is accepted for symmetry but is a blunt instrument (a capacity that suits one block starves another). **It is MANUAL-ONLY, exactly like `RXTFLAGS`**: nothing in `make test` or in any section target sets it, so every automated run uses the default route and this axis is exercised only when a person asks for it by hand |
 | `RXTFLAGS`  | unset (empty)              | ([DD-14 wave G]) EXTRA `pcrec` flags appended (last, so a directive-supplied flag on the same axis wins) to every compile in the run, for sweeping one corpus over a COMPILER AXIS the `.rxt` format has no directive for (e.g. `-fno-splice-calls`). Empty by default, so a plain run is byte-for-byte unchanged; manual-only like `RXTROUTE` — was previously documented only in `tests/harness/run.sh`'s own header comment (`run.sh:13-22`), not here — gap closed by [SPEC-1.6] |
-| `RXTVM`     | unset (0)                  | (K289) `1`: every block with groups whose search the DFA runs is run again with `--engine=vm`, same cases, same answers (below, "The VM re-run"). `make test-corpus` sets it; the sabotage matrix's `harness` arm sets it after a green run |
+| `RXTVM`     | unset (0)                  | (K289) `1`: every block with groups whose search the DFA runs is run again with `--engine=vm`, same cases, same answers (below, "The VM re-run"). `make test-corpus` and the sabotage matrix's `harness` arm set it |
 | `PROCS`     | unset (1)                  | Run N `.rxt` **files** concurrently (each in its own re-invocation with its own temp dir). Summary format and counts are identical to a serial run; the parent hard-fails if any worker vanishes without printing a summary, so a lost worker can never read as a pass. Measured on the project box: full corpus 4m25s serial → 55s at `PROCS=6`. Prefer `TMPDIR=/var/tmp` at higher `PROCS` (`/tmp` is a quota'd tmpfs there) |
 
 Example: testing a debug build with a different compiler and keeping
@@ -216,23 +216,31 @@ once in `scripts/tmpdir.sh`.
 A block runs on the engine the compiler picks, so a default that moves patterns to the DFA takes the VM's
 tests away without a red. With `RXTVM=1`, `tests/harness/run.sh` reads each block's own artifact and compiles
 the block again with `--engine=vm`, for the same cases and expectations, if the DFA runs its search
-(`<PREFIX>_VM_SEARCH "dfa"`) or if it is a DFA artifact with groups. If the artifact is a hybrid, the block runs a
-third time with `--engine=vm -fprefilter`: `--engine=vm` alone leaves out the prefilter, and with it the
-hybrid's own code (S140 is seen by that run only). A DFA block without groups is not run again: that was
-measured, and `test-corpus` went from about 11 to over 25 minutes on the cloud. No list of patterns is kept.
+(`<PREFIX>_VM_SEARCH "dfa"`) or if it is a DFA artifact with groups. Each such block runs a third time with
+`--engine=vm -fprefilter`: `--engine=vm` alone leaves out the prefilter, and with it the hybrid's own code (S140 is
+seen by that run only), and a DFA artifact with groups may have been a hybrid before it was a DFA one. A DFA block
+without groups is not run again: that was measured, and `test-corpus` went from about 11 to over 25 minutes on the
+cloud. No list of patterns is kept.
 
-- Its failures count in `cases failed` and say `[--engine=vm re-run]`; its passes are counted apart, in
-  `vm re-run: blocks=N on-vm=N plain-dfa=N hybrid=N cases passed=N`, so `cases passed` keeps its meaning.
-- `tests/size/run_size_log.sh` checks the population: the size log's blocks are those three kinds, and on a full
-  corpus the VM answers at least a floor of them. A later default that moves patterns in a way the rule does
-  not see turns that floor red.
-- `tests/harness/vm_rerun_check.sh` (`make test-rxtsource`) shows that it can fail: S6060 to S6067.
+- Its failures count in `cases failed` and say `[--engine=vm re-run]` (or `-fprefilter re-run`); its passes are
+  counted apart, in `vm re-run: blocks=N on-vm=N plain-dfa=N hybrid=N unfiltered=N cases passed=N`, so
+  `cases passed` keeps its meaning. `hybrid` is the third runs; `unfiltered` the blocks the VM answers with no
+  prefilter in front (`<PREFIX>_VM_PREFILTER` not `"hybrid"`), since a prefilter that dismisses a subject keeps
+  the VM out of it.
+- `tests/size/run_size_log.sh` checks the population: the size log's blocks are `blocks`, `on-vm` and `plain-dfa`,
+  and `hybrid` equals `blocks`. On a full corpus two counts are each held in a band, from a floor to 150 above it:
+  the blocks the VM answers (`blocks` + `on-vm`) and `unfiltered`. Below the floor, a default moved patterns off
+  the VM (or behind a prefilter) in a way the rule does not see; above the band, the corpus grew and the message
+  says which floor to raise and to what.
+- `tests/harness/vm_rerun_check.sh` (`make test-rxtsource`) shows that it can fail: S6060 to S6067, S6086 to S6089.
 - `make test-axes`' `--engine=vm` arm asks the same of the whole corpus; it is not in `make test`.
 - Off in the sanitizer runs and in `make test-axes` (the baseline of a sweep has one engine per block).
-- The sabotage matrix's `harness` arm asks for it only where the ordinary run is green.
+- The sabotage matrix's `harness` arm is one run with `RXTVM=1`, on the plant tree and on the clean one alike.
 
-Cost of the whole corpus on the dev box at `PROCS=6` (2026-12-31): 10 min 8 s without it, 11 min 57 s with it (687
-blocks run again, 601 of them a third time; 3,203 on the VM already; 5,089 DFA blocks without groups).
+Cost of the whole corpus on the dev box at `PROCS=6` (2026-12-31): 10 min 8 s without the re-run, 11 min 57 s with
+687 blocks run again and 601 of them a third time. Since r450 all 687 run a third time (86 more compiles of
+about 1,290; not re-timed against the earlier figure under the same load). 3,203 blocks are on the VM already and
+5,089 are DFA blocks without groups.
 
 ## The `.rxt` test format and driver protocol
 

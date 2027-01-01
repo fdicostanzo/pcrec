@@ -442,3 +442,5 @@ Rounds r266 and r268 to r274 (2026-12-21; accepted 2026-12-21, manager). The rul
 - A comment that names the PLACE of a decision goes stale when the decision moves: a unit that moves an ask greps the old place's name ("build gate") as well as the old function's (r439 F3).
 
 2026-12-31, r442 finc-code (manager): **a check that greps for the writers of a field is planted with another operator (`|=`), with the value on the next line and with a sibling field of the same record, not only with another pointer name** (F2: six second writers left it green).
+
+2026-12-31, r450 vmtwin-code (manager): **where a check prints several counts, ask which one nobody reads** (F2: the third runs could all vanish and stay green). **A control that stops early on one side and not on the other compares different runs** (F6: the plant side stopped after a red first run while the clean side ran both).

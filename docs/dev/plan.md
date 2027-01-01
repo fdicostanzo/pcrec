@@ -1506,7 +1506,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   Cheapest at 3.0b's one MF_SITE_ABI event if ever wanted.
 - [TEST-REVIEW] STATE:not-started — testing review: where function-level tests would add to the path tests
   filed: 2026-11-08 Frank ("Start an unscheduled testing review item with these notes"), from his question on unit tests vs integration tests
-  status (2026-11-08): UNSCHEDULED; notes only, nothing designed or built
+  status (2026-12-31): UNSCHEDULED; nothing built. Adds r450 F5 (also run the 1,260 prefiltered VM blocks with the VM alone) and F8 (suites besides the corpus may have lost their VM; trigger: a full planted-bug run shows it)
   next: when scheduled, a review lane weighs the body's three candidates (fact-function driver, seam record tests, deny-upstream witnesses) against the test-harness-minimal rule
   refs: docs/design/plan_row_bodies/TEST-REVIEW.md; [IR-FORM]; D153; docs/dev/lanes/mechtri_report.md (lane/mechtri)
 - [REVIEW-GATE] STATE:not-started — tool-enforced process: review class from the diff, a push gate for missing rounds
