@@ -27,7 +27,7 @@ LIST_H = hashlib.sha256(LISTB).hexdigest()
 NROW = sum(1 for l in LISTB.split(b'\n') if l.strip())
 PTIME = subprocess.run(['git', '-C', H, 'rev-parse', ZSHA + ':tests/memfn/timing/r67time_ptime.py'], capture_output=True, text=True, check=True).stdout.strip()
 assert PTIME == 'da34d0b9bb36d1a182e53fd791a1dfb49930a327', PTIME   # R-67's timer, the first population's blob
-EST = max(300, round(NROW * 3 * 16 * 0.16))   # the first population: 190 rows, est 420 s (9,120 programs)
+EST = round(420 * NROW / 190) + 60   # the first population's est: 420 s for 190 rows; + 60 s for short's longer file
 
 PINS = r'''set -u
 M=/home/pcrec/projects/pcrec

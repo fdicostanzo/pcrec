@@ -5,6 +5,7 @@ the w = d = 0 class; lane r69zero). verdict69.py (r69list, FROZEN, sha256 11f443
       CALL, a ratio of two programs on the same pieces like every other cell).
   Z2  mark 2 (natural together <= 0.92, none <= 0.90) is no longer a mark (R-11 item 4: the question is "no slower") but is still
       COMPUTED AND PRINTED (R-12 R4) on its own line; it changes no verdict.
+  Z4  (main's R-15) mark 1's line prints each text's O2/O mean beside its N/O, in brackets: a print only, no mark changes.
   Z3  the report-apart lines (D8) read fresh69z.tsv's `freq bits wt` columns (written at draw time): wt one / test, the frequency
       bucket, the former bit-test class. All rows are w = d = 0 by the draw, so verdict69.py's w/d classes have one member.
 verdict3.py plus the D8 report-apart lines: classes from the list's columns (written at draw time), never a time, never a build.
@@ -94,8 +95,9 @@ def judge(lines, pats):
         m2 = g(na) <= .92 and m.get('none', 9) <= .90   # Z2: mark 2, printed only
         out.append('== %s: %d patterns, %d cells, null 95th percentile %.1f %%' % (s, len(I), len(c), 100 * null))
         out.append('  cells per text ' + ' '.join('%s %d' % (t, sum(u == t for _, u in c)) for t in TEXTS))
-        out.append('  N/O %s | natural %.3f | over 1.10: natural %.1f %%, short %.1f %%, made %.1f %% | marks 1 3 %s' % (
-            ' '.join('%s %.3f' % x for x in m.items()), g(na), 100 * wn, 100 * ws, 100 * wm, ' '.join('yes' if x else 'NO' for x in ok)))
+        mo2 = {t: g([r2[i, u] for i, u in c if u == t]) for t in m}   # R-15: O2/O beside N/O on mark 1's line, a print only
+        out.append('  N/O (O2/O) %s | natural %.3f | over 1.10: natural %.1f %%, short %.1f %%, made %.1f %% | marks 1 3 %s' % (
+            ' '.join('%s %.3f (%.3f)' % (t, x, mo2[t]) for t, x in m.items()), g(na), 100 * wn, 100 * ws, 100 * wm, ' '.join('yes' if x else 'NO' for x in ok)))
         out.append('  mark 2 (PRINTED, NOT JUDGED; R-12 R4): natural together %.3f (<= 0.92), none %s (<= 0.90): %s' % (
             g(na), '%.3f' % m['none'] if 'none' in m else '-', 'met' if m2 else 'not met'))
         out.append('  mean cycles for 4 KB (short: a call), O to N (O2): ' + ' '.join('%s %.0f to %.0f (%.0f)' % (

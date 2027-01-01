@@ -123,3 +123,8 @@ RULED:
 - One counted repetition is at least ONE WHOLE PASS over the file, and the warm-up is ONE pass, not many.
 ITEM 6 LISTING (main ran the mended reader on 105's draw listing): KEPT 93, UNREAD 27 (was 65 / 55), MERGED 0.
 Main commits nothing for this proof; proof.txt's content is the text above.
+
+R-15 (main, 2027-01-01): the rule at 77456e6af (sha 245aafdf) is read and ACCEPTED as frozen.
+- Mark 1 (no text above 1.00) stays as it is, ON PURPOSE. A truly level class can fail it by noise. Main has seen two rows' cycles, so it loosens no mark now. A FAILS by less than the null comes back to main, as the rule says, and main decides it in the open.
+- For that, verdict69z.py PRINTS the O2/O mean beside N/O on each text's mark-1 line. This is a print only, and it changes no mark or decision.
+- If that print moves a pinned sha (the reader's sha in the rule or the jobs), do it BEFORE 106 is committed, and re-pin every reader of that sha in the same commit.
