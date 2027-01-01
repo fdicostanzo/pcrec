@@ -339,7 +339,8 @@ typedef struct {
      * a DFA written as code (src/gen/state_code.c) refuses a customer's record,
      * of a state or of a start, that breaks state_code.h's promises (a byte with
      * two ways, a jump to no place), and prints `STATERECORDS`, the machine's name,
-     * the states it wrote and those whose records it checked to stderr. Off on
+     * the states it wrote, those whose records it checked, and whether the customer
+     * says that every byte can come (`every`), to stderr. Off on
      * every shipped compile. */
     unsigned state_records : 1;
     /* [REQ-EMPTYCAT] span_arms E1 (§3.7): the sixth, `--harness=restore=`,

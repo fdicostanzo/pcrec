@@ -22,7 +22,7 @@ PATTERNS = {'groups': (rb'\A([ab]+),([ab]+)$', 1), 'ends': (rb'\Aab?', 0), 'behi
 # machines over a range that ends before the text does: where the walk of [ab]* says it ended, by the rest behind the range
 RANGES = {'rangeway': lambda n, rest: n if not rest else n - 2 if rest[:1] == b',' else n - 1 if rest[:1] == b'\n' else -1,
           'rangenl': lambda n, rest: n - 1 if rest == b'\n' else n}
-MACHINES, BROKEN = 16, 38
+MACHINES, BROKEN = 17, 38
 fails = 0
 
 
@@ -89,6 +89,13 @@ for t in TEXTS:
                 wrong.append((t, start, begin))
 say(not wrong and min(seen.values()) > 50, 'machine starts begins at 0, at `from` and elsewhere in its own state (%s)%s'
     % (seen, ''.join('; wrong: %r from %d, begun at %d' % w for w in wrong[:3])))
+wrong = [(t, s) for t in TEXTS if len(t) < 4 for s in range(len(t) + 1)
+         if ask('zerofirst', t, s)[0] != (s + 1 if t[s:s + 1] and t[s] in b'ab' and (not s or t[s - 1] in b'ab') else -1)]
+say(not wrong, 'machine zerofirst begins at 0 without the byte before, elsewhere by it%s' % ''.join('; wrong: %r from %d' % w for w in wrong[:3]))
+# no answer shows a read of the byte before the text, so the text is asked: the test for 0 stands in front of it
+before = {m[1]: (m[2].find('subject[at - 1]'), m[2].find('if (at == 0)')) for m in re.finditer(r'(?s)\nlong (\w+)\((.*?)\n}\n', r.stdout) if 'subject[at - 1]' in m[2]}
+say('zerofirst' in before and all(0 <= zero < byte for byte, zero in before.values()),
+    'no start reads the byte before the text: %s' % (', '.join('%s (test for 0 at %d, read at %d)' % (k, v[1], v[0]) for k, v in before.items()) or 'no machine asks that byte'))
 r = subprocess.run([BIN, 'refuse'], capture_output=True, text=True, timeout=60)
 lines = [x for x in r.stdout.splitlines() if x.startswith(('PASS: ', 'FAIL: '))]
 for x in lines:
@@ -102,27 +109,34 @@ def write(pattern, *levers):
     x = subprocess.run([HARNESS, '--engine=dfa', '--features', 'all', '-p', 'rx', '-o', '-', *levers, '--pattern', pattern], capture_output=True, timeout=120)
     if x.returncode:
         say(False, '%r under %s is refused: %s' % (pattern, ' '.join(levers) or 'no lever', x.stderr[:200]))
-    return x.stdout, re.findall(rb'STATERECORDS \S+?__(walk|groups) states=(\d+) checked=(\d+)', x.stderr)
+    return x.stdout, re.findall(rb'STATERECORDS \S+?__(walk|groups) states=(\d+) checked=(\d+) every=([01])', x.stderr)
 
 
 ENDS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assertions', 'walker_ends.rxt')
 with open(ENDS, 'rb') as f:
     asked = [x[8:].rstrip(b'\n') for x in f if x.startswith(b'pattern ')]
-held, short, moved, same = {b'walk': [0, 0], b'groups': [0, 0]}, [], 0, []
+# states that have to loop: over a class that holds '\n', over every byte, and up to an end before a newline (review r453 F6)
+LOOP = [rb'^[^,]*$', rb'(?s)^a.*', rb'(?m)^[^c]*']
+held, short, moved, same, part = {b'walk': [0, 0], b'groups': [0, 0]}, [], [], [], []
 for p in asked:
     plain, _ = write(p)
     checked, said = write(p, '--harness=state-records')
     stepped, _ = write(p, '--harness=no-walker-loops')
-    for who, states, n in said:
+    for who, states, n, every in said:
+        if who == b'walk' and every != b'1':
+            part.append(p)
         held[who][0] += 1
         held[who][1] += int(n)
         if int(n) < max(1, int(states)):
             short.append(p)
     if plain != checked:
         same.append(p)
-    moved += plain != stepped
+    if plain != stepped:
+        moved.append(p)
 for who, name, floor in ((b'walk', 'the `^` walker', 45), (b'groups', 'the walk that finds groups', 8)):
     say(held[who][0] >= floor and held[who][1] > held[who][0], 'records held, %s: %d machines (floor %d), %d states' % (name, held[who][0], floor, held[who][1]))
 say(not short and not same, 'the record check sees every state that is written and changes no text%s' % ''.join('; not so: %r' % p for p in (short + same)[:3]))
-say(moved >= 20, 'the lever no-walker-loops moves %d of %d texts (floor 20)' % (moved, len(asked)))
+say(not part, 'the `^` walker says that any byte can come, so that its records are held to it%s' % ''.join('; not for %r' % p for p in part[:3]))
+say(len(moved) >= 20, 'the lever no-walker-loops moves %d of %d texts (floor 20)' % (len(moved), len(asked)))
+say(not set(LOOP) - set(moved), 'it moves %s%s' % (' '.join(p.decode() for p in LOOP), ''.join('; not %r' % p for p in LOOP if p not in moved)))
 sys.exit(fails != 0)

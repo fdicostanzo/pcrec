@@ -47,9 +47,10 @@ HEADS = ["^", r"\A", r"\G", "(?m:^)"]
 MIDS = ["b", "ab", "[bc]", "b?", "b{0,3}", "b+", "(b)", "\u00e9", r"(?<=\n)", r"\b"]
 TAILS = ["a$", r"a\z", r"a\Z", "$", r"\z", "(a)$", "a{1,2}$", "[ab]*$", "(?m:a$)"]
 # Splits the product does not make: only the start-of-text floor, no search
-# part; `\b` before the end; and a group (one that never takes part, so the split keeps the DFA).
+# part; `\b` before the end, and as the start's own end; and a group (one that never takes part, so the split keeps the DFA).
 HAND = [r"a{0,4}\A", r"a{0,4}^", r"(?:\Aa|b\A)", r"(?:^b?a|b^)", r"(?:\Aa{0,4}|b\A)", r"\n?\Aa",
-        r"(?:^|b)a\b$", "(?:^|b)a$(z){0}", r"(?:^|b)a\z(z){0}", r"(?:\A|[bc])a{1,3}$(z){0}(y){0}"]
+        r"(?:^|b)a\b$", "(?:^|b)a$(z){0}", r"(?:^|b)a\z(z){0}", r"(?:\A|[bc])a{1,3}$(z){0}(y){0}",
+        r"(?:^a+\b|b$)", r"(?:^a*\B|b$)"]      # the start's part ends by the next byte
 
 
 def split_pool():
@@ -65,17 +66,21 @@ def split_pool():
     return [p.encode() for p in dict.fromkeys(out)]
 
 
+LAST_NL = rb"\n *if \(at \+ 1 == end .* last = .*"
+
+
 def split_forms(body, head):
     """The forms of a split artifact, by what its text shows: `floor-only` (no
     search part), `seeded` (the one attempt's start state chosen by the byte
-    before), `next-byte` (an end that stands or falls with the next byte, a last
-    newline), `groups`."""
+    before), `last-newline` (an end before the text's last newline), `next-byte` (an
+    end that the next byte decides, written on that byte's way), `groups`."""
     f = body[body.find(b"__f_search("):]      # the start's part stands before the other one
     f = f[:f.find(b"__q_")] if b"__q_" in f else f
     caps = re.search(rb"\bM\d+_NCAPS\s*=?\s*(\d+)", body + head)
     return {name for name, on in (
         ("floor-only", b"__Q_DFA_SCAN" not in body), ("seeded", b"subject[at - 1]" in f),
-        ("next-byte", re.search(rb"\n *if \(at \+ 1 == end .* last = ", f) is not None), ("groups", int(caps.group(1)) > 1)) if on}
+        ("last-newline", re.search(LAST_NL, f) is not None),
+        ("next-byte", re.search(rb"last = at - ", re.sub(LAST_NL, b"", f)) is not None), ("groups", int(caps.group(1)) > 1)) if on}
 
 
 def subjects(pat, enc, count):
@@ -162,7 +167,7 @@ def run_batch(job):
     return rows, refused, outside, fails
 
 
-FORMS = ("floor-only", "seeded", "next-byte", "groups")
+FORMS = ("floor-only", "seeded", "last-newline", "next-byte", "groups")
 
 
 def main():
@@ -220,11 +225,12 @@ def main():
 # `asked` is the share of cells libpcre2 answered. The corpus counts are for
 # the whole corpus: a sample is scaled up by `--every`.
 # Measured 2026-12-24: splits 2252, 2252, 1154, 103743 and 0.86, floor-only 12,
-# seeded 112, next-byte 816 (2026-12-31), groups 6 (HAND makes the first and last). Corpus 11724
+# seeded 112, last-newline 820, next-byte 4 (2027-01-01), groups 6 (HAND makes the
+# first and the last two). Corpus 11724
 # artifacts, 7021 with a match, 0.84. `settled` is the share that did not give
 # up (0.998 on the corpus: recursion with no way out).
 FLOORS = {"splits": dict(artifacts=2200, live=2200, splits=1100, reach=95000, asked=0.8, settled=1,
-                         **{"floor-only": 12, "seeded": 100, "next-byte": 700, "groups": 6}),
+                         **{"floor-only": 12, "seeded": 100, "last-newline": 700, "next-byte": 4, "groups": 6}),
           "corpus": dict(artifacts=11000, live=6500, asked=0.8, settled=0.995)}
 
 if __name__ == "__main__":

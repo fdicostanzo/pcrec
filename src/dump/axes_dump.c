@@ -1023,7 +1023,7 @@ static void emit_predicate_axes(StrBuf *sb)
     {
         PredAxis p = { "walker-loops", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
         emit_pred_xrow(sb, &p, 1, "loop", "", PCREC_XKEY(WALKER_LOOPS),
-                     "per state of a DFA that tries one start at a time (RX_DFA_SCAN \"attempt\"): the bytes that lead back to the state, and before which no match's end is due, are passed over by one loop");
+                     "per state of a DFA that tries one start at a time (RX_DFA_SCAN \"attempt\"): the bytes that lead back to the state, and do not decide themselves whether a match ends before them, are passed over by one loop");
         emit_pred_row(sb, &p, 2, "step", "",
                      0, 0, "", "always (fallback) -- each such byte is a step like any other; changes no answer");
     }

@@ -25,7 +25,7 @@ and the r3 census's probe did -- it ignored `-i`/`--ucp` (sound-F4).
     too-SMALL derived set that still contains Tdfa -- Tdfa is not a sound
     floor; the start-byte oracle and the answer cells are that detector
     (stage 2/3). Rows the tables do not let it read (no forward table, the
-    attempt engine's label tables, a seeded table that is not s0's escape
+    attempt engine's states, which are code, a seeded table that is not s0's escape
     set) are COUNTED as unread, never dropped silently (K35).
 
 [ss-null] NULLABLE => start_set.nullable, on every compiled block.

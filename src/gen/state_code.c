@@ -726,8 +726,8 @@ bool pcrec_code_next(CodeWriter *w)
 {
     if (w->nwritten == w->nqueue) {
         if (w->checked)
-            fprintf(stderr, "STATERECORDS %s states=%d checked=%d\n", w->m->stem, w->nwritten,
-                    w->nheld);
+            fprintf(stderr, "STATERECORDS %s states=%d checked=%d every=%d\n", w->m->stem,
+                    w->nwritten, w->nheld, w->m->every_byte);
         return false;
     }
     write_state(w, w->queue[w->nwritten++]);

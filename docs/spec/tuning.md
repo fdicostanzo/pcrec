@@ -1344,9 +1344,9 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 <a id="s2-66"></a>
 ### 2.66 walker-loops (internal key x22)
 
-<a id="s2-66-p1"></a>[2.66¶1] **Denies** THE LOOPS of the search that tries one start at a time (`<PREFIX>_DFA_SCAN "attempt"`: a pattern held to `^` or `\G`). That search is written as code, one place in it per state of the machine, and a byte that leads a state back to itself is passed over by a loop of one test a byte (`[^,]*` in `^([^,]*),`) instead of being a step like any other. Denied, each such byte is a step.
+<a id="s2-66-p1"></a>[2.66¶1] **Denies** THE LOOPS of the search that tries one start at a time (`<PREFIX>_DFA_SCAN "attempt"`: a pattern held to `^` or `\G`). That search is written as code, at most one place in it per state of the machine (several states that no byte tells apart share one, and a state no attempt can reach has none), and a byte that leads a state back to itself is passed over by a loop of one test a byte (`[^,]*` in `^([^,]*),`) instead of being a step like any other. Denied, each such byte is a step.
 
-<a id="s2-66-p2"></a>[2.66¶2] **Which bytes the loop may pass.** Those that lead the state back to itself and before which no end of a match is due: where a match ends at every byte of the run, its end is taken once, behind the run. The last byte of the text is left to the steps where what stands at the text's end, or a newline there, decides an end.
+<a id="s2-66-p2"></a>[2.66¶2] **Which bytes the loop may pass.** Those that lead the state back to itself and do not decide themselves whether a match ends before them. A match may end at every byte of the run (`^a*`): its end is then taken once, behind the run. A newline is left to the steps, wherever it stands, in a state where a last newline of the text decides an end (`^[^,]*$`).
 
 <a id="s2-66-p3"></a>[2.66¶3] ANSWER-IDENTICAL. Default: on. A test-only lever (`build/pcrec-harness` only, D195): its risk is a wrong answer, which no caller would act on. No stamp of its own, no abi event under the lever. **Differential:** `make test-axes` sweeps every compile under it, and `tests/core/state_code_check.py` counts the artifacts it moves.
 

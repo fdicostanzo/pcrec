@@ -144,6 +144,7 @@
 - <a id="s4-4-p1"></a>[4.4¶1] One row per part the artifact defines, owned functions included (`tuning.md` §2.51¶5).
 - <a id="s4-4-p2"></a>[4.4¶2] `function` is the entry-table name without the prefix (`prefilter`, `comp_a`, `comp_b`, `search_run`); `class` a class token or `owned`; `callers` the count row P3 reads; `rank` `R0`..`R3` (`tuning.md` §2.52¶2).
 - <a id="s4-4-p3"></a>[4.4¶3] `row` is the part table row that fired, id and name (`P9 residual-inline`, `P1 owned`), or `T0 as-emitted` where no control asked for a layout. `layout` is `auto`, `shared`, `inline` or `owner` (the owner's attribute); `wrappers` counts callers that only forward to a shared part.
+- <a id="s4-4-p4"></a>[4.4¶4] One exception to `table_contract.md` [2¶4]: the column `copyable`, between `rank` and `row`, was removed when the last part that a compiler could not copy went. Every column behind it moved one to the left.
 
 <a id="s4-5"></a>
 ### 4.5 `cover` — `encoding | why | k | exact_len | sets`

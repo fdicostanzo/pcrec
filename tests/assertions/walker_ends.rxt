@@ -5,6 +5,7 @@
 # that hangs on the next byte, one that lies some bytes back, `\G` beside `^`,
 # a run of steps, a set too mixed for one compare. Sabotage S6090 to S6099 and S6103 to S6105
 # read it. The last block is groups, which a walk of their own finds.
+# S6106 and S6107 too.
 # run_assertions_tests.sh asks it again under --tune=-2 and --engine=dfa.
 #
 # Generated: python3 tests/lib/p2gen.py tests/assertions/walker_ends.gen.py
@@ -640,6 +641,108 @@ n "aba"
 n "abb"
 m "ab\x0a" 0 2
 g 1 0 2
+n "a\x0aa"
+n "a\x0ab"
+n "a\x0a\x0a"
+n "baa"
+n "bab"
+n "ba\x0a"
+n "bba"
+n "bbb"
+n "bb\x0a"
+n "b\x0aa"
+n "b\x0ab"
+n "b\x0a\x0a"
+n "\x0aaa"
+n "\x0aab"
+n "\x0aa\x0a"
+n "\x0aba"
+n "\x0abb"
+n "\x0ab\x0a"
+n "\x0a\x0aa"
+n "\x0a\x0ab"
+n "\x0a\x0a\x0a"
+n "aaaa"
+n "aaaaa\x0a"
+n "ababab"
+n "aaab\x0a"
+n "\x0a\x0a\x0aaa"
+n "ab\x0aab\x0a"
+n "baaabb"
+
+# pcre2-only
+pattern ^a(?:\z|$\n)
+features all
+n ""
+m "a" 0 1
+n "b"
+n "\x0a"
+n "aa"
+n "ab"
+m "a\x0a" 0 2
+n "ba"
+n "bb"
+n "b\x0a"
+n "\x0aa"
+n "\x0ab"
+n "\x0a\x0a"
+n "aaa"
+n "aab"
+n "aa\x0a"
+n "aba"
+n "abb"
+n "ab\x0a"
+n "a\x0aa"
+n "a\x0ab"
+n "a\x0a\x0a"
+n "baa"
+n "bab"
+n "ba\x0a"
+n "bba"
+n "bbb"
+n "bb\x0a"
+n "b\x0aa"
+n "b\x0ab"
+n "b\x0a\x0a"
+n "\x0aaa"
+n "\x0aab"
+n "\x0aa\x0a"
+n "\x0aba"
+n "\x0abb"
+n "\x0ab\x0a"
+n "\x0a\x0aa"
+n "\x0a\x0ab"
+n "\x0a\x0a\x0a"
+n "aaaa"
+n "aaaaa\x0a"
+n "ababab"
+n "aaab\x0a"
+n "\x0a\x0a\x0aaa"
+n "ab\x0aab\x0a"
+n "baaabb"
+
+# pcre2-only
+pattern ^a(?m:$)\Z
+features all
+n ""
+m "a" 0 1
+n "b"
+n "\x0a"
+n "aa"
+n "ab"
+m "a\x0a" 0 1
+n "ba"
+n "bb"
+n "b\x0a"
+n "\x0aa"
+n "\x0ab"
+n "\x0a\x0a"
+n "aaa"
+n "aab"
+n "aa\x0a"
+n "aba"
+n "abb"
+n "ab\x0a"
 n "a\x0aa"
 n "a\x0ab"
 n "a\x0a\x0a"
@@ -2929,6 +3032,50 @@ m "\xff2\xff4" 0 4
 m "\x812\x803" 0 4
 n "\x802b4"
 
+# two sets of as many intervals, each too mixed for one compare
+pattern ^(?:[acegikm]+1|[bdfhjln]+2)
+features all
+n "ba2a"
+m "bb2" 0 3
+m "a1" 0 2
+m "ac1" 0 3
+m "b2" 0 2
+n "b1"
+n "a2"
+m "aceg1" 0 5
+m "bdfh2" 0 5
+n "aceb1"
+n "bdfa2"
+m "l2" 0 2
+m "m1" 0 2
+m "n2" 0 2
+n "o2"
+n ""
+
+# the byte 255, in a set and out of it
+pattern ^[^\xff]+
+features all
+m "b\xff" 0 1
+n "\xff"
+m "b" 0 1
+n ""
+m "ab\xfe\xffa" 0 3
+m "\xfe\xfe" 0 2
+m "a\xffb" 0 1
+
+pattern ^(?:\xffa|a|bb)$
+features all
+m "\xffa" 0 2
+m "a" 0 1
+m "bb" 0 2
+n "\xff"
+m "\xffa\x0a" 0 2
+n "\xfea"
+n "ba"
+n "\xffbb"
+n "\x00a"
+n ""
+
 # whole fields, and the shapes of the predicate language
 pattern ^(\w+),(\w+)$
 features all
@@ -3080,56 +3227,45 @@ g 3 -1 -1
 
 pattern (?:(a)$|(a))(\n|b)
 features all
-n ""
-n "a"
-n "b"
-n "c"
-n "\x0a"
-n "aa"
-m "ab" 0 2
+m "a\x0ab" 0 2
 g 1 -1 -1
 g 2 0 1
 g 3 1 2
-n "ac"
+m "a\x0a\x0a" 0 2
+g 1 -1 -1
+g 2 0 1
+g 3 1 2
 m "a\x0a" 0 2
 g 1 0 1
 g 2 -1 -1
 g 3 1 2
-n "ba"
-n "bb"
-n "bc"
-n "b\x0a"
-n "ca"
-n "cb"
-n "cc"
-n "c\x0a"
-n "\x0aa"
-n "\x0ab"
-n "\x0ac"
-n "\x0a\x0a"
-n "aaaa"
-m "aaaaa\x0a" 4 6
-g 1 4 5
+m "ab" 0 2
+g 1 -1 -1
+g 2 0 1
+g 3 1 2
+m "aab" 1 3
+g 1 -1 -1
+g 2 1 2
+g 3 2 3
+n "a"
+m "ba\x0aa" 1 3
+g 1 -1 -1
+g 2 1 2
+g 3 2 3
+m "a\x0ab\x0a" 0 2
+g 1 -1 -1
+g 2 0 1
+g 3 1 2
+m "ca\x0a\x0aab" 1 3
+g 1 -1 -1
+g 2 1 2
+g 3 2 3
+m "aa\x0a" 1 3
+g 1 1 2
 g 2 -1 -1
-g 3 5 6
-m "ababab" 0 2
-g 1 -1 -1
-g 2 0 1
-g 3 1 2
-m "aaab\x0a" 2 4
-g 1 -1 -1
-g 2 2 3
-g 3 3 4
-n "\x0a\x0a\x0aaa"
-m "abc\x0aabc\x0a" 0 2
-g 1 -1 -1
-g 2 0 1
-g 3 1 2
-m "baaabb" 3 5
-g 1 -1 -1
-g 2 3 4
-g 3 4 5
-n "\x0acba"
+g 3 2 3
+n "\x0aa"
+n "ac"
 
 pattern (?s)^x(?:(.))*$
 features all
@@ -3198,6 +3334,41 @@ n "\x0a\x0a\x0axx"
 m "xa\x0axa\x0a" 0 6
 g 1 5 6
 n "axxxaa"
+
+pattern (x+)(?:(a)|(b)|(c))
+features all
+m "xa" 0 2
+g 1 0 1
+g 2 1 2
+g 3 -1 -1
+g 4 -1 -1
+m "xxb" 0 3
+g 1 0 2
+g 2 -1 -1
+g 3 2 3
+g 4 -1 -1
+m "xc" 0 2
+g 1 0 1
+g 2 -1 -1
+g 3 -1 -1
+g 4 1 2
+n "xxxd"
+n "x"
+m "yxcxa" 1 3
+g 1 1 2
+g 2 -1 -1
+g 3 -1 -1
+g 4 2 3
+m "xxa\x0a" 0 3
+g 1 0 2
+g 2 2 3
+g 3 -1 -1
+g 4 -1 -1
+m "axb" 1 3
+g 1 1 2
+g 2 -1 -1
+g 3 2 3
+g 4 -1 -1
 
 pattern (x+)(?:abc(y+)?|(a)|(ab))
 features all

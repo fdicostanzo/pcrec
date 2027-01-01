@@ -49,8 +49,8 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
   that is on) and an iterator is requested, emit_dfa.c's `<prefix>_search`
   is a wrapper (`pcrec_emit_search_wrapper`) over `<p>__find`, which
   `emit_search_head` writes as an EF_BODY row (entries.c);
-  `find_body_shared` makes it `noinline` on the attempt route's label-table
-  body and `always_inline` elsewhere; emit_vm.c's search loop is `<p>__find`
+  `find_body_shared` makes it `noinline` on the attempt route's body (a copy
+  in each caller saves under half a cycle) and `always_inline` elsewhere; emit_vm.c's search loop is `<p>__find`
   and `<searchfn>_run` is the range test then the guard over it
   (`vm_emit_search_run_prologue`). Elsewhere nothing splits: the entries
   are their pre-iterator text (EMIT-1: instruction-identical) and the step

@@ -5088,7 +5088,7 @@ bool pcrec_dfa_needs_gseed(const Dfa *d)
 }
 
 /* Does the `\G` start family `s1g[]` itself vary over the atoms (the
- * emitter's `gseed[]` table is a real table rather than a constant)? The
+ * emitter's start then asks the byte before it)? The
  * family-varies fact `pcrec_dfa_needs_seed` is for `s1u[]`; asked of `s1g[]`
  * (r195 EQUIV-2: emit_dfa.c's `gtbl` spelled it by hand). */
 bool pcrec_dfa_gseed_varies(const Dfa *d)

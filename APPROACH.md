@@ -66,7 +66,7 @@ POSIX leftmost-longest. That drives the engine design:
 
 | Engine | Handles | Generated shape |
 |---|---|---|
-| **DFA engine** | Pure-regular patterns, "does it match / where does it end" | A state machine in tables, or as code with one label per DFA state (a pattern tried at one start at a time); O(n), streaming-native |
+| **DFA engine** | Pure-regular patterns, "does it match / where does it end" | A state machine in tables, or as code with at most one label per DFA state (a pattern tried at one start at a time); O(n), streaming-native |
 | **Backtracking VM engine** | Captures, backreferences, lookaround, \G, recursion | Threaded-code backtracker (explicit stack, no C recursion), same semantics as PCRE |
 
 **Today (captures):** the DFA reports groups too in two cases. Groups at a fixed place in the

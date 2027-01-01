@@ -25,11 +25,13 @@ the bump's own commit.**
 
 - **`rx_info.abi` is `124` on every artifact today (one writer, unit C, lane walkerc 2026-12-31; 123 -> 124;
   `match_api.md` §6.3.4, `tuning.md` §2.66).** THE SEARCH THAT TRIES ONE START AT A TIME
-  (`<PREFIX>_DFA_SCAN "attempt"`) IS WRITTEN AS PLAIN CODE. Its class table, its tables of label addresses and its
-  accept tables are gone: one label a state, a test or a `switch` on the byte, a loop where a byte leads a state back
-  to itself, and a byte set tested by more than one place written once. Its locals are `at`, `end` and `last`. A
-  group step (`<prefix>__groups`) takes the same spelling, its object code unchanged at the default tuning. No
-  stamp's value moves. In the listings the part table loses row P2 `not-copyable` and the `part-layout` section of
+  (`<PREFIX>_DFA_SCAN "attempt"`) IS WRITTEN AS PLAIN CODE, also where it is one part of a
+  compound artifact (`^a|b$`). Its tables of label addresses and its accept tables are gone, and its class table stands
+  only where a `switch` reads it: at most one label a state, a test or a `switch` on the byte, a loop where a byte leads
+  a state back to itself, and a byte set tested by more than one place written once. Its locals are `at`, `end` and
+  `last`. A group step (`<prefix>__groups`) takes the same spelling, its object code unchanged at the default tuning. No
+  stamp's value moves but `<PREFIX>_ENGINE_WHY`, where it quotes the bytes of a text that was too large, or where that
+  text now fits (`limits.md` §8.1). In the listings the part table loses row P2 `not-copyable` and the `part-layout` section of
   `--emit-facts` its column `copyable`: no part is one a compiler refuses to copy, so `--part-layout` and its two
   companions reach these artifacts. Every other artifact moves in the `abi` digits only.
 - **`rx_info.abi` was `122` ([MEMFN] R-64 U3, lane r64u3 2026-12-30; 121 -> 122;

@@ -9,13 +9,15 @@
  *
  * WHAT A RECORD PROMISES
  *  - The fields of a state stand in the order the state is run.
- *  - "No way on" is a way too, to CODE_DONE where an end may have been passed and
- *    to CODE_FAIL where none can have been. A byte in no way and not in `stay`
+ *  - "No way on" is a way too, to CODE_DONE: the registers decide there, and may
+ *    say that there is no match. CODE_FAIL is for a customer that knows that no end
+ *    can have been passed; the `^` walker does not ask, and never goes there. A byte in no way and not in `stay`
  *    cannot come: no test is written for one, and each test is free to answer
  *    either way on it. Where every byte can come, `CodeMachine.every_byte` says
  *    so, and none may be left out.
  *  - The ways stand in the order of the first class of each; ties between them
- *    are broken by it. They never share a class. A class may be shared between a way
+ *    are broken by it. A '\n' that leaves alone (below) comes last, whatever its class:
+ *    no answer hangs on the order. They never share a class. A class may be shared between a way
  *    and `stay`: '\n' leaves by a way where the rest of its class stays.
  *  - Where there is a `last_nl`, '\n' is in a way. The loop runs first: a '\n' that
  *    stays, or is in nothing, would be passed over there, the last one too.
@@ -23,7 +25,14 @@
  *    byte, then writes, then jumps: "the match ended before this byte" is
  *    `at - 1` there. `end`, `end_nl` and `end_way` step over nothing, and none of
  *    them goes to a state.
- *  - The record of a state is the same each time it is asked for. */
+ *  - The record of a state is the same each time it is asked for.
+ * `--harness=state-records` holds the bytes and classes, the places and the lists,
+ * the ends, the last newline, and `every_byte`. It does not hold the order of the
+ * ways, nor CODE_FAIL's word, nor that a second asking gives the same record.
+ *
+ * WHAT THE TEXT TAKES FROM THE FUNCTION IT STANDS IN: `at` and every register of
+ * `reg[]`, declared and set by the customer; the array `subject`; and the labels
+ * `s<N>` and `end<v>`, which are the writer's. */
 #ifndef PCREC_STATE_CODE_H
 #define PCREC_STATE_CODE_H
 

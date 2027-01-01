@@ -48,13 +48,13 @@ typedef struct { CodeWhere where; int nway; CodeWay *way; } CodeStart;
 - Two ways never share a class. `'\n'` may leave a class whose other bytes STAY, into a way (r445 F5: the wider exception, out of a class with a way, had no customer and a `switch` cannot say it).
 - **A step comes before its writes.** A way, and `last_nl`, first does `at++`, then writes, then jumps; so "the match ended before this byte" is `last = at - 1`. `end`, `end_nl` and `end_way` step over nothing.
 
-**The machine** (`CodeMachine`): the number of states and of readings; the class of each byte and the number of classes; the write lists; the names of the registers; the names of the range's end and the text's end (**two names; the position is always `at`**); what a "start" write takes, and `search_from`'s name; the labels behind `CODE_FAIL` and `CODE_DONE`, written by the customer; the stem of the table names; the function that fills a cleared `CodeState` for state `s`. The writer gives back the readings that were jumped to, in order, and whether `CODE_FAIL` and `CODE_DONE` were.
+**The machine** (`CodeMachine`): the number of states and of readings; the class of each byte and the number of classes; the write lists; the names of the registers; the names of the range's end and the text's end (**two names; the position is always `at`**); what a "start" write takes, and `search_from`'s name; the labels behind `CODE_FAIL` and `CODE_DONE`, written by the customer; the stem of the table names; whether every byte can come (`every_byte`, read by the record check alone); the function that fills a cleared `CodeState` for state `s`. The writer gives back the readings that were jumped to, in order, and whether `CODE_FAIL` and `CODE_DONE` were.
 
 **A write** is mark_regs.h's cell: a register gets a register, the position, the start or a constant, plus a constant. List 0 is empty. The customer drops cells whose register nobody reads, and gives list 0 where nothing is left. The match's end is a register too: `last`.
 
 **The start** is a list of cases, first match: at 0 (one way), at `search_from`, elsewhere; the last case has no test. A case with more than one way asks `subject[at - 1]`. From the last case backwards, while a case and the next have one way each and the same go, the former is dropped; the first pair that differs ends this (the text that was timed; every pair: section 11). The customer leaves out a case that cannot come. A list without a case is `goto` `CODE_FAIL`. A second family of starts (the group step's retry) is a second call with its own list.
 
-**The calls:** `pcrec_code_open(machine, scope, out)`, `pcrec_code_start(cases, n, indent)`, then `pcrec_code_next()` until it says no: it writes the next state that was jumped to, in the order of the first jump. Only such states get a label.
+**The calls:** `pcrec_code_open(machine, out)`, `pcrec_code_start(cases, n, indent)`, then `pcrec_code_next()` until it says no: it writes the next state that was jumped to, in the order of the first jump. Only such states get a label.
 
 ### The group step's record
 

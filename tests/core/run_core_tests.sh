@@ -833,7 +833,7 @@ fi
 
 # The one writer (src/gen/state_code.c) on machines described by hand, judged by
 # python's `re`, on records it has to refuse, and on its two customers' patterns (sabotage
-# S6039, S6042, S6043, S6101, S6102).
+# S6039, S6042, S6043, S6101, S6102, S6108).
 BINSC="$WORKDIR/state_code_check"
 if ! unit_build "$BINSC" "$SCRIPT_DIR/state_code_check.c"; then
     echo "core: FAILED TO BUILD state_code_check.c" >&2

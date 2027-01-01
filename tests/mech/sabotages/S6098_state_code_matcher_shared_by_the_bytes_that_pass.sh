@@ -7,6 +7,8 @@ SAB_HARNESS_TARGET="tests/assertions/walker_ends.rxt"
 SAB_HARNESS_RXTFLAGS="--tune=-2"
 SAB_DESC=$'one matcher serves two places that have only the bytes that must pass in common'
 SAB_DOC_FIGURE="docs/dev/lanes/walkerc_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S6098"
+SAB_REACH=$'"$PCREC" -p rx --features all --tune=-2 -o - --pattern $\'^(?:[acegikm]+1|[bdfhjln]+2)\' | grep -F $\'rx__walk_set1\' >/dev/null && echo REACH-SECOND-MATCHER'
+SAB_REACH_EXPECT="REACH-SECOND-MATCHER"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE=$'    if (t == CLS_TEST_KIT)\n        return pcrec_clskit_read(a, t, CLST_BYTE256, kit_matcher(w, iv, n, &ch.kit), byte);'

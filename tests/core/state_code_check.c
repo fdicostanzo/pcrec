@@ -128,6 +128,13 @@ static const Machine machines[] = {
         { .end = DONE_, .way = { { BIT_B, { 3, 0 } }, { ALL & ~BIT_B, DONE_ } } },
         { .writes = L_LAST, .end = { CODE_DONE, L_LAST }, .way = { { ALL, DONE_ } } } },
       .start = { 0, 1, 2 } },
+    /* at 0 [ab], elsewhere the same behind a letter and nothing behind another byte: the case at 0 goes where the first way of
+     * the next one goes, and still stands in front of it: behind it the byte before the text would be asked (review r453 F4) */
+    { "zerofirst", 2, {
+        { .end = DONE_, .way = { { WORD, { 1, 0 } }, { ALL & ~WORD, DONE_ } } },
+        { .writes = L_LAST, .end = { CODE_DONE, L_LAST }, .way = { { ALL, DONE_ } } } },
+      .by_cases = true, .ncase = 2,
+      .cases = { { CODE_AT_ZERO, { { ALL, { 0, 0 } } } }, { CODE_AT_OTHER, { { WORD, { 0, 0 } }, { ALL & ~WORD, DONE_ } } } } },
     /* (?s)^.{0,2}\Z: states that differ in the byte alone, whose end writes: no line of steps (review r445 F6) */
     { "atend", 3, {
         { .end = { CODE_DONE, L_LAST }, .way = { { ALL, { 1, 0 } } } },

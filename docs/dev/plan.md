@@ -53,6 +53,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-31): units A and B LANDED cfd059819 (review r445; no artifact moved; src/gen/state_code.c, the group step its first customer)
   next: unit C, the `^` walker as second customer (docs/dev/lanes/onewab_report.md "What unit C needs"; the population holds `^(?:A&B)$` shapes); timed at night by the design's gate, the 13 named cells up to 1.5 cycles
   refs: D254; D255; docs/design/state_code_arch.md S1, S2, "Unlock"; docs/dev/lanes/jitsteps_report.md (lane/jitsteps); [JUMP-TABLE]; [ENG-TDFA] T3; tuning.md 2.18
+  LATER (r453 F17): the writer gives the declarations of the registers from `reg[]`, and both customers drop their own; trigger: the first combined pass ([ENG-TDFA])
   record (2026-12-30): cycles a match, record alone, today / runs / JIT: log-class 950 / 425 / 314, comma-8-class 1,169 / 353 / 339, words-16 872 / 263 / 375, syslog 221 / 128 / 153. 492 default corpus artifacts of 8,004 patterns have this walker, 59 with a loop over two bytes or more; groups or not
   unit C, first line (r445 F9): a field of `CodeMachine` (src/gen/state_code.h) that says every byte can come, read by the record check alone: a byte in no way and not in `stay` is right for the group step, where it cannot come, and a wrong match for the walker
 - [WALK-TABLE] STATE:started — the kit's window byte loop reads a table where its test has six compares or more
@@ -1289,6 +1290,17 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   (1) `a(?:\b|$)b`: an alternation whose every branch consumes nothing still cuts the run. (2) A long required run's handoff can displace a cheaper memchr scan; the fix is pricing the handoff against the scan it displaces, not a run-walk special case.
 
 ## Backlog
+- [WALKER-GUIDE] STATE:not-started — under `-fcomments` the `^` walker's artifact explains tables it does not have
+  filed: 2027-01-01 lane walkerfix, from review r453 F19
+  status (2027-01-01): not started; older than the one writer (main prints the same words)
+  trigger: the next change to the commented form's reading guide (emit_dfa.c, "READING THE TABLES"), or a user's report
+  refs: docs/dev/reviews/2027-01-01-r453-walker-unit-c.md F19; [WALKER-RUNS]
+  The guide speaks of table lookup, a reverse scan and three arrays; the state legend starts from `s0` alone, so it calls a state that the start at `search_from` or behind a newline enters "no path", and it marks no state as accepting whose end view alone accepts. Shape: choose the guide's text by the scan, seed the legend with every start, count the end views.
+- [START-DROP-PAIRS] STATE:not-started — the one writer's start drops a needless case between any two neighbours, not only from the last back
+  filed: 2027-01-01 lane walkerfix, from review r453 F20; one_writer_design.md section 11
+  status (2027-01-01): not started; 19 patterns at the design, all with `\G`, one needless test each
+  trigger: unit C of [WALKER-RUNS] has landed
+  refs: docs/design/dfa_engine/one_writer_design.md sections 2 and 11; src/gen/state_code.c `pcrec_code_start`; sabotage S6108 (a case in front of one that asks the byte before is never dropped)
 - [PROBE-RUN] STATE:not-started — a probe is a run of its own that `compile_fitted` asks for
   filed: 2026-12-30 main, from review r437 GENERAL-2
   status (2026-12-30): not started; the one-pass probe that borrowed the run's exits is out

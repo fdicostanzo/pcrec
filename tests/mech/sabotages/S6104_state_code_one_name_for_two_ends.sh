@@ -6,6 +6,8 @@ SAB_HARNESS_TARGET="tests/assertions/walker_ends.rxt"
 SAB_HARNESS_RXTFLAGS="--engine=dfa"
 SAB_DESC=$'the last byte of the match is taken for the last of the text'
 SAB_DOC_FIGURE="docs/dev/lanes/walkerc_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S6104"
+SAB_REACH=$'"$PCREC" -p rx --features all --engine=dfa -o - --pattern $\'(?:(a)$|(a))(\\\\n|b)\' | grep -F $\'if (at + 1 == subject_length && \' >/dev/null && echo REACH-LAST-NEWLINE'
+SAB_REACH_EXPECT="REACH-LAST-NEWLINE"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE=$'"at + 1 == %s && subject[at] == \'\\\\n\'",\n                          w->m->text_end);'

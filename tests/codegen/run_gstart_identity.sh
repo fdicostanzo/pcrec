@@ -3,8 +3,8 @@
 #
 # THE CLAIM. `\G` adds a third position bit to the subset construction
 # (`Clo.gst_ok`) and a SECOND FAMILY of interior start states (`Dfa.s1g[]`),
-# which the ENG_ATTEMPT emitter turns into a three-way start dispatch, a
-# `gseed[]` label table and a third `start_max` string. The claim is that a
+# which the ENG_ATTEMPT emitter turns into a three-way start dispatch, by the
+# byte before where `s1g[]` varies, and a third `start_max` string. The claim is that a
 # pattern WITHOUT a `\G` pays for NONE of it — the same states, the same
 # tables, the same dispatch, the same emitted bytes, BY CONSTRUCTION.
 #

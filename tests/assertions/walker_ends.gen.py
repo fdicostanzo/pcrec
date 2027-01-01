@@ -5,6 +5,7 @@ HEAD = r'''# tests/assertions/walker_ends.rxt -- the `^` and `\G` walker (`RX_DF
 # that hangs on the next byte, one that lies some bytes back, `\G` beside `^`,
 # a run of steps, a set too mixed for one compare. Sabotage S6090 to S6099 and S6103 to S6105
 # read it. The last block is groups, which a walk of their own finds.
+# S6106 and S6107 too.
 # run_assertions_tests.sh asks it again under --tune=-2 and --engine=dfa.
 #
 # Generated: python3 tests/lib/p2gen.py tests/assertions/walker_ends.gen.py
@@ -14,11 +15,12 @@ HEAD = r'''# tests/assertions/walker_ends.rxt -- the `^` and `\G` walker (`RX_DF
 import itertools
 A = 'ab\n'
 SET = r'^[bd]*(?:[A]1|[^Abd]2)(?:[A]3|[^A]4)$'.replace('A', r'ace\x01\x05\x09\x11\x13\x20\x22\x30\x41-\x45\x50\x71\x80\x90\xa5\xc0\xd1\xe3\xf0')
+SET2 = r'^(?:[acegikm]+1|[bdfhjln]+2)'
 WALK = [
     ('the end before the last newline, and a loop up to it', [
         (r'^a+(?:$\n)?', A), (r'^a*(?:$\n)?', A), (r'^a+(?:\Z\n)?', A), (r'^[^,]*$', 'a,\n'), (r'^[^,]*$\n', 'a,\n'),
         (r'^\s*$\n', 'a \n'), (r'^[^x]*(?:$x)?', 'ax\n'), (r'^a{2,4}$', A), (r'^$', A), (r'^\z', A), (r'^(?:a*$|b)', A),
-        (r'(?s)^a.{3}(?:b|\n)$', A), (r'^(a|ab)(?!b)\Z', A)]),
+        (r'(?s)^a.{3}(?:b|\n)$', A), (r'^(a|ab)(?!b)\Z', A), (r'^a(?:\z|$\n)', A), (r'^a(?m:$)\Z', A)]),
     ('an end the next byte decides', [
         (r'^\w+\b', 'ab \n'), (r'^\w+\B', 'ab \n'), (r'^a*\B', 'ab '), (r'^a+\b', 'ab '), (r'^(?<!a)a*\b', 'ab '),
         (r'^(?:a+$\n|a+(?=aa))', A), (r'^(?:a(?=bb)b*|ab*$)', A), (r'(?s)^.*(?=.)', A)]),
@@ -33,16 +35,23 @@ WALK = [
     ('short ones, and runs of steps', [
         (r'^ab?', A), (r'^.', A), (r'^', A), (r'(?s)^a.*', A), (r'(?s)^.{4}', A), (r'(?s)^.{4}a', A)]),
     ('a set too mixed for one compare, beside another that holds some of the same bytes', [(SET, None)]),
+    ('two sets of as many intervals, each too mixed for one compare', [(SET2, None)]),
+    ('the byte 255, in a set and out of it', [(r'^[^\xff]+', None), (r'^(?:\xffa|a|bb)$', None)]),
     ('whole fields, and the shapes of the predicate language', [
         (r'^(\w+),(\w+)$', 'ab,\n'), (r'^(?:(\w+),)+', 'ab,\n')]),
     ('groups that move', [
-        (r'(?:(a+)$|(a+)\b|(a+))', 'ab \n'), (r'(?:(a)$|(a))(\n|b)', 'abc\n'), (r'(?s)^x(?:(.))*$', 'xa\n'),
-        (r'(x+)(?:abc(y+)?|(a)|(ab))', None), (r'(x+)y*(?:a(?:b(?:c(?:d(z+)?)?)?)?)?', None), (r'(\w*)(\W?)\b', 'a \n'),
+        (r'(?:(a+)$|(a+)\b|(a+))', 'ab \n'), (r'(?:(a)$|(a))(\n|b)', None), (r'(?s)^x(?:(.))*$', 'xa\n'),
+        (r'(x+)(?:(a)|(b)|(c))', None), (r'(x+)(?:abc(y+)?|(a)|(ab))', None), (r'(x+)y*(?:a(?:b(?:c(?:d(z+)?)?)?)?)?', None), (r'(\w*)(\W?)\b', 'a \n'),
         (r'(?:(a+)\b|(a+))', 'ab '), (r'(x+)(?:a(?:(b)(?:c(d))?)?)?', None)]),
 ]
 OWN = {  # subjects of the patterns whose letters are too many to ask every short text
     r'^(?:abcd\b|ab(?=cd))': ['abcde', 'abcd', 'abcd ', 'abc', 'ab', 'abce', 'abcdab', 'e abcd'],
     SET: ['x2b4', 'x2d4', 'a1b4', 'a1a3', 'bbx2b4', 'bda1x4', 'a1x4', 'x1a3', 'x2a3', 'b1b4', 'b2b4', 'a2b4', 'a1b3', 'x2b4\n', '', b'\x801\x803', b'\xff2\xff4', b'\x812\x80\x33', b'\x802b4'],
+    SET2: ['ba2a', 'bb2', 'a1', 'ac1', 'b2', 'b1', 'a2', 'aceg1', 'bdfh2', 'aceb1', 'bdfa2', 'l2', 'm1', 'n2', 'o2', ''],
+    r'^[^\xff]+': [b'b\xff', b'\xff', b'b', b'', b'ab\xfe\xffa', b'\xfe\xfe', b'a\xffb'],
+    r'^(?:\xffa|a|bb)$': [b'\xffa', b'a', b'bb', b'\xff', b'\xffa\n', b'\xfea', b'ba', b'\xffbb', b'\x00a', b''],
+    r'(x+)(?:(a)|(b)|(c))': ['xa', 'xxb', 'xc', 'xxxd', 'x', 'yxcxa', 'xxa\n', 'axb'],
+    r'(?:(a)$|(a))(\n|b)': ['a\nb', 'a\n\n', 'a\n', 'ab', 'aab', 'a', 'ba\na', 'a\nb\n', 'ca\n\nab', 'aa\n', '\na', 'ac'],
     r'(x+)(?:abc(y+)?|(a)|(ab))': ['xabcyy', 'xabc', 'xab', 'xa', 'xxabcy', 'xabx', 'x', 'yxabyc'],
     r'(x+)y*(?:a(?:b(?:c(?:d(z+)?)?)?)?)?': ['xxyabcdzz', 'xyabc', 'xyab', 'xya', 'xy', 'x', 'xabcdz', 'xabcz', 'yxyabcdx'],
     r'(x+)(?:a(?:(b)(?:c(d))?)?)?': ['xabcd', 'xabc', 'xab', 'xa', 'x', 'xxabcdx', 'xabd', 'axabcx'],

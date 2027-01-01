@@ -2393,7 +2393,7 @@ static void emit_search_success(Ctx *cx, StrBuf *c, const char *start,
  * that tries one start at a time it is, by measurement: a copy in each caller
  * saves a median 0.43 cycles a call, under the half cycle that counts, and
  * adds 132 KB over 39 patterns (docs/design/dfa_engine/one_writer_design.md
- * §5). A compound controller and every other body are copied. */
+ * section 4). A compound controller and every other body are copied. */
 static bool find_body_shared(Ctx *cx)
 {
     return !cx->job->comp_shell && cand_route_of(cx) == CAND_ROUTE_ATTEMPT;
@@ -17896,7 +17896,7 @@ void pcrec_emit_dfa_retry(Ctx *cx, StrBuf *c)
  * THE ENGINE it fronts (`emit_attempt`) is the per-start attempt loop that
  * re-tries the pattern from every byte position with a FRESH re-seeded state
  * (this rung's own §3.8.2 property — it is not "seed once per search," it is
- * "seed once per attempt," n+1 times), and the machine as code, a label a state. `storage` is only forwarded to
+ * "seed once per attempt," n+1 times), and the machine as code, at most one label a state. `storage` is only forwarded to
  * `emit_search_head`'s caller-facing declarations — this engine has no
  * captures, no frames and no trail of its own. [OPT-REVEND] L0: the front is
  * shared by the LOCATE rows' two walks on CAND_ROUTE_ATTEMPT, `composite`'s
@@ -17920,8 +17920,8 @@ static const char *attempt_entry(Ctx *cx, const char *fn, PcrecEntry ent)
      * (no match can satisfy both), reached by arithmetic rather than by a
      * third rule about their interaction. */
     /* [K82] The attempt loop's first start: `search_from`, or the handoff's
-     * kept candidate. The `\G` dispatch below keeps comparing `start` with
-     * `search_from` itself (Claim 2'). */
+     * kept candidate. The `\G` case of the start (`walk_write`) keeps comparing
+     * with `search_from` itself (Claim 2'). */
     const char *first = "search_from";
     if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) {
         pcrec_emit_end_window_clamp(cx, c, "    ", "search_from", "subject_length");
@@ -18002,7 +18002,7 @@ static bool walk_stays(const Walk *w, int s, int c, int due)
  * The position decides first. At the text's end there is no next byte and the
  * state's END view answers (`\z`), else its EOL view (`$`), else the state itself;
  * before a last '\n' the EOL view answers, its accept read for a newline
- * (`(?m)a(?:$|\Z)` needs both), and its steps are taken. Everywhere else it is the
+ * (`^a(?m:$)\Z` needs both), and its steps are taken. Everywhere else it is the
  * state: one write before the byte, or, where the accept depends on that byte, a
  * write behind it, on its way. */
 static void walk_state(const void *who, int s, CodeState *o)
@@ -18034,7 +18034,10 @@ static void walk_state(const void *who, int s, CodeState *o)
         pcrec_code_add(o->way, &o->nway, (CodeGo){ s, 0 }, nl);
     }
     /* The loop passes over what `s` writes before each of its bytes. Where an end
-     * behind the loop writes nothing, the last of those is still the match's end. */
+     * behind the loop writes nothing, the last of those is still the match's end.
+     * (No pattern is known that needs the last newline's half: its view accepts
+     * wherever `s` does. It stays because that is not proved, and because the loop
+     * would lose a match where it did not hold.) */
     if (o->writes && pcrec_code_meet(o->stay, o->stay) &&
         (!o->end.writes || (o->has_last_nl && !o->last_nl.writes)))
         o->stay_writes = o->writes + 1;
@@ -18170,9 +18173,9 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
 
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c, "    /* ---- STATE MACHINE: this engine tries the pattern at one start\n"
-               "     * position at a time. A state is a label and a step a jump; only the\n"
-               "     * states an attempt can reach are written. `last` is the end of the\n"
-               "     * longest match passed so far.\n"
+               "     * position at a time. A state has at most one label, a step to another\n"
+               "     * state is a jump, a run over bytes that stay a loop. `last` is the\n"
+               "     * end of the longest match passed so far.\n"
                "     *\n"
                "     * All 256 byte values fold into the few classes this pattern can\n"
                "     * tell apart.\n"
@@ -18305,8 +18308,8 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
     if (cpre) {
         /* [D63] LOOP INTEGRATION, ENG_ATTEMPT's shape: an advance BETWEEN
          * attempts, not a skip inside one. It composes with the three-way
-         * start dispatch below rather than replacing it — the dispatch still
-         * decides WHICH start state an attempt enters; this only skips the
+         * start cases (`walk_write`) rather than replacing them: they still
+         * decide WHICH start state an attempt enters; this only skips the
          * starts whose state would be the dead one.
          *
          * `start == 0` is never skipped: it enters `s0`, which this
@@ -18389,7 +18392,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
             /* [K73] ...unless the caller's position is offset 0, which is
              * never refused and is skipped here when it is not a start. It
              * SKIPs `start` rather than seeking `search_from`, because the
-             * `\G` dispatch below compares `start` against `search_from`. */
+             * `\G` case of the start (`walk_write`) compares with `search_from`. */
             pcrec_emit_start_zero(cx, c, "        ", "start", "subject",
                                   "subject_length", PCREC_START0_SKIP);
         } else if (trunc)

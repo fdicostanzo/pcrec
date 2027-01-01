@@ -104,9 +104,10 @@ def functions(asm):
 def joins(asm, w):
     """The functions with a join, less those that hold a match-here entry whose spans the DFA writer does not write: the
     VM's own, and the copy the search-and-filter form makes (of a compound artifact: its `^` part's, whose search gcc writes
-    into it since that search is short)."""
-    skip = ('rx_match', 'rx__match') if w.form == 'split' or w.scan in ('attempt', 'compound') else ()
-    return sorted(n for n, b in functions(asm).items() if JOIN.search(b) and not (skip and n.startswith(skip)))
+    into these two entries since that search is short)."""
+    if w.scan == 'compound': skip = ('rx_match_caps', 'rx_match_caps_in').__contains__
+    else: skip = lambda n: (w.form == 'split' or w.scan == 'attempt') and n.startswith(('rx_match', 'rx__match'))
+    return sorted(n for n, b in functions(asm).items() if JOIN.search(b) and not skip(n))
 
 
 def reloads(asm):

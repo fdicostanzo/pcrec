@@ -45,9 +45,9 @@
 # DFA scan and every indirect jump in it is the VM's.
 #
 # THAT DOES NOT TRANSFER TO THE AXES THIS FILE SWEEPS. On the default and
-# `-fprefilter` axes a hybrid inlines a DFA scan, and an `ENG_ATTEMPT` scan's
-# STEP IS A COMPUTED GOTO (`goto *<p>_targets_K[class]`) — its states are code
-# labels. MEASURED on the first run: `(?m)^(a|b)$` carries SIX `goto *`, every
+# `-fprefilter` axes a hybrid inlines a DFA scan, and until abi 125 an
+# `ENG_ATTEMPT` scan's STEP WAS A COMPUTED GOTO (`goto *<p>_targets_K[class]`);
+# no DFA text holds one today. MEASURED on the first run, then: `(?m)^(a|b)$` carried SIX `goto *`, every
 # one inside `static int rx_prefilter(...)`, and ZERO inside the VM program.
 # Its `RX_VM_FRAMELESS 1` was correct and this check was wrong — 199 artifacts
 # of the sweep, all of them `(?m)^`-shaped, i.e. exactly the population that
