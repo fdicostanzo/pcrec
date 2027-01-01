@@ -1,134 +1,161 @@
 g0018.N.noexp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 123)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=8/X head%64=16 head%64=16 head%64=16 head%64=16/X
   Z=16 head%64=24/X head%64=32 head%64=32 head%64=32/X head%64=32/X
   Z=32 head%64=40/X head%64=48 head%64=48/X head%64=48/X head%64=48/X
   Z=48 head%64=56/X head%64=0 head%64=0 head%64=0 head%64=0/X
 g0018.O.exp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'before', 32)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=48 head%64=54/X head%64=54/X head%64=54/X head%64=54/X head%64=55/X
   Z=16 head%64=48 head%64=54/X head%64=54/X head%64=54/X head%64=54/X head%64=55/X
   Z=32 head%64=48 head%64=54/X head%64=54/X head%64=54/X head%64=54/X head%64=55/X
   Z=48 head%64=48 head%64=54/X head%64=54/X head%64=54/X head%64=54/X head%64=55/X
 g0018.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 98)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=24/X head%64=32 head%64=32 head%64=32/X head%64=32/X
   Z=16 head%64=40/X head%64=48 head%64=48/X head%64=48/X head%64=48/X
   Z=32 head%64=56/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=48 head%64=8/X head%64=16 head%64=16 head%64=16 head%64=16/X
 g0023.N.noexp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 95)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=48/X head%64=0 head%64=9
   Z=16 head%64=0/X head%64=16 head%64=25
   Z=32 head%64=16/X head%64=32 head%64=41
   Z=48 head%64=32/X head%64=48/X head%64=57/X
 g0023.O.exp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'before', 24)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=32 head%64=37/X head%64=37/X head%64=37/X head%64=37/X head%64=37/X head%64=37/X head%64=49/X
   Z=16 head%64=32 head%64=37/X head%64=37/X head%64=37/X head%64=37/X head%64=37/X head%64=37/X head%64=49/X
   Z=32 head%64=32 head%64=37/X head%64=37/X head%64=37/X head%64=37/X head%64=37/X head%64=37/X head%64=49/X
   Z=48 head%64=32 head%64=37/X head%64=37/X head%64=37/X head%64=37/X head%64=37/X head%64=37/X head%64=49/X
 g0023.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 20)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=32/X head%64=0 head%64=0 head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=16 head%64=48/X head%64=0 head%64=0 head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=32 head%64=0/X head%64=32 head%64=32/X head%64=32/X head%64=32/X head%64=32/X head%64=32/X
   Z=48 head%64=16/X head%64=32 head%64=32/X head%64=32/X head%64=32/X head%64=32/X head%64=32/X
 g0033.N.noexp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 105)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=0 head%64=6 head%64=20 head%64=20/X head%64=20/X
   Z=16 head%64=16/X head%64=22 head%64=36 head%64=36/X head%64=36/X
   Z=32 head%64=32/X head%64=38/X head%64=52/X head%64=52/X head%64=52/X
   Z=48 head%64=48/X head%64=54/X head%64=4 head%64=4 head%64=4/X
 g0033.O.exp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'before', 28)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=32 head%64=46/X head%64=46/X head%64=46/X head%64=19/X head%64=48/X head%64=48/X
   Z=16 head%64=32 head%64=46/X head%64=46/X head%64=46/X head%64=19/X head%64=48/X head%64=48/X
   Z=32 head%64=32 head%64=46/X head%64=46/X head%64=46/X head%64=19/X head%64=48/X head%64=48/X
   Z=48 head%64=32 head%64=46/X head%64=46/X head%64=46/X head%64=19/X head%64=48/X head%64=48/X
 g0033.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 112)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=32/X head%64=16/X head%64=16/X head%64=63/X
   Z=16 head%64=48/X head%64=32/X head%64=32/X head%64=15/X
   Z=32 head%64=0 head%64=48/X head%64=48/X head%64=31/X
   Z=48 head%64=16/X head%64=0 head%64=0/X head%64=47/X
 g0034.N.noexp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 31)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=0/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
   Z=16 head%64=16/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
   Z=32 head%64=32/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=48 head%64=48/X head%64=0 head%64=0 head%64=0 head%64=0/X
 g0034.O.exp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'before', 37)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=0 head%64=12 head%64=12 head%64=12/X head%64=12/X head%64=20/X
   Z=16 head%64=0 head%64=12 head%64=12 head%64=12/X head%64=12/X head%64=20/X
   Z=32 head%64=0 head%64=12 head%64=12 head%64=12/X head%64=12/X head%64=20/X
   Z=48 head%64=0 head%64=12 head%64=12 head%64=12/X head%64=12/X head%64=20/X
 g0034.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 20)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=32/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=16 head%64=48/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=32 head%64=0/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
   Z=48 head%64=16/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
 g0038.N.noexp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 31)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=0/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
   Z=16 head%64=16/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
   Z=32 head%64=32/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=48 head%64=48/X head%64=0 head%64=0 head%64=0 head%64=0/X
 g0038.O.exp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'before', 24)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=0 head%64=12 head%64=12 head%64=12/X head%64=12/X head%64=20/X
   Z=16 head%64=0 head%64=12 head%64=12 head%64=12/X head%64=12/X head%64=20/X
   Z=32 head%64=0 head%64=12 head%64=12 head%64=12/X head%64=12/X head%64=20/X
   Z=48 head%64=0 head%64=12 head%64=12 head%64=12/X head%64=12/X head%64=20/X
 g0038.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 20)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=32/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=16 head%64=48/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=32 head%64=0/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
   Z=48 head%64=16/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
 g0042.N.noexp.s A fn=rx__search text_align=2**4 first_unskipped_p2align>=5: None
+  ELF .text sh_addralign of the arm alone: {'.text': 16}
   Z= 0 head%64=48/X head%64=57/X
   Z=16 head%64=0/X head%64=9
   Z=32 head%64=16/X head%64=25
   Z=48 head%64=32/X head%64=41
 g0042.O.exp.s A fn=rx__search text_align=2**5 first_unskipped_p2align>=5: (5, 'in-or-after', 119)
+  ELF .text sh_addralign of the arm alone: {'.text': 32}
   Z= 0 head%64=0 head%64=11 head%64=11 head%64=11/X
   Z=16 head%64=0 head%64=11 head%64=11 head%64=11/X
   Z=32 head%64=32 head%64=43/X head%64=43/X head%64=43/X
   Z=48 head%64=32 head%64=43/X head%64=43/X head%64=43/X
 g0042.s A fn=rx__search text_align=2**5 first_unskipped_p2align>=5: (5, 'in-or-after', 27)
+  ELF .text sh_addralign of the arm alone: {'.text': 32}
   Z= 0 head%64=16/X head%64=0 head%64=29
   Z=16 head%64=32/X head%64=32 head%64=61/X
   Z=32 head%64=48/X head%64=32 head%64=61/X
   Z=48 head%64=0/X head%64=0 head%64=29
 g0049.N.noexp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 31)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=0/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
   Z=16 head%64=16/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
   Z=32 head%64=32/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=48 head%64=48/X head%64=0 head%64=0 head%64=0 head%64=0/X
 g0049.O.exp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'before', 37)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=32 head%64=44/X head%64=44/X head%64=44/X head%64=44/X head%64=52/X
   Z=16 head%64=32 head%64=44/X head%64=44/X head%64=44/X head%64=44/X head%64=52/X
   Z=32 head%64=32 head%64=44/X head%64=44/X head%64=44/X head%64=44/X head%64=52/X
   Z=48 head%64=32 head%64=44/X head%64=44/X head%64=44/X head%64=44/X head%64=52/X
 g0049.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 20)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=32/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=16 head%64=48/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=32 head%64=0/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
   Z=48 head%64=16/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
 g0059.N.noexp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 31)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=0/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
   Z=16 head%64=16/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
   Z=32 head%64=32/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=48 head%64=48/X head%64=0 head%64=0 head%64=0 head%64=0/X
 g0059.O.exp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'before', 24)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=0 head%64=12 head%64=12 head%64=12/X head%64=12/X head%64=20/X
   Z=16 head%64=0 head%64=12 head%64=12 head%64=12/X head%64=12/X head%64=20/X
   Z=32 head%64=0 head%64=12 head%64=12 head%64=12/X head%64=12/X head%64=20/X
   Z=48 head%64=0 head%64=12 head%64=12 head%64=12/X head%64=12/X head%64=20/X
 g0059.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 20)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=32/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=16 head%64=48/X head%64=0 head%64=0 head%64=0 head%64=0/X
   Z=32 head%64=0/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
   Z=48 head%64=16/X head%64=32 head%64=32/X head%64=32/X head%64=32/X
 g0075.N.noexp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 23)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=0 head%64=0 head%64=0/X head%64=0/X
   Z=16 head%64=0 head%64=0 head%64=0/X head%64=0/X
   Z=32 head%64=0 head%64=0 head%64=0/X head%64=0/X
   Z=48 head%64=0 head%64=0 head%64=0/X head%64=0/X
 g0075.O.exp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'before', 25)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=32 head%64=48/X head%64=48/X head%64=48/X
   Z=16 head%64=32 head%64=48/X head%64=48/X head%64=48/X
   Z=32 head%64=32 head%64=48/X head%64=48/X head%64=48/X
   Z=48 head%64=32 head%64=48/X head%64=48/X head%64=48/X
 g0075.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 89)
+  ELF .text sh_addralign of the arm alone: {'.text': 64}
   Z= 0 head%64=16 head%64=32/X head%64=32/X head%64=32/X
   Z=16 head%64=32 head%64=48/X head%64=48/X head%64=48/X
   Z=32 head%64=48/X head%64=0 head%64=0 head%64=0

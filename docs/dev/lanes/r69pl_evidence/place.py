@@ -13,7 +13,7 @@ head%64 and whether head..end crosses a 64-byte line. A row whose heads are equa
 The assembler is Apple clang's (-target x86_64-linux-gnu; `.base64` data rewritten as `.byte`): DIRECTIONAL, its
 encodings can differ from GNU as by a byte in places; check it against a Linux objdump where one exists (the report does).
 Writes only under $TMPDIR (a mkdtemp dir)."""
-import base64, os, re, subprocess, sys, tempfile
+import base64, os, re, struct, subprocess, sys, tempfile
 
 def prep(src):
     out = []; dbg = False
@@ -37,6 +37,15 @@ def asm(lines, d, name):
     subprocess.run(['clang', '-target', 'x86_64-linux-gnu', '-c', '-x', 'assembler', s, '-o', o], check=True,
                    capture_output=True)
     return o
+
+def elf_text_align(o):
+    # R-4: the object's SECTION ALIGNMENT, read from its ELF section header (sh_addralign of .text), not from the listing
+    b = open(o, 'rb').read()
+    shoff, = struct.unpack_from('<Q', b, 0x28); shentsize, shnum, shstrndx = struct.unpack_from('<HHH', b, 0x3A)
+    sh = [struct.unpack_from('<IIQQQQIIQQ', b, shoff + i * shentsize) for i in range(shnum)]
+    stro = sh[shstrndx][4]
+    nm = lambda x: b[stro + x:b.index(0, stro + x)].decode()
+    return {nm(h[0]): h[8] for h in sh if nm(h[0]).startswith('.text')}
 
 def loops(o, fn):
     dis = subprocess.run(['objdump', '-d', '--no-show-raw-insn', o], capture_output=True, text=True, check=True).stdout
@@ -83,13 +92,15 @@ def main():
         m = re.match(r'\.p2align\s+(\d+)', s)
         if m and sec in ('text', '.text'): mx = max(mx, int(m.group(1)))
     print('%s %s fn=%s text_align=2**%d first_unskipped_p2align>=5: %s' % (os.path.basename(sf), mode, fn, mx, first_tight))
+    print('  ELF .text sh_addralign of the arm alone:', elf_text_align(asm(lines, d, 'E')))
     for z in (0, 16, 32, 48):
         if mode == 'A':
             k = next(i for i, ln in enumerate(lines) if ln.strip().startswith('.text'))
             L = lines[:k + 1] + ['.p2align 6', '.skip %d,0x90' % z] + lines[k + 1:]
             o = asm(L, d, 'A%d' % z); base = 0
         else:
-            o = asm(lines, d, 'B'); al = 1 << mx
+            o = asm(lines, d, 'B'); al = elf_text_align(o)['.text']
+            if al != 1 << mx: print('  NOTE: ELF sh_addralign %d, listing says %d' % (al, 1 << mx))
             base = ((z + al - 1) // al * al) % 64   # the pad ends at a 64-line + z; the arm's .text starts at the next multiple of its alignment
         lp = loops(o, fn)
         print('  Z=%2d ' % z + ' '.join('head%%64=%d%s' % ((base + h) % 64, '/X' if (base + h) // 64 != (base + e - 1) // 64 else '')
