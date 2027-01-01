@@ -9,9 +9,11 @@ Charter: `walkmend_rulings.md` (R-0, the owner's "agree and I accept losses 3&4"
 - **The newline** that comes back to its state stays in the loop, up to the last byte but one. The share the trial guessed (0.05 to 0.07) decides nothing; what decides is how often the newline comes back before the walk goes on to another state.
 - Of the 703 timed patterns 18 move: twelve lists of words and six with a newline (one of them in two forms). All are of the intended shapes.
 - A table of addresses cannot be copied by gcc, so the part layout's row P2 (`not-copyable`), which unit C had removed, is back, for lists of words alone.
+- The three numbers the rows ask are rows of `src/core/limits.def`, as every number that steers a choice.
+- One older bug came up on the way and is fixed: K293, a failed allocation that nobody reported. Main has it; no answer was wrong.
 - The timing job 120 is queued and not read.
 
-## The two rows as built
+## The two rules as built
 
 **`table`, in `way_forms[]` before `switch`.** A walk is a list of words when, in more than half of its states, the next byte is hard to guess: five ways on or more, none of them writing, and none of them, nor the bytes that stay, over 0.9 of the expected bytes. Such a state then has no loop (row `way` of `stay_forms[]` takes whatever stays as one more way) and jumps by the table.
 
@@ -135,7 +137,11 @@ losscause's own trial edit had made the last one 15 to 45 % dearer; this text do
 
 S1112 and S1125, main's rows for P2, are detected too. S6109 and eight older rows had to be aimed again at moved text.
 
-**Suites on this box:** @SUITES@
+| S6136 | K293 taken back | resource |
+
+**K293** (docs/dev/known_issues.md). `test-resource` was red at first: one forced allocation failure went unreported. The place is not this lane's. A compile that runs twice and ships its first artifact wrote the facts listing of the second too and dropped it, with any failure in it. Main does the same; its sampled test did not land there, and this lane's rows moved the count of allocations by 61. The dropped artifact is now not listed, and the test tries the last 80 allocations always. 0 of 18,871 patterns get another text by it.
+
+**Suites on this box:** `make strict`, `test-core`, `test-assertions`, `test-registry`, `test-codegen`, `test-rxtsource`, `test-compound`, `test-startset`, `test-cpset-structure`, `test-findings`, `test-mixed`, `test-partlayout`, `test-resource`, the admitted list: green. Both engines over the two corpora this lane changed: 0 mismatches, 0 undocumented refusals; `run_axes.sh` itself says FAILED on so small a set, for the population floors of a whole corpus. Registry and resource ran again after the last change of `src`; the others ran before it, and the cloud runs all of them at the tip. The recursion identity ran on the cloud only.
 
 ## The timing job
 
@@ -152,4 +158,10 @@ The kinds `new: newline` repeat shapes this lane timed by hand; they test the li
 
 ## STATE AT HANDOFF
 
-@STATE@
+OWED: the cloud runs and job 120. Last entry applied: **R-1**.
+
+1. **Read the cloud runs** of the tip (owner main, names `walkmend`): test, recidentity, axes, asan, ubsan, mech, mechrows.
+2. **Read job 120** with the command above, by `MEND_RULE.md`. Keep this worktree and `scratch/walkmend/job120b` until then: the job reads both. If a kind `new: newline` loses against unit C, the limit of a fifth is wrong there and the narrower rule wins (R-1).
+3. **At the landing:** the two identity pins go to the landing merge (they name this lane's last `src` commit), and the `verified:` line of `docs/summary/dfa_code.md` likewise.
+4. **For the critics:** the condition `list` asks every state of the walk once more before anything is written (gcc and compile time above are with it); the group step uses both rows too and was not timed by itself, only as part of whole calls.
+5. **Left as it was:** the newline with two ways on or more; patterns without byte rates; the alignment of the states (R-0, a later item).
