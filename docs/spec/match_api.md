@@ -3140,10 +3140,11 @@ artifacts.
   <H>wv(<H>s, <H>n, <H>c);` for the macro the walk's own site defines (the
   `-fno-memfn-simd` text's `#define`). Where that site's search loop is also
   written as the loop macro `<UP>_MF<h>_WL` (`tuning.md` §2.67), one more
-  pair stands directly after that macro's `#if` block (or its one `#define`
-  where the window's test is `(1)`, `tuning.md` §2.67¶1a), at file scope:
+  pair stands directly after that macro's `#if` block, at file scope:
   `#undef <UP>_MF<h>_WL` and that block's `#else` line byte for byte, so
-  under every compiler the loop calls the level's walk. The pairs are the
+  under every compiler the loop calls the level's walk (where the window's
+  test is `(1)` the macro is that line alone, `tuning.md` §2.67¶1a, and no
+  pair is written). The pairs are the
   kit's text, not the target's: their bytes are counted with the walk's
   bracketed blocks (§6.3.10¶9), and an artifact that holds them names its
   walk's level in `MEMFN_FORMS` (§6.3.10¶4). At a target with no region nothing is moved: a

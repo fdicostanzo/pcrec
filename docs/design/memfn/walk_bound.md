@@ -196,6 +196,9 @@ walk. R-67 merged both into one pointer limit at the window's bound; the mend re
     `#else` line, and no `#if` is written.
   - With no test there is no stop path for the gcc arm's bound to save (r69why's gain). The `#else` text compiles to O's loop
     instruction for instruction on all 323 rows (`arm64_O_N0else.txt`).
+  - At a vector level such a site writes NO place-clause pair (§2.3's rule 1): the pair would be the one arm's byte copy, and
+    the walk the one arm calls is WV, which bracket B redefines. (simd_floor_check.py's guard lint read the copy as
+    inserted text; the lint is unchanged.)
   - Every other site keeps rev 3's two arms byte for byte.
   - The deny `--memfn=no-walk-loop` still gives today's text, O's bytes but the abi number.
 - **Counts** (gcc-16 arm64, O = c51bc6c0a, all 323 rows):

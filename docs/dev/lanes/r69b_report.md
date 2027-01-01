@@ -1,7 +1,7 @@
 # r69b: R-69 v2's loop, P1, and the bar by listing
 
 Lane r69b (opus, kit code), branch `lane/memfn-r69b`, worktree `worktrees/r69b`, cut at 9bfb41d76 (R-69 v1 with its Linux
-pins), on the Mac. Rulings: `docs/dev/lanes/r69b_rulings.md` (R-0 items 1-6, R-1). NOTHING WAS TIMED. Every count below is
+pins), on the Mac. Rulings: `docs/dev/lanes/r69b_rulings.md` (R-0 items 1-6, R-1, R-2, R-3). NOTHING WAS TIMED. Every count below is
 a LISTING, read by `r69b_evidence/jumps_all.py` from gcc-16 arm64 assembly or objects, unless marked otherwise.
 
 ## What was asked
@@ -77,23 +77,84 @@ a LISTING, read by `r69b_evidence/jumps_all.py` from gcc-16 arm64 assembly or ob
   (!(++P < L)) break`; a do-while form. None mends it. The best still fails 4 of 13.
 - The source change is reverted. The branch holds no kit code change.
 
-### 4. P2, emulated on arm64 (nothing built)
+### 4. P2 (ruled R-2): built, and the bar read (`arm64_O_P2.txt`, tip 6def6554c for the code)
 
-- The emulation takes the Nelse reading for the 65 WT (1) rows and N0's reading for the other rows.
-- Result: 1 BAR FAIL, z0090, a `test` row, so P2 does not touch it. 93 test rows are better; 229 rows are equal.
-- So P2 clears z0098 and z0101 but not z0090.
+- **The code.** `wf_loop_define` calls `kit_compiler_block` with a NULL gcc arm where C-find's test writes no entry:
+  `wf_test_is_true` (window_test.c), which reads the ONE skip rule `wf_entry_skipped` that `wf_test_to` now reads too.
+  - WL is then one `#define`, the `#else` line.
+  - 60 of the 323 texts change (the WT (1) walk-loop sites). The other 263 are byte-equal to 2e68a0b40.
+- **The bar, gcc-16 arm64, O against P2, 323 rows:** 1 BAR FAIL, 0 FAILV, 322 ok, 0 unmatched. 93 wt-test rows take fewer
+  taken jumps than O, and 1 wt-test row has an uncond back edge.
+  - The one failure is z0090 `\b[9ert]`, a w > d row. O takes 1 taken jump on its 252 non-stop bytes, N takes 2.
+  - Its listing shows the cause's shape: gcc's bit-test window `cmp w4, 59; bhi` jumps forward to the step, and the step's
+    `bne` jumps back. O's lands on the step placed before the head.
+  - P2 does not touch w > d sites by design.
+- **clang x86:** `rx__search`/`rx_search` are instruction-for-instruction equal to O's on 323 of 323 rows
+  (`clangx86_ident_O_P2.txt`; `clang_ident.py`), and N0's were too.
+- **Deny:** `--memfn=no-walk-loop` at P2 gives texts byte-identical to 2e68a0b40's deny (646 of 646 files), and O's texts but
+  the abi number.
+- **What w > d needs (arm64 so far; x86 OWED).**
+  - At w > d no one shape wins every row. The `#else` walk (O) takes 2 taken jumps where gcc threads the window's test into it
+    (29 rows with an uncond back edge in O; z0020, z0045, z0084). The gcc arm takes 2 where a stop-test branch leaves on "not
+    a stop" (z0090).
+  - So either a per-site choice, which the kit could make only from the stop test's text (how many branches leave on "not a
+    stop" is gcc's layout, not a kit fact), or z0090-like rows are accepted as named.
+  - R-2: nothing freezes before main has read the x86 listing.
+- **The package so far** (639265224):
+  - `wrap_shape_check.py` reads the one-arm block: the clause `one-arm` with its planted control, and the w = d = 0 witnesses
+    read the one arm.
+  - `compiler_agnostic_check.py` (d) now uses a d > 0 witness where `(?:[.!?])` stood: 15 passed, 0 failed.
+  - Spec hunks: `tuning.md` §2.67¶1a and ¶3, `registry.md`'s `walk-loop` row, `match_api.md`'s pair sentence.
+  - `walk_bound.md` rev 4 §2.5 (DRAFT).
+  - REACH 11 of 11 walk-loop rows at 6def6554c. The sabotage anchors are clean, and `make strict` is clean.
+  - G2: its window family's `loops report` floor (5 < 7) is red on the Mac. This is PRE-EXISTING and Mac-only
+    (memfn/docs/journal.md, 2026-12-12).
+
+### 5. R-3: the instrument, not the text (main's x86 reading of today's N)
+
+- Main read today's N on x86 (R-3 item 1): 0 fails on fresh69, and 2 on fresh69z (z0098, z0101), which P2 mends. g0004 and
+  g0024 read 1 taken jump in both arms, so there is no w > d mend (R-3 (a)).
+- **(b)+(c): `r69b_evidence/placements.py`** (selftest 4 of 4).
+  - It pads with `.p2align 6` + `.skip Z` directly before the function that holds the walk, in gcc's -S text.
+  - It PROVES by listing that each row's and arm's hot cycle takes four offsets mod 64, and prints each arm's crossing count.
+  - Its read mode runs the same proof over an earlier job's so/ dir. The Linux command is `linux_place_cmd.sh`.
+  - Two facts from the Mac trial:
+    - gcc's own `.p2align 5,,15` inside a function moves the cycle by more or less than Z (g0004 O: 60 bytes at Z = 48), so
+      the proof reads each cycle's place;
+    - jumps_all's loop list is a module global, so a thread pool read other rows' loops (the tool uses processes).
+  - Mac trial, gcc-16 arm64, six rows: O 6 of 6 PROVED, P2 6 of 6 PROVED.
+- **(d):**
+  - mkso (top-of-TU padding, `tests/memfn/timing/r67time_job.sh`) served R-67 (300-kit-r67time) and R-69 v1's 111 and 113.
+  - R-71 (`r71_evidence/time/r71t.py` l.191) used a pad object linked before each arm's object. The linker aligns each
+    object's `.text` to its own alignment, so the pad is absorbed at every arm whose `.text` is aligned 2**6.
+  - R-72 rode R-71's timing.
+  - Which arm was pinned needs the Linux objects: OWED to main's run of `linux_place_cmd.sh` (read mode). Nothing changed.
+- **(e), from listings:**
+  - z0071 (w = d = 0) compiles under P2 to O's code instruction for instruction (gcc-16 arm64), so no text cause is left
+    there.
+  - g0060 (w > d) has no listing cause: O runs 11 instructions and 1 taken jump, N runs 9 and 1.
+  - The hypotheses and their checks (prose's predictor or op-cache state; placement; perf counters) went to main. They need
+    Linux timing.
+- **The kit, one more change (38d77fe89):** at a vector level, a one-arm site writes no place-clause WL pair. The pair was the
+  one arm's byte copy, and simd_floor_check's guard lint read it as inserted text, which was that suite's only red. The spec
+  sentence in `match_api.md` and walk_bound rev 4 §2.5 say so.
 
 ## STATE AT HANDOFF
 
-- STATE: stopped, waiting for main's ruling on P2. This is an interim handback, (a) plus P1's failure. Main was told by
-  message before any P2 build.
-- The last rulings entry applied is R-1.
-- Branch `lane/memfn-r69b`, pushed. No file under `memfn/src/`, `src/`, `cli/` or `lib/` is changed at the tip.
-- Nothing was timed.
-- The Mac suite lock was taken twice (13:2x for the text emission, 13:33 for the P1 build) and released both times.
-- Left in scratch (`/var/tmp/pcrec-claude/scratch/r69b/`): the emitted texts (`mac/c/{O,N0,P1}`), the compiled listings and
-  the variant texts. They are all regenerable from the commands in this report.
-- The worktree's `build/` holds the P1 build (the reverted source). A `make` re-builds it.
+- STATE: working, UNFROZEN (R-2, R-3).
+  - P2 is the code (6def6554c, plus 38d77fe89's no-pair rule); the package is in WIP commits.
+  - The R-3 tools are committed and their Linux command is sent.
+  - The last rulings entry applied is R-3.
+- Branch `lane/memfn-r69b`, pushed. Nothing was timed.
+- Checks on the Mac (gcc-16):
+  - make strict clean;
+  - REACH 11 of 11 walk-loop sabotage rows;
+  - compiler_agnostic 15 of 15;
+  - G2 red only on the pre-existing Mac `loops report` floor;
+  - simdfloor and rows rerunning after the no-pair change (see the latest commit message for their verdict).
+- Left in scratch (`/var/tmp/pcrec-claude/scratch/r69b/`): the texts (`mac/c/{O,N0,P1,P2,...}`), the listings and the
+  placement trial (`place/`). All of it can be regenerated.
 
-OWED: main's run of `r69b_evidence/linux_cmd.sh` on Linux, which is the x86 confirmation or refutation of the cause (ruling
-item 3). Main's ruling on P2: build it, stop, or another shape. The clang object-byte comparison.
+OWED: main's Linux run of `linux_place_cmd.sh` (the (b) proof and the (d) pinned arms); the P2 x86 bar reading (main's, or a
+command from the lane); the 107 build job files (by 18:30); a mech row for wrap_shape_check's `one-arm` clause (id main's);
+the squash of the WIP commits into one package commit; the freeze (only on main's word).
