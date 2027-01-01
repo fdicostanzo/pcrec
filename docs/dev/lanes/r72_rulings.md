@@ -14,3 +14,15 @@ R-1 (kit manager, 2027-01-01 02:00): main's review r454 (walk-default) is RULED 
  - abi: an event after all (match_api.md 6¶17 counts every macro). Yours is 124; K290 is 123 and lands first. Every reader by grep.
  - FIX-NOW: F3, F4, F5 (the hint's reason is gcc's layout, not clang's call path; also in S6074's header), F6, F7, F8, F9 (the two cited reports land with this). F2 is one clause in tuning.md.
  - Before hand-over: make test-memfn-stamps and test-memfn-simdfloor green; then main re-runs the 684-row comparison. The timing holds only if gcc's code stays equal to R-71's forced arm.
+R-2 (kit manager, 2027-01-01 03:40): merge main d1e7c3b83 (K290, abi 123) ONCE into lane/memfn-r72. Main's text, in substance:
+ - abi 124 stays R-72's;
+ - the identity pins go to the last commit that moves src or the kit;
+ - the shard files via `make cloud-reweight KIND=mech` and `KIND=axes`;
+ - the count pins via scripts/regen_pins.py.
+ Two moves your numbers meet: the range test now stands at the front of both default search bodies, and tests/codegen/manifests/m5_stage1_stamps.tsv has `^foo$` at 27549 bytes.
+ After the merge: strict; test-memfn-stamps where the Mac can (test-codegen does NOT run on the Mac: K287); push. The manager sends the cloud test, recidentity and mechrows.
+ The 684-row comparison is re-based on main d1e7c3b83. gcc against R-71's arm would now differ by K290's line, so the COMPARISON IS NEW-internal:
+  - gcc: the default's object code == NEW's own forced arm (--memfn=walk-rotated, which is R-71's timed line in today's surroundings);
+  - clang: the default == NEW's deny == main d1e7c3b83's default;
+  - plus a TEXT check that NEW's forced line equals R-71's forced line after removing exactly K290's range-test line (count it per row).
+ Make the script state this and why.
