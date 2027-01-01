@@ -30515,3 +30515,10 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - Unit C: lane/walkerc 24dba90f4 (abi 125, main merged), gate clean, recidentity GREEN, six runs in flight; timing queued for 2027-01-02 01:05.
 - K287: r455 mended (874444b5a), reviewed, lands on its cloud test.
 - Kit R-69 built: frozen text lane/memfn-r69 2e68a0b40 (abi 126), draw and rule frozen before it; code round r448 running.
+
+### 2027-01-01 09:48 (session 166): blind planted bugs, slow runners, r448
+
+- Mech at c51bc6c0a: 56 of 121 jobs done, five red. S780 is the third blind row about a VM hybrid; lane mechblind (K291) takes the class: every row whose witness the DFA now finishes, and a REACH that proves the path. S3533 is no product red: test-memfn-simdfloor passes here on main, 45,233 checks; on the runner its 2,400 s limit fired. Four such limits today, K292, same lane.
+- Axes at 71d2649d8 GREEN after shard 1's re-run: R-72 has every kind but mech.
+- Unit C at 24dba90f4: test, recidentity, asan and both mechrows GREEN; ubsan's one red shard was the 1,200 s limit of the ceiling check (31 s here, green), re-run; axes queued.
+- Kit R-69: code round r448 ruled, no answer finding; no emitted byte moves in its fixes, so the frozen text 2e68a0b40 is timed tonight after 01:30, behind unit C's job (01:05).
