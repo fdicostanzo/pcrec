@@ -24,7 +24,7 @@ Brief: `freshtext_brief.md`. Evidence: `freshtext_evidence/`. Main is c51bc6c0a,
 
 - **32,768 texts a cell.** From there to 65,536 cycles move by 4 % or less in 16 of 18 figures (the other two, both `^-?\d+..`: main on matches +6 %, unit C on prose 11.9 to 13.6), wrong guesses by 0.1 at most. 8,192 are too few for unit C.
 - **The old texts favoured unit C.** It learns one to eight thousand short texts by heart; main's text guesses wrong at 64 already on most kinds. So job 110 will show gains that are too large, wherever it is read, not only on lists.
-- The rise is not the memory's: the copies cost what 64 texts cost.
+- The rise is not the memory's: at 32,768 the copies cost unit C what 64 texts cost (within 6 cycles in every kind but one, where 64 was the dearer); main's matches swing by 30 cycles and more at 64 and in copies alike. At 65,536 one kind (`^(\w+)=`, no match) pays about 20 cycles for memory: a second reason to stop at 32,768.
 
 **The kinds.** `M` a match, `L` no match after three bytes or more, `E` no match within two, all from random walks of the pattern's own machine; `PM`, `PF` pieces of this tree's prose, 6 to 60 characters, with and without a match; `T` find-all over 200 joined texts where the
 scan may start anywhere; `W`, lists only, 256 pieces of 2,600 bytes. The order is drawn once and is the same for every arm.
@@ -124,6 +124,8 @@ First to ask again, if any: the group step on records that come once. It is the 
 STATE: done.
 OWED: job `112-walkerc-fresh-gcc`. Log: `job.log` of its run under `worktrees/.boxqueue/`; complete when it has ten lines `placement N load ..`. Then the verdict, with the command above, and a cause for each class called `LOSS`.
 `scratch/freshtext/prog` has to stay until the verdict is read, and this worktree too (the job runs `fresh.py` from it).
+`lanecheck` has one issue left that is not mine to mend: the deliver file says `owed: job 112-walkerc-fresh-gcc`, and lanecheck reads each word as a job's name, so it misses a job called "job". Without that word it passes.
+Left in `scratch/freshtext`: `fresh` (4.8 GB, a first build, not needed) and `chk`; `scratchprune` keeps both while the job is queued, and takes them after the verdict.
 No rulings file entry (it is empty). The manager's brief asked for an estimate under 30 minutes and for queueing by 17:30: both met, with the trial arm.
 Patterns for the suite: none was wrong or questionable.
 Not done: clang; the suites on the trial; whether the mend should serve the group step (it does today in three).
