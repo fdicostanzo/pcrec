@@ -1191,6 +1191,9 @@ fi
 # ADDED 2026-12-30, lane capu4d5 (r423 F10): `((a)|b)b`, a hybrid whose search the VM finishes; U4d-iv had left the sample none.
 # K290 re-record (2027-01-01, one row): `^foo$` 27501 -> 27549, +48, the range test the attempt body gained at its front
 # (`    if (search_from > subject_length) return 0;` and its newline). Nothing else moved.
+# RE-RECORDED 2027-01-01, one writer unit C (lane walkermerge, abi 125; one row): `^foo$` 27549 -> 24934, -2615: the one
+# search of the sample that tries one start at a time is written as plain code (no tables of label addresses, no accept
+# tables). K290's range test (+48) is still in it. Nothing else moved.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then
