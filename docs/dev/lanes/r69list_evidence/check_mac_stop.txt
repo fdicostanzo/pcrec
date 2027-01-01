@@ -1,0 +1,6 @@
+scratch /var/tmp/pcrec-pcrec/scratch/loopwhy/tm/u2time_pop.tsv                   entries 0
+scratch /var/tmp/pcrec-pcrec/scratch/u2time/run-e280d2219/bundle/rows.tsv        entries 0
+scratch /var/tmp/pcrec-pcrec/scratch/loopwhy/*.tsv                               entries 0
+scratch /var/tmp/pcrec-pcrec/scratch/loopwhy/fresh*/o/*.c                        entries 0
+scratch /var/tmp/pcrec-pcrec/scratch/u2time/run-e280d2219/bundle/o/*.c           entries 0
+STOP: a scratch dependency is missing or empty; the list is never drawn against a shrunk exclusion set (finding to main)

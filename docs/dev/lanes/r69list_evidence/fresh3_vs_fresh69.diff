@@ -1,0 +1,169 @@
+1,3c1,5
+< """python3 -I fresh3.py list|check: the FROZEN population of docs/dev/lanes/r67time_rule.md (lane r67list).
+< list   writes fresh3.tsv: id, src, cmps, pattern_esc, args (`-` default flags | --no-captures), stratum (c1..c4|table|five),
+<        freq bucket of the stop set (rare|mid|common) and its share of the sample bytes in percent. Reads no time, counts no work.
+---
+> """python3 -I fresh69.py list|check: the FROZEN population of docs/dev/lanes/r69time_rule.md (lane r69list; walk_bound.md rev 3 s3.2).
+> fresh3.py (lane r67list) with ONLY the hunks s3.2 names; `diff fresh3.py fresh69.py` is the list of them.
+> list   writes fresh69.tsv: id, src, cmps, pattern_esc, args (`-` default flags | --no-captures), stratum (c1..c4|table|five),
+>        freq bucket of the stop set (rare|mid|common), its share of the sample bytes in percent, and d w bits (s3.2).
+>        Reads no time, counts no work.
+15c17
+< TMP = os.environ.get('TMP', '/var/tmp/pcrec-pcrec/scratch/r67list')
+---
+> TMP = os.environ.get('TMP', '/var/tmp/pcrec-pcrec/scratch/r69list')
+22c24
+< REFS = dict(main='a8c7020f0297', r67design='8790619974e5', r68design='e8d72c96fac5', loopmend='ceb8b4381406',
+---
+> REFS = dict(main='c51bc6c0a27c', r67design_d1='8790619974e5', r68design='e8d72c96fac5', loopmend='ceb8b4381406',
+24c26,28
+<             loopwhy='522004c2e734')
+---
+>             loopwhy='522004c2e734',
+>             r67design='09465a29e700', r69design='b100ce22b87e', r69why='a0458d58682e', r447='c03b369acab8',
+>             r447add='828b6fc71')   # r447add: the commit that adds fixind_rev2.md (c03b369ac does not hold it; s3.2 names it)
+161a166,173
+> def show_text(ref, path):
+>     return show(ref, path).decode('latin-1')
+> 
+> 
+> def seenT_all(K, oldT):
+>     return set(oldT).union(*(t for t, _ in K.values()))
+> 
+> 
+205a218,228
+>     N['r67'] = col(show('r69design', D + 'r67list_evidence/fresh3.tsv'), 3)
+>     s = set()
+>     for ref in ('r447', 'r447add'):
+>         for sha, p in tree(REFS[ref], 'docs/dev/reviews'):
+>             if '2027-01-01-r447-memfn-walkbound-design' in p:
+>                 s |= strings(p, blobs([sha])[sha])
+>     N['r447'] = s
+>     s = strings('x.md', show('r69design', 'docs/design/memfn/walk_bound.md'))
+>     s |= strings('x.md', git('show', '%s:%s' % (REFS['r69why'], D + 'r69why_report.md')))
+>     s |= strings('x.md', git('show', '%s:%s' % (REFS['r69why'], D + 'r69why_evidence/cause.md')))
+>     N['r69design'] = s
+237c260
+<             if (p.startswith(('memfn/', 'tests/memfn/', 'docs/design/memfn/')) or '_evidence/' in p) and 'r67list' not in p:
+---
+>             if (p.startswith(('memfn/', 'tests/memfn/', 'docs/design/memfn/')) or '_evidence/' in p) and 'r67list' not in p and 'r69list' not in p:
+257a281,283
+> DESIGNLIKE = ('design', 'r447', 'r69design')
+> 
+> 
+260c286,287
+<     N['design'] = {p for p in N['design'] if len(p) <= 120}
+---
+>     for nm in DESIGNLIKE:
+>         N[nm] = {p for p in N[nm] if len(p) <= 120}
+262c289,290
+<     compiled = set().union(decl, *(v for k, v in N.items() if k != 'design'), {p for p in N['design'] if any(c in p for c in b'[\\')})
+---
+>     compiled = set().union(decl, *(v for k, v in N.items() if k not in DESIGNLIKE),
+>                            *({p for p in N[k] if any(c in p for c in b'[\\')} for k in DESIGNLIKE))
+285c313
+< def classes(seed=67):
+---
+> def classes(seed=69):
+323,324c351,352
+<     for f in sorted(glob.glob(REPO + '/tests/**/*.rxt', recursive=True)):
+<         for l in open(f, 'rb'):
+---
+>     for sha, f in sorted((sh, pa) for sh, pa in tree(REFS['main'], 'tests') if pa.endswith('.rxt')):
+>         for l in blobs([sha])[sha].split(b'\n'):
+326c354
+<                 p = l[8:].rstrip(b'\n')
+---
+>                 p = l[8:].rstrip(b'\r')
+330c358
+<     r = random.Random(3)
+---
+>     r = random.Random(69)
+355a384,406
+> WBOUND = re.compile(r'if \(!\((?P<h>%s)c(?: \+ (?P<k>\d+))? < (?P=h)n\)\) break;' % H)
+> 
+> 
+> def window_w(text):
+>     """w of the FIRST byte loop of an OLD text: the bound the loop tests after its walk (`c < n` gives 0, `c + K < n` gives K); None if unread"""
+>     ms = sorted((m for rx in (CMPLOOP, TABLOOP) for m in rx.finditer(text)), key=lambda m: m.start())
+>     if not ms:
+>         return None
+>     b = WBOUND.search(ms[0]['rest'])
+>     return int(b['k'] or 0) if b else None
+> 
+> 
+> def bit_class(cmps, truth):
+>     """R-67's former bit-test class (s3.2): 3 or 4 written compares AND the stop set's members or its non-members within one 64-value span"""
+>     if cmps not in (3, 4):
+>         return 0
+>     for want in (1, 0):
+>         v = [i for i, t in enumerate(truth) if t == want]
+>         if v and v[-1] - v[0] < 64:
+>             return 1
+>     return 0
+> 
+> 
+382c433,435
+<     return dict(src=src, p=p, args=args, cmps=cmps, stratum=stratum, loop=next(iter(T)), stop=bytes(w['truth']))
+---
+>     wv = window_w(old)
+>     return dict(src=src, p=p, args=args, cmps=cmps, stratum=stratum, loop=next(iter(T)), stop=bytes(w['truth']),
+>                 d=w['d'] if w.get('d') is not None else '-', w='-' if wv is None else wv, bits=bit_class(cmps, w['truth']))
+395c448
+<     rows.sort(key=lambda r: hashlib.sha256(r['p']).hexdigest())
+---
+>     rows.sort(key=lambda r: (hashlib.sha256(b'R-69 draw B 2027' + b'\t' + r['p'] + b'\t' + r['args'].encode('ascii')).hexdigest(), r['p']))
+429c482
+<     with open(HERE + '/fresh3.tsv', 'w', encoding='latin-1') as f:
+---
+>     with open(HERE + '/fresh69.tsv', 'w', encoding='latin-1') as f:
+431,432c484,485
+<             f.write('g%04d\t%s\t%d\t%s\t%s\t%s\t%s\t%.2f\n' % (i, r['src'], r['cmps'], L.esc(r['p']), r['args'], r['stratum'], r['bucket'], r['share']))
+<     for k in ('stratum', 'args', 'bucket', 'src'):
+---
+>             f.write('g%04d\t%s\t%d\t%s\t%s\t%s\t%s\t%.2f\t%s\t%s\t%d\n' % (i, r['src'], r['cmps'], L.esc(r['p']), r['args'], r['stratum'], r['bucket'], r['share'], r['d'], r['w'], r['bits']))
+>     for k in ('stratum', 'args', 'bucket', 'src', 'bits'):
+433a487,488
+>     print('d or w unread (-):', sum(r['d'] == '-' or r['w'] == '-' for r in out))
+>     print('short strata:', [(st, q, sum(r['stratum'] == st for r in out)) for st, q in QUOTA.items() if sum(r['stratum'] == st for r in out) < q])
+438c493,494
+<     rows = [l.rstrip('\n').split('\t') for l in open(HERE + '/fresh3.tsv', encoding='latin-1')]
+---
+>     rows = [l.rstrip('\n').split('\t') for l in open(HERE + '/fresh69.tsv', encoding='latin-1')]
+>     print('rows with d or w unread (-): %d of %d' % (sum('-' in (r[8], r[9]) for r in rows), len(rows)))
+476a533,547
+>     # R-67's nine r69why ids (and every fresh3 row): excluded by pattern, by loop text and by stop set
+>     f3 = [l.rstrip('\n').split('\t') for l in show_text('r69design', 'docs/dev/lanes/r67list_evidence/fresh3.tsv').splitlines()]
+>     nine = [r for r in f3 if r[0] in ('g0018', 'g0023', 'g0033', 'g0034', 'g0038', 'g0042', 'g0049', 'g0059', 'g0075')]
+>     pn = [L.unesc(r[3]) for r in nine]
+>     kn = [known_loops_of(p) for p in pn]
+>     print('r67 list: %d patterns; r69why\'s nine ids: %d in the exclusion strings, %d by loop text, %d by stop set' % (
+>         len(f3), sum(p in allpats for p in pn), sum(bool(t) and t <= seenT_all(K, oldT) for _, t, _ in kn), sum(bool(s) and s <= stops for _, _, s in kn)))
+>     bad += len(nine) != 9 or not all(p in allpats for p in pn)
+>     x = L.unesc(f3[0][3])
+>     _, xt, xs = known_loops_of(x)
+>     plants = (('pattern', x in allpats), ('loop text', bool(xt) and xt <= seenT_all(K, oldT)), ('stop set', bool(xs) and xs <= stops))
+>     for what, ok in plants:
+>         print('plant: one row of fresh3.tsv put into the drawn list is caught by %s: %s' % (what, 'CAUGHT' if ok else 'MISSED'))
+>         bad += not ok
+>     bad += plant < 10
+480a552,567
+> SCRATCH = (SCR + '/loopwhy/tm/u2time_pop.tsv', SCR + '/u2time/run-e280d2219/bundle/rows.tsv', SCR + '/loopwhy/*.tsv',
+>            SCR + '/loopwhy/fresh*/o/*.c', SCR + '/u2time/run-e280d2219/bundle/o/*.c')
+> 
+> 
+> def scratch_counts():
+>     """print each scratch dependency's entry count; True when every one has entries"""
+>     ok = True
+>     for g in SCRATCH:
+>         n = len(glob.glob(g))
+>         print('scratch %-72s entries %d' % (g, n))
+>         ok &= n > 0
+>     if not ok:
+>         print('STOP: a scratch dependency is missing or empty; the list is never drawn against a shrunk exclusion set (finding to main)')
+>     return ok
+> 
+> 
+482a570,571
+>     if not scratch_counts():
+>         sys.exit(3)
