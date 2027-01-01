@@ -1,0 +1,1612 @@
+== run_group[0]: bash tests/codegen/run_codegen_tests.sh ==
+PASS: skip states: '.*=.*' emits a self-loop skip table
+PASS: skip states: forward skip loop present
+PASS: skip states: a start state no prefilter owns gets its stay skip
+PASS: skip states: no stay skip where every step has one target
+SKIP: skip states: perf cannot count instructions here; the '(?s).*' count at three sizes did not run
+PASS: skip states: the start state takes no slot another state wants
+PASS: prefilter: single-escape-byte pattern uses memchr
+PASS: anchored fast path: '^abc$' emits start_max = 0
+PASS: anchored fast path: partially-anchored pattern correctly not anchored
+PASS: minimization: keyword alternation table is 182 entries (<= 200)
+PASS: minimization/prefilter: the VM hybrid's prefilter table is 182 entries (<= 200) — the same passes run on that path
+PASS: M2.7: 'a*b$' uses the unanchored engine with EOL variants
+PASS: M2.7: no per-start attempt loop for a $-bearing pattern
+PASS: M2.10: narrow-alphabet dense pattern stays skip-ineligible (measured regression)
+PASS: M2.12: non-EOL path keeps accept BEFORE scan avoidance (the fast order)
+PASS: M2.12: '.*=.*$' emits a skip table on the EOL path
+PASS: M2.12: EOL forward skip loop is bounded at n-1
+PASS: M2.12: EOL reverse skip loop carries the pp+1<n entry guard
+PASS: M2.12: EOL accept/eolvar evaluation happens after the skip loops
+PASS: M2.12: 'a*b$' keeps the memchr prefilter on the EOL path
+PASS: M2.12: EOL memchr is bounded at n-1
+PASS: engine selection: a partially-^-anchored pattern is searched in one pass, and by the attempt engine under -fno-one-pass-caret
+PASS: engine selection: 4 lookbehinds beside a ^ on some branches are on the DFA by default and under --engine=dfa, on the VM with -fno-one-pass-caret
+PASS: OS-1: -i 'aBc' emits a byte-identical engine to '[aA][bB][cC]' (folding IS the automaton)
+PASS: OS-1: -i '[^a]' emits a byte-identical engine to '[^aA]' (folded BEFORE negating)
+PASS: OS-1: -i '[^a]' is distinct from '[^A]' (the check above is not vacuous)
+PASS: OS-1: a letter-free pattern's engine body is byte-identical with and without -i
+PASS: OS-1: -i output contains no run-time case conversion at all
+PASS: OS-1: -i leaves the entry-point signature unchanged (a singleton dimension is not in the signature)
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+PASS: OS-0b [M4.4]: two-engine file carries exactly ONE ABI-types block
+PASS: OS-0b: two engines compile in one file (shared ABI types, distinct entry names)
+PASS: OS-0b [M4.4]: a DUPLICATED (guard-included) ABI-types block still compiles — the prefix-independent #ifndef guard (D44/A-2) makes re-inclusion a no-op
+PASS: OS-0b: scoped grep finds the skip table in the engine that has one
+PASS: OS-0b: scoped grep does NOT attribute engine A's skip table to engine B
+PASS: D44/A-2: two differently-prefixed generated headers compile together in one TU (prefix-independent ABI guard)
+PASS: K80-c: both simulated-abi headers compile alone (abi 121, and a pre-54 empty guard)
+PASS: K80-a: abi 122 then abi 121 in one TU is refused by the shared block's #error
+PASS: K80-b: a pre-54 artifact then an abi-122 one in one TU is refused by the #error (the '+ 0' arm)
+PASS: [ABI-NS]: an artifact's header and lib/pcrec.h compile together in one TU in BOTH include orders (PCREC_ENGINE_DFA/PCREC_ENGINE_VM stay byte-identical across the two declaration mechanisms)
+PASS: D37: --features std1 stamps its name and expanded module list in the .c
+PASS: D37: under -fcomments the paired .h carries the same stamp COMMENT
+PASS: D37: the paired .h carries no macros, so a .c that includes it defines PCREC_FEATURE_SET once
+PASS: D37: a bare invocation stamps the resolved default ('std1'), not nothing
+PASS: D37: --features none stamps 'none' explicitly (the escape hatch, unaffected by [STD1b])
+PASS: TS-1: 20 emitted files across 10 emission shapes — every static is const, no non-reentrant libc
+PASS: [M4.4]: rx_info.ncaps is written as the RX_NCAPS macro itself (structural ncaps == RX_NCAPS)
+PASS: [M4.4/M4.5b]: RX_NCAPS (2) > 1 => VM structural check holds — NON-VACUOUSLY since [M4.5b] (this cell had no population at all while the DFA was the only emitter; tests/codegen/run_vm_identity.sh runs it over the whole corpus)
+PASS: [M4.7c]: rx_info.pattern_len is 3 for the 3-byte pattern 'abc'
+PASS: [M4.7c]: rx_info.pattern_len is 4 (source spelling) for 'a\nb', not 3 (matched bytes)
+PASS: [K24]: rx_search stays monolithic at -O2 under noclone, and the de-sugared, attribute-stripped control DOES split (1 clone(s)) — the partial-inlining pass is live, so this is not a vacuous green. NOTE ([ENG-FORM]): the SHIPPED artifact is no longer splittable even without the attribute, so the attribute is belt-and-braces on today's DFA artifact and the arm that guards its presence is the emitted-attribute grep above, not this one
+PASS: [M4.4/D44/A-2]: the PCREC_RX_ABI_H block is byte-identical across four prefixes (md5 72f400fd8a517019bd47332ce75dc663) while the surrounding artifacts differ
+PASS: [ABI-NS]: all 18 universal constants (give-up codes incl. PCREC_ERR_RECURSE, the below-floor PCREC_ERR_INTERNAL, UNSET, ENGINE_DFA/VM, nine D46 stamp bits) are emitted exactly once in a VM artifact
+PASS: [ABI-NS]: the fourteen deleted per-prefix spellings (RX_ERR_*/RX_UNSET/RX_VM_RUNG_*/RX_VM_STRAT_*/RX_VM_PRUNE_*) do not appear anywhere in a VM artifact
+PASS: [ABI-NS]: a DFA-only artifact carries every universal constant (give-up codes, UNSET, ENGINE_DFA/VM, sampled D46 bits) unconditionally, and none of the deleted per-prefix spellings
+PASS: [VLOOKBEHIND W-low] residlbrange.c: LO_0 is written once, trailed (RX_SET of RX_SLOT_LB_LO0), never by a raw assignment
+PASS: [VLOOKBEHIND W-low] residlbrangeu8.c: LO_0 is written once, trailed (RX_SET of RX_SLOT_LB_LO0), never by a raw assignment
+PASS: [M5-SEAM/DD-12(7)+D58]: 75 declared residual entr(y|ies) across 52 emitted surfaces, each called EXACTLY as its fixture declares (9 fixtures declare a runtime span compare — backreference or ${name} variable, one entry pair since the [VAR] ruling — 10 a lookbehind back-step, each population guarded by its own EXACT literal; comment stripping is token-level and runs before the body tracking)
+PASS: [LOSS-REVIEW c1]: 8 artifacts (byte/ucp/utf8; exact, caseless, back-step, candidate step; backreference and variable) compiled -O2 -fPIC export rx_next_pos and none of [rx_span_match rx_span_match_caseless rx_back_step rx_fwd_step]
+PASS: [M6.5-DUPNAMES] §8.2: 16 reflection rows across 5 artifacts (3 with a duplicated name) are STRICTLY increasing in (name, number), read off the ARTIFACT — so neither qsort's stability nor the declaration list's direction is being trusted
+PASS: [K27]: the legal (s == NULL, n == 0) subject runs clean through the memchr prefilter and the residual entry (search 0, next_pos 1)
+PASS: [K27 no-window-search]: the legal (s == NULL, n == 0) subject runs clean through the memchr prefilter and the residual entry (search 0, next_pos 1)
+PASS: [K27 pair arm]: '(?i)select' runs the legal (s == NULL, n == 0) subject clean through its pair-arm block (search 0)
+PASS: [K27 pair arm]: '(x?)(?i:abcdefghijkl)\1' runs the legal (s == NULL, n == 0) subject clean through its pair-arm block (search 0)
+PASS: [M6.2-WORDB rule 1] (§3.6.2, [ENG-FORM] §9.2): all 1 class-indexed accept reads go through the machine's accessor with the guarded 'cl' local, the 'pos >= n' arm takes the SCALAR accept before any of them, and the body subscripts no accept table directly — no accept table is indexed at pos == n and the token does not leak
+PASS: [M6.2-WORDB rule 2] (§3.8.3.1): all 2 match_start_position writers are conditioned on an accept read, with 1 reverse skip loop(s) present AND skip state 2 ACCEPTING (rx_reverse_is_accepting[6] = 1) — so the second, blind writer really would be emitted here if its guard were removed
+PASS: [M6.2-WORDB rule 2b] (R30 N9): the reverse boundary's context-indexed accept is ATTACHED to the 'pp <= startpos' break (line 135, inside the arm at 133), not peeled below a loop whose other exit is a dead state at 145
+PASS: [M6.2-WORDB rule 3] (§7.2 item 3): '(\b\w+\b)' emits exactly ONE word bitmap and exactly ONE distinct membership test — \b and \w read the same pcrec_cls_word_esc through the same pool, in both directions (no duplicate, and no divergence)
+PASS: [M6.2-KRESET rule 1] (§6.3): 'a\Kb's caps[0][0] comes from the TRAILED slot 0 and the unconditional 'caps[0][0] = start' (the prefilter's, i.e. the reverse pass's, span start) is GONE from its caps_out — both directions, in one artifact
+PASS: [M6.2-KRESET rule 1b]: a \K-FREE VM artifact emits the pre-wave caps_out body character for character (the two lines are pinned as literals here, so a rewrite into a third shape fails too) — wave E's byte-identity claim at its one emitter decision point
+PASS: [M6.2-KRESET rule 3] (R30 E8, [DD-14.FB]): 'a\Kb's rx_match and rx_match_in both reach rx_match_anchored at ctx->pos through the one rx_match_run, and neither touches rx_search — no start filter to compare against a post-\K start, and no caps-derived return. Both halves of §6.3 rule 3 hold structurally on the only engine a \K pattern can reach
+PASS: [M6.2-KRESET rule 3b] ([ENG-ABS]): the DFA artifact's rx_match is the UNWRAPPED anchored form — it binds search_from from ctx->pos, runs its own machine and returns that scan's last accept, with no rx_search and no caps arithmetic. §6.3's \K hazards are unreachable here for the same reason they are unreachable in the other form: a \K pattern is VM-forced
+PASS: [M6.4-ATOMIC rule 1]: a CLAMPING artifact carrying the construct drops the prefilter's window END as its MRL ceiling — asserted on ALL FOUR readers of v.mrl_win (0 window[0][1] assignments in the two BUILDERS, the stamp reads "subject-end", and --emit-ir's description agrees), because a half-done edit satisfies any one alone
+PASS: [M6.4-ATOMIC rule 1c]: the CONSTRUCT-FREE twin '(x)*(?:a|ab)c|abcd' KEEPS its prefilter-window ceiling (2 assignment sites, stamp "prefilter-window", --emit-ir agrees) — the suppression is scoped to artifacts that carry the construct, not applied to everything
+PASS: [M6.6-LOOKAROUND rule 1]: a CLAMPING artifact carrying the construct drops the prefilter's window END as its MRL ceiling — asserted on ALL FOUR readers of v.mrl_win (0 window[0][1] assignments in the two BUILDERS, the stamp reads "subject-end", and --emit-ir's description agrees), because a half-done edit satisfies any one alone
+PASS: [M6.6-LOOKAROUND rule 1c]: the CONSTRUCT-FREE twin '((?:a|aq)(?:xy){0,4}q)' KEEPS its prefilter-window ceiling (2 assignment sites, stamp "prefilter-window", --emit-ir agrees) — the suppression is scoped to artifacts that carry the construct, not applied to everything
+PASS: [U2-CTXNODE rule 1c]: the CONSTRUCT-FREE twin '((?:a(?!q)|aq)(?:xy){0,4}q)' KEEPS its prefilter-window ceiling (2 assignment sites, stamp "prefilter-window", --emit-ir agrees) — the suppression is scoped to artifacts that carry the construct, not applied to everything
+PASS: [M6.4-ATOMIC rule 2] (§3.2 RULE 2): '(?:a|ab){1,3}+c' under --harness=no-possessify still emits a cut (3 RX_CUT call sites + 0 second-spelling) — the flag denies possessify's REWRITE and cannot reach a possessive the USER wrote
+PASS: [M6.4-ATOMIC rule 3] (CUT-INV clause 2): '(?>a|ab)c' sets its cut mark (line 184) BEFORE the body's first RX_PUSH (line 187) and cuts to it (1 call sites)
+PASS: [M6.4-ATOMIC rule 4] (§5.3): the DISCHARGED capture-free 'a*+b' emits no cut-mark slot, no cut in EITHER spelling, and no RX_ENGINE "vm" — a pure DFA artifact ([DD-13]: it stamps RX_ENGINE "dfa", so the discriminator is the VALUE and not the macro's presence). The slot and the cut are asserted separately because K29 shows an artifact can have one without the other
+PASS: [M6.4-ATOMIC rule 5/cursor-greedy]: '(?>a*)b' -> rungs 0x1, 0 RX_CUT call sites, 0 second-spelling, 0 pushes
+PASS: [M6.4-ATOMIC rule 5/cursor-lazy]: '(?>a*?)b' -> rungs 0x1, 1 RX_CUT call sites, 0 second-spelling, 1 pushes
+PASS: [M6.4-ATOMIC rule 5/frames-bounded-greedy]: '(?>(?:ab|b){1,3})c' -> rungs 0x2, 3 RX_CUT call sites, 0 second-spelling, 5 pushes
+PASS: [M6.4-ATOMIC rule 5/frames-bounded-lazy]: '(?>(?:ab|b){1,3}?)c' -> rungs 0x2, 1 RX_CUT call sites, 0 second-spelling, 5 pushes
+PASS: [M6.4-ATOMIC rule 5/frames-unbounded-greedy]: '(?>(?:ab|b)*)c' -> rungs 0x4, 1 RX_CUT call sites, 0 second-spelling, 2 pushes
+PASS: [M6.4-ATOMIC rule 5/frames-unbounded-lazy]: '(?>(?:ab|b)*?)c' -> rungs 0x4, 1 RX_CUT call sites, 0 second-spelling, 2 pushes
+PASS: [M6.4-ATOMIC rule 5/revdet-greedy]: '(?>(?:a|bc)*)d' -> rungs 0x8, 0 RX_CUT call sites, 1 second-spelling, 2 pushes
+PASS: [M6.4-ATOMIC rule 5/revdet-lazy]: '(?>(?:a|bc)*?)d' -> rungs 0x8, 1 RX_CUT call sites, 2 second-spelling, 4 pushes
+PASS: [M6.4-ATOMIC rule 5/counter-bounded-greedy]: '(?>(?:ab|b){8,12})c' -> rungs 0x10, 5 RX_CUT call sites, 0 second-spelling, 16 pushes
+PASS: [M6.4-ATOMIC rule 5/counter-bounded-lazy]: '(?>(?:ab|b){8,12}?)c' -> rungs 0x10, 1 RX_CUT call sites, 0 second-spelling, 16 pushes
+PASS: [M6.4-ATOMIC rule 5/counter-unbounded-greedy]: '(?>(?:ab|b){8,})c' -> rungs 0x10, 1 RX_CUT call sites, 0 second-spelling, 10 pushes
+PASS: [M6.4-ATOMIC rule 5/counter-unbounded-lazy]: '(?>(?:ab|b){8,}?)c' -> rungs 0x10, 1 RX_CUT call sites, 0 second-spelling, 10 pushes
+PASS: [M6.4-ATOMIC rule 5] (§3.2.1): all 12 dispatch-path witnesses answered — six paths x both preferences, each naming which cut-equivalence answer its path gives
+PASS: [M6.4-ATOMIC rule 5b] (§3.2 RULE 1): all 6 suffix/group spelling pairs emit BYTE-IDENTICAL C across all six dispatch paths — the desugaring is real at the emitter, not only at the parser
+PASS: [M6.4-ATOMIC rule 5c] (§3.2.5/E4): 32 artifacts across 8 shapes x 4 flag modes — every RX_CUT names a slot the legend declares a CUT MARK, and no RX_SET reaches a slot vm_slot_name cannot resolve
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(a)b' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(a)(?1)' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(a)(?1)(?1)(?1)' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(a)(b)(c)(?1)(?2)(?3)' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): 'a(?R)?b' emits exactly 2 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(?(DEFINE)(a))(?1)b' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(?(DEFINE)(a)(b)(c))(?1)(?2)(?3)' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(?(DEFINE)(a))b' emits exactly 0 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(?(DEFINE)(?<w>a(?&w)?b))(?&w)' emits exactly 2 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(?(DEFINE)(?<p>a(?&p)?b)(?<q>x(?&q)?y))(?&p)(?&q)' emits exactly 3 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 1] (§5.8, [CC-CLANG]): '(?(DEFINE)(?<p>a(?&p)?b)(?<r>z))(?&p)(?&r)' emits exactly 2 'goto *' -- (has_push ? 1 : 0) plus the number of emitted shared callee bodies, which after wave G is one per distinct LINKED target
+PASS: [DD-14-RECURSION rule 2] (§9.1, §6.3): call_top / call_ret / RX_CALL / CALL_TOP_NONE are ABSENT from a call-FREE artifact, PRESENT in a LINKED-call one, and ABSENT AGAIN from a call-bearing but fully-SPLICED one -- three directions in one run, and the third is what pins the gate to the LINKAGE rather than to the mere presence of a call
+PASS: [DD-14-RECURSION rule 2b] (§6.3): 10 corpus patterns emit an artifact carrying BOTH linkages (RX_VM_CALL_SPLICED > 0 AND RX_VM_CALL_LINKED > 0) -- the interaction the rest of this module's instruments are blind to, and where a refusal regression lived undetected
+PASS: [DD-14-RECURSION rule 3] (wave A2's pass-ordering finding): '((?:a|b))(?1)' merges its alternation AND emits no resume push in either program -- the callee region and the lexical occurrence come from the same node
+PASS: [DD-14-RECURSION rule 4] (D71 item 4): '(?(DEFINE)(a))(?1)b' and '(?:(a)){0}(?1)b' emit the SAME program byte for byte (pattern text and offsets normalised), while the '{1}' control does not -- the DEFINE really is the {0}-callee shape
+PASS: [DD-14.FB] (§10.8/§10.2): all SIX entry declarations are byte-exact in the emitted header, on BOTH engines — the three existing ones unchanged character for character (the compatibility promise), the three _in ones present unconditionally (so a consumer's call site does not stop compiling when the pattern selects the other engine)
+PASS: [DD-14.FB] (§10.4): the five sizing macros are emitted exactly once on both engines; the VM artifact stamps real sizes (frame=40 trail=16 align=8) and the DFA artifact stamps them INERT (0/0/0/0, align 1)
+PASS: [DD-14.FB]: a VM artifact carries all three _Static_asserts reconciling the stamped sizes/alignment with the real sizeof/_Alignof — a size stamped from the wrong struct (S-FB6) or computed for the wrong target model is a build failure, not a caller-side overrun
+PASS: [DD-14.FB] (§11 item 3): every capacity guard in a call-bearing VM artifact reads run->resume_cap/run->trail_cap (4 sites) and none compares against the stamped constant
+PASS: [K36] all 4 reads through run->call_top at a region exit follow its bounds test
+PASS: [K36] a region with no restores ('a(?R)?b'): the return's one read follows the bounds test
+PASS: [DD-14.FB] (design §5.2, S-FB5): the delegation runs _in -> un-suffixed on a NULL descriptor, and the un-suffixed entry does NOT route through _in — which is what keeps the default storage off <prefix>_search_in's stack frame
+PASS: [DD-14.FB] (--trace axis): a traced artifact stamps RX_RESUME_FRAME_SIZE 48 (call-bearing) and 32 (call-free), NOT the untraced 40/24 — the member list that EMITS the traced struct is the one that stamps it — and both traced artifacts compile, so their _Static_asserts agree with the real sizeof
+PASS: [K95] --trace on spliced-only call patterns compiles (RX_PUSH's call_top line follows the frame member's gate, has_linked_calls)
+PASS: [DD-14.FB] (§10.4): rx_info carries the four sizing fields with abi 122 on both engines, reading 0 on the DFA artifact — the FFI/dlopen consumer's route to the same facts the macros carry
+PASS: [DD-13b.W1.2] F9: rx_info.name == the artifact's own prefix on all 663 distinct tests/base patterns (the NULL-name rule's fallback half)
+PASS: [DD-13b.W1.2] F9: rx_info.name follows -p on four prefixes of different length and shape (rx / r / myprefix / a_very_long_prefix_name)
+PASS: [DD-13b.W1.2]: rx_info.nentries is emitted and equals nnames on every artifact pcrec emits today (0 and 2 named groups; the composer is what will separate them -- match_api.md section 6, §6¶3)
+FAIL: [K35] 1 line(s) run sort, uniq or comm under the AMBIENT LOCALE. Prefix each with LC_ALL=C, or export it above them:
+    tests/memfn/timing/u3time_run.sh:20  (0 of 1 guarded)
+PASS: [K37] every script that calls pcrec_run sources gen_timeout.sh, and none hands the function to an exec-style wrapper on a continuation line
+FAIL: [K37] 2 site(s) invoke the compiler with NO bound (no pcrec_run/$TIMEOUT_BIN/gen_run/gen_cc on the line) and match no allowlist reason -- route each through tests/lib/gen_timeout.sh's pcrec_run, or add a reasoned allowlist entry if it is not really an invocation:
+    tests/memfn/timing/u3time_job.sh:34:OUT=$PCREC_TMPDIR/scratch/u3time/run-${SHA:0:9}-$(echo $TGS | tr ' ' '+'); export TMPDIR=$OUT/tmp
+    tests/memfn/timing/u3time_job.sh:53:    d=$(mktemp -d "${PCREC_TMPDIR}/scratch/u3time-dry.XXXXXX" 2>/dev/null) || { mkdir -p "$PCREC_TMPDIR/scratch" && d=$(mktemp -d "$PCREC_TMPDIR/scratch/u3time-dry.XXXXXX"); } || exit 1
+PASS: [TT-9] every tests/**/run_*.sh script and every run_*.py no wrapper names (201 found) is in tests/lib/san_scripts.txt xor reasoned in tests/lib/san_excluded.txt, no exclusion is vacuous, and the planted-defect control flagged all eleven defects (an unlisted, a double-listed, a reasonless and a vacuous script; an unwrapped python runner and the four mention shapes that are not an invocation; a python runner in the manifest) and passed the wrapped one -- `make ubsan`/`asan`/`san` cannot silently drop a script the way `san` dropped run_recursion_diff.sh and never saw run_callouts_tests.sh
+FAIL: [SABCOMPILE] a sabotage row's plant does not compile (or does not apply), so its mech row measures nothing -- repair the row's SAB_AFTER against the live signature:
+compile pass wall: 135.1 s at 10 job(s), shard 1/1
+plant compile rows: 2647 (2609 compile, 7 red; 19 with no loader, 11 meant not to build, 2 with no compile recipe)
+  no recipe: S3602_w7_hand_kept_window_blind.sh         tests/core/alloc_check.c  (UNNAMED)
+  no recipe: S407_findall_nonempty_arm_unaligned_c.sh   tests/harness/driver.c  (tests/harness/driver.c includes a gen.h the compiler writes per case)
+PLANTS THAT FAIL THE COMPILE PASS: 7
+  S-U11_fold_1n_check_inverted.sh            THE CLEAN tests/registry/pc4_check.c DOES NOT COMPILE: the check is broken
+  S3004_kernel_includes_not_reported.sh      PLANT DOES NOT APPLY to memfn/src/vany.c (the anchor half names why)
+  S4500_vtbl_shift_by_four.sh                PLANT DOES NOT APPLY to memfn/src/window_vform.c (the anchor half names why)
+  S4501_vtbl_halves_swapped.sh               PLANT DOES NOT APPLY to memfn/src/window_vform.c (the anchor half names why)
+  S4503_vtbl_high_half_offset_8.sh           PLANT DOES NOT APPLY to memfn/src/window_vform.c (the anchor half names why)
+  S729_vrun_rung_not_reasked.sh              PLANT DOES NOT APPLY to memfn/src/ofsskip.c (the anchor half names why)
+  S3602_w7_hand_kept_window_blind.sh         NO COMPILE RECIPE and not named in NO_RECIPE_OK: tests/core/alloc_check.c
+FAIL: [SABANCHOR] scripts/m6read_check_sab_anchors.py's MECH half reports a stale or unreadable anchor among its 2647 sabotage row(s) -- re-derive the anchor from the live source per tests/mech/sabotages/CLAUDE.md's Conventions (never from `git show HEAD:<path>` alone once the working tree has moved past HEAD), and never weaken the SAB_COUNT check:
+sabotages checked: 2647 (2749 anchor sites)
+STALE ANCHORS: 5
+  S3004_kernel_includes_not_reported.sh      memfn/src/vany.c         ANCHOR NOT FOUND
+  S4500_vtbl_shift_by_four.sh                memfn/src/window_vform.c ANCHOR NOT FOUND
+  S4501_vtbl_halves_swapped.sh               memfn/src/window_vform.c ANCHOR NOT FOUND
+  S4503_vtbl_high_half_offset_8.sh           memfn/src/window_vform.c ANCHOR NOT FOUND
+  S729_vrun_rung_not_reasked.sh              memfn/src/ofsskip.c      ANCHOR NOT FOUND
+runner plants checked: 117 (128 edits, 6 runners, each at its pin)
+runner plant twins checked: 65 (declared twins of a tests/mech/sabotages row)
+all runner plants apply, every shared id is an equal declared twin of a row whose suites run its runner
+PASS: [REACHARM] all 610 REACH_POP rows' script targets are run by a declared arm; both controls red
+FAIL: [SABAFTER] a sabotage row's AFTER text names an identifier no source in the tree has (the plant would not compile: re-aim the AFTER at the renamed symbol, as S222 was):
+after-ident lint: 2647 rows read, 13473 tree identifiers
+AFTER NAMES ABSENT FROM THE TREE: 2 (the plant would not compile, or names something deleted)
+  S5657_wv_x86_denies_unread.sh: macro LV_A64_Q16 (in memfn/src/window_find.c)
+  S5662_wv_q16_deny_unread.sh: macro LV_A64_Q16 (in memfn/src/window_find.c)
+PASS: [ARMBOUND] run_sabotage_matrix.sh: 139 suite/checker commands read, 0 unbounded;run_core_tests.sh: 12 suite/checker commands read, 0 unbounded;
+PASS: [OPT-LITSCAN F5] two-byte run ('xy'): RX_VM_LIT_RUNS 0, no one-compare form, the byte chain present
+PASS: [OPT-LITSCAN F5] three-byte run ('xyz'): RX_VM_LIT_RUNS 1, the one run compare present
+PASS: [OPT-HYB-RESEED] framed ('(?<=a|é)x' -e utf8 -fno-long-lookaround-dfa): RX_VM_RESEED 'adaptive', 2 prefilter call site(s) in the search loop, calibration '2 0 4 16 64'
+PASS: [OPT-HYB-RESEED] frameless ('(?<=é)x' -e utf8 -fno-long-lookaround-dfa): RX_VM_RESEED 'adaptive', 2 prefilter call site(s) in the search loop, calibration '64 0 16 64 1024'
+PASS: [OPT-HYB-RESEED] dense (' (?=[a-z][a-z])' -fno-long-lookaround-dfa): RX_VM_RESEED 'adaptive-dense', 2 prefilter call site(s) in the search loop, calibration '1024 64 16 64 1024'
+PASS: [OPT-HYB-RESEED] nonedense ('[a-z](?=[a-z][a-z])' -e utf8 -fno-long-lookaround-dfa): RX_VM_RESEED 'adaptive-dense', 2 prefilter call site(s) in the search loop, calibration '1024 64 16 64 1024'
+PASS: [OPT-HYB-RESEED] nonesingle (' (?=[a-z][a-z])' -e utf8 -fno-long-lookaround-dfa): RX_VM_RESEED 'adaptive', 2 prefilter call site(s) in the search loop, calibration '64 0 16 64 1024'
+PASS: [OPT-HYB-RESEED] exact ('(abc)d' ): RX_VM_RESEED 'exact', 1 prefilter call site(s) in the search loop
+PASS: [OPT-HYB-RESEED] exactclamp ('a(b|c)+d' ): RX_VM_RESEED 'exact', 2 prefilter call site(s) in the search loop
+PASS: [OPT-HYB-RESEED] clamped ('x*(?>a|ab)c|abcd' ): RX_VM_RESEED 'clamped', 2 prefilter call site(s) in the search loop
+PASS: [OPT-HYB-RESEED] anchored ('^(?>a|ab): (.*)$' ): RX_VM_RESEED 'anchored', 1 prefilter call site(s) in the search loop
+PASS: [OPT-HYB-RESEED] gstart ('\G(?>a|ab)c' ): RX_VM_RESEED 'anchored', 1 prefilter call site(s) in the search loop
+PASS: [OPT-HYB-RESEED] unbound ('^(?>a|ab): (.*)$' --harness=no-vm-anchor-bound): RX_VM_RESEED 'adaptive-dense', 2 prefilter call site(s) in the search loop, calibration '64 16 4 16 64'
+PASS: [OPT-HYB-RESEED] denied ('(?<=é)x' -e utf8 -fno-long-lookaround-dfa -fno-hyb-reseed): RX_VM_RESEED 'fixed', 1 prefilter call site(s) in the search loop
+PASS: [OPT-HYB-RESEED] forcedvm ('(?<=é)x' -e utf8 --engine=vm): RX_VM_RESEED '<absent>'
+PASS: [OPT-HYB-RESEED] dfa ('abc' ): RX_VM_RESEED '<absent>'
+PASS: [OPT-HYB-RESEED] clamped witness: <prefix>_search_run keeps today's clamp recompute (window_end = subject_length)
+PASS: [OPT-HYB-RESEED-FORM] anchored witness ('^(?>a|ab): (.*)$'): the artifact equals its -fno-hyb-reseed artifact byte for byte (row 'anchored' carries the deny's retry)
+PASS: [OPT-HYB-RESEED-FORM] gstart witness ('\G(?>a|ab)c'): the artifact equals its -fno-hyb-reseed artifact byte for byte (row 'anchored' carries the deny's retry)
+PASS: [OPT-HYB-RESEED] budget arm's control: -fno-hyb-reseed gives up 'steps' on both subjects (the witness reaches the step-everything retry)
+PASS: [OPT-HYB-RESEED] budget arm: one failing candidate then 20,000 non-candidates answers nomatch under --step-budget=2000 (the retry re-seeds)
+PASS: [OPT-HYB-RESEED] budget arm: 40 dense failing candidates then 20,000 non-candidates answers nomatch (the step block's probe re-seeds out of step mode)
+PASS: [OPT-LITSCAN S4] '/user|/users': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] '/user|/users' at subject + cand + 0: 2 words of 4 at offsets [0, 1] cover the 5-byte run b'/user' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] '/user|/users': helpers declared for exactly the widths used ([4]), ahead of use
+PASS: [OPT-LITSCAN S4] '/user|/users': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] '/user|/users' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] 'foo\b': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'foo\b' at subject + cand + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'foo' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo\b': helpers declared for exactly the widths used ([2]), ahead of use
+PASS: [OPT-LITSCAN S4] 'foo\b': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'foo\b' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] '[ab]/user': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] '[ab]/user' at subject + cand + 1: 2 words of 4 at offsets [0, 1] cover the 5-byte run b'/user' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] '[ab]/user': helpers declared for exactly the widths used ([4]), ahead of use
+PASS: [OPT-LITSCAN S4] '[ab]/user': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] '[ab]/user' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] 'a=b': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'a=b' at subject + cand + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'a=b' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'a=b': helpers declared for exactly the widths used ([2]), ahead of use
+PASS: [OPT-LITSCAN S4] 'a=b': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'a=b' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] 'a"b': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'a"b' at subject + cand + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'a"b' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'a"b': helpers declared for exactly the widths used ([2]), ahead of use
+PASS: [OPT-LITSCAN S4] 'a"b': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'a"b' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] '\*/x': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] '\*/x' at subject + cand + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'*/x' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] '\*/x': helpers declared for exactly the widths used ([2]), ahead of use
+PASS: [OPT-LITSCAN S4] '\*/x': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] '\*/x' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar': RX_RUN_WORDS 7 equals the word compares in the text (7 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + scan_position + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'foo' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + scan_position + 1: 2 words of 4 at offsets [0, 3] cover the 7-byte run b'sername' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + scan_position + 1: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'ass' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + scan_position + 5: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'ord' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + scan_position + 5: 2 words of 4 at offsets [0, 1] cover the 5-byte run b'hrase' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + scan_position + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'bar' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' island chain at subject + cand + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'foo' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar': helpers declared for exactly the widths used ([2, 4]), ahead of use
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'foo(?:username|password|passphrase)bar' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 7 word compare(s) restored to memcmp (7 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': the default build reads RX_DFA_SCAN "cover"
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': RX_RUN_WORDS 1 equals the word compares in the text (1 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFG' at rx_mf1_s + rx_mf1_c + 0: 2 words of 4 at offsets [0, 3] cover the 7-byte run b'ABCDEFG' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': helpers declared for exactly the widths used ([4]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFG' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 1 word compare(s) restored to memcmp (1 in all)
+PASS: [OPT-LITSCAN S4] 'ABC': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABC' at subject + scan_position + 0: 2 words of 2 at offsets [0, 1] cover the 3-byte run b'ABC' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABC': helpers declared for exactly the widths used ([2]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABC': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABC' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDE': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDE' at subject + scan_position + 0: 2 words of 4 at offsets [0, 1] cover the 5-byte run b'ABCDE' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDE': helpers declared for exactly the widths used ([4]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDE': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDE' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEF': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEF' at subject + scan_position + 0: 2 words of 4 at offsets [0, 2] cover the 6-byte run b'ABCDEF' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEF': helpers declared for exactly the widths used ([4]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEF': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEF' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFG' at subject + scan_position + 0: 2 words of 4 at offsets [0, 3] cover the 7-byte run b'ABCDEFG' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': helpers declared for exactly the widths used ([4]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFG': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFG' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHI': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHI' at subject + scan_position + 0: 2 words of 8 at offsets [0, 1] cover the 9-byte run b'ABCDEFGHI' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHI': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHI': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHI' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJ': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJ' at subject + scan_position + 0: 2 words of 8 at offsets [0, 2] cover the 10-byte run b'ABCDEFGHIJ' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJ': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJ': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJ' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJK': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJK' at subject + scan_position + 0: 2 words of 8 at offsets [0, 3] cover the 11-byte run b'ABCDEFGHIJK' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJK': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJK': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJK' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKL': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKL' at subject + scan_position + 0: 2 words of 8 at offsets [0, 4] cover the 12-byte run b'ABCDEFGHIJKL' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKL': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKL': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKL' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLM': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLM' at subject + scan_position + 0: 2 words of 8 at offsets [0, 5] cover the 13-byte run b'ABCDEFGHIJKLM' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLM': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLM': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLM' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMN': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMN' at subject + scan_position + 0: 2 words of 8 at offsets [0, 6] cover the 14-byte run b'ABCDEFGHIJKLMN' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMN': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMN': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMN' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMNO': RX_RUN_WORDS 2 equals the word compares in the text (2 exact + 0 masked)
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMNO' at subject + scan_position + 0: 2 words of 8 at offsets [0, 7] cover the 15-byte run b'ABCDEFGHIJKLMNO' exactly, the last at L - W
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMNO': helpers declared for exactly the widths used ([8]), ahead of use
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMNO': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4] 'ABCDEFGHIJKLMNO' --harness=no-run-overlap: no word compare, RX_RUN_WORDS 0, and the 2 word compare(s) restored to memcmp (2 in all)
+PASS: [OPT-LITSCAN S4] L = 4: the run stays one memcmp, no helper, RX_RUN_WORDS 0
+PASS: [OPT-LITSCAN S4] L = 8: the run stays one memcmp, no helper, RX_RUN_WORDS 0
+PASS: [OPT-LITSCAN S4] L = 16: the run stays one memcmp, no helper, RX_RUN_WORDS 0
+PASS: [OPT-LITSCAN S4 C3] '(?i)select': RX_REQ_BYTE none is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?i)select': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin 'none'
+PASS: [OPT-LITSCAN S4 C3] '(?i)select': RX_REQ_RUN's @4 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' rx_reqrun: all 2 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' rx_reqrun: the pair position 4 is two streams (67, 99), each frontier raised to `pos + 4`
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' rx_reqrun: 2 words of 4 at [0, 2] spell the whole run's T and K over [0,6) (2 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?i)select': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm: RX_REQ_BYTE none is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm: REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin ''
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm: RX_REQ_RUN's @4 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm rx_reqrun: all 2 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm rx_reqrun: the pair position 4 is two streams (67, 99), each frontier raised to `pos + 4`
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm rx_reqrun: 2 words of 4 at [0, 2] spell the whole run's T and K over [0,6) (2 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm: the route no DFA scan fronts verifies the whole run
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?i)select' --engine=vm: compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from': RX_REQ_BYTE none is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin 'none'
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from': RX_REQ_RUN's @4 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from' rx_reqrun: all 2 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from' rx_reqrun: the pair position 4 is two streams (67, 99), each frontier raised to `pos + 4`
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from' rx_reqrun: 2 words of 4 at [0, 2] spell the whole run's T and K over [0,6) (2 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?i)union.*?select.*?from': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1': RX_REQ_BYTE none is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin ''
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1': RX_REQ_RUN's @9 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1' rx_reqrun: all 2 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1' rx_reqrun: the pair position 9 is two streams (74, 106), each frontier raised to `pos + 9`
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1' rx_reqrun: 2 words of 8 at [0, 4] spell the whole run's T and K over [0,12) (2 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1': the route no DFA scan fronts verifies the whole run
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(x?)(?i:abcdefghijkl)\1': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1': RX_REQ_BYTE 83 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin ''
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1': RX_REQ_RUN's @4 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1' rx_reqrun: all 2 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1' rx_reqrun: the pair position 4 is two streams (67, 99), each frontier raised to `pos + 4`
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1' rx_reqrun: 2 words of 4 at [0, 2] spell the whole run's T and K over [0,6) (2 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1': the route no DFA scan fronts verifies the whole run
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1': every set member no exact whole-run position proves is tested (lead [83], K65's rq_set []; 83, 'S', in the lead)
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:select)\1': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1': RX_REQ_BYTE 122 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin ''
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1': RX_REQ_RUN's @2 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1' rx_reqrun: all 1 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1' rx_reqrun: the exact scan position 2 is one memchr of 122
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1' rx_reqrun: 2 words of 2 at [0, 1] spell the whole run's T and K over [0,3) (1 masked, 1 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1': the route no DFA scan fronts verifies the whole run
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1': every set member no exact whole-run position proves is tested (lead [], K65's rq_set [83]; 83, 'S', in the rq_set)
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(x?)([a-z]+)+S.(?i:s)qz\1': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(?i:select)\d+x': RX_REQ_BYTE 120 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?i:select)\d+x': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin 'none'
+PASS: [OPT-LITSCAN S4 C3] '(?i:select)\d+x': RX_REQ_RUN's @4 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(?i:select)\d+x' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?i:select)\d+x': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '[0-9]+(?i:a)bcdefg': RX_REQ_BYTE 98 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '[0-9]+(?i:a)bcdefg': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin 'none'
+PASS: [OPT-LITSCAN S4 C3] '[0-9]+(?i:a)bcdefg': the landmark walk tests byte 103, no run block and no @
+PASS: [OPT-LITSCAN S4 C3] '[0-9]+(?i:a)bcdefg' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '[0-9]+(?i:a)bcdefg': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de': RX_REQ_BYTE 100 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin '2:2+2'
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de': RX_REQ_RUN's @2 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de' rx_reqrun: all 1 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de' rx_reqrun: the exact scan position 2 is one memchr of 100
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de' rx_reqrun: 1 words of 4 at [0] spell the whole run's T and K over [0,4) (1 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de': run-pinned on the exact stretch 2:2+2, REQ_WHY emitted
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de': the rx_ofsskip block is byte-identical to -fno-req-run-fold's (the abi-58 prefilter)
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] 'a[bc]de': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(?i)x/1234': RX_REQ_BYTE 47 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?i)x/1234': REQ_WHY 'dominated' consistent with REQ_BYTE/REQ_RUN, run_pin '1:1+5'
+PASS: [OPT-LITSCAN S4 C3] '(?i)x/1234': run-pinned on the exact stretch 1:1+5, REQ_WHY dominated
+PASS: [OPT-LITSCAN S4 C3] '(?i)x/1234': the rx_ofsskip block is byte-identical to -fno-req-run-fold's (the abi-58 prefilter)
+PASS: [OPT-LITSCAN S4 C3] '(?i)x/1234' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?i)x/1234': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] 'frank|fred': RX_REQ_BYTE 102 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] 'frank|fred': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin '0:0+2'
+PASS: [OPT-LITSCAN S4 C3] 'frank|fred': RX_REQ_RUN's @0 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] 'frank|fred' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] 'frank|fred': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat': RX_REQ_BYTE 95 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin 'none'
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat': RX_REQ_RUN's @5 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat' rx_reqrun: all 1 memchr( calls sit inside the guarded loop
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat' rx_reqrun: the exact scan position 5 is one memchr of 95
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat' rx_reqrun: 1 words of 8 at [0] spell the whole run's T and K over [0,8) (1 masked, 0 unmasked)
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?i)group_concat': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] 'x(?=qr)[pq]r': RX_REQ_BYTE 113 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] 'x(?=qr)[pq]r': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin 'none'
+PASS: [OPT-LITSCAN S4 C3] 'x(?=qr)[pq]r': RX_REQ_RUN's @1 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] 'x(?=qr)[pq]r' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] 'x(?=qr)[pq]r': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] '(?<=qz)ab' --engine=vm: RX_REQ_BYTE 98 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] '(?<=qz)ab' --engine=vm: REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin ''
+PASS: [OPT-LITSCAN S4 C3] '(?<=qz)ab' --engine=vm: RX_REQ_RUN's @1 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] '(?<=qz)ab' --engine=vm -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] '(?<=qz)ab' --engine=vm: compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] 'bar(?=baz)': RX_REQ_BYTE 98 is a req_set member (or none), and the req_byte fact
+PASS: [OPT-LITSCAN S4 C3] 'bar(?=baz)': REQ_WHY 'emitted' consistent with REQ_BYTE/REQ_RUN, run_pin '0:0+3'
+PASS: [OPT-LITSCAN S4 C3] 'bar(?=baz)': RX_REQ_RUN's @5 is the run block's scan offset (C4)
+PASS: [OPT-LITSCAN S4 C3] 'bar(?=baz)' -fno-req-run-fold: no masked run, pair stream or masked word
+PASS: [OPT-LITSCAN S4 C3] 'bar(?=baz)': compiles under -Wall -Wextra -Werror
+PASS: [OPT-LITSCAN S4 C3] control '.+abcdef': byte-identical with and without -fno-req-run-fold (an exact run)
+PASS: [OPT-LITSCAN S4 C3] control '/user|/users': byte-identical with and without -fno-req-run-fold (an exact run)
+PASS: [OPT-LITSCAN S4 C3] control '(?i)ab': byte-identical with and without -fno-req-run-fold (an exact run)
+PASS: [OPT-LITSCAN S4 C3] C4 lever 'a.*zqxzqx': @0 is the run block's scan offset (the default build's 3)
+PASS: [OPT-LITSCAN S4 C3] C4 lever 'a.*(?i:selectselect)': @4 is the run block's scan offset (the default build's 10)
+PASS: [OPT-LITSCAN S4 C3] C4 lever reach: 2 witness(es) where the kit's offset is not pcrec's index (floor 1)
+PASS: [OPT-LITSCAN S4 C3] populations: 4 whole-route witness(es), 13 C4 witness(es)
+PASS: [OPT-LITSCAN S4 C3] canonical form: 158 masked and 465 set-form req_whole_run rows over 8032 corpus patterns, every cube position T & ~K == 0 with at most 128 members, every set form holding a position that is not one cube (floor 46 masked)
+PASS: [walk-cap-edge] at the shipped caps the walk macro moves (?:[aeiou0-9_][A-Z]){1357}\s (width 4095) to rung 4b (vm, size-cap-retry, no prefilter); the deny keeps the DFA; --size-cap=refuse refuses the default and compiles the deny
+
+== Summary ==
+checks passed: 369
+checks failed: 5
+run_group: script 0 ('bash tests/codegen/run_codegen_tests.sh') exited 1
+== run_group[1]: bash tests/codegen/run_dfa_stamps.sh ==
+PASS: [witness] 'a' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "cover" / RX_DFA_PREFILTER "none"
+PASS: [witness] 'a' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "unanchored" / RX_DFA_PREFILTER "memchr"
+PASS: [witness] '[af]' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "unanchored" / RX_DFA_PREFILTER "byte-class"
+PASS: [witness] 'a\b' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "unanchored" / RX_DFA_PREFILTER "memchr-bounded"
+PASS: [witness] '[af]\b' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "unanchored" / RX_DFA_PREFILTER "byte-class-bounded"
+PASS: [witness] 'a$' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "rev-end" / RX_DFA_PREFILTER "none"
+PASS: [witness] '[af]+\z' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "rev-end" / RX_DFA_PREFILTER "none"
+PASS: [witness] '.*' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "unanchored" / RX_DFA_PREFILTER "none"
+PASS: [witness] '\b(?:ab|cd)\b' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "unanchored" / RX_DFA_PREFILTER "first-class-bounded"
+PASS: [witness] '\B(?<!a)d' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "unanchored" / RX_DFA_PREFILTER "first-memchr-bounded"
+PASS: [witness] '(?:\d{1,3}\.){3}\d{1,3}' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "unanchored" / RX_DFA_PREFILTER "handoff"
+PASS: [witness] '(?m)^ERROR' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "attempt" / RX_DFA_PREFILTER "memchr"
+PASS: [witness] '^abc' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "attempt" / RX_DFA_PREFILTER "none"
+PASS: [witness] '\B\b' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "empty" / RX_DFA_PREFILTER "none"
+PASS: [witness] '^\B\b' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "empty" / RX_DFA_PREFILTER "none"
+PASS: [witness] 'a$b' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "empty" / RX_DFA_PREFILTER "none"
+PASS: [witness] '^a$b' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "empty" / RX_DFA_PREFILTER "none"
+PASS: [witness] '\d{4}-\d{2}-\d{2}' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "unanchored" / RX_DFA_PREFILTER "offset-set"
+PASS: [witness] '\b[0-9a-f]{8}-[0-9a-f]{4}' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "unanchored" / RX_DFA_PREFILTER "offset-set-bounded"
+PASS: [witness] '/user|/users' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "unanchored" / RX_DFA_PREFILTER "run-pinned"
+PASS: [witness] 'foo\b' stamps RX_ENGINE "dfa" / RX_DFA_SCAN "unanchored" / RX_DFA_PREFILTER "run-pinned-bounded"
+PASS: [vm] '(a)\1' is a non-hybrid VM artifact and carries NO RX_DFA_* macro
+PASS: [vm] 'a(b|c)+d' is a hybrid (inlined rx_prefilter, RX_VM_PREFILTER "hybrid") and stamps RX_DFA_SCAN + RX_DFA_PREFILTER for it
+PASS: [vm] '^(a)b' is a hybrid (inlined rx_prefilter, RX_VM_PREFILTER "hybrid") and stamps RX_DFA_SCAN + RX_DFA_PREFILTER for it
+
+== [DD-13] DFA selection stamps ==
+population:     7510 distinct corpus patterns extracted (floor 2620; LC_ALL=C, K35)
+artifacts : 4024 DFA (397 of them the empty engine: body is one `return 0`), 2806 VM (1634 of them hybrids that inline a DFA scan, 0 of THOSE inlining an empty one; 1172 plain), 628 refused
+DFA artifacts     prefilter: none=2700 handoff=325 byte-class=257 memchr=233 byte-class-bounded=205 memchr-bounded=117 offset-set=71 run-pinned=41 offset-set-bounded=36 first-class-bounded=24 run-pinned-bounded=12 first-memchr-bounded=3 
+DFA artifacts     scan     : unanchored=1626 cover=1327 empty=397 rev-end=330 attempt=245 landmark-walk=99 
+VM hybrids        prefilter: memchr=593 none=322 offset-set=221 byte-class=160 handoff=128 run-pinned=84 byte-class-bounded=47 memchr-bounded=29 offset-set-bounded=19 first-class-bounded=18 run-pinned-bounded=8 first-memchr-bounded=5 
+VM hybrids        scan     : unanchored=1289 attempt=229 rev-end=116 
+every DFA scan    prefilter: none=3022 memchr=826 handoff=453 byte-class=417 offset-set=292 byte-class-bounded=252 memchr-bounded=146 run-pinned=125 offset-set-bounded=55 first-class-bounded=42 run-pinned-bounded=20 first-memchr-bounded=8 
+every DFA scan    scan     : unanchored=2915 cover=1327 attempt=474 rev-end=446 empty=397 landmark-walk=99 
+PASS: [stamps] all 4024 DFA artifacts carry exactly one RX_ENGINE "dfa", and all 2806 VM artifacts one RX_ENGINE "vm"
+PASS: [stamps] no artifact carries a duplicated RX_DFA_SCAN/RX_DFA_PREFILTER line
+PASS: [iff] none of the 1172 VM artifacts WITHOUT an inlined DFA scan carries a RX_DFA_* macro
+PASS: [iff] all 1634 VM HYBRID artifacts stamp RX_DFA_SCAN + RX_DFA_PREFILTER for the scan they inline (r37 #6)
+PASS: [iff] RX_VM_PREFILTER "hybrid" agrees with the presence of an inlined rx_prefilter body on all 2806 VM artifacts
+PASS: [iff] both sides of the iff are populated (1634 hybrid, 1172 plain)
+PASS: [agreement] RX_DFA_SCAN matches the emitted scan shape on all 5658 artifacts it was compared on
+PASS: [agreement] RX_DFA_PREFILTER matches the emitted prefilter on all 5261 artifacts it was compared on
+PASS: [agreement] table stamp over the corpus: 5658 DFA scans (871 with no numeric table), 0 disagree
+PASS: [agreement] the SCAN comparison ran on every artifact that contains a DFA scan: 5658 = 4024 DFA (incl. 397 empty-engine) + 1634 hybrid
+PASS: [agreement] the PREFILTER comparison ran on every artifact with a loop: 5261 = 3627 DFA with a loop + 1634 hybrid (the 397 empty-engine DFA artifacts are asserted "none" instead, below)
+PASS: [agreement] all 397 empty-engine artifacts (a proven-no-match pattern: body is one `return 0`) stamp RX_DFA_PREFILTER "none"
+PASS: [agreement] the empty-engine bucket is EXACTLY its named manifest (     397 patterns: $a ((?*[ab])z) ((?*a)z) ((?=[ab])z) ((?=a)z) (*UCP)x\b\w+@ (*napla:a)b (*non_atomic_positive_lookahead:a)b (*pla:a)b (*positive_lookahead:a)b (?!) (?!)a (?!)z (?(DEFINE)(?<g>a\z))x(?&g)b (?*[ab])z (?*a)b (?*a)z (?*abc)z (?*ab|cd)z (?*a|bc)z (?*x)a (?:(?=z)a){3} (?:ab)+(?<=bb) (?:a{1,2}\b){2} (?:x(?<=y))+ (?<!)x (?<!)z (?<!a|)x (?<=[^\x00-\xff])x (?<=\d)(?<=[a-z])x (?<=a)(?<=A)c (?<=a)(?<=B)c (?<=a)(?<=ab)c (?<=a)(?<=b) (?<=a)(?<=b)c (?<=a)b(?<=a) (?<=a[bc])(?<![bc])x (?<=a[bc])(?<=.d)e (?<=aa)(?<!a)x (?<=ab)(?<!b)c (?<=ab)(?<=a)c (?<=ab)(?<=bb)a (?<=ab)(?<=cb)c (?<=ab)(?<=cb)d (?<=ab)c(?<=xc) (?<=ab)cd(?<=ad) (?<=abc)(?<!c)d (?<=b)(?<!ab)(?<=ab)c (?<=foo)(?<=fox) (?<=foo)bar(?<=baz) (?<=ro)(?<=.p)t (?<=x)b(?<=c) (?<=é)(?<=É)x (?<=é)(?<=è)x (?<g>\w\b)(?&g)?x (?=[ab])[cd]x (?=[ab])z (?=\x{e9})e. (?=a)\Kb (?=a)b (?=a)z (?=ab)ac (?=abc)z (?=ab|cd)z (?=a|bc)z (?=xy)(?=xz) (?=xy)(?=xz)\w+ (?=xy)(?=xz)\w\w (?=xyz)xy[^z] (?=xyz)xy[a-y] (?>(?*[ab])z) (?>(?*a)z) (?>(?<=a)(?<=b))c (?>(?=[ab])z) (?>(?=a)z) (?>a\b)c (?>a|ab)\bc (?i)(?=ab)ac (?i)(?=k)(?-i)[^kK]z (?i)(?=k)(?-i)[a-jl-z]z (?m)(?<=\n[ab])$[ab]+? (?m)^a(?-m)^b (?m)^a(?-m:^b) (?m)a$b (a)\b(b) (a+)\b(?1) (ab)(?<=a)c -+?(?:(?=\w)|(?<=\w))$ -+?\Zb -+\Bb -{0,}?\Z- -{1,3}?\Ba .?(?!)\b .{0,2}?(?!a)a .{1,3}\Aa* .{1,3}^a* [0-4]q(?<=[5-9]q) [\p{Age=2.1}\p{Age=6.1}] [\p{Age=6.0}\p{Age=6.1}] [\p{Block=Cyrillic}\p{Block=Hebrew}] [\p{bc=R}\p{bc=AL}] [^\p{Age=1.1}] [a-]?(?!)b [a-]{1,2}\A- [a-]{1,3}(?!) [a-]{1,3}(?=\w)- [a-]{2}^a* [a-c]+\bB [a-c]{0,}?(?=a)\W [a-p](?<=q) [ab]*\z\W [ab]?(?!\w)\w [ab]{0,}?(?!)a* [ab]{1,3}?(?!)- \A(?:x*\Zy|x*\zz) \Aa*(?:\Zb|\zc) \Aa\zb \B\b \P{Age=1.1} \P{^Emoji_Modifier_Base} \P{^Prepended_Concatenation_Mark} \P{^Radical} \W+(?<!\W) \W+(?<=\w) \W{1,3}(?<=a|bc)b \Zx \b(?:\w+\b)+\B \b(?<=bc)d \b\B \d(?<=[a-z]) \d+(?<=\W)\b \d\b\w \d{0,2}?(?!)\w \p{AGE=6.1} \p{Age:V10_0} \p{Age=10.0} \p{Age=11.0} \p{Age=12.0} \p{Age=13.0} \p{Age=14.0} \p{Age=15.0} \p{Age=16.0} \p{Age=2.0} \p{Age=2.1} \p{Age=3.1} \p{Age=5.1} \p{Age=6.0} \p{Age=6.1} \p{Age=6.2} \p{Age=8.0} \p{Age=NA} \p{Age=Unassigned} \p{Age=V6_1} \p{BC=AL} \p{BIDI_CLASS=AL} \p{BLK=Greek} \p{Bc:al} \p{Bidi_Class:AL} \p{Bidi_Class:AN} \p{Bidi_Class:FSI} \p{Bidi_Class:LRE} \p{Bidi_Class:LRI} \p{Bidi_Class:LRO} \p{Bidi_Class:NSM} \p{Bidi_Class:PDF} \p{Bidi_Class:PDI} \p{Bidi_Class:RLE} \p{Bidi_Class:RLI} \p{Bidi_Class:RLO} \p{Bidi_Class:R} \p{Bidi_Control} \p{Bidi_C} \p{Block:Cyrillic} \p{Block=Arabic} \p{Block=Box_Drawing} \p{Block=CJK_Unified_Ideographs_Extension_A} \p{Block=CJK_Unified_Ideographs} \p{Block=Currency_Symbols} \p{Block=Cyrillic} \p{Block=Cyrillic}+ \p{Block=Dingbats} \p{Block=Emoticons} \p{Block=GREEK_AND_COPTIC} \p{Block=General_Punctuation} \p{Block=Greek And Coptic} \p{Block=Greek-And-Coptic} \p{Block=Greek_And_Coptic} \p{Block=Greek_and_Coptic} \p{Block=Greek} \p{Block=Hangul_Syllables} \p{Block=Hebrew} \p{Block=Hiragana} \p{Block=Katakana} \p{Block=Mathematical_Alphanumeric_Symbols} \p{Block=Miscellaneous_Symbols_and_Pictographs} \p{Block=No_Block} \p{Block=Private_Use_Area} \p{Block=Specials} \p{Block=Supplemental_Symbols_and_Pictographs} \p{Block=Supplementary_Private_Use_Area_A} \p{Block=Supplementary_Private_Use_Area_B} \p{Block=Tags} \p{Block=Variation_Selectors} \p{Block=greekandcoptic} \p{Cn} \p{Co} \p{Cs} \p{Deprecated} \p{Dep} \p{EBase} \p{EMOJI_PRESENTATION} \p{EMod} \p{EPres} \p{Emoji Presentation} \p{EmojiPresentation} \p{Emoji_Modifier_Base} \p{Emoji_Modifier} \p{Emoji_Presentation} \p{Gr_Ext} \p{Gr_Link} \p{Grapheme_Extend} \p{Grapheme_Link} \p{IDSB} \p{IDST} \p{IDSU} \p{IDS_Binary_Operator} \p{IDS_Trinary_Operator} \p{IDS_Unary_Operator} \p{ID_Compat_Math_Start} \p{Ideographic} \p{Ideo} \p{Join_Control} \p{Join_C} \p{LOE} \p{Lm} \p{Logical_Order_Exception} \p{Lt} \p{MCM} \p{Mc} \p{Me} \p{Mn} \p{Modifier_Combining_Mark} \p{M} \p{NChar} \p{Nl} \p{Noncharacter_Code_Point} \p{PCM} \p{Prepended_Concatenation_Mark} \p{Qaai} \p{RI} \p{Radical} \p{Regional_Indicator} \p{Script:Greek} \p{Thaana} \p{UIdeo} \p{Unified_Ideograph} \p{Unknown} \p{VS} \p{Variation_Selector} \p{Zl} \p{Zp} \p{Zzzz} \p{age:6.1} \p{age=Unassigned} \p{bc:AL} \p{bc=AL} \p{bc=AN} \p{bc=FSI} \p{bc=LRE} \p{bc=LRI} \p{bc=LRO} \p{bc=NSM} \p{bc=PDF} \p{bc=PDI} \p{bc=RLE} \p{bc=RLI} \p{bc=RLO} \p{bc=R} \p{bidi_class:aL} \p{bidiclass=AL} \p{blk:Greek_and-Coptic} \p{blk=Arabic} \p{blk=Box_Drawing} \p{blk=CJK_Ext_A} \p{blk=CJK} \p{blk=Currency_Symbols} \p{blk=Cyrillic} \p{blk=Dingbats} \p{blk=Emoticons} \p{blk=Greek} \p{blk=Hangul} \p{blk=Hebrew} \p{blk=Hiragana} \p{blk=Katakana} \p{blk=Math_Alphanum} \p{blk=Misc_Pictographs} \p{blk=NB} \p{blk=PUA} \p{blk=Punctuation} \p{blk=Specials} \p{blk=Sup_PUA_A} \p{blk=Sup_PUA_B} \p{blk=Sup_Symbols_And_Pictographs} \p{blk=Tags} \p{blk=VS} \p{block=greek} \p{emoji-presentation} \p{emoji_presentation} \p{sc=Greek} \p{sc=Grek} \p{sc=Thaana} \p{sc=Unknown} \p{scx=Unknown} \s+(?!)a* \s+(?<=a)b \s{2}\B\w \s{2}^ \w+(?<=\W) \w{1,3}(?=a)\W \zabc \zx ^\Bfoo ^\Bo ^\p{Emoji_Presentation}{2}$ ^a$b ^a+$&aa ^a\bb a$\nb a$b a(?!)b a(?:(?<=\w)(?!\w)|(?<!\w)(?=\w))b a(?<!)b a(?=.{2}z)bcy a(?=[a-z][a-z]z)bcy a(?=[a-z]{2}z)bcy a(?=b)\Kc a(?m)^b a\Gb a\K\bb a\Zb a\bb aab(?<=bb) ab(?<=xb) ab(?<=xb)c ab\A ab\Acd ab\Gcd ab\zcd abc(?<=x..) abc(?<=x[^z]c) abc(?<=x[a-y]c) abc(?<=x[a-z]{2}) abcd(?:\b)+efgh a{1,3}?(?=\w)\W a{2}^- foo(?<=bar) foo(?=bar)baz qx(?=mn)mp x(?<=y)z x(?=[^\x00-\xff])y x[^\x00-\xff]y x\Ay x\G y(?!)z y(?*[ab])z y(?*a)z y(?*abc)z y(?*ab|cd)z y(?*a|bc)z y(?<!)z y(?<*[ab])z y(?<*a)z y(?<*abc)z y(?<*ab|cd)z y(?<*a|bc)z y(?<=[ab])z y(?<=a)z y(?<=abc)z y(?<=ab|cd)z y(?<=a|bc)z y(?=[ab])z y(?=a)z y(?=abc)z y(?=ab|cd)z y(?=a|bc)z z(?!) z(?<!) z(?<*[ab]) z(?<*a) z(?<*abc) z(?<*ab|cd) z(?<*a|bc) z(?<=[ab]) z(?<=a) z(?<=abc) z(?<=ab|cd) z(?<=a|bc))
+PASS: [agreement] the empty-engine bucket holds 397 artifact(s), asserted non-vacuous
+PASS: [mirror] every one of the 6830 artifacts carries exactly one rx_info.scan and one .prefilter field (both engines)
+PASS: [mirror] rx_info.scan/.prefilter agree with <PREFIX>_DFA_SCAN/_DFA_PREFILTER on all 6882 artifacts compared (NULL/"none" where the macros are absent) — one derivation, two spellings
+PASS: [mirror] the mirror comparison ran on every compiled artifact: 6882 = 4024 DFA + 2806 VM + 52 compound
+PASS: [compound] all 52 compound artifact(s) stamp RX_ENGINE "dfa" and "compound" for RX_DFA_SCAN/_PREFILTER/_START (match_api.md §6.3.12), the text comparisons exempt
+PASS: [start] <PREFIX>_DFA_START names the start recovery the emitted text carries (reverse machine / pinned start write / width subtraction / landing start write / neither = attempt-start) on all 6830 artifacts (the generated stamp rule: RECOVER off the path stamps its absence)
+PASS: [values] every stamped value is one of the documented set (scan: unanchored rev-end cover attempt empty landmark-walk; prefilter: none memchr memchr-bounded byte-class byte-class-bounded offset-set offset-set-bounded run-pinned run-pinned-bounded first-memchr-bounded first-class-bounded handoff)
+PASS: [table] table stamp: 6 witnesses, 110 scans of 119 (*UCP) corpus patterns at -e utf8 (30 character walks), 0 disagree
+
+checks passed: 45
+checks failed: 0
+== run_group[2]: bash tests/codegen/run_offset_skip.sh ==
+PASS: §2 [iso-ts] '\d{4}-\d{2}-\d{2}': offset-set 0,4* — memchr 45 at offset 4, cand = hit - 4, 1 verify term(s), maxk 4, resume at cand+1
+PASS: §2 [uuid] '\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b': offset-set-bounded 0,8*,13 — memchr 45 at offset 8, cand = hit - 8, 2 verify term(s), maxk 13, resume at cand+1
+PASS: §2 [stack-frame] '\bat [a-z]': offset-set-bounded 0,1* — memchr 116 at offset 1, cand = hit - 1, 1 verify term(s), maxk 1, resume at cand+1
+PASS: §2 [needleXYZW] 'needleXYZW': offset-set 0,6* — memchr 88 at offset 6, cand = hit - 6, 1 verify term(s), maxk 6, resume at cand+1
+PASS: §2 [router] '/user|/users': run-pinned 0*,1,2,3,4 — memchr 47 at offset 0, cand = hit - 0, 0 verify term(s), maxk 4, resume at cand+1
+PASS: §2 [foo-b] 'foo\b': run-pinned-bounded 0*,1,2 — memchr 102 at offset 0, cand = hit - 0, 0 verify term(s), maxk 2, resume at cand+1
+PASS: §2 [ab-user] '[ab]/user': run-pinned 0,1*,2,3,4,5 — memchr 47 at offset 1, cand = hit - 1, 1 verify term(s), maxk 5, resume at cand+1
+PASS: §2 [users-digit] 'xy/users\d+': run-pinned 0*,1,2,3,4,5,6,7 — memchr 120 at offset 0, cand = hit - 0, 0 verify term(s), maxk 7, resume at cand+1
+PASS: §2b a seeded machine re-seeds forward_state from s[cand-1] after the skip lands
+PASS: §2b the seed table the reseed reads is emitted
+PASS: §2b K182 [lb-offset] '(?<!b)XYZ(?:bXYZ)*c' (offset-set-bounded) re-seeds the candidate landing only inside 'if (cand != scan_position) { ... }'
+PASS: §2b K182 [wb-offset] '\bab(?:cab)*d' (offset-set-bounded) re-seeds the candidate landing only inside 'if (cand != scan_position) { ... }'
+PASS: §2b K182 [lb-run] '(?<![a-z])abc(?:dabc)*e' (run-pinned-bounded) re-seeds the candidate landing only inside 'if (cand != scan_position) { ... }'
+PASS: §2c the offset-k skip helper does not read can_begin_match (MISCOMPILE-1)
+PASS: §2c ...and requires '.' (46) at offset 0 — the byte the escape set EXCLUDES
+PASS: §2c the offset-0 verify (16 bytes) and the escape set (63 bytes) genuinely differ on the uuid witness — the MISCOMPILE-1 rows are not vacuous
+PASS: §3 [hex32-id] declines the offset-k form (first-class-bounded) — every offset is the same 16-byte hex class; pcrec is 1.14x AHEAD of the JIT here and two coin-flip verify branches on 80% of positions is how that is lost
+PASS: §3 [ipv4] declines the offset-k form (handoff) — unequal-width alternation puts the '.' at a variable offset; 3.56x ahead
+PASS: §3 [http-5xx] declines the offset-k form (memchr-bounded) — its offset-0 byte is already '"' at 0.3%; 15.0x ahead
+PASS: §3 [bignum] declines the offset-k form (first-class-bounded) — the scan would stay at offset 0 (a bitmap walk), which MEASURED 0.96x-1.02x against a model prediction of 13x
+PASS: §3 [dense] declines the offset-k form (memchr) — the scan would stay at offset 0; MEASURED 0.97x, and run_codegen_tests.sh's M2.12 ordering pin is about this pattern
+PASS: §3 [email-orig] declines the offset-k form (byte-class) — the '+'-smeared prefix leaves no fixed offset at all — the DERIVATION-DOMAIN control
+PASS: §3 [one byte] declines the offset-k form (memchr) — a one-byte pattern has no offset 1 to select
+PASS: §4 -fno-offset-skip on '\d{4}-\d{2}-\d{2}' emits no skip helper and stamps "handoff" / "none"
+PASS: §4 -fno-offset-skip on '\b[0-9a-f]{8}-[0-9a-f]{4}' emits no skip helper and stamps "handoff" / "none"
+PASS: §4 -fno-offset-skip on 'needleXYZW' emits no skip helper and stamps "handoff" / "none"
+PASS: §4 a DECLINED pattern is byte-identical across the flag (the flag denies this axis and nothing else)
+
+== Summary ==
+checks passed: 27
+checks failed: 0
+== run_group[3]: bash tests/codegen/run_size_term.sh ==
+PASS: RX_UNROLL_K is stamped on an ordinary VM artifact (D81: unconditional)
+PASS: RX_UNROLL_K_WHY is stamped on an ordinary VM artifact (D81: unconditional)
+PASS: RX_MAX_EMIT_CODE_BYTES is stamped on an ordinary VM artifact (D81: unconditional)
+PASS: RX_MAX_EMIT_BYTES is stamped on an ordinary VM artifact (D81: unconditional)
+PASS: _UNROLL_K_WHY 'default' reached
+PASS: _UNROLL_K_WHY 'option' reached
+PASS: _UNROLL_K_WHY 'denied' reached
+PASS: _UNROLL_K_WHY 'size-model' reached
+PASS: --unroll=1 is stamped as 1
+PASS: --unroll=2 is stamped as 2
+PASS: --unroll=4 is stamped as 4
+PASS: --unroll=8 is stamped as 8
+PASS: the size term's chosen K (1) is on the artifact
+PASS: --unroll=1: '(?:ab|b)+c' takes the counter rung: no
+PASS: --unroll=1: '(?:ab|b){2,}c' takes the counter rung: yes
+PASS: early stop: the witness's K=8 attempt is refused from a lower bound
+PASS: early stop: the ladder still runs and ships K=1
+PASS: node stop: the witness's K=8 attempt passes the VM-node limit, whatever the byte limits
+PASS: node stop: the unroll ladder answers it: ships K=1, size-model
+PASS: early stop: the ladder answers the same pattern at the default limits: ships K=1, size-model
+PASS: a stopped default's capacity is the floor: ships K=2, size-model
+PASS: a stopped default is no candidate: ships K=1, size-model
+PASS: capacity floor: a pattern whose fitting K all declare less than its stopped default is refused
+PASS: capacity floor: the same pattern compiles at an explicit --unroll=1, so only the floor refuses it
+PASS: refuse, nodes: six nested {41} are refused for the VM-node limit under --size-cap=refuse
+PASS: refuse, nodes: without the switch the same pattern ships: ships K=1, size-model
+PASS: refuse, bytes: the witness's K=8 program is within the VM-node limit
+PASS: refuse, bytes: the size term's choice stands under --size-cap=refuse: ships K=1, size-model
+PASS: capacities: 6 nested {1,4096} match short subjects
+PASS: capacities: 4 nested {1,65535} match short subjects
+PASS: capacities: 5 nested {1,60000} match short subjects
+PASS: islands: a repeated body's chains are weighed once a copy, so its island is kept
+PASS: early stop, handoff row: the row fires after an early stop and K=1 ships (limit 520622)
+PASS: node stop, handoff row: the row fires after an early stop and K=1 ships (limit 523615)
+PASS: early stop: a compile of several attempts prints the analysis note once
+PASS: small counts, code bytes, stopped: ships at K=1, size-model
+PASS: small counts, code bytes, stopped, --size-cap=refuse: refused, and the text names --unroll=1
+PASS: small counts, code bytes, stopped, -fno-size-term: refused, and the text names --unroll=1
+PASS: small counts, code bytes, stopped, --unroll=8: refused, and the text names --unroll=1
+PASS: small counts, code bytes, complete: ships at K=1, size-model
+PASS: small counts, code bytes, complete, --size-cap=refuse: refused, and the text names --unroll=1
+PASS: small counts, code bytes, complete, -fno-size-term: refused, and the text names --unroll=1
+PASS: small counts, code bytes, complete, --unroll=8: refused, and the text names --unroll=1
+PASS: small counts, source bytes: ships at K=1, size-model
+PASS: small counts, source bytes, --size-cap=refuse: refused, and the text names --unroll=1
+PASS: small counts, source bytes, -fno-size-term: refused, and the text names --unroll=1
+PASS: small counts, source bytes, --unroll=8: refused, and the text names --unroll=1
+PASS: small counts, VM nodes: ships at K=1, size-model
+PASS: small counts, VM nodes, --size-cap=refuse: refused, and the text names --unroll=1
+PASS: small counts, VM nodes, -fno-size-term: refused, and the text names --unroll=1
+PASS: small counts, VM nodes, --unroll=8: refused, and the text names --unroll=1
+PASS: small counts, replication product: ships at K=1, size-model
+PASS: small counts, replication product, --size-cap=refuse: refused, and the text names --unroll=1
+PASS: small counts, replication product, -fno-size-term: refused, and the text names --unroll=1
+PASS: small counts, replication product, --unroll=8: refused, and the text names --unroll=1
+PASS: small counts, captures: ships at K=1, size-model
+PASS: small counts, captures, --size-cap=refuse: refused, and the text names --unroll=1
+PASS: small counts, captures, -fno-size-term: refused, and the text names --unroll=1
+PASS: small counts, captures, --unroll=8: refused, and the text names --unroll=1
+PASS: small counts, open ends: ships at K=1, size-model
+PASS: small counts, open ends, --size-cap=refuse: refused, and the text names --unroll=1
+PASS: small counts, open ends, -fno-size-term: refused, and the text names --unroll=1
+PASS: small counts, open ends, --unroll=8: refused, and the text names --unroll=1
+PASS: small counts, in a lookahead: ships at K=1, size-model
+PASS: small counts, in a lookahead, --size-cap=refuse: refused, and the text names --unroll=1
+PASS: small counts, in a lookahead, -fno-size-term: refused, and the text names --unroll=1
+PASS: small counts, in a lookahead, --unroll=8: refused, and the text names --unroll=1
+PASS: small counts, after a DFA declined for size: ships at K=1, size-model
+PASS: small counts, after a DFA declined for size, -fno-size-term: refused, and the text names --unroll=1
+PASS: small counts, after a DFA declined for size, --unroll=8: refused, and the text names --unroll=1
+PASS: small counts, after a DFA declined for size: nothing of the VM is dropped
+PASS: small counts: seven nested {7} match 823543 repetitions and not one fewer
+PASS: small counts, kept factor: a pattern the drop rows fit ships at K=8
+PASS: small counts, dropped parts come back: 30 words in four {3} ship at K=1 with their handoff
+PASS: advice, no factor fits: refused, and no option is named
+PASS: advice, a byte limit: names --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000, and with it the pattern compiles
+PASS: advice, --unroll=1 tried and too big: refused, and no option is named
+PASS: advice, less declared capacity: names --unroll=4, and with it the pattern compiles
+PASS: advice, less declared capacity: names --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000, and with it the pattern compiles
+PASS: advice, past the node limit too: names --unroll=1, and with it the pattern compiles
+PASS: advice, after the late ladder: names --unroll=1, and with it the pattern compiles
+PASS: advice, after the late ladder: names --max-emit-code-bytes=4000000000 --max-emit-bytes=4000000000, and with it the pattern compiles
+PASS: advice, one repeat's own copies: names --unroll=1, and with it the pattern compiles
+PASS: the default total cap is stamped
+PASS: a raised total cap is stamped as the EFFECTIVE value
+PASS: --max-emit-bytes is raise-only (a below-default value is refused)
+PASS: RX_MAX_EMIT_BYTES is stamped on a DFA artifact (the total cap applies to both engines)
+PASS: the VM-only size stamps are ABSENT on a DFA artifact (no counter rung, so no K to report)
+PASS: reference compiler built with the threshold at 20000 and the code cap at 35015
+PASS: _UNROLL_K_WHY 'cap-rescue' reached (the bar declined this K; the lowered cap took it anyway)
+PASS: the rescue chose a different K (4) from the default build (8) — the arms are not vacuously equal
+PASS: the rescue took the LARGEST fitting K (4) — not merely a different one
+PASS: --size-cap=refuse denies the cap rescue: the witness refuses on the code cap
+PASS: natural cap-rescue population is 0 (the ceiling holds; the branch is reachable only through a lowered-cap build)
+PASS: reference compiler built with the size-term threshold at 1000
+PASS: the capacity witness is real: argmin is K=1 (32 nodes) and it declares subject_ceiling 34 against the default K's 43
+PASS: _UNROLL_K_WHY 'capacity-declined' reached (the K the term wanted would have lowered the declared capacity)
+PASS: the declined artifact keeps the DEFAULT K's declared capacity (K=8, subject_ceiling=43)
+PASS: the lowered-threshold compiler's ladder DOES run and choose ('size-model' on a flat-capacity pattern) — (b) is not vacuous
+PASS: natural capacity-floor population is 0 (no corpus pattern has BOTH the counter rung and a K-sensitive declared capacity)
+PASS: [K209] the large witness is refused and names --unroll=4
+PASS: [K209] the large witness compiles at --unroll=4
+PASS: [K209] the smaller sibling keeps the default K and its ceiling (8/capacity-declined/6)
+PASS: [K236] a pattern that declares 1 at every factor keeps the default K (8/capacity-declined/1)
+PASS: --max-emit-bytes past ULLONG_MAX/3 compiles what the default compiles, at the same K (1) — the size stop saturates instead of wrapping
+size-term §9 materiality pool (bar 0.75, band ±0.05 asserted; ratio = argmin-K total bytes / default-K total bytes, comment-excluded, the compiler's own quantity; --engine=vm, threshold-1000 reference):
+  pattern                    shape                  ratio   predicts  stamp-says in-band islands
+  ((a)|ab){4000}c            capture-alt            0.7962  declined  declined  y      0
+  (|a){0,12}b                empty-branch           0.7623  declined  declined  y      0
+  (?:[ab]a|[ab]){8,12}+b     class-leading          0.7953  declined  declined  y      0
+  (?:ab|cd|aqr|cst){8}z      island-4lit            0.7292  taken     taken     y      1
+  (a{1,3}){64}               no-alternation         0.7789  declined  declined  y      0
+  (a{10,20}){10,50}          no-alternation         0.6226  taken     taken     n      0
+  (?:cat|cats|dog|dogs){12}z island-4word           0.6632  taken     taken     n      1
+  (?:aa|a){8,12}+b           narrow-aa-a            0.8091  declined  declined  n      0
+  (?:[ab]a|[ab]){9,12}+b     class-leading          0.7969  declined  declined  y      0
+  (?:ab|a){8,12}+b           narrow-ab-a            0.8043  declined  declined  n      0
+  (?:abcd|abc|ab|a){17}z     prefix-chain           0.7298  taken     taken     y      0
+  ((a)|ab){0,17}c            capture-alt-bounded    0.7318  taken     taken     y      0
+PASS: the materiality bar is bracketed by a 12-member pool: every member's UNROLL_K_WHY stamp matches what its ratio predicts against 0.75, 8 are within ±0.05, both sides carry ≥2 distinct shapes (       3 below /        4 above), and 2 stamp an alternation island
+PASS: reference compiler built with emit_sweep's lowsize limits (code 30000, total 60000, threshold 10000)
+PASS: [K100] with raised limits the witness is a hybrid the ladder ran on (UNROLL_K_WHY 'size-model-declined')
+PASS: [K100] '(?>a){3,30}?cccc' compiles under the lowsize limits
+PASS: [K100] a restarting row fired (VM_PREFILTER_WHY 'size cap retry, hybrid 31555 > 30000')
+PASS: [K100] the restarted term ran its own ladder (K=8, UNROLL_K_WHY 'size-model-declined')
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject aacccc: artifact nomatch, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject xaaccccaccc: artifact nomatch, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject aaacccc: artifact match 0 7, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject xaaaccccaccc: artifact match 1 8, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject aaaacccc: artifact match 0 8, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject xaaaaccccaccc: artifact match 1 9, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject aaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc: artifact match 0 33, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccaccc: artifact match 1 34, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject aaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc: artifact match 0 34, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccaccc: artifact match 1 35, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc: artifact match 1 35, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccaccc: artifact match 2 36, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc: artifact match 10 44, python 
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 201, in search
+    return _compile(pattern, flags).search(string)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/re.py", line 304, in _compile
+    p = sre_compile.compile(pattern, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_compile.py", line 764, in compile
+    p = sre_parse.parse(p, flags)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 948, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 443, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/sre_parse.py", line 823, in _parse
+    raise source.error("unknown extension ?" + char,
+re.error: unknown extension ?> at position 1
+  K100 subject xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccaccc: artifact match 11 45, python 
+FAIL: [K100] the restarted artifact disagrees with python re on 14 of 14 subjects
+PASS: lowsize, handoff row: the row fires after an early stop and K=1 ships (limit 36060)
+PASS: lowsize, islands row: the row fires after an early stop and K=1 ships (limit 52829)
+PASS: text refusal, code limit: a pattern of exactly the limit (30000 bytes) is not refused by its text
+PASS: text refusal, code limit: one byte more is refused by its text
+PASS: text refusal, total limit: a pattern of exactly the limit (60000 bytes) is not refused by its text
+PASS: text refusal, total limit: one byte more is refused by its text
+PASS: floor check [byte]: the early size is a lower bound and the early handoff answer is right on 6533 compiled corpus patterns (844 refused,     7377 asked)
+PASS: floor check [utf8]: the early size is a lower bound and the early handoff answer is right on 6189 compiled corpus patterns (1188 refused,     7377 asked)
+PASS: early stop, handoff row: the artifact is the one of a compiler that never stops early
+PASS: early stop, islands row: the artifact is the one of a compiler that never stops early
+
+checks passed: 121
+checks failed: 1
+run_group: script 3 ('bash tests/codegen/run_size_term.sh') exited 1
+== run_group[4]: bash tests/codegen/run_inline_capability.sh ==
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+== [CC-DIFF] STEP 2 capability probe ==
+compiler  : gcc-16 (Homebrew GCC 16.2.0) 16.2.0
+witness   : dig-upto-16   '\d{1,16}'   --engine=vm --vm-entry-shape=4
+arm A (attribute present)   chain symbols: <none>
+arm B (attribute removed)   chain symbols: rx_match_anchored
+VERDICT: the always_inline workaround is NEEDED under gcc-16 (Homebrew GCC 16.2.0) 16.2.0
+         (without it, rx_match_anchored stayed out of line)
+inline-capability: OK (census line printed; this check does not pin a verdict)
+== run_group[5]: bash tests/codegen/run_trie_identity.sh ==
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+PASS: positive control (4 branches): the shipped build really factors here
+PASS: positive control (8 branches): the shipped build really factors here
+PASS: positive control (256 branches): the shipped build really factors here
+PASS: coverage [case-sensitive]: 500 of 500 generated patterns compiled and were compared
+PASS: trie identity [case-sensitive]: 500 patterns emit byte-identical C with and without prefix factoring
+PASS: coverage [case-folded (-i)]: 500 of 500 generated patterns compiled and were compared
+PASS: trie identity [case-folded (-i)]: 500 patterns emit byte-identical C with and without prefix factoring
+
+== Summary ==
+seed 20260809
+  case-sensitive         compared  500  identical  500  differing   0  rejected-by-both   0
+  case-folded (-i)       compared  500  identical  500  differing   0  rejected-by-both   0
+checks passed: 7
+checks failed: 0
+== run_group[6]: bash tests/codegen/run_scan_edge_census.sh ==
+== [OPT-EDGE] STEP 1.1 -- precondition (8)'s census ==
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?:(?:(?<=aa))?a{3,7}|b)(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:(?:(?<=aa)|)a{1,3}(?!aa))'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?:(?:(?<=aa)|)a{2,5}?a{1,6}+|b)(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:(?:(?<=aa)|)a{2,5}?|b)(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:(?:(?<=aaa))?a{0,3}|b)(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:(?:(?<=aaa)|)a{2,6}|b)(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:(?<=@@@)|)@{1,4}(?!@@)$'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:(?<=aa))?a{0,5}(?!a)'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?:(?<=aa))?a{3,6}+(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:(?<=aaa))?a{0,4}+(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:(?<=aaa)|)a{1,4}(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:\W{3}\b\w{0,2}|\W{0,5})(?!\S)'
+FINDING [K35]   edge on a reseeding seeded machine, head not seedable: '(?:\b(?1)|x)(a+)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:\d{0,2}\D*\D{1,3}|a)(?!\s{2})'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?:\w{2,4}.{1,2}\W+?){2}(?!\s{2})'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:\w{2,4}\W{0,2}?\ba{1,5})?(?!\D{2})'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?:b{0,2}[^b]{1,2}){2}(?=\s)'
+FINDING [SCANEDGE-SET]   4 edge(s) not evaluated (step-form): '(?:gwipefmnb|gbkjy|tfek|buvixwwookl|mybycmuuwget|brjxwkemms|mxpzyewmsc|bpqb|bwevzaozgepg|gvvkxqozsag|gnkavmtpnyh|mvnocdw|meem|tshfleoxts|mazsaxqgd|mrwpt|tsizcfyzyro|twqc|mwnydl|tkjvfaduh|tdapftec|ggwloaqd|gcyinqtsjkly|gkvbn|mbjedu|gzmdmhetor|tztc|mtuxzmhmdis|bjmg|tcucfo|twoxj|tjaqbxe|gnxjnekkfe|brpd|gxvlwfhixbdz|bwcht|mefhai|bqkqxezl|gihhyx|tfsnkebztnfc|mephx|tokrzzkkivk|mffjscab|mtuco|bykhmjqttw|gnxli|mtmbmuamuqtn|takzfbu|mkwopl|bzpqniyoev|gfmmlrmusg|mlymbvyzf|gjjvjmh|bpcchrnri|bxcosxsffqd|twvkgbrwn|tfbkwd|tlilijkbr|tijrzk|gehqf|gstlyhqfol|mlsbwpjb|bxqnwy|bdmvlcm|gqwmerrlt|gkpvyw|bjviyu|gxefzqsmaru|gwrqk|belfpzyufhk|ghbuyjaxs|tlkmnvvbj|bfcssyo|mznsv|tolldvyzzxr|beuhhdpubhs|mkwgswnal|tpexi|gtrx|bbiunxn|bzsdyb|tpnijjsezyd|gaoeqifftb|tqbtvbw|gmztkwivzfb|tkoxwkmhp|mqyzq|mnaap|gccowwbqpi|msknfbccyj|gvjfiz|gzfclnnomtyd|bgzcin|thcixacgrls|bckhotbxzb|miqc|moejpuqj|bkmojtall|gjbpnpz|tvtdvg|geq|bsqyavvz|mcakhbjnx|gyri|tkyzwmd|gnxwfs|btusq|gwxn|bxfpyerkml|tnximak|bkbl|gxxvgyhgdz|gbjpdwxzkny|bitvfc|tfjqpegpb|bqbpnk|gvsje|mbkw|gtcsc|bhzhl|bnny|mqlgtxdq|mewyabwwokqf|muingbi|ggdhuwbpadki|gzqtvjmilzve|gfhpyvstbkpt|gujczij|tqhu|tkfqquyjeh|bstvqqcpbp|trkub|gnqdcpmrs|mezgyeqwsney|txdqpsic|ttriivxeedx|mjydmtryqvq|mpqflxexgfmf|tfmpxiupmwo|gthsorbggpq|bqpims|mlnc|gdustxknauo|bpatlqvbfo|tqydzsucwgrl|gohwpacxj|mcfqyefas|bdlzd|bpubczc|tshoueotti|mstwysq|gqntumjtioe|gdpftwszl|gvcvsovkrd|byyophigsk|mdfjgr|twtkizhuwk|mtjifr|tukadu|gqpdgo|btdna|bfhdhzs|bpdfpgq|geronyasyg|brosuj|megwt|bkubjprhsf|gdzprtqzfsj|gvwnnfrypf|glyotx|tnxievqsmj|mdjcm|guqupvebszlv|tigny|mxpruqpfaty|gadlwe|tfcqbpi|bcynymwocj|msntg|mfvcymvd|gqfrz|gytmpp|bvhylc|mwovcypqolf|tsx|tsyywohmacop|tegfzyiln|bhicvxtoep|tgsndwjp|mckcqyl|mexmi|gywxinjyta|gdgencuioagd|tzoybggc|mcuqarloqcum|giofwp|gghtawwfu|bmceilamts|gnvrvn|byqkd|gwfidjdeuwy|tndervubib|myekiwabhe|mruaivgzrxx|gzgubo|gyvsdsbd|btubi|tittxms|gtffd|tcwdns|gduqdwxidakn|trciurq|bbbbkurer|tugc|twahucyencx|ggydqebkixz|trxbxrbjhsi|gyjaca|mztq|gpscbi|bounflkm|bzwfin|gbosqxtmik|ghjgy|gtunsj|bghl|ttxgvhoa|bhars|tfffhz|txbykvpk|tmgbhzgqub|ghkexxllem|thuhgmfal|bsdfjikq|mlgtff|goiazhfyljpa|gatvd|bsvgkvolku|tiypzpwmn|tsajvopcarao|btrjdmzsafd|gksyiruanv|bsvv|mkodwazcf|mvkbpldym|mmotrfrt|trivtwynb|tjqhlgfq|bhwlqb|mybn|gkldx|blijwwwcqjj|tobdppc|mgwslmvk|tnop|tphdrtmhj|msteibvsnxj|tognxlpgcjax|gzpsydm|gzhi|bxtgqphuivvd|bcfievtl|tgfzbikjqu|thghoqjzipl|ttaxxhyd|bzlhp|tivfaauffjis|gnktjfg|gayggnosxen|mjgxfckpyzjq|mclni|bocqk|gpyqkgupibt|tyau|mbqflth|bxkbbthbqcm|taphhinukau|tswjhumqc|txnsvgbd|mdvldkhf|tqnd|mvpewxdyqgy|bvneskzl|gehswncjua|bgifyxo|tdo|tfmdwdhgn|txpmemer|bkeozhhsnpdc|tdke|gxyoqd|tbxm|tnqhlnrvqof|gfjkzlu|tccon|ghrnxuwkki|gdf|migfzkesst|mzpj|tjoithk|mwnal|tjisslkwt|mla|gocrvnw|mskzwvg|ttvvsgrrqg|bfhoukav|mcnwz|taprj|glsvbrkrl|bajquwktw|tyuisqrosfss|gxxmtycxln|tnvsn|mjprxmgp|gkuyxlybwj|bgszxy|bqktwr|gjmbbdqrehg|txhrab|brpaplw|mriy|tskgg|bmusfhdmohfi|mcics|bjibbino|bmavtai|bvgujybzpv|bakyl|bnib|tjxllh|mncgnuqnuwj|mril|mcpegsed|tcdkzfrkvvuk|tiffvhj|gxqmnwzkoptr|bqujmggrt|bptu|bhgvegtaqs|twphxwq|gefj|mqzdqiv|bkce|tniprpmv|gblb|ggnznmyikjbf|tgakd|bzgtjmmjwg|tdjapmjst|tmqqwtcg|mgwti|brbay|tvsljy|gemxdirx|brsa|tzvedetpuxiy|tmsi|tcujd|gstvgu|bkqzuoyt|mblqqvova|mkjp|twf|mrlhm|blfqy|bodcfjtn|geovowmfszm|moffflqi|taba|gsoethfo|mkpsbmsi|mluf|mozjw|gbrwnabzx|mvcwzmlhqp|gczsaj|mjihwkvtb|tmlykzqymv|guigglzme|tzvwdhhveyhv|bcbczi|mmzsj|tnfamnpk|mojqkrkqmidn|ttrblpc|bbvmfglaur|bdyilr|gxnv|tnzj|geiqgsxuk|mkftgt|tuzaxij|gltapdjkzv|tmbrttfd|tuluuxozaov|tvqjfdbycn|gnudkyinrm|mlwqdidjvbtu|gowdpde|ttddiiwk|bxpcwpvy|mgxanwdo|gsqacees|tssmwexhtpor|mfljvwsqxkq|tppqjgukyxgg|tfyjpqmfy|tikizgjjbinh|mrmjnraoh|muwquthp|msvlbwrhaymi|tcnznyggmr|bbuxmvx|tmvcfcg|gncv|bsvdyqf|tunmdmda|mmiumhebv|bsoepao|mmmdsu|mqgicenqpi|mitavb|maczvlbje|mgwnp|mhbc|mqelctoz|trcqyjm|bjpv|bbfsktjtodr|tgekqp|bqlt|mylgwpddd|mjqdvxxq|tvcsjv|grjcpc|tfbfhpw|gblqs|bjpjgxh|menjnr|tshyf|tfgwfsc|tilljzrufx|tshrps|bmdwjwof|gtqnvlrflzc|mlovio|gwov|tlzvld|tjgynsn|gooxurtxdl|mvjekcrqj|gvytpk|tcobgutv|tfrh|mpdvmsx|gzyvfp|myxeyyewzg|bfcgwwn|txnqceg|mrttbl|bste|mpmtlbvhfzca|mxjnqqqovyq|tlktxeulnniu|tmjy|tpmttdlljy|tubjloukxdtg|mgrhdgsdugl|gomxzle|bthejm|mgvwjfshl|gmjasm|mfxpkh|mnkevpu|bxrvhjkoxkse|bdamtpxkr|bzsm|mmaqn|gpelecdg|txvq|tezkrbcxgm|twqsfdblnm|mtazzolqnh|bdadpaijvk|gkmd|mezkesgui|tisbsnisdit|trtoetxi|blkat|gbcnnuhfs|gspj|tmpjqzi|gsfnh|tmwtzdb|ghxk|gbwjn|gjsciy|btwwoj|mmrxhr|bps|bdgglawxvw|thkchteygaik|mygi|gwjluanbpa|geidxivxxdqe|mxdbuuk|mwdmusvee|bdnzys|bzmgjncbr|mtwyteg|tgdx)'
+FINDING [SCANEDGE-SET]   4 edge(s) not evaluated (step-form): '(?:jkdw|uiehxw|sbisnk|qpav|kqbo|wqmy|zlbt|eolfdr|pjtb|jhzzz|dajiv|gpsii|afrg|zfsdrg|wccris|crnmdv|acan|qgks|yql|rtdwo|xywjhh|oxg|nkuspg|dxxdd|whqmgp|kpulym|iirxw|oaivp|lbeig|jnpn|xpmi|ikrz|orum|vris|ylis|tlbgkf|ntbx|zdfmcd|fdsbgu|vbts|ypki|ywapwa|geyaa|qoxoi|tqrcpm|sfaolu|ngaqh|jswka|ozp|qjmdks|oejsk|xosic|quupm|tdpob|qyhnjn|kyxs|dkjpkp|eeln|mduon|vgeauc|gwifb|qhhvm|pdwm|ajdri|qlxk|kpvqi|jgyr|ywssh|twgvq|wkel|lxv|tdia|nxq|ffltjp|cpjw|qyutz|rdxwxh|cwjqdk|qwuahi|uftr|rnkct|flgea|sqls|bgzzk|wlcf|gveanj|zqngk|sunoq|fdz|qbmhu|pwuuz|sbpxwj|bowa|jkak|hwtjjm|tlucs|odji|wgocyb|osgyr|dqpuwx|wca|pnhx|qenu|rnxwe|wgadf|nsnk|yoac|nqdrty|ffwwsh|neaev|thsx|eqy|sbjq|gweu|vioqw|scsbys|rxcj|masn|kcii|wdcef|kdyzt|wgnocz|fskvid|oyv|xwz|ganki|nskzy|nndcg|iefly|wqgaqn|tzxfxc|ywnkkd|zemdz|rnqcz|eqdoq|eftarw|wwrb|uqysm|vjqrdv|pqear|rcutb|bvud|aanino|rgzvnp|tuebn|wdgekw|femvor|nnfsp|wxtw|dsnc|leawby|oixk|mfpivd|cknag|hdvsl|qyzvf|cutaf|ikqt|wgfr|dgcj|xjh|exhz|jklbf|ijjvjg|wef|fueoz|xxzhfk|uxqor|csne|qvinfn|xjff|ettx|cwfcvb|wtp|nggkw|zgmkis|hxyi|ccly|jaxrr|yhcobd|xgmcl|ofujzv|upjeq|mswf|oek|yiphpn|jrzth|mbgr|rtobs|eejx|wsbr|twk|ktwslk|gmsp|atxela|otig|wuws|cmriqd|wicr|wlap|cvjuun|ofyex|zjjz|cedwco|feuwpz|tgvnr|udzv|sogoxl|loven|awzr|ingyn|jbsj|ftfagd|qeeq|esud|lwnvp|ynefw|orimyb|bvxk|xjcfeq|yzciz|llnf|myu|edjko|zxtco|jnkh|omfcr|juktq|grxgid|fngy|kerw|ztite|incy|owvhr|rntbgc|zltwt|kikubq|iitx|aexv|lfraeq|bbiai|rjmq|khbje|vytcgo|qyxtq|ntowhl|fgeolj|bcaeo|nbq|pndcah|ebnf|ddnmwj|znlp|ueibl|qzmelm|dkhx|abhabq|tfonb|sbik|zlimb|bciqed|hazqxw|leapo|acfy|dvpse|ddeqex|dlnfn|krnx|nduewy|ebzpwh|mega|iqur|jbov|jifkih|yjq|buoz|zipt|jcbp|nixl|qfvvf|lculu|gwgbtd|eexsq|tpeds|qiwx|urfqur|ciatc|jrbqfb|hzu|ihab|osdm|qjrx|lijmcu|bbeal|qdrjpb|mthi|cfdw|tmyp|bpmywr|orzg|jwzho|ymt|wdnnhz|mxovnd|aubrq|fbajz|cxa|lwzr|kmwgio|ekug|tyo|pzyqtl|knqj|vbcgx|oyncsa|cjsgzt|dbowqh|mfaxp|kytx|ndvn|uwmb|bzolbw|ulqhyk|wzso|xiyhm|exmam|qxqkm|scfhg|wrov|wwkqf|ydknsw|fpcgw|wzjnl|hmahm|fwhznm|xpukj|dnkns|mgosag|nnjhxm|mciam|qqorr|akeyj|irwg|hlggl|uiest|ogvzur|akge|amqz|buyfzl|cfhzl|ghodt|lzwbu|rozdni|qjdwar|lmcmp|ywds|kvoxs|phzvf|higpwf|nipa|cjwsrx|sjm|mojr|dwlaa|zinihz|riuix|ipedh|jam|wvtmc|yrmgzq|imsjsg|rhva|dpjqkj|ducwr|pqnabv|hlxu|leu|vevz|fhrx|pjyrhs|lzjlsy|hzgbd|mgeuqi|zjgz|obzgtr|zmhj|ivvbb|vnudbi|xejyuz|lized|yllg|dud|gddgvu|mkiby|myrldy|vjtlm|nlomw|fhauv|lnsmme|ygseda|tpcjd|rpqdf|qlbl|qwsbq|pauot|ubk|umdgq|yatsp|jjhycu|ltyg|npurb|bbaeo|yyxath|pknjdj|qspu|guuhin|zpxe|ybaum|xzhxf|brcmku|vkvedj|idrvo|yjbgzx|xuqm|kwwe|ocie|qvltea|wslkc|ltymce|ddbhy|lkkwqk|xvvrzq|thx|yzcp|dqxuy|ujfnz|ptdvf|mttaux|viqjfg|tbglmb|zaleg|mvzwfx|bnolgi|tole|uodid|nwbxoi|synnka|gvzp|vbzw|lfihqg|sais|qzyik|xipr|byrxt|qtrgda|bptrvv|rrbg|izrvw|vxtgth|xndsj|ssrjlk|scjrbm|bcxnly|hejzs|teti|svtaq|aowdxf|enbyeu|huvwom|lfyld|rsptx|txcp|gqmnb|oukkx|rfao|ydt|zbyirk|ejk|yprpzu|rkkeoo|mzvj|qjcfmj|eoph|qbdms|inohe|uoqxa|ymgs|rqbnqg|wfpk|ahtpeh|vaccn|gpjv|zczrof|cgz|vvpy|ttvl|mgkez|ajzrs|epttld|ozkshn|dchzda|yozn|rwrerg|qwwr|ttjpw|xayh|drvoh|qyaom|yxnqiv|ywnyd|piho|efreb|opr|dbnqm|fhlpik|qvosg|dkkslt|bdynvh|wygksj|ija|evi|plyk|uazgj|hookmq|coyy|dqsa|zwngi|oggjt|hvt|gdatoj|ijbei|sssddj|gyjyz|hufann|quiio|spknao|yzwlg|vkqo|noxwr|nvwnwp|gdvneo|nnqrnk|yrmn|uwqjtv|dlfhyb|cfah|lddcqd|ban|gsrdk|zfjnlv|jnfcg|ujjwih|avwtyj|viae|pozqn|mvshzf|izlkel|sjis|rtmtd|jort|otydl|utzgb|veuc|wvxyae|ygqll|iklfco|etrcu|kwgv|gmmv|uygqps|exzfk|aze|vgfqlk|tkech|pqkonr|hdfn|vwasd|kmnrei|wxutil|yhhhd|tthl|hrjyiq|wsubd|rgzhcg|baubd|zxjvot|iyxtne|bwlp|kiikch|sogwl|hhxzmp|zjfh|tpnf|kfyzpe|eomq|zedcjl|tivw|rxyh|nyaw|lreqx|ybvf|qsegm|ttcwd|ykhe|esvjuu|kry|blcaij|xozb|xcjzqf|fktvd|iohf|cmtl|tpjsvh|vnnwn|wbsal|mtvad|cxsxcs|mjswlv|lrvkm|dfabq|mrsjhl|ofpo|kgicq|usvuir|zaeuoh|qdqygf|toyypy|uied|lxwv|awj|hcho|ivsj|klkt|aucm|xxkqa|cylah|ykxn|zhqifv|rupon|zcsj|urweok|eqktcp|gsud|zhdw|mytgy|povgv|sqmdtk|xiogf|wrrtg|eofr|inqd|wrxqbc|rgxmp|wqcw|bdmxms|yoaj|nbcr|ckwz|gmzz|knpasw|gsfi|osdzjp|vnb|svvb|icvlvc|ieny|lcnhus|zxyg|pgf|ifw|pxgms|kivgxu|knwzr|eiycm|ekvl|vujvo|dkpgnw|uoivnd|ljf|wzpi|xqdbj|rkir|jadyor|yofzpi|bey|bcqej|ugma|opoibl|qadqg|cdkcef|xpcvh|ftfrgu|nurryq|snjzi|vwbl|rczjgw|jwgwar|gxup|ousvh|knypn|zjvo|amltcr|htbfw|idjq|kuku|blfujx|nrakr|zwzc|vpyqtn|kdkaa|hztzlb|veodap|ajhlig|ysku|xftd|yppedx|hwhgc|ntogpl|mfjuz|ymrrc|lpevz|jjpudc|kvjy|ffzlae|arad|auvz|ajhvqb|pvaduc|njdit|fvonef|bsvxq|nnrdzm|mxdn|htqb|petocg|zonrk|rhhjgq|expy|ybvv|fmxjf|uzdldw|usxh|ouqn|ngw|uwvfe|nasdg|fgfll|piwmj|xvxd|cbpkb|mujpdj|fwbmqj|hzhnu|oaltgo|mzeguy|efej|nnzqsi|ugoyk|ciebov|anigd|dfkf|puzel|tmfa|qfzf|ecizef|otpp|jqaf|wpfmhg|unuff|ierae|lewzq|zpf|zokit|doywbg|vocc|fnqeml|hvwq|ulmbff|oudetx|rssrny|kqfexy|gcgsts|bhtgi|vcpyzn|uihllp|hprd|xbyrqk|oplkhk|eswymu|ejhft|ttrbu|cioe|snrfc|myhes|bxhfg|fbed|zdcx|okuhgb|ifxsq|fexoj|easdou|qpow|gdgb|dfol|waxwt|scrcbm|lcnart|vuad|irtaht|itrocy|jgslt|zvxv|fhed|ghgau|tauha|vxsb|hguj|sklvgo|estifj|scjkv|dqim|xoal|wqnrrq|pexkh|cxyz|zzya|uiar|sgwsh|kyowy|wesdnn|lwad|reew|yamr|xgzy|ohbwpz|spgd|iiyh|zefl|cpydrx|yore|qppe|pmjg|msiqwv|mklfe|gnftvo|uqbox|mwijp|vzlx|plsec|jckyqy|cxxu|atbkmg|uget|iqjcuh|xpybdu|fdms|tiel|vmpyc|liss|wxfpua|xlduhy|bby|jdofl|vzcgq|ebnceo|doxzl|ejon|cicpx|reof|nidht|jlzc|apzht|bvvxo|yjkh|zezq|hfdn|ajfa|ifjr|edsmq|cpiw|wsuuu|uvbmmd|kmgm|yiqbve|tpivxd|toh|lhicao|bswtxu|acavt|wupw|wanh|mxib|fpdb|jxp|apkjm|yzolz|ojad|wrbisa|dnvgo|zvlx|nhw|gubizk|btpmv|bwcwj|ujeinc|tjqlwv|viopxl|ufims|sivjxr|zcijcb|ydaa|tkkbcu|varf|sqon|rxjvqk|mxnf|tsmuex|ekix|hybl|chv|piofnm|qnxga|gkbhp|uusa|cblsg|asvc|ipghh|mfrok|hrgavm|yyh|jxeow|njesr|djiny|jyzeep|dkyc|wdfk|nbap|boyxgi|nizg|lwc|tmftjv|codgal|vwwjpq|edkh|iqbq|jergw|kpncfj|qkjjj|opphlw|ylsh|ozhz|zudfz|ybbjdh|eybwd|nksbwu|ngez|egx|gmuqp|imevp|ydchq|kucm|tsqgix|ikwji|xvqq|vxdxw|gvqcmp|krpqa|ngotp|lxjv|drjr|bbqkme|clnaog|wfkaa|uusdc|sntjj|qukzp|ikzaa|shqaf|foqwg|zankic|xrsvmp|jwrbf|wwwew|zrwi|qoiysc|drsz|xejsbf|zhuz|lbsrpa|etqtlq|ggyunt|rsr|zpewk|enza|rkbowf|elsxf|xpieoi|gacf|lqaju|mhzwhv|xgwwm|ewub|zvxf|dinass|swqerh|yfjnj|otdz|khpxa|eugt|bypoe|wrqnb|hohzln|hffry|vaggl|qcoh|tluue|bkyvw|xkgctc|nvoq|epogyv|vqqesq|iuk|zew|irtbor|bmamqu|xnjpen|bequl|kkot|hyvum|nnot|jmvgak|udyb|vzpori|cwmz|vxbai|osbxd|uzbjh|bhlzo|zdzcos|gcpkjy|lwyc|aws|ggnc|smszs|ache|djvl|gpsm|vmjng|zctq|qomy|tkmsxc|audc|rboawm|sda|wpyg|xzkvxh|ihfry|barml|ixdedr|vyts|tmwpn|ootizv|otjakg|lkdt|erxy|wynsmr|cyoxtr|ywxgp|uinv|bgsr|htqdfv|hea|hfunmh|pdxk|tbtw|nvbtr|nivazj|qzftpn|ivbw|jgmsxy|vyjh|fchyfy|hplux|uqictd|nus|qxhyz|yzemw|rshjd|pxfej|lds|eeitnu|bwck|cunbgj|qmls|lkqgt|nzhwa|znicaj|xjwfph|lpge|chzxk|bwcmjn|usysxp|qkpv|surd|umxqrs|hlywcm|auqo|rcna|hsava|vvgh|xluy|zjaipv|reps|oyyvib|bahekx|ncwaw|scunli|vhaf|tgtcp|mnfnk|sjjm|mvim|mhnwq|ajmby|pjcjyv|wkbz|pqfi|ygveoo|iere|kkjkc|buki|pkep|chdg|gljae|kczuhb|abpad|qjaov|uqokl|tvxqhm|btruqv|vfwuuy|awrmh|nwgga|ahsbx|imsbw|yyey|gaufqj|kcwej|hjbn|bgkmbu|drej|mnuypf|mpe|qpttx|sfwp|ptvucc|pjrk|skes|jlkwfc|lkwv|fwtii|huhxav|plzkdr|evr|dvgw|sxaqff|wqsggm|zsrz|kecef|webt|aglzpc|qfnfkd|rjhy|tzljk|vtfa|hwct|dtmrc|dcaiko|hgdtfd|zwgmag|sftmo|aezg|vgsvoi|nccn|xcgw|yckxxw|otkfo|otkadw|aebujb|tuuifl|obaf|taqhdi|rtqpmn|hxuo|hflyg|wlvl|rcrtqh|kjnnux|hhgnu|jlwo|xrwzf|mnvp|liebe|jonvk|xajl|ohzlje|cmwr|agjj|rxbbku|dqer|jwui|dcfiu|dhscva|zqbyy|ypzx|hwmshf|bwegg|gbezy|rmeqfa|qgkhs|tqv|pgzp|yryxb|uxpix|wabrmi|wzuzpe|pptn|rtzj|szvr|ugnc|riapl|ljwoyn|ekqxe|mlnp|rodik|uxtgr|cpvd|xjzfsf|pbhftm|mvpk|jmsuhn|rcss|hnsd|evxexm|twyphk|dexbf|zmhzpz|cwc|qksdl|tmxsn|xarnxs|qwbgw|bizgf|ajvh|gajpzk|ecmcve|fwvxw|ygpt|cojd|saclmd|qcxnex|bhgoai|ubwb|apvcwj|fesju|sieu|yefci|htljt|swmdgm|fyei|woac|zsscn|wuwv|vbswq|lwyy|tmpi|lhftn|ytgeg|kwsert|ybjv|ymklss|ilfmku|spsyja|cuqla|coiufj|gfto|pgda|sdjpsm|wbwdm|gob|izwtew|xdrpet|ymkru|bsfa|vqkkrt|xvsh|ieqkv|nqok|bhcbgf|ptsna|rorgn|ciumk|dghya|ndqhtt|aksi|uzvye|uop|jceygm|ajxqaa|mgvpmq|ajya|uoolzg|qjlyq|qwkb|muqcyf|uzqpe|tati|qkyfy|zqap|gbre|puajom|uqfoxj|ntiv|lera|sxmmxx|asyp|dhyu|joxl|fscel|emaf|coko|hsenhj|exsuhq|jlzson|orhj|uzrob|fygx|xixtda|rbth|cxxo|tmynr|egrvy|ufyea|xhfs|ibgqq|zxyk|znuyza|gbwqg|gxqk|itwb|pguhou|syxoq|olhtrz|eldarv|qbix|fwlw|xqnk|zmif|uijbr|mwtb|cdwa|dnpn|ejlx|ekge|xjybej|vblm|gtem|gaek|oqtpb|nvcjoz|xgdrg|kffyfl|zqil|xafvo|nbzdt|llvegj|ujhu|dpodr|jbacu|lrwfl|dqhvx|duwbel|pldz|mnhxo|jguy|djdbts|ibvdy|scqaj|pzqmwz|sqnsvd|bpdg|clhrhi|gklnao|wufvom|zvunn|zvbjqw|dxykgt|fqwiff|tzqd|zrlj|liaxd|ogrouv|apikg|ohry|sotbmz|iygr|vlccxw|pluwge|hwqgp|xmbk|oxq|uyeb|fsnvu|ahdpn|azy|oqmax|medljr|ewsmf|osiurj|vcam|hdtw|hkdgwi|fwmaxp|nklz|lbkfbk|pmbp|sncp|auqao|bqpmj|dhlitl|lbbadc|ojkvw|wzld|jtjz|rygt|tqlowb|oznk|ampgz|awuzef|dfno|zgoed|vsafxj|mqea|urxrfr|tmuo|socf|vniv|rpjor|zanh|obo|lwxuq|iwmb|mdzf|sswjzv|mnedfc|axxg|ucuhmy|zagnqk|glrpo|iencu|cjve|oezf|alstbm|lpntao|ivirjk|mwv|chkyyi|rvfcip|gfztbq|zuug|gfaw|hcph|imhby|egzdfp|ihth|utlywq|jjn|hsuqmn|sbho|oesv|cfkxf|xjsp|myrgni|nysfqo|kkvcfb|uclfno|ktlcc|gqoopt|inymd|zyaw|izpa|hhphk|ukcpez|uncir|blvom|jmmlun|lqex|tnvupl|viqh|egvror|nrjws|enfwq|dcov|duwz|plxrl|fejqkw|jkcd|lcjlk|cigup|vcanq|mzxq|lglia|djwv|ajnor|oeznqh|eqxadh|htvam|jjrqnc|jiwzp|gixrpp|fqxn|rqc|kner|nuele|vqjcp|ehqec|nadfmd|atvrp|cpoz|ytwoh|frhdvo|fusd|mzooc|thudk|qihf|gxdopn|cxvxs|leowtn|bcyzdn|diee|txxhv|drtu|kqaj|nzsqcz|fgsj|vzxkl|cnl|sibhgf|nhiykf|cplver|uoqkq|ehbxdx|blsct|pwsxi|epcwo|nprm|krfcjg|aflh|ppwk|sqsywo|hnxafy|dibg|tdrinf|qtoo|mtat|eewauw|wegl|ehpiwd|fybf|ksjawg|qzfb|wmeaz|tmvw|ftma|jdpwss|ispj|kjko|rjti|clibv|wblff|xcuw|gnwpl|ranoam|kwgls|mtqut|hhgo|ybnr|vwns|avbtb|djrrzj|devpp|velz|gfpjn|kzxogs|rcqi|mzxxx|wgygby|srhbe|kaewp|ygtvd|voa|hsmfm|thgm|aytzz|ekxk|qia|ogexm|poks|tjfshs|rxrxh|qvooy|bgkkex|auxgs|dxju|vfqvr|frdxpu|scmv|fmne|gqkob|crod|plvhlo|fwrn|gxonkk|tyvzx|xombnv|yrcooe|bdec|pweqf|zoiq|jxwkaj|xupf|qmda|lkut|qcnga|vdrlhi|vkjc|mzos|muck|urhka|lnkd|psnuyl|klgg|zjcy|ffkbe|vmga|mblm|vgft|cqscm|bdao|iswmx|gbnddf|zkatv|xayt|sggr|pxkbe|ctls|oeurhk|odlex|fzre|bggi|nabma|yooe|amab|dkvvdu|neampo|uvpts|zxufly|nofsz|myiltz|lykjj|wihdiu|eqzcty|awfwg|dlpf|rezor|mxatqo|ziprd|fic|rraaox|fgmofh|pnqny|yfmy|ptjc|lthdd|rueyqx|oglbsm|mwhzj|zgfpva|vsklc|vrxdaw|gbgdhj|fulegv|ozekf|czhn|eqnkx|trvavw|nhxhm|sxwnxr|jzoes|wxmlt|tzsp|gkltfk|hxll|efp|hitrg|tdqhr|tcbgtt|lhkk|obhaxv|vfvji|poaxo|upiyx|kzzv|yhj|oqycmx|qnnkb|xbioz|tjvozu|qjxzc|aagf|xhagu|zqyxt|swcyl|apvpvm|zdjr|bbgwbb|fyqh|mmkno|kpjqaj|yfbb|zkxvih|sqmxc|qkxdu|rctib|jmgafd|wdqbj|awmt|goaprk|hsgs|tfild|mgvgi|lpbqtt|qdbbk|itc|rdne|yoog|sdbau|tlmgse|naeavd|zfua|nxynba|jhmqt|yhkn|hiruo|exf|edav|kbahqf|kpyeqd|vyelg|isj|fbpll|upwwr|pvwvsk|ovkb|faoj|axteu|enebj|cytmbx|tomxp|ypezyp|qtujy|pgswqj|rigto|pplq|oykpg|hjwwsr|ihyiek|gjaakb|xmurq|ulaxbf|czylb|ntdy|zycwj|zcykua|pdwthb|iohkud|hnts|ncnx|tjglet|nkzq|vhwir|ubxg|qwzhrm|uuukzw|kkuejr|vipbqo|jfisxn|ydbj|ukixcv|dogbz|anyc|gomks|poumtu|xurow|rgptrx|ixkt|qcaqxs|ijio|sttuir|mgtmsm|oywpuo|cweukq|wopmxa|nnafb|eozjvq|htipyk|jizdet|efkc|sapo|ynbvyf|jrmz|fxcpf|qhap|rfeals|yhpa|ikm|gumfa|nzaga|xyxrvq|vvcb|gffhe|avfxm|czwqr|yzafzs|hubhuz|fxyrx|xjmmc|myey|suigs|vbsv|ukfn|dbsz|iadc|bqloxl|eczo|amaytw|xiagam|cjuye|nydhlu|svryxu|cdmtg|zqte|apfuv|dbppy|bvjpeq|ohxufx|epyolc|fqzfr|uwi|ptajh|ucpw|qzsnzt|fhsj|druay|ccpg|djwgoe|bsze|wdcg|begaik|ljky|tripds|frjh|wbzh|bqonp|ddyxax|kvfewo|qqbpt|doqf|sbtl|xhxrkd|wrjlrk|cgxpbx|ucnjrk|msggf|xqsspd|rcjrd|npnrep|kzapbk|xblsa|kfqxs|qhdkjp|fagti|vbxnbl|iuevbf|shovh|jygbz|tcbf|buvmjg|jsun|pawh|fvoo|yscci|nvsdjt|dvaml|pzsiip|yoi|qbxw|ezuxjn|vpsitr|ahgmg|bpchrb|iloy|hoz|yctre|jsirp|rcmeq|uftn|irgzvd|whevtx|uvegd|kpfl|pohknk|ndver|xocd|drpn|ftquru|hpjsz|jxmpvm|apmnvz|szfu|erett|jtyqea|vikllh|mtsfkf|irxkua|dwptsk|yiye|bqjgl|lisq|zghkp|xrdvpu|ixtj|lbzh|para|oxbqg|ucopiu|ufss|uupk|fbeoik|xuxpdc|mbdx|udiujh|rrdp|leqpu|unocs|blstxa|qwmg|hkcl|ulitle|lgj|ehaej|wvv|dbvzla|etfvqh|gbjicn|xyqsf|eeascu|jqqftr|tarewg|apxsoi|rsvegl|uqwaez|cydcdq|yzsyb|wsk|oqmd|bufke|wqtc|ubur|ngjuzg|zsfk|qglhyg|mjfnl|pjrv|yrlyfe|btjry|crqu|scnae|cmdd|qbvk|zzlgc|ubm|gxay|jrvbz|sjrx|dyguz|boqvqy|webln|wlrin|qfzqzw|xbfqnt|hagn|byaug|mcce|jbnhd|glncu|qfaqc|dhvad|gtkaia|gseefr|hlnsc|lvna|iomzd|nnjfer|kmxocb|eunvo|ddada|nwnk|clbizi|vfxnt|vfkvl|sxccu|gwah|euelyc|jffji|hqadd|rypud|jiisw|oowu|mfql|cvsya|yht|orho|ecnx|fsjs|ylpedu|xytz|mrnwp|xmlxq|zpytc|ltlnn|oxckc|crfbl|fkwt|vrsumg|smsw|jtqddz|fnanq)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:|(?<=aa))a{1,3}(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:|(?<=aaa))a{1,6}(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?:|(?<=aaa))a{1,6}+(?!a)'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?:|(?<=aaaa))a{0,4}(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<![\s\S]{2})c+'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<![a-z]{2})\B\w+'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<![a-z]{2})\b\w+'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<!ab)c*\z'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<!ab)c+'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<!ab)c+\d{4}'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<!cc)c{8}d'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<!x)hello(?:xhello)*world'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<!x{300})c+'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?<=A)a*'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=[a-z]{2})[a-z]+'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=\w\W|\W)\w+'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?<=a)b*'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=a\d{5})c+'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=aa)aab'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?<=aaaaaaaaaaaaaaaaaaaa)bbbbbbbbzbbbbbbbbbbb'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=ab)\d{4,8}c'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?<=ab)a*'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?<=ab)c*\z'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=ab)c+'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=ab)c{3}'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?<=abc)(?<!xabc)y*'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?<=ab{3})b*'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=a{20})b{20}'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=a{300})c+'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=b)a+(?<=ba)c'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=b{3})b+'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?<=c|zca)a*'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=e{10})eeeeeqzx'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '(?<=x)q[^;]*;'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=xy)\w+'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=xy)abc+'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?<=xy)xy/users\d+'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?>[ab]+)(?![ab])'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?m)^[^c]*'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '(?m)^\bx*'
+FINDING [K35]   edge on a reseeding seeded machine, head not seedable: '(?s)(?:-|)\ba{0,2}(?>aa).*\Z'
+FINDING [K35]   edge on a reseeding seeded machine, head not seedable: '(?s)(?:X|)\b_{0,2}(?>__).*$'
+FINDING [K35]   edge on a reseeding seeded machine, head not seedable: '(?s)\b_{0,2}(?>__).*\Z'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): '[a-c]{2,}(?!\w)\b'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '[a-z]+(?=@)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '[a-z]++(?=@)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '[ab]+?(?![ab])'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '\Aa*\z'
+FINDING [SCANEDGE-SET]   4 edge(s) not evaluated (step-form): '\b(?:yoslwssiyybw|dybf|oodo|omykisp|idox|oemrbp|xzxj|qnhl|dwvtih|hykcivjg|qpcwyu|hpc|tvkncrudbyqq|wbhyurodsyj|dvc|jwb|epjaz|pvi|lbckwi|imz|jpzb|dlnltqzq|ksspawnhgjpu|jplqrdg|vfxrrpzrud|sshde|ufthev|dhgs|kmefyqudju|mnflz|mnrfg|tpnypsraziuc|qiwdraelivzl|oufzkvhdzf|nnclrxhgjcc|joe|ieyfjcvg|wpoyctgouxjz|uobwmjlffit|abrof|jzrdv|xjb|axrgfypetb|idv|fwxid|ntkmef|uxhlmf|zgmkv|phooovrfnkn|edguosk|jewddzb|gllijsejs|kmengxzp|kodczylqg|rusrlkcnyqcd|qwrugbrckia|lfujqhaolgme|zuheqrsldtby|yphiwvdizffo|hjjv|onugjh|wynphp|eeaopnmcfbsp|wbkq|tpeacudsfj|lwtqy|wbr|ijhcun|iyqmzxmbl|lyqococsj|kzik|oiorna|zntarujrft|atfhdjfabrvd|bqkgnel|jgfmiqjfpr|bwmighknqwhk|fkxfwwkgf|oyjpme|mnzn|uvk|abzcedqwxz|dugaxcjibz|pojd|shjklsax|iqixzaaglvdn|mos|kxunsdmtyj|anpgmtwu|qgjetlhflv|qkwnscudaxc|zdenezw|jtlxf|srxuhso|ymkcioljhl|vcuuzp|nxrbj|vbrrhmzumyrn|xdc|btxl|pkmrdq|ihahnwpecxk|dbikzpn|hxtsar|uqrgga|ugjdosh|kvesz|zmy|jnfxzb|rpszlb|skmwiskm|eey|hemyibabo|hxe|lpijf|hkmvxdzwstjs|lcmokctph|ijkovybila|zfmbknqkmqa|dcgldfmxn|brhthmioxbkb|mjabkkaua|ppx|kkjmmmrj|ubxsfkpb|nlik|odjtoi|tjph|eqqky|ilvt|vkzef|lfeiugsccs|ovybicg|zhpjd|eunegp|tvvp|ngpc|puh|rjrv|unspx|mucmclvoc|qbgfm|abvrjs|zbqtricmgw|bctrzuklk|tommdqrnpgc|llzrwxxlxq|pmqfw|ujazrdywsbfe|bdpoenyvb|ikwsqx|pfsm|pqsipmizdjl|wfaieb|aasvudppw|qeslk|hrlcsmhpnkss|upzb|tscsc|dersidnvui|pak|rhasf|xmryakkxag|gihnjmea|wusufx|fnelokzw|whughipui|stpqxghdcdr|nbtpibopjno|jcgeofqb|xtkegnfawayv|hrqm|hjwst|zftfqk|ndpmxmcc|qxrzma|zjxaxidowy|fdblhnb|rzd|jzsdynjjtqe|jyzuifvsf|tsirx|jgytsh|kilarixek|xuxtzopgn|hwnhgtghbum|xldc|lzh|wrf|izmnvstjie|bjoilwik|vetfc|xopxywfsbcu|mkjfzqvia|owl|uqayyzz|sdicdpjjsx|vmcd|absxfdpml|wvmxs|dpluagx|pwcr|yuituwgz|xctzhsdnzmr|gawfun|ebpeatm|hnbjvxmv|otmls|zqamwadp|htvjdyvly|yjnkexcnigjh|moiptkuetm|qditfwevufoj|hpvan|fks|quxpgigsl|odb|mmfqwku|ylsty|gtkt|wdtnkey|vyxvryaffbe|sayubhdpi|ukwkzpruro|ukqweujbo|lgy|pafbb|raken|fou|qpeevn|zoaoybwkfi|tbhxy|gfswmemh|moldjs|zxphxyz|trbm|ivgxjtcgvn|kndjhc|mvlkyqvjc|jalbkctoi|bhenoulnoev|dwaxjsyipyls|hcsydzoceq|auyg|zhrlkzzltf|skvqrylu|xlbqpgsy|cpqhgqgilc|xew|fmok|gmpmtdhzef|dgl|gijboude|fjclfecneu|ccj|liykxuh|xmik|slfrinjt|aobht|smst|jrhba|nefgtxet|gwnul|dpb|oiayutjinh|nsllgsfzb|vxiv|vjmuuyabuqq|pjxrj|uaul|qanjokwgufxd|fyeukoasgi|uzvbeqwqkt|hjy|kie|wxq|cfehan|zvg|noodm|cvwrnmxdzeq|wgxbgb|ptbzckprmsd|acztzwpgbb|dmyckbilcoxb|pthaujnr|shrlkehyva|srg|kxz|llhdcwen|lhkt|dfoxytwhcoj|fpyqgy|iycynyfj|liateqfgapcw|lctexpcl|vmcygpacto|exweqxqp|lqxrdmaktiu|omdebwyljrc|jtgipzx|eyv|nknolbjnu|rio|gczeyab|zgvmcw|mbmbczfvkktb|albexkcygsg|najtlmcgs|bkodk|ljldungzz|iwahdkccmfk|boubh|lydmz|uvbqhdj|ztlcdzg|jsldmsovy|cgabrga|eepkbxsaiy|ysruivc|adbplpwbgo|bhatahnxbmi|iuul|flwivozcnd|kiwkewlfaqkb|wvu|gffjaiuf|flubsh|sdvuvvd|ujeaujaje|lxlbtk|iffrqvxyqv|miysevpyer|lzystnqhnisy|zygiviuabxgc|secvnmsf|ngrvlbkpv|mnbmr|xldam|fdhgmx|fxoqvad|bkmmgqrh|jcd|mxrb|vjyip|aysjt|jsmqigfy|pxgpbwdfb|qnbajpi|wshdmscdhmy|ixnr|qhgkpvuzq|ibcai|rsngk|nmplpwwcxz|lorcalh|ahkhhrsts|lujehdchqnu|jqbsmfmeaqjy|htnq|jycesqikfew|ixpmy|qjbvzktfm|eavnsyejx|zwhzpijfd|koxpwrlb|reuvseilrcq|yuhkdigulel|nansvbwlotp|xgdtdi|vfsquidfkyoq|kaaue|ldl|kvie|tlo|avkwasgju|ncsgmc|twvlatsgx|lpxo|oqkrvv|psjoklh|rmzp|rlnk|pcqlurqnp|uvyyiwu|pnx|vagr|elp|cug|ojrf|dvkzhduh|msaqne|pqryqbzgbzqe|emu|imtvx|bfajayaosiek|cyx|sfwjx|omxvyftcjiwg|bhjuzmsnl|yabylsqxkex|vizaznhsnjb|zcnyndsmbom|pmvepke|gsknvawtbsb|zbmsvfhcbf|wvi|qhdmatvzu|hyjenqlwj|pojw|amse|job|xotuofymsse|fpneuxsay|dihmu|weqdesubpt|onywaah|rdgqqtwvmir|otlmjsdyw|tvdpdsejq|hbgpqhnedhku|qzkonaocrb|blndbu|fkr|npimvbgar|renbdjyrs|mcmfljyfqxuw|ektcgxqpc|hrvtybv|rztphtoyx|jth|ipvnuovi|zhokbyvyr|uzbymlkak|opvszlu|sxqoo|dzgkjrybailu|vhimndmzm|rxz|pugllgcxn|jjcykimts|bbfnvvz|lrjs|khcudgimnt|yjoqcqvokzaa|akacppuwqfta|dekxmpjors|finkkbeik|inuujun|pnyox|exstfcsd|jvyszuxsvq|fsxqkkoq|xqurwuwj|bimglevzmqok|eouzqyr|aprdqd|iapbdqzndpke|xpgls|ipzcreitut|eacxhnqk|jgkkqqbkeuk|ggqxklpte|sqbjappmgkay|zgcdpnqpevh|kjur|omhzwkupw|aurkmmr|efmxhizwc|rhvwwgjhpalp|oqopltwlncw|sbhdty|tfejcnqbrz|vtvsqxqlmiy|quucwwjsppl|vutq|ckj|zqcu|slaryhuvffvu|xijvpsshck|owafjx|mglyjd|zgfpjgsqw|rflxzvj|zusiq|djhzf|bqttdfk|ywuerrry|cujib|fhqs|ftcxr|xbqchdno|kkc|nhhfpn|hihwvelf|oyknjuus|fgcjhqc|qmwi|uqcclvuhc|iwkvu|rrvdalidmwim|odkd|wabmk|kmj|fxotpjbh|juozdm|qbhpxjm|vteqnh|hvabl|iwjbs|jvg|rpx|qfvhlj)\b'
+FINDING [K35]   edge on a reseeding seeded machine, head not seedable: '\bkey=[a-z]+'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '\d*(?!\w)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '\d*xyz(?=abcd)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '\d+$(?=\n)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '\d+(?![\d.])'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '\d++(?![\d.])'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '\s{0,3}\s{2}\S\S\S?\B[ab]{3}(?=a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '\w+(?!\w)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '\w+(?=\W)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '^(?:(?:a|b*)?)*'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '^(?:(?:a|b*?)?)*'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '^(?:(?:b*|a)?)*'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): '^a*\z'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): 'a*(?=b)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): 'a+(?!A)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): 'a+(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): 'a+(?=(?s).{4})'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): 'a+(?=A)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): 'a+(?=b)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): 'a+(?=baz)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): 'a{0,}?(?!a)\b'
+FINDING [SCANEDGE-SET]   2 edge(s) not evaluated (step-form): 'b*xx(?=q)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): 'x*(?!a)'
+FINDING [SCANEDGE-SET]   1 edge(s) not evaluated (step-form): 'x+(?=(?s).a)'
+FINDING [K35] reseed-hazard population over 7510 corpus patterns:
+FINDING [K35]   P1 forward prefilter reseeds ............. 814
+FINDING [K35]   P2   ... and the machine has a seed ...... 62   <- where (8) is live
+FINDING [K35]   P2e    ... and it carries a scan edge .... 5
+FINDING [K35]   P3       ... on a seedable head ........... 0   <- must be 0
+FINDING [SCANEDGE-SET] edge-bearing artifacts 1812: edges checked unbounded 1880, bounded 1534, skipped 113 (a form not evaluable); 447 count more than one class
+FINDING [K224] writes of a walk's state inside its loop, each held to the dead rule: 12858
+checks passed: 31
+checks failed: 0
+scan-edge census: 31 passed, 0 failed (11 manifest rows compiled)
+== run_group[7]: bash tests/codegen/run_n1_budget.sh ==
+PASS: shipped default: 'a{0,2000}' compiles to the DFA engine (budget does not fire at 30,000,000)
+PASS: shipped default: no N1 budget note (natural population is zero, as designed)
+PASS: reference compiler built with the auto-route work budget at 2,000 (the mandatory machines' own spend crosses 5,999-6,000)
+PASS: auto mode compiles 'a{0,2000}' under the lowered budget (falls back rather than refusing)
+PASS: auto mode: RX_ENGINE is "vm" — the DFA attempt was abandoned
+PASS: auto mode: the one-line stderr note names the limit and its raise flag
+PASS: the VM-fallback artifact answers correctly (leftmost-first greedy span, both witnesses)
+PASS: --engine=dfa: 'a{0,2000}' still compiles to the DFA engine under the SAME lowered reference (the budget is auto-only)
+PASS: --engine=dfa: no N1 budget note (the explicit request pays the full PCREC_MAX_SUBSET_ELEMS cap only)
+PASS: --max-auto-dfa-elems=8000 (above the mandatory machines' own spend): DFA stays the engine, no fallback
+PASS: raised budget: no fallback note (the raise round-trips: parsed, applied, and it moved the outcome)
+PASS: raise-only: --max-auto-dfa-elems=500 refused, citing the reference build's own 2,000 floor
+PASS: raise-only (shipped): --max-auto-dfa-elems=100 refused against the shipped default
+PASS: 32 nested loops stay on the DFA under the 2,000 budget: open-loop contexts are not charged to the subset budget
+PASS: saturation: --max-auto-dfa-elems=9223372036854775808 keeps 'a{0,2000}' on the DFA (no wrap to a negative budget)
+PASS: saturation: --max-auto-dfa-elems=18446744073709551615 keeps 'a{0,2000}' on the DFA (no wrap to a negative budget)
+PASS: saturation: --max-subset-elems=9223372036854775808 --engine=dfa keeps 'a{0,2000}' on the DFA (no wrap to a negative budget)
+PASS: saturation: --max-nfa-states=9223372036854775808 --engine=dfa keeps 'a{0,2000}' on the DFA (no wrap to a negative budget)
+PASS: ERANGE: --max-auto-dfa-elems=2^64 refused as a malformed option
+PASS: library raise-only: all 7 max_* members refuse built-in - 1 in pcrec_compile (message names the member) and compile at the built-in, 0 and 2^64 - 1
+checks passed: 20  checks failed: 0
+== run_group[8]: bash tests/codegen/run_comment_escape.sh ==
+PASS: baseline: a hazard-free pattern compiles cleanly (sanity)
+PASS: F1 witness 'a\/\*!\*\/b' compiles (pcrec itself accepts the pattern)
+PASS: F1 witness: the hazard byte pair reached emit_comment_safe_byte and was hex-escaped (\x2f)
+PASS: F1 witness: no raw star-slash inside any state-legend quoted example
+PASS: F1 witness: emitted artifact COMPILES under the harness's own GENCFLAGS (the actual bug)
+PASS: F1 witness: the compiled matcher answers correctly (a/*!*/b -> (0,7); a hazard-free subject -> nomatch)
+PASS: open-comment witness 'a\/\*b' compiles under the harness's own GENCFLAGS (-Wcomment does not fire)
+PASS: class witness 'a[*/]b' compiles cleanly
+PASS: class witness: answers correctly on both class members and the non-member
+checks passed: 9  checks failed: 0
+== run_group[9]: bash tests/codegen/run_comments_axis.sh ==
+PASS: [dfa-plain] the default artifact carries only its ESSENTIAL comments
+PASS: [dfa-plain] -fcomments restores prose (83 essential lines -> 276), and the essential set is non-empty
+PASS: [dfa-plain] the two sources differ (the flag reached the emitter)
+PASS: [dfa-plain] both artifacts compile under -Wall -Wextra -Werror -O1 (a half-removed comment is a C syntax error, not a silent one)
+PASS: [dfa-plain] the OBJECT FILES are byte-identical -- the axis costs no object byte
+PASS: [dfa-plain] the comment-EXCLUDED size is identical (22761) -- the emitted-size caps cannot move over this axis
+PASS: [dfa-plain] every emitted #define is identical -- stamps are not comments (D112 item 3)
+PASS: [dfa-class] the default artifact carries only its ESSENTIAL comments
+PASS: [dfa-class] -fcomments restores prose (83 essential lines -> 468), and the essential set is non-empty
+PASS: [dfa-class] the two sources differ (the flag reached the emitter)
+PASS: [dfa-class] both artifacts compile under -Wall -Wextra -Werror -O1 (a half-removed comment is a C syntax error, not a silent one)
+PASS: [dfa-class] the OBJECT FILES are byte-identical -- the axis costs no object byte
+PASS: [dfa-class] the comment-EXCLUDED size is identical (39760) -- the emitted-size caps cannot move over this axis
+PASS: [dfa-class] every emitted #define is identical -- stamps are not comments (D112 item 3)
+PASS: [dfa-anchored] the default artifact carries only its ESSENTIAL comments
+PASS: [dfa-anchored] -fcomments restores prose (83 essential lines -> 251), and the essential set is non-empty
+PASS: [dfa-anchored] the two sources differ (the flag reached the emitter)
+PASS: [dfa-anchored] both artifacts compile under -Wall -Wextra -Werror -O1 (a half-removed comment is a C syntax error, not a silent one)
+PASS: [dfa-anchored] the OBJECT FILES are byte-identical -- the axis costs no object byte
+PASS: [dfa-anchored] the comment-EXCLUDED size is identical (23412) -- the emitted-size caps cannot move over this axis
+PASS: [dfa-anchored] every emitted #define is identical -- stamps are not comments (D112 item 3)
+PASS: [dfa-scanedge] the default artifact carries only its ESSENTIAL comments
+PASS: [dfa-scanedge] -fcomments restores prose (83 essential lines -> 452), and the essential set is non-empty
+PASS: [dfa-scanedge] the two sources differ (the flag reached the emitter)
+PASS: [dfa-scanedge] both artifacts compile under -Wall -Wextra -Werror -O1 (a half-removed comment is a C syntax error, not a silent one)
+PASS: [dfa-scanedge] the OBJECT FILES are byte-identical -- the axis costs no object byte
+PASS: [dfa-scanedge] the comment-EXCLUDED size is identical (33833) -- the emitted-size caps cannot move over this axis
+PASS: [dfa-scanedge] every emitted #define is identical -- stamps are not comments (D112 item 3)
+PASS: [dfa-wordctx] the default artifact carries only its ESSENTIAL comments
+PASS: [dfa-wordctx] -fcomments restores prose (83 essential lines -> 281), and the essential set is non-empty
+PASS: [dfa-wordctx] the two sources differ (the flag reached the emitter)
+PASS: [dfa-wordctx] both artifacts compile under -Wall -Wextra -Werror -O1 (a half-removed comment is a C syntax error, not a silent one)
+PASS: [dfa-wordctx] the OBJECT FILES are byte-identical -- the axis costs no object byte
+PASS: [dfa-wordctx] the comment-EXCLUDED size is identical (23162) -- the emitted-size caps cannot move over this axis
+PASS: [dfa-wordctx] every emitted #define is identical -- stamps are not comments (D112 item 3)
+PASS: [vm-captures] the default artifact carries only its ESSENTIAL comments
+PASS: [vm-captures] -fcomments restores prose (83 essential lines -> 432), and the essential set is non-empty
+PASS: [vm-captures] the two sources differ (the flag reached the emitter)
+PASS: [vm-captures] both artifacts compile under -Wall -Wextra -Werror -O1 (a half-removed comment is a C syntax error, not a silent one)
+PASS: [vm-captures] the OBJECT FILES are byte-identical -- the axis costs no object byte
+PASS: [vm-captures] the comment-EXCLUDED size is identical (37211) -- the emitted-size caps cannot move over this axis
+PASS: [vm-captures] every emitted #define is identical -- stamps are not comments (D112 item 3)
+PASS: [vm-backref] the default artifact carries only its ESSENTIAL comments
+PASS: [vm-backref] -fcomments restores prose (83 essential lines -> 424), and the essential set is non-empty
+PASS: [vm-backref] the two sources differ (the flag reached the emitter)
+PASS: [vm-backref] both artifacts compile under -Wall -Wextra -Werror -O1 (a half-removed comment is a C syntax error, not a silent one)
+PASS: [vm-backref] the OBJECT FILES are byte-identical -- the axis costs no object byte
+PASS: [vm-backref] the comment-EXCLUDED size is identical (35080) -- the emitted-size caps cannot move over this axis
+PASS: [vm-backref] every emitted #define is identical -- stamps are not comments (D112 item 3)
+PASS: [vm-look] the default artifact carries only its ESSENTIAL comments
+PASS: [vm-look] -fcomments restores prose (83 essential lines -> 216), and the essential set is non-empty
+PASS: [vm-look] the two sources differ (the flag reached the emitter)
+PASS: [vm-look] both artifacts compile under -Wall -Wextra -Werror -O1 (a half-removed comment is a C syntax error, not a silent one)
+PASS: [vm-look] the OBJECT FILES are byte-identical -- the axis costs no object byte
+PASS: [vm-look] the comment-EXCLUDED size is identical (18963) -- the emitted-size caps cannot move over this axis
+PASS: [vm-look] every emitted #define is identical -- stamps are not comments (D112 item 3)
+PASS: [vm-counted] the default artifact carries only its ESSENTIAL comments
+PASS: [vm-counted] -fcomments restores prose (83 essential lines -> 428), and the essential set is non-empty
+PASS: [vm-counted] the two sources differ (the flag reached the emitter)
+PASS: [vm-counted] both artifacts compile under -Wall -Wextra -Werror -O1 (a half-removed comment is a C syntax error, not a silent one)
+PASS: [vm-counted] the OBJECT FILES are byte-identical -- the axis costs no object byte
+PASS: [vm-counted] the comment-EXCLUDED size is identical (32775) -- the emitted-size caps cannot move over this axis
+PASS: [vm-counted] every emitted #define is identical -- stamps are not comments (D112 item 3)
+PASS: [precedence] -fcomments -fno-comments is comment-free (deny wins over force)
+PASS: [registry] --list-axes advertises the comments axis
+
+== Summary ==
+checks passed: 65
+checks failed: 0
+== run_group[10]: bash tests/codegen/run_ctext_ascii.sh ==
+grep: invalid option -- P
+usage: grep [-abcdDEFGHhIiJLlMmnOopqRSsUVvwXxZz] [-A num] [-B num] [-C[num]]
+	[-e pattern] [-f file] [--binary-files=value] [--color=when]
+	[--context[=num]] [--directories=action] [--label] [--line-buffered]
+	[--null] [pattern] [file ...]
+PASS: [auto-default] the .c and .h are pure ASCII
+PASS: [auto-default] compiles clean under -Wall -Wextra -Werror -Wbidi-chars=any -O1
+PASS: [auto-default] .pattern round-trips to the original 24 bytes
+grep: invalid option -- P
+usage: grep [-abcdDEFGHhIiJLlMmnOopqRSsUVvwXxZz] [-A num] [-B num] [-C[num]]
+	[-e pattern] [-f file] [--binary-files=value] [--color=when]
+	[--context[=num]] [--directories=action] [--label] [--line-buffered]
+	[--null] [pattern] [file ...]
+PASS: [auto-comments] the .c and .h are pure ASCII
+PASS: [auto-comments] compiles clean under -Wall -Wextra -Werror -Wbidi-chars=any -O1
+PASS: [auto-comments] .pattern round-trips to the original 24 bytes
+grep: invalid option -- P
+usage: grep [-abcdDEFGHhIiJLlMmnOopqRSsUVvwXxZz] [-A num] [-B num] [-C[num]]
+	[-e pattern] [-f file] [--binary-files=value] [--color=when]
+	[--context[=num]] [--directories=action] [--label] [--line-buffered]
+	[--null] [pattern] [file ...]
+PASS: [vm-default] the .c and .h are pure ASCII
+PASS: [vm-default] compiles clean under -Wall -Wextra -Werror -Wbidi-chars=any -O1
+PASS: [vm-default] .pattern round-trips to the original 24 bytes
+grep: invalid option -- P
+usage: grep [-abcdDEFGHhIiJLlMmnOopqRSsUVvwXxZz] [-A num] [-B num] [-C[num]]
+	[-e pattern] [-f file] [--binary-files=value] [--color=when]
+	[--context[=num]] [--directories=action] [--label] [--line-buffered]
+	[--null] [pattern] [file ...]
+PASS: [vm-comments] the .c and .h are pure ASCII
+PASS: [vm-comments] compiles clean under -Wall -Wextra -Werror -Wbidi-chars=any -O1
+PASS: [vm-comments] .pattern round-trips to the original 24 bytes
+PASS: [litscan] the scanner flags exactly the 2 non-ASCII literals of its control file
+PASS: [litscan] no string literal of 30 emitter files holds a byte >= 0x80
+
+== Summary ==
+checks passed: 14
+checks failed: 0
+== run_group[11]: bash tests/codegen/run_cls_fold_agreement.sh ==
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+fold_pairs_dump: 26 fold pair(s), 6 near-miss pair(s)
+PASS: SOURCE A: every 0x40-0x5f candidate classifies cleanly as fold or non-fold (0 unclassifiable)
+PASS: SOURCE A: 26 real ASCII fold pairs read from pcrec_ascii_fold (floor 13)
+PASS: SOURCE A: 6 near-miss (0x20-shaped, non-folding) pairs read from pcrec_ascii_fold (floor 3)
+PASS: [N 64/96] emitted text stays on the BITMAP, no fold compare — fold.c says this pair does not fold
+PASS: [N 64/96] byte 64 -> exit 0 (expected 0)
+PASS: [N 64/96] byte 96 -> exit 0 (expected 0)
+PASS: [N 64/96] byte 48 -> exit 1 (expected 1)
+PASS: [N 64/96] byte 57 -> exit 1 (expected 1)
+PASS: [F 65/97] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 97
+PASS: [F 65/97] byte 65 -> exit 0 (expected 0)
+PASS: [F 65/97] byte 97 -> exit 0 (expected 0)
+PASS: [F 65/97] byte 48 -> exit 1 (expected 1)
+PASS: [F 65/97] byte 57 -> exit 1 (expected 1)
+PASS: [F 66/98] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 98
+PASS: [F 66/98] byte 66 -> exit 0 (expected 0)
+PASS: [F 66/98] byte 98 -> exit 0 (expected 0)
+PASS: [F 66/98] byte 48 -> exit 1 (expected 1)
+PASS: [F 66/98] byte 57 -> exit 1 (expected 1)
+PASS: [F 67/99] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 99
+PASS: [F 67/99] byte 67 -> exit 0 (expected 0)
+PASS: [F 67/99] byte 99 -> exit 0 (expected 0)
+PASS: [F 67/99] byte 48 -> exit 1 (expected 1)
+PASS: [F 67/99] byte 57 -> exit 1 (expected 1)
+PASS: [F 68/100] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 100
+PASS: [F 68/100] byte 68 -> exit 0 (expected 0)
+PASS: [F 68/100] byte 100 -> exit 0 (expected 0)
+PASS: [F 68/100] byte 48 -> exit 1 (expected 1)
+PASS: [F 68/100] byte 57 -> exit 1 (expected 1)
+PASS: [F 69/101] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 101
+PASS: [F 69/101] byte 69 -> exit 0 (expected 0)
+PASS: [F 69/101] byte 101 -> exit 0 (expected 0)
+PASS: [F 69/101] byte 48 -> exit 1 (expected 1)
+PASS: [F 69/101] byte 57 -> exit 1 (expected 1)
+PASS: [F 70/102] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 102
+PASS: [F 70/102] byte 70 -> exit 0 (expected 0)
+PASS: [F 70/102] byte 102 -> exit 0 (expected 0)
+PASS: [F 70/102] byte 48 -> exit 1 (expected 1)
+PASS: [F 70/102] byte 57 -> exit 1 (expected 1)
+PASS: [F 71/103] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 103
+PASS: [F 71/103] byte 71 -> exit 0 (expected 0)
+PASS: [F 71/103] byte 103 -> exit 0 (expected 0)
+PASS: [F 71/103] byte 48 -> exit 1 (expected 1)
+PASS: [F 71/103] byte 57 -> exit 1 (expected 1)
+PASS: [F 72/104] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 104
+PASS: [F 72/104] byte 72 -> exit 0 (expected 0)
+PASS: [F 72/104] byte 104 -> exit 0 (expected 0)
+PASS: [F 72/104] byte 48 -> exit 1 (expected 1)
+PASS: [F 72/104] byte 57 -> exit 1 (expected 1)
+PASS: [F 73/105] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 105
+PASS: [F 73/105] byte 73 -> exit 0 (expected 0)
+PASS: [F 73/105] byte 105 -> exit 0 (expected 0)
+PASS: [F 73/105] byte 48 -> exit 1 (expected 1)
+PASS: [F 73/105] byte 57 -> exit 1 (expected 1)
+PASS: [F 74/106] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 106
+PASS: [F 74/106] byte 74 -> exit 0 (expected 0)
+PASS: [F 74/106] byte 106 -> exit 0 (expected 0)
+PASS: [F 74/106] byte 48 -> exit 1 (expected 1)
+PASS: [F 74/106] byte 57 -> exit 1 (expected 1)
+PASS: [F 75/107] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 107
+PASS: [F 75/107] byte 75 -> exit 0 (expected 0)
+PASS: [F 75/107] byte 107 -> exit 0 (expected 0)
+PASS: [F 75/107] byte 48 -> exit 1 (expected 1)
+PASS: [F 75/107] byte 57 -> exit 1 (expected 1)
+PASS: [F 76/108] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 108
+PASS: [F 76/108] byte 76 -> exit 0 (expected 0)
+PASS: [F 76/108] byte 108 -> exit 0 (expected 0)
+PASS: [F 76/108] byte 48 -> exit 1 (expected 1)
+PASS: [F 76/108] byte 57 -> exit 1 (expected 1)
+PASS: [F 77/109] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 109
+PASS: [F 77/109] byte 77 -> exit 0 (expected 0)
+PASS: [F 77/109] byte 109 -> exit 0 (expected 0)
+PASS: [F 77/109] byte 48 -> exit 1 (expected 1)
+PASS: [F 77/109] byte 57 -> exit 1 (expected 1)
+PASS: [F 78/110] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 110
+PASS: [F 78/110] byte 78 -> exit 0 (expected 0)
+PASS: [F 78/110] byte 110 -> exit 0 (expected 0)
+PASS: [F 78/110] byte 48 -> exit 1 (expected 1)
+PASS: [F 78/110] byte 57 -> exit 1 (expected 1)
+PASS: [F 79/111] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 111
+PASS: [F 79/111] byte 79 -> exit 0 (expected 0)
+PASS: [F 79/111] byte 111 -> exit 0 (expected 0)
+PASS: [F 79/111] byte 48 -> exit 1 (expected 1)
+PASS: [F 79/111] byte 57 -> exit 1 (expected 1)
+PASS: [F 80/112] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 112
+PASS: [F 80/112] byte 80 -> exit 0 (expected 0)
+PASS: [F 80/112] byte 112 -> exit 0 (expected 0)
+PASS: [F 80/112] byte 48 -> exit 1 (expected 1)
+PASS: [F 80/112] byte 57 -> exit 1 (expected 1)
+PASS: [F 81/113] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 113
+PASS: [F 81/113] byte 81 -> exit 0 (expected 0)
+PASS: [F 81/113] byte 113 -> exit 0 (expected 0)
+PASS: [F 81/113] byte 48 -> exit 1 (expected 1)
+PASS: [F 81/113] byte 57 -> exit 1 (expected 1)
+PASS: [F 82/114] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 114
+PASS: [F 82/114] byte 82 -> exit 0 (expected 0)
+PASS: [F 82/114] byte 114 -> exit 0 (expected 0)
+PASS: [F 82/114] byte 48 -> exit 1 (expected 1)
+PASS: [F 82/114] byte 57 -> exit 1 (expected 1)
+PASS: [F 83/115] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 115
+PASS: [F 83/115] byte 83 -> exit 0 (expected 0)
+PASS: [F 83/115] byte 115 -> exit 0 (expected 0)
+PASS: [F 83/115] byte 48 -> exit 1 (expected 1)
+PASS: [F 83/115] byte 57 -> exit 1 (expected 1)
+PASS: [F 84/116] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 116
+PASS: [F 84/116] byte 84 -> exit 0 (expected 0)
+PASS: [F 84/116] byte 116 -> exit 0 (expected 0)
+PASS: [F 84/116] byte 48 -> exit 1 (expected 1)
+PASS: [F 84/116] byte 57 -> exit 1 (expected 1)
+PASS: [F 85/117] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 117
+PASS: [F 85/117] byte 85 -> exit 0 (expected 0)
+PASS: [F 85/117] byte 117 -> exit 0 (expected 0)
+PASS: [F 85/117] byte 48 -> exit 1 (expected 1)
+PASS: [F 85/117] byte 57 -> exit 1 (expected 1)
+PASS: [F 86/118] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 118
+PASS: [F 86/118] byte 86 -> exit 0 (expected 0)
+PASS: [F 86/118] byte 118 -> exit 0 (expected 0)
+PASS: [F 86/118] byte 48 -> exit 1 (expected 1)
+PASS: [F 86/118] byte 57 -> exit 1 (expected 1)
+PASS: [F 87/119] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 119
+PASS: [F 87/119] byte 87 -> exit 0 (expected 0)
+PASS: [F 87/119] byte 119 -> exit 0 (expected 0)
+PASS: [F 87/119] byte 48 -> exit 1 (expected 1)
+PASS: [F 87/119] byte 57 -> exit 1 (expected 1)
+PASS: [F 88/120] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 120
+PASS: [F 88/120] byte 88 -> exit 0 (expected 0)
+PASS: [F 88/120] byte 120 -> exit 0 (expected 0)
+PASS: [F 88/120] byte 48 -> exit 1 (expected 1)
+PASS: [F 88/120] byte 57 -> exit 1 (expected 1)
+PASS: [F 89/121] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 121
+PASS: [F 89/121] byte 89 -> exit 0 (expected 0)
+PASS: [F 89/121] byte 121 -> exit 0 (expected 0)
+PASS: [F 89/121] byte 48 -> exit 1 (expected 1)
+PASS: [F 89/121] byte 57 -> exit 1 (expected 1)
+PASS: [F 90/122] emitted text takes the FOLD shape, no bitmap: (byte | 0x20) == 122
+PASS: [F 90/122] byte 90 -> exit 0 (expected 0)
+PASS: [F 90/122] byte 122 -> exit 0 (expected 0)
+PASS: [F 90/122] byte 48 -> exit 1 (expected 1)
+PASS: [F 90/122] byte 57 -> exit 1 (expected 1)
+PASS: [N 91/123] emitted text stays on the BITMAP, no fold compare — fold.c says this pair does not fold
+PASS: [N 91/123] byte 91 -> exit 0 (expected 0)
+PASS: [N 91/123] byte 123 -> exit 0 (expected 0)
+PASS: [N 91/123] byte 48 -> exit 1 (expected 1)
+PASS: [N 91/123] byte 57 -> exit 1 (expected 1)
+PASS: [N 92/124] emitted text stays on the BITMAP, no fold compare — fold.c says this pair does not fold
+PASS: [N 92/124] byte 92 -> exit 0 (expected 0)
+PASS: [N 92/124] byte 124 -> exit 0 (expected 0)
+PASS: [N 92/124] byte 48 -> exit 1 (expected 1)
+PASS: [N 92/124] byte 57 -> exit 1 (expected 1)
+PASS: [N 93/125] emitted text stays on the BITMAP, no fold compare — fold.c says this pair does not fold
+PASS: [N 93/125] byte 93 -> exit 0 (expected 0)
+PASS: [N 93/125] byte 125 -> exit 0 (expected 0)
+PASS: [N 93/125] byte 48 -> exit 1 (expected 1)
+PASS: [N 93/125] byte 57 -> exit 1 (expected 1)
+PASS: [N 94/126] emitted text stays on the BITMAP, no fold compare — fold.c says this pair does not fold
+PASS: [N 94/126] byte 94 -> exit 0 (expected 0)
+PASS: [N 94/126] byte 126 -> exit 0 (expected 0)
+PASS: [N 94/126] byte 48 -> exit 1 (expected 1)
+PASS: [N 94/126] byte 57 -> exit 1 (expected 1)
+PASS: [N 95/127] emitted text stays on the BITMAP, no fold compare — fold.c says this pair does not fold
+PASS: [N 95/127] byte 95 -> exit 0 (expected 0)
+PASS: [N 95/127] byte 127 -> exit 0 (expected 0)
+PASS: [N 95/127] byte 48 -> exit 1 (expected 1)
+PASS: [N 95/127] byte 57 -> exit 1 (expected 1)
+checks passed: 163
+checks failed: 0
+== run_group[12]: bash tests/codegen/run_facts_checks.sh ==
+REACH: facts.def rows: 25; generated owner list: 10 file(s)
+PASS: [facts-include] the includers of facts/facts_derive.h are exactly the 10 owners facts.def names
+REACH: 21 facts-private symbol(s) defined by the owners; 104 non-owner object(s) scanned; 62 accessor reference(s) joined
+PASS: [facts-link] no non-owner object references any of the 21 facts-private symbols
+REACH: listing facts rows (byte,utf8): 50; expected 50
+PASS: [facts-complete] one facts row per facts.def row per encoding (25 x 2)
+REACH: 49 deny flag(s) from axes.def; 5 carry a tuning.md "Facts emptied" line
+PASS: [facts-why] every one of the 49 deny flags denies exactly the facts tuning.md says it empties (5 with a claim)
+PASS: [facts-decisions-control] a value stamp named like the walk macro and a non-walk function-like line are compared; the function-like walk macros at handles 1 and 2 are exempted
+REACH: 547 stamp(s) compared across ten artifacts (each engine, two walk sites, a compound, a part layout, a callout, two held ones); 2 walk macro line(s) exempted
+PASS: [facts-decisions] the decisions section is the emitted file's 547 value stamps, in order (2 walk macro line(s) exempted)
+PASS: [facts-cli] --emit-facts refuses -o, a missing pattern, an unknown or empty encoding, the other query modes and a refused pattern, and with a file operand a missing or unknown --target (19 cases); a file target lists what --pattern lists, with an =ENC list and with callout lines too
+REACH: 21 E1 witness(es), 12 under utf8 with a class the lowering rewrites; 8 of 8 PF_KIND_* bit(s) witnessed
+PASS: [facts-e1] 21 witnesses compile and list the kind mask, nullability, empty_admits and nullable_before_high written by hand (12 on a lowering-rewritten tree; all 8 kind bits)
+REACH: 8 E3 witness(es) over 4 of 4 route(s); 1 widened-domain pin(s) on the never-matching empty route, 0 on a matchable unanchored one
+PASS: [facts-e3] 8 witnesses: E3 is derived on the unanchored and empty routes alone, each other route declines by name, and the walk and pin are the ones written by hand (1 widened-domain pin on the never-matching empty route, asked by no pass; none live since K178)
+REACH: 16 [START-LANDING] witness(es), 4 of 4 reachable land_char decline(s) witnessed
+PASS: [facts-sl1] 16 witnesses list land_char and width exactly as the definitions give them (all 4 reachable declines)
+PASS: [facts-width-cpu] nested + 14 deep lists width [1,inf) within 5 CPU seconds
+REACH: 3 bounded width witness(es)
+PASS: [facts-width-bounded] 3 bounded patterns whose frontiers share states list the hand-derived finite width
+REACH: 7 [RUN-POS-SET] piece witness(es), 3 of 3 req_pieces decline(s) witnessed
+PASS: [facts-pieces] 7 witnesses list req_pieces exactly as the independent model gives it (all 3 declines)
+REACH: 14 restored-arm artifact cells (top, utf8, m>=1, split part under empty and rep)
+REACH: 3 restored-arm witnesses ('abcd(?:\b)*efgh' empty, 'abcd()efgh' empty, 'xyz(?<=yz)ab\Bcd' zero),       12 listing cells
+PASS: [facts-arm] under --harness=restore=empty the walk runs T2 row 1's and T3 E-1's old forms, under restore=zero T3's E-4/E-5 cut, and their facts name the arm; the default lists the units' runs
+REACH: 22 [REPEAT-RUN] listing cell(s)
+PASS: [facts-rep] 22 cells: an exact repeat lists its copies (run and pieces), the storage bound's 32 positions at W-R5, and --harness=restore=rep the old form
+REACH: 121 [facts-look] listing cell(s)
+PASS: [facts-look] 121 cells: a lookaround narrows the run and joins the set, --harness=restore=look restores the unit, dead is listed exactly where no attempt can match, and the run is the same under --harness=no-ctx-node
+REACH: 3 [facts-choice] row(s) asked by name
+PASS: [facts-choice] each of the run choice's 3 rows answers its named pattern, and the trace that says so moves no byte
+REACH: 21 [facts-scan] pattern(s) asked
+PASS: [facts-scan] 21 patterns: selection foresees and the table answers the stated scan rows, the trace moves no byte, and a look-behind beside the attempt scan is named
+PASS: [facts-rep-file] --harness=restore=rep reaches a .rxt FILE compile as it reaches --pattern (R1 mover, default and restored)
+PASS: [facts-tie] --harness=restore=tie reaches --pattern and a .rxt FILE compile alike (abcd.efgh: rarer run by default, the predecessor's restored)
+PASS: [facts-tie-min] ze.th stamps the run holding the rarest byte (ze)
+REACH: 52 [facts-ahead] listing cell(s)
+PASS: [facts-ahead] 52 cells: the default walk states stage-3 set positions the kit accepts and makes an equal-width all-branch alternation all (never an unequal one), each rule (1) cell beside its restore=alt twin
+PASS: [facts-groups] manifest: group-offsets: census 820, gate 43 (unread 13 skipped), selftest 19, witness 8; named 8; reasons 8 (6 witnessed, 2 no producer); failures 0
+REACH: 23 [facts-groups] hand row(s)
+PASS: [facts-groups] 23 hand rows list the value design 2.1 gives, byte and utf8
+PASS: [facts-groups] 5 composition routes: the delivered call keeps the VM, the {0}-call is a DFA with every slot
+PASS: [facts-groups] 3 composition listings: the delivered slots read read:delivered, a {0}-call's are dead
+PASS: [facts-landctx] 2 facts' fixtures: lookbehind_descs: 30 rows passed landmark_ctx: 22 rows passed 
+checks passed: 27
+checks failed: 0
+== run_group[13]: bash tests/codegen/run_cand_rows.sh ==
+REACH: cand_rows[] NEXT/RECOVER/PRESENCE/FIRST row names read off the table: 31 (byte-class, byte-class-bounded, dominated, emitted, end-minus-width, first-class, first-class-bounded, first-memchr-bounded, handoff, handoff-attempts, handoff-attempts-entry, handoff-attempts-unbounded, handoff-reentry, landing, lone-test, memchr, memchr-bounded, next-none, none, offset-set, offset-set-bounded, one-attempt, pinned, pred-memchr, presence-none, reverse-pass, run-pinned, run-pinned-bounded, scan-from-startpos, set-leads, untestable)
+REACH: cand_rows[] WINDOW/WIDTH/RETRY/BOUND row names (row-name-expression rule): 18 (adaptive, adaptive-dense, all, anchored, attempt-gstart, bot, ceiling, clamped, exact, fixed, gstart, min-width, retry-anchored, vm-anchored, vm-gstart, width-none, window, window-none)
+REACH: 417 comparison call(s) scanned in 137 file(s)
+PASS: [cand-no-name-strcmp] no comparison call reads any of the 31 + 18 cand_rows[] row names
+REACH: 33 DfaSel/CandSel initializer(s) under src/ cli/ lib/
+PASS: [cand-route-init] all 33 DfaSel/CandSel initializers name .route
+PASS: [cand-route-walk] cand_select tests the row's route mask before its applies
+PASS: [cand-no-row-pointer] no comparison against &cand_rows[...] and no dfa_matches[] in 137 files: a FINISH reader tests the row's u.finish.act
+REACH: cand_rows[] FINISH rows 5; their non-DFA needs entries 6; DFA entries declaring CAND_MA 1
+PASS: [cand-ma-dfa-only] CAND_MA is declared on the DFA route only (5 FINISH rows, 6 non-DFA needs entries): A is built only for a DFA finisher, so lmwalk_conj[] row 2 implies row 1 (S1822 retired unreachable)
+REACH: cand_rows[] rows 57; the answers' writers 5, in the macros 5
+PASS: [cand-row-ties] 57 rows, each with one SAYS_<SLOT>(..), a name and its routes; the answers are written by the macros alone
+checks passed: 6
+checks failed: 0
+== run_group[14]: bash tests/codegen/run_prefix_invariance.sh ==
+== PART 1: full-text identity at three long prefixes (374 compiles each) ==
+PASS: PART 1: 1044 artifacts at -p kpz/23/60 chars are byte-identical to -p rx up to the prefix's spelling (78 refusals identical too)
+PASS: PART 2: 348 artifacts at -p q carry the -p rx value-stamp list exactly
+== PART 3: the reach ==
+PASS: PART 3: population 374 route x pattern pairs, 1044 long-prefix compiles compared (floors 100 / 250)
+PASS: PART 3: witness [auto] (foo|bar)[0-9]{2,5}(x) takes entry shape "inline" at every prefix length (1..60)
+PASS: PART 3: witness [auto] (cat|DOG)s? takes entry shape "inline" at every prefix length (1..60)
+PASS: PART 3: witness [auto] (x?)(y?)(z?) takes entry shape "inline" at every prefix length (1..60)
+PASS: PART 3: witness [auto] ^(a)(b)\g-1$ takes entry shape "inline" at every prefix length (1..60)
+PASS: PART 3: witness [auto] x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q) takes entry shape "forward" at every prefix length (1..60)
+PASS: PART 3: witness [vm] cat|car|cap|dog takes entry shape "forward" at every prefix length (1..60)
+checks passed: 9
+checks failed: 0
+== run_group[15]: bash tests/codegen/run_nomatch_caps.sh ==
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+== 928 (route, pattern) artifacts, 8 at a time ==
+PASS: part W, route auto: 13 artifacts, 7347 non-success calls, 2013 successes — caps untouched on every non-success, all NCAPS pairs written on every success
+PASS: part C, route auto: 407 artifacts, 260610 non-success calls, 32430 successes — caps untouched on every non-success, all NCAPS pairs written on every success
+PASS: part W, route vm: 13 artifacts, 7391 non-success calls, 1969 successes — caps untouched on every non-success, all NCAPS pairs written on every success
+PASS: part C, route vm: 407 artifacts, 264998 non-success calls, 28042 successes — caps untouched on every non-success, all NCAPS pairs written on every success
+PASS: part W, route nfad: 13 artifacts, 7347 non-success calls, 2013 successes — caps untouched on every non-success, all NCAPS pairs written on every success
+PASS: part W, route utf8: 13 artifacts, 7380 non-success calls, 1980 successes — caps untouched on every non-success, all NCAPS pairs written on every success
+PASS: reach: 866 artifacts driven (555073 non-success calls, 68447 successes), 47 of them DFA dead-group artifacts (27804 non-success calls); 52 refused by pcrec, 10 did not build (floors: 300 / 50000 / 24 / 3000, VM 100)
+note: artifacts that did not build (not scored):
+  C103-auto [auto (?:(a)|b)+(?C"g1set")c]: Undefined symbols for architecture arm64:
+  C103-vm [vm (?:(a)|b)+(?C"g1set")c]: Undefined symbols for architecture arm64:
+  C304-vm [vm (a+)(?C"veto")ab]: Undefined symbols for architecture arm64:
+checks passed: 7
+checks failed: 0
+== run_group[16]: bash tests/codegen/run_rev_end.sh ==
+PASS: [witness] '\d+$' (-): RX_DFA_SCAN "rev-end", one-seed walk, tie arm none
+PASS: [witness] '[a-z]+\.txt$' (-): RX_DFA_SCAN "rev-end", one-seed walk, tie arm none
+PASS: [witness] '.*\.txt$' (-): RX_DFA_SCAN "rev-end", one-seed walk, tie arm none
+PASS: [witness] '\w+\z' (-): RX_DFA_SCAN "rev-end", two-seed walk, tie arm none
+PASS: [witness] '\d+$(?=\n)' (-): RX_DFA_SCAN "rev-end", one-seed walk, tie arm none
+PASS: [witness] '\s+$' (-): RX_DFA_SCAN "rev-end", tagged walk, tie arm prio
+PASS: [witness] '\s*?$' (-): RX_DFA_SCAN "rev-end", tagged walk, tie arm prio
+PASS: [witness] '(?:\s+|x\s*?)$' (-): RX_DFA_SCAN "rev-end", tagged walk, tie arm anchored
+PASS: [witness] '(?:\s+|x\s*?)$' (--harness=no-anchored-dfa): RX_DFA_SCAN "rev-end", tagged walk, tie arm relocate
+PASS: [witness] '\s+$' (--harness=no-rev-end-onewalk): RX_DFA_SCAN "rev-end", two-seed walk, tie arm anchored
+PASS: [witness] '\s+$' (--harness=no-rev-end-onewalk --harness=no-anchored-dfa): RX_DFA_SCAN "rev-end", two-seed walk, tie arm relocate
+PASS: [witness] '(\s+){2}$' (-): RX_DFA_SCAN "rev-end", tagged walk, tie arm prio
+PASS: [witness] '(\s+?){2}$' (-): RX_DFA_SCAN "rev-end", tagged walk, tie arm prio
+PASS: [witness] '(?:(\s+)|x(\s*?))$' (-): RX_DFA_SCAN "rev-end", tagged walk, tie arm relocate
+PASS: [witness] '(\s+){2}$' (--harness=no-rev-end-onewalk): RX_DFA_SCAN "rev-end", two-seed walk, tie arm relocate
+PASS: [witness] 'a\n$' (-): RX_DFA_SCAN "rev-end", two-seed walk, tie arm none
+PASS: [witness] '(\d+)$' (-): RX_DFA_SCAN "rev-end", one-seed walk, tie arm none
+PASS: [witness] '(\s+)$' (-): RX_DFA_SCAN "rev-end", tagged walk, tie arm prio
+PASS: [witness] '\d+$' (-fno-rev-end): RX_DFA_SCAN "unanchored", - walk, tie arm -
+PASS: [witness] '(?m)\d+$' (-): RX_DFA_SCAN "unanchored", - walk, tie arm -
+PASS: [witness] 'a(b|c)+d' (-): RX_DFA_SCAN "unanchored", - walk, tie arm -
+PASS: [witness] '^\w+$' (-): RX_DFA_SCAN "attempt", - walk, tie arm -
+PASS: [witness] '[^\x00-\xff]$' (-): RX_DFA_SCAN "empty", - walk, tie arm -
+PASS: [corpus]     7510 distinct pattern lines
+PASS: [corpus] 446 artifacts walk (floor 205)
+PASS: [corpus] 6384 artifacts decline (floor 3550)
+PASS: [corpus] 52 compound artifacts held to A5 under -fno-rev-end (a walking one declines, a walk-free one is identical)
+PASS: [corpus] the stamp, the walk's text and the deny agree on all 446 walks and 6384 declines
+PASS: [corpus] every declining artifact is byte-identical under -fno-rev-end (6384)
+PASS: [ladder] under a cap of 22671 (built 22749, premul-dropped 22594, grown 26216) the premul rung is reached and the anchored one skipped: the premul-dropped artifact, no further-position run
+PASS: [dead-seed] '\d+$(?=\n)': 8 subjects under the sanitizer answer as the composite does
+PASS: [dead-seed] '\d$(?!\n)': 8 subjects under the sanitizer answer as the composite does
+PASS: [dead-seed] 'a\Z(?=\n)': 8 subjects under the sanitizer answer as the composite does
+PASS: [dead-seed] '(\d+)$(?=\n)': 8 subjects under the sanitizer answer as the composite does
+PASS: [dead-seed] '(\d)$(?!\n)': 8 subjects under the sanitizer answer as the composite does
+
+checks passed: 35
+checks failed: 0
+== run_group[17]: bash tests/codegen/run_landmark_walk.sh ==
+PASS: [witness] '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' (b): "landmark-walk" with the walk text
+PASS: [presence] '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' (b): RX_REQ_WHY "emitted", 1 pre-check in the walk, no handoff
+PASS: [deny] '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' (b) -fno-landmark-walk: "unanchored", no walk text
+PASS: [deny] '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' (b) --harness=no-anchored-dfa: "unanchored", no walk text
+PASS: [witness] '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' (u): "landmark-walk" with the walk text
+PASS: [presence] '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' (u): RX_REQ_WHY "emitted", 1 pre-check in the walk, no handoff
+PASS: [deny] '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' (u) -fno-landmark-walk: "unanchored", no walk text
+PASS: [deny] '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' (u) --harness=no-anchored-dfa: "unanchored", no walk text
+PASS: [witness] '[a-z]+@x' (b): "landmark-walk" with the walk text
+PASS: [presence] '[a-z]+@x' (b): RX_REQ_WHY "emitted", 1 pre-check in the walk, no handoff
+PASS: [deny] '[a-z]+@x' (b) -fno-landmark-walk: "unanchored", no walk text
+PASS: [deny] '[a-z]+@x' (b) --harness=no-anchored-dfa: "unanchored", no walk text
+PASS: [witness] 'a+b' (b): "landmark-walk" with the walk text
+PASS: [presence] 'a+b' (b): RX_REQ_WHY "emitted", 1 pre-check in the walk, no handoff
+PASS: [deny] 'a+b' (b) -fno-landmark-walk: "unanchored", no walk text
+PASS: [deny] 'a+b' (b) --harness=no-anchored-dfa: "unanchored", no walk text
+PASS: [witness] '(?<=q)@(?:a|b)*z' (b): "landmark-walk" with the walk text
+PASS: [presence] '(?<=q)@(?:a|b)*z' (b): RX_REQ_WHY "emitted", 1 pre-check in the walk, no handoff
+PASS: [deny] '(?<=q)@(?:a|b)*z' (b) -fno-landmark-walk: "unanchored", no walk text
+PASS: [deny] '(?<=q)@(?:a|b)*z' (b) --harness=no-anchored-dfa: "unanchored", no walk text
+PASS: [witness] '[0-9]*aa[bc]' (b): "landmark-walk" with the walk text
+PASS: [presence] '[0-9]*aa[bc]' (b): RX_REQ_WHY "emitted", 1 pre-check in the walk, no handoff
+PASS: [deny] '[0-9]*aa[bc]' (b) -fno-landmark-walk: "unanchored", no walk text
+PASS: [deny] '[0-9]*aa[bc]' (b) --harness=no-anchored-dfa: "unanchored", no walk text
+PASS: [witness] '[a-z]+@(?:[a-z]+@)*[a-z]+' (b): "landmark-walk" with the walk text
+PASS: [presence] '[a-z]+@(?:[a-z]+@)*[a-z]+' (b): RX_REQ_WHY "dominated", 0 pre-check in the walk, no handoff
+PASS: [deny] '[a-z]+@(?:[a-z]+@)*[a-z]+' (b) -fno-landmark-walk: "unanchored", no walk text
+PASS: [deny] '[a-z]+@(?:[a-z]+@)*[a-z]+' (b) --harness=no-anchored-dfa: "unanchored", no walk text
+PASS: [witness] '\b[a-z]+@x\b' (b): "landmark-walk" with the walk text
+PASS: [presence] '\b[a-z]+@x\b' (b): RX_REQ_WHY "emitted", 1 pre-check in the walk, no handoff
+PASS: [deny] '\b[a-z]+@x\b' (b) -fno-landmark-walk: "unanchored", no walk text
+PASS: [deny] '\b[a-z]+@x\b' (b) --harness=no-anchored-dfa: "unanchored", no walk text
+PASS: [witness] '(?:ab|cd)+@x' (b): "landmark-walk" with the walk text
+PASS: [presence] '(?:ab|cd)+@x' (b): RX_REQ_WHY "emitted", 1 pre-check in the walk, no handoff
+PASS: [deny] '(?:ab|cd)+@x' (b) -fno-landmark-walk: "unanchored", no walk text
+PASS: [deny] '(?:ab|cd)+@x' (b) --harness=no-anchored-dfa: "unanchored", no walk text
+PASS: [witness] '[a-zé]+@x' (u): "landmark-walk" with the walk text
+PASS: [presence] '[a-zé]+@x' (u): RX_REQ_WHY "emitted", 1 pre-check in the walk, no handoff
+PASS: [deny] '[a-zé]+@x' (u) -fno-landmark-walk: "unanchored", no walk text
+PASS: [deny] '[a-zé]+@x' (u) --harness=no-anchored-dfa: "unanchored", no walk text
+PASS: [witness] '[^@ ]+@x' (u): "landmark-walk" with the walk text
+PASS: [presence] '[^@ ]+@x' (u): RX_REQ_WHY "emitted", 1 pre-check in the walk, no handoff
+PASS: [deny] '[^@ ]+@x' (u) -fno-landmark-walk: "unanchored", no walk text
+PASS: [deny] '[^@ ]+@x' (u) --harness=no-anchored-dfa: "unanchored", no walk text
+PASS: [witness] 'a+\Kb' (b): "unanchored" (finisher-dfa)
+PASS: [deny] 'a+\Kb' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] '([a-z]+)@x' (b): "unanchored" (finisher-dfa (a VM hybrid's prefilter))
+PASS: [deny] '([a-z]+)@x' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] '\Ga+b' (b): "attempt" (anchored scan (\G))
+PASS: [deny] '\Ga+b' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] '[a-z]+@x(?:\G){0}' (b): "unanchored" (g1/gstart (\G in a {0} body))
+PASS: [deny] '[a-z]+@x(?:\G){0}' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] '(?:\G){0}[a-z]+@x' (b): "unanchored" (g1/gstart (\G in a {0} body, the prefix head))
+PASS: [deny] '(?:\G){0}[a-z]+@x' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] '[a-z]+@x(?(DEFINE)(?<g>y\G))' (b): "unanchored" (g1/gstart (\G in a named group in DEFINE))
+PASS: [deny] '[a-z]+@x(?(DEFINE)(?<g>y\G))' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] '[a-z]+@x(?:(y|\G)+){0}' (b): "unanchored" (g1/gstart (\G in an alternation in a repeat))
+PASS: [deny] '[a-z]+@x(?:(y|\G)+){0}' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] '[a-z]+@x(?:[yz]\G){0}' (b): "unanchored" (g1/gstart (\G after a class))
+PASS: [deny] '[a-z]+@x(?:[yz]\G){0}' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] 'ab|cd' (b): "unanchored" (branches)
+PASS: [deny] 'ab|cd' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] 'a.*b@c' (b): "unanchored" (exclusion)
+PASS: [deny] 'a.*b@c' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] '[a-z]{2,5}@x' (b): "unanchored" (next-landmark/handoff)
+PASS: [deny] '[a-z]{2,5}@x' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] '[^@]+@x' (b): "unanchored" (rarity)
+PASS: [deny] '[^@]+@x' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] 'x*@y' (b): "unanchored" (rarity)
+PASS: [deny] 'x*@y' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] '[a-z]+\d' (b): "unanchored" (rarity)
+PASS: [deny] '[a-z]+\d' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] 'a+b' (u): "unanchored" (rarity (no utf8 byte prior))
+PASS: [deny] 'a+b' (u): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] '(*UCP)a\sb' (u): "unanchored" (rarity (no utf8 byte prior))
+PASS: [deny] '(*UCP)a\sb' (u): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [witness] '[a-z]+@x$' (b): "rev-end" (outranked by rev-end)
+PASS: [deny] '[a-z]+@x$' (b): a declining pattern is byte-identical under -fno-landmark-walk
+PASS: [floor] 11 walk witnesses (floor 10)
+PASS: [floor] 17 declining witnesses (floor 17)
+PASS: [reach needed-byte] '[a-z]+@(?:[a-z]+@)*[a-z]+[ ]' writes the guard in this form
+PASS: [reach needed-byte] 2,000 -> 8,000 landmarks, no match: 28052 -> 112052 blocks (under x8: linear)
+PASS: [reach needed-byte] control, reached: with the guard cut out 12056005 -> 192224005 blocks (x8 or more)
+PASS: [reach plain] '[a-z]+@(?:[a-z]+@)*[0-9]' writes the guard in this form
+PASS: [reach plain] 2,000 -> 8,000 landmarks, no match: 28045 -> 112045 blocks (under x8: linear)
+PASS: [reach plain] control, reached: with the guard cut out 12052001 -> 192208001 blocks (x8 or more)
+PASS: [card] tests/landwalk/card_lwalk.sh --smoke: six lwhit rows and lwcall
+checks passed: 87
+checks failed: 0
+== run_group[18]: bash tests/codegen/run_case_spelling_identity.sh ==
+FAIL: [literal/dfa/byte] empty .text
+FAIL: [literal/vm/byte] empty .text
+FAIL: [literal/dfa/utf8] empty .text
+FAIL: [literal/vm/utf8] empty .text
+FAIL: [literal] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [class/dfa/byte] empty .text
+FAIL: [class/vm/byte] empty .text
+FAIL: [class/dfa/utf8] empty .text
+FAIL: [class/vm/utf8] empty .text
+FAIL: [class] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [wordb/dfa/byte] empty .text
+FAIL: [wordb/vm/byte] empty .text
+FAIL: [wordb/dfa/utf8] empty .text
+FAIL: [wordb/vm/utf8] empty .text
+FAIL: [wordb] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [utf8-letter/dfa/utf8] empty .text
+FAIL: [utf8-letter/vm/utf8] empty .text
+FAIL: [utf8-letter] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [alternation/dfa/byte] empty .text
+FAIL: [alternation/vm/byte] empty .text
+FAIL: [alternation/dfa/utf8] empty .text
+FAIL: [alternation/vm/utf8] empty .text
+FAIL: [alternation] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-spelling/dfa/byte] empty .text
+FAIL: [flag-spelling/vm/byte] empty .text
+FAIL: [flag-spelling/dfa/utf8] empty .text
+FAIL: [flag-spelling/vm/utf8] empty .text
+FAIL: [flag-spelling] no cell compared identical (each was refused or differed) -- the group proved nothing
+FAIL: [flag-mid/dfa/byte] empty .text
+FAIL: [flag-mid/vm/byte] empty .text
+FAIL: [flag-mid/dfa/utf8] empty .text
+FAIL: [flag-mid/vm/utf8] empty .text
+FAIL: [flag-mid] no cell compared identical (each was refused or differed) -- the group proved nothing
+PASS: [ctl-letters] control differs as it must: x.c differs beyond the mask (spelling 0 vs 1): 11c11 < #define RX_REQ_RUN "48454c4c4f@3/dfdfdfdfdf" --- > #define RX_REQ_RUN "48454c4c50@4/dfdfdfdfdf" 
+PASS: [ctl-case-sensitive] control differs as it must: x.c differs beyond the mask (spelling 0 vs 1): 10,11c10,11 < #define RX_REQ_BYTE "108" < #define RX_REQ_RUN "68656c6c6f@3" --- 
+== case-spelling identity: 2 passed, 33 failed (0 cells compared)
+run_group: script 18 ('bash tests/codegen/run_case_spelling_identity.sh') exited 1
+== run_group[19]: bash tests/codegen/run_residual_twins.sh ==
+PASS: [twins] 'x*|y' : every residual call is a direct call to its twin
+PASS: [twins] '(a)|b*' --engine=vm: every residual call is a direct call to its twin
+PASS: [twins] 'x*|.' -e utf8 -futf-check: every residual call is a direct call to its twin
+PASS: [twins] '(a|b)*c' -e utf8 -futf-check --engine=vm: every residual call is a direct call to its twin
+PASS: [twins] 'a${v}|b' : every residual call is a direct call to its twin
+PASS: [twins] '^\s*|\s*$' : every residual call is a direct call to its twin
+PASS: [twins] '.' -e utf8 -fstartpos-guard=align: every residual call is a direct call to its twin
+FAIL: [twins-plant] the planted PLT call was not seen: the reading is blind
+FAIL: [twins-population] 0 (artifact, residual) pairs call their twin, floor 8
+residual twins: 7 passed, 2 failed
+checks passed: 7
+checks failed: 2
+run_group: script 19 ('bash tests/codegen/run_residual_twins.sh') exited 1
+== run_group[20]: bash tests/codegen/run_stmt_writer.sh ==
+population: 137 files, 143405 lines of C text scanned (independent count: 137 files)
+population: allowed mentions found: vm_stmt.c 1, internal.h field 1, compile.c lifecycle 4, VmBody definition 1
+PASS: the VM body has one writer (src/gen/vm_stmt.c)
+population: 135 files, 22 span writes in emitted text, 9 writer rows
+PASS: no span write the scan reads stands outside the listed writers; each of 17 planted hand writes is seen
+checks passed: 2
+checks failed: 0
+== run_group[21]: bash tests/codegen/run_skip_pins.sh ==
+PASS: hors: `rx_mf1_s[rx_mf1_c + 16]` x1
+PASS: hors: `rx_mf1_s[rx_mf1_c + 15]` x4
+PASS: stop: `rx_mf1_s[rx_mf1_c + 1] == 98` x0
+PASS: stop: `rx_mf1_s[rx_mf1_c] == 97` x1
+PASS: stop: `rx_mf1_s[rx_mf1_c + 2]` x2
+checks passed: 5
+checks failed: 0
+== run_group[22]: bash tests/codegen/run_opt_werror.sh ==
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+PASS: witness '(?<=ab)c+' reaches the seeded scan-edge entry
+PASS: witness '(?<=(?s).{3})x' reaches the seeded scan-edge entry
+PASS: witness '(?<![a-z]{2})cat' reaches the seeded scan-edge entry
+  [emit_sweep] --patterns-file /Users/claude/pcrec/worktrees/r64u3/tests/codegen/manifests/opt_werror_witnesses.txt: 3 patterns, 2 `#` lines and 0 blank lines skipped
+  # population: 3 distinct patterns, 12 distinct artifacts
+  # arm byte: emitted 3, refused 0, -O2 failed 0, -O3 failed 0
+  # arm utf8: emitted 3, refused 0, -O2 failed 0, -O3 failed 0
+  # arm deny-byte: emitted 3, refused 0, -O2 failed 0, -O3 failed 0
+  # arm deny-utf8: emitted 3, refused 0, -O2 failed 0, -O3 failed 0
+PASS: 3 witnesses x 4 arms compile clean at -O2 and -O3 under -Wall -Wextra -Werror (gcc-16)
+opt-werror: 4 passed, 0 failed
+run_group: 19/23 scripts passed
+make: *** [test-codegen] Error 1

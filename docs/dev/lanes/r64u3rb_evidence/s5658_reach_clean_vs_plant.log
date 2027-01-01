@@ -1,0 +1,4 @@
+OFF-WALK-MACRO-ONLY
+  [PCREC=/Users/claude/pcrec/worktrees/r64u3/build/pcrec]
+miss: the OFF artifact has no walk macro, or it calls a walk selector
+  [PCREC=/var/tmp/pcrec-claude/scratch/r64u3rb/plant5658/build/pcrec]

@@ -7,6 +7,7 @@
 SAB_ID="S4934-altnf-classes-compared-by-interval"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="resource"
+SAB_GROUPS="resource:altnf"
 SAB_DESC='two branches are compared interval by interval, as before the class records'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4934."
 SAB_EXPECT=DETECTED

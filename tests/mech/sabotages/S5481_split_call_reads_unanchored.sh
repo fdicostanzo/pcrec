@@ -5,6 +5,7 @@
 SAB_ID="S5481-split-call-reads-unanchored"
 SAB_FILE="src/facts/startanch.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:declines"
 SAB_DESC='the "every way passes a start anchor" walk does not read the body of a call, so a branch calling an anchored group counts as unanchored'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5481."
 SAB_REACH_POP='tests/compound/run_compound_unit.sh|check_declines\.py|1'

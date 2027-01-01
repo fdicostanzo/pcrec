@@ -7,6 +7,7 @@
 SAB_ID="S5028-altnf-heads-united-one-by-one"
 SAB_FILE="src/opt/altnf.c"
 SAB_SUITES="resource"
+SAB_GROUPS="resource:altnf"
 SAB_DESC='the heads of an alternation are united one by one'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5028."
 SAB_EXPECT=DETECTED

@@ -6,6 +6,7 @@
 SAB_ID="S2904-fill-drops-f2-noise"
 SAB_FILE="src/gen/memfn_sites.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:measures"
 SAB_DESC='(e) the fill hands every row UNMEASURED, dropping a format-2 set'"'"'s parsed noise'
 SAB_DOC_FIGURE='MEASURED by lane s2a planted and reverted (docs/dev/lanes/s2a_report.md, the sabotage table); exact re-run: bash tests/mech/run_sabotage_matrix.sh S2904.'
 SAB_EXPECT=DETECTED

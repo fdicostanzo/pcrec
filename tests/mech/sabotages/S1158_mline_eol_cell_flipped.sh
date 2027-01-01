@@ -8,6 +8,7 @@
 SAB_ID="S1158-mline-eol-cell-flipped"
 SAB_FILE="src/core/ctxfn.def"
 SAB_SUITES="assertions harness"
+SAB_HARNESS_TARGET="tests/assertions"
 SAB_DESC='the (?m)$ row'"'"'s (prev out, next absent) cell is 0, so (?m)$ fails at the subject end after a non-newline'
 SAB_DOC_FIGURE='MEASURED 2026-10-20 (lane ctxbuild validation, solo mech row on the Linux dev box): asrt:2fail/55pass,corpus:485fail/70760pass -- DETECTED'
 SAB_EXPECT='DETECTED'

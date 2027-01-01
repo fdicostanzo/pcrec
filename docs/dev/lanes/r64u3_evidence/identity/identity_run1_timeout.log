@@ -1,0 +1,73 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+recursion-identity: classifier self-test 26/26 rows
+recursion-identity: corpus 7377 patterns; call-bearing: 599; call-free: 6778
+recursion-identity: source-possessive/atomic population in the call-free bucket (text census, independent of the artifact): 551
+PASS: [default] positive control: the pre-module reference REFUSES all 599 call-bearing patterns â€” so it really is a different compiler, and a zero-difference result below is a measurement rather than a build compared against itself
+awk: towc: multibyte conversion failure on: 'ÿ}'
+
+ input record number 722, file 
+ source line number 1
+awk: towc: multibyte conversion failure on: 'ÿ}'
+
+ input record number 722, file 
+ source line number 1
+sed: RE error: illegal byte sequence
+sed: RE error: illegal byte sequence
+sed: RE error: illegal byte sequence
+sed: RE error: illegal byte sequence
+sed: RE error: illegal byte sequence
+awk: towc: multibyte conversion failure on: 'ÿ}'
+
+ input record number 722, file 
+ source line number 1
+awk: towc: multibyte conversion failure on: 'ÿ}'
+
+ input record number 722, file 
+ source line number 1
+awk: towc: multibyte conversion failure on: 'ÿ}'
+
+ input record number 722, file 
+ source line number 1
+awk: towc: multibyte conversion failure on: 'ÿ}'
+
+ input record number 722, file 
+ source line number 1
+recursion-identity[default] (B) whole-file vs d4d81d3e0: same=6315 differing=0 elided=0 refused-by-both=463 refusal-mismatch=0 stamp-filter-bad=0 stamp-moved=0
+recursion-identity[default] (A) program-region vs de44e34dc: same=6315 differing=0 base-refused=0 island-stamped-but-deny-is-a-noop=0 unstamped-but-deny-moves=0 fold-stamped-but-deny-is-a-noop=0 unstamped-but-fold-deny-moves=0 litrun-stamped-but-deny-is-a-noop=0 unstamped-but-litrun-deny-moves=0 atoms-stamped-but-deny-is-a-noop=0 poss-arms-stamped-but-deny-is-a-noop=0 poss-arms-stamped-on-source-possessive=10 unstamped-but-poss-deny-moves=0 call-bearing-in-population=0
+PASS: [default] (B) WHOLE-FILE byte identity: ALL 6315 call-free corpus patterns emit IDENTICAL C (raw, and therefore also past D37's three stamp lines, each verified present on both sides) against a compiler built from the pin d4d81d3e0 â€” zero differing, zero refusal mismatches, and zero elision movement, which is what a post-wave-G pin must show
+PASS: [default] (A) PROGRAM-REGION identity: 6315 call-free patterns emit an IDENTICAL program region ('goto <p>_L0;' .. '<p>_accept:', unfiltered past the D37 stamps, comment changes included) against the (A) base de44e34dc â€” no exception list, no canonicalizer, 0 artifacts in this call-free population carry the call machinery, and the base accepted every pattern
+PASS: [vm] positive control: the pre-module reference REFUSES all 599 call-bearing patterns â€” so it really is a different compiler, and a zero-difference result below is a measurement rather than a build compared against itself
+awk: towc: multibyte conversion failure on: 'ÿ}'
+
+ input record number 722, file 
+ source line number 1
+awk: towc: multibyte conversion failure on: 'ÿ}'
+
+ input record number 722, file 
+ source line number 1
+sed: RE error: illegal byte sequence
+sed: RE error: illegal byte sequence
+sed: RE error: illegal byte sequence
+sed: RE error: illegal byte sequence
+sed: RE error: illegal byte sequence
+awk: towc: multibyte conversion failure on: 'ÿ}'
+
+ input record number 722, file 
+ source line number 1
+awk: towc: multibyte conversion failure on: 'ÿ}'
+
+ input record number 722, file 
+ source line number 1
+awk: towc: multibyte conversion failure on: 'ÿ}'
+
+ input record number 722, file 
+ source line number 1
+awk: towc: multibyte conversion failure on: 'ÿ}'
+
+ input record number 722, file 
+ source line number 1
+recursion-identity[vm] (B) whole-file vs d4d81d3e0: same=6315 differing=0 elided=0 refused-by-both=463 refusal-mismatch=0 stamp-filter-bad=0 stamp-moved=0
+recursion-identity[vm] (A) program-region vs de44e34dc: same=6315 differing=0 base-refused=0 island-stamped-but-deny-is-a-noop=0 unstamped-but-deny-moves=0 fold-stamped-but-deny-is-a-noop=0 unstamped-but-fold-deny-moves=0 litrun-stamped-but-deny-is-a-noop=0 unstamped-but-litrun-deny-moves=0 atoms-stamped-but-deny-is-a-noop=0 poss-arms-stamped-but-deny-is-a-noop=0 poss-arms-stamped-on-source-possessive=28 unstamped-but-poss-deny-moves=0 call-bearing-in-population=0
+PASS: [vm] (B) WHOLE-FILE byte identity: ALL 6315 call-free corpus patterns emit IDENTICAL C (raw, and therefore also past D37's three stamp lines, each verified present on both sides) against a compiler built from the pin d4d81d3e0 â€” zero differing, zero refusal mismatches, and zero elision movement, which is what a post-wave-G pin must show
+PASS: [vm] (A) PROGRAM-REGION identity: 6315 call-free patterns emit an IDENTICAL program region ('goto <p>_L0;' .. '<p>_accept:', unfiltered past the D37 stamps, comment changes included) against the (A) base de44e34dc â€” no exception list, no canonicalizer, 0 artifacts in this call-free population carry the call machinery, and the base accepted every pattern
+PASS: [noprefilter] positive control: the pre-module reference REFUSES all 599 call-bearing patterns â€” so it really is a different compiler, and a zero-difference result below is a measurement rather than a build compared against itself

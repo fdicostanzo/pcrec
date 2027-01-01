@@ -1,0 +1,29 @@
+PASS: control routed
+PASS: control the D155 chain
+PASS: control no FUNC at all
+PASS: control unrouted (the old shape)
+PASS: control selector does work
+PASS: control selector drops a parameter
+PASS: control helper below the selector
+PASS: control #if in a work body
+PASS: control chain arm does work
+PASS: control chain #else calls a level
+PASS: control one call to a level
+PASS: control one call to a level not defined
+PASS: control one call to a level defined below
+PASS: control one call to another FUNC's level
+PASS: control helper takes other parameters
+PASS: control the walk pair after a function
+PASS: control the walk pair inside a function body
+PASS: control the walk pair indented inside a body
+PASS: control the walk pair inside a selector body
+PASS: control an unknown-letter walk pair inside a body
+PASS: control V routed (SIMD off) (counts 1 FUNC)
+PASS: control V one call to its level (counts 1 FUNC)
+PASS: control V selector does work (counts 1 FUNC)
+PASS: control V selector drops a parameter (counts 1 FUNC)
+PASS: control V helper below the selector (counts 1 FUNC)
+PASS: control V level not defined above (counts 1 FUNC)
+PASS: control V level defined below (counts 1 FUNC)
+PASS: control V helper takes other parameters (counts 1 FUNC)
+PASS: control V unrouted (counts 1 FUNC)

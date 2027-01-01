@@ -457,6 +457,12 @@
 #     dead-group DFA witnesses and a corpus slice on both routes. Its own arm
 #     because a caps write on a no-match moves no RETURN value, and the
 #     harness's driver never reads caps after a 0. Registered before S439.
+#   vmrerun — added 2026-12-31 (K289, lane vmtwin); runs
+#     tests/harness/vm_rerun_check.sh from the SABOTAGED tree: the harness's
+#     second run of a DFA block on the VM (RXTVM=1) happens and can fail, and
+#     this script's own `harness` arm asks for it. Its
+#     own arm because `harness` reads answers, and a re-run that is skipped
+#     moves none. Rows: S6060-S6067, S6086-S6089. Verdict: its `checks passed:`/`failed:`.
 #   dfastamps — added 2026-10-10 ([OPT-REVEND] L2, lane revbuild); runs
 #     tests/codegen/run_dfa_stamps.sh: every DFA-scan stamp held to the
 #     emitted text it names (the scan, the prefilter, since L2.1 the start
@@ -652,6 +658,15 @@
 #     family's full run costs ~220 s and reads none of the vector span's
 #     text. Links the sabotaged tree's build/libpcrec.a and runs its
 #     build/pcrec. Rows: S3525, S3526.
+#   g2wv — added 2026-12-30 ([MEMFN] R-64 U3, lane r64u3); runs
+#     memfn/tests/run_g2_win.sh --wv: section WV alone, G2-WV (the walk
+#     form's level bodies at both layers: a generated stop-set x offset space
+#     through pcrec's artifacts at -fno-memfn-simd and at the host family's
+#     targets, each artifact's own macro expanded, every (n, c) in three guard
+#     layouts, against the walk's contract over python re's reading of the
+#     class). ~45 s per target; arm64 runs armv8-a (q16), amd64 x86-64 and
+#     x86-64-v3 (w16, w32). Runs the sabotaged tree's own build/pcrec. Rows:
+#     S5650, S5651, S5653-S5656, S5659, S5668.
 #   g2n — added 2026-12-12 ([MEMFN] R-48 unit N3, lane g2nwire); runs
 #     memfn/tests/g2n/run_g2n.sh: G2-N, the D27-blinded vector-span test
 #     (R-48's design note 8.2): its own generated pattern space compiled with
@@ -672,6 +687,11 @@
 #     the kit's deny rows (options.def, as `--list-axes` lists them) equal the
 #     keys of tests/axes/memfn_arm.py's MEMFN_CLASS (no compile, seconds). Its
 #     own arm: the plant moves no answer. Row: S5845.
+#   memfnrows — added 2026-12-30 (lane r64u3fix, review r424 CHECKS-2 (i)); runs
+#     tests/memfn/run_rows.sh, `make test-memfn-rows`'s rows_check.py (the row manifest, the
+#     SIMD rows' acceptance lines and the GRANT_OPEN hold with its in-script control; no
+#     matcher compile, seconds). Its own arm: the hold moves no answer and no emitted byte.
+#     Links the sabotaged tree's build/libpcrec.a. Row: S5983.
 #   memfnd27frame — added 2026-11-13 ([MEMFN] span_pick 3.0b, lane d27fix);
 #     runs tests/memfn/d27_frame/run.sh at D27_QUICK=1: the D27 spec-first
 #     suite of the framed phase-1 ask (mf_wdecide against mf_define's and
@@ -1059,7 +1079,13 @@ A sabotage definition (tests/mech/sabotages/S<NN>_*.sh) sets:
     SAB_FILE2 SAB_BEFORE2 SAB_AFTER2 SAB_COUNT2
                          a second coordinated site (a one-hunk mutation
                          cannot falsify a defence-in-depth pair)
-    SAB_HARNESS_TARGET   scope the `harness` arm to one .rxt file or dir
+    SAB_HARNESS_TARGET   scope the `harness` arm to .rxt files or dirs (blank-
+                         separated; a list that runs no case is UNMEASURED)
+    SAB_GROUPS           scope an arm to named check groups of its section:
+                         blank-separated ARM:GROUP[,GROUP..]; the arms that take
+                         one are `compound` and `resource` (names: each script's
+                         GROUPS_ALL). An unknown name, or a selection under which
+                         no check ran, fails the section
     SAB_HARNESS_RXTFLAGS extra pcrec flags for the `harness` arm (RXTFLAGS), for a
                          plant on a route the default no longer takes (the VM
                          lookaround code: -fno-long-lookaround-dfa)
@@ -1384,12 +1410,32 @@ clean_baseline() {
     printf '%s\n' "$log"
 }
 
+# arm_groups ARM: the groups SAB_GROUPS names for ARM, blank-separated.
+arm_groups() {
+    local w
+    for w in ${SAB_GROUPS:-}; do
+        [ "${w%%:*}" != "$1" ] || { w="${w#*:}"; echo "${w//,/ }"; }
+    done
+}
+
+# compound_count LOG: the failure count of a test-compound run, "" where it gave no verdict. Only the
+# exact verdict line counts: a selected run prints other `test-compound:` lines before it (r446 F1).
+compound_count() {
+    local n
+    case "$(grep -E '^test-compound: (PASS|FAIL)$' "$1" | tail -1)" in
+        "test-compound: PASS") echo 0 ;;
+        "test-compound: FAIL") n="$(grep -cE '^FAIL' "$1")"; [ "$n" -gt 0 ] || n=1; echo "$n" ;;
+    esac
+}
+
 # clean_key: the current arm's KEY. `harness` runs what its row asks for, so its
 # target and flags are part of it.
 clean_key() {
     if [ "$suite" = harness ]; then
         printf 'arm-harness-%s' "$(printf '%s|%s' "$SAB_HARNESS_TARGET" \
             "${SAB_HARNESS_RXTFLAGS:-${RXTFLAGS:-}}" | cksum | tr -c '0-9\n' '-')"
+    elif [ -n "$(arm_groups "$suite")" ]; then
+        printf 'arm-%s-%s' "$suite" "$(arm_groups "$suite" | cksum | tr -c '0-9\n' '-')"
     else
         printf 'arm-%s' "$suite"
     fi
@@ -1682,6 +1728,18 @@ score_arm() {
         printf 'arm\t%s\t%s\n' "$name" "$fc"
         return 0
     fi
+    # MECH_FAILS_OUT=DIR keeps each red arm's FAIL lines, each under the last
+    # `== ` group header printed before it. Observation only.
+    if [ -n "${MECH_FAILS_OUT:-}" ] && [ -n "${SAB_ID:-}" ] && [ -s "$log" ]; then
+        awk '/^== /{h=$0} /^[[:space:]]*FAIL/{print h " || " substr($0, 1, 300); if (++n == 3000) exit}' \
+            "$log" > "$MECH_FAILS_OUT/$SAB_ID.$name"
+    fi
+    # ...and the run's own log names the first two, so a row's catch can be read
+    # from a run whose files are gone (the cloud's)
+    if [ -n "${SAB_ID:-}" ] && [ -s "$log" ]; then
+        awk -v p="fail-line ${SAB_ID%%-*} $name:" '/^== /{h=$0} /^[[:space:]]*FAIL/{l=h " || " $0; gsub(/\t/, " ", l); print p, substr(l, 1, 240); if (++n == 2) exit}' \
+            "$log" >&2
+    fi
     if [ ! -s "$log" ]; then
         suite_bits+=("$name:NO-LOG(${log##*/})")
         any_unmeasured=1
@@ -1716,6 +1774,8 @@ score_arm() {
         esac
     fi
     suite_bits+=("$cell")
+    # an arm with nothing to show is listed in the summary, whatever the row's verdict (r446 F3)
+    [ "$fc" -ne 0 ] || zero_arms+=("$name")
     if [ "$fc" -gt 0 ] && grep -qE "$NOCOMPILE_ERE" "$log" &&
        ! { [ "$suite" = harness ] && grep -qE "$NOCOMPILE_ERE" "$MECH_SCRATCH/_clean/baseline/$(clean_key).log"; }; then
         any_nocompile=1
@@ -1762,7 +1822,7 @@ _clean_arm_selftest() (
         suite="$1"
         stub_tree "$tree" "$2" "$3" "${8:-exit 0}"
         stub_tree "$CLEAN_TREE" "$4" "$5" "${9:-exit 0}"
-        suite_bits=(); unmeasured_arms=(); nocompile_arms=(); red_arms=()
+        suite_bits=(); unmeasured_arms=(); nocompile_arms=(); red_arms=(); zero_arms=()
         any_fail=0 any_ran=0 any_unmeasured=0 any_nocompile=0
         rm -rf "$MECH_SCRATCH/_clean"
         arm_run
@@ -1770,6 +1830,9 @@ _clean_arm_selftest() (
     }
     F='FAIL: stub\n'
     scored plain 2 "$F" 0 "ok\n" 11000 "the clean tree passes the arm"
+    check "${zero_arms[*]:-none}" none "an arm that caught is not listed as catching nothing"
+    scored plain 0 "ok\n" 0 "ok\n" 01000 "an arm with no failure ran"
+    check "${zero_arms[*]:-none}" stub "an arm that caught nothing is listed (r446 F3)"
     scored plain 2 "$F" 1 "$F"    00101 "the clean tree fails the arm less"
     scored plain 2 "$F" 2 "$F"    00101 "the clean tree fails the arm as often"
     scored plain 2 "$F" "" "$F"   00101 "the clean run has no count"
@@ -1812,6 +1875,21 @@ _clean_arm_selftest() (
     suite=harness SAB_HARNESS_TARGET=t; k="$(clean_key)"
     SAB_HARNESS_RXTFLAGS=-x; [ "$(clean_key)" != "$k" ] || check same differ "harness: the flags are part of the key"
     SAB_HARNESS_RXTFLAGS="" SAB_HARNESS_TARGET=u; [ "$(clean_key)" != "$k" ] || check same differ "harness: the target is part of the key"
+    suite=resource SAB_GROUPS=""; k="$(clean_key)"
+    SAB_GROUPS="resource:k7"; [ "$(clean_key)" != "$k" ] || check same differ "the groups are part of the key"
+    check "$(SAB_GROUPS="compound:G2,lever resource:k7" arm_groups compound)" "G2 lever" "an arm reads its own groups"
+    # a group name that is no group FAILS each script that takes the selector
+    check "$(COMPOUND_ONLY=nosuch bash "$SCRIPT_DIR/../compound/run_compound_unit.sh" 2>/dev/null | tail -1)" \
+        "test-compound: FAIL" "compound refuses an unknown group"
+    check "$(RESOURCE_ONLY=nosuch PCREC=/bin/true bash "$SCRIPT_DIR/../resource/run_resource_tests.sh" 2>/dev/null | tail -1)" \
+        "checks failed: 1" "resource refuses an unknown group"
+    SAB_GROUPS=""
+    # what a selected compound run prints at its end, through the reader the arm uses (r446 F1)
+    . "$SCRIPT_DIR/../compound/verdict_lines.sh"
+    { echo "FAIL: one"; echo "FAIL: two"; compound_verdict_lines "k184 declines" 2 1; } > "$d/sel.log"
+    check "$(compound_count "$d/sel.log")" 2 "a selected compound run's failures are read"
+    compound_verdict_lines "k184" 1 0 > "$d/sel.log"
+    check "$(compound_count "$d/sel.log")" 0 "a selected compound run's pass is read"
 
     # clean_baseline: one run per key, whoever asks; the dead are taken over; rc 1
     # and a reason where it cannot run or cannot say so.
@@ -1889,6 +1967,7 @@ run_one() {
         SAB_COUNT=1
         SAB_HARNESS_TARGET=""
         SAB_HARNESS_RXTFLAGS=""
+        SAB_GROUPS=""
         SAB_DOC_FIGURE=""
         # [DD-14 wave B+C] THE EXPECTATION, CHECKED. Absent means DETECTED --
         # the overwhelmingly common case, and the one a new row should have to
@@ -1923,6 +2002,29 @@ run_one() {
                 echo "FATAL[$(basename "$sab_path")]: $v not set" >&2
                 exit 2
             fi
+        done
+        for w in $SAB_GROUPS; do
+            case "$w" in
+                compound:?*|resource:?*) case " $SAB_SUITES " in *" ${w%%:*} "*) continue ;; esac ;;
+            esac
+            echo "FATAL[$(basename "$sab_path")]: SAB_GROUPS word '$w' is not ARM:GROUP,.. for a compound or resource arm in SAB_SUITES" >&2
+            exit 2
+        done
+        # a renamed group or corpus file is refused here, not found by the next run of the row (r446 F5)
+        for w in $SAB_GROUPS; do
+            gs=tests/compound/run_compound_unit.sh
+            [ "${w%%:*}" = compound ] || gs=tests/resource/run_resource_tests.sh
+            declared=" $(sed -n 's/^GROUPS_ALL="\(.*\)"$/\1/p' "$ROOT_DIR/$gs") "
+            for g in $(SAB_GROUPS="$w" arm_groups "${w%%:*}"); do
+                case "$declared" in *" $g "*) continue ;; esac
+                echo "FATAL[$(basename "$sab_path")]: SAB_GROUPS names '$g', which is not in GROUPS_ALL of $gs" >&2
+                exit 2
+            done
+        done
+        for w in $SAB_HARNESS_TARGET; do
+            [ -e "$ROOT_DIR/$w" ] && continue
+            echo "FATAL[$(basename "$sab_path")]: SAB_HARNESS_TARGET names '$w', which is not in the tree" >&2
+            exit 2
         done
         # A TYPO MUST NOT READ AS "DETECTED". `SAB_EXPECT=UNDETECED` silently
         # falling back to the default would turn a checked claim back into an
@@ -2448,6 +2550,7 @@ run_one() {
         any_nocompile=0     # an arm's log shows compiled code failing (CHK-1)
         nocompile_arms=()
         red_arms=()         # arms the CLEAN tree does not pass (K225), for the verdict
+        zero_arms=()        # arms that ran and caught nothing, for the summary (r446 F3)
 
         # run_arm: the arm `$suite` on the tree `$tree` (`$pcrec`, `$lib`), its logs in
         # `$work`; clean_arm_run runs the same text on the clean tree, so an arm
@@ -2841,7 +2944,8 @@ run_one() {
                 # the cap's TRUE side (an over-cap pattern refused, and
                 # re-accepted when the raise-only override is raised past it),
                 # which is what S193 scores against.
-                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/resource/run_resource_tests.sh" \
+                PCREC="$pcrec" RESOURCE_ONLY="$(arm_groups resource)" \
+                    "${ARMT[@]}" bash "$tree/tests/resource/run_resource_tests.sh" \
                     > "$work/resource.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/resource.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/resource.log" | grep -oE '[0-9]+')"
@@ -3535,17 +3639,21 @@ run_one() {
                 score_arm "$work/reject.log" "$f" "reject:${f:-ERR}fail/${p:-?}pass"
                 ;;
             harness)
-                local target_arg=()
-                [ -n "$SAB_HARNESS_TARGET" ] && target_arg=("$tree/$SAB_HARNESS_TARGET")
+                local target_arg=() t
+                for t in $SAB_HARNESS_TARGET; do target_arg+=("$tree/$t"); done
                 # [TT-8 FIX] PROCS explicit, never inherited: see INNER_PROCS
                 # above. run.sh reads PROCS itself to size its per-file
-                # worker dispatch.
-                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" \
+                # worker dispatch. RXTVM=1 asks for the VM re-run that `make
+                # test-corpus` has (K289): one run holds the ordinary cases and
+                # the re-run's, so a plant in VM code is seen on a pattern the
+                # DFA takes by default, on the plant side and the clean side alike.
+                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" RXTVM=1 \
                     RXTFLAGS="${SAB_HARNESS_RXTFLAGS:-${RXTFLAGS:-}}" \
                     "${ARMT[@]}" bash "$tree/tests/harness/run.sh" "${target_arg[@]}" \
                     > "$work/harness.log" 2>&1
                 p="$(grep -m1 '^cases passed:' "$work/harness.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^cases failed:' "$work/harness.log" | grep -oE '[0-9]+')"
+                [ "${p:-0}" != 0 ] || [ "${f:-0}" != 0 ] || f=""    # no case ran: unmeasured
                 score_arm "$work/harness.log" "$f" "corpus:${f:-ERR}fail/${p:-?}pass"
                 ;;
             registry)
@@ -3698,6 +3806,14 @@ run_one() {
                 f="$(grep -m1 '^cases failed:' "$work/cli.log" | grep -oE '[0-9]+')"
                 score_arm "$work/cli.log" "$f" "cli:${f:-ERR}fail/${p:-?}pass"
                 ;;
+            vmrerun)
+                # (K289) tests/harness/vm_rerun_check.sh.
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/harness/vm_rerun_check.sh" \
+                    > "$work/vmrerun.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/vmrerun.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/vmrerun.log" | grep -oE '[0-9]+')"
+                score_arm "$work/vmrerun.log" "$f" "vmrerun:${f:-ERR}fail/${p:-?}pass"
+                ;;
             rxtsource)
                 # [DD-13b.W1.1] tests/rxtsource/run_rxtsource_tests.sh —
                 # INV-COMPAT: that growing the `.rxt` format changed no
@@ -3760,14 +3876,9 @@ run_one() {
                 # its unit drive links the tree's own libpcrec.a, every check
                 # reads the tree's build/pcrec and build/pcrec-harness.
                 PCREC="$tree/build/pcrec" PCREC_HARNESS="$tree/build/pcrec-harness" \
-                    CC="$CC" TMPDIR="$work" EVERY=8 \
+                    CC="$CC" TMPDIR="$work" EVERY=8 COMPOUND_ONLY="$(arm_groups compound)" \
                     "${ARMT[@]}" bash "$tree/tests/compound/run_compound_unit.sh" > "$work/compound.log" 2>&1
-                case "$(grep -m1 '^test-compound: ' "$work/compound.log")" in
-                    "test-compound: PASS") f=0 ;;
-                    "test-compound: FAIL") f="$(grep -cE '^FAIL' "$work/compound.log")"
-                                           [ "$f" -gt 0 ] || f=1 ;;
-                    *) f="" ;;
-                esac
+                f="$(compound_count "$work/compound.log")"
                 score_arm "$work/compound.log" "$f" "compound:${f:-ERR}fail"
                 ;;
             kitproof)
@@ -3920,6 +4031,14 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/dfahatstruct.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/dfahatstruct.log" | grep -oE '[0-9]+')"
                 score_arm "$work/dfahatstruct.log" "$f" "dfahatstruct:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            memfnrows)
+                # tests/memfn/run_rows.sh (see the vocabulary entry above).
+                CC="$CC" TMPDIR="$work" "${ARMT[@]}" bash "$tree/tests/memfn/run_rows.sh" \
+                    > "$work/memfnrows.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/memfnrows.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/memfnrows.log" | grep -oE '[0-9]+')"
+                score_arm "$work/memfnrows.log" "$f" "memfnrows:${f:-ERR}fail/${p:-?}pass"
                 ;;
             mfclass)
                 # tests/memfn/run_class_population.sh (see the vocabulary entry above).
@@ -4314,6 +4433,16 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/g2v.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/g2v.log" | grep -oE '[0-9]+')"
                 score_arm "$work/g2v.log" "$f" "g2v:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            g2wv)
+                # [MEMFN] R-64 U3 memfn/tests/run_g2_win.sh --wv (G2-WV) — see
+                # the vocabulary entry above. Runs the sabotaged tree's own
+                # build/pcrec.
+                CC="$CC" TMPDIR="$work" \
+                    "${ARMT[@]}" bash "$tree/memfn/tests/run_g2_win.sh" --wv > "$work/g2wv.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/g2wv.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/g2wv.log" | grep -oE '[0-9]+')"
+                score_arm "$work/g2wv.log" "$f" "g2wv:${f:-ERR}fail/${p:-?}pass"
                 ;;
             g2n)
                 # [MEMFN] R-48 N3 memfn/tests/g2n/run_g2n.sh (G2-N) — see the
@@ -4716,6 +4845,9 @@ run_one() {
         [ "$any_fail" -eq 1 ] && [ "${#red_arms[@]}" -gt 0 ] && \
             verdict="$verdict (not by ${red_arms[*]}: the clean tree does not pass there)"
 
+        [ "${#zero_arms[@]}" -eq 0 ] || case "$verdict" in DETECTED*)
+            printf '%s\t%s\n' "$SAB_ID" "$(IFS=' '; echo "${zero_arms[*]}")" >> "$results_file.zero" ;;
+        esac
         bits_joined="$(IFS=,; echo "${suite_bits[*]}")"
         printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
             "$SAB_ID" "$SAB_FILE" "$SAB_DESC" "$SAB_SUITES" "$bits_joined" "$verdict"
@@ -4942,7 +5074,12 @@ if [ "${retired_skipped:-0}" -gt 0 ]; then
     vrows 'SKIPPED-retired' | cut -f1 | sed 's/^/    - /'
 fi
 
-rm -f "$results_file" "$results_file.rows"
+if [ -s "$results_file.zero" ]; then
+    echo
+    echo "*** $(wc -l < "$results_file.zero" | tr -d ' ') DETECTED row(s) with an arm that caught nothing (row: arms): ***"
+    LC_ALL=C sort "$results_file.zero" | sed 's/^\([^\t]*\)\t/    - \1: /'
+fi
+rm -f "$results_file" "$results_file.rows" "$results_file.zero"
 if [ "$KEEP" != "1" ]; then
     [ -n "${rowdir:-}" ] && rm -rf "$rowdir"
     # KEPT when the caller supplied MECH_SCRATCH -- that is exactly what the

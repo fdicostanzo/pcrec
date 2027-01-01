@@ -1,0 +1,3 @@
+RED level w16 at -march=x86-64 -mno-sse -msse2: /var/tmp/pcrec-claude/scratch/r64u3fix2/x86old/lv_w16.c:1408:12: error: call to undeclared function 'g2vu1_mf1_wv__w32'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+GREEN level w32 (kept 98 functions; wv: 3 ) at -march=x86-64 -mno-sse -mavx2
+rc=1

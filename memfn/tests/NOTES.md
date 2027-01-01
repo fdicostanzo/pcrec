@@ -70,7 +70,8 @@ featureless target; a host family with no level (aarch64 before N2) reads admiss
 counted, and the per-family floors (NEEDS_FLOOR, FLOOR_VOCAB) apply unconditionally, so a SKIP under a floor > 0
 is a MISMATCH; level stamps are distinct tokens; the needs-suffice cell renders BOTH G2 generators (g2_simd_gen,
 g2_vspan_gen) at the widest host-family level, keeps the `#include` lines above BEGIN and the marked `^static`
-blocks by the name grammar (selectors dropped), and instantiates each kept function by one extern use; the
+blocks by the name grammar (stamped helpers by stamp; every other block iff each function of the text it
+calls is kept, a fixpoint, R-12 r64u3fix2: no selector name list), and instantiates each kept function by one extern use; the
 compiler is the caller's (TARGETS_GCC="$(CC)" from make, strict and run_targets.sh); every gcc exit status but 0
 is a MISMATCH. Drilled against the built check by docs/design/memfn/neon_v/n0_built_drill.sh (planted RED, tree
 GREEN). G2_TEXT_DIR (drills only) supplies the two rendered files.

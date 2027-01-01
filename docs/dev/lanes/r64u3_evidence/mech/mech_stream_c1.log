@@ -1,0 +1,22 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+[ORACLE-LINK] libpcre2 resolved: 10.48 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== pcrec sabotage detection matrix (MECH-1) ==
+tree SHA measured: a56792d68a5a6d8808d110386fe9ab4a41d7268b (working tree has UNCOMMITTED changes not reflected below — this matrix measures committed HEAD only, per MECH-2: sabotage trees are 'git archive HEAD', never a copy of a dirty working tree)
+scratch root: /var/tmp/pcrec-claude/pcrec-mech-sabotage.eSC1Wg
+
+reach reference: clean tree built at a56792d68a5a6d8808d110386fe9ab4a41d7268b (/var/tmp/pcrec-claude/pcrec-mech-sabotage.eSC1Wg/_clean/tree)
+
+-- running S5658_wv_level_row_at_off.sh --
+S5658-wv-level-row-at-off	memfn/src/window_find.c	the walk's level rows are admitted at -fno-memfn-simd, so the OFF artifact carries the walk selector and a level body	simdfloor	reach:ok(1/1),simdfloor:20914fail/43310pass	DETECTED
+-- running S5892_wv_pair_names_undefined_macro.sh --
+S5892-wv-pair-names-undefined-macro	memfn/src/window_find.c	the walk's vector redefinition pair names a macro the OFF text does not define, so the statement keeps the scalar loop and the pair redefines nothing the artifact uses	simdfloor	reach:ok(1/1),simdfloor:2289fail/43418pass	DETECTED
+
+== detection matrix ==
+id                                   file                     edit                                                                                                                                                                     suites run  results                                      verdict
+S5658-wv-level-row-at-off            memfn/src/window_find.c  the walk's level rows are admitted at -fno-memfn-simd, so the OFF artifact carries the walk selector and a level body                                                    simdfloor   reach:ok(1/1),simdfloor:20914fail/43310pass  DETECTED
+S5892-wv-pair-names-undefined-macro  memfn/src/window_find.c  the walk's vector redefinition pair names a macro the OFF text does not define, so the statement keeps the scalar loop and the pair redefines nothing the artifact uses  simdfloor   reach:ok(1/1),simdfloor:2289fail/43418pass   DETECTED
+clean-tree run: arm-simdfloor 1396 s
+
+
+== mech run COMPLETE: 2 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0, oracle-skipped: 0, git-skipped: 0, retired-skipped: 0, other-family-skipped: 0) at a56792d68a5a6d8808d110386fe9ab4a41d7268b ==
+rc=0

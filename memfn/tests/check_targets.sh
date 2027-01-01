@@ -71,7 +71,8 @@
 # levels' RENDERED text must compile at the floor + enable(each need) alone,
 # so a level that under-declares its needs (avx for avx2: S726) is red. The
 # text is every G2 generator's (g2_simd_gen.c, g2_vspan_gen.c) at the widest
-# host-family level's test_march, cut by markers and a name grammar and
+# host-family level's test_march, cut by markers, a name grammar and a
+# callee fixpoint, and
 # INSTANTIATED (the cell's own comment, below). Needs build/libpcrec.a
 # (LIBPCREC overrides); G2_TEXT_DIR (drills only) supplies the two rendered
 # files instead.
@@ -138,7 +139,7 @@ fold() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
 docline() { [ -n "$2" ] && [ "${#2}" -le 100 ] && ! printf '%s' "$2" | grep -q '[#_{};\\"|]' ||
     mismatch "$1: '$2' is not a plain-English line (empty, over 100 bytes, or C text)"; }
 sorted_list() { printf '%s' "$1" | tr ',' '\n' | LC_ALL=C sort | paste -sd, -; }
-repeats() { printf '%s\n' "$1" | tr ',' '\n' | LC_ALL=C sort | uniq -d | paste -sd, -; }
+repeats() { printf '%s\n' "$1" | tr ',' '\n' | LC_ALL=C sort | LC_ALL=C uniq -d | paste -sd, -; }
 
 # A facts field: tokens, comma-separated, or empty -- never emitter text.
 tokens() { [ -z "$2" ] || printf '%s' "$2" | grep -qxE '[a-z0-9][a-z0-9.-]*(,[a-z0-9][a-z0-9.-]*)*' ||
@@ -468,11 +469,16 @@ esac
 # GRAMMAR: strip every `__attribute__((...))`, the name is the identifier
 # before the parameter list, a STAMPED helper's name ends `__<stamp>` or
 # `__<stamp>_b`. A level's cell keeps a stamped helper iff its stamp is the
-# level's own or a lesser width's of its family, keeps `__body` and unstamped
-# helpers (g2_simd_gen's loaders), and DROPS selectors and wrappers by the
-# generators' name rules: g2_simd_gen's `g2v_[fc]<N>` and the kit's V selector
-# `<pfx>_mf<N>_vs<i>` (block_span.md §4.1; its callee is a stamped helper a
-# lesser cell drops). Then ONE EXTERN USE PER KEPT FUNCTION,
+# level's own or a lesser width's of its family (and `__body`), and keeps an
+# UNSTAMPED block (loaders, selectors, wrappers) iff every function defined in
+# the same text that its body names is kept: a dropped callee drops its
+# callers, computed as a FIXPOINT (R-12, r64u3fix2). No selector name list:
+# the earlier two (`g2v_[fc]<N>`, `<pfx>_mf<N>_vs<i>`) missed U3's walk
+# selector `<H>wv`, so the x86 w16 cell kept it over a dropped `__w32` (K35).
+# A stamped helper is judged by its stamp alone, so one that calls a wider
+# helper stays in and the compile reds it. cut_control holds the cut on a
+# synthetic text (a new selector name, a wrapper before it) on every host.
+# Then ONE EXTERN USE PER KEPT FUNCTION,
 # `__typeof__(&f) g2n_use_f = &f;`, so the compiler INSTANTIATES what the cell
 # keeps (gcc and clang never instantiate an unused always_inline chain, every
 # V helper: without it the compile cannot fail on V text, r214 N0-1). A level
@@ -515,13 +521,48 @@ cut_cell() {
               if (match(l, /[A-Za-z_][A-Za-z0-9_]*\(/)) nm = substr(l, RSTART, RLENGTH - 1)
               one = ($0 ~ /\{.*\}[ \t]*$/) }
           buf = buf $0 "\n"
-          if (one || $0 ~ /^}/) { d = 0; keep = 1
-              if (match(nm, /__[a-z0-9]+(_b)?$/)) { s = substr(nm, RSTART + 2); sub(/_b$/, "", s); keep = (s in ok) }
-              else if (nm ~ /^g2v_[fc][0-9]+$/) keep = 0
-              else if (nm ~ /_mf[0-9]+_vs[0-9]+$/) keep = 0
-              if (keep) { printf "%s", buf; if (nm != "") kept[++nk] = nm } } }
-        END { for (i = 1; i <= nk; i++) { printf "__typeof__(&%s) g2n_use_%s = &%s;\n", kept[i], kept[i], kept[i]; print kept[i] > names } }' "$1"
+          if (one || $0 ~ /^}/) { d = 0; nb++; txt[nb] = buf; bn[nb] = nm; st[nb] = 0; keep[nb] = 1
+              if (nm != "") def[nm] = nb
+              if (match(nm, /__[a-z0-9]+(_b)?$/)) { s = substr(nm, RSTART + 2); sub(/_b$/, "", s); st[nb] = 1; keep[nb] = (s in ok) } } }
+        END {
+            # THE CALLEE FIXPOINT (R-12): an unstamped block is kept iff every
+            # function DEFINED IN THIS TEXT that its body names is kept; a
+            # dropped callee drops its callers, to a fixpoint. No name list.
+            for (i = 1; i <= nb; i++) { b = txt[i]
+                gsub(/"([^"\\]|\\.)*"/, "", b); gsub(/\/\*([^*]|\*+[^*\/])*\*+\//, "", b); ids[i] = " "
+                while (match(b, /[A-Za-z_][A-Za-z0-9_]*/)) { t = substr(b, RSTART, RLENGTH); b = substr(b, RSTART + RLENGTH)
+                    if ((t in def) && t != bn[i]) ids[i] = ids[i] t " " } }
+            do { ch = 0
+                for (i = 1; i <= nb; i++) { if (st[i] || !keep[i]) continue
+                    m = split(ids[i], c, " ")
+                    for (j = 1; j <= m; j++) if (!keep[def[c[j]]]) { keep[i] = 0; ch = 1; break } } } while (ch)
+            for (i = 1; i <= nb; i++) if (keep[i]) { printf "%s", txt[i]; if (bn[i] != "") kept[++nk] = bn[i] }
+            for (i = 1; i <= nk; i++) { printf "__typeof__(&%s) g2n_use_%s = &%s;\n", kept[i], kept[i], kept[i]; print kept[i] > names } }' "$1"
 }
+# THE CUT'S OWN CONTROL (R-12; runs on every host, the cut is plain awk): a
+# synthetic text whose selector has a name no generator uses (`ctlq_pick7`),
+# called by a wrapper written BEFORE it (`ctlq_outer`, so one forward pass is
+# not enough), over a wider
+# stamped helper. The w16 cell must drop both and keep the rest; the w16,w32
+# cell keeps all five. A name-list cut keeps the selector at w16 (red).
+cut_control() {
+    local cd; cd="$(mktemp -d "${TMPDIR:-/var/tmp}/targets-cutctl.XXXXXX")" || { mismatch "cut control: no scratch directory"; return; }
+    printf '%s\n' '#include <stddef.h>' '/* G2V KIT TEXT BEGIN */' \
+        'static int ctl__w16(int x) { return x; }' \
+        'static int ctl__w32(int x) { return x + 1; }' \
+        'static int ctlq_outer(int x)' '{' '    return ctlq_pick7(x) + 1;' '}' \
+        'static int ctlq_pick7(int x) { return ctl__w32(x); }' \
+        'static int ctlq_free(int x) { return ctl__w16(x); }' '/* G2V KIT TEXT END */' > "$cd/t.c"
+    local got16 got32
+    cut_cell "$cd/t.c" w16 "$cd/n16" > /dev/null; got16="$(LC_ALL=C sort "$cd/n16" | paste -sd, -)"
+    cut_cell "$cd/t.c" w16,w32 "$cd/n32" > /dev/null; got32="$(LC_ALL=C sort "$cd/n32" | paste -sd, -)"
+    [ "$got16" = "ctl__w16,ctlq_free" ] ||
+        mismatch "cut control: the w16 cell of the synthetic text kept '$got16', not 'ctl__w16,ctlq_free' (a selector over a dropped wider helper must drop, with its callers)"
+    [ "$got32" = "ctl__w16,ctl__w32,ctlq_free,ctlq_outer,ctlq_pick7" ] ||
+        mismatch "cut control: the w16,w32 cell of the synthetic text kept '$got32', not all five"
+    rm -rf "$cd"
+}
+cut_control
 for l in "${lvls[@]}"; do
     [ -n "$host" ] && [ -n "${fam_name[$host]+x}" ] && [ "${lvl_fam[$l]}" = "${fam_name[$host]}" ] && continue
     needsskip=$((needsskip + 1))   # another family's level (N0-7 (a))

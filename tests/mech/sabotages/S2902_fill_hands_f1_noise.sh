@@ -6,6 +6,7 @@
 SAB_ID="S2902-fill-hands-f1-noise"
 SAB_FILE="src/gen/memfn_sites.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:measures"
 SAB_DESC='(c) the fill reads the noise TEXT column whatever the format, so a format-1 row with numeric noise text is handed as MEASURED'
 SAB_DOC_FIGURE='MEASURED by lane s2a planted and reverted (docs/dev/lanes/s2a_report.md, the sabotage table); exact re-run: bash tests/mech/run_sabotage_matrix.sh S2902.'
 SAB_EXPECT=DETECTED

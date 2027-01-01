@@ -6,6 +6,7 @@
 SAB_ID="S4827-step-memo-never-hits"
 SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="resource"
+SAB_GROUPS="resource:subset"
 SAB_DESC="the step memo is never asked, so every transition walks its closure again (K193): no answer moves, the closures of a wide alternation walk about 40 NFA states per element where 2 are needed"
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4827."
 SAB_REACH_POP="tests/resource/run_resource_tests.sh|^subset_case |5"

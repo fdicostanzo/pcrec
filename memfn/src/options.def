@@ -164,6 +164,26 @@ MF_OPT("walk-vector", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "machine code, and those bytes count toward the size caps (a pattern at a cap's edge can "
        "change form); denied, the artifact's text is the build before's, byte for byte, at every "
        "setting, level and target")
+/* R-64 U3 (walk_vector.md §4.6; D155 item 7, one deny per (form, level), on
+ * the vrun-w16/vrun-w32 and span-vector-q16 precedent): the walk form's
+ * level rows (formlevels.def walk-vector-w32/-w16/-q16), read as their
+ * `opt` by kit_walk over window_find.c's wv_table. Denied, the row is
+ * skipped and the next one (or none: the walk macro alone, its loop) takes
+ * the site. Layer SIMD: inert at -fno-memfn-simd. `walk-vector` still
+ * denies every level. CALLER-FACING (D195, D212 add. 3): each level can be
+ * slower, which U3's timing rule judges (CANDIDATE rows, D155 Q-R9-2). */
+MF_OPT("walk-vector-w32", MF_OPT_DENY, MF_B_ANY, MF_L_SIMD,
+       "a window search's stop is found 32 bytes per step with the target's 32-byte vectors; "
+       "denied, 16 bytes per step where the target admits that and the stop's set allows it, "
+       "else byte by byte; -fmemfn-simd=x86-64-v3 only")
+MF_OPT("walk-vector-w16", MF_OPT_DENY, MF_B_ANY, MF_L_SIMD,
+       "a window search's stop is found 16 bytes per step with the target's 16-byte vectors "
+       "where the stop's set is at most three bytes or four ranges (and, under the 32-byte "
+       "level, for the spans shorter than 32 bytes); denied, byte by byte there; x86 only")
+MF_OPT("walk-vector-q16", MF_OPT_DENY, MF_B_ANY, MF_L_SIMD,
+       "a window search's stop is found 16 bytes per step with the target's 16-byte vector "
+       "table lookups (arm64); denied, byte by byte as at -fno-memfn-simd; "
+       "-fmemfn-simd=armv8-a only")
 /* R-38 Part D (part_d.md rev 4 §5.1 D2 [r1pd F6]; D174 name): the run
  * reply's verified extent may hold positions of three or more members, each
  * tested against its full set. Denied, EVERY stretch mode is clipped to the

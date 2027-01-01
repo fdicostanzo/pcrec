@@ -16,6 +16,7 @@
 SAB_ID="S196-rxt-flags-carry"
 SAB_FILE="tests/harness/run.sh"
 SAB_SUITES="rxtsource harness"
+SAB_HARNESS_TARGET="tests/base/caseless.rxt"
 SAB_DESC="run.sh stops resetting cur_flags at a pattern line, so 'flags i' leaks into every following block in the same file"
 SAB_REACH_POP="tests/base/caseless.rxt|^flags |1"
 # [DD-13b.W23.3] RE-ANCHORED, AND THE COUNT MOVED 1 -> 2 FOR A REASON

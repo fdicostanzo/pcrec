@@ -1,0 +1,3 @@
+S5982 plant-reach=NO-WALK-ROW clean-expect=WALK-ROW
+S5983 plant-reach=HOLD-DECLARED clean-expect=HOLD-DECLARED
+S5984 plant-reach=PAIR clean-expect=PAIR

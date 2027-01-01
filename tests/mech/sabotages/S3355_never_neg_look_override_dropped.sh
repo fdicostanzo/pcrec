@@ -5,6 +5,7 @@
 SAB_ID='S3355-never-neg-look-override-dropped'
 SAB_FILE='src/core/internal.h'
 SAB_SUITES='compound'
+SAB_GROUPS="compound:B2"
 SAB_DESC='pcrec_ast_row reads a negative lookaround'\''s NEVER as the kind row'\''s BODY, so a negative lookaround of a never body reads never and the split derivation prunes a live arm'
 SAB_DOC_FIGURE='HAND-MEASURED by lane l1fix 2026-11-19: B2 1 failure (hand4:r53negnever, never disagrees); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3355.'
 SAB_REACH_POP='docs/design/compound/twin/results/cases2_owed.tsv|^hand4:r53negnever[[:space:]]byte[[:space:]]5e617c283f215e296224[[:space:]]|1'

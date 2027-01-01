@@ -1,0 +1,11 @@
+== test-rxtsource only-at-tip:
+== test-rxtsource only-at-base:
+ block	ROOT/tests/code/geoip.rxt	8			\\b(\\d{1,3}(?:\\.\\d{1,3}){3})\\b(?C`c: return geo_is_private(RX_CAP_P(1), (size_t)RX_CAP_LEN(1)) ? RX_FAIL : RX_PASS;`)		all						
+ block	ROOT/tests/code/ipv4.rxt	10			^(\\d{1,3})(?C`c: return octet_le255(RX_CAP_P(1), RX_CAP_LEN(1)) ? RX_PASS : RX_FAIL;`)\\.(\\d{1,3})(?C`c: return octet_le255(RX_CAP_P(2), RX_CAP_LEN(2)) ? RX_PASS : RX_FAIL;`)\\.(\\d
+ block	ROOT/tests/code/ipv4.rxt	24			^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$(?C`c: return all_le255(RX_SUBJ, ctx->caps, 4) ? RX_PASS : RX_FAIL;`)								
+ block	ROOT/tests/code/macros.rxt	10			a(?C`c: return RX_POS == 1 && RX_START == 0 && RX_LEN == 3 ? RX_PASS : RX_FAIL;`)bc									
++block	/privateROOT/tests/code/frag/pin2_ok.rxt	7			(\\d+)(?C`c: return RX_CAP_LEN(1) >= 2 ? RX_PASS : RX_FAIL;`)x								
+-block	/privateROOT/tests/code/frag/pin2_ok.rxt	7			(\\d+)(?C`c: return RX_CAP_LEN(1) >= 2 ? RX_PASS : RX_FAIL;`)x									
+-block	ROOT/tests/code/frag/pin2_ok.rxt	7			(\\d+)(?C`c: return RX_CAP_LEN(1) >= 2 ? RX_PASS : RX_FAIL;`)x								
+FAIL: C1 leg A != leg B — pcrec's parser and run.sh's disagree about what the corpus says:
+FAIL: C1 leg B != leg C — run.sh's parser and verify_rxt.py's disagree:

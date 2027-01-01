@@ -3,6 +3,7 @@
 SAB_ID="S5359-part-retried-without-its-engine"
 SAB_FILE="src/core/compile.c"
 SAB_SUITES="compound"
+SAB_GROUPS="compound:k235"
 SAB_DESC='the lookaround retry row is offered to a compound part bound to the DFA'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S5359."
 SAB_REACH_POP='tests/compound/run_compound_unit.sh|^"\$DRIVE" walk-faults|1'

@@ -1,0 +1,91 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+== 1. the kit's target table check ==
+PASS: targets-check: host cell gcc-m32 SKIPPED (gcc-16 -m32 -E failed)
+targets-check: host cell gcc-mx32 SKIPPED (gcc-16 -mx32 -E failed)
+targets-check: needs suffice: level LV_A64_Q16 (stamp q16) compiled at -march=armv8-a+nosimd+simd
+targets-check: ok: 2 families, 4 targets, 1 compared against gcc-16 -march, 2 skipped (another family), host MF_FAM_AARCH64, 2 host cells (2 skipped), level admission 1 admitted + 1 refused against gcc-16, features complete at 1 targets over 1 vocabulary tokens, needs suffice at 1 levels (2 skipped), 0 host-family legs SKIPPED (rule 3)
+== 2. the entries ==
+PASS: the table lists 4 targets and 2 families (got 4, 2)
+PASS: target 'generic' parses (generic)
+PASS: target 'generic': canonical 'generic', family none, needs '', features '', no region
+PASS: target 'x86-64' parses (x86-64)
+PASS: target 'x86-64': canonical 'x86-64', family amd64, needs 'sse2', features 'fxsr,mmx,sse,sse2', a region
+PASS: target x86-64: its region pushes its needs for gcc and clang, no arch=
+PASS: target 'x86-64-v3' parses (x86-64-v3)
+PASS: target 'x86-64-v3': canonical 'x86-64-v3', family amd64, needs 'avx2,bmi,bmi2,cx16,f16c,fma,lzcnt,movbe,popcnt,sahf,sse4.1,sse4.2,ssse3,xsave', features 'avx,avx2,bmi,bmi2,cx16,f16c,fma,fxsr,lzcnt,mmx,movbe,popcnt,sahf,sse,sse2,sse3,sse4.1,sse4.2,ssse3,xsave', a region
+PASS: target x86-64-v3: its region pushes its needs for gcc and clang, no arch=
+PASS: target 'armv8-a' parses (armv8-a)
+PASS: target 'armv8-a': canonical 'armv8-a', family arm64, needs '', features 'neon', no region
+PASS: target 'X86-64' parses (x86-64)
+PASS: target 'X86-64': canonical 'x86-64', family amd64, needs 'sse2', features 'fxsr,mmx,sse,sse2', a region
+PASS: target x86-64: its region pushes its needs for gcc and clang, no arch=
+PASS: target 'X86-64-V3' parses (x86-64-v3)
+PASS: target 'X86-64-V3': canonical 'x86-64-v3', family amd64, needs 'avx2,bmi,bmi2,cx16,f16c,fma,lzcnt,movbe,popcnt,sahf,sse4.1,sse4.2,ssse3,xsave', features 'avx,avx2,bmi,bmi2,cx16,f16c,fma,fxsr,lzcnt,mmx,movbe,popcnt,sahf,sse,sse2,sse3,sse4.1,sse4.2,ssse3,xsave', a region
+PASS: target x86-64-v3: its region pushes its needs for gcc and clang, no arch=
+PASS: target 'ARMv8-A' parses (armv8-a)
+PASS: target 'ARMv8-A': canonical 'armv8-a', family arm64, needs '', features 'neon', no region
+PASS: target 'GENERIC' parses (generic)
+PASS: target 'GENERIC': canonical 'generic', family none, needs '', features '', no region
+PASS: every listed target and family parses to its own row
+PASS: every listed row has its C spelling; a copy of a row and NULL have none
+PASS: target x86-64-v4 (no kit level needs it, D77): refused with the kit's text ('unknown CPU target 'x86-64-v4' (known: generic x86-64 x86-64-v3 armv8-a)')
+PASS: target 'x86' (a prefix of a token): refused with the kit's text ('unknown CPU target 'x86' (known: generic x86-64 x86-64-v3 armv8-a)')
+PASS: target 'x86-64 ' (a trailing blank): refused with the kit's text ('unknown CPU target 'x86-64 ' (known: generic x86-64 x86-64-v3 armv8-a)')
+PASS: target 'x86-64-v3x' (a token plus a byte): refused with the kit's text ('unknown CPU target 'x86-64-v3x' (known: generic x86-64 x86-64-v3 armv8-a)')
+PASS: an empty target: refused with the kit's text ('an empty CPU target (known: generic x86-64 x86-64-v3 armv8-a)')
+PASS: family riscv: refused with the kit's text ('unknown CPU family 'riscv' (known: amd64 arm64)')
+PASS: family generic (the portable target has no family): refused with the kit's text ('unknown CPU family 'generic' (known: amd64 arm64)')
+PASS: target amd64 (a family, not a target): refused with the kit's text ('unknown CPU target 'amd64' (known: generic x86-64 x86-64-v3 armv8-a)')
+PASS: target arm64 (a family, not a target): refused with the kit's text ('unknown CPU target 'arm64' (known: generic x86-64 x86-64-v3 armv8-a)')
+PASS: target x86_64 (`_` is not `-`): refused with the kit's text ('unknown CPU target 'x86_64' (known: generic x86-64 x86-64-v3 armv8-a)')
+PASS: family x86_64 (the Go name is amd64): refused with the kit's text ('unknown CPU family 'x86_64' (known: amd64 arm64)')
+PASS: family aarch64 (the Go name is arm64): refused with the kit's text ('unknown CPU family 'aarch64' (known: amd64 arm64)')
+PASS: family x86-64 (a target, not a family): refused with the kit's text ('unknown CPU family 'x86-64' (known: amd64 arm64)')
+PASS: family armv8-a (a target, not a family): refused with the kit's text ('unknown CPU family 'armv8-a' (known: amd64 arm64)')
+PASS: target x86_64_v3 (`_` is not `-`): refused with the kit's text ('unknown CPU target 'x86_64_v3' (known: generic x86-64 x86-64-v3 armv8-a)')
+PASS: family x86-64-v3 (a target, not a family): refused with the kit's text ('unknown CPU family 'x86-64-v3' (known: amd64 arm64)')
+PASS: an empty family: refused with the kit's text ('an empty CPU family (known: amd64 arm64)')
+PASS: target: only `len` bytes are read ('x86-64-v3', 6 -> x86-64)
+PASS: target: a refusal into a short buffer is truncated and terminated
+PASS: target: n 0 and a NULL token are safe
+PASS: no token names both a family and a target
+PASS: family amd64: default list 'x86-64'
+PASS: family arm64: default list 'armv8-a'
+PASS: family 'AMD64' parses as amd64 (case-blind)
+PASS: family amd64: its C guard is an #if ... #error on the architecture, excluding ILP32
+PASS: each family's targets point at its row
+PASS: the portable target is generic: no family, needs, features or region
+PASS: every target and family has a doc line
+PASS: the host family's default list is the host default (no family: the portable token)
+PASS: the host default list on a arm64 host is 'armv8-a' (got 'armv8-a')
+PASS: admission generic: the kernel renders ()
+PASS: admission generic: no CPU conditional in the kit's text (0)
+PASS: admission generic: helpers w16 no, w32 no
+PASS: admission generic: includes 0x0 (want 0x0), no #include in the text
+PASS: admission generic: the selector is one call, to ka__body
+PASS: admission x86-64: the kernel renders ()
+PASS: admission x86-64: no CPU conditional in the kit's text (0)
+PASS: admission x86-64: helpers w16 yes, w32 no
+PASS: admission x86-64: includes 0x2 (want 0x2), no #include in the text
+PASS: admission x86-64: the selector is one call, to ka__w16
+PASS: admission x86-64-v3: the kernel renders ()
+PASS: admission x86-64-v3: no CPU conditional in the kit's text (0)
+PASS: admission x86-64-v3: helpers w16 yes, w32 yes
+PASS: admission x86-64-v3: includes 0x6 (want 0x6), no #include in the text
+PASS: admission x86-64-v3: the selector is one call, to ka__w32
+PASS: admission armv8-a: the kernel renders ()
+PASS: admission armv8-a: no CPU conditional in the kit's text (0)
+PASS: admission armv8-a: helpers w16 no, w32 no
+PASS: admission armv8-a: includes 0x0 (want 0x0), no #include in the text
+PASS: admission armv8-a: the selector is one call, to ka__body
+PASS: the kernel refuses a sink without brackets at x86-64 (nothing written), renders at generic
+PASS: targets_check: 74 entry checks green (floor 63)
+== 3. the compile cells ==
+SKIP: x86-64 compile cells, census and guard: host is arm64 (counted: 12)
+== 4. pcrec's artifacts at a target (U3) ==
+PASS: armv8-a consumer (gcc-16): an artifact then vld1q_u8 compiles
+PASS: armv8-a consumer (/usr/bin/clang): an artifact then vld1q_u8 compiles
+SKIP: x86 artifact cells: host is arm64 (counted: 22)
+targets: 0 cells ran, 2 skipped, 0 compiles skipped (facts failed)
+checks passed: 4
+checks failed: 0

@@ -1,0 +1,30 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+ref: files 96
+ref: kb 7812
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+tree: files 96
+tree: kb 7876
+g2-render: 32 file(s) differ, diff 716 line(s): /var/tmp/pcrec-claude/scratch/render/run.hRpWHm/render.diff
+v/w1-armv8-a.c
+v/w1-armv8-a.h
+v/w1-default.c
+v/w1-default.h
+v/w1-x86-64-v3.c
+v/w1-x86-64-v3.h
+v/w1-x86-64.c
+v/w1-x86-64.h
+v/w2-armv8-a.c
+v/w2-armv8-a.h
+v/w2-default.c
+v/w2-default.h
+v/w2-x86-64-v3.c
+v/w2-x86-64-v3.h
+v/w2-x86-64.c
+v/w2-x86-64.h
+v/w3-armv8-a.c
+v/w3-armv8-a.h
+v/w3-default.c
+v/w3-default.h
+FAIL: bytes moved
+g2-render: DONE rc=1
+make: *** [test-memfn-render] Error 1

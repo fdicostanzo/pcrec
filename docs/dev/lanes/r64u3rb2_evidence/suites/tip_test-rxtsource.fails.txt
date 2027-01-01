@@ -1,0 +1,4 @@
+=== global.rxt: 1 FAILURES ===
+FAIL: C3: verify_rxt.py reported failures. READ THIS BEFORE EDITING ANY .rxt FILE:
+FAIL: K255 a missing file at the end of a long chain: the refusal does not name: '[value-shape] /var/tmp'
+make: *** [test-rxtsource] Error 1

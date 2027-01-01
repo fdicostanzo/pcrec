@@ -66,6 +66,8 @@ window_efind.c	run_group_ok	fn	-	T-VERIFY	-
 window_legacy.c	translate:grouping	part	if (d->pterm[pj] != d->pterm[pi]) break;	EXC:translate's pterm grouping (T-VERIFY C-run)	a census shows its groups equal find_groups' on every B-fn site
 window_ren.c	wf_find_decide	fn	-	T-FRAME	- (unit 1e: asks T-FIND once; 3.0a: then the fused row, else the search renderer row; R-64 U2: then the function slot's walk, kit_walk over wf_fntable)
 window_ren.c	ren_fn	data	-	T-FRAME	- (R-64 U2', walk_vector.md §0, §3.4.3: THE function slot's rows, table wfn, walked by kit_walk after the search row is chosen: walk-fn names a WALK's find as the use of one file-scope macro)
+window_find.c	wv_define	fn	-	T-FRAME	- (R-64 U3, walk_vector.md rev 4.1 §3.4, §4.2: the walk's vector LEVEL ladder, kit_walk over wv_table (wfWV) for the top admitted level whose fit test holds, then the rungs below it)
+window_find.c	wv_table	data	-	T-FRAME	- (R-64 U3: the walk's level rows, table wfWV, walked by kit_walk in wv_define; its rows are formlevels.def's FLV_WV_*)
 window_frame.c	wf_plan_site	fn	-	T-FRAME,T-STREAM	- (plan_frame.md 3.0a: THE plan function, wf_prepare's selection moved in: Table E, then the pieces' rows and Table S)
 window_ren.c	ren_find	fn	-	T-FRAME	- (3.0a: the renderer tables' ONE accessor)
 window_ren.c	ren_search	data	-	T-FRAME	- (3.0a: THE search renderer table, its E-find rows and the composer's E-stmt rows)

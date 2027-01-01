@@ -1,0 +1,13 @@
+# host arm64 compilers ['gcc-16', '/usr/bin/clang']
+None SKIPPED: walk -O0 control x86-64 eqor '([.!?])\\s' (family amd64, host arm64)
+None SKIPPED: walk -O0 control x86-64 ranges '\\d{8}' (family amd64, host arm64)
+None SKIPPED: walk -O0 control x86-64-v3 eqor '([.!?])\\s' (family amd64, host arm64)
+None SKIPPED: walk -O0 control x86-64-v3 truffle '\\d{8}' (family amd64, host arm64)
+True walk -O0 control armv8-a bitmap '\\d{8}' rejected by leg (2) alone (gcc-16 -march=armv8-a: C9 gcc-16 -march=armv8-a -O0: rx__search, which calls rx_mf1_wv, holds no cmtst/shrn/tbl)
+True walk -O0 control armv8-a bitmap '\\d{8}' rejected by leg (2) alone (clang -march=armv8-a: C9 clang -march=armv8-a -O0: rx__search, which calls rx_mf1_wv, holds no cmtst/shrn/tbl)
+# host amd64 compilers ['/var/tmp/pcrec-claude/scratch/r64u3/tmp/wvo0t/xclang']
+True walk -O0 control x86-64 eqor '([.!?])\\s' rejected by leg (2) alone (xclang -march=x86-64: C9 xclang -march=x86-64 -O0: rx__search, which calls rx_mf1_wv, holds no v?pcmpeqb/v?pminub/v?pmovmskb/v?por/v?psubb)
+True walk -O0 control x86-64 ranges '\\d{8}' rejected by leg (2) alone (xclang -march=x86-64: C9 xclang -march=x86-64 -O0: rx__search, which calls rx_mf1_wv, holds no v?pcmpeqb/v?pminub/v?pmovmskb/v?por/v?psubb)
+True walk -O0 control x86-64-v3 eqor '([.!?])\\s' rejected by leg (2) alone (xclang -march=x86-64-v3: C9 xclang -march=x86-64-v3 -O0: rx__search, which calls rx_mf1_wv, holds no v?pcmpeqb/v?pmovmskb/v?por/v?pshufb)
+True walk -O0 control x86-64-v3 truffle '\\d{8}' rejected by leg (2) alone (xclang -march=x86-64-v3: C9 xclang -march=x86-64-v3 -O0: rx__search, which calls rx_mf1_wv, holds no v?pcmpeqb/v?pmovmskb/v?por/v?pshufb)
+None SKIPPED: walk -O0 control armv8-a bitmap '\\d{8}' (family arm64, host amd64)

@@ -21,7 +21,16 @@ arm, and nothing else." For an artifact's text it checks:
              call per arm and the `#else` arm's call `<fn>__body` (floor
              rule (c));
   no #if     no OTHER function body holds a conditional directive
-             (#if/#ifdef/#ifndef/#elif/#else/#endif).
+             (#if/#ifdef/#ifndef/#elif/#else/#endif);
+  no walk    NO function body at all (a selector's included) holds a
+  pair       `#define`/`#undef` of a window walk's macro, `<UP>_MF<h>_WV`
+             (walk_vector.md rev 4.1 §0.5, C18 leg (d) as amended at R-64 U3,
+             main's plant S5898: the walk's vector levels redefine the macro
+             after its function by one bracketed pair, which the exclusivity
+             lint admits by SHAPE, so only this leg sees it placed inside a
+             body). The clause names the walk names only; widening it to every
+             `#define` in a body is a separate change (trigger: a second macro
+             family written by the kit).
 It returns (number of FUNCs, [violation, ...]).
 
 THE INDEPENDENT CONTROL (docs/dev/learnings.md §3): the rule is read from
@@ -47,6 +56,9 @@ VHEAD = re.compile(r'^static inline __attribute__\(\(always_inline(?:, unused)?\
 VNAME = re.compile(r'_mf\d+_vs\d+$')
 ANY_HEAD = re.compile(r'^[A-Za-z_][^;{}]*\b(\w+)\s*\([^;]*\)\s*$')
 COND = re.compile(r'^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b')
+# every `_MF<digits>_W<letter>` name, as walk_vector.md's place rule reads (review r425 RECHECK-2,
+# R-20 4: the R-67 prototype tested `_W[VLT]` only; its control is the `_WQ` row below)
+WALKDEF = re.compile(r'^\s*#\s*(define|undef)\s+[A-Z_][A-Z0-9_]*_MF[0-9]+_W[A-Za-z]\b')
 CALL = re.compile(r'^    return (\w+)\((.*)\);$')
 
 
@@ -130,6 +142,10 @@ def check(text):
         if why:
             bad.append('%s: %s' % (fn, why))
     for name, at, body in bodies(lines):
+        for ln in body:
+            if WALKDEF.match(ln):
+                bad.append('%s holds the walk macro\'s redefinition: %s' % (name or '(a function)', ln.strip()))
+                break
         if at in selector_at:
             continue
         for ln in body:
@@ -244,6 +260,21 @@ VH = 'static inline __attribute__((always_inline%s)) int %s(const unsigned char 
 VBODY = (VH % (', unused', 'rx_mf1_vs0__body') + '{\n    return c < 4 && s[c] == 97;\n}\n\n')
 VSEL = (VH % ('', 'rx_mf1_vs0') + '{\n    return rx_mf1_vs0__body(s, c);\n}\n\n')
 VLEVEL = (VH % ('', 'rx_mf1_vs0__w32') + '{\n    return rx_mf1_vs0__body(s, c);\n}\n\n')
+# the walk's redefinition pair (R-64 U3, leg (d) as amended; S5898): after a function
+# it is clean, inside any function body (at column 0 or indented) it is red
+WPAIR = ('#undef RX_MF1_WV\n#define RX_MF1_WV(rx_mf1_s, rx_mf1_n, rx_mf1_c) '
+         'rx_mf1_c = rx_mf1_wv(rx_mf1_s, rx_mf1_n, rx_mf1_c);\n')
+WFN = 'static int rx__search(int x)\n{\n    return x;\n}\n'
+CONTROLS += [
+    ('the walk pair after a function', WFN + WPAIR, False),
+    ('the walk pair inside a function body', WFN.replace('{\n', '{\n' + WPAIR), True),
+    ('the walk pair indented inside a body', WFN.replace('{\n', '{\n' + ''.join(
+        '    ' + l + '\n' for l in WPAIR.splitlines())), True),
+    ('the walk pair inside a selector body', HELPER + SELECTOR.replace('{\n', '{\n' + WPAIR), True),
+    # RECHECK-2's unknown-letter control: a `_W<letter>` name no writer emits today is still red
+    ('an unknown-letter walk pair inside a body', WFN.replace('{\n', '{\n' + WPAIR.replace('_WV', '_WQ')), True),
+]
+
 VCONTROLS = [
     # (name, text, expect a violation, expected FUNC count)
     ('V routed (SIMD off)', VBODY + VSEL, False, 1),

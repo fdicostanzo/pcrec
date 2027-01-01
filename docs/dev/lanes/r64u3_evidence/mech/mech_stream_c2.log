@@ -1,0 +1,22 @@
+[MACPORT] CC=gcc-16 (default 'gcc' is not GNU gcc on this box; tests/lib/cc_resolve.sh)
+[ORACLE-LINK] libpcre2 resolved: 10.48 (via pkg-config; tests/lib/resolve_pcre2.sh)
+== pcrec sabotage detection matrix (MECH-1) ==
+tree SHA measured: a56792d68a5a6d8808d110386fe9ab4a41d7268b (working tree has UNCOMMITTED changes not reflected below — this matrix measures committed HEAD only, per MECH-2: sabotage trees are 'git archive HEAD', never a copy of a dirty working tree)
+scratch root: /var/tmp/pcrec-claude/pcrec-mech-sabotage.ftorgv
+
+reach reference: clean tree built at a56792d68a5a6d8808d110386fe9ab4a41d7268b (/var/tmp/pcrec-claude/pcrec-mech-sabotage.ftorgv/_clean/tree)
+
+-- running S5893_wv_pair_body_calls_floor.sh --
+S5893-wv-pair-body-calls-floor	memfn/src/window_find.c	the walk's vector redefinition assigns the cursor from the scalar floor `<H>wv__body` rather than the selector, so no level body runs	simdfloor	reach:ok(1/1),simdfloor:7187fail/43416pass	DETECTED
+-- running S5896_wv_c_exempt_by_name.sh --
+S5896-wv-c-exempt-by-name	tests/memfn/simd_floor_check.py	leg (c) exempts the walk selector by its name alone, so a walk selector present at OFF (a level row admitted there) passes (c)	simdfloor	reach:ok(1/1),simdfloor:3fail/44580pass	DETECTED
+
+== detection matrix ==
+id                              file                             edit                                                                                                                                   suites run  results                                     verdict
+S5893-wv-pair-body-calls-floor  memfn/src/window_find.c          the walk's vector redefinition assigns the cursor from the scalar floor `<H>wv__body` rather than the selector, so no level body runs  simdfloor   reach:ok(1/1),simdfloor:7187fail/43416pass  DETECTED
+S5896-wv-c-exempt-by-name       tests/memfn/simd_floor_check.py  leg (c) exempts the walk selector by its name alone, so a walk selector present at OFF (a level row admitted there) passes (c)         simdfloor   reach:ok(1/1),simdfloor:3fail/44580pass     DETECTED
+clean-tree run: arm-simdfloor 1401 s
+
+
+== mech run COMPLETE: 2 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0, oracle-skipped: 0, git-skipped: 0, retired-skipped: 0, other-family-skipped: 0) at a56792d68a5a6d8808d110386fe9ab4a41d7268b ==
+rc=0

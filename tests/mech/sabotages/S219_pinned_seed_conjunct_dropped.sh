@@ -118,6 +118,7 @@
 SAB_ID="S219-pinned-seed-conjunct-dropped"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="searchpinned harness"
+SAB_HARNESS_TARGET="tests/lookaround/d27_restart/empty.rxt"
 SAB_DESC="P3 is dropped from the start-pinned predicate, both arms at once: the elision no longer requires the seed states a search at startpos > 0 actually begins in to be live, nor to satisfy P1 and P2. On a machine with a dead seed it would report an empty match at a startpos where there is none; on one with a non-accepting seed it would report a caps[0][0] that is too small"
 SAB_EXPECT=DETECTED
 SAB_DOC_FIGURE="MEASURED 2026-12-11 (mech1211tri, solo mech run at 30ef369d9): DETECTED, reach:ok(1/1), searchpinned:0fail/17pass, corpus:4fail/120420pass -- all four in tests/lookaround/d27_restart/empty.rxt (lines 22, 23, 55, 56: (?<!a) and (?<![ab]) at startpos 1 answer match 1 2 / match 1 3 where the oracle has match 2 2 / match 3 3, and count 3 where it has 2). The earlier UNDETECTED figure (2026-09-03, corpus 0fail/26883pass) predates that corpus."

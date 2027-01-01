@@ -448,3 +448,5 @@ Rounds r266 and r268 to r274 (2026-12-21; accepted 2026-12-21, manager). The rul
 2026-12-31, round r449 (featmix-code), accepted (manager): **every new runner that calls a compiler gets a stub that dies by signal on a few inputs, and its red must name the input** (two suites counted a crash as a refusal and stayed green).
 
 2026-12-31, round r449, accepted (manager): **a check that asks a false form of a claim asks one for each bound the claim can be wrong on alone** (three filters weakened on one side stayed green).
+
+2026-12-31, r450 vmtwin-code (manager): **where a check prints several counts, ask which one nobody reads** (F2: the third runs could all vanish and stay green). **A control that stops early on one side and not on the other compares different runs** (F6: the plant side stopped after a red first run while the clean side ran both).

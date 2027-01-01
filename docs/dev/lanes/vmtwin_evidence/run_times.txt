@@ -1,0 +1,16 @@
+RXTVM=0
+cases passed: 137421
+cases failed: 0
+run_size_log.sh: wrote 8979 rows to /var/tmp/pcrec-pcrec/scratch/size/vmtwin/artifact_size_log.tsv (commit db6ee61be)
+real	10m7.763s
+user	17m25.704s
+sys	6m56.346s
+RXTVM=1
+cases passed: 137421
+cases failed: 0
+vm re-run: blocks=687 on-vm=3203 plain-dfa=5089 hybrid=601 cases passed=15714
+run_size_log.sh: VM re-run population: 8979 blocks = 687 run again + 3203 on the VM already + 5089 DFA without groups
+run_size_log.sh: wrote 8979 rows to /var/tmp/pcrec-pcrec/scratch/size/vmtwin/artifact_size_log.tsv (commit db6ee61be)
+real	11m56.739s
+user	20m39.736s
+sys	8m25.276s
