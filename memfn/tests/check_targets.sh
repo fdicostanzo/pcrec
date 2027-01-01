@@ -139,7 +139,7 @@ fold() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
 docline() { [ -n "$2" ] && [ "${#2}" -le 100 ] && ! printf '%s' "$2" | grep -q '[#_{};\\"|]' ||
     mismatch "$1: '$2' is not a plain-English line (empty, over 100 bytes, or C text)"; }
 sorted_list() { printf '%s' "$1" | tr ',' '\n' | LC_ALL=C sort | paste -sd, -; }
-repeats() { printf '%s\n' "$1" | tr ',' '\n' | LC_ALL=C sort | uniq -d | paste -sd, -; }
+repeats() { printf '%s\n' "$1" | tr ',' '\n' | LC_ALL=C sort | LC_ALL=C uniq -d | paste -sd, -; }
 
 # A facts field: tokens, comma-separated, or empty -- never emitter text.
 tokens() { [ -z "$2" ] || printf '%s' "$2" | grep -qxE '[a-z0-9][a-z0-9.-]*(,[a-z0-9][a-z0-9.-]*)*' ||
@@ -554,8 +554,8 @@ cut_control() {
         'static int ctlq_pick7(int x) { return ctl__w32(x); }' \
         'static int ctlq_free(int x) { return ctl__w16(x); }' '/* G2V KIT TEXT END */' > "$cd/t.c"
     local got16 got32
-    cut_cell "$cd/t.c" w16 "$cd/n16" > /dev/null; got16="$(sort "$cd/n16" | paste -sd, -)"
-    cut_cell "$cd/t.c" w16,w32 "$cd/n32" > /dev/null; got32="$(sort "$cd/n32" | paste -sd, -)"
+    cut_cell "$cd/t.c" w16 "$cd/n16" > /dev/null; got16="$(LC_ALL=C sort "$cd/n16" | paste -sd, -)"
+    cut_cell "$cd/t.c" w16,w32 "$cd/n32" > /dev/null; got32="$(LC_ALL=C sort "$cd/n32" | paste -sd, -)"
     [ "$got16" = "ctl__w16,ctlq_free" ] ||
         mismatch "cut control: the w16 cell of the synthetic text kept '$got16', not 'ctl__w16,ctlq_free' (a selector over a dropped wider helper must drop, with its callers)"
     [ "$got32" = "ctl__w16,ctl__w32,ctlq_free,ctlq_outer,ctlq_pick7" ] ||

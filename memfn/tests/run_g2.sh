@@ -349,7 +349,7 @@ for fl_ in $PF_FAM_FORM_FLOORS; do
     [ "${r_:-0}" -ge "$fv_" ] || note_fail 1 "family pf: form $fn_ rendered ${r_:-0} sites < floor $fv_ (a PF cell no longer reaches the kit's PF row)"
 done
 nforms=$(grep '^FAMILY' "$gres" | grep -v '^FAMILY base ' | sed 's/.* forms=//' | tr ',' '\n' \
-         | grep -v '^-$' | sed 's/:[0-9]*$//' | sort -u | grep -c .)
+         | grep -v '^-$' | sed 's/:[0-9]*$//' | LC_ALL=C sort -u | grep -c .)
 echo "   distinct form ids over the families: $nforms (floor $FLOOR_FAM_FORMS)"
 [ "$nforms" -ge "$FLOOR_FAM_FORMS" ] || note_fail 1 "families: $nforms distinct form ids < floor $FLOOR_FAM_FORMS"
 echo "== per form id (hard sites rendered; floors FORM_FLOORS)"

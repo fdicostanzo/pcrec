@@ -3518,7 +3518,7 @@ fi
 # The hazard was written down once (tests/cli/run_cli_tests.sh) and recurred
 # five more times, then again in `comm` sites a `sort`-only sweep did not read.
 # So: every `sort`, `uniq` and `comm` used as a COMMAND WORD in a shell script
-# under tests/ or scripts/ is prefixed `LC_ALL=C` at its own site, or lives in
+# under tests/, scripts/ or memfn/tests/ is prefixed `LC_ALL=C` at its own site, or lives in
 # a script that exports LC_ALL=C ABOVE it. Anything else is named and fails.
 # The sabotage row files (tests/mech/sabotages/) are not read: their strings
 # are reach probes over one artifact's text, never a population.
@@ -3567,14 +3567,14 @@ while IFS= read -r k35_f; do
         k35_bad="$k35_bad
     ${k35_f#$ROOT_DIR/}:$k35_ln  ($k35_g of $k35_n guarded)"
     done < <(grep -nE "\\b($k35_w)\\b" "$k35_f")
-done < <(find "$ROOT_DIR/tests" "$ROOT_DIR/scripts" -type f -not -path "$ROOT_DIR/tests/mech/sabotages/*" \( -name '*.sh' -o -name '*.test' -o -path "$ROOT_DIR/scripts/*" \) | LC_ALL=C sort)
+done < <(find "$ROOT_DIR/tests" "$ROOT_DIR/scripts" "$ROOT_DIR/memfn/tests" -type f -not -path "$ROOT_DIR/tests/mech/sabotages/*" \( -name '*.sh' -o -name '*.test' -o -path "$ROOT_DIR/scripts/*" \) | LC_ALL=C sort)
 
 if [ "$k35_scripts" -lt 300 ] || [ "$k35_sites" -lt 270 ]; then
     bad "[K35] the locale-guard sweep found $k35_scripts shell script(s) and $k35_sites sort/uniq/comm site(s), below its floors of 300 and 270. A population that collapses means the SWEEP broke, not that the tree got clean, and a check that cannot fail must not report a pass"
 elif [ -n "$k35_bad" ]; then
     bad "[K35] $(printf '%s' "$k35_bad" | grep -c .) line(s) run sort, uniq or comm under the AMBIENT LOCALE. Prefix each with LC_ALL=C, or export it above them:$k35_bad"
 else
-    ok "[K35] every sort/uniq/comm command word in the shell scripts of tests/ and scripts/ runs under LC_ALL=C ($k35_sites site(s) across $k35_scripts script(s): guarded at the site or by an export above it)"
+    ok "[K35] every sort/uniq/comm command word in the shell scripts of tests/, scripts/ and memfn/tests/ runs under LC_ALL=C ($k35_sites site(s) across $k35_scripts script(s): guarded at the site or by an export above it)"
 fi
 
 # ===========================================================================
