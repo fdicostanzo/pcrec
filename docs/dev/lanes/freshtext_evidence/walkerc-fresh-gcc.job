@@ -8,7 +8,7 @@ T=/home/pcrec/projects/pcrec/worktrees/freshtext
 E=$T/docs/dev/lanes/freshtext_evidence
 O=/var/tmp/pcrec-pcrec/scratch/freshtext/prog
 CORE=6
-RULE_SHA=9e57ddfe0b0d0a973c0648d4655993d1efae4d271ef93062a8dc895ace7ba7ba
+RULE_SHA=89681b617ff46f14cc1b90588e883e81e611a22df502306323497e4f34a7ae49
 POP_SHA=56368eef946dff546eacfec8189f4c9372216bbe426caf671e3cab98f3f6f230
 PROG_SHA=3f6eaf4f7ba5b2542aa42893922dd9e158fed66cf284bb8a978e0d8c9e1d6f45
 checks() {

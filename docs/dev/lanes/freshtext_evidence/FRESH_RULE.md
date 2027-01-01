@@ -17,7 +17,7 @@ twin pairs, of the median distance in it, in cycles and in parts.
 **A class** is asked as before: the median of new less main, less the same for main's twin. It
 - `holds` if that is at most 0.5 cycles and at most 2 %, or within the class's noise (each mark by itself);
 - is a `LOSS` if it is over 2 % and over the noise;
-- is a `loss under 2 %` if only the mark in cycles is broken. Calls cost three to five times more here than on learnt texts, so this can be a small thing; it is not called "holds".
+- is a `loss under 2 %` if only the mark in cycles is broken. A call costs up to three times more here than on learnt texts (`learn.txt`), so this can be a small thing; it is not called "holds".
 
 **GATE, the corpus patterns.** Cells better are at least 10 times cells worse, and the summed cycles (each cell capped at 200) are under main's; and every class of 20 cells or more, and of every two facts together, holds. D255's exception stays: the 13
 short failing calls on VM artifacts may lose 1.5 cycles and have no percent mark, the DFA cells of that class are asked by themselves, the class as a whole is not. One of the 13 that has no cell here is named, and is no failure.
