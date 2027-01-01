@@ -43,7 +43,7 @@ M=/home/pcrec/projects/pcrec
 B=/var/tmp/pcrec-pcrec/scratch/r69btime/build-@N9@   # the BUILD job's output: the fixed path the timed job reads
 RUN=/var/tmp/pcrec-pcrec/scratch/r69btime/run-@N9@   # the TIMED job's own output (times.out, verdict.txt)
 CC=gcc CPU=6 J=12   # J: the build job's parallelism, 12 cores at most (main, 2027-01-01); the timing uses one core
-N_SHA=@N_SHA@      # lane/memfn-r69b: the FROZEN TEXT of R-69 v2 (P1)
+N_SHA=@N_SHA@      # lane/memfn-r69b: the FROZEN TEXT of R-69 v2 (P2: the #else walk where WT is (1))
 O_SHA=c51bc6c0a27ca7f7475dbbbbcab5635d9067b8d2      # main without the kit's branch (both earlier populations' O; checked: an ancestor of N_SHA)
 ZSHA=@ZSHA@ # lane/memfn-r69zero: the texts (texts69z.py, texts69z.sha256), the prep and the driver, read UNCHANGED
 BSHA=@BSHA@ # lane/memfn-r69bt: the rule, the list and the reader of R-69 v2, one commit
@@ -109,7 +109,7 @@ BUILD = r'''#!/usr/bin/env bash
 
 TIME = r'''#!/usr/bin/env bash
 # @TNAME@: TIMING of R-69 VERSION 2 by docs/dev/lanes/r69btime_rule.md (FROZEN before any cycle; gcc 15.2 -O2 on the Linux dev box
-# decides). N (lane r69b's P1 loop) against O (main without the kit's branch) and O2 (O built again, the null); the rows of
+# decides). N (lane r69b's P2 text) against O (main without the kit's branch) and O2 (O built again, the null); the rows of
 # timed69b.tsv (the fresh rows JUDGED by class, the seen rows PRINTED); 4 code placements (16-byte steps), 16 rounds (4 a placement),
 # the first arm rotating, one process at a time on core 6 (taskset); MIN_NS 300000; reader verdict69b.py. Lane r69bt wrote it with
 # mkjobsb.py, in r69zero's 113 shape.
