@@ -9,7 +9,8 @@
 # BLIND AND RE-AIMED 2027-01-01 (lane mechblind, K291): by default the DFA now
 # finishes these hybrids' searches, so the inlined walk the plant edits is not
 # emitted. run_rev_end.sh §4 and the window twin run them under
-# `-fno-vm-free-search` too; there the compile stops on the K176 guard.
+# `-fno-vm-free-search` too; there the compile stops on the K176 guard, so the
+# red is a refused compile and not the sanitizer's.
 SAB_ID='S780-hybrid-dead-seed-unskipped'
 SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='revend revtwin'
