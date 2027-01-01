@@ -1,0 +1,19 @@
+clean: sec5 pass=36 fail=0
+S6033 plant REACH silent
+S6033 clean REACH printed
+S6033 plant: FAIL: [rotated walk] '\p{Lowercase}+\p{Uppercase}' (): the default artifact does not hold the walk macro's #if block exactly once and its one use in place of the loop sec5 pass=24 fail=12
+S6074 plant REACH silent
+S6074 clean REACH printed
+S6074 plant: FAIL: [rotated walk] '\p{Lowercase}+\p{Uppercase}' (): the default artifact does not hold the walk macro's #if block exactly once and its one use in place of the loop sec5 pass=24 fail=12
+S68 plant: FAIL: [rotated walk] '\p{Lowercase}+\p{Uppercase}' (): the default artifact does not hold the walk macro's #if block exactly once and its one use in place of the loop sec5 pass=22 fail=14
+S68 plant: builds yes; its own detector is test-codegen, not run on the Mac
+S68 plant: walk witness default: 9 line(s) call _next_pos
+S68 plant: walk witness --memfn=no-walk-rotated: 9 line(s) call _next_pos
+S68 plant: non-stream pf witness: 8 line(s) call _next_pos
+S6073 plant REACH silent
+S6073 clean REACH printed
+S6073 plant: FAIL: [rotated walk] '\p{Lowercase}+\p{Uppercase}' (): the default artifact does not hold the walk macro's #if block exactly once and its one use in place of the loop sec5 pass=24 fail=12
+S6073 plant: builds yes; its own detector is test-codegen, not run on the Mac
+pffind.c restored
+PLANTS-DONE
+rc=0
