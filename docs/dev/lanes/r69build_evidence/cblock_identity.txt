@@ -114,3 +114,19 @@ checks failed: 0
   line each, WL at \d{8}, PFWALK at \p{Lowercase}+\p{Uppercase}, R-72's S6033/S6074 witness). Its run is OWED to Linux:
   its landwalk suite is tests/codegen/run_landmark_walk.sh, which the Mac does not run (K287).
 ## Not run here (OWED, Linux): tests/codegen/run_landmark_walk.sh §5; the S5990 run.
+
+## r448 notes (lane r448fix, DOC, R-10; review r448 IDENT-1, IDENT-2)
+# IDENT-1: at unit A no caller passes kit_compiler_block a NULL gcc arm (its two calls, pffind.c and window_find.c, both
+#   pass one), so leg 3 reaches the TWO-arm branch only: `onearm_WL` is 0 on both sides BY CONSTRUCTION, and leg 3's floor
+#   (block_WL+onearm_WL) holds on the 365 blocks alone; it could not fail on the one-arm branch. That branch's first caller
+#   is unit B's PLACE CLAUSE, and its evidence is unit B's: simd_floor_check.py's WL-pair lint with its three per-clause
+#   controls (r448fix_evidence/lintmut.txt), wrap_shape_check.py's pair clauses (r448fix_evidence/controls_walkloop.txt),
+#   placesweep.txt. A re-run of this proof at or after unit B should read `onearm_WL` above 0 at leg 3 (the script does not
+#   gate it: a one-time proof). walk_bound.md §4.1 says the same.
+# IDENT-2: (a) the PROOF section above omits one line the script prints on every run, between `cond-rows` and `COMPLETE`:
+#   `control-shape: the differing pairs are NOT the cond-rows (differ-only 0, cond-only 1414)` (r448 IDENT's re-run over
+#   the same two builds, 3,870/3,870 equal; expected on an identity run: no pair differs, so none is a cond-row). (b) "NO
+#   normalisation" is of rx.c and rx.h; stderr's output directory is rewritten to DIR (emit(): the two sides write to two
+#   directories). (c) the CONTROL's exit code is over-determined (the plant breaks the count regex too, so `counts-equal N`
+#   reds it even without the byte compare); the byte compare's discrimination is shown by the printed
+#   `control-shape: ... ARE exactly` line only. Gating the control on that equality is NOTED (a one-time proof).

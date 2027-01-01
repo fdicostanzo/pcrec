@@ -5,7 +5,8 @@
 
 BASE, NEW: two pcrec binaries (the commit's parent and the commit, one box). Per pair: BASE and NEW are run with the same
 argv, `-p rx --features all ROWFLAGS ARM -o DIR/rx.c --pattern P`, and rc, stderr, rx.c and rx.h must be byte-equal,
-with NO normalisation (the commit is not an abi event).
+with NO normalisation of rx.c and rx.h (the commit is not an abi event); stderr's output directory is rewritten to `DIR`
+(the two sides write to two directories; r448 IDENT-2).
   leg 1: R-72's 684 timed rows (docs/dev/lanes/r71_evidence/time/pop.tsv; set/icase/enc columns as r72_evidence/
          objcheck72.py reads them) x {default, --memfn=walk-rotated, --memfn=no-walk-rotated}
   leg 2: R-67's census (tests/memfn/timing/u2time_pop.tsv, 606 rows, its args column) x {default, --memfn=no-walk-loop}
