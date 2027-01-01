@@ -487,7 +487,7 @@ TEST_SECTIONS := test-corpus test-cli test-reject test-registry test-parse \
       test-tune-dial test-prechecks test-tiered-entry \
       test-prefilter-collapse test-rxtsource test-definitions \
       test-entry-shape-identity test-cpset-structure test-startbnd \
-      test-uprops test-core test-vars test-callouts test-bool-ops test-bool-ops-d27 test-code test-examples test-findings test-knowledge test-ucp \
+      test-uprops test-core test-vars test-callouts test-bool-ops test-bool-ops-d27 test-mixed test-factproof test-code test-examples test-findings test-knowledge test-ucp \
       test-clskit test-encoding-checks test-utfcheck test-startset test-memfn-link \
       test-memfn-manifest test-memfn-g2 test-memfn-g2n test-memfn-stamps test-memfn-arms \
       test-memfn-deleg test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets \
@@ -1224,6 +1224,20 @@ test-bool-ops: all
 test-bool-ops-d27: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-bool-ops-d27.ran"; fi
 	bash tests/bool_ops_d27/run_bool_ops_d27.sh
+
+# [FEATURE-MIX] the shared set of patterns that mix the features (tests/mixed/):
+# its .rxt files are libpcre2's answers, and every reader of the set (the corpus
+# run, an option of the axes sweep, emit_sweep.py, the plain list) sees every row
+# with its own features and every kind at or above its floor.
+test-mixed: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-mixed.ran"; fi
+	bash tests/mixed/run_mixed_tests.sh
+
+# [FACT-PROOF] each fact `--emit-facts` states about a corpus pattern, proved for
+# every text by asking whether `A&~CLAIM` can match anything (tests/factproof/).
+test-factproof: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-factproof.ran"; fi
+	bash tests/factproof/run_fact_proof.sh
 
 # Opt-in ([CHECKERS] U7c): every machine of about 27,000 `&` programs, built in
 # process, against libpcre2 and the Python definition, and once more serially
@@ -2554,7 +2568,7 @@ clean:
         test-prechecks \
         test-prefilter-collapse test-rxtsource test-definitions \
       test-entry-shape-identity test-cpset-structure \
-        test-encoding-checks test-startbnd test-utfcheck test-memfn-link test-core test-bool-ops test-bool-ops-d27 test-examples test-clskit \
+        test-encoding-checks test-startbnd test-utfcheck test-memfn-link test-core test-bool-ops test-bool-ops-d27 test-mixed test-factproof test-examples test-clskit \
         test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-render test-memfn-g2n test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
         test-memfn-arms test-memfn-deleg \
         test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows test-memfn-n2sample \

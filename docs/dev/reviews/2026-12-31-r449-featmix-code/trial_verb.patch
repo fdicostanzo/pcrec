@@ -1,0 +1,10 @@
+--- a/tests/factproof/fact_proof.py	2026-12-31 16:05:28.956039506 -0500
++++ b/tests/factproof/fact_proof.py	2026-12-31 16:05:28.962995815 -0500
+@@ -47,6 +47,7 @@
+     a = ask1('^(?:%s)' % pat, args)
+     return ask1(pat, args) if a.startswith('refused') and TOO_LARGE.search(a) else a
+ def ask1(pat, args):
++    pat = re.sub(r'^([\^(?:]*?)((?:\(\*[A-Z_]+\))+)', r'\2\1', pat)      # a leading verb stands before the whole question
+     r = subprocess.run([BIN, *args, '--no-captures', '--emit-facts', '--pattern', pat.encode('latin-1')], capture_output=True, timeout=120)
+     if ES.compile_verdict(r.returncode, r.stderr) == 'failure': return 'DIED: the compiler, code %d, on %r' % (r.returncode, pat)
+     if r.returncode: return 'refused: ' + r.stderr.decode('latin-1').strip().split('\n')[0].replace('pcrec: ', '', 1)

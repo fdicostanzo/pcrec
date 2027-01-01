@@ -71,6 +71,8 @@ editing here: read NOTES.md first (binding rules: every test expectation is orac
 - subst-extended/ — module `subst-extended` cells ([M4-SUBST]).
 - bool_ops/ — module `bool-ops` ([CHECKERS] U7b, `A & B`): `make test-bool-ops`.
 - bool_ops_d27/ — its spec-first (D27) cases: `make test-bool-ops-d27`.
+- mixed/ — [FEATURE-MIX] the shared set of patterns that mix the features, `&` among them: `make test-mixed`.
+- factproof/ — [FACT-PROOF] the facts pcrec states, proved with `A&~CLAIM`: `make test-factproof`.
 - callouts/ — module `callouts` ([INLINE-C] 1b): `make test-callouts`.
 - code/ — module `code-c` ([INLINE-C] 2): `make test-code`.
 - partlayout/ — [ENTRY-TABLE] E1 `make test-partlayout`.
