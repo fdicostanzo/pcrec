@@ -30530,3 +30530,12 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - K287 LANDED (d68baa8e0), pushed 0618b0594.
 - Lane mechblind DELIVERED 26bc0aef7 (K291: three blind rows mended, no product bug; the revend twin check was empty on 79 of 108 hybrids, mended; K292: limits): review r456 running, cloud test and eight rows queued; 185 census candidates wait for main's mech run (68 of 121 jobs done, eight red, all known).
 - Kit R-69: fixes at 404c09230 (0 movers against 2e68a0b40). Lane r69pins runs the Linux half. Jobs 104 (running), 105 and 111 (after 01:30) queued from bda0ae18c.
+
+### 2027-01-01 12:48 (session 166): timing on texts that come once; the kit's main case was never timed
+
+- Unit C (HELD, all seven cloud kinds GREEN at 24dba90f4): lane freshtext queued job 112 (703 patterns, 32,768 different texts a cell, main, unit C, and unit C with the word-list mend as a trial; rule committed first). Unit C learns 1,000 to 8,000 short texts by heart, main's text does not. The mend moves 16 of 703, no wrong answer, and gives back range and gcc's time on lists.
+- R-69 (kit): jobs 104, 105 GREEN. The listing showed gcc folding the bound in most rows with w = d = 0, 280 of the 365 sites, a class neither R-67 nor R-69 had timed. RULED: a second population (133 patterns, drawn here, CHECKZ PASS) with its own frozen rule must hold before R-69 lands. Its short text: 65,536 pieces, since 4,096 are half learnt and a pattern that stops at once is learnt up to 16,384.
+- Linux half of R-69 at 404c09230 GREEN; pins committed 9bfb41d76 (lane r69pins, finishing).
+- Review r456 (mechblind): a fired limit could still score DETECTED, a twin count could pass empty, gather headlines; fixes in lane mechblindfix.
+- OWNER: "bench-fresh-texts: yes but don't rush the message." The bench calls ONE short text in a row for 50 ms; a small trial on many texts is asked for once tonight's results are read.
+- Main's mech run: 93 of 121 jobs done, nine red: three blind rows, six limits of simdfloor or the full harness. To time again one day on fresh texts: the group step (D257), R-72's short and dense cells.
