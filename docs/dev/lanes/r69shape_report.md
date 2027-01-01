@@ -106,6 +106,7 @@ The 606's class counts move with the census.
 - No job file and no file under `r69job_evidence/` was changed. pcrec was built at N's source into lane scratch only
   (`/var/tmp/pcrec-claude/scratch/r69shape/bN`).
 - No rulings file named; none applied.
-- OWED: class B's cause (25 draw rows, c3/c4), which needs job 105's Linux listings (`pre/sp_draw-O2/<id>/{subj,cut,mark}`)
+OWED: none (nothing of this lane's is owed; the probes ran and are committed).
+- OPEN for main: class B's cause (25 draw rows, c3/c4), which needs job 105's Linux listings (`pre/sp_draw-O2/<id>/{subj,cut,mark}`)
   read by hand or by an instrumented `stoppath.py reread`; main's ruling on the x86 byte-table fix to the reader (after
   the run, listing only).
