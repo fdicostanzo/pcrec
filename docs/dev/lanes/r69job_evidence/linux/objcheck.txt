@@ -1,0 +1,8 @@
+objcheck: Fri Jan  1 11:21:12 AM EST 2027 new /var/tmp/pcrec-pcrec/scratch/r69time/build-2e68a0b40/bN/pcrec base /var/tmp/pcrec-pcrec/scratch/r69time/build-2e68a0b40/bO/pcrec rows /var/tmp/pcrec-pcrec/scratch/r69time/build-2e68a0b40/in/u2time_pop.tsv,/var/tmp/pcrec-pcrec/scratch/r69time/build-2e68a0b40/pre/fresh69h.tsv legs gcc=gcc clang=clang text gcc/clang -j 12
+objcheck clang -O2 compared 796 equal 796 differ 0 no-expectation 0   (kind clang: NEW default .o == NEW deny .o == BASE .o)
+objcheck clang -O3 compared 796 equal 796 differ 0 no-expectation 0   (kind clang: NEW default .o == NEW deny .o == BASE .o)
+objcheck gcc -O2 compared 311 equal 311 differ 0 no-expectation 485   (kind gnu: uncovered rows: NEW default .o == BASE .o)
+objcheck gcc -O3 compared 311 equal 311 differ 0 no-expectation 485   (kind gnu: uncovered rows: NEW default .o == BASE .o)
+objcheck texts rows 796 covered 485 text-fail 0 red 0   (NEW deny == BASE, abi normalised; the default's arms resolved == deny's: gcc -E -P -D__clang__, clang -E -P)
+objcheck abi-normalised lines per row (count: rows): 2:796
+objcheck: COMPLETE rows 796 covered 485 legs 2 differ 0 text-fail 0 red 0

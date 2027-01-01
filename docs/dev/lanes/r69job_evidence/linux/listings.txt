@@ -1,0 +1,8 @@
+stoppath_draw-O2 KEPT 65 MERGED 0 UNREAD 55 NOBOUND 0 other 0
+stoppath_draw-O3 KEPT 63 MERGED 0 UNREAD 57 NOBOUND 0 other 0
+stoppath_606-O2 KEPT 66 MERGED 218 UNREAD 81 NOBOUND 0 other 0
+stoppath_606-O3 KEPT 53 MERGED 218 UNREAD 94 NOBOUND 0 other 0
+stoppath_c67-O2 KEPT 30 MERGED 71 UNREAD 17 NOBOUND 0 other 0
+jumps_draw jumps69: COMPLETE rows 120 read 120 functions 120 loops 346 with-forward 74 forward-jumps 134
+jumps_c67 jumps69: COMPLETE rows 118 read 118 functions 384 loops 772 with-forward 28 forward-jumps 152
+jumps_c67 by mark: losers 30 rows, 4 with a forward jump; others 77 rows, 19 with one
