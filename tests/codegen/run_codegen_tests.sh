@@ -4367,6 +4367,29 @@ else
     ok "[walk-cap-edge] at the shipped caps the walk macro moves $wce_pat (width 4095) to rung 4b (vm, size-cap-retry, no prefilter); the deny keeps the DFA; --size-cap=refuse refuses the default and compiles the deny"
 fi
 
+# ---- [K290] the range test is the FIRST reader of the caller's start --------
+# match_api.md §3.1¶6. A pre-check for a necessary text runs `pos + K < n`,
+# which wraps for a start near SIZE_MAX, so in both default search bodies the
+# test stands before it, and once. On the scan body no answer can show a late
+# test (the later one still returns 0), only a sanitizer, so the order is held
+# here. Witnesses: one scan body, one attempt body, both with a pre-check.
+for k290pat in 'foo\d+' '(?m)^foobar'; do
+    k290bad=""
+    if ! "$TIMEOUT_BIN" 60 "$PCREC" -p rx --features all -o "$WORKDIR/k290.c" --pattern "$k290pat" 2>/dev/null; then
+        k290bad=" did not compile"
+    else
+        body "$WORKDIR/k290.c" rx_search "$WORKDIR/k290.body"
+        k290n="$(grep -c 'if (search_from > subject_length) return 0;' "$WORKDIR/k290.body")"
+        k290first="$(sed 1d "$WORKDIR/k290.body" | grep 'search_from' | grep -v '^[[:space:]]*[/*]' | head -n 1)"
+        grep -q 'rx_reqrun(' "$WORKDIR/k290.body" || k290bad="$k290bad the witness has no pre-check;"
+        [ "$k290n" = 1 ] || k290bad="$k290bad $k290n range tests, not 1;"
+        [ "$k290first" = "    if (search_from > subject_length) return 0;" ] ||
+            k290bad="$k290bad the first reader of the start is '$k290first';"
+    fi
+    if [ -n "$k290bad" ]; then bad "[K290] $k290pat:$k290bad"
+    else ok "[K290] $k290pat: one range test, before every other reader of the start"; fi
+done
+
 echo
 echo "== Summary =="
 echo "checks passed: $pass"

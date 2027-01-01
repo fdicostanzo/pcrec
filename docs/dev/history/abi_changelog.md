@@ -24,10 +24,13 @@ and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
 - **`rx_info.abi` is `123` on every artifact today (K290, lane k290 2026-12-31; 122 -> 123;
-  `match_api.md` §3.1¶6).** An attempt loop whose bound is the caller's own start (the `gstart` row: every branch
-  needs `\G`, or a compound part's one attempt) now tests `search_from > subject_length` and answers 0 before the
-  loop, as every other search body does. Only those artifacts gain the line; every other artifact moves in the
-  `abi` digits only.
+  `match_api.md` §3.1¶6).** The two default DFA search bodies (the scan body and the attempt body) now test
+  `search_from > subject_length` and answer 0 at the front of the caller-facing entry, before the end-window clamp,
+  the minimum-width check and the necessary-text pre-check. An attempt loop whose bound is the caller's own start
+  (the `gstart` row: every branch needs `\G`, or a compound part's one attempt) had no test at all, and a
+  pre-check's `pos + K < n` wrapped for a start near `SIZE_MAX`. On the scan body the line MOVES (it stood with the
+  start state's seed); on the attempt body it is ADDED. The VM hybrid's internal prefilter keeps its text, and
+  every other artifact moves in the `abi` digits only.
 - **`rx_info.abi` was `122` ([MEMFN] R-64 U3, lane r64u3 2026-12-30; 121 -> 122;
   `match_api.md` §6.3.10¶4, ¶9 (the accounting sentence; cited as ¶8 until review r424 C18-7) and ¶15, `limits.md` §8.3¶1, `tuning.md` §2.43¶4, `registry.md` §6¶8a-¶8b).**
   THE WINDOW SEARCH'S BYTE WALK GAINS VECTOR LEVELS. `<PREFIX>_MEMFN_FORMS` gains four values,

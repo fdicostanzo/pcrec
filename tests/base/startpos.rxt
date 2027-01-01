@@ -154,7 +154,8 @@ ns 5 "axxxz"
 # [K290] startpos > n under `\G`. The attempt loop's bound there is the
 # caller's own start, so nothing but the entry's range test stops a start past
 # the end: these returned an empty match beyond `n` (and `\G(?!b)`,
-# `(?<=b)\G` read past the buffer). The rows at P == n are the other side of
+# `(?<=b)\G` read past the buffer). `\G(a)*` is the exception: with captures it
+# is the VM's with no DFA prefilter, which always tested. The rows at P == n are the other side of
 # the same test (a guard one short loses them). P > n is pcrec's contract
 # (match_api.md §3.1), not a libpcre2 answer (it refuses the offset).
 # pcre2-only
@@ -208,6 +209,16 @@ ns 2 "ba"
 ns 3 "ab"
 ns 1 ""
 
+# The same read one byte past the buffer, answering on every other byte: with
+# the row above, the defect shows whatever the byte there happens to be.
+# pcre2-only
+pattern (?<!b)\G
+features assertions,lookaround
+ms 1 "ab" 1 1
+ms 0 "b" 0 0
+ns 3 "ab"
+ns 1 ""
+
 # The same bound reached through `A&B` under `\G`.
 # pcre2-only
 pattern \G(?:a*&(?:aa)*)
@@ -223,3 +234,63 @@ features assertions
 ms 2 "aab" 2 3
 ns 3 "aab"
 ns 4 "aab"
+
+# [K290, review r452] A start near SIZE_MAX. The pre-check for a necessary
+# text runs `pos + K < n`, which wraps there, so the range test stands before
+# it: before that these read from the front of the buffer and could report a
+# match. The rows at n and n+1 are the ordinary side of the same test.
+# pcre2-only
+pattern (?m)^foobar
+features all
+ms 0 "foobar" 0 6
+ns 6 "foobar"
+ns 7 "foobar"
+ns 18446744073709551615 "foobar"
+
+# pcre2-only
+pattern foo\d+
+ms 0 "foo1" 0 4
+ns 4 "foo1"
+ns 5 "foo1"
+ns 18446744073709551615 "foo1"
+
+# pcre2-only
+pattern \w+foo\w*
+ms 0 "xfooy" 0 5
+ns 5 "xfooy"
+ns 6 "xfooy"
+ns 18446744073709551615 "xfooy"
+
+# pcre2-only
+pattern \Gfoo|bar
+features assertions
+ms 0 "foo" 0 3
+ns 3 "foo"
+ns 4 "foo"
+ns 18446744073709551615 "foo"
+ms 0 "bar" 0 3
+ns 18446744073709551615 "bar"
+
+# pcre2-only
+pattern ab|a\Gb
+features assertions
+ms 0 "ab" 0 2
+ns 2 "ab"
+ns 3 "ab"
+ns 18446744073709551615 "ab"
+
+# pcre2-only
+pattern (?:\w*foo\w*&\w+)
+features all,bool-ops
+ms 0 "xfooy" 0 5
+ns 5 "xfooy"
+ns 6 "xfooy"
+ns 18446744073709551615 "xfooy"
+
+# pcre2-only
+pattern é\d+bar
+encoding utf8
+ms 0 "\xc3\xa91bar" 0 6
+ns 6 "\xc3\xa91bar"
+ns 7 "\xc3\xa91bar"
+ns 18446744073709551615 "\xc3\xa91bar"
