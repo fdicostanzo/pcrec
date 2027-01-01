@@ -1,0 +1,32 @@
+[emit_sweep] tree=/Users/claude/pcrec/worktrees/r71 out=/var/tmp/pcrec-claude/scratch/r71/es_fu cc=gcc-16 jobs=3 comp_timeout=90 comp_jobs=3 streams=c-default,c-vm extra=['-e', 'utf8', '--memfn=walk-rotated'] arms=None trace=False
+[emit_sweep] reference=ref-bin:/var/tmp/pcrec-claude/scratch/r71/bin/pcrec working=bin:/var/tmp/pcrec-claude/scratch/r71/bin/pcrec corpus_dir=/Users/claude/pcrec/worktrees/r71
+[emit_sweep] corpus: 9633 pattern rows (+0 from patterns files), 534 composition files
+
+===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+-- stream: c-default --
+  population=9633 both_ok(reach)=9059 both_refuse=574 movers=0 asymmetric=0
+-- stream: c-vm --
+  population=9633 both_ok(reach)=9002 both_refuse=631 movers=0 asymmetric=0
+self-check reach: c-default=9059 c-vm=9002 composition producing=0 artifacts=0
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+
+===== REAL RUN: ref-bin:/var/tmp/pcrec-claude/scratch/r71/bin/pcrec  vs  bin:/var/tmp/pcrec-claude/scratch/r71/bin/pcrec =====
+(streams 1-4 at --extra '-e utf8 --memfn=walk-rotated' on BOTH sides)
+(ONE BINARY on both sides: identity is trivial; this run is a MEASUREMENT of reach and DIFFER counts, not a comparison)
+REACH FLOOR: NONE DECLARED for stream c-default at '-e utf8 --memfn=walk-rotated' (REACH_FLOORS); held to half the corpus, 4030. Measured here: 9059
+-- stream: c-default --
+  population=9633 both_ok(reach)=9059 both_refuse=574 movers=0 asymmetric=0
+REACH FLOOR: NONE DECLARED for stream c-vm at '-e utf8 --memfn=walk-rotated' (REACH_FLOORS); held to half the corpus, 4030. Measured here: 9002
+-- stream: c-vm --
+  population=9633 both_ok(reach)=9002 both_refuse=631 movers=0 asymmetric=0
+-- family: arms (streams 1-2, distinct patterns) --
+  population=7386 full_corpus=yes sides=ONE BINARY (identity trivial; a measurement)
+  utf8 <base>                 c-default differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  utf8 --memfn=walk-rotated   c-default differ=4/4 stamp=0/0 refusal=0/0 floor=4/0
+  utf8 <base>                 c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  utf8 --memfn=walk-rotated   c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=0/0
+  per-arm table: /var/tmp/pcrec-claude/scratch/r71/es_fu/arms.tsv
+
+population: argv=9633 composition_files=534 composition_producing=0 composition_artifacts=0
+elapsed: 200.3s
+emit_sweep: DONE rc=0

@@ -970,6 +970,16 @@ static void fill_site(gsite *g, mf_site *s, mf_pred *pa)
     s->fold_kind = g->d.mm_fold == G2_FOLD_ASCII ? MF_FOLD_ASCII : g->d.mm_fold == G2_FOLD_UCP ? MF_FOLD_UCP : MF_FOLD_NONE;
     s->count_by_caller = g->st_cbc;
     if (st_mut16(g)) s->span_hi = g->d.span_hi + 1;          /* W2 16: the cap one iteration too many */
+    /* R-71 (lane r71): THE ROTATED WALK'S LEVER ARM. A PF cell-3 site (pf_walk's table walk, end_back 0,
+       FIND / STMT / ASSIGN) states the hit stream on every odd id, and every other one of those FORCES
+       `walk-rotated` (`--memfn=walk-rotated`, OFF by default), so the answer run covers the lever's text
+       beside the plain text an unset stream keeps. No draw: every family's sites are the sites they were.
+       render_site counts both (WALKROT, run_g2.sh holds them). */
+    if (g->d.pfcell == 3 && !g->d.end_back && g->d.op == G2_OP_FIND && g->d.form == G2_FORM_STMT &&
+        g->d.handoff == G2_H_ASSIGN && g->d.id % 2) {
+        s->hit_stream = 1;
+        if (g->d.id / 2 % 2) s->opts = "walk-rotated";
+    }
 }
 
 /* ---- W2: textual mutation of the rendered text ---------------------------- */
@@ -993,6 +1003,7 @@ static int mutate(buf *b)
 
 static FILE *g_res;
 static long n_ofs_scoped, n_ofs_rendered;   /* the two-sided pin's census (R-38 Part D) */
+static long n_rot_forced, n_rot_unset, n_rot_bad;   /* R-71: the rotated walk's lever arm (WALKROT) */
 static int g_batch_tag;     /* lane g2pf: the PF cell the batch being filled holds (0 = none) */
 static long n_render_ok, n_render_fail, n_refusal_pass, n_refusal_fail,
             n_vocab_pass, n_vocab_fail, n_api_pass, n_api_fail;
@@ -1936,6 +1947,18 @@ static void render(mf_art *art, gsite *g, batchbuf *B)
                     g->d.id, g->d.label, site.pred.fn_ref, want, seen, wrong);
         }
         n_sitefn_checked++;
+    }
+    /* R-71: a hit-stream pf_walk site renders the lever's text (the guard hinted taken, the test again at
+       the back edge) exactly where `walk-rotated` is forced, and the plain `while` where it is unset */
+    if (site.hit_stream && !strcmp(res.form_id, "pf_walk")) {
+        int rot = body.p && strstr(body.p, "if (__builtin_expect(") && strstr(body.p, "++; while (");
+        int forced = site.opts && !strcmp(site.opts, "walk-rotated");
+        if (rot != forced) {
+            n_rot_bad++;
+            fprintf(g_res, "FAIL walkrot site %u %s: walk-rotated %s, the walk %s rotated\n", g->d.id, g->d.label,
+                    forced ? "forced" : "unset", rot ? "is" : "is not");
+        } else if (forced) n_rot_forced++;
+        else n_rot_unset++;
     }
     int fid = form_index(res.form_id);
     /* R-38 Part D's TWO-SIDED PIN ([r2pd P12]): ofsskip admits a tableless
@@ -5089,6 +5112,7 @@ int main(int argc, char **argv)
     int bi = g_bi, nsites = g_nsites;
 
     fprintf(g_res, "OFSSCOPE rendered=%ld scoped=%ld\n", n_ofs_rendered, n_ofs_scoped);
+    fprintf(g_res, "WALKROT forced=%ld unset=%ld bad=%ld\n", n_rot_forced, n_rot_unset, n_rot_bad);
     /* the K35 witnesses (run_g2.sh holds each to a floor): per family, per
      * form id, the PENDING-ENFORCE bucket, the poison differential */
     for (int k = 0; k < NFORMS && form_ids[k][0]; k++) {

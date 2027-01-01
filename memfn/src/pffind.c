@@ -295,16 +295,21 @@ static int pf_memchr_use(mf_art *art, uint32_t handle, const mf_hooks *h,
 
 /* `while (lo[ + 1] < n && !T[s[lo]]) lo++;` over pcrec's table T.
  *
- * THE ROTATED WALK (R-70; deny `walk-rotated`): where pcrec states the hit
- * stream (`hit_stream`: its text runs this site again from one past a hit
- * it rejects) and the walk is end_back 0, the same test is written twice,
- * `if (C) do lo++; while (C);`: the loop's own test sits at its back edge.
- * The plain `while` lets gcc 15.2 -O2 merge the loop's `lo++` with the
- * `lo++` of pcrec's back edge into one block outside the loop, two taken
- * jumps a byte (loopstep_report.md, "The joined step"); with the test at
- * the back edge the loop is one. The same positions are tested in the same
- * order, so the result and the miss are the plain walk's. A site that
- * states no stream keeps the plain text byte for byte. */
+ * THE ROTATED WALK (R-70, R-71; the PAIR row `walk-rotated`, OFF by
+ * default): where the option is FORCED (`--memfn=walk-rotated`), pcrec
+ * states the hit stream (`hit_stream`: its text runs this site again from
+ * one past a hit it rejects) and the walk is end_back 0, the same test is
+ * written twice, the guard hinted taken,
+ * `if (__builtin_expect(C, 1)) do lo++; while (C);` (R-71's exp1,
+ * r71c_report.md): the loop's own test sits at its back edge. The plain
+ * `while` lets gcc 15.2 -O2 merge the loop's `lo++` with the `lo++` of
+ * pcrec's back edge into one block outside the loop, two taken jumps a byte
+ * (loopstep_report.md, "The joined step"); with the test at the back edge
+ * the loop is one, and the hint keeps clang's call path before the walk
+ * (r70why_report.md). The same positions are tested in the same order, so
+ * the result and the miss are the plain walk's. Unset or denied, and at a
+ * site that states no stream, the plain text byte for byte: the default
+ * until the form passes its timing (R-71 R-0). */
 static int pf_walk_use(mf_art *art, uint32_t handle, const mf_hooks *h,
                        mf_sink *o)
 {
@@ -324,8 +329,9 @@ static int pf_walk_use(mf_art *art, uint32_t handle, const mf_hooks *h,
                         r->site.pred.term[0].table_ref);
     if (r->site.end_back == 1) moved_open(o, ind, h);
     if (r->site.hit_stream && r->site.end_back == 0 &&
-        !kit_opt_denied(r->site.opts, "walk-rotated"))
-        kit_out(o, "%sif (%s < %s && !%s[%s[%s]]) do %s++; while (%s < %s && !%s[%s[%s]]);\n",
+        kit_opt_state(r->site.opts, "walk-rotated") > 0)
+        kit_out(o, "%sif (__builtin_expect(%s < %s && !%s[%s[%s]], 1)) do %s++; "
+                "while (%s < %s && !%s[%s[%s]]);\n",
                 ind, h->lo, h->n, t, h->s, h->lo, h->lo, h->lo, h->n, t, h->s, h->lo);
     else
         kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s++;\n",

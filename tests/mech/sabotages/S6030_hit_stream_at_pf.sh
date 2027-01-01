@@ -2,7 +2,7 @@
 # S6030 -- R-70: the DFA prefilter's FIND states the hit stream (mf_site.hit_stream), which only the landmark walk's
 # LMHIT site may: the prefilter's byte loop is rotated, a byte move R-70 forbids outside the walk (untimed there).
 # (Lane r70, 2026-12-31; kit ruling R-2: a row that sets the fact at a non-LMHIT site.)
-# Detector: tests/codegen/run_landmark_walk.sh §5 (arm landwalk): the `pf` witness `\d[a-z]+\d` holds a rotated loop
+# Detector: tests/codegen/run_landmark_walk.sh §5 (arm landwalk; R-71: under the lever --memfn=walk-rotated): the `pf` witness `\d[a-z]+\d` holds a rotated loop
 # and its deny no longer equals the default.
 SAB_ID="S6030-hit-stream-at-pf"
 SAB_FILE="src/gen/emit_dfa.c"

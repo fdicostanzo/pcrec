@@ -2,7 +2,7 @@
 # S6031 -- R-70: the VM hat's seek states the hit stream (mf_site.hit_stream), which only the landmark walk's LMHIT
 # site may: the attempt loop's byte loop is rotated, a byte move R-70 forbids outside the walk (untimed there).
 # (Lane r70, 2026-12-31; kit ruling R-2.)
-# Detector: tests/codegen/run_landmark_walk.sh §5 (arm landwalk): the `vmhat` witness `[a-c]x(?=y)` at --engine=vm
+# Detector: tests/codegen/run_landmark_walk.sh §5 (arm landwalk; R-71: under the lever --memfn=walk-rotated): the `vmhat` witness `[a-c]x(?=y)` at --engine=vm
 # holds a rotated loop and its deny no longer equals the default.
 SAB_ID="S6031-hit-stream-at-vm-hat"
 SAB_FILE="src/gen/emit_dfa.c"

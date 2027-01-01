@@ -2,7 +2,8 @@
 # S6034 -- R-70: find_site does not carry the FIND's hit stream into the mf_site it states: the LMHIT site reaches
 # the kit with hit_stream 0 and the walk's loop is the plain `while`.
 # (Lane r70, 2026-12-31.)
-# Detector: tests/codegen/run_landmark_walk.sh §5 (arm landwalk): every `walk` witness lacks the rotated loop.
+# Detector: tests/codegen/run_landmark_walk.sh §5 (arm landwalk): every `walk` witness's forced artifact
+# (`--memfn=walk-rotated`, R-71: OFF by default) lacks the rotated loop.
 SAB_ID="S6034-hit-stream-not-copied"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="landwalk"

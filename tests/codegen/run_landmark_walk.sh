@@ -18,9 +18,11 @@
 #      control) quadratically once the guard is cut out of the artifact's text.
 #   §4 the measurement card (tests/landwalk/card_lwalk.sh) builds and runs
 #      in its smoke form (never a timing);
-#   §5 THE ROTATED WALK (R-70, tuning.md §2.66): the walk's byte loop is
-#      `if (C) do pos++; while (C);` and its deny restores `while`, the one
-#      line apart; no other byte loop is rotated or moved by the deny.
+#   §5 THE ROTATED WALK (R-70, R-71, tuning.md §2.66): OFF by default, the
+#      walk's byte loop is `while (C) pos++;`; the lever `--memfn=walk-rotated`
+#      writes it `if (__builtin_expect(C, 1)) do pos++; while (C);`, the one
+#      line apart; the deny is the default's text; no other byte loop is
+#      rotated or moved by the lever or the deny.
 #
 # The size-cap rung `drop-landmark-walk` is tests/codegen/run_fallback_table.sh's
 # (seq-lwdrop, seq-lwref, att-sclw).
@@ -212,43 +214,52 @@ else
     bad "[card] tests/landwalk/card_lwalk.sh --smoke did not produce its rows"; cat "$WORKDIR/card.log" >&2
 fi
 
-# ---- §5 THE ROTATED WALK (R-70, tuning.md §2.66; lane r70) -----------------
-# The landmark walk's byte loop over its table is `if (C) do pos++; while (C);`
-# where pcrec states the hit stream (mf_site.hit_stream: the LMHIT site only);
-# `--memfn=no-walk-rotated` restores `while (C) pos++;`, and that line is the
-# ONLY difference. Every other byte loop of the same text (the DFA prefilter's,
-# the VM hat's) and a landmark found by memchr carry no rotation, and the deny
-# moves none of them by a byte. The loop texts are written here, never read
-# off the kit (pffind.c pf_walk_use).
+# ---- §5 THE ROTATED WALK (R-70, R-71, tuning.md §2.66; lanes r70, r71) ----
+# R-71: OFF by default. The landmark walk's byte loop over its table is the
+# plain `while (C) pos++;` (the text before R-70) unless `--memfn=walk-rotated`
+# is forced; forced, where pcrec states the hit stream (mf_site.hit_stream:
+# the LMHIT site only), it is `if (__builtin_expect(C, 1)) do pos++; while (C);`
+# and that line is the ONLY difference. `--memfn=no-walk-rotated` is the
+# default's text byte for byte, and the deny wins over the force. Every other
+# byte loop of the same text (the DFA prefilter's, the VM hat's) and a
+# landmark found by memchr carry no rotation, forced or not, and neither the
+# lever nor the deny moves them by a byte. The loop texts are written here,
+# never read off the kit (pffind.c pf_walk_use).
 LMC='landmark_position < subject_length && !rx_landmark_bytes[subject[landmark_position]]'
-ROT="        if ($LMC) do landmark_position++; while ($LMC);"
+ROT="        if (__builtin_expect($LMC, 1)) do landmark_position++; while ($LMC);"
 PLAIN="        while ($LMC) landmark_position++;"
 while IFS='|' read -r kind fl pat; do
     [ -z "$kind" ] && continue
-    a="$WORKDIR/r_d.c"; n="$WORKDIR/r_n.c"
+    a="$WORKDIR/r_d.c"; f="$WORKDIR/r_f.c"; n="$WORKDIR/r_n.c"; fn="$WORKDIR/r_fn.c"
     read -r -a fla <<< "$fl"
-    if ! comp "$a" "${fla[@]}" --pattern "$pat" || ! comp "$n" "${fla[@]}" --memfn=no-walk-rotated --pattern "$pat"; then
+    if ! comp "$a" "${fla[@]}" --pattern "$pat" || ! comp "$f" "${fla[@]}" --memfn=walk-rotated --pattern "$pat" ||
+       ! comp "$n" "${fla[@]}" --memfn=no-walk-rotated --pattern "$pat" ||
+       ! comp "$fn" "${fla[@]}" --memfn=walk-rotated,no-walk-rotated --pattern "$pat"; then
         bad "[rotated $kind] '$pat' ($fl) does not compile"; continue
     fi
+    if cmp -s "$a" "$n"; then ok "[rotated $kind] '$pat' ($fl): the deny is the default's text"
+    else bad "[rotated $kind] '$pat' ($fl): --memfn=no-walk-rotated moves the default artifact"; fi
+    if cmp -s "$a" "$fn"; then ok "[rotated $kind] '$pat' ($fl): the deny wins over the force"
+    else bad "[rotated $kind] '$pat' ($fl): --memfn=walk-rotated,no-walk-rotated is not the default's text"; fi
     if [ "$kind" = walk ]; then
-        if [ "$(grep -cxF "$ROT" "$a")" = 1 ] && ! grep -qF "$PLAIN" "$a"; then
-            ok "[rotated walk] '$pat' ($fl): the walk's loop is tested at its end"
-        else bad "[rotated walk] '$pat' ($fl): the default artifact does not hold the rotated loop exactly once (and no plain one)"; fi
-        if [ "$(grep -cxF "$PLAIN" "$n")" = 1 ] && ! grep -qF 'do landmark_position++;' "$n"; then
-            ok "[rotated walk] '$pat' ($fl): denied, the plain loop"
-        else bad "[rotated walk] '$pat' ($fl): --memfn=no-walk-rotated does not restore the plain loop"; fi
-        awk -v r="$ROT" -v p="$PLAIN" '$0 == r { print p; next } { print }' "$a" > "$WORKDIR/r_x.c"
-        if cmp -s "$WORKDIR/r_x.c" "$n"; then ok "[rotated walk] '$pat' ($fl): the loop is the deny's only difference"
-        else bad "[rotated walk] '$pat' ($fl): the deny moves more than the walk's loop"; fi
+        if [ "$(grep -cxF "$PLAIN" "$a")" = 1 ] && ! grep -qF 'do landmark_position++;' "$a"; then
+            ok "[rotated walk] '$pat' ($fl): by default the walk's loop is the plain one (OFF by default)"
+        else bad "[rotated walk] '$pat' ($fl): the default artifact does not hold the plain loop exactly once (or holds a rotated one)"; fi
+        if [ "$(grep -cxF "$ROT" "$f")" = 1 ] && ! grep -qF "$PLAIN" "$f"; then
+            ok "[rotated walk] '$pat' ($fl): forced, the walk's loop is tested at its end, the guard hinted taken"
+        else bad "[rotated walk] '$pat' ($fl): --memfn=walk-rotated does not hold the rotated loop exactly once (and no plain one)"; fi
+        awk -v r="$ROT" -v p="$PLAIN" '$0 == r { print p; next } { print }' "$f" > "$WORKDIR/r_x.c"
+        if cmp -s "$WORKDIR/r_x.c" "$a"; then ok "[rotated walk] '$pat' ($fl): the loop is the lever's only difference"
+        else bad "[rotated walk] '$pat' ($fl): the lever moves more than the walk's loop"; fi
     else
-        if ! grep -qE 'do [a-z_]+\+\+; while \(' "$a"; then ok "[rotated $kind] '$pat' ($fl): no rotated loop"
-        else bad "[rotated $kind] '$pat' ($fl): a byte loop is rotated where pcrec states no hit stream"; fi
-        if grep -qE "^ *while \([a-z_]+ < subject_length && !rx_[a-z_]+\[subject\[[a-z_]+\]\]\) [a-z_]+\+\+;$" "$a"; then
+        if ! grep -qE 'do [a-z_]+\+\+; while \(' "$f"; then ok "[rotated $kind] '$pat' ($fl): forced, no rotated loop"
+        else bad "[rotated $kind] '$pat' ($fl): forced, a byte loop is rotated where pcrec states no hit stream"; fi
+        if grep -qE "^ *while \([a-z_]+ < subject_length && !rx_[a-z_]+\[subject\[[a-z_]+\]\]\) [a-z_]+\+\+;$" "$f"; then
             ok "[rotated $kind] '$pat' ($fl): the plain table loop is there (the witness reaches a byte loop)"
         elif [ "$kind" = memchr ]; then ok "[rotated memchr] '$pat' ($fl): no table loop at the landmark"
         else bad "[rotated $kind] '$pat' ($fl): no table loop: the witness no longer reaches the loop it guards"; fi
-        if cmp -s "$a" "$n"; then ok "[rotated $kind] '$pat' ($fl): the deny moves nothing"
-        else bad "[rotated $kind] '$pat' ($fl): --memfn=no-walk-rotated moves an artifact with no landmark byte loop"; fi
+        if cmp -s "$a" "$f"; then ok "[rotated $kind] '$pat' ($fl): the lever moves nothing"
+        else bad "[rotated $kind] '$pat' ($fl): --memfn=walk-rotated moves an artifact with no landmark byte loop"; fi
     fi
 done <<'EOF'
 walk||\p{Lowercase}+\p{Uppercase}
