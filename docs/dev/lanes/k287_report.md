@@ -95,6 +95,22 @@ moves) and their `verified:` lines bumped.
 - `docs/dev/lanes/k287_brief.md` was untracked; committed here so the tree is
   clean (drop it at the merge if briefs are not kept).
 
+## Review r455
+
+Code 3a6322906. F1: `tests/core/alloc_check.c` and `tests/possessify/possdiff_driver.c`
+make their nameless file with `mkstemp` under `$TMPDIR`, unlinked at once; both
+now fail loudly when it cannot be made (the driver exits 2 where it silently
+wrote "giveup"). The grep over tests/ memfn/ tools/ cli/ src/ lib/ found no
+third call (the other mentions are strings and deny lists). The census reads
+their *.c / *.h for `tmpfile`, `tmpfile64`, `tmpnam`, `tmpnam_r`, `tempnam`
+(433 C files, floor 300), comments and strings aside. F2: a relative template
+with no `-p` is a hit; `--suffix .x` is not a template. F3: a comment word ends
+the operands. F5: a wrong depth to `keep_tmpdir.sh` is a hit. F4: blind-spot
+list. F7: `keep_tmpdir.sh` says one stderr line when it replaces a caller's
+directory (no test compares that stderr); the dead `${TMPDIR:?}` guard is gone
+from `run_g2.sh` and from its two siblings, `run_g2_gate.sh` and
+`g2_parts_selftest.sh`. F8: the sentence. Planted controls in section 8.
+
 ## STATE AT HANDOFF
 
 STATE: done. Code at 31aa9ec13; this report and the two summary stamps on top.
