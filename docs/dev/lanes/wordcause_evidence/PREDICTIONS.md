@@ -40,3 +40,10 @@ Predictions, W3, 80 words: y = x + 1.5 (3 cycles by 0.5 wrong guesses); f = x + 
 Round 3 (round3.txt): y = x + 2.0 and f = x + 2.1 at 80 words: the late address is the second cause. n and o do nothing: the range test is not. (gcc keeps the compare of a full switch anyway; only the subtraction went.)
 Control owed: y also puts the address in a register, where x jumps through memory. Arm `z` does only that. Prediction: z = x within 0.3; if z is as dear as y, the second cause is refuted.
 And the short texts S (1,024 of them, again and again) may be learnt by heart. `P31`: the prose of W4 cut into 21,000 pieces of 31 bytes. Prediction: at 80 words the loop (m, l, c) loses there as on W4, and wins at 8.
+
+## Round 5: for which lists the loop pays. Written before its cycles
+
+Round 4 (round4.txt, round4_counters.txt): z = x but for one list, so the late address stands. On short prose that comes once (P31) unit C loses on EVERY word list, 13 to 31 %: my prediction that the loop wins there at 8 words was wrong.
+S was won because 1,024 texts called again and again are learnt by heart.
+Eleven lists of 8 words that differ only in how often a word's first letter comes. p = what the staying bytes weigh, by pcrec's own default rates, among the bytes that do not end the walk.
+Prediction: with tables (l against x) and with switches (c against w) the loop loses below p = 0.75 and wins above 0.85.

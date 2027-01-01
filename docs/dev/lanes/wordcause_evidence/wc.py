@@ -73,7 +73,13 @@ EDITS = {'t': ('main', 0, ID), 'u': ('main again', 0, ID), 'm': ('main, loop add
          'c': ('unit C', 1, ID), 'd': ('unit C again', 1, ID), 'w': ('unit C, no loop', 1, noloop), 'r': ('unit C, rotated loop', 1, rotated),
          'l': ('C with tables', 1, tables), 'x': ('C tables no loop', 1, both(noloop, tables)), 'n': ('C, no loop, no range test', 1, both(noloop, norange)), 'o': ('C, no range test', 1, norange), 'f': ('C tables no loop, 4-byte distances', 1, both(both(noloop, tables), offsets)), 'y': ('C tables no loop, jump 3 cycles late', 1, both(both(noloop, tables), late)), 'z': ('C tables no loop, address in a register', 1, both(both(noloop, tables), register)), 'a': ('C, few pads', 1, nocopy), 'b': ('C, no loop, few pads', 1, both(noloop, nocopy)), 'p': ('C tables no loop, pads added', 1, both(both(noloop, tables), pads))}
 W20, N8 = '|'.join(F.words(20)), '|'.join(F.words(9, 9))
+def begun_by(letters):
+    """8 words, each begun by one of these letters in turn"""
+    r = random.Random(letters); return [letters[i % len(letters)] + ''.join(r.choice('aeiou') + r.choice('bcdfghklmnprst') for _ in range(2)) for i in range(8)]
 def patterns():
+    if os.environ.get('WC_SWEEP'):        # lists that differ in how often a word begins
+        for l in ('zjqxk', 'vkjbz', 'kvbgpx', 'bgvpyw', 'pygwbf', 'fmuclg', 'dlucmf', 'rhdlcu', 'hsrnid', 'taoins', 'etaoinsh'): p = '^.*(?:%s)' % '|'.join(begun_by(l)); yield 'sweep', '', p, 'begun by ' + l, ('^.*(..)', 8)
+        return
     for f in F.FORMS:
         for n in F.SIZES: yield 'list', '', F.pat(f, n), '%s %d' % (f, n), (f, n)
     yield 'list', 'i', F.pat('^.*(..)', 20), '^.*(..) 20 caseless', ('^.*(..)', 20)
@@ -89,6 +95,14 @@ def texts(k, fam, base):
     R = random.Random('wordcause %r' % (k,)); m = arms.machine(base); S = [s for s in arms.texts(m, R) + arms.texts(m, R) if s][:1024]
     le = fam[0][1] == '[' if fam else 'u' in k[0]; end = (lambda s: s[:-5] + R.choice(F.words(fam[1]))[:9]) if fam else (lambda s: s)
     return {'S': S, 'W3': [end(s).encode() for s in pieces(le, 64, 2600, 1)], 'W4': [end(s).encode() for s in pieces(le, 256, 2600, 2)]}
+def stay(fn):
+    """what the bytes that stay in the first looping wide state weigh among those that do not end the walk, by pcrec's default rates; its ways"""
+    t = open(fn).read(); m = LOOP.search(t)
+    if not m: return None
+    rate = [0] * 256
+    for k, v in re.findall(r'^ +row ([0-9a-f]{2}) (\d+)', open(L + '/../../../src/findings/default.rxt').read().split('analysis default')[1], re.M): rate[int(k, 16)] = int(v)
+    S, C = table(t, m[3]), table(t, m[5]); g = {int(k): l.rsplit('goto ', 1)[1] for l in m[6].splitlines() for k in re.findall(r'case (\d+):', l)}; go = lambda b: g.get(C[b], m[7].split('goto ')[1]); live = [b for b in range(256) if S[b] or go(b) != 'done;']
+    return '%.2f, %d ways' % (sum(rate[b] for b in live if S[b]) / sum(rate[b] for b in live), len({go(b) for b in live if not S[b]}))
 def build(O, main, unitc, names, select='.'):
     os.makedirs(O); names = ['Z' + z for z in names.split(',')]; pop = []
     def one(a):
@@ -101,7 +115,7 @@ def build(O, main, unitc, names, select='.'):
         return dict(i=i, kind=kind, name=name, len=q, edits=n)
     with ThreadPoolExecutor(6) as X: pop = list(X.map(one, [(i, x) for i, x in enumerate(patterns()) if re.search(select, '%d %s' % (i, x[0]))]))
     json.dump(dict(arms=names, pop=pop), open(O + '/pop.json', 'w'))
-    for x in pop: print(x['i'], x['name'], 'edits', x['edits'])
+    for x in pop: print(x['i'], x['name'], 'edits', x['edits'], 'stay %s' % stay('%s/%d/Zc.c' % (O, x['i'])))
 def timeit(O, core, lay):
     P = json.load(open(O + '/pop.json')); w = open(O + '/raw.tsv', 'w'); t0 = time.time(); print('load', os.getloadavg(), flush=True)
     for j in range(int(lay)):
