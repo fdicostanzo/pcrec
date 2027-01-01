@@ -99,3 +99,13 @@ Rewritten 2026-12-31 ~05:25 by the kit session (the Mac, /Users/claude/pcrec), b
   - Cloud test and recidentity at eb7d63825 are QUEUED. When both are green, tell main: U3 is ready to land at eb7d63825, with those facts and a [responses] addendum to U3's done entry.
 - **R-69:** the design r447 and code r448 come AFTER R-70's cause (main's order); S6075 is reserved for its shape check.
 - **Main's K287** (bare mktemp) means NO tests/codegen scripts run on the Mac.
+
+## STATE UPDATE 2026-12-31 19:51
+- **r70why** (opus, lane/memfn-r70why c79f7622d) has READ the cause from main's x86 asm (lane/r70why-linux 86831002c, 1112 SAME).
+  - gcc puts N's do-while after the ret, so a walk of k bytes costs k+3 taken jumps. B is fused with the outer resume at 2 a byte (531 rows) or 1 (25).
+  - So N loses on 1-2-byte walks (dense) and wherever B is at 1 jump a byte.
+  - clang's loss is per CALL, in N's setup.
+  - No compile-time pattern fact separates the losers (confusion tables are in the report). The counts are 21 rows and 15 patterns, not main's 17.
+  - The one-change timing (d1fd52895 = c79f7622d, P1-P9 committed first) is QUEUED on main's box (~20:00-20:20). Main returns the tarball sha on lane/r70why-linux. Send it to r70why; it finishes, and then the kit relays the answer to main.
+- **The r444 coordinator** released the Mac lock at 19:26; the dual-sweep addendum is still owed, on its message.
+- **U3:** cloud test and recidentity at eb7d63825 are still QUEUED (the cloud is slow). When green, tell main U3 is ready at eb7d63825.
