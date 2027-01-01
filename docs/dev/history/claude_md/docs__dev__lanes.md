@@ -4998,3 +4998,4 @@ never edited afterwards.
 - `laneclose_report.md` — D256: a lane's own cleanup inside `scripts/lanecheck` (`scratchprune --lane`, `keep:` lines) (lane laneclose).
 - `r70_report.md`, `r70_evidence/`, `r70time_rule.md` (DRAFT) — R-70: the landmark walk byte loop rotated (`mf_site.hit_stream`, MF_SITE_ABI 32, deny `walk-rotated`), census, jump proof, answers, the draft timing rule (lane r70).
 - `r70fix_report.md`, `r70_evidence/fix/`, `r70_evidence/time/copyrun.sh` — review r444's fixes to R-70: literal leg jobs and their copy proof, the reader's completeness/precedence/both-legs rules, selftest 24/24, the groups-off -i movers, rows S6072/S6073/S6076 (lane r70fix).
+- `r71c_report.md`, `r71c_evidence/` — R-71 step 1: compile-only census of the hinted walk (exp1..exp3) over r70's 556 rows; walkstop.py (the stop path and call path, extending jumps.py), census_cmd.sh for the Linux box (lane r71c).
