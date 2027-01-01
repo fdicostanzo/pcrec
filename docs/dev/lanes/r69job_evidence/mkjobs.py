@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """mkjobs.py TOOLS_SHA: writes R-69's three queue jobs beside this file from ONE text of the shared part (lane r69job), so the pins
 and checks cannot drift between them. Run once per tools commit; the jobs are committed with the TOOLS_SHA they name.
-  100-kit-r69build.job      NOT TIMED: builds everything the timing reads (main's ruling: all building before 20:00), the manifest
-  101-kit-r69pre.job        NOT TIMED: unit P, the compile-only pre-runs, on the build's artifacts
+  104-kit-r69build.job      NOT TIMED: builds everything the timing reads (main's ruling: all building before 20:00), the manifest
+  105-kit-r69pre.job        NOT TIMED: unit P, the compile-only pre-runs, on the build's artifacts
   111-kit-r69time-gcc.job   THE TIMING (unit T): verifies the build's manifest, then only measures; not before 2027-01-02T01:30"""
 import os, sys
 
@@ -13,7 +13,7 @@ PINS = r'''set -u
 M=/home/pcrec/projects/pcrec
 B=/var/tmp/pcrec-pcrec/scratch/r69time/build-2e68a0b40   # the BUILD job's output: the fixed path the other two read
 RUN=/var/tmp/pcrec-pcrec/scratch/r69time/run-2e68a0b40   # the TIMED job's own output (times.out, verdict.txt)
-CC=gcc CPU=6 J=16
+CC=gcc CPU=6 J=12   # J: the build and pre jobs' parallelism, 12 cores at most (main, 2027-01-01); the timing uses one core
 N_SHA=2e68a0b40c663c46a77ba02384b51b9dadfe6788      # lane/memfn-r69: the FROZEN TEXT (r69build's report commit; bytes final since 2449bb2f3)
 O_SHA=c51bc6c0a27ca7f7475dbbbbcab5635d9067b8d2      # git merge-base 2e68a0b40 origin/main (2027-01-01): main without the branch
 FREEZE_SHA=70acd1364f6b67567a57aa902c821b8195692682 # N_SHA + lane/memfn-r69list merged (the draw e3927fb12, the rule 025c384f8); no code moved
@@ -48,7 +48,7 @@ checks() {   # the commits are there, the pins hold, the tools are the pinned bl
 }
 verify() {   # main's ruling: the build's artifacts, each against the build's manifest; LOUD on the first missing or different file
   local n h nso nrow bad
-  [ -f "$B/build.done" ] || { echo "VERIFY FAILED: no $B/build.done (100-kit-r69build has not finished)"; return 1; }
+  [ -f "$B/build.done" ] || { echo "VERIFY FAILED: no $B/build.done (104-kit-r69build has not finished)"; return 1; }
   read -r _ n _ h _ nso _ nrow _ < "$B/build.done"
   [ "$(s256 < "$B/artifacts.sha256")" = "$h" ] || { echo "VERIFY FAILED: $B/artifacts.sha256 is not the one build.done names ($h)"; return 1; }
   [ "$(wc -l < "$B/artifacts.sha256" | tr -d ' ')" = "$n" ] || { echo "VERIFY FAILED: artifacts.sha256 does not hold $n lines"; return 1; }
@@ -64,7 +64,7 @@ verify() {   # main's ruling: the build's artifacts, each against the build's ma
 '''
 
 BUILD = r'''#!/usr/bin/env bash
-# 100-kit-r69build: NOT TIMED. R-69 (walk_bound.md rev 3 §12, units P and T; docs/dev/lanes/r69time_rule.md, FROZEN): builds EVERYTHING
+# 104-kit-r69build: NOT TIMED. R-69 (walk_bound.md rev 3 §12, units P and T; docs/dev/lanes/r69time_rule.md, FROZEN): builds EVERYTHING
 # the timing reads, by main's ruling (2027-01-01, BINDING): all building in a separate non-timing job that main runs on Linux BEFORE
 # 20:00; the timed job (111-kit-r69time-gcc) then only measures, reading these artifacts from the fixed path B below and checking
 # each against the manifest this job writes. Lane r69job wrote it; derived from R-67's tests/memfn/timing/r67time_job.sh (its steps,
@@ -80,9 +80,9 @@ BUILD = r'''#!/usr/bin/env bash
 '''
 
 PRE = r'''#!/usr/bin/env bash
-# 101-kit-r69pre: NOT TIMED. R-69 unit P (walk_bound.md rev 3 §12): the compile-only pre-runs (no time is read), on the artifacts of
-# 100-kit-r69build (verified against its manifest first); main runs it before 20:00 with the build. Lane r69job wrote it. Why a job of
-# its own and not the timing job's first stages: it is heavy compile work (about 15,000 compiles at -j16) that must end before the
+# 105-kit-r69pre: NOT TIMED. R-69 unit P (walk_bound.md rev 3 §12): the compile-only pre-runs (no time is read), on the artifacts of
+# 104-kit-r69build (verified against its manifest first); main runs it before 20:00 with the build. Lane r69job wrote it. Why a job of
+# its own and not the timing job's first stages: it is heavy compile work (about 15,000 compiles, -j 12 at most by main's ruling) that must end before the
 # quiet window, and the rule sends its findings to main BEFORE the run; main's ruling also keeps the timed job to measuring only.
 #   objcheck (§4.2, r69build's objcheck_cmd.sh): the 606 (u2time_pop.tsv) and the draw, legs gcc and clang, -O2 and -O3: NEW default
 #            == NEW deny == BASE (clang), NEW deny text == BASE (abi digits normalised), the arms' -E text, gcc where not covered.
@@ -91,7 +91,8 @@ PRE = r'''#!/usr/bin/env bash
 #            units holding WL (c67losers.tsv: 118 units, 31 marked losers), gcc -O2.
 # The two listings block nothing (R-3 item 1). The build's census findings (B/findings.txt) or a failed object check make this job
 # RED after every part ran: a finding to main BEFORE the run (the rule); the timed job does not wait on it (main rules). Output B/pre/.
-#   --dry-run  the declarations, after every check   --ready  75 until B/build.done exists (no job key: main orders the jobs)
+#   --dry-run  the declarations, after every check   --ready  no load check (main: it needs no quiet box); 75 only while
+#              B/build.done is missing (an artifact, not a job key: main orders the jobs by NAME, 104 before 105)
 # est 1500 s, cap 3600 s.
 '''
 
@@ -101,7 +102,7 @@ TIME = r'''#!/usr/bin/env bash
 # base) and O built again (O2, the null); the 190 rows of fresh69.tsv; 4 code placements (16-byte steps), 16 rounds (4 a
 # placement), the first arm rotating, one process at a time on core 6 (taskset); MIN_NS 300000; reader verdict69.py. All are the
 # rule's and R-67's; none is an option here. Lane r69job wrote it.
-# IT ONLY MEASURES (main's ruling, 2027-01-01, BINDING): every program it runs was built by 100-kit-r69build into B; it first checks
+# IT ONLY MEASURES (main's ruling, 2027-01-01, BINDING): every program it runs was built by 104-kit-r69build into B; it first checks
 #   B/build.done, B/artifacts.sha256 and the sha256 of every file that lists (verify), and FAILS LOUDLY on any missing or different
 #   file, before a cycle is read. It builds and compiles nothing; it writes only under RUN.
 # D7: the 137,856-byte log text takes about 1.9 times (262144/137856) the passes of a 262,144-byte text for the same counted time:
@@ -155,12 +156,12 @@ PRE_TAIL = r'''case "${1:-}" in
   --dry-run)
     checks || exit 1
     [ -e "$B/pre/listings.txt" ] && { echo "$B/pre holds a unit P result already" >&2; exit 1; }
-    echo "would verify $B (100-kit-r69build's manifest), then objcheck (606 + 190; gcc, clang; -O2, -O3), the stop-path listing"
+    echo "would verify $B (104-kit-r69build's manifest), then objcheck (606 + 190; gcc, clang; -O2, -O3), the stop-path listing"
     echo "  (-O2, -O3) and the jump listing (-O2) into $B/pre; compile only, no time is read"
     echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est 1500"
     echo "boxqueue: expect parts=3 lines=^r69 (verify|pre) COMPLETE |^r69pre VERDICT "
     exit 0 ;;
-  --ready) [ -f "$B/build.done" ] && exit 0; echo "waiting for $B/build.done (100-kit-r69build)"; exit 75 ;;
+  --ready) [ -f "$B/build.done" ] && exit 0; echo "waiting for $B/build.done (104-kit-r69build)"; exit 75 ;;
   '') ;;
   *) echo "usage: $0 [--dry-run|--ready]" >&2; exit 2 ;;
 esac
@@ -180,7 +181,7 @@ TIME_TAIL = r'''case "${1:-}" in
     gs $FREEZE_SHA $E/r69list_evidence/verdict69.py > "$d/verdict69.py"; python3 -I -B "$d/verdict69.py" --selftest > "$d/selftest.txt" || { cat "$d/selftest.txt" >&2; exit 1; }
     echo "would verify $B against its manifest, then time 190 rows x 3 arms (O N O2) x 16 rounds (4 placements) on core $CPU"
     echo "  (MIN_NS 300000) into $RUN and read them with verdict69.py ($(grep '^verdict selftest' "$d/selftest.txt"), $(grep '^D8 selftest' "$d/selftest.txt"))"
-    echo "  build there now: $( [ -f "$B/build.done" ] && cat "$B/build.done" || echo 'NOT YET (100-kit-r69build)')"
+    echo "  build there now: $( [ -f "$B/build.done" ] && cat "$B/build.done" || echo 'NOT YET (104-kit-r69build)')"
     echo "boxqueue: not-before $NOT_BEFORE"
     echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est 420"; echo "boxqueue: idle-ok"
     echo "boxqueue: expect verdict=1 lines=^VERDICT "
@@ -200,7 +201,7 @@ bash "$B/tools/r69run.sh" verdict "$M" "$B" $N_SHA $O_SHA $CC $J $CPU "$RUN"
 '''
 
 pins = PINS.replace('@TOOLS@', TOOLS)
-for name, head, tail in (('100-kit-r69build', BUILD, BUILD_TAIL), ('101-kit-r69pre', PRE, PRE_TAIL), ('111-kit-r69time-gcc', TIME, TIME_TAIL)):
+for name, head, tail in (('104-kit-r69build', BUILD, BUILD_TAIL), ('105-kit-r69pre', PRE, PRE_TAIL), ('111-kit-r69time-gcc', TIME, TIME_TAIL)):
     p = os.path.join(H, name + '.job')
     open(p, 'w').write(head + pins + tail)
     os.chmod(p, 0o755)
