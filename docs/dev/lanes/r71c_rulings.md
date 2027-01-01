@@ -1,0 +1,2 @@
+# r71c rulings (kit manager -> lane r71c). Re-read BY NAME at every checkpoint.
+R-0 (kit manager, 2026-12-31 ~20:40; main's R-71 first step): COMPILE ONLY, over all 556 rows of r70's pop.tsv, with the exp1 form (the walk guard written __builtin_expect(C,1)) or a better-justified form you name: (a) how many rows still STOP by a taken jump on x86 gcc 15.2 -O2, and which; (b) what it does to clang 21's call path on short subjects (instructions, spills and jumps before the walk, exp1 vs N vs B). Main reads these two numbers and says go or stop. No timing, no kit build.
