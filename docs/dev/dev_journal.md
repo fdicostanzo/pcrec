@@ -30507,3 +30507,11 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - K287 (lane k287, 31ba95571): 104 bare `mktemp` calls templated, the census refuses a bare one; full test with a stand-in for the Mac's `mktemp`: 3,256 calls, 0 outside. Review r455: no leak at a converted site, C `tmpfile()` at two sites and census gaps; lane k287fix mends them. Lands before unit C.
 - Kit R-69: review r447 ruled twice. The bit test leaves it (T = none, main's ruling, idea filed), the fold census is a listing and no gate, `kit_compiler_block` in its own commit. BUILD GO under D249; code round r448. Its draw (frozen script 0d5f5b04c) runs on this box, job r69draw, because it reads Linux scratch.
 - IN FLIGHT: walkermerge (merged tree's gate, holds the box lock), k287fix, r69draw (waits for the lock), the kit's build. The owner's question `word-lists` is open.
+
+### 2027-01-01 08:18 (session 166): planted bugs under way, R-69 built, unit C merged
+
+- Mech at c51bc6c0a (120 shards, 36 done): four red. S4481 and S3077 are BLIND (their witness is searched by the DFA since fixed-place groups are on by default, so the plant changes nothing for it); S3533 and S3822 have no clean measurement on the runner (simdfloor 1 red there, being run here; the full corpus hit 3,600 s). No product bug seen. One triage lane when the run has ended.
+- Cloud runners are slow today (asan shard 3 of unit C: 70 minutes against 26), which fits axes shard 1's time-out.
+- Unit C: lane/walkerc 24dba90f4 (abi 125, main merged), gate clean, recidentity GREEN, six runs in flight; timing queued for 2027-01-02 01:05.
+- K287: r455 mended (874444b5a), reviewed, lands on its cloud test.
+- Kit R-69 built: frozen text lane/memfn-r69 2e68a0b40 (abi 126), draw and rule frozen before it; code round r448 running.
