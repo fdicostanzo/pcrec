@@ -25,7 +25,7 @@ WALK = [
     ('an end some bytes back', [(r'^(?:abcd\b|ab(?=cd))', None)]),
     ('line starts', [
         (r'(?m)^[^c]*', 'ac\n'), (r'(?m)^(?:bab)*', A), (r'(?m)^\n*^', A), (r'^(?:\n(?m:^))*', A), (r'^(?:\n(?m:^)|a)*', A),
-        (r'(?m)a(?:$|\Z)|^b', A), (r'^(?:a|(?m)a(?:$|\Z))', A), (r'(?m)^a+$', A), (r'(?m)^a[^b]*b$', A), (r'(?m)^', A)]),
+        (r'(?m)a(?:$|\Z)|^b', A), (r'^(?:ab|(?m)a(?:$|\Z))', A), (r'(?m)^a+$', A), (r'(?m)^a[^b]*b$', A), (r'(?m)^', A)]),
     ('`\\G`, alone and beside `^`', [
         (r'\Ga', A), (r'\Ga|^b', A), (r'\Ga|(?m)^b', A), (r'\G(?:a|\bb)|^c', 'abc '), (r'\G\bfoo|^b|\Bo', 'fob '),
         (r'(?<=a)\Gb+|^a', 'ab'), (r'(?s)\Ga.{2}b*', A), (r'\G(?:a+(?=aa)|a+$\n|b)', A), (r'\G', A)]),

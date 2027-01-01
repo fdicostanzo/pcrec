@@ -1457,14 +1457,14 @@ ns 2 "abb"
 ns 3 "abb"
 
 # pcre2-only
-pattern ^(?:a|(?m)a(?:$|\Z))
+pattern ^(?:ab|(?m)a(?:$|\Z))
 features all
 n ""
 m "a" 0 1
 n "b"
 n "\x0a"
-m "aa" 0 1
-m "ab" 0 1
+n "aa"
+m "ab" 0 2
 m "a\x0a" 0 1
 n "ba"
 n "bb"
@@ -1472,12 +1472,12 @@ n "b\x0a"
 n "\x0aa"
 n "\x0ab"
 n "\x0a\x0a"
-m "aaa" 0 1
-m "aab" 0 1
-m "aa\x0a" 0 1
-m "aba" 0 1
-m "abb" 0 1
-m "ab\x0a" 0 1
+n "aaa"
+n "aab"
+n "aa\x0a"
+m "aba" 0 2
+m "abb" 0 2
+m "ab\x0a" 0 2
 m "a\x0aa" 0 1
 m "a\x0ab" 0 1
 m "a\x0a\x0a" 0 1
@@ -1499,12 +1499,12 @@ n "\x0ab\x0a"
 n "\x0a\x0aa"
 n "\x0a\x0ab"
 n "\x0a\x0a\x0a"
-m "aaaa" 0 1
-m "aaaaa\x0a" 0 1
-m "ababab" 0 1
-m "aaab\x0a" 0 1
+n "aaaa"
+n "aaaaa\x0a"
+m "ababab" 0 2
+n "aaab\x0a"
 n "\x0a\x0a\x0aaa"
-m "ab\x0aab\x0a" 0 1
+m "ab\x0aab\x0a" 0 2
 n "baaabb"
 ns 1 "aaa"
 ns 2 "aaa"

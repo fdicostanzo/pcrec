@@ -285,6 +285,17 @@ vacuous_only() {
 vacuous_mutant() {
     printf '%s' "$1" | sed -E 's/\(\?:(\\[bB])\|\)/(?:\1)/g; s/\(\?:\|(\\[bB])\)/(?:\1)/g; s/\(\?:(\\[bB])\)\?\??/(?:\1)/g'
 }
+# FIFTH (lane walkerc, 2026-12-31): a `\B` that always holds where it stands, between
+# two word characters written out (`^f\Bo`, `^x\Bfoo`), on the `^` walker. Its text
+# holds only the states an attempt can reach and no table of the byte classes, so an
+# assertion that decides nothing leaves no trace in it. CLASSIFIED BY SHAPE AND
+# PROVED BY A MUTANT: with any byte allowed behind the `\B` the builds MUST differ.
+held_only() {
+    ! printf '%s' "$1" | sed -E ':a; s/(^|[^\\])([A-Za-z0-9_])\\B([A-Za-z0-9_])/\1\2\3/; ta' | grep -qE '\\[bB]'
+}
+held_mutant() {
+    printf '%s' "$1" | sed -E 's/(^|[^\\])([A-Za-z0-9_])\\B[A-Za-z0-9_]/\1\2\\B[\\s\\S]/g'
+}
 # FOURTH LEGITIMATE NON-DIFFERENCE (D172 S3, job 600): a `cover` artifact
 # (`RX_DFA_SCAN "cover"`). Its search runs no machine: the window test is
 # decided from the pattern's own facts (match_api.md §6.3.4¶2), so the only
@@ -295,7 +306,7 @@ vacuous_mutant() {
 # under the cover row's deny (`--memfn=no-window-search`, the unanchored scan the
 # artifact had before S3) MUST differ between the builds; one whose deny arm
 # also agrees stays UNEXPLAINED, so the bucket cannot absorb a dead knob.
-ctl_diff=0; ctl_same_vm=0; ctl_same_empty=0; ctl_same_dfa=0; ctl_rej=0; ctl_same_vac=0; ctl_same_cover=0
+ctl_diff=0; ctl_same_vm=0; ctl_same_empty=0; ctl_same_dfa=0; ctl_rej=0; ctl_same_vac=0; ctl_same_cover=0; ctl_same_held=0
 while IFS= read -r pat; do
     [ -z "$pat" ] && continue
     a="$(gen_a "$pat")"; b="$(gen_b "$pat")"
@@ -315,6 +326,11 @@ while IFS= read -r pat; do
             && [ "$(gen_a "$pat" --memfn=no-window-search)" != "$(gen_b "$pat" --memfn=no-window-search)" ]; then
         ctl_same_cover=$((ctl_same_cover + 1))
         echo "  cover control (its --memfn=no-window-search arm differs): $pat" >&2
+    elif printf '%s' "$a" | grep -q '^#define RX_DFA_SCAN "attempt"$' && held_only "$pat" \
+            && mut="$(held_mutant "$pat")" && [ "$mut" != "$pat" ] \
+            && [ "$(gen_a "$mut")" != "$(gen_b "$mut")" ]; then
+        ctl_same_held=$((ctl_same_held + 1))
+        echo "  always-holds control (mutant $mut differs): $pat" >&2
     else
         ctl_same_dfa=$((ctl_same_dfa + 1))
         echo "  DFA-compiled control did NOT differ: $pat" >&2
@@ -322,9 +338,9 @@ while IFS= read -r pat; do
 done < "$WORKDIR/bpat"
 
 if [ "$ctl_diff" -ge 5 ] && [ "$ctl_same_dfa" -eq 0 ]; then
-    ok "positive control: $ctl_diff DFA-compiled word-assertion patterns differ between the two builds and 0 agree unexplained ($ctl_same_vm agreed and are VM artifacts, where the word context plays no part; $ctl_same_empty are never-matching patterns whose artifact carries no automaton; $ctl_same_vac carry only vacuous assertions, each proved by a live-assertion mutant that DOES differ; $ctl_same_cover are cover artifacts whose --memfn=no-window-search arm DOES differ) — -DPCREC_NO_WORDCTX really disables it, so the identity comparisons below are not vacuous"
+    ok "positive control: $ctl_diff DFA-compiled word-assertion patterns differ between the two builds and 0 agree unexplained ($ctl_same_vm agreed and are VM artifacts, where the word context plays no part; $ctl_same_empty are never-matching patterns whose artifact carries no automaton; $ctl_same_vac carry only vacuous assertions, each proved by a live-assertion mutant that DOES differ; $ctl_same_cover are cover artifacts whose --memfn=no-window-search arm DOES differ; $ctl_same_held carry only a \\B that always holds, on the \`^\` walker, each proved by a mutant that DOES differ) — -DPCREC_NO_WORDCTX really disables it, so the identity comparisons below are not vacuous"
 else
-    bad "positive control: $ctl_diff word-assertion patterns differ, $ctl_same_dfa DFA-compiled ones AGREE UNEXPLAINED, $ctl_same_vm VM ones agree (expected), $ctl_same_empty never-matching ones agree (expected), $ctl_same_vac vacuous-assertion ones agree (expected, mutant-proved), $ctl_same_cover cover ones agree (expected, deny-proved), $ctl_rej rejected by both. Every DFA-compiled \\b/\\B pattern with a live automaton must differ; if none does, the reference knob is dead and this whole check is vacuous."
+    bad "positive control: $ctl_diff word-assertion patterns differ, $ctl_same_dfa DFA-compiled ones AGREE UNEXPLAINED, $ctl_same_vm VM ones agree (expected), $ctl_same_empty never-matching ones agree (expected), $ctl_same_vac vacuous-assertion ones agree (expected, mutant-proved), $ctl_same_cover cover ones agree (expected, deny-proved), $ctl_same_held always-holding ones agree (expected, mutant-proved), $ctl_rej rejected by both. Every DFA-compiled \\b/\\B pattern with a live automaton must differ; if none does, the reference knob is dead and this whole check is vacuous."
 fi
 
 # ---- the identity sweep --------------------------------------------------
@@ -358,7 +374,7 @@ fi
 echo
 echo "== Summary =="
 echo "  identity population   compared $((same + diff))  identical $same  differing $diff  rejected-by-both $rej"
-echo "  positive control      differ $ctl_diff  agree-on-DFA(unexplained) $ctl_same_dfa  agree-on-VM $ctl_same_vm  agree-never-matching $ctl_same_empty  agree-vacuous $ctl_same_vac  agree-cover $ctl_same_cover  rejected-by-both $ctl_rej"
+echo "  positive control      differ $ctl_diff  agree-on-DFA(unexplained) $ctl_same_dfa  agree-on-VM $ctl_same_vm  agree-never-matching $ctl_same_empty  agree-vacuous $ctl_same_vac  agree-cover $ctl_same_cover  agree-always-holds $ctl_same_held  rejected-by-both $ctl_rej"
 echo "checks passed: $pass"
 echo "checks failed: $fail"
 [ "$fail" -eq 0 ]

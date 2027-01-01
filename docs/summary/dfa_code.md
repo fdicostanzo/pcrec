@@ -2,16 +2,16 @@
 verified: 0be97b06675a2f841ab31630ac154d605f06e65d 2026-12-31
 
 **The shape.** Code or table is a way of WRITING a DFA, not a third engine (D248). Accepted note:
-docs/design/state_code_arch.md (r419): one writer for states as code (src/gen/state_code.c; its first
-customer is the group step `__groups`; the one-start-at-a-time walker `emit_attempt` still writes its own), and WHO FINISHES a match as one table.
+docs/design/state_code_arch.md (r419): one writer for states as code (src/gen/state_code.c; its
+customers are the group step `__groups` and the one-start-at-a-time walker `emit_attempt`), and WHO FINISHES a match as one table.
 Umbrella [STATE-CODE]; measure (D248): organized decisions, modular structure.
 
 **Finisher table** (D253; design docs/design/dfa_engine/finisher_design.md): ten rows, asked for match-here and search; `fills` =
 none, addition or walk; one place writes the choice. On main since 2026-12-31 (d87406dc9); no artifact moved.
 
 **One writer** (D254, D255; docs/design/dfa_engine/one_writer_design.md): the writer takes records. Units A and B are
-on main since 2026-12-31 (cfd059819; no artifact moved). Unit C, next, moves the `^`/`\G` walker's text
-and is timed first ([WALKER-RUNS]; 13 cells may lose up to 1.5 cycles). Combined passes are a named future customer.
+on main since 2026-12-31 (cfd059819; no artifact moved). Unit C (lane walkerc) moves the `^`/`\G` walker's text:
+loops over the bytes that stay, no jump tables ([WALKER-RUNS]; docs/dev/lanes/walkerc_report.md). Combined passes are a named future customer.
 
 **gcc's work on the group step** (docs/dev/lanes/gccwork_report.md; gcc 15.2, x86-64, only group steps; a
 measurement, no build):

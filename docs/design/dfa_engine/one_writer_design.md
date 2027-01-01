@@ -1,6 +1,6 @@
 # One writer for a DFA written as code
 
-**Status: ACCEPTED, revision 3 (r434, r436). BUILD GO for units A, B, C (D255, 2026-12-30), after the finisher table. The owner accepts the lost range (section 6) and the loss of the 13 cells of section 7, up to 1.5 cycles.** [WALKER-RUNS], D254. Site numbers (S1, S2 ..) are those of `docs/design/state_code_arch.md`. Tree: 569c3ecb8.
+**Status: ACCEPTED, revision 3 (r434, r436). BUILD GO for units A, B, C (D255, 2026-12-30), after the finisher table. A and B are on main; C is built (lane walkerc, 2026-12-31, `docs/dev/lanes/walkerc_report.md`) and waits for its timing. Its lever is an internal arm of the axes, `--harness=no-walker-loops` (`tuning.md` §2.66), not a line of `harness_levers.def` as sections 8 and 9 say. The owner accepts the lost range (section 6) and the loss of the 13 cells of section 7, up to 1.5 cycles.** [WALKER-RUNS], D254. Site numbers (S1, S2 ..) are those of `docs/design/state_code_arch.md`. Tree: 569c3ecb8.
 
 **Where the figures come from.** One run and one text: `docs/dev/lanes/onewriter2_evidence/`, called E below. `trial.diff` is the compiler that wrote the text, `cells.tsv` the rows, `ana.py` the arithmetic. The C was respelled after the timed run; its object code is the same in all 984 artifacts (`samecode.txt`). E3 is `onewriter3_evidence/`: revision 3's checks, no timing.
 

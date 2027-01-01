@@ -191,7 +191,7 @@ fi
 #
 # Demanding those differ would be a check that is RED ON CORRECT BEHAVIOUR —
 # §10's own warning about this wave's agreement test, one instrument over. So
-# they are counted as INERT, read off the ARTIFACT (no `(start == startpos)`
+# they are counted as INERT, read off the ARTIFACT (no `if (at == search_from)`
 # arm was emitted, i.e. `pcrec_dfa_needs_gseed` answered false) rather than off a
 # maintained list of pattern texts, and each one is PRINTED so the
 # classification is visible rather than latent.
@@ -217,7 +217,7 @@ while IFS= read -r pat; do
     elif printf '%s' "$a" | grep -q '^    (void)subject; (void)subject_length; (void)search_from; (void)capture_spans;$'; then
         ctl_same_empty=$((ctl_same_empty + 1))
         echo "  never-matching control (no automaton to change): $pat" >&2
-    elif ! printf '%s' "$a" | grep -q '(start == startpos)'; then
+    elif ! printf '%s' "$a" | grep -q 'if (at == search_from)'; then
         ctl_same_inert=$((ctl_same_inert + 1))
         echo "  inert-\\G control (no three-way dispatch emitted; answers pinned in tests/assertions/gpos.rxt): $pat" >&2
     else
