@@ -1,0 +1,6 @@
+all     ok | cells per text prose 120 log 120 source 120 records 120 none 120 late 112 dense 120 near 115 freq 120 | c cells 1067 | VERDICT c=HOLDS
+reach   ok | 1 planted row g0000 listed 4 cells, VERDICT c=HOLDS | 10 planted rows listed 40 cells, VERDICT c=FAILS
+null    ok | VERDICT c=VOID
+match   ok | VERDICT FAILS both: the arms give different matches g0000/prose
+short   ok | VERDICT VOID the patterns timed are not the patterns listed (189 of 190)
+reader_check: 5 of 5

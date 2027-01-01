@@ -99,7 +99,11 @@ EOF
   python3 -I -B "$T/jumps69.py" read "$P/sp_c67-O2" $(cat "$P/c67_wl.txt") > "$P/jumps_c67.txt" || exit 1
   { for f in stoppath_draw-O2 stoppath_draw-O3 stoppath_606-O2 stoppath_606-O3 stoppath_c67-O2; do
       printf '%s ' "$f"; awk '{n[$2]++} END {printf "KEPT %d MERGED %d UNREAD %d NOBOUND %d other %d\n", n["KEPT"], n["MERGED"], n["UNREAD"], n["NOBOUND"], NR-n["KEPT"]-n["MERGED"]-n["UNREAD"]-n["NOBOUND"]}' "$P/$f.txt"; done
-    tail -1 "$P/jumps_draw.txt" | sed 's/^/jumps_draw /'; tail -1 "$P/jumps_c67.txt" | sed 's/^/jumps_c67 /'; } > "$P/listings.txt"
+    tail -1 "$P/jumps_draw.txt" | sed 's/^/jumps_draw /'; tail -1 "$P/jumps_c67.txt" | sed 's/^/jumps_c67 /'
+    # the C67 rows apart by covchoice's loser mark (c67losers.tsv column 3): rows with a forward j<cc> inside a byte loop
+    awk -F'\t' 'NR == FNR { if (FNR > 1) L[$1] = $3; next } / loop [0-9]+ head / { split($0, f, " "); n[f[1]] = n[f[1]] + ($0 !~ / fwd 0$/) } END {
+      for (i in n) { t[L[i]]++; if (n[i]) w[L[i]]++ } printf "jumps_c67 by mark: losers %d rows, %d with a forward jump; others %d rows, %d with one\n", t["y"], w["y"], t["n"], w["n"] }' \
+      "$IN/c67losers.tsv" "$P/jumps_c67.txt"; } > "$P/listings.txt"
   cat "$P/listings.txt"
   echo "r69 pre COMPLETE objcheck rc $orc listings $(wc -l < "$P/listings.txt" | tr -d ' ') (listings block nothing; $P/)"
   [ "$orc" = 0 ] ;;   # a failing object check is the step's red: a finding to main before the run (the rule, D6)

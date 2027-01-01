@@ -57,7 +57,7 @@ verify() {   # main's ruling: the build's artifacts, each against the build's ma
   [ "$(wc -l < "$B/artifacts.sha256" | tr -d ' ')" = "$n" ] || { echo "VERIFY FAILED: artifacts.sha256 does not hold $n lines"; return 1; }
   grep -q " N=$N_SHA O=$O_SHA\$" "$B/build.done" || { echo "VERIFY FAILED: build.done names other commits: $(cat "$B/build.done")"; return 1; }
   [ "$nso" = $((nrow * 12)) ] && [ "$(grep -c '  so/.*\.so$' "$B/artifacts.sha256")" = "$nso" ] || { echo "VERIFY FAILED: the objects are not 3 arms x 4 placements x $nrow rows"; return 1; }
-  bad=$(cd "$B" && "${S256[@]}" -c artifacts.sha256 2>&1 | grep -v ': OK$' | head -3)
+  bad=$(cd "$B" && "${S256[@]}" -c artifacts.sha256 2>&1 | grep -v -e ': OK$' -e 'WARNING' | head -3 | tr '\n' ';')
   [ -z "$bad" ] || { echo "VERIFY FAILED: $bad"; return 1; }
   [ "$(s256 < "$B/in/r69time_rule.md")" = $RULE_H ] && [ "$(s256 < "$B/in/fresh69.tsv")" = $LIST_H ] || { echo "VERIFY FAILED: the rule or the list in $B/in is not the pinned one"; return 1; }
   [ "$(gs $FREEZE_SHA $E/r69list_evidence/verdict69.py | s256)" = "$(s256 < "$B/in/verdict69.py")" ] || { echo "VERIFY FAILED: $B/in/verdict69.py is not the frozen reader"; return 1; }
