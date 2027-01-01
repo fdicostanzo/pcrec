@@ -2,19 +2,22 @@
 lane r69zero). Prints `name bytes sha256` a file; the printed lines are texts69z.sha256.
 NATURAL texts (prose source log records): texts69.py's, byte for byte (the same PIN, stretches and lengths: 262,144 bytes, the log
   137,856; R-4 (a)); `--check` shows their hashes equal texts69.sha256's lines.
-SHORT (the one change, R-11 item 3: "THOUSANDS of different pieces in one shuffled order, never a few repeated ones"): 4,096 pieces,
-  1,024 cut from each natural text in turn from its first byte, each 8 to 40 bytes long (random.Random(6911)); a piece whose bytes
+SHORT (the one change, R-11 item 3: "THOUSANDS of different pieces in one shuffled order, never a few repeated ones"): K pieces
+  (default 4,096 until the pieces proof rules it, R-13), K/4 cut in turn from each natural text's SOURCE FILE, starting at the
+  natural text's first byte and going on through the file, wrapping once to its start (R-13: "more of the same public texts, with
+  no repeat"; the first 262,144 bytes so cut are the natural text itself), each 8 to 40 bytes long (random.Random(6911)); a piece whose bytes
   equal an earlier piece's is skipped (the cut moves on), so every piece is different; then ALL pieces are put in one order by
   random.Random(6911) (the same generator, continued). The file is the pieces in that order, each preceded by ONE length byte
   (8..40): r69z_drv.c's `short` mode calls the matcher once on each piece (subject = the piece; the length byte is never part of
   a subject), in file order, and its unit is a call. texts69.py's `short` (7,680 bytes, 256 calls of the same subjects again and
   again) is NOT used by this population.
-  OUTDIR/short.order records the order: one line a piece, `k name offset length` (k = its place in the file), hashed like a text.
+  OUTDIR/short.order records the order: one line a piece, `k name offset length` (k = its place in the file; offset from the
+  natural text's first byte in the wrapped source file), hashed like a text.
 --check: rebuilds into OUTDIR and checks: pieces unique, 4096 of them, each 8..40 bytes, the file's total length = 4096 + the sum
   of the lengths, the order file re-derives the file from the natural texts, the natural hashes equal texts69.sha256's.
   Last line `TEXTS69Z CHECK PASS|FAIL`.
---pieces K (main's R-12 R2, the pieces proof only): K pieces in all (K/4 from each natural text; a multiple of 4, at most 16384), cut
-  and ordered by the same generator. The rule's number is the default, 4096, unless the proof moves it (the rule says which)."""
+--pieces K (main's R-12 R2 and R-13, the pieces proof): K pieces in all (K/4 from each source; a multiple of 4, at most 65536), cut
+  and ordered by the same generator. A K of 4096 gives the same file as before R-13 (its cuts lie inside the natural texts). The rule's number is the default, 4096, unless the proof moves it (the rule says which)."""
 import hashlib, os, random, subprocess, sys
 
 PIN, N = 'dec1063a3', 262144
@@ -25,7 +28,7 @@ check = argv[0] == '--check'
 argv = argv[check:]
 if argv[0] == '--pieces':
     PER = int(argv[1]) // 4
-    assert PER * 4 == int(argv[1]) and 0 < PER <= 4096, argv[1]
+    assert PER * 4 == int(argv[1]) and 0 < PER <= 16384, argv[1]
     argv = argv[2:]
 repo, out = argv[0], argv[1]
 
@@ -47,8 +50,9 @@ src = dict(prose=(cat(*under('docs/guide', '.md'), *under('docs/design/memfn', '
            source=(cat(*under('src/gen', '.c')), 262144),
            log=(cat('third_party/elastic-examples-apache-logs-bc53b584/apache_logs.txt'), 862144),
            records=(cat('third_party/ucd-16.0.0/UnicodeData.txt'), 1862144))
-T = {}
+T, W = {}, {}
 for name, (b, at) in src.items():
+    W[name] = b[at:] + b[:at]   # R-13: the source file from the natural text's first byte, wrapped once (short's pieces only)
     T[name] = b[at:at + N]
     assert len(T[name]) == (137856 if name == 'log' else N), (name, len(T[name]))
 
@@ -59,7 +63,7 @@ for name in NAT:
     at = k = 0
     while k < PER:
         ln = r.randint(LO, HI)
-        p = T[name][at:at + ln]
+        p = W[name][at:at + ln]
         assert len(p) == ln, (name, at)
         at += ln
         if p in seen:
@@ -68,7 +72,7 @@ for name in NAT:
         pieces.append((name, at - ln, ln))
         k += 1
 r.shuffle(pieces)
-T['short'] = b''.join(bytes([ln]) + T[nm][o:o + ln] for nm, o, ln in pieces)
+T['short'] = b''.join(bytes([ln]) + W[nm][o:o + ln] for nm, o, ln in pieces)
 T['short.order'] = ''.join('%d %s %d %d\n' % (k, nm, o, ln) for k, (nm, o, ln) in enumerate(pieces)).encode()
 
 os.makedirs(out, exist_ok=True)
@@ -97,8 +101,8 @@ ls = [len(p) for p in got]
 print('lengths %d..%d, sum %d; total = pieces + sum of lengths: %s' % (min(ls), max(ls), sum(ls), len(s) == len(got) + sum(ls)))
 bad += min(ls) < LO or max(ls) > HI or len(s) != len(got) + sum(ls)
 order = [l.split() for l in open(out + '/short.order').read().splitlines()]
-re_ = [T[nm][int(o):int(o) + int(ln)] for _, nm, o, ln in order]
-print('order file: %d lines, re-derives the file from the natural texts: %s; places 0..%d in order: %s' % (
+re_ = [W[nm][int(o):int(o) + int(ln)] for _, nm, o, ln in order]
+print('order file: %d lines, re-derives the file from the source files: %s; places 0..%d in order: %s' % (
     len(order), re_ == got, len(order) - 1, [int(x[0]) for x in order] == list(range(len(order)))))
 bad += re_ != got or [int(x[0]) for x in order] != list(range(len(order)))
 per = {nm: sum(x[1] == nm for x in order) for nm in NAT}
