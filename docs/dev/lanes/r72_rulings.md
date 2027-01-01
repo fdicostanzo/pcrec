@@ -1,0 +1,11 @@
+# r72 rulings (kit manager -> lane r72). Re-read BY NAME at every checkpoint.
+R-0 (kit manager, 2027-01-01 00:55): the charter is R-72, main's text verbatim (main's local 608bfd26b, not yet pushed):
+"## R-72 (main, 2027-01-01): the rotated byte loop on by default (owner's go, D258)
+- FACT: the owner accepts R-71's 27 gcc losses and turns the loop on by default; clang keeps today's loop.
+- NEED: one emitted text for every compiler, both loops in it behind an `#if` on the compiler (D252); no row, condition or option names a compiler. Answers unchanged. A deny form of the option gives today's text back.
+- FACT: base is main b7e963b89 (abi 122). 123 is K290's, 124 unit C's; main assigns this one's number when it is ready to land.
+- CHECK FIRST, compile only: gcc's object code for the timed rows equals R-71's forced arm, and clang's equals today's. Where it does not, say which rows; the timing does not cover them.
+- DONE WHEN: the two identity counts; the loop's comment, check and planted bug (the section above R-71 names them); spec and tuning text in the same change; cloud test, recidentity and the rows green. Then a code critic round, launched by main.
+- PRIORITY: now, ahead of R-69's mend. SIZE: S."
+The owner's words for the comment, check and planted bug (R-70's R-8, via main): "Add notes around that loop code if it passes so it doesn't get edited away in the future". D252, the owner: "It can still say \"#if clang\". I just don't want kit using a compiler in its decision tables"; ruling: "the form's own text may hold an `#if`". The planted row's id is S6074 (reserved).
+ABI: do NOT pick a number. Leave the abi bump and its re-pins as a clearly marked placeholder, or state that only the (B) FILEPIN moves (D207), whichever is true; main assigns the number at landing.
