@@ -30500,3 +30500,10 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - R-13, the word lists under unit C (walkerfix_wide.md, rule 8f015d6f1, figures 68dd39b67): against main 15 % fewer cycles on short texts, 10 % more on different prose (80 words 15 to 19 %). The rule chose `table` over `number`; it gives range and gcc time, not speed, and needs a census for its condition. Question `word-lists` is with the owner: accept, with `table` as a plan row.
 - IN FLIGHT: lane walkermerge (unit C takes main in, abi 125, prepares the timing for 2027-01-02 01:05, does not queue it); lane k287 (temp files of the test scripts, K287); kit R-69 design rev 1 (lane/memfn-r69 f1de0fd1f), review r447 running, main rules it before any build.
 - Lesson: one text called again and again is learnt by the processor: the word lists looked faster on repeated prose and were slower on 64 different pieces of it.
+
+### 2027-01-01 06:49 (session 166): the new loop's cloud runs, K287, the kit's R-69
+
+- Cloud at c51bc6c0a: asan and ubsan GREEN; growth and mech queued. Axes at 71d2649d8: 23 of 24 shards green, shard 1 hit its 150 minute limit (no answer differed; every shard ran well over the plan); that shard re-run alone (run 53117130395).
+- K287 (lane k287, 31ba95571): 104 bare `mktemp` calls templated, the census refuses a bare one; full test with a stand-in for the Mac's `mktemp`: 3,256 calls, 0 outside. Review r455: no leak at a converted site, C `tmpfile()` at two sites and census gaps; lane k287fix mends them. Lands before unit C.
+- Kit R-69: review r447 ruled twice. The bit test leaves it (T = none, main's ruling, idea filed), the fold census is a listing and no gate, `kit_compiler_block` in its own commit. BUILD GO under D249; code round r448. Its draw (frozen script 0d5f5b04c) runs on this box, job r69draw, because it reads Linux scratch.
+- IN FLIGHT: walkermerge (merged tree's gate, holds the box lock), k287fix, r69draw (waits for the lock), the kit's build. The owner's question `word-lists` is open.
