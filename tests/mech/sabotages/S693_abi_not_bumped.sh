@@ -156,5 +156,7 @@ SAB_DESC="PCREC_ARTIFACT_ABI stays at the parent's number while the emitted byte
 SAB_DOC_FIGURE="HAND-MEASURED by lane r4e0b 2026-10-09 (one mech row, solo): see docs/dev/lanes/r4e0b_report.md §5. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S693."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='#define PCREC_ARTIFACT_ABI 124'
-SAB_AFTER='#define PCREC_ARTIFACT_ABI 123   /* SABOTAGE S693 */'
+# RE-AIMED 2027-01-01 (lane r69build, [MEMFN] R-69, abi 124 -> 126, main's number R-6; 125 is main's unit C's): the
+# plant writes the number before the bump, 124, as it wrote 123 at R-72.
+SAB_BEFORE='#define PCREC_ARTIFACT_ABI 126'
+SAB_AFTER='#define PCREC_ARTIFACT_ABI 124   /* SABOTAGE S693 */'

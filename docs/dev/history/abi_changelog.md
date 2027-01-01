@@ -23,7 +23,21 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `124` on every artifact today ([MEMFN] R-72, lanes r72 and r72fix 2027-01-01; 123 -> 124, main's
+- **`rx_info.abi` is `126` on every artifact today ([MEMFN] R-69, lane r69build 2027-01-01; 124 -> 126, main's number
+  (R-6): 125 is main's unit C's, which lands first, or main renumbers at the landing; `tuning.md` §2.67, `registry.md`
+  §6 (`walk-loop`), `match_api.md` §6¶17).** THE WINDOW SEARCH'S LOOP IS ONE LOOP UNDER gcc, BEHIND A FILE-SCOPE MACRO
+  (D249; `docs/design/memfn/walk_bound.md` rev 3). Where the window search walks to its chosen position byte by byte
+  with one to four compares (the position at or after the window's first, every other at or before its last), the
+  default text defines, after the walk macro `<UP>_MF<h>_WV`, the window's test as `<UP>_MF<h>_WT` and the whole
+  search loop as `<UP>_MF<h>_WL(S, N, C, F)`, whose two arms sit under the text's own
+  `#if defined(__GNUC__) && !defined(__clang__)`: one loop over the candidate that runs to the stop byte's bound and
+  tests the window's bound at each stop, and, under `#else`, the build before's loop through the walk macro; the
+  statement holds the macro's one use in place of the loop. Under a vector level one more bracketed pair directly
+  after the block redefines `WL` as its `#else` arm. Two new emitted macros (and a preprocessor test) on every such
+  artifact are scaffolding (match_api.md §6¶17: every macro counts), hence the bump. `--memfn=no-walk-loop` writes
+  the loop inline, every artifact's bytes those of the build before R-69 but in the `abi` digits. Every artifact
+  without such a walk moves in the `abi` digits only.
+- **`rx_info.abi` was `124` ([MEMFN] R-72, lanes r72 and r72fix 2027-01-01; 123 -> 124, main's
   number; 123 is K290's, merged in by lane r72merge; `tuning.md` §2.66, `registry.md` §6 (`walk-rotated`), `match_api.md` §6¶17).**
   THE LANDMARK WALK'S BYTE LOOP IS ROTATED BY DEFAULT, BEHIND A FILE-SCOPE MACRO (D258; review r454 F1). Where the
   landmark walk finds a landmark of several bytes by a byte loop over pcrec's table (the LMHIT site, the one that
