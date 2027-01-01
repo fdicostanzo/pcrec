@@ -1,0 +1,19 @@
+# R-7: the PLACE CLAUSE's movers are exactly the WL sites (Mac, gcc-16 builds; BASE = pcrec at 41be30aa4+4d16ac296 (no pair), NEW = 2ab478075 (the pair), both abi 124)
+# J=6 python3 -I docs/dev/lanes/r69build_evidence/placesweep.py . BASE NEW x86-64 x86-64-v3 armv8-a
+placesweep x86-64 byte: patterns 7491 same 6684 movers 222 (with the pair 222, other 0) WL-blocks-without-pair 0 refused 585 asymmetric 0
+placesweep x86-64 utf8: patterns 7491 same 6869 movers 108 (with the pair 108, other 0) WL-blocks-without-pair 0 refused 514 asymmetric 0
+placesweep x86-64-v3 byte: patterns 7491 same 6684 movers 222 (with the pair 222, other 0) WL-blocks-without-pair 0 refused 585 asymmetric 0
+placesweep x86-64-v3 utf8: patterns 7491 same 6869 movers 108 (with the pair 108, other 0) WL-blocks-without-pair 0 refused 514 asymmetric 0
+placesweep armv8-a byte: patterns 7491 same 6684 movers 222 (with the pair 222, other 0) WL-blocks-without-pair 0 refused 585 asymmetric 0
+placesweep armv8-a utf8: patterns 7491 same 6869 movers 108 (with the pair 108, other 0) WL-blocks-without-pair 0 refused 514 asymmetric 0
+placesweep: COMPLETE targets 3 bad 0
+
+# the same by scripts/emit_sweep.py --ref-bin BASE --bin NEW --streams c-default --extra=-fmemfn-simd=x86-64 --no-self-check (rc 1: movers are declared by no pin; read, not gated)
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=315 asymmetric=0
+  MOVERS (315), first 5 with diff hunk:
+  population=7491 full_corpus=yes sides=two
+  byte <base>                 c-default differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fmemfn-simd=x86-64    c-default differ=396/396 stamp=0/0 refusal=0/0 floor=22/0  <-- MOVERS 222 (first b'(*UCP)(?-a)\\d':
+  byte <base>                 c-vm      differ=0/0 stamp=0/0 refusal=0/0 floor=-/-
+  byte -fmemfn-simd=x86-64    c-vm      differ=35/35 stamp=0/0 refusal=0/0 floor=19/0
+elapsed: 202.3s
