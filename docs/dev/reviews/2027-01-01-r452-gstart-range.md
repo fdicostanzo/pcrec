@@ -12,7 +12,7 @@ subject's comment says the opposite. Putting the same line at the front of the t
 
 - F1, F2, F3, F4, F7: **FIX-NOW**. F5: **DOC**, in the same change. All on lane/k290, lane k290fix.
 - F6: **PLAN**, row [ENTRY-STEP]. F8, F9: **NOTED**.
-- As built: the front test is written where the body is a caller-facing entry (`dfa_writes_entries`), so a VM's static prefilter keeps its text, a captures split's included (the critic's trial would have moved that one). The order on the scan body shows in no answer, so it is a `test-codegen` check ([K290]) with sabotage S6123; S6122 is the attempt body's.
+- As built: the front test is written where the body is a caller-facing entry (`dfa_writes_entries`), so a VM's static prefilter keeps its text, a captures split's included (the critic's trial would have moved that one). A test that stands after the pre-check still answers 0, so the order shows in no answer on either body: it is a `test-codegen` check ([K290]) with sabotages S6122 (attempt) and S6123 (scan).
 - Seen while counting movers, not part of the round: the landmark-walk and rev-end bodies already write the range test twice (their own, then the seed writer's). No answer or memory effect.
 
 Critic texts: the sibling directory (`general.md`, `emitted.md`, the coordinator's `COMMON.md`, `process.md`). Their `R/` and scratch paths name the round's scratch folder.

@@ -4370,9 +4370,8 @@ fi
 # ---- [K290] the range test is the FIRST reader of the caller's start --------
 # match_api.md §3.1¶6. A pre-check for a necessary text runs `pos + K < n`,
 # which wraps for a start near SIZE_MAX, so in both default search bodies the
-# test stands before it, and once. On the scan body no answer can show a late
-# test (the later one still returns 0), only a sanitizer, so the order is held
-# here. Witnesses: one scan body, one attempt body, both with a pre-check.
+# test stands before it, and once. No answer can show a late test (it still
+# returns 0), only a sanitizer, so the order is held here. Witnesses: one scan body, one attempt body, both with a pre-check.
 for k290pat in 'foo\d+' '(?m)^foobar'; do
     k290bad=""
     if ! "$TIMEOUT_BIN" 60 "$PCREC" -p rx --features all -o "$WORKDIR/k290.c" --pattern "$k290pat" 2>/dev/null; then
