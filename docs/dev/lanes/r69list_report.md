@@ -6,7 +6,7 @@ Rulings: `r69d_rulings.md` R-0 to R-3. Manager's word (message): no ssh, nothing
 
 ## STATE AT HANDOFF
 - FROZEN by this commit (sha256 below): `fresh69.py`, `texts69.py`, `texts69.sha256`, `verdict69.py`, `docs/dev/lanes/r69time_rule.md`.
-- OWED TO MAIN: `fresh69.tsv` (the draw) and its `check` PASS. Until it is committed nothing is timed. Last ruling read: R-3.
+OWED: to MAIN, `fresh69.tsv` (the draw) and its `check` PASS. Until it is committed nothing is timed. Last ruling read: R-3.
 - OPEN, texts69: the D7 block check prints FAIL 51 for the LOG only (`texts69_check_out.txt`): the log at 262144 overlaps u2time's
   `apache_logs[300000:562144]` in 51 windows of 4 KB (1 MB file; free gaps total 213568 bytes). Frozen as D7 writes it, at the manager's word;
   main rules whether the log is replaced (a shorter or gap-built log, or `synth-log-lines-v1`) BEFORE any time is read. Other texts: 0 overlaps
