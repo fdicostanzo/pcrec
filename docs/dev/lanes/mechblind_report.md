@@ -58,4 +58,6 @@ The old witness stays beside a `-fno-vm-free-search` cell that requires `VM_SEAR
 Local: `make strict` 0; `run_rev_end.sh` 37/0; `run_handoff_reach.sh` 27/0; `run_product_emit.sh` 36/0; `run_subject_ceiling.sh` 2/0;
 `run_simd_floor.sh` 45233/0; window twin 0 failures; `cloud_gather.test` 36/0, `cloud_kinds.test` 21/0, `cloud_failures.test` 38/0; plan-lint,
 doc-lint, spec-history, claudemd-size, ci-shards, cloud-population 0; `summary_lint --drift` 0. Rows S3077 S4481 S780 DETECTED at 1ab9f355c.
-Owed: the cloud `test` and `mechrows` runs dispatched from the final commit (verdicts not waited for), and the c51bc6c0a run's 185 rows.
+OWED: none
+For the manager to read, not waited for: the cloud `test` and `mechrows` runs dispatched from this branch's final commit, and the c51bc6c0a
+run's verdict on the 185 census rows.
