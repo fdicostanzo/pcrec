@@ -5,9 +5,10 @@ rows of R-71 (docs/dev/lanes/r71_evidence/time/pop.tsv), does the new DEFAULT te
     R-71's own binary), the arm R-71's gcc leg timed;
   - clang: the default's object code == TODAY's (the default of main b7e963b89, the base, before this change).
 
-  python3 -I objcheck72.py OUT NEW BASE R71 LEG=CC[:WORD..] ..
+  python3 -I objcheck72.py OUT NEW BASE R71 LEG=CC[:WORD..] ..     (J=N: parallel rows; objcheck_cmd.sh is the entry)
 
-NEW, BASE, R71: three pcrec binaries (this lane's HEAD, main b7e963b89, R-71's tip 59d2b693a). Per row, five texts, each
+NEW, BASE, R71: three pcrec binaries (this lane's tip, main b7e963b89, R-71's tip 59d2b693a); R-71's forced arm is the
+flag `--memfn=walk-rotated` on R71. Per row, five texts, each
 written as OUT/work/ID/ARM/rx.c (the same file name and prefix `rx` in every arm, so the objects can be compared):
   D  NEW default            O  BASE default (today's)            R  R71 --memfn=walk-rotated (R-71's forced, timed arm)
   F  NEW --memfn=walk-rotated (must be R's text)   N  NEW --memfn=no-walk-rotated (must be O's text: the deny is today's)
@@ -107,7 +108,7 @@ def main():
     with open(f'{out}/legs.txt', 'w') as f:
         for k, n, cc in legs:
             f.write('%s\t%s\t%s\t%s\n' % (n, k, ' '.join(cc), run(cc + ['--version']).decode().splitlines()[0]))
-    nw = differ = tfail = 0; red = []
+    nw = differ = tfail = 0; red = []; per = {n: [0, 0, []] for k, n, cc in legs}   # leg -> compared, equal, differing ids
     with ThreadPoolExecutor(int(os.environ.get('J', '8'))) as ex, open(f'{out}/objcheck.tsv', 'w') as fo, \
             open(f'{out}/texts.tsv', 'w') as ft:
         fo.write('id\twalk\tleg\tkind\tD=R\tD=O\texpect\tverdict\tD=R.o\n')
@@ -121,9 +122,16 @@ def main():
             if not ok: print('TEXT FAIL', i, c, flush=True)
             for r in rows:
                 fo.write('\t'.join(map(str, r)) + '\n')
-                if r[7] != 'ok' and r[7] != '-': differ += 1; print(r[7], i, r[2], 'walk', walk, flush=True)
+                if r[7] in ('ok', 'DIFFER'):
+                    per[r[2]][0] += 1; per[r[2]][1] += r[7] == 'ok'
+                if r[7] not in ('ok', '-'): differ += 1; per[r[2]][2].append(i)
     for k, n, cc in legs:
-        print('leg %s kind %s: %s' % (n, k, {'gnu': 'expect D=R (R-71 forced arm)', 'clang': 'expect D=O (today)'}.get(k, 'no expectation')))
+        c, e, ids = per[n]
+        print('objcheck %s compared %d equal %d differ %d   (kind %s: %s)' % (n, c, e, len(ids), k,
+              {'gnu': 'default .o == R-71 forced arm', 'clang': 'default .o == the pre-change default'}.get(k, 'no expectation')))
+        for i in sorted(ids): print('  differ %s %s' % (n, i))
+    print('objcheck texts rows %d walk %d text-fail %d red %d   (forced == R-71 text, deny == pre-change text, '
+          'the default\'s two #if arms == those two)' % (len(U), nw, tfail, len(red)))
     print('objcheck: COMPLETE rows %d walk %d legs %d differ %d text-fail %d red %d' % (len(U), nw, len(legs), differ, tfail, len(red)))
     return 0 if differ == tfail == len(red) == 0 else 1
 
