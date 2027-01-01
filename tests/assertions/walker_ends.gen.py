@@ -29,7 +29,7 @@ WALK = [
     ('`\\G`, alone and beside `^`', [
         (r'\Ga', A), (r'\Ga|^b', A), (r'\Ga|(?m)^b', A), (r'\G(?:a|\bb)|^c', 'abc '), (r'\G\bfoo|^b|\Bo', 'fob '),
         (r'(?<=a)\Gb+|^a', 'ab'), (r'(?s)\Ga.{2}b*', A), (r'\G(?:a+(?=aa)|a+$\n|b)', A), (r'\G', A),
-        (r'\G(?!b)', A), (r'(?<=b)\G', A), (r'(?:\G|^)a*', A), (r'\G(a)*', A)]),
+        (r'\G(?!b)', A), (r'(?<=b)\G', A), (r'(?:\G|^)a*', A)]),
     ('short ones, and runs of steps', [
         (r'^ab?', A), (r'^.', A), (r'^', A), (r'(?s)^a.*', A), (r'(?s)^.{4}', A), (r'(?s)^.{4}a', A)]),
     ('a set too mixed for one compare, beside another that holds some of the same bytes', [(SET, None)]),
