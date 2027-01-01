@@ -1,5 +1,5 @@
 # Intersection and difference: `A&B`, `A&~B`
-verified: 5dc45240908adc5f1efc843a922434d6d4396e75 2026-12-31
+verified: 31aa9ec13816120041211b45cf3b8940a85ff5ce 2027-01-01
 
 **What.** The LEFT operand takes the text and alone decides which end wins (its own preference order); each FILTER
 only says yes or no to exactly the same stretch (D196: "the left operand chooses"; `&` binds looser than
