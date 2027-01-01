@@ -1,10 +1,11 @@
-"""walkerc: onewriter2's hard.py for two compilers: every text over the pattern's letters up to a length, every start, all groups: today's text, the new one and libpcre2, at the default
+"""walkerc: onewriter2's hard.py for two compilers: every text over the pattern's letters up to a length, every start and three beyond the end (AddressSanitizer, no byte behind the text), all groups: today's text, the new one and libpcre2, at the default
 and at --tune=-2.   hard_new.py BASEDIR NEWDIR OUTDIR   (OUTDIR fresh)"""
 import os, sys
 from concurrent.futures import ThreadPoolExecutor
 sys.dont_write_bytecode = True
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H]
-import kinds as K, hard
+import arms, kinds as K, hard
+arms.CHECK = True; hard.pop.build = arms.build
 B, N, O = sys.argv[1:4]
 hard.pop.emit = lambda exe, k, pre, form, extra=(), drop='': K.emit((N if form else B) + '/pcrec', k, pre, extra)
 hard.pop.EXE, hard.pop.OUT = N, O; os.makedirs(O)

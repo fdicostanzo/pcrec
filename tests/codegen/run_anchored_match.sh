@@ -719,14 +719,16 @@ else
     fi
 
     # ---- (c) no contributor, no retry ---------------------------------------
+    # The pairs keep both engines' text over the cap: the `^` walker's alone is under it for the bare word.
+    c_pat="^foobarbazqux$(printf '[a-f][0-9]%.0s' $(seq 20))"
     pcrec_run "$LO" -p rx --no-captures --features all $K53_DENY -o "$WORKDIR/k.c" \
-        --pattern '^foobarbazqux' > "$WORKDIR/k.err" 2>&1
+        --pattern "$c_pat" > "$WORKDIR/k.err" 2>&1
     c_plain="$(k53_bytes "$WORKDIR/k.err")"
     pcrec_run "$LO" -p rx --no-captures --features all $K53_DENY --harness=no-anchored-dfa \
-        -o "$WORKDIR/k.c" --pattern '^foobarbazqux' > "$WORKDIR/k2.err" 2>&1
+        -o "$WORKDIR/k.c" --pattern "$c_pat" > "$WORKDIR/k2.err" 2>&1
     c_deny="$(k53_bytes "$WORKDIR/k2.err")"
     [ -n "$c_plain" ] && [ "$c_plain" = "$c_deny" ] \
-        && ok "§6c a pattern with NO optional contributor ('^foobarbazqux', RX_DFA_SCAN \"attempt\") refuses at $c_plain bytes with the axis live and at $c_deny with it denied — identical, so the rung is gated on a droppable machine being present and not on the refusal alone" \
+        && ok "§6c a pattern with NO optional contributor ('^foobarbazqux' and 20 pairs, RX_DFA_SCAN \"attempt\") refuses at $c_plain bytes with the axis live and at $c_deny with it denied — identical, so the rung is gated on a droppable machine being present and not on the refusal alone" \
         || bad "§6c the no-contributor control failed: the live build refused at '${c_plain:-<did not refuse>}' and the denied build at '${c_deny:-<did not refuse>}'. Equal figures are what says the rung did nothing here; a live build that compiles where the denied one refuses would mean the retry is dropping something it has not accounted for"
 
     # ---- (d) THE SAME RUNG ON THE DEFAULT PATH --------------------------------

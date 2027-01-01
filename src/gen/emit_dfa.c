@@ -18243,6 +18243,12 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
 
     PCREC_CAND_TRACE_REC("BOUND", CAND_ROUTE_NAME(bsel.route), bound->tok, "attempt-bound");
     CAND_HIT(CAND_SLOT_BOUND, &bsel, bound, "attempt-bound");
+    /* [K290] match_api.md §3.1¶6: a start past the end answers 0. The loop's
+     * own test sees to that where the bound is the subject's end or offset 0;
+     * `gstart`'s bound is the start itself, so it takes the range guard. The
+     * states rely on it: they ask `at == end`. */
+    if (bound->u.bound.one == CAND_ONE_FROM)
+        pcrec_sb_puts(c, dfa_dir_forward.range_guard);
     pcrec_sb_printf(c, "    size_t start;\n"
                  "    const size_t start_max = %s;\n", bound->u.bound.start_max);
     /* One start is no loop: gcc unrolls a loop of one round, and

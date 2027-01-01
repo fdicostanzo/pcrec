@@ -5,7 +5,7 @@ SAB_SUITES="harness"
 SAB_HARNESS_TARGET="tests/assertions/walker_ends.rxt"
 SAB_DESC=$'the `^` walker starts at search_from as at any later place, and \\G never holds there'
 SAB_DOC_FIGURE="docs/dev/lanes/walkerc_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S6095"
-SAB_REACH=$'"$PCREC" -p rx --features all -o - --pattern $\'\\\\Ga|^b\' | grep -F $\'if (at == search_from) goto \' >/dev/null && echo REACH-FROM'
+SAB_REACH=$'"$PCREC" -p rx --features all -o - --pattern $\'\\\\Ga|(?m)^b\' | grep -F $\'if (at == search_from) \' >/dev/null && echo REACH-FROM'
 SAB_REACH_EXPECT="REACH-FROM"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

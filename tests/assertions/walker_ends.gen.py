@@ -28,7 +28,8 @@ WALK = [
         (r'(?m)a(?:$|\Z)|^b', A), (r'^(?:ab|(?m)a(?:$|\Z))', A), (r'(?m)^a+$', A), (r'(?m)^a[^b]*b$', A), (r'(?m)^', A)]),
     ('`\\G`, alone and beside `^`', [
         (r'\Ga', A), (r'\Ga|^b', A), (r'\Ga|(?m)^b', A), (r'\G(?:a|\bb)|^c', 'abc '), (r'\G\bfoo|^b|\Bo', 'fob '),
-        (r'(?<=a)\Gb+|^a', 'ab'), (r'(?s)\Ga.{2}b*', A), (r'\G(?:a+(?=aa)|a+$\n|b)', A), (r'\G', A)]),
+        (r'(?<=a)\Gb+|^a', 'ab'), (r'(?s)\Ga.{2}b*', A), (r'\G(?:a+(?=aa)|a+$\n|b)', A), (r'\G', A),
+        (r'\G(?!b)', A), (r'(?<=b)\G', A), (r'(?:\G|^)a*', A), (r'\G(a)*', A)]),
     ('short ones, and runs of steps', [
         (r'^ab?', A), (r'^.', A), (r'^', A), (r'(?s)^a.*', A), (r'(?s)^.{4}', A), (r'(?s)^.{4}a', A)]),
     ('a set too mixed for one compare, beside another that holds some of the same bytes', [(SET, None)]),
@@ -58,6 +59,8 @@ def subjects(p, al):
     out = short + [x for x in dict.fromkeys(long) if x not in short]
     if any(h in p for h in HAVE_START):
         out += [(n, t) for t in [al[0] * 3, al[1] + al[0] * 2, al[-1] + al[1] + al[0], al[0] + al[-1] + al[1], al[0] + al[1] + al[-1], al[0] + al[1] * 2] for n in range(1, len(t) + 1)]
+    if r'\G' in p:  # and from 1, 2 and 3 bytes beyond the end (K290): no match
+        out += [(len(t) + k, t) for t in ('', al[:2], al[0] * 3 + al[1] * 2) for k in (1, 2, 3)]
     return out
 
 

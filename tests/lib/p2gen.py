@@ -153,7 +153,7 @@ def main():
             ask_check(b, ncap, sl, r[1:])
         for (sp, sb), line in zip(sl, r[1:]):
             t = line.split()
-            if t[0] == 'N':
+            if t[0] == 'N' or (line == 'E -33' and sp > len(sb)):   # a start beyond the end: libpcre2 refuses the call, pcrec's contract is no match (match_api.md 3.1)
                 out.append(('n "%s"' % esc(sb)) if sp == 0
                            else ('ns %d "%s"' % (sp, esc(sb))))
             elif t[0] == 'M':

@@ -11,3 +11,7 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE=$'pcrec_dfa_stays(w->d, s, c) && !due;'
 SAB_AFTER=$'pcrec_dfa_stays(w->d, s, c) && (!due || due);   /* SABOTAGE S6091 */'
+SAB_FILE2="src/gen/emit_dfa.c"
+SAB_COUNT2=1
+SAB_BEFORE2=$'               "        (void)subject; (void)end;\\n");'
+SAB_AFTER2=$'               "        (void)subject; (void)end; (void)at;\\n");   /* SABOTAGE: so that it builds */'

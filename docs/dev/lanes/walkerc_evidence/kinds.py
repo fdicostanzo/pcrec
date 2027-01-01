@@ -21,6 +21,7 @@ def rows():
         yield 'moving groups, default engine', '', p, None
     for p in (r'^[^:]+: \d+', r'^(?:GET|POST|PUT) /\S*', r'^\s*#', r'^[a-z]+(?:-[a-z]+)*$', r'^(?:\d+,)*\d+$', r'\G[a-z]+,?', r'\G\s*\d+', r'(?m)^(?:ERROR|WARN) ', r'^.*;$', r'^-?\d+(?:\.\d+)?(?:e-?\d+)?$'):
         yield 'no groups', '', p, None
+    for p in (r'\G(?!b)', r'(?<=b)\G', r'\G', r'\Ga*', r'(?:\G|^)a*', r'\G(a)*', r'\G(?:a|bc)*$', r'\G\B'): yield 'starts beyond the end (K290)', '', p, None
     for p in (r'^\w+\b', r'^\b\w+ \w+\b', r'^(?:\w+\b\W*)+$', r'^\d+\b(?!\.)', r'\G\b\w+', r'^\w+\B', r'^if\b', r'^(?:\bfoo\b|bar)', r'(?m)^\w+\b.', r'\G\w+\b\s*'):
         yield r'\b', '', p, None
     for p in (r'^\d{1,3}(?:\.\d{1,3}){3}$', r'^[a-f0-9]{8}-[a-f0-9]{4}', r'^(?:ab){2,5}', r'^.{3,10}$', r'^(?:\w{2}:){5}\w{2}$', r'\G\d{2,4}', r'^a{2,}b{0,3}c', r'^(?:[a-z]\d){6}$', r'^\s{4}\S', r'^[^,]{1,20},'):

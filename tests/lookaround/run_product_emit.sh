@@ -99,7 +99,7 @@ LEVERS="--engine=dfa"
 # file | the table every block's artifact must carry
 FILES='
 tests/lookaround/product_prime.rxt|primed_seed_state
-tests/lookaround/product_value.rxt|accept_value - 1\|accept_cell - 1\|accept_position = scan_position - [0-9]
+tests/lookaround/product_value.rxt|accept_value - 1\|accept_cell - 1\|accept_position = scan_position - [0-9]\|last = at - [2-9]
 tests/lookaround/product_resolve.rxt|rx_reverse_twin\[
 tests/lookaround/product_edge.rxt|rx_reverse_is_accepting_at_edge\[
 tests/lookaround/product_never.rxt|_DFA_SCAN *"empty"

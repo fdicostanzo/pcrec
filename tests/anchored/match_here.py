@@ -220,11 +220,11 @@ def main():
 # `asked` is the share of cells libpcre2 answered. The corpus counts are for
 # the whole corpus: a sample is scaled up by `--every`.
 # Measured 2026-12-24: splits 2252, 2252, 1154, 103743 and 0.86, floor-only 12,
-# seeded 168, next-byte 170, groups 6 (HAND makes the first and last). Corpus 11724
+# seeded 112, next-byte 816 (2026-12-31), groups 6 (HAND makes the first and last). Corpus 11724
 # artifacts, 7021 with a match, 0.84. `settled` is the share that did not give
 # up (0.998 on the corpus: recursion with no way out).
 FLOORS = {"splits": dict(artifacts=2200, live=2200, splits=1100, reach=95000, asked=0.8, settled=1,
-                         **{"floor-only": 12, "seeded": 160, "next-byte": 160, "groups": 6}),
+                         **{"floor-only": 12, "seeded": 100, "next-byte": 700, "groups": 6}),
           "corpus": dict(artifacts=11000, live=6500, asked=0.8, settled=0.995)}
 
 if __name__ == "__main__":

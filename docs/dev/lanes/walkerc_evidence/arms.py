@@ -1,7 +1,8 @@
 """walkerc: every answer, and the programs to time.   arms.py BASEDIR NEWDIR OUTDIR [--check] [--tune=-2]   (OUTDIR fresh; BASEDIR, NEWDIR hold pcrec and pcrec-harness)
 onewriter2's pop.py, for two compilers and over kinds.py's population. Arms: Zt today's text, Zu today's again, Zb the new text; with --check, in place of Zu, Zl: the new text
 without its loops (--harness=no-walker-loops), and no layouts are built, answers only.
-Every start of every text, all groups: each arm against today's; today's against libpcre2, asked kinds.py's judge where the pattern holds an `&`.
+With --check all is built with AddressSanitizer, over texts with no byte behind them.
+Every start of every text and three beyond its end, all groups: each arm against today's; today's against libpcre2, asked kinds.py's judge where the pattern holds an `&`.
 A layout is one program: the arms' order and their distances in memory, from the seed 'walkerc <run> <pattern> <layout>'."""
 import sys, os, re, json, math, random, struct, subprocess, collections
 from concurrent.futures import ThreadPoolExecutor
@@ -61,16 +62,17 @@ def must(*a, t=600):
     r = subprocess.run(a, capture_output=True, timeout=t)
     if r.returncode: raise RuntimeError('%s: %s' % (a[:3], (r.stdout + r.stderr).decode('latin-1')[-400:]))
     return r.stdout.decode('latin-1')
+def SAN(): return ['-fsanitize=address', '-fno-omit-frame-pointer'] if CHECK else []
 def build(d, T, run, lay, tag='x'):
     """the objects of the texts T and `lay` programs of them"""
     g = 1 + max(int(z) for t in T.values() for z in re.findall(r'#define Z\w_NCAPS (\d+)', t)); names = list(T)
-    for p, t in T.items(): open('%s/%s.c' % (d, p), 'w', encoding='latin-1').write(t); must('timeout', '300', 'gcc', '-O2', '-w', '-c', '%s/%s.c' % (d, p), '-o', '%s/%s.o' % (d, p))
+    for p, t in T.items(): open('%s/%s.c' % (d, p), 'w', encoding='latin-1').write(t); must('timeout', '300', 'gcc', '-O2', '-w', *SAN(), '-c', '%s/%s.c' % (d, p), '-o', '%s/%s.o' % (d, p))
     for j in range(lay):          # each arm is the program's first one in turn (onewriter_report.md)
         r = j % len(names); open(d + '/arms.h', 'w').write(''.join('X(%s)\n' % p for p in names[r:] + names[:r] if 1) if j else ''.join('X(%s)\n' % p for p in names))
-        must('gcc', '-O2', '-w', '-DGROUPS=%d' % min(g, 300), '-I' + d, '-c', H + '/../onewriter2_evidence/drv.c', '-o', d + '/drv.o')
+        must('gcc', '-O2', '-w', *SAN(), '-DGROUPS=%d' % min(g, 300), '-I' + d, '-c', H + '/drv.c', '-o', d + '/drv.o')
         q = random.Random('walkerc %s %s %d' % (run, d.rsplit('/', 1)[1], j)); o = names[:]; q.shuffle(o); fs = []
         for p in o: open('%s/p%s.s' % (d, p), 'w').write('.text\n.p2align 6\n.skip %d, 0x90\n' % (16 * q.randrange(4) + 64 * q.randrange(256))); fs += ['%s/p%s.s' % (d, p), '%s/%s.o' % (d, p)]
-        must('gcc', d + '/drv.o', *fs, '-o', '%s/%s%d' % (d, tag, j), '-z', 'noexecstack', '-lpcre2-8')
+        must('gcc', *SAN(), d + '/drv.o', *fs, '-o', '%s/%s%d' % (d, tag, j), '-z', 'noexecstack', '-lpcre2-8')
 def ask(d, fn, most, k, judge=None):
     r = subprocess.run([d + '/x0', 'check', fn, str(most), '-' if judge == b'-' else k[0].replace('d', '') or 'b', judge or k[1]], capture_output=True, timeout=900)
     if r.returncode: raise RuntimeError('check: ' + (r.stdout + r.stderr).decode('latin-1')[-300:])

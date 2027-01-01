@@ -19,7 +19,7 @@ the median over 10 placements of the lowest of 30 rounds of 200 microseconds. Th
 4. A cell that is worse is timed again with 10 other placements (`time.py OUT CORE again B n:kind ..`). Worse again: its cause is read from the emitted C and shown by changing one
    thing (D233). A cause that is a class of patterns, and not a place in memory, is a failure.
 
-**KINDS: the patterns of this lane beside the corpus** (`A&B`, `A&~B`, `\G` with both, groups at fixed places, moving groups, no groups, `\b`, counted repeats, utf8, `(*UCP)`, the design's own,
+**KINDS: the patterns of this lane beside the corpus** (`A&B`, `A&~B`, `\G` with both, groups at fixed places, moving groups, no groups, `\b`, counted repeats, utf8, `(*UCP)`, `\G` searched beyond the end (K290), the design's own,
 tests/mixed). Asked by themselves, by the marks of 1, 2 and 4; each kind of pattern is a class too, of whatever size. Their short failing calls on VM artifacts (`L`, `t` at most 45 instructions)
 are the shape D255 excepts on 13 corpus patterns: they are a class of their own with the limit of 3, and are left out of the others. A failure here does not fail the gate by itself: it is
 reported with its cause, and the manager rules.
