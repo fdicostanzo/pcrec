@@ -16,7 +16,12 @@ Rulings: `r69d_rulings.md` R-0 to R-3. Manager's word (message): no ssh, nothing
   cycles a byte are compared. `short` is now 7,680 bytes (built the same way, the log is shorter). `texts69_check.py`: 0 shared windows on ALL texts against R-67's, u2time's
   and loopwhy's (`BLOCKS PASS`, 15 lines of 0; `texts69_check_out.txt`). Earlier FAIL 51 is resolved.
 
-## sha256 (frozen)
+## SUPERSEDED (unused): the values of dc565485e
+dc565485e froze before R-4 was applied (log at 262144, rule committed): fresh69.py fefa0eab... (unchanged, still valid), texts69.py 697420c4..., texts69.sha256 55087283...,
+verdict69.py 11f443d7... (unchanged, still valid), r69time_rule.md d83623fa... (SUPERSEDED, file removed). The texts69.py, texts69.sha256 and rule values of that commit are not to be used.
+Commit 0d5f5b04c applied R-4; the list below is current. (Selftests re-run at the re-freeze: verdict 9 of 9, D8 7 of 7.)
+
+## sha256 (frozen, current)
 - fresh69.py fefa0eab3fd27b9ac476cfc03b1c532ef380981e1f5e9641283d1c5b71964a36
 - texts69.py 530bc3ec8dfcb4cd49d3e5ff185d1ef0e3194fb6dea6f0f8f30a39ee78cf6be4
 - texts69.sha256 bba05172de3f185e91b2f822117940b09a6c3d7b285921e94c01175280dc2e0c
