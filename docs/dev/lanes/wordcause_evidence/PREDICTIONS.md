@@ -26,3 +26,11 @@ code on the way of a computed `goto`). At 20 words 109 of them, at 8 words 29. S
 Arms: `a` unit C with an empty asm that forbids the two registers (435 pads left at 80); `b` the same and no loop; `p` C tables no loop, with a `mov; jmp` added by hand on every way.
 Predictions, W3, 80 words: a 19.3, b 17.6 (x 16.9), p 19.5 or more. 20 words: a, b within 0.7 of c; p loses 1 or more (it has more pads there than gcc makes). 8 words: a, b within 0.5 of c; p loses 1.
 Main at 20 words was 15.0 in half of the placements and 17.5 in the others with the same text: main's 17.1 and unit C's gain there are main's bad placements.
+
+## Round 3, written after round 2 and before any cycle of its new arms
+
+Round 2 (round2.txt) REFUTED the landing pads: 2,065 pads put into the table text (arm p) cost 0.3 at 80 words, not 2.5; taking most of them out of unit C (a) gains nothing.
+What is left between `w` and `x` (2.8 at 80; 2.6 on `^[a-z]*(..)$`, where wrong guesses are equal): each wrong guess costs more. Reading the assembly: gcc's switch does, between the byte's class and the jump, a subtraction, a zero extension,
+a 4-byte load with sign extension and an addition, and a range test beside it; the table does one 8-byte load. The jump is known 3 to 4 cycles later, and a wrong guess is paid from that moment.
+Arms: `y` = x with the address 3 cycles late and nothing else; `f` = x with 4-byte distances (one addition); `n` = w without the range test and its subtraction; `o` = c without them.
+Predictions, W3, 80 words: y = x + 1.5 (3 cycles by 0.5 wrong guesses); f = x + 0.5; n = w - 1.2; o = c - 1.2. `^[a-z]*(..)$` 80, 0.68 wrong guesses: y = x + 2.0, n = w - 1.5. 8 words, 0.38 wrong: y = x + 1.1, n = w - 0.9.
