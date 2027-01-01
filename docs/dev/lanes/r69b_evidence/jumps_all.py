@@ -126,7 +126,9 @@ def parse_objdump(text):
             while mn in ('bnd', 'notrack', 'rep', 'repz', 'data16', 'cs', 'ds', 'lock') and args:
                 p = args.split(None, 1)
                 mn, args = p[0], (p[1] if len(p) > 1 else '')
-            args = re.sub(r'\s*<[^>]*>\s*$', '', args.split('#')[0] if not mn.startswith('j') else args)
+            args = re.sub(r'\s+;.*$', '', args)                       # llvm's comment (arm64: `; =-64`)
+            if '%' in args or not re.search(r'\b[wx]\d+\b', args):
+                args = re.sub(r'\s+#.*$', '', args)                   # x86 comments; an arm64 `#imm` is kept
             args = re.sub(r'\s*<[^>]*>', '', args).strip()
             fns[cur].append((a, mn, args, ()))
     return fns
@@ -1184,6 +1186,13 @@ def row(i, arms, texts, wtcol):
 
 
 def one_row(x):
+    try:
+        return one_row_(x)
+    except Exception as e:     # one unreadable row never hides the others
+        return '%s\tERROR\t%s: %s\n' % (x[0], type(e).__name__, e), 'unread', None
+
+
+def one_row_(x):
     import io, contextlib
     i, wtcol, spec, cfl, mode, cc, objdump, work = x
     arms, texts = [], []
@@ -1401,6 +1410,41 @@ X86_N2 = '''0000000000001100 <rx__search>:
     1150:\tmov    $0x1,%eax
     1155:\tret
 '''
+# x86 gcc -S text (Linux AT&T, `.L` labels, decimal displacements): N2's shape again, as gcc -S writes it
+X86_N2_S = '''	.text
+	.type	rx__search, @function
+rx__search:
+.LFB6:
+	.cfi_startproc
+	cmpq	%rsi, %rdx
+	ja	.L3
+	leaq	(%rdi,%rdx), %rax
+	addq	%rdi, %rsi
+	cmpq	%rsi, %rax
+	jnb	.L3
+.L5:
+	movzbl	(%rax), %edx
+	leal	-66(%rdx), %ecx
+	cmpb	$5, %cl
+	jbe	.L4
+	cmpb	$103, %dl
+	ja	.L6
+	je	.L4
+	cmpb	$97, %dl
+	je	.L4
+.L6:
+	addq	$1, %rax
+	cmpq	%rax, %rsi
+	jne	.L5
+.L3:
+	xorl	%eax, %eax
+	ret
+.L4:
+	movl	$1, %eax
+	ret
+	.cfi_endproc
+	.size	rx__search, .-rx__search
+'''
 # a table walk (arm64): the stop table indexed by the byte
 ARM_TAB = '''_rx__search:
 \tadrp\tx6, _rx_mf1_st@PAGE
@@ -1465,6 +1509,10 @@ def selftest():
     chk('x86 O/N verdict (equal)', verdict(xo, xn, PLANT_C)[0], 'ok')
     chk('x86 O/N2 verdict (planted 2-jump)', verdict(xo, xn2, PLANT_C)[0], 'fail')
     chk('x86 N2 bytes at 2 taken, their instrs', f3 and (f3[1], f3[2]), (152, 9))
+    xs = arm(X86_N2_S, False, 'x86', PLANT_C)
+    f4 = fig(xs[0].get('1'))
+    chk('x86 gcc -S N2: 2 taken, 152 bytes', f4 and (f4[0], f4[1], f4[2]), (2, 152, 9))
+    chk('x86 gcc -S O/N2 verdict', verdict(xo, xs, PLANT_C)[0], 'fail')
     at = arm(ARM_TAB, False, 'arm64', PLANT_TAB_C)
     ft = fig(at[0].get('1'))
     chk('arm64 table walk: 1 taken, 254 bytes', ft and (ft[0], ft[1]), (1, 254))
