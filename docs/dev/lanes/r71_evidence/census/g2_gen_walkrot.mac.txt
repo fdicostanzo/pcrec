@@ -1,0 +1,2 @@
+WALKROT forced=51 unset=55 bad=0
+SUMMARY sites_generated=14106 batches=133 render_ok=12012 render_fail=0 refusal_pass=905 refusal_fail=0 vocab_pass=14279 vocab_fail=0 api_pass=445 api_fail=0 poison_pass=12012 poison_fail=0 strict_pass=559 strict_fail=0 strict=1

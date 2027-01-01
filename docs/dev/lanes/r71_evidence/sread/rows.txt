@@ -1,0 +1,3 @@
+Md120851a77	-i	(?<=\\w)-*a
+M131b132db4	--no-captures -i	(?<=[ab])\\W*?b
+M11625008f3	--no-captures -i	(?<=[gG])[jkq]t

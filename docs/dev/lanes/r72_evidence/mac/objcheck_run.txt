@@ -1,0 +1,8 @@
+objcheck: Fri Jan  1 01:12:47 EST 2027 tree 82b43e084 base b7e963b89 r71 59d2b693a legs gcc16=gcc-16 clangarm=clang clangx86=clang:-target:x86_64-apple-macos
+objcheck: base = /private/var/tmp/pcrec-claude/scratch/r72/pcrec.base (given)
+objcheck: r71 = /private/var/tmp/pcrec-claude/scratch/r72/pcrec.smk (given)
+objcheck: COMPLETE rows 684 walk 684 legs 3 differ 0 text-fail 0 red 0
+objcheck: rc=0
+objcheck clangarm compared 684 equal 684 differ 0
+objcheck clangx86 compared 684 equal 684 differ 0
+objcheck gcc16 compared 684 equal 684 differ 0

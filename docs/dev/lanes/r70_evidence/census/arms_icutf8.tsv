@@ -1,0 +1,5 @@
+base	flag	stream	ok_base	ok_arm	differ_a	differ_b	stamp_a	stamp_b	refusal_a	refusal_b	movers	asymmetric	floor	stamp_floor	verdict
+-i -e utf8	<base>	c-default	6877	0	0	0	0	0	0	0	60	0	-	-	FAIL
+-i -e utf8	--memfn=no-walk-rotated -i -e utf8	c-default	6877	6877	0	60	0	0	0	0	0	0	-	-	ok
+-i -e utf8	<base>	c-vm	6847	0	0	0	0	0	0	0	0	0	-	-	ok
+-i -e utf8	--memfn=no-walk-rotated -i -e utf8	c-vm	6847	6847	0	0	0	0	0	0	0	0	-	-	ok

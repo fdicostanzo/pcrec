@@ -624,6 +624,10 @@ floor two_runs "${two:-0}" "$FLOOR_TWO_RUNS"
 # a line prints only where the case is refused by its own rule)
 wc3=$(grep -c '^G2WCTX refused ' "$WORK/plain.gen.log")
 if [ "$wc3" = 10 ]; then tp=$((tp + 1)); else note "LC-1a window presence-fact refusals: $wc3 of 10 (G2WCTX)"; fi
+# R-70 / review r444 CODE-1: wf_check's own hit-stream refusal (window_check.c's kit_stream_check call), held by
+# EQUALITY: its control renders (1 line) and the range and frame cases are refused by their own rules (2 lines)
+ws1=$(grep -c '^G2WSTREAM control: ' "$WORK/plain.gen.log"); ws2=$(grep -c '^G2WSTREAM refused ' "$WORK/plain.gen.log")
+if [ "$ws1" = 1 ] && [ "$ws2" = 2 ]; then tp=$((tp + 1)); else note "R-70 window hit-stream: control $ws1 of 1, refusals $ws2 of 2 (G2WSTREAM)"; fi
 floor calls "$(grep -h '^G2W sites' "$WORK/plain.run.log" | awk '{print $5}')" "$FLOOR_CALLS"
 floor hits "$(grep -h '^G2W sites' "$WORK/plain.run.log" | awk '{print $7}')" "$FLOOR_HITS"
 for pf in $PATH_FLOORS; do floor "path ${pf%%:*}" "$(val paths "${pf%%:*}")" "${pf#*:}"; done

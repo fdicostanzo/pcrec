@@ -1,0 +1,430 @@
+run_g2.sh: work /var/tmp/pcrec-claude/scratch/r72fix/tmp/g2.rF6d6p; compilers: gcc-16; asan: clang
+g2_gen: 14106 sites, 133 batches, render fail 0, refusal fail 0, vocab fail 0, api fail 0
+== shape families (hard sites rendered / refused, and the form ids they took)
+   base rendered=4007 refused=0 forms=generic:4006,runcmp:1
+   ofs rendered=420 refused=0 forms=generic:322,ofsskip:98
+   ofsrun rendered=1372 refused=0 forms=generic:363,ofsskip:1009
+   stmt rendered=374 refused=0 forms=generic:374
+   onebyte rendered=80 refused=0 forms=generic:80
+   gate rendered=806 refused=0 forms=generic:444,precheck:362
+   setrest rendered=60 refused=0 forms=generic:54,precheck:6
+   vmrun rendered=880 refused=0 forms=generic:16,runcmp:864
+   pf rendered=288 refused=0 forms=pf_memchr:120,pf_walk:168
+   mline rendered=406 refused=0 forms=generic:256,pf_memchr:150
+   mismatch rendered=207 refused=0 forms=generic:138,mismatch_inplace:69
+   stride rendered=792 refused=0 forms=generic:792
+   sem rendered=2320 refused=0 forms=generic:1372,runcmp:138,ofsskip:198,precheck:65,pf_memchr:290,pf_walk:257
+   distinct form ids over the families: 7 (floor 6)
+== per form id (hard sites rendered; floors FORM_FLOORS)
+   0 generic rendered=8217 pending_rendered=1544
+   1 runcmp rendered=1003 pending_rendered=0
+   2 ofsskip rendered=1305 pending_rendered=0
+   3 precheck rendered=433 pending_rendered=0
+   4 pf_memchr rendered=560 pending_rendered=136
+   5 pf_walk rendered=425 pending_rendered=0
+   6 mismatch_inplace rendered=69 pending_rendered=11
+== ofsskip's scope (R-38 Part D): rendered 1305, of them tableless/scan-less 0 (must be 0)
+== walk-rotated's texts (R-71, R-72): forced 44 rotated, unset 28 macro, denied 34 plain, wrong 0 (must be 0)
+== LOOP_EXIT (Q-R7-3) rendered sites by form id: pf_memchr:130
+== K-1 name check (ALL_PRESENT FUNC site.pred.fn_ref): variants checked 18
+== use-time refusals on the define+use path (lawful; G2pf2): lawful=40 unnamed=0 on_miss=11 result_decl=29 miss=0 floor=0 note=0 other=0
+== MISMATCH (lane g2m7): generator populations
+   INFO vocab mm: 173 agree, 0 disagree
+   INFO vocab-absent mm cases: 516
+   MMSITES kind none=84 ascii=79 ucp=79 shape expr=78 stmt=80 res local=81 o-res=81 ptrdiff=80 goto=120 arith=20 style plain=207 counted=17 ternary=18 nonidem=54 spelling plain=130 arith=20 punct=46 literal=46
+   MMVARS identity=84 lower=36 upper=38 random-rep=30 perm-after-lower=26 perm-after-rep=28
+   MMREFUSE cases=565 named=31 soft_named=6 soft_unnamed=12
+   MMPOISON sites=207 identical=207 refused=0 differ=0 control_unstable=0
+== STRIDED ADVANCE (lane g2m6): generator populations
+   STSITES constructed=1722 w1=298 w2=178 w3=178 w7=178 w8=178 w9=178 w16=178 w31=178 w32=178 spk0=234 spk1=236 spk2=236 spk3=238 spk4=236 spk5=272 spk6=270 mem0=572 mem1=574 mem2=576 cur0=1350 cur1=94 cur2=94 cur3=92 cur4=92 cap0=216 cap1=216 cap2=216 cap3=216 cap4=216 cap5=214 cap6=214 cap7=214 cnt0=432 cnt1=432 cnt2=432 cnt3=426 mvar0=342 stvar0=350 pkvar0=330 mvar1=358 stvar1=350 pkvar1=350 mvar2=354 stvar2=342 pkvar2=374 mvar3=342 stvar3=340 pkvar3=328 mvar4=326 stvar4=340 pkvar4=340 ind0=436 ind1=435 ind2=434 ind3=417 spanlo=282 style0=1546 style1=90 style2=86 excluded=574 nop=1148 emptyset=272 cbc=426 capnocount=378 w1-s0c0=208 w1-s0c1=30 w1-s1c0=30 w1-s1c1=30
+   STREFUSE cases=114 named=104 soft_named=34 soft_unnamed=22 controls=22 probe_rendered=8 probe_refused=0 probe_named=0
+   STNONID rendered=356 refused=0
+== poison differential (fields the contract says a site does not use, set to junk)
+   POISON sites=11805 identical=11805 refused=0 differ=0 control_unstable=0
+   result sites=8458 moved=0
+   result_decl sites=8458 moved=0
+   miss sites=4931 moved=0
+   on_miss sites=6893 moved=0
+   cursor sites=11173 moved=0
+   step sites=10909 moved=0
+   more sites=10909 moved=0
+   peek sites=10909 moved=0
+   count sites=10909 moved=0
+   count_start sites=10987 moved=0
+   on_cand sites=11586 moved=0
+   on_cand_reach sites=11586 moved=0
+   fn_name sites=5016 moved=0
+   table_name sites=8519 moved=0
+   member sites=3419 moved=0
+   note sites=9804 moved=0
+   note_tag sites=9804 moved=0
+   indent sites=2459 moved=0
+   ret_pred sites=9228 moved=0
+   npred+preds sites=9228 moved=0
+   pred sites=2577 moved=0
+   run/mask/run_len-on-SET sites=8386 moved=0
+   set-on-RUN sites=7782 moved=0
+   table_ref-on-RUN sites=7782 moved=0
+   plan_pos sites=9004 moved=0
+   cursor=NULL sites=264 moved=0
+== PF edges (lane g2pf; rendered + answer-equal, or refused naming the field)
+   miss-not-range-end cases=138 rendered=138 refused_named=0 refused_unnamed=0
+   result-not-lo cases=56 rendered=56 refused_named=0 refused_unnamed=0
+   stated-floor cases=84 rendered=84 refused_named=0 refused_unnamed=0
+   stated-note cases=48 rendered=48 refused_named=0 refused_unnamed=0
+   stated-result_decl cases=44 rendered=44 refused_named=0 refused_unnamed=0
+   stated-on_miss cases=48 rendered=48 refused_named=0 refused_unnamed=0
+   table-disagrees cases=48 rendered=48 refused_named=0 refused_unnamed=0
+   pf cell 1 (batch_068): MEMFN_LIBC "memchr", the compile calls "memchr"
+   pf cell 2 (batch_069): MEMFN_LIBC "memchr", the compile calls "memchr"
+   pf cell 3 (batch_070): MEMFN_LIBC "none", the compile calls "none"
+   pf cell 4 (batch_071): MEMFN_LIBC "none", the compile calls "none"
+   pf cell 5 (batch_072): MEMFN_LIBC "none", the compile calls "none"
+== libc record (MEMFN_LIBC vs nm -u of -O0 -fno-builtin, memcpy aside): batches agree 133, disagree 0, pending batches not built 0
+== K1 mf_ref_* (plain): passed 411620 failed 0
+   K1 mf_ref_skip_blocks (strided F5, plain): 34620 checks (floor 31000)
+ld: warning: object file (/Users/claude/pcrec/worktrees/r72/build/libpcrec_mftrace.a[125](k1_ref.o)) was built for newer 'macOS' version (27.0) than being linked (26.5)
+== K1 mf_ref_* (asan): passed 411620 failed 0
+   K1 mf_ref_skip_blocks (strided F5, asan): 34620 checks (floor 31000)
+== gcc-16 (quick subjects): passed 51813936 failed 0 sites 13668 coverage-missing 1
+   G2 faults: 0
+   G2 sites failed: 0
+   G2 instances skipped (outside the site's facts): 597013
+   G2 layout checks: U 19789512  L 19789512  A 4947378
+   G2 cells: SET offsets 17/17, RUN (offset x length x mask) 1644/1644, predicate widths 8/8, max npred 256
+   G2 subjects: lengths 130/130, planted-hit offsets 129/129, alignments 4/16
+   G2 site features: hook styles plain/counted/ternary 10374/306/333, via emit/define+use/+call 5132/4773/1108, OPTIONAL 3051, DISCARD 2778, caller-guard 1032, count 53, span-bounded 1660, on_cand tok if-A/A/R 80/68/71
+   G2 miss token (MF_MISS_N): sites 2431 (RETURN 740, ASSIGN 582, FUNC/RETURN 689), checks 9739789 (positive 4302526)
+   G2 sites with no positive outcome: 252 of 13668 (by construction: a never-holding term 69, overlapping terms 164, too wide for 129 bytes 12; unexplained 7)
+   G2 on_miss_leaves (ON_MISS/ASSIGN sites): 0 2544, 1 2149; instances with floor brought to lo (Q-G2-6) 0
+   G2 read-bounded range (Q-R7-1): reads-below FIND sites 458, checks 1669322, planted hit at n 304196, answers that ARE a hit at n 125337
+   G2 read-bounded range, scope: reads-below FIND sites with OPTIONAL items 4 (counted as reads-below: every term); FIND/ON_CAND sites with every term below, old range kept 11
+   G2 AT_N (Q-R7-2): sites 470 checks 1701962 checks with lo == n 68100, instances refused as lo > n 9468
+   G2 loop-exit (Q-R7-3): sites 130 checks 466830 break-path 32835 fall-through 433995
+   G2 mismatch (R-8): sites 207 checks 966276 equal 439572 diff 526704 diff-at-0 250443 diff-at-reflen-1 168762 ended-by-subject 232374 reflen-0 190101 lo-ge-n 218490 reflen-gt-window 338691 fold-decided 217689 near-class-decoys 78435
+   G2 mismatch sites: fold none 70 ascii 68 ucp 69, text expr 68 stmt 69, result local 74 o->res 74 ptrdiff 59, goto 96, non-idempotent maps 47, hook-text checks ok 242 bad 0
+   G2 mismatch operands: alias before-lo 46977 at-lo 47481 overlapping 45966, s layouts U 322092 L 275873 A 337751 N 30560, ref layouts U 211917 L 211917 A 211917 NULL-or-guard 190101, s NULL 6210, ref NULL 92035
+   G2 stride (R-10): sites 792 checks 1754894 positive 788685 negative 966209 instances 1139866 excluded-and-skipped 34164
+   G2 stride ends: cap 296860 more 191101 term 651905; more-exact-fit 88611 more-partial-block 102490 more-zero-blocks 27096; window mod W: W-1 182109, 0 429273, 1 201707
+   G2 stride cap: capped-instances 995747 cap-ended 296860 cap-ended-advanced 86417 cap-zero 143851 cap-binds-with-room 283340 run-ended-before-cap 698887
+   G2 stride counters (instances): none 39224 kit-owned 570998 caller-owned 284517 cap-without-counter 245127
+   G2 stride hooks (instances): member absent 385897 own-read 380775 byte_expr 373194; cursor spelling 888535/62417/61490/65238/62186; s style plain/counted/ternary 1021181/59743/58942
+   G2 stride widths (sites run): W=1:160 W=2:78 W=3:77 W=7:80 W=8:80 W=9:78 W=16:81 W=31:79 W=32:79
+   G2 stride widths (instances): W=1:146461 W=2:104921 W=3:124710 W=7:127818 W=8:123179 W=9:126644 W=16:143161 W=31:126408 W=32:116564
+   G2 stride census: sites=792 checks=1754894 positive=788685 negative=966209 instances=1139866 skipped=34164 end_cap=296860 end_more=191101 end_term=651905 more_exact=88611 more_partial=102490 more_zero=27096 rem_wm1=182109 rem_0=429273 rem_1=201707 cap_ended=296860 cap_advanced=86417 cap_zero=143851 cap_room=283340 cap_over=698887 ctr_none=39224 ctr_kit=570998 ctr_caller=284517 ctr_capnocount=245127 mem_absent=385897 mem_own=380775 mem_byteexpr=373194 cur_min=61490 sty_counted=59743 sty_ternary=58942 tight=113895 tight_faulted=0 partial_faults=0 n0=1722 excluded_sites=394 w1_snull=40 w1_cnull=40 failpos_min=3395 wsites_min=77 winst_min=104921
+   G2 stride first-failing-position (instances): 0:166690 1:77051 2:65044 3:41050 4:36896 5:46125 6:35372 7:29917 8:18893 9:9203 10:8783 11:8688 12:8796 13:12536 14:9387 15:10302 16:4726 17:3624 18:3910 19:3844 20:4419 21:4784 22:3577 23:4837 24:5351 25:3395 26:3520 27:4003 28:4157 29:3533 30:5206 31:4286
+   G2 stride layouts: U 1139866 L 1139866 A 284966, tight (guard page at the cursor, inside n) 113895 faulted 0, partial-block faults 0, n==0 instances 1722, EXCLUDED sites 394, W=1 s-unstated sites 40 cursor-unstated sites 40
+   G2 family base: sites 4007 checks 15401036 positive 4932391 negative 10468645 failed-sites 0
+   G2 family ofs: sites 420 checks 1920042 positive 706987 negative 1213055 failed-sites 0
+   G2 family ofsrun: sites 1372 checks 6515167 positive 1885165 negative 4630002 failed-sites 0
+   G2 family stmt: sites 374 checks 1325187 positive 435514 negative 889673 failed-sites 0
+   G2 family onebyte: sites 80 checks 282776 positive 270720 negative 12056 failed-sites 0
+   G2 family gate: sites 806 checks 2860789 positive 1980335 negative 880454 failed-sites 0
+   G2 family setrest: sites 60 checks 209611 positive 111877 negative 97734 failed-sites 0
+   G2 family vmrun: sites 880 checks 2396927 positive 948485 negative 1448442 failed-sites 0
+   G2 family pf: sites 288 checks 1051963 positive 808178 negative 243785 failed-sites 0
+   G2 family mline: sites 406 checks 1457946 positive 1329245 negative 128701 failed-sites 0
+   G2 family mismatch: sites 207 checks 966276 positive 526704 negative 439572 failed-sites 0
+   G2 family stride: sites 792 checks 1754894 positive 788685 negative 966209 failed-sites 0
+   G2 family sem: sites 2320 checks 9094428 positive 4744481 negative 4349947 failed-sites 0
+   G2 semantic seed: sites 78 checks 309296 failed-sites 0 classes 0:78
+   G2 semantic miss: sites 363 checks 1399397 failed-sites 0 classes 0:66 1:66 2:66 3:60 4:60 5:24 6:21
+   G2 semantic hook-style: sites 90 checks 351960 failed-sites 0 classes 0:78 1:6 2:6
+   G2 semantic floor: sites 198 checks 759214 failed-sites 0 classes 0:60 1:78 2:60
+   G2 semantic on_miss_leaves: sites 60 checks 211745 failed-sites 0 classes 0:30 1:30
+   G2 semantic result_decl: sites 30 checks 105143 failed-sites 0 classes 0:21 1:9
+   G2 semantic use: sites 108 checks 444162 failed-sites 0 classes 0:54 1:54
+   G2 semantic table_ref: sites 70 checks 311639 failed-sites 0 classes 0:35 1:35
+   G2 semantic fn_ref: sites 132 checks 505654 failed-sites 0 classes 0:60 1:72
+   G2 semantic plan_hint: sites 193 checks 729135 failed-sites 0 classes 0:72 1:72 2:20 3:17 4:12
+   G2 semantic term-need: sites 74 checks 278722 failed-sites 0 classes 0:37 1:37
+   G2 semantic empty: sites 264 checks 1026664 failed-sites 0 classes 0:72 1:72 2:48 3:72
+   G2 semantic policy: sites 312 checks 1237215 failed-sites 0 classes 0:78 1:78 2:78 3:78
+   G2 semantic comment-gate: sites 156 checks 618604 failed-sites 0 classes 0:78 1:78
+   G2 semantic via: sites 174 checks 710978 failed-sites 0 classes 0:78 1:78 2:18
+   G2 semantic site-fn_ref: sites 18 checks 94900 failed-sites 0 classes 0:6 1:6 2:6
+   G2 form 0: sites 8217 checks 30657163 failed-sites 0
+   G2 form 1: sites 1003 checks 2733400 failed-sites 0
+   G2 form 2: sites 1305 checks 6025197 failed-sites 0
+   G2 form 3: sites 433 checks 1537366 failed-sites 0
+   G2 form 4: sites 560 checks 1954012 failed-sites 0
+   G2 form 5: sites 425 checks 2263448 failed-sites 0
+   G2 form 6: sites 69 checks 322092 failed-sites 0
+   G2 pf cell 1: sites 254 checks 885775 positive 862763 negative 23012 lo-past-n 0 failed-sites 0
+   G2 pf cell 2: sites 206 checks 705019 positive 687185 negative 17834 lo-past-n 0 failed-sites 0
+   G2 pf cell 3: sites 248 checks 1171241 positive 765403 negative 405838 lo-past-n 376356 failed-sites 0
+   G2 pf cell 4: sites 230 checks 1075037 positive 690932 negative 384105 lo-past-n 344398 failed-sites 0
+   G2 pf edge miss-not-range-end: sites 138 checks 620616 positive 462786 failed-sites 0
+   G2 pf edge result-not-lo: sites 56 checks 298244 positive 190185 failed-sites 0
+   G2 pf edge stated-floor: sites 84 checks 393680 positive 282623 failed-sites 0
+   G2 pf edge stated-note: sites 48 checks 225037 positive 160433 failed-sites 0
+   G2 pf edge stated-result_decl: sites 44 checks 151359 positive 145733 failed-sites 0
+   G2 pf edge stated-on_miss: sites 48 checks 224774 positive 159318 failed-sites 0
+   G2 pf edge table-disagrees: sites 48 checks 255636 faults 0 (answer undefined: only a fault is checked)
+   G2 pending hook-nonident: sites 1143 checks 3940718 failed 0 faults 0 failed-sites 0 (ENFORCED: counted as hard checks)
+   G2 pending miss-unstated: sites 0 checks 0 failed 0 faults 0 failed-sites 0 (ENFORCED: counted as hard checks)
+   G2 pending refusal-unnamed: sites 0 checks 0 failed 0 faults 0 failed-sites 0 (ENFORCED: counted as hard checks)
+   G2 pending fn_ref-unstated: sites 0 checks 0 failed 0 faults 0 failed-sites 0 (ENFORCED: counted as hard checks)
+   G2 pending loop-exit: sites 130 checks 466830 failed 0 faults 0 failed-sites 0 (ENFORCED: counted as hard checks)
+   G2 pending pf-edge: sites 418 checks 1913710 failed 0 faults 0 failed-sites 0 (ENFORCED: counted as hard checks)
+   compiler diagnostics lines (gcc-16): 0
+== asan+ubsan: passed 17571528 failed 0
+== witnesses (W1 wrong reference, W2 mutated kit text, W3 planted reads), on gcc-16, sampled batches
+   W1 ref-defect 1: checks failed 26112 (must be > 0)
+   W1 ref-defect 2: checks failed 2086049 (must be > 0)
+   W1 ref-defect 3: checks failed 258504 (must be > 0)
+   W1 ref-defect 4: checks failed 46210 (must be > 0)
+   W1 ref-defect 5: checks failed 95184 (must be > 0)
+   W1 ref-defect 6: checks failed 98472 (must be > 0)
+   W1 ref-defect 7: checks failed 304233 (must be > 0)
+   W1 ref-defect 8: checks failed 127181 (must be > 0)
+   W1 ref-defect 9: checks failed 67784 (must be > 0)
+   W1 ref-defect 10: checks failed 168371 (must be > 0)
+   W3 G2 witness-overread over: checks 52650 failed 17550 faults 17550
+   W3 G2 witness-overread under: checks 8550 failed 2850 faults 2850
+   W3 G2 witness-overread clean: checks 8550 failed 0 faults 0
+   W3 G2 witness-overread mm-ref-over: checks 9750 failed 2520 faults 2520
+   W3 G2 witness-overread mm-ref-under: checks 9750 failed 2537 faults 2537
+   W3 G2 witness-overread mm-s-over: checks 12438 failed 4602 faults 4602
+   W3 G2 witness-overread mm-s-under: checks 12438 failed 3089 faults 3089
+   W3 G2 witness-overread mm-clean: checks 12438 failed 0 faults 0
+   W3 G2 witness-overread st-partial: checks 7128 failed 412 faults 412 partial-faults 412
+   W3 G2 witness-overread st-over: checks 7128 failed 2370 faults 2370 partial-faults 400
+   W3 G2 witness-overread st-under: checks 7128 failed 822 faults 822 partial-faults 157
+   W3 G2 witness-overread st-clean: checks 7128 failed 0 faults 0 partial-faults 0
+   W2 mutation 1: mutated 3208 killed 599 survived 2609 faults 61877 survivors-with-positives 2488
+   W2 mutation 2: mutated 2284 killed 1313 survived 971 faults 38987 survivors-with-positives 878
+   W2 mutation 3: mutated 3356 killed 2020 survived 1336 faults 58196 survivors-with-positives 1172
+   W2 mutation 4: mutated 2936 killed 2571 survived 365 faults 0 survivors-with-positives 245
+   W2 mutation 5: mutated 3627 killed 3479 survived 148 faults 2156 survivors-with-positives 65
+   W2 mutation 6: mutated 3627 killed 3013 survived 614 faults 926422 survivors-with-positives 570
+   W2 mutation 7: mutated 1273 killed 702 survived 571 faults 158526 survivors-with-positives 521
+   W2 mutation 7, sites reading below the candidate: mutated 654 killed 625 (population floor 550)
+   W2 mutation 8: mutated 130 killed 130 survived 0 faults 0 survivors-with-positives 0
+   W2 mutation 8, LOOP_EXIT sites (population floor 115): mutated 130 killed 130
+   W2 mutation 9: mutated 207 killed 207 survived 0 faults 100726 survivors-with-positives 0
+   W2 mutation 9, MISMATCH sites (population floor 185): mutated 207 killed 207
+   W2 mutation 9, faults on the reference's guard pages (non-alias, reflen > 0): 28924 (must be > 0)
+   W2 mutation 10: mutated 207 killed 207 survived 0 faults 141527 survivors-with-positives 0
+   W2 mutation 10, MISMATCH sites (population floor 185): mutated 207 killed 207
+   W2 mutation 11: mutated 68 killed 68 survived 0 faults 0 survivors-with-positives 0
+   W2 mutation 11, MISMATCH sites (population floor 185): mutated 68 killed 68
+   W2 mutation 12: mutated 320 killed 320 survived 0 faults 0 survivors-with-positives 0
+   W2 mutation 12, strided sites (population floor 285): mutated 320 killed 320
+   W2 mutation 13: mutated 391 killed 391 survived 0 faults 0 survivors-with-positives 0
+   W2 mutation 13, strided sites (population floor 350): mutated 391 killed 391
+   W2 mutation 14: mutated 295 killed 295 survived 0 faults 0 survivors-with-positives 0
+   W2 mutation 14, strided sites (population floor 265): mutated 295 killed 295
+   W2 mutation 15: mutated 416 killed 416 survived 0 faults 36679 survivors-with-positives 0
+   W2 mutation 15, strided sites (population floor 370): mutated 416 killed 416
+   W2 mutation 16: mutated 340 killed 340 survived 0 faults 0 survivors-with-positives 0
+   W2 mutation 16, strided sites (population floor 305): mutated 340 killed 340
+== simd-facts: G2's SIMD family (run_g2_simd.py --arms facts)
+PASS: SIMD family, facts (checks passed: 1570)
+   class pos              213 sites (floor 200), expect vrun@w32+w16
+   class deny-w32          17 sites (floor 8), expect vrun@w16
+   class deny-w16          17 sites (floor 8), expect vrun@w32
+   class neg-exact         17 sites (floor 8), expect none
+   class neg-short         17 sites (floor 8), expect none
+   class neg-portable      17 sites (floor 8), expect none
+   class neg-two           17 sites (floor 8), expect none
+   class neg-long          17 sites (floor 8), expect none
+   class neg-nobrackets    17 sites (floor 8), expect none
+   class deny-kb           17 sites (floor 8), expect vrun@w32+w16
+   class deny-trim         17 sites (floor 8), expect vrun@w32+w16
+   class deny-pad          17 sites (floor 8), expect vrun@w32+w16
+   guarded bytes: alone:vrun-w16 max 2204 (bound 2400)
+   guarded bytes: alone:vrun-w32 max 2542 (bound 2800)
+   guarded bytes: vrun@w16 max 1504 (bound 2400)
+   guarded bytes: vrun@w32 max 2110 (bound 2800)
+   guarded bytes: vrun@w32+w16 max 4578 (bound 5200)
+   SKIPPED ARM asan-t16-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM asan-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM asan-x86-64-v3: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM consumer TU: host is arm64, not x86-64; 2 checks NOT run
+   SKIPPED ARM gpr-only: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM t16-gpr-only: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM t16-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64-v3: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64-v4: host is arm64, not x86-64; 0 checks NOT run
+   skipped arms: 10 (asan-t16-x86-64: host is arm64, not x86-64; 0 checks not run; asan-x86-64: host is arm64, not x86-64; 0 checks not run; asan-x86-64-v3: host is arm64, not x86-64; 0 checks not run; consumer TU: host is arm64, not x86-64; 2 checks not run; gpr-only: host is arm64, not x86-64; 0 checks not run; t16-gpr-only: host is arm64, not x86-64; 0 checks not run; t16-x86-64: host is arm64, not x86-64; 0 checks not run; x86-64: host is arm64, not x86-64; 0 checks not run; x86-64-v3: host is arm64, not x86-64; 0 checks not run; x86-64-v4: host is arm64, not x86-64; 0 checks not run)
+== simd-answers: G2's SIMD family (run_g2_simd.py --arms answers)
+SKIP: SIMD family, answers (checks passed: 0: nothing ran here; the lines below say why)
+   SKIPPED ARM asan-t16-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM asan-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM asan-x86-64-v3: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM gpr-only: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM t16-gpr-only: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM t16-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64-v3: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64-v4: host is arm64, not x86-64; 0 checks NOT run
+   skipped arms: 9 (asan-t16-x86-64: host is arm64, not x86-64; 0 checks not run; asan-x86-64: host is arm64, not x86-64; 0 checks not run; asan-x86-64-v3: host is arm64, not x86-64; 0 checks not run; gpr-only: host is arm64, not x86-64; 0 checks not run; t16-gpr-only: host is arm64, not x86-64; 0 checks not run; t16-x86-64: host is arm64, not x86-64; 0 checks not run; x86-64: host is arm64, not x86-64; 0 checks not run; x86-64-v3: host is arm64, not x86-64; 0 checks not run; x86-64-v4: host is arm64, not x86-64; 0 checks not run)
+== simd-paths: G2's SIMD family (run_g2_simd.py --arms paths)
+SKIP: SIMD family, paths (checks passed: 0: nothing ran here; the lines below say why)
+   SKIPPED ARM asan-t16-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM asan-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM asan-x86-64-v3: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM gpr-only: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM t16-gpr-only: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM t16-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64-v3: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64-v4: host is arm64, not x86-64; 0 checks NOT run
+   skipped arms: 9 (asan-t16-x86-64: host is arm64, not x86-64; 0 checks not run; asan-x86-64: host is arm64, not x86-64; 0 checks not run; asan-x86-64-v3: host is arm64, not x86-64; 0 checks not run; gpr-only: host is arm64, not x86-64; 0 checks not run; t16-gpr-only: host is arm64, not x86-64; 0 checks not run; t16-x86-64: host is arm64, not x86-64; 0 checks not run; x86-64: host is arm64, not x86-64; 0 checks not run; x86-64-v3: host is arm64, not x86-64; 0 checks not run; x86-64-v4: host is arm64, not x86-64; 0 checks not run)
+== simd-plants-a: G2's SIMD family (run_g2_simd.py --arms plants-a)
+SKIP: SIMD family, plants-a (checks passed: 0: nothing ran here; the lines below say why)
+   SKIPPED ARM asan-t16-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM asan-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM asan-x86-64-v3: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM gpr-only: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM t16-gpr-only: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM t16-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64-v3: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64-v4: host is arm64, not x86-64; 0 checks NOT run
+   skipped arms: 9 (asan-t16-x86-64: host is arm64, not x86-64; 0 checks not run; asan-x86-64: host is arm64, not x86-64; 0 checks not run; asan-x86-64-v3: host is arm64, not x86-64; 0 checks not run; gpr-only: host is arm64, not x86-64; 0 checks not run; t16-gpr-only: host is arm64, not x86-64; 0 checks not run; t16-x86-64: host is arm64, not x86-64; 0 checks not run; x86-64: host is arm64, not x86-64; 0 checks not run; x86-64-v3: host is arm64, not x86-64; 0 checks not run; x86-64-v4: host is arm64, not x86-64; 0 checks not run)
+== simd-plants-b: G2's SIMD family (run_g2_simd.py --arms plants-b)
+SKIP: SIMD family, plants-b (checks passed: 0: nothing ran here; the lines below say why)
+   SKIPPED ARM asan-t16-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM asan-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM asan-x86-64-v3: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM gpr-only: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM t16-gpr-only: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM t16-x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64-v3: host is arm64, not x86-64; 0 checks NOT run
+   SKIPPED ARM x86-64-v4: host is arm64, not x86-64; 0 checks NOT run
+   skipped arms: 9 (asan-t16-x86-64: host is arm64, not x86-64; 0 checks not run; asan-x86-64: host is arm64, not x86-64; 0 checks not run; asan-x86-64-v3: host is arm64, not x86-64; 0 checks not run; gpr-only: host is arm64, not x86-64; 0 checks not run; t16-gpr-only: host is arm64, not x86-64; 0 checks not run; t16-x86-64: host is arm64, not x86-64; 0 checks not run; x86-64: host is arm64, not x86-64; 0 checks not run; x86-64-v3: host is arm64, not x86-64; 0 checks not run; x86-64-v4: host is arm64, not x86-64; 0 checks not run)
+== window: G2's window family (run_g2_win.sh)
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+   G2W sites 3858 calls 11219442 hits 1354512
+   G2W paths empty=490 parked=393 reseed=118 mass=2702 floor=155 pinned=673 reseed_bit=341
+   G2W forms window-search=1767 generic=865 pf_memchr=221 wf-floor=942 ofsskip=39 pf_walk=24
+== window (traced): G2's window family against the MF_TRACE kit
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+== presence: G2's presence family (run_g2_pres.sh)
+PASS: presence family (checks passed: 6446972)
+   lever generic: 24 of 24 witnesses' text scan moved (default vs run-tie-left)
+   lever armv8-a: 24 of 24 witnesses' text scan moved (default vs run-tie-left)
+   oracle: green over 56928 records (0 oracle: rows=56928 violations=0)
+== any: G2's find-any family (run_g2_any.py)
+FAIL: population kernels 40 < floor 96
+   space dup=11 ff=4 high=25 k2=21 k3=19 kernels=40 target-generic=40 target-x86-64=0 target-x86-64-v3=0 zero=4
+   build native: checks 5073120 rc 0
+   plants: 1 runs
+   SKIPPED ARM level w16: host is arm64, not x86-64; 0 checks NOT run (built, not run)
+   SKIPPED ARM level w32: host is arm64, not x86-64; 0 checks NOT run (built, not run)
+   skipped arms: 2
+== mfind: G2's one-member family (run_g2_mfind.py)
+FAIL: population sites 160 < floor 384
+   G2M guarded w16 0
+   G2M guarded w32 0
+   space a00=7 a01=6 a7f=10 a80=8 afe=8 aff=9 caseless=11 d0=25 dpos=55 inloop=5 k0=14 k8plus=30 multi=35 nterm1=14 nterm2=43 nterm3=17 nterm4=6 pre=0 run=47 scan-run=18 scan-set=62 sites=160 size=5
+   build native: checks 13172320 rc 0 hits=5967206 stream1=1818064 stream2=505128 trap=2186658 late=1640125 beyond=2542333
+   PLANT S3150 final-late: FAULT
+   PLANT S3151 loop-past: FAULT
+   PLANT S3153 no-final-mask: SAME (expected)
+   PLANT S3154 swar-classic: LOUD
+   PLANT S3155 high-lane: LOUD
+   PLANT S3156 stream-drop: LOUD
+   PLANT S3157 body-short: FAULT
+   PLANT S3158 lane-shift: FAULT
+   PLANT S3159 endian: LOUD
+   PLANT S3173 top-one-byte: FAULT
+   PLANT S3174 top-one-byte-dpos: FAULT
+   plants: 11 runs
+   SKIPPED ARM level w16: host is arm64, not x86-64; 0 checks NOT run (built, not run)
+   SKIPPED ARM level w32: host is arm64, not x86-64; 0 checks NOT run (built, not run)
+   skipped arms: 2
+== rows: kit selection-table rows chosen over the whole tier (MFTRACE REACH, summed)
+PASS: (d) all 23 G2 kit processes printed REACH lines
+PASS: (d) control: a generator linked against the plain library printed no REACH line, so (d) is red for it
+row-chosen arms generic 266257
+row-chosen arms mismatch_inplace 2670
+row-chosen arms ofsskip 29504
+row-chosen arms pf_memchr 4108
+row-chosen arms pf_memchr_back 4566
+row-chosen arms pf_memchr_bounded 3516
+row-chosen arms pf_walk 4444
+row-chosen arms pf_walk_bounded 4057
+row-chosen arms precheck 2770
+row-chosen arms precheck_assign 4517
+row-chosen arms precheck_assign_byte 3944
+row-chosen arms runcmp 21894
+row-chosen fd D-hors 0
+row-chosen fd D1 0
+row-chosen fd D1c 0
+row-chosen fd D1w 0
+row-chosen fd P0 2876
+row-chosen fd P2 0
+row-chosen fd P3 2057
+row-chosen fd P4 159
+row-chosen fd P9 537
+row-chosen fd PAIR 0
+row-chosen fd PD 150
+row-chosen fd PL 715
+row-chosen fd R7w 0
+row-chosen fn fn-every-pos 267
+row-chosen fn fn-memchr 25720
+row-chosen fn fn-mfind 80
+row-chosen fn fn-pair 13670
+row-chosen fn mfind-w16 0
+row-chosen fn mfind-w32 0
+row-chosen fn vrun-w16 1477
+row-chosen fn vrun-w32 1477
+row-chosen pc PC1 741
+row-chosen pc PC2 149
+row-chosen runcmp bytes 17754
+row-chosen runcmp memcmp 44317
+row-chosen runcmp overlap 12299
+row-chosen runcmp words 30743
+== rows chosen by the MISMATCH-only generator process (MISMATCH sites alone)
+row-chosen-mismatch-only arms generic 673
+row-chosen-mismatch-only arms mismatch_inplace 336
+PASS: (f) MISMATCH sites chose arms/generic 673 times >= floor 600
+PASS: (f) MISMATCH sites chose arms/mismatch_inplace 336 times >= floor 300
+== rows chosen by the STRIDE-only generator process (strided sites alone)
+row-chosen-stride-only arms generic 4633
+PASS: (g) STRIDED sites chose arms/generic 4633 times >= floor 4100
+PASS: (a) every REACH_DROPPED is 0 (24 lines)
+FAIL: (b) rows never chosen: fn/mfind-w16 fn/mfind-w32 
+PASS: (b) control: a file with row arms/generic fn/mfind-w16 fn/mfind-w32 zeroed is red for (b)
+PASS: (c) 39 distinct (table,row) pairs >= floor 36
+PASS: (e) every row meets its g2_floor in tests/memfn/row_floors.tsv
+population: generator sites 14106 in 133 batches; refusal+API cases 1353 (floor 60)
+== ENFORCED CLASSES (formerly PENDING-ENFORCE; hard checks unless G2_STRICT_HOOKS=0; strict=1)
+   generator: hook-nonident rendered=1143 refused_named=0 refused_unnamed=0
+   generator: miss-unstated rendered=0 refused_named=332 refused_unnamed=0
+   generator: refusal-unnamed rendered=0 refused_named=12 refused_unnamed=0
+   generator: fn_ref-unstated rendered=0 refused_named=49 refused_unnamed=0
+   generator: loop-exit rendered=130 refused_named=31 refused_unnamed=0
+   generator: pf-edge rendered=418 refused_named=0 refused_unnamed=0
+   gcc-16 run: hook-nonident: sites 1143 checks 3940718 failed 0 faults 0 failed-sites 0 (ENFORCED: counted as hard checks)
+   gcc-16 run: miss-unstated: sites 0 checks 0 failed 0 faults 0 failed-sites 0 (ENFORCED: counted as hard checks)
+   gcc-16 run: refusal-unnamed: sites 0 checks 0 failed 0 faults 0 failed-sites 0 (ENFORCED: counted as hard checks)
+   gcc-16 run: fn_ref-unstated: sites 0 checks 0 failed 0 faults 0 failed-sites 0 (ENFORCED: counted as hard checks)
+   gcc-16 run: loop-exit: sites 130 checks 466830 failed 0 faults 0 failed-sites 0 (ENFORCED: counted as hard checks)
+   gcc-16 run: pf-edge: sites 418 checks 1913710 failed 0 faults 0 failed-sites 0 (ENFORCED: counted as hard checks)
+   rendered PENDING sites whose batch does not compile: 0
+ENFORCED-CLASS cases: 2115
+   class hook-nonident: 1143 cases (floor 600)
+   class miss-unstated: 332 cases (floor 280)
+   class refusal-unnamed: 12 cases (floor 12)
+   class fn_ref-unstated: 49 cases (floor 40)
+   class pf-edge: 418 cases (floor 375)
+   class loop-exit: 161 cases (floor 140)
+checks passed: 70249063
+checks failed: 5
+failures:
+  - window family (run_g2_win.sh): checks failed: 2
+  - window family, traced (run_g2_win.sh): checks failed: 2
+  - find-any family (run_g2_any.py): checks failed: 1
+  - one-member family (run_g2_mfind.py): checks failed: 1
+  - rows: (b) rows never chosen: fn/mfind-w16 fn/mfind-w32 
+(re-run with --keep to keep /var/tmp/pcrec-claude/scratch/r72fix/tmp/g2.rF6d6p)
+make: *** [test-memfn-g2] Error 1
+rc=2

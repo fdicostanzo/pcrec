@@ -36,7 +36,7 @@
 #define MF_NS(name) pcrec_mf_##name
 #endif
 
-#define MF_SITE_ABI 31  /* layout and meaning of every struct below. 4 (M1b,
+#define MF_SITE_ABI 32  /* layout and meaning of every struct below. 4 (M1b,
                            §R4.8): mf_sink.stamp_int; mf_hooks.run_cmp
                            retired; `note` no longer carries helpers. 5
                            (R4h prep, Q-R4h-1 (a), 2026-10-08):
@@ -287,7 +287,15 @@
                            predicate); mf_run_reply's indexes and `n` are
                            the run's own. A kit seam event, not a pcrec
                            abi event (D207): nothing states a context
-                           yet, and no pcrec byte moved. */
+                           yet, and no pcrec byte moved. 32 (R-70, lane
+                           r70): mf_site.hit_stream, appended LAST, the
+                           HIT STREAM fact (pcrec's text asks the site
+                           again from one past a hit it rejects); stated
+                           by the landmark walk's LMHIT site only, read by
+                           pf_walk's text only (the rotated loop, the
+                           PAIR row `walk-rotated`). A kit seam event, not a pcrec
+                           abi event (D207): program bytes move at LMHIT
+                           sites only. */
 #define MF_VOCAB    4   /* the operation vocabulary: op x handoff x term kinds,
                            and the use kinds. 3 (M7 prep, R-8): MISMATCH /
                            ON_DIFF / REF. 4 (R17-b' B3b, Q-R17P-18):
@@ -1027,6 +1035,20 @@ typedef struct {
     uint8_t         nalt;
     const mf_walt  *alts;
     uint8_t         wfloor;
+    /* THE HIT STREAM (R-70, MF_SITE_ABI 32; appended LAST): a CONSUMER
+       fact, never a form. 1: pcrec states that its text, on a hit it does
+       not take, runs this same site's text again with `lo` one past that
+       hit, in the same activation (a loop in pcrec's text around the site,
+       whose back edge steps the position by one): the landmark walk's
+       every-occurrence stream. 0: no such statement (a stated value). 0 or
+       1, and nonzero only on a FIND / STMT / ASSIGN site, else refused
+       (kit_stream_check). Read by no gate: one row's text only (pf_walk,
+       the walk entered by its own test, the PAIR row `walk-rotated`; R-72:
+       ON by default as a file-scope macro with two arms behind the text's
+       own compiler `#if` (review r454 F1), the rotated line
+       alone where forced, the plain walk where denied; the layout and
+       meaning are R-70's) */
+    uint8_t         hit_stream;
 } mf_site;
 
 /* ---- the sink, the arena, the hooks (§8.3, §14.0, §14.2) ----------------- */

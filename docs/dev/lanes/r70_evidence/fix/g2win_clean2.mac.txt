@@ -1,0 +1,5 @@
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+checks passed: 31822
+checks failed: 2
+rc=1

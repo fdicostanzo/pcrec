@@ -1018,7 +1018,7 @@ static void emit_predicate_axes(StrBuf *sb)
         emit_pred_row(sb, &p, 2, "caller-start", "",
                      0, 0, "", "always (fallback) -- the reverse pass may go back to the caller's start; changes no answer");
     }
-    /* walker-loops — §2.66, a state of the `^` walker's loop over the bytes that
+    /* walker-loops — §2.67, a state of the `^` walker's loop over the bytes that
      * lead back to it; no stamp of its own (`walk_stays`, src/gen/emit_dfa.c). */
     {
         PredAxis p = { "walker-loops", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };

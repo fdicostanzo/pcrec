@@ -293,7 +293,119 @@ static int pf_memchr_use(mf_art *art, uint32_t handle, const mf_hooks *h,
     return mf_art_note_libc(art, "memchr");
 }
 
-/* `while (lo[ + 1] < n && !T[s[lo]]) lo++;` over pcrec's table T. */
+/* The compiler test that picks the rotated walk's arm in its DEFAULT text
+ * (D252, D258): gcc (and any GNU C compiler that is not clang) reads the
+ * rotated, hinted loop, the one R-71 timed; clang and every other compiler
+ * read the plain loop, the text before R-70. The test is emitted text only:
+ * no row, option or condition of the kit names a compiler (D252). */
+#define PF_WALK_ROT_IF "#if defined(__GNUC__) && !defined(__clang__)\n"
+/* The default's walk macro, `<UP>_MF<h>_PFWALK` (the art's uppercased
+ * prefix and the site's handle, the kit's macro family, walk_vector.md
+ * §0.1), and its parameters: the site's s, n, lo and table name, in that
+ * order. */
+#define PF_WALK_MACRO "%s_MF%u_PFWALK"
+static const mf_hooks pf_walk_params = { .s = "S", .n = "N", .lo = "LO" };
+
+/* The walk's state at site `r`: 0 the default (both loops, in the macro's
+ * two arms), 1 forced (the rotated loop alone), -1 denied or no stream
+ * (the plain loop alone). */
+static int pf_walk_state(const site_rec *r)
+{
+    return r->site.hit_stream && r->site.end_back == 0
+           ? kit_opt_state(r->site.opts, "walk-rotated") : -1;
+}
+
+/* THE ONE SPELLING of the walk's two loops: the rotated one (`rot` 1) or
+ * the plain one, over site `handle`'s texts `h` and table `t` at indent
+ * `ind`. With `h` NULL it writes one arm of the default's macro instead:
+ * `#define <UP>_MF<h>_PFWALK(S, N, LO, T) ` and the same loop over the
+ * macro's parameters, so the use `<UP>_MF<h>_PFWALK(s, n, lo, t)` expands
+ * to the forced or the denied line token for token (the macro's body is
+ * the loop whole, its own `;` included; the use writes none). */
+static void pf_walk_loop(mf_art *art, uint32_t handle, const mf_hooks *h,
+                         const char *t, const char *ind, int rot, mf_sink *o)
+{
+    site_rec *r = &art->sites[handle - 1];
+    if (!h) {
+        kit_out(o, "#define " PF_WALK_MACRO "(S, N, LO, T) ", art->up, handle);
+        h = &pf_walk_params;
+        t = "T";
+        ind = "";
+    }
+    if (rot)
+        kit_out(o, "%sif (__builtin_expect(%s < %s && !%s[%s[%s]], 1)) do %s++; "
+                "while (%s < %s && !%s[%s[%s]]);\n",
+                ind, h->lo, h->n, t, h->s, h->lo, h->lo, h->lo, h->n, t, h->s, h->lo);
+    else
+        kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s++;\n",
+                ind, h->lo, r->site.end_back ? " + 1" : "", h->n, t, h->s, h->lo,
+                h->lo);
+}
+
+/* THE DEFAULT'S MACRO, at file scope (D155 addendum 1: a function that does
+ * work holds no `#if`; D252 ruling 1: a macro's arms may differ by
+ * compiler; main's r454 F1): where the site takes both loops, the one
+ * macro `<UP>_MF<h>_PFWALK` with the rotated arm under PF_WALK_ROT_IF and
+ * the plain arm under its `#else`, defined once, ahead of the function
+ * that uses it. Nothing where the site is forced, denied or states no
+ * stream: those texts hold no macro. */
+static int pf_walk_define(mf_art *art, uint32_t handle, const mf_hooks *h,
+                          mf_sink *file)
+{
+    (void)h;
+    if (pf_walk_state(&art->sites[handle - 1]) != 0) return 0;
+    if (kit_sink_ok(art, file, "pf_walk (the default walk's macro, at file scope)"))
+        return -1;
+    kit_out(file, PF_WALK_ROT_IF);
+    pf_walk_loop(art, handle, NULL, NULL, NULL, 1, file);
+    kit_out(file, "#else\n");
+    pf_walk_loop(art, handle, NULL, NULL, NULL, 0, file);
+    kit_out(file, "#endif\n");
+    return 0;
+}
+
+/* `while (lo[ + 1] < n && !T[s[lo]]) lo++;` over pcrec's table T.
+ *
+ * THE ROTATED WALK, ON BY DEFAULT (R-70, R-71, R-72; D258, the owner's go;
+ * the PAIR row `walk-rotated`). DO NOT EDIT IT AWAY: the owner asked for
+ * this note so the form survives later edits ("Add notes around that loop
+ * code if it passes so it doesn't get edited away in the future", R-70
+ * R-8). BEFORE ANY CHANGE TO EITHER LOOP, ITS HINT, ITS `#if` OR ITS
+ * MACRO, A NEW TIMING IS OWED (R-71's rule, on the box it was taken on):
+ * the gain below is measured on this text and on no other. THE LIMIT of
+ * the checks that hold it (tests/codegen/run_landmark_walk.sh §5 in make
+ * test-codegen, and the planted row S6074): they read OUR TEXT, not what a
+ * later compiler does with it; a gcc that lays the loop out otherwise
+ * turns nothing red.
+ * WHERE: pcrec states the hit stream (`hit_stream`: its text runs this
+ * site again from one past a hit it rejects) and the walk is end_back 0.
+ * There the default text is the macro pf_walk_define writes at file scope,
+ * one text for every compiler (D252):
+ *     #if defined(__GNUC__) && !defined(__clang__)
+ *     #define <UP>_MF<h>_PFWALK(S, N, LO, T) if (__builtin_expect(C, 1)) do LO++; while (C);
+ *     #else
+ *     #define <UP>_MF<h>_PFWALK(S, N, LO, T) while (C) LO++;
+ *     #endif
+ * (C the loop's test over the parameters) and, in the body, its one use.
+ * WHY (measured): the plain `while` lets gcc 15.2 -O2 merge the loop's
+ * `lo++` with the `lo++` of pcrec's back edge into one block outside the
+ * loop, two taken jumps a byte (loopstep_report.md, "The joined step");
+ * with the test at the back edge the loop is one jump a byte. THE HINT IS
+ * FOR GCC'S LAYOUT: without it gcc 15.2 placed R-70's rotated loop out of
+ * line, after the function's `ret`, so a walk of k bytes took k + 3 taken
+ * jumps and short walks lost (32 gcc cells; r70why_report.md finding 1);
+ * hinted, gcc places the loop inline and its stop falls through into the
+ * hit path (r70why_report.md finding 2, exp1; r71c_report.md). R-71's
+ * timing over 684 rows on the Linux box (lane r71, the r71time-linux
+ * branch): gcc 4607 cells GAIN and 27 LOSE of 5902 (the owner accepts the
+ * 27, D258); clang 326 GAIN and 274 LOSE, medians 0.98 to 1.02 (D258 item
+ * 4: no reason to switch), so clang keeps the plain loop. Forced
+ * (`--memfn=walk-rotated`): the rotated line alone, no macro and no `#if`,
+ * for every compiler (R-71's timed arm, the lever that times clang
+ * again). Denied (`--memfn=no-walk-rotated`), and at a site that states
+ * no stream: the plain text, byte for byte the build before R-70. The same
+ * positions are tested in the same order in every form, so the result and
+ * the miss are the plain walk's. */
 static int pf_walk_use(mf_art *art, uint32_t handle, const mf_hooks *h,
                        mf_sink *o)
 {
@@ -312,9 +424,12 @@ static int pf_walk_use(mf_art *art, uint32_t handle, const mf_hooks *h,
         return kit_fail(art, "pf_walk: table_name gave no name for table_ref %u",
                         r->site.pred.term[0].table_ref);
     if (r->site.end_back == 1) moved_open(o, ind, h);
-    kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s++;\n",
-            ind, h->lo, r->site.end_back ? " + 1" : "", h->n, t, h->s, h->lo,
-            h->lo);
+    int st = pf_walk_state(r);
+    if (st == 0)
+        kit_out(o, "%s" PF_WALK_MACRO "(%s, %s, %s, %s)\n", ind, art->up, handle, h->s, h->n,
+                h->lo, t);
+    else
+        pf_walk_loop(art, handle, h, t, ind, st > 0, o);
     if (r->site.end_back == 1) moved_close(o, ind, h);
     if (r->site.empty == MF_EMPTY_MISS)
         kit_out(o, "%sif (%s >= %s) %s\n", ind, h->lo, h->n, h->on_miss);
@@ -550,7 +665,7 @@ const arm pf_memchr_bounded_arm = {
 };
 
 const arm pf_walk_arm = {
-    "pf_walk", 0, pf_walk_applies, pf_define, pf_walk_use, &pf_walk_ct, NULL, 1, 0, 0,
+    "pf_walk", 0, pf_walk_applies, pf_walk_define, pf_walk_use, &pf_walk_ct, NULL, 1, 0, 0,
     ARM_TESTS_EVERY,
 };
 
@@ -560,6 +675,6 @@ const arm pf_memchr_back_arm = {
 };
 
 const arm pf_walk_bounded_arm = {
-    "pf_walk", 0, pf_walk_bounded_applies, pf_define, pf_walk_use,
+    "pf_walk", 0, pf_walk_bounded_applies, pf_walk_define, pf_walk_use,
     &pf_walk_bounded_ct, NULL, 1, 0, 0, ARM_TESTS_EVERY,
 };

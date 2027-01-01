@@ -208,11 +208,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 124
-#error "pcrec: this artifact (abi 124) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 125
+#error "pcrec: this artifact (abi 125) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 124
+#define PCREC_RX_ABI_H 125
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -752,7 +752,7 @@ lives (D58; `docs/dev/plan.md` `[DD-12]`).
   subject `<prefix>_search` accepts is legal here; under `byte` it does not
   read `s` at all.
 - <a id="s3-1-1-p4"></a>[3.1.1¶4] **`pos > n` is not an error**: the result is `pos + 1`.
-- <a id="s3-1-1-p5"></a>[3.1.1¶5] **The result is always strictly greater than `pos`.**
+- <a id="s3-1-1-p5"></a>[3.1.1¶5] **The result is always strictly greater than `pos`.** The one exception is `pos == SIZE_MAX`, which has no greater position: `pos + 1` wraps to 0.
 - <a id="s3-1-1-p6"></a>[3.1.1¶6] **It is never called from the artifact's own engine.** The hot path does
   not depend on the encoding (DD-12 (7)); `tests/codegen/
   run_codegen_tests.sh` checks every emitted engine body for a residual
@@ -1688,7 +1688,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `124` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `125` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -1848,7 +1848,7 @@ possessification costs a frame. To see what was asked for on a masked axis,
 
 <a id="s6-p17"></a>[6¶17] **`abi` is the version of the emitted SCAFFOLDING as a whole** (D76) — every
 declaration, comment and macro the artifact carries, not only
-`struct rx_info`'s layout. It is `124` on every artifact pcrec emits today; it
+`struct rx_info`'s layout. It is `125` on every artifact pcrec emits today; it
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 
@@ -2307,7 +2307,7 @@ reads:
 <!-- value-set: RX_DFA_SCAN_EDGE -->
 | value | mechanism |
 |---|---|
-| `"none"` | no scan edge: no machine has a collapsible run; `_DFA_SCAN "attempt"` (its runs are loops of its own, `tuning.md` §2.66; no table load to shorten); `_DFA_SCAN "empty"`; or a build under `-fno-scan-edge` |
+| `"none"` | no scan edge: no machine has a collapsible run; `_DFA_SCAN "attempt"` (its runs are loops of its own, `tuning.md` §2.67; no table load to shorten); `_DFA_SCAN "empty"`; or a build under `-fno-scan-edge` |
 | `"range"` | every edge tests a contiguous byte range inline against immediates — `b == c`, `b <= hi` from 0, otherwise `(unsigned)(b - lo) <= span u` — so the loop touches no memory but the subject |
 | `"fold"` | at `--tune=-2`/`-1` only: every edge's class is an ASCII case pair, tested `(b \| 0x20) == x`. At `0`/`+1`/`+2` a scan edge's fold pair is a `"bitmap"` (D138 Q1). Never under the cls-fold denial (`tuning.md` §2.22) |
 | `"bitmap"` | at least one edge's class reads a 256-byte membership table; the loop-carried register is still the cursor |

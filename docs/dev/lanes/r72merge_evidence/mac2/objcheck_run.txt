@@ -1,0 +1,13 @@
+objcheck: Fri Jan  1 04:02:32 EST 2027 new /var/tmp/pcrec-claude/scratch/r72merge/pcrec.new base /var/tmp/pcrec-claude/scratch/r72merge/esA/src_ref/build/pcrec r71 /var/tmp/pcrec-claude/scratch/r72merge/esR71/src_ref/build/pcrec (forced and deny: NEW flags; R71 text only) legs gcc16=gcc-16 clangarm=clang clangx86=clang:-target:x86_64-apple-macos -j 6
+objcheck gcc16 compared 684 equal 684 differ 0   (kind gnu: NEW default .o == NEW forced .o)
+objcheck clangarm compared 684 equal 684 differ 0   (kind clang: NEW default .o == NEW deny .o == BASE default .o)
+objcheck clangx86 compared 684 equal 684 differ 0   (kind clang: NEW default .o == NEW deny .o == BASE default .o)
+objcheck texts rows 684 walk 684 text-fail 684 red 0   (NEW forced == R71 forced with K290's line removed from both; NEW deny == BASE default; the default's two #if arms == NEW forced / NEW deny; abi numbers normalised)
+objcheck K290 lines removed per body (main's rule; expected unanchored NEW 1 / R71 1, attempt NEW 1 / R71 0; a body form not named is UNRULED):
+  body landmark-walk:rx__find NEW 2 R71 2 UNRULED: 239 rows
+  body landmark-walk:rx__search NEW 2 R71 2 UNRULED: 445 rows
+objcheck K290 rows: ruled-fail 0 unruled 684 (either is a text-fail)
+objcheck abi-normalised lines per row (count: rows): 2:684
+objcheck: COMPLETE rows 684 walk 684 legs 3 differ 0 text-fail 684 red 0
+rc=1
+(684 TEXT FAIL lines omitted: every one is the UNRULED landmark-walk body; texts.tsv has them)

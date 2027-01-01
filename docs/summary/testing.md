@@ -1,5 +1,5 @@
 # Testing: what runs where
-verified: 437bd883ac2b4b1e4db0552f39b8131c62288f07 2026-12-31
+verified: 9d2c315e264fac35dd5bdb79932a3d1e6d6cebab 2027-01-01
 
 **The full suite runs in the CLOUD. Never ask the owner for a box window for it** (his reminders: 2026-12-14 "Why not
 run in cloud?", 2026-12-25). One command: `scripts/cloudrun --suite --owner main --ref main`. When D177's triggers fire

@@ -1,0 +1,17 @@
+# timing1.sh (Mac, lane r70fix, 2026-12-31 17:18-17:34, J=4, PCREC_BOXLOCK=0: the manager's exception under r64u3rb2's compile-only lock)
+movers: 7386 patterns, 245 (pattern, arm) rows: ncicbyte=165 ncicutf8=80 -> /var/tmp/pcrec-claude/scratch/r70fix/t1/movers_ncic.tsv sha256 9f8a35c03cf8b45262ea92d3a126a6c33bbf877d9cf7d71112a1e5f552ea0a93
+units: 556 rows {'14': 14, 'fresh': 64, 'fresh_i': 64, 'corpus': 414} no-words 126 no-fill 0 -> pop.tsv sha256 8d1a30129ffb6f0513f900e6b2b8bd1972e565a789a86fe669785bd8613cbc1b
+timing1: pop rows before 314 after 556; unchanged 311; also-merged (an ncic mover equal to the row) 3 J07a3295ff J38fc82ad1 J390d3cd64; added 242; changed or gone 0
+timing1: new rows 242 (also-merged ncic movers name their row in pop.tsv's also column)
+answers: units=242 fail=0 (/var/tmp/pcrec-claude/scratch/r70fix/t1/ans/answers.tsv)
+jumpsall: DONE /var/tmp/pcrec-claude/scratch/r70fix/t1/jmp/jumps.tsv
+timing1: jumps clang base 1.00 x242
+timing1: jumps clang new 1.00 x242
+timing1: jumps clang -target x86_64-apple-macos base 1.00 x242
+timing1: jumps clang -target x86_64-apple-macos new 1.00 x242
+timing1: jumps gcc-16 base 1.00 x3
+timing1: jumps gcc-16 base 2.00 x239
+timing1: jumps gcc-16 new 1.00 x242
+timing1: DONE rc=0
+exit=0
+Thu Dec 31 17:34:29 EST 2026

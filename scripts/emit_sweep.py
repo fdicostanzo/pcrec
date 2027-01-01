@@ -735,6 +735,25 @@ DIFFER_PINS = {
     ("utf8", "--memfn=no-walk-vector", "c-default"): (122, 0, b"\\d{8}"),
     ("byte", "--memfn=no-walk-vector", "c-vm"): (0, 0, None),
     ("utf8", "--memfn=no-walk-vector", "c-vm"): (0, 0, None),
+    # [MEMFN] R-70 (lane r70; tuning.md §2.66), R-71 (lane r71), R-72 (lane r72, D258): `walk-rotated`
+    # is a PAIR row, ON by default: the default writes the landmark walk's byte loop twice behind the
+    # text's own `#if defined(__GNUC__) && !defined(__clang__)` (exp1, #else the plain loop), at the
+    # DELEG_LMHIT site only. Its deny writes the plain line alone (the text before R-70), its force the
+    # exp1 line alone: each moves exactly the default's walk artifacts, in that block. MEASURED by the
+    # one-binary arm runs (emit_sweep --ref-bin B --bin B --extra=--memfn=no-walk-rotated |
+    # --extra=--memfn=walk-rotated --extra-base='' | '-e utf8' --streams c-default,c-vm
+    # --no-differ-floor, PCREC_BOXLOCK=0 --jobs 3) on lane r72's build (gcc-16, 7474 distinct
+    # patterns): 6 byte / 5 utf8 distinct patterns on c-default for both (R-71's 5/4 plus the corpus's
+    # `(?i)sel(?:ab)*ect`, reqcube.rxt, landed on main since); c-vm an exact 0. Witness
+    # `(?:^|,)[a-c]+\d`, a pattern that differs in both encodings.
+    ("byte", "--memfn=no-walk-rotated", "c-default"): (6, 0, b"(?:^|,)[a-c]+\\d"),
+    ("utf8", "--memfn=no-walk-rotated", "c-default"): (5, 0, b"(?:^|,)[a-c]+\\d"),
+    ("byte", "--memfn=no-walk-rotated", "c-vm"): (0, 0, None),
+    ("utf8", "--memfn=no-walk-rotated", "c-vm"): (0, 0, None),
+    ("byte", "--memfn=walk-rotated", "c-default"): (6, 0, b"(?:^|,)[a-c]+\\d"),
+    ("utf8", "--memfn=walk-rotated", "c-default"): (5, 0, b"(?:^|,)[a-c]+\\d"),
+    ("byte", "--memfn=walk-rotated", "c-vm"): (0, 0, None),
+    ("utf8", "--memfn=walk-rotated", "c-vm"): (0, 0, None),
 }
 
 # Cells that must read EXACTLY 0 on every population (a zero holds on any
@@ -757,7 +776,10 @@ ASSERT_ZERO = {("utf8", "--memfn=no-pair-price", "c-default"),   # no byte-rate,
     # R-62: no table walk on the VM engine
     (base, "--memfn=no-byte-table", "c-vm") for base in ("byte", "utf8")} | {
     # R-64 U2': the walk macro names a window walk; under --engine=vm there is none
-    (base, "--memfn=no-walk-vector", "c-vm") for base in ("byte", "utf8")}
+    (base, "--memfn=no-walk-vector", "c-vm") for base in ("byte", "utf8")} | {
+    # R-70: the landmark walk is a default-engine route; under --engine=vm there is none
+    (base, "--memfn=no-walk-rotated", "c-vm") for base in ("byte", "utf8")} | {
+    (base, "--memfn=walk-rotated", "c-vm") for base in ("byte", "utf8")}
 
 # The NULL arm: the flag is empty, so BASE+FLAG is BASE's argv and the
 # DIFFER count must be exactly 0 (a deterministic compiler). It proves the
@@ -4252,7 +4274,7 @@ IDENT_MEMFN = ("vrun-w32", "vrun-w16", "vrun-kb", "vrun-trim", "vrun-pad",
                "precheck-assign-byte", "fd-d1", "fd-pres-g1",
                "fd-pres-pick", "lone-byte", "pres-set-lead", "pair-price", "text-first",
                "window-search", "window-skip",
-               "run-verify-wide", "pres-ctx", "byte-table", "walk-vector")  # R-38 Part D: a gate whose REF predates it skips it
+               "run-verify-wide", "pres-ctx", "byte-table", "walk-vector", "walk-rotated")  # R-38 Part D: a gate whose REF predates it skips it
 # EXEMPT from the DELIVER witness: the arm removes the composition artifacts
 # the witness needs (no composition stream, so no cross-group SET pair). Its
 # byte identity is checked on IDENT_NOCOMP; the composition stream rides the

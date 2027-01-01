@@ -1,0 +1,8 @@
+objcheck: Fri Jan  1 03:04:36 EST 2027 new /var/tmp/pcrec-claude/scratch/r72fix/pcrec.new base /var/tmp/pcrec-claude/scratch/r72/esA/src_ref/build/pcrec r71 /var/tmp/pcrec-claude/scratch/r72fix/esC/src_ref/build/pcrec (forced: --memfn=walk-rotated) legs gcc16=gcc-16 clangarm=clang clangx86=clang:-target:x86_64-apple-macos -j 6
+objcheck gcc16 compared 684 equal 684 differ 0   (kind gnu: default .o == R-71 forced arm)
+objcheck clangarm compared 684 equal 684 differ 0   (kind clang: default .o == the pre-change default)
+objcheck clangx86 compared 684 equal 684 differ 0   (kind clang: default .o == the pre-change default)
+objcheck texts rows 684 walk 684 text-fail 0 red 0   (forced == R-71 text, deny == pre-change text, the default's two #if arms == those two; abi number normalised)
+objcheck abi-normalised lines per row (count: rows): 8:684   (per row: texts.tsv abi_lines_normalised)
+objcheck: COMPLETE rows 684 walk 684 legs 3 differ 0 text-fail 0 red 0
+rc=0

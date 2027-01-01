@@ -30471,3 +30471,24 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 21:17 Since 19:47: R-70 cause read and confirmed by one change (gcc puts the loop behind the ret); R-71 filed, its compile-only census good (exp1: one jump a byte on all 556 rows, +1 on an empty walk on 347), GO for the full round, timing tonight if frozen by ~03:00. vmtwin DELIVERED and reviewed (r450; 611 blocks, 13 rows back), lane vmtwinfix. mechtrim rows GREEN 117 of 117 in the cloud. Trial landing worktrees/land1 352f62a8c = main + onewab + featmix, own cloud checks of both GREEN, whole test running here and as cloud test land1. Disk 91 -> 65 pct. IN FLIGHT: land1 test, vmtwinfix, mechtrimfix, kit U3 and R-71.
 - 21:57 LANDED cfd059819: the one writer (units A, B of D255) and the mixed-feature set; cloud test green on the merge itself. SECOND TRAIN worktrees/land2 = land1 + kit U3 + mechtrim + K35 widened over memfn/tests; its recidentity green, its test running. r451 (R-71) done, freeze ~00:30-01:30. IN FLIGHT: land2 test, vmtwinfix, kit r71fix. NEXT: unit C.
 - 23:17 FIRST TRAIN PUSHED 51e381969 (one writer A, B; mixed set). K290 found by lane walkerc and confirmed on main (a `\G` search from beyond the end reads past the buffer; 27 of 150 cells); lane k290 (abi 123). vmtwin delivered (28 rows, test green). THIRD COMBINATION worktrees/land3 (main + U3 + mechtrim + vmtwin) red on one count: 7 `&` blocks with groups that the VM refuses; fourth kind added (4b650786a), cloud land3b and a local corpus run going. R-71: frozen 22:17, gcc leg stopped by its jump gate (reader at fault), re-frozen 59d2b693a; clang leg done, gcc leg queued. IN FLIGHT: those, walkerc (unit C, abi 124), k290. Then: push land3, results branch lane/r71time-linux.
+
+### 2027-01-01 00:47 (session 166): second push, R-71 read, the loop's go
+
+- Pushed b7e963b89 (kit U3, trimmed planted bugs, the VM re-run). Cloud: land3b test and its 4 rows GREEN; the full suite (D177) runs at that commit, its `test` part GREEN, six parts in flight.
+- R-71: the first clang leg carried the earlier freeze's rule sha, so the reader stopped; the leg was repeated, the reader not touched. FINAL FAILS 27. Owner accepts (D258); request R-72 to the kit.
+- In flight: lane k290 (cloud runs at a30731ac2), lane walkerc (unit C, its gate on the box), R-72 at the kit.
+
+### 2027-01-01 02:17 (session 166): K290's wider class, R-72 reviewed, unit C built
+
+- K290 (lane k290): review r452 found the class wider than the loop: the necessary-text pre-check read the caller's position before the range test and wrapped near SIZE_MAX. Lane k290fix moved the test to the front of both default search bodies (686e2c82c); 0 wrong answers left in the kit's population. Cloud mechrows GREEN; test, recidentity, asan in flight; one census row re-recorded (16ce66092, +48 bytes, the line itself). Lands first, abi 123.
+- R-72 (kit): object code equal to the timed arm on gcc and to today's on clang, 684 of 684 each, at 3de88ff48 and c3218463c. Review r454: no wrong answer, but the `#if` stood inside a working function (D155 addendum 1). Ruled: a file-scope macro, abi 124. The kit mends it; the 684 rows are compared again on the new tip.
+- Unit C (lane walkerc, 3ecc9a16a): built, answers equal; review r453 running. Merges after both, abi 125, timed on a later night.
+- Full suite at b7e963b89: test, recidentity, ubsan, asan, growth GREEN; axes in flight; mech CANCELLED by main to free the cloud for K290, to be sent again after R-72 lands.
+- Lesson: a comparison of compiled code covers only the bytes it read; the kit asked for the second run itself after a refactor, rightly.
+
+### 2027-01-01 03:47 (session 166): K290 on main, the loop's macro form, unit C's review
+
+- K290 landed: merge 416e1d553, pushed as d1e7c3b83 (abi 123). Cloud test and asan were red on one census row, `^foo$` +48 bytes, the added line (16ce66092).
+- R-72 at 6f175cb92 (one file-scope macro, abi 124): object code equal to the timed arm on gcc and to today's on clang, 684 of 684 each; test-memfn-stamps and test-memfn-simdfloor green here. The kit merges d1e7c3b83 into it now (lane r72merge, tip about 05:00); then the last comparison, test-codegen here, its cloud runs, landing.
+- r453 on unit C: no wrong answer; word lists behind a free run (`^.*(?:w1|..|wN)`) lose range (1,080 to 361 words), gcc time and instructions, and stood in no table or timing cell. Ruled: the few-byte row built and the family in the timing cells before any cycle; a study of wide states; then a question to the owner, as D255 point 3 does not cover it. Lane walkerfix is on it.
+- Worktrees land1, land3, vmtwin, mechtrim, land2 removed. Owed: the suite's mech kind after R-72, summaries search_kit.md and testing.md, prune k290.

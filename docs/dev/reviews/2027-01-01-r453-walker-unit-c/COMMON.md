@@ -1,0 +1,41 @@
+# COMMON: critic round walker-unit-c (code), r453, 2027-01-01
+
+You are ONE read-only critic of a code change. Read this file, then answer the one question in your prompt. Be adversarial: look for what is wrong; report also what you attacked and what held.
+R = /var/tmp/pcrec-pcrec/scratch/crit-walker-unit-c. S = R/borrow.402e37ed (SUBJECT, built). B = R/borrow.4f4be6cc (BASE, built). P = /home/pcrec/projects/pcrec.
+
+## Scope and rules
+- Work touches only /home/pcrec/projects/pcrec and /home/pcrec/projects/pcrec-bench, both READ-ONLY for you: no edits, no commits, no `make`, no suites except single scripts named below. Write scratch ONLY under your own directory `R/<lens>/` (exists).
+- Never `rm` on a path holding a variable, a glob or `$(...)`, never `rm -r`. Leave your scratch. Kill only a process you started, by PID, with P/scripts/safekill; never `pkill`/`pgrep -f`. Do not launch agents. Never open PCRE2 source; libpcre2 as a library is the oracle. Nothing from the internet is fetched or run.
+- A `cd` chained with another command is blocked by a hook; use `env -C DIR cmd` or a `(cd DIR && ...)` subshell. Every probe works in its own scratch directory.
+- The box is shared with other lanes: at most 3 processes of yours at once. A possibly runaway compile or gcc run (large generated pattern): `P/scripts/watchdog -s 120 -m 4g -S <lens> -- cmd`, and a `timeout` under it is `timeout --foreground`. NO TIMING claims in cycles or ns: speed is timed on a later night by a frozen rule. Instruction counts of single patterns (`perf stat -e instructions:u`) and gcc's own compile time are allowed.
+
+## Subject
+- SUBJECT 3ecc9a16a (lane/walkerc), BASE b7e963b89 (main, merged into it). Diff: `git -C P diff b7e963b89 3ecc9a16a -- PATHS <excludes>` or `diff -u B/x S/x` (the two trees have no .git and lack the denied files).
+- In scope: src/gen/{emit_dfa.c,state_code.c,state_code.h,part_layout.c,entries.c}, src/core/{axes.def,compile.c,internal.h,limits.def,limits.h,part_layout.def,sb.c}, src/dump, lib/pcrec.h, cli/main.c, docs/spec, README.md, APPROACH.md, docs/summary/dfa_code.md, docs/dev/guide/architecture.md, src/gen/NOTES.md, and everything changed under tests/.
+- What it does. Unit C of docs/design/dfa_engine/one_writer_design.md (rev 3, accepted; sections 2 to 9 bind it). The `^`/`\G` walker (`emit_attempt`, RX_DFA_SCAN "attempt": one start position after another) used to print its DFA states itself with tables of label addresses. Now it fills records (`walk_state`, `walk_start`, `walk_write` in emit_dfa.c) and the one writer, src/gen/state_code.c, writes the code; the group step (emit_finish.c, `<p>__groups`) was its first customer. New in the text: loops over bytes that lead back to a state (under four conditions, design section 2), no loop where there is one start, tests or a `switch` per byte, kit matchers shared by equal interval lists. Deleted: the old printer, its address and seed tables, two columns of `acc_value_kinds[]`, `PcrecPl.uncopyable`/`copyable`, layout row P2, sabotage rows S1112 and S1125. Added: a test-only lever `--harness=no-walker-loops` (x22), rows S6090 to S6105, tests/assertions/walker_ends.rxt.
+- Goals of the design, in order: G1 answers stay; G2 one writer; G3 large patterns keep their engine; G4 faster `^`/`\G` patterns; G5 a later combined pass needs records, not a remodel.
+- Requirement documents, at S or by `git -C P show 3ecc9a16a:PATH`: one_writer_design.md; docs/design/state_code_arch.md; docs/dev/decisions.md D186, D252, D254, D255 (`git -C P show b7e963b89:docs/dev/decisions.md`, grep `^## D255`); docs/dev/guide/{coding,style,architecture,critics}.md; src/gen/NOTES.md. A finding against a ruled D-entry cites it and argues, or is dropped.
+
+## Known or ruled: not findings
+1. The branch has its own range test for a start beyond the end (row `gstart` of BOUND only). At the merge it is replaced by main's fix for K290, one range test at the front of the search bodies. Related and the same in BASE: some searches with a prefilter or a length test in front (`(?m:^)ab\w\z`) answer 1 for a start at SIZE_MAX-k; the kit prints these as PAST-END. Only a shape where SUBJECT is worse than BASE, or one K290's test at the front of a search body would not cure, is a finding.
+2. The abi number becomes 125 at that merge.
+3. Speed is judged later. Ruled (D255): 13 named cells may lose up to 1.5 cycles; six families of very large patterns go to the VM sooner; no corpus pattern may move to the VM.
+4. tests/ci/cloud_mech_shards.tsv and cloud_axes_shards.tsv do not hold the new rows and the lever (the coordinator has this one already).
+
+## Denied (never open, never grep into; put the excludes on EVERY git diff, and `--exclude-dir=lanes` on a plain grep over docs/dev)
+`':!docs/dev/lanes' ':!docs/dev/wake.md' ':!docs/dev/owner.md' ':!docs/dev/dev_journal.md' ':!docs/dev/reviews/*r434*' ':!docs/dev/reviews/*r436*' ':!docs/dev/reviews/*r445*'`; all of docs/dev/lanes/ (walkerc_report.md, walkerc_brief.md, walkerc_rulings.md, walkerc_evidence/ above all); git log beyond subject lines; job logs; everything under P/worktrees; the box queue; R/.coord/; other critics' findings files and directories; this session's task directory. A comment in the code that cites a denied report is read as a cite, not followed.
+
+## Run kit (patterns in single quotes; start it with `env -C R/<lens>`)
+- `python3 -I R/kit.py` without argument: usage. `emit TREE [flags] PATTERN`; `pair [flags] PATTERN`; `answers ..` (the workhorse: both artifacts called on every short text over an alphabet and on random longer ones, from every start, all groups, against each other and against libpcre2; `--asan`; `--a/--b TREE` also takes `plant:NAME`; one pattern or `@FILE.jsonl`); `sweep FILE.jsonl [flags]` (movers by kind, stamps, engine moves); `gen SEED N`. Flags go to pcrec: `-e utf8`, `--ucp`, `-i`, `--engine=dfa`, `--tune=-2`, `--no-captures`, `--harness=no-walker-loops`, `--harness=state-records` (the record check; its counts on stderr).
+- `answers` cuts texts to 4 letters or ~6000 texts unless told otherwise (`--len`, `--alpha`, `--sub HEX`): STATE the shortest witness length your pool reached. It does not ask `_match`, `_next`/`_next_n`, the iterator or `&` against an oracle; write your own driver for those (R/drv.c is the model).
+- Files: R/corpus.jsonl (7,523 corpus patterns), R/corpus_walker.jsonl (those whose SUBJECT text holds the walker; being written), R/gen1.jsonl (4,000 random ones), gen2.jsonl.
+- ALREADY RUN by the coordinator, do not repeat: corpus sweep and `answers` on gen1 at the default, 0 differences; more land in R/STATUS-sweeps.txt and R/logs/. Go where they do not reach.
+- Plants: `python3 -I R/plant.py ROW` or `--edits NAME FILE.json` (FILE: a list of [path under the tree, count, before, after]) makes R/plants/NAME/{pcrec,pcrec-harness} from SUBJECT in seconds; then TREE `plant:NAME`. Every changed or new row of this subject is built already; `R/STATUS-rows.txt` has what its suite said of each (appended by a job). Name yours `<lens>-something`. `bash R/rows.sh` shows how each suite is run on a plant; you may run tests/harness/run.sh on walker_ends.rxt or another .rxt, state_code_check.py, and S/tests/captures/run_finish.sh that way, one at a time.
+
+## Budget
+At most 6,000 single compiles besides kit sweeps, 25 plants, about 45 minutes of work. Stop when the question is answered.
+
+## Output
+- Your findings file `R/<lens>.md` exists with its headings. Append as you go (Edit, or a heredoc insertion), the first entry before your tenth tool call. Findings under `## Findings`; what you attacked and what held, with counts, under `## PROBED-AND-HELD`. Never overwrite the file.
+- Each finding: id `<LENS>-n`; CONFIRMED (exact input, command, observed, expected) or SUSPECTED (what would confirm it); severity answer / speed / size / maintenance / doc / design; effort; blast radius; file:line at SUBJECT with the line quoted; the fix you would make, in a line. Say what is a defect of this change and what BASE had already. Do not pad: a nit is one line.
+- Last act: write `CRITIC COMPLETE` under `## End`, then `P/scripts/lanecheck --dir R --deliver R/<lens>.deliver.txt <lens>` until it prints DONE rc=0 (rc=1 is a failure). Then a final reply of at most 150 words.

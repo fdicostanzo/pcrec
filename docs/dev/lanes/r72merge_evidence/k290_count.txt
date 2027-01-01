@@ -1,0 +1,2 @@
+rows  (engine, K290 lines in NEW forced, K290 lines in R71 forced)
+684 ('#define RX_ENGINE "dfa"', 2, 2)

@@ -56,7 +56,7 @@
  * abi ritual fires next, bump this ONE constant; grep for its old value
  * finds both emission sites plus every out-of-tree reader the ritual's own
  * site list already enumerates. */
-#define PCREC_ARTIFACT_ABI 124
+#define PCREC_ARTIFACT_ABI 125
 
 /* Writes the PROVENANCE line: a C comment naming pcrec, the compiler's abi, and the pattern this artifact matches.
  *
@@ -1078,7 +1078,8 @@ void pcrec_emit_end_window_clamp(Ctx *cx, StrBuf *c, const char *indent,
  * proven minimum match width (`cand_min_width`). Every match begins at or
  * after the position and consumes at least `w` bytes before the end, so a
  * shorter remainder holds no match. A position past the end wraps HIGH and
- * passes, which leaves it to the entry's own range guard, as before. */
+ * passes this test, so it is not the range test: each search body writes that
+ * one itself (the DFA's two default bodies at the front, before this line). */
 void pcrec_emit_min_width_check(StrBuf *c, const char *indent, const char *posvar,
                                 const char *lenvar, long long w)
 {
@@ -6871,6 +6872,9 @@ struct DfaForm {
      * (`pcrec_emit_req_byte_check`'s return); NULL on the reverse walk, whose
      * start is the forward walk's end. */
     const char    *from;
+    /* [K290] the body's front already wrote the direction's range test, so
+     * the seed writers write none */
+    bool           front_tested;
     bool           views;          /* the D11 bound: a skip may pass a
                                     * position whose accept was not evaluated */
     bool           viewsel;        /* the position-view indirection exists */
@@ -7499,6 +7503,13 @@ static const char *seed_cell_at(const DfaForm *f, const char *pos)
     return seed_cell_expr(f, pos, dfa_fragf(f->cx, "%s_%s_seed_state", f->p, m), "", byte);
 }
 
+/* The direction's range test, where it has one: a start past the end is the
+ * entry's failure value. */
+static void emit_range_guard(StrBuf *c, const DfaDir *dir)
+{
+    if (dir->range_guard) pcrec_sb_puts(c, dir->range_guard);
+}
+
 /* The scan's state local, initialised from the start table `table` at the
  * context byte's class (`row` a row offset into a primed column, "" for the
  * one-row seed table), or to `s0`'s cell where no context byte exists. The
@@ -7546,7 +7557,7 @@ static void seed_emit_seeded(StrBuf *c, const DfaForm *f)
      * out-of-bounds read in EMITTED code — K27's class. With the guard
      * first, `startpos <= n`, and `startpos > 0` then implies `n > 0`, hence
      * `s != NULL` under match_api.md §3.1's legal empty subject. */
-    if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
+    if (!f->front_tested) emit_range_guard(c, f->dir);
     seed_init_line(c, f, dfa_fragf(f->cx, "%s_%s_seed_state", f->p, f->dir->c.name), "");
 }
 
@@ -7557,7 +7568,7 @@ static void seed_emit_constant(StrBuf *c, const DfaForm *f)
 {
     pcrec_sb_printf(c, "%s%s_%s_state %s = %d;\n", f->dir->ind, f->p, f->dir->c.name,
               f->dir->statev, dfa_s0_cell(f));
-    if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
+    if (!f->front_tested) emit_range_guard(c, f->dir);
 }
 
 /* MECHANISM 4's seed table (§3.8.2): byte class of the context byte -> start
@@ -7806,7 +7817,7 @@ static void seed_emit_primed(StrBuf *c, const DfaForm *f)
     const char *row = dfa_fragf(f->cx, "%s_prime_row", m);
     const PcrecPrime *pt;
     const char *call = seed_prime_call(f, f->dir->reverse ? f->dir->prime_at : f->from, &pt);
-    if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
+    if (!f->front_tested) emit_range_guard(c, f->dir);
     pcrec_sb_printf(c, "%sunsigned %s = %s;\n", ind, row, call);
     seed_init_line(c, f, dfa_fragf(f->cx, "%s_%s_primed_seed_state", f->p, m),
                    dfa_fragf(f->cx, "%s * %d + ", row, f->d->ncls));
@@ -8403,6 +8414,7 @@ static mf_site *find_site(const PcrecFind *f)
     s->on_miss_leaves = !f->holdback;
     s->use = MF_USE_POSITION;
     s->site_kind = f->kind;
+    s->hit_stream = f->stream;
     s->decl_point = f->stem != NULL;
     s->pred.fn_ref = f->stem != NULL;
     find_window(f, s);
@@ -16373,6 +16385,15 @@ static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent)
      * already clamped the position it passes. One clamp per search, on the
      * caller-facing entry. */
     if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) {
+        /* [K290] match_api.md §3.1¶6: a start past the end answers 0. Tested
+         * before anything reads the position: the pre-check's `pos + K < n`
+         * wraps for a start near SIZE_MAX. The seed writers then leave it out
+         * (`front_tested`). Where this body is a VM's static prefilter its
+         * caller has tested, and the seed writers keep theirs. */
+        if (dfa_writes_entries(cx)) {
+            emit_range_guard(c, &dfa_dir_forward);   /* [K290] scan front */
+            fwd.front_tested = true;
+        }
         pcrec_emit_end_window_clamp(cx, c, "    ", "search_from", "subject_length");
         /* [FIND-MINW] after the clamp, which only narrows the window, and
          * before the pre-check, which scans it. */
@@ -17444,7 +17465,8 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
 /* [LANDWALK] THE LMHIT SITE: the landmark's hit stream (DELEG_SITES row
  * LMHIT), a FIND at offset 0 over the landmark's byte set from
  * `landmark_position`, its table offered (`<p>_landmark_bytes`), a miss the
- * search's NOMATCH. The one constructor, read by the define and the use. */
+ * search's NOMATCH. A hit stream (R-70): every hit the walk does not take
+ * goes round to the site with `landmark_position` one past it. The one constructor, read by the define and the use. */
 static PcrecFind lm_find_of(Ctx *cx, const PcrecLmwalk *lw, uint8_t v[256])
 {
     for (int b = 0; b < 256; b++) v[b] = lw->set[b >> 3] >> (b & 7) & 1;
@@ -17453,7 +17475,7 @@ static PcrecFind lm_find_of(Ctx *cx, const PcrecLmwalk *lw, uint8_t v[256])
                         .pos = "landmark_position", .subject = "subject",
                         .len = "subject_length", .holdback = 0,
                         .on_miss = "return 0;", .start = PCREC_MF_ORIGIN,
-                        .kind = MF_SK_DFA_SCAN };
+                        .kind = MF_SK_DFA_SCAN, .stream = true };
 }
 
 /* The one byte every match of the walk's search is found by, which its LMHIT
@@ -17924,6 +17946,11 @@ static const char *attempt_entry(Ctx *cx, const char *fn, PcrecEntry ent)
      * with `search_from` itself (Claim 2'). */
     const char *first = "search_from";
     if (cand_finish_of(cx, CAND_ASK_BODY) != CAND_ROUTE_VM) {
+        /* [K290] `emit_unanchored`'s front: before anything reads the
+         * position. It is the attempt loop's only range test where the bound
+         * is the start itself (`gstart`). */
+        if (dfa_writes_entries(cx))
+            emit_range_guard(c, &dfa_dir_forward);   /* [K290] attempt front */
         pcrec_emit_end_window_clamp(cx, c, "    ", "search_from", "subject_length");
         /* [FIND-MINW] `emit_unanchored`'s order: after the clamp, before
          * the pre-check. No width is known on this route today (the `width`
@@ -18246,12 +18273,10 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
 
     PCREC_CAND_TRACE_REC("BOUND", CAND_ROUTE_NAME(bsel.route), bound->tok, "attempt-bound");
     CAND_HIT(CAND_SLOT_BOUND, &bsel, bound, "attempt-bound");
-    /* [K290] match_api.md §3.1¶6: a start past the end answers 0. The loop's
-     * own test sees to that where the bound is the subject's end or offset 0;
-     * `gstart`'s bound is the start itself, so it takes the range guard. The
-     * states rely on it: they ask `at == end`. */
-    if (bound->u.bound.one == CAND_ONE_FROM)
-        pcrec_sb_puts(c, dfa_dir_forward.range_guard);
+    /* [K290] match_api.md §3.1¶6: a start past the end answers 0, and the
+     * states rely on it (they ask `at == end`). `attempt_entry` writes that
+     * test for a caller-facing body; the other bodies (a VM prefilter, a
+     * compound part) rely on their callers' tests of the start. */
     pcrec_sb_printf(c, "    size_t start;\n"
                  "    const size_t start_max = %s;\n", bound->u.bound.start_max);
     /* One start is no loop: gcc unrolls a loop of one round, and
