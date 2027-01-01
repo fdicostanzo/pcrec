@@ -76,6 +76,11 @@ NAMED = [
     (r'(?:(a)b|b)cab(k*)', 'abck', 'a run with a write on the way', ''),
     (r'(?:(a)bcd|k)*x', 'abcdkx', 'a run that writes at its end', ''),
     (r'(k*)(?:b(?:c(?:d(e*))?)?)?', 'bcdek', 'a match may end inside the run', ''),
+    # review r445: conditions that only a few generated patterns held
+    (r'(?:a(?!c)|a())(?:b(?:d(e*))?)?', 'abcde', 'no run over a state whose end asks the next byte', ''),
+    (r'(?:(a)\b|a)b?', 'ab ', 'an end that asks the next byte is no one jump', ''),
+    (r'(?:(ab))*(?m:^)\w', 'ab\n', 'a line of steps that comes back to itself', ''),
+    (r'([^a]*)(?:$\n|aba)', 'ab\n', 'the last newline does not stay where the others do', ''),
     (r'(?:(a)bcd|(b)cd)(k*)', 'abcdk', 'a run entered half way', ''),
     # in UTF-8, where a character takes several bytes: a register that holds its value plus a constant
     (r'(.{0,2})😀..[^a]', 'abé😀', 'a copy with a constant', '', 'utf8'),
@@ -86,7 +91,7 @@ NAMED = [
 TEXT = {r'(\w+)=(?:ab|c)+': (rb'at < match_end', 1, 'the walk stops behind the =: only the loop of group 1 is there'),
         r'(?:(a)bcd|k)*x': (rb'\n    at \+= 3;', 1, 'three bytes that decide nothing are one step')}
 # patterns with a group that no match can set, and the group: every other group of NAMED is set by some subject
-NEVER_SET = {r'(?:(?:b$\n|(?s:.)|(a)$))??a$\n': [1], r'(?:a$\n(b)?|a\n(b)?c)': [1], r'a*(c^)?+$': [1]}
+NEVER_SET = {r'(?:(?:b$\n|(?s:.)|(a)$))??a$\n': [1], r'(?:a$\n(b)?|a\n(b)?c)': [1], r'a*(c^)?+$': [1], r'(?:(ab))*(?m:^)\w': [1]}
 MUST = {r'(\w+)=(\d+)': 'early', r'(.{0,2})😀..[^a]': 'copyk'}
 DECLINED = [
     (r'(?:(a+)(?=bc)|(a+))', L_LOOK), (r'(?:(a)(?=bc)|(\w))', L_LOOK), (r'(?:(a)(?=bc)|(a))', L_LOOK),

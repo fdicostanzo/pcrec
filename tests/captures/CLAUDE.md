@@ -51,7 +51,7 @@ expectations" section.
 - `run_finish.sh` — the finish of moving groups ([ENG-TDFA] T1, T2, `docs/design/dfa_engine/tag_design.md`), read twice against
   libpcre2: its listing (`pcrec-harness --harness=finish-listing`) walked, and the `--engine=dfa` artifacts that hold it compiled
   and asked; run by `make test-anchored-match`, its whole populations by `FULL=1`. Its parts: `finish_check.py` (the listing,
-  reach, and that the lever leaves its compile alone), `finish_replay.c` (its three walks), `moving_check.py` (the artifacts, through `fixed_drv.c` and `fixed_oracle.c`; the
+  reach, and that the lever leaves its compile alone), `finish_replay.c` (its three walks), `moving_check.py` (the artifacts, their records held by `--harness=state-records`, through `fixed_drv.c` and `fixed_oracle.c`; the
   forced VM; the refusals), `moving_guard.c` (every entry at a start inside a character), `finish_pops.py` (the patterns, NAMED and DECLINED first), `finish_big.py` (28 large patterns).
 - `moving.rxt` — groups that move: 21 patterns, the worked ones of that design; `run_finish.sh` runs it under `--engine=dfa`
   too. WRITTEN by `gen_moving.py` — edit the list there and re-run it.

@@ -40,7 +40,7 @@ READERS = {
     "src/gen/clskit.c": "ROWS and TAB_ROWS",
     "src/gen/emit_vm.c": "the entry chain's term; hands the position to clskit.c",
     "src/gen/emit_dfa.c": "the stamp; hands the position to clskit.c",
-    "src/gen/emit_finish.c": "hands the position to clskit.c",
+    "src/gen/state_code.c": "hands the position to clskit.c",
     "src/gen/part_layout.c": "the three part_* columns",
     "src/parse/rxt_source.c": "the `tune` line of a .rxt file, a request and no cell",
 }

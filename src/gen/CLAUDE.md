@@ -13,7 +13,7 @@ editing here: read NOTES.md first (the memfn kit owns the text of delegated sear
 - emit_comb.c — combinator emitters: every exported entry via `pcrec_emit_entry`.
 - emit_compound.c — compound artifact shell: the parts' texts and the controller.
 - emit_dfa.c — both DFA engine emitters, axis lists, shared prologue/ABI types/`rx_info`/`main`, stamps, `pcrec_emit_find`, `PCREC_ARTIFACT_ABI`.
-- emit_finish.c — [ENG-TDFA] `<prefix>__groups`: the finish as C, the walk over a match that finds its moving groups.
+- emit_finish.c — [ENG-TDFA] `<prefix>__groups`: the finish as C, the walk over a match that finds its moving groups; its states are records for state_code.c.
 - emit_iter.c — [FINDALL-NEXT] `<prefix>_next`, `_next_n`, residual twins, scaffold bracket.
 - emit_subst.c — [M4-SUBST] the subst artifact: types block, `<prefix>_render`, record and stamps, support unit.
 - emit_vm.c — the backtracking VM emitter (rungs, lookaround, atomic, backreferences, calls, island, entry ladder, `--emit-ir`).
@@ -26,5 +26,6 @@ editing here: read NOTES.md first (the memfn kit owns the text of delegated sear
 - memfn_targets.c — [XARCH-DEV] CPU target set, artifact target, guard/region.
 - part_layout.c — [ENTRY-TABLE] part-layout tables, marks, render, listings.
 - stamp_kinds.c — [COMPOUND] the stamp catalogue: each stamp classified by what it is a fact about.
+- state_code.c / state_code.h — THE ONE WRITER of a DFA written as code: a customer gives a record a state, three first-match tables pick the text.
 - tblpool.c — the content-keyed table pool (`pcrec_tbl_ref` / `_emit` / `_done`).
 - vm_stmt.c / vm_stmt.h — [VMREC] the VM body as typed records: one renderer per kind, tiling, the matcher frame.

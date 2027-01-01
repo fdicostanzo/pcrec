@@ -1,0 +1,1142 @@
+--- a/src/gen/emit_finish.c
++++ b/src/gen/emit_finish.c
+@@ -19,128 +19,17 @@
+  *
+  * ONLY WHAT A START REACHES is written: the retry's starts lead to states no
+  * ordinary walk enters, and an artifact without the retry has none of them. */
++#include <stdlib.h>
+ #include <string.h>
+ 
+-#include "gen/clskit.h"
++#include "gen/state_code.h"
+ #include "opt/mark_finish.h"
+ 
+-/* The steps out of a state that go to one place with one list, and the bytes
+- * that take them. */
++/* TRIAL (lane onewriter2): the group step as a customer of state_code.c. */
+ typedef struct {
+-    int     to, list, nbyte;
+-    uint8_t in[256];
+-} Move;
+-
+-typedef struct {
+-    Ctx                   *cx;
+-    Scope                 *sc;
+-    const Dfa             *d;
+-    const PcrecMarkFinish *f;
+-    const char            *p;        /* the prefix */
+-    StrBuf                *defs, *b; /* the kit matchers it calls; the body */
+-    int                    ntest;    /* names of test matchers and tables */
+-    int                   *queue, nqueue;
+-    uint8_t               *queued;   /* by state */
+-    uint8_t               *used;     /* by register: something reads it */
+-    int                   *out, nout; /* the readings written, in label order */
+-    uint8_t               *said;     /* by reading: it is in `out` */
+-    uint8_t                bytes[256];   /* the bytes, by class: class c has */
+-    int                    first[257];   /* [first[c], first[c + 1]) */
+-    bool                   lost;     /* a trap was jumped to */
+-    const char            *cls;      /* the class table, once asked for */
++    Ctx *cx; Scope *sc; const Dfa *d; const PcrecMarkFinish *f; const char *p;
++    StrBuf *b; uint8_t *used; CodeMachine *m;
+ } Fin;
+-
+-/* ---- tests of a byte ---- */
+-
+-/* Lists the bytes of each class (`bytes`, `first`). */
+-static void list_bytes(Fin *w)
+-{
+-    const uint8_t *cls = w->d->clsmap;
+-    int at[256];
+-    for (int b = 0; b < 256; b++) w->first[cls[b] + 1]++;
+-    for (int c = 0; c < 256; c++) w->first[c + 1] += w->first[c];
+-    memcpy(at, w->first, sizeof at);
+-    for (int b = 0; b < 256; b++) w->bytes[at[cls[b]]++] = (uint8_t)b;
+-}
+-
+-/* The fewest intervals that hold every byte of `yes` and none of `no`. */
+-static int intervals(const uint8_t *yes, const uint8_t *no, PcrecCpRange *iv)
+-{
+-    int n = 0;
+-    bool open = false;
+-    for (unsigned b = 0; b < 256; b++) {
+-        if (no[b]) open = false;
+-        if (!yes[b]) continue;
+-        if (!open) iv[n++].lo = b;
+-        iv[n - 1].hi = b;
+-        open = true;
+-    }
+-    if (n && !memchr(no, 1, iv[0].lo)) iv[0].lo = 0;
+-    if (n && !memchr(no + iv[n - 1].hi, 1, 256 - iv[n - 1].hi)) iv[n - 1].hi = 255;
+-    return n;
+-}
+-
+-/* The class kit's choice for the bytes of `yes` against those of `no`, written
+- * `calls` times. */
+-static void choose(Fin *w, const uint8_t *yes, const uint8_t *no, int calls, ClsChoice *ch)
+-{
+-    PcrecCpRange *iv = pcrec_arena_alloc(&w->cx->arena, 129 * sizeof *iv);
+-    const int n = intervals(yes, no, iv);
+-    ClsSelectIn in = { w->cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(w->cx)),
+-                       NULL, CLSS_SCAN, calls };
+-    pcrec_clskit_select(&w->cx->arena, iv, n, &in, ch);
+-}
+-
+-/* The text of a test that is true on every byte of `yes` and false on every byte
+- * of `no`, neither empty, for the byte expression `byte`: the class kit's
+- * (src/gen/clskit.h), of the set or, where only that is a compare, of the rest. */
+-static const char *test_of(Fin *w, const uint8_t *yes, const uint8_t *no, int calls,
+-                           const char *byte)
+-{
+-    Arena *a = &w->cx->arena;
+-    ClsChoice ch, not;
+-    choose(w, yes, no, calls, &ch);
+-    ClsTest t = pcrec_clskit_test(&ch);
+-    if (t == CLS_TEST_KIT || t == CLS_TEST_TABLE) {
+-        choose(w, no, yes, calls, &not);
+-        const ClsTest u = pcrec_clskit_test(&not);
+-        if (u == CLS_TEST_RANGE || u == CLS_TEST_FOLD) {
+-            StrBuf s = pcrec_sb_scratch(a);
+-            pcrec_sb_puts(&s, "!(");
+-            pcrec_clskit_emit_inline(&s, &not, byte);
+-            pcrec_sb_puts(&s, ")");
+-            return s.p;
+-        }
+-    }
+-    if (t == CLS_TEST_RANGE || t == CLS_TEST_FOLD) {
+-        StrBuf s = pcrec_sb_scratch(a);
+-        pcrec_clskit_emit_inline(&s, &ch, byte);
+-        return s.p;
+-    }
+-    const char *name = pcrec_sb_fragf(a, "%s__groups_set%d", w->p, w->ntest++);
+-    if (t == CLS_TEST_KIT) {
+-        pcrec_clskit_emit_kit(w->defs, a, name, &ch.kit, 0xFFu);
+-        return pcrec_clskit_read(a, t, CLST_BYTE256, name, byte);
+-    }
+-    int v[256];
+-    for (int b = 0; b < 256; b++) v[b] = yes[b];
+-    name = pcrec_tbl_ref(w->cx, name, "unsigned char", v, 256);
+-    return pcrec_clskit_read(a, t, CLST_BYTE256, name, byte);
+-}
+-
+-/* The name of the table of the machine's byte classes. */
+-static const char *class_table(Fin *w)
+-{
+-    if (!w->cls) {
+-        int v[256];
+-        for (int b = 0; b < 256; b++) v[b] = w->d->clsmap[b];
+-        w->cls = pcrec_tbl_ref(w->cx, pcrec_sb_fragf(&w->cx->arena, "%s__groups_class", w->p),
+-                               "unsigned char", v, 256);
+-    }
+-    return w->cls;
+-}
+-
+-/* ---- registers ---- */
+ 
+ /* Does list `l` write a register that something reads. */
+ static bool writes(const Fin *w, int l)
+@@ -150,315 +39,67 @@
+         if (w->used[r->op[i]]) return true;
+     return false;
+ }
+-
+-/* `base` plus the constant `k`, as text. */
+-static const char *plus(Fin *w, const char *base, int k)
+-{
+-    return !k ? base : pcrec_sb_fragf(&w->cx->arena, "%s %c %d", base, k < 0 ? '-' : '+',
+-                                      k < 0 ? -k : k);
+-}
+-
+-/* The name of register `r`. */
+-static const char *reg(Fin *w, int r)
+-{
+-    return pcrec_sb_fragf(&w->cx->arena, "r%d", r);
+-}
+-
+-/* Writes list `l`, one line an operation, for a walk that stands at `at`. */
+-static void write_ops(Fin *w, int l, const char *ind)
+-{
+-    const PcrecMarkRegs *r = &w->f->regs;
+-    for (int i = r->opoff[l]; i < r->opoff[l + 1]; i += PCREC_MO_CELLS) {
+-        const int *o = r->op + i;
+-        if (!w->used[o[0]]) continue;
+-        const char *v = o[1] == PCREC_MO_REG   ? plus(w, reg(w, o[2]), o[3])
+-                      : o[1] == PCREC_MO_POS   ? plus(w, "at", o[3])
+-                      : o[1] == PCREC_MO_START ? plus(w, "match_start", o[3])
+-                      : pcrec_sb_fragf(&w->cx->arena, "%d", o[3]);
+-        pcrec_sb_printf(w->b, "%sr%d = %s;\n", ind, o[0], v);
+-    }
+-}
+-
+-/* ---- the walk ---- */
+-
+-/* The label of state `s`, which is then written. */
+-static const char *state_label(Fin *w, int s)
+-{
+-    if (!w->queued[s]) {
+-        w->queued[s] = 1;
+-        w->queue[w->nqueue++] = s;
+-    }
+-    return pcrec_sb_fragf(&w->cx->arena, "s%d", s);
+-}
+-
+-/* The label of reading `v`; for -1, no match ends here, the trap's. */
+-static const char *reading_label(Fin *w, int v)
+-{
+-    if (v < 0) {
+-        w->lost = true;
+-        return "lost";
+-    }
+-    if (!w->said[v]) {
+-        w->said[v] = 1;
+-        w->out[w->nout++] = v;
+-    }
+-    return pcrec_sb_fragf(&w->cx->arena, "end%d", v);
+-}
+-
+-/* Adds the bytes of class `c` to the move to `to` by `list` among `m[0..*n)`. */
+-static void add_move(const Fin *w, Move *m, int *n, int to, int list, int c)
+-{
+-    int i = 0;
+-    while (i < *n && (m[i].to != to || m[i].list != list)) i++;
+-    if (i == *n) {
+-        memset(&m[i], 0, sizeof m[i]);
+-        m[i].to = to;
+-        m[i].list = list;
+-        ++*n;
+-    }
+-    for (int k = w->first[c]; k < w->first[c + 1]; k++) m[i].in[w->bytes[k]] = 1;
+-    m[i].nbyte += w->first[c + 1] - w->first[c];
+-}
+-
+-/* Marks the bytes of class `c` in `set`. */
+-static void add_class(const Fin *w, uint8_t *set, int c)
+-{
+-    for (int k = w->first[c]; k < w->first[c + 1]; k++) set[w->bytes[k]] = 1;
+-}
+-
+-/* Writes how the walk goes on by `m`: its list, then the jump to its state; or,
+- * where `ends`, the jump to the reading it names. */
+-static void write_jump(Fin *w, const Move *m, bool ends, const char *ind)
+-{
+-    if (ends) {
+-        pcrec_sb_printf(w->b, "%sgoto %s;\n", ind, reading_label(w, m->to));
+-        return;
+-    }
+-    if (m->list >= 0) write_ops(w, m->list, ind);
+-    pcrec_sb_printf(w->b, "%sgoto %s;\n", ind, state_label(w, m->to));
+-}
+-
+-/* Writes the choice among the `n` moves `m` by the byte at `at`, which `step`
+- * says is stepped over: the move most bytes take needs no test. Two are one
+- * test; more are a switch over the class. */
+-static void write_moves(Fin *w, Move *m, int n, const char *at, bool step, bool ends,
+-                        const char *ind)
+-{
+-    int most = 0;
+-    for (int i = 1; i < n; i++)
+-        if (m[i].nbyte > m[most].nbyte) most = i;
+-    const char *in = pcrec_sb_fragf(&w->cx->arena, "%s    ", ind);
+-    const char *byte = pcrec_sb_fragf(&w->cx->arena, "subject[%s]", at);
+-    if (n == 2) {
+-        const Move *x = &m[!most];
+-        pcrec_sb_printf(w->b, "%sif (%s) {\n", ind, test_of(w, x->in, m[most].in, 1, byte));
+-        if (step) pcrec_sb_printf(w->b, "%sat++;\n", in);
+-        write_jump(w, x, ends, in);
+-        pcrec_sb_printf(w->b, "%s}\n", ind);
+-    } else if (n > 2) {
+-        pcrec_sb_printf(w->b, "%sswitch (%s[subject[%s%s]]) {\n", ind, class_table(w), at,
+-                        step ? "++" : "");
+-        for (int i = 0; i < n; i++) {
+-            if (i == most) continue;
+-            pcrec_sb_puts(w->b, ind);
+-            for (int c = 0; c < w->d->ncls; c++)
+-                if (m[i].in[w->bytes[w->first[c]]]) pcrec_sb_printf(w->b, "case %d: ", c);
+-            pcrec_sb_puts(w->b, "\n");
+-            write_jump(w, &m[i], ends, in);
+-        }
+-        pcrec_sb_printf(w->b, "%sdefault:\n", ind);
+-        write_jump(w, &m[most], ends, in);
+-        pcrec_sb_printf(w->b, "%s}\n", ind);
+-        return;
+-    }
+-    if (step) pcrec_sb_printf(w->b, "%sat++;\n", ind);
+-    write_jump(w, &m[most], ends, ind);
+-}
+-
+-/* Writes what a walk that stands at the match's end in state `s` reads: by the
+- * text's end, the last newline, or the class of the next byte. */
+-static void write_end(Fin *w, int s, const char *ind)
+-{
+-    const Dfa *d = w->d;
+-    const int *read = d->st[s].read;
+-    int one = -1;
+-    bool same = true;
++static CodeGo step_go(const Fin *w, const DState *t, int cell)
++{
++    const int l = pcrec_dfa_step_op(t, cell);
++    return (CodeGo){ t->tr[cell], ow_drop != 'h' && writes(w, l) ? l : 0 };
++}
++static CodeGo read_go(int v) { return (CodeGo){ v < 0 ? CODE_FAIL : CODE_READ - v, 0 }; }
++/* the end of a match at state `t`, by what stands behind it */
++static void end_record(const Fin *w, const DState *t, CodeState *o)
++{
++    const Dfa *d = w->d; const int *read = t->read; int one = -1; bool same = true;
+     for (int c = 0; c < d->ncls + 2; c++) {
+         if (read[c] < 0) continue;
+         if (one < 0) one = read[c];
+         same &= read[c] == one;
+     }
+-    if (same) {
+-        pcrec_sb_printf(w->b, "%sgoto %s;\n", ind, reading_label(w, one));
+-        return;
+-    }
+-    pcrec_sb_printf(w->b, "%sif (at == subject_length) goto %s;\n", ind,
+-                    reading_label(w, read[d->ncls + 1]));
++    o->end = read_go(same ? one : read[d->ncls + 1]);
++    if (same) return;
+     const int nl = d->org->has_nl ? d->org->nlcls : -1, last = read[d->ncls];
+-    if (nl >= 0 && last >= 0 && read[nl] >= 0 && last != read[nl])
+-        pcrec_sb_printf(w->b, "%sif (at + 1 == subject_length && subject[at] == '\\n') goto %s;\n",
+-                        ind, reading_label(w, last));
+-    Move *m = pcrec_scope_malloc(w->sc, (size_t)d->ncls * sizeof *m);
+-    int n = 0;
++    o->has_end_nl = nl >= 0 && last >= 0 && read[nl] >= 0 && last != read[nl];
++    o->end_nl = read_go(last);
+     for (int c = 0; c < d->ncls; c++) {
+         const int v = c == nl && read[c] < 0 ? last : read[c];
+-        if (v >= 0) add_move(w, m, &n, v, -1, c);
+-    }
+-    if (n) write_moves(w, m, n, "at", false, true, ind);
+-    else   pcrec_sb_printf(w->b, "%sgoto %s;\n", ind, reading_label(w, -1));
+-    pcrec_scope_free(w->sc, m);
+-}
+-
+-/* A step a walk takes whatever the byte. */
+-typedef struct {
+-    int to, list;   /* `list` 0: it writes nothing that is read */
+-    int end;        /* what a walk that ends before it reads, -1: none does */
+-} OneWay;
+-
+-/* Is there one way on from state `s`: every byte takes one step, by one list, and
+- * all that can end there read alike? Then that way in `*x`. A state that can loop
+- * has two. */
+-static bool one_way(const Fin *w, int s, OneWay *x)
+-{
+-    const Dfa *d = w->d;
+-    const DState *t = &d->st[s];
+-    if (w->f->regs.settled[s] >= 0) return false;
+-    *x = (OneWay){ .to = -1, .list = 0, .end = -1 };
+-    for (int c = 0; c < d->ncls + 2; c++) {
+-        if (t->read[c] < 0) continue;
+-        if (x->end >= 0 && t->read[c] != x->end) return false;
+-        x->end = t->read[c];
+-    }
+-    for (int c = 0; c < pcrec_dfa_ncell(d); c++) {
+-        if (t->tr[c] < 0) continue;
+-        const int l = pcrec_dfa_step_op(t, c), list = writes(w, l) ? l : 0;
+-        if (t->tr[c] == s || (x->to >= 0 && (t->tr[c] != x->to || list != x->list)))
+-            return false;
+-        x->to = t->tr[c];
+-        x->list = list;
+-    }
+-    return x->to >= 0;
+-}
+-
+-/* Writes the steps from state `s` on that no byte decides as ONE step over all of
+- * their bytes, where there are two or more; false: there are not. A literal is
+- * such a run, `.{9}` another. As a state each, gcc's work on the function grows
+- * with the square of their number (review r418 F1).
+- *
+- * The run stops at a state with a choice, a loop or another reading at the match's
+- * end, and behind a step that writes: a walk that enters the run half way, from
+- * another branch, then writes no list a second time. */
+-static bool write_run(Fin *w, int s)
+-{
+-    OneWay x, last = { .to = s, .list = 0, .end = -1 };
+-    int n = 0;
+-    while (n < w->d->n && !last.list && one_way(w, last.to, &x) && (!n || x.end == last.end)) {
+-        last = x;
+-        n++;
+-    }
+-    if (n < 2) return false;
+-    pcrec_sb_printf(w->b, "    if (match_end - at < %d) goto %s;\n    at += %d;\n", n,
+-                    reading_label(w, last.end), n);
+-    write_ops(w, last.list, "    ");
+-    pcrec_sb_printf(w->b, "    goto %s;\n", state_label(w, last.to));
+-    return true;
+-}
+-
+-/* Writes state `s`: its loop, the match's end, its steps. */
+-static void write_state(Fin *w, int s)
+-{
+-    const Dfa *d = w->d;
+-    const PcrecMarkRegs *r = &w->f->regs;
+-    const DState *t = &d->st[s];
++        if (v >= 0) pcrec_code_add(w->m, o->end_way, &o->nend_way, read_go(v), c);
++    }
++    if (!o->nend_way) { o->nend_way = 1; o->end_way->go = read_go(-1); }
++}
++static void state_record(const void *who, int s, CodeState *o)
++{
++    const Fin *w = who; const Dfa *d = w->d; const PcrecMarkRegs *r = &w->f->regs; const DState *t = &d->st[s];
+     const int ncell = pcrec_dfa_ncell(d), nl = d->org->has_nl ? d->org->nlcls : -1;
+     const uint8_t *in = r->incell + (size_t)s * (size_t)ncell;
+-    pcrec_sb_printf(w->b, "s%d:\n", s);
+-    if (r->settled[s] >= 0) {
+-        pcrec_sb_printf(w->b, "    goto %s;\n", reading_label(w, r->settled[s]));
+-        return;
+-    }
+-    if (write_run(w, s)) return;
+-    Move *m = pcrec_scope_malloc(w->sc, (size_t)(d->ncls + 1) * sizeof *m);
+-    uint8_t stay[256] = { 0 }, leave[256] = { 0 };
+-    int n = 0;
+-    bool loops = false;
+-    /* the last newline has a step of its own, unlike any other newline's */
+-    const bool own = nl >= 0 && t->tr[d->ncls] >= 0 && t->tr[nl] >= 0 &&
+-                     (t->tr[d->ncls] != t->tr[nl] ||
+-                      pcrec_dfa_step_op(t, d->ncls) != pcrec_dfa_step_op(t, nl));
++    if (r->settled[s] >= 0) { o->end = read_go(r->settled[s]); return; }
+     for (int c = 0; c < d->ncls; c++) {
+         if (r->loop[s] >= 0 && in[c]) {
+-            loops = true;
+-            add_class(w, stay, c);
+-            continue;
++            for (int b = 0; b < 256; b++) if (d->clsmap[b] == c) o->stay[b >> 3] |= (uint8_t)(1u << (b & 7));
++            o->stay_writes = writes(w, r->loop[s]) ? r->loop[s] : 0; continue;
+         }
+         const int from = c == nl && t->tr[c] < 0 ? d->ncls : c;
+-        if (t->tr[from] < 0) continue;
+-        const int l = pcrec_dfa_step_op(t, from);
+-        add_move(w, m, &n, t->tr[from], writes(w, l) ? l : 0, c);
+-        add_class(w, leave, c);
+-    }
+-    if (loops) {
+-        const bool ops = writes(w, r->loop[s]);
+-        const char *test = n ? test_of(w, stay, leave, ops ? 2 : 1, "subject[at]") : NULL;
+-        if (!ops && !n) {
+-            pcrec_sb_puts(w->b, "    at = match_end;\n");
+-        } else if (!ops) {
+-            pcrec_sb_printf(w->b, "    while (at < match_end && %s) at++;\n", test);
+-        } else {
+-            pcrec_sb_printf(w->b, "    if (at < match_end%s%s) {\n", n ? " && " : "", n ? test : "");
+-            if (n) pcrec_sb_printf(w->b, "        do at++; while (at < match_end && %s);\n", test);
+-            else   pcrec_sb_puts(w->b, "        at = match_end;\n");
+-            write_ops(w, r->loop[s], "        ");
+-            pcrec_sb_puts(w->b, "    }\n");
+-        }
+-    }
+-    if (!n) {
+-        write_end(w, s, "    ");
+-        pcrec_scope_free(w->sc, m);
+-        return;
+-    }
+-    pcrec_sb_puts(w->b, "    if (at == match_end) {\n");
+-    write_end(w, s, "        ");
+-    pcrec_sb_puts(w->b, "    }\n");
+-    if (own) {
+-        const Move x = { .to = t->tr[d->ncls], .list = pcrec_dfa_step_op(t, d->ncls) };
+-        pcrec_sb_puts(w->b, "    if (at + 1 == subject_length && subject[at] == '\\n') {\n"
+-                             "        at++;\n");
+-        write_jump(w, &x, false, "        ");
+-        pcrec_sb_puts(w->b, "    }\n");
+-    }
+-    write_moves(w, m, n, "at", true, false, "    ");
+-    pcrec_scope_free(w->sc, m);
+-}
+-
+-/* Writes the jump to the state a walk of family `fam` starts in (0 the ordinary
+- * one, 1 the retry after an empty match), by the byte before the match. */
+-static void write_start(Fin *w, int fam, const char *ind)
+-{
+-    const Dfa *d = w->d;
+-    const int *start = d->org->start[fam], *op = w->f->regs.startop[fam];
+-    Move *m = pcrec_scope_malloc(w->sc, (size_t)(d->natoms + 1) * sizeof *m);
+-    int n = 0;
+-    for (int c = 0; c < d->ncls; c++) {
+-        const int k = 1 + d->catom[c];
+-        if (start[k] >= 0) add_move(w, m, &n, start[k], op[k], c);
+-    }
+-    if (start[0] >= 0) {
+-        const Move none = { .to = start[0], .list = op[0] };
+-        bool same = n == 1 && m[0].to == none.to && m[0].list == none.list;
+-        if (!n) {
+-            write_jump(w, &none, false, ind);
+-        } else if (!same) {
+-            const char *in = pcrec_sb_fragf(&w->cx->arena, "%s    ", ind);
+-            pcrec_sb_printf(w->b, "%sif (at == 0) {\n", ind);
+-            write_jump(w, &none, false, in);
+-            pcrec_sb_printf(w->b, "%s}\n", ind);
+-        }
+-    }
+-    if (n) write_moves(w, m, n, "at - 1", false, false, ind);
+-    else if (start[0] < 0) pcrec_sb_printf(w->b, "%sgoto %s;\n", ind, reading_label(w, -1));
+-    pcrec_scope_free(w->sc, m);
++        if (t->tr[from] >= 0) pcrec_code_add(w->m, o->way, &o->nway, step_go(w, t, from), c);
++    }
++    o->has_last_nl = nl >= 0 && t->tr[d->ncls] >= 0 && t->tr[nl] >= 0 && (t->tr[d->ncls] != t->tr[nl] || pcrec_dfa_step_op(t, d->ncls) != pcrec_dfa_step_op(t, nl));
++    if (o->has_last_nl) o->last_nl = step_go(w, t, d->ncls);
++    end_record(w, t, o);
++}
++static const char *plus(Fin *w, const char *base, int k)
++{ return !k ? base : pcrec_sb_fragf(&w->cx->arena, "%s %c %d", base, k < 0 ? '-' : '+', k < 0 ? -k : k); }
++
++/* the start of family `fam` (0 the ordinary one, 1 the retry): by the byte before the match */
++static void start_record(Fin *w, struct CodeW *cw, int fam, const char *ind)
++{
++    const Dfa *d = w->d; const int *start = d->org->start[fam], *op = w->f->regs.startop[fam];
++    CodeWay *way = pcrec_scope_calloc(w->sc, (size_t)d->ncls + 1, sizeof *way), zero = { .go = { start[0], start[0] >= 0 && writes(w, op[0]) ? op[0] : 0 } };
++    CodeStart c[2] = { { CODE_AT_ZERO, 1, &zero }, { CODE_AT_OTHER, 0, way } };
++    for (int k = 0; k < d->ncls; k++)
++        if (start[1 + d->catom[k]] >= 0) pcrec_code_add(w->m, way, &c[1].nway, (CodeGo){ start[1 + d->catom[k]], op[1 + d->catom[k]] }, k);
++    if (start[0] >= 0) c[0].way->go.writes = op[0];
++    if (start[0] < 0 && !c[1].nway) { zero.go = (CodeGo){ CODE_FAIL, 0 }; pcrec_code_start(cw, c, 1, ind); }
++    else if (!c[1].nway) pcrec_code_start(cw, c, 1, ind);
++    else if (start[0] < 0) pcrec_code_start(cw, c + 1, 1, ind);
++    else pcrec_code_start(cw, c, 2, ind);
++    pcrec_scope_free(w->sc, way);
+ }
+ 
+ /* Refuses the pattern where the walk's text alone is over a limit on the emitted
+@@ -490,7 +131,7 @@
+         const char *t = c[PCREC_MV_KIND] == PCREC_MV_UNSET ? "PCREC_UNSET"
+                       : c[PCREC_MV_KIND] == PCREC_MV_END   ? plus(w, "match_end", -c[PCREC_MV_K])
+                       : c[PCREC_MV_KIND] == PCREC_MV_START ? plus(w, "match_start", c[PCREC_MV_K])
+-                      : plus(w, reg(w, c[PCREC_MV_SRC]), c[PCREC_MV_K]);
++                      : plus(w, w->m->reg[c[PCREC_MV_SRC]], c[PCREC_MV_K]);
+         pcrec_sb_printf(w->b, "    moved[%d] = %s;\n", e, t);
+     }
+     pcrec_sb_puts(w->b, "    return;\n");
+@@ -591,30 +232,36 @@
+     const bool retry = first < last;     /* it has to be told which */
+     Scope sc = pcrec_scope_open(&cx->arena);
+     StrBuf defs = pcrec_sb_scratch(&cx->arena), b = pcrec_sb_scratch(&cx->arena);
+-    int *queue = pcrec_scope_malloc(&sc, (size_t)d->n * sizeof(int));
+-    uint8_t *queued = pcrec_scope_calloc(&sc, (size_t)d->n, 1);
+     uint8_t *used = pcrec_scope_calloc(&sc, (size_t)f->regs.nreg + 1, 1);
+-    int *out = pcrec_scope_malloc(&sc, (size_t)(f->regs.nreading + 1) * sizeof(int));
+-    uint8_t *said = pcrec_scope_calloc(&sc, (size_t)f->regs.nreading + 1, 1);
+-    Fin w = { .cx = cx, .sc = &sc, .d = d, .f = f, .p = cx->opt->prefix,
+-              .defs = &defs, .b = &b, .queue = queue, .queued = queued,
+-              .used = used, .out = out, .said = said };
+-    list_bytes(&w);
++    Fin w = { .cx = cx, .sc = &sc, .d = d, .f = f, .p = cx->opt->prefix, .b = &b, .used = used };
+     find_used(&w, first, last);
++    /* the lists without the registers that nobody reads */
++    const PcrecMarkRegs *r = &f->regs;
++    int *op = pcrec_scope_malloc(&sc, (size_t)(r->opoff[r->nlist] + 1) * sizeof(int)), *off = pcrec_scope_malloc(&sc, (size_t)(r->nlist + 1) * sizeof(int)), nop = 0;
++    for (int l = 0; l < r->nlist; l++) {
++        off[l] = nop;
++        for (int i = r->opoff[l]; i < r->opoff[l + 1]; i += PCREC_MO_CELLS)
++            if (used[r->op[i]]) { memcpy(op + nop, r->op + i, PCREC_MO_CELLS * sizeof(int)); nop += PCREC_MO_CELLS; }
++    }
++    off[r->nlist] = nop;
++    const char **reg = pcrec_arena_alloc(&cx->arena, (size_t)(r->nreg + 1) * sizeof *reg);
++    for (int i = 0; i <= r->nreg; i++) reg[i] = pcrec_sb_fragf(&cx->arena, "r%d", i);
++    CodeOut out = { .defs = &defs, .b = &b };
++    CodeMachine m = { .cx = cx, .nstate = d->n, .nreading = r->nreading, .cls = d->clsmap, .ncls = d->ncls, .op = op, .opoff = off, .reg = reg, .end = "match_end", .text_end = "subject_length",
++                      .match_start = "match_start", .fail = "lost", .done = "lost", .stem = pcrec_sb_fragf(&cx->arena, "%s__groups", w.p), .unit_c = getenv("OW_FORM") != NULL, .state = state_record, .who = &w };
++    w.m = &m;
++    struct CodeW *cw = pcrec_code_open(&m, &sc, &out);
+ 
+     if (retry) {
+         pcrec_sb_puts(&b, "    if (retry) {\n");
+-        write_start(&w, 1, "        ");
++        start_record(&w, cw, 1, "        ");
+         pcrec_sb_puts(&b, "    }\n");
+     }
+-    write_start(&w, first, "    ");
+-    for (int i = 0; i < w.nqueue; i++) {
+-        write_state(&w, w.queue[i]);
+-        stop_if_too_long(&w);
+-    }
+-    for (int i = 0; i < w.nout; i++) write_reading(&w, w.out[i]);
++    start_record(&w, cw, first, "    ");
++    while (pcrec_code_next(cw)) stop_if_too_long(&w);
++    for (int i = 0; i < out.nreading; i++) write_reading(&w, out.reading[i]);
+     stop_if_too_long(&w);
+-    if (w.lost) pcrec_sb_puts(&b, "lost:\n    __builtin_trap();\n");
++    if (out.failed) pcrec_sb_puts(&b, "lost:\n    __builtin_trap();\n");
+ 
+     pcrec_tbl_emit(cx, c);
+     if (defs.len) pcrec_sb_puts(c, defs.p);
+--- a/src/gen/emit_dfa.c
++++ b/src/gen/emit_dfa.c
+@@ -41,6 +41,8 @@
+ #include "core/internal.h"
+ #include "enc/enc.h"
+ #include "gen/clskit.h"
++#include "gen/state_code.h"
++#include "opt/mark_regs.h"
+ #include "gen/memfn_sites.h"
+ #include "gen/known.h"
+ #include "opt/mark_finish.h"
+@@ -2393,6 +2395,7 @@
+  * other body do not. */
+ static bool find_body_shared(Ctx *cx)
+ {
++    const char *ow = getenv("OW_FORM"); if (ow && *ow == 'S') return false;
+     return !cx->job->comp_shell && cand_route_of(cx) == CAND_ROUTE_ATTEMPT;
+ }
+ 
+@@ -2453,6 +2456,7 @@
+         if (!shared)
+             cx->job->pl.owned_inline |= PCREC_ENTRY_BIT(ent);
+     }
++    { const char *ow = getenv("OW_FORM"); if (ow && *ow == 'N' && ent == PCREC_ENTRY_PREFILTER && cand_route_of(cx) == CAND_ROUTE_ATTEMPT) pcrec_sb_puts(c, "__attribute__((noinline)) "); }
+     pcrec_part_head_mark(cx, c, ent);
+     /* [U3 3d-C] the search entry's name by the one accessor (its twin where
+      * the rule twins it); a body or the hybrid's prefilter as given */
+@@ -18042,6 +18046,73 @@
+               p, base);
+ }
+ 
++/* TRIAL (lane onewriter2): the walker as a customer of state_code.c. The list `1 + k` is `last = at - k`. */
++typedef struct { const Dfa *d; const CodeMachine *m; int unl; } Walk;
++static struct { const char *start, *b; } ow_text;
++/* the write of an end in `view` before a byte of context `atom`, for a walk that has taken `past` bytes since */
++static int walk_end(const Dfa *d, int view, int atom, int past)
++{
++    const AccValueKind *avk = acc_kind_of(d); const int cell = avk->cell(d, view, atom);
++    return !cell ? 0 : 1 + (avk->dist && ow_drop != 'd' ? cell - 1 : 0) + (ow_drop == '9' ? 0 : past);
++}
++static int walk_to(int t) { return t >= 0 ? t : ow_drop == 'b' ? CODE_FAIL : CODE_DONE; }
++static void walk_state(const void *who, int s, CodeState *o)
++{
++    const Walk *w = who; const Dfa *d = w->d; const DState *t = &d->st[s];
++    const bool split = state_acc_varies(d, t); const int endv = st_emit_endvar(t), nl = '\n';
++    o->end = (CodeGo){ CODE_DONE, walk_end(d, endv >= 0 ? endv : t->eolvar >= 0 ? t->eolvar : s, UPC_PLAIN, 0) };
++    if (t->eolvar >= 0) {
++        o->has_last_nl = true;
++        o->last_nl = (CodeGo){ walk_to(d->st[ow_drop == '5' ? s : t->eolvar].tr[d->clsmap[nl]]), walk_end(d, ow_drop == '5' ? s : t->eolvar, w->unl, 1) };
++    }
++    if (!split) o->writes = walk_end(d, s, UPC_PLAIN, 0);
++    bool stays = false, own_nl = false;
++    for (int c = 0; c < d->ncls; c++) {
++        const int due = split ? walk_end(d, s, upc_of_class(d, c), 1) : 0;
++        if ((t->tr[c] == s || (ow_drop == '1' && t->tr[c] >= 0)) && (!due || ow_drop == '2')) {
++            for (int b = 0; b < 256; b++) if (d->clsmap[b] == c) o->stay[b >> 3] |= (uint8_t)(1u << (b & 7));
++            stays = true; own_nl |= c == d->clsmap[nl]; continue;
++        }
++        pcrec_code_add(w->m, o->way, &o->nway, (CodeGo){ walk_to(t->tr[c]), due }, c);
++    }
++    if (own_nl && o->has_last_nl && ow_drop != '3') {     /* '\n' may be the last one: a way of its own */
++        o->stay[nl >> 3] &= (uint8_t)~(1u << (nl & 7));
++        CodeWay *x = &o->way[o->nway++]; memset(x, 0, sizeof *x); x->in[nl >> 3] = (uint8_t)(1u << (nl & 7)); x->go.to = s;
++        stays = false; for (int i = 0; i < 32; i++) stays |= o->stay[i] != 0;
++    }
++    /* the loop passes over the state's own write; where an end behind it writes none, that write is due */
++    if (stays && o->writes && (!o->end.writes || (o->has_last_nl && !o->last_nl.writes)) && ow_drop != '4') o->stay_writes = o->writes + 1;
++}
++static void walk_family(const Walk *w, const int *s, bool varies, CodeStart *c)
++{
++    if (!varies) { c->nway = 1; c->way->go = (CodeGo){ walk_to(s[UPC_PLAIN]), 0 }; return; }
++    for (int k = 0; k < w->d->ncls; k++) pcrec_code_add(w->m, c->way, &c->nway, (CodeGo){ walk_to(s[upc_of_class(w->d, k)]), 0 }, k);
++}
++/* `gseed`, `gtbl`: emit_attempt's folded values; `one`: its bound's */
++static void walk_write(Ctx *cx, const Dfa *d, StrBuf *defs, StrBuf *start, StrBuf *b, bool seed, bool gseed, bool gtbl, int one)
++{
++    Scope sc = pcrec_scope_open(&cx->arena); int most = 1;
++    for (int s = 0; s < d->n; s++) for (int u = 0; u < d->natoms; u++) { const int e = walk_end(d, s, u, 1); if (e > most) most = e; }
++    int *op = pcrec_scope_malloc(&sc, (size_t)(most + 1) * PCREC_MO_CELLS * sizeof(int)), *off = pcrec_scope_malloc(&sc, (size_t)(most + 3) * sizeof(int));
++    off[0] = off[1] = 0;
++    for (int k = 0; k <= most; k++) { const int x[PCREC_MO_CELLS] = { 0, PCREC_MO_POS, 0, -k }; memcpy(op + k * PCREC_MO_CELLS, x, sizeof x); off[k + 2] = (k + 1) * PCREC_MO_CELLS; }
++    static const char *const reg[] = { "last" };
++    Walk w = { d, NULL, upc_of_newline(d) }; CodeOut out = { .defs = defs, .b = start };
++    CodeMachine m = { .cx = cx, .nstate = d->n, .cls = d->clsmap, .ncls = d->ncls, .op = op, .opoff = off, .reg = reg, .end = "end", .text_end = "end",
++                      .match_start = "start", .from = "search_from", .fail = "done", .done = "done", .stem = pcrec_sb_fragf(&cx->arena, "%s__walk", cx->opt->prefix), .unit_c = true, .state = walk_state, .who = &w };
++    w.m = &m;
++    struct CodeW *cw = pcrec_code_open(&m, &sc, &out);
++    if (ow_drop == 'b') m.fail = "none";
++    CodeWay zero = { .go = { walk_to(d->s0), 0 } }, *way = pcrec_scope_calloc(&sc, 2 * ((size_t)d->ncls + 1), sizeof *way);
++    CodeStart c[3] = { { CODE_AT_ZERO, 1, &zero }, { CODE_AT_FROM, 0, way }, { CODE_AT_OTHER, 0, way + d->ncls + 1 } }; int n = 1;
++    if (one != CAND_ONE_ZERO && gseed && ow_drop != '6') { walk_family(&w, d->s1g, gtbl, &c[1]); n = 2; }
++    if (one == CAND_ONE_NONE || n == 1) if (one != CAND_ONE_ZERO) { walk_family(&w, d->s1u, seed, &c[2]); if (n == 1) c[1] = c[2]; n++; }
++    pcrec_code_start(cw, c, n, "        ");
++    /* the states follow into `b` */
++    pcrec_code_body(cw, b); while (pcrec_code_next(cw)) ;
++    pcrec_scope_close(&sc);
++}
++
+ /* Emits the ENG_ATTEMPT engine's whole search function `fn` (the doc block
+  * above `attempt_entry`): its front, then the per-start attempt loop. */
+ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
+@@ -18051,12 +18122,25 @@
+     StrBuf *c = &job->csb;
+     const char *p = cx->opt->prefix;
+     const AccValueKind *avk = acc_kind_of(d);
++    const char *ow_f = getenv("OW_FORM"); const bool ow = ow_f && *ow_f;
++    if (ow) {
++        StrBuf defs = pcrec_sb_scratch(&cx->arena), st = pcrec_sb_scratch(&cx->arena), b = pcrec_sb_scratch(&cx->arena);
++        bool g = pcrec_dfa_needs_gseed(d), gt = g && pcrec_dfa_gseed_varies(d);
++#ifdef PCREC_NO_GSTART
++        g = gt = false;
++#endif
++        CandSel sel = { .cx = cx, .d = d, .us = NULL, .forward = true, .st = -1, .route = CAND_ROUTE_ATTEMPT };
++        walk_write(cx, d, &defs, &st, &b, pcrec_dfa_needs_seed(d), g, gt, cand_select(CAND_SLOT_BOUND, &sel, pcrec_cx_denies(cx))->u.bound.one);
++        pcrec_tbl_emit(cx, c);
++        if (defs.len) pcrec_sb_puts(c, defs.p);
++        ow_text.start = st.p; ow_text.b = b.p;
++    }
+     const char *first = attempt_entry(cx, fn, ent);
+ 
+     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+     pcrec_sb_puts(c, "    /* ---- STATE MACHINE: this engine tries the pattern at one start\n"
+                "     * position at a time, and each state is a LABEL rather than a table\n"
+-               "     * row, so a step is a computed goto.\n"
++               "     * row, so a step is a jump.\n"
+                "     *\n"
+                "     * Byte class of every possible input byte: all 256 values fold into\n"
+                "     * the few classes this pattern can tell apart.\n"
+@@ -18064,7 +18148,7 @@
+     emit_class_legend(c, d);
+     pcrec_sb_puts(c, "     */\n");
+     pcrec_sb_cmt_close(c);
+-    emit_u8_table(c, p, "byte_class", d->clsmap, 256);
++    if (!ow) emit_u8_table(c, p, "byte_class", d->clsmap, 256);
+ 
+     /* [M6.2 wave B] this engine's share of §3.6 and §3.8. `acc2` is the
+      * class-indexed accept, needed wherever a state's accept depends on the
+@@ -18132,7 +18216,7 @@
+      * so their accept bit is a COMPILE-TIME constant rather than a table read
+      * (§3.6.2's composition with the position axis, both indices known). */
+     int unl = upc_of_newline(d);
+-    if (acc2) {
++    if (acc2 && !ow) {
+         pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+         pcrec_sb_puts(c, "    /* 1 where a match may end, indexed [state * classes + class]:\n"
+                    "     * this machine's accept bit depends on the NEXT byte, so it is a\n"
+@@ -18158,8 +18242,8 @@
+      * layout's P2 reads this as the body's `copyable` fact. [FINDALL-NEXT]
+      * Not a `<p>__find` body: that one is `noinline` (`find_body_shared`)
+      * and the subject is its `_search` wrapper, which copies. */
+-    if (d->n > 0 && !pcrec_entry_is_body(cx, ent)) cx->job->pl.uncopyable = true;
+-    for (int i = 0; i < d->n; i++) {
++    if (!ow && d->n > 0 && !pcrec_entry_is_body(cx, ent)) cx->job->pl.uncopyable = true;
++    for (int i = 0; i < (ow ? 0 : d->n); i++) {
+         pcrec_sb_printf(c, "    static const void *const %s_targets_%d[%d] = { ",
+                   p, i, d->ncls);
+         for (int cl = 0; cl < d->ncls; cl++) {
+@@ -18168,7 +18252,7 @@
+         }
+         pcrec_sb_puts(c, " };\n");
+     }
+-    if (seed) {
++    if (seed && !ow) {
+         pcrec_sb_printf(c, "    static const void *const %s_seed_state[%d] = { ",
+                   p, d->ncls);
+         for (int cl = 0; cl < d->ncls; cl++) {
+@@ -18183,7 +18267,7 @@
+      * startpos` (only the `bar` branch survives, and it reads no byte to its
+      * left) and three for `start == startpos` (where the `\b` is live). A
+      * single `seed` flag would emit a constant where a table is needed. */
+-    if (gtbl) {
++    if (gtbl && !ow) {
+         pcrec_sb_printf(c, "    static const void *const %s_gstart_seed_state[%d] = { ",
+                   p, d->ncls);
+         for (int cl = 0; cl < d->ncls; cl++) {
+@@ -18265,7 +18349,9 @@
+     CAND_HIT(CAND_SLOT_BOUND, &bsel, bound, "attempt-bound");
+     pcrec_sb_printf(c, "    size_t start;\n"
+                  "    const size_t start_max = %s;\n", bound->u.bound.start_max);
+-    pcrec_sb_printf(c, "    for (start = %s; start <= start_max; start++) {\n", first);
++    const bool ow_one = ow && a_bot && ow_drop != '7';
++    if (ow_one) pcrec_sb_printf(c, "    start = %s;\n    if (start <= start_max) do {\n", first);
++    else pcrec_sb_printf(c, "    for (start = %s; start <= start_max; start++) {\n", first);
+ 
+     /* [K50] SITE 2 OF THE THREE "TRY THE NEXT START" MECHANISMS. K49 fixed the
+      * VM's retry, K50's IR gate fixed the DFA self-loop, and this loop is the
+@@ -18407,7 +18493,8 @@
+                      "does not fit the emitter's buffer");
+     }
+ 
+-    pcrec_sb_puts(c, "        size_t scan_position = start;\n"
++    if (ow) { pcrec_sb_puts(c, "        size_t at = start, last = (size_t)-1;\n        const size_t end = subject_length;\n        (void)subject; (void)end;\n"); if (ow_text.start) pcrec_sb_puts(c, ow_text.start); if (ow_text.b) pcrec_sb_puts(c, ow_text.b); }
++    else pcrec_sb_puts(c, "        size_t scan_position = start;\n"
+                "        size_t last_accept_position = (size_t)-1;\n");
+ 
+     /* [M6.2 wave D] THE START DISPATCH IS THREE-WAY WHEN `\G` IS PRESENT
+@@ -18425,7 +18512,8 @@
+      * The `\G`-free path below is the pre-wave code untouched, three branches
+      * and all — the same one-branch-that-reproduces-the-old-string discipline
+      * `emit_view_select` is written with, for the same reason. */
+-    if (gseed) {
++    if (ow) ;
++    else if (gseed) {
+         pcrec_sb_puts(c, "        goto *((start == 0) ? ");
+         emit_target(c, p, d->s0);
+         pcrec_sb_puts(c, "\n               : (start == search_from) ? ");
+@@ -18451,7 +18539,7 @@
+         pcrec_sb_puts(c, ");\n");
+     }
+ 
+-    for (int i = 0; i < d->n; i++) {
++    for (int i = 0; i < (ow ? 0 : d->n); i++) {
+         const DState *st = &d->st[i];
+         /* labels marked unused: EOL-variant states are entered via their
+          * transition tables only, never their own label */
+@@ -18587,12 +18675,17 @@
+         cand_finish_ask(cx, CAND_HAND_SPAN)->u.finish.act != CAND_FIN_REPORT)
+         pcrec_ctx_fail(cx, 0, "internal error: the attempt loop's SPAN is finished "
+                        "by a row that is not `report`");
++    if (ow && ow_drop == 'b') pcrec_sb_puts(c, "        goto done;\nnone:\n        last = (size_t)-1;\n");
++    if (ow) pcrec_sb_puts(c, "done:\n        if (__builtin_expect(last != (size_t)-1, 0)) {\n");
++    else {
+     pcrec_sb_printf(c, "%s_dead: __attribute__((unused));\n", p);
+     pcrec_sb_printf(c, "%s_done:\n", p);
+     pcrec_sb_puts(c, "        if (__builtin_expect(last_accept_position != (size_t)-1, 0)) {\n");
+-    emit_search_success(cx, c, "start", "last_accept_position", "            ");
+-    pcrec_sb_puts(c, "        }\n"
+-               "    }\n"
++    }
++    emit_search_success(cx, c, "start", ow ? "last" : "last_accept_position", "            ");
++    pcrec_sb_puts(c, ow_one ? "        }\n    } while (0);\n" : "        }\n"
++               "    }\n");
++    pcrec_sb_puts(c,
+                "    return 0;\n"
+                "}\n");
+ }
+--- /dev/null
++++ b/src/gen/state_code.h
+@@ -0,0 +1,53 @@
++/* TRIAL (lane onewriter2): the one writer of a DFA written as code. The records are those of one_writer_design.md section 2. */
++#ifndef PCREC_GEN_STATE_CODE_H
++#define PCREC_GEN_STATE_CODE_H
++#include "gen/clskit.h"
++
++/* where a step goes: a state's number, or one of */
++enum { CODE_FAIL = -1,       /* no match, and none was passed */
++       CODE_DONE = -2,       /* the walk is over; the last end passed decides */
++       CODE_READ = -16 };    /* CODE_READ - v: over, by reading v */
++typedef struct { int to, writes; } CodeGo;           /* `writes`: a list of the machine's, 0 none, run before the jump */
++typedef struct { uint8_t in[32]; CodeGo go; } CodeWay;   /* the BYTES that take it */
++typedef struct {                          /* in the order the state is run */
++    uint8_t  stay[32];                    /* 1 the bytes that lead back here */
++    int      stay_writes;                 /*   run once behind the last of them, if there was one */
++    CodeGo   end;                         /* 2 at the range's end: where that is the text's end */
++    CodeGo   end_nl;                      /*   .. where the byte that follows is the text's last, a '\n' */
++    bool     has_end_nl;
++    int      nend_way;                    /*   .. by the byte that follows; 0 with !has_end_nl: `end` whatever follows */
++    CodeGo   last_nl;                     /* 3 the byte is the text's last, a '\n': stepped over by this */
++    bool     has_last_nl;
++    int      writes;                      /* 4 a byte follows */
++    int      nway;                        /* 5 by that byte, stepped over; a byte in no way and not in `stay` cannot come */
++    CodeWay *way, *end_way;               /* room for one a class, and one more */
++} CodeState;
++typedef enum { CODE_AT_ZERO, CODE_AT_FROM, CODE_AT_OTHER } CodeWhere;
++typedef struct { CodeWhere where; int nway; CodeWay *way; } CodeStart;   /* by the byte before; AT_ZERO: one way, `in` unread */
++
++typedef struct CodeOut CodeOut;
++typedef struct {
++    Ctx               *cx;
++    int                nstate, nreading;
++    const uint8_t     *cls;               /* the class of each byte; */
++    int                ncls;              /* two ways never share a class */
++    const int         *op, *opoff;        /* the write lists, mark_regs.h's cells; list 0 is empty */
++    const char *const *reg;               /* the registers' names */
++    const char        *end, *text_end;    /* the range's end, the text's; the position is `at` */
++    const char        *match_start, *from;
++    const char        *fail, *done;       /* labels the customer writes */
++    const char        *stem;              /* of the names of tables and matchers */
++    bool               unit_c;            /* TRIAL: false: today's spelling and a kit matcher a place, for unit B's comparison; the build has no such field */
++    void             (*state)(const void *who, int s, CodeState *out);   /* fills a cleared record */
++    const void        *who;
++} CodeMachine;
++struct CodeOut { StrBuf *defs, *b; const int *reading; int nreading; bool failed, finished; };
++
++struct CodeW;
++struct CodeW *pcrec_code_open(const CodeMachine *m, Scope *sc, CodeOut *out);
++void pcrec_code_start(struct CodeW *w, CodeStart *c, int n, const char *ind);
++void pcrec_code_body(struct CodeW *w, StrBuf *b);   /* what follows goes to `b` */
++bool pcrec_code_next(struct CodeW *w);     /* writes the next state that was jumped to; false: none is left */
++void pcrec_code_add(const CodeMachine *m, CodeWay *way, int *n, CodeGo go, int cls);
++extern char ow_drop;                       /* TRIAL: the rule left out, by OW_DROP */
++#endif
+--- /dev/null
++++ b/src/gen/state_code.c
+@@ -0,0 +1,286 @@
++/* TRIAL (lane onewriter2): see state_code.h */
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++#include "gen/state_code.h"
++#include "opt/mark_regs.h"
++
++char ow_drop;
++typedef struct { ClsTest t; int n; PcrecCpRange iv[129]; const char *name; } Kit;
++typedef struct CodeW {
++    const CodeMachine *m; CodeOut *out; StrBuf *b;
++    int *queue, nqueue, done; uint8_t *queued;
++    int *reading; uint8_t *said;
++    CodeState st, next;
++    const char *cls;
++    int ntest, nkit; Kit *kit[512];
++    struct { uint8_t yes[256]; const char *text; } *plant; int nplant;
++} W;
++#define HAS(set, b) ((set)[(b) >> 3] >> ((b) & 7) & 1)
++static int count(const uint8_t *set) { int n = 0; for (int b = 0; b < 256; b++) n += HAS(set, b); return n; }
++static void widen(const uint8_t *set, uint8_t *out) { for (int b = 0; b < 256; b++) out[b] |= HAS(set, b); }
++
++/* ---- a test of a byte: true on `yes`, false on `no`, either on the rest ---- */
++static int intervals(const uint8_t *yes, const uint8_t *no, PcrecCpRange *iv)
++{
++    int n = 0; bool open = false;
++    for (unsigned b = 0; b < 256; b++) {
++        if (no[b]) open = false;
++        if (!yes[b]) continue;
++        if (!open) iv[n++].lo = b;
++        iv[n - 1].hi = b; open = true;
++    }
++    if (n && !memchr(no, 1, iv[0].lo)) iv[0].lo = 0;
++    if (n && !memchr(no + iv[n - 1].hi, 1, 256 - iv[n - 1].hi)) iv[n - 1].hi = 255;
++    return n;
++}
++static int choose(W *w, const uint8_t *yes, const uint8_t *no, int calls, PcrecCpRange *iv, ClsChoice *ch)
++{
++    Ctx *cx = w->m->cx; const int n = intervals(yes, no, iv);
++    ClsSelectIn in = { cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(cx)), NULL, CLSS_SCAN, calls };
++    pcrec_clskit_select(&cx->arena, iv, n, &in, ch); return n;
++}
++static const char *test_of(W *w, const uint8_t *yes, const uint8_t *no, int calls, const char *byte)
++{
++    Arena *a = &w->m->cx->arena; ClsChoice ch, not;
++    PcrecCpRange *iv = pcrec_arena_alloc(a, 129 * sizeof *iv), *iw = pcrec_arena_alloc(a, 129 * sizeof *iw);
++    const int n = choose(w, yes, no, calls, iv, &ch);
++    const ClsTest t = pcrec_clskit_test(&ch);
++    if (t == CLS_TEST_KIT || t == CLS_TEST_TABLE) {
++        choose(w, no, yes, calls, iw, &not);
++        const ClsTest u = pcrec_clskit_test(&not);
++        if (u == CLS_TEST_RANGE || u == CLS_TEST_FOLD) {
++            StrBuf s = pcrec_sb_scratch(a);
++            pcrec_sb_puts(&s, "!("); pcrec_clskit_emit_inline(&s, &not, byte); pcrec_sb_puts(&s, ")"); return s.p;
++        }
++    }
++    if (t == CLS_TEST_RANGE || t == CLS_TEST_FOLD) { StrBuf s = pcrec_sb_scratch(a); pcrec_clskit_emit_inline(&s, &ch, byte); return s.p; }
++    if (t == CLS_TEST_KIT) {
++        /* one matcher for all places whose matcher ACCEPTS the same: the same intervals */
++        for (int i = 0; w->m->unit_c && i < w->nkit; i++) {
++            bool same = w->kit[i]->n == n && !memcmp(w->kit[i]->iv, iv, (size_t)n * sizeof *iv);
++            if (ow_drop == '8') { same = true; for (int b = 0; b < 256; b++) same &= w->plant[i].yes[b] == yes[b]; }
++            if (same) return pcrec_clskit_read(a, t, CLST_BYTE256, w->kit[i]->name, byte);
++        }
++        const char *name = pcrec_sb_fragf(a, "%s_set%d", w->m->stem, w->ntest++);
++        if (w->nkit < 512) {
++            Kit *k = w->kit[w->nkit] = pcrec_arena_alloc(a, sizeof *k); k->n = n; k->name = name; memcpy(k->iv, iv, (size_t)n * sizeof *iv);
++            if (!w->plant) w->plant = pcrec_arena_alloc(a, 512 * sizeof *w->plant);
++            memcpy(w->plant[w->nkit++].yes, yes, 256);
++        }
++        pcrec_clskit_emit_kit(w->out->defs, a, name, &ch.kit, 0xFFu);
++        return pcrec_clskit_read(a, t, CLST_BYTE256, name, byte);
++    }
++    const char *name = pcrec_sb_fragf(a, "%s_set%d", w->m->stem, w->ntest++);
++    int v[256]; for (int b = 0; b < 256; b++) v[b] = yes[b];
++    return pcrec_clskit_read(a, t, CLST_BYTE256, pcrec_tbl_ref(w->m->cx, name, "unsigned char", v, 256), byte);
++}
++static const char *class_table(W *w)
++{
++    if (!w->cls) {
++        int v[256]; for (int b = 0; b < 256; b++) v[b] = w->m->cls[b];
++        w->cls = pcrec_tbl_ref(w->m->cx, pcrec_sb_fragf(&w->m->cx->arena, "%s_class", w->m->stem), "unsigned char", v, 256);
++    }
++    return w->cls;
++}
++
++/* ---- a write list, a jump ---- */
++static const char *plus(W *w, const char *base, int k)
++{ return !k ? base : pcrec_sb_fragf(&w->m->cx->arena, "%s %c %d", base, k < 0 ? '-' : '+', k < 0 ? -k : k); }
++static void write_list(W *w, int l, const char *ind)
++{
++    const CodeMachine *m = w->m;
++    for (const int *o = m->op + m->opoff[l]; o < m->op + m->opoff[l + 1]; o += PCREC_MO_CELLS) {
++        const char *v = o[1] == PCREC_MO_REG ? plus(w, m->reg[o[2]], o[3]) : o[1] == PCREC_MO_POS ? plus(w, "at", o[3])
++                      : o[1] == PCREC_MO_START ? plus(w, m->match_start, o[3]) : pcrec_sb_fragf(&m->cx->arena, "%d", o[3]);
++        if (!ind) pcrec_sb_printf(w->b, " %s = %s;", m->reg[o[0]], v);
++        else pcrec_sb_printf(w->b, "%s%s = %s;\n", ind, m->reg[o[0]], v);
++    }
++}
++static const char *label(W *w, int to)
++{
++    Arena *a = &w->m->cx->arena;
++    if (to >= 0) {
++        if (!w->queued[to]) { w->queued[to] = 1; w->queue[w->nqueue++] = to; }
++        return pcrec_sb_fragf(a, "s%d", to);
++    }
++    if (to == CODE_FAIL) { w->out->failed = true; return w->m->fail; }
++    if (to == CODE_DONE) { w->out->finished = true; return w->m->done; }
++    const int v = CODE_READ - to;
++    if (!w->said[v]) { w->said[v] = 1; w->reading[w->out->nreading++] = v; }
++    return pcrec_sb_fragf(a, "end%d", v);
++}
++/* `step`: the byte is stepped over first; not written where nothing reads the position any more */
++static void write_go(W *w, CodeGo g, bool step, const char *ind)
++{
++    if (!ind) {                                  /* on the line that is open */
++        if (step && (g.to >= 0 || g.writes)) pcrec_sb_puts(w->b, " at++;");
++        write_list(w, g.writes, NULL); pcrec_sb_printf(w->b, " goto %s;", label(w, g.to)); return;
++    }
++    if (step && (g.to >= 0 || g.writes)) pcrec_sb_printf(w->b, "%sat++;\n", ind);
++    write_list(w, g.writes, ind);
++    pcrec_sb_printf(w->b, "%sgoto %s;\n", ind, label(w, g.to));
++}
++
++/* `if (cond)` and the go, on one line in unit C's text */
++static void write_if(W *w, const char *cond, CodeGo g, bool step, const char *ind)
++{
++    const bool bare = !g.writes && !(step && g.to >= 0);
++    pcrec_sb_printf(w->b, "%sif (%s)%s", ind, cond, bare ? "" : " {"); write_go(w, g, step, NULL); pcrec_sb_puts(w->b, bare ? "\n" : " }\n");
++}
++
++/* ---- way_forms[]: the choice among the ways by the byte at `at` ---- */
++static void write_ways(W *w, const CodeWay *x, int n, const char *at, bool step, const char *ind)
++{
++    Arena *a = &w->m->cx->arena; int most = 0;
++    for (int i = 1; i < n; i++) if (count(x[i].in) > count(x[most].in)) most = i;
++    const char *in = pcrec_sb_fragf(a, "%s    ", ind);
++    if (n == 1) { write_go(w, x->go, step, ind); return; }
++    if (n == 2) {
++        uint8_t yes[256] = { 0 }, no[256] = { 0 }; widen(x[!most].in, yes); widen(x[most].in, no);
++        const char *t = test_of(w, yes, no, 1, pcrec_sb_fragf(a, "subject[%s]", at));
++        if (w->m->unit_c) { write_if(w, t, x[!most].go, step, ind); write_go(w, x[most].go, step, ind); return; }
++        pcrec_sb_printf(w->b, "%sif (%s) {\n", ind, t);
++        write_go(w, x[!most].go, step, in);
++        pcrec_sb_printf(w->b, "%s}\n", ind);
++        write_go(w, x[most].go, step, ind); return;
++    }
++    pcrec_sb_printf(w->b, "%sswitch (%s[subject[%s%s]]) {\n", ind, class_table(w), at, step ? "++" : "");
++    for (int i = 0; i < n; i++) {
++        if (i == most) continue;
++        pcrec_sb_puts(w->b, ind);
++        for (int c = 0; c < w->m->ncls; c++)
++            for (int b = 0; b < 256; b++) if (w->m->cls[b] == c && HAS(x[i].in, b)) { pcrec_sb_printf(w->b, "case %d: ", c); break; }
++        if (w->m->unit_c) { w->b->len--; write_go(w, x[i].go, false, NULL); pcrec_sb_puts(w->b, "\n"); continue; }
++        pcrec_sb_puts(w->b, "\n"); write_go(w, x[i].go, false, in);
++    }
++    if (w->m->unit_c) { pcrec_sb_printf(w->b, "%sdefault:", ind); write_go(w, x[most].go, false, NULL); pcrec_sb_printf(w->b, "\n%s}\n", ind); return; }
++    pcrec_sb_printf(w->b, "%sdefault:\n", ind); write_go(w, x[most].go, false, in);
++    pcrec_sb_printf(w->b, "%s}\n", ind);
++}
++/* the range's end: by the text's end, the last newline, the byte that follows */
++static void write_end(W *w, const CodeState *s, const char *ind)
++{
++    const int nend = ow_drop == 'e' ? 0 : s->nend_way;
++    if (!nend && !s->has_end_nl) { write_go(w, s->end, false, ind); return; }
++    const char *in = pcrec_sb_fragf(&w->m->cx->arena, "%s    ", ind), *te = ow_drop == 'f' ? w->m->end : w->m->text_end;
++    const char *cond[2] = { pcrec_sb_fragf(&w->m->cx->arena, "at == %s", te), pcrec_sb_fragf(&w->m->cx->arena, "at + 1 == %s && subject[at] == '\\n'", te) };
++    for (int i = 0; i < 1 + s->has_end_nl; i++) {
++        const CodeGo g = i ? s->end_nl : s->end;
++        if (w->m->unit_c) { write_if(w, cond[i], g, false, ind); continue; }
++        if (!g.writes) { pcrec_sb_printf(w->b, "%sif (%s) goto %s;\n", ind, cond[i], label(w, g.to)); continue; }
++        pcrec_sb_printf(w->b, "%sif (%s) {\n", ind, cond[i]); write_go(w, g, false, in); pcrec_sb_printf(w->b, "%s}\n", ind);
++    }
++    if (nend) write_ways(w, s->end_way, nend, "at", false, ind); else write_go(w, s->end, false, ind);
++}
++
++static void row(const char *t, const char *r) { static int on = -1; if (on < 0) on = getenv("OW_ROWS") != NULL; if (on) fprintf(stderr, "row %s %s\n", t, r); }
++static bool same_go(CodeGo a, CodeGo b) { return a.to == b.to && a.writes == b.writes; }
++static bool none(const uint8_t *set) { for (int i = 0; i < 32; i++) if (set[i]) return false; return true; }
++static CodeState *ask(W *w, int s, CodeState *st)
++{
++    CodeWay *a = st->way, *b = st->end_way;
++    memset(st, 0, sizeof *st); st->way = a; st->end_way = b;
++    memset(a, 0, sizeof *a * (size_t)(w->m->ncls + 1)); memset(b, 0, sizeof *b * (size_t)(w->m->ncls + 1));
++    w->m->state(w->m->who, s, st); return st;
++}
++/* one step whatever the byte, one end whatever follows */
++static bool plain(const CodeState *t, int s)
++{
++    return t->nway == 1 && t->way->go.to >= 0 && t->way->go.to != s && none(t->stay) && !t->writes && !t->end.writes && !t->nend_way && !t->has_end_nl
++        && (!t->has_last_nl || same_go(t->last_nl, t->way->go));
++}
++/* the row `run`: two or more plain states in line, one step over all of their bytes */
++static bool write_run(W *w, int s)
++{
++    const CodeState *t = &w->st; int n = 0, end = 0; CodeGo last = { .to = s };
++    while (n < w->m->nstate && !last.writes && plain(t, last.to) && (!n || t->end.to == end || ow_drop == 'g')) {
++        end = n && ow_drop == 'g' ? end : t->end.to; last = t->way->go; n++; t = ask(w, last.to, &w->next);
++    }
++    if (n < 2) return false;
++    row("way", "run");
++    pcrec_sb_printf(w->b, "    if (%s - at < %d) goto %s;\n    at += %d;\n", w->m->end, n, label(w, end), n);
++    write_go(w, last, false, "    "); return true;
++}
++static void write_stay(W *w, const CodeState *s)       /* stay_forms[] */
++{
++    if (none(s->stay)) { row("stay", "none"); return; }
++    row("stay", s->nway ? s->stay_writes ? "loop-writes" : "loop" : s->stay_writes ? "all-writes" : "all");
++    const char *end = w->m->end; const int ops = ow_drop == 'c' && !s->nway ? 0 : s->stay_writes;
++    uint8_t yes[256] = { 0 }, no[256] = { 0 }; widen(s->stay, yes);
++    for (int i = 0; i < s->nway; i++) widen(s->way[i].in, no);
++    const char *t = s->nway ? test_of(w, yes, no, ops ? 2 : 1, "subject[at]") : NULL;
++    if (!t && !ops) pcrec_sb_printf(w->b, "    at = %s;\n", end);
++    else if (!ops) pcrec_sb_printf(w->b, "    while (at < %s && %s) at++;\n", end, t);
++    else {
++        pcrec_sb_printf(w->b, "    if (at < %s%s%s) {\n", end, t ? " && " : "", t ? t : "");
++        if (t) pcrec_sb_printf(w->b, "        do at++; while (at < %s && %s);\n", end, t); else pcrec_sb_printf(w->b, "        at = %s;\n", end);
++        write_list(w, ops, "        "); pcrec_sb_puts(w->b, "    }\n");
++    }
++}
++static void write_state(W *w, int n)
++{
++    pcrec_sb_printf(w->b, "s%d:\n", n);
++    const CodeState *s = ask(w, n, &w->st);
++    if (write_run(w, n)) return;
++    write_stay(w, s);
++    /* end_forms[] */
++    if (!s->nway) { row("end", "only"); write_end(w, s, "    "); return; }
++    const bool alone = !s->nend_way && !s->has_end_nl && !s->has_last_nl && s->end.writes == s->writes;
++    if (alone || ow_drop == 'a') write_list(w, s->writes, "    ");
++    if (alone && s->nway == 1 && !s->way->go.writes && s->way->go.to < 0 && s->way->go.to == s->end.to) { row("end", "with-the-way"); pcrec_sb_printf(w->b, "    goto %s;\n", label(w, s->end.to)); return; }
++    row("end", alone ? "after-writes" : "tested"); row("way", s->nway == 1 ? "one" : s->nway == 2 ? "test" : "switch");
++    if (w->m->unit_c && (alone || (!s->nend_way && !s->has_end_nl))) write_if(w, pcrec_sb_fragf(&w->m->cx->arena, "at == %s", w->m->end), alone ? (CodeGo){ s->end.to, 0 } : s->end, false, "    ");
++    else {
++    pcrec_sb_printf(w->b, "    if (at == %s) {\n", w->m->end);
++    if (alone) pcrec_sb_printf(w->b, "        goto %s;\n", label(w, s->end.to)); else write_end(w, s, "        ");
++    pcrec_sb_puts(w->b, "    }\n");
++    }
++    if (s->has_last_nl) {
++        const char *t = pcrec_sb_fragf(&w->m->cx->arena, "at + 1 == %s && subject[at] == '\\n'", ow_drop == 'f' ? w->m->end : w->m->text_end);
++        if (w->m->unit_c) write_if(w, t, s->last_nl, true, "    ");
++        else {
++        pcrec_sb_printf(w->b, "    if (%s) {\n", t);
++        write_go(w, s->last_nl, true, "        "); pcrec_sb_puts(w->b, "    }\n"); }
++    }
++    if (!alone && ow_drop != 'a') write_list(w, s->writes, "    ");
++    write_ways(w, s->way, s->nway, "at", true, "    ");
++}
++void pcrec_code_body(W *w, StrBuf *b) { w->b = b; }
++bool pcrec_code_next(W *w)
++{
++    if (w->done == w->nqueue) return false;
++    write_state(w, w->queue[w->done++]); return true;
++}
++void pcrec_code_start(W *w, CodeStart *c, int n, const char *ind)
++{
++    static const char *const at[] = { "at == 0", "at == " };
++    while (n > 1 && c[n - 2].nway == 1 && c[n - 1].nway == 1 && same_go(c[n - 2].way->go, c[n - 1].way->go)) { c[n - 2] = c[n - 1]; n--; }
++    const char *in = pcrec_sb_fragf(&w->m->cx->arena, "%s    ", ind);
++    for (int i = 0; i < n; i++) {
++        const bool last = i == n - 1;
++        if (!last && w->m->unit_c && c[i].nway == 1) { write_if(w, pcrec_sb_fragf(&w->m->cx->arena, "%s%s", at[c[i].where], c[i].where == CODE_AT_FROM ? w->m->from : ""), c[i].way->go, false, ind); continue; }
++        if (!last) pcrec_sb_printf(w->b, "%sif (%s%s) {\n", ind, at[c[i].where], c[i].where == CODE_AT_FROM ? w->m->from : "");
++        write_ways(w, c[i].way, c[i].nway, "at - 1", false, last ? ind : in);
++        if (!last) pcrec_sb_printf(w->b, "%s}\n", ind);
++    }
++}
++void pcrec_code_add(const CodeMachine *m, CodeWay *way, int *n, CodeGo go, int cls)
++{
++    int i = 0; while (i < *n && !same_go(way[i].go, go)) i++;
++    if (i == *n) { memset(&way[i], 0, sizeof way[i]); way[(*n)++].go = go; }
++    for (int b = 0; b < 256; b++) if (m->cls[b] == cls) way[i].in[b >> 3] |= (uint8_t)(1u << (b & 7));
++}
++W *pcrec_code_open(const CodeMachine *m, Scope *sc, CodeOut *out)
++{
++    W *w = pcrec_scope_calloc(sc, 1, sizeof *w); w->m = m; w->out = out; w->b = out->b;
++    const char *e = getenv("OW_DROP"); ow_drop = e ? *e : 0;
++    w->queue = pcrec_scope_malloc(sc, (size_t)(m->nstate + 1) * sizeof(int)); w->queued = pcrec_scope_calloc(sc, (size_t)m->nstate + 1, 1);
++    out->reading = w->reading = pcrec_scope_malloc(sc, (size_t)(m->nreading + 1) * sizeof(int)); w->said = pcrec_scope_calloc(sc, (size_t)m->nreading + 1, 1);
++    for (int i = 0; i < 2; i++) {
++        CodeState *s = i ? &w->next : &w->st; const size_t n = (size_t)(m->ncls + 1);
++        s->way = pcrec_scope_malloc(sc, n * sizeof(CodeWay)); s->end_way = pcrec_scope_malloc(sc, n * sizeof(CodeWay));
++    }
++    return w;
++}

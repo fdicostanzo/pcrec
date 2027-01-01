@@ -1,7 +1,7 @@
 # S5943 ([ENG-TDFA] step T2, lane tagt2fix, 2026-12-29; review r418) -- Each byte of a literal is a state of its own again.
 # Meant for `(?:(a)bcd|k)*x` (tests/captures/finish_pops.py, or the check the suite word names).
 SAB_ID="S5943-finish-c-a-state-for-every-byte"
-SAB_FILE="src/gen/emit_finish.c"
+SAB_FILE="src/gen/state_code.c"
 SAB_SUITES="moving"
 SAB_DESC=$'each byte of a literal is a state of its own again'
 SAB_DOC_FIGURE="docs/dev/lanes/tagt2fix_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S5943"

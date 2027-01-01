@@ -1,0 +1,17 @@
+cost.py base=(af99e4aae) reviewed=(b6e2ae82a) fixed=(d775bbc34), 2026-12-31, box shared, instructions only
+   k     N         base     reviewed        fixed (millions of instructions; exit code where it is not 0)  same artifact
+   0   120           31           40           31   True
+   0   240           61           93           56   True
+   0   480          132          257          108   True
+   0   960          326          814          215   True
+   0  1920     4357 (1)    14007 (1)     2009 (1)   True
+  30   120           75          126           67   True
+  30   240          160          357          119   True
+  30   480          405         1181          225   True
+  30   960         1193         4272          438   True
+  30  1920     3608 (1)    15874 (1)      521 (1)   True
+ 120   120          241          425          212   True
+ 120   240          492         1194          344   True
+ 120   480     5963 (1)    19692 (1)     2729 (1)   True
+ 120   960    18552 (1)    72927 (1)     5119 (1)   True
+ 120  1920    12218 (1)    55484 (1)     1288 (1)   True

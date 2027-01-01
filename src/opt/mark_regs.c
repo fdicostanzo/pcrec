@@ -682,6 +682,15 @@ static void rebuild(Regs *g, Scope *sc)
 
 /* ---- ends ---- */
 
+/* Does state `s` stay on class `c` by list `l`? The newline only if a last
+ * newline does too. */
+static bool stays_by(const Dfa *d, int s, int c, int l)
+{
+    const PcrecOrigins *o = d->org;
+    return pcrec_dfa_stays_same(d, s, c, l) &&
+           (!o->has_nl || c != o->nlcls || pcrec_dfa_stays_same(d, s, d->ncls, l));
+}
+
 /* The list state `s` may run once, when its loop ends, instead of at every byte: of
  * the lists of its steps to itself that read no register they write, the one that
  * most bytes share. The newline joins only if a last newline would too. `sum`
@@ -692,12 +701,9 @@ static int loop_of(const Dfa *d, const PcrecMarkRegs *r, int s, int *sum, uint8_
     const PcrecOrigins *o = d->org;
     int size[256] = { 0 }, best = -1, most = 0;
     for (int i = 0; i < 256; i++) size[d->clsmap[i]]++;
-#define STAYS(C, L) (b->tr[C] == s && pcrec_dfa_step_op(b, C) == (L) \
-        && !(o->has_nl && (C) == o->nlcls                             \
-             && (b->tr[d->ncls] != s || pcrec_dfa_step_op(b, d->ncls) != (L))))
     for (int c = 0; c < d->ncls; c++) {
         const int l = pcrec_dfa_step_op(b, c);
-        if (STAYS(c, l)) sum[l] += size[c];
+        if (stays_by(d, s, c, l)) sum[l] += size[c];
     }
     for (int c = 0; c < d->ncls; c++) {
         const int l = pcrec_dfa_step_op(b, c);
@@ -705,10 +711,9 @@ static int loop_of(const Dfa *d, const PcrecMarkRegs *r, int s, int *sum, uint8_
     }
     for (int c = 0; c < d->ncls; c++) sum[pcrec_dfa_step_op(b, c)] = 0;
     for (int c = 0; best >= 0 && c < d->ncls; c++) {
-        in[c] = STAYS(c, best);
+        in[c] = stays_by(d, s, c, best);
         if (o->has_nl && c == o->nlcls) in[d->ncls] = in[c];
     }
-#undef STAYS
     return best;
 }
 

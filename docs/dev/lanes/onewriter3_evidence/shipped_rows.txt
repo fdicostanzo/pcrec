@@ -1,0 +1,2 @@
+walker: patterns 492, artifacts 492, with this customer 492, text without the marks not the trial's: 0;  end after-writes 2635; end tested 499; end with-the-way 174; stay loop 186; stay none 3122; way one 282; way switch 408; way test 2444
+group: patterns 8085, artifacts 5582, with this customer 519, text without the marks not the trial's: 1; [('u', b'(?:^|x)\\p{Lu}{1,34}\\p{N}*,')] end after-writes 7871; end only 635; end tested 7; stay all 6; stay all-writes 17; stay loop 311; stay loop-writes 60; stay none 8119; way one 2694; way run 446; way switch 1432; way test 3752

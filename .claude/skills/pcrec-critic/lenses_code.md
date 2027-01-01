@@ -69,6 +69,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **SEAM-1** Name every pointer, callback, shared state or target-language assumption that crosses. Trace any NEW state into trace shadows and emitted comments too.
 - **SEAM-2** A trace or record added for the seam: construct two inputs with EQUAL records and DIFFERENT picks. Every member of a declared key is printed in the record.
 - **SEAM-3** Plant a wrong value in EVERY neighbouring field of the struct a witness record describes, not only the field the design names.
+- **SEAM-4** Where a seam is a record, one critic writes an interpreter of the record's words and compares random records with it (r445 F4).
 
 ## harness fidelity
 
@@ -153,6 +154,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-41** A mutant that survives a critic's own shortened runner is run through the real suite before the draft calls it unseen (r418: two of twelve were wrong).
 - **CHECK-42** A trace assertion "row A after row B" over a compile that makes several runs asks for the two rows side by side, or counts per run.
 - **CHECK-43** A record that a check "was asked" does not show that it compares: plant the dead comparison too.
+- **CHECK-44** A subject that puts an interface under code with one customer is planted clause by clause BELOW the customer, by inputs made by hand (r445 F6, F8).
 
 ## house rules
 

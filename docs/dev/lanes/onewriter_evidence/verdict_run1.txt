@@ -1,0 +1,86 @@
+patterns 492 cells 2074 the noise |u-t|: median 2.80 cycles, p95 44.1 % of t median t 22.1
+--- against t
+all                                u: better    0 worse    0 of 2074,   +5.67 cyc a unit | l: better   37 worse   32 of 2074,   -0.59 cyc a unit | s: better  285 worse   82 of 2074,  -16.13 cyc a unit | c: better  291 worse   71 of 2074,  -16.50 cyc a unit
+  M1                               u: better    0 worse    0 of  465,   +2.05 cyc a unit | l: better    6 worse    6 of  465,   -1.52 cyc a unit | s: better   80 worse    0 of  465,  -11.33 cyc a unit | c: better   88 worse    1 of  465,  -11.59 cyc a unit
+  M                                u: better    0 worse    0 of  455,   +0.85 cyc a unit | l: better    9 worse    0 of  455,   -3.32 cyc a unit | s: better   48 worse    0 of  455,  -11.33 cyc a unit | c: better   49 worse    0 of  455,  -11.39 cyc a unit
+  L                                u: better    0 worse    0 of  206,   +3.21 cyc a unit | l: better    8 worse   12 of  206,   -2.75 cyc a unit | s: better   41 worse   17 of  206,  -11.25 cyc a unit | c: better   42 worse   16 of  206,  -13.39 cyc a unit
+  E                                u: better    0 worse    0 of  456,   +2.36 cyc a unit | l: better    2 worse   10 of  456,   +2.34 cyc a unit | s: better   52 worse    0 of  456,   -5.34 cyc a unit | c: better   47 worse    0 of  456,   -5.30 cyc a unit
+  T                                u: better    0 worse    0 of  492,  +17.65 cyc a unit | l: better   12 worse    4 of  492,   +1.01 cyc a unit | s: better   64 worse   65 of  492,  -37.15 cyc a unit | c: better   65 worse   54 of  492,  -37.55 cyc a unit
+  a state stays, 10 bytes or more  u: better    0 worse    0 of  207,   -0.17 cyc a unit | l: better   21 worse    0 of  207,  -26.94 cyc a unit | s: better   61 worse    0 of  207,  -34.69 cyc a unit | c: better   67 worse    0 of  207,  -34.99 cyc a unit
+  2 to 9                           u: better    0 worse    0 of   32,   -0.04 cyc a unit | l: better    6 worse    0 of   32,  -16.21 cyc a unit | s: better   11 worse    0 of   32,  -24.31 cyc a unit | c: better    9 worse    0 of   32,  -35.52 cyc a unit
+  1                                u: better    0 worse    0 of  199,  +11.00 cyc a unit | l: better    9 worse    3 of  199,  -19.01 cyc a unit | s: better   69 worse    0 of  199,  -29.41 cyc a unit | c: better   68 worse    0 of  199,  -29.78 cyc a unit
+  none stays                       u: better    0 worse    0 of 1636,   +5.87 cyc a unit | l: better    1 worse   29 of 1636,   +5.29 cyc a unit | s: better  144 worse   82 of 1636,  -12.00 cyc a unit | c: better  147 worse   71 of 1636,  -12.18 cyc a unit
+  ways on 0..2                     u: better    0 worse    0 of 1548,   +6.67 cyc a unit | l: better   31 worse   26 of 1548,   +1.14 cyc a unit | s: better  205 worse   79 of 1548,  -14.85 cyc a unit | c: better  206 worse   69 of 1548,  -15.01 cyc a unit
+  ways on 3..3                     u: better    0 worse    0 of  384,   +2.81 cyc a unit | l: better    4 worse    2 of  384,   -2.92 cyc a unit | s: better   62 worse    3 of  384,  -20.26 cyc a unit | c: better   67 worse    2 of  384,  -21.62 cyc a unit
+  ways on 4..5                     u: better    0 worse    0 of   52,   +9.86 cyc a unit | l: better    0 worse    1 of   52,   -6.81 cyc a unit | s: better    9 worse    0 of   52,  -27.48 cyc a unit | c: better   10 worse    0 of   52,  -28.68 cyc a unit
+  ways on 6..999                   u: better    0 worse    0 of   90,   -1.71 cyc a unit | l: better    2 worse    3 of   90,  -16.76 cyc a unit | s: better    9 worse    0 of   90,  -13.91 cyc a unit | c: better    8 worse    0 of   90,  -13.37 cyc a unit
+  engine dfa                       u: better    0 worse    0 of 1066,   +7.92 cyc a unit | l: better   26 worse   19 of 1066,   -0.19 cyc a unit | s: better  182 worse   48 of 1066,  -17.59 cyc a unit | c: better  184 worse   39 of 1066,  -17.74 cyc a unit
+  engine vm                        u: better    0 worse    0 of 1008,   +3.29 cyc a unit | l: better   11 worse   13 of 1008,   -1.01 cyc a unit | s: better  103 worse   34 of 1008,  -14.58 cyc a unit | c: better  107 worse   32 of 1008,  -15.19 cyc a unit
+--- against l
+all                                s: better  416 worse    0 of 2074,  -15.82 cyc a unit | c: better  404 worse    0 of 2074,  -15.81 cyc a unit
+  M1                               s: better  156 worse    0 of  465,   -9.80 cyc a unit | c: better  157 worse    0 of  465,  -10.07 cyc a unit
+  M                                s: better   50 worse    0 of  455,   -8.01 cyc a unit | c: better   49 worse    0 of  455,   -8.07 cyc a unit
+  L                                s: better   27 worse    0 of  206,  -11.41 cyc a unit | c: better   26 worse    0 of  206,   -9.66 cyc a unit
+  E                                s: better  133 worse    0 of  456,   -7.68 cyc a unit | c: better  126 worse    0 of  456,   -7.64 cyc a unit
+  T                                s: better   50 worse    0 of  492,  -38.12 cyc a unit | c: better   46 worse    0 of  492,  -38.52 cyc a unit
+  a state stays, 10 bytes or more  s: better   17 worse    0 of  207,  -16.52 cyc a unit | c: better   19 worse    0 of  207,  -16.82 cyc a unit
+  2 to 9                           s: better    2 worse    0 of   32,  -20.60 cyc a unit | c: better    1 worse    0 of   32,  -19.31 cyc a unit
+  1                                s: better   13 worse    0 of  199,  -17.43 cyc a unit | c: better   12 worse    0 of  199,  -15.79 cyc a unit
+  none stays                       s: better  384 worse    0 of 1636,  -15.44 cyc a unit | c: better  372 worse    0 of 1636,  -15.61 cyc a unit
+  ways on 0..2                     s: better  346 worse    0 of 1548,  -15.22 cyc a unit | c: better  332 worse    0 of 1548,  -15.38 cyc a unit
+  ways on 3..3                     s: better   56 worse    0 of  384,  -19.04 cyc a unit | c: better   56 worse    0 of  384,  -19.36 cyc a unit
+  ways on 4..5                     s: better   10 worse    0 of   52,  -30.33 cyc a unit | c: better   10 worse    0 of   52,  -23.83 cyc a unit
+  ways on 6..999                   s: better    4 worse    0 of   90,   -3.93 cyc a unit | c: better    6 worse    0 of   90,   -3.37 cyc a unit
+  engine dfa                       s: better  235 worse    0 of 1066,  -18.05 cyc a unit | c: better  229 worse    0 of 1066,  -18.21 cyc a unit
+  engine vm                        s: better  181 worse    0 of 1008,  -13.45 cyc a unit | c: better  175 worse    0 of 1008,  -13.26 cyc a unit
+--- one fact, chosen on the even ranks, judged on the odd
+l: stay >= 1; judged: better 16 worse 1 of 215 (0.5 % worse), -22.80 cycles a unit; left out: better 1 worse 14 of 821 -> tells
+s: surprise >= 0.029; judged: better 136 worse 33 of 920 (3.6 % worse), -17.48 cycles a unit; left out: better 2 worse 5 of 116 -> tells
+c: surprise >= 0.029; judged: better 139 worse 32 of 920 (3.5 % worse), -18.00 cycles a unit; left out: better 2 worse 7 of 116 -> tells
+bytes against t, median (least..most): l +33 (-76..+9800); s -214 (-143362..+6916); c -216 (-151179..+6900) ; t median 24795.5
+text against t, median (least..most): l +0 (-608..+5256); s -536 (-1728..+59823); c -560 (-2728..+59023) ; t median 3280.5
+--- worst for l
+L   '^(?=([ab]+)+#)[ab]*(?:[ab](?<=(a))|[ab]*a)a@' vm  t 17566223.8 u 17580791.3 l 17947849.2 s 17599929.1 c 17951403.9  wrong 7355.97 7369.25 7291.47 7365.06 | states 4 stay 1 ways 4 multi
+L   '^(?=([ab]+)+#)[ab]*(?:a|[ab](?<=(a)))@'       vm  t 22159958.8 u 22142771.1 l 22357081.5 s 22197284.9 c 22123950.7  wrong 9921.83 9585.09 9784.25 9838.12 | states 3 stay 2 ways 3 multi
+L   '^(?=([ab]+)+#)[ab]*(?:[ab](?<=(a))|a)@'       vm  t 8678606.2 u 8685435.9 l 8844103.7 s 8680626.2 c 8700532.7  wrong 4787.66 4733.53 4797.33 4864.48 | states 3 stay 2 ways 3 multi
+T   '\\Ga|'                                        dfa t 44140.2 u 54734.0 l 54746.0 s 38408.8 c 38392.5  wrong 237.50 238.67 2.33 1.75 | states 2 stay 0 ways 2 multi
+T   '\\Ga|\\B'                                     dfa t 30286.0 u 33760.7 l 37063.7 s 22367.8 c 23182.4  wrong 63.33 102.33 1.80 5.00 | states 2 stay 0 ways 2 multi
+T   '^a|(?:c^|\\Gb){0,2}+'                         dfa t 40828.2 u 46508.7 l 46574.7 s 37262.2 c 37241.5  wrong 48.00 49.00 29.00 27.75 | states 2 stay 0 ways 2 multi
+T   '(?:c\\G)?+'                                   dfa t 25933.0 u 31117.4 l 31108.6 s 29492.8 c 29505.0  wrong 2.20 2.20 4.80 4.75 | states 1 stay 0 ways 1 multi
+T   '(?:c\\G)*+'                                   dfa t 26178.0 u 31278.6 l 31258.4 s 29692.2 c 29612.8  wrong 2.67 2.80 7.60 7.20 | states 1 stay 0 ways 1 multi
+T   '(?>(?:c\\G)?)'                                dfa t 25988.8 u 31053.4 l 31040.8 s 29473.0 c 29427.5  wrong 4.60 2.80 6.25 4.75 | states 1 stay 0 ways 1 multi
+T   '(?>\\Ga|ab)c'                                 vm  t 16916.8 u 21618.0 l 21426.4 s  9083.3 c  7914.1  wrong 196.25 199.80 0.38 0.29 | states 5 stay 0 ways 3 multi
+T   '((?>(?:c\\G)*))a'                             vm  t 27436.8 u 34005.0 l 31933.5 s  8690.8 c  8702.6  wrong 132.00 155.33 0.40 0.46 | states 2 stay 0 ways 2 multi
+T   '(?:c\\G)*+a'                                  dfa t 30240.2 u 30243.8 l 32710.5 s  8294.2 c  8209.2  wrong 139.00 151.33 0.35 0.33 | states 2 stay 0 ways 2 multi
+T   '\\G'                                          dfa t 26770.8 u 31734.2 l 29097.6 s 30058.6 c 30058.4  wrong 4.20 2.00 3.60 4.40 | states 1 stay 0 ways 1 multi
+T   '(?>\\Ga|ab)c'                                 vm  t 18588.8 u 18119.3 l 20283.4 s 10179.8 c  8916.4  wrong 232.00 229.00 0.36 0.40 | states 5 stay 0 ways 3 multi
+--- worst for s
+L   '^(?=([ab]+)+#)[ab]*(?:a|[ab](?<=(a)))@'       vm  t 22159958.8 u 22142771.1 l 22357081.5 s 22197284.9 c 22123950.7  wrong 9921.83 9585.09 9784.25 9838.12 | states 3 stay 2 ways 3 multi
+L   '^(?=([ab]+)+#)[ab]*(?:[ab](?<=(a))|[ab]*a)a@' vm  t 17566223.8 u 17580791.3 l 17947849.2 s 17599929.1 c 17951403.9  wrong 7355.97 7369.25 7291.47 7365.06 | states 4 stay 1 ways 4 multi
+T   '(?m)^a[^q]*q$'                                dfa t 823582.0 u 803442.0 l 563752.0 s 830259.0 c 825807.0  wrong 1027.00 1237.00 1342.00 1191.00 | states 10 stay 127 ways 10 multi
+T   '(?:c\\G)?+'                                   dfa t 25933.0 u 31117.4 l 31108.6 s 29492.8 c 29505.0  wrong 2.20 2.20 4.80 4.75 | states 1 stay 0 ways 1 multi
+T   '(?i:\\G)*'                                    dfa t 25528.2 u 28110.8 l 25563.6 s 29062.8 c 29044.2  wrong 7.00 1.80 4.40 2.20 | states 1 stay 0 ways 1 multi
+T   '(?:c\\G)*+'                                   dfa t 26178.0 u 31278.6 l 31258.4 s 29692.2 c 29612.8  wrong 2.67 2.80 7.60 7.20 | states 1 stay 0 ways 1 multi
+T   '(?>(?:c\\G)?)'                                dfa t 25988.8 u 31053.4 l 31040.8 s 29473.0 c 29427.5  wrong 4.60 2.80 6.25 4.75 | states 1 stay 0 ways 1 multi
+T   '\\G'                                          dfa t 26770.8 u 31734.2 l 29097.6 s 30058.6 c 30058.4  wrong 4.20 2.00 3.60 4.40 | states 1 stay 0 ways 1 multi
+L   '^(?=([ab]+)+#)[ab]*(?:[ab](?<=(a))|a)@'       vm  t 8678606.2 u 8685435.9 l 8844103.7 s 8680626.2 c 8700532.7  wrong 4787.66 4733.53 4797.33 4864.48 | states 3 stay 2 ways 3 multi
+T   '(?:^|\\Gz|(?<=y))[a-z]+[^#]*\\d'              dfa t 18375.2 u 18370.8 l 13435.5 s 18938.2 c 18981.9  wrong 216.83 10.46 12.25 11.75 | states 10 stay 117 ways 10 multi
+T   '(?m)^'                                        dfa t  3570.0 u  4189.2 l  3955.2 s  3987.8 c  3990.0  wrong 0.15 0.12 0.18 0.19 | states 1 stay 0 ways 1 multi
+T   '\\G'                                          dfa t  2122.9 u  2314.3 l  2310.0 s  2311.9 c  2122.5  wrong 1.12 1.11 1.13 1.13 | states 1 stay 0 ways 1 multi
+T   '(?m)^abc'                                     dfa t  4747.1 u  4756.7 l  4732.8 s  4907.5 c  4904.0  wrong 0.35 0.22 0.27 0.22 | states 4 stay 0 ways 2 multi
+T   'a(?>(?:c\\G)?)'                               dfa t  5829.3 u  6269.4 l  6269.5 s  5892.0 c  5918.8  wrong 0.58 0.22 0.54 0.44 | states 2 stay 0 ways 2 multi
+--- worst for c
+L   '^(?=([ab]+)+#)[ab]*(?:[ab](?<=(a))|[ab]*a)a@' vm  t 17566223.8 u 17580791.3 l 17947849.2 s 17599929.1 c 17951403.9  wrong 7355.97 7369.25 7291.47 7365.06 | states 4 stay 1 ways 4 multi
+L   '^(?=([ab]+)+#)[ab]*(?:[ab](?<=(a))|a)@'       vm  t 8678606.2 u 8685435.9 l 8844103.7 s 8680626.2 c 8700532.7  wrong 4787.66 4733.53 4797.33 4864.48 | states 3 stay 2 ways 3 multi
+T   '(?:c\\G)?+'                                   dfa t 25933.0 u 31117.4 l 31108.6 s 29492.8 c 29505.0  wrong 2.20 2.20 4.80 4.75 | states 1 stay 0 ways 1 multi
+T   '(?i:\\G)*'                                    dfa t 25528.2 u 28110.8 l 25563.6 s 29062.8 c 29044.2  wrong 7.00 1.80 4.40 2.20 | states 1 stay 0 ways 1 multi
+T   '(?>(?:c\\G)?)'                                dfa t 25988.8 u 31053.4 l 31040.8 s 29473.0 c 29427.5  wrong 4.60 2.80 6.25 4.75 | states 1 stay 0 ways 1 multi
+T   '(?:c\\G)*+'                                   dfa t 26178.0 u 31278.6 l 31258.4 s 29692.2 c 29612.8  wrong 2.67 2.80 7.60 7.20 | states 1 stay 0 ways 1 multi
+T   '\\G'                                          dfa t 26770.8 u 31734.2 l 29097.6 s 30058.6 c 30058.4  wrong 4.20 2.00 3.60 4.40 | states 1 stay 0 ways 1 multi
+T   '(?m)^a[^q]*q$'                                dfa t 823582.0 u 803442.0 l 563752.0 s 830259.0 c 825807.0  wrong 1027.00 1237.00 1342.00 1191.00 | states 10 stay 127 ways 10 multi
+T   '(?:^|\\Gz|(?<=y))[a-z]+[^#]*\\d'              dfa t 18375.2 u 18370.8 l 13435.5 s 18938.2 c 18981.9  wrong 216.83 10.46 12.25 11.75 | states 10 stay 117 ways 10 multi
+T   '(?m)^'                                        dfa t  3570.0 u  4189.2 l  3955.2 s  3987.8 c  3990.0  wrong 0.15 0.12 0.18 0.19 | states 1 stay 0 ways 1 multi
+T   '(?m)^abc'                                     dfa t  4747.1 u  4756.7 l  4732.8 s  4907.5 c  4904.0  wrong 0.35 0.22 0.27 0.22 | states 4 stay 0 ways 2 multi
+T   'a(?>(?:c\\G)?)'                               dfa t  5829.3 u  6269.4 l  6269.5 s  5892.0 c  5918.8  wrong 0.58 0.22 0.54 0.44 | states 2 stay 0 ways 2 multi
+T   'ab|a\\Gb'                                     dfa t  3871.1 u  3923.2 l  3922.4 s  3917.0 c  3916.9  wrong 0.21 0.25 0.30 0.18 | states 3 stay 0 ways 2 multi
+T   '(?m)^item'                                    dfa t  4422.8 u  4479.7 l  4595.4 s  4478.2 c  4468.2  wrong 0.20 0.17 0.18 0.18 | states 5 stay 0 ways 2 multi

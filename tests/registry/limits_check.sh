@@ -506,6 +506,10 @@ done <<< "$anchored"
 #     r294 F1 adds one: VM_COST_MOST (emit_vm.c) is where the arithmetic of a
 #     capacity stops instead of wrapping; every capacity an artifact declares
 #     is clamped far below it, so no pattern is refused or changed by it.
+#     The one writer of a DFA written as code adds three (src/gen/state_code.h,
+#     one_writer_design.md section 2): CODE_FAIL, CODE_DONE and CODE_READ are the
+#     places a jump goes to that are no state, below 0 beside the states'
+#     numbers. Sentinels: nothing is measured against them.
 #   A NINTH KIND — A TERM OF A COST MODEL BETWEEN ANSWER-IDENTICAL FORMS:
 #     NARROW_PLACE_BYTES (src/gen/known.c, D257): the byte values a place of
 #     the match may admit for the window search to have a first byte to look
@@ -708,6 +712,9 @@ PCREC_COMP_MAXPARTS
 COMP_LEVER_ATTEMPTS
 VM_RESTORE_MIN_CODE
 VM_COST_MOST
+CODE_FAIL
+CODE_DONE
+CODE_READ
 LMWALK_K_HIT_UNMEASURED
 NARROW_PLACE_BYTES
 KS_MEAS_MAX

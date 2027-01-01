@@ -1,0 +1,703 @@
+/* src/gen/state_code.c -- THE ONE WRITER OF A DFA WRITTEN AS CODE (state_code.h).
+ *
+ * Three first-match tables say how a state is written, each a row of the design's
+ * section 3 (docs/design/dfa_engine/one_writer_design.md): `stay_forms[]` the bytes
+ * that lead back to it, `end_forms[]` what stands between those and its ways,
+ * `way_forms[]` the choice among the ways. The one form that spans states, a line
+ * of steps no byte decides, is asked before them (`write_run`).
+ *
+ * No row and no test here names a compiler (D252). ONLY WHAT IS JUMPED TO IS
+ * WRITTEN: a state gets its label when the first jump to it is. */
+#include <stdio.h>
+#include <string.h>
+
+#include "gen/clskit.h"
+#include "gen/state_code.h"
+#include "opt/mark_regs.h"
+
+/* What a line of steps asks of a state (`write_run`), kept from the state's first
+ * record on: a line can be entered at each of its states, and a record costs a set
+ * of bytes a way. */
+typedef struct {
+    bool   known, plain;    /* its record was asked for; it is one step (`plain`), */
+    int    end;             /*   with this end */
+    CodeGo go;              /*   and this way on */
+} Step;
+
+struct CodeWriter {
+    const CodeMachine *m;
+    CodeOut           *out;
+    int               *queue, nqueue, nwritten;     /* the states jumped to */
+    uint8_t           *queued;                      /* by state */
+    int               *reading;                     /* `out->reading`, to write */
+    uint8_t           *said;                        /* by reading */
+    CodeState          st, next;    /* the state being written; one a line runs on to */
+    Step              *step;                        /* by state */
+    const char        *cls;         /* the class table, once a `switch` asked for it */
+    int                ntest;       /* names of matchers and tables */
+    bool               checked;     /* `--harness=state-records` */
+    uint8_t           *held;        /*   by state: its record was held to the header */
+    int                nheld;       /*   how many */
+};
+
+/* ---- sets of bytes ---- */
+
+/* Is byte `b` in `set`? */
+static bool has(const uint8_t set[32], unsigned b)
+{
+    return set[b >> 3] >> (b & 7) & 1;
+}
+
+/* How many of the bytes `lo..hi` are in `set`. */
+static int count(const uint8_t set[32], unsigned lo, unsigned hi)
+{
+    int n = 0;
+    for (unsigned b = lo; b <= hi; b++) n += has(set, b);
+    return n;
+}
+
+/* Do `x` and `y` share a byte? */
+static bool meet(const uint8_t x[32], const uint8_t y[32])
+{
+    for (int i = 0; i < 32; i++)
+        if (x[i] & y[i]) return true;
+    return false;
+}
+
+/* Is no byte in `set`? */
+static bool none(const uint8_t set[32])
+{
+    return !meet(set, set);
+}
+
+void pcrec_code_join(uint8_t set[32], const uint8_t in[32])
+{
+    for (int i = 0; i < 32; i++) set[i] |= in[i];
+}
+
+const uint8_t (*pcrec_code_classes(Arena *a, const uint8_t *clsmap, int ncls))[32]
+{
+    uint8_t (*cls)[32] = pcrec_arena_alloc(a, (size_t)ncls * sizeof *cls);
+    for (int b = 0; b < 256; b++) cls[clsmap[b]][b >> 3] |= (uint8_t)(1u << (b & 7));
+    return (const uint8_t (*)[32])cls;
+}
+
+/* ---- records ---- */
+
+/* Do `a` and `b` go one way? */
+static bool same_go(CodeGo a, CodeGo b)
+{
+    return a.to == b.to && a.writes == b.writes;
+}
+
+void pcrec_code_add(CodeWay *way, int *n, CodeGo go, const uint8_t in[32])
+{
+    int i = 0;
+    while (i < *n && !same_go(way[i].go, go)) i++;
+    if (i == *n) way[(*n)++] = (CodeWay){ .go = go };
+    pcrec_code_join(way[i].in, in);
+}
+
+/* Refuses the record of state `s`, or of the start where `s` is negative, as every
+ * check below names it. */
+static _Noreturn void refuse(const CodeWriter *w, int s, const char *why)
+{
+    Ctx *cx = w->m->cx;
+    pcrec_ctx_fail(cx, 0, "internal error: the record of %s of %s: %s",
+                   s < 0 ? "the start" : pcrec_sb_fragf(&cx->arena, "state %d", s), w->m->stem, why);
+}
+
+/* Holds a write list of state `s` to the lists there are. */
+static void check_list(const CodeWriter *w, int s, int l)
+{
+    if (l < 0 || l >= w->m->nlist) refuse(w, s, "a write list there is none of");
+}
+
+/* Holds a jump of state `s` to the places there are. */
+static void check_go(const CodeWriter *w, int s, CodeGo g)
+{
+    const CodeMachine *m = w->m;
+    const bool there = g.to >= 0           ? g.to < m->nstate
+                     : g.to == CODE_FAIL   ? m->fail != NULL
+                     : g.to == CODE_DONE   ? m->done != NULL
+                     : g.to <= CODE_READ && CODE_READ - g.to < m->nreading;
+    if (!there) refuse(w, s, "a jump to a place there is none of");
+    check_list(w, s, g.writes);
+}
+
+/* Holds the ways `x[0..n)` of state `s` to what state_code.h promises: no byte takes
+ * two of them, and no class is in two, for a `switch` is over classes. */
+static void check_ways(const CodeWriter *w, int s, const CodeWay *x, int n)
+{
+    for (int i = 0; i < n; i++) {
+        check_go(w, s, x[i].go);
+        for (int j = 0; j < i; j++) {
+            if (meet(x[i].in, x[j].in)) refuse(w, s, "a byte takes two ways");
+            for (int c = 0; c < w->m->ncls; c++)
+                if (meet(x[i].in, w->m->cls[c]) && meet(x[j].in, w->m->cls[c]))
+                    refuse(w, s, "a class takes two ways");
+        }
+    }
+}
+
+/* Holds what state `s` does at the range's end to the same: it ends the walk. */
+static void check_end(const CodeWriter *w, int s, CodeGo g)
+{
+    check_go(w, s, g);
+    if (g.to >= 0) refuse(w, s, "an end goes to a state");
+}
+
+/* Holds state `s`'s record to what state_code.h promises. The writer would write
+ * a program from a record that breaks it, a wrong one. */
+static void check_state(CodeWriter *w, int s, const CodeState *t)
+{
+    bool nl_leaves = false;
+    check_ways(w, s, t->way, t->nway);
+    check_ways(w, s, t->end_way, t->nend_way);
+    for (int i = 0; i < t->nway; i++) {
+        if (meet(t->way[i].in, t->stay)) refuse(w, s, "a byte stays and takes a way");
+        nl_leaves |= has(t->way[i].in, '\n');
+    }
+    check_end(w, s, t->end);
+    if (t->has_end_nl) check_end(w, s, t->end_nl);
+    for (int i = 0; i < t->nend_way; i++) check_end(w, s, t->end_way[i].go);
+    if (t->has_last_nl) {
+        check_go(w, s, t->last_nl);
+        if (!nl_leaves) refuse(w, s, "the last newline has a step and no newline takes a way");
+    }
+    check_list(w, s, t->writes);
+    check_list(w, s, t->stay_writes);
+    if (t->stay_writes && none(t->stay)) refuse(w, s, "it writes behind a loop it has not");
+    w->nheld += !w->held[s];
+    w->held[s] = 1;
+}
+
+/* Holds the cases `c[0..n)` of a start to the same. */
+static void check_start(const CodeWriter *w, const CodeStart *c, int n)
+{
+    const int start = -1;
+    if (!n) check_go(w, start, (CodeGo){ CODE_FAIL, 0 });
+    for (int i = 0; i < n; i++) {
+        if (!c[i].nway) refuse(w, start, "a case has no way");
+        check_ways(w, start, c[i].way, c[i].nway);
+        if (c[i].where == CODE_AT_ZERO && c[i].nway > 1)
+            refuse(w, start, "a case asks the byte before the text");
+        if (c[i].where == CODE_AT_FROM && !w->m->from)
+            refuse(w, start, "a case asks for a place that has no name");
+        if (c[i].where == CODE_AT_OTHER && i < n - 1)
+            refuse(w, start, "a case stands behind the one for every other place");
+    }
+}
+
+/* Is there one step on from state `s`, record `t`, whatever the byte, and one end
+ * whatever follows, with nothing written on the way there? */
+static bool plain(const CodeState *t, int s)
+{
+    return t->nway == 1 && t->way->go.to >= 0 && t->way->go.to != s && none(t->stay) &&
+           !t->writes && !t->end.writes && !t->nend_way && !t->has_end_nl &&
+           (!t->has_last_nl || same_go(t->last_nl, t->way->go));
+}
+
+/* The record of state `s`, in `*t`. */
+static const CodeState *ask(CodeWriter *w, int s, CodeState *t)
+{
+    const size_t room = (size_t)(w->m->ncls + 1) * sizeof(CodeWay);
+    *t = (CodeState){ .way = memset(t->way, 0, room), .end_way = memset(t->end_way, 0, room) };
+    w->m->state(w->m->who, s, t);
+    if (w->checked) check_state(w, s, t);
+    if (!w->step[s].known) {
+        w->step[s] = (Step){ .known = true, .plain = plain(t, s), .end = t->end.to };
+        if (t->nway) w->step[s].go = t->way->go;
+    }
+    return t;
+}
+
+/* ---- tests of a byte ---- */
+
+/* The fewest intervals that hold every byte of `yes` and none of `no`. */
+static int intervals(const uint8_t yes[32], const uint8_t no[32], PcrecCpRange *iv)
+{
+    int n = 0;
+    bool open = false;
+    for (unsigned b = 0; b < 256; b++) {
+        if (has(no, b)) open = false;
+        if (!has(yes, b)) continue;
+        if (!open) iv[n++].lo = b;
+        iv[n - 1].hi = b;
+        open = true;
+    }
+    if (n && !count(no, 0, iv[0].lo)) iv[0].lo = 0;
+    if (n && !count(no, iv[n - 1].hi, 255)) iv[n - 1].hi = 255;
+    return n;
+}
+
+/* The class kit's choice for the bytes of `yes` against those of `no`, written
+ * `calls` times. */
+static void choose(const CodeWriter *w, const uint8_t yes[32], const uint8_t no[32], int calls,
+                   ClsChoice *ch)
+{
+    Ctx *cx = w->m->cx;
+    PcrecCpRange *iv = pcrec_arena_alloc(&cx->arena, 129 * sizeof *iv);
+    const int n = intervals(yes, no, iv);
+    ClsSelectIn in = { cx->opt->tune, pcrec_clskit_deny_of(pcrec_cx_denies(cx)),
+                       NULL, CLSS_SCAN, calls };
+    pcrec_clskit_select(&cx->arena, iv, n, &in, ch);
+}
+
+/* The text of a test that is true on every byte of `yes` and false on every byte
+ * of `no`, neither empty, for the byte expression `byte`: the class kit's
+ * (src/gen/clskit.h), of the set or, where only that is a compare, of the rest. */
+static const char *test_of(CodeWriter *w, const uint8_t yes[32], const uint8_t no[32],
+                           int calls, const char *byte)
+{
+    Arena *a = &w->m->cx->arena;
+    ClsChoice ch, not;
+    choose(w, yes, no, calls, &ch);
+    ClsTest t = pcrec_clskit_test(&ch);
+    if (t == CLS_TEST_KIT || t == CLS_TEST_TABLE) {
+        choose(w, no, yes, calls, &not);
+        const ClsTest u = pcrec_clskit_test(&not);
+        if (u == CLS_TEST_RANGE || u == CLS_TEST_FOLD) {
+            StrBuf s = pcrec_sb_scratch(a);
+            pcrec_sb_puts(&s, "!(");
+            pcrec_clskit_emit_inline(&s, &not, byte);
+            pcrec_sb_puts(&s, ")");
+            return s.p;
+        }
+    }
+    if (t == CLS_TEST_RANGE || t == CLS_TEST_FOLD) {
+        StrBuf s = pcrec_sb_scratch(a);
+        pcrec_clskit_emit_inline(&s, &ch, byte);
+        return s.p;
+    }
+    const char *name = pcrec_sb_fragf(a, "%s_set%d", w->m->stem, w->ntest++);
+    if (t == CLS_TEST_KIT) {
+        pcrec_clskit_emit_kit(w->out->defs, a, name, &ch.kit, 0xFFu);
+        return pcrec_clskit_read(a, t, CLST_BYTE256, name, byte);
+    }
+    int v[256];
+    for (unsigned b = 0; b < 256; b++) v[b] = has(yes, b);
+    name = pcrec_tbl_ref(w->m->cx, name, "unsigned char", v, 256);
+    return pcrec_clskit_read(a, t, CLST_BYTE256, name, byte);
+}
+
+/* The name of the table of the machine's byte classes. */
+static const char *class_table(CodeWriter *w)
+{
+    if (!w->cls) {
+        int v[256] = { 0 };
+        for (int c = 0; c < w->m->ncls; c++)
+            for (unsigned b = 0; b < 256; b++)
+                if (has(w->m->cls[c], b)) v[b] = c;
+        w->cls = pcrec_tbl_ref(w->m->cx, pcrec_sb_fragf(&w->m->cx->arena, "%s_class", w->m->stem),
+                               "unsigned char", v, 256);
+    }
+    return w->cls;
+}
+
+/* The test that the byte at `at` is the text's last, a '\n'. */
+static const char *last_newline(const CodeWriter *w)
+{
+    return pcrec_sb_fragf(&w->m->cx->arena, "at + 1 == %s && subject[at] == '\\n'",
+                          w->m->text_end);
+}
+
+/* ---- writes and jumps ---- */
+
+const char *pcrec_code_plus(Arena *a, const char *base, int k)
+{
+    return !k ? base : pcrec_sb_fragf(a, "%s %c %d", base, k < 0 ? '-' : '+', k < 0 ? -k : k);
+}
+
+/* Writes list `l`, one line an operation, for a walk that stands at `at`. */
+static void write_ops(CodeWriter *w, int l, const char *ind)
+{
+    const CodeMachine *m = w->m;
+    Arena *a = &m->cx->arena;
+    for (int i = m->opoff[l]; i < m->opoff[l + 1]; i += PCREC_MO_CELLS) {
+        const int *o = m->op + i;
+        const char *v = o[1] == PCREC_MO_REG   ? pcrec_code_plus(a, m->reg[o[2]], o[3])
+                      : o[1] == PCREC_MO_POS   ? pcrec_code_plus(a, "at", o[3])
+                      : o[1] == PCREC_MO_START ? pcrec_code_plus(a, m->start, o[3])
+                      : pcrec_sb_fragf(a, "%d", o[3]);
+        pcrec_sb_printf(w->out->b, "%s%s = %s;\n", ind, m->reg[o[0]], v);
+    }
+}
+
+/* The label of `to`: a state or a reading is then written, and the customer is told
+ * of CODE_FAIL and CODE_DONE. */
+static const char *label(CodeWriter *w, int to)
+{
+    Arena *a = &w->m->cx->arena;
+    if (to >= 0) {
+        if (!w->queued[to]) {
+            w->queued[to] = 1;
+            w->queue[w->nqueue++] = to;
+        }
+        return pcrec_sb_fragf(a, "s%d", to);
+    }
+    if (to == CODE_FAIL) {
+        w->out->failed = true;
+        return w->m->fail;
+    }
+    if (to == CODE_DONE) {
+        w->out->done = true;
+        return w->m->done;
+    }
+    const int v = CODE_READ - to;
+    if (!w->said[v]) {
+        w->said[v] = 1;
+        w->reading[w->out->nreading++] = v;
+    }
+    return pcrec_sb_fragf(a, "end%d", v);
+}
+
+/* Writes jump `g`: over the byte at `at` where `step`, unless nothing reads the
+ * position any more; its list; the `goto`. */
+static void write_go(CodeWriter *w, CodeGo g, bool step, const char *ind)
+{
+    if (step && (g.to >= 0 || g.writes)) pcrec_sb_printf(w->out->b, "%sat++;\n", ind);
+    write_ops(w, g.writes, ind);
+    pcrec_sb_printf(w->out->b, "%sgoto %s;\n", ind, label(w, g.to));
+}
+
+/* Writes jump `g` under the condition `cond`. */
+static void write_if(CodeWriter *w, const char *cond, CodeGo g, bool step, const char *ind)
+{
+    pcrec_sb_printf(w->out->b, "%sif (%s) {\n", ind, cond);
+    write_go(w, g, step, pcrec_sb_fragf(&w->m->cx->arena, "%s    ", ind));
+    pcrec_sb_printf(w->out->b, "%s}\n", ind);
+}
+
+/* ---- the choice among ways ---- */
+
+/* Some ways, and the byte that chooses: the one at `at`, stepped over where `step`,
+ * or another. */
+typedef struct {
+    const CodeWay *x;
+    int            n, most;     /* the way most bytes take, which needs no test */
+    const char    *at;
+    bool           step;
+} Ways;
+
+static bool one_way(const Ways *c) { return c->n == 1; }
+static bool two_ways(const Ways *c) { return c->n == 2; }
+static bool any_ways(const Ways *c) { (void)c; return true; }
+
+/* Row `one`: no test. */
+static void write_one(CodeWriter *w, const Ways *c, const char *ind)
+{
+    write_go(w, c->x->go, c->step, ind);
+}
+
+/* Row `test`: a test of the way of fewer bytes, then the other. */
+static void write_test(CodeWriter *w, const Ways *c, const char *ind)
+{
+    const CodeWay *few = &c->x[!c->most], *most = &c->x[c->most];
+    const char *byte = pcrec_sb_fragf(&w->m->cx->arena, "subject[%s]", c->at);
+    write_if(w, test_of(w, few->in, most->in, 1, byte), few->go, c->step, ind);
+    write_go(w, most->go, c->step, ind);
+}
+
+/* Row `switch`: over the byte's class. */
+static void write_switch(CodeWriter *w, const Ways *c, const char *ind)
+{
+    StrBuf *b = w->out->b;
+    const char *in = pcrec_sb_fragf(&w->m->cx->arena, "%s    ", ind);
+    pcrec_sb_printf(b, "%sswitch (%s[subject[%s%s]]) {\n", ind, class_table(w), c->at,
+                    c->step ? "++" : "");
+    for (int i = 0; i < c->n; i++) {
+        if (i == c->most) continue;
+        pcrec_sb_puts(b, ind);
+        for (int k = 0; k < w->m->ncls; k++)
+            if (meet(c->x[i].in, w->m->cls[k])) pcrec_sb_printf(b, "case %d: ", k);
+        pcrec_sb_puts(b, "\n");
+        write_go(w, c->x[i].go, false, in);
+    }
+    pcrec_sb_printf(b, "%sdefault:\n", ind);
+    write_go(w, c->x[c->most].go, false, in);
+    pcrec_sb_printf(b, "%s}\n", ind);
+}
+
+typedef struct {
+    const char *name;
+    bool      (*when)(const Ways *c);
+    void      (*write)(CodeWriter *w, const Ways *c, const char *ind);
+} WayForm;
+static const WayForm way_forms[] = {
+    { "one",    one_way,  write_one },
+    { "test",   two_ways, write_test },
+    { "switch", any_ways, write_switch },
+};
+
+/* Writes the choice among the `n` ways `x` by the byte `at` names, stepped over
+ * where `step`. */
+static void write_ways(CodeWriter *w, const CodeWay *x, int n, const char *at, bool step,
+                       const char *ind)
+{
+    Ways c = { x, n, 0, at, step };
+    for (int i = 1; i < n; i++)
+        if (count(x[i].in, 0, 255) > count(x[c.most].in, 0, 255)) c.most = i;
+    PCREC_FIRST_ROW(way_forms, r, r->when(&c))->write(w, &c, ind);
+}
+
+/* ---- the bytes that stay ---- */
+
+/* The test that a byte stays in `s`, which has ways on, written `calls` times. */
+static const char *stay_test(CodeWriter *w, const CodeState *s, int calls)
+{
+    uint8_t leave[32] = { 0 };
+    for (int i = 0; i < s->nway; i++) pcrec_code_join(leave, s->way[i].in);
+    return test_of(w, s->stay, leave, calls, "subject[at]");
+}
+
+static bool stays_never(const CodeState *s) { return none(s->stay); }
+static bool stays_always(const CodeState *s) { return !s->nway && !s->stay_writes; }
+static bool stays_always_writes(const CodeState *s) { return !s->nway; }
+static bool stays_writes(const CodeState *s) { return s->stay_writes != 0; }
+static bool stays_any(const CodeState *s) { (void)s; return true; }
+
+/* Row `none`. */
+static void write_no_loop(CodeWriter *w, const CodeState *s) { (void)w; (void)s; }
+
+/* Row `all`: no other byte can come. */
+static void write_all(CodeWriter *w, const CodeState *s)
+{
+    (void)s;
+    pcrec_sb_printf(w->out->b, "    at = %s;\n", w->m->end);
+}
+
+/* Row `all-writes`. */
+static void write_all_writes(CodeWriter *w, const CodeState *s)
+{
+    StrBuf *b = w->out->b;
+    pcrec_sb_printf(b, "    if (at < %s) {\n        at = %s;\n", w->m->end, w->m->end);
+    write_ops(w, s->stay_writes, "        ");
+    pcrec_sb_puts(b, "    }\n");
+}
+
+/* Row `loop-writes`: the list runs once, and only where a byte stayed. */
+static void write_loop_writes(CodeWriter *w, const CodeState *s)
+{
+    StrBuf *b = w->out->b;
+    const char *test = stay_test(w, s, 2);
+    pcrec_sb_printf(b, "    if (at < %s && %s) {\n", w->m->end, test);
+    pcrec_sb_printf(b, "        do at++; while (at < %s && %s);\n", w->m->end, test);
+    write_ops(w, s->stay_writes, "        ");
+    pcrec_sb_puts(b, "    }\n");
+}
+
+/* Row `loop`. */
+static void write_loop(CodeWriter *w, const CodeState *s)
+{
+    pcrec_sb_printf(w->out->b, "    while (at < %s && %s) at++;\n", w->m->end,
+                    stay_test(w, s, 1));
+}
+
+typedef struct {
+    const char *name;
+    bool      (*when)(const CodeState *s);
+    void      (*write)(CodeWriter *w, const CodeState *s);
+} StayForm;
+static const StayForm stay_forms[] = {
+    { "none",        stays_never,         write_no_loop },
+    { "all",         stays_always,        write_all },
+    { "all-writes",  stays_always_writes, write_all_writes },
+    { "loop-writes", stays_writes,        write_loop_writes },
+    { "loop",        stays_any,           write_loop },
+};
+
+/* ---- between the loop and the ways ---- */
+
+/* Writes what a walk that stands at the range's end in `s` does: by the text's end,
+ * the last newline, the byte that follows. */
+static void write_end(CodeWriter *w, const CodeState *s, const char *ind)
+{
+    if (!s->nend_way && !s->has_end_nl) {
+        write_go(w, s->end, false, ind);
+        return;
+    }
+    const struct { bool on; const char *cond; CodeGo go; } first[] = {
+        { true, pcrec_sb_fragf(&w->m->cx->arena, "at == %s", w->m->text_end), s->end },
+        { s->has_end_nl, last_newline(w), s->end_nl },
+    };
+    for (int i = 0; i < 2; i++) {
+        if (!first[i].on) continue;
+        if (first[i].go.writes)
+            write_if(w, first[i].cond, first[i].go, false, ind);
+        else
+            pcrec_sb_printf(w->out->b, "%sif (%s) goto %s;\n", ind, first[i].cond,
+                            label(w, first[i].go.to));
+    }
+    if (s->nend_way) write_ways(w, s->end_way, s->nend_way, "at", false, ind);
+    else             write_go(w, s->end, false, ind);
+}
+
+/* Is the end of `s` one jump whatever stands there, which writes what `s` writes
+ * before a byte: one write serves both? */
+static bool end_alone(const CodeState *s)
+{
+    return !s->nend_way && !s->has_end_nl && !s->has_last_nl && s->end.writes == s->writes;
+}
+
+static bool end_only(const CodeState *s) { return !s->nway; }
+static bool end_is_the_way(const CodeState *s)
+{
+    return end_alone(s) && s->nway == 1 && !s->way->go.writes && s->way->go.to < 0 &&
+           s->way->go.to == s->end.to;
+}
+static bool end_any(const CodeState *s) { (void)s; return true; }
+
+/* Row `only`: no byte can follow. */
+static void write_end_only(CodeWriter *w, const CodeState *s)
+{
+    write_end(w, s, "    ");
+}
+
+/* Row `with-the-way`: the walk is over here, byte or none. */
+static void write_end_with_way(CodeWriter *w, const CodeState *s)
+{
+    write_go(w, s->end, false, "    ");
+}
+
+/* Row `after-writes`: the write once, for the end and the byte. */
+static void write_end_after(CodeWriter *w, const CodeState *s)
+{
+    write_ops(w, s->writes, "    ");
+    write_if(w, pcrec_sb_fragf(&w->m->cx->arena, "at == %s", w->m->end),
+             (CodeGo){ s->end.to, 0 }, false, "    ");
+}
+
+/* Row `tested`: the end, the last newline, and only then what `s` writes before a
+ * byte, which neither of them may see. */
+static void write_end_tested(CodeWriter *w, const CodeState *s)
+{
+    pcrec_sb_printf(w->out->b, "    if (at == %s) {\n", w->m->end);
+    write_end(w, s, "        ");
+    pcrec_sb_puts(w->out->b, "    }\n");
+    if (s->has_last_nl) write_if(w, last_newline(w), s->last_nl, true, "    ");
+    write_ops(w, s->writes, "    ");
+}
+
+typedef struct {
+    const char *name;
+    bool      (*when)(const CodeState *s);
+    void      (*write)(CodeWriter *w, const CodeState *s);
+    bool        finished;       /* nothing of the state comes behind it */
+} EndForm;
+static const EndForm end_forms[] = {
+    { "only",         end_only,       write_end_only,     true },
+    { "with-the-way", end_is_the_way, write_end_with_way, true },
+    { "after-writes", end_alone,      write_end_after,    false },
+    { "tested",       end_any,        write_end_tested,   false },
+};
+
+/* ---- states ---- */
+
+/* The step of state `s` as a line of steps sees it. */
+static const Step *step_of(CodeWriter *w, int s)
+{
+    if (!w->step[s].known) ask(w, s, &w->next);
+    return &w->step[s];
+}
+
+/* Writes the steps from state `s` on that no byte decides as ONE step over all of
+ * their bytes, where there are two or more; false: there are not. A literal is
+ * such a run, `.{9}` another. As a state each, gcc's work on the function grows
+ * with the square of their number (review r418 F1).
+ *
+ * The run stops at a state with a choice, a loop or another end, and behind a step
+ * that writes: a walk that enters the run half way, from another branch, then
+ * writes no list a second time. Each state of a line that is jumped to walks the
+ * rest of it, a few instructions a step: the square of the states, which the limit
+ * on a machine's states bounds. */
+static bool write_run(CodeWriter *w, int s)
+{
+    const Step *k = step_of(w, s);
+    const int end = k->end;
+    CodeGo last = { s, 0 };
+    int n = 0;
+    while (n < w->m->nstate && !last.writes && k->plain && k->end == end) {
+        last = k->go;
+        n++;
+        k = step_of(w, last.to);
+    }
+    if (n < 2) return false;
+    pcrec_sb_printf(w->out->b, "    if (%s - at < %d) goto %s;\n    at += %d;\n", w->m->end, n,
+                    label(w, end), n);
+    write_go(w, last, false, "    ");
+    return true;
+}
+
+/* Writes state `n`. */
+static void write_state(CodeWriter *w, int n)
+{
+    pcrec_sb_printf(w->out->b, "s%d:\n", n);
+    const CodeState *s = ask(w, n, &w->st);
+    if (write_run(w, n)) return;
+    PCREC_FIRST_ROW(stay_forms, r, r->when(s))->write(w, s);
+    const EndForm *e = PCREC_FIRST_ROW(end_forms, r, r->when(s));
+    e->write(w, s);
+    if (!e->finished) write_ways(w, s->way, s->nway, "at", true, "    ");
+}
+
+bool pcrec_code_next(CodeWriter *w)
+{
+    if (w->nwritten == w->nqueue) {
+        if (w->checked)
+            fprintf(stderr, "STATERECORDS %s states=%d checked=%d\n", w->m->stem, w->nwritten,
+                    w->nheld);
+        return false;
+    }
+    write_state(w, w->queue[w->nwritten++]);
+    return true;
+}
+
+/* A case is dropped where the one behind it goes the same way, both without asking
+ * the byte before; from the last one back, up to the first that does not. */
+void pcrec_code_start(CodeWriter *w, CodeStart *c, int n, const char *ind)
+{
+    if (w->checked) check_start(w, c, n);
+    if (!n) {
+        write_go(w, (CodeGo){ CODE_FAIL, 0 }, false, ind);
+        return;
+    }
+    while (n > 1 && c[n - 2].nway == 1 && c[n - 1].nway == 1 &&
+           same_go(c[n - 2].way->go, c[n - 1].way->go)) {
+        c[n - 2] = c[n - 1];
+        n--;
+    }
+    const char *in = pcrec_sb_fragf(&w->m->cx->arena, "%s    ", ind);
+    for (int i = 0; i < n; i++) {
+        const bool tested = i < n - 1;
+        if (tested)
+            pcrec_sb_printf(w->out->b, "%sif (at == %s) {\n", ind,
+                            c[i].where == CODE_AT_ZERO ? "0" : w->m->from);
+        write_ways(w, c[i].way, c[i].nway, "at - 1", false, tested ? in : ind);
+        if (tested) pcrec_sb_printf(w->out->b, "%s}\n", ind);
+    }
+}
+
+CodeWriter *pcrec_code_open(const CodeMachine *m, CodeOut *out)
+{
+    Arena *a = &m->cx->arena;
+    CodeWriter *w = pcrec_arena_alloc(a, sizeof *w);
+    const size_t room = (size_t)(m->ncls + 1) * sizeof(CodeWay);
+    w->m = m;
+    w->out = out;
+    w->queue = pcrec_arena_alloc(a, (size_t)m->nstate * sizeof *w->queue);
+    w->queued = pcrec_arena_alloc(a, (size_t)m->nstate);
+    w->reading = pcrec_arena_alloc(a, (size_t)(m->nreading + 1) * sizeof *w->reading);
+    w->said = pcrec_arena_alloc(a, (size_t)m->nreading + 1);
+    w->step = pcrec_arena_alloc(a, (size_t)m->nstate * sizeof *w->step);
+    w->held = pcrec_arena_alloc(a, (size_t)m->nstate);
+    w->st.way = pcrec_arena_alloc(a, room);
+    w->st.end_way = pcrec_arena_alloc(a, room);
+    w->next.way = pcrec_arena_alloc(a, room);
+    w->next.end_way = pcrec_arena_alloc(a, room);
+    w->checked = pcrec_harness_lever_on(pcrec_harness_of(m->cx), LEVER_STATE_RECORDS);
+    out->reading = w->reading;
+    out->nreading = 0;
+    out->failed = out->done = false;
+    return w;
+}

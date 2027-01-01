@@ -1,0 +1,11 @@
+gen2    --engine=dfa               patterns 10000 refused     5 timeouts 0 with a group step  3809 MOVERS 0; lever: 24410 states checked, wrong or refused 0 [] []
+gen2    --engine=dfa -e utf8 -i    patterns 10000 refused     8 timeouts 0 with a group step  4629 MOVERS 0; lever: 92450 states checked, wrong or refused 0 [] []
+gen2    --engine=dfa --tune=-2     patterns 10000 refused     5 timeouts 0 with a group step  3809 MOVERS 0; lever: 24410 states checked, wrong or refused 0 [] []
+tgen    --engine=dfa               patterns 10000 refused  4134 timeouts 0 with a group step  4343 MOVERS 0; lever: 24147 states checked, wrong or refused 0 [] []
+edge    --engine=dfa               patterns    57 refused    31 timeouts 0 with a group step    26 MOVERS 0; lever: 448060 states checked, wrong or refused 0 [] []
+corpus  --engine=dfa               patterns  7386 refused  2415 timeouts 0 with a group step   420 MOVERS 0; lever: 8393 states checked, wrong or refused 0 [] []
+corpus  --engine=dfa --tune=-2     patterns  7386 refused  2415 timeouts 0 with a group step   420 MOVERS 0; lever: 8393 states checked, wrong or refused 0 [] []
+corpus  default                    patterns  7386 refused   583 timeouts 0 with a group step     0 MOVERS 0; lever: 0 states checked, wrong or refused 0 [] []
+corpus  --tune=-2                  patterns  7386 refused   583 timeouts 0 with a group step     0 MOVERS 0; lever: 0 states checked, wrong or refused 0 [] []
+corpus  --engine=dfa -e utf8 --ucp patterns  7386 refused  2609 timeouts 0 with a group step   411 MOVERS 0; lever: 51549 states checked, wrong or refused 0 [] []
+movers: DONE rc=0

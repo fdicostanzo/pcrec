@@ -1,0 +1,35 @@
+cells 1683, noise |u-t| median 0.70 cycles, p95 11.3 %; better 1369, worse 1, summed -38887 cycles -> part 1 holds
+classes asked 211, over the mark 1 -> part 2 FAILS [('kind=L short=1', 27, 0.64, 6.7)]
+VERDICT FAIL
+the classes nearest the mark: ['kind=L short=1 (27): +0.64 cycles, +6.7 %', 'kind=E start=any (84): -1.92 cycles, -5.0 %', 'kind=L start=any (32): -2.81 cycles, -7.2 %', 'states=10+ bynext=1 (21): -2.93 cycles, -7.4 %', 'states=4-9 short=1 (56): -1.33 cycles, -10.5 %', 'engine=vm start=any (119): -10.67 cycles, -15.3 %']
+worse cells:
+  372:T dfa "(?i:\\G)*" t 26474.0 u 26548.2 s 30183.7 n 30167.7, instructions 67886 to 67887, spread over placements t 6394 s 1565
+cells with more instructions: 9 of 1683; instructions a unit, median of new over today 0.68
+   by kind {'L': 3, 'E': 4, 'T': 2} of {'M': 454, 'M1': 464, 'E': 455, 'L': 206, 'T': 104}
+   by engine {'dfa': 6, 'vm': 3} of {'dfa': 882, 'vm': 801}
+   by start {'one': 2, 'any': 7} of {'one': 1272, 'any': 411}
+   by stay {'0': 7, '1-9': 1, '10+': 1} of {'0': 1327, '1-9': 187, '10+': 169}
+   by ways {'0-2': 7, '4-5': 1, '3': 1} of {'0-2': 1250, '3': 317, '4-5': 45, '6+': 71}
+   by states {'4-9': 3, '1-3': 5, '10+': 1} of {'1-3': 956, '4-9': 582, '10+': 145}
+   by bynext {'0': 8, '1': 1} of {'0': 1541, '1': 142}
+   by short {'1': 2, '0': 7} of {'1': 225, '0': 1458}
+median cycles a unit, today / again / new / new out of line:
+   no state stays  M1  377 cells  25.2  26.0  15.0  15.5   instructions 84 to 52   wrong guesses 0.00 to 0.00
+   no state stays  M   375 cells  22.8  22.7  13.8  15.1   instructions 86 to 51   wrong guesses 0.02 to 0.00
+   no state stays  L   129 cells  22.8  23.1  16.3  19.1   instructions 81 to 49   wrong guesses 0.02 to 0.00
+   no state stays  E   365 cells  21.7  22.3  13.2  13.4   instructions 53 to 32   wrong guesses 0.10 to 0.01
+   no state stays  T    81 cells  11617.2  11645.6  7648.6  7652.1   instructions 32963 to 25651   wrong guesses 18.88 to 3.14
+   a state stays   M1   87 cells  92.0  93.8  49.1  49.4   instructions 302 to 176   wrong guesses 0.07 to 0.00
+   a state stays   M    79 cells  87.6  90.6  51.3  50.1   instructions 271 to 167   wrong guesses 0.34 to 0.06
+   a state stays   L    77 cells  81.5  82.4  43.2  45.5   instructions 250 to 157   wrong guesses 1.58 to 1.31
+   a state stays   E    90 cells  21.8  21.1  16.2  17.0   instructions 65 to 43   wrong guesses 0.03 to 0.00
+   a state stays   T    23 cells  22364.2  21369.6  11111.0  10994.8   instructions 55076 to 38396   wrong guesses 36.90 to 6.74
+copying, where s and n differ:
+   dfa: 131 cells, median s - n -0.43 cycles, summed (capped) -909; 39 patterns, object text s +132025 against n, whole object +132025
+   vm: 801 cells, median s - n -1.48 cycles, summed (capped) -4278; 235 patterns, object text s -18481 against n, whole object -18481
+size bytes s against today over 492 patterns: today median 24796; median -2187, least -265463, most +1102, grows on 7
+size bytes n against today over 492 patterns: today median 24796; median -2180, least -265437, most +1102, grows on 7
+size text  s against today over 492 patterns: today median 3280; median -544, least -19864, most +94573, grows on 40
+size text  n against today over 492 patterns: today median 3280; median -524, least -19864, most +58356, grows on 33
+size obj   s against today over 492 patterns: today median 3638; median -694, least -144154, most +1912, grows on 12
+size obj   n against today over 492 patterns: today median 3638; median -648, least -177420, most +560, grows on 8

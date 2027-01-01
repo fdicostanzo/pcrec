@@ -1,0 +1,10 @@
+log-class      M1  167 B  t   1018 cyc, wrong 19.31 | u    932 cyc, wrong 16.14 | l    410 cyc, wrong  0.01 | s    404 cyc, wrong  0.02 | c    409 cyc, wrong  0.01
+log-class      M   167 B  t    987 cyc, wrong 15.65 | u   1041 cyc, wrong 19.25 | l    447 cyc, wrong  0.32 | s    417 cyc, wrong  0.29 | c    424 cyc, wrong  0.29
+comma-8-lazy   M1  119 B  t    926 cyc, wrong 14.04 | u    981 cyc, wrong 16.05 | l    285 cyc, wrong  0.01 | s    297 cyc, wrong  0.00 | c    316 cyc, wrong  0.01
+comma-8-lazy   M   119 B  t    902 cyc, wrong 12.32 | u    901 cyc, wrong 12.41 | l    323 cyc, wrong  0.12 | s    312 cyc, wrong  0.12 | c    324 cyc, wrong  0.12
+comma-8-class  M1  119 B  t    972 cyc, wrong 12.03 | u    989 cyc, wrong 18.01 | l    299 cyc, wrong  0.01 | s    321 cyc, wrong  0.02 | c    316 cyc, wrong  0.01
+comma-8-class  M   119 B  t    896 cyc, wrong 11.69 | u    896 cyc, wrong 12.79 | l    312 cyc, wrong  0.16 | s    343 cyc, wrong  0.26 | c    329 cyc, wrong  0.24
+syslog         M1   51 B  t    368 cyc, wrong  2.83 | u    361 cyc, wrong  2.79 | l    151 cyc, wrong  0.01 | s    143 cyc, wrong  0.00 | c    142 cyc, wrong  0.00
+syslog         M    51 B  t    371 cyc, wrong  6.25 | u    374 cyc, wrong  6.98 | l    178 cyc, wrong  0.41 | s    144 cyc, wrong  0.01 | c    146 cyc, wrong  0.01
+words-16       M1   91 B  t    859 cyc, wrong 18.97 | u    853 cyc, wrong 18.90 | l    299 cyc, wrong  0.01 | s    300 cyc, wrong  0.01 | c    301 cyc, wrong  0.01
+words-16       M    91 B  t    998 cyc, wrong 24.13 | u   1023 cyc, wrong 25.02 | l    301 cyc, wrong  0.01 | s    302 cyc, wrong  0.01 | c    300 cyc, wrong  0.01
