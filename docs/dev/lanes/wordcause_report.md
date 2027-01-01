@@ -100,6 +100,7 @@ My leaning: both rows. Text that comes once is the usual case for a matcher, and
 ## STATE AT HANDOFF
 
 STATE: done. Questions 1 to 3 answered; nothing built, nothing under `src/`, `tests/` or `docs/spec/` changed; `lane/walkerc` not touched. No wrong answer seen.
+OWED: none.
 Not done: clang (not run). Not measured: the range with these rows, and the same limit on real lists with p between 0.75 and 0.95.
 For after 01:30, one job, only if the owner wants the figures from a quiet box: `wc.py build` with arms `t,u,m,c,d,l,e,h`, then `wc.py pmu OUT CORE 20` (about 5 minutes).
 Patterns for the suite: none was wrong or questionable.
