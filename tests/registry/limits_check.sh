@@ -515,6 +515,10 @@ done <<< "$anchored"
 #     the match may admit for the window search to have a first byte to look
 #     for. No bound: it picks a search and refuses nothing. It goes with the
 #     temporary row `narrow-place`.
+#     FEW_BYTES, MANY_WAYS (src/gen/state_code.c): how many bytes may stay in a
+#     state, and beside how many ways, for the `switch` to send them back
+#     instead of a loop in front of it. Two texts of one state; counted
+#     instructions, recorded at the constants.
 #     LMWALK_K_HIT_UNMEASURED (src/gen/lmwalk.c, [LANDWALK] stage 1): the
 #     constant cost the landmark walk's rarity row charges each landmark hit
 #     beside its expected backward walk. It accepts, rejects and promises
@@ -715,6 +719,8 @@ VM_COST_MOST
 CODE_FAIL
 CODE_DONE
 CODE_READ
+FEW_BYTES
+MANY_WAYS
 LMWALK_K_HIT_UNMEASURED
 NARROW_PLACE_BYTES
 KS_MEAS_MAX

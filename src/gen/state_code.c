@@ -514,6 +514,11 @@ static void write_ways(CodeWriter *w, const CodeWay *x, int n, const char *at, b
 
 /* ---- the bytes that stay ---- */
 
+/* Row `way`: at most so many bytes stay, beside at least so many ways. */
+#ifndef FEW_BYTES    /* docs/dev/lanes/walkerfix_evidence/variants.sh tries others */
+enum { FEW_BYTES = 2, MANY_WAYS = 5 };
+#endif
+
 /* The test that a byte stays in `s`, which has ways on, written `calls` times. */
 static const char *stay_test(CodeWriter *w, const CodeState *s, int calls)
 {
@@ -522,13 +527,29 @@ static const char *stay_test(CodeWriter *w, const CodeState *s, int calls)
     return test_of(w, s->stay, leave, calls, "subject[at]");
 }
 
-static bool stays_never(const CodeState *s) { return none(s->stay); }
-static bool stays_always(const CodeState *s) { return !s->nway && !s->stay_writes; }
-static bool stays_always_writes(const CodeState *s) { return !s->nway; }
-static bool stays_writes(const CodeState *s) { return s->stay_writes != 0; }
-static bool stays_any(const CodeState *s) { (void)s; return true; }
+static bool stays_never(const CodeWriter *w, const CodeState *s) { (void)w; return none(s->stay); }
+static bool stays_always(const CodeWriter *w, const CodeState *s) { (void)w; return !s->nway && !s->stay_writes; }
+static bool stays_always_writes(const CodeWriter *w, const CodeState *s) { (void)w; return !s->nway; }
+static bool stays_writes(const CodeWriter *w, const CodeState *s) { (void)w; return s->stay_writes != 0; }
+/* Few bytes stay beside many ways: the `switch` that tells the ways apart reads the
+ * byte anyway, and can send it back here as one way more. A loop in front of it is a
+ * test of its own at every visit, and pays only where the byte comes again and again:
+ * a wide set does, one letter and its other case, in a list of words, do not. Not where
+ * a way holds a byte of a class that stays (a '\n' that leaves): a `switch` is over
+ * classes. The two numbers are counted, not derived, on lists of words and 80 other
+ * patterns (docs/dev/lanes/walkerfix_report.md, "The few-byte row"). */
+static bool stays_few(const CodeWriter *w, const CodeState *s)
+{
+    if (count(s->stay, 0, 255) > FEW_BYTES || s->nway < MANY_WAYS) return false;
+    for (int c = 0; c < w->m->ncls; c++)
+        if (pcrec_code_meet(s->stay, w->m->cls[c]))
+            for (int i = 0; i < s->nway; i++)
+                if (pcrec_code_meet(s->way[i].in, w->m->cls[c])) return false;
+    return true;
+}
+static bool stays_any(const CodeWriter *w, const CodeState *s) { (void)w; (void)s; return true; }
 
-/* Row `none`. */
+/* Rows `none` and `way`. */
 static void write_no_loop(CodeWriter *w, const CodeState *s) { (void)w; (void)s; }
 
 /* Row `all`: no other byte can come. */
@@ -567,15 +588,17 @@ static void write_loop(CodeWriter *w, const CodeState *s)
 
 typedef struct {
     const char *name;
-    bool      (*when)(const CodeState *s);
+    bool      (*when)(const CodeWriter *w, const CodeState *s);
     void      (*write)(CodeWriter *w, const CodeState *s);
+    bool        way;            /* the bytes are one more of the state's ways, back to it */
 } StayForm;
 static const StayForm stay_forms[] = {
-    { "none",        stays_never,         write_no_loop },
-    { "all",         stays_always,        write_all },
-    { "all-writes",  stays_always_writes, write_all_writes },
-    { "loop-writes", stays_writes,        write_loop_writes },
-    { "loop",        stays_any,           write_loop },
+    { "none",        stays_never,         write_no_loop,     false },
+    { "all",         stays_always,        write_all,         false },
+    { "all-writes",  stays_always_writes, write_all_writes,  false },
+    { "loop-writes", stays_writes,        write_loop_writes, false },
+    { "way",         stays_few,           write_no_loop,     true },
+    { "loop",        stays_any,           write_loop,        false },
 };
 
 /* ---- between the loop and the ways ---- */
@@ -716,7 +739,9 @@ static void write_state(CodeWriter *w, int n)
     pcrec_sb_printf(w->out->b, "s%d:\n", n);
     const CodeState *s = ask(w, n, &w->st);
     if (write_run(w, n)) return;
-    PCREC_FIRST_ROW(stay_forms, r, r->when(s))->write(w, s);
+    const StayForm *f = PCREC_FIRST_ROW(stay_forms, r, r->when(w, s));
+    f->write(w, s);
+    if (f->way) pcrec_code_add(w->st.way, &w->st.nway, (CodeGo){ n, 0 }, s->stay);
     const EndForm *e = PCREC_FIRST_ROW(end_forms, r, r->when(s));
     e->write(w, s);
     if (!e->finished) write_ways(w, s->way, s->nway, "at", true, "    ");

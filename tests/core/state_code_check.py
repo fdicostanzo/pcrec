@@ -18,11 +18,12 @@ BIN, WORK, HARNESS = sys.argv[1:4]
 # the machine's pattern, and the group whose end it keeps in r0 (0: none)
 PATTERNS = {'groups': (rb'\A([ab]+),([ab]+)$', 1), 'ends': (rb'\Aab?', 0), 'behind': (rb'\Aa+(?!\Z)', 0), 'follows': (rb'\Aa(?=\Z|,)', 0),
             'atend': (rb'(?s)\A.{0,2}\Z', 0), 'everybyte': (rb'(?s)\A(?:.?|..\n*)\Z', 0), 'before': (rb'(?s)\A.{0,2}(?=.)', 0), 'marked': (rb'(?s)\A()....', 1), 'firstway': (rb'\Ab', 0),
-            'waywrites': (rb'(?s)\A(?=.)', 0), 'whole': (rb'(?s)\Aa.*', 0), 'notlast': (rb'\Aa(?!\n?\Z)', 0), 'lastline': (rb'\A[^,a]*$\n', 0)}
+            'waywrites': (rb'(?s)\A(?=.)', 0), 'whole': (rb'(?s)\Aa.*', 0), 'notlast': (rb'\Aa(?!\n?\Z)', 0), 'lastline': (rb'\A[^,a]*$\n', 0),
+            'fewstay': (rb'\Aa*(?:b|,|\nb|(?=x))', 0), 'fewshared': (rb'\Aa*(?:b|,|\nb|(?=x))', 0)}
 # machines over a range that ends before the text does: where the walk of [ab]* says it ended, by the rest behind the range
 RANGES = {'rangeway': lambda n, rest: n if not rest else n - 2 if rest[:1] == b',' else n - 1 if rest[:1] == b'\n' else -1,
           'rangenl': lambda n, rest: n - 1 if rest == b'\n' else n}
-MACHINES, BROKEN = 17, 38
+MACHINES, BROKEN = 19, 38
 fails = 0
 
 
@@ -39,6 +40,7 @@ with open(src, 'w') as f:
 if r.returncode:
     say(False, 'a machine is refused: ' + r.stderr[:400])
     sys.exit(1)
+src_text = r.stdout
 g = subprocess.run(shlex.split(os.environ.get('CC') or 'gcc') + ['-O1', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-shared', '-fPIC', '-o', lib, src],
                    capture_output=True, text=True, timeout=120)
 if g.returncode:
@@ -93,7 +95,9 @@ wrong = [(t, s) for t in TEXTS if len(t) < 4 for s in range(len(t) + 1)
          if ask('zerofirst', t, s)[0] != (s + 1 if t[s:s + 1] and t[s] in b'ab' and (not s or t[s - 1] in b'ab') else -1)]
 say(not wrong, 'machine zerofirst begins at 0 without the byte before, elsewhere by it%s' % ''.join('; wrong: %r from %d' % w for w in wrong[:3]))
 # no answer shows a read of the byte before the text, so the text is asked: the test for 0 stands in front of it
-before = {m[1]: (m[2].find('subject[at - 1]'), m[2].find('if (at == 0)')) for m in re.finditer(r'(?s)\nlong (\w+)\((.*?)\n}\n', r.stdout) if 'subject[at - 1]' in m[2]}
+loops = {n: 'while (' in re.search(r'(?s)\nlong %s\((.*?)\n}\n' % n, src_text)[1] for n in ('fewstay', 'fewshared', 'groups')}
+say(loops == {'fewstay': False, 'fewshared': True, 'groups': True}, 'a byte that stays beside many ways has no loop, but where its class has a way, or the ways are few: %s' % loops)
+before = {m[1]: (m[2].find('subject[at - 1]'), m[2].find('if (at == 0)')) for m in re.finditer(r'(?s)\nlong (\w+)\((.*?)\n}\n', src_text) if 'subject[at - 1]' in m[2]}
 say('zerofirst' in before and all(0 <= zero < byte for byte, zero in before.values()),
     'no start reads the byte before the text: %s' % (', '.join('%s (test for 0 at %d, read at %d)' % (k, v[1], v[0]) for k, v in before.items()) or 'no machine asks that byte'))
 r = subprocess.run([BIN, 'refuse'], capture_output=True, text=True, timeout=60)

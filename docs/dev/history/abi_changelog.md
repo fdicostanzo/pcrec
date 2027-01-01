@@ -28,8 +28,8 @@ the bump's own commit.**
   (`<PREFIX>_DFA_SCAN "attempt"`) IS WRITTEN AS PLAIN CODE, also where it is one part of a
   compound artifact (`^a|b$`). Its tables of label addresses and its accept tables are gone, and its class table stands
   only where a `switch` reads it: at most one label a state, a test or a `switch` on the byte, a loop where a byte leads
-  a state back to itself, and a byte set tested by more than one place written once. Its locals are `at`, `end` and
-  `last`. A group step (`<prefix>__groups`) takes the same spelling, its object code unchanged at the default tuning. No
+  a state back to itself (in a state of five ways or more only where more than two byte values do), and a byte set tested by more than one place written once. Its locals are `at`, `end` and
+  `last`. A group step (`<prefix>__groups`) takes the same spelling, its object code unchanged at the default tuning but where that last rule takes a loop away. No
   stamp's value moves but `<PREFIX>_ENGINE_WHY`, where it quotes the bytes of a text that was too large, or where that
   text now fits (`limits.md` §8.1). In the listings the part table loses row P2 `not-copyable` and the `part-layout` section of
   `--emit-facts` its column `copyable`: no part is one a compiler refuses to copy, so `--part-layout` and its two

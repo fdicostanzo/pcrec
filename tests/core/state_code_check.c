@@ -19,10 +19,11 @@
 #include "gen/state_code.h"
 #include "opt/mark_regs.h"
 
-enum { A, B, COMMA, NL, REST, NCLS };
+enum { A, B, COMMA, NL, X, REST, NCLS };      /* 'x' and the other bytes go together (BIT_REST) but where a machine says BIT_X */
 enum { BIT_A = 1 << A, BIT_B = 1 << B, BIT_COMMA = 1 << COMMA, BIT_NL = 1 << NL,
-       BIT_REST = 1 << REST, ALL = (1 << NCLS) - 1, WORD = BIT_A | BIT_B,
-       ONE_NL = 1 << NCLS, REST_LESS_NL = 1 << (NCLS + 1) };   /* parts of REST where it holds '\n' (`joined`) */
+       BIT_X = 1 << X, NOT_X = 1 << REST, BIT_REST = BIT_X | NOT_X, ALL = (1 << NCLS) - 1, WORD = BIT_A | BIT_B,
+       ONE_NL = 1 << NCLS, REST_LESS_NL = 1 << (NCLS + 1),     /* parts of REST where it holds '\n' (`joined`) */
+       A_LESS_NL = 1 << (NCLS + 2) };      /* .. and of A where that does (`joined_a`) */
 
 /* the write lists: `last` is register 0, `r0` register 1 */
 enum { L_NONE, L_LAST, L_LAST1, L_LAST2, L_R02, NLIST };
@@ -44,7 +45,7 @@ typedef struct {
     HWay   end_way[3];
     HWay   last_nl;     /* the same */
     int    writes;
-    HWay   way[4];
+    HWay   way[5];
 } HState;
 typedef struct { CodeWhere where; HWay way[3]; } HStart;
 typedef struct {
@@ -53,6 +54,7 @@ typedef struct {
     HState      st[4];
     int         start[3];   /* at 0, at `from`, elsewhere: a state or CODE_FAIL */
     bool        joined;     /* '\n' is in the class of the rest */
+    bool        joined_a;   /* .. of 'a' */
     bool        no_fail, no_done, no_from;      /* the name is not given */
     bool        every_byte; /* the customer says that any byte can come */
     bool        by_cases;   /* starts by these instead */
@@ -66,11 +68,12 @@ static void set_of(uint8_t set[32], int classes)
 {
     for (int c = 0; c < NCLS; c++)
         if (classes >> c & 1) pcrec_code_join(set, cls[c]);
-    uint8_t nl[32] = { 0 }, less[32];
+    uint8_t nl[32] = { 0 }, less[32], a[32];
     nl['\n' >> 3] = 1u << ('\n' & 7);
-    for (int i = 0; i < 32; i++) less[i] = cls[REST][i] & (uint8_t)~nl[i];
+    for (int i = 0; i < 32; i++) less[i] = cls[REST][i] & (uint8_t)~nl[i], a[i] = cls[A][i] & (uint8_t)~nl[i];
     if (classes & ONE_NL) pcrec_code_join(set, nl);
-    if (classes & REST_LESS_NL) pcrec_code_join(set, less);
+    if (classes & REST_LESS_NL) pcrec_code_join(set, less), pcrec_code_join(set, cls[X]);
+    if (classes & A_LESS_NL) pcrec_code_join(set, a);
 }
 
 static void add(CodeWay *way, int *n, const HWay *h, int most)
@@ -90,12 +93,16 @@ static void fill(const void *who, int s, CodeState *o)
     o->writes = h->writes;
     if (h->last_nl.classes) o->has_last_nl = true, o->last_nl = h->last_nl.go;
     if (h->end_nl.classes) o->has_end_nl = true, o->end_nl = h->end_nl.go;
-    add(o->way, &o->nway, h->way, 4);
+    add(o->way, &o->nway, h->way, 5);
     add(o->end_way, &o->nend_way, h->end_way, 3);
 }
 
 #define FAIL_ { CODE_FAIL, 0 }
 #define DONE_ { CODE_DONE, 0 }
+#define FEW_WAYS .end = DONE_, .way = { { BIT_B, { 1, 0 } }, { BIT_COMMA, { CODE_DONE, L_LAST } }, { ONE_NL, { 2, 0 } }, { BIT_X, { CODE_DONE, L_LAST1 } }, { NOT_X, DONE_ }
+#define FEW_REST \
+        { .writes = L_LAST, .end = { CODE_DONE, L_LAST }, .way = { { WORD | BIT_COMMA | BIT_REST | ONE_NL, DONE_ } } }, \
+        { .end = DONE_, .way = { { BIT_B, { 1, 0 } }, { BIT_A | BIT_COMMA | BIT_REST | ONE_NL, DONE_ } } }
 static const Machine machines[] = {
     /* ^([ab]+),([ab]+)$, group 1's end in r0: the design's first table of section 5 */
     { "groups", 4, {
@@ -184,6 +191,12 @@ static const Machine machines[] = {
         { .stay = BIT_B | REST_LESS_NL, .end = DONE_, .last_nl = { ONE_NL, { CODE_DONE, L_LAST } },
           .way = { { BIT_A, FAIL_ }, { BIT_COMMA, DONE_ }, { ONE_NL, { 0, 0 } } } } },
       .start = { 0, CODE_FAIL, CODE_FAIL }, .joined = true },
+    /* ^a*(?:b|,|\nb|(?=x)): one byte stays beside five ways, and the `switch` sends it back */
+    { "fewstay", 3, { { .stay = BIT_A, FEW_WAYS } }, FEW_REST },
+      .start = { 0, CODE_FAIL, CODE_FAIL } },
+    /* the same where '\n' is of the class of 'a' and goes elsewhere: a `switch` over classes cannot tell them apart */
+    { "fewshared", 3, { { .stay = A_LESS_NL, FEW_WAYS } }, FEW_REST },
+      .start = { 0, CODE_FAIL, CODE_FAIL }, .joined_a = true },
     /* ^[ab]* up to a range's end short of the text's: by the byte that follows (state_code_check.py says what is right) */
     { "rangeway", 1, {
         { .stay = WORD, .end = { CODE_DONE, L_LAST },
@@ -276,7 +289,7 @@ static const char *one(const Machine *m, FILE *f)
     } else {
         uint8_t map[256];
         memset(map, REST, sizeof map);
-        map['a'] = A, map['b'] = B, map[','] = COMMA, map['\n'] = m->joined ? REST : NL;
+        map['a'] = A, map['b'] = B, map[','] = COMMA, map['x'] = X, map['\n'] = m->joined ? REST : m->joined_a ? A : NL;
         cls = pcrec_code_classes(&cx->arena, map, NCLS);
         StrBuf defs = pcrec_sb_scratch(&cx->arena), b = pcrec_sb_scratch(&cx->arena);
         const CodeMachine cm = {

@@ -3076,6 +3076,151 @@ n "\xffbb"
 n "\x00a"
 n ""
 
+# a list of words behind a free run: a letter stays beside many ways, and is one of them (review r453 F1)
+pattern ^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+features all
+m "eerror" 0 6
+m "errerror" 0 8
+m "an error and a warning" 0 22
+m "ffatal" 0 6
+m "ppanicc" 0 6
+m "wwarninge" 0 8
+m "timeoutt" 0 7
+m "refuseddenied" 0 13
+m "failefailed" 0 11
+n "eeeerrror"
+m "errorr\x0afatal" 0 5
+n "x\x0afailed"
+n "warnin"
+m "rrefused\x0a" 0 8
+m "panic\x0a" 0 5
+n ""
+n "e"
+m "deniedeniedd" 0 11
+m "ttimeoutimeout" 0 14
+ns 1 "error ffatal panic"
+ns 6 "error ffatal panic"
+ns 7 "error ffatal panic"
+ns 13 "error ffatal panic"
+ns 18 "error ffatal panic"
+
+pattern (?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+features all
+m "eerror" 0 6
+m "errerror" 0 8
+m "an error and a warning" 0 22
+m "ffatal" 0 6
+m "ppanicc" 0 6
+m "wwarninge" 0 8
+m "timeoutt" 0 7
+m "refuseddenied" 0 13
+m "failefailed" 0 11
+n "eeeerrror"
+m "errorr\x0afatal" 0 5
+m "x\x0afailed" 2 8
+n "warnin"
+m "rrefused\x0a" 0 8
+m "panic\x0a" 0 5
+n ""
+n "e"
+m "deniedeniedd" 0 11
+m "ttimeoutimeout" 0 14
+ns 1 "error ffatal panic"
+ns 6 "error ffatal panic"
+ns 7 "error ffatal panic"
+ns 13 "error ffatal panic"
+ns 18 "error ffatal panic"
+
+# pcre2-only
+pattern \G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+features all
+m "eerror" 0 6
+m "errerror" 0 8
+m "an error and a warning" 0 8
+m "ffatal" 0 6
+m "ppanicc" 0 6
+m "wwarninge" 0 8
+m "timeoutt" 0 7
+m "refuseddenied" 0 7
+m "failefailed" 0 11
+n "eeeerrror"
+m "errorr\x0afatal" 0 5
+n "x\x0afailed"
+n "warnin"
+m "rrefused\x0a" 0 8
+m "panic\x0a" 0 5
+n ""
+n "e"
+m "deniedeniedd" 0 6
+m "ttimeoutimeout" 0 8
+ms 1 "error ffatal panic" 1 12
+ms 6 "error ffatal panic" 6 12
+ms 7 "error ffatal panic" 7 12
+ms 13 "error ffatal panic" 13 18
+ns 18 "error ffatal panic"
+
+pattern ^[a-z]*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$
+features all
+m "eerror" 0 6
+m "errerror" 0 8
+n "an error and a warning"
+m "ffatal" 0 6
+n "ppanicc"
+n "wwarninge"
+n "timeoutt"
+m "refuseddenied" 0 13
+m "failefailed" 0 11
+n "eeeerrror"
+n "errorr\x0afatal"
+n "x\x0afailed"
+n "warnin"
+m "rrefused\x0a" 0 8
+m "panic\x0a" 0 5
+n ""
+n "e"
+n "deniedeniedd"
+m "ttimeoutimeout" 0 14
+ns 1 "error ffatal panic"
+ns 6 "error ffatal panic"
+ns 7 "error ffatal panic"
+ns 13 "error ffatal panic"
+ns 18 "error ffatal panic"
+
+pattern ^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$
+features all
+m "xx\x0axaa" 0 6
+m "aa\x0a\x0abb\x0a" 0 7
+m "x\x0a" 0 2
+m "\x0a" 0 1
+m "\x0a\x0a" 0 2
+m "" 0 0
+m "xxxcc\x0a\x0a" 0 7
+n "a"
+n "xa"
+n "aabb\x0ac"
+m "bbx\x0ax\x0ax" 0 7
+n "x\x0a\x0ay"
+m "aaaa" 0 4
+n "aaa"
+m "ddx\x0aeeffx" 0 9
+n "eed\x0a"
+m "xddee\x0a" 0 6
+
+pattern (?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+features all
+m "eRrOr" 0 5
+m "EERROR" 0 6
+m "ffAtal Panicc" 0 12
+m "WWARNINGe" 0 8
+m "Errorr\x0aFATAL" 0 5
+n "x\x0afAilEd"
+m "DeniedenIedd" 0 11
+m "timeouT" 0 7
+n ""
+n "E"
+m "RREFUSED\x0a" 0 8
+n "warnin"
+
 # whole fields, and the shapes of the predicate language
 pattern ^(\w+),(\w+)$
 features all

@@ -15,6 +15,7 @@ HEAD = r'''# tests/assertions/walker_ends.rxt -- the `^` and `\G` walker (`RX_DF
 import itertools
 A = 'ab\n'
 SET = r'^[bd]*(?:[A]1|[^Abd]2)(?:[A]3|[^A]4)$'.replace('A', r'ace\x01\x05\x09\x11\x13\x20\x22\x30\x41-\x45\x50\x71\x80\x90\xa5\xc0\xd1\xe3\xf0')
+WORDS = [p % 'error|warning|fatal|panic|timeout|refused|denied|failed' for p in (r'^.*(?:%s)', r'(?m)^.*(?:%s)', r'\G.*?(?:%s)', r'^[a-z]*(?:%s)$', r'(?i)^.*(?:%s)')]
 SET2 = r'^(?:[acegikm]+1|[bdfhjln]+2)'
 WALK = [
     ('the end before the last newline, and a loop up to it', [
@@ -37,6 +38,8 @@ WALK = [
     ('a set too mixed for one compare, beside another that holds some of the same bytes', [(SET, None)]),
     ('two sets of as many intervals, each too mixed for one compare', [(SET2, None)]),
     ('the byte 255, in a set and out of it', [(r'^[^\xff]+', None), (r'^(?:\xffa|a|bb)$', None)]),
+    ('a list of words behind a free run: a letter stays beside many ways, and is one of them (review r453 F1)', [
+        (WORDS[0], None), (WORDS[1], None), (WORDS[2], None), (WORDS[3], None), (r'^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$', None), (WORDS[4], None)]),
     ('whole fields, and the shapes of the predicate language', [
         (r'^(\w+),(\w+)$', 'ab,\n'), (r'^(?:(\w+),)+', 'ab,\n')]),
     ('groups that move', [
@@ -57,6 +60,12 @@ OWN = {  # subjects of the patterns whose letters are too many to ask every shor
     r'(x+)(?:a(?:(b)(?:c(d))?)?)?': ['xabcd', 'xabc', 'xab', 'xa', 'x', 'xxabcdx', 'xabd', 'axabcx'],
 }
 HAVE_START = (r'\G', '(?m)', '|^', r'\B')
+
+
+OWN.update({p: ['eerror', 'errerror', 'an error and a warning', 'ffatal', 'ppanicc', 'wwarninge', 'timeoutt', 'refuseddenied', 'failefailed', 'eeeerrror', 'errorr\nfatal', 'x\nfailed', 'warnin', 'rrefused\n', 'panic\n', '', 'e',
+                'deniedeniedd', 'ttimeoutimeout'] + [(n, 'error ffatal panic') for n in (1, 6, 7, 13, 18)] for p in WORDS})
+OWN[r'^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$'] = ['xx\nxaa', 'aa\n\nbb\n', 'x\n', '\n', '\n\n', '', 'xxxcc\n\n', 'a', 'xa', 'aabb\nc', 'bbx\nx\nx', 'x\n\ny', 'aaaa', 'aaa', 'ddx\neeffx', 'eed\n', 'xddee\n']
+OWN[WORDS[4]] = ['eRrOr', 'EERROR', 'ffAtal Panicc', 'WWARNINGe', 'Errorr\nFATAL', 'x\nfAilEd', 'DeniedenIedd', 'timeouT', '', 'E', 'RREFUSED\n', 'warnin']
 
 
 def subjects(p, al):

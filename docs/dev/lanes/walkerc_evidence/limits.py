@@ -7,6 +7,7 @@ def words(n): R = random.Random(1); return '|'.join(sorted({''.join(R.choice('ab
 R2 = random.Random(2); SETS = [''.join(sorted(R2.sample('abcdefghijklmnopqrstuvwxyz', 9))) for _ in range(4000)]
 F = [(p, lambda n, p=p: p % n) for p in (r'^(?:\d*[a-z]){%d}', r'^(?:[^,;\n]*[,;]){%d}', r'^(?:[^,\n]*,){%d}', r'(?m)^(?:[^,\n]*,){%d}\Z', r'^(?:[aeiou]*[xyz5]){%d}', r'^(?:a*[bcx]){%d}\b', r'^(?:[a-f]+\d){%d}$', r'^(?:[a-f]\d?){%d}$',
      r'^(?:\w+ ){%d}\w+$', r'^(?:[^,]*,){%d}$', r'^(?:[a-f]\d){%d}$', r'\G(?:[a-f]\d){%d}', r'(?m)^(?:[a-f]\d){%d}$', r'^\w{1,%d}$', r'^(?:(?:a|b)c?){1,%d}', r'^[ab]*a[ab]{%d}$', r'\G(?:\w+[,;])?(?:[a-f]\d)?{%d}')]
+F += [(p % 'N words', lambda n, p=p: p % words(n)) for p in ('^.*(?:%s)', r'\G.*?(?:%s)', '^[a-z]*(?:%s)$')]      # review r453 F1
 F += [('^(?:N words)$', lambda n: '^(?:%s)$' % words(n)), ('^ N different sets', lambda n: '^' + ''.join('[%s]' % s for s in SETS[:n])), ('^ N different loops', lambda n: '^' + ''.join('[^%s,]*,' % s for s in SETS[:n])),
       ('^ N times \\p{L} (utf8, ucp)', lambda n: '^' + r'\p{L}' * n)]
 def emit(p, form, big=()):
