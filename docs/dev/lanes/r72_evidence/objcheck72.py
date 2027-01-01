@@ -18,9 +18,9 @@ with a text check tying NEW's forced arm to R-71's:
     search function the line sits in, named by the artifact's `RX_DFA_SCAN` form: `attempt` is the ATTEMPT body,
     every other form a SCAN body of that form. K290 MOVES the line on the scan body and ADDS it on the attempt body,
     so main's expected counts (EXPECT below) are: scan body (`unanchored`) NEW 1 / R71 1, attempt body NEW 1 / R71 0;
-    any other count on a body main named is a FAIL. A body form main's rule does not name (the 684 timed rows are all
-    `landmark-walk`) is counted and printed as UNRULED, and an unruled row FAILS too until main rules it (the rule
-    says any other count is a FAIL). Also NEW deny == BASE default (abi normalised), and the default's two #if arms,
+    and (main's ruling, 2027-01-01) the `landmark-walk` body, which K290 does not touch and which holds the line twice
+    before and after it (lane k290fix: 442 such bodies, plan row [ENTRY-STEP]), NEW 2 / R71 2. All 684 timed rows are
+    `landmark-walk`. Any other count on a named body is a FAIL; a body form not named is UNRULED, and FAILS too. Also NEW deny == BASE default (abi normalised), and the default's two #if arms,
     resolved, == NEW's forced (gcc arm) and NEW's deny (#else arm) exactly (same binary, same abi).
 
   python3 -I objcheck72.py OUT NEW BASE R71 LEG=CC[:WORD..] ..     (J=N: parallel rows; objcheck_cmd.sh is the entry)
@@ -79,7 +79,7 @@ def same(a, b):
 
 
 # main's expected K290 counts per body form: (lines removed from NEW forced, lines removed from R-71 forced)
-EXPECT = {'unanchored': (1, 1), 'attempt': (1, 0)}
+EXPECT = {'unanchored': (1, 1), 'attempt': (1, 0), 'landmark-walk': (2, 2)}  # landmark-walk: main's ruling 2027-01-01 (it holds the line twice, before and after K290; lane k290fix's 442 bodies, plan row [ENTRY-STEP])
 SCAN = re.compile(r'^#define \w+_DFA_SCAN "([^"]*)"$', re.M)
 FN = re.compile(r'^(?!#)(?:static\s+)?(?:inline\s+)?[A-Za-z_][\w \*]*?\b(\w+)\s*\([^;]*$')   # a definition's head line
 

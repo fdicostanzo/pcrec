@@ -111,3 +111,9 @@ OWED: none from the lane that this box can run (last ruling R-2), except that th
 count pins via `scripts/regen_pins.py` (Mac-unrunnable, `/proc`), which the cloud `make test` (rxtsource, startset,
 D3-FLOOR) settles; test-memfn-simdfloor has since finished green (above). The manager's: cloud test, recidentity (pins 8972998f1), mechrows. Main's: the Linux 684
 objcheck with the re-based script.
+
+## ADDENDUM (kit manager, 2027-01-01): main's ruling on the landmark-walk body
+Main RULED that a landmark-walk body expects NEW 2 / R71 2. It agrees with an independent count: lane k290fix found 442 landmark-walk and rev-end bodies holding the line twice on the base and after K290, old and harmless (plan row [ENTRY-STEP]).
+`objcheck72.py` EXPECT now carries it as the third pair, keyed by the scan stamp; anything else is still a FAIL.
+Mac smoke (3 rows J01d4a09cd, Mfd2dc03495, Fd16f5cb909; gcc-16 and clang arm64; BASE and R71 the kept d1e7c3b83 and 59d2b693a builds): landmark-walk rx__find 2/2 ok on 1 row, rx__search 2/2 ok on 2 rows; `objcheck: COMPLETE rows 3 walk 3 legs 2 differ 0 text-fail 0 red 0`.
+The objcheck's rc-1 OWED item above is therefore CLOSED. The Linux 684 run is main's.
