@@ -19,8 +19,8 @@ for i in (r'[^,]', r'\s', r'[ab\n]', r'(?:a|\n)', r'(a|\n)', r'(?:\n|(a))'):
 for e in ENDS[:9]:
     for pre in (r'^.*', r'\G.*?', r'^[a-z]*', '(?m)^.*', r'^(?s:.)*', r'^(.*)', r'\G(\w*)'): POP.setdefault('%s(?:%s)%s' % (pre, W8, e), 'lists before every end')
 for p in (r'^.*(?:%s)(?=\d|$)', r'^.*\b(%s)\b', r'(?m)^(?:.*(%s))+$', r'^(?:%s|[a-z ])*$', r'(?s)^.*(?:%s).*$', r'\G.*?(?:%s)\s*$', r'^.*(?:%s)|^x+$'): POP.setdefault(p % W8, 'lists before every end')
-# what libpcre2, which has no `&`, is asked in their place
-JUDGE = {r'^(?:[ \n]*&.{4,}$)': r'^ {4,}$', r'^(?:[0-9\n]*$&(?s:.)*7(?s:.)*)': r'^(?=[0-689\n]*7)[0-9\n]*$', r'^(?:[ \n]*$&~ )': r'^(?! \z)[ \n]*$', r'^(?:[a-f\n]*$&~(?s:.)*aa(?s:.)*)': r'^(?![a-f\n]*aa)[a-f\n]*$'}
+# what libpcre2, which has no `&`, is asked in their place; `$` in an operand is the end of the stretch (pattern_language.md 7.13¶3)
+JUDGE = {r'^(?:[ \n]*&.{4,}$)': r'^ {4,}', r'^(?:[0-9\n]*$&(?s:.)*7(?s:.)*)': r'^(?=[0-689\n]*7)[0-9\n]*', r'^(?:[ \n]*$&~ )': r'^(?:[ \n]{2,}|\n|)', r'^(?:[a-f\n]*$&~(?s:.)*aa(?s:.)*)': r'^(?:[b-f\n]|a(?<!aa))*'}
 OLD = A.texts
 def texts(m, R):
     out = OLD(m, R); words = W8.split('|')
