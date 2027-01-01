@@ -1,0 +1,3 @@
+selftest kept   want KEPT   got KEPT   ok  (rev 2 rule: KEPT)  _f:1:1
+selftest merged want MERGED got MERGED ok  (rev 2 rule: UNREAD)  _f:1:0 other=0:1/0 _g:1:0:1
+selftest: 2 of 2 PASS
