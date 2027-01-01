@@ -17,6 +17,29 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K292 — FIXED (lane mechblind, 2027-01-01; no plan row: a bug, D203) — TESTS: four time limits fired on green code on slow cloud runners and read as failures
+
+Cloud runners ran about three times slower than usual. `tests/vm/run_subject_ceiling.sh` (1200 s; green at 515 to 763 s under ubsan, 31 s on the dev box) read `FAIL: [K236]`; `tests/memfn/run_simd_floor.sh`'s checker (2400 s; 2310 to 2557 s in the mech matrix) left S3533 and S5763 anomalies (`clean-tree-red`); the mech matrix's arm limit (3600 s) cut the clean full-corpus run (S3822 `no-count`); an axes shard hit its 150 min step limit.
+
+- **Class:** a limit sized close to a measured time, and a suite's own limit reported in the words of a check failure.
+- **Fix:** a limit that fires says `TIMEOUT after N s (not a verdict on the code)`; `tests/ci/cloud_gather.sh` names such a shard TIMEOUT, not a failure (the run stays red: nothing was measured); the mech matrix scores such a log unmeasured and never as a detection. Limits: subject ceiling and need checks 3600 s, simd floor checker 10800 s, mech arm 14400 s (`MECH_ARM_WALL`), cloud step limits for `axes`, `mech`, `mechrows` 340 min (GitHub's job limit is 360).
+- **Review r456 (lane mechblindfix):** the matrix reads a limit's status (124/123/122) with no failing line as a timeout whatever the runner printed, and the window twin prints the phrase; the gather says TIMEOUT only for a limit's lines and one red section, and a cut shard lists its FAIL lines; cloud step limits `test` 240 min, `ubsan`/`asan` 150 min, above the suites' own (`cloud_kinds.test`).
+- **Open (r456 F7):** only some suites print the phrase at their own limit; one shared helper in `tests/lib` (run bounded, print the phrase) is still to be written.
+- **Open (not fixed):** the axes shard limit is 2.3 times the slowest shard measured (8802 s), not 4: four times does not fit in a job. More shards and this limit give about 3.5; 4 needs the indivisible unit `--engine -fno-start-set` (2758 s predicted) split, and shard 1 also runs the oracle cross-check, the form census and the floors, which the shard plan does not weigh.
+- **Not changed:** `wrap_shape_check.py`'s 1800 s (no firing seen, no measurement); the D45 generated-code compile limit.
+
+## K291 — FIXED (lane mechblind, 2027-01-01; no plan row: a bug, D203) (found by main in the cloud planted-bug run at c51bc6c0a) — TESTS: a planted bug in the VM hybrid's search went blind when fixed-place groups moved the search to the DFA
+
+Since `-fvm-free-search` became the default (D257) the search of a pattern whose groups stand at fixed places is finished by the DFA (`<PREFIX>_VM_SEARCH "dfa"`). The artifact still stamps engine `vm` and prefilter `hybrid`, so a witness and a REACH probe that read only those kept passing while the code the plant sits in was no longer emitted.
+
+- **Rows:** S4481 (lowering from the product), S3077 (the attempt-loop handoff conjunct), S780 (the inlined walk's dead-seed skip). Each was UNDETECTED; each confirmed by its own plant in a borrowed tree.
+- **Beside them:** the window twin's E-VR check (`tests/revend/window_twin.py`) was empty on 79 of its 108 hybrids: no VM search ran to be counted. Not red, not blind to a row, but not the check it claims.
+- **Class:** K289's, for planted bugs: a witness names no engine for the SEARCH, so a default that moves who finishes takes the test away without a red. A stamp for the engine and the prefilter does not prove the path.
+- **Fix:** each witness gets a `-fno-vm-free-search` cell beside the default one, the cell requires `VM_SEARCH "vm"`, and each row's REACH proves that cell, so a later default move reads UNREACHED. The twin re-runs each DFA-finished hybrid under the deny, with a floor.
+- **Red now:** S3077 the pin's `vm` cells; S4481 an internal error from `src/core/compile.c`'s product guard (it stands in front of the emitter's "primed" assertion, which no plant now reaches alone); S780 the K176 guard refuses the compile, in `run_rev_end.sh` §4 and the twin.
+- **Census:** `docs/dev/lanes/mechblind_report.md`.
+- **Review r456 (lane mechblindfix):** the twin's E-VR counter must go in exactly once wherever the VM searches; a floor on hybrids whose search the VM finishes in the form census and in `tests/utfcheck` (new config KWV); S3077's REACH also shows an admitted handoff.
+
 ## K290 — FIXED (lanes k290 and k290fix, 2026-12-31 and 2027-01-01; no plan row: a bug, D203) — WRONG ANSWER AND OUT-OF-BOUNDS READ: a DFA search from beyond the end of the subject
 
 `match_api.md` §3.1¶6: `startpos > n` returns 0. The DFA attempt walker (`emit_attempt`) bounds its loop by row: `0` (`^`), the subject's end, or `search_from` (every branch needs `\G`). Only the last lets a start past `n` into the loop, and no test stood before it: `\G`, `\Ga*`, `(?:\G|^)a*` and `\G(a)*` under `--no-captures` returned an empty match beyond the end; `\G(?!b)`, `(?<=b)\G` and `\G$` read past the buffer; from `SIZE_MAX` the loop never ended (`start <= SIZE_MAX`, `\Gb`, `\G\z`). `_match`/`_match_caps` and their `_in` forms, filtered from that search, answered 0 for -1; `_next` was guarded. 77 of the 198 compiles of `docs/dev/lanes/k290_repro.py` on the base (every one of them has this bound; main's first 150-case form: 27). The VM and every other search body answered right.

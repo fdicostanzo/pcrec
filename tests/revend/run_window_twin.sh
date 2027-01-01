@@ -26,10 +26,15 @@ if ! printf '#include <pcre2.h>\n' | gcc -DPCRE2_CODE_UNIT_WIDTH=8 -E - >/dev/nu
     echo "checks passed: 0"; echo "checks failed: 0"; exit 0
 fi
 # One bound on the whole sweep (window_twin.py bounds each compile and run).
-"$TIMEOUT_BIN" 1800 python3 -I "$SCRIPT_DIR/window_twin.py" "$PCREC" "$WORK" > "$WORK/out" 2> "$WORK/err"
+LIMIT=1800
+"$TIMEOUT_BIN" "$LIMIT" python3 -I "$SCRIPT_DIR/window_twin.py" "$PCREC" "$WORK" > "$WORK/out" 2> "$WORK/err"
 rc=$?
 cat "$WORK/out"
 head -40 "$WORK/err" >&2
+# A failure the sweep had already named stays a failing line beside a limit's
+# ([K292]: a timeout alone is not a verdict).
+[ "$rc" -eq 0 ] || grep -E '^(DIFF|BUILD|REFUSED|NOT|E-VR) ' "$WORK/err" | head -5 | sed 's/^/FAIL: window twin: /'
+[ "$rc" -ne 124 ] || echo "FAIL: window twin: TIMEOUT after $LIMIT s (not a verdict on the code)"
 if [ "$rc" -eq 0 ]; then echo "checks passed: 1"; echo "checks failed: 0"
 else echo "checks passed: 0"; echo "checks failed: 1"; fi
 exit "$rc"

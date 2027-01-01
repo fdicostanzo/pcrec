@@ -245,21 +245,29 @@ fi
 # (first hit aborts) and its answer compared with the -fno-rev-end build's
 # (the composite: the reference shares no walk). SKIPS loudly where the
 # toolchain has no sanitizer.
+# THE HYBRIDS ARE BUILT TWICE ([K291]): by default the DFA finishes their
+# searches (`RX_VM_SEARCH "dfa"`), and the inlined walk the VM's search reads
+# is not emitted. The `-fno-vm-free-search` cells keep that walk; their stamp
+# is checked.
 printf 'int main(void){return 0;}\n' > "$WORKDIR/sanprobe.c"
 if ! ${CC:-gcc} -fsanitize=address,undefined -o "$WORKDIR/sanprobe" "$WORKDIR/sanprobe.c" 2>/dev/null ||
    ! "$TIMEOUT_BIN" 60 "$WORKDIR/sanprobe"; then
     echo "SKIP: [dead-seed] no -fsanitize=address,undefined on ${CC:-gcc}: §4 measured nothing"
 else
     san_cells=0
-    for pat in '\d+$(?=\n)' '\d$(?!\n)' 'a\Z(?=\n)' '(\d+)$(?=\n)' '(\d)$(?!\n)'; do
-        "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx --emit-main -o "$WORKDIR/ds.c" --pattern "$pat" 2>/dev/null &&
-        "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx --emit-main -fno-rev-end -o "$WORKDIR/dr.c" --pattern "$pat" 2>/dev/null ||
-            { bad "[dead-seed] '$pat' did not compile"; continue; }
+    for cell in '\d+$(?=\n)' '\d$(?!\n)' 'a\Z(?=\n)' '(\d+)$(?=\n)' '(\d)$(?!\n)' 'vm:(\d+)$(?=\n)' 'vm:(\d)$(?!\n)'; do
+        pat="${cell#vm:}"; flag=""
+        [ "$pat" = "$cell" ] || flag=-fno-vm-free-search
+        "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx --emit-main ${flag:+"$flag"} -o "$WORKDIR/ds.c" --pattern "$pat" 2>/dev/null &&
+        "$TIMEOUT_BIN" 60 "$PCREC" --features all -p rx --emit-main ${flag:+"$flag"} -fno-rev-end -o "$WORKDIR/dr.c" --pattern "$pat" 2>/dev/null ||
+            { bad "[dead-seed] '$cell' did not compile"; continue; }
+        [ -z "$flag" ] || grep -qF '#define RX_VM_SEARCH "vm"' "$WORKDIR/ds.c" ||
+            { bad "[dead-seed] '$cell': the VM does not finish the search, so the inlined walk is not reached"; continue; }
         grep -qE "$WALK_RE" "$WORKDIR/ds.c" ||
             { bad "[dead-seed] '$pat' carries no rev-end walk: the witness no longer reaches the site"; continue; }
         if ! ${CC:-gcc} -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -o "$WORKDIR/ds" "$WORKDIR/ds.c" 2>"$WORKDIR/ds.err" ||
            ! ${CC:-gcc} -O1 -o "$WORKDIR/dr" "$WORKDIR/dr.c" 2>>"$WORKDIR/ds.err"; then
-            bad "[dead-seed] '$pat': the artifact did not build: $(head -2 "$WORKDIR/ds.err")"; continue
+            bad "[dead-seed] '$cell': the artifact did not build: $(head -2 "$WORKDIR/ds.err")"; continue
         fi
         bad_cells=""
         for subj in "12" $'12\n' "1" $'1\n' "a" $'a\n' $'a\n\n' ""; do
@@ -268,10 +276,10 @@ else
             san_cells=$((san_cells + 1))
             [ "$got" = "$want" ] || bad_cells="$bad_cells [$(printf %q "$subj"): $(printf %s "$got" | head -1 | cut -c1-90)]"
         done
-        [ -z "$bad_cells" ] && ok "[dead-seed] '$pat': 8 subjects under the sanitizer answer as the composite does" \
-                            || bad "[dead-seed] '$pat':$bad_cells"
+        [ -z "$bad_cells" ] && ok "[dead-seed] '$cell': 8 subjects under the sanitizer answer as the composite does" \
+                            || bad "[dead-seed] '$cell':$bad_cells"
     done
-    [ "$san_cells" -ge 40 ] || bad "[dead-seed] only $san_cells sanitizer cells ran (floor 40)"
+    [ "$san_cells" -ge 56 ] || bad "[dead-seed] only $san_cells sanitizer cells ran (floor 56)"
 fi
 
 echo
