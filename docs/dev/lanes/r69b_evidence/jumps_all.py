@@ -1062,9 +1062,15 @@ def consts_of(p):
 
 
 # -------------------------------------------------------------------------------------------------------------- reading one arm
+LOOPS_SEEN = []     # (fn, site, head addr, hot lo, hot hi, 64-byte lines the hot instructions touch): the realized loops of the last read_fns (addressed only)
+
+
 def read_fns(fns, isa, addressed, stops, tabs):
-    """{site: {v: (taken, instrs, lastedge)}} over the loops realizing each site, plus loop notes"""
+    """{site: {v: (taken, instrs, lastedge)}} over the loops realizing each site, plus loop notes. Where the listing
+    has addresses, LOOPS_SEEN gets each realized loop's head (T) and its HOT span (the instructions any non-stop byte
+    runs, first address to the end of the last)"""
     res, notes = {}, []
+    del LOOPS_SEEN[:]
     for name, ins in sorted(fns.items()):
         if not ins:
             continue
@@ -1093,6 +1099,13 @@ def read_fns(fns, isa, addressed, stops, tabs):
                     continue
                 per[k] = {v: max((pp[1], pp[2], pp[3]) for pp in paths[v]) for v in nonstop}
                 per[k]['forks'] = max(pp[5] for v in nonstop for pp in paths[v])
+                if addressed:
+                    hot = sorted({x for v in nonstop for pp in paths[v] for x in pp[4] if 0 <= x < len(ins)})
+                    last = hot[-1]
+                    end = ins[last + 1][0] if last + 1 < len(ins) else ins[last][0] + 4
+                    nxt = lambda x: ins[x + 1][0] if x + 1 < len(ins) else ins[x][0] + 4
+                    lines = sorted({a // 64 for x in hot for a in (ins[x][0], nxt(x) - 1)})
+                    LOOPS_SEEN.append((name, k, ins[T][0], ins[hot[0]][0], end, lines))
             for k, d in per.items():
                 forks = d.pop('forks')
                 cur = res.setdefault(k, {})

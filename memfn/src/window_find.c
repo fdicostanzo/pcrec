@@ -761,10 +761,12 @@ int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
      * pointer loop with its step after the stop test there, and a test branch that leaves on "not a
      * stop" then pays a second taken jump a byte (lane r69zwhy; r69b_evidence/arm64_O_N0.txt z0098,
      * z0101); the #else arm is today's loop instruction for instruction (arm64_O_N0else.txt), and with
-     * no test there is no stop path for the gcc arm's bound to save (r69why). */
+     * no test there is no stop path for the gcc arm's bound to save (r69why). Such a WL is already
+     * the #else line under every compiler, so the place clause's bracket would be its byte copy:
+     * none is written there (the walk it calls is WV, which bracket B redefines). */
     const int one_arm = w->chk->test == c_find_test && wf_test_is_true(w);
     if (kit_compiler_block(out, rc->WL, pa.p, one_arm ? NULL : g.p, o.p)) return -1;
-    if (!rc->wv_on) return 0;
+    if (!rc->wv_on || one_arm) return 0;
     out->simd_open(out->u, (int)rc->wv_lv);
     kit_out(out, "#undef %s\n", rc->WL);
     int rcode = kit_compiler_block(out, rc->WL, pa.p, NULL, o.p);
