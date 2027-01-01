@@ -34,8 +34,9 @@
 #
 # Prints `checks passed: N` / `checks failed: M`, the population against
 # its floors (K35), and exits 0 only when M is 0, every floor holds and
-# every witness fired. Work files go under $TMPDIR (the session scratchpad;
-# never /tmp by default). Every step runs under GNU timeout.
+# every witness fired. Work files go under $TMPDIR when that is under the pcrec
+# temp root, else under the root (tests/lib/keep_tmpdir.sh; PCREC_TMPDIR moves
+# the root). Every step runs under GNU timeout.
 #
 # --quick (`make test-memfn-g2`, lane memfnfix): the same checks, judged by
 # the same code, on a smaller population, in about a minute on the Mac.
@@ -290,7 +291,6 @@ plainlib="$lib"
 [ -f "$lib" ] || { echo "run_g2.sh: $lib missing (build pcrec first)" >&2; exit 2; }
 
 . "$root/tests/lib/keep_tmpdir.sh"
-: "${TMPDIR:?run_g2.sh: set TMPDIR to a scratch directory}"
 work=$(mktemp -d "$TMPDIR/g2.XXXXXX") || exit 2
 [ -n "${G2_UNITS_OUT:-}" ] && : > "$G2_UNITS_OUT"
 [ "$keep" = 1 ] || trap 'rm -rf "$work"' EXIT

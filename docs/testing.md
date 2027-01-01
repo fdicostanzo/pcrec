@@ -187,14 +187,16 @@ once in `scripts/tmpdir.sh`.
 - `scripts/boxqueue`, `chainrun`, `battery.sh`, `fullsuite_job.sh` and
   `measure.sh` source `scripts/tmpdir.sh` (so does any shell: `. scripts/tmpdir.sh`).
   EVERY shell test script (`tests/**/*.sh`, `scripts/tests/*.test`) that
-  creates a temp file or dir sources it itself (one that a wrapper hands a
-  scratch `TMPDIR` sources `tests/lib/keep_tmpdir.sh`, which keeps it) (`. "$(dirname "$0")/../../scripts/tmpdir.sh"`)
-  before its first `mktemp`, and every python test using `tempfile` imports
+  creates a temp file or dir sources it itself
+  (`. "$(dirname "$0")/../../scripts/tmpdir.sh"`) before its first `mktemp`
+  (a script that a wrapper hands a scratch `TMPDIR` sources
+  `tests/lib/keep_tmpdir.sh` instead, which keeps it), and every python test using `tempfile` imports
   `tests/lib/pcrec_tmproot.py` (sets `tempfile.tempdir` AND `TMPDIR`, so child
   processes follow; tmporphan, 2026-12-05: ~200 sites had fallen back to `/tmp`
   when run by hand). The census is `tests/lib/scan_bare_tmp.py`,
   run by `make test-gentimeout` section 8 with a per-form plant drill; a call
-  without a template, or an unrooted site, goes red there. The census prints its size (files, sites) and fails
+  without a template or with a relative one, an unrooted site, or a C
+  `tmpfile`/`tmpnam`/`tempnam` call (they ignore `TMPDIR`), goes red there. The census prints its size (files, sites) and fails
   when empty or under its floors; it covers `*.sh`/`*.test`/`*.py` and extensionless
   files with a sh/python shebang under tests/, scripts/, memfn/, tools/ and examples/
   (Makefiles and workflows: the no-template rule only), and the scanner itself

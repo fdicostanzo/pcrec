@@ -540,7 +540,7 @@ fi
 # tests/lib/bare_tmp_allowlist.tsv (reasoned rows; goal empty). Each claimed
 # form is plant-tested one by one (a plant the scanner passes = a blind form);
 # the scanner itself was mutation-tested against these plants at r178b/r178c (r178 CHECK-4; harness not in the tree).
-tcensus_out="$(python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$ROOT_DIR" "$ROOT_DIR/tests/lib/bare_tmp_allowlist.tsv" 1500 250 2>&1)"; tcensus_rc=$?
+tcensus_out="$(python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$ROOT_DIR" "$ROOT_DIR/tests/lib/bare_tmp_allowlist.tsv" 1500 250 300 2>&1)"; tcensus_rc=$?
 if [ "$tcensus_rc" -eq 0 ]; then
     ok "temp-root census: no bare call, and every mktemp / python tempfile site in tests/ scripts/ memfn/ tools/ examples/ is rooted under scripts/tmpdir.sh (${tcensus_out##*: }; allowlist rows: $(grep -vc '^#' "$ROOT_DIR/tests/lib/bare_tmp_allowlist.tsv"))"
 else
@@ -721,6 +721,48 @@ done
 printf 'steps:\n  - run: |\n      d=$(@MK@ -d)\n' > "$tplant/.github/workflows/c.yml"
 tscan && tmiss="$tmiss [bare in a workflow]"
 echo '#' > "$tplant/.github/workflows/c.yml"
+# relative templates (no -p), a --suffix argument that is not a template, a quote-holding trailing comment
+cat > "$tplant/relforms.txt" <<'FORMS'
+d=$(@MK@ -d tmp.XXXXXX)
+d=$(@MK@ -d ./x.XXXXXX)
+d=$(@MK@ -d --suffix .x)
+d=$(@MK@ -d   # it's mine
+d=$(@MK@ -d)   # it's mine
+FORMS
+while IFS= read -r form; do
+    printf '%s\n%s\n' "$rl" "$form" > "$tplant/tests/x/run_x.sh"
+    tscan && tmiss="$tmiss [after rooting: $form]"
+done < "$tplant/relforms.txt"
+cat > "$tplant/relokforms.txt" <<'FORMS'
+d=$(@MK@ -d --suffix .x "$TMPDIR/x.XXXXXX")
+d=$(@MK@ -d -p "$TMPDIR" x.XXXXXX)
+d=$(@MK@ -d "$TMPDIR/x.XXXXXX")   # it's mine
+FORMS
+while IFS= read -r form; do
+    printf '%s\n%s\n' "$rl" "$form" > "$tplant/tests/x/run_x.sh"
+    tscan || tfalse="$tfalse [after rooting: $form]"
+done < "$tplant/relokforms.txt"
+# a wrong depth to keep_tmpdir.sh roots nothing
+printf '. "$(dirname "$0")/../nowhere/keep_tmpdir.sh"\n:\n' > "$tplant/tests/x/run_x.sh"
+tscan && tmiss="$tmiss [rooting line sourcing a missing keep_tmpdir.sh]"
+echo : > "$tplant/tests/x/run_x.sh"
+# C: the calls that ignore TMPDIR, in every scanned place; comments, strings and other names pass
+mkdir -p "$tplant/cli" "$tplant/src" "$tplant/lib"
+for f in tests/x/a.c memfn/a.c tools/a.h cli/a.c src/a.c lib/a.h; do
+    for form in 'FILE *t = tmpfile();' 'FILE *t = tmpfile64();' 'char *p = tmpnam(NULL);' 'char *p = tempnam(0, "x");' 'x = 1; /* c */ t = tmpfile ();'; do
+        printf '%s\n' "$form" > "$tplant/$f"
+        tscan && tmiss="$tmiss [C in $f: $form]"
+    done
+    cat > "$tplant/$f" <<'FORMS'
+/* tmpfile()
+   tmpnam() */
+// tempnam()
+const char *s = "tmpfile()"; int c = '"'; int a = my_tmpfile(); int fd = mkstemp(p);
+FORMS
+    tscan || tfalse="$tfalse [C comments / strings / other names in $f]"
+    echo ';' > "$tplant/$f"
+done
+python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null 1 0 99 >/dev/null 2>&1 && tmiss="$tmiss [census under its C-file floor passes]"
 # allowlist + census-size controls: a row with a reason excuses its file; no reason, a stale row,
 # an empty census and an under-floor census are errors (never a silent pass)
 printf 'd=$(@MK@ -d)\n' > "$tplant/tests/x/run_x.sh"
@@ -736,7 +778,7 @@ python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null 99 >/dev/n
 python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null 1 99 >/dev/null 2>&1 && tmiss="$tmiss [census under its site floor passes]"
 python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null 1 1 >/dev/null 2>&1 || tfalse="$tfalse [census meeting its floors]"
 if [ -z "$tmiss" ] && [ -z "$tfalse" ]; then
-    ok "temp-root census drill: every claimed bare form (mktemp at each command position, TMPDIR-built -p / template roots, rooting after the site, wrong-depth rooting, scripts/ + .test + shebang scope, a bare call after rooting and in memfn/ tools/ examples/ Makefiles and workflows, python tempfile calls incl. every dir= spelling that mentions None / TMPDIR / gettempdir, aliases; nested TMPDIR-expansion defaults; attached -pVALUE) is caught; rooted/-p/dir=/allowlist forms pass; empty, under-floor and stale censuses fail"
+    ok "temp-root census drill: every claimed bare form (mktemp at each command position, TMPDIR-built -p / template roots, rooting after the site, wrong-depth rooting, scripts/ + .test + shebang scope, a bare call after rooting and in memfn/ tools/ examples/ Makefiles and workflows, relative templates, C tmpfile / tmpnam / tempnam, python tempfile calls incl. every dir= spelling that mentions None / TMPDIR / gettempdir, aliases; nested TMPDIR-expansion defaults; attached -pVALUE) is caught; rooted/-p/dir=/allowlist forms pass; empty, under-floor and stale censuses fail"
 else
     bad "temp-root census drill: missed:$tmiss; false positives:$tfalse"
 fi
@@ -761,6 +803,9 @@ kmiss=""
 [ "$(kprobe TMPDIR="$hroot-x")" = "$hroot" ] || kmiss="$kmiss [a sibling with the root as prefix not replaced]"
 [ "$(kprobe TMPDIR="$hroot/../outside")" = "$hroot" ] || kmiss="$kmiss [TMPDIR escaping by .. not replaced]"
 [ "$(kprobe -u TMPDIR)" = "$hroot" ] || kmiss="$kmiss [unset TMPDIR not set to the root]"
+ksaid() { env "$@" PCREC_TMPDIR="$hroot" bash -c '. "$1"' _ "$ROOT_DIR/tests/lib/keep_tmpdir.sh" 2>&1 | grep -c 'not under the temp root'; }
+[ "$(ksaid TMPDIR=/tmp)" = 1 ] && [ "$(ksaid TMPDIR="$hroot/../outside")" = 1 ] || kmiss="$kmiss [a replaced TMPDIR is not said]"
+[ "$(ksaid TMPDIR="$hroot/sub")" = 0 ] && [ "$(ksaid -u TMPDIR)" = 0 ] || kmiss="$kmiss [a kept or unset TMPDIR is said to be replaced]"
 if [ -z "$kmiss" ]; then ok "keep_tmpdir.sh: a caller TMPDIR under the root is kept; unset / outside / escaping ones become the root"; else bad "keep_tmpdir.sh floor:$kmiss"; fi
 
 # 9. K270: no script edits in place with a suffix-less `-i` (BSD sed takes the next argument as the

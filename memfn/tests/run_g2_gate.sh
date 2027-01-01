@@ -63,7 +63,6 @@ if [ ! -f "$trlib" ]; then
     "$TO" 900 make -C "$root" build/libpcrec_mftrace.a >/dev/null || { echo "run_g2_gate.sh: cannot build $trlib" >&2; exit 2; }
 fi
 . "$root/tests/lib/keep_tmpdir.sh"
-: "${TMPDIR:?run_g2_gate.sh: set TMPDIR to a scratch directory}"
 work=$(mktemp -d "$TMPDIR/g2gate.XXXXXX") || exit 2
 [ "$keep" = 1 ] || trap 'rm -rf "$work"' EXIT
 nproc_=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)

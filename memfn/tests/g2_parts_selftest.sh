@@ -31,7 +31,6 @@ root=$(cd "$here/../.." && pwd)
 drop_first_unit() { inplace "$1" awk '!d && /^G2UNIT / { d = 1; next } 1'; }
 floors=${1:-$root/tests/memfn/row_floors.tsv}
 . "$root/tests/lib/keep_tmpdir.sh"
-: "${TMPDIR:?g2_parts_selftest.sh: set TMPDIR to a scratch directory}"
 d=$(mktemp -d "$TMPDIR/g2parts.XXXXXX") || exit 2
 trap 'rm -rf "$d"' EXIT
 gp="python3 -I $here/g2_parts.py"

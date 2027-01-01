@@ -277,7 +277,19 @@ static void say_start(void)
 {
     fflush(stderr);
     said_from = said_to = -1;
-    say_file = tmpfile();
+    /* Not the C library's nameless-file call: that one writes under /tmp whatever
+     * TMPDIR says (K287). */
+    const char *dir = getenv("TMPDIR");
+    char path[4096];
+    int fd = -1;
+    say_file = NULL;
+    errno = ENOENT;      /* what is said below when TMPDIR is unset */
+    if (dir && *dir && (size_t)snprintf(path, sizeof path, "%s/tmp.XXXXXX", dir) < sizeof path)
+        fd = mkstemp(path);
+    if (fd >= 0) {
+        unlink(path);
+        say_file = fdopen(fd, "w+");
+    }
     say_was = dup(2);
     if (!say_file || say_was < 0 || dup2(fileno(say_file), 2) < 0) {
         printf("FAIL: cannot keep what is said on stderr: %s\n", strerror(errno));

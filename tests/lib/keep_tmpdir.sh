@@ -4,7 +4,11 @@
 # /tmp) becomes the root. A script nobody hands a directory to sources scripts/tmpdir.sh itself.
 _kt_caller=${TMPDIR:-}
 . "$(dirname "${BASH_SOURCE[0]}")/../../scripts/tmpdir.sh"
+_kt_kept=
 case $_kt_caller in
     */..|*/../*) ;;
-    "${PCREC_TMPDIR}"|"${PCREC_TMPDIR}"/*) TMPDIR=$_kt_caller ;;
+    "${PCREC_TMPDIR}"|"${PCREC_TMPDIR}"/*) TMPDIR=$_kt_caller _kt_kept=1 ;;
 esac
+if [ -n "${_kt_caller}" ] && [ -z "${_kt_kept}" ]; then
+    echo "keep_tmpdir.sh: TMPDIR=${_kt_caller} is not under the temp root; using ${TMPDIR}" >&2
+fi
