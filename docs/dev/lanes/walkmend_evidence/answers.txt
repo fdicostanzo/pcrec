@@ -1,4 +1,4 @@
-default: walker artifacts 716, bad 0; short texts: 36991704 calls an arm, 4734744 matches, libpcre2 asked 32592165, today differs from it 3852; long texts: 2812897 calls, 868820 matches, asked 2810747, differs 4; engine or scan moved 0
+default: walker artifacts 716, bad 0; short texts: 36991704 calls an arm, 4734744 matches, libpcre2 asked 32592165, today differs from it 0; long texts: 2812897 calls, 868820 matches, asked 2810747, differs 0; engine or scan moved 0
   no way on                                    23 artifacts,  1313311 calls,   13407 matches, libpcre2 asked 1171930
   the newline behind                            7 artifacts,   401637 calls,    1680 matches, libpcre2 asked  358608
   one way on                                   14 artifacts,   802143 calls,    9680 matches, libpcre2 asked  716085
@@ -14,7 +14,3 @@ default: walker artifacts 716, bad 0; short texts: 36991704 calls an arm, 473474
   the newline before every end, --engine=dfa  133 artifacts,  7364343 calls, 1169328 matches, libpcre2 asked 6546792
   lists before every end                       70 artifacts,  4003482 calls,    8242 matches, libpcre2 asked 3573192
   lists before every end, --engine=dfa         10 artifacts,   570443 calls,     437 matches, libpcre2 asked  508973
-today differs from libpcre2: ['', '^(?:[ \\n]*&.{4,}$)'] 408 1 ODD subject 2 start 0: libpcre2 -1 -1..-1, today 1 0..48
-today differs from libpcre2: ['', '^(?:[0-9\\n]*$&(?s:.)*7(?s:.)*)'] 222 1 ODD subject 3 start 0: libpcre2 -1 -1..-1, today 1 0..27
-today differs from libpcre2: ['', '^(?:[ \\n]*$&~ )'] 1439 1 ODD subject 2 start 0: libpcre2 -1 -1..-1, today 1 0..6
-today differs from libpcre2: ['', '^(?:[a-f\\n]*$&~(?s:.)*aa(?s:.)*)'] 1783 1 ODD subject 0 start 0: libpcre2 -1 -1..-1, today 1 0..11

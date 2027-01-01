@@ -113,4 +113,5 @@ tests/mixed/groups.rxt:116	--features all	283f3c215c7729285c647b312c347d29287078
 tests/mixed/routes.rxt:163	-i --features all	5c62283f3a7761726e7c6572726f7229283f3a696e67293f5c62
 tests/mixed/routes.rxt:194	--features all	5c625c642b5c62283f21203f283f3a70787c656d2929
 # pinregen (2027-01-01): +1 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
-tests/mixed/filters.rxt:117	-i --features all,bool-ops	5c62283f3a5b612d7a5d2b267e283f3a73656c6563747c66726f6d7c776865726529262e2a6f2e2a295c62
+# pinregen (2027-01-01): +1 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/mixed/filters.rxt:148	-i --features all,bool-ops	5c62283f3a5b612d7a5d2b267e283f3a73656c6563747c66726f6d7c776865726529262e2a6f2e2a295c62

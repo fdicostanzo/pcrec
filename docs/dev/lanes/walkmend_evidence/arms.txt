@@ -1,0 +1,20 @@
+default: walker artifacts 725, bad 0; short texts: 15721811 calls an arm, 986243 matches, libpcre2 asked 11841970, today differs from it 0; long texts: 2478563 calls, 435564 matches, asked 1991777, differs 0; engine or scan moved 0
+  A&B                                          12 artifacts,   373395 calls,    3577 matches, libpcre2 asked  340959
+  A&~B                                         12 artifacts,   391107 calls,    1906 matches, libpcre2 asked  358671
+  \G with &                                    12 artifacts,   354062 calls,   24425 matches, libpcre2 asked  321626
+  \G with &~                                   12 artifacts,   360808 calls,   18379 matches, libpcre2 asked  328372
+  groups at fixed places                       10 artifacts,   241841 calls,    7965 matches, libpcre2 asked  214811
+  moving groups                                10 artifacts,   348363 calls,   10152 matches, libpcre2 asked  321333
+  moving groups, default engine                10 artifacts,   344695 calls,   10187 matches, libpcre2 asked  317665
+  no groups                                    10 artifacts,   337659 calls,   48365 matches, libpcre2 asked  310629
+  starts beyond the end (K290)                  7 artifacts,   174538 calls,  112365 matches, libpcre2 asked  157717
+  \b                                           10 artifacts,   307086 calls,   24120 matches, libpcre2 asked  280056
+  counted repeats                              10 artifacts,   251799 calls,    6106 matches, libpcre2 asked  224769
+  utf8                                         10 artifacts,   299823 calls,   15744 matches, libpcre2 asked  189782
+  (*UCP)                                        8 artifacts,   263606 calls,   37028 matches, libpcre2 asked  226508
+  the design's walker patterns (hard.py)       46 artifacts,  1297432 calls,  102029 matches, libpcre2 asked 1173094
+  the group step (hard.py)                      1 artifacts,    34604 calls,     743 matches, libpcre2 asked   31901
+  word lists behind a free run                 10 artifacts,   353549 calls,     101 matches, libpcre2 asked  326519
+  a loop with a kit matcher (--tune=-2)         1 artifacts,    35030 calls,     113 matches, libpcre2 asked   32327
+  tests/mixed                                  23 artifacts,   756120 calls,   32876 matches, libpcre2 asked  176473
+  corpus                                      511 artifacts, 11674857 calls,  965626 matches, libpcre2 asked 8500535
