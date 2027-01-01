@@ -50,6 +50,18 @@ Lane r70why (opus), branch `lane/memfn-r70why`. Rulings: `r70why_rulings.md`. Ev
    No pattern fact separates the losers. gcc's B at 1 jump a byte (a fact of gcc's output, not of the pattern): TP 6, FN 15,
    FP 19, TN 516. What separates them is the TEXT's walk length set against B's jumps a byte.
 
+## The loser count reconciled (main's "17 patterns")
+The night's reading (907d5f414 `reading.txt`) has 32 `LOSS gcc` cells, and they fall on **21 rows** (a row is a pattern x
+its flag set). `summary.txt` lists the same 21 ids. Those rows hold **15 distinct pattern strings**: 15 again counted by
+(pattern, -i) or by (pattern, -i, encoding), and 21 once the captures set is added. No grouping gives 17. Six pairs of rows
+share a pattern and differ only in captures or encoding: M84afe98c2a/M9d928b2e52, M131b132db4/M4b37bd020a,
+Md120851a77/Me47070469d, M11625008f3/Md979c74bec, M5424f22326/Md05ed32ade, M341144fab5/M83343ce7be. So the rows that gain
+or hold are **535**, not 539. This report counts by row throughout.
+
+## Provenance of the asm
+lane/r70why-linux 86831002c, `r70why_asm.tar.xz` sha256 8ce5661ac77c3298bbed3b6762ce52dee3ec2b76a2d1fe898efe6c7c344af219
+(checked here). SAME 1,112 of 1,112 on each leg.
+
 ## STATE AT HANDOFF
 STATE: in progress (waiting on main's run of timing_cmd.sh at d1fd52895).
 OWED: the timing verdicts P1-P9 (tread.py on r70why_timing.tar.xz).
