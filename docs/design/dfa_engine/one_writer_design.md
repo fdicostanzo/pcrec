@@ -232,8 +232,11 @@ Over the 492 patterns, C without comments and object code against today:
 | `^[ab]*a[ab]{N}$` | 9 | 10 | 5.5 to 9.3 |
 | `^(?:N words)$` | 794 | 2,207 | 7.1 to 1.3 |
 | N times `\p{L}` (utf8, ucp) | 2 | 10 | 1.3 to 1.5 |
+| `^.*(?:N words)` | 1,080 | **361** | at 80 words 0.37 to 2.00 |
+| `\G.*?(?:N words)` | 1,372 | **433** | at 80 words 0.32 to 1.06 |
+| `^[a-z]*(?:N words)$` | 774 | **331** | at 80 words 0.37 to 1.06 |
 
-Of 21 families six lose range, 14 gain, and one never runs on this walker (`limits.txt`). gcc's times are single runs on a shared box. The sets lose most because each needs a table or a matcher of its own.
+Of the first 21 families six lose range, 14 gain, and one never runs on this walker (`limits.txt`). The last three, a list of words behind a free run, were added after review r453 (F1; `docs/dev/lanes/walkerfix_evidence/wide.txt`): each state has 15 to 50 ways, main's address tables were data, and a `switch` is code. D255's answer on the lost range was given without them. They are the owner's question, with the timing; other forms: `docs/dev/lanes/walkerfix_wide.md`. gcc's times are single runs on a shared box. The sets lose most because each needs a table or a matcher of its own.
 
 ## 7. Speed: what the run says
 

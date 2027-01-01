@@ -1,0 +1,20 @@
+kind                                       patterns  refused  & an operator  with the walker  walker on a vm artifact  stamped attempt  with a group step
+A&B                                              12        0             12               12                        0               12                  0
+A&~B                                             12        0             12               12                        0               12                  0
+\G with &                                        12        0             12               12                        0               12                  0
+\G with &~                                       12        0             12               12                        0               12                  0
+groups at fixed places                           10        0              0               10                       10               10                  0
+moving groups                                    10        0              0               10                        0               10                  9
+moving groups, default engine                    10        0              0               10                       10               10                  0
+no groups                                        10        0              0               10                        0               10                  0
+starts beyond the end (K290)                      8        0              0                7                        0                7                  0
+\b                                               10        0              0               10                        0               10                  0
+counted repeats                                  10        0              0               10                        0               10                  0
+utf8                                             10        0              0               10                        0               10                  0
+(*UCP)                                           10        0              0                8                        0                8                  0
+the design's walker patterns (hard.py)           47        0              0               46                        3               46                  0
+the group step (hard.py)                          8        0              0                1                        0                1                  8
+word lists behind a free run                     10        0              0               10                        0               10                  0
+a loop with a kit matcher (--tune=-2)             1        0              0                1                        0                1                  0
+tests/mixed                                      95        3             60               20                        1               20                  0
+corpus                                         8014      540            166              550                      236              550                  0

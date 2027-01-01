@@ -1,0 +1,116 @@
+w0    ^ab?                                                                    attempt: 10477 calls, 368 matches, libpcre2 asked 7168, differs 0 
+w0m   ^ab?                                         --tune=-2                  attempt: 10477 calls, 368 matches, libpcre2 asked 7168, differs 0 
+w1    ^\w+\b                                                                  attempt: 11922 calls, 692 matches, libpcre2 asked 7797, differs 0 
+w1m   ^\w+\b                                       --tune=-2                  attempt: 11922 calls, 692 matches, libpcre2 asked 7797, differs 0 
+w2    ^\w+\B                                                                  attempt: 11922 calls, 349 matches, libpcre2 asked 7797, differs 0 
+w2m   ^\w+\B                                       --tune=-2                  attempt: 11922 calls, 349 matches, libpcre2 asked 7797, differs 0 
+w3    ^a*\B                                                                   attempt: 10477 calls, 610 matches, libpcre2 asked 7168, differs 0 
+w3m   ^a*\B                                        --tune=-2                  attempt: 10477 calls, 610 matches, libpcre2 asked 7168, differs 0 
+w4    ^a+\b                                                                   attempt: 10477 calls, 186 matches, libpcre2 asked 7168, differs 0 
+w4m   ^a+\b                                        --tune=-2                  attempt: 10477 calls, 186 matches, libpcre2 asked 7168, differs 0 
+w5    (?m)^[^c]*                                                              attempt: 10477 calls, 4222 matches, libpcre2 asked 7168, differs 0 
+w5m   (?m)^[^c]*                                   --tune=-2                  attempt: 10477 calls, 4222 matches, libpcre2 asked 7168, differs 0 
+w6    (?m)^(?:bab)*                                                           attempt: 10477 calls, 4222 matches, libpcre2 asked 7168, differs 0 
+w6m   (?m)^(?:bab)*                                --tune=-2                  attempt: 10477 calls, 4222 matches, libpcre2 asked 7168, differs 0 
+w7    (?m)^\n*^                                                               attempt: 10477 calls, 4222 matches, libpcre2 asked 7168, differs 0 
+w7m   (?m)^\n*^                                    --tune=-2                  attempt: 10477 calls, 4222 matches, libpcre2 asked 7168, differs 0 
+w8    ^(?:\n(?m:^))*                                                          attempt: 10477 calls, 1103 matches, libpcre2 asked 7168, differs 0 
+w8m   ^(?:\n(?m:^))*                               --tune=-2                  attempt: 10477 calls, 1103 matches, libpcre2 asked 7168, differs 0 
+w9    ^(?:\n(?m:^)|a)*                                                        attempt: 10477 calls, 1103 matches, libpcre2 asked 7168, differs 0 
+w9m   ^(?:\n(?m:^)|a)*                             --tune=-2                  attempt: 10477 calls, 1103 matches, libpcre2 asked 7168, differs 0 
+w10   ^[^,]*$                                                                 attempt: 10477 calls, 137 matches, libpcre2 asked 7168, differs 0 
+w10m  ^[^,]*$                                      --tune=-2                  attempt: 10477 calls, 137 matches, libpcre2 asked 7168, differs 0 
+w11   ^[^,]*$\n                                                               attempt: 10477 calls, 63 matches, libpcre2 asked 7168, differs 0 
+w11m  ^[^,]*$\n                                    --tune=-2                  attempt: 10477 calls, 63 matches, libpcre2 asked 7168, differs 0 
+w12   ^\s*$\n                                                                 attempt: 10477 calls, 63 matches, libpcre2 asked 7168, differs 0 
+w12m  ^\s*$\n                                      --tune=-2                  attempt: 10477 calls, 63 matches, libpcre2 asked 7168, differs 0 
+w13   ^a+(?:$\n)?                                                             attempt: 10477 calls, 368 matches, libpcre2 asked 7168, differs 0 
+w13m  ^a+(?:$\n)?                                  --tune=-2                  attempt: 10477 calls, 368 matches, libpcre2 asked 7168, differs 0 
+w14   ^a*(?:$\n)?                                                             attempt: 10477 calls, 1103 matches, libpcre2 asked 7168, differs 0 
+w14m  ^a*(?:$\n)?                                  --tune=-2                  attempt: 10477 calls, 1103 matches, libpcre2 asked 7168, differs 0 
+w15   ^a+(?:\Z\n)?                                                            attempt: 10477 calls, 368 matches, libpcre2 asked 7168, differs 0 
+w15m  ^a+(?:\Z\n)?                                 --tune=-2                  attempt: 10477 calls, 368 matches, libpcre2 asked 7168, differs 0 
+w16   ^[^x]*(?:$x)?                                                           attempt: 10477 calls, 1103 matches, libpcre2 asked 7168, differs 0 
+w16m  ^[^x]*(?:$x)?                                --tune=-2                  attempt: 10477 calls, 1103 matches, libpcre2 asked 7168, differs 0 
+w17   ^(?:a+$\n|a+(?=aa))                                                     attempt: 10477 calls, 42 matches, libpcre2 asked 7168, differs 0 
+w17m  ^(?:a+$\n|a+(?=aa))                          --tune=-2                  attempt: 10477 calls, 42 matches, libpcre2 asked 7168, differs 0 
+w18   ^(?:a(?=bb)b*|ab*$)                                                     attempt: 10477 calls, 44 matches, libpcre2 asked 7168, differs 0 
+w18m  ^(?:a(?=bb)b*|ab*$)                          --tune=-2                  attempt: 10477 calls, 44 matches, libpcre2 asked 7168, differs 0 
+w19   ^(?:abcd\b|ab(?=cd))                                                    attempt: 12220 calls, 3 matches, libpcre2 asked 7525, differs 0 
+w19m  ^(?:abcd\b|ab(?=cd))                         --tune=-2                  attempt: 12220 calls, 3 matches, libpcre2 asked 7525, differs 0 
+w20   \G(?:a+(?=aa)|a+$\n|b)                                                  attempt: 10477 calls, 2318 matches, libpcre2 asked 7168, differs 0 
+w20m  \G(?:a+(?=aa)|a+$\n|b)                       --tune=-2                  attempt: 10477 calls, 2318 matches, libpcre2 asked 7168, differs 0 
+w21   \Ga                                                                     attempt: 10477 calls, 2012 matches, libpcre2 asked 7168, differs 0 
+w21m  \Ga                                          --tune=-2                  attempt: 10477 calls, 2012 matches, libpcre2 asked 7168, differs 0 
+w22   \Ga|^b                                                                  attempt: 10477 calls, 2377 matches, libpcre2 asked 7168, differs 0 
+w22m  \Ga|^b                                       --tune=-2                  attempt: 10477 calls, 2377 matches, libpcre2 asked 7168, differs 0 
+w23   \Ga|(?m)^b                                                              attempt: 10477 calls, 3855 matches, libpcre2 asked 7168, differs 0 
+w23m  \Ga|(?m)^b                                   --tune=-2                  attempt: 10477 calls, 3855 matches, libpcre2 asked 7168, differs 0 
+w24   \G(?:a|\bb)|^c                                                          attempt: 11922 calls, 2596 matches, libpcre2 asked 7797, differs 0 
+w24m  \G(?:a|\bb)|^c                               --tune=-2                  attempt: 11922 calls, 2596 matches, libpcre2 asked 7797, differs 0 
+w25   \G\bfoo|^b|\Bo                                                          attempt: 11922 calls, 2671 matches, libpcre2 asked 7797, differs 0 
+w25m  \G\bfoo|^b|\Bo                               --tune=-2                  attempt: 11922 calls, 2671 matches, libpcre2 asked 7797, differs 0 
+w26   (?m)a(?:$|\Z)|^b                                                        other scan: 10477 calls, 4258 matches, libpcre2 asked 7168, differs 0 
+w26m  (?m)a(?:$|\Z)|^b                             --tune=-2                  other scan: 10477 calls, 4258 matches, libpcre2 asked 7168, differs 0 
+w27   ^(?:a|(?m)a(?:$|\Z))                                                    attempt: 10477 calls, 368 matches, libpcre2 asked 7168, differs 0 
+w27m  ^(?:a|(?m)a(?:$|\Z))                         --tune=-2                  attempt: 10477 calls, 368 matches, libpcre2 asked 7168, differs 0 
+w28   (?<=a)\Gb+|^a                                                           attempt: 26474 calls, 5116 matches, libpcre2 asked 20354, differs 0 
+w28m  (?<=a)\Gb+|^a                                --tune=-2                  attempt: 26474 calls, 5116 matches, libpcre2 asked 20354, differs 0 
+w29   ^(?<!a)a*\b                                                             attempt: 10477 calls, 738 matches, libpcre2 asked 7168, differs 0 
+w29m  ^(?<!a)a*\b                                  --tune=-2                  attempt: 10477 calls, 738 matches, libpcre2 asked 7168, differs 0 
+w30   (?s)^a.*                                                                attempt: 10477 calls, 368 matches, libpcre2 asked 7168, differs 0 
+w30m  (?s)^a.*                                     --tune=-2                  attempt: 10477 calls, 368 matches, libpcre2 asked 7168, differs 0 
+w31   (?s)^.{4}                                                               attempt: 10477 calls, 1062 matches, libpcre2 asked 7168, differs 0 
+w31m  (?s)^.{4}                                    --tune=-2                  attempt: 10477 calls, 1062 matches, libpcre2 asked 7168, differs 0 
+w32   (?s)^.{4}a                                                              attempt: 10477 calls, 324 matches, libpcre2 asked 7168, differs 0 
+w32m  (?s)^.{4}a                                   --tune=-2                  attempt: 10477 calls, 324 matches, libpcre2 asked 7168, differs 0 
+w33   (?s)^a.{3}(?:b|\n)$                                                     attempt: 10477 calls, 108 matches, libpcre2 asked 7168, differs 0 
+w33m  (?s)^a.{3}(?:b|\n)$                          --tune=-2                  attempt: 10477 calls, 108 matches, libpcre2 asked 7168, differs 0 
+w34   (?s)\Ga.{2}b*                                                           attempt: 10477 calls, 1285 matches, libpcre2 asked 7168, differs 0 
+w34m  (?s)\Ga.{2}b*                                --tune=-2                  attempt: 10477 calls, 1285 matches, libpcre2 asked 7168, differs 0 
+w35   (?s)^.*(?=.)                                                            attempt: 10477 calls, 1102 matches, libpcre2 asked 7168, differs 0 
+w35m  (?s)^.*(?=.)                                 --tune=-2                  attempt: 10477 calls, 1102 matches, libpcre2 asked 7168, differs 0 
+w36   ^(a|ab)(?!b)\Z                                                          attempt: 10477 calls, 4 matches, libpcre2 asked 7168, differs 0 
+w36m  ^(a|ab)(?!b)\Z                               --tune=-2                  attempt: 10477 calls, 4 matches, libpcre2 asked 7168, differs 0 
+w37   (?m)^a+$                                                                attempt: 10477 calls, 1512 matches, libpcre2 asked 7168, differs 0 
+w37m  (?m)^a+$                                     --tune=-2                  attempt: 10477 calls, 1512 matches, libpcre2 asked 7168, differs 0 
+w38   (?m)^a[^b]*b$                                                           attempt: 10477 calls, 543 matches, libpcre2 asked 7168, differs 0 
+w38m  (?m)^a[^b]*b$                                --tune=-2                  attempt: 10477 calls, 543 matches, libpcre2 asked 7168, differs 0 
+w39   ^.                                                                      attempt: 10477 calls, 738 matches, libpcre2 asked 7168, differs 0 
+w39m  ^.                                           --tune=-2                  attempt: 10477 calls, 738 matches, libpcre2 asked 7168, differs 0 
+w40   ^a{2,4}$                                                                attempt: 10477 calls, 6 matches, libpcre2 asked 7168, differs 0 
+w40m  ^a{2,4}$                                     --tune=-2                  attempt: 10477 calls, 6 matches, libpcre2 asked 7168, differs 0 
+w41   ^                                                                       attempt: 10477 calls, 1103 matches, libpcre2 asked 7168, differs 0 
+w41m  ^                                            --tune=-2                  attempt: 10477 calls, 1103 matches, libpcre2 asked 7168, differs 0 
+w42   (?m)^                                                                   attempt: 10477 calls, 4222 matches, libpcre2 asked 7168, differs 0 
+w42m  (?m)^                                        --tune=-2                  attempt: 10477 calls, 4222 matches, libpcre2 asked 7168, differs 0 
+w43   \G                                                                      attempt: 10477 calls, 7168 matches, libpcre2 asked 7168, differs 0 
+w43m  \G                                           --tune=-2                  attempt: 10477 calls, 7168 matches, libpcre2 asked 7168, differs 0 
+w44   ^$                                                                      attempt: 10477 calls, 2 matches, libpcre2 asked 7168, differs 0 
+w44m  ^$                                           --tune=-2                  attempt: 10477 calls, 2 matches, libpcre2 asked 7168, differs 0 
+w45   ^\z                                                                     attempt: 10477 calls, 1 matches, libpcre2 asked 7168, differs 0 
+w45m  ^\z                                          --tune=-2                  attempt: 10477 calls, 1 matches, libpcre2 asked 7168, differs 0 
+w46   ^(?:a*$|b)                                                              attempt: 10477 calls, 378 matches, libpcre2 asked 7168, differs 0 
+w46m  ^(?:a*$|b)                                   --tune=-2                  attempt: 10477 calls, 378 matches, libpcre2 asked 7168, differs 0 
+w47   ^[bd]*(?:[ace\x01\x05\x09\x11\x13\x20\x22\x3                            attempt: 2824 calls, 4 matches, libpcre2 asked 1594, differs 0 
+w47m  ^[bd]*(?:[ace\x01\x05\x09\x11\x13\x20\x22\x3 --tune=-2                  attempt: 2824 calls, 4 matches, libpcre2 asked 1594, differs 0 
+w48   ^(\w+),(\w+)$                                                           attempt: 11922 calls, 88 matches, libpcre2 asked 7797, differs 0 
+w48m  ^(\w+),(\w+)$                                --tune=-2                  attempt: 11922 calls, 88 matches, libpcre2 asked 7797, differs 0 
+w49   ^(?:(\w+),)+                                                            attempt: 11922 calls, 310 matches, libpcre2 asked 7797, differs 0 
+w49m  ^(?:(\w+),)+                                 --tune=-2                  attempt: 11922 calls, 310 matches, libpcre2 asked 7797, differs 0 
+g0    (?:(a+)$|(a+)\b|(a+))                        --engine=dfa               other scan, group step: 11922 calls, 3382 matches, libpcre2 asked 7797, differs 0 
+g0m   (?:(a+)$|(a+)\b|(a+))                        --engine=dfa --tune=-2     other scan, group step: 11922 calls, 3382 matches, libpcre2 asked 7797, differs 0 
+g1    (?:(a)$|(a))(\n|b)                           --engine=dfa               other scan, group step: 11922 calls, 1442 matches, libpcre2 asked 7797, differs 0 
+g1m   (?:(a)$|(a))(\n|b)                           --engine=dfa --tune=-2     other scan, group step: 11922 calls, 1442 matches, libpcre2 asked 7797, differs 0 
+g2    (?s)^x(?:(.))*$                              --engine=dfa               attempt, group step: 10477 calls, 369 matches, libpcre2 asked 7168, differs 0 
+g2m   (?s)^x(?:(.))*$                              --engine=dfa --tune=-2     attempt, group step: 10477 calls, 369 matches, libpcre2 asked 7168, differs 0 
+g3    (x+)(?:abc(y+)?|(a)|(ab))                    --engine=dfa               other scan, group step: 6144 calls, 166 matches, libpcre2 asked 3771, differs 0 
+g3m   (x+)(?:abc(y+)?|(a)|(ab))                    --engine=dfa --tune=-2     other scan, group step: 6144 calls, 166 matches, libpcre2 asked 3771, differs 0 
+g4    (x+)y*(?:a(?:b(?:c(?:d(z+)?)?)?)?)?          --engine=dfa               other scan, group step: 2824 calls, 297 matches, libpcre2 asked 1594, differs 0 
+g4m   (x+)y*(?:a(?:b(?:c(?:d(z+)?)?)?)?)?          --engine=dfa --tune=-2     other scan, group step: 2824 calls, 297 matches, libpcre2 asked 1594, differs 0 
+g5    (\w*)(\W?)\b                                 --engine=dfa               other scan, group step: 10477 calls, 5109 matches, libpcre2 asked 7168, differs 0 
+g5m   (\w*)(\W?)\b                                 --engine=dfa --tune=-2     other scan, group step: 10477 calls, 5109 matches, libpcre2 asked 7168, differs 0 
+g6    (?:(a+)\b|(a+))                              --engine=dfa               other scan, group step: 10477 calls, 4096 matches, libpcre2 asked 7168, differs 0 
+g6m   (?:(a+)\b|(a+))                              --engine=dfa --tune=-2     other scan, group step: 10477 calls, 4096 matches, libpcre2 asked 7168, differs 0 
+g7    (x+)(?:a(?:(b)(?:c(d))?)?)?                  --engine=dfa               other scan, group step: 6144 calls, 1179 matches, libpcre2 asked 3771, differs 0 
+g7m   (x+)(?:a(?:(b)(?:c(d))?)?)?                  --engine=dfa --tune=-2     other scan, group step: 6144 calls, 1179 matches, libpcre2 asked 3771, differs 0 
