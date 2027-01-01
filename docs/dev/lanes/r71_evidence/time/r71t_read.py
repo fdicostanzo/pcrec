@@ -30,15 +30,21 @@ verdict (clang decides nothing) except that any STOP wins and a VOID on either l
 THE FRESH ROWS (R-71 R-0 item 2): each leg is judged again on the rows whose src is `fresh71` or `fresh71_i` alone, by the
 same rules (their own noise, bars and VOID, no listing lines: the fresh rows' cells are listed in the whole leg's), printing
 `COUNT <leg> FRESH ...` and `VERDICT r71 <leg> FRESH HOLDS | FAILS <n> | VOID <texts> | STOP <why>`; a population with no
-fresh row is a STOP. Then `VERDICT r71 FRESH FINAL ...` by the closing line's own rule over the FRESH verdicts. The closing
-`VERDICT r71 FINAL` reads them too: STOP if any leg or any FRESH line STOPs; else gcc's FAILS; else VOID if any leg or any
-FRESH line is VOID; else HOLDS (a FRESH FAIL is a FAIL of the whole leg, whose rows include the fresh ones).
+fresh row is a STOP. Then `VERDICT r71 FRESH FINAL ...` by the closing line's own rule over the FRESH verdicts. VOID is
+computed PER POPULATION, so a text VOID over the whole leg may not be VOID over the fresh rows: the FRESH line can ADD a
+FAIL the whole leg lacks (a fresh-row loss on that text), never lift one (review r451 RULE-1). The closing `VERDICT r71
+FINAL` reads both lines of every leg (RULE-1/RULE-2): STOP if any leg or any FRESH line STOPs; else FAILS <n> if gcc's
+whole line or gcc's FRESH line FAILS, n the distinct gcc cells that fail on either; else VOID naming, per leg, every text
+VOID on its whole line OR its FRESH line (`VOID <leg>:<texts>..`: each such leg is re-run once); else HOLDS.
+PRE-CHECKS (review r451 RULE-4): the job runs pre71.sh into <leg>/pre/ BEFORE `build`; a leg dir whose pre/pre.txt is
+missing or does not end `verdict ok` is a STOP naming it, read before everything else.
 Lines: every LOSS, UNDECIDED and GAIN-free listing per leg (`LOSS <leg> <row> <text> ...`), `COUNT <leg> ...`,
 `VERDICT r71 <leg> HOLDS | FAILS <n> | VOID <texts> | STOP <why>`, the FRESH lines, then the closing line. Exit 0 only
 on FINAL HOLDS."""
 import collections, csv, json, math, os, shutil, statistics, subprocess, sys
 
-H = os.path.dirname(os.path.abspath(__file__))
+H = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(H, '../../../../..'))
+legname = lambda cc: __import__('re').sub(r'[^A-Za-z0-9.-]+', '_', cc)   # r71t.py's legname (the leg dir's name)
 NAT = ('prose', 'log', 'source', 'records')
 ARMS = ('ta', 'tb', 'tn')
 FRESH = ('fresh71', 'fresh71_i')   # R-71's fresh rows by src (gen_pop71.py, drawn after the form's commit)
@@ -61,6 +67,10 @@ def read_leg(d, pop, L):
     """-> (data, None) or (None, 'STOP ...'). The build's own failures (census, answers) are read FIRST, so a leg the
     job stopped after a BAD build names that cause, not 'no times' (r444 TIMING-9)."""
     if not os.path.isdir(d): return None, 'STOP %s is not a directory' % d
+    p = os.path.join(d, 'pre', 'pre.txt')   # r451 RULE-4: R-70's pre-job checks (answers with guard pages, jumps), pre71.sh
+    if not os.path.exists(p): return None, 'STOP pre-checks: %s has no pre/pre.txt' % d
+    pl = (open(p).read().strip().split('\n') or [''])[-1]
+    if not (pl.startswith('pre ') and pl.endswith(' verdict ok')): return None, 'STOP pre-checks: %s' % pl[:200]
     want = {u['id']: u for u in pop}; why, nb = [], {}
     have = sorted(i for i in os.listdir(d) if os.path.exists(os.path.join(d, i, 'args.json')))
     for i in have:
@@ -123,32 +133,40 @@ def judge(name, r, L, lines, only=None, tag=''):
     bytext = collections.defaultdict(list)
     for (rid, t), c in C.items(): bytext[t].append(c['null'])
     void = [t for t, v in sorted(bytext.items()) if sorted(v)[max(0, math.ceil(0.95 * len(v)) - 1)] > math.log(1.03)]
-    cnt = collections.Counter(c['cls'] for c in C.values()); fails = 0
+    cnt = collections.Counter(c['cls'] for c in C.values()); fails = set()   # the failing cells (row, text)
     ms = lambda x: '%.3f' % (x / 1000)
     for (rid, t), c in sorted(C.items()):
         if c['cls'] in ('LOSS', 'UNDECIDED') and only is None:
             note = ''
             if c['cls'] == 'LOSS':
                 note = ' groups %d/4' % c['held'] + (' suspected placement' if c['held'] < 3 else '') + (' on a VOID text' if t in void else '')
-                fails += t not in void
+                if t not in void: fails.add((rid, t))
             lines.append('%s %s %s %s ta %s tb %s tn %s noise %s%s groups %s' % (c['cls'], name, rid, t, ms(c['ta']), ms(c['tb']), ms(c['tn']),
                          ms(c['noise']), note, ' '.join('/'.join(ms(v) for v in x) for x in c['groups'])))
-        elif c['cls'] == 'LOSS':
-            fails += t not in void
+        elif c['cls'] == 'LOSS' and t not in void:
+            fails.add((rid, t))
     lines.append('COUNT %s%s cells %d %s rows %d' % (name, tag, len(C), ' '.join('%s=%d' % kv for kv in sorted(cnt.items())),
                                                      r['rows'] if only is None else len(only)))
-    if fails: return 'FAILS %d' % fails, void
-    if void: return 'VOID ' + ','.join(void), void
-    return 'HOLDS', void
+    if fails: return 'FAILS %d' % len(fails), void, fails
+    if void: return 'VOID ' + ','.join(void), void, fails
+    return 'HOLDS', void, fails
 
 
-def final(names, V, voids):
-    """the closing line's rule (R-70's, unchanged) over one set of per-leg verdicts"""
+def final(names, V, voids, VF=None, voidsF=None, failsF=None, fails=None):
+    """the closing line's rule (R-70's) over one set of per-leg verdicts; with VF (the FRESH lines, review r451 RULE-1/2)
+    it reads every leg's whole AND FRESH line: a FRESH STOP STOPs, gcc's FRESH FAILS FAILS (n = the distinct gcc cells
+    failing on either line), and the VOID names every leg's whole and FRESH VOID texts"""
     g = [n for n in names if n.startswith('gcc')]; c = [n for n in names if n.startswith('clang')]
     if len(g) != 1 or len(c) != 1 or len(names) != 2: return 'STOP the reader needs one gcc* and one clang* leg, got %s' % ' '.join(names)
     if any(V[n].startswith('STOP') for n in names): return 'STOP ' + '; '.join('%s: %s' % (n, V[n][5:]) for n in names if V[n].startswith('STOP'))
-    if V[g[0]].startswith('FAILS'): return V[g[0]]
-    if any(voids.get(n) for n in names): return 'VOID ' + ' '.join('%s:%s' % (n, ','.join(voids[n])) for n in names if voids.get(n))
+    if VF is not None and any(VF[n].startswith('STOP') for n in names):
+        return 'STOP the fresh rows: ' + '; '.join('%s: %s' % (n, VF[n][5:]) for n in names if VF[n].startswith('STOP'))
+    if VF is None:
+        if V[g[0]].startswith('FAILS'): return V[g[0]]
+    elif V[g[0]].startswith('FAILS') or VF[g[0]].startswith('FAILS'):
+        return 'FAILS %d' % len(fails[g[0]] | failsF[g[0]])
+    vv = {n: sorted(set(voids.get(n) or ()) | (set(voidsF.get(n) or ()) if VF is not None else set())) for n in names}
+    if any(vv.values()): return 'VOID ' + ' '.join('%s:%s' % (n, ','.join(vv[n])) for n in names if vv[n])
     return 'HOLDS'
 
 
@@ -162,20 +180,18 @@ def verdict(legdirs, out=print, pop=None, L=16):
     sh = {R[n]['shared'] for n in names if R[n]}
     if len(sh) > 1:   # r444 TIMING-7: a shared-field difference STOPs EVERY leg, whatever the argv order
         for n in names: V.setdefault(n, 'STOP the legs differ in their shared fields (rule, population, texts or arm texts)')
-    lines, voids, VF, voidsF = [], {}, {}, {}
+    lines, voids, VF, voidsF, fails, failsF = [], {}, {}, {}, {}, {}
     for n in names:
-        if n not in V: V[n], voids[n] = judge(n, R[n], L, lines)
+        if n not in V: V[n], voids[n], fails[n] = judge(n, R[n], L, lines)
         lines.append('VERDICT r71 %s %s' % (n, V[n]))
     for n in names:   # R-71 R-0 item 2: the fresh rows by themselves, the same rules
         if V[n].startswith('STOP'): VF[n] = V[n]
         elif not fresh: VF[n] = 'STOP the population has no fresh row (src %s)' % ' or '.join(FRESH)
-        else: VF[n], voidsF[n] = judge(n, R[n], L, lines, fresh, ' FRESH')
+        else: VF[n], voidsF[n], failsF[n] = judge(n, R[n], L, lines, fresh, ' FRESH')
         lines.append('VERDICT r71 %s FRESH %s' % (n, VF[n]))
     fin_f = final(names, VF, voidsF)
     lines.append('VERDICT r71 FRESH FINAL %s' % fin_f)
-    fin = final(names, V, voids)
-    if not fin.startswith('STOP') and fin_f.startswith('STOP'): fin = 'STOP the fresh rows: ' + fin_f[5:]
-    elif fin == 'HOLDS' and fin_f != 'HOLDS': fin = fin_f    # a FRESH VOID (its own texts) outranks HOLDS
+    fin = final(names, V, voids, VF, voidsF, failsF, fails)   # r451 RULE-1/2: both lines of every leg
     lines.append('VERDICT r71 FINAL %s' % fin)
     for l in lines: out(l)
     return lines[-1]
@@ -200,6 +216,10 @@ def selftest(scr):
         for c in cc:
             q = subprocess.run([sys.executable, '-I', W, 'build', base, c, str(L), ','.join(ids)], env=env, capture_output=True, text=True)
             if q.returncode: print(q.stdout[-2000:], q.stderr[-2000:]); return False
+            # r451 RULE-4: the REAL pre-checks (pre71.sh: answers with guard pages, jumps) over the three rows, as the job
+            q = subprocess.run(['bash', os.path.join(H, 'pre71.sh'), os.path.join(ROOT, 'build/pcrec'), P,
+                                os.path.join(base, legname(c), 'pre'), c], env=env, capture_output=True, text=True)
+            if q.returncode: print('pre71', c, q.stdout[-2000:], q.stderr[-2000:]); return False
         open(base + '/built', 'w').write('ok\n')
     EQ = 'ta=1.0,tb=1.0,tn=1.0'
     def leg(tag, stub):
@@ -232,6 +252,9 @@ def selftest(scr):
             if len(v) >= 7 and v[0] == rid and v[2] == text and v[4] == arm: v[6] = str(int(round(float(v[6]) * f))); ls[x] = '\t'.join(v); k += 1
         assert k == L, (rid, text, k); open(t, 'w').write('\n'.join(ls))
     fresh_loss = lambda o: scale(o, ids[2]); old_loss = lambda o: scale(o, ids[0])
+    def pre_fail(o):   # the state a failed pre71.sh leaves: its FAIL line, and the job stops before `build`
+        open(os.path.join(o, G, 'pre', 'pre.txt'), 'w').write('pre %s COMPLETE rows 3 answers-fail 1 jumps-off 0 gated yes verdict FAIL\n' % G)
+    def no_pre(o): os.remove(os.path.join(o, G, 'pre', 'pre.txt'))
     LOSSP = 'ta=1.0,tb=1.0,tn=1.0,tn@prose=1.5'             # E loses 50 % on prose (the stub is per leg: all 3 rows, 3 cells)
     VOIDN = 'ta=1.0,tb=1.0,tn=1.0,tb@source=1.1'            # a 10 % null on `source`, every row: that text VOID
     # (tag, stub by leg, plant, the closing line wanted, extra checks over the lines)
@@ -263,6 +286,9 @@ def selftest(scr):
         # TIMING-9: the BAD state a real leg reaches names its cause
         ('bad', {}, bad_build, 'STOP', [('VERDICT r71 %s STOP answers %s' % (G, ids[0]), 1)]),
         ('census', {}, census, 'STOP', [('VERDICT r71 %s STOP census %s' % (G, ids[0]), 1)]),
+        # r451 RULE-4: the pre-checks (pre71.sh) are read first; a failed or missing pre.txt is a STOP naming it
+        ('prefail', {G: LOSSP}, pre_fail, 'STOP', [('VERDICT r71 %s STOP pre-checks: pre %s COMPLETE rows 3 answers-fail 1' % (G, G), 1), ('LOSS ', 0)]),
+        ('nopre', {}, no_pre, 'STOP', [('VERDICT r71 %s STOP pre-checks: ' % G, 1)]),
         # TIMING-7: both legs read; a shared-field difference STOPs every leg, in either argv order
         ('nolegs', {}, nolegs, 'STOP', [('VERDICT r71 %s STOP' % C, 1), ('VERDICT r71 %s HOLDS' % G, 1)]),
         ('differ', {}, differ, 'STOP', [('VERDICT r71 %s STOP the legs differ' % G, 1), ('VERDICT r71 %s STOP the legs differ' % C, 1)]),
@@ -291,6 +317,58 @@ def selftest(scr):
             hit = any(l.startswith(pre) if pre.split()[0] in ('LOSS', 'VERDICT', 'UNDECIDED') else pre in l for l in got)
             good = good and hit == bool(k)
         rc = subprocess.run([sys.executable, '-I', os.path.abspath(__file__), '--pop', PP, '--layouts', str(L), *dirs], capture_output=True).returncode
+        good = good and (rc == 0) == (want == 'HOLDS')
+        ok += good; print('selftest %-15s %s  (%s)' % (tag, 'ok' if good else 'WRONG', last))
+        if not good: print('\n'.join('    ' + l for l in got))
+    # ---- r451 RULE-3: CRAFTED populations (>= 20 fresh rows), where the whole leg's and the fresh rows' VOID DIFFER --------
+    # (the 3 real rows cannot build them: their 95th percentile is the max over 3 cells). Leg dirs in the writer's format
+    # (review r451's rule/tools/craft.py shape): 40 old rows (src fresh) + 20 fresh (src fresh71), six texts, no fill/words.
+    TX = ('prose', 'log', 'source', 'records', 'shfox', 'shmix')
+    def craft(tag, nold, nfresh, mult):
+        o = os.path.join(scr, 'craft', tag); shutil.rmtree(o, ignore_errors=True); os.makedirs(o)
+        rids = ['O%03d' % i for i in range(nold)] + ['N%03d' % i for i in range(nfresh)]; pp = os.path.join(o, 'pop.tsv')
+        open(pp, 'w').write('id\tsrc\tset\tenc\ticase\tfill\twords\talso\tpattern_esc\n' + ''.join(
+            '%s\t%s\tdef\tbyte\t0\t-\t-\t-\tx%s\n' % (i, 'fresh' if i[0] == 'O' else 'fresh71', i) for i in rids))
+        ds = []
+        for lg in (G, C):
+            d = os.path.join(o, lg); os.makedirs(d + '/pre'); ds.append(d); m = mult.get(lg, lambda *a: 1.0)
+            open(d + '/pre/pre.txt', 'w').write('pre %s COMPLETE rows %d answers-fail 0 jumps-off 0 gated yes verdict ok\n' % (lg, len(rids)))
+            for i in rids:
+                os.makedirs(os.path.join(d, i)); json.dump({'bytes': {t: 1000 for t in TX}, 'census': 'ok'}, open(os.path.join(d, i, 'args.json'), 'w'))
+                open(os.path.join(d, i, 'check.txt'), 'w').write('ok\n')
+            open(d + '/shared.txt', 'w').write('same\n'); open(d + '/leg.txt', 'w').write('leg %s\nlayouts %d\nbad 0\nvoid_layouts 0\n' % (lg, L))
+            open(d + '/times.tsv', 'w').write(''.join('%s\t%d\t%s\t0\t%s\t0\t%.3f\n' % (i, j, t, a, 1000.0 * m(i, t, a, j))
+                                                     for i in rids for t in TX for a in ARMS for j in range(L)))
+        return pp, ds
+    old10 = lambda i, t, a: t == 'prose' and a == 'tb' and i[0] == 'O' and int(i[1:]) < 10   # VOID prose over the whole leg only
+    crafted = [
+        # RULE-1: prose VOID over the whole leg (10 noisy old rows), not over the 20 fresh; a fresh row loses 50 % on prose
+        ('c1voidfreshfail', 40, 20, {G: lambda i, t, a, j: 1.05 if old10(i, t, a) else 1.5 if (i, t, a) == ('N000', 'prose', 'tn') else 1.0},
+         'FAILS 1', [('VERDICT r71 %s VOID prose' % G, 1), ('VERDICT r71 %s FRESH FAILS 1' % G, 1)]),
+        # RULE-2: gcc whole HOLDS, gcc FRESH VOID on shfox (2 of 20 fresh rows noisy); clang whole VOID source: both named
+        ('c2freshvoidnamed', 40, 20, {G: lambda i, t, a, j: 1.05 if (t, a) == ('shfox', 'tb') and i in ('N000', 'N001') else 1.0,
+                                      C: lambda i, t, a, j: 1.1 if (t, a) == ('source', 'tb') else 1.0},
+         'VOID %s:shfox %s:source' % (G, C), [('VERDICT r71 %s HOLDS' % G, 1), ('VERDICT r71 %s FRESH VOID shfox' % G, 1)]),
+        # the FRESH STOP over a leg that FAILS: no fresh row, a gcc loss
+        ('c3nofreshfail', 10, 0, {G: lambda i, t, a, j: 1.5 if (i, t, a) == ('O000', 'prose', 'tn') else 1.0},
+         'STOP the fresh rows', [('VERDICT r71 %s FAILS 1' % G, 1)]),
+        # control (the fresh rows' OWN VOID): whole prose VOID from old rows, the loss on an old row: FRESH HOLDS, FINAL VOID
+        ('c4ownvoid', 40, 20, {G: lambda i, t, a, j: 1.05 if old10(i, t, a) else 1.5 if (i, t, a) == ('O020', 'prose', 'tn') else 1.0},
+         'VOID %s:prose' % G, [('VERDICT r71 %s FRESH HOLDS' % G, 1), ('VERDICT r71 FRESH FINAL HOLDS', 1)]),
+        # a fresh-only VOID over a whole HOLDS on both legs: the closing line is VOID, never HOLDS
+        ('c5freshonlyvoid', 40, 20, {G: lambda i, t, a, j: 1.05 if (t, a) == ('shfox', 'tb') and i in ('N000', 'N001') else 1.0},
+         'VOID %s:shfox' % G, [('VERDICT r71 %s HOLDS' % G, 1), ('VERDICT r71 %s HOLDS' % C, 1)]),
+        # FAILS counts the DISTINCT gcc cells failing on either line: an old-row loss on log (whole) + the c1 fresh loss (FRESH)
+        ('c6failunion', 40, 20, {G: lambda i, t, a, j: 1.05 if old10(i, t, a) else 1.5 if (i, t, a) in (('N000', 'prose', 'tn'), ('O030', 'log', 'tn')) else 1.0},
+         'FAILS 2', [('VERDICT r71 %s FAILS 1' % G, 1), ('VERDICT r71 %s FRESH FAILS 1' % G, 1)]),
+    ]
+    for tag, nold, nfresh, mult, want, extra in crafted:
+        n += 1
+        pp, dirs = craft(tag, nold, nfresh, mult)
+        got = []; last = verdict(dirs, got.append, pp, L)
+        good = last == 'VERDICT r71 FINAL ' + want if not want.startswith('STOP') else last.startswith('VERDICT r71 FINAL ' + want)
+        for pre, k in extra: good = good and any(l.startswith(pre) for l in got) == bool(k)
+        rc = subprocess.run([sys.executable, '-I', os.path.abspath(__file__), '--pop', pp, '--layouts', str(L), *dirs], capture_output=True).returncode
         good = good and (rc == 0) == (want == 'HOLDS')
         ok += good; print('selftest %-15s %s  (%s)' % (tag, 'ok' if good else 'WRONG', last))
         if not good: print('\n'.join('    ' + l for l in got))

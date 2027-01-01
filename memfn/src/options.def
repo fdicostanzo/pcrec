@@ -231,7 +231,9 @@ MF_OPT("span-vector-q16", MF_OPT_DENY, MF_B_ANY, MF_L_SIMD,
  * jump a byte. Unset, and denied, the walk is `while (C) lo++;`, the bytes
  * of the build before R-70: the deny keeps its meaning (the old text) and
  * moves nothing until a default flip, which needs no new spelling. The deny
- * wins when both are given (kit_opt_state). Answer-identical: the same
+ * wins when both are given in one --memfn= string (kit_opt_state); across
+ * two --memfn= flags the later flag wins (cli.md 1.16 p4, review r451
+ * FORM-3). Answer-identical: the same
  * positions in the same order. Layer `scalar`: live at both settings. */
 MF_OPT("walk-rotated", MF_OPT_PAIR, MF_B_ANY, MF_L_SCALAR,
        "forced, the landmark walk's byte loop tests its byte at the loop's end as well as before "

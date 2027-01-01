@@ -1,0 +1,16 @@
+S6030 plant REACH silent
+S6030 clean REACH printed
+S6031 plant REACH silent
+S6031 clean REACH printed
+S6032 plant REACH silent
+S6032 clean REACH printed
+S6034 plant REACH silent
+S6034 clean REACH printed
+emit_dfa.c restored
+PLANTS-DONE
+# the rows' REACH as they stood at d7f15e17a (before FORM-1), on the same plant and clean builds: printed on both
+S6030 OLD-REACH(HEAD): S6030 plant REACH printed / S6030 clean REACH printed
+S6031 OLD-REACH(HEAD): S6031 plant REACH printed / S6031 clean REACH printed
+S6032 OLD-REACH(HEAD): S6032 plant REACH printed / S6032 clean REACH printed
+S6034 OLD-REACH(HEAD): S6034 plant REACH printed / S6034 clean REACH printed
+# plant check: S6030's plant, forced, `\d[a-z]+\d`: 5 `__builtin_expect` lines, the clean build 4 (the FIND loop rotated)

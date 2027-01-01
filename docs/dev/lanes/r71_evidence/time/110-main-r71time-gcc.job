@@ -6,28 +6,31 @@
 #   --dry-run   the queue's declarations (and the checks: rule FROZEN, its sha pinned, population sha pinned)
 #   --ready     the quiet gate
 #   --smoke     (no queue reads it) every path the leg needs is found, without the freeze checks; prints them, exit 0/1
-#   (no arg)    build the leg's programs (census + answers inside), then time them; the reader runs after both legs
+#   (no arg)    R-70's pre-job checks over every row (pre71.sh: answers71.sh with guard pages, jumps71.sh; review r451
+#               RULE-4, ruled R-1), then build the leg's programs (census + answers inside), then time them; the reader
+#               runs after both legs
 # r444 TIMING-3: boxqueue runs a COPY of this file ($Q/.incoming/NAME.PID for --dry-run, $Q/running/NAME/job for the run),
 # so NOTHING here comes from $0 or the environment: the tree T, the out dir O and the leg/compiler LEG are literals
-# (R-11: T and O confirmed by main; for R-71 main confirms them at the freeze). The two leg files
+# (R-70's R-11: T and O confirmed by main; for R-71 main confirms them at the freeze). The two leg files
 # 110-main-r71time-gcc.job and 111-main-r71time-clang.job differ in the header's first line and the LEG line only.
 set -u
 T=/home/pcrec/projects/pcrec/worktrees/r71
 LEG=gcc
 CC=$LEG
 H=$T/docs/dev/lanes/r71_evidence/time
-O=/var/tmp/pcrec-pcrec/scratch/r71time   # R-11: literal, the Linux dev box's temp root
+O=/var/tmp/pcrec-pcrec/scratch/r71time   # R-70's R-11: literal, the Linux dev box's temp root
 RULE=$T/docs/dev/lanes/r71time_rule.md
 RULE_SHA=PINNED-AT-FREEZE        # the kit writes the frozen rule's sha256 here in the freeze commit
 POP_SHA=PINNED-AT-FREEZE         # and pop.tsv's
-NOT_BEFORE=PINNED-AT-FREEZE      # and the freeze time, YYYY-MM-DDTHH:MM (R-6: the queue's gate is the freeze, no window)
+NOT_BEFORE=PINNED-AT-FREEZE      # and the freeze time, YYYY-MM-DDTHH:MM (R-70's R-6: the queue's gate is the freeze, no window)
 # r444 TIMING-10(b): choose the tool, never `a | cut || b` (a pipeline's status is its last command's)
 s256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 # r444 TIMING-10(a): the rule's FIRST line holds the whole token FROZEN and none of NOT, DRAFT, UNFROZEN as a token
 frozen() { [ -f "$RULE" ] && head -1 "$RULE" | tr -s ' \t();,.:*' '\n' | awk '$0=="FROZEN"{f=1} $0=="NOT"||$0=="DRAFT"||$0=="UNFROZEN"{n=1} END{exit !(f && !n)}'; }
 found() {   # every path and tool the leg reads; the same in --smoke and before the freeze checks
   local p bad=0
-  for p in "$RULE" "$H/pop.tsv" "$H/r71t.py" "$H/r71t_read.py" "$T/docs/dev/lanes/loopstep_evidence/run.py" \
+  for p in "$RULE" "$H/pop.tsv" "$H/r71t.py" "$H/r71t_read.py" "$H/pre71.sh" "$H/answers71.sh" "$H/jumps71.sh" \
+           "$T/docs/dev/lanes/r70_evidence/ans.c" "$T/docs/dev/lanes/r70_evidence/jumps.py" "$T/docs/dev/lanes/loopstep_evidence/run.py" \
            "$T/docs/dev/lanes/r67list_evidence/texts3.py" "$T/docs/design/eng_brep_measurements/probes/pcre2_ctypes.py"; do
     [ -f "$p" ] || { echo "r71time: missing $p" >&2; bad=1; }
   done
@@ -52,15 +55,16 @@ case "${1:-}" in
   --dry-run)
     checks || exit 1
     [ ! -e "$O/$LEG/times.tsv" ] || { echo "$O/$LEG holds a result already" >&2; exit 1; }
-    echo "would build and time $(($(wc -l < "$H/pop.tsv") - 1)) rows with $CC, 16 layouts, into $O/$LEG"
-    echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est 1500"; echo "boxqueue: idle-ok"
+    echo "would pre-check (answers, jumps), build and time $(($(wc -l < "$H/pop.tsv") - 1)) rows with $CC, 16 layouts, into $O/$LEG"
+    echo "boxqueue: cap 3600"; echo "boxqueue: patience none"; echo "boxqueue: est 1700"; echo "boxqueue: idle-ok"
     echo "boxqueue: not-before $NOT_BEFORE"
-    echo "boxqueue: expect parts=2 lines=^(build $CC COMPLETE programs [0-9]+ not-ok 0|time $CC COMPLETE programs [0-9]+ bad 0 void 0)\$"
+    echo "boxqueue: expect parts=3 lines=^(pre $CC COMPLETE rows [0-9]+ answers-fail 0 jumps-off [0-9]+ gated (yes|no) verdict ok|build $CC COMPLETE programs [0-9]+ not-ok 0|time $CC COMPLETE programs [0-9]+ bad 0 void 0)\$"
     exit 0 ;;
   --ready)
     l=$(cut -d. -f1 /proc/loadavg); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
     "$T/scripts/loadshame" --present >/dev/null 2>&1 || { echo "box not quiet (loadshame --present names a loader)"; exit 75; }; exit 0 ;;
 esac
 checks || exit 1
+bash "$H/pre71.sh" "$T/build/pcrec" "$H/pop.tsv" "$O/$LEG/pre" "$CC" || exit 1   # r451 RULE-4: a FAIL stops the leg here
 python3 -I "$H/r71t.py" build "$O" "$CC" 16 || exit 1
 python3 -I "$H/r71t.py" time "$O" "$CC" 16
