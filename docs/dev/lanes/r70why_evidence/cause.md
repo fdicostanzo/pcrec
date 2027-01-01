@@ -152,3 +152,31 @@ Rows: M84afe98c2a, M131b132db4, M5424f22326, F4084ab1910 and Ja71d852c9; texts d
   another shape, P7 is NOT JUDGED: the variant did not make the one change.
 - **P8:** under P7's condition, the two night losses on natural or short texts among these rows go as well: `exp1` - B is at
   most +0.05 on F4084ab1910 log and on M5424f22326 shfox.
+
+## 4. RESULTS (the hand timing; judged AS WRITTEN)
+Run: main's box, lane/r70why-linux c621472fe, `r70why_timing.tar.xz` sha256 d24fb73d5fcaa921..e671 (checked), 19:58-20:10,
+load 0.85 at start and 1.16 at end, gcc 15.2, `tcheck COMPLETE`. Figures: `timing/tread.txt` (medians over placements 0-3,
+cycles a byte); raw: `timing/times.tsv`.
+
+| prediction | outcome |
+|---|---|
+| P1 night reproduced | REFUTED as written: 6 of 8 rows within 0.05 on dense and dense1, all 8 on `none`; M131b132db4 dense +1.08 (night +1.36) and M5424f22326 dense +0.76 (night +0.46), Ja71d852c9 dense -0.886 (night -0.830, 0.056 off). Both big misses lie inside the night's own group 1 (placements 0-3: M131b132db4 N 13.826 / B 12.744, M5424f22326 N 3.788 / B 3.516): a placement subset, not a new effect |
+| P2 the sign turns with the walk | REFUTED as written. N - B falls with every K on M84afe98c2a, Md120851a77, M11625008f3, Ja71d852c9 and M131b132db4, and gains over 5 % at K = 8 on four of them (M84afe98c2a -40 %, Md120851a77 -19 %, M11625008f3 -24 %, Ja71d852c9 -48 %). But M131b132db4 still LOSES at K = 8 (+0.31, and +0.46 at K = 5), and M4149835c09 is not monotone (K = 2 +0.37) and gains only 1.4 % at K = 8 |
+| P3 no saving where B is at 1 jump | first clause HOLDS: M5424f22326 and F4084ab1910 gain at no K. Second clause REFUTED: F4084ab1910's N - B an entry (0.55 at K = 1) leaves the 50 % band at K = 3, 5, 8 (1.56, 0.19, 1.67; the differences are 0.02-0.22 on a B of 7.6-17 cycles a byte); M5424f22326 stays in the band (1.76-3.30 against 2.93) |
+| P4 linear model within 0.25 | REFUTED, as expected: 28 of 40 cells. M131b132db4 keeps +2.7..+3.1 cycles an entry at EVERY K, where the model wanted the walk's -1 a byte: its saving on `none` (-0.99 a byte) does not appear on walks of 1.75-8.7 bytes. NOT EXPLAINED |
+| P5 the empty walk, +-0.50 (H-pass) | REFUTED as written. M84afe98c2a dense0: N - B = **-1.00** (N faster: 7.016 against 8.015). H-entry (+2.99) is refuted much more strongly: an empty walk costs N nothing extra. The jump reading gives both arms 0 taken jumps there, so it does not explain B's extra cycle an entry (B's fused loop has 3 more instructions: `leaq` of the table, `movq`, `addq`) |
+| P9 jump reading, the sign between K = 2 and 5, K = 3 within 0.10 | REFUTED: M84afe98c2a K = 2 -0.02 (predicted > 0), K = 3 -0.57. The sign turns at K = 2, as P2's cycles model said. A taken jump is worth well under a cycle where B's loop is slow anyway; the jump count gives the direction, not the crossover |
+| P6 `plain` = B | REFUTED by one cell of 25: F4084ab1910 shfox +0.063 (that cell's own \|B2 - B\| 0.058). The other 24 are within 0.05 or their noise, the largest being 0.041. The variant pipeline times as B |
+| P7 `exp1` removes the loss (judged where its code falls through at the stop) | READ first (`timing/*.exp1.s`; var/ID/exp1/tn.s): jumps.py gives `exp1` 1.00 jumps a byte on all 5 rows. The stop FALLS THROUGH into the hit path on M84afe98c2a (`.L4: movzbl; cmpb; je .L92` / `.L92: addq; cmpq; jnb .L47`, then back into `.L4`), M5424f22326, F4084ab1910 and Ja71d852c9. On M131b132db4 the stop is a TAKEN `jne .L55` (the loop is `.L22: movzbl; cmpb; jne .L55; addq; cmpq; jb .L22`), so P7 is **NOT JUDGED** there. **HOLDS on the 4 judged rows.** dense: M84afe98c2a -0.50 (N +0.50), M5424f22326 -0.01 (N +0.76), F4084ab1910 -0.33 (N +0.12), Ja71d852c9 -2.01 (N -0.89). dense3: -1.25, +0.04, -0.05, -2.40, all <= +0.05. `none` within 0.05 of N on all 4 (1.008, 1.009, 1.009, 1.021 against 1.017, 1.014, 1.018, 1.014). Not judged, M131b132db4: dense +0.37 (N +1.08), dense3 +0.13, none 1.093 |
+| P8 the natural/short losses | HOLDS: F4084ab1910 log +0.016 (the night +0.336), M5424f22326 shfox -0.009 (the night +0.139) |
+
+**The mechanism: CONFIRMED by one change.** The loss comes from the path N's out-of-line loop takes to enter and leave a walk,
+not from the rotated loop itself. `exp1` changes only the guard's branch hint. gcc then places the same one-jump-a-byte loop
+inline, with a stop that falls through. On the four rows where the code has that shape, every dense, dense3, log and shfox loss
+is gone, and the `none` gain is kept. M131b132db4, where `exp1` still stops by a taken jump, keeps about a third of its loss.
+What is NOT EXPLAINED: the size of the effect on the rows with a slow B (B's per-byte cost on `none` does not carry over to
+short walks: P4, P5), and M131b132db4's constant +3 cycles an entry.
+
+**`exp1` on clang: NOT READ on clang 21.** The timing compiled gcc only, and the Mac has no clang 21 for x86 Linux (Homebrew
+clang 23 and Apple clang 21 give different shrink-wrapping: both shrink-wrap BOTH arms, unlike Linux clang 21's N).
+`clang_exp1_cmd.sh` is the compile-only command that reads it on main's box (6 rows, minutes).

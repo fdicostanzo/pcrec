@@ -1,0 +1,20 @@
+tcheck M84afe98c2a night done
+tcheck Md120851a77 night done
+tcheck M131b132db4 night done
+tcheck M11625008f3 night done
+tcheck M5424f22326 night done
+tcheck F4084ab1910 night done
+tcheck Ja71d852c9 night done
+tcheck M4149835c09 night done
+tcheck COMPLETE
+tcheck M84afe98c2a plain done
+tcheck M84afe98c2a exp1 done
+tcheck M131b132db4 plain done
+tcheck M131b132db4 exp1 done
+tcheck M5424f22326 plain done
+tcheck M5424f22326 exp1 done
+tcheck F4084ab1910 plain done
+tcheck F4084ab1910 exp1 done
+tcheck Ja71d852c9 plain done
+tcheck Ja71d852c9 exp1 done
+tcheck COMPLETE
