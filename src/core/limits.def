@@ -199,6 +199,9 @@ PCREC_LIMIT(PCREC_DEFAULT_WARN_EMIT_BYTES, 250000, "bytes", "size cap", FLAG_D, 
 PCREC_LIMIT(PCREC_MAX_EMIT_BYTES, 1000000, "bytes", "size cap", FLAG_D, "8", "[ART-SIZE]/D84: the whole comment-excluded artifact; --max-emit-bytes ALSO raises it per-compile (raise-only); -D moves the built-in default -- [LIM-OVR] 2026-09-22: override was BUILD_D ('never a caller lever'), false given --max-emit-bytes; FLAG_D names the two-lever shape honestly", LIMITS_H)
 PCREC_LIMIT(PCREC_SIZE_TERM_THRESHOLD, 120000, "bytes", "selection knee", BUILD_D, "", "[ART-SIZE]: the emitted-size knee above which the unroll-K size term evaluates the ladder at all", LIMITS_H)
 PCREC_LIMIT(PCREC_SIZE_TERM_BAR, 75, "percent", "selection knee", NONE, "", "[ART-SIZE]: the unroll-K ladder's MATERIALITY BAR -- a smaller K ships only if its artifact is at most this percent of the default K's bytes", LIMITS_H)
+PCREC_LIMIT(PCREC_WORDLIST_MIN_WAYS, 5, "count", "selection knee", NONE, "", "[WALKER-RUNS] D255 add. 1: on how many ways a state of a walk goes on, at least, for its next byte to be called hard to guess (gen/state_code.c spread; tuning.md 2.67): a walk with a majority of such states is written as jumps by a table", LIMITS_H)
+PCREC_LIMIT(PCREC_WORDLIST_MAX_WAY_PERCENT, 90, "percent", "selection knee", NONE, "", "[WALKER-RUNS] D255 add. 1: the largest share of the expected bytes that one way of such a state, or the bytes that stay in it, may take (gen/state_code.c spread; tuning.md 2.67)", LIMITS_H)
+PCREC_LIMIT(PCREC_NEWLINE_LOOP_PERCENT, 20, "percent", "selection knee", NONE, "", "[WALKER-RUNS] D255 add. 1: how frequent a newline that comes back to its state must be, against the bytes of the one way on, for the state's loop to hold it (gen/state_code.c stays_and_back; tuning.md 2.67)", LIMITS_H)
 
 /* ---- home: EMIT_VM (6) — src/gen/emit_vm.c's runtime give-up budgets --- *
  * Deliberately NOT in limits.h's own tiers (VM_DEFAULT_WORK_BUDGET's own

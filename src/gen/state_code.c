@@ -464,8 +464,8 @@ static uint32_t mass(const CodeWriter *w, const uint8_t set[32])
  * measured on lists of words (docs/dev/lanes/wordcause_report.md, "What would mend
  * it"): a loop before the choice costs 0.4 cycles a byte where the likeliest way
  * takes 0.92 of the bytes, nothing at 0.95, and gains from 0.98 on; patterns of two
- * and three ways lose by the table, lists have seven and more. */
-enum { SPREAD_WAYS = 5, SPREAD_MOST_PCT = 90 };
+ * and three ways lose by the table, lists have seven and more.
+ * PCREC_WORDLIST_MIN_WAYS, PCREC_WORDLIST_MAX_WAY_PERCENT (limits.def). */
 
 /* On how many ways does a walk in `s` go on, where none of them writes? 0: one does. */
 static int ways_on(const CodeState *s)
@@ -483,7 +483,7 @@ static int ways_on(const CodeState *s)
  * that stay included, that takes nearly all of the bytes the walk goes on with? */
 static bool spread(const CodeWriter *w, const CodeState *s)
 {
-    if (ways_on(s) < SPREAD_WAYS) return false;
+    if (ways_on(s) < PCREC_WORDLIST_MIN_WAYS) return false;
     uint64_t most = mass(w, s->stay), all = most;
     for (int i = 0; i < s->nway; i++) {
         if (s->way[i].go.to < 0) continue;
@@ -491,7 +491,7 @@ static bool spread(const CodeWriter *w, const CodeState *s)
         all += m;
         if (m > most) most = m;
     }
-    return most * 100 <= all * SPREAD_MOST_PCT;
+    return most * 100 <= all * PCREC_WORDLIST_MAX_WAY_PERCENT;
 }
 
 /* Adds state `to` to the list `todo[0..*n)` unless it is there. */
@@ -524,7 +524,7 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
         for (int k = 0; k < c[i].nway; k++) reach(c[i].way[k].go.to, seen, todo, &all);
     for (int i = 0; i < all; i++) {
         const CodeState *s = ask(w, todo[i], &w->next);
-        many += ways_on(s) >= SPREAD_WAYS;
+        many += ways_on(s) >= PCREC_WORDLIST_MIN_WAYS;
         for (int k = 0; k < s->nway; k++) reach(s->way[k].go.to, seen, todo, &all);
     }
     if (many * 2 > all && pcrec_find_byte_rate_answers(w->m->cx))
@@ -674,12 +674,12 @@ static const CodeWay *way_back(const CodeWriter *w, const CodeState *s)
  * So what decides is how often it comes back before the walk goes on to another
  * state. Where the walk cannot, the row pays at every weight of the byte that was
  * tried, from 0.01 of the bytes that stay. Where there is ONE way on, it pays if the
- * byte weighs a fifth of that way: at 0.17 of it one class of four still loses 12 %,
- * at 0.22 none loses and three gain 17 to 24 %. Two ways on and more were not
- * measured, and keep the loop; so does one way on without byte rates (`-e utf8`). (docs/dev/lanes/walkmend_report.md, "The newline
- * share".) Without the row `^\s*$\n` takes 267 cycles in place of 96 on texts of
+ * byte weighs a fifth of that way (PCREC_NEWLINE_LOOP_PERCENT, limits.def): at 0.17
+ * of it one class of four still loses 12 %, at 0.22 none loses and three gain 17 to
+ * 24 %. Two ways on and more were not measured, and keep the loop; so does one way on
+ * without byte rates (`-e utf8`). (docs/dev/lanes/walkmend_report.md, "The newline
+ * share".) Without the row `^\s*$\n` takes 273 cycles in place of 96 on texts of
  * 50 bytes that match. */
-enum { BACK_TO_ON = 5 };
 static bool stays_and_back(const CodeWriter *w, const CodeState *s)
 {
     const CodeWay *back = way_back(w, s), *on = NULL;
@@ -690,7 +690,7 @@ static bool stays_and_back(const CodeWriter *w, const CodeState *s)
         on = &s->way[i];
     }
     return !on || (pcrec_find_byte_rate_answers(w->m->cx) &&
-                   (uint64_t)mass(w, back->in) * BACK_TO_ON >= mass(w, on->in));
+                   (uint64_t)mass(w, back->in) * 100 >= (uint64_t)mass(w, on->in) * PCREC_NEWLINE_LOOP_PERCENT);
 }
 static bool stays_any(const CodeWriter *w, const CodeState *s) { (void)w; (void)s; return true; }
 

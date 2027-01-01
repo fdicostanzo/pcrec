@@ -9,5 +9,5 @@ SAB_REACH=$'"$PCREC" -p rx --features all -o - --pattern \'^[^,]*$\' | grep -F \
 SAB_REACH_EXPECT="REACH-LOOP-BACK"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'                   (uint64_t)mass(w, back->in) * BACK_TO_ON >= mass(w, on->in));'
+SAB_BEFORE=$'                   (uint64_t)mass(w, back->in) * 100 >= (uint64_t)mass(w, on->in) * PCREC_NEWLINE_LOOP_PERCENT);'
 SAB_AFTER=$'                   (mass(w, back->in) || on));   /* SABOTAGE S6132 */'
