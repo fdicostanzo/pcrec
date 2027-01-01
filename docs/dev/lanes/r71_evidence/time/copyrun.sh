@@ -29,7 +29,7 @@ for L in gcc clang; do
       -e "s#^POP_SHA=PINNED-AT-FREEZE#POP_SHA=$(s256 "$D/pop.tsv")#" -e "s#^NOT_BEFORE=PINNED-AT-FREEZE#NOT_BEFORE=2026-12-31T21:00#" "$inc" > "$inc.f"
   chmod +x "$inc.f"; mv "$inc.f" "$inc"
   out=$( (cd "$S/q/.work" && PCREC_TMPDIR=$S/out "$inc" --dry-run) 2>&1 ); rc=$?; echo "$out" | sed 's/^/    /'
-  [ $rc = 0 ] && echo "$out" | grep -q "^boxqueue: expect parts=2 lines=^(build $L COMPLETE" && echo "$out" | grep -q '^boxqueue: not-before 2026-12-31T21:00$' \
+  [ $rc = 0 ] && echo "$out" | grep -q "^boxqueue: expect parts=3 lines=^(pre $L COMPLETE rows \[0-9\]+ answers-fail 0 .*|build $L COMPLETE" && echo "$out" | grep -q '^boxqueue: not-before 2026-12-31T21:00$' \
     && echo "$out" | grep -q "into /var/tmp/pcrec-pcrec/scratch/r71time/$L\$" && ok "$L --dry-run (freeze simulated) declares" || bad "$L --dry-run (freeze simulated) rc=$rc"
   # stage 3: the REAL `boxqueue add` (its own copy to .incoming, its dry-run, its declaration parser) into a SCRATCH queue
   # (PCREC_BOXQUEUE_DIR: no runner, no monitor, no inbox import), --no-start; the queued copy is then cancelled

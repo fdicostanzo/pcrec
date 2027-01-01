@@ -164,7 +164,7 @@ def final(names, V, voids, VF=None, voidsF=None, failsF=None, fails=None):
     if VF is None:
         if V[g[0]].startswith('FAILS'): return V[g[0]]
     elif V[g[0]].startswith('FAILS') or VF[g[0]].startswith('FAILS'):
-        return 'FAILS %d' % len(fails[g[0]] | failsF[g[0]])
+        return 'FAILS %d' % len(fails.get(g[0], set()) | failsF.get(g[0], set()))
     vv = {n: sorted(set(voids.get(n) or ()) | (set(voidsF.get(n) or ()) if VF is not None else set())) for n in names}
     if any(vv.values()): return 'VOID ' + ' '.join('%s:%s' % (n, ','.join(vv[n])) for n in names if vv[n])
     return 'HOLDS'

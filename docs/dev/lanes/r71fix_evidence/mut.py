@@ -22,8 +22,8 @@ M = {
     'nofreshfail': ("elif V[g[0]].startswith('FAILS') or VF[g[0]].startswith('FAILS'):",
                     "elif V[g[0]].startswith('FAILS'):"),
     # FAILS n counts each failing cell twice when both lines carry it (a sum, not the union)
-    'sumfails': ("return 'FAILS %d' % len(fails[g[0]] | failsF[g[0]])",
-                 "return 'FAILS %d' % (len(fails[g[0]]) + len(failsF[g[0]]))"),
+    'sumfails': ("return 'FAILS %d' % len(fails.get(g[0], set()) | failsF.get(g[0], set()))",
+                 "return 'FAILS %d' % (len(fails.get(g[0], set())) + len(failsF.get(g[0], set())))"),
     # RULE-4: the pre-checks not read (the four lines of read_leg that read pre/pre.txt)
     'nopre': ("""    p = os.path.join(d, 'pre', 'pre.txt')   # r451 RULE-4: R-70's pre-job checks (answers with guard pages, jumps), pre71.sh
     if not os.path.exists(p): return None, 'STOP pre-checks: %s has no pre/pre.txt' % d

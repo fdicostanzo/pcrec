@@ -1,0 +1,19 @@
+# r71fix 2026-12-31, Mac arm64, at fb7a9b9ac's tree (this lane): per compiler, the job's order: pre71.sh over pop.tsv (684 rows), then r71t.py build OUT CC 16 (census + answers vs libpcre2 per row)
+export TMPDIR=SCRATCH/tmp J=8
+O=SCRATCH/b684
+mkdir -p $O
+for cc in gcc-16 clang; do echo "## $cc"; bash /Users/claude/pcrec/worktrees/r71/docs/dev/lanes/r71_evidence/time/pre71.sh /Users/claude/pcrec/worktrees/r71/build/pcrec /Users/claude/pcrec/worktrees/r71/docs/dev/lanes/r71_evidence/time/pop.tsv $O/$cc/pre $cc | tail -1; python3 -I /Users/claude/pcrec/worktrees/r71/docs/dev/lanes/r71_evidence/time/r71t.py build $O $cc 16 2>&1 | grep -v '^prose\|^source\|^log\|^records\|^short' ; done
+## gcc-16
+pre gcc-16 COMPLETE rows 684 answers-fail 0 jumps-off 0 gated yes verdict ok
+build gcc-16 COMPLETE programs 684 not-ok 0
+## clang
+pre clang COMPLETE rows 684 answers-fail 0 jumps-off 0 gated no verdict ok
+build clang COMPLETE programs 684 not-ok 0
+B684-DONE
+## gcc-16 jumps a byte (arm value: count)
+  33 base 1.00
+ 651 base 2.00
+ 684 new 1.00
+## clang jumps a byte (arm value: count)
+ 684 base 1.00
+ 684 new 1.00

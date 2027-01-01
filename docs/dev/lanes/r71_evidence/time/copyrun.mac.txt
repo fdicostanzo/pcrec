@@ -1,29 +1,29 @@
 copyrun: ok   gcc copy differs from the committed job in 2 lines (the T line only, or none at T)
     r71time smoke: leg gcc cc /usr/bin/gcc tree /Users/claude/pcrec/worktrees/r71 rows 684 out /var/tmp/pcrec-pcrec/scratch/r71time/gcc
-    r71time smoke: rule first line frozen=no rule sha 3f3b647bd87bbca47bee89bbdbb584cd28b000f6418fb18699804dd442576e91 pop sha b981fead85c3b3a865ae2b06bffecc88251ea992e1ea3a1fad180fe34ffce1a9
-copyrun: ok   gcc --smoke from SCRATCH/cr1/q/.incoming/110-main-r71time-gcc.PID
+    r71time smoke: rule first line frozen=no rule sha 6d2eb287e180450aaa1e42b76f6d6f19ffaa065acdb313b9a57b049c9c94eca6 pop sha b981fead85c3b3a865ae2b06bffecc88251ea992e1ea3a1fad180fe34ffce1a9
+copyrun: ok   gcc --smoke from /var/tmp/pcrec-claude/scratch/r71fix/cr.5WU3/q/.incoming/110-main-r71time-gcc.30127
 copyrun: ok   gcc --dry-run refuses for the freeze only
-    would build and time 684 rows with gcc, 16 layouts, into /var/tmp/pcrec-pcrec/scratch/r71time/gcc
+    would pre-check (answers, jumps), build and time 684 rows with gcc, 16 layouts, into /var/tmp/pcrec-pcrec/scratch/r71time/gcc
     boxqueue: cap 3600
     boxqueue: patience none
-    boxqueue: est 1500
+    boxqueue: est 1700
     boxqueue: idle-ok
     boxqueue: not-before 2026-12-31T21:00
-    boxqueue: expect parts=2 lines=^(build gcc COMPLETE programs [0-9]+ not-ok 0|time gcc COMPLETE programs [0-9]+ bad 0 void 0)$
+    boxqueue: expect parts=3 lines=^(pre gcc COMPLETE rows [0-9]+ answers-fail 0 jumps-off [0-9]+ gated (yes|no) verdict ok|build gcc COMPLETE programs [0-9]+ not-ok 0|time gcc COMPLETE programs [0-9]+ bad 0 void 0)$
 copyrun: ok   gcc --dry-run (freeze simulated) declares
 copyrun: SKIP gcc real boxqueue add: boxqueue needs flock(1) and /proc (Linux); run this script on the Linux box
 copyrun: ok   clang copy differs from the committed job in 2 lines (the T line only, or none at T)
     r71time smoke: leg clang cc /usr/bin/clang tree /Users/claude/pcrec/worktrees/r71 rows 684 out /var/tmp/pcrec-pcrec/scratch/r71time/clang
-    r71time smoke: rule first line frozen=no rule sha 3f3b647bd87bbca47bee89bbdbb584cd28b000f6418fb18699804dd442576e91 pop sha b981fead85c3b3a865ae2b06bffecc88251ea992e1ea3a1fad180fe34ffce1a9
-copyrun: ok   clang --smoke from SCRATCH/cr1/q/running/111-main-r71time-clang/job
+    r71time smoke: rule first line frozen=no rule sha 6d2eb287e180450aaa1e42b76f6d6f19ffaa065acdb313b9a57b049c9c94eca6 pop sha b981fead85c3b3a865ae2b06bffecc88251ea992e1ea3a1fad180fe34ffce1a9
+copyrun: ok   clang --smoke from /var/tmp/pcrec-claude/scratch/r71fix/cr.5WU3/q/running/111-main-r71time-clang/job
 copyrun: ok   clang --dry-run refuses for the freeze only
-    would build and time 684 rows with clang, 16 layouts, into /var/tmp/pcrec-pcrec/scratch/r71time/clang
+    would pre-check (answers, jumps), build and time 684 rows with clang, 16 layouts, into /var/tmp/pcrec-pcrec/scratch/r71time/clang
     boxqueue: cap 3600
     boxqueue: patience none
-    boxqueue: est 1500
+    boxqueue: est 1700
     boxqueue: idle-ok
     boxqueue: not-before 2026-12-31T21:00
-    boxqueue: expect parts=2 lines=^(build clang COMPLETE programs [0-9]+ not-ok 0|time clang COMPLETE programs [0-9]+ bad 0 void 0)$
+    boxqueue: expect parts=3 lines=^(pre clang COMPLETE rows [0-9]+ answers-fail 0 jumps-off [0-9]+ gated (yes|no) verdict ok|build clang COMPLETE programs [0-9]+ not-ok 0|time clang COMPLETE programs [0-9]+ bad 0 void 0)$
 copyrun: ok   clang --dry-run (freeze simulated) declares
 copyrun: SKIP clang real boxqueue add: boxqueue needs flock(1) and /proc (Linux); run this script on the Linux box
 copyrun: ok   frozen=no: # r71time: the reading rule for R-71's hinted rotated walk (DRAFT, NOT frozen; the manager freezes it after r451)

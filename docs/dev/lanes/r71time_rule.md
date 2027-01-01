@@ -81,7 +81,8 @@ tokens (`answers71.sh`: R-70's `answers.sh` with R-71's arms, R-70's `ans.c`); a
 on the Mac it gives `?` on 53 of the 128 fresh rows, `branch je before a test of the probed value`). A FAIL stops the
 leg before `build`, and the reader reads `pre/pre.txt` first (a STOP naming it). Before the job (the lane, the Mac):
 the same pre-checks over the 128 fresh rows on gcc-16 arm64 and clang x86-64 (`r71fix_evidence/pre_fresh.mac.txt`:
-answers-fail 0, gcc-16 E 1.00 on 128 of 128), and the job's build over all 684 rows on gcc-16 and clang (census and
+answers-fail 0, gcc-16 E 1.00 on 128 of 128), the job's own pre-checks over all 684 rows on gcc-16 and clang arm64
+(answers-fail 0 on both; E 1.00 on 684 of 684 on both), and the job's build over all 684 rows on gcc-16 and clang (census and
 answers, 0 not-ok; `r71fix_evidence/build.mac.txt`). A row that fails is a STOP and a finding to the kit and main; the
 list does not change.
 
