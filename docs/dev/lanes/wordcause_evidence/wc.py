@@ -55,6 +55,9 @@ def offsets(t):
 def late(t):
     """tables() text: the address is known 3 cycles later, nothing else"""
     return re.subn(r'    goto \*(to\[.*\]);\n', r'    const void *go = \1; __asm__("add $0, %0\\n\\tadd $0, %0\\n\\tadd $0, %0" : "+r"(go) : : "cc"); goto *go;\n', t)
+def register(t):
+    """tables() text: the address goes through a register, no cycle added (the control of late())"""
+    return re.subn(r'    goto \*(to\[.*\]);\n', r'    const void *go = \1; __asm__("" : "+r"(go)); goto *go;\n', t)
 def mainloop(t):
     """main's text: a wide state whose bytes stay (more than two of them) first passes them in a loop"""
     p = re.search(r'(\w+)_byte_class\[256\]', t)[1]; C = table(t, p + '_byte_class'); n = 0
@@ -68,7 +71,7 @@ ID = lambda t: (t, 1)
 def both(f, g): return lambda t: (lambda a: (g(a[0])[0], min(a[1], g(a[0])[1])))(f(t))
 EDITS = {'t': ('main', 0, ID), 'u': ('main again', 0, ID), 'm': ('main, loop added', 0, mainloop),
          'c': ('unit C', 1, ID), 'd': ('unit C again', 1, ID), 'w': ('unit C, no loop', 1, noloop), 'r': ('unit C, rotated loop', 1, rotated),
-         'l': ('C with tables', 1, tables), 'x': ('C tables no loop', 1, both(noloop, tables)), 'n': ('C, no loop, no range test', 1, both(noloop, norange)), 'o': ('C, no range test', 1, norange), 'f': ('C tables no loop, 4-byte distances', 1, both(both(noloop, tables), offsets)), 'y': ('C tables no loop, jump 3 cycles late', 1, both(both(noloop, tables), late)), 'a': ('C, few pads', 1, nocopy), 'b': ('C, no loop, few pads', 1, both(noloop, nocopy)), 'p': ('C tables no loop, pads added', 1, both(both(noloop, tables), pads))}
+         'l': ('C with tables', 1, tables), 'x': ('C tables no loop', 1, both(noloop, tables)), 'n': ('C, no loop, no range test', 1, both(noloop, norange)), 'o': ('C, no range test', 1, norange), 'f': ('C tables no loop, 4-byte distances', 1, both(both(noloop, tables), offsets)), 'y': ('C tables no loop, jump 3 cycles late', 1, both(both(noloop, tables), late)), 'z': ('C tables no loop, address in a register', 1, both(both(noloop, tables), register)), 'a': ('C, few pads', 1, nocopy), 'b': ('C, no loop, few pads', 1, both(noloop, nocopy)), 'p': ('C tables no loop, pads added', 1, both(both(noloop, tables), pads))}
 W20, N8 = '|'.join(F.words(20)), '|'.join(F.words(9, 9))
 def patterns():
     for f in F.FORMS:
@@ -118,4 +121,21 @@ def verdict(O):
                 u = x['len'][z] if z != 'S' else 1; v = {a: med(x['i'], z, a, c=c) / u for a in A}
                 print('%-50s %-3s' % (x['name'], z) + ''.join('%9.3f' % v[a] if u != 1 else '%9.1f' % v[a] for a in A) + '%9.3f' % max([abs(v[a] - v[b]) for a, b in (('Zt', 'Zu'), ('Zc', 'Zd')) if a in v and b in v] or [0]))
     print('\narms: ' + '; '.join('%s %s' % (a[1:], EDITS[a[1:]][0]) for a in A))
-if __name__ == '__main__': {'build': build, 'time': timeit, 'verdict': verdict}[sys.argv[1]](*sys.argv[2:])
+EV = {'wrong': 0xc3, 'wrong_ind': 0xca, 'taken': 0xc4, 'branches': 0xc2, 'btb2': 0x8b, 'redirect': 0x91, 'icmiss': 0x10000188e, 'nofront': 0x1000001a0}
+def pmu(O, core, lay, select='.'):
+    """the processor's counts a byte on W4 and on P31 (that prose cut into pieces of 31 bytes: short texts that come once)"""
+    P = json.load(open(O + '/pop.json')); A = P['arms']
+    for x in P['pop']:
+        if not re.search(select, str(x['i'])): continue
+        d = '%s/%d' % (O, x['i']); D = open(d + '/W4', 'rb').read(); b = b''.join(D[i * 2604 + 4:i * 2604 + 2604] for i in range(len(D) // 2604)); arms.wr(d + '/P31', [b[i:i + 31] for i in range(0, len(b) - 31, 31)])
+        open(d + '/arms.h', 'w').write(''.join('X(%s)\n' % p for p in A)); arms.must('gcc', '-O2', '-w', '-I' + d, '-c', H + '/pmu.c', '-o', d + '/pmu.o'); R = collections.defaultdict(list)
+        for j in range(int(lay)):
+            q = random.Random('pmu %d' % j); o = A[:]; q.shuffle(o); fs = []
+            for p in o: open('%s/q%s.s' % (d, p), 'w').write('.text\n.p2align 6\n.skip %d, 0x90\n' % (16 * q.randrange(4) + 64 * q.randrange(256))); fs += ['%s/q%s.s' % (d, p), '%s/%s.o' % (d, p)]
+            arms.must('gcc', d + '/pmu.o', *fs, '-o', d + '/pmu', '-z', 'noexecstack')
+            for z in ('W4', 'P31'):
+                for l in arms.must('setarch', '-R', 'taskset', '-c', core, d + '/pmu', d + '/' + z, '6', *['%x' % e for e in EV.values()]).splitlines(): a, *v = l.split('\t'); R[z, a].append([float(c) for c in v])
+        for z in ('W4', 'P31'):
+            print('\n%s, %s, a byte\n%-22s%8s' % (x['name'], z, 'arm', 'cycles') + ''.join('%10s' % e for e in EV))
+            for a in A: m = [st.median(c) for c in zip(*R[z, a])]; print('%s %-20s%8.2f' % (a[1:], EDITS[a[1:]][0][:20], m[0]) + ''.join('%10.3f' % c for c in m[1:]))
+if __name__ == '__main__': {'pmu': pmu, 'build': build, 'time': timeit, 'verdict': verdict}[sys.argv[1]](*sys.argv[2:])

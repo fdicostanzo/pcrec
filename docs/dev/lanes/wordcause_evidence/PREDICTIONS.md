@@ -34,3 +34,9 @@ What is left between `w` and `x` (2.8 at 80; 2.6 on `^[a-z]*(..)$`, where wrong 
 a 4-byte load with sign extension and an addition, and a range test beside it; the table does one 8-byte load. The jump is known 3 to 4 cycles later, and a wrong guess is paid from that moment.
 Arms: `y` = x with the address 3 cycles late and nothing else; `f` = x with 4-byte distances (one addition); `n` = w without the range test and its subtraction; `o` = c without them.
 Predictions, W3, 80 words: y = x + 1.5 (3 cycles by 0.5 wrong guesses); f = x + 0.5; n = w - 1.2; o = c - 1.2. `^[a-z]*(..)$` 80, 0.68 wrong guesses: y = x + 2.0, n = w - 1.5. 8 words, 0.38 wrong: y = x + 1.1, n = w - 0.9.
+
+## Round 4, written after round 3 and before any cycle of its new arms
+
+Round 3 (round3.txt): y = x + 2.0 and f = x + 2.1 at 80 words: the late address is the second cause. n and o do nothing: the range test is not. (gcc keeps the compare of a full switch anyway; only the subtraction went.)
+Control owed: y also puts the address in a register, where x jumps through memory. Arm `z` does only that. Prediction: z = x within 0.3; if z is as dear as y, the second cause is refuted.
+And the short texts S (1,024 of them, again and again) may be learnt by heart. `P31`: the prose of W4 cut into 21,000 pieces of 31 bytes. Prediction: at 80 words the loop (m, l, c) loses there as on W4, and wins at 8.

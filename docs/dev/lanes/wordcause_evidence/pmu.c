@@ -17,7 +17,7 @@ static const struct { const char *n; F *f; } A[] = {
 #include "arms.h"
 };
 enum { NA = sizeof A / sizeof *A };
-static unsigned char *S[2048]; static size_t N[2048], all; static int ns; static volatile long sink;
+static unsigned char *S[65536]; static size_t N[65536], all; static int ns; static volatile long sink;
 static int ev(uint64_t c, int type, int lead)
 {
     struct perf_event_attr a = { 0 }; a.size = sizeof a; a.type = type; a.config = c; a.exclude_kernel = a.exclude_hv = 1; a.read_format = PERF_FORMAT_GROUP;
