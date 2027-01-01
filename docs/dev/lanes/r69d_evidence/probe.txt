@@ -1,0 +1,41 @@
+r69d hand probe, DIRECTIONAL only (Mac, gcc-16 16.2 arm64, -O2 -S); never a verdict. 2027-01-01.
+Inputs: r69why's texts c/N, c/O (origin/lane/memfn-r69why a0458d586, docs/dev/lanes/r69why_evidence/c) and its mkvar.py (variant bnd = N.bnd).
+Command per id: gcc-16 -O2 -S -I c/N -o ID.V.s (c/N/ID.c | var/ID.N.bnd.c); count in rx__search the compares against n (x1): grep -cE 'cmp\s+x[0-9]+, x1$|cmp\s+x1, x[0-9]+$'
+
+g0018 cmp-vs-n N=3 N.bnd=4
+g0023 cmp-vs-n N=2 N.bnd=3
+g0033 cmp-vs-n N=2 N.bnd=3
+g0034 cmp-vs-n N=3 N.bnd=4
+g0038 cmp-vs-n N=3 N.bnd=4
+g0042 cmp-vs-n N=2 N.bnd=3
+g0049 cmp-vs-n N=3 N.bnd=4
+g0059 cmp-vs-n N=3 N.bnd=4
+g0075 cmp-vs-n N=2 N.bnd=3
+
+g0034.N.bnd rx__search head (the stop path: sub x0,x4,#1; cmp x0,x1; bcs = the bound, before the TEST's first load):
+_rx__search:
+LFB6:
+	cmp	x2, x1
+	bhi	L25
+	add	x2, x0, x2
+	add	x5, x0, x1
+	cmp	x2, x5
+	bcs	L25
+	sub	x0, x2, x0
+	add	x4, x0, 3
+	b	L32
+L28:
+	add	x2, x2, 1
+	add	x4, x4, 1
+	cmp	x5, x2
+	beq	L25
+L32:
+	ldrb	w0, [x2]
+	sub	w0, w0, #80
+	and	w0, w0, 255
+	cmp	w0, 2
+	bhi	L28
+	sub	x0, x4, #1
+	cmp	x0, x1
+	bcs	L25
+	ldrb	w0, [x2, 1]

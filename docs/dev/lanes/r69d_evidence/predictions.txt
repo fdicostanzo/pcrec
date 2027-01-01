@@ -1,0 +1,8 @@
+r69d predictions, written 2027-01-01 BEFORE reading pffind.c, R-67's timing record, covchoice/grouprest, or any probe.
+(Read so far: brief, R-69 ledger sections, the r69why notice and report.)
+PR1 The mend is N.bnd's text in the gcc arm only: one loop bounded at s+n, the `c+K<n` test on the stop path before TEST.
+PR2 gcc 15.2 -O2 keeps that compare on the stop path in the emitted object for every bit-test-free row (no folding back into the limit), because the test is on a different variable from the loop limit. Risk: gcc may re-derive the limit for one-compare rows; checked by objcheck grep for the stop-path cmp.
+PR3 clang's machine code is equal to today's on every row if the gcc arm sits behind `#if defined(__GNUC__) && !defined(__clang__)` with today's text in the #else (R-72's pattern); the objcheck compares clang objects byte-for-byte.
+PR4 The bit test earns its place from 4 compares (main's guess) — on a fresh draw, the bit test at 3 compares loses on natural text in more cells than it gains; at 4 it is roughly even; at 5+ it gains.
+PR5 A new macro RX_MF<h>_... is NOT needed: the form is a text change inside PFWALK's existing emitted body -> program bytes move, interface/scaffolding do not -> no abi bump (D207), a (B) re-pin only. Could be wrong if the #if requires a scaffolding macro.
+PR6 On a fresh draw under R-67's marks, the mend passes at the natural-text mean (<=0.90) and its tail bar on gcc; most likely failure is still the bit test cells at 3 compares if the threshold is set to 3.
