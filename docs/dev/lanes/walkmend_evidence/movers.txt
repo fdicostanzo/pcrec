@@ -1,0 +1,55 @@
+default : patterns 18827 accepted 15765 moved 53 {'moved newline': 36, 'moved words ': 17}
+by kind: {('newline', "the design's walker patterns (hard.py)"): 3, ('newline', 'the group step (hard.py)'): 1, ('words ', 'word lists behind a free run'): 10, ('words ', 'corpus'): 2, ('newline', 'corpus'): 13, ('newline', 'group step: anchored'): 1, ('newline', 'group step: newline_ends'): 1, ('newline', 'group step: corpus'): 17, ('words ', 'group step: corpus'): 5}
+moved      newline          corpus                                   tables   0 loops  1   (?s)^x(?:(.))*$
+moved      newline          corpus                                   tables   0 loops  1   ^(\\s+)*$
+moved      newline          corpus                                   tables   0 loops  1   ^\\s+|\\s+$
+moved      newline          corpus                                   tables   0 loops  1   ^\\s*|\\s*$
+moved      newline          corpus                                   tables   0 loops  1   ^[\\s\\x{a0}]+|[\\s\\x{a0}]+$
+moved      newline          corpus                               u   tables   0 loops  1   ^[\\s\\x{200c}]+|[\\s\\x{200c}]+$
+moved      newline          corpus                               u   tables   0 loops  1   ^[\\s\\x{a0}]+|[\\s\\x{a0}]+$
+moved      newline          corpus                                   tables   0 loops  1   ^\\W+|\\W+$
+moved      newline          corpus                                   tables   0 loops  1   ^\\s*\\{|\\}\\s*$
+moved      newline          corpus                                   tables   0 loops  1   (?i)^(?:select|union)\\b|\\bor\\s+1=1\\s*$
+moved      newline          corpus                               u   tables   0 loops  1   ^\\s+|\\s+$
+moved      newline          corpus                               u   tables   0 loops  1   ^\\s*\\{|\\}\\s*$
+moved      newline          corpus                                   tables   0 loops  1   ^q|\\s*?$
+moved      newline          group step: anchored                 d   tables   0 loops  1   (?:a|(b))*(?:(?s:.)(?:$(\\n))?|(b)$\\n)*
+moved      newline          group step: corpus                   d   tables   0 loops  1   ^[^,]*$
+moved      newline          group step: corpus                   d   tables   0 loops  1   ^[^,]*$\\n
+moved      newline          group step: corpus                   d   tables   0 loops  1   ^\\s*$\\n
+moved      newline          group step: corpus                   d   tables   0 loops  1   ^(\\s+)*$
+moved      newline          group step: corpus                   d   tables   0 loops  1   ^\\s+|\\s+$
+moved      newline          group step: corpus                   d   tables   0 loops  1   ^\\s*|\\s*$
+moved      newline          group step: corpus                   d   tables   0 loops  1   ^[\\s\\x{a0}]+|[\\s\\x{a0}]+$
+moved      newline          group step: corpus                   ud  tables   0 loops  1   ^[\\s\\x{200c}]+|[\\s\\x{200c}]+$
+moved      newline          group step: corpus                   ud  tables   0 loops  1   ^[\\s\\x{a0}]+|[\\s\\x{a0}]+$
+moved      newline          group step: corpus                   d   tables   0 loops  1   ^\\W+|\\W+$
+moved      newline          group step: corpus                   d   tables   0 loops  1   ^\\s*\\{|\\}\\s*$
+moved      newline          group step: corpus                   d   tables   0 loops  1   ^(\\s*)\\{|\\}(\\s*)$
+moved      newline          group step: corpus                   d   tables   0 loops  1   (?i)^(?:select|union)\\b|\\bor\\s+1=1\\s*$
+moved      newline          group step: corpus                   ud  tables   0 loops  1   ^\\s+|\\s+$
+moved      newline          group step: corpus                   ud  tables   0 loops  1   ^\\s*\\{|\\}\\s*$
+moved      newline          group step: corpus                   d   tables   0 loops  1   ^q|\\s*?$
+moved      newline          group step: corpus                   d   tables   0 loops  1   (?s)(?:^|\\n)BEGIN(.*)$
+moved      newline          group step: newline_ends             d   tables   0 loops  1   (a)?(?:(b)$\\n|(?s:.)(?:$\\n)?)+
+moved      newline          the design's walker patterns (hard.p     tables   0 loops  1   ^[^,]*$
+moved      newline          the design's walker patterns (hard.p     tables   0 loops  1   ^[^,]*$\\n
+moved      newline          the design's walker patterns (hard.p     tables   0 loops  1   ^\\s*$\\n
+moved      newline          the group step (hard.py)             d   tables   0 loops  1   (?s)^x(?:(.))*$
+moved      words            corpus                                   tables  40 loops  0   (?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+moved      words            corpus                                   tables  39 loops  0   (?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+moved      words            group step: corpus                   d   tables  39 loops  0   ^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+moved      words            group step: corpus                   d   tables  40 loops  0   (?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+moved      words            group step: corpus                   d   tables  35 loops  0   \\G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+moved      words            group step: corpus                   d   tables  39 loops  0   ^[a-z]*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$
+moved      words            group step: corpus                   d   tables  39 loops  0   (?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+moved      words            word lists behind a free run             tables  39 loops  0   ^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+moved      words            word lists behind a free run             tables  85 loops  0   ^.*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niri
+moved      words            word lists behind a free run             tables 274 loops  0   ^.*(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|cupacam|dabu|
+moved      words            word lists behind a free run             tables  35 loops  0   \\G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed)
+moved      words            word lists behind a free run             tables  76 loops  0   \\G.*?(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|n
+moved      words            word lists behind a free run             tables 239 loops  0   \\G.*?(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|cupacam|da
+moved      words            word lists behind a free run             tables  39 loops  0   ^[a-z]*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$
+moved      words            word lists behind a free run             tables  85 loops  0   ^[a-z]*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|
+moved      words            word lists behind a free run             tables 276 loops  0   ^[a-z]*(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|cupacam|d
+moved      words            word lists behind a free run         i   tables  85 loops  0   ^.*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niri

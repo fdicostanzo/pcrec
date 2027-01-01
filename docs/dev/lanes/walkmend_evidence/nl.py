@@ -21,6 +21,9 @@ P += [('A&B', r'^(?:[ \n]*&.{4,}$)'), ('A&B', r'^(?:[0-9\n]*$&(?s:.)*7(?s:.)*)')
 if os.environ.get('NL') == '2':
     P = [('one way on, r2', '^(?:[%s\\n]+(?:$|%s))*$' % (i, o)) for i, os_ in (('0-9', (' ', '[on]', 'e', '[lkdx]', '[ru]', 'n', 'h')), (' ', ('[0-9a-c]', '[on]', 'e', '[ru]', 'n', 'h')), ('A-J', (' ', '[on]', 'e', '[ru]', 'n', 'h')), ('e', ('[on]', '[ru]', 'n'))) for o in os_]
     P += [('ways on, r2', '^(?:[%s\\n]|%s)*$' % x) for x in (('0-9', 'ex|ty'), ('0-9', 'nx|hy'), ('0-9', 'px|gy|bz'), (' ', 'hx|uy|mz|gv'), (' ', 'px|gy|bz'), ('A-J', 'nx|hy'))]
+# round 3 (NL=3): the row with its condition; the corpus patterns it moves that no round timed, by engine and scan. Arms lo and st are then one text.
+if os.environ.get('NL') == '3':
+    P = [('moved', p) for p in (r'(?s)^x(?:(.))*$', r'^(\s+)*$', r'^\s+|\s+$', r'^\s*|\s*$', r'^[\s\x{a0}]+|[\s\x{a0}]+$', r'^\W+|\W+$', r'^\s*\{|\}\s*$', r'^q|\s*?$', r'(?i)^(?:select|union)\b|\bor\s+1=1\s*$', r'^[^,]*$', r'^[^,]*$\n', r'^\s*$\n')]
 def counts(m, L):
     """(newlines that lead back to their state before the last byte, visits of states that a newline leads back to, bytes in them) a call"""
     cls, tr, s0 = m; n = cls[10]; back = {s for s in tr if tr[s][n] == s}; r = v = b = 0
