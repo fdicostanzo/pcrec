@@ -71,12 +71,12 @@ fi
 # (K289) WHAT THE VM ANSWERS, against the size log, whose rows are counted by code
 # of their own (size_count.sh): each logged block was on the VM already, run again
 # there, or a DFA block without groups. THE FLOOR: on a full corpus the VM answers
-# at least RXTVM_FLOOR blocks (about 3,800 of 8,979 on 2026-12-31). Red here: a default
+# at least RXTVM_FLOOR blocks (3,890 of 8,979 on 2026-12-31). Red here: a default
 # moved patterns off the VM in a way `vm_rerun` (tests/harness/run.sh) does not
 # see; teach it the new case. Lower the floor only for blocks taken out.
 vm_rc=0
 if [ "${RXTVM:-0}" = 1 ]; then
-    vm_floor=0; [ "$full_corpus" -eq 1 ] && vm_floor=3750
+    vm_floor=0; [ "$full_corpus" -eq 1 ] && vm_floor=3850
     vm_floor="${RXTVM_FLOOR:-$vm_floor}"
     vm_seen="$(sed -n 's/^vm re-run: blocks=\([0-9]*\) on-vm=\([0-9]*\) plain-dfa=\([0-9]*\) .*/\1 \2 \3/p' "$OUT")"
     read -r vm_ran vm_on vm_plain <<< "$vm_seen"

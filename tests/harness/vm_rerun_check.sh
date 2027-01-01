@@ -25,7 +25,10 @@ bad() { fail=$((fail + 1)); echo "FAIL: $1"; [ -z "${2:-}" ] || tail -n 8 "$2" |
 
 FILES=("$ROOT_DIR/tests/possessify/k206.rxt" "$ROOT_DIR/tests/base/dot.rxt" "$ROOT_DIR/tests/base/groups.rxt")
 # run LOG PROCS RXTVM [PCREC]: the corpus wrapper on FILES
-run() { PCREC="${4:-$PCREC}" PROCS="$2" RXTVM="$3" bash "$ROOT_DIR/tests/size/run_size_log.sh" "${FILES[@]}" > "$1" 2>&1; }
+run() {
+    local PCREC="${4:-$PCREC}"
+    PCREC="$PCREC" PROCS="$2" RXTVM="$3" bash "$ROOT_DIR/tests/size/run_size_log.sh" "${FILES[@]}" > "$1" 2>&1
+}
 cases() { sed -n 's/^cases passed: //p' "$1"; }
 
 run "$W/one" 1 1; rc1=$?

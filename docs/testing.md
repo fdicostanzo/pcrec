@@ -231,7 +231,8 @@ measured, and `test-corpus` went from about 11 to over 25 minutes on the cloud. 
 - Off in the sanitizer runs and in `make test-axes` (the baseline of a sweep has one engine per block).
 - The sabotage matrix's `harness` arm asks for it only where the ordinary run is green.
 
-COST_LINE
+Cost of the whole corpus on the dev box at `PROCS=6` (2026-12-31): 10 min 8 s without it, 11 min 57 s with it (687
+blocks run again, 601 of them a third time; 3,203 on the VM already; 5,089 DFA blocks without groups).
 
 ## The `.rxt` test format and driver protocol
 
