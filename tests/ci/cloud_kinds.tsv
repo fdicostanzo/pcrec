@@ -8,7 +8,9 @@
 #   selector    what picks a shard's work (for test: the declared shard table; `-` = none)
 #   shards      N, or `table` = the `# shards=N` line of the selector file
 #   max_parallel  shards that run at once (a shard count above it queues in waves)
-#   limit_min   per-shard step limit in minutes (a shard past it is RED by name, never green)
+#   limit_min   per-shard step limit in minutes (a shard past it is RED by name, never green). It stays ABOVE the limits the
+#               suites in a shard hold themselves (tests/vm/run_subject_ceiling.sh, tests/memfn/run_simd_floor.sh), so a slow
+#               suite says TIMEOUT by name before the step is killed; cloud_kinds.test compares them ([K292])
 #   needs       setup the shard needs: `pcre2` = the pinned libpcre2 10.46 build; `-` = none. shard-setup provides exactly this set today
 #               (cloud_check.sh refuses a value it cannot provide)
 #   owners      who may start it: `*` = any owner, else a comma list
@@ -25,10 +27,10 @@
 #               UNMEASURED default 70 (cloud_plan.py's); the job log's step times would measure it
 #   suite       1 = scripts/cloudrun --suite dispatches this kind (one commit, every such kind: the cloud full suite); 0 = on request only
 kind	command	selector	shards	max_parallel	limit_min	needs	owners	population	measured	reweight_margin	setup_s	reweigh	suite
-test	CISHARD_TABLE={selector} make --debug=j test-shard CISHARD={shard}	tests/ci/cloud_test_shards.tsv	table	20	50	pcre2	*	TABLE={selector} CI_YML=none bash tests/ci/check_shards.sh {sections}	tests/ci/measured_test.tsv	25	70	python3 -I tests/ci/cloud_plan.py --units {measured} --setup {setup_s} --slots {max_parallel} {write}	1
+test	CISHARD_TABLE={selector} make --debug=j test-shard CISHARD={shard}	tests/ci/cloud_test_shards.tsv	table	20	240	pcre2	*	TABLE={selector} CI_YML=none bash tests/ci/check_shards.sh {sections}	tests/ci/measured_test.tsv	25	70	python3 -I tests/ci/cloud_plan.py --units {measured} --setup {setup_s} --slots {max_parallel} {write}	1
 axes	bash tests/ci/cloud_axes_shard.sh {selector} {shard}	tests/ci/cloud_axes_shards.tsv	table	24	340	pcre2	*	bash tests/ci/cloud_axes_check.sh {selector}	tests/ci/measured_axes.tsv	25	70	python3 -I tests/ci/cloud_units_plan.py axes --measured {measured} --setup {setup_s} --slots {max_parallel} {write}	1
-ubsan	bash tests/ci/cloud_san_shard.sh {selector} {shard} ubsan-locked	tests/ci/cloud_san_shards.tsv	table	20	90	pcre2	*	bash tests/ci/cloud_san_check.sh {selector}	tests/ci/measured_ubsan.tsv	25	70	python3 -I tests/ci/cloud_units_plan.py san --measured {measured} --setup {setup_s} --slots {max_parallel} {write}	1
-asan	bash tests/ci/cloud_san_shard.sh {selector} {shard} asan-locked	tests/ci/cloud_san_shards.tsv	table	20	90	pcre2	*	bash tests/ci/cloud_san_check.sh {selector}	tests/ci/measured_asan.tsv	25	70	python3 -I tests/ci/cloud_units_plan.py san --measured {measured} --setup {setup_s} --slots {max_parallel} {write}	1
+ubsan	bash tests/ci/cloud_san_shard.sh {selector} {shard} ubsan-locked	tests/ci/cloud_san_shards.tsv	table	20	150	pcre2	*	bash tests/ci/cloud_san_check.sh {selector}	tests/ci/measured_ubsan.tsv	25	70	python3 -I tests/ci/cloud_units_plan.py san --measured {measured} --setup {setup_s} --slots {max_parallel} {write}	1
+asan	bash tests/ci/cloud_san_shard.sh {selector} {shard} asan-locked	tests/ci/cloud_san_shards.tsv	table	20	150	pcre2	*	bash tests/ci/cloud_san_check.sh {selector}	tests/ci/measured_asan.tsv	25	70	python3 -I tests/ci/cloud_units_plan.py san --measured {measured} --setup {setup_s} --slots {max_parallel} {write}	1
 mech	bash tests/ci/cloud_mech_shard.sh {selector} {shard}	tests/ci/cloud_mech_shards.tsv	table	30	340	pcre2	*	bash tests/ci/cloud_mech_check.sh {selector}	tests/ci/measured_mech.tsv	25	70	python3 -I tests/ci/cloud_units_plan.py mech --measured {measured} --setup {setup_s} --slots {max_parallel} --waves 4 {write}	1
 mechrows	CLOUD_MECH_ROWS='{rows}' bash tests/ci/cloud_mech_shard.sh - {shard}	-	10	10	340	pcre2	*	bash tests/ci/cloud_mech_shard.sh --population 10	-	25	35	-	0
 recidentity	RECURSION_IDENTITY_SHARD={shard} PCREC_BOXLOCK=0 make test-recursion-identity	-	5	5	60	pcre2	*	bash tests/ci/cloud_recid_check.sh recidentity	tests/ci/measured_recidentity.tsv	25	70	-	1

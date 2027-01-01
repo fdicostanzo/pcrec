@@ -29,7 +29,7 @@ fi
 pass=0 fail=0
 # [K292] four times the slowest measurement (763 s under ubsan on a 4-core
 # cloud runner; 31 s on the dev box): a limit that fires says TIMEOUT, never a
-# verdict.
+# verdict. tests/ci/cloud_kinds.tsv's step limits stay above twice this.
 LIMIT=3600
 "$TIMEOUT_BIN" "$LIMIT" python3 -I "$ROOT_DIR/tests/vm/ceiling_check.py" "$PCREC" "$ROOT_DIR/tests/vm/ceiling_driver.c" "$TMPDIR"
 rc=$?

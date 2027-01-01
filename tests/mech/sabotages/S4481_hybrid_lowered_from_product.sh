@@ -32,6 +32,9 @@
 # there is now compile.c's earlier guard ("the machines hold a checker and the
 # attempt records no lookaround product"), which stands in front of the
 # emitter's "primed" assertion described above.
+# Under -fno-long-lookaround-dfa or -fprefilter the plant changes no byte: a
+# default that moves to either reads UNDETECTED, naming the code, not this
+# witness (r456 F11).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4481
 SAB_ID='S4481-hybrid-lowered-from-product'

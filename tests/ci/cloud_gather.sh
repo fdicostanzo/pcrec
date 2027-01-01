@@ -39,7 +39,13 @@ set -u
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SKIP_LIST_MAX=40    # UNMEASURED: skip lines listed per shard in the verdict (skip_lines counts them all)
 
-slug() { echo "${1%/*}of${1#*/}"; }   # the ONE artifact/directory name of a shard K/N: cloud-shard-<slug>
+slug() { echo "${1%/*}of${1#*/}"; }
+# err_lines SHARD ERRORS: the failing lines the record step kept, under a red shard
+err_lines() {
+    [ -s "$2" ] || return 0
+    while IFS= read -r l; do red="$red
+RED:   shard $1: $l"; done < "$2"
+}   # the ONE artifact/directory name of a shard K/N: cloud-shard-<slug>
 
 case "${1:-}" in
 slug) slug "${2:?shard K/N}" ;;
@@ -110,24 +116,28 @@ RED: shard $s result names shard '${got:-?}'"
             fi
             red="$red
 RED: shard $s TIMEOUT: no rc recorded -- the shard's step hit its time limit (or the runner died) before the run finished; not a verdict on the code. Units not finished: ${unrun:-unknown (no table row list)}"
+            # what it had already printed before the limit: a real failure is not hidden by the timeout
+            err_lines "$s" "$d/errors.txt"
         elif [ "${rc:-}" != 0 ]; then
-            # [K292] a suite's own limit that fired prints "(not a verdict on the code)": a shard whose every FAIL line
-            # says so is a TIMEOUT, not a FAIL (the run stays RED: nothing was measured)
+            # [K292] a suite's own limit that fired prints "(not a verdict on the code)". A shard is a TIMEOUT only if
+            # every failing line kept is that phrase or make's `*** [`, and one section went red (a second one may have
+            # failed without a line of its own); the run stays RED either way: nothing was measured.
             why="rc=${rc:-?} (nonzero or never written)"
+            secs=$(sed -n 's/.*\*\*\* \[\(Makefile:[0-9]*: \)\{0,1\}\([^]]*\)\] Error.*/\2/p' "$d/errors.txt" 2>/dev/null |
+                grep -vx test-shard | sort -u | tr '\n' ' ')
+            secs=${secs% }
             if grep -qF '(not a verdict on the code)' "$d/errors.txt" 2>/dev/null; then
-                if grep -E 'FAIL' "$d/errors.txt" | grep -qvF '(not a verdict on the code)'; then
+                if grep -vF '(not a verdict on the code)' "$d/errors.txt" | grep -qvF '*** [' || [[ $secs = *" "* ]]; then
                     why="$why, and a suite's own limit fired"
                 else
                     why="TIMEOUT: a suite's own limit fired (rc=$rc); not a verdict on the code"
                 fi
             fi
+            [[ $secs != *" "* ]] || why="$why; sections red: $secs"
             red="$red
 RED: shard $s $why"
-            # the make `*** [...] Error` lines the record step kept: which sections went red
-            if [ -s "$d/errors.txt" ]; then
-                while IFS= read -r l; do red="$red
-RED:   shard $s: $l"; done < "$d/errors.txt"
-            fi
+            # the failing lines the record step kept, make's `*** [...] Error` among them
+            err_lines "$s" "$d/errors.txt"
         fi
     done
     # REWEIGHT-DUE: the slowest shard's wall past the table's predicted slowest shard by the kind's margin

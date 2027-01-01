@@ -34,8 +34,8 @@ The old witness stays beside a `-fno-vm-free-search` cell that requires `VM_SEAR
 | limit | was | now | slowest measured |
 |---|---|---|---|
 | subject ceiling and need checks | 1200 s | 3600 s | 763 s (ubsan, cloud) |
-| simd floor checker | 2400 s | 10800 s | 2557 s (mech matrix) |
-| mech arm (`MECH_ARM_WALL`) | 3600 s | 14400 s | 2889 s complete; the clean full-corpus run was cut off at 3600 |
+| simd floor checker | 2400 s | 10800 s | 2557 s (mech matrix); a 2534 s figure is a CUT run |
+| mech arm (`MECH_ARM_WALL`) | 3600 s | 14400 s | 2889 s complete; the clean full-corpus run was CUT at 3600 s (true time unknown) |
 | cloud step, `mech` and `mechrows` | 180 min | 340 min | a shard must hold one arm limit |
 | cloud step, `axes` | 150 min | 340 min | 8802 s, so 2.3x |
 

@@ -23,7 +23,10 @@ floored, never assumed):
           refusal (-9 vs PCRE2's UTF errors, -7 vs its BADUTFOFFSET, i.e.
           the K50 guard FIRST) and valid_upto's offset vs startchar
   KV      the same under --engine=vm (the VM without the prefilter)
-  KW      the same on the capture-wrapped (P) (the VM hybrid)
+  KW      the same on the capture-wrapped (P) (the hybrid; its groups stand
+          at fixed places, so the DFA mostly finishes the search)
+  KWV     KW under -fno-vm-free-search: the hybrid's VM search behind the check
+          ([K291]; counted where the artifact stamps VM_SEARCH "vm")
   KA      -futf-check -fstartpos-guard=align, align rows: the answer is
           PCRE2's at the ALIGNED position, checked there with no carve-out
   A       -fstartpos-guard=align alone, well-formed align rows
@@ -226,6 +229,7 @@ for pat, rs in by_pat.items():
     for tag, pp, flags in (("K", pat, ["-e", "utf8", "-futf-check"]),
                            ("KV", pat, ["-e", "utf8", "-futf-check", "--engine=vm"]),
                            ("KW", "(" + pat + ")", ["-e", "utf8", "-futf-check"]),
+                           ("KWV", "(" + pat + ")", ["-e", "utf8", "-futf-check", "-fno-vm-free-search"]),
                            ("KA", pat, ["-e", "utf8", "-futf-check", "-fstartpos-guard=align"]),
                            ("A", pat, ["-e", "utf8", "-fstartpos-guard=align"]),
                            ("D", pat, ["-e", "utf8"])):
@@ -250,7 +254,11 @@ for pat, rs in by_pat.items():
     # --- K-family rows (qpos == startpos) ----------------------------------
     plain = [r for r in rs if r.qp == r.sp]
     clipped = {}
-    for tag in ("K", "KV", "KW"):
+    if "KWV" in arts:
+        text = open(arts["KWV"][1]).read()
+        if '_VM_PREFILTER "hybrid"' in text and '_VM_SEARCH "vm"' in text:
+            counts["KWV-hybrid-vm"] += 1
+    for tag in ("K", "KV", "KW", "KWV"):
         if tag not in arts: continue
         out = drive(arts[tag][0], plain)
         if out is None:
@@ -369,14 +377,15 @@ for pat, rs in by_pat.items():
 # exists to check (K35), never "fewer problems".
 FLOORS = {
     "lb": 40, "K": 6000, "K-refused": 2600, "KV": 6000, "KV-refused": 2600,
-    "KW": 6000, "KW-refused": 2600, "KA": 1250, "KA-moved": 350,
+    "KW": 6000, "KW-refused": 2600, "KWV": 6000, "KWV-refused": 2600,
+    "KWV-hybrid-vm": 38, "KA": 1250, "KA-moved": 350,
     "KA-refused": 220, "A": 800, "A-moved": 270, "D": 3300,
     "D-tolerant": 2600, "B": 40,
 }
 # The CLIP class is a DOCUMENTED DIVERGENCE, so it is pinned EXACT in both
 # directions: more rows means pcrec's answer moved away from PCRE2's on a
 # new cell, fewer means the class is no longer exercised.
-CLIP_EXACT = {"clip-K": 4, "clip-KV": 4, "clip-KW": 4, "D-clip": 4}
+CLIP_EXACT = {"clip-K": 4, "clip-KV": 4, "clip-KW": 4, "clip-KWV": 4, "D-clip": 4}
 for k, want in CLIP_EXACT.items():
     if counts[k] != want:
         bad(f"population {k} is {counts[k]}, pinned EXACTLY {want} -- the PCRE2_UTF lookbehind-clip divergence (the CLIP table above) moved")

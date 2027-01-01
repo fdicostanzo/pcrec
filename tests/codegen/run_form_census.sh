@@ -174,6 +174,9 @@ while IFS= read -r pat; do
         fi
         vmpf="$(stamp "$art" RX_VM_PREFILTER)"
         [ -n "$vmpf" ] && echo "D:RX_VM_PREFILTER=$vmpf"
+        # [K291] who finishes a hybrid's search: the prefilter stamp alone does
+        # not say the VM search behind it is still emitted
+        [ "$vmpf" = hybrid ] && echo "D:HYBRID_VM_SEARCH=$(stamp "$art" RX_VM_SEARCH)"
         [ -n "$eng" ] && [ -n "$vmpf" ] && echo "D:PAIR=$eng,$vmpf"
         [ -n "$eng" ] && [ -z "$vmpf" ] && echo "D:PAIR=$eng,-"
         ceil="$(stamp "$art" RX_VM_PRUNE_CEILING)"
@@ -402,6 +405,8 @@ floor_check "D:RX_DFA_START=pinned"           160
 # Capacity/activity (b) — VM artifacts, DEFAULT population.
 floor_check "D:RX_VM_PREFILTER=hybrid"        900
 floor_check "D:RX_VM_PREFILTER=none"          150
+# [K291] hybrids whose search the VM still finishes.
+floor_check "D:HYBRID_VM_SEARCH=vm"           1
 floor_check "D:RX_VM_PRUNE_CEILING=prefilter-window" 100
 # "none" is a THIRD value this census measured live (§6.3 does not give
 # RX_VM_PRUNE_CEILING a value-set TABLE the way it does RX_DFA_PREFILTER, so

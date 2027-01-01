@@ -15,7 +15,8 @@ LR-S4 stratum), window/answer/oracle differences and the E-VR count.
   python3 -I tests/revend/window_twin.py PCREC OUTDIR [--extra FILE] [--stage2-rxt FILE]
 
 The population is every block of tests/revend/stage2_captures.rxt (its own
-flags and encoding) plus window_twin_patterns.tsv. Exit 1 on any difference, on a
+flags and encoding) plus window_twin_patterns.tsv. Exit 1 on any difference, where the E-VR counter did not go in
+exactly once in an artifact whose search the VM finishes, on a
 nonzero E-VR count on an exact hybrid, or on an empty stratum the design
 names (exact hybrid, superset hybrid, DFA-only), so a population that stopped
 reaching a class is a failure, not a pass (K35).
@@ -176,6 +177,12 @@ def main():
                 cls = "superset-hybrid"
             open(os.path.join(d, "wa.c"), "w").write(wrapper("A", "pa", ca, ta, True))
             open(os.path.join(d, "wb.c"), "w").write(wrapper("B", "pb", cb, tb, False))
+            # the E-VR counter is put in by text replacement: where the VM
+            # searches it must be in exactly once, or E-VR's 0 counts nothing
+            evr_sites = open(ca).read().count("twin_evr_A++;")
+            if vm_search == "vm" and evr_sites != 1:
+                bad += 1
+                sys.stderr.write("E-VR counter put in %d times, not once: %s\n" % (evr_sites, row["pat"]))
             exe = os.path.join(d, "drv")
             cc = subprocess.run(["gcc", "-O1", "-w", "-o", exe, os.path.join(HERE, "window_twin_driver.c"),
                                  os.path.join(d, "wa.c"), os.path.join(d, "wb.c"), "-lpcre2-8"],

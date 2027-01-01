@@ -41,8 +41,10 @@ if ! "$TIMEOUT_BIN" 600 make -s -C "$TREE" build/libpcrec_mftrace.a > "$WORK/mft
     echo "checks passed: 0"; echo "checks failed: 1"; exit 1
 fi
 # [K292] THE CHECKERS' LIMITS: four times the slowest measurement of the floor
-# checker (2534 s on a 4-core cloud runner beside a second mech row; ~340 s in
-# `make test`). A limit that fires says TIMEOUT, not a verdict on the code.
+# checker seen (2534 s on a 4-core cloud runner beside a second mech row, a CUT
+# run's figure: over its 2400 s limit of the day; ~340 s in `make test`). A limit
+# that fires says TIMEOUT, not a verdict on the code. tests/ci/cloud_kinds.tsv's
+# `test` step limit stays above the two together.
 FLOOR_LIMIT=10800
 WRAP_LIMIT=1800
 # Two checkers, ONE trailer: each one's own "checks passed/failed" lines are

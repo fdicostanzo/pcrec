@@ -933,9 +933,10 @@ set -u
 # a cloud shard 3 h in an unbounded checker). Each arm's command is written
 # `"${ARMT[@]}" bash "$tree/..."`; ARMT (defined beside score_arm) also records every
 # command that ends non-zero, so a killed or stopped-early runner is never read as
-# "0 failed" (K259). 14400 s is four times the slowest arm measured ([K292]: the
-# clean full-corpus `harness` arm was cut off at 3600 s on a slow cloud day;
-# 2889 s on an ordinary one, `simdfloor` 2557 s); override with MECH_ARM_WALL. An
+# "0 failed" (K259). 14400 s is four times the longest arm seen ([K292]), which
+# was CUT at 3600 s (the clean full-corpus `harness` arm on a slow cloud day, its
+# true time unknown); the slowest completed figures are 2889 s (`harness`, an
+# ordinary day) and 2557 s (`simdfloor`). Override with MECH_ARM_WALL. An
 # arm that reaches it writes `TIMEOUT after N s (not a verdict on the code)` into
 # its log and is never scored as a failure. The per-PR
 # census scripts/check_matrix_arm_bounds.py fails a new unbounded arm.
@@ -1723,6 +1724,15 @@ timeout_only() {
     grep -qF "$TIMEOUT_PHRASE" "$1" && ! grep -E '^[[:space:]]*FAIL' "$1" | grep -qvF "$TIMEOUT_PHRASE"
 }
 
+# limit_killed LOG: a command of this arm ended with a limit's status (`timeout`'s
+# 124; the watchdog's 124 wall, 123 CPU, 122 memory) and LOG holds no failing line
+# of its own, so its count says nothing about the code. For every arm: a runner
+# need not print TIMEOUT_PHRASE for its own limit to be read as one (r456 F1).
+limit_killed() {
+    grep -qxE '12[234]' "$work/arm_rc" 2>/dev/null &&
+        ! grep -E '^[[:space:]]*FAIL' "$1" | grep -qvF "$TIMEOUT_PHRASE"
+}
+
 # arm_stopped: prints `rcN` for the first status of this arm that is not excused.
 # The excused ones, each a status the suite gives by design with nothing failed:
 #   pc4:1          run on an empty population, whose pinned-size checks always fail
@@ -1743,7 +1753,7 @@ score_arm() {
     if [ -n "$CLEAN_RUN" ]; then      # clean_arm_run: record, never score
         [ -s "$log" ] || fc="no-count"
         [ "$fc" != 0 ] || ! arm_stopped > /dev/null || fc="no-count"
-        ! { [ -s "$log" ] && timeout_only "$log"; } || fc="timeout"
+        ! { [ -s "$log" ] && { timeout_only "$log" || limit_killed "$log"; }; } || fc="timeout"
         printf 'arm\t%s\t%s\n' "$name" "$fc"
         return 0
     fi
@@ -1765,8 +1775,9 @@ score_arm() {
         unmeasured_arms+=("$name:no-log:${log##*/}")
         return 0
     fi
-    if timeout_only "$log"; then
-        stop="$(grep -m1 -oE "TIMEOUT after [0-9.]+ s" "$log") $TIMEOUT_PHRASE"
+    if timeout_only "$log" || limit_killed "$log"; then
+        stop="$(grep -m1 -oE "TIMEOUT after [0-9.]+ s" "$log")"
+        stop="${stop:-TIMEOUT, rc$(grep -m1 -xE '12[234]' "$work/arm_rc")} $TIMEOUT_PHRASE"
         suite_bits+=("$cell($stop)")
         any_unmeasured=1
         unmeasured_arms+=("$name:$stop:${log##*/}")
@@ -1875,6 +1886,10 @@ _clean_arm_selftest() (
     scored plain 1 "$T" 0 "$Z"     00100 "[K292] a red that is only a timeout is not a detection" "exit 1"
     scored plain 2 "$T$F" 0 "$Z"   11000 "[K292] a real failure beside a timeout is one" "exit 1"
     MECH_ARM_WALL=60
+    C1='checks failed: 1\n'
+    scored plain 1 "$C1" 0 "$Z"    00100 "[K292] a runner's own limit with no phrase is not a detection (r456 F1)" "exit 124"
+    scored plain 1 "$C1" 0 "$Z"    00100 "[K292] nor is a watchdog memory kill" "exit 122"
+    scored plain 2 "$F" 0 "$Z"     11000 "[K292] a failing line beside a limit status is a detection" "exit 124"
     scored plain 2 "$F" 0 "$Z"     11000 "failures counted before a non-zero end stay a detection" "exit 1"
     scored plain 2 "$F" 0 "$Z"     00101 "the clean run stopped early" "exit 1" "exit 1"
     scored pc4 0 "$Z" 0 "$Z"       01000 "pc4 ends 1 by design" "exit 1"

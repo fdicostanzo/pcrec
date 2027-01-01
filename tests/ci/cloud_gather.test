@@ -137,4 +137,17 @@ sys.path.insert(0, sys.argv[1]); import cloud_infra as c
 w = open(sys.argv[2]).read()
 sys.exit(0 if ("- name: " + c.TEST_STEP) in w and ("- name: " + c.UPLOAD_STEP) in w else 1)' $here $W \
     && ok "(13) cloud-test.yml's test and upload step names are the ones cloud_infra.py reads" || bad "(13) step names drifted from cloud_infra.py"
+# [K292] the headline of a red shard: TIMEOUT only for a limit's lines and one red section's make lines
+k292() { # k292 NAME LOG-LINES..: record+gather one shard with rc=2; the verdict in $T/k292.NAME
+    local n=$1; shift; printf '%s\n' "$@" > $T/k.log
+    bash "$G" record 1/1 2 $T/k.log $T/k292d.$n/cloud-shard-1of1/result.txt; run "1/1" $T/k292d.$n $T/k292.$n; }
+P='FAIL: [K236] TIMEOUT after 3600 s (not a verdict on the code)'
+M='make[1]: *** [Makefile:9: test-vm] Error 1'; O='make: *** [Makefile:590: test-shard] Error 1'
+k292 only "$P" "$M" "$O"; grep -q '^RED: shard 1/1 TIMEOUT' $T/k292.only && ok "(14) a limit's line and its section's make lines -> TIMEOUT" || bad "(14) only: $(cat $T/k292.only)"
+k292 san "$P" 'src/x.c:5:1: runtime error: signed overflow' "$M"; grep -q "^RED: shard 1/1 rc=2.*a suite's own limit fired" $T/k292.san && ! grep -q '^RED: shard 1/1 TIMEOUT' $T/k292.san \
+    && ok "(14) a sanitizer line beside a limit's is not a TIMEOUT" || bad "(14) san: $(cat $T/k292.san)"
+k292 two "$P" "$M" 'make[1]: *** [Makefile:12: test-foo] Error 1' "$O"; grep -q '^RED: shard 1/1 rc=2.*; sections red: test-foo test-vm$' $T/k292.two \
+    && ok "(14) two red sections are named and not called a TIMEOUT" || bad "(14) two: $(cat $T/k292.two)"
+printf '%s\n' 'FAIL: wrong answer' > $T/k.log; bash "$G" record 1/1 none $T/k.log $T/k292d.cut/cloud-shard-1of1/result.txt; run "1/1" $T/k292d.cut $T/k292.cut
+grep -q '^RED:   shard 1/1: FAIL: wrong answer$' $T/k292.cut && ok "(15) a shard cut at its step limit lists the FAIL lines it had printed" || bad "(15) cut: $(cat $T/k292.cut)"
 echo "cloud_gather.test: $pass passed, $fail failed"; [ $fail = 0 ]
