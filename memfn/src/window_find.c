@@ -712,12 +712,12 @@ int wf_loop_call(wf_rc *rc, kb *b)
 }
 
 /* THE LOOP MACROS (walk-loop's define, after the walk macro's line): WT,
- * then the one `#if` block defining WL twice (the header above). */
+ * then the one `#if` block defining WL twice (the header above), written by
+ * kit_compiler_block over both arms finished first (walk_bound.md §4.1). */
 int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
 {
-    static const char gnuc_if[] = "#if defined(__GNUC__) && !defined(__clang__)\n";
     const struct wf_plan *w = rc->w;
-    kb t, bound, lim, start, st, g, o;
+    kb t, bound, lim, start, st, g, o, pa;
     kit_out(out, "#define %s(%s, %s, %s) ", rc->WT, rc->S, rc->N, rc->C);
     kb_init(&t, art->a);
     if (w->chk->test(rc, &t, NULL, out) || wf_put(art, out, &t)) return -1;
@@ -744,11 +744,13 @@ int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
     if (bound.oom || !bound.p || w->srch->head(rc, &o, bound.p)) return -1;
     kb_printf(&o, "if %s(%s, %s, %s) { %s = 1; break; } ", rc->WT, rc->S, rc->N, rc->C, rc->F);
     w->strm->next(rc, &o);
-    kb_puts(&o, "; } ");
-    if (g.oom || !g.p || o.oom || !o.p) return kit_fail(art, WF_FIND_ID ": out of memory");
-    kit_out(out, "%s#define %s(%s, %s, %s, %s) %s\n#else\n#define %s(%s, %s, %s, %s) %s\n#endif\n",
-            gnuc_if, rc->WL, rc->S, rc->N, rc->C, rc->F, g.p, rc->WL, rc->S, rc->N, rc->C, rc->F, o.p);
-    return 0;
+    kb_puts(&o, "; } \n");
+    kb_puts(&g, "\n");
+    kb_init(&pa, art->a);
+    kb_printf(&pa, "%s, %s, %s, %s", rc->S, rc->N, rc->C, rc->F);
+    if (g.oom || !g.p || o.oom || !o.p || pa.oom || !pa.p)
+        return kit_fail(art, WF_FIND_ID ": out of memory");
+    return kit_compiler_block(out, rc->WL, pa.p, g.p, o.p);
 }
 
 /* RAISE (the header's): C to the bound's lower half, before the loop, where

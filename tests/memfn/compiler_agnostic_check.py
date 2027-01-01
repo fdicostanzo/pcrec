@@ -17,17 +17,24 @@ on the compiler"; "It can still say `#if clang`. I just don't want kit using a c
       literal and a comment (a `#if __GNUC__` in pcrec's source would make the text depend on the compiler that
       built pcrec). THE ALLOWLIST of such reads is EMPTY (R-10, RECHECK-5: none in these trees at R-67); one would be
       a committed line here with its reason, never a pattern.
-  (c) EMITTED CONDITIONS stand only inside a FORM's macro writer: every C string literal in those directories that
-      holds a compiler macro is listed with its file and its enclosing function or `#define`, and the list must be
-      SITES below exactly (a new site is red until listed here, with its form; a listed site gone is red too).
-  (d) SIZES READ THE WHOLE TEXT. For each WITNESS (an artifact holding the loop macro), the size pcrec reports
+  (c) EMITTED CONDITIONS stand only in the ONE compiler-block writer: every C string literal in those directories
+      that holds a compiler macro is listed with its file and its enclosing function or `#define`, and the list must
+      be SITES below exactly (a new site is red until listed here; a listed site gone is red too). Since R-69 (lane
+      r69build; walk_bound.md §4.1) the sites are the writer `kit_compiler_block` (kit_kb.c) and the vector levels'
+      region MF_NEEDS (targets.def, targets.c). READERS: every call of `kit_compiler_block` (the name followed by `(`
+      in code, its definition, prototype and `#define` cut), by (file, enclosing function), must be one of the
+      declared FORM WRITERS below; a call anywhere else (a row array's initializer, a decision or options file, any
+      other function) is red, and a declared writer with no call is red too.
+  (d) SIZES READ THE WHOLE TEXT. For each WITNESS (an artifact holding a compiler block), the size pcrec reports
       (`--warn-emit-bytes=1`'s figure, the figure the caps and rungs read, limits.md §8.1, §8.2) grows from the
-      deny's artifact (`--memfn=no-walk-loop`) by at least the bytes of BOTH of WL's arms: a reader of one arm
-      cannot pass.
+      deny's artifact by at least the bytes of BOTH of the block's arms: a reader of one arm cannot pass. A witness
+      CARRIES ITS FORM (r447 FI-8): its deny (`--memfn=no-walk-loop` for WL, `--memfn=no-walk-rotated` for PFWALK)
+      and its macro (`_WL`, `_PFWALK`), read from the witness row, never hard-coded.
 IN-SCRIPT CONTROLS (each must be RED, or the check fails): a table row with a `gcc` field (a); a getenv("CC") read
-(b); a second string literal holding `__clang__` in an unlisted writer (c); a WL artifact's figure with its gcc arm
-cut (d). Independent control: the names, the sites and the witnesses are written HERE, from the rule and the design,
-never read off the kit.
+(b); a second string literal holding `__clang__` in an unlisted writer (c); the writer called from a row table's
+initializer, and from a function not in FORM_WRITERS (READERS); a witness's figure with its gcc arm cut, once per
+form (d). Independent control: the names, the sites, the writers and the witnesses are written HERE, from the rule
+and the design, never read off the kit.
 Usage: compiler_agnostic_check.py [--root TREE] [--pcrec BIN]     (no --pcrec: (d) is skipped and says so)
 Exit 0 iff every clause holds and every control is red.
 """
@@ -47,10 +54,19 @@ BUILDVARS = {"CC", "CXX", "CPP", "CFLAGS", "CPPFLAGS", "LDFLAGS"}
 # (c): the listed sites, (file, enclosing function or #define), each a FORM's macro writer
 SITES = {
     ("memfn/src/targets.c", "MF_NEEDS"): "the vector levels' target region (D155): a clang push or a GCC push",
-    ("memfn/src/window_find.c", "wf_loop_define"): "R-67's loop macro WL, its one `#if` (walk_loop.md §2.1)",
+    ("memfn/src/kit_kb.c", "kit_compiler_block"): "THE ONE writer of a compiler block's #define lines (walk_bound.md §4.1)",
 }
-# (d): witnesses whose artifact holds the loop macro (walk_loop.md §2.1, §2.5)
-WITNESSES = [("\\d{8}", ["--no-captures"]), ("(?:[.!?])", ["--no-captures"]), ("[a-z]{2}[A-Z]", ["--no-captures"])]
+# READERS: the one writer's name and the form writers that may call it (walk_bound.md §4.1)
+WRITER = "kit_compiler_block"
+FORM_WRITERS = {
+    ("memfn/src/window_find.c", "wf_loop_define"): "R-67's loop macro WL (walk_loop.md §2.1, walk_bound.md §2)",
+    ("memfn/src/pffind.c", "pf_walk_define"): "R-72's landmark walk macro PFWALK (tuning.md §2.66)",
+}
+# (d): witnesses whose artifact holds a compiler block, each with its FORM: (pattern, flags, deny, macro suffix)
+WITNESSES = [("\\d{8}", ["--no-captures"], "--memfn=no-walk-loop", "_WL"),
+             ("(?:[.!?])", ["--no-captures"], "--memfn=no-walk-loop", "_WL"),
+             ("[a-z]{2}[A-Z]", ["--no-captures"], "--memfn=no-walk-loop", "_WL"),
+             ("(?:^|,)[a-c]+\\d", ["--no-captures"], "--memfn=no-walk-rotated", "_PFWALK")]
 
 
 def lex(text):
@@ -180,6 +196,39 @@ def check_sites(files):
     return probs, found
 
 
+def code_nostr(text):
+    """The text with comments cut and every string and char literal emptied (a name inside a literal is no call)."""
+    return "".join(t if k == "code" else t[0] * 2 for k, t, _ in lex(text))
+
+
+def check_readers(files):
+    """READERS: (problems, {(file, function): calls}) for every call of WRITER outside its own definition."""
+    found, probs = {}, []
+    for p, text in sorted(files.items()):
+        t = code_nostr(text)
+        spans = []
+        for m in re.finditer(r"static\s+const\s+[\w \*]+?\b(\w+)\s*\[[^\]]*\]\s*=\s*\{", t):
+            depth, j = 1, m.end()
+            while j < len(t) and depth:
+                depth += {"{": 1, "}": -1}.get(t[j], 0)
+                j += 1
+            spans.append((m.end(), j, m.group(1)))
+        for m in re.finditer(r"\b%s\s*\(" % WRITER, t):
+            ls = t.rfind("\n", 0, m.start()) + 1
+            le = t.find("\n", m.start())
+            line = t[ls:le if le >= 0 else len(t)]
+            if re.match(r"\s*(#\s*define\b|int\s+%s\s*\()" % WRITER, line):
+                continue                      # its #define, prototype or definition
+            arr = [n for a, b, n in spans if a <= m.start() < b]
+            where = ("row array " + arr[0] + "[]") if arr else enclosing(t, m.start())
+            found[(p, where)] = found.get((p, where), 0) + 1
+    probs += [f"(readers) {p}: {WRITER} called from {fn}, not a declared form writer"
+              for (p, fn) in sorted(found) if (p, fn) not in FORM_WRITERS]
+    probs += [f"(readers) {p}: declared form writer {fn} calls {WRITER} no more" for (p, fn) in sorted(FORM_WRITERS)
+              if (p, fn) not in found]
+    return probs, found
+
+
 def reported(pcrec, pat, flags):
     r = subprocess.run([pcrec, "-p", "rx", *flags, "--warn-emit-bytes=1", "-o", "-", "--pattern", pat],
                        capture_output=True, timeout=120)
@@ -187,27 +236,31 @@ def reported(pcrec, pat, flags):
     return (int(m.group(1)) if m else None), r.stdout
 
 
-def arms_of(text):
-    """(gcc arm line, #else arm line) byte lengths of the first WL block of an artifact, or None."""
-    m = re.search(rb"#if defined\(__GNUC__\) && !defined\(__clang__\)\n(#define \w+_WL\([^\n]*\n)#else\n"
-                  rb"(#define \w+_WL\([^\n]*\n)#endif\n", text)
+def arms_of(text, macro):
+    """(gcc arm line, #else arm line) byte lengths of the first block of `macro` (`_WL`, `_PFWALK`), or None."""
+    mc = re.escape(macro).encode()
+    m = re.search(rb"#if defined\(__GNUC__\) && !defined\(__clang__\)\n(#define \w+" + mc + rb"\([^\n]*\n)#else\n"
+                  rb"(#define \w+" + mc + rb"\([^\n]*\n)#endif\n", text)
     return (len(m.group(1)), len(m.group(2))) if m else None
 
 
-def check_sizes(pcrec, figure_of=None):
-    """(d): problems. `figure_of(default, deny, arms)` replaces the default's reported figure (the control)."""
+def check_sizes(pcrec, figure_of=None, form=None):
+    """(d): problems over the witnesses (of `form`, a macro suffix, where given). `figure_of(default, deny, arms)`
+    replaces the default's reported figure (the control)."""
     probs = []
-    for pat, fl in WITNESSES:
+    for pat, fl, deny, macro in WITNESSES:
+        if form and macro != form:
+            continue
         fd, td = reported(pcrec, pat, fl)
-        fo, _ = reported(pcrec, pat, fl + ["--memfn=no-walk-loop"])
-        a = arms_of(td)
+        fo, _ = reported(pcrec, pat, fl + [deny])
+        a = arms_of(td, macro)
         if fd is None or fo is None or a is None:
-            probs.append(f"(d) {pat}: no reported figure or no WL block (default {fd}, deny {fo}, arms {a})")
+            probs.append(f"(d) {pat}: no reported figure or no {macro} block (default {fd}, deny {fo}, arms {a})")
             continue
         if figure_of:
             fd = figure_of(fd, fo, a)
         if fd - fo < a[0] + a[1]:
-            probs.append(f"(d) {pat}: the reported size grows by {fd - fo} bytes, less than WL's two arms "
+            probs.append(f"(d) {pat}: the reported size grows by {fd - fo} bytes, less than {macro}'s two arms "
                          f"({a[0]} + {a[1]}): a size reader that does not read the whole text")
     return probs
 
@@ -231,7 +284,7 @@ def main():
             files[q] = open(os.path.join(a.root, q), encoding="utf-8", errors="replace").read()
     kit = {p: t for p, t in files.items() if p.startswith("memfn/src/")}
     for name, probs in (("tables", check_tables(kit)), ("reads", check_reads(files)),
-                        ("sites", check_sites(files)[0])):
+                        ("sites", check_sites(files)[0]), ("readers", check_readers(files)[0])):
         fails += probs
         passed += not probs
         print(f"d252 {name}: {len(probs)} problem(s)")
@@ -239,7 +292,8 @@ def main():
     n_defs = sum(1 for p in kit if p.endswith(".def"))
     found = check_sites(files)[1]
     print(f"d252 population: {len(files)} files, {n_defs} kit .def tables, {n_rows} kit row arrays, "
-          f"{len(found)} emitted-condition site(s): {sorted(fn for _, fn in found)}")
+          f"{len(found)} emitted-condition site(s): {sorted(fn for _, fn in found)}; "
+          f"{WRITER} called from {sorted(fn for _, fn in check_readers(files)[1])}")
     if n_defs < 5 or n_rows < 20 or len(files) < 100:
         fails.append(f"[d252-population] {len(files)} files / {n_defs} .def / {n_rows} arrays: the walk read too little")
     if a.pcrec:
@@ -257,9 +311,16 @@ def main():
         "(c) a second __clang__ literal in an unlisted writer": [x for x in check_sites(
             {"memfn/src/plant.c": 'int g(kb *b)\n{\n    kb_puts(b, "#if defined(__clang__)\\n");\n}\n'})[0]
             if "plant.c:3" in x and " in g, " in x],
+        "(readers) the writer called from a row table's initializer": [x for x in check_readers(
+            {"memfn/src/plant.c": "static const int rows[] = {\n    kit_compiler_block(o, \"X\", \"S\", \"a\\n\", \"b\\n\"),\n};\n"})[0]
+            if "row array rows[]" in x],
+        "(readers) the writer called from a function not in FORM_WRITERS": [x for x in check_readers(
+            {"memfn/src/window_decide.c": "int decide(mf_sink *o)\n{\n    return kit_compiler_block(o, \"X\", \"S\", NULL, \"b\\n\");\n}\n"})[0]
+            if " from decide," in x],
     }
     if a.pcrec:
-        ctl["(d) the figure with the gcc arm cut"] = check_sizes(a.pcrec, lambda fd, fo, ar: fd - ar[0])
+        for form in sorted({w[3] for w in WITNESSES}):
+            ctl[f"(d) the {form} figure with the gcc arm cut"] = check_sizes(a.pcrec, lambda fd, fo, ar: fd - ar[0], form)
     for what, probs in ctl.items():
         if probs:
             passed += 1

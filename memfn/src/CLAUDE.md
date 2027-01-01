@@ -8,7 +8,7 @@ Editing here: read ../NOTES.md first ("memfn/src: CLAUDE.md before the D209 resh
 
 - `kit.h` — INTERNAL header: `kb` text over the caller's `mf_arena`, `mf_art` and site records, arm interface, sink writers, `kit_table`/`kit_walk`.
 - `compose.c` — K2, the composer: `mf_art`, define/use split, `site_check` rules, `kit_walk`, first-match arm table, `select_arm`.
-- `kit_kb.c` — the text buffer `kb` and the sink writers `kit_fail`/`kit_flush`/`kit_sink_ok`/`kit_out`: the kit's leaf.
+- `kit_kb.c` — the text buffer `kb`, its sink `kb_sink`, and the sink writers `kit_fail`/`kit_flush`/`kit_sink_ok`/`kit_out`/`kit_compiler_block` (the ONE writer of a compiler block's `#define` lines): the kit's leaf.
 - `kit_pos.c` — the position questions: the set family `kit_pos_*` (ranges: `kit_pos_ranges`), `kit_mass`, `kit_run_member`, `kit_run_set`/`kit_run_at`.
 - `kit_pick.c` — the TIE table `wf_ties` and its searchers: `kit_pick_takes`, `kit_tie_exchanges`, `kit_tie_reseeds`.
 - `generic.c` — the generic scalar row: plain byte loop for every vocabulary site; last row of every table.

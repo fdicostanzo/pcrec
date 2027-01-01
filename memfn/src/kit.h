@@ -45,6 +45,10 @@ void kb_init(kb *b, mf_arena *a);
 void kb_putn(kb *b, const char *s, size_t n);
 void kb_puts(kb *b, const char *s);
 void kb_printf(kb *b, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+/* A sink whose puts and vprintf append to `b` (its other members NULL): a
+ * writer that prints to a sink builds its text first this way. */
+#define kb_sink   MF_NS(kb_sink)
+mf_sink kb_sink(kb *b);
 
 /* ---- the row contracts ([MEMFN-ROWCON] N1; fields.def, gate.c) ----------
  *
@@ -1022,6 +1026,7 @@ int fd_pres(const mf_art *art, uint32_t handle, const mf_site *s, int mode,
 #define kit_flush    MF_NS(kit_flush)
 #define kit_sink_ok  MF_NS(kit_sink_ok)
 #define kit_out      MF_NS(kit_out)
+#define kit_compiler_block MF_NS(kit_compiler_block)
 
 /* Hands a finished buffer to the sink; fails loudly on a dropped write. */
 int kit_flush(mf_art *art, kb *b, mf_sink *out, const char *who);
@@ -1030,6 +1035,19 @@ int kit_flush(mf_art *art, kb *b, mf_sink *out, const char *who);
 int kit_sink_ok(mf_art *art, const mf_sink *o, const char *who);
 /* Formatted text straight to the sink. */
 void kit_out(mf_sink *o, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+/* THE ONE WRITER OF A COMPILER BLOCK'S `#define` LINES (D252 ruling 1,
+ * D155 add. 1, r454 F1; walk_bound.md §4.1). gnu_arm and else_arm are
+ * FINISHED TEXT, each everything after `#define NAME(PARAMS) `, its newline
+ * included, built by the caller before this call (decision before print).
+ * With gnu_arm non-NULL it writes, and nothing else,
+ *   #if defined(__GNUC__) && !defined(__clang__)\n#define NAME(PARAMS) <gnu_arm>#else\n#define NAME(PARAMS) <else_arm>#endif\n
+ * With gnu_arm NULL it writes the one line `#define NAME(PARAMS) <else_arm>`
+ * (the PLACE CLAUSE's vector-level WL, r447 FI-10). The whole text is ONE
+ * kit_out: it cannot stop halfway (r447 FI-11). The condition is this
+ * function's own static string, the only compiler test in kit text but
+ * targets.c's MF_NEEDS. -1 where the sink offers no vprintf, else 0. */
+int kit_compiler_block(mf_sink *o, const char *name, const char *params, const char *gnu_arm,
+                       const char *else_arm);
 
 /* ---- the ISA levels and the SIMD rows' declaration (R4e' batch 1) -------
  *

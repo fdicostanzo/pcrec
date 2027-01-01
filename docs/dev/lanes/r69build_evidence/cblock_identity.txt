@@ -1,0 +1,116 @@
+# cblock_identity.txt -- R-69 unit A's proof (walk_bound.md rev 3 §4.1, §12 unit A; lane r69build, 2027-01-01, the Mac, gcc-16 16.2)
+# THE COMMIT MOVES NO EMITTED BYTE. BASE = pcrec built at the commit's parent, unit B0's tip 8d8f652e1 (R-67 re-based onto
+# b100ce22b, main c51bc6c0a + rev 3; NOT R-72's main: R-72 is in BASE already), NEW = pcrec built at the commit's tree; one box, one
+# build of each (make CC=gcc-16). The bytes pcrec writes do not depend on the compiler that will read them.
+#
+# COMMAND: python3 -I docs/dev/lanes/r69build_evidence/cblock_identity.py OUT BASE NEW 8
+# CONTROL: the same with NEW built from the commit's tree plus the one-byte plant in the writer's condition string
+#   (kit_kb.c: "... && !defined(__clang__)\n" -> "... && !defined(__clanG__)\n"), built into a scratch BUILD_DIR
+#   (make CC=gcc-16 BUILD_DIR=SCRATCH/bplant SCRATCH/bplant/pcrec, the source restored at once after the build).
+#   scripts/borrowtree refuses on the Mac ("/var/tmp/pcrec-claude: Not a directory (a link ...)": /var is a link to /private/var;
+#   with PCREC_TMPDIR=/private/var/tmp/pcrec-claude it refuses the root as not /var/tmp/pcrec-claude), so it was not used; REPORTED.
+#
+## PROOF (must be PASS)
+cblock: BASE /var/tmp/pcrec-claude/scratch/r69build/pcrec.base NEW /var/tmp/pcrec-claude/scratch/r69build/pcrec.new rows 3870 (leg1 2052, leg2 1212, leg3 606)
+counts leg 1 arm --memfn=no-walk-rotated  BASE {'onearm_WL': 0} NEW {'onearm_WL': 0} equal
+counts leg 1 arm --memfn=walk-rotated     BASE {'onearm_WL': 0} NEW {'onearm_WL': 0} equal
+counts leg 1 arm default                  BASE {'block_PFWALK': 684, 'onearm_WL': 0} NEW {'block_PFWALK': 684, 'onearm_WL': 0} equal
+counts leg 2 arm --memfn=no-walk-loop     BASE {'onearm_WL': 0} NEW {'onearm_WL': 0} equal
+counts leg 2 arm default                  BASE {'block_WL': 365, 'onearm_WL': 0} NEW {'block_WL': 365, 'onearm_WL': 0} equal
+counts leg 3 arm -fmemfn-simd=x86-64-v3   BASE {'block_WL': 365, 'onearm_WL': 0} NEW {'block_WL': 365, 'onearm_WL': 0} equal
+floor leg 1 default block_PFWALK: 684 held
+floor leg 2 default block_WL: 365 held
+floor leg 3 -fmemfn-simd=x86-64-v3 block_WL+onearm_WL: 365 held
+cond-rows 1414 (pairs whose BASE rx.c holds the condition line)
+cblock: COMPLETE pairs 3870 equal 3870 differ 0 counts-equal Y floors-held Y
+
+## CONTROL (must be red: differ on exactly the pairs whose BASE text holds a condition line)
+cblock: BASE /var/tmp/pcrec-claude/scratch/r69build/pcrec.base NEW /var/tmp/pcrec-claude/scratch/r69build/bplant/pcrec rows 3870 (leg1 2052, leg2 1212, leg3 606)
+counts leg 1 arm --memfn=no-walk-rotated  BASE {'onearm_WL': 0} NEW {'onearm_WL': 0} equal
+counts leg 1 arm --memfn=walk-rotated     BASE {'onearm_WL': 0} NEW {'onearm_WL': 0} equal
+counts leg 1 arm default                  BASE {'block_PFWALK': 684, 'onearm_WL': 0} NEW {'onearm_WL': 0} DIFFER
+counts leg 2 arm --memfn=no-walk-loop     BASE {'onearm_WL': 0} NEW {'onearm_WL': 0} equal
+counts leg 2 arm default                  BASE {'block_WL': 365, 'onearm_WL': 0} NEW {'onearm_WL': 365} DIFFER
+counts leg 3 arm -fmemfn-simd=x86-64-v3   BASE {'block_WL': 365, 'onearm_WL': 0} NEW {'onearm_WL': 365} DIFFER
+floor leg 1 default block_PFWALK: 684 held
+floor leg 2 default block_WL: 365 held
+floor leg 3 -fmemfn-simd=x86-64-v3 block_WL+onearm_WL: 365 held
+cond-rows 1414 (pairs whose BASE rx.c holds the condition line)
+control-shape: the differing pairs ARE exactly the cond-rows (differ-only 0, cond-only 0)
+cblock: COMPLETE pairs 3870 equal 2456 differ 1414 counts-equal N floors-held Y
+(the first of 40 printed DIFFER lines:)
+DIFFER leg 1 J01d4a09cd default: ['rx.c']
+DIFFER leg 1 J07a3295ff default: ['rx.c']
+DIFFER leg 1 J38fc82ad1 default: ['rx.c']
+
+## emit_sweep (scripts/emit_sweep.py --ref-bin BASE --bin NEW --jobs 3; PCREC_BOXLOCK=0; full log cblock_emit_sweep.log)
+  [emit_sweep] === SELF-CHECK: building a second independent copy of ref-bin:/var/tmp/pcrec-claude/scratch/r69build/pcrec.base ===
+  ===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9009 both_refuse=740 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9081 both_refuse=668 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=541 both_ok(reach)=40 both_refuse=501 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+  SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9009 both_refuse=740 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9081 both_refuse=668 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=9749 both_ok(reach)=9749 both_refuse=0 movers=0 asymmetric=0
+  population=541 both_ok(reach)=40 both_refuse=501 movers=0 asymmetric=0
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+  population: argv=9749 composition_files=541 composition_producing=40 composition_artifacts=94
+  emit_sweep: DONE rc=0
+  22 streams, movers summed: 0
+
+## tests/memfn/compiler_agnostic_check.py --pcrec build/pcrec (NEW)
+d252 tables: 0 problem(s)
+d252 reads: 0 problem(s)
+d252 sites: 0 problem(s)
+d252 readers: 0 problem(s)
+d252 population: 212 files, 9 kit .def tables, 69 kit row arrays, 2 emitted-condition site(s): ['MF_NEEDS', 'kit_compiler_block']; kit_compiler_block called from ['pf_walk_define', 'wf_loop_define']
+d252 sizes: 4 witnesses, 0 problem(s)
+d252 control (a) a table row with a gcc field: red (1)
+d252 control (b) a getenv("CC") read: red (1)
+d252 control (c) a second __clang__ literal in an unlisted writer: red (1)
+d252 control (readers) the writer called from a row table's initializer: red (1)
+d252 control (readers) the writer called from a function not in FORM_WRITERS: red (1)
+d252 control (d) the _PFWALK figure with the gcc arm cut: red (1)
+d252 control (d) the _WL figure with the gcc arm cut: red (3)
+checks passed: 12
+checks failed: 0
+
+## pffind.c's riding rows (r447 FI-15): every row whose file names pffind.c or kit_kb.c, by grep at the commit
+  S1082_walk-post-test-dropped.sh
+  S482_dfahat_memchr_hit_reseed_deleted.sh
+  S484_dfahat_memchr_clamp_reseed_deleted.sh
+  S483_dfahat_class_clamp_reseed_deleted.sh
+  S481_dfahat_class_reseed_deleted.sh
+  S485_dfahat_reseed_unconditional.sh
+  S5990_walk_loop_condition_takes_clang.sh
+  S6033_walk_rotated_default_on.sh
+  S6074_walk_rotated_hint_dropped.sh
+  S6073_residual_in_rotated_walk.sh
+  S617_m4_mline_plus_k_dropped.sh
+  S68_residual_in_hot_loop.sh
+  anchors: python3 scripts/m6read_check_sab_anchors.py rc 0 (every anchor 1 of 1):
+    sabotages checked: 2760 (2864 anchor sites)
+    all anchors resolve
+    all runner plants apply, every shared id is an equal declared twin of a row whose suites run its runner
+    sabotages checked: 2760 (2864 anchor sites); all anchors resolve
+  REACH_ONLY=1 PCREC_BOXLOCK=0 bash tests/mech/run_sabotage_matrix.sh S68 S617 S1082 S6033 S6073 S6074 S481..S485 S5990
+  (cblock_reach.log): mech-reach-only: DONE rc=0 rows=12 reached=10 unreached=0 no-probe=2 vacuous=0 (at this commit's tree, 2cc6fe91e before the evidence amend)
+  S5990 re-anchored on the writer's condition string (SAB_FILE memfn/src/kit_kb.c; SAB_SUITES simdfloor landwalk; REACH one
+  line each, WL at \d{8}, PFWALK at \p{Lowercase}+\p{Uppercase}, R-72's S6033/S6074 witness). Its run is OWED to Linux:
+  its landwalk suite is tests/codegen/run_landmark_walk.sh, which the Mac does not run (K287).
+## Not run here (OWED, Linux): tests/codegen/run_landmark_walk.sh §5; the S5990 run.

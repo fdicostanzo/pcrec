@@ -293,12 +293,6 @@ static int pf_memchr_use(mf_art *art, uint32_t handle, const mf_hooks *h,
     return mf_art_note_libc(art, "memchr");
 }
 
-/* The compiler test that picks the rotated walk's arm in its DEFAULT text
- * (D252, D258): gcc (and any GNU C compiler that is not clang) reads the
- * rotated, hinted loop, the one R-71 timed; clang and every other compiler
- * read the plain loop, the text before R-70. The test is emitted text only:
- * no row, option or condition of the kit names a compiler (D252). */
-#define PF_WALK_ROT_IF "#if defined(__GNUC__) && !defined(__clang__)\n"
 /* The default's walk macro, `<UP>_MF<h>_PFWALK` (the art's uppercased
  * prefix and the site's handle, the kit's macro family, walk_vector.md
  * §0.1), and its parameters: the site's s, n, lo and table name, in that
@@ -318,16 +312,16 @@ static int pf_walk_state(const site_rec *r)
 /* THE ONE SPELLING of the walk's two loops: the rotated one (`rot` 1) or
  * the plain one, over site `handle`'s texts `h` and table `t` at indent
  * `ind`. With `h` NULL it writes one arm of the default's macro instead:
- * `#define <UP>_MF<h>_PFWALK(S, N, LO, T) ` and the same loop over the
- * macro's parameters, so the use `<UP>_MF<h>_PFWALK(s, n, lo, t)` expands
- * to the forced or the denied line token for token (the macro's body is
- * the loop whole, its own `;` included; the use writes none). */
+ * the same loop over the macro's parameters, everything after
+ * `#define <UP>_MF<h>_PFWALK(S, N, LO, T) ` (kit_compiler_block writes
+ * that), so the use `<UP>_MF<h>_PFWALK(s, n, lo, t)` expands to the forced
+ * or the denied line token for token (the macro's body is the loop whole,
+ * its own `;` included; the use writes none). */
 static void pf_walk_loop(mf_art *art, uint32_t handle, const mf_hooks *h,
                          const char *t, const char *ind, int rot, mf_sink *o)
 {
     site_rec *r = &art->sites[handle - 1];
     if (!h) {
-        kit_out(o, "#define " PF_WALK_MACRO "(S, N, LO, T) ", art->up, handle);
         h = &pf_walk_params;
         t = "T";
         ind = "";
@@ -345,10 +339,12 @@ static void pf_walk_loop(mf_art *art, uint32_t handle, const mf_hooks *h,
 /* THE DEFAULT'S MACRO, at file scope (D155 addendum 1: a function that does
  * work holds no `#if`; D252 ruling 1: a macro's arms may differ by
  * compiler; main's r454 F1): where the site takes both loops, the one
- * macro `<UP>_MF<h>_PFWALK` with the rotated arm under PF_WALK_ROT_IF and
- * the plain arm under its `#else`, defined once, ahead of the function
- * that uses it. Nothing where the site is forced, denied or states no
- * stream: those texts hold no macro. */
+ * macro `<UP>_MF<h>_PFWALK` defined once, ahead of the function that uses
+ * it, by kit_compiler_block: gcc (a GNU C compiler that is not clang) reads
+ * the rotated, hinted loop, the one R-71 timed; clang and every other
+ * compiler read the plain loop, the text before R-70 (D258). Both arms are
+ * built before the block is written (walk_bound.md §4.1). Nothing where the
+ * site is forced, denied or states no stream: those texts hold no macro. */
 static int pf_walk_define(mf_art *art, uint32_t handle, const mf_hooks *h,
                           mf_sink *file)
 {
@@ -356,12 +352,17 @@ static int pf_walk_define(mf_art *art, uint32_t handle, const mf_hooks *h,
     if (pf_walk_state(&art->sites[handle - 1]) != 0) return 0;
     if (kit_sink_ok(art, file, "pf_walk (the default walk's macro, at file scope)"))
         return -1;
-    kit_out(file, PF_WALK_ROT_IF);
-    pf_walk_loop(art, handle, NULL, NULL, NULL, 1, file);
-    kit_out(file, "#else\n");
-    pf_walk_loop(art, handle, NULL, NULL, NULL, 0, file);
-    kit_out(file, "#endif\n");
-    return 0;
+    kb name, rot, plain;
+    kb_init(&name, art->a);
+    kb_init(&rot, art->a);
+    kb_init(&plain, art->a);
+    mf_sink rs = kb_sink(&rot), ps = kb_sink(&plain);
+    kb_printf(&name, PF_WALK_MACRO, art->up, handle);
+    pf_walk_loop(art, handle, NULL, NULL, NULL, 1, &rs);
+    pf_walk_loop(art, handle, NULL, NULL, NULL, 0, &ps);
+    if (name.oom || !name.p || rot.oom || !rot.p || plain.oom || !plain.p)
+        return kit_fail(art, "pf_walk: out of memory");
+    return kit_compiler_block(file, name.p, "S, N, LO, T", rot.p, plain.p);
 }
 
 /* `while (lo[ + 1] < n && !T[s[lo]]) lo++;` over pcrec's table T.
