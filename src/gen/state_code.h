@@ -108,6 +108,7 @@ typedef struct {
     const int *reading;         /* the readings jumped to, in the order of the first jump: */
     int        nreading;        /* the customer writes `end<v>:` for each */
     bool       failed, done;    /* CODE_FAIL, CODE_DONE were jumped to */
+    bool       tables;          /* a label's address was taken: gcc cannot copy the function */
 } CodeOut;
 
 typedef struct CodeWriter CodeWriter;

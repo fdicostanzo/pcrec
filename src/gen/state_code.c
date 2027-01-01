@@ -13,6 +13,7 @@
 
 #include "gen/clskit.h"
 #include "gen/state_code.h"
+#include "core/findings.h"
 #include "opt/mark_regs.h"
 
 /* What a line of steps asks of a state (`write_run`), kept from the state's first
@@ -45,6 +46,9 @@ struct CodeWriter {
     const char        *cls;         /* the class table, once a `switch` asked for it */
     int                ntest;       /* names of matchers and tables */
     Matcher           *matcher;     /* the kit matchers, the last one first */
+    int                now;         /* the state being written */
+    bool               table;       /*   its ways are a table's */
+    signed char        listed;      /* is the machine a list of words (`word_list`): 1, 0; -1 not asked yet */
     bool               checked;     /* `--harness=state-records` */
     uint8_t           *held;        /*   by state: its record was held to the header */
     int                nheld;       /*   how many */
@@ -449,9 +453,71 @@ typedef struct {
     bool           step;
 } Ways;
 
-static bool one_way(const Ways *c) { return c->n == 1; }
-static bool two_ways(const Ways *c) { return c->n == 2; }
-static bool any_ways(const Ways *c) { (void)c; return true; }
+/* What the bytes of `set` make up of a text, by this compile's byte rates; without
+ * any, by their number (the seam's own answer, findings.h). */
+static uint32_t mass(const CodeWriter *w, const uint8_t set[32])
+{
+    return pcrec_find_pos_mass(pcrec_find_byte_rate(w->m->cx), set);
+}
+
+#ifndef SPREAD_WAYS
+enum { SPREAD_WAYS = 5, SPREAD_MOST = 90 };
+#endif
+#ifndef LIST_SHARE
+#define LIST_SHARE 50
+#endif
+
+/* Is the next step of `s` hard to guess? */
+static bool spread(const CodeWriter *w, const CodeState *s)
+{
+    int on = 0;
+    if (s->stay_writes) return false;
+    for (int i = 0; i < s->nway; i++) {
+        if (s->way[i].go.writes) return false;
+        on += s->way[i].go.to >= 0;
+    }
+    if (on < SPREAD_WAYS) return false;
+    uint64_t most = mass(w, s->stay), all = most;
+    for (int i = 0; i < s->nway; i++) {
+        if (s->way[i].go.to < 0) continue;
+        const uint64_t m = mass(w, s->way[i].in);
+        all += m;
+        if (m > most) most = m;
+    }
+    return most * 100 <= all * SPREAD_MOST;
+}
+
+/* Is the machine, walked from the start `c[0..n)`, a list of words? */
+static bool word_list(CodeWriter *w, const CodeStart *c, int n)
+{
+    Scope sc = pcrec_scope_open(&w->m->cx->arena);
+    uint8_t *seen = pcrec_scope_calloc(&sc, (size_t)w->m->nstate + 1, 1);
+    int *todo = pcrec_scope_calloc(&sc, (size_t)w->m->nstate + 1, sizeof *todo);
+    int ntodo = 0, hard = 0;
+    for (int i = 0; i < n; i++)
+        for (int k = 0; k < c[i].nway; k++) {
+            const int to = c[i].way[k].go.to;
+            if (to >= 0 && !seen[to]) { seen[to] = 1; todo[ntodo++] = to; }
+        }
+    for (int i = 0; i < ntodo; i++) {
+        const CodeState *s = ask(w, todo[i], &w->next);
+        hard += spread(w, s);
+        for (int k = 0; k < s->nway; k++) {
+            const int to = s->way[k].go.to;
+            if (to >= 0 && !seen[to]) { seen[to] = 1; todo[ntodo++] = to; }
+        }
+    }
+    pcrec_scope_close(&sc);
+#ifdef WALKDBG
+    if (hard) fprintf(stderr, "WALKDBG %s states %d hard %d\n", w->m->stem, ntodo, hard);
+#endif
+    return hard && hard * 100 >= ntodo * LIST_SHARE;
+}
+
+static bool one_way(const CodeWriter *w, const Ways *c) { (void)w; return c->n == 1; }
+static bool two_ways(const CodeWriter *w, const Ways *c) { (void)w; return c->n == 2; }
+static bool in_table(const CodeWriter *w, const Ways *c) { return c->step && w->table; }
+static bool any_ways(const CodeWriter *w, const Ways *c) { (void)w; (void)c; return true; }
 
 /* Row `one`: no test. */
 static void write_one(CodeWriter *w, const Ways *c, const char *ind)
@@ -466,6 +532,20 @@ static void write_test(CodeWriter *w, const Ways *c, const char *ind)
     const char *byte = pcrec_sb_fragf(&w->m->cx->arena, "subject[%s]", c->at);
     write_if(w, test_of(w, few->in, most->in, 1, byte), few->go, c->step, ind);
     write_go(w, most->go, c->step, ind);
+}
+
+/* Row `table`: the address of the way's label, by the byte's class. */
+static void write_table(CodeWriter *w, const Ways *c, const char *ind)
+{
+    StrBuf *b = w->out->b;
+    pcrec_sb_printf(b, "%s{\n%s    static const void *const to[%d] = { ", ind, ind, w->m->ncls);
+    for (int k = 0; k < w->m->ncls; k++) {
+        int i = 0;
+        while (i < c->n && !pcrec_code_meet(c->x[i].in, w->m->cls[k])) i++;
+        pcrec_sb_printf(b, "%s&&%s", k ? ", " : "", label(w, c->x[i < c->n ? i : c->most].go.to));
+    }
+    pcrec_sb_printf(b, " };\n%s    goto *to[%s[subject[%s++]]];\n%s}\n", ind, class_table(w), c->at, ind);
+    w->out->tables = true;
 }
 
 /* Row `switch`: over the byte's class. */
@@ -492,12 +572,13 @@ static void write_switch(CodeWriter *w, const Ways *c, const char *ind)
 
 typedef struct {
     const char *name;
-    bool      (*when)(const Ways *c);
+    bool      (*when)(const CodeWriter *w, const Ways *c);
     void      (*write)(CodeWriter *w, const Ways *c, const char *ind);
 } WayForm;
 static const WayForm way_forms[] = {
     { "one",    one_way,  write_one },
     { "test",   two_ways, write_test },
+    { "table",  in_table, write_table },
     { "switch", any_ways, write_switch },
 };
 
@@ -509,7 +590,7 @@ static void write_ways(CodeWriter *w, const CodeWay *x, int n, const char *at, b
     Ways c = { x, n, 0, at, step };
     for (int i = 1; i < n; i++)
         if (count(x[i].in, 0, 255) > count(x[c.most].in, 0, 255)) c.most = i;
-    PCREC_FIRST_ROW(way_forms, r, r->when(&c))->write(w, &c, ind);
+    PCREC_FIRST_ROW(way_forms, r, r->when(w, &c))->write(w, &c, ind);
 }
 
 /* ---- the bytes that stay ---- */
@@ -540,12 +621,35 @@ static bool stays_writes(const CodeWriter *w, const CodeState *s) { (void)w; ret
  * patterns (docs/dev/lanes/walkerfix_report.md, "The few-byte row"). */
 static bool stays_few(const CodeWriter *w, const CodeState *s)
 {
-    if (count(s->stay, 0, 255) > FEW_BYTES || s->nway < MANY_WAYS) return false;
+    if (!w->table && (count(s->stay, 0, 255) > FEW_BYTES || s->nway < MANY_WAYS)) return false;
     for (int c = 0; c < w->m->ncls; c++)
         if (pcrec_code_meet(s->stay, w->m->cls[c]))
             for (int i = 0; i < s->nway; i++)
                 if (pcrec_code_meet(s->way[i].in, w->m->cls[c])) return false;
     return true;
+}
+#ifndef BACK_SHARE
+#define BACK_SHARE 60
+#endif
+#ifndef BACK_LOOPS
+#define BACK_LOOPS 0
+#endif
+/* The way of `s` back to itself, or NULL. */
+static const CodeWay *way_back(const CodeWriter *w, const CodeState *s)
+{
+    for (int i = 0; i < s->nway; i++)
+        if (s->way[i].go.to == w->now) return &s->way[i];
+    return NULL;
+}
+static bool stays_and_back(const CodeWriter *w, const CodeState *s)
+{
+    const CodeWay *back = way_back(w, s);
+    int on = 0;
+    if (!back || back->go.writes || s->writes) return false;
+    for (int i = 0; i < s->nway; i++) on += s->way[i].go.to >= 0 && &s->way[i] != back;
+    if (on > 1) return false;
+    const uint64_t in = mass(w, back->in);
+    return in * 1000 >= (in + mass(w, s->stay)) * BACK_SHARE;
 }
 static bool stays_any(const CodeWriter *w, const CodeState *s) { (void)w; (void)s; return true; }
 
@@ -579,6 +683,21 @@ static void write_loop_writes(CodeWriter *w, const CodeState *s)
     pcrec_sb_puts(b, "    }\n");
 }
 
+/* Row `loop-back`. */
+static void write_loop_back(CodeWriter *w, const CodeState *s)
+{
+    uint8_t all[32], leave[32] = { 0 };
+    const CodeWay *back = way_back(w, s);
+    memcpy(all, s->stay, sizeof all);
+    pcrec_code_join(all, back->in);
+    for (int i = 0; i < s->nway; i++)
+        if (&s->way[i] != back) pcrec_code_join(leave, s->way[i].in);
+    if (none(leave)) pcrec_sb_printf(w->out->b, "    if (at + 1 < %s) at = %s - 1;\n", w->m->end, w->m->end);
+    else pcrec_sb_printf(w->out->b, "    while (at + 1 < %s && %s) at++;\n", w->m->end,
+                    test_of(w, all, leave, 1, "subject[at]"));
+    pcrec_sb_printf(w->out->b, BACK_LOOPS ? "    while (at < %s && %s) at++;\n" : "    if (at < %s && %s) at++;\n", w->m->end, stay_test(w, s, 1));
+}
+
 /* Row `loop`. */
 static void write_loop(CodeWriter *w, const CodeState *s)
 {
@@ -598,6 +717,7 @@ static const StayForm stay_forms[] = {
     { "all-writes",  stays_always_writes, write_all_writes,  false },
     { "loop-writes", stays_writes,        write_loop_writes, false },
     { "way",         stays_few,           write_no_loop,     true },
+    { "loop-back",   stays_and_back,      write_loop_back,   false },
     { "loop",        stays_any,           write_loop,        false },
 };
 
@@ -739,6 +859,8 @@ static void write_state(CodeWriter *w, int n)
     pcrec_sb_printf(w->out->b, "s%d:\n", n);
     const CodeState *s = ask(w, n, &w->st);
     if (write_run(w, n)) return;
+    w->now = n;
+    w->table = w->listed == 1 && spread(w, s);
     const StayForm *f = PCREC_FIRST_ROW(stay_forms, r, r->when(w, s));
     f->write(w, s);
     if (f->way) pcrec_code_add(w->st.way, &w->st.nway, (CodeGo){ n, 0 }, s->stay);
@@ -759,6 +881,18 @@ bool pcrec_code_next(CodeWriter *w)
     return true;
 }
 
+/* Is the last case `c` of a start one jump into a state of the row `table`? */
+static bool enters_by_address(CodeWriter *w, const CodeStart *c)
+{
+    if (w->listed != 1 || c->nway != 1 || c->way->go.to < 0 || c->way->go.writes) return false;
+    const CodeState *s = ask(w, c->way->go.to, &w->next);
+    if (!one_end(s) || s->end.to != CODE_DONE || s->end.writes || none(s->stay)) return false;
+    w->table = spread(w, s);
+    const bool by = w->table && stays_few(w, s);
+    w->table = false;
+    return by;
+}
+
 /* A case is dropped where the one behind it goes the same way, both without asking
  * the byte before; from the last one back, up to the first that does not. */
 void pcrec_code_start(CodeWriter *w, CodeStart *c, int n, const char *ind)
@@ -774,7 +908,14 @@ void pcrec_code_start(CodeWriter *w, CodeStart *c, int n, const char *ind)
         n--;
     }
     const char *in = pcrec_sb_fragf(&w->m->cx->arena, "%s    ", ind);
+    if (w->listed < 0) w->listed = word_list(w, c, n);
     for (int i = 0; i < n; i++) {
+        if (i == n - 1 && enters_by_address(w, &c[i])) {
+            const int to = c[i].way->go.to;
+            pcrec_sb_printf(w->out->b, "%sgoto *(at == %s ? &&%s : &&%s);\n", ind, w->m->end,
+                            label(w, CODE_DONE), label(w, to));
+            continue;
+        }
         if (i == n - 1) {
             write_ways(w, c[i].way, c[i].nway, "at - 1", false, ind);
             continue;
@@ -811,6 +952,7 @@ CodeWriter *pcrec_code_open(const CodeMachine *m, CodeOut *out)
     w->checked = pcrec_harness_lever_on(pcrec_harness_of(m->cx), LEVER_STATE_RECORDS);
     out->reading = w->reading;
     out->nreading = 0;
-    out->failed = out->done = false;
+    out->failed = out->done = out->tables = false;
+    w->listed = -1;
     return w;
 }
