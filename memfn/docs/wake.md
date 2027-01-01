@@ -22,16 +22,22 @@ Rewritten 2027-01-01 04:25 by the kit session (the Mac, /Users/claude/pcrec), be
 - **Cloud:** `scripts/cloudrun --owner kit --kind {test,recidentity,mechrows --rows ...} --ref SHA`. Read verdicts with `gh run list --json headBranch,status,conclusion`.
 - **Plan cites:** run `make -s test-plan-lint` and `make -s test-spec-history` before ledger commits. Critic texts cite branch-only spec sections (`§N`), so reword them.
 
-## STATE (2027-01-01 09:25)
-- **R-72 LANDED** (main c51bc6c0a, abi 124). `[responses] done: R-72` is at lane/memfn-r64 3815e05d3. Cloud axes at 71d2649d8 is GREEN (main's re-run shard passed).
-- **R-69: BUILT and REVIEWED (r448 ruled, R-10); fix and timing-job lanes are RUNNING.**
-  - The design is walk_bound.md rev 3 (b100ce22b), rulings worktrees/r69d docs/dev/lanes/r69d_rulings.md R-0..R-10. abi **126** (unit C is 125); R-7/R-9 are the kit's build rulings, agreed.
-  - The **FROZEN TEXT is 2e68a0b40** (recorded by main). The draw is e3927fb12 and the rule 025c384f8 (sha256 5ccb72b2...) on lane/memfn-r69list. r448 filed at lane/memfn-r64 9dd903828.
-  - **r448fix** (opus, worktrees/r69d, lane/memfn-r69): every r448 finding fixed with NO emitted byte moving (emit_sweep 0 movers vs 2e68a0b40). Deliver before 20:00, then the branch is FROZEN for main, which pins the identity (A)/(B) and runs regen_pins on Linux and pushes one commit. Send main its tip, the 0-mover counts, and the one x86 command (EMIT-1/2).
-  - **r69job** (opus, worktrees/r69job, lane/memfn-r69job = 2e68a0b40 with the list merged, 70acd1364): the job files **105-kit-r69pre.job** (compile-only, 12 cores max, no load check; main runs it before 20:00) and **111-kit-r69time-gcc.job** (timed, gcc, one core, not-before 2027-01-02T01:30, --ready = load < 1 and loadshame clean else exit 75, NO job key; after unit C's 110-walkerc-time-gcc at 01:05). Deadline 18:00. The Mac reader validation waits for the Mac lock (r448fix holds it).
-  - Cloud at 2e68a0b40: recidentity RED = the owed pins (expected); test and mechrows are still queued (runners 3x slow; a timeout is not a verdict).
-  - AFTER THE TIMING: read the verdict with verdict69.py. PASS -> landing (main numbers the abi; the owner's comment and check are in); FAIL -> the figures to main, which takes an off-by-default form to the owner.
+## STATE (2027-01-01 11:25)
+- **R-72 LANDED** (main c51bc6c0a, abi 124). `[responses] done: R-72` is at lane/memfn-r64 3815e05d3. Its cloud axes is GREEN.
+- **R-69: built, reviewed (r447, r448), fixed; its TIMING IS QUEUED on main's Linux box.**
+  - The design is walk_bound.md rev 3 (b100ce22b). Rulings: worktrees/r69d docs/dev/lanes/r69d_rulings.md R-0..R-10. abi **126** (unit C is 125; main renumbers if C does not land first).
+  - The **FROZEN TEXT is 2e68a0b40** (main recorded it). The r448 fix tip is **404c09230** on lane/memfn-r69, with 0 emitted movers (emit_sweep, 38 streams). r448 filed at lane/memfn-r64 9dd903828.
+  - **lane/memfn-r69 is FROZEN for main:** main's lane r69pins pins identity (A)/(B), runs regen_pins, vecans x86 and landwalk, pushes ONE pin commit, and sends the cloud runs (test, recidentity, asan, ubsan, axes, mechrows; owner kit) from it. WAIT for main's sha; push nothing before it.
+  - The draw is e3927fb12 and the rule 025c384f8 (lane/memfn-r69list).
+  - The jobs are at lane/memfn-r69job **bda0ae18c**, in docs/dev/lanes/r69job_evidence/: 104-kit-r69build (build plus manifest), 105-kit-r69pre (unit P, compile-only), 111-kit-r69time-gcc (verify, then measure; not-before 2027-01-02T01:30, behind unit C's 110-walkerc-time-gcc at 01:05). ALL QUEUED by main; the dry runs pass on Linux. Main copies unit P's outputs (into r69job_evidence/linux/) after 105.
+  - AFTER 111: main sends the `VERDICT c=..` line (verdict69.py).
+    - PASS -> merge lane/memfn-r69job's evidence and the pin commit together, then `[responses] done: R-69` plus ONE PR into main. The owner's comment and the S6075 shape check are in; abi 126 by main.
+    - FAIL -> the figures to main, which offers the owner an off-by-default form (a bare `--memfn=NAME`).
+- **Worktrees:**
+  - R-69's: r69d, r69list, r69job;
+  - older, to prune after R-69 lands (see OWED): r64u3, r68a, r68b, r68whyx, r67design, r68design, r69why, r70why, r71c, r71, r70, r72.
 - Main (07:50): rulings of this size in the kit's own build are the kit's (memory kit-build-rulings-own).
+- Lesson (today): a lane whose SendMessage inbox seems deaf still re-reads its rulings file. WRITE rulings there and commit them (r69build missed R-6..R-9 sent only by message).
 - **R-70 and R-71** (lane/memfn-r70 be94f8968, lane/memfn-r71 59d2b693a) are superseded by R-72; prune them after R-72 lands. Their timing results are on lane/r70time-linux and lane/r71time-linux; the causes are in r70why 22ad231cc and r71c ce20a6edb.
 - **U3** is on main (b7e963b89).
 
@@ -41,7 +47,7 @@ Rewritten 2027-01-01 04:25 by the kit session (the Mac, /Users/claude/pcrec), be
   - pruning worktrees r64u3, r68a, r68b, r68whyx, r67design, r68design, r69why, r70why, r71c, r71, r70, and r72 after landing; their scratch (~1 GB or more; scratchprune and borrowtree refuse on the Mac, so file both to main);
   - archive lane/memfn-r68a;
   - take main's locale mends (check_targets.sh:142, run_g2.sh:352) at the next merge of main.
-- **Lanes running:** r448fix, r69job.
+- **Lanes running:** none (main runs the Linux side).
 
 ## Lessons (2026-12-31/01-01)
 - Check the COMMITTED pins with git show before announcing a freeze sha. Never run a job's --dry-run in the tree a freeze commits from (a1e823574 put the jobs back).
