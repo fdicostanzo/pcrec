@@ -294,7 +294,7 @@ MEMFN_CLASS = {
         {("byte", "c-default"): 6, ("byte", "c-vm"): 0, ("utf8", "c-default"): 5, ("utf8", "c-vm"): 0},
         [(e, "c-default", b"(?:^|,)[a-c]+\\d") for e in ("byte", "utf8")])
        for cell in ("walk-rotated", "walk-rotated=force") for ly in ("default", "simd")},
-    # walk-loop (R-67 U1, lane r67u1; walk_loop.md rev 2.1 §2, §3; memfn/src/options.def; tuning.md §2.66):
+    # walk-loop (R-67 U1, lane r67u1; walk_loop.md rev 2.1 §2, §3; memfn/src/options.def; tuning.md §2.67):
     # the loop macro beside the walk macro, at walks of 1 to 4 compares; the deny writes the search loop
     # inline again (the build before's text), at both layers (a scalar row, no level), so DIFFER at both,
     # never ASSERT_ZERO; 0 on c-vm (a window search is a default-engine route, walk-vector's 0 there).

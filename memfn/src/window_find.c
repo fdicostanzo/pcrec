@@ -718,15 +718,18 @@ int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
      * equal instructions a byte, gcc 15.2's layout of that form took 0.15 to
      * 1.84 more wrong branch guesses a stop on Zen 4 (lane r69why,
      * docs/dev/lanes/r69why_evidence/cause.md, "The cause, as checked"), up
-     * to 1.27 times today's cycles on natural text (R-67's night,
-     * docs/dev/lanes/r67time_result/cells.tsv); this form has today's (R-69's
-     * timing, docs/dev/lanes/r69time_result/README.md). BEFORE ANY CHANGE TO
+     * to 1.27 times today's cycles on the 13 cells at one and two compares
+     * (R-67's night: the same cause.md, its RESULTS table's night column);
+     * this form has today's (R-69's timing,
+     * docs/dev/lanes/r69time_result/README.md). BEFORE ANY CHANGE TO
      * ITS LOOPS, THEIR BOUNDS, THE HINT, THE #if OR THE MACRO, A NEW TIMING IS
      * OWED (R-69's rule, on the box it was taken on). THE LIMIT of the checks
      * that hold it (tests/memfn/wrap_shape_check.py's walk-loop form and its
      * planted row S6075): they read OUR TEXT, not what a later compiler does
      * with it; a gcc that folds the test itself turns nothing red (the
-     * landing's stop-path listing, walk_bound.md §4.3, only reads it once). */
+     * landing's stop-path listing, walk_bound.md §4.3, only reads it once).
+     * SO A LATER COMPILER OWES A TIMING TOO, because the check reads our
+     * text only. */
     kb_init(&lim, art->a);              /* LIM: P < L is the walk's bound C + d < N */
     if (d > 0) kb_printf(&lim, "%s + (%s > %d ? %s - %d : 0)", rc->S, rc->N, d, rc->N, d);
     else       kb_printf(&lim, "%s + %s", rc->S, rc->N);
@@ -944,6 +947,13 @@ static int wf_find_define(mf_art *art, uint32_t handle, const mf_hooks *h, mf_si
     if (w->fused) return w->fused->define(art, handle, h, &rc, out);
     if (w->runs->nterm && run_cmp_prepare(art, w->runs, out)) return -1;
     if (w->srch->define && w->srch->define(art, &rc, out)) return -1;
+    /* ORDER: the fn slot's define (wf_fn_define, whose wv_define writes
+     * bracket B) runs BEFORE the loop slot's (wf_loop_define) on this one
+     * rc: it sets rc.wv_on/wv_lv, which wf_loop_define's PLACE CLAUSE reads
+     * to write the one-arm WL pair after the WL block (R-7). Swap these
+     * two, or route a site with a vector WV through the fused path above
+     * (which runs no wv_define), and the pair is silently not written
+     * (r448 HOUSE-3). */
     if (w->fnslot && w->fnslot->define(art, &rc, out)) return -1;
     if (w->loopslot && w->loopslot->define(art, &rc, out)) return -1;
     if (w->strm->define && w->strm->define(art, &rc, out)) return -1;

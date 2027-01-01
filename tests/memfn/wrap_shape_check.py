@@ -63,7 +63,9 @@ mechanisms rule, never a second copy):
       form with the bound folded into the limit, reads "bound folded").
       THE LIMIT: it reads OUR TEXT, not what a later compiler does with it;
       a gcc that folds the test itself turns nothing red (the landing's
-      stop-path listing, walk_bound.md §4.3, only reads it once). d and w
+      stop-path listing, walk_bound.md §4.3, only reads it once), so A
+      LATER COMPILER OWES A TIMING TOO, because the check reads our text
+      only (R-10 item 2, walk_bound.md §6.5). d and w
       are read from the SAME artifact's walk macro and `#else` arm, never
       from the pattern; each witness declares its CLASS (d = 0 with w > 0,
       d > 0 with w > d, w = d > 0, w = d = 0, RAISE) and one whose read
