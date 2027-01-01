@@ -371,8 +371,9 @@ static int pf_walk_define(mf_art *art, uint32_t handle, const mf_hooks *h,
  * the PAIR row `walk-rotated`). DO NOT EDIT IT AWAY: the owner asked for
  * this note so the form survives later edits ("Add notes around that loop
  * code if it passes so it doesn't get edited away in the future", R-70
- * R-8). BEFORE ANY CHANGE TO EITHER LOOP, ITS HINT, ITS `#if` OR ITS
- * MACRO, A NEW TIMING IS OWED (R-71's rule, on the box it was taken on):
+ * R-8). BEFORE ANY CHANGE TO ITS LOOPS, THEIR BOUNDS, THE HINT, THE `#if`
+ * OR THE MACRO, A NEW TIMING IS OWED (R-71's rule, on the box it was taken
+ * on; the one sentence it shares with the window search's loop, R-69):
  * the gain below is measured on this text and on no other. THE LIMIT of
  * the checks that hold it (tests/codegen/run_landmark_walk.sh §5 in make
  * test-codegen, and the planted row S6074): they read OUR TEXT, not what a

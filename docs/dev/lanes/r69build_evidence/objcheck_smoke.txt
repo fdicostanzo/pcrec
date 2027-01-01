@@ -1,0 +1,27 @@
+# objcheck smoke (Mac, DIRECTIONAL; a smoke only, the full run is unit P's). NEW = this lane's WIP build, BASE = main c51bc6c0a (the merge base) built in scratch from git archive, CC=gcc-16.
+## clean: bash objcheck_cmd.sh -j 4 OUT NEW BASE tests/memfn/timing/u2time_pop.tsv
+objcheck clangarm -O2 compared 5 equal 5 differ 0 no-expectation 0   (kind clang: NEW default .o == NEW deny .o == BASE .o)
+objcheck clangarm -O3 compared 5 equal 5 differ 0 no-expectation 0   (kind clang: NEW default .o == NEW deny .o == BASE .o)
+objcheck clangx86 -O2 compared 5 equal 5 differ 0 no-expectation 0   (kind clang: NEW default .o == NEW deny .o == BASE .o)
+objcheck clangx86 -O3 compared 5 equal 5 differ 0 no-expectation 0   (kind clang: NEW default .o == NEW deny .o == BASE .o)
+objcheck gcc16 -O2 compared 0 equal 0 differ 0 no-expectation 5   (kind gnu: uncovered rows: NEW default .o == BASE .o)
+objcheck gcc16 -O3 compared 0 equal 0 differ 0 no-expectation 5   (kind gnu: uncovered rows: NEW default .o == BASE .o)
+objcheck texts rows 5 covered 5 text-fail 0 red 0   (NEW deny == BASE, abi normalised; the default's arms resolved == deny's: gcc -E -P -D__clang__, clang -E -P)
+objcheck abi-normalised lines per row (count: rows): 2:5
+objcheck: COMPLETE rows 5 covered 5 legs 3 differ 0 text-fail 0 red 0
+
+## CONTROL: NEW = unit A's planted build (one byte changed in kit_compiler_block's condition string), so clang takes the gcc arm; it must be red
+TEXT FAIL u2time_pop.tsv:c0000 gccE: D and N differ under -D__clang__; clangE: D and N differ; 
+TEXT FAIL u2time_pop.tsv:c0003 gccE: D and N differ under -D__clang__; clangE: D and N differ; 
+TEXT FAIL u2time_pop.tsv:c0009 gccE: D and N differ under -D__clang__; clangE: D and N differ; 
+TEXT FAIL u2time_pop.tsv:n0572 gccE: D and N differ under -D__clang__; clangE: D and N differ; 
+TEXT FAIL u2time_pop.tsv:n0578 gccE: D and N differ under -D__clang__; clangE: D and N differ; 
+objcheck clangarm -O2 compared 5 equal 0 differ 5 no-expectation 0   (kind clang: NEW default .o == NEW deny .o == BASE .o)
+objcheck clangarm -O3 compared 5 equal 0 differ 5 no-expectation 0   (kind clang: NEW default .o == NEW deny .o == BASE .o)
+objcheck clangx86 -O2 compared 5 equal 0 differ 5 no-expectation 0   (kind clang: NEW default .o == NEW deny .o == BASE .o)
+objcheck clangx86 -O3 compared 5 equal 0 differ 5 no-expectation 0   (kind clang: NEW default .o == NEW deny .o == BASE .o)
+objcheck gcc16 -O2 compared 0 equal 0 differ 0 no-expectation 5   (kind gnu: uncovered rows: NEW default .o == BASE .o)
+objcheck gcc16 -O3 compared 0 equal 0 differ 0 no-expectation 5   (kind gnu: uncovered rows: NEW default .o == BASE .o)
+objcheck texts rows 5 covered 5 text-fail 5 red 0   (NEW deny == BASE, abi normalised; the default's arms resolved == deny's: gcc -E -P -D__clang__, clang -E -P)
+objcheck abi-normalised lines per row (count: rows): 2:5
+objcheck: COMPLETE rows 5 covered 5 legs 3 differ 20 text-fail 5 red 0

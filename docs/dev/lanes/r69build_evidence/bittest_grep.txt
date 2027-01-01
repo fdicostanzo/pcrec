@@ -1,0 +1,20 @@
+# bit-test grep at the lane tip (walk_bound.md §3.1): git grep -n -E 'wl_bits|bit test|mask shift|bit-test' -- memfn src tests docs/spec scripts
+# Every hit is a record of the deletion, a test saying the chain is written, or unrelated (a class mask, the UTF-8 high-bit test, a facts memo); no code writes the bit test.
+memfn/docs/ideas.md:969:## 2027-01-01 — the window search's one loop: the stop set as one bit test at four compares (R-69 leaves it; main's ruling R-2)
+memfn/docs/ideas.md:971:- The form (R-67's `wl_bits`, walk_loop.md rev 2.2 §2.5 on `lane/memfn-r67`): where the one loop's stop set is three or
+memfn/docs/ideas.md:973:  by one mask shift, `((MASK >> ((unsigned)(b - LO) & 63u)) & ((unsigned)(b - LO) <= SPAN))`, in place of the chain.
+memfn/docs/ideas.md:974:  Why it was written: gcc-16 on arm64 folds some three- and four-compare chains into a bit test with a forward jump
+memfn/docs/ideas.md:978:  bit test 1.041 of today on natural texts, 24 of 52 cells over 1.10, against 0.897 and 0 of 68 written as compares; at
+memfn/docs/ideas.md:979:  four, the bit test 0.870 (1 of 52 cells over 1.10) against 0.915 for compares (0 of 68). The loss at three is the bit
+memfn/docs/ideas.md:986:  compare chain). Then: one row, the bit test from four compares only, timed within one pattern against the chain.
+memfn/docs/requests.md:1492:- FACT (docs/dev/lanes/r67time_result/README.md): of 38 natural cells over 1.10, 24 are the bit test at THREE compares (12 instructions a byte against 9: 2.0 cycles against 1.5; g0075 read in 
+memfn/docs/requests.md:1495:- NEED: the loop with that cause mended and the bit test only where it earns its place (main's guess: from four compares; yours to measure, not on the 120 patterns of the last run).
+memfn/src/window_find.c:644: * (R-69 deleted R-67's bit test, walk_bound.md §3.1). The `#if` stands only here, in
+src/facts/facts.c:10: *   2. MEMO — a cached fact is a bit test.
+tests/axes/memfn_arm.py:306:    # `\d{8}` (two compares) and `(?:[.!?])` (the compare chain at three compares; R-69 deleted R-67's bit test) byte and utf8 on c-default.
+tests/mech/sabotages/S404_clspack_atom_cap_dropped.sh:3:# A class's membership is one 64-bit mask shifted by the byte's atom number,
+tests/mech/sabotages/S409_utf_fastpath_skips_window_lead.sh:2:# BYTE (src/enc/enc_utf8.c, `$_valid_upto`): the eight-byte high-bit test
+tests/memfn/walkloop_mixed.rxt:4:# writes the compare chain, never the bit test (a writer of rev 2's words wrapped `& 63u` and missed byte
+tests/memfn/wrap_shape_check.py:60:      every site (R-67's bit test left with R-69, §3.1). THE BAND CLAUSE
+tests/memfn/wrap_shape_check.py:606:     "the chain at three compares (n0569's set; R-67's bit test left, walk_bound.md §3.1)", "w=d=0"),
+tests/memfn/wrap_shape_check.py:608:     "the chain over the non-members' compares (R-67's negated bit test left)", "w=d=0"),
