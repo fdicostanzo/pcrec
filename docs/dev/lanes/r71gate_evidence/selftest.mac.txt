@@ -1,0 +1,5 @@
+# r71gate 2026-12-31: bash docs/dev/lanes/r71_evidence/time/gate71_selftest.sh SCRATCH (Mac; static reading only)
+gate71 real jumps.py 1.00 walk 1.00 gate pass ok
+gate71 fprobe jumps.py ? walk 1.00 gate pass ok
+gate71 twojump jumps.py 2.00 walk 2.00 gate STOP ok
+gate71 selftest: 3 of 3

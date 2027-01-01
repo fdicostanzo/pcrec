@@ -76,7 +76,8 @@ STOP). **R-70's pre-job checks, restored (review r451 RULE-4, ruled R-1), run IN
 before `build`** (`pre71.sh`, into `<leg>/pre/`, one line `pre CC COMPLETE rows 684 answers-fail A jumps-off J gated G
 verdict ok|FAIL`): B's and E's answers equal under the leg's compiler with guard pages and every subject of 0 to 3
 tokens (`answers71.sh`: R-70's `answers.sh` with R-71's arms, R-70's `ans.c`); and the static count (`jumps71.sh`: R-70's
-`jumpsall.sh` with R-71's arms, R-70's `jumps.py`) gives E one taken jump a byte, GATED on the gcc leg (R-70's report:
+`jumpsall.sh` with R-71's arms; the GATED figure is r71c's `walkstop.py`, R-70's `jumps.py` RECORDED beside it, item 11
+below) gives E one taken jump a byte, GATED on the gcc leg (R-70's report:
 "gcc `new` must read 1.00 on every row") and RECORDED on clang (jumps.py cannot read clang x86's exp1 code on every row:
 on the Mac it gives `?` on 53 of the 128 fresh rows, `branch je before a test of the probed value`). A FAIL stops the
 leg before `build`, and the reader reads `pre/pre.txt` first (a STOP naming it). Before the job (the lane, the Mac):
@@ -233,6 +234,16 @@ here (no timed path was run on the Mac by this lane: the selftest times stub fig
 9. The opening paragraph: R-70's citation of the models its rule followed (the r67/r68/loopstep rules for the noise, the
    bars and the driver) is not repeated; this rule cites R-70's frozen rule instead, which carries it.
 10. The job files: the pre-checks line and its `expect` pattern (`parts=3`), the paths `found()` checks.
+11. The gcc gate's READER (R-3, lane r71gate, `r71gate_report.md`): main's gcc leg STOPPED in `pre71.sh` at 22:56 with
+    no cycle read, jumps-off 3, all `?` and all from R-70's 556 (M9fdf3a8319, M3757682ad4, M577e354251: `branch jne
+    before a test of the probed value`). R-70's `jumps.py` takes an x86 FALSE PROBE (a `movzb` of the next subject byte
+    whose index register is the byte just loaded) for a table read and gives up when no test of it follows; r71c's
+    `walkstop.py` (the census reader: jumps.py's parser and search imported, less those false probes, scoped to the
+    `_search` copy, the one entry loopstep's timed driver calls; 132/132 against jumps.py in r71c's self-test) read 1.00 on those 3 rows and on all 556
+    in r71c's Linux x86 gcc 15.2 census. So the gated figure is now walkstop.py's `perbyte` (`jumps.tsv` column `walk`;
+    `jumps.py`'s stays, recorded); the gate's rule is unchanged (E must read 1.00 on every row, a `?` a STOP).
+    `gate71_selftest.sh` holds the 3-row shape (reconstructed) and a 2-jumps-a-byte mutant that STOPs. The job files'
+    `found()` lists `walkstop.py`.
 The texts, the figure, the driver, the noise, the LOSS/GAIN/UNDECIDED bars, completeness (but item 3's sentence), VOID,
 STOP and precedence are R-70's frozen sentences word for word, but for the arm letter (N -> E), the counts (556 -> 684),
 the tags (r70 -> r71, R70T -> R71T) and the ruling ids (item 5).

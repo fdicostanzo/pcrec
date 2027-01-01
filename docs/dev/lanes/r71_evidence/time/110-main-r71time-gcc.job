@@ -30,7 +30,7 @@ frozen() { [ -f "$RULE" ] && head -1 "$RULE" | tr -s ' \t();,.:*' '\n' | awk '$0
 found() {   # every path and tool the leg reads; the same in --smoke and before the freeze checks
   local p bad=0
   for p in "$RULE" "$H/pop.tsv" "$H/r71t.py" "$H/r71t_read.py" "$H/pre71.sh" "$H/answers71.sh" "$H/jumps71.sh" \
-           "$T/docs/dev/lanes/r70_evidence/ans.c" "$T/docs/dev/lanes/r70_evidence/jumps.py" "$T/docs/dev/lanes/loopstep_evidence/run.py" \
+           "$T/docs/dev/lanes/r70_evidence/ans.c" "$T/docs/dev/lanes/r70_evidence/jumps.py" "$T/docs/dev/lanes/r71c_evidence/walkstop.py" "$T/docs/dev/lanes/loopstep_evidence/run.py" \
            "$T/docs/dev/lanes/r67list_evidence/texts3.py" "$T/docs/design/eng_brep_measurements/probes/pcre2_ctypes.py"; do
     [ -f "$p" ] || { echo "r71time: missing $p" >&2; bad=1; }
   done
