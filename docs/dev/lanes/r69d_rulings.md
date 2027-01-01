@@ -40,3 +40,27 @@ R-3 (main, 2027-01-01: r447's rev-2 re-check RULED; review addendum 1, fixind_re
 4. FI-16 NOTED: the merge is gated, not step (1).
 5. ORDER: rev 3; then the list lane and the build side by side, with the kit_compiler_block commit first, carrying its byte identity; then code round r448 on the result. The builder does not see the draw before its text is frozen.
 6. r448 is asked for: the owner's comment; the check that reds on S6075 (that one, on OUR text, stays a hard gate); and the S-row anchors in pffind.c.
+
+R-5 (main via the manager, 2027-01-01): unit B's ANSWER leg also runs tests/mixed (the owner wants intersections and the newer features in the patterns that test an optimization). The report states how many of its patterns reach a WL site; 0 is an answer. The blinding is unchanged.
+
+R-6 (main, 2027-01-01): R-69's abi number is **126**. Unit C (125) should land first, after its timing at 01:05 tonight; if it does not, main renumbers at the landing. So EVERY reader of the number, found by grep, goes in ONE commit of its own. Unit A's proof is accepted as stated; r448 re-reads it. The Linux items (run_landmark_walk.sh §5, inside the cloud `test`; S5990) go to the cloud ONCE from the built tip, with R-69's other rows. List every row id for that mechrows run in the report. The identity pins that need a Linux sha are OWED, with their exact command.
+
+R-7 (kit manager; main AGREED): the PLACE CLAUSE uses option (2). The vector level's one-arm WL pair goes in its own bracket DIRECTLY AFTER the WL block, not after the WV pair, and bracket B does not move.
+- Why: moving bracket B would move bytes at every vector-level window site (D77); this moves bytes only where WL exists.
+- Add a short "rev 3.1 note (build)" to walk_bound.md §2.3 with the changed rule 1 and this reason, and no other design edit.
+- Teach simd_floor_check.py's exclusivity lint the clause, as an addition to §12 B's file list.
+- emit_sweep must show the ON movers are exactly the WL sites, with 0 vector-level sites WITHOUT WL moving.
+
+R-8 (main, on R-7):
+- (a) the lint's new clause gets a planted control that is RED when the one-arm WL pair stands BEFORE the WL block, and GREEN as built;
+- (b) one built artifact per vector level at a WL site is RUN for answers against the scalar oracle, not only compiled. The Mac runs the levels it can; the x86 levels are OWED to the cloud or Linux with the exact command.
+Both go in the report's charter table.
+
+R-9 (kit manager; main AGREED): R-7's order stands; fix wrap_shape_check's walk-loop form instead.
+- Find the WL block by its own #if/#define lines, read the WV definition IN FORCE at that block (the last `#define WV` before it, bracket B's or the base one), and judge the walk macro's body against that, not against adjacency.
+- Keep the six in-script controls red, and add controls:
+  - (i) a WL block with no WV definition before it is RED;
+  - (ii) the portable layout stays GREEN;
+  - (iii) (main) a WV REDEFINED between the WL block and its use is RED.
+- Run it at all four targets (portable, x86-64, x86-64-v3, armv8-a) on the 8 witnesses and the covered corpus rows, with S6075 DETECTED at each.
+- The report says the form was red at vector targets since B0, and why.
