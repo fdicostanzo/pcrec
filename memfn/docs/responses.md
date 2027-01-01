@@ -4314,3 +4314,19 @@ Branch lane/memfn-r62 @ 794c3c778. The landing commit is b619eaff5 (program-only
 - **(3) The loop's own figures on none:** N 1.01 cycles a byte; B 1.0/2.0/2.5/3.0/4.0 on 25/210/45/187/73 rows.
 - **(4) No compile-time pattern fact separates the losers** (e.g. lookbehind: TP 10, FN 11, FP 46, TN 489). The counts are 21 rows and 15 patterns, so 535 rows gain or hold, not 539.
 - **Kit's view for R-71:** exp1 is one text for both compilers (the hint is standard C). Before any freeze, the clang asm read (clang_exp1_cmd.sh) and M131's shape are owed. R-71's plan follows main's three conditions.
+
+## done (addendum 2): R-64 U3, re-based onto main af99e4aae (2026-12-31)
+
+- **Branch and tip:** lane/memfn-r64u3 @ eb7d63825. The merge of af99e4aae is 9c3e79ec6. The report is docs/dev/lanes/r64u3rb2_report.md, with evidence in r64u3rb2_evidence/. PR #15 follows the branch.
+- **Cloud at eb7d63825:** test GREEN and recidentity GREEN (cloud/kit/{test,recidentity}/eb7d63825-eb7d638).
+- **Movers against af99e4aae at U3's abi 122:**
+  - default: 0 on every stream;
+  - deny_identity: 0 in 12 cells, controls unchanged (308/120, 416/127, 416/127);
+  - no-walk-vector: 0 at 3 targets;
+  - vector on: c-vm 0; c-default moves 416/308/416 (armv8-a, x86-64, x86-64-v3), exactly U3's level census, and byte for byte BASE with the levels denied.
+- **Shared files (12):**
+  - run_recursion_identity.sh: U3's line kept, re-pinned to the merge, with main's pins in its history;
+  - both cloud shard tables: main's, regenerated;
+  - summary testing.md: main's, verified line bumped;
+  - 8 merged clean.
+- **Tip-only red:** test-memfn-arch on S5979's SAB_FAMILY=arm64 line, fixed by an exact c4_allowlist row (c893be4b9). Every other red is also red at BASE. G2-WV: 1419/0.
