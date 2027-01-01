@@ -68,13 +68,14 @@ def split_pool():
 def split_forms(body, head):
     """The forms of a split artifact, by what its text shows: `floor-only` (no
     search part), `seeded` (the one attempt's start state chosen by the byte
-    before), `next-byte` (its accept read by the next byte), `groups`."""
-    f = body[body.find(b"__f_byte_class["):]
-    f = f[:f.find(b"__q_byte_class[")] if b"__q_byte_class[" in f else f
+    before), `next-byte` (an end that stands or falls with the next byte, a last
+    newline), `groups`."""
+    f = body[body.find(b"__f_search("):]      # the start's part stands before the other one
+    f = f[:f.find(b"__q_")] if b"__q_" in f else f
     caps = re.search(rb"\bM\d+_NCAPS\s*=?\s*(\d+)", body + head)
     return {name for name, on in (
-        ("floor-only", b"__Q_DFA_SCAN" not in body), ("seeded", b"__f_seed_state[" in f),
-        ("next-byte", b"is_accepting_by_class" in f), ("groups", int(caps.group(1)) > 1)) if on}
+        ("floor-only", b"__Q_DFA_SCAN" not in body), ("seeded", b"subject[at - 1]" in f),
+        ("next-byte", re.search(rb"\n *if \(at \+ 1 == end .* last = ", f) is not None), ("groups", int(caps.group(1)) > 1)) if on}
 
 
 def subjects(pat, enc, count):

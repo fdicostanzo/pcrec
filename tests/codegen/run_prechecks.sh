@@ -1919,9 +1919,9 @@ a="$WORKDIR/s512_f4.c"; emit "$a" 'x{2,5}((?i:cat))' -e byte -fno-vm-free-search
     && ok "[5.12f] hybrid: the FIRST prefilter call starts at handoff_position, once; the retries read attempt_position" \
     || bad "[5.12f] hybrid: the first prefilter call does not read handoff_position exactly once"
 a="$WORKDIR/s512_g1.c"; emit "$a" '(?:\G|x)cat' -e byte
-grep -q '(start == search_from) ?' "$a" && ! grep -q 'start == handoff_position' "$a" \
+grep -q 'if (at == search_from) goto ' "$a" && ! grep -q '\(start\|at\) == handoff_position' "$a" \
     && grep -q 'for (start = handoff_position;' "$a" \
-    && ok "[5.12g] attempt route with \\G: the dispatch still compares start with search_from" \
+    && ok "[5.12g] attempt route with \\G: the dispatch still compares the start with search_from" \
     || bad "[5.12g] attempt route with \\G: the \\G dispatch reads the handoff, or the loop does not start there"
 a="$WORKDIR/s512_g2.c"; emit "$a" '(?:\Gab|x)(cat)(?=dog)' -e byte -fno-vm-free-search
 grep -q '_match_anchored(&ctx, run, search_from)' "$a" \
@@ -1949,7 +1949,7 @@ a="$WORKDIR/s512_h2.c"; emit "$a" '(?i)straße' -e byte
 
 # (i) THE (d') DECLINE, on the witness whose prefilter window IS its ceiling
 a="$WORKDIR/s512_i.c"; emit "$a" '(?:\Gab|x)(cat)\w{0,3}dog' -e byte
-[ "$(stamp "$a" VM_PRUNE_CEILING)" = "prefilter-window" ] && grep -q '(start == search_from) ?' "$a" \
+[ "$(stamp "$a" VM_PRUNE_CEILING)" = "prefilter-window" ] && grep -q 'if (at == search_from) goto ' "$a" \
     && [ "$(stamp "$a" REQ_HANDOFF)" = "none" ] && ! grep -q handoff_position "$a" \
     && ok "[5.12i] (d'): a \\G hybrid with a prefilter-window ceiling keeps the scan at the startpos (S476)" \
     || bad "[5.12i] (d'): the \\G hybrid with a prefilter-window ceiling hands off, or the witness lost its ceiling or its \\G (S476)"

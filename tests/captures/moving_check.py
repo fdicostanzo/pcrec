@@ -30,7 +30,7 @@ SHAPES = {      # name: what the emitted text has where the emitter wrote it
     'retry': rb'    if \(retry\) \{', 'own-retry': rb'(?s)#define RX_COMPOUND "split".* rx__groups\(const',
     'match-alone': rb'\n    int found = rx__span\(ctx->', 'part-match-alone': rb'\n    int r = rx__\w+__span\(ctx->',
     'loop': rb'    while \(at < match_end && .*\) at\+\+;', 'loop-writes': rb'do at\+\+; while', 'any-loop': rb'    at = match_end;',
-    'copy': rb'\n +r\d+ = r\d+;', 'copy-k': rb'\n +r\d+ = r\d+ [+-] ', 'switch': rb'switch \(rx_\w*groups_class|switch \(\w+\[subject\[at',
+    'copy': rb'(?:\n +|[{:;] )r\d+ = r\d+;', 'copy-k': rb'(?:\n +|[{:;] )r\d+ = r\d+ [+-] ', 'switch': rb'switch \(rx_\w*groups_class|switch \(\w+\[subject\[at',
     'start-byte': rb'subject\[at - 1\]', 'start-0': rb'if \(at == 0\)', 'view-end': rb'if \(at == subject_length\) goto end',
     'view-nl': rb"subject\[at\] == '\\n'\) goto end", 'step-nl': rb"subject\[at\] == '\\n'\) \{", 'early': rb'\ns\d+:\n    goto end',
     'unset': rb'moved\[\d+\] = PCREC_UNSET', 'trap': rb'\nlost:'}

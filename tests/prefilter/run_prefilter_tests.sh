@@ -277,7 +277,7 @@ check_ir_value "T2 overflow-drop/NONE"      'no-dfa-overflow'       '^(?:(?:a|b)
 # rung, class (ii); its non-nullable form still takes it under -fno-prefilter)
 check_ir_value "T2 overflow-drop/SEL1"      'no-dfa-overflow'       '^(?:a|b)*a(?:a|b){20}$'       $IRF -fno-prefilter
 # forced-on | NONE (exists, above) and | SIZECAP
-check_ir_value "T2 forced-on/SIZECAP"       'yes-collapsed'         '^(\p{Xwd}{1,3})?$'            $IRF -e utf8 -fprefilter
+check_ir_value "T2 forced-on/SIZECAP"       'yes-collapsed'         '^(\p{Xwd}{1,12})?$'           $IRF -e utf8 -fprefilter
 # size-dropped | NONE ([DEC-VAR-ATTRIB] §4.5: the [PF-DROP] artifact's
 # listing names the rung, not the flag the rung ORs in; it listed
 # 'no-fno-prefilter' until abi 69). forced-off is NONE only (above): the

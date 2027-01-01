@@ -51,8 +51,9 @@
 # time a site is added.
 #
 # THE ENGINE DISCRIMINATOR IS `_byte_class[256]` — machine text, emitted
-# unconditionally by every DFA scan of either engine and never folded by this
-# change — and NOT `RX_DFA_SCAN`. Reading a macro to decide which artifacts to
+# unconditionally by every DFA scan written as tables and never folded by this
+# change — or the first line of the one written as code (`size_t at = start,
+# last = (size_t)-1;`, the `^` walker, which has no table to fold) — and NOT `RX_DFA_SCAN`. Reading a macro to decide which artifacts to
 # check the macros on is the circularity `run_dfa_stamps.sh` refuses in a
 # comment, and this file inherits the refusal.
 
@@ -86,8 +87,8 @@ emit() { # emit <outfile> <pattern> [extra args...]
 
 # THE TEXT READER, one `awk` per artifact. Prints five numbers:
 #
-#   dfa       1 if the artifact contains a DFA scan (a `_byte_class[256]`, or the
-#             DFA body of a VM artifact)
+#   dfa       1 if the artifact contains a DFA scan (a `_byte_class[256]`, the
+#             walker's first line, or the DFA body of a VM artifact)
 #   nstamp    how many times the macro is defined (must be 0 or 1)
 #   stamp     its value, or -1 when absent
 #   folded    accessors whose parameter list has lost its table pointer
@@ -99,6 +100,7 @@ emit() { # emit <outfile> <pattern> [extra args...]
 read_art() {
     awk '
       /_byte_class\[256\]/                       { dfa = 1 }
+      /^ *size_t at = start, last = \(size_t\)-1;$/ { dfa = 1 }
       # [ENG-TDFA] U4d-iv: a VM artifact names the DFA body it holds
       # rx_prefilter. A "cover" one tests each byte of its window directly, and
       # where match-here is the VM there is no anchored machine either: a DFA

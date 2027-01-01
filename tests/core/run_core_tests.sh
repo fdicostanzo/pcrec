@@ -991,7 +991,7 @@ none~--no-captures~(a)b
 K180ROWS
 [ "$k180n" -ge 15 ] || bad "K180: $k180n rows read, want 15"
 rf2_chk "override: a group only the VM reports keeps the --no-captures advice" "pass --no-captures for an artifact without groups" "" -- -p rx --features assertions --engine=dfa -o "$rf2/o.c" --pattern '(?:\G(a)|b)'
-rf2_chk "r418 F2: an artifact over the code limit by its groups' walk names --no-captures" "or pass --no-captures" "" -- -p rx --engine=dfa -o "$rf2/o.c" --pattern '^(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)$'
+rf2_chk "r418 F2: an artifact over the code limit by its groups' walk names --no-captures" "or pass --no-captures" "" -- -p rx --engine=dfa -o "$rf2/o.c" --pattern '^(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)\W(.+)$'
 rf2_chk "r418 F2: one over it without groups too does not" "raise --max-emit-code-bytes" "--no-captures" -- -p rx --warn-emit-bytes=0 --no-captures --engine=dfa -o "$rf2/o.c" --pattern '(?:^|x)[ab]*a[ab]{12}c'
 rf2_chk "override: a group that moves compiles ([ENG-TDFA] T2)" "" "captures" -- -p rx --engine=dfa -o "$rf2/o.c" --pattern '(a)|b'
 rf2_chk "precedence (D67 note 1): a node-derived exclusion's text beats the captures advice" "requires the VM engine, which --engine=dfa excludes" "--no-captures" -- -p rx --features lookaround --engine=dfa -o "$rf2/o.c" --pattern '(a){0}(?<=a{65535})x'

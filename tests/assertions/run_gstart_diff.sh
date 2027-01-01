@@ -222,7 +222,7 @@ for spec in "${PATSPEC[@]}"; do
     # three-way start dispatch would be green against a dispatch that is
     # wrong everywhere.
     dis="none"
-    if grep -q '(start == search_from)' "$d/gen.c"; then dis="three-way"; nthree=$((nthree + 1))
+    if grep -q 'if (at == search_from)' "$d/gen.c"; then dis="three-way"; nthree=$((nthree + 1))
     elif grep -q 'const size_t start_max = search_from' "$d/gen.c"; then dis="startpos-anchored"; nthree=$((nthree + 1))
     fi
     dispatchlist="$dispatchlist  $(printf '%-8s %-18s' "$cls" "$pat") $dis

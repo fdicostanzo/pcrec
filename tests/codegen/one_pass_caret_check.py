@@ -83,7 +83,7 @@ SHAPES = [
     ("-e utf8 -fprefilter", r"(?:^|x)(\w{2,9}) \w{1,13}\p{Lu},", "unanchored", ""),
     ("-e utf8 --no-captures --features all,bool-ops", r"(?:^|x)(?:\d{3,6}\w (?:\p{Lu}\S\w+\d{1,21})x\w{1,13}&~zz)+ [ab],", "unanchored", ""),
     ("-e utf8", r"(?:\p{L}+|^a)[a-m]*", "off", "ended sel1-drop"),
-    ("-e utf8", r"(?:^|\s)(\p{L}{2,5})\d\p{L}+", "off", "ended sel1-collapse"),
+    ("-e utf8", r"(?:^|\s)(\p{L}{2,12})\d\p{L}+", "off", "ended sel1-collapse"),
     ("-e utf8", r"(?:^|\s)(\p{L}+)\d\p{L}+", "off", "ended sel1-drop"),
     ("-e utf8", r"(?:^|\s)\p{L}+\d\p{L}+", "off", "ended sel1-drop"),
     ("", MANY, "off", "ended prefilter-collapse"),

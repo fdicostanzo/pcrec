@@ -389,7 +389,7 @@ fstate seq-pfcdrop 1 'restart=1'
 # 2026-10-09). `(\p{Xwd}{1,3})` takes prefilter-collapse at shipped limits
 # (gate-sizecap below); the bit must keep it to drop-prefilter alone.
 fseq seq-pfdrop   trplain ok 'drop-prefilter@size'                             '(\p{Xwd}{1,3})' -e utf8 -fno-prefilter-collapse --harness=no-start-landing -fno-vm-free-search
-fseq seq-pfc      trplain ok 'prefilter-collapse@size'                         '^(\p{Xwd}{1,3})?$' -e utf8 -fprefilter
+fseq seq-pfc      trplain ok 'prefilter-collapse@size'                         '^(\p{Xwd}{1,12})?$' -e utf8 -fprefilter
 # [SPAN-ARMS] merge of R1 onto E1+E2 (lane mrgmt, 2026-11-10): was '(?:a\K){2,}b'. R1's repeat
 # rows and E2's zero-width rows compose to the necessary run `aab` (neither parent finds one), whose
 # window pre-check adds ~670 B and puts the collapsed artifact 57 B over the trlowsize cap. The `\d`
@@ -661,7 +661,7 @@ frec adm-ovfsel1  trplain admit 'sel1|overflow-drop pf=0'      "$W_OVFNN" -fno-p
 frec adm-fon      trplain admit 'none|forced-on pf=1'          '(a)b' --engine=vm -fprefilter
 frec adm-sizedrop trplain admit 'none|size-dropped pf=0'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 frec adm-sizedcol trlowsize admit 'sizecap|size-dropped pf=0'  '(\bcats\b.){2,4}[a-z]\d\d' -e utf8
-frec adm-fonsc    trplain admit 'sizecap|forced-on pf=1'       '^(\p{Xwd}{1,3})?$' -e utf8 -fprefilter
+frec adm-fonsc    trplain admit 'sizecap|forced-on pf=1'       '^(\p{Xwd}{1,12})?$' -e utf8 -fprefilter
 frec att-forced   trplain attrib '-|forced from=forced'                       '(a)b' --engine=vm
 frec att-sel      trplain attrib '-|selected from=none'                       '(a)b'
 frec att-dnd      trplain attrib '-|declined-nullable-default from=admit'     '(a)*'
@@ -895,7 +895,7 @@ $N_PREM"                                '[^\p{C}\p{M}\p{P}]\p{L}' -e utf8 --harn
 fnotes note-pf    "$N_PF"              '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 --harness=no-start-landing
 fnotes note-ho    "$N_HO
 $N_PF"                                  '(\p{Xwd}|\p{Nd}x|\p{Sc}y)x' -e utf8
-fnotes note-pfc   ""                   '^(\p{Xwd}{1,3})?$' -e utf8 -fprefilter
+fnotes note-pfc   ""                   '^(\p{Xwd}{1,12})?$' -e utf8 -fprefilter
 fnotes note-sel1  ""                   "$W_SEL1"
 fnotes note-none  ""                   '(a)b'
 # [K177] the DFA's own drop, then the decline: both notes, in rung order.
