@@ -8,7 +8,7 @@
 #   -> $PCREC_TMPDIR/scratch/r71c/census/r71c_census.tar.xz   (and the last line: its size and sha256)
 # Reads, read only: the night run's per-row dirs $PCREC_TMPDIR/scratch/r70time/{gcc,clang}/ID/ (tn.c, tn.h, ta.c, ta.h).
 # Writes ONLY under $PCREC_TMPDIR/scratch/r71c/census/. Bounded by timeout 1200 (the whole run). Light: 556 rows x 2
-# compilers x (5 -S + 3 -c); 4 jobs at a time (CENSUS_J).
+# compilers x (5 -S + 3 -c); 8 jobs at a time (CENSUS_J).
 #
 # The Mac self-test (the same script; no x86 gcc there, so gcc-16 arm64 and clang x86 Mach-O stand in):
 #   CENSUS_NR=$PCREC_TMPDIR/scratch/r70why/cntall CENSUS_FLAT=1 CENSUS_OUT=$PCREC_TMPDIR/scratch/r71c/mac \
@@ -65,7 +65,7 @@ for l in $LEGS; do
   if [ "${CENSUS_FLAT:-}" = 1 ]; then base=$NR; else base=$NR/$leg; fi
   [ -d "$base" ] || { echo "r71c census: no $base" >&2; exit 1; }
   for d in "$base"/*/; do d=${d%/}; [ -f "$d/tn.c" ] && printf '%s\0%s\0%s\0%s\0' "$leg" "$cc" "$(basename "$d")" "$d"; done |
-    xargs -0 -n 4 -P "${CENSUS_J:-4}" bash "${BASH_SOURCE[0]}" --one
+    xargs -0 -n 4 -P "${CENSUS_J:-8}" bash "${BASH_SOURCE[0]}" --one
   echo "census: $leg $(ls "$OUT/rows/$leg" | wc -l) rows" >&2
 done
 python3 -I "$H/walkstop.py" --header > "$OUT/census.tsv"

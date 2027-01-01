@@ -1,0 +1,4 @@
+gcc-16 (Homebrew GCC 16.2.0) 16.2.0
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+Apple LLVM version 21.0.0
+Darwin arm64
