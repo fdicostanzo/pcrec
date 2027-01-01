@@ -62,6 +62,10 @@ def entry(t):
     """the walk enters its first state as main's does, by an address: gcc then cannot make the first state's jump one with the entry's"""
     m = re.search(r'\n +goto (s\d+);\n(?=s\d+:\n)', t)
     return (t[:m.start()] + '\n        { const void *in = &&%s; __asm__("" : "+r"(in)); goto *in; }\n' % m[1] + t[m.end():], 1) if m else (t, 0)
+def entry_c(t):
+    """entry() in plain C"""
+    m = re.search(r'\n +goto (s\d+);\n(?=s\d+:\n)', t)
+    return (t[:m.start()] + '\n        goto *(at == end ? &&done : &&%s);\n' % m[1] + t[m.end():], 1) if m else (t, 0)
 def mainloop(t):
     """main's text: a wide state whose bytes stay (more than two of them) first passes them in a loop"""
     p = re.search(r'(\w+)_byte_class\[256\]', t)[1]; C = table(t, p + '_byte_class'); n = 0
@@ -75,7 +79,7 @@ ID = lambda t: (t, 1)
 def both(f, g): return lambda t: (lambda a: (g(a[0])[0], min(a[1], g(a[0])[1])))(f(t))
 EDITS = {'t': ('main', 0, ID), 'u': ('main again', 0, ID), 'm': ('main, loop added', 0, mainloop),
          'c': ('unit C', 1, ID), 'd': ('unit C again', 1, ID), 'w': ('unit C, no loop', 1, noloop), 'r': ('unit C, rotated loop', 1, rotated),
-         'l': ('C with tables', 1, tables), 'x': ('C tables no loop', 1, both(noloop, tables)), 'n': ('C, no loop, no range test', 1, both(noloop, norange)), 'o': ('C, no range test', 1, norange), 'f': ('C tables no loop, 4-byte distances', 1, both(both(noloop, tables), offsets)), 'y': ('C tables no loop, jump 3 cycles late', 1, both(both(noloop, tables), late)), 'z': ('C tables no loop, address in a register', 1, both(both(noloop, tables), register)), 'e': ('C tables no loop, entry by address', 1, both(both(noloop, tables), entry)), 'q': ('C with tables, entry by address', 1, both(tables, entry)), 'a': ('C, few pads', 1, nocopy), 'b': ('C, no loop, few pads', 1, both(noloop, nocopy)), 'p': ('C tables no loop, pads added', 1, both(both(noloop, tables), pads))}
+         'l': ('C with tables', 1, tables), 'x': ('C tables no loop', 1, both(noloop, tables)), 'n': ('C, no loop, no range test', 1, both(noloop, norange)), 'o': ('C, no range test', 1, norange), 'f': ('C tables no loop, 4-byte distances', 1, both(both(noloop, tables), offsets)), 'y': ('C tables no loop, jump 3 cycles late', 1, both(both(noloop, tables), late)), 'z': ('C tables no loop, address in a register', 1, both(both(noloop, tables), register)), 'e': ('C tables no loop, entry by address', 1, both(both(noloop, tables), entry)), 'h': ('C tables no loop, entry by address, plain C', 1, both(both(noloop, tables), entry_c)), 'q': ('C with tables, entry by address', 1, both(tables, entry)), 'a': ('C, few pads', 1, nocopy), 'b': ('C, no loop, few pads', 1, both(noloop, nocopy)), 'p': ('C tables no loop, pads added', 1, both(both(noloop, tables), pads))}
 W20, N8 = '|'.join(F.words(20)), '|'.join(F.words(9, 9))
 def begun_by(letters):
     """8 words, each begun by one of these letters in turn"""
