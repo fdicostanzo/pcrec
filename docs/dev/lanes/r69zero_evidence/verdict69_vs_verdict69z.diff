@@ -1,0 +1,111 @@
+1,2c1,10
+< """python3 -I verdict69.py TIMES.out fresh69.tsv | --selftest: the FROZEN reading of docs/dev/lanes/r69time_rule.md (D11).
+< verdict3.py plus the D8 report-apart lines: classes from fresh69.tsv's `d w bits` columns (written at draw time), never a time, never a build.
+---
+> """python3 -I verdict69z.py TIMES.out fresh69z.tsv | --selftest: the reading of docs/dev/lanes/r69ztime_rule.md (R-69's SECOND population,
+> the w = d = 0 class; lane r69zero). verdict69.py (r69list, FROZEN, sha256 11f443d7...) with ONLY these changes (`diff` is the list):
+>   Z1  `short` is JUDGED (main's R-12 R3): its own text in mark 1, and in mark 3 with its OWN line (short cells above 1.10: at most
+>       2 %), not pooled with the natural or the made cells; it is in the null (texts69z.py's different pieces; its figure is cycles a
+>       CALL, a ratio of two programs on the same pieces like every other cell).
+>   Z2  mark 2 (natural together <= 0.92, none <= 0.90) is no longer a mark (R-11 item 4: the question is "no slower") but is still
+>       COMPUTED AND PRINTED (R-12 R4) on its own line; it changes no verdict.
+>   Z3  the report-apart lines (D8) read fresh69z.tsv's `freq bits wt` columns (written at draw time): wt one / test, the frequency
+>       bucket, the former bit-test class. All rows are w = d = 0 by the draw, so verdict69.py's w/d classes have one member.
+> verdict3.py plus the D8 report-apart lines: classes from the list's columns (written at draw time), never a time, never a build.
+10a19,20
+> SHORT = ('short',)   # Z1
+> TEXTS = NAT + MADE + SHORT
+18c28,29
+< D8 = ('w=d=0', 'w=d>0', 'w>d, d=0', 'w>d, d>0', 'd or w unread', 'former bit-test class (3-4 compares in one 64-span)')
+---
+> D8 = ('wt one (the window test is (1))', 'wt test (a real window test)', 'freq rare', 'freq mid', 'freq common',
+>       'former bit-test class (3-4 compares in one 64-span)')   # Z3
+22c33
+<     """the D8 classes of a pats entry (stratum, pattern[, d, w, bits]) by the columns written at draw time"""
+---
+>     """Z3: the report-apart classes of a pats entry (stratum, pattern[, freq, bits, wt]) by the columns written at draw time"""
+25,31c36,37
+<     d, w, bits = p[2], p[3], p[4]
+<     out = []
+<     if '-' in (d, w):
+<         out.append(D8[4])
+<     else:
+<         d, w = int(d), int(w)
+<         out.append(D8[0] if w == d == 0 else D8[1] if w == d else D8[2] if d == 0 else D8[3])
+---
+>     freq, bits, wt = p[2], p[3], p[4]
+>     out = [D8[0] if wt == 'one' else D8[1], {'rare': D8[2], 'mid': D8[3], 'common': D8[4]}.get(freq, 'freq ' + freq)]
+75c81
+<         c = [(i, t) for i in I for t in NAT + MADE if (i, t, 'O') in M]
+---
+>         c = [(i, t) for i in I for t in TEXTS if (i, t, 'O') in M]   # Z1: short is a judged cell
+80c86
+<         m = {t: g([r[i, u] for i, u in c if u == t]) for t in NAT + MADE if any(u == t for _, u in c)}
+---
+>         m = {t: g([r[i, u] for i, u in c if u == t]) for t in TEXTS if any(u == t for _, u in c)}
+81a88
+>         sa = [r[k] for k in c if k[1] in SHORT]   # Z1: short's own mark-3 line
+85c92,94
+<         ok = (len(m) > 0 and max(m.values()) <= 1, g(na) <= .92 and m.get('none', 9) <= .90, wn <= .02 and wm <= .05)
+---
+>         ws = sum(x > 1.1 for x in sa) / max(1, len(sa))
+>         ok = (len(m) > 0 and max(m.values()) <= 1, wn <= .02 and ws <= .02 and wm <= .05)   # Z2: marks 1 and 3
+>         m2 = g(na) <= .92 and m.get('none', 9) <= .90   # Z2: mark 2, printed only
+87,91c96,102
+<         out.append('  cells per text ' + ' '.join('%s %d' % (t, sum(u == t for _, u in c)) for t in NAT + MADE))
+<         out.append('  N/O %s | natural %.3f | over 1.10: natural %.1f %%, made %.1f %% | marks %s' % (
+<             ' '.join('%s %.3f' % x for x in m.items()), g(na), 100 * wn, 100 * wm, ' '.join('yes' if x else 'NO' for x in ok)))
+<         out.append('  mean cycles for 4 KB, O to N (O2): ' + ' '.join('%s %.0f to %.0f (%.0f)' % (
+<             (t,) + tuple(4096 * g([M[i, u, a] for i, u in c if u == t]) for a in ('O', 'N', 'O2'))) for t in m))
+---
+>         out.append('  cells per text ' + ' '.join('%s %d' % (t, sum(u == t for _, u in c)) for t in TEXTS))
+>         out.append('  N/O %s | natural %.3f | over 1.10: natural %.1f %%, short %.1f %%, made %.1f %% | marks 1 3 %s' % (
+>             ' '.join('%s %.3f' % x for x in m.items()), g(na), 100 * wn, 100 * ws, 100 * wm, ' '.join('yes' if x else 'NO' for x in ok)))
+>         out.append('  mark 2 (PRINTED, NOT JUDGED; R-12 R4): natural together %.3f (<= 0.92), none %s (<= 0.90): %s' % (
+>             g(na), '%.3f' % m['none'] if 'none' in m else '-', 'met' if m2 else 'not met'))
+>         out.append('  mean cycles for 4 KB (short: a call), O to N (O2): ' + ' '.join('%s %.0f to %.0f (%.0f)' % (
+>             (t,) + tuple((1 if t in SHORT else 4096) * g([M[i, u, a] for i, u in c if u == t]) for a in ('O', 'N', 'O2'))) for t in m))
+98,99c109,111
+<                 out.append('     %.2f %-8s %s %s  cycles for 4 KB %.0f to %.0f, O2 %.0f, O placements and O2 placements %.0f..%.0f%s' % (
+<                     x, t, i, pats[i][1], 4096 * M[i, t, 'O'], 4096 * M[i, t, 'N'], 4096 * M[i, t, 'O2'], 4096 * min(pl), 4096 * max(pl), und))
+---
+>                 u = 1 if t in SHORT else 4096
+>                 out.append('     %.2f %-8s %s %s  cycles for %s %.0f to %.0f, O2 %.0f, O placements and O2 placements %.0f..%.0f%s' % (
+>                     x, t, i, pats[i][1], 'a call' if u == 1 else '4 KB', u * M[i, t, 'O'], u * M[i, t, 'N'], u * M[i, t, 'O2'], u * min(pl), u * max(pl), und))
+112,113c124,125
+<     DW = [(0, 0, 0), (2, 2, 0), (0, 3, 0), (1, 3, 0), ('-', '-', 0), (0, 2, 1)]
+<     P = {'g%d' % i: (s, 'p') + (DW[i % 6] if s == 'c1' else (0, 0, 0)) for i, s in enumerate(['c1'] * 30 + ['table'] * 30 + ['five'] * 5)}
+---
+>     DW = [('rare', 0, 'one'), ('mid', 0, 'one'), ('common', 0, 'one'), ('rare', 0, 'test'), ('mid', 0, 'test'), ('common', 1, 'test')]   # Z3
+>     P = {'g%d' % i: (s, 'p') + (DW[i % 6] if s == 'c1' else ('rare', 0, 'one')) for i, s in enumerate(['c1'] * 30 + ['table'] * 30 + ['five'] * 5)}
+115c127
+<     def mk(q, o2=1.0, slow=0, h='h', tq=None, drop=None):
+---
+>     def mk(q, o2=1.0, slow=0, h='h', tq=None, drop=None, sq=None, st=0):
+119,120c131,133
+<             for t in NAT + MADE:
+<                 for a, f in (('O', 1), ('N', 1.3 if n < slow else f_n), ('O2', o2)):
+---
+>             for t in TEXTS:
+>                 nf = 1.3 if n < slow else 1.2 if (t in SHORT and n < st) else sq if (sq is not None and t in SHORT and n < 30) else f_n   # sq: the c1 rows' short cells; st: rows whose short cell is 1.2
+>                 for a, f in (('O', 1), ('N', nf), ('O2', o2)):
+127c140,143
+<     T = [(mk(.8), 'VERDICT c=HOLDS'), (mk(.95), 'VERDICT c=FAILS'),
+---
+>     T = [(mk(.8), 'VERDICT c=HOLDS'), (mk(.95), 'VERDICT c=HOLDS'), (mk(1.01), 'VERDICT c=FAILS'),   # Z2: .95 holds (mark 2 is gone)
+>          (mk(.95, sq=1.02), 'VERDICT c=FAILS'),   # Z1: short alone over 1.00 fails mark 1
+>          (mk(.8, sq=.8), 'VERDICT c=HOLDS'),
+>          (mk(.8, st=2), 'VERDICT c=FAILS'),   # Z1: 2 of 30 short cells over 1.10 (6.7 %) fail short's OWN line (pooled with the 120 natural cells: 1.3 %, a hold)
+138,139c154
+<     want = {D8[0]: 5, D8[1]: 5, D8[2]: 10,  # 10: the bit-test cell (0, 2, 1) is also a w>d, d=0 row; classes overlap
+<              D8[3]: 5, D8[4]: 5, D8[5]: 5}
+---
+>     want = {D8[0]: 15, D8[1]: 15, D8[2]: 10, D8[3]: 10, D8[4]: 10, D8[5]: 5}   # 30 c1 rows, the six cells of DW 5 each; classes overlap
+143c158
+<         ok2.append(bool(m) and int(m[1]) == want[k] and int(m[2]) == want[k] * 9)
+---
+>         ok2.append(bool(m) and int(m[1]) == want[k] and int(m[2]) == want[k] * len(TEXTS))
+156c171
+<         pats[f[0]] = (f[5], f[3]) + tuple(f[8:11])
+---
+>         pats[f[0]] = (f[5], f[3], f[6], f[10], f[11])   # Z3: stratum, pattern, freq, bits, wt

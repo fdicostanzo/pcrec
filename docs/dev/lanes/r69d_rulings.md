@@ -88,3 +88,12 @@ R-11 (main, 2027-01-01, on r69shape's finding): w=d=0 CELLS BEFORE LANDING. 280 
 4. gcc folds the bound here, so the timed question is whether N's loop is no slower than O's in the shape users get. Read one w=d=0 listing and say what the loop costs a byte in each arm.
 5. If build job 106 and timed job 113 (not before 2027-01-02T01:45) reach main read-ready by 18:00, they run tonight; otherwise tomorrow night. Do not hurry the rule for it.
 6. The reader gap (`cmpb $imm,(mem)`): mend it with the rest, as a listing only.
+
+R-12 (main, 2027-01-01, on r69zero's proposed rule differences; ruled before any cycle):
+- R1 YES.
+- R2 YES, with ONE PROOF IN THE RULE. On 3 patterns (one compare, four compares, a `test` row), the wrong guesses a call at 4,096 pieces must be within 5 % of those at 16,384. If not, take the number where they stop rising. The same order for every arm. The driver change is checked by equal answers in all arms.
+  (Manager: branch misses are read on main's Linux box (perf counters). Write that proof as a small separate non-timing step or job that main runs, with its command and its pass line, before the rule is frozen. If it moves the number, the rule says so.)
+- R3 YES: short is JUDGED in mark 1, and in mark 3 with its OWN 2 % line, not pooled with the made cells.
+- R4 YES: mark 2 is dropped as a mark but still PRINTED. If the class is level, the landing says "no gain on find-first sites" in plain words.
+- R5 YES.
+- Item 3 is noted: 111's short cycles decide nothing.

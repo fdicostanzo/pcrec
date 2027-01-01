@@ -1,0 +1,8 @@
+verdict selftest 13 of 13
+D8 class wt one (the window test is (1))                         ok
+D8 class wt test (a real window test)                            ok
+D8 class freq rare                                               ok
+D8 class freq mid                                                ok
+D8 class freq common                                             ok
+D8 class former bit-test class (3-4 compares in one 64-span)     ok
+D8 selftest 7 of 7

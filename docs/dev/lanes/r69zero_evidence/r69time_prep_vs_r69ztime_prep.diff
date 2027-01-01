@@ -1,0 +1,37 @@
+1c1,2
+< """r69time: the bundle and the census (docs/dev/lanes/r69time_rule.md, frozen at 025c384f8, sha256 5ccb72b2...; no time is read here).
+---
+> """r69ztime: the bundle and the census of R-69's SECOND population (docs/dev/lanes/r69ztime_rule.md; lane r69zero) = r69job's r69time_prep.py with
+>   ONLY its names changed: texts69z.py and texts69z.sha256 for texts69.py and texts69.sha256 (`diff` shows nothing else). No time is read here.
+3,4c4,5
+<   OUT (the run dir), LIST (the rows to time: fresh69.tsv), TOOLS (u2time_bundle.py, u2time_lib.py, by blob),
+<   IN (texts69.py, texts69.sha256), REPO, PO PO2 PN (the three pcrec binaries) PTRACE (O's -DPCREC_CAND_TRACE build), CC, J.
+---
+>   OUT (the run dir), LIST (the rows to time: fresh69z.tsv), TOOLS (u2time_bundle.py, u2time_lib.py, by blob),
+>   IN (texts69z.py, texts69z.sha256), REPO, PO PO2 PN (the three pcrec binaries) PTRACE (O's -DPCREC_CAND_TRACE build), CC, J.
+6c7
+<   made texts' input), OUT/bundle/t (texts69.py's texts, hashes checked), OUT/bundle/b/ID (u2time_bundle.py made()), OUT/texts.tsv.
+---
+>   made texts' input), OUT/bundle/t (texts69z.py's texts, hashes checked), OUT/bundle/b/ID (u2time_bundle.py made()), OUT/texts.tsv.
+53,54c54,55
+<     # the natural texts: texts69.py at its pinned commit; its printed hashes must be texts69.sha256's lines
+<     o = subprocess.run([sys.executable, '-I', '-B', E['IN'] + '/texts69.py', E['REPO'], B + '/t'], capture_output=True, text=True)
+---
+>     # the natural texts: texts69z.py at its pinned commit; its printed hashes must be texts69z.sha256's lines
+>     o = subprocess.run([sys.executable, '-I', '-B', E['IN'] + '/texts69z.py', E['REPO'], B + '/t'], capture_output=True, text=True)
+56,57c57,58
+<         sys.exit('r69time_prep: texts69.py failed: ' + o.stderr[-300:])
+<     want = open(E['IN'] + '/texts69.sha256').read().split('\n')
+---
+>         sys.exit('r69time_prep: texts69z.py failed: ' + o.stderr[-300:])
+>     want = open(E['IN'] + '/texts69z.sha256').read().split('\n')
+59c60
+<         sys.exit('r69time_prep: the natural texts differ from texts69.sha256')
+---
+>         sys.exit('r69time_prep: the natural texts differ from texts69z.sha256')
+64,65c65,66
+<                 sys.exit('r69time_prep: text ' + n + ' differs on disk from texts69.sha256')
+<     print('r69time_prep natural texts: 5, hashes equal texts69.sha256')
+---
+>                 sys.exit('r69time_prep: text ' + n + ' differs on disk from texts69z.sha256')
+>     print('r69time_prep natural texts: 5, hashes equal texts69z.sha256')

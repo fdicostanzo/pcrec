@@ -1,4 +1,4 @@
-"""python3 -I texts69z.py REPO OUTDIR | --check REPO OUTDIR: the texts of R-69's SECOND population (the w = d = 0 class; main's R-11 item 3;
+"""python3 -I texts69z.py [--pieces K] REPO OUTDIR | --check [--pieces K] REPO OUTDIR: the texts of R-69's SECOND population (the w = d = 0 class; main's R-11 item 3;
 lane r69zero). Prints `name bytes sha256` a file; the printed lines are texts69z.sha256.
 NATURAL texts (prose source log records): texts69.py's, byte for byte (the same PIN, stretches and lengths: 262,144 bytes, the log
   137,856; R-4 (a)); `--check` shows their hashes equal texts69.sha256's lines.
@@ -12,14 +12,22 @@ SHORT (the one change, R-11 item 3: "THOUSANDS of different pieces in one shuffl
   OUTDIR/short.order records the order: one line a piece, `k name offset length` (k = its place in the file), hashed like a text.
 --check: rebuilds into OUTDIR and checks: pieces unique, 4096 of them, each 8..40 bytes, the file's total length = 4096 + the sum
   of the lengths, the order file re-derives the file from the natural texts, the natural hashes equal texts69.sha256's.
-  Last line `TEXTS69Z CHECK PASS|FAIL`."""
+  Last line `TEXTS69Z CHECK PASS|FAIL`.
+--pieces K (main's R-12 R2, the pieces proof only): K pieces in all (K/4 from each natural text; a multiple of 4, at most 16384), cut
+  and ordered by the same generator. The rule's number is the default, 4096, unless the proof moves it (the rule says which)."""
 import hashlib, os, random, subprocess, sys
 
 PIN, N = 'dec1063a3', 262144
 SEED, PER, LO, HI = 6911, 1024, 8, 40
 NAT = ('prose', 'source', 'log', 'records')
-check = sys.argv[1] == '--check'
-repo, out = sys.argv[1 + check], sys.argv[2 + check]
+argv = sys.argv[1:]
+check = argv[0] == '--check'
+argv = argv[check:]
+if argv[0] == '--pieces':
+    PER = int(argv[1]) // 4
+    assert PER * 4 == int(argv[1]) and 0 < PER <= 4096, argv[1]
+    argv = argv[2:]
+repo, out = argv[0], argv[1]
 
 
 def git(*a):
@@ -83,7 +91,7 @@ while i < len(s):
 ok = i == len(s)
 print('short: %d bytes, %d pieces read back, framing %s' % (len(s), len(got), 'exact' if ok else 'BROKEN'))
 bad += not ok
-print('pieces unique: %d of %d' % (len(set(got)), len(got)))
+print('pieces unique: %d of %d (want %d)' % (len(set(got)), len(got), 4 * PER))
 bad += len(set(got)) != len(got) or len(got) != 4 * PER
 ls = [len(p) for p in got]
 print('lengths %d..%d, sum %d; total = pieces + sum of lengths: %s' % (min(ls), max(ls), sum(ls), len(s) == len(got) + sum(ls)))
