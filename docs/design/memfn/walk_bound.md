@@ -158,6 +158,11 @@ walk. R-67 merged both into one pointer limit at the window's bound; the mend re
   simdfloor's check, as R-67 §4 specifies; it is written by `kit_compiler_block` called with a NULL condition, which writes
   the one arm (`#define NAME(PARAMS) <arm(ctx, 0)>`) and no `#if`: one writer of every such `#define` line, never a second
   copy (r447 FI-10, R-3 item 3; §4.1). The `#undef` before it is the caller's line, as today.
+- **Rev 3.1 note (build; lane r69build, ruled R-7 by the kit manager with main's agreement, 2027-01-01).** Rule 1 of the
+  PLACE CLAUSE changes: the vector level's one-arm WL pair stands in its OWN bracket DIRECTLY AFTER the WL block, not
+  after the WV pair; bracket B does not move. Why: at a vector level bracket B (the WV pair) is written before WT and the
+  WL block, so a pair "directly after the WV pair" would precede WL's own definition; moving bracket B after the block
+  would move bytes at every vector-level window site (D77), while this moves bytes only where WL exists.
 
 ### 2.4 Considered and not taken
 - **The stop-path bound over the pointer** (`P < B`, B = `S + N - w` precomputed): might save arm64's second induction

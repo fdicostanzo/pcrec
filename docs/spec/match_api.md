@@ -3138,10 +3138,14 @@ artifacts.
   selector, at file scope and never inside a function body, the pair
   `#undef <UP>_MF<h>_WV` / `#define <UP>_MF<h>_WV(<H>s, <H>n, <H>c) <H>c =
   <H>wv(<H>s, <H>n, <H>c);` for the macro the walk's own site defines (the
-  `-fno-memfn-simd` text's `#define`). The pair is the kit's text, not the
-  target's: its bytes are counted with the walk's bracketed blocks
-  (§6.3.10¶9), and an artifact that holds it names its walk's level in
-  `MEMFN_FORMS` (§6.3.10¶4). At a target with no region nothing is moved: a
+  `-fno-memfn-simd` text's `#define`). Where that site's search loop is also
+  written as the loop macro `<UP>_MF<h>_WL` (`tuning.md` §2.67), one more
+  pair stands directly after that macro's `#if` block, at file scope:
+  `#undef <UP>_MF<h>_WL` and that block's `#else` line byte for byte, so
+  under every compiler the loop calls the level's walk. The pairs are the
+  kit's text, not the target's: their bytes are counted with the walk's
+  bracketed blocks (§6.3.10¶9), and an artifact that holds them names its
+  walk's level in `MEMFN_FORMS` (§6.3.10¶4). At a target with no region nothing is moved: a
   compound part's own header line stays in the part's text, so the same
   header can also be written at that place (a second inclusion of a
   standard header changes nothing). (gcc gives a header's inline
