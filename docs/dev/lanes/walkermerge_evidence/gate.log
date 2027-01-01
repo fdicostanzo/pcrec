@@ -1,0 +1,21 @@
+boxlock: 'walkermerge-gate' WAITING 2027-01-01T05:57:03-05:00: box busy, held by pid=3300951 label=k287-local since=2027-01-01T05:06:30-05:00 (50m) cwd=/home/pcrec/projects/pcrec
+boxlock: 'walkermerge-gate' WAITING 2027-01-01T06:02:03-05:00: box busy, held by pid=3300951 label=k287-local since=2027-01-01T05:06:30-05:00 (55m) cwd=/home/pcrec/projects/pcrec
+== movers 06:03:00
+== movers rc=0
+== movers--engine=dfa 06:05:05
+== movers--engine=dfa rc=0
+== movers--tune=-2 06:07:16
+== movers--tune=-2 rc=0
+== arms 06:08:45
+== arms rc=0
+== arms--tune=-2 06:13:07
+== arms--tune=-2 rc=0
+== hard 06:17:30
+== hard rc=0
+== limits 06:17:35
+== limits rc=0
+== timing-build 06:20:10
+== timing-build rc=0
+== timing-dry 06:23:22
+== timing-dry rc=0
+GATE DONE
