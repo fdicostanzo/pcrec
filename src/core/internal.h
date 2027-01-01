@@ -4051,7 +4051,7 @@ typedef struct {
     const unsigned *seg_lo;
     const uint8_t  *seg_atom;
     int      maxstates;/* engine-dependent cap (R1 A-3): table-mode machines
-                          afford far more states than computed-goto ones */
+                          afford far more states than ones written as code */
     bool     raisable; /* an option raises `maxstates` (--max-dfa-states-goto): the
                         * build site's, set by `pcrec_build_min_dfa`, cleared
                         * where the table entries bind first. Chooses the
@@ -4218,7 +4218,7 @@ static inline const DView *pcrec_fin_view(const Dfa *d, int s, int w)
 
 /* engine selection (D7): assertion-free patterns use the O(n) unanchored
  * forward + reverse-DFA engine with table-driven emission; patterns with
- * ^/$ stay on the per-start attempt engine (computed goto) for now */
+ * ^/$ stay on the per-start attempt engine (states as code) for now */
 enum { PCREC_ENG_ATTEMPT, PCREC_ENG_UNANCH };
 
 /* [M4.5b] engine_m4.md §5.1: selection's answer, computed by a PASS
@@ -4861,12 +4861,9 @@ typedef struct {
     unsigned char callers;   /* distinct calling functions, owned
                                 always_inline callers folded in */
     unsigned char rank;      /* PcrecEdgeRank: its hottest in-edge */
-    bool copyable;           /* gcc can copy its body: today the job-wide
-                                `!uncopyable` below (a compound part: its
-                                own compile's), never a per-entry fact */
     unsigned char row;       /* the part table's row that fired (index) */
     unsigned char layout;    /* PCREC_PART_AUTO/_SHARED/_INLINE written,
-                                or 0: the head as emitted (P1, P2) */
+                                or 0: the head as emitted (P1) */
 } PcrecPlPart;
 
 /* [ENTRY-TABLE] E1 THE PART-LAYOUT STATE of one attempt (src/gen/
@@ -4887,13 +4884,6 @@ typedef struct {
     PcrecPlPart part[PCREC_ENTRY_N];   /* at most one record per entry row */
     unsigned owned_inline;   /* PcrecEntry bits an OWNER makes always_inline
                                 (folded into their callers for `callers`) */
-    bool uncopyable;         /* SOME DFA body this attempt emitted keeps
-                                label addresses (the attempt route's jump
-                                tables): a JOB-WIDE fact, not per entry, and
-                                no computed goto sets it. Exact while every
-                                subject is the attempt's one DFA body
-                                ([ENTRY-TABLE] F5: per entry at the first
-                                VM-bodied or `find` subject) */
     unsigned char er[PCREC_ENTRY_N][PCREC_ENTRY_N]; /* the shape's derived
                                 edges, PcrecEdgeRank + 1, 0 = no edge */
 } PcrecPartLayout;
@@ -11662,9 +11652,6 @@ struct PcrecPartFacts {
                                knowledge stamp (window_contract.md §3.7.3a) */
     bool meas_consulted;    /* [MEASURE-SET] M0 any of its attempts' kit read
                                consulted the measurement set (§3.5) */
-    bool copyable;          /* [ENTRY-TABLE] E1 its search body can be copied
-                               into a caller: the part compile's job-wide
-                               `!Job.pl.uncopyable` (no label table) */
     size_t layout_bytes;    /* its text's part-layout mark bytes, carried
                                into the shell (StrBuf.layout_bytes) */
 };

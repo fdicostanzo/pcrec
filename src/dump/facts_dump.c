@@ -264,7 +264,7 @@ char *pcrec_emit_facts(const char *pattern, const pcrec_options *opt,
         "# or an owned function (its owner writes its attribute). `row` is the\n"
         "# part table's row that fired, or T0 where no control asked for a\n"
         "# layout; `wrappers` counts callers that only forward to a shared part.\n"
-        "#encoding\tfunction\tclass\tcallers\trank\tcopyable\trow\tlayout\twrappers\n");
+        "#encoding\tfunction\tclass\tcallers\trank\trow\tlayout\twrappers\n");
     pcrec_sb_splice(&s, &r.sec[FD_PLPARTS]);
     pcrec_sb_puts(&s,
         "#section cover\n"

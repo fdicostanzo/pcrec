@@ -56,7 +56,8 @@
  * caller-position prologue, or a BODY, a search without that prologue which
  * its callers run after theirs (`<p>__find`): its head is the iterator's
  * scaffold, it writes no guard of its own, and it is copied into its callers
- * unless it keeps label addresses (src/gen/emit_dfa.c's search head). */
+ * except where one function was measured to be as good (`find_body_shared`,
+ * src/gen/emit_dfa.c). */
 typedef enum { EF_ENTRY, EF_BODY } EntryForm;
 
 static PcrecEdgeRank rk_r0(const PcrecEntryShape *s) { (void)s; return PCREC_RANK_R0_RARE; }

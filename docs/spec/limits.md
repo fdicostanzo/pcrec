@@ -107,7 +107,7 @@
 |---|---|---|
 | `PCREC_MAX_NFA_STATES` | 131,072 | NFA states |
 | `PCREC_MAX_VM_NODES` | 131,072 | VM program nodes |
-| `PCREC_MAX_DFA_STATES_GOTO` | 10,000 | the computed-goto DFA engine |
+| `PCREC_MAX_DFA_STATES_GOTO` | 10,000 | the DFA that tries one start at a time (`<PREFIX>_DFA_SCAN "attempt"`), its states written as code |
 | `PCREC_MAX_DFA_STATES_TABLE` | 32,000 | the table DFA engine |
 | `PCREC_MAX_TABLE_ENTRIES` | 2,000,000 | the states-times-classes transition table |
 | `PCREC_MAX_SUBSET_ELEMS` | 48,000,000 | the element total of the priority subset construction |
@@ -350,7 +350,7 @@ char *pcrec_limits_tsv(void);   /* lib/pcrec.h; caller frees with free() */
 
 <a id="s8-1-p2"></a>[8.1¶2] Both are checked after emission and before anything is written (¶5 names the earlier refusals by the same limits), so an over-limit compile produces a refusal and no file. They are emergency failsafes, not tuned thresholds: nothing in pcrec's corpus comes near either.
 
-<a id="s8-1-p3"></a>[8.1¶3] Two limits exist because the size shipped and the cost gcc pays are different quantities. A data-table entry costs gcc about 0.9 µs, a computed-goto jump-table entry about 8.7 µs and a VM node about 5.4 ms, so a table-dominated artifact can be too large to ship yet cheap to compile (the total limit refuses it, the code limit does not), while a deeply nested bounded repeat can emit a modest size and cost gcc a minute (both refuse it when over). One limit would have to get one of those answers wrong.
+<a id="s8-1-p3"></a>[8.1¶3] Two limits exist because the size shipped and the cost gcc pays are different quantities. A data-table entry costs gcc about 0.9 µs and a VM node about 5.4 ms, so a table-dominated artifact can be too large to ship yet cheap to compile (the total limit refuses it, the code limit does not), while a deeply nested bounded repeat can emit a modest size and cost gcc a minute (both refuse it when over). One limit would have to get one of those answers wrong.
 
 <a id="s8-1-p4"></a>[8.1¶4] Comments are excluded from the measure, so `-fcomments`/`-fno-comments` (`tuning.md` §2.24) cannot rescue or refuse a pattern.
 

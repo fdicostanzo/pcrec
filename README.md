@@ -43,7 +43,7 @@ generated `.c`/`.h` pair is preferable to linking a regex library.
 |---|---|
 | Parse | PCRE syntax is parsed by drop-in modules, one per construct family. |
 | Optimize | A pass rewrites the pattern (possessive conversion, literal and prefix extraction, required-substring pre-checks, reverse search from anchored ends, and more). |
-| Choose an engine | a **DFA** (a computed-goto automaton) wherever the pattern allows one; a **DFA-prefiltered backtracking VM** only for constructs that need one (backreferences, recursion and similar). In most patterns whose every capture group sits at a fixed distance from either end of the match, as in `(\d{4})-(\d{2})`, the DFA's search finds the groups too; the generated macro `<PREFIX>_VM_SEARCH` then reads `"dfa"`. A pattern that can match the empty text, such as `([a-z]*)`, keeps the VM's search. Groups at no fixed place, as in `(a|bc)(\d+)`, come from the VM unless you ask for `--engine=dfa`. |
+| Choose an engine | a **DFA** (an automaton written as tables or as plain code) wherever the pattern allows one; a **DFA-prefiltered backtracking VM** only for constructs that need one (backreferences, recursion and similar). In most patterns whose every capture group sits at a fixed distance from either end of the match, as in `(\d{4})-(\d{2})`, the DFA's search finds the groups too; the generated macro `<PREFIX>_VM_SEARCH` then reads `"dfa"`. A pattern that can match the empty text, such as `([a-z]*)`, keeps the VM's search. Groups at no fixed place, as in `(a|bc)(\d+)`, come from the VM unless you ask for `--engine=dfa`. |
 | Emit | Specialized C with the pattern's tables and control flow inlined, plus a header exposing a small, stable match API. |
 
 ## Abilities

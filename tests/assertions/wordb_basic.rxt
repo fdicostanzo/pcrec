@@ -46,7 +46,7 @@
 # other three shards, each with its own short pointer back here for the
 # oracle rule and the mechanism-4 background: wordb_empty_compose.rxt (the
 # empty-match family plus composition with the module's other position
-# assertions), wordb_engattempt.rxt (the `^`-routed computed-goto half),
+# assertions), wordb_engattempt.rxt (the `^`-routed half, its states as code),
 # wordb_vm.rxt (the capturing-group-forced VM half). See
 # tests/assertions/CLAUDE.md for the full shard list and rationale.
 

@@ -58,7 +58,7 @@ src/gen/emit_dfa.c	start_pinned_applies	SEED	s0,s1u	declined by `pinned` (primed
 src/gen/emit_dfa.c	revend_seed_state	SEED	s0,s1u	under rev-end only: declined by `rev-end` (resolves); whether a primed rdfa owes the row too is R-5, PLAN in U2e-2's row
 src/gen/emit_dfa.c	revend_nl_last	SEED	s0	under rev-end only (as revend_seed_state)
 src/gen/emit_dfa.c	cand_from_live_seeds	SEED	s1u	ENG_ATTEMPT's start candidates from s1u: no product machine reaches ENG_ATTEMPT until U2e-2; its `attempt-look` admission row is owed there (R-2)
-src/gen/emit_dfa.c	emit_attempt	EMIT	s0,s1g,s1u	ENG_ATTEMPT's per-attempt seed dispatch: dark; `attempt-look` owed by U2e-2 (R-2)
+src/gen/emit_dfa.c	walk_write	EMIT	s0,s1g,s1u	ENG_ATTEMPT's start cases, as records for state_code.c: dark; `attempt-look` owed by U2e-2 (R-2)
 src/gen/emit_dfa.c	dfa_form_derive	EMIT	s0 +pcrec_dfa_seed_iter_g	skip states and seed targets of the emitted form: dark (U2e-2 (a), the emitted column); U3 3d-B C-B2: the agreement check (precondition (8)) reads every start-index column row and the \G family through `pcrec_dfa_seed_iter_g`, the seed-image iterator's s1g constructor (arch RM-1), so neither `s1u` nor `s1g` is read directly
 src/gen/emit_dfa.c	dfa_prime_of	ACCESSOR	nprime,prime	THE ROLE ACCESSOR, the priming table's one emitter reader (checkers.md r167 D6): Job.dfa/adfa/nedfa -> Job.nfa.prime, Job.rdfa -> Job.rnfa.prime; asserts nprime == prime->nrows on every call
 src/gen/emit_dfa.c	prime_pool_emit	EMIT	nprime +dfa_prime_of	the pool emit site (r167 D3): every Job machine with nprime > 0 must be mapped by dfa_prime_of (an internal error otherwise, S4032); pools and emits each mapped table once

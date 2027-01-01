@@ -1018,6 +1018,15 @@ static void emit_predicate_axes(StrBuf *sb)
         emit_pred_row(sb, &p, 2, "caller-start", "",
                      0, 0, "", "always (fallback) -- the reverse pass may go back to the caller's start; changes no answer");
     }
+    /* walker-loops — §2.66, a state of the `^` walker's loop over the bytes that
+     * lead back to it; no stamp of its own (`walk_stays`, src/gen/emit_dfa.c). */
+    {
+        PredAxis p = { "walker-loops", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
+        emit_pred_xrow(sb, &p, 1, "loop", "", PCREC_XKEY(WALKER_LOOPS),
+                     "per state of a DFA that tries one start at a time (RX_DFA_SCAN \"attempt\"): the bytes that lead back to the state, and before which no match's end is due, are passed over by one loop");
+        emit_pred_row(sb, &p, 2, "step", "",
+                     0, 0, "", "always (fallback) -- each such byte is a step like any other; changes no answer");
+    }
     /* engine — §2.11, the coarsest-grained member; RX_ENGINE's own values.
      * `--engine=` is DO-OR-DIE (never a bit in pcrec_options.flags), so
      * deny/force columns are empty and the CLI spellings carry the axis. */

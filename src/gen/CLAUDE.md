@@ -1,6 +1,6 @@
 # src/gen — C code generation
 
-Emits self-contained gcc-dialect C from the DFA machines and the VM program; the generated code has no dependency on pcrec. Two DFA engines (D7): ENG_UNANCH (forward scan + reverse scan for the start) and ENG_ATTEMPT (per-start computed-goto attempt loop); `emit_vm.c` is the backtracking-VM emitter.
+Emits self-contained gcc-dialect C from the DFA machines and the VM program; the generated code has no dependency on pcrec. Two DFA engines (D7): ENG_UNANCH (forward scan + reverse scan for the start) and ENG_ATTEMPT (per-start attempt loop, its states written as code by `state_code.c`); `emit_vm.c` is the backtracking-VM emitter.
 
 editing here: read NOTES.md first (the memfn kit owns the text of delegated search sites; the `abi` bump rule; emitted-text and comment rules; the DFA emitter organization). Also `memfn/CLAUDE.md` before touching search/scan emission.
 

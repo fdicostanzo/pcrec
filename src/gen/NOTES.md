@@ -164,7 +164,7 @@ artifact is byte-identical.
 
 ## Why ENG_UNANCH is table-driven (moved from CLAUDE.md, 2026-11-10)
 
-Tables because gcc compile time on huge computed-goto functions is superlinear (R1 A-3).
+Tables because gcc compile time on huge functions of states written as code is superlinear (R1 A-3).
 
 ## The one twin rule ([CHECKERS] U3 step 3d-C, lane u3bc, 2026-12-09, abi 115)
 
@@ -212,7 +212,7 @@ The whole former directory guide, verbatim (the guide is now purpose + one line 
 
 # src/gen — C code generation
 
-Emits self-contained gcc-dialect C from the DFA machines and the VM program; the generated code has zero dependency on pcrec at build or run time. Two DFA engines (D7): ENG_UNANCH (`$`-bearing patterns included, and those with `^` on only some branches unless `-fno-one-pass-caret`) = table-driven forward scan + reverse scan for the start, with a memchr/bitmap start prefilter; ENG_ATTEMPT (what the scan-choice table leaves it: `^` or `\G` on every branch, and its declined rows) = per-start computed-goto attempt loop with EOL-variant states. `emit_vm.c` is the backtracking-VM emitter (one function per pattern, computed goto, one `goto *` at the fail label plus one per shared callee body).
+Emits self-contained gcc-dialect C from the DFA machines and the VM program; the generated code has zero dependency on pcrec at build or run time. Two DFA engines (D7): ENG_UNANCH (`$`-bearing patterns included, and those with `^` on only some branches unless `-fno-one-pass-caret`) = table-driven forward scan + reverse scan for the start, with a memchr/bitmap start prefilter; ENG_ATTEMPT (what the scan-choice table leaves it: `^` or `\G` on every branch, and its declined rows) = per-start attempt loop with EOL-variant states, the machine as code written by `state_code.c`. `emit_vm.c` is the backtracking-VM emitter (one function per pattern, computed goto, one `goto *` at the fail label plus one per shared callee body).
 
 ## Standing rules
 

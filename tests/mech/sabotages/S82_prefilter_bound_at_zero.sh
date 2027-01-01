@@ -53,5 +53,5 @@ SAB_HARNESS_TARGET="tests/assertions/gpos.rxt"
 SAB_DESC="D63's ENG_ATTEMPT prefilter is bounded at 'start > 0' (wave C's value) instead of 'start > search_from', so a pattern with BOTH a (?m)^ branch and a \\G branch skips the one attempt the \\G branch needs ('(?m)^a|\\Gb' on \"xb\" at search_from 1 loses its match)"
 SAB_DOC_FIGURE="tests/assertions/gpos.rxt section 5 goes red (3 cells) and run_gstart_diff.sh's §2 sweep diverges from libpcre2 (1 of its 8 checks) — measured 2026-08-19"
 SAB_COUNT=1
-SAB_BEFORE='                  gseed ? "search_from" : "0",'
+SAB_BEFORE='                  walk_gseed(d) ? "search_from" : "0",'
 SAB_AFTER='                  "0",   /* SABOTAGE S82 */'

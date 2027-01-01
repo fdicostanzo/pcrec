@@ -5,7 +5,8 @@
 # checks: PCREC_XAXIS rows == landed=yes rows (axis and n) == tuning.md headings.
 # landmark-ctx (x20) is not a demoted flag: [FLIP-LOSSES] unit 4 (lane unit4, 2026-12-20)
 # added it as a new test-only lever (D195: no public bit), batch `unit4`. rev-floor (x21,
-# tuning.md 2.62; lane backfloor, 2026-12-25) is another, batch `backfloor`.
+# tuning.md 2.62; lane backfloor, 2026-12-25) is another, batch `backfloor`; walker-loops (x22,
+# tuning.md 2.66; lane walkerc, 2026-12-31) a third, batch `walkerc`.
 axis	n	batch	landed
 premul-table	0	C1	yes
 alt-island	1	C1	yes
@@ -29,3 +30,4 @@ ctx-node	18	C5	yes
 run-overlap	19	C5	yes
 landmark-ctx	20	unit4	yes
 rev-floor	21	backfloor	yes
+walker-loops	22	walkerc	yes

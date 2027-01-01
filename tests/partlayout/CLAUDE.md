@@ -17,10 +17,8 @@ witness is needed today.
   witness x 25 control settings, the five `--tune` positions included;
   (2) the hand fixtures and the per-class file-wins rule through a `.rxt`
   config block; (3) A1 disjointness at every entry rung, and every layout
-  write on a `static` definition, and (3b) P2's neutrality: every artifact
-  whose subjects are all not copyable is the default byte for byte (but the
-  stamp) under controls on other classes and its own; (4) gcc's own H1/H2
-  refusals; (5) the
+  write on a `static` definition; (4) gcc's own H1/H2
+  answers (it copies the attempt route's search, it refuses a framed VM body); (5) the
   attribute census, totality and per-row populations with floors, the
   seam's copyability, and every emitted `noipa` inside K24's guard shape;
   (6) I5 neutrality (refusal, stamps, the decision
@@ -40,8 +38,8 @@ witness is needed today.
   relocations), the owners' `always_inline` read from the default text,
   copyability asked of gcc (its "can never be copied/inlined" refusal), the
   hand class and rank maps, and tuning.md §5.4's preset rows read from the
-  SPEC. Judges the real object's `nm` and the stamps, and a P2 part's head
-  text against the default's (P2 adds no attribute).
+  SPEC. Judges the real object's `nm` and the stamps; a part
+  gcc cannot copy is red (there is no row P2).
 - **witnesses.tsv** — the witness artifacts with their HAND class and rank
   maps, written from the emitted C. Records why the empty-language hybrid is
   not a witness (gcc's IPA deletes a `return 0;` part whatever its attribute).
@@ -79,8 +77,7 @@ witness is needed today.
   produced the -Werror failure above and deleted a `return 0;` part. It is
   written under `#if __has_attribute(noipa)` with `noinline` under `#else`
   (K24's guard shape), so clang's `-Werror` builds it; only P4/P8 write it.
-  P2 writes nothing (review r1 F1).
-- Sabotage rows S1111-S1121, S1124, S1125 and S1127 name the arm; each was
+- Sabotage rows S1111, S1113-S1121, S1124 and S1127 name the arm; each was
   hand-validated against a rebuilt copy (`docs/dev/lanes/e1_report.md` §4,
   §10). S1119 (K24's noclone dropped) is UNDETECTED by measurement: gcc
   clones no part of the witness set either way.

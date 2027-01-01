@@ -1,5 +1,5 @@
 # tests/assertions/wordb_engattempt.rxt — module `assertions`, [M6.2] WAVE B:
-# `\b`/`\B` under the ENG_ATTEMPT (computed-goto) engine — every block here
+# `\b`/`\B` under the ENG_ATTEMPT (states as code) engine — every block here
 # has a leading `^`, which routes the pattern off the table-driven DFA.
 #
 # ONE OF FOUR SHARDS wordb.rxt was split into 2026-08-21 (see
@@ -24,7 +24,7 @@
 
 # ====================================================================
 # THE ENG_ATTEMPT HALF. A `^` routes the pattern to the
-# computed-goto engine, whose accept is BAKED INTO THE LABEL
+# states-as-code engine, whose accept is BAKED INTO THE LABEL
 # BODY rather than read from an array -- so §3.6's table and
 # §3.8's seed both take a different emitted shape there, and
 # a corpus with no `^` cells would exercise neither.

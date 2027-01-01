@@ -1,7 +1,5 @@
 # file	function	label printed	count	what it is (tests/core/label_printers_check.py)
-src/gen/emit_dfa.c	emit_attempt	%s_s%d	1	a state of the `^` walker, which moves to state_code.c (one_writer_design.md section 8, unit C)
-src/gen/emit_dfa.c	emit_attempt	%s_dead	1	the `^` walker's failing place, its exits' own text
-src/gen/emit_dfa.c	emit_attempt	%s_done	1	the `^` walker's accepting place, its exits' own text
+src/gen/emit_dfa.c	emit_attempt	done	1	where the `^` walker's attempt ends, no state
 src/gen/emit_dfa.c	emit_scan_loop	%s	2	the way out of the table scan's loop, no state
 src/gen/emit_finish.c	pcrec_emit_finish	lost	1	the group step's trap, no state
 src/gen/emit_finish.c	write_reading	end%d	1	the group step's readings of the registers, no state

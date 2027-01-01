@@ -210,9 +210,9 @@
 
 | column | value set |
 |---|---|
-| `table` | `artifact` (K, T1, TM, T2, T0, T3), `part` (P1-P10) or `wrapper` (W1, W2) |
+| `table` | `artifact` (K, T1, TM, T2, T0, T3), `part` (P1, P3-P10) or `wrapper` (W1, W2) |
 | `id` | the row's id |
-| `name` | the row's name (`resolve`, `rank-unmeasured`, `rank-measured`, `rank-none`, `as-emitted`, `per-part`, `owned`, `not-copyable`, `single-caller`, `class-shared`, `class-inline`, `class-auto`, `rank-hot`, `residual-shared`, `residual-inline`, `residual-auto`, `forward`, `adapt`) |
+| `name` | the row's name (`resolve`, `rank-unmeasured`, `rank-measured`, `rank-none`, `as-emitted`, `per-part`, `owned`, `single-caller`, `class-shared`, `class-inline`, `class-auto`, `rank-hot`, `residual-shared`, `residual-inline`, `residual-auto`, `forward`, `adapt`) |
 | `conjuncts` | the row's conditions, `(always)` or `(otherwise)` where it has none |
 | `writes` | what the row writes: a layout attribute, a control value or a stamp |
 

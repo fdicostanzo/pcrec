@@ -21,16 +21,14 @@ names its independent control:
                changes are subjects only (never A1's), each on a `static`
                definition (LK-9; gcc 15.2 accepts `inline always_inline` on
                an exported callee under -fPIC, so the text is the check).
-  4  GCC       H1/H2 by construction: gcc refuses always_inline on the attempt
-               route's label-table body and on a framed computed-goto body.
+  4  GCC       H1/H2 by construction: gcc copies the attempt route's search
+               (plain labels; no table of their addresses, so there is no row
+               P2) and refuses always_inline on a framed computed-goto body.
   5  CENSUS    over population.txt x controls: every attribute an artifact
                carries belongs to a writer in writers.tsv (an unlisted writer
                fails); every subject reaches exactly one row; each row's
                population per control is counted against a floor (K35); the
-               encoding seam is never non-copyable.
-  3b P2       every artifact whose subjects are all not copyable is the
-               default's byte for byte (but the stamp) under controls on
-               other classes and its own: P2 writes no attribute.
+               encoding seam holds no label table and no computed goto.
   6  NEUTRAL   the same population and nearcap.txt: under every control the
                refusal, every `#define <PREFIX>_*` but `_TUNE`/`_PART_LAYOUT*`
                and the size figures a decision read (`--warn-emit-bytes`'s
@@ -186,9 +184,8 @@ def sec_object():
         check(not bad, "object: witness %s, %d control settings judged on the real object%s"
               % (wid, len(outs), "" if not bad else ": " + " | ".join(b[2] for b in bad[:4])))
     # The reach: the matrix must lay a part out (shared or inline) on a good
-    # share of its runs, or it judged nothing: 67 of 225 measured at the
-    # review fixes (85 at landing, when P2 still wrote `shared`; the rest are
-    # T0 settings, held parts and the tune positions).
+    # share of its runs, or it judged nothing: 98 of 250 measured 2026-12-31
+    # (the rest are T0 settings, held parts and the tune positions).
     check(laid >= 35, "object: %d of %d runs expected a part shared or inlined (floor 35)"
           % (laid, len(res)))
 
@@ -205,7 +202,7 @@ def sec_fixtures():
             check(False, "fixture %s: the compile refused" % fid)
             continue
         parts, _ = got
-        have = {p[1]: p[6].split()[0] for p in parts if p[2] != "owned"}
+        have = {p[1]: p[5].split()[0] for p in parts if p[2] != "owned"}
         want = dict(kv.split("=") for kv in want_rows.split(","))
         text = open(os.path.join(TMP, "fx", fid, "x.c")).read()
         lay, why = stamps(text)
@@ -305,50 +302,6 @@ def sec_disjoint():
           "(never an A1 entry-chain function)%s" % (seen, "" if not bad else ": " + "; ".join(msgs[:5])))
 
 
-# P2 writes nothing (design §3.8 F3): a part gcc cannot copy keeps its head
-# exactly as the default artifact has it, whatever class a control names.
-P2_CTLS = [["--part-layout=find:inline"], ["--part-inline-rank=R3"],
-           ["--part-layout=compound:shared"], ["--part-residual=shared"],
-           ["--part-layout=prefilter:inline"]]
-
-
-def p2_one(job):
-    pattern, idx = job
-    got = facts(pattern, P2_CTLS[0])
-    if got is None:
-        return idx, False, []
-    subj = [p for p in got[0] if p[2] != "owned"]
-    if not subj or any(p[6].split()[0] != "P2" for p in subj):
-        return idx, False, []
-    wd = os.path.join(TMP, "p2", str(idx))
-    r = compile_c(pattern, [], os.path.join(wd, "b", "x.c"))
-    if r.returncode:
-        return idx, False, ["default refused"]
-    strip = lambda t: [l for l in t.split("\n") if not l.startswith("#define RX_PART_LAYOUT")]
-    base = strip(open(os.path.join(wd, "b", "x.c")).read())
-    bad = []
-    for c in P2_CTLS:
-        r = compile_c(pattern, c, os.path.join(wd, "a", "x.c"))
-        if r.returncode or strip(open(os.path.join(wd, "a", "x.c")).read()) != base:
-            bad.append(" ".join(c))
-    return idx, True, bad
-
-
-def sec_p2(pop):
-    with cf.ThreadPoolExecutor(JOBS) as ex:
-        res = list(ex.map(p2_one, [(p, i) for i, p in enumerate(pop)]))
-    seen = sum(1 for _, ok, _ in res if ok)
-    bad = [(pop[i], b) for i, ok, b in res if b]
-    # 67 population artifacts whose every subject is P2, MEASURED at the
-    # review fixes (lane e1fix); the floor is about half.
-    check(not bad and seen >= 35,
-          "p2: %d artifacts whose every subject is not copyable (P2), under %d controls on "
-          "other classes and on its own: byte-identical to the default but the "
-          "_PART_LAYOUT stamp (floor 35)%s"
-          % (seen, len(P2_CTLS), "" if not bad else ": " + "; ".join(
-              "%r %s" % (p, ",".join(b)) for p, b in bad[:4])))
-
-
 # ---- 4 GCC ------------------------------------------------------------------
 
 def plant_inline(pattern, fn, flags):
@@ -368,9 +321,10 @@ def plant_inline(pattern, fn, flags):
 
 def sec_gcc():
     r = plant_inline("^(a)b", "rx_prefilter", [])
-    check(r is not None and r.returncode != 0 and "can never be copied" in r.stderr,
-          "gcc: always_inline on the attempt route's prefilter (a static label table) is "
-          "refused, \"can never be copied\" (H1)")
+    check(r is not None and r.returncode == 0,
+          "gcc: always_inline on the attempt route's prefilter compiles: its body holds no "
+          "label's address, so no part is one gcc cannot copy (H1)%s"
+          % ("" if r is None or r.returncode == 0 else ": " + r.stderr.strip()[:200]))
     r = plant_inline("(a|ab)(c|bcd)(d*)", "rx_match_anchored", [])
     check(r is not None and r.returncode != 0 and "can never be inlined" in r.stderr,
           "gcc: always_inline on a framed VM body (a computed goto) is refused, \"can never be "
@@ -387,10 +341,10 @@ CENSUS_CTLS = [
     ["--part-inline-rank=R3"],
 ]
 # The row floors: per-row totals summed over CENSUS_CTLS on population.txt,
-# MEASURED at the lane's landing (T0 828, P2 658, P3 1379, P4-P6 123 each,
-# P7 182, P8 123, P9 123, P10 64), each cut to about half, so a floor is a
+# MEASURED 2026-12-31 (T0 790, P3 1337, P4 168, P5 204, P6 168, P7 258,
+# P8 204, P9 240, P10 186), each cut to a third or more, so a floor is a
 # reach claim and not a pin.
-ROW_FLOORS = {"T0": 400, "P2": 300, "P3": 650, "P4": 60, "P5": 60, "P6": 60,
+ROW_FLOORS = {"T0": 400, "P3": 650, "P4": 60, "P5": 60, "P6": 60,
               "P7": 90, "P8": 60, "P9": 60, "P10": 30}
 
 
@@ -532,7 +486,7 @@ def sec_census(pop):
         if len(names) != len(set(names)):
             multi.append(pop[idx])
         for p in subj:
-            rid = p[6].split()[0]
+            rid = p[5].split()[0]
             rowcount[rid] = rowcount.get(rid, 0) + 1
     check(not unlisted, "census: every attribute in %d artifacts belongs to a writer in "
           "writers.tsv%s" % (len(res), "" if not unlisted else ": unlisted " + "; ".join(
@@ -560,7 +514,7 @@ def sec_census(pop):
              "" if not (unexpected or stale) else ": lost " + "; ".join(map(repr, unexpected[:3]))
              + ("; stale declaration " + "; ".join(map(repr, stale[:3])) if stale else "")))
     line = ", ".join("%s %d" % (k, rowcount.get(k, 0))
-                     for k in ("T0", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10"))
+                     for k in ("T0", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10"))
     low = [k for k, fl in ROW_FLOORS.items() if rowcount.get(k, 0) < fl]
     check(not low, "census: row populations over %d settings: %s (P1 is the owned rows; "
           "every floor met%s)" % (len(CENSUS_CTLS), line, "" if not low else ", BELOW: " + ",".join(low)))
@@ -724,7 +678,6 @@ def main():
     sec_config()
     print("== 3 disjoint (A1 and the layout rows)")
     sec_disjoint()
-    sec_p2(pop)
     print("== 4 gcc (H1/H2 by construction)")
     sec_gcc()
     print("== 5 census (writers, totality, row populations, the seam)")

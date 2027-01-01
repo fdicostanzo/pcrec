@@ -208,11 +208,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 121
-#error "pcrec: this artifact (abi 121) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 122
+#error "pcrec: this artifact (abi 122) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 121
+#define PCREC_RX_ABI_H 122
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -1688,7 +1688,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `121` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `122` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -2199,7 +2199,7 @@ apart. Mirrored by `rx_info.scan`.
 | `"cover"` | every match is one fixed-width window of `k` bytes, up to the window search's width (`tuning.md` §2.56), and the compiler PROVES that testing every position of that window, plus the one context byte before and after it, decides a match exactly: the artifact's window search yields candidates in order, the first IS the leftmost match, and the artifact reports `[c, c + k)` with no machine run, forward or reverse. On by default (`tuning.md` §2.43¶3d); `--memfn=no-window-search` denies it, and the artifact then takes the next search that applies, which may be the `"landmark-walk"` one rather than the `"unanchored"` one. A VM artifact whose search the DFA finishes (`<PREFIX>_VM_SEARCH "dfa"`) does not take it where no place of the match admits at most two byte values (`tuning.md` §2.63¶2a, temporary) |
 | `"landmark-walk"` | the pattern's one branch passes a byte class L whose bytes the part before it can never consume (`tuning.md` §2.54): the search finds each occurrence of L from `search_from` up, walks the artifact's reverse machine of that prefix and L back from it to the smallest possible start, and runs the anchored machine once from there; where that run already read past the next occurrence, it continues as the `"unanchored"` scan from that start |
 | `"char-step"` | the pattern needs a character set that is not byte-expressible under `-e utf8` (UCP `\b`/`\B`, `cli.md` §1.9¶7): the forward machine steps an ASCII byte through its table and a whole non-ASCII character (or one ill-formed byte) as one symbol, the end is found by that walk, and the start by the reverse machine stepping back the same way (`<PREFIX>_DFA_START "reverse-pass"`); no prefilter, skip or scan edge runs in front of it at this build (the necessary-byte pre-check does run in front, and where `<PREFIX>_REQ_HANDOFF` is not `"none"` it gives the walk its start, [§6.3.7¶11](#s6-3-7-p11)), and a failing `<prefix>_match` runs the whole walk (`<PREFIX>_DFA_MATCH "search-filter"`, §3.2¶6) |
-| `"attempt"` | the per-start-position computed-goto loop of a pattern with a start anchor (`^`, `\A`, `\G`) that the one-pass search does not take: one attempt answers, a `\G` can be reached, one byte value stands before every start (`(?m)^`), the one-pass machines pass a limit, or `-fno-one-pass-caret` was given (`tuning.md` §2.64¶2) |
+| `"attempt"` | one start position after another, each tried by the machine written as code (one place in the function a state), for a pattern with a start anchor (`^`, `\A`, `\G`) that the one-pass search does not take: one attempt answers, a `\G` can be reached, one byte value stands before every start (`(?m)^`), the one-pass machines pass a limit, or `-fno-one-pass-caret` was given (`tuning.md` §2.64¶2) |
 | `"empty"` | the start analysis proves the pattern matches nothing (`\B\b`, `\b\B`, `\d\b\w`, `a\bb`, and their `^`-anchored spellings), or no state of the machine accepts (`ab\Gcd`; abi 100), or none a search can reach does (`a$b`, `^a$b`, `\Aa\zb`, `a\Zb`: the only accept follows a byte the position assertion excludes; abi 114): the search body is one `return 0` with no table, loop or skip, on either engine. A VM hybrid whose prefilter machines admit no match under `--engine=auto` is this DFA artifact (`RX_ENGINE "dfa"`), not a VM program behind an empty prefilter (`(a)\b(b)`, `(?=a)\Kb`; abi 102; the `never_matches` fact, `facts_listing.md` §4.1.2¶12). The anchored entries (`<prefix>_match`, `_match_caps`, `_in`) of such a pattern answer `-1` always and never give up (`-3` frames, or a step budget), which a VM artifact of the same pattern could |
 
 <a id="s6-3-4-p3"></a>[6.3.4¶3] **`<PREFIX>_DFA_PREFILTER`** — the candidate-start mechanism of the scan.
@@ -2254,7 +2254,7 @@ selection fact, read off the predicate the emitted loop branches on. No
 | `"premultiplied"` | every numeric transition table holds `next_state * classes`, so the step is `state = table[state + class]` |
 | `"indexed"` | every one holds `next_state`, and the step multiplies |
 | `"mixed"` | the machines took different forms — the choice is per machine, on its own `states * classes` and seed table (a machine that can start dead for some context byte is indexed). The machines are the forward one, the reverse one unless the search is pinned, the anchored one under `<PREFIX>_DFA_MATCH "unwrapped"`, and on a `"landmark-walk"` scan the reverse machine of its prefix and landmark |
-| `"none"` | the scan has no numeric transition table by construction: `_DFA_SCAN "attempt"` (states are labels, a step is a computed `goto`), `"empty"`, or a `"cover"` with no anchored machine (¶8) |
+| `"none"` | the scan has no numeric transition table by construction: `_DFA_SCAN "attempt"` (states are labels, a step is a test of the byte and a jump), `"empty"`, or a `"cover"` with no anchored machine (¶8) |
 
 <a id="s6-3-4-p8"></a>[6.3.4¶8] The value names the selection that was MADE. After the uniform fold below, an
 artifact can carry that selection without carrying a table: the stamp does not
@@ -2307,7 +2307,7 @@ reads:
 <!-- value-set: RX_DFA_SCAN_EDGE -->
 | value | mechanism |
 |---|---|
-| `"none"` | no scan edge: no machine has a collapsible run; `_DFA_SCAN "attempt"` (no loop-carried table load to shorten); `_DFA_SCAN "empty"`; or a build under `-fno-scan-edge` |
+| `"none"` | no scan edge: no machine has a collapsible run; `_DFA_SCAN "attempt"` (its runs are loops of its own, `tuning.md` §2.66; no table load to shorten); `_DFA_SCAN "empty"`; or a build under `-fno-scan-edge` |
 | `"range"` | every edge tests a contiguous byte range inline against immediates — `b == c`, `b <= hi` from 0, otherwise `(unsigned)(b - lo) <= span u` — so the loop touches no memory but the subject |
 | `"fold"` | at `--tune=-2`/`-1` only: every edge's class is an ASCII case pair, tested `(b \| 0x20) == x`. At `0`/`+1`/`+2` a scan edge's fold pair is a `"bitmap"` (D138 Q1). Never under the cls-fold denial (`tuning.md` §2.22) |
 | `"bitmap"` | at least one edge's class reads a 256-byte membership table; the loop-carried register is still the cursor |
@@ -3176,7 +3176,7 @@ controls' stamps (`tuning.md` §2.51-§2.53), in the shared prologue right after
   non-trivial controls in fixed order, separated by `;`: `residual=V` (if
   set), `rank=R` or `rank=R@set` (if set; `@set` where the threshold came from
   the measurement set), then each class with a set value as `CLASS=V`. A class
-  item is suffixed `/held` when a P1-P3 row held at least one part of that
+  item is suffixed `/held` when row P1 or P3 held at least one part of that
   class, and `/none` when the artifact has no part of that class.
 - <a id="s6-3-11-p4b"></a>[6.3.11¶4b] `<PREFIX>_PART_LAYOUT_WHY` is present only when row T1 or T2 fires:
   `"threshold-unmeasured"` or `"no-material-rank"`.

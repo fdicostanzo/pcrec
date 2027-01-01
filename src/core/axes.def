@@ -209,6 +209,10 @@ PCREC_XAXIS(13, START_LANDING, "--harness=no-start-landing", PCREC_AXIS_DEFAULT_
  * §2.62). A test lever (D195): its risk is a wrong answer, and a caller has
  * `-fno-req-handoff`, which leaves no moved start to stop at. */
 PCREC_XAXIS(21, REV_FLOOR, "--harness=no-rev-floor", PCREC_AXIS_DEFAULT_ON)
+/* The `^` and `\G` walker's loops: bytes that lead a state back to itself are
+ * passed over in one loop (docs/spec/tuning.md §2.66). A test lever (D195): four
+ * conditions say which bytes may be, and a wrong one loses a match. */
+PCREC_XAXIS(22, WALKER_LOOPS, "--harness=no-walker-loops", PCREC_AXIS_DEFAULT_ON)
 /* [OPT-REVEND] the reverse-from-end LOCATE row (`rev-end`). */
 PCREC_AXIS(PCREC_NO_REV_END,      "-fno-rev-end",      0, "", PCREC_AXIS_DEFAULT_ON)
 /* [D164 B3] the `rev-end` walk's one-walk forms (`rev-end-form`). */

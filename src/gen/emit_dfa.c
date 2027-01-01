@@ -5,13 +5,13 @@
  * subject with the unanchored priority DFA (finds the leftmost-first match
  * END), then a backward pass with the non-pruning reverse DFA (earliest
  * accepting position = match START). Emitted TABLE-DRIVEN — int16 transition
- * tables + a generic loop — because gcc's compile time on huge computed-goto
- * functions is superlinear (R1 A-3) while data initializers stay flat. A
+ * tables + a generic loop — because gcc's compile time on huge functions of
+ * states as code is superlinear (R1 A-3) while data initializers stay flat. A
  * memchr (single escape byte) or bitmap skip loop runs while the machine is
  * parked in the start state (M2.1 prefilter).
  *
- * ENG_ATTEMPT (patterns containing `^`): per-start-position computed-goto
- * attempt loop with EOL-variant states (R1 S-C1/S-C2). `^` needs a
+ * ENG_ATTEMPT (patterns containing `^`): a per-start-position attempt loop,
+ * the machine as code written by src/gen/state_code.c, with EOL-variant states (R1 S-C1/S-C2). `^` needs a
  * position-dependent BOT variant in the REVERSE machine, which the DFA does
  * not build yet, so these stay here; fully-anchored patterns get the
  * start_max=0 fast path, so the slow shape is `^` on only SOME branches.
@@ -43,7 +43,9 @@
 #include "gen/clskit.h"
 #include "gen/memfn_sites.h"
 #include "gen/known.h"
+#include "gen/state_code.h"
 #include "opt/mark_finish.h"
+#include "opt/mark_regs.h"
 #include "opt/scan_choice.h"
 
 /* [EMIT-VERB rider, D112 item 2 / D76 / D94] THE ABI NUMBER IS ONE VALUE.
@@ -54,7 +56,7 @@
  * abi ritual fires next, bump this ONE constant; grep for its old value
  * finds both emission sites plus every out-of-tree reader the ritual's own
  * site list already enumerates. */
-#define PCREC_ARTIFACT_ABI 121
+#define PCREC_ARTIFACT_ABI 122
 
 /* Writes the PROVENANCE line: a C comment naming pcrec, the compiler's abi, and the pattern this artifact matches.
  *
@@ -2387,10 +2389,11 @@ static void emit_search_success(Ctx *cx, StrBuf *c, const char *start,
         .start = start, .end = end, .ret = "1", .ind = ind });
 }
 
-/* [FINDALL-NEXT] Does `<p>__find` keep label addresses in a static table, so
- * that it must stay one function? The DFA attempt route's direct-threaded
- * body does (`emit_attempt`'s `targets_N[]`); a compound controller and every
- * other body do not. */
+/* [FINDALL-NEXT] Is `<p>__find` one function its callers call? For the search
+ * that tries one start at a time it is, by measurement: a copy in each caller
+ * saves a median 0.43 cycles a call, under the half cycle that counts, and
+ * adds 132 KB over 39 patterns (docs/design/dfa_engine/one_writer_design.md
+ * §5). A compound controller and every other body are copied. */
 static bool find_body_shared(Ctx *cx)
 {
     return !cx->job->comp_shell && cand_route_of(cx) == CAND_ROUTE_ATTEMPT;
@@ -2439,10 +2442,8 @@ static void emit_search_head(Ctx *cx, StrBuf *c, const char *fn,
     pcrec_entry_def_storage(cx, c, ent);
     /* [FINDALL-NEXT] `<p>__find`, the search body without its caller-position
      * prologue (findall_iter.md §2.2): its `0` layout is one copy in each of
-     * its two callers, except on a body that keeps label addresses in a
-     * static table (the DFA attempt route's direct threading), which gcc
-     * refuses to duplicate and which stays one shared function. The layout
-     * is fixed: the part table's class `find` has no subject yet. */
+     * its two callers, except where `find_body_shared` keeps one function.
+     * The layout is fixed: the part table's class `find` has no subject yet. */
     if (body) {
         const bool shared = find_body_shared(cx) &&
                             (ent == PCREC_ENTRY_SPAN || !cx->job->finish);
@@ -4652,9 +4653,7 @@ static bool dfa_edge_taken(const DfaEdge *e);
  *   - `<m>_byte_class`: not a transition or accept table, read as a bare
  *     subscript rather than through an accessor, and uniform only on a
  *     single-class machine.
- *   - the direct-threaded ENG_ATTEMPT emitter's own `<p>_is_accepting_by_class`
- *     (further down, a bare subscript beside a `goto *targets`): a different
- *     mechanism with no accessor and no transition table at all. */
+ * The ENG_ATTEMPT walker has no table to fold: its states are code. */
 static int tr_cell(const Dfa *d, const DfaRepr *r, int i, int cl)
 {
     int t = d->st[i].tr[cl];
@@ -4669,7 +4668,7 @@ static int tr_cell(const Dfa *d, const DfaRepr *r, int i, int cl)
  * initial value; NULL: the row declares none) and `dist` (the cell is 1 +
  * the distance from the recorded position to the match's end, `adist`):
  * `dist` is what the forward decode at the end of `emit_scan_loop`, the
- * reverse MIN record (`acc_record`), `att_record` and the dead-entry fact
+ * reverse MIN record (`acc_record`), `walk_end` and the dead-entry fact
  * read. Rows: `tagged` (D164 B3, endmark.md §R.3: the cell is the
  * mark-distance SET, decoded `ctz` after the reverse pass; its three `accv`
  * locals stay hand sites, NOTED), `dist` (a `dist_accepts` machine: the cell
@@ -4701,10 +4700,6 @@ typedef struct {
      * NULL: none */
     void      (*hand_open)(StrBuf *c, const DfaForm *fwd);
     void      (*hand_close)(StrBuf *c, const DfaForm *fwd);
-    /* ENG_ATTEMPT: one record of a nonzero `cell` (`att_record`), and the
-     * wide class-indexed read at table offset `base` */
-    void      (*att_record)(StrBuf *c, int cell, const char *ind);
-    void      (*att_wide)(StrBuf *c, const char *p, int base);
     const char *accv;        /* NULL: no row-declared local */
     int         accv_init;
     bool        dist;        /* the cell is 1 + adist (0: no accept): a fact the dead-entry test reads */
@@ -4732,21 +4727,16 @@ static void avk_scan_open_dist(StrBuf *c, const DfaForm *f);
 static void avk_scan_close_dist(StrBuf *c, const DfaForm *f);
 static void avk_hand_open_tagged(StrBuf *c, const DfaForm *fwd);
 static void avk_hand_close_tagged(StrBuf *c, const DfaForm *fwd);
-static void avk_att_record_at(StrBuf *c, int cell, const char *ind);
-static void avk_att_record_dist(StrBuf *c, int cell, const char *ind);
-static void avk_att_wide_bit(StrBuf *c, const char *p, int base);
-static void avk_att_wide_dist(StrBuf *c, const char *p, int base);
 
 static const AccValueKind acc_value_kinds[] = {
     { "tagged", avk_tagged, avk_cell_accept, avk_type_cells, avk_rec_kept,
       NULL, NULL, avk_hand_open_tagged, avk_hand_close_tagged,
-      avk_att_record_at, avk_att_wide_bit, NULL, 0, false },
+      NULL, 0, false },
     { "dist",   avk_dist,   avk_cell_dist,   avk_type_cells, avk_rec_dist,
       avk_scan_open_dist, avk_scan_close_dist, NULL, NULL,
-      avk_att_record_dist, avk_att_wide_dist, "forward_accept_value", 1, true },
+      "forward_accept_value", 1, true },
     { "plain",  avk_always, avk_cell_accept, avk_type_bits,  avk_rec_kept,
-      NULL, NULL, NULL, NULL,
-      avk_att_record_at, avk_att_wide_bit, NULL, 0, false },
+      NULL, NULL, NULL, NULL, NULL, 0, false },
 };
 
 /* The row `d`'s accept cells follow. */
@@ -5745,7 +5735,7 @@ static bool dfa_engine_is_empty(Ctx *cx);
  * that is cheaper than a rule claiming it cannot happen.
  *
  * `"none"` IS NOT A FAILURE either. ENG_ATTEMPT's states are LABELS and a step
- * is `goto *targets_K[class]` — there is no numeric transition table to
+ * is a test and a jump — there is no numeric transition table to
  * pre-multiply, no state variable and no address arithmetic to shorten, so the
  * transform would be a no-op there (design note §4). The empty engine has no
  * loop at all. Both answer "none".
@@ -17896,15 +17886,7 @@ void pcrec_emit_dfa_retry(Ctx *cx, StrBuf *c)
     pcrec_sb_puts(c, "}\n\n");
 }
 
-/* ---- ENG_ATTEMPT: computed-goto per-start attempt loop ---- */
-
-/* One `&&label` target for computed-goto tables below: `tgt < 0` is the
- * dead state's own label, everything else `<prefix>_s<tgt>`. */
-static void emit_target(StrBuf *c, const char *p, int tgt)
-{
-    if (tgt < 0) pcrec_sb_printf(c, "&&%s_dead", p);
-    else         pcrec_sb_printf(c, "&&%s_s%d", p, tgt);
-}
+/* ---- ENG_ATTEMPT: the per-start attempt loop, its machine as code ---- */
 
 /* Writes the ENG_ATTEMPT search entry's FRONT for function `fn` and returns
  * the attempt loop's first start (`search_from`, or the handoff's kept
@@ -17914,8 +17896,7 @@ static void emit_target(StrBuf *c, const char *p, int tgt)
  * THE ENGINE it fronts (`emit_attempt`) is the per-start attempt loop that
  * re-tries the pattern from every byte position with a FRESH re-seeded state
  * (this rung's own §3.8.2 property — it is not "seed once per search," it is
- * "seed once per attempt," n+1 times), a computed-goto state machine, and the
- * byte-class/accept/seed tables that drive it. `storage` is only forwarded to
+ * "seed once per attempt," n+1 times), and the machine as code, a label a state. `storage` is only forwarded to
  * `emit_search_head`'s caller-facing declarations — this engine has no
  * captures, no frames and no trail of its own. [OPT-REVEND] L0: the front is
  * shared by the LOCATE rows' two walks on CAND_ROUTE_ATTEMPT, `composite`'s
@@ -17975,53 +17956,188 @@ static void emit_empty_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
                "    return 0;\n}\n");
 }
 
-/* [CHECKERS] U2e-2 (c) one direct-threaded state's accept record at the
- * position it is at, read from the view `view_state` under atom `atom` (the
- * view and atom the arm already took its accept from): nothing where that
- * view does not accept, else `last_accept_position = scan_position;` less the
- * view's distance under the value kind's cell rule (a constant here; 0 on
- * every row but `dist`, so the text is today's there). Keyed on the VIEW and
- * the atom, never the state alone: one state at one position can end two
- * matches at two distances (`^(?:abcd\b|ab(?=cd))` on `abcde` / `abcd`). */
-static void att_record(StrBuf *c, const Dfa *d, int view_state, int atom,
-                       const char *ind)
+/* ---- the attempt loop's records for the one writer (gen/state_code.h) ----
+ *
+ * One register, `last`: the end of the longest match passed so far. The write
+ * lists are all of one kind, `last = at - k`: list 0 is empty, list `1 + k` goes
+ * k bytes back. So every end below is a list's number. */
+typedef struct {
+    Ctx           *cx;
+    const Dfa     *d;
+    const uint8_t (*cls)[32];   /* the bytes of each class */
+    int            newline;     /* the context atom of a '\n' */
+    bool           loops;       /* a byte may stay (`--harness=no-walker-loops`: none does) */
+} Walk;
+
+/* The list that writes the end of a match which view `view` accepts before a byte
+ * of context `atom`, for a walk that has stepped over `past` bytes since; 0 where
+ * the view does not accept. On a machine whose cells are distances the end is as
+ * far back as the cell says: one state at one position can end two matches at two
+ * distances (`^(?:abcd\b|ab(?=cd))`), so it is the view and the atom that are
+ * asked, never the state alone. */
+static int walk_end(const Walk *w, int view, int atom, int past)
 {
-    const AccValueKind *avk = acc_kind_of(d);
-    int cell = avk->cell(d, view_state, atom);
-    if (cell) avk->att_record(c, cell, ind);
+    const AccValueKind *avk = acc_kind_of(w->d);
+    const int cell = avk->cell(w->d, view, atom);
+    return !cell ? 0 : 1 + (avk->dist ? cell - 1 : 0) + past;
 }
 
-/* `att_record`'s act on a row whose cell is not a distance: the record is the
- * position itself. */
-static void avk_att_record_at(StrBuf *c, int cell, const char *ind)
+/* Where a step to state `to` goes: a dead one ends the attempt, and an end may have
+ * been passed by then. */
+static int walk_to(int to)
 {
-    (void)cell;
-    pcrec_sb_printf(c, "%slast_accept_position = scan_position;\n", ind);
+    return to >= 0 ? to : CODE_DONE;
 }
 
-/* `att_record`'s `dist` act: the position less the cell's distance (none at
- * a cell of 1, so the text is the plain record's there). */
-static void avk_att_record_dist(StrBuf *c, int cell, const char *ind)
+/* May the bytes of class `c` stay in state `s`'s loop? They have to lead back to it,
+ * and no end may be due before one of them (`due`): each would be an end of its
+ * own. */
+static bool walk_stays(const Walk *w, int s, int c, int due)
 {
-    if (cell == 1) avk_att_record_at(c, cell, ind);
-    else pcrec_sb_printf(c, "%slast_accept_position = scan_position - %d;\n", ind, cell - 1);
+    return w->loops && pcrec_dfa_stays(w->d, s, c) && !due;
 }
 
-/* ENG_ATTEMPT's wide class-indexed accept read at table offset `base`, on a
- * row whose cell is a bit (or B3's set): any nonzero cell records the
- * position. */
-static void avk_att_wide_bit(StrBuf *c, const char *p, int base)
+/* Fills the record of state `s`.
+ *
+ * The position decides first. At the text's end there is no next byte and the
+ * state's END view answers (`\z`), else its EOL view (`$`), else the state itself;
+ * before a last '\n' the EOL view answers, its accept read for a newline
+ * (`(?m)a(?:$|\Z)` needs both), and its steps are taken. Everywhere else it is the
+ * state: one write before the byte, or, where the accept depends on that byte, a
+ * write behind it, on its way. */
+static void walk_state(const void *who, int s, CodeState *o)
 {
-    pcrec_sb_printf(c, "            if (%s_is_accepting_by_class[%d + forward_class]) last_accept_position = scan_position;\n",
-              p, base);
+    const Walk *w = who;
+    const Dfa *d = w->d;
+    const DState *t = &d->st[s];
+    const int eol = t->eolvar, endv = st_emit_endvar(t), nlcls = d->clsmap['\n'];
+    const bool split = state_acc_varies(d, t);
+    o->end = (CodeGo){ CODE_DONE, walk_end(w, endv >= 0 ? endv : eol >= 0 ? eol : s, UPC_PLAIN, 0) };
+    if (eol >= 0) {
+        o->has_last_nl = true;
+        o->last_nl = (CodeGo){ walk_to(d->st[eol].tr[nlcls]), walk_end(w, eol, w->newline, 1) };
+    }
+    if (!split) o->writes = walk_end(w, s, UPC_PLAIN, 0);
+    for (int c = 0; c < d->ncls; c++) {
+        const int due = split ? walk_end(w, s, upc_of_class(d, c), 1) : 0;
+        if (walk_stays(w, s, c, due))
+            pcrec_code_join(o->stay, w->cls[c]);
+        else
+            pcrec_code_add(o->way, &o->nway, (CodeGo){ walk_to(t->tr[c]), due }, w->cls[c]);
+    }
+    /* A '\n' that stays may be the last one, which has a step of its own: it leaves
+     * the loop, by a way back to `s`. */
+    uint8_t nl[32] = { 0 };
+    nl['\n' >> 3] = 1u << ('\n' & 7);
+    if (eol >= 0 && pcrec_code_meet(o->stay, nl)) {
+        o->stay['\n' >> 3] &= (uint8_t)~nl['\n' >> 3];
+        pcrec_code_add(o->way, &o->nway, (CodeGo){ s, 0 }, nl);
+    }
+    /* The loop passes over what `s` writes before each of its bytes. Where an end
+     * behind the loop writes nothing, the last of those is still the match's end. */
+    if (o->writes && pcrec_code_meet(o->stay, o->stay) &&
+        (!o->end.writes || (o->has_last_nl && !o->last_nl.writes)))
+        o->stay_writes = o->writes + 1;
 }
 
-/* The `dist` row's wide read: the cell decoded, `cell - 1` bytes back. */
-static void avk_att_wide_dist(StrBuf *c, const char *p, int base)
+/* Fills case `c` of the start from the seeds `s`, one an atom: by the byte before
+ * the start where they vary (`varies`). */
+static void walk_start(const Walk *w, CodeStart *c, const int *s, bool varies)
 {
-    pcrec_sb_printf(c, "            { unsigned accept_cell = %s_is_accepting_by_class[%d + forward_class];\n"
-                 "              if (accept_cell) last_accept_position = scan_position - (accept_cell - 1); }\n",
-              p, base);
+    const Dfa *d = w->d;
+    if (!varies) {
+        c->nway = 1;
+        c->way->go = (CodeGo){ walk_to(s[UPC_PLAIN]), 0 };
+        return;
+    }
+    for (int k = 0; k < d->ncls; k++)
+        pcrec_code_add(c->way, &c->nway, (CodeGo){ walk_to(s[upc_of_class(d, k)]), 0 }, w->cls[k]);
+}
+
+/* [M6.2 wave D] Does a start at `search_from` differ from a later one at all: has the
+ * pattern a `\G`? */
+static bool walk_gseed(const Dfa *d)
+{
+#ifdef PCREC_NO_GSTART
+    /* THE REFERENCE-BUILD KNOB. `tests/codegen/run_gstart_identity.sh` builds a
+     * compiler with this defined and requires byte-identical output over every
+     * `\G`-free corpus pattern. It is HERE and not in the analysis: the reference is
+     * built from the same sources as its subject, so a knob inside the code a
+     * sabotage edits is edited with it, and the two cancel (measured 2026-08-19 on
+     * PCREC_NO_WORDCTX and S71).
+     *
+     * Never defined in a shipped build: under it `\G` holds at offset 0 alone and
+     * compiles to `\A`, a WRONG matcher, which is that script's control. */
+    (void)d;
+    return false;
+#else
+    return pcrec_dfa_needs_gseed(d);
+#endif
+}
+
+/* Writes the walk of one attempt into `b`, its matchers into `defs`: the jump to the
+ * state the attempt starts in, then the states. `one` is BOUND's word on which
+ * starts there are.
+ *
+ * THE START HAS UP TO THREE CASES (assertions_design.md section 4.2), in this order:
+ *
+ *     at 0            `s0`    (`\A` and `\G` both hold)
+ *     at search_from  `s1g`   (`\G` alone), where that differs from
+ *     elsewhere       `s1u`   (neither)
+ *
+ * At 0 comes first because both hold there: asked second, offset 0 would lose
+ * every `^` branch. The seed is taken at EVERY attempt, so the same cases serve the
+ * byte outside the window at the first attempt and the one inside it at the rest. */
+static void walk_write(const Walk *w, CandOne one, StrBuf *defs, StrBuf *b)
+{
+    Ctx *cx = w->cx;
+    const Dfa *d = w->d;
+    Arena *a = &cx->arena;
+    /* `\G\bfoo|bar` has one live state for the later starts and three for the one at
+     * `search_from`: whether that one varies with the byte before it is a question of
+     * its own. It refines the first: on a `\G`-free machine the two families are equal
+     * entry for entry, and it alone would say yes to every `\b`. */
+    const bool gseed = walk_gseed(d), gtbl = gseed && pcrec_dfa_gseed_varies(d);
+    int most = 1;
+    for (int s = 0; s < d->n; s++)
+        for (int u = 0; u < d->natoms; u++) {
+            const int l = walk_end(w, s, u, 1);
+            if (l > most) most = l;
+        }
+    const int nlist = most + 1;
+    int *op = pcrec_arena_alloc(a, (size_t)nlist * PCREC_MO_CELLS * sizeof *op);
+    int *opoff = pcrec_arena_alloc(a, (size_t)(nlist + 1) * sizeof *opoff);
+    for (int l = 1; l < nlist; l++) {
+        const int cells[PCREC_MO_CELLS] = { 0, PCREC_MO_POS, 0, 1 - l };
+        memcpy(op + (l - 1) * PCREC_MO_CELLS, cells, sizeof cells);
+        opoff[l + 1] = l * PCREC_MO_CELLS;
+    }
+    static const char *const reg[] = { "last" };
+    const CodeMachine m = {
+        .cx = cx, .nstate = d->n, .ncls = d->ncls, .cls = w->cls,
+        .op = op, .opoff = opoff, .nlist = nlist, .reg = reg,
+        .end = "end", .text_end = "end", .start = "start", .from = "search_from", .done = "done",
+        .stem = pcrec_sb_fragf(a, "%s__walk", cx->opt->prefix), .every_byte = true,
+        .state = walk_state, .who = w };
+    CodeOut out = { .defs = defs, .b = b };
+    CodeWriter *cw = pcrec_code_open(&m, &out);
+
+    CodeWay zero = { .go = { walk_to(d->s0), 0 } };
+    CodeWay *way = pcrec_arena_alloc(a, 2 * ((size_t)d->ncls + 1) * sizeof *way);
+    CodeStart c[3] = { { CODE_AT_ZERO, 1, &zero } };
+    int n = 1;
+    if (one != CAND_ONE_ZERO && gseed) {
+        c[n] = (CodeStart){ CODE_AT_FROM, 0, way };
+        walk_start(w, &c[n++], d->s1g, gtbl);
+    }
+    /* one attempt at `search_from` of a machine without `\G` (a compound part's)
+     * starts like any other */
+    if (one == CAND_ONE_NONE || (one == CAND_ONE_FROM && !gseed)) {
+        c[n] = (CodeStart){ CODE_AT_OTHER, 0, way + d->ncls + 1 };
+        walk_start(w, &c[n++], d->s1u, pcrec_dfa_needs_seed(d));
+    }
+    pcrec_code_start(cw, c, n, "        ");
+    while (pcrec_code_next(cw)) ;
 }
 
 /* Emits the ENG_ATTEMPT engine's whole search function `fn` (the doc block
@@ -18031,149 +18147,41 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
     Job *job = cx->job;
     Dfa *d = &job->dfa;
     StrBuf *c = &job->csb;
-    const char *p = cx->opt->prefix;
-    const AccValueKind *avk = acc_kind_of(d);
+    /* [START-TABLE] C5 BOUND's rows on CAND_ROUTE_ATTEMPT (B1 `bot`, B2 `gstart`,
+     * B5 `all`), in the chain's order; B1's predicate carries the
+     * PCREC_NO_GSTART reference build's fold, so there the middle row is
+     * unreachable. `a_bot` (s1u dead) holds on the first two rows, `anchored` on
+     * the first: the row's `u.bound.one`. Selected before the walk, which leaves
+     * out the starts that cannot come. */
+    CandSel bsel = { .cx = cx, .d = d, .us = NULL, .forward = true, .st = -1,
+                     .route = CAND_ROUTE_ATTEMPT };
+    const CandRow *bound = cand_select(CAND_SLOT_BOUND, &bsel, pcrec_cx_denies(cx));
+    bool a_bot = bound->u.bound.one != CAND_ONE_NONE;
+    bool anchored = bound->u.bound.one == CAND_ONE_ZERO;
+
+    /* the walk is written first: its tables and matchers stand before the function */
+    StrBuf defs = pcrec_sb_scratch(&cx->arena), walk = pcrec_sb_scratch(&cx->arena);
+    const Walk w = { cx, d, pcrec_code_classes(&cx->arena, d->clsmap, d->ncls), upc_of_newline(d),
+                     !pcrec_cx_xhas(cx, PCREC_XKEY(WALKER_LOOPS)) };
+    walk_write(&w, bound->u.bound.one, &defs, &walk);
+    pcrec_tbl_emit(cx, c);
+    if (defs.len) pcrec_sb_puts(c, defs.p);
     const char *first = attempt_entry(cx, fn, ent);
 
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c, "    /* ---- STATE MACHINE: this engine tries the pattern at one start\n"
-               "     * position at a time, and each state is a LABEL rather than a table\n"
-               "     * row, so a step is a computed goto.\n"
+               "     * position at a time. A state is a label and a step a jump; only the\n"
+               "     * states an attempt can reach are written. `last` is the end of the\n"
+               "     * longest match passed so far.\n"
                "     *\n"
-               "     * Byte class of every possible input byte: all 256 values fold into\n"
-               "     * the few classes this pattern can tell apart.\n"
+               "     * All 256 byte values fold into the few classes this pattern can\n"
+               "     * tell apart.\n"
                "     *\n");
     emit_class_legend(c, d);
-    pcrec_sb_puts(c, "     */\n");
-    pcrec_sb_cmt_close(c);
-    emit_u8_table(c, p, "byte_class", d->clsmap, 256);
-
-    /* [M6.2 wave B] this engine's share of §3.6 and §3.8. `acc2` is the
-     * class-indexed accept, needed wherever a state's accept depends on the
-     * next byte; `seed` is mechanism 4's PER-ATTEMPT start dispatch.
-     *
-     * ON THIS ENGINE THE SEED IS NOT ONCE PER SEARCH (§3.8.2's own note).
-     * ENG_ATTEMPT re-initializes at EVERY attempt — n+1 of them — and only
-     * the first begins at `startpos`; the rest begin at `start > startpos`,
-     * where the context byte `s[start-1]` is squarely INSIDE the window. So
-     * the same dispatch serves both the outside-the-window case this wave
-     * exists for and the ordinary interior one, and it composes with the
-     * `start == 0` selection this engine already made rather than adding a
-     * second. */
-    bool acc2 = dfa_has_clsacc(d);
-    bool seed = pcrec_dfa_needs_seed(d);
-    /* [M6.2 wave D] TWO questions, not one. `gseed` is "does
-     * `start == startpos` differ from `start > startpos` at all"; `gtbl` is
-     * "does the `\G` family itself vary with the context byte". Both are
-     * needed — `\G\bfoo|bar` has one live interior state for
-     * `start > startpos` and three for `start == startpos`, so a single flag
-     * emits a constant where a table belongs. */
-    bool gseed = pcrec_dfa_needs_gseed(d);
-    /* But `gtbl` is a REFINEMENT of `gseed`, never independent of it, and the
-     * `&& gseed` is load-bearing rather than defensive. On a `\G`-free
-     * machine `s1g[] == s1u[]` entry for entry, so the loop below answers
-     * exactly what `pcrec_dfa_needs_seed` answers — true on every `\b` and `(?m)`
-     * pattern — and without the conjunct those artifacts emit a `gseed[]`
-     * table no dispatch ever reads. Found by moving this wave's reference
-     * knob to the emitter (see below): with the knob in the analysis both
-     * builds emitted the dead table and the byte-identity gate could not see
-     * it. */
-    bool gtbl = gseed && pcrec_dfa_gseed_varies(d);
-#ifdef PCREC_NO_GSTART
-    /* [M6.2 wave D] THE REFERENCE-BUILD KNOB, and its PLACEMENT is the whole
-     * point of it. `tests/codegen/run_gstart_identity.sh` builds a compiler
-     * with this defined and requires byte-identical output over every
-     * `\G`-free corpus pattern; forcing the two flags false HERE makes that
-     * build take the pre-wave emitter branches unconditionally, so the
-     * reference IS the pre-wave emitter rather than merely an analysis with
-     * one fact suppressed.
-     *
-     * WAVE B's ANALOGOUS KNOB IS PLACED THE OTHER WAY AND THIS WAVE MEASURED
-     * WHAT THAT COSTS. `-DPCREC_NO_WORDCTX` pins `has_word` false in
-     * `src/ir/dfa.c`, i.e. inside the code a sabotage of that construction
-     * edits — and the reference compiler is built from THE SAME (sabotaged)
-     * SOURCES. So sabotage S71, which deletes the `if (has_word)` gate on the
-     * alphabet refinement, refines in BOTH builds and cancels: measured
-     * 2026-08-19, `run_wordctx_identity.sh`'s identity sweep stays
-     * 1135/1135 BYTE-IDENTICAL under it, and the script fails only because
-     * `has_word` becomes an unused parameter and the reference build emits a
-     * warning. That is the project's own recorded check-design failure — a
-     * control sharing a source with what it controls — in a new place, and
-     * the reason this knob is at the emitter instead. See S71's and S76's
-     * annotations; re-placing THOSE two is not this wave's to do.
-     *
-     * Never defined in a shipped build: under it a `\G` pattern takes the
-     * two-way start dispatch, so `\G` can pass only at `start == 0` and
-     * compiles to `\A`'s semantics — a WRONG matcher, which is what makes
-     * that script's positive control non-vacuous. */
-    gseed = false;
-    gtbl = false;
-#endif
-    /* [M6.2 wave C] the class-axis context of a position whose next byte is a
-     * newline: the EOL arms below know that byte from their own entry test,
-     * so their accept bit is a COMPILE-TIME constant rather than a table read
-     * (§3.6.2's composition with the position axis, both indices known). */
-    int unl = upc_of_newline(d);
-    if (acc2) {
-        pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
-        pcrec_sb_puts(c, "    /* 1 where a match may end, indexed [state * classes + class]:\n"
-                   "     * this machine's accept bit depends on the NEXT byte, so it is a\n"
-                   "     * table read rather than a per-state constant. */\n");
-        pcrec_sb_cmt_close(c);
-        emit_acc_cls_table(c, p, "is_accepting_by_class", d);
-    }
-
-    /* [M6-READ] The jump rows are this engine's transition table, one array
-     * per state instead of one flat table -- the cells are code ADDRESSES, so
-     * a step is an indirect jump rather than a load and a compare. The legend
-     * names the states those addresses belong to. */
-    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
-    pcrec_sb_printf(c, "    /* Jump targets, one row per state, indexed by byte class.\n"
-                 "     * A cell is the label to jump to for that class; %s_dead ends\n"
-                 "     * the attempt. %d states, %d classes.\n"
-                 "     *\n", p, d->n, d->ncls);
+    pcrec_sb_puts(c, "     *\n");
     emit_state_legend(cx, c, d, false);
     pcrec_sb_puts(c, "     */\n");
     pcrec_sb_cmt_close(c);
-    /* [ENTRY-TABLE] E1: a body that keeps label addresses in a static table
-     * can never be copied into a caller (gcc's own refusal, H1), so the part
-     * layout's P2 reads this as the body's `copyable` fact. [FINDALL-NEXT]
-     * Not a `<p>__find` body: that one is `noinline` (`find_body_shared`)
-     * and the subject is its `_search` wrapper, which copies. */
-    if (d->n > 0 && !pcrec_entry_is_body(cx, ent)) cx->job->pl.uncopyable = true;
-    for (int i = 0; i < d->n; i++) {
-        pcrec_sb_printf(c, "    static const void *const %s_targets_%d[%d] = { ",
-                  p, i, d->ncls);
-        for (int cl = 0; cl < d->ncls; cl++) {
-            if (cl) pcrec_sb_puts(c, ", ");
-            emit_target(c, p, d->st[i].tr[cl]);
-        }
-        pcrec_sb_puts(c, " };\n");
-    }
-    if (seed) {
-        pcrec_sb_printf(c, "    static const void *const %s_seed_state[%d] = { ",
-                  p, d->ncls);
-        for (int cl = 0; cl < d->ncls; cl++) {
-            if (cl) pcrec_sb_puts(c, ", ");
-            emit_target(c, p, d->s1u[upc_of_class(d, cl)]);
-        }
-        pcrec_sb_puts(c, " };\n");
-    }
-    /* [M6.2 wave D] `\G`'s own seed table, and it is gated on the `\G` FAMILY
-     * varying rather than on `seed`. The two questions are genuinely
-     * independent: `\G\bfoo|bar` has one interior state for `start >
-     * startpos` (only the `bar` branch survives, and it reads no byte to its
-     * left) and three for `start == startpos` (where the `\b` is live). A
-     * single `seed` flag would emit a constant where a table is needed. */
-    if (gtbl) {
-        pcrec_sb_printf(c, "    static const void *const %s_gstart_seed_state[%d] = { ",
-                  p, d->ncls);
-        for (int cl = 0; cl < d->ncls; cl++) {
-            if (cl) pcrec_sb_puts(c, ", ");
-            emit_target(c, p, d->s1g[upc_of_class(d, cl)]);
-        }
-        pcrec_sb_puts(c, " };\n");
-    }
 
     /* [D63] THE CANDIDATE-START PREFILTER, this engine's first instance.
      * Derived by the shared helper; only the LOOP INTEGRATION is here. */
@@ -18205,16 +18213,6 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
      * On a `\G`-free machine `s1g[] == s1u[]` entry for entry, so the middle
      * row is unreachable and the two surviving rows are the pre-wave
      * `anchored ? "0" : "n"` character for character. */
-    /* [START-TABLE] C5 the three rows are BOUND's on CAND_ROUTE_ATTEMPT (B1
-     * `bot`, B2 `gstart`, B5 `all`), in the chain's order; B1's predicate
-     * carries the PCREC_NO_GSTART reference build's fold, so there the
-     * middle row is unreachable as before. `a_bot` (s1u dead) holds on the
-     * first two rows, `anchored` on the first: the row's `u.bound.one`. */
-    CandSel bsel = { .cx = cx, .d = d, .us = NULL, .forward = true, .st = -1,
-                     .route = CAND_ROUTE_ATTEMPT };
-    const CandRow *bound = cand_select(CAND_SLOT_BOUND, &bsel, pcrec_cx_denies(cx));
-    bool a_bot = bound->u.bound.one != CAND_ONE_NONE;
-    bool anchored = bound->u.bound.one == CAND_ONE_ZERO;
 
     /* [OPT-ANCHOR-VM] THE AGREEMENT ASSERTION, and it runs in ONE DIRECTION
      * BY DESIGN. The `start_anchor` fact (src/facts/startanch.c) is the AST-level
@@ -18247,7 +18245,13 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
     CAND_HIT(CAND_SLOT_BOUND, &bsel, bound, "attempt-bound");
     pcrec_sb_printf(c, "    size_t start;\n"
                  "    const size_t start_max = %s;\n", bound->u.bound.start_max);
-    pcrec_sb_printf(c, "    for (start = %s; start <= start_max; start++) {\n", first);
+    /* One start is no loop: gcc unrolls a loop of one round, and
+     * `^(?:[a-f]\d){500}$` then takes it over a minute. The body is the same, a
+     * `continue` in it leaves both. */
+    if (a_bot)
+        pcrec_sb_printf(c, "    start = %s;\n    if (start <= start_max) do {\n", first);
+    else
+        pcrec_sb_printf(c, "    for (start = %s; start <= start_max; start++) {\n", first);
 
     /* [K50] SITE 2 OF THE THREE "TRY THE NEXT START" MECHANISMS. K49 fixed the
      * VM's retry, K50's IR gate fixed the DFA self-loop, and this loop is the
@@ -18305,9 +18309,8 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
          * the two branches here).
          *
          * SOUNDNESS is by construction rather than by argument: a skipped
-         * `start` would have jumped straight to the dead label and fallen
-         * through `%s_done` with `last == (size_t)-1`, i.e. done nothing at
-         * all. This is the one scan-avoidance mechanism in the file that
+         * `start` would have jumped straight to `done` with
+         * `last == (size_t)-1`, i.e. done nothing at all. This is the one scan-avoidance mechanism in the file that
          * needs no D11 bound, because it skips whole ATTEMPTS rather than
          * positions within a scan, and an attempt records nothing until it
          * runs.
@@ -18339,7 +18342,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
          * and every position the skip then passes over is one this
          * derivation's domain covers. Sabotage S82 restores `start > 0`. */
         pcrec_sb_printf(c, "        if (start > %s && subject[start - %d] != %d) {\n",
-                  gseed ? "search_from" : "0",
+                  walk_gseed(d) ? "search_from" : "0",
                   cand.offset, cand.byte);
         /* [MEMFN] M4: the skip itself is THE FIND, DELEG_SITES row MLINE
          * (`mline_find_of`, the site G1/R4 asked about). The guard, its lower
@@ -18389,179 +18392,10 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
                      "does not fit the emitter's buffer");
     }
 
-    pcrec_sb_puts(c, "        size_t scan_position = start;\n"
-               "        size_t last_accept_position = (size_t)-1;\n");
-
-    /* [M6.2 wave D] THE START DISPATCH IS THREE-WAY WHEN `\G` IS PRESENT
-     * (assertions_design.md §4.2's table), and the three cases are exactly
-     * its three reachable rows:
-     *
-     *     start == 0          -> s0     (`\A` and `\G` both pass)
-     *     start == startpos   -> s1g[]  (`\G` only)
-     *     start >  startpos   -> s1u[]  (neither)
-     *
-     * `start == 0` is tested FIRST and that ordering is load-bearing: it is
-     * the row where BOTH hold, and testing `start == startpos` first would
-     * route offset 0 into the `\G`-only state and lose every `\A`/`^` branch.
-     *
-     * The `\G`-free path below is the pre-wave code untouched, three branches
-     * and all — the same one-branch-that-reproduces-the-old-string discipline
-     * `emit_view_select` is written with, for the same reason. */
-    if (gseed) {
-        pcrec_sb_puts(c, "        goto *((start == 0) ? ");
-        emit_target(c, p, d->s0);
-        pcrec_sb_puts(c, "\n               : (start == search_from) ? ");
-        if (gtbl) pcrec_sb_printf(c, "%s_gstart_seed_state[%s_byte_class[subject[start - 1]]]", p, p);
-        else      emit_target(c, p, d->s1g[UPC_PLAIN]);
-        pcrec_sb_puts(c, "\n               : ");
-        if (seed) pcrec_sb_printf(c, "%s_seed_state[%s_byte_class[subject[start - 1]]]", p, p);
-        else      emit_target(c, p, d->s1u[UPC_PLAIN]);
-        pcrec_sb_puts(c, ");\n");
-    } else if (seed) {
-        pcrec_sb_puts(c, "        goto *((start == 0) ? ");
-        emit_target(c, p, d->s0);
-        pcrec_sb_printf(c, " : %s_seed_state[%s_byte_class[subject[start - 1]]]);\n", p, p);
-    } else if (!pcrec_dfa_boundary_start(d)) {
-        pcrec_sb_puts(c, "        goto ");
-        if (d->s0 < 0) pcrec_sb_printf(c, "*&&%s_dead;\n", p);
-        else           pcrec_sb_printf(c, "*&&%s_s%d;\n", p, d->s0);
-    } else {
-        pcrec_sb_puts(c, "        goto *((start == 0) ? ");
-        emit_target(c, p, d->s0);
-        pcrec_sb_puts(c, " : ");
-        emit_target(c, p, d->s1u[UPC_PLAIN]);
-        pcrec_sb_puts(c, ");\n");
-    }
-
-    for (int i = 0; i < d->n; i++) {
-        const DState *st = &d->st[i];
-        /* labels marked unused: EOL-variant states are entered via their
-         * transition tables only, never their own label */
-        pcrec_sb_printf(c, "%s_s%d: __attribute__((unused));\n", p, i);
-        /* [M6.2 wave B] Does THIS state's accept depend on the next byte? A
-         * per-state question, not a per-artifact one: a `\b` pattern's
-         * artifact typically has a handful of such states and keeps the
-         * pre-wave text at every other, which is what makes the byte-identity
-         * property hold at state granularity rather than at file granularity. */
-        bool wsplit = acc2 && state_acc_varies(d, st);
-        if (wsplit) {
-            /* THE ORDER FLIPS, and it has to. The pre-wave arms record the
-             * accept and THEN test for `pos >= n`, which is sound while the
-             * accept bit is a scalar; here the bit at `pos < n` is a function
-             * of `s[pos]`, so the end-of-subject case has to be split off
-             * first — it is the one position with no next byte, where §3.6.2
-             * makes the accept SCALAR. That test is also what makes the
-             * `s[pos]` below unreachable at `pos == n`. */
-            int endview = st_emit_endvar(st) >= 0 ? st_emit_endvar(st)
-                        : st->eolvar >= 0 ? st->eolvar : i;
-            pcrec_sb_puts(c, "        if (scan_position == subject_length) {\n");
-            att_record(c, d, endview, UPC_PLAIN, "            ");
-            pcrec_sb_printf(c, "            goto %s_done;\n        }\n", p);
-            if (st->eolvar >= 0) {
-                /* [M6.2 wave C] THE EOL POSITION'S ACCEPT IS CLASS-INDEXED
-                 * TOO, and wave B's note here said otherwise. Its reasoning
-                 * was right for its own axis and its conclusion is now wrong:
-                 * the byte at an EOL position is `\n`, which is indeed not a
-                 * word character — so the WORD axis has nothing to add — but
-                 * it IS the newline definition, which is precisely what
-                 * `(?m)$` reads. `(?m)a(?:$|\Z)` is the shape that needs
-                 * both: the `\Z` half makes an EOL view exist, and the
-                 * `(?m)$` half makes that view's accept depend on the very
-                 * byte the arm's entry test just pinned.
-                 *
-                 * Pinned, not read: both indices are compile-time facts here
-                 * (the view from the position, the class from the arm's own
-                 * `s[pos] == newline` test), so this is a constant, not a
-                 * table lookup. `unl` is UPC_PLAIN on any machine without a
-                 * newline refinement, which is what keeps the pre-wave text
-                 * byte-identical. */
-                pcrec_sb_puts(c, "        if (scan_position + 1 == subject_length && subject[scan_position] == '\\n') {\n");
-                att_record(c, d, st->eolvar, unl, "            ");
-                pcrec_sb_printf(c, "            goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n",
-                          p, st->eolvar, p);
-                pcrec_sb_puts(c, "        }\n");
-            }
-            pcrec_sb_printf(c, "        {\n"
-                         "            unsigned forward_class = %s_byte_class[subject[scan_position]];\n", p);
-            avk->att_wide(c, p, i * d->ncls);
-            pcrec_sb_printf(c, "            scan_position++;\n"
-                         "            goto *%s_targets_%d[forward_class];\n"
-                         "        }\n",
-                      p, i);
-        } else if (st_emit_endvar(st) >= 0) {
-            /* [M6.2 wave A] THE END VIEW (`\z`), reached on ENG_ATTEMPT only
-             * when the pattern also carries a `^`/`\A` — `\Aa\z` is the
-             * shape. Three arms in position order, most specific first:
-             * `pos == n` takes the END view (and then there is no byte to
-             * consume, so it always leaves), `pos + 1 == n && s[pos] == '\n'`
-             * takes the EOL view, and everything else is the state itself.
-             *
-             * A state only reaches this branch when its END view DIFFERS from
-             * its EOL view (`endvar >= 0` means exactly that, src/ir/dfa.c) —
-             * which is why the `endvar < 0` else-branch below is still the
-             * pre-wave text, unchanged, for every state of every pattern that
-             * has no `\z`. */
-            pcrec_sb_puts(c, "        if (scan_position == subject_length) {\n");
-            att_record(c, d, st_emit_endvar(st), UPC_PLAIN, "            ");
-            pcrec_sb_printf(c, "            goto %s_done;\n", p);
-            pcrec_sb_puts(c, "        }\n");
-            if (st->eolvar >= 0) {
-                pcrec_sb_puts(c, "        if (scan_position + 1 == subject_length && subject[scan_position] == '\\n') {\n");
-                att_record(c, d, st->eolvar, unl, "            ");
-                pcrec_sb_printf(c, "            goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n",
-                          p, st->eolvar, p);
-                pcrec_sb_puts(c, "        }\n");
-            }
-            att_record(c, d, i, UPC_PLAIN, "        ");
-            /* both arms above returned or consumed, so pos < n here */
-            pcrec_sb_printf(c, "        goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n", p, i, p);
-        } else if (st->eolvar >= 0) {
-            /* at an EOL position ($ passable), use the EOL-view state:
-             * its accept is correctly priority-pruned and its table
-             * carries the $-gated continuations.
-             *
-             * [M6.2 wave C] THE TWO EOL POSITIONS CAN CARRY DIFFERENT ACCEPT
-             * BITS and the pre-wave text merged them into one arm. They are
-             * `pos == n` (no next byte: §3.6.2's SCALAR accept) and
-             * `pos + 1 == n && s[pos] == '\n'` (next byte pinned to the
-             * newline definition), and until `(?m)$` existed nothing could
-             * tell them apart, because the EOL view's accept did not depend
-             * on the next byte at all. `(?m)a$` on `"a\n"` is the witness:
-             * the view accepts at the newline position and the merged arm
-             * would have had to answer for both with one bit.
-             *
-             * The arms only SPLIT when the two bits differ, so a machine with
-             * no newline refinement (`unl == UPC_PLAIN`) emits the pre-wave
-             * text character for character. */
-            /* the two arms merge only where their accept CELLS agree: on a
-             * `dist` machine the two atoms can accept at two distances */
-            if (avk->cell(d, st->eolvar, UPC_PLAIN) == avk->cell(d, st->eolvar, unl)) {
-                pcrec_sb_puts(c, "        if (scan_position == subject_length || (scan_position + 1 == subject_length && "
-                           "subject[scan_position] == '\\n')) {\n");
-                att_record(c, d, st->eolvar, UPC_PLAIN, "            ");
-                pcrec_sb_printf(c, "            if (scan_position >= subject_length) goto %s_done;\n", p);
-                pcrec_sb_printf(c, "            goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n",
-                          p, st->eolvar, p);
-                pcrec_sb_puts(c, "        }\n");
-            } else {
-                pcrec_sb_puts(c, "        if (scan_position == subject_length) {\n");
-                att_record(c, d, st->eolvar, UPC_PLAIN, "            ");
-                pcrec_sb_printf(c, "            goto %s_done;\n        }\n", p);
-                pcrec_sb_puts(c, "        if (scan_position + 1 == subject_length && subject[scan_position] == '\\n') {\n");
-                att_record(c, d, st->eolvar, unl, "            ");
-                pcrec_sb_printf(c, "            goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n",
-                          p, st->eolvar, p);
-                pcrec_sb_puts(c, "        }\n");
-            }
-            att_record(c, d, i, UPC_PLAIN, "        ");
-            /* not an EOL position implies pos < n: consume directly */
-            pcrec_sb_printf(c, "        goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n", p, i, p);
-        } else {
-            att_record(c, d, i, UPC_PLAIN, "        ");
-            pcrec_sb_printf(c, "        if (scan_position >= subject_length) goto %s_done;\n", p);
-            pcrec_sb_printf(c, "        goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n", p, i, p);
-        }
-    }
+    pcrec_sb_puts(c, "        size_t at = start, last = (size_t)-1;\n"
+               "        const size_t end = subject_length;\n"
+               "        (void)subject; (void)end;\n");
+    pcrec_sb_puts(c, walk.p);
 
     /* [OPT-REVEND] L2 the attempt loop's SPAN crosses to FINISH (E-LF),
      * finished by `report` on a DFA-hat route: the success tail below. */
@@ -18569,13 +18403,12 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
         cand_finish_ask(cx, CAND_HAND_SPAN)->u.finish.act != CAND_FIN_REPORT)
         pcrec_ctx_fail(cx, 0, "internal error: the attempt loop's SPAN is finished "
                        "by a row that is not `report`");
-    pcrec_sb_printf(c, "%s_dead: __attribute__((unused));\n", p);
-    pcrec_sb_printf(c, "%s_done:\n", p);
-    pcrec_sb_puts(c, "        if (__builtin_expect(last_accept_position != (size_t)-1, 0)) {\n");
-    emit_search_success(cx, c, "start", "last_accept_position", "            ");
-    pcrec_sb_puts(c, "        }\n"
-               "    }\n"
-               "    return 0;\n"
+    pcrec_sb_puts(c, "done:\n"
+               "        if (__builtin_expect(last != (size_t)-1, 0)) {\n");
+    emit_search_success(cx, c, "start", "last", "            ");
+    pcrec_sb_puts(c, "        }\n");
+    pcrec_sb_puts(c, a_bot ? "    } while (0);\n" : "    }\n");
+    pcrec_sb_puts(c, "    return 0;\n"
                "}\n");
 }
 

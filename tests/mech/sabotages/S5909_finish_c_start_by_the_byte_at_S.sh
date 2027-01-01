@@ -8,6 +8,6 @@ SAB_DOC_FIGURE="docs/dev/lanes/tagt2_report.md. Exact re-run: bash tests/mech/ru
 SAB_REACH=$'"$PCREC" --engine=dfa --features all -p rx -o - --pattern $\'(?:(?<=a)(b)|(b))\' | grep -F "__groups(const" >/dev/null && echo REACH-FINISH-C'
 SAB_REACH_EXPECT="REACH-FINISH-C"
 SAB_EXPECT=DETECTED
-SAB_COUNT=1
+SAB_COUNT=2
 SAB_BEFORE=$'c[i].nway, "at - 1", false'
 SAB_AFTER=$'c[i].nway, "at" /* SABOTAGE S5909 */, false'

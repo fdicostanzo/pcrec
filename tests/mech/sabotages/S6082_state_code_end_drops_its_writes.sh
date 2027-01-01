@@ -7,5 +7,5 @@ SAB_DESC=$'at the text\'s end and before the last newline the walk goes on witho
 SAB_DOC_FIGURE="docs/dev/lanes/onewabfix_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S6082"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'        if (first[i].go.writes)\n'
-SAB_AFTER=$'        if (false && first[i].go.writes)   /* SABOTAGE S6082 */\n'
+SAB_BEFORE=$'write_if(w, first[i].cond, first[i].go, false, ind);\n'
+SAB_AFTER=$'write_if(w, first[i].cond, (CodeGo){ first[i].go.to, 0 }, false, ind);   /* SABOTAGE S6082 */\n'

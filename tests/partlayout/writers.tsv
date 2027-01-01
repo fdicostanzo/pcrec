@@ -32,7 +32,7 @@ A5	static-inline	^P_(wcls[0-9]+|class_kit[0-9]+|class_atom[0-9]*|scankit[0-9]*)$
 A6	static-inline	^P(__[a-z0-9]+)?_(forward|reverse|anchored|retry)_(step|is_dead|is_stop|accepts|accepts_class|row|view_live|view_take)$	the DFA machine's state helpers, not a part	own
 A7	static-inline	^P(__[a-z0-9]+)?_(ofsskip|ofsskip__body|reqrun|reqrun__body|reqrun_whole|reqrun_whole__body|w[0-9]+|[a-z0-9_]*_pf[a-z0-9_]*|[a-z0-9_]*__body)$	the search-code kit's helpers (memfn/), not a part	own
 I1	always_inline	^P(__[a-z0-9]+)?__find$	[FINDALL-NEXT] the search body `<p>__find` (emit_dfa.c `emit_search_head`), not a part	PCREC_ATTR_INLINE
-I1	noinline	^P(__[a-z0-9]+)?__find$	[FINDALL-NEXT] `<p>__find` on the attempt route's label-table body (`find_body_shared`), not a part	PCREC_ATTR_NOINLINE
+I1	noinline	^P(__[a-z0-9]+)?__find$	[FINDALL-NEXT] `<p>__find` on the attempt route, one function by measurement (`find_body_shared`), not a part	PCREC_ATTR_NOINLINE
 I1	always_inline	^P__(step|step_own|one|one_call)$	[FINDALL-NEXT] the iterator's step, (I4) its one body `<p>__one` and (lane iteropt2) `<p>__one_call`, `_next`'s body (emit_iter.c `pcrec_emit_iterate`), not a part	own
 I1	noinline	^P__(step_deep|step_own_deep|one_local)$	[FINDALL-NEXT] the iterator's deep tiers (the bound-buffers step's and the own-storage step's, emit_comb.c `pcrec_emit_own_binding`), and `<p>__one_local`, the NULL-caps path that owns the stack buffer (emit_iter.c), not a part	PCREC_ATTR_NOINLINE
 I1	always_inline	^P__match_notempty$	[FINDALL-NEXT] the VM retry's guarded copy of `<p>_match_anchored` (emit_vm.c `vm_emit_guarded_matcher`), the matcher's own head	PCREC_ATTR_INLINE

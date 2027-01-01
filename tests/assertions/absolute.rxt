@@ -906,7 +906,7 @@ perr
 
 # ======================================================================
 # ENG_ATTEMPT — the OTHER emitter. A `\z` reaches src/gen/emit_dfa.c's
-# computed-goto engine only when the pattern also carries a `^`/`\A`, and
+# states-as-code engine only when the pattern also carries a `^`/`\A`, and
 # that engine spells the three views INLINE per state rather than through
 # view tables, so it is a second implementation of the same rule and needs
 # its own cells. The first two blocks are the case where ONE STATE has

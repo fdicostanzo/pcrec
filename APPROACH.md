@@ -66,7 +66,7 @@ POSIX leftmost-longest. That drives the engine design:
 
 | Engine | Handles | Generated shape |
 |---|---|---|
-| **DFA engine** | Pure-regular patterns, "does it match / where does it end" | Computed-goto state machine, one label per DFA state; O(n), streaming-native |
+| **DFA engine** | Pure-regular patterns, "does it match / where does it end" | A state machine in tables, or as code with one label per DFA state (a pattern tried at one start at a time); O(n), streaming-native |
 | **Backtracking VM engine** | Captures, backreferences, lookaround, \G, recursion | Threaded-code backtracker (explicit stack, no C recursion), same semantics as PCRE |
 
 **Today (captures):** the DFA reports groups too in two cases. Groups at a fixed place in the
@@ -93,7 +93,7 @@ the fragment will fall back to the VM engine once it exists (M4); until then pcr
 fails with a clean diagnostic. *Amended after checkpoint R1 (A-3):* the binding
 constraint is not pcrec's own speed but **gcc's superlinear compile time on huge
 computed-goto functions** (measured: 2048 states → 63 s at -O2; 8192 states → DNF).
-The emitter therefore goes hybrid in M2 — computed goto for small DFAs, table-driven
+The emitter therefore goes hybrid in M2 — states as code for small DFAs, table-driven
 (data arrays + one dispatch loop) for large ones — and the state cap is re-grounded
 in a measured gcc-time budget enforced by a bench regression test.
 
@@ -258,8 +258,8 @@ int  myrx_stream_end (myrx_stream *st, myrx_match *m);   /* flush: $ / \z resolu
   advance`, structured so the skip scan is the hot path.
 - **Stream**: natural for the DFA engine (state is an int + counters across chunks).
   *Amended after checkpoint R1 (A-4, A-5):* the streaming matcher is emitted as an
-  **integer-state dispatch loop**, not the string-search computed-goto shape — gcc
-  label addresses are invalid once their function returns, so `&&label` state cannot
+  **integer-state dispatch loop**, not the string-search shape of a label a state — a
+  place in the code is no value a function can keep once it returns, so it cannot
   survive across `feed()` calls; and the streaming automaton is the single
   "search-from-anywhere" self-loop machine (M2 adopts the same shape for string
   search, which also removes the per-start-restart O(n²)). For VM-engine patterns the
@@ -268,7 +268,7 @@ int  myrx_stream_end (myrx_stream *st, myrx_match *m);   /* flush: $ / \z resolu
   candidate) and `WINDOW_EXCEEDED` (history a match would need was discarded off the
   back — reported as such, never silently degraded to nomatch). Patterns with
   bounded max match length never see `WINDOW_EXCEEDED`; unbounded ones document it.
-- **GNU C usage**: computed goto (`&&state_label`) for the DFA, `__builtin_expect` on
+- **GNU C usage**: computed goto for the VM's resume, `__builtin_expect` on
   match/fail edges, `static inline` runtime shims. `--std-c` fallback flag emits a
   `switch`-based machine for non-gcc compilers (slower, but keeps the library portable).
 
@@ -338,7 +338,8 @@ pcrec/
 │   ├── ir/                  # IR defs, lowering, nfa/dfa construction
 │   ├── opt/                 # one file per optimization pass
 │   ├── gen/
-│   │   ├── emit_dfa.c       # computed-goto DFA emitter
+│   │   ├── emit_dfa.c       # the DFA emitter (tables)
+│   │   ├── state_code.c     # DFA states as code: labels, tests, loops
 │   │   └── emit_vm.c        # backtracking VM emitter
 │   └── dump/                # the `--list-*` table surfaces
 ├── lib/                     # public API for libpcrec (pcrec.h)

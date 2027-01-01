@@ -4621,12 +4621,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 build_notempty_dfa(&cx);
                 /* [OPT-5] NOT run on ENG_ATTEMPT's machine, and the reason is
                  * [OPT-3]'s own for exempting that engine one row earlier:
-                 * its states are LABELS and a step is
-                 * `goto *targets_K[byte_class[...]]`, so there is no
-                 * loop-carried table load to shorten -- the cell already IS
-                 * the thing the hardware consumes. Leaving the pass out here
-                 * is also what keeps every `^`-anchored artifact in the tree
-                 * byte-identical across this change. */
+                 * its states are written as CODE, a label each, and a step is
+                 * a test of the byte and a jump, so there is no loop-carried
+                 * table load to shorten. */
             }
         } else {
             pcrec_facts_seal_e4(&cx);   /* this attempt builds no machine */
@@ -5060,7 +5057,6 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             pf->simd_instead = cx.job->csb.simd_instead;
             pf->scaf_guarded = cx.job->csb.scaf_guarded;
             pf->scaf_size = cx.job->csb.scaf_size;
-            pf->copyable = !cx.job->pl.uncopyable;
             pf->layout_bytes = cx.job->csb.layout_bytes;
             if (!pf->hold || !pf->dec_hold || !cx.job->memfn_forms)
                 pcrec_ctx_fail(&cx, 0, "internal error: a part's facts have no "

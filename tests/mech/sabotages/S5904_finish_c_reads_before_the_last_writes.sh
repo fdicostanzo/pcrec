@@ -9,8 +9,8 @@ SAB_REACH=$'"$PCREC" --engine=dfa --features all -p rx -o - --pattern $\'(a)??\'
 SAB_REACH_EXPECT="REACH-FINISH-C"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'    write_ops(w, g.writes, ind);\n    pcrec_sb_printf(w->out->b, "%sgoto'
-SAB_AFTER=$'    if (g.to < 0 || ask(w, g.to, &w->next)->nway)   /* SABOTAGE S5904 */\n        write_ops(w, g.writes, ind);\n    pcrec_sb_printf(w->out->b, "%sgoto'
+SAB_BEFORE=$'    write_list(w, g.writes, before, after);\n    pcrec_sb_printf(w->out->b, "%sgoto'
+SAB_AFTER=$'    if (g.to < 0 || ask(w, g.to, &w->next)->nway)   /* SABOTAGE S5904 */\n        write_list(w, g.writes, before, after);\n    pcrec_sb_printf(w->out->b, "%sgoto'
 # The registers are declared with a value, so that what gcc sees is a program and what is red is an answer (r418 M1).
 SAB_FILE2="src/gen/emit_finish.c"
 SAB_COUNT2=1

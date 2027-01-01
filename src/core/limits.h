@@ -492,8 +492,8 @@
  *
  * WHY TWO CAPS AND NOT ONE. They bound different things because the size
  * a user ships and the cost gcc pays are different quantities, MEASURED:
- * a data-table entry costs gcc 0.905 us, a computed-goto jump-table entry
- * 8.7 us, and a VM node 5.37 ms — a node is ~5,930x a table entry. So
+ * a data-table entry costs gcc 0.905 us, an entry of a table of label
+ * addresses (written until abi 122) 8.7 us, and a VM node 5.37 ms — a node is ~5,930x a table entry. So
  * `a{1,31000}` is a 1,367,865-byte artifact that gcc compiles in 0.34 s
  * (cheap to compile, too large to ship: the TOTAL cap refuses it, the
  * CODE cap does not), while K41's second fuzz witness is 1,220,606 bytes
@@ -516,8 +516,8 @@
  * worse than one that does not: gcc's cost is NOT a function of any count
  * the compiler can produce, and the two K41 witnesses invert the ordering
  * (670,650 code bytes at 66.92 s against 1,718,425 at 55.13 s) because
- * witness 2's prefilter is one function carrying a 3,108-way computed-goto
- * CFG. This is a measured SEPARATION with the cap in an empty band — the
+ * witness 2's prefilter was one function carrying a 3,108-way computed-goto
+ * CFG (as it was written then). This is a measured SEPARATION with the cap in an empty band — the
  * shape PCREC_MAX_VM_REPEAT_COPIES above was derived with — not a
  * compile-cost oracle, and the population it cannot speak for is code
  * bytes in (283 KB, 671 KB), empty today.

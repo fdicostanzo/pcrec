@@ -106,8 +106,8 @@ static bool sb_grow(StrBuf *sb, size_t need)
  * block opener that does not close on its own line runs to the line that
  * closes it. The table rule is the note's §4.2: a line declaring
  * `static const ... <name>[N]... = {` opens an initializer that runs to
- * brace balance, and every byte of it — including a computed-goto jump
- * table's — is TABLE, not code.
+ * brace balance, and every byte of it — including a table of label
+ * addresses' — is TABLE, not code.
  *
  * `--emit-main`'s appended `main()` is NOT excluded here, and does not need
  * to be: this runs on the emitter's own buffer, and cli/main.c appends
@@ -132,9 +132,9 @@ static bool emit_size_table_open(const char *ln, size_t n)
     if (memcmp(p, kw, sizeof kw - 1) != 0) return false;
     /* A dimension, then `= {` SOMEWHERE ON THE LINE — not necessarily at its
      * end. The first cut of this required the line to END with `{`, which is
-     * true of the DFA's multi-line transition tables and FALSE of the
-     * computed-goto jump tables the emitter writes on ONE line
-     * (`static const void *const rx_targets_7[11] = { &&rx_s1, ... };`).
+     * true of the DFA's multi-line transition tables and FALSE of a table
+     * written on ONE line, as the jump tables of the `^` walker were until
+     * abi 122 (`static const void *const rx_targets_7[11] = { &&rx_s1, ... };`).
      * That cut counted 548,024 bytes of jump table as CODE on K41's second
      * witness — 1,218,674 instead of 670,650 — which is the same class of
      * defect as r40's F1 (an instrument that cannot see one emitted form) and

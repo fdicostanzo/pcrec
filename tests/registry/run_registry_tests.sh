@@ -768,7 +768,9 @@ axesn="$(grep -c '^PASS: ' "$AXESOUT" || true)"
 # bit (PCREC_NO_VM_FREE_SEARCH 59), 3 checks (macro/bit, cli flag, tuning.md heading).
 # 326 -> 329 ([ENG-ABS-CARET] U-A4, lane caretua4, 2026-12-27): the new `scan-choice` axis's row `ordinary` carries a public
 # deny bit (PCREC_NO_ONE_PASS_CARET 60), the same 3 checks.
-AXES_PIN=329
+# 329 -> 335 (lane walkerc, 2026-12-31): x22 `--harness=no-walker-loops`, one key on the new
+# axis `walker-loops`, the same 6 checks as x21's.
+AXES_PIN=335
 if [ "$axesn" -ne "$AXES_PIN" ]; then
     if grep -q "^checks failed: 0" "$AXESOUT"; then
         echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected $AXES_PIN." >&2

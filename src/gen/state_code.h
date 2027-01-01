@@ -2,16 +2,18 @@
  * state, its bytes told apart by tests or a `switch`
  * (docs/design/dfa_engine/one_writer_design.md).
  *
- * A customer (today the walk that finds moving groups, emit_finish.c) describes
- * its machine by the records below, in numbers and byte sets, and never hands
- * over C text of a state. The writer asks for one state at a time and holds two.
+ * A customer (the walk that finds moving groups, emit_finish.c; the search that
+ * tries one start at a time, emit_dfa.c `emit_attempt`) describes its machine by
+ * the records below, in numbers and byte sets, and never hands over C text of a
+ * state. The writer asks for one state at a time and holds two.
  *
  * WHAT A RECORD PROMISES
  *  - The fields of a state stand in the order the state is run.
  *  - "No way on" is a way too, to CODE_DONE where an end may have been passed and
  *    to CODE_FAIL where none can have been. A byte in no way and not in `stay`
  *    cannot come: no test is written for one, and each test is free to answer
- *    either way on it.
+ *    either way on it. Where every byte can come, `CodeMachine.every_byte` says
+ *    so, and none may be left out.
  *  - The ways stand in the order of the first class of each; ties between them
  *    are broken by it. They never share a class. A class may be shared between a way
  *    and `stay`: '\n' leaves by a way where the rest of its class stays.
@@ -83,6 +85,8 @@ typedef struct {
     const char        *fail, *done; /* the labels behind CODE_FAIL and CODE_DONE, which
                                      * the customer writes; NULL: no record goes there */
     const char        *stem;        /* of the names of the tables and matchers */
+    bool               every_byte;  /* any byte can come in any state, and before a start;
+                                     * read by `--harness=state-records` alone */
     void             (*state)(const void *who, int s, CodeState *out);
                                     /* fills the cleared record of state s */
     const void        *who;
@@ -118,6 +122,9 @@ const uint8_t (*pcrec_code_classes(Arena *a, const uint8_t *clsmap, int ncls))[3
 /* Adds the bytes `in` to the way that goes `go` among `way[0..*n)`, a new last one
  * where there is none. */
 void pcrec_code_add(CodeWay *way, int *n, CodeGo go, const uint8_t in[32]);
+
+/* Do `x` and `y` share a byte? Of a set and itself: has it one? */
+bool pcrec_code_meet(const uint8_t x[32], const uint8_t y[32]);
 
 /* Adds the bytes `in` to `set`. */
 void pcrec_code_join(uint8_t set[32], const uint8_t in[32]);
