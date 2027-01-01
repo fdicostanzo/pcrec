@@ -37,7 +37,9 @@ semantics main already implements, so it passes today; the report is
   pattern's alphabet: the windows the VM's attempt reads (exact hybrids:
   both have prefilters), the answers and the oracle must agree, and A's
   E-VR traversals (the RETRY path) must be 0 on an exact hybrid. Strata
-  (exact hybrid, superset hybrid, DFA-only) each must be non-empty.
+  (exact hybrid, superset hybrid, DFA-only) each must be non-empty. A hybrid
+  whose search the DFA finishes runs again under `-fno-vm-free-search`, where
+  the VM searches and E-VR counts ([K291]).
   `make test-revend-twin` (opt-in; mech arm `revtwin`).
 
 ## Running

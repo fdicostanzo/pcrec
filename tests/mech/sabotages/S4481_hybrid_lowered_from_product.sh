@@ -25,6 +25,10 @@
 # "hybrid"`, so the assertion's own refusal is the red (measured on the
 # plant: "hybrid: '((?<=xyz)a+xyz)' does not compile un-forced ... internal
 # error: a VM hybrid's DFA machine is primed").
+# BLIND AND RE-AIMED 2027-01-01 (lane mechblind, K291): by default the DFA now
+# finishes the witness's searches (`RX_VM_SEARCH "dfa"`), so the plant changed
+# nothing. The HYBRID section runs the witness under `-fno-vm-free-search`
+# too, and REACH proves that cell's path (the VM finishes the search).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4481
 SAB_ID='S4481-hybrid-lowered-from-product'
@@ -32,8 +36,9 @@ SAB_FILE='src/core/compile.c'
 SAB_SUITES='prodemit'
 SAB_DESC='a VM hybrid is lowered from the product NFA, so its prefilter is primed (outside the erased scope; 3d-B C-B1)'
 SAB_DOC_FIGURE='prodemit: the HYBRID section (the assertion refuses the witness) plus the STATE COUNT pins. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4481.'
-SAB_REACH='"$TREE/build/pcrec-harness" --features all -p rx -o r.c --pattern "((?<=xyz)a+xyz)" && grep -o "RX_VM_PREFILTER \"hybrid\"" r.c && grep -o "RX_REQ_HANDOFF \"-3\"" r.c'
+SAB_REACH='"$TREE/build/pcrec-harness" --features all -fno-vm-free-search -p rx -o r.c --pattern "((?<=xyz)a+xyz)" && grep -o "RX_VM_PREFILTER \"hybrid\"" r.c && grep -o "RX_VM_SEARCH \"vm\"" r.c && grep -o "RX_REQ_HANDOFF \"-3\"" r.c'
 SAB_REACH_EXPECT='RX_VM_PREFILTER "hybrid"
+RX_VM_SEARCH "vm"
 RX_REQ_HANDOFF "-3"'
 SAB_REACH_POP='tests/lookaround/run_product_emit.sh|^\(\(\?<=xyz\)a\+xyz\)$|1'
 SAB_EXPECT=DETECTED

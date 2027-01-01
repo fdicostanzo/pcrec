@@ -417,10 +417,15 @@ done <<< "$FILES"
 # lookbehind VM hybrids (K < 0): each must exit 0 and stamp `hybrid`. Its
 # sabotage row S4481 (the hybrid lowered from the product) is red here by
 # the assertion's own refusal, on this witness, which is its REACH.
+# TWO CELLS per witness ([K291]): by default the DFA finishes this witness's
+# searches (`RX_VM_SEARCH "dfa"`), so no VM search sees the hybrid's machine
+# and the plant changes nothing there. The `-fno-vm-free-search` cell keeps the
+# VM search, the path the assertion guards; its stamp is checked.
 HYBRIDS='
 ((?<=xyz)a+xyz)
 '
 nhyb=0
+nvmsearch=0
 while IFS= read -r pat; do
     [ -n "$pat" ] || continue
     if ! "$TIMEOUT_BIN" 120 "$PCREC" -p rx --features all -o "$WORK/art.c" \
@@ -431,9 +436,20 @@ while IFS= read -r pat; do
         bad "hybrid: '$pat' is not a VM hybrid by default"; continue
     fi
     nhyb=$((nhyb + 1))
+    if ! "$TIMEOUT_BIN" 120 "$PCREC" -p rx --features all -fno-vm-free-search -o "$WORK/art.c" \
+            --pattern "$pat" 2>"$WORK/err"; then
+        bad "hybrid: '$pat' does not compile under -fno-vm-free-search: $(head -1 "$WORK/err")"; continue
+    fi
+    if ! grep -q '^#define RX_VM_PREFILTER "hybrid"' "$WORK/art.c" ||
+       ! grep -q '^#define RX_VM_SEARCH "vm"' "$WORK/art.c"; then
+        bad "hybrid: '$pat' under -fno-vm-free-search is not a VM hybrid whose search the VM finishes"; continue
+    fi
+    nvmsearch=$((nvmsearch + 1))
 done <<< "$HYBRIDS"
 [ "$nhyb" -gt 0 ] && ok "hybrid: $nhyb product VM hybrid(s) compile un-forced" ||
     bad "hybrid: no product VM hybrid compiled (K35)"
+[ "$nvmsearch" -gt 0 ] && ok "hybrid: $nvmsearch product VM hybrid(s) whose search the VM finishes compile" ||
+    bad "hybrid: no product VM hybrid with a VM search compiled (K35)"
 
 # STAMPS (review r208 CHECK-3): a `cost` decline row has no answer red by
 # construction (decline_rows[], src/ir/dfa.c), so its net is the NEXT stamp
