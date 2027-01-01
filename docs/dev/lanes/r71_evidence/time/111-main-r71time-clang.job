@@ -20,9 +20,9 @@ CC=$LEG
 H=$T/docs/dev/lanes/r71_evidence/time
 O=/var/tmp/pcrec-pcrec/scratch/r71time   # R-70's R-11: literal, the Linux dev box's temp root
 RULE=$T/docs/dev/lanes/r71time_rule.md
-RULE_SHA=PINNED-AT-FREEZE        # the kit writes the frozen rule's sha256 here in the freeze commit
-POP_SHA=PINNED-AT-FREEZE         # and pop.tsv's
-NOT_BEFORE=PINNED-AT-FREEZE      # and the freeze time, YYYY-MM-DDTHH:MM (R-70's R-6: the queue's gate is the freeze, no window)
+RULE_SHA=f6cdd6fece8d1edcaf8a0a68df044c4d9666aa8b9d82e41bdbcdf1ad2a1dfe23        # the kit writes the frozen rule's sha256 here in the freeze commit
+POP_SHA=b981fead85c3b3a865ae2b06bffecc88251ea992e1ea3a1fad180fe34ffce1a9         # and pop.tsv's
+NOT_BEFORE=2026-12-31T22:17      # and the freeze time, YYYY-MM-DDTHH:MM (R-70's R-6: the queue's gate is the freeze, no window)
 # r444 TIMING-10(b): choose the tool, never `a | cut || b` (a pipeline's status is its last command's)
 s256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 # r444 TIMING-10(a): the rule's FIRST line holds the whole token FROZEN and none of NOT, DRAFT, UNFROZEN as a token

@@ -14,3 +14,4 @@ R-1 (kit manager, 2026-12-31 21:55): review r451 (draft /var/tmp/pcrec-claude/sc
  - FIX-NOW: RULE-5 (name R-70's rulings as "R-70's R-n"), FORM-1 (REACH for S6030/31/32/34 probes the FORCED artifact and discriminates plant from clean; run both) and FORM-2 (the detector comments).
  - DOC, applied now: FORM-3 (the deny wins within one --memfn= string; across flags the later wins, per cli.md §1.16).
  - NOTED: DRAW-1 (the draw reproduces; do NOT edit the draw script after the draw, record it) and FID-1.
+R-2 (kit manager, 2026-12-31T22:17): the rule is FROZEN after review r451's fixes (lane r71fix b6837af06). Line 1 carries FROZEN; RULE_SHA f6cdd6fece8d1edcaf8a0a68df044c4d9666aa8b9d82e41bdbcdf1ad2a1dfe23, POP_SHA b981fead85c3b3a865ae2b06bffecc88251ea992e1ea3a1fad180fe34ffce1a9 and NOT_BEFORE 2026-12-31T22:17 are pinned in both jobs.

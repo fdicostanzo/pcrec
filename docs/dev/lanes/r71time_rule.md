@@ -1,4 +1,4 @@
-# r71time: the reading rule for R-71's hinted rotated walk (DRAFT, NOT frozen; the manager freezes it after review r451)
+# r71time: the reading rule for R-71's hinted rotated walk (FROZEN 2026-12-31T22:17 by the kit manager)
 
 Written 2026-12-31 by lane r71, which built the lever and the job (rulings `r71_rulings.md`, R-0: main's GO on R-71);
 review r451's ruled findings applied by lane r71fix (R-1). No
@@ -45,7 +45,7 @@ A prediction is not a bar: the verdict is the marks below, whatever the predicti
 
 ## Population (frozen by hash)
 `r71_evidence/time/pop.tsv` (`r71t.py units`), **684 rows**, one row a (pattern, arm), columns `id src set enc icase fill
-words also pattern_esc`; sha256 `b981fead85c3b3a865ae2b06bffecc88251ea992e1ea3a1fad180fe34ffce1a9` (DRAFT; pinned in the jobs at the freeze).
+words also pattern_esc`; sha256 `b981fead85c3b3a865ae2b06bffecc88251ea992e1ea3a1fad180fe34ffce1a9` (pinned in the jobs at the freeze).
 
 | src | rows | what |
 |---|---:|---|
