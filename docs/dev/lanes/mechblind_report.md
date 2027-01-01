@@ -67,9 +67,9 @@ Fixes of the review (lane mechblindfix, 2027-01-01).
 - `docs/summary/testing.md`: `verified:` bumped (it states no limit).
 
 ## STATE AT HANDOFF
-Local: `make strict` 0; `run_rev_end.sh` 37/0; `run_handoff_reach.sh` 27/0; `run_product_emit.sh` 36/0; `run_subject_ceiling.sh` 2/0;
-`run_simd_floor.sh` 45233/0; window twin 0 failures; `cloud_gather.test` 36/0, `cloud_kinds.test` 21/0, `cloud_failures.test` 38/0; plan-lint,
-doc-lint, spec-history, claudemd-size, ci-shards, cloud-population 0; `summary_lint --drift` 0. Rows S3077 S4481 S780 DETECTED at 1ab9f355c.
+After r456 (queue job 500-mechblind-proof, green at ee8cc4dda): `make strict`, plan-lint, doc-lint, spec-history, claudemd-size, ci-shards,
+cloud-population, summary drift (testing.md re-read, bumped), `utfcheck` 4/0; rows S4481, S3077, S780 reached and DETECTED.
+`cloud_gather.test` 40/0, `cloud_kinds.test` 25/0, `cloud_failures.test` 38/0, sabotage anchors and reach-arm lint green; window twin clean 0
+failures, 133 under the critic's mutant; the scoring selftest fails with F1's fix taken out; form census 0 failures (1121 hybrids searched by the VM).
 OWED: none
-For the manager to read, not waited for: the cloud `test` and `mechrows` runs dispatched from this branch's final commit, and the c51bc6c0a
-run's verdict on the 185 census rows.
+Not waited for: cloud `test` and `mechrows` (S4481 S3077 S780 S3533 S3822 S5763 S5670 S5893) from this branch's final commit, owner mechblind.
