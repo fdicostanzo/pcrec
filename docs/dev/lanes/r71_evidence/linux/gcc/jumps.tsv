@@ -1,0 +1,1369 @@
+id	cc	arm	probes	jumps	loops	walk	pattern
+J01d4a09cd	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a*(?<=A)b
+J01d4a09cd	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a*(?<=A)b
+J7cd17299f	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|b)[a-c]+\\d
+J7cd17299f	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|b)[a-c]+\\d
+Fa190e9e742	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[0-3]q?z
+Fa190e9e742	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[0-3]q?z
+F88ecb55fa9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[A-Za-z]+[$^~][0-9]{2}
+F88ecb55fa9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[$^~][0-9]{2}
+Fa459c64332	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[\\t|]q?z
+Fa459c64332	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[\\t|]q?z
+F247a48132f	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[@#]
+F247a48132f	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[@#]
+F96bc8c641b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab)+[_=]
+F96bc8c641b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab)+[_=]
+F0caaa44db0	gcc	base	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[%&*]q?z
+F0caaa44db0	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[%&*]q?z
+F8c131ca6d7	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[\\t|][0-9]{2}
+F8c131ca6d7	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[\\t|][0-9]{2}
+F75de44b8e0	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]{2,}[,;]x
+F75de44b8e0	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]{2,}[,;]x
+F98255cd465	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[,;]\\s
+F98255cd465	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[,;]\\s
+Fe51fbd4e74	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:[a-z]+-)*[a-z]+[%&*]
+Fe51fbd4e74	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:[a-z]+-)*[a-z]+[%&*]
+F3dc389e956	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[\\t|][a-z]
+F3dc389e956	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[\\t|][a-z]
+F35d87830b6	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+\\s[A-Z]x
+F35d87830b6	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[A-Z]x
+Fb8c3b1d3ea	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\w+[@#]\\s
+Fb8c3b1d3ea	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\w+[@#]\\s
+F7c609272e8	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:[a-z]+-)*[a-z]+[.!?]
+F7c609272e8	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[.!?]
+F8ad0c78d1b	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[A-Za-z]+[,;]x
+F8ad0c78d1b	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[A-Za-z]+[,;]x
+F1d2f948de6	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[$^~]
+F1d2f948de6	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[$^~]
+Ma510a6c169	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?i)sel(?:ab)*ect
+Ma510a6c169	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?i)sel(?:ab)*ect
+M4510456333	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(\\w+)\\s(\\w+)
+M4510456333	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(\\w+)\\s(\\w+)
+M341144fab5	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|,)a.*zz
+M341144fab5	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|,)a.*zz
+M7809899b2a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:aa|a)+ab
+M7809899b2a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:aa|a)+ab
+M8cafbfa5d5	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a|ab)(?:c|bc)
+M8cafbfa5d5	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a|ab)(?:c|bc)
+M4b37bd020a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=[ab])\\W*?b
+M4b37bd020a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=[ab])\\W*?b
+M2d31f66996	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?>a+)b
+M2d31f66996	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?>a+)b
+Mf129c1c181	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFG
+Mf129c1c181	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFG
+M7d9c45efec	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNO
+M7d9c45efec	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNO
+M33c80ed2b9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[^a]{1,2}(?:|\\b)A
+M33c80ed2b9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[^a]{1,2}(?:|\\b)A
+M52dfe9c6fc	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a(?:bb)cab|ab
+M52dfe9c6fc	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a(?:bb)cab|ab
+M43724d22bc	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a+?b
+M43724d22bc	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a+?b
+Mad83db9b8f	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab*c
+Mad83db9b8f	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab*c
+Mf407d7e218	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{2,}?(?:\\b|)b
+Mf407d7e218	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{2,}?(?:\\b|)b
+M88b97e1b8e	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:\\b(?<!a)|xxy)a
+M88b97e1b8e	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:\\b(?<!a)|xxy)a
+M89491a2800	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|b)[a-c]+\\d
+M89491a2800	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|b)[a-c]+\\d
+M447eff8fbe	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:xxxxx|y)z
+M447eff8fbe	gcc	new	6	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:xxxxx|y)z
+Md62fe243eb	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=\\w)\\s*?a
+Md62fe243eb	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=\\w)\\s*?a
+M6f4fb41215	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHI
+M6f4fb41215	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHI
+Mfba44dc16d	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQ
+Mfba44dc16d	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQ
+M8e25c7fa7f	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[^a]{2,}(?:(?!a)|)a
+M8e25c7fa7f	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[^a]{2,}(?:(?!a)|)a
+M4e147ec00d	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\w+\\s[0-9](?:$|\\s)
+M4e147ec00d	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+\\s[0-9](?:$|\\s)
+M594d64eba1	gcc	base	1	2.00	1 loop(s): 2.00	2.00	((a)|ab){9,17}c
+M594d64eba1	gcc	new	1	1.00	1 loop(s): 1.00	1.00	((a)|ab){9,17}c
+M2c13519c31	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:((b){1}|c){1})??[a-c]d
+M2c13519c31	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:((b){1}|c){1})??[a-c]d
+M140750bbee	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|,)a
+M140750bbee	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|,)a
+Mf0ade84c06	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:aa|a)+ab
+Mf0ade84c06	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:aa|a)+ab
+Md4c9670bf8	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a|ab)(?:c|bc)
+Md4c9670bf8	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a|ab)(?:c|bc)
+M131b132db4	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=[ab])\\W*?b
+M131b132db4	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=[ab])\\W*?b
+M6fff14b3d0	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<n>a{1,3})b(?&n)a
+M6fff14b3d0	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<n>a{1,3})b(?&n)a
+M72a21a8197	gcc	base	1	2.00	1 loop(s): 2.00	2.00	([ab]+)c(?1)a
+M72a21a8197	gcc	new	1	1.00	1 loop(s): 1.00	1.00	([ab]+)c(?1)a
+M577500f416	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a)b(c|d)?
+M577500f416	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a)b(c|d)?
+Me776f52d85	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+)b(?1)a
+Me776f52d85	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+)b(?1)a
+Ma24a91c0fb	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a{1,3})b(?1)(?1)a
+Ma24a91c0fb	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a{1,3})b(?1)(?1)a
+M01647aa006	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a|b|c)+d
+M01647aa006	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a|b|c)+d
+M3ee6f47519	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFG
+M3ee6f47519	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFG
+Ma5e6bd2a14	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNO
+Ma5e6bd2a14	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNO
+Mb0a00b7665	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[^a]{1,2}(?:|\\b)A
+Mb0a00b7665	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[^a]{1,2}(?:|\\b)A
+M4a6887e09e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a(?:bb)cab|ab
+M4a6887e09e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a(?:bb)cab|ab
+Mbf8d3c7931	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a*(?<=a)b
+Mbf8d3c7931	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a*(?<=a)b
+M6e28ea521e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a+xyz
+M6e28ea521e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a+xyz
+Ma4e0906dae	gcc	base	1	2.00	1 loop(s): 2.00	2.00	abc*
+Ma4e0906dae	gcc	new	1	1.00	1 loop(s): 1.00	1.00	abc*
+M1eb99b7165	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{3,}c
+M1eb99b7165	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{3,}c
+M9fdf3a8319	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M9fdf3a8319	gcc	new	5	?	branch jne before a test of the probed value at 721	1.00	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M8cd625ea52	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:\\b|x)y
+M8cd625ea52	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:\\b|x)y
+M41700f746c	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:a+|\\b)+x
+M41700f746c	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:a+|\\b)+x
+Md30cb0f260	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:y|xxxxx)z
+Md30cb0f260	gcc	new	6	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:y|xxxxx)z
+M596598f05f	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<x>a|\\b)(?&x)(?&x)b
+M596598f05f	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<x>a|\\b)(?&x)(?&x)b
+Mc3edd5a0ad	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(a|\\b)+(?1)b
+Mc3edd5a0ad	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(a|\\b)+(?1)b
+Mdea0610b7d	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGH
+Mdea0610b7d	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGH
+M0d083886a8	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOP
+M0d083886a8	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOP
+M583456f9e5	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[^a]{1,2}(?:|\\b)A
+M583456f9e5	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[^a]{1,2}(?:|\\b)A
+M8ba394967e	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\s+(?:\\B|)a
+M8ba394967e	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\s+(?:\\B|)a
+F8f8a2a7c44	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-f]+[.!?]
+F8f8a2a7c44	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-f]+[.!?]
+F705afc62c9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[A-F][0-9]{2}
+F705afc62c9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[A-F][0-9]{2}
+F01838c01b0	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+[\\t|][0-9]{2}
+F01838c01b0	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+[\\t|][0-9]{2}
+F9d2301f5eb	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[A-Za-z]+[<>]
+F9d2301f5eb	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[<>]
+F4cc279608e	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[\\w.]+[<>][a-z]
+F4cc279608e	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[\\w.]+[<>][a-z]
+Fb5f7f17d92	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\d{2,}[.!?][0-9]{2}
+Fb5f7f17d92	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\d{2,}[.!?][0-9]{2}
+F97d0d4d1de	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[$^~]
+F97d0d4d1de	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[$^~]
+F45ae951871	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab)+[XYZ]
+F45ae951871	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab)+[XYZ]
+F237cf9fffb	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+[\\t|]x
+F237cf9fffb	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+[\\t|]x
+Fa2bc46cabc	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:[a-z]+-)*[a-z]+[@#]q?z
+Fa2bc46cabc	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:[a-z]+-)*[a-z]+[@#]q?z
+Fc3575999c0	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[A-Za-z]+[<>]\\d
+Fc3575999c0	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[<>]\\d
+F3685c02437	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[<>][0-9]{2}
+F3685c02437	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[<>][0-9]{2}
+Fb29476eb85	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[A-Za-z]+[0-3][0-9]{2}
+Fb29476eb85	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[A-Za-z]+[0-3][0-9]{2}
+F207952c1c8	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-f]+[@#][0-9]{2}
+F207952c1c8	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-f]+[@#][0-9]{2}
+Feb225220db	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[\\t|]q?z
+Feb225220db	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[\\t|]q?z
+Fafae894a00	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+\\s[.!?]x
+Fafae894a00	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[.!?]x
+J07a3295ff	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=\\w)\\s*?a
+J07a3295ff	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=\\w)\\s*?a
+J882182b26	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\w+\\s[0-9](?:$|\\s)
+J882182b26	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+\\s[0-9](?:$|\\s)
+F199edac41a	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[,;]x
+F199edac41a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[,;]x
+F8d096f9134	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[0-3][0-9]{2}
+F8d096f9134	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[0-3][0-9]{2}
+F9a63470057	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+[.!?]\\d
+F9a63470057	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+[.!?]\\d
+F07f32749bb	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]{2,}[.!?]q?z
+F07f32749bb	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]{2,}[.!?]q?z
+F591e35afe2	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[0-3][a-z]
+F591e35afe2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[0-3][a-z]
+F3964cda065	gcc	base	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[\\]{}]x
+F3964cda065	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[\\]{}]x
+F0184f57d49	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab)+[0-3]x
+F0184f57d49	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab)+[0-3]x
+F189c4f355e	gcc	base	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[\\]{}]q?z
+F189c4f355e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[\\]{}]q?z
+F58c15be8b0	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[%&*]\\s
+F58c15be8b0	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[%&*]\\s
+F28f0f35c95	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\w+[%&*][0-9]{2}
+F28f0f35c95	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\w+[%&*][0-9]{2}
+F33b380d926	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+[.!?]q?z
+F33b380d926	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+[.!?]q?z
+F01d1cede2c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[,;]\\s
+F01d1cede2c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[,;]\\s
+Fe97b5c79dd	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\d{2,}[,;]
+Fe97b5c79dd	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\d{2,}[,;]
+Ffbdd7bf422	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[\\w.]+[<>]\\s
+Ffbdd7bf422	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[<>]\\s
+F7c58665484	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\w+[;:]
+F7c58665484	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\w+[;:]
+Fb89a4c0b29	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+[,;][a-z]
+Fb89a4c0b29	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[,;][a-z]
+M26386b45f5	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|,)[a-c]+\\d
+M26386b45f5	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|,)[a-c]+\\d
+Ma74bbe2995	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\w+\\s[0-9](?:$|\\s)
+Ma74bbe2995	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+\\s[0-9](?:$|\\s)
+M1e0dd16c01	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|,)x
+M1e0dd16c01	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|,)x
+M512b49a43a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:abc)+d
+M512b49a43a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:abc)+d
+M43ffa5f3af	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a|ab)c
+M43ffa5f3af	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a|ab)c
+Md979c74bec	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=[gG])[jkq]t
+Md979c74bec	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=[gG])[jkq]t
+M80a3ceef33	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?>a+)c
+M80a3ceef33	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?>a+)c
+M9e585134f5	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGH
+M9e585134f5	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGH
+Me1afa4ee47	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOP
+Me1afa4ee47	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOP
+Mc2a8f80cc8	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mc2a8f80cc8	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+M75dc498996	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a(?:b|c)*d
+M75dc498996	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a(?:b|c)*d
+Me419806eea	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a+?c
+Me419806eea	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a+?c
+M79bdcbba3d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab.*xyzw
+M79bdcbba3d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab.*xyzw
+Mca84d8c268	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{2,}?b
+Mca84d8c268	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{2,}?b
+M5d80796ff4	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:\\b|a)+?b
+M5d80796ff4	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:\\b|a)+?b
+M3757682ad4	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|x)q[^;]*;(?:$|\\s)
+M3757682ad4	gcc	new	6	?	branch jne before a test of the probed value at 923	1.00	(?:^|x)q[^;]*;(?:$|\\s)
+Mf610f92967	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:xxxxx|y){3,4}z
+Mf610f92967	gcc	new	4	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:xxxxx|y){3,4}z
+M50bf66f154	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?i)sel(?:ab)*ect
+M50bf66f154	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?i)sel(?:ab)*ect
+M2db4891184	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJ
+M2db4891184	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJ
+M7df99ef401	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQR
+M7df99ef401	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQR
+M0d780800b7	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+M0d780800b7	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+M491e62279b	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	a*(?<!b)c
+M491e62279b	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	a*(?<!b)c
+M22fe143c0f	gcc	base	1	2.00	1 loop(s): 2.00	2.00	((a)|b){1,3}?c
+M22fe143c0f	gcc	new	1	1.00	1 loop(s): 1.00	1.00	((a)|b){1,3}?c
+M5daac89bc3	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:(?1)a){2}(a+)b
+M5daac89bc3	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:(?1)a){2}(a+)b
+M83343ce7be	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|,)a.*zz
+M83343ce7be	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|,)a.*zz
+Maffd2db096	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:abc)+d
+Maffd2db096	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:abc)+d
+Mdcf9c21bf2	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a|ab)c
+Mdcf9c21bf2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a|ab)c
+M11625008f3	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=[gG])[jkq]t
+M11625008f3	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=[gG])[jkq]t
+Mc746d4d894	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<x>a|\\b)(?&x)(?&x)b
+Mc746d4d894	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<x>a|\\b)(?&x)(?&x)b
+M6300072fad	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+M6300072fad	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+Mb9da252713	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+)b(((?1)))d(?2)a
+Mb9da252713	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+)b(((?1)))d(?2)a
+Mb1608c857e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+)b(?1)c
+Mb1608c857e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+)b(?1)c
+M76bac1797a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a{1,3}?c)
+M76bac1797a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a{1,3}?c)
+M17d413f22d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(x)(?<n>y)?(z)
+M17d413f22d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(x)(?<n>y)?(z)
+M17e3d80b91	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGH
+M17e3d80b91	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGH
+Mb958c487ce	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOP
+Mb958c487ce	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOP
+Mf401fb153e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mf401fb153e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mc185ceb299	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a(?:b|c)*d
+Mc185ceb299	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a(?:b|c)*d
+M0cec67e8cd	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a*ab
+M0cec67e8cd	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a*ab
+Maa2dcb1dc6	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab(?:c?){2}de
+Maa2dcb1dc6	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab(?:c?){2}de
+Macfe5c927e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	abcd\\b|ab(?=cd)d*
+Macfe5c927e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	abcd\\b|ab(?=cd)d*
+M2ded41cb3e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{8,}?b
+M2ded41cb3e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{8,}?b
+M9ad0ca29e4	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:((b){1}|c){1})??[a-c]d
+M9ad0ca29e4	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:((b){1}|c){1})??[a-c]d
+Maaf69e11ec	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:\\b|xy)a
+Maaf69e11ec	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:\\b|xy)a
+Md72da88bcb	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:abz|x(?<=[ab])|\\bz)y
+Md72da88bcb	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:abz|x(?<=[ab])|\\bz)y
+M84afe98c2a	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=[0-9a-f])x(?=[a-z_])
+M84afe98c2a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=[0-9a-f])x(?=[a-z_])
+M5a0d8c1391	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?i)sel(?:ab)*ect
+M5a0d8c1391	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?i)sel(?:ab)*ect
+M7484ffe6ab	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(a|aa|b)+cxyz
+M7484ffe6ab	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(a|aa|b)+cxyz
+Mc7b4246027	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHI
+Mc7b4246027	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHI
+M69551be88a	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQ
+M69551be88a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQ
+M4480ff37ce	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[^a]{2,}(?:(?!a)|)a
+M4480ff37ce	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[^a]{2,}(?:(?!a)|)a
+M3826e884d6	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\s+(?:\\b){0,2}b
+M3826e884d6	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\s+(?:\\b){0,2}b
+Fcafdc664b4	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[\\w.]+[$^~][0-9]{2}
+Fcafdc664b4	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[$^~][0-9]{2}
+Ff6fad15586	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+\\s[\\p{Lu}]
+Ff6fad15586	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[\\p{Lu}]
+F6370cfa556	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab)+[<>]\\s
+F6370cfa556	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab)+[<>]\\s
+F5992769426	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+[0-3]q?z
+F5992769426	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+[0-3]q?z
+F569c35511c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[$^~]\\s
+F569c35511c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[$^~]\\s
+F1aa17b2c64	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+[.!?]\\s
+F1aa17b2c64	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[.!?]\\s
+F4f9d3d25ea	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\w+[%&*]\\d
+F4f9d3d25ea	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+[%&*]\\d
+F21da0a1dff	gcc	base	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[@#]q?z
+F21da0a1dff	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[@#]q?z
+F90de83dc28	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[\\w.]+[%&*][0-9]{2}
+F90de83dc28	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[\\w.]+[%&*][0-9]{2}
+F4e62acd065	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+[@#]
+F4e62acd065	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[@#]
+Fb5192bcacc	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:[a-z]+-)*[a-z]+[,;]\\s
+Fb5192bcacc	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[,;]\\s
+F4b39861bf8	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+[QJZ]x
+F4b39861bf8	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+[QJZ]x
+F6ff8c46f9f	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[;:][a-z]
+F6ff8c46f9f	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[;:][a-z]
+F0e2e284e6a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+[\\t|][a-z]
+F0e2e284e6a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+[\\t|][a-z]
+F8fe652e986	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[%&*]\\d
+F8fe652e986	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[%&*]\\d
+Fff0f6fa755	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[\\w.]+[\\t|]\\s
+Fff0f6fa755	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[\\t|]\\s
+J38fc82ad1	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a+)+b
+J38fc82ad1	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a+)+b
+Ja0dfb3ec0	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{L}+[.?!]
+Ja0dfb3ec0	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{L}+[.?!]
+Fff469a5673	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:[a-z]+-)*[a-z]+[\\]{}]
+Fff469a5673	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[\\]{}]
+F7cda9d2c9c	gcc	base	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[_=]q?z
+F7cda9d2c9c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[_=]q?z
+Fd5d2a36fa9	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[QJZ]q?z
+Fd5d2a36fa9	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[QJZ]q?z
+F6865283b7e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[0-3][a-z]
+F6865283b7e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[0-3][a-z]
+F0b43ae2094	gcc	base	1	1.00	1 loop(s): 1.00	1.00	x[a-c]*[QJZ]\\d
+F0b43ae2094	gcc	new	1	1.00	1 loop(s): 1.00	1.00	x[a-c]*[QJZ]\\d
+Ffc2bdcd7f8	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[\\]{}]x
+Ffc2bdcd7f8	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[\\]{}]x
+Fcc71f0175d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[0-3]
+Fcc71f0175d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[0-3]
+F17c005716b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+[%&*]
+F17c005716b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+[%&*]
+F93528d4d74	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[%&*]
+F93528d4d74	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[%&*]
+F90cd610101	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[\\]{}][a-z]
+F90cd610101	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[\\]{}][a-z]
+Fc80021a550	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[\\t|]
+Fc80021a550	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[\\t|]
+F3fb6036cd1	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[$^~]
+F3fb6036cd1	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[$^~]
+F65779d486b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab)+[<>]
+F65779d486b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab)+[<>]
+F50e11239f3	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:[a-z]+-)*[a-z]+[A-Z]\\s
+F50e11239f3	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:[a-z]+-)*[a-z]+[A-Z]\\s
+F10b1017aeb	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[.!?]
+F10b1017aeb	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[.!?]
+F284011fad7	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-f]+[0-3][0-9]{2}
+F284011fad7	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-f]+[0-3][0-9]{2}
+M20e795b561	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?i)sel(?:ab)*ect
+M20e795b561	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?i)sel(?:ab)*ect
+M83f243f72a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:(?<=a)|x)b
+M83f243f72a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:(?<=a)|x)b
+M1bf38ea99e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|b)[a-c]+\\d
+M1bf38ea99e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|b)[a-c]+\\d
+M3319a28aa2	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:abcd|abc|ab|a)z
+M3319a28aa2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:abcd|abc|ab|a)z
+Mc38f395080	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:cat|cats|dog|dogs){12}z
+Mc38f395080	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:cat|cats|dog|dogs){12}z
+M6b3539d23a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=\\w) *a
+M6b3539d23a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=\\w) *a
+M5d9677c8ad	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?i)sel(?:ab)*ect
+M5d9677c8ad	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?i)sel(?:ab)*ect
+Md263fdfa9c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHI
+Md263fdfa9c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHI
+Mb116adf9b2	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQ
+Mb116adf9b2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQ
+M2dbb82316e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\bAB(?:_AB)*c
+M2dbb82316e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\bAB(?:_AB)*c
+Ma397fbbb1e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a*(?<!b)c
+Ma397fbbb1e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a*(?<!b)c
+M786e30d8bc	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a+b
+M786e30d8bc	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a+b
+Ma66d5562ed	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab?c
+Ma66d5562ed	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab?c
+M0e8703bf9c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{2,}b
+M0e8703bf9c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{2,}b
+M23ff0bc4b9	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:\\b|x)y
+M23ff0bc4b9	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:\\b|x)y
+M69a9b82c4d	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:a+|\\b)+x
+M69a9b82c4d	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:a+|\\b)+x
+M3bb9baf445	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:y|xxxxx)z
+M3bb9baf445	gcc	new	6	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:y|xxxxx)z
+Mbe26f09185	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABC
+Mbe26f09185	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABC
+M381d39cc89	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJK
+M381d39cc89	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJK
+M2d5c1bab36	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRS
+M2d5c1bab36	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRS
+Mde2391af5e	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]*\\b[0-9]
+Mde2391af5e	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]*\\b[0-9]
+M19f7189f28	gcc	base	1	2.00	1 loop(s): 2.00	2.00	((?:a{0,2}a)+c)
+M19f7189f28	gcc	new	1	1.00	1 loop(s): 1.00	1.00	((?:a{0,2}a)+c)
+M29856e813a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	((a)|bc){12}d
+M29856e813a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	((a)|bc){12}d
+M3922cf2ed1	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:(?<=a)|x)b
+M3922cf2ed1	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:(?<=a)|x)b
+M018172b4b0	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|,)x
+M018172b4b0	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|,)x
+M7f0ffd0d2a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:abcd|abc|ab|a)z
+M7f0ffd0d2a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:abcd|abc|ab|a)z
+Mc8b24ac66c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:cat|cats|dog|dogs){12}z
+Mc8b24ac66c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:cat|cats|dog|dogs){12}z
+M020306cb20	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=\\w) *(a)
+M020306cb20	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=\\w) *(a)
+Me43e3f7a57	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?>a+)b
+Me43e3f7a57	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?>a+)b
+M9e86c4683d	gcc	base	1	1.00	1 loop(s): 1.00	1.00	(\\d+)-x
+M9e86c4683d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(\\d+)-x
+M8864b544f3	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+)b((?1))c(?2)a
+M8864b544f3	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+)b((?1))c(?2)a
+M815fadd0ff	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+)b(?:x(?1))*a
+M815fadd0ff	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+)b(?:x(?1))*a
+M790a92e02e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a{2,2}b{0,4}c)
+M790a92e02e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a{2,2}b{0,4}c)
+M647d723b82	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(x)(y)?(z)
+M647d723b82	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(x)(y)?(z)
+M8d71febb93	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHI
+M8d71febb93	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHI
+Maab8077376	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQ
+Maab8077376	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQ
+M90fd76887e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\bAB(?:_AB)*c
+M90fd76887e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\bAB(?:_AB)*c
+Mea0f141790	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a(b|)c
+Mea0f141790	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a(b|)c
+M4149835c09	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a++b
+M4149835c09	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a++b
+M2b5452add1	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab(?:cd){0,2}ef
+M2b5452add1	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab(?:cd){0,2}ef
+Mf327033376	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{1,3}?c
+Mf327033376	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{1,3}?c
+M39f2a43f63	gcc	base	1	2.00	1 loop(s): 2.00	2.00	e(\\d+)y
+M39f2a43f63	gcc	new	1	1.00	1 loop(s): 1.00	1.00	e(\\d+)y
+M4b11fb9880	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:(?:((b)(b)a)|(c)){1}){1,}?[a-c]d
+M4b11fb9880	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:(?:((b)(b)a)|(c)){1}){1,}?[a-c]d
+M9a0cc396fa	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|,)[a-c]+\\d
+M9a0cc396fa	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|,)[a-c]+\\d
+M16c889ce3e	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:ab|c){2,3}d
+M16c889ce3e	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:ab|c){2,3}d
+M7ba33c9e58	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=[ab])\\W*?b
+M7ba33c9e58	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=[ab])\\W*?b
+Mfac23d26b2	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	([ab]+)c(?1)a
+Mfac23d26b2	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	([ab]+)c(?1)a
+M377db4fb59	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(a|b|c)+d
+M377db4fb59	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(a|b|c)+d
+Mcc17f2e3c8	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJ
+Mcc17f2e3c8	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJ
+M5dc084a556	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQR
+M5dc084a556	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQR
+Mb2113c05e9	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+Mb2113c05e9	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-]{1,2}(?:(?=\\w)|(?<=\\w))b
+M6a2a928366	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\w+\\s[0-9](?:$|\\s)
+M6a2a928366	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+\\s[0-9](?:$|\\s)
+Ffbda131ca0	gcc	base	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[\\t|]x
+Ffbda131ca0	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[\\t|]x
+F8baf44e611	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[.!?]x
+F8baf44e611	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[.!?]x
+F0f5253002c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[<>]q?z
+F0f5253002c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[<>]q?z
+F05ec68c3ea	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[\\w.]+[@#][0-9]{2}
+F05ec68c3ea	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[@#][0-9]{2}
+F980df9eb89	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[0-3]\\s
+F980df9eb89	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[0-3]\\s
+Fb5c0ec7e02	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[,;][a-z]
+Fb5c0ec7e02	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[,;][a-z]
+F2e040dba6d	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+[@#]\\s
+F2e040dba6d	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[@#]\\s
+F2116c9d9e5	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+[,;]q?z
+F2116c9d9e5	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+[,;]q?z
+Fd6ee678ef1	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\w+[@#]q?z
+Fd6ee678ef1	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+[@#]q?z
+F3abc2faf18	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:[a-z]+-)*[a-z]+[XYZ]\\s
+F3abc2faf18	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:[a-z]+-)*[a-z]+[XYZ]\\s
+Fb2fdc4a7e9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[%&*][0-9]{2}
+Fb2fdc4a7e9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[%&*][0-9]{2}
+F6c2fe64e7e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[\\w.]+[$^~]q?z
+F6c2fe64e7e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[$^~]q?z
+F90764ba9c4	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[A-Za-z]+[\\]{}]q?z
+F90764ba9c4	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[\\]{}]q?z
+F5f6c8ac279	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[\\w.]+[\\]{}]x
+F5f6c8ac279	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[\\]{}]x
+F861c9f2719	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[A-Za-z]+[.!?]\\d
+F861c9f2719	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[A-Za-z]+[.!?]\\d
+F500c797e59	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[_=]q?z
+F500c797e59	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[_=]q?z
+J390d3cd64	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a|\\b)+(?1)b
+J390d3cd64	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a|\\b)+(?1)b
+Ja71d852c9	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|b)[a-c]+\\d
+Ja71d852c9	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|b)[a-c]+\\d
+F3c8535e6da	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+[0-3]q?z
+F3c8535e6da	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+[0-3]q?z
+F81f8631b34	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[;:][0-9]{2}
+F81f8631b34	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[;:][0-9]{2}
+Ffdd9436262	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[\\t|]x
+Ffdd9436262	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[\\t|]x
+F1776d6c90f	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[_=]
+F1776d6c90f	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[_=]
+Fd18d5238d0	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+[\\]{}]
+Fd18d5238d0	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[\\]{}]
+F3e1956a18d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+[,;]q?z
+F3e1956a18d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+[,;]q?z
+F62ac047a4a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[@#]\\s
+F62ac047a4a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[@#]\\s
+Ff9717711f4	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]{2,}[0-3]\\s
+Ff9717711f4	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]{2,}[0-3]\\s
+Fb2028d40d7	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]{2,}[$^~][0-9]{2}
+Fb2028d40d7	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]{2,}[$^~][0-9]{2}
+F5348f52f5b	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]{2,}[$^~][0-9]{2}
+F5348f52f5b	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]{2,}[$^~][0-9]{2}
+Fd16f431d1e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab)+[\\t|][a-z]
+Fd16f431d1e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab)+[\\t|][a-z]
+F7885aa707e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[\\t|][0-9]{2}
+F7885aa707e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[\\t|][0-9]{2}
+Fc109c6f78a	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-f]+[@#]x
+Fc109c6f78a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-f]+[@#]x
+Fa9f66dcf20	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[@#]q?z
+Fa9f66dcf20	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[@#]q?z
+F2576a4d5f3	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[<>]\\s
+F2576a4d5f3	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[<>]\\s
+F8cc5086c18	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[\\]{}]\\s
+F8cc5086c18	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[\\]{}]\\s
+M8207b35d4c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(\\p{Lowercase}+)(\\p{Uppercase})
+M8207b35d4c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(\\p{Lowercase}+)(\\p{Uppercase})
+M4833b62c12	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:\\b(?<!a)a|a[xy]a|\\ba)z
+M4833b62c12	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:\\b(?<!a)a|a[xy]a|\\ba)z
+M48a74dbccf	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|x)q[^;]*;(?:$|\\s)
+M48a74dbccf	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|x)q[^;]*;(?:$|\\s)
+M21df43162c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:abcd|abc|ab|a){17}z
+M21df43162c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:abcd|abc|ab|a){17}z
+M2e796b90bf	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:x(?:y)*z|w(?:y)*z)
+M2e796b90bf	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:x(?:y)*z|w(?:y)*z)
+Md120851a77	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=\\w)-*a
+Md120851a77	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=\\w)-*a
+Mea0bbb7b1c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]*aa[bc]
+Mea0bbb7b1c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]*aa[bc]
+M138f487512	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJ
+M138f487512	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJ
+M6ef72ade35	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQR
+M6ef72ade35	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQR
+Md499d2e6a4	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\bab(?:cab)*d
+Md499d2e6a4	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\bab(?:cab)*d
+M6d369c362f	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a*(?<=a)b
+M6d369c362f	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a*(?<=a)b
+M8d8dc22085	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a+xyz
+M8d8dc22085	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a+xyz
+M481f0c5e69	gcc	base	1	2.00	1 loop(s): 2.00	2.00	abc*
+M481f0c5e69	gcc	new	1	1.00	1 loop(s): 1.00	1.00	abc*
+Meee95c2922	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{3,}c
+Meee95c2922	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{3,}c
+M778b640c12	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:\\b|xy)a
+M778b640c12	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:\\b|xy)a
+M41db4df0f9	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:abz|x(?<=[ab])|\\bz)y
+M41db4df0f9	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:abz|x(?<=[ab])|\\bz)y
+M9d928b2e52	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=[0-9a-f])x(?=[a-z_])
+M9d928b2e52	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=[0-9a-f])x(?=[a-z_])
+M847eea1abb	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCD
+M847eea1abb	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCD
+M23c04f6bef	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKL
+M23c04f6bef	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKL
+Mfd2dc03495	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mfd2dc03495	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRST
+M9071f18683	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\W+?(?:(?!a)|)a
+M9071f18683	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\W+?(?:(?!a)|)a
+M3d5f729d62	gcc	base	1	2.00	1 loop(s): 2.00	2.00	((a)|ab){11,19}c
+M3d5f729d62	gcc	new	1	1.00	1 loop(s): 1.00	1.00	((a)|ab){11,19}c
+M1c49face58	gcc	base	1	2.00	1 loop(s): 2.00	2.00	((a)|bc){9,20}d
+M1c49face58	gcc	new	1	1.00	1 loop(s): 1.00	1.00	((a)|bc){9,20}d
+M8abff93a3c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:(x{2,3})|(y))z
+M8abff93a3c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:(x{2,3})|(y))z
+Mf2331bf7ae	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|b)[a-c]+\\d
+Mf2331bf7ae	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|b)[a-c]+\\d
+Mcab45247f1	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:abcd|abc|ab|a){17}z
+Mcab45247f1	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:abcd|abc|ab|a){17}z
+M471bb070c6	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:x(?:y)*z|w(?:y)*z)
+M471bb070c6	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:x(?:y)*z|w(?:y)*z)
+M717fb1d373	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=\\w) *a
+M717fb1d373	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=\\w) *a
+M4d758ba44a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?>a+)c
+M4d758ba44a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?>a+)c
+M97a50f4d67	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(\\p{Lowercase}+)(\\p{Uppercase})
+M97a50f4d67	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(\\p{Lowercase}+)(\\p{Uppercase})
+M507638e8ce	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+)b((?1))d(?2)a
+M507638e8ce	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+)b((?1))d(?2)a
+Mebeee29fa9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+?)b
+Mebeee29fa9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+?)b
+Mfe81d4d934	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a{3,}c)
+Mfe81d4d934	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a{3,}c)
+Ma10a314fa0	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]*aa[bc]
+Ma10a314fa0	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]*aa[bc]
+M778ed8ef21	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJ
+M778ed8ef21	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJ
+M5f87fadacc	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQR
+M5f87fadacc	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQR
+Mdbd30b7266	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\bab(?:cab)*d
+Mdbd30b7266	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\bab(?:cab)*d
+M3e4fba5ef8	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a(b|c)*d
+M3e4fba5ef8	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a(b|c)*d
+M7b1e6a69a5	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a++c
+M7b1e6a69a5	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a++c
+M0dca15c9e1	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab(?:c|){2}de
+M0dca15c9e1	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab(?:c|){2}de
+Me99672cf6f	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{2,2}b{0,4}c
+Me99672cf6f	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{2,2}b{0,4}c
+M14d2782443	gcc	base	1	2.00	1 loop(s): 2.00	2.00	qz\\w*x(?=yz)
+M14d2782443	gcc	new	1	1.00	1 loop(s): 1.00	1.00	qz\\w*x(?=yz)
+M829195420a	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:(?:c|xbx){1}){0,4}?(?:b|c)d
+M829195420a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:(?:c|xbx){1}){0,4}?(?:b|c)d
+Ma574ba67c8	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|,)a
+Ma574ba67c8	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|,)a
+M4a42eed4df	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:ab|cd|aqr|cst){8}z
+M4a42eed4df	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:ab|cd|aqr|cst){8}z
+M7176798a9b	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=\\w) *(a)
+M7176798a9b	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=\\w) *(a)
+Mda926ba20e	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]
+Mda926ba20e	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	([aeiou])[bcdfg][hjklm][npqrs][tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]
+M7ea6678bfe	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABC
+M7ea6678bfe	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABC
+Mcaaf419b0e	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJK
+Mcaaf419b0e	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJK
+M150a2ef9e4	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRS
+M150a2ef9e4	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRS
+M2ca27b4c10	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]*\\b[0-9]
+M2ca27b4c10	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]*\\b[0-9]
+M7b15ddc224	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	a*(?<!b)c
+M7b15ddc224	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	a*(?<!b)c
+F2bb03b033d	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[;:]q?z
+F2bb03b033d	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[;:]q?z
+Fbccc7c783b	gcc	base	1	1.00	1 loop(s): 1.00	1.00	[0-9]+[<>]x
+Fbccc7c783b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+[<>]x
+F69895ccdc2	gcc	base	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[$^~]x
+F69895ccdc2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[$^~]x
+F554f82f372	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[.!?][0-9]{2}
+F554f82f372	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[.!?][0-9]{2}
+F33e2f67ca9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\w+[$^~]\\d
+F33e2f67ca9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\w+[$^~]\\d
+F84808f7df7	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:[a-z]+-)*[a-z]+[<>][0-9]{2}
+F84808f7df7	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[<>][0-9]{2}
+Fd66860e1e7	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[;:]x
+Fd66860e1e7	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[;:]x
+Fe0a7c1aa04	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[\\t|]\\s
+Fe0a7c1aa04	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[\\t|]\\s
+F3bbc2de721	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-f]+[QJZ]x
+F3bbc2de721	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-f]+[QJZ]x
+F0dc8f7c1e9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-f]+[XYZ]
+F0dc8f7c1e9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-f]+[XYZ]
+F0d13e0b336	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:[a-z]+-)*[a-z]+[@#]\\d
+F0d13e0b336	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[@#]\\d
+Faace76627e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+[\\t|]\\s
+Faace76627e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+[\\t|]\\s
+Fc69a03bd70	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[;:][0-9]{2}
+Fc69a03bd70	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[;:][0-9]{2}
+F20e1885e39	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+[%&*]\\d
+F20e1885e39	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+[%&*]\\d
+F2a72d0c81b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[\\]{}]q?z
+F2a72d0c81b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[\\]{}]q?z
+Fd16f5cb909	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[,;]q?z
+Fd16f5cb909	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[,;]q?z
+J3f97a2cc9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(\\p{Lowercase}+)\\p{Uppercase}
+J3f97a2cc9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(\\p{Lowercase}+)\\p{Uppercase}
+Jab35df70b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+Jab35df70b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+Fc75fa38710	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+[A-F]
+Fc75fa38710	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+[A-F]
+F9dfa3a91cd	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[\\w.]+[$^~]
+F9dfa3a91cd	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[$^~]
+F67296718d2	gcc	base	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[,;]q?z
+F67296718d2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[,;]q?z
+F9f31b2a5ac	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[A-Za-z]+[,;]
+F9f31b2a5ac	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[A-Za-z]+[,;]
+F1b6cb3daeb	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\w+[\\]{}][0-9]{2}
+F1b6cb3daeb	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\w+[\\]{}][0-9]{2}
+Fa4e3155d78	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[A-Za-z]+[$^~]
+Fa4e3155d78	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[$^~]
+F4084ab1910	gcc	base	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[0-3]q?z
+F4084ab1910	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[0-3]q?z
+F4b101ac522	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:[a-z]+-)*[a-z]+[_=]
+F4b101ac522	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:[a-z]+-)*[a-z]+[_=]
+F4170f28eae	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+\\s[<>][0-9]{2}
+F4170f28eae	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[<>][0-9]{2}
+F36f7200784	gcc	base	1	2.00	1 loop(s): 2.00	2.00	x[a-c]*[$^~]
+F36f7200784	gcc	new	1	1.00	1 loop(s): 1.00	1.00	x[a-c]*[$^~]
+F73039df9e8	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[0-3]x
+F73039df9e8	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[0-3]x
+F208e54e96d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[\\w.]+[\\]{}]\\s
+F208e54e96d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[\\]{}]\\s
+F90e04e4e98	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\w+[$^~][a-z]
+F90e04e4e98	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+[$^~][a-z]
+F197e1da35b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[.!?]
+F197e1da35b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[.!?]
+F98474cc1ed	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-f]+[\\t|]
+F98474cc1ed	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-f]+[\\t|]
+F5d5c705390	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[\\w.]+[;:][a-z]
+F5d5c705390	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[;:][a-z]
+M772d186931	gcc	base	1	1.00	1 loop(s): 1.00	1.00	[0-9]*aa[bc]
+M772d186931	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]*aa[bc]
+Mc4930a15b2	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:\\b|a)+?b
+Mc4930a15b2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:\\b|a)+?b
+M9b54b98536	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a+(?:\\b|)|ab)+c
+M9b54b98536	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a+(?:\\b|)|ab)+c
+M53cdbf4851	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:abz|x(?<=[ab])|\\bz)y
+M53cdbf4851	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:abz|x(?<=[ab])|\\bz)y
+M75c17cffd9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:xxxxx|y)z
+M75c17cffd9	gcc	new	2	1.00	1 loop(s): 1.00	1.00	(?:xxxxx|y)z
+Me5a82bb7eb	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=\\w)\\W*x\\b
+Me5a82bb7eb	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=\\w)\\W*x\\b
+M57e0bef32e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABC
+M57e0bef32e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABC
+Mb6ddf2c6e4	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJK
+Mb6ddf2c6e4	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJK
+M22095fe32f	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRS
+M22095fe32f	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRS
+Mfbec41379f	gcc	base	1	1.00	1 loop(s): 1.00	1.00	\\bitem(?:xitem)* done
+Mfbec41379f	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\bitem(?:xitem)* done
+M10baece174	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a*ab
+M10baece174	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a*ab
+M5f1373fd2b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab(?:c?){2}de
+M5f1373fd2b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab(?:c?){2}de
+M606a363bf0	gcc	base	1	2.00	1 loop(s): 2.00	2.00	abcd\\b|ab(?=cd)d*
+M606a363bf0	gcc	new	1	1.00	1 loop(s): 1.00	1.00	abcd\\b|ab(?=cd)d*
+M6a53a22cb2	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{8,}?b
+M6a53a22cb2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{8,}?b
+Mb253d09f6d	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|,)[a-c]+\\d
+Mb253d09f6d	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|,)[a-c]+\\d
+M486e97ff4c	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:ab|c){2,3}d
+M486e97ff4c	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:ab|c){2,3}d
+Mc14cc1caed	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=[ab])\\W*?b
+Mc14cc1caed	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=[ab])\\W*?b
+M74c8977f8a	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDE
+M74c8977f8a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDE
+M16e8bfbc81	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLM
+M16e8bfbc81	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLM
+M95abda825d	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+M95abda825d	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+M9c5a0bb16c	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\W{2}(?:\\b|\\B)b
+M9c5a0bb16c	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\W{2}(?:\\b|\\B)b
+M8d9a6d96d4	gcc	base	1	2.00	1 loop(s): 2.00	2.00	((a)|ab){12}c
+M8d9a6d96d4	gcc	new	1	1.00	1 loop(s): 1.00	1.00	((a)|ab){12}c
+M7f0b9b17df	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?+1)a(a+)b
+M7f0b9b17df	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?+1)a(a+)b
+Mf0c96f1240	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:\\b(?<!a)a|a[xy]a|\\ba)z
+Mf0c96f1240	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:\\b(?<!a)a|a[xy]a|\\ba)z
+M433fbf26f9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|x)q[^;]*;(?:$|\\s)
+M433fbf26f9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|x)q[^;]*;(?:$|\\s)
+M1cddc217e3	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:abz|x(?<=[ab])|\\bz)y
+M1cddc217e3	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:abz|x(?<=[ab])|\\bz)y
+M6602422db5	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:xxxxx|y)z
+M6602422db5	gcc	new	2	1.00	1 loop(s): 1.00	1.00	(?:xxxxx|y)z
+Me47070469d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=\\w)-*a
+Me47070469d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=\\w)-*a
+Ma4b9e6da86	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?P<n>a)+d
+Ma4b9e6da86	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?P<n>a)+d
+M85c53f6916	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(\\p{Lowercase}+)\\p{Uppercase}
+M85c53f6916	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(\\p{Lowercase}+)\\p{Uppercase}
+Mbf571f7ab6	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+)b((?1))d(?:a(?2)){2}e
+Mbf571f7ab6	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+)b((?1))d(?:a(?2)){2}e
+M0d36eba33a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+?)b((?1))d(?2)
+M0d36eba33a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+?)b((?1))d(?2)
+M1d04abe564	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a{8,}?)b
+M1d04abe564	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a{8,}?)b
+M7401cdb91e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABC
+M7401cdb91e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABC
+M480802d821	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJK
+M480802d821	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJK
+M4955f16a3b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRS
+M4955f16a3b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRS
+M11ce770834	gcc	base	1	1.00	1 loop(s): 1.00	1.00	\\bitem(?:xitem)* done
+M11ce770834	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\bitem(?:xitem)* done
+M7c90385bc6	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a(b|c)+d
+M7c90385bc6	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a(b|c)+d
+M17bc6e42cf	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a+?(?:)b
+M17bc6e42cf	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a+?(?:)b
+M5a8828520e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab(?:|x)cd
+M5a8828520e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab(?:|x)cd
+M56afb73da9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{2,}+b
+M56afb73da9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{2,}+b
+Mb97e739db5	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	((a)|b){1,3}?c
+Mb97e739db5	gcc	new	4	1.00	3 loop(s): 1.00 1.00 1.00	1.00	((a)|b){1,3}?c
+Mf70ea13bfb	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:(?<=a)|x)b
+Mf70ea13bfb	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:(?<=a)|x)b
+Me6cdbc911a	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|,)a.*zz
+Me6cdbc911a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|,)a.*zz
+M978c2cfbb6	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:cat|cats|dog|dogs){12}z
+M978c2cfbb6	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:cat|cats|dog|dogs){12}z
+M5b9ab8caa8	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=\\w) *a
+M5b9ab8caa8	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=\\w) *a
+Md1f0bb60f3	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+Md1f0bb60f3	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(\\b[aeiou][bcdfg]+)[hjklm]*?[npqrs]{2,3}[tvwxz][AEIOU][BCDFG][HJKLM][NPQRS][TVWXZ][02468]\\b
+M392381c33b	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCD
+M392381c33b	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCD
+M3f36d2813d	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKL
+M3f36d2813d	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKL
+Mbf2fc952e1	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mbf2fc952e1	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRST
+M84cba0b179	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[\xce\xb1-\xcf\x89]+([\xce\xb1-\xcf\x89])x[\xce\xb1-\xcf\x89]
+M84cba0b179	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[\xce\xb1-\xcf\x89]+([\xce\xb1-\xcf\x89])x[\xce\xb1-\xcf\x89]
+F7ad110aa16	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]{2,}[A-Z]\\d
+F7ad110aa16	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]{2,}[A-Z]\\d
+F9be1627902	gcc	base	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[A-F]q?z
+F9be1627902	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[A-F]q?z
+F1fabe882af	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[\\w.]+[\\]{}][0-9]{2}
+F1fabe882af	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[\\]{}][0-9]{2}
+F555b08eb57	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[A-Za-z]+[$^~]\\d
+F555b08eb57	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[$^~]\\d
+F58ecfbc303	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[A-F]\\s
+F58ecfbc303	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[A-F]\\s
+Fdbed8b698c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[,;][0-9]{2}
+Fdbed8b698c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[,;][0-9]{2}
+F00eba2bded	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[A-Za-z]+[\\]{}][0-9]{2}
+F00eba2bded	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[\\]{}][0-9]{2}
+Fc4cd6d304f	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[$^~]x
+Fc4cd6d304f	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[$^~]x
+F4e2c14d503	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\d{2,}[$^~]\\s
+F4e2c14d503	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\d{2,}[$^~]\\s
+F673fa2448a	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+\\s[;:]
+F673fa2448a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[;:]
+Fbf43205715	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\d{2,}[@#]x
+Fbf43205715	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\d{2,}[@#]x
+Fe85d7f183d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[A-Za-z]+[;:][0-9]{2}
+Fe85d7f183d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[;:][0-9]{2}
+Fff80476f74	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\w+[\\t|][a-z]
+Fff80476f74	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\w+[\\t|][a-z]
+F88ff94fe93	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:[a-z]+-)*[a-z]+[_=]\\s
+F88ff94fe93	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:[a-z]+-)*[a-z]+[_=]\\s
+F9b942bf9b2	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[\\t|]\\d
+F9b942bf9b2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[\\t|]\\d
+Fec18ed733c	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\d{2,}[A-Z]\\s
+Fec18ed733c	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\d{2,}[A-Z]\\s
+J5825bc97d	gcc	base	1	1.00	1 loop(s): 1.00	1.00	[0-9]*aa[bc]
+J5825bc97d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]*aa[bc]
+Jb17e7fcdd	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|,)[a-c]+\\d
+Jb17e7fcdd	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|,)[a-c]+\\d
+F304e63b24d	gcc	base	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+F304e63b24d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+Fec30945025	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+\\s[XYZ][0-9]{2}
+Fec30945025	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[XYZ][0-9]{2}
+Fbc545e7cb8	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[.!?]q?z
+Fbc545e7cb8	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[.!?]q?z
+Fc87611b297	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+Fc87611b297	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+F662b1192e1	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:[a-z]+-)*[a-z]+[;:][a-z]
+F662b1192e1	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:[a-z]+-)*[a-z]+[;:][a-z]
+F24abbbb980	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab)+[,;]\\s
+F24abbbb980	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab)+[,;]\\s
+Ff7b6ad8634	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[,;]\\s
+Ff7b6ad8634	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[,;]\\s
+F9e9d11dcc5	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-f]+[@#][a-z]
+F9e9d11dcc5	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-f]+[@#][a-z]
+Fc17ef9a390	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+[\\]{}][0-9]{2}
+Fc17ef9a390	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+[\\]{}][0-9]{2}
+F33fee6bacb	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:[a-z]+-)*[a-z]+[$^~]q?z
+F33fee6bacb	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[$^~]q?z
+Fae6e1c6643	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\w+[@#][0-9]{2}
+Fae6e1c6643	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+[@#][0-9]{2}
+F18b650d7fd	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab)+[;:]q?z
+F18b650d7fd	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab)+[;:]q?z
+F6715f097e1	gcc	base	1	2.00	1 loop(s): 2.00	2.00	x[a-c]*[<>]\\d
+F6715f097e1	gcc	new	1	1.00	1 loop(s): 1.00	1.00	x[a-c]*[<>]\\d
+Ff6e7e1592e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[.!?]q?z
+Ff6e7e1592e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[.!?]q?z
+F1af5253876	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[@#]
+F1af5253876	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[@#]
+F3ce71020ee	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-f]+[\\]{}][0-9]{2}
+F3ce71020ee	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-f]+[\\]{}][0-9]{2}
+M8efc840a8b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{L}+[.?!]
+M8efc840a8b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{L}+[.?!]
+Mceefc28dd7	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:\\b|x)y
+Mceefc28dd7	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:\\b|x)y
+M381f85c8b0	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a+)+b
+M381f85c8b0	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a+)+b
+M1c4f2d88e5	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab|c){2,3}d
+M1c4f2d88e5	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab|c){2,3}d
+Meb06842535	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:xxxxx|y){3,4}z
+Meb06842535	gcc	new	2	1.00	1 loop(s): 1.00	1.00	(?:xxxxx|y){3,4}z
+M0a1f03da24	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=\\w)\\s*?a
+M0a1f03da24	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=\\w)\\s*?a
+M1e00c04dd3	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCD
+M1e00c04dd3	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCD
+M3f80e1ea9a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKL
+M3f80e1ea9a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKL
+Mb08e8da1cd	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mb08e8da1cd	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRST
+Md7de0b9105	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d*xyz(?=abcd)
+Md7de0b9105	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d*xyz(?=abcd)
+M72d3980d0a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a++b
+M72d3980d0a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a++b
+M8b84481732	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab(?:cd){0,2}ef
+M8b84481732	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab(?:cd){0,2}ef
+Mb2d34219de	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{1,3}?c
+Mb2d34219de	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{1,3}?c
+M12c02b5380	gcc	base	1	2.00	1 loop(s): 2.00	2.00	qz\\w*x(?=yz)
+M12c02b5380	gcc	new	1	1.00	1 loop(s): 1.00	1.00	qz\\w*x(?=yz)
+M8bdc31c80e	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|,)a
+M8bdc31c80e	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|,)a
+M51fca69540	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:ab|cd|aqr|cst){8}z
+M51fca69540	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:ab|cd|aqr|cst){8}z
+M0e3d5bbd84	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=\\w) *a
+M0e3d5bbd84	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=\\w) *a
+M2415069417	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEF
+M2415069417	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEF
+Mc3ad1f9f51	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMN
+Mc3ad1f9f51	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMN
+M769de03d47	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+M769de03d47	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+M02e28b378e	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\b\\d*eee\\W
+M02e28b378e	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\b\\d*eee\\W
+M77c3ea88c3	gcc	base	1	2.00	1 loop(s): 2.00	2.00	((a)|ab){16}c
+M77c3ea88c3	gcc	new	1	1.00	1 loop(s): 1.00	1.00	((a)|ab){16}c
+M4c5c0bf032	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?1)a((?2))c(a+)b
+M4c5c0bf032	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?1)a((?2))c(a+)b
+M779c598a3e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:\\b|a)+?b
+M779c598a3e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:\\b|a)+?b
+M0d53409e2b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a+(?:\\b|)|ab)+c
+M0d53409e2b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a+(?:\\b|)|ab)+c
+M5344e99bf7	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab|c){2,3}d
+M5344e99bf7	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab|c){2,3}d
+M0a705fa70a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:xxxxx|y){3,4}z
+M0a705fa70a	gcc	new	2	1.00	1 loop(s): 1.00	1.00	(?:xxxxx|y){3,4}z
+Mcc94702e93	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=\\w)\\W*x\\b
+Mcc94702e93	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=\\w)\\W*x\\b
+M7ac59b6957	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?P<n>a+)b(?P>n)a
+M7ac59b6957	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?P<n>a+)b(?P>n)a
+M9bc1d81712	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(^a|b)c
+M9bc1d81712	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(^a|b)c
+Ma3c9476db7	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+)b((?1)|cb)d(?2)a
+Ma3c9476db7	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+)b((?1)|cb)d(?2)a
+M5289361afb	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+?)b(?1)
+M5289361afb	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+?)b(?1)
+M9599c04b21	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a|aa)+b
+M9599c04b21	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a|aa)+b
+M5dabb948dc	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCD
+M5dabb948dc	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCD
+Mb6f5149a1f	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKL
+Mb6f5149a1f	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKL
+Mea7ebd7b4e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRST
+Mea7ebd7b4e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRST
+M5a2d51b870	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d*xyz(?=abcd)
+M5a2d51b870	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d*xyz(?=abcd)
+Mfff6f3356f	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a(x?)b
+Mfff6f3356f	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a(x?)b
+M9431d8af6e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a+?b
+M9431d8af6e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a+?b
+M17b0dae5e2	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab*c
+M17b0dae5e2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab*c
+M55f1806220	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{2,}?(?:\\b|)b
+M55f1806220	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{2,}?(?:\\b|)b
+M22441a78e6	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	((a)|bc){12}d
+M22441a78e6	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	((a)|bc){12}d
+M609702e572	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:(x{2,3})|(y))z
+M609702e572	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:(x{2,3})|(y))z
+Mf78a84e882	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|,)x
+Mf78a84e882	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|,)x
+M81e56c0dc9	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:x(?:y)*z|w(?:y)*z)
+M81e56c0dc9	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:x(?:y)*z|w(?:y)*z)
+M550ece5be5	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=\\w)-*a
+M550ece5be5	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=\\w)-*a
+M509e325727	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(\\w+)\\s(\\w+)
+M509e325727	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(\\w+)\\s(\\w+)
+M9d05a9c782	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDE
+M9d05a9c782	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDE
+M6db8409840	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLM
+M6db8409840	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLM
+M0d8a00cc3a	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+M0d8a00cc3a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+M82c41392fd	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\W+?(?:(?!a)|)a
+M82c41392fd	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\W+?(?:(?!a)|)a
+F5d5cb8163f	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+[QJZ]\\d
+F5d5cb8163f	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+[QJZ]\\d
+F0897f2a2ab	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-f]+[;:][0-9]{2}
+F0897f2a2ab	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-f]+[;:][0-9]{2}
+F2c96453261	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[<>]
+F2c96453261	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[<>]
+F07fb2a9b81	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[A-Za-z]+[,;][0-9]{2}
+F07fb2a9b81	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[,;][0-9]{2}
+Fea07faf839	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[XYZ][a-z]
+Fea07faf839	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[XYZ][a-z]
+Fee408c9ec6	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[0-3][0-9]{2}
+Fee408c9ec6	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[0-3][0-9]{2}
+Fc1c4fabfa5	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[\\]{}][0-9]{2}
+Fc1c4fabfa5	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[\\]{}][0-9]{2}
+Fcdc109fe7b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-f]+[XYZ]x
+Fcdc109fe7b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-f]+[XYZ]x
+F56e194451d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[0-3][a-z]
+F56e194451d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[0-3][a-z]
+F850c52afbc	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[A-Za-z]+[<>]x
+F850c52afbc	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[A-Za-z]+[<>]x
+F66f5a5f451	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\w+[,;][0-9]{2}
+F66f5a5f451	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+[,;][0-9]{2}
+Fbac0614f27	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-f]+[QJZ]
+Fbac0614f27	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-f]+[QJZ]
+F57e6f40503	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:[a-z]+-)*[a-z]+[_=]x
+F57e6f40503	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[_=]x
+Fcd3aae3502	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[;:]\\s
+Fcd3aae3502	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[;:]\\s
+F8bcf868933	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[.!?]x
+F8bcf868933	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[.!?]x
+Ff5d719bd7c	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+[,;]\\s
+Ff5d719bd7c	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[,;]\\s
+J708f65037	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?i)sel(?:ab)*ect
+J708f65037	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?i)sel(?:ab)*ect
+F824392bfaf	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[<>][a-z]
+F824392bfaf	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[<>][a-z]
+F1ea30e1abc	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+[.!?][a-z]
+F1ea30e1abc	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+[.!?][a-z]
+F696b091825	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[,;]
+F696b091825	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[,;]
+F0d7a99ce10	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:[a-z]+-)*[a-z]+[0-3][a-z]
+F0d7a99ce10	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[0-3][a-z]
+Fb5ab3fa5af	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+[%&*]q?z
+Fb5ab3fa5af	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+[%&*]q?z
+F0e6e54eb6c	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[\\w.]+[;:]x
+F0e6e54eb6c	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[\\w.]+[;:]x
+F4456f33bb7	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+[%&*][a-z]
+F4456f33bb7	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+[%&*][a-z]
+F40195509b8	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[,;][a-z]
+F40195509b8	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[,;][a-z]
+F108cba6810	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[_=]\\d
+F108cba6810	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[_=]\\d
+F4b5a732e38	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:[a-z]+-)*[a-z]+[%&*]x
+F4b5a732e38	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[%&*]x
+F4e0045a8e6	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[%&*][a-z]
+F4e0045a8e6	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[%&*][a-z]
+F6676579d1f	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:[a-z]+-)*[a-z]+[A-F]\\s
+F6676579d1f	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:[a-z]+-)*[a-z]+[A-F]\\s
+Fa62b7584a1	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+\\s[\\]{}][0-9]{2}
+Fa62b7584a1	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[\\]{}][0-9]{2}
+F12a3805639	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab)+[\\t|]q?z
+F12a3805639	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab)+[\\t|]q?z
+F95abdf204c	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-f]+[;:]\\d
+F95abdf204c	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-f]+[;:]\\d
+Fbda988b244	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-f]+[A-F]q?z
+Fbda988b244	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-f]+[A-F]q?z
+Mdca6116def	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|b)[a-c]+\\d
+Mdca6116def	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|b)[a-c]+\\d
+M2a00c7197d	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|b)[a-c]+\\d
+M2a00c7197d	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|b)[a-c]+\\d
+M118e7ff154	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|,)[a-c]+\\d
+M118e7ff154	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|,)[a-c]+\\d
+Md816a0ae3f	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a+?)+?b
+Md816a0ae3f	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a+?)+?b
+M786e01e7d2	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab|cd|aqr|cst){8}z
+M786e01e7d2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab|cd|aqr|cst){8}z
+M1313e1837f	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:y|xxxxx)z
+M1313e1837f	gcc	new	2	1.00	1 loop(s): 1.00	1.00	(?:y|xxxxx)z
+Mcc4ed747d9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=a)a*b
+Mcc4ed747d9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=a)a*b
+M34a891a6ed	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDE
+M34a891a6ed	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDE
+M45c9f9e419	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLM
+M45c9f9e419	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLM
+M332a2105b5	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+M332a2105b5	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+M373d5cec42	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{L}+[.?!]
+M373d5cec42	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{L}+[.?!]
+M633cc04c42	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a++c
+M633cc04c42	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a++c
+M62024df8ed	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab(?:c|){2}de
+M62024df8ed	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab(?:c|){2}de
+Md407b61e67	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{2,2}b{0,4}c
+Md407b61e67	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{2,2}b{0,4}c
+Me30700e609	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:(?:c|xbx){1}){0,4}?(?:b|c)d
+Me30700e609	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:(?:c|xbx){1}){0,4}?(?:b|c)d
+M22e6f4613b	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|,)a.*zz
+M22e6f4613b	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|,)a.*zz
+M1ea3daa402	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:cat|cats|dog|dogs){12}z
+M1ea3daa402	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:cat|cats|dog|dogs){12}z
+Ma3770d5ad2	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=\\w)-*a
+Ma3770d5ad2	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=\\w)-*a
+M385df9a2af	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFG
+M385df9a2af	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFG
+Mc47eb7fcc8	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNO
+Mc47eb7fcc8	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNO
+Me349157c7f	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x
+Me349157c7f	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x
+M6f9817d36a	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\s+(?:\\B|)a
+M6f9817d36a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\s+(?:\\B|)a
+Mec2cf43fd7	gcc	base	1	2.00	1 loop(s): 2.00	2.00	((a)|ab){17}c
+Mec2cf43fd7	gcc	new	1	1.00	1 loop(s): 1.00	1.00	((a)|ab){17}c
+Mae4afa2ace	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?1)a(a+)b
+Mae4afa2ace	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?1)a(a+)b
+M0d9f8c4c5c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:\\b|x)y
+M0d9f8c4c5c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:\\b|x)y
+M2e7c95dc71	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a+?)+?b
+M2e7c95dc71	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a+?)+?b
+M81dec7a2e4	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab|cd|aqr|cst){8}z
+M81dec7a2e4	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab|cd|aqr|cst){8}z
+M964625917b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:y|xxxxx)z
+M964625917b	gcc	new	2	1.00	1 loop(s): 1.00	1.00	(?:y|xxxxx)z
+M760f863304	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<=a)a*b
+M760f863304	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=a)a*b
+M4c51b032d1	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?i)sel(?:ab)*ect
+M4c51b032d1	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?i)sel(?:ab)*ect
+M400ddd2fd9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a(?i)b|c)d
+M400ddd2fd9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a(?i)b|c)d
+M53b48ac803	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+)b(?-1)a
+M53b48ac803	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+)b(?-1)a
+M758245504b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+?c)
+M758245504b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+?c)
+M3eed10201e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a|aa|b)+cxyz
+M3eed10201e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a|aa|b)+cxyz
+Mc52adaaa80	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDE
+Mc52adaaa80	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDE
+Me22919c5ab	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLM
+Me22919c5ab	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLM
+Ma84115d6ad	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+Ma84115d6ad	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcde
+M1addffd8d1	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{L}+[.?!]
+M1addffd8d1	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{L}+[.?!]
+M382b4e6329	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a*(?<!b)c
+M382b4e6329	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a*(?<!b)c
+Me4d5099c94	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a+?c
+Me4d5099c94	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a+?c
+Me03779e3a5	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab.*xyzw
+Me03779e3a5	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab.*xyzw
+Mfd571d663d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{2,}?b
+Mfd571d663d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{2,}?b
+M0f25b66ce1	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	((a)|bc){9,20}d
+M0f25b66ce1	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	((a)|bc){9,20}d
+Mbde53078e9	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:\\b(?<!a)|xxy)a
+Mbde53078e9	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:\\b(?<!a)|xxy)a
+Mf7b7da2085	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|b)[a-c]+\\d
+Mf7b7da2085	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|b)[a-c]+\\d
+M787dba09f5	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:xxxxx|y)z
+M787dba09f5	gcc	new	6	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:xxxxx|y)z
+M127e08f75c	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=\\w)\\W*x\\b
+M127e08f75c	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=\\w)\\W*x\\b
+Mb4c44a1fce	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(^a|b)c
+Mb4c44a1fce	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(^a|b)c
+Mf28d19d64e	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEF
+Mf28d19d64e	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEF
+Mae571427ef	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMN
+Mae571427ef	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMN
+Mf251bcf6ef	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Mf251bcf6ef	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Meaab1f5196	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\W{2}(?:\\b|\\B)b
+Meaab1f5196	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\W{2}(?:\\b|\\B)b
+Fca30e1f1f9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+[QJZ]
+Fca30e1f1f9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+[QJZ]
+F6ba69451d8	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab)+[@#][a-z]
+F6ba69451d8	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab)+[@#][a-z]
+F0f94fd5f2c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[%&*]\\s
+F0f94fd5f2c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[%&*]\\s
+F887c6ad36c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[$^~][a-z]
+F887c6ad36c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[$^~][a-z]
+F1c7662389e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[@#]q?z
+F1c7662389e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[@#]q?z
+F1ef8d5558e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\w+[;:][a-z]
+F1ef8d5558e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\w+[;:][a-z]
+F4dcf26c666	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-f]+[XYZ][0-9]{2}
+F4dcf26c666	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-f]+[XYZ][0-9]{2}
+F17c7d8e3cd	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[\\p{Lu}][0-9]{2}
+F17c7d8e3cd	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[\\p{Lu}][0-9]{2}
+F246942a069	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[;:]\\s
+F246942a069	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[;:]\\s
+F9a2996ff1d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\w+[;:]\\d
+F9a2996ff1d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\w+[;:]\\d
+F3a09bd854d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[\\w.]+[@#]\\d
+F3a09bd854d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[\\w.]+[@#]\\d
+F7d859f707c	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[;:]x
+F7d859f707c	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[;:]x
+F0fb3f0cba7	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[A-Za-z]+[_=][a-z]
+F0fb3f0cba7	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[_=][a-z]
+F4f8b9f5851	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\d{2,}[_=]q?z
+F4f8b9f5851	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\d{2,}[_=]q?z
+F2825181f21	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[;:]q?z
+F2825181f21	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[;:]q?z
+Fabef8ef419	gcc	base	1	2.00	1 loop(s): 2.00	2.00	x[a-c]*[$^~]\\s
+Fabef8ef419	gcc	new	1	1.00	1 loop(s): 1.00	1.00	x[a-c]*[$^~]\\s
+J7404e4611	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|,)[a-c]+\\d
+J7404e4611	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|,)[a-c]+\\d
+Fa54fbf7bb3	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+[;:]\\s
+Fa54fbf7bb3	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+[;:]\\s
+F6907768a56	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[\\t|][a-z]
+F6907768a56	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[\\t|][a-z]
+Fd2740ee4a5	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\w+[\\t|][0-9]{2}
+Fd2740ee4a5	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+[\\t|][0-9]{2}
+Fbd6dcf72ca	gcc	base	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[,;]x
+Fbd6dcf72ca	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[,;]x
+F80eb00263b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	x[a-c]*[<>][a-z]
+F80eb00263b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	x[a-c]*[<>][a-z]
+F5aa2d6d145	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[A-Za-z]+[\\]{}]
+F5aa2d6d145	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[A-Za-z]+[\\]{}]
+Ffc4d5b08d0	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]{2,}[\\p{Lu}]\\s
+Ffc4d5b08d0	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]{2,}[\\p{Lu}]\\s
+F4934f52338	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+[\\]{}][a-z]
+F4934f52338	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[\\]{}][a-z]
+F52d87b8cdf	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]{2,}[$^~][0-9]{2}
+F52d87b8cdf	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]{2,}[$^~][0-9]{2}
+F96d98afa3c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+[@#][a-z]
+F96d98afa3c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+[@#][a-z]
+Fd983405605	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+\\s[\\t|][a-z]
+Fd983405605	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+\\s[\\t|][a-z]
+F57e1909b21	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-f]+[%&*]\\d
+F57e1909b21	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-f]+[%&*]\\d
+F4a3905e19a	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[@#]x
+F4a3905e19a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[@#]x
+F9d052a7577	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:[a-z]+-)*[a-z]+[\\p{Lu}]\\s
+F9d052a7577	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:[a-z]+-)*[a-z]+[\\p{Lu}]\\s
+Ff6fcd8152c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-z]+\\s[\\]{}]\\s
+Ff6fcd8152c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-z]+\\s[\\]{}]\\s
+Ff8eefa7759	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+[<>]\\s
+Ff8eefa7759	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+[<>]\\s
+Medbfdeaac3	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|,)[a-c]+\\d
+Medbfdeaac3	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|,)[a-c]+\\d
+Mf79b11087e	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?i)sel(?:ab)*ect
+Mf79b11087e	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?i)sel(?:ab)*ect
+Md89076152a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|,)a
+Md89076152a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|,)a
+M1c02f546ae	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a+|\\b)+x
+M1c02f546ae	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a+|\\b)+x
+M75ccdfe4c8	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a{0,2}a)+c
+M75ccdfe4c8	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a{0,2}a)+c
+M810754d8a6	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<!x)hello(?:xhello)*world
+M810754d8a6	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<!x)hello(?:xhello)*world
+Md05ed32ade	gcc	base	1	1.00	1 loop(s): 1.00	1.00	(?<=x)q[^;]*;
+Md05ed32ade	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=x)q[^;]*;
+Maaef93f395	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEF
+Maaef93f395	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEF
+M12fbf4e4ed	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMN
+M12fbf4e4ed	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMN
+Mf27c32a58b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Mf27c32a58b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+M4860ecbfe2	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\s+(?:\\b){0,2}b
+M4860ecbfe2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\s+(?:\\b){0,2}b
+M6c7143b712	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a+?(?:)b
+M6c7143b712	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a+?(?:)b
+Mdaade67d1d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab(?:|x)cd
+Mdaade67d1d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab(?:|x)cd
+M597d2667a3	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{2,}+b
+M597d2667a3	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{2,}+b
+Ma3a26e555f	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:(?<=a)|x)b
+Ma3a26e555f	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:(?<=a)|x)b
+M7c72532327	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|,)x
+M7c72532327	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:^|,)x
+M26b7fed4ad	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:x(?:y)*z|w(?:y)*z)
+M26b7fed4ad	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:x(?:y)*z|w(?:y)*z)
+M4054e743f4	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=\\w)\\W*x\\b
+M4054e743f4	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=\\w)\\W*x\\b
+M1940b3d36b	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGH
+M1940b3d36b	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGH
+Mb9e94c75e2	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOP
+Mb9e94c75e2	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOP
+M19c4ad045a	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[^a]{1,2}(?:|\\b)A
+M19c4ad045a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[^a]{1,2}(?:|\\b)A
+M00ecf9df0e	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\s+(?:\\b){0,2}b
+M00ecf9df0e	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\s+(?:\\b){0,2}b
+M249db100d2	gcc	base	1	2.00	1 loop(s): 2.00	2.00	((a)|ab){9,17}?c
+M249db100d2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	((a)|ab){9,17}?c
+M16b0821d1c	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M16b0821d1c	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:((?:(aaba)|(c){1}+)){1}){2,}?[a-c]d
+M334e424ddd	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:^|,)[a-c]+\\d
+M334e424ddd	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:^|,)[a-c]+\\d
+M9983217958	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a+|\\b)+x
+M9983217958	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a+|\\b)+x
+Mdea449711a	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:a{0,2}a)+c
+Mdea449711a	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:a{0,2}a)+c
+M99dc282ba9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?<!x)hello(?:xhello)*world
+M99dc282ba9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<!x)hello(?:xhello)*world
+M5424f22326	gcc	base	1	1.00	1 loop(s): 1.00	1.00	(?<=x)q[^;]*;
+M5424f22326	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?<=x)q[^;]*;
+Me49ed434a9	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?i:t)(\\d+)y
+Me49ed434a9	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?i:t)(\\d+)y
+M0acd200de4	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a)(?:ab){2,}?ac
+M0acd200de4	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a)(?:ab){2,}?ac
+M7ac357ab0e	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a+)b(?1)+a
+M7ac357ab0e	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a+)b(?1)+a
+M309afc8f25	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(ab|abc)d
+M309afc8f25	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(ab|abc)d
+M0c3616c667	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(a|ba){16,}?c
+M0c3616c667	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(a|ba){16,}?c
+M465547e19d	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEF
+M465547e19d	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEF
+M7bd1718756	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMN
+M7bd1718756	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMN
+Me85b9a88e3	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+Me85b9a88e3	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef
+M6c13aef214	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\s+(?:\\b){0,2}b
+M6c13aef214	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\s+(?:\\b){0,2}b
+M00d65154e8	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a*(?<=A)b
+M00d65154e8	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a*(?<=A)b
+M838caa94b7	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a+b
+M838caa94b7	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a+b
+M4eaa6b4e45	gcc	base	1	2.00	1 loop(s): 2.00	2.00	ab?c
+M4eaa6b4e45	gcc	new	1	1.00	1 loop(s): 1.00	1.00	ab?c
+Mc00dbe80ec	gcc	base	1	2.00	1 loop(s): 2.00	2.00	a{2,}b
+Mc00dbe80ec	gcc	new	1	1.00	1 loop(s): 1.00	1.00	a{2,}b
+Mf8ecefae08	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:(((a){1}|babb|(x))){1}){0,2}?(?:b|c)d
+Mf8ecefae08	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:(((a){1}|babb|(x))){1}){0,2}?(?:b|c)d
+M8befdb960b	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:\\b|a)+?b
+M8befdb960b	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:\\b|a)+?b
+M577e354251	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:^|x)q[^;]*;(?:$|\\s)
+M577e354251	gcc	new	6	?	branch jne before a test of the probed value at 923	1.00	(?:^|x)q[^;]*;(?:$|\\s)
+M74e87251a2	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?:xxxxx|y){3,4}z
+M74e87251a2	gcc	new	4	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?:xxxxx|y){3,4}z
+Mde5c4febdd	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(?<=\\w)\\s*?a
+Mde5c4febdd	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(?<=\\w)\\s*?a
+M534b775fe0	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	(a(?i)b|c)d
+M534b775fe0	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	(a(?i)b|c)d
+M0bbbe951ec	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFG
+M0bbbe951ec	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFG
+M375499d1e2	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[0-9]+ABCDEFGHIJKLMNO
+M375499d1e2	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[0-9]+ABCDEFGHIJKLMNO
+M552eda78c5	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x
+M552eda78c5	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[\\x{4e6b}-\\x{4e6d}\\x{5fd4}]x|[\\x{4e6b}-\\x{4e6c}\\x{5fd6}-\\x{57abb}]x
+M31ebaf020a	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\b\\d*eee\\W
+M31ebaf020a	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\b\\d*eee\\W
+F713fc5bbc2	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:[a-z]+-)*[a-z]+[\\]{}]\\d
+F713fc5bbc2	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:[a-z]+-)*[a-z]+[\\]{}]\\d
+Fe0d2bf4028	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-f]+[\\]{}]\\d
+Fe0d2bf4028	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-f]+[\\]{}]\\d
+F27f7989b50	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[A-Za-z]+[\\t|]
+F27f7989b50	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[A-Za-z]+[\\t|]
+Fdeab26a0ca	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[a-f]+[.!?]
+Fdeab26a0ca	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[a-f]+[.!?]
+F24e685b163	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[;:]
+F24e685b163	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[;:]
+Feff052ea36	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\w+[.!?]\\s
+Feff052ea36	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\w+[.!?]\\s
+F12aec27a18	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+[;:]
+F12aec27a18	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+[;:]
+Ff19b23d992	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\d{2,}[;:]
+Ff19b23d992	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\d{2,}[;:]
+F1b889e3b54	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[<>]\\s
+F1b889e3b54	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[<>]\\s
+Fbeb18c0173	gcc	base	1	2.00	1 loop(s): 2.00	2.00	[0-9]+[A-F]x
+Fbeb18c0173	gcc	new	1	1.00	1 loop(s): 1.00	1.00	[0-9]+[A-F]x
+F0a21b3e8bd	gcc	base	1	2.00	1 loop(s): 2.00	2.00	\\p{Ll}+[<>][0-9]{2}
+F0a21b3e8bd	gcc	new	1	1.00	1 loop(s): 1.00	1.00	\\p{Ll}+[<>][0-9]{2}
+Fa1ee06a11b	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab)+[%&*]q?z
+Fa1ee06a11b	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab)+[%&*]q?z
+F42d1e8d204	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[a-z]+[@#]\\d
+F42d1e8d204	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[a-z]+[@#]\\d
+F47b8dcca71	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	\\p{Ll}+[,;]\\d
+F47b8dcca71	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	\\p{Ll}+[,;]\\d
+Fad840d8d6f	gcc	base	3	2.00	3 loop(s): 2.00 2.00 2.00	2.00	[A-Za-z]+[;:]\\s
+Fad840d8d6f	gcc	new	3	1.00	3 loop(s): 1.00 1.00 1.00	1.00	[A-Za-z]+[;:]\\s
+F2714bb1e63	gcc	base	1	2.00	1 loop(s): 2.00	2.00	(?:ab)+[0-3][a-z]
+F2714bb1e63	gcc	new	1	1.00	1 loop(s): 1.00	1.00	(?:ab)+[0-3][a-z]

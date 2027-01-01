@@ -1,0 +1,8 @@
+leg clang
+compiler Ubuntu clang version 21.1.8 (6ubuntu1)
+box frank-desktop
+layouts 16
+programs 684
+bad 0
+void_layouts 0
+wall_s 484
