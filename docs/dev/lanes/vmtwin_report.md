@@ -114,3 +114,5 @@ From the final commit: one `test` run and one `mechrows` run (S168, S1175 and S6
 ## STATE AT HANDOFF
 
 Done. Last ruling applied: R-END. Nothing owed on the box. Open: the verdicts of the two cloud runs from the final commit, the cloud time of `test-corpus` with the narrow rule, and the 141 rows named under "What was lost". The borrowed copies are returned. A critic round follows.
+
+OWED: none
