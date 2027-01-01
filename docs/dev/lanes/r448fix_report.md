@@ -7,7 +7,7 @@ not read.
 
 ## STATE AT HANDOFF
 
-- OWED: nothing queued on the box. The x86 vector-answer leg (item 5) is main's, on Linux, with the command below. The identity
+- OWED: none queued by this lane. The x86 vector-answer leg (item 5) is main's, on Linux, with the command below. The identity
   pins and regen_pins are main's (item 8). Last ruling read: R-10.
 - **NO EMITTED BYTE MOVED (item 7).** `scripts/emit_sweep.py`, reference 2e68a0b40 (built by the sweep from `git archive`),
   working the fix build: 0 movers in every stream of every run (table below). The FROZEN TEXT stays 2e68a0b40. The swept binary
