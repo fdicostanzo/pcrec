@@ -16,6 +16,7 @@ def _sub(f):
     return g
 VARIANTS = {   # name -> (tn.c text -> tn.c text): ONE change each at the rotated walk line (cause.md section 3)
     'plain': _sub(lambda m: '%swhile (%s) %s++;' % (m[1], m[2], m[3])),                       # B's line under N's prefix (the pipeline's control)
+    'exp1': _sub(lambda m: '%sif (__builtin_expect(%s, 1)) do %s++; while (%s);' % (m[1], m[2], m[3], m[2])),   # N, its guard hinted taken
     'guardwhile': _sub(lambda m: '%sif (%s) while (%s) %s++;' % (m[1], m[2], m[2], m[3])),      # B's loop behind N's guard
 }
 def load():   # the Mac (a dry test of the pipeline only: its driver reads no cycle counter) has no /proc

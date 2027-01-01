@@ -40,7 +40,40 @@ in counters; the rows' own N text, the night's flags, the night's texts from r70
 
 ## 2. The machine code (READ; x86 gcc 15.2 and clang 21, the night's timed objects)
 
-PENDING main's compile-only run (`linux_cmd.sh` at 271acb399).
+Source: main's run of `linux_cmd.sh` (271acb399), lane/r70why-linux 86831002c, `r70why_evidence/linux/r70why_asm.tar.xz`.
+`same-gcc.txt`/`same-clang.txt`: gcc -O2 -c and clang -O2 -c of the night's .c disassemble to the night's TIMED .o on
+1,112 of 1,112 (row, arm) each, so the -g -S read here IS the timed code. jumps.py (taken jumps a byte, steady loop): gcc
+B 2.00 on 531 rows, 1.00 on 25; gcc N 1.00 on 556; clang B and N 1.00 on 556.
+
+**gcc N (M84afe98c2a `tn.s`, line 280 = the walk):** the guard is the top of the outer loop (`.L4`: load, `cmpb $0,
+(landmark_bytes,%rax)`, `je .L7`). The do-while is placed OUT OF LINE, after the function's `ret`:
+`.L95: movzbl; cmpb; jne .L94` / `.L7: addq $1; cmpq; jb .L95; jmp .L47(return 0)` / `.L94: movq %rdx,%r13; jmp .L6`, and
+`.L6` is the hit path (the rewind), which sits right after the guard. A walk of k >= 1 bytes is therefore the guard's `je .L7`
+taken, `jb .L95` taken, (k - 1) times (`jne` not taken, `jb` taken), then `jne .L94` taken and `jmp .L6` taken: **k + 3
+taken jumps**. An empty walk (the guard finds a landmark) is 0 taken jumps: it falls into `.L6`.
+
+**gcc B (M84afe98c2a `ta.s`):** gcc FUSED the walk with the outer loop's resume. `.L4: movzbl; leaq landmark_bytes; movq;
+addq $1; cmpb; je .L6` / `.L6: cmpq %r14,%r10; jb .L4`, and every `landmark_position++; continue` of the candidate paths jumps
+to `.L6` (lines 302 and 332 land there). A walked byte is 2 taken jumps (`je .L6`, `jb .L4`). The stop (a landmark) is the
+`je` not taken: it FALLS THROUGH into the hit path. **A walk of k bytes is 2k taken jumps.** This is B on 531 rows (jumps.py
+2.00). On the other 25 rows (e.g. M5424f22326 `ta.s` line 311), B is a tight loop `.L29: cmpq; jnb; .L28: movzbl; movq;
+addq; cmpb; je .L29` (1 taken jump a byte), whose stop also falls through. **A walk of k bytes is k taken jumps.** N there has
+the same out-of-line shape as above (`je .L29`, `jne .L156`, `jne .L155`, a trampoline back): k + 3.
+
+**So N - B in taken jumps, a walk of k >= 1 bytes: 3 - k where B walks at 2 jumps a byte, +3 where B walks at 1; 0 for an
+empty walk.** On the night's texts (`jumpmodel.py`: N - B jumps a unit = 3 * (entries - empty walks) - (J_B - 1) * walked):
+30 of the 32 LOSS cells have N - B > 0 jumps, with 794 false alarms of 4,752 cells. Cells over 0.10 jumps a byte: 597,
+measured N - B median +0.034 cycles a byte; the rest: median -1.001. The jumps are necessary for a loss, but they are not
+sufficient: a taken jump is not a fixed number of cycles once the candidate path is long. The 2 LOSS cells with N - B <= 0
+jumps: M341144fab5 and M83343ce7be dense (+0.00: every walk there is 3 bytes, equal jumps), +0.22 cycles a byte measured:
+NOT EXPLAINED by the jumps (the register allocation of the candidate path differs between the arms; not read further).
+
+Why B is 3 or 4 cycles a byte on many rows with 2 jumps a byte (M84afe98c2a 3.0, Ja71d852c9 4.0), and N is 1.0 with 1 jump
+and 4 instructions: B's fused loop is 8 instructions with the `leaq` of the table REMATERIALISED each byte (register
+pressure: the outer loop's live values). That the extra cycle or two is this, and not the placement, is NOT READ (a hypothesis).
+
+**clang 21 (both arms 1 jump a byte):** clang already rotates B's loop. N's text changes nothing a byte and adds a cost
+per CALL (section 1: +2.6 to +2.9 cycles a call on shfox/shmix, -0.11 an entry on dense). READ in section 2b below.
 
 ## 3. Predictions (written BEFORE any hand timing; committed before timing_cmd.sh runs)
 
@@ -78,3 +111,23 @@ K bytes; the others walk K + 0.5 .. K + 2. Figure: N - B in cycles a byte, the m
   - If N pays only when a walk runs at least one byte (H-pass), N - B is within +-0.50. M4510456333's night `none`, with every
     entry walking 0 bytes, showed +0.44 an entry, so **H-pass is predicted**. P5 HOLDS for H-pass when dense0 is within +-0.50
     on M84afe98c2a.
+- **P9 (the jump reading, written after the x86 read, before timing):** M84afe98c2a walks exactly K bytes and its B walks at
+  2 jumps a byte, so N - B = 3 - K taken jumps an entry. N - B changes sign BETWEEN K = 2 and K = 5: it is > 0 at K = 2 and
+  < 0 at K = 5, with K = 3 within +-0.10 cycles a byte. (P2 says the sign turns at K = 2, from the cycles model. P9 and P2
+  disagree at K = 2, and the run decides between them.) For M5424f22326 and F4084ab1910 (B 1 jump a byte), N - B is +3 jumps
+  an entry at every K, so N - B an entry is positive at all K (P3).
+
+THE CODE CHECK (`plan_code.tsv`). The ONE change is to the night's tn.c at the walk line only.
+- `plain`: B's line under N's prefix.
+- `exp1`: N with its guard written `if (__builtin_expect(C, 1))`.
+
+Rows: M84afe98c2a, M131b132db4, M5424f22326, F4084ab1910 and Ja71d852c9; texts dense, none, dense3, log and shfox.
+- **P6 (the pipeline's control):** `plain` - B is within 0.05 cycles a byte, or within that cell's own |tb - ta| if that is
+  larger, on every cell. A variant object linked in N's place times as B.
+- **P7 (the cause removed):** the stop path of `exp1` is READ from its own `var/ID/exp1/tn.s` after the run, before its figures.
+  P7 is JUDGED only if that code stops by FALLING THROUGH into the hit path (no taken jump at the stop) and walks at <= 1 taken
+  jump a byte, as gcc-16 arm64 does for it (Mac, directional). Then on every row's dense and dense3 cell, `exp1` - B is at most
+  +0.05 cycles a byte (the loss is gone), and on `none`, `exp1` is within 0.05 of N (the gain is kept). If the code has
+  another shape, P7 is NOT JUDGED: the variant did not make the one change.
+- **P8:** under P7's condition, the two night losses on natural or short texts among these rows go as well: `exp1` - B is at
+  most +0.05 on F4084ab1910 log and on M5424f22326 shfox.
