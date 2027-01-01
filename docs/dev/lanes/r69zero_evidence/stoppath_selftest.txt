@@ -1,0 +1,8 @@
+selftest arm64 kept   want KEPT   got KEPT   (read as arm64) ok  _f:1:1
+selftest arm64 merged want MERGED got MERGED (read as arm64) ok  _f:1:0 other=0:1/0 _g:1:0:1
+selftest x86   kept   want KEPT   got KEPT   (read as x86) ok  f:1:1
+selftest x86   merged want MERGED got MERGED (read as x86) ok  f:1:0 other=0:1/0 g:1:0:1
+selftest x86mem kept   want KEPT   got KEPT   (read as x86) ok  f:1:1
+selftest x86mem merged want MERGED got MERGED (read as x86) ok  f:1:0 other=0:1/0 g:1:0:1
+selftest control: the unmended x86 table reads x86mem kept as UNREAD (want UNREAD) ok
+selftest: 7 of 7 PASS

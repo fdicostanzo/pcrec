@@ -1,0 +1,44 @@
+2c2,11
+< """stoppath.py: the STOP-PATH BOUND LISTING of walk_bound.md rev 3 §4.3, for arm64 AND x86 listings (lane r69build; ported
+---
+> """stoppath.py (MENDED COPY, lane r69zero, main's R-11 item 6): r69build's stoppath.py (r69build_evidence/, the frozen job input that
+> 105 ran and that 111 never reads) with ONE listing-only mend, the x86 gap r69shape found: gcc tests a byte in memory with ONE
+> `cmpb $imm, (mem)` (or `testb $imm, (mem)`) and no byte load when the stop set is one-sided, so the x86 table never found the
+> walk loop and read the row UNREAD (the whole c1 stratum of the first draw on Linux). The mend: (1) the x86 byte table counts a
+> `cmpb`/`testb` with an immediate and a memory operand as the byte load; (2) a loop's signature starts AT the load line, not after
+> it (a plain load reduces to nothing, so every signature the unmended reader wrote is unchanged; the memory compare keeps its
+> immediate). The selftest adds the planted pair `x86mem` (the same two cases with the memory compare) and a CONTROL: the unmended
+> table must read the `x86mem` kept plant UNREAD. It changes no verdict rule, no red condition and no run; `diff` against
+> r69build_evidence/stoppath.py is the whole mend. The rest of this header is stoppath.py's:
+> stoppath.py: the STOP-PATH BOUND LISTING of walk_bound.md rev 3 §4.3, for arm64 AND x86 listings (lane r69build; ported
+56c65
+<         byte=re.compile(r'^\s*(movzbl|movzbw|movzbq|movsbl|movsbq|movzx|movsx|movb)\s+[^,]*\('),
+---
+>         byte=re.compile(r'^\s*(?:(movzbl|movzbw|movzbq|movsbl|movsbq|movzx|movsx|movb)\s+[^,]*\(|(cmpb|testb)\s+\$-?\d+,\s*[^,]*\()'),   # MEND (1)
+137c146
+<             sig = tuple(v for v in (norm(x[1], T) for x in ins[k + 1:kk + 1]) if v)
+---
+>             sig = tuple(v for v in (norm(x[1], T) for x in ins[k:kk + 1]) if v)   # MEND (2): from the load line (a plain load reduces to nothing)
+185a195,199
+>     # MEND's selftest row: the one-sided stop set, tested in memory with no byte load (g0000's `cmpb $-18, (%rdi)`, r69shape)
+>     'x86mem': dict(fn=lambda n: n, lab=lambda n: '.L' + n,
+>                    loop=lambda lab, tail, stop: [lab + ':', '\taddq\t$1, %rdi', '\tcmpb\t$-18, (%rdi)', '\tjbe\t' + lab] +
+>                    ['\t' + s for s in stop] + ['\tmovzbl\t1(%rdi), %edx', '\tjmp\t' + tail],
+>                    bnd=['cmpq\t%rsi, %rdi', 'jnb\t.L90'], ret='\tret', other=['\tmovl\t$1, %eax']),
+186a201
+> ISA_OF_PLANT = {'arm64': 'arm64', 'x86': 'x86', 'x86mem': 'x86'}
+209c224
+<     for isa in ('arm64', 'x86'):
+---
+>     for isa in ('arm64', 'x86', 'x86mem'):
+215c230
+<             ok = v == want and got_isa == isa
+---
+>             ok = v == want and got_isa == ISA_OF_PLANT[isa]
+218a234,239
+>     # the CONTROL: the unmended byte table (r69build's) must NOT read the memory-compare plant (the gap the mend closes)
+>     T0 = dict(ISA['x86'], byte=re.compile(r'^\s*(movzbl|movzbw|movzbq|movsbl|movsbq|movzx|movsx|movb)\s+[^,]*\('))
+>     texts = _plant('x86mem', 'kept')
+>     v0, _ = verdict({k: funcs(t, T0) for k, t in texts.items()}, T0)
+>     n += 1; bad += v0 != 'UNREAD'
+>     print('selftest control: the unmended x86 table reads x86mem kept as %s (want UNREAD) %s' % (v0, 'ok' if v0 == 'UNREAD' else 'FAIL'))
