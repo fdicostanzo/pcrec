@@ -53,11 +53,17 @@ SAB_COUNT=1
 # f->p was) instead of `++`; it still reaches every table-form site (both
 # byte-class forms, first-class-bounded and the VM seek), and
 # `tests/base/caseless.rxt`'s unbounded byte-class artifacts carry it.
-SAB_BEFORE='    kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s++;\n",
-            ind, h->lo, r->site.end_back ? " + 1" : "", h->n, t, h->s, h->lo,
-            h->lo);'
-SAB_AFTER='    /* SABOTAGE S68: the hot loop advances through the encoding
-     * residual instead of one byte. */
-    kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s = %s_next_pos(%s, %s, %s);\n",
-            ind, h->lo, r->site.end_back ? " + 1" : "", h->n, t, h->s, h->lo,
-            h->lo, art->prefix, h->s, h->n, h->lo);'
+# RE-ANCHORED 2026-12-31 ([MEMFN] R-70, lane r70): the plain walk line is the `else` arm of the rotated walk's
+# choice now (a hit-stream site, LMHIT only, writes `if (C) do lo++; while (C);`). Intent re-verified: the SAME
+# defect on the plain table walk, which every site without the hit stream takes (caseless.rxt's byte-class
+# artifacts among them). CORRECTED 2026-12-31 (review r444 CODE-2, lane r70fix): the SAME defect on the ROTATED arm
+# is S6073's, detected by the [M5-SEAM] landmark-walk fixture `residlmwalk`; S6032/S6033 plant other defects (the
+# rotation dropped, the deny unread), not this class.
+SAB_BEFORE='        kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s++;\n",
+                ind, h->lo, r->site.end_back ? " + 1" : "", h->n, t, h->s, h->lo,
+                h->lo);'
+SAB_AFTER='        /* SABOTAGE S68: the hot loop advances through the encoding
+         * residual instead of one byte. */
+        kit_out(o, "%swhile (%s%s < %s && !%s[%s[%s]]) %s = %s_next_pos(%s, %s, %s);\n",
+                ind, h->lo, r->site.end_back ? " + 1" : "", h->n, t, h->s, h->lo,
+                h->lo, art->prefix, h->s, h->n, h->lo);'

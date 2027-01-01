@@ -1,0 +1,4 @@
+# r71fix 2026-12-31, Mac: R71T_TEXTS=SCRATCH/b684/t python3 -I docs/dev/lanes/r71_evidence/time/r71t.py units (rewrites pop.tsv from R-70's pop.tsv + the committed fresh71.tsv / fresh71_i.tsv, equal to the re-drawn ones: draw.mac.txt)
+before: b981fead85c3b3a865ae2b06bffecc88251ea992e1ea3a1fad180fe34ffce1a9
+units: 684 rows {'14': 14, 'fresh': 64, 'fresh_i': 64, 'corpus': 414, 'fresh71': 64, 'fresh71_i': 64} no-words 127 no-fill 0 -> pop.tsv sha256 b981fead85c3b3a865ae2b06bffecc88251ea992e1ea3a1fad180fe34ffce1a9
+git diff pop.tsv: empty

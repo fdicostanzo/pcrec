@@ -1,0 +1,18 @@
+# r71fix 2026-12-31 (review r451 DRAW-1, NOTED: the draw script NOT edited): the draw re-run at the draw commit 270c497a5
+# REPO: git clone --shared --no-checkout of the repo into scratch, HEAD set to 270c497a5 (git grep reads HEAD's tree, no working files);
+# gen_pop71.py and r70_evidence/gen_pop.py written from 270c497a5 into REPO at their paths (cmp: gen_pop71.py unchanged since); OUT INSIDE REPO at the lane's path, so the seen() exclusion is the lane's
+# PCREC: this tree's build/pcrec (gcc-16; no src/lib/cli/memfn-src byte moved since the form's commit a90c5c60c but a comment in options.def)
+set -u
+export TMPDIR=SCRATCH/tmp
+python3 -I SCRATCH/drawrepo/docs/dev/lanes/r71_evidence/gen_pop71.py /Users/claude/pcrec/worktrees/r71/build/pcrec SCRATCH/drawrepo SCRATCH/drawrepo/docs/dev/lanes/r71_evidence/fresh71.tsv 64
+python3 -I SCRATCH/drawrepo/docs/dev/lanes/r71_evidence/gen_pop71.py /Users/claude/pcrec/worktrees/r71/build/pcrec SCRATCH/drawrepo SCRATCH/drawrepo/docs/dev/lanes/r71_evidence/fresh71_i.tsv 64 i
+shasum -a 256 SCRATCH/drawrepo/docs/dev/lanes/r71_evidence/fresh71.tsv SCRATCH/drawrepo/docs/dev/lanes/r71_evidence/fresh71_i.tsv /Users/claude/pcrec/worktrees/r71/docs/dev/lanes/r71_evidence/fresh71.tsv /Users/claude/pcrec/worktrees/r71/docs/dev/lanes/r71_evidence/fresh71_i.tsv
+echo DRAW-DONE
+## output
+gen_pop71: 64 rows from 144 draws, seed 7120261231 -> SCRATCH/drawrepo/docs/dev/lanes/r71_evidence/fresh71.tsv sha256 bccfd2178673e16a490c5598c732695bad61325793c2e5a5a6949d98147a81eb
+gen_pop71: 64 rows from 168 draws, seed 7120261232 -> SCRATCH/drawrepo/docs/dev/lanes/r71_evidence/fresh71_i.tsv sha256 fb617289dfd91f397892cd0e9adee48d0a8728a5d95a9aadc900549be75ec80e
+bccfd2178673e16a490c5598c732695bad61325793c2e5a5a6949d98147a81eb  SCRATCH/drawrepo/docs/dev/lanes/r71_evidence/fresh71.tsv
+fb617289dfd91f397892cd0e9adee48d0a8728a5d95a9aadc900549be75ec80e  SCRATCH/drawrepo/docs/dev/lanes/r71_evidence/fresh71_i.tsv
+bccfd2178673e16a490c5598c732695bad61325793c2e5a5a6949d98147a81eb  /Users/claude/pcrec/worktrees/r71/docs/dev/lanes/r71_evidence/fresh71.tsv
+fb617289dfd91f397892cd0e9adee48d0a8728a5d95a9aadc900549be75ec80e  /Users/claude/pcrec/worktrees/r71/docs/dev/lanes/r71_evidence/fresh71_i.tsv
+DRAW-DONE

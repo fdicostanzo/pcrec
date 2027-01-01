@@ -1,0 +1,6 @@
+FAIL: R-70 window hit-stream: control 0 of 1, refusals 0 of 2 (G2WSTREAM)
+FAIL: floor default loops report: 5 < 7
+FAIL: floor head 64 loops report: 5 < 7
+checks passed: 31821
+checks failed: 3
+rc=1

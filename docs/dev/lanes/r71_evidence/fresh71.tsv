@@ -1,0 +1,65 @@
+id	flags	pattern_esc	draw
+F7ad110aa16	-e utf8 --no-captures	[a-z]{2,}[A-Z]\\d	2
+F5d5cb8163f	-e utf8 --no-captures	[0-9]+[QJZ]\\d	3
+Fca30e1f1f9	--no-captures	[0-9]+[QJZ]	4
+F713fc5bbc2	--no-captures	(?:[a-z]+-)*[a-z]+[\\]{}]\\d	6
+F8f8a2a7c44	-i	[a-f]+[.!?]	9
+Fcafdc664b4	--no-captures -i	[\\w.]+[$^~][0-9]{2}	12
+Ffbda131ca0	-	[a-z]{2,}[\\t|]x	13
+F2bb03b033d	-e utf8	[a-z]+\\s[;:]q?z	14
+F9be1627902	-	[a-z]+\\s[A-F]q?z	16
+F0897f2a2ab	--no-captures	[a-f]+[;:][0-9]{2}	20
+F6ba69451d8	-i	(?:ab)+[@#][a-z]	23
+Fe0d2bf4028	-i	[a-f]+[\\]{}]\\d	24
+F705afc62c9	-	\\d{2,}[A-F][0-9]{2}	29
+Ff6fad15586	-e utf8 --no-captures	[a-z]+\\s[\\p{Lu}]	33
+F8baf44e611	--no-captures -i	[a-z]{2,}[.!?]x	38
+Fbccc7c783b	--no-captures	[0-9]+[<>]x	45
+F1fabe882af	-	[\\w.]+[\\]{}][0-9]{2}	46
+F2c96453261	-i	\\p{Ll}+[<>]	48
+F0f94fd5f2c	-	[a-z]+\\s[%&*]\\s	49
+F27f7989b50	-e utf8	[A-Za-z]+[\\t|]	51
+F01838c01b0	-i	[a-z]+[\\t|][0-9]{2}	54
+F6370cfa556	--no-captures -i	(?:ab)+[<>]\\s	55
+F0f5253002c	-i	\\d{2,}[<>]q?z	58
+F69895ccdc2	-	[A-Za-z]+[$^~]x	64
+F555b08eb57	--no-captures	[A-Za-z]+[$^~]\\d	66
+F07fb2a9b81	--no-captures	[A-Za-z]+[,;][0-9]{2}	68
+F887c6ad36c	--no-captures	[a-z]+\\s[$^~][a-z]	73
+Fdeab26a0ca	-	[a-f]+[.!?]	74
+F9d2301f5eb	-i	[A-Za-z]+[<>]	75
+F5992769426	--no-captures -i	[0-9]+[0-3]q?z	78
+F05ec68c3ea	--no-captures	[\\w.]+[@#][0-9]{2}	80
+F554f82f372	-	\\p{Ll}+[.!?][0-9]{2}	82
+F58ecfbc303	-	[a-z]{2,}[A-F]\\s	83
+Fea07faf839	-e utf8 --no-captures	\\p{Ll}+[XYZ][a-z]	85
+F1c7662389e	--no-captures -i	\\d{2,}[@#]q?z	86
+F24e685b163	--no-captures -i	\\d{2,}[;:]	90
+F4cc279608e	-e utf8	[\\w.]+[<>][a-z]	91
+F569c35511c	--no-captures -i	[a-z]{2,}[$^~]\\s	92
+F980df9eb89	-i	[a-z]+\\s[0-3]\\s	93
+F33e2f67ca9	--no-captures	\\w+[$^~]\\d	94
+Fdbed8b698c	-i	[a-z]{2,}[,;][0-9]{2}	96
+Fee408c9ec6	--no-captures	\\p{Ll}+[0-3][0-9]{2}	101
+F1ef8d5558e	-i	\\w+[;:][a-z]	102
+Feff052ea36	-e utf8	\\w+[.!?]\\s	104
+Fb5f7f17d92	-e utf8 --no-captures	\\d{2,}[.!?][0-9]{2}	105
+F1aa17b2c64	-e utf8	[a-z]+[.!?]\\s	109
+Fb5c0ec7e02	-i	\\d{2,}[,;][a-z]	111
+F84808f7df7	--no-captures	(?:[a-z]+-)*[a-z]+[<>][0-9]{2}	112
+F00eba2bded	--no-captures -i	[A-Za-z]+[\\]{}][0-9]{2}	119
+Fc1c4fabfa5	--no-captures	[a-z]{2,}[\\]{}][0-9]{2}	121
+F4dcf26c666	-e utf8	[a-f]+[XYZ][0-9]{2}	124
+F12aec27a18	-i	[0-9]+[;:]	127
+F97d0d4d1de	-	\\d{2,}[$^~]	130
+F4f9d3d25ea	-e utf8 --no-captures	\\w+[%&*]\\d	131
+F2e040dba6d	-e utf8 --no-captures	[a-z]+[@#]\\s	132
+Fd66860e1e7	-e utf8	[a-z]+[;:]x	134
+Fc4cd6d304f	-i	[a-z]+\\s[$^~]x	135
+Fcdc109fe7b	--no-captures -i	[a-f]+[XYZ]x	137
+F17c7d8e3cd	-	[a-z]{2,}[\\p{Lu}][0-9]{2}	138
+Ff19b23d992	-i	\\d{2,}[;:]	139
+F45ae951871	--no-captures -i	(?:ab)+[XYZ]	140
+F21da0a1dff	-	[A-Za-z]+[@#]q?z	142
+F2116c9d9e5	-e utf8	\\w+[,;]q?z	143
+Fe0a7c1aa04	--no-captures -i	[a-z]{2,}[\\t|]\\s	144

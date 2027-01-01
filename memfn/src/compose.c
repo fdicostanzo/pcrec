@@ -885,6 +885,15 @@ static const char *kit_proof_check(const mf_site *s)
     return NULL;
 }
 
+const char *kit_stream_check(const mf_site *s)
+{
+    if (s->hit_stream > 1) return "`hit_stream` is not 0 or 1";
+    if (s->hit_stream && (s->op != MF_OP_FIND || s->form != MF_FORM_STMT ||
+                           s->handoff != MF_H_ASSIGN))
+        return "`hit_stream` (the hit stream, R-70) is for a FIND / STMT / ASSIGN site only";
+    return NULL;
+}
+
 static const char *site_check(const mf_site *s)
 {
     const char *why = NULL;
@@ -909,6 +918,7 @@ static const char *site_check(const mf_site *s)
     if (s->body == MF_BODY_UNSTATED)
         return "`body` UNSTATED (`body`: 0 is no call mode, MF_SITE_ABI 14)";
     if (!in_enum(s->site_kind, MF_SK_REPORT)) return "`site_kind` outside mf_site_kind";
+    if ((why = kit_stream_check(s))) return why;
     if (s->body == MF_BODY_PARAM)
         return "`body` PARAM is reserved for R17-b'' (its mode-expression hook): no "
                "row serves it yet";

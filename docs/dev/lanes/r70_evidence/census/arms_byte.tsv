@@ -1,0 +1,5 @@
+base	flag	stream	ok_base	ok_arm	differ_a	differ_b	stamp_a	stamp_b	refusal_a	refusal_b	movers	asymmetric	floor	stamp_floor	verdict
+byte	<base>	c-default	6803	0	0	0	0	0	0	0	5	0	-	-	FAIL
+byte	--memfn=no-walk-rotated	c-default	6803	6803	0	5	0	0	0	0	0	0	-	-	ok
+byte	<base>	c-vm	6803	0	0	0	0	0	0	0	0	0	-	-	ok
+byte	--memfn=no-walk-rotated	c-vm	6803	6803	0	0	0	0	0	0	0	0	-	-	ok

@@ -281,6 +281,20 @@ MEMFN_CLASS = {
     **{("walk-vector", ly): ("DIFFER",
         {("byte", "c-default"): 411, ("byte", "c-vm"): 0, ("utf8", "c-default"): 122, ("utf8", "c-vm"): 0},
         [(e, "c-default", w) for e in ("byte", "utf8") for w in (b"\\d{8}", b"\\w")]) for ly in ("default", "simd")},
+    # walk-rotated (R-70, lane r70; R-71, lane r71; tuning.md §2.66; memfn/src/options.def): a PAIR
+    # row, OFF by default, two cells (run_axes.sh). The deny `walk-rotated` is the default's text (BASE
+    # 190e82816's walk line), ASSERT_ZERO at both layers. The force `walk-rotated=force` writes the
+    # landmark walk's byte loop `if (__builtin_expect(C, 1)) do lo++; while (C);` (the DELEG_LMHIT
+    # site only, the hit stream fact); a scalar row, live at both layers: DIFFER at both. MEASURED
+    # (emit_sweep one-binary force arms, lane r71's build with gcc-16, docs/dev/lanes/r71_evidence/):
+    # 5 byte / 4 utf8 on c-default, R-70's own deny-arm movers, 0 on c-vm (no landmark walk on the VM
+    # engine). Floors AT the measure; witness `(?:^|,)[a-c]+\d`, a corpus pattern that differs at
+    # both encodings.
+    ("walk-rotated", "default"): ("ASSERT_ZERO", {}, []),
+    ("walk-rotated", "simd"): ("ASSERT_ZERO", {}, []),
+    **{("walk-rotated=force", ly): ("DIFFER",
+        {("byte", "c-default"): 5, ("byte", "c-vm"): 0, ("utf8", "c-default"): 4, ("utf8", "c-vm"): 0},
+        [(e, "c-default", b"(?:^|,)[a-c]+\\d") for e in ("byte", "utf8")]) for ly in ("default", "simd")},
     # span-vector-q16 (R-48 unit N2; its design note §5): the vector span's second
     # family's 16-byte LEVEL deny, layer SIMD. ASSERT_ZERO at BOTH layers on EVERY host: inert at
     # SIMD-off, and the sweep's SIMD layer is memfn_top_target on every host (the second family

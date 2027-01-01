@@ -1818,6 +1818,37 @@ int main(int argc, char **argv)
             }
             free(v1.p); free(v2.p);
         }
+        /* R-70 / review r444 CODE-1: every pcrec FIND is a WINDOW site, so its hit-stream refusal is wf_check's OWN
+           kit_stream_check call (window_check.c; mf_define skips site_check when the family routes), which g2_gen's
+           windowless refusal table never reaches. The site above is FIND/STMT/ASSIGN: hit_stream 1 renders (the
+           control), 2 is refused by the range rule and 1 on the STMT/ON_MISS frame by the frame rule, each by ITS OWN
+           message. run_g2_win.sh holds the three lines by equality; S6072 plants the call's removal. */
+        {
+            static const struct { const char *nm; unsigned v; int onmiss; const char *want; } hs[3] = {
+                { "control", 1, 0, NULL },
+                { "range", 2, 0, "`hit_stream` is not 0 or 1" },
+                { "frame", 1, 1, "`hit_stream` (the hit stream, R-70) is for a FIND / STMT / ASSIGN site only" } };
+            for (int v = 0; v < 3; v++) {
+                mf_site sv = s;
+                sv.hit_stream = hs[v].v;
+                if (hs[v].onmiss) sv.handoff = MF_H_ON_MISS;
+                mf_art *av = g2_art_begin(&g_arena, "g2w", 0, NULL, NULL);
+                buf v1 = { 0 }, v2 = { 0 };
+                mf_sink vb = mk_sink(&v1), vf = mk_sink(&v2);
+                int rc = mf_emit(av, &sv, &h, &vb, &vf, &res);
+                const char *err = rc ? mf_art_error(av) : NULL;
+                if (!hs[v].want) {
+                    if (rc || !v1.len) fail(-1, "R-70: a window FIND/STMT/ASSIGN site with hit_stream 1 does not render", err);
+                    else { refused_ok++; printf("G2WSTREAM control: a window FIND/STMT/ASSIGN site with hit_stream 1 renders\n"); }
+                } else if (!err || !strstr(err, hs[v].want)) {
+                    fail(-1, "R-70: a window site's bad hit_stream not refused by wf_check's kit_stream_check", hs[v].nm);
+                } else {
+                    refused_ok++;
+                    printf("G2WSTREAM refused %s: \"%s\"\n", hs[v].nm, err);
+                }
+                free(v1.p); free(v2.p);
+            }
+        }
         s3_controls(&refused_ok);
         lever_controls(&refused_ok);
     }

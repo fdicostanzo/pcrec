@@ -131,6 +131,8 @@ const char *wf_check(const mf_site *s, int frame)
         return "a window site's `body` is ONESHOT (UNSTATED is no call mode; PARAM is "
                "reserved)";
     if (!in_enum(s->site_kind, MF_SK_REPORT)) return "`site_kind` outside mf_site_kind";
+    const char *why_stream = kit_stream_check(s);
+    if (why_stream) return why_stream;
     if (s->decl_point > 1) return "`decl_point` is not 0 or 1";
     if (s->on_miss_leaves > 1) return "on_miss_leaves is not 0 or 1";
     if (s->on_miss_leaves && !stmt) return "on_miss_leaves is for an ON_MISS/ASSIGN site only";

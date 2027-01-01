@@ -1,0 +1,10 @@
+memfn arm: 23 kit rows, 2 cells, 7386 distinct corpus patterns (+18 witness-only), every=1
+walk-rotated           default  byte  c-default differ=    5 corpus=    5 refused=   0 of 7404  first=[b'(?:^|,)[a-c]+\\d', b'(?:^|b)[a-c]+\\d', b'(?i)sel(?:ab)*ect']
+walk-rotated           default  byte  c-vm      differ=    0 corpus=    0 refused=   0 of 7404  first=[]
+walk-rotated           default  utf8  c-default differ=    4 corpus=    4 refused=   0 of 7404  first=[b'(?:^|,)[a-c]+\\d', b'(?:^|b)[a-c]+\\d', b'(?i)sel(?:ab)*ect']
+walk-rotated           default  utf8  c-vm      differ=    0 corpus=    0 refused=   0 of 7404  first=[]
+walk-rotated           simd     byte  c-default differ=    5 corpus=    5 refused=   0 of 7404  first=[b'(?:^|,)[a-c]+\\d', b'(?:^|b)[a-c]+\\d', b'(?i)sel(?:ab)*ect']
+walk-rotated           simd     byte  c-vm      differ=    0 corpus=    0 refused=   0 of 7404  first=[]
+walk-rotated           simd     utf8  c-default differ=    4 corpus=    4 refused=   0 of 7404  first=[b'(?:^|,)[a-c]+\\d', b'(?:^|b)[a-c]+\\d', b'(?i)sel(?:ab)*ect']
+walk-rotated           simd     utf8  c-vm      differ=    0 corpus=    0 refused=   0 of 7404  first=[]
+MEASURE rc=0

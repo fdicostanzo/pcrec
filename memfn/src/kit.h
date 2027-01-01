@@ -1787,6 +1787,7 @@ typedef struct {
 #define kit_opt_denied MF_NS(kit_opt_denied)
 #define kit_opt_state MF_NS(kit_opt_state)
 #define kit_row_denied MF_NS(kit_row_denied)
+#define kit_stream_check MF_NS(kit_stream_check)
 
 /* The first row of slot `slot` of table `t` that `denies` does not deny,
  * that the gate passes at `gphases` over `in`, and whose predicate holds over
@@ -1821,6 +1822,11 @@ int kit_ask(const kit_table *t, size_t i, const gate_in *in, unsigned gphases,
 unsigned kit_rungs(const kit_table *t, size_t top, const char *const *rungs,
                    size_t (*named)(const char *name), const gate_in *in, const gate_tctx *tc,
                    uint64_t denies, const void *x, size_t *out, unsigned max);
+/* NULL iff site `s`'s hit-stream fact (`hit_stream`, MF_SITE_ABI 32) is
+ * one the kit reads: 0 or 1, and 1 on a FIND / STMT / ASSIGN site only;
+ * else the refusal. Its one home (compose.c), run by site_check and by the
+ * window family's wf_check. */
+const char *kit_stream_check(const mf_site *s);
 
 /* 1 iff `--memfn=` string `opts` holds the token `no-<name>` (options.c; the
  * string was validated by mf_opts_check). NULL `opts` or `name`: 0. */

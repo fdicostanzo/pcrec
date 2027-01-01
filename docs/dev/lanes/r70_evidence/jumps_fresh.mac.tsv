@@ -1,0 +1,385 @@
+id	cc	arm	probes	jumps	loops	pattern
+F824392bfaf	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-z]{2,}[<>][a-z]
+F824392bfaf	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]{2,}[<>][a-z]
+F824392bfaf	clang	base	1	1.00	1 loop(s): 1.00	[a-z]{2,}[<>][a-z]
+F824392bfaf	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[<>][a-z]
+F824392bfaf	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[<>][a-z]
+F824392bfaf	clang	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[<>][a-z]
+Fa54fbf7bb3	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-z]+[;:]\\s
+Fa54fbf7bb3	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]+[;:]\\s
+Fa54fbf7bb3	clang	base	1	1.00	1 loop(s): 1.00	[a-z]+[;:]\\s
+Fa54fbf7bb3	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]+[;:]\\s
+Fa54fbf7bb3	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]+[;:]\\s
+Fa54fbf7bb3	clang	new	2	1.00	1 loop(s): 1.00	[a-z]+[;:]\\s
+Fa190e9e742	gcc-16	base	3	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[0-3]q?z
+Fa190e9e742	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[0-3]q?z
+Fa190e9e742	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[0-3]q?z
+Fa190e9e742	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[0-3]q?z
+Fa190e9e742	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[0-3]q?z
+Fa190e9e742	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[0-3]q?z
+F199edac41a	gcc-16	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[,;]x
+F199edac41a	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[,;]x
+F199edac41a	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[,;]x
+F199edac41a	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[,;]x
+F199edac41a	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[,;]x
+F199edac41a	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[,;]x
+Fff469a5673	gcc-16	base	1	2.00	1 loop(s): 2.00	(?:[a-z]+-)*[a-z]+[\\]{}]
+Fff469a5673	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[\\]{}]
+Fff469a5673	clang	base	1	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[\\]{}]
+Fff469a5673	gcc-16	new	2	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[\\]{}]
+Fff469a5673	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[\\]{}]
+Fff469a5673	clang	new	2	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[\\]{}]
+F3c8535e6da	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-z]+[0-3]q?z
+F3c8535e6da	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]+[0-3]q?z
+F3c8535e6da	clang	base	1	1.00	1 loop(s): 1.00	[a-z]+[0-3]q?z
+F3c8535e6da	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]+[0-3]q?z
+F3c8535e6da	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]+[0-3]q?z
+F3c8535e6da	clang	new	2	1.00	1 loop(s): 1.00	[a-z]+[0-3]q?z
+Fc75fa38710	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	[0-9]+[A-F]
+Fc75fa38710	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[0-9]+[A-F]
+Fc75fa38710	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[0-9]+[A-F]
+Fc75fa38710	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[0-9]+[A-F]
+Fc75fa38710	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[0-9]+[A-F]
+Fc75fa38710	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[0-9]+[A-F]
+F304e63b24d	gcc-16	base	1	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+F304e63b24d	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+F304e63b24d	clang	base	1	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+F304e63b24d	gcc-16	new	2	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+F304e63b24d	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+F304e63b24d	clang	new	2	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+F1ea30e1abc	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-z]+[.!?][a-z]
+F1ea30e1abc	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]+[.!?][a-z]
+F1ea30e1abc	clang	base	1	1.00	1 loop(s): 1.00	[a-z]+[.!?][a-z]
+F1ea30e1abc	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]+[.!?][a-z]
+F1ea30e1abc	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]+[.!?][a-z]
+F1ea30e1abc	clang	new	2	1.00	1 loop(s): 1.00	[a-z]+[.!?][a-z]
+F6907768a56	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-z]{2,}[\\t|][a-z]
+F6907768a56	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]{2,}[\\t|][a-z]
+F6907768a56	clang	base	1	1.00	1 loop(s): 1.00	[a-z]{2,}[\\t|][a-z]
+F6907768a56	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[\\t|][a-z]
+F6907768a56	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[\\t|][a-z]
+F6907768a56	clang	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[\\t|][a-z]
+F88ecb55fa9	gcc-16	base	1	2.00	1 loop(s): 2.00	[A-Za-z]+[$^~][0-9]{2}
+F88ecb55fa9	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[A-Za-z]+[$^~][0-9]{2}
+F88ecb55fa9	clang	base	1	1.00	1 loop(s): 1.00	[A-Za-z]+[$^~][0-9]{2}
+F88ecb55fa9	gcc-16	new	2	1.00	1 loop(s): 1.00	[A-Za-z]+[$^~][0-9]{2}
+F88ecb55fa9	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[A-Za-z]+[$^~][0-9]{2}
+F88ecb55fa9	clang	new	2	1.00	1 loop(s): 1.00	[A-Za-z]+[$^~][0-9]{2}
+F8d096f9134	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-z]{2,}[0-3][0-9]{2}
+F8d096f9134	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]{2,}[0-3][0-9]{2}
+F8d096f9134	clang	base	1	1.00	1 loop(s): 1.00	[a-z]{2,}[0-3][0-9]{2}
+F8d096f9134	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[0-3][0-9]{2}
+F8d096f9134	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[0-3][0-9]{2}
+F8d096f9134	clang	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[0-3][0-9]{2}
+F7cda9d2c9c	gcc-16	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[_=]q?z
+F7cda9d2c9c	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[_=]q?z
+F7cda9d2c9c	clang	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[_=]q?z
+F7cda9d2c9c	gcc-16	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[_=]q?z
+F7cda9d2c9c	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[_=]q?z
+F7cda9d2c9c	clang	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[_=]q?z
+F81f8631b34	gcc-16	base	1	2.00	1 loop(s): 2.00	\\p{Ll}+[;:][0-9]{2}
+F81f8631b34	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[;:][0-9]{2}
+F81f8631b34	clang	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[;:][0-9]{2}
+F81f8631b34	gcc-16	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[;:][0-9]{2}
+F81f8631b34	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[;:][0-9]{2}
+F81f8631b34	clang	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[;:][0-9]{2}
+F9dfa3a91cd	gcc-16	base	1	2.00	1 loop(s): 2.00	[\\w.]+[$^~]
+F9dfa3a91cd	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[\\w.]+[$^~]
+F9dfa3a91cd	clang	base	1	1.00	1 loop(s): 1.00	[\\w.]+[$^~]
+F9dfa3a91cd	gcc-16	new	2	1.00	1 loop(s): 1.00	[\\w.]+[$^~]
+F9dfa3a91cd	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[\\w.]+[$^~]
+F9dfa3a91cd	clang	new	2	1.00	1 loop(s): 1.00	[\\w.]+[$^~]
+Fec30945025	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	[a-z]+\\s[XYZ][0-9]{2}
+Fec30945025	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[XYZ][0-9]{2}
+Fec30945025	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[XYZ][0-9]{2}
+Fec30945025	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[XYZ][0-9]{2}
+Fec30945025	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[XYZ][0-9]{2}
+Fec30945025	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[XYZ][0-9]{2}
+F696b091825	gcc-16	base	1	2.00	1 loop(s): 2.00	\\p{Ll}+[,;]
+F696b091825	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[,;]
+F696b091825	clang	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[,;]
+F696b091825	gcc-16	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[,;]
+F696b091825	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[,;]
+F696b091825	clang	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[,;]
+Fd2740ee4a5	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	\\w+[\\t|][0-9]{2}
+Fd2740ee4a5	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	\\w+[\\t|][0-9]{2}
+Fd2740ee4a5	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	\\w+[\\t|][0-9]{2}
+Fd2740ee4a5	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\w+[\\t|][0-9]{2}
+Fd2740ee4a5	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\w+[\\t|][0-9]{2}
+Fd2740ee4a5	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\w+[\\t|][0-9]{2}
+Fa459c64332	gcc-16	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\t|]q?z
+Fa459c64332	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\t|]q?z
+Fa459c64332	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\t|]q?z
+Fa459c64332	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\t|]q?z
+Fa459c64332	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\t|]q?z
+Fa459c64332	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\t|]q?z
+F9a63470057	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	[0-9]+[.!?]\\d
+F9a63470057	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[0-9]+[.!?]\\d
+F9a63470057	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[0-9]+[.!?]\\d
+F9a63470057	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[0-9]+[.!?]\\d
+F9a63470057	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[0-9]+[.!?]\\d
+F9a63470057	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[0-9]+[.!?]\\d
+Fd5d2a36fa9	gcc-16	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[QJZ]q?z
+Fd5d2a36fa9	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[QJZ]q?z
+Fd5d2a36fa9	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[QJZ]q?z
+Fd5d2a36fa9	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[QJZ]q?z
+Fd5d2a36fa9	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[QJZ]q?z
+Fd5d2a36fa9	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[QJZ]q?z
+Ffdd9436262	gcc-16	base	1	2.00	1 loop(s): 2.00	\\p{Ll}+[\\t|]x
+Ffdd9436262	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[\\t|]x
+Ffdd9436262	clang	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[\\t|]x
+Ffdd9436262	gcc-16	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[\\t|]x
+Ffdd9436262	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[\\t|]x
+Ffdd9436262	clang	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[\\t|]x
+F67296718d2	gcc-16	base	1	1.00	1 loop(s): 1.00	[\\w.]+[,;]q?z
+F67296718d2	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[\\w.]+[,;]q?z
+F67296718d2	clang	base	1	1.00	1 loop(s): 1.00	[\\w.]+[,;]q?z
+F67296718d2	gcc-16	new	2	1.00	1 loop(s): 1.00	[\\w.]+[,;]q?z
+F67296718d2	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[\\w.]+[,;]q?z
+F67296718d2	clang	new	2	1.00	1 loop(s): 1.00	[\\w.]+[,;]q?z
+Fbc545e7cb8	gcc-16	base	1	2.00	1 loop(s): 2.00	\\d{2,}[.!?]q?z
+Fbc545e7cb8	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	\\d{2,}[.!?]q?z
+Fbc545e7cb8	clang	base	1	1.00	1 loop(s): 1.00	\\d{2,}[.!?]q?z
+Fbc545e7cb8	gcc-16	new	2	1.00	1 loop(s): 1.00	\\d{2,}[.!?]q?z
+Fbc545e7cb8	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	\\d{2,}[.!?]q?z
+Fbc545e7cb8	clang	new	2	1.00	1 loop(s): 1.00	\\d{2,}[.!?]q?z
+F0d7a99ce10	gcc-16	base	1	2.00	1 loop(s): 2.00	(?:[a-z]+-)*[a-z]+[0-3][a-z]
+F0d7a99ce10	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3][a-z]
+F0d7a99ce10	clang	base	1	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3][a-z]
+F0d7a99ce10	gcc-16	new	2	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3][a-z]
+F0d7a99ce10	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3][a-z]
+F0d7a99ce10	clang	new	2	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3][a-z]
+Fbd6dcf72ca	gcc-16	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[,;]x
+Fbd6dcf72ca	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[,;]x
+Fbd6dcf72ca	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[,;]x
+Fbd6dcf72ca	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[,;]x
+Fbd6dcf72ca	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[,;]x
+Fbd6dcf72ca	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+\\s[,;]x
+F247a48132f	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	\\p{Ll}+[@#]
+F247a48132f	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[@#]
+F247a48132f	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[@#]
+F247a48132f	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[@#]
+F247a48132f	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[@#]
+F247a48132f	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[@#]
+F07f32749bb	gcc-16	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[.!?]q?z
+F07f32749bb	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[.!?]q?z
+F07f32749bb	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[.!?]q?z
+F07f32749bb	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[.!?]q?z
+F07f32749bb	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[.!?]q?z
+F07f32749bb	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[.!?]q?z
+F6865283b7e	gcc-16	base	1	2.00	1 loop(s): 2.00	\\p{Ll}+[0-3][a-z]
+F6865283b7e	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3][a-z]
+F6865283b7e	clang	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3][a-z]
+F6865283b7e	gcc-16	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3][a-z]
+F6865283b7e	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3][a-z]
+F6865283b7e	clang	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3][a-z]
+F1776d6c90f	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-z]{2,}[_=]
+F1776d6c90f	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]{2,}[_=]
+F1776d6c90f	clang	base	1	1.00	1 loop(s): 1.00	[a-z]{2,}[_=]
+F1776d6c90f	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[_=]
+F1776d6c90f	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[_=]
+F1776d6c90f	clang	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[_=]
+F9f31b2a5ac	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	[A-Za-z]+[,;]
+F9f31b2a5ac	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[A-Za-z]+[,;]
+F9f31b2a5ac	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[A-Za-z]+[,;]
+F9f31b2a5ac	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[A-Za-z]+[,;]
+F9f31b2a5ac	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[A-Za-z]+[,;]
+F9f31b2a5ac	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[A-Za-z]+[,;]
+Fc87611b297	gcc-16	base	3	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+Fc87611b297	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+Fc87611b297	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+Fc87611b297	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+Fc87611b297	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+Fc87611b297	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[0-3]x
+Fb5ab3fa5af	gcc-16	base	3	1.00	3 loop(s): 1.00 1.00 1.00	\\w+[%&*]q?z
+Fb5ab3fa5af	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	\\w+[%&*]q?z
+Fb5ab3fa5af	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	\\w+[%&*]q?z
+Fb5ab3fa5af	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\w+[%&*]q?z
+Fb5ab3fa5af	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\w+[%&*]q?z
+Fb5ab3fa5af	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\w+[%&*]q?z
+F80eb00263b	gcc-16	base	1	2.00	1 loop(s): 2.00	x[a-c]*[<>][a-z]
+F80eb00263b	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	x[a-c]*[<>][a-z]
+F80eb00263b	clang	base	1	1.00	1 loop(s): 1.00	x[a-c]*[<>][a-z]
+F80eb00263b	gcc-16	new	2	1.00	1 loop(s): 1.00	x[a-c]*[<>][a-z]
+F80eb00263b	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	x[a-c]*[<>][a-z]
+F80eb00263b	clang	new	2	1.00	1 loop(s): 1.00	x[a-c]*[<>][a-z]
+F96bc8c641b	gcc-16	base	1	2.00	1 loop(s): 2.00	(?:ab)+[_=]
+F96bc8c641b	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	(?:ab)+[_=]
+F96bc8c641b	clang	base	1	1.00	1 loop(s): 1.00	(?:ab)+[_=]
+F96bc8c641b	gcc-16	new	2	1.00	1 loop(s): 1.00	(?:ab)+[_=]
+F96bc8c641b	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	(?:ab)+[_=]
+F96bc8c641b	clang	new	2	1.00	1 loop(s): 1.00	(?:ab)+[_=]
+F591e35afe2	gcc-16	base	1	2.00	1 loop(s): 2.00	\\p{Ll}+[0-3][a-z]
+F591e35afe2	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3][a-z]
+F591e35afe2	clang	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3][a-z]
+F591e35afe2	gcc-16	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3][a-z]
+F591e35afe2	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3][a-z]
+F591e35afe2	clang	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3][a-z]
+F0b43ae2094	gcc-16	base	1	1.00	1 loop(s): 1.00	x[a-c]*[QJZ]\\d
+F0b43ae2094	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	x[a-c]*[QJZ]\\d
+F0b43ae2094	clang	base	1	1.00	1 loop(s): 1.00	x[a-c]*[QJZ]\\d
+F0b43ae2094	gcc-16	new	2	1.00	1 loop(s): 1.00	x[a-c]*[QJZ]\\d
+F0b43ae2094	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	x[a-c]*[QJZ]\\d
+F0b43ae2094	clang	new	2	1.00	1 loop(s): 1.00	x[a-c]*[QJZ]\\d
+Fd18d5238d0	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	[a-z]+[\\]{}]
+Fd18d5238d0	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\]{}]
+Fd18d5238d0	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\]{}]
+Fd18d5238d0	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\]{}]
+Fd18d5238d0	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\]{}]
+Fd18d5238d0	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\]{}]
+F1b6cb3daeb	gcc-16	base	1	2.00	1 loop(s): 2.00	\\w+[\\]{}][0-9]{2}
+F1b6cb3daeb	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	\\w+[\\]{}][0-9]{2}
+F1b6cb3daeb	clang	base	1	1.00	1 loop(s): 1.00	\\w+[\\]{}][0-9]{2}
+F1b6cb3daeb	gcc-16	new	2	1.00	1 loop(s): 1.00	\\w+[\\]{}][0-9]{2}
+F1b6cb3daeb	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	\\w+[\\]{}][0-9]{2}
+F1b6cb3daeb	clang	new	2	1.00	1 loop(s): 1.00	\\w+[\\]{}][0-9]{2}
+F662b1192e1	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	(?:[a-z]+-)*[a-z]+[;:][a-z]
+F662b1192e1	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[;:][a-z]
+F662b1192e1	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[;:][a-z]
+F662b1192e1	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[;:][a-z]
+F662b1192e1	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[;:][a-z]
+F662b1192e1	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[;:][a-z]
+F0e6e54eb6c	gcc-16	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[\\w.]+[;:]x
+F0e6e54eb6c	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[\\w.]+[;:]x
+F0e6e54eb6c	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[\\w.]+[;:]x
+F0e6e54eb6c	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[\\w.]+[;:]x
+F0e6e54eb6c	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[\\w.]+[;:]x
+F0e6e54eb6c	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[\\w.]+[;:]x
+F5aa2d6d145	gcc-16	base	1	2.00	1 loop(s): 2.00	[A-Za-z]+[\\]{}]
+F5aa2d6d145	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[A-Za-z]+[\\]{}]
+F5aa2d6d145	clang	base	1	1.00	1 loop(s): 1.00	[A-Za-z]+[\\]{}]
+F5aa2d6d145	gcc-16	new	2	1.00	1 loop(s): 1.00	[A-Za-z]+[\\]{}]
+F5aa2d6d145	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[A-Za-z]+[\\]{}]
+F5aa2d6d145	clang	new	2	1.00	1 loop(s): 1.00	[A-Za-z]+[\\]{}]
+F0caaa44db0	gcc-16	base	1	1.00	1 loop(s): 1.00	[A-Za-z]+[%&*]q?z
+F0caaa44db0	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[A-Za-z]+[%&*]q?z
+F0caaa44db0	clang	base	1	1.00	1 loop(s): 1.00	[A-Za-z]+[%&*]q?z
+F0caaa44db0	gcc-16	new	2	1.00	1 loop(s): 1.00	[A-Za-z]+[%&*]q?z
+F0caaa44db0	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[A-Za-z]+[%&*]q?z
+F0caaa44db0	clang	new	2	1.00	1 loop(s): 1.00	[A-Za-z]+[%&*]q?z
+F3964cda065	gcc-16	base	1	1.00	1 loop(s): 1.00	[a-z]+\\s[\\]{}]x
+F3964cda065	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]+\\s[\\]{}]x
+F3964cda065	clang	base	1	1.00	1 loop(s): 1.00	[a-z]+\\s[\\]{}]x
+F3964cda065	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]+\\s[\\]{}]x
+F3964cda065	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]+\\s[\\]{}]x
+F3964cda065	clang	new	2	1.00	1 loop(s): 1.00	[a-z]+\\s[\\]{}]x
+Ffc2bdcd7f8	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-z]+\\s[\\]{}]x
+Ffc2bdcd7f8	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]+\\s[\\]{}]x
+Ffc2bdcd7f8	clang	base	1	1.00	1 loop(s): 1.00	[a-z]+\\s[\\]{}]x
+Ffc2bdcd7f8	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]+\\s[\\]{}]x
+Ffc2bdcd7f8	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]+\\s[\\]{}]x
+Ffc2bdcd7f8	clang	new	2	1.00	1 loop(s): 1.00	[a-z]+\\s[\\]{}]x
+F3e1956a18d	gcc-16	base	1	2.00	1 loop(s): 2.00	[0-9]+[,;]q?z
+F3e1956a18d	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[0-9]+[,;]q?z
+F3e1956a18d	clang	base	1	1.00	1 loop(s): 1.00	[0-9]+[,;]q?z
+F3e1956a18d	gcc-16	new	2	1.00	1 loop(s): 1.00	[0-9]+[,;]q?z
+F3e1956a18d	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[0-9]+[,;]q?z
+F3e1956a18d	clang	new	2	1.00	1 loop(s): 1.00	[0-9]+[,;]q?z
+Fa4e3155d78	gcc-16	base	1	2.00	1 loop(s): 2.00	[A-Za-z]+[$^~]
+Fa4e3155d78	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[A-Za-z]+[$^~]
+Fa4e3155d78	clang	base	1	1.00	1 loop(s): 1.00	[A-Za-z]+[$^~]
+Fa4e3155d78	gcc-16	new	2	1.00	1 loop(s): 1.00	[A-Za-z]+[$^~]
+Fa4e3155d78	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[A-Za-z]+[$^~]
+Fa4e3155d78	clang	new	2	1.00	1 loop(s): 1.00	[A-Za-z]+[$^~]
+F24abbbb980	gcc-16	base	1	2.00	1 loop(s): 2.00	(?:ab)+[,;]\\s
+F24abbbb980	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	(?:ab)+[,;]\\s
+F24abbbb980	clang	base	1	1.00	1 loop(s): 1.00	(?:ab)+[,;]\\s
+F24abbbb980	gcc-16	new	2	1.00	1 loop(s): 1.00	(?:ab)+[,;]\\s
+F24abbbb980	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	(?:ab)+[,;]\\s
+F24abbbb980	clang	new	2	1.00	1 loop(s): 1.00	(?:ab)+[,;]\\s
+F4456f33bb7	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-z]+[%&*][a-z]
+F4456f33bb7	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]+[%&*][a-z]
+F4456f33bb7	clang	base	1	1.00	1 loop(s): 1.00	[a-z]+[%&*][a-z]
+F4456f33bb7	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]+[%&*][a-z]
+F4456f33bb7	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]+[%&*][a-z]
+F4456f33bb7	clang	new	2	1.00	1 loop(s): 1.00	[a-z]+[%&*][a-z]
+Ffc4d5b08d0	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	[a-z]{2,}[\\p{Lu}]\\s
+Ffc4d5b08d0	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[\\p{Lu}]\\s
+Ffc4d5b08d0	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[\\p{Lu}]\\s
+Ffc4d5b08d0	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[\\p{Lu}]\\s
+Ffc4d5b08d0	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[\\p{Lu}]\\s
+Ffc4d5b08d0	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[\\p{Lu}]\\s
+F8c131ca6d7	gcc-16	base	1	2.00	1 loop(s): 2.00	\\p{Ll}+[\\t|][0-9]{2}
+F8c131ca6d7	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[\\t|][0-9]{2}
+F8c131ca6d7	clang	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[\\t|][0-9]{2}
+F8c131ca6d7	gcc-16	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[\\t|][0-9]{2}
+F8c131ca6d7	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[\\t|][0-9]{2}
+F8c131ca6d7	clang	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[\\t|][0-9]{2}
+F0184f57d49	gcc-16	base	1	2.00	1 loop(s): 2.00	(?:ab)+[0-3]x
+F0184f57d49	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	(?:ab)+[0-3]x
+F0184f57d49	clang	base	1	1.00	1 loop(s): 1.00	(?:ab)+[0-3]x
+F0184f57d49	gcc-16	new	2	1.00	1 loop(s): 1.00	(?:ab)+[0-3]x
+F0184f57d49	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	(?:ab)+[0-3]x
+F0184f57d49	clang	new	2	1.00	1 loop(s): 1.00	(?:ab)+[0-3]x
+Fcc71f0175d	gcc-16	base	1	2.00	1 loop(s): 2.00	\\p{Ll}+[0-3]
+Fcc71f0175d	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3]
+Fcc71f0175d	clang	base	1	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3]
+Fcc71f0175d	gcc-16	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3]
+Fcc71f0175d	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3]
+Fcc71f0175d	clang	new	2	1.00	1 loop(s): 1.00	\\p{Ll}+[0-3]
+F62ac047a4a	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-z]{2,}[@#]\\s
+F62ac047a4a	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]{2,}[@#]\\s
+F62ac047a4a	clang	base	1	1.00	1 loop(s): 1.00	[a-z]{2,}[@#]\\s
+F62ac047a4a	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[@#]\\s
+F62ac047a4a	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[@#]\\s
+F62ac047a4a	clang	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[@#]\\s
+F4084ab1910	gcc-16	base	1	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3]q?z
+F4084ab1910	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3]q?z
+F4084ab1910	clang	base	1	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3]q?z
+F4084ab1910	gcc-16	new	2	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3]q?z
+F4084ab1910	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3]q?z
+F4084ab1910	clang	new	2	1.00	1 loop(s): 1.00	(?:[a-z]+-)*[a-z]+[0-3]q?z
+Ff7b6ad8634	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-z]{2,}[,;]\\s
+Ff7b6ad8634	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]{2,}[,;]\\s
+Ff7b6ad8634	clang	base	1	1.00	1 loop(s): 1.00	[a-z]{2,}[,;]\\s
+Ff7b6ad8634	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[,;]\\s
+Ff7b6ad8634	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[,;]\\s
+Ff7b6ad8634	clang	new	2	1.00	1 loop(s): 1.00	[a-z]{2,}[,;]\\s
+F40195509b8	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	\\p{Ll}+[,;][a-z]
+F40195509b8	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[,;][a-z]
+F40195509b8	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[,;][a-z]
+F40195509b8	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[,;][a-z]
+F40195509b8	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[,;][a-z]
+F40195509b8	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	\\p{Ll}+[,;][a-z]
+F4934f52338	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	[a-z]+[\\]{}][a-z]
+F4934f52338	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\]{}][a-z]
+F4934f52338	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\]{}][a-z]
+F4934f52338	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\]{}][a-z]
+F4934f52338	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\]{}][a-z]
+F4934f52338	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]+[\\]{}][a-z]
+F75de44b8e0	gcc-16	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[,;]x
+F75de44b8e0	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[,;]x
+F75de44b8e0	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[,;]x
+F75de44b8e0	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[,;]x
+F75de44b8e0	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[,;]x
+F75de44b8e0	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[,;]x
+F189c4f355e	gcc-16	base	1	1.00	1 loop(s): 1.00	[\\w.]+[\\]{}]q?z
+F189c4f355e	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[\\w.]+[\\]{}]q?z
+F189c4f355e	clang	base	1	1.00	1 loop(s): 1.00	[\\w.]+[\\]{}]q?z
+F189c4f355e	gcc-16	new	2	1.00	1 loop(s): 1.00	[\\w.]+[\\]{}]q?z
+F189c4f355e	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[\\w.]+[\\]{}]q?z
+F189c4f355e	clang	new	2	1.00	1 loop(s): 1.00	[\\w.]+[\\]{}]q?z
+F17c005716b	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-z]+[%&*]
+F17c005716b	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-z]+[%&*]
+F17c005716b	clang	base	1	1.00	1 loop(s): 1.00	[a-z]+[%&*]
+F17c005716b	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-z]+[%&*]
+F17c005716b	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-z]+[%&*]
+F17c005716b	clang	new	2	1.00	1 loop(s): 1.00	[a-z]+[%&*]
+Ff9717711f4	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	[a-z]{2,}[0-3]\\s
+Ff9717711f4	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[0-3]\\s
+Ff9717711f4	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[0-3]\\s
+Ff9717711f4	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[0-3]\\s
+Ff9717711f4	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[0-3]\\s
+Ff9717711f4	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	[a-z]{2,}[0-3]\\s
+F4b101ac522	gcc-16	base	3	2.00	3 loop(s): 2.00 2.00 2.00	(?:[a-z]+-)*[a-z]+[_=]
+F4b101ac522	clang -target x86_64-apple-macos	base	3	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[_=]
+F4b101ac522	clang	base	3	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[_=]
+F4b101ac522	gcc-16	new	6	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[_=]
+F4b101ac522	clang -target x86_64-apple-macos	new	6	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[_=]
+F4b101ac522	clang	new	6	1.00	3 loop(s): 1.00 1.00 1.00	(?:[a-z]+-)*[a-z]+[_=]
+F9e9d11dcc5	gcc-16	base	1	2.00	1 loop(s): 2.00	[a-f]+[@#][a-z]
+F9e9d11dcc5	clang -target x86_64-apple-macos	base	1	1.00	1 loop(s): 1.00	[a-f]+[@#][a-z]
+F9e9d11dcc5	clang	base	1	1.00	1 loop(s): 1.00	[a-f]+[@#][a-z]
+F9e9d11dcc5	gcc-16	new	2	1.00	1 loop(s): 1.00	[a-f]+[@#][a-z]
+F9e9d11dcc5	clang -target x86_64-apple-macos	new	2	1.00	1 loop(s): 1.00	[a-f]+[@#][a-z]
+F9e9d11dcc5	clang	new	2	1.00	1 loop(s): 1.00	[a-f]+[@#][a-z]

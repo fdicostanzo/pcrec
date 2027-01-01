@@ -240,3 +240,22 @@ MF_OPT("span-vector-q16", MF_OPT_DENY, MF_B_ANY, MF_L_SIMD,
        "a long window span of one byte set is tested 16 bytes per step with the target's 16-byte "
        "vector table lookups (arm64); denied, the span's function tests it byte by byte as at "
        "-fno-memfn-simd; -fmemfn-simd=armv8-a only")
+/* R-70 (memfn/docs/requests.md R-70; build go D257; lane r70), R-71 (main's
+ * GO "with exp1, off by default until it passes"; lane r71): THE ROTATED
+ * WALK, read by pf_walk's text (pffind.c pf_walk_use) where the site states
+ * the hit stream (`hit_stream`, MF_SITE_ABI 32: pcrec's landmark walk, site
+ * LMHIT, only). A PAIR row, OFF by default (the kit's first force-only form:
+ * `span-loop`'s unset arm is a form of its own, this row's is the build
+ * before's). FORCED (`--memfn=walk-rotated`), the walk is written
+ * `if (__builtin_expect(C, 1)) do lo++; while (C);` so gcc keeps one taken
+ * jump a byte. Unset, and denied, the walk is `while (C) lo++;`, the bytes
+ * of the build before R-70: the deny keeps its meaning (the old text) and
+ * moves nothing until a default flip, which needs no new spelling. The deny
+ * wins when both are given in one --memfn= string (kit_opt_state); across
+ * two --memfn= flags the later flag wins (cli.md 1.16 p4, review r451
+ * FORM-3). Answer-identical: the same
+ * positions in the same order. Layer `scalar`: live at both settings. */
+MF_OPT("walk-rotated", MF_OPT_PAIR, MF_B_ANY, MF_L_SCALAR,
+       "forced, the landmark walk's byte loop tests its byte at the loop's end as well as before "
+       "it, the first test hinted taken, so the compiler keeps one jump a byte; unset or denied, "
+       "the loop is written with its one test at the top, the text before the row")
