@@ -96,8 +96,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     OBSERVATION (owner, 2026-12-30): "it would seem like this form of DFA would work well in many anchored situations. It might also be an island approach." KNOWN beside it: match-here, code against today: 94 of 126 decided cells faster, 14 patterns won and 5 lost (jumptab).
   - [WALK-VECTOR] STATE:started — an opt-in vector form of the same byte loop, both processor families
     filed: 2026-12-26 owner (D239, design and build go)
-    status (2026-12-27): design rev 2, cut to the loop in its own function (D240), needs text fixes only (r395)
-    next: design rev 4: the loop a macro by default (0 machine code moved), the function under a vector level (D240 add. 1), a critic; then the shared relation, the macro (LANDED 12-29, 43146529c), the vector rows (kit U3)
+    status (2026-12-31): the vector rows (kit U3) LANDED ef1fc7513, abi 122, opt-in only: 0 default artifacts move; the loop itself is a macro by default (43146529c)
+    next: nothing owed for the default; a timing of the vector levels when someone asks for them (D210: SIMD last). The design's history: rev 2 cut to the loop in its own function (D240), rev 4 a macro by default (D240 add. 1)
     refs: D239, D240 add. 1, D210; memfn/docs/requests.md R-64; [WALK-TABLE]
   - [WALK-GAIN] STATE:not-started — why the byte loop in an inline function was 11 to 14 % faster on ordinary text
     filed: 2026-12-29 owner ("save an item to figure out why there was a gain with inline fn in the first place"; D240 add. 1)
