@@ -1,0 +1,16 @@
+fresh69b: PCREC /var/tmp/pcrec-claude/scratch/r69build/basesrc/build/pcrec sha256 f62bc6c9f0242ca635173df538bc2b4a5c98f6492139fb1557913b68dce15e77; fresh69.py sha256 fefa0eab3fd27b9ac476cfc03b1c532ef380981e1f5e9641283d1c5b71964a36; fresh69z.py sha256 4df0a29e7879e7ddd71e9a17b53ca8ce8ac73066380b2214608b13b9432f1f32
+SMOKE (no exclusions, one candidate in 8 by sha256; not the draw): candidates 5194 z or wd with one byte walk 2711
+available [(('wd', 'c1', 'test'), 123), (('wd', 'c2', 'test'), 249), (('wd', 'c3', 'test'), 217), (('wd', 'c4', 'test'), 156), (('wd', 'five', 'test'), 158), (('wd', 'table', 'test'), 247), (('z', 'c1', 'one'), 147), (('z', 'c1', 'test'), 129), (('z', 'c2', 'one'), 75), (('z', 'c2', 'test'), 54), (('z', 'c3', 'one'), 142), (('z', 'c3', 'test'), 105), (('z', 'c4', 'one'), 139), (('z', 'c4', 'test'), 81), (('z', 'five', 'one'), 137), (('z', 'five', 'test'), 87), (('z', 'table', 'one'), 302), (('z', 'table', 'test'), 163)]
+cls [('wd', 140), ('z', 140)]
+stratum [('c1', 60), ('c2', 60), ('c3', 60), ('c4', 60), ('five', 20), ('table', 20)]
+args [('-', 143), ('--no-captures', 137)]
+bucket [('common', 58), ('mid', 108), ('rare', 114)]
+src [('corpus', 5), ('made', 275)]
+bits [(0, 227), (1, 53)]
+wt [('one', 66), ('test', 214)]
+cls x stratum [(('wd', 'c1'), 30), (('wd', 'c2'), 30), (('wd', 'c3'), 30), (('wd', 'c4'), 30), (('wd', 'five'), 10), (('wd', 'table'), 10), (('z', 'c1'), 30), (('z', 'c2'), 30), (('z', 'c3'), 30), (('z', 'c4'), 30), (('z', 'five'), 10), (('z', 'table'), 10)]
+cls x stratum x wt [(('wd', 'c1', 'test'), 30), (('wd', 'c2', 'test'), 30), (('wd', 'c3', 'test'), 30), (('wd', 'c4', 'test'), 30), (('wd', 'five', 'test'), 10), (('wd', 'table', 'test'), 10), (('z', 'c1', 'one'), 15), (('z', 'c1', 'test'), 15), (('z', 'c2', 'one'), 15), (('z', 'c2', 'test'), 15), (('z', 'c3', 'one'), 15), (('z', 'c3', 'test'), 15), (('z', 'c4', 'one'), 15), (('z', 'c4', 'test'), 15), (('z', 'five', 'one'), 5), (('z', 'five', 'test'), 5), (('z', 'table', 'one'), 1), (('z', 'table', 'test'), 9)]
+cls wd: (d, w) [((0, 1), 43), ((0, 2), 53), ((0, 3), 21), ((0, 5), 5), ((0, 6), 3), ((1, 2), 10), ((1, 3), 2), ((2, 3), 3)]
+short pools: []
+picked 280
+rc=0
