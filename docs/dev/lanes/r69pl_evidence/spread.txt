@@ -1,0 +1,41 @@
+== 111_fails (origin/lane/memfn-r69data docs/dev/lanes/r69data/111_fails.times.out.gz)
+none N: rows flat (4 placements within 2%) 173, spread 17
+none O: rows flat (4 placements within 2%) 114, spread 76
+none O2: rows flat (4 placements within 2%) 112, spread 78
+none (O flat, N flat) -> rows: {(True, True): 112, (False, True): 61, (True, False): 2, (False, False): 15}
+g0004 O [(0, 1.0084), (1, 1.0082), (2, 1.009), (3, 1.0087)]
+g0004 N [(0, 2.0088), (1, 2.0087), (2, 2.0087), (3, 2.0087)]
+g0024 O [(0, 1.0085), (1, 1.0082), (2, 1.0089), (3, 1.0088)]
+g0024 N [(0, 2.0085), (1, 2.0085), (2, 2.0085), (3, 2.0085)]
+g0060 O [(0, 1.5084), (1, 1.5087), (2, 2.0087), (3, 1.5094)]
+g0060 N [(0, 3.0076), (1, 3.0083), (2, 3.0083), (3, 3.0083)]
+== 113_void1 (origin/lane/memfn-r69data docs/dev/lanes/r69data/113_void1.times.out.gz)
+none N: rows flat (4 placements within 2%) 119, spread 14
+none O: rows flat (4 placements within 2%) 76, spread 57
+none O2: rows flat (4 placements within 2%) 79, spread 54
+none (O flat, N flat) -> rows: {(True, True): 72, (False, True): 47, (False, False): 10, (True, False): 4}
+z0071 O [(0, 1.5067), (1, 1.5068), (2, 1.5067), (3, 1.5068)]
+z0071 N [(0, 3.0057), (1, 3.0064), (2, 3.0089), (3, 3.0071)]
+z0069 O [(0, 1.5067), (1, 1.5067), (2, 1.507), (3, 1.5067)]
+z0069 N [(0, 2.0085), (1, 2.0085), (2, 2.0085), (3, 2.0085)]
+z0098 O [(0, 1.3558), (1, 1.3558), (2, 1.3563), (3, 1.3561)]
+z0098 N [(0, 2.2037), (1, 2.2037), (2, 2.2036), (3, 2.2037)]
+z0108 O [(0, 2.1086), (1, 2.1088), (2, 2.0104), (3, 2.0097)]
+z0108 N [(0, 2.6143), (1, 2.7523), (2, 2.6141), (3, 2.7531)]
+== 113_void2 (origin/lane/memfn-r69data docs/dev/lanes/r69data/113_void2.times.out.gz)
+none N: rows flat (4 placements within 2%) 120, spread 13
+none O: rows flat (4 placements within 2%) 79, spread 54
+none O2: rows flat (4 placements within 2%) 77, spread 56
+none (O flat, N flat) -> rows: {(True, True): 73, (False, True): 47, (False, False): 7, (True, False): 6}
+z0071 O [(0, 1.5067), (1, 1.5067), (2, 1.5068), (3, 1.5067)]
+z0071 N [(0, 3.0076), (1, 3.0085), (2, 3.0083), (3, 3.0083)]
+z0069 O [(0, 1.5067), (1, 1.5067), (2, 1.5067), (3, 1.5067)]
+z0069 N [(0, 2.0085), (1, 2.0085), (2, 2.0085), (3, 2.0085)]
+z0098 O [(0, 1.3554), (1, 1.3572), (2, 1.3559), (3, 1.356)]
+z0098 N [(0, 2.2036), (1, 2.2036), (2, 2.2036), (3, 2.2036)]
+z0108 O [(0, 2.1088), (1, 2.1094), (2, 2.0106), (3, 2.0096)]
+z0108 N [(0, 2.614), (1, 2.7514), (2, 2.6137), (3, 2.7501)]
+== R-67 (r67time_result/cells.tsv), all texts
+N cells 1889  spread>2% 36.7%  >5% 22.6%  >10% 11.8%  median 0.79%
+O cells 1889  spread>2% 68.4%  >5% 53.5%  >10% 42.0%  median 6.24%
+O2 cells 1889  spread>2% 68.6%  >5% 54.6%  >10% 42.3%  median 6.26%

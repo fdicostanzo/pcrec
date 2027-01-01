@@ -1,0 +1,85 @@
+H.009.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 101)
+  Z= 0 head%64=48/X head%64=1
+  Z=16 head%64=0/X head%64=17
+  Z=32 head%64=16/X head%64=33
+  Z=48 head%64=32/X head%64=49/X
+H.009.vol.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 101)
+  Z= 0 head%64=48/X head%64=13
+  Z=16 head%64=0/X head%64=29
+  Z=32 head%64=16/X head%64=45
+  Z=48 head%64=32/X head%64=61/X
+H.025.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 82)
+  Z= 0 head%64=32/X head%64=20
+  Z=16 head%64=48/X head%64=36
+  Z=32 head%64=0 head%64=52/X
+  Z=48 head%64=16/X head%64=4
+H.026.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 81)
+  Z= 0 head%64=32/X head%64=61/X head%64=18
+  Z=16 head%64=48/X head%64=13 head%64=34
+  Z=32 head%64=0 head%64=29 head%64=50/X
+  Z=48 head%64=16 head%64=45/X head%64=2
+H.026.vol.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 83)
+  Z= 0 head%64=32/X head%64=62/X head%64=23
+  Z=16 head%64=48/X head%64=14 head%64=39
+  Z=32 head%64=0 head%64=30 head%64=55/X
+  Z=48 head%64=16 head%64=46/X head%64=7
+H.040.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 48)
+  Z= 0 head%64=48/X head%64=48/X head%64=48/X head%64=18 head%64=18/X head%64=0 head%64=50/X
+  Z=16 head%64=0/X head%64=0/X head%64=0/X head%64=38/X head%64=38/X head%64=32 head%64=18
+  Z=32 head%64=16/X head%64=16/X head%64=16/X head%64=50/X head%64=50/X head%64=32 head%64=18
+  Z=48 head%64=32/X head%64=32/X head%64=32/X head%64=6 head%64=6/X head%64=0 head%64=50/X
+H.040.vol.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 103)
+  Z= 0 head%64=32/X head%64=34 head%64=61/X
+  Z=16 head%64=48/X head%64=50/X head%64=13
+  Z=32 head%64=0/X head%64=2 head%64=29
+  Z=48 head%64=16/X head%64=18 head%64=45
+H.043.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 81)
+  Z= 0 head%64=32/X head%64=17
+  Z=16 head%64=48/X head%64=33
+  Z=32 head%64=0 head%64=49/X
+  Z=48 head%64=16/X head%64=1
+W.009.c2walk.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 15)
+  Z= 0 head%64=32 head%64=43/X head%64=43/X head%64=55/X
+  Z=16 head%64=0 head%64=11 head%64=11 head%64=23/X
+  Z=32 head%64=0 head%64=11 head%64=11 head%64=23/X
+  Z=48 head%64=32 head%64=43/X head%64=43/X head%64=55/X
+W.009.cmp.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 100)
+  Z= 0 head%64=16 head%64=16/X head%64=14 head%64=42
+  Z=16 head%64=32/X head%64=32/X head%64=30/X head%64=58/X
+  Z=32 head%64=48/X head%64=48/X head%64=46/X head%64=10
+  Z=48 head%64=0 head%64=0/X head%64=62/X head%64=26
+W.009.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 20)
+  Z= 0 head%64=32/X head%64=0 head%64=19/X head%64=46/X head%64=11
+  Z=16 head%64=48/X head%64=0 head%64=19/X head%64=46/X head%64=11
+  Z=32 head%64=0/X head%64=32 head%64=51/X head%64=14 head%64=43
+  Z=48 head%64=16/X head%64=32 head%64=51/X head%64=14 head%64=43
+W.025.c2walk.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 15)
+  Z= 0 head%64=32 head%64=43/X head%64=55/X
+  Z=16 head%64=0 head%64=11 head%64=23
+  Z=32 head%64=0 head%64=11 head%64=23
+  Z=48 head%64=32 head%64=43/X head%64=55/X
+W.025.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 14)
+  Z= 0 head%64=32 head%64=46/X
+  Z=16 head%64=0 head%64=14
+  Z=32 head%64=0 head%64=14
+  Z=48 head%64=32 head%64=46/X
+W.026.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 72)
+  Z= 0 head%64=16 head%64=22 head%64=52/X
+  Z=16 head%64=32/X head%64=38 head%64=4
+  Z=32 head%64=48/X head%64=54/X head%64=20
+  Z=48 head%64=0 head%64=6 head%64=36
+W.040.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 20)
+  Z= 0 head%64=16/X head%64=32 head%64=51/X head%64=20 head%64=25
+  Z=16 head%64=48/X head%64=0 head%64=19/X head%64=52/X head%64=57/X
+  Z=32 head%64=48/X head%64=0 head%64=19/X head%64=52/X head%64=57/X
+  Z=48 head%64=16/X head%64=32 head%64=51/X head%64=20 head%64=25
+W.043.c2walk.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (5, 'in-or-after', 15)
+  Z= 0 head%64=32 head%64=43/X head%64=55/X
+  Z=16 head%64=0 head%64=11 head%64=23
+  Z=32 head%64=0 head%64=11 head%64=23
+  Z=48 head%64=32 head%64=43/X head%64=55/X
+W.043.s A fn=rx__search text_align=2**6 first_unskipped_p2align>=5: (6, 'in-or-after', 77)
+  Z= 0 head%64=16/X head%64=38 head%64=4
+  Z=16 head%64=32/X head%64=54/X head%64=20
+  Z=32 head%64=48/X head%64=6 head%64=36
+  Z=48 head%64=0 head%64=22 head%64=52/X
