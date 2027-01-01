@@ -11,7 +11,54 @@ text was read. Disclosures:
 
 ## STATE AT HANDOFF
 
-(completed at the handback; see the end of this file)
+- STATE: delivered. Rulings: `docs/dev/lanes/r69d_rulings.md`; the last one applied is R-15.
+- Branch `lane/memfn-r69zero` at 378c2fff5 (pushed). Every pin below was checked with `git show HEAD:path`.
+- **Jobs** (in `docs/dev/lanes/r69zero_evidence/`, written by `mkjobsz.py 4cf7165ee`):
+
+  | job | what | --ready | declarations |
+  |---|---|---|---|
+  | `106-kit-r69zbuild.job` | NOT TIMED. Steps: inputs; 4 borrowed builds (O, O2, O's trace build, N) and the driver; bundle; census; 3 arms x 4 placements; the pieces listing (R-14); manifest | 0, no load check | J=12, cap 3600, est 600, `expect parts=7` |
+  | `113-kit-r69ztime-gcc.job` | THE TIMING: verify the build, then measure only (ptime on core 6), then verdict69z | the box only: load under 1 and `loadshame --present` clean, else 75 | not-before 2027-01-02T01:45, idle-ok, cap 3600, est 354, `expect verdict=1 lines=^VERDICT ` |
+
+  There is no job key in either `--ready`.
+- **Queue them as:**
+  - `git -C /home/pcrec/projects/pcrec fetch origin lane/memfn-r69zero`
+  - `scripts/boxqueue add --name 106-kit-r69zbuild FILE`
+  - `scripts/boxqueue add --name 113-kit-r69ztime-gcc FILE`
+- **Paths (Linux):**
+  - B=`/var/tmp/pcrec-pcrec/scratch/r69ztime/build-2e68a0b40`, holding the manifest `artifacts.sha256`, `build.done`,
+    `pieces.tsv` and `pieces_learnt.txt`;
+  - RUN=`/var/tmp/pcrec-pcrec/scratch/r69ztime/run-2e68a0b40`, holding `times.out` and `verdict.txt`.
+- **Pins:**
+  - ZSHA 4cf7165eecd0de4561d5a77d5bd33b94e04b88da: the rule, the list and the tools;
+  - N_SHA 2e68a0b40c663c46a77ba02384b51b9dadfe6788 and O_SHA c51bc6c0a27ca7f7475dbbbbcab5635d9067b8d2: the first population's;
+  - U2T_SHA 6ca3c31b9592bc85ed631db3aa9f740842a88394;
+  - RULE_H 245aafdf31985faeb4ff7fef73762cf4f1aee2cb49c0d8a8d4031c53b6ff9958;
+  - LIST_H cff0430e3d416857349dbfc558aa10432d5c75fb375e1cb47c0087ad52b3e3a3;
+  - NROW 133; PTIME_BLOB da34d0b9bb36d1a182e53fd791a1dfb49930a327; NOT_BEFORE 2027-01-02T01:45.
+  - The job files' sha256 at HEAD: 106 78ec2714..., 113 7400a3c6....
+- **R-15:**
+  - verdict69z.py prints O2/O beside N/O on mark 1's line (Z4 of its header). It is a print only; the selftest is still 13 of 13
+    plus 7 of 7.
+  - The print went in at 4cf7165ee, BEFORE the jobs. The rule names the reader by path, so the rule file's sha did not move
+    (245aafdf...). The rule calls the reader "Z1 to Z3"; Z4 is a print and does not disagree with the page.
+  - The only readers of the reader's bytes are the two jobs, through ZSHA; they were generated after it.
+- **What each job prints when good:**
+  - 106: seven `r69 ... COMPLETE` lines, the last `r69 manifest COMPLETE files F objects 1596 rows 133 artifacts.sha256 H`.
+  - 113: `r69z verify COMPLETE ...`, `r69 time COMPLETE lines L`, then `verdict.txt`. That file holds the manifest line, the
+    census findings, and the rows named "may be partly learnt" (R-14). Its last line is `VERDICT c=HOLDS|FAILS|VOID`.
+- **Validation on the Mac** (compile only; no time read; stand-in binaries because borrowtree refuses on the Mac, as for r69job):
+  - The committed steps ran on all 133 rows: bundle 133 rows, 0 refused, 535 made texts; census 0 findings; 1,596 objects;
+    pieces 798 lines; manifest 2,949 files. Logs: `mac133/`.
+  - On the Mac every row is named `no-figure` (no counters), as expected. On Linux the figures are real.
+  - 113's `checks` and `verify`, taken from a copy of the committed job (`mac133/copy-*.diff`), passed. One byte appended to one
+    `.so` gave `VERIFY FAILED: so/z0000.N.0.so: FAILED`, and restoring it gave `verify rc 0`.
+  - `r67time_ptime.py --check`: 133 patterns, 0 missing.
+  - The verdict step, fed MADE-UP constant figures (no time measured), read 120 c patterns and 1,084 cells and ended
+    `VERDICT c=HOLDS`, with the O2/O print and the mark-2 line present.
+  - No dry run was made in this worktree (the brief).
+- **Lints:** `make -s test-plan-lint` is green before every commit.
+OWED: none by this lane. Main runs 106 and 113 on Linux, and the Linux gcc 15.2 x86 listing of item 4 is main's to read if wanted (command in §5).
 
 ## What was done, step by step
 
