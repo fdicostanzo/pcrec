@@ -6,8 +6,8 @@ sys.dont_write_bytecode = True
 H = os.path.dirname(os.path.abspath(__file__)); W = os.path.abspath(H + '/../../../..')
 sys.path[:0] = [H + '/../onewriter2_evidence', H + '/../caprepb_evidence', W + '/tests/captures', W + '/tests/mixed']
 PAIRS = [(r'[a-z]+', r'.*e.*'), (r'\w{3,8}', r'.*\d.*'), (r'[a-z0-9-]{3,16}', r'[a-z].*'), (r'(?:[a-z]+:)*[a-z]+', r'.*id.*'), (r'\d+(?:\.\d+)?', r'.{2,5}'),
-         (r'[^,]*,[^,]*', r'.*x.*'), (r'[0-9a-f]{4}', r'.*[a-f].*'), (r'\S+@\S+', r'.{5,20}'), (r'(?:ab|cd)+', r'(?:....)*'), (r'[A-Z][a-z]*', r'.{2,}'),
-         (r'(?:\w+ )*\w+', r'.*\bof\b.*'), (r'.+', r'[^\t]*')]
+         (r'[^,\n]*,[^,\n]*', r'.*x.*'), (r'[0-9a-f]{4}', r'.*[a-f].*'), (r'\S+@\S+', r'.{5,20}'), (r'(?:ab|cd)+', r'(?:....)*'), (r'[A-Z][a-z]*', r'.{2,}'),
+         (r'(?:\w+ )*\w+', r'.*of.*'), (r'.+', r'[^\t]*')]
 def rows():
     for a, b in PAIRS:
         yield 'A&B', '', r'^(?:%s&%s)$' % (a, b), r'^(?=(?:%s)$)(?:%s)$' % (b, a)
@@ -48,10 +48,16 @@ def population():
     for kind, f, p, j in rows(): out.setdefault((f, p.encode()), (kind, None if j is None else j.encode()))
     for k in sweep.population(): out.setdefault(k, ('corpus', '-'.encode() if b'&' in k[1] else None))
     return out
+def feats(k):
+    """`all` leaves the module of `&` and `~` out (there they are plain characters): a pattern with an `&` outside a class is asked with it"""
+    import mixed_set
+    try: return mixed_set.features(k[1].decode('latin-1')) if b'&' in k[1] else 'all'
+    except SystemExit: return 'all,bool-ops'     # read as an operator, in a form it does not convert
+    except Exception: return 'all'      # a corpus pattern with an `&` in a text that reader does not take, as \Q(&
 def args(k):
     return (['--engine=dfa'] if 'd' in k[0] else []) + (['-e', 'utf8'] if 'u' in k[0] else []) + (['-i'] if 'i' in k[0] else []) + (['--ucp'] if 'p' in k[0] else []) + ['--pattern', k[1]]
 def emit(exe, k, pre='rx', extra=()):
-    r = subprocess.run([exe, '-p', pre, '--features', 'all', *extra, '-o', '-', *args(k)], capture_output=True, timeout=300)
+    r = subprocess.run([exe, '-p', pre, '--features', feats(k), *extra, '-o', '-', *args(k)], capture_output=True, timeout=300)
     return r.stdout.decode('latin-1') if r.returncode == 0 else None
 WALKER = re.compile(r'_targets_\d+\[|size_t at = start, last = \(size_t\)-1;')     # the walker's text, before this change and after
 if __name__ == '__main__':
@@ -59,10 +65,10 @@ if __name__ == '__main__':
     P = population(); n = collections.defaultdict(collections.Counter)
     with ThreadPoolExecutor(8) as X: T = list(X.map(lambda k: emit(sys.argv[1], k), P))
     for (k, (kind, j)), t in zip(P.items(), T):
-        c = n[kind]; c['patterns'] += 1; c['refused'] += t is None
+        c = n[kind]; c['patterns'] += 1; c['& an operator'] += feats(k) != 'all' and t is not None and t != emit(sys.argv[1], (k[0], k[1].replace(b'&', rb'\&'))); c['refused'] += t is None
         if t is None: continue
         c['with the walker'] += bool(WALKER.search(t)); c['with a group step'] += '__groups(const' in t; c['stamped attempt'] += bool(re.search(r'DFA_SCAN "attempt"', t))
         c['walker on a vm artifact'] += bool(WALKER.search(t)) and 'RX_ENGINE "vm"' in t
-    H2 = ('patterns', 'refused', 'with the walker', 'walker on a vm artifact', 'stamped attempt', 'with a group step')
+    H2 = ('patterns', 'refused', '& an operator', 'with the walker', 'walker on a vm artifact', 'stamped attempt', 'with a group step')
     print('%-42s %s' % ('kind', '  '.join(H2)))
     for kind, c in n.items(): print('%-42s %s' % (kind, '  '.join('%*d' % (len(h), c[h]) for h in H2)))

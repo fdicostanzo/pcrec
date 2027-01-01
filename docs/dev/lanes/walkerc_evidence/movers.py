@@ -40,13 +40,13 @@ def one(a):
         x = gcc(n, f + 'n', o, '-std=gnu11', '-Wall', '-Wextra', '-Werror')
         if x.returncode: r['bad'].append('warning at %s: %s' % (o, x.stderr[:200]))
     if g and not w and not EXTRA_TUNED:
-        gcc(b, f + 'b', '-O2', '-w'); gcc(n, f + 'n', '-O2', '-w'); r['samecode'] = int(code(f + 'b') == code(f + 'n'))
-    c = [N + '/pcrec-harness', '-p', 'rx', '--features', 'all', *EXTRA, '--harness=state-records', '-o', '-', *K.args(k)]
+        gcc(ABI.sub(r'\g<1>1', b), f + 'b', '-O2', '-w'); gcc(ABI.sub(r'\g<1>1', n), f + 'n', '-O2', '-w'); r['samecode'] = int(code(f + 'b') == code(f + 'n'))
+    c = [N + '/pcrec-harness', '-p', 'rx', '--features', K.feats(k), *EXTRA, '--harness=state-records', '-o', '-', *K.args(k)]
     x = subprocess.run(c, capture_output=True, timeout=300); e = x.stderr.decode('latin-1')
     if x.returncode: r['bad'].append('records: ' + e[:200])
     r['held'] = [[s, int(a), int(z)] for s, a, z in re.findall(r'STATERECORDS (\S+) states=(\d+) checked=(\d+)', e)]
     c[c.index('--harness=state-records')] = '--harness=no-walker-loops'; x = subprocess.run(c, capture_output=True, timeout=300); l = x.stdout.decode('latin-1')
-    strip = lambda t: re.sub(r'(?m)^.*(?:HARNESS|harness).*\n', '', ABI.sub(r'\1N', t))
+    strip = lambda t: re.sub(r'(?m)^.*(?:HARNESS|harness|size cap|bytes of code).*\n', '', ABI.sub(r'\1N', t))
     r['loops'] = int(strip(l) != strip(n0))
     if r['loops'] and '__walk' not in n and 'size_t at = start, last' not in n: r['bad'].append('the lever moves a text without the walker')
     return r

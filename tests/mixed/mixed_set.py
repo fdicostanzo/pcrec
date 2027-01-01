@@ -28,6 +28,8 @@ ROWS = {
   ('password', r'^(?:\S{8,64}&.*\d.*&.*[A-Z].*&.*[a-z].*)$', '', ['Secr3tpass', 'secretpass', 'S3c', 'Secr3t pass']),
   ('error-line-not-retry', r'(?m:^)(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)(?m:$)', '', ['ERROR retry 1\nERROR disk\n', 'ok\n']),
   ('one-comment', r'/\*(?:(?s:.*)&~(?s:.*\*/.*))\*/', '', ['x /* a */ y /* b */', '/* a\n * b */', '/* a']),
+  ('two-fields-one-x', r'^(?:[^,]*,[^,]*&.*x.*)$', '', ['a,x\n', 'a,xb', 'a,\nx', 'x,', 'a,b\n']),
+  ('fields-from-here', r'\G(?:[^,]*,[^,]*&~.*x.*)\n', '', ['a,b\n', 'a,x\n', 'a,\nx\n', 'ab\n']),
   ('quoted-with-token', r'"(?:[^"\n]*&.*token.*)"', '', ['"a" "my token 1"', '"tok"']),
   ('date-not-zero', r'\b(?:(\d{4})-(\d\d)-(\d\d)&~0000.*&~.{5}00.*)\b', '', ['0000-01-01 2026-12-31', '2026-00-10']),
   ('request-not-asset', r'(GET|PUT) (?:/\S*&~\S*\.(?:png|css))(?= )', '', ['GET /a.png HTTP PUT /b/c HTTP', 'GET /x.css ']),

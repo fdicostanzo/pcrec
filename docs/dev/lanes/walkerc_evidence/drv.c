@@ -25,6 +25,7 @@ static const struct { const char *n; F *f; } A[] = {
 #include "arms.h"
 };
 #undef X
+const char *__asan_default_options(void); const char *__asan_default_options(void) { return "detect_leaks=0"; }   /* the texts stay */
 enum { NA = sizeof A / sizeof *A, NC = 300, MAXS = 2048, NE = 3 };
 static unsigned char *S[MAXS]; static size_t N[MAXS]; static int ns;
 static void load(const char *fn)
