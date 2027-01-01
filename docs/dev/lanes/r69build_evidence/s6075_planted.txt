@@ -1,0 +1,47 @@
+# S6075 planted by hand (Mac, gcc-16; DIRECTIONAL, the row's own run is the cloud mechrows run, OWED)
+# git archive 2449bb2f3 into scratch, the row's SAB_BEFORE/AFTER and SAB_BEFORE2/AFTER2 applied to memfn/src/window_find.c, make build/pcrec there; then
+#   python3 -I tests/memfn/wrap_shape_check.py --pcrec PLANTED --root . --form walk-loop --every 200 --jobs 6
+# 'bound folded' (the row's red line) on every witness at every target, 32 of 32:
+FAIL: [wrap-shape-witness] \d{8} at generic: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [a-z]{2}[A-Z] at generic: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness]: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [^ac] at generic: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [\xbe\xc3\xc8-\xff] at generic: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] \b[\xc7-\xff][A-Z] at generic: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [a-z][QXZ][a-z][a-z] at generic: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [ab]|[cd] at generic: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] \d{8} at x86-64: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [a-z]{2}[A-Z] at x86-64: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness]: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [^ac] at x86-64: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [\xbe\xc3\xc8-\xff] at x86-64: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] \b[\xc7-\xff][A-Z] at x86-64: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [a-z][QXZ][a-z][a-z] at x86-64: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [ab]|[cd] at x86-64: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] \d{8} at x86-64-v3: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [a-z]{2}[A-Z] at x86-64-v3: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness]: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [^ac] at x86-64-v3: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [\xbe\xc3\xc8-\xff] at x86-64-v3: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] \b[\xc7-\xff][A-Z] at x86-64-v3: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [a-z][QXZ][a-z][a-z] at x86-64-v3: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [ab]|[cd] at x86-64-v3: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] \d{8} at armv8-a: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [a-z]{2}[A-Z] at armv8-a: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness]: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [^ac] at armv8-a: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [\xbe\xc3\xc8-\xff] at armv8-a: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] \b[\xc7-\xff][A-Z] at armv8-a: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [a-z][QXZ][a-z][a-z] at armv8-a: RX_MF1_WL: bound folded
+FAIL: [wrap-shape-witness] [ab]|[cd] at armv8-a: RX_MF1_WL: bound folded
+# the other reds (the witnesses' own substrings gone, as the plant removes them):
+FAIL: [wrap-shape-witness] [a-z][QXZ][a-z][a-z] at generic (d = 1, w = 3: the stop byte's bound in the limit): its body does not hold '*rx_mf1_l = rx_mf1_s + (r
+FAIL: [wrap-shape-witness] [ab]|[cd] at generic (w = d = 0: the window's bound written on the stop path too (one form, R-2 item 2)): its body does not hold 'if 
+FAIL: [wrap-shape-witness] [a-z][QXZ][a-z][a-z] at x86-64 (d = 1, w = 3: the stop byte's bound in the limit): its body does not hold '*rx_mf1_l = rx_mf1_s + (rx
+FAIL: [wrap-shape-witness] [ab]|[cd] at x86-64 (w = d = 0: the window's bound written on the stop path too (one form, R-2 item 2)): its body does not hold 'if (
+FAIL: [wrap-shape-witness] [a-z][QXZ][a-z][a-z] at x86-64-v3 (d = 1, w = 3: the stop byte's bound in the limit): its body does not hold '*rx_mf1_l = rx_mf1_s + 
+FAIL: [wrap-shape-witness] [ab]|[cd] at x86-64-v3 (w = d = 0: the window's bound written on the stop path too (one form, R-2 item 2)): its body does not hold 'i
+FAIL: [wrap-shape-witness] [a-z][QXZ][a-z][a-z] at armv8-a (d = 1, w = 3: the stop byte's bound in the limit): its body does not hold '*rx_mf1_l = rx_mf1_s + (r
+FAIL: [wrap-shape-witness] [ab]|[cd] at armv8-a (w = d = 0: the window's bound written on the stop path too (one form, R-2 item 2)): its body does not hold 'if 
+checks passed: 14
+checks failed: 45
