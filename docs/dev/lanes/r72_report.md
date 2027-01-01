@@ -117,7 +117,7 @@ None new: the 6 movers are corpus patterns already; the rotated walk is answer-i
 ## STATE AT HANDOFF
 
 Last ruling applied: R-0. Code, pins, spec, checks and S6074 committed (70720cd74, re-pin and report after).
-OWED: R-0's DONE WHEN items outside this box: the Linux objcheck verdict (main runs `objcheck_cmd.sh`); cloud
+OWED: none from the lane (last ruling R-0). MAIN'S, R-0's DONE WHEN items outside this box: the Linux objcheck verdict (main runs `objcheck_cmd.sh`); cloud
 make test and recidentity at the tip; the rows on the cloud (`mechrows`: S6033, S6074, S68, S6073, and the
 landwalk-detected S6030 S6031 S6032 S6034 S6076, whose detector §5 was rewritten); the axes kind for the
 re-pinned memfn_arm cells after the test run is green; then main's code critic round.
