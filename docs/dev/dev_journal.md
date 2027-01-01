@@ -30556,3 +30556,20 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - IN FLIGHT: lane placed (job 115, unit C and its mend again, all offsets proved); the word-lists question waits for it.
   The kit's x86 check of version 2; lane mechblind's cloud test at 4b6fa48b5; main's mech run (104 green, 12 red, 5 left;
   the reds read so far: blind rows and rows without a measurement, no product bug).
+
+## 2027-01-01 16:17 (session 166): the new DFA writer's losses explained; lane mechblind on main; R-69 version 2 ready
+
+- Job 115 (unit C and its word-list mend on fresh texts, every code offset equally often and proved): the same picture as
+  job 112. Corpus 1,144 better, 13 worse; the losses stand at every offset.
+- Lane losscause (25f70a966, not merged): the causes, by one-change checks predicted beforehand. gcc aligns every state to
+  16, so the states' jumps look alike in the Zen 4 branch history; main's first state differs by luck on the 8 words
+  (the mend 40,333 cycles, its first state 8 bytes on 34,555; main brought into line 42,122). The newline leaves the skip
+  loop and comes back (`^\s*$\n` 273, in the loop 109, main 136). `(?i:\G)*`: a cmove on the next start. Short failing
+  calls: a taken jump to a shared `ret`. Not explained: 20 cycles of `^(?:\w+ )+$` on lines.
+- QUESTION with the owner: word-lists (land unit C with the two mends, accept the rest).
+- LANDED 5132b7e7f lane mechblind (K291, K292, r456), CI green. Main's mech run 53122420146: 106 of 120 green, no product
+  bug; 78 rows without a result run again from 8576c931e (rerun-limits, rerun-shard72, 118, 119).
+- R-69 version 2 frozen at ba9473e61: no row takes more taken jumps than today's loop (593 rows, x86). My guess that the
+  byte test as the back edge costs half a cycle was REFUTED on 37 rows. Job 107 GREEN, placements proved; job 114 times it
+  after 01:05.
+- Bench: I-197 asks for a small trial of texts that come once (committed in its inbox; no bench session is up).
