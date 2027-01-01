@@ -22,21 +22,27 @@ Rewritten 2027-01-01 04:25 by the kit session (the Mac, /Users/claude/pcrec), be
 - **Cloud:** `scripts/cloudrun --owner kit --kind {test,recidentity,mechrows --rows ...} --ref SHA`. Read verdicts with `gh run list --json headBranch,status,conclusion`.
 - **Plan cites:** run `make -s test-plan-lint` and `make -s test-spec-history` before ledger commits. Critic texts cite branch-only spec sections (`§N`), so reword them.
 
-## STATE (2027-01-01 05:00)
-- **R-72 LANDED** by main: c51bc6c0a (merge 9d2c315e2), abi 124; `[responses] done: R-72` at lane/memfn-r64 3815e05d3 (main merges the ledger with the next delivery). 125 is reserved for main's unit C.
-  - OWED to main: the verdict of cloud axes at 71d2649d8 (in progress at 04:58).
-- **R-69 design is RUNNING:** lane r69d (opus), worktrees/r69d, branch lane/memfn-r69 from c51bc6c0a, rulings r69d_rulings.md R-0. The design goes in docs/design/memfn/walk_bound.md. The cause is in r69why (the stop path's bound branch, a0458d586).
-  - Then critic r447 (the design); main rules it before ANY build; then the code and critic r448. S6075 is reserved for the planted row.
+## STATE (2027-01-01 08:25)
+- **R-72 LANDED** (main c51bc6c0a, abi 124). `[responses] done: R-72` is at lane/memfn-r64 3815e05d3. Cloud axes at 71d2649d8 was red by time only; main owns the re-run.
+- **R-69 is BUILT, and round r448 is RUNNING.**
+  - The design is walk_bound.md rev 3 (b100ce22b): r447 plus its addendum 1, ruled. The bit test is out of R-69 (T = none, in ideas.md).
+  - Worktree worktrees/r69d, branch lane/memfn-r69. Rulings r69d_rulings.md R-0..R-9 (R-6 abi **126**; R-7 PLACE CLAUSE option 2; R-9 the shape check reads the WV in force).
+  - Units: B0 8d8f652e1 (R-67 cherry-picked); A cfb49dfdf (kit_compiler_block, 3,870 pairs identical); B to **2e68a0b40 = the FROZEN TEXT, recorded by main**. The abi readers are in their own commit 2449bb2f3, so main renumbers if unit C's 125 does not land first.
+  - The list side (worktrees/r69list, lane/memfn-r69list): the draw e3927fb12 (main ran it on Linux; 190 picked), the rule 025c384f8 (sha256 5ccb72b2...). The builder and critics stay BLIND to it.
+  - Cloud at 2e68a0b40: test, recidentity and mechrows (S5990-93, S5995-97, S5999, S6017, S6075, S693) are QUEUED behind the planted-bug suite.
+  - r448: coordinator crit-memfn-walkbound-code. Draft at /var/tmp/pcrec-claude/scratch/crit-memfn-walkbound-code/review.md -> file it under docs/dev/reviews/ with its INDEX line -> send main the draft PLUS the exact Linux commands for the identity (A)/(B) pins, the rxtsource pins, and the x86 vector answers with gcc. Main runs those once on the final tip.
+  - TIMING: after unit C's 01:05 slot the same night IF r448 is closed by 20:00. Send a queue job (gcc, one core, its minutes in the dry run, not-before 01:30). A byte-moving r448 fix makes a new frozen text; the draw stays.
+- Main (07:50): rulings of this size in the kit's own build are the kit's (memory kit-build-rulings-own).
 - **R-70 and R-71** (lane/memfn-r70 be94f8968, lane/memfn-r71 59d2b693a) are superseded by R-72; prune them after R-72 lands. Their timing results are on lane/r70time-linux and lane/r71time-linux; the causes are in r70why 22ad231cc and r71c ce20a6edb.
 - **U3** is on main (b7e963b89).
-- R-69 is the current request (above).
+
 - **OWED:**
   - a D252 note beside memfn/CLAUDE.md line 7 (a compiler #if in a form's text is allowed; a CPU #if is not);
   - the r444 addendum (verifier HOLDS 11/11; the dual sweep is in the review dir of crit-memfn-lmrot-code);
   - pruning worktrees r64u3, r68a, r68b, r68whyx, r67design, r68design, r69why, r70why, r71c, r71, r70, and r72 after landing; their scratch (~1 GB or more; scratchprune and borrowtree refuse on the Mac, so file both to main);
   - archive lane/memfn-r68a;
   - take main's locale mends (check_targets.sh:142, run_g2.sh:352) at the next merge of main.
-- **Lanes running:** r69d.
+- **Lanes running:** the r448 coordinator only.
 
 ## Lessons (2026-12-31/01-01)
 - Check the COMMITTED pins with git show before announcing a freeze sha. Never run a job's --dry-run in the tree a freeze commits from (a1e823574 put the jobs back).
