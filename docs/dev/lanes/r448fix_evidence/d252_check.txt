@@ -1,0 +1,19 @@
+# ROWS-2: python3 -I tests/memfn/compiler_agnostic_check.py --root TREE --pcrec build/pcrec (tip, Mac). The three new READERS controls' texts through check_readers at 377f2ebde's script name nothing they filter for (EMIT: a missing caller only; rows[]: '?' or nothing), so each is red only through the widened clause.
+d252 tables: 0 problem(s)
+d252 reads: 0 problem(s)
+d252 sites: 0 problem(s)
+d252 readers: 0 problem(s)
+d252 population: 212 files, 9 kit .def tables, 69 kit row arrays, 2 emitted-condition site(s): ['MF_NEEDS', 'kit_compiler_block']; kit_compiler_block called from ['pf_walk_define', 'wf_loop_define']
+d252 sizes: 4 witnesses, 0 problem(s)
+d252 control (a) a table row with a gcc field: red (1)
+d252 control (b) a getenv("CC") read: red (1)
+d252 control (c) a second __clang__ literal in an unlisted writer: red (1)
+d252 control (readers) the writer called from a row table's initializer: red (1)
+d252 control (readers) the writer called from a function not in FORM_WRITERS: red (1)
+d252 control (readers) the writer wrapped in a #define: red (1)
+d252 control (readers) the writer held as a pointer in a row array: red (1)
+d252 control (readers) the writer called from a row array that is not static const: red (1)
+d252 control (d) the _PFWALK figure with the gcc arm cut: red (1)
+d252 control (d) the _WL figure with the gcc arm cut: red (3)
+checks passed: 15
+checks failed: 0

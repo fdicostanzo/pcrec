@@ -21,8 +21,8 @@ on the compiler"; "It can still say `#if clang`. I just don't want kit using a c
       that holds a compiler macro is listed with its file and its enclosing function or `#define`, and the list must
       be SITES below exactly (a new site is red until listed here; a listed site gone is red too). Since R-69 (lane
       r69build; walk_bound.md §4.1) the sites are the writer `kit_compiler_block` (kit_kb.c) and the vector levels'
-      region MF_NEEDS (targets.def, targets.c). READERS: every call of `kit_compiler_block` (the name followed by `(`
-      in code, its definition, prototype and `#define` cut), by (file, enclosing function), must be one of the
+      region MF_NEEDS (targets.def, targets.c). READERS: every mention of `kit_compiler_block` (its NAME in code: a call,
+      a function pointer, a macro wrapping it; its own definition, prototype and `#define` cut; r448 ROWS-2), by (file, enclosing function), must be one of the
       declared FORM WRITERS below; a call anywhere else (a row array's initializer, a decision or options file, any
       other function) is red, and a declared writer with no call is red too.
   (d) SIZES READ THE WHOLE TEXT. For each WITNESS (an artifact holding a compiler block), the size pcrec reports
@@ -32,7 +32,8 @@ on the compiler"; "It can still say `#if clang`. I just don't want kit using a c
       and its macro (`_WL`, `_PFWALK`), read from the witness row, never hard-coded.
 IN-SCRIPT CONTROLS (each must be RED, or the check fails): a table row with a `gcc` field (a); a getenv("CC") read
 (b); a second string literal holding `__clang__` in an unlisted writer (c); the writer called from a row table's
-initializer, and from a function not in FORM_WRITERS (READERS); a witness's figure with its gcc arm cut, once per
+initializer, from a function not in FORM_WRITERS, from a `#define` wrapper, held as a pointer in a row array,
+and from a row array that is not `static const` (READERS); a witness's figure with its gcc arm cut, once per
 form (d). Independent control: the names, the sites, the writers and the witnesses are written HERE, from the rule
 and the design, never read off the kit.
 Usage: compiler_agnostic_check.py [--root TREE] [--pcrec BIN]     (no --pcrec: (d) is skipped and says so)
@@ -202,23 +203,26 @@ def code_nostr(text):
 
 
 def check_readers(files):
-    """READERS: (problems, {(file, function): calls}) for every call of WRITER outside its own definition."""
+    """READERS: (problems, {(file, function): mentions}) for every mention of WRITER's NAME in code (a call, a
+    function pointer, a macro that wraps it), outside its own definition, prototype and `#define` (r448 ROWS-2: the
+    name followed by `(` alone missed a `#define` wrapper and a row array holding the pointer)."""
     found, probs = {}, []
+    own = re.compile(r"\s*(#\s*define\s+%s\b|(?:extern\s+)?int\s+%s\s*\()" % (WRITER, WRITER))
     for p, text in sorted(files.items()):
         t = code_nostr(text)
         spans = []
-        for m in re.finditer(r"static\s+const\s+[\w \*]+?\b(\w+)\s*\[[^\]]*\]\s*=\s*\{", t):
+        for m in re.finditer(r"\b(\w+)\s*\[[^\]]*\]\s*=\s*\{", t):
             depth, j = 1, m.end()
             while j < len(t) and depth:
                 depth += {"{": 1, "}": -1}.get(t[j], 0)
                 j += 1
             spans.append((m.end(), j, m.group(1)))
-        for m in re.finditer(r"\b%s\s*\(" % WRITER, t):
+        for m in re.finditer(r"\b%s\b" % WRITER, t):
             ls = t.rfind("\n", 0, m.start()) + 1
             le = t.find("\n", m.start())
             line = t[ls:le if le >= 0 else len(t)]
-            if re.match(r"\s*(#\s*define\b|int\s+%s\s*\()" % WRITER, line):
-                continue                      # its #define, prototype or definition
+            if own.match(line):
+                continue                      # its own #define, prototype or definition
             arr = [n for a, b, n in spans if a <= m.start() < b]
             where = ("row array " + arr[0] + "[]") if arr else enclosing(t, m.start())
             found[(p, where)] = found.get((p, where), 0) + 1
@@ -317,6 +321,16 @@ def main():
         "(readers) the writer called from a function not in FORM_WRITERS": [x for x in check_readers(
             {"memfn/src/window_decide.c": "int decide(mf_sink *o)\n{\n    return kit_compiler_block(o, \"X\", \"S\", NULL, \"b\\n\");\n}\n"})[0]
             if " from decide," in x],
+        # r448 ROWS-2: the two forms the call-only reading missed, and a row array that is not `static const`
+        "(readers) the writer wrapped in a #define": [x for x in check_readers(
+            {"memfn/src/window_decide.c": "#define EMIT(o) kit_compiler_block(o, \"X\", \"S\", NULL, \"b\\n\")\n"
+             "int decide(mf_sink *o)\n{\n    return EMIT(o);\n}\n"})[0] if " from EMIT," in x],
+        "(readers) the writer held as a pointer in a row array": [x for x in check_readers(
+            {"memfn/src/window_ren.c": "static const struct row rows[] = { { \"walk\", kit_compiler_block } };\n"})[0]
+            if "row array rows[]" in x],
+        "(readers) the writer called from a row array that is not static const": [x for x in check_readers(
+            {"memfn/src/plant.c": "int rows[] = {\n    kit_compiler_block(o, \"X\", \"S\", \"a\\n\", \"b\\n\"),\n};\n"})[0]
+            if "row array rows[]" in x],
     }
     if a.pcrec:
         for form in sorted({w[3] for w in WITNESSES}):
