@@ -30492,3 +30492,11 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - R-72 at 6f175cb92 (one file-scope macro, abi 124): object code equal to the timed arm on gcc and to today's on clang, 684 of 684 each; test-memfn-stamps and test-memfn-simdfloor green here. The kit merges d1e7c3b83 into it now (lane r72merge, tip about 05:00); then the last comparison, test-codegen here, its cloud runs, landing.
 - r453 on unit C: no wrong answer; word lists behind a free run (`^.*(?:w1|..|wN)`) lose range (1,080 to 361 words), gcc time and instructions, and stood in no table or timing cell. Ruled: the few-byte row built and the family in the timing cells before any cycle; a study of wide states; then a question to the owner, as D255 point 3 does not cover it. Lane walkerfix is on it.
 - Worktrees land1, land3, vmtwin, mechtrim, land2 removed. Owed: the suite's mech kind after R-72, summaries search_kit.md and testing.md, prune k290.
+
+### 2027-01-01 05:18 (session 166): the rotated loop on main, the word lists timed
+
+- R-72 LANDED: merge 9d2c315e2, pushed in c51bc6c0a (abi 124, D258). Object code equal to the timed arm on gcc and to main's on clang, 684 of 684 each, at 53ab65fc0; strict, test-codegen and regen_pins green here; cloud at 71d2649d8: test, recidentity, mechrows GREEN, axes in flight (the kit reports it).
+- Full suite at c51bc6c0a: test and recidentity stand from 71d2649d8 (same src); asan, ubsan, growth and mech SENT to the cloud, queued. Mech also covers K290, whose run was cancelled earlier.
+- R-13, the word lists under unit C (walkerfix_wide.md, rule 8f015d6f1, figures 68dd39b67): against main 15 % fewer cycles on short texts, 10 % more on different prose (80 words 15 to 19 %). The rule chose `table` over `number`; it gives range and gcc time, not speed, and needs a census for its condition. Question `word-lists` is with the owner: accept, with `table` as a plan row.
+- IN FLIGHT: lane walkermerge (unit C takes main in, abi 125, prepares the timing for 2027-01-02 01:05, does not queue it); lane k287 (temp files of the test scripts, K287); kit R-69 design rev 1 (lane/memfn-r69 f1de0fd1f), review r447 running, main rules it before any build.
+- Lesson: one text called again and again is learnt by the processor: the word lists looked faster on repeated prose and were slower on 64 different pieces of it.
