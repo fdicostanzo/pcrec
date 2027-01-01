@@ -84,7 +84,7 @@ FEATS="backrefs,named-groups,modifiers,classes,atomic-groups,assertions"
 # python heredoc that has to find the committed ctypes binding.
 export ROOT_DIR
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "backref-diff: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

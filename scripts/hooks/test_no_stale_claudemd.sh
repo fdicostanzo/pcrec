@@ -4,7 +4,7 @@
 # the hook's NO_STALE_ROOT; removed on exit.
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 H=$(dirname "$0")/no_stale_claudemd.sh
-R=$(mktemp -d) || exit 1
+R=$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX") || exit 1
 trap 'rm -rf "$R"' EXIT
 R=$R/; export NO_STALE_ROOT=$R
 mkdir -p "$R/big/sub" "$R/small/sub" || exit 1

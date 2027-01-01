@@ -37,7 +37,7 @@ esac
 case "$MODE" in emit-*) CHECK=emit_check; FAMILIES="$FAMILIES route census" ;; *) CHECK=span_check ;; esac
 parts_of() { case "$1" in route|census) echo 1 ;; *) echo "$PARTS" ;; esac; }   # these two are small, and never cut
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "${KEEP:-0}" = "1" ]; then echo "span_check: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

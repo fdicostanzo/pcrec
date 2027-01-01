@@ -92,6 +92,7 @@
 set -u
 GCC="${TARGETS_GCC:-gcc}"
 here="$(cd "$(dirname "$0")" && pwd)"
+. "$here/../../tests/lib/keep_tmpdir.sh"
 def="${TARGETS_DEF:-$here/../src/targets.def}"
 cdef="${TARGETS_C_DEF:-$here/../src/targets_c.def}"
 ldef="${LEVELS_DEF:-$here/../src/levels.def}"

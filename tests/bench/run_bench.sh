@@ -200,7 +200,7 @@ if ! command -v "$CC" >/dev/null 2>&1; then
     exit 1
 fi
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then
         echo "run_bench.sh: KEEP=1, temp dir preserved: $WORKDIR" >&2

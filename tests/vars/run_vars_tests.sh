@@ -57,7 +57,7 @@ fi
 # ---- arm 2: the splice oracle --------------------------------------------
 echo
 echo "== [VAR] the quotemeta-splice oracle =="
-oracle_log="$(mktemp)"
+oracle_log="$(mktemp "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -f "$oracle_log"' EXIT
 python3 "$SCRIPT_DIR/verify_vars.py" "$SCRIPT_DIR"/*.rxt > "$oracle_log" 2>&1
 orc=$?
@@ -74,7 +74,7 @@ PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
 GENCFLAGS="${GENCFLAGS:--O1 -std=gnu11 -Wall -Wextra -Werror}"
-ent_dir="$(mktemp -d)"
+ent_dir="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -f "$oracle_log"; rm -rf "$ent_dir"' EXIT
 # encoding | pattern | hex subjects (- = empty) | the exit those subjects reach
 nrow=0

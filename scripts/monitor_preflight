@@ -57,7 +57,7 @@ else
     chk gh-runs 'command -v gh >/dev/null || { echo "gh is not installed"; exit 1; }; cd "$R" || exit 1; out=$(gh run list --branch main --limit 1 --json databaseId,status,conclusion 2>&1) || { echo "gh run list failed: ${out%%$'"'"'\n'"'"'*}"; exit 1; }
 case $out in *databaseId*) echo "$out" ;; *) echo "gh run list returned no run for this repo: $out"; exit 1 ;; esac'
 fi
-chk queuewatch 'S=$(mktemp -d) || exit 1; trap "rm -rf $S" EXIT; mkdir -p "$S/q/pending" "$S/q/running" "$S/q/done" "$S/q/failed"
+chk queuewatch 'S=$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX") || exit 1; trap "rm -rf $S" EXIT; mkdir -p "$S/q/pending" "$S/q/running" "$S/q/done" "$S/q/failed"
 out=$(bash "$R/scripts/queuewatch" --queue "$S/q" --state "$S/state" --every 1 --max-sec 1 --disk-pct 101 --no-ci 2>&1); rc=$?
 [ "$rc" = 6 ] && case $out in *CAP*) echo "exits 6 CAP, no event (scratch queue and state)" ;; *) echo "rc 6 without a CAP line: $out"; exit 1 ;; esac || { echo "rc=$rc: $out"; exit 1; }'
 

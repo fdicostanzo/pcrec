@@ -41,6 +41,7 @@
  * instrument, never a finding.
  */
 
+#include <errno.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -150,19 +151,34 @@ static void describe(int r, const ptrdiff_t caps[][2], char *out, size_t osz)
     if (r < 0) {
         if (r == PCREC_ERR_UTF) { snprintf(out, osz, "utf"); return; }
         char word[64] = "giveup";
-        FILE *t = tmpfile();
-        int saved = dup(1);
-        if (t && saved >= 0) {
-            fflush(stdout);
-            dup2(fileno(t), 1);
-            rxt_print_negative(r, NULL, NULL, 0, 0);
-            fflush(stdout);
-            dup2(saved, 1);
-            rewind(t);
-            if (!fgets(word, sizeof word, t)) snprintf(word, sizeof word, "giveup");
+        /* Not the C library's nameless-file call: that one writes under /tmp
+         * whatever TMPDIR says (K287). */
+        const char *dir = getenv("TMPDIR");
+        char path[4096];
+        int fd = -1;
+        FILE *t = NULL;
+        errno = ENOENT;  /* what is said below when TMPDIR is unset */
+        if (dir && *dir && (size_t)snprintf(path, sizeof path, "%s/tmp.XXXXXX", dir) < sizeof path)
+            fd = mkstemp(path);
+        if (fd >= 0) {
+            unlink(path);
+            t = fdopen(fd, "w+");
         }
-        if (saved >= 0) close(saved);
-        if (t) fclose(t);
+        int saved = dup(1);
+        if (!t || saved < 0) {
+            fprintf(stderr, "possdiff: cannot capture the give-up word under TMPDIR: %s\n",
+                    strerror(errno));
+            exit(2);
+        }
+        fflush(stdout);
+        dup2(fileno(t), 1);
+        rxt_print_negative(r, NULL, NULL, 0, 0);
+        fflush(stdout);
+        dup2(saved, 1);
+        rewind(t);
+        if (!fgets(word, sizeof word, t)) snprintf(word, sizeof word, "giveup");
+        close(saved);
+        fclose(t);
         word[strcspn(word, "\n")] = 0;
         snprintf(out, osz, "%s", word);
         return;

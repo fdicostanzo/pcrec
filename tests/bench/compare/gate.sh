@@ -72,7 +72,7 @@ FLOORS="$SCRIPT_DIR/floors.tsv"
 HISTORY="$SCRIPT_DIR/run_history.tsv"
 UPDATE="${UPDATE:-0}"
 EARN="${EARN:-0}"
-WORK="$(mktemp -d)"
+WORK="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
 # EARN=1 (R3.7): report, per case, whether run_history.tsv now holds enough

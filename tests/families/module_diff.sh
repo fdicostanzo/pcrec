@@ -23,7 +23,7 @@ PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"
 GENCFLAGS="${GENCFLAGS:--O1 -std=gnu11}"
 export ROOT_DIR
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap '[ "${KEEP:-0}" = 1 ] && echo "$LABEL: KEEP=1, $WORKDIR" >&2 || rm -rf "$WORKDIR"' EXIT
 pass=0; fail=0
 ok()  { echo "PASS: $1"; pass=$((pass + 1)); }

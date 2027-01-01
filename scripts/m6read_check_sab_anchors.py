@@ -24,6 +24,7 @@ Modes (lane plantfix2, review r94):
                  `--jobs N` compiler processes at once (default min(16, cores));
                  `--shard I/N` takes every Nth row from the Ith (1-based). Run by [SABANCHOR].
 """
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../tests/lib")); import pcrec_tmproot  # roots tempfile + TMPDIR (scripts/tmpdir.sh), never off the root
 import contextlib, io, itertools, json, os, re, shutil, signal, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -934,7 +935,7 @@ SELFTEST_TREE = ("scripts/m6read_check_sab_anchors.py", "tests/lib", "tests/memf
                  # lane u3s1: run_product_emit.sh's generated decline plants (it reads
                  # the witness column of src/ir/dfa.c before its --plant-check mode)
                  "tests/lookaround/run_product_emit.sh", "tests/lookaround/decline_witnesses.py",
-                 "src/ir/dfa.c", "scripts/tmpdir.sh") + tuple(sorted(NOT_RUNNERS))
+                 "src/ir/dfa.c", "scripts/tmpdir.sh", "tests/lib/pcrec_tmproot.py") + tuple(sorted(NOT_RUNNERS))
 # of tests/mech/sabotages, only the rows whose id a pinned runner's text names (every
 # twin and collision candidate; the other ~1350 rows are the mech half's, not read here)
 WIN, PRES, PROOF, WREPLY = ("memfn/tests/run_g2_win.sh", "memfn/tests/run_g2_pres.sh",

@@ -57,7 +57,7 @@ PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 GENCFLAGS="${GENCFLAGS:--O1 -std=gnu11 -Wall -Wextra -Werror}"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -rf "$WORKDIR"' EXIT
 
 pass=0; fail=0

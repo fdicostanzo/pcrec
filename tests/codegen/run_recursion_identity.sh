@@ -1317,7 +1317,7 @@ ABASEPIN="${RECURSION_IDENTITY_ABASE:-b7e608c35}"   # WALKER MERGE SELF-PIN (lan
 # (the two-stream look-ahead, E-find's hoisted raise, D-hors's bound); the (B)
 # pin moves to the lane's last src commit `d0d81e4e8`; the manager re-pins to the merge.
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "recursion-identity: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

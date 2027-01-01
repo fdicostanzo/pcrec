@@ -67,7 +67,7 @@ PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 SANFLAGS="${SANFLAGS:-}"
 KEEP="${KEEP:-0}"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "gstart-identity: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

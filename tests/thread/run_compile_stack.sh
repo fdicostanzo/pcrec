@@ -96,7 +96,7 @@ case "$COMPILE_STACK$DEPTH" in
         exit 1 ;;
 esac
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "run_compile_stack.sh: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

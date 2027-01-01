@@ -61,6 +61,7 @@ while IFS=$'\t' read -r pat want extra flag; do
     miss=""
     grep -qF '#define RX_ENGINE "vm"' "$out"            || miss="$miss RX_ENGINE=vm"
     grep -qF '#define RX_VM_PREFILTER "hybrid"' "$out"  || miss="$miss RX_VM_PREFILTER=hybrid"
+    grep -qF '#define RX_VM_SEARCH "vm"' "$out"         || miss="$miss RX_VM_SEARCH=vm"
     grep -qF "#define RX_REQ_HANDOFF \"$want\"" "$out"   || miss="$miss RX_REQ_HANDOFF=$want"
     grep -qF 'handoff_position = rx_reqrun(' "$out"      || miss="$miss handoff_position"
     grep -qE 'rx_prefilter\(subject, subject_length, handoff_position' "$out" \
@@ -101,21 +102,29 @@ fi
 # conjunct is the only thing that keeps `([^@ ]+)@x` (a VM hybrid, its
 # prefilter a DFA scan) off the attempt-loop row; planted away, the artifact
 # stamps "unbounded" with no answer moved, so this pin is its detector.
+# TWO CELLS per pattern ([K291]): by default the DFA finishes these searches
+# (`RX_VM_SEARCH "dfa"`) and the plant has nothing to move; the
+# `-fno-vm-free-search` cell keeps the VM search the conjunct guards.
 while IFS=$'\t' read -r pat; do
     [ -z "$pat" ] && continue
-    out="$work/hu.c"
-    rm -f "$out"
-    if ! "$pcrec" --features all -p rx -o "$out" --pattern "$pat" 2>"$work/err"; then
-        bad "$pat: compile failed: $(head -c 200 "$work/err")"
-        continue
-    fi
-    if grep -qF '#define RX_VM_PREFILTER "hybrid"' "$out" \
-       && grep -qF '#define RX_REQ_HANDOFF "none"' "$out" \
-       && ! grep -qF 'attempt_position = handoff_position;' "$out"; then
-        ok "$pat (hybrid, unbounded K): declined (RX_REQ_HANDOFF none)"
-    else
-        bad "$pat (hybrid, unbounded K): not a declined hybrid (RX_REQ_HANDOFF $(sed -n 's/^#define RX_REQ_HANDOFF "\(.*\)"$/\1/p' "$out"), VM_PREFILTER $(sed -n 's/^#define RX_VM_PREFILTER "\(.*\)"$/\1/p' "$out"))"
-    fi
+    for finisher in dfa vm; do
+        flag=""
+        [ "$finisher" = vm ] && flag=-fno-vm-free-search
+        out="$work/hu.c"
+        rm -f "$out"
+        if ! "$pcrec" --features all ${flag:+"$flag"} -p rx -o "$out" --pattern "$pat" 2>"$work/err"; then
+            bad "$pat: compile failed: $(head -c 200 "$work/err")"
+            continue
+        fi
+        if grep -qF '#define RX_VM_PREFILTER "hybrid"' "$out" \
+           && grep -qF "#define RX_VM_SEARCH \"$finisher\"" "$out" \
+           && grep -qF '#define RX_REQ_HANDOFF "none"' "$out" \
+           && ! grep -qF 'attempt_position = handoff_position;' "$out"; then
+            ok "$pat (hybrid, $finisher finishes the search, unbounded K): declined (RX_REQ_HANDOFF none)"
+        else
+            bad "$pat (hybrid, unbounded K): not a declined hybrid whose search the $finisher finishes (RX_REQ_HANDOFF $(sed -n 's/^#define RX_REQ_HANDOFF "\(.*\)"$/\1/p' "$out"), VM_SEARCH $(sed -n 's/^#define RX_VM_SEARCH "\(.*\)"$/\1/p' "$out"), VM_PREFILTER $(sed -n 's/^#define RX_VM_PREFILTER "\(.*\)"$/\1/p' "$out"))"
+        fi
+    done
 done <<'HYBUNB'
 ([^@ ]+)@x
 (\w+)@x

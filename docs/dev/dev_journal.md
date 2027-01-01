@@ -30492,3 +30492,84 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - R-72 at 6f175cb92 (one file-scope macro, abi 124): object code equal to the timed arm on gcc and to today's on clang, 684 of 684 each; test-memfn-stamps and test-memfn-simdfloor green here. The kit merges d1e7c3b83 into it now (lane r72merge, tip about 05:00); then the last comparison, test-codegen here, its cloud runs, landing.
 - r453 on unit C: no wrong answer; word lists behind a free run (`^.*(?:w1|..|wN)`) lose range (1,080 to 361 words), gcc time and instructions, and stood in no table or timing cell. Ruled: the few-byte row built and the family in the timing cells before any cycle; a study of wide states; then a question to the owner, as D255 point 3 does not cover it. Lane walkerfix is on it.
 - Worktrees land1, land3, vmtwin, mechtrim, land2 removed. Owed: the suite's mech kind after R-72, summaries search_kit.md and testing.md, prune k290.
+
+### 2027-01-01 05:18 (session 166): the rotated loop on main, the word lists timed
+
+- R-72 LANDED: merge 9d2c315e2, pushed in c51bc6c0a (abi 124, D258). Object code equal to the timed arm on gcc and to main's on clang, 684 of 684 each, at 53ab65fc0; strict, test-codegen and regen_pins green here; cloud at 71d2649d8: test, recidentity, mechrows GREEN, axes in flight (the kit reports it).
+- Full suite at c51bc6c0a: test and recidentity stand from 71d2649d8 (same src); asan, ubsan, growth and mech SENT to the cloud, queued. Mech also covers K290, whose run was cancelled earlier.
+- R-13, the word lists under unit C (walkerfix_wide.md, rule 8f015d6f1, figures 68dd39b67): against main 15 % fewer cycles on short texts, 10 % more on different prose (80 words 15 to 19 %). The rule chose `table` over `number`; it gives range and gcc time, not speed, and needs a census for its condition. Question `word-lists` is with the owner: accept, with `table` as a plan row.
+- IN FLIGHT: lane walkermerge (unit C takes main in, abi 125, prepares the timing for 2027-01-02 01:05, does not queue it); lane k287 (temp files of the test scripts, K287); kit R-69 design rev 1 (lane/memfn-r69 f1de0fd1f), review r447 running, main rules it before any build.
+- Lesson: one text called again and again is learnt by the processor: the word lists looked faster on repeated prose and were slower on 64 different pieces of it.
+
+### 2027-01-01 06:49 (session 166): the new loop's cloud runs, K287, the kit's R-69
+
+- Cloud at c51bc6c0a: asan and ubsan GREEN; growth and mech queued. Axes at 71d2649d8: 23 of 24 shards green, shard 1 hit its 150 minute limit (no answer differed; every shard ran well over the plan); that shard re-run alone (run 53117130395).
+- K287 (lane k287, 31ba95571): 104 bare `mktemp` calls templated, the census refuses a bare one; full test with a stand-in for the Mac's `mktemp`: 3,256 calls, 0 outside. Review r455: no leak at a converted site, C `tmpfile()` at two sites and census gaps; lane k287fix mends them. Lands before unit C.
+- Kit R-69: review r447 ruled twice. The bit test leaves it (T = none, main's ruling, idea filed), the fold census is a listing and no gate, `kit_compiler_block` in its own commit. BUILD GO under D249; code round r448. Its draw (frozen script 0d5f5b04c) runs on this box, job r69draw, because it reads Linux scratch.
+- IN FLIGHT: walkermerge (merged tree's gate, holds the box lock), k287fix, r69draw (waits for the lock), the kit's build. The owner's question `word-lists` is open.
+
+### 2027-01-01 08:18 (session 166): planted bugs under way, R-69 built, unit C merged
+
+- Mech at c51bc6c0a (120 shards, 36 done): four red. S4481 and S3077 are BLIND (their witness is searched by the DFA since fixed-place groups are on by default, so the plant changes nothing for it); S3533 and S3822 have no clean measurement on the runner (simdfloor 1 red there, being run here; the full corpus hit 3,600 s). No product bug seen. One triage lane when the run has ended.
+- Cloud runners are slow today (asan shard 3 of unit C: 70 minutes against 26), which fits axes shard 1's time-out.
+- Unit C: lane/walkerc 24dba90f4 (abi 125, main merged), gate clean, recidentity GREEN, six runs in flight; timing queued for 2027-01-02 01:05.
+- K287: r455 mended (874444b5a), reviewed, lands on its cloud test.
+- Kit R-69 built: frozen text lane/memfn-r69 2e68a0b40 (abi 126), draw and rule frozen before it; code round r448 running.
+
+### 2027-01-01 09:48 (session 166): blind planted bugs, slow runners, r448
+
+- Mech at c51bc6c0a: 56 of 121 jobs done, five red. S780 is the third blind row about a VM hybrid; lane mechblind (K291) takes the class: every row whose witness the DFA now finishes, and a REACH that proves the path. S3533 is no product red: test-memfn-simdfloor passes here on main, 45,233 checks; on the runner its 2,400 s limit fired. Four such limits today, K292, same lane.
+- Axes at 71d2649d8 GREEN after shard 1's re-run: R-72 has every kind but mech.
+- Unit C at 24dba90f4: test, recidentity, asan and both mechrows GREEN; ubsan's one red shard was the 1,200 s limit of the ceiling check (31 s here, green), re-run; axes queued.
+- Kit R-69: code round r448 ruled, no answer finding; no emitted byte moves in its fixes, so the frozen text 2e68a0b40 is timed tonight after 01:30, behind unit C's job (01:05).
+
+### 2027-01-01 11:18 (session 166): word lists: the cause, and a flaw in unit C's timing
+
+- OWNER asked to look for the cause of the word-list loss ("Yes let's look for the cause."); unit C (DFA writer, part three) is HELD. Lane wordcause (c6e4291ac): two differences that add up. The skipping loop makes two guesses of one; gcc's `switch` knows its jump later than main's address table. Both undone by hand: main's level at 80 words. Not explained: 8 words on long texts.
+- LESSON, larger than the lists: unit C's short texts were up to 64 (lists: 1,024) called again and again, which the processor learns. On 21,000 different 31-byte texts unit C loses 13 to 31 % on all ten lists. D255's go rests on such texts. Lane freshtext prepares job 112 (after 01:45): the same 703 entries on texts that come once, the mend as a trial arm, the rule before the data; and a list of other decisions with the same flaw.
+- K287 LANDED (d68baa8e0), pushed 0618b0594.
+- Lane mechblind DELIVERED 26bc0aef7 (K291: three blind rows mended, no product bug; the revend twin check was empty on 79 of 108 hybrids, mended; K292: limits): review r456 running, cloud test and eight rows queued; 185 census candidates wait for main's mech run (68 of 121 jobs done, eight red, all known).
+- Kit R-69: fixes at 404c09230 (0 movers against 2e68a0b40). Lane r69pins runs the Linux half. Jobs 104 (running), 105 and 111 (after 01:30) queued from bda0ae18c.
+
+### 2027-01-01 12:48 (session 166): timing on texts that come once; the kit's main case was never timed
+
+- Unit C (HELD, all seven cloud kinds GREEN at 24dba90f4): lane freshtext queued job 112 (703 patterns, 32,768 different texts a cell, main, unit C, and unit C with the word-list mend as a trial; rule committed first). Unit C learns 1,000 to 8,000 short texts by heart, main's text does not. The mend moves 16 of 703, no wrong answer, and gives back range and gcc's time on lists.
+- R-69 (kit): jobs 104, 105 GREEN. The listing showed gcc folding the bound in most rows with w = d = 0, 280 of the 365 sites, a class neither R-67 nor R-69 had timed. RULED: a second population (133 patterns, drawn here, CHECKZ PASS) with its own frozen rule must hold before R-69 lands. Its short text: 65,536 pieces, since 4,096 are half learnt and a pattern that stops at once is learnt up to 16,384.
+- Linux half of R-69 at 404c09230 GREEN; pins committed 9bfb41d76 (lane r69pins, finishing).
+- Review r456 (mechblind): a fired limit could still score DETECTED, a twin count could pass empty, gather headlines; fixes in lane mechblindfix.
+- OWNER: "bench-fresh-texts: yes but don't rush the message." The bench calls ONE short text in a row for 50 ms; a small trial on many texts is asked for once tonight's results are read.
+- Main's mech run: 93 of 121 jobs done, nine red: three blind rows, six limits of simdfloor or the full harness. To time again one day on fresh texts: the group step (D257), R-72's short and dense cells.
+
+## 2027-01-01 14:50 (session 166): the timings' code positions, the word lists held
+
+- Job 110 (the new DFA writer on repeated texts), all ten placements: GATE PASS, KINDS PASS, 1,330 cells better, 3 worse.
+  Job 112 (fresh texts) had said "falls" on two points: word lists, and about one cycle on short failing VM calls.
+- FOUND: the timings' placements often did not move the code. A `.skip` in a file linked before the object is taken up
+  again when the object's `.text` is aligned to 32 or 64. Of 250 patterns of job 110, main's search function took one
+  offset mod 64 in all ten placements for 77, unit C's for 57. A short loop across a 64-byte line costs up to a cycle
+  a byte on Zen 4. The same fault held the kit's new loop (R-69) across a line in all four placements wherever read:
+  with only the function moved, 7 of 11 patterns read cost the same as the old loop at equal offsets; z0098, z0101 (two
+  jumps a byte), z0071 and g0060 (unexplained) lose for real. Jobs 111 and 113 keep their verdicts; nothing lands from them.
+- Rule to add to the timing lens at the next landing: pad right before the function, and prove the offsets before a cycle.
+- R-69 version 2: new draw of 270 patterns checked and pushed; its null figure ruled (per placement the median of the
+  four rounds; recomputed here: null p95 1.6 to 1.8 % against 2.4 to 3.9 %).
+- IN FLIGHT: lane placed (job 115, unit C and its mend again, all offsets proved); the word-lists question waits for it.
+  The kit's x86 check of version 2; lane mechblind's cloud test at 4b6fa48b5; main's mech run (104 green, 12 red, 5 left;
+  the reds read so far: blind rows and rows without a measurement, no product bug).
+
+## 2027-01-01 16:17 (session 166): the new DFA writer's losses explained; lane mechblind on main; R-69 version 2 ready
+
+- Job 115 (unit C and its word-list mend on fresh texts, every code offset equally often and proved): the same picture as
+  job 112. Corpus 1,144 better, 13 worse; the losses stand at every offset.
+- Lane losscause (25f70a966, not merged): the causes, by one-change checks predicted beforehand. gcc aligns every state to
+  16, so the states' jumps look alike in the Zen 4 branch history; main's first state differs by luck on the 8 words
+  (the mend 40,333 cycles, its first state 8 bytes on 34,555; main brought into line 42,122). The newline leaves the skip
+  loop and comes back (`^\s*$\n` 273, in the loop 109, main 136). `(?i:\G)*`: a cmove on the next start. Short failing
+  calls: a taken jump to a shared `ret`. Not explained: 20 cycles of `^(?:\w+ )+$` on lines.
+- QUESTION with the owner: word-lists (land unit C with the two mends, accept the rest).
+- LANDED 5132b7e7f lane mechblind (K291, K292, r456), CI green. Main's mech run 53122420146: 106 of 120 green, no product
+  bug; 78 rows without a result run again from 8576c931e (rerun-limits, rerun-shard72, 118, 119).
+- R-69 version 2 frozen at ba9473e61: no row takes more taken jumps than today's loop (593 rows, x86). My guess that the
+  byte test as the back edge costs half a cycle was REFUTED on 37 rows. Job 107 GREEN, placements proved; job 114 times it
+  after 01:05.
+- Bench: I-197 asks for a small trial of texts that come once (committed in its inbox; no bench session is up).

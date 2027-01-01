@@ -148,7 +148,7 @@ BIN_DIR="${PCREC%/*}"
 OBJ_DIR="$(cd "$BIN_DIR" && pwd)/obj"
 TREE="$(cd "$BIN_DIR/.." && pwd)"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -rf "$WORKDIR"' EXIT
 
 pass=0; fail=0

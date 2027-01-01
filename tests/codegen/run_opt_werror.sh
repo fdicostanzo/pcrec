@@ -34,7 +34,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"
 HARNESS="${PCREC_HARNESS:-$(dirname "${PCREC:-$ROOT_DIR/build/pcrec}")/pcrec-harness}"
 MANIFEST="$SCRIPT_DIR/manifests/opt_werror_witnesses.txt"
-WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+WORK="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"; trap 'rm -rf "$WORK"' EXIT
 
 pass=0; fail=0
 ok()  { printf 'PASS: %s\n' "$1"; pass=$((pass+1)); }

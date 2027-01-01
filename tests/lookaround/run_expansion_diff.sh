@@ -182,7 +182,7 @@ emit_witnesses() {
 if [ -n "${EXPAND_WORKER:-}" ]; then
     bdir="$EXPAND_WORKER"
     bid="$(basename "$bdir")"
-    d="$(mktemp -d)"
+    d="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
     trap 'rm -rf "$d"' EXIT
     # ONE ARTIFACT PER DIRECTORY: tests/backrefs/bref_batch.c includes
     # "gen.h" by that name, so the two arms cannot share a working
@@ -357,7 +357,7 @@ fi
 # =========================================================================
 # THE PARENT
 # =========================================================================
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "expansion-diff: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

@@ -98,7 +98,7 @@ PCREC="${PCREC:-$ROOT/build/pcrec}"
 . "$ROOT/tests/lib/gen_timeout.sh"   # [K37] pcrec_run: every compiler call is budgeted
 export WATCHDOG_SECTION=codegen
 . "$ROOT/tests/lib/cc_resolve.sh"   # [MACPORT] resolves a real GNU gcc when bare gcc is Apple clang
-WORK="$(mktemp -d)"
+WORK="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
 fails=0

@@ -108,7 +108,7 @@ KEEP="${KEEP:-0}"
 TIMEOUT="${THREAD_TEST_TIMEOUT:-60}"
 ITERS="${THREAD_TEST_ITERS:-300}"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() {
     if [ "$KEEP" = "1" ]; then echo "thread: KEEP=1, temp dir: $WORKDIR" >&2
     else rm -rf "$WORKDIR"; fi

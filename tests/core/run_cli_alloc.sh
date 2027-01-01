@@ -12,7 +12,7 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 : "${LIBPCREC:?an injected libpcrec.a}"
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"
 
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 trap 'rm -rf "$WORKDIR"' EXIT
 CLI="$WORKDIR/cli_alloc"
 if ! "$CC" -O1 -g -std=gnu11 "-I$ROOT_DIR/lib" "-I$ROOT_DIR/src" -include "$SCRIPT_DIR/alloc_inject.h" \

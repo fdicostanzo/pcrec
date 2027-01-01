@@ -62,7 +62,7 @@ PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 
 ENC_MAX_BLOCKS="${ENC_MAX_BLOCKS:-250}"   # 0 = whole corpus (slot)
 KEEP="${KEEP:-0}"
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 cleanup() { if [ "$KEEP" = 1 ]; then echo "encoding-checks: KEEP=1 $WORKDIR" >&2
             else rm -rf "$WORKDIR"; fi; }
 trap cleanup EXIT

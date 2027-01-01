@@ -38,6 +38,7 @@ Modes:  run_growth.py [--only FAMILY[,FAMILY]] [--jobs N] [--no-ladder]
         --units FILE              per-cell seconds for the cloud reweigh ([GROWTH-CLOUD]).
 Exit 0 iff no FAIL and no FIXED-RED, and at least one cell was selected.
 """
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR (scripts/tmpdir.sh), never off the root
 import argparse
 import atexit
 import concurrent.futures as cf

@@ -56,7 +56,7 @@ PROCS="${PROCS:-4}"
 GENCFLAGS="${GENCFLAGS:--O1 -std=gnu11 -Wall -Wextra -Werror}"
 KEEP="${KEEP:-0}"
 LADDER="${KSWEEP_LADDER:-1 2 3 4 6 8}"
-WORKDIR="$(mktemp -d)"
+WORKDIR="$(mktemp -d "$TMPDIR/tmp.XXXXXXXXXX")"
 [ "$KEEP" = "1" ] || trap 'rm -rf "$WORKDIR"' EXIT
 fail=0
 # [ART-SIZE] every FAIL appends its reason here, and the verdict prints them

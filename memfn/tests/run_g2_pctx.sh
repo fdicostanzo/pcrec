@@ -82,6 +82,7 @@ if [ "${1:-}" != --plant ] && [ "${1:-}" != --plants ] && [ "${1:-}" != --reach 
 fi
 # no work directory for --plant-check: it execs the applier (an EXIT trap would never run) and builds nothing
 if [ "${1:-}" != --plant-check ]; then
+    . "$ROOT/tests/lib/keep_tmpdir.sh"
     WORK="$(mktemp -d "${TMPDIR:-/var/tmp}/g2pctx.XXXXXX")"
     if [ -n "${G2PC_KEEP:-}" ]; then echo "work directory: $WORK"; else trap 'rm -rf "$WORK"' EXIT; fi
 fi

@@ -25,6 +25,7 @@ D27F_FLOOR=${D27F_FLOOR:-6500000}
 [ -n "${D27F_FULL:-}" ] && D27F_FLOOR=${D27F_FULL_FLOOR:-19500000}
 [ -n "${TIMEOUT_BIN:-}" ] || . "$ROOT_DIR/tests/lib/timeout_bin.sh"
 export TIMEOUT_BIN
+. "$ROOT_DIR/tests/lib/keep_tmpdir.sh"
 tmproot=${TMPDIR:-/var/tmp/pcrec-$(id -un)}
 work=$(mktemp -d -p "$tmproot" d27frame_run.XXXXXX)
 fail=0

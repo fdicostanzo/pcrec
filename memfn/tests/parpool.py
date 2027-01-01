@@ -29,6 +29,7 @@ shows up as a difference (`python3 memfn/tests/parpool.py selftest` reads it red
 Fork only (the units are closures, inherited by the workers rather than pickled): Linux; on macOS `fork` is
 available but not Python's default; stdout only (a unit's stderr goes straight to the inherited descriptor).
 """
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../tests/lib")); import pcrec_tmproot  # roots tempfile + TMPDIR (scripts/tmpdir.sh), never off the root
 import io, os, shutil, sys, tempfile, time, traceback
 
 

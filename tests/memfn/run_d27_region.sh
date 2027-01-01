@@ -20,6 +20,7 @@ SUITE=$ROOT_DIR/tests/memfn/d27_region/run.sh
 D27_FLOOR=${D27_FLOOR:-8000}
 [ -n "${TIMEOUT_BIN:-}" ] || . "$ROOT_DIR/tests/lib/timeout_bin.sh"
 export TIMEOUT_BIN
+. "$ROOT_DIR/tests/lib/keep_tmpdir.sh"
 tmproot=${TMPDIR:-/var/tmp/pcrec-$(id -un)}
 log=$(mktemp -p "$tmproot" d27region_log.XXXXXX)
 ctl=$(mktemp -d -p "$tmproot" d27region_ctl.XXXXXX)
