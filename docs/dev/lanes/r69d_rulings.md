@@ -24,3 +24,19 @@ R-2 (main, 2027-01-01: r447 RULED; every proposed disposition in docs/dev/review
 8. F23: the landing is an abi event because it adds macros. Main gives the number at landing (125 is unit C's).
 THEN one fresh critic re-checks rev 2 (fix-induced lens, under r447, no new number). The build starts after main's word on that; its code round is r448.
 R-1 Q2 (the 0.97 margin) and Q4's draw A have no subject now (R-2 item 1). Q1 and Q3 stand, with Q3 as refined by item 7.
+
+R-3 (main, 2027-01-01: r447's rev-2 re-check RULED; review addendum 1, fixind_rev2.md). Write rev 3, then BUILD (D249's go); no further design round.
+1. THE FOLD CENSUS (§4.3) BECOMES A LISTING, NOT A GATE: no red condition, no floor, no main decision before the run. This amends R-2 item 3. If gcc folds the bound back, the timing marks fail by themselves, and the listing then helps name the cause (D233).
+   - FI-4 / Q6: neither UNREAD nor MERGED blocks the run; both are counted and their rows named. Say so in D6.
+   - FI-1: drop "red on S6075". Keep a selftest of two small planted listings (one merged, one kept), nothing per compiler.
+   - FI-2: pair by the marked loop's index, as dup4.py does.
+   - FI-3: MERGED dominates UNREAD. No more work on that reader.
+2. FI-5, FI-6 (the three columns written at draw time), FI-7, FI-8: FIX-NOW as proposed.
+3. FI-9 to FI-15 as proposed:
+   - FI-9: no constants; counts per macro at BASE, NEW equal to BASE, a floor above zero.
+   - FI-10: a condition argument of NULL writes one arm; one writer of the #define line.
+   - FI-11: both arms are finished text before the first print, so the writer cannot fail halfway.
+   - FI-15 is part of the kit_compiler_block commit.
+4. FI-16 NOTED: the merge is gated, not step (1).
+5. ORDER: rev 3; then the list lane and the build side by side, with the kit_compiler_block commit first, carrying its byte identity; then code round r448 on the result. The builder does not see the draw before its text is frozen.
+6. r448 is asked for: the owner's comment; the check that reds on S6075 (that one, on OUR text, stays a hard gate); and the S-row anchors in pffind.c.
