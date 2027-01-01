@@ -28,7 +28,7 @@ No byte was read and no answer moved, but forming that pointer is UB (C11 6.5.6p
     case.
 - **The design:** `docs/design/memfn/walk_loop.md` is now rev 2.2. In §2.2, the false sentence "C <= N at entry, so
   S + C is at most S + N" is replaced by the RAISE case and its clamp.
-- **The spec (D80):** `tuning.md` §2.66¶5 now says neither arm forms a pointer outside the subject.
+- **The spec (D80):** `tuning.md` §2.67¶5 (R-67's section; it was numbered 2.66 when this was written, and R-69's re-base renumbered it) now says neither arm forms a pointer outside the subject.
 - **The place condition.** The u3-pair rule needs the WL pair to be a byte copy of OFF's `#else` line. The clamp does
   not conflict with it: the clamp is in the gcc arm only and is chosen from the site's facts, never from the SIMD
   setting, so SIMD-off and SIMD-on texts write the same WL define. The `#else` line is unchanged.
