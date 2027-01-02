@@ -158,7 +158,8 @@ FLAT = ('--analysis', 'flat', '-I', WORK)
 FORMS = [   # (pattern, levers, a step of most states a table, or how many steps by a table and by a switch; the newline in a loop)
     (b'^.*(?:%s)' % W8, (), True, False), (rb'\G.*?(?:%s)' % W8, (), True, False), (b'^[a-z]*(?:%s)$' % W8, (), True, False), (b'(?m)^.*(%s)$' % W8, (), True, False),
     (b'^.*(%s)' % W8, (), True, False),                                                           # with the walk that finds its group
-    (b'^.*(?:error|warning|fatal)', (), False, False), (b'(?m)^.*(?:error|warning|fatal|panic)', (), False, False),  # three and four first letters: the free run has too few ways (review r457 F2)
+    (b'^.*(?:error|warning|fatal)', (), False, False), (b'(?m)^.*(?:error|warning|fatal|panic)', (), (20, 1), False),   # three first letters are too few for the free run, four are not (review r457 F2, job 121)
+    (b'^[^,]*(?:(?:error|warning|fatal),)?$', (), False, False),                                    # .. and the newline that comes back is no letter
     (b'^level=.*(?:error|warning|fatal)', (), False, False), ('^.*(?:erreur|échec|panne)\\b'.encode(), (), False, False),   # the same words where other states are more than half: not words of rare bytes
     (rb'^\d{4}-\d\d-\d\d .*(?:%s)' % W8, (), True, False),                                         # the free run decides, not what stands in front of it
     (b'^.*(?:%s)' % W8, ('-e', 'utf8'), True, False), (b'^[a-z]*(?:%s)$' % W8, ('-e', 'utf8'), True, False),      # no byte rates: by the number of ways

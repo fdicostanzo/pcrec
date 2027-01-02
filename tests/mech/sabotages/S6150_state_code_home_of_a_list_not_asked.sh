@@ -1,4 +1,4 @@
-# Words of three or four first letters: the states inside them have five ways on, the free run where the walk stands has fewer (review r457 F2).
+# Words of three first letters: the states inside them have five ways on, the free run where the walk stands has fewer (review r457 F2).
 # Seen by the form of `^.*(?:error|warning|fatal)` in tests/core/state_code_check.py.
 SAB_ID="S6150-state-code-home-of-a-list-not-asked"
 SAB_FILE="src/gen/state_code.c"
@@ -9,5 +9,5 @@ SAB_REACH=$'! "$PCREC" -p rx --features all -o - --pattern \'^.*(?:error|warning
 SAB_REACH_EXPECT="REACH-HOME"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'    if (home >= 0 && !spread(w, ask(w, home, &w->next))) hard = 0;'
-SAB_AFTER=$'    if (home >= w->m->nstate) hard = 0;   /* SABOTAGE S6150 */'
+SAB_BEFORE=$'    if (h && (ways_but(h, home) < PCREC_WORDLIST_MIN_FIRST || !none_likely(w, h))) hard = 0;'
+SAB_AFTER=$'    if (h && home >= w->m->nstate) hard = 0;   /* SABOTAGE S6150 */'

@@ -476,25 +476,27 @@ static bool rates_tell(const CodeWriter *w)
  * and three ways lose by the table, lists have seven and more.
  * PCREC_WORDLIST_MIN_WAYS, PCREC_WORDLIST_MAX_WAY_PERCENT (limits.def). */
 
-/* On how many ways does a walk in `s` go on, where none of them writes? 0: one does. */
-static int ways_on(const CodeState *s)
+/* On how many ways does a walk in `s` go on, the one to state `but` left out (-1: none
+ * is), where none of them writes? 0: one does. */
+static int ways_but(const CodeState *s, int but)
 {
     int on = 0;
     if (s->stay_writes) return 0;
     for (int i = 0; i < s->nway; i++) {
         if (s->way[i].go.writes) return 0;
-        on += s->way[i].go.to >= 0;
+        on += s->way[i].go.to >= 0 && s->way[i].go.to != but;
     }
     return on;
 }
 
-/* Is the next step of `s` hard to guess: many ways on, and no single one, the bytes
- * that stay included, that takes nearly all of the bytes the walk goes on with? Where
- * no rates tell bytes apart nobody knows of such a one, and the ways alone decide: 245
- * of the 256 byte values going one way says nothing of 245 of 256 bytes of a text. */
-static bool spread(const CodeWriter *w, const CodeState *s)
+/* On how many ways does a walk in `s` go on? */
+static int ways_on(const CodeState *s) { return ways_but(s, -1); }
+
+/* Does no single way on from `s`, the bytes that stay included, take nearly all of the
+ * bytes the walk goes on with? Where no rates tell bytes apart nobody knows of such a one:
+ * 245 of the 256 byte values going one way says nothing of 245 of 256 bytes of a text. */
+static bool none_likely(const CodeWriter *w, const CodeState *s)
 {
-    if (ways_on(s) < PCREC_WORDLIST_MIN_WAYS) return false;
     if (!rates_tell(w)) return true;
     uint64_t most = mass(w, s->stay), all = most;
     for (int i = 0; i < s->nway; i++) {
@@ -504,6 +506,12 @@ static bool spread(const CodeWriter *w, const CodeState *s)
         if (m > most) most = m;
     }
     return most * 100 <= all * PCREC_WORDLIST_MAX_WAY_PERCENT;
+}
+
+/* Is the next step of `s` hard to guess: many ways on, and none of them a likely one? */
+static bool spread(const CodeWriter *w, const CodeState *s)
+{
+    return ways_on(s) >= PCREC_WORDLIST_MIN_WAYS && none_likely(w, s);
 }
 
 /* Adds state `to` to the list `todo[0..*n)` unless it is there. */
@@ -540,7 +548,7 @@ static int home_of(const int *todo, int n, const int *into, const uint8_t *stays
 
 /* Is the machine, walked from the start `c[0..n)`, a search for many words at once:
  * is the next step hard to guess in more than half of its states, and in the one it stands
- * in most (`home_of`)?
+ * in most (`home_of`) likewise?
  *
  * It is asked of the whole walk, for a state alone does not tell: a filter over lines
  * (`.*&.*ERROR.*&~.*healthcheck.*`) has two such states among 29, and a table for
@@ -548,10 +556,12 @@ static int home_of(const int *todo, int n, const int *into, const uint8_t *stays
  * the 18,827 patterns of docs/dev/lanes/walkmend_evidence/states.txt the lists have
  * 97 to 100 % such states, every other pattern with byte rates 28 % or less.
  *
- * WHY THE HOME TOO: in words of three or four first letters the states inside the words
+ * WHY THE HOME TOO: in words of two or three first letters the states inside the words
  * have five ways on, for the way back counts as one, and the free run itself, where nearly
- * every byte of a text is read, has three or four. The tables then stand where the walk is
- * not, and cost 20 to 30 % more instructions (review r457 F2).
+ * every byte of a text is read, has two or three. The tables then stand where the walk is
+ * not: with three letters they cost 2.4 % more cycles, with four they cost none, and on
+ * long texts they gain (job 121, docs/dev/lanes/walkfix_report.md). So the home needs
+ * PCREC_WORDLIST_MIN_FIRST ways to OTHER states: its way back, a newline's, is no letter.
  *
  * Where no rates tell bytes apart (`-e utf8`, which has none, or flat ones) the number
  * of ways is all there is, and it does not do: under utf8 `.` alone has seven, so that
@@ -602,7 +612,8 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
     for (int i = 0; tells && i < all; i++) hard += spread(w, ask(w, todo[i], &w->next));
     w->rare = tells && hard * 2 <= many && choices * 4 > all;
     const int home = tells ? home_of(todo, all, into, stays) : -1;
-    if (home >= 0 && !spread(w, ask(w, home, &w->next))) hard = 0;
+    const CodeState *h = home >= 0 ? ask(w, home, &w->next) : NULL;
+    if (h && (ways_but(h, home) < PCREC_WORDLIST_MIN_FIRST || !none_likely(w, h))) hard = 0;
     pcrec_scope_close(&sc);
     return tells ? hard * 2 > all || w->rare : many * 2 > all && choices * 4 > all;
 }
