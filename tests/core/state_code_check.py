@@ -171,13 +171,17 @@ FORMS = [   # (pattern, levers, a step of most states a table, the newline in a 
     (rb'^(?:[ \n]+(?:$|;))*$', ('-e', 'utf8'), False, False), (rb'^(?:[ \n]+(?:$|;))*$', FLAT, False, False), (rb'^\s*$\n', FLAT, False, True), (rb'^\s*$\n', ('-e', 'utf8'), False, True),      # no byte rates: only where there is no way on
     (rb'^(?:[ \n]|hx|uy|mz|gv)*$', (), False, False),                                              # two ways on and more
     (rb'^(?:a|(\n))*$', (), False, True)]                                                         # the walker has the loop; the group's walk writes at each newline
+# gcc -O2 does not end on these where the steps are switches (K294): the table is their form, and the compile below has D45's limit
+HANGS = [rb'^.*?(?:error|warning|fatal|panic|timeout|refused)\z|^(?:failed)', rb'^.*?(?:ju|en|DELETE|warning|z9)\z|^(?:failed)']
+FORMS += [(p, levers, True, False) for p in HANGS for levers in ((), ('-e', 'utf8'), FLAT)]
+LIMITED = ['bash', '-c', '. "$0" 2>/dev/null; gen_cc "$@"; rc=$?; printf %s "$GEN_CC_LOG" >&2; exit $rc', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib', 'gen_timeout.sh')]
 for p, levers, table, back in FORMS:
     text, _ = write(p, *levers)
     tables, switches, backs = len(re.findall(TABLE, text)), len(re.findall(rb'switch \(', text)), len(re.findall(BACK, text))
     f = os.path.join(WORK, 'form.c')
     with open(f, 'wb') as o:
         o.write(text)
-    g = subprocess.run(shlex.split(os.environ.get('CC') or 'gcc') + ['-O2', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-c', '-o', f + '.o', f], capture_output=True, text=True, timeout=120)
+    g = subprocess.run(LIMITED + [p.decode()] + shlex.split(os.environ.get('CC') or 'gcc') + ['-O2', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-c', '-o', f + '.o', f], capture_output=True, text=True)
     say((tables > 20 and switches * 4 < tables if table else not tables) and bool(backs) == back and not g.returncode,
         'the form of %s %s: %d steps by a table, %d by a switch, %d loops that hold the newline%s' % (p.decode(), ' '.join(levers), tables, switches, backs, '; gcc: ' + g.stderr[:300] if g.returncode else ''))
 # The range: a list of 300 words is a DFA by default, with byte rates and without (main before the one writer: 441 and 355 words; without row `table`: 160 and 120).

@@ -679,13 +679,20 @@ cnt() { awk -F'\t' -v k="$1" '$1 == k {print $2}' "$PLAN/counts.tsv"; }
 # is `tests/assertions/walker_ends.rxt` (new; the generator run with and
 # without it): +73 blocks / +3262 behavioural cells / +322 capture-slot
 # cells, +58 blocks / +2555 cells qualifying; 10 blocks are Q2's and 5 Q4's.
-exp_pop="tot_blocks=811 tot_beh=17783 tot_g=650 \
-qual_blocks=500 qual_beh=14506 qual_g=336 \
-q1_blocks=87 q1_cells=0 q2_blocks=144 q2_cells=1511 \
+# DELTA 12 (lanes walkmend and walkutf, 2027-01-01): the whole delta is again
+# `tests/assertions/walker_ends.rxt` (the generator run on the three texts of that
+# file). walkmend's lists of words and returning newlines: +21 blocks / +980
+# behavioural cells / +108 capture-slot cells, +20 / +903 qualifying, one block
+# Q2's; 18 more starts beyond the end (54 -> 72). walkutf's seven blocks with
+# `encoding utf8` (six lists of words, `^.*healthcheck`): +7 / +147 / +22, all
+# seven Q7's, so that no pattern and no start beyond the end is added.
+exp_pop="tot_blocks=839 tot_beh=18910 tot_g=780 \
+qual_blocks=520 qual_beh=15409 qual_g=444 \
+q1_blocks=87 q1_cells=0 q2_blocks=145 q2_cells=1588 \
 q3_blocks=0 q3_cells=0 q4_blocks=41 q4_cells=1407 \
-q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=39 q7_cells=359 \
-p1_patterns=500 p2_patterns=673 \
-p1_identity=89 p2_identity=125 p1_lookaround=374 p2_lookaround=442"
+q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=46 q7_cells=506 \
+p1_patterns=520 p2_patterns=714 \
+p1_identity=89 p2_identity=125 p1_lookaround=393 p2_lookaround=465"
 pop_bad=0
 for kv in $exp_pop; do
     k="${kv%%=*}"; want="${kv#*=}"; got="$(cnt "$k")"
@@ -695,7 +702,7 @@ for kv in $exp_pop; do
     fi
 done
 if [ "$pop_bad" -eq 0 ]; then
-    ok "§1 the population: 811 blocks / 17,783 behavioural cells re-counted on HEAD, 500 blocks / 14,506 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 144/1511, Q3 0/0, Q4 41/1407, Q5 0/0, Q6 0/0, Q7 39/359) EXACT against the pin above. No delta"
+    ok "§1 the population: 839 blocks / 18,910 behavioural cells re-counted on HEAD, 520 blocks / 15,409 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 145/1588, Q3 0/0, Q4 41/1407, Q5 0/0, Q6 0/0, Q7 46/506) EXACT against the pin above. No delta"
 fi
 # THE IDENTITY ROWS, asserted rather than tolerated. `\A` and `\z` are
 # PRIMITIVES in §6.1, so an occurrence-level substitution of one of them is
@@ -802,10 +809,10 @@ fi
 
 # ---- §1c the cell-fidelity guard's verdict ------------------------------
 nbeyond="$(awk -F'\t' '$1 == "P" {s += $3} END {print s + 0}' "$RECS")"
-if [ "$nbeyond" -eq 54 ]; then
-    ok "§1 starts beyond the end: 54 cells, answered no match by pcrec's contract (libpcre2 refuses the call), all from tests/assertions/walker_ends.rxt"
+if [ "$nbeyond" -eq 72 ]; then
+    ok "§1 starts beyond the end: 72 cells, answered no match by pcrec's contract (libpcre2 refuses the call), all from tests/assertions/walker_ends.rxt"
 else
-    bad "§1 starts beyond the end: $nbeyond cells, not the 54 pinned — these are the only cells libpcre2 does not answer; name the corpus change and re-pin deliberately"
+    bad "§1 starts beyond the end: $nbeyond cells, not the 72 pinned — these are the only cells libpcre2 does not answer; name the corpus change and re-pin deliberately"
 fi
 fblocks="$(awk -F'\t' '$1 == "F"' "$RECS" | grep -c . || true)"
 fbadn="$(awk -F'\t' '$1 == "F" {s += $4} END {print s + 0}' "$RECS")"

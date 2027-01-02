@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# walkutf-k294sweep: NO timing. gcc -O2 on every walk that stays on row switch, against main, limit 6 s (ruling R-4 (c), known issue K294; sweep.py beside this file's source). Eight threads.
+# Read: the lines NAMED (a hang, an error, or over 3 times main's time and over 1 s) and the count line. What is named goes into K294.
+# boxqueue runs a COPY of this file, so every path is a literal.
+set -u
+E=/home/pcrec/projects/pcrec/worktrees/walkutf/docs/dev/lanes/walkutf_evidence
+B=/var/tmp/pcrec-pcrec/scratch/walkutf/bin
+O=/var/tmp/pcrec-pcrec/scratch/walkutf/sweep
+checks() {
+    sha256sum --quiet -c - <<H || { echo "a frozen file has changed" >&2; return 1; }
+010437e74a641b1cf6b689967dfc2e802950338f1c9a79bd91c9888432829867  /home/pcrec/projects/pcrec/worktrees/walkutf/docs/dev/lanes/walkutf_evidence/sweep.py
+579d51b88353d74134d6543a5595f2342c8b2458b01958685cf8439b80cb0cd9  /var/tmp/pcrec-pcrec/scratch/walkutf/bin/main/pcrec
+fff6b1140c46ddda87d436cb0e48f663bceb11ed4aef3584a6144fc907b2fca6  /var/tmp/pcrec-pcrec/scratch/walkutf/bin/fin/pcrec
+H
+}
+case "${1:-}" in
+    --dry-run)
+        checks || exit 1
+        echo "would run: python3 $E/sweep.py $B/main/pcrec $B/fin/pcrec $O 8"
+        echo "boxqueue: cap 5400"; echo "boxqueue: patience none"; echo "boxqueue: est 900"; echo "boxqueue: not-before 2027-01-02T02:30"
+        echo 'boxqueue: expect complete=1 lines=^SWEEP COMPLETE'
+        exit 0 ;;
+    --ready)
+        t=$(date +%H%M); t=$((10#$t)); [ $t -lt 1845 ] && [ $t -ge 230 ] || { echo "the owner's evening and the timing jobs: not between 18:45 and 02:30"; exit 75; }
+        exit 0 ;;
+esac
+checks || exit 1
+exec nice -n 10 python3 "$E/sweep.py" "$B/main/pcrec" "$B/fin/pcrec" "$O" 8

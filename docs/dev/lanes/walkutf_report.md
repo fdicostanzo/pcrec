@@ -1,6 +1,6 @@
 # Lane walkutf: lists of words jump by a table without byte rates too
 
-Charter: `walkutf_rulings.md` R-0 to R-2. Evidence: `walkutf_evidence/`. Arms: main 786e8782c, unit C alone 97c4f6dde, the base 5f2d750ff ("mend"), this lane's text ("new"). The expectation was committed before any measurement (`EXPECTED.md`).
+Charter: `walkutf_rulings.md` R-0 to R-6. Evidence: `walkutf_evidence/`. Arms: main 786e8782c, unit C alone 97c4f6dde, the base 5f2d750ff ("mend"), this lane's text ("new"). The expectation was committed before any measurement (`EXPECTED.md`).
 
 ## Summary
 
@@ -8,6 +8,7 @@ Charter: `walkutf_rulings.md` R-0 to R-2. Evidence: `walkutf_evidence/`. Arms: m
 - No artifact made with byte rates moved: 0 of 20,965 patterns at each of six settings, 0 of the 703.
 - No rates and flat rates now answer alike, for both rows. `test-encoding-checks`, where the red was, is green.
 - No answer differs from main or from libpcre2.
+- The same rule mends K294 for lists: gcc -O2 did not finish on some of them written with `switch`. Whether walks that stay on `switch` have it is asked by a job after 02:30; none is known.
 - Two things do not hold and are not mended here: lists of words in two-byte letters still lose range under `-e byte` (R-1 forbids the change), and very long lists that are DFAs now cost gcc more than the 10 s of D45.
 
 ## The rule without byte rates
@@ -87,7 +88,17 @@ The fifth family, `\G.*?(..)`, is in the file. No cell where both are DFAs is ab
 **What does not hold**
 
 1. **Two-byte letters under `-e byte`.** Russian lists lose from 189 words to 141, in all forms with `.*`. The shipped rates give bytes above 0x7F almost no weight, so nearly all bytes go back to the start and the share test says no. Two ways on: accept it, or give the rule with rates the same second half. That moves artifacts made with rates, so it cannot come before job 120 is read.
-2. **The compile bound.** D45's budget is 10 s of CPU for each compile of generated code in the tests (docs/testing.md). Lists under `-e byte` at -O2, `range_others.txt`, five at a time: 9.5 to 14.5 s at 460 words, 12 to 19 at 520, 15 to 28 at 600. So the bound does not hold from about 460 words on, in both encodings. Main itself is over it once, `\G.*?(..)` at 460 with 11.7 s. No corpus pattern is near: the longest list has 72 words. pcrec's size cap decides DFA or VM by the size of the text, and the new text says more in fewer bytes. I changed nothing there.
+2. **The compile bound.** D45's budget is 10 s of CPU for each compile of generated code in the tests (docs/testing.md). Lists under `-e byte` at -O2, `range_others.txt`, five at a time: 9.5 to 14.5 s at 460 words, 12 to 19 at 520, 15 to 28 at 600. So the bound does not hold from about 460 words on, in both encodings. Main itself is over it once, `\G.*?(..)` at 460 with 11.7 s. No corpus pattern is near: the longest list has 72 words. pcrec's size cap decides DFA or VM by the size of the text, and the new text says more in fewer bytes. Memory was not measured here; the critic's run has up to 1.6 GB at 600 words (R-5). I changed nothing there.
+
+**K294: gcc that does not finish** (R-4; docs/dev/known_issues.md). `hang` is 6 s and more, one compile at a time:
+
+| pattern | encoding | main | 5f2d750ff | new |
+|---|---|---|---|---|
+| `^.*?(?:error\|warning\|fatal\|panic\|timeout\|refused)\z\|^(?:failed)` | utf8 | 0.11 s | hang | 0.11 s |
+| `^.*?(?:ju\|en\|DELETE\|warning\|z9)\z\|^(?:failed)` | utf8 | 0.11 s | 2.9 s | 0.11 s |
+| both | byte | 0.06 s | 0.06 s | 0.06 s |
+
+The steps of the slow ones are `switch`; the new text has the table there. What sets gcc off is not known, so any walk left on `switch` may have it. Two samples of such walks (46 and 25 of them) compile in 0.44 s at most. The whole question, the corpora, the 703 and 3,000 random lists of two to five words, most with a second `^` branch, is **not yet answered**: it is job `130-walkutf-k294sweep-gcc`, queued for after 02:30 as R-4 (c) allows.
 
 ## Checks and planted bugs
 
@@ -97,7 +108,7 @@ The fifth family, `\G.*?(..)`, is in the file. No cell where both are DFAs is ab
 
 **New checks.** `tests/core/state_code_check.py`: a list of 300 words is a DFA under `-e byte` and under `-e utf8` (the base says VM for utf8); the forms of lists and of the newline without rates and with flat ones; `^.*healthcheck` and a line filter stay as they are. `tests/assertions/walker_ends.rxt`: seven patterns with `encoding utf8`, answers by libpcre2; their pins are regenerated, no entry lost.
 
-**Planted bugs**, each DETECTED on this box with its site reached:
+**Planted bugs.** All but S6140 were DETECTED by the matrix on this box with their sites reached. S6140 was planted by hand after 19:45: 18 failures in `state_code_check.py`, one of them D45's limit on the K294 pattern; its matrix run is in the cloud.
 
 | row | plant |
 |---|---|
@@ -106,6 +117,9 @@ The fifth family, `\G.*?(..)`, is in the file. No cell where both are DFAs is ab
 | S6139 | every way counts as a choice |
 | S6135, aimed anew | without rates the number of bytes judges |
 | S6131, aimed again | every walk is a list |
+| S6140 | no step by the table: lists go back to `switch` (K294) |
+
+**The counts in `test-lookaround`** (R-3). Its population is pinned anew in `run_expansion_diff.sh`, by its own generator on three texts of `walker_ends.rxt`: before walkmend 811 blocks and 17,783 cells, with walkmend's 832 and 18,763, with mine 839 and 18,910. The first two are the old pin and the cloud's numbers. My seven blocks are all disqualified for their encoding, so patterns and starts beyond the end (72) are walkmend's alone. The suite itself was not run here. Other suites that count blocks (`test-partlayout`, `test-startset`, `test-compound`, `test-mixed`, `test-cpset-structure`) did not run either; the cloud's `test` asks them.
 
 **The same class elsewhere** (D203), not changed:
 
@@ -116,15 +130,18 @@ The fifth family, `\G.*?(..)`, is in the file. No cell where both are DFAs is ab
 | `req_landmark_admits` and `req_landmark_hit_ppm`, emit_dfa.c; `lc_rarity`, src/gen/lmwalk.c; the picks | no: MASS or PICK, where none is uniform |
 | src/gen/memfn_sites.c | states `PRIOR_NONE` to the kit; the kit's own rules were not read |
 
-**Suites on this box**, green: `strict`, `test-encoding-checks` (all of it), `test-core`, `test-findings`, `test-registry`, `test-codegen`, `test-rxtsource`, `test-assertions`, the admitted list, both engines over `walker_ends.rxt` (0 mismatches, 0 undocumented refusals). `test-findings` was red once, for a reader that tested the rates itself; that question is now the primitive, and the suite is green. `test-core` and `test-findings` ran again after that change; the others ran before it or while it was made, and it moves no text. `test-partlayout`, `test-startset`, `test-compound`, `test-mixed` and `test-cpset-structure` did not get their turn before 19:45 and run in the cloud only, with everything else.
+**Suites on this box**, green: `strict`, `test-encoding-checks` (all of it), `test-core`, `test-findings`, `test-registry`, `test-codegen`, `test-rxtsource`, `test-assertions`, the admitted list, both engines over `walker_ends.rxt` (0 mismatches, 0 undocumented refusals). `test-findings` was red once, for a reader that tested the rates itself; that question is now the primitive, and the suite is green. `test-core` and `test-findings` ran again after that change; the others ran before it or while it was made, and it moves no text. `test-partlayout`, `test-startset`, `test-compound`, `test-mixed` and `test-cpset-structure` did not get their turn before 19:45 and run in the cloud only. After 19:45 `state_code_check.py` ran once more by itself with the K294 patterns: 121 passed.
 
 ## STATE AT HANDOFF
 
-Last entry applied: **R-2**.
+OWED: cloud runs and 130-walkutf-k294sweep-gcc
 
-1. **Read the cloud runs** of the tip (owner main, names `walkutf`): test, recidentity, axes, asan, ubsan, mech, mechrows. None is read here.
+Last entry applied: **R-6**.
+
+1. **Read the cloud runs** of the tip (owner main, name `walkutf`): test, and mechrows for S6131, S6135, S6137 to S6140. None is read here. The full set is walkfix's (R-6).
 2. **At the landing:** the two identity pins in `tests/codegen/run_recursion_identity.sh` name this lane's last `src` commit, a57cedd40, and go to the landing merge; the `verified:` line of `docs/summary/dfa_code.md` likewise.
 3. **Job 120** is not touched, and the artifacts it times are the ones this tip writes.
-4. **To rule:** the two points under "What does not hold".
-5. **Cycles under utf8 are not measured by anyone.** The table was timed on byte artifacts only. Proposed, not written or queued: one cell, `^.*(?:8 words)` under `-e utf8`, main / unit C / new, by job 115's method at offsets 0, 16, 32 and 48 on ASCII and on mixed texts. It can follow the landing: what it would test is speed, and the range is the blocker.
-6. **Scratch:** /var/tmp/pcrec-pcrec/scratch/walkutf holds nothing a document needs.
+4. **Job 130-walkutf-k294sweep-gcc** (no timing; eight threads; about 5 to 15 minutes by a sample at two threads): read its lines `NAMED` and its count line, and put what it names into K294. It needs this worktree and scratch/walkutf/bin.
+5. **To rule:** the two points under "What does not hold" (R-5 has the second).
+6. **Cycles under utf8 are not measured by anyone.** The table was timed on byte artifacts only. Proposed, not written or queued: one cell, `^.*(?:8 words)` under `-e utf8`, main / unit C / new, by job 115's method at offsets 0, 16, 32 and 48 on ASCII and on mixed texts. It can follow the landing: what it would test is speed, and the range is the blocker.
+7. **Scratch:** /var/tmp/pcrec-pcrec/scratch/walkutf/bin is needed until job 130 has run; nothing else there is.

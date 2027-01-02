@@ -17,6 +17,15 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K294 — OPEN in part (found by review r457, fixed for lists of words by lane walkutf, 2027-01-01; no plan row: a bug, D203) — COMPILE TIME: gcc 15.2 at -O2 does not finish on some walks written with `switch`
+
+`^.*?(?:error|warning|fatal|panic|timeout|refused)\z|^(?:failed)` with `-e utf8`, written by 5f2d750ff: gcc is killed at 30 s, where main (786e8782c, the walk by tables) takes 0.1 s. No answer is wrong; the artifact cannot be built. Unit C of the one writer (97c4f6dde) brought it, at the default too; it was never on main.
+
+- **Cause, as far as known:** gcc's value-range pass. -O2, -O3 and -Os hang, `-fno-tree-vrp` ends in 0.25 s, clang is fine. Every walk seen to hang has its steps of many ways as `switch` (row `switch` of `way_forms[]`, src/gen/state_code.c). Which shape of the text sets it off is NOT known: `^f` for `^(?:failed)`, or `.*` for `.*?`, makes it go away.
+- **Class:** a text whose compile time has no bound that the writer knows; every user of row `switch` may have it.
+- **Fixed:** for walks that are lists of words, with byte rates (walkmend) and without (walkutf): they jump by a table. Two patterns stand in `tests/core/state_code_check.py` with and without rates, at -O2 under D45's limit; sabotage S6140 sends them back to `switch`.
+- **Left:** any walk that stays on row `switch`. No pattern on it is known to hang now. 46 such walks of a first sample take 0.44 s at most; the sweep of all of them is job 130-walkutf-k294sweep-gcc, not before 2027-01-02 02:30 (`walkutf_evidence/sweep.py`). What it names belongs here.
+
 ## K293 — FIXED (lane walkmend, 2027-01-01; older than the lane; no plan row: a bug, D203) — MEMORY: an allocation that fails while the facts of a dropped artifact are listed is not reported
 
 `pcrec_emit_facts('(?:^|\s)\p{L}+\d')` under `-e utf8` compiles twice and ships the first artifact. The second run forced its facts and wrote its listing too, and both were thrown away with it: 22 of 16,530 allocations could fail there and the call answered whole, with the right listing. No answer was wrong; the promise that every failed allocation is reported (K60) was. Main has it too (786e8782c: at the same place, 17 of the last 25 allocations). `make test` did not see it because W10 takes every 83rd allocation of that compile; the lane's own rows moved the count by 61, and one trial then fell there.
