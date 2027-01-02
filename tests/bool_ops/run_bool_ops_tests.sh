@@ -148,8 +148,8 @@ export -f limit_one
 RES="$WORKDIR/limits.out"
 grep -v '^#' "$SCRIPT_DIR/limits.tsv" | awk '{ printf "%s%c%d%c", $0, 0, NR, 0 }' | xargs -0 -P "$JOBS" -n 2 bash -c 'limit_one "$@"' _ >"$RES"
 got_n="$(grep -c '^OK' "$RES")"
-if [ "$got_n" -eq 23 ] && [ "$(grep -vc '^#' "$SCRIPT_DIR/limits.tsv")" -eq 23 ]; then ok "limits: 23 programs at their limits"
-else grep -v '^OK' "$RES" >&2; bad "limits: $got_n of 23"; fi
+if [ "$got_n" -eq 24 ] && [ "$(grep -vc '^#' "$SCRIPT_DIR/limits.tsv")" -eq 24 ]; then ok "limits: 24 programs at their limits"
+else grep -v '^OK' "$RES" >&2; bad "limits: $got_n of 24"; fi
 if grep -v '^#' "$SCRIPT_DIR/limits.tsv" | grep -E -- '--engine=vm|--unroll|-fno-long-lookaround-dfa'; then bad "limits: a text offers what cannot help an '&'"
 else ok "limits: no text offers the VM, --unroll or -fno-long-lookaround-dfa"; fi
 

@@ -280,6 +280,7 @@ because a lookaround has an older artifact to fall back to, and `&` has none. A 
 |---|---|---|---|
 | states, table machines | 32,000, or fewer when 2,000,000 entries / classes is less | simplify a filter | `this pattern needs more than N DFA states, and a pattern with '&' has no other engine; shorten a counted repeat, use fewer filters, or match the part without '&' in a pattern of its own`, N = the number that bound: the states need not be the `&`'s [r309 F6] |
 | states, attempt machine (`^` outside the span) | 10,000 | `--max-dfa-states-goto=N` | today's text, with that option as the only advice |
+| cells of the attempt machine, states x (byte classes + 24) | 107,000 | `--max-attempt-dfa-cells=N` | `limits.md` 8.1's text; it is met before the next row's limit |
 | emitted CODE | 500,000 bytes | `--max-emit-code-bytes=N` | today's text without `--unroll=1` |
 | emitted C source | 1,000,000 bytes | `--max-emit-bytes=N` | today's text without `--unroll=1`, which is for the VM |
 | subset elements | 48,000,000; 30,000,000 on the automatic route | `--max-subset-elems=N`; `--engine=dfa` or `--max-auto-dfa-elems=N` | the first: today's text without its "try --engine=vm" [G6]; the second: names its two options, where today the compile moves to the VM with a note |
@@ -293,7 +294,7 @@ because a lookaround has an older artifact to fall back to, and `&` has none. A 
 - many byte classes: the source bytes. A 35-class pattern of 82,635 mandatory cells builds at 918,463 bytes; its next size, 164,430 cells, is refused at
   1,004,127 bytes, about 6 per cell, after the optional match-here machine was dropped. Wide machines ran up to 7.4 bytes per cell in r270's table;
 - a `^` outside the span: the CODE bytes, since the attempt machine is code. `^(?:a|b)*a(?:a|b){10}c` builds with 350,914 bytes of code; `{11}` (4,097
-  states by r270's trace) is refused at 690,888. Raising that limit alone meets the source limit next (1,100,773 bytes); raising both builds.
+  states by r270's trace) is refused at 690,888 (since walkfix by its cells, before a byte is written). Raising that limit alone meets the source limit next (1,100,773 bytes); raising both builds.
 
 **Ordinary filter stacks** (`cells.py`: the model over pcrec's own byte classes; its counts equal pcrec's build trace exactly on 8 of 8
 plain patterns, two in UTF-8). SEARCHED. Search machine as built / minimized; built cells count every mandatory machine and checker;

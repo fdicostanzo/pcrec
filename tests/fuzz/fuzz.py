@@ -1054,7 +1054,7 @@ def main():
                 # up-to-30 bounded repeats + alternation makes this fire
                 # reasonably often; see README.md).
                 result["state_cap"] = pcrec_err
-            elif "bytes of emitted" in pcrec_err:
+            elif "bytes of emitted" in pcrec_err or "cells, states times (byte classes" in pcrec_err:   # the second: limits.md 8.1, the attempt DFA's
                 # [ART-SIZE]/D84: pcrec's own EMITTED-SIZE caps
                 # (PCREC_MAX_VM_EMIT_CODE_BYTES / PCREC_MAX_EMIT_BYTES,
                 # src/core/limits.h). Same shape as state_cap directly above

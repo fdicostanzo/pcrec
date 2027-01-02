@@ -152,12 +152,14 @@ Read in gcc's text for each pattern, then one thing changed (`why.py`, `causes_c
 - **Suites on this box:** fallback table 365 checks, registry, core, prefilter, resource, subst, vm, the raise-only options 20, part layout: green on the final sources, or on ones that differ in the limit's number alone. `make strict` is clean. The full set is the cloud's.
 - **Planted bugs** run in a copy of the tree, each red for its reason: S6150, S6159 to S6168. S1112 is red in five of the part-layout suite's checks; through the matrix itself it runs in the cloud. Aimed again: S1112, S6131, S6137, S6160.
 - **Reach:** the probes of all 427 rows that aim at `state_code`, `emit_dfa.c`, `compile.c`, `limits` or `axes` were run on the final sources; 188 rows have none. All reach but S475, which is declared so.
-- **Tests that had to change:** three witnesses of a text too large (`(?:^|x)[ab]*a[ab]{12}c`) now pass `--max-attempt-dfa-cells=300000`, so that the size of their text is still what is asked. The axes sweep knows the new refusal under `--engine=dfa`.
+- **Tests that had to change:** three witnesses of a text too large (`(?:^|x)[ab]*a[ab]{12}c`) now pass `--max-attempt-dfa-cells=300000`, so that the size of their text is still what is asked. Found last, by running every suite that reads a size refusal's words: the prefilter-collapse suite (K41's second witness, 108,780 cells), the `&` limits (one program, 122,940 cells, now a row for each of the two limits) and fuzz.py's sorting of refusals. Main refuses both programs for their size too. The axes sweep knows the new refusal under `--engine=dfa`.
 
 ## STATE AT HANDOFF
 
 - Everything is committed and pushed on lane/walkfix. Nothing of mine runs on the box. owed: 142-walkfix-causes-gcc, in the queue. It reads `why.py`, `CAUSES_RULE.md` and lab.py in this worktree and its programs in scratch/walkfix3/why4, and refuses if one has changed: **keep the worktree until it has run.** The jobs 121-walkfix-lists-gcc and 122-walkfix-long-gcc have run and are read (v121.txt, v122.txt). The last ruling applied is R-12. scratch/walkfix may go after 142, which needs scratch/walkmend/job120b as well.
-- The cloud runs `test` and `mechrows` are started from the tip as my last act; the handback names the branches.
+- The cloud runs are started from eb891cf40, owner main; only this report changed after it. `git ls-remote origin 'refs/heads/cloud/*/*/walkfix*'`, the two of this text:
+  - `eb891cf4028b59e323f9c19a53d801d29343c946 refs/heads/cloud/main/test/walkfix-r12`
+  - `eb891cf4028b59e323f9c19a53d801d29343c946 refs/heads/cloud/main/mechrows/walkfix-r12.rows.S1112_S6131_S6137_S6150_S6151_S6159_S6160_S6161_S6162_S6163_S6164_S6165_S6166_S6167_S6168`
 - The two identity pins name 6db61ca52, the last commit that moves src; the landing sets them to its merge.
 - **For main and the owner:** the proposals of the causes, 1 to 6. F3 (job 121: a loss). F9's line for the plan.
 - **Doubts.**

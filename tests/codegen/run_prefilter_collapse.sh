@@ -198,7 +198,8 @@ if emit "$w2" -- "$K41W2"; then
     fi
     if emit "$WORK/k41w2_ff.c" --size-cap=refuse -- "$K41W2"; then
         bad "[K39/default] K41 witness 2 compiles under --size-cap=refuse — the switch did not deny the size rungs"
-    elif grep -q 'bytes of emitted code' "$WORK/k41w2_ff.c.err"; then
+    # either size limit of a DFA's code: its bytes, or the cells of the one that tries one start at a time (limits.md 8.1)
+    elif grep -qE 'pattern too large: .* (bytes of emitted code|cells, states times .*) \(limit [0-9]+' "$WORK/k41w2_ff.c.err"; then
         ok "[K39/default] --size-cap=refuse restores the cap's refusal ($(head -1 "$WORK/k41w2_ff.c.err" | cut -c1-64)...)"
     else
         bad "[K39/default] under --size-cap=refuse K41 witness 2 was refused, but not by a size cap: $(head -1 "$WORK/k41w2_ff.c.err")"
