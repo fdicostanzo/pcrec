@@ -9,5 +9,5 @@ SAB_REACH=$'"$PCREC" -p rx --features all -o - --pattern \'^.*(?:GET|POST|PUT|DE
 SAB_REACH_EXPECT="REACH-CAPITALS"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'    w->rare = tells && hard * 2 <= all && choices * 4 > all;'
+SAB_BEFORE=$'    w->rare = tells && hard * 2 <= many && choices * 4 > all;'
 SAB_AFTER=$'    w->rare = false;   /* SABOTAGE S6159 */'

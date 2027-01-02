@@ -159,6 +159,7 @@ FORMS = [   # (pattern, levers, a step of most states a table, or how many steps
     (b'^.*(?:%s)' % W8, (), True, False), (rb'\G.*?(?:%s)' % W8, (), True, False), (b'^[a-z]*(?:%s)$' % W8, (), True, False), (b'(?m)^.*(%s)$' % W8, (), True, False),
     (b'^.*(%s)' % W8, (), True, False),                                                           # with the walk that finds its group
     (b'^.*(?:error|warning|fatal)', (), False, False), (b'(?m)^.*(?:error|warning|fatal|panic)', (), False, False),  # three and four first letters: the free run has too few ways (review r457 F2)
+    (b'^level=.*(?:error|warning|fatal)', (), False, False), ('^.*(?:erreur|échec|panne)\\b'.encode(), (), False, False),   # the same words where other states are more than half: not words of rare bytes
     (rb'^\d{4}-\d\d-\d\d .*(?:%s)' % W8, (), True, False),                                         # the free run decides, not what stands in front of it
     (b'^.*(?:%s)' % W8, ('-e', 'utf8'), True, False), (b'^[a-z]*(?:%s)$' % W8, ('-e', 'utf8'), True, False),      # no byte rates: by the number of ways
     (b'^.*(?:%s)' % W8, FLAT, True, False), (b'^[a-z]*(?:%s)$' % W8, FLAT, True, False),                             # flat rates answer as none
@@ -173,7 +174,7 @@ FORMS = [   # (pattern, levers, a step of most states a table, or how many steps
     (b'^(?:kern|user|mail|daemon)\\.(?:emerg|alert|crit|err|warning|notice)', (), False, False),
     # each number of `spread` and what it counts: another least number of ways, another largest share, the staying bytes or the ways that end left out or counted in, all move one of these (review r457 F7)
     (rb'^[a-z]*(?:in|10|error|warning|POST|to|of)[xyz]', (), (17, 0), False), (rb'(?m)^.*(?:end|_a|jul|mon|warning)$', (), (15, 1), False), (rb'^.*(?:x9|sun|to)', (), (0, 6), False),
-    (rb'(?m)^.*(?:jul|panic|mon|GET|id)$', (), (13, 1), False), (rb'^[a-z ]*(?:jul|x9|beta|GET|_a)', (), (0, 8), False),
+    (rb'(?m)^.*(?:jul|panic|mon|GET|id)$', (), (0, 14), False), (rb'^[a-z ]*(?:jul|x9|beta|GET|_a)', (), (0, 8), False),
     (rb'^[^,]*$', (), False, True), (rb'^\s*$\n', (), False, True), (rb'(?s)^x(?:(.))*$', (), False, True),    # no way on
     (rb'^(?:[ \n]+(?:$|;))*$', (), False, True), (rb'^(?:[0-9\n]+(?:$|[a-z]))*$', (), False, False),     # one way on, the newline more and less than a fifth of it
     (rb'^(?:[ \n]+(?:$|;))*$', ('-e', 'utf8'), False, False), (rb'^(?:[ \n]+(?:$|;))*$', FLAT, False, False), (rb'^\s*$\n', FLAT, False, True), (rb'^\s*$\n', ('-e', 'utf8'), False, True),      # no byte rates: only where there is no way on

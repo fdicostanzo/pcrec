@@ -686,13 +686,18 @@ cnt() { awk -F'\t' -v k="$1" '$1 == k {print $2}' "$PLAN/counts.tsv"; }
 # Q2's; 18 more starts beyond the end (54 -> 72). walkutf's seven blocks with
 # `encoding utf8` (six lists of words, `^.*healthcheck`): +7 / +147 / +22, all
 # seven Q7's, so that no pattern and no start beyond the end is added.
-exp_pop="tot_blocks=839 tot_beh=18910 tot_g=780 \
-qual_blocks=520 qual_beh=15409 qual_g=444 \
-q1_blocks=87 q1_cells=0 q2_blocks=145 q2_cells=1588 \
+# DELTA 13 (lane walkfix, 2027-01-01): `tests/assertions/walker_ends.rxt` again, by
+# review r457's witnesses (lists that match the empty text, lazy loops up to the
+# last newline, walks of many `switch` states, five Cyrillic words under utf8, a
+# walk whose staying bytes have no loop): +13 blocks / +329 behavioural cells /
+# +23 capture-slot cells, +7 / +198 / +7 qualifying, two blocks Q2's, four Q7's.
+exp_pop="tot_blocks=852 tot_beh=19239 tot_g=803 \
+qual_blocks=527 qual_beh=15607 qual_g=451 \
+q1_blocks=87 q1_cells=0 q2_blocks=147 q2_cells=1635 \
 q3_blocks=0 q3_cells=0 q4_blocks=41 q4_cells=1407 \
-q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=46 q7_cells=506 \
-p1_patterns=520 p2_patterns=714 \
-p1_identity=89 p2_identity=125 p1_lookaround=393 p2_lookaround=465"
+q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=50 q7_cells=590 \
+p1_patterns=527 p2_patterns=727 \
+p1_identity=89 p2_identity=125 p1_lookaround=399 p2_lookaround=471"
 pop_bad=0
 for kv in $exp_pop; do
     k="${kv%%=*}"; want="${kv#*=}"; got="$(cnt "$k")"
@@ -702,7 +707,7 @@ for kv in $exp_pop; do
     fi
 done
 if [ "$pop_bad" -eq 0 ]; then
-    ok "§1 the population: 839 blocks / 18,910 behavioural cells re-counted on HEAD, 520 blocks / 15,409 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 145/1588, Q3 0/0, Q4 41/1407, Q5 0/0, Q6 0/0, Q7 46/506) EXACT against the pin above. No delta"
+    ok "§1 the population: 852 blocks / 19,239 behavioural cells re-counted on HEAD, 527 blocks / 15,607 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 147/1635, Q3 0/0, Q4 41/1407, Q5 0/0, Q6 0/0, Q7 50/590) EXACT against the pin above. No delta"
 fi
 # THE IDENTITY ROWS, asserted rather than tolerated. `\A` and `\z` are
 # PRIMITIVES in §6.1, so an occurrence-level substitution of one of them is

@@ -569,8 +569,10 @@ static int home_of(const int *todo, int n, const int *into, const uint8_t *stays
  * end as a DFA at a third of the length. They are judged as without rates, by the states
  * that have many ways to choices, and then jump by the number of ways too (`rare`). Half
  * of their states stand inside a letter of two bytes, so nothing is asked of the others.
- * No pattern of one word or none has such states in more than 6 % here. Not so the words
- * of three or four first letters: the rates know those, and know that the home is easy.
+ * No pattern of one word or none has such states in more than 6 % here. The rates call
+ * the words rare where they find at most half of the states with many ways hard: of the
+ * states with many ways, not of all, for fixed bytes in front of a list
+ * (`^level=.*(?:error|warning|fatal)`) would hide that they know its words well.
  *
  * The rates are asked for last, since an artifact names the rates it was made with. */
 static bool word_list(CodeWriter *w, const CodeStart *c, int n)
@@ -598,7 +600,7 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
     for (int i = 0; i < all; i++) choices += many_choices(ask(w, todo[i], &w->next), on);
     const bool ask_rates = many * 2 > all || choices * 4 > all, tells = ask_rates && rates_tell(w);
     for (int i = 0; tells && i < all; i++) hard += spread(w, ask(w, todo[i], &w->next));
-    w->rare = tells && hard * 2 <= all && choices * 4 > all;
+    w->rare = tells && hard * 2 <= many && choices * 4 > all;
     const int home = tells ? home_of(todo, all, into, stays) : -1;
     if (home >= 0 && !spread(w, ask(w, home, &w->next))) hard = 0;
     pcrec_scope_close(&sc);

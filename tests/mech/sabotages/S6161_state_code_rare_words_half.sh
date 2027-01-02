@@ -9,5 +9,5 @@ SAB_REACH=$'"$PCREC" -p rx --features all -o - --pattern \'^.*(?:ошибка|с
 SAB_REACH_EXPECT="REACH-RUSSIAN"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'    w->rare = tells && hard * 2 <= all && choices * 4 > all;'
-SAB_AFTER=$'    w->rare = tells && hard * 2 <= all && many * 2 > all && choices * 4 > all;   /* SABOTAGE S6161 */'
+SAB_BEFORE=$'    w->rare = tells && hard * 2 <= many && choices * 4 > all;'
+SAB_AFTER=$'    w->rare = tells && hard * 2 <= many && many * 2 > all && choices * 4 > all;   /* SABOTAGE S6161 */'
