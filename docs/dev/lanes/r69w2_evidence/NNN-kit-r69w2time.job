@@ -19,14 +19,14 @@
 set -u
 M=${R69W2_M:-/home/pcrec/projects/pcrec}
 B=/var/tmp/pcrec-pcrec/scratch/r69btime/build-ba9473e61   # job 107's BUILD (read only; the objects job 114 timed)
-RUN=/var/tmp/pcrec-pcrec/scratch/r69w2time/run-d1fd68150 # this job's own output (loops, variants, times.out, check.txt)
+RUN=/var/tmp/pcrec-pcrec/scratch/r69w2time/run-9b74c5217 # this job's own output (loops, variants, times.out, check.txt)
 CC=gcc CPU=6 J=12
 N_SHA=ba9473e618c0906ee73cc4acad4ce42fde5b3655      # lane/memfn-r69b: R-69 v2's FROZEN text (job 114's N)
 O_SHA=c51bc6c0a27ca7f7475dbbbbcab5635d9067b8d2      # job 114's O
 BSHA=8107d68750f87a8a8a3ab3dbbbec4a00f962660d       # lane/memfn-r69bt: job 114's rule, list, reader (verify reads them)
 ZSHA=4cf7165eecd0de4561d5a77d5bd33b94e04b88da       # lane/memfn-r69zero: the driver (verify reads it)
-WSHA=d1fd681506327a04266fb389f43a9e7f3b4a5031       # lane/memfn-r69w2: this check's tools and predictions, one commit
-PRED_H=075bde257aa4353d555084b81d934989cc2398935d48d253454eb209a05ed508   # r69w2_evidence/pred69w2.tsv at WSHA (FROZEN before the run)
+WSHA=9b74c52176f72ef53d1f1e163a21d066abca7737       # lane/memfn-r69w2: this check's tools and predictions, one commit
+PRED_H=932f819272ba8ef23d52df9c89f67ad87522cbbaad74fe7bdb7aca3e57608721   # r69w2_evidence/pred69w2.tsv at WSHA (FROZEN before the run)
 CAUSE_H=0f84bfa231c2f337dbb7cfa545ef2a668a650bb82bc92a147e8373e283488c93  # r69w2_evidence/cause114.tsv at WSHA
 NROW=593
 W=docs/dev/lanes/r69w2_evidence BE=docs/dev/lanes/r69bt_evidence Z=docs/dev/lanes/r69zero_evidence E=docs/dev/lanes
