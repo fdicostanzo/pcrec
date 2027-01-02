@@ -5012,6 +5012,9 @@ are never compared).
   640 s. The D45 budgets and load-guard thresholds are ubuntubudu's
   numbers and are CEILINGS here (this box is faster); no quiet-box timing
   floor has been taken on it yet.
+  Since 2027-01-01 gcc-13 (13.4.0), gcc-14 (14.3.0) and gcc-16 (16.0.1, a
+  build of 2026-03-22) stand beside gcc 15.2.0, which `gcc` still names;
+  every timing uses `gcc`.
 - **The Mac dev box** (from 2026-09-04, [MACPORT]): Apple M1 Max, 10
   cores, arm64, macOS. Real GNU gcc = Homebrew `gcc-16` (bare `gcc` is
   Apple clang; tests/lib/cc_resolve.sh resolves); bare `timeout` IS GNU

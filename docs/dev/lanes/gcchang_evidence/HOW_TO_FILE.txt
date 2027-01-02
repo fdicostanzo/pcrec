@@ -9,4 +9,5 @@ Filing the gcc report (the owner does this; nothing has been sent, 2027-01-01)
 7. Afterwards: write the bug's number into U35 of docs/dev/upstream_issues.md and change its status to filed.
 
 Tried at -O3 on Compiler Explorer (godbolt.org), 2027-01-01: 13.1 at once; 14.1 does not finish; 16.2 "Killed - compilation timed
-out after 20s"; trunk at once. Here: 15.2.0 does not finish at -O2, -O3, -Os, -Oz. The exact message of 14.1 was not written down.
+out after 20s"; trunk at once. 15.2.0 here: not at -O2, -O3, -Os, -Oz. At -O2 here 13.4.0 takes
+0.04 s; 14.3.0 and 16.0.1 (20260322) do not finish.

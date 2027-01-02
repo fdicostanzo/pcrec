@@ -63,13 +63,16 @@ about deep recursion, not about time. The change is not in the gcc-16 branch (16
 Searched and not the same, as far as I can tell: PR128905 and PR129117 (exponential through two-operand statements; this function has none
 on x), PR127094 (repeated visits in the PHI analyzer), PR128082 (FRE, switch dispatch loop), PR121206 (bitmasks of ranges).
 
-Versions, x86-64 at -O3:
+Versions, x86-64:
 
-  13.1     finishes at once                          (Compiler Explorer)
-  14.1     does not finish                           (Compiler Explorer)
-  15.2.0   does not finish, also at -O2, -Os, -Oz    (killed after 10 s here)
-  16.2     does not finish, stopped after 20 s       (Compiler Explorer)
-  trunk    finishes at once                          (Compiler Explorer, 2027-01-01)
+  13.1               finishes at once        -O3 (Compiler Explorer)
+  13.4.0 (Ubuntu)    0.04 s                  -O2
+  14.1               does not finish         -O3 (Compiler Explorer)
+  14.3.0 (Ubuntu)    killed after 6 s        -O2
+  15.2.0 (Ubuntu)    killed after 10 s       -O2, -O3, -Os, -Oz
+  16.0.1 20260322    killed after 6 s        -O2
+  16.2               stopped after 20 s      -O3 (Compiler Explorer)
+  trunk              finishes at once        -O3 (Compiler Explorer, 2027-01-01)
 
 All figures above are from 15.2.0.
 
