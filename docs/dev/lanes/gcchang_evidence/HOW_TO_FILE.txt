@@ -1,0 +1,12 @@
+Filing the gcc report (the owner does this; nothing has been sent, 2027-01-01)
+
+1. Go to https://gcc.gnu.org/bugzilla/ and log in (an account is needed).
+2. Search once more for "range_of_phi" and "compile-time-hog" in tree-optimization, in case somebody has filed it since.
+3. New bug: product gcc, component tree-optimization, version 15.2.0, keyword compile-time-hog.
+4. Title: the "Summary:" line of report_draft.txt.
+5. Description: the rest of report_draft.txt, WITHOUT its first line ("NOT FILED ...") and without the program at its end.
+6. Attachment: repro.c.
+7. Afterwards: write the bug's number into U35 of docs/dev/upstream_issues.md and change its status to filed.
+
+Tried at -O3 on Compiler Explorer (godbolt.org), 2027-01-01: 13.1 at once; 14.1 does not finish; 16.2 "Killed - compilation timed
+out after 20s"; trunk at once. Here: 15.2.0 does not finish at -O2, -O3, -Os, -Oz. The exact message of 14.1 was not written down.
