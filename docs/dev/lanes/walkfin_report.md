@@ -84,7 +84,7 @@ Made of their own letters the lists execute 14 to 24 % fewer instructions than b
 
 ## Checks and planted bugs
 
-Green here on the final text: `make strict`; test-core, test-cli, test-codegen, test-fallback-table, test-bool-ops, test-registry, test-assertions, test-rxtsource, test-startset, test-doc-lint. IDENTITY_AND_AXES
+Green here on the final text: `make strict`; test-core, test-cli, test-codegen, test-fallback-table, test-bool-ops, test-registry, test-assertions, test-rxtsource, test-startset, test-doc-lint. test-recursion-identity (16 of 16); `run_axes.sh` with `AXES=--engine=dfa`.
 
 Planted bugs: new S6169 (any number of `switch`es), S6170 (any number of tests), S6171 (the home is the first state), S6172 (a table drops a write), S6173 (the unroll ladder in vain). Mended S6131, S6135, S6137, S6155, S6159 to S6161 (their anchors were stale after the rewrite), S6164 to S6168; headers of S6140 and S6157. Thirteen of them ran here and all were detected; S6140, S6157, S6164 to S6166 and S6172 are judged by the cloud run only.
 
@@ -94,7 +94,16 @@ Planted bugs: new S6169 (any number of `switch`es), S6170 (any number of tests),
 - OWED: the cloud runs below; their verdicts go to main.
 - Steps 2 and 3 are one commit (64d8699a9) because one rule answers both; steps 4, 5 and 6 are one commit (25faaa8b5) because they change the same sentences.
 
-CLOUD_LINES
+Dispatched at 5c1cf3881, which has the final code and tests (only this report follows):
+
+```
+5c1cf388168ed48f2dcea02364b014559a3d7e8f	refs/heads/cloud/main/asan/walkfin-5c1cf38
+5c1cf388168ed48f2dcea02364b014559a3d7e8f	refs/heads/cloud/main/axes/walkfin-5c1cf38
+5c1cf388168ed48f2dcea02364b014559a3d7e8f	refs/heads/cloud/main/mechrows/walkfin-5c1cf38.rows.S6131_S6135_S6137_S6140_S6155_S6157_S6159_S6160_S6161_S6164_S6165_S6166_S6167_S6168_S6169_S6170_S6171_S6172_S6173
+5c1cf388168ed48f2dcea02364b014559a3d7e8f	refs/heads/cloud/main/recidentity/walkfin-5c1cf38
+5c1cf388168ed48f2dcea02364b014559a3d7e8f	refs/heads/cloud/main/test/walkfin-5c1cf38
+5c1cf388168ed48f2dcea02364b014559a3d7e8f	refs/heads/cloud/main/ubsan/walkfin-5c1cf38
+```
 
 Doubts:
 1. F5's pattern takes gcc 9 to 13 s where main's VM text takes .2 s. Its 1,761 states are far under the cells limit, and neither `switch`es nor tables mend it.
