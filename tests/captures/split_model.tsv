@@ -35,3 +35,6 @@ up	moves	(\s+)$	the group is the whole match
 up	moves	(\d+)$	the group is the whole match
 u	moves	(é|è)(\d\d)	S+0 to S+2 and S+2 to S+4: é and è have two bytes each
 u	moves	(\d+)é	S+0 to E-2: é has two bytes
+u	stays	^.*(error|warning|fatal|panic|timeout|refused|denied|failed)$	words of five to seven bytes before the end
+u	stays	^.*(ошибка|сбой|паника|тревога|запрет|авария|утечка|разрыв)	words of 8 to 14 bytes before the end
+u	stays	(?m)^.*(ошибка|сбой|отказ|паника|тревога)	words of 8 to 14 bytes before the end
