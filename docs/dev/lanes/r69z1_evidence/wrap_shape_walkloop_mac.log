@@ -1,0 +1,53 @@
+wrap shape walk-loop byte: compiled=6906 movers=190 floor=190 (every 1)
+wrap shape walk-loop utf8: compiled=6977 movers=73 floor=73 (every 1)
+wrap shape control [no-walk-macro] (i) every walk-macro line ahead of the block cut at portable: red by ['no-walk-macro', 'stray', 'undo'], as declared
+wrap shape control [place] the block moved into the function body at portable: red by ['place'], as declared
+wrap shape control [pair-at-scalar] a one-arm pair written where no level's walk is in force at portable: red by ['guarded', 'pair-at-scalar'], as declared
+wrap shape control [else-arm] the #else arm's advance cut at portable: red by ['else-arm', 'stray', 'undo'], as declared
+wrap shape control [not-b-walk] the walk macro's body not B-walk's (both texts) at portable: red by ['not-b-walk'], as declared
+wrap shape control [band] the walk's stop test at five compares (both texts) at portable: red by ['band'], as declared
+wrap shape control [not-chain] the walk's stop test not a compare chain (both texts) at portable: red by ['not-chain'], as declared
+wrap shape control [bound-folded] the gcc arm written as R-67's first form (S6075's text) at portable: red by ['bound-folded'], as declared
+wrap shape control [literal] the gcc arm's hint cut (w = 0) at portable: red by ['literal'], as declared
+wrap shape control [one-arm] the gcc arm dropped at a test site (the control's WT is not (1)) at portable: red by ['one-arm'], as declared
+wrap shape control [redefined] (iii) the walk macro redefined between the block and the use (both texts) at portable: red by ['redefined'], as declared
+wrap shape control [uses] the use written twice at portable: red by ['undo', 'uses'], as declared
+wrap shape control [stray] a loop macro's name outside the block and the use (both texts) at portable: red by ['stray'], as declared
+wrap shape control [undo] WT's body edited (not the deny's test) at portable: red by ['undo'], as declared
+wrap shape control [move-call] a mover holding no loop macro's use at portable: red by ['move-call', 'undo'], as declared
+wrap shape control [class] the witness declared at another class at portable: red by ['class'], as declared
+wrap shape control [holds] the witness's body without the substring it names at portable: red by ['holds'], as declared
+wrap shape control [no-move] a witness that does not move at portable: red by ['no-move'], as declared
+wrap shape control [null-no-walk] a null with no walk macro at portable: red by ['null-no-walk'], as declared
+wrap shape control [null-text] a null holding the loop macro at portable: red by ['null-text'], as declared
+wrap shape control [pair-dropped] at portable: N/A (the layout holds no such text)
+wrap shape control [pair-copy] at portable: N/A (the layout holds no such text)
+wrap shape control [guarded] at portable: N/A (the layout holds no such text)
+wrap shape control (ii) the portable layout as built: green, as it must be
+wrap shape control [no-walk-macro] (i) every walk-macro line ahead of the block cut at vector: red by ['no-walk-macro', 'stray', 'undo'], as declared
+wrap shape control [place] the block moved into the function body at vector: red by ['place'], as declared
+wrap shape control [pair-dropped] the PLACE CLAUSE's pair dropped (its GUARDED bytes with it) at vector: red by ['pair-dropped'], as declared
+wrap shape control [pair-copy] the one-arm's window bound cut (the LIVE loop at a vector level) at vector: red by ['pair-copy'], as declared
+wrap shape control [guarded] SIMD_GUARDED_BYTES written under the pair's bytes at vector: red by ['guarded', 'undo'], as declared
+wrap shape control [else-arm] the #else arm's advance cut at vector: red by ['else-arm', 'stray', 'undo'], as declared
+wrap shape control [not-b-walk] the walk macro's body not B-walk's (both texts) at vector: red by ['not-b-walk'], as declared
+wrap shape control [band] the walk's stop test at five compares (both texts) at vector: red by ['band'], as declared
+wrap shape control [not-chain] the walk's stop test not a compare chain (both texts) at vector: red by ['not-chain'], as declared
+wrap shape control [bound-folded] the gcc arm written as R-67's first form (S6075's text) at vector: red by ['bound-folded'], as declared
+wrap shape control [literal] the gcc arm's hint cut (w = 0) at vector: red by ['literal'], as declared
+wrap shape control [one-arm] the gcc arm dropped at a test site (the control's WT is not (1)) at vector: red by ['one-arm'], as declared
+wrap shape control [redefined] (iii) the walk macro redefined between the block and the use (both texts) at vector: red by ['redefined'], as declared
+wrap shape control [uses] the use written twice at vector: red by ['undo', 'uses'], as declared
+wrap shape control [stray] a loop macro's name outside the block and the use (both texts) at vector: red by ['stray'], as declared
+wrap shape control [undo] WT's body edited (not the deny's test) at vector: red by ['undo'], as declared
+wrap shape control [move-call] a mover holding no loop macro's use at vector: red by ['move-call', 'undo'], as declared
+wrap shape control [class] the witness declared at another class at vector: red by ['class'], as declared
+wrap shape control [holds] the witness's body without the substring it names at vector: red by ['holds'], as declared
+wrap shape control [no-move] a witness that does not move at vector: red by ['no-move'], as declared
+wrap shape control [null-no-walk] a null with no walk macro at vector: red by ['null-no-walk'], as declared
+wrap shape control [null-text] a null holding the loop macro at vector: red by ['null-text'], as declared
+wrap shape control [pair-at-scalar] at vector: N/A (the layout holds no such text)
+wrap shape control (ii) the vector layout as built: green, as it must be
+wrap shape witnesses: 52 cells (7 witnesses + 6 nulls x 4 targets)
+checks passed: 98
+checks failed: 0
