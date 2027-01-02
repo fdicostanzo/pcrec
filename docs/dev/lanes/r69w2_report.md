@@ -186,6 +186,8 @@ No pattern's answer was in question.
 
 ## STATE AT HANDOFF
 
+OWED: none of this lane's own work. The check job's RUN is the manager's to queue (it names the number and window); it is not queued.
+
 - Analysis COMPLETE from job 114's times and counters: every one of the 105 cells over 1.10 has a group, and none is left without
   one. The SPLIT group's "why twice as often in N" is stated as unexplained. The x86 instruction listing is OWED: it is the check
   job's first step, with the predictions L1 to L12.
