@@ -563,6 +563,11 @@
 #     SIMD text sits only under -fmemfn-simd=TARGET: every answer arm runs at
 #     the default (no SIMD text).
 #     Registered before S716-S730.
+#     R-69 v2 at class z (lane r69z1, 2027-01-02, R-1): S5993 retired with the
+#     stop read at `P[d]` it planted in (the walk-loop gcc arm's d > 0 spelling,
+#     deleted when the row came to admit d = w = 0 sites only: job 114's class
+#     c.wd FAILED, so no site reads a stop at d != 0 and nothing is left to
+#     plant or to detect; no successor; the text's home is ba9473e61).
 #   g2simd — added 2026-10-09 ([MEMFN] R-13, lane r13); runs
 #     memfn/tests/run_g2_simd.py --quick against the sabotaged tree's
 #     build/libpcrec.a: G2's SIMD family (the batch-1 site space against G2's

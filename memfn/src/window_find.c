@@ -627,10 +627,12 @@ int wf_fn_define(mf_art *art, wf_rc *rc, mf_sink *out)
  * one text. The `#else` arm is today's loop token for token: HEAD is the
  * search row's head (the walk macro's use and the bound), NEXT the stream's
  * resume. The gcc arm runs P over the CANDIDATE, START = `S + C`, to the
- * STOP byte's bound (R-69, walk_bound.md §2.2): LIM = `S + (N > d ? N - d :
- * 0)` at d > 0, `S + N` at d = 0 (d >= 0 by loop_walk_holds), so `P < L` is
- * the walk's bound `C + d < N`, and it reads the stop at `P[d]` (`*P` at
- * d = 0). At each stop the WINDOW's bound BOUND (wf_bound's text, the one
+ * STOP byte's bound (R-69, walk_bound.md §2.2): LIM = `S + N`, as the row
+ * admits d = w = 0 sites only (loop_walk_holds), so `P < L` is the walk's
+ * bound `C < N`, and it reads the stop at `*P`. THE w > d TEXT (LIM `S + (N >
+ * d ? N - d : 0)`, the stop at `P[d]`; job 114's class c.wd, which FAILED)
+ * was deleted by lane r69z1 (R-1, D77): a revival starts from ba9473e61
+ * (lane/memfn-r69b), its home (memfn/docs/ideas.md). At each stop the WINDOW's bound BOUND (wf_bound's text, the one
  * the `#else` arm tests after its walk: `C + w < N`, `C < N` at w = 0) is
  * tested before the test; a failed bound leaves with F = 0, as every later
  * candidate would fail it too, which is today's `break`. START is
@@ -655,13 +657,6 @@ static int wf_raises(const struct wf_plan *w)
     return w->ncore && w->clo < 0;
 }
 
-/* The stop's byte at the gcc arm's pointer: `*P` at d = 0, `P[d]` else. */
-static void wl_stop_byte(const wf_rc *rc, kb *b, int32_t d)
-{
-    if (d) kb_printf(b, "%s[%d]", rc->P, d);
-    else   kb_printf(b, "*%s", rc->P);
-}
-
 /* The gcc arm's STOP: the stop's membership test of its byte, the compare
  * chain (C-own: walk-fn's predicate refused an offered table). */
 static int wl_stop(wf_rc *rc, kb *b)
@@ -670,7 +665,7 @@ static int wl_stop(wf_rc *rc, kb *b)
     const int i = w->stop_ix;
     kb byte;
     kb_init(&byte, rc->art->a);
-    wl_stop_byte(rc, &byte, w->off[i]);
+    kb_printf(&byte, "*%s", rc->P);     /* the stop is at the candidate (d = 0) */
     if (byte.oom || !byte.p) return kit_fail(rc->art, WF_FIND_ID ": out of memory");
     return wf_member_of(rc, b, (unsigned)i, byte.p);
 }
@@ -698,7 +693,6 @@ int wf_loop_call(wf_rc *rc, kb *b)
 int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
 {
     const struct wf_plan *w = rc->w;
-    const int32_t d = w->off[w->stop_ix];
     kb t, bound, lim, start, st, g, o, pa;
     kit_out(out, "#define %s(%s, %s, %s) ", rc->WT, rc->S, rc->N, rc->C);
     kb_init(&t, art->a);
@@ -731,11 +725,10 @@ int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
      * SO A LATER COMPILER OWES A TIMING TOO, because the check reads our
      * text only. */
     /* The row admits w = d = 0 sites only (loop_walk_holds, lane r69z1: class c.wd FAILED job
-     * 114 and keeps today's text), so LIM is `S + N` at every site written today; the d > 0
-     * spelling stays the form's general text, reached by no site. */
-    kb_init(&lim, art->a);              /* LIM: P < L is the walk's bound C + d < N */
-    if (d > 0) kb_printf(&lim, "%s + (%s > %d ? %s - %d : 0)", rc->S, rc->N, d, rc->N, d);
-    else       kb_printf(&lim, "%s + %s", rc->S, rc->N);
+     * 114 and keeps today's text), so LIM is `S + N`, the walk's bound C < N. The w > d text
+     * (LIM `S + (N > d ? N - d : 0)`) was deleted (R-1, D77); its home is ba9473e61. */
+    kb_init(&lim, art->a);
+    kb_printf(&lim, "%s + %s", rc->S, rc->N);
     kb_init(&start, art->a);            /* START: in [S, S + N] where RAISE may pass N */
     if (wf_raises(w)) kb_printf(&start, "%s + (%s < %s ? %s : %s)", rc->S, rc->C, rc->N, rc->C, rc->N);
     else              kb_printf(&start, "%s + %s", rc->S, rc->C);

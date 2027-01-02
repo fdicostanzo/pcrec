@@ -985,3 +985,14 @@ own memchr (I don't think we can go faster) plus potentially saving state betwee
 - Trigger: a measured loss at a four-compare site (a cell of a frozen rule's run, with its D233 cause read as the
   compare chain). Then: one row, the bit test from four compares only, timed within one pattern against the chain.
 - First guess at impact: small (about 5 % at four-compare sites with a 64-span stop set, 48 of R-67's 606-row census).
+
+## 2027-01-02 — the window search's one loop at w > d sites (R-69 version 2 lands at class z only; lane r69z1, R-1)
+
+- The form: the walk-loop gcc arm at a window whose bound lies past the candidate (w > 0, with the stop at any d <= w):
+  LIM `S + (N > d ? N - d : 0)`, the stop read at `P[d]`, the window's bound `C + w < N` tested on the stop path.
+  Job 114 (`docs/dev/lanes/r69btime_rule.md`, lane r69bt) judged it as class `c.wd` and it FAILED, so the row admits
+  w = d = 0 sites only and that text was DELETED (D77). Its HOME is **ba9473e61** (lane/memfn-r69b, version 2's frozen
+  tip): `memfn/src/window_find.c` `wf_loop_define` and `wl_stop_byte` there, the sabotage row S5993 (the stop read at
+  `P[d]`) and S6075's d = 1 witness. A revival starts from that commit.
+- Trigger: a new form for the w > d stop path with its D233 cause for job 114's losses read first; then its own
+  population and frozen rule.
