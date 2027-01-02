@@ -1,0 +1,17 @@
+with      0 bytes for the rest of the artifact: at most 110998 cells (230 classes, 437 states, by the source limit); where the code limit binds 108900 (12 classes, 3025 states)
+with  13000 bytes for the rest of the artifact: at most 109560 cells (240 classes, 415 states, by the source limit); where the code limit binds 106092 (12 classes, 2947 states)
+literal of 2 letters                  2929 states   3 classes  105444 cells; source  745204 code 499914, beside the formula's  25071 and  15920; states shorter than it says: 0
+literal of 5 letters                  2929 states   6 classes  105444 cells; source  824282 code 499914, beside the formula's  25066 and  15920; states shorter than it says: 0
+literal of 14 letters                 2749 states  15 classes  107211 cells; source  999661 code 469855, beside the formula's  24347 and  15741; states shorter than it says: 0
+literal of 30 letters                 1964 states  31 classes  108020 cells; source  999877 code 338760, beside the formula's  21207 and  14956; states shorter than it says: 0
+literal of 45 letters                 1549 states  46 classes  108430 cells; source  999831 code 269454, beside the formula's  19546 and  14540; states shorter than it says: 0
+literal of 60 letters                 1279 states  61 classes  108715 cells; source  999966 code 224364, beside the formula's  18466 and  14270; states shorter than it says: 0
+literal of 100 byte values             868 states 101 classes  108500 cells; source  999196 code 159459, beside the formula's  20422 and  17327; states shorter than it says: 0
+literal of 180 byte values             561 states 170 classes  108834 cells; source  999131 code 107575, beside the formula's  18272 and  15791; states shorter than it says: 0
+literal of 250 byte values             476 states 205 classes  109004 cells; source  999813 code  93212, beside the formula's  17679 and  15368; states shorter than it says: 0
+few classes, many states: digits      2938 states   3 classes  105768 cells; source  805308 code 499900, beside the formula's  82952 and  14412; states shorter than it says: 0
+.. a run to a newline                 2933 states   2 classes  105588 cells; source  722327 code 499911, beside the formula's  27603 and  15253; states shorter than it says: 0
+.. one class                          2947 states   1 classes  106092 cells; source  693664 code 499911, beside the formula's  22131 and  12929; states shorter than it says: 0
+.. one class, an end anywhere         2301 states   1 classes   82836 cells; source  674646 code 499951, beside the formula's 151047 and 120205; states shorter than it says: 0
+.. two classes                        2947 states   2 classes  106092 cells; source  726140 code 499970, beside the formula's  28084 and  12988; states shorter than it says: 0
+the most cells asked for: 109004

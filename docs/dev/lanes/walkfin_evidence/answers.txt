@@ -1,0 +1,8 @@
+424 moved, 376 asked
+default: walker artifacts 355, bad 0; short texts: 16963782 calls an arm, 193312 matches, libpcre2 asked 12649667, today differs from it 0; long texts: 1405317 calls, 66105 matches, asked 685879, differs 0; engine or scan moved 0
+  default                                      39 artifacts,  1999229 calls,   72068 matches, libpcre2 asked 1783268
+  dfa                                          54 artifacts,  2802192 calls,   72816 matches, libpcre2 asked 2521950
+  utf8                                        262 artifacts, 13567678 calls,  114533 matches, libpcre2 asked 9030328
+default: walker artifacts 6, bad 0; short texts: 287636 calls an arm, 0 matches, libpcre2 asked 241130, today differs from it 0; long texts: 24018 calls, 0 matches, asked 18970, differs 0; engine or scan moved 0
+  large lists, byte                             4 artifacts,   208104 calls,       0 matches, libpcre2 asked  190884
+  large lists, utf8                             2 artifacts,   103550 calls,       0 matches, libpcre2 asked   69216

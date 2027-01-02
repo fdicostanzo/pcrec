@@ -1,5 +1,5 @@
 # DFAs written as code, and who finishes a match
-verified: 6db61ca52f9d7f9970d21a97421b2ddbb9a83895 2027-01-02
+verified: 25faaa8b5f679917ba6598f7fd5ae956191815b3 2027-01-02
 
 **The shape.** Code or table is a way of WRITING a DFA, not a third engine (D248). Accepted note:
 docs/design/state_code_arch.md (r419): one writer for states as code (src/gen/state_code.c; its

@@ -1,0 +1,9 @@
+  8105  main dfa              now dfa
+    43  main refused          now dfa
+  1232  main refused          now refused
+    66  main vm               now dfa
+  1012  main vm               now vm
+     8  main vm               now vm + prefilter
+  1534  main vm + prefilter   now vm + prefilter
+asked 12000, main a DFA of over 300,000 bytes 1093, worse off 0
+ENGINES COMPLETE

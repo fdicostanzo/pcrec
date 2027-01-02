@@ -1,0 +1,298 @@
+== movers.py against 626e5ea31 (before)
+DIFF before
+asked {'default': 21134, 'tune-2': 21134, 'tune2': 21134, 'dfa': 21134, 'utf8': 21134, 'byte': 21134} moved 589
+  byte     corpus                             9
+  byte     extra: 10 words                    5
+  byte     extra: 16 words                    5
+  byte     extra: 6 words                     5
+  byte     extra: 8 words                     5
+  byte     group step                         15
+  byte     tests/mixed                        1
+  default  (*UCP)                             7
+  default  corpus                             14
+  default  extra: 10 words                    5
+  default  extra: 16 words                    5
+  default  extra: 6 words                     5
+  default  extra: 8 words                     5
+  default  group step                         18
+  default  tests/mixed                        1
+  dfa      (*UCP)                             5
+  dfa      corpus                             16
+  dfa      extra: 10 words                    11
+  dfa      extra: 16 words                    5
+  dfa      extra: 3 words                     1
+  dfa      extra: 4 words                     1
+  dfa      extra: 5 words                     3
+  dfa      extra: 6 words                     8
+  dfa      extra: 8 words                     8
+  dfa      group step                         18
+  dfa      tests/mixed                        1
+  tune-2   (*UCP)                             7
+  tune-2   corpus                             14
+  tune-2   extra: 10 words                    5
+  tune-2   extra: 16 words                    5
+  tune-2   extra: 6 words                     5
+  tune-2   extra: 8 words                     5
+  tune-2   group step                         18
+  tune-2   tests/mixed                        1
+  tune2    (*UCP)                             7
+  tune2    corpus                             14
+  tune2    extra: 10 words                    5
+  tune2    extra: 16 words                    5
+  tune2    extra: 6 words                     5
+  tune2    extra: 8 words                     5
+  tune2    group step                         18
+  tune2    tests/mixed                        1
+  utf8     (*UCP)                             7
+  utf8     A&B                                1
+  utf8     A&~B                               1
+  utf8     \G with &                          1
+  utf8     \G with &~                         1
+  utf8     corpus                             16
+  utf8     extra: 10 words                    16
+  utf8     extra: 16 words                    9
+  utf8     extra: 2 words                     16
+  utf8     extra: 3 words                     16
+  utf8     extra: 4 words                     16
+  utf8     extra: 5 words                     16
+  utf8     extra: 6 words                     44
+  utf8     extra: 8 words                     21
+  utf8     extra: one                         87
+  utf8     group step                         19
+compiled 589, ODD 23; tables to none 0, none to tables 549
+  default  u  (*UCP)^\\w+$  tables 0>350 bytes +10881  
+  default  u  (*UCP)^\\p{Lu}\\w*  tables 0>415 bytes +56337  
+  default  u  (*UCP)\\G\\s*\\w+  tables 0>359 bytes +16388  
+  default  u  (*UCP)^\\p{L}{2,5}$  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  default  u  (*UCP)^[\\w.]+@  tables 0>350 bytes +13640  
+  default  u  (*UCP)(?m)^\\w+:  tables 0>351 bytes +16493  
+  default  u  (*UCP)^\\w{1,8}$  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  default     ^(?:\\S{8,64}&.*\\d.*&.*[A-Z].*&.*[a-z].*)$  tables 0>496 bytes +7927  
+  default     ^(?:\\d{1,60}[;,])*  tables 0>61 bytes -258  
+  default     ^(?:(\\d{1,60})[;,])*$  tables 0>61 bytes -258  
+  default     \\G(?:\\d{1,60}[;,])*(?=\\d)  tables 0>61 bytes -239  
+  default     (?m)^(?:\\d{1,60}[;,])*$  tables 0>62 bytes +217  
+  default     ^(?:.{1,260}\\n)*  tables 0>261 bytes +13695  
+  default     ^(?:x{2,5}\\n|[^\\n]{1,10}\\b)*  tables 0>126 bytes -1629  
+  default  u  ^.*?(?:\xd0\xbe\xd1\x88\xd0\xb8\xd0\xb1\xd0\xba\xd0\xb0|\xd1\x81\xd0\xb1\xd0\xbe\xd0\xb9|\xd0\xbe\xd1\x82\xd0\xba\xd0\xb0\xd0\xb7|\xd0\xbf\xd0\xb0\xd0  tables 0>56 bytes +614  
+  default     (?m)^(\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d) \\[(\\w+)\\] (\\d+)#(\\d+): (?:\\*(\\d+) )?(.*?)(?:, client: ([^,\\n]+))?(?:, server: ([^,\\n]*))?(?:  tables 0>166 bytes +27183  
+  default     (?:^|x)[ab]*a[ab]{12}c  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  default  u  (?:^|x)[ab]*a[ab]{12}c  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  default  u  (?:^|x)\\p{Lu}{1,34}\\p{N}*,  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  default  u  ^\\p{L}+  tables 0>299 bytes +30454  
+  default  u  ^\\p{Alphabetic}+$  tables 0>308 bytes +17379  
+  default  u  ^\\p{L}$  tables 0>298 bytes +30362  
+  default  d  (?m)^(\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d) \\[(\\w+)\\] (\\d+)#(\\d+): (?:\\*(\\d+) )?(.*?)(?:, client: ([^,\\n]+))?(?:, server: ([^,\\n]*))?(?:  tables 0>319 bytes +57029  
+  default  d  (?:b..|(?:.)+).a((?:.){2})b.(((?:.|b))(.)((a))(?:(a)|b.))  tables 0>183 bytes +7455  
+  default  d  ^(?:\\d{1,60}[;,])*  tables 0>61 bytes -258  
+  default  d  ^(?:(\\d{1,60})[;,])*$  tables 0>61 bytes -258  
+  default  d  \\G(?:\\d{1,60}[;,])*(?=\\d)  tables 0>61 bytes -239  
+  default  d  (?m)^(?:\\d{1,60}[;,])*$  tables 0>62 bytes +217  
+  default  d  ^(?:.{1,260}\\n)*  tables 0>261 bytes +13695  
+  default  d  ^(?:x{2,5}\\n|[^\\n]{1,10}\\b)*  tables 0>126 bytes -1629  
+  default  ud ^.*?(?:\xd0\xbe\xd1\x88\xd0\xb8\xd0\xb1\xd0\xba\xd0\xb0|\xd1\x81\xd0\xb1\xd0\xbe\xd0\xb9|\xd0\xbe\xd1\x82\xd0\xba\xd0\xb0\xd0\xb7|\xd0\xbf\xd0\xb0\xd0  tables 0>56 bytes +614  
+  default  d  ((a)|b){0,64}c  tables 0>64 bytes +1183  
+  default  d  ((a)|ab){0,100}c  tables 0>200 bytes +1863  
+  default  d  ((a)|ab){0,500}c  tables 0>1000 bytes +9465  
+  default  d  ^(?:\\S{8,64}&.*\\d.*&.*[A-Z].*&.*[a-z].*)$  tables 0>496 bytes +7927  
+  default  d  (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  default  ud (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  default  ud ^\\p{L}+  tables 0>299 bytes +30454  
+  default  ud ^\\p{Alphabetic}+$  tables 0>308 bytes +17379  
+  default  ud ^\\p{L}$  tables 0>298 bytes +30362  
+  tune-2   u  (*UCP)^\\w+$  tables 0>350 bytes +195286  
+  tune-2   u  (*UCP)^\\p{Lu}\\w*  tables 0>415 bytes +271294  
+  tune-2   u  (*UCP)\\G\\s*\\w+  tables 0>359 bytes +200793  
+  tune-2   u  (*UCP)^\\p{L}{2,5}$  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  tune-2   u  (*UCP)^[\\w.]+@  tables 0>350 bytes +198045  
+  tune-2   u  (*UCP)(?m)^\\w+:  tables 0>351 bytes +200898  
+  tune-2   u  (*UCP)^\\w{1,8}$  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  tune-2      ^(?:\\S{8,64}&.*\\d.*&.*[A-Z].*&.*[a-z].*)$  tables 0>496 bytes +8657  
+  tune-2      ^(?:\\d{1,60}[;,])*  tables 0>61 bytes +470  
+  tune-2      ^(?:(\\d{1,60})[;,])*$  tables 0>61 bytes +470  
+  tune-2      \\G(?:\\d{1,60}[;,])*(?=\\d)  tables 0>61 bytes +489  
+  tune-2      (?m)^(?:\\d{1,60}[;,])*$  tables 0>62 bytes +945  
+  tune-2      ^(?:.{1,260}\\n)*  tables 0>261 bytes +13695  
+  tune-2      ^(?:x{2,5}\\n|[^\\n]{1,10}\\b)*  tables 0>126 bytes -1629  
+  tune-2   u  ^.*?(?:\xd0\xbe\xd1\x88\xd0\xb8\xd0\xb1\xd0\xba\xd0\xb0|\xd1\x81\xd0\xb1\xd0\xbe\xd0\xb9|\xd0\xbe\xd1\x82\xd0\xba\xd0\xb0\xd0\xb7|\xd0\xbf\xd0\xb0\xd0  tables 0>56 bytes +614  
+  tune-2      (?m)^(\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d) \\[(\\w+)\\] (\\d+)#(\\d+): (?:\\*(\\d+) )?(.*?)(?:, client: ([^,\\n]+))?(?:, server: ([^,\\n]*))?(?:  tables 0>166 bytes +27183  
+  tune-2      (?:^|x)[ab]*a[ab]{12}c  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  tune-2   u  (?:^|x)[ab]*a[ab]{12}c  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  tune-2   u  (?:^|x)\\p{Lu}{1,34}\\p{N}*,  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  tune-2   u  ^\\p{L}+  tables 0>299 bytes +169883  
+  tune-2   u  ^\\p{Alphabetic}+$  tables 0>308 bytes +171308  
+  tune-2   u  ^\\p{L}$  tables 0>298 bytes +169791  
+  tune-2   d  (?m)^(\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d) \\[(\\w+)\\] (\\d+)#(\\d+): (?:\\*(\\d+) )?(.*?)(?:, client: ([^,\\n]+))?(?:, server: ([^,\\n]*))?(?:  tables 0>319 bytes +57029  
+  tune-2   d  (?:b..|(?:.)+).a((?:.){2})b.(((?:.|b))(.)((a))(?:(a)|b.))  tables 0>183 bytes +7455  
+  tune-2   d  ^(?:\\d{1,60}[;,])*  tables 0>61 bytes +470  
+  tune-2   d  ^(?:(\\d{1,60})[;,])*$  tables 0>61 bytes +470  
+  tune-2   d  \\G(?:\\d{1,60}[;,])*(?=\\d)  tables 0>61 bytes +489  
+  tune-2   d  (?m)^(?:\\d{1,60}[;,])*$  tables 0>62 bytes +945  
+  tune-2   d  ^(?:.{1,260}\\n)*  tables 0>261 bytes +13695  
+  tune-2   d  ^(?:x{2,5}\\n|[^\\n]{1,10}\\b)*  tables 0>126 bytes -1629  
+  tune-2   ud ^.*?(?:\xd0\xbe\xd1\x88\xd0\xb8\xd0\xb1\xd0\xba\xd0\xb0|\xd1\x81\xd0\xb1\xd0\xbe\xd0\xb9|\xd0\xbe\xd1\x82\xd0\xba\xd0\xb0\xd0\xb7|\xd0\xbf\xd0\xb0\xd0  tables 0>56 bytes +614  
+  tune-2   d  ((a)|b){0,64}c  tables 0>64 bytes +1183  
+  tune-2   d  ((a)|ab){0,100}c  tables 0>200 bytes +1863  
+  tune-2   d  ((a)|ab){0,500}c  tables 0>1000 bytes +9465  
+  tune-2   d  ^(?:\\S{8,64}&.*\\d.*&.*[A-Z].*&.*[a-z].*)$  tables 0>496 bytes +8657  
+  tune-2   d  (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  tune-2   ud (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  tune-2   ud ^\\p{L}+  tables 0>299 bytes +169883  
+  tune-2   ud ^\\p{Alphabetic}+$  tables 0>308 bytes +171308  
+  tune-2   ud ^\\p{L}$  tables 0>298 bytes +169791  
+  tune2    u  (*UCP)^\\w+$  tables 0>350 bytes +10881  
+  tune2    u  (*UCP)^\\p{Lu}\\w*  tables 0>415 bytes +56337  
+  tune2    u  (*UCP)\\G\\s*\\w+  tables 0>359 bytes +16388  
+  tune2    u  (*UCP)^\\p{L}{2,5}$  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  tune2    u  (*UCP)^[\\w.]+@  tables 0>350 bytes +13640  
+  tune2    u  (*UCP)(?m)^\\w+:  tables 0>351 bytes +16493  
+  tune2    u  (*UCP)^\\w{1,8}$  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  tune2       ^(?:\\S{8,64}&.*\\d.*&.*[A-Z].*&.*[a-z].*)$  tables 0>496 bytes +7927  
+  tune2       ^(?:\\d{1,60}[;,])*  tables 0>61 bytes -258  
+  tune2       ^(?:(\\d{1,60})[;,])*$  tables 0>61 bytes -258  
+  tune2       \\G(?:\\d{1,60}[;,])*(?=\\d)  tables 0>61 bytes -239  
+  tune2       (?m)^(?:\\d{1,60}[;,])*$  tables 0>62 bytes +217  
+  tune2       ^(?:.{1,260}\\n)*  tables 0>261 bytes +13695  
+  tune2       ^(?:x{2,5}\\n|[^\\n]{1,10}\\b)*  tables 0>126 bytes -1629  
+  tune2    u  ^.*?(?:\xd0\xbe\xd1\x88\xd0\xb8\xd0\xb1\xd0\xba\xd0\xb0|\xd1\x81\xd0\xb1\xd0\xbe\xd0\xb9|\xd0\xbe\xd1\x82\xd0\xba\xd0\xb0\xd0\xb7|\xd0\xbf\xd0\xb0\xd0  tables 0>56 bytes +614  
+  tune2       (?m)^(\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d) \\[(\\w+)\\] (\\d+)#(\\d+): (?:\\*(\\d+) )?(.*?)(?:, client: ([^,\\n]+))?(?:, server: ([^,\\n]*))?(?:  tables 0>166 bytes +27183  
+  tune2       (?:^|x)[ab]*a[ab]{12}c  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  tune2    u  (?:^|x)[ab]*a[ab]{12}c  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  tune2    u  (?:^|x)\\p{Lu}{1,34}\\p{N}*,  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  tune2    u  ^\\p{L}+  tables 0>299 bytes +30454  
+  tune2    u  ^\\p{Alphabetic}+$  tables 0>308 bytes +17379  
+  tune2    u  ^\\p{L}$  tables 0>298 bytes +30362  
+  tune2    d  (?m)^(\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d) \\[(\\w+)\\] (\\d+)#(\\d+): (?:\\*(\\d+) )?(.*?)(?:, client: ([^,\\n]+))?(?:, server: ([^,\\n]*))?(?:  tables 0>319 bytes +57029  
+  tune2    d  (?:b..|(?:.)+).a((?:.){2})b.(((?:.|b))(.)((a))(?:(a)|b.))  tables 0>183 bytes +7455  
+  tune2    d  ^(?:\\d{1,60}[;,])*  tables 0>61 bytes -258  
+  tune2    d  ^(?:(\\d{1,60})[;,])*$  tables 0>61 bytes -258  
+  tune2    d  \\G(?:\\d{1,60}[;,])*(?=\\d)  tables 0>61 bytes -239  
+  tune2    d  (?m)^(?:\\d{1,60}[;,])*$  tables 0>62 bytes +217  
+  tune2    d  ^(?:.{1,260}\\n)*  tables 0>261 bytes +13695  
+  tune2    d  ^(?:x{2,5}\\n|[^\\n]{1,10}\\b)*  tables 0>126 bytes -1629  
+  tune2    ud ^.*?(?:\xd0\xbe\xd1\x88\xd0\xb8\xd0\xb1\xd0\xba\xd0\xb0|\xd1\x81\xd0\xb1\xd0\xbe\xd0\xb9|\xd0\xbe\xd1\x82\xd0\xba\xd0\xb0\xd0\xb7|\xd0\xbf\xd0\xb0\xd0  tables 0>56 bytes +614  
+  tune2    d  ((a)|b){0,64}c  tables 0>64 bytes +1183  
+  tune2    d  ((a)|ab){0,100}c  tables 0>200 bytes +1863  
+  tune2    d  ((a)|ab){0,500}c  tables 0>1000 bytes +9465  
+  tune2    d  ^(?:\\S{8,64}&.*\\d.*&.*[A-Z].*&.*[a-z].*)$  tables 0>496 bytes +7927  
+  tune2    d  (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  tune2    ud (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  tune2    ud ^\\p{L}+  tables 0>299 bytes +30454  
+  tune2    ud ^\\p{Alphabetic}+$  tables 0>308 bytes +17379  
+  tune2    ud ^\\p{L}$  tables 0>298 bytes +30362  
+  dfa      u  (*UCP)^\\w+$  tables 0>350 bytes +10881  
+  dfa      u  (*UCP)^\\p{Lu}\\w*  tables 0>415 bytes +56337  
+  dfa      u  (*UCP)\\G\\s*\\w+  tables 0>359 bytes +16388  
+  dfa      u  (*UCP)^[\\w.]+@  tables 0>350 bytes +13640  
+  dfa      u  (*UCP)(?m)^\\w+:  tables 0>351 bytes +16493  
+  dfa         ^(?:\\S{8,64}&.*\\d.*&.*[A-Z].*&.*[a-z].*)$  tables 0>496 bytes +7927  
+  dfa         ^(?:\\d{1,60}[;,])*  tables 0>61 bytes -258  
+  dfa         ^(?:(\\d{1,60})[;,])*$  tables 0>61 bytes -258  
+  dfa         \\G(?:\\d{1,60}[;,])*(?=\\d)  tables 0>61 bytes -239  
+  dfa         (?m)^(?:\\d{1,60}[;,])*$  tables 0>62 bytes +217  
+  dfa         ^(?:.{1,260}\\n)*  tables 0>261 bytes +13695  
+  dfa         ^(?:x{2,5}\\n|[^\\n]{1,10}\\b)*  tables 0>126 bytes -1629  
+  dfa      u  ^.*?(?:\xd0\xbe\xd1\x88\xd0\xb8\xd0\xb1\xd0\xba\xd0\xb0|\xd1\x81\xd0\xb1\xd0\xbe\xd0\xb9|\xd0\xbe\xd1\x82\xd0\xba\xd0\xb0\xd0\xb7|\xd0\xbf\xd0\xb0\xd0  tables 0>56 bytes +614  
+  dfa         ((a)|b){0,64}c  tables 0>64 bytes +1183  
+  dfa         (?m)^(\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d) \\[(\\w+)\\] (\\d+)#(\\d+): (?:\\*(\\d+) )?(.*?)(?:, client: ([^,\\n]+))?(?:, server: ([^,\\n]*))?(?:  tables 0>319 bytes +57029  
+  dfa         ((a)|ab){0,100}c  tables 0>200 bytes +1863  
+  dfa         ((a)|ab){0,500}c  tables 0>1000 bytes +9465  
+  dfa         (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  dfa      u  (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  dfa      u  ^\\p{L}+  tables 0>299 bytes +30454  
+  dfa      u  ^\\p{Alphabetic}+$  tables 0>308 bytes +17379  
+  dfa      u  ^\\p{L}$  tables 0>298 bytes +30362  
+  dfa      d  (?m)^(\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d) \\[(\\w+)\\] (\\d+)#(\\d+): (?:\\*(\\d+) )?(.*?)(?:, client: ([^,\\n]+))?(?:, server: ([^,\\n]*))?(?:  tables 0>319 bytes +57029  
+  dfa      d  (?:b..|(?:.)+).a((?:.){2})b.(((?:.|b))(.)((a))(?:(a)|b.))  tables 0>183 bytes +7455  
+  dfa      d  ^(?:\\d{1,60}[;,])*  tables 0>61 bytes -258  
+  dfa      d  ^(?:(\\d{1,60})[;,])*$  tables 0>61 bytes -258  
+  dfa      d  \\G(?:\\d{1,60}[;,])*(?=\\d)  tables 0>61 bytes -239  
+  dfa      d  (?m)^(?:\\d{1,60}[;,])*$  tables 0>62 bytes +217  
+  dfa      d  ^(?:.{1,260}\\n)*  tables 0>261 bytes +13695  
+  dfa      d  ^(?:x{2,5}\\n|[^\\n]{1,10}\\b)*  tables 0>126 bytes -1629  
+  dfa      ud ^.*?(?:\xd0\xbe\xd1\x88\xd0\xb8\xd0\xb1\xd0\xba\xd0\xb0|\xd1\x81\xd0\xb1\xd0\xbe\xd0\xb9|\xd0\xbe\xd1\x82\xd0\xba\xd0\xb0\xd0\xb7|\xd0\xbf\xd0\xb0\xd0  tables 0>56 bytes +614  
+  dfa      d  ((a)|b){0,64}c  tables 0>64 bytes +1183  
+  dfa      d  ((a)|ab){0,100}c  tables 0>200 bytes +1863  
+  dfa      d  ((a)|ab){0,500}c  tables 0>1000 bytes +9465  
+  dfa      d  ^(?:\\S{8,64}&.*\\d.*&.*[A-Z].*&.*[a-z].*)$  tables 0>496 bytes +7927  
+  dfa      d  (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  dfa      ud (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  dfa      ud ^\\p{L}+  tables 0>299 bytes +30454  
+  dfa      ud ^\\p{Alphabetic}+$  tables 0>308 bytes +17379  
+  dfa      ud ^\\p{L}$  tables 0>298 bytes +30362  
+  utf8        ^(?:\\S+@\\S+&.{5,20})$  tables 0>319 bytes +31873  
+  utf8        ^(?:\\S+@\\S+&~.{5,20})$  tables 0>308 bytes +32796  
+  utf8        \\G(?:\\S+@\\S+&.{5,20})\\n  tables 0>320 bytes +33887  
+  utf8        \\G(?:\\S+@\\S+&~.{5,20})\\n  tables 0>308 bytes +34845  
+  utf8     u  (*UCP)^\\w+$  tables 0>350 bytes +10881  
+  utf8     u  (*UCP)^\\p{Lu}\\w*  tables 0>415 bytes +56337  
+  utf8     u  (*UCP)\\G\\s*\\w+  tables 0>359 bytes +16388  
+  utf8     u  (*UCP)^\\p{L}{2,5}$  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  utf8     u  (*UCP)^[\\w.]+@  tables 0>350 bytes +13640  
+  utf8     u  (*UCP)(?m)^\\w+:  tables 0>351 bytes +16493  
+  utf8     u  (*UCP)^\\w{1,8}$  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  utf8        ^(?:\\d{1,60}[;,])*  tables 0>61 bytes -258  
+  utf8        ^(?:(\\d{1,60})[;,])*$  tables 0>61 bytes -258  
+  utf8        \\G(?:\\d{1,60}[;,])*(?=\\d)  tables 0>61 bytes -239  
+  utf8        (?m)^(?:\\d{1,60}[;,])*$  tables 0>62 bytes +217  
+  utf8        ^(?:.{1,260}\\n)*  tables 0>2081 bytes +210420  
+  utf8        ^(?:x{2,5}\\n|[^\\n]{1,10}\\b)*  tables 0>511 bytes +41824  
+  utf8     u  ^.*?(?:\xd0\xbe\xd1\x88\xd0\xb8\xd0\xb1\xd0\xba\xd0\xb0|\xd1\x81\xd0\xb1\xd0\xbe\xd0\xb9|\xd0\xbe\xd1\x82\xd0\xba\xd0\xb0\xd0\xb7|\xd0\xbf\xd0\xb0\xd0  tables 0>56 bytes +614  
+  utf8        (?m)^(\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d) \\[(\\w+)\\] (\\d+)#(\\d+): (?:\\*(\\d+) )?(.*?)(?:, client: ([^,\\n]+))?(?:, server: ([^,\\n]*))?(?:  tables 0>229 bytes +31770  
+  utf8        (?:^|x)[ab]*a[ab]{12}c  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  utf8     u  (?:^|x)[ab]*a[ab]{12}c  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  utf8        (?:^|x)\\p{Lu}{1,34}\\p{N}*,  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  utf8     u  (?:^|x)\\p{Lu}{1,34}\\p{N}*,  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  utf8        ^\\p{L}+  tables 0>299 bytes +30454  
+  utf8     u  ^\\p{L}+  tables 0>299 bytes +30454  
+  utf8     u  ^\\p{Alphabetic}+$  tables 0>308 bytes +17379  
+  utf8     u  ^\\p{L}$  tables 0>298 bytes +30362  
+  utf8     d  (?m)^(.*) - (.*) \\[(.*)\\] "(.*) (.*) (.*)" (\\d+) (\\d+) "(.*)" "(.*)"$  tables 0>55 bytes +2402  
+  utf8     d  (?m)^(\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d) \\[(\\w+)\\] (\\d+)#(\\d+): (?:\\*(\\d+) )?(.*?)(?:, client: ([^,\\n]+))?(?:, server: ([^,\\n]*))?(?:  tables 0>385 bytes +54815  
+  utf8     d  (?:b..|(?:.)+).a((?:.){2})b.(((?:.|b))(.)((a))(?:(a)|b.))  tables 0>203 bytes +1546  
+  utf8     d  ^(?:\\d{1,60}[;,])*  tables 0>61 bytes -258  
+  utf8     d  ^(?:(\\d{1,60})[;,])*$  tables 0>61 bytes -258  
+  utf8     d  \\G(?:\\d{1,60}[;,])*(?=\\d)  tables 0>61 bytes -239  
+  utf8     d  (?m)^(?:\\d{1,60}[;,])*$  tables 0>62 bytes +217  
+  utf8     d  ^(?:.{1,260}\\n)*  tables 0>2081 bytes +210420  
+  utf8     d  ^(?:x{2,5}\\n|[^\\n]{1,10}\\b)*  tables 0>511 bytes +41824  
+  utf8     ud ^.*?(?:\xd0\xbe\xd1\x88\xd0\xb8\xd0\xb1\xd0\xba\xd0\xb0|\xd1\x81\xd0\xb1\xd0\xbe\xd0\xb9|\xd0\xbe\xd1\x82\xd0\xba\xd0\xb0\xd0\xb7|\xd0\xbf\xd0\xb0\xd0  tables 0>56 bytes +614  
+  utf8     d  ((a)|b){0,64}c  tables 0>64 bytes +1183  
+  utf8     d  ((a)|ab){0,100}c  tables 0>200 bytes +1863  
+  utf8     d  ((a)|ab){0,500}c  tables 0>1000 bytes +9465  
+  utf8     d  (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  utf8     ud (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  utf8     d  ^\\p{L}+  tables 0>299 bytes +30454  
+  utf8     ud ^\\p{L}+  tables 0>299 bytes +30454  
+  utf8     ud ^\\p{Alphabetic}+$  tables 0>308 bytes +17379  
+  utf8     ud ^\\p{L}$  tables 0>298 bytes +30362  
+  byte        ^(?:\\S{8,64}&.*\\d.*&.*[A-Z].*&.*[a-z].*)$  tables 0>496 bytes +7927  
+  byte        ^(?:\\d{1,60}[;,])*  tables 0>61 bytes -258  
+  byte        ^(?:(\\d{1,60})[;,])*$  tables 0>61 bytes -258  
+  byte        \\G(?:\\d{1,60}[;,])*(?=\\d)  tables 0>61 bytes -239  
+  byte        (?m)^(?:\\d{1,60}[;,])*$  tables 0>62 bytes +217  
+  byte        ^(?:.{1,260}\\n)*  tables 0>261 bytes +13695  
+  byte        ^(?:x{2,5}\\n|[^\\n]{1,10}\\b)*  tables 0>126 bytes -1629  
+  byte        (?m)^(\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d) \\[(\\w+)\\] (\\d+)#(\\d+): (?:\\*(\\d+) )?(.*?)(?:, client: ([^,\\n]+))?(?:, server: ([^,\\n]*))?(?:  tables 0>166 bytes +27183  
+  byte        (?:^|x)[ab]*a[ab]{12}c  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  byte     u  (?:^|x)[ab]*a[ab]{12}c  tables 0>0 bytes +0  stamps RX_ENGINE_WHY
+  byte     d  (?m)^(\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d) \\[(\\w+)\\] (\\d+)#(\\d+): (?:\\*(\\d+) )?(.*?)(?:, client: ([^,\\n]+))?(?:, server: ([^,\\n]*))?(?:  tables 0>319 bytes +57029  
+  byte     d  (?:b..|(?:.)+).a((?:.){2})b.(((?:.|b))(.)((a))(?:(a)|b.))  tables 0>183 bytes +7455  
+  byte     d  ^(?:\\d{1,60}[;,])*  tables 0>61 bytes -258  
+  byte     d  ^(?:(\\d{1,60})[;,])*$  tables 0>61 bytes -258  
+  byte     d  \\G(?:\\d{1,60}[;,])*(?=\\d)  tables 0>61 bytes -239  
+  byte     d  (?m)^(?:\\d{1,60}[;,])*$  tables 0>62 bytes +217  
+  byte     d  ^(?:.{1,260}\\n)*  tables 0>261 bytes +13695  
+  byte     d  ^(?:x{2,5}\\n|[^\\n]{1,10}\\b)*  tables 0>126 bytes -1629  
+  byte     d  ((a)|b){0,64}c  tables 0>64 bytes +1183  
+  byte     d  ((a)|ab){0,100}c  tables 0>200 bytes +1863  
+  byte     d  ((a)|ab){0,500}c  tables 0>1000 bytes +9465  
+  byte     d  ^(?:\\S{8,64}&.*\\d.*&.*[A-Z].*&.*[a-z].*)$  tables 0>496 bytes +7927  
+  byte     d  (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  byte     ud (a|b)*a(?:a|b){9}  tables 0>1022 bytes +62489  
+  byte     ud (\\p{L}{1,80})\\p{P}? (\\p{Lu}\\p{L}{1,80})  tables 0>80 bytes +1175  
+== engines.py against before, then main
+ENGINES before
+texts that differ 589
+ENGINES main
+texts that differ 106342
