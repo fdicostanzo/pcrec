@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# 140-kit-r69z1pins: R-69 version 2 at class z (lane r69z1, rulings R-1 (iii), R-2): the Linux pins at the
+# FROZEN tip of lane/memfn-r69z1 (K287: no tests/codegen scripts on the Mac). Stages, each logged
+# `== r69z1pins stage NAME rc=N`, in order, never stopping at a red (every verdict is wanted):
+#   build, strict; the codegen pins test-codegen (the identity (A)/(B) self-pin 36aa7da3b), test-registry,
+#   test-rxtsource; the kit's touched suites test-memfn-simdfloor (wrap_shape_check walk-loop, floors
+#   190/73), test-memfn-rows (decider census, D252 check), test-memfn-g2 (g2_vspan's expanded WL calls),
+#   test-memfn-d3floor; the abi readers at 126 (a grep census + one artifact's two abi lines); the re-aimed
+#   rows' reach and detection, S6075's remaining lines included (the mech matrix, 8 rows, one run).
+# Its tree is worktrees/r69z1pins, a DETACHED worktree at FROZEN, made by the work if absent.
+# The verdict: make's `*** [test-X] Error` lines (scripts/verdict), the mech trailer, the last line.
+set -u
+MAIN=${R69Z1PINS_MAIN:-/home/pcrec/projects/pcrec}   # overridable for a dry run in a scratch clone only
+FROZEN=539c51caca7d722daad3e900a9f40ee70a699049
+TREE=$MAIN/worktrees/r69z1pins
+IDS="S5990 S5991 S5992 S5996 S5997 S5999 S6017 S6075"
+NSTAGES=11
+case "${1:-}" in
+    --dry-run)
+        git -C "$MAIN" cat-file -e "$FROZEN^{commit}" 2>/dev/null ||
+            git -C "$MAIN" fetch -q origin lane/memfn-r69z1 2>/dev/null
+        git -C "$MAIN" cat-file -e "$FROZEN^{commit}" || { echo "no commit $FROZEN (fetch lane/memfn-r69z1)" >&2; exit 1; }
+        if [ -d "$TREE" ]; then
+            [ "$(git -C "$TREE" rev-parse HEAD)" = "$(git -C "$MAIN" rev-parse "$FROZEN^{commit}")" ] ||
+                { echo "$TREE is not at $FROZEN" >&2; exit 1; }
+            [ -z "$(git -C "$TREE" status --porcelain --untracked-files=no)" ] || { echo "$TREE is dirty" >&2; exit 1; }
+        fi
+        for id in $IDS; do
+            git -C "$MAIN" ls-tree --name-only "$FROZEN" tests/mech/sabotages/ | grep -q "/${id}_" ||
+                { echo "no row $id at $FROZEN" >&2; exit 1; }
+        done
+        echo "would run at $FROZEN in $TREE: make -j16; make strict; make test-codegen test-registry test-rxtsource"
+        echo "  test-memfn-simdfloor test-memfn-rows test-memfn-g2 test-memfn-d3floor (one make each, -k);"
+        echo "  the abi-126 census; bash tests/mech/run_sabotage_matrix.sh $IDS"
+        echo "boxqueue: not-before 2027-01-02T03:30"
+        echo "boxqueue: cap 14400"; echo "boxqueue: patience none"
+        echo "boxqueue: est 9000"
+        echo "boxqueue: expect stages=$NSTAGES last=^r69z1pins: DONE stages="
+        echo "boxqueue: witness stages=r69z1pins: DONE stages=$NSTAGES red=0 mech_rows=8"
+        exit 0 ;;
+    --ready) exit 0 ;;
+esac
+if [ ! -d "$TREE" ]; then
+    git -C "$MAIN" cat-file -e "$FROZEN^{commit}" 2>/dev/null || git -C "$MAIN" fetch -q origin lane/memfn-r69z1 || exit 1
+    git -C "$MAIN" worktree add --detach "$TREE" "$FROZEN" || exit 1
+fi
+[ "$(git -C "$TREE" rev-parse HEAD)" = "$(git -C "$MAIN" rev-parse "$FROZEN^{commit}")" ] || { echo "tree not at $FROZEN"; exit 1; }
+cd "$TREE" || exit 1
+echo "r69z1pins: tree $TREE at $(git rev-parse HEAD)"
+n=0; red=0
+stage() {   # stage NAME CMD...: run, log the rc, never stop
+    local name=$1; shift
+    echo "== r69z1pins stage $name: $*"
+    "$@"; local rc=$?
+    echo "== r69z1pins stage $name rc=$rc"
+    n=$((n + 1)); [ "$rc" = 0 ] || red=$((red + 1))
+}
+stage build make -j16
+stage strict make strict
+stage codegen make -k test-codegen
+stage registry make -k test-registry
+stage rxtsource make -k test-rxtsource
+stage simdfloor make -k test-memfn-simdfloor
+stage memfn-rows make -k test-memfn-rows
+stage g2 make -k test-memfn-g2
+stage d3floor make -k test-memfn-d3floor
+abi_census() {   # the abi readers at 126: the one constant, and one artifact's two lines read at 126
+    grep -n '^#define PCREC_ARTIFACT_ABI 126$' src/gen/emit_dfa.c || { echo "emit_dfa.c: abi is not 126"; return 1; }
+    echo "readers of the number (git grep -lw 126, code and spec):"; git grep -lw 126 -- src lib cli include memfn/src tests docs/spec | sed 's/^/  /'
+    local a; a=$(build/pcrec -p rx --no-captures -o - --pattern '\b[A-Z]' --features all) || return 1
+    printf '%s\n' "$a" | grep -c -e '(abi 126)' -e '\.abi = 126,' | grep -qx 2 || { echo "an artifact's abi lines are not 126"; return 1; }
+    echo "abi census: 126 at the constant and in both artifact lines"
+}
+stage abi126 abi_census
+mech_rows() {   # the 8 rows, one matrix run; its output kept in the tree's build/ (gitignored) for the count
+    bash tests/mech/run_sabotage_matrix.sh $IDS 2>&1 | tee build/r69z1pins_mech.log
+    return "${PIPESTATUS[0]}"
+}
+stage mech mech_rows
+mrows=$(grep -ao '== mech run COMPLETE: [0-9]* rows' build/r69z1pins_mech.log | grep -o '[0-9][0-9]*' | tail -1)
+echo "r69z1pins: DONE stages=$n red=$red mech_rows=${mrows:-?}"
+[ "$red" = 0 ]
