@@ -9,10 +9,10 @@ SAB_REACH=$'"$PCREC" -p rx --features all -o - --pattern \'^.*(?:error|warning|f
 SAB_REACH_EXPECT="REACH-TABLE"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'    return hard * 2 > all;'
+SAB_BEFORE=$'    return hard * 2 > all || choices * 4 > all;'
 SAB_AFTER=$'    return hard > 0;   /* SABOTAGE S6131 */'
 # The count that saves asking for the rates has to let the walk through too.
 SAB_FILE2="src/gen/state_code.c"
 SAB_COUNT2=1
-SAB_BEFORE2=$'    if (many * 2 > all && '
-SAB_AFTER2=$'    if (many && '
+SAB_BEFORE2=$'    const bool ask_rates = many * 2 > all, '
+SAB_AFTER2=$'    const bool ask_rates = many > 0, '

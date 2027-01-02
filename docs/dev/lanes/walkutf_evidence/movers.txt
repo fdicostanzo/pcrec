@@ -1,0 +1,104 @@
+default: patterns 20965 accepted 17903 moved 0: corpora 0, shapes of this lane 0; odd 0
+tune-2: patterns 20965 accepted 17903 moved 0: corpora 0, shapes of this lane 0; odd 0
+tune2: patterns 20965 accepted 17903 moved 0: corpora 0, shapes of this lane 0; odd 0
+dfa: patterns 20965 accepted 15938 moved 0: corpora 0, shapes of this lane 0; odd 0
+byte: patterns 20965 accepted 17787 moved 0: corpora 0, shapes of this lane 0; odd 0
+rated: patterns 20965 accepted 17896 moved 0: corpora 0, shapes of this lane 0; odd 0
+flat: patterns 20965 accepted 17787 moved 716: corpora 33, shapes of this lane 683; odd 0
+utf8: patterns 20965 accepted 17896 moved 630: corpora 29, shapes of this lane 601; odd 0
+utf8dfa: patterns 20965 accepted 15920 moved 630: corpora 29, shapes of this lane 601; odd 0
+flat	word lists behind a free run	tables 0>39 loops 0>0		^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+flat	word lists behind a free run	tables 0>85 loops 0>0		^.*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niris|padahot|tiboce|til	
+flat	word lists behind a free run	tables 0>274 loops 0>0		^.*(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|cupacam|dabu|dakud|dape|datafe|de	
+flat	word lists behind a free run	tables 0>35 loops 0>0		\\G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+flat	word lists behind a free run	tables 0>76 loops 0>0		\\G.*?(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niris|padahot|tiboce|	
+flat	word lists behind a free run	tables 0>239 loops 0>0		\\G.*?(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|cupacam|dabu|dakud|dape|datafe	
+flat	word lists behind a free run	tables 0>85 loops 0>0	i	^.*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niris|padahot|tiboce|til	
+flat	tests/mixed	tables 0>57 loops 0>0		^(?:.*(?:error|warning|fatal|panic|timeout|refused|denied|failed).*&~.*(?:abc|def|ghi|jkl|mno|pqr).*)$	
+flat	corpus	tables 0>40 loops 0>0		(?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+flat	corpus	tables 0>39 loops 0>0		(?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+flat	corpus	tables 0>39 loops 0>0		^.*(error|warning|fatal|panic|timeout|refused|denied|failed)	
+flat	corpus	tables 0>39 loops 0>0		^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$	
+flat	corpus	tables 0>36 loops 0>0		(?m)^.*(error|warning|fatal|panic|timeout|refused|denied|failed)$	
+flat	corpus	tables 0>39 loops 0>0		^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)\\Z	
+flat	corpus	tables 0>41 loops 0>0		^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)|^x+$	
+flat	corpus	tables 0>0 loops 1>0		^(?:[ \\n]+(?:$|;))*$	
+flat	corpus	tables 0>0 loops 1>0		^(?:[a\\n]+(?:$|b))*$	
+flat	corpus	tables 0>0 loops 1>0		^(?:[0-9\\n]+(?:$|[on]))*$	
+flat	group step: NAMED	tables 0>0 loops 1>0	d	([^a]*)(?:$\\n|aba)	
+flat	group step: newline_ends	tables 0>0 loops 1>0	d	(a)?(?:(b)$\\n|(?s:.)(?:$\\n)?)+	
+flat	group step: corpus	tables 0>39 loops 0>0	d	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+flat	group step: corpus	tables 0>40 loops 0>0	d	(?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+flat	group step: corpus	tables 0>35 loops 0>0	d	\\G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+flat	group step: corpus	tables 0>39 loops 0>0	d	(?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+flat	group step: corpus	tables 0>72 loops 0>0	d	^.*(error|warning|fatal|panic|timeout|refused|denied|failed)	
+flat	group step: corpus	tables 0>39 loops 0>0	d	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$	
+flat	group step: corpus	tables 0>69 loops 0>0	d	(?m)^.*(error|warning|fatal|panic|timeout|refused|denied|failed)$	
+flat	group step: corpus	tables 0>39 loops 0>0	d	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)\\Z	
+flat	group step: corpus	tables 0>41 loops 0>0	d	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)|^x+$	
+flat	group step: corpus	tables 0>0 loops 1>0	d	^(?:[ \\n]+(?:$|;))*$	
+flat	group step: corpus	tables 0>0 loops 1>0	d	^(?:[a\\n]+(?:$|b))*$	
+flat	group step: corpus	tables 0>0 loops 1>0	d	^(?:[0-9\\n]+(?:$|[on]))*$	
+flat	group step: corpus	tables 0>57 loops 0>0	d	^(?:.*(?:error|warning|fatal|panic|timeout|refused|denied|failed).*&~.*(?:abc|def|ghi|jkl|mno|pqr).*)$	
+utf8	word lists behind a free run	tables 0>39 loops 0>0		^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8	word lists behind a free run	tables 0>85 loops 0>0		^.*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niris|padahot|tiboce|til	
+utf8	word lists behind a free run	tables 0>274 loops 0>0		^.*(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|cupacam|dabu|dakud|dape|datafe|de	
+utf8	word lists behind a free run	tables 0>35 loops 0>0		\\G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8	word lists behind a free run	tables 0>76 loops 0>0		\\G.*?(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niris|padahot|tiboce|	
+utf8	word lists behind a free run	tables 0>239 loops 0>0		\\G.*?(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|cupacam|dabu|dakud|dape|datafe	
+utf8	word lists behind a free run	tables 0>39 loops 0>0		^[a-z]*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$	
+utf8	word lists behind a free run	tables 0>85 loops 0>0		^[a-z]*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niris|padahot|tiboce	
+utf8	word lists behind a free run	tables 0>276 loops 0>0		^[a-z]*(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|cupacam|dabu|dakud|dape|dataf	
+utf8	word lists behind a free run	tables 0>85 loops 0>0	i	^.*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niris|padahot|tiboce|til	
+utf8	tests/mixed	tables 0>58 loops 0>0		^(?:.*(?:error|warning|fatal|panic|timeout|refused|denied|failed).*&~.*(?:abc|def|ghi|jkl|mno|pqr).*)$	
+utf8	corpus	tables 0>40 loops 0>0		(?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8	corpus	tables 0>39 loops 0>0		(?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8	corpus	tables 0>39 loops 0>0		^.*(error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8	corpus	tables 0>39 loops 0>0		^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$	
+utf8	corpus	tables 0>36 loops 0>0		(?m)^.*(error|warning|fatal|panic|timeout|refused|denied|failed)$	
+utf8	corpus	tables 0>39 loops 0>0		^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)\\Z	
+utf8	corpus	tables 0>41 loops 0>0		^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)|^x+$	
+utf8	group step: corpus	tables 0>39 loops 0>0	d	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8	group step: corpus	tables 0>40 loops 0>0	d	(?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8	group step: corpus	tables 0>35 loops 0>0	d	\\G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8	group step: corpus	tables 0>39 loops 0>0	d	^[a-z]*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$	
+utf8	group step: corpus	tables 0>39 loops 0>0	d	(?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8	group step: corpus	tables 0>72 loops 0>0	d	^.*(error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8	group step: corpus	tables 0>39 loops 0>0	d	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$	
+utf8	group step: corpus	tables 0>69 loops 0>0	d	(?m)^.*(error|warning|fatal|panic|timeout|refused|denied|failed)$	
+utf8	group step: corpus	tables 0>39 loops 0>0	d	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)\\Z	
+utf8	group step: corpus	tables 0>41 loops 0>0	d	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)|^x+$	
+utf8	group step: corpus	tables 0>58 loops 0>0	d	^(?:.*(?:error|warning|fatal|panic|timeout|refused|denied|failed).*&~.*(?:abc|def|ghi|jkl|mno|pqr).*)$	
+utf8dfa	word lists behind a free run	tables 0>39 loops 0>0		^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8dfa	word lists behind a free run	tables 0>85 loops 0>0		^.*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niris|padahot|tiboce|til	
+utf8dfa	word lists behind a free run	tables 0>274 loops 0>0		^.*(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|cupacam|dabu|dakud|dape|datafe|de	
+utf8dfa	word lists behind a free run	tables 0>35 loops 0>0		\\G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8dfa	word lists behind a free run	tables 0>76 loops 0>0		\\G.*?(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niris|padahot|tiboce|	
+utf8dfa	word lists behind a free run	tables 0>239 loops 0>0		\\G.*?(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|cupacam|dabu|dakud|dape|datafe	
+utf8dfa	word lists behind a free run	tables 0>39 loops 0>0		^[a-z]*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$	
+utf8dfa	word lists behind a free run	tables 0>85 loops 0>0		^[a-z]*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niris|padahot|tiboce	
+utf8dfa	word lists behind a free run	tables 0>276 loops 0>0		^[a-z]*(?:bagul|beci|benece|bigo|bobi|bomug|bosonur|buna|busohon|cafupa|cinumeh|cirupa|cogusu|cumobe|cupacam|dabu|dakud|dape|dataf	
+utf8dfa	word lists behind a free run	tables 0>85 loops 0>0	i	^.*(?:benece|busohon|cumobe|dape|datafe|diguci|hebog|hedudoc|heme|hode|lorebib|maneb|mimiso|molilig|nicih|niris|padahot|tiboce|til	
+utf8dfa	tests/mixed	tables 0>58 loops 0>0		^(?:.*(?:error|warning|fatal|panic|timeout|refused|denied|failed).*&~.*(?:abc|def|ghi|jkl|mno|pqr).*)$	
+utf8dfa	corpus	tables 0>40 loops 0>0		(?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8dfa	corpus	tables 0>39 loops 0>0		(?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8dfa	corpus	tables 0>72 loops 0>0		^.*(error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8dfa	corpus	tables 0>39 loops 0>0		^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$	
+utf8dfa	corpus	tables 0>69 loops 0>0		(?m)^.*(error|warning|fatal|panic|timeout|refused|denied|failed)$	
+utf8dfa	corpus	tables 0>39 loops 0>0		^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)\\Z	
+utf8dfa	corpus	tables 0>41 loops 0>0		^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)|^x+$	
+utf8dfa	group step: corpus	tables 0>39 loops 0>0	d	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8dfa	group step: corpus	tables 0>40 loops 0>0	d	(?m)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8dfa	group step: corpus	tables 0>35 loops 0>0	d	\\G.*?(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8dfa	group step: corpus	tables 0>39 loops 0>0	d	^[a-z]*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$	
+utf8dfa	group step: corpus	tables 0>39 loops 0>0	d	(?i)^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8dfa	group step: corpus	tables 0>72 loops 0>0	d	^.*(error|warning|fatal|panic|timeout|refused|denied|failed)	
+utf8dfa	group step: corpus	tables 0>39 loops 0>0	d	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)$	
+utf8dfa	group step: corpus	tables 0>69 loops 0>0	d	(?m)^.*(error|warning|fatal|panic|timeout|refused|denied|failed)$	
+utf8dfa	group step: corpus	tables 0>39 loops 0>0	d	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)\\Z	
+utf8dfa	group step: corpus	tables 0>41 loops 0>0	d	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)|^x+$	
+utf8dfa	group step: corpus	tables 0>58 loops 0>0	d	^(?:.*(?:error|warning|fatal|panic|timeout|refused|denied|failed).*&~.*(?:abc|def|ghi|jkl|mno|pqr).*)$	
+
+real	10m51.586s
+user	36m53.039s
+sys	8m10.816s

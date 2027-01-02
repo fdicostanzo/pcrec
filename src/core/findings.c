@@ -696,6 +696,17 @@ bool pcrec_find_no_commoner(const uint32_t *rate, int p, int q)
     return rate[p] <= rate[q];
 }
 
+/* A flat table is what equal counts normalize to, whatever the count; not 256 equal
+ * values, since byte 0x00 gets what is left of 10^6 (findings.md section 3.1). */
+bool pcrec_find_tells(const uint32_t *rate)
+{
+    unsigned long long equal[256];
+    uint32_t flat[256];
+    if (!rate) return false;
+    for (int b = 0; b < 256; b++) equal[b] = 1;
+    return pcrec_find_normalize(equal, flat) != 0 || memcmp(rate, flat, sizeof flat) != 0;
+}
+
 uint32_t pcrec_find_set_mass(const uint32_t *rate, const uint8_t set[256])
 {
     unsigned long long t = 0;

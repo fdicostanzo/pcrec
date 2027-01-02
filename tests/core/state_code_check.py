@@ -9,6 +9,7 @@ import collections
 import ctypes
 import itertools
 import os
+import random
 import re
 import shlex
 import subprocess
@@ -149,25 +150,46 @@ say(not set(LOOP) - set(moved), 'it moves %s%s' % (' '.join(p.decode() for p in 
 # them and which, much like them, have not. (docs/dev/lanes/walkmend_report.md has the timings behind each.) Every text also has to compile without a warning.
 W8 = b'error|warning|fatal|panic|timeout|refused|denied|failed'
 TABLE, BACK = rb'goto \*to\[', rb'if \(at \+ 1 < \w+\) at = \w+ - 1;|while \(at \+ 1 < \w+ && '
+# flat rates, every byte as frequent as every other, for both encodings
+with open(os.path.join(WORK, 'flat.rxt'), 'w') as f:
+    f.write(re.sub(r'(?m)^(\s*row [0-9a-f]{2}) \d+$', r'\1 1', subprocess.run([HARNESS, '--list-analysis', 'default', '--view=canonical'], capture_output=True, text=True, check=True).stdout
+                   .replace('analysis default', 'analysis flat').replace('when byte via', 'when byte,utf8 via')))
+FLAT = ('--analysis', 'flat', '-I', WORK)
 FORMS = [   # (pattern, levers, a step of most states a table, the newline in a loop)
     (b'^.*(?:%s)' % W8, (), True, False), (rb'\G.*?(?:%s)' % W8, (), True, False), (b'^[a-z]*(?:%s)$' % W8, (), True, False), (b'(?m)^.*(%s)$' % W8, (), True, False),
     (b'^.*(%s)' % W8, (), True, False),                                                           # with the walk that finds its group
-    (b'^.*(?:%s)' % W8, ('-e', 'utf8'), False, False),                                           # no byte rates
+    (b'^.*(?:%s)' % W8, ('-e', 'utf8'), True, False), (b'^[a-z]*(?:%s)$' % W8, ('-e', 'utf8'), True, False),      # no byte rates: by the number of ways
+    (b'^.*(?:%s)' % W8, FLAT, True, False), (b'^[a-z]*(?:%s)$' % W8, FLAT, True, False),                             # flat rates answer as none
+    ('^.*(?:ошибка|сбой|паника|тревога|запрет|авария|утечка|разрыв)'.encode(), ('-e', 'utf8'), True, False),   # words of two-byte letters
+    (b'^.*healthcheck', ('-e', 'utf8'), False, False), (b'(?m)^.*healthcheck', ('-e', 'utf8'), False, False),        # many ways, those of `.` above 0x7F: no list
+    (b'(?m)^(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)$', ('-e', 'utf8'), False, False),
     (b'^(?:.*&.*ERROR.*&~.*healthcheck.*)$', (), False, False),                                    # a filter over lines: few hard states in the walk
     (b'^(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)$', (), False, False),
     (b'^(?:kern|user|mail|daemon)\\.(?:emerg|alert|crit|err|warning|notice)', (), False, False),
     (rb'^[^,]*$', (), False, True), (rb'^\s*$\n', (), False, True), (rb'(?s)^x(?:(.))*$', (), False, True),    # no way on
     (rb'^(?:[ \n]+(?:$|;))*$', (), False, True), (rb'^(?:[0-9\n]+(?:$|[a-z]))*$', (), False, False),     # one way on, the newline more and less than a fifth of it
-    (rb'^(?:[ \n]+(?:$|;))*$', ('-e', 'utf8'), False, False), (rb'^\s*$\n', ('-e', 'utf8'), False, True),      # no byte rates: only where there is no way on
+    (rb'^(?:[ \n]+(?:$|;))*$', ('-e', 'utf8'), False, False), (rb'^(?:[ \n]+(?:$|;))*$', FLAT, False, False), (rb'^\s*$\n', FLAT, False, True), (rb'^\s*$\n', ('-e', 'utf8'), False, True),      # no byte rates: only where there is no way on
     (rb'^(?:[ \n]|hx|uy|mz|gv)*$', (), False, False),                                              # two ways on and more
     (rb'^(?:a|(\n))*$', (), False, True)]                                                         # the walker has the loop; the group's walk writes at each newline
+# gcc -O2 does not end on these where the steps are switches (K294): the table is their form, and the compile below has D45's limit
+HANGS = [rb'^.*?(?:error|warning|fatal|panic|timeout|refused)\z|^(?:failed)', rb'^.*?(?:ju|en|DELETE|warning|z9)\z|^(?:failed)']
+FORMS += [(p, levers, True, False) for p in HANGS for levers in ((), ('-e', 'utf8'), FLAT)]
+LIMITED = ['bash', '-c', '. "$0" 2>/dev/null; gen_cc "$@"; rc=$?; printf %s "$GEN_CC_LOG" >&2; exit $rc', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib', 'gen_timeout.sh')]
 for p, levers, table, back in FORMS:
     text, _ = write(p, *levers)
     tables, switches, backs = len(re.findall(TABLE, text)), len(re.findall(rb'switch \(', text)), len(re.findall(BACK, text))
     f = os.path.join(WORK, 'form.c')
     with open(f, 'wb') as o:
         o.write(text)
-    g = subprocess.run(shlex.split(os.environ.get('CC') or 'gcc') + ['-O2', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-c', '-o', f + '.o', f], capture_output=True, text=True, timeout=120)
+    g = subprocess.run(LIMITED + [p.decode()] + shlex.split(os.environ.get('CC') or 'gcc') + ['-O2', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-c', '-o', f + '.o', f], capture_output=True, text=True)
     say((tables > 20 and switches * 4 < tables if table else not tables) and bool(backs) == back and not g.returncode,
         'the form of %s %s: %d steps by a table, %d by a switch, %d loops that hold the newline%s' % (p.decode(), ' '.join(levers), tables, switches, backs, '; gcc: ' + g.stderr[:300] if g.returncode else ''))
+# The range: a list of 300 words is a DFA by default, with byte rates and without (main before the one writer: 441 and 355 words; without row `table`: 160 and 120).
+rnd, words = random.Random(7), set()
+while len(words) < 300:
+    words.add(''.join(rnd.choice('abcdefghiklmnoprstuvwxyz') for _ in range(rnd.randint(4, 9))))
+for enc in ('byte', 'utf8'):
+    x = subprocess.run([HARNESS, '--features', 'all', '-p', 'rx', '-o', '-', '-e', enc, '--pattern', '^.*(?:%s)' % '|'.join(sorted(words))], capture_output=True, timeout=120)
+    engine = re.search(rb'#define RX_ENGINE "(\w+)"', x.stdout)
+    say(not x.returncode and engine and engine[1] == b'dfa', 'a list of 300 words is a DFA under -e %s%s' % (enc, '' if engine and engine[1] == b'dfa' else ': ' + (engine[1].decode() if engine else x.stderr.decode()[:200])))
 sys.exit(fails != 0)

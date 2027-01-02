@@ -6,7 +6,7 @@ the source text ([FINDINGS] B1).
   S1  NO READER TESTS A RATE [D126 Q4]. No function that calls a
       `pcrec_find_*` function may test a rate pointer (`!rate`, `rate ==
       NULL`, `rate != NULL`, `NULL == rate`) or the encoding (`bytekey`,
-      `PCREC_ENC_`) — except the four PRIMITIVES, whose bodies ARE the one
+      `PCREC_ENC_`) — except the PRIMITIVES, whose bodies ARE the one
       place each question kind spells its NONE answer.
   S2  NO RATE TABLE OUTSIDE src/core/findings.c. No identifier spelling a
       frequency table (`byte_freq`, `freq_ppm`, `_ppm_tbl`) anywhere else
@@ -40,7 +40,7 @@ import list_files  # population pins (D209 item 4)
 
 ROOT = sys.argv[1]
 PRIMITIVES = {"pcrec_find_pick", "pcrec_find_pos_pick", "pcrec_find_no_commoner",
-              "pcrec_find_set_mass", "pcrec_find_pos_mass"}
+              "pcrec_find_set_mass", "pcrec_find_pos_mass", "pcrec_find_tells"}
 # The readers S1 must reach, by name: if one of these is not found calling a
 # pcrec_find_* function, the scan has stopped seeing the population it exists
 # for (a witness that stopped reaching its site, [MECH-REACH]).
@@ -143,7 +143,7 @@ if missing:
         " — the check has lost its population, or a reader stopped asking")
 elif not s1bad:
     ok(f"S1 no reader tests a rate or the encoding ({len(readers)} functions "
-       "call the findings seam, the 4 primitives exempt)")
+       f"call the findings seam, the {len(PRIMITIVES)} primitives exempt)")
 
 # S2
 s2 = 0

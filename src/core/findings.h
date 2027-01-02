@@ -378,6 +378,12 @@ int pcrec_find_pos_pick(const uint32_t *rate, const unsigned char *const *cand,
  * stays the caller's own conjunct, ahead of this call. */
 bool pcrec_find_no_commoner(const uint32_t *rate, int p, int q);
 
+/* TELLS: do the rates tell bytes apart, so that a share of them is a claim about a
+ * text? NONE: no. A flat table, every byte as frequent as every other, claims no more
+ * than none does, and answers alike. For a choice that needs to know which bytes are
+ * the frequent ones, and has a rule of its own where nobody knows. */
+bool pcrec_find_tells(const uint32_t *rate);
+
 /* MASS: the rate summed over a SET (`set[b]` nonzero for a member), capped at
  * 1,000,000. NONE: the mass under the UNIFORM rate, floor(k * 10^6 / 256)
  * with k the member count — CARDINALITY (design §0.8). An empty set is 0

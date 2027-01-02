@@ -1,5 +1,5 @@
 # DFAs written as code, and who finishes a match
-verified: 2b1ed408efa0b19165a2239f6d11ebea6a696f1b 2027-01-01
+verified: a57cedd40d7c52880cc09fb21523d48d1cef0d64 2027-01-01
 
 **The shape.** Code or table is a way of WRITING a DFA, not a third engine (D248). Accepted note:
 docs/design/state_code_arch.md (r419): one writer for states as code (src/gen/state_code.c; its
@@ -12,7 +12,8 @@ none, addition or walk; one place writes the choice. On main since 2026-12-31 (d
 **One writer** (D254, D255; docs/design/dfa_engine/one_writer_design.md): the writer takes records. Units A and B are
 on main since 2026-12-31 (cfd059819; no artifact moved). Unit C (lane walkerc) moves the `^`/`\G` walker's text:
 loops over the bytes that stay ([WALKER-RUNS]; docs/dev/lanes/walkerc_report.md). Two rows joined after its timings (D255 add. 1,
-docs/dev/lanes/walkmend_report.md): `table`, a jump by label addresses, for a walk that is a list of words; `loop-back`, the newline that
+docs/dev/lanes/walkmend_report.md): `table`, a jump by label addresses, for a walk that is a list of words (without byte rates, as under `-e utf8`, by the number of
+ways: docs/dev/lanes/walkutf_report.md); `loop-back`, the newline that
 comes back stays in the loop up to the last byte but one. Combined passes are a named future customer.
 
 **gcc's work on the group step** (docs/dev/lanes/gccwork_report.md; gcc 15.2, x86-64, only group steps; a

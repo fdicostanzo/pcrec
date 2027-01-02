@@ -1,0 +1,16 @@
+1693 patterns
+default: walker artifacts 1637, bad 0; short texts: 78551722 calls an arm, 162419 matches, libpcre2 asked 54649243, today differs from it 0; long texts: 6546989 calls, 50102 matches, asked 2585290, differs 0; engine or scan moved 0
+  extra: one                                  472 artifacts, 24494332 calls,  148908 matches, libpcre2 asked 16454471
+  extra: 5 words                              236 artifacts, 12276381 calls,   10275 matches, libpcre2 asked 8265531
+  extra: 6 words                              236 artifacts, 12285088 calls,   15089 matches, libpcre2 asked 8240413
+  extra: 8 words                              236 artifacts, 12277851 calls,   13440 matches, libpcre2 asked 8287899
+  extra: 16 words                              59 artifacts,  3067901 calls,    7280 matches, libpcre2 asked 2070724
+  extra: 10 words                             118 artifacts,  6138152 calls,    8241 matches, libpcre2 asked 4130333
+  extra: one, --engine=dfa                     72 artifacts,  3740873 calls,    5541 matches, libpcre2 asked 2524339
+  extra: 5 words, --engine=dfa                 36 artifacts,  1877592 calls,     447 matches, libpcre2 asked 1268448
+  extra: 6 words, --engine=dfa                 36 artifacts,  1868026 calls,     463 matches, libpcre2 asked 1246950
+  extra: 8 words, --engine=dfa                 36 artifacts,  1873846 calls,     536 matches, libpcre2 asked 1252114
+  extra: 16 words, --engine=dfa                 9 artifacts,   468866 calls,     184 matches, libpcre2 asked  316085
+  extra: 10 words, --engine=dfa                18 artifacts,   936312 calls,     353 matches, libpcre2 asked  617502
+  lists before every end                       64 artifacts,  3327316 calls,    1673 matches, libpcre2 asked 2236863
+  lists before every end, --engine=dfa          9 artifacts,   466175 calls,      91 matches, libpcre2 asked  322861
