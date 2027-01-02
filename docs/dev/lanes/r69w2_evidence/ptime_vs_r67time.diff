@@ -1,0 +1,18 @@
+1c1,4
+< """r67time: the timer. python3 -I -B r67time_ptime.py OUT SODIR BUNDLE TEXTS.tsv DRV CPU MIN_NS [--check]
+---
+> """r69w2: the timer of lane r69w2's check job. python3 -I -B ptime69w2.py OUT SODIR BUNDLE TEXTS.tsv DRV CPU MIN_NS ARMS [--check]
+> r67time_ptime.py (git blob da34d0b9bb36d1a182e53fd791a1dfb49930a327, R-67's timer, the one job 114 ran) with ONE change: the arms are
+> the argument ARMS (comma-separated, e.g. O,N,O2,NH,NA,OA), not O N O2; the first arm still rotates over all of them (round k starts at
+> arm k mod len(ARMS)). Placements, rounds, the driver call, the line format and the exit codes are unchanged. Its header follows.
+14,15c17,19
+< ARMS = ['O', 'N', 'O2']; LAY = (0, 16, 32, 48); ROUNDS = 16
+< out, so, B, tx, drv, cpu, ns = sys.argv[1:8]
+---
+> LAY = (0, 16, 32, 48); ROUNDS = 16
+> out, so, B, tx, drv, cpu, ns, arms = sys.argv[1:9]
+> ARMS = arms.split(',')   # r69w2's one change
+34c38
+<             for a in ARMS[k % 3:] + ARMS[:k % 3]:
+---
+>             for a in ARMS[k % len(ARMS):] + ARMS[:k % len(ARMS)]:
