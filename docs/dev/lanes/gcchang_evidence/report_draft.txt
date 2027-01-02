@@ -38,8 +38,13 @@ The stack, whenever it is stopped, is one cycle of seven functions repeated to t
   gimple_ranger::range_on_entry
   ...
 
-x has one PHI at every label, and each of those PHIs has the PHIs of all the other labels as arguments. It looks as if the same PHIs
-are evaluated again along every path through that web; I have not confirmed this in the source.
+x has one PHI at every label, and each of those PHIs has the PHIs of all the other labels as arguments. With
+--param=ranger-debug=trace, at 9 labels, vrp1 asks range_of_stmt for each of those PHIs about 5000 times (4627 to 5433); evrp asks 2
+or 3 times.
+
+From reading the gcc 15 source: ranger_cache::set_global_range gives a name a new timestamp after a recalculation even when its range
+did not change. That makes the PHIs which depend on it stale, so they are calculated again, and they in turn make others stale. No
+parameter bounds this. I have not confirmed it with a patch.
 
 What it needs, by trial: two different constants for x. With one constant, or with one way in where x is unknown (x = next ()), it
 takes 0.02 s. If all labels jump through one common switch it takes 0.01 s.
@@ -48,10 +53,14 @@ What helps: -fno-tree-vrp; --param=vrp-block-limit=10; -fdisable-tree-evrp (0.16
 What does not: -fno-thread-jumps, -fno-tree-dominator-opts, -fno-jump-tables, --param=ranger-recompute-depth=1,
 --param=ranger-logical-depth=1, --param=transitive-relations-work-bound=0.
 
-Possibly related, but with another cause as far as I can tell: PR128905 and PR129117 (exponential through two-operand statements,
-this function has none on x), PR127094 (repeated visits in the PHI analyzer).
+Possibly fixed on trunk: r17-2181-g604a45f7490998 (PR125758, "Split ranger timestamp into 2 values") tells a value that was
+calculated again from one that changed. PR125758 is about deep recursion, not about time. The change is not in the gcc-16 branch (16.2.1)
+as of 2027-01-01. If it cures this, the request is for a testcase and, if it is suitable, a backport.
 
-Only 15.2.0 was tried. [BEFORE FILING: run it on 15.3, 16 and trunk and say here which have it.]
+Searched and not the same, as far as I can tell: PR128905 and PR129117 (exponential through two-operand statements; this function has none
+on x), PR127094 (repeated visits in the PHI analyzer), PR128082 (FRE, switch dispatch loop), PR121206 (bitmasks of ranges).
+
+Only 15.2.0 was tried. [BEFORE FILING: run it on 15.3, 16.2 and trunk and say here which have it; if trunk has not, rewrite the summary.]
 
 $ gcc -v
 Using built-in specs.

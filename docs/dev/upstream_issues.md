@@ -1362,3 +1362,17 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 - **Repro** (libpcre2 10.46, no pcrec): `(?:(?!abaa[ab])a|)(?:ab){2}\w{2,3}$` on `ababaa`, options UTF|UCP: the JIT says no match, the interpreter 0..6.
 - **Control**: with no option, UTF alone or UCP alone, JIT and interpreter both say 0..6; so does pcrec.
 - **For us**: an oracle that uses the JIT gives a false difference on this shape on 10.46.
+
+## U35 — GCC 15.2: compile time exponential in the number of labels that jump at each other, in the value-range pass (lane gcchang, 2027-01-01)
+
+- **Status**: suspected-bug, NOT FILED (the owner decides). GCC, not a regex engine: listed here since our generated C can have the shape.
+- **Repro** (no pcrec, 42 lines): docs/dev/lanes/gcchang_evidence/repro.c, `gcc -O2 -c`: 18 labels, each with a `switch` that can jump to
+  all of them, and a variable that is only ever 1 or 2. Over 10 s at -O2, -O3 and -Os. 12, 13 and 14 labels: 0.42, 1.30 and 3.55 s.
+- **Control**: 0.02 s with `-fno-tree-vrp`, at -O1, and with clang 21.
+- **Cause, by trace and by reading**: the range of each label's PHI is calculated about 5,000 times at 9 labels; in gcc 15 a recalculation
+  makes the dependent PHIs stale even when nothing changed.
+- **Upstream**: no report of this symptom found (Bugzilla, 2027-01-01). Trunk's r17-2181 (PR125758) changes that rule, so gcc 17 may be
+  cured; not tried. The gcc-16 branch does not have the change. Only 15.2.0 was run.
+- **Draft of the report**: docs/dev/lanes/gcchang_evidence/report_draft.txt.
+- **Impact on pcrec**: the `switch` row of the DFA writer on lane/walkutf (15df3b2e1) reaches it at 5 to 6 non-Latin words before `\z` with
+  a second branch; main at abi 124 writes those patterns without a `switch`. What not to write: docs/dev/lanes/gcchang_report.md.
