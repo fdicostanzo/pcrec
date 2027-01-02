@@ -3413,6 +3413,22 @@ ns 7 "error ffatal panic"
 ns 13 "error ffatal panic"
 ns 18 "error ffatal panic"
 
+# a list of words that can match at the end of the text, where the walk may begin (review r457 F6)
+pattern ^[a-z]*(?:(?:error|warning|fatal|panic|timeout|refused|denied|failed)\n)*$
+features all
+m "" 0 0
+m "\x0a" 0 0
+m "ab" 0 2
+m "ab\x0a" 0 2
+m "error\x0a" 0 5
+m "error\x0a\x0a" 0 6
+m "error" 0 5
+m "aberror\x0afatal\x0a" 0 14
+n "xfailed\x0adenied"
+n "error\x0aab\x0a"
+n "panic\x0apanic\x0apani\x0a"
+n "E\x0a"
+
 # a newline that comes back, in the loop up to the last byte but one
 pattern ^[ab\n]*$
 features all
@@ -4378,6 +4394,106 @@ ns 5 "ab"
 ns 6 "aaabb"
 ns 7 "aaabb"
 ns 8 "aaabb"
+
+pattern ^(?s:.)*?$
+features all
+m "" 0 0
+m "x" 0 1
+m "a" 0 1
+m "\x0a" 0 0
+m "xx" 0 2
+m "xa" 0 2
+m "x\x0a" 0 1
+m "ax" 0 2
+m "aa" 0 2
+m "a\x0a" 0 1
+m "\x0ax" 0 2
+m "\x0aa" 0 2
+m "\x0a\x0a" 0 1
+m "xxx" 0 3
+m "xxa" 0 3
+m "xx\x0a" 0 2
+m "xax" 0 3
+m "xaa" 0 3
+m "xa\x0a" 0 2
+m "x\x0ax" 0 3
+m "x\x0aa" 0 3
+m "x\x0a\x0a" 0 2
+m "axx" 0 3
+m "axa" 0 3
+m "ax\x0a" 0 2
+m "aax" 0 3
+m "aaa" 0 3
+m "aa\x0a" 0 2
+m "a\x0ax" 0 3
+m "a\x0aa" 0 3
+m "a\x0a\x0a" 0 2
+m "\x0axx" 0 3
+m "\x0axa" 0 3
+m "\x0ax\x0a" 0 2
+m "\x0aax" 0 3
+m "\x0aaa" 0 3
+m "\x0aa\x0a" 0 2
+m "\x0a\x0ax" 0 3
+m "\x0a\x0aa" 0 3
+m "\x0a\x0a\x0a" 0 2
+m "xxxx" 0 4
+m "xxxxx\x0a" 0 5
+m "xaxaxa" 0 6
+m "xxxa\x0a" 0 4
+m "\x0a\x0a\x0axx" 0 5
+m "xa\x0axa\x0a" 0 5
+m "axxxaa" 0 6
+
+pattern (?s)^x.*?$
+features all
+n ""
+m "x" 0 1
+n "a"
+n "\x0a"
+m "xx" 0 2
+m "xa" 0 2
+m "x\x0a" 0 1
+n "ax"
+n "aa"
+n "a\x0a"
+n "\x0ax"
+n "\x0aa"
+n "\x0a\x0a"
+m "xxx" 0 3
+m "xxa" 0 3
+m "xx\x0a" 0 2
+m "xax" 0 3
+m "xaa" 0 3
+m "xa\x0a" 0 2
+m "x\x0ax" 0 3
+m "x\x0aa" 0 3
+m "x\x0a\x0a" 0 2
+n "axx"
+n "axa"
+n "ax\x0a"
+n "aax"
+n "aaa"
+n "aa\x0a"
+n "a\x0ax"
+n "a\x0aa"
+n "a\x0a\x0a"
+n "\x0axx"
+n "\x0axa"
+n "\x0ax\x0a"
+n "\x0aax"
+n "\x0aaa"
+n "\x0aa\x0a"
+n "\x0a\x0ax"
+n "\x0a\x0aa"
+n "\x0a\x0a\x0a"
+m "xxxx" 0 4
+m "xxxxx\x0a" 0 5
+m "xaxaxa" 0 6
+m "xxxa\x0a" 0 4
+n "\x0a\x0a\x0axx"
+m "xa\x0axa\x0a" 0 5
+n "axxxaa"
 
 # whole fields, and the shapes of the predicate language
 pattern ^(\w+),(\w+)$

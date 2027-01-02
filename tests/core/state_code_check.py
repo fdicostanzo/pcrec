@@ -155,7 +155,7 @@ with open(os.path.join(WORK, 'flat.rxt'), 'w') as f:
     f.write(re.sub(r'(?m)^(\s*row [0-9a-f]{2}) \d+$', r'\1 1', subprocess.run([HARNESS, '--list-analysis', 'default', '--view=canonical'], capture_output=True, text=True, check=True).stdout
                    .replace('analysis default', 'analysis flat').replace('when byte via', 'when byte,utf8 via')))
 FLAT = ('--analysis', 'flat', '-I', WORK)
-FORMS = [   # (pattern, levers, a step of most states a table, the newline in a loop)
+FORMS = [   # (pattern, levers, a step of most states a table, or how many steps by a table and by a switch; the newline in a loop)
     (b'^.*(?:%s)' % W8, (), True, False), (rb'\G.*?(?:%s)' % W8, (), True, False), (b'^[a-z]*(?:%s)$' % W8, (), True, False), (b'(?m)^.*(%s)$' % W8, (), True, False),
     (b'^.*(%s)' % W8, (), True, False),                                                           # with the walk that finds its group
     (b'^.*(?:error|warning|fatal)', (), False, False), (b'(?m)^.*(?:error|warning|fatal|panic)', (), False, False),  # three and four first letters: the free run has too few ways (review r457 F2)
@@ -168,6 +168,9 @@ FORMS = [   # (pattern, levers, a step of most states a table, the newline in a 
     (b'^(?:.*&.*ERROR.*&~.*healthcheck.*)$', (), False, False),                                    # a filter over lines: few hard states in the walk
     (b'^(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)$', (), False, False),
     (b'^(?:kern|user|mail|daemon)\\.(?:emerg|alert|crit|err|warning|notice)', (), False, False),
+    # each number of `spread` and what it counts: another least number of ways, another largest share, the staying bytes or the ways that end left out or counted in, all move one of these (review r457 F7)
+    (rb'^[a-z]*(?:in|10|error|warning|POST|to|of)[xyz]', (), (17, 0), False), (rb'(?m)^.*(?:end|_a|jul|mon|warning)$', (), (15, 1), False), (rb'^.*(?:x9|sun|to)', (), (0, 6), False),
+    (rb'(?m)^.*(?:jul|panic|mon|GET|id)$', (), (0, 14), False), (rb'^[a-z ]*(?:jul|x9|beta|GET|_a)', (), (0, 8), False),
     (rb'^[^,]*$', (), False, True), (rb'^\s*$\n', (), False, True), (rb'(?s)^x(?:(.))*$', (), False, True),    # no way on
     (rb'^(?:[ \n]+(?:$|;))*$', (), False, True), (rb'^(?:[0-9\n]+(?:$|[a-z]))*$', (), False, False),     # one way on, the newline more and less than a fifth of it
     (rb'^(?:[ \n]+(?:$|;))*$', ('-e', 'utf8'), False, False), (rb'^(?:[ \n]+(?:$|;))*$', FLAT, False, False), (rb'^\s*$\n', FLAT, False, True), (rb'^\s*$\n', ('-e', 'utf8'), False, True),      # no byte rates: only where there is no way on
@@ -184,8 +187,14 @@ for p, levers, table, back in FORMS:
     with open(f, 'wb') as o:
         o.write(text)
     g = subprocess.run(LIMITED + [p.decode()] + shlex.split(os.environ.get('CC') or 'gcc') + ['-O2', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-c', '-o', f + '.o', f], capture_output=True, text=True)
-    say((tables > 20 and switches * 4 < tables if table else not tables) and bool(backs) == back and not g.returncode,
+    right = (tables, switches) == table if isinstance(table, tuple) else tables > 20 and switches * 4 < tables if table else not tables
+    say(right and bool(backs) == back and not g.returncode,
         'the form of %s %s: %d steps by a table, %d by a switch, %d loops that hold the newline%s' % (p.decode(), ' '.join(levers), tables, switches, backs, '; gcc: ' + g.stderr[:300] if g.returncode else ''))
+# A start that enters a list of words in a state that only jumps does it by the label's address (`enters_by_address`): a `goto` there cost a `jmp` a byte that stays.
+ENTRY = re.compile(rb'goto \*\(at == \w+ \? &&\w+ : &&s\d+\);')
+for p, want in ((b'^.*(?:%s)' % W8, 1), (b'^[a-z]*(?:%s)$' % W8, 1), (rb'^[a-z]*(?:(?:%s)\n)*$' % W8, 0), (b'^.*(?:error|warning|fatal)', 0)):    # the third may match at the text's end, which writes; the fourth has no table
+    n = len(ENTRY.findall(write(p)[0]))
+    say(n == want, 'the start of %s enters its state by an address %d times, %d expected' % (p.decode(), n, want))
 # The range: a list of 300 words is a DFA by default, with byte rates and without (main before the one writer: 441 and 355 words; without row `table`: 160 and 120).
 rnd, words = random.Random(7), set()
 while len(words) < 300:
