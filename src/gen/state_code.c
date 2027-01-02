@@ -3,8 +3,10 @@
  * Three first-match tables say how a state is written, each a row of the design's
  * section 3 (docs/design/dfa_engine/one_writer_design.md): `stay_forms[]` the bytes
  * that lead back to it, `end_forms[]` what stands between those and its ways,
- * `way_forms[]` the choice among the ways. The one form that spans states, a line
- * of steps no byte decides, is asked before them (`write_run`).
+ * `way_forms[]` the choice among the ways. Two forms stand outside them: a line of
+ * steps no byte decides, which spans states, is asked before them (`write_run`); and
+ * a start enters a state that is a jump by the table and nothing else by the address
+ * of its label (`enters_by_address`).
  *
  * No row and no test here names a compiler (D252). ONLY WHAT IS JUMPED TO IS
  * WRITTEN: a state gets its label when the first jump to it is. */
@@ -567,6 +569,13 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
     return hard * 2 > all || choices * 4 > all;
 }
 
+/* Does `s` jump by the table? Every reader of that asks here: the state's own rows, by
+ * `w->table`, and a start that enters it by an address. */
+static bool by_table(const CodeWriter *w, const CodeState *s)
+{
+    return w->list && spread(w, s);
+}
+
 static bool one_way(const CodeWriter *w, const Ways *c) { (void)w; return c->n == 1; }
 static bool two_ways(const CodeWriter *w, const Ways *c) { (void)w; return c->n == 2; }
 static bool in_table(const CodeWriter *w, const Ways *c) { return c->step && w->table; }
@@ -672,7 +681,8 @@ static bool stays_never(const CodeWriter *w, const CodeState *s) { (void)w; retu
 static bool stays_always(const CodeWriter *w, const CodeState *s) { (void)w; return !s->nway && !s->stay_writes; }
 static bool stays_always_writes(const CodeWriter *w, const CodeState *s) { (void)w; return !s->nway; }
 static bool stays_writes(const CodeWriter *w, const CodeState *s) { (void)w; return s->stay_writes != 0; }
-/* Row `way`. In a list of words (`w->table`) whatever stays is a way, for the loop
+/* Are the bytes that stay in `s` one of its ways, where `table` says whether it jumps
+ * by the table? In a list of words whatever stays is a way, for the loop
  * in front of the jump makes two guesses of one: where the run ends, and which byte
  * ended it. Elsewhere by number:
  *
@@ -683,15 +693,17 @@ static bool stays_writes(const CodeWriter *w, const CodeState *s) { (void)w; ret
  * a way holds a byte of a class that stays (a '\n' that leaves): a `switch` is over
  * classes. The two numbers are counted, not derived, on lists of words and 80 other
  * patterns (docs/dev/lanes/walkerfix_report.md, "The few-byte row"). */
-static bool stays_few(const CodeWriter *w, const CodeState *s)
+static bool stay_is_way(const CodeWriter *w, const CodeState *s, bool table)
 {
-    if (!w->table && (count(s->stay, 0, 255) > FEW_BYTES || s->nway < MANY_WAYS)) return false;
+    if (!table && (count(s->stay, 0, 255) > FEW_BYTES || s->nway < MANY_WAYS)) return false;
     for (int c = 0; c < w->m->ncls; c++)
         if (pcrec_code_meet(s->stay, w->m->cls[c]))
             for (int i = 0; i < s->nway; i++)
                 if (pcrec_code_meet(s->way[i].in, w->m->cls[c])) return false;
     return true;
 }
+static bool stays_few(const CodeWriter *w, const CodeState *s) { return stay_is_way(w, s, w->table); }
+
 /* The way of `s` back to itself, or NULL. */
 static const CodeWay *way_back(const CodeWriter *w, const CodeState *s)
 {
@@ -942,7 +954,7 @@ static void write_state(CodeWriter *w, int n)
     const CodeState *s = ask(w, n, &w->st);
     if (write_run(w, n)) return;
     w->now = n;
-    w->table = w->list && spread(w, s);
+    w->table = by_table(w, s);
     const StayForm *f = PCREC_FIRST_ROW(stay_forms, r, r->when(w, s));
     f->write(w, s);
     if (f->way) pcrec_code_add(w->st.way, &w->st.nway, (CodeGo){ n, 0 }, s->stay);
@@ -968,13 +980,10 @@ bool pcrec_code_next(CodeWriter *w)
  * entry's jump and the state's, at a `jmp` more for every byte that stays. */
 static bool enters_by_address(CodeWriter *w, const CodeStart *c)
 {
-    if (!w->list || c->nway != 1 || c->way->go.to < 0 || c->way->go.writes) return false;
+    if (c->nway != 1 || c->way->go.to < 0 || c->way->go.writes) return false;
     const CodeState *s = ask(w, c->way->go.to, &w->next);
     if (!one_end(s) || s->end.to != CODE_DONE || s->end.writes || none(s->stay)) return false;
-    w->table = spread(w, s);
-    const bool by = w->table && stays_few(w, s);
-    w->table = false;
-    return by;
+    return by_table(w, s) && stay_is_way(w, s, true);
 }
 
 /* A case is dropped where the one behind it goes the same way, both without asking
