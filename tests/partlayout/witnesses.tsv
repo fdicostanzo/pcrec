@@ -31,3 +31,4 @@ plain-ab	--vm-entry-shape=1	(a)b	rx_prefilter=prefilter	rx_prefilter=R2
 plain-ab-utf8	-e utf8 --vm-entry-shape=1	(a)b	rx_prefilter=prefilter	rx_prefilter=R2
 clamp	-fno-vm-free-search	(a+)bcd	rx_prefilter=prefilter	rx_prefilter=R3
 split	-	^\s+|\s+$	rx__f_search=compound,rx__q_search=compound	rx__f_search=R2,rx__q_search=R2
+split-list	-	^.*(?:error|warning|fatal|panic|timeout|refused|denied|failed)|x+$	rx__f_search=compound,rx__q_search=compound	rx__f_search=R2,rx__q_search=R2

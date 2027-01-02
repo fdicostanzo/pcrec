@@ -5,6 +5,9 @@
 # `compound:inline` request writes always_inline on split's F part and the
 # artifact no longer compiles ("can never be copied"). Seen by the evaluator
 # (the controlled artifact refuses to build) and the held fixtures.
+# The evaluator sees it by its witness `split-list`, a list of words in a compound:
+# its part has two callers. In a prefilter (`attempt-list`) the one caller's row P3
+# answers in P2's place and nothing is copied, so that witness compiles.
 SAB_ID="S1112-partlayout-p2-dropped"
 SAB_FILE="src/gen/part_layout.c"
 SAB_SUITES="partlayout"

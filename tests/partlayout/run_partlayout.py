@@ -676,7 +676,7 @@ def werror_gen(job):
 def werror_cc(job):
     cc, opt, path = job
     g = run([cc, opt] + WERROR_BASE + ["-c", path, "-o", path + cc + opt + ".o"])
-    return None if g.returncode == 0 else (g.stderr.strip().split("\n") or ["?"])[-1][:120]
+    return None if g.returncode == 0 else next((l for l in g.stderr.split("\n") if "error:" in l), "?")[:240]
 
 
 def sec_werror(pop, near):
