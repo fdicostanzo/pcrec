@@ -213,7 +213,8 @@ NAMED = [
     ('span HORS k16 (q16)', '[0-9a-f]{17}', [], ('armv8-a',)),
     # R-69 (R-8): the walk's loop macro under a vector level, its one-arm WL pair after the block (the PLACE
     # CLAUSE), so the WL control has a host at every sample
-    ('walk loop WL pair (R-69)', '\\d{8}', ['--no-captures'], ('x86-64', 'x86-64-v3', 'armv8-a')),
+    # (lane r69z1: at d = w = 0 with a real test since R-69 v2 landed at class z; `\d{8}`, w = 7, keeps today's loop)
+    ('walk loop WL pair (R-69)', '\\b[A-Z]', ['--no-captures'], ('x86-64', 'x86-64-v3', 'armv8-a')),
 ]
 # The batch-1 witnesses (vrun/window routes) name the amd64 targets: no arm64 level
 # serves those forms (their rows in memfn/src/formlevels.def, neon_v.md §4.7), so at armv8-a they

@@ -64,11 +64,11 @@ FORM_WRITERS = {
     ("memfn/src/pffind.c", "pf_walk_define"): "R-72's landmark walk macro PFWALK (tuning.md §2.66)",
 }
 # (d): witnesses whose artifact holds a compiler block, each with its FORM: (pattern, flags, deny, macro suffix)
-WITNESSES = [("\\d{8}", ["--no-captures"], "--memfn=no-walk-loop", "_WL"),
-             # (R-69 v2, lane r69b: `(?:[.!?])`, a w = d = 0 site, writes WL's one arm and no block since P2;
-             # walk_bound.md rev 4 §2.5) a d > 0 site in its place, the third class with a block
-             ("[a-z][QXZ][a-z][a-z]", ["--no-captures"], "--memfn=no-walk-loop", "_WL"),
-             ("[a-z]{2}[A-Z]", ["--no-captures"], "--memfn=no-walk-loop", "_WL"),
+# (R-69 v2 at class z, lane r69z1, R-1: the loop macro stands at d = w = 0 only, and a block (two arms) only where
+# the window's test is real; `\d{8}`, `[a-z][QXZ][a-z][a-z]` and `[a-z]{2}[A-Z]` (w > 0) keep today's loop now)
+WITNESSES = [("\\b[A-Z]", ["--features", "all", "--no-captures"], "--memfn=no-walk-loop", "_WL"),
+             ("(?<![a-c])\\d", ["--features", "all", "--no-captures"], "--memfn=no-walk-loop", "_WL"),
+             ("\\b[\\xc7-\\xff]", ["--features", "all"], "--memfn=no-walk-loop", "_WL"),
              ("(?:^|,)[a-c]+\\d", ["--no-captures"], "--memfn=no-walk-rotated", "_PFWALK")]
 
 

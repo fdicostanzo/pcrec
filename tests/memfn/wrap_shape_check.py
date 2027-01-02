@@ -523,7 +523,8 @@ def wl_class(dflt):
 # Every clause of the walk-loop form (wl_shape's, the cell's, the witness's, the null's) by the words only it writes,
 # and, per clause, ONE planted control that is red THROUGH it: the control's red clauses must be EXACTLY its declared
 # set, which holds the clause, so deleting the clause (or weakening it) turns its own control into a failure even
-# where another clause also reds the same text. Each control runs on `\d{8}` (d = 0 < w) at the portable layout and
+# where another clause also reds the same text. Each control runs on CONTROL_WITNESS (d = w = 0 with a real test,
+# since lane r69z1; `\d{8}` before) at the portable layout and
 # at one vector target (VECTOR_CONTROL_TARGET: its walk is the level's, so the PLACE CLAUSE's pair stands); a clause
 # one layout cannot hold (a pair at the portable layout) is N/A there, and says so. Edits are made on the default
 # text (and on the deny's where the edit must not reach the undo); GUARDED_BYTES is kept as the kit counts it.
@@ -552,6 +553,8 @@ WL_CLAUSES = {
     "null-no-walk": "holds no walk macro",
     "null-text": "a text other than the deny's, at a null of the band",
 }
+CONTROL_WITNESS = "\\b[A-Z]"   # the controls' witness (d = w = 0, a real test: the gcc arm stands; lane r69z1)
+CONTROL_CLASS = "w=d=0"
 VECTOR_CONTROL_TARGET = "armv8-a"     # the one vector target the controls run at (R-10 item 4): the Mac's own family
 
 
@@ -584,7 +587,8 @@ def witness_probs(form, ok, mv, wtxt, holds, what, wcls):
     if form == "walk-loop":
         bm = WL_BLOCK.search(wtxt or b"")
         # the gcc arm's body; at a one-arm block (P2), the #else line and the walk macro in force there
-        body = (bm.group("g") or bm.group("o") + b" " + (wl_wv_at(wtxt, bm)[1] or b"")) if bm and wl_site_ok(bm) \
+        # (the BASE walk macro, the chain the witness names: under a vector level the one in force is the level's)
+        body = (bm.group("g") or bm.group("o") + b" " + (wl_wv_at(wtxt, bm)[0] or b"")) if bm and wl_site_ok(bm) \
             else None
     else:
         body = WV_DEF.search(wtxt or b"")
@@ -641,7 +645,7 @@ def wl_clause_controls(deny, dflt, layout, holds):
         dn = deny if dn is None else dn
         mv, probs = cell_probs("walk-loop", d, dn)
         if kw.get("witness"):
-            probs += witness_probs("walk-loop", True, mv, d, kw.get("holds", holds), "control", kw.get("cls", "d=0<w"))
+            probs += witness_probs("walk-loop", True, mv, d, kw.get("holds", holds), "control", kw.get("cls", CONTROL_CLASS))
         rows.append((clause, name, want, wl_fired(probs)))
 
     def in_both(old, new):
@@ -699,12 +703,15 @@ def wl_clause_controls(deny, dflt, layout, holds):
     row("bound-folded", "the gcc arm written as R-67's first form (S6075's text)", {"bound-folded"},
         gnu(folded) if folded else None)
     cut = re.sub(rb"if \(!\(" + re.escape(H) + rb"c( \+ \d+)? < " + re.escape(H) + rb"n\)\) break; ", b"", g, count=1)
-    row("literal", "the gcc arm's window bound cut", {"literal"}, gnu(cut) if cut != g else None)
+    if not w:   # at w = 0 the bound cut IS R-67's fold (bound-folded's control): the literal's cuts the hint (S5991's)
+        cut = re.sub(rb"if \(__builtin_expect\(!\((.*?)\), 1\)\) continue; ", rb"if (!(\1)) continue; ", g, count=1)
+    row("literal", "the gcc arm's window bound cut" if w else "the gcc arm's hint cut (w = 0)", {"literal"},
+        gnu(cut) if cut != g else None)
     # P2 (R-69 v2): the gcc arm dropped at a site whose WT is not (1): the one-arm clause alone (the undo still holds)
     two = GNUC_IF + b"#define " + wl + b"(" + H + b"s, " + H + b"n, " + H + b"c, " + H + b"f) " + g + b"\n#else\n"
-    row("one-arm", "the gcc arm dropped at a test site (\\d{8}: WT is not (1))", {"one-arm"},
-        dflt.replace(two, b"", 1).replace(b"\n#endif\n", b"\n", 1) if g and two in dflt and m.group("wt") != b"(1)"
-        else None)
+    row("one-arm", "the gcc arm dropped at a test site (the control's WT is not (1))", {"one-arm"},
+        dflt[:m.start()] + block.replace(two, b"", 1).replace(b"#endif\n", b"", 1) + dflt[m.end():]
+        if g and two in block and m.group("wt") != b"(1)" else None)   # the BLOCK's #endif (lane r69z1: not the file's first)
     if use:
         redef = b"#undef " + wv + b"\n#define " + wv + b"(" + H + b"s, " + H + b"n, " + H + b"c) " + base + b"\n"
         after = dflt[m.end():m.end() + 160]
@@ -725,6 +732,10 @@ def wl_clause_controls(deny, dflt, layout, holds):
         row("undo", "the window bound written from d (0) in every WL arm (SHAPE-1's fear class)", {"undo"},
             _guarded_by(dflt[:m.start()] + nb + dflt[m.end():], -(block.count(bw) - 1) * (len(bw) - len(b0))
                         if pair else 0) if nb != block else None)
+    else:       # w = 0 (lane r69z1): the undo's own control edits WT's body (the test both arms name) in the default
+        wtl = m.group("wt")
+        row("undo", "WT's body edited (not the deny's test)", {"undo"},
+            dflt[:m.start("wt")] + wtl + b" " + dflt[m.end("wt"):] if wtl else None)
     # the cell's, the witness's and the null's clauses
     row("move-call", "a mover holding no loop macro's use", {"move-call", "undo"},
         deny + b"/* moved */\n")
@@ -732,7 +743,7 @@ def wl_clause_controls(deny, dflt, layout, holds):
                  wl_fired(witness_probs("walk-loop", True, True, dflt, holds, "control", "w=d>0"))))
     stopb = g.replace(b"*" + H + b"p", H + b"p[0]")
     rows.append(("holds", "the witness's body without the substring it names", {"holds"},
-                 wl_fired(witness_probs("walk-loop", True, True, gnu(stopb), holds, "control", "d=0<w"))
+                 wl_fired(witness_probs("walk-loop", True, True, gnu(stopb), holds, "control", CONTROL_CLASS))
                  if stopb != g else None))
     rows.append(("no-move", "a witness that does not move", {"no-move"},
                  wl_fired(witness_probs("walk-loop", True, False, deny, holds, "control", "")) ))
@@ -767,7 +778,11 @@ def wl_shape(deny, dflt, level=None):
             probs.append(f"{name.decode()}: the WL block does not stand directly after the walk macro in force "
                          f"(its file-scope place, walk_bound.md §2.3)")
         vector = force != base
-        if vector and not m.group("pair"):
+        one = m.group("g") is None
+        # a ONE-ARM block (WT (1), P2) takes no pair at a vector level: its one `#define` IS the #else line, which
+        # names WV, and bracket B's WV is the level's walk (wf_loop_define: "none is written there"; lane r69z1
+        # found this clause red at every vector target on P2's own witnesses, ba9473e61 included)
+        if vector and not m.group("pair") and not one:
             probs.append(f"{name.decode()}: a vector level's walk is in force and the one-arm WL pair does not "
                          f"stand directly after the block (the PLACE CLAUSE, R-7)")
         if not vector and m.group("pair"):
@@ -780,7 +795,6 @@ def wl_shape(deny, dflt, level=None):
             continue
         arms[name] = m.group("o").replace(b"if " + wt + b"(" + H + b"s, " + H + b"n, " + H + b"c) {",
                                           b"if " + m.group("wt") + b" {", 1)
-        one = m.group("g") is None
         if one != (m.group("wt") == b"(1)"):
             probs.append(f"{name.decode()}: P2's one-arm rule: WT is {m.group('wt')[:60]!r} and the block "
                          f"{'has no' if one else 'has a'} gcc arm (one arm exactly where WT is (1))")
@@ -868,7 +882,10 @@ FLOORS = {("walk-vector", "byte"): 411, ("walk-vector", "utf8"): 122,
           # RE-PINNED by lane r69build (R-69, walk_bound.md §6.2; gcc-16, 2027-01-01) at the re-based tip:
           # 222 / 108 over 6906 byte / 6977 utf8 compiled patterns, every one in the mended shape (the
           # corpus grew with main since R-67's count; the band and d >= 0 rule are R-67's, unchanged).
-          ("walk-loop", "byte"): 222, ("walk-loop", "utf8"): 108}
+          # RE-PINNED by lane r69z1 (R-69 v2 at class z, R-1; gcc-16, 2027-01-02): 190 / 73 over 6906 byte / 6977
+          # utf8 compiled patterns: the row admits d = w = 0 sites only, so the w > 0 movers (32 byte) keep today's
+          # loop (r69z1_report.md's census: 183 one-arm + 7 real-test z sites at byte).
+          ("walk-loop", "byte"): 190, ("walk-loop", "utf8"): 73}
 ENCS = {"byte": [], "utf8": ["-e", "utf8"]}
 # THE WITNESSES, each compiled at every --list-cpu-targets target row: the
 # pattern, its flags, and a substring its body's statement must hold (the
@@ -882,8 +899,11 @@ WITNESSES = {"walk-vector": [
                     # field is the witness's declared CLASS, read back from its artifact (wl_class). A w = d = 0
                     # witness's is the ONE arm's text since P2 (R-69 v2; walk_bound.md rev 4): the #else line and
                     # the walk macro in force, so its chain is the walk macro's over `s[c]`
-    ("\\d{8}", ["--no-captures"], "(*rx_mf1_p >= 48 && *rx_mf1_p <= 57)", "the chain, d = 0, w = 7", "d=0<w"),
-    ("[a-z]{2}[A-Z]", ["--no-captures"], "rx_mf1_p[2] >= 65", "the chain, d = w = 2", "w=d>0"),
+    # R-69 v2 at class z (lane r69z1, R-1): the row admits d = w = 0 only; the controls' witness is a REAL window
+    # test there (the gcc arm stands), `\b[A-Z]` (tests/shown/group_shapes.rxt); the w > 0 witnesses are NULLS below
+    ("\\b[A-Z]", ["--no-captures"], "(*rx_mf1_p >= 65 && *rx_mf1_p <= 90)", "the chain, d = w = 0, a real test", "w=d=0"),
+    ("(?<![a-c])\\d", ["--no-captures"], "(*rx_mf1_p >= 48 && *rx_mf1_p <= 57)",
+     "the chain, d = w = 0, a lookbehind test (tests/ucp/ctxnode.rxt)", "w=d=0"),
     ("(?:[.!?])", ["--no-captures"], "rx_mf1_s[rx_mf1_c] == 33 || rx_mf1_s[rx_mf1_c] == 46 || rx_mf1_s[rx_mf1_c] == 63",
      "the chain at three compares (n0569's set; R-67's bit test left, walk_bound.md §3.1)", "w=d=0"),
     ("[^ac]", ["--no-captures"], "rx_mf1_s[rx_mf1_c] <= 96 || rx_mf1_s[rx_mf1_c] == 98 || rx_mf1_s[rx_mf1_c] >= 100",
@@ -892,11 +912,9 @@ WITNESSES = {"walk-vector": [
     ("[\\xbe\\xc3\\xc8-\\xff]", ["--no-captures"], "!((rx_mf1_s[rx_mf1_c] == 190 || rx_mf1_s[rx_mf1_c] == 195 || rx_mf1_s[rx_mf1_c] >= 200))",
      "a mixed set: the chain (tests/memfn/walkloop_mixed.rxt pins its answers)", "w=d=0"),
     # R-12 (r426 LOOP-1): a RAISE site (a leading \b, a core offset < 0): the start clamped into [S, S + N]
-    ("\\b[\\xc7-\\xff][A-Z]", ["--features", "all"], "rx_mf1_s + (rx_mf1_c < rx_mf1_n ? rx_mf1_c : rx_mf1_n)",
-     "a RAISE site: the clamped start (g0008; walkloop_raise.rxt pins N = 0..|clo|)", "raise"),
-    # R-69 (walk_bound.md §6.2): the d > 0 LIM, and the bound written where w = d = 0
-    ("[a-z][QXZ][a-z][a-z]", ["--no-captures"], "*rx_mf1_l = rx_mf1_s + (rx_mf1_n > 1 ? rx_mf1_n - 1 : 0); for",
-     "d = 1, w = 3: the stop byte's bound in the limit", "0<d<w"),
+    ("\\b[\\xc7-\\xff]", ["--features", "all"], "rx_mf1_s + (rx_mf1_c < rx_mf1_n ? rx_mf1_c : rx_mf1_n)",
+     "a RAISE site at d = w = 0: the clamped start (lane r69z1; g0008 `\\b[\\xc7-\\xff][A-Z]`, w = 1, is a null)", "raise"),
+    # R-69 (walk_bound.md §6.2): the bound written where w = d = 0
     ("[ab]|[cd]", ["--no-captures"], "if (!(rx_mf1_c < rx_mf1_n)) break; if RX_MF1_WT(",
      "w = d = 0: the window's bound written on the stop path too (one form, R-2 item 2)", "w=d=0"),
 ]}
@@ -904,6 +922,12 @@ WITNESSES = {"walk-vector": [
 # walk-loop's NULLS (pattern, what): today's text where the loop slot must not hold.
 NULL_WITNESSES = [
     ("[jkxzq][a-z]", "five compares, outside the band 1 to 4"),
+    # R-69 v2 at class z (lane r69z1, R-1): a window whose bound lies past the candidate (w > 0) keeps today's text
+    # (job 114's class c.wd FAILED; the text's home is ba9473e61): R-69's former witnesses, one per w > 0 class
+    ("\\d{8}", "w > 0, d = 0 < w (class c.wd): today's loop"),
+    ("[a-z]{2}[A-Z]", "w = d = 2: today's loop"),
+    ("[a-z][QXZ][a-z][a-z]", "d = 1 < w = 3 (class c.wd): today's loop"),
+    ("\\b[\\xc7-\\xff][A-Z]", "a RAISE site at w = 1: today's loop"),
     ("[A-Za-z0-9]", "six compares: byte-table's table walk (R-4: table walks keep today's text)"),
 ]
 
@@ -1049,7 +1073,7 @@ def main():
     # class-bound controls at the d > 0 witness (the bound cut, LIM written with w: at d = 0 LIM is one text either
     # way). A control that reads other than declared means a clause cannot fail there, or fails through another.
     if args.form == "walk-loop":
-        d8 = next(x for x in wits if x[0] == "\\d{8}")
+        d8 = next(x for x in wits if x[0] == CONTROL_WITNESS)
         seen = collections.Counter()
         for layout, lflags in (("portable", []), ("vector", ["-fmemfn-simd=" + VECTOR_CONTROL_TARGET])):
             wok, wtxt, dok, dtxt = compile_pair(es, args.pcrec, args.form, d8[0].encode(), d8[1] + lflags,
