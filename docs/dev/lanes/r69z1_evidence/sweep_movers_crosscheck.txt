@@ -1,0 +1,2 @@
+o mover keys 273 unique patterns 190 unmapped 0 expected set 190 equal True extra [] missing []
+v mover keys 42 unique patterns 32 unmapped 0 expected set 32 equal True extra [] missing []

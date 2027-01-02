@@ -1,0 +1,16 @@
+== emit_sweep --ref-bin r69z1-o vs r69z1 (c-default, c-vm, composition; --twin-normalize masks the abi)
+-- stream: c-default --
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=273 asymmetric=0
+-- stream: c-vm --
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+-- stream: composition --
+  population=541 both_ok(reach)=40 both_refuse=501 movers=0 asymmetric=0
+elapsed: 193.3s
+== emit_sweep --ref-bin r69z1-v vs r69z1 (c-default, c-vm, composition; --twin-normalize masks the abi)
+-- stream: c-default --
+  population=9749 both_ok(reach)=9066 both_refuse=683 movers=42 asymmetric=0
+-- stream: c-vm --
+  population=9749 both_ok(reach)=8985 both_refuse=764 movers=0 asymmetric=0
+-- stream: composition --
+  population=541 both_ok(reach)=40 both_refuse=501 movers=0 asymmetric=0
+elapsed: 87.7s

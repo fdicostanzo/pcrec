@@ -1,0 +1,19 @@
+asymmetric (in some tree, not all): 0 []
+artifacts 1186  abi lines normalised: O 3558 N 3558
+ART 240 all loop sites z OK N!=O N==V2 O!=V2
+ART 240 no z site OK N==O N!=V2 O!=V2
+ART 706 no z site OK N==O N==V2 O==V2
+SITE 2 site other(d=2,w=2) - N inline V has WL
+SITE 1 site other(d=2,w=2) - N inline V inline
+SITE 3 site other(d=None,w=0) - N inline V inline
+SITE 12 site other(d=None,w=1) - N inline V inline
+SITE 25 site other(d=None,w=2) - N inline V inline
+SITE 23 site other(d=None,w=3) - N inline V inline
+SITE 6 site other(d=None,w=5) - N inline V inline
+SITE 4 site other(d=None,w=6) - N inline V inline
+SITE 238 site wd - N inline V has WL
+SITE 19 site wd - N inline V inline
+SITE 120 site z one N has WL V has WL
+SITE 10 site z one N inline V inline
+SITE 120 site z test N has WL V has WL
+SITE 10 site z test N inline V inline

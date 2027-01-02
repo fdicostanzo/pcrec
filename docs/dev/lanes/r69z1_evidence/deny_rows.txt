@@ -1,0 +1,3 @@
+rows/nwl/r69z1 vs rows/def/r69z1-o : 1186 artifacts, 0 differ (abi masked)
+rows/nwl/r69z1-v vs rows/def/r69z1-o : 1186 artifacts, 0 differ (abi masked)
+rows/nwv/r69z1 vs rows/nwv/r69z1-o : 1186 artifacts, 0 differ (abi masked)
