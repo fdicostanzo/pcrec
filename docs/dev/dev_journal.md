@@ -30617,3 +30617,6 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
   of 18 test shards green, one hand-kept list to extend. No wrong answer, no memory error.
 - IN FLIGHT: walkfix2 (R-2, R-6, documents, job 122). Night: 114, 120, 121, (122), 130. Owner's question long-lists in the
   morning. Later idea: compile a sample of our artifacts with every installed gcc as a regular test.
+- 23:22: walkfix2's text is final at a857b9f1f (F2, F4 to F8, F10, K294's cure, R-1a narrowed), its report is being
+  written (b01376784). The cure checked by main on six worst patterns with gcc 14 and 15: 0.08 to 0.18 s. Job 122 queued.
+  Owed: check that 122's programs equal the final text; test and mechrows of walkfix in the cloud.
