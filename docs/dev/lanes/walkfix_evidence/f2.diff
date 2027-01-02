@@ -1,0 +1,31 @@
+diff --git a/src/gen/state_code.c b/src/gen/state_code.c
+index 92f02860e..697758cb4 100644
+--- a/src/gen/state_code.c
++++ b/src/gen/state_code.c
+@@ -519,18 +519,23 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
+     const size_t room = (size_t)w->m->nstate + 1;
+     uint8_t *seen = pcrec_scope_calloc(&sc, room, 1);
+     int *todo = pcrec_scope_calloc(&sc, room, sizeof *todo);
+-    int all = 0, many = 0, hard = 0;
++    int all = 0, many = 0, hard = 0, easy_start = 0;
+     for (int i = 0; i < n; i++)
+         for (int k = 0; k < c[i].nway; k++) reach(c[i].way[k].go.to, seen, todo, &all);
++    const int first = all;
+     for (int i = 0; i < all; i++) {
+         const CodeState *s = ask(w, todo[i], &w->next);
+         many += ways_on(s) >= PCREC_WORDLIST_MIN_WAYS;
+         for (int k = 0; k < s->nway; k++) reach(s->way[k].go.to, seen, todo, &all);
+     }
+     if (many * 2 > all && pcrec_find_byte_rate_answers(w->m->cx))
+-        for (int i = 0; i < all; i++) hard += spread(w, ask(w, todo[i], &w->next));
++        for (int i = 0; i < all; i++) {
++            const bool is = spread(w, ask(w, todo[i], &w->next));
++            hard += is;
++            easy_start += !is && i < first;
++        }
+     pcrec_scope_close(&sc);
+-    return hard * 2 > all;
++    return hard * 2 > all && !easy_start;
+ }
+ 
+ static bool one_way(const CodeWriter *w, const Ways *c) { (void)w; return c->n == 1; }
