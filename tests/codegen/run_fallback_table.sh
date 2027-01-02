@@ -508,20 +508,20 @@ fwhy() {
 }
 fwhy seq-decl '^dfa over the emitted-size cap: [0-9]+ bytes \(limit 1000000\) at pattern offset 0$'
 # PCREC_MAX_ATTEMPT_DFA_CELLS (ruling R-11, lane walkfix, 2027-01-02): the DFA that tries one start at a
-# time is declined by its states times (classes + 24), before it is written. 435 words of ordinary letters
-# behind `.*` are under 104,000, 436 have 104,150. The rows that leave the machine as it is are not
+# time is declined by its states times (classes + 24), before it is written. 449 words of ordinary letters
+# behind `.*` are under 107,000, 450 have 107,200. The rows that leave the machine as it is are not
 # asked (no walker-tables, no drop-anchored, no drop-premul), nor the unroll ladder on the hybrid.
 W_LOW() { python3 -I -c 'import random, sys
 r = random.Random(11); L = "abcdefghiklmnoprstuvwxyz"; w = {}
 while len(w) < int(sys.argv[1]): w["".join(r.choice(L) for _ in range(r.randint(4, 9)))] = 1
 print("|".join(w))' "$1"; }
-fseq seq-cellin   trplain ok '(none)'                                          "^.*(?:$(W_LOW 435))"
-fseq seq-cellout  trplain ok 'decline-dfa-size@size'                           "^.*(?:$(W_LOW 436))"
-fwhy seq-cellout '^dfa over the emitted-size cap: 104150 cells \(limit 104000\) at pattern offset 0$'
-fseq seq-cellup   trplain ok '(none)'                                          "^.*(?:$(W_LOW 436))" --max-attempt-dfa-cells=104150
-fseq seq-celldfa  trplain refused 'refuse@size'                                "^.*(?:$(W_LOW 436))" --engine=dfa
-fseq seq-cellref  trplain refused 'refuse@size'                                "^.*(?:$(W_LOW 436))" --size-cap=refuse
-fseq seq-cellvm   trplain ok 'drop-prefilter@size'                             "^.*($(W_LOW 436))" -fno-vm-free-search
+fseq seq-cellin   trplain ok '(none)'                                          "^.*(?:$(W_LOW 449))"
+fseq seq-cellout  trplain ok 'decline-dfa-size@size'                           "^.*(?:$(W_LOW 450))"
+fwhy seq-cellout '^dfa over the emitted-size cap: 107200 cells \(limit 107000\) at pattern offset 0$'
+fseq seq-cellup   trplain ok '(none)'                                          "^.*(?:$(W_LOW 450))" --max-attempt-dfa-cells=107200
+fseq seq-celldfa  trplain refused 'refuse@size'                                "^.*(?:$(W_LOW 450))" --engine=dfa
+fseq seq-cellref  trplain refused 'refuse@size'                                "^.*(?:$(W_LOW 450))" --size-cap=refuse
+fseq seq-cellvm   trplain ok 'drop-prefilter@size'                             "^.*($(W_LOW 450))" -fno-vm-free-search
 fseq seq-cellucp  trplain ok 'decline-dfa-size@size'                           '(*UCP)^\p{L}{2,5}$' -e utf8
 # [K177, r183 CHK-2 and CON-1] 59 random eight-letter words under trlowsize
 # (VM code cap 31,920 B, total 60,000 B): the DFA is over the total cap after

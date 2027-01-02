@@ -453,7 +453,7 @@ static void usage(FILE *f)
           "  --max-attempt-dfa-cells=N\n"
           "                 RAISE the size a DFA that tries one start at a\n"
           "                 time may have: states times (byte classes + 24),\n"
-          "                 default 104,000. Over it the pattern goes to the\n"
+          "                 default 107,000. Over it the pattern goes to the\n"
           "                 VM, or, under --engine=dfa, is refused.\n"
           "                 Raise-only\n"
           "  --backtrack-frames=N  the resume-stack capacity. Default: sized\n"

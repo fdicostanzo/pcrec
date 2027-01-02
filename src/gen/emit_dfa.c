@@ -18184,10 +18184,11 @@ static CodeOut walk_write(const Walk *w, CandOne one, StrBuf *defs, StrBuf *b)
  * 238,089, and 150 Russian words, a DFA then, have 651,570.
  *
  * The 24 is the constant that fits the old sizes best, over 21,000 patterns and nine kinds
- * of word lists of 50 to 600 words, both encodings: with it the largest that was a DFA has
- * 103,044 and the smallest that went to the VM 99,495, five of 109 lying under the first.
- * PCREC_MAX_ATTEMPT_DFA_CELLS stands behind the first, so that no pattern left the DFA; the
- * 500 words have 117,350. docs/dev/lanes/walkfix_evidence/ceiling.py. */
+ * of word lists, both encodings. With it the largest machine that was a DFA then has 105,927
+ * (192 Chinese words; each kind asked for its last DFA, four draws of words), the smallest
+ * that went to the VM 99,495. PCREC_MAX_ATTEMPT_DFA_CELLS stands just behind the first, so
+ * that no pattern left the DFA; a few that were on the VM may now be one. The 500 words have
+ * 117,350. docs/dev/lanes/walkfix_evidence/ceiling.py and edge.py. */
 enum { ATTEMPT_STATE_CELLS = 24 };
 static unsigned long long attempt_cells(const Dfa *d)
 {

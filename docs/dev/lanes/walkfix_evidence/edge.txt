@@ -1,0 +1,40 @@
+main's last DFA of each family (words), its cells where over 104,000, and the last one of e943d5121, whose limit was 104,000; then seeds 5, 77, 2027
+byte ^.*(?:%s) a capital first 457 105376 now 450
+byte ^.*(?:%s) Russian 197 104937 now 194
+byte ^.*(?:%s) Chinese 206 105741 now 203
+byte ^[^,]*(?:%s)$ a capital first 457 105450 now 450
+byte \G.*?(?:%s) a capital first 457 105376 now 450
+byte \G.*?(?:%s) Russian 204 104709 now 202
+byte \G.*?(?:%s) Chinese 228 105741 now 223
+byte (?i)^.*(?:%s) Russian 197 104937 now 194
+byte (?i)^.*(?:%s) Chinese 206 105741 now 203
+utf8 ^.*(?:%s) 3 first letters 588 104160 now 587
+utf8 ^[^,]*(?:%s)$ a capital first 384 104076 now 383
+--
+byte ^.*(?:%s) a capital first 486 105524 now 472
+byte ^.*(?:%s) Russian 200 104823 now 197
+byte ^.*(?:%s) Chinese 203 105183 now 201
+byte ^[^,]*(?:%s)$ a capital first 485 105376 now 472
+byte \G.*?(?:%s) a capital first 485 105302 now 472
+byte \G.*?(?:%s) Russian 208 104994 now 205
+byte \G.*?(?:%s) Chinese 231 104997 now 227
+utf8 ^[^,]*(?:%s)$ a capital first 398 104076 now 397
+--
+byte ^.*(?:%s) a capital first 464 105524 now 451
+byte ^.*(?:%s) Russian 197 104595 now 196
+byte ^.*(?:%s) Chinese 192 105927 now 187
+byte ^[^,]*(?:%s)$ a capital first 463 105450 now 451
+byte \G.*?(?:%s) a capital first 464 105524 now 451
+byte \G.*?(?:%s) Russian 205 105165 now 203
+byte \G.*?(?:%s) Chinese 210 105834 now 206
+utf8 ^.*(?:%s) a capital first 393 104076 now 392
+utf8 \G.*?(?:%s) a capital first 393 104076 now 392
+--
+byte ^.*(?:%s) a capital first 479 105302 now 472
+byte ^.*(?:%s) Russian 200 104652 now 198
+byte ^.*(?:%s) Chinese 195 105648 now 191
+byte ^[^,]*(?:%s)$ a capital first 479 105376 now 472
+byte \G.*?(?:%s) a capital first 479 105302 now 472
+byte \G.*?(?:%s) Russian 210 104994 now 207
+byte \G.*?(?:%s) Chinese 215 105555 now 211
+--
