@@ -460,6 +460,12 @@ static uint32_t mass(const CodeWriter *w, const uint8_t set[32])
     return pcrec_find_pos_mass(pcrec_find_byte_rate(w->m->cx), set);
 }
 
+/* Do this compile's byte rates tell bytes apart? Not without any, nor with flat ones. */
+static bool rates_tell(const CodeWriter *w)
+{
+    return pcrec_find_tells(pcrec_find_byte_rate(w->m->cx));
+}
+
 /* What makes a state's next step hard to guess, in numbers (`spread`). Both are
  * measured on lists of words (docs/dev/lanes/wordcause_report.md, "What would mend
  * it"): a loop before the choice costs 0.4 cycles a byte where the likeliest way
@@ -486,7 +492,7 @@ static int ways_on(const CodeState *s)
 static bool spread(const CodeWriter *w, const CodeState *s)
 {
     if (ways_on(s) < PCREC_WORDLIST_MIN_WAYS) return false;
-    if (!pcrec_find_byte_rate_tells(w->m->cx)) return true;
+    if (!rates_tell(w)) return true;
     uint64_t most = mass(w, s->stay), all = most;
     for (int i = 0; i < s->nway; i++) {
         if (s->way[i].go.to < 0) continue;
@@ -551,7 +557,7 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
         many += on[todo[i]] >= PCREC_WORDLIST_MIN_WAYS;
         for (int k = 0; k < s->nway; k++) reach(s->way[k].go.to, seen, todo, &all);
     }
-    const bool ask_rates = many * 2 > all, tells = ask_rates && pcrec_find_byte_rate_tells(w->m->cx);
+    const bool ask_rates = many * 2 > all, tells = ask_rates && rates_tell(w);
     for (int i = 0; ask_rates && i < all; i++) {
         const CodeState *s = ask(w, todo[i], &w->next);
         if (tells) hard += spread(w, s);
@@ -717,7 +723,7 @@ static bool stays_and_back(const CodeWriter *w, const CodeState *s)
         if (on) return false;
         on = &s->way[i];
     }
-    return !on || (pcrec_find_byte_rate_tells(w->m->cx) &&
+    return !on || (rates_tell(w) &&
                    (uint64_t)mass(w, back->in) * 100 >= (uint64_t)mass(w, on->in) * PCREC_NEWLINE_LOOP_PERCENT);
 }
 static bool stays_any(const CodeWriter *w, const CodeState *s) { (void)w; (void)s; return true; }

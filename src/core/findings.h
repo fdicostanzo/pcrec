@@ -307,12 +307,6 @@ const uint32_t *pcrec_find_byte_rate(Ctx *cx);
  * rule a pick answered by and must not test a rate pointer. */
 bool pcrec_find_byte_rate_answers(Ctx *cx);
 
-/* Does a byte-rate table answer that tells bytes apart? NONE: no. A flat table, every
- * byte as frequent as every other, is no more a claim about a text than none, and
- * answers alike. For a choice that needs to know which bytes are the frequent ones, and
- * has a rule of its own where nobody knows. */
-bool pcrec_find_byte_rate_tells(Ctx *cx);
-
 /* ---- THE OFFER: one query's state for the kit's analysis object ----------
  * ([WINDOW-E1], window_contract.md §3.2 T-KIND, §3.7.1).
  *
@@ -383,6 +377,12 @@ int pcrec_find_pos_pick(const uint32_t *rate, const unsigned char *const *cand,
  * unknown, so no density claim. Identity (p == q) is not a density fact and
  * stays the caller's own conjunct, ahead of this call. */
 bool pcrec_find_no_commoner(const uint32_t *rate, int p, int q);
+
+/* TELLS: do the rates tell bytes apart, so that a share of them is a claim about a
+ * text? NONE: no. A flat table, every byte as frequent as every other, claims no more
+ * than none does, and answers alike. For a choice that needs to know which bytes are
+ * the frequent ones, and has a rule of its own where nobody knows. */
+bool pcrec_find_tells(const uint32_t *rate);
 
 /* MASS: the rate summed over a SET (`set[b]` nonzero for a member), capped at
  * 1,000,000. NONE: the mass under the UNIFORM rate, floor(k * 10^6 / 256)
