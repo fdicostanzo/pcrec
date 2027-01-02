@@ -536,9 +536,9 @@ static bool many_choices(const CodeState *s, const int *on)
  * of ways is all there is, and it does not do: under utf8 `.` alone has seven, so that
  * `^.*healthcheck` has five or more in 65 % of its states. There a QUARTER of the states
  * must have many ways to states with a choice of their own. Of the walks with many ways
- * in half of their states, no other pattern has one such state; two words have 11 %,
- * four and more 24 % and up, in any script whose letters take one or two bytes
- * (docs/dev/lanes/walkutf_report.md).
+ * in half of their states, those of one word behind a free run have no such state and
+ * two words have 11 % at most; eight words and more have 29 % and up, letters of two
+ * bytes included (docs/dev/lanes/walkutf_report.md).
  *
  * The rates are asked for last, since an artifact names the rates it was made with. */
 static bool word_list(CodeWriter *w, const CodeStart *c, int n)
