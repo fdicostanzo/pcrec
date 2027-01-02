@@ -156,7 +156,7 @@ Read in gcc's text for each pattern, then one thing changed (`why.py`, `causes_c
 
 ## STATE AT HANDOFF
 
-- Everything is committed and pushed on lane/walkfix. Nothing of mine runs on the box. owed: 142-walkfix-causes-gcc, in the queue. It reads `why.py`, `CAUSES_RULE.md` and lab.py in this worktree and its programs in scratch/walkfix3/why4, and refuses if one has changed: **keep the worktree until it has run.** Jobs 121 and 122 have run; scratch/walkfix may go after 142, which needs scratch/walkmend/job120b as well.
+- Everything is committed and pushed on lane/walkfix. Nothing of mine runs on the box. owed: 142-walkfix-causes-gcc, in the queue. It reads `why.py`, `CAUSES_RULE.md` and lab.py in this worktree and its programs in scratch/walkfix3/why4, and refuses if one has changed: **keep the worktree until it has run.** The jobs 121-walkfix-lists-gcc and 122-walkfix-long-gcc have run and are read (v121.txt, v122.txt). The last ruling applied is R-12. scratch/walkfix may go after 142, which needs scratch/walkmend/job120b as well.
 - The cloud runs `test` and `mechrows` are started from the tip as my last act; the handback names the branches.
 - The two identity pins name 6db61ca52, the last commit that moves src; the landing sets them to its merge.
 - **For main and the owner:** the proposals of the causes, 1 to 6. F3 (job 121: a loss). F9's line for the plan.
