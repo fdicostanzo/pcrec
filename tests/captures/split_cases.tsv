@@ -29,7 +29,7 @@ c3-prefilter	-	-	vm	VM_PREFILTER=none	!decline-split	([a-z]*)	a|bc1
 c3-prefilter	-	-fprefilter	split	VM_PREFILTER=hybrid	-	([a-z]*)	a|bc1
 declined	u	-	vm	VM_PREFILTER=none	fallback \S+ decline-split.*fb-split$	(\p{L}{4})x	abcdx|éabcx
 plain	u	-	split	-	-	^(\p{L}{3})$	abc|éab
-declined	u	-	vm	VM_PREFILTER_LANG=count-collapsed	fallback \S+ decline-split.*fb-split-term$	^(\p{L}{10})$	abcdefghij|éabcdefghi
+declined	u	-	vm	VM_PREFILTER_LANG=count-collapsed	fallback size decline-split.*fb-split$	^(\p{L}{10})$	abcdefghij|éabcdefghi
 declined	u	-	vm	VM_PREFILTER_LANG=count-collapsed	fallback \S+ decline-split.*fb-split$	(\p{L}{3}\p{N}{3})	abc123|éab123
 declined	u	-	vm	-	fallback \S+ decline-split.*fb-split-term$	(\w{30})\p{L}{10}	-
 c4-exact	-	-fprefilter-collapse	vm	VM_PREFILTER_LANG=count-collapsed	!decline-split	x([a-z]{3})y	xabcy|xaby
