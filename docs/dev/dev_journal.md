@@ -30642,3 +30642,11 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
   Job 130 (44,958 patterns, before the start value): one hang, cured on the current text. r459: all three critics are done,
   the coordinator verifies; main point so far: class z changes the code of 7 corpus patterns only, and `\b(\d{4})\b` is not
   among them. Kit: causes of 114's losses in five groups, job 141 next night. Job 140 runs since 03:30.
+- 05:23: r459 filed and ruled HELD (8fe9b1f47, pushed): the kit's one-class loop waits for job 141. walkfix delivered at
+  626e5ea31; mechrows (15), recidentity and growth GREEN; test 17 of 18 shards, asan and ubsan shard 4 red, all by one
+  outdated row of split_cases.tsv. Critic round r458 on it: 11.8 M questions, no wrong answer, but NOT landed: large DFAs of
+  main leave the DFA and an `&` pattern is refused (F1), the cells limit 107,000 is under main's largest DFA, 108,630 (F2),
+  gcc 14 and 15 take 2.8 s at N = 200 of `^(?:\d{1,N}[;,])*` and about 30 s at 400 (F3, not K294's cause).
+  LESSON: "nothing leaves the DFA" had been asked of word lists and the corpus only, not of extreme machine shapes.
+- IN FLIGHT: lane walkfin (r458's fixes, ruling R-1, from 626e5ea31; step 1 committed, job 143 to queue), cloud axes, asan,
+  ubsan of 626e5ea31, job 140 (kit); jobs 141, 142 after 01:05 next night.
