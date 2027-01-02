@@ -1,9 +1,9 @@
-NOT FILED. Draft for gcc.gnu.org/bugzilla, product gcc, component tree-optimization, version 15.2.0, keyword compile-time-hog.
+NOT FILED. Ready. For gcc.gnu.org/bugzilla, product gcc, component tree-optimization, version 15.2.0, keyword compile-time-hog.
 
-Summary: [15/16 Regression?] compile time exponential in the number of mutually dependent PHIs in VRP (fold_using_range::range_of_phi), switch/goto state machine; trunk is fine
+Summary: [14/15/16 Regression] compile time exponential in the number of mutually dependent PHIs in VRP (fold_using_range::range_of_phi), switch/goto state machine; trunk is fine
 
-This is already cured on trunk. The report asks for a testcase and, if the change is suitable, for a backport to the 15 and 16 branches.
-[BEFORE FILING: put "Regression" in the title only if an older release, for instance 12 to 14, compiles repro.c quickly; otherwise drop it.]
+gcc 13 compiles this at once, 14, 15 and 16 do not finish, and trunk is cured. The report asks for a testcase and, if the change is
+suitable, for a backport to the release branches.
 
 The attached function does not finish compiling at -O2, -O3, -Os or -Oz. It has 18 labels, each with a switch that can jump to all
 of them, and one variable x that only ever holds the constants 1 and 2.
@@ -63,7 +63,14 @@ about deep recursion, not about time. The change is not in the gcc-16 branch (16
 Searched and not the same, as far as I can tell: PR128905 and PR129117 (exponential through two-operand statements; this function has none
 on x), PR127094 (repeated visits in the PHI analyzer), PR128082 (FRE, switch dispatch loop), PR121206 (bitmasks of ranges).
 
-Other versions, x86-64 at -O3 on Compiler Explorer, 2027-01-01: 16.2 is stopped by its limit of 20 s; trunk finishes at once.
+Versions, x86-64 at -O3:
+
+  13.1     finishes at once                          (Compiler Explorer)
+  14.1     does not finish                           (Compiler Explorer)
+  15.2.0   does not finish, also at -O2, -Os, -Oz    (killed after 10 s here)
+  16.2     does not finish, stopped after 20 s       (Compiler Explorer)
+  trunk    finishes at once                          (Compiler Explorer, 2027-01-01)
+
 All figures above are from 15.2.0.
 
 $ gcc -v
