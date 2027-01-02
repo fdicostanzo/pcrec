@@ -69,7 +69,7 @@ window_ren.c	ren_fn	data	-	T-FRAME	- (R-64 U2', walk_vector.md §0, §3.4.3: THE
 window_find.c	wv_define	fn	-	T-FRAME	- (R-64 U3, walk_vector.md rev 4.1 §3.4, §4.2: the walk's vector LEVEL ladder, kit_walk over wv_table (wfWV) for the top admitted level whose fit test holds, then the rungs below it)
 window_find.c	wv_table	data	-	T-FRAME	- (R-64 U3: the walk's level rows, table wfWV, walked by kit_walk in wv_define; its rows are formlevels.def's FLV_WV_*)
 window_ren.c	ren_loop	data	-	T-FRAME	- (R-67 U1, walk_loop.md §3: THE loop slot's rows, table wfl, walked by kit_walk after the function slot holds: walk-loop names a B-walk site's whole search loop as the use of one file-scope macro whose define holds its own `#if`)
-window_ren.c	loop_walk_holds	fn	-	T-FRAME	- (R-67 U1, walk_loop.md §3: the loop slot's one predicate, over the site's facts alone (D252): the function slot's walk-fn, B-walk, 1 to 4 compares, the plain resume, a core offset >= 0, the stop at d >= 0)
+window_ren.c	loop_walk_holds	fn	-	T-FRAME	- (R-67 U1, walk_loop.md §3: the loop slot's one predicate, over the site's facts alone (D252): the function slot's walk-fn, B-walk, 1 to 4 compares, the plain resume, the window's bound at the candidate (w = 0) and the stop there (d = 0), R-69 v2 class z, lane r69z1)
 window_frame.c	wf_plan_site	fn	-	T-FRAME,T-STREAM	- (plan_frame.md 3.0a: THE plan function, wf_prepare's selection moved in: Table E, then the pieces' rows and Table S)
 window_ren.c	ren_find	fn	-	T-FRAME	- (3.0a: the renderer tables' ONE accessor)
 window_ren.c	ren_search	data	-	T-FRAME	- (3.0a: THE search renderer table, its E-find rows and the composer's E-stmt rows)

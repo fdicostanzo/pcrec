@@ -497,9 +497,14 @@ static const kit_table wf_fntable = { "wfn", RN_N, rn_ct, NULL, NULL, rn_holds, 
  * or condition here names a compiler; the `#if` is the form's macro's): the
  * function slot holds walk-fn over B-walk (never B-walk-table, LOOP-7), the
  * stop's test writes 1 to WF_WALK_LOOP_CMPS compares, the stream is the
- * plain resume, the bound is `C + w < N` (a core offset >= 0) and the stop's
- * offset d is >= 0 (§2.2: d < 0 keeps today's text). An empty slot (denied,
- * or a fact fails) leaves today's loop, byte for byte. */
+ * plain resume, and the site is of class z: the window's bound is `C < N`
+ * (w, its largest core offset, is 0) and the stop is at the candidate (its
+ * offset d is 0). R-69 version 2 (lane r69z1): the frozen timing (job 114,
+ * docs/dev/lanes/r69btime_rule.md on lane/memfn-r69bt) judged the two
+ * classes apart; c.z (w = d = 0) HOLDS, c.wd (w > d) FAILS, and a failed
+ * class keeps today's text. So a site with w > 0 (and so any d > 0) takes
+ * no row here. An empty slot (denied, or a fact fails) leaves today's loop,
+ * byte for byte. */
 
 /* The loop slot's compare band: 1 to 4 written compares (kit_set_cmps).
  * loopwhy's frozen second rule's band (docs/dev/lanes/loopwhy_rule.md) and
@@ -516,15 +521,16 @@ static int loop_walk_holds(const void *x)
     const unsigned k = kit_set_cmps(w->set[w->stop_ix]);
     return fx->fnslot == &ren_fn[RN_WALK] && fx->srch == &ren_search[RB_WALK] && k >= 1 &&
            k <= WF_WALK_LOOP_CMPS && table_s(fx->pick, E_FIND, NULL, &st) == ST_ONE &&
-           st == WF_ST_RESTART && w->ncore && w->chi >= 0 && w->off[w->stop_ix] >= 0;
+           st == WF_ST_RESTART && w->ncore && w->chi == 0 && w->off[w->stop_ix] == 0;
 }
 enum { RL_WALK, RL_N };
 static const ren_fn_row ren_loop[] = {
     [RL_WALK] = { "walk-loop", "walk-loop", &wf_loop_ct, loop_walk_holds, wf_loop_call,
                   wf_loop_define,
-                  "B-walk under walk-fn, 1 to 4 compares, the plain resume, a core offset >= 0 and "
-                  "the stop at d >= 0: the loop as the use of `<UP>_MF<h>_WL`, whose define holds "
-                  "the one loop over the candidate and today's loop, chosen by its own `#if`" },
+                  "B-walk under walk-fn, 1 to 4 compares, the plain resume, the window's bound at the "
+                  "candidate (w = 0) and the stop there (d = 0): the loop as the use of "
+                  "`<UP>_MF<h>_WL`, whose define holds the one loop over the candidate and today's "
+                  "loop, chosen by its own `#if` (today's loop alone where the test is `(1)`)" },
 };
 _Static_assert(sizeof ren_loop / sizeof *ren_loop == RL_N, "every loop slot row is declared");
 

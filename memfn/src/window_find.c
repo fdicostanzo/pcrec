@@ -730,6 +730,9 @@ int wf_loop_define(mf_art *art, wf_rc *rc, mf_sink *out)
      * landing's stop-path listing, walk_bound.md §4.3, only reads it once).
      * SO A LATER COMPILER OWES A TIMING TOO, because the check reads our
      * text only. */
+    /* The row admits w = d = 0 sites only (loop_walk_holds, lane r69z1: class c.wd FAILED job
+     * 114 and keeps today's text), so LIM is `S + N` at every site written today; the d > 0
+     * spelling stays the form's general text, reached by no site. */
     kb_init(&lim, art->a);              /* LIM: P < L is the walk's bound C + d < N */
     if (d > 0) kb_printf(&lim, "%s + (%s > %d ? %s - %d : 0)", rc->S, rc->N, d, rc->N, d);
     else       kb_printf(&lim, "%s + %s", rc->S, rc->N);

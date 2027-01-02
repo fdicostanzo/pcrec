@@ -198,7 +198,8 @@ MF_OPT("walk-vector-q16", MF_OPT_DENY, MF_B_ANY, MF_L_SIMD,
  * input), named by what the caller sees (D174), with no flags-word bit. */
 MF_OPT("walk-loop", MF_OPT_DENY, MF_B_ANY, MF_L_SCALAR,
        "the window search's byte walk and its window test are also written as one loop, where the "
-       "walk tests one to four compares, and the compiler that builds the artifact picks the form "
+       "walk tests one to four compares at the candidate itself and the window holds no later "
+       "position, and the compiler that builds the artifact picks the form "
        "in its own text (the same answers either way; on some input the one loop is slower); "
        "denied, the artifact's text is the build before's, byte for byte")
 /* R-38 Part D (part_d.md rev 4 §5.1 D2 [r1pd F6]; D174 name): the run
