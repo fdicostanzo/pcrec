@@ -42,7 +42,7 @@ WALK = [
     ('two sets of as many intervals, each too mixed for one compare', [(SET2, None)]),
     ('the byte 255, in a set and out of it', [(r'^[^\xff]+', None), (r'^(?:\xffa|a|bb)$', None)]),
     ('a list of words behind a free run: a letter stays beside many ways, and is one of them (review r453 F1)', [
-        (WORDS[0], None), (WORDS[1], None), (WORDS[2], None), (WORDS[3], None), (r'^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$', None), (WORDS[4], None)]),
+        (WORDS[0], None), (WORDS[1], None), (WORDS[2], None), (WORDS[3], None), (r'^(?:x|aa|bb|cc|dd|ee|ff)*$', None), (r'^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$', None), (WORDS[4], None)]),
     ('lists of words again, each state a jump by a table: ends, a group, a second walk', [
         (WORDS2[0], None), (WORDS2[1], None), (WORDS2[2], None), (WORDS2[3], None), (WORDS2[4], None)]),
     ('a list of words that can match at the end of the text, where the walk may begin (review r457 F6)', [(WORDS3, None)]),
@@ -79,6 +79,7 @@ OWN.update({p: ['eerror', 'errerror', 'an error and a warning', 'ffatal', 'ppani
 OWN[WORDS3] = ['', '\n', 'ab', 'ab\n', 'error\n', 'error\n\n', 'error', 'aberror\nfatal\n', 'xfailed\ndenied', 'error\nab\n', 'panic\npanic\npani\n', 'E\n']
 OWN[r'^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$'] = ['xx\nxaa', 'aa\n\nbb\n', 'x\n', '\n', '\n\n', '', 'xxxcc\n\n', 'a', 'xa', 'aabb\nc', 'bbx\nx\nx', 'x\n\ny', 'aaaa', 'aaa', 'ddx\neeffx', 'eed\n', 'xddee\n']
 OWN.update({p: ['', ';', '1', '1;', '12,', '1;2', '1;2,', '12;34,\n', '\n', '1;\n', '1;\n\n', '12345678901234;', '123456789012345;', '12345678901234;1;', '1;123456789012345;', '1;;', 'a1;', '1;a'] + [(n, '12;3,45;') for n in range(1, 9)] for p in MANY})
+OWN[r'^(?:x|aa|bb|cc|dd|ee|ff)*$'] = ['', 'x', 'xx', 'xxaa', 'aaxx', 'aax\n', 'xxbbxccx', 'xa', 'xaxa', 'xxy', 'ffxxxxxee\n', 'xx\nx', 'xxxd', 'a']
 OWN[WORDS[4]] = ['eRrOr', 'EERROR', 'ffAtal Panicc', 'WWARNINGe', 'Errorr\nFATAL', 'x\nfAilEd', 'DeniedenIedd', 'timeouT', '', 'E', 'RREFUSED\n', 'warnin']
 
 

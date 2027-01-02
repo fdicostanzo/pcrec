@@ -205,6 +205,10 @@ ENTRY = re.compile(rb'goto \*\(at == \w+ \? &&\w+ : &&s\d+\);')
 for p, want in ((b'^.*(?:%s)' % W8, 1), (b'^[a-z]*(?:%s)$' % W8, 1), (rb'^[a-z]*(?:(?:%s)\n)*$' % W8, 0), (b'^.*(?:error|warning|fatal)', 0)):    # the third may match at the text's end, which writes; the fourth has no table
     n = len(ENTRY.findall(write(p)[0]))
     say(n == want, 'the start of %s enters its state by an address %d times, %d expected' % (p.decode(), n, want))
+# The walk that finds groups has registers that nobody reads before a write. Where it jumps by a table gcc does not see that and would warn, so they begin with 0 there; elsewhere with nothing.
+for p, first in ((b'^.*(%s)' % W8, b' = 0'), (rb'(x+)(?:(a)|(b)|(c))', b'')):
+    text, _ = write(p, '--engine=dfa'); regs = re.findall(rb'\n    ptrdiff_t r\d+( = \d+)?;', text)
+    say(len(regs) > 0 and set(regs) == {first}, 'the %d registers of %s begin with %s' % (len(regs), p.decode(), first.decode()[3:] or 'nothing') + ('' if set(regs) == {first} else ': %r' % regs))
 # The range: a list of 300 words is a DFA by default, with byte rates and without (main before the one writer: 441 and 355 words; without row `table`: 160 and 120).
 rnd, words = random.Random(7), set()
 while len(words) < 300:

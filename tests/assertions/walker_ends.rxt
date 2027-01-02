@@ -3198,6 +3198,23 @@ ns 7 "error ffatal panic"
 ns 13 "error ffatal panic"
 ns 18 "error ffatal panic"
 
+pattern ^(?:x|aa|bb|cc|dd|ee|ff)*$
+features all
+m "" 0 0
+m "x" 0 1
+m "xx" 0 2
+m "xxaa" 0 4
+m "aaxx" 0 4
+m "aax\x0a" 0 3
+m "xxbbxccx" 0 8
+n "xa"
+n "xaxa"
+n "xxy"
+m "ffxxxxxee\x0a" 0 9
+n "xx\x0ax"
+n "xxxd"
+n "a"
+
 pattern ^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$
 features all
 m "xx\x0axaa" 0 6
