@@ -160,13 +160,13 @@ FORMS = [   # (pattern, levers, a step of most states a table, or how many steps
     (b'^.*(%s)' % W8, (), True, False),                                                           # with the walk that finds its group
     (b'^.*(?:error|warning|fatal)', (), False, False), (b'(?m)^.*(?:error|warning|fatal|panic)', (), (20, 1), False),   # three first letters are too few for the free run, four are not (review r457 F2, job 121)
     (b'^[^,]*(?:(?:error|warning|fatal),)?$', (), False, False),                                    # .. and the newline that comes back is no letter
-    (b'^level=.*(?:error|warning|fatal)', (), False, False), ('^.*(?:erreur|échec|panne)\\b'.encode(), (), False, False),   # the same words where other states are more than half: not words of rare bytes
+    (b'^level=.*(?:error|warning|fatal)', (), False, False), ('^.*(?:erreur|échec|panne)\\b'.encode(), (), False, False),   # the same words where other states are more than half, and words of which one begins with a letter of two bytes
     (rb'^\d{4}-\d\d-\d\d .*(?:%s)' % W8, (), True, False),                                         # the free run decides, not what stands in front of it
     (b'^.*(?:%s)' % W8, ('-e', 'utf8'), True, False), (b'^[a-z]*(?:%s)$' % W8, ('-e', 'utf8'), True, False),      # no byte rates: by the number of ways
     (b'^.*(?:%s)' % W8, FLAT, True, False), (b'^[a-z]*(?:%s)$' % W8, FLAT, True, False),                             # flat rates answer as none
     ('^.*(?:ошибка|сбой|паника|тревога|запрет|авария|утечка|разрыв)'.encode(), ('-e', 'utf8'), True, False),   # words of two-byte letters
-    # words of bytes the rates call rare: capitals, digits, two-byte letters (half of their states stand inside a letter), and five words just below the largest share (ruling R-5)
-    (b'^.*(?:GET|POST|PUT|DELETE|HEAD|PATCH|TRACE|OPTIONS)', (), True, False), (b'^.*(?:1204|3391|5520|7782|9043|2267|4410|8125)', (), True, False),
+    # words of bytes the rates call rare: none of them is a list for the rates (job 122), but those of two-byte letters are one by the number of ways, half of their states standing inside a letter
+    (b'^.*(?:GET|POST|PUT|DELETE|HEAD|PATCH|TRACE|OPTIONS)', (), (0, 30), False), (b'^.*(?:1204|3391|5520|7782|9043|2267|4410|8125)', (), (0, 32), False),
     ('^.*(?:ошибка|сбой|паника|тревога|запрет|авария|утечка|разрыв)'.encode(), (), (36, 38), False), (b'^.*(?:mon|sun|warning|panic|10)$', (), (0, 16), False),
     (b'^.*healthcheck', ('-e', 'utf8'), False, False), (b'(?m)^.*healthcheck', ('-e', 'utf8'), False, False),        # many ways, those of `.` above 0x7F: no list
     (b'(?m)^(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)$', ('-e', 'utf8'), False, False),

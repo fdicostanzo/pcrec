@@ -51,7 +51,7 @@ struct CodeWriter {
     int                now;         /* the state being written */
     bool               table;       /*   its ways are the row `table`'s */
     bool               asked, list; /* `word_list` was asked; its answer */
-    bool               rare;        /* .. by the number of ways, for words of rare bytes */
+    bool               wide;        /* .. by the number of ways, for words whose letters are several bytes */
     bool               checked;     /* `--harness=state-records` */
     uint8_t           *held;        /*   by state: its record was held to the header */
     int                nheld;       /*   how many */
@@ -546,6 +546,15 @@ static int home_of(const int *todo, int n, const int *into, const uint8_t *stays
     return home;
 }
 
+/* Do the words behind the free run `s` begin with a byte of no ASCII letter: is each of
+ * its ways to a state other than `s` one of bytes from 0x80 on? */
+static bool begins_wide(const CodeState *s, int self)
+{
+    for (int i = 0; i < s->nway; i++)
+        if (s->way[i].go.to >= 0 && s->way[i].go.to != self && count(s->way[i].in, 0, 0x7F)) return false;
+    return ways_but(s, self) > 0;
+}
+
 /* Is the machine, walked from the start `c[0..n)`, a search for many words at once:
  * is the next step hard to guess in more than half of its states, and in the one it stands
  * in most (`home_of`) likewise?
@@ -573,16 +582,13 @@ static int home_of(const int *todo, int n, const int *into, const uint8_t *stays
  * utf8 that of `.` always has many ways, and that of words in two-byte letters has one or
  * two, which go to hundreds of letters.
  *
- * WORDS OF BYTES THE RATES CALL RARE, capitals, digits, letters of two bytes: to the rates
- * the next step is easy to guess, nearly every byte leads back to the free run. So it is
- * in most texts; in one that is full of such words it is not, and as switches these lists
- * end as a DFA at a third of the length. They are judged as without rates, by the states
- * that have many ways to choices, and then jump by the number of ways too (`rare`). Half
- * of their states stand inside a letter of two bytes, so nothing is asked of the others.
- * No pattern of one word or none has such states in more than 6 % here. The rates call
- * the words rare where they find at most half of the states with many ways hard: of the
- * states with many ways, not of all, for fixed bytes in front of a list
- * (`^level=.*(?:error|warning|fatal)`) would hide that they know its words well.
+ * WORDS WHOSE LETTERS ARE SEVERAL BYTES (`begins_wide`), with rates: those count the first
+ * byte of such a letter for rare, and half of the states stand inside a letter. They are
+ * judged as without rates, by the states that have many ways to choices, and then jump by
+ * the number of ways too (`wide`): 5 % fewer cycles on texts of such words, 16 % on others
+ * (job 122, docs/dev/lanes/walkfix_report.md). Words in capitals or digits, rare as well,
+ * are no list here: by the table they cost 26 to 54 % more on ordinary texts, where the
+ * free run's loop passes nearly every byte.
  *
  * The rates are asked for last, since an artifact names the rates it was made with. */
 static bool word_list(CodeWriter *w, const CodeStart *c, int n)
@@ -610,19 +616,19 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
     for (int i = 0; i < all; i++) choices += many_choices(ask(w, todo[i], &w->next), on);
     const bool ask_rates = many * 2 > all || choices * 4 > all, tells = ask_rates && rates_tell(w);
     for (int i = 0; tells && i < all; i++) hard += spread(w, ask(w, todo[i], &w->next));
-    w->rare = tells && hard * 2 <= many && choices * 4 > all;
     const int home = tells ? home_of(todo, all, into, stays) : -1;
     const CodeState *h = home >= 0 ? ask(w, home, &w->next) : NULL;
     if (h && (ways_but(h, home) < PCREC_WORDLIST_MIN_FIRST || !none_likely(w, h))) hard = 0;
+    w->wide = h && choices * 4 > all && begins_wide(h, home);
     pcrec_scope_close(&sc);
-    return tells ? hard * 2 > all || w->rare : many * 2 > all && choices * 4 > all;
+    return tells ? hard * 2 > all || w->wide : many * 2 > all && choices * 4 > all;
 }
 
 /* Does `s` jump by the table? Every reader of that asks here: the state's own rows, by
  * `w->table`, and a start that enters it by an address. */
 static bool by_table(const CodeWriter *w, const CodeState *s)
 {
-    return w->list && (w->rare ? ways_on(s) >= PCREC_WORDLIST_MIN_WAYS : spread(w, s));
+    return w->list && (w->wide ? ways_on(s) >= PCREC_WORDLIST_MIN_WAYS : spread(w, s));
 }
 
 static bool one_way(const CodeWriter *w, const Ways *c) { (void)w; return c->n == 1; }
