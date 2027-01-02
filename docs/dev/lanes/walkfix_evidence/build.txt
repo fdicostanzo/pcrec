@@ -1,0 +1,44 @@
+patterns 89, bad 0; cells 566; calls an arm compared with main 41276489, matches 5796760, again in the placed programs 27483126
+set, first letters, words: patterns; the text of 5f2d750ff is another than unit C's; F2 moves it; F2's text is unit C's, one of its own; object bytes main / unit C / 5f2d750ff / F2, summed
+  many    2  2:  5;  0;  0;  5,  0; 22730 / 19549 / 19549 / 19549
+  many    3  3:  8;  8;  8;  8,  0; 41473 / 35692 / 40103 / 35692
+  many    4  4:  5;  5;  5;  5,  0; 34020 / 27919 / 33516 / 27919
+  many    5  5:  5;  5;  0;  0,  0; 44316 / 34135 / 43100 / 43100
+  many    6  6:  5;  5;  0;  0,  0; 48084 / 36796 / 46708 / 46708
+  many    8  8:  8;  8;  0;  0,  0; 96150 / 69318 / 94814 / 94814
+  many   12 12:  5;  5;  0;  0,  0; 86660 / 61404 / 84084 / 84084
+  three   3  4:  5;  5;  5;  5,  0; 30700 / 24703 / 29210 / 24703
+  three   3  5:  5;  5;  5;  5,  0; 31636 / 25271 / 30098 / 25271
+  three   3  6:  5;  5;  5;  5,  0; 31676 / 25311 / 30170 / 25311
+  three   3  8:  8;  8;  8;  8,  0; 64054 / 46243 / 59342 / 46243
+  three   3 12:  5;  5;  5;  5,  0; 60084 / 41500 / 53916 / 41500
+  four    4  5:  5;  5;  5;  5,  0; 37644 / 30087 / 37012 / 30087
+  four    4  6:  5;  5;  5;  5,  0; 38644 / 30703 / 37964 / 30703
+  four    4  8:  5;  5;  5;  5,  0; 45188 / 33135 / 44380 / 33135
+  four    4 12:  5;  5;  5;  5,  0; 57932 / 42116 / 56596 / 42116
+cells by kind of text {'M': 89, 'L': 89, 'E': 86, 'PM': 89, 'PF': 89, 'W': 89, 'T': 35} with fewer different texts than 32,768: {'E': 86, 'PM': 89}
+
+real	10m15.078s
+user	0m0.096s
+sys	0m0.023s
+LISTING: patterns 89, programs 1068, arms of a pattern 524, placed functions 1048
+  Zt: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 89
+  Zu: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 89
+  Zb: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 89
+  Zc: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 89
+  Zm: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 84
+  Zn: patterns whose functions take 1, 2, 3, 4 offsets: 0, 0, 0, 84
+  EVEN: 0 arms of a pattern are not at 0, 16, 32, 48 equally often
+alignments gcc wrote inside placed functions; to 64: the code from there on keeps its place whatever the padding; to 32: it has two places
+  dfa Zt:  89 patterns; to 64:  35; to 32 but not 64:   0; none:  54; with a runnable function in .text.unlikely:   0
+  dfa Zu:  89 patterns; to 64:  35; to 32 but not 64:   0; none:  54; with a runnable function in .text.unlikely:   0
+  dfa Zb:  89 patterns; to 64:   0; to 32 but not 64:  49; none:  40; with a runnable function in .text.unlikely:  11
+  dfa Zc:  89 patterns; to 64:   0; to 32 but not 64:  49; none:  40; with a runnable function in .text.unlikely:  11
+  dfa Zm:  84 patterns; to 64:  26; to 32 but not 64:   0; none:  58; with a runnable function in .text.unlikely:   4
+  dfa Zn:  84 patterns; to 64:  26; to 32 but not 64:   0; none:  58; with a runnable function in .text.unlikely:   4
+  vm  Zt:   0 patterns; to 64:   0; to 32 but not 64:   0; none:   0; with a runnable function in .text.unlikely:   0
+  vm  Zu:   0 patterns; to 64:   0; to 32 but not 64:   0; none:   0; with a runnable function in .text.unlikely:   0
+  vm  Zb:   0 patterns; to 64:   0; to 32 but not 64:   0; none:   0; with a runnable function in .text.unlikely:   0
+  vm  Zc:   0 patterns; to 64:   0; to 32 but not 64:   0; none:   0; with a runnable function in .text.unlikely:   0
+  vm  Zm:   0 patterns; to 64:   0; to 32 but not 64:   0; none:   0; with a runnable function in .text.unlikely:   0
+  vm  Zn:   0 patterns; to 64:   0; to 32 but not 64:   0; none:   0; with a runnable function in .text.unlikely:   0

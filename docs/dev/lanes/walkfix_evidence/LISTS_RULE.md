@@ -4,7 +4,7 @@
 - F2: in a list whose words begin with three or four letters, the deep states jump by a table and the start state, where the walk spends its time, keeps loop and `switch`. Is that dearer than unit C's text? The fix (`f2.diff`): no list where a state that the start enters is not itself `spread`.
 - F3: `(?m)^[^,]*(8 words)$` and its class: the free run holds the newline, and `$` stands behind the list. Is the list's text dearer than main's there?
 
-**What is timed.** 88 patterns (`job121.py`, ROWS): three sets of words, by the number of first letters, in five forms, and F3's class with the same lists without the `$`. Two words (no list in any arm) are the control.
+**What is timed.** 89 patterns (`job121.py`, ROWS): three sets of words, by the number of first letters, in five forms, and F3's class with the same lists without the `$`. Two words (no list in any arm) are the control.
 Texts as job 115: 32,768 a cell, each once a round; `M L E` from the walk, `PM PF` pieces of 31 letters of prose, `T` find-all, `W` 2,600 letters of prose with a word at the end. All with `-e byte`.
 Arms, each with its twin: main (786e8782c, the source of c51bc6c0a for these patterns), unit C alone (97c4f6dde), 5f2d750ff, and 5f2d750ff with `f2.diff`. An arm whose text is another arm's gets no program of its own: its numbers are that arm's.
 Twelve placements, every placed function three times at each of 0, 16, 32, 48, asked from nm before any cycle and refused otherwise.
@@ -12,6 +12,8 @@ Twelve placements, every placed function three times at each of 0, 16, 32, 48, a
 **Seen before this was written:** the results of jobs 112 and 115, which have lists of 8, 20 and 72 words with many first letters; the critic's instruction counts. No cycle of a list of 3 to 6 words, and none of F3's class.
 
 **The marks.** A cell is the median over the placements; an arm's value is the mean of its twins. Over a class of cells, text a against text b is `DEARER` if the median difference is over 2 % and over the noise in percent, and over 0.5 cycles and over the noise in cycles; `CHEAPER` the same downwards; else `even`. The noise is the median distance of the twins, the larger of the two arms.
+
+Cells with fewer than 1,024 different texts (every `E`, about half of `PM`) are printed by themselves and decide nothing: the processor learns them.
 
 **F2.** Asked of the cells that the fix moves, 5f2d750ff against the fix, for each number of first letters: all its cells, and its cells by kind of text.
 

@@ -64,7 +64,7 @@ def load(O):
     for l in open(O + '/raw.0.tsv'): n, z, a, *v, j = l.rstrip('\n').split('\t'); raw[int(n), z, a[1:]].append([float(q) for q in v[:3]])
     for n, x in X.items():
         for z in x['len']:
-            r = dict(n=n, z=z, set=x['set'], firsts=x['firsts'], size=x['size'], form=x['form'], p=x['k'][1], moved=x['same']['f'] != x['same']['m'], listed=x['same']['m'] == 'm')
+            r = dict(n=n, z=z, set=x['set'], firsts=x['firsts'], size=x['size'], form=x['form'], p=x['k'][1], moved=x['same']['f'] != x['same']['m'], listed=x['same']['m'] == 'm', learnt=z in ('M', 'L', 'E', 'PM', 'PF') and x['different'][z] < 1024)
             for a, b in ARMS:
                 s = x['same'].get(a, a); q = [[st.median(t[i] for t in raw[n, z, w]) for i in range(3)] for w in {'t': 'tu', 'b': 'bc', 'm': 'mn', 'f': 'fg'}[s]]; r[a] = [(q[0][i] + q[1][i]) / 2 for i in range(3)]; r[a + '~'] = abs(q[0][0] - q[1][0])
             C.append(r)
@@ -81,7 +81,9 @@ def by(v, *f):
     return dict(sorted(G.items(), key=str))
 def read(O, fn=None, say=print):
     """(the word for F2, {first letters: word}, the word for F3)"""
-    C = load(O); V = [r for r in C if r['moved']]; deciding = {}
+    everything = load(O); C = [r for r in everything if not r['learnt']]; V = [r for r in C if r['moved']]; deciding = {}
+    say('\ncells with fewer than 1,024 different texts, which the processor learns: %d of %d; by themselves, in nothing below' % (len(everything) - len(C), len(everything)))
+    for k, v in by([r for r in everything if r['learnt'] and r['moved']], 'firsts', 'z').items(): say(line('learnt: ' + ' '.join(map(str, k)), v, 'm', 'f'))
     say('\nF2: the text of 5f2d750ff against the text with the fix, on the %d cells of %d patterns that the fix moves. DEARER speaks for the fix.' % (len(V), len({r['n'] for r in V})))
     for name, f in (('first letters', ('firsts',)), ('first letters, text', ('firsts', 'z')), ('first letters, words', ('firsts', 'size')), ('form', ('form',)), ('first letters, form', ('firsts', 'form')), ('text', ('z',))):
         say(' by %s' % name)
@@ -99,7 +101,7 @@ def read(O, fn=None, say=print):
         for k, v in [(('all',), N), *by(N, 'z').items(), *by(N, 'form').items()]:
             if v: say(line(t + ' ' + ' '.join(k), v, a, b)); f3 += [ask(v, a, b)[0]] * (a + b == 'mt' and k[0] in ('all', *'MLET', 'PM', 'PF', 'W'))
     w3 = 'NO CELL' if not N else 'F3 IS A LOSS' if 'DEARER' in f3 else 'F3 IS NONE'
-    if fn: open(fn, 'w').write('n\tset\tfirsts\tsize\tform\ttext\tmoved\t' + '\t'.join('%s_%s' % (q, a) for q in ('cyc', 'ins', 'wrong') for a in 'tbmf') + '\tpattern\n' + ''.join('%d\t%s\t%d\t%d\t%s\t%s\t%d\t%s\t%s\n' % (r['n'], r['set'], r['firsts'], r['size'], r['form'], r['z'], r['moved'], '\t'.join('%.2f' % r[a][i] for i in range(3) for a in 'tbmf'), r['p']) for r in C))
+    if fn: open(fn, 'w').write('n\tset\tfirsts\tsize\tform\ttext\tmoved\t' + '\t'.join('%s_%s' % (q, a) for q in ('cyc', 'ins', 'wrong') for a in 'tbmf') + '\tpattern\n' + ''.join('%d\t%s\t%d\t%d\t%s\t%s\t%d\t%s\t%s\n' % (r['n'], r['set'], r['firsts'], r['size'], r['form'], r['z'], r['moved'], '\t'.join('%.2f' % r[a][i] for i in range(3) for a in 'tbmf'), r['p']) for r in everything))
     say('\nVERDICT: %s %s; %s' % (f2, per, w3)); return f2, per, w3
 def selftest(O, D):
     P = {x['n']: x for x in placed.good(json.load(open(O + '/pop.json')))}; R = random.Random(4); bad = 0; base = {(n, z): R.uniform(60, 400) for n, x in P.items() for z in x['len']}

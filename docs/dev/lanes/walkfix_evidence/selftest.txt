@@ -1,0 +1,11 @@
+arm-cells 3332 of 3332, without twelve placements: 0; arms not at every offset equally often: 0 []
+PLANT the lists cost 8 percent more where F2 moves them: ('F2 STANDS', {3: 'for', 4: 'for'}, 'F3 IS NONE')
+arm-cells 3332 of 3332, without twelve placements: 0; arms not at every offset equally often: 0 []
+PLANT the lists gain 8 percent there: ('F2 FALLS', {3: 'against', 4: 'against'}, 'F3 IS NONE')
+arm-cells 3332 of 3332, without twelve placements: 0; arms not at every offset equally often: 0 []
+PLANT dearer at three first letters, cheaper at four: ('NARROWER', {3: 'for', 4: 'against'}, 'F3 IS NONE')
+arm-cells 3332 of 3332, without twelve placements: 0; arms not at every offset equally often: 0 []
+PLANT one text four times: ('OPEN', {3: 'even', 4: 'even'}, 'F3 IS NONE')
+arm-cells 3332 of 3332, without twelve placements: 0; arms not at every offset equally often: 0 []
+PLANT only the newline class loses: ('OPEN', {3: 'even', 4: 'even'}, 'F3 IS A LOSS')
+selftest holds
