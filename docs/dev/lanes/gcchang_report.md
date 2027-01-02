@@ -104,7 +104,9 @@ gcchang_evidence/report_draft.txt, marked NOT FILED, with the program to attach 
 
 ## STATE AT HANDOFF
 
-- Last ruling applied: R-1. Validation complete for this lane's questions, nothing owed.
+OWED: none
+
+- Last ruling applied: R-1. Validation complete for this lane's questions.
 - Doubts: only gcc 15.2.0 was run; the cause is from the trace and reading; the cures have no run-time measurement.
 - Scripts: gcchang_evidence/cures.py and cures_answers.py (arguments: a pcrec, a scratch folder, then an artifact or cures.py). Two parts of cures.py's output are to be ignored: its `end + 1` variant does not compile, and its last case needs a header that is not beside it. cures_answers.py has the corrected variant.
-- Files fetched from the web stay in scratch (gcchang/web, gcchang/web2.2A4p) as data; none was run.
+- Files fetched from the web (bug reports, gcc sources) were read as data in scratch, never run, and not committed.
