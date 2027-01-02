@@ -1,63 +1,31 @@
 diff --git a/docs/design/dfa_engine/one_writer_design.md b/docs/design/dfa_engine/one_writer_design.md
-index 2c129688e..fa2f97cdf 100644
+index b72f19430..fa2f97cdf 100644
 --- a/docs/design/dfa_engine/one_writer_design.md
 +++ b/docs/design/dfa_engine/one_writer_design.md
 @@ -127,7 +127,7 @@ The end's text: `if (at == textend)` its go; `end_nl`: `if (at + 1 == textend &&
  | `run` | asked first, before the loop: two or more *plain* states in line | `if (end - at < n) goto X; at += n; W goto Y;` | 0 / 446 |
  | `one` | one way | its go | 282 / 2,694 |
  | `test` | two ways | `if (T) {go}` on the way of fewer bytes (a tie: the second), then the other's go | 2,444 / 3,752 |
--| `table` | a step of a list of words: five ways on or more, none over 0.9 of the bytes, in a walk where more than half of the states are so (D255 addendum 1, lane walkmend), the one it stands in most among them (review r457 F2); or, of words of rare bytes, five ways on or more, in a walk where a quarter of the states have that many to states with a choice (ruling R-5). Such a state has no loop: what stays is a way | `static const void *const to[..] = { &&s1, .. }; goto *to[class[subject[at++]]];` | added later: the lists alone |
+-| `table` | a step of a list of words: five ways on or more, none over 0.9 of the bytes, in a walk where more than half of the states are so (D255 addendum 1, lane walkmend), the one it stands in most among them (review r457 F2); or, of words of rare bytes (the rates find at most half of the states with five ways on hard to guess), five ways on or more, in a walk where a quarter of the states have that many to states with a choice (ruling R-5). Such a state has no loop: what stays is a way | `static const void *const to[..] = { &&s1, .. }; goto *to[class[subject[at++]]];` | added later: the lists alone |
 +| `table` | a step of a list of words: five ways on or more, none over 0.9 of the bytes, in a walk where more than half of the states are so (D255 addendum 1, lane walkmend). Such a state has no loop: what stays is a way | `static const void *const to[..] = { &&s1, .. }; goto *to[class[subject[at++]]];` | added later: the lists alone |
  | `switch` | three or more | `switch (class[subject[at++]])`; the way of most bytes (a tie: the first) is `default` | 408 / 1,432 |
  
  *Plain:* one way, to another state; no `stay`, no `writes`, no `end.writes`, no `end_way`, no `end_nl`; `last_nl` absent or the same go. A line stops behind a step that writes, and before a state whose `end` goes elsewhere. A walker's state has a way that ends the walk, so it takes this row only where it accepts every byte; none in the corpus does.
-diff --git a/docs/dev/lanes/walkfix_evidence/most.py b/docs/dev/lanes/walkfix_evidence/most.py
-deleted file mode 100644
-index 885a0d023..000000000
---- a/docs/dev/lanes/walkfix_evidence/most.py
-+++ /dev/null
-@@ -1,26 +0,0 @@
--"""walkfix: the largest list of words that is still a DFA, by the letters the words begin with and are made of.   most.py NAME=PCREC .. [-- OPTION ..]
--Words are random, 4 to 9 letters, one seed; a family is a set of first letters and of the others. By bisection up to 600 words (`+`: all of them), forms `^.*(..)` and `^[^,]*(..)$`."""
--import random, re, string, subprocess, sys
--from concurrent.futures import ThreadPoolExecutor
--L, U, D = 'abcdefghiklmnoprstuvwxyz', 'ABCDEFGHIKLMNOPRSTUVWXYZ', string.digits
--RU, CN = 'абвгдежзиклмнопрстуфхцчшщыэюя', ''.join(chr(0x4e00 + 37 * i) for i in range(200))
--FAM = {'any first letter': (L, L), '3 first letters': ('efw', L), '4 first letters': ('efwt', L), '5 first letters': ('efwtp', L), 'capitals': (U, U), 'a capital first': (U, L), 'digits': (D, D), 'Russian': (RU, RU), 'Chinese': (CN, CN)}
--def words(f):
--    r = random.Random(11); a, b = FAM[f]; w = {}
--    while len(w) < 600: w.setdefault(r.choice(a) + ''.join(r.choice(b) for _ in range(r.randint(1, 3) if f == 'Chinese' else r.randint(3, 8))))
--    return list(w)
--def dfa(B, o, p):
--    t = subprocess.run([B, '-p', 'rx', '--features', 'all', *o, '-o', '-', '--pattern', p], capture_output=True).stdout
--    return b'#define RX_ENGINE "dfa"' in t
--def most(a):
--    B, o, f, form = a; w = words(f); ok = lambda n: dfa(B, o, form % '|'.join(w[:n])); lo, hi = 1, 600
--    if ok(hi): return '600+'
--    while hi - lo > 1:
--        m = (lo + hi) // 2; lo, hi = (m, hi) if ok(m) else (lo, m)
--    return str(lo)
--if __name__ == '__main__':
--    a = sys.argv[1:]; o = a[a.index('--') + 1:] if '--' in a else ['-e', 'byte']; arms = [x.split('=', 1) for x in (a[:a.index('--')] if '--' in a else a)]
--    with ThreadPoolExecutor(2) as X: R = iter(list(X.map(most, [(b, o, f, form) for form in ('^.*(?:%s)', '^[^,]*(?:%s)$') for f in FAM for _, b in arms])))
--    print('options', *o, '; arms', ' / '.join(n for n, _ in arms))
--    for form in ('^.*(?:%s)', '^[^,]*(?:%s)$'):
--        for f in FAM: print('  %-16s %-18s %s' % (form.replace('%s', '..'), f, ' / '.join(next(R) for _ in arms)))
 diff --git a/docs/spec/tuning.md b/docs/spec/tuning.md
-index 8492420d0..425745060 100644
+index f1a1bbd33..425745060 100644
 --- a/docs/spec/tuning.md
 +++ b/docs/spec/tuning.md
 @@ -1375,7 +1375,7 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
  
  <a id="s2-67-p3"></a>[2.67¶3] ANSWER-IDENTICAL. Default: on. A test-only lever (`build/pcrec-harness` only, D195): its risk is a wrong answer, which no caller would act on. No stamp of its own, no abi event under the lever. **Differential:** `make test-axes` sweeps every compile under it, and `tests/core/state_code_check.py` counts the artifacts it moves.
  
--<a id="s2-67-p4"></a>[2.67¶4] **Lists of words.** A walk whose next byte is hard to guess in more than half of its states (`PCREC_WORDLIST_MIN_WAYS`, five, steps or more, to other states or back to its own by a newline, none of them, nor the bytes that stay, over nine tenths, `PCREC_WORDLIST_MAX_WAY_PERCENT`, of the bytes the walk goes on with, by the byte rates of this compile), and is so in the state it stands in most (of those where bytes stay, the one that most steps lead back to: the free run of `^.*(?:..)`), has no loop in those states. They jump by a static table of label addresses, a GNU C form that every artifact of this search may hold; each entry is a pointer that is set when the program is loaded ([match_api.md §6.1](match_api.md#s6-1-p1)). Words of bytes the rates call rare (capitals, digits, letters of two bytes) are such a walk too, where more than a quarter of the states have five steps or more to states with two such steps themselves; then every state with five steps or more jumps by the table. Where no rates tell bytes apart (`findings.md` §4: `-e utf8` by default, or flat rates) the number of steps decides alone: more than half of the states have five steps to other states or more, and more than a quarter have five or more that lead to states with two such steps themselves, which the steps of one character of several bytes do not; then every state with five steps or more jumps by the table. Where either choice asks for the rates, `<PREFIX>_FINDINGS` names them.
+-<a id="s2-67-p4"></a>[2.67¶4] **Lists of words.** A walk whose next byte is hard to guess in more than half of its states (`PCREC_WORDLIST_MIN_WAYS`, five, steps or more, to other states or back to its own by a newline, none of them, nor the bytes that stay, over nine tenths, `PCREC_WORDLIST_MAX_WAY_PERCENT`, of the bytes the walk goes on with, by the byte rates of this compile), and is so in the state it stands in most (of those where bytes stay, the one that most steps lead back to: the free run of `^.*(?:..)`), has no loop in those states. They jump by a static table of label addresses, a GNU C form that every artifact of this search may hold; each entry is a pointer that is set when the program is loaded ([match_api.md §6.1](match_api.md#s6-1-p1)). Words of bytes the rates call rare (capitals, digits, letters of two bytes: at most half of the states with five steps or more are hard to guess) are such a walk too, where more than a quarter of the states have five steps or more to states with two such steps themselves; then every state with five steps or more jumps by the table. Where no rates tell bytes apart (`findings.md` §4: `-e utf8` by default, or flat rates) the number of steps decides alone: more than half of the states have five steps to other states or more, and more than a quarter have five or more that lead to states with two such steps themselves, which the steps of one character of several bytes do not; then every state with five steps or more jumps by the table. Where either choice asks for the rates, `<PREFIX>_FINDINGS` names them.
 +<a id="s2-67-p4"></a>[2.67¶4] **Lists of words.** A walk whose next byte is hard to guess in more than half of its states (`PCREC_WORDLIST_MIN_WAYS`, five, steps or more, to other states or back to its own by a newline, none of them, nor the bytes that stay, over nine tenths, `PCREC_WORDLIST_MAX_WAY_PERCENT`, of the bytes the walk goes on with, by the byte rates of this compile) has no loop in those states. They jump by a static table of label addresses, a GNU C form that every artifact of this search may hold; each entry is a pointer that is set when the program is loaded ([match_api.md §6.1](match_api.md#s6-1-p1)). Where no rates tell bytes apart (`findings.md` §4: `-e utf8` by default, or flat rates) the number of steps decides alone: more than half of the states have five steps to other states or more, and more than a quarter have five or more that lead to states with two such steps themselves, which the steps of one character of several bytes do not; then every state with five steps or more jumps by the table. Where either choice asks for the rates, `<PREFIX>_FINDINGS` names them.
  
  <a id="s2-67-p5"></a>[2.67¶5] **Walks of many `switch` statements.** From `PCREC_WALK_MANY_SWITCHES` (12) states that jump by a `switch` on, the walk marks "no match's end passed yet" by a position past the text, `subject_length + 1`, where a smaller one uses `(size_t)-1`. The answers are the same; gcc 14 to 16 at `-O2` need minutes for some of these texts with the other value (gcc 13 and clang do not).
  
 diff --git a/src/gen/state_code.c b/src/gen/state_code.c
-index ac7729748..79ca35bca 100644
+index fb734a488..79ca35bca 100644
 --- a/src/gen/state_code.c
 +++ b/src/gen/state_code.c
 @@ -51,7 +51,6 @@ struct CodeWriter {
@@ -91,7 +59,7 @@ index ac7729748..79ca35bca 100644
   *
   * It is asked of the whole walk, for a state alone does not tell: a filter over lines
   * (`.*&.*ERROR.*&~.*healthcheck.*`) has two such states among 29, and a table for
-@@ -548,29 +534,13 @@ static int home_of(const int *todo, int n, const int *into, const uint8_t *stays
+@@ -548,31 +534,13 @@ static int home_of(const int *todo, int n, const int *into, const uint8_t *stays
   * the 18,827 patterns of docs/dev/lanes/walkmend_evidence/states.txt the lists have
   * 97 to 100 % such states, every other pattern with byte rates 28 % or less.
   *
@@ -116,13 +84,15 @@ index ac7729748..79ca35bca 100644
 - * end as a DFA at a third of the length. They are judged as without rates, by the states
 - * that have many ways to choices, and then jump by the number of ways too (`rare`). Half
 - * of their states stand inside a letter of two bytes, so nothing is asked of the others.
-- * No pattern of one word or none has such states in more than 6 % here. Not so the words
-- * of three or four first letters: the rates know those, and know that the home is easy.
+- * No pattern of one word or none has such states in more than 6 % here. The rates call
+- * the words rare where they find at most half of the states with many ways hard: of the
+- * states with many ways, not of all, for fixed bytes in front of a list
+- * (`^level=.*(?:error|warning|fatal)`) would hide that they know its words well.
 + * bytes included (docs/dev/lanes/walkutf_report.md).
   *
   * The rates are asked for last, since an artifact names the rates it was made with. */
  static bool word_list(CodeWriter *w, const CodeStart *c, int n)
-@@ -580,8 +550,6 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
+@@ -582,8 +550,6 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
      uint8_t *seen = pcrec_scope_calloc(&sc, room, 1);
      int *todo = pcrec_scope_calloc(&sc, room, sizeof *todo);
      int *on = pcrec_scope_calloc(&sc, room, sizeof *on);
@@ -131,7 +101,7 @@ index ac7729748..79ca35bca 100644
      int all = 0, many = 0, hard = 0, choices = 0;
      for (int i = 0; i < n; i++)
          for (int k = 0; k < c[i].nway; k++) reach(c[i].way[k].go.to, seen, todo, &all);
-@@ -589,27 +557,23 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
+@@ -591,27 +557,23 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
          const CodeState *s = ask(w, todo[i], &w->next);
          on[todo[i]] = ways_on(s);
          many += on[todo[i]] >= PCREC_WORDLIST_MIN_WAYS;
@@ -151,7 +121,7 @@ index ac7729748..79ca35bca 100644
 -    for (int i = 0; i < all; i++) choices += many_choices(ask(w, todo[i], &w->next), on);
 -    const bool ask_rates = many * 2 > all || choices * 4 > all, tells = ask_rates && rates_tell(w);
 -    for (int i = 0; tells && i < all; i++) hard += spread(w, ask(w, todo[i], &w->next));
--    w->rare = tells && hard * 2 <= all && choices * 4 > all;
+-    w->rare = tells && hard * 2 <= many && choices * 4 > all;
 -    const int home = tells ? home_of(todo, all, into, stays) : -1;
 -    if (home >= 0 && !spread(w, ask(w, home, &w->next))) hard = 0;
      pcrec_scope_close(&sc);
@@ -169,14 +139,15 @@ index ac7729748..79ca35bca 100644
  
  static bool one_way(const CodeWriter *w, const Ways *c) { (void)w; return c->n == 1; }
 diff --git a/tests/core/state_code_check.py b/tests/core/state_code_check.py
-index 7e07e2d8c..590dfd7bd 100644
+index 772f0ab40..590dfd7bd 100644
 --- a/tests/core/state_code_check.py
 +++ b/tests/core/state_code_check.py
-@@ -158,14 +158,9 @@ FLAT = ('--analysis', 'flat', '-I', WORK)
+@@ -158,15 +158,9 @@ FLAT = ('--analysis', 'flat', '-I', WORK)
  FORMS = [   # (pattern, levers, a step of most states a table, or how many steps by a table and by a switch; the newline in a loop)
      (b'^.*(?:%s)' % W8, (), True, False), (rb'\G.*?(?:%s)' % W8, (), True, False), (b'^[a-z]*(?:%s)$' % W8, (), True, False), (b'(?m)^.*(%s)$' % W8, (), True, False),
      (b'^.*(%s)' % W8, (), True, False),                                                           # with the walk that finds its group
 -    (b'^.*(?:error|warning|fatal)', (), False, False), (b'(?m)^.*(?:error|warning|fatal|panic)', (), False, False),  # three and four first letters: the free run has too few ways (review r457 F2)
+-    (b'^level=.*(?:error|warning|fatal)', (), False, False), ('^.*(?:erreur|échec|panne)\\b'.encode(), (), False, False),   # the same words where other states are more than half: not words of rare bytes
 -    (rb'^\d{4}-\d\d-\d\d .*(?:%s)' % W8, (), True, False),                                         # the free run decides, not what stands in front of it
      (b'^.*(?:%s)' % W8, ('-e', 'utf8'), True, False), (b'^[a-z]*(?:%s)$' % W8, ('-e', 'utf8'), True, False),      # no byte rates: by the number of ways
      (b'^.*(?:%s)' % W8, FLAT, True, False), (b'^[a-z]*(?:%s)$' % W8, FLAT, True, False),                             # flat rates answer as none
@@ -187,15 +158,44 @@ index 7e07e2d8c..590dfd7bd 100644
      (b'^.*healthcheck', ('-e', 'utf8'), False, False), (b'(?m)^.*healthcheck', ('-e', 'utf8'), False, False),        # many ways, those of `.` above 0x7F: no list
      (b'(?m)^(?:.*&.*ERROR.*&~.*(?:retry|timeout).*)$', ('-e', 'utf8'), False, False),
      (b'^(?:.*&.*ERROR.*&~.*healthcheck.*)$', (), False, False),                                    # a filter over lines: few hard states in the walk
-@@ -173,7 +168,7 @@ FORMS = [   # (pattern, levers, a step of most states a table, or how many steps
-     (b'^(?:kern|user|mail|daemon)\\.(?:emerg|alert|crit|err|warning|notice)', (), False, False),
-     # each number of `spread` and what it counts: another least number of ways, another largest share, the staying bytes or the ways that end left out or counted in, all move one of these (review r457 F7)
-     (rb'^[a-z]*(?:in|10|error|warning|POST|to|of)[xyz]', (), (17, 0), False), (rb'(?m)^.*(?:end|_a|jul|mon|warning)$', (), (15, 1), False), (rb'^.*(?:x9|sun|to)', (), (0, 6), False),
--    (rb'(?m)^.*(?:jul|panic|mon|GET|id)$', (), (13, 1), False), (rb'^[a-z ]*(?:jul|x9|beta|GET|_a)', (), (0, 8), False),
-+    (rb'(?m)^.*(?:jul|panic|mon|GET|id)$', (), (0, 14), False), (rb'^[a-z ]*(?:jul|x9|beta|GET|_a)', (), (0, 8), False),
-     (rb'^[^,]*$', (), False, True), (rb'^\s*$\n', (), False, True), (rb'(?s)^x(?:(.))*$', (), False, True),    # no way on
-     (rb'^(?:[ \n]+(?:$|;))*$', (), False, True), (rb'^(?:[0-9\n]+(?:$|[a-z]))*$', (), False, False),     # one way on, the newline more and less than a fifth of it
-     (rb'^(?:[ \n]+(?:$|;))*$', ('-e', 'utf8'), False, False), (rb'^(?:[ \n]+(?:$|;))*$', FLAT, False, False), (rb'^\s*$\n', FLAT, False, True), (rb'^\s*$\n', ('-e', 'utf8'), False, True),      # no byte rates: only where there is no way on
+diff --git a/tests/lookaround/run_expansion_diff.sh b/tests/lookaround/run_expansion_diff.sh
+index 97e172a8e..f14ac262c 100644
+--- a/tests/lookaround/run_expansion_diff.sh
++++ b/tests/lookaround/run_expansion_diff.sh
+@@ -686,18 +686,13 @@ cnt() { awk -F'\t' -v k="$1" '$1 == k {print $2}' "$PLAN/counts.tsv"; }
+ # Q2's; 18 more starts beyond the end (54 -> 72). walkutf's seven blocks with
+ # `encoding utf8` (six lists of words, `^.*healthcheck`): +7 / +147 / +22, all
+ # seven Q7's, so that no pattern and no start beyond the end is added.
+-# DELTA 13 (lane walkfix, 2027-01-01): `tests/assertions/walker_ends.rxt` again, by
+-# review r457's witnesses (lists that match the empty text, lazy loops up to the
+-# last newline, walks of many `switch` states, five Cyrillic words under utf8, a
+-# walk whose staying bytes have no loop): +13 blocks / +329 behavioural cells /
+-# +23 capture-slot cells, +7 / +198 / +7 qualifying, two blocks Q2's, four Q7's.
+-exp_pop="tot_blocks=852 tot_beh=19239 tot_g=803 \
+-qual_blocks=527 qual_beh=15607 qual_g=451 \
+-q1_blocks=87 q1_cells=0 q2_blocks=147 q2_cells=1635 \
++exp_pop="tot_blocks=839 tot_beh=18910 tot_g=780 \
++qual_blocks=520 qual_beh=15409 qual_g=444 \
++q1_blocks=87 q1_cells=0 q2_blocks=145 q2_cells=1588 \
+ q3_blocks=0 q3_cells=0 q4_blocks=41 q4_cells=1407 \
+-q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=50 q7_cells=590 \
+-p1_patterns=527 p2_patterns=727 \
+-p1_identity=89 p2_identity=125 p1_lookaround=399 p2_lookaround=471"
++q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=46 q7_cells=506 \
++p1_patterns=520 p2_patterns=714 \
++p1_identity=89 p2_identity=125 p1_lookaround=393 p2_lookaround=465"
+ pop_bad=0
+ for kv in $exp_pop; do
+     k="${kv%%=*}"; want="${kv#*=}"; got="$(cnt "$k")"
+@@ -707,7 +702,7 @@ for kv in $exp_pop; do
+     fi
+ done
+ if [ "$pop_bad" -eq 0 ]; then
+-    ok "§1 the population: 852 blocks / 19,239 behavioural cells re-counted on HEAD, 527 blocks / 15,607 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 147/1635, Q3 0/0, Q4 41/1407, Q5 0/0, Q6 0/0, Q7 50/590) EXACT against the pin above. No delta"
++    ok "§1 the population: 839 blocks / 18,910 behavioural cells re-counted on HEAD, 520 blocks / 15,409 cells QUALIFYING, and the seven per-rule disqualification counts (Q1 87/0, Q2 145/1588, Q3 0/0, Q4 41/1407, Q5 0/0, Q6 0/0, Q7 46/506) EXACT against the pin above. No delta"
+ fi
+ # THE IDENTITY ROWS, asserted rather than tolerated. `\A` and `\z` are
+ # PRIMITIVES in §6.1, so an occurrence-level substitution of one of them is
 diff --git a/tests/mech/sabotages/S6131_state_code_every_walk_a_list_of_words.sh b/tests/mech/sabotages/S6131_state_code_every_walk_a_list_of_words.sh
 index 72fbe51d5..5553b7d17 100644
 --- a/tests/mech/sabotages/S6131_state_code_every_walk_a_list_of_words.sh
@@ -277,7 +277,7 @@ index 0efc4c559..000000000
 -SAB_AFTER=$'    const int home = tells && home_of(todo, all, into, stays) >= 0 ? todo[0] : -1;   /* SABOTAGE S6151 */'
 diff --git a/tests/mech/sabotages/S6159_state_code_rare_words_are_no_list.sh b/tests/mech/sabotages/S6159_state_code_rare_words_are_no_list.sh
 deleted file mode 100644
-index cb369fa61..000000000
+index 965e6170e..000000000
 --- a/tests/mech/sabotages/S6159_state_code_rare_words_are_no_list.sh
 +++ /dev/null
 @@ -1,13 +0,0 @@
@@ -292,7 +292,7 @@ index cb369fa61..000000000
 -SAB_REACH_EXPECT="REACH-CAPITALS"
 -SAB_EXPECT=DETECTED
 -SAB_COUNT=1
--SAB_BEFORE=$'    w->rare = tells && hard * 2 <= all && choices * 4 > all;'
+-SAB_BEFORE=$'    w->rare = tells && hard * 2 <= many && choices * 4 > all;'
 -SAB_AFTER=$'    w->rare = false;   /* SABOTAGE S6159 */'
 diff --git a/tests/mech/sabotages/S6160_state_code_rare_words_by_rates.sh b/tests/mech/sabotages/S6160_state_code_rare_words_by_rates.sh
 deleted file mode 100644
@@ -315,7 +315,7 @@ index f7eb98c96..000000000
 -SAB_AFTER=$'(w->rare ? spread(w, s) : spread(w, s))   /* SABOTAGE S6160 */'
 diff --git a/tests/mech/sabotages/S6161_state_code_rare_words_half.sh b/tests/mech/sabotages/S6161_state_code_rare_words_half.sh
 deleted file mode 100644
-index 1b27838da..000000000
+index 7e17b4925..000000000
 --- a/tests/mech/sabotages/S6161_state_code_rare_words_half.sh
 +++ /dev/null
 @@ -1,13 +0,0 @@
@@ -330,5 +330,24 @@ index 1b27838da..000000000
 -SAB_REACH_EXPECT="REACH-RUSSIAN"
 -SAB_EXPECT=DETECTED
 -SAB_COUNT=1
--SAB_BEFORE=$'    w->rare = tells && hard * 2 <= all && choices * 4 > all;'
--SAB_AFTER=$'    w->rare = tells && hard * 2 <= all && many * 2 > all && choices * 4 > all;   /* SABOTAGE S6161 */'
+-SAB_BEFORE=$'    w->rare = tells && hard * 2 <= many && choices * 4 > all;'
+-SAB_AFTER=$'    w->rare = tells && hard * 2 <= many && many * 2 > all && choices * 4 > all;   /* SABOTAGE S6161 */'
+diff --git a/tests/mech/sabotages/S6162_state_code_rare_words_of_all_states.sh b/tests/mech/sabotages/S6162_state_code_rare_words_of_all_states.sh
+deleted file mode 100644
+index e52a0de50..000000000
+--- a/tests/mech/sabotages/S6162_state_code_rare_words_of_all_states.sh
++++ /dev/null
+@@ -1,13 +0,0 @@
+-# Fixed bytes in front of three usual words make the hard states less than half of all; the words are no rarer for that.
+-# Seen by the forms of `^level=.*(?:error|warning|fatal)` and `^.*(?:erreur|échec|panne)\b` in tests/core/state_code_check.py.
+-SAB_ID="S6162-state-code-rare-words-of-all-states"
+-SAB_FILE="src/gen/state_code.c"
+-SAB_SUITES="core"
+-SAB_DESC=$'words count as rare as soon as the hard states are at most half of all states, in place of those with many ways'
+-SAB_DOC_FIGURE="docs/dev/lanes/walkfix_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S6162"
+-SAB_REACH=$'x=$("$PCREC" -p rx --features all -o - --pattern \'^level=.*(?:error|warning|fatal)\') && grep -F \'switch (\' <<<"$x" >/dev/null && ! grep -F \'goto *to[\' <<<"$x" >/dev/null && echo REACH-LEVEL'
+-SAB_REACH_EXPECT="REACH-LEVEL"
+-SAB_EXPECT=DETECTED
+-SAB_COUNT=1
+-SAB_BEFORE=$'    w->rare = tells && hard * 2 <= many && choices * 4 > all;'
+-SAB_AFTER=$'    w->rare = tells && hard * 2 <= all && choices * 4 > all;   /* SABOTAGE S6162 */'

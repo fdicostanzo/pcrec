@@ -1,0 +1,9 @@
+| step | default | dfa | tune-2 | utf8 | flat | rated |
+| F2 | 0, 227 | 0, 229 | 0, 227 | 0, 0 | 0, 0 | 0, 30 |
+   default kinds {'extra': 163, 'job 121': 61, 'behind a prefix': 3}
+| start value | 66, 1096 | 62, 1096 | 66, 1096 | 77, 1094 | 50, 651 | 81, 1244 |
+   default kinds {'\\G with &': 3, '\\G with &~': 2, 'A&B': 1, 'A&~B': 1, '(*UCP)': 9, 'tests/mixed': 4, 'corpus': 22, 'group step': 24, 'extra': 1009, 'job 121': 62, 'behind a prefix': 25}
+| R-1a | 0, 473 | 0, 476 | 0, 473 | 0, 0 | 0, 0 | 4, 122 |
+   default kinds {'extra': 455, 'behind a prefix': 18}
+| all | 48, 1096 | 44, 1096 | 48, 1096 | 59, 1094 | 32, 651 | 63, 1244 |
+   default kinds {'\\G with &': 3, '\\G with &~': 2, 'A&B': 1, 'A&~B': 1, '(*UCP)': 9, 'tests/mixed': 4, 'corpus': 13, 'group step': 15, 'extra': 1009, 'job 121': 62, 'behind a prefix': 25}
