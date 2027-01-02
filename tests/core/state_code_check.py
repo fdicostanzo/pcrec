@@ -208,7 +208,7 @@ for p, levers, table, back in FORMS:
         'the form of %s %s: %d steps by a table, %d by a switch, %d loops that hold the newline%s' % (p.decode(), ' '.join(levers), tables, switches, backs, '; gcc: ' + g.stderr[:300] if g.returncode else ''))
 # Review r458 F1: three DFAs of 2,700 and 2,880 states that were over the limit on code with `switch`es of three and four ways, and left the DFA, or the third, whose `&` has no other engine, was
 # refused. They are built, and answer as `re` does; the texts are drawn over a few letters, half of them around a word. -O0, for -O2 takes gcc 10 s and more here, as it did before.
-# In the third that walk is its match at a given place, `rx_match`; inside an operand of `&` `^` is the start of the match (pattern_language.md 7.13), so both calls are asked from everywhere.
+# The third is built only where the compile for one start at a time, which holds that walk, fits too (limits.md 8.4¶1f); inside an operand of `&` `^` is the start of the match (pattern_language.md 7.13), so both calls are asked from everywhere.
 THREE, FOUR = rb'(?:(?:a|b)*a(?:a|b){10}c|d(?:a|b)*a(?:a|b){8}c|e(?:a|b)*a(?:a|b){7}c|f(?:a|b)*a(?:a|b){5}c)', rb'(?:[a-c]*(?:a[a-c]{6}w|b[a-c]{6}x)|h(?:a|b)*a(?:a|b){8}c)'
 three, four, word = re.compile(THREE), re.compile(FOUR), re.compile(rb'(?s).*ab{7}ab.*')
 

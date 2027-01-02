@@ -210,8 +210,9 @@ static void size_refusal_text(char *msg, size_t len, const SizeRefusal *r, SizeA
         return;
     case SIZE_REF_CELLS:
         size_put(msg, len, "pattern too large: the DFA that tries one start at a time has %llu "
-                 "cells, states times (byte classes + 24) (limit %llu). Lower a repeat count, "
-                 "or raise --max-attempt-dfa-cells%s", r->n, r->cap, adv);
+                 "cells, states times (byte classes + 24, at least 36) (limit %llu). Lower a repeat "
+                 "count, or raise --max-attempt-dfa-cells; then --max-emit-code-bytes may be "
+                 "next%s", r->n, r->cap, adv);
         return;
     }
 }
@@ -315,6 +316,22 @@ void pcrec_size_stop_cells(Ctx *cx, unsigned long long cells, unsigned long long
 {
     size_refusal(cx, false, cells, cap);
     refuse_size(cx, (SizeRefusal){ SIZE_REF_CELLS, false, false, false, cells, cap, false }, 0);
+}
+
+/* What a size of this kind counts, for every text that says so. */
+static const char *size_unit(SizeRefKind kind)
+{
+    switch (kind) {
+    case SIZE_REF_NODES:   return "nodes";
+    case SIZE_REF_PRODUCT:
+    case SIZE_REF_COPIES:  return "copies";
+    case SIZE_REF_SLOTS:   return "slots";
+    case SIZE_REF_CELLS:   return "cells";
+    case SIZE_REF_NONE:
+    case SIZE_REF_CODE:
+    case SIZE_REF_SOURCE:  break;
+    }
+    return "bytes";
 }
 
 /* After a refusal by the DFA's cells no row can help that leaves the DFA its states
@@ -1678,7 +1695,6 @@ static bool fit_anchored_applies(const FitSel *s)
      * (a `rev-end` tie with no anchored machine relocates to the composite,
      * which adds the forward machine); otherwise the ladder goes on to its
      * next rung. */
-    if (!size_same_dfa_can_help(s->cx)) return false;
     return s->size_drop_rung == SDR_NONE &&
            s->cx->job && s->cx->job->anchored_ok &&
            pcrec_cand_drop_anchored_shrinks(s->cx);
@@ -3038,7 +3054,7 @@ static void fit_row_write(const FitRung *r, Ctx *cx, RowState *rs)
     if (w->carry & FIT_CARRY_SIZEWHY)
         snprintf(rs->overflow_why, sizeof rs->overflow_why,
                  "dfa over the emitted-size cap: %llu %s (limit %llu)", cx->size_cap_bytes,
-                 cx->size_ref.kind == SIZE_REF_CELLS ? "cells" : "bytes", cx->size_cap_limit);
+                 size_unit(cx->size_ref.kind), cx->size_cap_limit);
     /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY, from the
      * arrival's DATA: an overflow-labelled arrival is its recorded
      * `decline_kinds[]` row rendered with this prefix (sites A and B
@@ -3050,7 +3066,7 @@ static void fit_row_write(const FitRung *r, Ctx *cx, RowState *rs)
         else
             snprintf(rs->look_why, sizeof rs->look_why,
                      "lookaround DFA: emitted size %llu > %llu %s", cx->size_cap_bytes,
-                     cx->size_cap_limit, cx->size_ref.kind == SIZE_REF_CELLS ? "cells" : "bytes");
+                     cx->size_cap_limit, size_unit(cx->size_ref.kind));
     }
     /* the trace's one `decline=product` line, where the row FIRES
      * (r197 F10: not inside the carry, so a row that carries nothing

@@ -280,7 +280,7 @@ because a lookaround has an older artifact to fall back to, and `&` has none. A 
 |---|---|---|---|
 | states, table machines | 32,000, or fewer when 2,000,000 entries / classes is less | simplify a filter | `this pattern needs more than N DFA states, and a pattern with '&' has no other engine; shorten a counted repeat, use fewer filters, or match the part without '&' in a pattern of its own`, N = the number that bound: the states need not be the `&`'s [r309 F6] |
 | states, attempt machine (`^` outside the span) | 10,000 | `--max-dfa-states-goto=N` | today's text, with that option as the only advice |
-| cells of the attempt machine, states x (byte classes + 24) | 107,000 | `--max-attempt-dfa-cells=N` | `limits.md` 8.1's text; it is met before the next row's limit |
+| cells of the attempt machine, states x (byte classes + 24, 36 at the least) | 111,000 | `--max-attempt-dfa-cells=N` | `limits.md` 8.1's text; it is met before the next row's limit |
 | emitted CODE | 500,000 bytes | `--max-emit-code-bytes=N` | today's text without `--unroll=1` |
 | emitted C source | 1,000,000 bytes | `--max-emit-bytes=N` | today's text without `--unroll=1`, which is for the VM |
 | subset elements | 48,000,000; 30,000,000 on the automatic route | `--max-subset-elems=N`; `--engine=dfa` or `--max-auto-dfa-elems=N` | the first: today's text without its "try --engine=vm" [G6]; the second: names its two options, where today the compile moves to the VM with a note |

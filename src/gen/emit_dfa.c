@@ -18173,26 +18173,32 @@ static CodeOut walk_write(const Walk *w, CandOne one, StrBuf *defs, StrBuf *b)
 }
 
 /* THE SIZE OF AN ATTEMPT MACHINE, in cells of the table it would be: a row of one cell a
- * byte class for each state, and 24 cells more for what a state costs beside its row.
+ * byte class for each state, and 24 cells more for what a state costs beside its row, 36
+ * in all at the least.
  *
  * It stands in for the size this search's text had while every state had a table of labels
- * (to abi 124): then 1,000,000 bytes of text sent a pattern to the VM, and those of today
- * are a third of that or less, by a different share for each kind of pattern. What went
- * to the VM for its size is no better off as a DFA: 500 words take 8 times the VM's cycles
- * on long text, gcc takes 10 to 28 s for them, and `(*UCP)^\p{L}{2,5}$` has an object 11
- * times as large. No number of bytes of TODAY's text tells the two apart: that last one has
- * 238,089, and 150 Russian words, a DFA then, have 651,570.
+ * (to abi 124): then 1,000,000 bytes of text, or 500,000 of them code, sent a pattern to
+ * the VM, and those of today are a third of that or less, by a different share for each
+ * kind of pattern. What went to the VM for its size is no better off as a DFA: 500 words
+ * take gcc 10 to 28 s, and `(*UCP)^\p{L}{2,5}$` has an object 11 times as large. No number
+ * of bytes of TODAY's text tells the two apart: that last one has 238,089, and 150 Russian
+ * words, a DFA then, have 651,570.
  *
- * The 24 is the constant that fits the old sizes best, over 21,000 patterns and nine kinds
- * of word lists, both encodings. With it the largest machine that was a DFA then has 105,927
- * (192 Chinese words; each kind asked for its last DFA, four draws of words), the smallest
- * that went to the VM 99,495. PCREC_MAX_ATTEMPT_DFA_CELLS stands just behind the first, so
- * that no pattern left the DFA; a few that were on the VM may now be one. The 500 words have
- * 117,350. docs/dev/lanes/walkfix_evidence/ceiling.py and edge.py. */
-enum { ATTEMPT_STATE_CELLS = 24 };
+ * THE NUMBERS ARE DERIVED, so that no DFA of then has left: the old text of state i of n,
+ * with k classes, had a table of k labels of 7 bytes or more and a comma and a blank
+ * between them, and 164 bytes of code or more; so for every k the two limits hold n below
+ * a number, and the cells of the largest such machine are 110,998 over all k (230 classes,
+ * the limit on source) and 108,900 where the limit on code binds (at most 3,025 states:
+ * that is the 36, for two classes and three thousand states are as much for gcc as many
+ * classes and few states). The largest one found has 109,004.
+ * PCREC_MAX_ATTEMPT_DFA_CELLS stands behind the bound; a few patterns that were on the VM
+ * may be a DFA now, and 500 words, 117,350 cells, are none.
+ * docs/dev/lanes/walkfin_evidence/cellbound.py. */
+enum { ATTEMPT_STATE_CELLS = 24, ATTEMPT_STATE_LEAST = 36 };
 static unsigned long long attempt_cells(const Dfa *d)
 {
-    return (unsigned long long)d->n * (unsigned)(d->ncls + ATTEMPT_STATE_CELLS);
+    const int row = d->ncls + ATTEMPT_STATE_CELLS;
+    return (unsigned long long)d->n * (unsigned)(row > ATTEMPT_STATE_LEAST ? row : ATTEMPT_STATE_LEAST);
 }
 
 /* Emits the ENG_ATTEMPT engine's whole search function `fn` (the doc block

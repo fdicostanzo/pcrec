@@ -3597,7 +3597,7 @@ language refuses the compile through `pcrec_error`.
 
 <a id="s8-2-p7f"></a>[8.2¶7f] **`max_lookaround_dfa_cells`** is `--max-lookaround-dfa-cells=N`: the cells budget of a compile attempt whose lookaround the DFA hosts, over which the lookaround DFA is declined (`limits.md` §3.3.4a). Raise-only (¶2); 0 is the built-in `PCREC_MAX_LOOKAROUND_DFA_CELLS`. It is not a flag bit and does not move `rx_info.flags`.
 
-<a id="s8-2-p7g"></a>[8.2¶7g] **`max_attempt_dfa_cells`** is `--max-attempt-dfa-cells=N`: the size, in states times (byte classes + 24), a DFA that tries one start at a time may have before the compile answers it as an artifact over the emitted-size limits (`limits.md` §8.1¶1a). Raise-only (¶2); 0 is the built-in `PCREC_MAX_ATTEMPT_DFA_CELLS`. It is not a flag bit and does not move `rx_info.flags`.
+<a id="s8-2-p7g"></a>[8.2¶7g] **`max_attempt_dfa_cells`** is `--max-attempt-dfa-cells=N`: the size, in states times (byte classes + 24, 36 at the least), a DFA that tries one start at a time may have before the compile answers it as an artifact over the emitted-size limits (`limits.md` §8.1¶1a). Raise-only (¶2); 0 is the built-in `PCREC_MAX_ATTEMPT_DFA_CELLS`. It is not a flag bit and does not move `rx_info.flags`.
 
 <a id="s8-2-p8"></a>[8.2¶8] **`features`** applies the CLI's `--features` lever per `pcrec_compile()` call:
 `"none"`, or a comma-separated list whose members are module names spelled as

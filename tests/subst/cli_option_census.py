@@ -63,7 +63,7 @@ VALUES = {
     '--max-subset-elems': (['--max-subset-elems=48000000'], 'opt'),
     '--max-auto-dfa-elems': (['--max-auto-dfa-elems=30000000'], 'opt'),
     '--max-lookaround-dfa-cells': (['--max-lookaround-dfa-cells=16384'], 'opt'),
-    '--max-attempt-dfa-cells': (['--max-attempt-dfa-cells=107000'], 'opt'),
+    '--max-attempt-dfa-cells': (['--max-attempt-dfa-cells=111000'], 'opt'),
     '--backtrack-frames': (['--backtrack-frames=64'], 'opt'),
     '-h': (None, 'exit'), '--help': (None, 'exit'), '--version': (None, 'exit'),
     '--target': (['--target', 's'], 'query'), '--lib-path': (['--lib-path', '.'], 'query'),

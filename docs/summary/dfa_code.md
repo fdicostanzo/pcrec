@@ -16,7 +16,7 @@ docs/dev/lanes/walkmend_report.md): `table`, a jump by label addresses, for a wa
 ways: docs/dev/lanes/walkutf_report.md); `loop-back`, the newline that
 comes back stays in the loop up to the last byte but one. Lists with
 three first letters, and lists in capitals or digits, keep `switch` (jobs 121, 122) up to 48 such states; a walk with more, or with over 256 tests, has tables throughout, for
-gcc's time (docs/dev/lanes/walkfin_report.md), and so has one over the size limits (`walker-tables`); and a DFA of this route over 107,000 cells goes to the VM (docs/dev/lanes/walkfix_report.md). From 12 `switch` states on the walk's `last` starts past the text, or gcc 14 to 16 hang (K294). Combined passes are a named future customer.
+gcc's time (docs/dev/lanes/walkfin_report.md), and so has one over the size limits (`walker-tables`); and a DFA of this route over 111,000 cells goes to the VM (docs/dev/lanes/walkfix_report.md; the number: walkfin_report.md). From 12 `switch` states on the walk's `last` starts past the text, or gcc 14 to 16 hang (K294). Combined passes are a named future customer.
 
 **gcc's work on the group step** (docs/dev/lanes/gccwork_report.md; gcc 15.2, x86-64, only group steps; a
 measurement, no build):

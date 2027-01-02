@@ -21,7 +21,7 @@ def lists():
     line = lambda R: ''.join(R.choice('abc defgh xx ') for _ in range(R.choice((3, 8, 20, 35)))) + '\n'; L = {}
     for n in (12, 20, 40, 90, 130): w = words(n, CAP); L['%d capitals' % n] = ('^.*(?:%s)' % '|'.join(w), [], w, None)
     w = words(40, CAP, seed=7); L['40 capitals, (?m) $'] = ('(?m)^.*(?:%s)$' % '|'.join(w), [], w, None); w = words(40, DIG); L['40 numbers'] = ('^.*(?:%s)' % '|'.join(w), [], w, None)
-    w = words(460, LOW); L['460 words'] = ('^.*(?:%s)' % '|'.join(w), [], w, None)
+    w = words(488, LOW); L['488 words'] = ('^.*(?:%s)' % '|'.join(w), [], w, None)
     for n in (60, 200): L['digits to %d' % n] = (r'^(?:\d{1,%d}[;,])*' % n, [], None, d)
     L['a line to 400'] = (r'^(?:.{1,400}\n)*', [], None, line); L['512 states of a, b'] = ('^(?:a|b)*a(?:a|b){8}c', [], None, ab); L['r458 F1'] = ('^' + THREE, [], None, ab)
     L['a literal of 300'] = ('^(?s:.)*' + LIT, [], None, lambda R: LIT[:R.choice((2, 5, 20, 299, 300))]); L['r458 F5'] = (r'^(?:x{2,15}\n|[^\n]{1,40}\b)*', [], None, line)
@@ -42,21 +42,24 @@ def texts(n, p, w, make):
 TABLE = re.compile(r'    \{\n        static const void \*const to\[\d+\] = \{ ([^}]*) \};\n        goto \*to\[(\w+\[subject\[at\+\+\]\])\];\n    \}\n')
 def home(c):
     """the walk with its home's jump by the table as a `switch`"""
-    to = collections.Counter(l[2:].split('_w')[0] for m in TABLE.finditer(c) for l in set(m[1].split(', '))); h = next(l for l, _ in to.most_common() if re.search(r'\n%s:' % l, c) and l != 'done')
-    i = c.index('\n%s:' % h); m = TABLE.search(c, i); assert m and not re.search(r'\ns\d+:', c[i + 2:m.start()]), h
+    to = collections.Counter(l[2:].split('_w')[0] for m in TABLE.finditer(c) for l in set(m[1].split(', '))); own = {}     # the table in each state's own text
+    for l in to:
+        i = c.find('\n%s:' % l); m = i >= 0 and TABLE.search(c, i)
+        if m and not re.search(r'\ns\d+:', c[i + 2:m.start()]): own[l] = m
+    h = next(l for l, _ in to.most_common() if l in own); m = own[h]
     L = m[1].split(', '); most = collections.Counter(L).most_common(1)[0][0]; g = collections.OrderedDict()
     for k, l in enumerate(L): g.setdefault(l, []).append(k)
     return c[:m.start()] + '    switch (%s) {\n' % m[2] + ''.join('    %s: goto %s;\n' % (' '.join('case %d:' % k for k in ks).rstrip(':'), l[2:]) for l, ks in g.items() if l != most) + '    default: goto %s;\n    }\n' % most[2:] + c[m.end():]
 WHAT = {'ta': 'main', 'tb': 'main, twin', 'ba': 'before (switches, tests)', 'na': 'now (tables)', 'nb': 'now, twin', 'ha': 'now, the home a switch'}
 def build(O, *exe):
-    os.makedirs(O); lab.SC = O; J = {}; bad = 0; sys.setrecursionlimit(9999)
+    os.makedirs(O); lab.SC = O; J = {}; own = {'Zt': 'Zt', 'Zb': 'Zb', 'Zn': 'Zn', 'Zh': 'Zn'}     # the prefix in an arm's text
     def emit(x, a, p, o):
         import subprocess
         r = subprocess.run([x, '-p', a, '--features', 'all', *o, '-o', '-', '--pattern', p], capture_output=True); assert r.returncode == 0, r.stderr[-300:]; return r.stdout.decode('latin-1').replace('#include "-.h"', '')
-    def asm(c, a, t): f = '%s/%s.%s' % (O, t, a); open(f + '.c', 'w', encoding='latin-1').write(c); must('gcc', '-O2', '-w', '-S', f + '.c', '-o', f + '.s'); return open(f + '.s', encoding='latin-1').read(), a
+    def asm(c, a, t): f = '%s/%s.%s' % (O, t, a); open(f + '.c', 'w', encoding='latin-1').write(c); must('gcc', '-O2', '-w', '-S', f + '.c', '-o', f + '.s'); return open(f + '.s', encoding='latin-1').read(), own[a]
     for i, (n, (p, o, w, make)) in enumerate(lists().items()):
         C = {a: emit(x, a, p, o) for a, x in zip(('Zt', 'Zb', 'Zn'), exe)}; C['Zh'] = home(C['Zn']); S = {a: asm(c, a, 'q%d' % i) for a, c in C.items()}
-        says = {a: '%s, %d tables, %d switches, %d bytes' % (re.search(r'RX_ENGINE "(\w+)"'.replace('RX', a.upper()), C[a])[1], len(re.findall(r'goto \*to\[', C[a])), len(re.findall(r'    switch \(%s__walk' % a, C[a])), len(C[a])) for a in C}
+        says = {a: '%s, %d tables, %d switches, %d bytes' % (re.search(r'RX_ENGINE "(\w+)"'.replace('RX', own[a].upper()), C[a])[1], len(re.findall(r'goto \*to\[', C[a])), len(re.findall(r'    switch \(%s__walk' % own[a], C[a])), len(C[a])) for a in C}
         d, off = program('q%d' % i, {'ta': S['Zt'], 'tb': S['Zt'], 'ba': S['Zb'], 'na': S['Zn'], 'nb': S['Zn'], 'ha': S['Zh']}); x = '%s/texts.%d' % (O, i); os.makedirs(x); T = texts(n, p, w, make)
         for z, l in T.items(): open('%s/%s' % (x, z), 'wb').write(b''.join(len(q).to_bytes(4, 'little') + q for q in l))
         J[n] = (d, off, list(T), x, bool(w), p[:60]); print('PATTERN', n, p[:60], o, says, flush=True)
@@ -74,7 +77,7 @@ def read(J, R, say=print):
         for z in J[n][2]: say('   %-2s ' % z + '; '.join('%s %s %+.1f cycles %+.1f %% (noise %.1f)' % (t, *(lambda m: (m[0], m[1], m[3], m[2]))(M[n, z, q])) for t, q in (('now/before', ('na', 'ba')), ('now/main', ('na', 'ta')), ('home/now', ('ha', 'na')))))
     L = [(n, z) for n in R if J[n][4] for z in J[n][2]]; w = collections.Counter(M[n, z, ('ha', 'na')][0] for n, z in L); allw = collections.Counter(M[n, z, ('ha', 'na')][0] for n in R for z in J[n][2])
     v1 = 'THE HOME AS A SWITCH' if w['CHEAPER'] * 2 > len(L) and not allw['DEARER'] else 'TABLES THROUGHOUT'
-    new = {n: [M[n, z, ('na', 'ba')][0] for z in J[n][2] if z in 'WX'] for n in ('460 words', 'r458 F1', 'r458 F5') if n in R}
+    new = {n: [M[n, z, ('na', 'ba')][0] for z in J[n][2] if z in 'WX'] for n in ('488 words', 'r458 F1', 'r458 F5') if n in R}
     v2 = '; '.join('%s: %s' % (n, 'THE DFA' if set(x) == {'CHEAPER'} else 'THE VM' if set(x) == {'DEARER'} else 'BY TEXT') for n, x in new.items())
     v3 = [(n, z) for n in R for z in J[n][2] if M[n, z, ('na', 'ta')][0] == 'DEARER']
     say('\nhome as a switch against tables throughout: lists %s, all %s' % (dict(w), dict(allw))); say('dearer than main: %s' % (', '.join('%s %s' % x for x in v3) or 'nowhere')); say('dearer than before: %s' % (', '.join('%s %s' % (n, z) for n in R for z in J[n][2] if M[n, z, ('na', 'ba')][0] == 'DEARER') or 'nowhere'))

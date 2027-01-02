@@ -38,7 +38,7 @@ Two CLI compiles (`[0-9a-f]{17}` D-hors, `ab[0-9]{26}` stop), literal spelling c
 §8: a raise of 2^63 or more SATURATES (one arm per pre-existing `long long`
 reader: the auto budget, the K7 cap, the NFA ceiling) and the CLI refuses a
 number past 2^64 - 1 (ERANGE). §9: `raise_only_lib.c`, linked against
-libpcrec.a, sets each of the seven raise-only `pcrec_options` members (its OWN
+libpcrec.a, sets each of the eight raise-only `pcrec_options` members (its OWN
 member table, never src/core/raise_only.def) to built-in - 1 (refused by
 `pcrec_compile`, the message naming the member), the built-in, 0 and
 2^64 - 1 (compile); the built-ins come from `--list-limits`.

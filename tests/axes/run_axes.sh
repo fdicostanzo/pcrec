@@ -599,8 +599,8 @@ declare -A REFUSAL_PATTERN=(
     # emitted-CODE cap (1,372,140 B, "pattern too large: N bytes of emitted code"),
     # the same do-or-die refusal, worded as the code cap rather than the source cap.
     # "cells, states times" (ruling R-11, lane walkfix): the same pattern's machine is over
-    # PCREC_MAX_ATTEMPT_DFA_CELLS (237,655 against 107,000), which is asked before its text is written.
-    ["--engine=dfa"]="bytes of emitted code (limit${REFUSAL_DELIM}requires the VM engine${REFUSAL_DELIM}cannot report this pattern's groups: ${REFUSAL_DELIM}pattern too large (NFA exceeds${REFUSAL_DELIM}pattern too complex for the DFA engine${REFUSAL_DELIM}bytes of emitted C source (limit${REFUSAL_DELIM}cells, states times (byte classes + 24) (limit"
+    # PCREC_MAX_ATTEMPT_DFA_CELLS (237,655 against 111,000), which is asked before its text is written.
+    ["--engine=dfa"]="bytes of emitted code (limit${REFUSAL_DELIM}requires the VM engine${REFUSAL_DELIM}cannot report this pattern's groups: ${REFUSAL_DELIM}pattern too large (NFA exceeds${REFUSAL_DELIM}pattern too complex for the DFA engine${REFUSAL_DELIM}bytes of emitted C source (limit${REFUSAL_DELIM}cells, states times (byte classes + 24, at least 36) (limit"
     # K45 (2026-09-03): these two axes had NO entry at all before — every
     # REFUSED case under them was unconditionally promoted to a failure,
     # which is correct in general (tuning.md documents neither as

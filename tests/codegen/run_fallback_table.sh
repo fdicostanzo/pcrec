@@ -494,7 +494,7 @@ fseq seq-premuls  trlowsize ok 'drop-anchored@size > drop-premul@size'         '
 # drops the carrier adds one `drop-premul@size` record here; the shipped
 # artifact does not move, so the trace is the one output). Sabotage S4570.
 # `-fno-one-pass-caret` (tuning.md §2.64): searched in one pass it is no compound.
-fseq seq-cmppart  trlowsize ok 'drop-premul@size > refuse@size > drop-premul@size > refuse@size > decline-dfa-size@size' '^[ab]*a[ab]{7}|z$' -fno-one-pass-caret
+fseq seq-cmppart  trlowsize ok 'drop-premul@size > refuse@size > drop-premul@size > refuse@size > decline-dfa-size@size' '^[ab]*a[ab]{8}|z$' -fno-one-pass-caret
 # [K177] `decline-dfa-size` (lane k177fix, 2026-12-06): at the SHIPPED caps an
 # auto DFA artifact still over the 1,000,000 B total cap after its own rungs
 # (1,071,146 B with the premultiplied table dropped) is declined to the VM
@@ -518,20 +518,26 @@ fwhy() {
 }
 fwhy seq-decl '^dfa over the emitted-size cap: [0-9]+ bytes \(limit 1000000\) at pattern offset 0$'
 # PCREC_MAX_ATTEMPT_DFA_CELLS (ruling R-11, lane walkfix, 2027-01-02): the DFA that tries one start at a
-# time is declined by its states times (classes + 24), before it is written. 449 words of ordinary letters
-# behind `.*` are under 107,000, 450 have 107,200. The rows that leave the machine as it is are not
-# asked (no walker-tables, no drop-anchored, no drop-premul), nor the unroll ladder on the hybrid.
+# time is declined by its states times (classes + 24, 36 at the least), before it is written. 465 words of ordinary
+# letters behind `.*` are under 111,000, 466 have 111,350; 3,101 states of three classes are 36 each. What leaves
+# the machine as it is is not asked: no drop-premul (seq-cellout), no unroll ladder (seq-cellunr).
 W_LOW() { python3 -I -c 'import random, sys
 r = random.Random(11); L = "abcdefghiklmnoprstuvwxyz"; w = {}
 while len(w) < int(sys.argv[1]): w["".join(r.choice(L) for _ in range(r.randint(4, 9)))] = 1
 print("|".join(w))' "$1"; }
-fseq seq-cellin   trplain ok '(none)'                                          "^.*(?:$(W_LOW 449))"
-fseq seq-cellout  trplain ok 'decline-dfa-size@size'                           "^.*(?:$(W_LOW 450))"
-fwhy seq-cellout '^dfa over the emitted-size cap: 107200 cells \(limit 107000\) at pattern offset 0$'
-fseq seq-cellup   trplain ok '(none)'                                          "^.*(?:$(W_LOW 450))" --max-attempt-dfa-cells=107200
-fseq seq-celldfa  trplain refused 'refuse@size'                                "^.*(?:$(W_LOW 450))" --engine=dfa
-fseq seq-cellref  trplain refused 'refuse@size'                                "^.*(?:$(W_LOW 450))" --size-cap=refuse
-fseq seq-cellvm   trplain ok 'drop-prefilter@size'                             "^.*($(W_LOW 450))" -fno-vm-free-search
+fseq seq-cellin   trplain ok '(none)'                                          "^.*(?:$(W_LOW 465))"
+fseq seq-cellout  trplain ok 'decline-dfa-size@size'                           "^.*(?:$(W_LOW 466))"
+fwhy seq-cellout '^dfa over the emitted-size cap: 111350 cells \(limit 111000\) at pattern offset 0$'
+fseq seq-cellfew  trplain ok 'decline-dfa-size@size'                           '^(?:.{1,3100}\n)*'
+fwhy seq-cellfew '^dfa over the emitted-size cap: 111636 cells \(limit 111000\) at pattern offset 0$'
+# the same unit in the stamp of a declined lookaround DFA (review r458 F9)
+fseq seq-celllook trplain ok 'decline-product@size'                            '^(?:a(?!bb)|b)*a[ab]{10}' --max-lookaround-dfa-cells=90000000
+fwhy seq-celllook '^lookaround DFA: emitted size 147420 > 111000 cells at pattern offset 0$'
+fseq seq-cellup   trplain ok '(none)'                                          "^.*(?:$(W_LOW 466))" --max-attempt-dfa-cells=111350
+fseq seq-celldfa  trplain refused 'refuse@size'                                "^.*(?:$(W_LOW 466))" --engine=dfa
+fseq seq-cellunr  trplain refused 'refuse@size'                                '^(?:.{1,3100}\n)(?>aa){8,}?c' --size-cap=refuse
+fseq seq-cellref  trplain refused 'refuse@size'                                "^.*(?:$(W_LOW 466))" --size-cap=refuse
+fseq seq-cellvm   trplain ok 'drop-prefilter@size'                             "^.*($(W_LOW 466))" -fno-vm-free-search
 fseq seq-cellucp  trplain ok 'decline-dfa-size@size'                           '(*UCP)^\p{L}{2,5}$' -e utf8
 # [K177, r183 CHK-2 and CON-1] 59 random eight-letter words under trlowsize
 # (VM code cap 31,920 B, total 60,000 B): the DFA is over the total cap after
@@ -1179,9 +1185,9 @@ esac
 # [K288] A FACTOR ONLY THE FIRST RUN SAW. The pattern searches in one pass, and
 # that run's ladder finds that --unroll=2 fits; the compile without that search
 # is 1 to 2 KB larger and fits at no factor. Its refusal names the factor, which
-# --unroll builds in one pass. The limit is 1,318 bytes from either edge.
+# --unroll builds in one pass. The limit is 448 bytes from either edge.
 K288='(?:^|x)(?:[a-f]+(z)){20}(alpha|beta|gamma|delta|eps|zeta|eta|theta)(a|bb)(x)$'
-set -- --max-emit-code-bytes=41165 --max-emit-bytes=100000 --size-cap=refuse
+set -- --max-emit-code-bytes=40292 --max-emit-bytes=100000 --size-cap=refuse
 if compile k288 lowsize "$K288" "$@"; then
     bad "[K288] compiles, so it no longer stands at the limit"
 else

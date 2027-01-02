@@ -1,5 +1,5 @@
 # K294: a walk of many switches whose `last` begins as -1 takes gcc 14 to 16 up to three times the time for each state more.
-# Seen by the text of tests/core/state_code_check.py (which value, which test) and by its compile of five Russian words under D45's limit.
+# Seen by the text of tests/core/state_code_check.py (which value, which test) and by its compile of the two (?i) rows under two seconds of CPU.
 SAB_ID="S6157-state-code-no-end-is-minus-one"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="core"

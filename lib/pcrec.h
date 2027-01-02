@@ -1424,8 +1424,8 @@ typedef struct {
 
     /* THE SIZE OF THE DFA THAT TRIES ONE START AT A TIME (`<PREFIX>_DFA_SCAN
      * "attempt"`: a pattern held to `^` or `\G`), states times (byte classes
-     * + 24), against `PCREC_MAX_ATTEMPT_DFA_CELLS` (107,000). Over it the
-     * compile does what it does for an artifact over `max_emit_bytes`: the VM,
+     * + 24, 36 at the least), against `PCREC_MAX_ATTEMPT_DFA_CELLS` (111,000).
+     * Over it the compile does what it does for an artifact over `max_emit_bytes`: the VM,
      * or a VM without its prefilter, or a refusal under `--engine=dfa`. The
      * same raise-only rule as the caps above. Appended (lib/CLAUDE.md: no
      * offset moves). docs/spec/limits.md §8.1. */

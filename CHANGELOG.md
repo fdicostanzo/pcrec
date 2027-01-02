@@ -60,7 +60,10 @@ scaffolding version, which changes far more often than a release does. See
 - **`(*UTF)` and `(*UTF8)`** at the start of a pattern, under `-e utf8`.
 - **Two more limits can be raised for a compile**:
   `--max-lookaround-dfa-cells` and `--max-attempt-dfa-cells`
-  (`docs/spec/limits.md`).
+  (`docs/spec/limits.md`). The second is a limit of its own on the DFA of a
+  pattern that begins with `^`: where you raise `--max-emit-code-bytes` and
+  `--max-emit-bytes` to get such a DFA, as for `^(?:a|b)*a(?:a|b){11}c`,
+  raise this one too.
 - **More control over the generated code**: `--memfn=OPTS` and
   `-fmemfn-simd` for the search code (vector code stays off by default;
   `--list-cpu-targets` lists the targets), `--part-layout` and its two

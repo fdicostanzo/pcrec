@@ -441,7 +441,7 @@
 | `"no counted repeat"` | nothing to collapse: the collapsed language is the exact one (`-fprefilter-collapse` honoured but vacuous) |
 | `"nullable collapsed language"` | documented and not emitted: a collapse introduces nullability only where the exact language is nullable too, and the decline above fires first |
 | `"dfa overflow retry, exact nfa N"` | the DFA-overflow rung; `N` is the exact machine's size; `"dfa overflow retry, exact nfa over N"` when the NFA ceiling N was the cap crossed (the exact NFA was never built, `s2-11-p4`) |
-| `"size cap retry, exact N > cap"` | the size rung; `N` and `cap` are emitted bytes, or VM nodes where `cap` is the VM-node limit; `N` is a lower bound where the refused attempt was stopped (`limits.md` §8.1¶5) |
+| `"size cap retry, exact N > cap"` | the size rung; `N` and `cap` are emitted bytes, or VM nodes where `cap` is the VM-node limit, or cells where it is `limits.md` §8.1¶1a's; `N` is a lower bound where the refused attempt was stopped (`limits.md` §8.1¶5) |
 
 <a id="s2-17-p16"></a>[2.17¶16] There is no `"denied"` value: on a pattern whose exact build succeeds `-fno-prefilter-collapse` changes nothing, and on one that needed a rung it leaves no prefilter to stamp. `prefilter_lang_why` and `prefilter_collapsed` are written by one branch of `src/core/compile.c`'s build gate, so the two lines cannot disagree.
 
