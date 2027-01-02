@@ -1,0 +1,43 @@
+gcc 15.2.0 (Ubuntu 15.2.0-16ubuntu1), x86_64, Ryzen 7 7700X, 2027-01-01. One compile at a time, 10 s limit, other lanes were using the box.
+
+gen.py N enter, seconds by wall clock; calls = entries of fold_using_range::range_of_phi at -O2 (gdb breakpoint count)
+labels   -O2      -O2 -fno-tree-vrp   -O1     calls
+ 7        -        -                   -        2404
+ 8       0.02     0.01                0.01      5440
+ 9       0.03     0.01                0.01     13933
+10       0.06     0.01                0.01     32339
+11       0.16     0.01                0.01     84320
+12       0.41     0.01                0.01
+13       1.25     0.02                0.01
+14       3.43     0.02                0.01
+15      >10       0.02                0.01
+
+repro.c (18 labels). Over 10 s: -O2 -O3 -Os -Oz, -m32 -O2. Done in 0.02 s: -O0 -Og -O1, clang 21 -O2 and -O3.
+-O2 and one thing more:
+  0.02  -fno-tree-vrp ; --param=vrp-block-limit=10
+  0.16  -fdisable-tree-evrp
+  over 10: -fno-tree-dominator-opts -fno-thread-jumps -fno-tree-ccp -fno-tree-fre -fno-tree-pre -fno-tree-ch -fno-jump-tables -fno-tree-copy-prop
+           -fno-tree-switch-conversion -fno-ipa-vrp --param=ranger-recompute-depth=1 --param=ranger-logical-depth=1 --param=relation-block-limit=0
+           --param=transitive-relations-work-bound=0
+-ftime-report at 14 labels: tree VRP 3.23 s of 3.40 s.
+
+Changes to repro.c at -O2, 18 labels
+  over 10  nobody sets x inside, but x is 1 or 2 by the way in (two_ways_in.c)
+  0.02     x has one known value all over ; x = next () on one way in ; x hidden by an empty asm at its start (cure_hidden_start.c) ; all labels jump through one switch
+
+dens.py LABELS JUMPS START SEEDS (random jumps, 6 s limit, slowest first)
+  18 18 18: 0.76 ; 18 18 1: 6.0+ ; 18 18 6: 6.0+ 6.0+ ; 18 12 18: 0.06 .. ; 18 9 18: 0.03 .. ; 18 6 18: 0.03 ..
+  30 9 30: 0.31 0.06 0.03 0.03 ; 30 6 30: 0.03 .. ; 60 6 60: 1.32 0.16 0.16 0.06 ; 60 3 60: 0.06 ..
+
+The generated file that showed it (38 states and more, 6 words, utf8), -O2, whole file, changed in one place
+  as it is                                             over 10 (30 s by main's run)
+  start position hidden by an empty asm                0.11
+  `last` hidden by an empty asm at its start           0.11
+  the limit of the start position hidden               0.11
+  the one free-standing `last = at;` hidden            0.11
+  optimize("no-tree-vrp") on the function              3.54
+Cost of the second cure, the same pattern in byte mode: text 4104 -> 4120 bytes.
+
+census.py: 41,958 questions (ways.population(), as it stands and with utf8), 35,827 written, by lane walkutf's pcrec at 15df3b2e1
+  4,410 with steps written as `switch` ; 3,469 of them fully anchored ; 1,317 of them with a free-standing `last = at;` ; 561 of them with 14 switches or more
+hits.py: gcc -O2 on the 561: no hang, no error, slowest 0.61 s, 77 s in all
