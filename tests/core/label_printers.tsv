@@ -5,6 +5,7 @@ src/gen/emit_finish.c	pcrec_emit_finish	lost	1	the group step's trap, no state
 src/gen/emit_finish.c	write_reading	end%d	1	the group step's readings of the registers, no state
 src/gen/emit_iter.c	emit_step	%s_matched	1	find-all's way out to a match, no state
 src/gen/state_code.c	write_state	s%d	1	a DFA state: the one writer
+src/gen/state_code.c	write_stop	%s%s	1	a way that writes, as a table of labels reaches it
 src/gen/vm_stmt.c	pcrec_vm_stmt_frame	%s_accept	1	the VM's accept
 src/gen/vm_stmt.c	pcrec_vm_stmt_frame	%s_fail	1	the VM's fail
 src/gen/vm_stmt.c	vm_r_label	%s_L%d	1	a label of the VM's program

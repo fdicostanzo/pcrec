@@ -4953,9 +4953,9 @@ typedef struct {
      * whether the tagged one carries a tie (§R.1.2). `mark_prio` and its
      * constant are F2's FINISH fact (§R.1.4). */
     RevendForm revend_form;
-    /* the walk of one start at a time has a step of PCREC_WORDLIST_MIN_WAYS ways or more
-     * that does not jump by a table: `walker-tables`' input (fit_rungs[], core/compile.c) */
-    bool walk_untabled;
+    /* the walk of one start at a time has a step that ends in a `switch`, where a table of
+     * labels is less code: `walker-tables`' input (fit_rungs[], core/compile.c) */
+    bool walk_switches;
     bool   revend_nl_last, revend_built, revend_fit, revend_tie;
     MarkPrio mark_prio;
     int    mark_prio_c;

@@ -18226,7 +18226,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
      * the body's `copyable` fact. Not a `<p>__find` body: that one is `noinline`
      * (`find_body_shared`) and the subject is its `_search` wrapper, which copies. */
     const CodeOut wrote = walk_write(&w, bound->u.bound.one, &defs, &walk);
-    job->walk_untabled = wrote.untabled;
+    job->walk_switches = wrote.switches > 0;
     if (wrote.tables && !pcrec_entry_is_body(cx, ent))
         job->pl.uncopyable = true;
     /* THE VALUE OF `last` THAT SAYS "NO END PASSED", K294. gcc 14 to 16 follow the values

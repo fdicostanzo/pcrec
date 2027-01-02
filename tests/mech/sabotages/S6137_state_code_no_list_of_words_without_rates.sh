@@ -9,5 +9,5 @@ SAB_REACH=$'"$PCREC" -p rx --features all -e utf8 -o - --pattern \'^.*(?:error|w
 SAB_REACH_EXPECT="REACH-UTF8"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'    return tells ? hard * 2 > all || w->wide : many * 2 > all && choices * 4 > all;'
+SAB_BEFORE=$'    return tells ? hard * 2 > all || w->wide : many * 2 > all && words;'
 SAB_AFTER=$'    return tells && (hard * 2 > all || w->wide);   /* SABOTAGE S6137 */'

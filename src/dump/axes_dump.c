@@ -1032,7 +1032,7 @@ static void emit_predicate_axes(StrBuf *sb)
     {
         PredAxis p = { "walker-switch", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
         emit_pred_xrow(sb, &p, 1, "switch", "", PCREC_XKEY(WALKER_SWITCH),
-                     "per state of a DFA that tries one start at a time (RX_DFA_SCAN \"attempt\") with five steps or more: a `switch` over the byte's class, unless the walk is a list of words (docs/spec/tuning.md §2.67)");
+                     "per state of a DFA that tries one start at a time (RX_DFA_SCAN \"attempt\") with three steps or more: a `switch` over the byte's class, with two a test, unless the walk is a list of words or a large one (docs/spec/tuning.md §2.67)");
         emit_pred_row(sb, &p, 2, "table", "",
                      0, 0, "", "always (fallback) -- a jump by a table of labels; the size-cap ladder's row walker-tables takes it where the text is over a limit; changes no answer");
     }

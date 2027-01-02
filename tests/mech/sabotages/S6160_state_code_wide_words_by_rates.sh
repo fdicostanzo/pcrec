@@ -9,5 +9,5 @@ SAB_REACH=$'"$PCREC" -p rx --features all -o - --pattern \'^.*(?:ошибка|с
 SAB_REACH_EXPECT="REACH-RUSSIAN"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'if (w->m->tables || (w->list && w->wide)) return'
-SAB_AFTER=$'if (w->m->tables) return /* SABOTAGE S6160 */'
+SAB_BEFORE=$'return w->list && (w->wide ? ways_on(s) >= PCREC_WORDLIST_MIN_WAYS : spread(w, s));'
+SAB_AFTER=$'return w->list && spread(w, s);   /* SABOTAGE S6160 */'

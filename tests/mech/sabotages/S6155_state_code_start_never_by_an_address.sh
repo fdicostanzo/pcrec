@@ -9,5 +9,5 @@ SAB_REACH=$'"$PCREC" -p rx --features all -o - --pattern \'^.*(?:error|warning|f
 SAB_REACH_EXPECT="REACH-ADDRESS"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'    return by_table(w, s) && stay_is_way(w, s, true);'
-SAB_AFTER=$'    return by_table(w, s) && stay_is_way(w, s, true) && !w->list;   /* SABOTAGE S6155 */'
+SAB_BEFORE=$'    return listed(w, s) && stay_is_way(w, s, true);'
+SAB_AFTER=$'    return listed(w, s) && stay_is_way(w, s, true) && !w->list;   /* SABOTAGE S6155 */'

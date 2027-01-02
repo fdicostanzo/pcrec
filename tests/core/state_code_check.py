@@ -162,6 +162,11 @@ FORMS = [   # (pattern, levers, a step of most states a table, or how many steps
     (b'^[^,]*(?:(?:error|warning|fatal),)?$', (), False, False),                                    # .. and the newline that comes back is no letter
     (b'^level=.*(?:error|warning|fatal)', (), False, False), ('^.*(?:erreur|échec|panne)\\b'.encode(), (), False, False),   # the same words where other states are more than half, and words of which one begins with a letter of two bytes
     (rb'^\d{4}-\d\d-\d\d .*(?:%s)' % W8, (), True, False),                                         # the free run decides, not what stands in front of it
+    (rb'^[a-z]*=.*(?:%s)' % W8, (), True, False), (rb'^\w+ .*(?:%s)' % W8, (), True, False),         # .. nor a run in front of it: the home is the state most steps lead back to (review r458 F11)
+    ('^.*(?:мир|да|нет|ещё)'.encode(), ('-e', 'utf8'), (0, 17), False),                            # no byte rates: under a quarter of the states have many ways to choices (review r458 F12)
+    # the walk's size, both sides of PCREC_WALK_MAX_SWITCHES (48) and PCREC_WALK_MAX_TESTS (256): one more and every choice is a table (review r458 F3)
+    (rb'^(?:\d{1,49}[;,])*', (), (0, 48), False), (rb'^(?:\d{1,50}[;,])*', (), (51, 0), False), (rb'^(?:.{1,255}\n)*', (), (0, 0), False), (rb'^(?:.{1,256}\n)*', (), (257, 0), False),
+    (b'^.*(?:GET|POST|PUT|DELETE|HEAD|PATCH|TRACE|OPTIONS|CONNECT|SUBSCRIBE|NOTIFY|SEARCH|MKCOL)', (), True, False),      # capitals, no list for the rates, but many
     (b'^.*(?:%s)' % W8, ('-e', 'utf8'), True, False), (b'^[a-z]*(?:%s)$' % W8, ('-e', 'utf8'), True, False),      # no byte rates: by the number of ways
     (b'^.*(?:%s)' % W8, FLAT, True, False), (b'^[a-z]*(?:%s)$' % W8, FLAT, True, False),                             # flat rates answer as none
     ('^.*(?:ошибка|сбой|паника|тревога|запрет|авария|утечка|разрыв)'.encode(), ('-e', 'utf8'), True, False),   # words of two-byte letters
@@ -181,13 +186,15 @@ FORMS = [   # (pattern, levers, a step of most states a table, or how many steps
     (rb'^(?:[ \n]+(?:$|;))*$', ('-e', 'utf8'), False, False), (rb'^(?:[ \n]+(?:$|;))*$', FLAT, False, False), (rb'^\s*$\n', FLAT, False, True), (rb'^\s*$\n', ('-e', 'utf8'), False, True),      # no byte rates: only where there is no way on
     (rb'^(?:[ \n]|hx|uy|mz|gv)*$', (), False, False),                                              # two ways on and more
     (rb'^(?:a|(\n))*$', (), False, True)]                                                         # the walker has the loop; the group's walk writes at each newline
-# gcc 14 to 16 do not end at -O2 on these where the steps are switches (K294): the table is their form, and the compile below has D45's limit
+# gcc 14 to 16 did not end at -O2 on these where the steps are switches and `last` begins as -1 (K294). Either cure alone is enough for them: the table, their form here, and the other start value.
 HANGS = [rb'^.*?(?:error|warning|fatal|panic|timeout|refused)\z|^(?:failed)', rb'^.*?(?:ju|en|DELETE|warning|z9)\z|^(?:failed)']
 FORMS += [(p, levers, True, False) for p in HANGS for levers in ((), ('-e', 'utf8'), FLAT)]
-# five words of two-byte letters are no list to the writer, and as switches with a start value of -1 they took 12 to 18 s; the value is a position past the text from 12 switches on
-FORMS += [('^.*?(?:шюн|захбзх|мупмчгст|юлшэяцо|дзушд)\\z|^(?:failed)'.encode(), ('-e', 'utf8'), False, False)]
-# The two worst of job 130's 44,958 patterns (R-10), on switches too: with -1 the first did not end and the second took 5.7 s, with the position both take under 0.3 s.
+# On switches, and with a start value of -1 (K294) 4.6 to 8.9 s under gcc 15.2, 6.5 to 12.7 s under gcc-14; with the position past the text 0.1 s (the worst of job 130's 44,958 patterns, R-10)
 FORMS += [(rb'^[a-z]*(?i:refused|timeout|abort|error|jan)\b|^(?:warning)', (), False, False), (rb'^[a-z]*(?i:jul|eega|refused|bar|POST)$|^(?:POST|failed)', ('-e', 'utf8'), False, False)]
+# 299 steps as switches take gcc 14 and 15 11 s whatever the start value, as tables 0.4 s (review r458 F3)
+FORMS += [(rb'^(?:\d{1,300}[;,])*', levers, True, False) for levers in ((), ('-e', 'utf8'))]
+# so many seconds of CPU a compile may take here, far over what each of them needs and under what the worst of them take without their cure (review r458 F13)
+SECONDS = {'GENCPU': '2'}
 LIMITED = ['bash', '-c', '. "$0" 2>/dev/null; gen_cc "$@"; rc=$?; printf %s "$GEN_CC_LOG" >&2; exit $rc', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib', 'gen_timeout.sh')]
 for p, levers, table, back in FORMS:
     text, _ = write(p, *levers)
@@ -195,10 +202,55 @@ for p, levers, table, back in FORMS:
     f = os.path.join(WORK, 'form.c')
     with open(f, 'wb') as o:
         o.write(text)
-    g = subprocess.run(LIMITED + [p.decode()] + shlex.split(os.environ.get('CC') or 'gcc') + ['-O2', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-c', '-o', f + '.o', f], capture_output=True, text=True)
+    g = subprocess.run(LIMITED + [p.decode()] + shlex.split(os.environ.get('CC') or 'gcc') + ['-O2', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-c', '-o', f + '.o', f], capture_output=True, text=True, env={**os.environ, **SECONDS})
     right = (tables, switches) == table if isinstance(table, tuple) else tables > 20 and switches * 4 < tables if table else not tables
     say(right and bool(backs) == back and not g.returncode,
         'the form of %s %s: %d steps by a table, %d by a switch, %d loops that hold the newline%s' % (p.decode(), ' '.join(levers), tables, switches, backs, '; gcc: ' + g.stderr[:300] if g.returncode else ''))
+# Review r458 F1: three DFAs of 2,700 and 2,880 states that were over the limit on code with `switch`es of three and four ways, and left the DFA, or the third, whose `&` has no other engine, was
+# refused. They are built, and answer as `re` does; the texts are drawn over a few letters, half of them around a word. -O0, for -O2 takes gcc 10 s and more here, as it did before.
+# In the third that walk is its match at a given place, `rx_match`; inside an operand of `&` `^` is the start of the match (pattern_language.md 7.13), so both calls are asked from everywhere.
+THREE, FOUR = rb'(?:(?:a|b)*a(?:a|b){10}c|d(?:a|b)*a(?:a|b){8}c|e(?:a|b)*a(?:a|b){7}c|f(?:a|b)*a(?:a|b){5}c)', rb'(?:[a-c]*(?:a[a-c]{6}w|b[a-c]{6}x)|h(?:a|b)*a(?:a|b){8}c)'
+three, four, word = re.compile(THREE), re.compile(FOUR), re.compile(rb'(?s).*ab{7}ab.*')
+
+
+def at_with(t, s):    # the third pattern at s; an end of `three` is the one `c` in reach
+    m = three.match(t, s)
+    return m.end() if m and not word.fullmatch(t, s, m.end()) else 1 if not s and t[:1] == b'x' else None
+
+
+class Ctx(ctypes.Structure):
+    _fields_ = [('subject', ctypes.c_char_p), ('length', ctypes.c_size_t), ('pos', ctypes.c_size_t), ('rest', ctypes.c_size_t * 16)]
+
+
+rnd = random.Random(458)
+for p, at, every, heads, ends in ((b'^' + THREE, lambda t, s: (m := three.match(t, s)) and m.end(), False, 'def', 'c'), (b'^' + FOUR, lambda t, s: (m := four.match(t, s)) and m.end(), False, 'h', 'cwx'),
+                                  (b'(?:^%s&~.*ab{7}ab.*)|^x' % THREE, at_with, True, 'defx', 'c')):
+    text, _ = write(p, '--features', 'all,bool-ops')
+    f = os.path.join(WORK, 'three.%d' % len(p))
+    with open(f + '.c', 'wb') as o:
+        o.write(text)
+    g = subprocess.run(shlex.split(os.environ.get('CC') or 'gcc') + ['-O0', '-std=gnu11', '-w', '-shared', '-fPIC', '-o', f + '.so', f + '.c'], capture_output=True, text=True, timeout=120)
+    if g.returncode or not text:
+        say(False, 'the DFA of %s is not built: %s' % (p.decode(), g.stderr[:300]))
+        continue
+    so = ctypes.CDLL(f + '.so')
+    so.rx_search.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_void_p]
+    so.rx_match.restype = ctypes.c_ssize_t
+    span, hits, wrong = (ctypes.c_ssize_t * 2)(), 0, []
+    for _ in range(4000):
+        t = (rnd.choice(['', rnd.choice(heads)]) + ''.join(rnd.choice('ab') for _ in range(rnd.randint(0, 20))) + rnd.choice(['', 'abbbbbbbab', 'abbbbbbbab']) +
+             ''.join(rnd.choice('ab' if 'w' not in ends else 'abc') for _ in range(rnd.randint(5, 14))) + rnd.choice(ends + 'a\n') + rnd.choice(['', 'c', '\n'])).encode()
+        here = {s: at(t, s) for s in (range(len(t) + 1) if every else (0,))}
+        first = next((s for s in here if here[s] is not None), None)
+        found = so.rx_search(t, len(t), 0, span) > 0
+        hits += first is not None
+        if found != (first is not None) or found and (span[0], span[1]) != (first, here[first]):
+            wrong.append((t, tuple(span) if found else None))
+        for s in here:
+            n = so.rx_match(ctypes.byref(Ctx(t, len(t), s)))
+            if n != (-1 if here[s] is None else here[s] - s):
+                wrong.append((t, s, n))
+    say(not wrong and hits > 200 and b'#define RX_ENGINE "dfa"' in text, 'a DFA near the limit on code is one, and answers 4000 texts as `re` does, %d of them matches: %s%s' % (hits, p.decode(), ''.join('; wrong: %r' % (x,) for x in wrong[:3])))
 # What `last` holds where no end was passed: a position past the text from PCREC_WALK_MANY_SWITCHES (12) states on that jump by a `switch`, -1 below; the test has to fit the value.
 for p, levers, past in ((rb'^(?:\d{1,13}[;,])*', (), True), (rb'^(?:\d{1,12}[;,])*', (), False), ('^.*(?:ошибка|сбой|отказ|паника|тревога)$'.encode(), ('-e', 'utf8'), True), (b'^.*(?:%s)' % W8, (), False)):
     text, _ = write(p, *levers)

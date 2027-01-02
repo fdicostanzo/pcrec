@@ -5,7 +5,7 @@ SAB_FILE="src/core/compile.c"
 SAB_SUITES="fallbacktable"
 SAB_DESC=$'the row walker-tables is denied by --size-cap=refuse'
 SAB_DOC_FIGURE="docs/dev/lanes/walkfix_report.md. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S6165"
-SAB_REACH=$'p="^.*(?:$(seq -s "|" 100003 24851 9999999))" && "$PCREC" -p rx --features all -o - --pattern "$p" | grep -F \'goto *to[\' >/dev/null && echo REACH-TABLES'
+SAB_REACH=$'p="^.*(?:HOTFIX|ALARM|BREACH|CRASH|DENIED|ERROR|FATAL|GLITCH|PANICKED$(printf "|(a)%.0s" $(seq 820)))" && "$PCREC" -p rx --features all -o - --pattern "$p" | grep -F \'goto *to[\' >/dev/null && echo REACH-TABLES'
 SAB_REACH_EXPECT="REACH-TABLES"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

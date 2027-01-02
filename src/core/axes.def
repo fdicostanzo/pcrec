@@ -213,8 +213,8 @@ PCREC_XAXIS(21, REV_FLOOR, "--harness=no-rev-floor", PCREC_AXIS_DEFAULT_ON)
  * passed over in one loop (docs/spec/tuning.md §2.67). A test lever (D195): four
  * conditions say which bytes may be, and a wrong one loses a match. */
 PCREC_XAXIS(22, WALKER_LOOPS, "--harness=no-walker-loops", PCREC_AXIS_DEFAULT_ON)
-/* The same walker's `switch`es: denied, every step of PCREC_WORDLIST_MIN_WAYS ways on or
- * more jumps by a table of labels (docs/spec/tuning.md §2.68). The ladder's row
+/* The same walker's `switch`es and tests: denied, every choice among ways on
+ * jumps by a table of labels (docs/spec/tuning.md §2.68). The ladder's row
  * `walker-tables` writes it. A test lever (D195): no caller has a use for the choice. */
 PCREC_XAXIS(23, WALKER_SWITCH, "--harness=no-walker-switch", PCREC_AXIS_DEFAULT_ON)
 /* [OPT-REVEND] the reverse-from-end LOCATE row (`rev-end`). */

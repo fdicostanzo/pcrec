@@ -1636,7 +1636,7 @@ static bool fit_end_mark_applies(const FitSel *s)
  * never re-applies. */
 static bool fit_walker_tables_applies(const FitSel *s)
 {
-    return size_same_nodes_can_help(s->cx) && s->cx->job && s->cx->job->walk_untabled;
+    return size_same_nodes_can_help(s->cx) && s->cx->job && s->cx->job->walk_switches;
 }
 
 /* [LANDWALK] `drop-landmark-walk` (p1build_report.md rev 3 FIX-3): the

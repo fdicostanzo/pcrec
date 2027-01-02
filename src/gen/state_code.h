@@ -94,9 +94,9 @@ typedef struct {
     const char        *fail, *done; /* the labels behind CODE_FAIL and CODE_DONE, which
                                      * the customer writes; NULL: no record goes there */
     const char        *stem;        /* of the names of the tables and matchers */
-    bool               tables;      /* every step of PCREC_WORDLIST_MIN_WAYS ways on or more
-                                     * jumps by the table, whatever the machine is: the
-                                     * least code there is, a table's contents being none */
+    bool               tables;      /* every choice among ways jumps by a table of labels,
+                                     * whatever the machine is: the least code there is, a
+                                     * table's contents being none */
     bool               every_byte;  /* any byte can come in any state, and before a start;
                                      * read by `--harness=state-records` alone */
     void             (*state)(const void *who, int s, CodeState *out);
@@ -112,8 +112,8 @@ typedef struct {
     int        nreading;        /* the customer writes `end<v>:` for each */
     bool       failed, done;    /* CODE_FAIL, CODE_DONE were jumped to */
     bool       tables;          /* a label's address was taken: gcc cannot copy the function */
-    bool       untabled;        /* such a step has no table: `CodeMachine.tables` would help */
-    int        switches;        /* so many states end in a `switch` over the byte's class */
+    int        switches;        /* so many states end in a `switch` over the byte's class;
+                                 * with `CodeMachine.tables` there is none, and less code */
 } CodeOut;
 
 typedef struct CodeWriter CodeWriter;

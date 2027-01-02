@@ -460,20 +460,30 @@ fseq seq-premul   trlowboth ok 'drop-anchored@size > drop-premul@size'         '
 W_LWSIZE='(?:ab|cd|ef|gh|ij|kl|mn|op|qr|st|uv|wx|yz)+(?:AB|CD|EF|GH)+@x'
 fseq seq-lwdrop   trlowsize ok 'drop-landmark-walk@size'                        "$W_LWSIZE"
 fseq seq-lwref    trlowsize refused 'refuse@size'                               "$W_LWSIZE" --size-cap=refuse
-# `walker-tables` (lane walkfix, 2027-01-02): 200 words in capitals behind `.*`. The walk's `switch`es are
-# 661 KB of code against the 500,000 cap; as tables of labels they are 136 KB of it, and the list stays the DFA
-# it was up to abi 124. The row gives nothing up: `--size-cap=refuse` ships it, no stamp names it, and
-# under the lever, which writes the tables at once, no row fires. With a group the walk is
-# the VM's prefilter, and the row keeps that.
+# `walker-tables` (lanes walkfix and walkfin, 2027-01-02): a walk with no more `switch`es than
+# PCREC_WALK_MAX_SWITCHES in an artifact over a limit. Nine words in capitals behind `.*` have 45, and with runs of up to 60 bytes beside them they are 35 KB of
+# code there against trlowsize's 31,920, and as tables of labels less than that. The row gives no
+# part up: `--size-cap=refuse` ships it, no stamp names it, and under the lever, which writes the
+# tables at once, no row fires. With a group the walk is the VM's prefilter, and the row keeps
+# that: at the shipped limits the same nine words beside 820 groups, which the abi-124 text had
+# as a hybrid too. Two hundred words have more `switch`es, and no row is asked (review r458 F3).
+W_NINE='HOTFIX|ALARM|BREACH|CRASH|DENIED|ERROR|FATAL|GLITCH|PANICKED'
+W_WALK="^(?:.*(?:$W_NINE)|\n(?:.{1,60}\n)*)"
 W_CAPS="$(python3 -I -c 'import random
 r = random.Random(11); U = "ABCDEFGHIKLMNOPRSTUVWXYZ"; w = {}
 while len(w) < 200: w["".join(r.choice(U) for _ in range(r.randint(4, 9)))] = 1
 print("^.*(?:%s)" % "|".join(w))')"
-fseq seq-wktab    trplain ok 'walker-tables@size'                              "$W_CAPS"
-fseq seq-wktabref trplain ok 'walker-tables@size'                              "$W_CAPS" --size-cap=refuse
-fseq seq-wktablev trplain ok '(none)'                                          "$W_CAPS" --harness=no-walker-switch
-fseq seq-wktabdfa trplain ok 'walker-tables@size'                              "$W_CAPS" --engine=dfa
-fseq seq-wktabvm  trplain ok 'walker-tables@size'                              "^.*(${W_CAPS#^.\*(?:}" -fno-vm-free-search
+W_GROUPS="$(python3 -I -c 'print("|".join(["(a)"] * 820))')"
+fseq seq-wktab    trlowsize ok 'walker-tables@size'                            "$W_WALK"
+fseq seq-wktabref trlowsize ok 'walker-tables@size'                            "$W_WALK" --size-cap=refuse
+fseq seq-wktablev trlowsize ok '(none)'                                        "$W_WALK" --harness=no-walker-switch
+fseq seq-wktabdfa trlowsize ok 'walker-tables@size'                            "$W_WALK" --engine=dfa
+fseq seq-wktabvm  trplain ok 'walker-tables@size'                              "^.*(?:$W_NINE|$W_GROUPS)"
+fseq seq-wkmany   trplain ok '(none)'                                          "$W_CAPS" --size-cap=refuse
+# Review r458 F1: a `switch` of three or four ways is more code than the state had up to abi 124, so these two
+# (1,000 and more `switch`es) were over the limit and went to the VM. By tables they are 295 and 277 KB of code.
+fseq seq-wkthree  trplain ok '(none)'  '^(?:(?:a|b)*a(?:a|b){10}c|d(?:a|b)*a(?:a|b){8}c|e(?:a|b)*a(?:a|b){7}c|f(?:a|b)*a(?:a|b){5}c)' --engine=dfa
+fseq seq-wkfour   trplain ok '(none)'  '^(?:[a-c]*(?:a[a-c]{6}w|b[a-c]{6}x)|h(?:a|b)*a(?:a|b){8}c)' --engine=dfa
 fseq seq-premuls  trlowsize ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 --harness=no-start-landing
 # [FLAG-DEMOTE] R-6 (lane flagtri): a LADDER-WRITTEN internal key reaches a
 # compound part only through the part compile's `xdeny` (compound.c
@@ -1020,6 +1030,7 @@ second 2-syntax    trplain   '- ended refuse'               '(a'
 second 2-none      trplain   '(none)'                       '(a)b'
 second 2-trial     trplain   '(none)'                       "$W_NEST8"
 second 2-lmwalk    trlowsize '(none)'                       "$W_LWSIZE"
+second 2-wktab     trlowsize '(none)'                       "$W_WALK"
 says='dropped the compound' \
 second 2-compound  trlowsize '(none)'                       '^\p{Greek}+|\p{Greek}+$' -e utf8 -fno-one-pass-caret
 says='dropped the match-end mark' \

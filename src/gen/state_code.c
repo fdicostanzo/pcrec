@@ -36,6 +36,14 @@ struct Matcher {
     const char         *name;
 };
 
+/* A way that writes, as a table of labels reaches it: its list, then the jump, behind a
+ * label of its own. One serves every state. */
+typedef struct WriteStop WriteStop;
+struct WriteStop {
+    WriteStop *next;
+    CodeGo     go;
+};
+
 struct CodeWriter {
     const CodeMachine *m;
     CodeOut           *out;
@@ -50,8 +58,10 @@ struct CodeWriter {
     Matcher           *matcher;     /* the kit matchers, the last one first */
     int                now;         /* the state being written */
     bool               table;       /*   its ways are the row `table`'s */
-    bool               asked, list; /* `word_list` was asked; its answer */
-    bool               wide;        /* .. by the number of ways, for words whose letters are several bytes */
+    WriteStop         *stop;        /* the ways that write a table has reached, the last one first */
+    bool               asked, list; /* `survey` was asked: is it a list of words; */
+    bool               wide;        /* .. by the number of ways, for words whose letters are several bytes; */
+    bool               large;       /* .. does it choose in more states than gcc takes as `switch`es and tests */
     bool               checked;     /* `--harness=state-records` */
     uint8_t           *held;        /*   by state: its record was held to the header */
     int                nheld;       /*   how many */
@@ -522,6 +532,17 @@ static void reach(int to, uint8_t *seen, int *todo, int *n)
     todo[(*n)++] = to;
 }
 
+/* Adds to `todo[0..*n)` every state a walk comes to from one of them: by a byte, and with
+ * `last` by the text's last newline too, behind which the text is over. */
+static void reach_all(CodeWriter *w, bool last, uint8_t *seen, int *todo, int *n)
+{
+    for (int i = 0; i < *n; i++) {
+        const CodeState *s = ask(w, todo[i], &w->next);
+        for (int k = 0; k < s->nway; k++) reach(s->way[k].go.to, seen, todo, n);
+        if (last && s->has_last_nl) reach(s->last_nl.to, seen, todo, n);
+    }
+}
+
 /* Does `s` have many ways on to states that have a choice themselves, two ways on or
  * more? `on[t]` is the number of ways on of state t. In a list of words the other ways
  * lead into other words. The ways of one character written in several bytes do not
@@ -555,7 +576,7 @@ static bool begins_wide(const CodeState *s, int self)
     return ways_but(s, self) > 0;
 }
 
-/* Is the machine, walked from the start `c[0..n)`, a search for many words at once:
+/* Is the machine, whose walk comes to the states `todo[0..all)`, a search for many words at once:
  * is the next step hard to guess in more than half of its states, and in the one it stands
  * in most (`home_of`) likewise?
  *
@@ -575,7 +596,7 @@ static bool begins_wide(const CodeState *s, int self)
  * Where no rates tell bytes apart (`-e utf8`, which has none, or flat ones) the number
  * of ways is all there is, and it does not do: under utf8 `.` alone has seven, so that
  * `^.*healthcheck` has five or more in 65 % of its states. There a QUARTER of the states
- * must have many ways to states with a choice of their own. Of the walks with many ways
+ * (PCREC_WORDLIST_MIN_CHOICES_PERCENT) must have many ways to states with a choice of their own. Of the walks with many ways
  * in half of their states, those of one word behind a free run have no such state and
  * two words have 11 % at most; eight words and more have 29 % and up, letters of two
  * bytes included (docs/dev/lanes/walkutf_report.md). The home is not asked there: under
@@ -591,45 +612,75 @@ static bool begins_wide(const CodeState *s, int self)
  * free run's loop passes nearly every byte.
  *
  * The rates are asked for last, since an artifact names the rates it was made with. */
-static bool word_list(CodeWriter *w, const CodeStart *c, int n)
+static bool word_list(CodeWriter *w, Scope *sc, const int *todo, int all)
 {
-    Scope sc = pcrec_scope_open(&w->m->cx->arena);
     const size_t room = (size_t)w->m->nstate + 1;
-    uint8_t *seen = pcrec_scope_calloc(&sc, room, 1);
-    int *todo = pcrec_scope_calloc(&sc, room, sizeof *todo);
-    int *on = pcrec_scope_calloc(&sc, room, sizeof *on);
-    int *into = pcrec_scope_calloc(&sc, room, sizeof *into);
-    uint8_t *stays = pcrec_scope_calloc(&sc, room, 1);
-    int all = 0, many = 0, hard = 0, choices = 0;
-    for (int i = 0; i < n; i++)
-        for (int k = 0; k < c[i].nway; k++) reach(c[i].way[k].go.to, seen, todo, &all);
+    int *on = pcrec_scope_calloc(sc, room, sizeof *on);
+    int *into = pcrec_scope_calloc(sc, room, sizeof *into);
+    uint8_t *stays = pcrec_scope_calloc(sc, room, 1);
+    int many = 0, hard = 0, choices = 0;
     for (int i = 0; i < all; i++) {
         const CodeState *s = ask(w, todo[i], &w->next);
         on[todo[i]] = ways_on(s);
         many += on[todo[i]] >= PCREC_WORDLIST_MIN_WAYS;
         stays[todo[i]] = !none(s->stay);
-        for (int k = 0; k < s->nway; k++) {
-            reach(s->way[k].go.to, seen, todo, &all);
+        for (int k = 0; k < s->nway; k++)
             if (s->way[k].go.to >= 0) into[s->way[k].go.to]++;
-        }
     }
     for (int i = 0; i < all; i++) choices += many_choices(ask(w, todo[i], &w->next), on);
-    const bool ask_rates = many * 2 > all || choices * 4 > all, tells = ask_rates && rates_tell(w);
+    const bool words = choices * 100 > all * PCREC_WORDLIST_MIN_CHOICES_PERCENT;
+    const bool tells = (many * 2 > all || words) && rates_tell(w);
     for (int i = 0; tells && i < all; i++) hard += spread(w, ask(w, todo[i], &w->next));
     const int home = tells ? home_of(todo, all, into, stays) : -1;
     const CodeState *h = home >= 0 ? ask(w, home, &w->next) : NULL;
     if (h && (ways_but(h, home) < PCREC_WORDLIST_MIN_FIRST || !none_likely(w, h))) hard = 0;
-    w->wide = h && choices * 4 > all && begins_wide(h, home);
-    pcrec_scope_close(&sc);
-    return tells ? hard * 2 > all || w->wide : many * 2 > all && choices * 4 > all;
+    w->wide = h && words && begins_wide(h, home);
+    return tells ? hard * 2 > all || w->wide : many * 2 > all && words;
 }
 
-/* Does `s` jump by the table? Every reader of that asks here: the state's own rows, by
- * `w->table`, and a start that enters it by an address. */
+/* Does `s` jump by the table because the machine is a list of words? */
+static bool listed(const CodeWriter *w, const CodeState *s)
+{
+    return w->list && (w->wide ? ways_on(s) >= PCREC_WORDLIST_MIN_WAYS : spread(w, s));
+}
+
+/* Looks at the whole walk from the start `c[0..n)`, once: is it a list of words, and is it
+ * too large for `switch`es and tests?
+ *
+ * TOO LARGE is a question of gcc's time alone. Each state more that ends in a `switch`
+ * costs gcc 14 and 15 more than the one before it, and a test does the same to every gcc,
+ * only later: `^(?:\d{1,400}[;,])*` took gcc 15 half a minute, 3,000 for 400 all its memory.
+ * Where every choice is a jump by a table it takes a second. A mixture does not do: one
+ * table among 1,760 `switch`es cost more than none. So beyond PCREC_WALK_MAX_SWITCHES or
+ * PCREC_WALK_MAX_TESTS (limits.def) EVERY choice is a table, and likewise where the text
+ * with `switch`es is over a limit on size (`CodeMachine.tables`), for a table's contents are
+ * no code. The loops over the bytes that stay are kept, unlike in a list of words: most
+ * bytes of a usual text are read there (docs/dev/lanes/walkfin_report.md). */
+static void survey(CodeWriter *w, const CodeStart *c, int n)
+{
+    Scope sc = pcrec_scope_open(&w->m->cx->arena);
+    const size_t room = (size_t)w->m->nstate + 1;
+    uint8_t *seen = pcrec_scope_calloc(&sc, room, 1);
+    int *todo = pcrec_scope_calloc(&sc, room, sizeof *todo), all = 0;
+    for (int i = 0; i < n; i++)
+        for (int k = 0; k < c[i].nway; k++) reach(c[i].way[k].go.to, seen, todo, &all);
+    reach_all(w, false, seen, todo, &all);
+    w->list = word_list(w, &sc, todo, all);
+    reach_all(w, true, seen, todo, &all);
+    int switches = 0, tests = 0;
+    for (int i = 0; i < all; i++) {
+        const CodeState *s = ask(w, todo[i], &w->next);
+        switches += s->nway > 2 && !listed(w, s);
+        tests += s->nway == 2;
+    }
+    w->large = w->m->tables || switches > PCREC_WALK_MAX_SWITCHES || tests > PCREC_WALK_MAX_TESTS;
+    pcrec_scope_close(&sc);
+}
+
+/* Does `s` jump by the table? Every reader of that asks here. */
 static bool by_table(const CodeWriter *w, const CodeState *s)
 {
-    if (w->m->tables || (w->list && w->wide)) return ways_on(s) >= PCREC_WORDLIST_MIN_WAYS;
-    return w->list && spread(w, s);
+    return listed(w, s) || (w->large && s->nway > 1);
 }
 
 static bool one_way(const CodeWriter *w, const Ways *c) { (void)w; return c->n == 1; }
@@ -652,13 +703,33 @@ static void write_test(CodeWriter *w, const Ways *c, const char *ind)
     write_go(w, most->go, c->step, ind);
 }
 
+/* What stands behind the label of the place `g` goes to, for the label of its write:
+ * nothing where it writes nothing. */
+static const char *write_suffix(const CodeWriter *w, CodeGo g)
+{
+    return g.writes ? pcrec_sb_fragf(&w->m->cx->arena, "_w%d", g.writes) : "";
+}
+
+/* Writes the place a table sends `g` to, where `g` writes and no table has gone there
+ * before. */
+static void write_stop(CodeWriter *w, CodeGo g)
+{
+    const WriteStop *q = w->stop;
+    while (q && !same_go(q->go, g)) q = q->next;
+    if (q || !g.writes) return;
+    WriteStop *own = pcrec_arena_alloc(&w->m->cx->arena, sizeof *own);
+    *own = (WriteStop){ w->stop, g };
+    w->stop = own;
+    pcrec_sb_printf(w->out->b, "%s%s:", label(w, g.to), write_suffix(w, g));
+    write_go_here(w, g, false);
+}
+
 /* Row `table`: the address of the way's label, by the byte's class. WHY beside a
- * `switch`: gcc makes of that a table of distances, and an addition, a load more and
+ * `switch`, in a walk of any size (`survey` has the reason in a large one): gcc makes of that a table of distances, and an addition, a load more and
  * a test of the range stand between the byte and its jump. In a list of words every
  * second to third jump is guessed wrong, and each wrong guess waits for them. Without
  * the row, or without the loop's going (`stays_few`), lists on texts that come once
- * are 11 to 20 % dearer (docs/dev/lanes/wordcause_report.md), and the longest list a
- * DFA still takes falls from 678 words to 153 (docs/dev/lanes/freshtext_report.md). */
+ * are 11 to 20 % dearer (docs/dev/lanes/wordcause_report.md). */
 static void write_table(CodeWriter *w, const Ways *c, const char *ind)
 {
     StrBuf *b = w->out->b;
@@ -666,10 +737,12 @@ static void write_table(CodeWriter *w, const Ways *c, const char *ind)
     for (int k = 0; k < w->m->ncls; k++) {
         int i = 0;
         while (i < c->n && !pcrec_code_meet(c->x[i].in, w->m->cls[k])) i++;
-        pcrec_sb_printf(b, "%s&&%s", k ? ", " : "", label(w, c->x[i < c->n ? i : c->most].go.to));
+        const CodeGo g = c->x[i < c->n ? i : c->most].go;
+        pcrec_sb_printf(b, "%s&&%s%s", k ? ", " : "", label(w, g.to), write_suffix(w, g));
     }
     pcrec_sb_printf(b, " };\n%s    goto *to[%s[subject[%s++]]];\n%s}\n", ind, class_table(w),
                     c->at, ind);
+    for (int i = 0; i < c->n; i++) write_stop(w, c->x[i].go);
     w->out->tables = true;
 }
 
@@ -703,8 +776,8 @@ typedef struct {
 } WayForm;
 static const WayForm way_forms[] = {
     { "one",    one_way,  write_one },
-    { "test",   two_ways, write_test },
     { "table",  in_table, write_table },
+    { "test",   two_ways, write_test },
     { "switch", any_ways, write_switch },
 };
 
@@ -759,7 +832,7 @@ static bool stay_is_way(const CodeWriter *w, const CodeState *s, bool table)
                 if (pcrec_code_meet(s->way[i].in, w->m->cls[c])) return false;
     return true;
 }
-static bool stays_few(const CodeWriter *w, const CodeState *s) { return stay_is_way(w, s, w->table); }
+static bool stays_few(const CodeWriter *w, const CodeState *s) { return stay_is_way(w, s, listed(w, s)); }
 
 /* The way of `s` back to itself, or NULL. */
 static const CodeWay *way_back(const CodeWriter *w, const CodeState *s)
@@ -1012,7 +1085,6 @@ static void write_state(CodeWriter *w, int n)
     if (write_run(w, n)) return;
     w->now = n;
     w->table = by_table(w, s);
-    w->out->untabled |= !w->table && ways_on(s) >= PCREC_WORDLIST_MIN_WAYS;
     const StayForm *f = PCREC_FIRST_ROW(stay_forms, r, r->when(w, s));
     f->write(w, s);
     if (f->way) pcrec_code_add(w->st.way, &w->st.nway, (CodeGo){ n, 0 }, s->stay);
@@ -1041,7 +1113,7 @@ static bool enters_by_address(CodeWriter *w, const CodeStart *c)
     if (c->nway != 1 || c->way->go.to < 0 || c->way->go.writes) return false;
     const CodeState *s = ask(w, c->way->go.to, &w->next);
     if (!one_end(s) || s->end.to != CODE_DONE || s->end.writes || none(s->stay)) return false;
-    return by_table(w, s) && stay_is_way(w, s, true);
+    return listed(w, s) && stay_is_way(w, s, true);
 }
 
 /* A case is dropped where the one behind it goes the same way, both without asking
@@ -1059,7 +1131,7 @@ void pcrec_code_start(CodeWriter *w, CodeStart *c, int n, const char *ind)
         n--;
     }
     const char *in = pcrec_sb_fragf(&w->m->cx->arena, "%s    ", ind);
-    if (!w->asked) w->list = !w->m->tables && word_list(w, c, n);
+    if (!w->asked) survey(w, c, n);
     w->asked = true;
     for (int i = 0; i < n; i++) {
         if (i == n - 1 && enters_by_address(w, &c[i])) {
@@ -1105,6 +1177,6 @@ CodeWriter *pcrec_code_open(const CodeMachine *m, CodeOut *out)
     w->checked = pcrec_harness_lever_on(pcrec_harness_of(m->cx), LEVER_STATE_RECORDS);
     out->reading = w->reading;
     out->nreading = 0;
-    out->failed = out->done = out->tables = out->untabled = false;
+    out->failed = out->done = out->tables = false;
     return w;
 }
