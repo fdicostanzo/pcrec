@@ -1,0 +1,32 @@
+# pred69w2.tsv: lane r69w2's PREDICTIONS for the check job NNN-kit-r69w2time, written and committed BEFORE it runs (D233 (3)).
+# Read by check69w2.py (its header has the columns). A MISSED line is a finding about the cause named, never a reason to re-run.
+# Cells: cause114.tsv (job 114's cells over 1.10 by cause69w2.py) and cause114_swap.tsv (cells where O lost to N by the same rules).
+# Arms: O N O2 = job 114's own objects (re-timed); NH = N less the hint (mkvar69w2.py); NA = N's text, gcc -falign-loops=64; OA = O's text, the same flag.
+# Job-114 figures quoted in `what` are the geometric means of those cells in job 114 (cause114.tsv).
+L1	STEP	X:cross@N:b0022	=	48	listing: b0022's N loop crosses a 64-byte line at pad 48 only (the slow placement: 2.0 against 1.0 cycles a byte)
+L2	STEP	X:cross@O:b0022	=	-	listing: O's loop of b0022 crosses at no placement (O 1.0 at all four)
+L3	STEP	X:cross@N:b0027	=	48	listing: b0027's N loop crosses at pad 48 only
+L4	STEP	X:cross@O:b0027	=	-	listing: O's loop of b0027 crosses at no placement
+L5	STEP	X:cross@N:b0091	=	0,16	listing: b0091's N loop crosses at pads 0 and 16 (its two slow placements, 3.0 against 2.0)
+L6	STEP	X:cross@N:b0246	=	0	listing: b0246's N loop crosses at pad 0 only
+L7	STEP	X:cross@N:b0088	=	0	listing: b0088's N loop crosses at pad 0 only (3.0 there)
+L8	STEP	X:cross@N:b0064	=	16	listing: b0064's N loop crosses at pad 16 only (3.0 there)
+L9	STEP	X:cross@N:b0219	=	16	listing: b0219's N loop crosses at pad 16 only (3.0 there on none/late)
+L10	SWAP:STEP	X:cross@O:b0001	=	16	listing, control: O's loop of b0001 crosses at pad 16 (O's own slow placement, 2.0 against N's 1.0)
+L11	SWAP:STEP	X:cross@O:b0025	=	16	listing, control: O's loop of b0025 crosses at pad 16
+L12	SWAP:STEP	X:cross@N:b0001	=	-	listing, control: N's loop of b0001 crosses at no placement
+P1	STEP@b0022,b0027	N/O	>=	1.20	the c.wd group near 1.25 reproduces in the re-time of job 114's own objects (job 114: 1.247 over 11 cells)
+P2	STEP@b0022,b0027	NA/O	<=	1.03	THE CHECK: N's text with its loops aligned to 64 bytes (no crossing at any placement) is level with O (from 1.247)
+P3	STEP	NA/O	<=	1.05	every STEP cell, both classes (26 cells; job 114: 1.200): the loss is the loop's place, and aligning it mends it
+P4	SWAP:STEP@b0001,b0003,b0025,b0037	O/N	>=	1.20	control: today's text loses the same way on its own rows (job 114 O/N 1.235 over 24 cells), reproduced
+P5	SWAP:STEP@b0001,b0003,b0025,b0037	OA/N	<=	1.03	control: O aligned the same way is level with N there: the same cause on today's text
+P6	LEVEL	NA/O	>=	1.15	LEVEL (36 cells; job 114: 1.231; N 2.0 a byte at all four placements where O reaches 1.5): the loop's SHAPE, not its place: alignment does not mend it (low-medium confidence)
+P7	LEVEL	NH/O	<=	1.05	LEVEL: the hint decides gcc's block order (N's taken jump is the byte test, O's the bound test); without it N reaches O's level (LOW confidence; P6 and P7 are the two readings)
+P8	STOP-PATH:near	NH/O	<=	1.10	STOP-PATH on near (15 cells; job 114: 1.277): the hint puts the stop's path out of line, two more taken jumps a stop; without it the path is inline
+P9	STOP-PATH:near	dJ:NH-O	<=	0.20	STOP-PATH on near: NH's taken jumps a byte are O's within 0.2 (N's are 1 to 2 more: cause114.tsv dJ)
+P10	STOP-PATH:near	dJ:N-O	>=	0.90	STOP-PATH on near: N's extra taken jumps reproduce (job 114: +1.0 to +2.0 a byte on these cells)
+P11	STOP-PATH:near	NA/O	>=	1.15	STOP-PATH on near: alignment does not mend it (the extra work is instructions and jumps, not place)
+P12	MISPREDICT	dM:N-O	>=	0.01	MISPREDICT (9 cells, mostly freq): N's extra wrong guesses reproduce (job 114: +0.02 to +0.13 a byte)
+P13	MISPREDICT	NH/O	<=	1.08	MISPREDICT: the hinted layout guesses worse on a text where stops are common; without the hint it is within 8 % (LOW confidence; job 114: 1.182)
+P14	SPLIT	n<=1.05:N/O	>=	6	SPLIT (9 cells; job 114: 1.149; N's slow placement slow in only some rounds, b0149's N is O's machine code): at least 6 of 9 do not reproduce
+P15	ALL	null	<=	3	the null of this job (O2 against O over every cell timed here) is at most 3 %
