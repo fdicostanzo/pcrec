@@ -30650,3 +30650,10 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
   LESSON: "nothing leaves the DFA" had been asked of word lists and the corpus only, not of extreme machine shapes.
 - IN FLIGHT: lane walkfin (r458's fixes, ruling R-1, from 626e5ea31; step 1 committed, job 143 to queue), cloud axes, asan,
   ubsan of 626e5ea31, job 140 (kit); jobs 141, 142 after 01:05 next night.
+- 07:23: cloud of walkfix 626e5ea31 all read: axes, recidentity, growth, mechrows GREEN; test, asan, ubsan red by the one
+  outdated split_cases row only. Job 140 (kit, r69z1pins at 539c51cac) RED, 8 of 11 stages green, three bookkeeping causes:
+  S5389's stale anchor (r459 F3), the job's own abi count (2 wanted, the artifact has 3 with the #error line), S5997's plant
+  does not compile. Sent to the kit; carried to the text that lands after job 141.
+- walkfin has committed r458's fixes (64d8699a9 tables throughout above 48 switches or 256 tests, 25faaa8b5 the cells limit
+  111,000 derived from main's code limit) and written job 143.
+- IN FLIGHT: walkfin (checks, report, cloud runs, job 143 to queue); jobs 141, 142 after 01:05.
