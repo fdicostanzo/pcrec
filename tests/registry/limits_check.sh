@@ -519,7 +519,7 @@ done <<< "$anchored"
 #     one_writer_design.md section 2): CODE_FAIL, CODE_DONE and CODE_READ are the
 #     places a jump goes to that are no state, below 0 beside the states'
 #     numbers. Sentinels: nothing is measured against them.
-#     ATTEMPT_STATE_CELLS (src/gen/emit_dfa.c, ruling R-11) is part of the unit
+#     ATTEMPT_STATE_CELLS and ATTEMPT_STATE_LEAST (src/gen/emit_dfa.c, ruling R-11) are part of the unit
 #     PCREC_MAX_ATTEMPT_DFA_CELLS counts in: what a state costs beside its row.
 #     The bound is that limits.def row; a caller raises it, never this.
 #   A NINTH KIND — A TERM OF A COST MODEL BETWEEN ANSWER-IDENTICAL FORMS:
@@ -727,6 +727,7 @@ PCREC_PART_ROLE_MAX
 PCREC_COMP_MAXPARTS
 COMP_LEVER_ATTEMPTS
 ATTEMPT_STATE_CELLS
+ATTEMPT_STATE_LEAST
 VM_RESTORE_MIN_CODE
 VM_COST_MOST
 CODE_FAIL

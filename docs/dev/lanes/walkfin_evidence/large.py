@@ -14,7 +14,7 @@ def words(n, al, lo=4, hi=9, seed=143):
     return list(w)
 CAP, LOW, DIG = 'ABCDEFGHIKLMNOPRSTUVWXYZ', 'abcdefghiklmnoprstuvwxyz', '0123456789'
 THREE = r'(?:(?:a|b)*a(?:a|b){10}c|d(?:a|b)*a(?:a|b){8}c|e(?:a|b)*a(?:a|b){7}c|f(?:a|b)*a(?:a|b){5}c)'
-LIT = ''.join(random.Random(300).choice('abcdefgh') for _ in range(300))
+LIT = ''.join(random.Random(300).choices('abcdefgh', k=300))
 def lists():
     """{name: (pattern, options, its words or None, a maker of one piece of its own text or None)}"""
     d = lambda R: ''.join(R.choice(DIG) for _ in range(R.choice((1, 2, 3, 5, 9, 20, 40)))) + R.choice(';,;,;,;,x'); ab = lambda R: ''.join(R.choice('ab') for _ in range(R.randint(5, 30))) + R.choice('ccab')
@@ -26,6 +26,7 @@ def lists():
     L['a line to 400'] = (r'^(?:.{1,400}\n)*', [], None, line); L['512 states of a, b'] = ('^(?:a|b)*a(?:a|b){8}c', [], None, ab); L['r458 F1'] = ('^' + THREE, [], None, ab)
     L['a literal of 300'] = ('^(?s:.)*' + LIT, [], None, lambda R: LIT[:R.choice((2, 5, 20, 299, 300))]); L['r458 F5'] = (r'^(?:x{2,15}\n|[^\n]{1,40}\b)*', [], None, line)
     L['letter, digit'] = (r'(*UCP)^(?:\p{L}\d;)*', ['-e', 'utf8'], None, lambda R: R.choice('abzéжß') + R.choice(DIG) + R.choice(';;;;;;;,'))
+    L['words under utf8'] = (r'(*UCP)^(?:\p{L}+[ ,])*', ['-e', 'utf8'], None, lambda R: R.choice(('the', 'request', 'of', 'message', 'user', 'запрос', 'и', 'ошибка', 'сервер', 'на')) + R.choice('       ,.'))
     return L
 def texts(n, p, w, make):
     """P prose and F prose no match is in, 31 bytes; W prose of 2,600 that ends in a word; N own text of 8 to 60; X own text of 2,600"""

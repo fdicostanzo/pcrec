@@ -2,7 +2,7 @@
 
 **The question.** Lane walkfin writes a walk of more than 48 `switch`es or 256 tests with jumps by tables throughout, for gcc's time (ruling R-1, steps 2 and 3). What does that do to matching? And would it be better with ONE state, the one most jumps lead to (the walk's home), left as a `switch` (of the states whose own text ends in a jump by a table), which gcc takes no longer for?
 
-**What is timed.** 16 patterns (`large.py`, `lists`): 12 to 130 words in capitals, 40 numbers, 488 common words, `^(?:\d{1,N}[;,])*` with N of 60 and 200, lines of up to 400 bytes, 512 states of a and b, a literal of 300 letters, a letter and a digit under utf8, and the two patterns of review r458's F1 and F5.
+**What is timed.** 17 patterns (`large.py`, `lists`): 12 to 130 words in capitals, 40 numbers, 488 common words, `^(?:\d{1,N}[;,])*` with N of 60 and 200, lines of up to 400 bytes, 512 states of a and b, a literal of 300 letters, a letter and a digit under utf8, English and Russian words under utf8, and the two patterns of review r458's F1 and F5.
 Arms: main (786e8782c) twice, before (626e5ea31), now twice, and now with its home as a `switch` (`large.py home`, by the text). 12 capitals are 61 switches, the smallest list over the number.
 Texts, each once a round: of lists, prose with a word in it (P) and without (F), prose of 2,600 letters that ends in a word (W), and text made of the words' own letters, 8 to 60 (N) and 2,600 (X). Of the others, their own text, N and X.
 Eight placements, every arm twice at each of the offsets 0, 16, 32 and 48, the cheapest of eight rounds a placement, the median over placements.

@@ -1,0 +1,75 @@
+PATTERN 12 capitals ^.*(?:WPSSZVUW|PCSO|GLZCFICKM|KYGA|LRVWRZDP|SYCBW|BXETKYMX|O [] {'Zt': 'dfa, 0 tables, 0 switches, 59551 bytes', 'Zb': 'dfa, 0 tables, 73 switches, 53513 bytes', 'Zn': 'dfa, 73 tables, 0 switches, 48675 bytes', 'Zh': 'dfa, 72 tables, 1 switches, 48673 bytes'}
+   F 8192 texts, 8192 different; calls, matches: 16384 0
+   P 8192 texts, 8172 different; calls, matches: 16384 8192
+   W 2048 texts, 2048 different; calls, matches: 4096 2048
+   N 8192 texts, 8185 different; calls, matches: 16384 3378
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
+PATTERN 20 capitals ^.*(?:WPSSZVUW|PCSO|GLZCFICKM|KYGA|LRVWRZDP|SYCBW|BXETKYMX|O [] {'Zt': 'dfa, 0 tables, 0 switches, 81347 bytes', 'Zb': 'dfa, 0 tables, 119 switches, 81410 bytes', 'Zn': 'dfa, 119 tables, 0 switches, 63324 bytes', 'Zh': 'dfa, 118 tables, 1 switches, 63415 bytes'}
+   F 8192 texts, 8192 different; calls, matches: 16384 0
+   P 8192 texts, 8173 different; calls, matches: 16384 8192
+   W 2048 texts, 2048 different; calls, matches: 4096 2048
+   N 8192 texts, 8188 different; calls, matches: 16384 3238
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
+PATTERN 40 capitals ^.*(?:WPSSZVUW|PCSO|GLZCFICKM|KYGA|LRVWRZDP|SYCBW|BXETKYMX|O [] {'Zt': 'dfa, 0 tables, 0 switches, 131086 bytes', 'Zb': 'dfa, 0 tables, 222 switches, 162294 bytes', 'Zn': 'dfa, 222 tables, 0 switches, 96949 bytes', 'Zh': 'dfa, 221 tables, 1 switches, 97206 bytes'}
+   F 8192 texts, 8192 different; calls, matches: 16384 0
+   P 8192 texts, 8186 different; calls, matches: 16384 8192
+   W 2048 texts, 2048 different; calls, matches: 4096 2048
+   N 8192 texts, 8190 different; calls, matches: 16384 3414
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
+PATTERN 90 capitals ^.*(?:WPSSZVUW|PCSO|GLZCFICKM|KYGA|LRVWRZDP|SYCBW|BXETKYMX|O [] {'Zt': 'dfa, 0 tables, 0 switches, 237638 bytes', 'Zb': 'dfa, 0 tables, 444 switches, 316476 bytes', 'Zn': 'dfa, 444 tables, 0 switches, 169159 bytes', 'Zh': 'dfa, 443 tables, 1 switches, 169463 bytes'}
+   F 8192 texts, 8192 different; calls, matches: 16384 0
+   P 8192 texts, 8191 different; calls, matches: 16384 8192
+   W 2048 texts, 2048 different; calls, matches: 4096 2048
+   N 8192 texts, 8191 different; calls, matches: 16384 3294
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
+PATTERN 130 capitals ^.*(?:WPSSZVUW|PCSO|GLZCFICKM|KYGA|LRVWRZDP|SYCBW|BXETKYMX|O [] {'Zt': 'dfa, 0 tables, 0 switches, 334362 bytes', 'Zb': 'dfa, 0 tables, 642 switches, 460298 bytes', 'Zn': 'dfa, 642 tables, 0 switches, 234967 bytes', 'Zh': 'dfa, 641 tables, 1 switches, 235295 bytes'}
+   F 8192 texts, 8192 different; calls, matches: 16384 0
+   P 8192 texts, 8189 different; calls, matches: 16384 8192
+   W 2048 texts, 2048 different; calls, matches: 4096 2048
+   N 8192 texts, 8190 different; calls, matches: 16384 3362
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
+PATTERN 40 capitals, (?m) $ (?m)^.*(?:CSYOSU|LZYEITW|IIDBF|KZNTWWSCS|AAYLMVOX|RXVV|UPTRR [] {'Zt': 'dfa, 0 tables, 0 switches, 165900 bytes', 'Zb': 'dfa, 0 tables, 215 switches, 162604 bytes', 'Zn': 'dfa, 215 tables, 0 switches, 95661 bytes', 'Zh': 'dfa, 214 tables, 1 switches, 95941 bytes'}
+   F 8192 texts, 8192 different; calls, matches: 16384 0
+   P 8192 texts, 8181 different; calls, matches: 16384 0
+   W 2048 texts, 2048 different; calls, matches: 4096 2048
+   N 8192 texts, 8191 different; calls, matches: 16384 131
+   X 2048 texts, 2048 different; calls, matches: 4096 32
+PATTERN 40 numbers ^.*(?:547976|75625|210649|47726815|15832|4548|489025|83488|7 [] {'Zt': 'dfa, 0 tables, 0 switches, 85933 bytes', 'Zb': 'dfa, 0 tables, 177 switches, 86830 bytes', 'Zn': 'dfa, 177 tables, 0 switches, 66190 bytes', 'Zh': 'dfa, 176 tables, 1 switches, 66270 bytes'}
+   F 8192 texts, 8192 different; calls, matches: 16384 0
+   P 8192 texts, 8185 different; calls, matches: 16384 8192
+   W 2048 texts, 2048 different; calls, matches: 4096 2048
+   N 8192 texts, 8190 different; calls, matches: 16384 3708
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
+PATTERN 488 words ^.*(?:uioph|dcdiio|olmknyos|tpllvs|haffrdah|arcardebe|eizc|s [] {'Zt': 'vm, 0 tables, 0 switches, 260914 bytes', 'Zb': 'vm, 0 tables, 0 switches, 260910 bytes', 'Zn': 'dfa, 2202 tables, 0 switches, 774139 bytes', 'Zh': 'dfa, 2201 tables, 1 switches, 774490 bytes'}
+   F 8192 texts, 8192 different; calls, matches: 16384 5
+   P 8192 texts, 8191 different; calls, matches: 16384 8192
+   W 2048 texts, 2048 different; calls, matches: 4096 2048
+   N 8192 texts, 8191 different; calls, matches: 16384 3326
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
+PATTERN digits to 60 ^(?:\d{1,60}[;,])* [] {'Zt': 'dfa, 0 tables, 0 switches, 45475 bytes', 'Zb': 'dfa, 0 tables, 59 switches, 40076 bytes', 'Zn': 'dfa, 61 tables, 0 switches, 39818 bytes', 'Zh': 'dfa, 60 tables, 1 switches, 39786 bytes'}
+   N 8192 texts, 8192 different; calls, matches: 16384 8192
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
+PATTERN digits to 200 ^(?:\d{1,200}[;,])* [] {'Zt': 'dfa, 0 tables, 0 switches, 82384 bytes', 'Zb': 'dfa, 0 tables, 199 switches, 64043 bytes', 'Zn': 'dfa, 201 tables, 0 switches, 65045 bytes', 'Zh': 'dfa, 200 tables, 1 switches, 65013 bytes'}
+   N 8192 texts, 8192 different; calls, matches: 16384 8192
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
+PATTERN a line to 400 ^(?:.{1,400}\n)* [] {'Zt': 'dfa, 0 tables, 0 switches, 126586 bytes', 'Zb': 'dfa, 0 tables, 0 switches, 73095 bytes', 'Zn': 'dfa, 401 tables, 0 switches, 93650 bytes', 'Zh': 'dfa, 400 tables, 1 switches, 93626 bytes'}
+   N 8192 texts, 8192 different; calls, matches: 16384 8192
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
+PATTERN 512 states of a, b ^(?:a|b)*a(?:a|b){8}c [] {'Zt': 'dfa, 0 tables, 0 switches, 159388 bytes', 'Zb': 'dfa, 0 tables, 511 switches, 111362 bytes', 'Zn': 'dfa, 512 tables, 0 switches, 114247 bytes', 'Zh': 'dfa, 511 tables, 1 switches, 114230 bytes'}
+   N 8192 texts, 8127 different; calls, matches: 16384 1846
+   X 2048 texts, 2048 different; calls, matches: 4096 981
+PATTERN r458 F1 ^(?:(?:a|b)*a(?:a|b){10}c|d(?:a|b)*a(?:a|b){8}c|e(?:a|b)*a(? [] {'Zt': 'dfa, 0 tables, 0 switches, 882342 bytes', 'Zb': 'vm, 0 tables, 0 switches, 43227 bytes', 'Zn': 'dfa, 2881 tables, 0 switches, 601664 bytes', 'Zh': 'dfa, 2880 tables, 1 switches, 601623 bytes'}
+   N 8192 texts, 8122 different; calls, matches: 16384 1755
+   X 2048 texts, 2048 different; calls, matches: 4096 901
+PATTERN a literal of 300 ^(?s:.)*ecacgdebdcbbageegfchehccagegdhggaghfdecbhfhbdgbedbgf [] {'Zt': 'dfa, 0 tables, 0 switches, 116491 bytes', 'Zb': 'dfa, 0 tables, 264 switches, 70903 bytes', 'Zn': 'dfa, 300 tables, 0 switches, 85298 bytes', 'Zh': 'dfa, 299 tables, 1 switches, 85232 bytes'}
+   N 8192 texts, 1446 different; calls, matches: 16384 0
+   X 2048 texts, 2048 different; calls, matches: 4096 2037
+PATTERN r458 F5 ^(?:x{2,15}\n|[^\n]{1,40}\b)* [] {'Zt': 'vm, 0 tables, 0 switches, 46618 bytes', 'Zb': 'dfa, 0 tables, 1761 switches, 462747 bytes', 'Zn': 'dfa, 1761 tables, 0 switches, 435668 bytes', 'Zh': 'dfa, 1760 tables, 1 switches, 435650 bytes'}
+   N 8192 texts, 8192 different; calls, matches: 16384 8192
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
+PATTERN letter, digit (*UCP)^(?:\p{L}\d;)* ['-e', 'utf8'] {'Zt': 'dfa, 0 tables, 0 switches, 559959 bytes', 'Zb': 'dfa, 0 tables, 35 switches, 389141 bytes', 'Zn': 'dfa, 324 tables, 0 switches, 441023 bytes', 'Zh': 'dfa, 323 tables, 1 switches, 440430 bytes'}
+   N 8192 texts, 8192 different; calls, matches: 16384 8192
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
+PATTERN words under utf8 (*UCP)^(?:\p{L}+[ ,])* ['-e', 'utf8'] {'Zt': 'dfa, 0 tables, 0 switches, 512296 bytes', 'Zb': 'dfa, 0 tables, 27 switches, 371543 bytes', 'Zn': 'dfa, 299 tables, 0 switches, 404350 bytes', 'Zh': 'dfa, 298 tables, 1 switches, 404269 bytes'}
+   N 8192 texts, 7960 different; calls, matches: 16384 8192
+   X 2048 texts, 2048 different; calls, matches: 4096 2048
