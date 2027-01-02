@@ -30620,3 +30620,19 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - 23:22: walkfix2's text is final at a857b9f1f (F2, F4 to F8, F10, K294's cure, R-1a narrowed), its report is being
   written (b01376784). The cure checked by main on six worst patterns with gcc 14 and 15: 0.08 to 0.18 s. Job 122 queued.
   Owed: check that 122's programs equal the final text; test and mechrows of walkfix in the cloud.
+
+## 2027-01-02 02:50 (session 166): the night's timings of unit C and R-69
+
+- Job 114 (R-69 v2): class z HOLDS, class w > d FAILS. The kit froze the one-class text (539c51cac); review r459 runs, its
+  Linux pins are job 140.
+- Job 120 (unit C with both mends, 5f2d750ff): M -26 %, T -24, E -25, PF -10, L -15 against main, 1,137 cells better and 5
+  worse in the gate, but it does not hold: new lists of words +3.7 %, one class of short calls +0.7 cycles, 65 cells by name.
+  The newline row is a clear win (0.66 of main on fresh texts).
+- Job 121: tables for lists pay from five first letters on (-7 to -10 % against the switch), cost 2.4 % at three. Against main
+  lists of 2 to 4 first letters are faster, 6 and more 4 to 9 % slower. Its cap was too low (the estimate left out the long
+  texts); run again whole.
+- Job 122: the start value that cures K294 is free. Tables for capitals and digits: ordinary text much dearer, dropped. 500
+  words as a DFA: short texts a third to a half cheaper, long ones 8 times dearer than the VM: they stay on the VM.
+- Cloud at walkfix acf72ecd3: test 17 of 18 shards, mechrows 23 of 24; two bookkeeping reds. No wrong answer.
+- Lesson: one average over word lists hid that the form pays by the number of first letters; my first reading was wrong.
+- IN FLIGHT: walkfix3 (ruling R-9), critic round r459, job 130 (gcc time sweep), job 140 (03:30).
