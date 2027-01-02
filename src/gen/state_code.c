@@ -51,6 +51,7 @@ struct CodeWriter {
     int                now;         /* the state being written */
     bool               table;       /*   its ways are the row `table`'s */
     bool               asked, list; /* `word_list` was asked; its answer */
+    bool               rare;        /* .. by the number of ways, for words of rare bytes */
     bool               checked;     /* `--harness=state-records` */
     uint8_t           *held;        /*   by state: its record was held to the header */
     int                nheld;       /*   how many */
@@ -562,6 +563,15 @@ static int home_of(const int *todo, int n, const int *into, const uint8_t *stays
  * utf8 that of `.` always has many ways, and that of words in two-byte letters has one or
  * two, which go to hundreds of letters.
  *
+ * WORDS OF BYTES THE RATES CALL RARE, capitals, digits, letters of two bytes: to the rates
+ * the next step is easy to guess, nearly every byte leads back to the free run. So it is
+ * in most texts; in one that is full of such words it is not, and as switches these lists
+ * end as a DFA at a third of the length. They are judged as without rates, by the states
+ * that have many ways to choices, and then jump by the number of ways too (`rare`). Half
+ * of their states stand inside a letter of two bytes, so nothing is asked of the others.
+ * No pattern of one word or none has such states in more than 6 % here. Not so the words
+ * of three or four first letters: the rates know those, and know that the home is easy.
+ *
  * The rates are asked for last, since an artifact names the rates it was made with. */
 static bool word_list(CodeWriter *w, const CodeStart *c, int n)
 {
@@ -585,23 +595,21 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
             if (s->way[k].go.to >= 0) into[s->way[k].go.to]++;
         }
     }
-    const bool ask_rates = many * 2 > all, tells = ask_rates && rates_tell(w);
-    for (int i = 0; ask_rates && i < all; i++) {
-        const CodeState *s = ask(w, todo[i], &w->next);
-        if (tells) hard += spread(w, s);
-        else       choices += many_choices(s, on);
-    }
+    for (int i = 0; i < all; i++) choices += many_choices(ask(w, todo[i], &w->next), on);
+    const bool ask_rates = many * 2 > all || choices * 4 > all, tells = ask_rates && rates_tell(w);
+    for (int i = 0; tells && i < all; i++) hard += spread(w, ask(w, todo[i], &w->next));
+    w->rare = tells && hard * 2 <= all && choices * 4 > all;
     const int home = tells ? home_of(todo, all, into, stays) : -1;
     if (home >= 0 && !spread(w, ask(w, home, &w->next))) hard = 0;
     pcrec_scope_close(&sc);
-    return hard * 2 > all || choices * 4 > all;
+    return tells ? hard * 2 > all || w->rare : many * 2 > all && choices * 4 > all;
 }
 
 /* Does `s` jump by the table? Every reader of that asks here: the state's own rows, by
  * `w->table`, and a start that enters it by an address. */
 static bool by_table(const CodeWriter *w, const CodeState *s)
 {
-    return w->list && spread(w, s);
+    return w->list && (w->rare ? ways_on(s) >= PCREC_WORDLIST_MIN_WAYS : spread(w, s));
 }
 
 static bool one_way(const CodeWriter *w, const Ways *c) { (void)w; return c->n == 1; }
