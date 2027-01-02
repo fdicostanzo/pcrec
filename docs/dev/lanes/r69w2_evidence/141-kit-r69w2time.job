@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NNN-kit-r69w2time: lane r69w2's CHECK of job 114's losses (D233 (3); R-69 v2). NOT a verdict of R-69 and no mark: it times, with
+# 141-kit-r69w2time: lane r69w2's CHECK of job 114's losses (D233 (3); R-69 v2). NOT a verdict of R-69 and no mark: it times, with
 # job 114's own instrument (R-67's timer with the arms as an argument, ptime69w2.py; 4 code placements, 16-byte steps, placed
 # right before the search functions by job 107's place69b.py; 16 rounds, 4 a placement, the first arm rotating; one process at a
 # time on core 6; MIN_NS 300000; job 107's driver, texts and bundle), 43 rows (the 39 rows with a cell over 1.10 in c.wd or c.z,
@@ -9,7 +9,7 @@
 #   NA       N's text, compiled with -falign-loops=64 (ONE flag: the loop at a line's start, no crossing at any placement)
 #   OA       O's text, the same flag (the control: the same cause on today's text)
 # and reads them against the PREDICTIONS committed before it runs (pred69w2.tsv, pinned below) with check69w2.py.
-# The manager names the number NNN and the window; lane r69w2 wrote it in 114-kit-r69v2time-gcc's shape (it has no separate build
+# The manager named the number (141, main 2027-01-02) and the window (not before 2027-01-03T01:05); lane r69w2 wrote it in 114-kit-r69v2time-gcc's shape (it has no separate build
 # job: its build step compiles 129 small texts x 4 placements BEFORE the first cycle and in the same job, never during the timing).
 # NEEDS job 107's build B below INTACT (its build.done and every file artifacts.sha256 lists): the verify step fails loudly if not.
 # --ready: load under 1 and `scripts/loadshame --present` clean, else 75.   --dry-run: the declarations, after the checks.
@@ -82,7 +82,7 @@ case "${1:-}" in
     echo "would verify $B against its manifest, list the loops, build NH NA OA for 43 rows x 4 placements, then time 43 rows x 6 arms"
     echo "  (O N O2 NH NA OA) x 16 rounds (4 placements) on core $CPU (MIN_NS 300000) into $RUN, and read them against pred69w2.tsv"
     echo "  build there now: $( [ -f "$B/build.done" ] && cat "$B/build.done" || echo 'NOT THERE (job 107'"'"'s build)')"
-    echo "boxqueue: cap 2400"; echo "boxqueue: patience none"; echo "boxqueue: est 700"; echo "boxqueue: idle-ok"
+    echo "boxqueue: not-before 2027-01-03T01:05"; echo "boxqueue: cap 2400"; echo "boxqueue: patience none"; echo "boxqueue: est 700"; echo "boxqueue: idle-ok"
     echo "boxqueue: expect verdict=1 lines=^CHECK69W2 predictions"
     exit 0 ;;
   --ready)

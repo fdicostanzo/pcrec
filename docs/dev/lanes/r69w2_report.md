@@ -124,7 +124,7 @@ c.wd: 82 of 1179 cells. c.z: 23 of 1066 cells. Both counts equal the verdict's l
 
 ## The check job (D233 (3))
 
-`docs/dev/lanes/r69w2_evidence/NNN-kit-r69w2time.job` (sha256 d08d6edd31ddc925f09e161c0f98e85165b96404a075462ffdb7da6423ddebe0).
+`docs/dev/lanes/r69w2_evidence/141-kit-r69w2time.job` (named 141 with its not-before 2027-01-03T01:05 by the manager after the lane; the lane's text was sha256 d08d6edd31ddc925f09e161c0f98e85165b96404a075462ffdb7da6423ddebe0).
 The manager names the number and the window.
 
 - **Reads** job 107's build `B` (`/var/tmp/pcrec-pcrec/scratch/r69btime/build-ba9473e61`), verified against B's manifest by
@@ -180,7 +180,7 @@ No pattern's answer was in question.
 - `docs/dev/lanes/r69w2_evidence/`:
   - readers: `cells69w2.py`, `cause69w2.py`;
   - outputs: `cause114.tsv`, `cause114_swap.tsv`, `over110_114.tsv`;
-  - the check: `NNN-kit-r69w2time.job`, `r69w2run.sh`, `mkvar69w2.py`, `loop69w2.py`, `ptime69w2.py`, `ptime_vs_r67time.diff`,
+  - the check: `141-kit-r69w2time.job`, `r69w2run.sh`, `mkvar69w2.py`, `loop69w2.py`, `ptime69w2.py`, `ptime_vs_r67time.diff`,
     `check69w2.py`, `pred69w2.tsv`;
   - the Mac dry run: `dryrun_mac.out`.
 
@@ -196,3 +196,11 @@ OWED: none of this lane's own work. The check job's RUN is the manager's to queu
   `/var/tmp/pcrec-pcrec/scratch/r69w2time/run-9b74c5217/check.txt`. It needs job 107's B intact.
 - Rulings: `r69w2_rulings.md` is empty; no R-n applied.
 - lane/memfn-r69z1 was not touched. Nothing was built on the Mac, and the Mac lock was not taken.
+
+## Manager addendum (2027-01-02): if alignment is the cause, the form it would take in the TEXT
+
+Main asked: NA and OA carry `-falign-loops=64`, a flag for the whole file, but a landing cannot rely on the user's compiler flags. Which form would the emitted text take? These are candidates only: none is built or timed, and 141 tests the flag alone.
+- (a) **A per-function gcc attribute** on the function that holds the walk: `__attribute__((optimize("align-loops=64")))`. This is the flag's exact effect, limited to that function, and it sits inside the kit's existing gcc-only arm (D252 allows a compiler `#if`, not a CPU one). Its weakness: gcc documents the `optimize` attribute as meant for debugging, and it resets the other -O options of that function on some versions. It therefore needs a listing check that nothing else in the function moved.
+- (b) **An in-body alignment directive** before the loop head: `__asm__ volatile(".p2align 6")`. It aligns the byte where the asm sits. But gcc may place the loop head elsewhere (the loop can be rotated, or the block reordered), and the padding runs once on entry. It therefore needs a listing check that the loop head follows it.
+- (c) **`__attribute__((aligned(64)))` on the function** aligns the function's start, not the loop. It fixes the pad-48 case only if the loop's offset inside the function is fixed. That is the same text-pinning the placement proof counts, so it trades four placements for one.
+Recommendation: if NA/O confirms the STEP predictions, the next check times (a) against (b) on the STEP rows, as a text change with its own listing proof. (c) is not pursued.
