@@ -30603,3 +30603,17 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - The gcc hang reduced to 827 bytes: gcc 15.2's value-range pass grows about 2.5 to 3 times with each `switch` label more
   (lane gcchang ef9f45a4e, a draft report, nothing sent).
 - Queued and waiting: jobs 114, 120, 121, 130. Cloud runs of walkmend and walkutf go on. How to start again: wake.md.
+
+## 2027-01-01 21:53 (session 166): after the reboot; K294 is a gcc 14 to 16 regression; the cure is built
+
+- gcc: 42 lines reproduce it (U35, docs/dev/lanes/gcchang_evidence on main, with HOW_TO_FILE.txt). The owner ran it on
+  Compiler Explorer and installed gcc-13, gcc-14, gcc-16 here: 13 and trunk are fine, 14, 15 and 16 do not finish. Filing is
+  the owner's, later.
+- K294 also meets plain English lists under `-e byte` with a second `^` branch. Cure (lane walkfix 0c2681341): a walk of 12
+  switches and more marks "no end passed" by a position past the text instead of -1.
+- Range under `-e byte` was lost for capitals, digits, Russian, Chinese lists (the rates call the letters rare): walkfix
+  baa52f87d, can be dropped; job 122 decides it.
+- Cloud, all read: walkmend recidentity, axes GREEN; asan, ubsan, test red by stale counts and the UTF-8 gap only; walkutf 17
+  of 18 test shards green, one hand-kept list to extend. No wrong answer, no memory error.
+- IN FLIGHT: walkfix2 (R-2, R-6, documents, job 122). Night: 114, 120, 121, (122), 130. Owner's question long-lists in the
+  morning. Later idea: compile a sample of our artifacts with every installed gcc as a regular test.
