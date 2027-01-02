@@ -1,123 +1,166 @@
-# Lane walkfix: the findings of review r457 on the DFA writer, and gcc's long compile times (K294)
+# Lane walkfix: review r457's findings on the DFA writer, gcc's long compile times (K294), and the rulings of the first night of timings
 
-Charter: `walkfix_rulings.md`, all of it; the last ruling applied is R-8. Evidence: `walkfix_evidence/`. Base: 5f2d750ff (lane walkmend) with 15df3b2e1 (lane walkutf) merged. "main" is 786e8782c. The findings themselves: /var/tmp/pcrec-pcrec/scratch/crit-walkmend/review.md.
+Charter: `walkfix_rulings.md`, all of it; the last ruling applied is R-12. Evidence: `walkfix_evidence/`. Base: 5f2d750ff (lane walkmend) with 15df3b2e1 (lane walkutf) merged. "main" is 786e8782c, "before" is acf72ecd3, the text this lane stood at before the night's rulings (R-9 to R-12).
 
 ## Summary
 
-- F2, F4 to F8 and F10 are mended, each in a commit of its own. F3 waits for job 121, as ruled. F9 is noted below.
-- **K294 is cured for every walk, in both encodings.** From 12 states that end in a `switch` on, a walk marks "no end passed yet" by a position past the text and not by -1. Over 2,112 lists no text takes gcc-14 or gcc 15.2 more than three times main's time; the longest takes 0.32 s. Before, some took over 15 s.
-- **Words in capitals, digits and two-byte letters keep their range** (R-1a, wanted by R-5). They are lists of words now and jump by a table. At the default encoding they end as a DFA later than on main, in every family asked.
-- **Two families end below main:** lists in small letters that begin with three or four letters, at 464 to 523 words, where main goes to 600 and more. This comes from F2, and it is for the owner.
-- No cycle has been read. Two jobs wait in the queue: 121 decides F2, 122 decides R-1a. Each of the two can be taken out by one patch that is ready and checked.
+- **Every step of R-9 is done, and R-10 to R-12.** F2 stands for three first letters and is taken back for four; lists in capitals and digits keep `switch`, Russian ones their tables.
+- **No family of word lists ends below main**, in either encoding. A list that is over the size limits as `switch` is written again with tables, by one row of `fit_rungs[]` (`walker-tables`).
+- **A new limit:** the DFA that tries one start at a time may have 107,000 cells, states times (byte classes + 24). Nothing that main has as a DFA leaves it. Two patterns of the corpora go back to the VM, where main has them: `(*UCP)^\p{L}{2,5}$` and `(*UCP)^\w{1,8}$` under utf8.
+- **gcc's time:** job 130's sweep on the new text names nothing, with gcc 15.2 and gcc 14. The longest lists just under the limit take gcc 10 to 12 s; they are named below.
+- **Causes of what is left:** each loss is traced to one thing in the emitted text, and changing that one thing takes the extra wrong guesses away, except in two patterns where cycles have to show it. Job 142 reads the cycles in the coming night.
 - No answer differs from main or from libpcre2.
 
 ## Findings one by one
 
+**The review (r457), as of acf72ecd3.**
+
 | finding | what is done | commit | planted bugs |
 |---|---|---|---|
-| F1 | lane walkutf's; what it left is K294, below | | |
-| F2 tables for three or four first letters | no list where the state the walk stands in most is easy to guess (`home_of`); droppable | 112446e6a | S6150, S6151 |
-| F3 a list with `$` whose free run holds the newline | no change; its cells are in job 121 | | |
-| F4 K293 in one direction only | where a listing is dropped, its failed allocation goes to the listing that ships; `held` and W10_TAIL are gone | a32667a44 | W10, a row for each direction |
+| F1 | lane walkutf's; what it left is K294 | | |
+| F2 tables for three or four first letters | no list where the state the walk stands in most is easy to guess; now for three first letters only (R-9 a) | 112446e6a, 2326c34f1 | S6150, S6151, S6163 |
+| F3 a list with `$` whose free run holds the newline | a loss in job 121; the class the owner has accepted or not is main's to say | | |
+| F4 K293 in one direction only | a dropped listing's failed allocation goes to the listing that ships | a32667a44 | W10, a row for each direction |
 | F5 two rows lost their site | S1112 and S1125 ask by a list of words | 063bfaf31 | |
-| F6, F7 gaps in the checks | lists that match the empty text, lazy loops up to the last newline, exact counts for the numbers of `spread`, the start by an address, a find body's wrapper | 9003a62af | S6152 to S6156 |
-| F8 sentences that became false | design, limits, layout, tuning.md, match_api.md, headers, the d3 notes; D255 addendum 1 names the four losses as they were asked | 1d75a706b | |
-| F9 small costs | noted; a line for the plan, below | | |
-| F10 a third form outside the tables | one function, `by_table`, answers for the state and for the start; the design names the form | 262fd503e | |
-| R-2 rows | S6134 gives a register another value and is seen in the text; S6109 has a witness that is no list | 00420b35f | both |
-| R-1a, R-5 words of rare bytes | below; droppable | baa52f87d, a857b9f1f | S6159 to S6162 |
-| R-4, R-8 K294 | below | 0c2681341 | S6157, S6158 |
-| R-6 split model | the utf8 lists of walker_ends.rxt `stays`; the movers part is green (590 move, 396 stay) | 1b8225591 | |
+| F6, F7 gaps in the checks | empty texts, lazy loops to the last newline, exact counts, the start by an address, a find body's wrapper | 9003a62af | S6152 to S6156 |
+| F8 sentences that became false | design, limits, layout, tuning.md, match_api.md, headers | 1d75a706b | |
+| F9 small costs | a line for the plan, below | | |
+| F10 a third form outside the tables | one function, `by_table`, answers for the state and for the start | 262fd503e | |
+| R-4, R-8 K294 | `last` starts past the text from 12 `switch` states on | 0c2681341 | S6157, S6158 |
+| R-6 split model | the utf8 lists of walker_ends.rxt `stays` | 1b8225591 | |
 
-**K294.** The start value is `subject_length + 1`, and "there is an end" is `last <= subject_length`.
-- *The number 12* (`PCREC_WALK_MANY_SWITCHES`): with 15 `switch` states and fewer gcc took at most 2.4 times main's time, with 18 it took 2.9 times, with 22 4.4 times. gcchang's small program takes 0.06 s with 10 labels and 0.42 s with 12. 12 leaves a margin.
-- *No wrap:* a text of SIZE_MAX bytes cannot exist, for no object is that long, and a match's end has to fit a `ptrdiff_t`. So `subject_length + 1` is always a position past the text.
-- *Readers of `last`:* two places in `emit_attempt`, both changed. The writer never reads the value, and the group step has no such value.
-- *Way (1)*, a sixth of the states in place of a quarter under `-e utf8`, was built and set aside: way (2) cures every case, and under utf8 no family ends below main without it.
+**The night's rulings.**
 
-**R-1a, words of rare bytes.** The byte rates take capitals, digits and the bytes of Cyrillic letters for rare, so nearly every step looks easy and no such list was found.
-- Now a walk is such a list when more than a quarter of its states have five ways or more to states with a choice, and the rates find at most half of the states with many ways hard. It jumps by the number of ways.
-- The second half of the rule was first asked of all states. That gave tables to `^level=.*(?:error|warning|fatal)`, whose words are usual ones, and so undid F2 behind any prefix. a857b9f1f asks it of the states with many ways. 205 of the 1,753 moved texts went back. The 16 patterns of job 122 kept their texts, so the job times what ships.
+| step | what came of it | commit | planted bugs |
+|---|---|---|---|
+| R-9 e, S1112 | its catch is a compile error again; the evaluator has a list of words in a compound (`split-list`) | 87e87cb7a | S1112 |
+| R-9 a, four first letters | tables again: the state a walk stands in most needs four ways to other states (`PCREC_WORDLIST_MIN_FIRST`) | 2326c34f1 | S6163 |
+| R-9 b, capitals and digits | no list of words again; letters of several bytes stay one (`begins_wide`) | a32d52cca | S6159 to S6162 |
+| R-9 c, range | row `walker-tables` of `fit_rungs[]`, below | 80a747d6e | S6164, S6165 |
+| R-9 d, R-11, R-12, the ceiling | `PCREC_MAX_ATTEMPT_DFA_CELLS`, below | e943d5121, 6db61ca52 | S6166 to S6168 |
+| R-10, job 130 | its two worst patterns are in the compile test of `state_code_check.py`; the sweep again, below | cc30752b3 | S6157 |
+| R-9 f, causes | the section "Causes of what is left" | cc30752b3 | |
 
-**Range:** the longest list that is still a DFA, `-e byte` (`most.py`; 600+ is the end of the search).
+**Range (R-9 c).** A `switch` is emitted code, a table's contents are none. So the row stands before every row that gives something up, and writes the same walk with tables wherever a state has five ways.
+- It is not degrading: no note, no stamp, and `--size-cap=refuse` ships it. The internal key `walker-switch` denies the `switch` form.
+- It answers the size of the whole artifact. That closes the hole that the patch inside the writer had, where a walk fits alone and the artifact does not. The patch is gone.
+- It serves a VM hybrid's prefilter too. Without it `^.*(..)` lost its prefilter at 150 capitals; main keeps it to 300, and so does this text.
 
-| words | form | main | without R-1a | tip |
+The longest list that is still a DFA (`most.py`; 600+ is the end of the search), main / now:
+
+| words | byte `^.*(..)` | byte `^[^,]*(..)$` | utf8 `^.*(..)` | utf8 `^[^,]*(..)$` |
 |---|---|---|---|---|
-| any first letter | `^.*(..)` / `^[^,]*(..)$` | 422 / 377 | 600+ / 600+ | 600+ / 600+ |
-| three first letters | same | 600+ / 600+ | 523 / 516 | **523 / 516** |
-| four first letters | same | 600+ / 600+ | 476 / 464 | **476 / 464** |
-| five first letters | same | 600+ / 600+ | 600+ / 600+ | 600+ / 600+ |
-| capitals | same | 422 / 377 | 148 / 147 | 600+ / 600+ |
-| a capital first | same | 457 / 457 | 195 / 195 | 600+ / 600+ |
-| digits | same | 600+ / 546 | 342 / 320 | 600+ / 600+ |
-| Russian | same | 197 / 187 | 146 / 145 | 357 / 348 |
-| Chinese | same | 206 / 186 | 178 / 173 | 442 / 435 |
+| any first letter | 422 / 456 | 377 / 413 | 347 / 377 | 307 / 342 |
+| three first letters | 600+ / 600+ | 600+ / 600+ | 588 / 600+ | 555 / 579 |
+| four first letters | 600+ / 600+ | 600+ / 600+ | 596 / 600+ | 551 / 584 |
+| five first letters | 600+ / 600+ | 600+ / 600+ | 550 / 574 | 515 / 543 |
+| capitals | 422 / 456 | 377 / 413 | 347 / 377 | 307 / 342 |
+| a capital first | 457 / 464 | 457 / 464 | 384 / 394 | 384 / 394 |
+| digits | 600+ / 600+ | 546 / 600+ | 579 / 600+ | 455 / 533 |
+| Russian | 197 / 201 | 187 / 193 | 155 / 169 | 145 / 161 |
+| Chinese | 206 / 208 | 186 / 193 | 174 / 192 | 156 / 174 |
 
-Under `-e utf8` every family reaches main's number or a higher one (Russian 155 on main, 227 here; any first letter 347 and 509).
+**The ceiling (R-11, R-12).** States times (byte classes + 24) is asked before a byte is written. It stands in for the size the text had on main.
+- *The number.* I had given main 103,044 as its largest DFA. That was read at steps of 50 words and was too low. At main's own last DFAs (nine families, four draws of words, both encodings; `edge.py`) the largest has 105,927; about 25 were over 104,000. None is over 107,000. 500 words have 117,350.
+- *The form.* A limit like the others: limits.md 8.1 and 8.4, `--max-attempt-dfa-cells` and the library's `max_attempt_dfa_cells`, a clean refusal under `--engine=dfa` and `--size-cap=refuse`. Notes and stamps say "cells". The rows that leave the machine as it is are not asked.
+- *Whose engine changes against "before"* (`engines.py`, 21,122 patterns in six settings): the two `(*UCP)` patterns above and no other. Against main (three settings, 52,206 texts that differ) no pattern's engine differs at all, nor whether a VM artifact has a prefilter.
+  Lists long enough to meet the limit are in no corpus; some of 1 to 34 words beyond main's end are DFAs now that were on the VM (the table above).
+- *gcc's worst time under the limit* (`worst.txt`; the compiler's CPU seconds, one run each on a busy box, so 1 to 2 s uncertain). Over 10 s with one of the two compilers:
 
-**The second way to the range** is ready as `again.patch`; it applies to the tip, and the form check is green with it.
-- A walk whose text alone is over the size limit is written a second time, with tables wherever there are five ways. It moves no pattern that is a DFA today.
-- Without R-1a it brought every family, those of three and four first letters too, to 600+ (Russian 357 / 348, Chinese 442 / 435); that was measured on 9003a62af. On the tip I repeated three and four first letters (600+ in both forms), capitals (600+) and Russian (357).
-- One hole stays: a walk that fits by itself in an artifact that does not still goes to the VM, in narrow bands such as capitals from 149 to 153 words. Closing it takes a row in `fit_rungs[]`: the table row, its order pairs, limits.md 8.4 and run_fallback_table.sh. That is a piece of work of its own.
+| list, `^.*(..)` | now: gcc 15, gcc 14 | main |
+|---|---|---|
+| byte, any first letter, 456 words | DFA, 11.8, 9.8 s | VM, 0.7, 0.7 s |
+| byte, capitals, 456 words | DFA, 9.8, 10.2 s | VM, 0.7, 0.8 s |
+| byte, digits, 600 words | DFA, 9.3, 11.8 s | DFA, 11.3, 11.2 s |
+| utf8, digits, 600 words | DFA, 10.5, 10.7 s | VM, 1.5, 1.4 s |
+
+**gcc's time in general (R-10).** Job 130's program on the text of e943d5121: 45,010 patterns asked, 6,786 with `switch`.
+- gcc 14: none over three times main's time, no hang, slowest 1.28 s.
+- gcc 15.2 named 11, among them three hangs. All 11 were measured in wall time beside job 140, at a load up to 28. Asked again in CPU seconds they take 0.05 to 0.15 s with both compilers, main 0.05 to 0.13 (`sweep_gcc.txt`).
+- The text of 6db61ca52 differs from it in the one number, which moves no pattern of that population from one side to the other.
 
 **F9, for the plan's [JUMP-TABLE] note:** 38 or more fixed bytes in front of a list (a git hash) make it no list again, because the easy states in front are counted with the others.
 
 ## What moved
 
-Texts that differ, out of 21,096 to 21,122 patterns in each of six settings (`movers.py`; `moved.txt`). In each cell: patterns of the corpora and the 703, then made-up lists.
+Against "before", 488 texts of 126,732 (21,122 patterns, six settings; `movers.py`): 374 made-up lists got tables, most of them of four words, and 74 in capitals or digits lost them. The rest are 10 texts of the two `(*UCP)` patterns and VM artifacts of two patterns whose stamp quotes a refused size. Every text compiles with gcc -O2 -Wall -Wextra -Werror; none takes 10 s.
 
-| step | default | `--engine=dfa` | `--tune=-2` | `-e utf8` | flat rates | utf8 with rates |
-|---|---|---|---|---|---|---|
-| F10 | 0, 0 | 0, 0 | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
-| F2 | 0, 227 | 0, 229 | 0, 227 | 0, 0 | 0, 0 | 0, 30 |
-| start value | 66, 1,096 | 62, 1,096 | 66, 1,096 | 77, 1,094 | 50, 651 | 81, 1,244 |
-| R-1a | 0, 473 | 0, 476 | 0, 473 | 0, 0 | 0, 0 | 4, 122 |
+Under utf8 no text moves but those: there are no byte rates, so the steps (a) and (b) ask nothing.
 
-- Against 15df3b2e1 (walkutf) 6,679 texts move, and they are exactly the union of the three steps. Every text that F2 or R-1a moves is one that the start value moves too. Against 5f2d750ff 3,512 move, over the three settings without an encoding.
-- F2 and R-1a move lists of words only. In the start value's step the two texts differ in the value and its test alone. 16 exceptions are two patterns whose DFA was dropped for its size: their VM artifact quotes that size.
-- Every moved text compiles with gcc 15.2 -O2 -Wall -Wextra -Werror in under 10 s, except `(*UCP)^\p{L}{2,5}$` and `(*UCP)^\w{1,8}$` at `--tune=-2`. See STATE AT HANDOFF.
-- gcc time (`gcctime.py`, R-4's sweep): 2,112 cells, 2 to 12 words, four alphabets, both encodings. With gcc-14 and with gcc 15.2, 0 cells are over three times main. That holds for the text without R-1a (longest 0.25 and 0.29 s) and with it as of baa52f87d (0.28 and 0.32 s). Every text of a857b9f1f is one of those two.
+All texts of (a) and (b) are texts that job 121 or 122 timed, apart from the start value, which job 122 found free. What no job has timed are lists over the size limit as tables, in capitals, digits and with a capital first. Three of them are in job 142.
 
 ## The timing job
 
-Two jobs, both with the rule committed before any cycle, both with programs placed evenly and a reader that finds planted differences.
+**142-walkfix-causes-gcc** is queued: not before 2027-01-03T01:05, behind jobs 140 and 141, one core, about 3 minutes (cap 25). Rule: `CAUSES_RULE.md`, committed before any cycle. The log is the result; `why.py` prints it as tables.
+- It reads the cycles of each cause below, and three long lists against main and against the VM.
+- **What to expect of the three lists:** their steps are main's, with the same wrong guesses. On texts made of the words' own letters both guess wrong about 2,060 times in 2,600 bytes and the VM 51 times, so the VM will be quicker there, as it was for 500 words in job 122 (8 to 9 times). That is a question about main's choice of engine for long lists, not about this row.
+- Nothing in the writer hangs on the job.
 
-**121-walkfix-lists-gcc** (not before 02:00): F2, F3 and lists of 2 to 12 words. Rule: `LISTS_RULE.md`.
-- `python3 docs/dev/lanes/walkfix_evidence/job121.py verdict /var/tmp/pcrec-pcrec/scratch/walkfix/job121/prog CELLS.tsv`
-- Its programs were built before the start value changed. Of its patterns 62 have another text on the tip, by F2 and by that value; 122 prices the value.
+## Causes of what is left
 
-**122-walkfix-long-gcc** (not before 02:00, behind 114, 120 and 121, not beside 130; cap 25 minutes). Rule: `RARE_RULE.md`.
-- `python3 docs/dev/lanes/walkfix_evidence/job122.py verdict /var/tmp/pcrec-pcrec/scratch/walkfix/job122/prog CELLS.tsv`
-- 16 patterns, 115 cells: eight words in capitals, HTTP methods, numbers and Russian, three words in capitals, and a list of 500 words.
-- The last line says three things:
+Read in gcc's text for each pattern, then one thing changed (`why.py`, `causes_counts.txt`). The numbers are wrong guesses a call on job 120's fresh texts, main / today / changed. They are counts, not times. In these cells job 120 has 15 to 25 cycles more for each guess more, so they are the size of the losses.
 
-| word | meaning |
-|---|---|
-| `R-1A STANDS` | keep it |
-| `R-1A FALLS` | apply `drop_r1a.patch`; the range then needs `again.patch` |
-| `OPEN` | main rules by the table of sets and kinds of text |
-| `THE START VALUE IS FREE` / `COSTS` | the price of K294's cure |
-| `500: THE DFA` / `THE VM` / `BY TEXT` / `EVEN` | R-1b, for the owner |
+**1. Lists of words on short matching texts: `^.*(8 words)`, the same with `(?i)`, and `^(?:.*(8 words).*&..)$` (+24 to +28 % on M).** Placement, and main's luck.
+- The line: each state is `static const void *const to[..] = { &&s1, .. }; goto *to[class[subject[at++]]];`. gcc puts `.p2align 6`, `.p2align 4,,10`, `.p2align 3` before every state, so the jumps of nearly all states stand at the same address modulo 16, and the processor cannot tell them apart.
+- The change: those alignment lines taken out.
 
-**Taking a part out.** `drop_f2.patch`, `drop_r1a.patch` or `drop_both.patch`, one of them, with `git apply` on the tip. A plain `git revert` conflicts in tuning.md. With each of them the tree builds, the form check is green (144, 140 and 137 checks) and the anchors hold. Afterwards run `make cloud-reweight KIND=mech`, for rows go, and set the two identity pins.
+| pattern | M | PM |
+|---|---|---|
+| `^.*(8 words)` | 11.7 / 14.1 / 11.5 | 10.7 / 12.8 / 10.5 |
+| `(?i)^.*(8 words)` | 12.8 / 16.5 / 12.6 | 10.8 / 13.8 / 10.4 |
+| `^(?:.*(8 words).*&.*[0-9].*)$` | 12.7 / 17.9 / 11.8 | 4.4 / 7.7 / 4.1 |
+| `^(?:.*(8 words).*&~.*(6 words).*)$` | 14.8 / 22.5 / 15.0 | 9.3 / 12.8 / 9.3 |
+
+- Lane losscause has explained it (its cause 1, proposal A). The owner has accepted it for the 8 words on long texts only; M and PM are the same thing. Proposal: accept them with it, or build A: an attribute on the walk's function that takes the alignment out. It does not work for `(?m)`.
+
+**2. `(?m)^.*(8 words)` (+14 % on T).** A shared jump.
+- The lines: the search can start in many places, so gcc enters the first state and comes back to it by one piece of code in the function's head. Each byte that stays ends in `movq %rsi, %r8; movq %rax, %rsi; jmp .L10`.
+- The guesses are not the cause on T (2,411 / 2,045). The instructions are: 67,962 on main, 77,636 today, 14 % more, as the cycles. With a copy of that code for the first state there are 73,705.
+- losscause found in cycles that it takes both, the own jump and no alignment, to come back to main (76,831 / 85,162 / 76,916). Job 142 asks it again on today's text. I know no way to say it in C. Proposal: accept.
+
+**3. `(*UCP)^\s+$` under utf8 (+32 % on M and L), and the newline lists `^(?:[ \n]|px|gy|bz)*$` (+5 to +19 %).** The loop over what stays.
+- The lines: `while (at < end && set[subject[at]]) at++;` and behind it `switch (class[subject[at++]])`. At each end of a run the processor guesses twice, that the loop ends and which way goes on. On main each byte has one jump for both. Runs are short here, so there are many ends.
+- The change: the `while` line taken out. What stays is then a `case` like the others.
+
+| pattern | M | L |
+|---|---|---|
+| `(*UCP)^\s+$`, utf8 | 2.0 / 5.9 / 2.0 | 1.6 / 4.0 / 1.4 |
+| `^(?:[0-9\n]\|px\|gy\|bz)*$` | 11.8 / 18.1 / 8.8 | 8.7 / 14.9 / 7.3 |
+| `^(?:[ \n]\|hx\|uy\|mz\|gv)*$` | 11.4 / 15.1 / 8.4 | 7.6 / 11.0 / 5.5 |
+| `^(?:[ \n]\|px\|gy\|bz)*$` | 7.3 / 12.1 / 6.2 | 5.1 / 9.1 / 4.6 |
+
+- It is not the newline. With the newline held in the loop the guesses stay (14.8 of 14.9). losscause's cause 2, "the newline comes back", does not hold where several ways go on.
+- Not accepted so far; the accepted `^(?:\w+ )+$` is the same cause. Proposal: a question for a later row of `stay_forms[]`, no loop where several ways go on and runs are short. The lists are made-up shapes; of the corpora's patterns only `(*UCP)^\s+$` is among them, and under utf8 there are no rates that say how long a run is. I would accept it until a pattern in use shows it.
+
+**4. The password pattern `^(?:\S{8,64}&.*\d.*&.*[A-Z].*&.*[a-z].*)$` (+27 % on L).** gcc's reading of a small `switch`. losscause had left it unexplained.
+- The lines: each state is `switch (class[subject[at++]]) { case 1: case 2: goto done; case 3: goto s6; case 4: goto s7; case 5: goto s8; default: goto s5; }`. gcc writes that as up to four compares and branches, one behind the other (`cmpb $4; je; ja; cmpb $3; je; testb; jne`), and each is guessed. Which of letter, capital and digit comes next nobody can guess.
+- The change: each `switch` as one jump through a table. L 2.5 / 4.9 / 2.6, M 4.1 / 6.4 / 3.9, PF 1.7 / 2.5 / 1.8.
+- Not explained before, not accepted. Proposal: this one is worth a row. A state with three or four ways of which none is likely by the rates would jump by a table outside lists too. It needs a timing of its own, for most states with three ways gain from the `switch` (job 120, `ways=3`: 27 % under main).
+
+**5. `(?m)^`, all matches of a text (+11 % on T).** A conditional move.
+- The lines: behind the walk `cmpq $-1, %rdx; cmove %rax, %rdx` gives the match's start, and the next search starts from it. So it waits for the result of the last one. Main has a branch there and guesses past it. Today's text has fewer instructions (16,075 against 20,690) and no more wrong guesses.
+- This is losscause's cause 4, shown there both ways on `(?i:\G)*`, which the owner has accepted. The same one change is in job 142; counts cannot show it. Proposal: accept with the other.
+
+**6. The GATE's one class, `states=4-9 short=1` (+0.7 cycles on 106 cells).** It is the accepted loss of short failing calls, counted under another name.
+- 61 of the 106 cells are VM artifacts: 29 of kind L (median +0.93 cycles) and 32 of kind PF (+0.90). All are the same call, a text of the wrong length. The reader took only kind L out as accepted. The other 45 cells are DFA artifacts, and their medians are 0.1 to 0.8 cycles below main.
+- The lines: main's refusal falls into its own `ret`, today's jumps to a shared one (`ja .L1`): one cycle. losscause's cause 5, shown both ways on `^(a)(b)(?-1)$`. Proposal: count kind PF with L, and the GATE holds.
 
 ## Checks and planted bugs
 
-- `tests/core/state_code_check.py`: 146 checks, green. `tests/assertions/walker_ends.rxt`: 5,193 cases, green, and the DFA axis agrees on all 4,718 it dumps.
-- Answers (`answers.py`, AddressSanitizer, every start and three beyond the end): 119 of the 3,437 moved texts of the settings default, `--engine=dfa` and `-e utf8`, 5,655,413 calls an arm on short texts and 470,682 on long ones. The new text, and the new text without its loops, equal main in every call; main equals libpcre2 in all 5,057,918 calls it was asked.
-- `make strict` is clean. Part layout 55 of 55. Expansion diff green with its population re-pinned (852 blocks). Admitted patterns 105, unchanged. Limits 47 of 47.
-- **Mended rows:** S6109, S6131 (header), S6134, S1112, S1125. Aimed again because their text moved: S6135, S6137, S6156, S6159, S6161.
-- **New rows:** S6150 to S6162. Each was planted in a copy of the tree, and each is red for its reason.
-- **Reach of every row** (R-2): all rows were probed at 67e05469e: 1,711 reached, one not, S6109, which is mended. On the final sources I probed again every row that aims outside the kit, and the kit rows up to S4684: nothing undeclared is unreached. The kit rows after S4684 were not probed again. They run slowly, and nothing under memfn/src changed here.
+- **Answers, before against now** (`answers.py`: AddressSanitizer, every start and three beyond the end, all groups): 76 of the 304 moved texts of three settings, 3.6 million calls on short texts and 0.3 million on long ones. None differs from main, none of 3.57 million from libpcre2. The utf8 texts that differ from main were asked at acf72ecd3 and have not moved since.
+- **Lists that are tables by the new row** (`answers_large.py`, byte and utf8, one with a group): 6 artifacts, 311,654 calls, equal to main and libpcre2. No text there held a match. `why.py` compares main, tables, `switch` and the VM on three of them, with 11,000 matches: equal.
+- **Suites on this box:** fallback table 365 checks, registry, core, prefilter, resource, subst, vm, the raise-only options 20, part layout: green on the final sources, or on ones that differ in the limit's number alone. `make strict` is clean. The full set is the cloud's.
+- **Planted bugs** run in a copy of the tree, each red for its reason: S6150, S6159 to S6168. S1112 is red in five of the part-layout suite's checks; through the matrix itself it runs in the cloud. Aimed again: S1112, S6131, S6137, S6160.
+- **Reach:** the probes of all 427 rows that aim at `state_code`, `emit_dfa.c`, `compile.c`, `limits` or `axes` were run on the final sources; 188 rows have none. All reach but S475, which is declared so.
+- **Tests that had to change:** three witnesses of a text too large (`(?:^|x)[ab]*a[ab]{12}c`) now pass `--max-attempt-dfa-cells=300000`, so that the size of their text is still what is asked. The axes sweep knows the new refusal under `--engine=dfa`.
 
 ## STATE AT HANDOFF
 
-- Everything is committed on lane/walkfix. Nothing of mine runs on the box. owed: 121-walkfix-lists-gcc 122-walkfix-long-gcc. Both are in the queue; their programs in scratch/walkfix/job121 and job122 must stay until they have run. About 7 GB lie in scratch/walkfix, most of it copies of the tree with planted bugs; after the two verdicts all of it can go.
-- The cloud runs `test` and `mechrows` are started from the tip as my last act; the handback names the branches. I ran no suite of the full set here.
-- **For the owner:** lists in small letters with three or four first letters end at 464 to 523 words, main at 600+. `again.patch` cures it, and so does `drop_f2.patch` (600+ with each, measured).
+- Everything is committed and pushed on lane/walkfix. Nothing of mine runs on the box. owed: 142-walkfix-causes-gcc, in the queue. It reads `why.py`, `CAUSES_RULE.md` and lab.py in this worktree and its programs in scratch/walkfix3/why4, and refuses if one has changed: **keep the worktree until it has run.** Jobs 121 and 122 have run; scratch/walkfix may go after 142, which needs scratch/walkmend/job120b as well.
+- The cloud runs `test` and `mechrows` are started from the tip as my last act; the handback names the branches.
+- The two identity pins name 6db61ca52, the last commit that moves src; the landing sets them to its merge.
+- **For main and the owner:** the proposals of the causes, 1 to 6. F3 (job 121: a loss). F9's line for the plan.
 - **Doubts.**
-  - `(*UCP)^\p{L}{2,5}$` and `(*UCP)^\w{1,8}$` cost gcc about 6 and 8 s at the default, and over 10 s at `--tune=-2`. Their texts are 437 and 692 KB. This is not K294: neither the start value nor `-fno-tree-vrp` helps. On main they are VM artifacts that compile in 0.17 s.
-  - Short lists are lists too under R-1a: two Russian words, and three words in capitals, whose free run is easy in the sense of F2. Job 122 prints three capitals by themselves.
-  - Long lists cost gcc time as they did: capitals 160 words 10 s here and 9 s on main, 300 words 26 s on both.
-- The two identity pins name a857b9f1f, the last commit that moves src; the landing sets them to its merge.
-- **At the landing:** main places F9's line in the plan, and rules on F2 and R-1a by the two jobs.
+  - Lists of up to 34 words beyond main's end are DFAs now and cost gcc 10 to 12 s instead of 1. On long texts such a DFA may be several times slower than the VM (job 122, 500 words). The limit could lie at main's end only by kind, not by one number.
+  - The ceiling's 24 is fitted to main's texts, not derived.
+  - The counts of wrong guesses were taken beside job 140. Twins agree within about 5 %, except `(?m)` on T (2,411 for main here, 2,127 in another run).
