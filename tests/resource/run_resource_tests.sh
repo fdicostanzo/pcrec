@@ -2917,7 +2917,8 @@ else
     # (alloc_check.c defines the __wrap_ pair; tests/core/run_alloc_tests.sh links the same way;
     # [CHECKERS] U2c-2 W8's decline window wraps pcrec_build_dfa the same way)
     if ! unit_build "$ALLOCBIN" "$ROOT_DIR/tests/core/alloc_check.c" \
-            -Wl,--wrap=pcrec_arena_alloc -Wl,--wrap=pcrec_arena_free -Wl,--wrap=pcrec_build_dfa 2>"$WORKDIR/f6b.build.log"; then
+            -Wl,--wrap=pcrec_arena_alloc -Wl,--wrap=pcrec_arena_free -Wl,--wrap=pcrec_build_dfa \
+            -Wl,--wrap=pcrec_facts_force_all -Wl,--wrap=pcrec_scope_check_closed 2>"$WORKDIR/f6b.build.log"; then
         bad "[F6(b)] FAILED TO BUILD tests/core/alloc_check.c against the injected scratch library: see $WORKDIR/f6b.build.log"
     else
         ALLOCOUT="$WORKDIR/f6b_alloc_check.out"

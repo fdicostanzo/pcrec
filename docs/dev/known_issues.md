@@ -17,12 +17,15 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
-## K293 — FIXED (lane walkmend, 2027-01-01; older than the lane; no plan row: a bug, D203) — MEMORY: an allocation that fails while the facts of a dropped artifact are listed is not reported
+## K293 — FIXED (lanes walkmend and walkfix, 2027-01-01; older than both; no plan row: a bug, D203) — MEMORY: an allocation that fails while the facts of a dropped artifact are listed is not reported
 
-`pcrec_emit_facts('(?:^|\s)\p{L}+\d')` under `-e utf8` compiles twice and ships the first artifact. The second run forced its facts and wrote its listing too, and both were thrown away with it: 22 of 16,530 allocations could fail there and the call answered whole, with the right listing. No answer was wrong; the promise that every failed allocation is reported (K60) was. Main has it too (786e8782c: at the same place, 17 of the last 25 allocations). `make test` did not see it because W10 takes every 83rd allocation of that compile; the lane's own rows moved the count by 61, and one trial then fell there.
+A compile that runs twice (`compile_fitted`) lists the facts of both artifacts and ships one; an allocation that failed in the other listing was thrown away with it, and the call answered whole, with the right listing. No answer was wrong; the promise that every failed allocation is reported (K60) was. Both directions:
+- the SECOND artifact is dropped: `pcrec_emit_facts('(?:^|\s)\p{L}+\d')` under `-e utf8`, 22 of 16,530 allocations. `make test` did not see it because W10 took every 83rd allocation of that compile; lane walkmend's rows moved the count by 61, and one trial then fell there.
+- the FIRST is dropped: `pcrec_emit_facts('(?:^|x)[ab]*a[ab]{12}c')`, 13 of the allocations 6540 to 6600 of 13,328 (review r457 F4). walkmend's first fix, to list nothing of an artifact that gives way, did not reach it: while the first is listed nobody knows yet whether it ships.
 
-- **Class:** work done for an artifact that is known not to ship, whose failures go with it.
-- **Fix:** `compile_driver` forces and lists nothing where the artifact gives way to the held one (`CompileRun.held`). A sampled W10 row also tries the last 80 allocations (`W10_TAIL`). Sabotage S6136.
+- **Class:** work done for an artifact that does not ship, whose failures go with it.
+- **Fix:** where a listing is dropped, its failure goes to the listing that ships (`listing_drop`, src/core/compile.c). W10 (tests/core/alloc_check.c) has a row for each direction, and every allocation made for a listing is a trial there, found by the run that makes it and not by its place. Sabotage S6136.
+- **Not a loss:** a fact that ONLY the listing asks and whose derivation runs out of memory is a row of the listing (`decline:force-failed`, facts_listing.md §5¶1), never a refusal. Where its artifact is dropped, the row goes with it, and the listing that ships is whole and right. W10 holds both cases to exactly that.
 
 ## K292 — FIXED (lane mechblind, 2027-01-01; no plan row: a bug, D203) — TESTS: four time limits fired on green code on slow cloud runners and read as failures
 

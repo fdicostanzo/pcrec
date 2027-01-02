@@ -2205,7 +2205,6 @@ typedef struct {
     int    asked;              /* in: the caller's `--tune` position, where `tune_returned` */
     bool   dial_spent;         /* in: every `--tune` position was refused, so no row of `fit_rungs[]` waits */
     bool   one_pass_denied;    /* in: no one-pass search where today's compile has none */
-    bool   held;               /* in: an earlier run's artifact is held, and ships if this one's match-here is the filter */
     bool   may_hold;           /* in: the caller can hold an artifact that lost its match-here machine */
     RunEnd end;                /* out: read only where the run returned nonzero */
     bool   row_waits;          /* out, never cleared: at some arrival a row waited for `dial_spent` */
@@ -2213,7 +2212,8 @@ typedef struct {
     bool   match_here_searches;/* out, where `one_pass_denied`: the artifact's match-here is the search, filtered */
     char  *says;               /* in and out, malloc'd (NULL: nothing): the size warning and the notes about the
                                 * artifact, its parts' included, printed when the compile ends */
-    PcrecListing listing;      /* in and out: the rows the listing hook wrote of the artifact */
+    PcrecListing listing;      /* in: no rows, but a section may have failed already (`listing_drop`); out: the rows
+                                * the listing hook wrote of the artifact */
     RowState rows;             /* the run's own, cleared at its start; nothing of it reaches the next run */
     int    unroll_seen;        /* K288, never cleared: the largest unroll factor below the default that some ladder
                                 * at the caller's own `--tune` position built within both byte limits, or 0. Read
@@ -5014,10 +5014,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * before the prefix render. A spliced part leaves its marks to its
          * shell, as it leaves its prefix placeholder. */
         if (!(emit_in && emit_in->unrendered)) pcrec_part_layout_render(&cx);
-        /* K293: no facts are forced or listed of an artifact that gives way to
-         * the held one: an allocation that failed there would be lost with it. */
-        const bool lists = facts_hook && !(this_run->held && pcrec_dec_is_str(&cx, "DFA_MATCH", "search-filter"));
-        if (lists) pcrec_facts_force_all(&cx);
+        if (facts_hook) pcrec_facts_force_all(&cx);
         /* [K79] THE PREFIX RENDER: the one step that writes the caller's
          * prefix, after every decision and the force loop, before anything
          * outside the pipeline reads the text. A placeholder lead byte that
@@ -5029,14 +5026,14 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              !pcrec_sb_render_prefix(&cx.job->irsb, user_prefix)))
             pcrec_ctx_fail(&cx, 0, "internal error: a raw \\x01 byte reached "
                            "the emitted text (the prefix placeholder's lead)");
-        if (lists) {
+        if (facts_hook) {
             /* The listing names stamps at the caller's prefix, so the hook
              * reads a view whose `prefix` is the real one; what follows reads
              * the placeholder again, by which the decisions are recorded. */
             hopt = defo;
             hopt.prefix = user_prefix;
             cx.opt = &hopt;
-            pcrec_listing_free(&this_run->listing);
+            /* empty but for a failure an earlier run left in it (`listing_drop`) */
             facts_hook(&cx, &this_run->listing);
             cx.opt = &defo;
         }
@@ -5152,6 +5149,15 @@ void pcrec_listing_free(PcrecListing *l)
     for (int i = 0; i < PCREC_LISTING_SECTIONS; i++) pcrec_sb_free(&l->sec[i]);
 }
 
+/* Frees the listing of an artifact that does not ship. An allocation that failed
+ * while it was written goes to `ships`, the listing that does: the caller is told
+ * of every one (K293). */
+static void listing_drop(PcrecListing *l, PcrecListing *ships)
+{
+    for (int i = 0; i < PCREC_LISTING_SECTIONS; i++) pcrec_sb_carry_oom(&ships->sec[i], &l->sec[i]);
+    pcrec_listing_free(l);
+}
+
 /* Hands on what goes with the run's artifact, once: prints what the run has
  * said of it (a part's goes to the enclosing run, which may throw the part
  * away), and appends the listing's rows to `listing` (NULL: nobody wants them,
@@ -5220,7 +5226,6 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
         run.says = NULL;
         run.listing = (PcrecListing){ .ud = held_listing.ud };
         if (holds) held = *out;
-        run.held = holds;
         run.notes_said = run.one_pass_denied = true;
         rc = compile_driver(pattern, opt, out, err, ir_out, defs, compose,
                             facts_hook, emit_in, describe_ncap, &run);
@@ -5239,8 +5244,7 @@ static int compile_fitted(const char *pattern, const pcrec_options *opt,
             }
         }
         free(held_says);
-        pcrec_listing_free(&held_listing);
-        run.held = false;
+        listing_drop(&held_listing, &run.listing);
     }
     pcrec_options other;
     pcrec_default_options(&other);
