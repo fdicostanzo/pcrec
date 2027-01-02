@@ -1923,7 +1923,9 @@ object needs load-time relocation. Measured with `readelf` on a default
 relocation per non-`NULL` pointer member (seven there); the strings it points
 at are in `.rodata`. There is no run-time initializer and no constructor; the
 cost is those relocations at load. An embedder targeting ROM or flash plans
-for the relocated section.
+for the relocated section. A search that jumps by tables of label addresses
+([tuning.md §2.67¶4](tuning.md#s2-67-p4), lists of words) adds one relocation
+per table entry: 80 words 12,695 in a shared object, 300 words 42,627.
 
 <a id="s6-3"></a>
 ### 6.3 The compile-time mirror: stamp macros

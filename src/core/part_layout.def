@@ -59,7 +59,7 @@ PL_RANK(PCREC_PART_RANK_R2,       "R2",
 PL_RANK(PCREC_PART_RANK_R1,       "R1",
         "R2, and parts called on a data-dependent subset of calls")
 PL_RANK(PCREC_PART_RANK_R0,       "R0",
-        "every copyable part, rare-path call sites included")
+        "every copyable part with two callers or more, rare-path call sites included")
 PL_RANK(PCREC_PART_RANK_MEASURED, "measured",
         "the active measurement set's threshold; with none in the set, none (stamped)")
 

@@ -493,7 +493,8 @@
  * WHY TWO CAPS AND NOT ONE. They bound different things because the size
  * a user ships and the cost gcc pays are different quantities, MEASURED:
  * a data-table entry costs gcc 0.905 us, an entry of a table of label
- * addresses (written until abi 122) 8.7 us, and a VM node 5.37 ms — a node is ~5,930x a table entry. So
+ * addresses (until abi 122 every `^` search had one, since then only a list of
+ * words has) 8.7 us, and a VM node 5.37 ms — a node is ~5,930x a table entry. So
  * `a{1,31000}` is a 1,367,865-byte artifact that gcc compiles in 0.34 s
  * (cheap to compile, too large to ship: the TOTAL cap refuses it, the
  * CODE cap does not), while K41's second fuzz witness is 1,220,606 bytes

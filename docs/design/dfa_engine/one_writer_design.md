@@ -135,7 +135,7 @@ The end's text: `if (at == textend)` its go; `end_nl`: `if (at + 1 == textend &&
 **Spelling.** Part of the design, because code bytes are limited (section 6): labels `s17`, the position `at`, four spaces, and a go on the line of its `if` or `case`, in braces if it is more than a `goto`. `at++` is not written where the way writes nothing and goes to no state. `(void)subject; (void)end;` stand in front, for a machine that reads no byte.
 
 **`at == end` needs a start inside the text** (corrected at the build, K290). Today's walker asks `>=` in every state; the writer's states ask `==`, which is right only where the walk starts at the text's end or before it. The attempt at 0 and the loop over all starts are bounded by the text's length. The one attempt at `search_from` (`\G` on every branch) is not: a caller may search from beyond the end, which has no match (`match_api.md` §3.1¶6). So the DFA entries' range test (`if (search_from > subject_length) return 0;`) stands once at the front of every caller-facing body of this search (`attempt_entry`, K290, on main), before the clamp and the pre-check; the walker writes no test of its own. A body that is not caller-facing (a VM prefilter, a compound part) relies on its caller's test of the start. The checks of revision 3 asked the starts 0 to n and missed it; they ask n + 1 to n + 3 now.
- The class table is written only if a `switch` reads it.
+ The class table is written only if a `switch` or a jump by a table reads it.
 
 **A start that enters a state by its address.** One form stands outside the three tables. Where the last case of a start is one jump into a state that has the row `table`, no loop, and one end without a write, the start is `goto *(at == end ? &&done : &&s0);` (`enters_by_address`, state_code.c). With a plain `goto` gcc joins the start's jump and the state's, and every byte that stays costs a `jmp` more. Whether the state has the row is asked by one function for both, `by_table`.
 
@@ -164,11 +164,11 @@ The end's text: `if (at == textend)` its go; `end_nl`: `if (at + 1 == textend &&
 | `emit_attempt`'s state printer; `<p>_targets_N[]`, `<p>_seed_state[]`, `<p>_gstart_seed_state[]`, `emit_target`; `<p>_byte_class` and `<p>_is_accepting_by_class` in this scan | the walker's record and the writer |
 | `att_record`, `avk_att_*`, their two columns of `acc_value_kinds[]` | End(view, atom, k) |
 | `write_state`, `write_moves`, `write_jump`, `write_start`, `write_run`, `write_end`, `test_of`, `choose`, `intervals`, `add_move`, `write_ops`, `Move`, `OneWay` (emit_finish.c) | moved into state_code.c, reading records |
-| `PcrecPl.uncopyable`, `copyable`, layout row P2 | nothing: the body has no label addresses |
+| `PcrecPl.uncopyable`, `copyable`, layout row P2 | stay, for lists of words alone (D255 addendum 1, lane walkmend): a body that jumps by a table of label addresses cannot be copied. Every other body has no label addresses and is copied as its rows say |
 
 emit_finish.c keeps its records, its readings, its function head and the bound on its text. emit_dfa.c keeps what chooses and moves `start`.
 
-**Copying.** The address tables kept gcc from copying the search into its callers; without them it may. By the rule frozen before the run:
+**Copying.** The address tables kept gcc from copying the search into its callers; without them it may. (A list of words has such a table again, and is not copied.) By the rule frozen before the run:
 - *The find body* (`find_body_shared`: `<p>__find`, `<p>__span`) **stays out of line**. Copying gains a median 0.43 cycles, under the mark of 0.5, and costs 132 KB of object text over 39 patterns. Its comment gets this reason.
 - *A VM artifact's prefilter* **may be copied**: a median 1.48 cycles faster over 235 patterns, and 18 KB less text.
 
@@ -287,7 +287,7 @@ A and B move no byte. Each lands alone. A is not in the trial; B and C are.
 |---|---|---|
 | **A** | `pcrec_dfa_stays` and its readers | `emit_sweep`, every stream and `--engine=dfa`: 0 movers. S4610 aimed at internal.h; a new row: the list is ignored |
 | **B** | `state_code.c/.h`; the group step gives records. It keeps today's spelling and one kit matcher a place | the same, and `ident.py`'s populations at the default and `--tune=-2`: 0 movers (the trial: 0 of them) |
-| **C** | the walker gives records; the old printer, tables, columns, `uncopyable` and P2 go; section 3's spelling and shared matchers for both customers; the test-only lever; spec; abi | below |
+| **C** | the walker gives records; the old printer, tables, columns, `uncopyable` and P2 go (they stayed, for lists of words: section 4); section 3's spelling and shared matchers for both customers; the test-only lever; spec; abi | below |
 
 **Unit C's gate.** *Movers:* each has `RX_DFA_SCAN "attempt"` or a group step; every artifact with the first moves. *Object code* of a group step without this walker: unchanged at the default tuning (the trial: 2,421 of 2,421). *Answers:* the suite; `pop.py --check`, also at `--tune=-2`; `hard.py`; the lever swept. *Limits:* `limits.py`, G3. *Warnings:* the artifacts under `-Wall -Wextra -Werror`. *Speed:* `VERDICT_RULE.md` with new seeds in a night window. **As it stands that gate says no.** PROPOSED to the owner (`walker-build`), and not in force until he answers: the 13 cells on VM artifacts, by name (`VM13` in `ana.py`), get one limit of their own, 1.5 cycles on their median less the twin's, and no percent mark; the 14 on DFA artifacts are a class under the old marks, although under 20 cells; the class of 27 is not asked; all else as frozen. `ana.py gate` asks it: the committed rows pass (13: +0.87; 14: -0.12), and a planted 2 cycles on the 13 and 1 cycle on the 14 are each refused (`gate.txt`).
 
@@ -328,7 +328,7 @@ A and B move no byte. Each lands alone. A is not in the trial; B and C are.
 | `tests/core/tune_return_check.py` `READERS` | state_code.c in, emit_finish.c out if it stops reading the tuning | B |
 | S4090, S4120 | aimed at the walker's record | C |
 | S1112, S1125; tests/partlayout: `writers.tsv` I1, `fixtures.tsv` (`constraint-copy`, `held-compound`), `run_partlayout.py` (section `p2`, `ROW_FLOORS`, `sec_gcc` H1), `evaluator.py` | go, or expect a copy: `^(a)b` with `prefilter:inline` is inline | C |
-| `PcrecPartFacts.copyable`, `PcrecPlPart.copyable`; `registry.md` (the listing's names), `facts_listing.md` §4.4, `tuning.md` §2.51 (P1a, P2, P2a) | go; a listing's column is contract (D80) | C |
+| `PcrecPartFacts.copyable`, `PcrecPlPart.copyable`; `registry.md` (the listing's names), `facts_listing.md` §4.4, `tuning.md` §2.51 (P1a, P2, P2a) | go (they stayed, for lists of words: section 4); a listing's column is contract (D80) | C |
 | `tests/codegen/run_dfa_uniform_fold.sh` (knows a DFA by `_byte_class[256]`; its head says so) | also `size_t at = start, last = (size_t)-1;` (or `last = subject_length + 1;`, K294): the same artifacts as today, 5,939 and 5,250 | C |
 | `tests/assertions/run_gstart_diff.sh` (`(start == search_from)`), `run_prechecks.sh` [5.12g], [5.12i] | `if (at == search_from)`; in the first beside `start_max = search_from` as now, 17 of its patterns | C |
 | `tests/anchored/match_here.py` `split_forms` (`__f_seed_state[`, `is_accepting_by_class`; floors 160 each) | in the start's part: *seeded*, `subject[at - 1]`: 112, floor 100 (56 of today's 168 have one start state and lose the test); *next-byte*, the line at `at + 1 == end` that sets `last`: 816, floor 700 (today's 170 count the search's part in 132) | C |
@@ -340,7 +340,7 @@ A and B move no byte. Each lands alone. A is not in the trial; B and C are.
 | comments: compile.c (`goto *targets_K`), emit_dfa.c (head, `find_body_shared`, `emit_attempt`), sb.c, part_layout.c, internal.h, limits.def, limits.h, src/gen/CLAUDE.md and NOTES.md, `tests/assertions/wordb_engattempt.rxt` | reworded | C |
 | `PCREC_NO_GSTART`, `PCREC_NO_ENDVAR` | kept; read through the folded values and `st_emit_endvar` | C |
 | the abi number and its readers | the next number at landing; readers by grep | C |
-| the architecture register: 52, 64 close; 63 names state_code.c; 65 loses `pl.uncopyable` | | A, C |
+| the architecture register: 52, 64 close; 63 names state_code.c; 65 keeps `pl.uncopyable`, for lists of words | | A, C |
 | S82, S235, S5274, S5294; compounds | none | |
 
 Found by asking both texts of the walker patterns in tests/ and scripts/ every search string of the 3,858 files there (E3 `readers.txt`). The size witnesses are asked again at the build, on its tree.

@@ -1,5 +1,6 @@
 # A filter over lines has a few states that are hard to guess; a table for those was measured dearer, so the walk is asked.
-# Seen by the form of `^(?:.*&.*ERROR.*&~.*healthcheck.*)$` in tests/core/state_code_check.py.
+# Seen by forms in tests/core/state_code_check.py, among them `^(?:kern|user|mail|daemon)\.(?:..)`, a table where no list is, and every
+# list that is one by the number of ways, a `switch` then (not by `^(?:.*&.*ERROR.*&~.*healthcheck.*)$`, where no state is hard to guess).
 SAB_ID="S6131-state-code-every-walk-a-list-of-words"
 SAB_FILE="src/gen/state_code.c"
 SAB_SUITES="core"

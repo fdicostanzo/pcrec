@@ -45,7 +45,7 @@ struct CodeWriter {
     uint8_t           *said;                        /* by reading */
     CodeState          st, next;    /* the state being written; one a line runs on to */
     Step              *step;                        /* by state */
-    const char        *cls;         /* the class table, once a `switch` asked for it */
+    const char        *cls;         /* the class table, once a `switch` or a jump by a table asked for it */
     int                ntest;       /* names of matchers and tables */
     Matcher           *matcher;     /* the kit matchers, the last one first */
     int                now;         /* the state being written */
@@ -637,8 +637,8 @@ static void write_test(CodeWriter *w, const Ways *c, const char *ind)
  * a test of the range stand between the byte and its jump. In a list of words every
  * second to third jump is guessed wrong, and each wrong guess waits for them. Without
  * the row, or without the loop's going (`stays_few`), lists on texts that come once
- * are 11 to 20 % dearer, and the longest list a DFA still takes falls from 678 words
- * to 153 (docs/dev/lanes/freshtext_report.md). */
+ * are 11 to 20 % dearer (docs/dev/lanes/wordcause_report.md), and the longest list a
+ * DFA still takes falls from 678 words to 153 (docs/dev/lanes/freshtext_report.md). */
 static void write_table(CodeWriter *w, const Ways *c, const char *ind)
 {
     StrBuf *b = w->out->b;
