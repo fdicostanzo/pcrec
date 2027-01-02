@@ -91,3 +91,12 @@ def subjects(p, al):
 
 BLOCKS = [dict(c=c if not i else '', p=p, f='all', s=subjects(p, al), **(dict(po=1) if r'\Z' in p or r'\G' in p or r'\z' in p else {}))
           for c, rows in WALK for i, (p, al) in enumerate(rows)]
+# the same lists without byte rates (`-e utf8`), where the writer finds them by the number of ways (lane walkutf); `^.*healthcheck` is no list, though `.` alone has seven ways
+WORDS8, CYR, CJK = 'error|warning|fatal|panic|timeout|refused|denied|failed', 'ошибка|сбой|паника|тревога|запрет|авария|утечка|разрыв', '错误|警告|致命|恐慌|超时|拒绝|失败|崩溃'
+U8 = [(r'^.*(?:%s)' % WORDS8, ('error', 'panic')), (r'^.*(%s)$' % WORDS8, ('denied', 'failed')), (r'^[a-z]*(?:%s)$' % WORDS8, ('timeout', 'fatal')), (r'(?m)^.*(?:%s)' % CYR, ('сбой', 'разрыв')),
+      (r'^.*(%s)' % CYR, ('паника', 'авария')), (r'^.*(?:%s)' % CJK, ('错误', '崩溃')), (r'^.*healthcheck', ('healthcheck', 'health'))]
+def u8(a, b):
+    """texts with characters of one to four bytes before, between and behind the words, cut words, and ends in one and two newlines"""
+    out = ['', '\n', a, b, a[:-1], a + '\n', a + '\n\n', 'é' + a, 'x' + a + 'é', '€😀' + a + b, a[:2] + b, a[:-1] + 'é' + b + '\n', 'é\n' + a, a + '\n' + b, b[0] + b + '😀' + a[:-1], a[0] * 3 + a, 'жé错' * 4 + b]
+    return list(dict.fromkeys(out)) + [(len('é'.encode()), 'é' + a), (len(a.encode()), a + b), (1, 'x\n' + a), (2, 'x\n' + a)]
+BLOCKS += [dict(c='LISTS OF WORDS WITHOUT BYTE RATES.' if not i else '', p=p, f='all', e='utf8', s=u8(*w)) for i, (p, w) in enumerate(U8)]
