@@ -30594,3 +30594,12 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
   asan, axes, mech, mechrows, the rest of test and ubsan at 5f2d750ff; jobs 114 and 120 after 01:05.
 - Every sanitizer run warns that the kit's target check cannot link its helper (older, harmless): a small item, owed.
 - Owner's idea for many words (an index of two bytes, a one-byte state number, a search of four bytes) is on [OPT-ALTHASH].
+
+## 2027-01-01 20:12 (session 166): stopped for a reboot
+
+- r457 (critic round on walkmend): no wrong answer in about 60 M calls; stop: gcc -O2 takes minutes on some lists under
+  `-e utf8` (F1); lists of 3 and 4 words dearer (F2). Lane walkutf 15df3b2e1 mends the first and the UTF-8 range (355 words
+  on main, 525 now). Lane walkfix 67e05469e takes F2 to F10, in the middle.
+- The gcc hang reduced to 827 bytes: gcc 15.2's value-range pass grows about 2.5 to 3 times with each `switch` label more
+  (lane gcchang ef9f45a4e, a draft report, nothing sent).
+- Queued and waiting: jobs 114, 120, 121, 130. Cloud runs of walkmend and walkutf go on. How to start again: wake.md.
