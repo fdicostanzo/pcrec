@@ -1,0 +1,10 @@
+check69w2 selftest 10 of 10
+mkvar selftest 6 of 6
+would verify /var/tmp/pcrec-pcrec/scratch/r69btime/build-ba9473e61 against its manifest, list the loops, build NH NA OA for 43 rows x 4 placements, then time 43 rows x 6 arms
+  (O N O2 NH NA OA) x 16 rounds (4 placements) on core 6 (MIN_NS 300000) into /var/tmp/pcrec-pcrec/scratch/r69w2time/run-9b74c5217, and read them against pred69w2.tsv
+  build there now: NOT THERE (job 107's build)
+boxqueue: cap 2400
+boxqueue: patience none
+boxqueue: est 700
+boxqueue: idle-ok
+boxqueue: expect verdict=1 lines=^CHECK69W2 predictions
