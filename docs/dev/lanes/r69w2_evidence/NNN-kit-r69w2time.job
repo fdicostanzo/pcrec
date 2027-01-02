@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# NNN-kit-r69w2time: lane r69w2's CHECK of job 114's losses (D233 (3); R-69 v2). NOT a verdict of R-69 and no mark: it times, with
+# job 114's own instrument (R-67's timer with the arms as an argument, ptime69w2.py; 4 code placements, 16-byte steps, placed
+# right before the search functions by job 107's place69b.py; 16 rounds, 4 a placement, the first arm rotating; one process at a
+# time on core 6; MIN_NS 300000; job 107's driver, texts and bundle), 43 rows (the 39 rows with a cell over 1.10 in c.wd or c.z,
+# and 4 control rows where TODAY's text lost one placement) in SIX arms:
+#   O N O2   job 114's OWN objects (job 107's build B, verified against B's manifest first, linked in by name, not rebuilt)
+#   NH       N's text less the branch hint of the gcc arm (mkvar69w2.py nohint; ONE text change)
+#   NA       N's text, compiled with -falign-loops=64 (ONE flag: the loop at a line's start, no crossing at any placement)
+#   OA       O's text, the same flag (the control: the same cause on today's text)
+# and reads them against the PREDICTIONS committed before it runs (pred69w2.tsv, pinned below) with check69w2.py.
+# The manager names the number NNN and the window; lane r69w2 wrote it in 114-kit-r69v2time-gcc's shape (it has no separate build
+# job: its build step compiles 129 small texts x 4 placements BEFORE the first cycle and in the same job, never during the timing).
+# NEEDS job 107's build B below INTACT (its build.done and every file artifacts.sha256 lists): the verify step fails loudly if not.
+# --ready: load under 1 and `scripts/loadshame --present` clean, else 75.   --dry-run: the declarations, after the checks.
+# OUTCOME: the job's last line is `CHECK69W2 predictions N met M missed K`, exit 0 (a MISSED line is a finding, never a re-run);
+#   a failed verify or a broken step ends 1.
+# Env: R69W2_M overrides M for the lane's Mac dry run in a scratch clone ONLY (main sets nothing).
+set -u
+M=${R69W2_M:-/home/pcrec/projects/pcrec}
+B=/var/tmp/pcrec-pcrec/scratch/r69btime/build-ba9473e61   # job 107's BUILD (read only; the objects job 114 timed)
+RUN=/var/tmp/pcrec-pcrec/scratch/r69w2time/run-d1fd68150 # this job's own output (loops, variants, times.out, check.txt)
+CC=gcc CPU=6 J=12
+N_SHA=ba9473e618c0906ee73cc4acad4ce42fde5b3655      # lane/memfn-r69b: R-69 v2's FROZEN text (job 114's N)
+O_SHA=c51bc6c0a27ca7f7475dbbbbcab5635d9067b8d2      # job 114's O
+BSHA=8107d68750f87a8a8a3ab3dbbbec4a00f962660d       # lane/memfn-r69bt: job 114's rule, list, reader (verify reads them)
+ZSHA=4cf7165eecd0de4561d5a77d5bd33b94e04b88da       # lane/memfn-r69zero: the driver (verify reads it)
+WSHA=d1fd681506327a04266fb389f43a9e7f3b4a5031       # lane/memfn-r69w2: this check's tools and predictions, one commit
+PRED_H=075bde257aa4353d555084b81d934989cc2398935d48d253454eb209a05ed508   # r69w2_evidence/pred69w2.tsv at WSHA (FROZEN before the run)
+CAUSE_H=0f84bfa231c2f337dbb7cfa545ef2a668a650bb82bc92a147e8373e283488c93  # r69w2_evidence/cause114.tsv at WSHA
+NROW=593
+W=docs/dev/lanes/r69w2_evidence BE=docs/dev/lanes/r69bt_evidence Z=docs/dev/lanes/r69zero_evidence E=docs/dev/lanes
+if command -v sha256sum >/dev/null 2>&1; then S256=(sha256sum); else S256=(shasum -a 256); fi
+s256() { "${S256[@]}" | cut -d' ' -f1; }
+gs() { git -C "$M" show "$1:$2"; }
+TOOLS="r69w2run.sh loop69w2.py mkvar69w2.py ptime69w2.py check69w2.py cause114.tsv cause114_swap.tsv pred69w2.tsv"
+checks() {
+  local c t
+  for c in $N_SHA $O_SHA $BSHA $ZSHA $WSHA; do
+    git -C "$M" cat-file -e "$c^{commit}" 2>/dev/null || { echo "no commit $c in $M: git -C $M fetch origin lane/memfn-r69w2 first" >&2; return 1; }; done
+  [ "$(gs $WSHA $W/pred69w2.tsv | s256)" = $PRED_H ] || { echo "pred69w2.tsv's sha256 is not the pinned one" >&2; return 1; }
+  [ "$(gs $WSHA $W/cause114.tsv | s256)" = $CAUSE_H ] || { echo "cause114.tsv's sha256 is not the pinned one" >&2; return 1; }
+  for t in $TOOLS; do gs $WSHA $W/$t > /dev/null 2>&1 || { echo "no $W/$t at $WSHA" >&2; return 1; }; done
+  for t in $CC objdump python3 git; do command -v $t >/dev/null 2>&1 || { echo "no $t on this box" >&2; return 1; }; done
+  if [ "$(uname -s)" = Linux ]; then
+    command -v taskset >/dev/null 2>&1 || { echo "no taskset" >&2; return 1; }
+    $CC --version | head -1 | grep -q ' 15\.2' || { echo "gcc is not 15.2: $($CC --version | head -1)" >&2; return 1; }
+  fi
+  return 0
+}
+verify() {   # job 114's own verify (114-kit-r69v2time-gcc), unchanged: B against its manifest, LOUD on the first missing or different file
+  local n h nso nrow bad
+  [ -f "$B/build.done" ] || { echo "VERIFY FAILED: no $B/build.done (job 107's build is not there)"; return 1; }
+  read -r _ n _ h _ nso _ nrow _ < "$B/build.done"
+  [ "$(s256 < "$B/artifacts.sha256")" = "$h" ] || { echo "VERIFY FAILED: $B/artifacts.sha256 is not the one build.done names ($h)"; return 1; }
+  [ "$(wc -l < "$B/artifacts.sha256" | tr -d ' ')" = "$n" ] || { echo "VERIFY FAILED: artifacts.sha256 does not hold $n lines"; return 1; }
+  grep -q " N=$N_SHA O=$O_SHA\$" "$B/build.done" || { echo "VERIFY FAILED: build.done names other commits: $(cat "$B/build.done")"; return 1; }
+  [ "$nrow" = $NROW ] || { echo "VERIFY FAILED: the build holds $nrow rows, not $NROW"; return 1; }
+  [ "$nso" = $((nrow * 12)) ] && [ "$(grep -c '  so/.*\.so$' "$B/artifacts.sha256")" = "$nso" ] || { echo "VERIFY FAILED: the objects are not 3 arms x 4 placements x $nrow rows"; return 1; }
+  bad=$(cd "$B" && "${S256[@]}" -c artifacts.sha256 2>&1 | grep -v -e ': OK$' -e 'WARNING' | head -3 | tr '\n' ';')
+  [ -z "$bad" ] || { echo "VERIFY FAILED: $bad"; return 1; }
+  [ "$(gs $BSHA $BE/place69b.py | s256)" = "$(s256 < "$B/tools/place69b.py")" ] || { echo "VERIFY FAILED: $B/tools/place69b.py is not BSHA's"; return 1; }
+  [ "$(gs $ZSHA $Z/r69z_drv.c | s256)" = "$(s256 < "$B/tools/r69z_drv.c")" ] || { echo "VERIFY FAILED: $B/tools/r69z_drv.c is not ZSHA's"; return 1; }
+  echo "r69w2 verify COMPLETE (job 107's build) files $n objects $nso rows $nrow artifacts.sha256 $h"
+}
+tools() {   # this lane's files from WSHA into RUN/tools, re-checked on disk
+  local t
+  mkdir -p "$RUN/tools" || return 1
+  for t in $TOOLS; do gs $WSHA $W/$t > "$RUN/tools/$t" || return 1; done
+  [ "$(s256 < "$RUN/tools/pred69w2.tsv")" = $PRED_H ] || { echo "STOP: pred69w2.tsv differs on disk"; return 1; }
+  echo "r69w2 tools COMPLETE wsha $WSHA pred $PRED_H"
+}
+case "${1:-}" in
+  --dry-run)
+    checks || exit 1
+    [ -e "$RUN/check.txt" ] && { echo "$RUN/check.txt is there already (move RUN aside first)" >&2; exit 1; }
+    d=$(mktemp -d "${TMPDIR:-/var/tmp/pcrec-$(id -un)}/r69w2-dry.XXXXXX") || exit 1
+    gs $WSHA $W/check69w2.py > "$d/check69w2.py"; gs $WSHA $W/mkvar69w2.py > "$d/mkvar69w2.py"
+    python3 -I -B "$d/check69w2.py" --selftest || exit 1
+    python3 -I -B "$d/mkvar69w2.py" --selftest || exit 1
+    bash -n <(gs $WSHA $W/r69w2run.sh) || { echo "r69w2run.sh does not parse" >&2; exit 1; }
+    echo "would verify $B against its manifest, list the loops, build NH NA OA for 43 rows x 4 placements, then time 43 rows x 6 arms"
+    echo "  (O N O2 NH NA OA) x 16 rounds (4 placements) on core $CPU (MIN_NS 300000) into $RUN, and read them against pred69w2.tsv"
+    echo "  build there now: $( [ -f "$B/build.done" ] && cat "$B/build.done" || echo 'NOT THERE (job 107'"'"'s build)')"
+    echo "boxqueue: cap 2400"; echo "boxqueue: patience none"; echo "boxqueue: est 700"; echo "boxqueue: idle-ok"
+    echo "boxqueue: expect verdict=1 lines=^CHECK69W2 predictions"
+    exit 0 ;;
+  --ready)
+    l=$(cut -d. -f1 /proc/loadavg 2>/dev/null || echo 0); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
+    "$M/scripts/loadshame" --present >/dev/null 2>&1 || { echo "box not quiet (loadshame --present names a loader)"; exit 75; }
+    exit 0 ;;
+  '') ;;
+  *) echo "usage: $0 [--dry-run|--ready]" >&2; exit 2 ;;
+esac
+checks || exit 1
+verify || exit 1
+mkdir -p "$RUN" || exit 1
+tools || exit 1
+for s in listing build time read; do
+  bash "$RUN/tools/r69w2run.sh" $s "$B" "$RUN" "$RUN/tools" $CC $J $CPU || exit 1
+done
