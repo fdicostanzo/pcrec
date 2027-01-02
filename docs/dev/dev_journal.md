@@ -30636,3 +30636,9 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
 - Cloud at walkfix acf72ecd3: test 17 of 18 shards, mechrows 23 of 24; two bookkeeping reds. No wrong answer.
 - Lesson: one average over word lists hid that the form pays by the number of first letters; my first reading was wrong.
 - IN FLIGHT: walkfix3 (ruling R-9), critic round r459, job 130 (gcc time sweep), job 140 (03:30).
+- 03:53: walkfix3 built R-9 (a) to (e) and the ceiling (states x (classes + 24) <= 107,000, R-11, R-12), the causes are
+  found by counted guesses and job 142 reads them next night; its report and cloud runs are owed. CORRECTION to job 122's
+  line above: the long texts end in a word, where the VM's backward search hits at once; the DFA is not dearer in general.
+  Job 130 (44,958 patterns, before the start value): one hang, cured on the current text. r459: all three critics are done,
+  the coordinator verifies; main point so far: class z changes the code of 7 corpus patterns only, and `\b(\d{4})\b` is not
+  among them. Kit: causes of 114's losses in five groups, job 141 next night. Job 140 runs since 03:30.
