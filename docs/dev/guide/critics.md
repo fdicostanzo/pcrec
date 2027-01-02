@@ -450,3 +450,5 @@ Rounds r266 and r268 to r274 (2026-12-21; accepted 2026-12-21, manager). The rul
 2026-12-31, round r449, accepted (manager): **a check that asks a false form of a claim asks one for each bound the claim can be wrong on alone** (three filters weakened on one side stayed green).
 
 2026-12-31, r450 vmtwin-code (manager): **where a check prints several counts, ask which one nobody reads** (F2: the third runs could all vanish and stay green). **A control that stops early on one side and not on the other compares different runs** (F6: the plant side stopped after a red first run while the clean side ran both).
+
+2027-01-02, r459 memfn-r69z1 (manager): **a change that narrows a row's class re-runs every witness, floor, .rxt and opt-in check written for the wider class** (four findings were one miss). **A predicate proposed as a fix is built before it is drafted: the field it reads may be set after the decision** (F6: the critic's fix moved 0 texts).

@@ -74,3 +74,4 @@ A commit uniting two lanes' branches.
 - **SC-63** A plant is a copy of `src/` and the objects with the edited files recompiled and relinked (seconds), not a copy of the tree, unless a suite must run inside it (r445: 94 mutants and the fix trial).
 - **SC-64** The subject adds a preprocessor line to EMITTED text: at setup, run the emitted-text lints (`tests/memfn/routing_shape.py`, the libc census `--quick`) over its movers; D155 addendum 1 allows no `#if` in a function that does work (r454).
 - **SC-65** The subject changes emitted text that will be TIMED: at setup, list per FORM of the new text which timing cells reach it and its widest case; a form with none is a finding (r453: word lists behind `^.*` stood in no cell).
+- **SC-66** On a subject that narrows a row's class, run the axes cells of that row at setup (`memfn_arm.py --subset`, about 30 s).

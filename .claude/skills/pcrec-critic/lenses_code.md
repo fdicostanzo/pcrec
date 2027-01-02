@@ -156,6 +156,7 @@ triggers it: brief the triggered ones; the rest are not in scope.
 - **CHECK-43** A record that a check "was asked" does not show that it compares: plant the dead comparison too.
 - **CHECK-44** A subject that puts an interface under code with one customer is planted clause by clause BELOW the customer, by inputs made by hand (r445 F6, F8).
 - **CHECK-45** A check that prints several counts, or keeps a floor on one of them: ask which printed count NOBODY READS, and take it to zero in a plant (r450 F2: 601 runs could go without a red). A floor also asks how many can leave unseen once the corpus has grown.
+- **CHECK-46** A change that NARROWS the class a row admits: list every witness, null, floor, .rxt file, axes cell and opt-in check written for the wider class, and run each; one that no longer reaches its site is a finding.
 
 ## house rules
 
