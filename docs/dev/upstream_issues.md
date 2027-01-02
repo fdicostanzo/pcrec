@@ -1363,7 +1363,7 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 - **Control**: with no option, UTF alone or UCP alone, JIT and interpreter both say 0..6; so does pcrec.
 - **For us**: an oracle that uses the JIT gives a false difference on this shape on 10.46.
 
-## U35 — GCC 15.2: compile time exponential in the number of labels that jump at each other, in the value-range pass (lane gcchang, 2027-01-01)
+## U35 — GCC 15.2 and 16.2: compile time exponential in the number of labels that jump at each other, in the value-range pass (lane gcchang, 2027-01-01)
 
 - **Status**: suspected-bug, NOT FILED (the owner decides). GCC, not a regex engine: listed here since our generated C can have the shape.
 - **Repro** (no pcrec, 42 lines): docs/dev/lanes/gcchang_evidence/repro.c, `gcc -O2 -c`: 18 labels, each with a `switch` that can jump to
@@ -1372,7 +1372,7 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 - **Cause, by trace and by reading**: the range of each label's PHI is calculated about 5,000 times at 9 labels; in gcc 15 a recalculation
   makes the dependent PHIs stale even when nothing changed.
 - **Upstream**: no report of this symptom found (Bugzilla, 2027-01-01). Trunk's r17-2181 (PR125758) changes that rule, so gcc 17 may be
-  cured; not tried. The gcc-16 branch does not have the change. Only 15.2.0 was run.
+  cured; not tried. The gcc-16 branch does not have the change. The owner ran it on Compiler Explorer (2027-01-01): 16.2 at -O3 is stopped after 20 s. Trunk: not tried yet.
 - **Draft of the report**: docs/dev/lanes/gcchang_evidence/report_draft.txt.
 - **Impact on pcrec**: the `switch` row of the DFA writer on lane/walkutf (15df3b2e1) reaches it at 5 to 6 non-Latin words before `\z` with
   a second branch; main at abi 124 writes those patterns without a `switch`. What not to write: docs/dev/lanes/gcchang_report.md.

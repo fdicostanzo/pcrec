@@ -60,7 +60,8 @@ as of 2027-01-01. If it cures this, the request is for a testcase and, if it is 
 Searched and not the same, as far as I can tell: PR128905 and PR129117 (exponential through two-operand statements; this function has none
 on x), PR127094 (repeated visits in the PHI analyzer), PR128082 (FRE, switch dispatch loop), PR121206 (bitmasks of ranges).
 
-Only 15.2.0 was tried. [BEFORE FILING: run it on 15.3, 16.2 and trunk and say here which have it; if trunk has not, rewrite the summary.]
+Also seen with gcc 16.2 on x86-64 at -O3 (Compiler Explorer, 2027-01-01): stopped by its limit of 20 s. All figures above are from 15.2.0.
+[BEFORE FILING: run it on trunk, and on 16.2 with -fno-tree-vrp; if trunk does not have it, rewrite the summary.]
 
 $ gcc -v
 Using built-in specs.
