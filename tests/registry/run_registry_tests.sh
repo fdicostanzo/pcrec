@@ -770,7 +770,9 @@ axesn="$(grep -c '^PASS: ' "$AXESOUT" || true)"
 # deny bit (PCREC_NO_ONE_PASS_CARET 60), the same 3 checks.
 # 329 -> 335 (lane walkerc, 2026-12-31): x22 `--harness=no-walker-loops`, one key on the new
 # axis `walker-loops`, the same 6 checks as x21's.
-AXES_PIN=335
+# 335 -> 341 (lane walkfix, 2027-01-02): x23 `--harness=no-walker-switch`, one key on the new
+# axis `walker-switch`, the same 6 checks.
+AXES_PIN=341
 if [ "$axesn" -ne "$AXES_PIN" ]; then
     if grep -q "^checks failed: 0" "$AXESOUT"; then
         echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected $AXES_PIN." >&2

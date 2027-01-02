@@ -18148,6 +18148,7 @@ static CodeOut walk_write(const Walk *w, CandOne one, StrBuf *defs, StrBuf *b)
         .op = op, .opoff = opoff, .nlist = nlist, .reg = reg,
         .end = "end", .text_end = "end", .start = "start", .from = "search_from", .done = "done",
         .stem = pcrec_sb_fragf(a, "%s__walk", cx->opt->prefix), .every_byte = true,
+        .tables = pcrec_cx_xhas(cx, PCREC_XKEY(WALKER_SWITCH)),
         .state = walk_state, .who = w };
     CodeOut out = { .defs = defs, .b = b };
     CodeWriter *cw = pcrec_code_open(&m, &out);
@@ -18199,6 +18200,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
      * the body's `copyable` fact. Not a `<p>__find` body: that one is `noinline`
      * (`find_body_shared`) and the subject is its `_search` wrapper, which copies. */
     const CodeOut wrote = walk_write(&w, bound->u.bound.one, &defs, &walk);
+    job->walk_untabled = wrote.untabled;
     if (wrote.tables && !pcrec_entry_is_body(cx, ent))
         job->pl.uncopyable = true;
     /* THE VALUE OF `last` THAT SAYS "NO END PASSED", K294. gcc 14 to 16 follow the values

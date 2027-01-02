@@ -389,7 +389,8 @@ fstate seq-pfcdrop 1 'restart=1'
 # 2026-10-09). `(\p{Xwd}{1,3})` takes prefilter-collapse at shipped limits
 # (gate-sizecap below); the bit must keep it to drop-prefilter alone.
 fseq seq-pfdrop   trplain ok 'drop-prefilter@size'                             '(\p{Xwd}{1,3})' -e utf8 -fno-prefilter-collapse --harness=no-start-landing -fno-vm-free-search
-fseq seq-pfc      trplain ok 'prefilter-collapse@size'                         '^(\p{Xwd}{1,12})?$' -e utf8 -fprefilter
+# its walk goes to tables first (`walker-tables`, limits.md 8.4p1h), which do not fit it either
+fseq seq-pfc      trplain ok 'walker-tables@size > prefilter-collapse@size'      '^(\p{Xwd}{1,12})?$' -e utf8 -fprefilter
 # [SPAN-ARMS] merge of R1 onto E1+E2 (lane mrgmt, 2026-11-10): was '(?:a\K){2,}b'. R1's repeat
 # rows and E2's zero-width rows compose to the necessary run `aab` (neither parent finds one), whose
 # window pre-check adds ~670 B and puts the collapsed artifact 57 B over the trlowsize cap. The `\d`
@@ -460,6 +461,20 @@ fseq seq-premul   trlowboth ok 'drop-anchored@size > drop-premul@size'         '
 W_LWSIZE='(?:ab|cd|ef|gh|ij|kl|mn|op|qr|st|uv|wx|yz)+(?:AB|CD|EF|GH)+@x'
 fseq seq-lwdrop   trlowsize ok 'drop-landmark-walk@size'                        "$W_LWSIZE"
 fseq seq-lwref    trlowsize refused 'refuse@size'                               "$W_LWSIZE" --size-cap=refuse
+# `walker-tables` (lane walkfix, 2027-01-02): 200 words in capitals behind `.*`. The walk's `switch`es are
+# 663 KB of code against the 500,000 cap; as tables of labels they are 104 KB of it, and the list stays the DFA
+# it was up to abi 124. The row gives nothing up: `--size-cap=refuse` ships it, no stamp names it, and
+# under the lever, which writes the tables at once, no row fires. With a group the walk is
+# the VM's prefilter, and the row keeps that.
+W_CAPS="$(python3 -I -c 'import random
+r = random.Random(11); U = "ABCDEFGHIKLMNOPRSTUVWXYZ"; w = {}
+while len(w) < 200: w["".join(r.choice(U) for _ in range(r.randint(4, 9)))] = 1
+print("^.*(?:%s)" % "|".join(w))')"
+fseq seq-wktab    trplain ok 'walker-tables@size'                              "$W_CAPS"
+fseq seq-wktabref trplain ok 'walker-tables@size'                              "$W_CAPS" --size-cap=refuse
+fseq seq-wktablev trplain ok '(none)'                                          "$W_CAPS" --harness=no-walker-switch
+fseq seq-wktabdfa trplain ok 'walker-tables@size'                              "$W_CAPS" --engine=dfa
+fseq seq-wktabvm  trplain ok 'walker-tables@size'                              "^.*(${W_CAPS#^.\*(?:}" -fno-vm-free-search
 fseq seq-premuls  trlowsize ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 --harness=no-start-landing
 # [FLAG-DEMOTE] R-6 (lane flagtri): a LADDER-WRITTEN internal key reaches a
 # compound part only through the part compile's `xdeny` (compound.c

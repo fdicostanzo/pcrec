@@ -628,7 +628,8 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
  * `w->table`, and a start that enters it by an address. */
 static bool by_table(const CodeWriter *w, const CodeState *s)
 {
-    return w->list && (w->wide ? ways_on(s) >= PCREC_WORDLIST_MIN_WAYS : spread(w, s));
+    if (w->m->tables || (w->list && w->wide)) return ways_on(s) >= PCREC_WORDLIST_MIN_WAYS;
+    return w->list && spread(w, s);
 }
 
 static bool one_way(const CodeWriter *w, const Ways *c) { (void)w; return c->n == 1; }
@@ -1011,6 +1012,7 @@ static void write_state(CodeWriter *w, int n)
     if (write_run(w, n)) return;
     w->now = n;
     w->table = by_table(w, s);
+    w->out->untabled |= !w->table && ways_on(s) >= PCREC_WORDLIST_MIN_WAYS;
     const StayForm *f = PCREC_FIRST_ROW(stay_forms, r, r->when(w, s));
     f->write(w, s);
     if (f->way) pcrec_code_add(w->st.way, &w->st.nway, (CodeGo){ n, 0 }, s->stay);
@@ -1057,7 +1059,7 @@ void pcrec_code_start(CodeWriter *w, CodeStart *c, int n, const char *ind)
         n--;
     }
     const char *in = pcrec_sb_fragf(&w->m->cx->arena, "%s    ", ind);
-    if (!w->asked) w->list = word_list(w, c, n);
+    if (!w->asked) w->list = !w->m->tables && word_list(w, c, n);
     w->asked = true;
     for (int i = 0; i < n; i++) {
         if (i == n - 1 && enters_by_address(w, &c[i])) {
@@ -1103,6 +1105,6 @@ CodeWriter *pcrec_code_open(const CodeMachine *m, CodeOut *out)
     w->checked = pcrec_harness_lever_on(pcrec_harness_of(m->cx), LEVER_STATE_RECORDS);
     out->reading = w->reading;
     out->nreading = 0;
-    out->failed = out->done = out->tables = false;
+    out->failed = out->done = out->tables = out->untabled = false;
     return w;
 }

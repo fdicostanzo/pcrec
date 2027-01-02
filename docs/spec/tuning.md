@@ -71,6 +71,7 @@
   - [§2.65](#s2-65) The byte walk reads a table (the kit deny `--memfn=no-byte-table`, no bit)
   - [§2.66](#s2-66) The landmark walk's byte loop is tested at its end (the kit deny `--memfn=no-walk-rotated`, no bit)
   - [§2.67](#s2-67) walker-loops (internal key x22)
+  - [§2.68](#s2-68) walker-switch (internal key x23)
 - [§3](#s3) The DFA scan's stamps
   - [§3.1](#s3-1) A VM hybrid carries the scan's stamps
   - [§3.2](#s3-2) `rx_info` carries the same facts at run time
@@ -185,6 +186,7 @@
 | 2.63 | `-fno-vm-free-search` | 59 | on | answer-identical; a search that gave up can answer; engine-moving where the pattern can never match | masked | `<PREFIX>_VM_SEARCH`; `<PREFIX>_ENGINE` where the pattern can never match |
 | 2.64 | `-fno-one-pass-caret` | 60 | on | answer-identical, engine-moving | masked | `<PREFIX>_DFA_SCAN` |
 | 2.67 | test-only lever (walker-loops) | x22 | on | answer-identical | — | none (the emitted text) |
+| 2.68 | test-only lever (walker-switch) | x23 | on | answer-identical | — | none (the emitted text) |
 
 <a id="s2-1"></a>
 ### 2.1 possessify (internal key x6)
@@ -1379,6 +1381,13 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 
 <a id="s2-67-p5"></a>[2.67¶5] **Walks of many `switch` statements.** From `PCREC_WALK_MANY_SWITCHES` (12) states that jump by a `switch` on, the walk marks "no match's end passed yet" by a position past the text, `subject_length + 1`, where a smaller one uses `(size_t)-1`. The answers are the same; gcc 14 to 16 at `-O2` need minutes for some of these texts with the other value (gcc 13 and clang do not).
 
+<a id="s2-68"></a>
+### 2.68 walker-switch (internal key x23)
+
+<a id="s2-68-p1"></a>[2.68¶1] **Denies** the `switch` statements of the same search (§2.67): every state with `PCREC_WORDLIST_MIN_WAYS` (five) steps or more then jumps by a table of labels, whether or not the walk is a list of words, and has no loop where one or two byte values stay. The code is shorter (a table's contents are no code, `limits.md` §8.1); on text that stays in one state it is slower. The size-cap ladder denies it itself where the artifact is over a limit (row `walker-tables`, `limits.md` §8.4¶1h).
+
+<a id="s2-68-p2"></a>[2.68¶2] ANSWER-IDENTICAL. Default: on. A test-only lever (`build/pcrec-harness` only, D195): no caller has a use for the choice. No stamp of its own, no abi event. **Differential:** `make test-axes` sweeps every compile under it, and `tests/codegen/run_fallback_table.sh` holds the ladder's row.
+
 <a id="s3"></a>
 ## 3. The DFA scan's stamps
 
@@ -1582,6 +1591,7 @@ pcrec: FILE:LINE: target 'PREFIX': CLI --tune=min-size and this file's
 | `--memfn=no-text-first` | — | — | — | — | — | §2.61; NOT A RUNG: the order of a hit's tests, not a size/speed trade |
 | rev-floor (internal key x21) | — | — | — | — | — | §2.62; NOT A RUNG: where a pass stops, not a size/speed trade |
 | walker-loops (internal key x22) | — | — | — | — | — | §2.67; NOT A RUNG: smaller and faster at once |
+| walker-switch (internal key x23) | — | — | — | — | — | §2.68; NOT A RUNG: the size-cap ladder writes it where a text is over a limit |
 | `-fno-req-handoff` | — | — | — | — | — | §2.41; NOT A RUNG: removes a rescan, not a size/speed trade |
 | `-fno-start-set` | — | — | — | — | — | §2.42; NOT A RUNG: removes attempts and scan steps that cannot begin a match |
 | `-fno-req-run-fold` | — | — | — | — | — | §2.39; NOT A RUNG: a narrower or wider necessary fact, not a size/speed trade |

@@ -1108,17 +1108,19 @@ enum { COMP_LEVER_ATTEMPTS = 1 };
  * the lookaround DFA denied (it adds no ladder run: a product-bearing attempt
  * is DFA-chosen, and the size term runs only on the VM). */
 /* K207 the LATE LADDER: a refusal that no ladder run preceded takes the VM's
- * part of the walk a second time, so up to six more ladder runs and one more
- * attempt for each of the five rows that restart the term (`fit_attempt_bound`). */
+ * part of the walk a second time, so up to seven more ladder runs and one more
+ * attempt for each of the six rows that restart the term (`fit_attempt_bound`). */
 /* [ENG-TDFA] U4d `decline-split`: one more attempt, today's artifact after a
  * split that failed or that the size term would answer (it adds no ladder run:
  * it is asked before the term's record of the attempt is written).
+ * `walker-tables`: one more attempt, the same machines with the walk's steps as tables,
+ * and a SEVENTH ladder run, since the walk can be a hybrid's prefilter.
  *
  * The sum has the harness lever's attempt in it, which no caller's compile
  * makes: `docs/spec/limits.md` 8.4 states the constant less that one. */
-enum { COMPILE_MAX_ATTEMPTS = 3 + 6 * (SIZE_TERM_LADDER_N + 1) + 1 + SDR_MAX + 1 + 1 + 1 +
-                              COMP_LEVER_ATTEMPTS + 1 + 1 + 1 + 1 + 1 +
-                              6 * (SIZE_TERM_LADDER_N + 1) + 5 };
+enum { COMPILE_MAX_ATTEMPTS = 3 + 7 * (SIZE_TERM_LADDER_N + 1) + 1 + SDR_MAX + 1 + 1 + 1 +
+                              COMP_LEVER_ATTEMPTS + 1 + 1 + 1 + 1 + 1 + 1 +
+                              7 * (SIZE_TERM_LADDER_N + 1) + 6 };
 
 /* [ART-SIZE] Which phase an attempt is in. The phases run in a fixed order and
  * compose with [SEL-1]'s retry in ONE stated direction: SEL-1's DFA-overflow
@@ -1366,7 +1368,7 @@ typedef enum {
     FIT_DROP_COMPOUND, FIT_UNROLL_RESCUE, FIT_COLLAPSE, FIT_DROP_ANCHORED,
     FIT_DROP_PREMUL, FIT_DROP_PREFILTER, FIT_REFUSE, FIT_DROP_END_MARK, FIT_DROP_HANDOFF,
     FIT_DROP_LANDMARK_WALK, FIT_DROP_ISLANDS, FIT_DECLINE_DFA, FIT_DECLINE_PRODUCT,
-    FIT_DECLINE_SPLIT
+    FIT_DECLINE_SPLIT, FIT_WALKER_TABLES
 } FitAct;
 
 /* [DEC-FALLBACK] B2 THE TABLE BECOMES THE WHOLE LADDER (docs/design/
@@ -1605,6 +1607,15 @@ static bool fit_collapse_applies(const FitSel *s)
 static bool fit_end_mark_applies(const FitSel *s)
 {
     return size_same_nodes_can_help(s->cx) && s->cx->job && s->cx->job->revend_form == RF_TAGGED && !s->cx->end_mark_dropped;
+}
+
+/* `walker-tables`: the attempt's walk (`<PREFIX>_DFA_SCAN "attempt"`), the artifact's own
+ * or a VM hybrid's prefilter, has steps that a table of labels would make shorter. It is
+ * no VM node. The retry ORs the `switch`'s deny in, which leaves none such, so the row
+ * never re-applies. */
+static bool fit_walker_tables_applies(const FitSel *s)
+{
+    return size_same_nodes_can_help(s->cx) && s->cx->job && s->cx->job->walk_untabled;
 }
 
 /* [LANDWALK] `drop-landmark-walk` (p1build_report.md rev 3 FIX-3): the
@@ -1952,7 +1963,20 @@ static const FitRung fit_rungs[] = {
       .note = { "the compound (its controller and parts)",
                 "the plain artifact's attempt loop ships instead, the form the "
                 "compound exists to avoid (docs/design/compound.md)" } },
-    /* 7 D164 B3 the FIRST size rung: the match-end mark's lowered machines
+    /* THE WALK OF ONE START AT A TIME, its `switch`es written as tables of labels. A
+     * `switch` is emitted code and a table's contents are none, so a list of words the
+     * byte rates call rare (capitals, digits) or of three first letters is over that limit
+     * at 150 words, where the walker of abi 124, which had tables only, took 400. Asked
+     * before every row that gives something up, and NOT degrading: no part of the
+     * artifact goes, and the text is the one a list of common letters has at any size.
+     * So no stamp says it, and `--size-cap=refuse` ships what it shipped. */
+    { .name = "walker-tables",      .deny = 0, .degrading = false, .fof = FIT_FOF_OUT,
+      .applies = fit_walker_tables_applies, .act = FIT_WALKER_TABLES, .on = FIT_L_SIZE,
+      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0,
+                false, true, FIT_COMP_KEEP, PCREC_XSET_INIT(WALKER_SWITCH) },
+      .cells = FIT_CELLS_PASS, .ukw = NULL, .note = { NULL, NULL },
+      .retries = 1, .repeat = FIT_REP_ONCE, .ends_one_pass = FIT_OP_GOES_ON },
+    /* 8 D164 B3 the FIRST size rung: the match-end mark's lowered machines
      * cost no answer and no other optimization (endmark.md §R.5); the retry
      * pins the `rev-end` walk to today's form (`Ctx.end_mark_dropped`). */
     { .name = "drop-end-mark",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
@@ -1966,7 +1990,7 @@ static const FitRung fit_rungs[] = {
                 "the rev-end walk keeps its two-seed form: a final-newline "
                 "tie is decided by one more walk and an anchored run "
                 "(docs/design/endmark.md §R.5)" } },
-    /* 8-15 [PF-DROP] (D135) the size-cap rungs, cheapest first; 16 refuses */
+    /* 9-16 [PF-DROP] (D135) the size-cap rungs, cheapest first; 17 refuses */
     { .name = "unroll-rescue",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = NULL, .act = FIT_UNROLL_RESCUE, .on = FIT_L_SIZE,
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = "cap-rescue",
@@ -2605,6 +2629,7 @@ static const char *fit_act_verb(FitAct a)
     case FIT_DROP_ISLANDS:   return "retry without the VM's alternation islands";
     case FIT_DECLINE_DFA:    return "retry on the VM, the DFA engine declined for its size";
     case FIT_DECLINE_PRODUCT: return "retry with the lookaround DFA declined";
+    case FIT_WALKER_TABLES:  return "retry with the one-start-at-a-time walk's switches written as tables of labels";
     case FIT_DECLINE_SPLIT:  return "retry with the VM finishing the search too (no VM-free search)";
     }
     return "?";
@@ -4051,7 +4076,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             case FIT_DROP_ANCHORED: case FIT_DROP_PREMUL: case FIT_DROP_PREFILTER:
             case FIT_DROP_COMPOUND:
             case FIT_DROP_END_MARK: case FIT_DROP_HANDOFF: case FIT_DROP_LANDMARK_WALK:
-            case FIT_DROP_ISLANDS: case FIT_DECLINE_DFA: case FIT_DECLINE_PRODUCT:
+            case FIT_DROP_ISLANDS: case FIT_DECLINE_DFA: case FIT_WALKER_TABLES: case FIT_DECLINE_PRODUCT:
                 break;   /* the retrying rows: their `sets` cell, below */
             }
             fit_row_write(rung, &cx, rs);

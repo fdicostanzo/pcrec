@@ -1027,6 +1027,15 @@ static void emit_predicate_axes(StrBuf *sb)
         emit_pred_row(sb, &p, 2, "step", "",
                      0, 0, "", "always (fallback) -- each such byte is a step like any other; changes no answer");
     }
+    /* walker-switch — §2.68, how the same walker's steps of many ways are written; no
+     * stamp of its own (`way_forms[]`, src/gen/state_code.c). */
+    {
+        PredAxis p = { "walker-switch", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
+        emit_pred_xrow(sb, &p, 1, "switch", "", PCREC_XKEY(WALKER_SWITCH),
+                     "per state of a DFA that tries one start at a time (RX_DFA_SCAN \"attempt\") with five steps or more: a `switch` over the byte's class, unless the walk is a list of words (docs/spec/tuning.md §2.67)");
+        emit_pred_row(sb, &p, 2, "table", "",
+                     0, 0, "", "always (fallback) -- a jump by a table of labels; the size-cap ladder's row walker-tables takes it where the text is over a limit; changes no answer");
+    }
     /* engine — §2.11, the coarsest-grained member; RX_ENGINE's own values.
      * `--engine=` is DO-OR-DIE (never a bit in pcrec_options.flags), so
      * deny/force columns are empty and the CLI spellings carry the axis. */
