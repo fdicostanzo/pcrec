@@ -18172,6 +18172,28 @@ static CodeOut walk_write(const Walk *w, CandOne one, StrBuf *defs, StrBuf *b)
     return out;
 }
 
+/* THE SIZE OF AN ATTEMPT MACHINE, in cells of the table it would be: a row of one cell a
+ * byte class for each state, and 24 cells more for what a state costs beside its row.
+ *
+ * It stands in for the size this search's text had while every state had a table of labels
+ * (to abi 124): then 1,000,000 bytes of text sent a pattern to the VM, and those of today
+ * are a third of that or less, by a different share for each kind of pattern. What went
+ * to the VM for its size is no better off as a DFA: 500 words take 8 times the VM's cycles
+ * on long text, gcc takes 10 to 28 s for them, and `(*UCP)^\p{L}{2,5}$` has an object 11
+ * times as large. No number of bytes of TODAY's text tells the two apart: that last one has
+ * 238,089, and 150 Russian words, a DFA then, have 651,570.
+ *
+ * The 24 is the constant that fits the old sizes best, over 21,000 patterns and nine kinds
+ * of word lists of 50 to 600 words, both encodings: with it the largest that was a DFA has
+ * 103,044 and the smallest that went to the VM 99,495, five of 109 lying under the first.
+ * PCREC_MAX_ATTEMPT_DFA_CELLS stands behind the first, so that no pattern left the DFA; the
+ * 500 words have 117,350. docs/dev/lanes/walkfix_evidence/ceiling.py. */
+enum { ATTEMPT_STATE_CELLS = 24 };
+static unsigned long long attempt_cells(const Dfa *d)
+{
+    return (unsigned long long)d->n * (unsigned)(d->ncls + ATTEMPT_STATE_CELLS);
+}
+
 /* Emits the ENG_ATTEMPT engine's whole search function `fn` (the doc block
  * above `attempt_entry`): its front, then the per-start attempt loop. */
 static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
@@ -18179,6 +18201,9 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
     Job *job = cx->job;
     Dfa *d = &job->dfa;
     StrBuf *c = &job->csb;
+    const unsigned long long cells = attempt_cells(d),
+        most = pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_ATTEMPT_DFA_CELLS));
+    if (cells > most) pcrec_size_stop_cells(cx, cells, most);
     /* [START-TABLE] C5 BOUND's rows on CAND_ROUTE_ATTEMPT (B1 `bot`, B2 `gstart`,
      * B5 `all`), in the chain's order; B1's predicate carries the
      * PCREC_NO_GSTART reference build's fold, so there the middle row is

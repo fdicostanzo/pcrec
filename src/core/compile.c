@@ -208,6 +208,11 @@ static void size_refusal_text(char *msg, size_t len, const SizeRefusal *r, SizeA
                  "calls need more save slots than can be numbered%s%s",
                  *adv ? " -- lower a repeat count" : "", adv);
         return;
+    case SIZE_REF_CELLS:
+        size_put(msg, len, "pattern too large: the DFA that tries one start at a time has %llu "
+                 "cells, states times (byte classes + 24) (limit %llu). Lower a repeat count, "
+                 "or raise --max-attempt-dfa-cells%s", r->n, r->cap, adv);
+        return;
     }
 }
 
@@ -302,6 +307,21 @@ void pcrec_size_stop_count(Ctx *cx, SizeRefKind kind, long long n, size_t pos)
         size_refusal(cx, true, (unsigned long long)n, cap);
     }
     refuse_size(cx, (SizeRefusal){ kind, true, false, false, (unsigned long long)n, cap, false }, pos);
+}
+
+/* Not `stopped`: a smaller unroll factor leaves the DFA as it is, so the size
+ * term's ladder has no part in it (`unroll_could_fit` neither). */
+void pcrec_size_stop_cells(Ctx *cx, unsigned long long cells, unsigned long long cap)
+{
+    size_refusal(cx, false, cells, cap);
+    refuse_size(cx, (SizeRefusal){ SIZE_REF_CELLS, false, false, false, cells, cap, false }, 0);
+}
+
+/* After a refusal by the DFA's cells no row can help that leaves the DFA its states
+ * and classes: it is refused before its tables or its match-here machine count. */
+static bool size_same_dfa_can_help(const Ctx *cx)
+{
+    return cx->size_ref.kind != SIZE_REF_CELLS;
 }
 
 /* K154 REFUSES a pattern whose own text is past an emitted-size cap, before
@@ -1304,14 +1324,15 @@ static void says_add(char **to, const char *fmt, ...)
  * ordinal alone cannot tell "fired" from "never applicable"), at the same
  * placement rule the `WARN_EMIT_BYTES`/`[LIM-2]` N1 notes already use: past
  * the recovery point, on the attempt that is about to succeed, never on a
- * trial the driver discarded. */
-static void size_drop_note(char **says, const char *what, const char *cost)
+ * trial the driver discarded. `cells`: the limit crossed was the one on the
+ * attempt machine's cells. */
+static void size_drop_note(char **says, const char *what, const char *cost, bool cells)
 {
     says_add(says,
             "pcrec: note: the emitted-size cap forced a smaller artifact: "
-            "dropped %s -- %s. Raise --max-emit-bytes/--max-emit-code-bytes "
+            "dropped %s -- %s. Raise %s "
             "to keep the faster form, or accept the fit.\n",
-            what, cost);
+            what, cost, cells ? "--max-attempt-dfa-cells" : "--max-emit-bytes/--max-emit-code-bytes");
 }
 
 /* A compound's parts are thrown away, by the walk or with the attempt: what
@@ -1657,6 +1678,7 @@ static bool fit_anchored_applies(const FitSel *s)
      * (a `rev-end` tie with no anchored machine relocates to the composite,
      * which adds the forward machine); otherwise the ladder goes on to its
      * next rung. */
+    if (!size_same_dfa_can_help(s->cx)) return false;
     return s->size_drop_rung == SDR_NONE &&
            s->cx->job && s->cx->job->anchored_ok &&
            pcrec_cand_drop_anchored_shrinks(s->cx);
@@ -1713,6 +1735,7 @@ static bool fit_anchored_applies(const FitSel *s)
  * whose prefilter shows that nothing matches, which has no table (K281). */
 static bool fit_premul_applies(const FitSel *s)
 {
+    if (!size_same_dfa_can_help(s->cx)) return false;
     return s->size_drop_rung < SDR_NO_PREMUL && !s->dfa_disabled &&
            s->cx->job && s->cx->job->fit.chosen == ENGM_DFA &&
            !pcrec_xset_has(s->xdeny, PCREC_XKEY(PREMUL_TABLE));
@@ -2184,6 +2207,7 @@ typedef struct {
     const FitCells    *fit_seq_cells[sizeof fit_rungs / sizeof fit_rungs[0]];
     int                fit_nseq;
     unsigned           fit_fired;
+    unsigned           fit_cells;   /* .. and that answered PCREC_MAX_ATTEMPT_DFA_CELLS */
 } RowState;
 
 /* True when the caller has turned row `r` off: its own deny bit, or
@@ -3013,8 +3037,8 @@ static void fit_row_write(const FitRung *r, Ctx *cx, RowState *rs)
      * overflow text `FIT_CARRY_OVW` copies. */
     if (w->carry & FIT_CARRY_SIZEWHY)
         snprintf(rs->overflow_why, sizeof rs->overflow_why,
-                 "dfa over the emitted-size cap: %llu bytes (limit %llu)",
-                 cx->size_cap_bytes, cx->size_cap_limit);
+                 "dfa over the emitted-size cap: %llu %s (limit %llu)", cx->size_cap_bytes,
+                 cx->size_ref.kind == SIZE_REF_CELLS ? "cells" : "bytes", cx->size_cap_limit);
     /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY, from the
      * arrival's DATA: an overflow-labelled arrival is its recorded
      * `decline_kinds[]` row rendered with this prefix (sites A and B
@@ -3025,8 +3049,8 @@ static void fit_row_write(const FitRung *r, Ctx *cx, RowState *rs)
             pcrec_decline_render(cx, rs->look_why, sizeof rs->look_why, "lookaround DFA: ");
         else
             snprintf(rs->look_why, sizeof rs->look_why,
-                     "lookaround DFA: emitted size %llu > %llu bytes",
-                     cx->size_cap_bytes, cx->size_cap_limit);
+                     "lookaround DFA: emitted size %llu > %llu %s", cx->size_cap_bytes,
+                     cx->size_cap_limit, cx->size_ref.kind == SIZE_REF_CELLS ? "cells" : "bytes");
     }
     /* the trace's one `decline=product` line, where the row FIRES
      * (r197 F10: not inside the carry, so a row that carries nothing
@@ -3053,6 +3077,7 @@ static void fit_row_write(const FitRung *r, Ctx *cx, RowState *rs)
     pcrec_deny_write_apply(&rs->flags, &rs->xdeny,
                            &(const PcrecDenyWrite){ w->flags_or, w->xdeny_or });
     fit_record(r, rs);
+    if (cx->size_ref.kind == SIZE_REF_CELLS) rs->fit_cells |= 1u << (unsigned)(r - fit_rungs);
 }
 
 /* [ART-SIZE] Three times an emitted-size cap: how far past it an attempt that
@@ -3084,7 +3109,8 @@ static bool size_term_applies(const Ctx *cx, const pcrec_options *o)
  * the source limit by itself (`total` - `code`, both 0 when not measured). */
 static bool unroll_could_fit(Ctx *cx, const pcrec_options *o, size_t code, size_t total)
 {
-    return cx->size_ref.kind != SIZE_REF_NONE && cx->job && cx->job->fit.chosen == ENGM_VM &&
+    return cx->size_ref.kind != SIZE_REF_NONE && size_same_dfa_can_help(cx) &&
+           cx->job && cx->job->fit.chosen == ENGM_VM &&
            cx->job->vm_unroll_helps && o->unroll_k != 1 &&
            total - code <= pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES));
 }
@@ -5025,7 +5051,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * than one long one. */
         for (size_t i = 0; i < sizeof fit_rungs / sizeof fit_rungs[0]; i++)
             if (fit_rungs[i].note.what && (rs->fit_fired >> i & 1u))
-                size_drop_note(&this_run->says, fit_rungs[i].note.what, fit_rungs[i].note.cost);
+                size_drop_note(&this_run->says, fit_rungs[i].note.what, fit_rungs[i].note.cost,
+                               rs->fit_cells >> i & 1u);
         /* [PATFACTS] `--emit-facts` (design §11): the facts no pass asked
          * are forced HERE, after the artifact and every stamp exist, so the
          * extra asks cannot move a byte of it; then the listing's hook reads

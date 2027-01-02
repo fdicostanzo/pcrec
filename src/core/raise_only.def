@@ -21,3 +21,4 @@ PCREC_RAISE_ONLY(PCREC_MAX_DFA_STATES_GOTO,      max_dfa_states_goto,      "--ma
 PCREC_RAISE_ONLY(PCREC_MAX_SUBSET_ELEMS,         max_subset_elems,         "--max-subset-elems")
 PCREC_RAISE_ONLY(PCREC_MAX_AUTO_DFA_ELEMS,       max_auto_dfa_elems,       "--max-auto-dfa-elems")
 PCREC_RAISE_ONLY(PCREC_MAX_LOOKAROUND_DFA_CELLS, max_lookaround_dfa_cells, "--max-lookaround-dfa-cells")
+PCREC_RAISE_ONLY(PCREC_MAX_ATTEMPT_DFA_CELLS,    max_attempt_dfa_cells,    "--max-attempt-dfa-cells")

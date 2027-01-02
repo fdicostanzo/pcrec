@@ -58,8 +58,9 @@ scaffolding version, which changes far more often than a release does. See
 - **Lookbehind of varying but bounded length**, such as `(?<=a{1,3})X`. An
   unbounded one, such as `(?<=a+)x`, is still refused.
 - **`(*UTF)` and `(*UTF8)`** at the start of a pattern, under `-e utf8`.
-- **One more limit can be raised for a compile**:
-  `--max-lookaround-dfa-cells` (`docs/spec/limits.md`).
+- **Two more limits can be raised for a compile**:
+  `--max-lookaround-dfa-cells` and `--max-attempt-dfa-cells`
+  (`docs/spec/limits.md`).
 - **More control over the generated code**: `--memfn=OPTS` and
   `-fmemfn-simd` for the search code (vector code stays off by default;
   `--list-cpu-targets` lists the targets), `--part-layout` and its two

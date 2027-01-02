@@ -208,7 +208,8 @@ if "$CC" -std=gnu11 -O0 -I"$ROOT_DIR/lib" -o "$WORK/rolib" "$SCRIPT_DIR/raise_on
     for pair in max_emit_code_bytes:PCREC_MAX_VM_EMIT_CODE_BYTES max_emit_bytes:PCREC_MAX_EMIT_BYTES \
                 max_nfa_states:PCREC_MAX_NFA_STATES max_dfa_states_goto:PCREC_MAX_DFA_STATES_GOTO \
                 max_subset_elems:PCREC_MAX_SUBSET_ELEMS max_auto_dfa_elems:PCREC_MAX_AUTO_DFA_ELEMS \
-                max_lookaround_dfa_cells:PCREC_MAX_LOOKAROUND_DFA_CELLS; do
+                max_lookaround_dfa_cells:PCREC_MAX_LOOKAROUND_DFA_CELLS \
+                max_attempt_dfa_cells:PCREC_MAX_ATTEMPT_DFA_CELLS; do
         f="${pair%%:*}"; row="${pair#*:}"
         v="$(awk -F'\t' -v r="$row" '$1 == r { print $2 }' <<< "$LIMS")"
         case "$v" in ''|*[!0-9]*) bad "library raise-only: no numeric --list-limits row $row"; continue ;; esac
@@ -219,10 +220,10 @@ if "$CC" -std=gnu11 -O0 -I"$ROOT_DIR/lib" -o "$WORK/rolib" "$SCRIPT_DIR/raise_on
     # the four values per member, judged: lowered (first) refused, the rest compile
     lowered_ok="$(awk 'NR % 4 == 1 && $3 == "rc=-1" && index($0, "msg=pcrec_options." $1 " is RAISE-ONLY")' "$WORK/rolib.out" | wc -l)"
     rest_ok="$(awk 'NR % 4 != 1 && $3 == "rc=0"' "$WORK/rolib.out" | wc -l)"
-    if [ "$nrows" -eq 7 ] && [ "$lowered_ok" -eq 7 ] && [ "$rest_ok" -eq 21 ]; then
-        ok "library raise-only: all 7 max_* members refuse built-in - 1 in pcrec_compile (message names the member) and compile at the built-in, 0 and 2^64 - 1"
+    if [ "$nrows" -eq 8 ] && [ "$lowered_ok" -eq 8 ] && [ "$rest_ok" -eq 24 ]; then
+        ok "library raise-only: all 8 max_* members refuse built-in - 1 in pcrec_compile (message names the member) and compile at the built-in, 0 and 2^64 - 1"
     else
-        bad "library raise-only: members $nrows/7, lowered refused $lowered_ok/7, others compiled $rest_ok/21: $(cat "$WORK/rolib.out")"
+        bad "library raise-only: members $nrows/8, lowered refused $lowered_ok/8, others compiled $rest_ok/24: $(cat "$WORK/rolib.out")"
     fi
 else
     bad "raise_only_lib.c does not build against $LIBA: $(head -3 "$WORK/rolib.gcc")"

@@ -1421,6 +1421,15 @@ typedef struct {
      * else (D206 addendum `size-dial-direction`). Appended (lib/CLAUDE.md: no offset
      * moves). docs/spec/limits.md §3.3.4a. */
     uint64_t    max_lookaround_dfa_cells;
+
+    /* THE SIZE OF THE DFA THAT TRIES ONE START AT A TIME (`<PREFIX>_DFA_SCAN
+     * "attempt"`: a pattern held to `^` or `\G`), states times (byte classes
+     * + 24), against `PCREC_MAX_ATTEMPT_DFA_CELLS` (104,000). Over it the
+     * compile does what it does for an artifact over `max_emit_bytes`: the VM,
+     * or a VM without its prefilter, or a refusal under `--engine=dfa`. The
+     * same raise-only rule as the caps above. Appended (lib/CLAUDE.md: no
+     * offset moves). docs/spec/limits.md §8.1. */
+    uint64_t    max_attempt_dfa_cells;
 } pcrec_options;
 
 /* [M4.4] (subst note §9 Q8, D42.4): which input string pcrec_error.pos

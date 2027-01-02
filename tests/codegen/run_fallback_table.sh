@@ -389,8 +389,7 @@ fstate seq-pfcdrop 1 'restart=1'
 # 2026-10-09). `(\p{Xwd}{1,3})` takes prefilter-collapse at shipped limits
 # (gate-sizecap below); the bit must keep it to drop-prefilter alone.
 fseq seq-pfdrop   trplain ok 'drop-prefilter@size'                             '(\p{Xwd}{1,3})' -e utf8 -fno-prefilter-collapse --harness=no-start-landing -fno-vm-free-search
-# its walk goes to tables first (`walker-tables`, limits.md 8.4p1h), which do not fit it either
-fseq seq-pfc      trplain ok 'walker-tables@size > prefilter-collapse@size'      '^(\p{Xwd}{1,12})?$' -e utf8 -fprefilter
+fseq seq-pfc      trplain ok 'prefilter-collapse@size'                         '^(\p{Xwd}{1,12})?$' -e utf8 -fprefilter
 # [SPAN-ARMS] merge of R1 onto E1+E2 (lane mrgmt, 2026-11-10): was '(?:a\K){2,}b'. R1's repeat
 # rows and E2's zero-width rows compose to the necessary run `aab` (neither parent finds one), whose
 # window pre-check adds ~670 B and puts the collapsed artifact 57 B over the trlowsize cap. The `\d`
@@ -462,7 +461,7 @@ W_LWSIZE='(?:ab|cd|ef|gh|ij|kl|mn|op|qr|st|uv|wx|yz)+(?:AB|CD|EF|GH)+@x'
 fseq seq-lwdrop   trlowsize ok 'drop-landmark-walk@size'                        "$W_LWSIZE"
 fseq seq-lwref    trlowsize refused 'refuse@size'                               "$W_LWSIZE" --size-cap=refuse
 # `walker-tables` (lane walkfix, 2027-01-02): 200 words in capitals behind `.*`. The walk's `switch`es are
-# 663 KB of code against the 500,000 cap; as tables of labels they are 104 KB of it, and the list stays the DFA
+# 661 KB of code against the 500,000 cap; as tables of labels they are 136 KB of it, and the list stays the DFA
 # it was up to abi 124. The row gives nothing up: `--size-cap=refuse` ships it, no stamp names it, and
 # under the lever, which writes the tables at once, no row fires. With a group the walk is
 # the VM's prefilter, and the row keeps that.
@@ -508,6 +507,22 @@ fwhy() {
     else bad "stamp $id: ENGINE_WHY '$got' does not match /$want/"; fi
 }
 fwhy seq-decl '^dfa over the emitted-size cap: [0-9]+ bytes \(limit 1000000\) at pattern offset 0$'
+# PCREC_MAX_ATTEMPT_DFA_CELLS (ruling R-11, lane walkfix, 2027-01-02): the DFA that tries one start at a
+# time is declined by its states times (classes + 24), before it is written. 435 words of ordinary letters
+# behind `.*` are under 104,000, 436 have 104,150. The rows that leave the machine as it is are not
+# asked (no walker-tables, no drop-anchored, no drop-premul), nor the unroll ladder on the hybrid.
+W_LOW() { python3 -I -c 'import random, sys
+r = random.Random(11); L = "abcdefghiklmnoprstuvwxyz"; w = {}
+while len(w) < int(sys.argv[1]): w["".join(r.choice(L) for _ in range(r.randint(4, 9)))] = 1
+print("|".join(w))' "$1"; }
+fseq seq-cellin   trplain ok '(none)'                                          "^.*(?:$(W_LOW 435))"
+fseq seq-cellout  trplain ok 'decline-dfa-size@size'                           "^.*(?:$(W_LOW 436))"
+fwhy seq-cellout '^dfa over the emitted-size cap: 104150 cells \(limit 104000\) at pattern offset 0$'
+fseq seq-cellup   trplain ok '(none)'                                          "^.*(?:$(W_LOW 436))" --max-attempt-dfa-cells=104150
+fseq seq-celldfa  trplain refused 'refuse@size'                                "^.*(?:$(W_LOW 436))" --engine=dfa
+fseq seq-cellref  trplain refused 'refuse@size'                                "^.*(?:$(W_LOW 436))" --size-cap=refuse
+fseq seq-cellvm   trplain ok 'drop-prefilter@size'                             "^.*($(W_LOW 436))" -fno-vm-free-search
+fseq seq-cellucp  trplain ok 'decline-dfa-size@size'                           '(*UCP)^\p{L}{2,5}$' -e utf8
 # [K177, r183 CHK-2 and CON-1] 59 random eight-letter words under trlowsize
 # (VM code cap 31,920 B, total 60,000 B): the DFA is over the total cap after
 # its own rungs, so it is declined; the VM is then over the CODE cap, and
@@ -925,6 +940,8 @@ $N_DECL"                                "$W_DECL"
 # fit_premul_applies' xdeny read (sabotage S4569).
 fnotes note-decl-nopremul "$N_DECL"     "$W_DECL" --harness=no-premul-table
 fnotes note-decl-tune2    "$N_DECL"     "$W_DECL" --tune=-2
+# the limit on the cells of a DFA (R-11): the note names the option that raises it
+fnotes note-cells "${N_DECL/--max-emit-bytes\/--max-emit-code-bytes/--max-attempt-dfa-cells}" '(*UCP)^\p{L}{2,5}$' -e utf8
 # [RUN-POS-SET] K139: `drop-islands`' note, read off the low-cap build (the shipped
 # caps need a 1,000-word set; run_island_tests.sh section 11 reads the same note there).
 N_ISL="$NOTE_HEAD the VM's alternation islands -- each alternation tries its branches through the serial chain again instead of one trie dispatch (docs/spec/tuning.md section 2.20)$NOTE_TAIL"
@@ -1017,8 +1034,9 @@ second 2-listing   trplain   '- lost-match-here match-here-limit > - held ships'
 # a compound's part is not held: its run ends, and the shell's second run
 # takes the bit to its parts, which say nothing more. `--warn-emit-bytes=0`
 # hides that parts large enough to warn warn twice ([COMPOUND]; r382 5)
+# The cells of its DFA are allowed, so that its text is what is too large, at two rows of the shell.
 second 2-part      trplain   'q ended match-here-limit > f ended refuse > q ended match-here-limit > f ended refuse > - ended decline-dfa-size' \
-                             '(?:^|x)[ab]*a[ab]{12}c' --warn-emit-bytes=0 -fno-one-pass-caret
+                             '(?:^|x)[ab]*a[ab]{12}c' --warn-emit-bytes=0 --max-attempt-dfa-cells=300000 -fno-one-pass-caret
 # the note of the request is said once, by the first run (utf8: the set
 # `default` declares a byte query, so under byte there is no note to double)
 says="^pcrec: note: analysis 'default'" \

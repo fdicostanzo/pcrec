@@ -2112,7 +2112,8 @@ stamp, and the overflow's effect on the prefilter still applies through a fact
 this stamp does not carry. An emitted-SIZE refusal does not change it, with one
 exception: under `--engine=auto` a DFA artifact the size-cap ladder declines to
 the VM (`limits.md` §8.4 rung 4b) stamps the declined artifact's figures,
-`"dfa over the emitted-size cap: N bytes (limit CAP) at pattern offset 0"`.
+`"dfa over the emitted-size cap: N bytes (limit CAP) at pattern offset 0"`
+(`N cells` for the limit of `limits.md` §8.1¶1a).
 
 <a id="s6-3-3-p3"></a>[6.3.3¶3] **`<PREFIX>_ENGINE_SEL`** — the same decision as a CLOSED TOKEN a consumer
 can bucket on; family (a), on every artifact, both engines. `_ENGINE_SEL` and
@@ -3528,10 +3529,13 @@ typedef struct {
     uint64_t           max_lookaround_dfa_cells; /* RAISE-ONLY; the lookaround
                                                DFA's cells budget; 0 = built-in;
                                                ¶7f */
+    uint64_t           max_attempt_dfa_cells; /* RAISE-ONLY; the size of the
+                                               DFA that tries one start at a
+                                               time; 0 = built-in; ¶7g */
 } pcrec_options;
 ```
 
-- <a id="s8-2-p2"></a>[8.2¶2] **The seven `max_*` members are RAISE-ONLY**: a value below the built-in
+- <a id="s8-2-p2"></a>[8.2¶2] **The eight `max_*` members are RAISE-ONLY**: a value below the built-in
   default is refused as a malformed option (`pcrec_compile` returns `-1`, the
   message naming the member, before any attempt), so no caller can use one to
   manufacture a refusal. `warn_emit_bytes` is not raise-only: it never refuses,
@@ -3592,6 +3596,8 @@ language refuses the compile through `pcrec_error`.
 <a id="s8-2-p7e"></a>[8.2¶7e] **`window_search_width`** is `--window-search-width=N` (`tuning.md` §2.56): the widest fixed-width match, in subject BYTES, the window search reports with no matching engine (`<PREFIX>_DFA_SCAN "cover"`, §6.3.4¶2); a wider one runs the engine with the same answers. 0 (the default) is the built-in `PCREC_DEFAULT_WINDOW_SEARCH_WIDTH`; otherwise the legal range is 1 to `PCREC_ANCHORED_MAX_STATES` less one, and a value outside it makes `pcrec_compile()` return -1 with `invalid window_search_width` in `pcrec_error`, never clamped (`limits.md` §3.12¶3). Settable both ways; a compound artifact's parts compile with their parent's value. It is not a flag bit and does not move `rx_info.flags`.
 
 <a id="s8-2-p7f"></a>[8.2¶7f] **`max_lookaround_dfa_cells`** is `--max-lookaround-dfa-cells=N`: the cells budget of a compile attempt whose lookaround the DFA hosts, over which the lookaround DFA is declined (`limits.md` §3.3.4a). Raise-only (¶2); 0 is the built-in `PCREC_MAX_LOOKAROUND_DFA_CELLS`. It is not a flag bit and does not move `rx_info.flags`.
+
+<a id="s8-2-p7g"></a>[8.2¶7g] **`max_attempt_dfa_cells`** is `--max-attempt-dfa-cells=N`: the size, in states times (byte classes + 24), a DFA that tries one start at a time may have before the compile answers it as an artifact over the emitted-size limits (`limits.md` §8.1¶1a). Raise-only (¶2); 0 is the built-in `PCREC_MAX_ATTEMPT_DFA_CELLS`. It is not a flag bit and does not move `rx_info.flags`.
 
 <a id="s8-2-p8"></a>[8.2¶8] **`features`** applies the CLI's `--features` lever per `pcrec_compile()` call:
 `"none"`, or a comma-separated list whose members are module names spelled as

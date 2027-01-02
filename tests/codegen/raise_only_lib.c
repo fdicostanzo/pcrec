@@ -26,6 +26,7 @@ static const struct { const char *name; size_t off; } members[] = {
     { "max_subset_elems",         offsetof(pcrec_options, max_subset_elems) },
     { "max_auto_dfa_elems",       offsetof(pcrec_options, max_auto_dfa_elems) },
     { "max_lookaround_dfa_cells", offsetof(pcrec_options, max_lookaround_dfa_cells) },
+    { "max_attempt_dfa_cells",    offsetof(pcrec_options, max_attempt_dfa_cells) },
 };
 
 int main(int argc, char **argv)

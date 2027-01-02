@@ -5400,7 +5400,8 @@ typedef enum {
     SIZE_REF_NODES,      /* PCREC_MAX_VM_NODES */
     SIZE_REF_PRODUCT,    /* PCREC_MAX_VM_REPLICATION_PRODUCT */
     SIZE_REF_COPIES,     /* PCREC_MAX_VM_REPEAT_COPIES */
-    SIZE_REF_SLOTS       /* the save slots of inlined calls, `VM_SLOTS_MOST` */
+    SIZE_REF_SLOTS,      /* the save slots of inlined calls, `VM_SLOTS_MOST` */
+    SIZE_REF_CELLS       /* PCREC_MAX_ATTEMPT_DFA_CELLS */
 } SizeRefKind;
 typedef struct {
     SizeRefKind        kind;
@@ -6320,6 +6321,12 @@ bool pcrec_size_past_stop(const Ctx *cx, unsigned long long code);
  * `PCREC_MAX_VM_NODES`: a SIZE refusal, so the unroll ladder and the size rows
  * answer it (docs/spec/limits.md §8.4). */
 void pcrec_size_stop_nodes(Ctx *cx, long long nodes) __attribute__((noreturn));
+
+/* Refuses this attempt for a DFA of `cells`, past `PCREC_MAX_ATTEMPT_DFA_CELLS`,
+ * before any of it is written: a SIZE refusal, answered by the rows that give
+ * the machine up or make it smaller. */
+void pcrec_size_stop_cells(Ctx *cx, unsigned long long cells, unsigned long long cap)
+    __attribute__((noreturn));
 
 /* Refuses this attempt because its plan already counts `n` of what `kind`
  * names (`SIZE_REF_PRODUCT`, `_COPIES`, `_SLOTS`), past that kind's limit. A

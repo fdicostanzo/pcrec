@@ -108,6 +108,7 @@ PCREC_MAX_TABLE_ENTRIES
 PCREC_MAX_SUBSET_ELEMS
 PCREC_MAX_AUTO_DFA_ELEMS
 PCREC_MAX_LOOKAROUND_DFA_CELLS
+PCREC_MAX_ATTEMPT_DFA_CELLS
 PCREC_MAX_ONE_PASS_WORK
 PCREC_MAX_VM_NODES
 PCREC_MAX_VM_REPEAT_COPIES
@@ -190,7 +191,7 @@ RXT_FROM_NEST_MAX
 EOF
 )"
 
-if [ "$n" -eq 91 ] && [ "$NAMES" = "$EXPECT_NAMES" ]; then   # 91 at walkfix R-9 (PCREC_WORDLIST_MIN_FIRST); 90 at K294 (PCREC_WALK_MANY_SWITCHES); 89 at D255 addendum 1 (PCREC_WORDLIST_MIN_WAYS, PCREC_WORDLIST_MAX_WAY_PERCENT, PCREC_NEWLINE_LOOP_PERCENT); 86 at K271 (PCREC_MAX_ONE_PASS_WORK); 85 at K248 (PCREC_MAX_CODE_PAD_COLUMN); 84 at K206 (PCREC_MAX_POSS_GATES); 83 at [CHECKERS] U3 step 3 (PCREC_MAX_LOOKAROUND_DFA_CELLS, the lookaround DFA's cells budget, D206); 82 at [COVER-CAP] stage 2 (PCREC_DEFAULT_WINDOW_SEARCH_WIDTH, cover_cap.md §11.2); 81 at [COVER-CAP] stage 1 (the span slice's subset budget retired with the slice, cover_cap.md §3.1); 82 at R-38 K38-2 (PCREC_MAX_REQ_RUN_EMIT retired, span_runs_sheet.md §4.3; restored to the count by lane k382m); 82 at the [RUN-POS-SET] catch-up merge (lane altcatch): both sides took 78 -> 80 with different rows, git kept the shared LA_* pair once; 84 at [UCP] U3 (PCREC_MAX_CHAR_STEP_SETS, PCREC_MAX_CHAR_STEP_ATOMS); 83 at review r4 ucpu3 RULES-9 (PCREC_UCP_NARROW_MAX_INTERVALS retired: every UCP set compiles, the knee routed nothing)
+if [ "$n" -eq 92 ] && [ "$NAMES" = "$EXPECT_NAMES" ]; then   # 92 at walkfix R-11 (PCREC_MAX_ATTEMPT_DFA_CELLS); 91 at walkfix R-9 (PCREC_WORDLIST_MIN_FIRST); 90 at K294 (PCREC_WALK_MANY_SWITCHES); 89 at D255 addendum 1 (PCREC_WORDLIST_MIN_WAYS, PCREC_WORDLIST_MAX_WAY_PERCENT, PCREC_NEWLINE_LOOP_PERCENT); 86 at K271 (PCREC_MAX_ONE_PASS_WORK); 85 at K248 (PCREC_MAX_CODE_PAD_COLUMN); 84 at K206 (PCREC_MAX_POSS_GATES); 83 at [CHECKERS] U3 step 3 (PCREC_MAX_LOOKAROUND_DFA_CELLS, the lookaround DFA's cells budget, D206); 82 at [COVER-CAP] stage 2 (PCREC_DEFAULT_WINDOW_SEARCH_WIDTH, cover_cap.md §11.2); 81 at [COVER-CAP] stage 1 (the span slice's subset budget retired with the slice, cover_cap.md §3.1); 82 at R-38 K38-2 (PCREC_MAX_REQ_RUN_EMIT retired, span_runs_sheet.md §4.3; restored to the count by lane k382m); 82 at the [RUN-POS-SET] catch-up merge (lane altcatch): both sides took 78 -> 80 with different rows, git kept the shared LA_* pair once; 84 at [UCP] U3 (PCREC_MAX_CHAR_STEP_SETS, PCREC_MAX_CHAR_STEP_ATOMS); 83 at review r4 ucpu3 RULES-9 (PCREC_UCP_NARROW_MAX_INTERVALS retired: every UCP set compiles, the knee routed nothing)
     ok "[count] --list-limits reports all $n named rows, exactly the manifest this script carries"
 else
     bad "[count] --list-limits reports $n row(s); manifest mismatch — a row was added, removed or renamed. Diff:"
@@ -515,6 +516,9 @@ done <<< "$anchored"
 #     one_writer_design.md section 2): CODE_FAIL, CODE_DONE and CODE_READ are the
 #     places a jump goes to that are no state, below 0 beside the states'
 #     numbers. Sentinels: nothing is measured against them.
+#     ATTEMPT_STATE_CELLS (src/gen/emit_dfa.c, ruling R-11) is part of the unit
+#     PCREC_MAX_ATTEMPT_DFA_CELLS counts in: what a state costs beside its row.
+#     The bound is that limits.def row; a caller raises it, never this.
 #   A NINTH KIND — A TERM OF A COST MODEL BETWEEN ANSWER-IDENTICAL FORMS:
 #     NARROW_PLACE_BYTES (src/gen/known.c, D257): the byte values a place of
 #     the match may admit for the window search to have a first byte to look
@@ -719,6 +723,7 @@ PCREC_PART_NEED_VALID_UPTO
 PCREC_PART_ROLE_MAX
 PCREC_COMP_MAXPARTS
 COMP_LEVER_ATTEMPTS
+ATTEMPT_STATE_CELLS
 VM_RESTORE_MIN_CODE
 VM_COST_MOST
 CODE_FAIL
@@ -817,12 +822,13 @@ PCREC_MAX_DFA_STATES_GOTO
 PCREC_MAX_SUBSET_ELEMS
 PCREC_MAX_AUTO_DFA_ELEMS
 PCREC_MAX_LOOKAROUND_DFA_CELLS
+PCREC_MAX_ATTEMPT_DFA_CELLS
 EOF
 )"
 if [ "$RAISE_ONLY_NAMES" = "$EXPECT_RAISE_ONLY" ]; then
-    ok "[override-src] cli/main.c's raise_only_limits[] table names exactly the 7 expected limits.def rows"
+    ok "[override-src] cli/main.c's raise_only_limits[] table names exactly the 8 expected limits.def rows"
 else
-    bad "[override-src] cli/main.c's raise_only_limits[] table drifted from the expected 7-row manifest -- a raise-only flag was added, removed or renamed with this check's manifest left behind. Diff:"
+    bad "[override-src] cli/main.c's raise_only_limits[] table drifted from the expected 8-row manifest -- a raise-only flag was added, removed or renamed with this check's manifest left behind. Diff:"
     diff <(printf '%s\n' "$EXPECT_RAISE_ONLY") <(printf '%s\n' "$RAISE_ONLY_NAMES") >&2 || true
 fi
 
