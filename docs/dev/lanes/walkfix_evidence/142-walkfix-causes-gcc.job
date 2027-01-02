@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# 142-walkfix-causes-gcc: TIMING of the causes of what the DFA writer still loses to main, each pattern with one thing changed, and of three long lists that ship as tables (docs/dev/lanes/walkfix_evidence/CAUSES_RULE.md; gcc).
+# The programs are built already (why.py build). One core, eight placements a pattern, each arm twice at each of the offsets 0 16 32 48. Read by the rule; no selection hangs on it.
+# boxqueue runs a COPY of this file, so every path is a literal.
+set -u
+T=/home/pcrec/projects/pcrec/worktrees/walkfix
+E=$T/docs/dev/lanes/walkfix_evidence
+L=$T/docs/dev/lanes/losscause_evidence
+O=/var/tmp/pcrec-pcrec/scratch/walkfix3/why4
+CORE=6
+checks() {
+    sha256sum --quiet -c - <<S || { echo "a frozen file has changed" >&2; return 1; }
+deff3df1e5b447b8dc9c795adad90e9ff12f038fbcc88b3c4f59379e95559762  $E/CAUSES_RULE.md
+0e615bdd4a721ac87de0ba2e795141f658d5250285702ec8411c524e0cca3c48  $E/why.py
+3beadc561b258b6ade5e4cf2a4a2d147e8343ab2585a848cf10e5d7bec1b4f68  $L/lab.py
+3a1b6647fcdd91b3dd8dfa5fc127d8d693df663d40980367efd2c3411fc188ef  $O/q.json
+35dd6c535acdf3cfcaa7f0c37f888d5c5a637159382c0516f13fda0de8610f20  $O/programs.sha256
+1ced42f1197ab7f576fdc86b42aed0437cfee5cc400c945d7cfe4a5e3a5da947  /var/tmp/pcrec-pcrec/scratch/walkmend/job120b/prog/pop.json
+S
+    (cd "$O" && sha256sum --quiet -c programs.sha256) || { echo "a program has changed" >&2; return 1; }
+}
+case "${1:-}" in
+    --dry-run)
+        checks || exit 1
+        echo "would time the programs of $O: python3 $E/why.py time $O $CORE"
+        echo "boxqueue: cap 1500"; echo "boxqueue: patience none"; echo "boxqueue: est 300"; echo "boxqueue: idle-ok"
+        echo "boxqueue: not-before 2027-01-03T01:05"
+        echo 'boxqueue: expect complete=1 lines=^CAUSES COMPLETE'
+        exit 0 ;;
+    --ready)
+        for k in 140-kit-r69z1pins 141-kit-r69w2time; do
+            case "$(bash "$BOXQUEUE" state "$k" 2>/dev/null)" in pending*|running*) echo "behind $k"; exit 75 ;; esac
+        done
+        t=$(date +%H%M); t=$((10#$t)); [ $t -lt 1845 ] && [ $t -ge 105 ] || { echo "the owner's evening: not between 18:45 and 01:05"; exit 75; }
+        l=$(cut -d. -f1 /proc/loadavg); [ "$l" -lt 1 ] || { echo "box not quiet: load $l"; exit 75; }
+        "$T/scripts/loadshame" --present >/dev/null 2>&1 || { echo "box not quiet (loadshame --present names a loader)"; exit 75; }
+        exit 0 ;;
+esac
+checks || exit 1
+sleep 20
+exec python3 "$E/why.py" time "$O" "$CORE"

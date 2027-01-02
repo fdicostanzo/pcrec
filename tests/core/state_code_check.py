@@ -186,6 +186,8 @@ HANGS = [rb'^.*?(?:error|warning|fatal|panic|timeout|refused)\z|^(?:failed)', rb
 FORMS += [(p, levers, True, False) for p in HANGS for levers in ((), ('-e', 'utf8'), FLAT)]
 # five words of two-byte letters are no list to the writer, and as switches with a start value of -1 they took 12 to 18 s; the value is a position past the text from 12 switches on
 FORMS += [('^.*?(?:шюн|захбзх|мупмчгст|юлшэяцо|дзушд)\\z|^(?:failed)'.encode(), ('-e', 'utf8'), False, False)]
+# The two worst of job 130's 44,958 patterns (R-10), on switches too: with -1 the first did not end and the second took 5.7 s, with the position both take under 0.3 s.
+FORMS += [(rb'^[a-z]*(?i:refused|timeout|abort|error|jan)\b|^(?:warning)', (), False, False), (rb'^[a-z]*(?i:jul|eega|refused|bar|POST)$|^(?:POST|failed)', ('-e', 'utf8'), False, False)]
 LIMITED = ['bash', '-c', '. "$0" 2>/dev/null; gen_cc "$@"; rc=$?; printf %s "$GEN_CC_LOG" >&2; exit $rc', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib', 'gen_timeout.sh')]
 for p, levers, table, back in FORMS:
     text, _ = write(p, *levers)

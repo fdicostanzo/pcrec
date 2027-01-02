@@ -1,0 +1,27 @@
+sweep.py on the text of e943d5121, gcc 15.2, 2027-01-02, beside job 140 (load up to 28): the lines NAMED are wall time under that load
+NAMED default - | main 0.53 | new 5.41 | switch 9 | ^[a-z]*(abort|bar)$
+NAMED -e utf8 - | main 5.22 | new HANG | switch 22 | ^\\w*(error|refused)$|^(?:refused)
+NAMED -e utf8 - | main 0.69 | new HANG | switch 18 | ^\\w*(?i:failed|error|en)(?:$|,)|^(?:jul|eega)
+NAMED default - | main 0.18 | new 3.31 | switch 1 | ^[a-z]*(?i:jan|x1|en|error|gamma)$
+NAMED default - | main 0.73 | new 5.30 | switch 2 | ^.*(z9|POST|en|failed|x1)[^,]*$|^(?:x1)
+NAMED default - | main 4.09 | new HANG | switch 27 | ^.*?(jul|bar|refused|POST)[^,]*$|^(?:ju|jan|eega|beta)
+NAMED default - | main 0.76 | new 2.80 | switch 14 | \\G.*?(?i:z9|warning|failed)(?:$|,)
+NAMED default - | main 0.14 | new 1.63 | switch 32 | ^.*(error|abort|warning)\\b|^(?:warning|ju|failed|jul)
+NAMED -e utf8 - | main 0.69 | new 3.43 | switch 13 | (?m)^.*(?i:ju|bar)[^,]*$|^(?:error)
+NAMED default - | main 0.31 | new 1.78 | switch 16 | ^[^,]*(?:abort|failed)|^(?:refused)
+NAMED default - | main 0.12 | new 2.49 | switch 3 | \\G.*?(?i:abort|GET|eega|POST)\\z|^(?:refused)
+asked 45010, on row switch 6786, slowest 5.41 s, hangs 3, errors 0, over three times main 8
+SWEEP COMPLETE 45010
+
+the same patterns again, in the compiler's own CPU seconds
+gcc main/new 0.09 0.09 | gcc-14 0.08 0.09 | ^[a-z]*(abort|bar)$
+gcc main/new 0.13 0.14 | gcc-14 0.13 0.14 | -e utf8 ^\w*(error|refused)$|^(?:refused)
+gcc main/new 0.07 0.09 | gcc-14 0.07 0.08 | -e utf8 ^\w*(?i:failed|error|en)(?:$|,)|^(?:jul|eega)
+gcc main/new 0.06 0.06 | gcc-14 0.05 0.05 | ^[a-z]*(?i:jan|x1|en|error|gamma)$
+gcc main/new 0.10 0.10 | gcc-14 0.10 0.10 | ^.*(z9|POST|en|failed|x1)[^,]*$|^(?:x1)
+gcc main/new 0.12 0.14 | gcc-14 0.12 0.13 | ^.*?(jul|bar|refused|POST)[^,]*$|^(?:ju|jan|eega|beta)
+gcc main/new 0.06 0.06 | gcc-14 0.05 0.06 | \G.*?(?i:z9|warning|failed)(?:$|,)
+gcc main/new 0.10 0.12 | gcc-14 0.10 0.11 | ^.*(error|abort|warning)\b|^(?:warning|ju|failed|jul)
+gcc main/new 0.09 0.10 | gcc-14 0.08 0.10 | -e utf8 (?m)^.*(?i:ju|bar)[^,]*$|^(?:error)
+gcc main/new 0.05 0.06 | gcc-14 0.04 0.05 | ^[^,]*(?:abort|failed)|^(?:refused)
+gcc main/new 0.05 0.05 | gcc-14 0.05 0.05 | \G.*?(?i:abort|GET|eega|POST)\z|^(?:refused)
