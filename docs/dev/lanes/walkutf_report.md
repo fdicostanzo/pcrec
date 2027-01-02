@@ -116,14 +116,14 @@ The fifth family, `\G.*?(..)`, is in the file. No cell where both are DFAs is ab
 | `req_landmark_admits` and `req_landmark_hit_ppm`, emit_dfa.c; `lc_rarity`, src/gen/lmwalk.c; the picks | no: MASS or PICK, where none is uniform |
 | src/gen/memfn_sites.c | states `PRIOR_NONE` to the kit; the kit's own rules were not read |
 
-**Suites on this box:** `strict`, `test-encoding-checks` (all), `test-core`, `test-registry`, `test-codegen`, `test-assertions`, the admitted list, both engines over `walker_ends.rxt` (0 mismatches, 0 undocumented refusals): green. `test-findings` was red once, for the reader that is now a primitive. All but `test-codegen` ran before that last change of `src`, and codegen began before it. FINDINGSLINE
+**Suites on this box**, green: `strict`, `test-encoding-checks` (all of it), `test-core`, `test-findings`, `test-registry`, `test-codegen`, `test-rxtsource`, `test-assertions`, the admitted list, both engines over `walker_ends.rxt` (0 mismatches, 0 undocumented refusals). `test-findings` was red once, for a reader that tested the rates itself; that question is now the primitive, and the suite is green. `test-core` and `test-findings` ran again after that change; the others ran before it or while it was made, and it moves no text. `test-partlayout`, `test-startset`, `test-compound`, `test-mixed` and `test-cpset-structure` did not get their turn before 19:45 and run in the cloud only, with everything else.
 
 ## STATE AT HANDOFF
 
 Last entry applied: **R-2**.
 
 1. **Read the cloud runs** of the tip (owner main, names `walkutf`): test, recidentity, axes, asan, ubsan, mech, mechrows. None is read here.
-2. **At the landing:** the two identity pins in `tests/codegen/run_recursion_identity.sh` name this lane's last `src` commit, 13bf3f35d, and go to the landing merge; the `verified:` line of `docs/summary/dfa_code.md` likewise.
+2. **At the landing:** the two identity pins in `tests/codegen/run_recursion_identity.sh` name this lane's last `src` commit, a57cedd40, and go to the landing merge; the `verified:` line of `docs/summary/dfa_code.md` likewise.
 3. **Job 120** is not touched, and the artifacts it times are the ones this tip writes.
 4. **To rule:** the two points under "What does not hold".
 5. **Cycles under utf8 are not measured by anyone.** The table was timed on byte artifacts only. Proposed, not written or queued: one cell, `^.*(?:8 words)` under `-e utf8`, main / unit C / new, by job 115's method at offsets 0, 16, 32 and 48 on ASCII and on mixed texts. It can follow the landing: what it would test is speed, and the range is the blocker.
