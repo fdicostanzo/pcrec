@@ -587,6 +587,18 @@ bool pcrec_find_byte_rate_answers(Ctx *cx)
     return cx->job->find.byte_rate_have;
 }
 
+/* A flat table is what equal counts normalize to, whatever the count; not 256 equal
+ * values, since byte 0x00 gets what is left of 10^6 (findings.md section 3.1). */
+bool pcrec_find_byte_rate_tells(Ctx *cx)
+{
+    const uint32_t *rate = pcrec_find_byte_rate(cx);
+    unsigned long long equal[256];
+    uint32_t flat[256];
+    if (!rate) return false;
+    for (int b = 0; b < 256; b++) equal[b] = 1;
+    return pcrec_find_normalize(equal, flat) != 0 || memcmp(rate, flat, sizeof flat) != 0;
+}
+
 #ifdef PCREC_KS_TRACE
 /* The trace build's reader-attributed accessor (findings.h): the read, then
  * its record, so the record names the bundle that answered. */

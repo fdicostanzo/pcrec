@@ -11082,6 +11082,7 @@ Job 112 (fresh texts) and job 115 (every code position) found classes where unit
 2. ACCEPTED LOSSES: about one cycle on short failing calls on VM artifacts; `^(?:\w+ )+$` and `(?i:\G)*`; for now the list of eight words on long texts (about 16 %).
 3. LATER, not built: the alignment of the states (losscause_report.md, "What a mend could be", A).
 4. The table of label addresses brings back the part layout's row P2 (`not-copyable`), now for lists of words alone.
+5. WITHOUT BYTE RATES (lane walkutf, 2027-01-01): the first text refused every list under `-e utf8`, which has no rates, and lists from 150 words on fell to the VM. Where no rates tell bytes apart, none or flat ones, the number of ways decides: many ways in half of the states, and in a quarter of them many ways to states that have a choice themselves. The newline's row wants no way on there. docs/dev/lanes/walkutf_report.md.
 
 ## D256 — `lane-closeout`: a lane cleans up after itself, inside the check it runs before it ends (Frank, 2026-12-31, session 166)
 

@@ -480,10 +480,13 @@ static int ways_on(const CodeState *s)
 }
 
 /* Is the next step of `s` hard to guess: many ways on, and no single one, the bytes
- * that stay included, that takes nearly all of the bytes the walk goes on with? */
+ * that stay included, that takes nearly all of the bytes the walk goes on with? Where
+ * no rates tell bytes apart nobody knows of such a one, and the ways alone decide: 245
+ * of the 256 byte values going one way says nothing of 245 of 256 bytes of a text. */
 static bool spread(const CodeWriter *w, const CodeState *s)
 {
     if (ways_on(s) < PCREC_WORDLIST_MIN_WAYS) return false;
+    if (!pcrec_find_byte_rate_tells(w->m->cx)) return true;
     uint64_t most = mass(w, s->stay), all = most;
     for (int i = 0; i < s->nway; i++) {
         if (s->way[i].go.to < 0) continue;
@@ -502,6 +505,18 @@ static void reach(int to, uint8_t *seen, int *todo, int *n)
     todo[(*n)++] = to;
 }
 
+/* Does `s` have many ways on to states that have a choice themselves, two ways on or
+ * more? `on[t]` is the number of ways on of state t. In a list of words the other ways
+ * lead into other words. The ways of one character written in several bytes do not
+ * count: behind its first byte there is one way on. */
+static bool many_choices(const CodeState *s, const int *on)
+{
+    int n = 0;
+    if (ways_on(s) < PCREC_WORDLIST_MIN_WAYS) return false;
+    for (int i = 0; i < s->nway; i++) n += s->way[i].go.to >= 0 && on[s->way[i].go.to] > 1;
+    return n >= PCREC_WORDLIST_MIN_WAYS;
+}
+
 /* Is the machine, walked from the start `c[0..n)`, a search for many words at once:
  * is the next step hard to guess in more than half of its states?
  *
@@ -511,26 +526,39 @@ static void reach(int to, uint8_t *seen, int *todo, int *n)
  * the 18,827 patterns of docs/dev/lanes/walkmend_evidence/states.txt the lists have
  * 97 to 100 % such states, every other pattern with byte rates 28 % or less.
  *
- * Without byte rates (`-e utf8`) the answer is no: nothing was measured there. They
- * are asked for last, since an artifact names the rates it was made with. */
+ * Where no rates tell bytes apart (`-e utf8`, which has none, or flat ones) the number
+ * of ways is all there is, and it does not do: under utf8 `.` alone has seven, so that
+ * `^.*healthcheck` has five or more in 65 % of its states. There a QUARTER of the states
+ * must have many ways to states with a choice of their own. Of the walks with many ways
+ * in half of their states, no other pattern has one such state; two words have 11 %,
+ * four and more 24 % and up, in any script whose letters take one or two bytes
+ * (docs/dev/lanes/walkutf_report.md).
+ *
+ * The rates are asked for last, since an artifact names the rates it was made with. */
 static bool word_list(CodeWriter *w, const CodeStart *c, int n)
 {
     Scope sc = pcrec_scope_open(&w->m->cx->arena);
     const size_t room = (size_t)w->m->nstate + 1;
     uint8_t *seen = pcrec_scope_calloc(&sc, room, 1);
     int *todo = pcrec_scope_calloc(&sc, room, sizeof *todo);
-    int all = 0, many = 0, hard = 0;
+    int *on = pcrec_scope_calloc(&sc, room, sizeof *on);
+    int all = 0, many = 0, hard = 0, choices = 0;
     for (int i = 0; i < n; i++)
         for (int k = 0; k < c[i].nway; k++) reach(c[i].way[k].go.to, seen, todo, &all);
     for (int i = 0; i < all; i++) {
         const CodeState *s = ask(w, todo[i], &w->next);
-        many += ways_on(s) >= PCREC_WORDLIST_MIN_WAYS;
+        on[todo[i]] = ways_on(s);
+        many += on[todo[i]] >= PCREC_WORDLIST_MIN_WAYS;
         for (int k = 0; k < s->nway; k++) reach(s->way[k].go.to, seen, todo, &all);
     }
-    if (many * 2 > all && pcrec_find_byte_rate_answers(w->m->cx))
-        for (int i = 0; i < all; i++) hard += spread(w, ask(w, todo[i], &w->next));
+    const bool ask_rates = many * 2 > all, tells = ask_rates && pcrec_find_byte_rate_tells(w->m->cx);
+    for (int i = 0; ask_rates && i < all; i++) {
+        const CodeState *s = ask(w, todo[i], &w->next);
+        if (tells) hard += spread(w, s);
+        else       choices += many_choices(s, on);
+    }
     pcrec_scope_close(&sc);
-    return hard * 2 > all;
+    return hard * 2 > all || choices * 4 > all;
 }
 
 static bool one_way(const CodeWriter *w, const Ways *c) { (void)w; return c->n == 1; }
@@ -677,7 +705,7 @@ static const CodeWay *way_back(const CodeWriter *w, const CodeState *s)
  * byte weighs a fifth of that way (PCREC_NEWLINE_LOOP_PERCENT, limits.def): at 0.17
  * of it one class of four still loses 12 %, at 0.22 none loses and three gain 17 to
  * 24 %. Two ways on and more were not measured, and keep the loop; so does one way on
- * without byte rates (`-e utf8`). (docs/dev/lanes/walkmend_report.md, "The newline
+ * where no rates tell bytes apart (`-e utf8`, flat rates). (docs/dev/lanes/walkmend_report.md, "The newline
  * share".) Without the row `^\s*$\n` takes 273 cycles in place of 96 on texts of
  * 50 bytes that match. */
 static bool stays_and_back(const CodeWriter *w, const CodeState *s)
@@ -689,7 +717,7 @@ static bool stays_and_back(const CodeWriter *w, const CodeState *s)
         if (on) return false;
         on = &s->way[i];
     }
-    return !on || (pcrec_find_byte_rate_answers(w->m->cx) &&
+    return !on || (pcrec_find_byte_rate_tells(w->m->cx) &&
                    (uint64_t)mass(w, back->in) * 100 >= (uint64_t)mass(w, on->in) * PCREC_NEWLINE_LOOP_PERCENT);
 }
 static bool stays_any(const CodeWriter *w, const CodeState *s) { (void)w; (void)s; return true; }

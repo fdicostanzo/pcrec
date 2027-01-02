@@ -314,7 +314,7 @@ else:
 
 # C-E1-5: the ARRIVES column against the readers, derived from src/ by grep
 ACCESSOR_QUERY = {"pcrec_find_byte_rate": "byte-rate", "pcrec_find_set_ppm": "byte-rate",
-                  "pcrec_find_byte_rate_answers": "byte-rate"}
+                  "pcrec_find_byte_rate_answers": "byte-rate", "pcrec_find_byte_rate_tells": "byte-rate"}
 asked = set()
 n_e1_c = 0
 for d, _, fs in os.walk(os.path.join(TREE, "src")):

@@ -307,6 +307,12 @@ const uint32_t *pcrec_find_byte_rate(Ctx *cx);
  * rule a pick answered by and must not test a rate pointer. */
 bool pcrec_find_byte_rate_answers(Ctx *cx);
 
+/* Does a byte-rate table answer that tells bytes apart? NONE: no. A flat table, every
+ * byte as frequent as every other, is no more a claim about a text than none, and
+ * answers alike. For a choice that needs to know which bytes are the frequent ones, and
+ * has a rule of its own where nobody knows. */
+bool pcrec_find_byte_rate_tells(Ctx *cx);
+
 /* ---- THE OFFER: one query's state for the kit's analysis object ----------
  * ([WINDOW-E1], window_contract.md §3.2 T-KIND, §3.7.1).
  *
