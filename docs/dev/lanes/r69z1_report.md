@@ -69,6 +69,67 @@ src, lib, cli or include has moved. Only test scripts have (memfn/tests/*, tests
 
 `make CC=gcc-16` and `make strict CC=gcc-16` are clean. `scripts/m6read_check_sab_anchors.py` is clean.
 
+## Round 2: rulings R-1 and R-2 (review r459)
+**(ii) The d > 0 spelling is deleted** (commit 36aa7da3b, a commit of its own, D77). In `wf_loop_define`, LIM is
+`S + N` and the stop is read at `*P`. `wl_stop_byte` is gone.
+- The home of the w > d text is **ba9473e61**. It is named in the `wf_loop_define` header comment, in
+  `memfn/docs/ideas.md` (entry 2027-01-02) and here.
+- S5993 is retired, with a note in the header of `run_sabotage_matrix.sh` (simdfloor block), and
+  `tests/ci/cloud_mech_shards.tsv` is regenerated (`make cloud-reweight KIND=mech`).
+- S6075: the D1 line is dropped. Its LIM plant is re-anchored on the one LIM line. It keeps its claim:
+  `if (w->chi)` folds; at w = 0, `S + N` is already the window's bound, so the part of the plant that shows
+  is the cut of the stop path's bound test.
+- **0 movers against 70886725f:** 593 rows (1186 files, 0 differ); emit_sweep c-default, c-vm and
+  composition all 0; deny `no-walk-loop` = O on the rows.
+
+**(i) Re-aimed rows.** Only the witness changed; the plant and the claim are untouched. Each witness is a
+d = w = 0 site with a REAL window test:
+- `\b[A-Z]` (tests/shown/group_shapes.rxt): S5990 (the WL line), S5991, S5992, S5996, S5997, S5999
+  (DEFAULT-WL) and S6075 (D0, and the stop bound, now `C < N`);
+- `\b[\xc7-\xff]` (a RAISE site): S6017.
+
+That is 8 rows. S5999 lost its reach too, which the first report missed. On the Mac, REACH is 9 of 9
+(`reach_walkloop_rows_r1.txt`) and the reach-arm lint is green. **List of rows with no z witness:**
+none but S5993 (retired) and S6075's D1 line (dropped). No row is called detected: detection is the job's.
+
+**The checks that read the same witnesses, re-aimed in the same commit (cdd7ae5ab):**
+- `wrap_shape_check.py --form walk-loop`:
+  - witnesses `\b[A-Z]`, `(?<![a-c])\d` and `\b[\xc7-\xff]`;
+  - R-69's four w > 0 witnesses are now NULLS (today's text);
+  - the controls run on `\b[A-Z]`. At w = 0 the bound cut is the fold itself, so `literal`'s control
+    cuts the hint, and `undo`'s edits WT's body;
+  - floors re-pinned 222/108 -> **190/73** (Mac, --every 1).
+- `compiler_agnostic_check.py` (d): its witnesses, `--features all`.
+- `simd_floor_check.py`: the WL-pair witness.
+
+**Two defects in the check, found because the witnesses moved:**
+1. The PLACE-pair clause demanded a pair at a ONE-ARM block under a vector level. The kit writes none
+   there by design. P2's own one-arm witnesses were red at every vector target at **ba9473e61 too**
+   (`(?:[.!?])`, `[^ac]`, the mixed set, `[ab]|[cd]`; V2's own check, --every 1000).
+2. The `one-arm` control cut the file's first `#endif`, not the block's.
+
+Both are fixed. On the Mac: wrap_shape walk-loop 98 passed, 0 failed; compiler_agnostic 15/0;
+decider census 126/0.
+
+Identity (A)/(B) is self-pinned to 36aa7da3b (`run_recursion_identity.sh`). It is verified by the job.
+
+**(iii) The job** is `docs/dev/lanes/r69z1_evidence/140-kit-r69z1pins` (R-2: number 140). It runs at the
+FROZEN tip, not before 2027-01-02T03:30, in a detached worktree it makes itself. Its 11 stages:
+- build;
+- strict;
+- test-codegen;
+- test-registry;
+- test-rxtsource;
+- test-memfn-simdfloor;
+- test-memfn-rows;
+- test-memfn-g2;
+- test-memfn-d3floor;
+- the abi-126 census;
+- the 8 rows in one mech run.
+
+Last line: `r69z1pins: DONE stages=11 red=R mech_rows=N`. Rule conflict, for the manager: BOILERPLATE
+sends more than three rows to a cloud `mechrows` run; R-1 asks for them in this job. The job follows R-1.
+
 ## Findings / OWED (Linux and the manager)
 1. **REACH witnesses lost.** The walk-loop sabotage rows were aimed at w > 0 sites
    (`reach_walkloop_rows.txt`). They are unreached on this branch and reached on V2:
@@ -82,6 +143,6 @@ src, lib, cli or include has moved. Only test scripts have (memfn/tests/*, tests
    pins, the D3 floor, G2, make test and mech. I did not run them on the Mac (per the brief).
 
 ## STATE AT HANDOFF
-Rulings file re-read: empty (no R-n applied). Scratch: /var/tmp/pcrec-claude/scratch/r69z1
+Rulings file re-read: R-1 and R-2 applied (R-2: the job's number 140). OWED: job 140's verdict (Linux). Scratch: /var/tmp/pcrec-claude/scratch/r69z1
 (about 0.9 GB of regenerable artifacts). Proof trees: worktrees/r69z1-o and worktrees/r69z1-v
 (about 440 MB each, detached, no changes).
