@@ -30581,3 +30581,16 @@ Next: triage the flagtri2 suite's reds (reference-build warnings class, the mech
   job 120 (after 01:05, behind the kit's 114), seven cloud kinds. An expired login stopped the lane at 17:35; resumed 17:40.
 - Main's mech picture complete: the 78 rows without a result are GREEN at 8576c931e (four mechrows runs).
 - Eleven finished worktrees pruned. Next: critic round r457 on walkmend, 114's and 120's verdicts in the morning.
+
+## 2027-01-01 19:20 (session 166): the new DFA writer's two mends built; a gap under UTF-8 found by the cloud
+
+- Lane walkmend 5f2d750ff: word lists jump by a table of labels, a returning newline stays in the fast loop; 53 of 18,827
+  patterns move, no answer differs, `^.*(?:N words)` takes 678 words (main 464) with byte; K293 (an unreported failed
+  allocation, older) fixed. Job 120 times it after 01:05.
+- Its cloud test is RED twice. (1) DD12a(i): the list rule refuses without byte rates, so `-e utf8` keeps unit C's loss:
+  150 to 300 words fall from DFA to VM, 100 words take gcc 17 s (main 3). BLOCKS THE LANDING. (2) test-lookaround's counts
+  were not moved for 21 new test blocks. recidentity GREEN; ubsan shard 5 red by (2) alone.
+- IN FLIGHT: lane walkutf (the rule without rates, both reds; no byte artifact may move); critic round r457 on walkmend;
+  asan, axes, mech, mechrows, the rest of test and ubsan at 5f2d750ff; jobs 114 and 120 after 01:05.
+- Every sanitizer run warns that the kit's target check cannot link its helper (older, harmless): a small item, owed.
+- Owner's idea for many words (an index of two bytes, a one-byte state number, a search of four bytes) is on [OPT-ALTHASH].
