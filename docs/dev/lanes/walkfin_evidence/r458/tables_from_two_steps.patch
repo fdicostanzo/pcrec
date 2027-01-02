@@ -1,0 +1,21 @@
+--- a/src/gen/state_code.c
++++ b/src/gen/state_code.c
+@@ -628,7 +628,8 @@
+  * `w->table`, and a start that enters it by an address. */
+ static bool by_table(const CodeWriter *w, const CodeState *s)
+ {
+-    if (w->m->tables || (w->list && w->wide)) return ways_on(s) >= PCREC_WORDLIST_MIN_WAYS;
++    if (w->m->tables) return ways_on(s) >= 2 && s->nway >= 3;
++    if (w->list && w->wide) return ways_on(s) >= PCREC_WORDLIST_MIN_WAYS;
+     return w->list && spread(w, s);
+ }
+ 
+@@ -1012,7 +1013,7 @@
+     if (write_run(w, n)) return;
+     w->now = n;
+     w->table = by_table(w, s);
+-    w->out->untabled |= !w->table && ways_on(s) >= PCREC_WORDLIST_MIN_WAYS;
++    w->out->untabled |= !w->table && ways_on(s) >= 2 && s->nway >= 3;
+     const StayForm *f = PCREC_FIRST_ROW(stay_forms, r, r->when(w, s));
+     f->write(w, s);
+     if (f->way) pcrec_code_add(w->st.way, &w->st.nway, (CodeGo){ n, 0 }, s->stay);
