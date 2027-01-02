@@ -1377,6 +1377,8 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 
 <a id="s2-67-p4"></a>[2.67¶4] **Lists of words.** A walk whose next byte is hard to guess in more than half of its states (`PCREC_WORDLIST_MIN_WAYS`, five, steps to other states or more, none of them, nor the bytes that stay, over nine tenths, `PCREC_WORDLIST_MAX_WAY_PERCENT`, of the bytes the walk goes on with, by the byte rates of this compile), and is so in the state it stands in most (of those where bytes stay, the one that most steps lead back to: the free run of `^.*(?:..)`), has no loop in those states. They jump by a static table of label addresses, a GNU C form that every artifact of this search may hold. Where no rates tell bytes apart (`findings.md` §4: `-e utf8` by default, or flat rates) the number of steps decides alone: more than half of the states have five steps to other states or more, and more than a quarter have five or more that lead to states with two such steps themselves, which the steps of one character of several bytes do not; then every state with five steps or more jumps by the table. Where either choice asks for the rates, `<PREFIX>_FINDINGS` names them.
 
+<a id="s2-67-p5"></a>[2.67¶5] **Walks of many `switch` statements.** From `PCREC_WALK_MANY_SWITCHES` (12) states that jump by a `switch` on, the walk marks "no match's end passed yet" by a position past the text, `subject_length + 1`, where a smaller one uses `(size_t)-1`. The answers are the same; gcc 14 to 16 at `-O2` need minutes for some of these texts with the other value (gcc 13 and clang do not).
+
 <a id="s3"></a>
 ## 3. The DFA scan's stamps
 

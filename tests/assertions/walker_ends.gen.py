@@ -19,6 +19,7 @@ WORDS = [p % 'error|warning|fatal|panic|timeout|refused|denied|failed' for p in 
 SET2 = r'^(?:[acegikm]+1|[bdfhjln]+2)'
 WORDS2 = [p % 'error|warning|fatal|panic|timeout|refused|denied|failed' for p in (r'^.*(%s)', r'^.*(?:%s)$', r'(?m)^.*(%s)$', r'^.*(?:%s)\Z', r'^.*(?:%s)|^x+$')]
 WORDS3 = r'^[a-z]*(?:(?:error|warning|fatal|panic|timeout|refused|denied|failed)\n)*$'  # a list that matches the empty text
+MANY = [r'^(?:\d{1,14}[;,])*', r'^(?:\d{1,14}[;,])+$', r'\G(?:\d{1,14}[;,])*', r'^((?:\d{1,14}[;,])+)$']
 WALK = [
     ('the end before the last newline, and a loop up to it', [
         (r'^a+(?:$\n)?', A), (r'^a*(?:$\n)?', A), (r'^a+(?:\Z\n)?', A), (r'^[^,]*$', 'a,\n'), (r'^[^,]*$\n', 'a,\n'),
@@ -45,6 +46,7 @@ WALK = [
     ('lists of words again, each state a jump by a table: ends, a group, a second walk', [
         (WORDS2[0], None), (WORDS2[1], None), (WORDS2[2], None), (WORDS2[3], None), (WORDS2[4], None)]),
     ('a list of words that can match at the end of the text, where the walk may begin (review r457 F6)', [(WORDS3, None)]),
+    ('a walk of many switches, where a position past the text says that no end was passed (K294)', [(p, None) for p in MANY]),
     ('a newline that comes back, in the loop up to the last byte but one', [
         (r'^[ab\n]*$', A), (r'^[ab\n]*\Z', A), (r'^[ab\n]*(?!\n)$', A), (r'^[ab\n]*$(\n)?', A), (r'\G[a\n]*$\n', A), (r'^(?:a|(\n))*$', A), (r'^(\s+)*$', 'a \n'), (r'\G[^a]*$', A),
         (r'^(?:[ \n]+(?:$|;))*$', ' ;\n'), (r'^(?:[a\n]+(?:$|b))*$', A), (r'^(?:[0-9\n]+(?:$|[on]))*$', '1o\n'), (r'^(?:[ \n]|hx|uy|mz|gv)*$', 'hx\n'), (r'(?s)^x(?:.)*$', 'xa\n'),
@@ -76,6 +78,7 @@ OWN.update({p: ['eerror', 'errerror', 'an error and a warning', 'ffatal', 'ppani
                 'deniedeniedd', 'ttimeoutimeout'] + [(n, 'error ffatal panic') for n in (1, 6, 7, 13, 18)] for p in WORDS + WORDS2})
 OWN[WORDS3] = ['', '\n', 'ab', 'ab\n', 'error\n', 'error\n\n', 'error', 'aberror\nfatal\n', 'xfailed\ndenied', 'error\nab\n', 'panic\npanic\npani\n', 'E\n']
 OWN[r'^(?:[x\n]|aa|bb|cc|dd|ee|ff)*$'] = ['xx\nxaa', 'aa\n\nbb\n', 'x\n', '\n', '\n\n', '', 'xxxcc\n\n', 'a', 'xa', 'aabb\nc', 'bbx\nx\nx', 'x\n\ny', 'aaaa', 'aaa', 'ddx\neeffx', 'eed\n', 'xddee\n']
+OWN.update({p: ['', ';', '1', '1;', '12,', '1;2', '1;2,', '12;34,\n', '\n', '1;\n', '1;\n\n', '12345678901234;', '123456789012345;', '12345678901234;1;', '1;123456789012345;', '1;;', 'a1;', '1;a'] + [(n, '12;3,45;') for n in range(1, 9)] for p in MANY})
 OWN[WORDS[4]] = ['eRrOr', 'EERROR', 'ffAtal Panicc', 'WWARNINGe', 'Errorr\nFATAL', 'x\nfAilEd', 'DeniedenIedd', 'timeouT', '', 'E', 'RREFUSED\n', 'warnin']
 
 
@@ -99,6 +102,8 @@ BLOCKS = [dict(c=c if not i else '', p=p, f='all', s=subjects(p, al), **(dict(po
 WORDS8, CYR, CJK = 'error|warning|fatal|panic|timeout|refused|denied|failed', 'ошибка|сбой|паника|тревога|запрет|авария|утечка|разрыв', '错误|警告|致命|恐慌|超时|拒绝|失败|崩溃'
 U8 = [(r'^.*(?:%s)' % WORDS8, ('error', 'panic')), (r'^.*(%s)$' % WORDS8, ('denied', 'failed')), (r'^[a-z]*(?:%s)$' % WORDS8, ('timeout', 'fatal')), (r'(?m)^.*(?:%s)' % CYR, ('сбой', 'разрыв')),
       (r'^.*(%s)' % CYR, ('паника', 'авария')), (r'^.*(?:%s)' % CJK, ('错误', '崩溃')), (r'^.*healthcheck', ('healthcheck', 'health'))]
+CYR5 = 'ошибка|сбой|отказ|паника|тревога'    # five words in two-byte letters are no list to the writer: 49 switches
+U8 += [(p % CYR5, ('сбой', 'отказ')) for p in (r'^.*?(?:%s)\z|^(?:failed)', r'^.*(?:%s)$', r'\G.*(?:%s)', r'^(?:.*(?:%s))?', r'(?m)^.*(%s)')]
 def u8(a, b):
     """texts with characters of one to four bytes before, between and behind the words, cut words, and ends in one and two newlines"""
     out = ['', '\n', a, b, a[:-1], a + '\n', a + '\n\n', 'é' + a, 'x' + a + 'é', '€😀' + a + b, a[:2] + b, a[:-1] + 'é' + b + '\n', 'é\n' + a, a + '\n' + b, b[0] + b + '😀' + a[:-1], a[0] * 3 + a, 'жé错' * 4 + b]

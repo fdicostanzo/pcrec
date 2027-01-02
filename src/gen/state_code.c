@@ -665,6 +665,7 @@ static void write_switch(CodeWriter *w, const Ways *c, const char *ind)
     pcrec_sb_printf(b, "%sdefault:", ind);
     write_go_here(w, c->x[c->most].go, false);
     pcrec_sb_printf(b, "%s}\n", ind);
+    w->out->switches += c->step;
 }
 
 typedef struct {

@@ -329,7 +329,7 @@ A and B move no byte. Each lands alone. A is not in the trial; B and C are.
 | S4090, S4120 | aimed at the walker's record | C |
 | S1112, S1125; tests/partlayout: `writers.tsv` I1, `fixtures.tsv` (`constraint-copy`, `held-compound`), `run_partlayout.py` (section `p2`, `ROW_FLOORS`, `sec_gcc` H1), `evaluator.py` | go, or expect a copy: `^(a)b` with `prefilter:inline` is inline | C |
 | `PcrecPartFacts.copyable`, `PcrecPlPart.copyable`; `registry.md` (the listing's names), `facts_listing.md` §4.4, `tuning.md` §2.51 (P1a, P2, P2a) | go; a listing's column is contract (D80) | C |
-| `tests/codegen/run_dfa_uniform_fold.sh` (knows a DFA by `_byte_class[256]`; its head says so) | also `size_t at = start, last = (size_t)-1;`: the same artifacts as today, 5,939 and 5,250 | C |
+| `tests/codegen/run_dfa_uniform_fold.sh` (knows a DFA by `_byte_class[256]`; its head says so) | also `size_t at = start, last = (size_t)-1;` (or `last = subject_length + 1;`, K294): the same artifacts as today, 5,939 and 5,250 | C |
 | `tests/assertions/run_gstart_diff.sh` (`(start == search_from)`), `run_prechecks.sh` [5.12g], [5.12i] | `if (at == search_from)`; in the first beside `start_max = search_from` as now, 17 of its patterns | C |
 | `tests/anchored/match_here.py` `split_forms` (`__f_seed_state[`, `is_accepting_by_class`; floors 160 each) | in the start's part: *seeded*, `subject[at - 1]`: 112, floor 100 (56 of today's 168 have one start state and lose the test); *next-byte*, the line at `at + 1 == end` that sets `last`: 816, floor 700 (today's 170 count the search's part in 132) | C |
 | `tests/captures/moving_check.py`, `copy` and `copy-k` | also a write on the line of its `if` or `case` | C |

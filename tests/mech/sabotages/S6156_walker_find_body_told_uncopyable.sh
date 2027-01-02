@@ -9,5 +9,5 @@ SAB_REACH=$'"$PCREC" --engine=dfa --features all --part-residual=shared --emit-f
 SAB_REACH_EXPECT="REACH-P8"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE=$'    if (walk_write(&w, bound->u.bound.one, &defs, &walk) && !pcrec_entry_is_body(cx, ent))'
-SAB_AFTER=$'    if (walk_write(&w, bound->u.bound.one, &defs, &walk))   /* SABOTAGE S6156 */'
+SAB_BEFORE=$'    if (wrote.tables && !pcrec_entry_is_body(cx, ent))'
+SAB_AFTER=$'    if (wrote.tables)   /* SABOTAGE S6156 */'

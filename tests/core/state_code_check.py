@@ -176,9 +176,11 @@ FORMS = [   # (pattern, levers, a step of most states a table, or how many steps
     (rb'^(?:[ \n]+(?:$|;))*$', ('-e', 'utf8'), False, False), (rb'^(?:[ \n]+(?:$|;))*$', FLAT, False, False), (rb'^\s*$\n', FLAT, False, True), (rb'^\s*$\n', ('-e', 'utf8'), False, True),      # no byte rates: only where there is no way on
     (rb'^(?:[ \n]|hx|uy|mz|gv)*$', (), False, False),                                              # two ways on and more
     (rb'^(?:a|(\n))*$', (), False, True)]                                                         # the walker has the loop; the group's walk writes at each newline
-# gcc -O2 does not end on these where the steps are switches (K294): the table is their form, and the compile below has D45's limit
+# gcc 14 to 16 do not end at -O2 on these where the steps are switches (K294): the table is their form, and the compile below has D45's limit
 HANGS = [rb'^.*?(?:error|warning|fatal|panic|timeout|refused)\z|^(?:failed)', rb'^.*?(?:ju|en|DELETE|warning|z9)\z|^(?:failed)']
 FORMS += [(p, levers, True, False) for p in HANGS for levers in ((), ('-e', 'utf8'), FLAT)]
+# five words of two-byte letters are no list to the writer, and as switches with a start value of -1 they took 12 to 18 s; the value is a position past the text from 12 switches on
+FORMS += [('^.*?(?:шюн|захбзх|мупмчгст|юлшэяцо|дзушд)\\z|^(?:failed)'.encode(), ('-e', 'utf8'), False, False)]
 LIMITED = ['bash', '-c', '. "$0" 2>/dev/null; gen_cc "$@"; rc=$?; printf %s "$GEN_CC_LOG" >&2; exit $rc', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib', 'gen_timeout.sh')]
 for p, levers, table, back in FORMS:
     text, _ = write(p, *levers)
@@ -190,6 +192,11 @@ for p, levers, table, back in FORMS:
     right = (tables, switches) == table if isinstance(table, tuple) else tables > 20 and switches * 4 < tables if table else not tables
     say(right and bool(backs) == back and not g.returncode,
         'the form of %s %s: %d steps by a table, %d by a switch, %d loops that hold the newline%s' % (p.decode(), ' '.join(levers), tables, switches, backs, '; gcc: ' + g.stderr[:300] if g.returncode else ''))
+# What `last` holds where no end was passed: a position past the text from PCREC_WALK_MANY_SWITCHES (12) states on that jump by a `switch`, -1 below; the test has to fit the value.
+for p, levers, past in ((rb'^(?:\d{1,13}[;,])*', (), True), (rb'^(?:\d{1,12}[;,])*', (), False), ('^.*(?:ошибка|сбой|отказ|паника|тревога)$'.encode(), ('-e', 'utf8'), True), (b'^.*(?:%s)' % W8, (), False)):
+    text, _ = write(p, *levers)
+    say((b'last = subject_length + 1;' in text, b'(last <= subject_length, 0)' in text, b'last = (size_t)-1;' in text, b'(last != (size_t)-1, 0)' in text) == (past, past, not past, not past),
+        '%s: no end passed is %s, with %d switches' % (p.decode(), 'a position past the text' if past else '-1', len(re.findall(rb'switch \(', text))))
 # A start that enters a list of words in a state that only jumps does it by the label's address (`enters_by_address`): a `goto` there cost a `jmp` a byte that stays.
 ENTRY = re.compile(rb'goto \*\(at == \w+ \? &&\w+ : &&s\d+\);')
 for p, want in ((b'^.*(?:%s)' % W8, 1), (b'^[a-z]*(?:%s)$' % W8, 1), (rb'^[a-z]*(?:(?:%s)\n)*$' % W8, 0), (b'^.*(?:error|warning|fatal)', 0)):    # the third may match at the text's end, which writes; the fourth has no table

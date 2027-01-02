@@ -109,6 +109,7 @@ typedef struct {
     int        nreading;        /* the customer writes `end<v>:` for each */
     bool       failed, done;    /* CODE_FAIL, CODE_DONE were jumped to */
     bool       tables;          /* a label's address was taken: gcc cannot copy the function */
+    int        switches;        /* so many states end in a `switch` over the byte's class */
 } CodeOut;
 
 typedef struct CodeWriter CodeWriter;

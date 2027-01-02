@@ -53,7 +53,7 @@
 # THE ENGINE DISCRIMINATOR IS `_byte_class[256]` — machine text, emitted
 # unconditionally by every DFA scan written as tables and never folded by this
 # change — or the first line of the one written as code (`size_t at = start,
-# last = (size_t)-1;`, the `^` walker, which has no table to fold) — and NOT `RX_DFA_SCAN`. Reading a macro to decide which artifacts to
+# last = (size_t)-1;`, or `subject_length + 1`, K294: the `^` walker, which has no table to fold) — and NOT `RX_DFA_SCAN`. Reading a macro to decide which artifacts to
 # check the macros on is the circularity `run_dfa_stamps.sh` refuses in a
 # comment, and this file inherits the refusal.
 
@@ -100,7 +100,7 @@ emit() { # emit <outfile> <pattern> [extra args...]
 read_art() {
     awk '
       /_byte_class\[256\]/                       { dfa = 1 }
-      /^ *size_t at = start, last = \(size_t\)-1;$/ { dfa = 1 }
+      /^ *size_t at = start, last = (\(size_t\)-1|subject_length \+ 1);$/ { dfa = 1 }
       # [ENG-TDFA] U4d-iv: a VM artifact names the DFA body it holds
       # rx_prefilter. A "cover" one tests each byte of its window directly, and
       # where match-here is the VM there is no anchored machine either: a DFA

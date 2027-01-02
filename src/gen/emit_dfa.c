@@ -18107,7 +18107,7 @@ static bool walk_gseed(const Dfa *d)
 
 /* Writes the walk of one attempt into `b`, its matchers into `defs`: the jump to the
  * state the attempt starts in, then the states. `one` is BOUND's word on which
- * starts there are. True: the text holds the addresses of its labels.
+ * starts there are. Gives back what the writer says of the text.
  *
  * THE START HAS UP TO THREE CASES (assertions_design.md section 4.2), in this order:
  *
@@ -18118,7 +18118,7 @@ static bool walk_gseed(const Dfa *d)
  * At 0 comes first because both hold there: asked second, offset 0 would lose
  * every `^` branch. The seed is taken at EVERY attempt, so the same cases serve the
  * byte outside the window at the first attempt and the one inside it at the rest. */
-static bool walk_write(const Walk *w, CandOne one, StrBuf *defs, StrBuf *b)
+static CodeOut walk_write(const Walk *w, CandOne one, StrBuf *defs, StrBuf *b)
 {
     Ctx *cx = w->cx;
     const Dfa *d = w->d;
@@ -18168,7 +18168,7 @@ static bool walk_write(const Walk *w, CandOne one, StrBuf *defs, StrBuf *b)
     }
     pcrec_code_start(cw, c, n, "        ");
     while (pcrec_code_next(cw)) ;
-    return out.tables;
+    return out;
 }
 
 /* Emits the ENG_ATTEMPT engine's whole search function `fn` (the doc block
@@ -18198,8 +18198,17 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
      * table into a caller (its own refusal, H1), so the part layout's P2 reads this as
      * the body's `copyable` fact. Not a `<p>__find` body: that one is `noinline`
      * (`find_body_shared`) and the subject is its `_search` wrapper, which copies. */
-    if (walk_write(&w, bound->u.bound.one, &defs, &walk) && !pcrec_entry_is_body(cx, ent))
+    const CodeOut wrote = walk_write(&w, bound->u.bound.one, &defs, &walk);
+    if (wrote.tables && !pcrec_entry_is_body(cx, ent))
         job->pl.uncopyable = true;
+    /* THE VALUE OF `last` THAT SAYS "NO END PASSED", K294. gcc 14 to 16 follow the values
+     * a variable can have through every jump at -O2; where they know -1 as one of them and
+     * many states jump by a `switch` to one another, each state more takes up to three
+     * times the time, and eight words took them over 6 s. They do not know the text's
+     * length, and a position past it is no end of a match either. It cannot wrap: no
+     * object is as long as SIZE_MAX, and a match's end has to fit a ptrdiff_t. Smaller
+     * walks keep -1, a test against a constant (docs/dev/lanes/walkfix_report.md, R-4). */
+    const bool past = wrote.switches >= PCREC_WALK_MANY_SWITCHES;
     pcrec_tbl_emit(cx, c);
     if (defs.len) pcrec_sb_puts(c, defs.p);
     const char *first = attempt_entry(cx, fn, ent);
@@ -18432,8 +18441,9 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
                      "does not fit the emitter's buffer");
     }
 
-    pcrec_sb_puts(c, "        size_t at = start, last = (size_t)-1;\n"
-               "        const size_t end = subject_length;\n"
+    pcrec_sb_printf(c, "        size_t at = start, last = %s;\n",
+                    past ? "subject_length + 1" : "(size_t)-1");
+    pcrec_sb_puts(c, "        const size_t end = subject_length;\n"
                "        (void)subject; (void)end;\n");
     pcrec_sb_puts(c, walk.p);
 
@@ -18443,8 +18453,8 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
         cand_finish_ask(cx, CAND_HAND_SPAN)->u.finish.act != CAND_FIN_REPORT)
         pcrec_ctx_fail(cx, 0, "internal error: the attempt loop's SPAN is finished "
                        "by a row that is not `report`");
-    pcrec_sb_puts(c, "done:\n"
-               "        if (__builtin_expect(last != (size_t)-1, 0)) {\n");
+    pcrec_sb_printf(c, "done:\n"
+               "        if (__builtin_expect(last %s, 0)) {\n", past ? "<= subject_length" : "!= (size_t)-1");
     emit_search_success(cx, c, "start", "last", "            ");
     pcrec_sb_puts(c, "        }\n");
     pcrec_sb_puts(c, a_bot ? "    } while (0);\n" : "    }\n");

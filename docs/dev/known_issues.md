@@ -17,14 +17,16 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
-## K294 — OPEN in part (found by review r457, fixed for lists of words by lane walkutf, 2027-01-01; no plan row: a bug, D203) — COMPILE TIME: gcc 15.2 at -O2 does not finish on some walks written with `switch`
+## K294 — FIXED (found by review r457; lanes walkutf and walkfix, 2027-01-01; no plan row: a bug, D203) — COMPILE TIME: gcc 14 to 16 at -O2 do not finish on some walks written with `switch`
 
 `^.*?(?:error|warning|fatal|panic|timeout|refused)\z|^(?:failed)` with `-e utf8`, written by 5f2d750ff: gcc is killed at 30 s, where main (786e8782c, the walk by tables) takes 0.1 s. No answer is wrong; the artifact cannot be built. Unit C of the one writer (97c4f6dde) brought it, at the default too; it was never on main.
 
-- **Cause, as far as known:** gcc's value-range pass. -O2, -O3 and -Os hang, `-fno-tree-vrp` ends in 0.25 s, clang is fine. Every walk seen to hang has its steps of many ways as `switch` (row `switch` of `way_forms[]`, src/gen/state_code.c). Which shape of the text sets it off is NOT known: `^f` for `^(?:failed)`, or `.*` for `.*?`, makes it go away.
+- **Cause:** gcc's value-range pass (docs/dev/lanes/gcchang_report.md; a regression of gcc 14, cured for 17; U35). Many states that each jump by a `switch` to many of the others, and a variable carried through all of them with a few values gcc knows: `last`, which began as -1. Each state more takes up to three times the time. clang and gcc 13 are fine.
 - **Class:** a text whose compile time has no bound that the writer knows; every user of row `switch` may have it.
-- **Fixed:** for walks that are lists of words, with byte rates (walkmend) and without (walkutf): they jump by a table. Two patterns stand in `tests/core/state_code_check.py` with and without rates, at -O2 under D45's limit; sabotage S6140 sends them back to `switch`.
-- **Left:** any walk that stays on row `switch`. No pattern on it is known to hang now. 46 such walks of a first sample take 0.44 s at most; the sweep of all of them is job 130-walkutf-k294sweep-gcc, not before 2027-01-02 02:30 (`walkutf_evidence/sweep.py`). What it names belongs here.
+- **Also at the default encoding** (lane walkfix): `^.*?(?:GET|POST|PUT|DELETE|HEAD|PATCH|TRACE|OPTIONS)\z|^(?:failed)` took gcc 15.2 17 s and 14.3 22 s, and so did 7 Russian words and more.
+- **Fixed, the class:** from 12 such states on (`PCREC_WALK_MANY_SWITCHES`) `last` begins as `subject_length + 1`, a value gcc does not know, and "there is one" is `last <= subject_length` (emit_attempt, src/gen/emit_dfa.c); the two patterns above take 0.1 s. Sweep: docs/dev/lanes/walkfix_report.md, "R-4". Sabotages S6157, S6158.
+- **Before that,** for walks that are lists of words, with byte rates (walkmend) and without (walkutf): they jump by a table. Two patterns stand in `tests/core/state_code_check.py` with and without rates, at -O2 under D45's limit; sabotage S6140 sends them back to `switch`.
+- **Left:** nothing known. The sweep of all walks on row `switch` is job 130-walkutf-k294sweep-gcc, not before 2027-01-02 02:30 (`walkutf_evidence/sweep.py`), made before this fix; what it names is to be asked again of this tree.
 
 ## K293 — FIXED (lanes walkmend and walkfix, 2027-01-01; older than both; no plan row: a bug, D203) — MEMORY: an allocation that fails while the facts of a dropped artifact are listed is not reported
 
