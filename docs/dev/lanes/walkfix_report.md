@@ -104,15 +104,15 @@ Two jobs, both with the rule committed before any cycle, both with programs plac
 ## Checks and planted bugs
 
 - `tests/core/state_code_check.py`: 146 checks, green. `tests/assertions/walker_ends.rxt`: 5,193 cases, green, and the DFA axis agrees on all 4,718 it dumps.
-- Answers (`answers.py`, AddressSanitizer, every start and three beyond the end): @@ANS@@
-- `make strict` is clean. Part layout 55 of 55. Expansion diff green with its population re-pinned (852 blocks). Admitted patterns 105, unchanged. Limits 47 of 47, at 0c2681341.
+- Answers (`answers.py`, AddressSanitizer, every start and three beyond the end): 119 of the 3,437 moved texts of the settings default, `--engine=dfa` and `-e utf8`, 5,655,413 calls an arm on short texts and 470,682 on long ones. The new text, and the new text without its loops, equal main in every call; main equals libpcre2 in all 5,057,918 calls it was asked.
+- `make strict` is clean. Part layout 55 of 55. Expansion diff green with its population re-pinned (852 blocks). Admitted patterns 105, unchanged. Limits 47 of 47.
 - **Mended rows:** S6109, S6131 (header), S6134, S1112, S1125. Aimed again because their text moved: S6135, S6137, S6156, S6159, S6161.
 - **New rows:** S6150 to S6162. Each was planted in a copy of the tree, and each is red for its reason.
-- **Reach of every row** (R-2): @@REACH@@
+- **Reach of every row** (R-2): all rows were probed at 67e05469e: 1,711 reached, one not, S6109, which is mended. On the final sources I probed again every row that aims outside the kit, and the kit rows up to S4684: nothing undeclared is unreached. The kit rows after S4684 were not probed again. They run slowly, and nothing under memfn/src changed here.
 
 ## STATE AT HANDOFF
 
-- Everything is committed on lane/walkfix. Nothing of mine runs on the box. Jobs 121 and 122 are in the queue; their programs in scratch/walkfix/job121 and job122 must stay until they have run.
+- Everything is committed on lane/walkfix. Nothing of mine runs on the box. owed: 121-walkfix-lists-gcc 122-walkfix-long-gcc. Both are in the queue; their programs in scratch/walkfix/job121 and job122 must stay until they have run. About 7 GB lie in scratch/walkfix, most of it copies of the tree with planted bugs; after the two verdicts all of it can go.
 - The cloud runs `test` and `mechrows` are started from the tip as my last act; the handback names the branches. I ran no suite of the full set here.
 - **For the owner:** lists in small letters with three or four first letters end at 464 to 523 words, main at 600+. `again.patch` cures it, and so does `drop_f2.patch` (600+ with each, measured).
 - **Doubts.**
