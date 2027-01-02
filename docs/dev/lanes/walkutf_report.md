@@ -134,7 +134,9 @@ The steps of the slow ones are `switch`; the new text has the table there. What 
 
 ## STATE AT HANDOFF
 
-OWED: cloud runs and 130-walkutf-k294sweep-gcc
+OWED: none
+
+Still to be read by main: the cloud runs, and job 130-walkutf-k294sweep-gcc, which answers R-4 (c).
 
 Last entry applied: **R-6**.
 
