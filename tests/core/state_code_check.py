@@ -158,6 +158,8 @@ FLAT = ('--analysis', 'flat', '-I', WORK)
 FORMS = [   # (pattern, levers, a step of most states a table, the newline in a loop)
     (b'^.*(?:%s)' % W8, (), True, False), (rb'\G.*?(?:%s)' % W8, (), True, False), (b'^[a-z]*(?:%s)$' % W8, (), True, False), (b'(?m)^.*(%s)$' % W8, (), True, False),
     (b'^.*(%s)' % W8, (), True, False),                                                           # with the walk that finds its group
+    (b'^.*(?:error|warning|fatal)', (), False, False), (b'(?m)^.*(?:error|warning|fatal|panic)', (), False, False),  # three and four first letters: the free run has too few ways (review r457 F2)
+    (rb'^\d{4}-\d\d-\d\d .*(?:%s)' % W8, (), True, False),                                         # the free run decides, not what stands in front of it
     (b'^.*(?:%s)' % W8, ('-e', 'utf8'), True, False), (b'^[a-z]*(?:%s)$' % W8, ('-e', 'utf8'), True, False),      # no byte rates: by the number of ways
     (b'^.*(?:%s)' % W8, FLAT, True, False), (b'^[a-z]*(?:%s)$' % W8, FLAT, True, False),                             # flat rates answer as none
     ('^.*(?:ошибка|сбой|паника|тревога|запрет|авария|утечка|разрыв)'.encode(), ('-e', 'utf8'), True, False),   # words of two-byte letters

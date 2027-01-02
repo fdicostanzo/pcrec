@@ -525,8 +525,21 @@ static bool many_choices(const CodeState *s, const int *on)
     return n >= PCREC_WORDLIST_MIN_WAYS;
 }
 
+/* The state of `todo[0..n)` a walk stands in most: of those where bytes stay the one that
+ * most steps lead back to, `into[s]` of them; -1: bytes stay in none. In a search for words
+ * behind a free run that is the run. It is the start itself unless something fixed stands
+ * in front. */
+static int home_of(const int *todo, int n, const int *into, const uint8_t *stays)
+{
+    int home = -1;
+    for (int i = 0; i < n; i++)
+        if (stays[todo[i]] && (home < 0 || into[todo[i]] > into[home])) home = todo[i];
+    return home;
+}
+
 /* Is the machine, walked from the start `c[0..n)`, a search for many words at once:
- * is the next step hard to guess in more than half of its states?
+ * is the next step hard to guess in more than half of its states, and in the one it stands
+ * in most (`home_of`)?
  *
  * It is asked of the whole walk, for a state alone does not tell: a filter over lines
  * (`.*&.*ERROR.*&~.*healthcheck.*`) has two such states among 29, and a table for
@@ -534,13 +547,20 @@ static bool many_choices(const CodeState *s, const int *on)
  * the 18,827 patterns of docs/dev/lanes/walkmend_evidence/states.txt the lists have
  * 97 to 100 % such states, every other pattern with byte rates 28 % or less.
  *
+ * WHY THE HOME TOO: in words of three or four first letters the states inside the words
+ * have five ways on, for the way back counts as one, and the free run itself, where nearly
+ * every byte of a text is read, has three or four. The tables then stand where the walk is
+ * not, and cost 20 to 30 % more instructions (review r457 F2).
+ *
  * Where no rates tell bytes apart (`-e utf8`, which has none, or flat ones) the number
  * of ways is all there is, and it does not do: under utf8 `.` alone has seven, so that
  * `^.*healthcheck` has five or more in 65 % of its states. There a QUARTER of the states
  * must have many ways to states with a choice of their own. Of the walks with many ways
  * in half of their states, those of one word behind a free run have no such state and
  * two words have 11 % at most; eight words and more have 29 % and up, letters of two
- * bytes included (docs/dev/lanes/walkutf_report.md).
+ * bytes included (docs/dev/lanes/walkutf_report.md). The home is not asked there: under
+ * utf8 that of `.` always has many ways, and that of words in two-byte letters has one or
+ * two, which go to hundreds of letters.
  *
  * The rates are asked for last, since an artifact names the rates it was made with. */
 static bool word_list(CodeWriter *w, const CodeStart *c, int n)
@@ -550,6 +570,8 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
     uint8_t *seen = pcrec_scope_calloc(&sc, room, 1);
     int *todo = pcrec_scope_calloc(&sc, room, sizeof *todo);
     int *on = pcrec_scope_calloc(&sc, room, sizeof *on);
+    int *into = pcrec_scope_calloc(&sc, room, sizeof *into);
+    uint8_t *stays = pcrec_scope_calloc(&sc, room, 1);
     int all = 0, many = 0, hard = 0, choices = 0;
     for (int i = 0; i < n; i++)
         for (int k = 0; k < c[i].nway; k++) reach(c[i].way[k].go.to, seen, todo, &all);
@@ -557,7 +579,11 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
         const CodeState *s = ask(w, todo[i], &w->next);
         on[todo[i]] = ways_on(s);
         many += on[todo[i]] >= PCREC_WORDLIST_MIN_WAYS;
-        for (int k = 0; k < s->nway; k++) reach(s->way[k].go.to, seen, todo, &all);
+        stays[todo[i]] = !none(s->stay);
+        for (int k = 0; k < s->nway; k++) {
+            reach(s->way[k].go.to, seen, todo, &all);
+            if (s->way[k].go.to >= 0) into[s->way[k].go.to]++;
+        }
     }
     const bool ask_rates = many * 2 > all, tells = ask_rates && rates_tell(w);
     for (int i = 0; ask_rates && i < all; i++) {
@@ -565,6 +591,8 @@ static bool word_list(CodeWriter *w, const CodeStart *c, int n)
         if (tells) hard += spread(w, s);
         else       choices += many_choices(s, on);
     }
+    const int home = tells ? home_of(todo, all, into, stays) : -1;
+    if (home >= 0 && !spread(w, ask(w, home, &w->next))) hard = 0;
     pcrec_scope_close(&sc);
     return hard * 2 > all || choices * 4 > all;
 }
