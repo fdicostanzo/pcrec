@@ -1,6 +1,9 @@
 NOT FILED. Draft for gcc.gnu.org/bugzilla, product gcc, component tree-optimization, version 15.2.0, keyword compile-time-hog.
 
-Summary: compile time exponential in the number of mutually dependent PHIs in VRP (fold_using_range::range_of_phi), state machine written with switch and goto
+Summary: [15/16 Regression?] compile time exponential in the number of mutually dependent PHIs in VRP (fold_using_range::range_of_phi), switch/goto state machine; trunk is fine
+
+This is already cured on trunk. The report asks for a testcase and, if the change is suitable, for a backport to the 15 and 16 branches.
+[BEFORE FILING: put "Regression" in the title only if an older release, for instance 12 to 14, compiles repro.c quickly; otherwise drop it.]
 
 The attached function does not finish compiling at -O2, -O3, -Os or -Oz. It has 18 labels, each with a switch that can jump to all
 of them, and one variable x that only ever holds the constants 1 and 2.
@@ -53,15 +56,15 @@ What helps: -fno-tree-vrp; --param=vrp-block-limit=10; -fdisable-tree-evrp (0.16
 What does not: -fno-thread-jumps, -fno-tree-dominator-opts, -fno-jump-tables, --param=ranger-recompute-depth=1,
 --param=ranger-logical-depth=1, --param=transitive-relations-work-bound=0.
 
-Possibly fixed on trunk: r17-2181-g604a45f7490998 (PR125758, "Split ranger timestamp into 2 values") tells a value that was
-calculated again from one that changed. PR125758 is about deep recursion, not about time. The change is not in the gcc-16 branch (16.2.1)
-as of 2027-01-01. If it cures this, the request is for a testcase and, if it is suitable, a backport.
+Trunk does not have the problem. Which change cured it is not confirmed by a bisection. The likely one is r17-2181-g604a45f7490998
+(PR125758, "Split ranger timestamp into 2 values"), which tells a value that was calculated again from one that changed. PR125758 is
+about deep recursion, not about time. The change is not in the gcc-16 branch (16.2.1) as of 2027-01-01.
 
 Searched and not the same, as far as I can tell: PR128905 and PR129117 (exponential through two-operand statements; this function has none
 on x), PR127094 (repeated visits in the PHI analyzer), PR128082 (FRE, switch dispatch loop), PR121206 (bitmasks of ranges).
 
-Also seen with gcc 16.2 on x86-64 at -O3 (Compiler Explorer, 2027-01-01): stopped by its limit of 20 s. All figures above are from 15.2.0.
-[BEFORE FILING: run it on trunk, and on 16.2 with -fno-tree-vrp; if trunk does not have it, rewrite the summary.]
+Other versions, x86-64 at -O3 on Compiler Explorer, 2027-01-01: 16.2 is stopped by its limit of 20 s; trunk finishes at once.
+All figures above are from 15.2.0.
 
 $ gcc -v
 Using built-in specs.

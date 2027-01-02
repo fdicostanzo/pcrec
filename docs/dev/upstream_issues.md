@@ -1372,7 +1372,7 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 - **Cause, by trace and by reading**: the range of each label's PHI is calculated about 5,000 times at 9 labels; in gcc 15 a recalculation
   makes the dependent PHIs stale even when nothing changed.
 - **Upstream**: no report of this symptom found (Bugzilla, 2027-01-01). Trunk's r17-2181 (PR125758) changes that rule, so gcc 17 may be
-  cured; not tried. The gcc-16 branch does not have the change. The owner ran it on Compiler Explorer (2027-01-01): 16.2 at -O3 is stopped after 20 s. Trunk: not tried yet.
+  cured; not tried. The gcc-16 branch does not have the change. The owner ran it on Compiler Explorer (2027-01-01): 16.2 at -O3 is stopped after 20 s. Trunk finishes at once: CURED for gcc 17; the report would ask for a testcase and a backport.
 - **Draft of the report**: docs/dev/lanes/gcchang_evidence/report_draft.txt.
 - **Impact on pcrec**: the `switch` row of the DFA writer on lane/walkutf (15df3b2e1) reaches it at 5 to 6 non-Latin words before `\z` with
   a second branch; main at abi 124 writes those patterns without a `switch`. What not to write: docs/dev/lanes/gcchang_report.md.
