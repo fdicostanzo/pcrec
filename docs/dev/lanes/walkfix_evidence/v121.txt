@@ -1,0 +1,165 @@
+arm-cells 3332 of 3332, without twelve placements: 0; arms not at every offset equally often: 0 []
+
+cells with fewer than 1,024 different texts, which the processor learns: 136 of 566; by themselves, in nothing below
+  learnt: 3 E                             28 cells      34.7 to     36.3     +0.3 cycles   +1.0 %  noise   0.4,  0.9 %  wrong   0.59 to   0.57  instr     77 to     78  even
+  learnt: 3 PM                            29 cells     187.0 to    175.5     +5.1 cycles   +3.3 %  noise   1.6,  1.0 %  wrong   2.46 to   2.45  instr    334 to    373  DEARER
+  learnt: 4 E                             20 cells      40.1 to     42.0     +0.5 cycles   +1.0 %  noise   0.3,  0.7 %  wrong   0.69 to   0.70  instr     78 to     80  even
+  learnt: 4 PM                            22 cells     229.7 to    224.0     -4.6 cycles   -2.1 %  noise   1.5,  0.7 %  wrong   4.59 to   4.61  instr    343 to    362  CHEAPER
+
+F2: the text of 5f2d750ff against the text with the fix, on the 289 cells of 61 patterns that the fix moves. DEARER speaks for the fix.
+ by first letters
+  3                                      171 cells     257.7 to    269.4     +7.2 cycles   +2.4 %  noise   2.0,  0.5 %  wrong   6.56 to   6.30  instr    343 to    401  DEARER
+  4                                      118 cells     346.5 to    349.8     -1.9 cycles   -0.4 %  noise   2.8,  0.5 %  wrong  10.41 to  10.42  instr    378 to    407  even
+ by first letters, text
+  3 E                                      6 cells      38.0 to     39.3     +1.6 cycles   +4.3 %  noise   0.2,  0.6 %  wrong   0.85 to   0.86  instr     46 to     53  DEARER
+  3 L                                     36 cells     187.5 to    194.7     +5.9 cycles   +2.9 %  noise   1.3,  0.6 %  wrong   5.08 to   4.70  instr    239 to    269  DEARER
+  3 M                                     36 cells     267.9 to    273.9     +9.1 cycles   +3.3 %  noise   1.6,  0.6 %  wrong   6.43 to   6.19  instr    398 to    460  DEARER
+  3 PF                                    36 cells     242.2 to    248.6     +3.6 cycles   +1.3 %  noise   1.3,  0.5 %  wrong   6.73 to   6.47  instr    308 to    349  even
+  3 PM                                     7 cells     238.0 to    239.2     -0.0 cycles   -0.0 %  noise   1.7,  0.8 %  wrong   5.35 to   5.26  instr    341 to    364  even
+  3 T                                     14 cells   49385.6 to  49956.4   +998.4 cycles   +2.1 %  noise 238.2,  0.5 %  wrong 1303.19 to 1204.73  instr  61206 to  75478  DEARER
+  3 W                                     36 cells   17769.7 to  18178.8   +238.5 cycles   +3.1 %  noise 123.4,  0.8 %  wrong 462.69 to 463.12  instr  23681 to  27353  DEARER
+  4 E                                      5 cells      44.7 to     47.2     +2.5 cycles   +5.7 %  noise   0.2,  0.4 %  wrong   1.10 to   1.11  instr     47 to     55  DEARER
+  4 L                                     25 cells     266.1 to    260.0     -0.9 cycles   -0.4 %  noise   1.2,  0.4 %  wrong   7.68 to   7.49  instr    248 to    268  even
+  4 M                                     25 cells     346.6 to    343.7     -5.4 cycles   -1.6 %  noise   1.1,  0.3 %  wrong   9.18 to   8.93  instr    417 to    455  even
+  4 PF                                    25 cells     346.1 to    352.8     -2.4 cycles   -0.7 %  noise   3.3,  0.9 %  wrong  10.61 to  10.66  instr    320 to    350  even
+  4 PM                                     3 cells     281.2 to    280.1     +2.2 cycles   +0.8 %  noise   2.5,  0.9 %  wrong   6.61 to   6.55  instr    344 to    352  even
+  4 T                                     10 cells   63848.1 to  60437.7  -3290.7 cycles   -5.1 %  noise 559.4,  0.9 %  wrong 1714.41 to 1687.89  instr  65345 to  74253  CHEAPER
+  4 W                                     25 cells   26234.0 to  25897.8    +46.6 cycles   +1.5 %  noise 143.4,  0.7 %  wrong 791.01 to 790.78  instr  24442 to  26937  even
+ by first letters, words
+  3 12                                    26 cells     258.8 to    259.6     +2.4 cycles   +0.7 %  noise   1.3,  0.5 %  wrong   6.42 to   6.44  instr    343 to    392  even
+  3 3                                     36 cells     260.7 to    272.7    +11.4 cycles   +3.1 %  noise   5.2,  0.9 %  wrong   6.63 to   6.40  instr    359 to    439  DEARER
+  3 4                                     23 cells     254.3 to    271.2     +8.2 cycles   +3.1 %  noise   8.1,  0.8 %  wrong   6.50 to   6.23  instr    372 to    420  DEARER
+  3 5                                     23 cells     257.2 to    267.3     +9.6 cycles   +2.9 %  noise   2.4,  0.5 %  wrong   6.65 to   6.36  instr    367 to    418  DEARER
+  3 6                                     23 cells     267.7 to    270.9     +4.7 cycles   +2.0 %  noise   7.9,  1.4 %  wrong   6.60 to   6.30  instr    333 to    415  even
+  3 8                                     40 cells     258.7 to    264.9     +5.0 cycles   +1.3 %  noise   1.7,  0.5 %  wrong   6.63 to   6.24  instr    341 to    391  even
+  4 12                                    26 cells     344.1 to    339.8     +0.4 cycles   +0.1 %  noise   1.9,  0.5 %  wrong   9.97 to   9.69  instr    348 to    393  even
+  4 4                                     23 cells     344.3 to    357.3    +10.0 cycles   +2.6 %  noise   4.2,  0.6 %  wrong  10.72 to  10.78  instr    404 to    452  DEARER
+  4 5                                     23 cells     352.6 to    343.7     -4.3 cycles   -1.3 %  noise   3.2,  0.6 %  wrong  10.40 to  10.42  instr    382 to    432  even
+  4 6                                     23 cells     350.7 to    350.7     -6.1 cycles   -0.7 %  noise   2.3,  0.5 %  wrong  10.43 to  10.42  instr    410 to    431  even
+  4 8                                     23 cells     351.5 to    352.9     -3.6 cycles   -1.5 %  noise   4.8,  0.6 %  wrong  10.49 to  10.46  instr    374 to    395  even
+ by form
+  (?i)^.*(..)                             47 cells     280.6 to    288.3     +6.3 cycles   +1.7 %  noise   2.4,  0.8 %  wrong   7.40 to   7.49  instr    343 to    352  even
+  (?m)^.*(..)                             58 cells     344.7 to    338.5     -6.5 cycles   -2.2 %  noise   2.9,  0.5 %  wrong   9.14 to   8.98  instr    393 to    470  CHEAPER
+  (?m)^[^,]*(..)$                         55 cells     337.5 to    315.4     +2.3 cycles   +0.8 %  noise   2.8,  0.5 %  wrong   6.78 to   6.27  instr    402 to    476  even
+  (?m)^[^,]*(..)                          11 cells     257.7 to    265.3     +1.2 cycles   +0.5 %  noise   7.9,  0.3 %  wrong   6.75 to   6.23  instr    388 to    482  even
+  (?s)^.*(..)$                             8 cells     246.9 to    259.1    +10.9 cycles   +3.9 %  noise   5.9,  0.7 %  wrong   7.12 to   6.21  instr    318 to    397  DEARER
+  ^.*(..)                                 47 cells     270.7 to    275.2     +0.3 cycles   +0.1 %  noise   4.2,  0.8 %  wrong   6.75 to   6.76  instr    343 to    349  even
+  ^[^,]*(..)$                              8 cells     281.9 to    287.0     +8.8 cycles   +2.7 %  noise   7.1,  2.5 %  wrong   7.17 to   7.15  instr    365 to    405  DEARER
+  ^[a-z]*(..)$                            55 cells     321.7 to    331.0     +6.8 cycles   +2.3 %  noise   2.2,  0.6 %  wrong   8.85 to   9.56  instr    319 to    356  DEARER
+ by first letters, form
+  3 (?i)^.*(..)                           26 cells     243.1 to    251.2     +6.9 cycles   +2.6 %  noise   2.2,  0.7 %  wrong   6.32 to   6.35  instr    342 to    356  DEARER
+  3 (?m)^.*(..)                           32 cells     265.7 to    271.3     +9.6 cycles   +2.2 %  noise   1.7,  0.4 %  wrong   7.17 to   6.48  instr    382 to    471  DEARER
+  3 (?m)^[^,]*(..)$                       30 cells     255.2 to    268.8    +13.7 cycles   +3.5 %  noise   6.2,  0.6 %  wrong   6.63 to   6.13  instr    377 to    469  DEARER
+  3 (?m)^[^,]*(..)                        11 cells     257.7 to    265.3     +1.2 cycles   +0.5 %  noise   7.9,  0.3 %  wrong   6.75 to   6.23  instr    388 to    482  even
+  3 (?s)^.*(..)$                           8 cells     246.9 to    259.1    +10.9 cycles   +3.9 %  noise   5.9,  0.7 %  wrong   7.12 to   6.21  instr    318 to    397  DEARER
+  3 ^.*(..)                               26 cells     245.9 to    249.7     +2.4 cycles   +1.0 %  noise   4.9,  0.8 %  wrong   6.06 to   6.16  instr    342 to    356  even
+  3 ^[^,]*(..)$                            8 cells     281.9 to    287.0     +8.8 cycles   +2.7 %  noise   7.1,  2.5 %  wrong   7.17 to   7.15  instr    365 to    405  DEARER
+  3 ^[a-z]*(..)$                          30 cells     298.8 to    303.8     +6.2 cycles   +2.7 %  noise   2.2,  0.6 %  wrong   8.60 to   9.10  instr    315 to    372  DEARER
+  4 (?i)^.*(..)                           21 cells     346.6 to    352.9     +5.5 cycles   +1.3 %  noise   3.3,  0.8 %  wrong   9.30 to   9.33  instr    348 to    352  even
+  4 (?m)^.*(..)                           26 cells     372.6 to    353.0    -18.5 cycles   -4.3 %  noise   4.3,  0.7 %  wrong  10.97 to  10.69  instr    409 to    467  CHEAPER
+  4 (?m)^[^,]*(..)$                       25 cells     338.4 to    320.2    -20.2 cycles   -5.3 %  noise   2.5,  0.6 %  wrong   9.60 to   9.21  instr    406 to    482  CHEAPER
+  4 ^.*(..)                               21 cells     339.1 to    341.7     -0.9 cycles   -0.4 %  noise   4.2,  0.7 %  wrong   8.72 to   8.70  instr    343 to    346  even
+  4 ^[a-z]*(..)$                          25 cells     437.7 to    447.9     +8.7 cycles   +2.3 %  noise   2.1,  0.5 %  wrong  13.27 to  13.76  instr    326 to    356  DEARER
+ by text
+  E                                       11 cells      39.1 to     39.8     +1.8 cycles   +4.8 %  noise   0.2,  0.5 %  wrong   0.86 to   0.87  instr     47 to     53  DEARER
+  L                                       61 cells     233.6 to    235.0     +3.4 cycles   +1.9 %  noise   1.2,  0.6 %  wrong   6.65 to   6.68  instr    244 to    269  even
+  M                                       61 cells     314.1 to    304.1     +4.4 cycles   +1.2 %  noise   1.5,  0.5 %  wrong   8.46 to   8.33  instr    408 to    459  even
+  PF                                      61 cells     296.2 to    299.0     +2.0 cycles   +0.8 %  noise   1.8,  0.6 %  wrong   8.55 to   8.77  instr    315 to    349  even
+  PM                                      10 cells     238.4 to    243.7     +0.6 cycles   +0.3 %  noise   1.9,  0.8 %  wrong   5.41 to   5.35  instr    342 to    364  even
+  T                                       24 cells   52094.8 to  51468.5  -1752.8 cycles   -3.3 %  noise 286.1,  0.6 %  wrong 1380.52 to 1286.01  instr  62071 to  75478  CHEAPER
+  W                                       61 cells   18309.5 to  18742.8   +165.2 cycles   +2.3 %  noise 127.5,  0.7 %  wrong 542.49 to 469.65  instr  23682 to  27147  DEARER
+ by first letters: {3: 'for', 4: 'mixed'}
+
+5f2d750ff against main, all lists, by first letters and by form
+  12                                      26 cells     563.9 to    607.8    +52.9 cycles   +8.8 %  noise   3.7,  0.4 %  wrong  17.80 to  18.88  instr    361 to    424  DEARER
+  2                                       23 cells     289.7 to    243.4    -52.1 cycles  -15.0 %  noise   1.2,  0.4 %  wrong   6.90 to   6.59  instr    424 to    390  CHEAPER
+  3                                      171 cells     302.8 to    269.4    -31.9 cycles   -7.5 %  noise   2.0,  0.5 %  wrong   7.24 to   6.30  instr    380 to    401  CHEAPER
+  4                                      118 cells     378.7 to    349.8    -18.3 cycles   -2.1 %  noise   2.8,  0.5 %  wrong   9.67 to  10.42  instr    392 to    407  CHEAPER
+  5                                       26 cells     402.4 to    397.5     -2.4 cycles   -0.3 %  noise   2.5,  0.5 %  wrong  11.13 to  10.98  instr    366 to    386  even
+  6                                       26 cells     446.2 to    452.2    +10.6 cycles   +3.6 %  noise   3.0,  0.4 %  wrong  12.44 to  12.29  instr    367 to    417  DEARER
+  8                                       40 cells     442.1 to    461.6    +33.4 cycles   +8.1 %  noise   3.6,  0.5 %  wrong  13.11 to  12.92  instr    372 to    411  DEARER
+  (?i)^.*(..)                             71 cells     346.3 to    350.7    -11.2 cycles   -1.9 %  noise   2.4,  0.5 %  wrong   9.18 to   9.30  instr    338 to    349  even
+  (?m)^.*(..)                             87 cells     409.5 to    418.1    -16.4 cycles   -2.6 %  noise   3.9,  0.5 %  wrong  11.27 to  10.89  instr    422 to    471  CHEAPER
+  (?m)^[^,]*(..)$                         80 cells     443.1 to    414.3    -48.5 cycles   -9.6 %  noise   3.6,  0.5 %  wrong  12.36 to   9.22  instr    428 to    482  CHEAPER
+  (?m)^[^,]*(..)                          17 cells     389.4 to    414.3     -9.2 cycles   -3.7 %  noise   3.7,  0.6 %  wrong  11.65 to   6.28  instr    433 to    482  CHEAPER
+  (?s)^.*(..)$                            12 cells     317.9 to    280.8    -13.1 cycles   -5.8 %  noise   1.9,  0.4 %  wrong   7.79 to   7.30  instr    374 to    408  CHEAPER
+  ^.*(..)                                 71 cells     344.4 to    341.5    -13.2 cycles   -3.4 %  noise   3.5,  0.6 %  wrong   9.06 to   8.70  instr    338 to    349  CHEAPER
+  ^[^,]*(..)$                             12 cells     350.7 to    307.3    -29.6 cycles   -9.5 %  noise   4.5,  0.7 %  wrong   9.01 to   8.62  instr    379 to    410  CHEAPER
+  ^[a-z]*(..)$                            80 cells     383.6 to    334.9     -2.8 cycles   -2.8 %  noise   1.7,  0.6 %  wrong  10.16 to  11.02  instr    330 to    356  CHEAPER
+  E                                       16 cells      47.3 to     46.2     -2.3 cycles   -4.7 %  noise   0.7,  1.3 %  wrong   0.89 to   1.01  instr     72 to     53  CHEAPER
+  L                                       89 cells     245.2 to    251.8     +1.9 cycles   +0.7 %  noise   1.2,  0.5 %  wrong   6.23 to   6.85  instr    268 to    268  even
+  M                                       89 cells     383.3 to    332.0    -33.0 cycles   -9.8 %  noise   1.3,  0.4 %  wrong   9.86 to   8.83  instr    428 to    456  CHEAPER
+  PF                                      89 cells     340.7 to    314.6     -6.5 cycles   -2.2 %  noise   1.8,  0.5 %  wrong   9.04 to   9.84  instr    330 to    349  CHEAPER
+  PM                                      23 cells     365.3 to    346.1     +3.5 cycles   +1.0 %  noise   1.6,  0.5 %  wrong   9.62 to   9.30  instr    338 to    352  even
+  T                                       35 cells   65288.1 to  58255.6  -6128.6 cycles   -8.3 %  noise 286.9,  0.5 %  wrong 1713.51 to 1574.74  instr  66054 to  74849  CHEAPER
+  W                                       89 cells   25370.9 to  22479.9   -653.2 cycles   -7.3 %  noise 107.7,  0.6 %  wrong 705.37 to 637.95  instr  23467 to  26624  CHEAPER
+
+with the fix against main, all lists, by first letters and by form
+  12                                      26 cells     563.9 to    607.8    +52.9 cycles   +8.8 %  noise   3.7,  0.4 %  wrong  17.80 to  18.88  instr    361 to    424  DEARER
+  2                                       23 cells     289.7 to    243.4    -52.1 cycles  -15.0 %  noise   1.2,  0.4 %  wrong   6.90 to   6.59  instr    424 to    390  CHEAPER
+  3                                      171 cells     302.8 to    257.7    -40.5 cycles   -9.9 %  noise   1.8,  0.5 %  wrong   7.24 to   6.56  instr    380 to    343  CHEAPER
+  4                                      118 cells     378.7 to    346.5    -20.3 cycles   -2.9 %  noise   2.3,  0.4 %  wrong   9.67 to  10.41  instr    392 to    378  CHEAPER
+  5                                       26 cells     402.4 to    397.5     -2.4 cycles   -0.3 %  noise   2.5,  0.5 %  wrong  11.13 to  10.98  instr    366 to    386  even
+  6                                       26 cells     446.2 to    452.2    +10.6 cycles   +3.6 %  noise   3.0,  0.4 %  wrong  12.44 to  12.29  instr    367 to    417  DEARER
+  8                                       40 cells     442.1 to    461.6    +33.4 cycles   +8.1 %  noise   3.6,  0.5 %  wrong  13.11 to  12.92  instr    372 to    411  DEARER
+  (?i)^.*(..)                             71 cells     346.3 to    342.8    -17.6 cycles   -3.4 %  noise   2.1,  0.5 %  wrong   9.18 to   9.27  instr    338 to    341  CHEAPER
+  (?m)^.*(..)                             87 cells     409.5 to    418.1    -12.1 cycles   -3.6 %  noise   3.9,  0.4 %  wrong  11.27 to  11.06  instr    422 to    410  CHEAPER
+  (?m)^[^,]*(..)$                         80 cells     443.1 to    349.4    -40.4 cycles   -7.8 %  noise   2.2,  0.5 %  wrong  12.36 to   9.54  instr    428 to    438  CHEAPER
+  (?m)^[^,]*(..)                          17 cells     389.4 to    345.7    -10.4 cycles   -4.2 %  noise   1.7,  0.5 %  wrong  11.65 to   6.80  instr    433 to    412  CHEAPER
+  (?s)^.*(..)$                            12 cells     317.9 to    274.4    -16.9 cycles   -7.1 %  noise   1.9,  0.3 %  wrong   7.79 to   7.97  instr    374 to    364  CHEAPER
+  ^.*(..)                                 71 cells     344.4 to    338.9    -16.8 cycles   -4.9 %  noise   2.2,  0.5 %  wrong   9.06 to   8.72  instr    338 to    341  CHEAPER
+  ^[^,]*(..)$                             12 cells     350.7 to    300.4    -38.5 cycles  -11.6 %  noise   6.1,  1.4 %  wrong   9.01 to   8.67  instr    379 to    390  CHEAPER
+  ^[a-z]*(..)$                            80 cells     383.6 to    331.2     -5.7 cycles   -4.2 %  noise   2.1,  0.6 %  wrong  10.16 to  10.75  instr    330 to    317  CHEAPER
+  E                                       16 cells      47.3 to     44.3     -3.1 cycles   -6.8 %  noise   0.7,  1.3 %  wrong   0.89 to   1.00  instr     72 to     47  CHEAPER
+  L                                       89 cells     245.2 to    241.8     -1.7 cycles   -0.7 %  noise   1.0,  0.4 %  wrong   6.23 to   6.79  instr    268 to    248  even
+  M                                       89 cells     383.3 to    332.7    -37.7 cycles  -10.4 %  noise   1.5,  0.5 %  wrong   9.86 to   8.74  instr    428 to    412  CHEAPER
+  PF                                      89 cells     340.7 to    335.4    -10.3 cycles   -3.1 %  noise   1.5,  0.5 %  wrong   9.04 to  10.01  instr    330 to    315  CHEAPER
+  PM                                      23 cells     365.3 to    346.1     +3.5 cycles   +1.0 %  noise   1.7,  0.6 %  wrong   9.62 to   9.30  instr    338 to    343  even
+  T                                       35 cells   65288.1 to  61341.7  -5281.2 cycles   -7.8 %  noise 274.4,  0.5 %  wrong 1713.51 to 1598.09  instr  66054 to  63693  CHEAPER
+  W                                       89 cells   25370.9 to  21710.8   -741.7 cycles   -6.4 %  noise  74.0,  0.3 %  wrong 705.37 to 617.20  instr  23467 to  23680  CHEAPER
+
+5f2d750ff against unit C, all lists, by first letters and by form
+  12                                      26 cells     661.9 to    607.8    -68.6 cycles   -8.4 %  noise   2.7,  0.4 %  wrong  19.62 to  18.88  instr    431 to    424  CHEAPER
+  2                                       23 cells     243.4 to    243.4     +0.0 cycles   +0.0 %  noise   0.5,  0.2 %  wrong   6.59 to   6.59  instr    390 to    390  even
+  3                                      171 cells     257.7 to    269.4     +7.2 cycles   +2.4 %  noise   2.0,  0.5 %  wrong   6.56 to   6.30  instr    343 to    401  DEARER
+  4                                      118 cells     346.5 to    349.8     -1.9 cycles   -0.4 %  noise   2.8,  0.5 %  wrong  10.41 to  10.42  instr    378 to    407  even
+  5                                       26 cells     426.7 to    397.5    -36.7 cycles   -7.3 %  noise   2.5,  0.5 %  wrong  12.63 to  10.98  instr    378 to    386  CHEAPER
+  6                                       26 cells     480.4 to    452.2    -28.4 cycles   -7.0 %  noise   3.0,  0.4 %  wrong  14.33 to  12.29  instr    388 to    417  CHEAPER
+  8                                       40 cells     508.3 to    461.6    -44.9 cycles   -9.7 %  noise   3.6,  0.5 %  wrong  14.90 to  12.92  instr    396 to    411  CHEAPER
+  (?i)^.*(..)                             71 cells     342.8 to    350.7     +5.1 cycles   +1.4 %  noise   2.4,  0.5 %  wrong   9.26 to   9.30  instr    359 to    349  even
+  (?m)^.*(..)                             87 cells     389.0 to    418.1     -7.1 cycles   -2.6 %  noise   2.8,  0.5 %  wrong  11.23 to  10.89  instr    408 to    471  CHEAPER
+  (?m)^[^,]*(..)$                         80 cells     349.4 to    414.3     +0.0 cycles   +0.0 %  noise   3.6,  0.5 %  wrong   9.60 to   9.22  instr    414 to    482  even
+  (?m)^[^,]*(..)                          17 cells     345.7 to    414.3     +0.2 cycles   +0.1 %  noise   3.7,  0.6 %  wrong   6.80 to   6.28  instr    388 to    482  even
+  (?s)^.*(..)$                            12 cells     294.6 to    280.8     +2.4 cycles   +0.7 %  noise   1.9,  0.4 %  wrong   9.07 to   7.30  instr    355 to    408  even
+  ^.*(..)                                 71 cells     338.9 to    341.5     +0.0 cycles   +0.0 %  noise   3.5,  0.6 %  wrong   8.67 to   8.70  instr    370 to    349  even
+  ^[^,]*(..)$                             12 cells     322.5 to    307.3     +5.7 cycles   +2.0 %  noise   5.2,  0.9 %  wrong   9.52 to   8.62  instr    393 to    410  DEARER
+  ^[a-z]*(..)$                            80 cells     331.2 to    334.9     +2.7 cycles   +1.3 %  noise   2.3,  0.6 %  wrong  10.75 to  11.02  instr    326 to    356  even
+  E                                       16 cells      44.3 to     46.2     +1.1 cycles   +2.8 %  noise   0.2,  0.5 %  wrong   1.03 to   1.01  instr     47 to     53  DEARER
+  L                                       89 cells     241.8 to    251.8     +0.0 cycles   +0.0 %  noise   1.2,  0.5 %  wrong   6.79 to   6.85  instr    257 to    268  even
+  M                                       89 cells     332.7 to    332.0     +1.6 cycles   +0.6 %  noise   1.4,  0.4 %  wrong   8.74 to   8.83  instr    414 to    456  even
+  PF                                      89 cells     335.4 to    314.6     -0.1 cycles   -0.0 %  noise   1.8,  0.5 %  wrong  10.10 to   9.84  instr    319 to    349  even
+  PM                                      23 cells     328.5 to    346.1    +17.6 cycles   +5.4 %  noise   1.7,  0.7 %  wrong   7.59 to   9.30  instr    359 to    352  DEARER
+  T                                       35 cells   61341.7 to  58255.6  -1661.1 cycles   -3.2 %  noise 286.9,  0.5 %  wrong 1598.09 to 1574.74  instr  63693 to  74849  CHEAPER
+  W                                       89 cells   21710.8 to  22479.9   +107.9 cycles   +1.6 %  noise 107.7,  0.6 %  wrong 617.20 to 637.95  instr  23738 to  26624  even
+
+F3: a free run that holds the newline, and `$`; lists that stay lists with the fix: 28 cells
+  against main all                        28 cells     502.3 to    535.5     +4.9 cycles   +0.5 %  noise   4.9,  0.6 %  wrong  14.46 to  14.84  instr    410 to    495  even
+  against main L                           6 cells     380.7 to    376.2     +9.2 cycles   +3.3 %  noise   5.0,  1.2 %  wrong  11.07 to   9.75  instr    366 to    438  DEARER
+  against main M                           6 cells     454.8 to    446.1     +0.3 cycles   +0.1 %  noise   1.2,  0.3 %  wrong  12.90 to  11.43  instr    416 to    500  even
+  against main PF                          6 cells     437.9 to    438.4     +3.7 cycles   +1.0 %  noise   3.5,  0.7 %  wrong  12.74 to  12.58  instr    320 to    377  even
+  against main T                           4 cells   89722.8 to  93565.9  +2777.0 cycles   +2.6 %  noise 768.2,  0.9 %  wrong 2562.61 to 2527.56  instr  66312 to  85170  DEARER
+  against main W                           6 cells    1693.6 to   1754.7    +26.1 cycles   -0.7 %  noise  24.9,  0.5 %  wrong  46.04 to  44.24  instr   1429 to   1813  even
+  against main (?m)^[^,]*(..)$            20 cells     512.6 to    540.9    +11.0 cycles   +2.4 %  noise   5.5,  0.7 %  wrong  15.74 to  15.29  instr    410 to    524  DEARER
+  against main (?s)^.*(..)$                4 cells     422.4 to    424.2     +5.6 cycles   +0.5 %  noise   1.8,  0.2 %  wrong  12.15 to  11.68  instr    374 to    426  even
+  against main ^[^,]*(..)$                 4 cells     502.4 to    500.6     -1.8 cycles   -0.4 %  noise   4.5,  0.5 %  wrong  15.06 to  14.30  instr    381 to    433  even
+  against unit C all                      28 cells     574.1 to    535.5    -45.4 cycles  -10.0 %  noise   4.9,  0.5 %  wrong  16.34 to  14.84  instr    440 to    495  CHEAPER
+  against unit C L                         6 cells     432.5 to    376.2    -56.5 cycles  -13.7 %  noise   5.0,  1.2 %  wrong  12.28 to   9.75  instr    369 to    438  CHEAPER
+  against unit C M                         6 cells     470.7 to    446.1    -22.3 cycles   -5.0 %  noise   1.2,  0.2 %  wrong  12.64 to  11.43  instr    460 to    500  CHEAPER
+  against unit C PF                        6 cells     510.0 to    438.4    -71.5 cycles  -14.3 %  noise   2.3,  0.5 %  wrong  15.56 to  12.58  instr    354 to    377  CHEAPER
+  against unit C T                         4 cells   88316.0 to  93565.9  +4892.5 cycles   +5.9 %  noise 337.6,  0.4 %  wrong 2309.14 to 2527.56  instr  76153 to  85170  DEARER
+  against unit C W                         6 cells    1382.3 to   1754.7   +369.1 cycles  +28.5 %  noise  21.4,  0.7 %  wrong  28.26 to  44.24  instr   1563 to   1813  DEARER
+  against unit C (?m)^[^,]*(..)$          20 cells     636.0 to    540.9    -29.2 cycles   -4.4 %  noise   5.5,  0.5 %  wrong  17.42 to  15.29  instr    459 to    524  CHEAPER
+  against unit C (?s)^.*(..)$              4 cells     477.4 to    424.2    -57.9 cycles  -11.3 %  noise   1.4,  0.2 %  wrong  14.26 to  11.68  instr    402 to    426  CHEAPER
+  against unit C ^[^,]*(..)$               4 cells     574.4 to    500.6    -79.1 cycles  -14.1 %  noise   3.9,  0.6 %  wrong  16.91 to  14.30  instr    425 to    433  CHEAPER
+
+VERDICT: NARROWER {3: 'for', 4: 'mixed'}; F3 IS A LOSS

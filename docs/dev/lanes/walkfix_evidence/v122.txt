@@ -1,0 +1,186 @@
+arm-cells 900 of 900, without twelve placements: 0; arms not at every offset equally often: 0 []
+
+R-1a: with it against without, 95 cells
+ by set
+  Russian                                 19 cells     977.4 to    924.2    -36.3 cycles   -5.7 %  noise   2.3,  0.3 %  wrong   2.52 to   2.52  instr    671 to    627  CHEAPER
+  capitals                                19 cells     775.9 to    658.6    +28.4 cycles  +18.8 %  noise  10.3,  1.0 %  wrong   3.70 to   3.59  instr    423 to    442  DEARER
+  methods                                 19 cells     812.8 to    671.3    +34.5 cycles  +27.8 %  noise   1.5,  0.3 %  wrong   3.40 to   3.31  instr    430 to    443  DEARER
+  numbers                                 19 cells     880.9 to    770.9    +32.1 cycles  +11.2 %  noise  20.7,  1.0 %  wrong   5.40 to   5.41  instr    443 to    440  DEARER
+  three capitals                          19 cells     502.4 to    519.6    +29.7 cycles  +22.3 %  noise   3.0,  0.6 %  wrong   2.20 to   2.12  instr    378 to    448  DEARER
+ by text
+  ordinary                                65 cells     152.3 to    181.8    +34.5 cycles  +24.7 %  noise   2.0,  0.4 %  wrong   2.22 to   1.81  instr    356 to    440  DEARER
+  own                                     30 cells   18497.5 to  19012.7   -127.0 cycles   -9.1 %  noise  12.1,  0.3 %  wrong 606.66 to 604.84  instr  13772 to  12215  CHEAPER
+ by set, z
+  Russian L                                3 cells      99.3 to     83.8    -15.5 cycles  -15.6 %  noise   0.2,  0.3 %  wrong   1.26 to   1.43  instr    230 to    252  CHEAPER
+  Russian M                                3 cells     196.8 to    160.5    -31.1 cycles  -18.3 %  noise   0.9,  0.5 %  wrong   2.52 to   2.52  instr    481 to    497  CHEAPER
+  Russian N                                3 cells     987.7 to    948.2    -52.4 cycles   -4.5 %  noise   4.2,  0.4 %  wrong  30.41 to  30.24  instr    672 to    630  CHEAPER
+  Russian PF                               3 cells      90.8 to     61.1    -29.3 cycles  -32.2 %  noise   0.5,  0.5 %  wrong   0.00 to   0.00  instr    276 to    306  CHEAPER
+  Russian T                                1 cells   97445.7 to  95673.5  -1772.2 cycles   -1.8 %  noise 149.8,  0.2 %  wrong 2569.52 to 2575.18  instr 101251 to 106315  even
+  Russian W                                3 cells    6907.3 to   4293.7  -2612.2 cycles  -37.8 %  noise 647.0,  9.4 %  wrong   2.23 to   2.23  instr  20915 to  23487  CHEAPER
+  Russian X                                3 cells   71711.0 to  67961.2  -4080.0 cycles   -5.7 %  noise 254.8,  0.4 %  wrong 2177.55 to 2144.19  instr  48932 to  45690  CHEAPER
+  capitals L                               3 cells     118.8 to    141.0    +22.3 cycles  +18.8 %  noise   0.5,  0.4 %  wrong   2.95 to   2.42  instr    229 to    294  DEARER
+  capitals M                               3 cells     202.6 to    258.0    +42.9 cycles  +19.9 %  noise   3.6,  1.7 %  wrong   4.63 to   4.12  instr    405 to    501  DEARER
+  capitals N                               3 cells     780.2 to    688.3    -91.9 cycles  -11.8 %  noise   7.5,  1.0 %  wrong  24.38 to  23.43  instr    423 to    407  CHEAPER
+  capitals PF                              3 cells      61.6 to    112.3    +51.2 cycles  +83.9 %  noise   2.5,  2.6 %  wrong   0.00 to   0.00  instr    275 to    372  DEARER
+  capitals T                               1 cells   80567.2 to  85682.6  +5115.4 cycles   +6.3 %  noise 4289.8,  5.0 %  wrong 2115.01 to 1981.34  instr  71590 to  82948  DEARER
+  capitals W                               3 cells    3992.7 to   7855.5  +3861.2 cycles  +96.7 %  noise 1292.8, 17.9 %  wrong   1.91 to   1.20  instr  20867 to  28653  DEARER
+  capitals X                               3 cells   56463.1 to  51007.8  -5455.3 cycles   -9.7 %  noise  84.9,  0.2 %  wrong 1729.79 to 1698.38  instr  30238 to  26365  CHEAPER
+  methods L                                3 cells      96.9 to    123.8    +26.9 cycles  +27.8 %  noise   0.7,  0.5 %  wrong   2.09 to   1.81  instr    222 to    292  DEARER
+  methods M                                3 cells     172.5 to    217.7    +48.1 cycles  +28.4 %  noise   0.9,  0.4 %  wrong   3.44 to   3.56  instr    372 to    471  DEARER
+  methods N                                3 cells     814.0 to    677.2   -136.8 cycles  -16.8 %  noise   4.6,  0.6 %  wrong  25.55 to  22.49  instr    434 to    407  CHEAPER
+  methods PF                               3 cells      61.4 to    109.5    +48.5 cycles  +79.5 %  noise   1.0,  1.6 %  wrong   0.00 to   0.00  instr    275 to    372  DEARER
+  methods T                                1 cells   72724.0 to  80542.2  +7818.2 cycles  +10.8 %  noise 171.8,  0.2 %  wrong 1888.92 to 1768.08  instr  66916 to  80130  DEARER
+  methods W                                3 cells    3995.1 to   9801.7  +5806.6 cycles +145.3 %  noise 1279.8, 17.8 %  wrong   2.03 to   1.31  instr  20853 to  28639  DEARER
+  methods X                                3 cells   59407.0 to  50091.7  -8806.8 cycles  -15.0 %  noise  59.2,  0.1 %  wrong 1828.91 to 1664.00  instr  30754 to  26841  CHEAPER
+  numbers L                                3 cells     129.3 to    143.7    +14.5 cycles  +11.2 %  noise   2.3,  1.6 %  wrong   2.86 to   2.52  instr    233 to    292  DEARER
+  numbers M                                3 cells     231.1 to    265.5    +32.5 cycles  +14.2 %  noise   4.4,  1.7 %  wrong   4.77 to   4.83  instr    400 to    494  DEARER
+  numbers N                                3 cells     893.3 to    807.6    -87.9 cycles   -9.6 %  noise   5.3,  0.6 %  wrong  27.88 to  27.82  instr    447 to    399  CHEAPER
+  numbers PF                               3 cells     139.6 to    152.7    +33.5 cycles  +44.0 %  noise   1.5,  1.0 %  wrong   2.43 to   1.57  instr    278 to    372  DEARER
+  numbers T                                1 cells   83904.4 to  88576.9  +4672.4 cycles   +5.6 %  noise 1868.8,  2.1 %  wrong 2238.93 to 2112.70  instr  69330 to  79724  DEARER
+  numbers W                                3 cells    7153.2 to  16079.7  +8926.5 cycles +124.8 %  noise 1306.8, 10.5 %  wrong 112.17 to 102.52  instr  20847 to  28632  DEARER
+  numbers X                                3 cells   65155.2 to  58835.6  -6319.7 cycles   -9.7 %  noise 379.0,  0.6 %  wrong 2011.10 to 2017.47  instr  31461 to  25886  CHEAPER
+  three capitals L                         3 cells      84.4 to    104.2    +19.8 cycles  +23.4 %  noise   1.1,  1.3 %  wrong   1.61 to   1.52  instr    223 to    246  DEARER
+  three capitals M                         3 cells     141.7 to    173.2    +31.5 cycles  +22.3 %  noise   3.2,  2.3 %  wrong   2.51 to   2.43  instr    370 to    448  DEARER
+  three capitals N                         3 cells     510.4 to    528.2    +17.2 cycles   +3.4 %  noise   0.7,  0.1 %  wrong  17.06 to  16.95  instr    378 to    410  DEARER
+  three capitals PF                        3 cells      60.8 to     86.3    +25.5 cycles  +41.9 %  noise   0.5,  0.8 %  wrong   0.00 to   0.00  instr    275 to    304  DEARER
+  three capitals T                         1 cells   58567.3 to  59458.0   +890.7 cycles   +1.5 %  noise 1424.1,  2.4 %  wrong 1508.66 to 1463.83  instr  67167 to  80832  even
+  three capitals W                         3 cells    3977.5 to   5269.9  +2576.6 cycles  +64.7 %  noise   3.6,  0.1 %  wrong   1.67 to   1.67  instr  20858 to  23454  DEARER
+  three capitals X                         3 cells   36058.7 to  37193.3  +1366.2 cycles   +3.8 %  noise 114.8,  0.3 %  wrong 1181.57 to 1178.77  instr  26684 to  29277  DEARER
+ by form
+  (?m)^.*(..)                             35 cells     873.0 to    776.2    +41.5 cycles  +10.8 %  noise  20.7,  0.5 %  wrong   4.63 to   4.35  instr    501 to    523  DEARER
+  ^.*(..)                                 30 cells     371.7 to    396.8    +16.1 cycles  +10.0 %  noise   2.4,  0.5 %  wrong   2.82 to   2.58  instr    414 to    410  DEARER
+  ^[^,]*(..)$                             30 cells     364.3 to    389.0    +16.5 cycles  +11.8 %  noise   1.7,  0.3 %  wrong   2.67 to   2.38  instr    420 to    459  DEARER
+ by set, text
+  Russian ordinary                        13 cells     169.8 to    138.7    -29.3 cycles  -16.5 %  noise   0.6,  0.3 %  wrong   2.22 to   2.22  instr    411 to    419  CHEAPER
+  Russian own                              6 cells   36229.6 to  34373.2  -1691.7 cycles   -5.1 %  noise  40.3,  0.4 %  wrong 1101.84 to 1088.18  instr  24923 to  23294  CHEAPER
+  capitals ordinary                       13 cells     183.9 to    212.4    +51.2 cycles  +28.1 %  noise   3.6,  2.6 %  wrong   2.78 to   2.31  instr    348 to    442  DEARER
+  capitals own                             6 cells   28593.2 to  24433.1  -2034.9 cycles  -10.7 %  noise  16.9,  0.4 %  wrong 872.99 to 795.16  instr  15279 to  11942  CHEAPER
+  methods ordinary                        13 cells     169.6 to    211.6    +49.2 cycles  +54.0 %  noise   0.9,  0.4 %  wrong   2.05 to   1.79  instr    329 to    443  DEARER
+  methods own                              6 cells   29885.7 to  25152.8  -3103.4 cycles  -15.8 %  noise   9.3,  0.3 %  wrong 919.97 to 821.58  instr  15598 to  11952  CHEAPER
+  numbers ordinary                        13 cells     226.3 to    258.4    +59.6 cycles  +39.1 %  noise  20.7,  1.7 %  wrong   3.73 to   2.61  instr    356 to    440  DEARER
+  numbers own                              6 cells   33026.4 to  28675.3  -2890.0 cycles   -9.6 %  noise  43.8,  0.6 %  wrong 1016.07 to 979.97  instr  15919 to  11951  CHEAPER
+  three capitals ordinary                 13 cells     140.3 to    172.8    +31.5 cycles  +25.7 %  noise   1.8,  0.8 %  wrong   1.67 to   1.67  instr    358 to    404  DEARER
+  three capitals own                       6 cells   18200.7 to  18727.5    +17.5 cycles   +3.5 %  noise  26.7,  0.2 %  wrong 598.82 to 596.95  instr  13492 to  14240  even
+
+against main: with R-1a, then without
+ by set, text
+  Russian ordinary                        13 cells     189.1 to    138.7    -39.1 cycles  -24.8 %  noise   1.5,  0.8 %  wrong   1.72 to   2.22  instr    451 to    419  CHEAPER
+  Russian own                              6 cells   37938.6 to  34373.2  -3565.4 cycles   -8.9 %  noise  35.9,  0.4 %  wrong 1170.57 to 1088.18  instr  21510 to  23294  CHEAPER
+  capitals ordinary                       13 cells     209.2 to    212.4     +2.3 cycles   +1.5 %  noise   3.6,  2.6 %  wrong   2.29 to   2.31  instr    416 to    442  even
+  capitals own                             6 cells   25039.3 to  24433.1    +34.5 cycles   +4.1 %  noise  38.2,  0.4 %  wrong 835.16 to 795.16  instr  11887 to  11942  even
+  methods ordinary                        13 cells     200.3 to    211.6    +17.4 cycles  +12.2 %  noise   0.9,  0.5 %  wrong   1.76 to   1.79  instr    412 to    443  DEARER
+  methods own                              6 cells   25274.9 to  25152.8     -1.6 cycles   -0.0 %  noise  21.1,  0.5 %  wrong 844.26 to 821.58  instr  11885 to  11952  even
+  numbers ordinary                        13 cells     247.7 to    258.4    +71.5 cycles   +8.7 %  noise  20.7,  1.7 %  wrong   2.65 to   2.61  instr    429 to    440  DEARER
+  numbers own                              6 cells   29085.9 to  28675.3    +40.1 cycles   +3.0 %  noise  43.8,  0.3 %  wrong 996.31 to 979.97  instr  11909 to  11951  even
+  three capitals ordinary                 13 cells     183.8 to    172.8     -8.2 cycles   -1.5 %  noise   1.8,  0.3 %  wrong   1.28 to   1.67  instr    409 to    404  even
+  three capitals own                       6 cells   18583.0 to  18727.5    +16.9 cycles   +2.5 %  noise  98.8,  1.6 %  wrong 583.68 to 596.95  instr  11746 to  14240  even
+ by set, z
+  Russian L                                3 cells     104.8 to     83.8    -20.3 cycles  -19.3 %  noise   0.2,  0.3 %  wrong   1.37 to   1.43  instr    275 to    252  CHEAPER
+  Russian M                                3 cells     213.5 to    160.5    -50.4 cycles  -24.8 %  noise   1.5,  0.6 %  wrong   2.81 to   2.52  instr    529 to    497  CHEAPER
+  Russian N                                3 cells    1006.4 to    948.2    -63.6 cycles   -6.4 %  noise   4.2,  0.4 %  wrong  31.21 to  30.24  instr    607 to    630  CHEAPER
+  Russian PF                               3 cells      86.6 to     61.1    -25.0 cycles  -28.9 %  noise   0.0,  0.1 %  wrong   0.00 to   0.00  instr    330 to    306  CHEAPER
+  Russian T                                1 cells  107799.1 to  95673.5  -12125.6 cycles  -11.2 %  noise 3245.8,  3.0 %  wrong 2601.57 to 2575.18  instr 101800 to 106315  CHEAPER
+  Russian W                                3 cells   10478.9 to   4293.7  -6181.2 cycles  -59.0 %  noise 5194.5, 49.6 %  wrong   2.71 to   2.23  instr  23520 to  23487  CHEAPER
+  Russian X                                3 cells   75185.8 to  67961.2  -7224.6 cycles   -9.6 %  noise 254.8,  0.4 %  wrong 2358.22 to 2144.19  instr  42266 to  45690  CHEAPER
+  capitals L                               3 cells     138.1 to    141.0     +2.3 cycles   +1.8 %  noise   0.5,  0.4 %  wrong   2.29 to   2.42  instr    269 to    294  even
+  capitals M                               3 cells     249.2 to    258.0     +3.2 cycles   +1.5 %  noise   3.6,  1.7 %  wrong   4.13 to   4.12  instr    433 to    501  even
+  capitals N                               3 cells     661.3 to    688.3    +33.0 cycles   +5.0 %  noise   7.5,  1.0 %  wrong  22.18 to  23.43  instr    359 to    407  DEARER
+  capitals PF                              3 cells     110.8 to    112.3     +1.5 cycles   +1.3 %  noise   2.5,  2.6 %  wrong   0.00 to   0.00  instr    330 to    372  even
+  capitals T                               1 cells   76260.7 to  85682.6  +9421.8 cycles  +12.4 %  noise 10768.3, 14.1 %  wrong 2012.29 to 1981.34  instr  71782 to  82948  even
+  capitals W                               3 cells    9142.0 to   7855.5  -1295.0 cycles  -14.2 %  noise 2580.9, 28.2 %  wrong   1.07 to   1.20  instr  23468 to  28653  even
+  capitals X                               3 cells   49470.2 to  51007.8  +1536.2 cycles   +3.1 %  noise 256.8,  0.5 %  wrong 1660.98 to 1698.38  instr  23439 to  26365  DEARER
+  methods L                                3 cells     110.4 to    123.8    +13.4 cycles  +12.2 %  noise   0.7,  0.5 %  wrong   1.76 to   1.81  instr    265 to    292  DEARER
+  methods M                                3 cells     214.3 to    217.7    +17.4 cycles   +8.7 %  noise   0.9,  0.4 %  wrong   3.54 to   3.56  instr    417 to    471  DEARER
+  methods N                                3 cells     677.7 to    677.2     -0.5 cycles   -0.1 %  noise   4.6,  0.6 %  wrong  22.57 to  22.49  instr    361 to    407  even
+  methods PF                               3 cells      87.6 to    109.5    +22.5 cycles  +25.8 %  noise  15.0, 17.1 %  wrong   0.00 to   0.00  instr    330 to    372  DEARER
+  methods T                                1 cells   69730.2 to  80542.2  +10812.0 cycles  +15.5 %  noise 262.6,  0.4 %  wrong 1911.06 to 1768.08  instr  69186 to  80130  DEARER
+  methods W                                3 cells    7212.0 to   9801.7     -3.1 cycles   -0.0 %  noise 1284.1, 17.8 %  wrong   1.33 to   1.31  instr  23457 to  28639  even
+  methods X                                3 cells   50097.7 to  50091.7     -6.0 cycles   -0.0 %  noise 115.3,  0.2 %  wrong 1664.60 to 1664.00  instr  23429 to  26841  even
+  numbers L                                3 cells     139.1 to    143.7    +13.1 cycles  +10.0 %  noise   2.3,  1.6 %  wrong   2.45 to   2.52  instr    269 to    292  DEARER
+  numbers M                                3 cells     255.5 to    265.5    +17.7 cycles   +7.2 %  noise   4.4,  1.7 %  wrong   4.66 to   4.83  instr    430 to    494  DEARER
+  numbers N                                3 cells     780.2 to    807.6    +27.5 cycles   +3.5 %  noise   4.2,  0.5 %  wrong  26.90 to  27.82  instr    363 to    399  DEARER
+  numbers PF                               3 cells     139.2 to    152.7    +12.2 cycles   +8.7 %  noise   1.5,  1.0 %  wrong   1.70 to   1.57  instr    330 to    372  DEARER
+  numbers T                                1 cells   86536.0 to  88576.9  +2040.9 cycles   +2.4 %  noise 1868.8,  2.1 %  wrong 2192.54 to 2112.70  instr  69365 to  79724  DEARER
+  numbers W                                3 cells   11737.7 to  16079.7  +5395.1 cycles  +43.4 %  noise 3534.4, 33.4 %  wrong 102.11 to 102.52  instr  23452 to  28632  DEARER
+  numbers X                                3 cells   57511.5 to  58835.6  +1460.7 cycles   +2.5 %  noise 150.7,  0.3 %  wrong 1979.79 to 2017.47  instr  23469 to  25886  DEARER
+  three capitals L                         3 cells     105.5 to    104.2     -1.3 cycles   -1.2 %  noise   0.2,  0.2 %  wrong   1.57 to   1.52  instr    268 to    246  even
+  three capitals M                         3 cells     184.6 to    173.2    -10.6 cycles   -5.8 %  noise   4.1,  2.1 %  wrong   2.68 to   2.43  instr    456 to    448  CHEAPER
+  three capitals N                         3 cells     499.5 to    528.2    +20.2 cycles   +4.0 %  noise   8.3,  1.7 %  wrong  15.78 to  16.95  instr    355 to    410  DEARER
+  three capitals PF                        3 cells      90.7 to     86.3     -8.2 cycles   -8.7 %  noise   1.0,  1.1 %  wrong   0.00 to   0.00  instr    330 to    304  CHEAPER
+  three capitals T                         1 cells   60202.0 to  59458.0   -744.0 cycles   -1.2 %  noise 1424.1,  2.4 %  wrong 1456.33 to 1463.83  instr  73323 to  80832  even
+  three capitals W                         3 cells    6547.4 to   5269.9    +11.6 cycles   +0.2 %  noise   4.1,  0.1 %  wrong   1.01 to   1.67  instr  23464 to  23454  even
+  three capitals X                         3 cells   37625.8 to  37193.3   -432.5 cycles   -1.1 %  noise 573.7,  1.6 %  wrong 1206.11 to 1178.77  instr  23173 to  29277  even
+ by set, text
+  Russian ordinary                        13 cells     189.1 to    169.8    -16.7 cycles   -7.8 %  noise   1.5,  0.8 %  wrong   1.72 to   2.22  instr    451 to    411  CHEAPER
+  Russian own                              6 cells   37938.6 to  36229.6  -1499.1 cycles   -4.0 %  noise  40.3,  0.2 %  wrong 1170.57 to 1101.84  instr  21510 to  24923  CHEAPER
+  capitals ordinary                       13 cells     209.2 to    183.9    -49.8 cycles  -30.5 %  noise   1.0,  0.5 %  wrong   2.29 to   2.78  instr    416 to    348  CHEAPER
+  capitals own                             6 cells   25039.3 to  28593.2  +3558.2 cycles  +15.8 %  noise  38.2,  0.4 %  wrong 835.16 to 872.99  instr  11887 to  15279  DEARER
+  methods ordinary                        13 cells     200.3 to    169.6    -28.6 cycles  -19.9 %  noise   0.8,  0.5 %  wrong   1.76 to   2.05  instr    412 to    329  CHEAPER
+  methods own                              6 cells   25274.9 to  29885.7  +4472.2 cycles  +19.5 %  noise  21.1,  0.5 %  wrong 844.26 to 919.97  instr  11885 to  15598  DEARER
+  numbers ordinary                        13 cells     247.7 to    226.3    -26.6 cycles   -8.9 %  noise   0.7,  0.3 %  wrong   2.65 to   3.73  instr    429 to    356  CHEAPER
+  numbers own                              6 cells   29085.9 to  33026.4  +3872.2 cycles  +14.6 %  noise  39.5,  0.6 %  wrong 996.31 to 1016.07  instr  11909 to  15919  DEARER
+  three capitals ordinary                 13 cells     183.8 to    140.3    -42.1 cycles  -24.6 %  noise   1.1,  0.8 %  wrong   1.28 to   1.67  instr    409 to    358  CHEAPER
+  three capitals own                       6 cells   18583.0 to  18200.7    -87.2 cycles   +0.1 %  noise  98.8,  1.6 %  wrong 583.68 to 598.82  instr  11746 to  13492  even
+ by set, z
+  Russian L                                3 cells     104.8 to     99.3     -3.6 cycles   -3.9 %  noise   0.2,  0.3 %  wrong   1.37 to   1.26  instr    275 to    230  CHEAPER
+  Russian M                                3 cells     213.5 to    196.8    -19.3 cycles  -10.2 %  noise   1.5,  0.6 %  wrong   2.81 to   2.52  instr    529 to    481  CHEAPER
+  Russian N                                3 cells    1006.4 to    987.7    -18.7 cycles   -1.9 %  noise   2.7,  0.3 %  wrong  31.21 to  30.41  instr    607 to    672  even
+  Russian PF                               3 cells      86.6 to     90.8     +0.0 cycles   +0.0 %  noise   0.5,  0.5 %  wrong   0.00 to   0.00  instr    330 to    276  even
+  Russian T                                1 cells  107799.1 to  97445.7  -10353.4 cycles   -9.6 %  noise 3245.8,  3.0 %  wrong 2601.57 to 2569.52  instr 101800 to 101251  CHEAPER
+  Russian W                                3 cells   10478.9 to   6907.3  -3587.8 cycles  -34.2 %  noise 5194.5, 49.6 %  wrong   2.71 to   2.23  instr  23520 to  20915  even
+  Russian X                                3 cells   75185.8 to  71711.0  -3894.5 cycles   -5.2 %  noise 190.4,  0.3 %  wrong 2358.22 to 2177.55  instr  42266 to  48932  CHEAPER
+  capitals L                               3 cells     138.1 to    118.8    -19.3 cycles  -14.0 %  noise   0.4,  0.3 %  wrong   2.29 to   2.95  instr    269 to    229  CHEAPER
+  capitals M                               3 cells     249.2 to    202.6    -34.1 cycles  -13.7 %  noise   1.2,  0.5 %  wrong   4.13 to   4.63  instr    433 to    405  CHEAPER
+  capitals N                               3 cells     661.3 to    780.2   +114.6 cycles  +17.3 %  noise   4.6,  0.6 %  wrong  22.18 to  24.38  instr    359 to    423  DEARER
+  capitals PF                              3 cells     110.8 to     61.6    -49.8 cycles  -44.9 %  noise   1.0,  0.8 %  wrong   0.00 to   0.00  instr    330 to    275  CHEAPER
+  capitals T                               1 cells   76260.7 to  80567.2  +4306.4 cycles   +5.6 %  noise 10768.3, 14.1 %  wrong 2012.29 to 2115.01  instr  71782 to  71590  even
+  capitals W                               3 cells    9142.0 to   3992.7  -5149.3 cycles  -56.3 %  noise 2580.9, 28.2 %  wrong   1.07 to   1.91  instr  23468 to  20867  CHEAPER
+  capitals X                               3 cells   49470.2 to  56463.1  +7000.7 cycles  +14.2 %  noise 256.8,  0.5 %  wrong 1660.98 to 1729.79  instr  23439 to  30238  DEARER
+  methods L                                3 cells     110.4 to     96.9    -13.5 cycles  -12.2 %  noise   0.3,  0.3 %  wrong   1.76 to   2.09  instr    265 to    222  CHEAPER
+  methods M                                3 cells     214.3 to    172.5    -37.2 cycles  -17.3 %  noise   0.8,  0.4 %  wrong   3.54 to   3.44  instr    417 to    372  CHEAPER
+  methods N                                3 cells     677.7 to    814.0   +138.8 cycles  +20.1 %  noise   3.8,  0.6 %  wrong  22.57 to  25.55  instr    361 to    434  DEARER
+  methods PF                               3 cells      87.6 to     61.4    -26.2 cycles  -29.9 %  noise  15.0, 17.1 %  wrong   0.00 to   0.00  instr    330 to    275  CHEAPER
+  methods T                                1 cells   69730.2 to  72724.0  +2993.7 cycles   +4.3 %  noise 262.6,  0.4 %  wrong 1911.06 to 1888.92  instr  69186 to  66916  DEARER
+  methods W                                3 cells    7212.0 to   3995.1  -3214.7 cycles  -49.1 %  noise 1284.1, 17.8 %  wrong   1.33 to   2.03  instr  23457 to  20853  CHEAPER
+  methods X                                3 cells   50097.7 to  59407.0  +8812.3 cycles  +17.6 %  noise 115.3,  0.2 %  wrong 1664.60 to 1828.91  instr  23429 to  30754  DEARER
+  numbers L                                3 cells     139.1 to    129.3     -1.4 cycles   -1.0 %  noise   0.4,  0.3 %  wrong   2.45 to   2.86  instr    269 to    233  even
+  numbers M                                3 cells     255.5 to    231.1    -26.6 cycles  -10.3 %  noise   0.5,  0.2 %  wrong   4.66 to   4.77  instr    430 to    400  CHEAPER
+  numbers N                                3 cells     780.2 to    893.3   +113.1 cycles  +14.7 %  noise   5.3,  0.6 %  wrong  26.90 to  27.88  instr    363 to    447  DEARER
+  numbers PF                               3 cells     139.2 to    139.6     -0.9 cycles   -0.6 %  noise   0.1,  0.1 %  wrong   1.70 to   2.43  instr    330 to    278  even
+  numbers T                                1 cells   86536.0 to  83904.4  -2631.6 cycles   -3.0 %  noise 300.8,  0.3 %  wrong 2192.54 to 2238.93  instr  69365 to  69330  CHEAPER
+  numbers W                                3 cells   11737.7 to   7153.2  -3787.3 cycles  -32.3 %  noise 3534.4, 33.4 %  wrong 102.11 to 112.17  instr  23452 to  20847  even
+  numbers X                                3 cells   57511.5 to  65155.2  +7780.4 cycles  +13.6 %  noise 379.0,  0.6 %  wrong 1979.79 to 2011.10  instr  23469 to  31461  DEARER
+  three capitals L                         3 cells     105.5 to     84.4    -21.1 cycles  -20.0 %  noise   1.1,  1.3 %  wrong   1.57 to   1.61  instr    268 to    223  CHEAPER
+  three capitals M                         3 cells     184.6 to    141.7    -44.3 cycles  -24.0 %  noise   4.1,  2.3 %  wrong   2.68 to   2.51  instr    456 to    370  CHEAPER
+  three capitals N                         3 cells     499.5 to    510.4    +19.4 cycles   +3.9 %  noise   8.3,  1.7 %  wrong  15.78 to  17.06  instr    355 to    378  DEARER
+  three capitals PF                        3 cells      90.7 to     60.8    -30.1 cycles  -33.2 %  noise   1.0,  1.1 %  wrong   0.00 to   0.00  instr    330 to    275  CHEAPER
+  three capitals T                         1 cells   60202.0 to  58567.3  -1634.7 cycles   -2.7 %  noise 488.3,  0.8 %  wrong 1456.33 to 1508.66  instr  73323 to  67167  CHEAPER
+  three capitals W                         3 cells    6547.4 to   3977.5  -2566.1 cycles  -39.3 %  noise   4.1,  0.1 %  wrong   1.01 to   1.67  instr  23464 to  20858  CHEAPER
+  three capitals X                         3 cells   37625.8 to  36058.7   -576.0 cycles   -1.6 %  noise 573.7,  1.6 %  wrong 1206.11 to 1181.57  instr  23173 to  26684  even
+
+the start value `subject_length + 1` against -1, the same text otherwise, 76 cells
+ by set
+  Russian                                 19 cells     969.3 to    977.4    +10.2 cycles   +0.8 %  noise   1.4,  0.3 %  wrong   2.52 to   2.52  instr    669 to    671  even
+  capitals                                19 cells     775.1 to    775.9     -2.2 cycles   -1.0 %  noise   1.9,  0.4 %  wrong   3.63 to   3.70  instr    421 to    423  even
+  methods                                 19 cells     817.2 to    812.8     -5.4 cycles   -1.0 %  noise   1.3,  0.2 %  wrong   3.28 to   3.40  instr    428 to    430  even
+  numbers                                 19 cells     880.2 to    880.9     -0.4 cycles   -0.1 %  noise   3.0,  0.4 %  wrong   5.52 to   5.40  instr    441 to    443  even
+ by z
+  L                                       12 cells     116.1 to    114.5     -0.9 cycles   -0.6 %  noise   0.5,  0.5 %  wrong   2.44 to   2.57  instr    227 to    229  even
+  M                                       12 cells     200.1 to    199.7     -1.8 cycles   -0.8 %  noise   0.7,  0.3 %  wrong   3.63 to   3.69  instr    402 to    403  even
+  N                                       12 cells     872.9 to    876.9     +1.9 cycles   +0.2 %  noise   4.1,  0.4 %  wrong  26.54 to  26.70  instr    464 to    465  even
+  PF                                      12 cells      76.1 to     62.2     -0.7 cycles   -0.8 %  noise   0.6,  0.9 %  wrong   0.00 to   0.00  instr    273 to    275  even
+  T                                        4 cells   82089.0 to  82235.8    +85.2 cycles   +0.1 %  noise 595.9,  0.7 %  wrong 2187.36 to 2176.97  instr  70481 to  70460  even
+  W                                       12 cells    5274.8 to   3996.2     -9.6 cycles   -0.2 %  noise   3.3,  0.1 %  wrong   2.04 to   2.04  instr  20853 to  20854  even
+  X                                       12 cells   63318.3 to  63574.8    +91.0 cycles   +0.1 %  noise 214.8,  0.3 %  wrong 1917.41 to 1918.56  instr  31793 to  31794  even
+ by length
+  long                                    24 cells   32306.0 to  32501.9     -0.3 cycles   -0.0 %  noise  59.9,  0.1 %  wrong 926.05 to 926.83  instr  25835 to  25837  even
+  short                                   52 cells     173.6 to    171.1     -0.7 cycles   -0.3 %  noise   0.9,  0.4 %  wrong   3.42 to   3.45  instr    351 to    352  even
+
+500 words: the DFA by tables against main's VM
+ by z
+  N                                        1 cells    1592.5 to   1051.1   -541.4 cycles  -34.0 %  noise   3.2,  0.3 %  wrong  41.04 to  28.50  instr   1817 to    374  CHEAPER
+  PF                                       1 cells    1295.8 to    654.5   -641.4 cycles  -49.5 %  noise  11.7,  0.9 %  wrong  27.10 to  19.94  instr   1947 to    341  CHEAPER
+  W                                        1 cells    5500.8 to  47499.2  +41998.4 cycles +763.5 %  noise 280.2,  0.6 %  wrong   3.65 to 1435.65  instr  31490 to  26057  DEARER
+  X                                        1 cells    8568.0 to  76664.8  +68096.7 cycles +794.8 %  noise 121.5,  0.2 %  wrong  75.91 to 2106.08  instr  34636 to  26080  DEARER
+
+VERDICT: OPEN {'capitals': 'mixed', 'methods': 'mixed', 'numbers': 'mixed', 'Russian': 'for', 'three capitals': 'against'}; THE START VALUE IS FREE; 500: BY TEXT
