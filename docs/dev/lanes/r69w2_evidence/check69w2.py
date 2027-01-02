@@ -89,7 +89,7 @@ def evaluate(pred, M, C, fwd, swp, loops):
         pid, spec, metric, op, val, what = p
         if metric.startswith('X:cross@'):
             arm, row = metric[8:].split(':')
-            got = ','.join(str(z) for z in sorted(loops.get((row, arm), set()))) or '-'
+            got = 'no-listing' if (row, arm) not in loops else ','.join(str(z) for z in sorted(loops[row, arm])) or '-'
             ok = got == val
             out.append('PRED %s %s read %s (predicted = %s) -- %s' % (pid, 'MET' if ok else 'MISSED', got, val, what))
             continue
